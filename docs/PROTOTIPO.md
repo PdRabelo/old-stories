@@ -297,4 +297,4 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 
 ### Ajustes após o teste do M7
 - **"Preciso ficar mais forte primeiro"** aparecia mesmo acima do nível 3. Nova condição de diálogo `level_below` (`level`), e a opção só aparece abaixo do nível 3.
-- **Aldric depois da cadeia:** em vez de repetir o agradecimento, ele agradece uma vez na entrega e depois passa a ter uma conversa normal (como está a vila, se precisa de ajuda, rumor das minas). O nó `more_work` fica como gancho para quests futuras.
+- **Aldric depois da cadeia:** em vez de repetir o agradecimento, ele agradece uma vez na entrega e depois passa a ter uma conversa normal (como está a vila, se precisa de ajuda, rumor das minas). As respostas finais de cada ramo encerram a conversa. O nó `more_work` fica como gancho para quests futuras.

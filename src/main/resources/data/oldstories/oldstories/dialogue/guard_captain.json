@@ -143,16 +143,16 @@
       "text": "Mais calma. Os mercadores estão voltando e a Lysa jura que vai baixar os preços. Eu duvido. Mas ainda ouço histórias estranhas sobre as minas do norte.",
       "options": [
         { "text": "Que histórias?", "next": "mines" },
-        { "text": "Bom saber.", "next": "hub" }
+        { "text": "Bom saber." }
       ]
     },
     "mines": {
       "text": "Gritos à noite, mineiros que não voltam. Pode ser só conversa de taverna. Se eu souber de algo concreto, você será o primeiro a saber.",
-      "options": [ { "text": "Fico de olho.", "next": "hub" } ]
+      "options": [ { "text": "Fico de olho." } ]
     },
     "more_work": {
       "text": "Por enquanto, não. Mas não suma: uma vila como esta nunca fica muito tempo sem problemas.",
-      "options": [ { "text": "Entendido.", "next": "hub" } ]
+      "options": [ { "text": "Entendido." } ]
     }
   }
 }

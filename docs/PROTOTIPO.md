@@ -167,11 +167,11 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | `oldstories:bandit_captain` | Capitão Saqueador | elite, machado, 1,35× maior | 220 | 16 | 15 | 150 |
 
 - **Defesa:** dano recebido × 100 / (100 + defesa).
-- **IA:** passeia perto de casa, persegue jogadores, chama aliados próximos quando apanha. Puxado para longe demais (raio de "coleira"), desiste, cura tudo e volta para casa.
+- **IA:** passeia dentro da zona, persegue jogadores, chama aliados próximos quando apanha. **Agro por dano:** persegue quem causou mais dano. **Coleira:** puxado além de `leash_range` blocos da **borda da zona**, desiste, cura tudo e volta para casa. (Jogadores no modo Criativo não são alvo.)
 - **Aparência provisória:** modelo humanoide com skins padrão do Minecraft. Modelos próprios depois.
 - **XP:** só mobs do mod dão XP (a do JSON). A XP provisória do M1 foi removida.
 - **Monstros vanilla não nascem mais sozinhos;** animais continuam.
-- **Zonas de spawn:** arquivos em `<mundo>/oldstories/spawn_zones/<id>.json`, com caixa (`from`/`to`), `max_mobs`, `respawn_seconds`, `activation_range`, `leash_range` e lista de `mobs` com `weight` (peso no sorteio) e `max` opcional (limite daquele mob na zona, ex.: 1 chefe por acampamento). Só povoam com um jogador por perto. Mob morto reaparece depois do tempo de respawn.
+- **Zonas de spawn:** arquivos em `<mundo>/oldstories/spawn_zones/<id>.json`, com caixa (`from`/`to`), `max_mobs`, `respawn_seconds`, `respawn_mode` (`individual`: cada mob volta no seu tempo; `synchronized`: quando o último morre, todos voltam juntos), `reset_after_seconds` (modo sincronizado: grupo deixado pela metade sem jogadores por perto se reseta), `activation_range`, `leash_range` e lista de `mobs` com `weight` (peso no sorteio) e `max` opcional (limite daquele mob na zona, ex.: 1 chefe por acampamento). Só povoam com um jogador por perto. Mob morto reaparece depois do tempo de respawn.
 - **Mobs não são salvos no mundo:** as zonas os recriam quando a área carrega.
 - **Comandos (GM):** `/oldstories spawn <mob>`, `/oldstories zone create <id> <raio> <mob> <máximo>`, `/oldstories zone list`, `/oldstories zone remove <id>`. **`/reload`** relê mobs e zonas.
 - O ataque telegrafado do elite fica para o M4.
@@ -181,3 +181,10 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 ## Ideias para depois
 
 - **Modo GM com visualização** (sugestão de teste do M3): um comando liga um modo em que o GM vê o contorno das zonas de spawn, quais mobs cada uma gera e prévias dos mobs (fantasmas parados e semitransparentes, com contagem). Encaixa na fase 2 das ferramentas de GM do GDD (seção 18).
+
+### Ajustes após o teste do M3
+- **Modo de combate deixa as mãos vazias:** o item da mão some (primeira e terceira pessoa, também para os outros jogadores) e nada pode ser usado com o botão direito. No M8, a mão do Elementalista mostra o efeito do elemento.
+- **Zonas sincronizadas e reset de acampamento** (campos acima).
+- **Coleira pela borda da zona** e **agro por dano**.
+- **Capitão** com velocidade 0,28 (antes 0,25, mais lento que os capangas).
+- **Fogo amigo entre mobs** (flecha do Arqueiro acertando o Saqueador e os dois brigando): **ainda em discussão**.

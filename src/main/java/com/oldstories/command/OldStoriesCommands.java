@@ -28,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
@@ -150,7 +151,8 @@ public final class OldStoriesCommands {
             source.sendFailure(Component.translatable("command.oldstories.unknown_mob", mobId.toString()));
             return 0;
         }
-        if (SpawnZoneManager.spawn(player.serverLevel(), definition, player.blockPosition(), 24, null) == null) {
+        BlockPos pos = player.blockPosition();
+        if (SpawnZoneManager.spawn(player.serverLevel(), definition, pos, new AABB(pos), 16) == null) {
             source.sendFailure(Component.translatable("command.oldstories.spawn.no_space"));
             return 0;
         }
@@ -175,7 +177,7 @@ public final class OldStoriesCommands {
                 player.level().dimension(),
                 new BlockPos(center.getX() - radius, minY, center.getZ() - radius),
                 new BlockPos(center.getX() + radius, maxY, center.getZ() + radius),
-                max, 30, 48, Math.max(16, radius * 2),
+                max, 30, SpawnZone.RespawnMode.INDIVIDUAL, 60, 48, 16,
                 List.of(new SpawnZone.Entry(mobId, 1, Optional.empty())));
         try {
             SpawnZoneManager.save(source.getServer(), id, zone);

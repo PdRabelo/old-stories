@@ -4,12 +4,14 @@ import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Uma zona de spawn: uma caixa no mundo onde certos mobs aparecem e reaparecem.
@@ -22,6 +24,8 @@ public record SpawnZone(
         BlockPos to,
         int maxMobs,
         int respawnSeconds,
+        RespawnMode respawnMode,
+        int resetAfterSeconds,
         int activationRange,
         int leashRange,
         List<Entry> mobs) {
@@ -33,10 +37,45 @@ public record SpawnZone(
             BlockPos.CODEC.fieldOf("to").forGetter(SpawnZone::to),
             Codec.INT.fieldOf("max_mobs").forGetter(SpawnZone::maxMobs),
             Codec.INT.optionalFieldOf("respawn_seconds", 30).forGetter(SpawnZone::respawnSeconds),
+            RespawnMode.CODEC.optionalFieldOf("respawn_mode", RespawnMode.INDIVIDUAL).forGetter(SpawnZone::respawnMode),
+            Codec.INT.optionalFieldOf("reset_after_seconds", 60).forGetter(SpawnZone::resetAfterSeconds),
             Codec.INT.optionalFieldOf("activation_range", 48).forGetter(SpawnZone::activationRange),
-            Codec.INT.optionalFieldOf("leash_range", 24).forGetter(SpawnZone::leashRange),
+            Codec.INT.optionalFieldOf("leash_range", 16).forGetter(SpawnZone::leashRange),
             Entry.CODEC.listOf().fieldOf("mobs").forGetter(SpawnZone::mobs)
     ).apply(instance, SpawnZone::new));
+
+    /**
+     * Como os mobs voltam depois de morrer.
+     * INDIVIDUAL: cada um volta {@code respawn_seconds} depois da própria morte (áreas de grind).
+     * SYNCHRONIZED: quando o último morre, todos voltam juntos depois de {@code respawn_seconds}.
+     * Se o grupo for deixado pela metade sem jogadores por perto por {@code reset_after_seconds},
+     * o acampamento se reseta: quem sobrou cura e os que faltam voltam juntos.
+     */
+    public enum RespawnMode {
+        INDIVIDUAL("individual"),
+        SYNCHRONIZED("synchronized");
+
+        public static final Codec<RespawnMode> CODEC = Codec.STRING.comapFlatMap(RespawnMode::parse, RespawnMode::id);
+
+        private final String id;
+
+        RespawnMode(String id) {
+            this.id = id;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        private static DataResult<RespawnMode> parse(String id) {
+            for (RespawnMode mode : values()) {
+                if (mode.id.equals(id)) {
+                    return DataResult.success(mode);
+                }
+            }
+            return DataResult.error(() -> "respawn_mode desconhecido: " + id + " (use individual ou synchronized)");
+        }
+    }
 
     /**
      * Um mob possível na zona, o peso dele no sorteio e, opcionalmente, quantos dele podem existir
@@ -76,6 +115,11 @@ public record SpawnZone(
 
     public BlockPos center() {
         return new BlockPos((minX() + maxX()) / 2, (minY() + maxY()) / 2, (minZ() + maxZ()) / 2);
+    }
+
+    /** A caixa da zona em coordenadas do mundo (inclui os blocos das bordas). */
+    public AABB territory() {
+        return new AABB(minX(), minY(), minZ(), maxX() + 1, maxY() + 1, maxZ() + 1);
     }
 
     /** Distância ao quadrado de um ponto até a caixa (zero se estiver dentro). */

@@ -5,7 +5,9 @@ import java.util.Set;
 import com.oldstories.OldStories;
 import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.client.hud.StatsHud;
+import com.oldstories.client.render.CombatModeHandRenderer;
 import com.oldstories.client.render.RpgMobRenderer;
+import com.oldstories.combat.CombatMode;
 import com.oldstories.registry.ModEntities;
 
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -48,6 +50,9 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
+        NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPre);
+        NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
@@ -72,6 +77,6 @@ public class OldStoriesClient {
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientStatsCache.reset();
         ClientSkillState.reset();
-        ClientKeys.reset();
+        CombatMode.resetClient();
     }
 }

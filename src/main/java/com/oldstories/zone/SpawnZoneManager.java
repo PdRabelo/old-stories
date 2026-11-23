@@ -34,6 +34,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Mantém cada zona povoada: conta os mobs vivos, agenda respawn de quem morreu
@@ -58,6 +59,12 @@ public final class SpawnZoneManager {
         private SpawnZone zone;
         private final Map<RpgMob, ResourceLocation> alive = new LinkedHashMap<>();
         private final List<PendingRespawn> respawnAt = new ArrayList<>();
+
+        // Modo sincronizado
+        private boolean groupWaiting;
+        private long groupRespawnAt;
+        private boolean needsRefill;
+        private long lastPlayerNearby;
 
         /** Quantos deste mob existem ou estão para voltar. */
         private int countOf(ResourceLocation mob) {
@@ -84,6 +91,9 @@ public final class SpawnZoneManager {
         }
 
         public int pendingRespawns() {
+            if (zone.respawnMode() == SpawnZone.RespawnMode.SYNCHRONIZED) {
+                return groupWaiting ? zone.maxMobs() : 0;
+            }
             return respawnAt.size();
         }
     }
@@ -177,29 +187,84 @@ public final class SpawnZoneManager {
 
     private static void tickZone(ServerLevel level, ZoneRuntime runtime) {
         SpawnZone zone = runtime.zone;
+        boolean synchronized_ = zone.respawnMode() == SpawnZone.RespawnMode.SYNCHRONIZED;
         long now = level.getGameTime();
 
-        // Quem morreu entra na fila de respawn. Quem só saiu da memória (chunk descarregado) libera a vaga na hora.
+        // Tira da lista quem saiu do mundo. Quem morreu (modo individual) entra na fila de respawn.
+        // Quem só saiu da memória (chunk descarregado) libera a vaga na hora.
+        boolean anyKilled = false;
         Iterator<Map.Entry<RpgMob, ResourceLocation>> it = runtime.alive.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<RpgMob, ResourceLocation> entry = it.next();
             RpgMob mob = entry.getKey();
             if (mob.isRemoved()) {
                 if (mob.getRemovalReason() == Entity.RemovalReason.KILLED) {
-                    runtime.respawnAt.add(new PendingRespawn(now + zone.respawnSeconds() * 20L, entry.getValue()));
+                    anyKilled = true;
+                    if (!synchronized_) {
+                        runtime.respawnAt.add(new PendingRespawn(now + zone.respawnSeconds() * 20L, entry.getValue()));
+                    }
                 }
                 it.remove();
             }
         }
         runtime.respawnAt.removeIf(pending -> pending.time() <= now);
 
-        if (level.getDifficulty() == Difficulty.PEACEFUL || !hasPlayerNearby(level, zone)) {
+        boolean playerNearby = hasPlayerNearby(level, zone);
+        if (playerNearby) {
+            runtime.lastPlayerNearby = now;
+        }
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            return;
+        }
+        if (synchronized_) {
+            tickSynchronized(level, runtime, now, playerNearby, anyKilled);
+            return;
+        }
+        if (!playerNearby) {
             return;
         }
         int missing = zone.maxMobs() - runtime.alive.size() - runtime.respawnAt.size();
         for (int i = 0; i < Math.min(missing, MAX_SPAWNS_PER_CHECK); i++) {
             trySpawn(level, zone, runtime);
         }
+    }
+
+    /**
+     * Modo sincronizado: o grupo volta inteiro, de uma vez.
+     * - O último morreu: começa a contagem de respawn_seconds; depois, todos voltam juntos.
+     * - Grupo deixado pela metade, sem jogadores perto por reset_after_seconds: quem sobrou cura
+     *   e os que faltam voltam juntos quando alguém se aproximar.
+     */
+    private static void tickSynchronized(ServerLevel level, ZoneRuntime runtime, long now, boolean playerNearby,
+                                         boolean anyKilled) {
+        SpawnZone zone = runtime.zone;
+
+        if (runtime.alive.isEmpty() && anyKilled && !runtime.groupWaiting) {
+            runtime.groupWaiting = true;
+            runtime.groupRespawnAt = now + zone.respawnSeconds() * 20L;
+        }
+
+        boolean partial = !runtime.alive.isEmpty() && runtime.alive.size() < zone.maxMobs();
+        if (partial && !playerNearby && now - runtime.lastPlayerNearby >= zone.resetAfterSeconds() * 20L) {
+            runtime.alive.keySet().forEach(mob -> mob.setHealth(mob.getMaxHealth()));
+            runtime.needsRefill = true;
+        }
+
+        if (!playerNearby) {
+            return;
+        }
+        boolean shouldFill = runtime.needsRefill
+                || (runtime.groupWaiting && now >= runtime.groupRespawnAt)
+                || (runtime.alive.isEmpty() && !runtime.groupWaiting);
+        if (!shouldFill) {
+            return;
+        }
+        int missing = zone.maxMobs() - runtime.alive.size();
+        for (int i = 0; i < missing; i++) {
+            trySpawn(level, zone, runtime);
+        }
+        runtime.groupWaiting = false;
+        runtime.needsRefill = false;
     }
 
     private static boolean hasPlayerNearby(ServerLevel level, SpawnZone zone) {
@@ -235,7 +300,7 @@ public final class SpawnZoneManager {
                 continue;
             }
             BlockPos pos = new BlockPos(x, y, z);
-            RpgMob mob = spawn(level, definition, pos, zone.leashRange(), null);
+            RpgMob mob = spawn(level, definition, pos, zone.territory(), zone.leashRange());
             if (mob != null) {
                 runtime.alive.put(mob, entry.mob());
                 return;
@@ -243,8 +308,12 @@ public final class SpawnZoneManager {
         }
     }
 
-    /** Cria um mob no mundo. Retorna null se não houver espaço livre na posição. */
-    public static RpgMob spawn(ServerLevel level, MobDefinition definition, BlockPos pos, int leashRange, String zoneId) {
+    /**
+     * Cria um mob no mundo. {@code territory} é a área onde ele vive (a zona); a coleira conta da borda dela.
+     * Retorna null se não houver espaço livre na posição.
+     */
+    public static RpgMob spawn(ServerLevel level, MobDefinition definition, BlockPos pos, AABB territory,
+                               int leashRange) {
         RpgMob mob = ModEntities.RPG_MOB.get().create(level);
         if (mob == null) {
             return null;
@@ -255,7 +324,7 @@ public final class SpawnZoneManager {
             mob.discard();
             return null;
         }
-        mob.setHome(pos, leashRange, zoneId);
+        mob.setHome(pos, territory, leashRange);
         level.addFreshEntity(mob);
         level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY() + 0.5, mob.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
         return mob;

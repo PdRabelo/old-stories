@@ -2,6 +2,8 @@ package com.oldstories.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.oldstories.client.screen.CharacterScreen;
+import com.oldstories.combat.CombatMode;
+import com.oldstories.network.SetCombatModePayload;
 import com.oldstories.network.UseSkillPayload;
 import com.oldstories.player.PlayerClass;
 
@@ -24,11 +26,9 @@ public final class ClientKeys {
     public static final KeyMapping TOGGLE_COMBAT =
             new KeyMapping("key.oldstories.combat_mode", InputConstants.KEY_R, CATEGORY);
 
-    /** Modo de combate: as teclas 1 a 9 usam skills em vez de trocar o item da mão. Só no cliente. */
-    private static boolean combatMode;
-
+    /** Modo de combate do jogador local (estado guardado em {@link CombatMode}). */
     public static boolean isCombatMode() {
-        return combatMode;
+        return CombatMode.isLocalActive();
     }
 
     public static void register(RegisterKeyMappingsEvent event) {
@@ -46,12 +46,14 @@ public final class ClientKeys {
             return;
         }
         while (TOGGLE_COMBAT.consumeClick()) {
-            combatMode = !combatMode;
-            mc.player.displayClientMessage(Component.translatable(combatMode
+            boolean active = !CombatMode.isLocalActive();
+            CombatMode.setLocalActive(active);
+            PacketDistributor.sendToServer(new SetCombatModePayload(active));
+            mc.player.displayClientMessage(Component.translatable(active
                     ? "message.oldstories.combat_mode.on" : "message.oldstories.combat_mode.off")
-                    .withStyle(combatMode ? ChatFormatting.GOLD : ChatFormatting.GRAY), true);
+                    .withStyle(active ? ChatFormatting.GOLD : ChatFormatting.GRAY), true);
         }
-        if (combatMode) {
+        if (CombatMode.isLocalActive()) {
             for (int slot = 0; slot < PlayerClass.SKILL_BAR_SIZE; slot++) {
                 while (mc.options.keyHotbarSlots[slot].consumeClick()) {
                     PacketDistributor.sendToServer(new UseSkillPayload(slot));
@@ -68,9 +70,5 @@ public final class ClientKeys {
                 mc.setScreen(new CharacterScreen());
             }
         }
-    }
-
-    public static void reset() {
-        combatMode = false;
     }
 }

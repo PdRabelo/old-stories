@@ -1,5 +1,10 @@
 package com.oldstories.entity;
 
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.UUID;
+
 import com.oldstories.entity.goal.ReturnHomeGoal;
 import com.oldstories.mob.MobBehavior;
 import com.oldstories.mob.MobDefinition;
@@ -36,6 +41,8 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Mob genérico do mod. Uma única entidade; o que muda entre mobs vem da {@link MobDefinition} (JSON).
@@ -51,12 +58,18 @@ public class RpgMob extends Monster implements RangedAttackMob {
     /** Passou deste tempo tentando voltar para casa, teleporta. */
     private static final int RETURN_HOME_TIMEOUT_TICKS = 200;
 
+    /** A cada quantos ticks o alvo é reavaliado pela tabela de agro. */
+    private static final int THREAT_CHECK_TICKS = 10;
+
     private MobDefinition definition;
     private BlockPos home;
-    private int leashRange = 24;
-    private String zoneId;
+    /** Área do acampamento. A coleira conta a partir da borda dela. */
+    private AABB territory;
+    private int leashRange = 16;
     private boolean returningHome;
     private int returningTicks;
+    /** Agro: dano causado por cada jogador. O mob persegue quem causou mais. */
+    private final Map<UUID, Float> threat = new HashMap<>();
 
     public RpgMob(EntityType<? extends RpgMob> type, Level level) {
         super(type, level);
@@ -123,12 +136,17 @@ public class RpgMob extends Monster implements RangedAttackMob {
         }
     }
 
-    /** Define a "casa" do mob: ele passeia perto dela e volta se for puxado para longe demais. */
-    public void setHome(BlockPos home, int leashRange, String zoneId) {
+    /**
+     * Define a casa e o território do mob. Ele passeia dentro do território e, se for puxado
+     * além de {@code leashRange} blocos da borda, desiste, cura e volta para casa.
+     */
+    public void setHome(BlockPos home, AABB territory, int leashRange) {
         this.home = home.immutable();
+        this.territory = territory;
         this.leashRange = leashRange;
-        this.zoneId = zoneId;
-        restrictTo(this.home, Math.max(4, leashRange / 2));
+        Vec3 center = territory.getCenter();
+        int wanderRadius = (int) Math.max(8, Math.max(territory.getXsize(), territory.getZsize()) / 2);
+        restrictTo(BlockPos.containing(center.x, home.getY(), center.z), wanderRadius);
     }
 
     // --- Voltar para casa (como em MMOs: puxou longe demais, o mob desiste, cura e volta) ---
@@ -136,25 +154,72 @@ public class RpgMob extends Monster implements RangedAttackMob {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (home == null) {
+        if (home == null || territory == null) {
             return;
         }
-        double distanceSqr = distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
-        if (!returningHome && distanceSqr > (double) leashRange * leashRange) {
+        if (!returningHome && distanceSqrOutsideTerritory() > (double) leashRange * leashRange) {
             returningHome = true;
             returningTicks = 0;
+            threat.clear();
             setTarget(null);
             setHealth(getMaxHealth());
         }
         if (returningHome) {
             setTarget(null);
             returningTicks++;
-            if (distanceSqr < 9) {
+            double homeDistanceSqr = distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+            if (homeDistanceSqr < 9) {
                 returningHome = false;
             } else if (returningTicks > RETURN_HOME_TIMEOUT_TICKS) {
                 teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
                 returningHome = false;
             }
+        } else if (tickCount % THREAT_CHECK_TICKS == 0) {
+            updateTargetFromThreat();
+        }
+    }
+
+    /** Distância ao quadrado até a borda do território (zero se estiver dentro). */
+    private double distanceSqrOutsideTerritory() {
+        double dx = Math.max(0, Math.max(territory.minX - getX(), getX() - territory.maxX));
+        double dy = Math.max(0, Math.max(territory.minY - getY(), getY() - territory.maxY));
+        double dz = Math.max(0, Math.max(territory.minZ - getZ(), getZ() - territory.maxZ));
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    // --- Agro por dano ---
+
+    /** Chamado quando um jogador causa dano a este mob. */
+    public void addThreat(Player player, float damage) {
+        if (!returningHome && damage > 0) {
+            threat.merge(player.getUUID(), damage, Float::sum);
+        }
+    }
+
+    /** Persegue o jogador que causou mais dano e ainda é um alvo válido. */
+    private void updateTargetFromThreat() {
+        if (threat.isEmpty()) {
+            return;
+        }
+        double maxDistance = getAttributeValue(Attributes.FOLLOW_RANGE) * 2;
+        Player best = null;
+        float bestThreat = 0;
+        Iterator<Map.Entry<UUID, Float>> it = threat.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Float> entry = it.next();
+            Player player = level().getPlayerByUUID(entry.getKey());
+            if (player == null || !player.isAlive() || player.isSpectator() || player.isCreative()
+                    || distanceToSqr(player) > maxDistance * maxDistance) {
+                it.remove();
+                continue;
+            }
+            if (entry.getValue() > bestThreat) {
+                best = player;
+                bestThreat = entry.getValue();
+            }
+        }
+        if (best != null && getTarget() != best) {
+            setTarget(best);
         }
     }
 
@@ -209,10 +274,6 @@ public class RpgMob extends Monster implements RangedAttackMob {
     /** Defesa reduz o dano recebido: dano × 100 / (100 + defesa). */
     public float getDefense() {
         return definition == null ? 0 : definition.defense();
-    }
-
-    public String getZoneId() {
-        return zoneId;
     }
 
     // --- Cliente ---

@@ -1,0 +1,124 @@
+package com.oldstories.combat;
+
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.oldstories.network.SyncCombatModePayload;
+import com.oldstories.skill.SkillManager;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Modo de combate: as teclas 1 a 9 usam skills, a mão fica vazia e itens não podem ser usados.
+ *
+ * O cliente liga e desliga; o servidor guarda o estado e avisa os outros jogadores,
+ * para que eles também deixem de ver o item na mão de quem está em combate.
+ * Esta classe não usa nada exclusivo do cliente, então pode ser carregada no servidor.
+ */
+public final class CombatMode {
+    private CombatMode() {}
+
+    // --- Estado no cliente ---
+
+    /** Modo de combate do jogador local. */
+    private static volatile boolean localActive;
+    /** Ids de entidade de outros jogadores em modo de combate (para esconder o item da mão deles). */
+    private static final Set<Integer> REMOTE_ACTIVE = ConcurrentHashMap.newKeySet();
+
+    public static boolean isLocalActive() {
+        return localActive;
+    }
+
+    public static void setLocalActive(boolean active) {
+        localActive = active;
+    }
+
+    public static boolean isRemoteActive(int entityId) {
+        return REMOTE_ACTIVE.contains(entityId);
+    }
+
+    public static void applySync(SyncCombatModePayload payload) {
+        if (payload.self()) {
+            localActive = payload.active();
+        } else if (payload.active()) {
+            REMOTE_ACTIVE.add(payload.entityId());
+        } else {
+            REMOTE_ACTIVE.remove(payload.entityId());
+        }
+    }
+
+    public static void resetClient() {
+        localActive = false;
+        REMOTE_ACTIVE.clear();
+    }
+
+    // --- Estado no servidor ---
+
+    public static boolean isActive(Player player) {
+        if (player.level().isClientSide()) {
+            return localActive;
+        }
+        return SkillManager.state(player).isCombatMode();
+    }
+
+    public static void setActive(ServerPlayer player, boolean active) {
+        SkillManager.state(player).setCombatMode(active);
+        broadcast(player);
+    }
+
+    /** Envia o estado ao próprio jogador e a quem está vendo ele. */
+    public static void broadcast(ServerPlayer player) {
+        boolean active = SkillManager.state(player).isCombatMode();
+        PacketDistributor.sendToPlayer(player, new SyncCombatModePayload(player.getId(), active, true));
+        PacketDistributor.sendToPlayersTrackingEntity(player, new SyncCombatModePayload(player.getId(), active, false));
+    }
+
+    // --- Eventos ---
+
+    /** Quem começa a ver um jogador recebe o estado de combate dele. */
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
+            PacketDistributor.sendToPlayer(viewer, new SyncCombatModePayload(target.getId(),
+                    SkillManager.state(target).isCombatMode(), false));
+        }
+    }
+
+    /** Ao morrer, o estado de skills zera; o cliente é avisado de que saiu do modo de combate. */
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            broadcast(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (isActive(event.getEntity())) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (isActive(event.getEntity())) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (isActive(event.getEntity())) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+}

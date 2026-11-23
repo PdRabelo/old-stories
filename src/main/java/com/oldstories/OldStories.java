@@ -3,6 +3,7 @@ package com.oldstories;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.oldstories.combat.CombatMode;
 import com.oldstories.command.OldStoriesCommands;
 import com.oldstories.gameplay.VanillaOverrides;
 import com.oldstories.mob.MobEvents;
@@ -37,6 +38,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(PlayerStatsEvents.class);
         NeoForge.EVENT_BUS.register(SkillEvents.class);
         NeoForge.EVENT_BUS.register(MobEvents.class);
+        NeoForge.EVENT_BUS.register(CombatMode.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
 
         LOGGER.info("Old Stories carregado");

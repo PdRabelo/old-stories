@@ -8,7 +8,9 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -39,6 +41,14 @@ public final class MobEvents {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof RpgMob mob && mob.getDefense() > 0) {
             event.setAmount(event.getAmount() * 100F / (100F + mob.getDefense()));
+        }
+    }
+
+    /** Dano causado por jogadores entra na tabela de agro do mob. */
+    @SubscribeEvent
+    public static void onDamageDealt(LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof RpgMob mob && event.getSource().getEntity() instanceof Player player) {
+            mob.addThreat(player, event.getNewDamage());
         }
     }
 

@@ -20,6 +20,16 @@ public class SkillState {
     float shieldMax;
     long shieldUntil;
 
+    private boolean combatMode;
+
+    public boolean isCombatMode() {
+        return combatMode;
+    }
+
+    public void setCombatMode(boolean combatMode) {
+        this.combatMode = combatMode;
+    }
+
     public boolean isCasting() {
         return castingSkill != null;
     }

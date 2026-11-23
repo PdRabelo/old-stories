@@ -1,5 +1,6 @@
 {
   "name": "Banca da Lysa",
+  "buys_all": true,
   "buy": [
     { "item": { "id": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:healing" } } }, "price": 15 },
     { "item": { "id": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:strong_healing" } } }, "price": 35 },

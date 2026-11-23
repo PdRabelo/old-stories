@@ -241,14 +241,19 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Lojas** em `data/oldstories/oldstories/shop/<id>.json`:
   - `name`: nome mostrado.
   - `buy`: o que o jogador compra. `item` pode ser só o id (`"minecraft:bread"`) ou um objeto com `id`, `count` e `components` (ex.: poção de cura). `price` é pelo pacote.
-  - `sell` (opcional): **sem ele, a loja compra qualquer item** pelo valor da tabela de valores. Com ele, compra só os itens da lista (`item` e `price` opcional; sem `price`, usa a tabela).
-- **Tabela de valores** em `data/oldstories/oldstories/item_value/<nome>.json` (todos os arquivos se somam): `{ "minecraft:leather": 3, "minecraft:dirt": 0 }`. O valor mora no item (a tabela) e cada loja pode sobrescrever na própria lista `sell`. **Item sem valor na tabela (ou com 0) não é comprado por ninguém**: não existe preço automático.
+  - `buys_all` (padrão `true`): a loja compra **qualquer item** do jogador pelo preço base. Com `false`, compra **só os itens da lista** `sell`.
+  - `sell` (opcional): itens com preço próprio, `{ "item": "...", "price": N }`. `price` é opcional; sem ele, vale o preço base. Com `buys_all: true` a lista só muda o preço desses itens; com `false` ela é a lista do que a loja aceita.
+- **Preço base** em `data/oldstories/oldstories/item_value/<nome>.json` (todos os arquivos se somam):
+  - `tiers`: preço por tier (hoje a raridade do item): `common`, `uncommon`, `rare`, `epic`.
+  - `items`: preço de itens específicos, que vence o tier.
+  - Valor `0` = sem valor: ninguém compra (bom para itens de quest).
+  - Resumo da ordem: preço da loja (`sell`) → preço do item (`items`) → preço do tier (`tiers`).
   - Estoque infinito por enquanto.
 - **Tela de loja com carrinho** (mistura de Ragnarok e MapleStory): à esquerda o que a loja vende; à direita **os seus itens** que ela compra, com a quantidade no ícone (lojas com lista própria mostram em cinza, em "Também compra", o que você não tem). Seus itens aparecem **em pacotes**, como no inventário (128 carvões = um pacote de 99 e um de 29), e cada pacote vira uma linha do carrinho. Clicar num item põe 1 no carrinho (Shift: 10). Cada linha tem **[-] [campo digitável] [+] [Máx] [x]** (Shift no - ou + anda de 10 em 10). **Máx** na venda = o pacote inteiro; na compra = o máximo que o saldo paga, contando o resto do carrinho. O resumo mostra quanto você recebe, paga e o saldo depois; o dinheiro das vendas pode pagar as compras. **Adicionar tudo** coloca todos os pacotes que dá para vender, menos ferramentas, armas e armaduras. **Confirmar** fecha tudo de uma vez, sem modal.
 - Itens iguais = mesmo item e mesmos componentes (poção de cura e garrafa d'água são linhas diferentes). Vender só tira do inventário principal (nunca da armadura vestida nem da mão secundária).
 - **Segurança:** o servidor guarda as listas que mandou; o cliente só manda "linha N, quantidade Q" para cada item do carrinho. O servidor confere preço, moedas, itens e se você continua perto do NPC (até 8 blocos), e faz **tudo ou nada**. Depois manda a loja de novo (a tela atualiza e o carrinho esvazia).
 - **Diálogo:** ação `open_shop` (`shop`), ação `give_money` (`amount`) e condição `money_at_least` (`amount`).
-- **Exemplo:** Lysa (`oldstories:merchant`) vende poções de cura, maçã dourada, tochas e pão, e compra qualquer item (não tem lista `sell`). O Aldric agora também paga 25 moedas pelo relato dos bandidos.
+- **Exemplo:** Lysa (`oldstories:merchant`) vende poções de cura, maçã dourada, tochas e pão, e compra qualquer item (`buys_all: true`, sem lista `sell`). O Aldric agora também paga 25 moedas pelo relato dos bandidos.
 
 ### Ajustes após o teste do M6
 - **NPCs apareciam como zumbi ao carregar o mundo:** a textura não é salva e só era reaplicada no refresh periódico (5 s). Agora é aplicada assim que o NPC é carregado.

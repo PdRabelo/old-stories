@@ -1,17 +1,25 @@
 {
-  "minecraft:leather": 3,
-  "minecraft:feather": 1,
-  "minecraft:arrow": 1,
-  "minecraft:bone": 1,
-  "minecraft:string": 1,
-  "minecraft:coal": 2,
-  "minecraft:charcoal": 2,
-  "minecraft:iron_nugget": 1,
-  "minecraft:iron_ingot": 8,
-  "minecraft:gold_nugget": 2,
-  "minecraft:gold_ingot": 18,
-  "minecraft:emerald": 25,
-  "minecraft:diamond": 60,
-  "minecraft:bread": 1,
-  "minecraft:golden_apple": 30
+  "tiers": {
+    "common": 1,
+    "uncommon": 5,
+    "rare": 15,
+    "epic": 40
+  },
+  "items": {
+    "minecraft:leather": 3,
+    "minecraft:feather": 1,
+    "minecraft:arrow": 1,
+    "minecraft:bone": 1,
+    "minecraft:string": 1,
+    "minecraft:coal": 2,
+    "minecraft:charcoal": 2,
+    "minecraft:iron_nugget": 1,
+    "minecraft:iron_ingot": 8,
+    "minecraft:gold_nugget": 2,
+    "minecraft:gold_ingot": 18,
+    "minecraft:emerald": 25,
+    "minecraft:diamond": 60,
+    "minecraft:bread": 1,
+    "minecraft:golden_apple": 30
+  }
 }

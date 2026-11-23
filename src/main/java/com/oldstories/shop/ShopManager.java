@@ -95,14 +95,11 @@ public final class ShopManager {
         return offers;
     }
 
-    /** Lojas com lista própria: itens da lista que o jogador não tem (para mostrar em cinza). */
+    /** Itens da lista "sell" da loja que o jogador não tem (para mostrar em cinza, "Também compra"). */
     private static List<Offer> wantedItems(Shop shop, List<Offer> owned) {
         List<Offer> wanted = new ArrayList<>();
-        if (shop.sell().isEmpty()) {
-            return wanted;
-        }
         Map<Item, Boolean> seen = new LinkedHashMap<>();
-        for (Shop.SellEntry entry : shop.sell().get()) {
+        for (Shop.SellEntry entry : shop.sell()) {
             if (seen.putIfAbsent(entry.item(), true) != null
                     || owned.stream().anyMatch(o -> o.item().is(entry.item()))) {
                 continue;

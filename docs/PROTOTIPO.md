@@ -150,7 +150,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 
 - **Recarga global** de 0,6 s entre quaisquer skills.
 - **Conjuração:** reduz a velocidade de movimento pela metade. A mana só é gasta quando a skill sai.
-- **Interrupção:** um golpe que tire 5% ou mais da vida máxima cancela a conjuração. O escudo absorve antes, então protege o cast.
+- **Interrupção:** qualquer golpe que chegue na vida cancela a conjuração. Dano absorvido inteiro pelo escudo não interrompe, então a Barreira protege o cast. (A primeira versão exigia 5% da vida máxima num golpe, mas os mobs vanilla batem pouco demais para isso.)
 - **AGI** encurta o cast: tempo × 100 / (100 + 3 × AGI).
 - **Projéteis** não acertam jogadores (PvP em aberto) e não quebram blocos.
 - **Ícones provisórios** com itens vanilla (ametista, carga de fogo, escudo).

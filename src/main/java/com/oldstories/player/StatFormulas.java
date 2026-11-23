@@ -37,8 +37,12 @@ public final class StatFormulas {
 
     /** Tempo mínimo entre duas skills quaisquer (recarga global), em ticks. */
     public static final int GLOBAL_COOLDOWN_TICKS = 12;
-    /** Dano que interrompe uma conjuração, como fração da vida máxima, num único golpe. */
-    public static final float CAST_INTERRUPT_DAMAGE_FRACTION = 0.05F;
+    /**
+     * Dano mínimo, num único golpe, que interrompe uma conjuração.
+     * Zero = qualquer golpe que chegue na vida interrompe. Dano absorvido inteiro pelo escudo não conta.
+     * (Um limite por fração da vida máxima não funcionava: os mobs vanilla batem pouco demais.)
+     */
+    public static final float CAST_INTERRUPT_MIN_DAMAGE = 0.0F;
     /** Redução de velocidade de movimento enquanto conjura (0,5 = metade). */
     public static final float CASTING_SLOWDOWN = 0.5F;
 

@@ -121,13 +121,13 @@ public final class SkillManager {
 
     // --- Interrupção ---
 
-    /** Chamado depois que o jogador leva dano na vida. Golpes fortes interrompem a conjuração. */
+    /** Chamado depois que o jogador leva dano na vida (o escudo já absorveu o que podia). */
     public static void onDamageTaken(ServerPlayer player, float damage) {
         SkillState state = state(player);
         if (!state.isCasting()) {
             return;
         }
-        if (damage >= player.getMaxHealth() * StatFormulas.CAST_INTERRUPT_DAMAGE_FRACTION) {
+        if (damage > 0 && damage >= StatFormulas.CAST_INTERRUPT_MIN_DAMAGE) {
             interrupt(player, state);
         }
     }

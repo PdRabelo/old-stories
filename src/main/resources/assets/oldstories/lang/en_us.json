@@ -4,10 +4,6 @@
   "key.oldstories.combat_mode": "Combat mode",
   "key.oldstories.dodge": "Dodge",
   "damage.oldstories.dodged": "Dodge!",
-  "class.oldstories.mage": "Mage",
-  "skill.oldstories.arcane_bolt": "Arcane Bolt",
-  "skill.oldstories.arcane_blast": "Arcane Blast",
-  "skill.oldstories.arcane_barrier": "Arcane Barrier",
   "message.oldstories.combat_mode.on": "Combat mode on: keys 1-9 use skills",
   "message.oldstories.combat_mode.off": "Combat mode off",
   "message.oldstories.skill.cooldown": "On cooldown (%ss)",
@@ -54,7 +50,7 @@
   "entity.oldstories.rpg_mob": "Mob",
   "entity.oldstories.rpg_mob.name": "%s · Lv. %s",
   "entity.oldstories.rpg_mob.name_health": "%s · Lv. %s  ❤ %s/%s",
-  "entity.oldstories.arcane_projectile": "Arcane projectile",
+  "entity.oldstories.spell_projectile": "Spell projectile",
   "entity.oldstories.npc": "NPC",
   "screen.oldstories.dialogue.leave": "End conversation",
   "hud.oldstories.coins": "%s coins",
@@ -105,5 +101,8 @@
   "command.oldstories.quest.active": "Active: %s",
   "command.oldstories.quest.completed": "Completed: %s",
   "command.oldstories.quest.reset": "Quest %s forgotten",
-  "command.oldstories.quest.unknown": "Unknown quest: %s"
+  "command.oldstories.quest.unknown": "Unknown quest: %s",
+  "effect.oldstories.wet": "Wet",
+  "message.oldstories.class_changed": "You are now a %s!",
+  "command.oldstories.class.unknown": "Unknown class: %s"
 }

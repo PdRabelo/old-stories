@@ -1,0 +1,7 @@
+{
+  "name": "Barreira Arcana",
+  "icon": "minecraft:shield",
+  "mana": 25,
+  "cooldown_ticks": 300,
+  "effect": { "type": "shield", "amount": { "base": 20, "per_int": 4 }, "duration_ticks": 160 }
+}

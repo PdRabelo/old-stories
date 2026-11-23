@@ -3,6 +3,7 @@ package com.oldstories.skill;
 import com.oldstories.OldStories;
 import com.oldstories.combat.DamageNumbers;
 import com.oldstories.network.SyncSkillStatePayload;
+import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.StatFormulas;
@@ -42,7 +43,8 @@ public final class SkillManager {
             return;
         }
         PlayerStats stats = PlayerStatsManager.get(player);
-        Skill skill = Skills.get(stats.getPlayerClass().skillInSlot(slot));
+        ClassDefinition playerClass = stats.getClassDefinition();
+        Skill skill = playerClass == null ? null : Skills.get(playerClass.skillInSlot(slot));
         if (skill == null) {
             return;
         }
@@ -79,7 +81,7 @@ public final class SkillManager {
         stats.setMana(stats.getMana() - skill.manaCost());
         state.globalCooldownUntil = now + StatFormulas.GLOBAL_COOLDOWN_TICKS;
         if (skill.cooldownTicks() > 0) {
-            state.cooldownUntil.put(skill.id(), now + skill.cooldownTicks());
+            state.cooldownUntil.put(skill.id().toString(), now + skill.cooldownTicks());
         }
         skill.execute(player, stats);
     }
@@ -94,7 +96,14 @@ public final class SkillManager {
                 return;
             }
             if (now >= state.castEnd) {
-                Skill skill = state.castingSkill;
+                // Relê a skill (pode ter mudado num /reload durante o cast).
+                Skill skill = Skills.get(state.castingSkill.id());
+                if (skill == null) {
+                    state.clearCast();
+                    setCastingSlowdown(player, false);
+                    sync(player);
+                    return;
+                }
                 state.clearCast();
                 setCastingSlowdown(player, false);
                 PlayerStats stats = PlayerStatsManager.get(player);
@@ -109,6 +118,8 @@ public final class SkillManager {
                         player.getZ(), 6, 0.4, 0.6, 0.4, 0.5);
             }
         }
+
+        HandEffects.tick(player, state);
 
         if (state.shield > 0) {
             if (now >= state.shieldUntil) {
@@ -231,7 +242,7 @@ public final class SkillManager {
 
     public static void sync(ServerPlayer player) {
         PlayerStats stats = PlayerStatsManager.get(player);
-        PacketDistributor.sendToPlayer(player, SyncSkillStatePayload.from(stats.getPlayerClass(), state(player),
+        PacketDistributor.sendToPlayer(player, SyncSkillStatePayload.from(stats.getClassDefinition(), state(player),
                 player.serverLevel().getGameTime()));
     }
 

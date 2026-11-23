@@ -13,6 +13,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.oldstories.mob.MobDefinition;
 import com.oldstories.mob.MobDefinitions;
+import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.RpgAttribute;
@@ -39,13 +40,14 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /oldstories xp <quantidade>                          dá XP (GM)
  *   /oldstories setlevel <nível>                         define o nível (GM)
  *   /oldstories reset                                    volta ao nível 1 (GM)
+ *   /oldstories class set <classe>                       troca a classe (GM; ex.: oldstories:elementalist)
  * Mobs e zonas (GM):
  *   /oldstories spawn <mob>                              cria um mob na sua posição
  *   /oldstories zone create <id> <raio> <mob> <máximo>   cria uma zona centrada em você
  *   /oldstories zone list                                lista as zonas
  *   /oldstories zone remove <id>                         apaga a zona e os mobs dela
  * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}. Quests: ver {@link QuestCommands}.
- * Para recarregar os JSONs (mobs, zonas, NPCs, diálogos, lojas, quests): /reload
+ * Para recarregar os JSONs (mobs, zonas, NPCs, diálogos, lojas, quests, skills, classes): /reload
  */
 public final class OldStoriesCommands {
     private OldStoriesCommands() {}
@@ -55,6 +57,8 @@ public final class OldStoriesCommands {
 
     private static final SuggestionProvider<CommandSourceStack> MOB_IDS =
             (ctx, builder) -> SharedSuggestionProvider.suggestResource(MobDefinitions.ids(), builder);
+    private static final SuggestionProvider<CommandSourceStack> CLASS_IDS =
+            (ctx, builder) -> SharedSuggestionProvider.suggestResource(ClassDefinition.CLASSES.ids(), builder);
     private static final SuggestionProvider<CommandSourceStack> ZONE_IDS =
             (ctx, builder) -> SharedSuggestionProvider.suggest(
                     SpawnZoneManager.zones().stream().map(Map.Entry::getKey), builder);
@@ -79,6 +83,11 @@ public final class OldStoriesCommands {
                         .requires(source -> source.hasPermission(GM_PERMISSION))
                         .then(Commands.argument("mob", ResourceLocationArgument.id()).suggests(MOB_IDS)
                                 .executes(ctx -> spawnMob(ctx.getSource(), ResourceLocationArgument.getId(ctx, "mob")))))
+                .then(Commands.literal("class")
+                        .requires(source -> source.hasPermission(GM_PERMISSION))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("class", ResourceLocationArgument.id()).suggests(CLASS_IDS)
+                                        .executes(ctx -> setClass(ctx.getSource(), ResourceLocationArgument.getId(ctx, "class"))))))
                 .then(zoneCommands())
                 .then(NpcCommands.npc())
                 .then(NpcCommands.flag())
@@ -145,6 +154,15 @@ public final class OldStoriesCommands {
         ServerPlayer player = source.getPlayerOrException();
         PlayerStatsManager.reset(player);
         source.sendSuccess(() -> Component.translatable("command.oldstories.reset"), true);
+        return 1;
+    }
+
+    private static int setClass(CommandSourceStack source, ResourceLocation classId) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (!PlayerStatsManager.setClass(player, classId)) {
+            source.sendFailure(Component.translatable("command.oldstories.class.unknown", classId.toString()));
+            return 0;
+        }
         return 1;
     }
 

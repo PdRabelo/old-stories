@@ -1,0 +1,8 @@
+{
+  "name": "Explosão Arcana",
+  "icon": "minecraft:fire_charge",
+  "mana": 20,
+  "cooldown_ticks": 120,
+  "cast_ticks": 30,
+  "effect": { "type": "projectile", "element": "arcane", "damage": { "base": 14, "per_int": 2.5 }, "speed": 1.3, "radius": 3 }
+}

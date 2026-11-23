@@ -1,0 +1,6 @@
+{
+  "name": "Projétil Arcano",
+  "icon": "minecraft:amethyst_shard",
+  "mana": 4,
+  "effect": { "type": "projectile", "element": "arcane", "damage": { "base": 5, "per_int": 1.0 }, "speed": 2.0 }
+}

@@ -3,10 +3,8 @@ package com.oldstories.client;
 import java.util.Arrays;
 
 import com.oldstories.network.SyncSkillStatePayload;
-import com.oldstories.player.PlayerClass;
+import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.StatFormulas;
-import com.oldstories.skill.Skill;
-import com.oldstories.skill.Skills;
 
 /**
  * Cópia no cliente do estado de skills, recebida do servidor e contada para baixo a cada tick.
@@ -15,12 +13,12 @@ import com.oldstories.skill.Skills;
 public final class ClientSkillState {
     private ClientSkillState() {}
 
-    private static final int SLOTS = PlayerClass.SKILL_BAR_SIZE;
+    private static final int SLOTS = ClassDefinition.SKILL_BAR_SIZE;
 
-    private static final String[] slots = new String[SLOTS];
+    private static final SyncSkillStatePayload.Slot[] slots = new SyncSkillStatePayload.Slot[SLOTS];
     private static final int[] cooldownRemaining = new int[SLOTS];
     private static int globalCooldownRemaining;
-    private static Skill castingSkill;
+    private static String castingName = "";
     private static int castTotal;
     private static int castRemaining;
     private static float shield;
@@ -32,11 +30,11 @@ public final class ClientSkillState {
 
     public static void update(SyncSkillStatePayload payload) {
         for (int i = 0; i < SLOTS; i++) {
-            slots[i] = i < payload.slots().size() ? payload.slots().get(i) : "";
+            slots[i] = i < payload.slots().size() ? payload.slots().get(i) : SyncSkillStatePayload.Slot.EMPTY;
             cooldownRemaining[i] = i < payload.cooldownRemaining().length ? payload.cooldownRemaining()[i] : 0;
         }
         globalCooldownRemaining = payload.globalCooldownRemaining();
-        castingSkill = Skills.get(payload.castingSkill());
+        castingName = payload.castingName();
         castTotal = payload.castTotal();
         castRemaining = payload.castRemaining();
         shield = payload.shield();
@@ -59,23 +57,25 @@ public final class ClientSkillState {
     }
 
     public static void reset() {
-        Arrays.fill(slots, "");
+        Arrays.fill(slots, SyncSkillStatePayload.Slot.EMPTY);
         Arrays.fill(cooldownRemaining, 0);
         globalCooldownRemaining = 0;
-        castingSkill = null;
+        castingName = "";
         castTotal = 0;
         castRemaining = 0;
         shield = 0;
         shieldMax = 0;
     }
 
-    public static Skill skillInSlot(int slot) {
-        return Skills.get(slots[slot]);
+    /** A skill no slot, ou null se vazio. */
+    public static SyncSkillStatePayload.Slot skillInSlot(int slot) {
+        SyncSkillStatePayload.Slot info = slots[slot];
+        return info.isEmpty() ? null : info;
     }
 
     /** Fração da recarga que falta (0 = pronta, 1 = acabou de usar), já considerando a recarga global. */
     public static float cooldownFraction(int slot) {
-        Skill skill = skillInSlot(slot);
+        SyncSkillStatePayload.Slot skill = skillInSlot(slot);
         if (skill == null) {
             return 0;
         }
@@ -90,11 +90,11 @@ public final class ClientSkillState {
     }
 
     public static boolean isCasting() {
-        return castingSkill != null && castTotal > 0;
+        return !castingName.isEmpty() && castTotal > 0;
     }
 
-    public static Skill castingSkill() {
-        return castingSkill;
+    public static String castingName() {
+        return castingName;
     }
 
     /** Progresso da conjuração de 0 a 1. */

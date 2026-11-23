@@ -1,0 +1,12 @@
+{
+  "name": "Elementalista",
+  "skill_bar": [
+    "oldstories:arcane_bolt",
+    "oldstories:water_jet",
+    "oldstories:stone_lance",
+    "oldstories:tremor",
+    "oldstories:arcane_blast",
+    "oldstories:arcane_barrier"
+  ],
+  "hand_elements": ["water", "earth"]
+}

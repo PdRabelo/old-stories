@@ -86,7 +86,7 @@ public final class StatsHud {
             int castWidth = 120;
             int castX = graphics.guiWidth() / 2 - castWidth / 2;
             int castY = screenHeight - 72;
-            graphics.drawCenteredString(font, Component.translatable(ClientSkillState.castingSkill().translationKey()),
+            graphics.drawCenteredString(font, ClientSkillState.castingName(),
                     graphics.guiWidth() / 2, castY - 11, COLOR_TEXT);
             graphics.fill(castX - 1, castY - 1, castX + castWidth + 1, castY + 5, COLOR_BORDER);
             drawThinBar(graphics, castX, castY, castWidth, 4, ClientSkillState.castProgress(), COLOR_CAST);

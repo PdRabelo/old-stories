@@ -113,8 +113,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | M4 ✅ | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
 | M5 ✅ | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
 | M6 ✅ | **Economia** | Moeda e loja de mercador funcionando |
-| M7 🧪 | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
-| M8 | **Elementalista** | Quest de evolução, água, terra, combo lamaçal e tremor |
+| M7 ✅ | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
+| M8 🧪 | **Elementalista** | Quest de evolução, água, terra, combo lamaçal e tremor |
 | M9 | **Vila** | Vila construída, área protegida, tudo integrado e testado em multiplayer |
 
 ✅ concluído · 🧪 implementado, em teste
@@ -140,7 +140,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 
 ### M2: Skills do Mago
 - **Modo de combate:** tecla **R** liga e desliga. Ligado, as teclas 1 a 9 usam skills e a barra de skills substitui a hotbar.
-- **Skills** (números provisórios, em `skill/mage/`):
+- **Skills** (números provisórios; desde o M8 ficam em JSON, ver M8):
 
 | Slot | Skill | Mana | Recarga | Cast | Efeito |
 |---|---|---|---|---|---|
@@ -298,3 +298,33 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 ### Ajustes após o teste do M7
 - **"Preciso ficar mais forte primeiro"** aparecia mesmo acima do nível 3. Nova condição de diálogo `level_below` (`level`), e a opção só aparece abaixo do nível 3.
 - **Aldric depois da cadeia:** em vez de repetir o agradecimento, ele agradece uma vez na entrega e depois passa a ter uma conversa normal (como está a vila, se precisa de ajuda, rumor das minas). As respostas finais de cada ramo encerram a conversa. O nó `more_work` fica como gancho para quests futuras.
+
+### M8: Elementalista
+- **Skills em JSON** em `data/oldstories/oldstories/skill/<id>.json`: `name`, `icon` (item provisório), `mana`, `cooldown_ticks`, `cast_ticks` e `effect`. As skills do Mago foram migradas sem mudar os números.
+  - `projectile`: `element` (`arcane`, `water`, `earth`), `damage` (`base`, `per_int`), `speed`, `radius` (0 = um alvo; maior = área) e `wet_ticks` (quanto tempo deixa o alvo Molhado).
+  - `shield`: `amount` (`base`, `per_int`) e `duration_ticks`.
+  - `tremor`: `damage`, `length` (blocos para a frente), `width` e `knockup` (força para cima).
+  - O cliente não lê esses arquivos: o servidor manda nome, ícone, custo e recarga junto com a barra. Editar o JSON + `/reload` já atualiza a barra de quem está online.
+- **Classes em JSON** em `data/oldstories/oldstories/class/<id>.json`: `name`, `skill_bar` (até 9 ids; posição = tecla) e `hand_elements` (opcional). O personagem guarda o id da classe (`oldstories:mage` por padrão; saves antigos com `mage` continuam funcionando).
+- **Elementos e combo:**
+  - **Água** aplica **Molhado** (efeito de status próprio: pinga água e apaga fogo).
+  - **Terra** num alvo Molhado consome o Molhado e cria um **lamaçal** aos pés dele: camada de lama falsa (block displays) no chão e lentidão IV nos mobs dentro. Lamaçais muito próximos se juntam. Números em `combo/mud.json` (`radius`, `duration_ticks`, `slowness_level`).
+  - O lamaçal ainda não "afunda" o mob visualmente; fica para a passada de visual.
+- **Skills do Elementalista:**
+
+| Slot | Skill | Mana | Recarga | Cast | Efeito |
+|---|---|---|---|---|---|
+| 1 | Projétil Arcano | 4 | — | instantâneo | 5 + 1 × INT |
+| 2 | Jato d'Água | 8 | 2 s | instantâneo | 6 + 1,2 × INT e Molhado por 8 s |
+| 3 | Lança de Pedra | 14 | 4 s | instantâneo | 12 + 2 × INT (terra: vira lamaçal em alvo molhado) |
+| 4 | Tremor | 30 | 12 s | 1 s | Onda de 8 blocos para a frente, 3 de largura: 10 + 2 × INT, joga para cima (terra) |
+| 5 | Explosão Arcana | 20 | 6 s | 1,5 s | 14 + 2,5 × INT em área |
+| 6 | Barreira Arcana | 25 | 15 s | instantâneo | Escudo de 20 + 4 × INT |
+
+- **Tremor com block displays:** cada fileira levanta cópias falsas dos blocos do chão, que sobem, param e voltam. O mundo não muda. Blocos falsos que sobrarem num crash somem ao carregar o mundo.
+- **Mãos no modo de combate:** classes com `hand_elements` mostram partículas nas mãos (Elementalista: água pingando na direita, terra caindo na esquerda), visíveis para todos.
+- **Quest de evolução** (`quest/elemental_trial.json`): com o Thalion, a partir do nível 5 e sendo Mago. Objetivo: falar com Nerea (Espírito da Água) e Gorm (Espírito da Terra), que guardam santuários perto da vila. Ao entregar, a recompensa `"class": "oldstories:elementalist"` troca a classe (mensagem, partículas e a barra muda na hora).
+  - Novos campos de quest: `requires.class` e `rewards.class`.
+  - Os espíritos são NPCs: coloque com `/oldstories npc spawn oldstories:water_spirit` e `oldstories:earth_spirit` onde ficarem os santuários.
+- **Comando:** `/oldstories class set <classe>` (GM) para testar sem fazer a quest.
+- **Estrutura:** `skill/mage/*` e o enum `PlayerClass` saíram; entraram `SkillDefinition`, `SkillEffects`, `ClassDefinition`, o pacote `magic/` (elementos, lamaçal, tremor, block displays) e o efeito `effect/WetEffect`. O projétil virou `SpellProjectile`.

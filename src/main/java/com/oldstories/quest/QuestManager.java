@@ -74,6 +74,10 @@ public final class QuestManager {
         if (PlayerStatsManager.get(player).getLevel() < quest.requires().level()) {
             return false;
         }
+        if (quest.requires().playerClass().isPresent()
+                && !quest.requires().playerClass().get().equals(PlayerStatsManager.get(player).getClassId())) {
+            return false;
+        }
         QuestLog log = log(player);
         for (ResourceLocation required : quest.requires().quests()) {
             if (!log.isCompleted(required)) {
@@ -163,6 +167,7 @@ public final class QuestManager {
         for (String flag : rewards.flags()) {
             player.getData(ModAttachments.PLAYER_FLAGS).set(flag);
         }
+        rewards.playerClass().ifPresent(classId -> PlayerStatsManager.setClass(player, classId));
         if (!parts.isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.oldstories.quest.rewards", String.join(", ", parts))
                     .withStyle(ChatFormatting.YELLOW));

@@ -1,0 +1,6 @@
+{
+  "name": "Gorm",
+  "title": "Espírito da Terra",
+  "texture": "minecraft:textures/entity/zombie/husk.png",
+  "dialogue": "oldstories:earth_spirit"
+}

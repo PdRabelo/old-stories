@@ -3,8 +3,10 @@ package com.oldstories.player;
 import com.oldstories.OldStories;
 import com.oldstories.network.SyncStatsPayload;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.skill.SkillManager;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -124,6 +126,24 @@ public final class PlayerStatsManager {
         }
         stats.setCoins((int) (stats.getCoins() - amount));
         sync(player);
+        return true;
+    }
+
+    /** Troca a classe (evolução). A barra de skills muda junto. Retorna false se a classe não existir. */
+    public static boolean setClass(ServerPlayer player, ResourceLocation classId) {
+        ClassDefinition definition = ClassDefinition.get(classId);
+        if (definition == null) {
+            OldStories.LOGGER.warn("Classe {} não existe", classId);
+            return false;
+        }
+        get(player).setClassId(classId);
+        sync(player);
+        SkillManager.sync(player);
+        player.sendSystemMessage(Component.translatable("message.oldstories.class_changed", definition.name())
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        player.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1,
+                player.getZ(), 60, 0.5, 0.8, 0.5, 0.4);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6F, 1.2F);
         return true;
     }
 

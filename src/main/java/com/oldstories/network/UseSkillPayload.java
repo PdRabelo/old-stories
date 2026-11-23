@@ -1,7 +1,7 @@
 package com.oldstories.network;
 
 import com.oldstories.OldStories;
-import com.oldstories.player.PlayerClass;
+import com.oldstories.player.ClassDefinition;
 
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
@@ -23,7 +23,7 @@ public record UseSkillPayload(int slot) implements CustomPacketPayload {
 
     private static UseSkillPayload read(FriendlyByteBuf buf) {
         int slot = buf.readVarInt();
-        if (slot < 0 || slot >= PlayerClass.SKILL_BAR_SIZE) {
+        if (slot < 0 || slot >= ClassDefinition.SKILL_BAR_SIZE) {
             throw new DecoderException("Slot de skill inválido");
         }
         return new UseSkillPayload(slot);

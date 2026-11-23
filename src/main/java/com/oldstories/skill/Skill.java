@@ -1,62 +1,33 @@
 package com.oldstories.skill;
 
-import java.util.function.Supplier;
-
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.RpgAttribute;
 import com.oldstories.player.StatFormulas;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 
-/**
- * Uma skill ativa. Os números (custo, recarga, cast) ficam aqui; o efeito fica em {@link #execute}.
- * A mesma definição existe no cliente e no servidor: o cliente usa para mostrar ícone, nome e custo.
- */
-public abstract class Skill {
-    private final String id;
-    private final float manaCost;
-    private final int cooldownTicks;
-    private final int baseCastTicks;
-    private final Supplier<Item> icon;
-
-    protected Skill(String id, float manaCost, int cooldownTicks, int baseCastTicks, Supplier<Item> icon) {
-        this.id = id;
-        this.manaCost = manaCost;
-        this.cooldownTicks = cooldownTicks;
-        this.baseCastTicks = baseCastTicks;
-        this.icon = icon;
-    }
-
-    public String id() {
-        return id;
-    }
-
-    public String translationKey() {
-        return "skill.oldstories." + id;
-    }
+/** Uma skill carregada: o id (nome do arquivo) e a definição do JSON. */
+public record Skill(ResourceLocation id, SkillDefinition definition) {
 
     public float manaCost() {
-        return manaCost;
+        return definition.mana();
     }
 
     public int cooldownTicks() {
-        return cooldownTicks;
-    }
-
-    /** Ícone provisório: um item vanilla, até termos arte própria. */
-    public Item icon() {
-        return icon.get();
+        return definition.cooldownTicks();
     }
 
     /** Tempo de conjuração já com o bônus de AGI. Zero = instantânea. */
     public int castTicks(PlayerStats stats) {
-        return StatFormulas.castTicks(baseCastTicks, stats.getAttribute(RpgAttribute.AGILITY));
+        return StatFormulas.castTicks(definition.castTicks(), stats.getAttribute(RpgAttribute.AGILITY));
     }
 
-    /** Chamado no servidor quando a skill sai (depois do cast, se houver). Mana e recarga já foram tratadas. */
-    public abstract void execute(ServerPlayer player, PlayerStats stats);
+    public void execute(ServerPlayer player, PlayerStats stats) {
+        definition.effect().execute(player, stats);
+    }
 
-    /** Chamado no servidor quando a conjuração começa (para som e efeitos). */
-    public void onCastStart(ServerPlayer player) {}
+    public void onCastStart(ServerPlayer player) {
+        definition.effect().onCastStart(player);
+    }
 }

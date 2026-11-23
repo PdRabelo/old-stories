@@ -7,7 +7,7 @@ import com.oldstories.combat.CombatMode;
 import com.oldstories.network.DodgePayload;
 import com.oldstories.network.SetCombatModePayload;
 import com.oldstories.network.UseSkillPayload;
-import com.oldstories.player.PlayerClass;
+import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.StatFormulas;
 
 import net.minecraft.ChatFormatting;
@@ -105,7 +105,7 @@ public final class ClientKeys {
             tryDodge(mc);
         }
         if (CombatMode.isLocalActive()) {
-            for (int slot = 0; slot < PlayerClass.SKILL_BAR_SIZE; slot++) {
+            for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
                 while (mc.options.keyHotbarSlots[slot].consumeClick()) {
                     PacketDistributor.sendToServer(new UseSkillPayload(slot));
                 }

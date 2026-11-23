@@ -1,0 +1,8 @@
+{
+  "name": "Tremor",
+  "icon": "minecraft:cobblestone",
+  "mana": 30,
+  "cooldown_ticks": 240,
+  "cast_ticks": 20,
+  "effect": { "type": "tremor", "damage": { "base": 10, "per_int": 2.0 }, "length": 8, "width": 3, "knockup": 0.45 }
+}

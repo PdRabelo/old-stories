@@ -90,7 +90,7 @@ public class OldStoriesClient {
 
     /** Projéteis mágicos não têm modelo; o visual vem das partículas. */
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.ARCANE_PROJECTILE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.RPG_MOB.get(), TexturedHumanoidRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC.get(), TexturedHumanoidRenderer::new);
     }

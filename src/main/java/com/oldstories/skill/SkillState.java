@@ -50,7 +50,7 @@ public class SkillState {
     }
 
     public long cooldownUntil(Skill skill) {
-        return cooldownUntil.getOrDefault(skill.id(), 0L);
+        return cooldownUntil.getOrDefault(skill.id().toString(), 0L);
     }
 
     public long globalCooldownUntil() {

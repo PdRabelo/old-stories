@@ -4,44 +4,59 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.oldstories.OldStories;
-import com.oldstories.player.PlayerClass;
+import com.oldstories.player.ClassDefinition;
 import com.oldstories.skill.Skill;
 import com.oldstories.skill.SkillState;
 import com.oldstories.skill.Skills;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Servidor → cliente: barra de skills, recargas restantes, conjuração e escudo.
+ * Servidor → cliente: barra de skills (com o que a tela precisa de cada skill: nome, ícone, custo, recarga),
+ * recargas restantes, conjuração e escudo. O cliente não lê os JSONs de skill: tudo vem daqui.
  * Os tempos vão como "ticks restantes"; o cliente conta para baixo sozinho até o próximo envio.
  */
-public record SyncSkillStatePayload(List<String> slots, int[] cooldownRemaining, int globalCooldownRemaining,
-                                    String castingSkill, int castTotal, int castRemaining,
+public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, int globalCooldownRemaining,
+                                    String castingName, int castTotal, int castRemaining,
                                     float shield, float shieldMax) implements CustomPacketPayload {
+
+    /** O que a barra mostra de uma skill. {@link #EMPTY} = slot vazio. */
+    public record Slot(String name, ResourceLocation icon, float manaCost, int cooldownTicks) {
+        public static final Slot EMPTY = new Slot("", BuiltInRegistries.ITEM.getDefaultKey(), 0, 0);
+
+        public boolean isEmpty() {
+            return name.isEmpty();
+        }
+    }
 
     public static final Type<SyncSkillStatePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "sync_skill_state"));
     public static final StreamCodec<FriendlyByteBuf, SyncSkillStatePayload> STREAM_CODEC =
             StreamCodec.ofMember(SyncSkillStatePayload::write, SyncSkillStatePayload::read);
 
-    public static SyncSkillStatePayload from(PlayerClass playerClass, SkillState state, long now) {
-        List<String> slots = new ArrayList<>();
-        int[] cooldowns = new int[PlayerClass.SKILL_BAR_SIZE];
-        for (int i = 0; i < PlayerClass.SKILL_BAR_SIZE; i++) {
-            String id = playerClass.skillInSlot(i);
-            slots.add(id == null ? "" : id);
-            Skill skill = Skills.get(id);
-            cooldowns[i] = skill == null ? 0 : (int) Math.max(0, state.cooldownUntil(skill) - now);
+    public static SyncSkillStatePayload from(ClassDefinition playerClass, SkillState state, long now) {
+        List<Slot> slots = new ArrayList<>();
+        int[] cooldowns = new int[ClassDefinition.SKILL_BAR_SIZE];
+        for (int i = 0; i < ClassDefinition.SKILL_BAR_SIZE; i++) {
+            Skill skill = playerClass == null ? null : Skills.get(playerClass.skillInSlot(i));
+            if (skill == null) {
+                slots.add(Slot.EMPTY);
+                continue;
+            }
+            slots.add(new Slot(skill.definition().name(), BuiltInRegistries.ITEM.getKey(skill.definition().icon()),
+                    skill.manaCost(), skill.cooldownTicks()));
+            cooldowns[i] = (int) Math.max(0, state.cooldownUntil(skill) - now);
         }
         int gcd = (int) Math.max(0, state.globalCooldownUntil() - now);
         String casting = "";
         int castTotal = 0;
         int castRemaining = 0;
         if (state.isCasting()) {
-            casting = state.castingSkill().id();
+            casting = state.castingSkill().definition().name();
             castTotal = (int) (state.castEnd() - state.castStart());
             castRemaining = (int) Math.max(0, state.castEnd() - now);
         }
@@ -51,12 +66,15 @@ public record SyncSkillStatePayload(List<String> slots, int[] cooldownRemaining,
 
     private void write(FriendlyByteBuf buf) {
         buf.writeVarInt(slots.size());
-        for (String slot : slots) {
-            buf.writeUtf(slot);
+        for (Slot slot : slots) {
+            buf.writeUtf(slot.name());
+            buf.writeResourceLocation(slot.icon());
+            buf.writeFloat(slot.manaCost());
+            buf.writeVarInt(slot.cooldownTicks());
         }
         buf.writeVarIntArray(cooldownRemaining);
         buf.writeVarInt(globalCooldownRemaining);
-        buf.writeUtf(castingSkill);
+        buf.writeUtf(castingName);
         buf.writeVarInt(castTotal);
         buf.writeVarInt(castRemaining);
         buf.writeFloat(shield);
@@ -64,10 +82,10 @@ public record SyncSkillStatePayload(List<String> slots, int[] cooldownRemaining,
     }
 
     private static SyncSkillStatePayload read(FriendlyByteBuf buf) {
-        int size = Math.min(buf.readVarInt(), PlayerClass.SKILL_BAR_SIZE);
-        List<String> slots = new ArrayList<>(size);
+        int size = Math.min(buf.readVarInt(), ClassDefinition.SKILL_BAR_SIZE);
+        List<Slot> slots = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            slots.add(buf.readUtf());
+            slots.add(new Slot(buf.readUtf(), buf.readResourceLocation(), buf.readFloat(), buf.readVarInt()));
         }
         return new SyncSkillStatePayload(slots, buf.readVarIntArray(), buf.readVarInt(), buf.readUtf(),
                 buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat());

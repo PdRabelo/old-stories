@@ -7,6 +7,8 @@ import java.util.Map;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.resources.ResourceLocation;
+
 /**
  * Dados de RPG de um jogador: nível, XP, atributos, mana, stamina e moedas.
  * Salvo junto com o jogador (attachment) e mantido após a morte.
@@ -21,11 +23,11 @@ public class PlayerStats {
             Codec.FLOAT.optionalFieldOf("mana", 0F).forGetter(PlayerStats::getMana),
             Codec.FLOAT.optionalFieldOf("stamina", 0F).forGetter(PlayerStats::getStamina),
             Codec.BOOL.optionalFieldOf("initialized", false).forGetter(PlayerStats::isInitialized),
-            Codec.STRING.optionalFieldOf("class", PlayerClass.MAGE.id()).forGetter(stats -> stats.getPlayerClass().id()),
+            Codec.STRING.optionalFieldOf("class", ClassDefinition.DEFAULT.toString()).forGetter(stats -> stats.getClassId().toString()),
             Codec.INT.optionalFieldOf("coins", 0).forGetter(PlayerStats::getCoins)
     ).apply(instance, PlayerStats::new));
 
-    private PlayerClass playerClass;
+    private ResourceLocation classId;
     private int level;
     private int xp;
     private int unspentPoints;
@@ -40,13 +42,13 @@ public class PlayerStats {
     private boolean dirty = true;
 
     public PlayerStats() {
-        this(1, 0, 0, Map.of(), 0F, 0F, false, PlayerClass.MAGE.id(), 0);
+        this(1, 0, 0, Map.of(), 0F, 0F, false, ClassDefinition.DEFAULT.toString(), 0);
     }
 
     private PlayerStats(int level, int xp, int unspentPoints, Map<String, Integer> attributesById,
                         float mana, float stamina, boolean initialized, String classId, int coins) {
         this.coins = Math.max(0, coins);
-        this.playerClass = PlayerClass.byId(classId);
+        this.classId = ClassDefinition.normalizeId(classId);
         this.level = Math.max(1, Math.min(level, StatFormulas.MAX_LEVEL));
         this.xp = Math.max(0, xp);
         this.unspentPoints = Math.max(0, unspentPoints);
@@ -85,8 +87,14 @@ public class PlayerStats {
 
     // --- Leitura ---
 
-    public PlayerClass getPlayerClass() {
-        return playerClass;
+    /** Id da classe (ex.: oldstories:mage). */
+    public ResourceLocation getClassId() {
+        return classId;
+    }
+
+    /** Definição da classe, ou null se o JSON dela não existir mais. */
+    public ClassDefinition getClassDefinition() {
+        return ClassDefinition.get(classId);
     }
 
     public int getLevel() {
@@ -148,6 +156,11 @@ public class PlayerStats {
 
     public void setAttribute(RpgAttribute attribute, int value) {
         attributes.put(attribute, Math.max(StatFormulas.BASE_ATTRIBUTE, value));
+        markDirty();
+    }
+
+    public void setClassId(ResourceLocation classId) {
+        this.classId = classId;
         markDirty();
     }
 

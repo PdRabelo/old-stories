@@ -4,13 +4,14 @@ import com.oldstories.OldStories;
 import com.oldstories.client.ClientKeys;
 import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientStatsCache;
-import com.oldstories.player.PlayerClass;
-import com.oldstories.skill.Skill;
+import com.oldstories.network.SyncSkillStatePayload;
+import com.oldstories.player.ClassDefinition;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +26,7 @@ public final class SkillBarHud {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "skill_bar");
 
     private static final int SLOT_SIZE = 20;
-    private static final int BAR_WIDTH = SLOT_SIZE * PlayerClass.SKILL_BAR_SIZE + 2;
+    private static final int BAR_WIDTH = SLOT_SIZE * ClassDefinition.SKILL_BAR_SIZE + 2;
 
     private static final int COLOR_BACKGROUND = 0xC0101418;
     private static final int COLOR_BORDER = 0xFF6B5A3A;
@@ -47,16 +48,16 @@ public final class SkillBarHud {
         graphics.fill(left, top, left + BAR_WIDTH, top + 22, COLOR_BACKGROUND);
         graphics.renderOutline(left, top, BAR_WIDTH, 22, COLOR_BORDER);
 
-        for (int slot = 0; slot < PlayerClass.SKILL_BAR_SIZE; slot++) {
+        for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
             int x = left + 1 + slot * SLOT_SIZE;
             int y = top + 1;
             graphics.fill(x + 1, y + 1, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, COLOR_SLOT);
 
-            Skill skill = ClientSkillState.skillInSlot(slot);
+            SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(slot);
             if (skill == null) {
                 continue;
             }
-            graphics.renderItem(new ItemStack(skill.icon()), x + 2, y + 2);
+            graphics.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(skill.icon())), x + 2, y + 2);
 
             // Desenha por cima do ícone (itens são desenhados mais "à frente" na tela).
             graphics.pose().pushPose();

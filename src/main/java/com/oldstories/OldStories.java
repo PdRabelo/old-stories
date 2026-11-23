@@ -9,12 +9,14 @@ import com.oldstories.command.OldStoriesCommands;
 import com.oldstories.data.DataReloadEvents;
 import com.oldstories.dialogue.DialogueEvents;
 import com.oldstories.gameplay.StackSizes;
+import com.oldstories.magic.MagicEvents;
 import com.oldstories.quest.QuestEvents;
 import com.oldstories.gameplay.VanillaOverrides;
 import com.oldstories.mob.MobEvents;
 import com.oldstories.network.ModNetwork;
 import com.oldstories.player.PlayerStatsEvents;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.registry.ModEffects;
 import com.oldstories.registry.ModEntities;
 import com.oldstories.skill.SkillEvents;
 
@@ -35,6 +37,7 @@ public class OldStories {
         // Registros (eventos do mod)
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
+        ModEffects.EFFECTS.register(modEventBus);
         modEventBus.addListener(ModNetwork::register);
         modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(StackSizes::onModifyDefaultComponents);
@@ -48,6 +51,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(DamagePipeline.class);
         NeoForge.EVENT_BUS.register(DialogueEvents.class);
         NeoForge.EVENT_BUS.register(QuestEvents.class);
+        NeoForge.EVENT_BUS.register(MagicEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
 

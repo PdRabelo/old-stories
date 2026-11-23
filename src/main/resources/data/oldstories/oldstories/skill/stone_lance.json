@@ -1,0 +1,7 @@
+{
+  "name": "Lança de Pedra",
+  "icon": "minecraft:pointed_dripstone",
+  "mana": 14,
+  "cooldown_ticks": 80,
+  "effect": { "type": "projectile", "element": "earth", "damage": { "base": 12, "per_int": 2.0 }, "speed": 1.6 }
+}

@@ -4,10 +4,6 @@
   "key.oldstories.combat_mode": "Modo de combate",
   "key.oldstories.dodge": "Esquiva",
   "damage.oldstories.dodged": "Esquiva!",
-  "class.oldstories.mage": "Mago",
-  "skill.oldstories.arcane_bolt": "Projétil Arcano",
-  "skill.oldstories.arcane_blast": "Explosão Arcana",
-  "skill.oldstories.arcane_barrier": "Barreira Arcana",
   "message.oldstories.combat_mode.on": "Modo de combate ativado: teclas 1-9 usam skills",
   "message.oldstories.combat_mode.off": "Modo de combate desativado",
   "message.oldstories.skill.cooldown": "Em recarga (%ss)",
@@ -54,7 +50,7 @@
   "entity.oldstories.rpg_mob": "Mob",
   "entity.oldstories.rpg_mob.name": "%s · Nv. %s",
   "entity.oldstories.rpg_mob.name_health": "%s · Nv. %s  ❤ %s/%s",
-  "entity.oldstories.arcane_projectile": "Projétil arcano",
+  "entity.oldstories.spell_projectile": "Projétil mágico",
   "entity.oldstories.npc": "NPC",
   "screen.oldstories.dialogue.leave": "Encerrar conversa",
   "hud.oldstories.coins": "%s moedas",
@@ -105,5 +101,8 @@
   "command.oldstories.quest.active": "Ativas: %s",
   "command.oldstories.quest.completed": "Concluídas: %s",
   "command.oldstories.quest.reset": "Quest %s esquecida",
-  "command.oldstories.quest.unknown": "Quest desconhecida: %s"
+  "command.oldstories.quest.unknown": "Quest desconhecida: %s",
+  "effect.oldstories.wet": "Molhado",
+  "message.oldstories.class_changed": "Você agora é %s!",
+  "command.oldstories.class.unknown": "Classe desconhecida: %s"
 }

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.data.TypedRegistry;
+import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.quest.QuestManager;
 import com.oldstories.registry.ModAttachments;
@@ -77,7 +78,7 @@ public final class DialogueConditions {
 
         @Override
         public boolean test(ServerPlayer player) {
-            return PlayerStatsManager.get(player).getPlayerClass().id().equals(playerClass);
+            return PlayerStatsManager.get(player).getClassId().equals(ClassDefinition.normalizeId(playerClass));
         }
     }
 

@@ -67,6 +67,8 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
     private int shownHealth = -1;
 
     private MobDefinition definition;
+    /** Id da definição (ex.: oldstories:bandit), usado pelas quests de matar. */
+    private ResourceLocation mobId;
     private BlockPos home;
     /** Área do acampamento. A coleira conta a partir da borda dela. */
     private AABB territory;
@@ -100,15 +102,20 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
     protected void registerGoals() {
     }
 
+    public ResourceLocation getMobId() {
+        return mobId;
+    }
+
     /**
      * Configura o mob a partir da definição. Chamar uma única vez, antes de adicionar ao mundo
      * (uma segunda chamada duplicaria os objetivos de IA).
      */
-    public void applyDefinition(MobDefinition definition) {
+    public void applyDefinition(ResourceLocation mobId, MobDefinition definition) {
         if (this.definition != null) {
             throw new IllegalStateException("applyDefinition chamado duas vezes no mesmo mob");
         }
         this.definition = definition;
+        this.mobId = mobId;
 
         setBaseAttribute(Attributes.MAX_HEALTH, definition.health());
         setBaseAttribute(Attributes.ATTACK_DAMAGE, definition.damage());

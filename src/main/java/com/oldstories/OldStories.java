@@ -9,6 +9,7 @@ import com.oldstories.command.OldStoriesCommands;
 import com.oldstories.data.DataReloadEvents;
 import com.oldstories.dialogue.DialogueEvents;
 import com.oldstories.gameplay.StackSizes;
+import com.oldstories.quest.QuestEvents;
 import com.oldstories.gameplay.VanillaOverrides;
 import com.oldstories.mob.MobEvents;
 import com.oldstories.network.ModNetwork;
@@ -46,6 +47,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(CombatMode.class);
         NeoForge.EVENT_BUS.register(DamagePipeline.class);
         NeoForge.EVENT_BUS.register(DialogueEvents.class);
+        NeoForge.EVENT_BUS.register(QuestEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
 

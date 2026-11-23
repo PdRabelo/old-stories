@@ -112,8 +112,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | M3 ✅ | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
 | M4 ✅ | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
 | M5 ✅ | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
-| M6 🧪 | **Economia** | Moeda e loja de mercador funcionando |
-| M7 | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
+| M6 ✅ | **Economia** | Moeda e loja de mercador funcionando |
+| M7 🧪 | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
 | M8 | **Elementalista** | Quest de evolução, água, terra, combo lamaçal e tremor |
 | M9 | **Vila** | Vila construída, área protegida, tudo integrado e testado em multiplayer |
 
@@ -219,8 +219,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
   - `start`: nó inicial. `entry_points` (opcional): nós iniciais alternativos com condições, testados em ordem (ex.: cumprimentar diferente quem já conversou).
   - Cada opção pode ter `conditions` (só aparece se todas forem verdadeiras) e `actions` (rodam ao escolher).
   - Nos textos, `%player%` vira o nome do jogador e `%npc%` o nome do NPC.
-- **Condições:** `level_at_least` (`level`), `class` (`class`), `has_flag` / `not_flag` (`flag`). No M7 entra `quest_stage`.
-- **Ações:** `set_flag` / `clear_flag` (`flag`), `give_item` (`item`, `count`), `give_xp` (`amount`). No M6 entram `give_money` e `open_shop`; no M7, ações de quest.
+- **Condições:** `level_at_least` (`level`), `class` (`class`), `has_flag` / `not_flag` (`flag`). No M7 entram `quest_state` e `quest_available` (ver M7).
+- **Ações:** `set_flag` / `clear_flag` (`flag`), `give_item` (`item`, `count`), `give_xp` (`amount`). No M6 entram `give_money` e `open_shop`; no M7, `start_quest` e `complete_quest`.
 - **Flags do jogador:** marcadores de progresso salvos com o jogador e mantidos após a morte.
 - **Tela de diálogo:** caixa na parte de baixo da tela; clique ou teclas 1 a 9 escolhem a resposta; ESC sai.
 - **Segurança:** o cliente só diz "escolhi a opção N da lista mostrada". O servidor guarda a lista, confere de novo condições e distância (até 8 blocos) e só então roda as ações.
@@ -262,3 +262,35 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Pacotes de 99:** todo item que empilhava 64 agora empilha 99 (`gameplay/StackSizes`). 99 é o teto do próprio jogo: o formato de salvamento dos itens não aceita mais que isso. Itens de 16 e de 1 ficam como estão.
 - **Comandos (GM):** `/oldstories coins add|set <n>` e `/oldstories shop open <loja>` (abre sem NPC, para testar).
 - **Estrutura:** o JSON de mob chegou ao limite de 16 campos do construtor de codecs do Minecraft; os campos de ataque à distância e de recompensa foram agrupados em sub-codecs "planos" (o JSON não mudou).
+
+### M7: Quests
+- **Quests em JSON** em `data/oldstories/oldstories/quest/<id>.json`:
+  - `name`, `description` (texto do diário).
+  - `requires` (opcional): `level` mínimo e `quests` que precisam estar concluídas. É assim que se monta uma cadeia.
+  - `objectives`: todos correm ao mesmo tempo.
+    - `{ "type": "kill", "mob": "oldstories:bandit", "count": 4 }`: conta para quem leva o crédito do abate (quem causou mais dano, como a XP).
+    - `{ "type": "collect", "item": "minecraft:leather", "count": 3 }`: lido do inventário principal; se você jogar os itens fora, o progresso volta. Os itens saem ao entregar (`"consume": false` para não tirar).
+    - `{ "type": "talk", "npc": "oldstories:merchant" }`: conta ao abrir a conversa com o NPC (antes de escolher o nó, então o diálogo já pode reagir).
+  - `turn_in` (opcional): NPC a quem entregar. Sem ele, a quest se completa sozinha quando os objetivos são cumpridos.
+  - `rewards`: `xp`, `coins`, `items` (`item` aceita id ou objeto com componentes, `count`) e `flags`.
+- **Estados:** não começada → ativa → pronta (objetivos cumpridos, falta entregar) → concluída. Registro por jogador (`quest_log`), salvo e mantido após a morte.
+- **Diálogo:**
+  - Condição `quest_state` (`quest`, `state`: `not_started`, `active` (inclui pronta), `ready`, `completed`).
+  - Condição `quest_available` (`quest`): não começou e cumpre os requisitos.
+  - Ações `start_quest` e `complete_quest` (`quest`). O servidor confere de novo: só começa se estiver disponível e só entrega se estiver pronta.
+  - Padrão sugerido: um ponto de entrada por estado, do mais avançado para o mais simples (ver `dialogue/guard_captain.json`).
+- **HUD:** acompanhamento das quests ativas no canto direito (até 3), com o progresso de cada objetivo (verde quando cumprido) e "→ Volte a Aldric" quando pronta.
+- **Diário (tecla J):** quests ativas com descrição e objetivos, e a lista das concluídas.
+- **Avisos:** mensagem ao aceitar, progresso na barra de ação ("Derrotar Saqueador: 3/4"), aviso com som quando fica pronta, e mensagem com as recompensas ao entregar.
+- **Cadeia de exemplo (Aldric):**
+
+| Quest | Objetivos | Requisitos | Recompensa |
+|---|---|---|---|
+| Ameaça na estrada | 4 Saqueadores e 2 Arqueiros | nenhum | 80 XP, 20 moedas (+3 pães ao aceitar) |
+| Mercadoria roubada | 3 couros e falar com a Lysa | Ameaça na estrada | 60 XP, 15 moedas, 2 poções de cura |
+| O capitão saqueador | Derrotar o Capitão Saqueador | Mercadoria roubada e nível 3 | 200 XP, 60 moedas, maçã dourada, flag `camp_cleared` |
+
+- A quest de evolução fica para o M8, junto com o Elementalista.
+- **Comandos:** `/oldstories quest list` (qualquer jogador); `quest start|complete|reset <quest>` (GM). `start` ignora requisitos e recomeça do zero; `complete` conclui na hora com recompensas.
+- **Estrutura:** o mob agora guarda o id da definição (para as quests de matar). `ShopInventory` virou `player/MainInventory`, usado por lojas e quests. O codec de item "id ou objeto" foi para `data/ModCodecs`.
+- O diálogo do Aldric deixou de usar as flags `heard_about_bandits` e `bandits_reported`; em mundos de teste antigos ele começa do zero.

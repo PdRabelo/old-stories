@@ -12,6 +12,7 @@ import com.oldstories.entity.NpcEntity;
 import com.oldstories.network.CloseDialoguePayload;
 import com.oldstories.network.OpenDialoguePayload;
 import com.oldstories.npc.NpcDefinition;
+import com.oldstories.quest.QuestManager;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,6 +52,8 @@ public final class DialogueManager {
             OldStories.LOGGER.warn("NPC {} aponta para o diálogo {}, que não existe", npc.getNpcId(), dialogueId);
             return;
         }
+        // Conta objetivos de "falar com" antes de escolher o nó, para o diálogo já refletir o progresso.
+        QuestManager.onTalk(player, npc.getNpcId());
         show(player, npc, dialogueId, dialogue, dialogue.entryNode(player));
     }
 

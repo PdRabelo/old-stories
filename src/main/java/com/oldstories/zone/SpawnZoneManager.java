@@ -300,7 +300,7 @@ public final class SpawnZoneManager {
                 continue;
             }
             BlockPos pos = new BlockPos(x, y, z);
-            RpgMob mob = spawn(level, definition, pos, zone.territory(), zone.leashRange());
+            RpgMob mob = spawn(level, entry.mob(), definition, pos, zone.territory(), zone.leashRange());
             if (mob != null) {
                 runtime.alive.put(mob, entry.mob());
                 return;
@@ -312,14 +312,14 @@ public final class SpawnZoneManager {
      * Cria um mob no mundo. {@code territory} é a área onde ele vive (a zona); a coleira conta da borda dela.
      * Retorna null se não houver espaço livre na posição.
      */
-    public static RpgMob spawn(ServerLevel level, MobDefinition definition, BlockPos pos, AABB territory,
-                               int leashRange) {
+    public static RpgMob spawn(ServerLevel level, ResourceLocation mobId, MobDefinition definition, BlockPos pos,
+                               AABB territory, int leashRange) {
         RpgMob mob = ModEntities.RPG_MOB.get().create(level);
         if (mob == null) {
             return null;
         }
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360F, 0F);
-        mob.applyDefinition(definition);
+        mob.applyDefinition(mobId, definition);
         if (!level.noCollision(mob)) {
             mob.discard();
             return null;

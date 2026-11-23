@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import com.oldstories.OldStories;
 import com.oldstories.player.PlayerFlags;
 import com.oldstories.player.PlayerStats;
+import com.oldstories.quest.QuestLog;
 import com.oldstories.skill.SkillState;
 
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -31,6 +32,14 @@ public final class ModAttachments {
             "player_flags",
             () -> AttachmentType.builder(PlayerFlags::new)
                     .serialize(PlayerFlags.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Quests ativas (com progresso) e concluídas. Mantido após a morte. */
+    public static final Supplier<AttachmentType<QuestLog>> QUEST_LOG = ATTACHMENT_TYPES.register(
+            "quest_log",
+            () -> AttachmentType.builder(QuestLog::new)
+                    .serialize(QuestLog.CODEC)
                     .copyOnDeath()
                     .build());
 

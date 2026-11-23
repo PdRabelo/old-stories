@@ -1,0 +1,1227 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Laboratório de Sprites Old Stories</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: coluna única de leitura, seções empilhadas; a arte pixel é a protagonista, a página fica quieta em volta. */
+:root{
+  --bg:#ece8f0; --surface:#f8f6fa; --ink:#1a1420; --muted:#5d536b; --line:#d3cddd;
+  --accent:#2a6f7f; --warm:#c0521f; --chk1:#ddd8e4; --chk2:#e9e5ee;
+  --ok:#3f6b35; --mid:#a8691e; --hand:#74305e;
+  --display:'Pixelify Sans', 'Courier New', monospace;
+  --body:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17121c; --surface:#211a28; --ink:#ece8f0; --muted:#a79fb5; --line:#3a2f45;
+    --accent:#4fb0b3; --warm:#e8923a; --chk1:#2a2232; --chk2:#322939;
+    --ok:#8fbf5a; --mid:#e8a64a; --hand:#d77aa6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17121c; --surface:#211a28; --ink:#ece8f0; --muted:#a79fb5; --line:#3a2f45;
+  --accent:#4fb0b3; --warm:#e8923a; --chk1:#2a2232; --chk2:#322939;
+  --ok:#8fbf5a; --mid:#e8a64a; --hand:#d77aa6; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 64px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:26px}
+h3{font-size:17px}
+p{margin:0;max-width:68ch}
+.lede{color:var(--muted);font-size:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+section{display:flex;flex-direction:column;gap:20px}
+.sechead{display:flex;flex-direction:column;gap:8px}
+code,pre{font-family:var(--mono);font-size:12.5px}
+code{background:var(--surface);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.chk{background-color:var(--chk2);background-image:conic-gradient(var(--chk1) 25%,transparent 0 50%,var(--chk1) 0 75%,transparent 0);background-size:12px 12px}
+
+/* Hero: os três polos */
+header{display:flex;flex-direction:column;gap:18px}
+.poles{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.pole{padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;background:var(--surface)}
+.pole + .pole{border-left:1px solid var(--line)}
+.pole .strip{display:flex;height:22px;border-radius:3px;overflow:hidden}
+.pole .strip i{flex:1}
+.pole b{font-family:var(--display);font-size:17px;font-weight:600}
+.pole small{color:var(--muted);font-size:13px;line-height:1.45}
+.pole.mid{text-align:center}
+@media (max-width:720px){.poles{grid-template-columns:1fr}.pole + .pole{border-left:0;border-top:1px solid var(--line)}.pole.mid{text-align:left}}
+
+/* Paleta */
+.ramps{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.ramp{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.ramp .info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ramp .info small{color:var(--muted);font-size:13px;line-height:1.45}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{display:flex;flex-direction:column;gap:5px;width:92px}
+.swatch .c{height:44px;border-radius:3px;border:1px solid rgba(0,0,0,.12)}
+.swatch .meta{font-family:var(--mono);font-size:11px;line-height:1.35;color:var(--muted)}
+.swatch .meta strong{color:var(--ink);font-weight:600}
+.swatch .k{display:inline-block;min-width:16px;text-align:center;background:var(--ink);color:var(--bg);border-radius:3px;padding:0 3px;margin-right:4px}
+@media (max-width:640px){.ramp{grid-template-columns:1fr;gap:10px}}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px;padding:0;margin:0;list-style:none}
+.rules li{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.rules li strong{font-weight:600}
+.rules li span{color:var(--muted)}
+
+/* Itens */
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:16px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.item .art{display:flex;gap:12px;align-items:flex-end}
+.item .art .big{border-radius:3px}
+.item .art .real{display:flex;flex-direction:column;gap:4px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.item h3{font-size:16px}
+.item p{font-size:13px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.tag.re{border-color:var(--accent);color:var(--accent)}
+details{font-size:12px}
+details summary{cursor:pointer;color:var(--accent);font-family:var(--mono);font-size:11.5px}
+details summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details pre{margin:8px 0 0;padding:8px;background:var(--bg);border-radius:4px;line-height:1.15;overflow-x:auto;font-size:11px;letter-spacing:.12em}
+
+/* Mobs */
+.mobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:16px}
+.mob{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mob .stage{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.scene{width:220px;height:240px;position:relative;perspective:900px;cursor:grab;touch-action:pan-y;border-radius:4px;flex:none;
+  background:radial-gradient(ellipse at 50% 88%, var(--chk1) 0 22%, transparent 23%), var(--bg)}
+.scene:active{cursor:grabbing}
+.model{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.box{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.face{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;backface-visibility:hidden}
+.sheet{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sheet canvas{max-width:100%;height:auto;border-radius:3px}
+.sheet .path{font-family:var(--mono);font-size:10.5px;color:var(--muted);overflow-wrap:anywhere}
+.mob p{font-size:13.5px;color:var(--muted)}
+.hint{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* GUI */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 13px var(--body);padding:7px 12px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.guirow{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.guirow{grid-template-columns:1fr}}
+.guistack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.guistack canvas{max-width:100%;height:auto}
+#shop{touch-action:manipulation}
+.gui-cap{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.slices{display:flex;flex-wrap:wrap;gap:14px}
+.slices figure{margin:0;display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+pre.snip{margin:0;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow-x:auto;line-height:1.5}
+.notes{display:flex;flex-direction:column;gap:12px;font-size:14px;min-width:0}
+.notes p{color:var(--muted)}
+
+/* Veredito */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--surface)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.pill.ok{color:var(--ok)} .pill.mid{color:var(--mid)} .pill.hand{color:var(--hand)}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Old Stories · prova de viabilidade de arte</div>
+  <h1>Laboratório de Sprites</h1>
+  <p class="lede">Tudo nesta página foi desenhado por código: cada sprite é um grid de texto, cada caractere aponta para uma cor da paleta do mod. É o mesmo método que viraria um script gerando os PNGs de <code>assets/oldstories/textures</code>. Nenhum arquivo do mod foi alterado.</p>
+  <p class="lede"><strong>Tudo aqui é concept art.</strong> Itens, NPCs, mobs, nomes e descrições são sugestões de direção para validar o estilo; nada disso existe no mod ainda.</p>
+  <div class="poles" aria-label="Os três polos visuais do mundo">
+    <div class="pole">
+      <div class="strip" id="stripMacula"></div>
+      <b>Mácula</b>
+      <small>Esquecer. Podridão, névoa, sombra. Violeta que apodrece em magenta, manchas irregulares, alto contraste.</small>
+    </div>
+    <div class="pole mid">
+      <div class="strip" id="stripVivo"></div>
+      <b>Mundo vivo</b>
+      <small>Lembrar sem se prender. Madeira, couro, ferro, campo e fogo: cores quentes e gastas, com sombras que puxam para o violeta.</small>
+    </div>
+    <div class="pole">
+      <div class="strip" id="stripImut"></div>
+      <b>Imutáveis</b>
+      <small>Nunca mudar. Luz, cristal, silêncio. Porcelana quase branca com costuras de ouro pálido, contraste baixo, quase sem sombra.</small>
+    </div>
+  </div>
+</header>
+
+<section id="paleta">
+  <div class="sechead">
+    <div class="eyebrow">01 · Paleta</div>
+    <h2>35 cores, um contorno</h2>
+    <p class="lede">Cada rampa tem um papel na história. A letra no canto é a chave usada nos grids dos sprites.</p>
+  </div>
+  <div class="ramps" id="ramps"></div>
+  <ul class="rules">
+    <li><strong>Contorno com Tinta, nunca #000</strong><span>O preto do mod puxa para o violeta: o Véu está sempre por perto.</span></li>
+    <li><strong>Sombras frias, luzes quentes</strong><span>As rampas mudam de matiz, não só de brilho. É o que tira a cara de "Minecraft recolorido".</span></li>
+    <li><strong>Brilho só no sobrenatural</strong><span>Lume (Véu) e Ferida (Mácula) são as únicas cores que podem ser emissivas no jogo. Se brilha, não é deste mundo.</span></li>
+    <li><strong>Imutável é simétrico, Mácula não</strong><span>Porcelana com contraste baixo e formas perfeitas; Mácula com manchas tortas e contraste alto.</span></li>
+    <li><strong>Região pinta o tema</strong><span>A GUI troca de rampa por facção (veja a seção 04) sem mudar o layout.</span></li>
+    <li><strong>Paleta travada</strong><span>Um sprite só pode usar as chaves desta tabela. O script recusa qualquer outra cor.</span></li>
+  </ul>
+</section>
+
+<section id="itens">
+  <div class="sechead">
+    <div class="eyebrow">02 · Itens 16×16 · conceito</div>
+    <h2>Itens a partir de grids</h2>
+    <p class="lede">Sugestões, não itens do mod. À esquerda, ampliado 6×. À direita, o tamanho que aparece no inventário com escala de GUI 2. Os marcados como recolor reaproveitam o mesmo grid trocando só a rampa.</p>
+  </div>
+  <div class="items" id="items"></div>
+</section>
+
+<section id="mobs">
+  <div class="sechead">
+    <div class="eyebrow">03 · NPCs e mobs · conceito</div>
+    <h2>Texturas de entidade no layout real</h2>
+    <p class="lede">Personagens de exemplo. Cada textura segue o layout de UV em caixa do Minecraft (o mesmo do Blockbench). O boneco ao lado monta as caixas com essa textura, então o que você vê girando é o que o jogo desenharia. Arraste para girar.</p>
+  </div>
+  <div class="mobs" id="mobList"></div>
+</section>
+
+<section id="gui">
+  <div class="sechead">
+    <div class="eyebrow">04 · GUI</div>
+    <h2>A ShopScreen de hoje, com a pele nova</h2>
+    <p class="lede">Mesmo layout da <code>ShopScreen</code> atual: painel 400×228, "À venda" e "Seus itens" lado a lado, "Também compra" em cinza, carrinho com <code>-</code> quantidade <code>+</code> Máx <code>x</code>, Recebe/Paga/Saldo e Limpar/Adicionar tudo/Confirmar. As medidas vêm das constantes do código. Muda só o desenho: painel, botões e campos viram sprites nine-slice da paleta, e o tooltip ganha a descrição do item.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Tema da GUI" id="themeSeg"></div>
+  <div class="guistack">
+    <canvas class="px" id="shop" aria-label="Mock interativo da tela de loja"></canvas>
+    <div class="gui-cap" id="shopMsg">Clique num item para pôr no carrinho (Shift: 10). Passe o mouse no ícone para ver o tooltip. Confirmar fecha o negócio.</div>
+  </div>
+  <div class="guirow">
+    <div class="guistack">
+      <canvas class="px" id="hud" aria-label="Mock do HUD com barras e hotbar"></canvas>
+      <div class="gui-cap">Escala 2× na loja e 3× no HUD. A fonte aqui é uma pixel substituta; no jogo o texto usa a fonte do Minecraft.</div>
+    </div>
+    <div class="notes">
+      <h3>Os sprites por trás da tela</h3>
+      <p>As linhas tracejadas marcam as bordas do nine-slice. Os cantos ficam fixos; bordas e miolo se repetem até preencher o tamanho pedido.</p>
+      <div class="slices" id="slices"></div>
+      <pre class="snip">// textures/gui/sprites/panel_guild.png.mcmeta
+{ "gui": { "scaling": {
+    "type": "nine_slice",
+    "width": 16, "height": 16, "border": 4 } } }
+
+// ShopScreen.renderBackground: troca fill + renderOutline por
+graphics.blitSprite(theme.panel(), left, top, PANEL_WIDTH, PANEL_HEIGHT);</pre>
+      <p>O que muda no código, sem mexer na lógica do carrinho:</p>
+      <ul class="rules">
+        <li><strong>Cores</strong><span>As constantes <code>COLOR_*</code> passam a vir de uma classe de paleta gerada do mesmo arquivo de cores.</span></li>
+        <li><strong>Tema por loja</strong><span>Um campo <code>theme</code> no JSON da loja, repassado no <code>OpenShopPayload</code>, escolhe o conjunto de sprites.</span></li>
+        <li><strong>Botões e campo</strong><span>Um <code>Button</code> próprio que desenha os sprites do tema no <code>renderWidget</code>; o <code>EditBox</code> ganha moldura com <code>blitSprite</code>.</span></li>
+        <li><strong>Tooltip</strong><span>O <code>renderTooltip</code> já mostra o lore do item; a descrição entra por <code>appendHoverText</code> (chave de lang) ou pelo componente de lore no dado da loja. A borda temática sai do <code>RenderTooltipEvent.Color</code> do NeoForge.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="veredito">
+  <div class="sechead">
+    <div class="eyebrow">05 · Veredito</div>
+    <h2>O que dá para fazer assim</h2>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Asset</th><th>Resultado</th><th>Como produzir</th><th>Limite</th></tr></thead>
+      <tbody>
+        <tr><td>Paleta</td><td><span class="pill ok">Viável</span></td><td>Arquivo único de paleta, lido pelo script e pela GUI (cores de texto e barras).</td><td>Nenhum. É a base de tudo.</td></tr>
+        <tr><td>GUIs</td><td><span class="pill ok">Viável</span></td><td>Nine-slice gerado + desenho em código. Temas por facção saem de graça.</td><td>Ilustrações grandes (mapa, retratos) pedem arte à mão.</td></tr>
+        <tr><td>Itens simples</td><td><span class="pill ok">Viável</span></td><td>Grids ASCII → PNG. Recolor por rampa para tiers e variações.</td><td>Precisa de algumas rodadas de ajuste vendo o resultado.</td></tr>
+        <tr><td>Itens de destaque</td><td><span class="pill mid">Viável com ajuste</span></td><td>Você ou um artista faz a base; o Claude gera variações e recolors.</td><td>Formas orgânicas e silhuetas marcantes ficam medianas só por grid.</td></tr>
+        <tr><td>Skins de NPC</td><td><span class="pill mid">Viável com ajuste</span></td><td>Pintura procedural por face no layout 64×64. Roupas e variantes saem bem.</td><td>Rostos com personalidade ganham muito com retoque à mão.</td></tr>
+        <tr><td>Texturas de mob</td><td><span class="pill ok">Viável</span></td><td>Mesma pintura por face, sobre o UV do modelo.</td><td>Depende de o modelo existir primeiro.</td></tr>
+        <tr><td>Modelos de mob</td><td><span class="pill hand">Melhor à mão</span></td><td>Cubos simples saem em código; formas e animações complexas no Blockbench/GeckoLib.</td><td>Silhueta e animação precisam ser vistas em 3D enquanto se edita.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Próximo passo sugerido: um script em <code>tools/sprites/</code> que lê estes mesmos grids e a paleta e grava os PNGs direto nas pastas de textura, rodado à mão. Fica fora do código Java do mod.</p>
+</section>
+
+<footer>Old Stories · protótipo de direção de arte. Desenhado por código no navegador; nenhum asset externo além das fontes.</footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+// ---------- Paleta ----------
+const PAL = {
+  '0':['#1a1420','Tinta'],
+  a:['#3d2a22','Raiz'], b:['#5e3f2c','Couro'], c:['#8a5e3c','Madeira'], d:['#b5844f','Palha'],
+  e:['#d9bf8c','Pergaminho velho'], f:['#ecdcb0','Pergaminho'], g:['#f7eed2','Linho'],
+  h:['#2e3240','Ferro escuro'], i:['#4c5263','Ferro'], j:['#737b8c','Aço'], k:['#a8afbb','Fio'],
+  l:['#7a2e1c','Brasa'], m:['#c0521f','Chama'], n:['#e8923a','Ouro velho'], o:['#f6c95c','Ouro'],
+  p:['#26402a','Mata'], q:['#3f6b35','Folha'], r:['#6f9a44','Campo'], s:['#a9c46a','Broto'],
+  t:['#173a4a','Véu profundo'], u:['#2a6f7f','Véu'], v:['#4fb0b3','Cristal'], w:['#9be3d6','Lume'],
+  x:['#c9c3d6','Porcelana sombra'], y:['#ece8f0','Porcelana'], z:['#fffaf0','Luz parada'], H:['#ecd48a','Auréola'],
+  A:['#2b1630','Abismo'], B:['#4a2147','Mácula'], C:['#74305e','Podridão'], D:['#c25a8c','Ferida'],
+  E:['#8f8a3a','Bile'], F:['#a3262e','Sangue'], G:['#d9554a','Sangue vivo']
+};
+const RAMPS = [
+  {name:'Tinta', keys:['0'], lore:'Contorno de tudo. Nunca preto puro.'},
+  {name:'Terra', keys:['a','b','c','d'], lore:'Madeira, couro, cabelo, coisas feitas à mão. O mundo vivo.'},
+  {name:'Pergaminho', keys:['e','f','g'], lore:'GUI, papel, diário, linho. A cor da Guilda dos Aventureiros.'},
+  {name:'Ferro', keys:['h','i','j','k'], lore:'Metal, pedra, lobos, armas comuns. Frio e levemente azulado.'},
+  {name:'Chama', keys:['l','m','n','o'], lore:'Fogo, ouro, moedas. A Igreja da Chama e a Liga Mercante.'},
+  {name:'Campo', keys:['p','q','r','s'], lore:'Vegetação do Reino central e bosques do Círculo do Ciclo.'},
+  {name:'Véu', keys:['t','u','v','w'], lore:'Cristais do Véu, mana, magia arcana. O mar do Arquipélago puxa daqui.'},
+  {name:'Imutável', keys:['x','y','z','H'], lore:'Porcelana e luz parada, com um fio de Auréola: o ouro dos santos, mais pálido e mais frio que o da Chama. Usado pouco, em costuras e coroas.'},
+  {name:'Mácula', keys:['A','B','C','D'], lore:'O desfazer. Violeta que apodrece; Ferida é a única cor "acesa".'},
+  {name:'Corpo', keys:['E','F','G'], lore:'Bile para doença e pântano; sangue para vida e dano.'}
+];
+
+const Hs = (x,y,s=0) => { const n = Math.sin(x*127.1 + y*311.7 + s*74.7) * 43758.5453; return n - Math.floor(n); };
+
+// ---------- Utilidades de sprite ----------
+function sprite(grid, map){
+  const h = grid.length, w = Math.max(...grid.map(r => r.length));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  grid.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++){
+      let k = row[x]; if (map && map[k]) k = map[k];
+      const c = PAL[k]; if (!c) continue;
+      g.fillStyle = c[0]; g.fillRect(x, y, 1, 1);
+    }
+  });
+  return cv;
+}
+function scaled(src, S, cls){
+  const cv = document.createElement('canvas'); cv.width = src.width*S; cv.height = src.height*S;
+  cv.className = 'px ' + (cls||'');
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, cv.width, cv.height);
+  return cv;
+}
+function bevel(W, H, rings, fill, opt={}){
+  const rows = [];
+  for (let y = 0; y < H; y++){
+    let s = '';
+    for (let x = 0; x < W; x++){
+      const d = Math.min(x, y, W-1-x, H-1-y); let k;
+      if (d < rings.length){
+        const r = rings[d], t = (y===d || x===d), b = (y===H-1-d || x===W-1-d);
+        k = t && !b ? r[0] : b && !t ? r[1] : (r[2] || r[0]);
+        if (opt.round && d===0 && (x===0 || x===W-1) && (y===0 || y===H-1)) k = '.';
+      } else k = fill(x, y);
+      if (opt.corner && (x===1 || x===W-2) && (y===1 || y===H-2)) k = opt.corner;
+      s += k;
+    }
+    rows.push(s);
+  }
+  return rows;
+}
+function tile(g, img, sx, sy, sw, sh, dx, dy, dw, dh, S){
+  if (sw<=0 || sh<=0 || dw<=0 || dh<=0) return;
+  for (let yy = 0; yy < dh; yy += sh){
+    const hh = Math.min(sh, dh-yy);
+    for (let xx = 0; xx < dw; xx += sw){
+      const ww = Math.min(sw, dw-xx);
+      g.drawImage(img, sx, sy, ww, hh, (dx+xx)*S, (dy+yy)*S, ww*S, hh*S);
+    }
+  }
+}
+function nine(g, img, x, y, w, h, b, S){
+  const W = img.width, H = img.height, mw = W-2*b, mh = H-2*b;
+  tile(g,img,0,0,b,b, x,y,b,b,S); tile(g,img,W-b,0,b,b, x+w-b,y,b,b,S);
+  tile(g,img,0,H-b,b,b, x,y+h-b,b,b,S); tile(g,img,W-b,H-b,b,b, x+w-b,y+h-b,b,b,S);
+  tile(g,img,b,0,mw,b, x+b,y,w-2*b,b,S); tile(g,img,b,H-b,mw,b, x+b,y+h-b,w-2*b,b,S);
+  tile(g,img,0,b,b,mh, x,y+b,b,h-2*b,S); tile(g,img,W-b,b,b,mh, x+w-b,y+b,b,h-2*b,S);
+  tile(g,img,b,b,mw,mh, x+b,y+b,w-2*b,h-2*b,S);
+}
+
+// ---------- Hero strips ----------
+const strip = (id, keys) => { const el = document.getElementById(id); keys.forEach(k => { const i = document.createElement('i'); i.style.background = PAL[k][0]; el.appendChild(i); }); };
+strip('stripMacula', ['A','B','C','D','E']);
+strip('stripVivo', ['a','c','d','f','i','k','m','o','q','r','u']);
+strip('stripImut', ['x','y','z','y','H','w']);
+
+// ---------- Paleta ----------
+const rampsEl = document.getElementById('ramps');
+RAMPS.forEach(r => {
+  const row = document.createElement('div'); row.className = 'ramp';
+  row.innerHTML = `<div class="info"><h3>${r.name}</h3><small>${r.lore}</small></div>`;
+  const sw = document.createElement('div'); sw.className = 'sw';
+  r.keys.forEach(k => {
+    const [hex, nm] = PAL[k];
+    const s = document.createElement('div'); s.className = 'swatch';
+    s.innerHTML = `<div class="c" style="background:${hex}"></div><div class="meta"><span class="k">${k}</span><strong>${nm}</strong><br>${hex}</div>`;
+    sw.appendChild(s);
+  });
+  row.appendChild(sw); rampsEl.appendChild(row);
+});
+
+// ---------- Itens ----------
+const G = {
+coin:[
+"................",
+"................",
+".....000000.....",
+"...0044444400...",
+"..044333333320..",
+".04333322333320.",
+".04333244233320.",
+".04332444423320.",
+".04333244233320.",
+".04333322333320.",
+".03333333333220.",
+"..033333332220..",
+"...0022222200...",
+"....01111110....",
+".....000000.....",
+"................"],
+potion:[
+"................",
+"......0000......",
+"......0dc0......",
+"......0cb0......",
+"......0yx0......",
+"....00z44300....",
+"...0z44433320...",
+"...0z44333220...",
+"...0443332220...",
+"...0433322210...",
+"...0333222110...",
+"...0322211110...",
+"....02211110....",
+".....000000.....",
+"................",
+"................"],
+sword:[
+".............000",
+"............0kk0",
+"...........0kkj0",
+"..........0kkj0.",
+".........0kkj0..",
+"........0kkj0...",
+".......0kkj0....",
+"..00..0kkj0.....",
+"..0on0kkj0......",
+"...0onkj0.......",
+"....0nnm0.......",
+"...0cb0mn0......",
+"..0cb0.000......",
+".0on0...........",
+"..00............",
+"................"],
+crystal:[
+"................",
+"..........00....",
+".........0wz0...",
+".........0wv0...",
+"........0wvu0...",
+"....00..0wvu0...",
+"...0zw0.0wvut0..",
+"...0wv00wvvut0..",
+"...0wvu0wvuut0..",
+"....0vu0vvutt0..",
+"....0vuuvuut0...",
+"..00.0uuuut0.00.",
+"..0iii0ttt0iw0..",
+".0ijjjiiiiijji0.",
+".00000000000000.",
+"................"],
+flower:[
+"................",
+"......000.......",
+".....0zyx0......",
+"..000zzyx000....",
+".0zyy0zyx0yyx0..",
+".0zyyx0H0xyxx0..",
+"..0xxx0Ho0xx0...",
+"...00zyx0yyx0...",
+"....0yxx0xxx0...",
+"......00w000....",
+".......0w0......",
+"....00.0w0......",
+"...0vw00w0......",
+"....00.0w0......",
+".......0w0......",
+"........0......."],
+heart:[
+"................",
+"......0..0......",
+".....0B00B0.....",
+"....0BC00CB0....",
+"...0BCCBBCCB0...",
+"..0BCDDCCDDCB0..",
+".0ABCDEDDDDCBA0.",
+".0ABCDDDDDDCBA0.",
+".0ABBCDDDDCCBA0.",
+"..0ABBCDDCBBA0..",
+"...0ABBCCBBA0...",
+"....0AABBAA0....",
+".....0AAAA0.....",
+"....0.0AA0.0....",
+"....A..00..A....",
+"................"],
+book:[
+"................",
+"..000000000000..",
+"..0bccccccccb0..",
+"..0bc000000cb0..",
+"..0bc0oooo0cb0..",
+"..0bc0onno0cb0..",
+"..0bc0oooo0cb0..",
+"..0bc000000cb0..",
+"..0bccccccccb0..",
+"..0bccccccccb0..",
+"..0bccccccccb0..",
+"..0abbbbbbbbb0..",
+"..0gfgfgfgfgf0..",
+"..000000000F00..",
+"...........F....",
+"................"]
+};
+// valida largura dos grids
+for (const [k, grid] of Object.entries(G)) grid.forEach((r, i) => { if (r.length !== 16) console.warn('grid', k, 'linha', i, 'tem', r.length); });
+
+const ITEMS = [
+  {id:'coin', grid:G.coin, map:{1:'l',2:'m',3:'n',4:'o'}, name:'Moeda', tags:['economia'], desc:'A moeda do M6. Ouro da Liga Mercante, com o losango cunhado.', path:'item/coin.png'},
+  {id:'coin_silver', grid:G.coin, map:{1:'i',2:'j',3:'k',4:'y'}, name:'Moeda de prata', tags:['ideia'], re:'Moeda', desc:'Se um dia houver denominações: mesmo grid, rampa de Ferro.', path:'item/coin_silver.png'},
+  {id:'coin_copper', grid:G.coin, map:{1:'a',2:'b',3:'c',4:'d'}, name:'Moeda de cobre', tags:['ideia'], re:'Moeda', desc:'Mesmo grid, rampa de Terra.', path:'item/coin_copper.png'},
+  {id:'potion_life', grid:G.potion, map:{1:'A',2:'l',3:'F',4:'G'}, name:'Poção de vida', tags:['alquimia'], desc:'Sangue com sombra violeta: a rampa muda de matiz até no fundo do frasco.', path:'item/potion_life.png'},
+  {id:'potion_sanity', grid:G.potion, map:{1:'t',2:'u',3:'v',4:'w'}, name:'Tônico de sanidade', tags:['alquimia','Terras do Vazio'], re:'Poção de vida', desc:'Para as Terras do Vazio. Líquido do Véu.', path:'item/potion_sanity.png'},
+  {id:'potion_forget', grid:G.potion, map:{1:'A',2:'B',3:'C',4:'D'}, name:'Água do esquecimento', tags:['Esquecidos','amaldiçoado'], re:'Poção de vida', desc:'Bebida dos Esquecidos. Apaga uma dor, e um pouco mais.', path:'item/forgetting_draught.png'},
+  {id:'sword', grid:G.sword, name:'Espada da Guilda', tags:['arma','Humanoide'], desc:'Ferro comum, guarda de latão, cabo de couro. A arma de quem está começando.', path:'item/guild_sword.png'},
+  {id:'crystal', grid:G.crystal, name:'Cristal do Véu', tags:['mineração','contrabando'], desc:'Minado nas montanhas e contrabandeado no Arquipélago. Talvez alimente a Fenda.', path:'item/veil_crystal.png'},
+  {id:'flower', grid:G.flower, name:'Flor que nunca murcha', tags:['vestígio','Sagrado'], desc:'Um vestígio Imutável. Bonita demais, e não tem cheiro.', path:'item/unwilting_flower.png'},
+  {id:'heart', grid:G.heart, name:'Coração de covil', tags:['Corrompido','drop'], desc:'O que sobra quando um covil é destruído. Ainda pulsa.', path:'item/lair_heart.png'},
+  {id:'book', grid:G.book, name:'Diário', tags:['quest'], desc:'O caderno do personagem. Rumores e pistas ficam aqui.', path:'item/journal.png'}
+];
+const SPR = {};
+ITEMS.forEach(it => SPR[it.id] = sprite(it.grid, it.map));
+
+// ---------- Temas de GUI ----------
+const THEMES = {
+  guild:{label:'Guilda', title:'b', text:'a', muted:'c', sel:'e', hover:'g', rule:'e', btnText:'g', btnHoverText:'0', offText:'k',
+    panel: bevel(16,16,[['0','0'],['d','b','c'],['c','a','b'],['a','a']], (x,y)=> Hs(x,y,3)<.14?'e':'f', {round:true, corner:'n'}),
+    slot: bevel(18,18,[['b','g','e']], ()=>'e'),
+    btn: bevel(12,12,[['0','0'],['d','a','c']], ()=>'c', {round:true}),
+    btnHover: bevel(12,12,[['0','0'],['o','m','n']], ()=>'n', {round:true}),
+    btnOff: bevel(12,12,[['0','0'],['k','i','j']], ()=>'j', {round:true}),
+    hudBg:['q','p'], npc:'Marta, a Mercadora', fac:'Liga Mercante · Arquipélago'},
+  shrine:{label:'Santuário da Igreja', title:'m', text:'h', muted:'j', sel:'x', hover:'z', rule:'x', btnText:'0', btnHoverText:'0', offText:'j',
+    panel: bevel(16,16,[['0','0'],['z','x','y'],['H','n','H'],['x','x']], (x,y)=> Hs(x,y,5)<.1?'z':'y', {round:true, corner:'v'}),
+    slot: bevel(18,18,[['j','z','x']], ()=>'x'),
+    btn: bevel(12,12,[['0','0'],['o','m','n']], ()=>'n', {round:true}),
+    btnHover: bevel(12,12,[['0','0'],['w','u','v']], ()=>'v', {round:true}),
+    btnOff: bevel(12,12,[['0','0'],['y','x','x']], ()=>'x', {round:true}),
+    hudBg:['x','j'], npc:'Irmã Celeste', fac:'Igreja da Chama · Santuário'},
+  forgotten:{label:'Esquecidos', title:'D', text:'x', muted:'C', sel:'C', hover:'B', rule:'B', btnText:'y', btnHoverText:'z', offText:'C',
+    panel: bevel(16,16,[['0','0'],['C','A','B'],['B','0','B'],['A','A']], (x,y)=> { const n=Hs(x,y,7); return n<.06?'E':n<.2?'B':'A'; }, {round:true, corner:'D'}),
+    slot: bevel(18,18,[['0','C','B']], ()=>'B'),
+    btn: bevel(12,12,[['0','0'],['C','A','B']], ()=>'B', {round:true}),
+    btnHover: bevel(12,12,[['0','0'],['D','B','C']], ()=>'C', {round:true}),
+    btnOff: bevel(12,12,[['0','0'],['B','A','A']], ()=>'A', {round:true}),
+    hudBg:['B','A'], npc:'O Sem-Nome', fac:'Os Esquecidos · Pântano'}
+};
+for (const t of Object.values(THEMES)){
+  t.sp = {panel:sprite(t.panel), slot:sprite(t.slot), btn:sprite(t.btn), btnHover:sprite(t.btnHover), btnOff:sprite(t.btnOff)};
+}
+const barSpr = sprite(bevel(6,6,[['0','0'],['h','i']], ()=>'A'));
+
+// ---------- Cards de itens ----------
+const itemsEl = document.getElementById('items');
+ITEMS.forEach(it => {
+  const card = document.createElement('article'); card.className = 'item';
+  const art = document.createElement('div'); art.className = 'art';
+  const big = scaled(SPR[it.id], 6, 'big chk'); art.appendChild(big);
+  // tamanho real dentro de um slot (GUI escala 2)
+  const slotC = document.createElement('canvas'); slotC.width = 36; slotC.height = 36; slotC.className = 'px';
+  const sg = slotC.getContext('2d'); sg.imageSmoothingEnabled = false;
+  nine(sg, THEMES.guild.sp.slot, 0, 0, 18, 18, 1, 2); sg.drawImage(SPR[it.id], 2, 2, 32, 32);
+  const real = document.createElement('div'); real.className = 'real'; real.appendChild(slotC);
+  const lab = document.createElement('span'); lab.textContent = 'no jogo'; real.appendChild(lab);
+  art.appendChild(real); card.appendChild(art);
+  const h = document.createElement('h3'); h.textContent = it.name; card.appendChild(h);
+  const p = document.createElement('p'); p.textContent = it.desc; card.appendChild(p);
+  const tags = document.createElement('div'); tags.className = 'tags';
+  { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'conceito'; tags.appendChild(t); }
+  if (it.re){ const t = document.createElement('span'); t.className = 'tag re'; t.textContent = 'recolor de ' + it.re; tags.appendChild(t); }
+  it.tags.forEach(x => { const t = document.createElement('span'); t.className = 'tag'; t.textContent = x; tags.appendChild(t); });
+  card.appendChild(tags);
+  const det = document.createElement('details');
+  const sum = document.createElement('summary'); sum.textContent = 'ver grid · ' + it.path; det.appendChild(sum);
+  const pre = document.createElement('pre');
+  let txt = it.grid.join('\n');
+  if (it.map) txt += '\n\nrampa: ' + Object.entries(it.map).map(([a,b]) => a+'→'+b).join('  ');
+  pre.textContent = txt; det.appendChild(pre); card.appendChild(det);
+  itemsEl.appendChild(card);
+});
+
+// ---------- Entidades ----------
+function paintBox(g, b, fn){
+  const {u,v,w,h,d} = b;
+  const F = {top:[u+d,v,w,d], bottom:[u+d+w,v,w,d], right:[u,v+d,d,h], front:[u+d,v+d,w,h], left:[u+d+w,v+d,d,h], back:[u+2*d+w,v+d,w,h]};
+  for (const f in F){
+    const [fx,fy,fw,fh] = F[f];
+    for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++){
+      const k = fn(f, x, y, fw, fh);
+      if (k && PAL[k]){ g.fillStyle = PAL[k][0]; g.fillRect(fx+x, fy+y, 1, 1); }
+    }
+  }
+}
+// distância (em pixels) até a borda que encosta na face da frente
+const df = (f, x, fw) => f==='right' ? fw-1-x : f==='left' ? x : -1;
+
+function playerBoxes(withHat){
+  const B = [
+    {part:'head', u:0,v:0,w:8,h:8,d:8, x:-4,y:0,z:-4},
+    {part:'body', u:16,v:16,w:8,h:12,d:4, x:-4,y:8,z:-2},
+    {part:'arm', u:40,v:16,w:4,h:12,d:4, x:-8,y:8,z:-2},
+    {part:'arm', u:32,v:48,w:4,h:12,d:4, x:4,y:8,z:-2},
+    {part:'leg', u:0,v:16,w:4,h:12,d:4, x:-4,y:20,z:-2},
+    {part:'leg', u:16,v:48,w:4,h:12,d:4, x:0,y:20,z:-2}
+  ];
+  if (withHat) B.push({part:'hat', u:32,v:0,w:8,h:8,d:8, x:-4,y:0,z:-4, inflate:.5});
+  return B;
+}
+
+const ENT = [];
+
+// Mercadora do Arquipélago (NPC)
+ENT.push({
+  name:'Marta, a Mercadora', nat:'NPC · Liga Mercante', path:'textures/entity/npc/marta.png', W:64, H:64, center:[0,16,0], S:6,
+  note:'Skin 64×64 no layout de jogador, pronta para o NpcEntity. Bandana do Arquipélago, colete de couro e faixa dourada da Liga.',
+  boxes: playerBoxes(false),
+  paint:{
+    head(f,x,y,fw){
+      if (f==='top') return Hs(x,y,1)<.2?'u':'v';
+      if (f==='bottom') return 'c';
+      if (y===0) return 'v'; if (y===1) return 'u';
+      if (f==='front'){
+        if (x===0||x===7) return y>=6?'b':'a';
+        if (y===4){ if (x===1||x===6) return 'g'; if (x===2||x===5) return '0'; }
+        if (y===3 && (x===1||x===2||x===5||x===6)) return 'c';
+        if (y===5 && (x===3||x===4)) return 'c';
+        if (y===6 && x>=2 && x<=5) return 'b';
+        if (y===7) return (x>=2&&x<=5)?'b':'c';
+        return 'd';
+      }
+      if (f==='back'){ if (y<=3 && (x===3||x===4)) return 'u'; return Hs(x,y,2)<.25?'b':'a'; }
+      const dd = df(f,x,fw);
+      if (dd<=1) return y>=6?'b':'d';
+      if (dd===2 && (y===4||y===5)) return 'c';
+      return Hs(x,y,4)<.25?'b':'a';
+    },
+    body(f,x,y,fw){
+      if (f==='top') return (x>=2&&x<=5)?'g':'c';
+      if (f==='bottom') return 'f';
+      if (y===7) return (f==='front'&&(x===3||x===4))?'o':'n';
+      if (y===8) return (f==='front'&&(x===3||x===4))?'n':'m';
+      if (f==='front'){
+        if (x<=1||x>=6) return (x===1||x===6)?'b':'c';
+        if (y===0 && (x===3||x===4)) return 'd';
+        if (y===1 && (x===3||x===4)) return 'c';
+        return y>=9?'f':(Hs(x,y,9)<.15?'f':'g');
+      }
+      if (f==='back') return Hs(x,y,6)<.2?'b':'c';
+      return 'b';
+    },
+    arm(f,x,y){
+      if (f==='top') return 'g'; if (f==='bottom') return 'c';
+      if (y<=3) return f==='back'?'f':'g';
+      if (y===4) return 'e';
+      if (y===8) return (f==='back')?'n':'o';
+      if (y===11) return 'c';
+      return f==='back'?'c':'d';
+    },
+    leg(f,x,y){
+      if (f==='top') return 'u'; if (f==='bottom') return 'b';
+      if (y<=8) return (f==='front' && x<=1)?'u':'t';
+      if (y===9) return 'u';
+      if (y===10) return (x===1||x===2)?'a':'d';
+      return 'b';
+    }
+  }
+});
+
+// Guardião Imutável
+ENT.push({
+  name:'Guardião Imutável', nat:'Sagrado / Construto', path:'textures/entity/immutable_guardian.png', W:64, H:64, center:[0,16,0], S:6,
+  note:'Cabelo esculpido na própria porcelana, pálpebras fechadas com luz vazando por baixo, coroa fina na camada extra. As rachaduras foram seladas com Auréola (o "milagre que fixa"); só o coração de cristal e um ponto da costura brilham em Lume.',
+  boxes: playerBoxes(true),
+  paint:{
+    head(f,x,y,fw){
+      if (f==='bottom') return 'x';
+      if (f==='top'){
+        if (x===5 && y>=1 && y<=4) return y===2?'w':'H';
+        return (x+y)%3===0?'x':'y';
+      }
+      if (f==='front'){
+        // costura de ouro descendo pelo lado direito do rosto
+        if ((y===2&&x===5)||(y===3&&x===6)||(y===6&&x===6)||(y===7&&x===5)) return 'H';
+        if (y===5 && x===6) return 'w';
+        if (y===0) return (x===0||x===7||x===3||x===4)?'x':'y';
+        if (y===4 && (x===1||x===2||x===5||x===6)) return 'x';
+        if (y===5 && (x===1||x===2||x===5)) return 'z';
+        if (y===5 && x===4) return 'x';
+        if (y===6 && (x===3||x===4)) return 'x';
+        if (x===0||x===7) return y>=2?'x':'y';
+        if (y===7 && (x===1||x===6)) return 'x';
+        return (y<=2)?'z':'y';
+      }
+      if (f==='back'){
+        if (x===y-2 && y>=3) return y===5?'w':'H';
+        return x%2===0?'x':'y';
+      }
+      const dd = df(f,x,fw);
+      if (dd<=1 && y>=2) return dd===1?'x':'y';
+      if (dd===2 && (y===4||y===5)) return 'x';
+      return (y+x)%2===0?'x':'y';
+    },
+    hat(f,x,y,fw){
+      if (f==='top'||f==='bottom') return null;
+      if (f==='front'){
+        if (y===0 && (x===1||x===6)) return 'H';
+        if (y===1) return (x===3||x===4)?'v':'H';
+        return null;
+      }
+      return y===1?'H':null;
+    },
+    body(f,x,y,fw){
+      if (f==='top') return 'y'; if (f==='bottom') return 'x';
+      if (y===11) return 'H';
+      if (f==='front'){
+        if (y===0 && x>=2 && x<=5) return 'y';
+        if (y===2 && (x===3||x===4)) return x===3?'w':'v';
+        if (y===3 && (x===3||x===4)) return x===3?'v':'u';
+        if ((y===2||y===3) && (x===2||x===5)) return 'H';
+        if ((y===1||y===4) && (x===3||x===4)) return 'H';
+        if ((y===6&&x===5)||(y===7&&x===6)||(y===8&&x===6)) return 'H';
+        if ((x===1||x===6) && y>=5) return 'x';
+        if (x===3 && y>=7) return 'y';
+        return 'z';
+      }
+      if (f==='back'){
+        if (x===0||x===7) return 'x';
+        if ((x===2||x===5) && y>=2) return 'x';
+        return 'y';
+      }
+      return df(f,x,fw)===fw-1?'x':'y';
+    },
+    arm(f,x,y){
+      if (f==='top') return 'y'; if (f==='bottom') return 'z';
+      if (y===8) return 'H';
+      if (y>=9){
+        if (f==='front' && y===10 && x===1) return 'H';
+        if (y===11) return f==='back'?'x':'y';
+        return f==='back'?'x':'z';
+      }
+      if (f==='back'||f==='right') return 'x';
+      return y<=1?'z':'y';
+    },
+    leg(f,x,y){
+      if (f==='top') return 'y'; if (f==='bottom') return 'x';
+      if (y===10) return 'H';
+      if (y===11) return (f==='back'||x===0)?'x':'z';
+      if (f==='back') return 'x';
+      if (f==='front' && x===3) return 'x';
+      return y===9?'x':'y';
+    }
+  }
+});
+
+// Cultista Esquecido (com capuz na camada extra)
+ENT.push({
+  name:'Cultista Esquecido', nat:'Humanoide / Abissal', path:'textures/entity/forgotten_cultist.png', W:64, H:64, center:[0,16,0], S:6,
+  note:'O capuz usa a segunda camada da skin (a do chapéu), então tem volume de verdade. Olhos em Ferida, boca costurada, manchas de Bile no manto.',
+  boxes: playerBoxes(true),
+  paint:{
+    head(f,x,y,fw){
+      if (f!=='front') return f==='bottom'?'A':(Hs(x,y,11)<.2?'C':'B');
+      if (x===0||x===7||y<=1) return 'B';
+      if (y===2) return 'A';
+      if (y===4 && (x===2||x===5)) return 'D';
+      if (y===4 && (x===1||x===6)) return 'C';
+      if (y===6 && x>=2 && x<=5) return x%2?'0':'C';
+      if (y===7) return 'A';
+      return 'x';
+    },
+    hat(f,x,y,fw){
+      if (f==='front'){ if (y===0||x===0||x===7) return 'C'; if (y===1) return 'B'; return null; }
+      if (f==='bottom') return null;
+      if (f==='right'||f==='left'){ if (df(f,x,fw)===0) return 'C'; }
+      return Hs(x,y,13)<.18?'C':'B';
+    },
+    body(f,x,y){
+      if (f==='top') return 'B'; if (f==='bottom') return 'A';
+      if (y===7) return (f==='front'&&x===3)?'d':'c';
+      if (f==='front'){
+        if ((y===8||y===9) && x===3) return 'c';
+        if ((y===2||y===4) && (x===3||x===4)) return 'C';
+        if (y===3 && (x===2||x===5)) return 'C';
+      }
+      const n = Hs(x,y,f.length);
+      return n>.92?'E':n<.25?'A':'B';
+    },
+    arm(f,x,y){
+      if (f==='top') return 'B'; if (f==='bottom') return 'x';
+      if (y===8) return 'C';
+      if (y>=9) return Hs(x,y,3)>.7?'C':'x';
+      return Hs(x,y,f.length+2)<.25?'A':'B';
+    },
+    leg(f,x,y){
+      if (f==='top') return 'B'; if (f==='bottom') return '0';
+      if (y>=10) return y===11?'0':'a';
+      return Hs(x,y,f.length+5)<.3?'A':'B';
+    }
+  }
+});
+
+// Lobo corrompido (modelo próprio, 64x32)
+const fur = (x,y,s) => { const n = Hs(x,y,s); return n<.18?'i':n>.86?'k':'j'; };
+ENT.push({
+  name:'Lobo Corrompido', nat:'Bestial / Corrompido', path:'textures/entity/corrupted_wolf.png', W:64, H:32, center:[0,12.5,0], S:7,
+  note:'Modelo de 10 caixas feito direto em código, textura 64×32. A Mácula come o dorso e expõe costelas no lado direito; os olhos usam Ferida.',
+  boxes:[
+    {part:'body', u:20,v:0,w:6,h:6,d:10, x:-3,y:8,z:-5},
+    {part:'head', u:0,v:0,w:6,h:6,d:4, x:-3,y:5,z:5},
+    {part:'snout', u:0,v:10,w:3,h:3,d:4, x:-1.5,y:8,z:9},
+    {part:'ear', u:14,v:10,w:2,h:2,d:1, x:-3,y:3,z:6},
+    {part:'ear', u:14,v:13,w:2,h:2,d:1, x:1,y:3,z:6},
+    {part:'leg', u:0,v:18,w:2,h:8,d:2, x:-3,y:14,z:3},
+    {part:'leg', u:8,v:18,w:2,h:8,d:2, x:1,y:14,z:3},
+    {part:'leg', u:16,v:18,w:2,h:8,d:2, x:-3,y:14,z:-5},
+    {part:'leg', u:24,v:18,w:2,h:8,d:2, x:1,y:14,z:-5},
+    {part:'tail', u:32,v:18,w:2,h:2,d:8, x:-1,y:8,z:-13}
+  ],
+  paint:{
+    body(f,x,y,fw,fh){
+      if (f==='bottom') return 'k';
+      if (f==='top'){
+        const e = ((x-1.5)**2)/4 + ((y-4.5)**2)/7 + Hs(x,y,21)*.5;
+        if (e<.7) return Hs(x,y,22)>.72?'D':'C';
+        if (e<1.25) return 'B';
+        return (x===2||x===3)?'i':fur(x,y,23);
+      }
+      if (f==='right'){
+        if (y<=3 && x>=2 && x<=7){ if (y>=1 && x%2===0) return 'y'; return y===0?'B':'C'; }
+        if (y===4 && x>=3 && x<=6) return 'B';
+      }
+      return fur(x,y,f.length+30);
+    },
+    head(f,x,y){
+      if (f==='bottom') return 'k';
+      if (f==='front'){
+        if (y===2 && (x===1||x===4)) return 'D';
+        if (y===2 && (x===0||x===5)) return 'A';
+        if (y===1) return 'i';
+        if (x>=4 && y>=3) return (x===5&&y===4)?'D':'B';
+      }
+      return fur(x,y,f.length+40);
+    },
+    snout(f,x,y,fw){
+      if (f==='bottom') return 'k';
+      if (f==='front'){ if (y===0) return x===1?'0':'j'; if (y===2) return x===1?'0':'y'; return 'k'; }
+      if ((f==='right'||f==='left') && y===2) return df(f,x,fw)<=2 ? (x%2?'y':'0') : 'k';
+      return f==='top'?'j':'k';
+    },
+    ear(f){ return f==='front'?'A':'i'; },
+    leg(f,x,y){ if (f==='bottom') return 'h'; if (y===7) return (f==='front')?(x===0?'h':'i'):'i'; return fur(x,y,f.length+50); },
+    tail(f,x,y,fw){
+      if (f==='back') return 'D';
+      const dd = df(f,x,fw);
+      if (f==='top'||f==='bottom') return y<=2?'C':fur(x,y,61);
+      if (dd>=6) return dd===7?'D':'C';
+      return fur(x,y,f.length+60);
+    }
+  }
+});
+
+function makeSheet(e){
+  const cv = document.createElement('canvas'); cv.width = e.W; cv.height = e.H;
+  const g = cv.getContext('2d');
+  e.boxes.forEach(b => { const fn = e.paint[b.part]; if (fn) paintBox(g, b, fn); });
+  return cv;
+}
+function build3D(scene, e, sheet){
+  const S = e.S, [c0,c1,c2] = e.center;
+  const model = document.createElement('div'); model.className = 'model';
+  e.boxes.forEach(b => {
+    const i = b.inflate||0, W = b.w+2*i, H = b.h+2*i, D = b.d+2*i;
+    const box = document.createElement('div'); box.className = 'box';
+    box.style.transform = `translate3d(${(b.x+b.w/2-c0)*S}px,${(b.y+b.h/2-c1)*S}px,${(b.z+b.d/2-c2)*S}px)`;
+    const {u,v,w,h,d} = b;
+    const F = [
+      [[u+d,v+d,w,h], W,H, `translateZ(${D/2*S}px)`],
+      [[u+2*d+w,v+d,w,h], W,H, `rotateY(180deg) translateZ(${D/2*S}px)`],
+      [[u,v+d,d,h], D,H, `rotateY(-90deg) translateZ(${W/2*S}px)`],
+      [[u+d+w,v+d,d,h], D,H, `rotateY(90deg) translateZ(${W/2*S}px)`],
+      [[u+d,v,w,d], W,D, `rotateX(90deg) translateZ(${H/2*S}px)`],
+      [[u+d+w,v,w,d], W,D, `rotateX(-90deg) translateZ(${H/2*S}px)`]
+    ];
+    F.forEach(([[sx,sy,sw,sh], fw, fh, tr]) => {
+      const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+      c.getContext('2d').drawImage(sheet, sx, sy, sw, sh, 0, 0, sw, sh);
+      c.className = 'face';
+      c.style.width = fw*S+'px'; c.style.height = fh*S+'px';
+      c.style.left = (-fw*S/2)+'px'; c.style.top = (-fh*S/2)+'px';
+      c.style.transform = tr;
+      box.appendChild(c);
+    });
+    model.appendChild(box);
+  });
+  scene.appendChild(model);
+  return model;
+}
+
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const spinners = [];
+const mobList = document.getElementById('mobList');
+ENT.forEach((e, idx) => {
+  const card = document.createElement('article'); card.className = 'mob';
+  const h = document.createElement('h3'); h.textContent = e.name; card.appendChild(h);
+  const tags = document.createElement('div'); tags.className = 'tags';
+  e.nat.split(' · ').forEach(t => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = t; tags.appendChild(s); });
+  card.appendChild(tags);
+  const stage = document.createElement('div'); stage.className = 'stage';
+  const scene = document.createElement('div'); scene.className = 'scene';
+  scene.setAttribute('aria-label', 'Modelo 3D de ' + e.name + ', arraste para girar');
+  const sheet = makeSheet(e);
+  const model = build3D(scene, e, sheet);
+  stage.appendChild(scene);
+  const sh = document.createElement('div'); sh.className = 'sheet';
+  sh.appendChild(scaled(sheet, e.W>32?3:6, 'chk'));
+  const pth = document.createElement('span'); pth.className = 'path'; pth.textContent = 'assets/oldstories/' + e.path + ' · ' + e.W + '×' + e.H;
+  sh.appendChild(pth);
+  stage.appendChild(sh);
+  card.appendChild(stage);
+  const p = document.createElement('p'); p.textContent = e.note; card.appendChild(p);
+  const hint = document.createElement('span'); hint.className = 'hint'; hint.textContent = 'arraste o boneco para girar';
+  card.appendChild(hint);
+  mobList.appendChild(card);
+  const st = {model, a: -30 + idx*25, drag:false, last:0};
+  const apply = () => model.style.transform = `rotateX(-16deg) rotateY(${st.a}deg)`;
+  apply();
+  scene.addEventListener('pointerdown', ev => { st.drag = true; st.last = ev.clientX; scene.setPointerCapture(ev.pointerId); });
+  scene.addEventListener('pointermove', ev => { if (!st.drag) return; st.a += (ev.clientX - st.last) * .8; st.last = ev.clientX; apply(); });
+  const up = () => st.drag = false;
+  scene.addEventListener('pointerup', up); scene.addEventListener('pointercancel', up);
+  st.apply = apply; spinners.push(st);
+});
+if (!reduce){
+  let t0 = performance.now();
+  const loop = t => { const dt = Math.min(50, t - t0); t0 = t; spinners.forEach(s => { if (!s.drag){ s.a += dt*.018; s.apply(); } }); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+// ---------- GUI: loja (espelha a ShopScreen atual) ----------
+const SS = 3; // escala do HUD
+const QS = 2; // escala da loja
+// Constantes copiadas de ShopScreen.java
+const PW = 400, PH = 228, PAD = 10, GAP = 8, COLW = (PW - PAD*2 - GAP) / 2;
+const LIST_TOP = 36, ROW_H = 18, ROWS = 5;
+const CART_HY = LIST_TOP + ROW_H*ROWS + 6, CART_TOP = CART_HY + 12, CART_RH = 20, CART_ROWS = 3;
+const FOOT_Y = PH - PAD - 16, RIGHT = PW - PAD, SHIFT_STEP = 10, MAX_Q = 999, MAX_LINES = 16;
+const X_REMOVE = RIGHT - 14, X_MAX = X_REMOVE - 4 - 54 - 4 - 28, X_PLUS = X_MAX - 2 - 14, X_BOX = X_PLUS - 2 - 30, X_MINUS = X_BOX - 2 - 14;
+
+Object.assign(THEMES.guild,     {price:'l', gain:'q', cost:'F', stripe:'e', hoverRow:'g', line:'d', box:'a', tip:['n','b']});
+Object.assign(THEMES.shrine,    {price:'m', gain:'q', cost:'F', stripe:'x', hoverRow:'z', line:'H', box:'j', tip:['H','x']});
+Object.assign(THEMES.forgotten, {price:'o', gain:'s', cost:'G', stripe:'B', hoverRow:'C', line:'C', box:'C', tip:['D','B']});
+const TIPC = {flower:'H', heart:'D', potion_forget:'D', crystal:'w', sword:'k'};
+const ITEM = {}; ITEMS.forEach(it => ITEM[it.id] = it);
+const coinSmall = sprite([
+"..00000..",
+".0443330.",
+"043323320",
+"043242320",
+"043323320",
+"033333220",
+".0322220.",
+".0111110.",
+"..00000.."], {1:'l',2:'m',3:'n',4:'o'});
+
+// Dados de exemplo no formato do OpenShopPayload: buy, sell, wanted
+const SHOP = {
+  buy:[{id:'potion_life',price:12},{id:'potion_sanity',price:18},{id:'sword',price:45},{id:'book',price:8},{id:'potion_forget',price:30}],
+  sell:[{id:'heart',price:25},{id:'crystal',price:140}],
+  wanted:[{id:'flower',price:60}]
+};
+let coins = 342;
+let inv = {4:{id:'heart',n:3}, 7:{id:'crystal',n:2}, 12:{id:'crystal',n:1}};
+let cart = [{buy:true,index:0,slot:-1,q:3},{buy:false,index:1,slot:7,q:2},{buy:true,index:2,slot:-1,q:1}];
+let theme = 'guild', mouse = [-1,-1], hits = [];
+const shop = document.getElementById('shop');
+shop.width = PW*QS; shop.height = PH*QS; shop.style.width = PW*QS + 'px';
+const FONT = "'Pixelify Sans', 'Courier New', monospace";
+
+const offerOf = l => (l.buy ? SHOP.buy : SHOP.sell)[l.index];
+const packCount = (si, slot) => (inv[slot] && SHOP.sell[si] && inv[slot].id === SHOP.sell[si].id) ? inv[slot].n : 0;
+const maxQ = l => l.buy ? MAX_Q : packCount(l.index, l.slot);
+const gain = () => cart.reduce((s,l) => s + (l.buy ? 0 : offerOf(l).price*l.q), 0);
+const cost = () => cart.reduce((s,l) => s + (l.buy ? offerOf(l).price*l.q : 0), 0);
+const valid = () => cart.length > 0 && coins + gain() - cost() >= 0 && cart.every(l => l.q >= 1 && l.q <= maxQ(l));
+function rightRows(){
+  const rows = [];
+  SHOP.sell.forEach((o, i) => {
+    let any = false;
+    Object.keys(inv).map(Number).sort((a,b)=>a-b).forEach(slot => { if (inv[slot].id === o.id){ rows.push({kind:'SELL', index:i, slot}); any = true; } });
+    if (!any) rows.push({kind:'SELL', index:i, slot:-1});
+  });
+  if (SHOP.wanted.length){ rows.push({kind:'HEADER'}); SHOP.wanted.forEach((o,i) => rows.push({kind:'WANTED', index:i})); }
+  return rows;
+}
+function findLine(buy, index, slot){ return cart.find(l => l.buy===buy && l.index===index && l.slot===slot); }
+function addToCart(buy, index, slot, amount){
+  let l = findLine(buy, index, slot);
+  if (!l){
+    if (cart.length >= MAX_LINES) return;
+    l = {buy, index, slot, q:0};
+    if (maxQ(l) < 1) return;
+    cart.push(l); l.q = Math.min(amount, maxQ(l)); return;
+  }
+  l.q = Math.max(1, Math.min(maxQ(l), l.q + amount));
+}
+function step(l, dir, shift){
+  const next = shift ? (dir>0 ? (l.q===1 ? SHIFT_STEP : l.q+SHIFT_STEP) : l.q-SHIFT_STEP) : l.q+dir;
+  l.q = Math.max(1, Math.min(maxQ(l), next));
+}
+function maxButton(l){
+  if (!l.buy) return maxQ(l);
+  const p = offerOf(l).price; if (p <= 0) return MAX_Q;
+  const budget = coins + gain() - cost() + p*l.q;
+  return Math.max(1, Math.min(MAX_Q, Math.floor(budget/p)));
+}
+function addAll(){
+  rightRows().forEach(r => {
+    if (r.kind!=='SELL' || SHOP.sell[r.index].id==='sword' || packCount(r.index, r.slot) < 1) return;
+    let l = findLine(false, r.index, r.slot);
+    if (!l){ if (cart.length >= MAX_LINES) return; l = {buy:false,index:r.index,slot:r.slot,q:1}; cart.push(l); }
+    l.q = maxQ(l);
+  });
+}
+function confirmCart(){
+  if (!valid()) return;
+  const gIn = gain(), gOut = cost();
+  coins += gIn - gOut;
+  cart.forEach(l => { if (!l.buy){ inv[l.slot].n -= l.q; if (inv[l.slot].n <= 0) delete inv[l.slot]; } });
+  cart = [];
+  document.getElementById('shopMsg').textContent = `Negócio fechado: +${gIn} / -${gOut} moedas`;
+}
+
+function txt(g, s, x, y, k, align, weight, size){
+  g.font = `${weight||400} ${(size||8)*QS}px ${FONT}`; g.textBaseline = 'top'; g.textAlign = align||'left';
+  g.fillStyle = PAL[k][0]; g.fillText(s, x*QS, y*QS);
+}
+function tw(g, s, weight, size){ g.font = `${weight||400} ${(size||8)*QS}px ${FONT}`; return g.measureText(s).width / QS; }
+function fit(g, s, maxW, weight){
+  if (tw(g, s, weight) <= maxW) return s;
+  while (s.length && tw(g, s + '...', weight) > maxW) s = s.slice(0, -1);
+  return s + '...';
+}
+const over = (x, y, w, h) => mouse[0] >= x && mouse[0] < x+w && mouse[1] >= y && mouse[1] < y+h;
+function btn(g, t, x, y, w, h, label, active, onClick){
+  const hov = active && over(x, y, w, h);
+  nine(g, hov ? t.sp.btnHover : active ? t.sp.btn : t.sp.btnOff, x, y, w, h, 3, QS);
+  txt(g, label, x + w/2, y + h/2 - 4.5, hov ? t.btnHoverText : active ? t.btnText : t.offText, 'center', 600);
+  if (active) hits.push({x, y, w, h, fn:onClick});
+}
+function price(g, value, rightX, y, k){
+  const s = String(value), w = 9 + 2 + tw(g, s, 600), x = rightX - w;
+  g.drawImage(coinSmall, x*QS, (y-1)*QS, 9*QS, 9*QS);
+  txt(g, s, x + 11, y, k, 'left', 600);
+  return w;
+}
+function icon(g, id, x, y, count){
+  g.drawImage(SPR[id], x*QS, y*QS, 16*QS, 16*QS);
+  if (count && count > 1){
+    const s = String(count);
+    txt(g, s, x + 18, y + 9, '0', 'right', 600);
+    txt(g, s, x + 17, y + 8, 'z', 'right', 600);
+  }
+  return over(x, y, 16, 16) ? id : null;
+}
+function drawTooltip(g, t, id, extra){
+  const it = ITEM[id]; if (!it) return;
+  const maxW = 170, lines = [];
+  const words = it.desc.split(' '); let cur = '';
+  words.forEach(w => { const n = cur ? cur + ' ' + w : w; if (tw(g, n) > maxW && cur){ lines.push(cur); cur = w; } else cur = n; });
+  if (cur) lines.push(cur);
+  const tags = it.tags.join(' · ');
+  const all = [[it.name, TIPC[id] || 'z', 600], ...lines.map(l => [l, 'x', 400]), [tags, 'v', 400]];
+  if (extra) all.push([extra, 'o', 600]);
+  const w = Math.ceil(Math.max(...all.map(([s,,wt]) => tw(g, s, wt)))) + 8;
+  const h = all.length * 10 + 4 + 2;
+  let x = mouse[0] + 12, y = mouse[1] - 12;
+  if (x + w > PW - 2) x = mouse[0] - 16 - w;
+  y = Math.max(2, Math.min(PH - h - 2, y));
+  g.globalAlpha = .96; g.fillStyle = PAL['0'][0]; g.fillRect(x*QS, y*QS, w*QS, h*QS); g.globalAlpha = 1;
+  const grad = g.createLinearGradient(0, y*QS, 0, (y+h)*QS);
+  grad.addColorStop(0, PAL[t.tip[0]][0]); grad.addColorStop(1, PAL[t.tip[1]][0]);
+  g.strokeStyle = grad; g.lineWidth = QS; g.strokeRect((x+1.5)*QS, (y+1.5)*QS, (w-3)*QS, (h-3)*QS);
+  all.forEach(([s, k, wt], i) => txt(g, s, x + 4, y + 4 + i*10 + (i>0 ? 2 : 0), k, 'left', wt));
+}
+
+function drawShop(){
+  const t = THEMES[theme], g = shop.getContext('2d'); g.imageSmoothingEnabled = false;
+  hits = []; let hovered = null, hoveredExtra = '';
+  g.clearRect(0, 0, shop.width, shop.height);
+  // renderBackground
+  nine(g, t.sp.panel, 0, 0, PW, PH, 4, QS);
+  g.fillStyle = PAL[t.line][0];
+  g.fillRect(PAD*QS, (CART_HY-3)*QS, (RIGHT-PAD)*QS, QS);
+  const divider = PAD + COLW + GAP/2;
+  g.fillRect(divider*QS, 24*QS, QS, (LIST_TOP + ROWS*ROW_H - 24)*QS);
+  // cabeçalho
+  txt(g, t.npc, PAD, 8, t.title, 'left', 600);
+  price(g, coins, RIGHT, 8, t.price);
+  const bx = PAD, sx = PAD + COLW + GAP;
+  txt(g, 'À venda', bx, 24, t.title, 'left', 600);
+  txt(g, 'Seus itens', sx, 24, t.title, 'left', 600);
+  const rowBg = (x, y, row, hov) => {
+    if (hov){ g.fillStyle = PAL[t.hoverRow][0]; g.fillRect(x*QS, y*QS, COLW*QS, ROW_H*QS); }
+    else if (row % 2 === 0){ g.fillStyle = PAL[t.stripe][0]; g.fillRect(x*QS, y*QS, COLW*QS, ROW_H*QS); }
+  };
+  // À venda
+  SHOP.buy.slice(0, ROWS).forEach((o, row) => {
+    const y = LIST_TOP + row*ROW_H, hov = over(bx, y, COLW, ROW_H);
+    rowBg(bx, y, row, hov);
+    const h = icon(g, o.id, bx+1, y+1); if (h){ hovered = h; hoveredExtra = 'Preço: ' + o.price + ' moedas'; }
+    const pw = price(g, o.price, bx + COLW - 2, y + 5, o.price > coins ? t.cost : t.price);
+    txt(g, fit(g, ITEM[o.id].name, COLW - 24 - pw - 4), bx + 20, y + 5, t.text);
+    hits.push({x:bx, y, w:COLW, h:ROW_H, fn:ev => addToCart(true, row, -1, ev.shiftKey ? SHIFT_STEP : 1)});
+  });
+  // Seus itens / Também compra
+  rightRows().slice(0, ROWS).forEach((r, row) => {
+    const y = LIST_TOP + row*ROW_H;
+    if (r.kind === 'HEADER'){ txt(g, 'Também compra:', sx + 2, y + 5, t.muted); return; }
+    const wanted = r.kind === 'WANTED';
+    const o = wanted ? SHOP.wanted[r.index] : SHOP.sell[r.index];
+    const owned = wanted ? 0 : packCount(r.index, r.slot), ok = owned > 0;
+    rowBg(sx, y, row, ok && over(sx, y, COLW, ROW_H));
+    const h = icon(g, o.id, sx+1, y+1, ok ? owned : 0);
+    if (h){ hovered = h; hoveredExtra = (wanted ? 'Ele compra por ' : 'Vende por ') + o.price + ' moedas cada'; }
+    const pw = price(g, o.price, sx + COLW - 2, y + 5, ok ? t.price : t.muted);
+    txt(g, fit(g, ITEM[o.id].name, COLW - 24 - pw - 4), sx + 20, y + 5, ok ? t.text : t.muted);
+    if (!ok){ g.globalAlpha = .55; g.fillStyle = PAL['0'][0]; g.fillRect(sx*QS, y*QS, 18*QS, ROW_H*QS); g.globalAlpha = 1; }
+    if (ok) hits.push({x:sx, y, w:COLW, h:ROW_H, fn:ev => addToCart(false, r.index, r.slot, ev.shiftKey ? SHIFT_STEP : 1)});
+  });
+  // Carrinho + resumo
+  txt(g, 'Carrinho', PAD, CART_HY, t.title, 'left', 600);
+  const after = coins + gain() - cost();
+  let xr = RIGHT;
+  const bal = 'Saldo ' + after, pay = 'Paga -' + cost(), rec = 'Recebe +' + gain();
+  txt(g, bal, xr, CART_HY, after < 0 ? t.cost : t.price, 'right', 600); xr -= tw(g, bal, 600) + 12;
+  txt(g, pay, xr, CART_HY, t.cost, 'right', 600); xr -= tw(g, pay, 600) + 12;
+  txt(g, rec, xr, CART_HY, t.gain, 'right', 600);
+  if (!cart.length) txt(g, 'Clique num item acima para colocar no carrinho.', PAD, CART_TOP + 6, t.muted);
+  cart.slice(0, CART_ROWS).forEach((l, row) => {
+    const o = offerOf(l), y = CART_TOP + row*CART_RH;
+    if (row % 2 === 0){ g.fillStyle = PAL[t.stripe][0]; g.fillRect((PAD-2)*QS, y*QS, (RIGHT-PAD+4)*QS, CART_RH*QS); }
+    const h = icon(g, o.id, PAD, y+2); if (h){ hovered = h; hoveredExtra = (l.buy ? 'Compra' : 'Venda') + ' · ' + o.price + ' moedas cada'; }
+    const okq = l.q <= maxQ(l);
+    txt(g, fit(g, ITEM[o.id].name, X_MINUS - 4 - (PAD + 20)), PAD + 20, y + 6, okq ? t.text : t.cost);
+    const total = o.price * l.q, s = (l.buy ? '-' : '+') + total;
+    txt(g, s, X_REMOVE - 4, y + 6, l.buy ? t.cost : t.gain, 'right', 600);
+    const by = y + 2;
+    btn(g, t, X_MINUS, by, 14, 16, '-', true, ev => step(l, -1, ev.shiftKey));
+    g.fillStyle = PAL[t.box][0]; g.fillRect((X_BOX+1)*QS, (by+1)*QS, 28*QS, 14*QS);
+    g.fillStyle = PAL['0'][0]; g.fillRect((X_BOX+2)*QS, (by+2)*QS, 26*QS, 12*QS);
+    txt(g, String(l.q), X_BOX + 4, by + 4, 'y');
+    btn(g, t, X_PLUS, by, 14, 16, '+', true, ev => step(l, 1, ev.shiftKey));
+    btn(g, t, X_MAX, by, 28, 16, 'Máx', true, () => { l.q = Math.max(1, Math.min(maxQ(l), maxButton(l))); });
+    btn(g, t, X_REMOVE, by, 14, 16, 'x', true, () => { cart.splice(cart.indexOf(l), 1); });
+  });
+  if (cart.length > CART_ROWS) txt(g, `1-${CART_ROWS}/${cart.length}`, PAD + 168, FOOT_Y + 4, t.muted);
+  // Rodapé
+  btn(g, t, PAD, FOOT_Y, 60, 16, 'Limpar', cart.length > 0, () => { cart = []; });
+  btn(g, t, PAD + 64, FOOT_Y, 100, 16, 'Adicionar tudo', SHOP.sell.length > 0, addAll);
+  btn(g, t, RIGHT - 90, FOOT_Y, 90, 16, 'Confirmar', valid(), confirmCart);
+  if (hovered) drawTooltip(g, t, hovered, hoveredExtra);
+  shop.style.cursor = hits.some(h => over(h.x, h.y, h.w, h.h)) ? 'pointer' : 'default';
+}
+function shopPos(ev){ const r = shop.getBoundingClientRect(); return [(ev.clientX-r.left)/r.width*PW, (ev.clientY-r.top)/r.height*PH]; }
+shop.addEventListener('mousemove', ev => { mouse = shopPos(ev); drawShop(); });
+shop.addEventListener('mouseleave', () => { mouse = [-1,-1]; drawShop(); });
+shop.addEventListener('click', ev => {
+  mouse = shopPos(ev);
+  for (let i = hits.length - 1; i >= 0; i--){
+    const h = hits[i];
+    if (mouse[0] >= h.x && mouse[0] < h.x+h.w && mouse[1] >= h.y && mouse[1] < h.y+h.h){ h.fn(ev); break; }
+  }
+  drawShop();
+});
+
+// ---------- GUI: HUD ----------
+const hud = document.getElementById('hud');
+const HW = 200, HH = 50;
+hud.width = HW*SS; hud.height = HH*SS; hud.style.width = HW*SS + 'px';
+function bar(g, x, y, w, h, pct, ramp){
+  nine(g, barSpr, x, y, w, h, 2, SS);
+  const iw = Math.round((w-4)*pct), ih = h-4;
+  g.fillStyle = PAL[ramp[1]][0]; g.fillRect((x+2)*SS, (y+2)*SS, iw*SS, ih*SS);
+  g.fillStyle = PAL[ramp[0]][0]; g.fillRect((x+2)*SS, (y+2)*SS, iw*SS, SS);
+  if (ih>2){ g.fillStyle = PAL[ramp[2]][0]; g.fillRect((x+2)*SS, (y+1+ih)*SS, iw*SS, SS); }
+}
+function drawHud(){
+  const t = THEMES[theme], g = hud.getContext('2d'); g.imageSmoothingEnabled = false;
+  for (let y = 0; y < HH; y++){ g.fillStyle = PAL[y<HH*.45?t.hudBg[0]:t.hudBg[1]][0]; g.fillRect(0, y*SS, HW*SS, SS); }
+  bar(g, 9, 3, 89, 8, .78, ['G','F','l']);
+  bar(g, 102, 3, 89, 8, .55, ['w','v','u']);
+  bar(g, 9, 13, 89, 6, .66, ['o','n','m']);
+  bar(g, 102, 13, 89, 6, .4, ['z','y','x']);
+  const hot = ['sword','potion_life','potion_sanity','crystal','book','flower','heart','coin',null];
+  hot.forEach((id, i) => {
+    const x = 10 + i*20, y = 25;
+    nine(g, THEMES.guild.sp.slot, x, y, 20, 20, 1, SS);
+    if (id) g.drawImage(SPR[id], (x+2)*SS, (y+2)*SS, 16*SS, 16*SS);
+  });
+  g.fillStyle = PAL.o[0];
+  const sx = 10 + 1*20 - 1, sy = 24;
+  g.fillRect(sx*SS, sy*SS, 22*SS, SS); g.fillRect(sx*SS, (sy+21)*SS, 22*SS, SS);
+  g.fillRect(sx*SS, sy*SS, SS, 22*SS); g.fillRect((sx+21)*SS, sy*SS, SS, 22*SS);
+}
+
+// ---------- Nine-slice breakdown ----------
+function drawSlices(){
+  const el = document.getElementById('slices'); el.innerHTML = '';
+  const t = THEMES[theme];
+  [['panel','painel 16×16 · borda 4',4],['slot','slot 18×18 · borda 1',1],['btn','botão 12×12 · borda 3',3],['btnHover','botão em foco',3]].forEach(([k, label, b]) => {
+    const src = t.sp[k], S = k==='panel'||k==='slot'?6:8;
+    const cv = scaled(src, S, 'chk'); const g = cv.getContext('2d');
+    g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--warm').trim() || '#c0521f';
+    g.setLineDash([4,3]); g.lineWidth = 1;
+    [b, src.width-b].forEach(v => { g.beginPath(); g.moveTo(v*S+.5, 0); g.lineTo(v*S+.5, cv.height); g.stroke(); g.beginPath(); g.moveTo(0, v*S+.5); g.lineTo(cv.width, v*S+.5); g.stroke(); });
+    const fig = document.createElement('figure'); fig.appendChild(cv);
+    const cap = document.createElement('figcaption'); cap.textContent = label; fig.appendChild(cap);
+    el.appendChild(fig);
+  });
+}
+
+// ---------- Tema ----------
+const seg = document.getElementById('themeSeg');
+Object.entries(THEMES).forEach(([k, t]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'theme-' + k; b.textContent = t.label;
+  b.setAttribute('aria-pressed', String(k===theme));
+  b.addEventListener('click', () => { theme = k; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x===b))); drawAll(); });
+  seg.appendChild(b);
+});
+function drawAll(){ drawShop(); drawHud(); drawSlices(); }
+drawAll();
+const fontsReady = (document.fonts && document.fonts.load)
+  ? Promise.race([Promise.all([document.fonts.load(`400 24px 'Pixelify Sans'`), document.fonts.load(`600 24px 'Pixelify Sans'`)]), new Promise(r => setTimeout(r, 3000))])
+  : Promise.resolve();
+fontsReady.then(drawAll, drawAll);
+if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', drawSlices);
+})();
+</script>
+
+</body></html>

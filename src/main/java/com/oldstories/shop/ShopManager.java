@@ -12,6 +12,7 @@ import com.oldstories.data.DataDefinitions;
 import com.oldstories.entity.NpcEntity;
 import com.oldstories.network.OpenShopPayload;
 import com.oldstories.network.ShopCheckoutPayload;
+import com.oldstories.player.MainInventory;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 
@@ -150,7 +151,7 @@ public final class ShopManager {
         long gain = 0;
         for (Map.Entry<Integer, Integer> entry : selling.entrySet()) {
             Offer offer = session.sell().get(entry.getKey());
-            if (ShopInventory.count(inventory, offer.item()) < entry.getValue()) {
+            if (MainInventory.count(inventory, offer.item()) < entry.getValue()) {
                 fail(player, Component.translatable("message.oldstories.shop.no_items"));
                 send(player, session.shopId(), session.npcEntityId());
                 return;
@@ -170,29 +171,17 @@ public final class ShopManager {
 
         // Tudo confere: aplica.
         for (Map.Entry<Integer, Integer> entry : selling.entrySet()) {
-            ShopInventory.remove(inventory, session.sell().get(entry.getKey()).item(), entry.getValue());
+            MainInventory.remove(inventory, session.sell().get(entry.getKey()).item(), entry.getValue());
         }
         stats.setCoins((int) Math.min(Integer.MAX_VALUE, finalCoins));
         PlayerStatsManager.sync(player);
         for (Map.Entry<Integer, Integer> entry : buying.entrySet()) {
-            give(player, session.buy().get(entry.getKey()).item(), entry.getValue());
+            MainInventory.give(player, session.buy().get(entry.getKey()).item(), entry.getValue());
         }
 
         success(player, Component.translatable("message.oldstories.shop.done", gain, cost));
         // O inventário mudou: manda as listas de novo (a tela atualiza e esvazia o carrinho).
         send(player, session.shopId(), session.npcEntityId());
-    }
-
-    private static void give(ServerPlayer player, ItemStack item, int quantity) {
-        int remaining = item.getCount() * quantity;
-        while (remaining > 0) {
-            int amount = Math.min(remaining, item.getMaxStackSize());
-            ItemStack stack = item.copyWithCount(amount);
-            if (!player.getInventory().add(stack) && !stack.isEmpty()) {
-                player.drop(stack, false);
-            }
-            remaining -= amount;
-        }
     }
 
     private static boolean isStillAtShop(ServerPlayer player, Session session) {

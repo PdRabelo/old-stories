@@ -7,6 +7,7 @@ import com.oldstories.data.TypedRegistry;
 import com.oldstories.entity.NpcEntity;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.quest.QuestManager;
 import com.oldstories.shop.ShopManager;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,8 +25,8 @@ import net.minecraft.world.item.ItemStack;
  *   { "type": "give_xp", "amount": 50 }
  *   { "type": "give_money", "amount": 25 }
  *   { "type": "open_shop", "shop": "oldstories:merchant" }
- *
- * (No M7 entram "start_quest" e "complete_quest".)
+ *   { "type": "start_quest", "quest": "oldstories:road_threat" }      (só se estiver disponível)
+ *   { "type": "complete_quest", "quest": "oldstories:road_threat" }   (entrega, se estiver pronta)
  */
 public final class DialogueActions {
     private DialogueActions() {}
@@ -135,9 +136,43 @@ public final class DialogueActions {
         }
     }
 
+    public record StartQuest(ResourceLocation quest) implements DialogueAction {
+        static final MapCodec<StartQuest> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("quest").forGetter(StartQuest::quest)
+        ).apply(instance, StartQuest::new));
+
+        @Override
+        public String type() {
+            return "start_quest";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            QuestManager.start(player, quest, false);
+        }
+    }
+
+    public record CompleteQuest(ResourceLocation quest) implements DialogueAction {
+        static final MapCodec<CompleteQuest> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("quest").forGetter(CompleteQuest::quest)
+        ).apply(instance, CompleteQuest::new));
+
+        @Override
+        public String type() {
+            return "complete_quest";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            QuestManager.complete(player, quest, false);
+        }
+    }
+
     static {
         REGISTRY.register("give_money", GiveMoney.CODEC);
         REGISTRY.register("open_shop", OpenShop.CODEC);
+        REGISTRY.register("start_quest", StartQuest.CODEC);
+        REGISTRY.register("complete_quest", CompleteQuest.CODEC);
         REGISTRY.register("set_flag", SetFlag.CODEC);
         REGISTRY.register("clear_flag", ClearFlag.CODEC);
         REGISTRY.register("give_item", GiveItem.CODEC);

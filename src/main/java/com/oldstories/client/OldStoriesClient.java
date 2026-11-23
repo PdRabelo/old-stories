@@ -3,6 +3,7 @@ package com.oldstories.client;
 import java.util.Set;
 
 import com.oldstories.OldStories;
+import com.oldstories.client.hud.QuestTrackerHud;
 import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.client.hud.StatsHud;
 import com.oldstories.client.render.CombatModeHandRenderer;
@@ -84,6 +85,7 @@ public class OldStoriesClient {
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, StatsHud.ID, StatsHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, SkillBarHud.ID, SkillBarHud::render);
+        event.registerAbove(VanillaGuiLayers.HOTBAR, QuestTrackerHud.ID, QuestTrackerHud::render);
     }
 
     /** Projéteis mágicos não têm modelo; o visual vem das partículas. */
@@ -106,5 +108,6 @@ public class OldStoriesClient {
         ClientSkillState.reset();
         CombatMode.resetClient();
         ClientDamageNumbers.reset();
+        ClientQuestLog.reset();
     }
 }

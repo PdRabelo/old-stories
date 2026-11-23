@@ -2,6 +2,7 @@ package com.oldstories.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.oldstories.client.screen.CharacterScreen;
+import com.oldstories.client.screen.QuestJournalScreen;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.network.DodgePayload;
 import com.oldstories.network.SetCombatModePayload;
@@ -30,6 +31,8 @@ public final class ClientKeys {
             new KeyMapping("key.oldstories.combat_mode", InputConstants.KEY_R, CATEGORY);
     public static final KeyMapping DODGE =
             new KeyMapping("key.oldstories.dodge", InputConstants.KEY_LALT, CATEGORY);
+    public static final KeyMapping QUEST_JOURNAL =
+            new KeyMapping("key.oldstories.quest_journal", InputConstants.KEY_J, CATEGORY);
 
     /** Último tick de jogo em que o jogador esquivou (para respeitar a recarga sem esperar o servidor). */
     private static long lastDodgeGameTime = Long.MIN_VALUE / 2;
@@ -43,6 +46,7 @@ public final class ClientKeys {
         event.register(CHARACTER_SCREEN);
         event.register(TOGGLE_COMBAT);
         event.register(DODGE);
+        event.register(QUEST_JOURNAL);
     }
 
     /**
@@ -116,6 +120,11 @@ public final class ClientKeys {
         while (CHARACTER_SCREEN.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
                 mc.setScreen(new CharacterScreen());
+            }
+        }
+        while (QUEST_JOURNAL.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+                mc.setScreen(new QuestJournalScreen());
             }
         }
     }

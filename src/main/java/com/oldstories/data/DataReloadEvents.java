@@ -3,6 +3,7 @@ package com.oldstories.data;
 import com.oldstories.dialogue.DialogueManager;
 import com.oldstories.mob.MobDefinitions;
 import com.oldstories.npc.NpcDefinition;
+import com.oldstories.quest.QuestManager;
 import com.oldstories.shop.ItemValues;
 import com.oldstories.shop.ShopManager;
 import com.oldstories.zone.SpawnZoneManager;
@@ -25,6 +26,7 @@ public final class DataReloadEvents {
         event.addListener(DialogueManager.DIALOGUES.loader());
         event.addListener(ShopManager.SHOPS.loader());
         event.addListener(ItemValues.TABLES.loader());
+        event.addListener(QuestManager.QUESTS.loader());
         // Zonas ficam na pasta do mundo, não em datapack; o /reload só pede para relê-las.
         event.addListener((ResourceManagerReloadListener) resourceManager -> SpawnZoneManager.requestReload());
     }

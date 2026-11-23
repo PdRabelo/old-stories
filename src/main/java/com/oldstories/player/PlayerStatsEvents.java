@@ -2,6 +2,7 @@ package com.oldstories.player;
 
 import com.oldstories.combat.DamageNumbers;
 import com.oldstories.entity.RpgMob;
+import com.oldstories.quest.QuestManager;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -55,6 +56,7 @@ public final class PlayerStatsEvents {
         ServerPlayer recipient = mob.getTopDamageDealer(killer);
         if (recipient != null) {
             PlayerStatsManager.addXp(recipient, mob.getRpgXp());
+            QuestManager.onKill(recipient, mob.getMobId());
             int coins = mob.rollCoins();
             if (coins > 0) {
                 PlayerStatsManager.addCoins(recipient, coins);

@@ -1,5 +1,8 @@
 {
   "start": "greeting",
+  "entry_points": [
+    { "node": "stolen_goods", "conditions": [ { "type": "quest_state", "quest": "oldstories:stolen_goods", "state": "active" } ] }
+  ],
   "nodes": {
     "greeting": {
       "text": "Bem-vindo, viajante! Poções, provisões e um bom preço pelo que você trouxer da estrada.",
@@ -7,6 +10,13 @@
         { "text": "Quero ver suas mercadorias.", "actions": [ { "type": "open_shop", "shop": "oldstories:merchant" } ] },
         { "text": "Alguma novidade na vila?", "next": "rumor" },
         { "text": "Volto depois." }
+      ]
+    },
+    "stolen_goods": {
+      "text": "O Aldric mandou você? Couro dos saqueadores... deixa eu ver. Essa marca é da guilda dos curtidores da capital. Isso saiu de carroça roubada, sem dúvida. Pode dizer a ele.",
+      "options": [
+        { "text": "Obrigado, Lysa." },
+        { "text": "Quero ver suas mercadorias.", "actions": [ { "type": "open_shop", "shop": "oldstories:merchant" } ] }
       ]
     },
     "rumor": {

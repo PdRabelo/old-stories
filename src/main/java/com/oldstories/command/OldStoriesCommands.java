@@ -44,8 +44,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /oldstories zone create <id> <raio> <mob> <máximo>   cria uma zona centrada em você
  *   /oldstories zone list                                lista as zonas
  *   /oldstories zone remove <id>                         apaga a zona e os mobs dela
- * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}.
- * Para recarregar os JSONs (mobs, zonas, NPCs, diálogos): /reload
+ * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}. Quests: ver {@link QuestCommands}.
+ * Para recarregar os JSONs (mobs, zonas, NPCs, diálogos, lojas, quests): /reload
  */
 public final class OldStoriesCommands {
     private OldStoriesCommands() {}
@@ -83,7 +83,8 @@ public final class OldStoriesCommands {
                 .then(NpcCommands.npc())
                 .then(NpcCommands.flag())
                 .then(EconomyCommands.coins())
-                .then(EconomyCommands.shop()));
+                .then(EconomyCommands.shop())
+                .then(QuestCommands.quest()));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> zoneCommands() {
@@ -157,7 +158,7 @@ public final class OldStoriesCommands {
             return 0;
         }
         BlockPos pos = player.blockPosition();
-        if (SpawnZoneManager.spawn(player.serverLevel(), definition, pos, new AABB(pos), 16) == null) {
+        if (SpawnZoneManager.spawn(player.serverLevel(), mobId, definition, pos, new AABB(pos), 16) == null) {
             source.sendFailure(Component.translatable("command.oldstories.spawn.no_space"));
             return 0;
         }

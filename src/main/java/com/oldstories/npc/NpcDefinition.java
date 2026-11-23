@@ -31,6 +31,12 @@ public record NpcDefinition(String name, Optional<String> title, ResourceLocatio
         return DEFINITIONS.get(id);
     }
 
+    /** Nome do NPC para textos (ex.: "Aldric"); o id, se a definição não existir. */
+    public static String displayName(ResourceLocation id) {
+        NpcDefinition definition = get(id);
+        return definition != null ? definition.name() : String.valueOf(id);
+    }
+
     public static Set<ResourceLocation> ids() {
         return DEFINITIONS.ids();
     }

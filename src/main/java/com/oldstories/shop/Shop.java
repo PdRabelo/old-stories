@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.oldstories.data.ModCodecs;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -24,10 +25,6 @@ import net.minecraft.world.item.ItemStack;
  */
 public record Shop(String name, List<BuyOffer> buy, boolean buysAll, List<SellEntry> sell) {
 
-    /** Aceita "minecraft:bread" ou {"id": "...", "count": N, "components": {...}}. */
-    private static final Codec<ItemStack> ITEM_STACK = Codec.withAlternative(ItemStack.CODEC,
-            BuiltInRegistries.ITEM.byNameCodec().xmap(ItemStack::new, ItemStack::getItem));
-
     public static final Codec<Shop> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(Shop::name),
             BuyOffer.CODEC.listOf().optionalFieldOf("buy", List.of()).forGetter(Shop::buy),
@@ -38,7 +35,7 @@ public record Shop(String name, List<BuyOffer> buy, boolean buysAll, List<SellEn
     /** Item à venda e o preço (pela quantidade do item, normalmente 1). */
     public record BuyOffer(ItemStack item, int price) {
         public static final Codec<BuyOffer> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ITEM_STACK.fieldOf("item").forGetter(BuyOffer::item),
+                ModCodecs.ITEM_STACK.fieldOf("item").forGetter(BuyOffer::item),
                 Codec.intRange(0, 1_000_000).fieldOf("price").forGetter(BuyOffer::price)
         ).apply(instance, BuyOffer::new));
     }

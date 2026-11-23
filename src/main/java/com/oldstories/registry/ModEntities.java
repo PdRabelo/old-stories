@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import com.oldstories.OldStories;
 import com.oldstories.entity.ArcaneProjectile;
+import com.oldstories.entity.NpcEntity;
 import com.oldstories.entity.RpgMob;
 
 import net.minecraft.core.registries.Registries;
@@ -37,7 +38,17 @@ public final class ModEntities {
                     .noSave()
                     .build("rpg_mob"));
 
+    /** NPC fixo, com diálogo. Fica salvo no mundo. */
+    public static final Supplier<EntityType<NpcEntity>> NPC = ENTITY_TYPES.register(
+            "npc",
+            () -> EntityType.Builder.<NpcEntity>of(NpcEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(10)
+                    .fireImmune()
+                    .build("npc"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(RPG_MOB.get(), RpgMob.createAttributes().build());
+        event.put(NPC.get(), NpcEntity.createAttributes().build());
     }
 }

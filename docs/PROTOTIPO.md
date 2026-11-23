@@ -111,7 +111,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | M2 ✅ | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
 | M3 ✅ | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
 | M4 ✅ | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
-| M5 | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
+| M5 🧪 | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
 | M6 | **Economia** | Moeda e loja de mercador funcionando |
 | M7 | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
 | M8 | **Elementalista** | Quest de evolução, água, terra, combo lamaçal e tremor |
@@ -209,3 +209,20 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Esconder o item da mão** ficou mais robusto (não troca o item se outro mod cancelar o desenho; devolve no quadro seguinte se algo falhar).
 - **Skills do Mago em JSON:** adiado para o M8, porque o cliente também precisa das definições (ícone, nome, custo) e isso exige enviá-las ao entrar no servidor.
 - **Avisos do compilador** zerados e leitura de enums do JSON simplificada (`StringRepresentable`).
+
+### M5: NPCs e diálogo
+- **NPCs** (`oldstories:npc`): fixos, não andam, não levam dano, não são empurrados; olham para quem está perto. **Ficam salvos no mundo** (diferente dos mobs) e guardam só o id da definição: nome, título, aparência e diálogo vêm do JSON, então editar o JSON + `/reload` atualiza o NPC.
+- **Definição de NPC** em `data/oldstories/oldstories/npc/<id>.json`: `name`, `title` (opcional), `texture`, `dialogue` (id do diálogo).
+- **Diálogo** em `data/oldstories/oldstories/dialogue/<id>.json`:
+  - `nodes`: cada fala do NPC, com `text` e `options` (respostas). Uma opção sem `next` encerra a conversa.
+  - `start`: nó inicial. `entry_points` (opcional): nós iniciais alternativos com condições, testados em ordem (ex.: cumprimentar diferente quem já conversou).
+  - Cada opção pode ter `conditions` (só aparece se todas forem verdadeiras) e `actions` (rodam ao escolher).
+  - Nos textos, `%player%` vira o nome do jogador e `%npc%` o nome do NPC.
+- **Condições:** `level_at_least` (`level`), `class` (`class`), `has_flag` / `not_flag` (`flag`). No M7 entra `quest_stage`.
+- **Ações:** `set_flag` / `clear_flag` (`flag`), `give_item` (`item`, `count`), `give_xp` (`amount`). No M6 entram `give_money` e `open_shop`; no M7, ações de quest.
+- **Flags do jogador:** marcadores de progresso salvos com o jogador e mantidos após a morte.
+- **Tela de diálogo:** caixa na parte de baixo da tela; clique ou teclas 1 a 9 escolhem a resposta; ESC sai.
+- **Segurança:** o cliente só diz "escolhi a opção N da lista mostrada". O servidor guarda a lista, confere de novo condições e distância (até 8 blocos) e só então roda as ações.
+- **NPCs de exemplo:** `oldstories:guard_captain` (Aldric, mostra entry points, flags, item e XP), `oldstories:arcane_master` (Thalion, condição de classe e nível) e `oldstories:merchant` (Lysa, rumor que marca flag; a loja entra no M6).
+- **Comandos (GM):** `/oldstories npc spawn <npc>`, `/oldstories npc remove` (o mais próximo), `/oldstories flag list|set|clear <flag>`.
+- **Estrutura reaproveitável:** `data/DataDefinitions` (qualquer conteúdo em JSON recarregável) e `data/TypedRegistry` (padrão "tipo no código + parâmetros no JSON", usado por habilidades de mob, condições e ações).

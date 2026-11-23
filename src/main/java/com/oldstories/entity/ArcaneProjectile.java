@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Projétil mágico sem gravidade. Com raio zero acerta um alvo; com raio maior que zero explode em área.
  * Não tem modelo: o visual vem de partículas enviadas pelo servidor.
- * Não acerta jogadores (PvP ainda em aberto no design).
+ * Não acerta jogadores (PvP ainda em aberto no design) nem NPCs.
  */
 public class ArcaneProjectile extends ThrowableProjectile {
     public enum Style {
@@ -87,7 +87,7 @@ public class ArcaneProjectile extends ThrowableProjectile {
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        return super.canHitEntity(target) && !(target instanceof Player);
+        return super.canHitEntity(target) && !(target instanceof Player) && !(target instanceof NpcEntity);
     }
 
     @Override
@@ -110,7 +110,7 @@ public class ArcaneProjectile extends ThrowableProjectile {
         }
         AABB area = new AABB(center, center).inflate(areaRadius);
         for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, area,
-                entity -> entity.isAlive() && !(entity instanceof Player)
+                entity -> entity.isAlive() && !(entity instanceof Player) && !(entity instanceof NpcEntity)
                         && entity.distanceToSqr(center) <= areaRadius * areaRadius)) {
             target.hurt(damageSources().indirectMagic(this, getOwner()), damage);
         }

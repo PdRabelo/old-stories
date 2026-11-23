@@ -1,0 +1,6 @@
+{
+  "name": "Aldric",
+  "title": "Capitão da Guarda",
+  "texture": "minecraft:textures/entity/player/wide/zuri.png",
+  "dialogue": "oldstories:guard_captain"
+}

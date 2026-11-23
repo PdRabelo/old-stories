@@ -62,5 +62,16 @@
   "entity.oldstories.rpg_mob": "Mob",
   "entity.oldstories.rpg_mob.name": "%s · Nv. %s",
   "entity.oldstories.rpg_mob.name_health": "%s · Nv. %s  ❤ %s/%s",
-  "entity.oldstories.arcane_projectile": "Projétil arcano"
+  "entity.oldstories.arcane_projectile": "Projétil arcano",
+  "entity.oldstories.npc": "NPC",
+
+  "screen.oldstories.dialogue.leave": "Encerrar conversa",
+
+  "command.oldstories.npc.unknown": "NPC desconhecido: %s",
+  "command.oldstories.npc.spawned": "%s colocado aqui",
+  "command.oldstories.npc.none_nearby": "Nenhum NPC a até 5 blocos",
+  "command.oldstories.npc.removed": "%s removido",
+  "command.oldstories.flag.list": "Flags: %s",
+  "command.oldstories.flag.set": "Flag %s adicionada",
+  "command.oldstories.flag.cleared": "Flag %s removida"
 }

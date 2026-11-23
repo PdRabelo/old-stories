@@ -3,6 +3,7 @@ package com.oldstories.registry;
 import java.util.function.Supplier;
 
 import com.oldstories.OldStories;
+import com.oldstories.player.PlayerFlags;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.skill.SkillState;
 
@@ -22,6 +23,14 @@ public final class ModAttachments {
             "player_stats",
             () -> AttachmentType.builder(PlayerStats::new)
                     .serialize(PlayerStats.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Marcadores de progresso (diálogos, quests). Mantidos após a morte. */
+    public static final Supplier<AttachmentType<PlayerFlags>> PLAYER_FLAGS = ATTACHMENT_TYPES.register(
+            "player_flags",
+            () -> AttachmentType.builder(PlayerFlags::new)
+                    .serialize(PlayerFlags.CODEC)
                     .copyOnDeath()
                     .build());
 

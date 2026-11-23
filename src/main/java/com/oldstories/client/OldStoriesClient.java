@@ -7,10 +7,13 @@ import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.client.hud.StatsHud;
 import com.oldstories.client.render.CombatModeHandRenderer;
 import com.oldstories.client.render.DamageNumberRenderer;
-import com.oldstories.client.render.RpgMobRenderer;
+import com.oldstories.client.render.TexturedHumanoidRenderer;
+import com.oldstories.client.screen.DialogueScreen;
+import com.oldstories.network.ClientBridge;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.registry.ModEntities;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -57,6 +60,14 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(DamageNumberRenderer::onRenderLevel);
+
+        // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
+        ClientBridge.openDialogue = payload -> Minecraft.getInstance().setScreen(new DialogueScreen(payload));
+        ClientBridge.closeDialogue = () -> {
+            if (Minecraft.getInstance().screen instanceof DialogueScreen screen) {
+                screen.closeFromServer();
+            }
+        };
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
@@ -67,7 +78,8 @@ public class OldStoriesClient {
     /** Projéteis mágicos não têm modelo; o visual vem das partículas. */
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.ARCANE_PROJECTILE.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.RPG_MOB.get(), RpgMobRenderer::new);
+        event.registerEntityRenderer(ModEntities.RPG_MOB.get(), TexturedHumanoidRenderer::new);
+        event.registerEntityRenderer(ModEntities.NPC.get(), TexturedHumanoidRenderer::new);
     }
 
     private static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {

@@ -1,0 +1,18 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "text": "Bem-vindo, viajante! Minha banca ainda está sendo montada, mas logo terei poções e equipamentos à venda.",
+      "options": [
+        { "text": "Alguma novidade na vila?", "next": "rumor" },
+        { "text": "Volto depois." }
+      ]
+    },
+    "rumor": {
+      "text": "Dizem que algo grita nas minas do norte à noite... mas quem acredita em histórias de taverna?",
+      "options": [
+        { "text": "Interessante.", "actions": [ { "type": "set_flag", "flag": "heard_rumor_mines" } ] }
+      ]
+    }
+  }
+}

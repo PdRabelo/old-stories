@@ -4,6 +4,7 @@ import com.oldstories.client.ClientDamageNumbers;
 import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientStatsCache;
 import com.oldstories.combat.CombatMode;
+import com.oldstories.dialogue.DialogueManager;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.skill.SkillManager;
 
@@ -16,7 +17,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "4";
+    private static final String PROTOCOL_VERSION = "5";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -51,6 +52,19 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         SkillManager.tryDodge(player);
+                    }
+                }));
+
+        registrar.playToClient(OpenDialoguePayload.TYPE, OpenDialoguePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.openDialogue.accept(payload)));
+
+        registrar.playToClient(CloseDialoguePayload.TYPE, CloseDialoguePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.closeDialogue.run()));
+
+        registrar.playToServer(ChooseDialogueOptionPayload.TYPE, ChooseDialogueOptionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        DialogueManager.choose(player, payload.npcEntityId(), payload.choice());
                     }
                 }));
 

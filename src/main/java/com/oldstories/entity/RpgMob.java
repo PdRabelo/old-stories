@@ -50,10 +50,9 @@ import net.minecraft.world.phys.Vec3;
  * Mob genérico do mod. Uma única entidade; o que muda entre mobs vem da {@link MobDefinition} (JSON).
  * Não é salvo no mundo: mobs vêm das zonas de spawn, que os recriam quando necessário.
  */
-public class RpgMob extends Monster implements RangedAttackMob {
+public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid {
     private static final EntityDataAccessor<String> DATA_TEXTURE =
             SynchedEntityData.defineId(RpgMob.class, EntityDataSerializers.STRING);
-    public static final String DEFAULT_TEXTURE = "minecraft:textures/entity/zombie/zombie.png";
 
     /** Velocidade das flechas; o dano final da flecha é velocidade × dano base. */
     private static final float ARROW_VELOCITY = 1.6F;
@@ -331,6 +330,7 @@ public class RpgMob extends Monster implements RangedAttackMob {
 
     // --- Cliente ---
 
+    @Override
     public String getTexture() {
         return entityData.get(DATA_TEXTURE);
     }

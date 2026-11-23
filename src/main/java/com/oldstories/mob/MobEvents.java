@@ -3,12 +3,10 @@ package com.oldstories.mob;
 import com.oldstories.entity.RpgMob;
 import com.oldstories.zone.SpawnZoneManager;
 
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
@@ -18,13 +16,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** Eventos de mobs e zonas. Lado do servidor. */
 public final class MobEvents {
     private MobEvents() {}
-
-    /** /reload relê as definições de mob (datapack) e as zonas de spawn (pasta do mundo). */
-    @SubscribeEvent
-    public static void onAddReloadListeners(AddReloadListenerEvent event) {
-        event.addListener(new MobDefinitions.Loader());
-        event.addListener((ResourceManagerReloadListener) resourceManager -> SpawnZoneManager.requestReload());
-    }
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {

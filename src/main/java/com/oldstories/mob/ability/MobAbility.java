@@ -1,6 +1,5 @@
 package com.oldstories.mob.ability;
 
-import com.mojang.serialization.Codec;
 import com.oldstories.entity.RpgMob;
 
 import net.minecraft.world.entity.LivingEntity;
@@ -14,11 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #windupTicks}) — é aí que o ataque é telegrafado. No fim da preparação, {@link #execute}.
  */
 public interface MobAbility {
-    Codec<MobAbility> CODEC = Codec.STRING.partialDispatch("type",
-            ability -> com.mojang.serialization.DataResult.success(ability.type()),
-            MobAbilities::codecFor);
-
-    /** Id do tipo no JSON (ex.: "ground_slam"). */
+    /** Id do tipo no JSON (ex.: "ground_slam"). Os tipos ficam registrados em {@link MobAbilities}. */
     String type();
 
     int cooldownTicks();

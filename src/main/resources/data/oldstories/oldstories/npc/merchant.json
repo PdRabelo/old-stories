@@ -1,0 +1,6 @@
+{
+  "name": "Lysa",
+  "title": "Mercadora",
+  "texture": "minecraft:textures/entity/player/wide/ari.png",
+  "dialogue": "oldstories:merchant"
+}

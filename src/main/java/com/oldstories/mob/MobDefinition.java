@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.oldstories.mob.ability.MobAbilities;
 import com.oldstories.mob.ability.MobAbility;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,7 +50,7 @@ public record MobDefinition(
             Codec.INT.optionalFieldOf("attack_interval_ticks", 40).forGetter(MobDefinition::attackIntervalTicks),
             Codec.FLOAT.optionalFieldOf("attack_range", 14F).forGetter(MobDefinition::attackRange),
             Drop.CODEC.listOf().optionalFieldOf("drops", List.of()).forGetter(MobDefinition::drops),
-            MobAbility.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(MobDefinition::abilities)
+            MobAbilities.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(MobDefinition::abilities)
     ).apply(instance, MobDefinition::new));
 
     /** Um item que pode cair: chance de 0 a 1 e quantidade entre min e max. */

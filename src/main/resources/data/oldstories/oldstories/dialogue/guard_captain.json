@@ -1,0 +1,60 @@
+{
+  "start": "greeting",
+  "entry_points": [
+    { "node": "thanks", "conditions": [ { "type": "has_flag", "flag": "bandits_reported" } ] },
+    { "node": "again", "conditions": [ { "type": "has_flag", "flag": "heard_about_bandits" } ] }
+  ],
+  "nodes": {
+    "greeting": {
+      "text": "Alto lá, %player%. Não é todo dia que um rosto novo passa por esta vila. Se veio procurar encrenca, a estrada já tem o bastante.",
+      "options": [
+        { "text": "Que tipo de encrenca?", "next": "bandits" },
+        { "text": "Só estou de passagem." }
+      ]
+    },
+    "bandits": {
+      "text": "Saqueadores. Montaram acampamento a leste e atacam quem passa. O capitão deles derruba um homem com um golpe só. Se ele erguer o machado, saia do círculo.",
+      "options": [
+        {
+          "text": "Posso ajudar com isso.",
+          "next": "help",
+          "actions": [
+            { "type": "set_flag", "flag": "heard_about_bandits" },
+            { "type": "give_item", "item": "minecraft:bread", "count": 3 }
+          ]
+        },
+        {
+          "text": "Vou ficar longe deles.",
+          "actions": [ { "type": "set_flag", "flag": "heard_about_bandits" } ]
+        }
+      ]
+    },
+    "help": {
+      "text": "Coragem não lhe falta. Leve isto para a estrada e volte quando o acampamento estiver mais quieto.",
+      "options": [ { "text": "Pode deixar." } ]
+    },
+    "again": {
+      "text": "De volta, %player%? Os saqueadores continuam lá. Quando tiver dado uma lição neles, me avise.",
+      "options": [
+        {
+          "text": "Dei uma lição no capitão deles.",
+          "next": "reported",
+          "conditions": [ { "type": "level_at_least", "level": 3 } ],
+          "actions": [
+            { "type": "set_flag", "flag": "bandits_reported" },
+            { "type": "give_xp", "amount": 100 }
+          ]
+        },
+        { "text": "Ainda não." }
+      ]
+    },
+    "reported": {
+      "text": "Então é verdade o que dizem na taverna! Tome, você mereceu. A guarda não esquece quem ajuda esta vila.",
+      "options": [ { "text": "Às ordens." } ]
+    },
+    "thanks": {
+      "text": "A estrada está mais segura graças a você, %player%. Se precisar de algo, é só falar com a guarda.",
+      "options": [ { "text": "Até mais." } ]
+    }
+  }
+}

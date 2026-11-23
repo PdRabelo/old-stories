@@ -1,0 +1,28 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "text": "Ah, um aprendiz das artes arcanas. Sinto a mana inquieta em você, %player%.",
+      "options": [
+        { "text": "Pode me ensinar algo?", "next": "teach_basic" },
+        {
+          "text": "Quero me tornar um Elementalista.",
+          "next": "evolve",
+          "conditions": [
+            { "type": "class", "class": "mage" },
+            { "type": "level_at_least", "level": 5 }
+          ]
+        },
+        { "text": "Até mais." }
+      ]
+    },
+    "teach_basic": {
+      "text": "Domine o básico primeiro: o projétil, a explosão e a barreira. Quando alcançar o nível 5, volte e conversaremos sobre os elementos.",
+      "options": [ { "text": "Entendido." } ]
+    },
+    "evolve": {
+      "text": "Os elementos não se curvam a qualquer um. Quando estiver pronto, terei uma prova para você.",
+      "options": [ { "text": "Estarei pronto." } ]
+    }
+  }
+}

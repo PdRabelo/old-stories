@@ -1,0 +1,27 @@
+package com.oldstories.data;
+
+import com.oldstories.dialogue.DialogueManager;
+import com.oldstories.mob.MobDefinitions;
+import com.oldstories.npc.NpcDefinition;
+import com.oldstories.zone.SpawnZoneManager;
+
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+
+/**
+ * Todo o conteúdo em JSON do mod, lido ao iniciar o servidor e a cada /reload.
+ * Para um tipo de conteúdo novo: crie um {@link DataDefinitions} e adicione o loader aqui.
+ */
+public final class DataReloadEvents {
+    private DataReloadEvents() {}
+
+    @SubscribeEvent
+    public static void onAddReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(MobDefinitions.DEFINITIONS.loader());
+        event.addListener(NpcDefinition.DEFINITIONS.loader());
+        event.addListener(DialogueManager.DIALOGUES.loader());
+        // Zonas ficam na pasta do mundo, não em datapack; o /reload só pede para relê-las.
+        event.addListener((ResourceManagerReloadListener) resourceManager -> SpawnZoneManager.requestReload());
+    }
+}

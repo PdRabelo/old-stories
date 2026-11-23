@@ -11,6 +11,8 @@
   "speed": 0.28,
   "follow_range": 20,
   "xp": 150,
+  "coins_min": 20,
+  "coins_max": 40,
   "abilities": [
     {
       "type": "ground_slam",

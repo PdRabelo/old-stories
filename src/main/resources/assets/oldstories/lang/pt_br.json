@@ -45,7 +45,7 @@
 
   "message.oldstories.level_up": "Você subiu para o nível %s!",
 
-  "command.oldstories.stats.header": "Nível %s  |  XP %s/%s  |  Pontos: %s",
+  "command.oldstories.stats.header": "Nível %s  |  XP %s/%s  |  Pontos: %s  |  Moedas: %s",
   "command.oldstories.stats.resources": "Vida %s/%s  |  Mana %s/%s  |  Stamina %s/%s",
   "command.oldstories.xp": "Recebeu %s de XP",
   "command.oldstories.setlevel": "Nível definido para %s",
@@ -66,6 +66,23 @@
   "entity.oldstories.npc": "NPC",
 
   "screen.oldstories.dialogue.leave": "Encerrar conversa",
+
+  "hud.oldstories.coins": "%s moedas",
+  "damage.oldstories.coins": "+%s moedas",
+  "screen.oldstories.shop.buy_tab": "Comprar",
+  "screen.oldstories.shop.sell_tab": "Vender",
+  "screen.oldstories.shop.buy": "Comprar",
+  "screen.oldstories.shop.sell": "Vender",
+  "screen.oldstories.shop.price": "%s moedas",
+  "screen.oldstories.shop.owned": "(você tem %s)",
+  "screen.oldstories.shop.empty": "Nada por aqui.",
+  "screen.oldstories.shop.shift_hint": "Shift + clique: %s de uma vez",
+  "message.oldstories.shop.bought": "Comprou %sx %s por %s moedas",
+  "message.oldstories.shop.sold": "Vendeu %sx %s por %s moedas",
+  "message.oldstories.shop.no_coins": "Moedas insuficientes",
+  "message.oldstories.shop.no_items": "Você não tem itens suficientes",
+  "command.oldstories.coins": "Moedas: %s",
+  "command.oldstories.shop.unknown": "Loja desconhecida: %s",
 
   "command.oldstories.npc.unknown": "NPC desconhecido: %s",
   "command.oldstories.npc.spawned": "%s colocado aqui",

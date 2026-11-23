@@ -103,6 +103,30 @@ public final class PlayerStatsManager {
         sync(player);
     }
 
+    // --- Moedas ---
+
+    /** Soma (ou subtrai, se negativo) moedas. Nunca fica abaixo de zero. */
+    public static void addCoins(ServerPlayer player, int amount) {
+        if (amount == 0) {
+            return;
+        }
+        PlayerStats stats = get(player);
+        long total = (long) stats.getCoins() + amount;
+        stats.setCoins((int) Math.max(0, Math.min(Integer.MAX_VALUE, total)));
+        sync(player);
+    }
+
+    /** Tenta gastar; retorna false (sem gastar nada) se não houver moedas suficientes. */
+    public static boolean spendCoins(ServerPlayer player, long amount) {
+        PlayerStats stats = get(player);
+        if (amount < 0 || stats.getCoins() < amount) {
+            return false;
+        }
+        stats.setCoins((int) (stats.getCoins() - amount));
+        sync(player);
+        return true;
+    }
+
     public static void setLevel(ServerPlayer player, int level) {
         PlayerStats stats = get(player);
         int previous = stats.getLevel();

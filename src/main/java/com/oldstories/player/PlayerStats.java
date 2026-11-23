@@ -8,7 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
- * Dados de RPG de um jogador: nível, XP, atributos, mana e stamina.
+ * Dados de RPG de um jogador: nível, XP, atributos, mana, stamina e moedas.
  * Salvo junto com o jogador (attachment) e mantido após a morte.
  * A vida usa a vida do próprio Minecraft, com o máximo ajustado por atributo.
  */
@@ -21,7 +21,8 @@ public class PlayerStats {
             Codec.FLOAT.optionalFieldOf("mana", 0F).forGetter(PlayerStats::getMana),
             Codec.FLOAT.optionalFieldOf("stamina", 0F).forGetter(PlayerStats::getStamina),
             Codec.BOOL.optionalFieldOf("initialized", false).forGetter(PlayerStats::isInitialized),
-            Codec.STRING.optionalFieldOf("class", PlayerClass.MAGE.id()).forGetter(stats -> stats.getPlayerClass().id())
+            Codec.STRING.optionalFieldOf("class", PlayerClass.MAGE.id()).forGetter(stats -> stats.getPlayerClass().id()),
+            Codec.INT.optionalFieldOf("coins", 0).forGetter(PlayerStats::getCoins)
     ).apply(instance, PlayerStats::new));
 
     private PlayerClass playerClass;
@@ -32,17 +33,19 @@ public class PlayerStats {
     private float mana;
     private float stamina;
     private boolean initialized;
+    private int coins;
 
     // Estado temporário, não salvo.
     private long lastHurtGameTime = Long.MIN_VALUE / 2;
     private boolean dirty = true;
 
     public PlayerStats() {
-        this(1, 0, 0, Map.of(), 0F, 0F, false, PlayerClass.MAGE.id());
+        this(1, 0, 0, Map.of(), 0F, 0F, false, PlayerClass.MAGE.id(), 0);
     }
 
     private PlayerStats(int level, int xp, int unspentPoints, Map<String, Integer> attributesById,
-                        float mana, float stamina, boolean initialized, String classId) {
+                        float mana, float stamina, boolean initialized, String classId, int coins) {
+        this.coins = Math.max(0, coins);
         this.playerClass = PlayerClass.byId(classId);
         this.level = Math.max(1, Math.min(level, StatFormulas.MAX_LEVEL));
         this.xp = Math.max(0, xp);
@@ -102,6 +105,10 @@ public class PlayerStats {
         return attributes.getOrDefault(attribute, StatFormulas.BASE_ATTRIBUTE);
     }
 
+    public int getCoins() {
+        return coins;
+    }
+
     public float getMana() {
         return mana;
     }
@@ -141,6 +148,11 @@ public class PlayerStats {
 
     public void setAttribute(RpgAttribute attribute, int value) {
         attributes.put(attribute, Math.max(StatFormulas.BASE_ATTRIBUTE, value));
+        markDirty();
+    }
+
+    public void setCoins(int coins) {
+        this.coins = Math.max(0, coins);
         markDirty();
     }
 

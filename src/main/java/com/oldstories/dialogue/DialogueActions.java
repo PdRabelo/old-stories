@@ -7,8 +7,10 @@ import com.oldstories.data.TypedRegistry;
 import com.oldstories.entity.NpcEntity;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.shop.ShopManager;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,8 +22,10 @@ import net.minecraft.world.item.ItemStack;
  *   { "type": "clear_flag", "flag": "heard_about_bandits" }
  *   { "type": "give_item", "item": "minecraft:bread", "count": 2 }
  *   { "type": "give_xp", "amount": 50 }
+ *   { "type": "give_money", "amount": 25 }
+ *   { "type": "open_shop", "shop": "oldstories:merchant" }
  *
- * (No M6 entram "give_money" e "open_shop"; no M7, "start_quest" e "complete_quest".)
+ * (No M7 entram "start_quest" e "complete_quest".)
  */
 public final class DialogueActions {
     private DialogueActions() {}
@@ -98,7 +102,42 @@ public final class DialogueActions {
         }
     }
 
+    public record GiveMoney(int amount) implements DialogueAction {
+        static final MapCodec<GiveMoney> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.intRange(1, Integer.MAX_VALUE).fieldOf("amount").forGetter(GiveMoney::amount)
+        ).apply(instance, GiveMoney::new));
+
+        @Override
+        public String type() {
+            return "give_money";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            PlayerStatsManager.addCoins(player, amount);
+        }
+    }
+
+    /** Abre a loja (a conversa fecha em seguida). */
+    public record OpenShop(ResourceLocation shop) implements DialogueAction {
+        static final MapCodec<OpenShop> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("shop").forGetter(OpenShop::shop)
+        ).apply(instance, OpenShop::new));
+
+        @Override
+        public String type() {
+            return "open_shop";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            ShopManager.open(player, shop, npc);
+        }
+    }
+
     static {
+        REGISTRY.register("give_money", GiveMoney.CODEC);
+        REGISTRY.register("open_shop", OpenShop.CODEC);
         REGISTRY.register("set_flag", SetFlag.CODEC);
         REGISTRY.register("clear_flag", ClearFlag.CODEC);
         REGISTRY.register("give_item", GiveItem.CODEC);

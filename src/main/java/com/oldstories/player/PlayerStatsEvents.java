@@ -1,5 +1,6 @@
 package com.oldstories.player;
 
+import com.oldstories.combat.DamageNumbers;
 import com.oldstories.entity.RpgMob;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -41,7 +42,7 @@ public final class PlayerStatsEvents {
     }
 
     /**
-     * Matar um mob do mod dá a XP definida no JSON dele. Mobs vanilla não dão XP.
+     * Matar um mob do mod dá a XP e as moedas definidas no JSON dele. Mobs vanilla não dão nada.
      * A XP vai inteira para quem causou mais dano ao mob (não para quem deu o último golpe),
      * para ninguém "roubar" o abate. Divisão em grupo fica para quando houver grupos.
      */
@@ -54,6 +55,11 @@ public final class PlayerStatsEvents {
         ServerPlayer recipient = mob.getTopDamageDealer(killer);
         if (recipient != null) {
             PlayerStatsManager.addXp(recipient, mob.getRpgXp());
+            int coins = mob.rollCoins();
+            if (coins > 0) {
+                PlayerStatsManager.addCoins(recipient, coins);
+                DamageNumbers.send(recipient, mob, coins, DamageNumbers.Kind.COINS);
+            }
         }
     }
 }

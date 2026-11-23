@@ -45,7 +45,7 @@
 
   "message.oldstories.level_up": "You reached level %s!",
 
-  "command.oldstories.stats.header": "Level %s  |  XP %s/%s  |  Points: %s",
+  "command.oldstories.stats.header": "Level %s  |  XP %s/%s  |  Points: %s  |  Coins: %s",
   "command.oldstories.stats.resources": "Health %s/%s  |  Mana %s/%s  |  Stamina %s/%s",
   "command.oldstories.xp": "Received %s XP",
   "command.oldstories.setlevel": "Level set to %s",
@@ -66,6 +66,23 @@
   "entity.oldstories.npc": "NPC",
 
   "screen.oldstories.dialogue.leave": "End conversation",
+
+  "hud.oldstories.coins": "%s coins",
+  "damage.oldstories.coins": "+%s coins",
+  "screen.oldstories.shop.buy_tab": "Buy",
+  "screen.oldstories.shop.sell_tab": "Sell",
+  "screen.oldstories.shop.buy": "Buy",
+  "screen.oldstories.shop.sell": "Sell",
+  "screen.oldstories.shop.price": "%s coins",
+  "screen.oldstories.shop.owned": "(you have %s)",
+  "screen.oldstories.shop.empty": "Nothing here.",
+  "screen.oldstories.shop.shift_hint": "Shift + click: %s at once",
+  "message.oldstories.shop.bought": "Bought %sx %s for %s coins",
+  "message.oldstories.shop.sold": "Sold %sx %s for %s coins",
+  "message.oldstories.shop.no_coins": "Not enough coins",
+  "message.oldstories.shop.no_items": "You don't have enough items",
+  "command.oldstories.coins": "Coins: %s",
+  "command.oldstories.shop.unknown": "Unknown shop: %s",
 
   "command.oldstories.npc.unknown": "Unknown NPC: %s",
   "command.oldstories.npc.spawned": "Placed %s here",

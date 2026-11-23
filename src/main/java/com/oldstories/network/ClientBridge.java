@@ -13,4 +13,5 @@ public final class ClientBridge {
 
     public static volatile Consumer<OpenDialoguePayload> openDialogue = payload -> {};
     public static volatile Runnable closeDialogue = () -> {};
+    public static volatile Consumer<OpenShopPayload> openShop = payload -> {};
 }

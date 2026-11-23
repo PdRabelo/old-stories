@@ -6,6 +6,7 @@ import com.oldstories.client.ClientStatsCache;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.dialogue.DialogueManager;
 import com.oldstories.player.PlayerStatsManager;
+import com.oldstories.shop.ShopManager;
 import com.oldstories.skill.SkillManager;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +18,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -65,6 +66,16 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         DialogueManager.choose(player, payload.npcEntityId(), payload.choice());
+                    }
+                }));
+
+        registrar.playToClient(OpenShopPayload.TYPE, OpenShopPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.openShop.accept(payload)));
+
+        registrar.playToServer(ShopTransactionPayload.TYPE, ShopTransactionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        ShopManager.transact(player, payload.buy(), payload.index(), payload.quantity());
                     }
                 }));
 

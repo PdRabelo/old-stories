@@ -1,11 +1,13 @@
 package com.oldstories.dialogue;
 
+import com.oldstories.shop.ShopManager;
+
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
-/** Limpa conversas abertas quando o jogador sai, morre ou o servidor para. */
+/** Limpa conversas e lojas abertas quando o jogador sai, morre ou o servidor para. */
 public final class DialogueEvents {
     private DialogueEvents() {}
 
@@ -13,6 +15,7 @@ public final class DialogueEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             DialogueManager.forget(player);
+            ShopManager.forget(player);
         }
     }
 
@@ -26,5 +29,6 @@ public final class DialogueEvents {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         DialogueManager.clear();
+        ShopManager.clear();
     }
 }

@@ -44,7 +44,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /oldstories zone create <id> <raio> <mob> <máximo>   cria uma zona centrada em você
  *   /oldstories zone list                                lista as zonas
  *   /oldstories zone remove <id>                         apaga a zona e os mobs dela
- * NPCs e flags: ver {@link NpcCommands}.
+ * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}.
  * Para recarregar os JSONs (mobs, zonas, NPCs, diálogos): /reload
  */
 public final class OldStoriesCommands {
@@ -81,7 +81,9 @@ public final class OldStoriesCommands {
                                 .executes(ctx -> spawnMob(ctx.getSource(), ResourceLocationArgument.getId(ctx, "mob")))))
                 .then(zoneCommands())
                 .then(NpcCommands.npc())
-                .then(NpcCommands.flag()));
+                .then(NpcCommands.flag())
+                .then(EconomyCommands.coins())
+                .then(EconomyCommands.shop()));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> zoneCommands() {
@@ -110,7 +112,7 @@ public final class OldStoriesCommands {
         ServerPlayer player = source.getPlayerOrException();
         PlayerStats stats = PlayerStatsManager.get(player);
         source.sendSuccess(() -> Component.translatable("command.oldstories.stats.header",
-                stats.getLevel(), stats.getXp(), stats.getXpToNextLevel(), stats.getUnspentPoints()), false);
+                stats.getLevel(), stats.getXp(), stats.getXpToNextLevel(), stats.getUnspentPoints(), stats.getCoins()), false);
         source.sendSuccess(() -> Component.translatable("command.oldstories.stats.resources",
                 Math.round(player.getHealth()), Math.round(player.getMaxHealth()),
                 Math.round(stats.getMana()), Math.round(stats.getMaxMana()),

@@ -9,6 +9,7 @@ import com.oldstories.client.render.CombatModeHandRenderer;
 import com.oldstories.client.render.DamageNumberRenderer;
 import com.oldstories.client.render.TexturedHumanoidRenderer;
 import com.oldstories.client.screen.DialogueScreen;
+import com.oldstories.client.screen.ShopScreen;
 import com.oldstories.network.ClientBridge;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.registry.ModEntities;
@@ -63,6 +64,7 @@ public class OldStoriesClient {
 
         // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
         ClientBridge.openDialogue = payload -> Minecraft.getInstance().setScreen(new DialogueScreen(payload));
+        ClientBridge.openShop = payload -> Minecraft.getInstance().setScreen(new ShopScreen(payload));
         ClientBridge.closeDialogue = () -> {
             if (Minecraft.getInstance().screen instanceof DialogueScreen screen) {
                 screen.closeFromServer();

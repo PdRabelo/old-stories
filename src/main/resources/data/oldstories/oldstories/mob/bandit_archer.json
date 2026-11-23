@@ -10,6 +10,8 @@
   "speed": 0.26,
   "follow_range": 18,
   "xp": 35,
+  "coins_min": 2,
+  "coins_max": 6,
   "attack_interval_ticks": 35,
   "attack_range": 14,
   "drops": [

@@ -66,6 +66,9 @@ public final class DamageNumberRenderer {
         if (entry.kind == DamageNumbers.Kind.DODGED) {
             return Component.translatable("damage.oldstories.dodged").getString();
         }
+        if (entry.kind == DamageNumbers.Kind.COINS) {
+            return Component.translatable("damage.oldstories.coins", Math.round(entry.amount)).getString();
+        }
         String value = entry.amount >= 1 ? String.valueOf(Math.round(entry.amount))
                 : String.format("%.1f", entry.amount);
         if (entry.kind == DamageNumbers.Kind.ABSORBED) {

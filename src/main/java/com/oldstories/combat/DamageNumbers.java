@@ -21,7 +21,9 @@ public final class DamageNumbers {
         /** Dano absorvido pelo seu escudo. */
         ABSORBED(0xFF9FD8FF),
         /** Golpe evitado pela esquiva. */
-        DODGED(0xFFDDDDDD);
+        DODGED(0xFFDDDDDD),
+        /** Moedas recebidas ao matar um mob. */
+        COINS(0xFFF2C14E);
 
         private final int color;
 

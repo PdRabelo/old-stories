@@ -9,9 +9,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** Servidor → cliente: o estado do personagem, para a HUD e a tela de personagem. */
+/** Servidor → cliente: o estado do personagem, para a HUD e as telas. */
 public record SyncStatsPayload(int level, int xp, int xpToNextLevel, int unspentPoints, int[] attributes,
-                               float mana, float maxMana, float stamina, float maxStamina)
+                               float mana, float maxMana, float stamina, float maxStamina, int coins)
         implements CustomPacketPayload {
 
     public static final Type<SyncStatsPayload> TYPE =
@@ -27,7 +27,7 @@ public record SyncStatsPayload(int level, int xp, int xpToNextLevel, int unspent
         }
         return new SyncStatsPayload(stats.getLevel(), stats.getXp(), stats.getXpToNextLevel(),
                 stats.getUnspentPoints(), attributes, stats.getMana(), stats.getMaxMana(),
-                stats.getStamina(), stats.getMaxStamina());
+                stats.getStamina(), stats.getMaxStamina(), stats.getCoins());
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -40,11 +40,13 @@ public record SyncStatsPayload(int level, int xp, int xpToNextLevel, int unspent
         buf.writeFloat(maxMana);
         buf.writeFloat(stamina);
         buf.writeFloat(maxStamina);
+        buf.writeVarInt(coins);
     }
 
     private static SyncStatsPayload read(FriendlyByteBuf buf) {
         return new SyncStatsPayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                buf.readVarIntArray(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
+                buf.readVarIntArray(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                buf.readVarInt());
     }
 
     public int attribute(RpgAttribute attribute) {

@@ -323,6 +323,16 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         return definition == null ? 0 : definition.xp();
     }
 
+    /** Moedas dadas a quem mata: sorteadas entre coins_min e coins_max do JSON. */
+    public int rollCoins() {
+        if (definition == null) {
+            return 0;
+        }
+        int min = Math.max(0, definition.rewards().coinsMin());
+        int max = Math.max(min, definition.rewards().coinsMax());
+        return min + getRandom().nextInt(max - min + 1);
+    }
+
     /** Defesa reduz o dano recebido: dano × 100 / (100 + defesa). */
     public float getDefense() {
         return definition == null ? 0 : definition.defense();

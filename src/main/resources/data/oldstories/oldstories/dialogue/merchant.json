@@ -2,8 +2,9 @@
   "start": "greeting",
   "nodes": {
     "greeting": {
-      "text": "Bem-vindo, viajante! Minha banca ainda está sendo montada, mas logo terei poções e equipamentos à venda.",
+      "text": "Bem-vindo, viajante! Poções, provisões e um bom preço pelo que você trouxer da estrada.",
       "options": [
+        { "text": "Quero ver suas mercadorias.", "actions": [ { "type": "open_shop", "shop": "oldstories:merchant" } ] },
         { "text": "Alguma novidade na vila?", "next": "rumor" },
         { "text": "Volto depois." }
       ]

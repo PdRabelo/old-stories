@@ -41,6 +41,7 @@ public final class StatsHud {
     private static final int COLOR_CAST = 0xFFB57BFF;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
     private static final int COLOR_POINTS = 0xFFFFE066;
+    private static final int COLOR_COINS = 0xFFF2C14E;
 
     /** Altura ocupada acima do fundo da tela, para outros elementos (ex.: bolhas de ar) desenharem acima. */
     private static final int RESERVED_HEIGHT = 56;
@@ -96,6 +97,10 @@ public final class StatsHud {
         int textY = screenHeight - 55;
         Component levelText = Component.translatable("hud.oldstories.level", ClientStatsCache.level());
         graphics.drawString(font, levelText, left, textY, COLOR_TEXT, true);
+        // Moedas, alinhadas à direita acima da mana.
+        Component coinsText = Component.translatable("hud.oldstories.coins", ClientStatsCache.coins());
+        graphics.drawString(font, coinsText, left + fullWidth - font.width(coinsText), textY, COLOR_COINS, true);
+
         int points = ClientStatsCache.unspentPoints();
         if (points > 0) {
             Component pointsText = Component.translatable("hud.oldstories.points", points,

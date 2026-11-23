@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
  *   { "type": "class", "class": "mage" }
  *   { "type": "has_flag", "flag": "heard_about_bandits" }
  *   { "type": "not_flag", "flag": "heard_about_bandits" }
+ *   { "type": "money_at_least", "amount": 50 }
  *
  * (No M7 entra "quest_stage".)
  */
@@ -89,7 +90,24 @@ public final class DialogueConditions {
         }
     }
 
+    public record MoneyAtLeast(int amount) implements DialogueCondition {
+        static final MapCodec<MoneyAtLeast> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.INT.fieldOf("amount").forGetter(MoneyAtLeast::amount)
+        ).apply(instance, MoneyAtLeast::new));
+
+        @Override
+        public String type() {
+            return "money_at_least";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return PlayerStatsManager.get(player).getCoins() >= amount;
+        }
+    }
+
     static {
+        REGISTRY.register("money_at_least", MoneyAtLeast.CODEC);
         REGISTRY.register("level_at_least", LevelAtLeast.CODEC);
         REGISTRY.register("class", IsClass.CODEC);
         REGISTRY.register("has_flag", HasFlag.CODEC);

@@ -111,8 +111,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | M2 ✅ | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
 | M3 ✅ | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
 | M4 ✅ | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
-| M5 🧪 | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
-| M6 | **Economia** | Moeda e loja de mercador funcionando |
+| M5 ✅ | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
+| M6 🧪 | **Economia** | Moeda e loja de mercador funcionando |
 | M7 | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
 | M8 | **Elementalista** | Quest de evolução, água, terra, combo lamaçal e tremor |
 | M9 | **Vila** | Vila construída, área protegida, tudo integrado e testado em multiplayer |
@@ -157,7 +157,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 
 ### M3: Mobs
 - **Uma entidade só** (`oldstories:rpg_mob`). Cada mob é um arquivo JSON em `src/main/resources/data/oldstories/oldstories/mob/`. Mobs novos podem vir também de datapacks do mundo.
-- **Campos do JSON:** `name`, `level`, `behavior` (`melee`, `ranged` ou `elite`), `texture`, `scale`, `main_hand`, `health`, `damage`, `defense`, `speed`, `follow_range`, `xp`, `attack_interval_ticks` e `attack_range` (para `ranged`), e `drops` (lista de `item`, `chance`, `min`, `max`).
+- **Campos do JSON:** `name`, `level`, `behavior` (`melee`, `ranged` ou `elite`), `texture`, `scale`, `main_hand`, `health`, `damage`, `defense`, `speed`, `follow_range`, `xp`, `coins_min` e `coins_max` (M6), `attack_interval_ticks` e `attack_range` (para `ranged`), `drops` (lista de `item`, `chance`, `min`, `max`) e `abilities` (M4).
 - **Mobs do protótipo:**
 
 | Id | Nome | Comportamento | Vida | Dano | Defesa | XP |
@@ -226,3 +226,25 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **NPCs de exemplo:** `oldstories:guard_captain` (Aldric, mostra entry points, flags, item e XP), `oldstories:arcane_master` (Thalion, condição de classe e nível) e `oldstories:merchant` (Lysa, rumor que marca flag; a loja entra no M6).
 - **Comandos (GM):** `/oldstories npc spawn <npc>`, `/oldstories npc remove` (o mais próximo), `/oldstories flag list|set|clear <flag>`.
 - **Estrutura reaproveitável:** `data/DataDefinitions` (qualquer conteúdo em JSON recarregável) e `data/TypedRegistry` (padrão "tipo no código + parâmetros no JSON", usado por habilidades de mob, condições e ações).
+
+### M6: Economia
+- **Moedas** são um número salvo no personagem (não um item: não dá para duplicar nem perder no chão). Aparecem na HUD, acima da barra de mana, e no `/oldstories stats`.
+- **Mobs dão moedas:** campos `coins_min` e `coins_max` no JSON do mob. Vão para quem causou mais dano, junto com a XP, e aparecem como número dourado ("+5 moedas").
+
+| Mob | Moedas |
+|---|---|
+| Saqueador | 2 a 5 |
+| Arqueiro Saqueador | 2 a 6 |
+| Capitão Saqueador | 20 a 40 |
+
+- **Lojas** em `data/oldstories/oldstories/shop/<id>.json`:
+  - `name`: nome mostrado.
+  - `buy`: o que o jogador compra. `item` pode ser só o id (`"minecraft:bread"`) ou um objeto com `id`, `count` e `components` (ex.: poção de cura). `price` é pelo pacote.
+  - `sell`: o que a loja compra, por id de item, e quanto paga por unidade.
+  - Estoque infinito por enquanto.
+- **Tela de loja:** abas Comprar e Vender, com páginas. Clique = 1, **Shift + clique = 10**. Mostra suas moedas e, na venda, quantos itens você tem. Vender só tira do inventário principal (nunca da armadura vestida).
+- **Segurança:** o cliente só manda "oferta N, quantidade Q"; o servidor confere preço, moedas, itens e se você continua perto do NPC (até 8 blocos).
+- **Diálogo:** ação `open_shop` (`shop`), ação `give_money` (`amount`) e condição `money_at_least` (`amount`).
+- **Exemplo:** Lysa (`oldstories:merchant`) vende poções de cura, maçã dourada, tochas e pão, e compra os drops dos saqueadores. O Aldric agora também paga 25 moedas pelo relato dos bandidos.
+- **Comandos (GM):** `/oldstories coins add|set <n>` e `/oldstories shop open <loja>` (abre sem NPC, para testar).
+- **Estrutura:** o JSON de mob chegou ao limite de 16 campos do construtor de codecs do Minecraft; os campos de ataque à distância e de recompensa foram agrupados em sub-codecs "planos" (o JSON não mudou).

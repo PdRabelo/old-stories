@@ -45,6 +45,10 @@ public final class ClientStatsCache {
         return current == null ? 0 : current.attribute(attribute);
     }
 
+    public static int coins() {
+        return current == null ? 0 : current.coins();
+    }
+
     public static float mana() {
         return current == null ? 0 : current.mana();
     }

@@ -1,0 +1,235 @@
+package com.oldstories.entity;
+
+import com.oldstories.entity.goal.ReturnHomeGoal;
+import com.oldstories.mob.MobBehavior;
+import com.oldstories.mob.MobDefinition;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+
+/**
+ * Mob genérico do mod. Uma única entidade; o que muda entre mobs vem da {@link MobDefinition} (JSON).
+ * Não é salvo no mundo: mobs vêm das zonas de spawn, que os recriam quando necessário.
+ */
+public class RpgMob extends Monster implements RangedAttackMob {
+    private static final EntityDataAccessor<String> DATA_TEXTURE =
+            SynchedEntityData.defineId(RpgMob.class, EntityDataSerializers.STRING);
+    public static final String DEFAULT_TEXTURE = "minecraft:textures/entity/zombie/zombie.png";
+
+    /** Velocidade das flechas; o dano final da flecha é velocidade × dano base. */
+    private static final float ARROW_VELOCITY = 1.6F;
+    /** Passou deste tempo tentando voltar para casa, teleporta. */
+    private static final int RETURN_HOME_TIMEOUT_TICKS = 200;
+
+    private MobDefinition definition;
+    private BlockPos home;
+    private int leashRange = 24;
+    private String zoneId;
+    private boolean returningHome;
+    private int returningTicks;
+
+    public RpgMob(EntityType<? extends RpgMob> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 20)
+                .add(Attributes.ATTACK_DAMAGE, 2)
+                .add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.FOLLOW_RANGE, 16);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TEXTURE, DEFAULT_TEXTURE);
+    }
+
+    /** Os objetivos de IA dependem do comportamento, então são adicionados em {@link #applyDefinition}. */
+    @Override
+    protected void registerGoals() {
+    }
+
+    /** Configura o mob a partir da definição. Chamar antes de adicionar ao mundo. */
+    public void applyDefinition(MobDefinition definition) {
+        this.definition = definition;
+
+        setBaseAttribute(Attributes.MAX_HEALTH, definition.health());
+        setBaseAttribute(Attributes.ATTACK_DAMAGE, definition.damage());
+        setBaseAttribute(Attributes.MOVEMENT_SPEED, definition.speed());
+        setBaseAttribute(Attributes.FOLLOW_RANGE, definition.followRange());
+        setBaseAttribute(Attributes.SCALE, definition.scale());
+        setHealth(getMaxHealth());
+
+        entityData.set(DATA_TEXTURE, definition.texture().toString());
+        setCustomName(Component.translatable("entity.oldstories.rpg_mob.name", definition.name(), definition.level()));
+
+        definition.mainHand().ifPresent(item -> setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item)));
+        setDropChance(EquipmentSlot.MAINHAND, 0F);
+
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new ReturnHomeGoal(this, 1.2));
+        if (definition.behavior() == MobBehavior.RANGED) {
+            goalSelector.addGoal(2, new RangedBowAttackGoal<>(this, 1.0, definition.attackIntervalTicks(),
+                    definition.attackRange()));
+        } else {
+            goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
+        }
+        goalSelector.addGoal(5, new RandomStrollGoal(this, 0.8, 120));
+        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8F));
+        goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+
+        targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    private void setBaseAttribute(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                  double value) {
+        AttributeInstance instance = getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(value);
+        }
+    }
+
+    /** Define a "casa" do mob: ele passeia perto dela e volta se for puxado para longe demais. */
+    public void setHome(BlockPos home, int leashRange, String zoneId) {
+        this.home = home.immutable();
+        this.leashRange = leashRange;
+        this.zoneId = zoneId;
+        restrictTo(this.home, Math.max(4, leashRange / 2));
+    }
+
+    // --- Voltar para casa (como em MMOs: puxou longe demais, o mob desiste, cura e volta) ---
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (home == null) {
+            return;
+        }
+        double distanceSqr = distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+        if (!returningHome && distanceSqr > (double) leashRange * leashRange) {
+            returningHome = true;
+            returningTicks = 0;
+            setTarget(null);
+            setHealth(getMaxHealth());
+        }
+        if (returningHome) {
+            setTarget(null);
+            returningTicks++;
+            if (distanceSqr < 9) {
+                returningHome = false;
+            } else if (returningTicks > RETURN_HOME_TIMEOUT_TICKS) {
+                teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+                returningHome = false;
+            }
+        }
+    }
+
+    public boolean isReturningHome() {
+        return returningHome;
+    }
+
+    public BlockPos getHome() {
+        return home;
+    }
+
+    // --- Ataque à distância ---
+
+    @Override
+    public void performRangedAttack(LivingEntity target, float power) {
+        ItemStack weapon = getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
+        Arrow arrow = new Arrow(level(), this, new ItemStack(Items.ARROW), weapon);
+        double dx = target.getX() - getX();
+        double dy = target.getY(0.3333) - arrow.getY();
+        double dz = target.getZ() - getZ();
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        arrow.shoot(dx, dy + horizontal * 0.2, dz, ARROW_VELOCITY, 6F);
+        arrow.setBaseDamage(definition == null ? 2 : definition.damage() / ARROW_VELOCITY);
+        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
+        level().addFreshEntity(arrow);
+    }
+
+    // --- Drops e XP (vêm da definição) ---
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        if (definition == null) {
+            return;
+        }
+        for (MobDefinition.Drop drop : definition.drops()) {
+            if (getRandom().nextFloat() < drop.chance()) {
+                int max = Math.max(drop.min(), drop.max());
+                int count = drop.min() + getRandom().nextInt(max - drop.min() + 1);
+                if (count > 0) {
+                    spawnAtLocation(new ItemStack(drop.item(), count));
+                }
+            }
+        }
+    }
+
+    /** XP do mod (não a XP vanilla) dada a quem mata. */
+    public int getRpgXp() {
+        return definition == null ? 0 : definition.xp();
+    }
+
+    /** Defesa reduz o dano recebido: dano × 100 / (100 + defesa). */
+    public float getDefense() {
+        return definition == null ? 0 : definition.defense();
+    }
+
+    public String getZoneId() {
+        return zoneId;
+    }
+
+    // --- Cliente ---
+
+    public String getTexture() {
+        return entityData.get(DATA_TEXTURE);
+    }
+
+    // --- Persistência: mobs não são salvos; as zonas os recriam. ---
+
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+}

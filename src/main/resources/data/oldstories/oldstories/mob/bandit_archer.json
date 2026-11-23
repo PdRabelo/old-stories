@@ -1,0 +1,20 @@
+{
+  "name": "Arqueiro Saqueador",
+  "level": 2,
+  "behavior": "ranged",
+  "texture": "minecraft:textures/entity/player/wide/kai.png",
+  "main_hand": "minecraft:bow",
+  "health": 40,
+  "damage": 7,
+  "defense": 2,
+  "speed": 0.26,
+  "follow_range": 18,
+  "xp": 35,
+  "attack_interval_ticks": 35,
+  "attack_range": 14,
+  "drops": [
+    { "item": "minecraft:arrow", "chance": 0.6, "min": 2, "max": 5 },
+    { "item": "minecraft:feather", "chance": 0.4, "min": 1, "max": 2 },
+    { "item": "minecraft:bread", "chance": 0.3 }
+  ]
+}

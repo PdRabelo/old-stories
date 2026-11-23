@@ -1,30 +1,60 @@
 package com.oldstories.command;
 
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.oldstories.mob.MobDefinition;
+import com.oldstories.mob.MobDefinitions;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.RpgAttribute;
 import com.oldstories.player.StatFormulas;
+import com.oldstories.zone.SpawnZone;
+import com.oldstories.zone.SpawnZoneManager;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * Comandos de teste e de GM.
- * /oldstories stats              mostra seus dados (qualquer jogador)
- * /oldstories xp <quantidade>    dá XP (GM)
- * /oldstories setlevel <nível>   define o nível (GM)
- * /oldstories reset              volta ao nível 1 (GM)
+ *
+ * Personagem:
+ *   /oldstories stats                                   mostra seus dados (qualquer jogador)
+ *   /oldstories xp <quantidade>                          dá XP (GM)
+ *   /oldstories setlevel <nível>                         define o nível (GM)
+ *   /oldstories reset                                    volta ao nível 1 (GM)
+ * Mobs e zonas (GM):
+ *   /oldstories spawn <mob>                              cria um mob na sua posição
+ *   /oldstories zone create <id> <raio> <mob> <máximo>   cria uma zona centrada em você
+ *   /oldstories zone list                                lista as zonas
+ *   /oldstories zone remove <id>                         apaga a zona e os mobs dela
+ * Para recarregar os JSONs de mobs e zonas: /reload
  */
 public final class OldStoriesCommands {
     private OldStoriesCommands() {}
 
     private static final int GM_PERMISSION = 2;
+    private static final int ZONE_HALF_HEIGHT = 8;
+
+    private static final SuggestionProvider<CommandSourceStack> MOB_IDS =
+            (ctx, builder) -> SharedSuggestionProvider.suggestResource(MobDefinitions.ids(), builder);
+    private static final SuggestionProvider<CommandSourceStack> ZONE_IDS =
+            (ctx, builder) -> SharedSuggestionProvider.suggest(
+                    SpawnZoneManager.zones().stream().map(Map.Entry::getKey), builder);
 
     public static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
@@ -41,8 +71,35 @@ public final class OldStoriesCommands {
                                 .executes(ctx -> setLevel(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "level")))))
                 .then(Commands.literal("reset")
                         .requires(source -> source.hasPermission(GM_PERMISSION))
-                        .executes(ctx -> reset(ctx.getSource()))));
+                        .executes(ctx -> reset(ctx.getSource())))
+                .then(Commands.literal("spawn")
+                        .requires(source -> source.hasPermission(GM_PERMISSION))
+                        .then(Commands.argument("mob", ResourceLocationArgument.id()).suggests(MOB_IDS)
+                                .executes(ctx -> spawnMob(ctx.getSource(), ResourceLocationArgument.getId(ctx, "mob")))))
+                .then(zoneCommands()));
     }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> zoneCommands() {
+        return Commands.literal("zone")
+                .requires(source -> source.hasPermission(GM_PERMISSION))
+                .then(Commands.literal("create")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(2, 64))
+                                        .then(Commands.argument("mob", ResourceLocationArgument.id()).suggests(MOB_IDS)
+                                                .then(Commands.argument("max", IntegerArgumentType.integer(1, 50))
+                                                        .executes(ctx -> createZone(ctx.getSource(),
+                                                                StringArgumentType.getString(ctx, "id"),
+                                                                IntegerArgumentType.getInteger(ctx, "radius"),
+                                                                ResourceLocationArgument.getId(ctx, "mob"),
+                                                                IntegerArgumentType.getInteger(ctx, "max"))))))))
+                .then(Commands.literal("list")
+                        .executes(ctx -> listZones(ctx.getSource())))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("id", StringArgumentType.word()).suggests(ZONE_IDS)
+                                .executes(ctx -> removeZone(ctx.getSource(), StringArgumentType.getString(ctx, "id")))));
+    }
+
+    // --- Personagem ---
 
     private static int showStats(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
@@ -80,6 +137,79 @@ public final class OldStoriesCommands {
         ServerPlayer player = source.getPlayerOrException();
         PlayerStatsManager.reset(player);
         source.sendSuccess(() -> Component.translatable("command.oldstories.reset"), true);
+        return 1;
+    }
+
+    // --- Mobs e zonas ---
+
+    private static int spawnMob(CommandSourceStack source, ResourceLocation mobId) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        MobDefinition definition = MobDefinitions.get(mobId);
+        if (definition == null) {
+            source.sendFailure(Component.translatable("command.oldstories.unknown_mob", mobId.toString()));
+            return 0;
+        }
+        if (SpawnZoneManager.spawn(player.serverLevel(), definition, player.blockPosition(), 24, null) == null) {
+            source.sendFailure(Component.translatable("command.oldstories.spawn.no_space"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("command.oldstories.spawn", definition.name()), true);
+        return 1;
+    }
+
+    private static int createZone(CommandSourceStack source, String id, int radius, ResourceLocation mobId, int max)
+            throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        MobDefinition definition = MobDefinitions.get(mobId);
+        if (definition == null) {
+            source.sendFailure(Component.translatable("command.oldstories.unknown_mob", mobId.toString()));
+            return 0;
+        }
+        BlockPos center = player.blockPosition();
+        SpawnZone zone = new SpawnZone(
+                definition.name(),
+                player.level().dimension(),
+                center.offset(-radius, -ZONE_HALF_HEIGHT, -radius),
+                center.offset(radius, ZONE_HALF_HEIGHT, radius),
+                max, 30, 48, Math.max(16, radius * 2),
+                List.of(new SpawnZone.Entry(mobId, 1)));
+        try {
+            SpawnZoneManager.save(source.getServer(), id, zone);
+        } catch (IOException e) {
+            source.sendFailure(Component.literal(e.getMessage()));
+            return 0;
+        }
+        String path = SpawnZoneManager.zonesFolder(source.getServer()).resolve(id + ".json").toString();
+        source.sendSuccess(() -> Component.translatable("command.oldstories.zone.created", id, path), true);
+        return 1;
+    }
+
+    private static int listZones(CommandSourceStack source) {
+        if (SpawnZoneManager.zones().isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("command.oldstories.zone.none"), false);
+            return 0;
+        }
+        for (Map.Entry<String, SpawnZoneManager.ZoneRuntime> entry : SpawnZoneManager.zones()) {
+            SpawnZoneManager.ZoneRuntime runtime = entry.getValue();
+            BlockPos center = runtime.zone().center();
+            source.sendSuccess(() -> Component.translatable("command.oldstories.zone.entry",
+                    entry.getKey(), runtime.zone().name(), runtime.aliveCount(), runtime.zone().maxMobs(),
+                    runtime.pendingRespawns(), center.getX(), center.getY(), center.getZ()), false);
+        }
+        return SpawnZoneManager.zones().size();
+    }
+
+    private static int removeZone(CommandSourceStack source, String id) {
+        try {
+            if (!SpawnZoneManager.delete(source.getServer(), id)) {
+                source.sendFailure(Component.translatable("command.oldstories.zone.not_found", id));
+                return 0;
+            }
+        } catch (IOException e) {
+            source.sendFailure(Component.literal(e.getMessage()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("command.oldstories.zone.removed", id), true);
         return 1;
     }
 }

@@ -1,8 +1,8 @@
 package com.oldstories.player;
 
+import com.oldstories.entity.RpgMob;
+
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -48,18 +48,11 @@ public final class PlayerStatsEvents {
         }
     }
 
-    /**
-     * PROVISÓRIO até o M3: qualquer mob morto por um jogador dá XP igual a 2x a vida máxima dele.
-     * No M3, a XP passa a vir da definição de cada mob nos arquivos de dados.
-     */
+    /** Matar um mob do mod dá a XP definida no JSON dele. Mobs vanilla não dão XP. */
     @SubscribeEvent
     public static void onKill(LivingDeathEvent event) {
-        LivingEntity victim = event.getEntity();
-        if (victim instanceof Player) {
-            return;
-        }
-        if (event.getSource().getEntity() instanceof ServerPlayer killer) {
-            PlayerStatsManager.addXp(killer, Math.max(1, Math.round(victim.getMaxHealth() * 2)));
+        if (event.getEntity() instanceof RpgMob mob && event.getSource().getEntity() instanceof ServerPlayer killer) {
+            PlayerStatsManager.addXp(killer, mob.getRpgXp());
         }
     }
 }

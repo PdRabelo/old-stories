@@ -1,0 +1,19 @@
+{
+  "name": "Capitão Saqueador",
+  "level": 5,
+  "behavior": "elite",
+  "texture": "minecraft:textures/entity/player/wide/efe.png",
+  "scale": 1.35,
+  "main_hand": "minecraft:iron_axe",
+  "health": 220,
+  "damage": 16,
+  "defense": 15,
+  "speed": 0.25,
+  "follow_range": 20,
+  "xp": 150,
+  "drops": [
+    { "item": "minecraft:iron_ingot", "chance": 0.8, "min": 1, "max": 2 },
+    { "item": "minecraft:gold_nugget", "chance": 0.6, "min": 2, "max": 5 },
+    { "item": "minecraft:emerald", "chance": 0.25 }
+  ]
+}

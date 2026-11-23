@@ -1,0 +1,58 @@
+package com.oldstories.mob;
+
+import com.oldstories.entity.RpgMob;
+import com.oldstories.zone.SpawnZoneManager;
+
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Enemy;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** Eventos de mobs e zonas. Lado do servidor. */
+public final class MobEvents {
+    private MobEvents() {}
+
+    /** /reload relê as definições de mob (datapack) e as zonas de spawn (pasta do mundo). */
+    @SubscribeEvent
+    public static void onAddReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(new MobDefinitions.Loader());
+        event.addListener((ResourceManagerReloadListener) resourceManager -> SpawnZoneManager.requestReload());
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        SpawnZoneManager.tick(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        SpawnZoneManager.clear();
+    }
+
+    /** Defesa do mob reduz o dano recebido. */
+    @SubscribeEvent
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof RpgMob mob && mob.getDefense() > 0) {
+            event.setAmount(event.getAmount() * 100F / (100F + mob.getDefense()));
+        }
+    }
+
+    /**
+     * Monstros vanilla não nascem sozinhos no mundo: os inimigos vêm das zonas.
+     * Animais continuam. Spawn eggs e comandos continuam funcionando.
+     */
+    @SubscribeEvent
+    public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
+        MobSpawnType type = event.getSpawnType();
+        boolean natural = type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION
+                || type == MobSpawnType.PATROL || type == MobSpawnType.EVENT;
+        if (natural && event.getEntity() instanceof Enemy && !(event.getEntity() instanceof RpgMob)) {
+            event.setSpawnCancelled(true);
+        }
+    }
+}

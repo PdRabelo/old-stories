@@ -1,0 +1,18 @@
+{
+  "name": "Saqueador",
+  "level": 2,
+  "behavior": "melee",
+  "texture": "minecraft:textures/entity/player/wide/steve.png",
+  "main_hand": "minecraft:iron_sword",
+  "health": 60,
+  "damage": 9,
+  "defense": 5,
+  "speed": 0.27,
+  "follow_range": 16,
+  "xp": 30,
+  "drops": [
+    { "item": "minecraft:bread", "chance": 0.5, "min": 1, "max": 2 },
+    { "item": "minecraft:leather", "chance": 0.3 },
+    { "item": "minecraft:iron_nugget", "chance": 0.4, "min": 1, "max": 3 }
+  ]
+}

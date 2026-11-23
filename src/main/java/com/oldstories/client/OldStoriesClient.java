@@ -5,6 +5,7 @@ import java.util.Set;
 import com.oldstories.OldStories;
 import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.client.hud.StatsHud;
+import com.oldstories.client.render.RpgMobRenderer;
 import com.oldstories.registry.ModEntities;
 
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -57,6 +58,7 @@ public class OldStoriesClient {
     /** Projéteis mágicos não têm modelo; o visual vem das partículas. */
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.ARCANE_PROJECTILE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.RPG_MOB.get(), RpgMobRenderer::new);
     }
 
     private static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {

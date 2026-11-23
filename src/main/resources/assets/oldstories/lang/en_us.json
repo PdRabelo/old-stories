@@ -47,5 +47,17 @@
   "command.oldstories.stats.resources": "Health %s/%s  |  Mana %s/%s  |  Stamina %s/%s",
   "command.oldstories.xp": "Received %s XP",
   "command.oldstories.setlevel": "Level set to %s",
-  "command.oldstories.reset": "Character reset to level 1"
+  "command.oldstories.reset": "Character reset to level 1",
+  "command.oldstories.unknown_mob": "Unknown mob: %s",
+  "command.oldstories.spawn": "Spawned %s",
+  "command.oldstories.spawn.no_space": "No free space here for the mob",
+  "command.oldstories.zone.created": "Zone %s created at %s",
+  "command.oldstories.zone.none": "No spawn zones. Create one with /oldstories zone create",
+  "command.oldstories.zone.entry": "%s (%s): %s/%s alive, %s waiting to respawn, center %s %s %s",
+  "command.oldstories.zone.not_found": "Zone not found: %s",
+  "command.oldstories.zone.removed": "Zone %s removed",
+
+  "entity.oldstories.rpg_mob": "Mob",
+  "entity.oldstories.rpg_mob.name": "%s · Lv. %s",
+  "entity.oldstories.arcane_projectile": "Arcane projectile"
 }

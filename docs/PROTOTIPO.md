@@ -108,8 +108,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 |---|---|---|
 | M0 ✅ | **Setup** | O mod carrega num cliente e num servidor dedicado |
 | M1 ✅ | **Personagem** | Nível, XP, vida, mana, stamina e atributos salvos por jogador e exibidos na HUD |
-| M2 🧪 | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
-| M3 | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
+| M2 ✅ | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
+| M3 🧪 | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
 | M4 | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
 | M5 | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
 | M6 | **Economia** | Moeda e loja de mercador funcionando |
@@ -154,3 +154,24 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **AGI** encurta o cast: tempo × 100 / (100 + 3 × AGI).
 - **Projéteis** não acertam jogadores (PvP em aberto) e não quebram blocos.
 - **Ícones provisórios** com itens vanilla (ametista, carga de fogo, escudo).
+
+### M3: Mobs
+- **Uma entidade só** (`oldstories:rpg_mob`). Cada mob é um arquivo JSON em `src/main/resources/data/oldstories/oldstories/mob/`. Mobs novos podem vir também de datapacks do mundo.
+- **Campos do JSON:** `name`, `level`, `behavior` (`melee`, `ranged` ou `elite`), `texture`, `scale`, `main_hand`, `health`, `damage`, `defense`, `speed`, `follow_range`, `xp`, `attack_interval_ticks` e `attack_range` (para `ranged`), e `drops` (lista de `item`, `chance`, `min`, `max`).
+- **Mobs do protótipo:**
+
+| Id | Nome | Comportamento | Vida | Dano | Defesa | XP |
+|---|---|---|---|---|---|---|
+| `oldstories:bandit` | Saqueador | corpo a corpo, espada | 60 | 9 | 5 | 30 |
+| `oldstories:bandit_archer` | Arqueiro Saqueador | à distância, arco | 40 | 7 | 2 | 35 |
+| `oldstories:bandit_captain` | Capitão Saqueador | elite, machado, 1,35× maior | 220 | 16 | 15 | 150 |
+
+- **Defesa:** dano recebido × 100 / (100 + defesa).
+- **IA:** passeia perto de casa, persegue jogadores, chama aliados próximos quando apanha. Puxado para longe demais (raio de "coleira"), desiste, cura tudo e volta para casa.
+- **Aparência provisória:** modelo humanoide com skins padrão do Minecraft. Modelos próprios depois.
+- **XP:** só mobs do mod dão XP (a do JSON). A XP provisória do M1 foi removida.
+- **Monstros vanilla não nascem mais sozinhos;** animais continuam.
+- **Zonas de spawn:** arquivos em `<mundo>/oldstories/spawn_zones/<id>.json`, com caixa (`from`/`to`), `max_mobs`, `respawn_seconds`, `activation_range`, `leash_range` e lista de `mobs` com peso. Só povoam com um jogador por perto. Mob morto reaparece depois do tempo de respawn.
+- **Mobs não são salvos no mundo:** as zonas os recriam quando a área carrega.
+- **Comandos (GM):** `/oldstories spawn <mob>`, `/oldstories zone create <id> <raio> <mob> <máximo>`, `/oldstories zone list`, `/oldstories zone remove <id>`. **`/reload`** relê mobs e zonas.
+- O ataque telegrafado do elite fica para o M4.

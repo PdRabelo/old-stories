@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * Usa as habilidades do mob (definidas no JSON). Tem prioridade sobre o ataque normal:
  * quando uma habilidade fica pronta, o mob para, telegrafa e executa.
  */
-public class UseAbilityGoal extends Goal {
+public final class UseAbilityGoal extends Goal {
     /** Atraso antes da primeira habilidade depois que o mob encontra um alvo. */
     private static final int INITIAL_DELAY_TICKS = 60;
 

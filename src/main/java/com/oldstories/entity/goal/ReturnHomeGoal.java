@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /** Enquanto o mob está "voltando para casa", ele só anda até ela e ignora o resto. */
-public class ReturnHomeGoal extends Goal {
+public final class ReturnHomeGoal extends Goal {
     private final RpgMob mob;
     private final double speed;
 

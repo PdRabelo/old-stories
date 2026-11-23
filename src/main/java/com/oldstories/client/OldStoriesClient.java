@@ -14,6 +14,7 @@ import com.oldstories.registry.ModEntities;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -52,8 +53,9 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderHand);
-        NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatModeHandRenderer::onRenderPlayerPre);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
+        NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(DamageNumberRenderer::onRenderLevel);
     }
 

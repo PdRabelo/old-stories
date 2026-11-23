@@ -98,6 +98,10 @@ public record GroundSlamAbility(int cooldownSeconds, int windupTicks, float radi
             if (dx * dx + dz * dz > radius * radius) {
                 continue;
             }
+            // Parede entre o mob e o jogador protege do golpe.
+            if (!mob.hasLineOfSight(player)) {
+                continue;
+            }
             if (player.hurt(mob.damageSources().mobAttack(mob), damage)) {
                 player.knockback(knockback, origin.x - player.getX(), origin.z - player.getZ());
                 player.hurtMarked = true;

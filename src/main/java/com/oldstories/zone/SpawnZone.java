@@ -4,12 +4,12 @@ import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
@@ -51,11 +51,11 @@ public record SpawnZone(
      * Se o grupo for deixado pela metade sem jogadores por perto por {@code reset_after_seconds},
      * o acampamento se reseta: quem sobrou cura e os que faltam voltam juntos.
      */
-    public enum RespawnMode {
+    public enum RespawnMode implements StringRepresentable {
         INDIVIDUAL("individual"),
         SYNCHRONIZED("synchronized");
 
-        public static final Codec<RespawnMode> CODEC = Codec.STRING.comapFlatMap(RespawnMode::parse, RespawnMode::id);
+        public static final Codec<RespawnMode> CODEC = StringRepresentable.fromEnum(RespawnMode::values);
 
         private final String id;
 
@@ -63,17 +63,9 @@ public record SpawnZone(
             this.id = id;
         }
 
-        public String id() {
+        @Override
+        public String getSerializedName() {
             return id;
-        }
-
-        private static DataResult<RespawnMode> parse(String id) {
-            for (RespawnMode mode : values()) {
-                if (mode.id.equals(id)) {
-                    return DataResult.success(mode);
-                }
-            }
-            return DataResult.error(() -> "respawn_mode desconhecido: " + id + " (use individual ou synchronized)");
         }
     }
 

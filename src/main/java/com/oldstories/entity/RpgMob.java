@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -76,9 +77,9 @@ public class RpgMob extends Monster implements RangedAttackMob {
     /** Agro: dano causado por cada jogador. O mob persegue quem causou mais. */
     private final Map<UUID, Float> threat = new HashMap<>();
 
+    // Não precisa de setPersistenceRequired(): removeWhenFarAway() retorna false, então o mob nunca some sozinho.
     public RpgMob(EntityType<? extends RpgMob> type, Level level) {
         super(type, level);
-        setPersistenceRequired();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -100,8 +101,14 @@ public class RpgMob extends Monster implements RangedAttackMob {
     protected void registerGoals() {
     }
 
-    /** Configura o mob a partir da definição. Chamar antes de adicionar ao mundo. */
+    /**
+     * Configura o mob a partir da definição. Chamar uma única vez, antes de adicionar ao mundo
+     * (uma segunda chamada duplicaria os objetivos de IA).
+     */
     public void applyDefinition(MobDefinition definition) {
+        if (this.definition != null) {
+            throw new IllegalStateException("applyDefinition chamado duas vezes no mesmo mob");
+        }
         this.definition = definition;
 
         setBaseAttribute(Attributes.MAX_HEALTH, definition.health());
@@ -252,6 +259,23 @@ public class RpgMob extends Monster implements RangedAttackMob {
         }
     }
 
+    /**
+     * Jogador que causou mais dano a este mob e ainda está no mundo.
+     * Se ninguém estiver na tabela de agro, retorna {@code fallback} (normalmente quem deu o último golpe).
+     */
+    public ServerPlayer getTopDamageDealer(ServerPlayer fallback) {
+        ServerPlayer best = null;
+        float bestDamage = 0;
+        for (Map.Entry<UUID, Float> entry : threat.entrySet()) {
+            if (level().getPlayerByUUID(entry.getKey()) instanceof ServerPlayer player && player.isAlive()
+                    && entry.getValue() > bestDamage) {
+                best = player;
+                bestDamage = entry.getValue();
+            }
+        }
+        return best != null ? best : fallback;
+    }
+
     public boolean isReturningHome() {
         return returningHome;
     }
@@ -264,7 +288,7 @@ public class RpgMob extends Monster implements RangedAttackMob {
 
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
-        ItemStack weapon = getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
+        ItemStack weapon = getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item == Items.BOW));
         Arrow arrow = new Arrow(level(), this, new ItemStack(Items.ARROW), weapon);
         double dx = target.getX() - getX();
         double dy = target.getY(0.3333) - arrow.getY();

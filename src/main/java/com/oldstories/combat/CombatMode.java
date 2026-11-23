@@ -10,12 +10,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Modo de combate: as teclas 1 a 9 usam skills, a mão fica vazia e itens não podem ser usados.
+ * Modo de combate: as teclas 1 a 9 usam skills, a mão fica vazia, o item da mão não pode ser usado
+ * e blocos não podem ser quebrados. Interagir com portas, baús e NPCs continua liberado.
  *
  * O cliente liga e desliga; o servidor guarda o estado e avisa os outros jogadores,
  * para que eles também deixem de ver o item na mão de quem está em combate.
@@ -98,6 +101,11 @@ public final class CombatMode {
         }
     }
 
+    // --- O que o modo de combate bloqueia ---
+    // Bloqueado: usar o item da mão (no ar ou em um bloco) e quebrar blocos.
+    // Liberado: interagir com blocos (portas, baús, alavancas) e com entidades (NPCs).
+
+    /** Usar o item da mão no ar (comer, beber, atirar com arco...). */
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (isActive(event.getEntity())) {
@@ -106,18 +114,26 @@ public final class CombatMode {
         }
     }
 
+    /** Clique direito em bloco: a interação do bloco acontece, mas o item da mão não é usado (ex.: não coloca blocos). */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (isActive(event.getEntity())) {
-            event.setCancellationResult(InteractionResult.FAIL);
+            event.setUseItem(TriState.FALSE);
+        }
+    }
+
+    /** Começar a quebrar um bloco. */
+    @SubscribeEvent
+    public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        if (isActive(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
+    /** Quebrar um bloco (checagem final no servidor). */
     @SubscribeEvent
-    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (isActive(event.getEntity())) {
-            event.setCancellationResult(InteractionResult.FAIL);
+    public static void onBreakBlock(BlockEvent.BreakEvent event) {
+        if (isActive(event.getPlayer())) {
             event.setCanceled(true);
         }
     }

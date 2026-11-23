@@ -110,7 +110,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | M1 ✅ | **Personagem** | Nível, XP, vida, mana, stamina e atributos salvos por jogador e exibidos na HUD |
 | M2 ✅ | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
 | M3 ✅ | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
-| M4 🧪 | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
+| M4 ✅ | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
 | M5 | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
 | M6 | **Economia** | Moeda e loja de mercador funcionando |
 | M7 | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
@@ -183,7 +183,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Modo GM com visualização** (sugestão de teste do M3): um comando liga um modo em que o GM vê o contorno das zonas de spawn, quais mobs cada uma gera e prévias dos mobs (fantasmas parados e semitransparentes, com contagem). Encaixa na fase 2 das ferramentas de GM do GDD (seção 18).
 
 ### Ajustes após o teste do M3
-- **Modo de combate deixa as mãos vazias:** o item da mão some (primeira e terceira pessoa, também para os outros jogadores) e nada pode ser usado com o botão direito. No M8, a mão do Elementalista mostra o efeito do elemento.
+- **Modo de combate deixa as mãos vazias:** o item da mão some (primeira e terceira pessoa, também para os outros jogadores). Bloqueia usar o item da mão e quebrar blocos; interagir com portas, baús e NPCs continua liberado. No M8, a mão do Elementalista mostra o efeito do elemento.
 - **Zonas sincronizadas e reset de acampamento** (campos acima).
 - **Coleira pela borda da zona** e **agro por dano**.
 - **Capitão** com velocidade 0,28 (antes 0,25, mais lento que os capangas).
@@ -201,3 +201,11 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | `war_cry` | Ruge e dá Força aos aliados próximos e a si mesmo (só se houver aliados). | `cooldown_seconds`, `windup_ticks`, `radius`, `duration_seconds`, `amplifier` |
 
 - **Capitão Saqueador** usa `ground_slam` (dano 30, raio 4, recarga 8 s) e `war_cry` (recarga 20 s). A primeira habilidade só sai 3 s depois de ele encontrar um alvo.
+
+### Revisão de código após o M4
+- **Pipeline único de dano** (`combat/DamagePipeline.java`): todas as regras de dano num lugar só, em ordem explícita. Antes do dano: fogo amigo → esquiva → escudo → defesa do mob. Depois do dano: jogador ferido (regeneração e interrupção) → agro do mob → números de dano. Regras novas (ex.: afinidade por natureza) entram como uma etapa nessa lista.
+- **XP para quem causou mais dano** ao mob, não para quem deu o último golpe (evita roubar abate). Divisão em grupo fica para quando houver grupos.
+- **Golpe Devastador** não atravessa paredes (precisa de linha de visão).
+- **Esconder o item da mão** ficou mais robusto (não troca o item se outro mod cancelar o desenho; devolve no quadro seguinte se algo falhar).
+- **Skills do Mago em JSON:** adiado para o M8, porque o cliente também precisa das definições (ícone, nome, custo) e isso exige enviá-las ao entrar no servidor.
+- **Avisos do compilador** zerados e leitura de enums do JSON simplificada (`StringRepresentable`).

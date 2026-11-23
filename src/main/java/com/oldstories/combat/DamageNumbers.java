@@ -4,8 +4,6 @@ import com.oldstories.network.DamageNumberPayload;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -41,24 +39,9 @@ public final class DamageNumbers {
         }
     }
 
-    /** Mostra um número acima de {@code at} apenas para {@code viewer}. */
+    /** Mostra um número acima de {@code at} apenas para {@code viewer}. Chamado pelo {@link DamagePipeline}. */
     public static void send(ServerPlayer viewer, Entity at, float amount, Kind kind) {
         PacketDistributor.sendToPlayer(viewer, new DamageNumberPayload(
                 at.getX(), at.getY() + at.getBbHeight() + 0.3, at.getZ(), amount, kind.ordinal()));
-    }
-
-    @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Post event) {
-        float damage = event.getNewDamage();
-        if (damage <= 0) {
-            return;
-        }
-        Entity victim = event.getEntity();
-        if (event.getSource().getEntity() instanceof ServerPlayer attacker && attacker != victim) {
-            send(attacker, victim, damage, Kind.DEALT);
-        }
-        if (victim instanceof ServerPlayer player) {
-            send(player, player, damage, Kind.TAKEN);
-        }
     }
 }

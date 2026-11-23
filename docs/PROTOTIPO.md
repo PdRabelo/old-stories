@@ -181,6 +181,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 ## Ideias para depois
 
 - **Modo GM com visualização** (sugestão de teste do M3): um comando liga um modo em que o GM vê o contorno das zonas de spawn, quais mobs cada uma gera e prévias dos mobs (fantasmas parados e semitransparentes, com contagem). Encaixa na fase 2 das ferramentas de GM do GDD (seção 18).
+- **Passada de visual:** arte própria para a loja e as outras telas, ícones de skills, ícone de moeda (hoje é a pepita de ouro), texturas e modelos de mobs e NPCs.
 
 ### Ajustes após o teste do M3
 - **Modo de combate deixa as mãos vazias:** o item da mão some (primeira e terceira pessoa, também para os outros jogadores). Bloqueia usar o item da mão e quebrar blocos; interagir com portas, baús e NPCs continua liberado. No M8, a mão do Elementalista mostra o efeito do elemento.
@@ -228,7 +229,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Estrutura reaproveitável:** `data/DataDefinitions` (qualquer conteúdo em JSON recarregável) e `data/TypedRegistry` (padrão "tipo no código + parâmetros no JSON", usado por habilidades de mob, condições e ações).
 
 ### M6: Economia
-- **Moedas** são um número salvo no personagem (não um item: não dá para duplicar nem perder no chão). Aparecem na HUD, acima da barra de mana, e no `/oldstories stats`.
+- **Moedas** são um número salvo no personagem (não um item: não dá para duplicar nem perder no chão). Aparecem no inventário do jogador (tecla E, ícone ao lado do livro de receitas), na tela da loja e no `/oldstories stats`.
 - **Mobs dão moedas:** campos `coins_min` e `coins_max` no JSON do mob. Vão para quem causou mais dano, junto com a XP, e aparecem como número dourado ("+5 moedas").
 
 | Mob | Moedas |
@@ -242,9 +243,14 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
   - `buy`: o que o jogador compra. `item` pode ser só o id (`"minecraft:bread"`) ou um objeto com `id`, `count` e `components` (ex.: poção de cura). `price` é pelo pacote.
   - `sell`: o que a loja compra, por id de item, e quanto paga por unidade.
   - Estoque infinito por enquanto.
-- **Tela de loja:** abas Comprar e Vender, com páginas. Clique = 1, **Shift + clique = 10**. Mostra suas moedas e, na venda, quantos itens você tem. Vender só tira do inventário principal (nunca da armadura vestida).
+- **Tela de loja:** abas Comprar e Vender, com páginas. Cada linha tem um seletor de quantidade **[-] N [+]** (Shift no - ou + anda de 10 em 10, até 64) e o preço total. Mostra suas moedas e, na venda, quantos itens você tem. Vender só tira do inventário principal (nunca da armadura vestida).
 - **Segurança:** o cliente só manda "oferta N, quantidade Q"; o servidor confere preço, moedas, itens e se você continua perto do NPC (até 8 blocos).
 - **Diálogo:** ação `open_shop` (`shop`), ação `give_money` (`amount`) e condição `money_at_least` (`amount`).
 - **Exemplo:** Lysa (`oldstories:merchant`) vende poções de cura, maçã dourada, tochas e pão, e compra os drops dos saqueadores. O Aldric agora também paga 25 moedas pelo relato dos bandidos.
+
+### Ajustes após o teste do M6
+- **NPCs apareciam como zumbi ao carregar o mundo:** a textura não é salva e só era reaplicada no refresh periódico (5 s). Agora é aplicada assim que o NPC é carregado.
+- **Seletor de quantidade na loja** no lugar do Shift + clique.
+- **Moedas saíram da HUD** e foram para o inventário.
 - **Comandos (GM):** `/oldstories coins add|set <n>` e `/oldstories shop open <loja>` (abre sem NPC, para testar).
 - **Estrutura:** o JSON de mob chegou ao limite de 16 campos do construtor de codecs do Minecraft; os campos de ataque à distância e de recompensa foram agrupados em sub-codecs "planos" (o JSON não mudou).

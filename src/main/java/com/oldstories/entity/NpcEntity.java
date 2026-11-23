@@ -76,6 +76,9 @@ public class NpcEntity extends PathfinderMob implements TexturedHumanoid {
 
     /** Nome com título (ex.: "Aldric · Capitão da Guarda") e textura, a partir da definição. */
     private void refreshFromDefinition() {
+        if (npcId == null) {
+            return;
+        }
         NpcDefinition definition = getDefinition();
         if (definition == null) {
             return;
@@ -162,6 +165,9 @@ public class NpcEntity extends PathfinderMob implements TexturedHumanoid {
         super.readAdditionalSaveData(tag);
         if (tag.contains("npc_id")) {
             npcId = ResourceLocation.tryParse(tag.getString("npc_id"));
+            // A textura não é salva; aplica já ao carregar, senão o NPC aparece com a textura
+            // padrão (zumbi) até o próximo refresh periódico.
+            refreshFromDefinition();
         }
     }
 }

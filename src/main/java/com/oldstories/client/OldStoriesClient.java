@@ -9,6 +9,7 @@ import com.oldstories.client.render.CombatModeHandRenderer;
 import com.oldstories.client.render.DamageNumberRenderer;
 import com.oldstories.client.render.TexturedHumanoidRenderer;
 import com.oldstories.client.screen.DialogueScreen;
+import com.oldstories.client.screen.InventoryCoinsOverlay;
 import com.oldstories.client.screen.ShopScreen;
 import com.oldstories.network.ClientBridge;
 import com.oldstories.combat.CombatMode;
@@ -61,6 +62,7 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(DamageNumberRenderer::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(InventoryCoinsOverlay::onRender);
 
         // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
         ClientBridge.openDialogue = payload -> Minecraft.getInstance().setScreen(new DialogueScreen(payload));

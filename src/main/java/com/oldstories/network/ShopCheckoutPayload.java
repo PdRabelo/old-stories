@@ -17,10 +17,10 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record ShopCheckoutPayload(List<Line> lines) implements CustomPacketPayload {
 
-    /** Maior quantidade por linha do carrinho. */
-    public static final int MAX_QUANTITY = 100;
+    /** Maior quantidade por linha do carrinho (compras; nas vendas o limite é o próprio pacote). */
+    public static final int MAX_QUANTITY = 999;
     /** Maior número de linhas no carrinho. */
-    public static final int MAX_LINES = 32;
+    public static final int MAX_LINES = 64;
 
     public record Line(boolean buy, int index, int quantity) {}
 

@@ -9,7 +9,6 @@ import com.oldstories.client.ClientStatsCache;
 import com.oldstories.client.CoinIcon;
 import com.oldstories.network.OpenShopPayload;
 import com.oldstories.network.ShopCheckoutPayload;
-import com.oldstories.shop.ShopInventory;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -33,6 +32,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *   │ [Limpar] [Adicionar tudo]                   [Confirmar]   │
  *   └───────────────────────────────────────────────────────────┘
  *
+ * A coluna da direita mostra seus itens em pacotes, como no inventário (128 carvões = um pacote
+ * de 99 e um de 29); cada pacote vira uma linha do carrinho.
  * Clicar num item de qualquer lista põe 1 no carrinho (Shift: 10). O carrinho mistura
  * compras e vendas; o dinheiro das vendas pode pagar as compras. Confirmar manda tudo
  * de uma vez; o servidor confere e faz tudo ou nada, e depois manda a loja de novo
@@ -70,21 +71,24 @@ public class ShopScreen extends Screen {
     private static final int COLOR_ROW_HOVER = 0x50FFE8A0;
     private static final int COLOR_DISABLED_OVERLAY = 0xA0101418;
 
-    /** Uma linha do carrinho: comprar ou vender a oferta N, na quantidade Q. */
+    /** Linha do carrinho: comprar a oferta N, ou vender o pacote do slot S (oferta N), na quantidade Q. */
     private static final class CartLine {
         final boolean buy;
         final int index;
+        /** Slot do inventário do pacote vendido; -1 nas compras. */
+        final int slot;
         int quantity;
 
-        CartLine(boolean buy, int index, int quantity) {
+        CartLine(boolean buy, int index, int slot, int quantity) {
             this.buy = buy;
             this.index = index;
+            this.slot = slot;
             this.quantity = quantity;
         }
     }
 
-    /** Linha da coluna da direita: item seu, o título "Também compra" ou item que ele quer. */
-    private record RightRow(Kind kind, int index) {
+    /** Linha da coluna da direita: um pacote seu (oferta + slot), o título "Também compra" ou item que ele quer. */
+    private record RightRow(Kind kind, int index, int slot) {
         enum Kind { SELL, WANTED_HEADER, WANTED }
     }
 
@@ -118,11 +122,18 @@ public class ShopScreen extends Screen {
         return ClientStatsCache.coins();
     }
 
-    private int owned(int sellIndex) {
-        if (minecraft == null || minecraft.player == null || sellIndex >= shop.sell().size()) {
+    private List<ItemStack> inventoryItems() {
+        return minecraft != null && minecraft.player != null ? minecraft.player.getInventory().items : List.of();
+    }
+
+    /** Quantos itens o pacote do slot tem (0 se o slot mudou e já não é esse item). */
+    private int packCount(int sellIndex, int slot) {
+        List<ItemStack> items = inventoryItems();
+        if (sellIndex >= shop.sell().size() || slot < 0 || slot >= items.size()) {
             return 0;
         }
-        return ShopInventory.count(minecraft.player.getInventory(), shop.sell().get(sellIndex).item());
+        ItemStack stack = items.get(slot);
+        return ItemStack.isSameItemSameComponents(stack, shop.sell().get(sellIndex).item()) ? stack.getCount() : 0;
     }
 
     private OpenShopPayload.Offer offer(CartLine line) {
@@ -130,18 +141,43 @@ public class ShopScreen extends Screen {
     }
 
     private int maxQuantity(CartLine line) {
-        return line.buy ? ShopCheckoutPayload.MAX_QUANTITY : Math.min(ShopCheckoutPayload.MAX_QUANTITY, owned(line.index));
+        return line.buy ? ShopCheckoutPayload.MAX_QUANTITY : packCount(line.index, line.slot);
+    }
+
+    /** "Máx": nas vendas, o pacote inteiro; nas compras, o máximo que o saldo paga (contando o resto do carrinho). */
+    private int maxButtonQuantity(CartLine line) {
+        if (!line.buy) {
+            return maxQuantity(line);
+        }
+        int price = offer(line).price();
+        if (price <= 0) {
+            return ShopCheckoutPayload.MAX_QUANTITY;
+        }
+        long budget = coins() + gain() - cost() + (long) price * line.quantity;
+        return (int) Math.max(1, Math.min(ShopCheckoutPayload.MAX_QUANTITY, budget / price));
     }
 
     private List<RightRow> rightRows() {
         List<RightRow> rows = new ArrayList<>();
+        List<ItemStack> items = inventoryItems();
         for (int i = 0; i < shop.sell().size(); i++) {
-            rows.add(new RightRow(RightRow.Kind.SELL, i));
+            ItemStack template = shop.sell().get(i).item();
+            boolean any = false;
+            for (int slot = 0; slot < items.size(); slot++) {
+                if (ItemStack.isSameItemSameComponents(items.get(slot), template)) {
+                    rows.add(new RightRow(RightRow.Kind.SELL, i, slot));
+                    any = true;
+                }
+            }
+            if (!any) {
+                // Acabou enquanto a tela está aberta: fica em cinza até a próxima atualização.
+                rows.add(new RightRow(RightRow.Kind.SELL, i, -1));
+            }
         }
         if (!shop.wanted().isEmpty()) {
-            rows.add(new RightRow(RightRow.Kind.WANTED_HEADER, -1));
+            rows.add(new RightRow(RightRow.Kind.WANTED_HEADER, -1, -1));
             for (int i = 0; i < shop.wanted().size(); i++) {
-                rows.add(new RightRow(RightRow.Kind.WANTED, i));
+                rows.add(new RightRow(RightRow.Kind.WANTED, i, -1));
             }
         }
         return rows;
@@ -181,9 +217,9 @@ public class ShopScreen extends Screen {
 
     // --- Carrinho ---
 
-    private CartLine findLine(boolean buy, int index) {
+    private CartLine findLine(boolean buy, int index, int slot) {
         for (CartLine line : cart) {
-            if (line.buy == buy && line.index == index) {
+            if (line.buy == buy && line.index == index && line.slot == slot) {
                 return line;
             }
         }
@@ -191,13 +227,13 @@ public class ShopScreen extends Screen {
     }
 
     /** Soma ao carrinho (cria a linha se precisar). */
-    private void addToCart(boolean buy, int index, int amount) {
-        CartLine line = findLine(buy, index);
+    private void addToCart(boolean buy, int index, int slot, int amount) {
+        CartLine line = findLine(buy, index, slot);
         if (line == null) {
             if (cart.size() >= ShopCheckoutPayload.MAX_LINES) {
                 return;
             }
-            line = new CartLine(buy, index, 0);
+            line = new CartLine(buy, index, slot, 0);
             if (maxQuantity(line) < 1) {
                 return;
             }
@@ -237,18 +273,19 @@ public class ShopScreen extends Screen {
         rebuildWidgets();
     }
 
-    /** Tudo o que dá para vender, na quantidade que você tem; ferramentas, armas e armaduras ficam de fora. */
+    /** Todos os pacotes que dá para vender, inteiros; ferramentas, armas e armaduras ficam de fora. */
     private void addAllSellable() {
-        for (int i = 0; i < shop.sell().size(); i++) {
-            if (shop.sell().get(i).item().isDamageableItem() || owned(i) < 1) {
+        for (RightRow row : rightRows()) {
+            if (row.kind() != RightRow.Kind.SELL || shop.sell().get(row.index()).item().isDamageableItem()
+                    || packCount(row.index(), row.slot()) < 1) {
                 continue;
             }
-            CartLine line = findLine(false, i);
+            CartLine line = findLine(false, row.index(), row.slot());
             if (line == null) {
                 if (cart.size() >= ShopCheckoutPayload.MAX_LINES) {
                     break;
                 }
-                line = new CartLine(false, i, 1);
+                line = new CartLine(false, row.index(), row.slot(), 1);
                 cart.add(line);
             }
             line.quantity = maxQuantity(line);
@@ -316,7 +353,7 @@ public class ShopScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("+"), b -> step(line, 1))
                     .bounds(plusX, y, 14, 16).build());
             addRenderableWidget(Button.builder(Component.translatable("screen.oldstories.shop.max"),
-                    b -> setQuantity(line, maxQuantity(line))).bounds(maxX, y, 28, 16).build());
+                    b -> setQuantity(line, maxButtonQuantity(line))).bounds(maxX, y, 28, 16).build());
             addRenderableWidget(Button.builder(Component.literal("x"), b -> removeLine(line))
                     .bounds(removeX, y, 14, 16).build());
         }
@@ -356,7 +393,7 @@ public class ShopScreen extends Screen {
         int amount = hasShiftDown() ? SHIFT_STEP : 1;
         int buyRow = rowAt(mouseX, mouseY, buyColumnX());
         if (buyRow >= 0 && buyScroll + buyRow < shop.buy().size()) {
-            addToCart(true, buyScroll + buyRow, amount);
+            addToCart(true, buyScroll + buyRow, -1, amount);
             return true;
         }
         int sellRow = rowAt(mouseX, mouseY, sellColumnX());
@@ -364,7 +401,7 @@ public class ShopScreen extends Screen {
         if (sellRow >= 0 && sellScroll + sellRow < rows.size()) {
             RightRow row = rows.get(sellScroll + sellRow);
             if (row.kind() == RightRow.Kind.SELL) {
-                addToCart(false, row.index(), amount);
+                addToCart(false, row.index(), row.slot(), amount);
             }
             return true;
         }
@@ -491,7 +528,7 @@ public class ShopScreen extends Screen {
             }
             boolean wanted = entry.kind() == RightRow.Kind.WANTED;
             OpenShopPayload.Offer offer = wanted ? shop.wanted().get(entry.index()) : shop.sell().get(entry.index());
-            int owned = wanted ? 0 : owned(entry.index());
+            int owned = wanted ? 0 : packCount(entry.index(), entry.slot());
             boolean available = owned > 0;
             drawRowBackground(graphics, x, y, row, available && rowAt(mouseX, mouseY, x) == row);
             graphics.renderItem(offer.item(), x + 1, y + 1);

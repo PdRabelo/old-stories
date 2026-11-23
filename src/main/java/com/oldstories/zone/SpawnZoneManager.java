@@ -25,6 +25,7 @@ import com.oldstories.registry.ModEntities;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,11 +50,30 @@ public final class SpawnZoneManager {
     private static final Map<String, ZoneRuntime> ZONES = new LinkedHashMap<>();
     private static volatile boolean reloadRequested = true;
 
-    /** Estado em memória de uma zona: mobs vivos e respawns agendados. */
+    /** Um respawn agendado: quando e qual mob volta (o chefe volta como chefe). */
+    private record PendingRespawn(long time, ResourceLocation mob) {}
+
+    /** Estado em memória de uma zona: mobs vivos (com o id de cada um) e respawns agendados. */
     public static final class ZoneRuntime {
         private SpawnZone zone;
-        private final List<RpgMob> alive = new ArrayList<>();
-        private final List<Long> respawnAt = new ArrayList<>();
+        private final Map<RpgMob, ResourceLocation> alive = new LinkedHashMap<>();
+        private final List<PendingRespawn> respawnAt = new ArrayList<>();
+
+        /** Quantos deste mob existem ou estão para voltar. */
+        private int countOf(ResourceLocation mob) {
+            int count = 0;
+            for (ResourceLocation id : alive.values()) {
+                if (id.equals(mob)) {
+                    count++;
+                }
+            }
+            for (PendingRespawn pending : respawnAt) {
+                if (pending.mob().equals(mob)) {
+                    count++;
+                }
+            }
+            return count;
+        }
 
         public SpawnZone zone() {
             return zone;
@@ -114,7 +134,7 @@ public final class SpawnZoneManager {
         while (it.hasNext()) {
             Map.Entry<String, ZoneRuntime> entry = it.next();
             if (!loaded.containsKey(entry.getKey())) {
-                entry.getValue().alive.forEach(Entity::discard);
+                entry.getValue().alive.keySet().forEach(Entity::discard);
                 it.remove();
             }
         }
@@ -160,27 +180,25 @@ public final class SpawnZoneManager {
         long now = level.getGameTime();
 
         // Quem morreu entra na fila de respawn. Quem só saiu da memória (chunk descarregado) libera a vaga na hora.
-        Iterator<RpgMob> it = runtime.alive.iterator();
+        Iterator<Map.Entry<RpgMob, ResourceLocation>> it = runtime.alive.entrySet().iterator();
         while (it.hasNext()) {
-            RpgMob mob = it.next();
+            Map.Entry<RpgMob, ResourceLocation> entry = it.next();
+            RpgMob mob = entry.getKey();
             if (mob.isRemoved()) {
                 if (mob.getRemovalReason() == Entity.RemovalReason.KILLED) {
-                    runtime.respawnAt.add(now + zone.respawnSeconds() * 20L);
+                    runtime.respawnAt.add(new PendingRespawn(now + zone.respawnSeconds() * 20L, entry.getValue()));
                 }
                 it.remove();
             }
         }
-        runtime.respawnAt.removeIf(time -> time <= now);
+        runtime.respawnAt.removeIf(pending -> pending.time() <= now);
 
         if (level.getDifficulty() == Difficulty.PEACEFUL || !hasPlayerNearby(level, zone)) {
             return;
         }
         int missing = zone.maxMobs() - runtime.alive.size() - runtime.respawnAt.size();
         for (int i = 0; i < Math.min(missing, MAX_SPAWNS_PER_CHECK); i++) {
-            RpgMob mob = trySpawn(level, zone, runtime);
-            if (mob != null) {
-                runtime.alive.add(mob);
-            }
+            trySpawn(level, zone, runtime);
         }
     }
 
@@ -194,21 +212,22 @@ public final class SpawnZoneManager {
         return false;
     }
 
-    private static RpgMob trySpawn(ServerLevel level, SpawnZone zone, ZoneRuntime runtime) {
+    private static void trySpawn(ServerLevel level, SpawnZone zone, ZoneRuntime runtime) {
         RandomSource random = level.getRandom();
-        SpawnZone.Entry entry = pickEntry(zone, random);
+        SpawnZone.Entry entry = pickEntry(zone, runtime, random);
         if (entry == null) {
-            return null;
+            return;
         }
         MobDefinition definition = MobDefinitions.get(entry.mob());
         if (definition == null) {
-            return null;
+            return;
         }
         for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
             int x = zone.minX() + random.nextInt(zone.maxX() - zone.minX() + 1);
             int z = zone.minZ() + random.nextInt(zone.maxZ() - zone.minZ() + 1);
-            BlockPos column = new BlockPos(x, zone.minY(), z);
-            if (!level.isLoaded(column)) {
+            // Checa o chunk pela coluna (x, z). Checar por uma posição com y fora do mundo
+            // (ex.: zona em mundo superplano descendo abaixo de y = -64) sempre dava "não carregado".
+            if (!level.hasChunk(x >> 4, z >> 4)) {
                 continue;
             }
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -218,10 +237,10 @@ public final class SpawnZoneManager {
             BlockPos pos = new BlockPos(x, y, z);
             RpgMob mob = spawn(level, definition, pos, zone.leashRange(), null);
             if (mob != null) {
-                return mob;
+                runtime.alive.put(mob, entry.mob());
+                return;
             }
         }
-        return null;
     }
 
     /** Cria um mob no mundo. Retorna null se não houver espaço livre na posição. */
@@ -242,17 +261,23 @@ public final class SpawnZoneManager {
         return mob;
     }
 
-    private static SpawnZone.Entry pickEntry(SpawnZone zone, RandomSource random) {
+    /** Sorteia pelo peso, entre os mobs que ainda não atingiram o próprio "max". */
+    private static SpawnZone.Entry pickEntry(SpawnZone zone, ZoneRuntime runtime, RandomSource random) {
+        List<SpawnZone.Entry> available = new ArrayList<>();
         int total = 0;
         for (SpawnZone.Entry entry : zone.mobs()) {
-            total += Math.max(0, entry.weight());
+            boolean hasRoom = entry.max().map(max -> runtime.countOf(entry.mob()) < max).orElse(true);
+            if (hasRoom && entry.weight() > 0) {
+                available.add(entry);
+                total += entry.weight();
+            }
         }
         if (total <= 0) {
             return null;
         }
         int roll = random.nextInt(total);
-        for (SpawnZone.Entry entry : zone.mobs()) {
-            roll -= Math.max(0, entry.weight());
+        for (SpawnZone.Entry entry : available) {
+            roll -= entry.weight();
             if (roll < 0) {
                 return entry;
             }

@@ -1,6 +1,7 @@
 package com.oldstories.zone;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -37,11 +38,15 @@ public record SpawnZone(
             Entry.CODEC.listOf().fieldOf("mobs").forGetter(SpawnZone::mobs)
     ).apply(instance, SpawnZone::new));
 
-    /** Um mob possível na zona e o peso dele no sorteio. */
-    public record Entry(ResourceLocation mob, int weight) {
+    /**
+     * Um mob possível na zona, o peso dele no sorteio e, opcionalmente, quantos dele podem existir
+     * ao mesmo tempo (ex.: "max": 1 para o chefe de um acampamento).
+     */
+    public record Entry(ResourceLocation mob, int weight, Optional<Integer> max) {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("mob").forGetter(Entry::mob),
-                Codec.INT.optionalFieldOf("weight", 1).forGetter(Entry::weight)
+                Codec.INT.optionalFieldOf("weight", 1).forGetter(Entry::weight),
+                Codec.INT.optionalFieldOf("max").forGetter(Entry::max)
         ).apply(instance, Entry::new));
     }
 

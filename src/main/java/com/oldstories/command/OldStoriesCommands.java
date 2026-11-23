@@ -3,6 +3,7 @@ package com.oldstories.command;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -166,13 +167,16 @@ public final class OldStoriesCommands {
             return 0;
         }
         BlockPos center = player.blockPosition();
+        // Mantém a altura da zona dentro do mundo (em superplano o chão fica perto do fundo, y = -64).
+        int minY = Math.max(player.level().getMinBuildHeight(), center.getY() - ZONE_HALF_HEIGHT);
+        int maxY = Math.min(player.level().getMaxBuildHeight() - 1, center.getY() + ZONE_HALF_HEIGHT);
         SpawnZone zone = new SpawnZone(
                 definition.name(),
                 player.level().dimension(),
-                center.offset(-radius, -ZONE_HALF_HEIGHT, -radius),
-                center.offset(radius, ZONE_HALF_HEIGHT, radius),
+                new BlockPos(center.getX() - radius, minY, center.getZ() - radius),
+                new BlockPos(center.getX() + radius, maxY, center.getZ() + radius),
                 max, 30, 48, Math.max(16, radius * 2),
-                List.of(new SpawnZone.Entry(mobId, 1)));
+                List.of(new SpawnZone.Entry(mobId, 1, Optional.empty())));
         try {
             SpawnZoneManager.save(source.getServer(), id, zone);
         } catch (IOException e) {

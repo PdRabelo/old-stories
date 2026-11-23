@@ -1,0 +1,38 @@
+{
+  "key.categories.oldstories": "Old Stories",
+  "key.oldstories.character": "Tela de personagem",
+
+  "hud.oldstories.level": "Nv. %s",
+  "hud.oldstories.points": "+%s pontos (%s)",
+
+  "screen.oldstories.character": "Personagem",
+  "screen.oldstories.character.level": "Nível %s",
+  "screen.oldstories.character.xp": "XP %s / %s",
+  "screen.oldstories.character.max_level": "Nível máximo",
+  "screen.oldstories.character.points": "Pontos disponíveis: %s",
+  "screen.oldstories.character.soon": "em breve",
+  "screen.oldstories.character.max_health": "Vida máxima: %s",
+  "screen.oldstories.character.max_mana": "Mana máxima: %s",
+  "screen.oldstories.character.max_stamina": "Stamina máxima: %s",
+
+  "attribute.oldstories.strength": "Força",
+  "attribute.oldstories.strength.desc": "Dano físico. Ainda sem efeito no protótipo.",
+  "attribute.oldstories.agility": "Agilidade",
+  "attribute.oldstories.agility.desc": "Aumenta a stamina e a velocidade de conjuração.",
+  "attribute.oldstories.intelligence": "Inteligência",
+  "attribute.oldstories.intelligence.desc": "Aumenta a mana e o dano mágico.",
+  "attribute.oldstories.vitality": "Vitalidade",
+  "attribute.oldstories.vitality.desc": "Aumenta a vida máxima.",
+  "attribute.oldstories.dexterity": "Destreza",
+  "attribute.oldstories.dexterity.desc": "Precisão e ataques à distância. Ainda sem efeito no protótipo.",
+  "attribute.oldstories.luck": "Sorte",
+  "attribute.oldstories.luck.desc": "Críticos e drops. Ainda sem efeito no protótipo.",
+
+  "message.oldstories.level_up": "Você subiu para o nível %s!",
+
+  "command.oldstories.stats.header": "Nível %s  |  XP %s/%s  |  Pontos: %s",
+  "command.oldstories.stats.resources": "Vida %s/%s  |  Mana %s/%s  |  Stamina %s/%s",
+  "command.oldstories.xp": "Recebeu %s de XP",
+  "command.oldstories.setlevel": "Nível definido para %s",
+  "command.oldstories.reset": "Personagem resetado para o nível 1"
+}

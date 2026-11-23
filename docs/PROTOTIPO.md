@@ -106,8 +106,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 
 | # | Marco | Pronto quando |
 |---|---|---|
-| M0 | **Setup** | O mod carrega num cliente e num servidor dedicado |
-| M1 | **Personagem** | Nível, XP, vida, mana, stamina e atributos salvos por jogador e exibidos na HUD |
+| M0 ✅ | **Setup** | O mod carrega num cliente e num servidor dedicado |
+| M1 🧪 | **Personagem** | Nível, XP, vida, mana, stamina e atributos salvos por jogador e exibidos na HUD |
 | M2 | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
 | M3 | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
 | M4 | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
@@ -116,3 +116,24 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | M7 | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
 | M8 | **Elementalista** | Quest de evolução, água, terra, combo lamaçal e tremor |
 | M9 | **Vila** | Vila construída, área protegida, tudo integrado e testado em multiplayer |
+
+✅ concluído · 🧪 implementado, em teste
+
+---
+
+## Notas de implementação
+
+### M1: Personagem
+- **Fórmulas** (provisórias, em `player/StatFormulas.java`):
+  - Vida máxima = 100 + 10 × VIT + 5 × (nível − 1)
+  - Mana máxima = 50 + 8 × INT + 3 × (nível − 1)
+  - Stamina máxima = 100 + 2 × AGI
+  - XP para o próximo nível = 100 × nível^1,5 (nível máximo 50)
+  - 3 pontos de atributo por nível; todos os atributos começam em 1
+- **Regeneração:** vida 2%/s após 5 s sem levar dano; mana 3%/s; stamina 25/s.
+- **Vida** usa a vida do próprio Minecraft, com o máximo ajustado por um modificador de atributo.
+- **Dados salvos por jogador** e mantidos após a morte. Ao renascer, vida, mana e stamina voltam cheias.
+- **XP provisória:** até o M3, qualquer mob morto por um jogador dá XP igual a 2× a vida máxima dele.
+- **XP e fome vanilla desligadas;** corações, armadura, fome e barra de XP vanilla escondidos.
+- **Tela de personagem:** tecla **K**. Só INT, VIT e AGI aceitam pontos.
+- **Comandos:** `/oldstories stats` (todos); `/oldstories xp <n>`, `/oldstories setlevel <n>`, `/oldstories reset` (GM).

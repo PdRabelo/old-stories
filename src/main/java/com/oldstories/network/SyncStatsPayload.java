@@ -1,0 +1,59 @@
+package com.oldstories.network;
+
+import com.oldstories.OldStories;
+import com.oldstories.player.PlayerStats;
+import com.oldstories.player.RpgAttribute;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+
+/** Servidor → cliente: o estado do personagem, para a HUD e a tela de personagem. */
+public record SyncStatsPayload(int level, int xp, int xpToNextLevel, int unspentPoints, int[] attributes,
+                               float mana, float maxMana, float stamina, float maxStamina)
+        implements CustomPacketPayload {
+
+    public static final Type<SyncStatsPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "sync_stats"));
+    public static final StreamCodec<FriendlyByteBuf, SyncStatsPayload> STREAM_CODEC =
+            StreamCodec.ofMember(SyncStatsPayload::write, SyncStatsPayload::read);
+
+    public static SyncStatsPayload from(PlayerStats stats) {
+        RpgAttribute[] all = RpgAttribute.values();
+        int[] attributes = new int[all.length];
+        for (int i = 0; i < all.length; i++) {
+            attributes[i] = stats.getAttribute(all[i]);
+        }
+        return new SyncStatsPayload(stats.getLevel(), stats.getXp(), stats.getXpToNextLevel(),
+                stats.getUnspentPoints(), attributes, stats.getMana(), stats.getMaxMana(),
+                stats.getStamina(), stats.getMaxStamina());
+    }
+
+    private void write(FriendlyByteBuf buf) {
+        buf.writeVarInt(level);
+        buf.writeVarInt(xp);
+        buf.writeVarInt(xpToNextLevel);
+        buf.writeVarInt(unspentPoints);
+        buf.writeVarIntArray(attributes);
+        buf.writeFloat(mana);
+        buf.writeFloat(maxMana);
+        buf.writeFloat(stamina);
+        buf.writeFloat(maxStamina);
+    }
+
+    private static SyncStatsPayload read(FriendlyByteBuf buf) {
+        return new SyncStatsPayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+                buf.readVarIntArray(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
+    }
+
+    public int attribute(RpgAttribute attribute) {
+        int index = attribute.ordinal();
+        return index < attributes.length ? attributes[index] : 0;
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}

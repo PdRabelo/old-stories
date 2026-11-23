@@ -1,0 +1,184 @@
+package com.oldstories.player;
+
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+/**
+ * Dados de RPG de um jogador: nível, XP, atributos, mana e stamina.
+ * Salvo junto com o jogador (attachment) e mantido após a morte.
+ * A vida usa a vida do próprio Minecraft, com o máximo ajustado por atributo.
+ */
+public class PlayerStats {
+    public static final Codec<PlayerStats> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.INT.optionalFieldOf("level", 1).forGetter(PlayerStats::getLevel),
+            Codec.INT.optionalFieldOf("xp", 0).forGetter(PlayerStats::getXp),
+            Codec.INT.optionalFieldOf("unspent_points", 0).forGetter(PlayerStats::getUnspentPoints),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("attributes", Map.of()).forGetter(PlayerStats::attributesById),
+            Codec.FLOAT.optionalFieldOf("mana", 0F).forGetter(PlayerStats::getMana),
+            Codec.FLOAT.optionalFieldOf("stamina", 0F).forGetter(PlayerStats::getStamina),
+            Codec.BOOL.optionalFieldOf("initialized", false).forGetter(PlayerStats::isInitialized)
+    ).apply(instance, PlayerStats::new));
+
+    private int level;
+    private int xp;
+    private int unspentPoints;
+    private final EnumMap<RpgAttribute, Integer> attributes = new EnumMap<>(RpgAttribute.class);
+    private float mana;
+    private float stamina;
+    private boolean initialized;
+
+    // Estado temporário, não salvo.
+    private long lastHurtGameTime = Long.MIN_VALUE / 2;
+    private boolean dirty = true;
+
+    public PlayerStats() {
+        this(1, 0, 0, Map.of(), 0F, 0F, false);
+    }
+
+    private PlayerStats(int level, int xp, int unspentPoints, Map<String, Integer> attributesById,
+                        float mana, float stamina, boolean initialized) {
+        this.level = Math.max(1, Math.min(level, StatFormulas.MAX_LEVEL));
+        this.xp = Math.max(0, xp);
+        this.unspentPoints = Math.max(0, unspentPoints);
+        for (RpgAttribute attribute : RpgAttribute.values()) {
+            int value = attributesById.getOrDefault(attribute.id(), StatFormulas.BASE_ATTRIBUTE);
+            this.attributes.put(attribute, Math.max(StatFormulas.BASE_ATTRIBUTE, value));
+        }
+        this.mana = mana;
+        this.stamina = stamina;
+        this.initialized = initialized;
+    }
+
+    private Map<String, Integer> attributesById() {
+        Map<String, Integer> map = new LinkedHashMap<>();
+        attributes.forEach((attribute, value) -> map.put(attribute.id(), value));
+        return map;
+    }
+
+    // --- Valores derivados ---
+
+    public float getMaxHealth() {
+        return StatFormulas.maxHealth(level, getAttribute(RpgAttribute.VITALITY));
+    }
+
+    public float getMaxMana() {
+        return StatFormulas.maxMana(level, getAttribute(RpgAttribute.INTELLIGENCE));
+    }
+
+    public float getMaxStamina() {
+        return StatFormulas.maxStamina(getAttribute(RpgAttribute.AGILITY));
+    }
+
+    public int getXpToNextLevel() {
+        return StatFormulas.xpToNextLevel(level);
+    }
+
+    // --- Leitura ---
+
+    public int getLevel() {
+        return level;
+    }
+
+    public int getXp() {
+        return xp;
+    }
+
+    public int getUnspentPoints() {
+        return unspentPoints;
+    }
+
+    public int getAttribute(RpgAttribute attribute) {
+        return attributes.getOrDefault(attribute, StatFormulas.BASE_ATTRIBUTE);
+    }
+
+    public float getMana() {
+        return mana;
+    }
+
+    public float getStamina() {
+        return stamina;
+    }
+
+    public boolean isInitialized() {
+        return initialized;
+    }
+
+    public long getLastHurtGameTime() {
+        return lastHurtGameTime;
+    }
+
+    public boolean isDirty() {
+        return dirty;
+    }
+
+    // --- Escrita (sempre marca para sincronizar com o cliente) ---
+
+    public void setLevel(int level) {
+        this.level = Math.max(1, Math.min(level, StatFormulas.MAX_LEVEL));
+        markDirty();
+    }
+
+    public void setXp(int xp) {
+        this.xp = Math.max(0, xp);
+        markDirty();
+    }
+
+    public void setUnspentPoints(int points) {
+        this.unspentPoints = Math.max(0, points);
+        markDirty();
+    }
+
+    public void setAttribute(RpgAttribute attribute, int value) {
+        attributes.put(attribute, Math.max(StatFormulas.BASE_ATTRIBUTE, value));
+        markDirty();
+    }
+
+    public void setMana(float mana) {
+        float clamped = Math.max(0F, Math.min(mana, getMaxMana()));
+        if (clamped != this.mana) {
+            this.mana = clamped;
+            markDirty();
+        }
+    }
+
+    public void setStamina(float stamina) {
+        float clamped = Math.max(0F, Math.min(stamina, getMaxStamina()));
+        if (clamped != this.stamina) {
+            this.stamina = clamped;
+            markDirty();
+        }
+    }
+
+    public void setInitialized(boolean initialized) {
+        this.initialized = initialized;
+    }
+
+    public void setLastHurtGameTime(long gameTime) {
+        this.lastHurtGameTime = gameTime;
+    }
+
+    public void markDirty() {
+        this.dirty = true;
+    }
+
+    public void clearDirty() {
+        this.dirty = false;
+    }
+
+    /** Volta o personagem ao nível 1 com atributos base. */
+    public void reset() {
+        level = 1;
+        xp = 0;
+        unspentPoints = 0;
+        for (RpgAttribute attribute : RpgAttribute.values()) {
+            attributes.put(attribute, StatFormulas.BASE_ATTRIBUTE);
+        }
+        mana = getMaxMana();
+        stamina = getMaxStamina();
+        markDirty();
+    }
+}

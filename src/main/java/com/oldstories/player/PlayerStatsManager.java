@@ -1,0 +1,180 @@
+package com.oldstories.player;
+
+import com.oldstories.OldStories;
+import com.oldstories.network.SyncStatsPayload;
+import com.oldstories.registry.ModAttachments;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Regras do personagem do lado do servidor: XP, nível, atributos, regeneração e sincronização.
+ */
+public final class PlayerStatsManager {
+    private PlayerStatsManager() {}
+
+    private static final ResourceLocation MAX_HEALTH_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "max_health");
+    /** A cada quantos ticks os valores que mudam sozinhos (mana, stamina) são enviados ao cliente. */
+    private static final int SYNC_INTERVAL_TICKS = 4;
+
+    public static PlayerStats get(Player player) {
+        return player.getData(ModAttachments.PLAYER_STATS);
+    }
+
+    // --- Ciclo de vida ---
+
+    public static void onLogin(ServerPlayer player) {
+        PlayerStats stats = get(player);
+        applyMaxHealth(player, stats);
+        if (!stats.isInitialized()) {
+            player.setHealth(player.getMaxHealth());
+            stats.setMana(stats.getMaxMana());
+            stats.setStamina(stats.getMaxStamina());
+            stats.setInitialized(true);
+        }
+        sync(player);
+    }
+
+    public static void onRespawn(ServerPlayer player) {
+        PlayerStats stats = get(player);
+        applyMaxHealth(player, stats);
+        player.setHealth(player.getMaxHealth());
+        stats.setMana(stats.getMaxMana());
+        stats.setStamina(stats.getMaxStamina());
+        sync(player);
+    }
+
+    public static void tick(ServerPlayer player) {
+        if (player.isDeadOrDying()) {
+            return;
+        }
+        PlayerStats stats = get(player);
+        long gameTime = player.serverLevel().getGameTime();
+
+        boolean outOfCombat = gameTime - stats.getLastHurtGameTime() >= StatFormulas.HEALTH_REGEN_DELAY_TICKS;
+        if (outOfCombat && player.getHealth() < player.getMaxHealth()) {
+            player.heal(player.getMaxHealth() * StatFormulas.HEALTH_REGEN_PER_SECOND / 20F);
+        }
+        stats.setMana(stats.getMana() + stats.getMaxMana() * StatFormulas.MANA_REGEN_PER_SECOND / 20F);
+        stats.setStamina(stats.getStamina() + StatFormulas.STAMINA_REGEN_PER_SECOND / 20F);
+
+        if (stats.isDirty() && player.tickCount % SYNC_INTERVAL_TICKS == 0) {
+            sync(player);
+        }
+    }
+
+    public static void onHurt(ServerPlayer player) {
+        get(player).setLastHurtGameTime(player.serverLevel().getGameTime());
+    }
+
+    // --- Progressão ---
+
+    public static void addXp(ServerPlayer player, int amount) {
+        if (amount <= 0) {
+            return;
+        }
+        PlayerStats stats = get(player);
+        if (stats.getLevel() >= StatFormulas.MAX_LEVEL) {
+            return;
+        }
+        int xp = stats.getXp() + amount;
+        int levelsGained = 0;
+        while (stats.getLevel() < StatFormulas.MAX_LEVEL && xp >= stats.getXpToNextLevel()) {
+            xp -= stats.getXpToNextLevel();
+            stats.setLevel(stats.getLevel() + 1);
+            stats.setUnspentPoints(stats.getUnspentPoints() + StatFormulas.POINTS_PER_LEVEL);
+            levelsGained++;
+        }
+        stats.setXp(stats.getLevel() >= StatFormulas.MAX_LEVEL ? 0 : xp);
+
+        if (levelsGained > 0) {
+            onLevelUp(player, stats);
+        }
+        sync(player);
+    }
+
+    public static void setLevel(ServerPlayer player, int level) {
+        PlayerStats stats = get(player);
+        int previous = stats.getLevel();
+        stats.setLevel(level);
+        stats.setXp(0);
+        int gained = stats.getLevel() - previous;
+        if (gained > 0) {
+            stats.setUnspentPoints(stats.getUnspentPoints() + gained * StatFormulas.POINTS_PER_LEVEL);
+        }
+        applyMaxHealth(player, stats);
+        sync(player);
+    }
+
+    public static void reset(ServerPlayer player) {
+        PlayerStats stats = get(player);
+        stats.reset();
+        applyMaxHealth(player, stats);
+        player.setHealth(player.getMaxHealth());
+        sync(player);
+    }
+
+    /** Chamado quando o cliente clica no "+" da tela de personagem. O servidor valida tudo. */
+    public static void spendPoint(ServerPlayer player, RpgAttribute attribute) {
+        if (attribute == null || !attribute.isActiveInPrototype()) {
+            return;
+        }
+        PlayerStats stats = get(player);
+        if (stats.getUnspentPoints() <= 0) {
+            return;
+        }
+        stats.setUnspentPoints(stats.getUnspentPoints() - 1);
+        stats.setAttribute(attribute, stats.getAttribute(attribute) + 1);
+        applyMaxHealth(player, stats);
+        sync(player);
+    }
+
+    private static void onLevelUp(ServerPlayer player, PlayerStats stats) {
+        applyMaxHealth(player, stats);
+        player.setHealth(player.getMaxHealth());
+        stats.setMana(stats.getMaxMana());
+        stats.setStamina(stats.getMaxStamina());
+        player.sendSystemMessage(Component.translatable("message.oldstories.level_up", stats.getLevel())
+                .withStyle(ChatFormatting.GOLD));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
+                SoundSource.PLAYERS, 0.8F, 1.0F);
+    }
+
+    // --- Vida ---
+
+    /** A vida máxima do Minecraft é ajustada por um modificador que segue a fórmula de VIT e nível. */
+    public static void applyMaxHealth(ServerPlayer player, PlayerStats stats) {
+        AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHealth == null) {
+            return;
+        }
+        double bonus = stats.getMaxHealth() - maxHealth.getBaseValue();
+        maxHealth.removeModifier(MAX_HEALTH_MODIFIER);
+        maxHealth.addPermanentModifier(new AttributeModifier(MAX_HEALTH_MODIFIER, bonus,
+                AttributeModifier.Operation.ADD_VALUE));
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
+        }
+        // Mana e stamina se ajustam ao novo máximo.
+        stats.setMana(stats.getMana());
+        stats.setStamina(stats.getStamina());
+    }
+
+    // --- Sincronização ---
+
+    public static void sync(ServerPlayer player) {
+        PlayerStats stats = get(player);
+        PacketDistributor.sendToPlayer(player, SyncStatsPayload.from(stats));
+        stats.clearDirty();
+    }
+}

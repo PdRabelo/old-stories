@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.oldstories.entity.goal.ReturnHomeGoal;
+import com.oldstories.entity.goal.UseAbilityGoal;
 import com.oldstories.mob.MobBehavior;
 import com.oldstories.mob.MobDefinition;
 
@@ -60,6 +61,10 @@ public class RpgMob extends Monster implements RangedAttackMob {
 
     /** A cada quantos ticks o alvo é reavaliado pela tabela de agro. */
     private static final int THREAT_CHECK_TICKS = 10;
+    /** A cada quantos ticks a placa de nome (com a vida) é atualizada. */
+    private static final int NAMEPLATE_UPDATE_TICKS = 4;
+
+    private int shownHealth = -1;
 
     private MobDefinition definition;
     private BlockPos home;
@@ -107,18 +112,21 @@ public class RpgMob extends Monster implements RangedAttackMob {
         setHealth(getMaxHealth());
 
         entityData.set(DATA_TEXTURE, definition.texture().toString());
-        setCustomName(Component.translatable("entity.oldstories.rpg_mob.name", definition.name(), definition.level()));
+        updateNameplate();
 
         definition.mainHand().ifPresent(item -> setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item)));
         setDropChance(EquipmentSlot.MAINHAND, 0F);
 
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new ReturnHomeGoal(this, 1.2));
+        if (!definition.abilities().isEmpty()) {
+            goalSelector.addGoal(2, new UseAbilityGoal(this, definition.abilities()));
+        }
         if (definition.behavior() == MobBehavior.RANGED) {
-            goalSelector.addGoal(2, new RangedBowAttackGoal<>(this, 1.0, definition.attackIntervalTicks(),
+            goalSelector.addGoal(3, new RangedBowAttackGoal<>(this, 1.0, definition.attackIntervalTicks(),
                     definition.attackRange()));
         } else {
-            goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
+            goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, true));
         }
         goalSelector.addGoal(5, new RandomStrollGoal(this, 0.8, 120));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8F));
@@ -154,6 +162,9 @@ public class RpgMob extends Monster implements RangedAttackMob {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (tickCount % NAMEPLATE_UPDATE_TICKS == 0) {
+            updateNameplate();
+        }
         if (home == null || territory == null) {
             return;
         }
@@ -177,6 +188,24 @@ public class RpgMob extends Monster implements RangedAttackMob {
         } else if (tickCount % THREAT_CHECK_TICKS == 0) {
             updateTargetFromThreat();
         }
+    }
+
+    /**
+     * Placa de nome com nível e vida. Fica sempre visível em combate ou quando o mob está ferido;
+     * fora disso, só aparece ao mirar nele.
+     */
+    private void updateNameplate() {
+        if (definition == null) {
+            return;
+        }
+        int health = (int) Math.ceil(getHealth());
+        int maxHealth = Math.round(getMaxHealth());
+        if (health != shownHealth) {
+            shownHealth = health;
+            setCustomName(Component.translatable("entity.oldstories.rpg_mob.name_health",
+                    definition.name(), definition.level(), health, maxHealth));
+        }
+        setCustomNameVisible(getTarget() != null || health < maxHealth);
     }
 
     /** Distância ao quadrado até a borda do território (zero se estiver dentro). */

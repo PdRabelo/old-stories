@@ -1,5 +1,6 @@
 package com.oldstories.network;
 
+import com.oldstories.client.ClientDamageNumbers;
 import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientStatsCache;
 import com.oldstories.combat.CombatMode;
@@ -15,7 +16,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "3";
+    private static final String PROTOCOL_VERSION = "4";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -40,6 +41,16 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         CombatMode.setActive(player, payload.active());
+                    }
+                }));
+
+        registrar.playToClient(DamageNumberPayload.TYPE, DamageNumberPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientDamageNumbers.add(payload)));
+
+        registrar.playToServer(DodgePayload.TYPE, DodgePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        SkillManager.tryDodge(player);
                     }
                 }));
 

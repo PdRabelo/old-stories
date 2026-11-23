@@ -3,13 +3,16 @@ package com.oldstories.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.oldstories.client.screen.CharacterScreen;
 import com.oldstories.combat.CombatMode;
+import com.oldstories.network.DodgePayload;
 import com.oldstories.network.SetCombatModePayload;
 import com.oldstories.network.UseSkillPayload;
 import com.oldstories.player.PlayerClass;
+import com.oldstories.player.StatFormulas;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -25,6 +28,11 @@ public final class ClientKeys {
             new KeyMapping("key.oldstories.character", InputConstants.KEY_K, CATEGORY);
     public static final KeyMapping TOGGLE_COMBAT =
             new KeyMapping("key.oldstories.combat_mode", InputConstants.KEY_R, CATEGORY);
+    public static final KeyMapping DODGE =
+            new KeyMapping("key.oldstories.dodge", InputConstants.KEY_LALT, CATEGORY);
+
+    /** Último tick de jogo em que o jogador esquivou (para respeitar a recarga sem esperar o servidor). */
+    private static long lastDodgeGameTime = Long.MIN_VALUE / 2;
 
     /** Modo de combate do jogador local (estado guardado em {@link CombatMode}). */
     public static boolean isCombatMode() {
@@ -34,6 +42,42 @@ public final class ClientKeys {
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(CHARACTER_SCREEN);
         event.register(TOGGLE_COMBAT);
+        event.register(DODGE);
+    }
+
+    /**
+     * Esquiva: impulso na direção em que o jogador está andando (para trás, se estiver parado).
+     * O movimento do jogador é controlado pelo cliente, então o impulso é aplicado aqui;
+     * o servidor cobra a stamina e dá a invulnerabilidade.
+     */
+    private static void tryDodge(Minecraft mc) {
+        LocalPlayer player = mc.player;
+        if (player == null || player.isSpectator() || player.getAbilities().flying) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        if (now - lastDodgeGameTime < StatFormulas.DODGE_COOLDOWN_TICKS
+                || ClientStatsCache.stamina() < StatFormulas.DODGE_STAMINA_COST) {
+            return;
+        }
+        lastDodgeGameTime = now;
+
+        float forward = player.input.forwardImpulse;
+        float strafe = player.input.leftImpulse;
+        if (Math.abs(forward) < 0.01F && Math.abs(strafe) < 0.01F) {
+            forward = -1F;
+        }
+        double length = Math.sqrt(forward * forward + strafe * strafe);
+        double localX = strafe / length;
+        double localZ = forward / length;
+        double yaw = Math.toRadians(player.getYRot());
+        double sin = Math.sin(yaw);
+        double cos = Math.cos(yaw);
+        double worldX = localX * cos - localZ * sin;
+        double worldZ = localZ * cos + localX * sin;
+        double up = player.onGround() ? 0.15 : player.getDeltaMovement().y;
+        player.setDeltaMovement(worldX * StatFormulas.DODGE_SPEED, up, worldZ * StatFormulas.DODGE_SPEED);
+        PacketDistributor.sendToServer(DodgePayload.INSTANCE);
     }
 
     /**
@@ -53,6 +97,9 @@ public final class ClientKeys {
                     ? "message.oldstories.combat_mode.on" : "message.oldstories.combat_mode.off")
                     .withStyle(active ? ChatFormatting.GOLD : ChatFormatting.GRAY), true);
         }
+        while (DODGE.consumeClick()) {
+            tryDodge(mc);
+        }
         if (CombatMode.isLocalActive()) {
             for (int slot = 0; slot < PlayerClass.SKILL_BAR_SIZE; slot++) {
                 while (mc.options.keyHotbarSlots[slot].consumeClick()) {
@@ -65,6 +112,7 @@ public final class ClientKeys {
     public static void onClientTickPost(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         ClientSkillState.tick();
+        ClientDamageNumbers.tick();
         while (CHARACTER_SCREEN.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
                 mc.setScreen(new CharacterScreen());

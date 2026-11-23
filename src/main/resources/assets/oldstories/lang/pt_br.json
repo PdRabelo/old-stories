@@ -2,6 +2,8 @@
   "key.categories.oldstories": "Old Stories",
   "key.oldstories.character": "Tela de personagem",
   "key.oldstories.combat_mode": "Modo de combate",
+  "key.oldstories.dodge": "Esquiva",
+  "damage.oldstories.dodged": "Esquiva!",
 
   "class.oldstories.mage": "Mago",
   "skill.oldstories.arcane_bolt": "Projétil Arcano",
@@ -59,5 +61,6 @@
 
   "entity.oldstories.rpg_mob": "Mob",
   "entity.oldstories.rpg_mob.name": "%s · Nv. %s",
+  "entity.oldstories.rpg_mob.name_health": "%s · Nv. %s  ❤ %s/%s",
   "entity.oldstories.arcane_projectile": "Projétil arcano"
 }

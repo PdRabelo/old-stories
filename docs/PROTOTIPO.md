@@ -109,8 +109,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | M0 ✅ | **Setup** | O mod carrega num cliente e num servidor dedicado |
 | M1 ✅ | **Personagem** | Nível, XP, vida, mana, stamina e atributos salvos por jogador e exibidos na HUD |
 | M2 ✅ | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
-| M3 🧪 | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
-| M4 | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
+| M3 ✅ | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
+| M4 🧪 | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
 | M5 | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
 | M6 | **Economia** | Moeda e loja de mercador funcionando |
 | M7 | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
@@ -187,4 +187,17 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Zonas sincronizadas e reset de acampamento** (campos acima).
 - **Coleira pela borda da zona** e **agro por dano**.
 - **Capitão** com velocidade 0,28 (antes 0,25, mais lento que os capangas).
-- **Fogo amigo entre mobs** (flecha do Arqueiro acertando o Saqueador e os dois brigando): **ainda em discussão**.
+- **Mobs não se atacam:** mobs do mod não se ferem (flechas atravessam aliados) e nunca viram alvo um do outro. No futuro, a hostilidade entre mobs vem das naturezas, como exceção (ex.: Corrompidos atacam tudo o que vive).
+
+### M4: Combate
+- **Esquiva** (tecla **Alt esquerdo**): impulso na direção em que você anda (para trás, se parado). Custa 30 de stamina, recarga de 0,6 s e **0,3 s de invulnerabilidade**. Esquivar cancela a conjuração em andamento. Agora a **AGI** importa de verdade: mais stamina = mais esquivas.
+- **Números de dano** flutuantes no mundo. Cada jogador vê só o que importa para ele: dano causado (branco), dano levado (vermelho), absorvido pelo escudo (azul, entre parênteses) e "Esquiva!".
+- **Vida dos mobs na placa de nome** (`Saqueador · Nv. 2 ❤ 45/60`), sempre visível em combate ou quando ferido.
+- **Habilidades de mob no JSON** (campo `abilities`). Tipos disponíveis:
+
+| Tipo | O que faz | Campos |
+|---|---|---|
+| `ground_slam` | Para, marca no chão um círculo vermelho com um anel laranja que cresce até a borda e, quando chega, golpeia em área com empurrão. Escapa quem sai do círculo ou esquiva na hora. | `cooldown_seconds`, `windup_ticks`, `radius`, `damage`, `knockback`, `trigger_range` |
+| `war_cry` | Ruge e dá Força aos aliados próximos e a si mesmo (só se houver aliados). | `cooldown_seconds`, `windup_ticks`, `radius`, `duration_seconds`, `amplifier` |
+
+- **Capitão Saqueador** usa `ground_slam` (dano 30, raio 4, recarga 8 s) e `war_cry` (recarga 20 s). A primeira habilidade só sai 3 s depois de ele encontrar um alvo.

@@ -6,10 +6,13 @@ import com.oldstories.zone.SpawnZoneManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -36,11 +39,39 @@ public final class MobEvents {
         SpawnZoneManager.clear();
     }
 
-    /** Defesa do mob reduz o dano recebido. */
+    /**
+     * Mobs do mod não se ferem entre si (flecha perdida, golpe em área etc.).
+     * A defesa do mob reduz o dano recebido.
+     * (No futuro, hostilidade entre mobs vem das naturezas, como exceção a esta regra.)
+     */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof RpgMob mob && mob.getDefense() > 0) {
+        if (!(event.getEntity() instanceof RpgMob mob)) {
+            return;
+        }
+        if (event.getSource().getEntity() instanceof RpgMob) {
+            event.setCanceled(true);
+            return;
+        }
+        if (mob.getDefense() > 0) {
             event.setAmount(event.getAmount() * 100F / (100F + mob.getDefense()));
+        }
+    }
+
+    /** Flechas de um mob atravessam outros mobs do mod em vez de acertá-los. */
+    @SubscribeEvent
+    public static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (event.getRayTraceResult() instanceof EntityHitResult hit && hit.getEntity() instanceof RpgMob
+                && event.getProjectile().getOwner() instanceof RpgMob) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Um mob do mod nunca escolhe outro mob do mod como alvo. */
+    @SubscribeEvent
+    public static void onChangeTarget(LivingChangeTargetEvent event) {
+        if (event.getEntity() instanceof RpgMob && event.getNewAboutToBeSetTarget() instanceof RpgMob) {
+            event.setCanceled(true);
         }
     }
 

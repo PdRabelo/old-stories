@@ -2,6 +2,8 @@
   "key.categories.oldstories": "Old Stories",
   "key.oldstories.character": "Character screen",
   "key.oldstories.combat_mode": "Combat mode",
+  "key.oldstories.dodge": "Dodge",
+  "damage.oldstories.dodged": "Dodge!",
 
   "class.oldstories.mage": "Mage",
   "skill.oldstories.arcane_bolt": "Arcane Bolt",
@@ -59,5 +61,6 @@
 
   "entity.oldstories.rpg_mob": "Mob",
   "entity.oldstories.rpg_mob.name": "%s · Lv. %s",
+  "entity.oldstories.rpg_mob.name_health": "%s · Lv. %s  ❤ %s/%s",
   "entity.oldstories.arcane_projectile": "Arcane projectile"
 }

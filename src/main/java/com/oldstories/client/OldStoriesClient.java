@@ -6,6 +6,7 @@ import com.oldstories.OldStories;
 import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.client.hud.StatsHud;
 import com.oldstories.client.render.CombatModeHandRenderer;
+import com.oldstories.client.render.DamageNumberRenderer;
 import com.oldstories.client.render.RpgMobRenderer;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.registry.ModEntities;
@@ -53,6 +54,7 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderHand);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPre);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
+        NeoForge.EVENT_BUS.addListener(DamageNumberRenderer::onRenderLevel);
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
@@ -78,5 +80,6 @@ public class OldStoriesClient {
         ClientStatsCache.reset();
         ClientSkillState.reset();
         CombatMode.resetClient();
+        ClientDamageNumbers.reset();
     }
 }

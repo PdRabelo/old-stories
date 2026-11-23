@@ -1,5 +1,7 @@
 package com.oldstories.skill;
 
+import com.oldstories.combat.DamageNumbers;
+
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -18,10 +20,15 @@ public final class SkillEvents {
         }
     }
 
-    /** O escudo absorve antes de qualquer outro cálculo. */
+    /** Esquiva anula o golpe; senão, o escudo absorve antes de qualquer outro cálculo. */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (SkillManager.isDodging(player)) {
+                event.setCanceled(true);
+                DamageNumbers.send(player, player, 0, DamageNumbers.Kind.DODGED);
+                return;
+            }
             float remaining = SkillManager.absorbWithShield(player, event.getAmount());
             if (remaining <= 0) {
                 event.setCanceled(true);

@@ -46,6 +46,15 @@ public final class StatFormulas {
     /** Redução de velocidade de movimento enquanto conjura (0,5 = metade). */
     public static final float CASTING_SLOWDOWN = 0.5F;
 
+    /** Stamina gasta por esquiva. */
+    public static final float DODGE_STAMINA_COST = 30F;
+    /** Tempo mínimo entre duas esquivas, em ticks. */
+    public static final int DODGE_COOLDOWN_TICKS = 12;
+    /** Janela de invulnerabilidade no começo da esquiva, em ticks (6 = 0,3 s). */
+    public static final int DODGE_INVULNERABLE_TICKS = 6;
+    /** Força do impulso horizontal da esquiva. */
+    public static final double DODGE_SPEED = 1.1;
+
     /** INT aumenta o dano mágico. */
     public static float magicDamage(float base, float perIntelligence, int intelligence) {
         return base + perIntelligence * intelligence;

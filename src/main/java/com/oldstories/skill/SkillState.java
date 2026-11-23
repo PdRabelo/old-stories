@@ -22,6 +22,9 @@ public class SkillState {
 
     private boolean combatMode;
 
+    long dodgeInvulnerableUntil;
+    long dodgeCooldownUntil;
+
     public boolean isCombatMode() {
         return combatMode;
     }

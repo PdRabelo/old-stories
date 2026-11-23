@@ -1,6 +1,7 @@
 package com.oldstories.skill;
 
 import com.oldstories.OldStories;
+import com.oldstories.combat.DamageNumbers;
 import com.oldstories.network.SyncSkillStatePayload;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
@@ -153,6 +154,43 @@ public final class SkillManager {
         }
     }
 
+    // --- Esquiva ---
+
+    /**
+     * Pedido de esquiva vindo do cliente. O impulso de movimento já foi aplicado no cliente
+     * (o movimento do jogador é do cliente); aqui o servidor cobra a stamina e abre a janela
+     * de invulnerabilidade. Esquivar cancela uma conjuração em andamento.
+     */
+    public static void tryDodge(ServerPlayer player) {
+        if (player.isDeadOrDying() || player.isSpectator()) {
+            return;
+        }
+        SkillState state = state(player);
+        long now = player.serverLevel().getGameTime();
+        PlayerStats stats = PlayerStatsManager.get(player);
+        if (now < state.dodgeCooldownUntil || stats.getStamina() < StatFormulas.DODGE_STAMINA_COST) {
+            return;
+        }
+        stats.setStamina(stats.getStamina() - StatFormulas.DODGE_STAMINA_COST);
+        state.dodgeCooldownUntil = now + StatFormulas.DODGE_COOLDOWN_TICKS;
+        state.dodgeInvulnerableUntil = now + StatFormulas.DODGE_INVULNERABLE_TICKS;
+
+        if (state.isCasting()) {
+            state.clearCast();
+            setCastingSlowdown(player, false);
+            sync(player);
+        }
+        player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.2, player.getZ(),
+                6, 0.3, 0.1, 0.3, 0.02);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS,
+                0.6F, 1.6F);
+    }
+
+    /** Durante a janela da esquiva, o jogador não leva dano. */
+    public static boolean isDodging(ServerPlayer player) {
+        return player.serverLevel().getGameTime() < state(player).dodgeInvulnerableUntil;
+    }
+
     // --- Escudo ---
 
     public static void applyShield(ServerPlayer player, float amount, int durationTicks) {
@@ -171,6 +209,7 @@ public final class SkillManager {
         }
         float absorbed = Math.min(state.shield, damage);
         state.shield -= absorbed;
+        DamageNumbers.send(player, player, absorbed, DamageNumbers.Kind.ABSORBED);
         if (state.shield <= 0) {
             clearShield(player, state);
             player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK,

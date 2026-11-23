@@ -11,6 +11,24 @@
   "speed": 0.28,
   "follow_range": 20,
   "xp": 150,
+  "abilities": [
+    {
+      "type": "ground_slam",
+      "cooldown_seconds": 8,
+      "windup_ticks": 30,
+      "radius": 4,
+      "damage": 30,
+      "knockback": 1.2,
+      "trigger_range": 5
+    },
+    {
+      "type": "war_cry",
+      "cooldown_seconds": 20,
+      "radius": 10,
+      "duration_seconds": 8,
+      "amplifier": 0
+    }
+  ],
   "drops": [
     { "item": "minecraft:iron_ingot", "chance": 0.8, "min": 1, "max": 2 },
     { "item": "minecraft:gold_nugget", "chance": 0.6, "min": 2, "max": 5 },

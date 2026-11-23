@@ -107,8 +107,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | # | Marco | Pronto quando |
 |---|---|---|
 | M0 ✅ | **Setup** | O mod carrega num cliente e num servidor dedicado |
-| M1 🧪 | **Personagem** | Nível, XP, vida, mana, stamina e atributos salvos por jogador e exibidos na HUD |
-| M2 | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
+| M1 ✅ | **Personagem** | Nível, XP, vida, mana, stamina e atributos salvos por jogador e exibidos na HUD |
+| M2 🧪 | **Skills do Mago** | Modo de combate, 3 skills com mana, cooldown e cast interrompível |
 | M3 | **Mobs** | 3 mobs com IA, atributos em dados, zonas de spawn com respawn e drops |
 | M4 | **Combate** | Esquiva, números de dano, ataque telegrafado do elite |
 | M5 | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
@@ -137,3 +137,20 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **XP e fome vanilla desligadas;** corações, armadura, fome e barra de XP vanilla escondidos.
 - **Tela de personagem:** tecla **K**. Só INT, VIT e AGI aceitam pontos.
 - **Comandos:** `/oldstories stats` (todos); `/oldstories xp <n>`, `/oldstories setlevel <n>`, `/oldstories reset` (GM).
+
+### M2: Skills do Mago
+- **Modo de combate:** tecla **R** liga e desliga. Ligado, as teclas 1 a 9 usam skills e a barra de skills substitui a hotbar.
+- **Skills** (números provisórios, em `skill/mage/`):
+
+| Slot | Skill | Mana | Recarga | Cast | Efeito |
+|---|---|---|---|---|---|
+| 1 | Projétil Arcano | 4 | — | instantâneo | 5 + 1 × INT de dano num alvo |
+| 2 | Explosão Arcana | 20 | 6 s | 1,5 s | 14 + 2,5 × INT de dano em área (raio 3) |
+| 3 | Barreira Arcana | 25 | 15 s | instantâneo | Escudo de 20 + 4 × INT por 8 s |
+
+- **Recarga global** de 0,6 s entre quaisquer skills.
+- **Conjuração:** reduz a velocidade de movimento pela metade. A mana só é gasta quando a skill sai.
+- **Interrupção:** um golpe que tire 5% ou mais da vida máxima cancela a conjuração. O escudo absorve antes, então protege o cast.
+- **AGI** encurta o cast: tempo × 100 / (100 + 3 × AGI).
+- **Projéteis** não acertam jogadores (PvP em aberto) e não quebram blocos.
+- **Ícones provisórios** com itens vanilla (ametista, carga de fogo, escudo).

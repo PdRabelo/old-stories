@@ -1,6 +1,19 @@
 {
   "key.categories.oldstories": "Old Stories",
   "key.oldstories.character": "Character screen",
+  "key.oldstories.combat_mode": "Combat mode",
+
+  "class.oldstories.mage": "Mage",
+  "skill.oldstories.arcane_bolt": "Arcane Bolt",
+  "skill.oldstories.arcane_blast": "Arcane Blast",
+  "skill.oldstories.arcane_barrier": "Arcane Barrier",
+
+  "message.oldstories.combat_mode.on": "Combat mode on: keys 1-9 use skills",
+  "message.oldstories.combat_mode.off": "Combat mode off",
+  "message.oldstories.skill.cooldown": "On cooldown (%ss)",
+  "message.oldstories.skill.no_mana": "Not enough mana",
+  "message.oldstories.skill.interrupted": "Cast interrupted!",
+  "hud.oldstories.combat_mode": "Combat (%s)",
 
   "hud.oldstories.level": "Lv. %s",
   "hud.oldstories.points": "+%s points (%s)",

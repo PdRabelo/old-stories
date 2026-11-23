@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import com.oldstories.OldStories;
 import com.oldstories.player.PlayerStats;
+import com.oldstories.skill.SkillState;
 
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -23,4 +24,9 @@ public final class ModAttachments {
                     .serialize(PlayerStats.CODEC)
                     .copyOnDeath()
                     .build());
+
+    /** Recargas, conjuração e escudo. Não é salvo: zera ao morrer ou relogar. */
+    public static final Supplier<AttachmentType<SkillState>> SKILL_STATE = ATTACHMENT_TYPES.register(
+            "skill_state",
+            () -> AttachmentType.builder(SkillState::new).build());
 }

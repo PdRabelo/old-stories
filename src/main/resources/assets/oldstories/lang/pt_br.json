@@ -1,6 +1,19 @@
 {
   "key.categories.oldstories": "Old Stories",
   "key.oldstories.character": "Tela de personagem",
+  "key.oldstories.combat_mode": "Modo de combate",
+
+  "class.oldstories.mage": "Mago",
+  "skill.oldstories.arcane_bolt": "Projétil Arcano",
+  "skill.oldstories.arcane_blast": "Explosão Arcana",
+  "skill.oldstories.arcane_barrier": "Barreira Arcana",
+
+  "message.oldstories.combat_mode.on": "Modo de combate ativado: teclas 1-9 usam skills",
+  "message.oldstories.combat_mode.off": "Modo de combate desativado",
+  "message.oldstories.skill.cooldown": "Em recarga (%ss)",
+  "message.oldstories.skill.no_mana": "Mana insuficiente",
+  "message.oldstories.skill.interrupted": "Conjuração interrompida!",
+  "hud.oldstories.combat_mode": "Combate (%s)",
 
   "hud.oldstories.level": "Nv. %s",
   "hud.oldstories.points": "+%s pontos (%s)",

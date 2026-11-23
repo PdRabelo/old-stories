@@ -20,9 +20,11 @@ public class PlayerStats {
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("attributes", Map.of()).forGetter(PlayerStats::attributesById),
             Codec.FLOAT.optionalFieldOf("mana", 0F).forGetter(PlayerStats::getMana),
             Codec.FLOAT.optionalFieldOf("stamina", 0F).forGetter(PlayerStats::getStamina),
-            Codec.BOOL.optionalFieldOf("initialized", false).forGetter(PlayerStats::isInitialized)
+            Codec.BOOL.optionalFieldOf("initialized", false).forGetter(PlayerStats::isInitialized),
+            Codec.STRING.optionalFieldOf("class", PlayerClass.MAGE.id()).forGetter(stats -> stats.getPlayerClass().id())
     ).apply(instance, PlayerStats::new));
 
+    private PlayerClass playerClass;
     private int level;
     private int xp;
     private int unspentPoints;
@@ -36,11 +38,12 @@ public class PlayerStats {
     private boolean dirty = true;
 
     public PlayerStats() {
-        this(1, 0, 0, Map.of(), 0F, 0F, false);
+        this(1, 0, 0, Map.of(), 0F, 0F, false, PlayerClass.MAGE.id());
     }
 
     private PlayerStats(int level, int xp, int unspentPoints, Map<String, Integer> attributesById,
-                        float mana, float stamina, boolean initialized) {
+                        float mana, float stamina, boolean initialized, String classId) {
+        this.playerClass = PlayerClass.byId(classId);
         this.level = Math.max(1, Math.min(level, StatFormulas.MAX_LEVEL));
         this.xp = Math.max(0, xp);
         this.unspentPoints = Math.max(0, unspentPoints);
@@ -78,6 +81,10 @@ public class PlayerStats {
     }
 
     // --- Leitura ---
+
+    public PlayerClass getPlayerClass() {
+        return playerClass;
+    }
 
     public int getLevel() {
         return level;

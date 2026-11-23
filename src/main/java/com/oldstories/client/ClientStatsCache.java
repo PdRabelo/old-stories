@@ -17,6 +17,10 @@ public final class ClientStatsCache {
         current = payload;
     }
 
+    public static void reset() {
+        current = null;
+    }
+
     public static boolean hasData() {
         return current != null;
     }

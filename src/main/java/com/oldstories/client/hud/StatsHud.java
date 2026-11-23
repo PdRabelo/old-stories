@@ -2,6 +2,7 @@ package com.oldstories.client.hud;
 
 import com.oldstories.OldStories;
 import com.oldstories.client.ClientKeys;
+import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientStatsCache;
 
 import net.minecraft.client.DeltaTracker;
@@ -36,6 +37,8 @@ public final class StatsHud {
     private static final int COLOR_MANA = 0xFF2D5BD1;
     private static final int COLOR_STAMINA = 0xFFE0B83A;
     private static final int COLOR_XP = 0xFF7FD13B;
+    private static final int COLOR_SHIELD = 0xFFE8F4FF;
+    private static final int COLOR_CAST = 0xFFB57BFF;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
     private static final int COLOR_POINTS = 0xFFFFE066;
 
@@ -62,6 +65,11 @@ public final class StatsHud {
         float maxHealth = player.getMaxHealth();
         drawBar(graphics, font, left, barY, BAR_WIDTH, BAR_HEIGHT, ratio(health, maxHealth), COLOR_HEALTH,
                 valueText(health, maxHealth));
+        // Escudo: faixa branca logo acima da vida, proporcional à vida máxima.
+        float shield = ClientSkillState.shield();
+        if (shield > 0) {
+            drawThinBar(graphics, left, barY - 4, BAR_WIDTH, 2, ratio(shield, maxHealth), COLOR_SHIELD);
+        }
         float mana = ClientStatsCache.mana();
         float maxMana = ClientStatsCache.maxMana();
         drawBar(graphics, font, left + fullWidth - BAR_WIDTH, barY, BAR_WIDTH, BAR_HEIGHT, ratio(mana, maxMana),
@@ -72,6 +80,17 @@ public final class StatsHud {
                 ratio(ClientStatsCache.stamina(), ClientStatsCache.maxStamina()), COLOR_STAMINA);
         drawThinBar(graphics, left, screenHeight - 27, fullWidth, 3,
                 ratio(ClientStatsCache.xp(), ClientStatsCache.xpToNextLevel()), COLOR_XP);
+
+        // Barra de conjuração, no centro, acima de tudo.
+        if (ClientSkillState.isCasting()) {
+            int castWidth = 120;
+            int castX = graphics.guiWidth() / 2 - castWidth / 2;
+            int castY = screenHeight - 72;
+            graphics.drawCenteredString(font, Component.translatable(ClientSkillState.castingSkill().translationKey()),
+                    graphics.guiWidth() / 2, castY - 11, COLOR_TEXT);
+            graphics.fill(castX - 1, castY - 1, castX + castWidth + 1, castY + 5, COLOR_BORDER);
+            drawThinBar(graphics, castX, castY, castWidth, 4, ClientSkillState.castProgress(), COLOR_CAST);
+        }
 
         // Nível e pontos disponíveis
         int textY = screenHeight - 55;

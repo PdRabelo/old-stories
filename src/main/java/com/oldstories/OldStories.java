@@ -8,6 +8,8 @@ import com.oldstories.gameplay.VanillaOverrides;
 import com.oldstories.network.ModNetwork;
 import com.oldstories.player.PlayerStatsEvents;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.registry.ModEntities;
+import com.oldstories.skill.SkillEvents;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -25,11 +27,13 @@ public class OldStories {
     public OldStories(IEventBus modEventBus, ModContainer modContainer) {
         // Registros (eventos do mod)
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        ModEntities.ENTITY_TYPES.register(modEventBus);
         modEventBus.addListener(ModNetwork::register);
 
         // Eventos do jogo
         NeoForge.EVENT_BUS.register(VanillaOverrides.class);
         NeoForge.EVENT_BUS.register(PlayerStatsEvents.class);
+        NeoForge.EVENT_BUS.register(SkillEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
 
         LOGGER.info("Old Stories carregado");

@@ -35,6 +35,26 @@ public final class StatFormulas {
         return 100 + 2 * agility;
     }
 
+    /** Tempo mínimo entre duas skills quaisquer (recarga global), em ticks. */
+    public static final int GLOBAL_COOLDOWN_TICKS = 12;
+    /** Dano que interrompe uma conjuração, como fração da vida máxima, num único golpe. */
+    public static final float CAST_INTERRUPT_DAMAGE_FRACTION = 0.05F;
+    /** Redução de velocidade de movimento enquanto conjura (0,5 = metade). */
+    public static final float CASTING_SLOWDOWN = 0.5F;
+
+    /** INT aumenta o dano mágico. */
+    public static float magicDamage(float base, float perIntelligence, int intelligence) {
+        return base + perIntelligence * intelligence;
+    }
+
+    /** AGI encurta o tempo de conjuração. Sem cast continua sem cast. */
+    public static int castTicks(int baseTicks, int agility) {
+        if (baseTicks <= 0) {
+            return 0;
+        }
+        return Math.max(5, Math.round(baseTicks * 100F / (100F + 3F * agility)));
+    }
+
     /** XP necessária para sair do nível atual. Zero no nível máximo. */
     public static int xpToNextLevel(int level) {
         if (level >= MAX_LEVEL) {

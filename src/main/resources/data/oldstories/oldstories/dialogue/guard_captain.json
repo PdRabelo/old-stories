@@ -1,7 +1,7 @@
 {
   "start": "greeting",
   "entry_points": [
-    { "node": "thanks", "conditions": [ { "type": "quest_state", "quest": "oldstories:bandit_captain", "state": "completed" } ] },
+    { "node": "hub", "conditions": [ { "type": "quest_state", "quest": "oldstories:bandit_captain", "state": "completed" } ] },
     { "node": "captain_report", "conditions": [ { "type": "quest_state", "quest": "oldstories:bandit_captain", "state": "ready" } ] },
     { "node": "captain_reminder", "conditions": [ { "type": "quest_state", "quest": "oldstories:bandit_captain", "state": "active" } ] },
     { "node": "captain_offer", "conditions": [ { "type": "quest_state", "quest": "oldstories:stolen_goods", "state": "completed" } ] },
@@ -98,7 +98,10 @@
         {
           "text": "Preciso ficar mais forte primeiro.",
           "next": "captain_not_ready",
-          "conditions": [ { "type": "quest_state", "quest": "oldstories:bandit_captain", "state": "not_started" } ]
+          "conditions": [
+            { "type": "quest_state", "quest": "oldstories:bandit_captain", "state": "not_started" },
+            { "type": "level_below", "level": 3 }
+          ]
         }
       ]
     },
@@ -119,14 +122,37 @@
       "options": [
         {
           "text": "Ele não vai mais incomodar ninguém.",
-          "next": "thanks",
+          "next": "reward",
           "actions": [ { "type": "complete_quest", "quest": "oldstories:bandit_captain" } ]
         }
       ]
     },
-    "thanks": {
-      "text": "A estrada está mais segura graças a você, %player%. A guarda não esquece quem ajuda esta vila.",
-      "options": [ { "text": "Até mais." } ]
+    "reward": {
+      "text": "A estrada está mais segura graças a você, %player%. A guarda não esquece quem ajuda esta vila. Se precisar de algo, é só me procurar.",
+      "options": [ { "text": "Às ordens, capitão." } ]
+    },
+    "hub": {
+      "text": "%player%! Bom te ver. Desde que o capitão caiu, as carroças voltaram a passar. Em que posso ajudar?",
+      "options": [
+        { "text": "Como está a vila?", "next": "village" },
+        { "text": "Precisa de mais alguma ajuda?", "next": "more_work" },
+        { "text": "Só passei para ver como estão as coisas." }
+      ]
+    },
+    "village": {
+      "text": "Mais calma. Os mercadores estão voltando e a Lysa jura que vai baixar os preços. Eu duvido. Mas ainda ouço histórias estranhas sobre as minas do norte.",
+      "options": [
+        { "text": "Que histórias?", "next": "mines" },
+        { "text": "Bom saber.", "next": "hub" }
+      ]
+    },
+    "mines": {
+      "text": "Gritos à noite, mineiros que não voltam. Pode ser só conversa de taverna. Se eu souber de algo concreto, você será o primeiro a saber.",
+      "options": [ { "text": "Fico de olho.", "next": "hub" } ]
+    },
+    "more_work": {
+      "text": "Por enquanto, não. Mas não suma: uma vila como esta nunca fica muito tempo sem problemas.",
+      "options": [ { "text": "Entendido.", "next": "hub" } ]
     }
   }
 }

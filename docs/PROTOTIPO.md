@@ -219,7 +219,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
   - `start`: nó inicial. `entry_points` (opcional): nós iniciais alternativos com condições, testados em ordem (ex.: cumprimentar diferente quem já conversou).
   - Cada opção pode ter `conditions` (só aparece se todas forem verdadeiras) e `actions` (rodam ao escolher).
   - Nos textos, `%player%` vira o nome do jogador e `%npc%` o nome do NPC.
-- **Condições:** `level_at_least` (`level`), `class` (`class`), `has_flag` / `not_flag` (`flag`). No M7 entram `quest_state` e `quest_available` (ver M7).
+- **Condições:** `level_at_least` (`level`), `level_below` (`level`, adicionada no M7), `class` (`class`), `has_flag` / `not_flag` (`flag`). No M7 entram `quest_state` e `quest_available` (ver M7).
 - **Ações:** `set_flag` / `clear_flag` (`flag`), `give_item` (`item`, `count`), `give_xp` (`amount`). No M6 entram `give_money` e `open_shop`; no M7, `start_quest` e `complete_quest`.
 - **Flags do jogador:** marcadores de progresso salvos com o jogador e mantidos após a morte.
 - **Tela de diálogo:** caixa na parte de baixo da tela; clique ou teclas 1 a 9 escolhem a resposta; ESC sai.
@@ -294,3 +294,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Comandos:** `/oldstories quest list` (qualquer jogador); `quest start|complete|reset <quest>` (GM). `start` ignora requisitos e recomeça do zero; `complete` conclui na hora com recompensas.
 - **Estrutura:** o mob agora guarda o id da definição (para as quests de matar). `ShopInventory` virou `player/MainInventory`, usado por lojas e quests. O codec de item "id ou objeto" foi para `data/ModCodecs`.
 - O diálogo do Aldric deixou de usar as flags `heard_about_bandits` e `bandits_reported`; em mundos de teste antigos ele começa do zero.
+
+### Ajustes após o teste do M7
+- **"Preciso ficar mais forte primeiro"** aparecia mesmo acima do nível 3. Nova condição de diálogo `level_below` (`level`), e a opção só aparece abaixo do nível 3.
+- **Aldric depois da cadeia:** em vez de repetir o agradecimento, ele agradece uma vez na entrega e depois passa a ter uma conversa normal (como está a vila, se precisa de ajuda, rumor das minas). O nó `more_work` fica como gancho para quests futuras.

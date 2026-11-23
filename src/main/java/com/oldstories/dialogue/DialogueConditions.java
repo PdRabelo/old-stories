@@ -16,6 +16,7 @@ import net.minecraft.util.StringRepresentable;
  * Tipos de condição de diálogo disponíveis no JSON.
  *
  *   { "type": "level_at_least", "level": 5 }
+ *   { "type": "level_below", "level": 5 }          (nível menor que 5)
  *   { "type": "class", "class": "mage" }
  *   { "type": "has_flag", "flag": "heard_about_bandits" }
  *   { "type": "not_flag", "flag": "heard_about_bandits" }
@@ -45,6 +46,22 @@ public final class DialogueConditions {
         @Override
         public boolean test(ServerPlayer player) {
             return PlayerStatsManager.get(player).getLevel() >= level;
+        }
+    }
+
+    public record LevelBelow(int level) implements DialogueCondition {
+        static final MapCodec<LevelBelow> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.INT.fieldOf("level").forGetter(LevelBelow::level)
+        ).apply(instance, LevelBelow::new));
+
+        @Override
+        public String type() {
+            return "level_below";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return PlayerStatsManager.get(player).getLevel() < level;
         }
     }
 
@@ -175,6 +192,7 @@ public final class DialogueConditions {
         REGISTRY.register("quest_available", QuestAvailable.CODEC);
         REGISTRY.register("money_at_least", MoneyAtLeast.CODEC);
         REGISTRY.register("level_at_least", LevelAtLeast.CODEC);
+        REGISTRY.register("level_below", LevelBelow.CODEC);
         REGISTRY.register("class", IsClass.CODEC);
         REGISTRY.register("has_flag", HasFlag.CODEC);
         REGISTRY.register("not_flag", NotFlag.CODEC);

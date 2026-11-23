@@ -12,13 +12,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Servidor → cliente: abrir a loja com estas ofertas. Só para mostrar;
- * na hora de comprar ou vender, o servidor usa os próprios dados da loja.
+ * Servidor → cliente: abrir (ou atualizar, depois de um negócio) a loja.
+ * - buy: o que a loja vende.
+ * - sell: os itens do jogador que a loja compra, agrupados (cada um com o preço por unidade).
+ * - wanted: itens que a loja compraria mas o jogador não tem (só para mostrar, em cinza).
+ * Só para mostrar; na hora do negócio o servidor usa a própria cópia dessas listas.
  */
-public record OpenShopPayload(int npcEntityId, String name, List<Offer> buy, List<Offer> sell)
+public record OpenShopPayload(int npcEntityId, String name, List<Offer> buy, List<Offer> sell, List<Offer> wanted)
         implements CustomPacketPayload {
 
-    private static final int MAX_OFFERS = 64;
+    public static final int MAX_OFFERS = 64;
 
     /** Item (com quantidade) e preço. */
     public record Offer(ItemStack item, int price) {}
@@ -33,10 +36,11 @@ public record OpenShopPayload(int npcEntityId, String name, List<Offer> buy, Lis
         buf.writeUtf(name);
         writeOffers(buf, buy);
         writeOffers(buf, sell);
+        writeOffers(buf, wanted);
     }
 
     private static OpenShopPayload read(RegistryFriendlyByteBuf buf) {
-        return new OpenShopPayload(buf.readVarInt(), buf.readUtf(), readOffers(buf), readOffers(buf));
+        return new OpenShopPayload(buf.readVarInt(), buf.readUtf(), readOffers(buf), readOffers(buf), readOffers(buf));
     }
 
     private static void writeOffers(RegistryFriendlyByteBuf buf, List<Offer> offers) {

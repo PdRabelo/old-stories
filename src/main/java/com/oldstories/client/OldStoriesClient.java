@@ -66,7 +66,14 @@ public class OldStoriesClient {
 
         // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
         ClientBridge.openDialogue = payload -> Minecraft.getInstance().setScreen(new DialogueScreen(payload));
-        ClientBridge.openShop = payload -> Minecraft.getInstance().setScreen(new ShopScreen(payload));
+        ClientBridge.openShop = payload -> {
+            // Depois de um negócio o servidor manda a loja de novo: atualiza a tela aberta.
+            if (Minecraft.getInstance().screen instanceof ShopScreen screen) {
+                screen.refresh(payload);
+            } else {
+                Minecraft.getInstance().setScreen(new ShopScreen(payload));
+            }
+        };
         ClientBridge.closeDialogue = () -> {
             if (Minecraft.getInstance().screen instanceof DialogueScreen screen) {
                 screen.closeFromServer();

@@ -1,22 +1,19 @@
 package com.oldstories.client.screen;
 
 import com.oldstories.client.ClientStatsCache;
+import com.oldstories.client.CoinIcon;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /**
  * Mostra as moedas dentro do inventário do jogador (tecla E): ícone + valor,
  * no espaço vazio abaixo da grade de craft, ao lado do botão do livro de receitas.
  * Passando o mouse aparece o valor exato.
- *
- * O ícone por enquanto é a pepita de ouro; vira arte própria quando refizermos o visual.
  */
 public final class InventoryCoinsOverlay {
     private InventoryCoinsOverlay() {}
@@ -31,8 +28,6 @@ public final class InventoryCoinsOverlay {
     /** Mesma cor dos rótulos do inventário vanilla ("Craft", "Inventário"). */
     private static final int COLOR_TEXT = 0xFF404040;
 
-    private static final ItemStack ICON = new ItemStack(Items.GOLD_NUGGET);
-
     public static void onRender(ScreenEvent.Render.Post event) {
         if (!(event.getScreen() instanceof InventoryScreen screen)) {
             return;
@@ -43,7 +38,7 @@ public final class InventoryCoinsOverlay {
         int y = screen.getGuiTop() + ICON_Y;
         int coins = ClientStatsCache.coins();
 
-        graphics.renderItem(ICON, x, y);
+        CoinIcon.draw(graphics, x, y, 16);
         graphics.drawString(font, compact(coins), screen.getGuiLeft() + TEXT_X, screen.getGuiTop() + TEXT_Y,
                 COLOR_TEXT, false);
 

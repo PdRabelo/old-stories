@@ -18,7 +18,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "6";
+    private static final String PROTOCOL_VERSION = "7";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -72,10 +72,10 @@ public final class ModNetwork {
         registrar.playToClient(OpenShopPayload.TYPE, OpenShopPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientBridge.openShop.accept(payload)));
 
-        registrar.playToServer(ShopTransactionPayload.TYPE, ShopTransactionPayload.STREAM_CODEC,
+        registrar.playToServer(ShopCheckoutPayload.TYPE, ShopCheckoutPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
-                        ShopManager.transact(player, payload.buy(), payload.index(), payload.quantity());
+                        ShopManager.checkout(player, payload.lines());
                     }
                 }));
 

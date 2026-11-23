@@ -181,7 +181,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 ## Ideias para depois
 
 - **Modo GM com visualização** (sugestão de teste do M3): um comando liga um modo em que o GM vê o contorno das zonas de spawn, quais mobs cada uma gera e prévias dos mobs (fantasmas parados e semitransparentes, com contagem). Encaixa na fase 2 das ferramentas de GM do GDD (seção 18).
-- **Passada de visual:** arte própria para a loja e as outras telas, ícones de skills, ícone de moeda (hoje é a pepita de ouro), texturas e modelos de mobs e NPCs.
+- **Passada de visual:** arte própria para a loja e as outras telas, ícones de skills, ícone de moeda (hoje é um rascunho em pixel art), texturas e modelos de mobs e NPCs.
 
 ### Ajustes após o teste do M3
 - **Modo de combate deixa as mãos vazias:** o item da mão some (primeira e terceira pessoa, também para os outros jogadores). Bloqueia usar o item da mão e quebrar blocos; interagir com portas, baús e NPCs continua liberado. No M8, a mão do Elementalista mostra o efeito do elemento.
@@ -241,16 +241,18 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Lojas** em `data/oldstories/oldstories/shop/<id>.json`:
   - `name`: nome mostrado.
   - `buy`: o que o jogador compra. `item` pode ser só o id (`"minecraft:bread"`) ou um objeto com `id`, `count` e `components` (ex.: poção de cura). `price` é pelo pacote.
-  - `sell`: o que a loja compra, por id de item, e quanto paga por unidade.
+  - `sell` (opcional): **sem ele, a loja compra qualquer item** pelo valor da tabela de valores. Com ele, compra só os itens da lista (`item` e `price` opcional; sem `price`, usa a tabela).
+- **Tabela de valores** em `data/oldstories/oldstories/item_value/<nome>.json` (todos os arquivos se somam): `{ "minecraft:leather": 3, "minecraft:dirt": 0 }`. Valor `0` = nenhum mercador compra. Item fora da tabela vale pela raridade: comum 1, incomum 5, raro 15, épico 40. Blocos comuns (terra, pedra, areia...) estão com 0 para não virarem fonte infinita de moedas.
   - Estoque infinito por enquanto.
-- **Tela de loja:** abas Comprar e Vender, com páginas. Cada linha tem um seletor de quantidade **[-] N [+]** (Shift no - ou + anda de 10 em 10, até 64) e o preço total. Mostra suas moedas e, na venda, quantos itens você tem. Vender só tira do inventário principal (nunca da armadura vestida).
-- **Segurança:** o cliente só manda "oferta N, quantidade Q"; o servidor confere preço, moedas, itens e se você continua perto do NPC (até 8 blocos).
+- **Tela de loja com carrinho** (mistura de Ragnarok e MapleStory): à esquerda o que a loja vende; à direita **os seus itens** que ela compra, com a quantidade no ícone (lojas com lista própria mostram em cinza, em "Também compra", o que você não tem). Clicar num item põe 1 no carrinho (Shift: 10). Cada linha do carrinho tem **[-] [campo digitável] [+] [Máx] [x]** (Shift no - ou + anda de 10 em 10, até 100 por linha). O resumo mostra quanto você recebe, paga e o saldo depois; o dinheiro das vendas pode pagar as compras. **Adicionar tudo** coloca tudo o que dá para vender, menos ferramentas, armas e armaduras. **Confirmar** fecha tudo de uma vez, sem modal.
+- Itens iguais = mesmo item e mesmos componentes (poção de cura e garrafa d'água são linhas diferentes). Vender só tira do inventário principal (nunca da armadura vestida nem da mão secundária).
+- **Segurança:** o servidor guarda as listas que mandou; o cliente só manda "linha N, quantidade Q" para cada item do carrinho. O servidor confere preço, moedas, itens e se você continua perto do NPC (até 8 blocos), e faz **tudo ou nada**. Depois manda a loja de novo (a tela atualiza e o carrinho esvazia).
 - **Diálogo:** ação `open_shop` (`shop`), ação `give_money` (`amount`) e condição `money_at_least` (`amount`).
-- **Exemplo:** Lysa (`oldstories:merchant`) vende poções de cura, maçã dourada, tochas e pão, e compra os drops dos saqueadores. O Aldric agora também paga 25 moedas pelo relato dos bandidos.
+- **Exemplo:** Lysa (`oldstories:merchant`) vende poções de cura, maçã dourada, tochas e pão, e compra qualquer item (não tem lista `sell`). O Aldric agora também paga 25 moedas pelo relato dos bandidos.
 
 ### Ajustes após o teste do M6
 - **NPCs apareciam como zumbi ao carregar o mundo:** a textura não é salva e só era reaplicada no refresh periódico (5 s). Agora é aplicada assim que o NPC é carregado.
-- **Seletor de quantidade na loja** no lugar do Shift + clique.
+- **Loja refeita com carrinho** (ver acima), com ícone próprio de moeda (`textures/gui/coin.png`).
 - **Moedas saíram da HUD** e foram para o inventário.
 - **Comandos (GM):** `/oldstories coins add|set <n>` e `/oldstories shop open <loja>` (abre sem NPC, para testar).
 - **Estrutura:** o JSON de mob chegou ao limite de 16 campos do construtor de codecs do Minecraft; os campos de ataque à distância e de recompensa foram agrupados em sub-codecs "planos" (o JSON não mudou).

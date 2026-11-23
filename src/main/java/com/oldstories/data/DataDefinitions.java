@@ -1,5 +1,6 @@
 package com.oldstories.data;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -43,6 +44,11 @@ public final class DataDefinitions<T> {
 
     public Set<ResourceLocation> ids() {
         return values.keySet();
+    }
+
+    /** Todas as definições carregadas. */
+    public Collection<T> all() {
+        return values.values();
     }
 
     /** O "leitor" a registrar no AddReloadListenerEvent. */

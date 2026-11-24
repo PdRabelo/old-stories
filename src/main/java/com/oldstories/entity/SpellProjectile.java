@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  * Projétil mágico sem gravidade. Com raio zero acerta um alvo; com raio maior que zero explode em área.
  * O elemento decide o visual e os combos (água molha; terra em alvo molhado vira lamaçal).
  * Não tem modelo: o visual vem de partículas enviadas pelo servidor.
- * Não acerta jogadores (PvP ainda em aberto no design) nem NPCs.
+ * Não acerta jogadores (PvP ainda em aberto no design) nem NPCs; a área não acerta suportes de armadura.
  */
 public class SpellProjectile extends ThrowableProjectile {
     private static final int MAX_LIFETIME_TICKS = 40;
@@ -150,6 +151,7 @@ public class SpellProjectile extends ThrowableProjectile {
         AABB area = new AABB(center, center).inflate(areaRadius);
         for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class, area,
                 entity -> entity.isAlive() && !(entity instanceof Player) && !(entity instanceof NpcEntity)
+                        && !(entity instanceof ArmorStand)
                         && entity.distanceToSqr(center) <= areaRadius * areaRadius)) {
             hit(target);
         }

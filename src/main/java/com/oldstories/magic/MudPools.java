@@ -16,6 +16,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -110,7 +111,7 @@ public final class MudPools {
             }
             AABB area = new AABB(pool.center, pool.center).inflate(pool.radius, 1.5, pool.radius);
             for (LivingEntity entity : pool.level.getEntitiesOfClass(LivingEntity.class, area,
-                    e -> e.isAlive() && !(e instanceof Player) && !(e instanceof NpcEntity)
+                    e -> e.isAlive() && !(e instanceof Player) && !(e instanceof NpcEntity) && !(e instanceof ArmorStand)
                             && horizontalDistanceSqr(e.position(), pool.center) <= pool.radius * pool.radius)) {
                 entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, EFFECT_INTERVAL_TICKS * 3,
                         pool.slownessAmplifier, false, false, true));

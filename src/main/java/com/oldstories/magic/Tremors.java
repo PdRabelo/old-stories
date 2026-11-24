@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -145,7 +146,7 @@ public final class Tremors {
                 ground.getX() + 1, ground.getY() + 3, ground.getZ() + 1);
         Player owner = wave.level.getPlayerByUUID(wave.owner);
         for (LivingEntity target : wave.level.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e.isAlive() && !(e instanceof Player) && !(e instanceof NpcEntity))) {
+                e -> e.isAlive() && !(e instanceof Player) && !(e instanceof NpcEntity) && !(e instanceof ArmorStand))) {
             if (!wave.hit.add(target.getUUID())) {
                 continue;
             }

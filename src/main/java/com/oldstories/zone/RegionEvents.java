@@ -15,8 +15,10 @@ import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -32,7 +34,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * Onde a região não permite construir (o padrão no mapa todo), quem não é GM no criativo não pode:
  *   começar a quebrar nem quebrar blocos, colocar blocos, usar item em bloco (balde, isqueiro, enxada,
  *   pá, machado...), pisotear plantação, nem quebrar/girar molduras, quadros e suportes de armadura.
- * Explosões e entidades (ex.: enderman) também não mexem nesses blocos.
+ * Explosões e entidades (ex.: enderman) também não mexem nesses blocos. Molduras, quadros e suportes de
+ * armadura não quebram por soco, projétil (magia, flecha) nem explosão.
  * Portas, baús, botões, NPCs e lojas continuam funcionando.
  * Ao entrar e sair de uma região, aparece o nome dela na barra de ação.
  *
@@ -124,6 +127,8 @@ public final class RegionEvents {
     public static void onExplosion(ExplosionEvent.Detonate event) {
         Level level = event.getLevel();
         event.getAffectedBlocks().removeIf(pos -> !RegionManager.allowsBuild(level, pos));
+        event.getAffectedEntities().removeIf(entity -> isDecoration(entity)
+                && !RegionManager.allowsBuild(level, entity.blockPosition()));
     }
 
     // --- Decorações (molduras, quadros, suportes de armadura) ---
@@ -145,7 +150,23 @@ public final class RegionEvents {
         }
     }
 
-    private static boolean isDecoration(Entity entity) {
+    /** Projétil (magia, flecha de mob...) acertando uma decoração protegida: atravessa sem quebrar. */
+    @SubscribeEvent
+    public static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit) || !isDecoration(hit.getEntity())) {
+            return;
+        }
+        Entity target = hit.getEntity();
+        boolean allowed = event.getProjectile().getOwner() instanceof Player player
+                ? RegionManager.canBuild(player, target.blockPosition())
+                : RegionManager.allowsBuild(target.level(), target.blockPosition());
+        if (!allowed) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Molduras, quadros e suportes de armadura: entidades que fazem parte da decoração do mapa. */
+    public static boolean isDecoration(Entity entity) {
         return entity instanceof HangingEntity || entity instanceof ArmorStand;
     }
 

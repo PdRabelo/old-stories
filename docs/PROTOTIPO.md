@@ -378,4 +378,4 @@ Rodar o servidor dedicado (`runServer`) e entrar com dois clientes (ver README).
   - **No motor de diálogo:** cada ação diz se pode acontecer agora (`start_quest` só se a quest estiver disponível, `complete_quest` só se estiver pronta). Antes de aplicar, todas as ações da opção são conferidas; se alguma não puder, nada é aplicado, aparece "Isso não é mais possível agora" e o mesmo nó é mostrado de novo. Vale para qualquer diálogo futuro.
   - **Nos JSONs:** as opções de entrega do Aldric e do Thalion têm a condição `quest_state` `ready`, então somem quando a quest não está pronta.
 - **Compilação:** o código commitado compila sem avisos (com `-Xlint:all`).
-- **Pendente, conhecido:** molduras, quadros e suportes de armadura ainda podem ser destruídos por magia, flechas de mobs e explosões no mundo protegido.
+- **Decorações protegidas:** molduras, quadros e suportes de armadura não quebram mais por magia, flechas de mobs nem explosões onde não se pode construir (o projétil atravessa). A Explosão Arcana, o Tremor e o lamaçal ignoram suportes de armadura.

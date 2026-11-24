@@ -116,5 +116,6 @@
   "command.oldstories.region.no": "no",
   "command.oldstories.region.not_found": "Region not found: %s",
   "command.oldstories.region.removed": "Region %s removed",
-  "command.oldstories.region.unknown_type": "Unknown region type: %s"
+  "command.oldstories.region.unknown_type": "Unknown region type: %s",
+  "command.oldstories.region.members": "Members of %s: %s"
 }

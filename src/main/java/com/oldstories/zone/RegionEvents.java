@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.util.TriState;
@@ -34,11 +35,16 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * Explosões e entidades (ex.: enderman) também não mexem nesses blocos.
  * Portas, baús, botões, NPCs e lojas continuam funcionando.
  * Ao entrar e sair de uma região, aparece o nome dela na barra de ação.
+ *
+ * Para o cliente nem tentar quebrar (sem o bloco "sumir e voltar"), o jogador fica no modo aventura
+ * onde não pode construir e no sobrevivência onde pode (ex.: no lote em que é morador). A troca é automática;
+ * GMs no criativo e espectadores não são tocados. Os eventos abaixo continuam como garantia no servidor
+ * (ex.: mirando um bloco do lado de fora da borda do lote).
  */
 public final class RegionEvents {
     private RegionEvents() {}
 
-    private static final int REGION_CHECK_TICKS = 10;
+    private static final int REGION_CHECK_TICKS = 5;
 
     /** Região em que cada jogador estava na última checagem (para avisar ao entrar e sair). */
     private static final Map<UUID, String> CURRENT_REGION = new HashMap<>();
@@ -155,6 +161,7 @@ public final class RegionEvents {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % REGION_CHECK_TICKS != 0) {
             return;
         }
+        updateGameMode(player);
         Map.Entry<String, Region> region = RegionManager.regionAt(player.level().dimension(), player.blockPosition());
         String now = region != null ? region.getKey() : null;
         String before = CURRENT_REGION.get(player.getUUID());
@@ -171,6 +178,18 @@ public final class RegionEvents {
                     .ifPresent(entry -> player.displayClientMessage(Component.translatable(
                             "message.oldstories.region.leave", entry.getValue().name()).withStyle(ChatFormatting.GRAY),
                             true));
+        }
+    }
+
+    /** Aventura onde o jogador não pode construir, sobrevivência onde pode. Criativo e espectador ficam como estão. */
+    private static void updateGameMode(ServerPlayer player) {
+        GameType current = player.gameMode.getGameModeForPlayer();
+        if (current != GameType.SURVIVAL && current != GameType.ADVENTURE) {
+            return;
+        }
+        GameType wanted = RegionManager.canBuild(player, player.blockPosition()) ? GameType.SURVIVAL : GameType.ADVENTURE;
+        if (wanted != current) {
+            player.setGameMode(wanted);
         }
     }
 

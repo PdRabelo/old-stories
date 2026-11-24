@@ -1,5 +1,6 @@
 package com.oldstories.zone;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
@@ -17,10 +18,12 @@ import net.minecraft.world.level.Level;
  *     "from": [-40, -64, -40], "to": [40, 319, 40] }
  *
  * As regras vêm do tipo ({@link RegionType}); "build" e "mob_spawns" no arquivo da região sobrescrevem o tipo.
+ * "members" (opcional, nomes de jogador): numa região onde se pode construir, só eles constroem
+ * (ex.: um lote com os moradores). Sem "members", qualquer um constrói onde "build" for true.
  * Regiões podem ficar uma dentro da outra (um bairro dentro de uma cidade): vale a menor.
  */
 public record Region(String name, ResourceLocation type, ResourceKey<Level> dimension, BlockPos from, BlockPos to,
-                     Optional<Boolean> build, Optional<Boolean> mobSpawns) {
+                     Optional<Boolean> build, Optional<Boolean> mobSpawns, List<String> members) {
 
     public static final Codec<Region> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(Region::name),
@@ -29,7 +32,8 @@ public record Region(String name, ResourceLocation type, ResourceKey<Level> dime
             BlockPos.CODEC.fieldOf("from").forGetter(Region::from),
             BlockPos.CODEC.fieldOf("to").forGetter(Region::to),
             Codec.BOOL.optionalFieldOf("build").forGetter(Region::build),
-            Codec.BOOL.optionalFieldOf("mob_spawns").forGetter(Region::mobSpawns)
+            Codec.BOOL.optionalFieldOf("mob_spawns").forGetter(Region::mobSpawns),
+            Codec.STRING.listOf().optionalFieldOf("members", List.of()).forGetter(Region::members)
     ).apply(instance, Region::new));
 
     public boolean contains(ResourceKey<Level> level, BlockPos pos) {
@@ -47,6 +51,11 @@ public record Region(String name, ResourceLocation type, ResourceKey<Level> dime
 
     public boolean allowsBuild() {
         return build.orElseGet(() -> RegionType.get(type).build());
+    }
+
+    /** Esse jogador pode construir aqui? (regra da região + lista de moradores, se houver) */
+    public boolean allowsBuildFor(String playerName) {
+        return allowsBuild() && (members.isEmpty() || members.stream().anyMatch(playerName::equalsIgnoreCase));
     }
 
     public boolean allowsMobSpawns() {

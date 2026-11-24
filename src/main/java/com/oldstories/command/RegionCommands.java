@@ -1,6 +1,8 @@
 package com.oldstories.command;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -31,6 +33,7 @@ import net.minecraft.world.level.Level;
  *   /oldstories region list                            lista as regiões
  *   /oldstories region here                            região, regras e se você ignora a proteção (diagnóstico)
  *   /oldstories region remove <id>                     apaga a região
+ *   /oldstories region member add|remove <id> <nome>   moradores (só eles constroem onde a região permite)
  * Tipos: oldstories:city (sem mobs), oldstories:wild (padrão). O nome mostrado é o id; troque o "name" no JSON.
  */
 public final class RegionCommands {
@@ -69,7 +72,18 @@ public final class RegionCommands {
                 .then(Commands.literal("here").executes(ctx -> here(ctx.getSource())))
                 .then(Commands.literal("remove")
                         .then(Commands.argument("id", StringArgumentType.word()).suggests(REGION_IDS)
-                                .executes(ctx -> remove(ctx.getSource(), StringArgumentType.getString(ctx, "id")))));
+                                .executes(ctx -> remove(ctx.getSource(), StringArgumentType.getString(ctx, "id")))))
+                .then(Commands.literal("member")
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("id", StringArgumentType.word()).suggests(REGION_IDS)
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .executes(ctx -> member(ctx.getSource(), StringArgumentType.getString(ctx, "id"),
+                                                        StringArgumentType.getString(ctx, "name"), true)))))
+                        .then(Commands.literal("remove")
+                                .then(Commands.argument("id", StringArgumentType.word()).suggests(REGION_IDS)
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .executes(ctx -> member(ctx.getSource(), StringArgumentType.getString(ctx, "id"),
+                                                        StringArgumentType.getString(ctx, "name"), false))))));
     }
 
     private static int createAround(CommandSourceStack source, String id, int radius, ResourceLocation type)
@@ -89,7 +103,8 @@ public final class RegionCommands {
             source.sendFailure(Component.translatable("command.oldstories.region.unknown_type", type.toString()));
             return 0;
         }
-        Region region = new Region(id, type, player.level().dimension(), from, to, Optional.empty(), Optional.empty());
+        Region region = new Region(id, type, player.level().dimension(), from, to, Optional.empty(), Optional.empty(),
+                List.of());
         try {
             RegionManager.save(source.getServer(), id, region);
         } catch (IOException e) {
@@ -132,6 +147,31 @@ public final class RegionCommands {
 
     private static Component yesNo(boolean value) {
         return Component.translatable(value ? "command.oldstories.region.yes" : "command.oldstories.region.no");
+    }
+
+    private static int member(CommandSourceStack source, String id, String name, boolean add) {
+        Region region = RegionManager.regions().stream().filter(entry -> entry.getKey().equals(id))
+                .map(Map.Entry::getValue).findFirst().orElse(null);
+        if (region == null) {
+            source.sendFailure(Component.translatable("command.oldstories.region.not_found", id));
+            return 0;
+        }
+        List<String> members = new ArrayList<>(region.members());
+        members.removeIf(name::equalsIgnoreCase);
+        if (add) {
+            members.add(name);
+        }
+        Region updated = new Region(region.name(), region.type(), region.dimension(), region.from(), region.to(),
+                region.build(), region.mobSpawns(), List.copyOf(members));
+        try {
+            RegionManager.save(source.getServer(), id, updated);
+        } catch (IOException e) {
+            source.sendFailure(Component.literal(e.getMessage()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("command.oldstories.region.members", id,
+                members.isEmpty() ? "-" : String.join(", ", members)), true);
+        return 1;
     }
 
     private static int remove(CommandSourceStack source, String id) {

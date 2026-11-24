@@ -331,14 +331,17 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 
 ### M9: Vila
 - **O mapa inteiro é indestrutível.** Quem não é **GM no criativo** não quebra nem coloca blocos (nem começa a quebrar), não usa item em bloco (balde, isqueiro, enxada, pá, machado...), não pisoteia plantação e não mexe em molduras, quadros e suportes de armadura. Explosões e endermen também não mexem no mapa. Portas, baús, botões, NPCs e lojas continuam funcionando. GM no **sobrevivência** é tratado como jogador comum: é assim que se testa.
-- **Regiões** dividem o mapa e mudam as regras de cada pedaço. Ficam em `<mundo>/oldstories/regions/<id>.json`: `name`, `type`, `dimension`, `from`, `to` e, opcionalmente, `build` e `mob_spawns` para sobrescrever o tipo.
+- **Modo aventura automático:** onde o jogador não pode construir, o mod o coloca no **modo aventura** (o próprio cliente nem tenta quebrar, sem o bloco "sumir e voltar"); onde pode, no **sobrevivência**. A troca acontece sozinha ao andar entre regiões. GMs no criativo e espectadores não são tocados.
+- **Regiões** dividem o mapa e mudam as regras de cada pedaço. Ficam em `<mundo>/oldstories/regions/<id>.json`: `name`, `type`, `dimension`, `from`, `to` e, opcionalmente, `build` e `mob_spawns` para sobrescrever o tipo, e `members` (nomes de jogador).
+- **Moradores:** numa região onde se pode construir, se ela tiver `members`, só eles constroem (e só eles ficam no sobrevivência ali). Sem `members`, qualquer um constrói.
 - **Tipos de região** em `data/oldstories/oldstories/region_type/<id>.json`, com as regras padrão:
   - `oldstories:wild`: vale fora de qualquer região. Indestrutível, com mobs.
   - `oldstories:city`: indestrutível e **sem mobs** (as zonas de spawn não criam mobs dentro dela, mesmo se encostarem).
-  - Tipos futuros (vila ameaçada, lote de construção) são só mais um arquivo, por exemplo `{ "build": true }`.
+  - `oldstories:plot`: lote onde se pode construir, sem mobs. Use com `members` para os moradores.
+  - Tipos futuros (vila ameaçada) são só mais um arquivo.
 - Regiões podem ficar uma dentro da outra: vale a menor (um lote dentro de uma cidade).
 - Ao entrar e sair de uma região, aparece o nome dela na barra de ação.
-- **Comandos (GM):** `/oldstories region create <id> <raio> <tipo>` (quadrado em volta de você, do fundo ao topo do mundo), `region box <id> <de> <até> <tipo>`, `region list`, `region remove <id>` e **`region here`** (diagnóstico: região, se pode construir, se nascem mobs e se você ignora a proteção). Troque o `name` no JSON e use `/reload`.
+- **Comandos (GM):** `/oldstories region create <id> <raio> <tipo>` (quadrado em volta de você, do fundo ao topo do mundo), `region box <id> <de> <até> <tipo>`, `region list`, `region remove <id>`, `region member add|remove <id> <nome>` e **`region here`** (diagnóstico: região, se pode construir, se nascem mobs e se você ignora a proteção). Troque o `name` no JSON e use `/reload`.
 - **Recomendado no mundo de teste:** `/gamerule mobGriefing false` e `/gamerule doFireTick false` (fogo espalhando também queimaria o mapa).
 
 #### Montando a vila (roteiro)
@@ -368,3 +371,4 @@ Rodar o servidor dedicado (`runServer`) e entrar com dois clientes (ver README).
 ### Ajustes após o teste do M9
 - **Proteção refeita como regiões:** no teste, a área "1" foi carregada e o jogador estava dentro dela, sem erros no log, mas quebrar no sobrevivência funcionou. A causa não ficou clara pelo código. Na versão nova o mapa todo é protegido por padrão, o começo da quebra também é barrado e a mensagem vermelha aparece sempre que algo é bloqueado. `/oldstories region here` mostra o que vale onde você está.
 - As áreas antigas (`protected_areas/`) não são mais lidas: recrie como região.
+- **Quebrar parecia funcionar e o bloco voltava:** o cliente não conhece as regras e "previa" a quebra. Agora o jogador fica no modo aventura onde não pode construir (o próprio jogo impede no cliente) e no sobrevivência nos lotes onde é morador.

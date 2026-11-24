@@ -74,9 +74,15 @@ public final class RegionManager {
         return player.isCreative() && player.hasPermissions(GM_PERMISSION);
     }
 
-    /** O jogador pode mexer nesse bloco? */
+    /** O jogador pode mexer nesse bloco? (GM no criativo, ou região que permite e da qual ele é morador) */
     public static boolean canBuild(Player player, BlockPos pos) {
-        return canBypass(player) || allowsBuild(player.level(), pos);
+        if (canBypass(player)) {
+            return true;
+        }
+        Map.Entry<String, Region> region = regionAt(player.level().dimension(), pos);
+        return region != null
+                ? region.getValue().allowsBuildFor(player.getGameProfile().getName())
+                : RegionType.get(RegionType.WILD).build();
     }
 
     // --- Arquivos ---

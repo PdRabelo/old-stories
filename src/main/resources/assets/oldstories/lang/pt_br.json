@@ -104,5 +104,15 @@
   "command.oldstories.quest.unknown": "Quest desconhecida: %s",
   "effect.oldstories.wet": "Molhado",
   "message.oldstories.class_changed": "Você agora é %s!",
-  "command.oldstories.class.unknown": "Classe desconhecida: %s"
+  "command.oldstories.class.unknown": "Classe desconhecida: %s",
+  "message.oldstories.area.protected": "Área protegida: você não pode mexer aqui",
+  "message.oldstories.area.enter": "Entrando em %s",
+  "message.oldstories.area.leave": "Saindo de %s",
+  "command.oldstories.area.created": "Área %s criada em %s",
+  "command.oldstories.area.none": "Nenhuma área protegida. Crie com /oldstories area create",
+  "command.oldstories.area.entry": "%s (%s): de %s até %s",
+  "command.oldstories.area.here": "Você está em: %s",
+  "command.oldstories.area.outside": "Você não está em nenhuma área protegida",
+  "command.oldstories.area.not_found": "Área não encontrada: %s",
+  "command.oldstories.area.removed": "Área %s removida"
 }

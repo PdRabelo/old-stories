@@ -114,8 +114,8 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | M5 ✅ | **NPCs e diálogo** | NPCs fixos com árvore de diálogo, condições e ações |
 | M6 ✅ | **Economia** | Moeda e loja de mercador funcionando |
 | M7 ✅ | **Quests** | Matar, coletar e falar; recompensas; cadeia de quests |
-| M8 🧪 | **Elementalista** | Quest de evolução, água, terra, combo lamaçal e tremor |
-| M9 | **Vila** | Vila construída, área protegida, tudo integrado e testado em multiplayer |
+| M8 ✅ | **Elementalista** | Quest de evolução, água, terra, combo lamaçal e tremor |
+| M9 🧪 | **Vila** | Vila construída, área protegida, tudo integrado e testado em multiplayer |
 
 ✅ concluído · 🧪 implementado, em teste
 
@@ -328,3 +328,36 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
   - Os espíritos são NPCs: coloque com `/oldstories npc spawn oldstories:water_spirit` e `oldstories:earth_spirit` onde ficarem os santuários.
 - **Comando:** `/oldstories class set <classe>` (GM) para testar sem fazer a quest.
 - **Estrutura:** `skill/mage/*` e o enum `PlayerClass` saíram; entraram `SkillDefinition`, `SkillEffects`, `ClassDefinition`, o pacote `magic/` (elementos, lamaçal, tremor, block displays) e o efeito `effect/WetEffect`. O projétil virou `SpellProjectile`.
+
+### M9: Vila
+- **Áreas protegidas** em `<mundo>/oldstories/protected_areas/<id>.json` (como as zonas de spawn): `name`, `dimension`, `from`, `to`.
+  - Dentro delas, quem não é **GM no criativo** não quebra nem coloca blocos, não usa item em bloco (balde, isqueiro, enxada, pá, machado...), não pisoteia plantação e não mexe em molduras, quadros e suportes de armadura. Endermen também não pegam nem colocam blocos ali.
+  - Portas, baús, botões, NPCs e lojas continuam funcionando.
+  - Explosões não destroem blocos dentro da área (fora dela, sim).
+  - Ao entrar e sair aparece o nome da área na barra de ação.
+  - GM no **sobrevivência** é tratado como jogador comum: é assim que se testa a proteção.
+- **Comandos (GM):** `/oldstories area create <id> <raio>` (quadrado em volta de você, do fundo ao topo do mundo), `area box <id> <de> <até>`, `area list` (diz também em qual área você está) e `area remove <id>`. Troque o `name` no JSON e use `/reload`.
+
+#### Montando a vila (roteiro)
+1. Construa a vila no criativo, num lugar plano do mapa de teste.
+2. No centro dela: `/oldstories area create vila <raio>` e troque o `name` no JSON (ex.: "Vila de Pedravale"), depois `/reload`.
+3. `/setworldspawn` dentro da vila, para jogadores novos e mortos voltarem para lá.
+4. NPCs (`/oldstories npc spawn <npc>`): Aldric (`oldstories:guard_captain`) perto da entrada, Lysa (`oldstories:merchant`) na praça, Thalion (`oldstories:arcane_master`) numa torre ou casa.
+5. Santuários fora da vila, mas perto: Nerea (`oldstories:water_spirit`) junto de água e Gorm (`oldstories:earth_spirit`) numa caverna ou pedreira.
+6. Acampamento dos saqueadores a leste (como diz o Aldric), fora da área protegida: uma zona sincronizada com capitão, saqueadores e arqueiros (ver `acampamento.json` do M3/M4).
+7. Opcional: uma zona de saqueadores soltos no caminho, em modo individual, para quem só quer caçar.
+
+#### Teste em multiplayer (checklist)
+Rodar o servidor dedicado (`runServer`) e entrar com dois clientes (ver README).
+- [ ] Os dois entram, veem a HUD própria e a placa de vida dos mobs.
+- [ ] Um jogador no modo de combate: o outro vê as mãos vazias (e as partículas, se for Elementalista).
+- [ ] Os dois atacam o mesmo mob: XP, moedas e o abate da quest vão para quem causou mais dano (regra atual; divisão em grupo fica para depois).
+- [ ] Números de dano aparecem só para quem causou ou levou o dano.
+- [ ] Dois jogadores conversando com NPCs diferentes ao mesmo tempo, e com o mesmo NPC.
+- [ ] Dois jogadores na loja ao mesmo tempo; um vende tudo e o outro compra: moedas e itens corretos para cada um.
+- [ ] Quests são por jogador: um aceita, o outro não vê no diário; os dois podem fazer a mesma cadeia.
+- [ ] Acampamento sincronizado com dois jogadores: respawn só depois do grupo inteiro cair; reset quando os dois vão embora.
+- [ ] Tremor e lamaçal de um jogador aparecem para o outro; o lamaçal não deixa o outro jogador lento.
+- [ ] Área protegida: jogador comum não quebra nem coloca; GM no criativo consegue; mensagens de entrar e sair.
+- [ ] Sair e entrar de novo: nível, moedas, quests, flags e classe continuam; recargas e escudo zeram.
+- [ ] Morrer: volta no spawn da vila com tudo mantido, e conversa/loja abertas são fechadas.

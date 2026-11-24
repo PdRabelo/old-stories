@@ -46,7 +46,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /oldstories zone create <id> <raio> <mob> <máximo>   cria uma zona centrada em você
  *   /oldstories zone list                                lista as zonas
  *   /oldstories zone remove <id>                         apaga a zona e os mobs dela
- * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}. Quests: ver {@link QuestCommands}.
+ * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}. Quests: ver {@link QuestCommands}. Áreas protegidas: ver {@link AreaCommands}.
  * Para recarregar os JSONs (mobs, zonas, NPCs, diálogos, lojas, quests, skills, classes): /reload
  */
 public final class OldStoriesCommands {
@@ -93,7 +93,8 @@ public final class OldStoriesCommands {
                 .then(NpcCommands.flag())
                 .then(EconomyCommands.coins())
                 .then(EconomyCommands.shop())
-                .then(QuestCommands.quest()));
+                .then(QuestCommands.quest())
+                .then(AreaCommands.area()));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> zoneCommands() {

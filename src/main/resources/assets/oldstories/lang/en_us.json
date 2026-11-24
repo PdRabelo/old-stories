@@ -104,5 +104,15 @@
   "command.oldstories.quest.unknown": "Unknown quest: %s",
   "effect.oldstories.wet": "Wet",
   "message.oldstories.class_changed": "You are now a %s!",
-  "command.oldstories.class.unknown": "Unknown class: %s"
+  "command.oldstories.class.unknown": "Unknown class: %s",
+  "message.oldstories.area.protected": "Protected area: you cannot change anything here",
+  "message.oldstories.area.enter": "Entering %s",
+  "message.oldstories.area.leave": "Leaving %s",
+  "command.oldstories.area.created": "Area %s created at %s",
+  "command.oldstories.area.none": "No protected areas. Create one with /oldstories area create",
+  "command.oldstories.area.entry": "%s (%s): from %s to %s",
+  "command.oldstories.area.here": "You are in: %s",
+  "command.oldstories.area.outside": "You are not in a protected area",
+  "command.oldstories.area.not_found": "Area not found: %s",
+  "command.oldstories.area.removed": "Area %s removed"
 }

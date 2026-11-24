@@ -9,6 +9,7 @@ import com.oldstories.quest.QuestManager;
 import com.oldstories.shop.ItemValues;
 import com.oldstories.shop.ShopManager;
 import com.oldstories.skill.Skills;
+import com.oldstories.zone.ProtectedAreaManager;
 import com.oldstories.zone.SpawnZoneManager;
 
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -33,7 +34,10 @@ public final class DataReloadEvents {
         event.addListener(Skills.SKILLS.loader());
         event.addListener(ClassDefinition.CLASSES.loader());
         event.addListener(MudCombo.CONFIG.loader());
-        // Zonas ficam na pasta do mundo, não em datapack; o /reload só pede para relê-las.
-        event.addListener((ResourceManagerReloadListener) resourceManager -> SpawnZoneManager.requestReload());
+        // Zonas e áreas protegidas ficam na pasta do mundo, não em datapack; o /reload só pede para relê-las.
+        event.addListener((ResourceManagerReloadListener) resourceManager -> {
+            SpawnZoneManager.requestReload();
+            ProtectedAreaManager.requestReload();
+        });
     }
 }

@@ -117,5 +117,6 @@
   "command.oldstories.region.not_found": "Região não encontrada: %s",
   "command.oldstories.region.removed": "Região %s removida",
   "command.oldstories.region.unknown_type": "Tipo de região desconhecido: %s",
-  "command.oldstories.region.members": "Moradores de %s: %s"
+  "command.oldstories.region.members": "Moradores de %s: %s",
+  "message.oldstories.dialogue.unavailable": "Isso não é mais possível agora"
 }

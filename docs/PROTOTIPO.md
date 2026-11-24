@@ -372,3 +372,10 @@ Rodar o servidor dedicado (`runServer`) e entrar com dois clientes (ver README).
 - **Proteção refeita como regiões:** no teste, a área "1" foi carregada e o jogador estava dentro dela, sem erros no log, mas quebrar no sobrevivência funcionou. A causa não ficou clara pelo código. Na versão nova o mapa todo é protegido por padrão, o começo da quebra também é barrado e a mensagem vermelha aparece sempre que algo é bloqueado. `/oldstories region here` mostra o que vale onde você está.
 - As áreas antigas (`protected_areas/`) não são mais lidas: recrie como região.
 - **Quebrar parecia funcionar e o bloco voltava:** o cliente não conhece as regras e "previa" a quebra. Agora o jogador fica no modo aventura onde não pode construir (o próprio jogo impede no cliente) e no sobrevivência nos lotes onde é morador.
+
+### Revisão completa (pós-M9)
+- **Entrega que falhava mostrava texto de sucesso:** se a quest deixava de estar pronta com o diálogo aberto (ex.: o jogador jogava o couro fora), a entrega falhava, mas o NPC agradecia e seguia para a próxima etapa.
+  - **No motor de diálogo:** cada ação diz se pode acontecer agora (`start_quest` só se a quest estiver disponível, `complete_quest` só se estiver pronta). Antes de aplicar, todas as ações da opção são conferidas; se alguma não puder, nada é aplicado, aparece "Isso não é mais possível agora" e o mesmo nó é mostrado de novo. Vale para qualquer diálogo futuro.
+  - **Nos JSONs:** as opções de entrega do Aldric e do Thalion têm a condição `quest_state` `ready`, então somem quando a quest não está pronta.
+- **Compilação:** o código commitado compila sem avisos (com `-Xlint:all`).
+- **Pendente, conhecido:** molduras, quadros e suportes de armadura ainda podem ser destruídos por magia, flechas de mobs e explosões no mundo protegido.

@@ -14,6 +14,8 @@ import com.oldstories.network.OpenDialoguePayload;
 import com.oldstories.npc.NpcDefinition;
 import com.oldstories.quest.QuestManager;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -110,7 +112,12 @@ public final class DialogueManager {
         }
         Dialogue.Option option = node.options().get(optionIndex);
         // As condições podem ter mudado desde que a lista foi mostrada: confere de novo.
-        if (!DialogueCondition.all(option.conditions(), player)) {
+        // E todas as ações precisam poder acontecer (ex.: a quest ainda está pronta para entregar);
+        // senão nada é aplicado e o mesmo nó é mostrado de novo, já sem as opções que deixaram de valer.
+        if (!DialogueCondition.all(option.conditions(), player)
+                || !option.actions().stream().allMatch(action -> action.canApply(player))) {
+            player.displayClientMessage(Component.translatable("message.oldstories.dialogue.unavailable")
+                    .withStyle(ChatFormatting.RED), true);
             show(player, npc, session.dialogueId(), dialogue, session.nodeId());
             return;
         }

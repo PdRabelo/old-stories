@@ -13,4 +13,13 @@ public interface DialogueAction {
     String type();
 
     void apply(ServerPlayer player, NpcEntity npc);
+
+    /**
+     * A ação pode acontecer agora? Conferido para todas as ações da opção antes de aplicar qualquer uma:
+     * se alguma não puder (ex.: entregar uma quest que deixou de estar pronta), nada é aplicado e a
+     * conversa não avança.
+     */
+    default boolean canApply(ServerPlayer player) {
+        return true;
+    }
 }

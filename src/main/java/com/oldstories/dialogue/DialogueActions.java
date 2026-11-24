@@ -147,6 +147,11 @@ public final class DialogueActions {
         }
 
         @Override
+        public boolean canApply(ServerPlayer player) {
+            return QuestManager.isAvailable(player, quest);
+        }
+
+        @Override
         public void apply(ServerPlayer player, NpcEntity npc) {
             QuestManager.start(player, quest, false);
         }
@@ -160,6 +165,11 @@ public final class DialogueActions {
         @Override
         public String type() {
             return "complete_quest";
+        }
+
+        @Override
+        public boolean canApply(ServerPlayer player) {
+            return QuestManager.state(player, quest) == QuestManager.State.READY;
         }
 
         @Override

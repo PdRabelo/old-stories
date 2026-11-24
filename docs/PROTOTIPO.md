@@ -330,21 +330,24 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Estrutura:** `skill/mage/*` e o enum `PlayerClass` saíram; entraram `SkillDefinition`, `SkillEffects`, `ClassDefinition`, o pacote `magic/` (elementos, lamaçal, tremor, block displays) e o efeito `effect/WetEffect`. O projétil virou `SpellProjectile`.
 
 ### M9: Vila
-- **Áreas protegidas** em `<mundo>/oldstories/protected_areas/<id>.json` (como as zonas de spawn): `name`, `dimension`, `from`, `to`.
-  - Dentro delas, quem não é **GM no criativo** não quebra nem coloca blocos, não usa item em bloco (balde, isqueiro, enxada, pá, machado...), não pisoteia plantação e não mexe em molduras, quadros e suportes de armadura. Endermen também não pegam nem colocam blocos ali.
-  - Portas, baús, botões, NPCs e lojas continuam funcionando.
-  - Explosões não destroem blocos dentro da área (fora dela, sim).
-  - Ao entrar e sair aparece o nome da área na barra de ação.
-  - GM no **sobrevivência** é tratado como jogador comum: é assim que se testa a proteção.
-- **Comandos (GM):** `/oldstories area create <id> <raio>` (quadrado em volta de você, do fundo ao topo do mundo), `area box <id> <de> <até>`, `area list` (diz também em qual área você está) e `area remove <id>`. Troque o `name` no JSON e use `/reload`.
+- **O mapa inteiro é indestrutível.** Quem não é **GM no criativo** não quebra nem coloca blocos (nem começa a quebrar), não usa item em bloco (balde, isqueiro, enxada, pá, machado...), não pisoteia plantação e não mexe em molduras, quadros e suportes de armadura. Explosões e endermen também não mexem no mapa. Portas, baús, botões, NPCs e lojas continuam funcionando. GM no **sobrevivência** é tratado como jogador comum: é assim que se testa.
+- **Regiões** dividem o mapa e mudam as regras de cada pedaço. Ficam em `<mundo>/oldstories/regions/<id>.json`: `name`, `type`, `dimension`, `from`, `to` e, opcionalmente, `build` e `mob_spawns` para sobrescrever o tipo.
+- **Tipos de região** em `data/oldstories/oldstories/region_type/<id>.json`, com as regras padrão:
+  - `oldstories:wild`: vale fora de qualquer região. Indestrutível, com mobs.
+  - `oldstories:city`: indestrutível e **sem mobs** (as zonas de spawn não criam mobs dentro dela, mesmo se encostarem).
+  - Tipos futuros (vila ameaçada, lote de construção) são só mais um arquivo, por exemplo `{ "build": true }`.
+- Regiões podem ficar uma dentro da outra: vale a menor (um lote dentro de uma cidade).
+- Ao entrar e sair de uma região, aparece o nome dela na barra de ação.
+- **Comandos (GM):** `/oldstories region create <id> <raio> <tipo>` (quadrado em volta de você, do fundo ao topo do mundo), `region box <id> <de> <até> <tipo>`, `region list`, `region remove <id>` e **`region here`** (diagnóstico: região, se pode construir, se nascem mobs e se você ignora a proteção). Troque o `name` no JSON e use `/reload`.
+- **Recomendado no mundo de teste:** `/gamerule mobGriefing false` e `/gamerule doFireTick false` (fogo espalhando também queimaria o mapa).
 
 #### Montando a vila (roteiro)
 1. Construa a vila no criativo, num lugar plano do mapa de teste.
-2. No centro dela: `/oldstories area create vila <raio>` e troque o `name` no JSON (ex.: "Vila de Pedravale"), depois `/reload`.
+2. No centro dela: `/oldstories region create vila <raio> oldstories:city` e troque o `name` no JSON (ex.: "Vila de Pedravale"), depois `/reload`.
 3. `/setworldspawn` dentro da vila, para jogadores novos e mortos voltarem para lá.
 4. NPCs (`/oldstories npc spawn <npc>`): Aldric (`oldstories:guard_captain`) perto da entrada, Lysa (`oldstories:merchant`) na praça, Thalion (`oldstories:arcane_master`) numa torre ou casa.
 5. Santuários fora da vila, mas perto: Nerea (`oldstories:water_spirit`) junto de água e Gorm (`oldstories:earth_spirit`) numa caverna ou pedreira.
-6. Acampamento dos saqueadores a leste (como diz o Aldric), fora da área protegida: uma zona sincronizada com capitão, saqueadores e arqueiros (ver `acampamento.json` do M3/M4).
+6. Acampamento dos saqueadores a leste (como diz o Aldric), fora da cidade: uma zona sincronizada com capitão, saqueadores e arqueiros (ver `acampamento.json` do M3/M4).
 7. Opcional: uma zona de saqueadores soltos no caminho, em modo individual, para quem só quer caçar.
 
 #### Teste em multiplayer (checklist)
@@ -358,6 +361,10 @@ Rodar o servidor dedicado (`runServer`) e entrar com dois clientes (ver README).
 - [ ] Quests são por jogador: um aceita, o outro não vê no diário; os dois podem fazer a mesma cadeia.
 - [ ] Acampamento sincronizado com dois jogadores: respawn só depois do grupo inteiro cair; reset quando os dois vão embora.
 - [ ] Tremor e lamaçal de um jogador aparecem para o outro; o lamaçal não deixa o outro jogador lento.
-- [ ] Área protegida: jogador comum não quebra nem coloca; GM no criativo consegue; mensagens de entrar e sair.
+- [ ] Mundo protegido: jogador comum não quebra nem coloca em lugar nenhum; GM no criativo consegue; mensagens de entrar e sair da vila; nenhum mob nasce dentro da vila.
 - [ ] Sair e entrar de novo: nível, moedas, quests, flags e classe continuam; recargas e escudo zeram.
 - [ ] Morrer: volta no spawn da vila com tudo mantido, e conversa/loja abertas são fechadas.
+
+### Ajustes após o teste do M9
+- **Proteção refeita como regiões:** no teste, a área "1" foi carregada e o jogador estava dentro dela, sem erros no log, mas quebrar no sobrevivência funcionou. A causa não ficou clara pelo código. Na versão nova o mapa todo é protegido por padrão, o começo da quebra também é barrado e a mensagem vermelha aparece sempre que algo é bloqueado. `/oldstories region here` mostra o que vale onde você está.
+- As áreas antigas (`protected_areas/`) não são mais lidas: recrie como região.

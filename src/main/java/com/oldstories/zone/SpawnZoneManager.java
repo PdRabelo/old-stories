@@ -300,6 +300,10 @@ public final class SpawnZoneManager {
                 continue;
             }
             BlockPos pos = new BlockPos(x, y, z);
+            // Cidades (e outras regiões sem mobs) nunca recebem mobs, mesmo se uma zona encostar nelas.
+            if (!RegionManager.allowsMobSpawns(level, pos)) {
+                continue;
+            }
             RpgMob mob = spawn(level, entry.mob(), definition, pos, zone.territory(), zone.leashRange());
             if (mob != null) {
                 runtime.alive.put(mob, entry.mob());

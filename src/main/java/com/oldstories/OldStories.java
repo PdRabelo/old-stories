@@ -19,7 +19,7 @@ import com.oldstories.registry.ModAttachments;
 import com.oldstories.registry.ModEffects;
 import com.oldstories.registry.ModEntities;
 import com.oldstories.skill.SkillEvents;
-import com.oldstories.zone.ProtectionEvents;
+import com.oldstories.zone.RegionEvents;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -53,7 +53,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(DialogueEvents.class);
         NeoForge.EVENT_BUS.register(QuestEvents.class);
         NeoForge.EVENT_BUS.register(MagicEvents.class);
-        NeoForge.EVENT_BUS.register(ProtectionEvents.class);
+        NeoForge.EVENT_BUS.register(RegionEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
 

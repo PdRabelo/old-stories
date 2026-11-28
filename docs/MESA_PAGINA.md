@@ -9,13 +9,17 @@ O dia a dia é um comando só, de qualquer pasta:
 
 ```
 mesa run            # página + olho de região + servidor do Minecraft, e abre o navegador
-mesa run --cliente  # ... e o cliente do Minecraft
+mesa run client     # derruba tudo o que estiver ligado e sobe de novo, com o cliente do Minecraft
 ```
 
-Cada coisa abre na sua janela; o que já está ligado não sobe de novo, **menos o servidor velho**: o Minecraft só
+**`mesa run client` recomeça do zero:** derruba outros `mesa run`, o servidor, o cliente, os Gradle do
+`runServer`/`runClient` deste repositório (também os abertos na mão) e a página; `--manter` não derruba nada. O
+servidor é desligado salvando o mundo: o mesa cria `run-server/mesa.parar`, e o mod, só em desenvolvimento, para
+como no `/stop` (`dev/MesaStopEvents.java`). Se não obedecer em 60 s, é encerrado à força.
+
+Cada coisa abre na sua janela; sem o cliente, o que já está ligado não sobe de novo, **menos o servidor velho**: o Minecraft só
 lê itens, blocos e Java ao subir. Se o mod mudou depois que ele subiu, o comando avisa, espera você pará-lo
-(`/stop` no jogo) e sobe um novo (`--manter` segue com o velho). Com `--cliente`, o cliente abre depois que o
-servidor está no ar. Antes de subir o servidor, instala o pacote
+(`/stop` no jogo) e sobe um novo (`--manter` segue com o velho). O cliente abre depois que o servidor está no ar. Antes de subir o servidor, instala o pacote
 pendente do último `construir` e, sem o olho de região, monta o terreno. Outras opções: `--sem-servidor`,
 `--sem-navegador`, `--olho` (abre também o olho puro, que é só de olhar: as ferramentas ficam na aba da mesa),
 `--seco` (só mostra o que faria). O `mesa` é o `mesa.cmd` da raiz do repositório e aceita

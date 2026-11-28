@@ -6,7 +6,10 @@
 4. o servidor do Minecraft (`gradlew runServer`), e o cliente com --cliente;
 5. abre a página no navegador. O olho puro (/regiao/index.html) é só de olhar, sem ferramentas: abre com --olho.
 
-O que já está ligado não sobe de novo, menos o servidor velho: o Minecraft só lê itens, blocos e Java ao subir. Se o
+`mesa run client` (ou --cliente) recomeça do zero: derruba antes a página, o servidor, o cliente e os Gradle que
+estiverem ligados (parar.py) e sobe tudo de novo. Com --manter, não derruba nada.
+
+Sem o cliente, o que já está ligado não sobe de novo, menos o servidor velho: o Minecraft só lê itens, blocos e Java ao subir. Se o
 mod mudou depois que ele subiu (o session.lock do save guarda a hora), o comando espera ele parar e sobe um novo
 (--manter segue com o velho). Com --cliente, o cliente só compila depois que o servidor está no ar: dois Gradle
 ao mesmo tempo escreveriam na mesma pasta build/.
@@ -70,14 +73,28 @@ def _esperar_porta(porta: int, segundos: int = 30) -> bool:
 
 
 def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
+    from . import parar
     from .construir import PENDENTE
     mesa = [sys.executable, "-m", "mesa", "--vitrine", vitrine_arg]
     regiao = WORLDGEN / "out" / "terreno" / "regiao" / "info.json"
     porta_mc = porta_do_servidor()
-    mc_ligado = ligado() or porta_ocupada(porta_mc)
 
     def passo(texto: str) -> None:
         print(("[seco] " if a.seco else "") + texto, flush=True)
+
+    reset = a.cliente and not a.manter
+    if reset and not parar.derrubar(REPO, passo, a.seco, com_servidor=not a.sem_servidor):
+        return 1
+    mc_ligado = ligado() or porta_ocupada(porta_mc)
+    pagina_no_ar = porta_ocupada(a.porta)
+    if reset:
+        if a.seco:                                   # nada caiu de verdade: o resto conta como derrubado
+            mc_ligado, pagina_no_ar = mc_ligado and a.sem_servidor, False
+        elif mc_ligado and not a.sem_servidor:
+            print(f"a porta {porta_mc} continua ocupada por algo que não é o servidor deste repositório")
+            return 1
+        else:
+            (REPO / "run-server" / parar.PEDIDO).unlink(missing_ok=True)
 
     lock = save / "session.lock"
     if mc_ligado and not a.sem_servidor and lock.exists():
@@ -112,7 +129,7 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
             if not a.seco and subprocess.call(mesa + ["instalar"], cwd=WORLDGEN) != 0:
                 return 1
 
-    if porta_ocupada(a.porta):
+    if pagina_no_ar:
         passo(f"a página já está no ar (porta {a.porta})")
     else:
         passo(f"subindo a página na porta {a.porta}")

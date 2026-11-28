@@ -1,8 +1,8 @@
 """mesa: linha de comando do projeto Mesa. Rodar de dentro de worldgen/ (ou `mesa <comando>` de qualquer pasta,
 com o mesa.cmd da raiz no PATH):
 
-  python -m mesa run                sobe tudo: página, olho de região e servidor do Minecraft (--cliente,
-                                    --olho, --manter, --sem-servidor, --sem-navegador, --seco)
+  python -m mesa run client         derruba o que estiver ligado e sobe tudo de novo, com o cliente
+  python -m mesa run                sobe tudo: página, olho de região e servidor do Minecraft (--olho, --manter, --sem-servidor, --sem-navegador, --seco)
   python -m mesa validar            checa os dados da vitrine
   python -m mesa resumo             lugares, construções e ocupantes, com as ligações
   python -m mesa mundo              onde fica o save da vitrine e em que pé ele está
@@ -342,6 +342,7 @@ def _serve(a, v: Vitrine) -> int:
 
 def _run(a, v: Vitrine) -> int:
     from .run import rodar
+    a.cliente = a.cliente or a.o_que is not None
     from .terreno.pacote import save_da_vitrine
     save = save_da_vitrine(v)
     return rodar(a, a.vitrine, save, lambda: _servidor_ligado(save))
@@ -641,7 +642,9 @@ def main(argv=None) -> int:
     p.add_argument("--esperar", action="store_true", help="espera o servidor parar")
     p = sub.add_parser("run", help="sobe tudo: página, olho de região e servidor do Minecraft")
     p.add_argument("--porta", type=int, default=8766)
-    p.add_argument("--cliente", action="store_true", help="abre também o cliente do Minecraft (runClient)")
+    p.add_argument("o_que", nargs="?", choices=["client", "cliente"], help="o mesmo que --cliente")
+    p.add_argument("--cliente", action="store_true",
+                   help="derruba o que estiver ligado e sobe tudo de novo, com o cliente do Minecraft")
     p.add_argument("--olho", action="store_true", help="abre também a aba do olho puro (só olhar)")
     p.add_argument("--manter", action="store_true", help="segue com o servidor no ar mesmo se o mod mudou depois")
     p.add_argument("--sem-servidor", action="store_true", help="não sobe o servidor do Minecraft")

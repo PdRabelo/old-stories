@@ -27,6 +27,7 @@ import com.oldstories.registry.ModItems;
 import com.oldstories.registry.ModPosters;
 import com.oldstories.poster.PosterEvents;
 import com.oldstories.contract.ContractEvents;
+import com.oldstories.dev.MesaStopEvents;
 import com.oldstories.skill.SkillEvents;
 import com.oldstories.worldgen.WorldgenEvents;
 import com.oldstories.worldgen.WorldgenRegistries;
@@ -77,6 +78,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(HarvestEvents.class);
         NeoForge.EVENT_BUS.register(PosterEvents.class);
         NeoForge.EVENT_BUS.register(ContractEvents.class);
+        NeoForge.EVENT_BUS.register(MesaStopEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
         NeoForge.EVENT_BUS.register(WorldgenEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);

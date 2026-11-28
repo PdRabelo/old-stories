@@ -42,3 +42,12 @@ repo/
 ### Old Stories ###
 run-server/
 run-data/
+
+### Art (gerado) ###
+art/export/sprites/
+art/forge/out/
+
+### Worldgen (ferramenta Python) ###
+__pycache__/
+.pytest_cache/
+logs/

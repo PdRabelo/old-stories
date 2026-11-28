@@ -205,7 +205,8 @@ def planalto(h, g, item, ctx):
     if topo_abs is not None:
         alt = float(topo_abs) - float(np.median(h[sl]))
     e = dist_poligono(sub, p, alcance)
-    e = e + 12.0 * fbm(X, Z, s, 90, 3) + 3.0 * fbm(X, Z, s + 1, 22, 2)
+    rec = float(item.get("recorte", 1.0))
+    e = e + rec * (12.0 * fbm(X, Z, s, 90, 3) + 3.0 * fbm(X, Z, s + 1, 22, 2))
     if penhasco:
         if alt > 18 and item.get("patamar", True):
             # dois degraus: o de baixo um pouco para fora, o de cima para dentro (patamar de 6-14 blocos)
@@ -239,10 +240,16 @@ def serra(h, g, item, ctx):
     s = ctx.semente(item)
     from .campo import suavizar_linha
     linha = suavizar_linha(p, 8.0)
+    # só a faixa da serra (fora dela o corpo é 0): na vitrine inteira isto era ~2/3 do tempo do relevo
+    alc = lg * 1.3 + 2 * g.passo
+    sl = g.janela(linha[:, 0].min() - alc, linha[:, 1].min() - alc, linha[:, 0].max() + alc, linha[:, 1].max() + alc)
+    if sl is None:
+        return h
+    hg, g = h, Grade(g.xs[sl[1]], g.zs[sl[0]])
     d, _ = dist_linha(g, linha, lg * 1.3)
     ok = np.isfinite(d)
     if not ok.any():
-        return h
+        return hg
     X, Z = g.malha()
     # a largura também varia ao longo da serra
     lw = lg * (1.0 + 0.25 * fbm(X, Z, s + 5, lg * 2, 2))
@@ -250,8 +257,14 @@ def serra(h, g, item, ctx):
     corpo = suave(1.0 - t) ** 1.4
     crista = ridged(X, Z, s, 170, 4)
     picos = 0.55 + 0.45 * crista + 0.12 * fbm(X, Z, s + 1, 60, 3)
-    h += alt * corpo * picos
-    return h
+    if item.get("dentro"):
+        # recorte: a serra só sobe dentro do contorno (borda de `borda_dentro` blocos): os picos nascem do alto de
+        # um paredão sem levantar o que está na frente dele
+        bd = float(item.get("borda_dentro", 8))
+        e = dist_poligono(g, item["dentro"], bd + 4)
+        corpo = corpo * suave((np.where(np.isfinite(e), e, -bd - 4) + 0.6 * bd) / bd)
+    hg[sl] += alt * corpo * picos
+    return hg
 
 
 def _ruido_angular(ang, d, s, escala, comp, radial=0.18):
@@ -311,7 +324,7 @@ def vulcao(h, g, item, ctx):
     if sul > 0:
         r1 = _ruido_angular(ang, d, s + 4, R * 0.45, 26.0)
         r2 = _ruido_angular(ang, d, s + 5, R * 0.45, 9.0)
-        amp = sul * H * 0.2 * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) ** 0.6
+        amp = sul * H * 0.2 * (0.3 + 0.7 * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) ** 0.6) * (t > 0)
         v = v - amp * (r1 ** 1.6) - 0.3 * amp * (r2 ** 1.6)
     # cratera: lábio na borda, tigela por dentro, fundo plano
     dentro = d < rcv
@@ -329,8 +342,10 @@ def vulcao(h, g, item, ctx):
         cc = np.where(boca, base_c + pa * 0.72, cc)
         v = np.maximum(v, cc)
     # máximo suave com o chão de antes (a saia some no terreno em volta); a cratera manda
-    kk = 5.0
+    # (o arredondamento some na beira da saia, e fora dela o chão fica como estava)
+    kk = 5.0 * (1 - t) + 1e-6
     sm = 0.5 * (v + hw + np.sqrt((v - hw) ** 2 + kk * kk))
+    sm = hw + (sm - hw) * (1 - suave((t - 0.88) / 0.12))
     h[sl] = np.where(d < rcv * 1.05, v, sm)
     if g.passo <= 1.5:
         item["_cratera"] = (cx, cz, rc, fundo)
@@ -494,6 +509,19 @@ FUNCOES = {"base": base, "colina": colina, "vale": vale, "planalto": planalto, "
            "vulcao": vulcao, "camara": lambda h, g, item, ctx: h, "nivelar": nivelar, "deslocar": deslocar, "estrada": estrada}
 
 
+def ponto_do_rotulo(it) -> tuple[float, float] | None:
+    """Onde o nome de um item de terreno vai no mapa e no olho de região (None = sem rótulo). Todo pincel passa por
+    aqui: item com `pontos` (a média; na serra, o ponto do meio da crista) ou com `centro` (a câmara)."""
+    if it.get("pincel") in ("base", "mar", "rugosidade"):
+        return None
+    pts = it.get("pontos") or ([it["centro"]] if it.get("centro") is not None else None)
+    if not pts:
+        return None
+    p = np.asarray(pts, dtype=float)
+    c = p[len(p) // 2] if it["pincel"] == "serra" else p.mean(axis=0)
+    return float(c[0]), float(c[1])
+
+
 def checar(itens) -> list[str]:
     erros = []
     bases = 0
@@ -527,6 +555,17 @@ def checar(itens) -> list[str]:
     elif itens and itens[0].get("pincel") != "base":
         erros.append("terreno: o pincel 'base' vem primeiro")
     return erros
+
+
+FOLGA_RECORTE = 96   # blocos: o que agulhas (mediana do pé), suavizar (média) e estrada (perfil) olham em volta
+
+
+def relevo_recorte(x0: int, z0: int, w: int, d: int, itens, ctx: Contexto, folga: int = FOLGA_RECORTE) -> np.ndarray:
+    """O relevo de um recorte, igual ao da vitrine inteira: calcula com `folga` em volta e recorta (os pincéis que
+    olham a vizinhança veem o mesmo chão). Estrada mais longa que a folga ainda pode diferir um pouco."""
+    g = Grade.blocos(x0 - folga, z0 - folga, w + 2 * folga, d + 2 * folga)
+    h = relevo(g, [dict(i) for i in itens], ctx)
+    return h[folga:folga + d, folga:folga + w]
 
 
 def relevo(g: Grade, itens, ctx: Contexto) -> np.ndarray:

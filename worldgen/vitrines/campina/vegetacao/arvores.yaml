@@ -142,7 +142,7 @@ bosques:
     densidade: 0.8
   # O bosque do pé da serra, ao norte da campina.
   - id: bosque_da_serra
-    pontos: [[520, 170], [760, 150], [1000, 180], [1120, 260], [900, 300], [640, 290]]
+    pontos: [[600, 300], [760, 330], [1000, 320], [1140, 300], [1150, 460], [900, 490], [620, 470]]  # 2026-11-28: nos patamares, não nos picos
     especies: [[betula, 3], [carvalho_jovem, 1], [carvalho, 1]]
     espaco: 7
     densidade: 0.75

@@ -2,7 +2,8 @@
 desenha, em segundos, a vista de cima (sombreado + curvas de nível) e uma vista oblíqua em voxels, com as
 câmaras (o vão) escavadas. Não tem água, árvores nem obras: mostra a forma do chão e a pele aproximada.
 
-    python -m mesa.terreno.previa campina x0 z0 largura profundidade [--de sul|norte|leste|oeste] [--nome N]
+    python -m mesa relevo previa <x0 z0 largura profundidade | id> [--de sul|leste|norte|oeste|todos] [--k 0.35]
+    (ou python -m mesa.terreno.previa campina ..., os mesmos argumentos)
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from .campo import Grade, fbm
 
@@ -87,11 +88,6 @@ def _filtro_altura(a, y, X, Z, semente):
     return ok
 
 
-def _girar(arr, de):
-    """Gira [z, x] para que a câmera olhe do lado `de` (a frente da imagem fica embaixo)."""
-    return {"sul": arr, "norte": arr[::-1, ::-1], "leste": np.rot90(arr, 1), "oeste": np.rot90(arr, -1)}[de]
-
-
 def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2):
     """Vista oblíqua em voxels, fatia por fatia de trás para a frente (pintor ao contrário: a da frente primeiro,
     só pinta onde ainda está vazio). As câmaras viram ar de verdade."""
@@ -145,14 +141,12 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2):
         c = np.where(superf[..., None], base, rocha)
         luz = np.where(topo_, 1.0, np.where(frente, 0.74, 0.6))
         luz = luz * np.where(s & ~esq, 1.08, 1.0) * np.where(s & ~dirt, 0.86, 1.0)
-        # dentro do vão (teto e piso das câmaras abaixo da superfície): sombra
-        fundo_ = (Y[:, None] < hi[z][None, :] - 2)
-        luz = np.where(fundo_ & (topo_ | frente), luz * 0.55, luz)
+        # dentro do vão (piso da câmara abaixo da superfície da coluna; parede cuja frente é ar escavado): sombra
+        hi_frente = hi[z + 1] if z + 1 < nz else np.full(nx, -10**6)
+        vao = (topo_ & (Y[:, None] < hi[z][None, :] - 2)) | (frente & (Y[:, None] < hi_frente[None, :] - 1))
+        luz = np.where(vao, luz * 0.5, luz)
         c = c * luz[..., None]
-        nevoa = 0.25 * (z / max(nz - 1, 1)) * 0  # sem névoa: perde a leitura da profundidade de cima
-        off = int(round((z) * k))
-        rows = slice(off, off + ny)
-        bloco_img = img[rows][::-1] if False else None
+        off = int(round(z * k))
         # y cresce para cima: linha da imagem = off + (ny - 1 - y)
         alvo = img[off:off + ny][::-1]
         mask = pintado[off:off + ny][::-1]
@@ -185,46 +179,136 @@ def de_cima(h, cor, escala=1):
     return out.resize((out.width * escala, out.height * escala), Image.NEAREST)
 
 
-def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.55):
+OUT = Path(__file__).resolve().parents[2] / "out" / "relevo"
+LADOS = ("sul", "leste", "norte", "oeste")
+MAX_LADO = 1024
+
+
+def caixa_de(v, alvo: str, margem: int = 48):
+    """(x0, z0, largura, profundidade) de um item de terreno (id em terreno/*.yaml) ou de uma marca da mesa."""
+    pts = None
+    for it in v.terreno:
+        if it.get("id") == alvo:
+            if it.get("pontos"):
+                pts = np.asarray(it["pontos"], float)
+                r = float(it.get("raio", 0)) if len(pts) == 1 else float(it.get("largura", 0)) / 2
+            else:
+                pts = np.asarray([it["centro"]], float)
+                r = max(float(x) for x in it["raio"]) if isinstance(it.get("raio"), list) else float(it.get("raio", 0))
+            break
+    if pts is None:
+        import json
+        arq = v.pasta / "marcas.json"
+        dados = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
+        for m in dados.get("marcas", dados if isinstance(dados, list) else []):
+            if m.get("id") == alvo and m.get("pontos"):
+                pts, r = np.asarray(m["pontos"], float), float(m.get("raio", 0))
+                break
+    if pts is None:
+        raise ValueError(f"'{alvo}' não é item de terreno nem marca da mesa")
+    x0, z0 = pts.min(axis=0) - r - margem
+    x1, z1 = pts.max(axis=0) + r + margem
+    return int(x0), int(z0), int(x1 - x0), int(z1 - z0)
+
+
+def _delta(h, antes):
+    """Imagem do delta de altura: vermelho sobe, azul desce, cinza não muda."""
+    dl = h - antes
+    a = np.clip(np.abs(dl) / 30.0, 0, 1)[..., None]
+    sobe = np.array([214, 60, 40]); desce = np.array([40, 90, 214]); nada = np.array([128, 128, 128])
+    cor = np.where((dl > 0)[..., None], nada + (sobe - nada) * a, nada + (desce - nada) * a)
+    cor[np.abs(dl) < 0.5] = nada
+    return Image.fromarray(cor.astype(np.uint8))
+
+
+def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pasta=None):
+    """Roda a prévia no recorte e grava em out/relevo/<nome>/: cima.png, obliqua_<lado>.png, delta.png (quando há
+    o que comparar) e previa.json. `sem` = ids de itens a tirar para o "antes" (padrão: os de `estado: proposta`).
+    Devolve o dicionário do previa.json."""
+    import json
     from .marcas import plano as fazer_plano
     from .montar import Contexto, _itens
-    from .relevo import relevo
+    from .relevo import relevo_recorte
+    w, d = min(int(w), MAX_LADO), min(int(d), MAX_LADO)
+    x0, z0 = int(x0), int(z0)
     t0 = time.time()
     terreno, _ = _itens(v, fazer_plano(v))
     ctx = Contexto(vitrine=v.id, nivel_do_mar=int(v.config["nivel_do_mar"]))
     g = Grade.blocos(x0, z0, w, d)
-    h = relevo(g, terreno, ctx)
+    h = relevo_recorte(x0, z0, w, d, terreno, ctx)
+    if sem is None:
+        sem = [it["id"] for it in terreno if it.get("estado") == "proposta"]
+    antes = relevo_recorte(x0, z0, w, d, [it for it in terreno if it.get("id") not in set(sem)], ctx) if sem else None
     t1 = time.time()
     X, Z = g.malha()
     hp = np.pad(h, 1, mode="edge")
     incl = np.maximum(np.abs(hp[1:-1, 2:] - hp[1:-1, :-2]), np.abs(hp[2:, 1:-1] - hp[:-2, 1:-1])) / 2.0
     cor = pele(v, h, X, Z, incl)
     cams = _camaras(v, x0, z0, w, d)
-    cima = de_cima(h, cor)
-    obl = obliqua(h, cor, cams, x0, z0, de=de, k=k)
-    pasta = Path("out/relevo") / (nome or f"{x0}_{z0}")
+    pasta = Path(pasta) if pasta else OUT / (nome or f"{x0}_{z0}")
     pasta.mkdir(parents=True, exist_ok=True)
-    cima.save(pasta / "cima.png")
-    obl.save(pasta / f"obliqua_{de}.png")
-    print(f"relevo {t1 - t0:.1f} s, imagens {time.time() - t1:.1f} s; chão {h.min() - 1:.0f}..{h.max() - 1:.0f}; "
-          f"{len(cams)} câmara(s) -> {pasta}")
-    return h
+    de_cima(h, cor).save(pasta / "cima.png")
+    imgs = {"cima": "cima.png"}
+    for lado in (lados or [de]):
+        obliqua(h, cor, cams, x0, z0, de=lado, k=k).save(pasta / f"obliqua_{lado}.png")
+        imgs[f"obliqua_{lado}"] = f"obliqua_{lado}.png"
+    info = {"x0": x0, "z0": z0, "largura": w, "profundidade": d, "imagens": imgs,
+            "chao": [float(h.min() - 1), float(h.max() - 1)], "camaras": [c.id for c in cams],
+            "tempo": {"relevo": round(t1 - t0, 1), "imagens": round(time.time() - t1, 1)}}
+    from .carta import avisos, medidas
+    info["carta"] = {"medidas": medidas(h)}
+    info["carta"]["avisos"] = avisos(info["carta"]["medidas"])
+    if antes is not None:
+        _delta(h, antes).save(pasta / "delta.png")
+        dl = h - antes
+        info["imagens"]["delta"] = "delta.png"
+        info["delta"] = {"sem": list(sem), "sobe_ate": round(float(dl.max()), 1), "desce_ate": round(float(-dl.min()), 1)}
+    (pasta / "previa.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
+    dt = info["tempo"]
+    extra = f"; delta: sobe até {info['delta']['sobe_ate']}, desce até {info['delta']['desce_ate']}" if antes is not None else ""
+    print(f"prévia {x0},{z0} {w}x{d}: relevo {dt['relevo']} s, imagens {dt['imagens']} s; chão "
+          f"{info['chao'][0]:.0f}..{info['chao'][1]:.0f}; {len(cams)} câmara(s){extra} -> {pasta}")
+    cm = info["carta"]["medidas"]
+    print(f"carta: morno {cm['morno']:.0%}, protagonista {cm['protagonista']:.0f}, maior paredão {cm['maior_face']:.0f}, "
+          f"parede {cm['faces_altas']:.1%} do recorte, desnível p90 {cm['desnivel_p90']:.0f}")
+    for a_ in info["carta"]["avisos"]:
+        print("  aviso da carta: " + a_)
+    return info
+
+
+def argumentos(ap):
+    """Os argumentos da prévia (os mesmos em `python -m mesa relevo previa`)."""
+    ap.add_argument("caixa", nargs="*", help="x0 z0 largura profundidade (locais), ou o id de um item de terreno ou "
+                                              "de uma marca da mesa")
+    ap.add_argument("--de", default="sul", choices=LADOS + ("todos",), help="de que lado a câmera olha")
+    ap.add_argument("--k", type=float, default=0.35, help="inclinação da câmera (0.15 rasante, 0.55 de cima)")
+    ap.add_argument("--nome", help="pasta em out/relevo (padrão: o id ou x0_z0)")
+    ap.add_argument("--sem", help="ids separados por vírgula a tirar para o delta (padrão: os de estado: proposta)")
+    ap.add_argument("--margem", type=int, default=48, help="com id: folga em volta, em blocos")
+
+
+def de_argumentos(v, a):
+    if len(a.caixa) == 1:
+        x0, z0, w, d = caixa_de(v, a.caixa[0], a.margem)
+        nome = a.nome or a.caixa[0]
+    elif len(a.caixa) == 4:
+        x0, z0, w, d = (int(float(x)) for x in a.caixa)
+        nome = a.nome
+    else:
+        raise SystemExit("prévia: dê x0 z0 largura profundidade, ou o id de um item de terreno ou marca")
+    lados = list(LADOS) if a.de == "todos" else [a.de]
+    sem = [s for s in a.sem.split(",") if s] if a.sem else None
+    return rodar(v, x0, z0, w, d, de=lados[0], nome=nome, k=a.k, sem=sem, lados=lados)
 
 
 def main():
     from mesa.dados import carregar
     ap = argparse.ArgumentParser()
     ap.add_argument("vitrine")
-    ap.add_argument("x0", type=int)
-    ap.add_argument("z0", type=int)
-    ap.add_argument("w", type=int)
-    ap.add_argument("d", type=int)
-    ap.add_argument("--de", default="sul", choices=["sul", "norte", "leste", "oeste"])
-    ap.add_argument("--nome")
-    ap.add_argument("--k", type=float, default=0.55)
+    argumentos(ap)
     a = ap.parse_args()
-    v = carregar(Path("vitrines") / a.vitrine)
-    rodar(v, a.x0, a.z0, a.w, a.d, a.de, a.nome, a.k)
+    v = carregar(Path(__file__).resolve().parents[2] / "vitrines" / a.vitrine)
+    de_argumentos(v, a)
 
 
 if __name__ == "__main__":

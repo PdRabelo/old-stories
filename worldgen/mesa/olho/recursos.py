@@ -53,6 +53,9 @@ class Recursos:
         self.luz_mod = _luz_mod(MOD_BLOCKS)
         for e in reversed(self.extra):
             self.luz_mod.update(_luz_mod(e / "oldstories_blocks.json"))
+        self.movimento = _movimento(MOD_BLOCKS)          # peças com partes móveis (o fole)
+        for e in reversed(self.extra):
+            self.movimento.update(_movimento(e / "oldstories_blocks.json"))
 
     # ------------------------------------------------------------ arquivos
     def ler(self, caminho: str) -> bytes | None:
@@ -152,7 +155,7 @@ class Recursos:
             a = np.asarray(img, np.float32) / 255.0
             meta = self.json(f"assets/{ns}/textures/{path}.png.mcmeta")
             if a.shape[0] > a.shape[1] and (meta is None or "animation" in meta):
-                a = a[: a.shape[1]]
+                a = a[: (meta or {}).get("animation", {}).get("height", a.shape[1])]   # quadro pode não ser quadrado
         self._texturas[nome] = a
         return a
 
@@ -180,6 +183,13 @@ def _casa_when(w: dict, p: dict) -> bool:
         if p.get(k) not in str(val).split("|"):
             return False
     return True
+
+
+def _movimento(arquivo: Path) -> dict[str, dict]:
+    if not arquivo.exists():
+        return {}
+    d = json.loads(arquivo.read_text(encoding="utf-8"))
+    return {f"oldstories:{b['id']}": b["motion"] for b in d.get("blocks", []) if b.get("motion")}
 
 
 def _luz_mod(arquivo: Path) -> dict[str, int]:

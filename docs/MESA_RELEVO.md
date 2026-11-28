@@ -85,3 +85,194 @@ jogo bate com a prévia.
 - Onde guardar propostas de relevo que ainda não viraram marca (arquivo ou direto no `marcas.json` como proposta)?
 - Como a prévia lida com a regra do jogo de limitar o chão dentro de polígonos de água (lição do E3: o jogo limita
   o chão a nível+1 dentro de qualquer polígono de água)?
+
+## 7. Prova de conceito (2026-11-28): o vulcão e o maciço da gaveta
+
+Pedido do usuário: antes de escrever o plano, testar na própria Campina um vulcão e montanhas nevadas com a base
+afundada para dentro ("uma gaveta aberta, sem a gaveta"), várias cachoeiras épicas e platôs levando até lá.
+
+### 7.1 O que ficou no mundo
+
+| O quê | Onde (mundo) | Como |
+|---|---|---|
+| Vulcão do sul | centro x 376, z 446 | pincel novo `vulcao`: borda da cratera em y 250, lagoa de lava no fundo (y 216), sulcos radiais, degraus de rocha em manchas na saia, cone parasita a sudoeste; pele de cinza, neve na borda, rocha escura e lava na cratera |
+| Paredão nevado | x -594..+266, z -1024..-774 | `planalto` de um lance só (`patamar: false`, `recorte: 1.8`), ~150 blocos de face; picos nevados por uma `serra` que só sobe dentro do contorno (`dentro:`) |
+| A gaveta | boca em x -164, z -774 | três câmaras emendadas (pincel novo `camara`): ~280 blocos de largura, ~60 de altura, ~70 de fundo, piso em y 118 |
+| Três saltos | na frente da gaveta | cada um sai de uma lagoa de degelo na beira do paredão: 136, 141 e 67 + 64 blocos (o leste em dois andares) |
+| Poço da gaveta e patamares | z -774..-560 | o poço recebe os saltos; o afluente desce três patamares (y 119, 104, 90) com uma queda em cada um |
+
+Saíram a colina do sul (virou o vulcão) e a colina norte (virou os patamares); o bosque da serra desceu dos picos para
+os patamares.
+
+### 7.2 O que mudou no código
+
+- `relevo.py`: pincel `vulcao`; pincel `camara` (não mexe na altura, só é lido pelo vão); `planalto` ganhou
+  `patamar` e `recorte`; `serra` ganhou `dentro`/`borda_dentro`.
+- `vaos.py` (novo): lê os pincéis `camara` e manda as câmaras para o pacote. O Java já escavava câmaras
+  (`CaveModel.java`): **não precisou recompilar nada**. É o "osw como motor": só a conta de escavar.
+- `chao.py`: área de chão com `acima`, `abaixo`, `faixa` (linha da neve ondulando) e `ingreme` (`true` pinta também a
+  encosta forte, `"so"` só ela). É o que põe neve no alto, cinza no vulcão e lava na cratera.
+- `agua.py`: um patamar de até 3 blocos no meio de um despenhadeiro de 30+ vira parte da queda (antes ficava uma poça
+  pendurada na parede).
+- `previa.py` (novo): **a prévia rápida**. `python -m mesa.terreno.previa campina x0 z0 largura profundidade
+  [--de sul] [--k 0.18]` roda só os pincéis no recorte e desenha a vista de cima e uma vista oblíqua em voxels com as
+  câmaras escavadas, em `out/relevo/<nome>/`.
+- `mapa.py` e `regiao.py`: o rótulo aceita item sem `pontos` (a câmara tem `centro`).
+- Testes: `test_vulcao_e_camara` novo; dois testes de água ajustados (abaixo, em 7.3).
+
+### 7.3 Por que levou ~1 hora (as dificuldades, em ordem)
+
+1. **Não havia prévia.** O único jeito de ver o relevo era o `construir` inteiro (~4 min 30 s). Antes de esculpir,
+   medi: o relevo da vitrine toda leva 80 s (a `serra` calcula ruído na grade inteira, ~54 s), mas **um recorte de
+   512 x 512 leva ~1 s**. Com isso escrevi a prévia (~15 min, incluindo o desenho em voxels, porque um mapa de
+   alturas comum não mostra a gaveta: ela é um vazio debaixo do chão). A própria medição estourou o limite de 2 min do
+   comando e teve de ir para o fundo.
+2. **Quatro rodadas de ajuste visual pela prévia** (cada uma ~15 s de cálculo, mais olhar e corrigir):
+   - o vulcão saiu um cone de trânsito com anéis regulares: vieram os sulcos mais fortes, os calombos, os degraus só
+     em manchas e as nervuras no topo;
+   - o paredão saiu em dois degraus, com uma prateleira de grama no meio e cara de caixa: veio o `patamar: false`,
+     o `recorte`, os picos colados na borda (`dentro`) e o contorno largo, curvando para dentro da serra;
+   - a prévia escurecia o paredão inteiro como se fosse caverna e escondia a boca (erro meu no sombreamento);
+   - a lava "sumiu": estava lá, só que a câmera baixa não enxergava o fundo da cratera (conferido na vista de cima).
+3. **Dois `construir` perdidos** (~9 min): o mapa e depois o olho de região quebraram ao pôr o rótulo da câmara, que
+   não tem `pontos`. O primeiro erro apareceu no mapa; o mesmo erro no olho só apareceu na rodada seguinte.
+4. **Os testes da água levam ~6 min por rodada, e foram quatro rodadas** (~25 min, a maior parte do tempo):
+   - o teste do vulcão pegou um erro real: a saia levantava o chão em até 2,5 blocos fora do vulcão (corrigido);
+   - "leito seco" no afluente: a amostra do teste caiu bem na beira de uma queda de 4 blocos da campina, onde o chão é
+     o do patamar de cima. É assim em toda queda; o teste passou a ignorar a amostra a até 3 blocos de uma mudança
+     de nível;
+   - "degraus demais": os córregos desciam a encosta nevada em 15 degraus, uma escada de quedas. Isso também não era
+     o pedido (cachoeira épica é um salto só). Redesenhei: lagoas de degelo na beira do paredão e um salto direto;
+   - sobraram poças de 1 bloco penduradas na face (saliências do paredão): veio a regra nova do `agua.py`;
+   - o salto leste ficou em dois andares (67 + 64) com um poço no meio, que é desenho e não escada: a regra do teste
+     ("menos níveis que comprimento/15", feita para rios longos de planície) passou a aceitar até 3 níveis em rio
+     curto.
+5. **O servidor estava ligado**: o pacote ficou pendente até ele parar.
+
+Conta aproximada: testes ~25 min, `construir` ~15 min (3 rodadas), prévia e ajustes ~15 min, leitura do código e
+medição ~10 min.
+
+### 7.4 O que fica mais rápido da próxima vez
+
+- A prévia já existe: o ciclo "pedir, ver, corrigir" agora é de ~15 s por rodada, não de 4 min.
+- Rodar só os testes que tocam o que mudou enquanto itera, e a bateria toda uma vez no fim.
+- A `serra` em janela (como os outros pincéis) deve tirar a maior parte dos 80 s do relevo inteiro.
+- Os rótulos do mapa e do olho já aceitam pincel sem `pontos`.
+
+### 7.5 Limites que já se veem
+
+- O teto da gaveta é liso (três bolhas redondas): o relevo áspero do teto (`rough`) depende da configuração de
+  caverna, que a vitrine não tem.
+- As pontas do paredão ainda têm algo de caixa.
+- A prévia não mostra água nem árvores; o mapa geral e a vista isométrica não mostram a neve. O jogo é o teste.
+- Arco, beiral e cogumelo de pedra (pôr pedra onde é ar) continuam fora: é a próxima peça (seção 3 do plano, a reescrever
+  depois do veredito no jogo).
+
+## 8. Plano revisto depois da prova (2026-11-28)
+
+A prova mostrou que o relevo épico cabe no que temos (mapa de alturas + câmaras do osw como motor + pele por altura
+e inclinação), mas que o tempo foi para **descobrir regras tarde** (seção 7.3). O plano abaixo substitui a ordem da
+seção 5: primeiro a fundação que tira o retrabalho, depois a skill com a entrevista, depois a pedra no ar.
+
+### R0 — Fundação (1 sessão): ver rápido e saber as regras antes de esculpir
+
+1. **Prévia como ferramenta da mesa.** `python -m mesa relevo previa <x0 z0 largura profundidade | área>` (o
+   `mesa.terreno.previa` de hoje, promovido), servida em `api/relevo/previa` e mostrada numa camada da página
+   ("prévia do relevo", liga/desliga), com a vista de cima, a oblíqua em voxels (gira em 4 lados) e o delta de
+   altura sobre o antes. Meta: **até 15 s por rodada**. Junto, a `serra` passa a calcular só na janela dela (hoje
+   ~54 dos 80 s do relevo inteiro).
+2. **Ficha dos pincéis.** Uma página (`docs/MESA_PINCEIS.md`) com cada pincel: campos, o que faz, as pegadinhas
+   (o `planalto` faz degrau sozinho acima de 18 blocos sem `patamar: false`; `topo` só sobe; a `serra` soma em
+   tudo em volta sem `dentro`; a câmara precisa de piso igual ao chão da frente) e **uma imagem da prévia** de cada
+   um, gerada por comando (a ficha se refaz sozinha quando um pincel muda).
+3. **As regras da água numa página só** (`docs/MESA_PINCEIS.md`, seção água): o chão limitado a nível+1 dentro de
+   qualquer polígono de água; a água segue o chão em patamares (córrego em encosta vira escada: cachoeira épica = lagoa
+   na beira + salto); saliência curta no meio de um despenhadeiro vira parte da queda; poço fora do teto de câmara;
+   rio que sai de lago começa no nível do lago.
+4. **Teste de fumaça rápido** (`tests/test_relevo_fumaca.py`, segundos): cada pincel, num recorte pequeno, passa por
+   todos os consumidores (relevo, prévia, mapa, olho de região, pacote, `checar`). Pincel novo sem esse teste não
+   entra. Pega em 1 s o que custou dois `construir` na prova.
+5. **Testes de água num recorte.** As mesmas regras de hoje (não vaza, não derrama, sem escada em rio longo), rodando
+   só na janela que mudou: a bateria da vitrine inteira (~6 min) fica para o fim, uma vez.
+6. **Carta de estilo do relevo** (`docs/MESA_RELEVO_ESTILO.md`) com as referências do usuário guardadas no repositório
+   (`docs/referencias/relevo/`) e **medidas**: proporção cratera/base, altura de paredão contra a planície, quanto
+   do mapa é "morno" (desnível < 10 em 200 blocos), largura de patamar, frequência de reentrâncias. Regras que a IA
+   confere na prévia antes de mostrar (protagonista vertical por área; transição é escarpa ou degrau, não rampa
+   morna; nada regular sem ruído; paredão alto com reentrância ou boca). A carta é **piso, não molde**, e só o
+   usuário troca as referências.
+
+### R1 — A skill `/relevo` (1 sessão), com entrevista de ideias
+
+Mesma estrutura do `/lote` (ler, entrevistar, propor, o usuário olha e corrige, só então o jogo), com uma entrevista
+no espírito da forja (`.claude/skills/forge/entrevista.md`): **poucas rodadas de múltipla escolha, e a IA traz ideias,
+não só perguntas**.
+
+1. **Ler o lugar** (sem parar): `mesa relevo <área> ficha` — alturas, inclinação, água e de que lado, o que tem em
+   volta (lotes, estradas, rios, obras), de onde se vê. Reaproveita a ficha do lote.
+2. **Entrevista — PARADA 1.** Pule o que o pedido já respondeu; recomendação sempre como primeira opção.
+   - *Rodada 1, a ideia:* o que o jogador deve sentir (assombro, ameaça, refúgio, mistério), o papel do lugar
+     (marco visto de longe, obstáculo, passagem, destino), a escala (colina, montanha, cordilheira), referência
+     (imagem, só texto, ou a IA propõe).
+   - *Rodada 2, o lugar e a vizinhança:* o que não pode mexer (rio, estrada, lote, árvore-marco), como emenda com o
+     lado (escarpa, rampa larga, vale de transição), de onde o jogador chega e o que vê primeiro.
+   - *Rodada 3, dentro e em cima:* tem vão (caverna, salão, gaveta, túnel), tem água (lagoa, salto, rio que nasce
+     ali), o que vai morar ali depois (vila, ruína, dungeon, mirante).
+3. **As ideias da IA (a parte que agrega).** Antes da ficha, a IA devolve **2 ou 3 variações diferentes de verdade**
+   (silhueta ou papel no mundo, não a mesma forma com outra pele), cada uma com uma frase, a silhueta em uma linha, o
+   ponto focal e **um croqui da prévia** (rodar a prévia é barato). E propõe **ganchos** que o usuário não pediu mas
+   que fazem o lugar viver, cada um em meia frase e com o porquê:
+   - "uma estrada subindo os patamares em zigue-zague até a boca da gaveta dá a chegada de cena";
+   - "uma ponte de corda cruzando na frente do salto central";
+   - "um mirante no ombro do vulcão, de onde se vê a campina inteira";
+   - "o rio de lava esfriado virando a trilha escura que desce para a vila";
+   - "uma ruína dentro da gaveta, meio afogada pelo poço" (gancho para o `/quest` e o `/lote`).
+
+   O usuário escolhe, mistura, recusa ou pede outra rodada. Gancho aceito vira marca da IA tracejada (estrada,
+   lote-rascunho, alfinete) com `por_que`.
+4. **Ficha do relevo — PARADA 2:** a variação escolhida, os pincéis e câmaras previstos, a água, os ganchos aceitos, o
+   que muda em volta (o que sai, o que se move) e a autocrítica pela carta de estilo.
+5. **Propor e iterar:** pincéis como proposta (`autor: ia`, `estado: proposta`, `por_que`), prévia a cada rodada
+   (até 15 s), autocrítica antes de mostrar (degrau seco, cara de caixa, forma regular, água em escada, transição
+   morna). O usuário corrige em palavras; a IA reescreve e roda a prévia de novo.
+6. **Ao jogo — PARADA 3 é a aprovação:** os testes de fumaça e de água do recorte, depois `construir` + `instalar
+   --esperar` + religar o servidor; a bateria inteira uma vez. Só então chamar o usuário (regra da memória: a IA faz
+   o rebuild).
+
+### R2 — Pedra no ar (1 a 2 sessões): arcos, beirais, cogumelos, pontes de pedra
+
+As câmaras tiram pedra; falta pôr pedra onde é ar. Forma 3D gerada num recorte (campo de densidade) e assentada como
+peça (o caminho das árvores e das obras), com a pele por cima (grama no topo do arco). Se ficar pesado ou feio, o passo
+seguinte é um "volume 3D" lido pelo Java como o patch de altura. Junto, o teto áspero das câmaras (o `rough` precisa de
+uma configuração de caverna na vitrine). Começar pelo que a prova pediu: lábio de beiral sobre a gaveta e um arco.
+
+### R3 — Integração (meia sessão)
+
+- O `/lote` chama o fluxo do relevo quando o lugar não tem patamar bom (seção 3.3), e os ganchos do `/relevo` viram
+  lotes-rascunho para ele.
+- Modo "relevo" na barra da mesa (só marcas de terreno, curvas e a prévia) e propostas de terreno na lista com aceitar
+  e descartar (seção 4).
+
+**Portão:** o usuário descreve um relevo em palavras, recebe variações e ganchos que melhoram a ideia, vê a prévia,
+corrige em poucas rodadas, e o resultado no jogo bate com a prévia.
+
+### R0 — como ficou (2026-11-28)
+
+Feito numa sessão, na ordem do plano:
+
+| Peça | Onde | Resultado |
+|---|---|---|
+| Prévia na mesa | `python -m mesa relevo previa <id \| caixa> [--de ...\|todos]`; `POST /api/relevo/previa`; tecla **E** e camada "prévia do relevo" na página (vista de cima no mapa, painel com a oblíqua que gira nos 4 lados, delta das propostas, avisos da carta) | ~5 a 15 s por rodada; o recorte é calculado com 96 blocos de folga (`relevo_recorte`), então bate com o `construir` |
+| Serra em janela | `relevo.py` | relevo da vitrine inteira 80 → 48 s, resultado idêntico (conferido pincel por pincel) |
+| Relevo incremental | `mesa/terreno/incremental.py` (usado pelo `montar`) | só a janela que mudou é refeita; `montar` 106 → ~16 s quando pouco mudou; igual ao recálculo inteiro em 6 casos de teste |
+| Ficha dos pincéis + galeria | [`MESA_PINCEIS.md`](MESA_PINCEIS.md), `docs/pinceis/`, `python -m mesa relevo pinceis` (~5 s) | cada pincel com a pegadinha e a imagem; o ciclo rápido em uma tabela |
+| Regras da água | `mesa/terreno/regras_agua.py`, `python -m mesa relevo agua [id \| caixa]` | as mesmas regras nos testes e no comando; ~7 s (antes, 6 min de bateria) |
+| Teste de fumaça | `tests/test_relevo_fumaca.py` (23 testes, ~15 s) | cada pincel por todos os consumidores; já pegou 3 pincéis que mudavam com o recorte (agulhas, estrada, suavizar), corrigido pela folga |
+| Carta de estilo | [`MESA_RELEVO_ESTILO.md`](MESA_RELEVO_ESTILO.md), `docs/referencias/relevo/`, `mesa/terreno/carta.py` | as 5 prints do usuário com o que cada uma ensina; 10 regras; 4 medidas automáticas na prévia, calibradas na Campina (o vulcão leva aviso de "falta paredão") |
+
+A bateria da mesa (fumaça, E3, vegetação, E4, construir, lote: 68 testes) passa em ~2 min.
+
+Limites que continuam: a água não dá para recortar (o nível de um rio depende do caminho desde a nascente): o comando
+roda a água inteira (~5 s) e confere só a caixa. A prévia não mostra água nem árvores. A grade grossa e os biomas
+(~10 s do `montar`) ainda são refeitos sempre.
+
+Próximo: **R1**, a skill `/relevo` com a entrevista de ideias.

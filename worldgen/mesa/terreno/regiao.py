@@ -305,11 +305,12 @@ def _rotulos(t, chao, arv, desloc):
         out.append({"nome": nome, "tipo": tipo, "u": int(u + desloc[0] + A), "v": int(v + desloc[1]),
                     "x": xi, "z": zi})
 
+    from .relevo import ponto_do_rotulo
     for it in t.vitrine.terreno:
-        if it["pincel"] in ("base", "mar", "rugosidade"):
+        c = ponto_do_rotulo(it)
+        if c is None:
             continue
-        p = np.asarray(it["pontos"], float)
-        cx, cz = (p[len(p) // 2] if it["pincel"] == "serra" else p.mean(axis=0))
+        cx, cz = c
         if 0 <= cx < tx and 0 <= cz < tz:
             pos(cx, cz, it["id"], "relevo")
     for r in t.agua.rios:

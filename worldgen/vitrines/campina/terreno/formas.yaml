@@ -94,17 +94,20 @@ itens:
   # na frente da gaveta e o afluente desce os patamares.
   - id: paredao_da_gaveta
     pincel: planalto
-    pontos: [[600, 70], [1120, 60], [1110, 200], [1040, 238], [860, 248], [700, 240], [610, 200]]
+    pontos: [[430, 40], [1290, 30], [1240, 120], [1150, 190], [1060, 236], [860, 250], [680, 240], [560, 170], [480, 110]]
     topo: 200
     borda: penhasco
     largura_borda: 3
     patamar: false         # paredão de um lance só
+    recorte: 1.8           # contrafortes e reentrâncias
 
   - id: picos_da_gaveta
     pincel: serra
-    pontos: [[560, 150], [700, 140], [860, 165], [1000, 140], [1160, 160]]
-    largura: 110
-    altura: 85
+    pontos: [[540, 190], [700, 185], [860, 205], [1000, 180], [1180, 195]]
+    largura: 140
+    altura: 90
+    dentro: [[430, 40], [1290, 30], [1240, 120], [1150, 190], [1060, 236], [860, 250], [680, 240], [560, 170], [480, 110]]
+    borda_dentro: 6
 
   - id: patamar_da_gaveta
     pincel: planalto
@@ -112,6 +115,7 @@ itens:
     topo: 119
     borda: penhasco
     largura_borda: 3
+    recorte: 2.2
 
   - id: patamar_do_meio
     pincel: planalto
@@ -119,6 +123,7 @@ itens:
     topo: 104
     borda: penhasco
     largura_borda: 3
+    recorte: 2.2
 
   - id: patamar_de_baixo
     pincel: planalto
@@ -126,25 +131,26 @@ itens:
     topo: 90
     borda: penhasco
     largura_borda: 3
+    recorte: 2.2
 
   # A gaveta: três câmaras emendadas no pé do paredão (a do meio grande, duas laterais menores e mais baixas).
   - id: gaveta
     pincel: camara
-    centro: [860, 250]
+    centro: [860, 252]
     piso: 118
-    raio: [110, 36, 62]
-    elevar: 6
+    raio: [115, 52, 72]
+    elevar: 8
   - id: gaveta_oeste
     pincel: camara
-    centro: [760, 246]
+    centro: [750, 246]
     piso: 118
-    raio: [55, 24, 44]
+    raio: [60, 34, 50]
     elevar: 4
   - id: gaveta_leste
     pincel: camara
-    centro: [965, 244]
+    centro: [975, 244]
     piso: 118
-    raio: [60, 28, 48]
+    raio: [62, 38, 54]
     elevar: 4
 
   - id: coxilha_do_leste

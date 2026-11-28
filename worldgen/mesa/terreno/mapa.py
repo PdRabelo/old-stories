@@ -107,15 +107,13 @@ def _rotulos(t: Terreno, img):
         d.rectangle([x - w / 2 - 4, z - 11, x + w / 2 + 4, z + 11], fill=(20, 20, 20, 150))
         d.text((x - w / 2, z - 9), texto, font=f, fill=(255, 255, 255, 235))
 
+    from .relevo import ponto_do_rotulo
     for it in t.vitrine.terreno:
-        if it["pincel"] in ("base", "mar"):
+        c = ponto_do_rotulo(it)
+        if c is None:
             continue
-        p = np.asarray(it["pontos"], dtype=float)
         if it["pincel"] == "serra":
-            c = p[len(p) // 2]
             c = (min(max(c[0], 80), tx - 80), min(max(c[1], 60), tz - 60))
-        else:
-            c = p.mean(axis=0)
         if 0 <= c[0] < tx and 0 <= c[1] < tz:
             etiqueta(c[0], c[1], it["id"])
     for r in t.agua.rios:

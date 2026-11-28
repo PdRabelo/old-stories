@@ -463,6 +463,40 @@ def _lote(a, v: Vitrine) -> int:
     return 1
 
 
+def _relevo(a, v: Vitrine) -> int:
+    if a.acao == "previa":
+        from .terreno.previa import de_argumentos
+        de_argumentos(v, a)
+        return 0
+    if a.acao == "agua":
+        import time
+        from .terreno import regras_agua
+        from .terreno.montar import fino_e_agua
+        from .terreno.previa import caixa_de
+        t0 = time.time()
+        caixa = None
+        if len(a.caixa) == 1:
+            x0, z0, w, d = caixa_de(v, a.caixa[0], a.margem)
+            caixa = (x0, z0, x0 + w, z0 + d)
+        elif len(a.caixa) == 4:
+            x0, z0, w, d = (int(float(x)) for x in a.caixa)
+            caixa = (x0, z0, x0 + w, z0 + d)
+        _, _, ctx, _, h, ag = fino_e_agua(v)
+        probs = regras_agua.checar(h, ag, ag.lagos, ctx.nivel_do_mar, caixa)
+        onde = "a vitrine" if caixa is None else f"x {caixa[0]}..{caixa[2]}, z {caixa[1]}..{caixa[3]}"
+        for r in ag.rios:
+            if r.quedas and (caixa is None or any(caixa[0] <= x < caixa[2] and caixa[1] <= z < caixa[3]
+                                                  for x, z in r.centro[::8])):
+                print(f"  {r.id}: quedas " + ", ".join(f"{q} blocos" for _, q in r.quedas if q >= 8))
+        print(f"água em {onde}: {len(probs)} problema(s) ({time.time() - t0:.0f} s)")
+        for p_ in probs:
+            print("  - " + p_)
+        return 1 if probs else 0
+    from .terreno.galeria import gerar
+    gerar(v)
+    return 0
+
+
 def _validar(v: Vitrine) -> int:
     for a in v.avisos:
         print(f"aviso: {a}")
@@ -592,6 +626,15 @@ def main(argv=None) -> int:
     p.add_argument("--sem-passeio", action="store_true", help="folha: sem o passeio de perto (mais rápido)")
     p.add_argument("--sem-posicoes", action="store_true",
                    help="folha: não copia as posições aceitas na mesa para os yamls antes")
+    p = sub.add_parser("relevo", help="relevo (MESA_RELEVO.md): prévia rápida de um recorte; galeria dos pincéis")
+    rsub = p.add_subparsers(dest="acao", required=True)
+    from .terreno.previa import argumentos as _args_previa
+    _args_previa(rsub.add_parser("previa", help="prévia de um recorte ou de um item/marca em segundos (out/relevo)"))
+    pa = rsub.add_parser("agua", help="confere as regras da água (segundos com o relevo guardado), na vitrine ou "
+                                      "só numa caixa/item")
+    pa.add_argument("caixa", nargs="*", help="x0 z0 largura profundidade, ou o id de um item de terreno ou marca")
+    pa.add_argument("--margem", type=int, default=48)
+    rsub.add_parser("pinceis", help="refaz a galeria dos pincéis (docs/pinceis/, usada em docs/MESA_PINCEIS.md)")
     p = sub.add_parser("marcas", help="lista as marcas da página com coordenada de mundo")
     p.add_argument("--estado", choices=["proposta", "aceita", "feita", "descartada"])
     p.add_argument("--pontos", type=int, default=6, help="pontos mostrados por marca")
@@ -633,6 +676,8 @@ def main(argv=None) -> int:
         return _marcas(a, v)
     if a.cmd == "lote":
         return _lote(a, v)
+    if a.cmd == "relevo":
+        return _relevo(a, v)
     return {"resumo": _resumo, "mundo": _mundo}[a.cmd](v)
 
 

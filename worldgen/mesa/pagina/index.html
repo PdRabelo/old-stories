@@ -24,6 +24,7 @@
   <div class="grupo">
     <button id="vista" title="Tab">vista: isométrica <kbd>Tab</kbd></button>
     <button id="antes" title="B" hidden>vendo: depois <kbd>B</kbd></button>
+    <button id="previa-botao" title="E">prévia do relevo <kbd>E</kbd></button>
   </div>
   <details class="camadas" open><summary>camadas</summary>
     <div class="grupo checks">
@@ -33,6 +34,7 @@
       <label><span class="cor" style="background:#e2bd3f"></span><input type="checkbox" data-m="areas"> áreas (plantação, pasto…)</label>
       <label><span class="cor" style="background:#ff5a36"></span><input type="checkbox" data-m="alfinetes"> alfinetes</label>
       <label><span class="cor" style="background:#35d6b4"></span><input type="checkbox" data-m="historia"> história (NPCs, arcos, ganchos, problemas)</label>
+      <label><span class="cor" style="background:#ffd84a"></span><input type="checkbox" data-m="previa"> prévia do relevo (<kbd>E</kbd>)</label>
       <hr>
       <label><input type="checkbox" data-m="prontos"> já no jogo (lotes prontos e marcas feitas)</label>
       <label><input type="checkbox" data-m="nomes"> nomes sempre (senão só ao passar o mouse)</label>
@@ -57,6 +59,7 @@
     gancho: clique e escreva "uma quest aqui, sobre isto" (vira entrada para o <code>/quest</code>)<br>
     história: clique num NPC (pino verde) ou numa quest da lista; a quest acende os lugares dos objetivos<br>
     terreno: área nivelar, elevar, baixar ou suavizar (os números no painel da marca)<br>
+    <kbd>E</kbd> prévia do relevo (segundos) da marca selecionada, ou do centro da tela; na vista de cima fica no mapa<br>
     <kbd>T</kbd> copia o /tp de onde o mouse está · clique num alfinete copia o /tp dele<br>
     <kbd>F</kbd> foco no lote selecionado · <kbd>H</kbd> esconde todas as marcas<br>
     <kbd>B</kbd> antes e depois do último <code>mesa construir</code><br>
@@ -66,6 +69,7 @@
 </aside>
 
 <aside id="dir" class="painel" hidden></aside>
+<aside id="previa" class="painel" hidden></aside>
 
 <div id="rodape" class="painel"><span id="cursor">—</span>
   <button id="copia" title="T">copiar /tp <kbd>T</kbd></button><span id="status"></span></div>

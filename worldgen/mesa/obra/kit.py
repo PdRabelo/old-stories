@@ -47,7 +47,7 @@ def instalado(nome: str) -> bool:
 # papel -> (bloco da forja, propriedades que ele aceita, o vanilla no lugar)
 # O vanilla no lugar recebe as mesmas propriedades quando faz sentido (facing); o resto é descartado.
 PAPEIS = {
-    "braseiro": ("forge_hearth", (), lambda p: S("campfire", lit=True, facing=p.get("facing", "south"),
+    "braseiro": ("forge_hearth", ("facing",), lambda p: S("campfire", lit=True, facing=p.get("facing", "south"),
                                                   signal_fire=False, waterlogged=False)),
     "fole": ("forge_bellows", ("facing",), lambda p: S("spruce_stairs", facing=OPOSTO[p.get("facing", "south")],
                                                         half="bottom", shape="straight", waterlogged=False)),
@@ -83,8 +83,12 @@ PAPEIS = {
     "balcao": ("bar_counter", ("facing", "part"), lambda p: S("spruce_stairs", facing=p.get("facing", "south"),
                                                               half="top", shape="straight", waterlogged=False)),
     "banqueta": ("bar_stool", ("facing",), lambda p: S("spruce_fence", waterlogged=False)),
-    "prateleira": ("bottle_shelf", ("facing", "part"), lambda p: S("chiseled_bookshelf",
-                                                                   facing=p.get("facing", "south"))),
+    # a prateleira comum das casas e oficinas (plain_shelf: a forja ainda não fez) e a de garrafas, que só entra
+    # onde há bebida de verdade (balcão, venda, adega)
+    "prateleira": ("plain_shelf", ("facing", "part"), lambda p: S("chiseled_bookshelf",
+                                                                  facing=p.get("facing", "south"))),
+    "prateleira_garrafas": ("bottle_shelf", ("facing", "part"), lambda p: S("chiseled_bookshelf",
+                                                                            facing=p.get("facing", "south"))),
     "barril_cerveja": ("ale_keg", ("facing",), lambda p: S("barrel", facing=p.get("facing", "south"), open=False)),
     "quadro": ("notice_board", ("facing",), lambda p: S("spruce_wall_sign", facing=p.get("facing", "south"),
                                                         waterlogged=False)),

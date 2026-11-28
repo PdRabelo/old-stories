@@ -207,6 +207,24 @@ def niveis(rio: Rio, h, g: Grade, nivel_do_mar: int, agua_antes=None):
         lv[a:b + 1] = ref if saida else bruto[b]
         a = b + 1
     lv = np.maximum(np.minimum.accumulate(lv), nivel_do_mar - 1).astype(int)
+    # saliência no meio de um despenhadeiro: um patamar de até 3 amostras entre duas quedas que somam 30+ blocos
+    # não segura água (seria uma poça pendurada na parede): vira parte da queda (2026-11-28, os saltos da gaveta)
+    mudou = True
+    while mudou:
+        mudou = False
+        i = 1
+        while i < n:
+            if lv[i] < lv[i - 1]:
+                j = i
+                while j + 1 < n and lv[j + 1] == lv[i]:
+                    j += 1
+                if (j + 1 < n and j - i < 3 and lv[j + 1] < lv[i] and lv[i - 1] - lv[j + 1] >= 30
+                        and not dentro[i:j + 1].any()):
+                    lv[i:j + 1] = lv[j + 1]
+                    mudou = True
+                i = j + 1
+            else:
+                i += 1
     rio.nivel = lv
     rio.dentro = dentro
     rio.bruto = bruto

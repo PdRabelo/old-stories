@@ -85,3 +85,5 @@ select, textarea, input[type=text] { background: rgba(0, 0, 0, .35); color: var(
 .historia { border-left: 3px solid #35d6b4; padding-left: 8px; margin: 6px 0; }
 .historia .obj { margin: 2px 0; }
 #dir a, .hist a { color: #7af0d0; }
+#previa { right: 10px; bottom: 52px; width: min(560px, calc(100% - 290px)); max-height: calc(100% - 120px); overflow: auto; }
+#previa img { display: block; width: 100%; image-rendering: pixelated; border-radius: 4px; margin: 6px 0; }

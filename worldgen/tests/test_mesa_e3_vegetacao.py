@@ -160,20 +160,11 @@ def test_galhada_nasce_rente_ao_chao():
 
 def test_agua_nao_derrama_nem_faz_degrau_no_lago(vestida):
     """Sessão 3: o rio em estirões, o rio no nível do lago e o dique. A água do pacote quase nunca encosta em
-    chão seco mais baixo que ela (sobram só as emendas de corredeira), e cada lago tem um nível só."""
+    chão seco mais baixo que ela (sobram só as emendas de corredeira), cada lago tem um nível só e nenhum rio longo
+    vira escada. As regras: mesa/terreno/regras_agua.py (as mesmas do `mesa relevo agua`)."""
+    from mesa.terreno import regras_agua as R
     t, c, a = vestida
-    from mesa.terreno.campo import Grade, dentro
-    top, y = c.agua, c.y
-    tem = top > y
-    vaza = np.zeros_like(tem)
-    for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        yt, tt = np.roll(y, (dz, dx), (0, 1)), np.roll(top, (dz, dx), (0, 1))
-        vaza |= tem & (yt < top) & ~(tt > yt)
-    vaza[:2], vaza[-2:], vaza[:, :2], vaza[:, -2:] = False, False, False, False
-    assert vaza.sum() < 60, f"{vaza.sum()} colunas de água encostam em chão seco mais baixo"
-    g = Grade.blocos(0, 0, *c.y.shape[::-1])
-    for lg in t.agua.lagos:
-        m = dentro(g, lg["contorno"]) & tem & (top >= t.ctx.nivel_do_mar)
-        assert set(np.unique(top[m]).tolist()) <= {lg["nivel"], lg["nivel"] - 1}, lg["id"]
-    for r in t.agua.rios:
-        assert len(np.unique(r.nivel)) < len(r.nivel) / 15, f"{r.id}: degraus demais"
+    vz = R.vazamentos(c.y, c.agua)
+    assert vz.sum() < R.VAZA_MAX, f"{vz.sum()} colunas de água encostam em chão seco mais baixo"
+    assert R.lagos_um_nivel(c.y, c.agua, t.agua.lagos, t.ctx.nivel_do_mar) == []
+    assert R.escada(t.agua) == []

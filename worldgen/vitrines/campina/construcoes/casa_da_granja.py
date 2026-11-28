@@ -125,7 +125,8 @@ def construir() -> Obra:
     chamine(o, -3, 0, 5, 6, 1, 15, pedra, estreita=(-2, -1, 5, 6, 9))
     with o.em("sala"):
         for z in (5, 6):
-            o.por(1, 1, z, papel("braseiro", facing="east"))
+            # fogo de cozinha: a fogueira mesmo (o papel "braseiro" é o leito de forja da ferraria)
+            o.por(1, 1, z, S("campfire", lit=True, facing="east", signal_fire=False, waterlogged=False))
             o.por(1, 2, z, S("stone_brick_stairs", facing="east", half="top", **BR))
 
     # ---- varanda, porta e escada para o pátio

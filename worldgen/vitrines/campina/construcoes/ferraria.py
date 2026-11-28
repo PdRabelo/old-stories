@@ -160,12 +160,14 @@ def construir() -> Obra:
         for x in (12, 13):                                                         # a verga: escada de cabeça para baixo
             o.por(x, 2, 4, S("stone_brick_stairs", facing="north", half="top", shape="straight",
                              waterlogged=False))
-        for x in (11, 12, 13, 14):                                                 # carvão na borda da lareira: sob a
-            o.por(x, 1, 4, papel("carvao"))                                        # coifa não há 2 de altura livre
+        for x in (11, 14):                                                         # carvão só nos cantos da borda: na
+            o.por(x, 1, 4, papel("carvao"))                                        # frente esconderia o leito, que é baixo
         o.por(11, 2, 3, S("stone_brick_stairs", facing="east", half="top", shape="straight", waterlogged=False))
         o.por(14, 2, 3, S("stone_brick_stairs", facing="west", half="top", shape="straight", waterlogged=False))
     o.ar(12, 2, 3)
     o.ar(13, 2, 3)
+    o.aceitar("cabeca:oficina:12,1,4", "borda da lareira sob a verga da coifa (y 2): 1 de altura, ninguém fica ali")
+    o.aceitar("alvo:12,1,3", "o leito fica atrás da borda da lareira: a 2 blocos do piso, ao alcance, e não se usa")
     chamine(o, 11, 14, AZ0, AZ0 + 1, 3, 19, pedra, estreita=(12, 13, AZ0, AZ0 + 1, 9))
 
     # ================================================================ a oficina

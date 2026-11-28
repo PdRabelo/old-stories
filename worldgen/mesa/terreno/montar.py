@@ -114,9 +114,9 @@ def _veg_com_marcas(veg, pl):
     return veg
 
 
-def montar(v, plano=None) -> Terreno:
-    """O terreno da vitrine. plano: o que as marcas da mesa viraram (terreno.marcas.plano). None = ler o
-    marcas.json e fazer o plano; False = sem as marcas."""
+def fino_e_agua(v, plano=None, relatorio: list | None = None):
+    """Só o relevo fino da vitrine e a água (sem grade grossa nem biomas): o que a checagem de água precisa.
+    Devolve (plano, terreno, ctx, fina, h, ag)."""
     if plano is None:
         from .marcas import plano as fazer_plano
         plano = fazer_plano(v)
@@ -127,18 +127,31 @@ def montar(v, plano=None) -> Terreno:
         raise ValueError("terreno com erro:\n  " + "\n  ".join(erros))
     terreno, agua = _itens(v, plano)
     cfg = v.config
-    ox, oz = cfg["origem_mundo"]["x"], cfg["origem_mundo"]["z"]
     tx, tz = cfg["tamanho"]["x"], cfg["tamanho"]["z"]
     ctx = Contexto(vitrine=v.id, nivel_do_mar=int(cfg["nivel_do_mar"]))
-
     fina = Grade.blocos(0, 0, tx, tz)
-    h = relevo(fina, terreno, ctx)
+    from .incremental import relevo_fino
+    como = []
+    h = relevo_fino(fina, terreno, ctx, v.id, relatorio=como)     # só a janela que mudou desde o último
+    print(f"  relevo fino: {como[0]}")
+    if relatorio is not None:
+        relatorio += como
     ag, h = aplicar(h, fina, agua, ctx)
     if plano is not None and plano.obras:
         from mesa.obra.lugar import assentar
         for nl in plano.obras:
             assentar(nl, h, ag.nivel, ctx.nivel_do_mar)
         h = dique(h, ag.nivel, ctx.nivel_do_mar)
+    return plano, terreno, ctx, fina, h, ag
+
+
+def montar(v, plano=None) -> Terreno:
+    """O terreno da vitrine. plano: o que as marcas da mesa viraram (terreno.marcas.plano). None = ler o
+    marcas.json e fazer o plano; False = sem as marcas."""
+    plano, terreno, ctx, fina, h, ag = fino_e_agua(v, plano)
+    cfg = v.config
+    ox, oz = cfg["origem_mundo"]["x"], cfg["origem_mundo"]["z"]
+    tx, tz = cfg["tamanho"]["x"], cfg["tamanho"]["z"]
 
     # raster grosso: pixel j no canto (MUNDO_MIN + 16 j), em coordenada local
     n = MUNDO_TAM // RASTER

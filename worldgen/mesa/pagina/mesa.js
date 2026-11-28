@@ -15,7 +15,8 @@ let mouse = { sx: 0, sy: 0, bloco: null }, press = null;
 // As camadas (o que se vê): cada uma liga e desliga; ficam guardadas no navegador. `prontos` = o que já está no jogo
 // (lotes em "no_jogo" e marcas "feitas"): o mapa já mostra o resultado, então por padrão ficam escondidos.
 const mostrar = { usuario: true, ia: true, descartadas: false, rotulos: false,
-  lotes: true, construcoes: true, linhas: true, areas: true, alfinetes: true, historia: true, prontos: false, nomes: false, marcas: true };
+  lotes: true, construcoes: true, linhas: true, areas: true, alfinetes: true, historia: true, prontos: false, nomes: false, marcas: true,
+  previa: true, previaDelta: false };
 let foco = null, hoverId = null, PRONTOS = new Set();
 try { Object.assign(mostrar, JSON.parse(localStorage.getItem("mesa.camadas") || "{}")); } catch (e) { /* sem guardado */ }
 mostrar.marcas = true;                    // "esconder marcas" (H) vale só para a sessão
@@ -242,6 +243,7 @@ function pintaFundo() {
   if (vista === "cima") {
     ctx.imageSmoothingEnabled = esc < 2;
     if (pronta(CIMA)) ctx.drawImage(CIMA, ox, oy, TX * esc, TZ * esc);
+    pintaPrevia();
     return;
   }
   const n = Math.max(0, Math.min(INFO.niveis - 1, Math.floor(Math.log2(1 / (esc * d)))));
@@ -259,6 +261,73 @@ function pintaFundo() {
                                    ox + x * lado, oy + y * lado, lado + 0.5, lado + 0.5);
     }
   }
+}
+
+// ------------------------------------------------------------------ prévia do relevo (MESA_RELEVO.md, R0)
+// E roda a prévia da marca selecionada (ou de 512 blocos em volta do centro da tela); na vista de cima, a imagem
+// fica no lugar dela no mapa; no isométrico, só o contorno. O painel mostra a vista oblíqua e gira nos 4 lados.
+let PREVIA = null, previaRodando = false;
+function pintaPrevia() {
+  if (!PREVIA || !mostrar.previa) return;
+  const P = PREVIA, im = mostrar.previaDelta && P.deltaImg ? P.deltaImg : P.cimaImg;
+  if (vista === "cima" && pronta(im)) {
+    ctx.imageSmoothingEnabled = esc < 2;
+    ctx.globalAlpha = 0.95; ctx.drawImage(im, ox + P.x0 * esc, oy + P.z0 * esc, P.largura * esc, P.profundidade * esc);
+    ctx.globalAlpha = 1;
+  }
+  const q = [[P.x0, P.z0], [P.x0 + P.largura, P.z0], [P.x0 + P.largura, P.z0 + P.profundidade], [P.x0, P.z0 + P.profundidade]]
+    .map(([x, z]) => tela(x, z));
+  ctx.beginPath(); q.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath();
+  ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = "#ffd84a"; ctx.stroke(); ctx.setLineDash([]);
+}
+function caixaPrevia() {
+  const s = selId && acha(selId);
+  if (s && s.pontos && s.pontos.length) {
+    const xs = s.pontos.map(p => p[0]), zs = s.pontos.map(p => p[1]), m = 48;
+    const x0 = Math.min(...xs) - m, z0 = Math.min(...zs) - m;
+    return { x0, z0, largura: Math.max(...xs) + m - x0, profundidade: Math.max(...zs) + m - z0, nome: s.id };
+  }
+  const c = escolhe(innerWidth / 2, innerHeight / 2) || [TX / 2, TZ / 2];
+  return { x0: Math.round(c[0] - 256), z0: Math.round(c[1] - 256), largura: 512, profundidade: 512, nome: "centro da tela" };
+}
+async function previaRelevo(de = "sul", caixa = null) {
+  if (previaRodando) return;
+  const cx = caixa || caixaPrevia();
+  previaRodando = true;
+  status(`prévia do relevo (${cx.nome}, ${cx.largura}x${cx.profundidade})...`);
+  try {
+    const r = await fetch("/api/relevo/previa", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...cx, de }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error((j.erros || []).join("; ") || r.status);
+    const carrega = u => { if (!u) return null; const im = new Image(); im.onload = () => pinta(); im.src = u; return im; };
+    PREVIA = { ...j, caixa: cx, de, cimaImg: carrega(j.url.cima), deltaImg: carrega(j.url.delta) };
+    mostrar.previa = true; const ch = document.querySelector('[data-m="previa"]'); if (ch) ch.checked = true;
+    painelPrevia();
+    status(`prévia pronta: relevo ${j.tempo.relevo} s, imagens ${j.tempo.imagens} s`);
+  } catch (e) { status("prévia: " + e.message, true); }
+  previaRodando = false; pinta();
+}
+function painelPrevia() {
+  const el = $("#previa"), P = PREVIA;
+  if (!P) { el.hidden = true; return; }
+  const ob = P.url["obliqua_" + P.de], d = P.delta;
+  el.innerHTML = `<div class="linha-campo"><b>prévia do relevo</b><button id="pv-fecha">fechar</button></div>
+    <div class="dica">${P.caixa.nome}: x ${P.x0}..${P.x0 + P.largura}, z ${P.z0}..${P.z0 + P.profundidade} · chão ${Math.round(P.chao[0])}..${Math.round(P.chao[1])}${P.camaras.length ? " · " + P.camaras.length + " câmara(s)" : ""}</div>
+    ${d ? `<div class="dica">propostas (${d.sem.join(", ")}): sobe até ${d.sobe_ate}, desce até ${d.desce_ate} blocos</div>` : ""}
+    ${P.carta ? `<div class="dica">carta: morno ${Math.round(P.carta.medidas.morno * 100)}% · protagonista ${Math.round(P.carta.medidas.protagonista)} · maior paredão ${Math.round(P.carta.medidas.maior_face)}</div>
+      ${P.carta.avisos.map(a => `<div class="dica" style="color:#ffcf7a">⚠ ${a}</div>`).join("")}` : ""}
+    <img src="${ob}" alt="vista oblíqua">
+    <div class="grupo">${["sul", "leste", "norte", "oeste"].map(l => `<button data-lado="${l}" class="${l === P.de ? "ativo" : ""}">de ${l}</button>`).join("")}
+      <button id="pv-de-novo" title="E">de novo <kbd>E</kbd></button>
+      ${P.deltaImg ? `<button id="pv-delta" class="${mostrar.previaDelta ? "ativo" : ""}">delta</button>` : ""}</div>
+    <div class="dica">só a forma do chão e a pele aproximada: sem água, árvores e obras (o jogo é o teste)</div>`;
+  el.hidden = false;
+  el.querySelector("#pv-fecha").onclick = () => { PREVIA = null; painelPrevia(); pinta(); };
+  el.querySelector("#pv-de-novo").onclick = () => previaRelevo(P.de, P.caixa);
+  el.querySelectorAll("[data-lado]").forEach(b => b.onclick = () => previaRelevo(b.dataset.lado, P.caixa));
+  const bd = el.querySelector("#pv-delta");
+  if (bd) bd.onclick = () => { mostrar.previaDelta = !mostrar.previaDelta; painelPrevia(); pinta(); };
 }
 
 function etiqueta(texto, sx, sy, fundo, frente = "#fff") {
@@ -417,6 +486,7 @@ function pinta() {
   }
   for (const m of vis) if (m.tipo === "linha" || m.tipo === "posicao") pintaMarca(m);
   pintaHistoria();
+  if (vista === "iso") pintaPrevia();
   for (const m of vis) if (m.tipo === "alfinete" || m.tipo === "gancho") pintaMarca(m);
   const s = selId && acha(selId); if (s && visivel(s)) pintaMarca(s);
   // rascunho de área ou linha
@@ -1056,6 +1126,7 @@ onkeydown = e => {
   if (k === "t") return copiaTp(mouse.bloco);
   if (k === "f") return trocaFoco();
   if (k === "h") return trocaMarcas();
+  if (k === "e") return previaRelevo(PREVIA ? PREVIA.de : "sul", PREVIA && !selId ? PREVIA.caixa : null);
   if (k === "escape") { if (rascunho) rascunho = null; else if (ferr !== "sel") usa("sel"); else { selId = null; hSel = null; } return tudo(); }
   if (k === "enter") return fechaRascunho();
   if (k === "backspace" && rascunho) { rascunho.pontos.pop(); return pinta(); }
@@ -1070,6 +1141,7 @@ onkeydown = e => {
 };
 onresize = tamanho;
 document.querySelectorAll("#ferramentas button").forEach(b => b.onclick = () => usa(b.dataset.f));
+$("#previa-botao").onclick = () => previaRelevo(PREVIA ? PREVIA.de : "sul");
 document.querySelectorAll("[data-m]").forEach(i => {
   i.checked = !!mostrar[i.dataset.m];
   i.onchange = () => { mostrar[i.dataset.m] = i.checked; guardaCamadas(); tudo(); };

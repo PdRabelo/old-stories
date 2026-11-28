@@ -285,8 +285,8 @@ def escada_reta(o: Obra, x, y, z, sobe: str, degraus: int | None = None, materia
 
 # ================================================================== acabamento
 
-CONECTADOS_FACING = ("wooden_railing", "tavern_table", "tavern_bench", "weapon_rack", "bar_counter",
-                     "bottle_shelf")
+CONECTADOS_FACING = ("wooden_railing", "tavern_table", "tavern_bench", "weapon_rack",
+                     "bottle_shelf", "forge_hearth")
 
 
 def acabar(o: Obra) -> dict:
@@ -298,6 +298,8 @@ def acabar(o: Obra) -> dict:
         curto = s.name.split(":")[1]
         if not s.name.startswith("oldstories:"):
             continue
+        if curto == "bar_counter":
+            continue                                          # dobra em L: _balcoes, depois do laço
         if curto in CONECTADOS_FACING:
             f = s.get("facing")
             px, pz = DIRS[HORARIO[f]]
@@ -318,11 +320,65 @@ def acabar(o: Obra) -> dict:
             novos[(x, y, z)] = s.with_(part="middle" if cima and baixo else "base" if cima else "top" if baixo
                                        else "single")
     b.update(novos)
+    _balcoes(b)
     sem_ar = {p: s for p, s in b.items() if s.name != "minecraft:air"}
     shapes.solve(sem_ar)
     for p, s in sem_ar.items():
         b[p] = s
     return sem_ar
+
+
+_OPOSTA = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+def _balcoes(b) -> None:
+    """As partes do balcão em L, com a mesma regra do CounterBlock do mod. Os cantos saem só da facing dos
+    vizinhos; a fileira vem depois, porque olha os braços dos cantos já decididos."""
+    anti = {v: k for k, v in HORARIO.items()}
+    balcoes = {p: s for p, s in b.items() if s.name == "oldstories:bar_counter"}
+
+    def vizinho(p, d):
+        return balcoes.get((p[0] + DIRS[d][0], p[1], p[2] + DIRS[d][1]))
+
+    def igual(p, d, f):
+        n = vizinho(p, d)
+        return n is not None and n.get("facing") == f
+
+    def de_lado(p, d, f):
+        n = vizinho(p, d)
+        g = n.get("facing") if n is not None else None
+        return g if g in (HORARIO[f], anti[f]) else None
+
+    partes = {}
+    for p, s in balcoes.items():
+        f = s.get("facing")
+        atras = de_lado(p, _OPOSTA[f], f)
+        frente = de_lado(p, f, f)
+        if atras and not igual(p, atras, f):
+            partes[p] = "corner_out_left" if atras == anti[f] else "corner_out_right"
+        elif frente and not igual(p, _OPOSTA[frente], f):
+            partes[p] = "corner_in_left" if frente == HORARIO[f] else "corner_in_right"
+
+    def bracos(p):
+        """{(lado do bloco, frente desse braço)}."""
+        f = balcoes[p].get("facing")
+        cw, ccw, parte = HORARIO[f], anti[f], partes.get(p)
+        return {"corner_out_left": {(cw, f), (_OPOSTA[f], ccw)},
+                "corner_out_right": {(ccw, f), (_OPOSTA[f], cw)},
+                "corner_in_left": {(cw, f), (f, cw)},
+                "corner_in_right": {(ccw, f), (f, ccw)}}.get(parte, {(cw, f), (ccw, f)})
+
+    def alcanca(p, d, f):
+        n = (p[0] + DIRS[d][0], p[1], p[2] + DIRS[d][1])
+        return n in balcoes and (_OPOSTA[d], f) in bracos(n)
+
+    for p, s in balcoes.items():
+        parte = partes.get(p)
+        if parte is None:
+            f = s.get("facing")
+            pos, neg = alcanca(p, HORARIO[f], f), alcanca(p, anti[f], f)
+            parte = "middle" if pos and neg else "left" if pos else "right" if neg else "single"
+        b[p] = s.with_(part=parte)
 
 
 def _igual(b, p, s, chaves) -> bool:

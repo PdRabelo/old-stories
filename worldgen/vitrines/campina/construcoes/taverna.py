@@ -263,7 +263,7 @@ def construir() -> Obra:
     with o.em("salao"):
         for x in range(5, 11):                                  # o balcão
             o.por(x, 1, 3, papel("balcao", facing="south", part="single"))
-            o.por(x, 2, 1, papel("prateleira", facing="south", part="single"))
+            o.por(x, 2, 1, papel("prateleira_garrafas", facing="south", part="single"))
         for x in (5, 6):
             o.por(x, 1, 1, papel("barril_cerveja", facing="south"))
         for x in (9, 10):

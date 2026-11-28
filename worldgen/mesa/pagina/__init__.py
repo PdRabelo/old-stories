@@ -14,6 +14,9 @@ Serve:
 - GET  /api/construir     o relatório do último `mesa construir` (out/terreno/construir.json)
 - POST /api/lote/<id>/ficha  faz a ficha do lugar do lote (E4b) a partir do lugar guardado; devolve a página
 - /lotes/<id>/...         a ficha e a folha do lote (out/lotes)
+- POST /api/relevo/previa {x0, z0, largura, profundidade, de?, k?} ou {alvo: id}: a prévia do relevo em segundos
+                          (MESA_RELEVO.md, R0); as imagens ficam em /relevo/pagina/
+- /relevo/...             as prévias do relevo (out/relevo)
 - GET  /api/historia      a camada História (Q3, HISTORIA_MODELO.md seção 9): NPCs no posto, quests, arcos e os
                           problemas do verificador com o ponto do mapa (historia/mapa.py); refeita quando algum
                           arquivo da história, dos ocupantes, das marcas ou do postos.json muda
@@ -29,6 +32,7 @@ import json
 import mimetypes
 import os
 import threading
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -90,6 +94,8 @@ class Mesa:
         self.lotes = pasta_regiao.parent.parent / "lotes"
         self._lugar = None                              # (mtime do meta.json, lugar guardado)
         self.trava = threading.Lock()
+        self.trava_previa = threading.Lock()
+        self.relevo = pasta_regiao.parent.parent / "relevo"
         self._plantas: dict[str, tuple[float, dict]] = {}
         self._historia: tuple[tuple, dict] | None = None   # (assinatura dos arquivos, mapa)
 
@@ -160,6 +166,27 @@ class Mesa:
             lugar = self._lugar[1]
         r = fazer(v, lote, lugar, self.regiao, self.lotes / lote_id)
         return 200, {"pagina": f"lotes/{lote_id}/ficha.html?t={int(mt)}", "imagens": [p.name for p in r["imagens"]]}
+
+    def previa(self, corpo: dict) -> tuple[int, dict]:
+        """A prévia do relevo (MESA_RELEVO.md, R0): {x0, z0, largura, profundidade, de?} ou {alvo: id}. Roda só os
+        pincéis no recorte (segundos) e grava em out/relevo/pagina/. Uma de cada vez."""
+        from ..terreno import previa as pv
+        v = carregar(self.vitrine)
+        de = corpo.get("de") or "sul"
+        if de not in pv.LADOS:
+            return 400, {"erros": [f"lado '{de}' (use {', '.join(pv.LADOS)})"]}
+        try:
+            if corpo.get("alvo"):
+                x0, z0, w, d = pv.caixa_de(v, str(corpo["alvo"]))
+            else:
+                x0, z0, w, d = (int(float(corpo[k])) for k in ("x0", "z0", "largura", "profundidade"))
+        except (KeyError, ValueError) as e:
+            return 400, {"erros": [f"prévia: {e}"]}
+        with self.trava_previa:
+            info = pv.rodar(v, x0, z0, w, d, de=de, k=float(corpo.get("k", 0.3)), pasta=self.relevo / "pagina")
+        t = int(time.time() * 1000)
+        info["url"] = {k: f"relevo/pagina/{n}?t={t}" for k, n in info["imagens"].items()}
+        return 200, info
 
     def historia(self) -> dict:
         """A camada História da página. Fica guardada até mudar um arquivo de que ela depende."""
@@ -238,6 +265,8 @@ def _handler(mesa: Mesa):
                     return self._arquivo(mesa.regiao, caminho[len("/regiao/"):])
                 if caminho.startswith("/lotes/"):
                     return self._arquivo(mesa.lotes, caminho[len("/lotes/"):])
+                if caminho.startswith("/relevo/"):
+                    return self._arquivo(mesa.relevo, caminho[len("/relevo/"):])
                 if caminho.startswith("/regiao_antes/"):
                     return self._arquivo(mesa.antes, caminho[len("/regiao_antes/"):])
                 if caminho == "/api/construir":
@@ -259,6 +288,14 @@ def _handler(mesa: Mesa):
 
         def do_POST(self):
             partes = urlparse(self.path).path.strip("/").split("/")
+            if partes == ["api", "relevo", "previa"]:
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                    corpo = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+                    codigo, resp = mesa.previa(corpo)
+                except Exception as e:            # noqa: BLE001 - a página mostra o erro
+                    codigo, resp = 500, {"erros": [f"{type(e).__name__}: {e}"]}
+                return self._json(codigo, resp)
             if len(partes) == 4 and partes[:2] == ["api", "lote"] and partes[3] == "ficha":
                 try:
                     codigo, resp = mesa.ficha(partes[2])

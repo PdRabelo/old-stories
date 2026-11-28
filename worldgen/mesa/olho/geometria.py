@@ -320,6 +320,19 @@ class Montador:
                 self._ctm(pos, s, m, info)
             else:
                 self._modelo(pos, s, m, x, y, uvl, info)
+        if s.name in self.rec.movimento and info["partes"]:
+            self._partes_moveis(pos, s, info)
+
+    def _partes_moveis(self, pos, s, info):
+        """As partes móveis não estão no blockstate (o jogo as desenha à parte): entram na pose de repouso,
+        giradas na charneira e com o mesmo giro em Y do corpo."""
+        mov = self.rec.movimento[s.name]
+        _, x, y, _, _ = info["partes"][0][0]
+        for parte in mov["parts"]:
+            m = self.rec.modelo(parte["model"])
+            giro = {"origin": mov["pivot"], "axis": "x", "angle": -mov["rest"] * parte["frac"]}
+            els = [{**el, "rotation": giro} for el in m.get("elements", [])]   # as partes vêm sem rotação própria
+            self._modelo(pos, s, {**m, "elements": els}, x, y, False, info)
 
     def _cull(self, pos, s, direcao: str, info) -> bool:
         d = DIRS[direcao]

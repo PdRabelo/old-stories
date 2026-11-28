@@ -28,13 +28,15 @@ itens:
         - {de: 13, ate: 14, tipo: areia}
         - {de: 15, tipo: lama}
 
+  # Prova de conceito do /relevo (2026-11-28): o afluente nasce no poço da gaveta e desce os três patamares
+  # (três quedas de ~14 blocos) até a campina.
   - id: afluente_norte
-    pontos: [[880, 220], [930, 420], [960, 600], [990, 760], [1002, 818]]
-    meandro: 10
+    pontos: [[868, 300], [880, 345], [895, 400], [915, 470], [945, 540], [960, 600], [990, 760], [1002, 818]]
+    meandro: 8
     trechos:
-      - {de: 0, largura: 5, profundidade: 1.5}
-      - {de: 2, largura: 7, profundidade: 2}
-    margens: {padrao: junco}
+      - {de: 0, largura: 8, profundidade: 2}
+      - {de: 4, largura: 7, profundidade: 2}
+    margens: {padrao: pedra, trechos: [{de: 4, tipo: junco}]}
 
   # Sangradouro: a saída do lago do oeste até o rio principal, logo acima do vau.
   - id: sangradouro
@@ -68,3 +70,21 @@ itens:
       trechos:
         - {de: 5, ate: 8, tipo: junco}
         - {de: 9, tipo: areia}
+
+  # Prova de conceito do /relevo (2026-11-28): três saltos. Cada um sai de uma lagoa de degelo na beira do
+  # paredão e cai de uma vez (~140 blocos) na frente da gaveta, no poço.
+  - id: salto_oeste
+    pontos: [[800, 234], [806, 252], [810, 272]]
+    meandro: 0
+    trechos: [{de: 0, largura: 5, profundidade: 1.5}]
+    margens: {padrao: pedra}
+  - id: salto_central
+    pontos: [[866, 232], [866, 252], [866, 272]]
+    meandro: 0
+    trechos: [{de: 0, largura: 7, profundidade: 1.5}]
+    margens: {padrao: pedra}
+  - id: salto_leste
+    pontos: [[928, 238], [924, 255], [918, 272]]
+    meandro: 0
+    trechos: [{de: 0, largura: 5, profundidade: 1.5}]
+    margens: {padrao: pedra}

@@ -34,7 +34,34 @@ def test_checar_pinceis():
     erros = checar_relevo([{"id": "a", "pincel": "colina", "pontos": [[0, 0]]}])
     assert any("altura" in e for e in erros) and any("base" in e for e in erros)
     assert any("desconhecido" in e for e in checar_relevo([{"id": "a", "pincel": "base"},
-                                                            {"id": "b", "pincel": "vulcao"}]))
+                                                            {"id": "b", "pincel": "dragao"}]))
+    # vulcão e câmara (prova de conceito do /relevo)
+    assert any("topo" in e for e in checar_relevo([{"id": "a", "pincel": "base"},
+                                                   {"id": "v", "pincel": "vulcao", "pontos": [[0, 0]]}]))
+    assert any("raio" in e for e in checar_relevo([{"id": "a", "pincel": "base"},
+                                                   {"id": "c", "pincel": "camara", "centro": [0, 0], "piso": 80}]))
+
+
+def test_vulcao_e_camara():
+    import numpy as np
+    from mesa.terreno.campo import Grade
+    from mesa.terreno.relevo import Contexto, relevo
+    from osw.core.cavemodel import chamber_air
+    from osw.core.items import Chamber
+    ctx = Contexto(vitrine="t", nivel_do_mar=63)
+    itens = [{"id": "b", "pincel": "base", "altura": 70, "ondulacao": 0, "miudo": 0},
+             {"id": "v", "pincel": "vulcao", "pontos": [[100, 100]], "raio": 80, "pe": 70, "topo": 150,
+              "cratera": 15, "profundidade": 12}]
+    h = relevo(Grade.blocos(0, 0, 200, 200), itens, ctx)
+    X, Z = np.meshgrid(np.arange(200) + 0.5, np.arange(200) + 0.5)
+    anel = np.abs(np.hypot(X - 100, Z - 100) - 16) < 3
+    borda = h[anel].max()
+    assert borda > 148 and h[100, 100] < borda - 8          # cratera abaixo da borda
+    meio = np.abs(np.hypot(X - 100, Z - 100) - 40) < 2
+    assert abs(h[5, 5] - 70) < 1.0 and h[meio].mean() > 90    # a saia emenda no chão; a encosta sobe
+    c = Chamber(id="g", center=(100.0, 85.0, 100.0), radius=(20.0, 10.0, 20.0), floor=80)
+    ar = chamber_air(c, None, np.array([100, 100, 100]), np.array([80, 81, 96]), np.array([100, 100, 100]))
+    assert list(ar) == [False, True, False]                  # piso fica, acima do piso é ar, teto fica
 
 
 @pytest.fixture(scope="module")
@@ -54,25 +81,11 @@ def test_rio_desce_e_chega_ao_mar(campina):
 
 
 def test_agua_do_rio_nao_vaza(campina):
-    """Dentro de cada patamar, o leito fica abaixo da água; logo fora do canal, o chão segura a água."""
+    """Dentro de cada patamar, o leito fica abaixo da água; logo fora do canal, o chão segura a água
+    (mesa/terreno/regras_agua.py)."""
+    from mesa.terreno.regras_agua import leito_e_margem
     t = campina
-    for rio in campina.agua.rios:
-        _sem_vazar(t, rio)
-
-
-def _sem_vazar(t, rio):
-    nrm = campo.normais(rio.centro)
-    for i in range(0, len(rio.centro), 40):
-        L = rio.nivel[i]
-        if L < t.ctx.nivel_do_mar:
-            continue
-        x, z = rio.centro[i]
-        assert t.h[int(z), int(x)] - 1 < L, f"leito seco no bloco {i}"
-        for lado in (1, -1):
-            px, pz = rio.centro[i] + nrm[i] * lado * (rio.largura[i] / 2 + 1.5)
-            if t.agua.nivel[int(pz), int(px)] >= L:
-                continue        # dentro de um lago: a margem está debaixo d'água
-            assert t.h[int(pz), int(px)] - 1 >= L, f"margem baixa no bloco {i}"
+    assert leito_e_margem(t.h, t.agua, t.ctx.nivel_do_mar) == []
 
 
 def test_afluentes_chegam_no_nivel_do_principal(campina):

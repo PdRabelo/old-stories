@@ -33,3 +33,28 @@ itens:
     leito: minecraft:mud
     ilhotas:
       - [[1712, 1222], [1738, 1214], [1748, 1240], [1722, 1252]]
+
+  # Prova de conceito do /relevo (2026-11-28): o poço na boca da gaveta, onde caem as três cachoeiras. Fica
+  # fora do teto da gaveta (o jogo limita o chão a nível+1 dentro do contorno da água).
+  - id: poco_da_gaveta
+    margem: pedra
+    contorno: [[795, 262], [870, 258], [940, 265], [935, 298], [872, 310], [800, 300]]
+    nivel: 118
+    profundidade: 5
+
+  # As três lagoas de degelo na beira do paredão: a água transborda pela borda e cai de uma vez na gaveta.
+  - id: lagoa_do_salto_oeste
+    margem: pedra
+    contorno: [[785, 226], [815, 224], [822, 236], [812, 240], [790, 240], [780, 234]]
+    nivel: 254
+    profundidade: 3
+  - id: lagoa_do_salto_central
+    margem: pedra
+    contorno: [[848, 222], [880, 220], [886, 232], [876, 237], [852, 237], [844, 230]]
+    nivel: 259
+    profundidade: 3
+  - id: lagoa_do_salto_leste
+    margem: pedra
+    contorno: [[912, 226], [944, 226], [950, 238], [935, 244], [915, 244], [908, 236]]
+    nivel: 249
+    profundidade: 3

@@ -1,0 +1,60 @@
+# Bestiário
+
+Documentação dos mobs do Old Stories: o que são, onde vivem, como lutam e o que deixam cair. Mobs
+novos entram aqui pela skill `/forge` (modelo em `.claude/skills/forge/bestiario_modelo.md`). Lore é
+opcional: mob que é "só um monstro" tem entrada curta.
+
+## Índice
+
+| Mob | id | Papel | Nível | Região | Status |
+|---|---|---|---|---|---|
+| Saqueador | `bandit` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
+| Arqueiro Saqueador | `bandit_archer` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
+| Capitão Saqueador | `bandit_captain` | elite | 5 | — | instalado (modelo humanoide, sem entrada detalhada) |
+| Lobo Corrompido | `corrupted_wolf` | comum | 3 | — | instalado (Blockbench, sem entrada detalhada) |
+| Escorpião de Cinzas | `ash_scorpion` | comum | 4 | — | instalado (forja V3, sem entrada detalhada) |
+| Espírito de Cristal | `espirito_cristal` | — | 5 | Cavernas de cristal | instalado (forja V3, sem entrada detalhada) |
+| Wendigo | `wendigo` | — | 9 | — | instalado (forja V3, referência de qualidade, sem entrada detalhada) |
+| Sino-do-Céu | `sky_bell` | comum | 12 | Ilhas suspensas | instalado (forja V3, aguardando teste no jogo) |
+| Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar |
+
+Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
+pelo `/forge`. As versões de teste antigas foram apagadas (o Golem de Magma saiu por inteiro).
+
+---
+
+## Sino-do-Céu (`sky_bell`)
+
+![Sino-do-Céu](../art/forge/out/sky_bell/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| comum | 12 | Ilhas suspensas (céu, endgame), em grupos de 2–4 | Feérico | instalado, aguardando teste no jogo |
+
+**Conceito.** Campânula que perdeu a haste: o sino de uma flor virada para baixo, com um núcleo de luz dentro, um botão fechado no topo e fios de pólen que pendem soltos. Flutua à deriva; bonito, e só depois se nota que dois dos fios têm ferrão.
+
+**Em combate.** Duas investidas, escolhidas pela distância. *Mergulho em espiral* (de 2,2 a 5,5 blocos): sobe e encolhe (as pétalas fecham, o núcleo brilha, o sino se contrai), gira e cai sobre o alvo, com impacto em 0,7 s. *Ferroada dupla* (até 2,4 blocos): recua e arma o fio direito, ferroa em 0,4 s e o esquerdo em 0,6 s. Frágil (38 de vida, 1 de defesa): um bom golpe derruba, mas quase nunca se deixa pegar parada. Voa de verdade (paira ~1,3 bloco acima do chão e mergulha sobre o alvo); anda por pulsos de sino e corre contraído, com os fios para trás.
+
+**Drops.** Nenhum por enquanto (falta um item adequado para o Feérico). XP 30, moedas 2–5.
+
+Arquivos: ficha `art/forge/fichas/sky_bell.md`, script `art/forge/mobs/sky_bell.py`. O brilho usa o `HaloLayer` (ver `art/forge/README.md`, `Model.halo`).
+
+---
+
+## Gárgula de Torre (`tower_gargoyle`)
+
+![Gárgula de Torre](../art/forge/out/tower_gargoyle/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| elite | 7 | Campina: torres do castelo, portões de casas nobres, topo da ruína colossal; sozinha ou em dupla | Construto | comportamento refeito em 2026-11-27 (voo, combate, poleiro, pele de pedra), aguardando compilar e testar no jogo |
+
+**Conceito.** A guardiã de pedra de uma torre de casa nobre, magra e agachada, de crânio largo e curto, braços longos de garras em gancho e asas de morcego de pedra que se dobram atrás do corpo. Fica imóvel no poleiro como uma estátua cinza, de pedra fria e líquen; quando alguém passa a até 16 blocos na horizontal (ela vigia de cima: vê até 24 blocos abaixo) ou a fere, ela grita, a casca de pedra se solta em lascas, a brasa do brasão e dos olhos acende e ela decola.
+
+**Em combate.** Voa sempre (7,5 blocos/s na perseguição, mais rápida que um jogador correndo) e não fica parada na sua frente: circula acima do alvo e investe. *Patada dupla* (colada): arma em 0,25 s seguindo o alvo e solta duas garradas cruzadas, quase sem empurrão. *Rasante* (de 2,5 a 9 blocos): sobe com as asas ao alto (o aviso, 0,5 s), fecha as asas e mergulha mirando onde o alvo vai estar; quem só anda de um lado para o outro é pego, quem esquiva no tempo certo escapa. *Lufada de asa* (perto): o ar varre um arco de 170° e afasta um pouco; emenda num rasante. Depois de cada golpe ela recua e sobe por um instante: a janela para revidar. *Queda de torre* (habilidade, até 7 blocos, recarga 12 s): um círculo de 4 blocos com borda em brasa marca o chão enquanto ela sobe, paira e despenca; no impacto, um estrondo de pedra e o chão levanta em anéis a partir do ponto (3 blocos). *Grito de guerra* (habilidade, recarga 30 s): dá Força a quem estiver por perto. Se o alvo foge (4 s sem alvo ou mais de 40 blocos do poleiro), ela desiste, volta regenerando, pousa exatamente no poleiro e petrifica de novo; atacada ou com alguém perto do poleiro na volta, retoma a luta.
+
+**Drops.** Nenhum por enquanto (a definir). XP 140, moedas 10 a 22.
+
+**Lore.** As casas nobres mandaram esculpir guardiões em pedra e a Igreja da Chama os abençoou com brasa no peito. Com as casas em guerra de intriga e os mestres de obra mortos, a brasa continuou acesa e ninguém mais manda neles. O brasão no peito é o da casa que a encomendou, rachado e apagado de propósito.
+
+Arquivos: ficha `art/forge/fichas/tower_gargoyle.md`, script `art/forge/mobs/tower_gargoyle.py`. Usa o poleiro dormente (`model.dormant` do JSON, ver `GeoRpgMob`), a pele de pedra (`tower_gargoyle_stone.png`, `StoneSkinLayer`), o voo e a luta de voadora (`FlyerMoveControl`, `FlyerCombatGoal`) e o `HaloLayer` para o brilho do brasão e dos olhos.

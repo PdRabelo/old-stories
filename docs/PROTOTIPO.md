@@ -308,7 +308,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Classes em JSON** em `data/oldstories/oldstories/class/<id>.json`: `name`, `skill_bar` (até 9 ids; posição = tecla) e `hand_elements` (opcional). O personagem guarda o id da classe (`oldstories:mage` por padrão; saves antigos com `mage` continuam funcionando).
 - **Elementos e combo:**
   - **Água** aplica **Molhado** (efeito de status próprio: pinga água e apaga fogo).
-  - **Terra** num alvo Molhado consome o Molhado e cria um **lamaçal** aos pés dele: camada de lama falsa (block displays) no chão e lentidão IV nos mobs dentro. Lamaçais muito próximos se juntam. Números em `combo/mud.json` (`radius`, `duration_ticks`, `slowness_level`).
+  - **Terra** num alvo Molhado consome o Molhado e cria um **lamaçal** aos pés dele: lama desenhada no chão (efeito V2, camada `decal`), lentidão IV e Enlameado em quem está dentro. Não nasce um lamaçal colado em outro. Reação em `reaction/mud.json`, números na skill `mud_pool` (`art/forge/fx/skills/mud_pool.py`).
   - O lamaçal ainda não "afunda" o mob visualmente; fica para a passada de visual.
 - **Skills do Elementalista:**
 

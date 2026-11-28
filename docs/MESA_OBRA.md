@@ -1,0 +1,106 @@
+# Projeto Mesa: o kit de construção (E2)
+
+> O método das construções do E2 de [`MESA_PILOTO.md`](MESA_PILOTO.md). Código: `worldgen/mesa/obra/`. As
+> construções ficam em `worldgen/vitrines/campina/construcoes/<id>.py`. Testes: `worldgen/tests/test_mesa_e2.py`.
+
+## Comando (de dentro de `worldgen/`)
+
+```
+python -m mesa obra ferraria            # constrói, grava o template e a folha do olho
+python -m mesa obra ferraria --so-nbt   # só o template
+python -m mesa obra ferraria --jogo     # também a maquete para ver no jogo (abaixo)
+python -m mesa inspecionar ferraria     # só o inspetor (caminho, soltos, invasão, escuro, portas, cabeça)
+```
+
+O `obra` roda o inspetor no fim (`--sem-inspetor` desliga). A obra só vai ao usuário com o inspetor limpo ou com
+cada aviso aceito (`o.aceitar(chave, motivo)`). Como ele decide está em [`MESA_INSPETOR.md`](MESA_INSPETOR.md),
+seção 4.
+
+**Ver no jogo (`--jogo`):** grava a maquete (a obra com o terreno de teste em volta e ar por cima, para limpar o
+lugar) em `run-server/campina/generated/oldstories/structures/bancada/<id>.nbt`, que o jogo lê sem recompilar o
+mod, e imprime o `/place template oldstories:bancada/<id> x y z` na posição da obra na bancada. `--jogo w4` grava
+em outro save de `run-server`. O save `campina` ainda não existe: para criá-lo plano, com o chão em y=64 (o
+`bancada.y` do `vitrine.yaml`), o `server.properties` leva, antes da primeira subida:
+
+```
+level-name=campina
+level-type=minecraft\:flat
+generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":124},{"block":"minecraft:dirt","height":3},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
+```
+
+A obra fica como no olho, com a encosta.
+
+Saída: `worldgen/out/obras/<id>.nbt` (o template do jogo, com o ar dos cômodos) e `worldgen/out/olho/<id>.png`
+(a folha). Leva cerca de 1 minuto, quase todo na folha.
+
+## Uma construção = um arquivo
+
+`construcoes/<id>.py` tem `construir() -> Obra`. Coordenadas locais: x para leste, y para cima, z para sul. `y=0`
+é o piso do térreo e o chão de fora fica em `y=-1`. A porta olha para o sul (rotação 0). O que a obra põe abaixo
+de `y=0` (caminho, cascalho, grama) é o chão: a folha desenha, mas não conta no tamanho nem nos andares.
+
+O ciclo de cada construção segue o piloto: ficha → silhueta → módulos → interior → desgaste → folha →
+autocrítica escrita → mais uma passada → mostrar. O `estado` no `.yaml` acompanha.
+
+## As peças
+
+| Arquivo | O quê |
+|---|---|
+| `kit.py` | `Obra` (a grade), `S()` (vanilla) e `F()` (forja), **papéis**, `acaso` e `ruido` com semente fixa, `mistura` |
+| `modulos.py` | paredes, piso, porta, janela (vidraça, persianas abertas, peitoril, vaso), viga, pilar, mísulas, cornija, telhado de duas águas (escada sobre forro), empena, trapeira, meia-água em lajes, chaminé (com estreitamento, coroa e fumaça), escada interna, `acabar` |
+| `desgaste.py` | musgo na base, rachaduras, fuligem, telhas remendadas, hera, mato no pé da parede, chão gasto em manchas |
+| `telhado.py` | **telhado por volumes**: a obra descreve os corpos (duas águas, quatro águas, uma água, pirâmide, cone), com perfil (reto, baixo, sino, íngreme, torre ou uma lista de passos), telha e pontas levantadas; o kit junta pela maior altura e assenta escada, laje, enchimento e forro, com rincão, espigão e cumeeira cruzada saindo sozinhos; contorno numa família de pedra nas bordas pedidas (empena, cumeeira, espigão, beiral) |
+| `inspetor.py` | o inspetor: anda pela obra com as formas dos modelos (caminho de ida e volta, alvos, andares), acha o que o jogo derruba, o que fica sem contato, fresta e peça que atravessa, invasão de cômodo, escuro, portas e cabeça |
+| `encaixe.py` | terreno de teste (só para o olho), fundação que desce até o chão e corta o morro, patamar com arrimo, escada que desce o barranco, estacas |
+| `provas/` | versões antigas guardadas para comparar (`ferraria_v1.py`) |
+
+**Até onde o kit vai:** ele faz o ofício (como assentar uma forma), nunca a forma. A regra e o caderno de cada obra
+estão em [`MESA_CADERNO.md`](MESA_CADERNO.md).
+
+**Terreno:** `o.chao` guarda a altura do chão por coluna e `o.g(x, z)` lê. O terreno de teste vai em `o.terreno`,
+desenhado na folha e fora do template. As peças de encaixe vão no template, e o mesmo arquivo lê o chão de verdade
+quando a obra for posta no mapa. Na folha, as isométricas recortam o terreno perto da obra e as fachadas usam a
+encosta inteira. `o.pisos` diz os andares quando a conta automática erra.
+
+**Papel** é o nome do que o bloco faz na obra (`braseiro`, `fole`, `bigorna`, `tempera`, `ferramentas`...). Cada
+papel aponta para o bloco da forja e, enquanto ele não existe, para um vanilla no lugar. Quando a forja instala o
+bloco (o blockstate aparece em `assets/oldstories/blockstates/`), a obra troca sozinha. O comando lista os
+papéis que ainda estão com vanilla.
+
+**`acabar`** faz o que o jogo não refaz ao pôr um template: as partes das peças conectadas da forja (viga, pilar,
+parapeito, mesa, banco), com a mesma regra do `Connecting.refresh`, e as formas vanilla (cantos de escada,
+cercas, vidraças, muros).
+
+**Acaso:** todo sorteio passa por `obra.acaso(chave...)` ou `obra.ruido(nome, x, z, escala)`, com a semente do
+id da construção. A mesma obra sai sempre igual. O desgaste usa `ruido` (manchas contínuas), não sorteio bloco a
+bloco, que lê como confete.
+
+## Cômodos, estrutura e apoio (MESA_INSPETOR.md 3.1, feito 2026-11-27)
+
+- **Cômodos reservados:** `o.comodo(nome, x0, y0, z0, x1, y1, z1)` declara o volume de ar. `o.por()` barra o que
+  entrar nele sem ser dele (anota em `o.invasoes`, e o inspetor lista cada grupo como "barrado"). Só passa quem está
+  em `with o.em(nome):` ou leva `comodo=nome` (mobiliário, escada, luz do cômodo). Abrir vão (ar) é sempre
+  permitido. O telhado (enchimento, forro, empena) e a fundação (enchimento do pé) pulam cômodo sozinhos, sem aviso.
+  Declare os cômodos no começo do arquivo; um cômodo por andar e por quarto, até onde o pé-direito é livre.
+- **Estrutura é tora vanilla:** `pilar()` e `viga()` põem `stripped_dark_oak_log` (bloco cheio, encosta em tudo).
+  `papel("pilar")` e `papel("viga")` (a peça da forja, com aba e fresta) ficam só para viga à vista.
+- **Escada reta:** `escada_reta(..., andar=y_do_piso_de_cima)` calcula os degraus (o último fica no plano do piso;
+  com um a menos, o andar só se alcança pulando). `escada_de_terreno(..., soleira=True)` faz o primeiro degrau uma
+  laje (0,5 + 0,5), para a porta não abrir direto sobre escada; o primeiro degrau fica no nível do piso, não 1 abaixo.
+- **Telhado:** `tel.excluir(colunas)` tira colunas dos volumes (a torre atravessa o telhado em vez de ele passar por
+  dentro dela). As pontas assentam em bloco cheio (sobre laje ficavam com meio bloco de ar).
+- **Janela:** a persiana não entra na frente de porta nem de outra vidraça.
+- **Apoio:** o que pende (lanterna, tabuleta) precisa de bloco em cima; lanterna em pé precisa de bloco cheio embaixo
+  (baú e barril da forja não valem: use `lanterna_parede` numa parede ou lanterna pendurada).
+
+## Lições da ferraria
+
+- Uma seção de chaminé 2 × 2 deixa a fogueira da fumaça à mostra pelo lado: a coroa (anel de pedra com mísulas
+  nas duas últimas fiadas) fecha e ainda dá o remate visto de longe.
+- O chão sorteado bloco a bloco vira confete. Manchas de ruído com a força do uso caindo com a distância leem
+  como terreiro pisado.
+- A placa colada na parede sob o balanço some a 16 blocos. Pendurada num braço de viga na quina, de lado para a
+  rua, ela aparece de longe e de perto.
+- Telhado de 45° liso é o que mais denuncia "casa de Minecraft": a trapeira e a cornija quebram a água.
+- A v1 levou 6-7: caixa com um V em cima, num platô. A v2 parte da silhueta vista de cima (telhado por volumes,
+  contorno, pontas) e do encaixe na encosta.

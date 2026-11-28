@@ -354,5 +354,19 @@
   "oldstories.harvest.need_level": "Sua mão ainda não serve para isso (%s %s, você tem %s).",
   "oldstories.harvest.shattered": "Partiu! Só sobraram fragmentos.",
   "oldstories.harvest.purity": "Minério com %s%% de pureza.",
-  "oldstories.item.purity": "Pureza: %s%%"
+  "oldstories.item.purity": "Pureza: %s%%",
+  "item.oldstories.smith_hammer": "Martelo de forja",
+  "item.oldstories.smith_tongs": "Tenaz",
+  "item.oldstories.slag_scraper": "Raspador de escória",
+  "item.oldstories.crucible": "Cadinho",
+  "item.oldstories.veil_dust": "Pó de drusa do Véu",
+  "item.oldstories.veiled_iron_ingot": "Lingote de ferro velado",
+  "item.oldstories.quench_oil": "Óleo de têmpera",
+  "item.oldstories.salt": "Sal grosso",
+  "item.oldstories.smith_sketch": "Esboço de ferreiro",
+  "item.oldstories.workpiece": "Peça em obra",
+  "item.oldstories.sword_grip": "Cabo de espada",
+  "item.oldstories.sword_guard": "Guarda de espada",
+  "item.oldstories.short_sword": "Espada curta de ferro",
+  "item.oldstories.veiled_short_sword": "Espada curta de ferro velado"
 }

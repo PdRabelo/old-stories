@@ -354,5 +354,19 @@
   "oldstories.harvest.need_level": "Your hand isn't ready for this yet (%s %s, you have %s).",
   "oldstories.harvest.shattered": "It shattered! Only fragments are left.",
   "oldstories.harvest.purity": "Ore with %s%% purity.",
-  "oldstories.item.purity": "Purity: %s%%"
+  "oldstories.item.purity": "Purity: %s%%",
+  "item.oldstories.smith_hammer": "Forging Hammer",
+  "item.oldstories.smith_tongs": "Smithing Tongs",
+  "item.oldstories.slag_scraper": "Slag Scraper",
+  "item.oldstories.crucible": "Crucible",
+  "item.oldstories.veil_dust": "Veil Druse Dust",
+  "item.oldstories.veiled_iron_ingot": "Veiled Iron Ingot",
+  "item.oldstories.quench_oil": "Quenching Oil",
+  "item.oldstories.salt": "Coarse Salt",
+  "item.oldstories.smith_sketch": "Smith's Sketch",
+  "item.oldstories.workpiece": "Workpiece",
+  "item.oldstories.sword_grip": "Sword Grip",
+  "item.oldstories.sword_guard": "Sword Guard",
+  "item.oldstories.short_sword": "Iron Short Sword",
+  "item.oldstories.veiled_short_sword": "Veiled Iron Short Sword"
 }

@@ -73,6 +73,7 @@ A arte sai pela forja de blocos (`/forja-item`), com ficha, e respeita o piso de
 |---|---|
 | **Martelo de forja** | Ferramenta da bigorna. Tem tier e qualidade, e o bônus dela entra na nota |
 | **Tenaz** | Única forma de segurar metal quente. Leva a peça entre braseiro, bigorna, barril e rebolo |
+| *Martelo e tenaz de nível* | Depois do piloto: cada material pede martelo e tenaz de tier igual ou maior (ferro velado e os materiais de boss não se trabalham com ferramenta de ferro). O martelo e a tenaz de hoje são a textura base, tier 1 (decisão de 2026-11-28) |
 | **Raspador** | Tira a escória do cadinho |
 | **Cadinho** | Vai no braseiro com o minério (e o pó de drusa, na liga). Despeja na lingoteira |
 | **Minério de ferro** | O drop do `iron_outcrop` ganha **pureza** (seção 4) |
@@ -155,7 +156,7 @@ A regra:
 | Material | Tier | De onde vem | Nível de ferraria | Particularidade |
 |---|---|---|---|---|
 | Ferro | 1 | `iron_outcrop` (mineiro nv. 1+) | 1 | Janela de trabalho larga |
-| Ferro velado | 2 | liga: ferro + pó de drusa | 15 | Janela estreita, calor alto, brilho violeta na peça |
+| Ferro velado | 2 | liga: ferro + pó de drusa | 15 | Janela estreita, calor alto, veio ciano do Véu na peça |
 
 ### 5.2 Liga
 
@@ -464,7 +465,20 @@ Em `data/oldstories/oldstories/`:
 O3 (arte) depende só da spec e pode andar antes do código, mas segue a ordem linear do projeto
 (feedback-linear-no-parallel). Cada etapa termina com revisão do usuário e commit.
 
+**Peças da O3 que ficam incompletas de propósito.** Na O3 elas são só arte (e estados trocados por `/setblock`).
+Vapor, efeitos, som, animação e uso ficam para a O4 e a O5, e **o agente dessas etapas tem que voltar em cada peça**,
+mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na seção "Voltar nesta peça".
+
+- **Barril de têmpera** (`art/forge/fichas/item_quench_barrel.md`): na O4, ligação ao núcleo e direito de uso; na O5,
+  encher e esvaziar, usos por enchimento, vapor, chiado, o óleo pegando fogo, a peça mergulhando, a superfície
+  reagindo e o gesto do jogador.
+
 ## 17. Em aberto
+
+- **Martelo e tenaz de nível alto:** tier na ferramenta (tag, como a picareta de coleta) e o material exigindo o
+  tier; arte nova por tier a partir da base de hoje. Entra junto com o primeiro material acima do ferro velado.
+- **Espada curta de verdade:** a de hoje é placeholder (o usuário achou feia; refazer pela `/forja-item` inteira,
+  com entrevista e conceitos, quando a forja chegar no item final).
 
 - **Trocar de profissão**: proposta, custo alto em dinheiro com o mestre e o XP da antiga guardado (volta se
   reaprender). Precisa decisão.
@@ -525,3 +539,9 @@ O3 (arte) depende só da spec e pode andar antes do código, mas segue a ordem l
     Tempos, ângulos e som no `motion` da peça; o som é vanilla provisório até a O5.
   - Faísca no braseiro, calor, carvão e quem pode bombear ficam para a O4 (hoje qualquer jogador bombeia).
   - Roteiro de teste: `art/forge/fichas/item_forge_bellows.md`.
+- 2026-11-28: **O3, parte dos itens, instalada** (14 itens pela forja de pixel, ficha
+  `art/forge/fichas/item_lote_ferraria.md`): martelo e tenaz (3D, aprovados como textura base), raspador, cadinho,
+  pó de drusa, lingote de ferro velado e espada de ferro velado (pulso ciano), óleo, sal, esboço, cabo, guarda,
+  espada curta (placeholder) e a **peça em obra** com 4 estágios (`META["variants"]`, novo na forja: propriedade
+  `oldstories:stage`, registrada no Java na O5). Os blocos da oficina o usuário faz em paralelo.
+

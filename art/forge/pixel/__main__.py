@@ -48,6 +48,18 @@ def build(names):
             sprites = [mod.build(t=i / anim["frames"]) for i in range(anim["frames"])]
             bake_frames(sprites)
             sprite = sprites[0]
+        elif mod.META.get("variants"):
+            # variantes de desenho (ex.: estágios da peça em obra): a 0 é o ícone; as outras viram
+            # <nome>_<variante>.png e, no install, modelos escolhidos pela propriedade do item
+            names_v = mod.META["variants"]["names"]
+            sprites = [mod.build(variant=i) for i in range(len(names_v))]
+            for sp in sprites:
+                sp.bake()
+            for vn, sp in zip(names_v[1:], sprites[1:]):
+                sp.image().save(OUT / f"{name}_{vn}.png")
+            preview.hstack([preview.label(preview.zoom(sp.image(), 5), vn)
+                            for vn, sp in zip(names_v, sprites)]).save(OUT / f"{name}_variants.png")
+            sprite = sprites[0]
         else:
             sprite = mod.build()
             sprite.bake()
@@ -353,6 +365,20 @@ def install(names):
                     model["textures"] = install_frame(fam, icon_tex)
                     line += f" + moldura {fam} (textures/item/{FRAME_DIR}/{fam}_*.png)"
                 alt = ASSETS / "models" / "item" / f"{name}_{when}.json"
+                variants = meta.get("variants")
+                if variants and moving_dst is not None:
+                    raise SystemExit(f"{name}: variants e animate.when juntos ainda não")
+                if variants:
+                    # a propriedade (registrada no Java) vale o índice da variante; o override de maior índice
+                    # que ela alcança ganha (o jogo testa >=, do último para o primeiro)
+                    prop = variants["property"]
+                    model["overrides"] = []
+                    for i, vn in enumerate(variants["names"][1:], start=1):
+                        _copy_texture(OUT, f"{name}_{vn}", dst.with_name(f"{dst.stem}_{vn}.png"), False)
+                        _write_json(ASSETS / "models" / "item" / f"{name}_{vn}.json",
+                                    {"parent": parent, "textures": {"layer0": f"{icon_tex}_{vn}"}})
+                        model["overrides"].append({"predicate": {prop: i}, "model": f"oldstories:item/{name}_{vn}"})
+                    line += f" + {len(variants['names']) - 1} variantes ({prop})"
                 if moving_dst is not None:
                     # a propriedade oldstories:<when> (OldStoriesClient.registerItemProperties) vale 1 enquanto
                     # quem segura o item se mexe; o override troca para o modelo com a textura animada

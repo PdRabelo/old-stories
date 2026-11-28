@@ -138,6 +138,12 @@ def model3d():
   luz suave pulsante. O install monta um `neoforge:composite` (filho `body` + filho `halo` com `render_type:
   oldstories:glow`, aditivo). Aparece na mão e no chão, não no inventário. Exemplo: `items/veil_staff.py`.
 - O brilho que corre no cristal (`materials.glint_band`, `crystal(glint=)`) existe mas ficou sem uso: no jogo leu abrupto.
+- **Variantes por propriedade** (`META["variants"] = dict(property="oldstories:stage", names=["bar", "drawn", ...])`):
+  o `build(variant=i)` desenha cada uma; a 0 é o ícone e as outras viram `<id>_<nome>.png` (prévia lado a lado em
+  `<id>_variants.png`). O install escreve `textures/item/<id>_<nome>.png`, `models/item/<id>_<nome>.json` e os
+  `overrides` no modelo do item (predicado = índice da variante). A propriedade é registrada no Java
+  (`ItemProperties`); sem ela o item mostra a variante 0. Só em `item`/`handheld`, sem `animate.when`. Exemplo:
+  `items/workpiece.py` (os 4 estágios da peça em obra).
 - **Partícula:** `kind="particle"` + `flipbook=True` exporta uma folha em `out/pixel/particles/<id>/` (layout de
   `assets/oldstories/`), sem instalar. Projétil de skill **não** é item: o visual dele é da forja de efeitos.
 

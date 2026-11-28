@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "oldstories:item/workpiece"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:stage": 1
+      },
+      "model": "oldstories:item/workpiece_drawn"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 2
+      },
+      "model": "oldstories:item/workpiece_rough"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 3
+      },
+      "model": "oldstories:item/workpiece_blade"
+    }
+  ]
+}

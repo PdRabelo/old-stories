@@ -48,6 +48,11 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
 - **Ícone de skill:** anel em perspectiva (metade atrás do orbe) lia como um "X" a 16 px; vista de frente lê.
   Moldura com placa de fundo = 3 camadas (placa, conteúdo, aro).
 
+- **Lote corrido não serve para a peça que importa (`short_sword`, 2026-11-28):** 14 itens feitos numa leva, sem
+  entrevista nem conceitos, passaram nos simples (martelo, tenaz aprovados) e falharam na espada ("péssima").
+  Lâmina em folha larga com `metal` de faixa alta virou uma placa branca em degraus; e no 3D, lâmina de uma caixa
+  só é um tijolo. Arma e item de destaque: skill inteira, um por vez, com a Espada da Guilda ao lado.
+
 ## Pontos de coleta
 - **Só o que aponta para fora da pedra é interativo.** O veio colhível (rachadura em segmentos) saiu; veio
   virou bloco decorativo que acende perto de um ponto fresco (pista de área, com falsos positivos).

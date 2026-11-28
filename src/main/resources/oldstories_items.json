@@ -2,6 +2,11 @@
   "tab_icon": "guild_sword",
   "items": [
     {
+      "id": "crucible",
+      "stack": 16,
+      "kind": "item"
+    },
+    {
       "id": "guild_sword",
       "stack": 1,
       "kind": "held3d"
@@ -16,6 +21,21 @@
       "id": "potion_life",
       "stack": 16,
       "kind": "item"
+    },
+    {
+      "id": "quench_oil",
+      "stack": 16,
+      "kind": "item"
+    },
+    {
+      "id": "salt",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
+      "id": "short_sword",
+      "stack": 1,
+      "kind": "held3d"
     },
     {
       "id": "skill_arcane_barrier",
@@ -48,6 +68,36 @@
       "kind": "skill"
     },
     {
+      "id": "slag_scraper",
+      "stack": 1,
+      "kind": "handheld"
+    },
+    {
+      "id": "smith_hammer",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "smith_sketch",
+      "stack": 16,
+      "kind": "item"
+    },
+    {
+      "id": "smith_tongs",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "sword_grip",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
+      "id": "sword_guard",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
       "id": "travel_bread",
       "stack": 64,
       "kind": "item"
@@ -63,6 +113,11 @@
       "kind": "item"
     },
     {
+      "id": "veil_dust",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
       "id": "veil_staff",
       "stack": 1,
       "kind": "held3d"
@@ -71,6 +126,21 @@
       "id": "veil_staff_pulse",
       "stack": 1,
       "kind": "held3d"
+    },
+    {
+      "id": "veiled_iron_ingot",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
+      "id": "veiled_short_sword",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "workpiece",
+      "stack": 64,
+      "kind": "item"
     }
   ]
 }

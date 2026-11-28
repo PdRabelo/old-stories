@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "oldstories:field_herb",
+    "oldstories:iron_outcrop",
+    "oldstories:veil_druse"
+  ]
+}

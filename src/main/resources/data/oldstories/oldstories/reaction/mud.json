@@ -1,0 +1,9 @@
+{
+  "when": {
+    "status": "oldstories:wet",
+    "element": "earth"
+  },
+  "consume": true,
+  "cast": "oldstories:mud_pool",
+  "merge_distance": 1.5
+}

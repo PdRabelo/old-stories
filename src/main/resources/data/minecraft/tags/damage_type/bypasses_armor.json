@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "oldstories:spell",
+    "oldstories:storm",
+    "oldstories:vortex"
+  ]
+}

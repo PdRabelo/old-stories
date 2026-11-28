@@ -1,0 +1,43 @@
+{
+  "name": "Escorpião de Cinzas",
+  "level": 4,
+  "behavior": "melee",
+  "texture": "oldstories:textures/entity/ash_scorpion.png",
+  "health": 85,
+  "damage": 13,
+  "defense": 6,
+  "speed": 0.26,
+  "follow_range": 16,
+  "xp": 50,
+  "coins_min": 2,
+  "coins_max": 5,
+  "model": {
+    "geo": "oldstories:ash_scorpion",
+    "width": 1.2,
+    "height": 0.9,
+    "walk_anim_speed": 1.8,
+    "attacks": [
+      {
+        "anim": "attack",
+        "max_range": 1.4,
+        "length_ticks": 32,
+        "cooldown_ticks": 24,
+        "turn_speed": 20,
+        "hits": [
+          {
+            "tick": 15,
+            "reach": 0.9
+          }
+        ]
+      }
+    ],
+    "gaits": [
+      {
+        "anim": "walk",
+        "stride": 0.901,
+        "cycle": 0.42
+      }
+    ],
+    "render_scale": 0.5
+  }
+}

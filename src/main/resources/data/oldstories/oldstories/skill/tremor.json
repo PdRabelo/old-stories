@@ -1,8 +1,15 @@
 {
   "name": "Tremor",
-  "icon": "minecraft:cobblestone",
-  "mana": 30,
+  "icon": "oldstories:skill_tremor",
+  "cost": {"mana": 30},
   "cooldown_ticks": 240,
-  "cast_ticks": 20,
-  "effect": { "type": "tremor", "damage": { "base": 10, "per_int": 2.0 }, "length": 8, "width": 3, "knockup": 0.45 }
+  "target": {"type": "self", "radius": 1.5},
+  "phases": {"cast": {"ticks": 20, "interruptible": true, "fx": "oldstories:tremor_cast", "on": "caster"}, "active": {"ticks": 10}, "recover": {"ticks": 6}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:tremor_wave", "at": "caster"},
+    {"phase": "active", "tick": 0, "type": "spawn_zone", "fx": "oldstories:tremor_zone", "at": "caster"},
+    {"phase": "active", "tick": 0, "type": "move_zone", "mode": "straight", "speed": 1.0, "blocked": "end"},
+    {"phase": "active", "tick": 2, "every": 1, "type": "damage", "shape": "zone", "height": 3.0, "amount": {"base": 10, "per": {"int": 2.0}}, "element": "earth", "damage_type": "oldstories:spell", "hit_interval": 200},
+    {"phase": "active", "tick": 2, "every": 1, "type": "push", "shape": "zone", "height": 3.0, "strength": 0.0, "lift": 0.45, "forward": 0.2, "max_speed": 0.6, "hit_interval": 200}
+  ]
 }

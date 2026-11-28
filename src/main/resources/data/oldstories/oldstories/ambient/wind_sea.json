@@ -1,0 +1,11 @@
+{
+  "name": "Brisa do mar",
+  "biomes": ["oldstories:mar", "oldstories:praia"],
+  "fx": "oldstories:wind_sea",
+  "interval_ticks": 50,
+  "chance": 0.8,
+  "distance": 7.0,
+  "spread": 5.0,
+  "sky_only": true,
+  "push": 0.0
+}

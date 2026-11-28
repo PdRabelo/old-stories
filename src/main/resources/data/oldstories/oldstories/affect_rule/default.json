@@ -1,0 +1,36 @@
+{
+  "self": {
+    "harm": false,
+    "help": true
+  },
+  "default": {
+    "harm": true,
+    "help": false
+  },
+  "pairs": [
+    {
+      "source": "player",
+      "target": "player",
+      "harm": false,
+      "help": true
+    },
+    {
+      "source": "player",
+      "target": "npc",
+      "harm": false,
+      "help": false
+    },
+    {
+      "source": "monster",
+      "target": "monster",
+      "harm": false,
+      "help": true
+    },
+    {
+      "source": "monster",
+      "target": "npc",
+      "harm": false,
+      "help": false
+    }
+  ]
+}

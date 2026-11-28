@@ -1,6 +1,6 @@
 {
   "name": "Aldric",
   "title": "Capitão da Guarda",
-  "texture": "minecraft:textures/entity/player/wide/zuri.png",
+  "texture": "oldstories:textures/entity/npc/aldric_captain.png",
   "dialogue": "oldstories:guard_captain"
 }

@@ -1,7 +1,11 @@
 {
   "name": "Barreira Arcana",
-  "icon": "minecraft:shield",
-  "mana": 25,
+  "icon": "oldstories:skill_arcane_barrier",
+  "cost": {"mana": 25},
   "cooldown_ticks": 300,
-  "effect": { "type": "shield", "amount": { "base": 20, "per_int": 4 }, "duration_ticks": 160 }
+  "target": {"type": "self", "radius": 3.0},
+  "phases": {"active": {"ticks": 1}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "shield", "amount": {"base": 20, "per": {"int": 4}}, "duration_ticks": 160, "fx": "oldstories:arcane_barrier_shell", "fx_hit": "oldstories:arcane_barrier_hit", "fx_break": "oldstories:arcane_barrier_break", "break_push": {"radius": 3.0, "strength": [[0, 0.5], [1, 0.15]], "lift": 0.1, "max_speed": 0.5}}
+  ]
 }

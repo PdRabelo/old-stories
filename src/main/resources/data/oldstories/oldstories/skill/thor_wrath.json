@@ -1,0 +1,13 @@
+{
+  "name": "Ira de Thor",
+  "icon": "minecraft:lightning_rod",
+  "cost": {"mana": 90},
+  "cooldown_ticks": 200,
+  "target": {"type": "ground", "range": 18, "radius": 6.5},
+  "telegraph": {"fx": "oldstories:thor_wrath_telegraph"},
+  "phases": {"cast": {"ticks": 50, "interruptible": true, "fx": "oldstories:thor_wrath_cast", "on": "caster"}, "active": {"ticks": 80, "zone": "oldstories:thor_wrath_zone"}, "recover": {"ticks": 20}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "damage", "shape": "zone", "amount": {"base": 8, "per": {"int": 1.5}}, "element": "wind", "damage_type": "oldstories:storm", "hit_interval": 1},
+    {"phase": "active", "every": 4, "type": "damage", "shape": "zone", "amount": {"base": 3, "per": {"int": 0.7}}, "element": "wind", "damage_type": "oldstories:storm", "hit_interval": 4, "status": {"id": "minecraft:blindness", "chance": 0.15, "ticks": 60}, "tick": 4}
+  ]
+}

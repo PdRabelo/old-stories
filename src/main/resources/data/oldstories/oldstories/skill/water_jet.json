@@ -1,7 +1,12 @@
 {
   "name": "Jato d'Água",
-  "icon": "minecraft:heart_of_the_sea",
-  "mana": 8,
+  "icon": "oldstories:skill_water_jet",
+  "cost": {"mana": 8},
   "cooldown_ticks": 40,
-  "effect": { "type": "projectile", "element": "water", "damage": { "base": 6, "per_int": 1.2 }, "speed": 1.8, "wet_ticks": 160 }
+  "target": {"type": "self"},
+  "phases": {"active": {"ticks": 1}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:water_jet_cast", "at": "caster"},
+    {"phase": "active", "tick": 0, "type": "projectile", "element": "water", "damage": {"base": 6, "per_int": 1.2}, "speed": 1.2, "wet_ticks": 160, "muzzle": [0.5, 0.32, 0.32], "range": 6.0, "fx": "oldstories:water_jet_flight", "fx_impact": "oldstories:water_jet_impact"}
+  ]
 }

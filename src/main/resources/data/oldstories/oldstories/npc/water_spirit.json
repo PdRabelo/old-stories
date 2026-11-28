@@ -1,6 +1,6 @@
 {
   "name": "Nerea",
   "title": "Espírito da Água",
-  "texture": "minecraft:textures/entity/zombie/drowned.png",
+  "texture": "oldstories:textures/entity/npc/nerea_water_spirit.png",
   "dialogue": "oldstories:water_spirit"
 }

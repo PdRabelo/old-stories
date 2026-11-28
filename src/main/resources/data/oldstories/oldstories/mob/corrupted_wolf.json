@@ -1,0 +1,35 @@
+{
+  "name": "Lobo Corrompido",
+  "level": 3,
+  "behavior": "melee",
+  "texture": "oldstories:textures/entity/corrupted_wolf.png",
+  "health": 70,
+  "damage": 11,
+  "defense": 2,
+  "speed": 0.3,
+  "follow_range": 20,
+  "xp": 40,
+  "coins_min": 1,
+  "coins_max": 4,
+  "model": {
+    "geo": "oldstories:corrupted_wolf",
+    "width": 0.9,
+    "height": 1.1,
+    "walk_anim_speed": 1.6,
+    "attacks": [
+      {
+        "anim": "attack",
+        "max_range": 1.2,
+        "length_ticks": 32,
+        "cooldown_ticks": 20,
+        "turn_speed": 30,
+        "hits": [
+          {
+            "tick": 15,
+            "reach": 0.6
+          }
+        ]
+      }
+    ]
+  }
+}

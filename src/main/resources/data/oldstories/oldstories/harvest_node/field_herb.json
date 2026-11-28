@@ -1,0 +1,29 @@
+{
+  "block": "oldstories:field_herb",
+  "tier": 0,
+  "channel_ticks": 20,
+  "loot_table": "oldstories:harvest/field_herb",
+  "xp": 1,
+  "sound": "minecraft:block.sweet_berry_bush.pick_berries",
+  "grow": [
+    2400,
+    2400
+  ],
+  "respawn": {
+    "radius": 8,
+    "delay_min": 3000,
+    "delay_max": 5000,
+    "faces": [
+      "floor"
+    ],
+    "hosts": [
+      "minecraft:grass_block",
+      "minecraft:dirt",
+      "minecraft:coarse_dirt",
+      "minecraft:podzol"
+    ],
+    "hidden": true,
+    "seen_range": 20
+  },
+  "harvest": "shared"
+}

@@ -1,7 +1,12 @@
 {
   "name": "Lança de Pedra",
-  "icon": "minecraft:pointed_dripstone",
-  "mana": 14,
+  "icon": "oldstories:skill_stone_lance",
+  "cost": {"mana": 14},
   "cooldown_ticks": 80,
-  "effect": { "type": "projectile", "element": "earth", "damage": { "base": 12, "per_int": 2.0 }, "speed": 1.6 }
+  "target": {"type": "self"},
+  "phases": {"active": {"ticks": 1}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:stone_lance_cast", "at": "caster"},
+    {"phase": "active", "tick": 0, "type": "projectile", "element": "earth", "damage": {"base": 12, "per_int": 2.0}, "speed": 1.3, "muzzle": [0.5, 0.32, 0.32], "range": 8.0, "fx": "oldstories:stone_lance_flight", "fx_impact": "oldstories:stone_lance_impact"}
+  ]
 }

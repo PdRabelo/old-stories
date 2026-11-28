@@ -1,0 +1,27 @@
+{
+  "block": "oldstories:iron_outcrop",
+  "tool": "#oldstories:harvest_tools/pickaxe",
+  "tier": 1,
+  "channel_ticks": 60,
+  "loot_table": "oldstories:harvest/iron_outcrop",
+  "xp": 3,
+  "sound": "minecraft:block.stone.break",
+  "fx": "oldstories:iron_outcrop_harvest",
+  "grow": [],
+  "respawn": {
+    "radius": 12,
+    "delay_min": 8000,
+    "delay_max": 12000,
+    "faces": [
+      "floor",
+      "wall"
+    ],
+    "hosts": [
+      "#minecraft:base_stone_overworld",
+      "oldstories:stained_rock"
+    ],
+    "hidden": true,
+    "seen_range": 20
+  },
+  "harvest": "shared"
+}

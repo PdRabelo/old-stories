@@ -1,0 +1,823 @@
+{
+  "name": "Gárgula de Torre",
+  "level": 7,
+  "behavior": "melee",
+  "scale": 1.0,
+  "texture": "oldstories:textures/entity/tower_gargoyle.png",
+  "health": 240,
+  "damage": 15,
+  "defense": 14,
+  "speed": 0.25,
+  "follow_range": 36,
+  "xp": 140,
+  "coins_min": 10,
+  "coins_max": 22,
+  "abilities": [
+    {
+      "type": "ground_slam",
+      "anim": "tower_fall",
+      "windup_ticks": 32,
+      "anim_ticks": 50,
+      "cooldown_seconds": 12,
+      "radius": 4.0,
+      "damage": 22,
+      "knockback": 1.6,
+      "trigger_range": 7,
+      "edge_color": [
+        0.94,
+        0.51,
+        0.2
+      ],
+      "fill_color": [
+        0.36,
+        0.38,
+        0.46
+      ],
+      "sound": {
+        "sound": "minecraft:block.grindstone.use",
+        "volume": 0.55,
+        "pitch": 0.6
+      },
+      "hit_sound": {
+        "sound": "minecraft:entity.generic.big_fall",
+        "volume": 1.5,
+        "pitch": 0.55
+      },
+      "hit_sounds": [
+        {
+          "sound": "minecraft:entity.generic.explode",
+          "volume": 0.8,
+          "pitch": 0.55
+        },
+        {
+          "sound": "minecraft:block.deepslate.break",
+          "volume": 1.4,
+          "pitch": 0.5
+        },
+        {
+          "sound": "minecraft:block.gravel.break",
+          "volume": 1.2,
+          "pitch": 0.5
+        }
+      ],
+      "fx": "oldstories:gargoyle_slam",
+      "hit_particles": [
+        {
+          "particle": {
+            "type": "minecraft:dust_plume"
+          },
+          "count": 60,
+          "anchor": "ground",
+          "shape": "disc",
+          "radius": 3.6,
+          "offset": [
+            0,
+            0.15,
+            0
+          ],
+          "spread": [
+            0.1,
+            0.5,
+            0.1
+          ],
+          "speed": 0.2
+        },
+        {
+          "particle": {
+            "type": "minecraft:dust",
+            "color": [
+              0.94,
+              0.5,
+              0.2
+            ],
+            "scale": 0.9
+          },
+          "count": 24,
+          "anchor": "ground",
+          "shape": "ring",
+          "radius": 3.9,
+          "offset": [
+            0,
+            0.2,
+            0
+          ],
+          "spread": [
+            0.05,
+            0.3,
+            0.05
+          ],
+          "speed": 0.08
+        },
+        {
+          "particle": {
+            "type": "minecraft:campfire_cosy_smoke"
+          },
+          "count": 14,
+          "anchor": "ground",
+          "shape": "disc",
+          "radius": 2.4,
+          "offset": [
+            0,
+            0.1,
+            0
+          ],
+          "spread": [
+            0.1,
+            0.3,
+            0.1
+          ],
+          "speed": 0.05
+        },
+        {
+          "particle": {
+            "type": "minecraft:crit"
+          },
+          "count": 16,
+          "anchor": "mob",
+          "offset": [
+            0,
+            0.5,
+            0.8
+          ],
+          "spread": [
+            1.0,
+            0.4,
+            1.0
+          ],
+          "speed": 0.2
+        }
+      ]
+    },
+    {
+      "type": "war_cry",
+      "anim": "roar",
+      "windup_ticks": 16,
+      "anim_ticks": 30,
+      "cooldown_seconds": 30,
+      "radius": 12,
+      "duration_seconds": 8,
+      "amplifier": 0
+    }
+  ],
+  "model": {
+    "geo": "oldstories:tower_gargoyle",
+    "width": 1.3,
+    "height": 2.0,
+    "hurt_ticks": 10,
+    "attacks": [
+      {
+        "anim": "claw",
+        "weight": 3,
+        "min_range": 0,
+        "max_range": 1.4,
+        "length_ticks": 14,
+        "cooldown_ticks": 8,
+        "turn_speed": 30,
+        "track": true,
+        "sound": {
+          "sound": "minecraft:block.grindstone.use",
+          "volume": 0.35,
+          "pitch": 0.8
+        },
+        "effects": [
+          {
+            "tick": 3,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.62,
+                0.62,
+                0.66
+              ],
+              "scale": 1.1
+            },
+            "count": 6,
+            "offset": [
+              -0.9,
+              1.0,
+              0.2
+            ],
+            "spread": [
+              0.2,
+              0.3,
+              0.2
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 6,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.62,
+                0.62,
+                0.66
+              ],
+              "scale": 1.1
+            },
+            "count": 6,
+            "offset": [
+              0.9,
+              1.0,
+              0.2
+            ],
+            "spread": [
+              0.2,
+              0.3,
+              0.2
+            ],
+            "speed": 0.02
+          }
+        ],
+        "hits": [
+          {
+            "tick": 5,
+            "damage": 0.6,
+            "reach": 1.0,
+            "arc": 120,
+            "knockback": 0.12,
+            "aoe": true,
+            "sound": {
+              "sound": "minecraft:entity.ravager.attack",
+              "volume": 0.9,
+              "pitch": 0.75,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 2,
+                "offset": [
+                  0.3,
+                  1.0,
+                  1.2
+                ],
+                "spread": [
+                  0.5,
+                  0.3,
+                  0.3
+                ]
+              },
+              {
+                "particle": {
+                  "type": "minecraft:crit"
+                },
+                "count": 8,
+                "offset": [
+                  0,
+                  1.0,
+                  1.3
+                ],
+                "spread": [
+                  0.5,
+                  0.4,
+                  0.4
+                ],
+                "speed": 0.15
+              }
+            ]
+          },
+          {
+            "tick": 9,
+            "damage": 0.7,
+            "reach": 1.0,
+            "arc": 120,
+            "knockback": 0.15,
+            "aoe": true,
+            "sound": {
+              "sound": "minecraft:entity.ravager.attack",
+              "volume": 1.0,
+              "pitch": 0.65,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 2,
+                "offset": [
+                  -0.3,
+                  1.0,
+                  1.2
+                ],
+                "spread": [
+                  0.5,
+                  0.3,
+                  0.3
+                ]
+              },
+              {
+                "particle": {
+                  "type": "minecraft:crit"
+                },
+                "count": 10,
+                "offset": [
+                  0,
+                  1.0,
+                  1.3
+                ],
+                "spread": [
+                  0.5,
+                  0.4,
+                  0.4
+                ],
+                "speed": 0.18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "anim": "swoop",
+        "weight": 3,
+        "min_range": 2.5,
+        "max_range": 9.0,
+        "length_ticks": 24,
+        "cooldown_ticks": 30,
+        "turn_speed": 30,
+        "track": true,
+        "sound": {
+          "sound": "minecraft:entity.phantom.swoop",
+          "volume": 0.9,
+          "pitch": 0.6
+        },
+        "effects": [
+          {
+            "tick": 10,
+            "particle": {
+              "type": "minecraft:poof"
+            },
+            "count": 8,
+            "offset": [
+              0,
+              1.2,
+              -0.4
+            ],
+            "spread": [
+              0.8,
+              0.3,
+              0.4
+            ],
+            "speed": 0.04
+          }
+        ],
+        "lunges": [
+          {
+            "tick": 10,
+            "forward": 1.6,
+            "up": 0.0
+          }
+        ],
+        "hits": [
+          {
+            "tick": 14,
+            "damage": 1.2,
+            "reach": 1.2,
+            "arc": 160,
+            "knockback": 0.6,
+            "lift": 0.15,
+            "aoe": true,
+            "sound": {
+              "sound": "minecraft:entity.ravager.attack",
+              "volume": 1.1,
+              "pitch": 0.6,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 3,
+                "offset": [
+                  0,
+                  1.0,
+                  1.0
+                ],
+                "spread": [
+                  0.7,
+                  0.3,
+                  0.4
+                ]
+              },
+              {
+                "particle": {
+                  "type": "minecraft:crit"
+                },
+                "count": 12,
+                "offset": [
+                  0,
+                  1.0,
+                  1.0
+                ],
+                "spread": [
+                  0.6,
+                  0.4,
+                  0.6
+                ],
+                "speed": 0.2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "anim": "buffet",
+        "weight": 2,
+        "min_range": 0.5,
+        "max_range": 2.0,
+        "length_ticks": 26,
+        "cooldown_ticks": 10,
+        "turn_speed": 20,
+        "track": true,
+        "follow_up": "swoop",
+        "sound": {
+          "sound": "minecraft:block.grindstone.use",
+          "volume": 0.45,
+          "pitch": 0.65
+        },
+        "effects": [
+          {
+            "tick": 7,
+            "particle": {
+              "type": "minecraft:poof"
+            },
+            "count": 6,
+            "offset": [
+              0,
+              1.3,
+              -0.6
+            ],
+            "spread": [
+              0.9,
+              0.3,
+              0.3
+            ],
+            "speed": 0.03
+          }
+        ],
+        "hits": [
+          {
+            "tick": 13,
+            "damage": 0.9,
+            "reach": 1.6,
+            "arc": 170,
+            "knockback": 0.5,
+            "aoe": true,
+            "sound": {
+              "sound": "minecraft:block.deepslate_bricks.break",
+              "volume": 1.0,
+              "pitch": 0.7,
+              "pitch_jitter": 0.1
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust_plume"
+                },
+                "count": 14,
+                "offset": [
+                  0,
+                  0.8,
+                  1.4
+                ],
+                "spread": [
+                  1.2,
+                  0.4,
+                  0.6
+                ],
+                "speed": 0.1
+              },
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 3,
+                "offset": [
+                  0,
+                  1.2,
+                  1.4
+                ],
+                "spread": [
+                  1.0,
+                  0.3,
+                  0.4
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "flight": {
+      "hover_height": 3.2,
+      "max_height": 8.0,
+      "climb_speed": 0.08,
+      "combat_height": 1.0,
+      "flying_speed": 0.3,
+      "cruise_speed": 6.5,
+      "accel": 30,
+      "turn_rate": 20,
+      "combat": {
+        "orbit_radius": 5.0,
+        "orbit_height": 2.5,
+        "orbit_speed": 0.7,
+        "orbit_min_ticks": 4,
+        "orbit_max_ticks": 20,
+        "engage_speed": 1.35,
+        "engage_timeout_ticks": 50,
+        "lead_ticks": 12,
+        "recover_ticks": 8,
+        "recover_distance": 3.5,
+        "recover_height": 2.0
+      }
+    },
+    "dormant": {
+      "wake_range": 16,
+      "wake_height": 24,
+      "wake_on_damage": true,
+      "wake_anim": "wake",
+      "wake_ticks": 40,
+      "rest_ticks": 80,
+      "leash_range": 40,
+      "regen_per_second": 0.08,
+      "rest_anim": "recover",
+      "rest_anim_ticks": 40,
+      "wake_sound": {
+        "sound": "minecraft:block.deepslate_bricks.break",
+        "volume": 1.4,
+        "pitch": 0.5
+      },
+      "wake_sounds": [
+        {
+          "sound": "minecraft:entity.ravager.roar",
+          "volume": 1.3,
+          "pitch": 0.8
+        },
+        {
+          "sound": "minecraft:entity.ghast.hurt",
+          "volume": 0.8,
+          "pitch": 0.55
+        }
+      ],
+      "wake_particles": [
+        {
+          "particle": {
+            "type": "minecraft:dust_plume"
+          },
+          "count": 30,
+          "anchor": "ground",
+          "shape": "disc",
+          "radius": 1.8,
+          "offset": [
+            0,
+            0.15,
+            0
+          ],
+          "spread": [
+            0.1,
+            0.3,
+            0.1
+          ],
+          "speed": 0.08
+        },
+        {
+          "particle": {
+            "type": "minecraft:dust",
+            "color": [
+              0.94,
+              0.5,
+              0.2
+            ],
+            "scale": 0.9
+          },
+          "count": 14,
+          "anchor": "mob",
+          "offset": [
+            0,
+            1.2,
+            -0.4
+          ],
+          "spread": [
+            0.4,
+            0.4,
+            0.3
+          ],
+          "speed": 0.05
+        },
+        {
+          "particle": {
+            "type": "minecraft:block",
+            "block_state": {
+              "Name": "minecraft:deepslate_tiles"
+            }
+          },
+          "count": 16,
+          "anchor": "mob",
+          "offset": [
+            0,
+            1.0,
+            0
+          ],
+          "tick": 12,
+          "spread": [
+            0.6,
+            0.7,
+            0.6
+          ],
+          "speed": 0.15
+        },
+        {
+          "particle": {
+            "type": "minecraft:block",
+            "block_state": {
+              "Name": "minecraft:deepslate_tiles"
+            }
+          },
+          "count": 16,
+          "anchor": "mob",
+          "offset": [
+            0,
+            1.0,
+            0
+          ],
+          "tick": 18,
+          "spread": [
+            0.6,
+            0.7,
+            0.6
+          ],
+          "speed": 0.15
+        },
+        {
+          "particle": {
+            "type": "minecraft:block",
+            "block_state": {
+              "Name": "minecraft:deepslate_tiles"
+            }
+          },
+          "count": 16,
+          "anchor": "mob",
+          "offset": [
+            0,
+            1.0,
+            0
+          ],
+          "tick": 24,
+          "spread": [
+            0.6,
+            0.7,
+            0.6
+          ],
+          "speed": 0.15
+        },
+        {
+          "particle": {
+            "type": "minecraft:block",
+            "block_state": {
+              "Name": "minecraft:deepslate_tiles"
+            }
+          },
+          "count": 16,
+          "anchor": "mob",
+          "offset": [
+            0,
+            1.0,
+            0
+          ],
+          "tick": 30,
+          "spread": [
+            0.6,
+            0.7,
+            0.6
+          ],
+          "speed": 0.15
+        },
+        {
+          "particle": {
+            "type": "minecraft:dust_plume"
+          },
+          "count": 6,
+          "anchor": "mob",
+          "offset": [
+            0,
+            1.2,
+            0
+          ],
+          "tick": 14,
+          "spread": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "speed": 0.04
+        },
+        {
+          "particle": {
+            "type": "minecraft:dust_plume"
+          },
+          "count": 6,
+          "anchor": "mob",
+          "offset": [
+            0,
+            1.2,
+            0
+          ],
+          "tick": 26,
+          "spread": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "speed": 0.04
+        },
+        {
+          "particle": {
+            "type": "minecraft:dust",
+            "color": [
+              0.94,
+              0.5,
+              0.2
+            ],
+            "scale": 0.9
+          },
+          "count": 10,
+          "anchor": "mob",
+          "offset": [
+            0,
+            1.6,
+            -0.6
+          ],
+          "tick": 24,
+          "spread": [
+            0.3,
+            0.2,
+            0.3
+          ],
+          "speed": 0.03
+        }
+      ]
+    },
+    "ambient": [
+      {
+        "particle": {
+          "type": "minecraft:dust",
+          "color": [
+            0.94,
+            0.5,
+            0.2
+          ],
+          "scale": 0.9
+        },
+        "count": 1,
+        "anchor": "mob",
+        "offset": [
+          0,
+          1.1,
+          -0.5
+        ],
+        "spread": [
+          0.25,
+          0.3,
+          0.2
+        ],
+        "speed": 0.0,
+        "every_ticks": 11
+      },
+      {
+        "particle": {
+          "type": "minecraft:dust",
+          "color": [
+            0.62,
+            0.62,
+            0.66
+          ],
+          "scale": 1.1
+        },
+        "count": 1,
+        "anchor": "mob",
+        "offset": [
+          0,
+          1.5,
+          0.3
+        ],
+        "spread": [
+          0.5,
+          0.4,
+          0.5
+        ],
+        "speed": 0.0,
+        "every_ticks": 23
+      }
+    ],
+    "render_scale": 0.5
+  },
+  "movement": {
+    "stroll": 0.4,
+    "chase": 1.15,
+    "return_home": 1.0
+  }
+}

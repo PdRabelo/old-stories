@@ -1,0 +1,71 @@
+{
+  "tab_icon": "guild_sword",
+  "items": [
+    {
+      "id": "guild_sword",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "harvest_pick",
+      "stack": 1,
+      "kind": "held3d",
+      "class": "harvest_tool"
+    },
+    {
+      "id": "potion_life",
+      "stack": 16,
+      "kind": "item"
+    },
+    {
+      "id": "skill_arcane_barrier",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_arcane_blast",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_arcane_bolt",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_stone_lance",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_tremor",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_water_jet",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "travel_bread",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
+      "id": "veil_crystal_ore",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
+      "id": "veil_staff",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "veil_staff_pulse",
+      "stack": 1,
+      "kind": "held3d"
+    }
+  ]
+}

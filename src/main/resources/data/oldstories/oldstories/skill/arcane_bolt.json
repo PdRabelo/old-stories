@@ -1,6 +1,11 @@
 {
   "name": "Projétil Arcano",
-  "icon": "minecraft:amethyst_shard",
-  "mana": 4,
-  "effect": { "type": "projectile", "element": "arcane", "damage": { "base": 5, "per_int": 1.0 }, "speed": 2.0 }
+  "icon": "oldstories:skill_arcane_bolt",
+  "cost": {"mana": 4},
+  "target": {"type": "self"},
+  "phases": {"active": {"ticks": 1}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:arcane_bolt_cast", "at": "caster"},
+    {"phase": "active", "tick": 0, "type": "projectile", "element": "arcane", "damage": {"base": 5, "per_int": 1.0}, "speed": 1.4, "muzzle": [0.5, 0.32, 0.32], "range": 6.0, "fx": "oldstories:arcane_bolt_flight", "fx_impact": "oldstories:arcane_bolt_impact"}
+  ]
 }

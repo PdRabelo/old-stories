@@ -1,0 +1,12 @@
+{
+  "name": "Lamaçal",
+  "icon": "minecraft:mud",
+  "cost": {"mana": 25},
+  "cooldown_ticks": 160,
+  "target": {"type": "ground", "range": 16, "radius": 3.0},
+  "phases": {"cast": {"ticks": 10, "interruptible": true}, "active": {"ticks": 120, "zone": "oldstories:mud_pool_zone"}, "recover": {"ticks": 5}},
+  "events": [
+    {"phase": "active", "every": 5, "type": "status", "shape": "zone", "status": {"id": "minecraft:slowness", "ticks": 15, "amplifier": 3}},
+    {"phase": "active", "every": 5, "type": "status", "shape": "zone", "status": {"id": "oldstories:muddy", "ticks": 40, "amplifier": 1}}
+  ]
+}

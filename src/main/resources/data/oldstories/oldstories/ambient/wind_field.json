@@ -1,0 +1,11 @@
+{
+  "name": "Vento do campo",
+  "biomes": ["oldstories:campo", "oldstories:floresta"],
+  "fx": "oldstories:wind_field",
+  "interval_ticks": 70,
+  "chance": 0.6,
+  "distance": 7.0,
+  "spread": 4.0,
+  "sky_only": true,
+  "push": 0.0
+}

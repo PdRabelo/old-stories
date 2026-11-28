@@ -1,0 +1,14 @@
+{
+  "name": "Furacão em Marcha",
+  "icon": "minecraft:wind_charge",
+  "cost": {"mana": 45},
+  "cooldown_ticks": 200,
+  "target": {"type": "self", "radius": 3.0},
+  "phases": {"cast": {"ticks": 15, "interruptible": true}, "active": {"ticks": 100}, "recover": {"ticks": 10}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "spawn_zone", "fx": "oldstories:tornado_zone", "at": "caster"},
+    {"phase": "active", "tick": 0, "type": "move_zone", "mode": "straight", "speed": 0.15, "blocked": "end"},
+    {"phase": "active", "every": 10, "type": "damage", "shape": "zone", "height": 6.0, "amount": {"base": 2, "per": {"int": 0.4}}, "element": "wind", "damage_type": "oldstories:vortex", "hit_interval": 10},
+    {"phase": "active", "every": 2, "type": "pull", "shape": "zone", "height": 6.0, "strength": [[0, 0.02], [0.3, 0.07], [1, 0.12]], "lift": [[0, 0.32], [0.5, 0.26], [0.8, 0.14], [1, 0.04]], "lift_height": [[0, 1], [0.4, 0.8], [0.6, 0.55], [1, 0.2]], "swirl": [[0, 0.06], [1, 0.04]], "max_speed": 0.45}
+  ]
+}

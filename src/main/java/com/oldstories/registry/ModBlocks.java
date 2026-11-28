@@ -15,6 +15,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.oldstories.OldStories;
 import com.oldstories.block.AnimatedShapeBlock;
+import com.oldstories.block.AnvilBlock;
+import com.oldstories.block.AnvilSetup;
 import com.oldstories.block.BeamBlock;
 import com.oldstories.block.PieceMotion;
 import com.oldstories.block.ClimberBlock;
@@ -274,6 +276,10 @@ public final class ModBlocks {
                     PieceMotion motion = PieceMotion.read(definition.getAsJsonObject("motion"));
                     yield BLOCKS.register(id,
                             () -> new AnimatedShapeBlock(frozen, shapes, collision, faces, seat, seatHeight, motion));
+                }
+                if (definition.has("anvil")) {                       // a bigorna, que segura a peça
+                    AnvilSetup setup = AnvilSetup.read(definition.getAsJsonObject("anvil"));
+                    yield BLOCKS.register(id, () -> new AnvilBlock(frozen, shapes, collision, faces, setup));
                 }
                 yield BLOCKS.register(id, () -> new ShapeBlock(frozen, shapes, collision, faces, seat, seatHeight));
             }

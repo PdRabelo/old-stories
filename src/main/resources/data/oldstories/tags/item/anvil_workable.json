@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "oldstories:workpiece",
+      "required": false
+    },
+    "minecraft:iron_ingot"
+  ]
+}

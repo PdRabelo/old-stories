@@ -53,6 +53,7 @@ public class OldStories {
         ModBlocks.BLOCKS.register(modEventBus);   // antes dos itens: cada bloco registra o item dele
         ModPosters.BLOCK_ENTITIES.register(modEventBus);   // registra também os dois blocos e itens de cartaz
         com.oldstories.registry.ModAnimatedPieces.BLOCK_ENTITIES.register(modEventBus);   // peças animadas (fole)
+        com.oldstories.registry.ModAnvils.BLOCK_ENTITIES.register(modEventBus);           // bigorna
         ModItems.ITEMS.register(modEventBus);
         com.oldstories.registry.ModDataComponents.COMPONENTS.register(modEventBus);
         ModItems.TABS.register(modEventBus);

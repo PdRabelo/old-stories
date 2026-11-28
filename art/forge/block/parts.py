@@ -391,6 +391,25 @@ def lid(m, bone, name, axis="y", a=13.0, r=5.0, thick=1.0, center=(0.0, 0.0), ra
             _box_along(m, bone, f"{name}_2", axis, a0, a1, (c1 - w, c1 + w), (c2 + w, c2 + rr), p)]
 
 
+def disc(m, bone, name, paint, axis="y", a=12.0, r=4.0, thick=0.5, center=(0.0, 0.0), toward=1):
+    """Disco com pintura própria dentro de um ring ou de staves: a mesma cruz de 3 caixas do lid(), sem anéis
+    (superfície de líquido, fundo liso, vidro de um visor). r = raio interno do octógono; a = posição da face
+    visível ao longo do eixo; toward como no lid().
+
+        vista de frente
+          ####
+        ########
+        ########
+          ####
+    A pintura tem que sair da posição no mundo (wx, wz...), senão as 3 caixas mostram a emenda."""
+    w, rr, t = q(m, r * 0.75), q(m, r), q(m, thick)
+    a0, a1 = (a - t, a) if toward > 0 else (a, a + t)
+    c1, c2 = center
+    return [_box_along(m, bone, f"{name}_0", axis, a0, a1, (c1 - rr, c1 + rr), (c2 - w, c2 + w), paint),
+            _box_along(m, bone, f"{name}_1", axis, a0, a1, (c1 - w, c1 + w), (c2 - rr, c2 - w), paint),
+            _box_along(m, bone, f"{name}_2", axis, a0, a1, (c1 - w, c1 + w), (c2 + w, c2 + rr), paint)]
+
+
 def banded(paint, bands, band_paint, axis="y"):
     """Faixas pintadas ao longo do eixo, sem geometria (aro de barril barato, cinta de couro, friso): `bands` =
     [(de, até)] em px de autoria ao longo do eixo; dentro delas a face usa `band_paint`. Embrulha qualquer

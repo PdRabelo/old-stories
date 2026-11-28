@@ -188,6 +188,8 @@ public class OldStoriesClient {
         event.registerEntityRenderer(ModEntities.SPELL_ZONE.get(), NoopRenderer::new);   // visual: FxClient
         event.registerBlockEntityRenderer(com.oldstories.registry.ModAnimatedPieces.BLOCK_ENTITY.get(),
                 com.oldstories.client.render.AnimatedPieceRenderer::new);                 // partes móveis (fole)
+        event.registerBlockEntityRenderer(com.oldstories.registry.ModAnvils.BLOCK_ENTITY.get(),
+                com.oldstories.client.render.AnvilRenderer::new);                         // a peça na bigorna
     }
 
     /** Os arquivos de halo dos mobs (brilho) e os efeitos V2 são relidos quando os recursos recarregam (F3+T). */

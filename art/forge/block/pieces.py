@@ -32,7 +32,7 @@ animate = dict(frames=4, frametime=15, interpolate=True) (textura animada: model
 e só a pintura muda), particles = lista de partículas que a peça solta (connected; ParticleConnectedBlock),
 variants e weights (shape e connected: desenhos alternativos sorteados por posição), seat e seat_height (connected e shape:
 sentar com a mão vazia),
-states = dict(prop=[valores]) (connected: propriedades de estado além de facing e part; o model() lê m.state, um dict),
+states = dict(prop=[valores]) (connected e shape: propriedades de estado além de facing e part; o model() lê m.state, um dict),
 state_default = dict (o estado do item, do cartão e de quem é posto no mundo), state_fix = fn(estado) -> estado
 (combinação que não existe aponta para outra, que existe), state_meta = fn(estado) -> dict que troca campos do META
 naquele estado (animate, particles, light), backdrop (fundo do cartão: "wall" ou "floor"), outline ("bounds": colisão e contorno de
@@ -116,8 +116,8 @@ def combos(meta):
     props = meta.get("states")
     if not props:
         return []
-    if meta["kind"] != "connected" or meta.get("corner"):
-        raise SystemExit(f"{meta.get('name')}: states só em connected sem corner")
+    if meta["kind"] not in ("connected", "shape") or meta.get("corner") or meta.get("motion"):
+        raise SystemExit(f"{meta.get('name')}: states só em connected sem corner e em shape sem partes móveis")
     fix = meta.get("state_fix", lambda s: s)
     out = []
     for values in itertools.product(*props.values()):
@@ -549,8 +549,11 @@ def blockstate(name, meta, built):
             f = face if face in faces else faces[0]
             ks = [key for key, sel, v in built["keys"] if sel == f]
             for facing in FACINGS:
-                lst = [_var(model_name(name, key), Y_OF[facing], w) for key, w in zip(ks, built["weights"])]
-                variants[f"face={face},facing={facing}"] = lst if len(lst) > 1 else lst[0]
+                for asked, drawn in combos(meta) or [({}, {})]:
+                    lst = [_var(model_name(name, state_key(meta, key, drawn)), Y_OF[facing], w)
+                           for key, w in zip(ks, built["weights"])]
+                    extra = "".join(f",{a}={b}" for a, b in asked.items())
+                    variants[f"face={face},facing={facing}{extra}"] = lst if len(lst) > 1 else lst[0]
     elif kind == "pillar":
         for p in PARTS["pillar"]:
             variants[f"part={p}"] = _var(model_name(name, p))
@@ -596,6 +599,10 @@ def definition_extra(meta, built):
         out["faces"] = list(meta["faces"])
     if meta.get("motion"):
         out["motion"] = MO.definition(built["name"], meta)
+    if meta.get("anvil"):
+        if kind != "shape" or meta.get("motion"):
+            raise SystemExit(f"{meta.get('name')}: anvil só em shape sem partes móveis (AnvilBlock)")
+        out["anvil"] = meta["anvil"]
     if kind in ("connected", "shape") and meta.get("seat"):
         out["seat"] = True
         out["seat_height"] = float(meta.get("seat_height", 0.45))
@@ -758,22 +765,28 @@ def qa_views(name, meta, built):
 
 
 def state_rows(name, built, meta):
-    """Uma linha por estado desenhado: de perto e de cima, de frente a 6 blocos, de noite e a fileira montada."""
+    """Uma linha por estado desenhado: de perto e de cima, de frente a 6 blocos, de noite e a fileira montada
+    (peça solta: no lugar da fileira, de cima, como quem olha a boca ou o tampo de perto)."""
     stone = backdrop("stone")
     rows = []
-    first = built["keys"][0][0]
+    first, face, _ = built["keys"][0]
+    shape = meta["kind"] == "shape"
     for state in drawn_states(meta):
         info = built["models"][state_key(meta, first, state)]
         label = ", ".join(f"{a}={b}" for a, b in state.items())
-        sc = _scene_for(info, "connected", "single", stone, span=1)
+        sc = _scene_for(info, meta["kind"], face if shape else "single", stone, span=1)
         row = [ER.label(sc.render_scale(200, yaw=15, pitch=38, size=(240, 240), center=(8, 8, 8)), label)]
         for dim, lbl in ((1.0, "6 blocos"), (0.3, "6 blocos, luz baixa")):
             im = sc.render_scale(57, yaw=20, pitch=12, size=(120, 120), center=(8, 8, 8),
                                  bg=S.SKY if dim == 1 else S.NIGHT, dim=dim)
             row.append(ER.label(S.nearest(im, 2), lbl))
-        view = {**built, "models": {key: built["models"][state_key(meta, key, state)] for key, _, _ in built["keys"]}}
-        row.append(ER.label(assembled(name, view, "connected").render_fit(yaw=200, pitch=32, size=(420, 240)),
-                            "sozinha | fileira"))
+        if shape:
+            row.append(ER.label(sc.render_scale(260, yaw=0, pitch=62, size=(240, 240), center=(8, 14, 8)), "de cima"))
+        else:
+            view = {**built, "models": {key: built["models"][state_key(meta, key, state)]
+                                        for key, _, _ in built["keys"]}}
+            row.append(ER.label(assembled(name, view, "connected").render_fit(yaw=200, pitch=32, size=(420, 240)),
+                                "sozinha | fileira"))
         rows.append(ER.hstack(row))
     return rows
 

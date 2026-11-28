@@ -1,13 +1,13 @@
-"""Bigorna do Reino (ficha art/forge/fichas/item_kingdom_anvil.md): bigorna de ferro preto-azulado, de chifre
-longo, sobre um cepo cintado de ferro, com o martelo encostado no cepo.
+"""Bigorna do Reino, "Ponte" (ficha art/forge/fichas/item_kingdom_anvil.md): mesa longa de ferro preto-azulado
+sobre dois pés com um vão no meio, em dois cepos de carvalho cintados, com o selo de latão do mestre na frente.
 
-Só face floor. Referencial: eixo comprido da bigorna em X (chifre para +X, talão para -X), frente para o norte
-(-Z): quem olha de frente vê o perfil, com o chifre à esquerda e o martelo à direita. De ponta a ponta o ferro tem
-16 px, sem passar do bloco.
+Só face floor. Eixo comprido em X (chifre para +X, talão para -X), frente para o norte (-Z). O ferro vai de x = -12
+a 13 (passa 4 a 5 px do bloco de cada lado: collision_box). Os pés e o selo são centrados em C = -1, o centro do pouso
+da peça (x -8..6, topo da mesa em y = 16).
 
-Receita: silhueta = cepo redondo de pé alargado, pé de ferro largo, cintura fina e mesa comprida em balanço; ponto
-focal = a mesa polida (o único claro frio da peça) e a ponta do chifre; os aros são um ferro quente e gasto, para
-não se fundirem com a casca nem com a bigorna.
+Receita: silhueta = dois cepos separados, dois pés de ferro que se juntam numa cintura (o vão), mesa em balanço com
+chifre em degraus; ponto focal = o topo da mesa (aço médio com a faixa batida no meio; nunca quase branco, ou a peça
+quente some) e o selo, a única cor quente do ferro.
 """
 import numpy as np
 from PIL import Image
@@ -17,140 +17,199 @@ from forge.block.pieces import caps, decal
 from forge.elements import surface
 
 META = dict(name="Bigorna do Reino", name_en="Kingdom anvil", kind="shape", faces=["floor"], k=2, sound="metal",
-            collision=True, outline="bounds", max_colors=48, quantize="lab",
-            desc="Bigorna de ferreiro sobre um cepo cintado de ferro, com o martelo encostado.")
+            collision=True, outline="bounds", collision_box=[-4, 0, 0, 21, 16, 16], max_colors=48,
+            quantize="lab", texture=128,
+            desc="Bigorna de mesa longa sobre dois cepos cintados. A peça em obra deita sobre ela.")
 
-IRON = [(16, 18, 26), (30, 34, 46), (46, 52, 68), (74, 84, 104), (132, 146, 168)]        # preto-azulado
-STEEL = [(104, 114, 130), (138, 150, 166), (174, 186, 200), (208, 218, 228), (240, 244, 248)]   # mesa batida
-HOOP = [(34, 28, 28), (56, 46, 44), (80, 68, 62), (108, 94, 84), (150, 134, 118)]       # ferro quente, gasto
+# comportamento (AnvilBlock): vai para o oldstories_blocks.json.
+# slot: pouso em px do bloco com a frente para o norte (autoria x -1, z 0 = 7, 8); pitch -90 deita o item com a
+# frente para cima e yaw -45 alinha a diagonal do desenho com o comprimento (a ponta para o chifre)
+META["anvil"] = dict(
+    slot=dict(x=7.0, y=16.0, z=8.0, pitch=-90.0, yaw=-45.0, scale=0.7),
+    workable="oldstories:anvil_workable",
+    hammers="oldstories:forge_hammers",
+    strike=dict(sound="minecraft:block.anvil.land", volume=0.35, pitch=[1.5, 1.8], cooldown=8,
+                sparks=[dict(particle="minecraft:lava", count=3, spread=3.0, speed=0.0),
+                        dict(particle="minecraft:crit", count=10, spread=2.0, speed=0.35)]))
+
+# o FERRO_FORJA do lote de itens da ferraria, um degrau mais escuro nas sombras (a bigorna é a peça grande)
+IRON = [(16, 18, 28), (32, 36, 50), (52, 58, 74), (80, 88, 106), (122, 132, 150)]
+TABLE = [(54, 60, 76), (76, 84, 102), (98, 108, 126), (124, 134, 152), (158, 168, 184)]   # topo, aço médio
+POLISH = np.array((168, 178, 192), float)                                                 # faixa batida
+HOOP = [(34, 28, 28), (56, 46, 44), (80, 68, 62), (108, 94, 84), (150, 134, 118)]
 BARK = [(34, 22, 14), (54, 36, 22), (78, 54, 34), (104, 74, 48), (132, 98, 66)]
-CUT = [(70, 44, 24), (100, 66, 38), (132, 92, 54), (162, 120, 74), (188, 148, 98)]      # topo do cepo
-HANDLE = [(96, 58, 26), (136, 88, 40), (176, 120, 58), (208, 154, 82), (232, 188, 116)]  # mel
+CUT = [(70, 44, 24), (100, 66, 38), (132, 92, 54), (162, 120, 74), (188, 148, 98)]
+BRASS = P.BRASS
 
-# seção do cepo em degraus: (meia-faixa em z, meia-largura em x), do centro para fora
-TRUNK = [(2.5, 6.0), (4.0, 5.0), (5.0, 4.0), (6.0, 2.5)]
-HOOP_P = [(3.0, 6.5), (4.5, 5.5), (5.5, 4.5), (6.5, 3.0)]
-HOOPS_Y = ((2.5, 3.5), (6.0, 7.0))
-TOP = 8.0           # topo do cepo
-
-
-# rachaduras de secagem do tronco: (face, posição ao longo da face, de y, até y). É o que diz "tora" e não "barril"
-SPLITS = (("north", 1.0, 1.5, 8.0), ("south", -1.0, 0.0, 6.0), ("east", 0.5, 3.0, 8.0))
+C = -1.0                          # centro dos pés, do selo e do pouso
+STUMP_H = 6.0
+STUMPS = (C - 6.0, C + 6.0)       # cx dos dois cepos
+# seção esquadrejada com as quinas cortadas: (meia-faixa em z, meia-largura em x)
+TRUNK = [(5.0, 4.0), (6.0, 3.0)]
+HOOP_P = [(5.5, 4.5), (6.5, 3.5)]
+HOOPS_Y = ((3.5, 4.5),)           # um aro só: dois liam como barril
 
 
-def split(paint):
-    """Fenda de 1 texel em zigue-zague, com o lábio de madeira clara de um lado, e queimados no topo do cepo."""
+def cracks(paint, spots):
+    """Fendas de secagem de 1 texel na frente e atrás dos cepos, com o lábio de madeira clara."""
     def fn(c):
         base = paint(c)
         n = np.asarray(c["n"], float)
+        if abs(n[2]) < 0.9:
+            return base
         rgb = np.asarray(base.rgb, float).copy()
-        for face, at, y0, y1 in SPLITS:
-            ax = 2 if face in ("north", "south") else 0
-            if n[ax] * (-1 if face == "north" else 1) < 0.9:
-                continue
-            along = c["wx"] if ax == 2 else c["wz"]
-            y = c["wy"]
-            line = at + np.where((np.floor(y / 2.5).astype(int)) % 2 == 0, 0.0, 0.5)    # quebra pouco: fenda, não buraco
-            d = along - line
+        x, y = c["wx"], c["wy"]
+        for at, y0, y1 in spots:
+            d = x - (at + np.where((np.floor(y / 2.0).astype(int)) % 2 == 0, 0.0, 0.5))
             inside = (y >= y0) & (y <= y1)
-            wide = (y1 - y > 1.5) & (y - y0 > 1.0)                       # afina nas duas pontas
             rgb[inside & (np.abs(d) < 0.2)] = (26, 16, 10)
-            rgb[inside & wide & (d > 0.2) & (d < 0.7)] = CUT[1]
-        if n[1] > 0.9:                                                   # fagulhas que queimaram o topo
-            x, z = c["wx"], c["wz"]
-            for bx, bz, r in ((-3.5, -4.0, 1.2), (4.5, -2.5, 0.9), (3.0, 4.5, 1.1), (-5.0, 2.0, 0.7)):
-                d = np.hypot(x - bx, z - bz)
-                rgb[(d < r) & (c["wy"] >= TOP - 0.01)] *= 0.55
-                rgb[(d < 0.4) & (c["wy"] >= TOP - 0.01)] = (22, 14, 10)
+            rgb[inside & (y - y0 > 1.0) & (y1 - y > 1.0) & (d > 0.2) & (d < 0.7)] = CUT[1]
         return base._replace(rgb=rgb)
     fn._face = True
     return fn
 
 
-def stump(m):
-    iron = P.iron(HOOP, axis="x", marks=0.35)
-    P.log(m, "root", "trunk", 0.0, TOP, "y", center=(0.0, 0.0), r=6.0, rings=CUT, profile=TRUNK,
-          paint=split(caps(surface("bark", BARK, axis=(0, 1, 0), furrow=0.28),
-                           surface("end_grain", CUT, axis=(0, 1, 0), extra=P.rings_field("y", (0.0, 0.0), 6.0),
-                                   relief=0.1, period=3.0), "y")))
-    for i, (a, b) in enumerate(HOOPS_Y):
-        P.log(m, "root", f"hoop{i}", a, b, "y", center=(0.0, 0.0), r=6.5, rings=None, paint=iron, profile=HOOP_P)
-    # o pé que alarga: raízes cortadas, de tamanhos diferentes (um aro inteiro lia como um terceiro cinto)
+DENTS = ((-4.75, -0.75), (-2.25, 0.25), (-0.75, -1.75), (1.25, -0.25), (3.75, 0.75), (-6.25, 1.25), (2.75, -1.25))
+
+
+def table_top(paint):
+    """A faixa polida: onde o martelo bate há 20 anos, no meio do comprimento, com a borda irregular."""
+    def fn(c):
+        base = paint(c)
+        rgb = np.asarray(base.rgb, float).copy()
+        x, z = c["wx"], c["wz"]
+        wob = 0.5 * (((np.floor(x * 1.0).astype(int) * 7) % 3) == 0)
+        core = (np.abs(z) < 1.0 + wob * 0.5) & (x > C - 5.5) & (x < C + 5.0)
+        edge = (np.abs(z) < 2.0) & (x > C - 6.5) & (x < C + 6.0) & ~core
+        rgb[core] = rgb[core] * 0.35 + POLISH * 0.65
+        rgb[edge] = rgb[edge] * 0.75 + POLISH * 0.25
+        up = np.asarray(c["n"], float)[1] > 0.9
+        for dx, dz in DENTS if up else ():
+            hit = (np.abs(x - (C + dx)) < 0.3) & (np.abs(z - dz) < 0.3)
+            lit = (np.abs(x - (C + dx)) < 0.3) & (np.abs(z - (dz + 0.5)) < 0.3)
+            rgb[hit] = rgb[hit] * 0.72
+            rgb[lit] = np.minimum(rgb[lit] * 1.1, 255)
+        return base._replace(rgb=rgb)
+    fn._face = True
+    return fn
+
+
+def stumps(m):
     bark = surface("bark", BARK, axis=(0, 1, 0), furrow=0.28)
+    hoop = P.iron(HOOP, axis="x", marks=0.3)
+    rivet = surface("metal", TABLE, band=0.4, reflection=False)
+    for n, cx in enumerate(STUMPS):
+        end = surface("end_grain", CUT, axis=(0, 1, 0), extra=P.rings_field("y", (cx, 0.0), 5.0), relief=0.1,
+                      period=3.0)
+        spots = ((cx - 1.5, 0.0, 4.0), (cx + 2.0, 2.0, 6.0)) if n == 0 else ((cx + 0.5, 1.5, 6.0),)
+        P.log(m, "root", f"stump{n}", 0.0, STUMP_H, "y", center=(cx, 0.0), r=6.0, rings=CUT, profile=TRUNK,
+              paint=cracks(caps(bark, end, "y"), spots))
+        for i, (a, b) in enumerate(HOOPS_Y):
+            P.log(m, "root", f"hoop{n}{i}", a, b, "y", center=(cx, 0.0), r=6.5, rings=None, paint=hoop,
+                  profile=HOOP_P)
+            P.rivets(m, "root", f"riv{n}{i}", [(cx + dx, (a + b) / 2, -6.5) for dx in (-2.0, 2.0)],
+                     face="north", paint=rivet)
+            P.rivets(m, "root", f"rivb{n}{i}", [(cx + dx, (a + b) / 2, 6.5) for dx in (-2.0, 2.0)],
+                     face="south", paint=rivet)
+    bark_root = surface("bark", BARK, axis=(0, 1, 0), furrow=0.28)
     for n, (lo, hi) in enumerate((
-            ((0.0, 0.0, -7.0), (2.5, 1.5, -6.0)), ((0.5, 1.5, -6.5), (2.0, 2.0, -6.0)),      # frente
-            ((6.0, 0.0, -2.0), (7.5, 1.0, 1.0)), ((6.0, 1.0, -1.5), (6.5, 2.0, 0.0)),        # lado do chifre
-            ((-7.5, 0.0, -0.5), (-6.0, 1.0, 2.0)), ((-6.5, 1.0, 0.0), (-6.0, 2.0, 1.5)),     # lado do talão
-            ((-2.5, 0.0, 6.0), (0.0, 1.5, 7.5)))):                                           # atrás
-        m.box("root", f"root{n}", lo, hi, bark)
-    rivet = surface("metal", STEEL[:4], band=0.4, reflection=False)
-    for i, (a, b) in enumerate(HOOPS_Y):
-        P.rivets(m, "root", f"rivet{i}", [(x, (a + b) / 2, -6.5) for x in (-2.0, 2.0)], face="north", paint=rivet)
-        P.rivets(m, "root", f"rivetb{i}", [(x, (a + b) / 2, 6.5) for x in (-2.0, 2.0)], face="south", paint=rivet)
+            ((STUMPS[0] - 3.0, 0.0, -7.0), (STUMPS[0] - 0.5, 1.5, -6.0)),      # frente, cepo do talão
+            ((STUMPS[0] - 2.5, 1.5, -6.5), (STUMPS[0] - 1.0, 2.5, -6.0)),
+            ((STUMPS[0] - 5.0, 0.0, -1.0), (STUMPS[0] - 4.0, 1.0, 2.0)),       # ponta de fora
+            ((STUMPS[1] + 1.0, 0.0, -6.5), (STUMPS[1] + 2.5, 1.0, -6.0)),      # frente, cepo do chifre
+            ((STUMPS[1] + 4.0, 0.0, -3.0), (STUMPS[1] + 5.0, 1.5, -0.5)),
+            ((STUMPS[1] - 0.5, 0.0, 6.0), (STUMPS[1] + 2.0, 1.5, 7.0)))):      # atrás
+        m.box("root", f"root{n}", lo, hi, bark_root)
+    # a viga que trava os dois cepos por baixo do vão, com a cavilha atravessada
+    wood = P.wood(CUT, "x", wear=0.2)
+    m.box("root", "tie", (C - 2.5, 2.0, -1.5), (C + 2.5, 3.5, 1.5), wood)
+    m.box("root", "peg", (C - 0.5, 2.5, -2.5), (C + 0.5, 3.0, -1.5), P.wood(BARK, "x"))
 
 
-def holes():
-    """Furo quadrado (talão) e furo redondo, vistos de cima: 8 x 8 texels."""
-    rows = ["........",
-            ".###....",
-            ".###....",
-            ".###....",
-            "........",
-            ".....##.",
-            ".....##.",
-            "........"]
-    a = np.zeros((8, 8, 4), np.uint8)
-    for j, row in enumerate(rows):
-        for i, ch in enumerate(row):
-            if ch == "#":
-                a[j, i] = (14, 14, 20, 255)
-    return Image.fromarray(a, "RGBA")
+def mirrored(m, name, d0, d1, y0, y1, z, paint):
+    """Um par de caixas espelhadas em volta de C: |x - C| de d0 a d1."""
+    for n, s in enumerate((-1, 1)):
+        a, b = sorted((C + s * d0, C + s * d1))
+        m.box("root", f"{name}{n}", (a, y0, -z), (b, y1, z), paint)
 
 
 def anvil(m):
     iron = P.iron(IRON, axis="x", marks=0.45)
-    side = P.iron(IRON, axis="x", marks=0.25)
-    steel = surface("metal", STEEL, band=0.35, axis=(1, 0, 0), reflection=False)
-    # pé largo, ombro, cintura fina e a garganta que abre para a mesa
-    m.box("root", "base", (-5.0, TOP, -3.5), (5.0, 9.0, 3.5), iron)
-    m.box("root", "base_top", (-3.5, 9.0, -3.0), (3.5, 10.0, 3.0), iron)
-    m.box("root", "waist", (-2.0, 10.0, -2.0), (2.0, 12.0, 2.0), side)
-    m.box("root", "throat", (-3.0, 12.0, -2.5), (3.0, 13.0, 2.5), side)
-    # corpo, talão e a chapa da mesa
-    m.box("root", "body", (-4.0, 13.0, -3.0), (2.0, 16.0, 3.0), iron)
-    m.box("root", "heel", (-8.0, 14.0, -3.0), (-4.0, 16.0, 3.0), iron)
-    top = caps(iron, steel, "y")
-    m.box("root", "face", (-8.0, 16.0, -3.0), (2.0, 16.5, 3.0),
-          decal(top, holes(), face="up", at=(-6.0, 16.5, 0.0), wear=0.0, peel=0.0))
-    # chifre: um degrau abaixo da mesa; a barriga sobe em curva até a ponta, que é onde pega a luz
-    horn = caps(iron, surface("metal", STEEL[:4], band=0.4, axis=(1, 0, 0), reflection=False), "y")
-    for i, (x0, x1, y0, y1, z) in enumerate(((2.0, 3.5, 13.0, 15.5, 2.5), (3.5, 5.0, 13.5, 15.5, 2.0),
-                                             (5.0, 6.5, 14.0, 15.5, 1.5), (6.5, 7.5, 14.5, 15.5, 1.0))):
-        m.box("root", f"horn{i}", (x0, y0, -z), (x1, y1, z), horn)
-    m.box("root", "horn_tip", (7.5, 15.0, -0.5), (8.0, 15.5, 0.5), horn)
-    # grampos que prendem o pé da bigorna no cepo
-    staple = P.iron(HOOP, axis="y", marks=0.2)
-    for s, n in ((-1, "w"), (1, "e")):
-        for j, z in enumerate((-2.0, 1.0)):
-            xa, xb = sorted((s * 5.0, s * 5.5))
-            m.box("root", f"staple_{n}{j}", (xa, TOP, z), (xb, 9.0, z + 1.0), staple)
+    leg = P.iron(IRON, axis="y", marks=0.25)
+    top = table_top(surface("metal", TABLE, band=0.3, axis=(1, 0, 0), reflection=False))
+    worn = surface("metal", TABLE, band=0.4, axis=(1, 0, 0), reflection=False)
+    # os dois pés: sapata, perna que estreita, joelho e o degrau do arco
+    mirrored(m, "sole", 2.5, 9.0, STUMP_H, 7.0, 4.5, iron)
+    mirrored(m, "ankle", 3.0, 8.0, 7.0, 8.0, 3.5, leg)
+    mirrored(m, "shin", 3.5, 7.0, 8.0, 9.5, 2.5, leg)
+    mirrored(m, "knee", 2.5, 7.0, 9.5, 10.5, 3.0, iron)
+    mirrored(m, "arch", 1.0, 2.5, 10.0, 10.5, 2.0, leg)
+    # cravos que prendem as sapatas nos cepos
+    mirrored(m, "spike", 9.0, 9.5, STUMP_H, 7.5, 1.0, P.iron(HOOP, axis="y"))
+    # cintura que une os pés, garganta e corpo da mesa (daqui para cima o ferro é assimétrico)
+    m.box("root", "neck", (-8.0, 10.5, -2.5), (6.0, 12.0, 2.5), leg)
+    m.box("root", "throat", (-9.0, 12.0, -3.0), (6.0, 13.0, 3.0), iron)
+    m.box("root", "body", (-10.0, 13.0, -3.5), (6.5, 15.5, 3.5), iron)
+    plate = caps(iron, top, "y")
+    m.box("root", "plate", (-10.0, 15.5, -3.5), (6.5, 16.0, 3.5),
+          decal(plate, holes(), face="up", at=(-9.0, 16.0, 0.0), wear=0.0, peel=0.0))
+    # talão: um degrau abaixo da mesa
+    m.box("root", "heel", (-12.0, 13.5, -2.5), (-10.0, 15.5, 2.5), caps(iron, worn, "y"))
+    m.box("root", "heel_lip", (-11.0, 12.5, -2.0), (-10.0, 13.5, 2.0), iron)
+    # chifre: a barriga sobe em curva até a ponta, que é onde pega a luz
+    horn = caps(iron, worn, "y")
+    for i, (x0, x1, y0, z) in enumerate(((6.5, 8.0, 13.0, 3.0), (8.0, 9.5, 13.5, 2.5), (9.5, 11.0, 14.0, 1.5),
+                                         (11.0, 12.0, 14.5, 1.0))):
+        m.box("root", f"horn{i}", (x0, y0, -z), (x1, 15.5, z), horn)
+    m.box("root", "horn_tip", (12.0, 15.0, -0.5), (13.0, 15.5, 0.5), worn)
 
 
-def hammer(m):
-    """Cabeça no chão, na frente do cepo, do lado do talão; o cabo sobe a 45 graus e encosta no aro."""
-    head = P.iron(IRON, axis="x", marks=0.3)
-    hit = surface("metal", STEEL, band=0.4, axis=(1, 0, 0), reflection=False)
-    m.box("root", "ham_head", (-7.0, 0.0, -8.0), (-4.5, 2.5, -6.5), head)
-    m.box("root", "ham_peen", (-7.5, 0.5, -7.5), (-7.0, 2.0, -7.0), hit)
-    m.box("root", "ham_face", (-4.5, 0.25, -7.75), (-4.0, 2.25, -6.75), hit)
-    wood = P.wood(HANDLE, "y", wear=0.3)
-    piv = (-5.75, 1.5, -7.25)
-    m.box("root", "ham_grip", (-6.25, 1.5, -7.75), (-5.25, 10.5, -6.75), wood, pivot=piv, rot=(0, 0, -45))
-    wrap = surface("leather", [(40, 22, 14), (62, 36, 22), (88, 54, 32), (116, 76, 46)])
-    m.box("root", "ham_wrap", (-6.5, 8.0, -8.0), (-5.0, 10.0, -6.5), wrap, pivot=piv, rot=(0, 0, -45))
+def holes():
+    """Os dois furos do talão, vistos de cima: quadrados de tamanhos diferentes (o redondo lia como cruz)."""
+    rows = ["###.",
+            "###.",
+            "###.",
+            "....",
+            "....",
+            "....",
+            ".##.",
+            ".##."]
+    a = np.zeros((len(rows), 4, 4), np.uint8)
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == "#":
+                a[j, i] = (12, 12, 18, 255)
+    return Image.fromarray(a, "RGBA")
+
+
+def mark():
+    """Martelo (cabeça cheia em cima, à esquerda) cruzado com a tenaz (bocas abertas em cima, à direita), em
+    baixo-relevo: o sulco escuro e o lábio claro logo abaixo. 12 x 7 texels."""
+    rows = [".##.....#.#.",
+            "####....#.#.",
+            ".###....##..",
+            "...##..##...",
+            ".....##.....",
+            "...##..##...",
+            "..##....##.."]
+    ink = np.array([[ch == "#" for ch in row] for row in rows])
+    lip = np.zeros_like(ink)
+    lip[1:] = ink[:-1]
+    a = np.zeros((7, 12, 4), np.uint8)
+    a[lip & ~ink] = BRASS[4] + (255,)
+    a[ink] = BRASS[0] + (255,)
+    return Image.fromarray(a, "RGBA")
+
+
+def seal(m):
+    """O selo do mestre: placa de latão gasto cravada na frente, com a ponta de baixo em degrau."""
+    brass = surface("metal", BRASS[1:4], band=0.35, axis=(1, 0, 0), reflection=False)
+    m.box("root", "seal", (C - 3.0, 11.5, -4.0), (C + 3.0, 15.5 - 0.5, -3.5),
+          decal(brass, mark(), face="north", wear=0.0, peel=0.0))
+    m.box("root", "seal_tip", (C - 1.5, 11.0, -4.0), (C + 1.5, 11.5, -3.5), brass)
 
 
 def model(m, face, variant):
-    stump(m)
+    stumps(m)
     anvil(m)
-    hammer(m)
+    seal(m)

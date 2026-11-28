@@ -2230,10 +2230,10 @@
         "floor": [
           [
             [
+              -4,
               0,
               0,
-              0,
-              16,
+              21,
               16,
               16
             ]
@@ -2245,7 +2245,42 @@
       ],
       "faces": [
         "floor"
-      ]
+      ],
+      "anvil": {
+        "slot": {
+          "x": 7.0,
+          "y": 16.0,
+          "z": 8.0,
+          "pitch": -90.0,
+          "yaw": -45.0,
+          "scale": 0.7
+        },
+        "workable": "oldstories:anvil_workable",
+        "hammers": "oldstories:forge_hammers",
+        "strike": {
+          "sound": "minecraft:block.anvil.land",
+          "volume": 0.35,
+          "pitch": [
+            1.5,
+            1.8
+          ],
+          "cooldown": 8,
+          "sparks": [
+            {
+              "particle": "minecraft:lava",
+              "count": 3,
+              "spread": 3.0,
+              "speed": 0.0
+            },
+            {
+              "particle": "minecraft:crit",
+              "count": 10,
+              "spread": 2.0,
+              "speed": 0.35
+            }
+          ]
+        }
+      }
     },
     {
       "id": "kingdom_roof_tile",
@@ -2516,6 +2551,55 @@
       "id": "mold_table",
       "kind": "cube_bottom_top",
       "sound": "metal"
+    },
+    {
+      "id": "quench_barrel",
+      "kind": "shape",
+      "sound": "wood",
+      "collision": true,
+      "shapes": {
+        "floor": [
+          [
+            [
+              1,
+              0,
+              2,
+              16,
+              16,
+              14
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "states": {
+        "medium": [
+          "empty",
+          "water",
+          "oil",
+          "brine"
+        ]
+      },
+      "state_default": {
+        "medium": "water"
+      },
+      "state_light": {
+        "empty": 0,
+        "water": 0,
+        "oil": 0,
+        "brine": 0
+      },
+      "state_particles": {
+        "empty": [],
+        "water": [],
+        "oil": [],
+        "brine": []
+      }
     },
     {
       "id": "rot_fungus",

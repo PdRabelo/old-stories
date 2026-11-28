@@ -6,7 +6,7 @@
 - **Uma frase:** a gárgula-guardiã de uma torre de casa nobre, pedra que há séculos vigia o portão, acordada. Fica imóvel no poleiro como uma estátua e, quando alguém chega perto demais, desce com um estrondo.
 - **Papel:** elite — **nível:** 7 (zona inicial avançada; acima do Capitão Saqueador, nível 5, abaixo do Wendigo, nível 9)
 - **Impressão no jogador:** ameaça pesada. Primeiro um susto ("a estátua mexeu"), depois uma luta de peso em que dá para ler cada golpe.
-- **Onde vive:** Campina do Reino: torres e muralhas do castelo da capital, portões de casas nobres, topo da ruína colossal. Sozinha ou em dupla; nunca em bando.
+- **Onde vive:** Campina do Reino: torres e muralhas do castelo da capital, portões de casas nobres, topo da ruína colossal. **Um guardião grande por torre**, com as Gárgulas de Beiral (`eave_gargoyle`, ver `fichas/eave_gargoyle.md`) empoleiradas nos telhados e beirais em volta (revisão 2026-11-27: antes era "sozinha ou em dupla").
 - **Natureza (GDD §9.1):** Construto (primária). Sem secundária: a "santidade" da Igreja é só decoração, não é Imutável. Rampas da natureza: Ferro. Nada de Imutável/Auréola nem de Mácula/Ferida (regra de lore).
 - **Lore:** curta. As casas nobres mandaram esculpir guardiões em pedra e a Igreja da Chama os abençoou com brasa no peito. Com as casas em guerra de intriga e os mestres de obra mortos, a brasa continuou acesa e ninguém mais manda neles. O brasão no peito é o da casa que a encomendou, rachado e apagado de propósito (cada casa, um brasão; começa genérico).
 - **Referências:** nenhuma imagem. Gárgulas góticas de catedral (corpo curvado, asas como capa), guardiões de portão, estátuas de leão heráldico.
@@ -103,6 +103,15 @@ Sugestão (não gravar em save sem você autorizar): zonas junto às torres da c
 
 ## Bestiário
 Guardiã de pedra de uma torre de casa nobre. Fica agachada no poleiro, tão imóvel que se confunde com a cantaria, até alguém chegar perto demais. Então acende a brasa que a Igreja pôs no peito, abre as asas e cai. Luta de peso: duas patadas, uma varrida de asa e a queda de torre, que marca o chão antes de bater.
+
+## Revisão 2026-11-27: chefe das Gárgulas de Beiral (família `gargoyle`)
+Decisões aprovadas pelo usuário. Detalhes de implementação: `docs/` não tem spec própria, vale esta seção e a ficha da pequena.
+- **Família:** `"family": "gargoyle"` no JSON (campo novo em `MobDefinition`). O alerta por dano (`setAlertOthers`) e o grito só atingem a mesma família; hoje o alerta pega qualquer `GeoRpgMob` (um Wendigo vizinho acordaria junto).
+- **`war_cry` sai, `rally_cry` entra** (mesma anim `roar`, mesmos sons): `radius` 28, `vertical` 24, `max_answers` 6, `alert_seconds` 20, `cooldown_seconds` 25, `wake_dormant` true, mais a Força do antigo grito nas atendidas. Só usa se houver gárgula da família no raio que não esteja lutando. Estátuas acordam (`wake`) com atraso aleatório de 0 a 1 s; as que voltavam ao poleiro interrompem a volta; todas ganham o jogador como alvo.
+- **Coleira (alerta):** quem atende entra em alerta por `alert_seconds` (renovado enquanto luta ou vê o alvo); no alerta vale `leash_range_alert` (padrão 48) em vez de `leash_range`. Desiste e volta ao poleiro (com `regen_per_second`) se o alvo morre ou passa de `follow_range` x 2, se o alerta expira sem alvo, ou se a grande desiste ou morre.
+- **Brasa que apaga:** quando a grande morre, as gárgulas da família no alcance viram pedra (`stone_skin`) e morrem em poucos segundos, com XP e drops normais.
+- **Pequena atingida acorda a grande** dormente, se estiver a menos de 24 blocos.
+- **Visual do grito (exigência do usuário):** anel de brasa saindo do peito, linha de brasa ligando a grande a cada gárgula que atendeu, e as atendidas bufadas com sinal visível. Efeitos V2 via `/forge-skill`, feitos depois da pequena e do Java.
 
 ## Revisão 2026-11-27: gárgula voadora (pedido do usuário após o teste)
 - Sempre voa (`model.flight`: pairo 3,2 blocos, teto 8, `combat_height` 1,0, `cruise_speed` 6,5 blocos/s, `accel` 30, `turn_rate` 20: passeio 2,6 b/s, perseguição 7,5 b/s, acima do jogador correndo). Parada só no poleiro; acorda e decola (`wake` termina com a camada de voo).

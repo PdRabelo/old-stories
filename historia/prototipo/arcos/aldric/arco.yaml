@@ -1,0 +1,7 @@
+titulo: A estrada do leste
+premissa: >-
+  Saqueadores acampados a leste atacam quem passa pela estrada da vila. Aldric, o capitão da guarda, pede ajuda:
+  primeiro afastá-los, depois provar que carregam mercadoria roubada, por fim derrubar o capitão deles.
+npcs: [guard_captain, merchant]
+consome: []
+produz: [marco camp_cleared]

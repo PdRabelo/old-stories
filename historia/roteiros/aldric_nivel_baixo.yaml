@@ -1,0 +1,8 @@
+nota: Abaixo do nível 3 o Aldric oferece o capitão, mas só com o botão de "não estou pronto".
+classe: mage
+passos:
+  - concluir road_threat
+  - concluir stolen_goods
+esperado:
+  - nao disponivel bandit_captain
+  - npc guard_captain diz "Agora falta cortar o mal pela raiz"

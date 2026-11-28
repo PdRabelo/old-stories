@@ -1,0 +1,7 @@
+nota: Antes do nível 5 a prova não abre.
+classe: mage
+passos:
+  - nivel 4
+esperado:
+  - nao disponivel elemental_trial
+  - npc arcane_master diz "Sinto a mana inquieta"

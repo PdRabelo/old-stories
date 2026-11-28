@@ -1,0 +1,32 @@
+# Aldric, o capitão da guarda da vila do protótipo. As quests dele (arco aldric) geram as falas de oferta,
+# lembrete e entrega; aqui ficam só a saudação e a conversa depois do arco.
+nome: Aldric
+titulo: Capitão da Guarda
+aparencia: oldstories:textures/entity/npc/aldric_captain.png
+inicio: saudacao
+entradas:
+  - quando: [quest bandit_captain concluida]
+    ir: hub
+nos:
+  saudacao:
+    fala: "Alto lá, %player%. Não é todo dia que um rosto novo passa por esta vila. Se veio procurar encrenca, a estrada já tem o bastante."
+    opcoes:
+      - {texto: "Que tipo de encrenca?", ir: oferta road_threat}
+      - {texto: "Só estou de passagem."}
+  hub:
+    fala: "%player%! Bom te ver. Desde que o capitão caiu, as carroças voltaram a passar. Em que posso ajudar?"
+    opcoes:
+      - {texto: "Como está a vila?", ir: vila}
+      - {texto: "Precisa de mais alguma ajuda?", ir: mais_trabalho}
+      - {texto: "Só passei para ver como estão as coisas."}
+  vila:
+    fala: "Mais calma. Os mercadores estão voltando e a Lysa jura que vai baixar os preços. Eu duvido. Mas ainda ouço histórias estranhas sobre as minas do norte."
+    opcoes:
+      - {texto: "Que histórias?", ir: minas}
+      - {texto: "Bom saber."}
+  minas:
+    fala: "Gritos à noite, mineiros que não voltam. Pode ser só conversa de taverna. Se eu souber de algo concreto, você será o primeiro a saber."
+    resposta: "Fico de olho."
+  mais_trabalho:
+    fala: "Por enquanto, não. Mas não suma: uma vila como esta nunca fica muito tempo sem problemas."
+    resposta: "Entendido."

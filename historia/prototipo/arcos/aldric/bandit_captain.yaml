@@ -1,0 +1,31 @@
+tipo: arco
+titulo: O capitão saqueador
+diario: "Com as provas em mãos, Aldric quer o fim do acampamento. Derrote o capitão dos saqueadores. Cuidado: quando ele erguer o machado, saia do círculo."
+oferece: guard_captain
+entrega: guard_captain
+requer: [nivel >= 3, quest stolen_goods concluida]
+objetivos:
+  - matar: oldstories:bandit_captain x1
+recompensas: [xp 200, moedas 60, item minecraft:golden_apple x1]
+produz: [camp_cleared]
+terminais: [camp_cleared]          # marca o fim do arco; nenhuma quest o usa ainda
+falas:
+  oferta:
+    fala: "Agora falta cortar o mal pela raiz: o capitão deles. Ele derruba um homem com um golpe só. Se ele erguer o machado, saia do círculo."
+    aceitar: "Eu cuido do capitão."
+  nao_pronto:
+    opcao: "Preciso ficar mais forte primeiro."
+    fala: "Sábia decisão. Volte quando tiver mais experiência (nível 3, pelo menos). O capitão não vai a lugar nenhum."
+    resposta: "Até logo."
+  aceito:
+    fala: "Que os deuses guiem seus feitiços. Volte com a notícia da queda dele."
+    resposta: "Voltarei."
+  lembrete:
+    fala: "O capitão ainda respira, %player%. O acampamento fica a leste."
+    resposta: "Estou a caminho."
+  entrega:
+    fala: "Então é verdade o que dizem na taverna! O capitão caiu. A estrada é nossa de novo."
+    entregar: "Ele não vai mais incomodar ninguém."
+  entregue:
+    fala: "A estrada está mais segura graças a você, %player%. A guarda não esquece quem ajuda esta vila. Se precisar de algo, é só me procurar."
+    resposta: "Às ordens, capitão."

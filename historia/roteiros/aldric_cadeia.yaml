@@ -1,0 +1,11 @@
+nota: A cadeia inteira do Aldric, do pão ao capitão.
+classe: mage
+passos:
+  - concluir road_threat
+  - concluir stolen_goods
+  - nivel 3
+  - concluir bandit_captain
+esperado:
+  - concluida bandit_captain
+  - marco camp_cleared
+  - npc guard_captain diz "Desde que o capitão caiu"

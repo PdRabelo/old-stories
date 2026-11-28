@@ -1,6 +1,6 @@
 # História: modelo de NPCs, quests e dependências
 
-> Especificação (Q0), 2026-11-27. Nada implementado ainda. Ordem de trabalho na seção 10.
+> Especificação (Q0) aprovada em 2026-11-28. Q1 feita no mesmo dia (seção 12). Ordem de trabalho na seção 10.
 
 ## 0. Em uma frase
 
@@ -98,37 +98,54 @@ efeitos:
 
 ```
 historia/                          conteúdo (fonte da verdade)
-  faccoes.yaml                     facções, faixas em palavras ("desconfiam de você"...)
-  campina/                         uma pasta por região
+  mundo.yaml                       nível máximo, classes iniciais e evoluções, facções (faixas em palavras), regiões
+  campina/                         uma pasta por região (declarada em mundo.yaml, com a vitrine da mesa)
     npcs/<id>.yaml
     arcos/<arco>/arco.yaml         o resumo do arco: premissa, NPCs, fatos que consome e produz
     arcos/<arco>/<quest>.yaml
     eventos/<id>.yaml
   roteiros/<id>.yaml               jogadas de teste (seção 6)
   canone.lock.json                 assinaturas do que é cânone (seção 5)
+  ids.json                         todo id que já foi instalado (H13)
+  instalado.json                   o que o último `compilar --instalar` escreveu no mod
 worldgen/historia/                 o compilador (`python -m historia ...`)
 ```
+
+**O id é o nome do arquivo** (`arcos/aldric/road_threat.yaml` é a quest `road_threat`): id e arquivo não têm como
+discordar. Os exemplos abaixo usam o formato real, conferido pela Q1; o protótipo em `historia/prototipo/` é o
+exemplo completo.
 
 ### 4.2 NPC
 
 ```yaml
-id: aldric
+# historia/campina/npcs/aldric.yaml
 nome: Aldric
 titulo: Capitão da Guarda
 faccao: guarda_da_capital
 aparencia: oldstories:textures/entity/npc/aldric_captain.png
 ocupante: campina/capitao_da_guarda   # posição e casa vêm da mesa
-visivel_quando: []                    # vazio = sempre; regras na seção 7
+visivel_quando: []                    # vazio = sempre; só fatos globais (seção 7)
 loja: null
-conversas:                            # falas fora de quest; a primeira que valer, na ordem
-  - quando: [regiao campina >= ameacada]
+inicio: saudacao                      # o nó quando nenhuma entrada vale
+entradas:                             # depois das entradas geradas pelas quests; a primeira que valer
+  - {quando: [regiao campina >= ameacada], ir: ronda}
+  - {quando: [marco camp_cleared], ir: hub}
+nos:
+  saudacao:
+    fala: "Alto lá, %player%."
+    opcoes:
+      - {texto: "Que tipo de encrenca?", ir: oferta road_threat}   # leva à oferta gerada da quest
+      - {texto: "Só estou de passagem."}                           # sem 'ir' = encerra
+  ronda:
     fala: "Dobramos a ronda. Não saia da estrada à noite."
-  - quando: [marco camp_cleared]
+    resposta: "Entendido."                                          # atalho: uma opção que encerra
+  hub:
     fala: "A estrada está mais calma graças a você."
     opcoes:
-      - texto: "Precisa de mais alguma coisa?"
-        ir: contratos
-  - fala: "Circulando, viajante."
+      - texto: "Uma gorjeta?"
+        quando: [{nao: marco gorjeta_aldric}]                       # H17: efeito que dá algo precisa de guarda
+        efeitos: [moedas 5, marco gorjeta_aldric]
+terminais: []                         # marcos produzidos aqui que de propósito ninguém usa (H04)
 ```
 
 A identidade (nome, título, aparência, facção, falas) fica na história; **onde o NPC mora e trabalha fica no
@@ -137,29 +154,48 @@ ocupante da mesa** (`mora_em`, `trabalha_em`), e a posição sai da construção
 ### 4.3 Quest
 
 ```yaml
-id: estrada_segura
-arco: campina/aldric
+# historia/campina/arcos/aldric/estrada_segura.yaml   (o arco é a pasta)
 tipo: arco            # principal | arco | lateral | contrato | rumor
 titulo: Ameaça na estrada
 diario: "Aldric quer os saqueadores longe da estrada leste."
 oferece: aldric
 entrega: aldric       # sem entrega = conclui sozinha ao ficar pronta
-requer: [nivel >= 1]
+requer: [nivel >= 3, quest chegada concluida]
 objetivos:
   - matar: oldstories:bandit x4
-    onde: lugar:acampamento_leste     # lugar ou marca da mesa; só informativo no jogo, conferido no compilador
-  - matar: oldstories:bandit_archer x2
+    onde: lugar:acampamento_leste     # lugar ou marca da mesa; conferido no compilador (H01, H11)
+  - coletar: minecraft:leather x3     # consumir: false para não tirar do inventário
+  - falar: lysa
+    conversa:                         # o que a Lysa diz enquanto a quest está ativa
+      fala: "O Aldric mandou você?"
+      resposta: "Obrigado."
 recompensas: [xp 80, moedas 20, faccao guarda_da_capital +10]
-produz: []
+produz: [estrada_limpa]               # marcos
 falas:
-  oferta:   "Saqueadores tomaram o caminho do leste. Dê um jeito neles."
-  aceitar:  "Aceito."
-  lembrete: "Ainda há saqueadores na estrada."
-  entrega:  "Bom trabalho. A estrada respira de novo."
+  oferta:
+    fala: "Saqueadores tomaram o caminho do leste. Dê um jeito neles."
+    aceitar: "Posso ajudar."          # padrão "Aceito."
+    recusar: "Agora não."             # opcional
+    entrada: true                     # padrão: a oferta vira entrada do NPC; false = só por 'ir: oferta <quest>'
+    ao_aceitar: [item minecraft:bread x3]
+  nao_pronto:                         # opção na oferta abaixo do nível pedido (sem ela: aviso H15)
+    opcao: "Preciso ficar mais forte."
+    fala: "Volte no nível 3."
+    resposta: "Até logo."
+  aceito:   {fala: "Volte quando acabar.", resposta: "Pode deixar."}
+  lembrete: {fala: "Ainda há saqueadores na estrada.", resposta: "Estou cuidando disso."}
+  entrega:
+    fala: "Bom trabalho. A estrada respira de novo."
+    entregar: "Aqui está."            # padrão "Aqui está."
+    ir: oferta proxima_quest          # opcional: emenda na oferta seguinte
+  entregue:                           # opcional: a fala depois de entregar
+    fala: "Tome, você mereceu."
+    opcoes: [{texto: "Obrigado.", ir: oferta proxima_quest}]
 ```
 
-Objetivos: `matar`, `coletar` (com `consumir`), `falar`, e novos `chegar` (um lugar da mesa) e `entregar`
-(item a um NPC).
+Objetivos: `matar`, `coletar` (com `consumir`), `falar` (com `conversa`), e do Q2 `chegar` (um lugar da mesa) e
+`entregar` (item a um NPC, com `para`). Cuidado com o YAML 1.1: `no`, `sim`, `yes`, `on`, `off` como chave viram
+booleanos; por isso a fala do objetivo é `conversa`, não `no`.
 
 ### 4.4 Escolha
 
@@ -174,13 +210,15 @@ escolha:
     sul:   {texto: "Ao mercador do sul.", efeitos: [faccao liga_mercante +15]}
 ```
 
-Isso produz `escolha:mina=norte` **ou** `escolha:mina=sul`, nunca os dois.
+Isso produz `escolha:mina=norte` **ou** `escolha:mina=sul`, nunca os dois. No JSON, a fala de entrega ganha uma
+opção por lado, cada uma com `complete_quest` + `set_flag escolha:mina=<lado>` + os efeitos do lado: depois de
+entregue, nenhuma das opções vale mais, então a exclusividade vem de graça e o mod não precisa de ação nova.
 
 ### 4.5 O diálogo é gerado
 
 O diálogo de cada NPC é **montado pelo compilador**: para cada quest que o NPC oferece ou recebe, nós de
-oferta, lembrete e entrega, guardados pelo estado certo; depois as `conversas`; por fim a saudação. A
-prioridade é fixa: entregar > lembrar > oferecer > conversa > saudação. Ninguém mais escreve a escada de
+oferta, lembrete e entrega, guardados pelo estado certo; depois as `entradas` do autor; por fim o `inicio`. A
+prioridade é fixa: entregar > objetivo de falar > lembrar > oferecer > entradas do autor > inicio. Ninguém mais escreve a escada de
 `entry_points`. O resultado é o mesmo `dialogue/<id>.json` que o mod já lê.
 
 ## 5. O cânone
@@ -206,6 +244,7 @@ arquivo e o caminho do grafo que explica o problema.
 
 | Código | Severidade | Regra |
 |---|---|---|
+| H00 | erro | Leitura: YAML válido, chave conhecida, átomo bem escrito, id de arquivo só com a-z, 0-9 e _. |
 | H01 | erro | Toda referência existe: quest, NPC, ocupante, mob, item, lugar da mesa, facção, fato. |
 | H02 | erro | Nenhum ciclo nos `requer`. |
 | H03 | erro | Todo fato exigido tem produtor. |
@@ -222,6 +261,7 @@ arquivo e o caminho do grafo que explica o problema.
 | H14 | erro | Global só nasce de global (seção 7): escolha pessoal não produz `evento:` nem `regiao:`. |
 | H15 | aviso | NPC com duas falas que valem no mesmo estado e nenhuma ordem entre elas (fala morta). |
 | H16 | erro | Roteiros: toda jogada de `historia/roteiros/` dá o resultado esperado. |
+| H17 | erro | Efeito que dá algo (xp, moedas, item, facção, classe) numa fala tem guarda: `quando: [nao: marco X]` e `efeitos: [..., marco X]`; senão se repete a cada clique. |
 
 **Como o fecho funciona.** O estado abstrato é um conjunto de fatos. Nível conta como alcançável até o teto do
 jogo (há grind), a não ser que a quest tenha `nivel <= x`. Classe roda uma vez por classe. Facção acumula os
@@ -268,12 +308,16 @@ Pequeno, porque o compilador gera o JSON que o mod já lê:
   antigas migram com prefixo `marco:`.
 - **Fatos globais:** um `SavedData` do servidor para `evento:` e `regiao:`, com comando de GM para ver e mudar.
 - **Facção:** valor por jogador (attachment), condição `faction_at_least` e ação `faction_add`; o diário mostra a
-  faixa em palavras de `faccoes.yaml`, nunca o número (GDD §5).
+  faixa em palavras de `mundo.yaml`, nunca o número (GDD §5).
 - **Condições novas:** `fact`, `not_fact`, `choice`, `faction_at_least`, `global_event`, `region_state`,
   `any_of`, `not`.
-- **Ação nova:** `choose` (grava a opção e aplica os efeitos dela).
-- **Quest:** campo `giver` (quem oferece, para o diário), objetivos `reach` (caixa ou raio vindo da mesa) e
-  `deliver` (item a um NPC), `retired`.
+- **Ações novas:** `faction_add`, `set_class`, `set_event`, `set_region_state` (as três últimas só onde o
+  verificador deixa). A escolha **não** precisa de ação nova (seção 4.4).
+- **Quest:** `giver` (quem oferece, para o diário; a Q1 já escreve e o mod hoje ignora), `requires.conditions`
+  (qualquer condição além de nível/quest/classe), `rewards.factions`, `rewards.actions`, objetivos `reach` (caixa
+  ou raio vindo da mesa) e `deliver` (item a um NPC), `retired`.
+- **A referência de comportamento é `worldgen/historia/motor.py`:** ele já implementa em Python todas as condições
+  e ações acima. O Java do Q2 copia dali.
 - **NPC com lugar:** `npc/<id>.json` ganha `position` (vinda da mesa) e `visible_when`. O servidor garante, ao
   carregar e a cada reload, que cada NPC existe uma vez na posição certa, e some com quem foi aposentado. Fim do
   `/npc spawn` à mão. Essa é a ponte mesa → NPC.
@@ -291,7 +335,7 @@ Pequeno, porque o compilador gera o JSON que o mod já lê:
 | Etapa | O que | Pronto quando |
 |---|---|---|
 | **Q0** | Esta especificação | O usuário aprovou as decisões da seção 11 |
-| **Q1** | Compilador e verificador em Python (`worldgen/historia/`), sem mexer no mod | As 4 quests atuais migradas para `historia/prototipo/`; o diálogo do Aldric **gerado** é equivalente ao escrito à mão; testes com casos quebrados de propósito para cada código H01-H16 |
+| **Q1** ✅ | Compilador e verificador em Python (`worldgen/historia/`), sem mexer no mod | As 4 quests atuais migradas para `historia/prototipo/`; o diálogo do Aldric **gerado** é equivalente ao escrito à mão; testes com casos quebrados de propósito para cada código H01-H16 |
 | **Q2** | Acréscimos no mod (seção 8) | Compila; a cadeia do Aldric roda no jogo só com JSON gerado; NPCs aparecem sozinhos na posição |
 | **Q3** | Mesa: camada História e ocupante → NPC | NPCs da Campina na página e no jogo vindos da mesma fonte |
 | **Q4** | Skill `/quest`: brainstorm → ficha do arco → aprovação → YAML → verificar → roteiro → compilar → instalar | Um arco novo criado do brainstorm sem tocar em nada canônico, com o verificador limpo |
@@ -304,10 +348,44 @@ antes de tocar no Java.
 1. **Escopo pessoal x global** (seção 7). Proposta: escolha pessoal nunca muda o mundo dos outros; phasing só
    nos clímax, depois.
 2. **Party** na fase 1 ou depois. Proposta: depois.
-3. **Onde mora o diálogo livre:** dentro do NPC (`conversas`, proposto) ou em arquivos de conversa à parte quando
+3. **Onde mora o diálogo livre:** dentro do NPC (`nos`, proposto) ou em arquivos de conversa à parte quando
    ficar grande.
 4. **Rumores e diário** (GDD §6.3): rumor como quest `tipo: rumor` sem entrega que só anota no diário, ou um tipo
    próprio. Proposta: quest `rumor`, para entrar no mesmo grafo.
 5. **Contratos da Guilda** (GDD §6.4): repetíveis, fora do grafo de história (não produzem fatos canônicos).
    Precisam de `repetivel` e de um quadro; entram depois do Q2.
 6. **Língua dos ids:** português na história (`estrada_segura`), como a mesa; o mod já aceita qualquer id.
+
+Decidido em 2026-11-28 (o usuário aprovou as propostas): 1 escolha pessoal nunca muda o mundo dos outros, phasing
+só nos clímax e depois; 2 party depois; 3 diálogo livre dentro do NPC (`nos`); 4 rumor é quest `tipo: rumor`;
+5 contratos da Guilda fora do grafo, depois do Q2. Sobre 6: ids novos em português; os do protótipo ficaram em
+inglês (`road_threat`...) porque ids são eternos (seção 5) e o save de teste já os guarda.
+
+## 12. Estado
+
+**Q1 feita (2026-11-28).** Pacote `worldgen/historia/` (rode de dentro de `worldgen/`):
+
+| Comando | O que faz |
+|---|---|
+| `python -m historia verificar` | H00-H17 e os roteiros; sai com 1 se houver erro |
+| `python -m historia compilar` | verifica e escreve o JSON em `worldgen/out/historia/`; lista o que precisa do Q2 |
+| `python -m historia compilar --instalar` | escreve no mod (`src/main/resources/data/oldstories/oldstories/`), apaga só o que a compilação anterior escreveu (`historia/instalado.json`) e acrescenta os ids em `historia/ids.json` |
+| `python -m historia comparar` | compara pelo comportamento o gerado com o JSON do mod (estados alcançáveis × conversa inteira de cada NPC) |
+| `python -m historia roteiros` | só os roteiros |
+| `python -m historia canonizar <quest\|npc\|regiao/arco\|regiao>` | **só o usuário** |
+| `python -m historia descanonizar <id> --motivo "..."` | **só o usuário** |
+
+Módulos: `condicoes` (átomos), `carregar` (leitura estrita), `catalogo` (mobs, itens, lojas, classes, fontes de
+item, lugares e ocupantes da mesa), `verificar` (H00-H17 e o fecho otimista de alcance), `gerar` (JSON do mod e o
+diálogo montado), `motor` (as regras do mod em Python, incluindo as do Q2), `comparar`, `roteiros`, `canone`.
+
+Resultado: as 4 quests e os 5 NPCs do protótipo estão em `historia/prototipo/` com 4 roteiros; o verificador sai
+limpo; o JSON gerado tem **0 diferença de comportamento** contra o escrito à mão em 268 estados alcançáveis
+(diálogo do Aldric incluído) e não precisa de nada do Q2. Testes: `worldgen/tests/test_historia.py` (41, com um
+caso quebrado de propósito para cada código).
+
+**Ainda não instalado no mod:** o JSON do mod continua o escrito à mão. Instalar troca as flags `camp_cleared` e
+`heard_rumor_mines` por `marco:camp_cleared` e `marco:heard_rumor_mines`, o que pede a migração de flags do Q2;
+por isso a instalação fica para o Q2.
+
+Próximo: Q2 (seção 8).

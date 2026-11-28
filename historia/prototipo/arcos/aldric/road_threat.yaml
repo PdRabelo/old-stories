@@ -1,0 +1,29 @@
+tipo: arco
+titulo: Ameaça na estrada
+diario: "Aldric, o capitão da guarda, quer os saqueadores do acampamento a leste longe da estrada. Enfrente alguns deles e volte para contar."
+oferece: guard_captain
+entrega: guard_captain
+objetivos:
+  - matar: oldstories:bandit x4
+  - matar: oldstories:bandit_archer x2
+recompensas: [xp 80, moedas 20]
+falas:
+  oferta:
+    fala: "Saqueadores. Montaram acampamento a leste e atacam quem passa. Meus homens mal dão conta das muralhas."
+    aceitar: "Posso ajudar com isso."
+    recusar: "Vou ficar longe deles."
+    entrada: false              # chega-se aqui pela saudação ("Que tipo de encrenca?")
+    ao_aceitar: [item minecraft:bread x3]
+  aceito:
+    fala: "Coragem não lhe falta. Derrube alguns deles, inclusive os arqueiros, e volte aqui. Leve este pão para a estrada."
+    resposta: "Pode deixar."
+  lembrete:
+    fala: "Os saqueadores continuam lá, %player%. Quatro dos brutos e dois arqueiros, e já ajuda muito."
+    resposta: "Estou cuidando disso."
+  entrega:
+    fala: "Então você voltou inteiro! Os mercadores já falam de menos ataques na estrada."
+    entregar: "Eles não vão incomodar tão cedo."
+  entregue:
+    fala: "Tome, você mereceu. Mas tem algo que me incomoda: esses saqueadores carregam couro demais para gente que vive no mato."
+    opcoes:
+      - {texto: "Do que você está falando?", ir: oferta stolen_goods}

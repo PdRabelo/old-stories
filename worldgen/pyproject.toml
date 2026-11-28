@@ -11,9 +11,10 @@ test = ["pytest>=8.0"]
 [project.scripts]
 osw = "osw.__main__:main"
 mesa = "mesa.__main__:main"
+historia = "historia.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["osw*", "mesa*"]
+include = ["osw*", "mesa*", "historia*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

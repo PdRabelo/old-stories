@@ -1,0 +1,15 @@
+# A fala da prova (objetivo "falar") está na quest elemental_trial.
+nome: Nerea
+titulo: Espírito da Água
+aparencia: oldstories:textures/entity/npc/nerea_water_spirit.png
+inicio: ocioso
+entradas:
+  - quando: [classe elementalist]
+    ir: vinculo
+nos:
+  ocioso:
+    fala: "A água ao seu redor fica imóvel por um instante, como se te observasse. Nada mais acontece."
+    resposta: "Me afastar."
+  vinculo:
+    fala: "Sinto minha água nas suas mãos. Use-a para preparar o caminho da terra."
+    resposta: "Até logo, Nerea."

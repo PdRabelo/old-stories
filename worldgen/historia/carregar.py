@@ -1,0 +1,453 @@
+"""Lê a pasta `historia/` (docs/HISTORIA_MODELO.md seção 4) para o modelo em memória.
+
+Leitura estrita: chave desconhecida, átomo mal escrito ou tipo errado vira problema H00 (o agente erra nome de
+chave; melhor saber na hora). Ids vêm do nome do arquivo, então não há como o id e o arquivo discordarem.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from . import condicoes as C
+from .problemas import ERRO, Problema
+
+ID_RX = re.compile(r"^[a-z0-9_]+$")
+
+
+# --------------------------------------------------------------------------------------------- modelo
+
+@dataclass
+class Opcao:
+    texto: str
+    ir: str | None = None          # nó local, "oferta <quest>" ou None (encerra)
+    quando: list = field(default_factory=list)
+    efeitos: list = field(default_factory=list)
+
+
+@dataclass
+class No:
+    fala: str
+    opcoes: list[Opcao] = field(default_factory=list)
+
+
+@dataclass
+class Npc:
+    id: str
+    regiao: str
+    arquivo: str
+    nome: str
+    titulo: str = ""
+    aparencia: str | None = None
+    faccao: str | None = None
+    ocupante: str | None = None
+    visivel_quando: list = field(default_factory=list)
+    loja: str | None = None
+    inicio: str = ""
+    entradas: list = field(default_factory=list)   # [(quando, ir)]
+    nos: dict = field(default_factory=dict)        # nome -> No
+    terminais: list = field(default_factory=list)
+    aposentado: bool = False
+
+
+@dataclass
+class Objetivo:
+    tipo: str                 # matar coletar falar chegar entregar
+    alvo: str                 # mob, item, npc ou lugar
+    x: int = 1
+    consumir: bool = True
+    onde: str | None = None   # lugar:<id> ou marca:<id> da mesa
+    no: No | None = None      # falar: a fala do NPC-alvo enquanto a quest está ativa
+    para: str | None = None   # entregar: o NPC que recebe
+    item: object = None       # entregar/coletar: id ou objeto do item
+
+
+@dataclass
+class Oferta:
+    fala: str
+    aceitar: str = "Aceito."
+    recusar: str | None = None
+    entrada: bool = True
+    ao_aceitar: list = field(default_factory=list)
+
+
+@dataclass
+class NaoPronto:
+    opcao: str
+    fala: str
+    resposta: str
+
+
+@dataclass
+class Entrega:
+    fala: str
+    entregar: str = "Aqui está."
+    ir: str | None = None
+
+
+@dataclass
+class OpcaoEscolha:
+    texto: str
+    efeitos: list = field(default_factory=list)
+    ir: str | None = None
+
+
+@dataclass
+class Escolha:
+    id: str
+    pergunta: str
+    opcoes: dict           # nome -> OpcaoEscolha
+
+
+@dataclass
+class Quest:
+    id: str
+    regiao: str
+    arco: str
+    arquivo: str
+    titulo: str
+    diario: str = ""
+    tipo: str = "lateral"
+    oferece: str | None = None
+    entrega: str | None = None
+    requer: list = field(default_factory=list)
+    objetivos: list = field(default_factory=list)
+    recompensas: list = field(default_factory=list)
+    produz: list = field(default_factory=list)       # ids de marco
+    escolha: Escolha | None = None
+    global_: bool = False
+    terminais: list = field(default_factory=list)
+    aposentada: bool = False
+    oferta: Oferta | None = None
+    aceito: No | None = None
+    nao_pronto: NaoPronto | None = None
+    lembrete: No | None = None
+    fala_entrega: Entrega | None = None
+    entregue: No | None = None
+
+
+@dataclass
+class Evento:
+    id: str
+    regiao: str
+    arquivo: str
+    nome: str
+    descricao: str = ""
+
+
+@dataclass
+class Roteiro:
+    id: str
+    arquivo: str
+    classe: str | None
+    passos: list
+    esperado: list
+
+
+@dataclass
+class Historia:
+    raiz: Path
+    mundo: dict
+    npcs: dict = field(default_factory=dict)
+    quests: dict = field(default_factory=dict)
+    eventos: dict = field(default_factory=dict)
+    roteiros: dict = field(default_factory=dict)
+    arcos: dict = field(default_factory=dict)        # "regiao/arco" -> dict do arco.yaml
+    canone: dict = field(default_factory=dict)
+    ids: dict = field(default_factory=dict)
+    problemas: list = field(default_factory=list)
+
+    @property
+    def nivel_max(self) -> int:
+        return int(self.mundo.get("nivel_max", 50))
+
+    @property
+    def classes_iniciais(self) -> list[str]:
+        return list(self.mundo.get("classes_iniciais") or [])
+
+    @property
+    def evolucoes(self) -> dict:
+        return dict(self.mundo.get("evolucoes") or {})
+
+    @property
+    def faccoes(self) -> dict:
+        return dict(self.mundo.get("faccoes") or {})
+
+    @property
+    def regioes(self) -> dict:
+        return dict(self.mundo.get("regioes") or {})
+
+    def linhagem(self, classe: str) -> set[str]:
+        """A classe e todas as evoluções dela (para "classe mage+")."""
+        out, fila = set(), [classe]
+        while fila:
+            c = fila.pop()
+            if c in out:
+                continue
+            out.add(c)
+            fila.extend(self.evolucoes.get(c) or [])
+        return out
+
+
+# --------------------------------------------------------------------------------------------- leitura
+
+class _Leitor:
+    def __init__(self, historia: Historia):
+        self.h = historia
+
+    def erro(self, onde, msg):
+        self.h.problemas.append(Problema("H00", ERRO, onde, msg))
+
+    def rel(self, p: Path) -> str:
+        try:
+            return p.relative_to(self.h.raiz.parent).as_posix()
+        except ValueError:
+            return p.as_posix()
+
+    def yaml(self, p: Path):
+        try:
+            return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        except yaml.YAMLError as e:
+            self.erro(self.rel(p), f"YAML inválido: {e}")
+            return None
+
+    def chaves(self, onde, d, permitidas, obrigatorias=()):
+        if not isinstance(d, dict):
+            self.erro(onde, f"esperava um objeto, veio {type(d).__name__}")
+            return False
+        ok = True
+        for k in d:
+            if k not in permitidas:
+                self.erro(onde, f"chave desconhecida '{k}' (permitidas: {', '.join(sorted(permitidas))})")
+                ok = False
+        for k in obrigatorias:
+            if k not in d or d[k] in (None, ""):
+                self.erro(onde, f"falta a chave '{k}'")
+                ok = False
+        return ok
+
+    def conds(self, onde, lista):
+        try:
+            return C.condicoes(lista)
+        except C.ErroDeSintaxe as e:
+            self.erro(onde, str(e))
+            return []
+
+    def efs(self, onde, lista):
+        try:
+            return C.efeitos(lista)
+        except C.ErroDeSintaxe as e:
+            self.erro(onde, str(e))
+            return []
+
+    # ----- nós de fala
+
+    def opcao(self, onde, d) -> Opcao | None:
+        if not self.chaves(onde, d, {"texto", "ir", "quando", "efeitos"}, ("texto",)):
+            return None
+        return Opcao(str(d["texto"]), d.get("ir"), self.conds(onde, d.get("quando")),
+                     self.efs(onde, d.get("efeitos")))
+
+    def no(self, onde, d) -> No | None:
+        if d is None:
+            return None
+        if not self.chaves(onde, d, {"fala", "resposta", "opcoes"}, ("fala",)):
+            return None
+        if "resposta" in d and "opcoes" in d:
+            self.erro(onde, "use 'resposta' (uma opção que encerra) ou 'opcoes', não os dois")
+        opcoes = []
+        if d.get("resposta"):
+            opcoes = [Opcao(str(d["resposta"]))]
+        for i, o in enumerate(d.get("opcoes") or []):
+            op = self.opcao(f"{onde}.opcoes[{i}]", o)
+            if op:
+                opcoes.append(op)
+        return No(str(d["fala"]), opcoes)
+
+    # ----- npc
+
+    def npc(self, regiao: str, p: Path):
+        d = self.yaml(p)
+        if d is None:
+            return
+        onde = f"npc:{p.stem}"
+        permitidas = {"nome", "titulo", "aparencia", "faccao", "ocupante", "visivel_quando", "loja", "inicio",
+                      "entradas", "nos", "terminais", "aposentado"}
+        if not self.chaves(onde, d, permitidas, ("nome", "inicio", "nos")):
+            return
+        nos = {}
+        for nome, nd in (d.get("nos") or {}).items():
+            if not ID_RX.match(str(nome)):
+                self.erro(onde, f"nome de nó '{nome}' inválido (só a-z, 0-9 e _)")
+            no = self.no(f"{onde}.nos.{nome}", nd)
+            if no:
+                nos[str(nome)] = no
+        entradas = []
+        for i, e in enumerate(d.get("entradas") or []):
+            o = f"{onde}.entradas[{i}]"
+            if self.chaves(o, e, {"quando", "ir"}, ("quando", "ir")):
+                entradas.append((self.conds(o, e["quando"]), str(e["ir"])))
+        self.h.npcs[p.stem] = Npc(
+            id=p.stem, regiao=regiao, arquivo=self.rel(p), nome=str(d["nome"]), titulo=str(d.get("titulo") or ""),
+            aparencia=d.get("aparencia"), faccao=d.get("faccao"), ocupante=d.get("ocupante"),
+            visivel_quando=self.conds(onde, d.get("visivel_quando")), loja=d.get("loja"), inicio=str(d["inicio"]),
+            entradas=entradas, nos=nos, terminais=list(d.get("terminais") or []),
+            aposentado=bool(d.get("aposentado", False)))
+
+    # ----- quest
+
+    def objetivo(self, onde, d) -> Objetivo | None:
+        tipos = [k for k in ("matar", "coletar", "falar", "chegar", "entregar") if k in (d or {})]
+        if not isinstance(d, dict) or len(tipos) != 1:
+            self.erro(onde, "cada objetivo tem exatamente um de: matar, coletar, falar, chegar, entregar")
+            return None
+        tipo = tipos[0]
+        permitidas = {tipo, "onde"} | {"coletar": {"consumir"}, "falar": {"conversa"}, "entregar": {"para"}}.get(tipo, set())
+        if not self.chaves(onde, d, permitidas):
+            return None
+        valor = d[tipo]
+        if tipo == "falar":
+            return Objetivo(tipo, str(valor), onde=d.get("onde"), no=self.no(f"{onde}.conversa", d.get("conversa")))
+        if tipo == "chegar":
+            return Objetivo(tipo, str(valor), onde=str(valor))
+        if isinstance(valor, dict):          # item com componentes: {item: {...}, x: N}
+            e = self.efs(onde, [valor])
+            if not e:
+                return None
+            alvo, (obj, x) = e[0].alvo, e[0].valor
+        else:
+            m = re.match(rf"^({C.NSID})(?:\s+x(\d+))?$", " ".join(str(valor).split()))
+            if not m:
+                self.erro(onde, f"{tipo}: esperava '<namespace:id> xN', veio {valor!r}")
+                return None
+            alvo, obj, x = m.group(1), m.group(1), int(m.group(2) or 1)
+        if tipo == "entregar" and not d.get("para"):
+            self.erro(onde, "entregar pede 'para: <npc>'")
+        return Objetivo(tipo, alvo, x=x, consumir=bool(d.get("consumir", True)), onde=d.get("onde"),
+                        para=d.get("para"), item=obj)
+
+    def quest(self, regiao: str, arco: str, p: Path):
+        d = self.yaml(p)
+        if d is None:
+            return
+        onde = f"quest:{p.stem}"
+        permitidas = {"tipo", "titulo", "diario", "oferece", "entrega", "requer", "objetivos", "recompensas",
+                      "produz", "escolha", "falas", "global", "terminais", "aposentada"}
+        if not self.chaves(onde, d, permitidas, ("titulo", "objetivos")):
+            return
+        tipo = d.get("tipo", "lateral")
+        if tipo not in ("principal", "arco", "lateral", "contrato", "rumor"):
+            self.erro(onde, f"tipo '{tipo}' inválido (principal, arco, lateral, contrato, rumor)")
+        objetivos = [o for i, od in enumerate(d.get("objetivos") or [])
+                     if (o := self.objetivo(f"{onde}.objetivos[{i}]", od))]
+        if not objetivos:
+            self.erro(onde, "a quest precisa de pelo menos um objetivo")
+        q = Quest(id=p.stem, regiao=regiao, arco=arco, arquivo=self.rel(p), titulo=str(d["titulo"]),
+                  diario=str(d.get("diario") or ""), tipo=tipo, oferece=d.get("oferece"), entrega=d.get("entrega"),
+                  requer=self.conds(onde, d.get("requer")), objetivos=objetivos,
+                  recompensas=self.efs(onde, d.get("recompensas")), produz=list(d.get("produz") or []),
+                  global_=bool(d.get("global", False)), terminais=list(d.get("terminais") or []),
+                  aposentada=bool(d.get("aposentada", False)))
+        for m in q.produz:
+            if not ID_RX.match(str(m)):
+                self.erro(onde, f"produz: '{m}' não é um id de marco (só a-z, 0-9 e _)")
+        if d.get("escolha") is not None:
+            e = d["escolha"]
+            o = f"{onde}.escolha"
+            if self.chaves(o, e, {"id", "pergunta", "opcoes"}, ("id", "opcoes")):
+                opcoes = {}
+                for nome, od in (e["opcoes"] or {}).items():
+                    oo = f"{o}.opcoes.{nome}"
+                    if self.chaves(oo, od, {"texto", "efeitos", "ir"}, ("texto",)):
+                        opcoes[str(nome)] = OpcaoEscolha(str(od["texto"]), self.efs(oo, od.get("efeitos")), od.get("ir"))
+                if len(opcoes) < 2:
+                    self.erro(o, "uma escolha precisa de pelo menos 2 opções")
+                q.escolha = Escolha(str(e["id"]), str(e.get("pergunta") or ""), opcoes)
+        f = d.get("falas") or {}
+        o = f"{onde}.falas"
+        if self.chaves(o, f, {"oferta", "aceito", "nao_pronto", "lembrete", "entrega", "entregue"}):
+            if f.get("oferta") is not None and self.chaves(
+                    f"{o}.oferta", f["oferta"], {"fala", "aceitar", "recusar", "entrada", "ao_aceitar"}, ("fala",)):
+                of = f["oferta"]
+                q.oferta = Oferta(str(of["fala"]), str(of.get("aceitar") or "Aceito."), of.get("recusar"),
+                                  bool(of.get("entrada", True)), self.efs(f"{o}.oferta", of.get("ao_aceitar")))
+            if f.get("nao_pronto") is not None and self.chaves(
+                    f"{o}.nao_pronto", f["nao_pronto"], {"opcao", "fala", "resposta"}, ("opcao", "fala", "resposta")):
+                n = f["nao_pronto"]
+                q.nao_pronto = NaoPronto(str(n["opcao"]), str(n["fala"]), str(n["resposta"]))
+            if f.get("entrega") is not None and self.chaves(
+                    f"{o}.entrega", f["entrega"], {"fala", "entregar", "ir"}, ("fala",)):
+                en = f["entrega"]
+                q.fala_entrega = Entrega(str(en["fala"]), str(en.get("entregar") or "Aqui está."), en.get("ir"))
+            q.aceito = self.no(f"{o}.aceito", f.get("aceito"))
+            q.lembrete = self.no(f"{o}.lembrete", f.get("lembrete"))
+            q.entregue = self.no(f"{o}.entregue", f.get("entregue"))
+        if q.id in self.h.quests:
+            self.erro(onde, f"id repetido: também em {self.h.quests[q.id].arquivo}")
+        self.h.quests[q.id] = q
+
+    def evento(self, regiao, p):
+        d = self.yaml(p)
+        if d is None:
+            return
+        if self.chaves(f"evento:{p.stem}", d, {"nome", "descricao"}, ("nome",)):
+            self.h.eventos[p.stem] = Evento(p.stem, regiao, self.rel(p), str(d["nome"]), str(d.get("descricao") or ""))
+
+    def roteiro(self, p):
+        d = self.yaml(p)
+        if d is None:
+            return
+        if self.chaves(f"roteiro:{p.stem}", d, {"classe", "passos", "esperado", "nota"}, ("passos", "esperado")):
+            self.h.roteiros[p.stem] = Roteiro(p.stem, self.rel(p), d.get("classe"), list(d["passos"] or []),
+                                              list(d["esperado"] or []))
+
+
+def carregar(raiz: Path) -> Historia:
+    raiz = Path(raiz)
+    mundo = {}
+    h = Historia(raiz=raiz, mundo=mundo)
+    L = _Leitor(h)
+    mp = raiz / "mundo.yaml"
+    if mp.exists():
+        mundo = L.yaml(mp) or {}
+        L.chaves("historia/mundo.yaml", mundo,
+                 {"nivel_max", "classes_iniciais", "evolucoes", "faccoes", "regioes"}, ("classes_iniciais", "regioes"))
+        h.mundo = mundo
+    else:
+        L.erro("historia/mundo.yaml", "arquivo não existe")
+    for regiao in sorted(h.regioes):
+        rd = raiz / regiao
+        if not rd.is_dir():
+            continue
+        for p in sorted((rd / "npcs").glob("*.yaml")):
+            L.npc(regiao, p)
+        for p in sorted((rd / "eventos").glob("*.yaml")):
+            L.evento(regiao, p)
+        for ad in sorted(x for x in (rd / "arcos").glob("*") if x.is_dir()):
+            arco = f"{regiao}/{ad.name}"
+            ap = ad / "arco.yaml"
+            h.arcos[arco] = (L.yaml(ap) or {}) if ap.exists() else {}
+            for p in sorted(ad.glob("*.yaml")):
+                if p.name != "arco.yaml":
+                    L.quest(regiao, arco, p)
+    for d in sorted(x for x in raiz.iterdir() if x.is_dir() and x.name not in h.regioes and x.name != "roteiros"):
+        L.erro(L.rel(d), f"pasta '{d.name}' não é uma região de mundo.yaml (regioes)")
+    for p in sorted((raiz / "roteiros").glob("*.yaml")):
+        L.roteiro(p)
+    for nome, attr in (("canone.lock.json", "canone"), ("ids.json", "ids")):
+        p = raiz / nome
+        if p.exists():
+            try:
+                setattr(h, attr, json.loads(p.read_text(encoding="utf-8")))
+            except json.JSONDecodeError as e:
+                L.erro(f"historia/{nome}", f"JSON inválido: {e}")
+    for i in list(h.npcs) + list(h.quests) + list(h.eventos):
+        if not ID_RX.match(i):
+            L.erro(i, "o nome do arquivo vira id: use só a-z, 0-9 e _")
+    dup = set(h.npcs) & set(h.quests)
+    for i in sorted(dup):
+        L.erro(f"npc:{i}", "o mesmo id é NPC e quest; use ids diferentes")
+    return h

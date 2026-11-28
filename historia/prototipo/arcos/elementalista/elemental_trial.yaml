@@ -1,0 +1,34 @@
+tipo: arco
+titulo: A prova dos elementos
+diario: "Thalion diz que os elementos não se ensinam: se conquistam. Procure os espíritos da Água e da Terra que guardam seus santuários perto da vila e prove que é digno deles."
+oferece: arcane_master
+entrega: arcane_master
+requer: [nivel >= 5, classe mage]
+objetivos:
+  - falar: water_spirit
+    conversa:
+      fala: "Mais um aprendiz do velho Thalion... A água não se segura, %player%: ela flui, contorna e volta. Se aprender isso, ela vai te obedecer. Leve minha bênção."
+      resposta: "Obrigado, Nerea."
+  - falar: earth_spirit
+    conversa:
+      fala: "Hm. Pequeno. Mas firme. A terra não corre, %player%: ela espera e esmaga. Fique de pé quando tudo tremer. Vá. Você tem minha força."
+      resposta: "Obrigado, Gorm."
+recompensas: [xp 150, classe elementalist]
+falas:
+  oferta:
+    fala: "Os elementos não se ensinam, %player%: se conquistam. Dois espíritos guardam santuários perto da vila: Nerea, da Água, e Gorm, da Terra. Fale com eles. Se te aceitarem, volte aqui."
+    aceitar: "Aceito a prova."
+    recusar: "Preciso pensar."
+    entrada: false              # chega-se aqui pela saudação de Thalion
+  aceito:
+    fala: "A água ensina a fluir; a terra, a resistir. Escute os dois."
+    resposta: "Até breve, mestre."
+  lembrete:
+    fala: "Os espíritos ainda esperam por você. Nerea e Gorm não costumam ter paciência com quem demora."
+    resposta: "Estou a caminho."
+  entrega:
+    fala: "Sinto neles em você: o frio da água, o peso da terra. Eles te aceitaram. Feche os olhos, %player%, e deixe que os dois se encontrem nas suas mãos."
+    entregar: "Estou pronto."
+  entregue:
+    fala: "Bem-vindo, Elementalista. Lembre-se: água e terra juntas viram lama. Molhe seus inimigos e depois faça a terra tremer sob eles."
+    resposta: "Obrigado, mestre."

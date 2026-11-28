@@ -352,6 +352,11 @@ class Model:
         # img -> img: pele de estátua (mob com poleiro dormente). O build grava <id>_stone.png; o jogo desenha por cima
         # com a opacidade da pedra (StoneSkinLayer), sumindo no despertar.
         self.stone_skin: Callable | None = None
+        # Variantes de textura do mesmo modelo (o jogo sorteia uma no nascimento): [(sufixo, setup)]. `setup()` muda o
+        # estado lido pelos materiais antes de pintar; `tex_base_setup` volta ao padrão antes da textura principal.
+        self.tex_variants: list = []
+        self.tex_base_setup: Callable | None = None
+        self.render_mul = 1.0            # escala visual extra (além de 1/k): mob menor com a mesma geometria e textura
         self.notes: list[str] = []
         self.preview: dict = {}          # overrides for the animation preview camera (view, size, scale, center)
 
@@ -956,6 +961,16 @@ class Model:
         gp = out_dir / f"{self.id}.geo.json"
         gp.write_text(json.dumps(geo, indent=1), encoding="utf-8")
         g = R.Geo(gp)
+        for suffix, setup in self.tex_variants:          # variantes primeiro: a textura principal fica por último (estado do QA)
+            setup()
+            vimg, vglow, _ = self.paint_texture(g)
+            vimg.save(out_dir / f"{self.id}_{suffix}.png")
+            if vglow.getbbox() is not None:
+                vglow.save(out_dir / f"{self.id}_{suffix}_glowmask.png")
+            if self.stone_skin:
+                self.stone_skin(vimg).save(out_dir / f"{self.id}_{suffix}_stone.png")
+        if self.tex_base_setup:
+            self.tex_base_setup()
         img, glow, used = self.paint_texture(g)
         if self.max_colors:
             img, glow = quantize(img, glow, self.max_colors)
@@ -972,6 +987,8 @@ class Model:
         halo_path = out_dir / f"{self.id}_halo.json"
         if self.halos:
             halo_path.write_text(json.dumps(self.halo_json(), indent=2), encoding="utf-8")
+            for suffix, _ in self.tex_variants:          # o HaloLayer procura <textura>_halo.json
+                (out_dir / f"{self.id}_{suffix}_halo.json").write_text(halo_path.read_text(encoding="utf-8"), encoding="utf-8")
         elif halo_path.exists():
             halo_path.unlink()
         ap = out_dir / f"{self.id}.animation.json"
@@ -983,7 +1000,7 @@ class Model:
                 self.mob_json["model"]["gaits"] = gj
         if self.mob_json:
             if self.k != 1 and "model" in self.mob_json:
-                self.mob_json["model"]["render_scale"] = round(1 / self.k, 4)
+                self.mob_json["model"]["render_scale"] = round(self.render_mul / self.k, 4)
             (out_dir / f"{self.id}.mob.json").write_text(json.dumps(self.mob_json, indent=2, ensure_ascii=False),
                                                           encoding="utf-8")
         return dict(geo=gp, anim=ap, tex=out_dir / f"{self.id}.png", used=used, glow=has_glow)

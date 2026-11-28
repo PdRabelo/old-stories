@@ -292,6 +292,11 @@ def install(model, files):
     halo = files["tex"].with_name(f"{model.id}_halo.json")
     if halo.exists():
         copies.append((halo, ASSETS / "textures/entity" / f"{model.id}_halo.json"))
+    for suffix, _ in getattr(model, "tex_variants", []):      # variantes de textura: png, brilho, pedra e halo de cada uma
+        for tail in (".png", "_glowmask.png", "_stone.png", "_halo.json"):
+            f = files["tex"].with_name(f"{model.id}_{suffix}{tail}")
+            if f.exists():
+                copies.append((f, ASSETS / "textures/entity" / f.name))
     mob = files["geo"].with_name(f"{model.id}.mob.json")
     if mob.exists():
         copies.append((mob, DATA / "mob" / f"{model.id}.json"))

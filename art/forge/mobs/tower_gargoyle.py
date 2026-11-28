@@ -77,7 +77,9 @@ def claw_hook(m, chain, lens=(1.5, 1.5, 1.0), curl=-32.0, dirz=0.0, base=1.0, pa
 
 # ======================================================================================== geometria
 
-def geometry(m, arm_extra=0.0):
+def geometry(m, arm_extra=0.0, crest=True, chain=True, ribs=True, wing_scale=1.0, horn_break=False):
+    """crest/chain/ribs: peças que a gárgula pequena (eave_gargoyle) não tem; wing_scale: tamanho das asas em proporção;
+    horn_break: o chifre esquerdo quebrado. Os padrões reproduzem a Gárgula de Torre byte a byte."""
     fore = ARM_FORE + arm_extra
     m.bone("root", None, (0, 0, 0))
     m.bone("pelvis", "root", (0, HIP_Y, 0.5))
@@ -96,13 +98,13 @@ def geometry(m, arm_extra=0.0):
     m.bone("spine", "pelvis", (0, SP, 0.5), (SPINE_LEAN, 0, 0))
     m.box("spine", "abdomen", (-1.5, SP, -1.0), (1.5, SP + 3.0, 2.0), "stone")
     m.box("spine", "abs_plate", (-1.0, SP + 0.5, -1.5), (1.0, SP + 2.5, -1.0), "stone_lt")
-    for i in range(3):                                                                # vértebras da cintura
+    for i in range(3 if ribs else 0):                                                 # vértebras da cintura
         m.box("spine", f"lumbar{i}", (-0.5, SP + 0.5 + i, 2.0), (0.5, SP + 1.5 + i, 2.5 + 0.5 * (i % 2)), "stone_lt")
     m.bone("chest", "spine", (0, CH, 0.5), (CHEST_LEAN, 0, 0))
     m.box("chest", "sternum", (-1.0, CH, -2.5), (1.0, CH + 6.0, -1.5), "stone_lt")
     m.box("chest", "thorax", (-2.5, CH, -1.5), (2.5, CH + 6.0, 2.5), "stone")
     for sg_name, sg in SIDES:
-        for i in range(4):                                  # costelas: peças finas que alargam e fecham em arco
+        for i in range(4 if ribs else 0):                   # costelas: peças finas que alargam e fecham em arco
             w = (1.5, 2.0, 2.0, 1.5)[i]
             y = CH + 0.5 + i * 1.25
             sbox(m, "chest", f"rib{i}_{sg_name}", sg, 2.0, 2.0 + w, y, y + 0.5, -2.0, 2.5, "stone_lt")
@@ -111,15 +113,16 @@ def geometry(m, arm_extra=0.0):
         sbox(m, "chest", f"scapula_{sg_name}", sg, 1.0, 4.5, CH + 3.0, CH + 6.5, 2.5, 3.0, "stone_lt",
              pivot=(sg * 2.75, CH + 4.75, 2.75), rot=(0, 0, sg * 12))
         sbox(m, "chest", f"clavicle_{sg_name}", sg, 0.5, 5.0, CH + 5.5, CH + 6.5, -1.5, 0.0, "stone_lt")
-    for i in range(6):                                                                # cumeeira de vértebras com espinhos
+    for i in range(6 if ribs else 0):                                                 # cumeeira de vértebras com espinhos
         m.box("chest", f"vertebra{i}", (-0.5, CH + 0.5 + i, 2.5), (0.5, CH + 1.5 + i, 3.0 + 0.5 * (i % 3)), "stone_lt")
 
     # ---- brasão (ponto focal): placa pendurada no peito, escudo de pedra clara com uma fenda de brasa
-    m.bone("crest", "chest", (0, CH + 5.5, -3.0))     # preso no alto; hang() o deixa na vertical (medalhão)
-    for i, (hw, y0, y1) in enumerate(((3.0, 3.5, 5.0), (2.5, 2.5, 3.5), (1.5, 1.5, 2.5), (0.5, 1.0, 1.5))):
-        m.box("crest", f"shield{i}", (-hw, CH + y0, -3.5), (hw, CH + y1, -3.0), "shield")
-    for i, (x0, y0, y1) in enumerate(((-0.5, 3.5, 5.0), (0.0, 2.5, 3.5), (-0.5, 1.5, 2.5))):
-        m.box("crest", f"ember{i}", (x0, CH + y0, -4.0), (x0 + 1.0, CH + y1, -3.5), "ember")
+    if crest:
+        m.bone("crest", "chest", (0, CH + 5.5, -3.0))     # preso no alto; hang() o deixa na vertical (medalhão)
+        for i, (hw, y0, y1) in enumerate(((3.0, 3.5, 5.0), (2.5, 2.5, 3.5), (1.5, 1.5, 2.5), (0.5, 1.0, 1.5))):
+            m.box("crest", f"shield{i}", (-hw, CH + y0, -3.5), (hw, CH + y1, -3.0), "shield")
+        for i, (x0, y0, y1) in enumerate(((-0.5, 3.5, 5.0), (0.0, 2.5, 3.5), (-0.5, 1.5, 2.5))):
+            m.box("crest", f"ember{i}", (x0, CH + y0, -4.0), (x0 + 1.0, CH + y1, -3.5), "ember")
 
     # ---- pescoço e cabeça (o maior investimento de detalhe)
     m.bone("neck", "chest", (0, NK, -1.0), (NECK_TILT, 0, 0))
@@ -169,8 +172,10 @@ def geometry(m, arm_extra=0.0):
         lo, hi = sorted((sg * 2.5, sg * 8.5))
         m.card(f"ear_{s}", f"ear_card_{s}", (lo, HY + 3.5, 1.0), (hi, HY + 9.5, 1.0), "ear_card")
         # chifres longos varridos para trás, afinando até a ponta
+        broken_horn = horn_break and s == "L"           # quebrou na terceira vértebra: toco rombudo
         horn = m.taper_chain("head", f"horn_{s}", (sg * 2.0, HY + 5.0, 0.0), (sg * 0.40, 0.30, 0.86),
-                             [2.5, 2.5, 2.5, 2.0, 2.0, 1.5], 1.5, 0.5, bend=(-8, 0, 0), paint="horn")
+                             [2.5, 2.5, 1.5] if broken_horn else [2.5, 2.5, 2.5, 2.0, 2.0, 1.5], 1.5,
+                             1.0 if broken_horn else 0.5, bend=(-8, 0, 0), paint="horn")
     # mandíbula forte e quadrada, com o queixo à frente do focinho (prognatismo) e presas finas para cima
     m.bone("jaw", "head", (0, HY + 0.5, -0.5), (-12, 0, 0))
     m.box("jaw", "chin", (-1.5, HY - 1.5, -6.0), (1.5, HY - 0.5, -4.0), "stone")
@@ -210,8 +215,9 @@ def geometry(m, arm_extra=0.0):
         claw_hook(m, thumb, lens=(2.0, 1.5), curl=-38.0)
     # argola de ferro no pulso esquerdo (o que sobrou da corrente do portão) e dois elos pendurados
     wrist = SH - 0.5 - ARM_UP - fore
-    sbox(m, "forearm_L", "wrist_ring", -1, 3.75, 6.25, wrist + 0.5, wrist + 1.5, -1.5, 1.0, "iron")
-    for i in range(2):
+    if chain:
+        sbox(m, "forearm_L", "wrist_ring", -1, 3.75, 6.25, wrist + 0.5, wrist + 1.5, -1.5, 1.0, "iron")
+    for i in range(2 if chain else 0):
         m.bone(f"chain_{i + 1}", "forearm_L" if i == 0 else "chain_1", (-6.0, wrist + 0.5 - 1.5 * i, 0.0))
         m.box(f"chain_{i + 1}", f"link_{i + 1}", (-6.5, wrist - 1.0 - 1.5 * i, -0.5), (-5.5, wrist + 0.5 - 1.5 * i, 0.5), "iron")
 
@@ -247,10 +253,12 @@ def geometry(m, arm_extra=0.0):
     for sg_name, sg in SIDES:
         s = sg_name
         broken = s == "R"
-        S, E, Wr, Q, B = (0.0, 0.0), (6.0, 1.0), (13.0, -1.5), (9.0, 9.0), (0.5, 11.0)
-        T = [(27.0, 0.5), (25.0, 8.5), (18.5, 14.5), (11.5, 15.5)]       # pontas dos dedos, do da frente ao de trás
+        ws = wing_scale
+        sc = lambda p: (p[0] * ws, p[1] * ws)
+        S, E, Wr, Q, B = (sc(p) for p in ((0.0, 0.0), (6.0, 1.0), (13.0, -1.5), (9.0, 9.0), (0.5, 11.0)))
+        T = [sc(p) for p in ((27.0, 0.5), (25.0, 8.5), (18.5, 14.5), (11.5, 15.5))]   # pontas dos dedos, do da frente ao de trás
         if broken:
-            T = [(17.5, -0.5)] + T[1:]                                   # o dedo da frente quebrou perto do punho
+            T = [sc((17.5, -0.5))] + T[1:]                               # o dedo da frente quebrou perto do punho
         m.bone(f"wing_{s}", "chest", (sg * WX, WY, WZ), (WING_POSE[0], -sg * WING_POSE[1], sg * WING_POSE[2]))
         m.bone(f"wrist_{s}", f"wing_{s}", (sg * (WX + Wr[0]), WY, WZ + Wr[1]), (0.0, 0.0, -sg * WING_POSE[3]))
 
@@ -286,7 +294,7 @@ def geometry(m, arm_extra=0.0):
         scal = []
         for i, tip in enumerate(T):
             if broken and i == 0:
-                hand_poly += [tip, (16.5, 2.5), (19.5, 4.0)]
+                hand_poly += [tip, sc((16.5, 2.5)), sc((19.5, 4.0))]
                 continue
             hand_poly.append(tip)
             if i + 1 < len(T):
@@ -317,6 +325,11 @@ MOSS = lab_of((98, 108, 84))             # líquen apagado
 SOOT = lab_of((56, 52, 54))              # fuligem
 
 
+# Variantes de textura (eave_gargoyle sorteia uma por nascimento): os materiais leem isto na hora de pintar. O padrão
+# reproduz a Gárgula de Torre byte a byte.
+VARIANT = dict(seed=0, moss=1.0, crack=1.0, crack_add=0.0, soot=1.0, soot_add=0.0, warm=1.0, tear=False)
+
+
 def _ao(c, strength=0.20, width=0.75):
     return 1.6 * edge_ao(c, strength / 1.6, width) + face_shade(c, 0.05, -0.05)
 
@@ -325,21 +338,22 @@ def stone_lab(c, base=0.50, moss=1.0, crack=1.0, plates=0.06):
     """Pedra de cantaria: placas (Worley) de tom próprio, algumas quentes, veios claros, fuligem suave embaixo,
     líquen só em manchas esparsas sobre faces para cima, rachaduras finas e raras, AO multiplicativo."""
     wx, wy, wz = c["wx"], c["wy"], c["wz"]
-    f1, f2, cid = worley3(wx, wy, wz, 0.34, seed=3)
-    n = fbm3(wx, wy, wz, 0.45, 3, seed=4)
+    V = VARIANT
+    f1, f2, cid = worley3(wx, wy, wz, 0.34, seed=3 + V["seed"])
+    n = fbm3(wx, wy, wz, 0.45, 3, seed=4 + V["seed"])
     v = base + 0.10 * (n - 0.5) + plates * (cid - 0.5) + grain(c, 6, 0.015)
     col = ramp_color(c, "pedra", np.clip(v, 0, 1))
-    col = tint(col, WARM, 0.42 * smoothstep(0.50, 0.85, cid))
+    col = tint(col, WARM, 0.42 * V["warm"] * smoothstep(0.50, 0.85, cid))
     streak = noise3(wx, wy * 0.25, wz, (1.4, 0.16, 1.4), seed=8)
     col = tint(col, PALE, 0.16 * smoothstep(0.62, 0.82, streak))
     dirt = smoothstep(0.45, 0.8, fbm3(wx, wy, wz, 0.5, 2, seed=10)) * (1 - smoothstep(0.0, 14.0, wy))
-    col = tint(col, SOOT, 0.22 * dirt)
+    col = tint(col, SOOT, 0.22 * V["soot"] * dirt)
     up = max(float(c["n"][1]), 0.0)
     mo = fbm3(wx, wy, wz, 0.22, 3, seed=9) + 0.30 * up - 0.12
-    col = tint(col, MOSS, 0.50 * smoothstep(0.60, 0.76, mo) * moss)
+    col = tint(col, MOSS, 0.50 * smoothstep(0.60, 0.76, mo) * moss * V["moss"])
     d = seam_distance(c, f2 - f1)
     cr = (d < 0.45) & (noise3(wx, wy, wz, 0.30, seed=12) > 0.60)
-    return shade(col, -0.26 * cr * crack + _ao(c))
+    return shade(col, -0.26 * cr * crack * V["crack"] + _ao(c))
 
 
 def _inside(X, Z, pts):
@@ -391,6 +405,10 @@ def assign_zones(m):
 def calm_lab(c, ramp, base, plates=0.045, moss=0.0, streak=0.10, crack=0.0, ao=0.10, seed=0):
     """Pedra calma e legível: grandes manchas de valor (não grão), uma placa ou outra de tom próprio, luz de cima e
     sombra embaixo bem marcadas, sombra de borda leve (borda forte vira "cubinhos"), quase sem rachadura."""
+    V = VARIANT
+    seed = seed + V["seed"]
+    moss = moss * V["moss"]
+    crack = crack + V["crack_add"]
     wx, wy, wz = c["wx"], c["wy"], c["wz"]
     f1, f2, cid = worley3(wx, wy, wz, 0.22, seed=3 + seed)
     n = fbm3(wx, wy, wz, 0.28, 2, seed=4 + seed)
@@ -399,6 +417,9 @@ def calm_lab(c, ramp, base, plates=0.045, moss=0.0, streak=0.10, crack=0.0, ao=0
     v = v + 0.07 * max(up, 0.0) - 0.07 * max(-up, 0.0)
     col = ramp_color(c, ramp, np.clip(v, 0, 1))
     col = tint(col, PALE, streak * smoothstep(0.60, 0.82, noise3(wx, wy * 0.25, wz, (1.2, 0.14, 1.2), seed=8 + seed)))
+    if V["soot_add"]:
+        col = tint(col, SOOT, V["soot_add"] * smoothstep(0.45, 0.8, fbm3(wx, wy, wz, 0.5, 2, seed=10 + seed))
+                   * (1 - smoothstep(0.0, 14.0, wy)))
     if moss:
         mo = fbm3(wx, wy, wz, 0.20, 3, seed=9 + seed) + 0.30 * max(up, 0.0) - 0.14
         col = tint(col, MOSS, 0.55 * smoothstep(0.62, 0.78, mo) * moss)
@@ -521,6 +542,8 @@ def paint(m):
         u = a if sg > 0 else 1 - a                       # 0 na raiz (junto à cabeça), 1 na ponta
         width = np.clip(1.0 - 0.95 * b ** 1.3, 0.02, 1.0)
         alpha = np.abs(u - 0.15 - 0.2 * b) < 0.5 * width * 0.9
+        if VARIANT["tear"] and sg < 0:                    # orelha esquerda rasgada: um dente cortado na borda de fora
+            alpha = alpha & ~((u > 0.38) & (b > 0.42) & (b < 0.62))
         col = stone_lab(c, 0.46 + 0.12 * b, moss=0.3)
         rib = smoothstep(0.15, 0.0, np.abs(u - 0.15 - 0.2 * b))
         col = tint(col, PALE, 0.18 * rib)

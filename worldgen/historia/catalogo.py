@@ -22,9 +22,31 @@ class Catalogo:
     fontes_de_item: dict = field(default_factory=dict)  # item -> [onde se obtém]
     lugares: dict = field(default_factory=dict)      # vitrine -> {lugar:<id> | marca:<id>: dict}
     ocupantes: dict = field(default_factory=dict)    # "<vitrine>/<id>" -> dict
+    origens: dict = field(default_factory=dict)      # vitrine -> (x, z) do canto noroeste no mundo
 
     def fonte(self, item, onde):
         self.fontes_de_item.setdefault(item, []).append(onde)
+
+    def lugar_no_mundo(self, vitrine: str, ref: str) -> dict | None:
+        """Centro (x, z de mundo), raio e nome de um lugar ou marca da mesa, para o objetivo de chegar."""
+        d = self.lugares.get(vitrine, {}).get(ref)
+        if d is None:
+            return None
+        ox, oz = self.origens.get(vitrine, (0, 0))
+        if ref.startswith("lugar:"):
+            pos = d.get("posicao") or {}
+            if "x" not in pos or "z" not in pos:
+                return None
+            raio = float(d.get("raio", 16))
+            return {"x": ox + float(pos["x"]), "z": oz + float(pos["z"]), "radius": raio,
+                    "label": str(d.get("nome") or ref.split(":", 1)[1])}
+        pts = d.get("pontos") or []
+        if not pts:
+            return None
+        cx = sum(p[0] for p in pts) / len(pts)
+        cz = sum(p[1] for p in pts) / len(pts)
+        raio = max(8.0, max(((p[0] - cx) ** 2 + (p[1] - cz) ** 2) ** 0.5 for p in pts)) if len(pts) > 1 else 8.0
+        return {"x": ox + cx, "z": oz + cz, "radius": round(raio, 1), "label": str(d.get("nome") or ref)}
 
     def item_existe(self, item: str) -> bool:
         ns = item.split(":", 1)[0]
@@ -95,6 +117,10 @@ def carregar_catalogo(repo: Path) -> Catalogo:
                     if isinstance(m, dict) and m.get("id"):
                         lugares[f"marca:{m['id']}"] = m
             c.lugares[vd.name] = lugares
+            vy = vd / "vitrine.yaml"
+            if vy.exists():
+                o = (yaml.safe_load(vy.read_text(encoding="utf-8")) or {}).get("origem_mundo") or {}
+                c.origens[vd.name] = (float(o.get("x", 0)), float(o.get("z", 0)))
             for p in sorted((vd / "ocupantes").glob("*.yaml")):
                 c.ocupantes[f"{vd.name}/{p.stem}"] = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     return c

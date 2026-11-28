@@ -2,6 +2,7 @@ package com.oldstories.entity;
 
 import com.oldstories.dialogue.DialogueManager;
 import com.oldstories.npc.NpcDefinition;
+import com.oldstories.npc.NpcManager;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -38,6 +39,8 @@ public class NpcEntity extends PathfinderMob implements TexturedHumanoid {
     private static final int REFRESH_INTERVAL_TICKS = 100;
 
     private ResourceLocation npcId;
+    /** Colocado pelo NpcManager (definição com "position"), não por um GM. */
+    private boolean managed;
 
     public NpcEntity(EntityType<? extends NpcEntity> type, Level level) {
         super(type, level);
@@ -70,6 +73,14 @@ public class NpcEntity extends PathfinderMob implements TexturedHumanoid {
         return npcId;
     }
 
+    public boolean isManaged() {
+        return managed;
+    }
+
+    public void setManaged(boolean managed) {
+        this.managed = managed;
+    }
+
     public NpcDefinition getDefinition() {
         return NpcDefinition.get(npcId);
     }
@@ -95,8 +106,25 @@ public class NpcEntity extends PathfinderMob implements TexturedHumanoid {
     public void aiStep() {
         super.aiStep();
         if (!level().isClientSide() && tickCount % REFRESH_INTERVAL_TICKS == 0) {
+            if (managed && !stillWanted()) {
+                discard();
+                return;
+            }
             refreshFromDefinition();
         }
+    }
+
+    /** NPC gerenciado: a definição ainda existe, tem posição, não foi aposentada e ele está no lugar dela. */
+    private boolean stillWanted() {
+        NpcDefinition definition = getDefinition();
+        if (definition == null || definition.retired() || definition.position().isEmpty()) {
+            return false;
+        }
+        NpcDefinition.Position position = definition.position().get();
+        if (!level().dimension().location().equals(position.dimension())) {
+            return false;
+        }
+        return distanceToSqr(position.x(), position.y(), position.z()) <= NpcManager.MAX_DRIFT * NpcManager.MAX_DRIFT;
     }
 
     /** Nome sem formatação, para usar nos textos do diálogo (%npc%). */
@@ -158,11 +186,15 @@ public class NpcEntity extends PathfinderMob implements TexturedHumanoid {
         if (npcId != null) {
             tag.putString("npc_id", npcId.toString());
         }
+        if (managed) {
+            tag.putBoolean("managed", true);
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        managed = tag.getBoolean("managed");
         if (tag.contains("npc_id")) {
             npcId = ResourceLocation.tryParse(tag.getString("npc_id"));
             // A textura não é salva; aplica já ao carregar, senão o NPC aparece com a textura

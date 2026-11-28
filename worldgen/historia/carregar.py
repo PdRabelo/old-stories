@@ -51,6 +51,7 @@ class Npc:
     nos: dict = field(default_factory=dict)        # nome -> No
     terminais: list = field(default_factory=list)
     aposentado: bool = False
+    posicao: dict | None = None    # {x, y, z, olhar, dimensao}: o servidor mantém o NPC ali (Q2)
 
 
 @dataclass
@@ -275,7 +276,7 @@ class _Leitor:
             return
         onde = f"npc:{p.stem}"
         permitidas = {"nome", "titulo", "aparencia", "faccao", "ocupante", "visivel_quando", "loja", "inicio",
-                      "entradas", "nos", "terminais", "aposentado"}
+                      "entradas", "nos", "terminais", "aposentado", "posicao"}
         if not self.chaves(onde, d, permitidas, ("nome", "inicio", "nos")):
             return
         nos = {}
@@ -295,7 +296,19 @@ class _Leitor:
             aparencia=d.get("aparencia"), faccao=d.get("faccao"), ocupante=d.get("ocupante"),
             visivel_quando=self.conds(onde, d.get("visivel_quando")), loja=d.get("loja"), inicio=str(d["inicio"]),
             entradas=entradas, nos=nos, terminais=list(d.get("terminais") or []),
-            aposentado=bool(d.get("aposentado", False)))
+            aposentado=bool(d.get("aposentado", False)), posicao=self.posicao(onde, d.get("posicao")))
+
+    def posicao(self, onde, d):
+        if d is None:
+            return None
+        if not self.chaves(f"{onde}.posicao", d, {"x", "y", "z", "olhar", "dimensao"}, ("x", "y", "z")):
+            return None
+        try:
+            return {"x": float(d["x"]), "y": float(d["y"]), "z": float(d["z"]),
+                    "olhar": float(d.get("olhar", 0)), "dimensao": str(d.get("dimensao") or "minecraft:overworld")}
+        except (TypeError, ValueError):
+            self.erro(f"{onde}.posicao", "x, y, z e olhar precisam ser números")
+            return None
 
     # ----- quest
 

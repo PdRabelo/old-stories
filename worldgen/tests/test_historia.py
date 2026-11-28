@@ -71,9 +71,12 @@ def test_prototipo_limpo(cat):
     assert ps == [], "\n".join(map(str, ps))
 
 
+ESCRITO_A_MAO = Path(__file__).parent / "dados" / "prototipo_escrito_a_mao"   # o JSON do M7, antes da Q2
+
+
 def test_prototipo_equivale_ao_escrito_a_mao(cat):
     comp = compilar(carregar(REPO / "historia"))
-    ref = Dados.de_pasta(REPO / DATA, so=set(comp.arquivos))
+    ref = Dados.de_pasta(ESCRITO_A_MAO, so=set(comp.arquivos))
     assert comparar(ref, Dados.de_arquivos(comp.arquivos)) == []
 
 
@@ -92,7 +95,7 @@ def test_escada_do_aldric_gerada():
 def test_comparador_pega_diferenca(hist, cat):
     mudar(quest(hist, "road_threat"), lambda d: d["falas"]["lembrete"].update(fala="Outra coisa."))
     comp = compilar(carregar(hist))
-    ref = Dados.de_pasta(REPO / DATA, so=set(comp.arquivos))
+    ref = Dados.de_pasta(ESCRITO_A_MAO, so=set(comp.arquivos))
     diffs = comparar(ref, Dados.de_arquivos(comp.arquivos))
     assert any("Outra coisa." in d for d in diffs)
 
@@ -101,7 +104,7 @@ def test_comparador_pega_ordem_de_entrada(hist, cat):
     # sem 'entrada: false' a oferta do road_threat vira entrada e engole a saudação
     mudar(quest(hist, "road_threat"), lambda d: d["falas"]["oferta"].pop("entrada"))
     comp = compilar(carregar(hist))
-    ref = Dados.de_pasta(REPO / DATA, so=set(comp.arquivos))
+    ref = Dados.de_pasta(ESCRITO_A_MAO, so=set(comp.arquivos))
     assert comparar(ref, Dados.de_arquivos(comp.arquivos))
 
 
@@ -363,3 +366,84 @@ def test_instalar_respeita_manifesto(hist, tmp_path):
     assert not (destino / "quest" / "road_threat.json").exists()
     assert (destino / "quest" / "escrita_a_mao.json").exists()
     assert json.loads(manifesto.read_text(encoding="utf-8"))
+
+
+# --------------------------------------------------------------------------------------------- Q2
+
+def _roteiro(hist, nome, passos, esperado):
+    gravar(hist / "roteiros" / f"{nome}.yaml", {"classe": "mage", "passos": passos, "esperado": esperado})
+
+
+def test_q2_faccao_json_requisito_e_roteiro(hist, cat):
+    mudar(hist / "mundo.yaml", lambda d: d.update(faccoes={"guarda": {
+        "nome": "Guarda da Vila", "faixas": {0: "não te conhecem", 10: "te respeitam"}}}))
+    mudar(quest(hist, "road_threat"), lambda d: d["recompensas"].append("faccao guarda +10"))
+    mudar(quest(hist, "bandit_captain"), lambda d: d["requer"].append("faccao guarda >= 10"))
+    _roteiro(hist, "faccao", ["concluir road_threat", "concluir stolen_goods", "nivel 3", "concluir bandit_captain"],
+             ["faccao guarda >= 10", "concluida bandit_captain"])
+    assert problemas(hist, cat) == []
+    comp = compilar(carregar(hist), cat)
+    assert comp.arquivos["faction/guarda.json"] == {"name": "Guarda da Vila",
+                                                    "bands": {"0": "não te conhecem", "10": "te respeitam"}}
+    assert {"type": "faction_at_least", "faction": "guarda", "value": 10} in \
+        comp.arquivos["quest/bandit_captain.json"]["requires"]["conditions"]
+
+
+def test_q2_entregar(hist, cat):
+    gravar(hist / "prototipo" / "arcos" / "aldric" / "pao_da_lysa.yaml", {
+        "titulo": "Pão para a Lysa", "oferece": "guard_captain", "entrega": "guard_captain",
+        "requer": ["quest road_threat concluida"],
+        "objetivos": [{"entregar": "minecraft:bread x3", "para": "merchant"}],
+        "recompensas": ["xp 5"],
+        "falas": {"oferta": {"fala": "Leve pão à Lysa.", "entrada": False}, "entrega": {"fala": "Entregou?"}}})
+    mudar(npc(hist, "guard_captain"), lambda d: d["nos"]["hub"]["opcoes"].insert(
+        0, {"texto": "Mais algo?", "ir": "oferta pao_da_lysa", "quando": ["quest pao_da_lysa disponivel"]}))
+    mudar(npc(hist, "merchant"), lambda d: d.update(terminais=["heard_rumor_mines"]))
+    _roteiro(hist, "pao", ["concluir road_threat", "concluir stolen_goods", "nivel 3", "concluir bandit_captain",
+                           "concluir pao_da_lysa"], ["concluida pao_da_lysa"])
+    ps = problemas(hist, cat)
+    assert not [p for p in ps if p.severidade == "erro"], "\n".join(map(str, ps))
+    obj = compilar(carregar(hist), cat).arquivos["quest/pao_da_lysa.json"]["objectives"][0]
+    assert obj == {"type": "deliver", "item": "minecraft:bread", "count": 3, "npc": "oldstories:merchant"}
+
+
+def _campina(hist):
+    mudar(hist / "mundo.yaml", lambda d: d["regioes"].update(campina={"vitrine": "campina"}))
+
+
+def test_q2_chegar_usa_coordenada_da_mesa(hist, cat):
+    _campina(hist)
+    gravar(hist / "campina" / "arcos" / "teste" / "ida_a_granja.yaml", {
+        "titulo": "Ida à granja", "oferece": "guard_captain",
+        "objetivos": [{"chegar": "lugar:granja_das_ervas"}],
+        "falas": {"oferta": {"fala": "Vá até a granja."}}})
+    assert not [p for p in problemas(hist, cat, roteiros=False) if p.severidade == "erro"]
+    obj = compilar(carregar(hist), cat).arquivos["quest/ida_a_granja.json"]["objectives"][0]
+    # granja_das_ervas: posicao local (417, 961), vitrine com origem (-1024, -1024)
+    assert (obj["x"], obj["z"], obj["label"]) == (-607.0, -63.0, "Granja das Ervas")
+
+
+def test_q2_chegar_lugar_inexistente(hist, cat):
+    _campina(hist)
+    gravar(hist / "campina" / "arcos" / "teste" / "ida.yaml", {
+        "titulo": "Ida", "oferece": "guard_captain", "objetivos": [{"chegar": "lugar:nao_existe"}],
+        "falas": {"oferta": {"fala": "Vá."}}})
+    assert tem(problemas(hist, cat, roteiros=False), "H01")
+
+
+def test_q2_npc_com_posicao(hist, cat):
+    mudar(npc(hist, "merchant"), lambda d: d.update(posicao={"x": 10.5, "y": 64, "z": -3.5, "olhar": 90}))
+    j = compilar(carregar(hist), cat).arquivos["npc/merchant.json"]
+    assert j["position"] == {"x": 10.5, "y": 64.0, "z": -3.5, "yaw": 90.0, "dimension": "minecraft:overworld"}
+
+
+def test_q2_evento_global_no_motor(hist, cat):
+    gravar(hist / "prototipo" / "eventos" / "feira.yaml", {"nome": "A feira"})
+    mudar(quest(hist, "stolen_goods"), lambda d: d["requer"].append("evento feira"))
+    _roteiro(hist, "feira", ["concluir road_threat", "evento feira", "concluir stolen_goods"],
+             ["concluida stolen_goods"])
+    _roteiro(hist, "sem_feira", ["concluir road_threat"], ["nao disponivel stolen_goods"])
+    for nome in ("aldric_cadeia", "aldric_nivel_baixo"):      # esses agora precisam da feira
+        mudar(hist / "roteiros" / f"{nome}.yaml", lambda d: d["passos"].insert(1, "evento feira"))
+    ps = problemas(hist, cat)
+    assert ps == [], "\n".join(map(str, ps))

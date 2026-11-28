@@ -8,7 +8,8 @@ import java.util.TreeSet;
 import com.mojang.serialization.Codec;
 
 /**
- * Marcadores de progresso do jogador ("ouviu falar dos bandidos", "ajudou o guarda"...).
+ * Fatos pessoais do jogador (HISTORIA_MODELO.md seção 3.1): marcos ("marco:camp_cleared") e escolhas
+ * ("escolha:mina=norte").
  * Usados por diálogos (e, no M7, por quests) para lembrar o que o jogador já fez.
  * Salvos com o jogador e mantidos após a morte.
  */
@@ -22,7 +23,16 @@ public class PlayerFlags {
     }
 
     private PlayerFlags(List<String> flags) {
-        this.flags.addAll(flags);
+        // Migração (HISTORIA_MODELO.md seção 8): flags antigas sem prefixo viram marcos ("camp_cleared" ->
+        // "marco:camp_cleared"), que é como a história compilada as escreve e lê.
+        for (String flag : flags) {
+            this.flags.add(normalize(flag));
+        }
+    }
+
+    /** Flag sem família ("x") é um marco ("marco:x"); "escolha:..." e "marco:..." ficam como estão. */
+    public static String normalize(String flag) {
+        return flag.indexOf(':') < 0 ? "marco:" + flag : flag;
     }
 
     public boolean has(String flag) {

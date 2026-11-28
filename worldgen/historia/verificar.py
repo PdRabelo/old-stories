@@ -405,6 +405,10 @@ class _V:
                     self.erro("H01", onde, f"entregar: o NPC {o.para} não existe")
                 if o.onde and not self.lugar_existe(q.regiao, o.onde):
                     self.erro("H01", onde, f"o lugar {o.onde} não existe na mesa da região {q.regiao}")
+                elif o.tipo == "chegar":
+                    vit = self.h.regioes[q.regiao]["vitrine"]
+                    if self.cat.lugar_no_mundo(vit, o.alvo) is None:
+                        self.erro("H01", onde, f"chegar: {o.alvo} não tem posição (lugar sem 'posicao', marca sem pontos)")
             for dono, nome, no in nos_de_quest(q):
                 for o in no.opcoes:
                     if o.ir and dono and (m := self.ir_valido(dono, o.ir)):
@@ -733,7 +737,7 @@ def verificar(h: Historia, cat: Catalogo, roteiros=True) -> list[Problema]:
         from .gerar import compilar
         from .motor import Dados
         from .roteiros import rodar
-        dados = Dados.de_arquivos(compilar(h).arquivos)
+        dados = Dados.de_arquivos(compilar(h, cat).arquivos)
         classe = (h.classes_iniciais or ["mage"])[0]
         for r in h.roteiros.values():
             v.p.extend(rodar(r, dados, classe))

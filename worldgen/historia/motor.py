@@ -127,7 +127,7 @@ class Motor:
         if q is None or self.estado(qid) != "ready":
             return False
         for o in q["objectives"]:
-            if o["type"] in ("collect", "deliver") and o.get("consume", True):
+            if o["type"] == "collect" and o.get("consume", True):
                 self.s.inventario[_id(o["item"])] -= o.get("count", 1)
         self.s.quests[qid]["concluida"] = True
         rw = q.get("rewards", {})
@@ -160,6 +160,21 @@ class Motor:
 
     def ao_falar(self, npc):
         self._avancar(lambda o: o["type"] == "talk" and o.get("npc") == npc)
+        # entregar: com os itens no inventário, eles saem e o objetivo conta (QuestManager.deliver)
+        for qid in list(self.s.quests):
+            r = self.s.quests[qid]
+            if r["concluida"] or qid not in self.d.quests:
+                continue
+            mudou = False
+            for i, o in enumerate(self.d.quests[qid]["objectives"]):
+                req = o.get("count", 1)
+                if o["type"] == "deliver" and o.get("npc") == npc and r["obj"][i] < req \
+                        and self.s.inventario[_id(o["item"])] >= req:
+                    self.s.inventario[_id(o["item"])] -= req
+                    r["obj"][i] = req
+                    mudou = True
+            if mudou:
+                self._auto(qid)
 
     def ao_matar(self, mob):
         self._avancar(lambda o: o["type"] == "kill" and o.get("mob") == mob)

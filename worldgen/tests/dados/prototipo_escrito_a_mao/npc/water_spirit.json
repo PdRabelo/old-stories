@@ -1,0 +1,6 @@
+{
+  "name": "Nerea",
+  "title": "Espírito da Água",
+  "texture": "oldstories:textures/entity/npc/nerea_water_spirit.png",
+  "dialogue": "oldstories:water_spirit"
+}

@@ -44,7 +44,7 @@ def cmd_compilar(args):
     if _imprimir(verificar(h, cat)):
         print("compilação cancelada: corrija os erros antes")
         return 1
-    comp = compilar(h)
+    comp = compilar(h, cat)
     destino = Path(args.saida)
     if args.instalar:
         destino = REPO / DATA
@@ -57,7 +57,7 @@ def cmd_compilar(args):
         escrever(comp, destino)
     print(f"{len(comp.arquivos)} arquivo(s) em {destino}")
     if comp.q2:
-        print("\nAinda não lido pelo mod (Q2):")
+        print("\nRecursos do Q2 em uso (pedem o mod com o Q2 compilado):")
         for recurso, onde in sorted(comp.q2.items()):
             print(f"  - {recurso}: {', '.join(onde)}")
     return 0
@@ -67,8 +67,8 @@ def cmd_comparar(args):
     from .comparar import comparar
     from .gerar import compilar
     from .motor import Dados
-    h, _ = _carregar(args)
-    comp = compilar(h)
+    h, cat = _carregar(args)
+    comp = compilar(h, cat)
     novo = Dados.de_arquivos(comp.arquivos)
     ref = Dados.de_pasta(Path(args.ref), so=set(comp.arquivos))
     diffs = comparar(ref, novo)
@@ -82,8 +82,8 @@ def cmd_roteiros(args):
     from .gerar import compilar
     from .motor import Dados
     from .roteiros import rodar
-    h, _ = _carregar(args)
-    dados = Dados.de_arquivos(compilar(h).arquivos)
+    h, cat = _carregar(args)
+    dados = Dados.de_arquivos(compilar(h, cat).arquivos)
     classe = (h.classes_iniciais or ["mage"])[0]
     falhas = 0
     for r in h.roteiros.values():

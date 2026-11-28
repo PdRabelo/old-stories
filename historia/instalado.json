@@ -1,0 +1,17 @@
+[
+ "dialogue/arcane_master.json",
+ "dialogue/earth_spirit.json",
+ "dialogue/guard_captain.json",
+ "dialogue/merchant.json",
+ "dialogue/water_spirit.json",
+ "faction/guarda_da_vila.json",
+ "npc/arcane_master.json",
+ "npc/earth_spirit.json",
+ "npc/guard_captain.json",
+ "npc/merchant.json",
+ "npc/water_spirit.json",
+ "quest/bandit_captain.json",
+ "quest/elemental_trial.json",
+ "quest/road_threat.json",
+ "quest/stolen_goods.json"
+]

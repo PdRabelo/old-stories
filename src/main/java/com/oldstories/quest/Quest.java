@@ -1,11 +1,16 @@
 package com.oldstories.quest;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.data.ModCodecs;
+import com.oldstories.dialogue.DialogueAction;
+import com.oldstories.dialogue.DialogueActions;
+import com.oldstories.dialogue.DialogueCondition;
+import com.oldstories.dialogue.DialogueConditions;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -16,20 +21,27 @@ import net.minecraft.world.item.ItemStack;
  *   {
  *     "name": "Ameaça na estrada",
  *     "description": "Texto do diário.",
- *     "requires": { "level": 1, "quests": ["oldstories:outra_quest"], "class": "oldstories:mage" },
+ *     "requires": { "level": 1, "quests": ["oldstories:outra_quest"], "class": "oldstories:mage",
+ *                   "conditions": [ { "type": "faction_at_least", "faction": "guarda", "value": 20 } ] },
  *     "objectives": [ { "type": "kill", "mob": "oldstories:bandit", "count": 4 } ],
  *     "turn_in": "oldstories:guard_captain",
+ *     "giver": "oldstories:guard_captain",
  *     "rewards": { "xp": 80, "coins": 20, "items": [ { "item": "minecraft:bread", "count": 3 } ],
- *                  "flags": ["algum_marcador"], "class": "oldstories:elementalist" }
+ *                  "flags": ["marco:algum_marcador"], "class": "oldstories:elementalist",
+ *                  "factions": { "guarda": 10 }, "actions": [ { "type": "start_quest", "quest": "..." } ] },
+ *     "retired": false
  *   }
  *
  * - Todos os objetivos correm ao mesmo tempo; com todos cumpridos, a quest fica "pronta".
  * - "turn_in": NPC a quem entregar (pela ação de diálogo complete_quest). Sem ele, a quest
  *   se completa sozinha assim que fica pronta.
- * - Para uma cadeia, use "requires.quests" e conte a história pelos diálogos.
+ * - "giver": quem oferece (só informativo hoje).
+ * - "retired": aposentada (HISTORIA_MODELO.md seção 5): nunca mais fica disponível; quem já está nela termina.
+ * - Este JSON é gerado de historia/ por `python -m historia compilar --instalar`; não edite à mão.
  */
 public record Quest(String name, String description, Requirements requires, List<QuestObjective> objectives,
-                    Optional<ResourceLocation> turnIn, Rewards rewards) {
+                    Optional<ResourceLocation> turnIn, Optional<ResourceLocation> giver, Rewards rewards,
+                    boolean retired) {
 
     public static final Codec<Quest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(Quest::name),
@@ -37,29 +49,47 @@ public record Quest(String name, String description, Requirements requires, List
             Requirements.CODEC.optionalFieldOf("requires", Requirements.NONE).forGetter(Quest::requires),
             QuestObjectives.CODEC.listOf().fieldOf("objectives").forGetter(Quest::objectives),
             ResourceLocation.CODEC.optionalFieldOf("turn_in").forGetter(Quest::turnIn),
-            Rewards.CODEC.optionalFieldOf("rewards", Rewards.NONE).forGetter(Quest::rewards)
+            ResourceLocation.CODEC.optionalFieldOf("giver").forGetter(Quest::giver),
+            Rewards.CODEC.optionalFieldOf("rewards", Rewards.NONE).forGetter(Quest::rewards),
+            Codec.BOOL.optionalFieldOf("retired", false).forGetter(Quest::retired)
     ).apply(instance, Quest::new));
 
-    /** O que precisa para começar: nível mínimo, quests já concluídas e (opcional) a classe atual. */
-    public record Requirements(int level, List<ResourceLocation> quests, Optional<ResourceLocation> playerClass) {
-        public static final Requirements NONE = new Requirements(1, List.of(), Optional.empty());
+    /**
+     * O que precisa para começar: nível mínimo, quests já concluídas, (opcional) a classe atual e qualquer outra
+     * condição de diálogo (facção, marco, evento global...).
+     */
+    public record Requirements(int level, List<ResourceLocation> quests, Optional<ResourceLocation> playerClass,
+                               List<DialogueCondition> conditions) {
+        public static final Requirements NONE = new Requirements(1, List.of(), Optional.empty(), List.of());
+
         public static final Codec<Requirements> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(1, 1000).optionalFieldOf("level", 1).forGetter(Requirements::level),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("quests", List.of()).forGetter(Requirements::quests),
-                ResourceLocation.CODEC.optionalFieldOf("class").forGetter(Requirements::playerClass)
+                ResourceLocation.CODEC.optionalFieldOf("class").forGetter(Requirements::playerClass),
+                DialogueConditions.CODEC.listOf().optionalFieldOf("conditions", List.of())
+                        .forGetter(Requirements::conditions)
         ).apply(instance, Requirements::new));
     }
 
-    /** "class": troca a classe do jogador ao entregar (é assim que a evolução acontece). */
+    /**
+     * "class": troca a classe do jogador ao entregar (é assim que a evolução acontece).
+     * "factions": reputação ganha (ou perdida) por facção. "actions": ações de diálogo extras (sem NPC).
+     */
     public record Rewards(int xp, int coins, List<ItemReward> items, List<String> flags,
-                          Optional<ResourceLocation> playerClass) {
-        public static final Rewards NONE = new Rewards(0, 0, List.of(), List.of(), Optional.empty());
+                          Optional<ResourceLocation> playerClass, Map<String, Integer> factions,
+                          List<DialogueAction> actions) {
+        public static final Rewards NONE = new Rewards(0, 0, List.of(), List.of(), Optional.empty(), Map.of(),
+                List.of());
+
         public static final Codec<Rewards> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 1_000_000).optionalFieldOf("xp", 0).forGetter(Rewards::xp),
                 Codec.intRange(0, 1_000_000).optionalFieldOf("coins", 0).forGetter(Rewards::coins),
                 ItemReward.CODEC.listOf().optionalFieldOf("items", List.of()).forGetter(Rewards::items),
                 Codec.STRING.listOf().optionalFieldOf("flags", List.of()).forGetter(Rewards::flags),
-                ResourceLocation.CODEC.optionalFieldOf("class").forGetter(Rewards::playerClass)
+                ResourceLocation.CODEC.optionalFieldOf("class").forGetter(Rewards::playerClass),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("factions", Map.of())
+                        .forGetter(Rewards::factions),
+                DialogueActions.CODEC.listOf().optionalFieldOf("actions", List.of()).forGetter(Rewards::actions)
         ).apply(instance, Rewards::new));
     }
 

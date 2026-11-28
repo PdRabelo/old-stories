@@ -1,21 +1,50 @@
 {
-  "start": "idle",
+  "start": "ocioso",
   "entry_points": [
-    { "node": "trial", "conditions": [ { "type": "quest_state", "quest": "oldstories:elemental_trial", "state": "active" } ] },
-    { "node": "bonded", "conditions": [ { "type": "class", "class": "oldstories:elementalist" } ] }
+    {
+      "node": "elemental_trial.falar_water_spirit",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:elemental_trial",
+          "state": "active"
+        }
+      ]
+    },
+    {
+      "node": "vinculo",
+      "conditions": [
+        {
+          "type": "class",
+          "class": "oldstories:elementalist"
+        }
+      ]
+    }
   ],
   "nodes": {
-    "idle": {
+    "ocioso": {
       "text": "A água ao seu redor fica imóvel por um instante, como se te observasse. Nada mais acontece.",
-      "options": [ { "text": "Me afastar." } ]
+      "options": [
+        {
+          "text": "Me afastar."
+        }
+      ]
     },
-    "trial": {
-      "text": "Mais um aprendiz do velho Thalion... A água não se segura, %player%: ela flui, contorna e volta. Se aprender isso, ela vai te obedecer. Leve minha bênção.",
-      "options": [ { "text": "Obrigado, Nerea." } ]
-    },
-    "bonded": {
+    "vinculo": {
       "text": "Sinto minha água nas suas mãos. Use-a para preparar o caminho da terra.",
-      "options": [ { "text": "Até logo, Nerea." } ]
+      "options": [
+        {
+          "text": "Até logo, Nerea."
+        }
+      ]
+    },
+    "elemental_trial.falar_water_spirit": {
+      "text": "Mais um aprendiz do velho Thalion... A água não se segura, %player%: ela flui, contorna e volta. Se aprender isso, ela vai te obedecer. Leve minha bênção.",
+      "options": [
+        {
+          "text": "Obrigado, Nerea."
+        }
+      ]
     }
   }
 }

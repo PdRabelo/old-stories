@@ -4,8 +4,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
 
 /**
@@ -30,11 +32,34 @@ public final class TypedRegistry<T> {
         return codec;
     }
 
+    private Codec<T> codec;
+
     /** Codec que lê o campo "type" e usa o codec registrado para ele. */
     public Codec<T> codec() {
-        return Codec.STRING.partialDispatch("type",
-                value -> DataResult.success(typeOf.apply(value)),
-                this::lookup);
+        if (codec == null) {
+            codec = Codec.STRING.partialDispatch("type",
+                    value -> DataResult.success(typeOf.apply(value)),
+                    this::lookup);
+        }
+        return codec;
+    }
+
+    /**
+     * O mesmo codec, resolvido só na hora de usar: para tipos que contêm uma lista do próprio registro
+     * (ex.: a condição "not" contém condições), cujo codec é montado antes de o registro existir por inteiro.
+     */
+    public Codec<T> lazyCodec() {
+        return new Codec<>() {
+            @Override
+            public <O> DataResult<Pair<T, O>> decode(DynamicOps<O> ops, O input) {
+                return codec().decode(ops, input);
+            }
+
+            @Override
+            public <O> DataResult<O> encode(T input, DynamicOps<O> ops, O prefix) {
+                return codec().encode(input, ops, prefix);
+            }
+        };
     }
 
     private DataResult<MapCodec<? extends T>> lookup(String type) {

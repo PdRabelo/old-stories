@@ -13,7 +13,10 @@ evolucoes:
 #   guarda_da_capital:
 #     nome: Guarda da Capital
 #     faixas: {-50: "te querem longe", 0: "não te conhecem", 20: "te respeitam", 60: "te consideram um aliado"}
-faccoes: {}
+faccoes:
+  guarda_da_vila:            # protótipo: ainda nenhuma quest dá reputação; serve para testar o diário
+    nome: Guarda da Vila
+    faixas: {-50: "te querem longe", -10: "desconfiam de você", 0: "não te conhecem", 10: "te conhecem", 25: "te respeitam", 60: "te consideram um aliado"}
 
 # Regiões: a pasta historia/<id>/ e a vitrine da mesa de onde vêm lugares e ocupantes.
 regioes:

@@ -252,5 +252,16 @@
   "subtitles.oldstories.fx.iron_harvest": "Picareta no ferro",
   "subtitles.oldstories.fx.veil_druse_harvest": "Cristal do Véu se parte",
   "block.oldstories.bar_stool": "Banqueta de balcão",
-  "block.oldstories.scarecrow": "Espantalho"
+  "block.oldstories.scarecrow": "Espantalho",
+  "quest.oldstories.objective.reach": "Ir até %s",
+  "quest.oldstories.objective.deliver": "Entregar %s a %s",
+  "screen.oldstories.journal.factions": "Facções",
+  "command.oldstories.world.show": "Eventos: %s | Regiões: %s",
+  "command.oldstories.world.event_on": "Evento %s ligado",
+  "command.oldstories.world.event_off": "Evento %s desligado",
+  "command.oldstories.world.region": "Região %s agora está %s",
+  "command.oldstories.world.bad_state": "Estado desconhecido: %s (prospera, inquieta, ameacada, sitiada, corrompida)",
+  "command.oldstories.faction.list": "Facções: %s",
+  "command.oldstories.faction.changed": "Facção %s: %s",
+  "command.oldstories.faction.forgotten": "Facção %s esquecida"
 }

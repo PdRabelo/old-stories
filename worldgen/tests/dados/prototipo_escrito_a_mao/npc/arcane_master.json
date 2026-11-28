@@ -1,0 +1,6 @@
+{
+  "name": "Thalion",
+  "title": "Mestre Arcano",
+  "texture": "oldstories:textures/entity/npc/thalion_arcane.png",
+  "dialogue": "oldstories:arcane_master"
+}

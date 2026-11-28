@@ -9,6 +9,7 @@ import com.oldstories.player.PlayerFlags;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.quest.QuestLog;
 import com.oldstories.skill.SkillState;
+import com.oldstories.story.PlayerFactions;
 
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -34,6 +35,14 @@ public final class ModAttachments {
             "player_flags",
             () -> AttachmentType.builder(PlayerFlags::new)
                     .serialize(PlayerFlags.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Reputação com cada facção (HISTORIA_MODELO.md seção 8). Mantida após a morte. */
+    public static final Supplier<AttachmentType<PlayerFactions>> PLAYER_FACTIONS = ATTACHMENT_TYPES.register(
+            "player_factions",
+            () -> AttachmentType.builder(PlayerFactions::new)
+                    .serialize(PlayerFactions.CODEC)
                     .copyOnDeath()
                     .build());
 

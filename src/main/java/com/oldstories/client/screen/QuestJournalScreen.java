@@ -79,6 +79,13 @@ public class QuestJournalScreen extends Screen {
             }
             lines.add(new Line(FormattedCharSequence.EMPTY, COLOR_TEXT, 0));
         }
+        if (!ClientQuestLog.factions().isEmpty()) {
+            lines.add(new Line(Component.translatable("screen.oldstories.journal.factions").getVisualOrderText(), COLOR_TITLE, 0));
+            for (String faction : ClientQuestLog.factions()) {
+                lines.add(new Line(Component.literal("• " + faction).getVisualOrderText(), COLOR_MUTED, 6));
+            }
+            lines.add(new Line(FormattedCharSequence.EMPTY, COLOR_TEXT, 0));
+        }
         if (!ClientQuestLog.completed().isEmpty()) {
             lines.add(new Line(Component.translatable("screen.oldstories.journal.completed").getVisualOrderText(), COLOR_TITLE, 0));
             List<String> completed = ClientQuestLog.completed();

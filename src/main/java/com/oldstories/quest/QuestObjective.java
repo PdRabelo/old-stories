@@ -30,6 +30,21 @@ public interface QuestObjective {
         return false;
     }
 
+    /** O jogador está no lugar do objetivo (objetivos de chegar)? Conferido a cada segundo. */
+    default boolean countsPosition(ServerPlayer player) {
+        return false;
+    }
+
+    /** Entregar itens a este NPC conta para o objetivo (objetivos de entregar)? */
+    default boolean deliversTo(ResourceLocation npcId) {
+        return false;
+    }
+
+    /** Tenta entregar agora (tira os itens do inventário). true = entregou. */
+    default boolean tryDeliver(ServerPlayer player) {
+        return false;
+    }
+
     /** Progresso lido do inventário em vez do registro (objetivos de coletar). -1 = não é desse tipo. */
     default int inventoryProgress(ServerPlayer player) {
         return -1;

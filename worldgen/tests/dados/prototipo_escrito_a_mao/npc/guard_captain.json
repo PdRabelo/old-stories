@@ -1,0 +1,6 @@
+{
+  "name": "Aldric",
+  "title": "Capitão da Guarda",
+  "texture": "oldstories:textures/entity/npc/aldric_captain.png",
+  "dialogue": "oldstories:guard_captain"
+}

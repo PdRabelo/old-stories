@@ -1,5 +1,6 @@
 package com.oldstories.data;
 
+import com.oldstories.story.FactionDefinition;
 import com.oldstories.ambient.AmbientEffect;
 import com.oldstories.dialogue.DialogueManager;
 import com.oldstories.harvest.HarvestNode;
@@ -31,6 +32,7 @@ public final class DataReloadEvents {
     public static void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(MobDefinitions.DEFINITIONS.loader());
         event.addListener(NpcDefinition.DEFINITIONS.loader());
+        event.addListener(FactionDefinition.DEFINITIONS.loader());
         event.addListener(DialogueManager.DIALOGUES.loader());
         event.addListener(ShopManager.SHOPS.loader());
         event.addListener(ItemValues.TABLES.loader());

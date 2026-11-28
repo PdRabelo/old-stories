@@ -1,4 +1,15 @@
 {
- "quests": ["bandit_captain", "elemental_trial", "road_threat", "stolen_goods"],
- "npcs": ["arcane_master", "earth_spirit", "guard_captain", "merchant", "water_spirit"]
+ "quests": [
+  "bandit_captain",
+  "elemental_trial",
+  "road_threat",
+  "stolen_goods"
+ ],
+ "npcs": [
+  "arcane_master",
+  "earth_spirit",
+  "guard_captain",
+  "merchant",
+  "water_spirit"
+ ]
 }

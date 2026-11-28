@@ -1,0 +1,6 @@
+{
+  "name": "Gorm",
+  "title": "Espírito da Terra",
+  "texture": "oldstories:textures/entity/npc/gorm_earth_spirit.png",
+  "dialogue": "oldstories:earth_spirit"
+}

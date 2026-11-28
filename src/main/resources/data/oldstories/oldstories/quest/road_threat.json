@@ -2,9 +2,21 @@
   "name": "Ameaça na estrada",
   "description": "Aldric, o capitão da guarda, quer os saqueadores do acampamento a leste longe da estrada. Enfrente alguns deles e volte para contar.",
   "objectives": [
-    { "type": "kill", "mob": "oldstories:bandit", "count": 4 },
-    { "type": "kill", "mob": "oldstories:bandit_archer", "count": 2 }
+    {
+      "type": "kill",
+      "mob": "oldstories:bandit",
+      "count": 4
+    },
+    {
+      "type": "kill",
+      "mob": "oldstories:bandit_archer",
+      "count": 2
+    }
   ],
   "turn_in": "oldstories:guard_captain",
-  "rewards": { "xp": 80, "coins": 20 }
+  "giver": "oldstories:guard_captain",
+  "rewards": {
+    "xp": 80,
+    "coins": 20
+  }
 }

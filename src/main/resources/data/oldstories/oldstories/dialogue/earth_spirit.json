@@ -1,21 +1,50 @@
 {
-  "start": "idle",
+  "start": "ocioso",
   "entry_points": [
-    { "node": "trial", "conditions": [ { "type": "quest_state", "quest": "oldstories:elemental_trial", "state": "active" } ] },
-    { "node": "bonded", "conditions": [ { "type": "class", "class": "oldstories:elementalist" } ] }
+    {
+      "node": "elemental_trial.falar_earth_spirit",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:elemental_trial",
+          "state": "active"
+        }
+      ]
+    },
+    {
+      "node": "vinculo",
+      "conditions": [
+        {
+          "type": "class",
+          "class": "oldstories:elementalist"
+        }
+      ]
+    }
   ],
   "nodes": {
-    "idle": {
+    "ocioso": {
       "text": "O chão sob seus pés vibra de leve, grave e lento. Depois, silêncio.",
-      "options": [ { "text": "Me afastar." } ]
+      "options": [
+        {
+          "text": "Me afastar."
+        }
+      ]
     },
-    "trial": {
-      "text": "Hm. Pequeno. Mas firme. A terra não corre, %player%: ela espera e esmaga. Fique de pé quando tudo tremer. Vá. Você tem minha força.",
-      "options": [ { "text": "Obrigado, Gorm." } ]
-    },
-    "bonded": {
+    "vinculo": {
       "text": "Pés firmes. Bom. Faça tremer.",
-      "options": [ { "text": "Até logo, Gorm." } ]
+      "options": [
+        {
+          "text": "Até logo, Gorm."
+        }
+      ]
+    },
+    "elemental_trial.falar_earth_spirit": {
+      "text": "Hm. Pequeno. Mas firme. A terra não corre, %player%: ela espera e esmaga. Fique de pé quando tudo tremer. Vá. Você tem minha força.",
+      "options": [
+        {
+          "text": "Obrigado, Gorm."
+        }
+      ]
     }
   }
 }

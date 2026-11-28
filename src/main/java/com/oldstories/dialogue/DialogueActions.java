@@ -9,6 +9,9 @@ import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.registry.ModAttachments;
 import com.oldstories.quest.QuestManager;
 import com.oldstories.shop.ShopManager;
+import com.oldstories.story.Factions;
+import com.oldstories.story.RegionState;
+import com.oldstories.story.WorldFacts;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -27,6 +30,14 @@ import net.minecraft.world.item.ItemStack;
  *   { "type": "open_shop", "shop": "oldstories:merchant" }
  *   { "type": "start_quest", "quest": "oldstories:road_threat" }      (só se estiver disponível)
  *   { "type": "complete_quest", "quest": "oldstories:road_threat" }   (entrega, se estiver pronta)
+ *
+ * Do modelo de história (HISTORIA_MODELO.md seção 8):
+ *   { "type": "faction_add", "faction": "guarda", "amount": 10 }      (negativo tira)
+ *   { "type": "set_class", "class": "oldstories:elementalist" }
+ *   { "type": "set_event", "event": "feira" }                         (fato global; "on": false desliga)
+ *   { "type": "set_region_state", "region": "campina", "state": "ameacada" }
+ *
+ * {@code npc} pode ser null quando a ação vem da recompensa de uma quest (rewards.actions).
  */
 public final class DialogueActions {
     private DialogueActions() {}
@@ -178,6 +189,73 @@ public final class DialogueActions {
         }
     }
 
+    public record FactionAdd(String faction, int amount) implements DialogueAction {
+        static final MapCodec<FactionAdd> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("faction").forGetter(FactionAdd::faction),
+                Codec.INT.fieldOf("amount").forGetter(FactionAdd::amount)
+        ).apply(instance, FactionAdd::new));
+
+        @Override
+        public String type() {
+            return "faction_add";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            Factions.add(player, faction, amount);
+        }
+    }
+
+    public record SetClass(ResourceLocation playerClass) implements DialogueAction {
+        static final MapCodec<SetClass> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("class").forGetter(SetClass::playerClass)
+        ).apply(instance, SetClass::new));
+
+        @Override
+        public String type() {
+            return "set_class";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            PlayerStatsManager.setClass(player, playerClass);
+        }
+    }
+
+    public record SetEvent(String event, boolean on) implements DialogueAction {
+        static final MapCodec<SetEvent> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("event").forGetter(SetEvent::event),
+                Codec.BOOL.optionalFieldOf("on", true).forGetter(SetEvent::on)
+        ).apply(instance, SetEvent::new));
+
+        @Override
+        public String type() {
+            return "set_event";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            WorldFacts.get(player.server).setEvent(event, on);
+        }
+    }
+
+    public record SetRegionState(String region, RegionState state) implements DialogueAction {
+        static final MapCodec<SetRegionState> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("region").forGetter(SetRegionState::region),
+                RegionState.CODEC.fieldOf("state").forGetter(SetRegionState::state)
+        ).apply(instance, SetRegionState::new));
+
+        @Override
+        public String type() {
+            return "set_region_state";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            WorldFacts.get(player.server).setRegion(region, state);
+        }
+    }
+
     static {
         REGISTRY.register("give_money", GiveMoney.CODEC);
         REGISTRY.register("open_shop", OpenShop.CODEC);
@@ -187,6 +265,10 @@ public final class DialogueActions {
         REGISTRY.register("clear_flag", ClearFlag.CODEC);
         REGISTRY.register("give_item", GiveItem.CODEC);
         REGISTRY.register("give_xp", GiveXp.CODEC);
+        REGISTRY.register("faction_add", FactionAdd.CODEC);
+        REGISTRY.register("set_class", SetClass.CODEC);
+        REGISTRY.register("set_event", SetEvent.CODEC);
+        REGISTRY.register("set_region_state", SetRegionState.CODEC);
     }
 
     public static final Codec<DialogueAction> CODEC = REGISTRY.codec();

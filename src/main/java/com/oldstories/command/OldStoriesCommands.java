@@ -96,6 +96,8 @@ public final class OldStoriesCommands {
                 .then(EconomyCommands.coins())
                 .then(EconomyCommands.shop())
                 .then(QuestCommands.quest())
+                .then(StoryCommands.world())
+                .then(StoryCommands.faction())
                 .then(RegionCommands.region())
                 .then(FxCommands.fx())
                 .then(SkillCommands.skill())

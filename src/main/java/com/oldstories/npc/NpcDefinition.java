@@ -1,27 +1,58 @@
 package com.oldstories.npc;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.data.DataDefinitions;
+import com.oldstories.dialogue.DialogueCondition;
+import com.oldstories.dialogue.DialogueConditions;
 
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Definição de um NPC, lida de data/&lt;namespace&gt;/oldstories/npc/&lt;id&gt;.json.
- * O NPC em si é colocado no mundo por um GM (/oldstories npc spawn) e fica salvo no mundo;
- * nome, aparência e diálogo vêm sempre daqui, então editar o JSON + /reload atualiza o NPC.
+ * Definição de um NPC, lida de data/&lt;namespace&gt;/oldstories/npc/&lt;id&gt;.json (gerada de historia/ por
+ * `python -m historia compilar --instalar`).
+ *
+ *   { "name": "Aldric", "title": "Capitão da Guarda", "texture": "...", "dialogue": "oldstories:guard_captain",
+ *     "faction": "guarda", "occupant": "campina/capitao",
+ *     "position": { "x": 10.5, "y": 64, "z": -3.5, "yaw": 90, "dimension": "minecraft:overworld" },
+ *     "visible_when": [ { "type": "global_event", "event": "feira" } ], "retired": false }
+ *
+ * - Sem "position": o NPC é colocado por um GM (/oldstories npc spawn) e fica salvo no mundo.
+ * - Com "position": o servidor garante sozinho que ele existe uma vez ali ({@link NpcManager}), enquanto
+ *   "visible_when" valer (só condições de mundo: evento global, estado de região) e ele não estiver "retired".
+ * - Nome, aparência e diálogo vêm sempre daqui, então editar o JSON + /reload atualiza o NPC.
  */
 public record NpcDefinition(String name, Optional<String> title, ResourceLocation texture,
-                            Optional<ResourceLocation> dialogue) {
+                            Optional<ResourceLocation> dialogue, Optional<String> faction, Optional<String> occupant,
+                            Optional<Position> position, List<DialogueCondition> visibleWhen, boolean retired) {
+
+    /** Onde o NPC fica (centro do bloco é .5), para onde olha e em qual dimensão. */
+    public record Position(double x, double y, double z, float yaw, ResourceLocation dimension) {
+        public static final Codec<Position> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.DOUBLE.fieldOf("x").forGetter(Position::x),
+                Codec.DOUBLE.fieldOf("y").forGetter(Position::y),
+                Codec.DOUBLE.fieldOf("z").forGetter(Position::z),
+                Codec.FLOAT.optionalFieldOf("yaw", 0F).forGetter(Position::yaw),
+                ResourceLocation.CODEC.optionalFieldOf("dimension", ResourceLocation.withDefaultNamespace("overworld"))
+                        .forGetter(Position::dimension)
+        ).apply(instance, Position::new));
+    }
 
     public static final Codec<NpcDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(NpcDefinition::name),
             Codec.STRING.optionalFieldOf("title").forGetter(NpcDefinition::title),
             ResourceLocation.CODEC.fieldOf("texture").forGetter(NpcDefinition::texture),
-            ResourceLocation.CODEC.optionalFieldOf("dialogue").forGetter(NpcDefinition::dialogue)
+            ResourceLocation.CODEC.optionalFieldOf("dialogue").forGetter(NpcDefinition::dialogue),
+            Codec.STRING.optionalFieldOf("faction").forGetter(NpcDefinition::faction),
+            Codec.STRING.optionalFieldOf("occupant").forGetter(NpcDefinition::occupant),
+            Position.CODEC.optionalFieldOf("position").forGetter(NpcDefinition::position),
+            DialogueConditions.CODEC.listOf().optionalFieldOf("visible_when", List.of())
+                    .forGetter(NpcDefinition::visibleWhen),
+            Codec.BOOL.optionalFieldOf("retired", false).forGetter(NpcDefinition::retired)
     ).apply(instance, NpcDefinition::new));
 
     public static final DataDefinitions<NpcDefinition> DEFINITIONS =

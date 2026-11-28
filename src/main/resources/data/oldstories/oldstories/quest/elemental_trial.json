@@ -1,11 +1,24 @@
 {
   "name": "A prova dos elementos",
   "description": "Thalion diz que os elementos não se ensinam: se conquistam. Procure os espíritos da Água e da Terra que guardam seus santuários perto da vila e prove que é digno deles.",
-  "requires": { "level": 5, "class": "oldstories:mage" },
+  "requires": {
+    "level": 5,
+    "class": "oldstories:mage"
+  },
   "objectives": [
-    { "type": "talk", "npc": "oldstories:water_spirit" },
-    { "type": "talk", "npc": "oldstories:earth_spirit" }
+    {
+      "type": "talk",
+      "npc": "oldstories:water_spirit"
+    },
+    {
+      "type": "talk",
+      "npc": "oldstories:earth_spirit"
+    }
   ],
   "turn_in": "oldstories:arcane_master",
-  "rewards": { "xp": 150, "class": "oldstories:elementalist" }
+  "giver": "oldstories:arcane_master",
+  "rewards": {
+    "xp": 150,
+    "class": "oldstories:elementalist"
+  }
 }

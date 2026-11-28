@@ -1,17 +1,8 @@
 {
-  "start": "greeting",
+  "start": "saudacao",
   "entry_points": [
     {
-      "node": "elementalist",
-      "conditions": [
-        {
-          "type": "class",
-          "class": "oldstories:elementalist"
-        }
-      ]
-    },
-    {
-      "node": "trial_report",
+      "node": "elemental_trial.entrega",
       "conditions": [
         {
           "type": "quest_state",
@@ -21,7 +12,7 @@
       ]
     },
     {
-      "node": "trial_reminder",
+      "node": "elemental_trial.lembrete",
       "conditions": [
         {
           "type": "quest_state",
@@ -29,19 +20,28 @@
           "state": "active"
         }
       ]
+    },
+    {
+      "node": "elementalista",
+      "conditions": [
+        {
+          "type": "class",
+          "class": "oldstories:elementalist"
+        }
+      ]
     }
   ],
   "nodes": {
-    "greeting": {
+    "saudacao": {
       "text": "Ah, um aprendiz das artes arcanas. Sinto a mana inquieta em você, %player%.",
       "options": [
         {
           "text": "Pode me ensinar algo?",
-          "next": "teach_basic"
+          "next": "ensinar"
         },
         {
           "text": "Quero me tornar um Elementalista.",
-          "next": "trial_offer",
+          "next": "elemental_trial.oferta",
           "conditions": [
             {
               "type": "quest_available",
@@ -51,7 +51,7 @@
         },
         {
           "text": "Quero me tornar um Elementalista.",
-          "next": "not_ready",
+          "next": "nao_pronto",
           "conditions": [
             {
               "type": "class",
@@ -68,7 +68,7 @@
         }
       ]
     },
-    "teach_basic": {
+    "ensinar": {
       "text": "Domine o básico primeiro: o projétil, a explosão e a barreira. Quando alcançar o nível 5, volte e conversaremos sobre os elementos.",
       "options": [
         {
@@ -76,7 +76,7 @@
         }
       ]
     },
-    "not_ready": {
+    "nao_pronto": {
       "text": "Ainda não. Sua mana mal se aguenta sozinha; os elementos a despedaçariam. Volte no nível 5.",
       "options": [
         {
@@ -84,25 +84,15 @@
         }
       ]
     },
-    "trial_offer": {
-      "text": "Os elementos não se ensinam, %player%: se conquistam. Dois espíritos guardam santuários perto da vila: Nerea, da Água, e Gorm, da Terra. Fale com eles. Se te aceitarem, volte aqui.",
+    "elementalista": {
+      "text": "%player%, Elementalista. Seus elementos ainda são crus, mas obedecem. Molhe o inimigo antes de golpear com a terra: o lamaçal faz o resto.",
       "options": [
         {
-          "text": "Aceito a prova.",
-          "next": "trial_accepted",
-          "actions": [
-            {
-              "type": "start_quest",
-              "quest": "oldstories:elemental_trial"
-            }
-          ]
-        },
-        {
-          "text": "Preciso pensar."
+          "text": "Até mais, mestre."
         }
       ]
     },
-    "trial_accepted": {
+    "elemental_trial.aceito": {
       "text": "A água ensina a fluir; a terra, a resistir. Escute os dois.",
       "options": [
         {
@@ -110,20 +100,43 @@
         }
       ]
     },
-    "trial_reminder": {
-      "text": "Os espíritos ainda esperam por você. Nerea e Gorm não costumam ter paciência com quem demora.",
+    "elemental_trial.oferta": {
+      "text": "Os elementos não se ensinam, %player%: se conquistam. Dois espíritos guardam santuários perto da vila: Nerea, da Água, e Gorm, da Terra. Fale com eles. Se te aceitarem, volte aqui.",
       "options": [
         {
-          "text": "Estou a caminho."
+          "text": "Aceito a prova.",
+          "conditions": [
+            {
+              "type": "quest_available",
+              "quest": "oldstories:elemental_trial"
+            }
+          ],
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "oldstories:elemental_trial"
+            }
+          ],
+          "next": "elemental_trial.aceito"
+        },
+        {
+          "text": "Preciso pensar."
         }
       ]
     },
-    "trial_report": {
+    "elemental_trial.entregue": {
+      "text": "Bem-vindo, Elementalista. Lembre-se: água e terra juntas viram lama. Molhe seus inimigos e depois faça a terra tremer sob eles.",
+      "options": [
+        {
+          "text": "Obrigado, mestre."
+        }
+      ]
+    },
+    "elemental_trial.entrega": {
       "text": "Sinto neles em você: o frio da água, o peso da terra. Eles te aceitaram. Feche os olhos, %player%, e deixe que os dois se encontrem nas suas mãos.",
       "options": [
         {
           "text": "Estou pronto.",
-          "next": "evolved",
           "conditions": [
             {
               "type": "quest_state",
@@ -136,23 +149,16 @@
               "type": "complete_quest",
               "quest": "oldstories:elemental_trial"
             }
-          ]
+          ],
+          "next": "elemental_trial.entregue"
         }
       ]
     },
-    "evolved": {
-      "text": "Bem-vindo, Elementalista. Lembre-se: água e terra juntas viram lama. Molhe seus inimigos e depois faça a terra tremer sob eles.",
+    "elemental_trial.lembrete": {
+      "text": "Os espíritos ainda esperam por você. Nerea e Gorm não costumam ter paciência com quem demora.",
       "options": [
         {
-          "text": "Obrigado, mestre."
-        }
-      ]
-    },
-    "elementalist": {
-      "text": "%player%, Elementalista. Seus elementos ainda são crus, mas obedecem. Molhe o inimigo antes de golpear com a terra: o lamaçal faz o resto.",
-      "options": [
-        {
-          "text": "Até mais, mestre."
+          "text": "Estou a caminho."
         }
       ]
     }

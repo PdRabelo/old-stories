@@ -9,6 +9,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
+import com.oldstories.dialogue.DialogueAction;
+import com.oldstories.dialogue.DialogueCondition;
+import com.oldstories.story.Factions;
 import com.oldstories.data.DataDefinitions;
 import com.oldstories.network.SyncQuestLogPayload;
 import com.oldstories.npc.NpcDefinition;
@@ -68,7 +71,7 @@ public final class QuestManager {
     /** Pode começar agora: não começou e cumpre nível e quests anteriores. */
     public static boolean isAvailable(ServerPlayer player, ResourceLocation questId) {
         Quest quest = QUESTS.get(questId);
-        if (quest == null || state(player, questId) != State.NOT_STARTED) {
+        if (quest == null || quest.retired() || state(player, questId) != State.NOT_STARTED) {
             return false;
         }
         if (PlayerStatsManager.get(player).getLevel() < quest.requires().level()) {
@@ -84,7 +87,7 @@ public final class QuestManager {
                 return false;
             }
         }
-        return true;
+        return DialogueCondition.all(quest.requires().conditions(), player);
     }
 
     public static int progress(ServerPlayer player, ResourceLocation questId, Quest quest, int objective) {
@@ -168,6 +171,12 @@ public final class QuestManager {
             player.getData(ModAttachments.PLAYER_FLAGS).set(flag);
         }
         rewards.playerClass().ifPresent(classId -> PlayerStatsManager.setClass(player, classId));
+        rewards.factions().forEach((faction, amount) -> Factions.add(player, faction, amount));
+        for (DialogueAction action : rewards.actions()) {
+            if (action.canApply(player)) {
+                action.apply(player, null);
+            }
+        }
         if (!parts.isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.oldstories.quest.rewards", String.join(", ", parts))
                     .withStyle(ChatFormatting.YELLOW));
@@ -197,6 +206,33 @@ public final class QuestManager {
             return;
         }
         advance(player, objective -> objective.countsTalk(npcId));
+        deliver(player, npcId);
+    }
+
+    /** Objetivos de entregar a este NPC: se o jogador tem os itens, eles saem do inventário e o objetivo conta. */
+    private static void deliver(ServerPlayer player, ResourceLocation npcId) {
+        QuestLog log = log(player);
+        for (ResourceLocation questId : List.copyOf(log.activeQuests())) {
+            Quest quest = QUESTS.get(questId);
+            if (quest == null) {
+                continue;
+            }
+            boolean changed = false;
+            for (int i = 0; i < quest.objectives().size(); i++) {
+                QuestObjective objective = quest.objectives().get(i);
+                if (objective.deliversTo(npcId) && log.progress(questId, i) < objective.required()
+                        && objective.tryDeliver(player)) {
+                    log.setProgress(questId, i, objective.required());
+                    changed = true;
+                    player.displayClientMessage(Component.translatable("message.oldstories.quest.progress",
+                            objective.label(), objective.required(), objective.required())
+                            .withStyle(ChatFormatting.YELLOW), true);
+                }
+            }
+            if (changed) {
+                afterProgress(player, questId, quest);
+            }
+        }
     }
 
     private static void advance(ServerPlayer player, Predicate<QuestObjective> matches) {
@@ -255,6 +291,7 @@ public final class QuestManager {
         if (log.activeQuests().isEmpty()) {
             return;
         }
+        advance(player, objective -> objective.countsPosition(player));
         List<Integer> snapshot = new ArrayList<>();
         for (ResourceLocation questId : log.activeQuests()) {
             Quest quest = QUESTS.get(questId);
@@ -307,7 +344,8 @@ public final class QuestManager {
         if (completed.size() > MAX_COMPLETED_SHOWN) {
             completed = completed.subList(completed.size() - MAX_COMPLETED_SHOWN, completed.size());
         }
-        PacketDistributor.sendToPlayer(player, new SyncQuestLogPayload(active, List.copyOf(completed)));
+        PacketDistributor.sendToPlayer(player, new SyncQuestLogPayload(active, List.copyOf(completed),
+                Factions.journalLines(player)));
     }
 
     // --- Limpeza ---

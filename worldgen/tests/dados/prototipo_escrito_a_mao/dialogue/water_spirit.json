@@ -1,0 +1,21 @@
+{
+  "start": "idle",
+  "entry_points": [
+    { "node": "trial", "conditions": [ { "type": "quest_state", "quest": "oldstories:elemental_trial", "state": "active" } ] },
+    { "node": "bonded", "conditions": [ { "type": "class", "class": "oldstories:elementalist" } ] }
+  ],
+  "nodes": {
+    "idle": {
+      "text": "A água ao seu redor fica imóvel por um instante, como se te observasse. Nada mais acontece.",
+      "options": [ { "text": "Me afastar." } ]
+    },
+    "trial": {
+      "text": "Mais um aprendiz do velho Thalion... A água não se segura, %player%: ela flui, contorna e volta. Se aprender isso, ela vai te obedecer. Leve minha bênção.",
+      "options": [ { "text": "Obrigado, Nerea." } ]
+    },
+    "bonded": {
+      "text": "Sinto minha água nas suas mãos. Use-a para preparar o caminho da terra.",
+      "options": [ { "text": "Até logo, Nerea." } ]
+    }
+  }
+}

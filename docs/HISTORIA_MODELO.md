@@ -1,6 +1,7 @@
 # História: modelo de NPCs, quests e dependências
 
-> Especificação (Q0) aprovada em 2026-11-28. Q1 feita no mesmo dia (seção 12). Ordem de trabalho na seção 10.
+> Especificação (Q0) aprovada em 2026-11-28. Q1 e Q2 feitas no mesmo dia (seção 12); o Q2 aguarda compilar e o
+> teste no jogo. Ordem de trabalho na seção 10.
 
 ## 0. Em uma frase
 
@@ -336,7 +337,7 @@ Pequeno, porque o compilador gera o JSON que o mod já lê:
 |---|---|---|
 | **Q0** | Esta especificação | O usuário aprovou as decisões da seção 11 |
 | **Q1** ✅ | Compilador e verificador em Python (`worldgen/historia/`), sem mexer no mod | As 4 quests atuais migradas para `historia/prototipo/`; o diálogo do Aldric **gerado** é equivalente ao escrito à mão; testes com casos quebrados de propósito para cada código H01-H16 |
-| **Q2** | Acréscimos no mod (seção 8) | Compila; a cadeia do Aldric roda no jogo só com JSON gerado; NPCs aparecem sozinhos na posição |
+| **Q2** 🧪 | Acréscimos no mod (seção 8) | Compila; a cadeia do Aldric roda no jogo só com JSON gerado; NPCs aparecem sozinhos na posição |
 | **Q3** | Mesa: camada História e ocupante → NPC | NPCs da Campina na página e no jogo vindos da mesma fonte |
 | **Q4** | Skill `/quest`: brainstorm → ficha do arco → aprovação → YAML → verificar → roteiro → compilar → instalar | Um arco novo criado do brainstorm sem tocar em nada canônico, com o verificador limpo |
 
@@ -384,8 +385,47 @@ limpo; o JSON gerado tem **0 diferença de comportamento** contra o escrito à m
 (diálogo do Aldric incluído) e não precisa de nada do Q2. Testes: `worldgen/tests/test_historia.py` (41, com um
 caso quebrado de propósito para cada código).
 
-**Ainda não instalado no mod:** o JSON do mod continua o escrito à mão. Instalar troca as flags `camp_cleared` e
-`heard_rumor_mines` por `marco:camp_cleared` e `marco:heard_rumor_mines`, o que pede a migração de flags do Q2;
-por isso a instalação fica para o Q2.
+**Q2 escrita (2026-11-28), sem compilar; aguarda o teste no jogo.** Tudo da seção 8, exceto o que ficou para
+o Q3 (o lugar do NPC vir do ocupante da mesa: no Q2 a posição é escrita no NPC, `posicao: {x, y, z, olhar,
+dimensao}`, em coordenada de mundo).
 
-Próximo: Q2 (seção 8).
+Java:
+- `story/`: `WorldFacts` (eventos e estado de região, `data/oldstories_world_facts.dat`), `RegionState`,
+  `FactionDefinition` (`data/.../faction/<id>.json`, gerado de `mundo.yaml`), `PlayerFactions` (anexo
+  `player_factions`), `Factions` (somar, linhas do diário).
+- Condições `not`, `all_of`, `any_of` (codec preguiçoso `TypedRegistry.lazyCodec`), `faction_at_least`,
+  `faction_below`, `global_event`, `region_state`; `DialogueCondition.testWorld` para as que não precisam de
+  jogador. Ações `faction_add`, `set_class`, `set_event`, `set_region_state`.
+- Quest: `giver`, `retired`, `requires.conditions`, `rewards.factions`, `rewards.actions` (ação sem NPC);
+  objetivos `reach` (círculo no plano, conferido a cada segundo) e `deliver` (os itens saem ao abrir a conversa
+  com o NPC).
+- `PlayerFlags`: flag antiga sem prefixo vira `marco:` ao carregar o save; `/oldstories flag set x` grava
+  `marco:x` (e aceita `escolha:mina=norte`).
+- NPC: `position`, `visible_when`, `faction`, `occupant`, `retired`; `NpcManager` (a cada 2 s, só em área
+  carregada) mantém um NPC "gerenciado" por definição com posição e some com ele quando `visible_when` deixa de
+  valer, a definição some, é aposentada ou muda de lugar. NPC posto por GM nunca é tocado.
+- Diário: seção "Facções" com a faixa em palavras (só facções conhecidas e definidas).
+- Comandos: `/oldstories world`, `world event <id> <true|false>`, `world region <id> <estado>`,
+  `/oldstories faction list|add|set|forget`.
+
+Python: o compilador escreve `faction/`, resolve `chegar` para coordenada de mundo (lugar da mesa: `posicao` +
+`origem_mundo` da vitrine, raio `raio` ou 16; marca: centro e raio dos pontos), escreve `position` do NPC; o motor
+faz `deliver` como o Java. **A história está instalada no mod**: os JSON de quest, diálogo, NPC e facção do
+protótipo (lista em `historia/instalado.json`) agora são gerados; não edite à mão. O JSON escrito à mão do M7 ficou
+em `worldgen/tests/dados/prototipo_escrito_a_mao/`, e o teste de equivalência compara contra ele. 47 testes.
+
+**Roteiro de teste no jogo (Q2):**
+1. Compilar e abrir num save que já jogou o protótipo: `/oldstories flag list` mostra `marco:camp_cleared` (ou
+   `marco:heard_rumor_mines`) no lugar das flags antigas, e o Aldric reconhece o que você já fez.
+2. Personagem novo: a cadeia do Aldric e a prova do Elementalista funcionam como antes (mesmas falas, pão ao
+   aceitar, "não estou pronto" abaixo do nível 3/5).
+3. `/oldstories faction add guarda_da_vila 25` e abrir o diário: seção "Facções" com "Guarda da Vila: te
+   respeitam". `faction add guarda_da_vila -40`: "desconfiam de você".
+4. `/oldstories world event feira true`, `/oldstories world region prototipo ameacada`, `/oldstories world`:
+   mostra os dois; reiniciar o servidor e conferir que continuam.
+5. NPC com lugar: pôr `posicao: {x: ..., y: ..., z: ..., olhar: 90}` (coordenada de onde você está, F3) num NPC
+   de `historia/prototipo/npcs/` que ainda não está no mundo, `python -m historia compilar --instalar` e `/reload`:
+   ele aparece ali em até 2 s. Com `visivel_quando: [evento feira]` (e um `eventos/feira.yaml`), ligar e
+   desligar a feira faz ele aparecer e sumir. Tirar a `posicao` e `/reload`: some.
+
+Próximo: Q3 (seção 9).

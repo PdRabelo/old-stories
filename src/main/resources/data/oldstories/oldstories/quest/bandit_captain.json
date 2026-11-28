@@ -1,15 +1,32 @@
 {
   "name": "O capitão saqueador",
   "description": "Com as provas em mãos, Aldric quer o fim do acampamento. Derrote o capitão dos saqueadores. Cuidado: quando ele erguer o machado, saia do círculo.",
-  "requires": { "level": 3, "quests": ["oldstories:stolen_goods"] },
+  "requires": {
+    "level": 3,
+    "quests": [
+      "oldstories:stolen_goods"
+    ]
+  },
   "objectives": [
-    { "type": "kill", "mob": "oldstories:bandit_captain", "count": 1 }
+    {
+      "type": "kill",
+      "mob": "oldstories:bandit_captain",
+      "count": 1
+    }
   ],
   "turn_in": "oldstories:guard_captain",
+  "giver": "oldstories:guard_captain",
   "rewards": {
     "xp": 200,
     "coins": 60,
-    "items": [ { "item": "minecraft:golden_apple", "count": 1 } ],
-    "flags": ["camp_cleared"]
+    "items": [
+      {
+        "item": "minecraft:golden_apple",
+        "count": 1
+      }
+    ],
+    "flags": [
+      "marco:camp_cleared"
+    ]
   }
 }

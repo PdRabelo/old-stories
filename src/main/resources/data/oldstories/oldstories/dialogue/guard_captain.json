@@ -1,6 +1,96 @@
 {
-  "start": "greeting",
+  "start": "saudacao",
   "entry_points": [
+    {
+      "node": "bandit_captain.entrega",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:bandit_captain",
+          "state": "ready"
+        }
+      ]
+    },
+    {
+      "node": "stolen_goods.entrega",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:stolen_goods",
+          "state": "ready"
+        }
+      ]
+    },
+    {
+      "node": "road_threat.entrega",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:road_threat",
+          "state": "ready"
+        }
+      ]
+    },
+    {
+      "node": "bandit_captain.lembrete",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:bandit_captain",
+          "state": "active"
+        }
+      ]
+    },
+    {
+      "node": "stolen_goods.lembrete",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:stolen_goods",
+          "state": "active"
+        }
+      ]
+    },
+    {
+      "node": "road_threat.lembrete",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:road_threat",
+          "state": "active"
+        }
+      ]
+    },
+    {
+      "node": "bandit_captain.oferta",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:bandit_captain",
+          "state": "not_started"
+        },
+        {
+          "type": "quest_state",
+          "quest": "oldstories:stolen_goods",
+          "state": "completed"
+        }
+      ]
+    },
+    {
+      "node": "stolen_goods.oferta",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:stolen_goods",
+          "state": "not_started"
+        },
+        {
+          "type": "quest_state",
+          "quest": "oldstories:road_threat",
+          "state": "completed"
+        }
+      ]
+    },
     {
       "node": "hub",
       "conditions": [
@@ -10,107 +100,230 @@
           "state": "completed"
         }
       ]
-    },
-    {
-      "node": "captain_report",
-      "conditions": [
-        {
-          "type": "quest_state",
-          "quest": "oldstories:bandit_captain",
-          "state": "ready"
-        }
-      ]
-    },
-    {
-      "node": "captain_reminder",
-      "conditions": [
-        {
-          "type": "quest_state",
-          "quest": "oldstories:bandit_captain",
-          "state": "active"
-        }
-      ]
-    },
-    {
-      "node": "captain_offer",
-      "conditions": [
-        {
-          "type": "quest_state",
-          "quest": "oldstories:stolen_goods",
-          "state": "completed"
-        }
-      ]
-    },
-    {
-      "node": "goods_report",
-      "conditions": [
-        {
-          "type": "quest_state",
-          "quest": "oldstories:stolen_goods",
-          "state": "ready"
-        }
-      ]
-    },
-    {
-      "node": "goods_reminder",
-      "conditions": [
-        {
-          "type": "quest_state",
-          "quest": "oldstories:stolen_goods",
-          "state": "active"
-        }
-      ]
-    },
-    {
-      "node": "goods_offer",
-      "conditions": [
-        {
-          "type": "quest_state",
-          "quest": "oldstories:road_threat",
-          "state": "completed"
-        }
-      ]
-    },
-    {
-      "node": "threat_report",
-      "conditions": [
-        {
-          "type": "quest_state",
-          "quest": "oldstories:road_threat",
-          "state": "ready"
-        }
-      ]
-    },
-    {
-      "node": "threat_reminder",
-      "conditions": [
-        {
-          "type": "quest_state",
-          "quest": "oldstories:road_threat",
-          "state": "active"
-        }
-      ]
     }
   ],
   "nodes": {
-    "greeting": {
+    "saudacao": {
       "text": "Alto lá, %player%. Não é todo dia que um rosto novo passa por esta vila. Se veio procurar encrenca, a estrada já tem o bastante.",
       "options": [
         {
           "text": "Que tipo de encrenca?",
-          "next": "bandits"
+          "next": "road_threat.oferta"
         },
         {
           "text": "Só estou de passagem."
         }
       ]
     },
-    "bandits": {
+    "hub": {
+      "text": "%player%! Bom te ver. Desde que o capitão caiu, as carroças voltaram a passar. Em que posso ajudar?",
+      "options": [
+        {
+          "text": "Como está a vila?",
+          "next": "vila"
+        },
+        {
+          "text": "Precisa de mais alguma ajuda?",
+          "next": "mais_trabalho"
+        },
+        {
+          "text": "Só passei para ver como estão as coisas."
+        }
+      ]
+    },
+    "vila": {
+      "text": "Mais calma. Os mercadores estão voltando e a Lysa jura que vai baixar os preços. Eu duvido. Mas ainda ouço histórias estranhas sobre as minas do norte.",
+      "options": [
+        {
+          "text": "Que histórias?",
+          "next": "minas"
+        },
+        {
+          "text": "Bom saber."
+        }
+      ]
+    },
+    "minas": {
+      "text": "Gritos à noite, mineiros que não voltam. Pode ser só conversa de taverna. Se eu souber de algo concreto, você será o primeiro a saber.",
+      "options": [
+        {
+          "text": "Fico de olho."
+        }
+      ]
+    },
+    "mais_trabalho": {
+      "text": "Por enquanto, não. Mas não suma: uma vila como esta nunca fica muito tempo sem problemas.",
+      "options": [
+        {
+          "text": "Entendido."
+        }
+      ]
+    },
+    "bandit_captain.aceito": {
+      "text": "Que os deuses guiem seus feitiços. Volte com a notícia da queda dele.",
+      "options": [
+        {
+          "text": "Voltarei."
+        }
+      ]
+    },
+    "bandit_captain.nao_pronto": {
+      "text": "Sábia decisão. Volte quando tiver mais experiência (nível 3, pelo menos). O capitão não vai a lugar nenhum.",
+      "options": [
+        {
+          "text": "Até logo."
+        }
+      ]
+    },
+    "bandit_captain.oferta": {
+      "text": "Agora falta cortar o mal pela raiz: o capitão deles. Ele derruba um homem com um golpe só. Se ele erguer o machado, saia do círculo.",
+      "options": [
+        {
+          "text": "Eu cuido do capitão.",
+          "conditions": [
+            {
+              "type": "quest_available",
+              "quest": "oldstories:bandit_captain"
+            }
+          ],
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "oldstories:bandit_captain"
+            }
+          ],
+          "next": "bandit_captain.aceito"
+        },
+        {
+          "text": "Preciso ficar mais forte primeiro.",
+          "next": "bandit_captain.nao_pronto",
+          "conditions": [
+            {
+              "type": "quest_state",
+              "quest": "oldstories:bandit_captain",
+              "state": "not_started"
+            },
+            {
+              "type": "level_below",
+              "level": 3
+            }
+          ]
+        }
+      ]
+    },
+    "bandit_captain.entregue": {
+      "text": "A estrada está mais segura graças a você, %player%. A guarda não esquece quem ajuda esta vila. Se precisar de algo, é só me procurar.",
+      "options": [
+        {
+          "text": "Às ordens, capitão."
+        }
+      ]
+    },
+    "bandit_captain.entrega": {
+      "text": "Então é verdade o que dizem na taverna! O capitão caiu. A estrada é nossa de novo.",
+      "options": [
+        {
+          "text": "Ele não vai mais incomodar ninguém.",
+          "conditions": [
+            {
+              "type": "quest_state",
+              "quest": "oldstories:bandit_captain",
+              "state": "ready"
+            }
+          ],
+          "actions": [
+            {
+              "type": "complete_quest",
+              "quest": "oldstories:bandit_captain"
+            }
+          ],
+          "next": "bandit_captain.entregue"
+        }
+      ]
+    },
+    "bandit_captain.lembrete": {
+      "text": "O capitão ainda respira, %player%. O acampamento fica a leste.",
+      "options": [
+        {
+          "text": "Estou a caminho."
+        }
+      ]
+    },
+    "stolen_goods.aceito": {
+      "text": "Três peças de couro bastam. E fale com a Lysa: ninguém conhece mercadoria melhor que ela.",
+      "options": [
+        {
+          "text": "Entendido."
+        }
+      ]
+    },
+    "stolen_goods.oferta": {
+      "text": "Couro de carroças roubadas, aposto. Se eu tiver provas, posso pedir reforços à capital. Traga um pouco desse couro e pergunte à Lysa, a mercadora, de onde ele veio.",
+      "options": [
+        {
+          "text": "Vou investigar.",
+          "conditions": [
+            {
+              "type": "quest_available",
+              "quest": "oldstories:stolen_goods"
+            }
+          ],
+          "actions": [
+            {
+              "type": "start_quest",
+              "quest": "oldstories:stolen_goods"
+            }
+          ],
+          "next": "stolen_goods.aceito"
+        },
+        {
+          "text": "Agora não."
+        }
+      ]
+    },
+    "stolen_goods.entrega": {
+      "text": "Isso é couro da guilda dos curtidores, com a marca e tudo. E a Lysa confirmou? Então é prova suficiente.",
+      "options": [
+        {
+          "text": "Aqui está.",
+          "conditions": [
+            {
+              "type": "quest_state",
+              "quest": "oldstories:stolen_goods",
+              "state": "ready"
+            }
+          ],
+          "actions": [
+            {
+              "type": "complete_quest",
+              "quest": "oldstories:stolen_goods"
+            }
+          ],
+          "next": "bandit_captain.oferta"
+        }
+      ]
+    },
+    "stolen_goods.lembrete": {
+      "text": "Conseguiu o couro? Não esqueça de falar com a Lysa.",
+      "options": [
+        {
+          "text": "Ainda não."
+        }
+      ]
+    },
+    "road_threat.aceito": {
+      "text": "Coragem não lhe falta. Derrube alguns deles, inclusive os arqueiros, e volte aqui. Leve este pão para a estrada.",
+      "options": [
+        {
+          "text": "Pode deixar."
+        }
+      ]
+    },
+    "road_threat.oferta": {
       "text": "Saqueadores. Montaram acampamento a leste e atacam quem passa. Meus homens mal dão conta das muralhas.",
       "options": [
         {
           "text": "Posso ajudar com isso.",
-          "next": "threat_accepted",
           "conditions": [
             {
               "type": "quest_available",
@@ -127,35 +340,28 @@
               "item": "minecraft:bread",
               "count": 3
             }
-          ]
+          ],
+          "next": "road_threat.aceito"
         },
         {
           "text": "Vou ficar longe deles."
         }
       ]
     },
-    "threat_accepted": {
-      "text": "Coragem não lhe falta. Derrube alguns deles, inclusive os arqueiros, e volte aqui. Leve este pão para a estrada.",
+    "road_threat.entregue": {
+      "text": "Tome, você mereceu. Mas tem algo que me incomoda: esses saqueadores carregam couro demais para gente que vive no mato.",
       "options": [
         {
-          "text": "Pode deixar."
+          "text": "Do que você está falando?",
+          "next": "stolen_goods.oferta"
         }
       ]
     },
-    "threat_reminder": {
-      "text": "Os saqueadores continuam lá, %player%. Quatro dos brutos e dois arqueiros, e já ajuda muito.",
-      "options": [
-        {
-          "text": "Estou cuidando disso."
-        }
-      ]
-    },
-    "threat_report": {
+    "road_threat.entrega": {
       "text": "Então você voltou inteiro! Os mercadores já falam de menos ataques na estrada.",
       "options": [
         {
           "text": "Eles não vão incomodar tão cedo.",
-          "next": "threat_done",
           "conditions": [
             {
               "type": "quest_state",
@@ -168,212 +374,16 @@
               "type": "complete_quest",
               "quest": "oldstories:road_threat"
             }
-          ]
-        }
-      ]
-    },
-    "threat_done": {
-      "text": "Tome, você mereceu. Mas tem algo que me incomoda: esses saqueadores carregam couro demais para gente que vive no mato.",
-      "options": [
-        {
-          "text": "Do que você está falando?",
-          "next": "goods_offer"
-        }
-      ]
-    },
-    "goods_offer": {
-      "text": "Couro de carroças roubadas, aposto. Se eu tiver provas, posso pedir reforços à capital. Traga um pouco desse couro e pergunte à Lysa, a mercadora, de onde ele veio.",
-      "options": [
-        {
-          "text": "Vou investigar.",
-          "next": "goods_accepted",
-          "conditions": [
-            {
-              "type": "quest_available",
-              "quest": "oldstories:stolen_goods"
-            }
           ],
-          "actions": [
-            {
-              "type": "start_quest",
-              "quest": "oldstories:stolen_goods"
-            }
-          ]
-        },
-        {
-          "text": "Agora não."
+          "next": "road_threat.entregue"
         }
       ]
     },
-    "goods_accepted": {
-      "text": "Três peças de couro bastam. E fale com a Lysa: ninguém conhece mercadoria melhor que ela.",
+    "road_threat.lembrete": {
+      "text": "Os saqueadores continuam lá, %player%. Quatro dos brutos e dois arqueiros, e já ajuda muito.",
       "options": [
         {
-          "text": "Entendido."
-        }
-      ]
-    },
-    "goods_reminder": {
-      "text": "Conseguiu o couro? Não esqueça de falar com a Lysa.",
-      "options": [
-        {
-          "text": "Ainda não."
-        }
-      ]
-    },
-    "goods_report": {
-      "text": "Isso é couro da guilda dos curtidores, com a marca e tudo. E a Lysa confirmou? Então é prova suficiente.",
-      "options": [
-        {
-          "text": "Aqui está.",
-          "next": "captain_offer",
-          "conditions": [
-            {
-              "type": "quest_state",
-              "quest": "oldstories:stolen_goods",
-              "state": "ready"
-            }
-          ],
-          "actions": [
-            {
-              "type": "complete_quest",
-              "quest": "oldstories:stolen_goods"
-            }
-          ]
-        }
-      ]
-    },
-    "captain_offer": {
-      "text": "Agora falta cortar o mal pela raiz: o capitão deles. Ele derruba um homem com um golpe só. Se ele erguer o machado, saia do círculo.",
-      "options": [
-        {
-          "text": "Eu cuido do capitão.",
-          "next": "captain_accepted",
-          "conditions": [
-            {
-              "type": "quest_available",
-              "quest": "oldstories:bandit_captain"
-            }
-          ],
-          "actions": [
-            {
-              "type": "start_quest",
-              "quest": "oldstories:bandit_captain"
-            }
-          ]
-        },
-        {
-          "text": "Preciso ficar mais forte primeiro.",
-          "next": "captain_not_ready",
-          "conditions": [
-            {
-              "type": "quest_state",
-              "quest": "oldstories:bandit_captain",
-              "state": "not_started"
-            },
-            {
-              "type": "level_below",
-              "level": 3
-            }
-          ]
-        }
-      ]
-    },
-    "captain_not_ready": {
-      "text": "Sábia decisão. Volte quando tiver mais experiência (nível 3, pelo menos). O capitão não vai a lugar nenhum.",
-      "options": [
-        {
-          "text": "Até logo."
-        }
-      ]
-    },
-    "captain_accepted": {
-      "text": "Que os deuses guiem seus feitiços. Volte com a notícia da queda dele.",
-      "options": [
-        {
-          "text": "Voltarei."
-        }
-      ]
-    },
-    "captain_reminder": {
-      "text": "O capitão ainda respira, %player%. O acampamento fica a leste.",
-      "options": [
-        {
-          "text": "Estou a caminho."
-        }
-      ]
-    },
-    "captain_report": {
-      "text": "Então é verdade o que dizem na taverna! O capitão caiu. A estrada é nossa de novo.",
-      "options": [
-        {
-          "text": "Ele não vai mais incomodar ninguém.",
-          "next": "reward",
-          "conditions": [
-            {
-              "type": "quest_state",
-              "quest": "oldstories:bandit_captain",
-              "state": "ready"
-            }
-          ],
-          "actions": [
-            {
-              "type": "complete_quest",
-              "quest": "oldstories:bandit_captain"
-            }
-          ]
-        }
-      ]
-    },
-    "reward": {
-      "text": "A estrada está mais segura graças a você, %player%. A guarda não esquece quem ajuda esta vila. Se precisar de algo, é só me procurar.",
-      "options": [
-        {
-          "text": "Às ordens, capitão."
-        }
-      ]
-    },
-    "hub": {
-      "text": "%player%! Bom te ver. Desde que o capitão caiu, as carroças voltaram a passar. Em que posso ajudar?",
-      "options": [
-        {
-          "text": "Como está a vila?",
-          "next": "village"
-        },
-        {
-          "text": "Precisa de mais alguma ajuda?",
-          "next": "more_work"
-        },
-        {
-          "text": "Só passei para ver como estão as coisas."
-        }
-      ]
-    },
-    "village": {
-      "text": "Mais calma. Os mercadores estão voltando e a Lysa jura que vai baixar os preços. Eu duvido. Mas ainda ouço histórias estranhas sobre as minas do norte.",
-      "options": [
-        {
-          "text": "Que histórias?",
-          "next": "mines"
-        },
-        {
-          "text": "Bom saber."
-        }
-      ]
-    },
-    "mines": {
-      "text": "Gritos à noite, mineiros que não voltam. Pode ser só conversa de taverna. Se eu souber de algo concreto, você será o primeiro a saber.",
-      "options": [
-        {
-          "text": "Fico de olho."
-        }
-      ]
-    },
-    "more_work": {
-      "text": "Por enquanto, não. Mas não suma: uma vila como esta nunca fica muito tempo sem problemas.",
-      "options": [
-        {
-          "text": "Entendido."
+          "text": "Estou cuidando disso."
         }
       ]
     }

@@ -10,10 +10,12 @@ public final class ClientQuestLog {
 
     private static List<SyncQuestLogPayload.Entry> active = List.of();
     private static List<String> completed = List.of();
+    private static List<String> factions = List.of();
 
     public static void update(SyncQuestLogPayload payload) {
         active = List.copyOf(payload.active());
         completed = List.copyOf(payload.completed());
+        factions = List.copyOf(payload.factions());
     }
 
     public static List<SyncQuestLogPayload.Entry> active() {
@@ -24,8 +26,14 @@ public final class ClientQuestLog {
         return completed;
     }
 
+    /** Facções conhecidas, já em palavras. */
+    public static List<String> factions() {
+        return factions;
+    }
+
     public static void reset() {
         active = List.of();
         completed = List.of();
+        factions = List.of();
     }
 }

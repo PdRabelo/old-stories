@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import condicoes as C
 from .carregar import Historia, No, Quest
+from .catalogo import Catalogo
 
 NS = "oldstories"
 
@@ -37,9 +38,10 @@ class Compilado:
 
 
 class _Gerador:
-    def __init__(self, h: Historia, out: Compilado):
+    def __init__(self, h: Historia, out: Compilado, cat: Catalogo | None = None):
         self.h = h
         self.out = out
+        self.cat = cat
         self.onde = ""
 
     # ----- condições
@@ -174,7 +176,7 @@ class _Gerador:
             if o.tipo == "matar":
                 objs.append({"type": "kill", "mob": o.alvo, "count": o.x})
             elif o.tipo == "coletar":
-                d = {"type": "collect", "item": o.item, "count": o.x}
+                d = {"type": "collect", "item": o.alvo, "count": o.x}     # o mod conta pelo id do item
                 if not o.consumir:
                     d["consume"] = False
                 objs.append(d)
@@ -182,10 +184,16 @@ class _Gerador:
                 objs.append({"type": "talk", "npc": rid(o.alvo)})
             elif o.tipo == "chegar":
                 self.q2("objetivo reach")
-                objs.append({"type": "reach", "place": o.alvo})
+                d = {"type": "reach", "place": o.alvo}
+                vit = (self.h.regioes.get(q.regiao) or {}).get("vitrine")
+                lugar = self.cat.lugar_no_mundo(vit, o.alvo) if (self.cat and vit) else None
+                if lugar is None:
+                    raise ValueError(f"quest:{q.id}: o lugar {o.alvo} não tem coordenada na mesa")
+                d.update(label=lugar["label"], x=lugar["x"], z=lugar["z"], radius=lugar["radius"])
+                objs.append(d)
             elif o.tipo == "entregar":
                 self.q2("objetivo deliver")
-                objs.append({"type": "deliver", "item": o.item, "count": o.x, "npc": rid(o.para or "")})
+                objs.append({"type": "deliver", "item": o.alvo, "count": o.x, "npc": rid(o.para or "")})
         j["objectives"] = objs
         if q.entrega:
             j["turn_in"] = rid(q.entrega)
@@ -341,10 +349,19 @@ class _Gerador:
         if npc.visivel_quando:
             self.q2("NPC com visible_when")
             j["visible_when"] = self.conds(npc.visivel_quando)
+        if npc.posicao:
+            self.q2("NPC com posição (position)")
+            p = npc.posicao
+            j["position"] = {"x": p["x"], "y": p["y"], "z": p["z"], "yaw": p["olhar"], "dimension": p["dimensao"]}
         if npc.aposentado:
             self.q2("NPC aposentado (retired)")
             j["retired"] = True
         return j
+
+    def faccao(self, fid: str) -> dict:
+        f = self.h.faccoes.get(fid) or {}
+        faixas = f.get("faixas") or {}
+        return {"name": str(f.get("nome") or fid), "bands": {str(int(k)): str(v) for k, v in faixas.items()}}
 
 
 def _nivel_minimo(q: Quest) -> int:
@@ -393,15 +410,18 @@ def profundidades(h: Historia) -> dict:
     return {qid: prof(qid) for qid in h.quests}
 
 
-def compilar(h: Historia) -> Compilado:
+def compilar(h: Historia, cat: Catalogo | None = None) -> Compilado:
+    """`cat` (o catálogo do mod e da mesa) é preciso para resolver lugares de objetivos 'chegar'."""
     out = Compilado()
-    g = _Gerador(h, out)
+    g = _Gerador(h, out, cat)
     prof = profundidades(h)
     for qid in sorted(h.quests):
         out.arquivos[f"quest/{qid}.json"] = g.quest(h.quests[qid])
     for nid in sorted(h.npcs):
         out.arquivos[f"npc/{nid}.json"] = g.npc(nid)
         out.arquivos[f"dialogue/{nid}.json"] = g.dialogo(nid, prof)
+    for fid in sorted(h.faccoes):
+        out.arquivos[f"faction/{fid}.json"] = g.faccao(fid)
     return out
 
 

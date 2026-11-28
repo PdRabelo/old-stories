@@ -55,10 +55,10 @@ public final class NpcCommands {
                 .then(Commands.literal("list")
                         .executes(ctx -> listFlags(ctx.getSource())))
                 .then(Commands.literal("set")
-                        .then(Commands.argument("flag", StringArgumentType.word())
+                        .then(Commands.argument("flag", StringArgumentType.greedyString())
                                 .executes(ctx -> setFlag(ctx.getSource(), StringArgumentType.getString(ctx, "flag"), true))))
                 .then(Commands.literal("clear")
-                        .then(Commands.argument("flag", StringArgumentType.word())
+                        .then(Commands.argument("flag", StringArgumentType.greedyString())
                                 .executes(ctx -> setFlag(ctx.getSource(), StringArgumentType.getString(ctx, "flag"), false))));
     }
 
@@ -109,7 +109,8 @@ public final class NpcCommands {
         return flags.all().size();
     }
 
-    private static int setFlag(CommandSourceStack source, String flag, boolean value) throws CommandSyntaxException {
+    private static int setFlag(CommandSourceStack source, String rawFlag, boolean value) throws CommandSyntaxException {
+        String flag = PlayerFlags.normalize(rawFlag);   // "x" vira "marco:x", como a história escreve
         PlayerFlags flags = source.getPlayerOrException().getData(ModAttachments.PLAYER_FLAGS);
         if (value) {
             flags.set(flag);

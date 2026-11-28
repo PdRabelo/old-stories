@@ -22,6 +22,10 @@ import net.minecraft.world.item.Item;
  *   { "type": "collect", "item": "minecraft:leather", "count": 3 }          (tira os itens ao entregar)
  *   { "type": "collect", "item": "minecraft:leather", "count": 3, "consume": false }
  *   { "type": "talk", "npc": "oldstories:merchant" }                        (conta ao abrir a conversa)
+ *   { "type": "reach", "place": "lugar:acampamento", "label": "Acampamento", "x": 10, "z": -40, "radius": 16 }
+ *       (chegar perto: círculo no plano; "dimension" opcional, padrão a dimensão principal)
+ *   { "type": "deliver", "item": "minecraft:leather", "count": 3, "npc": "oldstories:merchant" }
+ *       (entregar: os itens saem do inventário ao abrir a conversa com o NPC)
  */
 public final class QuestObjectives {
     private QuestObjectives() {}
@@ -119,10 +123,88 @@ public final class QuestObjectives {
         }
     }
 
+    public record Reach(String place, String name, ResourceLocation dimension, double x, double z, double radius)
+            implements QuestObjective {
+        static final MapCodec<Reach> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.optionalFieldOf("place", "").forGetter(Reach::place),
+                Codec.STRING.optionalFieldOf("label", "").forGetter(Reach::name),
+                ResourceLocation.CODEC.optionalFieldOf("dimension", ResourceLocation.withDefaultNamespace("overworld"))
+                        .forGetter(Reach::dimension),
+                Codec.DOUBLE.fieldOf("x").forGetter(Reach::x),
+                Codec.DOUBLE.fieldOf("z").forGetter(Reach::z),
+                Codec.doubleRange(1, 10_000).optionalFieldOf("radius", 16.0).forGetter(Reach::radius)
+        ).apply(instance, Reach::new));
+
+        @Override
+        public String type() {
+            return "reach";
+        }
+
+        @Override
+        public int required() {
+            return 1;
+        }
+
+        @Override
+        public Component label() {
+            return Component.translatable("quest.oldstories.objective.reach", name.isEmpty() ? place : name);
+        }
+
+        @Override
+        public boolean countsPosition(ServerPlayer player) {
+            if (!player.level().dimension().location().equals(dimension)) {
+                return false;
+            }
+            double dx = player.getX() - x;
+            double dz = player.getZ() - z;
+            return dx * dx + dz * dz <= radius * radius;
+        }
+    }
+
+    public record Deliver(Item item, int count, ResourceLocation npc) implements QuestObjective {
+        static final MapCodec<Deliver> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(Deliver::item),
+                Codec.intRange(1, 10_000).optionalFieldOf("count", 1).forGetter(Deliver::count),
+                ResourceLocation.CODEC.fieldOf("npc").forGetter(Deliver::npc)
+        ).apply(instance, Deliver::new));
+
+        @Override
+        public String type() {
+            return "deliver";
+        }
+
+        @Override
+        public int required() {
+            return count;
+        }
+
+        @Override
+        public Component label() {
+            return Component.translatable("quest.oldstories.objective.deliver", item.getDescription(),
+                    NpcDefinition.displayName(npc));
+        }
+
+        @Override
+        public boolean deliversTo(ResourceLocation npcId) {
+            return npc.equals(npcId);
+        }
+
+        @Override
+        public boolean tryDeliver(ServerPlayer player) {
+            if (MainInventory.count(player.getInventory(), item) < count) {
+                return false;
+            }
+            MainInventory.remove(player.getInventory(), item, count);
+            return true;
+        }
+    }
+
     static {
         REGISTRY.register("kill", Kill.CODEC);
         REGISTRY.register("collect", Collect.CODEC);
         REGISTRY.register("talk", Talk.CODEC);
+        REGISTRY.register("reach", Reach.CODEC);
+        REGISTRY.register("deliver", Deliver.CODEC);
     }
 
     public static final Codec<QuestObjective> CODEC = REGISTRY.codec();

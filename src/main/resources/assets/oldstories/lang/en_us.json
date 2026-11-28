@@ -252,5 +252,16 @@
   "subtitles.oldstories.fx.iron_harvest": "Pick on iron",
   "subtitles.oldstories.fx.veil_druse_harvest": "Veil crystal breaks",
   "block.oldstories.bar_stool": "Bar stool",
-  "block.oldstories.scarecrow": "Scarecrow"
+  "block.oldstories.scarecrow": "Scarecrow",
+  "quest.oldstories.objective.reach": "Go to %s",
+  "quest.oldstories.objective.deliver": "Deliver %s to %s",
+  "screen.oldstories.journal.factions": "Factions",
+  "command.oldstories.world.show": "Events: %s | Regions: %s",
+  "command.oldstories.world.event_on": "Event %s on",
+  "command.oldstories.world.event_off": "Event %s off",
+  "command.oldstories.world.region": "Region %s is now %s",
+  "command.oldstories.world.bad_state": "Unknown state: %s (prospera, inquieta, ameacada, sitiada, corrompida)",
+  "command.oldstories.faction.list": "Factions: %s",
+  "command.oldstories.faction.changed": "Faction %s: %s",
+  "command.oldstories.faction.forgotten": "Faction %s forgotten"
 }

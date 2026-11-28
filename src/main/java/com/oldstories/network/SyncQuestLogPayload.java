@@ -14,9 +14,11 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Servidor → cliente: o registro de quests já pronto para mostrar (HUD e diário).
- * Os textos vêm montados do servidor; o cliente não conhece os JSONs de quest.
+ * Os textos vêm montados do servidor; o cliente não conhece os JSONs de quest. {@code factions}: uma linha por
+ * facção conhecida, já em palavras ("Guarda da Capital: te respeitam"), nunca o número.
  */
-public record SyncQuestLogPayload(List<Entry> active, List<String> completed) implements CustomPacketPayload {
+public record SyncQuestLogPayload(List<Entry> active, List<String> completed, List<String> factions)
+        implements CustomPacketPayload {
 
     private static final int MAX_QUESTS = 64;
     private static final int MAX_OBJECTIVES = 16;
@@ -60,6 +62,11 @@ public record SyncQuestLogPayload(List<Entry> active, List<String> completed) im
         for (int i = 0; i < done; i++) {
             buf.writeUtf(completed.get(i));
         }
+        int known = Math.min(factions.size(), MAX_QUESTS);
+        buf.writeVarInt(known);
+        for (int i = 0; i < known; i++) {
+            buf.writeUtf(factions.get(i));
+        }
     }
 
     private static SyncQuestLogPayload read(RegistryFriendlyByteBuf buf) {
@@ -84,7 +91,12 @@ public record SyncQuestLogPayload(List<Entry> active, List<String> completed) im
         for (int i = 0; i < done; i++) {
             completed.add(buf.readUtf());
         }
-        return new SyncQuestLogPayload(active, completed);
+        int known = Math.min(buf.readVarInt(), MAX_QUESTS);
+        List<String> factions = new ArrayList<>(known);
+        for (int i = 0; i < known; i++) {
+            factions.add(buf.readUtf());
+        }
+        return new SyncQuestLogPayload(active, completed, factions);
     }
 
     @Override

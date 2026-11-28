@@ -1,5 +1,7 @@
 package com.oldstories.dialogue;
 
+import java.util.List;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -8,8 +10,12 @@ import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.quest.QuestManager;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.story.Factions;
+import com.oldstories.story.RegionState;
+import com.oldstories.story.WorldFacts;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 
@@ -27,12 +33,24 @@ import net.minecraft.util.StringRepresentable;
  *       cumpridos, falta entregar), completed
  *   { "type": "quest_available", "quest": "oldstories:road_threat" }
  *       não começou e cumpre os requisitos (nível e quests anteriores)
+ *
+ * Do modelo de história (HISTORIA_MODELO.md seção 8):
+ *   { "type": "not", "conditions": [ ... ] }       nem todas valem
+ *   { "type": "any_of", "conditions": [ ... ] }    pelo menos uma vale
+ *   { "type": "all_of", "conditions": [ ... ] }    todas valem
+ *   { "type": "faction_at_least", "faction": "guarda", "value": 20 }
+ *   { "type": "faction_below", "faction": "guarda", "value": 0 }
+ *   { "type": "global_event", "event": "feira" }                       fato global (WorldFacts)
+ *   { "type": "region_state", "region": "campina", "op": ">=", "state": "ameacada" }
  */
 public final class DialogueConditions {
     private DialogueConditions() {}
 
     public static final TypedRegistry<DialogueCondition> REGISTRY =
             new TypedRegistry<>("Condição de diálogo", DialogueCondition::type);
+
+    /** Para condições que contêm condições (not, any_of, all_of). */
+    private static final Codec<DialogueCondition> NESTED = REGISTRY.lazyCodec();
 
     public record LevelAtLeast(int level) implements DialogueCondition {
         static final MapCodec<LevelAtLeast> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -188,6 +206,184 @@ public final class DialogueConditions {
         }
     }
 
+    // --- Combinações ---
+
+    /** Valor de mundo de uma lista (todas valem): null se alguma depende de jogador. */
+    private static Boolean allWorld(List<DialogueCondition> conditions, MinecraftServer server) {
+        boolean all = true;
+        for (DialogueCondition condition : conditions) {
+            Boolean value = condition.testWorld(server);
+            if (value == null) {
+                return null;
+            }
+            all &= value;
+        }
+        return all;
+    }
+
+    public record Not(List<DialogueCondition> conditions) implements DialogueCondition {
+        static final MapCodec<Not> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                NESTED.listOf().fieldOf("conditions").forGetter(Not::conditions)
+        ).apply(instance, Not::new));
+
+        @Override
+        public String type() {
+            return "not";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return !DialogueCondition.all(conditions, player);
+        }
+
+        @Override
+        public Boolean testWorld(MinecraftServer server) {
+            Boolean all = allWorld(conditions, server);
+            return all == null ? null : !all;
+        }
+    }
+
+    public record AllOf(List<DialogueCondition> conditions) implements DialogueCondition {
+        static final MapCodec<AllOf> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                NESTED.listOf().fieldOf("conditions").forGetter(AllOf::conditions)
+        ).apply(instance, AllOf::new));
+
+        @Override
+        public String type() {
+            return "all_of";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return DialogueCondition.all(conditions, player);
+        }
+
+        @Override
+        public Boolean testWorld(MinecraftServer server) {
+            return allWorld(conditions, server);
+        }
+    }
+
+    public record AnyOf(List<DialogueCondition> conditions) implements DialogueCondition {
+        static final MapCodec<AnyOf> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                NESTED.listOf().fieldOf("conditions").forGetter(AnyOf::conditions)
+        ).apply(instance, AnyOf::new));
+
+        @Override
+        public String type() {
+            return "any_of";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            for (DialogueCondition condition : conditions) {
+                if (condition.test(player)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public Boolean testWorld(MinecraftServer server) {
+            boolean any = false;
+            for (DialogueCondition condition : conditions) {
+                Boolean value = condition.testWorld(server);
+                if (value == null) {
+                    return null;
+                }
+                any |= value;
+            }
+            return any;
+        }
+    }
+
+    // --- Facções e fatos globais ---
+
+    public record FactionAtLeast(String faction, int value) implements DialogueCondition {
+        static final MapCodec<FactionAtLeast> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("faction").forGetter(FactionAtLeast::faction),
+                Codec.INT.fieldOf("value").forGetter(FactionAtLeast::value)
+        ).apply(instance, FactionAtLeast::new));
+
+        @Override
+        public String type() {
+            return "faction_at_least";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return Factions.get(player, faction) >= value;
+        }
+    }
+
+    public record FactionBelow(String faction, int value) implements DialogueCondition {
+        static final MapCodec<FactionBelow> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("faction").forGetter(FactionBelow::faction),
+                Codec.INT.fieldOf("value").forGetter(FactionBelow::value)
+        ).apply(instance, FactionBelow::new));
+
+        @Override
+        public String type() {
+            return "faction_below";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return Factions.get(player, faction) < value;
+        }
+    }
+
+    public record GlobalEvent(String event) implements DialogueCondition {
+        static final MapCodec<GlobalEvent> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("event").forGetter(GlobalEvent::event)
+        ).apply(instance, GlobalEvent::new));
+
+        @Override
+        public String type() {
+            return "global_event";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return testWorld(player.server);
+        }
+
+        @Override
+        public Boolean testWorld(MinecraftServer server) {
+            return WorldFacts.get(server).hasEvent(event);
+        }
+    }
+
+    public record RegionStateIs(String region, String op, RegionState state) implements DialogueCondition {
+        static final MapCodec<RegionStateIs> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.STRING.fieldOf("region").forGetter(RegionStateIs::region),
+                Codec.STRING.optionalFieldOf("op", "==").forGetter(RegionStateIs::op),
+                RegionState.CODEC.fieldOf("state").forGetter(RegionStateIs::state)
+        ).apply(instance, RegionStateIs::new));
+
+        @Override
+        public String type() {
+            return "region_state";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return testWorld(player.server);
+        }
+
+        @Override
+        public Boolean testWorld(MinecraftServer server) {
+            int current = WorldFacts.get(server).region(region).ordinal();
+            int target = state.ordinal();
+            return switch (op) {
+                case ">=" -> current >= target;
+                case "<=" -> current <= target;
+                default -> current == target;
+            };
+        }
+    }
+
     static {
         REGISTRY.register("quest_state", QuestState.CODEC);
         REGISTRY.register("quest_available", QuestAvailable.CODEC);
@@ -197,6 +393,13 @@ public final class DialogueConditions {
         REGISTRY.register("class", IsClass.CODEC);
         REGISTRY.register("has_flag", HasFlag.CODEC);
         REGISTRY.register("not_flag", NotFlag.CODEC);
+        REGISTRY.register("not", Not.CODEC);
+        REGISTRY.register("all_of", AllOf.CODEC);
+        REGISTRY.register("any_of", AnyOf.CODEC);
+        REGISTRY.register("faction_at_least", FactionAtLeast.CODEC);
+        REGISTRY.register("faction_below", FactionBelow.CODEC);
+        REGISTRY.register("global_event", GlobalEvent.CODEC);
+        REGISTRY.register("region_state", RegionStateIs.CODEC);
     }
 
     public static final Codec<DialogueCondition> CODEC = REGISTRY.codec();

@@ -14,6 +14,7 @@ import com.oldstories.gameplay.StackSizes;
 import com.oldstories.harvest.HarvestEvents;
 import com.oldstories.magic.MagicEvents;
 import com.oldstories.quest.QuestEvents;
+import com.oldstories.npc.NpcManager;
 import com.oldstories.gameplay.VanillaOverrides;
 import com.oldstories.mob.MobEvents;
 import com.oldstories.network.ModNetwork;
@@ -63,6 +64,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(DamagePipeline.class);
         NeoForge.EVENT_BUS.register(DialogueEvents.class);
         NeoForge.EVENT_BUS.register(QuestEvents.class);
+        NeoForge.EVENT_BUS.register(NpcManager.class);
         NeoForge.EVENT_BUS.register(MagicEvents.class);
         NeoForge.EVENT_BUS.register(StatusVisualEvents.class);
         NeoForge.EVENT_BUS.register(AmbientEvents.class);

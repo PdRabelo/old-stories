@@ -138,9 +138,12 @@ def estados(dados: Dados, extra: list[Dados], classe_inicial="oldstories:mage") 
                     if m.progresso(qid, i) >= o.get("count", 1):
                         continue
                     m2 = m.copia()
-                    if o["type"] in ("collect", "deliver"):
+                    if o["type"] == "collect":
                         m2.ganhar_item(o["item"] if isinstance(o["item"], str) else o["item"]["id"],
                                        o.get("count", 1) - m.progresso(qid, i))
+                    elif o["type"] == "deliver":
+                        m2.ganhar_item(o["item"], o.get("count", 1))
+                        m2.ao_falar(o["npc"])
                     else:
                         m2.s.quests[qid]["obj"][i] = o.get("count", 1)
                         m2._auto(qid)

@@ -1,17 +1,39 @@
 {
   "name": "Mercadoria roubada",
   "description": "Os saqueadores carregam couro de carroças roubadas. Aldric quer provas: traga um pouco desse couro e pergunte à Lysa, a mercadora, de onde ele veio.",
-  "requires": { "quests": ["oldstories:road_threat"] },
+  "requires": {
+    "quests": [
+      "oldstories:road_threat"
+    ]
+  },
   "objectives": [
-    { "type": "collect", "item": "minecraft:leather", "count": 3 },
-    { "type": "talk", "npc": "oldstories:merchant" }
+    {
+      "type": "collect",
+      "item": "minecraft:leather",
+      "count": 3
+    },
+    {
+      "type": "talk",
+      "npc": "oldstories:merchant"
+    }
   ],
   "turn_in": "oldstories:guard_captain",
+  "giver": "oldstories:guard_captain",
   "rewards": {
     "xp": 60,
     "coins": 15,
     "items": [
-      { "item": { "id": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:healing" } } }, "count": 2 }
+      {
+        "item": {
+          "id": "minecraft:potion",
+          "components": {
+            "minecraft:potion_contents": {
+              "potion": "minecraft:healing"
+            }
+          }
+        },
+        "count": 2
+      }
     ]
   }
 }

@@ -1,28 +1,68 @@
 {
-  "start": "greeting",
+  "start": "saudacao",
   "entry_points": [
-    { "node": "stolen_goods", "conditions": [ { "type": "quest_state", "quest": "oldstories:stolen_goods", "state": "active" } ] }
+    {
+      "node": "stolen_goods.falar_merchant",
+      "conditions": [
+        {
+          "type": "quest_state",
+          "quest": "oldstories:stolen_goods",
+          "state": "active"
+        }
+      ]
+    }
   ],
   "nodes": {
-    "greeting": {
+    "saudacao": {
       "text": "Bem-vindo, viajante! Poções, provisões e um bom preço pelo que você trouxer da estrada.",
       "options": [
-        { "text": "Quero ver suas mercadorias.", "actions": [ { "type": "open_shop", "shop": "oldstories:merchant" } ] },
-        { "text": "Alguma novidade na vila?", "next": "rumor" },
-        { "text": "Volto depois." }
-      ]
-    },
-    "stolen_goods": {
-      "text": "O Aldric mandou você? Couro dos saqueadores... deixa eu ver. Essa marca é da guilda dos curtidores da capital. Isso saiu de carroça roubada, sem dúvida. Pode dizer a ele.",
-      "options": [
-        { "text": "Obrigado, Lysa." },
-        { "text": "Quero ver suas mercadorias.", "actions": [ { "type": "open_shop", "shop": "oldstories:merchant" } ] }
+        {
+          "text": "Quero ver suas mercadorias.",
+          "actions": [
+            {
+              "type": "open_shop",
+              "shop": "oldstories:merchant"
+            }
+          ]
+        },
+        {
+          "text": "Alguma novidade na vila?",
+          "next": "rumor"
+        },
+        {
+          "text": "Volto depois."
+        }
       ]
     },
     "rumor": {
       "text": "Dizem que algo grita nas minas do norte à noite... mas quem acredita em histórias de taverna?",
       "options": [
-        { "text": "Interessante.", "actions": [ { "type": "set_flag", "flag": "heard_rumor_mines" } ] }
+        {
+          "text": "Interessante.",
+          "actions": [
+            {
+              "type": "set_flag",
+              "flag": "marco:heard_rumor_mines"
+            }
+          ]
+        }
+      ]
+    },
+    "stolen_goods.falar_merchant": {
+      "text": "O Aldric mandou você? Couro dos saqueadores... deixa eu ver. Essa marca é da guilda dos curtidores da capital. Isso saiu de carroça roubada, sem dúvida. Pode dizer a ele.",
+      "options": [
+        {
+          "text": "Obrigado, Lysa."
+        },
+        {
+          "text": "Quero ver suas mercadorias.",
+          "actions": [
+            {
+              "type": "open_shop",
+              "shop": "oldstories:merchant"
+            }
+          ]
+        }
       ]
     }
   }

@@ -80,8 +80,13 @@ def _cumprir(m: Motor, qid: str):
                 return
             if o["type"] == "kill":
                 m.ao_matar(o["mob"])
-            elif o["type"] in ("collect", "deliver"):
+            elif o["type"] == "collect":
                 m.ganhar_item(o["item"] if isinstance(o["item"], str) else o["item"]["id"])
+            elif o["type"] == "deliver":
+                m.ganhar_item(o["item"], o.get("count", 1))
+                if m.abrir(o["npc"]) is None:
+                    raise FalhaDeRoteiro(f"{qid}: o NPC {o['npc']} que recebe não existe")
+                break
             elif o["type"] == "talk":
                 if m.abrir(o["npc"]) is None:
                     raise FalhaDeRoteiro(f"{qid}: o NPC {o['npc']} do objetivo não existe")

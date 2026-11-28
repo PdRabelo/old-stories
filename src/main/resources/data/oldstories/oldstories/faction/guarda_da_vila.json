@@ -1,0 +1,11 @@
+{
+  "name": "Guarda da Vila",
+  "bands": {
+    "-50": "te querem longe",
+    "-10": "desconfiam de você",
+    "0": "não te conhecem",
+    "10": "te conhecem",
+    "25": "te respeitam",
+    "60": "te consideram um aliado"
+  }
+}

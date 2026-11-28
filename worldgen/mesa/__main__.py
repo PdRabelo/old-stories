@@ -1,5 +1,8 @@
-"""mesa: linha de comando do projeto Mesa. Rodar de dentro de worldgen/:
+"""mesa: linha de comando do projeto Mesa. Rodar de dentro de worldgen/ (ou `mesa <comando>` de qualquer pasta,
+com o mesa.cmd da raiz no PATH):
 
+  python -m mesa run                sobe tudo: página, olho de região e servidor do Minecraft (--cliente,
+                                    --sem-servidor, --sem-navegador, --seco)
   python -m mesa validar            checa os dados da vitrine
   python -m mesa resumo             lugares, construções e ocupantes, com as ligações
   python -m mesa mundo              onde fica o save da vitrine e em que pé ele está
@@ -337,6 +340,13 @@ def _serve(a, v: Vitrine) -> int:
     return 0
 
 
+def _run(a, v: Vitrine) -> int:
+    from .run import rodar
+    from .terreno.pacote import save_da_vitrine
+    save = save_da_vitrine(v)
+    return rodar(a, a.vitrine, save, _servidor_ligado(save))
+
+
 def _marcas(a, v: Vitrine) -> int:
     import numpy as np
     from .terreno.regiao import ALTURA_BASE
@@ -565,6 +575,12 @@ def main(argv=None) -> int:
     sub.add_parser("postos", help="onde os NPCs ficam nas obras do último construir (vitrines/<v>/postos.json)")
     p = sub.add_parser("instalar", help="instala o pacote pendente do último construir (servidor desligado)")
     p.add_argument("--esperar", action="store_true", help="espera o servidor parar")
+    p = sub.add_parser("run", help="sobe tudo: página, olho de região e servidor do Minecraft")
+    p.add_argument("--porta", type=int, default=8766)
+    p.add_argument("--cliente", action="store_true", help="abre também o cliente do Minecraft (runClient)")
+    p.add_argument("--sem-servidor", action="store_true", help="não sobe o servidor do Minecraft")
+    p.add_argument("--sem-navegador", action="store_true", help="não abre as abas no navegador")
+    p.add_argument("--seco", action="store_true", help="só mostra o que faria")
     p = sub.add_parser("serve", help="a mesa (E4): página local para marcar a vitrine")
     p.add_argument("--porta", type=int, default=8766)
     p = sub.add_parser("lote", help="lotes (E4b): ficha do lugar, implantação, posições, folha, etapa")
@@ -604,6 +620,8 @@ def main(argv=None) -> int:
         a.sem_vegetacao = False
         a.sem_marcas = False
         return _terreno(a, v, construir=True)
+    if a.cmd == "run":
+        return _run(a, v)
     if a.cmd == "serve":
         return _serve(a, v)
     if a.cmd == "postos":

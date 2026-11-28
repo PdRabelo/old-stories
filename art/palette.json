@@ -1,0 +1,51 @@
+{
+  "description": "Paleta do Old Stories. Fonte única das cores: sprites, texturas e GUI usam só estas chaves.",
+  "transparent": ".",
+  "ramps": [
+    {"name": "Tinta", "lore": "Contorno de tudo. Nunca preto puro.", "colors": [
+      {"key": "0", "hex": "#1a1420", "name": "Tinta"}]},
+    {"name": "Terra", "lore": "Madeira, couro, cabelo, coisas feitas à mão.", "colors": [
+      {"key": "a", "hex": "#3d2a22", "name": "Raiz"},
+      {"key": "b", "hex": "#5e3f2c", "name": "Couro"},
+      {"key": "c", "hex": "#8a5e3c", "name": "Madeira"},
+      {"key": "d", "hex": "#b5844f", "name": "Palha"}]},
+    {"name": "Pergaminho", "lore": "GUI, papel, diário, linho.", "colors": [
+      {"key": "e", "hex": "#d9bf8c", "name": "Pergaminho velho"},
+      {"key": "f", "hex": "#ecdcb0", "name": "Pergaminho"},
+      {"key": "g", "hex": "#f7eed2", "name": "Linho"}]},
+    {"name": "Ferro", "lore": "Metal, pedra, lobos, armas comuns.", "colors": [
+      {"key": "h", "hex": "#2e3240", "name": "Ferro escuro"},
+      {"key": "i", "hex": "#4c5263", "name": "Ferro"},
+      {"key": "j", "hex": "#737b8c", "name": "Aço"},
+      {"key": "k", "hex": "#a8afbb", "name": "Fio"}]},
+    {"name": "Chama", "lore": "Fogo, ouro, moedas, Igreja da Chama, Liga Mercante.", "colors": [
+      {"key": "l", "hex": "#7a2e1c", "name": "Brasa"},
+      {"key": "m", "hex": "#c0521f", "name": "Chama"},
+      {"key": "n", "hex": "#e8923a", "name": "Ouro velho"},
+      {"key": "o", "hex": "#f6c95c", "name": "Ouro"}]},
+    {"name": "Campo", "lore": "Vegetação, Reino central, Círculo do Ciclo.", "colors": [
+      {"key": "p", "hex": "#26402a", "name": "Mata"},
+      {"key": "q", "hex": "#3f6b35", "name": "Folha"},
+      {"key": "r", "hex": "#6f9a44", "name": "Campo"},
+      {"key": "s", "hex": "#a9c46a", "name": "Broto"}]},
+    {"name": "Véu", "lore": "Cristais do Véu, mana, magia arcana, mar do Arquipélago.", "colors": [
+      {"key": "t", "hex": "#173a4a", "name": "Véu profundo"},
+      {"key": "u", "hex": "#2a6f7f", "name": "Véu"},
+      {"key": "v", "hex": "#4fb0b3", "name": "Cristal"},
+      {"key": "w", "hex": "#9be3d6", "name": "Lume"}]},
+    {"name": "Imutável", "lore": "Porcelana e luz parada, com um fio de Auréola usado pouco.", "colors": [
+      {"key": "x", "hex": "#c9c3d6", "name": "Porcelana sombra"},
+      {"key": "y", "hex": "#ece8f0", "name": "Porcelana"},
+      {"key": "z", "hex": "#fffaf0", "name": "Luz parada"},
+      {"key": "H", "hex": "#ecd48a", "name": "Auréola"}]},
+    {"name": "Mácula", "lore": "O desfazer. Ferida é a única cor acesa.", "colors": [
+      {"key": "A", "hex": "#2b1630", "name": "Abismo"},
+      {"key": "B", "hex": "#4a2147", "name": "Mácula"},
+      {"key": "C", "hex": "#74305e", "name": "Podridão"},
+      {"key": "D", "hex": "#c25a8c", "name": "Ferida"}]},
+    {"name": "Corpo", "lore": "Bile para doença; sangue para vida e dano.", "colors": [
+      {"key": "E", "hex": "#8f8a3a", "name": "Bile"},
+      {"key": "F", "hex": "#a3262e", "name": "Sangue"},
+      {"key": "G", "hex": "#d9554a", "name": "Sangue vivo"}]}
+  ]
+}

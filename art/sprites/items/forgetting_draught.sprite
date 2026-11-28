@@ -1,0 +1,7 @@
+name: Água do esquecimento
+desc: Bebida dos Esquecidos. Apaga uma dor, e um pouco mais.
+tags: Esquecidos, amaldiçoado
+status: concept
+out: item/forgetting_draught.png
+base: potion_life
+map: 1=A 2=B 3=C 4=D

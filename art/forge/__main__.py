@@ -1,0 +1,344 @@
+"""python -m forge <command> ...   (run from the art/ folder)
+
+  build <mob>            builds art/forge/mobs/<mob>.py -> art/forge/out/<mob>/ (files + QA + previews)
+  build <mob> --gif      also writes one GIF per animation
+  build <mob> --install  copies geo/animation/texture (+ mob json) into the mod resources
+  build <mob> --anim <name>   iterating on one animation: QA and previews only for it (qa_anim_<name>.txt);
+                              the files are still all written (and installed with --install)
+  build <mob> --no-previews   skips the PNG/GIF previews (QA and files only)
+  ref <geo> <anim> <png> renders previews of an existing GeckoLib model (e.g. the Blockbench reference)
+"""
+import importlib.util
+import json
+import math
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from . import authoring as AU
+from . import render as R
+from .core import PAL, TINTA, plain, srgb_to_oklab
+
+ART = Path(__file__).resolve().parents[1]
+REPO = ART.parent
+ASSETS = REPO / "src/main/resources/assets/oldstories"
+DATA = REPO / "src/main/resources/data/oldstories/oldstories"
+
+# ---- identity QA thresholds (see docs/FORJA_MOBS_PLANO.md, decision 12, and FORJA_MOBS_V3.md 1.7).
+# All of these are WARNINGS now; the only hard colour rule left is the reserved ramps (core.RESERVED),
+# which is a build error.
+FOOT_DIP = 0.3          # model px an animation may dip into the ground (same as the rest-pose tolerance)
+MEAN_DE = 0.15          # max OKLab distance between the mob's mean colour (lighting removed) and the signature
+VALUE_STD = 55.0        # max std of value over the lit render ("drizzle" meter)
+SAT_RATIO = 0.6         # mean saturation >= this x mean saturation of the primary chain (warning only)
+DOMINANT = 0.15         # a ramp is dominant at 16 px when it covers at least this share
+ACCENT_MAX = 0.25       # share of painted texels the secondary nature (and accents) may cover
+SKY = (255, 0, 255)     # no palette colour (nor any of its lit versions) has green 0
+RAMP_TITLE = {plain(n): n.capitalize() for n in PAL.ramps}
+
+
+def load_mob(name):
+    p = ART / "forge/mobs" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"forge.mobs.{name}", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.build()
+
+
+def min_y(geo, pose, with_bone=False):
+    y, b = R.lowest_point(geo, pose)
+    return (y, b) if with_bone else y
+
+
+def _views(geo, tex, size=(240, 240), views=("front", "3/4 right", "right", "3/4 left", "left", "back")):
+    """Renders the rest pose in the six contact views with no ground and a magenta sky, once with the
+    texture and once with a white one (same alpha) to read the light. -> list of (lit, light, mask)."""
+    white = Image.new("RGBA", tex.size, (255, 255, 255, 255))
+    white.putalpha(tex.convert("RGBA").getchannel("A"))
+    scale = min(R.fit_camera(geo, {}, *R.VIEWS[v], size)[0] for v in views)
+    pts = np.concatenate([P for P, *_ in R.build_triangles(geo, {})])
+    center = tuple((pts.max(0) + pts.min(0)) / 2)
+    out = []
+    for v in views:
+        cam = R.Camera(*R.VIEWS[v], scale, center, size)
+        lit = np.asarray(R.render(geo, tex, {}, cam, bg=SKY, ground=False, ssaa=1), float)
+        light = np.asarray(R.render(geo, white, {}, cam, bg=SKY, ground=False, ssaa=1), float)
+        mask = np.abs(lit - SKY).sum(2) > 0
+        out.append((lit, light[..., 0] / 255.0, mask))
+    return out
+
+
+def _downsample(albedo, mask, height=16):
+    """Box-downsamples the mob (cropped to its bounding box) to `height` px, weighting by coverage:
+    what the eye gets at ~18 blocks. -> colours of the cells at least half covered."""
+    ys, xs = np.nonzero(mask)
+    a, m = albedo[ys.min():ys.max() + 1, xs.min():xs.max() + 1], mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    H, W = m.shape
+    h = height
+    w = max(1, round(W * h / H))
+    out = []
+    for j in range(h):
+        for i in range(w):
+            sl = (slice(j * H // h, max(j * H // h + 1, (j + 1) * H // h)),
+                  slice(i * W // w, max(i * W // w + 1, (i + 1) * W // w)))
+            cov = m[sl]
+            if cov.mean() >= 0.5:
+                out.append(a[sl][cov].mean(0))
+    return np.array(out).reshape(-1, 3)
+
+
+def identity_qa(model, geo, tex):
+    """The nature has to read from the rendered mob, not from the keys used (GDD 9.1)."""
+    if not model.natures:
+        return ["identity: not checked (Model has no nature)"], 0
+    prim, sec = model.natures[0], (model.natures[1] if len(model.natures) > 1 else None)
+    sig_ramp = prim.ramps[0]
+    anchors = [k for k in PAL.chain(sig_ramp) if k != TINTA]
+    sig = srgb_to_oklab(np.array([PAL.rgb(k) for k in anchors], float)).mean(0)
+    allowed = {"tinta"} | set(prim.ramps) | set(prim.accent) | (set(sec.ramps) | set(sec.accent) if sec else set())
+    rep, fails, warns = [], 0, 0
+
+    def check(ok, text, hard=True):
+        """hard -> FAIL; soft -> warning (the mob's concept and the user decide). Since V3 every
+        identity check is soft (the free colour mode made the drizzle/greying meters noisy guides)."""
+        nonlocal fails, warns
+        fails += hard and not ok
+        warns += (not hard) and not ok
+        rep.append(f"identity: {text} " + ("OK" if ok else "<- FAIL" if hard else "<- aviso"))
+
+    views = _views(geo, tex)
+    lit_px = np.concatenate([lit[m] for lit, light, m in views])
+    alb_px = np.concatenate([(lit / np.maximum(light, 1e-3)[..., None])[m] for lit, light, m in views])
+    alb_px = np.clip(alb_px, 0, 255)
+
+    mean = alb_px.mean(0)
+    de = float(np.linalg.norm(srgb_to_oklab(mean) - sig))
+    check(de <= MEAN_DE, f"mean colour {tuple(int(x) for x in mean)} is dE {de:.3f} from the "
+                         f"{RAMP_TITLE[sig_ramp]} signature (max {MEAN_DE})", hard=False)
+
+    pal_keys = list(PAL.hex)
+    pal_lab = srgb_to_oklab(np.array([PAL.rgb(k) for k in pal_keys], float))
+    cells = np.concatenate([_downsample(lit / np.maximum(light, 1e-3)[..., None], m) for lit, light, m in views])
+    near = np.argmin(np.linalg.norm(srgb_to_oklab(cells)[:, None] - pal_lab[None], axis=2), axis=1)
+    share = {}
+    for i in near:
+        r = PAL.ramp_name[pal_keys[i]]
+        share[r] = share.get(r, 0) + 1 / len(near)
+    dom = sorted(((s, r) for r, s in share.items() if s >= DOMINANT), reverse=True)
+    bad = [r for s, r in dom if r not in allowed]
+    check(not bad, "dominant at 16 px: " + ", ".join(f"{RAMP_TITLE[r]} {s:.0%}" for s, r in dom)
+          + (f" (outside the nature: {', '.join(RAMP_TITLE[r] for r in bad)})" if bad else ""), hard=False)
+
+    std = float(lit_px.mean(1).std())
+    check(std <= VALUE_STD, f"value std {std:.1f} (max {VALUE_STD:.0f}; above that it reads as drizzle)", hard=False)
+
+    sat = float((alb_px.max(1) - alb_px.min(1)).mean())
+    # floor from the SIGNATURE chain (palette data, not any existing mob): calibrate thresholds only on
+    # known-good (palette, external reference) and known-bad (old Wendigo), never on the forge's own mobs.
+    ch = np.array([PAL.rgb(k) for k in PAL.chain(sig_ramp)], float)
+    floor = SAT_RATIO * float((ch.max(1) - ch.min(1)).mean())
+    check(sat >= floor, f"saturation {sat:.1f} (min {floor:.1f} = {SAT_RATIO:.0%} of the {RAMP_TITLE[sig_ramp]} chain)",
+          hard=False)
+
+    capped = (set(sec.ramps) | set(sec.accent) if sec else set()) - set(prim.ramps) | set(prim.accent)
+    total = sum(model.ramp_area.values()) or 1
+    acc = sum(model.ramp_area.get(r, 0) for r in capped) / total
+    if capped:
+        check(acc <= ACCENT_MAX, f"accent area {acc:.0%} of the painted texels "
+                                 f"({', '.join(RAMP_TITLE[r] for r in sorted(capped))}; max {ACCENT_MAX:.0%})",
+              hard=False)
+    verdict = f"FAIL ({fails})" if fails else "OK"
+    rep.append(f"identity: {model.nature} -> {verdict}" + (f", {warns} aviso(s) para julgar na prévia" if warns else ""))
+    return rep, fails
+
+
+LIFT_MIN_PX = 1.0       # gait: a swing clearance under this (or under LIFT_MIN_FRAC of the height) drags
+LIFT_MIN_FRAC = 0.04
+
+
+def gait_qa(model, height):
+    """Lines for the declared gaits (stride, lift, stance, the rate the game will use). Warnings only."""
+    rows = getattr(model, "gait_rows", None)
+    if not rows:
+        return []
+    rep = []
+    for r in rows:
+        feet = ", ".join(r["feet"]) if r["feet"] else "nenhum no chão"
+        line = (f"gait {r['anim']}: stride {r['stride']:.2f} blocos/ciclo ({r['source']}"
+                + (f"; medida {r['measured']:.2f}" if r["source"] == "manual" and r["measured"] else "")
+                + f"), ciclo {r['cycle']:.2f}s, pés: {feet}")
+        if r["stance"] is not None:
+            line += f", apoio {r['stance']:.0%}"
+        if r["lift"] is not None:
+            low = max(LIFT_MIN_PX, LIFT_MIN_FRAC * height)
+            ok = r["lift"] >= low
+            line += f", lift {r['lift']:.2f} px " + ("OK" if ok else
+                     f"-> dispensado ({model.waive['gait_lift']})" if "gait_lift" in model.waive else
+                     f"<- aviso pé arrastando (mín {low:.2f} px)")
+        if "enter" in r and r is not rows[0]:
+            line += f", enter {r['enter']} exit {r['exit']} b/tick"
+        rep.append(line)
+    if model.mob_json:
+        for st in model.gait_states(rows):
+            rep.append(f"gait {st['label']}: {st['speed']:.2f} b/s -> {st['gait']} taxa {st['rate']:.2f} "
+                       + ("OK" if st["ok"] else
+                          f"-> dispensado ({model.waive['gait_rate']})" if "gait_rate" in model.waive else
+                          "<- aviso falta marcha: anime mais rápido/lento ou crie outra marcha"))
+    return rep
+
+
+# Caixa de ataque vanilla (Mob.getAttackBoundingBox): a hitbox cresce sqrt(2,04) - 0,6 bloco na horizontal.
+ATTACK_BOX_REACH = math.sqrt(2.04) - 0.6
+
+
+def reach_qa(model):
+    """Golpe sem investida que começa de mais longe do que acerta: o mob arma no ar e erra. O golpe alcança
+    `ATTACK_BOX_REACH + reach` entre as bordas das hitboxes; `max_range` deve ficar dentro disso."""
+    rep = []
+    for atk in (model.mob_json or {}).get("model", {}).get("attacks", []):
+        if atk.get("lunges"):
+            continue
+        reach = ATTACK_BOX_REACH + max(h.get("reach", 0.6) for h in atk["hits"])
+        top = atk.get("max_range", 2.0)
+        rep.append(f"reach {atk.get('anim')}: max_range {top:.2f} vs golpe {reach:.2f} blocos "
+                   + ("OK" if top <= reach else "<- aviso arma fora do alcance: baixe max_range ou aumente reach"))
+    return rep
+
+
+def qa(model, geo, anims, out, tex=None, only_anim=None):
+    """only_anim: só a QA dessa animação (e da pose de repouso), em qa_anim_<nome>.txt; o qa.txt completo fica."""
+    rep = []
+    k = model.k
+    lo, hi = model.bounds()
+    rest_min = min_y(geo, {}) / k
+    pts = np.concatenate([P for P, *_ in R.build_triangles(geo, {})])
+    ext = (pts.max(0) - pts.min(0)) / k
+    rep.append(f"cubes {len(model.cubes)}, bones {len(model.bones)}, texture {model.tex}x{model.tex_h} "
+               f"(UV rows used {model._uv_rows}), k={k} ({k * k} texels per model px)")
+    rep.append(f"rest pose: lowest point y={rest_min:.2f} px " + ("OK" if abs(rest_min) <= 0.3 else "<- feet not on the ground"))
+    rep.append(f"size: {ext[0]:.0f} x {ext[1]:.0f} x {ext[2]:.0f} px (w x h x length) = "
+               f"{ext[0]/16:.2f} x {ext[1]/16:.2f} x {ext[2]/16:.2f} blocks")
+    for name in anims.names():
+        short = name.split(".")[-1]
+        if only_anim and short != only_anim:
+            continue
+        L = anims.length(short)
+        n = max(2, int(L * 20))
+        ys = [min_y(geo, anims.pose(short, L * i / n), True) for i in range(n + 1)]
+        worst, wb = min(ys)
+        at = L * ys.index((worst, wb)) / n
+        worst /= k
+        flag = "OK" if worst >= -FOOT_DIP else f"<- {wb} dips {-worst:.2f} px into the ground at {at:.2f}s"
+        a = anims.anims[name]
+        nkeys = sum(len(c) for b in a["bones"].values() for c in b.values() if isinstance(c, dict))
+        rep.append(f"anim {short}: {L}s loop={a.get('loop', False)} bones={len(a['bones'])} keys={nkeys} lowest={worst:.2f} {flag}")
+    rep += gait_qa(model, ext[1])
+    rep += reach_qa(model)
+    rep += [f"note: {n}" for n in model.notes]
+    if only_anim:
+        (out / f"qa_anim_{only_anim}.txt").write_text(chr(10).join(rep), encoding="utf-8")
+        return rep
+    if tex is not None:
+        a = np.asarray(tex.convert("RGBA"))
+        op = a[..., 3] > 0
+        rep.append(f"colors: {len(np.unique(a[op][:, :3], axis=0))} distinct (mode {model.color}"
+                   + (f", max_colors {model.max_colors}" if model.max_colors else "") + ")")
+        rep += identity_qa(model, geo, tex)[0]
+        rep += [f"authoring {line}" for line in AU.authoring_qa(model, geo, tex)[0]]
+    (out / "qa.txt").write_text("\n".join(rep), encoding="utf-8")
+    return rep
+
+
+def previews(model, geo, tex, anims, out, gif=False, only_anim=None):
+    if not only_anim:
+        R.contact_sheet(geo, tex).save(out / "01_contact.png")
+        AU.previews(model, geo, tex, out)
+        big = tex.resize((tex.width * 8, tex.height * 8), Image.NEAREST)
+        big.save(out / "02_texture_x8.png")
+    for name in anims.names():
+        short = name.split(".")[-1]
+        if only_anim and short != only_anim:
+            continue
+        L = anims.length(short)
+        a = model.anims.get(short)
+        n = 8
+        times = sorted({round(L * i / n, 3) for i in range(n)} | {round(t, 3) for t in (a.cuts if a else []) if t < L})
+        if len(times) > 12:
+            times = [times[int(i * (len(times) - 1) / 11)] for i in range(12)]
+        cam = {"view": (55, 14), "size": (300, 240), "scale": 5.5, "center": (0, 10, -3), **model.preview}
+        # the camera is authored in model px; the exported geometry is k times bigger
+        cam["scale"] = cam["scale"] / model.k
+        cam["center"] = tuple(c * model.k for c in cam["center"])
+        ims = R.anim_frames(geo, tex, anims, short, times, **cam)
+        R.sheet(ims, 4).save(out / f"03_anim_{short}.png")
+        if gif:
+            R.anim_gif(geo, tex, anims, short, out / f"anim_{short}.gif", view=cam["view"], center=cam["center"],
+                       scale=cam["scale"] * 1.1, size=(cam["size"][0] + 20, cam["size"][1] + 20))
+
+
+def install(model, files):
+    copies = [(files["geo"], ASSETS / "geo/entity" / f"{model.id}.geo.json"),
+              (files["anim"], ASSETS / "animations/entity" / f"{model.id}.animation.json"),
+              (files["tex"], ASSETS / "textures/entity" / f"{model.id}.png")]
+    glow = files["tex"].with_name(f"{model.id}_glowmask.png")
+    if glow.exists():
+        copies.append((glow, ASSETS / "textures/entity" / f"{model.id}_glowmask.png"))
+    stone = files["tex"].with_name(f"{model.id}_stone.png")
+    if stone.exists():
+        copies.append((stone, ASSETS / "textures/entity" / f"{model.id}_stone.png"))
+    halo = files["tex"].with_name(f"{model.id}_halo.json")
+    if halo.exists():
+        copies.append((halo, ASSETS / "textures/entity" / f"{model.id}_halo.json"))
+    mob = files["geo"].with_name(f"{model.id}.mob.json")
+    if mob.exists():
+        copies.append((mob, DATA / "mob" / f"{model.id}.json"))
+    for src, dst in copies:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        print("installed", dst.relative_to(REPO))
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return
+    cmd = argv[0]
+    if cmd == "build":
+        name = argv[1]
+        only_anim = argv[argv.index("--anim") + 1] if "--anim" in argv else None
+        model = load_mob(name)
+        if only_anim and only_anim not in model.anims:
+            sys.exit(f"--anim {only_anim}: animação não existe (tem: {', '.join(model.anims)})")
+        out = ART / "forge/out" / name
+        files = model.build(out)
+        geo, tex, anims = R.Geo(files["geo"]), Image.open(files["tex"]), R.Animations(files["anim"])
+        for line in qa(model, geo, anims, out, tex, only_anim):
+            print(line)
+        print("palette keys used:", "".join(sorted(files["used"])), "| glow mask:", files["glow"])
+        if "--no-previews" not in argv:
+            previews(model, geo, tex, anims, out, gif="--gif" in argv, only_anim=only_anim)
+        if "--install" in argv:
+            install(model, files)
+        print("out:", out)
+    elif cmd == "ref":
+        geo, anims, tex = R.Geo(argv[1]), R.Animations(argv[2]), Image.open(argv[3])
+        out = ART / "forge/out/ref"
+        out.mkdir(parents=True, exist_ok=True)
+        R.contact_sheet(geo, tex).save(out / "01_contact.png")
+        for name in anims.names():
+            short = name.split(".")[-1]
+            L = anims.length(short)
+            ims = R.anim_frames(geo, tex, anims, short, [L * i / 8 for i in range(8)], view=(55, 14),
+                                size=(300, 240), scale=5.5, center=(0, 10, -3))
+            R.sheet(ims, 4).save(out / f"03_anim_{short}.png")
+            if "--gif" in argv:
+                R.anim_gif(geo, tex, anims, short, out / f"anim_{short}.gif", view=(55, 14), scale=6, size=(320, 260))
+        print("out:", out)
+    else:
+        print(__doc__)
+
+
+main(sys.argv[1:])

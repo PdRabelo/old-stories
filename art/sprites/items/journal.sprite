@@ -1,0 +1,22 @@
+name: Diário
+desc: O caderno do personagem. Rumores e pistas ficam aqui.
+tags: quest
+status: concept
+out: item/journal.png
+---
+................
+..000000000000..
+..0bccccccccb0..
+..0bc000000cb0..
+..0bc0oooo0cb0..
+..0bc0onno0cb0..
+..0bc0oooo0cb0..
+..0bc000000cb0..
+..0bccccccccb0..
+..0bccccccccb0..
+..0bccccccccb0..
+..0abbbbbbbbb0..
+..0gfgfgfgfgf0..
+..000000000F00..
+...........F....
+................

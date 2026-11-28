@@ -1,0 +1,7 @@
+name: Tônico de sanidade
+desc: Para as Terras do Vazio. Líquido do Véu.
+tags: alquimia, Terras do Vazio
+status: concept
+out: item/potion_sanity.png
+base: potion_life
+map: 1=t 2=u 3=v 4=w

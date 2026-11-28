@@ -1,0 +1,24 @@
+# Painel da Guilda para blitSprite: cantos fixos, bordas e miolo repetem.
+name: Painel da Guilda
+desc: Madeira com cantos de latão e miolo de pergaminho.
+tags: gui, guilda
+status: concept
+out: gui/sprites/panel_guild.png
+mcmeta: nine_slice 4
+---
+.00000000000000.
+0nddddddddddddn0
+0dcccccccccccbb0
+0dcaaaaaaaaaaab0
+0dcaffffffefaab0
+0dcaefeffeffaab0
+0dcafeffffffaab0
+0dcaffffffffaab0
+0dcafffefeffaab0
+0dcaffeeefefaab0
+0dcafefffffeaab0
+0dcaffffffffaab0
+0dcaaaaaaaaaaab0
+0dbaaaaaaaaaaab0
+0nbbbbbbbbbbbbn0
+.00000000000000.

@@ -1,0 +1,7 @@
+name: Moeda de cobre
+desc: Mesmo grid, rampa de Terra.
+tags: economia, ideia
+status: concept
+out: item/coin_copper.png
+base: coin
+map: 1=a 2=b 3=c 4=d

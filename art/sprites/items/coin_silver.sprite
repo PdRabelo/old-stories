@@ -1,0 +1,7 @@
+name: Moeda de prata
+desc: Se um dia houver denominações. Mesmo grid, rampa de Ferro.
+tags: economia, ideia
+status: concept
+out: item/coin_silver.png
+base: coin
+map: 1=i 2=j 3=k 4=y

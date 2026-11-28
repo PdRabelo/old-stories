@@ -1,0 +1,8 @@
+name: Botão da Guilda (foco)
+desc: Mesmo desenho, rampa de Chama.
+tags: gui, guilda
+status: concept
+out: gui/sprites/button_guild_hover.png
+mcmeta: nine_slice 3
+base: button_guild
+map: d=o c=n a=m

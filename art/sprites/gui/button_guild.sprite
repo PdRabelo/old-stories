@@ -1,0 +1,19 @@
+name: Botão da Guilda
+desc: Botão normal. O de foco é um recolor.
+tags: gui, guilda
+status: concept
+out: gui/sprites/button_guild.png
+mcmeta: nine_slice 3
+---
+.0000000000.
+0dddddddddc0
+0dcccccccca0
+0dcccccccca0
+0dcccccccca0
+0dcccccccca0
+0dcccccccca0
+0dcccccccca0
+0dcccccccca0
+0dcccccccca0
+0caaaaaaaaa0
+.0000000000.

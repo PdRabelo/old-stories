@@ -1,9 +1,9 @@
 # Ficha: Fole de ferreiro (`forge_bellows`)
 
-> Status: aprovada em 2026-11-28 | forma aprovada em 2026-11-28 | instalado em 2026-11-28, falta compilar e testar no jogo (94 elementos, acima dos ~60 previstos)
+> Status: aprovada em 2026-11-28 | forma aprovada em 2026-11-28 | instalado em 2026-11-28 (sem loop, bombeado por clique), falta compilar e testar no jogo (94 elementos, acima dos ~60 previstos)
 
 ## Conceito
-- **Uma frase:** um fole grande de oficina, em forma de gota, respirando devagar com o bico no braseiro.
+- **Uma frase:** um fole grande de oficina, em forma de gota, com o bico no braseiro, bombeado à mão.
 - **O que é e para que serve:** o objeto assinatura da ferraria; diz "aqui mora um ferreiro" antes de qualquer NPC.
 - **De quem é e de onde vem:** ferreiro da vila do Reino; feito na própria vila, gasto de uso.
 - **Investimento (em palavras):** de ofício: carvalho, couro e ferro, com tachas prendendo o couro. Sem latão e sem
@@ -42,20 +42,23 @@
 **Movimento:** a tábua de cima gira na charneira, junto do bico, e os gomos do couro giram a mesma charneira, cada
 um uma fração do ângulo. Assim a sanfona abre e fecha em leque, sem esticar textura.
 
-**Ritmo (em `META["motion"]` → `oldstories_blocks.json`; mudar pede reinstalar e reabrir o jogo):** sopra sempre; ciclo de 50 ticks (2,5 s): abre
-devagar (~30 ticks, de 6° a 28°) e sopra mais rápido (~20 ticks). Cada fole começa num ponto do ciclo conforme a
-posição, para dois vizinhos não andarem juntos. Sem som, sem fumaça e sem efeito no jogo.
+**Ritmo (mudado em 2026-11-28, etapa O3 de `docs/OFICIOS_FERRARIA.md`: acabou o loop):** parado, fica todo aberto
+(28°). Cada clique direito é uma bombeada: sopra em 20 ticks (até 6°) e reenche em 30. Clicado enquanto reenche, dá
+um sopro curto, proporcional ao quanto estava aberto (mais rápido e mais baixo); durante o sopro o clique não faz
+nada. A ordem é sopro e depois reenchimento, para o sopro responder ao clique. Tempos, ângulos e som em
+`META["motion"]` (mudar pede reinstalar e reabrir o jogo). O som é provisório (vanilla). Faísca e calor no braseiro
+entram com a oficina (O4); até lá qualquer jogador pode bombear.
 
 **Na forja (genérico, serve a outra peça móvel):**
 - `META["motion"]` na peça: pivô, eixo, ângulo mínimo, máximo e de repouso, fração por parte, ciclo.
 - O arquivo desenha o corpo parado e as partes móveis em separado; o install grava um modelo por parte e o campo
   `motion` em `oldstories_blocks.json`.
-- O item no inventário usa o fole inteiro na pose de repouso (22,5°).
+- O item no inventário usa o fole inteiro na pose de repouso (28°, todo aberto).
 - O cartão ganha os quadros fechado, meio e aberto, e o QA confere a altura no ângulo máximo.
 
 **No Java (eu escrevo, você compila e testa):**
 - `AnimatedShapeBlock`: o `ShapeBlock` com `BlockEntity`; o corpo parado continua sendo modelo comum do bloco.
-- `AnimatedPieceBlockEntity`: vazia, existe só para o jogo chamar o renderizador. Nada roda no servidor.
+- `AnimatedPieceBlockEntity`: guarda só o último acionamento; não salva nem roda por tick.
 - `AnimatedPieceRenderer`: no cliente, desenha cada parte girada no ângulo do momento, com a luz do bloco.
 - Registro: o `ModBlocks` usa a classe nova quando a linha do JSON tem `motion`; o `OldStoriesClient` registra o
   renderizador e os modelos das partes.
@@ -70,7 +73,8 @@ senão a prévia mostra o fole sem a tampa.
 ## Teste no jogo
 - `/give @s oldstories:forge_bellows`; pôr nas 4 direções; ver de lado, de três quartos, de perto e a 8 blocos, de
   dia e de noite.
-- Ver o ciclo respirando, sem frestas na charneira nem partes tremendo; dois foles vizinhos fora de sincronia.
-- Sair e voltar ao mundo, e afastar até descarregar o chunk: o fole continua se mexendo.
+- Parado, não se mexe. Clicar: sopra e reenche, sem frestas na charneira nem partes tremendo. Clicar durante o
+  reenchimento: sopro curto, mais baixo, sem salto na tampa. Vale com a mão vazia, com item e em aventura.
+- Sair e voltar ao mundo, e afastar até descarregar o chunk: o fole volta parado e aberto, e ainda bombeia.
 - Contorno, colisão e item (inventário, mão, chão, moldura).
 - Na ferraria: bico no braseiro e nada atravessando a coifa.

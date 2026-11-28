@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,8 +30,6 @@ import net.neoforged.neoforge.client.model.data.ModelData;
  * Desenha as partes móveis de uma {@link AnimatedShapeBlock}: cada parte é um modelo avulso, girado na charneira pela
  * fração dela do ângulo do momento. Usa o mesmo desenho de modelo de bloco do jogo (como o bloco empurrado pelo
  * pistão), então luz e sombra de face casam com o corpo parado, que está na malha do chunk.
- *
- * <p>Cada posição começa num ponto diferente do ciclo, para duas peças vizinhas não andarem juntas.
  */
 public class AnimatedPieceRenderer implements BlockEntityRenderer<AnimatedPieceBlockEntity> {
     private final BlockRenderDispatcher blocks;
@@ -60,9 +57,7 @@ public class AnimatedPieceRenderer implements BlockEntityRenderer<AnimatedPieceB
         }
         PieceMotion motion = block.motion();
         BlockPos pos = piece.getBlockPos();
-        long offset = Math.floorMod(Mth.getSeed(pos), (long) motion.cycleTicks());
-        float ticks = Math.floorMod(level.getGameTime() + offset, (long) motion.cycleTicks()) + partialTick;
-        float angle = motion.angle(ticks);
+        float angle = piece.angle(motion, partialTick);
 
         RenderType type = RenderType.cutout();
         VertexConsumer vertices = buffers.getBuffer(RenderTypeHelper.getMovingBlockRenderType(type));

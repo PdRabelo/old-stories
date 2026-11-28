@@ -1,12 +1,13 @@
 """Peça com partes móveis: um `shape` cujo corpo parado é o modelo do bloco e cujas partes giram numa charneira,
-desenhadas no cliente pelo AnimatedPieceRenderer (caso: `forge_bellows`).
+desenhadas no cliente pelo AnimatedPieceRenderer (caso: `forge_bellows`). Parada, fica aberta; o jogador aciona.
 
 O arquivo da peça define:
     META["motion"] = dict(pivot=[x, y, z],          # charneira, em px de autoria
                           axis="x",                 # só X (a charneira atravessa a peça de lado a lado)
                           min=6.0, max=28.0,        # ângulos (graus; positivo levanta o lado +Z)
-                          rest=22.5,                # pose parada: item, cartão e olho da mesa
-                          cycle_ticks=50, open_ticks=30,   # abre em open_ticks, fecha no resto do ciclo
+                          rest=28.0,                # pose parada: item, cartão, olho da mesa; é o max
+                          blow_ticks=20, open_ticks=30,    # cada clique fecha em blow_ticks e reabre em open_ticks
+                          sound=dict(id=..., volume=..., pitch=...),    # opcional: o som do sopro cheio
                           parts=[dict(name="top", frac=1.0), ...])   # fração do ângulo que cada parte gira
     model(m, face, variant)   o corpo parado
     part(m, name)             uma parte móvel desenhada FECHADA (plana, ângulo 0)
@@ -49,12 +50,19 @@ def hinge(mo, deg):
     return R.tr(px, py, pz) @ R.rx(-math.radians(deg)) @ R.tr(-px, -py, -pz)
 
 
-def angle_at(mo, tick):
-    """O ângulo no instante `tick` (a mesma curva do AnimatedPieceRenderer)."""
-    cycle, up = float(mo["cycle_ticks"]), float(mo["open_ticks"])
-    t = tick % cycle
-    x = t / up if t < up else 1.0 - (t - up) / (cycle - up)
-    return mo["min"] + (mo["max"] - mo["min"]) * (0.5 - 0.5 * math.cos(math.pi * x))
+def blow_duration(mo, strength):
+    return max(2.0, mo["blow_ticks"] * strength)
+
+
+def angle_at(mo, tick, strength=1.0):
+    """O ângulo `tick` ticks depois de um acionamento de força `strength` (a mesma curva do PieceMotion.angle)."""
+    def ease(x):
+        return 0.5 - 0.5 * math.cos(math.pi * x)
+
+    lo, hi, blow = mo["min"], mo["max"], blow_duration(mo, strength)
+    if tick < blow:
+        return lo + (hi - lo) * strength * ease(1.0 - max(0.0, tick) / blow)
+    return lo + (hi - lo) * ease(min(1.0, (tick - blow) / mo["open_ticks"]))
 
 
 def _check_meta(name, meta):
@@ -63,8 +71,10 @@ def _check_meta(name, meta):
         raise SystemExit(f"{name}: motion só em shape de face floor, sem variantes")
     if mo.get("axis", "x") != "x":
         raise SystemExit(f"{name}: motion só no eixo x")
-    if not 0 < mo["open_ticks"] < mo["cycle_ticks"]:
-        raise SystemExit(f"{name}: open_ticks tem que ficar entre 0 e cycle_ticks")
+    if mo["blow_ticks"] < 1 or mo["open_ticks"] < 1:
+        raise SystemExit(f"{name}: blow_ticks e open_ticks têm que ser positivos")
+    if mo["rest"] != mo["max"]:
+        raise SystemExit(f"{name}: parada a peça fica toda aberta, então rest tem que ser igual a max")
     return mo
 
 
@@ -141,8 +151,9 @@ def build(name, mod, models, export, new_model):
 def definition(name, meta):
     """O campo "motion" de oldstories_blocks.json (lido por block/PieceMotion.java e pelo olho da mesa)."""
     mo = meta["motion"]
+    sound = {"sound": dict(mo["sound"])} if "sound" in mo else {}
     return dict(pivot=_pivot_px(mo), min=mo["min"], max=mo["max"], rest=mo["rest"],
-                cycle_ticks=int(mo["cycle_ticks"]), open_ticks=int(mo["open_ticks"]),
+                blow_ticks=int(mo["blow_ticks"]), open_ticks=int(mo["open_ticks"]), **sound,
                 parts=[dict(model=f"oldstories:block/piece/{name}_{part_key(p['name'])}", frac=p["frac"])
                        for p in mo["parts"]])
 

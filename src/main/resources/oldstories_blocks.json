@@ -1410,7 +1410,7 @@
               0,
               0,
               14,
-              14,
+              15,
               16
             ]
           ]
@@ -1430,9 +1430,14 @@
         ],
         "min": 6.0,
         "max": 28.0,
-        "rest": 22.5,
-        "cycle_ticks": 50,
+        "rest": 28.0,
+        "blow_ticks": 20,
         "open_ticks": 30,
+        "sound": {
+          "id": "minecraft:entity.ender_dragon.flap",
+          "volume": 0.3,
+          "pitch": 1.6
+        },
         "parts": [
           {
             "model": "oldstories:block/piece/forge_bellows_part_fold1",

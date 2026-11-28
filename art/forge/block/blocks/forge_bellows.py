@@ -1,5 +1,5 @@
 """Fole de ferreiro (ficha art/forge/fichas/item_forge_bellows.md): gota de carvalho num cavalete, sanfona de couro
-e bico de ferro, respirando.
+e bico de ferro. Parado todo aberto; cada bombeada do jogador sopra e reenche.
 
 Só face floor. Referencial: comprimento em Z, bico para o norte (-Z, no braseiro). A charneira é um eixo X junto do
 bico (PIVOT). O corpo parado é `model()`; as partes móveis são desenhadas FECHADAS (planas, ângulo 0) em `part()` e
@@ -19,8 +19,10 @@ FOLDS = 8                                # fatias de couro que abrem em leque (a
 META = dict(name="Fole de ferreiro", name_en="Forge bellows", kind="shape", faces=["floor"], k=2, texture=128,
             sound="wood", collision=True, outline="bounds", max_colors=48, quantize="lab",
             desc="Fole grande de oficina, em gota, com o bico no braseiro.",
-            motion=dict(pivot=list(PIVOT), axis="x", min=6.0, max=28.0, rest=22.5,
-                        cycle_ticks=50, open_ticks=30,
+            motion=dict(pivot=list(PIVOT), axis="x", min=6.0, max=28.0, rest=28.0,
+                        blow_ticks=20, open_ticks=30,
+                        # som provisório (vanilla) até o foley da oficina (docs/OFICIOS_FERRARIA.md, O5)
+                        sound=dict(id="minecraft:entity.ender_dragon.flap", volume=0.3, pitch=1.6),
                         parts=[dict(name=f"fold{i}", frac=round(i / (FOLDS + 1), 4)) for i in range(1, FOLDS + 1)]
                         + [dict(name="top", frac=1.0)]))
 

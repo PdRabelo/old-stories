@@ -233,8 +233,9 @@ para cima e pedaços avançando para a direita e para baixo nas 4 paredes e no p
 ## Partes móveis (`META["motion"]`, `motion.py`)
 
 Um `shape` de face `floor`, sem variantes, com partes que giram numa charneira (eixo X). Caso: `forge_bellows`, o fole
-que respira. `model()` desenha o corpo parado; `part(m, nome)` desenha cada parte **fechada** (plana, ângulo 0);
-`META["motion"]` dá pivô, ângulos (`min`, `max`, `rest`), ciclo (`cycle_ticks`, `open_ticks`) e as partes com a
+que o jogador bombeia. `model()` desenha o corpo parado; `part(m, nome)` desenha cada parte **fechada** (plana, ângulo 0);
+`META["motion"]` dá pivô, ângulos (`min`, `max`, `rest` = `max`), tempos (`blow_ticks`, `open_ticks`), o `sound`
+opcional e as partes com a
 fração do ângulo que cada uma gira. Várias fatias finas com frações crescentes abrem em leque (a sanfona). Fatias que
 se sobrepõem precisam de larguras diferentes (`inflate` negativo crescente), senão os lados tremem.
 
@@ -242,7 +243,9 @@ se sobrepõem precisam de larguras diferentes (`inflate` negativo crescente), se
   se a peça aberta passa do teto. O cartão mostra a pose de repouso e três poses.
 - O item é um modelo `neoforge:composite`: o campo `transform` de cada filho aceita qualquer ângulo.
 - O install grava `motion` em `oldstories_blocks.json`. No jogo: `AnimatedShapeBlock` + `AnimatedPieceRenderer`
-  (só no cliente; o JSON é lido na abertura do jogo). Colisão e contorno são os da pose de repouso.
+  (o JSON é lido na abertura do jogo). Colisão e contorno são os da pose de repouso.
+- Parada, a peça fica toda aberta. Clique direito: fecha em `blow_ticks` e reabre em `open_ticks`; clicada antes de
+  reabrir, dá um sopro curto (força = quanto estava aberta). Durante o sopro o clique não faz nada.
 - O olho da mesa desenha as partes na pose de repouso (`Recursos.movimento`).
 
 ## Pontos de coleta (`node`)

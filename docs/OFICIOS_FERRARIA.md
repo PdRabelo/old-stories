@@ -519,3 +519,9 @@ O3 (arte) depende só da spec e pode andar antes do código, mas segue a ordem l
   - Roteiro de teste: `/oldstories profession setlevel oldstories:mining 1`, colher ferro e ver a pureza na tela e
     na dica; subir o nível e pôr DES para ver a média subir; tentar a drusa abaixo de 10 (recusa); em 10, colher
     várias e ver falhas com fragmentos; em 30 com DES alto, quase sempre inteira.
+- 2026-11-28: **O3, fole sem loop escrito e instalado, Java sem compilar; aguarda o teste no jogo.**
+  - Parado todo aberto. Clique direito = uma bombeada: sopra em 1 s e reenche em 1,5 s (sopro e depois
+    reenchimento, para responder ao clique). Clicado enquanto reenche, sopro curto, mais rápido e mais baixo.
+    Tempos, ângulos e som no `motion` da peça; o som é vanilla provisório até a O5.
+  - Faísca no braseiro, calor, carvão e quem pode bombear ficam para a O4 (hoje qualquer jogador bombeia).
+  - Roteiro de teste: `art/forge/fichas/item_forge_bellows.md`.

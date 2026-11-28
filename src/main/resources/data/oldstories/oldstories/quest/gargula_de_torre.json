@@ -1,0 +1,25 @@
+{
+  "name": "Procurado: a Gárgula de Torre",
+  "description": "A gárgula grande desceu da torre. Ninguém dorme na estrada do norte enquanto ela voar.",
+  "requires": {
+    "level": 7
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:tower_gargoyle",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "xp": 200,
+    "coins": 60,
+    "factions": {
+      "guilda_dos_aventureiros": 5
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 1
+  }
+}

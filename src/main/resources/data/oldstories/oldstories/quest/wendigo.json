@@ -1,0 +1,25 @@
+{
+  "name": "Procurado: o Wendigo",
+  "description": "Algo grita no bosque de pinheiros. Três lenhadores não voltaram.",
+  "requires": {
+    "level": 9
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:wendigo",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "xp": 300,
+    "coins": 90,
+    "factions": {
+      "guilda_dos_aventureiros": 6
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 1
+  }
+}

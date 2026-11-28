@@ -1,0 +1,233 @@
+{
+  "sizes": {
+    "small": [
+      90,
+      93
+    ],
+    "large": [
+      90,
+      189
+    ]
+  },
+  "scribbles": 8,
+  "layout": {
+    "small": {
+      "title_y": 12,
+      "title_y_band": 15,
+      "image": [
+        13,
+        28,
+        64,
+        51
+      ],
+      "scribble": [
+        11,
+        81,
+        68,
+        5
+      ],
+      "scribble_short": [
+        11,
+        81,
+        50,
+        5
+      ],
+      "badge": [
+        72,
+        80
+      ],
+      "seal": [
+        67,
+        67
+      ]
+    },
+    "large": {
+      "title_y": 15,
+      "title_y_band": 19,
+      "frame": [
+        10,
+        33,
+        70,
+        64
+      ],
+      "image": [
+        13,
+        36,
+        64,
+        58
+      ],
+      "badge": [
+        72,
+        92
+      ],
+      "name_y": 104,
+      "name_step": 14,
+      "name_y_single": 111,
+      "name_width": 76,
+      "scribble": [
+        11,
+        135,
+        68,
+        29
+      ],
+      "scribble_short": [
+        11,
+        135,
+        52,
+        29
+      ],
+      "seal": [
+        65,
+        138
+      ],
+      "reward_rule_y": 165,
+      "reward_y": 171
+    }
+  },
+  "kinds": {
+    "procurado": {
+      "icon": "caveira",
+      "accent": [
+        43,
+        28,
+        20
+      ],
+      "style": "dupla",
+      "seal": false,
+      "title": "PROCURADO",
+      "title_en": "WANTED"
+    },
+    "exterminio": {
+      "icon": "garras",
+      "accent": [
+        112,
+        24,
+        18
+      ],
+      "style": "tarja",
+      "seal": false,
+      "title": "EXTERMÍNIO",
+      "title_en": "SLAY"
+    },
+    "covil": {
+      "icon": "covil",
+      "accent": [
+        60,
+        40,
+        30
+      ],
+      "style": "tarja",
+      "seal": false,
+      "title": "COVIL",
+      "title_en": "LAIR"
+    },
+    "entrega": {
+      "icon": "pacote",
+      "accent": [
+        46,
+        82,
+        52
+      ],
+      "style": "linha",
+      "seal": true,
+      "title": "ENTREGA",
+      "title_en": "DELIVERY"
+    },
+    "colheita": {
+      "icon": "colheita",
+      "accent": [
+        62,
+        92,
+        40
+      ],
+      "style": "linha",
+      "seal": false,
+      "title": "COLHEITA",
+      "title_en": "HARVEST"
+    },
+    "mineracao": {
+      "icon": "minerio",
+      "accent": [
+        50,
+        70,
+        104
+      ],
+      "style": "linha",
+      "seal": false,
+      "title": "MINERAÇÃO",
+      "title_en": "MINING"
+    },
+    "coleta": {
+      "icon": "coleta",
+      "accent": [
+        62,
+        92,
+        40
+      ],
+      "style": "linha",
+      "seal": false,
+      "title": "COLETA",
+      "title_en": "GATHER"
+    },
+    "exploracao": {
+      "icon": "mapa",
+      "accent": [
+        112,
+        66,
+        26
+      ],
+      "style": "linha",
+      "seal": false,
+      "title": "EXPLORAÇÃO",
+      "title_en": "SCOUTING"
+    },
+    "mensagem": {
+      "icon": "carta",
+      "accent": [
+        128,
+        34,
+        28
+      ],
+      "style": "linha",
+      "seal": false,
+      "title": "MENSAGEM",
+      "title_en": "MESSAGE"
+    },
+    "escolta": {
+      "icon": "escolta",
+      "accent": [
+        44,
+        62,
+        94
+      ],
+      "style": "linha",
+      "seal": true,
+      "title": "ESCOLTA",
+      "title_en": "ESCORT"
+    },
+    "rumor": {
+      "icon": "rumor",
+      "accent": [
+        72,
+        52,
+        40
+      ],
+      "style": "linha",
+      "seal": false,
+      "title": "RUMOR",
+      "title_en": "RUMOR"
+    },
+    "guilda": {
+      "icon": "guilda",
+      "accent": [
+        38,
+        56,
+        92
+      ],
+      "style": "tarja",
+      "seal": true,
+      "title": "GUILDA",
+      "title_en": "GUILD"
+    }
+  }
+}

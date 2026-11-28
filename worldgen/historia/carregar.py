@@ -131,6 +131,21 @@ class Quest:
     lembrete: No | None = None
     fala_entrega: Entrega | None = None
     entregue: No | None = None
+    peso: int = 1                 # contrato: chance no sorteio do quadro
+    quando: list = field(default_factory=list)   # contrato: condições do mundo para entrar no sorteio
+
+
+@dataclass
+class Quadro:
+    """Quadro de contratos (Q5, HISTORIA_MODELO.md seção 13): vagas sorteadas a cada `horas` horas reais."""
+    id: str
+    regiao: str
+    arquivo: str
+    nome: str
+    vagas: int = 4
+    horas: int = 6
+    atendente: str | None = None             # NPC do balcão: recebe os contratos sem 'entrega'
+    contratos: list | None = None            # None = todos os contratos da região
 
 
 @dataclass
@@ -157,6 +172,8 @@ class Historia:
     mundo: dict
     npcs: dict = field(default_factory=dict)
     quests: dict = field(default_factory=dict)
+    contratos: dict = field(default_factory=dict)    # id -> Quest (tipo contrato): fora do grafo da história
+    quadros: dict = field(default_factory=dict)      # id -> Quadro
     eventos: dict = field(default_factory=dict)
     roteiros: dict = field(default_factory=dict)
     arcos: dict = field(default_factory=dict)        # "regiao/arco" -> dict do arco.yaml
@@ -357,6 +374,8 @@ class _Leitor:
         tipo = d.get("tipo", "lateral")
         if tipo not in ("principal", "arco", "lateral", "contrato", "rumor"):
             self.erro(onde, f"tipo '{tipo}' inválido (principal, arco, lateral, contrato, rumor)")
+        if tipo == "contrato":
+            self.erro(onde, "contrato não mora em arco: vai em historia/<regiao>/contratos/ (seção 13)")
         objetivos = [o for i, od in enumerate(d.get("objetivos") or [])
                      if (o := self.objetivo(f"{onde}.objetivos[{i}]", od))]
         if not objetivos:
@@ -404,6 +423,62 @@ class _Leitor:
         if q.id in self.h.quests:
             self.erro(onde, f"id repetido: também em {self.h.quests[q.id].arquivo}")
         self.h.quests[q.id] = q
+
+    def contrato(self, regiao: str, p: Path):
+        """historia/<regiao>/contratos/<id>.yaml: quest repetível do quadro, sem falas e sem fatos."""
+        d = self.yaml(p)
+        if d is None:
+            return
+        onde = f"contrato:{p.stem}"
+        permitidas = {"tipo", "titulo", "diario", "requer", "objetivos", "recompensas", "entrega", "quando",
+                      "peso", "aposentada"}
+        if not self.chaves(onde, d, permitidas, ("titulo", "objetivos")):
+            return
+        if d.get("tipo", "contrato") != "contrato":
+            self.erro(onde, "em contratos/ o tipo é sempre 'contrato'")
+        objetivos = [o for i, od in enumerate(d.get("objetivos") or [])
+                     if (o := self.objetivo(f"{onde}.objetivos[{i}]", od))]
+        if not objetivos:
+            self.erro(onde, "o contrato precisa de pelo menos um objetivo")
+        peso = d.get("peso", 1)
+        if not isinstance(peso, int) or peso < 1:
+            self.erro(onde, f"peso: esperava um inteiro >= 1, veio {peso!r}")
+            peso = 1
+        q = Quest(id=p.stem, regiao=regiao, arco="", arquivo=self.rel(p), titulo=str(d["titulo"]),
+                  diario=str(d.get("diario") or ""), tipo="contrato", entrega=d.get("entrega"),
+                  requer=self.conds(onde, d.get("requer")), objetivos=objetivos,
+                  recompensas=self.efs(onde, d.get("recompensas")), aposentada=bool(d.get("aposentada", False)),
+                  peso=peso, quando=self.conds(f"{onde}.quando", d.get("quando")))
+        if q.id in self.h.contratos:
+            self.erro(onde, f"id repetido: também em {self.h.contratos[q.id].arquivo}")
+        self.h.contratos[q.id] = q
+
+    def quadros(self, regiao: str, p: Path):
+        """historia/<regiao>/quadros.yaml: {id: {nome, vagas, horas, atendente, contratos}}."""
+        d = self.yaml(p)
+        if d is None:
+            return
+        if not isinstance(d, dict):
+            self.erro(self.rel(p), "esperava um mapa {id do quadro: {...}}")
+            return
+        for qid, qd in d.items():
+            onde = f"quadro:{qid}"
+            if not self.chaves(onde, qd, {"nome", "vagas", "horas", "atendente", "contratos"}, ("nome",)):
+                continue
+            vagas, horas = qd.get("vagas", 4), qd.get("horas", 6)
+            for campo, v, lim in (("vagas", vagas, 12), ("horas", horas, 24 * 7)):
+                if not isinstance(v, int) or not 1 <= v <= lim:
+                    self.erro(onde, f"{campo}: esperava um inteiro de 1 a {lim}, veio {v!r}")
+            lista = qd.get("contratos")
+            if lista is not None and not isinstance(lista, list):
+                self.erro(onde, "'contratos' deve ser uma lista de ids")
+                lista = []
+            if str(qid) in self.h.quadros:
+                self.erro(onde, f"id repetido: também em {self.h.quadros[str(qid)].arquivo}")
+            self.h.quadros[str(qid)] = Quadro(str(qid), regiao, self.rel(p), str(qd["nome"]),
+                                              vagas if isinstance(vagas, int) else 4,
+                                              horas if isinstance(horas, int) else 6,
+                                              qd.get("atendente"), None if lista is None else [str(x) for x in lista])
 
     def arco(self, p: Path) -> dict:
         """arco.yaml: o resumo e a interface do arco (o que consome de fora e o que entrega para fora, H19)."""
@@ -467,6 +542,10 @@ def carregar(raiz: Path) -> Historia:
             L.npc(regiao, p)
         for p in sorted((rd / "eventos").glob("*.yaml")):
             L.evento(regiao, p)
+        for p in sorted((rd / "contratos").glob("*.yaml")):
+            L.contrato(regiao, p)
+        if (rd / "quadros.yaml").exists():
+            L.quadros(regiao, rd / "quadros.yaml")
         for ad in sorted(x for x in (rd / "arcos").glob("*") if x.is_dir()):
             arco = f"{regiao}/{ad.name}"
             ap = ad / "arco.yaml"
@@ -485,10 +564,12 @@ def carregar(raiz: Path) -> Historia:
                 setattr(h, attr, json.loads(p.read_text(encoding="utf-8")))
             except json.JSONDecodeError as e:
                 L.erro(f"historia/{nome}", f"JSON inválido: {e}")
-    for i in list(h.npcs) + list(h.quests) + list(h.eventos):
+    for i in list(h.npcs) + list(h.quests) + list(h.contratos) + list(h.eventos) + list(h.quadros):
         if not ID_RX.match(i):
             L.erro(i, "o nome do arquivo vira id: use só a-z, 0-9 e _")
     dup = set(h.npcs) & set(h.quests)
     for i in sorted(dup):
         L.erro(f"npc:{i}", "o mesmo id é NPC e quest; use ids diferentes")
+    for i in sorted(set(h.contratos) & (set(h.quests) | set(h.npcs))):
+        L.erro(f"contrato:{i}", "o id do contrato já é de uma quest ou NPC; use outro (no mod é tudo quest)")
     return h

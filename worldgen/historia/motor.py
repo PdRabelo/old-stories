@@ -27,13 +27,14 @@ class Dados:
     quests: dict = field(default_factory=dict)     # "oldstories:x" -> json
     npcs: dict = field(default_factory=dict)
     dialogos: dict = field(default_factory=dict)
+    quadros: dict = field(default_factory=dict)    # "oldstories:x" -> json do quadro de contratos (Q5)
 
     @staticmethod
     def de_arquivos(arquivos: dict) -> "Dados":
         d = Dados()
         for rel, obj in arquivos.items():
             pasta, nome = rel.split("/", 1)
-            alvo = {"quest": d.quests, "npc": d.npcs, "dialogue": d.dialogos}.get(pasta)
+            alvo = {"quest": d.quests, "npc": d.npcs, "dialogue": d.dialogos, "board": d.quadros}.get(pasta)
             if alvo is not None:
                 alvo[f"oldstories:{nome[:-5]}"] = obj
         return d
@@ -42,7 +43,7 @@ class Dados:
     def de_pasta(pasta: Path, so: set | None = None) -> "Dados":
         """Lê quest/, npc/ e dialogue/ de uma pasta de dados do mod (só os ids em `so`, se dado)."""
         arquivos = {}
-        for sub in ("quest", "npc", "dialogue"):
+        for sub in ("quest", "npc", "dialogue", "board"):
             for p in sorted((Path(pasta) / sub).glob("*.json")):
                 rel = f"{sub}/{p.name}"
                 if so is None or rel in so:
@@ -62,6 +63,7 @@ class Estado:
     faccoes: dict = field(default_factory=dict)
     eventos: set = field(default_factory=set)      # global
     regioes: dict = field(default_factory=dict)    # global
+    contratos_feitos: Counter = field(default_factory=Counter)   # contrato -> vezes entregue (QuestLog.contracts)
 
     def chave(self):
         return (self.nivel, self.classe, frozenset(self.flags),
@@ -129,7 +131,11 @@ class Motor:
         for o in q["objectives"]:
             if o["type"] == "collect" and o.get("consume", True):
                 self.s.inventario[_id(o["item"])] -= o.get("count", 1)
-        self.s.quests[qid]["concluida"] = True
+        if "contract" in q:              # contrato: sai das ativas e só conta; pode voltar no quadro
+            del self.s.quests[qid]
+            self.s.contratos_feitos[qid] += 1
+        else:
+            self.s.quests[qid]["concluida"] = True
         rw = q.get("rewards", {})
         self.s.xp += rw.get("xp", 0)
         self.s.moedas += rw.get("coins", 0)
@@ -143,6 +149,52 @@ class Motor:
         for a in rw.get("actions", []):
             self.aplicar(a)
         return True
+
+    # ----- contratos (Q5)
+
+    def contratos_ativos(self) -> list[str]:
+        return [qid for qid, r in self.s.quests.items()
+                if not r["concluida"] and "contract" in self.d.quests.get(qid, {})]
+
+    def aceitar_contrato(self, qid) -> str | None:
+        """Pega o contrato no quadro (QuestManager.acceptContract). Devolve None ou o motivo da recusa."""
+        q = self.d.quests.get(qid)
+        if q is None or "contract" not in q:
+            return "nao_e_contrato"
+        if qid in self.s.quests:
+            return "ja_ativo"
+        if len(self.contratos_ativos()) >= 3:
+            return "limite"
+        if not self.disponivel(qid):
+            return "requisito"
+        self.s.quests[qid] = {"concluida": False, "obj": [0] * len(q["objectives"])}
+        self._auto(qid)
+        return None
+
+    def desistir(self, qid) -> bool:
+        if qid not in self.contratos_ativos():
+            return False
+        del self.s.quests[qid]
+        return True
+
+    def candidatos(self, quadro) -> list[tuple[str, str, int]]:
+        """(id, alvo, peso) dos contratos que entram no sorteio agora (vivos e com 'when' valendo no mundo)."""
+        out = []
+        for qid in self.d.quadros[quadro].get("contracts", []):
+            q = self.d.quests.get(qid)
+            if q is None or q.get("retired") or "contract" not in q:
+                continue
+            if not self.todas(q["contract"].get("when", [])):
+                continue
+            o = q["objectives"][0]
+            chave = {"kill": "mob", "collect": "item", "talk": "npc", "reach": "place", "deliver": "item"}[o["type"]]
+            out.append((qid, f"{o['type']}:{_id(o[chave])}", q["contract"].get("weight", 1)))
+        return out
+
+    def sorteio(self, quadro, janela, anteriores=frozenset()) -> list[str | None]:
+        from .contratos import sortear
+        b = self.d.quadros[quadro]
+        return sortear(quadro, janela, b.get("slots", 4), self.candidatos(quadro), set(anteriores))
 
     def _auto(self, qid):
         q = self.d.quests[qid]
@@ -175,6 +227,10 @@ class Motor:
                     mudou = True
             if mudou:
                 self._auto(qid)
+        # contrato pronto entregue a quem recebe (QuestManager.onTalk): sem diálogo, ao abrir a conversa
+        for qid in self.contratos_ativos():
+            if self.d.quests[qid].get("turn_in") == npc and self.estado(qid) == "ready":
+                self.concluir(qid)
 
     def ao_matar(self, mob):
         self._avancar(lambda o: o["type"] == "kill" and o.get("mob") == mob)

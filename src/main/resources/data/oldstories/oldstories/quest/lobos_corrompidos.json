@@ -1,0 +1,25 @@
+{
+  "name": "Lobos corrompidos",
+  "description": "Lobos de olho turvo rondam as cercas da campina. A Guilda paga por seis.",
+  "requires": {
+    "level": 3
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:corrupted_wolf",
+      "count": 6
+    }
+  ],
+  "rewards": {
+    "xp": 60,
+    "coins": 18,
+    "factions": {
+      "guilda_dos_aventureiros": 2
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 3
+  }
+}

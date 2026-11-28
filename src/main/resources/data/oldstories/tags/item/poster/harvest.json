@@ -1,0 +1,14 @@
+{
+  "values": [
+    { "id": "#c:crops", "required": false },
+    "#minecraft:flowers",
+    "#minecraft:saplings",
+    "minecraft:wheat",
+    "minecraft:sweet_berries",
+    "minecraft:glow_berries",
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom",
+    "minecraft:fern",
+    "minecraft:short_grass"
+  ]
+}

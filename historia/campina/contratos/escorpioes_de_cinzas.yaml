@@ -1,0 +1,7 @@
+titulo: "Escorpiões de cinzas"
+diario: "As caravanas perderam dois burros nas cinzas. A Guilda paga por cinco ferrões."
+requer: [nivel >= 4]
+objetivos:
+  - matar: oldstories:ash_scorpion x5
+recompensas: [xp 70, moedas 20, faccao guilda_dos_aventureiros +2]
+peso: 2

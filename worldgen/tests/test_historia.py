@@ -76,8 +76,8 @@ ESCRITO_A_MAO = Path(__file__).parent / "dados" / "prototipo_escrito_a_mao"   # 
 
 def so_prototipo(h, arquivos: dict) -> dict:
     """Os arquivos gerados das peças do protótipo (a campina, do Q3, não tem par escrito à mão)."""
-    fora = {n.id for n in h.npcs.values() if n.regiao != "prototipo"} |         {q.id for q in h.quests.values() if q.regiao != "prototipo"}
-    return {k: v for k, v in arquivos.items() if Path(k).stem not in fora}
+    fora = {n.id for n in h.npcs.values() if n.regiao != "prototipo"} |         {q.id for q in h.quests.values() if q.regiao != "prototipo"} |         {c.id for c in h.contratos.values() if c.regiao != "prototipo"}
+    return {k: v for k, v in arquivos.items() if Path(k).stem not in fora and not k.startswith("board/")}
 
 
 def test_prototipo_equivale_ao_escrito_a_mao(cat):
@@ -88,10 +88,10 @@ def test_prototipo_equivale_ao_escrito_a_mao(cat):
 
 
 def test_prototipo_nao_precisa_do_q2():
-    q2 = compilar(carregar(REPO / "historia")).q2
-    assert all(onde.startswith("npc:") and onde[4:] in {"taverneiro", "pescador", "fazendeiro_das_ervas",
-                                                       "herbalista_da_granja"}
-               for lista in q2.values() for onde in lista), q2           # só os NPCs da campina (Q3)
+    h = carregar(REPO / "historia")
+    q2 = compilar(h).q2
+    campina = {i for t in (h.npcs, h.quests, h.contratos) for i, x in t.items() if x.regiao == "campina"}
+    assert all(onde.split(":", 1)[1] in campina for lista in q2.values() for onde in lista), q2   # só a campina
 
 
 def test_escada_do_aldric_gerada():
@@ -385,7 +385,7 @@ def _roteiro(hist, nome, passos, esperado):
 
 
 def test_q2_faccao_json_requisito_e_roteiro(hist, cat):
-    mudar(hist / "mundo.yaml", lambda d: d.update(faccoes={"guarda": {
+    mudar(hist / "mundo.yaml", lambda d: d["faccoes"].update({"guarda": {
         "nome": "Guarda da Vila", "faixas": {0: "não te conhecem", 10: "te respeitam"}}}))
     mudar(quest(hist, "road_threat"), lambda d: d["recompensas"].append("faccao guarda +10"))
     mudar(quest(hist, "bandit_captain"), lambda d: d["requer"].append("faccao guarda >= 10"))

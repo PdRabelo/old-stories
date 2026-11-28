@@ -1,0 +1,9 @@
+{
+  "name": "Guilda dos Aventureiros",
+  "bands": {
+    "0": "não te conhecem",
+    "10": "sabem seu nome",
+    "30": "confiam no seu trabalho",
+    "80": "te chamam primeiro"
+  }
+}

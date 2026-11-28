@@ -1,0 +1,7 @@
+titulo: "Procurado: o Capitão"
+diario: "O capitão dos saqueadores tem preço na cabeça. A Guilda quer a prova de que ele caiu."
+requer: [nivel >= 5]
+objetivos:
+  - matar: oldstories:bandit_captain x1
+recompensas: [xp 120, moedas 40, faccao guilda_dos_aventureiros +4]
+peso: 1

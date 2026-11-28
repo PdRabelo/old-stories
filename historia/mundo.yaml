@@ -17,6 +17,9 @@ faccoes:
   guarda_da_vila:            # protótipo: ainda nenhuma quest dá reputação; serve para testar o diário
     nome: Guarda da Vila
     faixas: {-50: "te querem longe", -10: "desconfiam de você", 0: "não te conhecem", 10: "te conhecem", 25: "te respeitam", 60: "te consideram um aliado"}
+  guilda_dos_aventureiros:   # Q5: os contratos do quadro dão reputação aqui (GDD §5, porta de entrada de todo jogador)
+    nome: Guilda dos Aventureiros
+    faixas: {0: "não te conhecem", 10: "sabem seu nome", 30: "confiam no seu trabalho", 80: "te chamam primeiro"}
 
 # Regiões: a pasta historia/<id>/ e a vitrine da mesa de onde vêm lugares e ocupantes.
 regioes:

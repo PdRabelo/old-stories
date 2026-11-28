@@ -1,0 +1,9 @@
+{
+  "values": [
+    { "id": "#c:ores", "required": false },
+    { "id": "#c:raw_materials", "required": false },
+    { "id": "#c:gems", "required": false },
+    { "id": "#c:ingots", "required": false },
+    "minecraft:coal"
+  ]
+}

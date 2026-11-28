@@ -1,4 +1,4 @@
-"""O verificador da história: H00-H19 (docs/HISTORIA_MODELO.md seção 6).
+"""O verificador da história: H00-H20 (docs/HISTORIA_MODELO.md seção 6).
 
 Erro = quebra a história ou o save; aviso = gosto ou suspeita. `verificar()` devolve a lista de problemas; o
 compilador só escreve com zero erros.
@@ -646,7 +646,7 @@ class _V:
     # ----- H13
 
     def h13(self):
-        for tipo, tabela in (("quests", self.h.quests), ("npcs", self.h.npcs)):
+        for tipo, tabela in (("quests", {**self.h.quests, **self.h.contratos}), ("npcs", self.h.npcs)):
             for i in (self.h.ids or {}).get(tipo, []):
                 if i not in tabela:
                     self.erro("H13", f"{tipo[:-1]}:{i}",
@@ -719,6 +719,86 @@ class _V:
                                        f"quando: [nao: marco X] e efeitos: [marco X]")
 
 
+    # ----- H20
+
+    RECOMPENSAS_DE_CONTRATO = ("xp", "moedas", "item", "faccao")
+
+    def h20(self):
+        """Contratos e quadros (Q5, seção 13): fora do grafo, repetíveis, com quem receber."""
+        from .contratos import alvo, contratos_do_quadro, entrega
+        h, cat = self.h, self.cat
+        for c in sorted(h.contratos.values(), key=lambda c: c.id):
+            onde = f"contrato:{c.id}"
+            for o in c.objetivos:
+                if o.tipo == "matar" and o.alvo not in cat.mobs:
+                    self.erro("H20", onde, f"matar: o mob {o.alvo} não existe")
+                if o.tipo in ("coletar", "entregar") and not cat.item_existe(o.alvo):
+                    self.erro("H20", onde, f"{o.tipo}: o item {o.alvo} não existe")
+                if o.tipo == "falar" and o.alvo not in h.npcs:
+                    self.erro("H20", onde, f"falar: o NPC {o.alvo} não existe")
+                if o.tipo == "entregar" and o.para and o.para not in h.npcs:
+                    self.erro("H20", onde, f"entregar: o NPC {o.para} não existe")
+                if o.onde and not self.lugar_existe(c.regiao, o.onde):
+                    self.erro("H20", onde, f"o lugar {o.onde} não existe na mesa da região {c.regiao}")
+                elif o.tipo == "chegar":
+                    vit = (h.regioes.get(c.regiao) or {}).get("vitrine")
+                    if not vit or cat.lugar_no_mundo(vit, o.alvo) is None:
+                        self.erro("H20", onde, f"chegar: {o.alvo} não tem posição na mesa")
+                if o.tipo == "falar" and o.no:
+                    self.erro("H20", onde, "contrato não tem falas: tire a 'conversa' do objetivo")
+            for e in c.recompensas:
+                if e.tipo not in self.RECOMPENSAS_DE_CONTRATO:
+                    self.erro("H20", onde, f"'{e}': contrato só paga xp, moedas, item e facção (ele se repete e "
+                                           f"não produz fato de história)")
+                elif e.tipo == "item" and not cat.item_existe(e.alvo):
+                    self.erro("H20", onde, f"o item {e.alvo} não existe")
+                elif e.tipo == "faccao" and e.alvo not in h.faccoes:
+                    self.erro("H20", onde, f"a facção {e.alvo} não existe")
+            for a in C.atomos(c.requer):
+                if a.tipo == "quest" and a.alvo not in h.quests:
+                    self.erro("H20", onde, f"requer: a quest {a.alvo} não existe")
+                if a.tipo == "faccao" and a.alvo not in h.faccoes:
+                    self.erro("H20", onde, f"requer: a facção {a.alvo} não existe")
+            for a in C.atomos(c.quando):
+                if a.tipo not in GLOBAIS:
+                    self.erro("H20", onde, f"quando: '{a}' é do jogador; o quadro é o mesmo para todos, então o "
+                                           f"sorteio só lê evento e regiao (o que é do jogador vai em 'requer')")
+                elif a.tipo == "evento" and a.alvo not in h.eventos:
+                    self.erro("H20", onde, f"quando: o evento {a.alvo} não existe")
+            npc, problema = entrega(h, c)
+            if problema and not c.aposentada:
+                self.erro("H20", onde, problema)
+            elif npc and npc not in h.npcs:
+                self.erro("H20", onde, f"entrega: o NPC {npc} não existe")
+        # ninguém da história lê um contrato
+        for onde, conds, _ in contextos_de_condicao(h):
+            for a in C.atomos(conds):
+                if a.tipo == "quest" and a.alvo in h.contratos:
+                    self.erro("H20", onde, f"lê o contrato {a.alvo}: contrato se repete e não é fato de história")
+        for onde, efs, _, _ in contextos_de_efeito(h):
+            for e in efs:
+                if e.tipo == "inicia" and e.alvo in h.contratos:
+                    self.erro("H20", onde, f"inicia o contrato {e.alvo}: contrato só se pega no quadro")
+        for b in sorted(h.quadros.values(), key=lambda b: b.id):
+            onde = f"quadro:{b.id}"
+            if b.atendente and b.atendente not in h.npcs:
+                self.erro("H20", onde, f"atendente: o NPC {b.atendente} não existe")
+            ids = contratos_do_quadro(h, b)
+            vivos = []
+            for cid in ids:
+                c = h.contratos.get(cid)
+                if c is None:
+                    self.erro("H20", onde, f"o contrato {cid} não existe (contratos moram em "
+                                           f"historia/<regiao>/contratos/)")
+                elif not c.aposentada:
+                    vivos.append(c)
+            alvos = {alvo(c) for c in vivos}
+            if not vivos:
+                self.aviso("H20", onde, "não tem contrato para sortear: o quadro fica vazio")
+            elif len(alvos) < 2 * b.vagas:
+                self.aviso("H20", onde, f"{len(alvos)} alvo(s) diferentes para {b.vagas} vaga(s): com menos de "
+                                        f"{2 * b.vagas}, o quadro repete o alvo da janela anterior ou deixa vaga vazia")
+
     # ----- H18
 
     def h18(self):
@@ -764,6 +844,7 @@ def verificar(h: Historia, cat: Catalogo, roteiros=True) -> list[Problema]:
     v.h15()
     v.h17()
     v.h18()
+    v.h20()
     from .arco import h19
     v.p.extend(h19(h, cat))
     if roteiros and h.roteiros and not any(p.severidade == ERRO for p in v.p):

@@ -22,19 +22,30 @@ public class QuestLog {
             Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT.listOf())
                     .optionalFieldOf("active", Map.of()).forGetter(log -> log.active),
             ResourceLocation.CODEC.listOf().optionalFieldOf("completed", List.of())
-                    .forGetter(log -> List.copyOf(log.completed))
+                    .forGetter(log -> List.copyOf(log.completed)),
+            Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT)
+                    .optionalFieldOf("contracts", Map.of()).forGetter(log -> log.contracts)
     ).apply(instance, QuestLog::new));
 
     /** Quest ativa → progresso de cada objetivo (na ordem do JSON). Mantém a ordem em que foram aceitas. */
     private final Map<ResourceLocation, List<Integer>> active = new LinkedHashMap<>();
     private final Set<ResourceLocation> completed = new LinkedHashSet<>();
+    /** Contrato da Guilda → quantas vezes foi entregue. Contrato nunca entra em {@link #completed}. */
+    private final Map<ResourceLocation, Integer> contracts = new LinkedHashMap<>();
 
     public QuestLog() {
     }
 
-    private QuestLog(Map<ResourceLocation, List<Integer>> active, List<ResourceLocation> completed) {
+    private QuestLog(Map<ResourceLocation, List<Integer>> active, List<ResourceLocation> completed,
+                     Map<ResourceLocation, Integer> contracts) {
         active.forEach((id, progress) -> this.active.put(id, new ArrayList<>(progress)));
         this.completed.addAll(completed);
+        this.contracts.putAll(contracts);
+    }
+
+    /** Quantas vezes o contrato foi entregue. */
+    public int timesDone(ResourceLocation contract) {
+        return contracts.getOrDefault(contract, 0);
     }
 
     public boolean isActive(ResourceLocation quest) {
@@ -81,6 +92,17 @@ public class QuestLog {
     void complete(ResourceLocation quest) {
         active.remove(quest);
         completed.add(quest);
+    }
+
+    /** Contrato entregue: sai das ativas e conta mais uma vez; o quadro pode trazê-lo de novo. */
+    void completeContract(ResourceLocation contract) {
+        active.remove(contract);
+        contracts.merge(contract, 1, Integer::sum);
+    }
+
+    /** Desiste de uma quest ativa (contrato): o progresso se perde. */
+    void abandon(ResourceLocation quest) {
+        active.remove(quest);
     }
 
     /** Esquece a quest (ativa ou concluída). Para comandos de GM. */

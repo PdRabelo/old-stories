@@ -1,0 +1,25 @@
+{
+  "name": "Procurado: o Capitão",
+  "description": "O capitão dos saqueadores tem preço na cabeça. A Guilda quer a prova de que ele caiu.",
+  "requires": {
+    "level": 5
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:bandit_captain",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "xp": 120,
+    "coins": 40,
+    "factions": {
+      "guilda_dos_aventureiros": 4
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 1
+  }
+}

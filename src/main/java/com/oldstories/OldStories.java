@@ -24,6 +24,9 @@ import com.oldstories.registry.ModBlocks;
 import com.oldstories.registry.ModEffects;
 import com.oldstories.registry.ModEntities;
 import com.oldstories.registry.ModItems;
+import com.oldstories.registry.ModPosters;
+import com.oldstories.poster.PosterEvents;
+import com.oldstories.contract.ContractEvents;
 import com.oldstories.skill.SkillEvents;
 import com.oldstories.worldgen.WorldgenEvents;
 import com.oldstories.worldgen.WorldgenRegistries;
@@ -48,6 +51,8 @@ public class OldStories {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModEffects.EFFECTS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);   // antes dos itens: cada bloco registra o item dele
+        ModPosters.BLOCK_ENTITIES.register(modEventBus);   // registra também os dois blocos e itens de cartaz
+        com.oldstories.registry.ModAnimatedPieces.BLOCK_ENTITIES.register(modEventBus);   // peças animadas (fole)
         ModItems.ITEMS.register(modEventBus);
         ModItems.TABS.register(modEventBus);
         WorldgenRegistries.register(modEventBus);
@@ -70,6 +75,8 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(AmbientEvents.class);
         NeoForge.EVENT_BUS.register(RegionEvents.class);
         NeoForge.EVENT_BUS.register(HarvestEvents.class);
+        NeoForge.EVENT_BUS.register(PosterEvents.class);
+        NeoForge.EVENT_BUS.register(ContractEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
         NeoForge.EVENT_BUS.register(WorldgenEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);

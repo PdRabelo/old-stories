@@ -1,0 +1,25 @@
+{
+  "name": "Gárgulas do beiral",
+  "description": "Os beirais da torre velha estão tomados de gárgulas pequenas. Limpe o telhado.",
+  "requires": {
+    "level": 4
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:eave_gargoyle",
+      "count": 8
+    }
+  ],
+  "rewards": {
+    "xp": 80,
+    "coins": 22,
+    "factions": {
+      "guilda_dos_aventureiros": 2
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 2
+  }
+}

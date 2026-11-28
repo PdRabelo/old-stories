@@ -1,0 +1,17 @@
+{
+  "name": "Quadro da Guilda",
+  "slots": 4,
+  "hours": 6,
+  "contracts": [
+    "oldstories:arqueiros_saqueadores",
+    "oldstories:capitao_saqueador",
+    "oldstories:escorpioes_de_cinzas",
+    "oldstories:espiritos_de_cristal",
+    "oldstories:gargula_de_torre",
+    "oldstories:gargulas_de_beiral",
+    "oldstories:lobos_corrompidos",
+    "oldstories:saqueadores_da_estrada",
+    "oldstories:wendigo"
+  ],
+  "attendant": "oldstories:atendente_da_guilda"
+}

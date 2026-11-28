@@ -1,0 +1,7 @@
+titulo: "Saqueadores na estrada"
+diario: "Os saqueadores voltaram a cobrar pedágio na estrada. Cinco a menos e os carroceiros respiram."
+requer: [nivel >= 2]
+objetivos:
+  - matar: oldstories:bandit x5
+recompensas: [xp 40, moedas 12, faccao guilda_dos_aventureiros +1]
+peso: 3

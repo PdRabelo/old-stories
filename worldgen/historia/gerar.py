@@ -228,6 +228,8 @@ class _Gerador:
         if q.aposentada:
             self.q2("quest aposentada (retired)")
             j["retired"] = True
+        if q.oferta and q.oferta.ao_aceitar:     # aceitar pelo cartaz (fora do diálogo) roda o mesmo
+            j["on_accept"] = [self.acao(e) for e in q.oferta.ao_aceitar]
         return j
 
     # ----- diálogo
@@ -360,6 +362,28 @@ class _Gerador:
             j["retired"] = True
         return j
 
+    def contrato(self, q: Quest) -> dict:
+        """Contrato (Q5): a quest de sempre + 'contract' (peso e condições do mundo para o sorteio)."""
+        from .contratos import entrega
+        j = self.quest(q)
+        self.onde = f"contrato:{q.id}"
+        npc, _ = entrega(self.h, q)
+        if npc:
+            j["turn_in"] = rid(npc)
+        c: dict = {"weight": q.peso}
+        if q.quando:
+            c["when"] = self.conds(q.quando)
+        j["contract"] = c
+        return j
+
+    def quadro(self, b) -> dict:
+        from .contratos import contratos_do_quadro
+        j = {"name": b.nome, "slots": b.vagas, "hours": b.horas,
+             "contracts": [rid(c) for c in contratos_do_quadro(self.h, b)]}
+        if b.atendente:
+            j["attendant"] = rid(b.atendente)
+        return j
+
     def faccao(self, fid: str) -> dict:
         f = self.h.faccoes.get(fid) or {}
         faixas = f.get("faixas") or {}
@@ -419,6 +443,10 @@ def compilar(h: Historia, cat: Catalogo | None = None) -> Compilado:
     prof = profundidades(h)
     for qid in sorted(h.quests):
         out.arquivos[f"quest/{qid}.json"] = g.quest(h.quests[qid])
+    for cid in sorted(h.contratos):
+        out.arquivos[f"quest/{cid}.json"] = g.contrato(h.contratos[cid])
+    for bid in sorted(h.quadros):
+        out.arquivos[f"board/{bid}.json"] = g.quadro(h.quadros[bid])
     for nid in sorted(h.npcs):
         out.arquivos[f"npc/{nid}.json"] = g.npc(nid)
         out.arquivos[f"dialogue/{nid}.json"] = g.dialogo(nid, prof)

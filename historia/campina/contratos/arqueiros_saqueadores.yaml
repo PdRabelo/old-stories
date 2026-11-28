@@ -1,0 +1,7 @@
+titulo: "Arqueiros na mata"
+diario: "Flechas saindo do mato. Os arqueiros dos saqueadores atiram em quem passa sozinho."
+requer: [nivel >= 2]
+objetivos:
+  - matar: oldstories:bandit_archer x4
+recompensas: [xp 45, moedas 14, faccao guilda_dos_aventureiros +1]
+peso: 2

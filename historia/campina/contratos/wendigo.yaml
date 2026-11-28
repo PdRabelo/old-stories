@@ -1,0 +1,7 @@
+titulo: "Procurado: o Wendigo"
+diario: "Algo grita no bosque de pinheiros. Três lenhadores não voltaram."
+requer: [nivel >= 9]
+objetivos:
+  - matar: oldstories:wendigo x1
+recompensas: [xp 300, moedas 90, faccao guilda_dos_aventureiros +6]
+peso: 1

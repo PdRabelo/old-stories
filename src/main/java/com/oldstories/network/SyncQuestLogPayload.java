@@ -2,8 +2,10 @@ package com.oldstories.network;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.oldstories.OldStories;
+import com.oldstories.poster.PosterSummary;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -23,9 +25,16 @@ public record SyncQuestLogPayload(List<Entry> active, List<String> completed, Li
     private static final int MAX_QUESTS = 64;
     private static final int MAX_OBJECTIVES = 16;
 
-    /** Quest ativa. {@code turnIn} vazio = não precisa entregar. */
+    /**
+     * Quest ativa. {@code turnIn} vazio = não precisa entregar. {@code poster}: só nos contratos da Guilda, o cartaz
+     * que o diário desenha na aba Contratos.
+     */
     public record Entry(ResourceLocation id, String name, String description, boolean ready, String turnIn,
-                        List<Objective> objectives) {}
+                        List<Objective> objectives, Optional<PosterSummary> poster) {
+        public boolean contract() {
+            return poster.isPresent();
+        }
+    }
 
     public record Objective(Component label, int progress, int required) {
         public boolean done() {
@@ -56,6 +65,8 @@ public record SyncQuestLogPayload(List<Entry> active, List<String> completed, Li
                 buf.writeVarInt(objective.progress());
                 buf.writeVarInt(objective.required());
             }
+            buf.writeBoolean(entry.poster().isPresent());
+            entry.poster().ifPresent(poster -> poster.write(buf));
         }
         int done = Math.min(completed.size(), MAX_QUESTS);
         buf.writeVarInt(done);
@@ -84,7 +95,8 @@ public record SyncQuestLogPayload(List<Entry> active, List<String> completed, Li
                 Component label = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
                 list.add(new Objective(label, buf.readVarInt(), buf.readVarInt()));
             }
-            active.add(new Entry(id, name, description, ready, turnIn, list));
+            Optional<PosterSummary> poster = buf.readBoolean() ? Optional.of(PosterSummary.read(buf)) : Optional.empty();
+            active.add(new Entry(id, name, description, ready, turnIn, list, poster));
         }
         int done = Math.min(buf.readVarInt(), MAX_QUESTS);
         List<String> completed = new ArrayList<>(done);

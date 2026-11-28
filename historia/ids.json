@@ -1,12 +1,25 @@
 {
  "quests": [
+  "arqueiros_saqueadores",
   "bandit_captain",
+  "capitao_saqueador",
   "elemental_trial",
+  "escorpioes_de_cinzas",
+  "espiritos_de_cristal",
+  "gargula_de_torre",
+  "gargulas_de_beiral",
+  "lobos_corrompidos",
+  "material_para_o_barril",
+  "primeira_caneca",
   "road_threat",
-  "stolen_goods"
+  "saqueadores_da_estrada",
+  "stolen_goods",
+  "wendigo"
  ],
  "npcs": [
   "arcane_master",
+  "atendente_da_guilda",
+  "cervejeiro",
   "earth_spirit",
   "fazendeiro_das_ervas",
   "guard_captain",

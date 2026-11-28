@@ -5,23 +5,38 @@ import java.util.List;
 
 import com.oldstories.client.ClientKeys;
 import com.oldstories.client.ClientQuestLog;
+import com.oldstories.client.render.PosterGui;
+import com.oldstories.network.PosterActionPayload;
 import com.oldstories.network.SyncQuestLogPayload;
+import com.oldstories.quest.QuestManager;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Diário de quests (tecla J): as ativas, com descrição e objetivos, e a lista das concluídas.
- * Rola com a roda do mouse.
+ * Diário de quests (tecla J), em duas abas:
+ * <ul>
+ * <li><b>Quests</b>: as ativas, com descrição e objetivos, as facções e as concluídas (rola com a roda do mouse);</li>
+ * <li><b>Contratos</b>: os contratos da Guilda como os cartazes arrancados do quadro, pregados lado a lado numa
+ * tábua, com o alvo e a contagem embaixo (HISTORIA_MODELO.md 13.5). Clique num cartaz abre o cartaz ampliado, com
+ * Desistir.</li>
+ * </ul>
  */
 public class QuestJournalScreen extends Screen {
     private static final int PANEL_WIDTH = 300;
-    private static final int PANEL_HEIGHT = 210;
+    private static final int PANEL_HEIGHT = 216;
     private static final int PADDING = 10;
     private static final int LINE_HEIGHT = 10;
-    private static final int CONTENT_TOP = 24;
+    private static final int CONTENT_TOP = 38;
+    private static final int TAB_Y = 21;
+    private static final int TAB_HEIGHT = 12;
+    /** A tábua onde os contratos ficam pregados. */
+    private static final int BOARD_TOP = 36;
+    private static final int BOARD_HEIGHT = 160;
+    private static final int SLOT_STEP = 96;
 
     private static final int COLOR_PANEL = 0xE0101418;
     private static final int COLOR_PANEL_BORDER = 0xFF6B5A3A;
@@ -31,6 +46,15 @@ public class QuestJournalScreen extends Screen {
     private static final int COLOR_MUTED = 0xFF8A8A8A;
     private static final int COLOR_DONE = 0xFF7FD13B;
     private static final int COLOR_READY = 0xFFFFE066;
+    private static final int COLOR_BOARD = 0xFF5C422A;
+    private static final int COLOR_BOARD_LINE = 0xFF4E3824;
+    private static final int COLOR_CREAM = 0xFFECDAB4;
+    private static final int COLOR_STAMP = 0xFF8C2218;
+
+    private enum Tab { QUESTS, CONTRACTS }
+
+    /** A última aba aberta (o diário volta nela). */
+    private static Tab tab = Tab.QUESTS;
 
     /** Uma linha pronta para desenhar. */
     private record Line(FormattedCharSequence text, int color, int indent) {}
@@ -53,15 +77,22 @@ public class QuestJournalScreen extends Screen {
         return (PANEL_HEIGHT - CONTENT_TOP - PADDING) / LINE_HEIGHT;
     }
 
-    /** Monta todas as linhas do diário (refeito a cada quadro: o registro pode mudar com a tela aberta). */
+    private static List<SyncQuestLogPayload.Entry> contracts() {
+        return ClientQuestLog.active().stream().filter(SyncQuestLogPayload.Entry::contract).toList();
+    }
+
+    /** Monta todas as linhas da aba Quests (refeito a cada quadro: o registro pode mudar com a tela aberta). */
     private List<Line> buildLines() {
         int textWidth = PANEL_WIDTH - PADDING * 2;
         List<Line> lines = new ArrayList<>();
         List<SyncQuestLogPayload.Entry> active = ClientQuestLog.active();
-        if (active.isEmpty()) {
+        if (active.stream().allMatch(SyncQuestLogPayload.Entry::contract)) {
             lines.add(new Line(Component.translatable("screen.oldstories.journal.none").getVisualOrderText(), COLOR_MUTED, 0));
         }
         for (SyncQuestLogPayload.Entry entry : active) {
+            if (entry.contract()) {
+                continue;                                 // os contratos ficam na aba deles
+            }
             lines.add(new Line(Component.literal(entry.name()).getVisualOrderText(), COLOR_NAME, 0));
             if (!entry.description().isEmpty()) {
                 for (FormattedCharSequence part : font.split(Component.literal(entry.description()), textWidth - 6)) {
@@ -96,6 +127,36 @@ public class QuestJournalScreen extends Screen {
         return lines;
     }
 
+    // --- abas
+
+    private Component tabLabel(Tab which) {
+        return which == Tab.QUESTS ? Component.translatable("screen.oldstories.journal.tab.quests")
+                : Component.translatable("screen.oldstories.journal.tab.contracts", contracts().size(),
+                        QuestManager.MAX_ACTIVE_CONTRACTS);
+    }
+
+    /** {x início, x fim} de cada aba. */
+    private int[][] tabBounds() {
+        int x = left + PADDING;
+        int[][] out = new int[Tab.values().length][];
+        for (int i = 0; i < out.length; i++) {
+            int w = font.width(tabLabel(Tab.values()[i])) + 10;
+            out[i] = new int[] {x, x + w};
+            x += w + 4;
+        }
+        return out;
+    }
+
+    private int slotX(int index) {
+        return left + PADDING + 4 + index * SLOT_STEP;
+    }
+
+    private int slotY() {
+        return top + BOARD_TOP + 6;
+    }
+
+    // --- entrada
+
     /** A mesma tecla que abre também fecha. */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
@@ -107,11 +168,44 @@ public class QuestJournalScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            int[][] bounds = tabBounds();
+            for (int i = 0; i < bounds.length; i++) {
+                if (mouseX >= bounds[i][0] && mouseX < bounds[i][1]
+                        && mouseY >= top + TAB_Y && mouseY < top + TAB_Y + TAB_HEIGHT) {
+                    tab = Tab.values()[i];
+                    scroll = 0;
+                    return true;
+                }
+            }
+            if (tab == Tab.CONTRACTS) {
+                List<SyncQuestLogPayload.Entry> list = contracts();
+                for (int i = 0; i < list.size() && i < QuestManager.MAX_ACTIVE_CONTRACTS; i++) {
+                    int x = slotX(i);
+                    int y = slotY();
+                    if (mouseX >= x && mouseX < x + PosterGui.WIDTH && mouseY >= y && mouseY < y + PosterGui.HEIGHT) {
+                        PacketDistributor.sendToServer(PosterActionPayload.onQuest(
+                                PosterActionPayload.Action.VIEW_CONTRACT, list.get(i).id()));
+                        return true;
+                    }
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (tab != Tab.QUESTS) {
+            return true;
+        }
         int max = Math.max(0, buildLines().size() - visibleLines());
         scroll = Math.max(0, Math.min(max, scroll + (scrollY > 0 ? -3 : 3)));
         return true;
     }
+
+    // --- desenho
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -124,6 +218,20 @@ public class QuestJournalScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawString(font, title, left + PADDING, top + 8, COLOR_TITLE, false);
+        int[][] bounds = tabBounds();
+        for (int i = 0; i < bounds.length; i++) {
+            Tab which = Tab.values()[i];
+            if (which == tab) {
+                graphics.fill(bounds[i][0], top + TAB_Y, bounds[i][1], top + TAB_Y + TAB_HEIGHT, 0xFF3C3020);
+                graphics.renderOutline(bounds[i][0], top + TAB_Y, bounds[i][1] - bounds[i][0], TAB_HEIGHT, 0xFFAA8C50);
+            }
+            graphics.drawString(font, tabLabel(which), bounds[i][0] + 5, top + TAB_Y + 2,
+                    which == tab ? COLOR_NAME : COLOR_MUTED, false);
+        }
+        if (tab == Tab.CONTRACTS) {
+            renderContracts(graphics);
+            return;
+        }
 
         List<Line> lines = buildLines();
         scroll = Math.max(0, Math.min(scroll, Math.max(0, lines.size() - visibleLines())));
@@ -137,6 +245,56 @@ public class QuestJournalScreen extends Screen {
             String page = (scroll + 1) + "-" + Math.min(lines.size(), scroll + visibleLines()) + "/" + lines.size();
             graphics.drawString(font, page, left + PANEL_WIDTH - PADDING - font.width(page), top + 8, COLOR_MUTED, false);
         }
+    }
+
+    /** Os contratos pregados na tábua, com o alvo e a contagem embaixo de cada um. */
+    private void renderContracts(GuiGraphics graphics) {
+        int boardLeft = left + PADDING;
+        int boardRight = left + PANEL_WIDTH - PADDING;
+        int boardTop = top + BOARD_TOP;
+        graphics.fill(boardLeft, boardTop, boardRight, boardTop + BOARD_HEIGHT, COLOR_BOARD);
+        for (int y = boardTop + 15; y < boardTop + BOARD_HEIGHT; y += 15) {
+            graphics.fill(boardLeft, y, boardRight, y + 1, COLOR_BOARD_LINE);
+        }
+        List<SyncQuestLogPayload.Entry> list = contracts();
+        if (list.isEmpty()) {
+            int y = boardTop + 60;
+            for (FormattedCharSequence part : font.split(Component.translatable("screen.oldstories.journal.no_contracts"),
+                    boardRight - boardLeft - 20)) {
+                graphics.drawCenteredString(font, part, (boardLeft + boardRight) / 2, y, COLOR_CREAM);
+                y += LINE_HEIGHT;
+            }
+            return;
+        }
+        for (int i = 0; i < list.size() && i < QuestManager.MAX_ACTIVE_CONTRACTS; i++) {
+            SyncQuestLogPayload.Entry entry = list.get(i);
+            int x = slotX(i);
+            int y = slotY();
+            graphics.fill(x + 2, y + 2, x + PosterGui.WIDTH + 2, y + PosterGui.HEIGHT + 2, 0x60000000);
+            PosterGui.draw(graphics, font, entry.poster().get(), x, y);
+            int center = x + PosterGui.WIDTH / 2;
+            if (entry.ready()) {
+                PosterGui.stamp(graphics, font, Component.translatable("poster.oldstories.stamp.ready").getString(),
+                        center, y + 46, COLOR_STAMP);
+            }
+            int ty = y + PosterGui.HEIGHT + 4;
+            List<FormattedCharSequence> name = font.split(entry.poster().get().name(), PosterGui.WIDTH);
+            for (int j = 0; j < Math.min(2, name.size()); j++) {
+                graphics.drawCenteredString(font, name.get(j), center, ty, COLOR_CREAM);
+                ty += LINE_HEIGHT;
+            }
+            if (!entry.objectives().isEmpty()) {
+                SyncQuestLogPayload.Objective objective = entry.objectives().get(0);
+                graphics.drawCenteredString(font, objective.progress() + "/" + objective.required(), center, ty,
+                        entry.ready() ? COLOR_DONE : COLOR_TEXT);
+                ty += LINE_HEIGHT;
+            }
+            if (entry.ready() && !entry.turnIn().isEmpty()) {
+                graphics.drawCenteredString(font, "→ " + entry.turnIn(), center, ty, COLOR_READY);
+            }
+        }
+        graphics.drawString(font, Component.translatable("screen.oldstories.journal.contracts_hint"),
+                left + PADDING, top + PANEL_HEIGHT - 12, COLOR_MUTED, false);
     }
 
     @Override

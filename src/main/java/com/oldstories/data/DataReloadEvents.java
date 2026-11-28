@@ -2,6 +2,7 @@ package com.oldstories.data;
 
 import com.oldstories.story.FactionDefinition;
 import com.oldstories.ambient.AmbientEffect;
+import com.oldstories.contract.ContractBoard;
 import com.oldstories.dialogue.DialogueManager;
 import com.oldstories.harvest.HarvestNode;
 import com.oldstories.magic.Reaction;
@@ -37,6 +38,7 @@ public final class DataReloadEvents {
         event.addListener(ShopManager.SHOPS.loader());
         event.addListener(ItemValues.TABLES.loader());
         event.addListener(QuestManager.QUESTS.loader());
+        event.addListener(ContractBoard.BOARDS.loader());
         event.addListener(Skills.SKILLS.loader());
         event.addListener(ClassDefinition.CLASSES.loader());
         event.addListener(Reaction.REACTIONS.loader());

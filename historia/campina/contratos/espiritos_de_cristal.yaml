@@ -1,0 +1,7 @@
+titulo: "Espíritos de cristal"
+diario: "Luzes frias nas grutas. Os mineiros não descem enquanto os espíritos de cristal andarem por lá."
+requer: [nivel >= 5]
+objetivos:
+  - matar: oldstories:espirito_cristal x4
+recompensas: [xp 90, moedas 24, faccao guilda_dos_aventureiros +2]
+peso: 1

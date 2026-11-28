@@ -344,6 +344,7 @@ Pequeno, porque o compilador gera o JSON que o mod já lê:
 | **Q2** 🧪 | Acréscimos no mod (seção 8) | Compila; a cadeia do Aldric roda no jogo só com JSON gerado; NPCs aparecem sozinhos na posição |
 | **Q3** 🧪 | Mesa: camada História e ocupante → NPC | NPCs da Campina na página e no jogo vindos da mesma fonte |
 | **Q4** 🧪 | Skill `/quest`: brainstorm → ficha do arco → aprovação → YAML → verificar → roteiro → compilar → instalar | Um arco novo criado do brainstorm sem tocar em nada canônico, com o verificador limpo |
+| **Q5** 🧪 | Contratos da Guilda: quadro com vagas, sorteio a cada 6 h, contrato no diário (seção 13) | No jogo: pegar um contrato no quadro, ele some para todos, aparece no diário e é entregue no balcão |
 
 Q1 é o teste do modelo: se ele não pega os problemas da escada do Aldric, o modelo está errado e se corrige
 antes de tocar no Java.
@@ -505,3 +506,141 @@ Testes: `worldgen/tests/test_historia_q4.py` (18).
 
 **Pronto quando** (seção 10): o primeiro arco criado pelo `/quest` a partir de um brainstorm ou gancho, sem tocar
 em nada canônico e com o verificador limpo.
+
+## 13. Q5: Contratos da Guilda (aprovado 2026-11-28; escrito, Java sem compilar)
+
+Brainstorm de 2026-11-28. O GDD §6.4 pede um quadro no hall da Guilda: caçar, escoltar, entregar, limpar covis.
+O que já está decidido pelo usuário vem marcado **(decidido)**.
+
+### 13.1 As peças
+
+**Contrato.** Um molde de quest em `historia/<regiao>/contratos/<id>.yaml`, com `tipo: contrato`, fora dos arcos:
+
+```yaml
+titulo: Lobos na estrada
+diario: "A Guilda paga por cinco lobos da estrada do norte."
+objetivos:
+  - matar: lobo x5
+recompensas: [moedas 15, faccao guilda_dos_aventureiros +2]
+quando: [nivel >= 2]       # opcional: só entra no sorteio se valer
+peso: 3                    # opcional: chance no sorteio (padrão 1)
+entrega: balcao            # padrão para matar/coletar; outros tipos entregam no NPC do contrato
+```
+
+- O contrato **não produz fato**: nada de `produz`, marcos ou escolhas. Uma quest do grafo não pode ler um contrato
+  (código novo, H20). Assim ele se repete sem tocar a história nem o cânone.
+- As recompensas repetidas são permitidas: o H17 não vale para contrato, porque o sorteio já limita.
+- O cartaz pega o retrato e o tipo sozinho do objetivo (ficha do cartaz, `cartaz:` opcional).
+
+**Quadro.** Declarado na região (`historia/<regiao>/quadros.yaml`): id, quantas vagas, de quais contratos sorteia,
+onde fica o balcão (o posto `balcao` da construção do hall, como os NPCs do Q3) e o NPC atendente.
+
+**Vaga.** Cada cartaz da parede do hall guarda `quadro` + `vaga`, em vez de um id de quest fixo
+(`/oldstories poster slot <quadro> <vaga>` agora, pela mesa depois). O cartaz de quest fixa continua existindo para
+tavernas e estradas.
+
+### 13.2 O sorteio
+
+- **A cada 6 horas reais (decidido).** A janela é `floor(hora_real / 6 h)`; muda à 0 h, 6 h, 12 h e 18 h do relógio
+  do servidor. Não depende de dormir nem do dia do Minecraft.
+- O sorteio usa `(quadro, janela)` como semente: todo mundo vê o mesmo quadro na mesma janela, e o sorteio em si
+  não precisa ser salvo.
+- Regras: só entra contrato cujo `quando` vale; o mesmo alvo (mob) não aparece em duas vagas da mesma janela; o
+  alvo da janela anterior não volta na seguinte. Se faltar contrato, a vaga fica vazia (aviso no verificador quando
+  a lista é menor que as vagas + as do sorteio anterior).
+- **O mesmo contrato só volta quando o sorteio o trouxer de volta (decidido).** Não há espera extra por jogador.
+
+### 13.3 Pegar, sumir e entregar
+
+- **Quem pegou leva (decidido):** aceitar tira o cartaz da vaga **para todos** até a próxima janela; os outros veem
+  o prego e o papel rasgado. Isso precisa de um estado salvo no mundo (vagas tomadas na janela atual), no estilo do
+  `WorldFacts`: `{quadro, janela, vaga → jogador}`. O servidor confere a vaga ao aceitar (dois jogadores no mesmo
+  clique: o primeiro leva, o segundo recebe "alguém já levou").
+- **No máximo 3 contratos ativos (decidido).** O quarto não aceita e diz por quê.
+- **Vale até terminar (decidido):** o contrato aceito não expira quando a janela muda.
+- **Não vira item (decidido):** o contrato vai para o **diário**, numa seção própria, desenhado como um contratinho
+  (papel, retrato, carimbo, progresso). O visual sai de um refinamento junto com o usuário (13.5).
+- **Entrega (decidido):** contrato de matar entrega no **balcão da Guilda**, com o atendente; escolta, mensagem e
+  outros tipos completam no NPC do próprio contrato.
+- **Desistir** (proposta): botão no diário; o contrato some do diário e **não volta** ao quadro naquela janela.
+
+### 13.4 O que muda no código
+
+- `QuestLog`: um contrato é uma quest repetível. Ao concluir, ela **não** entra em `completed`; conta só
+  `vezes_feito` (para o diário e, no futuro, para a reputação da Guilda). Ativas continuam com progresso.
+- Novo `ContractBoards` (servidor): lê os quadros, calcula o sorteio da janela, guarda as vagas tomadas e manda ao
+  cliente o resumo de cada vaga.
+- Cartaz em modo vaga: o resumo vem do quadro, não da quest.
+- Diário: seção "Contratos" com o desenho novo; pacote com os contratos ativos e o progresso.
+- Python: `carregar` (contratos e quadros), `verificar` (H20, H17 sem efeito, lista curta), `motor` (sorteio e
+  repetição, para testar o sorteio sem o jogo), `gerar` (JSON de contrato e quadro).
+- Fora deste Q5: o rumor (`tipo: rumor`, ouvir sem aceitar, diário que se atualiza), reputação da Guilda que
+  libera contratos melhores, escolta como objetivo, o hall da Guilda na mesa.
+
+### 13.5 Em aberto
+
+1. ~~O desenho do contrato no diário~~ **decidido em 2026-11-28 (opção A do estudo em
+   `art/forge/out/contratos/`, fora do git):** aba "Contratos" no diário com os cartazes 1×1 arrancados, pregados
+   lado a lado numa tábua (até 3); embaixo de cada um, o alvo e a contagem em número (`7/10`, que aguenta qualquer
+   quantidade); pronto = carimbo CUMPRIDO no cartaz e "→ Balcão". Clique no cartaz abre o cartaz ampliado com o texto
+   de verdade (descrição, objetivo com contagem, prêmio, onde entregar) e os botões Voltar e Desistir: é a **mesma
+   tela** do clique no cartaz da parede (E3 da ficha do cartaz), só com Desistir no lugar de Aceitar.
+2. **O hall da Guilda e o atendente:** ainda não existem na Campina. Até lá, o quadro de teste fica onde o GM puser,
+   e o balcão é um NPC provisório.
+3. **Quantas vagas** por quadro (proposta: 6) e o tamanho da lista da Campina (proposta: 8 contratos, com os mobs
+   que já existem).
+
+### 13.6 Estado (2026-11-28): escrito, Java sem compilar; aguarda o teste no jogo
+
+O que ficou diferente do rascunho:
+- **Vagas:** o quadro da Campina tem **4** (não 6) e **9 contratos** com alvos diferentes (2 × vagas, para o sorteio
+  nunca repetir o alvo da janela anterior). Um contrato por mob que existe: lobos (6), saqueadores (5), arqueiros (4),
+  escorpiões (5), gárgulas de beiral (8), espíritos de cristal (4) e os procurados capitão, gárgula de torre e
+  Wendigo (1). Nível pedido = nível do mob; prêmio em moedas, XP e reputação na facção nova **Guilda dos
+  Aventureiros** (`mundo.yaml`).
+- **Atendente provisório:** `atendente_da_guilda` fica na ponta oeste do balcão da taverna (`posicao` fixa, ao lado
+  do taverneiro) até o hall da Guilda existir; aí ganha ocupante e a `posicao` sai.
+- **Sorteio com semente misturada:** `java.util.Random` com sementes seguidas (janelas vizinhas) dava o primeiro
+  número quase igual; a semente passa por splitmix64 antes. Python e Java dão o mesmo número (conferido no jshell).
+- **Entrega sem diálogo:** o contrato pronto é entregue só de abrir a conversa com quem recebe (como o `entregar`),
+  sem opção nova no diálogo gerado.
+- **`on_accept`:** a quest normal aceita no cartaz da parede roda o mesmo `ao_aceitar` da oferta no diálogo (o pão
+  do Aldric). O compilador escreve as ações nos dois lugares; o `comparar` ignora o campo.
+
+Python (`worldgen/historia/`): `contratos.py` (alvo, quem recebe, o sorteio e o `java.util.Random` em Python),
+`carregar` lê `contratos/` e `quadros.yaml`, H20 no `verificar`, `gerar` escreve `quest/<contrato>.json` (com
+`contract`) e `board/<quadro>.json`, o `motor` sabe aceitar, desistir, entregar e sortear. Testes:
+`worldgen/tests/test_historia_q5.py` (22).
+
+Java: `contract/` (`ContractBoard`, `ContractBoards` com o estado salvo em `data/oldstories_contract_boards.dat`,
+`ContractEvents`), `Quest.contract` e `on_accept`, `QuestLog.contracts` (vezes feito), `QuestManager` (aceitar,
+limite de 3, desistir, entrega ao abrir a conversa), cartaz em modo vaga (`PosterBlockEntity` board/slot, papel
+rasgado quando levado), clique no cartaz (`PosterBlock.useWithoutItem` → `PosterViews` → `PosterScreen`), aba
+Contratos no diário (`QuestJournalScreen` + `PosterGui`). Pacotes `OpenPosterPayload` e `PosterActionPayload`
+(protocolo 11).
+
+Comandos de GM: `/oldstories poster slot <quadro> <vaga>` (olhando para o cartaz), `/oldstories board <quadro>` (o
+sorteio de agora e quem levou), `/oldstories board <quadro> next` (pula para a próxima janela).
+
+Fora deste Q5 (ficam para depois): carimbo por jogador no cartaz da parede (ACEITO/CONCLUÍDO só aparece na tela do
+clique), a reputação da Guilda liberar contratos melhores, o rumor, a escolta como objetivo e o hall da Guilda na mesa.
+
+**Roteiro de teste no jogo (Q5):**
+1. Compilar e entrar no save da campina como GM. `/tp` para a taverna: o **Atendente da Guilda** aparece sozinho na
+   ponta oeste do balcão, ao lado do taverneiro.
+2. Pôr 4 cartazes 1×1 numa parede e, olhando para cada um, `/oldstories poster slot oldstories:guilda_campina 1`
+   (2, 3, 4). Os quatro mostram contratos diferentes (bichos diferentes). `/oldstories board oldstories:guilda_campina`
+   lista as mesmas 4 vagas e quando o quadro troca.
+3. Clique direito num cartaz: abre o cartaz ampliado com a descrição, "Matar ... 0/N", prêmio e "Entregar: Atendente
+   da Guilda". Abaixo do nível pedido: "Requer nível N" e sem Aceitar. Com nível (`/oldstories level ...` ou o comando
+   que você usa): **Aceitar** → a vaga vira o prego com uma tira de papel, para todos.
+4. Diário (J), aba **Contratos 1/3**: o cartaz pregado na tábua, com o alvo e `0/N`. Clique no cartaz: a mesma tela,
+   com **Desistir**. Pegar mais dois: o quarto diz "Você já tem 3 contratos".
+5. Matar os N bichos: o contador sobe; pronto → carimbo CUMPRIDO no diário e "→ Atendente da Guilda". Falar com o
+   atendente: moedas, XP e a facção "Guilda dos Aventureiros" no diário. O contrato some do diário.
+6. `/oldstories board oldstories:guilda_campina next`: os cartazes voltam, nenhum com o bicho da janela anterior.
+   O contrato que você entregou pode voltar mais tarde e ser pego de novo.
+7. Desistir de um contrato: ele some do diário e a vaga dele continua rasgada até a troca.
+8. Multiplayer (se der): dois jogadores clicam Aceitar na mesma vaga; um leva, o outro vê "Alguém já levou".
+9. Cartaz de quest normal (`/oldstories poster set oldstories:road_threat`, personagem novo): Aceitar começa a quest
+   e dá o pão, como no diálogo do Aldric.

@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -15,6 +16,7 @@ import com.oldstories.story.Factions;
 import com.oldstories.data.DataDefinitions;
 import com.oldstories.network.SyncQuestLogPayload;
 import com.oldstories.npc.NpcDefinition;
+import com.oldstories.poster.PosterSummary;
 import com.oldstories.player.MainInventory;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.registry.ModAttachments;
@@ -43,6 +45,11 @@ public final class QuestManager {
     private static final int INVENTORY_CHECK_TICKS = 20;
     /** Quantas quests concluídas vão para o diário (as mais recentes). */
     private static final int MAX_COMPLETED_SHOWN = 64;
+    /** Contratos da Guilda ativos ao mesmo tempo, por jogador (HISTORIA_MODELO.md seção 13.3). */
+    public static final int MAX_ACTIVE_CONTRACTS = 3;
+
+    /** Por que um contrato não pôde ser aceito. */
+    public enum ContractRefusal { NOT_CONTRACT, ALREADY_ACTIVE, LIMIT, REQUIREMENTS }
 
     public enum State { NOT_STARTED, ACTIVE, READY, COMPLETED }
 
@@ -114,8 +121,8 @@ public final class QuestManager {
         if (quest == null) {
             return false;
         }
-        if (!force && !isAvailable(player, questId)) {
-            return false;
+        if (!force && (quest.isContract() || !isAvailable(player, questId))) {
+            return false;                    // contrato só se pega no quadro (acceptContract)
         }
         // GM forçando: recomeça do zero, mesmo se já estava ativa ou concluída.
         log(player).forget(questId);
@@ -141,7 +148,11 @@ public final class QuestManager {
         if (!force) {
             quest.objectives().forEach(objective -> objective.onTurnIn(player));
         }
-        log(player).complete(questId);
+        if (quest.isContract()) {
+            log(player).completeContract(questId);
+        } else {
+            log(player).complete(questId);
+        }
         announcedReady(player).remove(questId);
         giveRewards(player, quest);
         player.sendSystemMessage(Component.translatable("message.oldstories.quest.completed", quest.name())
@@ -183,6 +194,87 @@ public final class QuestManager {
         }
     }
 
+    /** Aceita a quest pelo cartaz da parede (fora do diálogo): começa e roda as ações de "on_accept". */
+    public static boolean acceptFromPoster(ServerPlayer player, ResourceLocation questId) {
+        Quest quest = QUESTS.get(questId);
+        if (quest == null || quest.isContract() || !start(player, questId, false)) {
+            return false;
+        }
+        for (DialogueAction action : quest.onAccept()) {
+            if (action.canApply(player)) {
+                action.apply(player, null);
+            }
+        }
+        return true;
+    }
+
+    // --- Contratos da Guilda ---
+
+    public static int activeContracts(ServerPlayer player) {
+        int count = 0;
+        for (ResourceLocation questId : log(player).activeQuests()) {
+            Quest quest = QUESTS.get(questId);
+            if (quest != null && quest.isContract()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** O que impede o jogador de pegar o contrato agora, ou null se pode. Não olha o quadro (isso é do quadro). */
+    public static ContractRefusal contractRefusal(ServerPlayer player, ResourceLocation questId) {
+        Quest quest = QUESTS.get(questId);
+        if (quest == null || !quest.isContract() || quest.retired()) {
+            return ContractRefusal.NOT_CONTRACT;
+        }
+        if (log(player).isActive(questId)) {
+            return ContractRefusal.ALREADY_ACTIVE;
+        }
+        if (activeContracts(player) >= MAX_ACTIVE_CONTRACTS) {
+            return ContractRefusal.LIMIT;
+        }
+        return isAvailable(player, questId) ? null : ContractRefusal.REQUIREMENTS;
+    }
+
+    /** Começa o contrato (quem chama já tirou o cartaz do quadro). */
+    public static boolean startContract(ServerPlayer player, ResourceLocation questId) {
+        Quest quest = QUESTS.get(questId);
+        if (quest == null || contractRefusal(player, questId) != null) {
+            return false;
+        }
+        log(player).start(questId, quest.objectives().size());
+        player.sendSystemMessage(Component.translatable("message.oldstories.contract.taken", quest.name())
+                .withStyle(ChatFormatting.GOLD));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1F, 0.8F);
+        afterProgress(player, questId, quest);
+        return true;
+    }
+
+    /** Desiste do contrato: o progresso se perde e o cartaz não volta ao quadro naquela janela. */
+    public static boolean abandonContract(ServerPlayer player, ResourceLocation questId) {
+        Quest quest = QUESTS.get(questId);
+        if (quest == null || !quest.isContract() || !log(player).isActive(questId)) {
+            return false;
+        }
+        log(player).abandon(questId);
+        announcedReady(player).remove(questId);
+        player.sendSystemMessage(Component.translatable("message.oldstories.contract.abandoned", quest.name())
+                .withStyle(ChatFormatting.GRAY));
+        sync(player);
+        return true;
+    }
+
+    /** Contratos prontos são entregues a quem recebe só de abrir a conversa (não há opção no diálogo). */
+    private static void turnInContracts(ServerPlayer player, ResourceLocation npcId) {
+        for (ResourceLocation questId : List.copyOf(log(player).activeQuests())) {
+            Quest quest = QUESTS.get(questId);
+            if (quest != null && quest.isContract() && quest.turnIn().filter(npcId::equals).isPresent()
+                    && isReady(player, questId, quest)) {
+                complete(player, questId, false);
+            }
+        }
+    }
+
     /** Esquece a quest (ativa ou concluída). Para GMs. */
     public static void reset(ServerPlayer player, ResourceLocation questId) {
         log(player).forget(questId);
@@ -207,6 +299,7 @@ public final class QuestManager {
         }
         advance(player, objective -> objective.countsTalk(npcId));
         deliver(player, npcId);
+        turnInContracts(player, npcId);
     }
 
     /** Objetivos de entregar a este NPC: se o jogador tem os itens, eles saem do inventário e o objetivo conta. */
@@ -333,8 +426,10 @@ public final class QuestManager {
                         progress(player, questId, quest, i), objective.required()));
             }
             String turnIn = quest.turnIn().map(NpcDefinition::displayName).orElse("");
+            Optional<PosterSummary> poster = quest.isContract()
+                    ? Optional.of(PosterSummary.of(questId, quest)) : Optional.empty();
             active.add(new SyncQuestLogPayload.Entry(questId, quest.name(), quest.description(),
-                    isReady(player, questId, quest), turnIn, objectives));
+                    isReady(player, questId, quest), turnIn, objectives, poster));
         }
         List<String> completed = new ArrayList<>();
         for (ResourceLocation questId : log.completedQuests()) {

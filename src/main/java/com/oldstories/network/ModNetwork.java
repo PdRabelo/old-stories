@@ -6,6 +6,7 @@ import com.oldstories.client.ClientQuestLog;
 import com.oldstories.client.ClientStatsCache;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.dialogue.DialogueManager;
+import com.oldstories.poster.PosterViews;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.shop.ShopManager;
 import com.oldstories.skill.SkillManager;
@@ -19,7 +20,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "10";
+    private static final String PROTOCOL_VERSION = "11";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -85,6 +86,21 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         ShopManager.checkout(player, payload.lines());
+                    }
+                }));
+
+        registrar.playToClient(OpenPosterPayload.TYPE, OpenPosterPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.openPoster.accept(payload)));
+
+        registrar.playToServer(PosterActionPayload.TYPE, PosterActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (!(context.player() instanceof ServerPlayer player)) {
+                        return;
+                    }
+                    switch (payload.action()) {
+                        case ACCEPT -> payload.pos().ifPresent(pos -> PosterViews.accept(player, pos));
+                        case ABANDON -> payload.quest().ifPresent(quest -> PosterViews.abandon(player, quest));
+                        case VIEW_CONTRACT -> payload.quest().ifPresent(quest -> PosterViews.openContract(player, quest));
                     }
                 }));
 

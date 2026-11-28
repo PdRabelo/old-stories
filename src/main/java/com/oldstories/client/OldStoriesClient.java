@@ -10,8 +10,12 @@ import com.oldstories.client.render.CombatModeHandRenderer;
 import com.oldstories.client.render.CtmModel;
 import com.oldstories.client.render.DamageNumberRenderer;
 import com.oldstories.client.render.GeoRpgMobRenderer;
+import com.oldstories.client.render.PosterRenderer;
 import com.oldstories.client.render.TexturedHumanoidRenderer;
 import com.oldstories.client.screen.DialogueScreen;
+import com.oldstories.client.screen.PosterScreen;
+import com.oldstories.client.screen.QuestJournalScreen;
+import net.minecraft.client.gui.screens.Screen;
 import com.oldstories.client.screen.InventoryCoinsOverlay;
 import com.oldstories.client.screen.ShopScreen;
 import com.oldstories.network.ClientBridge;
@@ -24,6 +28,7 @@ import com.oldstories.fx.client.StatusFxDefinitions;
 import com.oldstories.fx.client.StatusTintLayer;
 import com.oldstories.fx.client.FxDefinitions;
 import com.oldstories.registry.ModEntities;
+import com.oldstories.registry.ModPosters;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -118,6 +123,7 @@ public class OldStoriesClient {
         modEventBus.addListener(OldStoriesClient::registerItemProperties);
         modEventBus.addListener(OldStoriesClient::registerNamedRenderTypes);
         modEventBus.addListener(CtmModel::register);           // modelo oldstories:ctm (textura conectada da forja)
+        modEventBus.addListener(com.oldstories.client.render.AnimatedPieceRenderer::registerModels);
         modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> StatusTintLayer.register(e));   // lama nas pernas
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onLoggingOut);
@@ -141,6 +147,12 @@ public class OldStoriesClient {
         ClientBridge.zoneTick = FxClient::zoneTick;
         ClientBridge.projectileTick = FxClient::projectileTick;
         ClientBridge.openDialogue = payload -> Minecraft.getInstance().setScreen(new DialogueScreen(payload));
+        ClientBridge.openPoster = payload -> {
+            Minecraft mc = Minecraft.getInstance();
+            Screen parent = mc.screen instanceof PosterScreen poster ? poster.parent()
+                    : mc.screen instanceof QuestJournalScreen ? mc.screen : null;
+            mc.setScreen(new PosterScreen(payload, parent));
+        };
         ClientBridge.openShop = payload -> {
             // Depois de um negócio o servidor manda a loja de novo: atualiza a tela aberta.
             if (Minecraft.getInstance().screen instanceof ShopScreen screen) {
@@ -171,13 +183,18 @@ public class OldStoriesClient {
         event.registerEntityRenderer(ModEntities.GEO_RPG_MOB.get(), GeoRpgMobRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC.get(), TexturedHumanoidRenderer::new);
         event.registerEntityRenderer(ModEntities.SEAT.get(), NoopRenderer::new);
+        event.registerBlockEntityRenderer(ModPosters.BLOCK_ENTITY.get(), PosterRenderer::new);   // cartazes de quest
         event.registerEntityRenderer(ModEntities.SPELL_ZONE.get(), NoopRenderer::new);   // visual: FxClient
+        event.registerBlockEntityRenderer(com.oldstories.registry.ModAnimatedPieces.BLOCK_ENTITY.get(),
+                com.oldstories.client.render.AnimatedPieceRenderer::new);                 // partes móveis (fole)
     }
 
     /** Os arquivos de halo dos mobs (brilho) e os efeitos V2 são relidos quando os recursos recarregam (F3+T). */
     private static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                 manager -> com.oldstories.client.render.HaloLayer.clearCache());
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                com.oldstories.client.render.PosterLayout::reload);
         event.registerReloadListener(FxDefinitions.INSTANCE);   // efeitos V2: assets/<ns>/fx/*.json
         event.registerReloadListener(StatusFxDefinitions.INSTANCE);   // visual de status: assets/<ns>/status_fx/
     }

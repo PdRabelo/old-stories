@@ -1,0 +1,25 @@
+tipo: lateral
+aposentada: true             # saiu do jogo (barril_novo, 2026-11-28); o id fica, o save guarda o estado
+titulo: A primeira caneca
+diario: "O barril está de pé. Hagen mandou a primeira caneca da safra nova para o taverneiro. Ele vai dizer se ficou boa."
+oferece: cervejeiro
+requer: [quest material_para_o_barril concluida]
+objetivos:
+  - falar: taverneiro
+    conversa:
+      fala: "Essa é a cerveja nova do Hagen? Hm. Tem gosto de madeira boa e de ferro frio. Dá para servir."
+      resposta: "Obrigado."
+recompensas: [xp 30, moedas 5]
+produz: [primeira_caneca]
+terminais: [primeira_caneca]         # ninguém lê ainda (H04)
+falas:
+  oferta:
+    fala: "Pronto, o barril está de pé. A primeira caneca ainda está quente: leve ao taverneiro e pergunte o que ele acha."
+    aceitar: "Levo."
+    recusar: "Depois."
+  aceito:
+    fala: "Vá logo, antes que esfrie."
+    resposta: "Já vou."
+  lembrete:
+    fala: "O taverneiro ainda não provou a caneca."
+    resposta: "Vou lá."

@@ -1,0 +1,7 @@
+{
+  "name": "Hagen",
+  "title": "Mestre cervejeiro",
+  "texture": "minecraft:textures/entity/player/wide/kai.png",
+  "dialogue": "oldstories:cervejeiro",
+  "retired": true
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Espíritos de cristal",
+  "description": "Luzes frias nas grutas. Os mineiros não descem enquanto os espíritos de cristal andarem por lá.",
+  "requires": {
+    "level": 5
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:espirito_cristal",
+      "count": 4
+    }
+  ],
+  "rewards": {
+    "xp": 90,
+    "coins": 24,
+    "factions": {
+      "guilda_dos_aventureiros": 2
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 1
+  }
+}

@@ -202,7 +202,7 @@ def _diff(a, b, caminho="") -> str | None:
     return None if a == b else f"{caminho}: {a!r} ≠ {b!r}"
 
 
-IGNORAR_NA_QUEST = {"giver"}
+IGNORAR_NA_QUEST = {"giver", "on_accept"}     # on_accept: só o aceite pelo cartaz (Q5); no diálogo já está na opção
 
 
 def comparar(ref: Dados, novo: Dados) -> list[str]:

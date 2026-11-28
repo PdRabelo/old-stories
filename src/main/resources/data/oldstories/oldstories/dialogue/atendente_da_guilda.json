@@ -1,0 +1,25 @@
+{
+  "start": "saudacao",
+  "nodes": {
+    "saudacao": {
+      "text": "Contrato cumprido se entrega aqui, %player%. Os novos estão no quadro.",
+      "options": [
+        {
+          "text": "Como funciona o quadro?",
+          "next": "quadro"
+        },
+        {
+          "text": "Até mais."
+        }
+      ]
+    },
+    "quadro": {
+      "text": "A cada seis horas o quadro muda. Quem arranca o cartaz leva o serviço. Três de cada vez, no máximo.",
+      "options": [
+        {
+          "text": "Entendi."
+        }
+      ]
+    }
+  }
+}

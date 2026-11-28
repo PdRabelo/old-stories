@@ -172,12 +172,13 @@ def test_mapa_da_campina(hist, cat):
     ps = verificar(h, cat, roteiros=False)
     assert ps == [], "\n".join(map(str, ps))
     m = mapa(h, cat, ps + [Problema("H00", "erro", "quest:recado_ao_pescador.falas.oferta", "x")], "campina")
-    assert {n["id"] for n in m["npcs"]} == {"taverneiro", "pescador", "fazendeiro_das_ervas", "herbalista_da_granja"}
+    assert {n["id"] for n in m["npcs"] if not n.get("aposentado")} == {
+        "taverneiro", "pescador", "fazendeiro_das_ervas", "herbalista_da_granja", "atendente_da_guilda"}
     tav = next(n for n in m["npcs"] if n["id"] == "taverneiro")
-    assert tav["construcao"] == "taverna" and tav["quests"] == [{"id": "recado_ao_pescador", "papel": "oferece"}]
-    q = m["quests"][0]
+    assert tav["construcao"] == "taverna" and {"id": "recado_ao_pescador", "papel": "oferece"} in tav["quests"]
+    q = next(x for x in m["quests"] if x["id"] == "recado_ao_pescador")
     assert q["objetivos"][0]["lugar"]["ref"] == "marca:u0004" and q["objetivos"][1]["texto"] == "falar com Pescador"
-    lig = m["arcos"][0]["ligacoes"]
+    lig = next(a for a in m["arcos"] if a["id"] == "campina/recados")["ligacoes"]
     assert any(x.get("para_npc") == "pescador" for x in lig) and any("para_lugar" in x for x in lig)
     assert m["problemas"][0]["ponto"] == tav["ponto"]          # o problema da quest aparece em quem oferece
     assert mapa(h, cat, [], "outra")["npcs"] == []

@@ -1,0 +1,7 @@
+# Quadros de contratos da Campina (Q5, docs/HISTORIA_MODELO.md seção 13). O sorteio é feito pelo mod.
+guilda_campina:
+  nome: Quadro da Guilda
+  vagas: 4                      # cartazes na parede (cada um com /oldstories poster slot guilda_campina <1..4>)
+  horas: 6                      # troca à 0 h, 6 h, 12 h e 18 h do relógio do servidor
+  atendente: atendente_da_guilda
+  # sem 'contratos': sorteia todos os de historia/campina/contratos/

@@ -1,0 +1,7 @@
+titulo: "Lobos corrompidos"
+diario: "Lobos de olho turvo rondam as cercas da campina. A Guilda paga por seis."
+requer: [nivel >= 3]
+objetivos:
+  - matar: oldstories:corrupted_wolf x6
+recompensas: [xp 60, moedas 18, faccao guilda_dos_aventureiros +2]
+peso: 3

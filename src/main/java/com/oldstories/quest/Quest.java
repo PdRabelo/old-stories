@@ -29,7 +29,9 @@ import net.minecraft.world.item.ItemStack;
  *     "rewards": { "xp": 80, "coins": 20, "items": [ { "item": "minecraft:bread", "count": 3 } ],
  *                  "flags": ["marco:algum_marcador"], "class": "oldstories:elementalist",
  *                  "factions": { "guarda": 10 }, "actions": [ { "type": "start_quest", "quest": "..." } ] },
- *     "retired": false
+ *     "retired": false,
+ *     "contract": { "weight": 3, "when": [ { "type": "global_event", "event": "feira" } ] },
+ *     "on_accept": [ { "type": "give_item", "item": "minecraft:bread" } ]
  *   }
  *
  * - Todos os objetivos correm ao mesmo tempo; com todos cumpridos, a quest fica "pronta".
@@ -37,11 +39,16 @@ import net.minecraft.world.item.ItemStack;
  *   se completa sozinha assim que fica pronta.
  * - "giver": quem oferece (só informativo hoje).
  * - "retired": aposentada (HISTORIA_MODELO.md seção 5): nunca mais fica disponível; quem já está nela termina.
+ * - "contract": contrato da Guilda (HISTORIA_MODELO.md seção 13). Só se pega num quadro ({@code ContractBoards});
+ *   ao entregar não vai para as concluídas: conta quantas vezes foi feito e pode voltar. "weight" é a chance no
+ *   sorteio e "when" são condições do mundo (as que não precisam de jogador) para entrar no sorteio.
+ * - "on_accept": ações de quando a quest é aceita fora do diálogo (no cartaz). No diálogo, elas já estão na opção
+ *   de aceitar, gerada pelo compilador.
  * - Este JSON é gerado de historia/ por `python -m historia compilar --instalar`; não edite à mão.
  */
 public record Quest(String name, String description, Requirements requires, List<QuestObjective> objectives,
                     Optional<ResourceLocation> turnIn, Optional<ResourceLocation> giver, Rewards rewards,
-                    boolean retired) {
+                    boolean retired, Optional<Contract> contract, List<DialogueAction> onAccept) {
 
     public static final Codec<Quest> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(Quest::name),
@@ -51,8 +58,22 @@ public record Quest(String name, String description, Requirements requires, List
             ResourceLocation.CODEC.optionalFieldOf("turn_in").forGetter(Quest::turnIn),
             ResourceLocation.CODEC.optionalFieldOf("giver").forGetter(Quest::giver),
             Rewards.CODEC.optionalFieldOf("rewards", Rewards.NONE).forGetter(Quest::rewards),
-            Codec.BOOL.optionalFieldOf("retired", false).forGetter(Quest::retired)
+            Codec.BOOL.optionalFieldOf("retired", false).forGetter(Quest::retired),
+            Contract.CODEC.optionalFieldOf("contract").forGetter(Quest::contract),
+            DialogueActions.CODEC.listOf().optionalFieldOf("on_accept", List.of()).forGetter(Quest::onAccept)
     ).apply(instance, Quest::new));
+
+    public boolean isContract() {
+        return contract.isPresent();
+    }
+
+    /** Contrato da Guilda: chance no sorteio do quadro e condições do mundo para entrar nele. */
+    public record Contract(int weight, List<DialogueCondition> when) {
+        public static final Codec<Contract> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(1, 1000).optionalFieldOf("weight", 1).forGetter(Contract::weight),
+                DialogueConditions.CODEC.listOf().optionalFieldOf("when", List.of()).forGetter(Contract::when)
+        ).apply(instance, Contract::new));
+    }
 
     /**
      * O que precisa para começar: nível mínimo, quests já concluídas, (opcional) a classe atual e qualquer outra

@@ -1,0 +1,9 @@
+titulo: O barril novo
+premissa: >-
+  O barril da cervejaria rachou na última fermentação. O mestre cervejeiro precisa de material para refazê-lo
+  antes da próxima safra, e a primeira caneca nova tem de chegar ao balcão.
+estado: instalado           # ficha | aprovado | instalado (informativo; a skill muda)
+gancho: marca:u0013         # "mestre cervejeiro precisa de madeira pro barril"
+npcs: [cervejeiro, taverneiro]
+consome: []                 # o arco não lê nada de fora: só o NPC novo e o taverneiro
+produz: [marco barril_refeito, marco primeira_caneca]

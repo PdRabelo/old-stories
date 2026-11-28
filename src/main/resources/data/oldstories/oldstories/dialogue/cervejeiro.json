@@ -1,0 +1,13 @@
+{
+  "start": "saudacao",
+  "nodes": {
+    "saudacao": {
+      "text": "Cuidado onde pisa, %player%. Aqui a cerveja fermenta e o fogo não dorme.",
+      "options": [
+        {
+          "text": "Vou tomar cuidado."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Aros de ferro",
+  "description": "O barril da cervejaria rachou. Hagen precisa de três pedaços de ferro bruto para refazer os aros.",
+  "objectives": [
+    {
+      "type": "collect",
+      "item": "minecraft:raw_iron",
+      "count": 3
+    }
+  ],
+  "turn_in": "oldstories:cervejeiro",
+  "giver": "oldstories:cervejeiro",
+  "rewards": {
+    "xp": 40,
+    "coins": 10,
+    "flags": [
+      "marco:barril_refeito"
+    ]
+  },
+  "retired": true
+}

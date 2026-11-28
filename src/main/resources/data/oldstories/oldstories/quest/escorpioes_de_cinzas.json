@@ -1,0 +1,25 @@
+{
+  "name": "Escorpiões de cinzas",
+  "description": "As caravanas perderam dois burros nas cinzas. A Guilda paga por cinco ferrões.",
+  "requires": {
+    "level": 4
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:ash_scorpion",
+      "count": 5
+    }
+  ],
+  "rewards": {
+    "xp": 70,
+    "coins": 20,
+    "factions": {
+      "guilda_dos_aventureiros": 2
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 2
+  }
+}

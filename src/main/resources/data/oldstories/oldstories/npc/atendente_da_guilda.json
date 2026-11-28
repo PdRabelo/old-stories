@@ -1,0 +1,13 @@
+{
+  "name": "Atendente da Guilda",
+  "title": "Guilda dos Aventureiros",
+  "texture": "minecraft:textures/entity/player/wide/makena.png",
+  "dialogue": "oldstories:atendente_da_guilda",
+  "position": {
+    "x": -359.5,
+    "y": 76.0,
+    "z": 136.5,
+    "yaw": 0.0,
+    "dimension": "minecraft:overworld"
+  }
+}

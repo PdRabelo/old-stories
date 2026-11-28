@@ -1,0 +1,17 @@
+# Q5 (2026-11-28): o balcão da Guilda, onde se entregam os contratos de matar. Provisório: o hall da Guilda ainda não
+# existe na Campina, então ele fica na ponta oeste do balcão da taverna (x 6, z 2 da obra; o taverneiro está em x 8),
+# em coordenada de mundo. Quando o hall existir: tirar a 'posicao' e ligar a um ocupante do hall. O id é eterno.
+nome: Atendente da Guilda
+titulo: Guilda dos Aventureiros
+aparencia: minecraft:textures/entity/player/wide/makena.png   # provisória (pele vanilla)
+posicao: {x: -359.5, y: 76, z: 136.5, olhar: 0}
+inicio: saudacao
+nos:
+  saudacao:
+    fala: "Contrato cumprido se entrega aqui, %player%. Os novos estão no quadro."
+    opcoes:
+      - {texto: "Como funciona o quadro?", ir: quadro}
+      - {texto: "Até mais."}
+  quadro:
+    fala: "A cada seis horas o quadro muda. Quem arranca o cartaz leva o serviço. Três de cada vez, no máximo."
+    resposta: "Entendi."

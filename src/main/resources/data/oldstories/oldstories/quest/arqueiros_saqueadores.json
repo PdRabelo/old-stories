@@ -1,0 +1,25 @@
+{
+  "name": "Arqueiros na mata",
+  "description": "Flechas saindo do mato. Os arqueiros dos saqueadores atiram em quem passa sozinho.",
+  "requires": {
+    "level": 2
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:bandit_archer",
+      "count": 4
+    }
+  ],
+  "rewards": {
+    "xp": 45,
+    "coins": 14,
+    "factions": {
+      "guilda_dos_aventureiros": 1
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 2
+  }
+}

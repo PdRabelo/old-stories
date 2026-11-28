@@ -18,5 +18,12 @@
   "rewards": {
     "xp": 80,
     "coins": 20
-  }
+  },
+  "on_accept": [
+    {
+      "type": "give_item",
+      "item": "minecraft:bread",
+      "count": 3
+    }
+  ]
 }

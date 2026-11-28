@@ -1,0 +1,24 @@
+{
+  "name": "A primeira caneca",
+  "description": "O barril está de pé. Hagen mandou a primeira caneca da safra nova para o taverneiro. Ele vai dizer se ficou boa.",
+  "requires": {
+    "quests": [
+      "oldstories:material_para_o_barril"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "talk",
+      "npc": "oldstories:taverneiro"
+    }
+  ],
+  "giver": "oldstories:cervejeiro",
+  "rewards": {
+    "xp": 30,
+    "coins": 5,
+    "flags": [
+      "marco:primeira_caneca"
+    ]
+  },
+  "retired": true
+}

@@ -50,7 +50,7 @@ def cmd_compilar(args):
         destino = REPO / DATA
         escrever(comp, destino, manifesto=Path(args.historia) / "instalado.json")
         ids = h.ids or {}
-        for tipo, tabela in (("quests", h.quests), ("npcs", h.npcs)):
+        for tipo, tabela in (("quests", {**h.quests, **h.contratos}), ("npcs", h.npcs)):
             ids[tipo] = sorted(set(ids.get(tipo, [])) | set(tabela))
         (Path(args.historia) / "ids.json").write_text(json.dumps(ids, indent=1) + "\n", encoding="utf-8")
     else:

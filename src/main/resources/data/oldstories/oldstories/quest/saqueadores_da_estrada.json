@@ -1,0 +1,25 @@
+{
+  "name": "Saqueadores na estrada",
+  "description": "Os saqueadores voltaram a cobrar pedágio na estrada. Cinco a menos e os carroceiros respiram.",
+  "requires": {
+    "level": 2
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "mob": "oldstories:bandit",
+      "count": 5
+    }
+  ],
+  "rewards": {
+    "xp": 40,
+    "coins": 12,
+    "factions": {
+      "guilda_dos_aventureiros": 1
+    }
+  },
+  "turn_in": "oldstories:atendente_da_guilda",
+  "contract": {
+    "weight": 3
+  }
+}

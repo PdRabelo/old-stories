@@ -16,6 +16,9 @@ from . import condicoes as C
 from .problemas import ERRO, Problema
 
 ID_RX = re.compile(r"^[a-z0-9_]+$")
+# arco.yaml: titulo e premissa obrigatórios; npcs, consome e produz são a interface conferida por H19;
+# gancho = a marca da mesa que originou o arco (/quest); estado = rascunho | ficha | aprovado (só informativo).
+ARCO_CHAVES = {"titulo", "premissa", "npcs", "consome", "produz", "gancho", "estado", "notas"}
 
 
 # --------------------------------------------------------------------------------------------- modelo
@@ -402,6 +405,31 @@ class _Leitor:
             self.erro(onde, f"id repetido: também em {self.h.quests[q.id].arquivo}")
         self.h.quests[q.id] = q
 
+    def arco(self, p: Path) -> dict:
+        """arco.yaml: o resumo e a interface do arco (o que consome de fora e o que entrega para fora, H19)."""
+        onde = self.rel(p)
+        d = self.yaml(p)
+        if d is None or not self.chaves(onde, d, ARCO_CHAVES, ("titulo", "premissa")):
+            return {} if not isinstance(d, dict) else d
+        for campo in ("npcs", "consome", "produz"):
+            v = d.get(campo)
+            if v is None:
+                continue
+            if not isinstance(v, list):
+                self.erro(onde, f"'{campo}' deve ser uma lista")
+                d[campo] = []
+                continue
+            if campo in ("consome", "produz"):
+                for item in v:
+                    try:
+                        C.chave_de_fato(item)
+                    except C.ErroDeSintaxe as e:
+                        self.erro(onde, f"{campo}: {e}")
+        g = d.get("gancho")
+        if g is not None and not (isinstance(g, str) and g.startswith("marca:")):
+            self.erro(onde, f"gancho: '{g}' deve ser marca:<id> (o gancho da mesa que originou o arco)")
+        return d
+
     def evento(self, regiao, p):
         d = self.yaml(p)
         if d is None:
@@ -442,7 +470,7 @@ def carregar(raiz: Path) -> Historia:
         for ad in sorted(x for x in (rd / "arcos").glob("*") if x.is_dir()):
             arco = f"{regiao}/{ad.name}"
             ap = ad / "arco.yaml"
-            h.arcos[arco] = (L.yaml(ap) or {}) if ap.exists() else {}
+            h.arcos[arco] = L.arco(ap) if ap.exists() else {}
             for p in sorted(ad.glob("*.yaml")):
                 if p.name != "arco.yaml":
                     L.quest(regiao, arco, p)

@@ -202,3 +202,48 @@ def fato_de(e: Efeito) -> str | None:
     if e.tipo == "evento":
         return f"evento:{e.alvo}"
     return None
+
+
+# --------------------------------------------------------------------------------------------- interface do arco
+
+TIPOS_DE_FATO = ("quest", "marco", "escolha", "faccao", "classe", "evento", "regiao")
+
+
+def chave_de_fato(texto) -> str:
+    """O fato de um item de `consome`/`produz` do arco.yaml, sem o comparador nem o valor.
+
+    "quest road_threat concluida" -> quest:road_threat, "marco x" -> marco:x, "escolha mina = norte" ->
+    escolha:mina=norte, "escolha mina" -> escolha:mina (qualquer opção), "faccao guilda >= 20" e
+    "faccao guilda +10" -> faccao:guilda, "classe mage+" -> classe:mage, "evento feira", "regiao campina ...".
+    """
+    t = " ".join(str(texto).replace("=", " = ").replace("> =", ">=").replace("< =", "<=").replace("= =", "==").split())
+    partes = t.split()
+    if len(partes) < 2 or partes[0] not in TIPOS_DE_FATO or not re.match(rf"^{ID}\+?$", partes[1]):
+        raise ErroDeSintaxe(f"item de interface inválido: {texto!r} (use '<tipo> <id> ...', tipo um de "
+                            f"{', '.join(TIPOS_DE_FATO)})")
+    tipo, alvo = partes[0], partes[1].rstrip("+")
+    if tipo == "escolha" and len(partes) >= 4 and partes[2] == "=":
+        return f"escolha:{alvo}={partes[3]}"
+    return f"{tipo}:{alvo}"
+
+
+def chave_de_atomo(a: Atomo) -> str | None:
+    """O fato que um átomo de condição lê (None para nível e moedas, que não são fatos)."""
+    if a.tipo in ("nivel", "moedas"):
+        return None
+    if a.tipo == "escolha":
+        return f"escolha:{a.alvo}={a.valor}"
+    return f"{a.tipo}:{a.alvo}"
+
+
+def chave_de_efeito(e: Efeito) -> str | None:
+    """O fato que um efeito produz (None para xp, moedas, item, inicia e loja)."""
+    if e.tipo in ("marco", "faccao", "classe", "evento", "regiao"):
+        return f"{e.tipo}:{e.alvo}"
+    return None
+
+
+def cobre(declarado: str, real: str) -> bool:
+    """`escolha:mina` declarado cobre `escolha:mina=norte`."""
+    return declarado == real or (declarado.startswith("escolha:") and "=" not in declarado
+                                 and real.startswith(declarado + "="))

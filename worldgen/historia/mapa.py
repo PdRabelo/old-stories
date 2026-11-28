@@ -102,6 +102,9 @@ def mapa(h: Historia, cat: Catalogo, problemas: list, vitrine: str) -> dict:
         ident = re.split(r"[ .(]", resto, maxsplit=1)[0]
         if tipo == "npc" and ident in npcs:
             return npcs[ident]["ponto"]
+        if tipo == "arco":       # H19: o selo vai no NPC da primeira quest do arco
+            ident = next((qid for qid, q in quests.items() if q["arco"] == resto), "")
+            tipo = "quest"
         if tipo == "quest" and ident in quests:
             q = quests[ident]
             for nid in (q["oferece"], q["entrega"]):
@@ -116,6 +119,7 @@ def mapa(h: Historia, cat: Catalogo, problemas: list, vitrine: str) -> dict:
         tipo, _, resto = onde.partition(":")
         ident = re.split(r"[ .(]", resto, maxsplit=1)[0]
         return (tipo == "npc" and ident in npcs) or (tipo == "quest" and ident in quests) \
+            or (tipo == "arco" and resto.split("/", 1)[0] in regioes) \
             or any(f"/{r}/" in onde or onde.startswith(f"historia/{r}") for r in regioes)
 
     probs = [{"codigo": p.codigo, "nivel": p.severidade, "onde": p.onde, "mensagem": p.mensagem,

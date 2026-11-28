@@ -1,7 +1,7 @@
 # História: modelo de NPCs, quests e dependências
 
-> Especificação (Q0) aprovada em 2026-11-28. Q1 e Q2 feitas no mesmo dia (seção 12); o Q2 aguarda compilar e o
-> teste no jogo. Ordem de trabalho na seção 10.
+> Especificação (Q0) aprovada em 2026-11-28. Q1 a Q4 feitas no mesmo dia (seção 12); Q2 e Q3 aguardam compilar e o
+> teste no jogo; o Q4 aguarda o primeiro arco de verdade pela skill `/quest`. Ordem de trabalho na seção 10.
 
 ## 0. Em uma frase
 
@@ -264,6 +264,7 @@ arquivo e o caminho do grafo que explica o problema.
 | H16 | erro | Roteiros: toda jogada de `historia/roteiros/` dá o resultado esperado. |
 | H17 | erro | Efeito que dá algo (xp, moedas, item, facção, classe) numa fala tem guarda: `quando: [nao: marco X]` e `efeitos: [..., marco X]`; senão se repete a cada clique. |
 | H18 | erro/aviso | NPC na mesa (Q3). Erro: `ocupante` e `posicao` juntos (a posição vem da mesa); dois NPCs no mesmo ocupante; ocupante de outra vitrine. Aviso: o NPC ainda não aparece no jogo (a construção do ocupante não foi construída, ou não tem o posto pedido); NPC de região com vitrine sem ocupante. |
+| H19 | aviso | Interface do arco (Q4): o `arco.yaml` declara em `consome` tudo o que as quests do arco leem de fora, em `produz` tudo o que o arco entrega e alguém de fora lê, e em `npcs` os NPCs que o arco usa; nada declarado sobra. Erro (H00/H01) para `arco.yaml` com chave desconhecida, item mal escrito ou `gancho` que não existe. |
 
 **Como o fecho funciona.** O estado abstrato é um conjunto de fatos. Nível conta como alcançável até o teto do
 jogo (há grind), a não ser que a quest tenha `nivel <= x`. Classe roda uma vez por classe. Facção acumula os
@@ -342,7 +343,7 @@ Pequeno, porque o compilador gera o JSON que o mod já lê:
 | **Q1** ✅ | Compilador e verificador em Python (`worldgen/historia/`), sem mexer no mod | As 4 quests atuais migradas para `historia/prototipo/`; o diálogo do Aldric **gerado** é equivalente ao escrito à mão; testes com casos quebrados de propósito para cada código H01-H16 |
 | **Q2** 🧪 | Acréscimos no mod (seção 8) | Compila; a cadeia do Aldric roda no jogo só com JSON gerado; NPCs aparecem sozinhos na posição |
 | **Q3** 🧪 | Mesa: camada História e ocupante → NPC | NPCs da Campina na página e no jogo vindos da mesma fonte |
-| **Q4** | Skill `/quest`: brainstorm → ficha do arco → aprovação → YAML → verificar → roteiro → compilar → instalar | Um arco novo criado do brainstorm sem tocar em nada canônico, com o verificador limpo |
+| **Q4** 🧪 | Skill `/quest`: brainstorm → ficha do arco → aprovação → YAML → verificar → roteiro → compilar → instalar | Um arco novo criado do brainstorm sem tocar em nada canônico, com o verificador limpo |
 
 Q1 é o teste do modelo: se ele não pega os problemas da escada do Aldric, o modelo está errado e se corrige
 antes de tocar no Java.
@@ -371,7 +372,7 @@ inglês (`road_threat`...) porque ids são eternos (seção 5) e o save de teste
 
 | Comando | O que faz |
 |---|---|
-| `python -m historia verificar` | H00-H17 e os roteiros; sai com 1 se houver erro |
+| `python -m historia verificar` | H00-H19 e os roteiros; sai com 1 se houver erro |
 | `python -m historia compilar` | verifica e escreve o JSON em `worldgen/out/historia/`; lista o que precisa do Q2 |
 | `python -m historia compilar --instalar` | escreve no mod (`src/main/resources/data/oldstories/oldstories/`), apaga só o que a compilação anterior escreveu (`historia/instalado.json`) e acrescenta os ids em `historia/ids.json` |
 | `python -m historia comparar` | compara pelo comportamento o gerado com o JSON do mod (estados alcançáveis × conversa inteira de cada NPC) |
@@ -473,4 +474,34 @@ Python: `mesa/postos.py`, `historia/mapa.py`, H18 em `verificar.py`, `Catalogo.l
    virado para o salão. Os outros três nos lugares da página. Nenhum `/npc spawn`.
 3. Gancho: tecla `G`, clique e escreva; o losango com "?" aparece e fica no `marcas.json`.
 
-Próximo: Q4 (skill `/quest`, seção 10).
+**Q4 feita (2026-11-28); aguarda o primeiro arco de verdade.** A skill `/quest` (`.claude/skills/quest/`,
+com o modelo da ficha) e três peças no compilador:
+
+| Comando | O que faz |
+|---|---|
+| `python -m historia contexto [--regiao R] [--gancho <id>]` | `out/historia/contexto.md`: cânone, arcos, fatos (quem produz, quem lê), NPCs e onde estão, ocupantes sem NPC, lugares e marcas com coordenada, construções com postos, mobs, lojas, itens com fonte, o verificador agora. Com gancho: o texto e o que há em até 300 blocos, do mais perto ao mais longe |
+| `python -m historia arco <regiao>/<arco> [--roteiros] [--sobrescrever]` | `out/historia/arcos/<regiao>_<arco>.md`: a ficha **derivada** (interface, quests em ordem de jogo, objetivos, falas-chave) e os caminhos que o motor jogou; com `--roteiros`, escreve um roteiro por ramo em `historia/roteiros/<arco>_*.yaml` |
+
+O `arco.yaml` é a interface do arco, lida com rigor e conferida por H19:
+
+```yaml
+titulo: Peixe para a taverna
+premissa: O taverneiro está sem peixe e o pescador sem rede.
+estado: aprovado            # ficha | aprovado | instalado (informativo; a skill muda)
+gancho: marca:u0031         # opcional: o gancho da mesa que originou o arco
+npcs: [taverneiro, pescador]
+consome: [quest chegada concluida, faccao guarda_da_vila >= 10]   # o que vem de fora (o comparador é ignorado)
+produz: [marco rede_recuperada, escolha barril]                    # o que outros podem ler ("escolha x" = qualquer opção)
+```
+
+"Fora" é outro arco ou um NPC que não é do arco: os NPCs que o arco usa (e os que ele lista) leem o arco por
+dentro. Os **caminhos** (`historia/arco.py`) jogam o arco no motor pelo diálogo de verdade: as quests do arco e
+tudo de que dependem em ordem de jogo (dependência primeiro, depois nível), subindo o nível quando a quest pede,
+um ramo por opção de cada escolha; o que o motor não conseguiu jogar sai como "não jogou X" com o motivo (a quest
+do outro lado da escolha, ou um furo). O esperado traz as concluídas, a escolha, os marcos e a classe do fim; a
+skill acrescenta uma fala de NPC. A ficha aprovada mora com o arco (`historia/<regiao>/arcos/<arco>/ficha.md`; o
+compilador ignora `.md`). Os problemas `arco:` aparecem na camada História da mesa no NPC da primeira quest.
+Testes: `worldgen/tests/test_historia_q4.py` (18).
+
+**Pronto quando** (seção 10): o primeiro arco criado pelo `/quest` a partir de um brainstorm ou gancho, sem tocar
+em nada canônico e com o verificador limpo.

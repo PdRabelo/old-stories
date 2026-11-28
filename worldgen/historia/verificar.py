@@ -1,4 +1,4 @@
-"""O verificador da história: H00-H18 (docs/HISTORIA_MODELO.md seção 6).
+"""O verificador da história: H00-H19 (docs/HISTORIA_MODELO.md seção 6).
 
 Erro = quebra a história ou o save; aviso = gosto ou suspeita. `verificar()` devolve a lista de problemas; o
 compilador só escreve com zero erros.
@@ -764,6 +764,8 @@ def verificar(h: Historia, cat: Catalogo, roteiros=True) -> list[Problema]:
     v.h15()
     v.h17()
     v.h18()
+    from .arco import h19
+    v.p.extend(h19(h, cat))
     if roteiros and h.roteiros and not any(p.severidade == ERRO for p in v.p):
         from .gerar import compilar
         from .motor import Dados

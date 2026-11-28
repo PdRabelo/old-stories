@@ -450,6 +450,7 @@ def test_q2_npc_com_posicao(hist, cat):
 def test_q2_evento_global_no_motor(hist, cat):
     gravar(hist / "prototipo" / "eventos" / "feira.yaml", {"nome": "A feira"})
     mudar(quest(hist, "stolen_goods"), lambda d: d["requer"].append("evento feira"))
+    mudar(hist / "prototipo" / "arcos" / "aldric" / "arco.yaml", lambda d: d.update(consome=["evento feira"]))  # H19
     _roteiro(hist, "feira", ["concluir road_threat", "evento feira", "concluir stolen_goods"],
              ["concluida stolen_goods"])
     _roteiro(hist, "sem_feira", ["concluir road_threat"], ["nao disponivel stolen_goods"])

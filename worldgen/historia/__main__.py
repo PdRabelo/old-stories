@@ -109,6 +109,56 @@ def cmd_descanonizar(args):
     return 0
 
 
+def cmd_contexto(args):
+    from .contexto import contexto
+    h, cat = _carregar(args)
+    if args.regiao and args.regiao not in h.regioes:
+        print(f"a região {args.regiao} não existe (tem: {', '.join(h.regioes)})")
+        return 1
+    g = args.gancho
+    if g and not g.startswith("marca:"):
+        g = f"marca:{g}"
+    texto = contexto(h, cat, args.regiao, g)
+    SAIDA.mkdir(parents=True, exist_ok=True)
+    nome = f"contexto_{g.split(':', 1)[1]}.md" if g else "contexto.md"
+    (SAIDA / nome).write_text(texto, encoding="utf-8")
+    print(f"escrito {SAIDA / nome} ({len(texto.splitlines())} linhas)")
+    return 0
+
+
+def cmd_arco(args):
+    from .arco import caminhos, ficha
+    h, cat = _carregar(args)
+    if args.arco not in h.arcos:
+        print(f"o arco {args.arco} não existe (tem: {', '.join(sorted(h.arcos))})")
+        return 1
+    texto = ficha(h, cat, args.arco)
+    nome = args.arco.replace("/", "_")
+    destino = SAIDA / "arcos" / f"{nome}.md"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    cams = caminhos(h, cat, args.arco)
+    texto += "\n## Caminhos no motor\n"
+    for c in cams:
+        texto += f"\n### {c.id}\n\n```yaml\n{c.yaml()}```\n"
+        for q, motivo in c.pulou.items():
+            texto += f"- **não jogou {q}:** {motivo}\n"
+    destino.write_text(texto, encoding="utf-8")
+    print(f"ficha derivada em {destino}")
+    for c in cams:
+        print(f"  caminho {c.id}: {len(c.passos)} passo(s)" + (f", não jogou {', '.join(c.pulou)}" if c.pulou else ""))
+    if args.roteiros:
+        rd = Path(args.historia) / "roteiros"
+        rd.mkdir(exist_ok=True)
+        for c in cams:
+            p = rd / f"{c.id}.yaml"
+            if p.exists() and not args.sobrescrever:
+                print(f"  {p.name} já existe: não mexi (use --sobrescrever)")
+                continue
+            p.write_text(c.yaml(), encoding="utf-8")
+            print(f"  roteiro escrito: historia/roteiros/{p.name}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="historia", description="Modelo de história do Old Stories")
     ap.add_argument("--historia", default=str(HISTORIA), help="pasta da história (padrão: historia/ na raiz)")
@@ -122,6 +172,15 @@ def main(argv=None):
     c.add_argument("--ref", default=str(REPO / DATA))
     c.set_defaults(f=cmd_comparar)
     sub.add_parser("roteiros").set_defaults(f=cmd_roteiros)
+    c = sub.add_parser("contexto", help="o que já existe, para o /quest (out/historia/contexto.md)")
+    c.add_argument("--regiao")
+    c.add_argument("--gancho", help="marca:<id> (ou só <id>) de um gancho da mesa")
+    c.set_defaults(f=cmd_contexto)
+    c = sub.add_parser("arco", help="ficha derivada e caminhos no motor de um arco (regiao/arco)")
+    c.add_argument("arco")
+    c.add_argument("--roteiros", action="store_true", help="escreve os caminhos em historia/roteiros/")
+    c.add_argument("--sobrescrever", action="store_true")
+    c.set_defaults(f=cmd_arco)
     c = sub.add_parser("canonizar", help="só o usuário")
     c.add_argument("alvo")
     c.set_defaults(f=cmd_canonizar)

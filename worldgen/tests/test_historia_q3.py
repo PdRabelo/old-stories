@@ -163,7 +163,7 @@ def test_h18_npc_sem_ocupante_em_regiao_com_vitrine(hist, cat):
 def test_mapa_da_campina(hist, cat):
     d = hist / "campina" / "arcos" / "recados"
     d.mkdir(parents=True)
-    (d / "arco.yaml").write_text("titulo: Recados\npremissa: teste\n", encoding="utf-8")
+    (d / "arco.yaml").write_text("titulo: Recados\npremissa: teste\nnpcs: [taverneiro, pescador]\n", encoding="utf-8")
     (d / "recado_ao_pescador.yaml").write_text(
         "tipo: lateral\ntitulo: Recado\noferece: taverneiro\nobjetivos:\n  - chegar: marca:u0004\n"
         "  - falar: pescador\nrecompensas: [xp 10]\nfalas:\n  oferta: {fala: \"Leve um recado.\"}\n",

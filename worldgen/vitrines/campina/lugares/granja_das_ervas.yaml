@@ -2,7 +2,7 @@
 id: granja_das_ervas
 tipo: sitio
 nome: Granja das Ervas
-estado: ficha
+estado: construida
 lote: marca:u0012
 posicao: {x: 417, z: 961}      # centro do lote, coordenada local da vitrine (mundo -607, -63)
 ficha:

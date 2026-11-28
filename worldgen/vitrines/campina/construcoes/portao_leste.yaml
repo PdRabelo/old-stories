@@ -2,7 +2,7 @@ id: portao_leste
 lugar: lugar:granja_das_ervas
 funcao: portao
 gerador: arquivo
-estado: ficha
+estado: no_jogo
 assinatura: portão grande de duas folhas entre duas colunas de pedra enfeitadas, a entrada principal da granja, voltada ao leste
 singular: >-
   colunas de pedra com capitel e lanterna, folhas de madeira com ferragem; a cerca de pedra quebrada nasce das

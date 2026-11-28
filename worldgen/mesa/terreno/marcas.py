@@ -166,7 +166,7 @@ def plano(v, obras: bool = True) -> Plano:
             pl.chao.append({"id": iid, "tipo": "pasto", "pontos": pts, "borda": 0})
             pl.cercas.append({"id": mid, "pontos": pts, "fechada": True, "material": "cerca"})
         elif tipo == "area" and classe == "plantacao":
-            pl.plantacoes.append({"id": mid, "pontos": pts})
+            pl.plantacoes.append({"id": mid, "pontos": pts, "rego": m.get("rego", 4), "umidade": m.get("umidade", 7)})
             pl.relevo.append({"id": iid, "pincel": "suavizar", "pontos": pts, "borda": 3, "media": 4, "forca": 1.0})
             pl.reservas.append(pts)
         elif tipo == "area" and classe == "campo_florido":
@@ -371,12 +371,16 @@ CULTURAS = (("minecraft:wheat", 7), ("minecraft:carrots", 7), ("minecraft:potato
 
 def plantacao(c, cfg: dict) -> Peca:
     """Leiras ao longo do lado comprido da área: três de cultura, um rego d'água (onde o chão em volta segura a
-    água), canteiros de cultura diferente a cada ~10 blocos, a borda de grama."""
+    água), canteiros de cultura diferente a cada ~10 blocos, a borda de grama.
+    Opcionais da marca: `rego` = de quantas em quantas leiras há rego (padrão 4; 0 = sem rego) e `umidade` = a
+    umidade do canteiro (padrão 7 = molhado e escuro; abaixo de 7 a terra fica seca e clara)."""
     m = mascara_poligono(c.y.shape, cfg["pontos"])
     p = np.asarray(cfg["pontos"], dtype=np.float64)
     w, d = p.max(0) - p.min(0)
     ao_longo_x = w >= d
     borda = m & ~(_erodir(m, 1))
+    rego_cada = int(cfg.get("rego", 4))
+    umidade = int(cfg.get("umidade", 7))
     b = {}
     zs, xs = np.nonzero(m & ~borda)
     for z, x in zip(zs.tolist(), xs.tolist()):
@@ -384,13 +388,13 @@ def plantacao(c, cfg: dict) -> Peca:
             continue
         y = int(c.y[z, x])
         atravessa, ao_longo = (z, x) if ao_longo_x else (x, z)
-        rego = atravessa % 4 == 0
+        rego = rego_cada > 0 and atravessa % rego_cada == 0
         if rego:
             viz = [(z + dz, x + dx) for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0))]
             if all(m[q] and int(c.y[q]) >= y for q in viz):
                 b[(x, y, z)] = State.of("minecraft:water", level=0)
                 continue
-        b[(x, y, z)] = State.of("minecraft:farmland", moisture=7)
+        b[(x, y, z)] = State.of("minecraft:farmland", moisture=umidade)
         nome, mx = CULTURAS[int(_hash("canteiro", cfg["id"], ao_longo // 10) * len(CULTURAS))]
         idade = mx if _hash("idade", x, z) < 0.7 else max(1, mx - 1 - int(_hash("i2", x, z) * 3))
         b[(x, y + 1, z)] = State.of(nome, age=idade)

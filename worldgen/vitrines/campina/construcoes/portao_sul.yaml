@@ -2,7 +2,7 @@ id: portao_sul
 lugar: lugar:granja_das_ervas
 funcao: portao
 gerador: arquivo
-estado: ficha
+estado: no_jogo
 assinatura: segundo portão grande, no patamar de baixo, para carros e gado, com colunas de enfeite diferentes das do portão oeste
 singular: entrada de serviço da plantação; colunas com remate próprio (não repete o portão oeste)
 solitaria: true            # parte da granja, sem ocupante próprio

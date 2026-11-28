@@ -2,7 +2,7 @@ id: poco_da_granja
 lugar: lugar:granja_das_ervas
 funcao: poco
 gerador: arquivo
-estado: ficha
+estado: no_jogo
 assinatura: poço de pedra com cobertura de telhadinho e roldana, entre a casa e a plantação
 singular: poço com bica de pedra que serve o tanque da horta
 solitaria: true            # parte da granja, sem ocupante próprio

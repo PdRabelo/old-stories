@@ -96,7 +96,7 @@ def _pecas_da_ia(c, lote_id: str, partes: list) -> tuple[dict, list[str]]:
         elif m["tipo"] == "area" and cl == "pasto":
             b.update(mc.cerca(c, {"id": m["id"], "pontos": pts, "fechada": True, "material": "cerca"}).blocos)
         elif m["tipo"] == "area" and cl == "plantacao":
-            b.update(mc.plantacao(c, {"id": m["id"], "pontos": pts}).blocos)
+            b.update(mc.plantacao(c, {"id": m["id"], "pontos": pts, "rego": m.get("rego", 4), "umidade": m.get("umidade", 7)}).blocos)
         elif (m["tipo"] == "linha" and cl in ("trilha", "estrada")) or (m["tipo"] == "area" and cl == "praca"):
             mask = mc.mascara_linha(c.y.shape, pts, 3 if cl == "trilha" else 5) if m["tipo"] == "linha" else \
                 mc.mascara_poligono(c.y.shape, pts)

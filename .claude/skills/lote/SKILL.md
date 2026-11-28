@@ -129,6 +129,29 @@ no jogo, ele (ou você, a pedido) passa o lote a `no_jogo`.
 Se o terreno mudar depois (rio novo, nivelar em volta), rode a folha de novo: a obra relê o chão; o que deixou de
 casar (o inspetor acusa, a fundação exposta aparece) você refaz.
 
+## Qualidade das obras (aprendido no lote u0012, 2026-11-28)
+
+O alvo de qualidade é a arquitetura do **mapa oficial do Minecraft** (casas de fazendeiro, celeiros). O usuário julga no olho,
+de longe e de perto; o inspetor é só piso. **Não faça reward hacking no inspetor**: não encolha a obra para uma caixa quadrada
+só para passar sem aviso, e não aceite aviso sem verificar a causa.
+
+- **Telhado de qualidade:** nunca um plano reto. Águas em degraus de alturas diferentes (sino, ondulado, mansarda); pontas do
+  beiral e da cumeeira levantadas, contorno de pedra, pontas de caibro, remate no alto; vários corpos de telhado encaixados em
+  alturas diferentes (cumeeira cruzada, ala mais alta, trapeiras de formas diferentes, torre atravessando o telhado com chapéu
+  à parte, alpendre de segundo telhado saindo da empena, telheiros de uma água); variação de bloco em manchas e remendos, com
+  folhagem e musgo. Os blocos concretos mudam por lugar (na Campina: tijolo, abeto, tijolo de barro, carvalho escuro, pedra
+  musgosa). Ajudantes: `mesa/obra/granja.py` (`telha_viva`, `folhagem_no_telhado`, `pontas_de_caibro`, `coluna`); modelo de torre
+  com chapéu: `construcoes/taverna.py`. Compare a folha com as referências do usuário antes de mostrar e diga o que ficou abaixo.
+- **Portas:** confira `facing` e `hinge` de TODA porta antes de entregar. Porta dupla tem as dobradiças nas pontas externas e abre
+  para os lados; duas `porta()` lado a lado com as dobradiças trocadas abrem para o meio (erro visto na casa do u0012).
+- **Blocos do mod:** antes de desenhar, liste `src/main/resources/assets/oldstories/blockstates/` e os papéis em
+  `mesa/obra/kit.py` (`PAPEIS`). Use os blocos custom (vigas e toras como `dark_log_beam`/`dark_log_pillar`/`rounded_log_*`,
+  lanternas de parede, parapeito, enxaimel, reboco...) sempre que encaixarem; só caia para vanilla onde a forma custom
+  atrapalha (estrutura de parede de cômodo usa tora vanilla). Confira se o bloco existe antes de citá-lo.
+- **Colunas e silhuetas:** colunas de portão redondas (seção em cruz), não quadradas; trilhas sinuosas, não retas.
+- **Mundo alterado:** quando a obra altera o mundo, rode `construir` + `instalar --esperar` e só chame o usuário quando estiver
+  pronto para ele entrar no servidor.
+
 ## Armadilhas já vistas
 
 - O rabisco é dica: plantação irregular desenhada pelo usuário vira a área proposta **sua**, já assentada no

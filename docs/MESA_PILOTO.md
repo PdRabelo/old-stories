@@ -309,6 +309,9 @@ e a camada da IA com recarga ao vivo (o `marcas.json` é o canal). Falta a sess�
 suavizar), a obra rodando sobre o chão real com o encaixe e o aviso de declive, e a IA construir a partir das
 marcas, com o antes e o depois na página.
 
+**Ideia anotada (2026-11-28):** a skill `/relevo` e a prévia rápida de terreno na mesa, para iterar o relevo por conversa
+(hoje cada tentativa custa um `construir` de ~3 min): [`MESA_RELEVO.md`](MESA_RELEVO.md). Recomendada antes do E5.
+
 **Sessão 2 (mesmo dia):** feita ([`MESA_PAGINA.md`](MESA_PAGINA.md), seção 6). `python -m mesa construir`: marcas de
 terreno (nivelar, elevar, baixar, suavizar), a obra aprovada no E2 rodando no chão real (assento, acerto em volta,
 aviso e proposta de lugar melhor pela IA), estradas com perfil e ponte, pasto com cerca, praça, plantação,

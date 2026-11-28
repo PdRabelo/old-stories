@@ -2,7 +2,7 @@
 com o mesa.cmd da raiz no PATH):
 
   python -m mesa run                sobe tudo: página, olho de região e servidor do Minecraft (--cliente,
-                                    --sem-servidor, --sem-navegador, --seco)
+                                    --olho, --sem-servidor, --sem-navegador, --seco)
   python -m mesa validar            checa os dados da vitrine
   python -m mesa resumo             lugares, construções e ocupantes, com as ligações
   python -m mesa mundo              onde fica o save da vitrine e em que pé ele está
@@ -578,6 +578,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("run", help="sobe tudo: página, olho de região e servidor do Minecraft")
     p.add_argument("--porta", type=int, default=8766)
     p.add_argument("--cliente", action="store_true", help="abre também o cliente do Minecraft (runClient)")
+    p.add_argument("--olho", action="store_true", help="abre também a aba do olho puro (só olhar)")
     p.add_argument("--sem-servidor", action="store_true", help="não sobe o servidor do Minecraft")
     p.add_argument("--sem-navegador", action="store_true", help="não abre as abas no navegador")
     p.add_argument("--seco", action="store_true", help="só mostra o que faria")

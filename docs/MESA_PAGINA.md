@@ -14,7 +14,8 @@ mesa run --cliente  # ... e o cliente do Minecraft
 
 Cada coisa abre na sua janela; o que já está ligado não sobe de novo. Antes de subir o servidor, instala o pacote
 pendente do último `construir` e, sem o olho de região, monta o terreno. Outras opções: `--sem-servidor`,
-`--sem-navegador`, `--seco` (só mostra o que faria). O `mesa` é o `mesa.cmd` da raiz do repositório e aceita
+`--sem-navegador`, `--olho` (abre também o olho puro, que é só de olhar: as ferramentas ficam na aba da mesa),
+`--seco` (só mostra o que faria). O `mesa` é o `mesa.cmd` da raiz do repositório e aceita
 todos os comandos (`mesa construir`, `mesa marcas`...); numa máquina nova, ponha no PATH um `mesa.cmd` que o
 chame (`@call C:\dev\old-stories\mesa.cmd %*`).
 

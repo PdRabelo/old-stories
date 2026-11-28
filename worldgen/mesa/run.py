@@ -2,9 +2,9 @@
 
 1. sem o olho de região, monta o terreno antes (~3 min);
 2. com o servidor desligado, instala o pacote pendente do último `construir`;
-3. a página (`mesa serve`), que também serve o olho de região em /regiao/index.html;
+3. a página (`mesa serve`), que usa o olho de região como fundo;
 4. o servidor do Minecraft (`gradlew runServer`), e o cliente com --cliente;
-5. abre a página e o olho no navegador.
+5. abre a página no navegador. O olho puro (/regiao/index.html) é só de olhar, sem ferramentas: abre com --olho.
 
 O que já está ligado não sobe de novo.
 """
@@ -98,7 +98,7 @@ def rodar(a, vitrine_arg: str, save: Path, servidor_ligado: bool) -> int:
             _janela("mesa - cliente", [gradlew, "runClient"], REPO)
 
     base = f"http://127.0.0.1:{a.porta}"
-    enderecos = [base + "/", base + "/regiao/index.html"]
+    enderecos = ([base + "/regiao/index.html"] if a.olho else []) + [base + "/"]   # a mesa por último: fica na frente
     for url in enderecos:
         passo(f"{'' if a.sem_navegador else 'abrindo '}{url}")
     if not (a.seco or a.sem_navegador):

@@ -1,0 +1,40 @@
+{
+  "halos": [
+    {
+      "bone": "head",
+      "offset": [
+        -3.5,
+        7.0,
+        -7.6
+      ],
+      "radius": 4.4,
+      "color": [
+        240,
+        130,
+        50
+      ],
+      "alpha": 0.55,
+      "pulse": 0.15,
+      "period": 2.6,
+      "toward_camera": 2
+    },
+    {
+      "bone": "head",
+      "offset": [
+        3.5,
+        7.0,
+        -7.6
+      ],
+      "radius": 4.4,
+      "color": [
+        240,
+        130,
+        50
+      ],
+      "alpha": 0.55,
+      "pulse": 0.15,
+      "period": 2.6,
+      "toward_camera": 2
+    }
+  ]
+}

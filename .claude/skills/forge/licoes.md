@@ -109,3 +109,11 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   do chão; o fim do despertar dá um impulso de decolagem. Voador não leva dano de queda (`causeFallDamage`).
 - **Vigia no alto:** `dormant.wake_range` é horizontal e `wake_height` é a tolerância vertical. Ao aumentar a percepção,
   aumente junto `follow_range` (o vanilla larga o alvo além dele, em 3D) e `leash_range`, senão ela acorda e desiste.
+
+## Gárgula de Beiral: minion de família (eave_gargoyle, 2026-11-27)
+- **Minion da mesma família = kit, não cópia.** `eave_gargoyle.py` importa o módulo da grande e muda só o que a ficha pede (parâmetros de `geometry()` com padrão idêntico; reconstruir a grande e comparar os hashes do `out/` prova que ela não mudou). Mudar o padrão da grande muda a pequena junto; peça de uma só (brasão, corrente) vira flag.
+- **Tamanho menor sem refazer a geometria:** `m.render_mul` escala o `render_scale` (1/k × mul) e a hitbox vem de `width`/`height` do JSON; a QA da forja mede o tamanho autorado (o `size:` do `qa.txt` fica 1/mul maior que o do jogo).
+- **Variantes de textura:** `m.tex_variants` pinta a mesma geometria N vezes; os materiais precisam ler o estado de variante na hora de pintar (`tower_gargoyle.VARIANT`), com o padrão idêntico ao original. Em tamanho pequeno as diferenças somem: exagere musgo, fuligem e rachadura de propósito.
+- **Reaproveitar animação com outros tempos:** troque as constantes de tempo do módulo só durante a chamada (`try/finally`); as chaves absolutas da animação original têm que caber no novo comprimento.
+- **Avisos de "afunda no chão" em voador são esperados** (os pés ficam pendurados, o corpo paira); a grande tem os mesmos.
+

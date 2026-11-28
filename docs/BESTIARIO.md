@@ -17,6 +17,7 @@ opcional: mob que é "só um monstro" tem entrada curta.
 | Wendigo | `wendigo` | — | 9 | — | instalado (forja V3, referência de qualidade, sem entrada detalhada) |
 | Sino-do-Céu | `sky_bell` | comum | 12 | Ilhas suspensas | instalado (forja V3, aguardando teste no jogo) |
 | Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar |
+| Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar |
 
 Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
 pelo `/forge`. As versões de teste antigas foram apagadas (o Golem de Magma saiu por inteiro).
@@ -47,14 +48,32 @@ Arquivos: ficha `art/forge/fichas/sky_bell.md`, script `art/forge/mobs/sky_bell.
 
 | Papel | Nível | Região | Natureza | Status |
 |---|---|---|---|---|
-| elite | 7 | Campina: torres do castelo, portões de casas nobres, topo da ruína colossal; sozinha ou em dupla | Construto | comportamento refeito em 2026-11-27 (voo, combate, poleiro, pele de pedra), aguardando compilar e testar no jogo |
+| elite | 7 | Campina: torres do castelo, portões de casas nobres, topo da ruína colossal; um guardião por torre, com as de Beiral nos telhados | Construto | comportamento refeito em 2026-11-27 (voo, combate, poleiro, pele de pedra), aguardando compilar e testar no jogo |
 
 **Conceito.** A guardiã de pedra de uma torre de casa nobre, magra e agachada, de crânio largo e curto, braços longos de garras em gancho e asas de morcego de pedra que se dobram atrás do corpo. Fica imóvel no poleiro como uma estátua cinza, de pedra fria e líquen; quando alguém passa a até 16 blocos na horizontal (ela vigia de cima: vê até 24 blocos abaixo) ou a fere, ela grita, a casca de pedra se solta em lascas, a brasa do brasão e dos olhos acende e ela decola.
 
-**Em combate.** Voa sempre (7,5 blocos/s na perseguição, mais rápida que um jogador correndo) e não fica parada na sua frente: circula acima do alvo e investe. *Patada dupla* (colada): arma em 0,25 s seguindo o alvo e solta duas garradas cruzadas, quase sem empurrão. *Rasante* (de 2,5 a 9 blocos): sobe com as asas ao alto (o aviso, 0,5 s), fecha as asas e mergulha mirando onde o alvo vai estar; quem só anda de um lado para o outro é pego, quem esquiva no tempo certo escapa. *Lufada de asa* (perto): o ar varre um arco de 170° e afasta um pouco; emenda num rasante. Depois de cada golpe ela recua e sobe por um instante: a janela para revidar. *Queda de torre* (habilidade, até 7 blocos, recarga 12 s): um círculo de 4 blocos com borda em brasa marca o chão enquanto ela sobe, paira e despenca; no impacto, um estrondo de pedra e o chão levanta em anéis a partir do ponto (3 blocos). *Grito de guerra* (habilidade, recarga 30 s): dá Força a quem estiver por perto. Se o alvo foge (4 s sem alvo ou mais de 40 blocos do poleiro), ela desiste, volta regenerando, pousa exatamente no poleiro e petrifica de novo; atacada ou com alguém perto do poleiro na volta, retoma a luta.
+**Em combate.** Voa sempre (7,5 blocos/s na perseguição, mais rápida que um jogador correndo) e não fica parada na sua frente: circula acima do alvo e investe. *Patada dupla* (colada): arma em 0,25 s seguindo o alvo e solta duas garradas cruzadas, quase sem empurrão. *Rasante* (de 2,5 a 9 blocos): sobe com as asas ao alto (o aviso, 0,5 s), fecha as asas e mergulha mirando onde o alvo vai estar; quem só anda de um lado para o outro é pego, quem esquiva no tempo certo escapa. *Lufada de asa* (perto): o ar varre um arco de 170° e afasta um pouco; emenda num rasante. Depois de cada golpe ela recua e sobe por um instante: a janela para revidar. *Queda de torre* (habilidade, até 7 blocos, recarga 12 s): um círculo de 4 blocos com borda em brasa marca o chão enquanto ela sobe, paira e despenca; no impacto, um estrondo de pedra e o chão levanta em anéis a partir do ponto (3 blocos). *Grito de chamada* (habilidade, recarga 25 s): chama até 6 Gárgulas de Beiral num raio de 28 blocos, que acordam e entram em alerta de 20 s, e dá Força a elas e a si. Se uma Gárgula de Beiral apanha a menos de 24 blocos, ela acorda. Se ela cai, a brasa das menores apaga: viram pedra e morrem. Se o alvo foge (4 s sem alvo ou mais de 40 blocos do poleiro), ela desiste, volta regenerando, pousa exatamente no poleiro e petrifica de novo; atacada ou com alguém perto do poleiro na volta, retoma a luta.
 
 **Drops.** Nenhum por enquanto (a definir). XP 140, moedas 10 a 22.
 
 **Lore.** As casas nobres mandaram esculpir guardiões em pedra e a Igreja da Chama os abençoou com brasa no peito. Com as casas em guerra de intriga e os mestres de obra mortos, a brasa continuou acesa e ninguém mais manda neles. O brasão no peito é o da casa que a encomendou, rachado e apagado de propósito.
 
 Arquivos: ficha `art/forge/fichas/tower_gargoyle.md`, script `art/forge/mobs/tower_gargoyle.py`. Usa o poleiro dormente (`model.dormant` do JSON, ver `GeoRpgMob`), a pele de pedra (`tower_gargoyle_stone.png`, `StoneSkinLayer`), o voo e a luta de voadora (`FlyerMoveControl`, `FlyerCombatGoal`) e o `HaloLayer` para o brilho do brasão e dos olhos.
+
+---
+
+## Gárgula de Beiral (`eave_gargoyle`)
+
+![Gárgula de Beiral](../art/forge/out/eave_gargoyle/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| comum (minion) | 4 | Campina: beirais e cumeeiras junto das torres, até 4 por torre | Construto | instalada em 2026-11-27 (3 texturas sorteadas), aguardando compilar e testar no jogo |
+
+**Conceito.** A gárgula de bica do telhado, filha menor do guardião da torre: ~1 bloco de altura, magra, de asas grandes e um chifre quebrado. Fica imóvel nos beirais, tão parada que se confunde com a cantaria, até a grande gritar ou alguém chegar perto (14 blocos) ou feri-la. Não tem brasão aceso: só os olhos de brasa.
+
+**Em combate.** Voa em círculos curtos e rápidos e nunca fica parada. *Garra* (colada): duas passadas rápidas. *Dash* (de 2,5 a 7 blocos): sobe e recua com as asas ao alto e os olhos acesos (o aviso, 0,5 s) e investe de garras à frente; fica exposta na recuperação. *Cabeçada* (perto): recua a cabeça e bate com os chifres, empurra bastante e machuca pouco. Em bando, no máximo 2 mergulham ao mesmo tempo no mesmo alvo; as outras orbitam e esperam a vez. Chamadas pelo grito da grande, ficam em alerta por 20 s e perseguem até 48 blocos do poleiro; se a grande desiste, voltam; se ela morre, viram pedra e morrem, dando XP e drops normalmente.
+
+**Drops.** Nenhum por enquanto. XP 25, moedas 1 a 4.
+
+**Lore.** As casas encomendaram um guardião grande para o portão e uma dúzia de pequenas para os beirais. A brasa da grande acendeu as pequenas por contágio: dependem dela. Quando a grande apaga, elas apagam.

@@ -53,7 +53,7 @@ SEM_COLISAO = PLANTAS | LAVOURA | {
     "sugar_cane", "glow_lichen", "sculk_vein", "hanging_roots", "spore_blossom", "seagrass", "tall_seagrass",
     "kelp", "kelp_plant", "string", "tripwire", "redstone_wire", "lever", "nether_portal", "cave_vines",
     "cave_vines_plant", "weeping_vines", "weeping_vines_plant", "twisting_vines", "twisting_vines_plant",
-    "oldstories:ivy", "oldstories:field_herb", "oldstories:veil_cluster",
+    "oldstories:ivy", "oldstories:field_herb",
 }
 SEM_COLISAO_PARTES = ("_sign", "_banner", "torch", "_button", "pressure_plate", "rail", "_carpet")
 ESCALAVEL = {"ladder", "vine", "scaffolding", "water", "bubble_column", "cave_vines", "cave_vines_plant",

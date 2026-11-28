@@ -3069,19 +3069,6 @@
       "sound": "stone"
     },
     {
-      "id": "veil_cluster",
-      "kind": "cluster",
-      "sound": "crystal",
-      "light": 7,
-      "solid": false
-    },
-    {
-      "id": "veil_crystal_vein",
-      "kind": "cube_all",
-      "sound": "stone",
-      "light": 6
-    },
-    {
       "id": "veil_druse",
       "kind": "node",
       "sound": "crystal",

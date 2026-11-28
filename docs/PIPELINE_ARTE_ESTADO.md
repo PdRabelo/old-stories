@@ -25,8 +25,8 @@ python -m forge.block install          # escreve textura, modelo, blockstate, lo
 ```
 
 Nove blocos de exemplo, um por categoria pedida: `imperial_brick`, `imperial_pillar` (coluna),
-`archipelago_plank`, `white_sand`, `mold_table` (bloco de profissão), `veil_crystal_vein` (minério),
-`veil_cluster` (cacho com luz), `field_herb` e `rot_fungus` (plantas).
+`archipelago_plank`, `white_sand`, `mold_table` (bloco de profissão),
+`field_herb` e `rot_fungus` (plantas).
 
 Conferir em `art/forge/out/block/`: `overview.png` (todos), `<nome>_card.png` (faces, repetição 3x3,
 cubo com a luz do jogo e cena no mundo) e `qa.txt`.

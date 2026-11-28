@@ -84,7 +84,7 @@ Todas em JSON (`harvest_node/<id>.json` e loot table). Ferramenta: picareta de c
 ## Fora deste pedido
 - Espalhar os tamanhos novos no mundo (sessão de worldgen).
 - Outros minerais na mesma base.
-- `veil_cluster` (cristal antigo em cruz): continua instalado; só sai com o OK do usuário.
+- `veil_cluster` e `veil_crystal_vein` (os cristais antigos): apagados em 2026-11-28, a pedido do usuário.
 - Afloramento de ferro: não muda.
 
 ## Lang

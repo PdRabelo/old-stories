@@ -49,7 +49,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * <p>Lugar válido para renascer: dentro do raio da âncora; ar (ou planta substituível sem líquido); hospedeiro da
  * lista da regra com a face cheia virada para o lugar; numa das faces permitidas; fora de região de construção;
  * <b>alcançável</b> (existe um lugar de pé a até 3 blocos, com o olho a até 4,5 blocos do ponto e nada no meio,
- * então teto alto nunca é sorteado); e, com {@code hidden}, fora da vista dos jogadores (ninguém a menos de 6
+ * então teto alto nunca é sorteado); e, com {@code hidden}, fora da vista dos jogadores (ninguém a menos de 4
  * blocos, e ninguém olhando para ele com linha de visada livre até {@code seen_range}, padrão 20 blocos). Sem lugar, tenta de novo em 10 s.
  */
 public final class HarvestWorld extends SavedData {
@@ -143,7 +143,7 @@ public final class HarvestWorld extends SavedData {
             }
             BlockState state = orient(level, p, block, rule, random);
             if (state == null || !fits(level, p, block, state) || !reachable(level, p, block.partPositions(p, state))
-                    || (rule.hidden() && seen(level, p, rule.seenRange()))) {
+                    || (rule.hidden() && seen(level, p, block.partPositions(p, state), rule.seenRange()))) {
                 continue;
             }
             level.setBlock(p, state, Block.UPDATE_ALL);
@@ -163,8 +163,8 @@ public final class HarvestWorld extends SavedData {
     }
 
     /**
-     * Ponto grande: todas as casas livres, ninguém dentro delas, e a camada encostada no hospedeiro inteira
-     * apoiada (nada de drusa colossal pendurada na beira de um buraco). Ponto pequeno sempre cabe.
+     * Ponto grande: todas as casas livres, fora de região de construção, ninguém dentro delas, e a camada
+     * encostada no hospedeiro inteira apoiada (nada de drusa colossal pendurada na beira de um buraco). Ponto pequeno sempre cabe.
      */
     private static boolean fits(ServerLevel level, BlockPos p, HarvestNodeBlock block, BlockState state) {
         if (!block.multiblock()) {
@@ -179,7 +179,8 @@ public final class HarvestWorld extends SavedData {
             case WALL -> state.getValue(HarvestNodeBlock.FACING).getOpposite();
         };
         for (BlockPos q : block.partPositions(p, state)) {
-            if (!level.isLoaded(q) || !level.getEntitiesOfClass(LivingEntity.class, new AABB(q)).isEmpty()) {
+            if (!level.isLoaded(q) || RegionManager.allowsBuild(level, q)
+                    || !level.getEntitiesOfClass(LivingEntity.class, new AABB(q)).isEmpty()) {
                 return false;
             }
             BlockPos d = q.subtract(p);
@@ -267,6 +268,11 @@ public final class HarvestWorld extends SavedData {
         BlockHitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
                 CollisionContext.empty()));
         return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(target);
+    }
+
+    /** A regra de vista vale para o centro e para cada casa de parte: nada de uma drusa grande brotar na cara. */
+    private static boolean seen(ServerLevel level, BlockPos p, List<BlockPos> parts, int range) {
+        return seen(level, p, range) || parts.stream().anyMatch(q -> seen(level, q, range));
     }
 
     /** Algum jogador perto demais, ou olhando para o lugar com a vista livre. */

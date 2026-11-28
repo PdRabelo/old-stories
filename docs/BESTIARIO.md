@@ -15,9 +15,9 @@ opcional: mob que é "só um monstro" tem entrada curta.
 | Escorpião de Cinzas | `ash_scorpion` | comum | 4 | — | instalado (forja V3, sem entrada detalhada) |
 | Espírito de Cristal | `espirito_cristal` | — | 5 | Cavernas de cristal | instalado (forja V3, sem entrada detalhada) |
 | Wendigo | `wendigo` | — | 9 | — | instalado (forja V3, referência de qualidade, sem entrada detalhada) |
-| Sino-do-Céu | `sky_bell` | comum | 12 | Ilhas suspensas | instalado (forja V3, aguardando teste no jogo) |
-| Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar |
-| Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar |
+| Sino-do-Céu | `sky_bell` | comum | 12 | Ilhas suspensas | instalado (forja V3, referência de qualidade, aguardando teste no jogo) |
+| Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
+| Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 
 Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
 pelo `/forge`. As versões de teste antigas foram apagadas (o Golem de Magma saiu por inteiro).

@@ -4,7 +4,7 @@ Leia antes de modelar. Acrescente no fim de cada mob o que aprendeu **e que serv
 (uma linha ou duas, com o porquê). Não registre aqui o que já está no `art/forge/README.md`.
 
 ## Referências de qualidade (piso, não teto)
-Dois mobs que o usuário aprovou como o nível mínimo esperado (2026-11-25). Estude **o que fazem bem**; não copie
+Quatro mobs que o usuário aprovou como o nível mínimo esperado (Wendigo e Sino-do-Céu em 2026-11-25; as duas gárgulas em 2026-11-28). Estude **o que fazem bem**; não copie
 a geometria, a paleta nem a estrutura do script. Mob novo tem que ter silhueta e ideia próprias e, no mínimo, este
 nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista: não troque por conta própria.
 - **Wendigo** (`art/forge/mobs/wendigo.py`, bípede alto): forma refeita em meio pixel e articulada; cabeça
@@ -14,6 +14,12 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   ponto focal decidido antes (núcleo) e o resto mais escuro que ele; cards com alpha de pétala, fios finos com
   dobra em S, onda viajante e mola; cada golpe com preparação, impacto e recuperação, e o instante de impacto
   como constante única entre animação e JSON; brilho de verdade (`m.halo`) e voo de verdade (`model.flight`).
+- **Gárgula de Torre** (`art/forge/mobs/tower_gargoyle.py`, mini-boss voador, 276 cubos) e **Gárgula de Beiral**
+  (`art/forge/mobs/eave_gargoyle.py`, minion do mesmo kit): bípede voador de pedra com poleiro dormente, pele de estátua
+  que se solta ao acordar, voo de combate com órbita e investida mirada, golpes telegrafados (garra, rasante/dash, lufada,
+  queda de torre, cabeçada) e um bando com identidade: grito de chamada com anel de brasa, bufe visível, fichas de ataque
+  (no máximo 2 mergulhando), coleira em alerta e morte do líder apagando a brasa dos filhos. A pequena mostra como fazer
+  minion da mesma família: kit compartilhado com parâmetros, tamanho por `render_mul`, 3 texturas sorteadas, sem cópia de rig.
 - **Feedback de gameplay (o que o usuário mais elogiou, vale para todo mob):** o jogador precisa de uma pista
   clara e uma chance de reagir, e o mob precisa ser difícil de ignorar.
   - *Telegrafia por mais de um canal, não só visual.* O Sino-do-Céu quase não avisa com o corpo, mas toca um sino

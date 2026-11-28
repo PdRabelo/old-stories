@@ -264,3 +264,26 @@ def test_motor_quando_do_mundo(dados):
     assert "oldstories:wendigo" not in {c for c, _, _ in m.candidatos(QUADRO)}
     m.s.eventos.add("feira")
     assert "oldstories:wendigo" in {c for c, _, _ in m.candidatos(QUADRO)}
+
+
+# --------------------------------------------------------------------------------------------- profissões (O1)
+
+def test_profissao_condicoes_efeito_e_motor():
+    """OFICIOS_FERRARIA.md seção 4: "aprende x", "profissao x", "profissao x >= N", "sem coleta", "sem oficio"."""
+    from historia import condicoes as C
+    from historia.motor import Estado, Motor, Dados
+    a = C.atomo("profissao mining >= 10")
+    assert (a.tipo, a.alvo, a.op, a.valor) == ("profissao", "mining", ">=", 10)
+    assert C.atomo("profissao smithing").op == ""
+    assert C.atomo("sem oficio").tipo == "vaga" and C.chave_de_atomo(C.atomo("sem coleta")) is None
+    e = C.efeito("aprende smithing")
+    assert (e.tipo, e.alvo) == ("profissao", "smithing") and C.chave_de_efeito(e) == "profissao:smithing"
+    m = Motor(Dados(), Estado())
+    livre = {"type": "profession_slot_free", "kind": "craft"}
+    assert m.cond(livre)
+    aprende = {"type": "learn_profession", "profession": "oldstories:smithing"}
+    assert m.pode(aprende)
+    m.aplicar(aprende)
+    assert not m.cond(livre) and m.cond({"type": "profession_slot_free", "kind": "gathering"})
+    assert m.cond({"type": "has_profession", "profession": "oldstories:smithing"})
+    assert not m.pode(aprende)

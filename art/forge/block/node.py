@@ -21,6 +21,8 @@ Autoria (o arquivo do bloco em blocks/):
           maduro, o único que se colhe), arrangements (1..4), weights (padrão todos 1), collision (padrão
           False), sparkle (partícula de cintilância com ferramenta na mão), loot (entradas da tabela),
           harvest = dict(tool, tier, channel_ticks, xp, sound, fx,
+                         profession="oldstories:mining", profession_xp=N  (trava e XP de profissão,
+                         docs/OFICIOS_FERRARIA.md 4.3; sem profession, qualquer um colhe),
                          grow=[ticks de cada estágio antes do maduro]  (len = stages - 1),
                          respawn=dict(radius, delay=(min, max), faces, hosts, vein, vein_radius, hidden,
                                       seen_range)).
@@ -286,6 +288,9 @@ def harvest_json(name, meta):
     out["channel_ticks"] = int(h.get("channel_ticks", 40))
     out["loot_table"] = f"oldstories:harvest/{name}"
     out["xp"] = int(h.get("xp", 0))
+    if h.get("profession"):
+        out["profession"] = h["profession"]
+        out["profession_xp"] = int(h.get("profession_xp", 0))
     for k in ("sound", "fx"):
         if h.get(k):
             out[k] = h[k]

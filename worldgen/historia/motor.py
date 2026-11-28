@@ -22,6 +22,18 @@ def _id(obj) -> str:
     return obj if isinstance(obj, str) else str(obj.get("id", "?"))
 
 
+PROFISSOES = Path(__file__).resolve().parents[2] / "src/main/resources/data/oldstories/oldstories/profession"
+
+
+def _tipo_de_profissao(pid: str) -> str:
+    """"gathering" ou "craft", do JSON da profissão no mod (sem o arquivo: o próprio id, um slot só dela)."""
+    p = PROFISSOES / f"{pid.split(':', 1)[-1]}.json"
+    try:
+        return str(json.loads(p.read_text(encoding="utf-8")).get("kind") or pid)
+    except (OSError, ValueError):
+        return pid
+
+
 @dataclass
 class Dados:
     quests: dict = field(default_factory=dict)     # "oldstories:x" -> json
@@ -64,12 +76,14 @@ class Estado:
     eventos: set = field(default_factory=set)      # global
     regioes: dict = field(default_factory=dict)    # global
     contratos_feitos: Counter = field(default_factory=Counter)   # contrato -> vezes entregue (QuestLog.contracts)
+    profissoes: dict = field(default_factory=dict)  # "gathering"/"craft" -> "oldstories:x" (nível 1 no motor)
 
     def chave(self):
         return (self.nivel, self.classe, frozenset(self.flags),
                 frozenset((k, v["concluida"], tuple(v["obj"])) for k, v in self.quests.items()),
                 frozenset((k, v) for k, v in self.inventario.items() if v),
-                frozenset(self.faccoes.items()), frozenset(self.eventos), frozenset(self.regioes.items()))
+                frozenset(self.faccoes.items()), frozenset(self.eventos), frozenset(self.regioes.items()),
+                frozenset(self.profissoes.items()))
 
 
 class Motor:
@@ -286,6 +300,12 @@ class Motor:
             atual = REGIOES.index(s.regioes.get(c["region"], "prospera"))
             alvo = REGIOES.index(c["state"])
             return {">=": atual >= alvo, "<=": atual <= alvo, "==": atual == alvo}[c["op"]]
+        if t == "has_profession":
+            return c["profession"] in s.profissoes.values()
+        if t == "profession_level_at_least":     # o motor não joga: toda profissão está no nível 1
+            return c["profession"] in s.profissoes.values() and c["level"] <= 1
+        if t == "profession_slot_free":
+            return c["kind"] not in s.profissoes
         raise ValueError(f"condição desconhecida no motor: {t}")
 
     # ----- ações
@@ -295,6 +315,9 @@ class Motor:
             return self.disponivel(a["quest"])
         if a["type"] == "complete_quest":
             return self.estado(a["quest"]) == "ready"
+        if a["type"] == "learn_profession":
+            p = a["profession"]
+            return p not in self.s.profissoes.values() and _tipo_de_profissao(p) not in self.s.profissoes
         return True
 
     def aplicar(self, a):
@@ -324,6 +347,10 @@ class Motor:
             s.eventos.add(a["event"])
         elif t == "set_region_state":
             s.regioes[a["region"]] = a["state"]
+        elif t == "learn_profession":
+            tipo = _tipo_de_profissao(a["profession"])
+            if tipo not in s.profissoes and a["profession"] not in s.profissoes.values():
+                s.profissoes[tipo] = a["profession"]
         else:
             raise ValueError(f"ação desconhecida no motor: {t}")
 

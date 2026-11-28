@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.oldstories.client.ClientKeys;
+import com.oldstories.client.ClientProfessions;
 import com.oldstories.client.ClientQuestLog;
 import com.oldstories.client.render.PosterGui;
 import com.oldstories.network.PosterActionPayload;
+import com.oldstories.network.SyncProfessionsPayload;
 import com.oldstories.network.SyncQuestLogPayload;
 import com.oldstories.quest.QuestManager;
 
@@ -17,12 +19,14 @@ import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Diário de quests (tecla J), em duas abas:
+ * Diário de quests (tecla J), em três abas:
  * <ul>
  * <li><b>Quests</b>: as ativas, com descrição e objetivos, as facções e as concluídas (rola com a roda do mouse);</li>
  * <li><b>Contratos</b>: os contratos da Guilda como os cartazes arrancados do quadro, pregados lado a lado numa
  * tábua, com o alvo e a contagem embaixo (HISTORIA_MODELO.md 13.5). Clique num cartaz abre o cartaz ampliado, com
  * Desistir.</li>
+ * <li><b>Ofícios</b>: a profissão de coleta e a de ofício, com nível, XP e o que cada nível libera
+ * (docs/OFICIOS_FERRARIA.md 4.2).</li>
  * </ul>
  */
 public class QuestJournalScreen extends Screen {
@@ -51,7 +55,7 @@ public class QuestJournalScreen extends Screen {
     private static final int COLOR_CREAM = 0xFFECDAB4;
     private static final int COLOR_STAMP = 0xFF8C2218;
 
-    private enum Tab { QUESTS, CONTRACTS }
+    private enum Tab { QUESTS, CONTRACTS, CRAFTS }
 
     /** A última aba aberta (o diário volta nela). */
     private static Tab tab = Tab.QUESTS;
@@ -127,12 +131,59 @@ public class QuestJournalScreen extends Screen {
         return lines;
     }
 
+    /** As linhas da aba Ofícios: um bloco por slot (coleta, ofício). */
+    private List<Line> buildCraftLines() {
+        int textWidth = PANEL_WIDTH - PADDING * 2;
+        List<Line> lines = new ArrayList<>();
+        for (boolean gathering : new boolean[] {true, false}) {
+            Component slot = Component.translatable(gathering ? "screen.oldstories.journal.crafts.gathering"
+                    : "screen.oldstories.journal.crafts.craft");
+            SyncProfessionsPayload.Entry e = ClientProfessions.slot(gathering);
+            lines.add(new Line(slot.getVisualOrderText(), COLOR_TITLE, 0));
+            if (e == null) {
+                for (FormattedCharSequence part : font.split(Component.translatable(
+                        "screen.oldstories.journal.crafts.empty"), textWidth - 6)) {
+                    lines.add(new Line(part, COLOR_MUTED, 6));
+                }
+                lines.add(new Line(FormattedCharSequence.EMPTY, COLOR_TEXT, 0));
+                continue;
+            }
+            Component head = Component.literal(e.name() + "  ").append(Component.translatable(
+                    "screen.oldstories.journal.crafts.level", e.level(), e.maxLevel()));
+            lines.add(new Line(head.getVisualOrderText(), COLOR_NAME, 6));
+            Component xp = e.xpToNext() > 0
+                    ? Component.translatable("screen.oldstories.journal.crafts.xp", e.xp(), e.xpToNext())
+                    : Component.translatable("screen.oldstories.journal.crafts.max");
+            lines.add(new Line(xp.getVisualOrderText(), COLOR_TEXT, 6));
+            if (!e.description().isEmpty()) {
+                for (FormattedCharSequence part : font.split(Component.literal(e.description()), textWidth - 6)) {
+                    lines.add(new Line(part, COLOR_MUTED, 6));
+                }
+            }
+            for (SyncProfessionsPayload.Unlock u : e.unlocks()) {
+                boolean open = e.level() >= u.level();
+                Component text = Component.literal((open ? "✔ " : "• ") + u.level() + "  " + u.text());
+                lines.add(new Line(text.getVisualOrderText(), open ? COLOR_DONE : COLOR_MUTED, 6));
+            }
+            lines.add(new Line(FormattedCharSequence.EMPTY, COLOR_TEXT, 0));
+        }
+        return lines;
+    }
+
+    /** As linhas da aba aberta que rola (Quests ou Ofícios). */
+    private List<Line> currentLines() {
+        return tab == Tab.CRAFTS ? buildCraftLines() : buildLines();
+    }
+
     // --- abas
 
     private Component tabLabel(Tab which) {
-        return which == Tab.QUESTS ? Component.translatable("screen.oldstories.journal.tab.quests")
-                : Component.translatable("screen.oldstories.journal.tab.contracts", contracts().size(),
-                        QuestManager.MAX_ACTIVE_CONTRACTS);
+        return switch (which) {
+            case QUESTS -> Component.translatable("screen.oldstories.journal.tab.quests");
+            case CONTRACTS -> Component.translatable("screen.oldstories.journal.tab.contracts", contracts().size(),
+                    QuestManager.MAX_ACTIVE_CONTRACTS);
+            case CRAFTS -> Component.translatable("screen.oldstories.journal.tab.crafts");
+        };
     }
 
     /** {x início, x fim} de cada aba. */
@@ -197,10 +248,10 @@ public class QuestJournalScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (tab != Tab.QUESTS) {
+        if (tab == Tab.CONTRACTS) {
             return true;
         }
-        int max = Math.max(0, buildLines().size() - visibleLines());
+        int max = Math.max(0, currentLines().size() - visibleLines());
         scroll = Math.max(0, Math.min(max, scroll + (scrollY > 0 ? -3 : 3)));
         return true;
     }
@@ -233,7 +284,7 @@ public class QuestJournalScreen extends Screen {
             return;
         }
 
-        List<Line> lines = buildLines();
+        List<Line> lines = currentLines();
         scroll = Math.max(0, Math.min(scroll, Math.max(0, lines.size() - visibleLines())));
         int y = top + CONTENT_TOP;
         for (int i = scroll; i < lines.size() && i < scroll + visibleLines(); i++) {

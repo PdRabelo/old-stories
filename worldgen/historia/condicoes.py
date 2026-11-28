@@ -2,11 +2,13 @@
 
 Condição: uma lista em que todos os itens valem. Cada item é um átomo em texto curto ("nivel >= 3",
 "quest road_threat concluida", "marco camp_cleared", "escolha mina = norte", "faccao guilda >= 20",
-"classe mage", "classe mage+", "evento feira", "regiao campina <= inquieta", "moedas >= 10") ou um dicionário
+"classe mage", "classe mage+", "evento feira", "regiao campina <= inquieta", "moedas >= 10", "profissao smithing",
+"profissao mining >= 10", "sem coleta", "sem oficio") ou um dicionário
 {nao: <átomo ou lista>} / {qualquer: [átomos]}.
 
 Efeito: "marco x", "xp 80", "moedas 20", "item minecraft:bread x3", "faccao guilda +10", "classe elementalist",
-"inicia road_threat", "loja merchant", "evento feira", "regiao campina sitiada", ou {item: <id ou objeto>, x: 2}.
+"inicia road_threat", "loja merchant", "evento feira", "regiao campina sitiada", "aprende smithing" (profissão,
+docs/OFICIOS_FERRARIA.md seção 4), ou {item: <id ou objeto>, x: 2}.
 """
 from __future__ import annotations
 
@@ -26,7 +28,7 @@ class ErroDeSintaxe(ValueError):
 
 @dataclass(frozen=True)
 class Atomo:
-    tipo: str            # nivel moedas quest marco escolha faccao classe evento regiao
+    tipo: str            # nivel moedas quest marco escolha faccao classe evento regiao profissao vaga
     alvo: str = ""       # id (quest, marco, escolha, facção, classe, evento, região)
     op: str = ""         # comparador, estado da quest, ou "+" na classe (com evoluções)
     valor: object = None  # número, opção da escolha ou estado da região
@@ -64,6 +66,8 @@ _ATOMOS = [
     ("classe", re.compile(rf"^classe\s+({ID})(\+?)$")),
     ("evento", re.compile(rf"^evento\s+({ID})$")),
     ("regiao", re.compile(rf"^regiao\s+({ID})\s*(>=|<=|==)\s*({'|'.join(ESTADOS_REGIAO)})$")),
+    ("profissao", re.compile(rf"^profissao\s+({ID})(?:\s*(>=)\s*(\d+))?$")),
+    ("vaga", re.compile(r"^sem\s+(coleta|oficio)$")),
 ]
 
 
@@ -88,6 +92,10 @@ def atomo(texto: str) -> Atomo:
             return Atomo(tipo, g[0], g[1], None, t)
         if tipo == "regiao":
             return Atomo(tipo, g[0], g[1], g[2], t)
+        if tipo == "profissao":       # "profissao x" (tem) ou "profissao x >= N" (nível)
+            return Atomo(tipo, g[0], g[1] or "", int(g[2]) if g[2] else None, t)
+        if tipo == "vaga":            # o slot de coleta ou de ofício está livre
+            return Atomo(tipo, g[0], "", None, t)
     raise ErroDeSintaxe(f"condição desconhecida: {texto!r}")
 
 
@@ -134,7 +142,7 @@ def atomos_positivos(conds) -> list[Atomo]:
 
 @dataclass(frozen=True)
 class Efeito:
-    tipo: str            # marco xp moedas item faccao classe inicia loja evento regiao
+    tipo: str            # marco xp moedas item faccao classe inicia loja evento regiao profissao
     alvo: str = ""
     valor: object = None  # número, estado da região, ou (item, quantidade)
     texto: str = ""
@@ -154,6 +162,7 @@ _EFEITOS = [
     ("loja", re.compile(rf"^loja\s+({ID})$")),
     ("evento", re.compile(rf"^evento\s+({ID})$")),
     ("regiao", re.compile(rf"^regiao\s+({ID})\s+({'|'.join(ESTADOS_REGIAO)})$")),
+    ("profissao", re.compile(rf"^aprende\s+({ID})$")),
 ]
 
 
@@ -206,7 +215,7 @@ def fato_de(e: Efeito) -> str | None:
 
 # --------------------------------------------------------------------------------------------- interface do arco
 
-TIPOS_DE_FATO = ("quest", "marco", "escolha", "faccao", "classe", "evento", "regiao")
+TIPOS_DE_FATO = ("quest", "marco", "escolha", "faccao", "classe", "evento", "regiao", "profissao")
 
 
 def chave_de_fato(texto) -> str:
@@ -229,7 +238,7 @@ def chave_de_fato(texto) -> str:
 
 def chave_de_atomo(a: Atomo) -> str | None:
     """O fato que um átomo de condição lê (None para nível e moedas, que não são fatos)."""
-    if a.tipo in ("nivel", "moedas"):
+    if a.tipo in ("nivel", "moedas", "vaga"):
         return None
     if a.tipo == "escolha":
         return f"escolha:{a.alvo}={a.valor}"
@@ -238,7 +247,7 @@ def chave_de_atomo(a: Atomo) -> str | None:
 
 def chave_de_efeito(e: Efeito) -> str | None:
     """O fato que um efeito produz (None para xp, moedas, item, inicia e loja)."""
-    if e.tipo in ("marco", "faccao", "classe", "evento", "regiao"):
+    if e.tipo in ("marco", "faccao", "classe", "evento", "regiao", "profissao"):
         return f"{e.tipo}:{e.alvo}"
     return None
 

@@ -1,0 +1,121 @@
+{
+  "start": "saudacao",
+  "nodes": {
+    "saudacao": {
+      "text": "Forja acesa, %player%. Precisa de alguma coisa?",
+      "options": [
+        {
+          "text": "Quero aprender o ofício de ferreiro.",
+          "next": "ensinar_ferraria",
+          "conditions": [
+            {
+              "type": "profession_slot_free",
+              "kind": "craft"
+            }
+          ]
+        },
+        {
+          "text": "Quero aprender a minerar.",
+          "next": "ensinar_mineracao",
+          "conditions": [
+            {
+              "type": "profession_slot_free",
+              "kind": "gathering"
+            }
+          ]
+        },
+        {
+          "text": "Como se sobe no ofício?",
+          "next": "conselho_ferraria",
+          "conditions": [
+            {
+              "type": "has_profession",
+              "profession": "oldstories:smithing"
+            }
+          ]
+        },
+        {
+          "text": "Alguma dica de mina?",
+          "next": "conselho_mineracao",
+          "conditions": [
+            {
+              "type": "has_profession",
+              "profession": "oldstories:mining"
+            }
+          ]
+        },
+        {
+          "text": "Até mais."
+        }
+      ]
+    },
+    "ensinar_ferraria": {
+      "text": "Ofício a gente só aprende um na vida, e o meu pede braço e ouvido. Fole, tenaz, martelo e paciência. Tem certeza?",
+      "options": [
+        {
+          "text": "Tenho. Me ensine.",
+          "next": "aprendeu_ferraria",
+          "actions": [
+            {
+              "type": "learn_profession",
+              "profession": "oldstories:smithing"
+            }
+          ]
+        },
+        {
+          "text": "Vou pensar melhor."
+        }
+      ]
+    },
+    "aprendeu_ferraria": {
+      "text": "Então é ferreiro. Sem forja sua, você aluga a minha. Primeiro traga ferro, que sem minério não há ofício.",
+      "options": [
+        {
+          "text": "Entendido."
+        }
+      ]
+    },
+    "ensinar_mineracao": {
+      "text": "Minerar é ler a pedra antes de bater nela. É coleta: um tipo por pessoa. Quer mesmo a picareta?",
+      "options": [
+        {
+          "text": "Quero.",
+          "next": "aprendeu_mineracao",
+          "actions": [
+            {
+              "type": "learn_profession",
+              "profession": "oldstories:mining"
+            }
+          ]
+        },
+        {
+          "text": "Ainda não."
+        }
+      ]
+    },
+    "aprendeu_mineracao": {
+      "text": "Comece pelos afloramentos de ferro nas pedras. As drusas do Véu ficam para quando sua mão for leve.",
+      "options": [
+        {
+          "text": "Vou procurar."
+        }
+      ]
+    },
+    "conselho_ferraria": {
+      "text": "Martelando. Cada peça bem feita ensina mais que dez malfeitas.",
+      "options": [
+        {
+          "text": "Certo."
+        }
+      ]
+    },
+    "conselho_mineracao": {
+      "text": "Ferro sai das pedras velhas. Quanto mais você minera, mais puro ele sai.",
+      "options": [
+        {
+          "text": "Obrigado."
+        }
+      ]
+    }
+  }
+}

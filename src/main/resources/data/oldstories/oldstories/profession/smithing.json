@@ -1,0 +1,11 @@
+{
+  "name": "Ferraria",
+  "kind": "craft",
+  "description": "Fundir, martelar, temperar e amolar. Armas e placas feitas à mão, com a sua marca.",
+  "max_level": 50,
+  "xp": {"base": 40, "exponent": 1.3},
+  "unlocks": [
+    {"level": 1, "text": "Espada curta de ferro"},
+    {"level": 15, "text": "Ferro velado (liga com pó de drusa)"}
+  ]
+}

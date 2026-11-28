@@ -5,6 +5,8 @@
   "channel_ticks": 60,
   "loot_table": "oldstories:harvest/iron_outcrop",
   "xp": 3,
+  "profession": "oldstories:mining",
+  "profession_xp": 20,
   "sound": "minecraft:block.stone.break",
   "fx": "oldstories:iron_outcrop_harvest",
   "grow": [],

@@ -8,6 +8,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.data.TypedRegistry;
 import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.PlayerStatsManager;
+import com.oldstories.profession.ProfessionDefinition;
+import com.oldstories.profession.ProfessionManager;
 import com.oldstories.quest.QuestManager;
 import com.oldstories.registry.ModAttachments;
 import com.oldstories.story.Factions;
@@ -42,6 +44,11 @@ import net.minecraft.util.StringRepresentable;
  *   { "type": "faction_below", "faction": "guarda", "value": 0 }
  *   { "type": "global_event", "event": "feira" }                       fato global (WorldFacts)
  *   { "type": "region_state", "region": "campina", "op": ">=", "state": "ameacada" }
+ *
+ * Profissões (OFICIOS_FERRARIA.md seção 4):
+ *   { "type": "has_profession", "profession": "oldstories:mining" }
+ *   { "type": "profession_level_at_least", "profession": "oldstories:mining", "level": 10 }
+ *   { "type": "profession_slot_free", "kind": "craft" }          (gathering ou craft)
  */
 public final class DialogueConditions {
     private DialogueConditions() {}
@@ -384,7 +391,59 @@ public final class DialogueConditions {
         }
     }
 
+    public record HasProfession(ResourceLocation profession) implements DialogueCondition {
+        static final MapCodec<HasProfession> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("profession").forGetter(HasProfession::profession)
+        ).apply(instance, HasProfession::new));
+
+        @Override
+        public String type() {
+            return "has_profession";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return ProfessionManager.has(player, profession);
+        }
+    }
+
+    public record ProfessionLevelAtLeast(ResourceLocation profession, int level) implements DialogueCondition {
+        static final MapCodec<ProfessionLevelAtLeast> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("profession").forGetter(ProfessionLevelAtLeast::profession),
+                Codec.INT.fieldOf("level").forGetter(ProfessionLevelAtLeast::level)
+        ).apply(instance, ProfessionLevelAtLeast::new));
+
+        @Override
+        public String type() {
+            return "profession_level_at_least";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return ProfessionManager.level(player, profession) >= level;
+        }
+    }
+
+    public record ProfessionSlotFree(ProfessionDefinition.Kind kind) implements DialogueCondition {
+        static final MapCodec<ProfessionSlotFree> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ProfessionDefinition.Kind.CODEC.fieldOf("kind").forGetter(ProfessionSlotFree::kind)
+        ).apply(instance, ProfessionSlotFree::new));
+
+        @Override
+        public String type() {
+            return "profession_slot_free";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return ProfessionManager.slotFree(player, kind);
+        }
+    }
+
     static {
+        REGISTRY.register("has_profession", HasProfession.CODEC);
+        REGISTRY.register("profession_level_at_least", ProfessionLevelAtLeast.CODEC);
+        REGISTRY.register("profession_slot_free", ProfessionSlotFree.CODEC);
         REGISTRY.register("quest_state", QuestState.CODEC);
         REGISTRY.register("quest_available", QuestAvailable.CODEC);
         REGISTRY.register("money_at_least", MoneyAtLeast.CODEC);

@@ -1,0 +1,13 @@
+{
+  "name": "Ferreiro",
+  "title": "Ferraria da Campina",
+  "texture": "minecraft:textures/entity/player/wide/steve.png",
+  "dialogue": "oldstories:ferreiro",
+  "position": {
+    "x": -361.5,
+    "y": 76.0,
+    "z": 136.5,
+    "yaw": 0.0,
+    "dimension": "minecraft:overworld"
+  }
+}

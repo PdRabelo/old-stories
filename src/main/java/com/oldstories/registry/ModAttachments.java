@@ -7,6 +7,7 @@ import com.oldstories.effect.StatusVisuals;
 import com.oldstories.harvest.HarvestSession;
 import com.oldstories.player.PlayerFlags;
 import com.oldstories.player.PlayerStats;
+import com.oldstories.profession.PlayerProfessions;
 import com.oldstories.quest.QuestLog;
 import com.oldstories.skill.SkillState;
 import com.oldstories.story.PlayerFactions;
@@ -43,6 +44,14 @@ public final class ModAttachments {
             "player_factions",
             () -> AttachmentType.builder(PlayerFactions::new)
                     .serialize(PlayerFactions.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Profissões (slot de coleta, slot de ofício, nível e XP de cada uma). Mantidas após a morte. */
+    public static final Supplier<AttachmentType<PlayerProfessions>> PLAYER_PROFESSIONS = ATTACHMENT_TYPES.register(
+            "player_professions",
+            () -> AttachmentType.builder(PlayerProfessions::new)
+                    .serialize(PlayerProfessions.CODEC)
                     .copyOnDeath()
                     .build());
 

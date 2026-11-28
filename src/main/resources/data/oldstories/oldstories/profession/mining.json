@@ -1,0 +1,14 @@
+{
+  "name": "Mineração",
+  "kind": "gathering",
+  "description": "Tirar minério e cristal da rocha. Quem minera bem entrega metal mais puro.",
+  "max_level": 50,
+  "xp": {"base": 40, "exponent": 1.3},
+  "unlocks": [
+    {"level": 1, "text": "Afloramento de ferro"},
+    {"level": 10, "text": "Drusa do Véu pequena"},
+    {"level": 15, "text": "Drusa do Véu média"},
+    {"level": 20, "text": "Drusa do Véu grande"},
+    {"level": 30, "text": "Drusa do Véu gigante"}
+  ]
+}

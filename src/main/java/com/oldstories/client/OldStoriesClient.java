@@ -213,6 +213,7 @@ public class OldStoriesClient {
         CombatMode.resetClient();
         ClientDamageNumbers.reset();
         ClientQuestLog.reset();
+        ClientProfessions.reset();
         FxClient.reset();
     }
 }

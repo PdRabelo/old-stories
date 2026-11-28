@@ -192,6 +192,7 @@ def meta(name, name_en, desc, *, light, weights, count, channel, xp, delay, face
         arrangements=len(weights), weights=list(weights), collision=True, sparkle="minecraft:glow",
         animate=dict(PULSE), big=big, texture=texture,
         harvest=dict(tool="#oldstories:harvest_tools/pickaxe", tier=1, channel_ticks=channel, xp=xp,
+                     profession="oldstories:mining", profession_xp=8 * xp,
                      sound="minecraft:block.amethyst_cluster.break", fx="oldstories:veil_druse_harvest",
                      respawn=dict(radius=10, delay=delay, faces=list(faces),
                                   hosts=["#minecraft:base_stone_overworld", "oldstories:veil_vein_rock",

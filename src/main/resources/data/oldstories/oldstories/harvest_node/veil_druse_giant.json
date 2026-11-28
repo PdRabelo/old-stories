@@ -5,6 +5,8 @@
   "channel_ticks": 160,
   "loot_table": "oldstories:harvest/veil_druse_giant",
   "xp": 15,
+  "profession": "oldstories:mining",
+  "profession_xp": 120,
   "sound": "minecraft:block.amethyst_cluster.break",
   "fx": "oldstories:veil_druse_harvest",
   "grow": [],

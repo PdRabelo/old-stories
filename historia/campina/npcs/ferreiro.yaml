@@ -1,0 +1,40 @@
+# O1 de docs/OFICIOS_FERRARIA.md (2026-11-28): o mestre que ensina ferraria e mineração no piloto. Nome, aparência
+# e falas de verdade vêm da ficha do E5. A ferraria ainda não está na vitrine: até lá ele espera na taverna, ao lado
+# da atendente da Guilda (posição de mundo provisória). Quando a ferraria entrar: tirar a 'posicao' e pôr
+# 'ocupante: campina/ferreiro'. O id é eterno.
+nome: Ferreiro
+titulo: Ferraria da Campina
+aparencia: minecraft:textures/entity/player/wide/steve.png   # provisória (pele vanilla)
+posicao: {x: -361.5, y: 76, z: 136.5, olhar: 0}
+inicio: saudacao
+nos:
+  saudacao:
+    fala: "Forja acesa, %player%. Precisa de alguma coisa?"
+    opcoes:
+      - {texto: "Quero aprender o ofício de ferreiro.", quando: [sem oficio], ir: ensinar_ferraria}
+      - {texto: "Quero aprender a minerar.", quando: [sem coleta], ir: ensinar_mineracao}
+      - {texto: "Como se sobe no ofício?", quando: [profissao smithing], ir: conselho_ferraria}
+      - {texto: "Alguma dica de mina?", quando: [profissao mining], ir: conselho_mineracao}
+      - {texto: "Até mais."}
+  ensinar_ferraria:
+    fala: "Ofício a gente só aprende um na vida, e o meu pede braço e ouvido. Fole, tenaz, martelo e paciência. Tem certeza?"
+    opcoes:
+      - {texto: "Tenho. Me ensine.", efeitos: [aprende smithing], ir: aprendeu_ferraria}
+      - {texto: "Vou pensar melhor."}
+  aprendeu_ferraria:
+    fala: "Então é ferreiro. Sem forja sua, você aluga a minha. Primeiro traga ferro, que sem minério não há ofício."
+    resposta: "Entendido."
+  ensinar_mineracao:
+    fala: "Minerar é ler a pedra antes de bater nela. É coleta: um tipo por pessoa. Quer mesmo a picareta?"
+    opcoes:
+      - {texto: "Quero.", efeitos: [aprende mining], ir: aprendeu_mineracao}
+      - {texto: "Ainda não."}
+  aprendeu_mineracao:
+    fala: "Comece pelos afloramentos de ferro nas pedras. As drusas do Véu ficam para quando sua mão for leve."
+    resposta: "Vou procurar."
+  conselho_ferraria:
+    fala: "Martelando. Cada peça bem feita ensina mais que dez malfeitas."
+    resposta: "Certo."
+  conselho_mineracao:
+    fala: "Ferro sai das pedras velhas. Quanto mais você minera, mais puro ele sai."
+    resposta: "Obrigado."

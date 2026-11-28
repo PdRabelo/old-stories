@@ -1,7 +1,7 @@
 # Ofícios: mineração e ferraria (piloto das profissões)
 
-> Especificação (O0) escrita em 2026-11-28 a partir do brainstorm com o usuário; aguarda aprovação. Ordem de
-> trabalho na seção 16. Base: GDD §11 (atributos), §12 (XP de profissão), §14 (profissões), §15 (estações para
+> Especificação (O0) aprovada em 2026-11-28. O1 (base de profissões) escrita no mesmo dia, Java sem compilar;
+> aguarda o teste no jogo (seção 18). Ordem de trabalho na seção 16. Base: GDD §11 (atributos), §12 (XP de profissão), §14 (profissões), §15 (estações para
 > alugar), §17 (escoadouros de dinheiro).
 
 ## 0. Em uma frase
@@ -172,6 +172,8 @@ A regra:
 
 ### 6.1 Montagem
 
+- Uma **fileira de braseiros emendados é um braseiro só** (um calor, um carvão, um dono); a peça pousa no ninho do
+  bloco da ponta direita de quem olha a frente (decisão de 2026-11-28).
 - O **braseiro é o núcleo**. Fole, bigorna, barril, rebolo, bancada e lingoteira a até **4 blocos** dele (raio em
   JSON) se **ligam automaticamente** quando colocados. Cada bloco se liga a um núcleo só, o mais próximo.
 - Uma oficina sem fole não esquenta acima de "brasa". Sem bigorna não forja. Os outros blocos só fazem falta na
@@ -480,4 +482,23 @@ O3 (arte) depende só da spec e pode andar antes do código, mas segue a ordem l
 
 ## 18. Estado
 
-- 2026-11-28: O0 escrita, aguarda aprovação.
+- 2026-11-28: O0 escrita e aprovada.
+- 2026-11-28: **O1 escrita, Java sem compilar; aguarda o teste no jogo.**
+  - Dados: `profession/mining.json` (coleta) e `profession/smithing.json` (ofício), com curva de XP
+    `40 × nível^1,3` e os desbloqueios que o diário mostra.
+  - Jogador: anexo `player_professions` (slot de coleta, slot de ofício, nível e XP de cada profissão que já teve;
+    sobrevive à morte), pacote `sync_professions` (protocolo 12), enviado ao entrar e a cada `/reload`.
+  - Diálogo: ação `learn_profession`; condições `has_profession`, `profession_level_at_least`,
+    `profession_slot_free`. Na história (`historia/`): efeito `aprende <id>`, condições `profissao <id>`,
+    `profissao <id> >= N`, `sem coleta`, `sem oficio` (verificador, motor e testes).
+  - NPC **Ferreiro** (`historia/campina/npcs/ferreiro.yaml`) ensina ferraria e mineração. Posição provisória na
+    taverna, ao lado da atendente da Guilda, até a ferraria entrar na vitrine.
+  - Coleta: `harvest_node` ganhou `profession` e `profession_xp`. Afloramento de ferro e as quatro drusas pedem
+    mineração (20 XP no ferro, 8 × o XP antigo nas drusas). A erva do campo continua livre (não há herbalismo ainda).
+    A forja de blocos (`node.py`) escreve os dois campos.
+  - Diário: aba **Ofícios** com os dois slots, nível, XP, descrição e desbloqueios.
+  - DES e SOR aceitam pontos. O efeito chega na O2 (pureza, drusa) e na O5/O6 (janelas, faíscas).
+  - GM: `/oldstories profession [learn|forget|xp|setlevel]`.
+  - Roteiro de teste: falar com o ferreiro (ou `/oldstories npc spawn ferreiro`), aprender as duas profissões,
+    ver que as opções somem, abrir o diário (J) na aba Ofícios, tentar colher ferro sem mineração (em outro
+    personagem ou após `profession forget gathering`), colher com mineração e ver o XP subir, pôr pontos em DES e SOR.

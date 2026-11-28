@@ -101,6 +101,12 @@ class _Gerador:
         if a.tipo == "regiao":
             self.q2("estado de região (condição region_state)")
             return [{"type": "region_state", "region": a.alvo, "op": a.op, "state": a.valor}]
+        if a.tipo == "profissao":
+            if a.op == ">=":
+                return [{"type": "profession_level_at_least", "profession": rid(a.alvo), "level": a.valor}]
+            return [{"type": "has_profession", "profession": rid(a.alvo)}]
+        if a.tipo == "vaga":
+            return [{"type": "profession_slot_free", "kind": "gathering" if a.alvo == "coleta" else "craft"}]
         raise ValueError(a)
 
     def um(self, c) -> dict:
@@ -148,6 +154,8 @@ class _Gerador:
         if e.tipo == "regiao":
             self.q2("estado de região (ação set_region_state)")
             return {"type": "set_region_state", "region": e.alvo, "state": e.valor}
+        if e.tipo == "profissao":
+            return {"type": "learn_profession", "profession": rid(e.alvo)}
         raise ValueError(e)
 
     # ----- quest

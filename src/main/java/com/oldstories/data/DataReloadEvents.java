@@ -9,6 +9,7 @@ import com.oldstories.magic.Reaction;
 import com.oldstories.mob.MobDefinitions;
 import com.oldstories.npc.NpcDefinition;
 import com.oldstories.player.ClassDefinition;
+import com.oldstories.profession.ProfessionDefinition;
 import com.oldstories.quest.QuestManager;
 import com.oldstories.shop.ItemValues;
 import com.oldstories.shop.ShopManager;
@@ -46,6 +47,7 @@ public final class DataReloadEvents {
         event.addListener(AmbientEffect.DEFINITIONS.loader());
         event.addListener(RegionType.TYPES.loader());
         event.addListener(HarvestNode.DEFINITIONS.loader());
+        event.addListener(ProfessionDefinition.PROFESSIONS.loader());
         // Zonas e regiões ficam na pasta do mundo, não em datapack; o /reload só pede para relê-las.
         event.addListener((ResourceManagerReloadListener) resourceManager -> {
             SpawnZoneManager.requestReload();

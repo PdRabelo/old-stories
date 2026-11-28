@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.data.TypedRegistry;
 import com.oldstories.entity.NpcEntity;
 import com.oldstories.player.PlayerStatsManager;
+import com.oldstories.profession.ProfessionManager;
 import com.oldstories.registry.ModAttachments;
 import com.oldstories.quest.QuestManager;
 import com.oldstories.shop.ShopManager;
@@ -36,6 +37,9 @@ import net.minecraft.world.item.ItemStack;
  *   { "type": "set_class", "class": "oldstories:elementalist" }
  *   { "type": "set_event", "event": "feira" }                         (fato global; "on": false desliga)
  *   { "type": "set_region_state", "region": "campina", "state": "ameacada" }
+ *
+ * Profissões (OFICIOS_FERRARIA.md seção 4):
+ *   { "type": "learn_profession", "profession": "oldstories:smithing" }   (só com o slot do tipo livre)
  *
  * {@code npc} pode ser null quando a ação vem da recompensa de uma quest (rewards.actions).
  */
@@ -256,7 +260,29 @@ public final class DialogueActions {
         }
     }
 
+    public record LearnProfession(ResourceLocation profession) implements DialogueAction {
+        static final MapCodec<LearnProfession> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("profession").forGetter(LearnProfession::profession)
+        ).apply(instance, LearnProfession::new));
+
+        @Override
+        public String type() {
+            return "learn_profession";
+        }
+
+        @Override
+        public boolean canApply(ServerPlayer player) {
+            return ProfessionManager.check(player, profession) == ProfessionManager.LearnResult.LEARNED;
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            ProfessionManager.learn(player, profession);
+        }
+    }
+
     static {
+        REGISTRY.register("learn_profession", LearnProfession.CODEC);
         REGISTRY.register("give_money", GiveMoney.CODEC);
         REGISTRY.register("open_shop", OpenShop.CODEC);
         REGISTRY.register("start_quest", StartQuest.CODEC);

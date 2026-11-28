@@ -75,6 +75,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(AmbientEvents.class);
         NeoForge.EVENT_BUS.register(RegionEvents.class);
         NeoForge.EVENT_BUS.register(HarvestEvents.class);
+        NeoForge.EVENT_BUS.register(com.oldstories.profession.ProfessionEvents.class);
         NeoForge.EVENT_BUS.register(PosterEvents.class);
         NeoForge.EVENT_BUS.register(ContractEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);

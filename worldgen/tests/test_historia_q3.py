@@ -173,7 +173,8 @@ def test_mapa_da_campina(hist, cat):
     assert ps == [], "\n".join(map(str, ps))
     m = mapa(h, cat, ps + [Problema("H00", "erro", "quest:recado_ao_pescador.falas.oferta", "x")], "campina")
     assert {n["id"] for n in m["npcs"] if not n.get("aposentado")} == {
-        "taverneiro", "pescador", "fazendeiro_das_ervas", "herbalista_da_granja", "atendente_da_guilda"}
+        "taverneiro", "pescador", "fazendeiro_das_ervas", "herbalista_da_granja", "atendente_da_guilda",
+        "ferreiro"}
     tav = next(n for n in m["npcs"] if n["id"] == "taverneiro")
     assert tav["construcao"] == "taverna" and {"id": "recado_ao_pescador", "papel": "oferece"} in tav["quests"]
     q = next(x for x in m["quests"] if x["id"] == "recado_ao_pescador")

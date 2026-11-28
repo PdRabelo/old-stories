@@ -109,6 +109,7 @@ class Fecho:
     itens: set = field(default_factory=set)         # itens ganhos por efeitos alcançáveis
     links_oferta: set = field(default_factory=set)  # quests com um caminho de diálogo até a oferta
     inicia: set = field(default_factory=set)        # quests iniciadas por efeito alcançável
+    profissoes: set = field(default_factory=set)    # profissões que dá para aprender
 
 
 class Alcance:
@@ -169,6 +170,10 @@ class Alcance:
             return a.alvo in self.h.eventos
         if a.tipo == "regiao":
             return a.alvo in self.h.regioes
+        if a.tipo == "profissao":       # o nível sobe jogando: basta poder aprender
+            return a.alvo in f.profissoes
+        if a.tipo == "vaga":            # todo jogador novo começa com os dois slots livres
+            return True
         return False
 
     def todas(self, conds) -> bool:
@@ -188,6 +193,10 @@ class Alcance:
             elif e.tipo == "classe":
                 if e.alvo not in f.classes:
                     f.classes.add(e.alvo)
+                    mudou = True
+            elif e.tipo == "profissao":
+                if e.alvo not in f.profissoes:
+                    f.profissoes.add(e.alvo)
                     mudou = True
             elif e.tipo == "faccao" and e.valor > 0:
                 f.faccao_max[e.alvo] = f.faccao_max.get(e.alvo, 0) + e.valor
@@ -360,6 +369,8 @@ class _V:
                     self.erro("H01", onde, f"o evento {a.alvo} não existe em eventos/ ({a})")
                 elif a.tipo == "regiao" and a.alvo not in h.regioes:
                     self.erro("H01", onde, f"a região {a.alvo} não existe ({a})")
+                elif a.tipo == "profissao" and a.alvo not in cat.profissoes:
+                    self.erro("H01", onde, f"a profissão {a.alvo} não existe no mod ({a})")
         for onde, efs, _, _ in contextos_de_efeito(h):
             for e in efs:
                 if e.tipo == "item" and not cat.item_existe(e.alvo):
@@ -378,6 +389,8 @@ class _V:
                     self.erro("H01", onde, f"o evento {e.alvo} não existe")
                 elif e.tipo == "regiao" and e.alvo not in h.regioes:
                     self.erro("H01", onde, f"a região {e.alvo} não existe")
+                elif e.tipo == "profissao" and e.alvo not in cat.profissoes:
+                    self.erro("H01", onde, f"a profissão {e.alvo} não existe no mod")
         escolhas = {}
         for q in h.quests.values():
             onde = f"quest:{q.id}"

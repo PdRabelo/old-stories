@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <pre>
  * {"block": "oldstories:veil_druse", "tool": "#oldstories:harvest_tools/pickaxe", "tier": 1,
  *  "channel_ticks": 40, "loot_table": "oldstories:harvest/veil_druse", "xp": 2,
+ *  "profession": "oldstories:mining", "profession_xp": 16,
  *  "sound": "minecraft:block.amethyst_cluster.break", "fx": "oldstories:veil_druse_harvest",
  *  "grow": [],
  *  "respawn": {"radius": 10, "delay_min": 6000, "delay_max": 9000, "faces": ["floor", "wall", "ceiling"],
@@ -37,10 +38,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * o ponto só nasce quando a área está carregada). {@code grow}: quanto dura cada estágio antes do maduro (vazio
  * = nasce maduro, como minério). {@code tool}: tag de item ({@code #...}) ou id; ausente = qualquer coisa na mão.
  * {@code hidden}/{@code seen_range}: não nasce onde um jogador a até {@code seen_range} blocos está olhando com a
- * vista livre (nem a menos de 4 blocos de alguém). {@code tier}: nível mínimo; o nível da ferramenta é o maior {@code n} da tag {@code oldstories:harvest_tier/<n>}.
+ * vista livre (nem a menos de 4 blocos de alguém). {@code profession}: só quem tem essa profissão colhe, e ganha
+ * {@code profession_xp} nela (docs/OFICIOS_FERRARIA.md 4.3); ausente = qualquer um colhe. {@code tier}: nível mínimo; o nível da ferramenta é o maior {@code n} da tag {@code oldstories:harvest_tier/<n>}.
  */
 public record HarvestNode(ResourceLocation block, Optional<String> tool, int tier, int channelTicks,
-                          Optional<ResourceLocation> lootTable, int xp, Optional<ResourceLocation> sound,
+                          Optional<ResourceLocation> lootTable, int xp, Optional<ResourceLocation> profession,
+                          int professionXp, Optional<ResourceLocation> sound,
                           Optional<ResourceLocation> fx, List<Integer> grow, Respawn respawn, String harvest) {
 
     /** Onde e quando o ponto renasce. {@code hosts}: ids ou tags ({@code #...}) de bloco hospedeiro. */
@@ -89,6 +92,8 @@ public record HarvestNode(ResourceLocation block, Optional<String> tool, int tie
             Codec.intRange(1, 20 * 60).optionalFieldOf("channel_ticks", 40).forGetter(HarvestNode::channelTicks),
             ResourceLocation.CODEC.optionalFieldOf("loot_table").forGetter(HarvestNode::lootTable),
             Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("xp", 0).forGetter(HarvestNode::xp),
+            ResourceLocation.CODEC.optionalFieldOf("profession").forGetter(HarvestNode::profession),
+            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("profession_xp", 0).forGetter(HarvestNode::professionXp),
             ResourceLocation.CODEC.optionalFieldOf("sound").forGetter(HarvestNode::sound),
             ResourceLocation.CODEC.optionalFieldOf("fx").forGetter(HarvestNode::fx),
             Codec.intRange(1, Integer.MAX_VALUE).listOf().optionalFieldOf("grow", List.of()).forGetter(HarvestNode::grow),

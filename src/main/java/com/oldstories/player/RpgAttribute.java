@@ -1,15 +1,16 @@
 package com.oldstories.player;
 
 /**
- * Os seis atributos do personagem. No protótipo 1 só INT, VIT e AGI têm efeito.
+ * Os seis atributos do personagem. No protótipo 1 só INT, VIT e AGI têm efeito em combate; DES e SOR valem nos
+ * ofícios e na coleta (docs/OFICIOS_FERRARIA.md 4.4). FOR ainda não aceita pontos.
  */
 public enum RpgAttribute {
     STRENGTH("strength", "FOR", false),
     AGILITY("agility", "AGI", true),
     INTELLIGENCE("intelligence", "INT", true),
     VITALITY("vitality", "VIT", true),
-    DEXTERITY("dexterity", "DES", false),
-    LUCK("luck", "SOR", false);
+    DEXTERITY("dexterity", "DES", true),
+    LUCK("luck", "SOR", true);
 
     private final String id;
     private final String shortName;

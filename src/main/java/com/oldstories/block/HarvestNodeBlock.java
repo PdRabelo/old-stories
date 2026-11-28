@@ -5,6 +5,8 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import com.oldstories.OldStories;
+import com.oldstories.profession.ProfessionDefinition;
+import com.oldstories.profession.ProfessionManager;
 import com.oldstories.fx.FxNet;
 import com.oldstories.harvest.HarvestEvents;
 import com.oldstories.harvest.HarvestNode;
@@ -246,6 +248,12 @@ public class HarvestNodeBlock extends Block {
             sp.displayClientMessage(Component.translatable("oldstories.harvest.immature"), true);
             return ItemInteractionResult.CONSUME;
         }
+        if (node.profession().isPresent() && !ProfessionManager.has(sp, node.profession().get())) {
+            ProfessionDefinition def = ProfessionDefinition.get(node.profession().get());
+            sp.displayClientMessage(Component.translatable("oldstories.harvest.need_profession",
+                    def != null ? def.name() : node.profession().get().toString()), true);
+            return ItemInteractionResult.CONSUME;
+        }
         if (!node.acceptsTool(stack)) {
             sp.displayClientMessage(Component.translatable("oldstories.harvest.need_tool"), true);
             return ItemInteractionResult.CONSUME;
@@ -289,6 +297,7 @@ public class HarvestNodeBlock extends Block {
         if (node.xp() > 0) {
             PlayerStatsManager.addXp(player, node.xp());
         }
+        node.profession().ifPresent(id -> ProfessionManager.addXp(player, id, node.professionXp()));
         node.sound().ifPresent(id -> level.playSound(null, pos, SoundEvent.createVariableRangeEvent(id),
                 SoundSource.BLOCKS, 1.0F, 0.9F + level.random.nextFloat() * 0.2F));
         node.fx().ifPresent(id -> FxNet.play(level, id, Vec3.atCenterOf(pos), player.getLookAngle()));

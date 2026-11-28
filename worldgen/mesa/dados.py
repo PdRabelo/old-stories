@@ -30,7 +30,7 @@ TIPOS_MARCA = {"area", "linha", "alfinete", "posicao", "gancho"}   # gancho: "um
 AUTORES = {"usuario", "ia"}
 ESTADOS_MARCA = {"proposta", "aceita", "feita", "descartada"}
 CLASSES_MARCA = {         # em ordem: a primeira é a que a página oferece primeiro
-    "area": ("lote", "assentamento", "plantacao", "pasto", "bosque", "campo_florido", "praca", "nao_construir",
+    "area": ("lote", "relevo", "assentamento", "plantacao", "pasto", "bosque", "campo_florido", "praca", "nao_construir",
              "nivelar", "elevar", "baixar", "suavizar", "outra"),
     "linha": ("estrada", "trilha", "cerca", "muro", "rio", "outra"),
 }
@@ -69,9 +69,11 @@ class Vitrine:
     construcoes: dict[str, Entidade]
     ocupantes: dict[str, Entidade]
     marcas: list[dict]
-    terreno: list[dict]
+    terreno: list[dict]                  # os pincéis valendo (sem os de `estado: proposta`)
     agua: dict[str, list[dict]]
     vegetacao: dict = field(default_factory=dict)     # {'chao': {...}, 'arvores': {...}} (E3, sessão 2)
+    # pincéis de `estado: proposta` (o /relevo, MESA_RELEVO.md R1): só a prévia os vê; o construir, não
+    terreno_propostas: list[dict] = field(default_factory=list)
     erros: list[str] = field(default_factory=list)
     avisos: list[str] = field(default_factory=list)
 
@@ -177,11 +179,13 @@ def carregar(pasta: Path) -> Vitrine:
         construcoes=_entidades(pasta / "construcoes", "construcao", erros),
         ocupantes=_entidades(pasta / "ocupantes", "ocupante", erros),
         marcas=marcas,
-        terreno=_lista_yaml(pasta / "terreno", erros),
+        terreno=[],
         agua=agua,
         vegetacao=vegetacao,
         erros=erros,
     )
+    for it in _lista_yaml(pasta / "terreno", erros):
+        (v.terreno_propostas if it.get("estado") == "proposta" else v.terreno).append(it)
     _checar(v)
     return v
 
@@ -305,13 +309,17 @@ def _checar(v: Vitrine):
     v.erros.extend(erros_marcas(v, v.marcas))
 
     vistos: dict[str, str] = {}
-    for it in v.terreno + [x for xs in v.agua.values() for x in xs]:
+    for it in v.terreno + v.terreno_propostas + [x for xs in v.agua.values() for x in xs]:
         iid = it.get("id")
         if not isinstance(iid, str) or not ID_RE.match(iid):
             v.erros.append(f"{it.get('_arquivo', 'agua')}: item sem id válido")
         elif iid in vistos:
             v.erros.append(f"id '{iid}' repetido em terreno/agua")
         vistos[iid] = ""
+    for it in v.terreno_propostas:
+        for alvo in it.get("substitui") or []:
+            if alvo not in {x.get("id") for x in v.terreno}:
+                v.erros.append(f"{it.get('_arquivo')}: {it.get('id')} substitui '{alvo}', que não é pincel valendo")
 
 
 def erros_marcas(v: Vitrine, marcas: list) -> list[str]:

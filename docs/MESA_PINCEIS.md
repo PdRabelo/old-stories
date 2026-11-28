@@ -10,6 +10,7 @@
 |---|---|---|
 | Ver a forma | `python -m mesa relevo previa <id \| x0 z0 largura profundidade> [--de sul\|leste\|norte\|oeste\|todos] [--k 0.2]` → `out/relevo/<nome>/` | ~5 a 15 s |
 | Ver na página | mesa, tecla **E** (marca selecionada ou centro da tela); botões giram a câmera | idem |
+| O fluxo do pedido (`/relevo`) | `python -m mesa relevo ficha <id> [alvo]`, `croquis <id>`, `propor <id>`, `aceitar <id>` (ver `MESA_RELEVO.md`, R1) | ~15 s / ~10 s por variação |
 | Pincel novo ou mudado | `python -m pytest tests/test_relevo_fumaca.py -q` | ~15 s |
 | Conferir a água | `python -m mesa relevo agua [<id> \| caixa]` | ~7 s (relevo guardado) |
 | Ao jogo | `python -m mesa construir` + `python -m mesa instalar --esperar` | ~3 min |

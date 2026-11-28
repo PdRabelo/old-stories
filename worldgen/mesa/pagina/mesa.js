@@ -30,7 +30,7 @@ const COR = {
   estrada: "#c28f55", trilha: "#efd29a", rio: "#3f95ef", muro: "#a8a8a8", cerca: "#8a6035",
   alfinete: "#ff5a36", posicao: "#ffd84a",
   nivelar: "#c9a46b", elevar: "#b07a3c", baixar: "#5f7fa8", suavizar: "#9fb6a0",
-  lote: "#d65cff", gancho: "#7af0d0",
+  lote: "#d65cff", gancho: "#7af0d0", relevo: "#ff9a3c",
 };
 const TERRENO = ["nivelar", "elevar", "baixar", "suavizar"];
 let fonte = "regiao";                    // "regiao" (depois) ou "regiao_antes" (antes do último construir)
@@ -646,6 +646,9 @@ function painelDir() {
       `<option ${c === m.classe ? "selected" : ""}>${c}</option>`).join("")}</select></label>`;
   }
   if (m.tipo === "area" && TERRENO.includes(m.classe)) h += camposTerreno(m);
+  if (m.tipo === "area" && m.classe === "relevo")       // o pedido do /relevo (MESA_RELEVO.md, R1)
+    h += `<div class="meta">pedido de relevo: escreva na nota o que quer sentir aqui (ex.: "um mirante com queda
+      para o rio"). Na conversa: <code>/relevo ${esc_(m.id)}</code>. As propostas aparecem tracejadas e na prévia (E).</div>`;
   if (m.tipo === "posicao") {
     const c = EST.construcoes.find(x => "construcao:" + x.id === m.alvo);
     h += `<div class="grupo"><button id="gira-e">↺ girar</button><button id="gira-d">girar ↻</button>

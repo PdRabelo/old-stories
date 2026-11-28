@@ -276,3 +276,22 @@ roda a água inteira (~5 s) e confere só a caixa. A prévia não mostra água n
 (~10 s do `montar`) ainda são refeitos sempre.
 
 Próximo: **R1**, a skill `/relevo` com a entrevista de ideias.
+
+### R1 — como ficou (2026-11-28)
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| Pedido na mesa | área `classe: relevo` (tecla A, classe "relevo"; cor laranja), o pedido na nota | não vira nada sozinho: é o alvo do `/relevo` |
+| Propostas de pincel | `terreno/relevo_<id>.yaml`, itens com `estado: proposta` | o carregamento separa (`Vitrine.terreno_propostas`): **só a prévia** (comando e tecla E) os vê, com o delta; o `construir` não. `substitui: [ids]` tira pincéis valendo enquanto a proposta vale |
+| Ficha do relevo | `python -m mesa relevo ficha <id> [alvo]` (~15 s), `mesa/relevo/ficha.py` | do lugar guardado: alturas, queda, grade de medianas, patamares, paredões, água, **os pincéis que já moldam a área**, marcas com "não mexer", árvores, chegadas, a carta de hoje; `mapa.png` com grade de coordenadas e a prévia de hoje dos 4 lados |
+| Variações e croquis | `out/relevo/<id>/proposta.yaml` (formato em `mesa/relevo/proposta.py`); `python -m mesa relevo croquis <id>` (~10 s por variação) | uma prévia por variação numa folha (`croquis.png`: oblíqua, de cima, delta, título e as medidas da carta) |
+| Propor, aceitar, descartar | `python -m mesa relevo propor <id> [--variacao a]`, `aceitar <id>`, `descartar <id>`, `lista` | propor escreve o `relevo_<id>.yaml` e põe os ganchos como marcas tracejadas da IA (`relevo: <id>`), troca as não aceitas a cada vez, e roda a prévia dos 4 lados; aceitar passa a valer, tira os substituídos do arquivo de origem (comentados no fim do `relevo_<id>.yaml`) e aceita os ganchos; descartar tira o que ainda é proposta |
+| A skill | `.claude/skills/relevo/SKILL.md` + `entrevista.md` | ler, entrevistar (3 rodadas no máximo), variações com croqui e ganchos, ficha, propor e iterar com autocrítica, aceitar e levar ao jogo |
+| Testes | `tests/test_relevo_r1.py` (8, ~10 s) | proposta fora do construir, `substitui`, croquis, propor/aceitar/descartar numa cópia da Campina, ficha |
+
+Respondidas da seção 6: as propostas ficam no próprio terreno da vitrine com `estado: proposta` (não no
+`marcas.json`); as classes de pincel de hoje bastam para começar (pincel novo segue a receita do `MESA_PINCEIS.md`).
+Água e pele entram na aprovação (o `relevo agua` confere depois do `aceitar`).
+
+Falta do R1: o **ensaio com um relevo real que o usuário pedir** (o portão é dele). Próximo: R2, pedra no ar.
+

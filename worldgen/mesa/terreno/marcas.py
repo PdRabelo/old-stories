@@ -14,6 +14,7 @@ uma vira:
 | área plantação | lavoura em leiras (terra arada, cultura, rego d'água), sem árvores |
 | área bosque / campo florido | árvores (bosque) / chão florido |
 | linha cerca / muro | cerca de madeira / muro de pedra |
+| área relevo | nada sozinho: é o pedido do `/relevo` (os pincéis saem em terreno/relevo_<id>.yaml) |
 | área assentamento | nada sozinho: vira uma proposta da IA na página (falta a ficha) |
 | área não construir | nada (a IA não propõe nada ali) |
 """
@@ -174,6 +175,8 @@ def plano(v, obras: bool = True) -> Plano:
         elif tipo == "area" and classe == "bosque":
             pl.bosques.append({"id": iid, "pontos": pts, "espaco": float(m.get("espaco", 8)),
                                "densidade": 0.8, "especies": [["carvalho", 3], ["carvalho_jovem", 2], ["betula", 2]]})
+        elif tipo == "area" and classe == "relevo":
+            usada = False          # o pedido de relevo (/relevo): vira pincéis propostos em terreno/relevo_<id>.yaml
         elif tipo == "area" and classe == "assentamento":
             usada = False
             if not any(x.get("sobre") == mid for x in v.marcas):

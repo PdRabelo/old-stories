@@ -187,7 +187,7 @@ MAX_LADO = 1024
 def caixa_de(v, alvo: str, margem: int = 48):
     """(x0, z0, largura, profundidade) de um item de terreno (id em terreno/*.yaml) ou de uma marca da mesa."""
     pts = None
-    for it in v.terreno:
+    for it in list(v.terreno) + list(getattr(v, "terreno_propostas", [])):
         if it.get("id") == alvo:
             if it.get("pontos"):
                 pts = np.asarray(it["pontos"], float)
@@ -221,9 +221,28 @@ def _delta(h, antes):
     return Image.fromarray(cor.astype(np.uint8))
 
 
-def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pasta=None):
+def com_propostas(v, propostas=None) -> list:
+    """Os pincéis valendo com as propostas do /relevo (`estado: proposta`, MESA_RELEVO.md R1) no fim, tirando os que
+    elas substituem (`substitui: [ids]`). É a ordem do construir depois de aceitas: terreno/relevo_<id>.yaml vem
+    depois de formas.yaml."""
+    props = list(getattr(v, "terreno_propostas", []) if propostas is None else propostas)
+    tira = {s for p in props for s in (p.get("substitui") or [])}
+    return [it for it in v.terreno if it.get("id") not in tira] + props
+
+
+def vitrine_com(v, propostas=None):
+    """Uma cópia rasa da vitrine em que as propostas já valem (para a prévia, os croquis e as câmaras)."""
+    import copy
+    vd = copy.copy(v)
+    vd.terreno = com_propostas(v, propostas)
+    vd.terreno_propostas = []
+    return vd
+
+
+def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pasta=None, propostas=None):
     """Roda a prévia no recorte e grava em out/relevo/<nome>/: cima.png, obliqua_<lado>.png, delta.png (quando há
-    o que comparar) e previa.json. `sem` = ids de itens a tirar para o "antes" (padrão: os de `estado: proposta`).
+    o que comparar) e previa.json. As propostas (`propostas`, padrão: os pincéis de `estado: proposta` da vitrine)
+    entram no "depois"; o "antes" é o terreno valendo. `sem` = ids a tirar para o "antes" em vez disso.
     Devolve o dicionário do previa.json."""
     import json
     from .marcas import plano as fazer_plano
@@ -232,19 +251,26 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
     w, d = min(int(w), MAX_LADO), min(int(d), MAX_LADO)
     x0, z0 = int(x0), int(z0)
     t0 = time.time()
-    terreno, _ = _itens(v, fazer_plano(v))
+    pl = fazer_plano(v)
+    props = list(getattr(v, "terreno_propostas", []) if propostas is None else propostas)
+    vd = vitrine_com(v, props)
+    terreno, _ = _itens(vd, pl)
     ctx = Contexto(vitrine=v.id, nivel_do_mar=int(v.config["nivel_do_mar"]))
     g = Grade.blocos(x0, z0, w, d)
     h = relevo_recorte(x0, z0, w, d, terreno, ctx)
-    if sem is None:
-        sem = [it["id"] for it in terreno if it.get("estado") == "proposta"]
-    antes = relevo_recorte(x0, z0, w, d, [it for it in terreno if it.get("id") not in set(sem)], ctx) if sem else None
+    if sem:
+        antes = relevo_recorte(x0, z0, w, d, [it for it in terreno if it.get("id") not in set(sem)], ctx)
+    elif props:
+        sem = [it["id"] for it in props]
+        antes = relevo_recorte(x0, z0, w, d, _itens(v, pl)[0], ctx)
+    else:
+        antes = None
     t1 = time.time()
     X, Z = g.malha()
     hp = np.pad(h, 1, mode="edge")
     incl = np.maximum(np.abs(hp[1:-1, 2:] - hp[1:-1, :-2]), np.abs(hp[2:, 1:-1] - hp[:-2, 1:-1])) / 2.0
     cor = pele(v, h, X, Z, incl)
-    cams = _camaras(v, x0, z0, w, d)
+    cams = _camaras(vd, x0, z0, w, d)
     pasta = Path(pasta) if pasta else OUT / (nome or f"{x0}_{z0}")
     pasta.mkdir(parents=True, exist_ok=True)
     de_cima(h, cor).save(pasta / "cima.png")

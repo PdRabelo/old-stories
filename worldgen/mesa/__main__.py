@@ -464,6 +464,36 @@ def _lote(a, v: Vitrine) -> int:
 
 
 def _relevo(a, v: Vitrine) -> int:
+    if a.acao in ("lista", "ficha", "croquis", "propor", "aceitar", "descartar"):
+        from .relevo import proposta as rp
+        try:
+            if a.acao == "lista":
+                linhas = rp.lista(v)
+            elif a.acao == "ficha":
+                from .relevo.ficha import fazer
+                r = fazer(v, a.id, a.alvo or None, a.margem, a.sem_previa)
+                linhas = [str(r["pasta"] / "ficha.md")] + [str(p_) for p_ in r["imagens"]]
+            elif a.acao == "croquis":
+                r = rp.croquis(v, a.id, k=a.k)
+                linhas = [str(r["folha"])]
+                for ch, info in r["variacoes"].items():
+                    linhas += [f"  {ch}: aviso da carta: {x}" for x in info["carta"]["avisos"]]
+            elif a.acao == "propor":
+                linhas = rp.propor(v, a.id, a.variacao)
+                from .dados import carregar as _c
+                from .terreno.previa import rodar
+                v2 = _c(v.pasta)
+                x0, z0, w, d = rp._caixa(v2, a.id, rp.ler(a.id))
+                rodar(v2, x0, z0, w, d, lados=["sul", "leste", "norte", "oeste"], pasta=rp.OUT / a.id / "proposta")
+                linhas.append(str(rp.OUT / a.id / "proposta"))
+            else:
+                linhas = getattr(rp, a.acao)(v, a.id)
+        except ValueError as e:
+            print(f"ERRO: {e}")
+            return 1
+        for ln in linhas:
+            print(ln)
+        return 0
     if a.acao == "previa":
         from .terreno.previa import de_argumentos
         de_argumentos(v, a)
@@ -626,7 +656,8 @@ def main(argv=None) -> int:
     p.add_argument("--sem-passeio", action="store_true", help="folha: sem o passeio de perto (mais rápido)")
     p.add_argument("--sem-posicoes", action="store_true",
                    help="folha: não copia as posições aceitas na mesa para os yamls antes")
-    p = sub.add_parser("relevo", help="relevo (MESA_RELEVO.md): prévia rápida de um recorte; galeria dos pincéis")
+    p = sub.add_parser("relevo", help="relevo (MESA_RELEVO.md): prévia, ficha, croquis e propostas do /relevo; "
+                                      "galeria dos pincéis")
     rsub = p.add_subparsers(dest="acao", required=True)
     from .terreno.previa import argumentos as _args_previa
     _args_previa(rsub.add_parser("previa", help="prévia de um recorte ou de um item/marca em segundos (out/relevo)"))
@@ -635,6 +666,23 @@ def main(argv=None) -> int:
     pa.add_argument("caixa", nargs="*", help="x0 z0 largura profundidade, ou o id de um item de terreno ou marca")
     pa.add_argument("--margem", type=int, default=48)
     rsub.add_parser("pinceis", help="refaz a galeria dos pincéis (docs/pinceis/, usada em docs/MESA_PINCEIS.md)")
+    # o /relevo (MESA_RELEVO.md, R1)
+    rsub.add_parser("lista", help="os pedidos de relevo (área classe relevo), as propostas e os rascunhos")
+    pf = rsub.add_parser("ficha", help="a ficha do lugar do relevo: out/relevo/<id>/ficha.md, mapa.png, atual/")
+    pf.add_argument("id", help="o nome do relevo (pasta em out/relevo); sem alvo, também é o alvo")
+    pf.add_argument("alvo", nargs="*", help="uma marca, um item de terreno ou x0 z0 largura profundidade")
+    pf.add_argument("--margem", type=int, default=48)
+    pf.add_argument("--sem-previa", action="store_true", help="sem a prévia dos 4 lados (atual/)")
+    pc = rsub.add_parser("croquis", help="uma prévia por variação do out/relevo/<id>/proposta.yaml: croquis.png")
+    pc.add_argument("id")
+    pc.add_argument("--k", type=float, default=0.3, help="inclinação da câmera")
+    pp = rsub.add_parser("propor", help="a variação escolhida vira terreno/relevo_<id>.yaml (estado: proposta) "
+                                        "e os ganchos viram marcas da IA; roda a prévia dos 4 lados")
+    pp.add_argument("id")
+    pp.add_argument("--variacao", help="a chave da variação (padrão: 'escolhida' do proposta.yaml)")
+    for nome, ajuda in (("aceitar", "as propostas do relevo passam a valer (e os ganchos ficam aceitos)"),
+                        ("descartar", "tira os pincéis propostos e os ganchos ainda não aceitos do relevo")):
+        rsub.add_parser(nome, help=ajuda).add_argument("id")
     p = sub.add_parser("marcas", help="lista as marcas da página com coordenada de mundo")
     p.add_argument("--estado", choices=["proposta", "aceita", "feita", "descartada"])
     p.add_argument("--pontos", type=int, default=6, help="pontos mostrados por marca")

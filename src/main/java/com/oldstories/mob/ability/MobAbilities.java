@@ -12,6 +12,7 @@ public final class MobAbilities {
     static {
         REGISTRY.register(GroundSlamAbility.TYPE, GroundSlamAbility.CODEC);
         REGISTRY.register(WarCryAbility.TYPE, WarCryAbility.CODEC);
+        REGISTRY.register(RallyCryAbility.TYPE, RallyCryAbility.CODEC);
         REGISTRY.register(FrostHowlAbility.TYPE, FrostHowlAbility.CODEC);
     }
 

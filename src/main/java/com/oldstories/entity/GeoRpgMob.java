@@ -16,11 +16,15 @@ import com.oldstories.mob.fx.Burst;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -36,6 +40,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -155,6 +160,23 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private int returnToPerchTicks;
     private UUID wakeTarget;
 
+    /** Raio da busca de outros da família (grito, alerta, despertar por dano); cada mob limita o seu no JSON. */
+    private static final double FAMILY_SEARCH_RANGE = 64.0;
+
+    // --- Alerta do grito e família (só no servidor) ---
+    /** Ticks que faltam do alerta (atendeu o "rally_cry"); com alerta vale a "leash_range_alert". */
+    private int alertTicks;
+    /** Duração total do alerta, a que ele volta enquanto vê o alvo; 0 = fora de alerta. */
+    private int alertTotal;
+    /** Quem gritou (se o líder desiste ou morre, o alerta acaba). */
+    private UUID alertCaller;
+    /** Atraso (ticks) até a estátua chamada acordar, para não acordarem todas no mesmo tick. */
+    private int answerDelay;
+    private UUID answerTarget;
+    /** A brasa do líder apagou: vira pedra e morre quando chega a zero. */
+    private int extinguishTicks;
+    private UUID extinguishCredit;
+
     // --- Estado do ataque (só no servidor) ---
     private List<MobAttack> attacks = List.of();
     private List<Burst> ambient = List.of();
@@ -237,7 +259,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Dormente ou acordando: sem IA (objetivos, alvo e passeio ficam parados). */
     @Override
     protected boolean isImmobile() {
-        return super.isImmobile() || entityData.get(DATA_DORMANT);
+        return super.isImmobile() || entityData.get(DATA_DORMANT) || extinguishTicks > 0;
     }
 
     public boolean isDormant() {
@@ -270,8 +292,16 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (!isAlive()) {
             return;
         }
+        if (extinguishTicks > 0) {
+            tickExtinguish();
+            return;
+        }
         if (entityData.get(DATA_DORMANT)) {
-            if (wakeTicksLeft > 0) {
+            if (answerDelay > 0 && wakeTicksLeft == 0 && --answerDelay == 0) {
+                Player called = answerTarget == null ? null : level().getPlayerByUUID(answerTarget);
+                answerTarget = null;
+                startWake(called);
+            } else if (wakeTicksLeft > 0) {
                 int elapsed = dormant.wakeTicks() - wakeTicksLeft;
                 if (elapsed > 0 && level() instanceof ServerLevel server) {
                     Burst.emitAt(dormant.wakeParticles(), elapsed, server, this, null);
@@ -366,6 +396,20 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             tickReturn();
             return;
         }
+        if (alertTotal > 0) {
+            // Em alerta: enquanto vê o alvo o prazo se renova; sem alvo à vista ele conta e, ao acabar, desiste.
+            LivingEntity seen = getTarget();
+            double follow = getAttributeValue(Attributes.FOLLOW_RANGE);
+            if (seen != null && seen.isAlive() && distanceToSqr(seen) <= follow * follow) {
+                alertTicks = alertTotal;
+            } else if (--alertTicks <= 0) {
+                clearAlert();
+                if (!isAttacking() && !flightControlled) {
+                    giveUp();
+                    return;
+                }
+            }
+        }
         if (isAttacking() || flightControlled) {
             idleTicks = 0;
             return;
@@ -373,7 +417,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         LivingEntity target = getTarget();
         if (target != null && target.isAlive()) {
             idleTicks = 0;
-            double leash = dormant.leashRange();
+            double leash = alertTotal > 0 ? dormant.leashRangeAlert() : dormant.leashRange();
             if (distanceToSqr(perchPos) > leash * leash) {
                 giveUp();
             }
@@ -386,12 +430,134 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Larga o alvo e o agro e começa a voltar ao poleiro (sem alvo novo até chegar; ver {@link #canAttack}). */
     private void giveUp() {
+        clearAlert();
+        standDownFamily();
         returningToPerch = true;
         returnToPerchTicks = 0;
         idleTicks = 0;
         setTarget(null);
         clearThreat();
         getNavigation().stop();
+    }
+
+    // --- Alerta do grito (rally_cry) ---
+
+    /** Líder da família (model.family_death_range > 0): é quem grita, e quando morre apaga a brasa dos outros. */
+    public boolean isFamilyLeader() {
+        return getDefinition() != null && getDefinition().model().map(MobDefinition.Model::familyDeathRange).orElse(0F) > 0;
+    }
+
+    /**
+     * Atende o grito de {@code caller}: entra em alerta por {@code alertSeconds}, com a coleira do alerta, e luta
+     * contra {@code target}. Estátua acorda depois de {@code delayTicks}; quem voltava ao poleiro interrompe a volta.
+     */
+    public void answerRally(Player target, UUID caller, int delayTicks, int alertSeconds) {
+        if (dormant == null || !isAlive() || extinguishTicks > 0) {
+            return;
+        }
+        alertTotal = Math.max(1, alertSeconds * 20);
+        alertTicks = alertTotal;
+        alertCaller = caller;
+        if (entityData.get(DATA_DORMANT)) {
+            if (wakeTicksLeft == 0) {
+                answerDelay = Math.max(1, delayTicks);
+                answerTarget = target.getUUID();
+            }
+            return;
+        }
+        if (returningToPerch) {
+            stopReturning();
+        }
+        if (getTarget() == null) {
+            setTarget(target);
+        }
+    }
+
+    /** Está pronta para ouvir o grito: viva e fora de uma luta (estátua, voltando ao poleiro ou sem alvo). */
+    public boolean isIdleForRally() {
+        return isAlive() && dormant != null && extinguishTicks == 0 && wakeTicksLeft == 0 && answerDelay == 0
+                && (entityData.get(DATA_DORMANT) || returningToPerch || getTarget() == null);
+    }
+
+    private void clearAlert() {
+        alertTicks = 0;
+        alertTotal = 0;
+        alertCaller = null;
+    }
+
+    /** O líder desistiu: quem atendeu o grito dele larga a luta e volta ao poleiro. */
+    private void standDown() {
+        boolean wasAlert = alertTotal > 0;
+        answerDelay = 0;
+        answerTarget = null;
+        clearAlert();
+        if (wasAlert && dormant != null && isAlive() && !entityData.get(DATA_DORMANT) && !returningToPerch
+                && extinguishTicks == 0) {
+            giveUp();
+        }
+    }
+
+    private void standDownFamily() {
+        if (level().isClientSide || !isFamilyLeader()) {
+            return;
+        }
+        UUID me = getUUID();
+        for (GeoRpgMob other : level().getEntitiesOfClass(GeoRpgMob.class, getBoundingBox().inflate(FAMILY_SEARCH_RANGE),
+                o -> o != this && me.equals(o.alertCaller))) {
+            other.standDown();
+        }
+    }
+
+    /** Um da família apanhou de um jogador: os dormentes da família com "family_wake_range" por perto acordam. */
+    private void wakeFamily(Player cause) {
+        String family = getFamily();
+        for (GeoRpgMob other : level().getEntitiesOfClass(GeoRpgMob.class, getBoundingBox().inflate(FAMILY_SEARCH_RANGE),
+                o -> o != this && o.dormant != null && o.isAlive() && family.equals(o.getFamily()))) {
+            if (!other.entityData.get(DATA_DORMANT) || other.wakeTicksLeft > 0 || other.extinguishTicks > 0
+                    || other.dormant.familyWakeRange() <= 0 || distanceTo(other) > other.dormant.familyWakeRange()) {
+                continue;
+            }
+            other.startWake(cause);
+        }
+    }
+
+    // --- A brasa do líder apaga ---
+
+    /** O líder morreu: vira pedra (parado onde está) e morre em 1 a 3 segundos, creditando a quem machucou o líder. */
+    public void extinguish(UUID credit) {
+        if (extinguishTicks > 0 || !isAlive()) {
+            return;
+        }
+        extinguishCredit = credit;
+        extinguishTicks = 20 + getRandom().nextInt(41);
+        answerDelay = 0;
+        answerTarget = null;
+        wakeTicksLeft = 0;
+        resting = false;
+        returningToPerch = false;
+        clearAlert();
+        clearThreat();
+        setTarget(null);
+        getNavigation().stop();
+        clearAction();
+        entityData.set(DATA_DORMANT, false);
+    }
+
+    private void tickExtinguish() {
+        setTarget(null);
+        setStone(getStoneFactor() + 0.07F);
+        if (tickCount % 4 == 0 && level() instanceof ServerLevel server) {
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE_TILES.defaultBlockState()),
+                    getX(), getY() + getBbHeight() * 0.5, getZ(), 5, 0.25, 0.3, 0.25, 0.05);
+        }
+        if (--extinguishTicks > 0) {
+            return;
+        }
+        playSound(SoundEvents.DEEPSLATE_BRICKS_BREAK, 1.2F, 0.6F);
+        Player credit = extinguishCredit == null ? null : level().getPlayerByUUID(extinguishCredit);
+        DamageSource source = credit != null ? damageSources().playerAttack(credit) : damageSources().generic();
+        setHealth(0F);
+        die(source);
     }
 
     /** Volta a lutar no meio da volta ao poleiro. */
@@ -593,6 +759,22 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         super.die(source);
         setNoGravity(false);
         entityData.set(DATA_DORMANT, false);
+        if (!level().isClientSide && isFamilyLeader() && getFamily() != null) {
+            extinguishFamily(source);
+        }
+    }
+
+    /** A brasa do líder apagou: os outros da família a até "family_death_range" blocos viram pedra e morrem. */
+    private void extinguishFamily(DamageSource source) {
+        float range = getDefinition().model().map(MobDefinition.Model::familyDeathRange).orElse(0F);
+        String family = getFamily();
+        ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player : null;
+        ServerPlayer credit = getTopDamageDealer(killer);
+        UUID creditId = credit == null ? null : credit.getUUID();
+        for (GeoRpgMob other : level().getEntitiesOfClass(GeoRpgMob.class, getBoundingBox().inflate(range),
+                o -> o != this && o.isAlive() && family.equals(o.getFamily()) && !o.isFamilyLeader())) {
+            other.extinguish(creditId);
+        }
     }
 
     /** Altura (Y) do topo do primeiro bloco sólido abaixo do mob, ou NaN se não há chão perto (vazio). */
@@ -1136,6 +1318,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (!level().isClientSide && returningToPerch && amount > 0 && source.getEntity() instanceof Player player
                 && !player.isCreative() && !player.isSpectator()) {
             stopReturning();
+        }
+        if (!level().isClientSide && amount > 0 && getFamily() != null && source.getEntity() instanceof Player player
+                && !player.isCreative() && !player.isSpectator()) {
+            wakeFamily(player);
         }
         boolean hurt = super.hurt(source, amount);
         // Não interrompe o ataque: a telegrafia continua valendo mesmo se ele apanhar.

@@ -1229,9 +1229,13 @@ def mob_json(ident, name):
                 {"particle": CRIT, "count": 16, "anchor": "mob", "offset": [0, 0.5, 0.8], "spread": [1.0, 0.4, 1.0], "speed": 0.2},
             ],
         },
-        {   # Grito: a pedra ruge e dá Força a quem estiver por perto
-            "type": "war_cry", "anim": "roar", "windup_ticks": TICKS(ROAR_H), "anim_ticks": TICKS(ROAR_LEN),
-            "cooldown_seconds": 30, "radius": 12, "duration_seconds": 8, "amplifier": 0,
+        {   # Grito de chamada (substitui o war_cry em 2026-11-27): chama as Gárgulas de Beiral (família `gargoyle`) num
+            # raio de 28 blocos (24 de altura), até 6 delas, que acordam (cada uma com até 1 s de atraso), entram em
+            # alerta de 20 s com a coleira maior e ganham Força, junto com ela
+            "type": "rally_cry", "anim": "roar", "windup_ticks": TICKS(ROAR_H), "anim_ticks": TICKS(ROAR_LEN),
+            "cooldown_seconds": 25, "radius": 28, "vertical": 24, "max_answers": 6, "alert_seconds": 20,
+            "wake_dormant": True, "answer_delay_ticks": 20, "duration_seconds": 8, "amplifier": 0,
+            "sound": {"sound": "minecraft:entity.ravager.roar", "volume": 1.6, "pitch": 0.7},
         },
     ]
     return {
@@ -1242,6 +1246,7 @@ def mob_json(ident, name):
         "abilities": abilities,
         "model": {
             "geo": f"oldstories:{ident}", "width": 1.3, "height": 2.0, "hurt_ticks": TICKS(HURT_LEN),
+            "family": "gargoyle", "family_death_range": 48,     # líder: quando morre, a brasa das menores apaga
             "attacks": attacks,
             "flight": {"hover_height": 3.2, "max_height": 8.0, "climb_speed": 0.08, "combat_height": 1.0,
                        "flying_speed": 0.30, "cruise_speed": 6.5, "accel": 30, "turn_rate": 20,
@@ -1250,6 +1255,7 @@ def mob_json(ident, name):
                                   "lead_ticks": 12, "recover_ticks": 8, "recover_distance": 3.5, "recover_height": 2.0}},
             "dormant": {"wake_range": 16, "wake_height": 24, "wake_on_damage": True, "wake_anim": "wake", "wake_ticks": TICKS(WAKE_LEN),
                         "rest_ticks": 80, "leash_range": 40, "regen_per_second": 0.08,
+                        "family_wake_range": 24,        # acorda se uma menor apanha a menos de 24 blocos
                         "rest_anim": "recover", "rest_anim_ticks": TICKS(REST_LEN),
                         "wake_sound": {"sound": "minecraft:block.deepslate_bricks.break", "volume": 1.4, "pitch": 0.5},
                         # o grito: rugido grave + guincho agudo por cima da pedra rachando (vanilla; versão sintetizada depois)

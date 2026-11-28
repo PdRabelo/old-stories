@@ -119,6 +119,21 @@ do poleiro; voltando, regenera `regen_per_second` da vida por segundo, ignora al
 chegar a `wake_range` do poleiro. Pousa na posição e direção exatas, com vida cheia. Mob com `dormant` não usa a coleira da zona.
 `wake_sound` e `wake_particles` tocam no começo do despertar.
 
+### Família, chamada e variantes (2026-11-27, `tower_gargoyle` + `eave_gargoyle`)
+- `model.family` (ex.: `"gargoyle"`): o alerta por dano e o `rally_cry` só atingem a mesma família; mob sem família só alerta mob sem família.
+- `model.family_death_range` > 0 faz do mob o **líder**: quando morre, os outros da família a até esse raio viram pedra e morrem em 1–3 s
+  (XP e drops normais, creditados a quem mais machucou o líder).
+- Habilidade `rally_cry` (`mob/ability/RallyCryAbility.java`): o líder chama os da família ao alcance e fora de luta (`radius` horizontal,
+  `vertical`, `max_answers`, `wake_dormant`, `answer_delay_ticks`). Quem atende entra em **alerta** (`alert_seconds`, renovado enquanto vê o
+  alvo) e usa `dormant.leash_range_alert` no lugar de `leash_range`; se o líder desiste ou morre, o alerta acaba.
+- `dormant.family_wake_range`: acorda quando um da família apanha de um jogador a menos dessa distância (a grande acorda se uma menor apanha).
+- **Variantes de textura:** `m.tex_variants = [(sufixo, setup)]` (+ `m.tex_base_setup`): o build pinta a mesma geometria várias vezes e grava
+  `<id>_<sufixo>.png` com `_glowmask`, `_stone` e `_halo.json`; o `--install` copia todos. No JSON, `model.texture_variants` lista as extras
+  e o mob sorteia uma ao nascer. `setup()` muda o estado lido pelos materiais (ver `tower_gargoyle.VARIANT`).
+- `m.render_mul` (padrão 1): escala visual extra além de 1/k (a Gárgula de Beiral é a grande a 0,52 com a mesma geometria).
+- Kit de família: `eave_gargoyle.py` importa `tower_gargoyle.py`, cujos `geometry()`, `paint()` e animações têm parâmetros com padrão
+  idêntico; mudar o padrão da grande muda a pequena junto.
+
 ### Mob voador: `model.flight`
 `hover_height`, `max_height` e `combat_height` dão as alturas. Use **`cruise_speed`** (blocos/s; voo por velocidade direta, `FlyerMoveControl`)
 com `accel` (blocos/s²) e `turn_rate` (graus/tick); os modificadores de `movement` multiplicam o cruzeiro (chase 1,15 × 6,5 = 7,5 b/s, acima

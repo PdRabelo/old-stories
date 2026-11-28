@@ -187,7 +187,7 @@ public record MobDefinition(
                 // Coleira enquanto em alerta (atendeu o "rally_cry"): vale no lugar de "leash_range".
                 Codec.floatRange(2F, 256F).optionalFieldOf("leash_range_alert", 48F).forGetter(Dormant::leashRangeAlert),
                 // Acorda quando um mob da mesma família a até esta distância apanha de um jogador (0 = não acorda).
-                Codec.floatRange(0F, 128F).optionalFieldOf("family_wake_range", 0F).forGetter(Dormant::familyWakeRange)
+                Codec.floatRange(0F, 64F).optionalFieldOf("family_wake_range", 0F).forGetter(Dormant::familyWakeRange)
         ).apply(instance, Dormant::new));
     }
 

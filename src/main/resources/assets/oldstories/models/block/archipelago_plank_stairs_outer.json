@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "oldstories:block/archipelago_plank",
+    "side": "oldstories:block/archipelago_plank",
+    "top": "oldstories:block/archipelago_plank"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Enlameado (corpo)",
+  "radius": 1.0,
+  "length": 30,
+  "sustain": [0, 20],
+  "steps": {"stride": 0.8, "reach": 0.2},
+  "layers": [
+    {"type": "particle", "name": "pinga", "from": 0, "to": 19, "rate": 0.45,
+     "sprite": "oldstories:mud_drop", "frames": "random",
+     "shape": {"kind": "column", "radius": 0.22, "height": 0.4}, "offset": [0, 0.08, 0], "life": [10, 16],
+     "gravity": 0.035, "collide": true, "size": [[0, 0.045], [1, 0.035]], "size_var": 0.3,
+     "color": "#ffffff", "alpha": [[0, 1], [0.8, 1], [1, 0]]},
+    {"type": "particle", "name": "torrao", "from": 0, "to": 19, "rate": 2,
+     "sprite": "oldstories:mud_drop", "frames": "random", "shape": {"kind": "steps", "radius": 0.1},
+     "offset": [0, 0.12, 0], "life": [8, 12], "dir": "up", "speed": [0.03, 0.06], "spread": 0.03,
+     "gravity": 0.04, "collide": true, "size": [[0, 0.06], [1, 0.045]], "size_var": 0.3,
+     "color": "#ffffff", "alpha": [[0, 1], [1, 0]]},
+    {"type": "particle", "name": "ultimas", "from": 20, "to": 29, "rate": [[0, 0.4], [1, 0]],
+     "sprite": "oldstories:mud_drop", "frames": "random",
+     "shape": {"kind": "column", "radius": 0.22, "height": 0.3}, "offset": [0, 0.06, 0], "life": [10, 14],
+     "gravity": 0.035, "collide": true, "size": 0.04, "color": "#ffffff", "alpha": [[0, 1], [1, 0]]}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "oldstories:block/imperial_pillar_side",
+    "end": "oldstories:block/imperial_pillar_end"
+  }
+}

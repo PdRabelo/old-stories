@@ -1,0 +1,16 @@
+{
+  "name": "Gárgula: queda de torre",
+  "radius": 3.75,
+  "length": 4,
+  "layers": [
+    {"type": "ground_wave", "name": "anel", "from": 0, "to": 0, "essential": true, "mode": "ring",
+     "speed": 1.0, "start": 0.0, "length": 3.75, "search": 2, "life": 12,
+     "rise": [[0, 0], [0.25, 1], [0.6667, 1], [1, 0]], "height": 0.9, "edge": 0.45, "jitter": 0.15,
+     "tilt": 0.12},
+    {"type": "particle", "name": "lascas", "from": 0, "to": 0, "burst": 40,
+     "sprite": "oldstories:stone_chip", "frames": "random", "shape": {"kind": "disc", "radius": 3.5},
+     "offset": [0, 0.1, 0], "life": [10, 16], "dir": "up", "speed": [0.15, 0.28], "spread": 0.5,
+     "gravity": 0.05, "collide": true, "size": [[0, 0.08], [1, 0.07]], "size_var": 0.35,
+     "color": "#ffffff", "ground_tint": 1.0, "alpha": [[0, 1], [0.85, 1], [1, 0]]}
+  ]
+}

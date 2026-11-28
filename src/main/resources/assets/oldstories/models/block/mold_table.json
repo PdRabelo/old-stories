@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "oldstories:block/mold_table_side",
+    "top": "oldstories:block/mold_table_top",
+    "bottom": "oldstories:block/mold_table_bottom"
+  }
+}

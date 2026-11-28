@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "oldstories:block/imperial_brick"
+      },
+      {
+        "model": "oldstories:block/imperial_brick_v1"
+      },
+      {
+        "model": "oldstories:block/imperial_brick_v2"
+      }
+    ]
+  }
+}

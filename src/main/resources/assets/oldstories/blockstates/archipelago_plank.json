@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "oldstories:block/archipelago_plank"
+      },
+      {
+        "model": "oldstories:block/archipelago_plank_v1"
+      },
+      {
+        "model": "oldstories:block/archipelago_plank_v2"
+      }
+    ]
+  }
+}

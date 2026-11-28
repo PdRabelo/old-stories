@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "oldstories:block/town_plaster"
+      },
+      {
+        "model": "oldstories:block/town_plaster_v1"
+      },
+      {
+        "model": "oldstories:block/town_plaster_v2"
+      }
+    ]
+  }
+}

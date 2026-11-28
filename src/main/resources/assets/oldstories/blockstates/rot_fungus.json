@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "oldstories:block/rot_fungus"
+      },
+      {
+        "model": "oldstories:block/rot_fungus",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/rot_fungus",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/rot_fungus",
+        "y": 270
+      }
+    ]
+  }
+}

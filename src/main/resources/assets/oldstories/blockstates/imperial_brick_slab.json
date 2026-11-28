@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "oldstories:block/imperial_brick_slab"
+    },
+    "type=double": {
+      "model": "oldstories:block/imperial_brick"
+    },
+    "type=top": {
+      "model": "oldstories:block/imperial_brick_slab_top"
+    }
+  }
+}

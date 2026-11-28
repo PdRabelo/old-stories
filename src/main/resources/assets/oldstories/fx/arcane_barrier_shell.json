@@ -1,0 +1,31 @@
+{
+  "name": "Barreira Arcana: casca",
+  "radius": 0.6,
+  "length": 170,
+  "sustain": [6, 160],
+  "hold": 164,
+  "layers": [
+    {"type": "mesh", "name": "casca", "from": 0, "to": 169, "essential": true, "form": "sphere",
+     "segments": 16, "rings": 10,
+     "radius": {"points": [[0, 0.25], [0.0355, 1.0], [1, 1.0]], "ease": "smooth"}, "height": 0.8,
+     "offset": [0, -0.08, 0], "spin": 0.012, "texture": "oldstories:arcane_shell", "repeat": [4, 2],
+     "scroll": [0.002, 0], "blend": "additive", "bright": true,
+     "color": [[0, "#eafffb"], [0.0355, "#9be3d6"], [1, "#4fb0b3"]],
+     "alpha": {"points": [[0, 0], [0.0355, 0.45], [0.9467, 0.45], [1, 0]], "ease": "smooth"},
+     "fade": [0.06, 0.4]},
+    {"type": "decal", "name": "circulo", "from": 0, "to": 12, "essential": false,
+     "radius": {"points": [[0, 0.3], [0.4, 1.0], [1, 1.15]], "ease": "smooth"},
+     "edge": {"noise": 0.0, "soft": 0.1}, "subdiv": 4,
+     "passes": [{"texture": "oldstories:arcane_circle", "map": "local", "tile": 1.0, "spin": 0.08, "blend": "additive", "color": [[0, "#eafffb"], [1, "#9be3d6"]], "alpha": {"points": [[0, 0], [0.2, 0.9], [1, 0]], "ease": "smooth"}}]},
+    {"type": "particle", "name": "runas", "from": 6, "to": 159, "rate": 0.8,
+     "sprite": "oldstories:arcane_rune", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "ring", "radius": 0.6}, "offset": [0, 0.75, 0], "life": [16, 24], "dir": "none",
+     "vortex": {"spin": 0.06, "pull": 0.0, "lift": 0.0}, "spin": [-0.2, 0.2], "roll": true,
+     "size": [[0, 0.1], [1, 0.07]], "color": "#9be3d6",
+     "alpha": {"points": [[0, 0], [0.25, 0.7], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_sobe", "from": 0, "to": 0, "sound": "oldstories:fx.arcane_barrier_up",
+     "volume": 0.35, "pitch_var": 0.04},
+    {"type": "sound", "name": "som_zumbido", "from": 6, "to": 160, "loop": true,
+     "sound": "oldstories:fx.arcane_barrier_hum", "volume": 0.12}
+  ]
+}

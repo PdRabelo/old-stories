@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "axis=x,part=single": {
+      "model": "oldstories:block/piece/rounded_log_beam_single"
+    },
+    "axis=z,part=single": {
+      "model": "oldstories:block/piece/rounded_log_beam_single",
+      "y": 90
+    },
+    "axis=x,part=end_a": {
+      "model": "oldstories:block/piece/rounded_log_beam_end_a"
+    },
+    "axis=z,part=end_a": {
+      "model": "oldstories:block/piece/rounded_log_beam_end_a",
+      "y": 90
+    },
+    "axis=x,part=middle": {
+      "model": "oldstories:block/piece/rounded_log_beam_middle"
+    },
+    "axis=z,part=middle": {
+      "model": "oldstories:block/piece/rounded_log_beam_middle",
+      "y": 90
+    },
+    "axis=x,part=end_b": {
+      "model": "oldstories:block/piece/rounded_log_beam_end_b"
+    },
+    "axis=z,part=end_b": {
+      "model": "oldstories:block/piece/rounded_log_beam_end_b",
+      "y": 90
+    }
+  }
+}

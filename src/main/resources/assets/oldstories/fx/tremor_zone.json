@@ -1,0 +1,26 @@
+{
+  "name": "Tremor: crista",
+  "radius": 1.5,
+  "length": 14,
+  "sustain": [0, 10],
+  "hold": 0,
+  "layers": [
+    {"type": "particle", "name": "poeira", "from": 0, "to": 9, "rate": 6, "essential": true,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "disc", "radius": 0.975},
+     "offset": [0.4, 0.15, 0], "life": [12, 18], "dir": "up", "speed": [0.03, 0.06], "drag": 0.88,
+     "size": [[0, 0.28], [1, 0.6]], "size_var": 0.3, "color": "#ffffff", "ground_tint": 0.9,
+     "alpha": {"points": [[0, 0], [0.2, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "pedrinhas", "from": 0, "to": 9, "rate": 5,
+     "sprite": "oldstories:stone_chip", "frames": "random", "shape": {"kind": "disc", "radius": 1.2},
+     "offset": [0.5, 0.1, 0], "life": [8, 13], "dir": "up", "speed": [0.16, 0.28], "spread": 0.3,
+     "gravity": 0.05, "collide": true, "size": [[0, 0.07], [1, 0.06]], "size_var": 0.35,
+     "color": "#ffffff", "ground_tint": 1.0, "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "camera_shake", "name": "perto", "from": 0, "to": 13,
+     "intensity": {"points": [[0, 0.45], [0.7, 0.45], [1, 0]], "ease": "smooth"}, "range": [2, 7],
+     "freq": 13, "roll": 0.2},
+    {"type": "sound", "name": "som_pedras", "from": 0, "to": 9, "every": 3,
+     "sound": "oldstories:fx.tremor_clatter", "volume": 0.8, "pitch_var": 0.12},
+    {"type": "sound", "name": "som_terra", "from": 1, "to": 9, "every": 2,
+     "sound": "minecraft:block.rooted_dirt.break", "volume": 0.7, "pitch": 0.6, "pitch_var": 0.08}
+  ]
+}

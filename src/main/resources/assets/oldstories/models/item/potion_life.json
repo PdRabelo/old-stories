@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "oldstories:item/potion_life"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:moving": 1
+      },
+      "model": "oldstories:item/potion_life_moving"
+    }
+  ]
+}

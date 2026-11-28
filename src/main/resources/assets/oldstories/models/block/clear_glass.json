@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "oldstories:ctm",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "c_single": "oldstories:block/ctm/clear_glass_c_single",
+    "c_horizontal": "oldstories:block/ctm/clear_glass_c_horizontal",
+    "c_vertical": "oldstories:block/ctm/clear_glass_c_vertical",
+    "c_inner": "oldstories:block/ctm/clear_glass_c_inner",
+    "c_center": "oldstories:block/ctm/clear_glass_c_center",
+    "particle": "oldstories:block/ctm/clear_glass_c_single"
+  },
+  "layers": [
+    {
+      "type": "connect",
+      "textures": [
+        "#c_single",
+        "#c_horizontal",
+        "#c_vertical",
+        "#c_inner",
+        "#c_center"
+      ]
+    }
+  ]
+}

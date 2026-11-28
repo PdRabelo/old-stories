@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=single": {
+      "model": "oldstories:block/piece/rounded_log_pillar_single"
+    },
+    "part=base": {
+      "model": "oldstories:block/piece/rounded_log_pillar_base"
+    },
+    "part=middle": {
+      "model": "oldstories:block/piece/rounded_log_pillar_middle"
+    },
+    "part=top": {
+      "model": "oldstories:block/piece/rounded_log_pillar_top"
+    }
+  }
+}

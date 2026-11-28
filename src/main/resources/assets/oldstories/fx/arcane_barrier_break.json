@@ -1,0 +1,33 @@
+{
+  "name": "Barreira Arcana: quebra",
+  "radius": 3.0,
+  "length": 22,
+  "layers": [
+    {"type": "decal", "name": "anel", "from": 0, "to": 7, "essential": true,
+     "radius": {"points": [[0, 0.1], [0.7143, 1.04], [1, 1.04]], "ease": "smooth"},
+     "edge": {"noise": 0.0, "soft": 0.1}, "rim": {"width": 0.5, "color": "#eafffb"}, "subdiv": 4,
+     "passes": [{"texture": "oldstories:arcane_wash", "map": "local", "tile": 1.0, "blend": "additive", "color": "#9be3d6", "alpha": {"points": [[0, 0.25], [0.7, 0.18], [1, 0]], "ease": "smooth"}}, {"texture": "oldstories:arcane_wash", "map": "local", "tile": 1.0, "blend": "additive", "color": "#000000", "rim": "tint", "alpha": {"points": [[0, 1], [0.75, 1], [1, 0]], "ease": "smooth"}}]},
+    {"type": "particle", "name": "cacos", "from": 0, "to": 0, "burst": 38, "essential": true,
+     "sprite": "oldstories:arcane_shard", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.85}, "offset": [0, 1.0, 0], "life": [12, 20], "dir": "out",
+     "speed": [0.12, 0.42], "drag": 0.93, "gravity": 0.022, "spin": [-0.5, 0.5], "roll": true,
+     "size": [[0, 0.14], [1, 0.07]], "size_var": 0.35, "color": [[0, "#eafffb"], [1, "#4fb0b3"]],
+     "alpha": {"points": [[0, 1], [0.7, 0.9], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "pulso", "from": 0, "to": 0, "burst": 34,
+     "sprite": "oldstories:arcane_spark", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "ring", "radius": 0.5}, "offset": [0, 0.15, 0], "life": [5, 6], "dir": "out",
+     "speed": [0.5, 0.5], "drag": 1.0, "size": [[0, 0.08], [1, 0.035]],
+     "color": [[0, "#eafffb"], [1, "#9be3d6"]], "alpha": [[0, 1], [0.8, 0.9], [1, 0]]},
+    {"type": "particle", "name": "clarao", "from": 0, "to": 0, "burst": 1, "sprite": "oldstories:fx_glow",
+     "blend": "additive", "bright": true, "shape": {"kind": "point"}, "offset": [0, 1.0, 0],
+     "life": [6, 6], "size": [[0, 0.6], [0.25, 2.2], [1, 0.4]], "color": [[0, "#eafffb"], [1, "#4fb0b3"]],
+     "alpha": [[0, 1], [1, 0]]},
+    {"type": "particle", "name": "poeira", "from": 0, "to": 0, "burst": 12,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "sphere", "radius": 0.7},
+     "offset": [0, 0.9, 0], "life": [10, 16], "dir": "out", "speed": [0.05, 0.16], "drag": 0.88,
+     "size": [[0, 0.18], [1, 0.45]], "color": "#2a6f7f",
+     "alpha": {"points": [[0, 0.4], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_quebra", "from": 0, "to": 0,
+     "sound": "oldstories:fx.arcane_barrier_shatter", "volume": 0.6, "pitch_var": 0.05}
+  ]
+}

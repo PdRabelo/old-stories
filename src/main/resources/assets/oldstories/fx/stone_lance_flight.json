@@ -1,0 +1,25 @@
+{
+  "name": "Lança de Pedra: voo",
+  "radius": 0.3,
+  "length": 4,
+  "sustain": [0, 2],
+  "hold": 6,
+  "layers": [
+    {"type": "ribbon", "name": "lanca", "from": 0, "to": 1, "essential": true, "age": 1.538462,
+     "max_length": 2.0, "min_step": 0.08,
+     "width": [[0, 0.0], [0.04, 0.08], [0.2, 0.3], [0.7, 0.27], [1, 0.225]], "color": "#9a968e",
+     "alpha": 1.0, "texture": "oldstories:stone_lance_shaft", "uv_length": 2.0, "scroll": 0.0},
+    {"type": "particle", "name": "poeira", "from": 0, "to": 1, "rate": 5, "along_path": true,
+     "inherit": 0.1, "sprite": "oldstories:dust_puff", "frames": "random",
+     "shape": {"kind": "sphere", "radius": 0.1}, "life": [10, 16], "dir": "away", "speed": [0.01, 0.04],
+     "drag": 0.88, "size": [[0, 0.14], [1, 0.34]], "size_var": 0.3, "color": "#ffffff",
+     "ground_tint": 0.9, "alpha": {"points": [[0, 0.5], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "lascas", "from": 0, "to": 1, "rate": 5, "along_path": true,
+     "inherit": 0.12, "sprite": "oldstories:stone_chip", "frames": "random",
+     "shape": {"kind": "sphere", "radius": 0.14}, "life": [10, 16], "dir": "away", "speed": [0.01, 0.05],
+     "gravity": 0.05, "collide": true, "size": [[0, 0.055], [1, 0.045]], "size_var": 0.3,
+     "color": "#ffffff", "ground_tint": 1.0, "alpha": [[0, 1], [0.8, 1], [1, 0]]},
+    {"type": "sound", "name": "som_rolar", "from": 0, "to": 1, "loop": true,
+     "sound": "oldstories:fx.stone_lance_roll", "volume": 0.45}
+  ]
+}

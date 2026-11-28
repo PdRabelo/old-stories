@@ -1,0 +1,24 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "oldstories:item/veil_staff_pulse"
+  },
+  "base": {
+    "parent": "oldstories:item/3d/veil_staff_pulse"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/veil_staff_pulse"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/veil_staff_pulse"
+      }
+    }
+  }
+}

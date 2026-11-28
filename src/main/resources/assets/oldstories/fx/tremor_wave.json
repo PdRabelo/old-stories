@@ -1,0 +1,29 @@
+{
+  "name": "Tremor: onda",
+  "radius": 1.5,
+  "length": 20,
+  "layers": [
+    {"type": "ground_wave", "name": "onda", "from": 0, "to": 0, "essential": true, "speed": 1.0,
+     "start": 1.0, "length": 10.0, "width": 1.5, "search": 2, "lag": 0.6, "life": 6,
+     "rise": {"points": [[0, 0], [0.28, 1], [1, 0]], "ease": "smooth"}, "height": 0.6, "jitter": 0.3,
+     "tilt": 0.16,
+     "crack": {"texture": "oldstories:tremor_crack", "life": 40, "alpha": {"points": [[0, 0.9], [0.6, 0.8], [1, 0]], "ease": "smooth"}}},
+    {"type": "particle", "name": "batida", "from": 0, "to": 0, "burst": 26, "essential": true,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "ring", "radius": 0.6},
+     "offset": [0, 0.1, 0], "life": [14, 22], "dir": "out", "speed": [0.12, 0.2], "drag": 0.88,
+     "size": [[0, 0.25], [1, 0.6]], "size_var": 0.3, "color": "#ffffff", "ground_tint": 0.9,
+     "alpha": {"points": [[0, 0.6], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "lascas", "from": 0, "to": 0, "burst": 14,
+     "sprite": "oldstories:stone_chip", "frames": "random", "shape": {"kind": "disc", "radius": 0.7},
+     "offset": [0, 0.1, 0], "life": [10, 16], "dir": "up", "speed": [0.18, 0.3], "spread": 0.6,
+     "gravity": 0.05, "collide": true, "size": [[0, 0.08], [1, 0.07]], "size_var": 0.35,
+     "color": "#ffffff", "ground_tint": 1.0, "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "camera_shake", "name": "tremor_batida", "from": 0, "to": 12,
+     "intensity": {"points": [[0, 1.1], [0.35, 0.5], [1, 0]], "ease": "smooth"}, "range": [3, 12],
+     "freq": 11, "roll": 0.3},
+    {"type": "sound", "name": "som_batida", "from": 0, "to": 0, "sound": "oldstories:fx.tremor_slam",
+     "volume": 1.0, "pitch_var": 0.05},
+    {"type": "sound", "name": "som_terra", "from": 0, "to": 0,
+     "sound": "minecraft:block.rooted_dirt.break", "volume": 1.0, "pitch": 0.6}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Ira de Thor: círculo",
+  "radius": 6.5,
+  "length": 60,
+  "sustain": [12, 50],
+  "hold": 0,
+  "layers": [
+    {"type": "decal", "name": "circulo", "from": 0, "to": 59, "essential": true,
+     "radius": {"points": [[0, 0.2], [0.1356, 1.02], [1, 1.02]], "ease": "smooth"},
+     "edge": {"noise": 0.0, "soft": 0.15}, "rim": {"width": 0.2, "color": "#ffffff"}, "subdiv": 4,
+     "passes": [{"texture": "oldstories:thor_circle", "map": "local", "tile": 1.0, "spin": 0.012, "blend": "additive", "color": [[0, "#5f8cff"], [0.2034, "#b8d0ff"], [0.8475, "#b8d0ff"], [1, "#ffffff"]], "alpha": {"points": [[0, 0], [0.2034, 0.95], [0.8475, 0.95], [1, 0]], "ease": "smooth"}}, {"texture": "oldstories:thor_runes", "map": "local", "tile": 1.0, "spin": -0.03, "blend": "additive", "color": "#9cc0ff", "alpha": {"points": [[0, 0], [0.2034, 0.85], [0.8475, 0.85], [1, 0]], "ease": "smooth"}, "flicker": 0.15}]},
+    {"type": "bolt", "name": "filetes", "from": 4, "to": 49, "essential": true, "mode": "ring",
+     "count": [[0, 1], [0.1778, 4], [1, 4]], "life": 6, "refresh": 1,
+     "pulse": [[0, 1], [0.7, 0.8], [1, 0]], "reach": 0.95, "length": [35, 80], "bow": 0.12, "segments": 3,
+     "jitter": 0.25, "width": [0.035, 0.26], "color": "#8fb8ff", "core": "#e8f0ff", "flicker": 0.4},
+    {"type": "particle", "name": "faiscas_anel", "from": 0, "to": 49,
+     "rate": [[0, 2], [0.2449, 6], [1, 6]], "sprite": "oldstories:veil_spark", "frames": "life",
+     "blend": "additive", "bright": true, "shape": {"kind": "ring", "radius": 6.175},
+     "offset": [0, 0.1, 0], "life": [6, 11], "dir": "up", "speed": [0.02, 0.06], "drag": 0.9,
+     "size": [[0, 0.1], [1, 0.04]], "color": [[0, "#ffffff"], [1, "#8fb8ff"]], "alpha": [[0, 1], [1, 0]]},
+    {"type": "particle", "name": "sobe_dentro", "from": 12, "to": 49, "rate": 3,
+     "sprite": "oldstories:fx_glow", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "disc", "radius": 5.85}, "offset": [0, 0.1, 0], "life": [16, 24], "dir": "up",
+     "speed": [0.03, 0.07], "size": [[0, 0.05], [1, 0.03]], "color": "#8fb8ff",
+     "alpha": {"points": [[0, 0], [0.3, 0.8], [1, 0]], "ease": "smooth"}}
+  ]
+}

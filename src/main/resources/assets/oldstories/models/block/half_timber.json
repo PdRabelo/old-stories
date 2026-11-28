@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "oldstories:ctm",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "composed": "oldstories:block/ctm/half_timber_composed",
+    "particle": "oldstories:block/ctm/half_timber_particle"
+  },
+  "layers": [
+    {
+      "type": "composed",
+      "texture": "#composed",
+      "size": [
+        2,
+        2
+      ],
+      "isolated": false
+    }
+  ]
+}

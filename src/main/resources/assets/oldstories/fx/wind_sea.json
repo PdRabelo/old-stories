@@ -1,0 +1,26 @@
+{
+  "name": "Brisa do mar",
+  "radius": 4.0,
+  "length": 40,
+  "layers": [
+    {"type": "particle", "name": "sal", "from": 0, "to": 9, "rate": 5, "sprite": "oldstories:water_spray",
+     "frames": "random", "shape": {"kind": "column", "radius": 3.2, "height": 1.8}, "offset": [0, 0.2, 0],
+     "life": [18, 26], "dir": "forward", "speed": [0.418, 0.605], "drag": 0.99,
+     "turbulence": {"strength": 0.03, "scale": 0.8, "speed": 0.3}, "size": [[0, 0.14], [1, 0.3]],
+     "size_var": 0.3, "color": "#cfeaf0",
+     "alpha": {"points": [[0, 0], [0.15, 0.5], [0.8, 0.45], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "gotas", "from": 0, "to": 9, "rate": 3,
+     "sprite": "oldstories:water_drip", "frames": "random",
+     "shape": {"kind": "column", "radius": 3.2, "height": 2.0}, "offset": [0, 0.4, 0], "life": [18, 26],
+     "dir": "forward", "speed": [0.456, 0.66], "drag": 0.99, "gravity": 0.004,
+     "size": [[0, 0.04], [1, 0.035]], "size_var": 0.3, "color": "#ffffff",
+     "alpha": {"points": [[0, 0], [0.15, 0.9], [0.8, 0.9], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "bruma", "from": 0, "to": 9, "rate": 2, "sprite": "oldstories:dust_puff",
+     "frames": "random", "shape": {"kind": "column", "radius": 2.88, "height": 1.2},
+     "offset": [-0.6, 0.1, 0], "life": [18, 26], "dir": "forward", "speed": [0.304, 0.44], "drag": 0.99,
+     "size": [[0, 0.3], [1, 0.6]], "size_var": 0.3, "color": "#d6eaf2",
+     "alpha": {"points": [[0, 0], [0.2, 0.16], [0.8, 0.16], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_brisa", "from": 0, "to": 0, "sound": "oldstories:fx.wind_sea_gust",
+     "volume": 0.5, "offset": [5.0, 1.2, 0.0], "pitch_var": 0.05}
+  ]
+}

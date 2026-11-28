@@ -1,0 +1,21 @@
+{
+  "name": "Lança de Pedra: disparo",
+  "radius": 0.5,
+  "length": 14,
+  "layers": [
+    {"type": "particle", "name": "pedrinhas", "from": 0, "to": 0, "burst": 9, "essential": true,
+     "sprite": "oldstories:stone_chip", "frames": "random", "shape": {"kind": "sphere", "radius": 0.28},
+     "offset": [0.5, 1.3, 0.32], "life": [8, 12], "dir": "forward", "speed": [0.02, 0.1], "drag": 0.88,
+     "gravity": 0.02, "size": [[0, 0.07], [1, 0.05]], "size_var": 0.3, "color": "#ffffff",
+     "ground_tint": 1.0, "alpha": [[0, 1], [0.8, 1], [1, 0]]},
+    {"type": "particle", "name": "poeira", "from": 0, "to": 0, "burst": 8,
+     "sprite": "oldstories:dust_puff", "frames": "random",
+     "shape": {"kind": "cone", "angle": 30, "length": 0.25}, "offset": [0.5, 1.3, 0.32], "life": [10, 16],
+     "dir": "away", "speed": [0.03, 0.09], "drag": 0.85, "size": [[0, 0.1], [1, 0.3]], "size_var": 0.3,
+     "color": "#ffffff", "ground_tint": 0.9, "alpha": {"points": [[0, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_arremesso", "from": 0, "to": 0,
+     "sound": "oldstories:fx.stone_lance_throw", "volume": 0.8, "pitch_var": 0.05},
+    {"type": "sound", "name": "som_pedra", "from": 0, "to": 0, "sound": "minecraft:block.stone.break",
+     "volume": 0.45, "pitch": 0.8, "pitch_var": 0.06}
+  ]
+}

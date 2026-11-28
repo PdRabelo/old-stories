@@ -1,0 +1,112 @@
+{
+  "halos": [
+    {
+      "bone": "core",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "radius": 28,
+      "color": [
+        255,
+        205,
+        100
+      ],
+      "alpha": 0.2,
+      "pulse": 0.2,
+      "period": 2.4,
+      "toward_camera": 20
+    },
+    {
+      "bone": "core",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "radius": 14,
+      "color": [
+        255,
+        205,
+        100
+      ],
+      "alpha": 0.38,
+      "pulse": 0.15,
+      "period": 2.4,
+      "toward_camera": 20
+    },
+    {
+      "bone": "core",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "radius": 7.0,
+      "color": [
+        255,
+        248,
+        225
+      ],
+      "alpha": 0.65,
+      "pulse": 0.1,
+      "period": 2.4,
+      "toward_camera": 10
+    },
+    {
+      "bone": "bell",
+      "offset": [
+        0,
+        7.0,
+        0
+      ],
+      "radius": 26,
+      "color": [
+        120,
+        235,
+        220
+      ],
+      "alpha": 0.13,
+      "pulse": 0.12,
+      "period": 2.4,
+      "toward_camera": 16
+    },
+    {
+      "bone": "fioR_7",
+      "offset": [
+        0,
+        4.0,
+        0
+      ],
+      "radius": 6.0,
+      "color": [
+        255,
+        205,
+        100
+      ],
+      "alpha": 0.4,
+      "pulse": 0.25,
+      "period": 1.6,
+      "toward_camera": 2
+    },
+    {
+      "bone": "fioL_7",
+      "offset": [
+        0,
+        4.0,
+        0
+      ],
+      "radius": 6.0,
+      "color": [
+        255,
+        205,
+        100
+      ],
+      "alpha": 0.4,
+      "pulse": 0.25,
+      "period": 1.6,
+      "toward_camera": 2
+    }
+  ]
+}

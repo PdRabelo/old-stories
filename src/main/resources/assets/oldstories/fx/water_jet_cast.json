@@ -1,0 +1,21 @@
+{
+  "name": "Jato d'Água: disparo",
+  "radius": 0.5,
+  "length": 2,
+  "layers": [
+    {"type": "particle", "name": "borrifo", "from": 0, "to": 0, "burst": 16, "essential": true,
+     "sprite": "oldstories:water_drip", "frames": "random",
+     "shape": {"kind": "cone", "angle": 16, "length": 0.35}, "offset": [0.5, 1.3, 0.32], "life": [6, 10],
+     "dir": "away", "speed": [0.14, 0.28], "drag": 0.86, "gravity": 0.03, "size": [[0, 0.04], [1, 0.03]],
+     "size_var": 0.3, "color": "#ffffff", "alpha": [[0, 0.95], [0.75, 0.9], [1, 0]]},
+    {"type": "particle", "name": "nevoa", "from": 0, "to": 0, "burst": 9,
+     "sprite": "oldstories:water_spray", "frames": "random",
+     "shape": {"kind": "cone", "angle": 22, "length": 0.25}, "offset": [0.5, 1.3, 0.32], "life": [7, 11],
+     "dir": "away", "speed": [0.05, 0.12], "drag": 0.8, "size": [[0, 0.1], [1, 0.3]], "size_var": 0.3,
+     "color": "#bfeff0", "alpha": {"points": [[0, 0.65], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_disparo", "from": 0, "to": 0, "sound": "oldstories:fx.water_jet_shot",
+     "volume": 0.9, "pitch_var": 0.06},
+    {"type": "sound", "name": "som_balde", "from": 0, "to": 0, "sound": "minecraft:item.bucket.empty",
+     "volume": 0.35, "pitch": 1.4}
+  ]
+}

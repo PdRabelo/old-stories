@@ -1,0 +1,9 @@
+{
+  "tint": {
+    "color": "#7d9ccf",
+    "alpha": 0.22,
+    "below": 1.0,
+    "fade": 0.05
+  },
+  "fx": "oldstories:wet_body"
+}

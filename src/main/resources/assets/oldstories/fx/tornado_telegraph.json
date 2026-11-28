@@ -1,0 +1,18 @@
+{
+  "name": "Furacão: telegrafia",
+  "radius": 3.0,
+  "length": 21,
+  "sustain": [0, 15],
+  "layers": [
+    {"type": "particle", "name": "anel", "from": 0, "to": 14, "rate": 9, "essential": true,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "ring", "radius": 3.0},
+     "offset": [0, 0.1, 0], "life": [10, 14], "vortex": {"spin": 0.09, "pull": 0.0, "lift": 0.0},
+     "size": [[0, 0.15], [1, 0.3]], "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0], [0.3, 0.6], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "dentro", "from": 0, "to": 14, "rate": 2,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "disc", "radius": 2.55},
+     "offset": [0, 0.1, 0], "life": [12, 18], "vortex": {"spin": 0.12, "pull": 0.05, "lift": 0.0},
+     "size": [[0, 0.12], [1, 0.25]], "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0], [0.3, 0.35], [1, 0]], "ease": "smooth"}}
+  ]
+}

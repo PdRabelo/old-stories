@@ -1,0 +1,27 @@
+{
+  "name": "Coleta de druse do Véu",
+  "radius": 0.8,
+  "length": 26,
+  "layers": [
+    {"type": "particle", "name": "cacos", "from": 0, "to": 0, "burst": 14, "essential": true,
+     "sprite": "oldstories:stone_chip", "frames": "random", "shape": {"kind": "sphere", "radius": 0.2},
+     "life": [10, 18], "dir": "out", "speed": [0.08, 0.2], "spread": 0.2, "gravity": 0.05,
+     "collide": true, "size": [[0, 0.065], [1, 0.05]], "size_var": 0.35, "color": "#9b72cf",
+     "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "particle", "name": "poeira", "from": 0, "to": 0, "burst": 9,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "sphere", "radius": 0.3},
+     "life": [12, 20], "dir": "out", "speed": [0.02, 0.06], "drag": 0.88, "size": [[0, 0.2], [1, 0.5]],
+     "size_var": 0.3, "color": "#cbb6ea", "alpha": {"points": [[0, 0.5], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "brilho", "from": 0, "to": 0, "burst": 10, "essential": true,
+     "sprite": "oldstories:veil_spark", "frames": "life", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.2}, "life": [8, 16], "dir": "out", "speed": [0.03, 0.09],
+     "drag": 0.9, "size": [[0, 0.09], [1, 0.03]], "size_var": 0.3, "color": "#c9a8ff",
+     "alpha": {"points": [[0, 1], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "anel", "from": 1, "to": 1, "burst": 8, "sprite": "oldstories:dust_puff",
+     "frames": "random", "shape": {"kind": "ring", "radius": 0.3}, "offset": [0, -0.3, 0],
+     "life": [12, 18], "dir": "out", "speed": [0.06, 0.12], "drag": 0.88, "size": [[0, 0.15], [1, 0.4]],
+     "size_var": 0.3, "color": "#e1d4f5", "alpha": {"points": [[0, 0.4], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_cristal", "from": 0, "to": 0,
+     "sound": "oldstories:fx.veil_druse_harvest", "volume": 0.85, "pitch_var": 0.05}
+  ]
+}

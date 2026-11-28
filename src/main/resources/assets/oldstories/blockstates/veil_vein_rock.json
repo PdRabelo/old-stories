@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "oldstories:block/veil_vein_rock"
+    },
+    "lit=true": {
+      "model": "oldstories:block/veil_vein_rock_lit"
+    }
+  }
+}

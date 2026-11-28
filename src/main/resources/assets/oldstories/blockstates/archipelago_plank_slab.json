@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "oldstories:block/archipelago_plank_slab"
+    },
+    "type=double": {
+      "model": "oldstories:block/archipelago_plank"
+    },
+    "type=top": {
+      "model": "oldstories:block/archipelago_plank_slab_top"
+    }
+  }
+}

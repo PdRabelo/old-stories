@@ -1,0 +1,31 @@
+{
+  "name": "Coleta de ferro",
+  "radius": 0.8,
+  "length": 26,
+  "layers": [
+    {"type": "particle", "name": "lascas", "from": 0, "to": 0, "burst": 14, "essential": true,
+     "sprite": "oldstories:stone_chip", "frames": "random", "shape": {"kind": "sphere", "radius": 0.22},
+     "life": [10, 18], "dir": "out", "speed": [0.08, 0.2], "spread": 0.2, "gravity": 0.05,
+     "collide": true, "size": [[0, 0.07], [1, 0.055]], "size_var": 0.35, "color": "#a9a69f",
+     "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "particle", "name": "ferrugem", "from": 0, "to": 0, "burst": 7,
+     "sprite": "oldstories:stone_chip", "frames": "random", "shape": {"kind": "sphere", "radius": 0.2},
+     "life": [10, 16], "dir": "out", "speed": [0.08, 0.18], "gravity": 0.05, "collide": true,
+     "size": [[0, 0.06], [1, 0.05]], "size_var": 0.3, "color": "#b5603d",
+     "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "particle", "name": "poeira", "from": 0, "to": 0, "burst": 9,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "sphere", "radius": 0.3},
+     "life": [12, 20], "dir": "out", "speed": [0.02, 0.07], "drag": 0.88, "size": [[0, 0.2], [1, 0.5]],
+     "size_var": 0.3, "color": "#b9b6ae", "alpha": {"points": [[0, 0.5], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "anel", "from": 1, "to": 1, "burst": 8, "sprite": "oldstories:dust_puff",
+     "frames": "random", "shape": {"kind": "ring", "radius": 0.3}, "offset": [0, -0.35, 0],
+     "life": [12, 18], "dir": "out", "speed": [0.06, 0.12], "drag": 0.88, "size": [[0, 0.15], [1, 0.4]],
+     "size_var": 0.3, "color": "#c8c5bd", "alpha": {"points": [[0, 0.4], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 0, "burst": 7,
+     "sprite": "oldstories:fx_glow", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.12}, "life": [4, 8], "dir": "out", "speed": [0.12, 0.26],
+     "gravity": 0.03, "size": [[0, 0.07], [1, 0.02]], "color": "#ffd9a0", "alpha": [[0, 1], [1, 0]]},
+    {"type": "sound", "name": "som_picareta", "from": 0, "to": 0, "sound": "oldstories:fx.iron_harvest",
+     "volume": 0.9, "pitch_var": 0.05}
+  ]
+}

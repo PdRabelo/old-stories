@@ -1,0 +1,22 @@
+{
+  "name": "Vento do campo",
+  "radius": 4.0,
+  "length": 40,
+  "layers": [
+    {"type": "particle", "name": "palha", "from": 0, "to": 9, "rate": 5,
+     "sprite": "oldstories:wind_straw", "frames": "random",
+     "shape": {"kind": "column", "radius": 3.2, "height": 2.0}, "offset": [0, 0.2, 0], "life": [18, 26],
+     "dir": "forward", "speed": [0.38, 0.55], "spread": 0.05, "drag": 0.99, "gravity": -0.0005,
+     "turbulence": {"strength": 0.03, "scale": 0.8, "speed": 0.3}, "spin": [-0.2, 0.2],
+     "size": [[0, 0.07], [1, 0.07]], "size_var": 0.3, "color": "#cdbb7a",
+     "alpha": {"points": [[0, 0], [0.15, 0.85], [0.8, 0.85], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "polen", "from": 0, "to": 9, "rate": 3, "sprite": "oldstories:dust_puff",
+     "frames": "random", "shape": {"kind": "column", "radius": 2.88, "height": 1.6},
+     "offset": [-0.4, 0.2, 0], "life": [18, 26], "dir": "forward", "speed": [0.304, 0.44], "drag": 0.99,
+     "turbulence": {"strength": 0.02, "scale": 0.7, "speed": 0.3}, "size": [[0, 0.25], [1, 0.5]],
+     "size_var": 0.3, "color": "#e8e2b0",
+     "alpha": {"points": [[0, 0], [0.2, 0.2], [0.8, 0.2], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_vento", "from": 0, "to": 0, "sound": "oldstories:fx.wind_field_gust",
+     "volume": 0.45, "offset": [5.0, 1.2, 0.0], "pitch_var": 0.05}
+  ]
+}

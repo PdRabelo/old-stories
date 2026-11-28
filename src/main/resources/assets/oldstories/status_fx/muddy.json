@@ -1,0 +1,9 @@
+{
+  "tint": {
+    "color": "#4a3424",
+    "alpha": 0.82,
+    "below": 0.27,
+    "fade": 0.14
+  },
+  "fx": "oldstories:muddy_body"
+}

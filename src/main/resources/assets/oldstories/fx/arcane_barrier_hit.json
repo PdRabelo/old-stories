@@ -1,0 +1,14 @@
+{
+  "name": "Barreira Arcana: golpe",
+  "radius": 0.6,
+  "length": 8,
+  "layers": [
+    {"type": "mesh", "name": "lampejo", "from": 0, "to": 5, "essential": true, "form": "sphere",
+     "segments": 16, "rings": 8, "radius": 1.04, "height": 0.8, "offset": [0, -0.08, 0],
+     "texture": "oldstories:arcane_shell", "repeat": [4, 2], "blend": "additive", "bright": true,
+     "color": [[0, "#eafffb"], [1, "#9be3d6"]],
+     "alpha": {"points": [[0, 0.75], [1, 0]], "ease": "smooth"}, "fade": [0.06, 0.4]},
+    {"type": "sound", "name": "som_golpe", "from": 0, "to": 0,
+     "sound": "oldstories:fx.arcane_barrier_hit", "volume": 0.3, "pitch_var": 0.08}
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/node/field_herb_s0_a1",
+    "particle": "oldstories:block/node/field_herb_s0_a1"
+  },
+  "elements": [
+    {
+      "name": "ros0",
+      "from": [
+        8,
+        0,
+        7.25
+      ],
+      "to": [
+        10.5,
+        0.5,
+        8.75
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            5.0,
+            3.0,
+            5.75,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            3.0,
+            3.75,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            3.75,
+            3.0,
+            5.0,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5.75,
+            3.0,
+            7.0,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            3.0,
+            3.75,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6.25,
+            0.0,
+            5.0,
+            3.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "ros1",
+      "from": [
+        6,
+        0,
+        7.25
+      ],
+      "to": [
+        8,
+        0.5,
+        8.75
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            8.75,
+            3.0,
+            9.5,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.0,
+            7.75,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            7.75,
+            3.0,
+            8.75,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            3.0,
+            10.5,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.75,
+            3.0,
+            7.75,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            9.75,
+            0.0,
+            8.75,
+            3.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sprout",
+      "from": [
+        7.5,
+        0,
+        8
+      ],
+      "to": [
+        8.5,
+        0.5,
+        10
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "x",
+        "angle": -45.0
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            1.5,
+            4.0,
+            2.5,
+            5.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            1.0,
+            5.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            1.0,
+            4.0,
+            1.5,
+            5.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            4.0,
+            3.0,
+            5.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            4.0,
+            1.0,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            0.0,
+            1.5,
+            4.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

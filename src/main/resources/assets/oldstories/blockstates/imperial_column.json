@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=single": {
+      "model": "oldstories:block/piece/imperial_column_single"
+    },
+    "part=base": {
+      "model": "oldstories:block/piece/imperial_column_base"
+    },
+    "part=middle": {
+      "model": "oldstories:block/piece/imperial_column_middle"
+    },
+    "part=top": {
+      "model": "oldstories:block/piece/imperial_column_top"
+    }
+  }
+}

@@ -99,6 +99,7 @@ class Chao:
     tipos: list = field(default_factory=list)
     notas: list = field(default_factory=list)
     sem_arvore: np.ndarray = None   # [z, x] bool: onde a mesa não deixa árvore (obra, estrada, praça, lavoura)
+    forca: np.ndarray = None        # [z, x] bool: encosta forte que a área pinta mesmo assim (`ingreme` da área)
 
     @property
     def molhado(self):
@@ -107,7 +108,8 @@ class Chao:
     @property
     def muda(self):
         """Colunas que vão para as peças de chão (o topo muda ou tem planta)."""
-        return ((self.topo != self.padrao) & ~self.ingreme & ~self.molhado) | (self.planta > 0)
+        livre = ~self.ingreme if self.forca is None else (~self.ingreme | self.forca)
+        return ((self.topo != self.padrao) & livre & ~self.molhado) | (self.planta > 0)
 
     def idx(self, nome: str) -> int:
         if nome not in self.paleta:
@@ -369,6 +371,18 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
     for i, a in enumerate(cfg.get("areas") or []):
         s = sem + 100 + 17 * i
         m = _mascara_area(g, a, s, X, Z)
+        if "acima" in a or "abaixo" in a:
+            from .previa import _filtro_altura
+            m &= _filtro_altura(a, y, X, Z, 300 + i)
+        modo = a.get("ingreme", False)       # False: o jogo põe a pedra na encosta; True: pinta também; "so": só nela
+        if modo == "so":
+            m &= ingreme
+        elif not modo and c.forca is not None:
+            m &= ~c.forca                    # não desfaz a encosta que uma área anterior pintou de propósito
+        if modo:
+            if c.forca is None:
+                c.forca = np.zeros_like(ingreme)
+            c.forca |= m & ingreme
         _aplicar_tipo(c, m, tipos[a["tipo"]], a["tipo"], Xw, Zw, s)
     # 3 e 4. praia e margens, pela distância à água rotulada
     rot, nomes = _rotular_agua(t, g, molhado, veg)
@@ -441,7 +455,8 @@ def blocos_da_coluna(c: Chao, i: int, j: int) -> list[tuple[int, State]]:
     out = []
     y = int(c.y[i, j])
     seco = c.agua[i, j] <= y
-    if seco and not c.ingreme[i, j] and c.topo[i, j] != c.padrao[i, j]:
+    livre = not c.ingreme[i, j] or (c.forca is not None and c.forca[i, j])
+    if seco and livre and c.topo[i, j] != c.padrao[i, j]:
         out.append((y, State(c.paleta[c.topo[i, j]])))
     p = int(c.planta[i, j])
     if p:

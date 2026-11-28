@@ -263,6 +263,7 @@ arquivo e o caminho do grafo que explica o problema.
 | H15 | aviso | NPC com duas falas que valem no mesmo estado e nenhuma ordem entre elas (fala morta). |
 | H16 | erro | Roteiros: toda jogada de `historia/roteiros/` dá o resultado esperado. |
 | H17 | erro | Efeito que dá algo (xp, moedas, item, facção, classe) numa fala tem guarda: `quando: [nao: marco X]` e `efeitos: [..., marco X]`; senão se repete a cada clique. |
+| H18 | erro/aviso | NPC na mesa (Q3). Erro: `ocupante` e `posicao` juntos (a posição vem da mesa); dois NPCs no mesmo ocupante; ocupante de outra vitrine. Aviso: o NPC ainda não aparece no jogo (a construção do ocupante não foi construída, ou não tem o posto pedido); NPC de região com vitrine sem ocupante. |
 
 **Como o fecho funciona.** O estado abstrato é um conjunto de fatos. Nível conta como alcançável até o teto do
 jogo (há grind), a não ser que a quest tenha `nivel <= x`. Classe roda uma vez por classe. Facção acumula os
@@ -325,7 +326,9 @@ Pequeno, porque o compilador gera o JSON que o mod já lê:
 
 ## 9. A mesa (Q3)
 
-- `ocupantes/*.yaml` ganham o id do NPC que mora ali; a posição sai da construção (porta, balcão, cadeira).
+- O NPC aponta para o ocupante (`ocupante: campina/taverneiro`, o filho aponta para o pai, como em toda a mesa);
+  a página calcula o caminho inverso. A posição sai da construção onde o ocupante trabalha (ou mora): o **posto**
+  (seção 12, Q3).
 - A página da mesa ganha uma camada **História**: NPCs como pinos, arcos como linhas entre NPCs e lugares,
   quest selecionada acende os lugares dos objetivos, erros do verificador aparecem no mapa.
 - Uma marca nova `gancho` ("uma quest aqui, sobre isto") vira entrada para a skill `/quest`.
@@ -338,7 +341,7 @@ Pequeno, porque o compilador gera o JSON que o mod já lê:
 | **Q0** | Esta especificação | O usuário aprovou as decisões da seção 11 |
 | **Q1** ✅ | Compilador e verificador em Python (`worldgen/historia/`), sem mexer no mod | As 4 quests atuais migradas para `historia/prototipo/`; o diálogo do Aldric **gerado** é equivalente ao escrito à mão; testes com casos quebrados de propósito para cada código H01-H16 |
 | **Q2** 🧪 | Acréscimos no mod (seção 8) | Compila; a cadeia do Aldric roda no jogo só com JSON gerado; NPCs aparecem sozinhos na posição |
-| **Q3** | Mesa: camada História e ocupante → NPC | NPCs da Campina na página e no jogo vindos da mesma fonte |
+| **Q3** 🧪 | Mesa: camada História e ocupante → NPC | NPCs da Campina na página e no jogo vindos da mesma fonte |
 | **Q4** | Skill `/quest`: brainstorm → ficha do arco → aprovação → YAML → verificar → roteiro → compilar → instalar | Um arco novo criado do brainstorm sem tocar em nada canônico, com o verificador limpo |
 
 Q1 é o teste do modelo: se ele não pega os problemas da escada do Aldric, o modelo está errado e se corrige
@@ -428,4 +431,46 @@ em `worldgen/tests/dados/prototipo_escrito_a_mao/`, e o teste de equivalência c
    ele aparece ali em até 2 s. Com `visivel_quando: [evento feira]` (e um `eventos/feira.yaml`), ligar e
    desligar a feira faz ele aparecer e sumir. Tirar a `posicao` e `/reload`: some.
 
-Próximo: Q3 (seção 9).
+**Q3 feita (2026-11-28), sem compilar; aguarda o teste no jogo e o olhar na página.**
+
+O NPC no lugar, vindo da mesa:
+- **Posto:** onde um NPC fica de pé numa obra. `o.posto(nome, x, y, z, olhar)` no programa da construção (a
+  taverna tem `balcao`, atrás do balcão). Sem posto declarado: dois blocos para dentro da porta principal (a
+  porta entre um cômodo e o lado de fora, de preferência na frente), olhando para a porta; sem porta, o chão
+  andável mais perto do meio.
+- **`vitrines/<v>/postos.json`** (versionado, gerado: não edite): os postos de cada construção que está no jogo,
+  em coordenada de mundo. `python -m mesa postos` refaz a partir do relatório do último `mesa construir` (que
+  também refaz sozinho no fim). Mudou uma obra ou o posto dela: rode `mesa postos` e depois
+  `historia compilar --instalar`; o teste `test_postos_json_em_dia_com_as_obras` acusa o esquecimento.
+- **O compilador** escreve a `position` do NPC que tem `ocupante`: o posto da construção em que ele trabalha
+  (`trabalha_em`, ou `mora_em` se não trabalha numa construção). O ocupante escolhe outro posto com
+  `posto: <nome>`. A construção que ainda não está no jogo deixa o NPC sem posição (H18 aviso), e ele não aparece.
+- **Região `campina`** em `mundo.yaml`, com 4 NPCs de rascunho nos ocupantes cujas casas estão no mundo
+  (taverneiro, pescador, fazendeiro_das_ervas, herbalista_da_granja): nome = ofício, pele vanilla provisória, uma
+  fala. Nome, aparência e falas de verdade vêm da ficha do E5 ou do `/quest`. Ferreiro e fazendeiro (do sítio do
+  E2) ficam sem NPC enquanto as casas deles não estiverem na vitrine.
+
+A mesa (camada **História**, `GET /api/historia`, código em `worldgen/historia/mapa.py`):
+- NPCs como bonecos verdes no posto (com um ponto amarelo quando têm quest); clicar mostra ocupante, construção,
+  posto, coordenada, `/tp`, quests e problemas.
+- Arcos como linhas tracejadas na cor do arco, de quem oferece até o lugar ou o NPC de cada objetivo; a quest
+  escolhida (na lista ou no painel do NPC) acende as linhas dela e desenha o círculo de cada lugar de objetivo com
+  o número e o texto.
+- Problemas do verificador como selos (vermelho erro, âmbar aviso) no NPC ou no primeiro lugar da quest; a lista
+  da esquerda tem todos, clicáveis.
+- A camada se refaz sozinha quando muda um arquivo da história, dos ocupantes, das marcas ou o `postos.json`.
+- **Gancho** (`G`): uma marca de um ponto com o texto "uma quest aqui, sobre isto"; vira entrada para o `/quest`
+  (Q4) e pode ser lugar de objetivo (`marca:<id>`), como qualquer marca.
+
+Python: `mesa/postos.py`, `historia/mapa.py`, H18 em `verificar.py`, `Catalogo.lugar_do_ocupante`; testes em
+`worldgen/tests/test_historia_q3.py` (16).
+
+**Roteiro de teste (Q3):**
+1. Página: `python -m mesa serve`, camada "história" ligada. Os 4 NPCs aparecem como bonecos: taverneiro na
+   taverna, pescador na palafita, fazendeiro na porta do celeiro, herbalista no secador. Clique em um: o painel
+   mostra o posto e o `/tp`.
+2. Jogo (com o Q2 compilado), no save da campina: `/tp` do painel do taverneiro. Ele está atrás do balcão,
+   virado para o salão. Os outros três nos lugares da página. Nenhum `/npc spawn`.
+3. Gancho: tecla `G`, clique e escreva; o losango com "?" aparece e fica no `marcas.json`.
+
+Próximo: Q4 (skill `/quest`, seção 10).

@@ -349,9 +349,11 @@ class _Gerador:
         if npc.visivel_quando:
             self.q2("NPC com visible_when")
             j["visible_when"] = self.conds(npc.visivel_quando)
-        if npc.posicao:
+        p = npc.posicao
+        if npc.ocupante and not p and self.cat is not None:     # Q3: o posto da construção do ocupante
+            p, _ = self.cat.lugar_do_ocupante(npc.ocupante)
+        if p:
             self.q2("NPC com posição (position)")
-            p = npc.posicao
             j["position"] = {"x": p["x"], "y": p["y"], "z": p["z"], "yaw": p["olhar"], "dimension": p["dimensao"]}
         if npc.aposentado:
             self.q2("NPC aposentado (retired)")

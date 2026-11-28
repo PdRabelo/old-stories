@@ -1,0 +1,13 @@
+{
+  "start": "saudacao",
+  "nodes": {
+    "saudacao": {
+      "text": "As ervas do secador ainda não estão prontas. Meu pai cuida da plantação lá embaixo.",
+      "options": [
+        {
+          "text": "Volto depois."
+        }
+      ]
+    }
+  }
+}

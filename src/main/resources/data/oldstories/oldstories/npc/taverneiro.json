@@ -1,0 +1,14 @@
+{
+  "name": "Taverneiro",
+  "title": "Taverna da Campina",
+  "texture": "minecraft:textures/entity/player/wide/efe.png",
+  "dialogue": "oldstories:taverneiro",
+  "occupant": "campina/taverneiro",
+  "position": {
+    "x": -357.5,
+    "y": 76,
+    "z": 136.5,
+    "yaw": 0,
+    "dimension": "minecraft:overworld"
+  }
+}

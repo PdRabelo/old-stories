@@ -1,0 +1,13 @@
+{
+  "start": "saudacao",
+  "nodes": {
+    "saudacao": {
+      "text": "Cuidado com os degraus da plantação, %player%. O muro caiu em mais de um lugar.",
+      "options": [
+        {
+          "text": "Vou olhar onde piso."
+        }
+      ]
+    }
+  }
+}

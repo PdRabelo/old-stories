@@ -128,6 +128,9 @@ class Obra:
         # desgaste) é barrado por `por` e fica aqui; o inspetor lista cada um (MESA_INSPETOR.md 3.1)
         self.invasoes: list[tuple[str, tuple[int, int, int], str]] = []
         self._atual: str | None = None                  # o cômodo do `with o.em(nome)` em curso
+        # postos: onde um NPC fica de pé na obra (atrás do balcão, na porta da oficina). nome -> (x, y, z, olhar);
+        # y = o bloco dos pés. A história põe o NPC do ocupante no posto (mesa/postos.py, HISTORIA_MODELO.md 9)
+        self.postos: dict[str, tuple[int, int, int, str]] = {}
 
     def g(self, x, z) -> int:
         """O y do bloco de cima do chão na coluna."""
@@ -239,6 +242,14 @@ class Obra:
             yield self
         finally:
             self._atual = antes
+
+    def posto(self, nome: str, x: int, y: int, z: int, olhar: str = "south"):
+        """Onde um NPC fica: (x, y, z) é o bloco dos pés, `olhar` para onde ele vira (south/sul, north/norte,
+        east/leste, west/oeste). O primeiro posto declarado é o padrão do ocupante que trabalha aqui."""
+        lado = {"sul": "south", "norte": "north", "leste": "east", "oeste": "west"}.get(olhar, olhar)
+        if lado not in DIRS:
+            raise ValueError(f"posto {nome}: olhar '{olhar}' (use south, north, east ou west)")
+        self.postos[nome] = (int(x), int(y), int(z), lado)
 
     def aceitar(self, chave: str, motivo: str):
         """Aceita um aviso do inspetor (a chave que ele imprime), com o motivo escrito."""

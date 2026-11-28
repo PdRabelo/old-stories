@@ -1,4 +1,4 @@
-# Por enquanto só referência: o NPC de verdade é outra etapa do mod. Nome entra na ficha do E5.
+# O NPC deste ocupante mora na história (historia/campina/npcs, campo `ocupante`); a posição é o posto da construção.
 id: pescador
 nome: null
 oficio: pescador

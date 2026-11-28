@@ -4,6 +4,7 @@
 const $ = s => document.querySelector(s);
 const cv = $("#c"), ctx = cv.getContext("2d");
 
+let HIST = null, hSel = null, hoverNpc = null;   // a camada História (Q3): o mapa da história e o que está escolhido
 let INFO = null, EST = null, ALT = null, TX = 0, TZ = 0, TOPMAX = 0, TOPMIN = 0, CIMA = null;
 let vista = "iso", esc = 1, ox = 0, oy = 0;
 let marcas = [], versao = null, salvando = false;
@@ -14,7 +15,7 @@ let mouse = { sx: 0, sy: 0, bloco: null }, press = null;
 // As camadas (o que se vê): cada uma liga e desliga; ficam guardadas no navegador. `prontos` = o que já está no jogo
 // (lotes em "no_jogo" e marcas "feitas"): o mapa já mostra o resultado, então por padrão ficam escondidos.
 const mostrar = { usuario: true, ia: true, descartadas: false, rotulos: false,
-  lotes: true, construcoes: true, linhas: true, areas: true, alfinetes: true, prontos: false, nomes: false, marcas: true };
+  lotes: true, construcoes: true, linhas: true, areas: true, alfinetes: true, historia: true, prontos: false, nomes: false, marcas: true };
 let foco = null, hoverId = null, PRONTOS = new Set();
 try { Object.assign(mostrar, JSON.parse(localStorage.getItem("mesa.camadas") || "{}")); } catch (e) { /* sem guardado */ }
 mostrar.marcas = true;                    // "esconder marcas" (H) vale só para a sessão
@@ -28,11 +29,11 @@ const COR = {
   estrada: "#c28f55", trilha: "#efd29a", rio: "#3f95ef", muro: "#a8a8a8", cerca: "#8a6035",
   alfinete: "#ff5a36", posicao: "#ffd84a",
   nivelar: "#c9a46b", elevar: "#b07a3c", baixar: "#5f7fa8", suavizar: "#9fb6a0",
-  lote: "#d65cff",
+  lote: "#d65cff", gancho: "#7af0d0",
 };
 const TERRENO = ["nivelar", "elevar", "baixar", "suavizar"];
 let fonte = "regiao";                    // "regiao" (depois) ou "regiao_antes" (antes do último construir)
-const NOME = { area: "área", linha: "linha", alfinete: "alfinete", posicao: "construção" };
+const NOME = { area: "área", linha: "linha", alfinete: "alfinete", posicao: "construção", gancho: "gancho" };
 const ETAPAS = ["rabisco", "entrevista", "implantacao", "desenho", "aprovado", "no_jogo"];
 const cor = m => m.tipo === "alfinete" && m.autor === "ia" ? "#7ec8ff" : COR[m.classe] || COR[m.tipo] || "#fff";
 
@@ -267,7 +268,7 @@ function etiqueta(texto, sx, sy, fundo, frente = "#fff") {
   ctx.fillStyle = frente; ctx.fillText(texto, sx, sy - 6);
 }
 const curto = (s, n = 28) => s && s.length > n ? s.slice(0, n - 1) + "…" : s;
-const CAMADA = { lote: "lotes", area: "areas", linha: "linhas", posicao: "construcoes", alfinete: "alfinetes" };
+const CAMADA = { lote: "lotes", area: "areas", linha: "linhas", posicao: "construcoes", alfinete: "alfinetes", gancho: "historia" };
 // o que já está no jogo: o lote em "no_jogo", as partes dele e toda marca "feita"
 function refrescaProntos() {
   PRONTOS = new Set();
@@ -325,16 +326,24 @@ function pintaMarca(m) {
     ctx.beginPath(); ctx.arc(x, y - 18, sel ? 8 : 6.5, 0, 7);
     ctx.fillStyle = m.autor === "ia" ? "#7ec8ff" : c; ctx.fill();
     ctx.lineWidth = sel ? 3 : 1.5; ctx.strokeStyle = sel ? "#fff" : "#000"; ctx.stroke();
+  } else if (m.tipo === "gancho") {                             // um losango com "?": uma quest aqui
+    const [x, y] = telaBloco(m.pontos[0]), r = sel ? 9 : 7.5;
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - 18 - r); ctx.lineTo(x + r, y - 18); ctx.lineTo(x, y - 18 + r); ctx.lineTo(x - r, y - 18); ctx.closePath();
+    ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = sel ? 3 : 1.5; ctx.strokeStyle = sel ? "#fff" : "#000"; ctx.stroke();
+    ctx.fillStyle = "#123"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "center"; ctx.fillText("?", x, y - 14);
   }
   ctx.setLineDash([]); ctx.globalAlpha = 1;
   // rótulo
   const txt = ehLote(m) ? `${m.id} · ${curto(m.texto, 34) || "lote sem programa"}` :
     m.tipo === "alfinete" ? curto(m.texto) || "(sem texto)" :
+    m.tipo === "gancho" ? curto(m.texto) || "(gancho sem texto)" :
     m.tipo === "posicao" ? m.alvo.split(":")[1] : (m.texto ? curto(m.texto, 22) : null);
   if (txt && (sel || m.id === hoverId || foco || mostrar.nomes)) {
     const p = m.tipo === "area" ? centro(m.pontos) : m.pontos[0];
     const [x, y] = telaBloco(p);
-    etiqueta(txt, x, m.tipo === "alfinete" ? y - 26 : y - 4,
+    etiqueta(txt, x, m.tipo === "alfinete" || m.tipo === "gancho" ? y - 28 : y - 4,
              ehLote(m) ? "#5a1f6edd" : m.autor === "ia" ? "#123c63dd" : "#1e1e1edd");
   }
   if (sel && (m.tipo === "area" || m.tipo === "linha")) {
@@ -407,7 +416,8 @@ function pinta() {
     ctx.setLineDash([]);
   }
   for (const m of vis) if (m.tipo === "linha" || m.tipo === "posicao") pintaMarca(m);
-  for (const m of vis) if (m.tipo === "alfinete") pintaMarca(m);
+  pintaHistoria();
+  for (const m of vis) if (m.tipo === "alfinete" || m.tipo === "gancho") pintaMarca(m);
   const s = selId && acha(selId); if (s && visivel(s)) pintaMarca(s);
   // rascunho de área ou linha
   if (rascunho) {
@@ -435,7 +445,7 @@ function pinta() {
 function marcaEm(sx, sy) {
   refrescaProntos();
   const vis = marcas.filter(visivel).reverse(), b = escolhe(sx, sy);
-  for (const m of vis) if (m.tipo === "alfinete") {
+  for (const m of vis) if (m.tipo === "alfinete" || m.tipo === "gancho") {
     const [x, y] = telaBloco(m.pontos[0]); if (Math.hypot(sx - x, sy - y + 18) < 10) return m;
   }
   for (const m of vis) if (m.tipo === "posicao" && b) {
@@ -472,6 +482,7 @@ function usa(f) {
     lote: "rabisque a área do lote; Enter fecha; depois escreva o programa",
     alfinete: "clique onde vai o alfinete e escreva",
     construcao: "R gira; clique para pôr",
+    gancho: "clique onde a quest acontece e escreva sobre o que ela é",
   }[f];
   if (f === "construcao" && $("#cons").value) planta($("#cons").value);
   pinta();
@@ -491,7 +502,10 @@ function fechaRascunho() {
 function clique(e) {
   const b = mouse.bloco;
   if (ferr === "sel") {
-    const m = marcaEm(e.clientX, e.clientY); selId = m ? m.id : null; tudo();
+    const m = marcaEm(e.clientX, e.clientY);
+    const hh = !m || m.tipo === "area" ? historiaEm(e.clientX, e.clientY) : null;   // o NPC vence a área embaixo
+    if (hh) { hSel = hh; selId = null; return tudo(); }
+    selId = m ? m.id : null; hSel = null; tudo();
     if (m && m.tipo === "alfinete") copiaTp(m.pontos[0]);
     return;
   }
@@ -510,6 +524,11 @@ function clique(e) {
     muda(() => marcas.push(nova)); selId = nova.id; usa("sel"); tudo();
     $("#dir textarea")?.focus(); return;
   }
+  if (ferr === "gancho") {
+    const nova = { id: proximoId(), tipo: "gancho", autor: "usuario", estado: "aceita", pontos: [b], texto: "" };
+    muda(() => marcas.push(nova)); selId = nova.id; hSel = null; usa("sel"); tudo();
+    $("#dir textarea")?.focus(); return;
+  }
   if (ferr === "construcao" && $("#cons").value) {
     const nova = { id: proximoId(), tipo: "posicao", alvo: "construcao:" + $("#cons").value, autor: "usuario",
                    estado: "aceita", pontos: [b], rotacao: girar };
@@ -519,7 +538,7 @@ function clique(e) {
 
 // ------------------------------------------------------------------ painéis
 
-function tudo() { pinta(); painelDir(); lista(); }
+function tudo() { pinta(); painelDir(); lista(); listaHistoria(); }
 function status(t, erro = false) { const s = $("#status"); s.textContent = t; s.classList.toggle("erro", erro); }
 const esc_ = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function mundo(p) { const o = EST.vitrine.origem_mundo; return [p[0] + o.x, p[1] + o.z]; }
@@ -538,7 +557,7 @@ async function copiaTp(p) {
 let painelDe = null;
 function painelDir() {
   const el = $("#dir"), m = selId && acha(selId);
-  if (!m) { el.hidden = true; painelDe = null; return; }
+  if (!m) { if (hSel && HIST) return painelHistoria(); el.hidden = true; painelDe = null; return; }
   // escrevendo no painel da mesma marca: não refaz (perderia o texto e o foco)
   const foco = document.activeElement;
   if (painelDe === m.id && el.contains(foco) && foco.matches("textarea, input[type=text], input[type=number]")) return;
@@ -567,7 +586,13 @@ function painelDir() {
       ${c.ocupantes.length ? `<dt>quem</dt><dd>${quem(c.ocupantes)}</dd>` : ""}</dl>`;
   }
   if (m.autor === "ia" && m.texto && m.tipo !== "alfinete") h += `<div class="proposta">${esc_(m.texto)}</div>`;
-  h += `<label>${m.tipo === "alfinete" ? "o que vai aqui" : "nota"}<textarea id="sel-texto" placeholder="ex.: ferraria aqui, de frente para a praça">${esc_(m.texto || "")}</textarea></label>`;
+  if (m.tipo === "gancho") {
+    const citam = HIST ? HIST.quests.filter(q => q.objetivos.some(o => o.lugar && o.lugar.ref === "marca:" + m.id)) : [];
+    h += `<div class="historia"><div class="meta">na conversa: "/quest gancho ${esc_(m.id)}": a skill lê o texto e o lugar.
+      Uma quest pode citar este ponto como <code>marca:${esc_(m.id)}</code>.</div>
+      ${citam.length ? `<div>citado por: ${citam.map(q => `<a href="#" class="vai-q" data-q="${esc_(q.id)}">${esc_(q.titulo)}</a>`).join(", ")}</div>` : ""}</div>`;
+  }
+  h += `<label>${m.tipo === "alfinete" ? "o que vai aqui" : m.tipo === "gancho" ? "uma quest aqui, sobre isto" : "nota"}<textarea id="sel-texto" placeholder="ex.: ferraria aqui, de frente para a praça">${esc_(m.texto || "")}</textarea></label>`;
   h += `<div class="grupo">`;
   if (m.autor === "ia" && m.estado === "proposta") h += `<button id="aceita">aceitar</button><button id="descarta">descartar</button>`;
   if (m.estado === "descartada") h += `<button id="reabre">reabrir</button>`;
@@ -593,6 +618,7 @@ function painelDir() {
   liga("gira-e", () => muda(() => { m.rotacao = ((m.rotacao || 0) + 270) % 360; }));
   liga("gira-d", () => muda(() => { m.rotacao = ((m.rotacao || 0) + 90) % 360; }));
   liga("vai-lote", e => { e.preventDefault(); selId = dono.id; centra(dono); tudo(); });
+  document.querySelectorAll("#dir .vai-q").forEach(a => a.onclick = ev => { ev.preventDefault(); escolheHist({ tipo: "quest", id: a.dataset.q }); });
 }
 // o painel do lote: o programa, a etapa, as partes e a ficha do lugar
 function painelLote(m) {
@@ -629,7 +655,7 @@ function ligaLote(m) {
   if (at) at.onclick = () => muda(() => { for (const p of partes(m)) if (p.autor === "ia" && p.estado === "proposta") p.estado = "aceita"; });
   $("#apaga").onclick = apaga; $("#centra").onclick = () => centra(m); $("#copia-tp").onclick = () => copiaTp(centro(m.pontos));
 }
-const nomeMarca = m => m.tipo === "posicao" ? m.alvo.split(":")[1] : m.texto ? curto(m.texto, 24) : (m.classe || NOME[m.tipo]).replace("_", " ");
+const nomeMarca = m => m.tipo === "gancho" ? "gancho: " + (curto(m.texto, 18) || "sem texto") : m.tipo === "posicao" ? m.alvo.split(":")[1] : m.texto ? curto(m.texto, 24) : (m.classe || NOME[m.tipo]).replace("_", " ");
 async function abreFicha(m) {
   // a ficha sai do lugar guardado pelo último `mesa terreno`/`construir` (segundos). A janela abre antes, no
   // clique, para o navegador não bloquear
@@ -730,6 +756,225 @@ async function relatorio() {
   } catch (e) { /* sem relatório */ }
 }
 
+// ------------------------------------------------------------------ história (Q3, HISTORIA_MODELO.md seção 9)
+// O mapa vem de /api/historia (historia/mapa.py): NPCs no posto da construção do ocupante, quests com os lugares
+// dos objetivos, arcos como ligações e os problemas do verificador com o ponto do mapa. Só leitura: a história
+// se escreve nos YAML de historia/ (ou pela skill /quest), nunca aqui.
+
+const COR_NPC = "#35d6b4";
+const npcDe = id => HIST && HIST.npcs.find(n => n.id === id);
+const questDe = id => HIST && HIST.quests.find(q => q.id === id);
+const arcoDe = id => HIST && HIST.arcos.find(a => a.id === id);
+function corArco(id) { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h}, 75%, 62%)`; }
+const histVisivel = () => HIST && mostrar.historia && mostrar.marcas && !foco;
+// a quest e os NPCs que estão acesos agora (a escolhida, ou as do NPC escolhido)
+function acesos() {
+  const out = { quests: new Set(), npcs: new Set() };
+  if (!hSel || !HIST) return out;
+  if (hSel.tipo === "quest") out.quests.add(hSel.id);
+  if (hSel.tipo === "npc") { out.npcs.add(hSel.id); for (const q of npcDe(hSel.id)?.quests || []) out.quests.add(q.id); }
+  for (const qid of out.quests) {
+    const q = questDe(qid); if (!q) continue;
+    for (const n of [q.oferece, q.entrega, ...q.objetivos.map(o => o.npc)]) if (n) out.npcs.add(n);
+  }
+  return out;
+}
+function circulo(cx, cz, r) {
+  const pts = [];
+  for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * Math.PI; pts.push([cx - 0.5 + Math.cos(a) * r, cz - 0.5 + Math.sin(a) * r]); }
+  return caminho(pts, true);
+}
+function pintaHistoria() {
+  if (!histVisivel()) return;
+  const ac = acesos(), algum = ac.quests.size > 0;
+  // os arcos: do NPC que oferece até o lugar ou o NPC de cada objetivo
+  for (const a of HIST.arcos) {
+    const c = corArco(a.id);
+    for (const l of a.ligacoes) {
+      const n0 = npcDe(l.de); if (!n0 || !n0.ponto) continue;
+      const alvo = l.para_npc ? npcDe(l.para_npc)?.ponto : l.para_lugar ? [l.para_lugar.x - 0.5, l.para_lugar.z - 0.5] : null;
+      if (!alvo) continue;
+      const forte = ac.quests.has(l.quest);
+      const p0 = telaBloco(n0.ponto), p1 = telaBloco(alvo);
+      ctx.globalAlpha = forte ? 1 : algum ? 0.2 : 0.75;
+      ctx.setLineDash(l.para_npc ? [2, 4] : [8, 5]); ctx.lineWidth = forte ? 3 : 1.6; ctx.strokeStyle = c;
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1] - 16); ctx.lineTo(p1[0], p1[1] - (l.para_npc ? 16 : 0)); ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  // a quest acesa: os lugares dos objetivos
+  for (const qid of ac.quests) {
+    const q = questDe(qid); if (!q) continue;
+    const c = corArco(q.arco);
+    q.objetivos.forEach((o, i) => {
+      if (!o.lugar) return;
+      const p = circulo(o.lugar.x, o.lugar.z, o.lugar.raio);
+      ctx.beginPath(); p.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+      ctx.fillStyle = "rgba(53, 214, 180, .16)"; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = c; ctx.stroke();
+      const [x, y] = telaBloco([Math.floor(o.lugar.x), Math.floor(o.lugar.z)]);
+      etiqueta(`${i + 1}. ${curto(o.texto, 30)}`, x, y - 4, "#0f3d36e0");
+    });
+  }
+  // os NPCs: um boneco no posto
+  for (const n of HIST.npcs) {
+    if (!n.ponto) continue;
+    const [x, y] = telaBloco(n.ponto), sel = hSel && hSel.tipo === "npc" && hSel.id === n.id;
+    const aceso = ac.npcs.has(n.id), apaga = algum && !aceso;
+    ctx.globalAlpha = apaga ? 0.45 : 1;
+    ctx.fillStyle = COR_NPC; ctx.strokeStyle = sel ? "#fff" : "#062a24"; ctx.lineWidth = sel ? 3 : 1.5;
+    ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.quadraticCurveTo(x, y - 16, x + 6, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y - 17, sel || aceso ? 6 : 5, 0, 7); ctx.fill(); ctx.stroke();
+    if (n.quests.length) { ctx.fillStyle = "#ffd84a"; ctx.beginPath(); ctx.arc(x + 6, y - 22, 3, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if (sel || aceso || n.id === hoverNpc || mostrar.nomes) etiqueta(n.nome, x, y - 26, "#0f3d36e0");
+  }
+  // os problemas do verificador: um selo no ponto (erro vermelho, aviso âmbar), com a conta
+  const por = new Map();
+  for (const p of HIST.problemas) if (p.ponto) {
+    const k = p.ponto.join(","); if (!por.has(k)) por.set(k, { ponto: p.ponto, erro: 0, aviso: 0 });
+    por.get(k)[p.nivel === "erro" ? "erro" : "aviso"]++;
+  }
+  for (const g of por.values()) {
+    const [x, y] = telaBloco([Math.floor(g.ponto[0]), Math.floor(g.ponto[1])]);
+    ctx.fillStyle = g.erro ? "#ef4b42" : "#ffb23f"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x + 12, y - 30, 7, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#000"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(String(g.erro + g.aviso), x + 12, y - 26);
+  }
+}
+// o que da história está sob o cursor: {tipo: "npc", id} ou o selo de problema (escolhe o dono dele)
+function historiaEm(sx, sy) {
+  if (!histVisivel()) return null;
+  for (const n of HIST.npcs) {
+    if (!n.ponto) continue;
+    const [x, y] = telaBloco(n.ponto);
+    if (Math.hypot(sx - x, sy - y + 12) < 11) return { tipo: "npc", id: n.id };
+  }
+  for (const p of HIST.problemas) {
+    if (!p.ponto) continue;
+    const [x, y] = telaBloco([Math.floor(p.ponto[0]), Math.floor(p.ponto[1])]);
+    if (Math.hypot(sx - x - 12, sy - y + 30) < 8) return donoProblema(p);
+  }
+  return null;
+}
+function donoProblema(p) {
+  const [tipo, resto] = p.onde.split(":"), id = (resto || "").split(/[ .(]/)[0];
+  if (tipo === "npc" && npcDe(id)) return { tipo: "npc", id };
+  if (tipo === "quest" && questDe(id)) return { tipo: "quest", id };
+  return null;
+}
+function centraPonto(p) {
+  const [x, y] = telaBloco(p); ox += innerWidth / 2 - x; oy += innerHeight / 2 - y;
+}
+function escolheHist(h) {
+  if (!h) return;
+  hSel = h; selId = null;
+  if (h.tipo === "npc") { const n = npcDe(h.id); if (n && n.ponto) centraPonto(n.ponto); }
+  if (h.tipo === "quest") {
+    const q = questDe(h.id), n = q && npcDe(q.oferece), l = q && q.objetivos.find(o => o.lugar);
+    if (n && n.ponto) centraPonto(n.ponto); else if (l) centraPonto([Math.floor(l.lugar.x), Math.floor(l.lugar.z)]);
+  }
+  tudo();
+}
+const probsDe = onde => (HIST?.problemas || []).filter(p => p.onde === onde || /^[ .(]/.test(p.onde.slice(onde.length)) && p.onde.startsWith(onde));
+function htmlProbs(lista) {
+  return lista.map(p => `<div class="prob ${p.nivel === "erro" ? "erro" : "aviso"}">${esc_(p.codigo)} ${esc_(p.mensagem)}</div>`).join("");
+}
+const linkNpc = id => { const n = npcDe(id); return n ? `<a href="#" class="vai-n" data-n="${esc_(id)}">${esc_(n.nome)}</a>` : esc_(id || "—"); };
+const linkQuest = id => { const q = questDe(id); return q ? `<a href="#" class="vai-q" data-q="${esc_(id)}">${esc_(q.titulo)}</a>` : esc_(id); };
+function tpNpc(n) { const w = mundo(n.ponto); return `/tp @s ${w[0] + 0.5} ${n.y} ${w[1] + 0.5} ${n.olhar} 0`; }
+function painelHistoria() {
+  const el = $("#dir");
+  el.hidden = false; painelDe = null;
+  let h = "";
+  if (hSel.tipo === "npc") {
+    const n = npcDe(hSel.id);
+    if (!n) { hSel = null; el.hidden = true; return; }
+    h += `<h3>${esc_(n.nome)}${n.titulo ? ` <span class="meta">· ${esc_(n.titulo)}</span>` : ""}</h3>
+      <div class="meta">npc:${esc_(n.id)} · região ${esc_(n.regiao)}${n.canone ? " · cânone" : ""}${n.aposentado ? " · aposentado" : ""}</div>
+      <div class="historia"><dl>
+      <dt>ocupante</dt><dd>${esc_(n.ocupante || "nenhum")}${n.oficio ? ` (${esc_(n.oficio)})` : ""}</dd>`;
+    if (n.ponto) {
+      const w = mundo(n.ponto);
+      h += `<dt>onde fica</dt><dd>${esc_(n.construcao)}, posto ${esc_(n.posto)}<br>
+        <span class="meta">local ${n.ponto[0]}, ${n.ponto[1]} · mundo ${w[0] + 0.5} ${n.y} ${w[1] + 0.5} · olhar ${n.olhar}°</span></dd>`;
+    } else h += `<dt>onde fica</dt><dd class="aviso">não aparece no jogo: ${esc_(n.sem_lugar)}</dd>`;
+    if (n.visivel_quando.length) h += `<dt>aparece quando</dt><dd>${n.visivel_quando.map(esc_).join("; ")}</dd>`;
+    h += `<dt>quests (${n.quests.length})</dt><dd>${n.quests.length ? n.quests.map(q => `${linkQuest(q.id)} <span class="meta">(${esc_(q.papel)})</span>`).join("<br>") : `<span class="meta">nenhuma ainda</span>`}</dd>`;
+    h += `</dl></div>${htmlProbs(probsDe("npc:" + n.id))}`;
+    h += `<div class="meta">a fala e a identidade estão em historia/${esc_(n.regiao)}/npcs/${esc_(n.id)}.yaml; o lugar vem do ocupante e do posto da construção</div>`;
+    h += `<div class="grupo">${n.ponto ? `<button id="h-tp">copiar /tp</button><button id="h-centra">centralizar</button>` : ""}</div>`;
+    el.innerHTML = h;
+    const tp = $("#h-tp"); if (tp) tp.onclick = () => copiaTexto(tpNpc(n));
+    const ce = $("#h-centra"); if (ce) ce.onclick = () => { centraPonto(n.ponto); pinta(); };
+  } else {
+    const q = questDe(hSel.id);
+    if (!q) { hSel = null; el.hidden = true; return; }
+    const a = arcoDe(q.arco);
+    h += `<h3>${esc_(q.titulo)}</h3>
+      <div class="meta">quest:${esc_(q.id)} · ${esc_(q.tipo)} · arco ${esc_(a ? a.titulo : q.arco)}${q.canone ? " · cânone" : ""}${q.aposentada ? " · aposentada" : ""}</div>
+      <div class="historia"><dl>
+      <dt>oferece</dt><dd>${linkNpc(q.oferece)}${q.entrega && q.entrega !== q.oferece ? ` · entrega a ${linkNpc(q.entrega)}` : ""}</dd>
+      ${q.requer.length ? `<dt>exige</dt><dd>${q.requer.map(esc_).join("; ")}</dd>` : ""}
+      <dt>objetivos</dt><dd>${q.objetivos.map((o, i) => `<div class="obj">${i + 1}. ${esc_(o.texto)}${o.lugar ? ` <span class="meta">em ${esc_(o.lugar.nome)} (${esc_(o.lugar.ref)})</span>` : ""}${o.npc ? ` <span class="meta">· ${linkNpc(o.npc)}</span>` : ""}</div>`).join("")}</dd>
+      ${q.produz.length ? `<dt>produz</dt><dd>${q.produz.map(m => "marco " + esc_(m)).join(", ")}</dd>` : ""}
+      ${a && a.premissa ? `<dt>o arco</dt><dd>${esc_(a.premissa)}</dd>` : ""}
+      </dl></div>${htmlProbs(probsDe("quest:" + q.id))}`;
+    el.innerHTML = h;
+  }
+  document.querySelectorAll("#dir .vai-n").forEach(x => x.onclick = ev => { ev.preventDefault(); escolheHist({ tipo: "npc", id: x.dataset.n }); });
+  document.querySelectorAll("#dir .vai-q").forEach(x => x.onclick = ev => { ev.preventDefault(); escolheHist({ tipo: "quest", id: x.dataset.q }); });
+}
+async function copiaTexto(t) {
+  try { await navigator.clipboard.writeText(t); return status("copiado: " + t); } catch (e) { /* abaixo */ }
+  const ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta);
+  ta.select(); const ok = document.execCommand("copy"); ta.remove();
+  status(ok ? "copiado: " + t : "não deu para copiar: " + t, !ok);
+}
+function listaHistoria() {
+  const el = $("#hist");
+  if (!el) return;
+  el.hidden = !HIST;
+  if (!HIST) return;
+  const sel = (t, id) => hSel && hSel.tipo === t && hSel.id === id ? "sel" : "";
+  let h = `<h4>NPCs (${HIST.npcs.length})</h4>`;
+  for (const n of HIST.npcs) h += `<div class="item ${n.ponto ? "" : "sem"} ${sel("npc", n.id)}" data-t="npc" data-id="${esc_(n.id)}"
+      title="${esc_(n.sem_lugar || (n.construcao + ", " + n.posto))}"><span class="cor" style="background:${COR_NPC}"></span>${esc_(n.nome)}
+      <span class="meta">${esc_(n.oficio || n.titulo || "")}${n.ponto ? "" : " · sem lugar"}</span></div>`;
+  for (const a of HIST.arcos) {
+    h += `<h4><span style="color:${corArco(a.id)}">■</span> ${esc_(a.titulo)}</h4>`;
+    for (const qid of a.quests) { const q = questDe(qid); if (q) h += `<div class="item quest ${sel("quest", q.id)}" data-t="quest" data-id="${esc_(q.id)}">${esc_(q.titulo)}</div>`; }
+  }
+  if (!HIST.quests.length) h += `<div class="dica">nenhuma quest nesta vitrine ainda (Q4: /quest)</div>`;
+  const ganchos = marcas.filter(m => m.tipo === "gancho" && m.estado !== "descartada");
+  if (ganchos.length) {
+    h += `<h4>ganchos (${ganchos.length})</h4>`;
+    for (const g of ganchos) h += `<div class="item" data-t="gancho" data-id="${esc_(g.id)}"><span class="cor" style="background:${COR.gancho}"></span>${esc_(g.id)}: ${esc_(curto(g.texto, 22) || "sem texto")}</div>`;
+  }
+  const er = HIST.problemas.filter(p => p.nivel === "erro").length, av = HIST.problemas.length - er;
+  h += `<h4>verificador: ${er} erro(s), ${av} aviso(s)</h4>`;
+  HIST.problemas.forEach((p, i) => { h += `<div class="prob ${p.nivel === "erro" ? "erro" : "aviso"}" data-p="${i}">${esc_(p.codigo)} ${esc_(p.onde)}: ${esc_(curto(p.mensagem, 80))}</div>`; });
+  $("#hist-lista").innerHTML = h;
+  document.querySelectorAll("#hist .item").forEach(x => x.onclick = () => {
+    if (x.dataset.t === "gancho") { selId = x.dataset.id; hSel = null; const m = acha(selId); if (m) centra(m); return tudo(); }
+    escolheHist({ tipo: x.dataset.t, id: x.dataset.id });
+  });
+  document.querySelectorAll("#hist .prob").forEach(x => x.onclick = () => escolheHist(donoProblema(HIST.problemas[+x.dataset.p])));
+}
+async function vigiaHistoria() {
+  try {
+    const r = await fetch("api/historia"), j = await r.json();
+    if (!r.ok) { status("história: " + (j.erros || []).join("; "), true); return; }
+    if (!HIST || j.versao !== HIST.versao) {
+      HIST = j;
+      if (hSel && !(hSel.tipo === "npc" ? npcDe(hSel.id) : questDe(hSel.id))) hSel = null;
+      tudo();
+    }
+  } catch (e) { /* sem servidor: o vigia das marcas já avisa */ }
+}
+
 // ------------------------------------------------------------------ eventos
 
 function trocaVista() {
@@ -749,7 +994,7 @@ cv.onmousedown = e => {
   if (e.button === 0 && ferr === "sel") {
     // alfinete e construção arrastam direto; área e linha só depois de selecionadas
     const sob = marcaEm(e.clientX, e.clientY);
-    if (sob && sob !== s && (sob.tipo === "alfinete" || sob.tipo === "posicao")) { s = sob; selId = sob.id; tudo(); }
+    if (sob && sob !== s && (sob.tipo === "alfinete" || sob.tipo === "posicao" || sob.tipo === "gancho")) { s = sob; selId = sob.id; hSel = null; tudo(); }
   }
   if (e.button === 0 && ferr === "sel" && s) {
     const i = verticeEm(s, e.clientX, e.clientY);
@@ -775,7 +1020,8 @@ onmousemove = e => {
   }
   if (ferr === "sel" && !press?.arrastando && e.target === cv) {
     const h = marcaEm(e.clientX, e.clientY); const id = h ? h.id : null;
-    if (id !== hoverId) { hoverId = id; cv.style.cursor = id ? "pointer" : ""; }
+    const hn = historiaEm(e.clientX, e.clientY), nid = hn && hn.tipo === "npc" ? hn.id : null;
+    if (id !== hoverId || nid !== hoverNpc) { hoverId = id; hoverNpc = nid; cv.style.cursor = id || hn ? "pointer" : ""; }
   } else if (hoverId) hoverId = null;
   const b = mouse.bloco;
   if (b && EST) { const w = mundo(b); $("#cursor").textContent = `local ${b[0]}, ${b[1]} · mundo ${w[0]} ${topo(b[0], b[1]) + 1} ${w[1]}`; }
@@ -810,7 +1056,7 @@ onkeydown = e => {
   if (k === "t") return copiaTp(mouse.bloco);
   if (k === "f") return trocaFoco();
   if (k === "h") return trocaMarcas();
-  if (k === "escape") { if (rascunho) rascunho = null; else if (ferr !== "sel") usa("sel"); else selId = null; return tudo(); }
+  if (k === "escape") { if (rascunho) rascunho = null; else if (ferr !== "sel") usa("sel"); else { selId = null; hSel = null; } return tudo(); }
   if (k === "enter") return fechaRascunho();
   if (k === "backspace" && rascunho) { rascunho.pontos.pop(); return pinta(); }
   if (k === "delete" || k === "backspace") return apaga();
@@ -819,7 +1065,7 @@ onkeydown = e => {
     const s = selId && acha(selId); if (s && s.tipo === "posicao") muda(() => { s.rotacao = ((s.rotacao || 0) + 90) % 360; });
     return;
   }
-  const f = { v: "sel", a: "area", l: "linha", p: "alfinete", c: "construcao", o: "lote" }[k];
+  const f = { v: "sel", a: "area", l: "linha", p: "alfinete", c: "construcao", o: "lote", g: "gancho" }[k];
   if (f) usa(f);
 };
 onresize = tamanho;
@@ -880,5 +1126,6 @@ $("#cons").onchange = () => { planta($("#cons").value); pinta(); };
     $("#antes").hidden = !EST.antes;
     status(`${marcas.length} marca(s)`);
     setInterval(vigia, 2500);
+    vigiaHistoria(); setInterval(vigiaHistoria, 5000);
   } catch (e) { status("erro ao abrir: " + e.message, true); }
 })();

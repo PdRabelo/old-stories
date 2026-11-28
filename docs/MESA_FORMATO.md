@@ -9,6 +9,7 @@
 ```
 python -m mesa validar      # checa a vitrine (erros param; avisos não)
 python -m mesa resumo       # lugares -> construções -> ocupantes
+python -m mesa postos       # onde os NPCs ficam nas obras do último construir (postos.json)
 python -m mesa mundo        # save da vitrine, posição no mundo, bancada
 python -m mesa --vitrine <id> validar
 ```
@@ -93,11 +94,15 @@ As construções e os ocupantes do lugar **não** são listados aqui: eles apont
 | `nome` | `null` no piloto; entra na ficha do E5 |
 | `oficio` | obrigatório |
 | `mora_em`, `trabalha_em` | `construcao:<id>` ou `lugar:<id>` |
-| `quests` | ids de quest do mod, quando existirem |
+| `posto` | opcional: o posto da construção de trabalho onde o NPC fica (padrão: o primeiro; ver abaixo) |
+| `quests` | (antigo; as quests do NPC agora saem da história e aparecem na camada História da página) |
 | `ligacoes` | ver abaixo |
 
-Por enquanto é só referência; o NPC de verdade (`data/oldstories/oldstories/npc/*.json`) vem em outra etapa
-e vai apontar para o `id` do ocupante.
+O NPC de verdade mora na história (`historia/<regiao>/npcs/<id>.yaml`, campo `ocupante: <vitrine>/<id>`,
+[`HISTORIA_MODELO.md`](HISTORIA_MODELO.md) seção 9): a história diz quem ele é, o ocupante diz onde mora e
+trabalha. A posição no jogo é o **posto** da construção: `o.posto(nome, x, y, z, olhar)` no programa da obra,
+ou, sem isso, a porta principal (dois blocos para dentro) ou o meio. `python -m mesa postos` grava os postos das
+construções que estão no jogo em `postos.json` (o `mesa construir` já faz isso no fim).
 
 ## Ligações (em lugar, construção e ocupante)
 

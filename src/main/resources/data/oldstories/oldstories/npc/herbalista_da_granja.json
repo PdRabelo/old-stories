@@ -1,0 +1,14 @@
+{
+  "name": "Herbalista",
+  "title": "Granja das Ervas",
+  "texture": "minecraft:textures/entity/player/wide/noor.png",
+  "dialogue": "oldstories:herbalista_da_granja",
+  "occupant": "campina/herbalista_da_granja",
+  "position": {
+    "x": -624.5,
+    "y": 74,
+    "z": -37.5,
+    "yaw": 90,
+    "dimension": "minecraft:overworld"
+  }
+}

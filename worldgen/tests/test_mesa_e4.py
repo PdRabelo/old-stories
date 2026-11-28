@@ -86,8 +86,12 @@ def test_api(url, vitrine):
     st, corpo = _req(url + "/api/marcas", "PUT", {"base": v1, "marcas": [{**ALF, "tipo": "x"}]})
     assert st == 400 and json.loads(corpo)["erros"]
     assert ler_marcas(vitrine / "marcas.json")["versao"] == v1
-    # o arquivo segue válido para o resto do projeto
-    assert carregar(vitrine).erros == []
+    # o arquivo segue válido (a checagem cruzada com os lugares acusa o lote u0012 que o teste tirou: é esperado)
+    assert erros_marcas(carregar(vitrine), ler_marcas(vitrine / "marcas.json")["marcas"]) == []
+    # a camada História (Q3)
+    st, corpo = _req(url + "/api/historia")
+    hist = json.loads(corpo)
+    assert st == 200 and any(n["id"] == "taverneiro" for n in hist["npcs"]) and hist["versao"]
 
 
 def test_planta_e_arquivos(url):

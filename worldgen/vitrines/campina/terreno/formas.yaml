@@ -74,18 +74,78 @@ itens:
     topo: 156
     borda: penhasco
 
-  - id: colina_do_sul
-    pincel: colina
-    pontos: [[1450, 1500]]
-    raio: 230
-    altura: 38
-    degraus: 5
+  # Prova de conceito do /relevo (2026-11-28): o vulcão no lugar da colina do sul. Borda da cratera em y 250,
+  # lagoa de lava no fundo, sulcos descendo a encosta, degraus de rocha na saia e um cone parasita a sudoeste.
+  - id: vulcao_do_sul
+    pincel: vulcao
+    pontos: [[1400, 1470]]
+    raio: 300
+    pe: 80
+    topo: 250
+    cratera: 48
+    profundidade: 40
+    sulcos: 0.8
+    degraus: 7
+    cones: [[1215, 1610, 55, 34]]
 
-  - id: colina_norte
-    pincel: colina
-    pontos: [[860, 430]]
-    raio: 160
-    altura: 18
+  # Prova de conceito do /relevo (2026-11-28): o maciço nevado da gaveta. Um paredão de ~80 blocos virado
+  # para o sul, picos nevados em cima e, na base, a gaveta: uma fenda larga e funda escavada no pé do paredão
+  # (as câmaras abaixo). Na frente, três patamares descem até a campina; as cachoeiras caem do alto do paredão
+  # na frente da gaveta e o afluente desce os patamares.
+  - id: paredao_da_gaveta
+    pincel: planalto
+    pontos: [[600, 70], [1120, 60], [1110, 200], [1040, 238], [860, 248], [700, 240], [610, 200]]
+    topo: 200
+    borda: penhasco
+    largura_borda: 3
+    patamar: false         # paredão de um lance só
+
+  - id: picos_da_gaveta
+    pincel: serra
+    pontos: [[560, 150], [700, 140], [860, 165], [1000, 140], [1160, 160]]
+    largura: 110
+    altura: 85
+
+  - id: patamar_da_gaveta
+    pincel: planalto
+    pontos: [[690, 230], [1030, 225], [1050, 300], [960, 335], [790, 340], [680, 300]]
+    topo: 119
+    borda: penhasco
+    largura_borda: 3
+
+  - id: patamar_do_meio
+    pincel: planalto
+    pontos: [[650, 290], [1080, 285], [1100, 360], [1000, 400], [760, 405], [640, 360]]
+    topo: 104
+    borda: penhasco
+    largura_borda: 3
+
+  - id: patamar_de_baixo
+    pincel: planalto
+    pontos: [[620, 350], [1120, 340], [1140, 420], [1010, 465], [750, 470], [610, 420]]
+    topo: 90
+    borda: penhasco
+    largura_borda: 3
+
+  # A gaveta: três câmaras emendadas no pé do paredão (a do meio grande, duas laterais menores e mais baixas).
+  - id: gaveta
+    pincel: camara
+    centro: [860, 250]
+    piso: 118
+    raio: [110, 36, 62]
+    elevar: 6
+  - id: gaveta_oeste
+    pincel: camara
+    centro: [760, 246]
+    piso: 118
+    raio: [55, 24, 44]
+    elevar: 4
+  - id: gaveta_leste
+    pincel: camara
+    centro: [965, 244]
+    piso: 118
+    raio: [60, 28, 48]
+    elevar: 4
 
   - id: coxilha_do_leste
     pincel: colina

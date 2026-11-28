@@ -1,0 +1,13 @@
+{
+  "start": "saudacao",
+  "nodes": {
+    "saudacao": {
+      "text": "O rio anda generoso hoje, %player%.",
+      "options": [
+        {
+          "text": "Bom saber."
+        }
+      ]
+    }
+  }
+}

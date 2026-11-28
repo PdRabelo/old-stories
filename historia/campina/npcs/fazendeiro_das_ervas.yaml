@@ -1,0 +1,10 @@
+# Rascunho do Q3 (2026-11-28): nome, aparência e falas de verdade vêm da ficha do E5 ou do /quest (Q4).
+nome: Fazendeiro
+titulo: Granja das Ervas
+aparencia: minecraft:textures/entity/player/wide/steve.png   # provisória (pele vanilla)
+ocupante: campina/fazendeiro_das_ervas   # trabalha no celeiro_da_granja: a porta do celeiro
+inicio: saudacao
+nos:
+  saudacao:
+    fala: "Cuidado com os degraus da plantação, %player%. O muro caiu em mais de um lugar."
+    resposta: "Vou olhar onde piso."

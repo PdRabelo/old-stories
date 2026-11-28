@@ -78,6 +78,8 @@ def mundo(t: Terreno, veg=None) -> World:
     for lk in t.agua.itens:
         items.lakes.append(Lake(id=lk.id, level=lk.level, depth=lk.depth, bed=lk.bed,
                                 polygon=[(round(x + ox, 2), round(z + oz, 2)) for x, z in lk.polygon]))
+    from .vaos import camaras
+    items.chambers += camaras(v, mundo=True)
     b = cfg_v.get("mundo", {}).get("bancada")
     if b:
         items.pads.append(Pad(id="bancada", box=(b["x"], b["z"], b["x"] + b["tamanho"] - 1, b["z"] + b["tamanho"] - 1),

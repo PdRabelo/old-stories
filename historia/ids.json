@@ -8,8 +8,12 @@
  "npcs": [
   "arcane_master",
   "earth_spirit",
+  "fazendeiro_das_ervas",
   "guard_captain",
+  "herbalista_da_granja",
   "merchant",
+  "pescador",
+  "taverneiro",
   "water_spirit"
  ]
 }

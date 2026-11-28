@@ -14,6 +14,9 @@ Serve:
 - GET  /api/construir     o relatório do último `mesa construir` (out/terreno/construir.json)
 - POST /api/lote/<id>/ficha  faz a ficha do lugar do lote (E4b) a partir do lugar guardado; devolve a página
 - /lotes/<id>/...         a ficha e a folha do lote (out/lotes)
+- GET  /api/historia      a camada História (Q3, HISTORIA_MODELO.md seção 9): NPCs no posto, quests, arcos e os
+                          problemas do verificador com o ponto do mapa (historia/mapa.py); refeita quando algum
+                          arquivo da história, dos ocupantes, das marcas ou do postos.json muda
 
 O marcas.json é o canal com a IA: a página grava o que o usuário marca, a IA lê e escreve propostas (autor "ia")
 no mesmo arquivo, e a página percebe a mudança sozinha (pergunta a versão a cada poucos segundos).
@@ -88,6 +91,7 @@ class Mesa:
         self._lugar = None                              # (mtime do meta.json, lugar guardado)
         self.trava = threading.Lock()
         self._plantas: dict[str, tuple[float, dict]] = {}
+        self._historia: tuple[tuple, dict] | None = None   # (assinatura dos arquivos, mapa)
 
     def estado(self) -> dict:
         v = carregar(self.vitrine)
@@ -157,6 +161,28 @@ class Mesa:
         r = fazer(v, lote, lugar, self.regiao, self.lotes / lote_id)
         return 200, {"pagina": f"lotes/{lote_id}/ficha.html?t={int(mt)}", "imagens": [p.name for p in r["imagens"]]}
 
+    def historia(self) -> dict:
+        """A camada História da página. Fica guardada até mudar um arquivo de que ela depende."""
+        repo = PAGINA.parents[2]
+        raiz = repo / "historia"
+        arqs = [p for p in raiz.rglob("*") if p.is_file()] if raiz.is_dir() else []
+        arqs += [p for p in (self.vitrine / "ocupantes").glob("*.yaml")]
+        arqs += [p for p in (self.vitrine / "lugares").glob("*.yaml")]
+        arqs += [self.marcas, self.vitrine / "postos.json"]
+        ass = tuple(sorted((str(p), p.stat().st_mtime) for p in arqs if p.exists()))
+        if self._historia and self._historia[0] == ass:
+            return self._historia[1]
+        from historia.carregar import carregar as carregar_historia
+        from historia.catalogo import carregar_catalogo
+        from historia.mapa import mapa
+        from historia.verificar import verificar
+        h = carregar_historia(raiz)
+        cat = carregar_catalogo(repo)
+        m = mapa(h, cat, verificar(h, cat), self.vitrine.name)
+        m["versao"] = hashlib.sha1(repr(ass).encode()).hexdigest()[:12]
+        self._historia = (ass, m)
+        return m
+
     def planta(self, cid: str) -> dict | None:
         arq = self.vitrine / "construcoes" / f"{cid}.py"
         if not arq.exists():
@@ -222,6 +248,8 @@ def _handler(mesa: Mesa):
                     return self._json(200, mesa.estado())
                 if caminho == "/api/marcas":
                     return self._json(200, ler_marcas(mesa.marcas))
+                if caminho == "/api/historia":
+                    return self._json(200, mesa.historia())
                 if caminho.startswith("/api/planta/"):
                     p = mesa.planta(caminho.rsplit("/", 1)[1])
                     return self._json(200, p) if p else self._json(404, {"erros": ["sem planta"]})

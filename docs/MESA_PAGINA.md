@@ -41,6 +41,7 @@ Também pelo painel de navegador do app (configuração `mesa` em `.claude/launc
 | `L` | linha | igual, sem fechar |
 | `P` | alfinete | clique e escreva o que vai ali |
 | `C` | construção | escolha uma construção com `<id>.py`; a planta dela (as colunas que ocupa) segue o cursor; `R` gira; clique põe |
+| `G` | gancho (Q3) | clique e escreva "uma quest aqui, sobre isto"; entrada para o `/quest` e lugar de objetivo (`marca:<id>`) |
 | `O` | lote (E4b) | rabisque a área e escreva o programa; o que cair dentro vira parte; painel com etapa, partes, ficha do lugar e folha ([`MESA_LOTE.md`](MESA_LOTE.md), seção 7) |
 
 - O rodapé mostra onde o mouse está (local e mundo, com o y de pé). `T` ou o botão "copiar /tp" copia o
@@ -49,6 +50,9 @@ Também pelo painel de navegador do app (configuração `mesa` em `.claude/launc
 - Alfinete e construção arrastam direto. Área e linha: selecione e arraste um ponto ou a marca inteira.
 - `Del` apaga; `Ctrl+Z` desfaz e `Ctrl+Y` refaz (o desfazer zera quando chega uma mudança de fora).
 - Camadas: minhas marcas, propostas da IA (tracejadas, alfinete azul), descartadas, nomes do terreno.
+- Camada **história** (Q3, [`HISTORIA_MODELO.md`](HISTORIA_MODELO.md) seções 9 e 12): os NPCs no posto da
+  construção do ocupante, os arcos como linhas, a quest escolhida acende os lugares dos objetivos, e os problemas
+  do verificador como selos no mapa. Só leitura: a história se escreve em `historia/`.
 - A construção posta mostra a ficha: função, estado, nota, assinatura, singular e quem mora ou trabalha nela.
 - A seta que sai da construção aponta para a porta (o sul na rotação 0).
 

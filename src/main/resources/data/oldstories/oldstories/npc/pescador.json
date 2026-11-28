@@ -1,0 +1,14 @@
+{
+  "name": "Pescador",
+  "title": "Casa da Palafita",
+  "texture": "minecraft:textures/entity/player/wide/kai.png",
+  "dialogue": "oldstories:pescador",
+  "occupant": "campina/pescador",
+  "position": {
+    "x": -476.5,
+    "y": 72,
+    "z": 111.5,
+    "yaw": 0,
+    "dimension": "minecraft:overworld"
+  }
+}

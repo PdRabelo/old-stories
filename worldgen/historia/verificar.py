@@ -1,4 +1,4 @@
-"""O verificador da história: H00-H17 (docs/HISTORIA_MODELO.md seção 6).
+"""O verificador da história: H00-H18 (docs/HISTORIA_MODELO.md seção 6).
 
 Erro = quebra a história ou o save; aviso = gosto ou suspeita. `verificar()` devolve a lista de problemas; o
 compilador só escreve com zero erros.
@@ -719,6 +719,36 @@ class _V:
                                        f"quando: [nao: marco X] e efeitos: [marco X]")
 
 
+    # ----- H18
+
+    def h18(self):
+        """O NPC na mesa (Q3): a posição de quem tem ocupante vem do posto da construção (postos.json)."""
+        donos: dict[str, str] = {}
+        for n in sorted(self.h.npcs.values(), key=lambda n: n.id):
+            if n.aposentado:
+                continue
+            onde = f"npc:{n.id}"
+            vit = (self.h.regioes.get(n.regiao) or {}).get("vitrine")
+            if n.ocupante:
+                if n.posicao:
+                    self.erro("H18", onde, "tem 'ocupante' e 'posicao': a posição vem da mesa (o posto da "
+                                           "construção); tire a 'posicao'")
+                if n.ocupante in donos:
+                    self.erro("H18", onde, f"o ocupante {n.ocupante} já é do NPC {donos[n.ocupante]}")
+                donos.setdefault(n.ocupante, n.id)
+                if n.ocupante.split("/", 1)[0] != vit:
+                    self.erro("H18", onde, f"o ocupante {n.ocupante} é de outra vitrine; a região {n.regiao} usa "
+                                           f"a vitrine {vit}")
+                    continue
+                if n.ocupante in self.cat.ocupantes:
+                    pos, motivo = self.cat.lugar_do_ocupante(n.ocupante)
+                    if pos is None:
+                        self.aviso("H18", onde, f"ainda não aparece no jogo: {motivo}")
+            elif vit and not n.posicao:
+                self.aviso("H18", onde, "sem ocupante na mesa: não aparece sozinho no jogo (ligue a um ocupante "
+                                        f"de vitrines/{vit}/ocupantes)")
+
+
 def verificar(h: Historia, cat: Catalogo, roteiros=True) -> list[Problema]:
     v = _V(h, cat)
     v.h01()
@@ -733,6 +763,7 @@ def verificar(h: Historia, cat: Catalogo, roteiros=True) -> list[Problema]:
     v.h14()
     v.h15()
     v.h17()
+    v.h18()
     if roteiros and h.roteiros and not any(p.severidade == ERRO for p in v.p):
         from .gerar import compilar
         from .motor import Dados

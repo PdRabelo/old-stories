@@ -26,7 +26,7 @@ ESTADOS_LUGAR = {"ideia", "ficha", "aprovada", "construida"}
 ESTADOS_CONSTRUCAO = {"ideia", "ficha", "silhueta", "modulos", "interior", "desgaste", "revisao",
                       "aprovada", "no_jogo"}
 GERADORES = {"arquivo", "variante"}
-TIPOS_MARCA = {"area", "linha", "alfinete", "posicao"}
+TIPOS_MARCA = {"area", "linha", "alfinete", "posicao", "gancho"}   # gancho: "uma quest aqui, sobre isto" (Q3)
 AUTORES = {"usuario", "ia"}
 ESTADOS_MARCA = {"proposta", "aceita", "feita", "descartada"}
 CLASSES_MARCA = {         # em ordem: a primeira é a que a página oferece primeiro
@@ -333,7 +333,7 @@ def erros_marcas(v: Vitrine, marcas: list) -> list[str]:
         _enum(v, onde, "autor", m.get("autor"), AUTORES)
         _enum(v, onde, "estado", m.get("estado"), ESTADOS_MARCA)
         pts = m.get("pontos") or []
-        minimo = {"area": 3, "linha": 2, "alfinete": 1, "posicao": 1}.get(m.get("tipo"), 1)
+        minimo = {"area": 3, "linha": 2, "alfinete": 1, "posicao": 1, "gancho": 1}.get(m.get("tipo"), 1)
         if len(pts) < minimo:
             v.erros.append(f"{onde}: '{m.get('tipo')}' precisa de pelo menos {minimo} ponto(s)")
         for p in pts:
@@ -363,6 +363,8 @@ def erros_marcas(v: Vitrine, marcas: list) -> list[str]:
         if cx is not None and not (isinstance(cx, list) and len(cx) == 4 and all(isinstance(c, (int, float)) for c in cx)
                                    and cx[0] <= cx[2] and cx[1] <= cx[3]):
             v.erros.append(f"{onde}: caixa {cx!r} (esperado [x0, z0, x1, z1] relativos à origem)")
+        if m.get("tipo") == "gancho" and len(pts) > 1:
+            v.erros.append(f"{onde}: gancho tem um ponto só")
         if m.get("tipo") == "posicao":
             _ref(v, onde, m.get("alvo"), ("construcao", "lugar"))
             if m.get("rotacao", 0) not in (0, 90, 180, 270):

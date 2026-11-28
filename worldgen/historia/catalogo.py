@@ -23,6 +23,7 @@ class Catalogo:
     lugares: dict = field(default_factory=dict)      # vitrine -> {lugar:<id> | marca:<id>: dict}
     ocupantes: dict = field(default_factory=dict)    # "<vitrine>/<id>" -> dict
     origens: dict = field(default_factory=dict)      # vitrine -> (x, z) do canto noroeste no mundo
+    postos: dict = field(default_factory=dict)       # vitrine -> {construcao: {pos, rot, y0, postos}} (postos.json)
 
     def fonte(self, item, onde):
         self.fontes_de_item.setdefault(item, []).append(onde)
@@ -46,7 +47,40 @@ class Catalogo:
         cx = sum(p[0] for p in pts) / len(pts)
         cz = sum(p[1] for p in pts) / len(pts)
         raio = max(8.0, max(((p[0] - cx) ** 2 + (p[1] - cz) ** 2) ** 0.5 for p in pts)) if len(pts) > 1 else 8.0
-        return {"x": ox + cx, "z": oz + cz, "radius": round(raio, 1), "label": str(d.get("nome") or ref)}
+        nome = d.get("nome") or (d.get("texto") or "").split(".")[0][:40] or str(d.get("classe") or "").replace("_", " ")
+        return {"x": ox + cx, "z": oz + cz, "radius": round(raio, 1), "label": str(nome or ref)}
+
+    def lugar_do_ocupante(self, ref: str) -> tuple[dict | None, str]:
+        """Onde o NPC do ocupante `<vitrine>/<id>` fica no mundo: (posição, "") ou (None, por quê).
+
+        A posição é o posto da construção onde ele trabalha (ou mora, se não trabalha em construção), do
+        postos.json da vitrine (o último `mesa construir`). O ocupante escolhe o posto com `posto: <nome>`; sem
+        isso, vale o primeiro."""
+        oc = self.ocupantes.get(ref)
+        if oc is None:
+            return None, f"o ocupante {ref} não existe"
+        vit = ref.split("/", 1)[0]
+        cid = None
+        for campo in ("trabalha_em", "mora_em"):
+            alvo = str(oc.get(campo) or "")
+            if alvo.startswith("construcao:"):
+                cid = alvo.split(":", 1)[1]
+                break
+        if cid is None:
+            return None, f"o ocupante {ref} não trabalha nem mora numa construção"
+        c = self.postos.get(vit, {}).get(cid)
+        if c is None:
+            return None, (f"a construção {cid} (de {ref}) ainda não está no jogo: falta pôr na mesa e rodar "
+                          f"'python -m mesa construir'")
+        postos = c.get("postos") or []
+        if not postos:
+            return None, f"a construção {cid} não tem posto (nem o.posto, nem porta, nem chão andável)"
+        nome = oc.get("posto")
+        p = next((x for x in postos if x["nome"] == nome), None) if nome else postos[0]
+        if p is None:
+            return None, f"{ref}: a construção {cid} não tem o posto '{nome}' (tem: {', '.join(x['nome'] for x in postos)})"
+        return {"x": p["x"], "y": p["y"], "z": p["z"], "olhar": p["olhar"], "dimensao": "minecraft:overworld",
+                "construcao": cid, "posto": p["nome"], "local": p["local"]}, ""
 
     def item_existe(self, item: str) -> bool:
         ns = item.split(":", 1)[0]
@@ -121,6 +155,9 @@ def carregar_catalogo(repo: Path) -> Catalogo:
             if vy.exists():
                 o = (yaml.safe_load(vy.read_text(encoding="utf-8")) or {}).get("origem_mundo") or {}
                 c.origens[vd.name] = (float(o.get("x", 0)), float(o.get("z", 0)))
+            pp = vd / "postos.json"
+            if pp.exists():
+                c.postos[vd.name] = _json(pp).get("construcoes") or {}
             for p in sorted((vd / "ocupantes").glob("*.yaml")):
                 c.ocupantes[f"{vd.name}/{p.stem}"] = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     return c

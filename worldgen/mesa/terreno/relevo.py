@@ -18,7 +18,7 @@ from osw.core.seeds import seed as _seed
 from .campo import Grade, blur, dist_linha, dist_poligono, fbm, suave
 
 PINCEIS = ("base", "colina", "vale", "planalto", "serra", "mar", "suavizar", "rugosidade", "agulhas", "desfiladeiro",
-           "nivelar", "deslocar", "estrada")
+           "vulcao", "nivelar", "deslocar", "estrada")
 
 
 @dataclass
@@ -207,7 +207,7 @@ def planalto(h, g, item, ctx):
     e = dist_poligono(sub, p, alcance)
     e = e + 12.0 * fbm(X, Z, s, 90, 3) + 3.0 * fbm(X, Z, s + 1, 22, 2)
     if penhasco:
-        if alt > 18:
+        if alt > 18 and item.get("patamar", True):
             # dois degraus: o de baixo um pouco para fora, o de cima para dentro (patamar de 6-14 blocos)
             meio = 0.45 + 0.1 * fbm(X, Z, s + 2, 120, 2)
             recuo = 10.0 + 5.0 * fbm(X, Z, s + 3, 60, 2)
@@ -251,6 +251,89 @@ def serra(h, g, item, ctx):
     crista = ridged(X, Z, s, 170, 4)
     picos = 0.55 + 0.45 * crista + 0.12 * fbm(X, Z, s + 1, 60, 3)
     h += alt * corpo * picos
+    return h
+
+
+def _ruido_angular(ang, d, s, escala, comp, radial=0.18):
+    """Ruído ridged em coordenadas polares (ângulo em blocos de arco a `escala`, raio esticado por `radial`): os
+    traços correm no sentido do raio (sulcos que descem a encosta). Sem costura em ang = 0 / 2pi."""
+    a = np.mod(ang, 2 * np.pi)
+    w = a / (2 * np.pi)
+    u1 = a * escala
+    u2 = (a + 2 * np.pi) * escala
+    v = d * radial
+    return (1 - w) * ridged(u2, v, s, comp, 3) + w * ridged(u1, v, s, comp, 3)
+
+
+def vulcao(h, g, item, ctx):
+    """Vulcão: cone côncavo (íngreme em cima, saia larga embaixo) até a borda da cratera em `topo` (y absoluto),
+    cratera de `cratera` blocos de raio e `profundidade` com fundo plano (a lagoa de lava), sulcos radiais
+    descendo a encosta (`sulcos`, 0..1), degraus de rocha na saia (`degraus` blocos de altura cada, 0 = sem) e
+    cones parasitas (`cones`: [[x, z, raio, altura]]). Soma por máximo suave: a saia emenda no chão em volta."""
+    p = _pontos(item)
+    cx, cz = float(p[0, 0]), float(p[0, 1])
+    R = float(item.get("raio", 300))
+    rc = float(item.get("cratera", 40))
+    prof = float(item.get("profundidade", 35))
+    topo = float(item["topo"])
+    s = ctx.semente(item)
+    alc = R * 1.3
+    sl = g.janela(cx - alc, cz - alc, cx + alc, cz + alc)
+    if sl is None:
+        return h
+    X, Z = g.malha(sl)
+    hw = h[sl]
+    dx, dz = X - cx, Z - cz
+    d = np.hypot(dx, dz)
+    ang = np.arctan2(dz, dx)
+    pe = float(item.get("pe", np.median(hw)))
+    H = topo - pe
+    # contorno irregular e borda da cratera ondulando
+    Rv = R * (1.0 + 0.28 * fbm(X, Z, s, R * 1.1, 2) + 0.08 * fbm(X, Z, s + 9, R * 0.3, 2))
+    rcv = rc * (1.0 + 0.12 * fbm(X, Z, s + 1, rc * 1.5, 2))
+    t = np.clip((d - rcv) / np.maximum(Rv - rcv, 1.0), 0, 1)
+    cone = (1 - t) ** float(item.get("curva", 1.8))
+    v = pe + H * cone + 3.0 * fbm(X, Z, s + 2, 40, 3) * (1 - t)
+    # ombros: calombos largos na encosta (o cone deixa de ser de trânsito)
+    v = v + H * 0.09 * fbm(X, Z, s + 7, R * 0.35, 3) * np.sin(np.pi * t)
+    # degraus de rocha na saia (só no terço de baixo para o meio)
+    dg = float(item.get("degraus", 0))
+    if dg > 0:
+        q = (v - pe) / dg + 0.45 * fbm(X, Z, s + 3, 50, 2)
+        k = np.floor(q)
+        f = q - k
+        deg = pe + (k + suave((f - 0.62) / 0.38)) * dg
+        zona = suave((t - 0.3) / 0.15) * (1 - suave((t - 0.92) / 0.08))
+        zona = zona * suave((fbm(X, Z, s + 6, R * 0.45, 2) + 0.05) / 0.25)    # degraus em manchas, não anéis
+        v = v + (deg - v) * zona
+    # sulcos radiais: fundos no meio da encosta, rasos na borda e na saia
+    sul = float(item.get("sulcos", 0.5))
+    if sul > 0:
+        r1 = _ruido_angular(ang, d, s + 4, R * 0.45, 26.0)
+        r2 = _ruido_angular(ang, d, s + 5, R * 0.45, 9.0)
+        amp = sul * H * 0.2 * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) ** 0.6
+        v = v - amp * (r1 ** 1.6) - 0.3 * amp * (r2 ** 1.6)
+    # cratera: lábio na borda, tigela por dentro, fundo plano
+    dentro = d < rcv
+    lab = 4.0 * np.exp(-((d - rcv) / (0.22 * rc)) ** 2)
+    v = v + lab
+    tig = topo + lab - prof * np.clip(1 - (d / rcv) ** 2, 0, 1) ** 0.55
+    fundo = topo - prof * float(item.get("fundo_plano", 0.82))
+    v = np.where(dentro, np.maximum(tig, fundo), v)
+    # cones parasitas
+    for k, (px, pz, pr, pa) in enumerate(item.get("cones") or []):
+        dd = np.hypot(X - px, Z - pz) / (pr * (1 + 0.15 * fbm(X, Z, s + 20 + k, pr, 2)))
+        base_c = np.where(dd < 1.6, v, -1e9)
+        cc = base_c + pa * np.clip(1 - dd, 0, 1) ** 1.5
+        boca = dd < 0.18
+        cc = np.where(boca, base_c + pa * 0.72, cc)
+        v = np.maximum(v, cc)
+    # máximo suave com o chão de antes (a saia some no terreno em volta); a cratera manda
+    kk = 5.0
+    sm = 0.5 * (v + hw + np.sqrt((v - hw) ** 2 + kk * kk))
+    h[sl] = np.where(d < rcv * 1.05, v, sm)
+    if g.passo <= 1.5:
+        item["_cratera"] = (cx, cz, rc, fundo)
     return h
 
 
@@ -408,7 +491,7 @@ def estrada(h, g, item, ctx):
 
 FUNCOES = {"base": base, "colina": colina, "vale": vale, "planalto": planalto, "serra": serra, "mar": mar,
            "suavizar": suavizar, "rugosidade": rugosidade, "agulhas": agulhas, "desfiladeiro": desfiladeiro,
-           "nivelar": nivelar, "deslocar": deslocar, "estrada": estrada}
+           "vulcao": vulcao, "camara": lambda h, g, item, ctx: h, "nivelar": nivelar, "deslocar": deslocar, "estrada": estrada}
 
 
 def checar(itens) -> list[str]:
@@ -421,9 +504,15 @@ def checar(itens) -> list[str]:
             continue
         bases += pc == "base"
         try:
+            if pc == "vulcao" and "topo" not in it:
+                raise ErroPincel(f"{it['id']}: 'vulcao' pede 'topo'")
             if pc in ("colina", "serra") and "altura" not in it or pc == "planalto" and not (
                     "altura" in it or "topo" in it):
                 raise ErroPincel(f"{it['id']}: '{pc}' pede 'altura'")
+            if pc == "camara":
+                if "centro" not in it or "piso" not in it or len(it.get("raio") or []) != 3:
+                    raise ErroPincel(f"{it['id']}: 'camara' pede 'centro', 'piso' e 'raio: [rx, ry, rz]'")
+                continue
             if pc != "base":
                 _pontos(it, {"vale": 2, "serra": 2, "planalto": 3, "mar": 3, "desfiladeiro": 2, "nivelar": 3,
                                  "deslocar": 3, "estrada": 2}.get(pc, 1))

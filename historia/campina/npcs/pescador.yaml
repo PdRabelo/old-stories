@@ -1,0 +1,10 @@
+# Rascunho do Q3 (2026-11-28): nome, aparência e falas de verdade vêm da ficha do E5 ou do /quest (Q4).
+nome: Pescador
+titulo: Casa da Palafita
+aparencia: minecraft:textures/entity/player/wide/kai.png   # provisória (pele vanilla)
+ocupante: campina/pescador          # posição: a porta da casa_palafita
+inicio: saudacao
+nos:
+  saudacao:
+    fala: "O rio anda generoso hoje, %player%."
+    resposta: "Bom saber."

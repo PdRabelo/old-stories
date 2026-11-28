@@ -68,3 +68,20 @@ select, textarea, input[type=text] { background: rgba(0, 0, 0, .35); color: var(
 .camadas hr { border: 0; border-top: 1px solid var(--borda); margin: 5px 0; }
 .checks label { display: flex; align-items: center; gap: 6px; }
 .checks .cor { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+
+.hist { border-top: 1px solid var(--borda); margin-top: 6px; padding-top: 6px; }
+.hist summary { cursor: pointer; font-weight: 600; }
+.hist .item { display: flex; gap: 6px; align-items: center; padding: 1px 4px; border-radius: 4px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist .item:hover { background: rgba(255, 255, 255, .08); }
+.hist .item.sel { background: rgba(53, 214, 180, .25); }
+.hist .item .cor { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.hist .item.sem { color: var(--fraco); font-style: italic; }
+.hist h4 { margin: 6px 0 2px; font-size: 12px; color: var(--fraco); font-weight: 600; }
+.hist .quest { padding-left: 14px; }
+.prob { border-radius: 4px; padding: 3px 6px; margin: 3px 0; font-size: 12px; cursor: pointer; }
+.prob.erro { background: rgba(239, 75, 66, .25); }
+.prob.aviso { background: rgba(255, 207, 122, .18); }
+.historia { border-left: 3px solid #35d6b4; padding-left: 8px; margin: 6px 0; }
+.historia .obj { margin: 2px 0; }
+#dir a, .hist a { color: #7af0d0; }

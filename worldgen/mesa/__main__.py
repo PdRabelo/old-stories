@@ -20,6 +20,8 @@
   python -m mesa construir          constrói a partir das marcas (E4): terreno, obras no lugar, estradas,
                                     áreas; o olho de região (o anterior fica como "antes"), o pacote no save
                                     (servidor ligado: fica pendente), as marcas feitas e as propostas da IA
+  python -m mesa postos             onde os NPCs ficam nas obras do último construir -> vitrines/<v>/postos.json
+                                    (a história lê dali a posição do NPC do ocupante; o construir já refaz)
   python -m mesa instalar --esperar espera o servidor parar e instala o pacote pendente (+ level.dat e regen)
   python -m mesa lote               os lotes da mesa (E4b, docs/MESA_LOTE.md); `lote <id>` mostra um
   python -m mesa lote <id> ficha    a ficha do lugar (dados + imagens) em out/lotes/<id>/
@@ -293,6 +295,8 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
         print(registrar(v, pl))
         print(relatorio(pl, out / "construir.json", "save" if exportou else
                         "pendente" if (PENDENTE / "save.txt").exists() else "nao"))
+        from .postos import refazer
+        print(refazer(v.pasta, out / "construir.json"))
     return 0
 
 
@@ -558,6 +562,7 @@ def main(argv=None) -> int:
     p.add_argument("--save", help="outra pasta em run-server (padrão: o save do vitrine.yaml)")
     p.add_argument("--sem-exportar", action="store_true", help="não escreve no save")
     p.add_argument("--sem-regiao", action="store_true", help="não redesenha o olho de região")
+    sub.add_parser("postos", help="onde os NPCs ficam nas obras do último construir (vitrines/<v>/postos.json)")
     p = sub.add_parser("instalar", help="instala o pacote pendente do último construir (servidor desligado)")
     p.add_argument("--esperar", action="store_true", help="espera o servidor parar")
     p = sub.add_parser("serve", help="a mesa (E4): página local para marcar a vitrine")
@@ -601,6 +606,10 @@ def main(argv=None) -> int:
         return _terreno(a, v, construir=True)
     if a.cmd == "serve":
         return _serve(a, v)
+    if a.cmd == "postos":
+        from .postos import refazer
+        print(refazer(v.pasta, ROOT / "out" / "terreno" / "construir.json"))
+        return 0
     if a.cmd == "marcas":
         return _marcas(a, v)
     if a.cmd == "lote":

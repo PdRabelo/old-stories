@@ -287,6 +287,7 @@ def construir() -> Obra:
             o.por(x, 3, z, S("lantern", hanging=True, waterlogged=False))
         o.por(14, 1, 1, S("crafting_table"))
         o.por(13, 1, 1, papel("barril", face="floor", facing="south"))
+    o.posto("balcao", 8, 1, 2, "south")                         # o taverneiro, atrás do balcão, de frente ao salão
 
     # ================================================================ adega
     with o.em("adega"):

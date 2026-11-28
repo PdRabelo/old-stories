@@ -1,0 +1,16 @@
+# Rascunho do Q3 (2026-11-28): só para o NPC aparecer no lugar certo vindo da mesa. Nome, aparência e falas de
+# verdade vêm da ficha do E5 ou do /quest (Q4). O id é eterno: é o do ocupante.
+nome: Taverneiro
+titulo: Taverna da Campina
+aparencia: minecraft:textures/entity/player/wide/efe.png   # provisória (pele vanilla)
+ocupante: campina/taverneiro        # posição: o posto "balcao" da taverna (vitrines/campina/postos.json)
+inicio: saudacao
+nos:
+  saudacao:
+    fala: "Bem-vindo, %player%. Sente-se onde achar lugar."
+    opcoes:
+      - {texto: "Algum boato?", ir: boato}
+      - {texto: "Até mais."}
+  boato:
+    fala: "Por enquanto, só conversa de estrada. Volte outro dia."
+    resposta: "Volto."

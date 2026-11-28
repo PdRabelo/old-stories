@@ -1,0 +1,25 @@
+{
+  "start": "saudacao",
+  "nodes": {
+    "saudacao": {
+      "text": "Bem-vindo, %player%. Sente-se onde achar lugar.",
+      "options": [
+        {
+          "text": "Algum boato?",
+          "next": "boato"
+        },
+        {
+          "text": "Até mais."
+        }
+      ]
+    },
+    "boato": {
+      "text": "Por enquanto, só conversa de estrada. Volte outro dia.",
+      "options": [
+        {
+          "text": "Volto."
+        }
+      ]
+    }
+  }
+}

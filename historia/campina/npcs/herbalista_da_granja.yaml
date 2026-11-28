@@ -1,0 +1,10 @@
+# Rascunho do Q3 (2026-11-28): nome, aparência e falas de verdade vêm da ficha do E5 ou do /quest (Q4).
+nome: Herbalista
+titulo: Granja das Ervas
+aparencia: minecraft:textures/entity/player/wide/noor.png   # provisória (pele vanilla)
+ocupante: campina/herbalista_da_granja   # trabalha no secador_de_ervas (sem porta: o chão do meio)
+inicio: saudacao
+nos:
+  saudacao:
+    fala: "As ervas do secador ainda não estão prontas. Meu pai cuida da plantação lá embaixo."
+    resposta: "Volto depois."

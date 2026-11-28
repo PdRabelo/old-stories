@@ -15,6 +15,7 @@
     <button data-f="alfinete" title="P">alfinete <kbd>P</kbd></button>
     <button data-f="construcao" title="C">construção <kbd>C</kbd></button>
     <button data-f="lote" title="O">lote <kbd>O</kbd></button>
+    <button data-f="gancho" title="G">gancho <kbd>G</kbd></button>
   </div>
   <label class="linha-campo" id="campo-area">área <select id="classe-area"></select></label>
   <label class="linha-campo" id="campo-linha">linha <select id="classe-linha"></select></label>
@@ -31,6 +32,7 @@
       <label><span class="cor" style="background:#c28f55"></span><input type="checkbox" data-m="linhas"> linhas (estradas, trilhas, muros)</label>
       <label><span class="cor" style="background:#e2bd3f"></span><input type="checkbox" data-m="areas"> áreas (plantação, pasto…)</label>
       <label><span class="cor" style="background:#ff5a36"></span><input type="checkbox" data-m="alfinetes"> alfinetes</label>
+      <label><span class="cor" style="background:#35d6b4"></span><input type="checkbox" data-m="historia"> história (NPCs, arcos, ganchos, problemas)</label>
       <hr>
       <label><input type="checkbox" data-m="prontos"> já no jogo (lotes prontos e marcas feitas)</label>
       <label><input type="checkbox" data-m="nomes"> nomes sempre (senão só ao passar o mouse)</label>
@@ -45,12 +47,15 @@
     </div>
   </details>
   <div id="lista"></div>
+  <details id="hist" class="hist" open hidden><summary>história</summary><div id="hist-lista"></div></details>
   <details id="construido" hidden><summary>última construção</summary><div id="relatorio"></div></details>
   <details class="ajuda"><summary>atalhos</summary>
     arrastar: mover a vista · roda: zoom · <kbd>0</kbd> ver tudo<br>
     área e linha: clique põe ponto, <kbd>Enter</kbd> ou duplo clique fecha, <kbd>Backspace</kbd> tira o último<br>
     construção: <kbd>R</kbd> gira, clique põe<br>
     lote: rabisque a área e escreva o programa (o que vai nele); o que cair dentro é parte dele<br>
+    gancho: clique e escreva "uma quest aqui, sobre isto" (vira entrada para o <code>/quest</code>)<br>
+    história: clique num NPC (pino verde) ou numa quest da lista; a quest acende os lugares dos objetivos<br>
     terreno: área nivelar, elevar, baixar ou suavizar (os números no painel da marca)<br>
     <kbd>T</kbd> copia o /tp de onde o mouse está · clique num alfinete copia o /tp dele<br>
     <kbd>F</kbd> foco no lote selecionado · <kbd>H</kbd> esconde todas as marcas<br>

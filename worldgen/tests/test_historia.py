@@ -74,14 +74,24 @@ def test_prototipo_limpo(cat):
 ESCRITO_A_MAO = Path(__file__).parent / "dados" / "prototipo_escrito_a_mao"   # o JSON do M7, antes da Q2
 
 
+def so_prototipo(h, arquivos: dict) -> dict:
+    """Os arquivos gerados das peças do protótipo (a campina, do Q3, não tem par escrito à mão)."""
+    fora = {n.id for n in h.npcs.values() if n.regiao != "prototipo"} |         {q.id for q in h.quests.values() if q.regiao != "prototipo"}
+    return {k: v for k, v in arquivos.items() if Path(k).stem not in fora}
+
+
 def test_prototipo_equivale_ao_escrito_a_mao(cat):
-    comp = compilar(carregar(REPO / "historia"))
-    ref = Dados.de_pasta(ESCRITO_A_MAO, so=set(comp.arquivos))
-    assert comparar(ref, Dados.de_arquivos(comp.arquivos)) == []
+    h = carregar(REPO / "historia")
+    arqs = so_prototipo(h, compilar(h).arquivos)
+    ref = Dados.de_pasta(ESCRITO_A_MAO, so=set(arqs))
+    assert comparar(ref, Dados.de_arquivos(arqs)) == []
 
 
 def test_prototipo_nao_precisa_do_q2():
-    assert compilar(carregar(REPO / "historia")).q2 == {}
+    q2 = compilar(carregar(REPO / "historia")).q2
+    assert all(onde.startswith("npc:") and onde[4:] in {"taverneiro", "pescador", "fazendeiro_das_ervas",
+                                                       "herbalista_da_granja"}
+               for lista in q2.values() for onde in lista), q2           # só os NPCs da campina (Q3)
 
 
 def test_escada_do_aldric_gerada():

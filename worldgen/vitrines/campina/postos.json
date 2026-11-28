@@ -1,0 +1,199 @@
+{
+ "formato": 1,
+ "quando": "2026-11-27 23:52",
+ "nota": "gerado por 'python -m mesa postos' (e no fim do 'mesa construir'); não edite: o posto vem da obra (o.posto) e a posição do último construir",
+ "construcoes": {
+  "casa_palafita": {
+   "marca": "u0001",
+   "pos": [
+    532,
+    1121
+   ],
+   "rot": 0,
+   "y0": 71,
+   "postos": [
+    {
+     "nome": "porta",
+     "de": "porta",
+     "local": [
+      547,
+      1135
+     ],
+     "x": -476.5,
+     "y": 72,
+     "z": 111.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "taverna": {
+   "marca": "u0005",
+   "pos": [
+    658,
+    1158
+   ],
+   "rot": 0,
+   "y0": 75,
+   "postos": [
+    {
+     "nome": "balcao",
+     "de": "obra",
+     "local": [
+      666,
+      1160
+     ],
+     "x": -357.5,
+     "y": 76,
+     "z": 136.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "casa_da_granja": {
+   "marca": "lote u0012",
+   "pos": [
+    396,
+    958
+   ],
+   "rot": 0,
+   "y0": 73,
+   "postos": [
+    {
+     "nome": "porta",
+     "de": "porta",
+     "local": [
+      408,
+      963
+     ],
+     "x": -615.5,
+     "y": 74,
+     "z": -60.5,
+     "olhar": 270,
+     "lado": "east"
+    }
+   ]
+  },
+  "celeiro_da_granja": {
+   "marca": "lote u0012",
+   "pos": [
+    402,
+    928
+   ],
+   "rot": 0,
+   "y0": 76,
+   "postos": [
+    {
+     "nome": "porta",
+     "de": "porta",
+     "local": [
+      404,
+      930
+     ],
+     "x": -619.5,
+     "y": 77,
+     "z": -93.5,
+     "olhar": 90,
+     "lado": "west"
+    }
+   ]
+  },
+  "poco_da_granja": {
+   "marca": "lote u0012",
+   "pos": [
+    415,
+    973
+   ],
+   "rot": 0,
+   "y0": 70,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      417,
+      974
+     ],
+     "x": -606.5,
+     "y": 72,
+     "z": -49.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "portao_leste": {
+   "marca": "lote u0012",
+   "pos": [
+    450,
+    971
+   ],
+   "rot": 0,
+   "y0": 69,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      451,
+      978
+     ],
+     "x": -572.5,
+     "y": 70,
+     "z": -45.5,
+     "olhar": 90,
+     "lado": "west"
+    }
+   ]
+  },
+  "portao_sul": {
+   "marca": "lote u0012",
+   "pos": [
+    425,
+    1009
+   ],
+   "rot": 0,
+   "y0": 69,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      430,
+      1010
+     ],
+     "x": -593.5,
+     "y": 70,
+     "z": -13.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "secador_de_ervas": {
+   "marca": "lote u0012",
+   "pos": [
+    396,
+    984
+   ],
+   "rot": 0,
+   "y0": 73,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      399,
+      986
+     ],
+     "x": -624.5,
+     "y": 74,
+     "z": -37.5,
+     "olhar": 90,
+     "lado": "west"
+    }
+   ]
+  }
+ }
+}

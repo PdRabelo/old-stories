@@ -103,6 +103,26 @@ tipos:
       densidade: 0.06
       mistura: {minecraft:fern: 4, minecraft:large_fern: 2, minecraft:tall_grass: 2, minecraft:cornflower: 1}
 
+  # Prova de conceito do /relevo (2026-11-28): neve, rocha alta, cinza vulcânica, cratera e lava.
+  neve:
+    topo: {minecraft:snow_block: 10, minecraft:powder_snow: 1, minecraft:calcite: 1}
+    manchas: 5
+    grao: 0.3
+  rocha_nevada:
+    topo: {minecraft:snow_block: 4, minecraft:calcite: 3, minecraft:stone: 2, minecraft:andesite: 2, minecraft:gravel: 1}
+    manchas: 3
+    grao: 0.6
+  cinza_vulcanica:
+    topo: {minecraft:coarse_dirt: 4, minecraft:tuff: 4, minecraft:gravel: 2, minecraft:andesite: 2, minecraft:basalt: 1}
+    manchas: 5
+    grao: 0.5
+  rocha_da_cratera:
+    topo: {minecraft:blackstone: 4, minecraft:basalt: 3, minecraft:magma_block: 2, minecraft:smooth_basalt: 1}
+    manchas: 3
+    grao: 0.6
+  lava:
+    topo: {minecraft:lava: 1}
+
 # Margens: o nome é o tipo de margem do rio (rios.yaml) ou do lago (`margem` em lagos.yaml; sem ele, 'grama',
 # que não muda o chão) e 'praia' para o mar. faixa = largura em blocos a partir da água; borda = recorte.
 # na_agua: planta sobre a água rasa da margem (vitória-régia).
@@ -130,3 +150,10 @@ areas:
   # lamaçais: a lagoa dos juncos e a boca do sangradouro
   - {id: brejo_dos_juncos, tipo: lama, centro: [1720, 1230], raio: 95, borda: 22}
   - {id: brejo_do_sangradouro, tipo: lama, centro: [735, 1560], raio: 46, borda: 12}
+  # Prova de conceito do /relevo (2026-11-28): o vulcão do sul e o maciço da gaveta.
+  - {id: cinza_do_vulcao, tipo: cinza_vulcanica, centro: [1400, 1470], raio: 230, borda: 30, acima: 140, faixa: 14, ingreme: true}
+  - {id: neve_do_vulcao, tipo: neve, centro: [1400, 1470], raio: 120, borda: 10, acima: 232, faixa: 5, ingreme: true}
+  - {id: cratera_do_vulcao, tipo: rocha_da_cratera, centro: [1400, 1470], raio: 50, borda: 4, abaixo: 236, faixa: 3, ingreme: true}
+  - {id: lava_do_vulcao, tipo: lava, centro: [1400, 1470], raio: 44, borda: 0, abaixo: 216, faixa: 0}
+  - {id: rocha_dos_picos, tipo: rocha_nevada, centro: [860, 130], raio: 420, borda: 20, acima: 222, faixa: 8, ingreme: so}
+  - {id: neve_dos_picos, tipo: neve, centro: [860, 130], raio: 420, borda: 20, acima: 210, faixa: 10}

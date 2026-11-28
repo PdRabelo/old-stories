@@ -3,7 +3,8 @@ from forge.block.druse import collar, meta, prism
 
 META = meta("Broto de drusa do Véu", "Small veil druse", "Um broto de cristal do Véu. Coleta com picareta.",
             light=4, weights=(1, 1, 1), count=1, channel=30, xp=1, delay=(3600, 6000),
-            faces=("floor", "wall", "ceiling"), texture=64)
+            faces=("floor", "wall", "ceiling"), texture=64,
+            min_level=10, chance=0.4, fragments=1)
 
 
 def _p(m, name, base, h, w, tilt=0.0, **kw):

@@ -25,5 +25,9 @@
     "hidden": true,
     "seen_range": 20
   },
-  "harvest": "shared"
+  "harvest": "shared",
+  "gathering": {
+    "min_level": 1,
+    "purity": true
+  }
 }

@@ -5,7 +5,8 @@ from forge.block.druse import collar, crag, meta, prism
 META = meta("Drusa colossal do Véu", "Colossal veil druse",
             "Uma colina de cristal do Véu. Colher leva tempo; cuidado com o que ronda por perto.",
             light=12, weights=(1, 1), count=(12, 16), channel=160, xp=15, delay=(36000, 54000),
-            faces=("floor",), big=True, texture=256)
+            faces=("floor",), big=True, texture=256,
+            min_level=30, chance=0.25, fragments=(8, 12))
 
 
 def arrangements(m, stage, index):

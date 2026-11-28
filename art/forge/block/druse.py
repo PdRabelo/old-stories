@@ -184,8 +184,10 @@ def crag(m, name, x, z, w, d, steps):
         y += h - 0.25
 
 
-def meta(name, name_en, desc, *, light, weights, count, channel, xp, delay, faces, big=False, texture=128):
-    """META de um tamanho. Ferramenta, hospedeiros, veio, som e efeito são os mesmos em todos."""
+def meta(name, name_en, desc, *, light, weights, count, channel, xp, delay, faces, big=False, texture=128,
+         min_level=10, chance=0.35, fragments=1):
+    """META de um tamanho. Ferramenta, hospedeiros, veio, som e efeito são os mesmos em todos.
+    min_level, chance (no nível mínimo) e fragments (o que cai se a extração falhar): OFICIOS_FERRARIA 13.2."""
     loot = [dict(item="oldstories:veil_crystal_ore", count=count)]
     return dict(
         name=name, name_en=name_en, kind="node", sound="crystal", light=light, stages=1,
@@ -193,9 +195,12 @@ def meta(name, name_en, desc, *, light, weights, count, channel, xp, delay, face
         animate=dict(PULSE), big=big, texture=texture,
         harvest=dict(tool="#oldstories:harvest_tools/pickaxe", tier=1, channel_ticks=channel, xp=xp,
                      profession="oldstories:mining", profession_xp=8 * xp,
+                     gathering=dict(min_level=min_level, purity=False,
+                                    extraction=dict(chance_at_min=chance, per_level=0.04, per_dex=0.01, max=0.95,
+                                                    fail_xp_factor=0.5, fail_sound="minecraft:block.glass.break")),
                      sound="minecraft:block.amethyst_cluster.break", fx="oldstories:veil_druse_harvest",
                      respawn=dict(radius=10, delay=delay, faces=list(faces),
                                   hosts=["#minecraft:base_stone_overworld", "oldstories:veil_vein_rock",
                                          "oldstories:stained_rock"],
                                   vein="oldstories:veil_vein_rock", vein_radius=6, seen_range=20)),
-        loot=loot, desc=desc)
+        loot=loot, fail_loot=[dict(item="oldstories:veil_druse_fragment", count=fragments)], desc=desc)

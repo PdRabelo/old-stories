@@ -54,6 +54,7 @@ public class OldStories {
         ModPosters.BLOCK_ENTITIES.register(modEventBus);   // registra também os dois blocos e itens de cartaz
         com.oldstories.registry.ModAnimatedPieces.BLOCK_ENTITIES.register(modEventBus);   // peças animadas (fole)
         ModItems.ITEMS.register(modEventBus);
+        com.oldstories.registry.ModDataComponents.COMPONENTS.register(modEventBus);
         ModItems.TABS.register(modEventBus);
         WorldgenRegistries.register(modEventBus);
         modEventBus.addListener(ModNetwork::register);

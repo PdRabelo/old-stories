@@ -1,7 +1,7 @@
 # Ofícios: mineração e ferraria (piloto das profissões)
 
-> Especificação (O0) aprovada em 2026-11-28. O1 (base de profissões) escrita no mesmo dia, Java sem compilar;
-> aguarda o teste no jogo (seção 18). Ordem de trabalho na seção 16. Base: GDD §11 (atributos), §12 (XP de profissão), §14 (profissões), §15 (estações para
+> Especificação (O0) aprovada em 2026-11-28. O1 (base de profissões) e O2 (mineração) escritas no mesmo dia, Java
+> sem compilar; aguardam o teste no jogo (seção 18). Ordem de trabalho na seção 16. Base: GDD §11 (atributos), §12 (XP de profissão), §14 (profissões), §15 (estações para
 > alugar), §17 (escoadouros de dinheiro).
 
 ## 0. Em uma frase
@@ -502,3 +502,20 @@ O3 (arte) depende só da spec e pode andar antes do código, mas segue a ordem l
   - Roteiro de teste: falar com o ferreiro (ou `/oldstories npc spawn ferreiro`), aprender as duas profissões,
     ver que as opções somem, abrir o diário (J) na aba Ofícios, tentar colher ferro sem mineração (em outro
     personagem ou após `profession forget gathering`), colher com mineração e ver o XP subir, pôr pontos em DES e SOR.
+- 2026-11-28: **O2 escrita, Java sem compilar; aguarda o teste no jogo.**
+  - Pureza: componente `oldstories:purity` (1 a 100) nos itens, com linha na dica ("Pureza: 60%", cor por faixa).
+    A fórmula fica em `profession/mining.json` (`purity`: base 35, +1,2 por nível, +0,8 por DES, +5 por nível de
+    picareta acima do 1, ±12, até +0,5 por SOR) e é **arredondada de 10 em 10**, para a pilha de minério não se
+    partir em cem pilhas diferentes. Vale nos pontos com `"gathering": {"purity": true}`: o afloramento de ferro
+    (o `raw_iron` sai com pureza).
+  - Drusa: `harvest_node` ganhou `gathering` (`min_level`, `purity`, `extraction`). Nível mínimo e chance no
+    mínimo: broto 10 (40%), média 15 (35%), grande 20 (30%), colossal 30 (25%); +4% por nível acima, +1% por DES,
+    teto 95%. Abaixo do mínimo: "Sua mão ainda não serve para isso".
+  - Falha: a drusa se estilhaça (som de vidro, aviso na tela), rola `loot_table/harvest/<id>_fail` e dá metade da XP.
+    Item novo **Fragmento de drusa do Véu** (`veil_druse_fragment`, forja de pixel V3): 1 / 2-3 / 4-6 / 8-12
+    fragmentos por tamanho. Virar pó no rebolo é da O5/O8.
+  - A forja de blocos escreve tudo isso (`gathering`, `fail_loot` → `<id>_fail.json`); `druse.meta` recebe
+    `min_level`, `chance` e `fragments`.
+  - Roteiro de teste: `/oldstories profession setlevel oldstories:mining 1`, colher ferro e ver a pureza na tela e
+    na dica; subir o nível e pôr DES para ver a média subir; tentar a drusa abaixo de 10 (recusa); em 10, colher
+    várias e ver falhas com fragmentos; em 30 com DES alto, quase sempre inteira.

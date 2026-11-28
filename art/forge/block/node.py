@@ -23,6 +23,9 @@ Autoria (o arquivo do bloco em blocks/):
           harvest = dict(tool, tier, channel_ticks, xp, sound, fx,
                          profession="oldstories:mining", profession_xp=N  (trava e XP de profissão,
                          docs/OFICIOS_FERRARIA.md 4.3; sem profession, qualquer um colhe),
+                         gathering=dict(min_level, purity, extraction=dict(chance_at_min, per_level, per_dex,
+                                        max, fail_xp_factor, fail_sound))  (OFICIOS_FERRARIA seção 13),
+          fail_loot (como loot: o que cai quando a extração falha; vira loot_table/harvest/<id>_fail),
                          grow=[ticks de cada estágio antes do maduro]  (len = stages - 1),
                          respawn=dict(radius, delay=(min, max), faces, hosts, vein, vein_radius, hidden,
                                       seen_range)).
@@ -307,14 +310,24 @@ def harvest_json(name, meta):
         rj["vein_radius"] = int(r["vein_radius"])
     out["respawn"] = rj
     out["harvest"] = "shared"
+    if h.get("gathering"):
+        g = dict(h["gathering"])
+        gj = {"min_level": int(g.get("min_level", 0)), "purity": bool(g.get("purity", False))}
+        if g.get("extraction"):
+            e = dict(g["extraction"])
+            if meta.get("fail_loot"):
+                e.setdefault("fail_loot_table", f"oldstories:harvest/{name}_fail")
+            gj["extraction"] = e
+        out["gathering"] = gj
     return out
 
 
-def loot_json(name, meta):
+def loot_json(name, meta, key="loot"):
     """data/oldstories/loot_table/harvest/<id>.json: tabela de bloco, rolada com o jogador e a ferramenta.
-    META["loot"] = [dict(item=, count=(min, max) | n, chance=)] (um pool por entrada)."""
+    META["loot"] = [dict(item=, count=(min, max) | n, chance=)] (um pool por entrada). key="fail_loot": a tabela
+    da extração que falhou (<id>_fail)."""
     pools = []
-    for e in meta.get("loot", []):
+    for e in meta.get(key, []):
         entry = {"type": "minecraft:item", "name": e["item"]}
         c = e.get("count", 1)
         if isinstance(c, (list, tuple)):

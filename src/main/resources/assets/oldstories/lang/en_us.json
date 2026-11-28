@@ -349,5 +349,10 @@
   "command.oldstories.profession.learn.unknown": "Profession %s does not exist.",
   "command.oldstories.profession.forgot": "Slot cleared (was %s). Progress is kept.",
   "command.oldstories.profession.not_learned": "You don't have the profession %s.",
-  "command.oldstories.profession.level_set": "%s is now level %s."
+  "command.oldstories.profession.level_set": "%s is now level %s.",
+  "item.oldstories.veil_druse_fragment": "Veil Druse Fragment",
+  "oldstories.harvest.need_level": "Your hand isn't ready for this yet (%s %s, you have %s).",
+  "oldstories.harvest.shattered": "It shattered! Only fragments are left.",
+  "oldstories.harvest.purity": "Ore with %s%% purity.",
+  "oldstories.item.purity": "Purity: %s%%"
 }

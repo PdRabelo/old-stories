@@ -349,5 +349,10 @@
   "command.oldstories.profession.learn.unknown": "A profissão %s não existe.",
   "command.oldstories.profession.forgot": "Slot esvaziado (era %s). O progresso fica guardado.",
   "command.oldstories.profession.not_learned": "Você não tem a profissão %s.",
-  "command.oldstories.profession.level_set": "%s agora no nível %s."
+  "command.oldstories.profession.level_set": "%s agora no nível %s.",
+  "item.oldstories.veil_druse_fragment": "Fragmento de drusa do Véu",
+  "oldstories.harvest.need_level": "Sua mão ainda não serve para isso (%s %s, você tem %s).",
+  "oldstories.harvest.shattered": "Partiu! Só sobraram fragmentos.",
+  "oldstories.harvest.purity": "Minério com %s%% de pureza.",
+  "oldstories.item.purity": "Pureza: %s%%"
 }

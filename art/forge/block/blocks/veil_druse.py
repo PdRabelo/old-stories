@@ -9,7 +9,8 @@ from forge.block.druse import collar, meta, prism
 META = meta("Drusa do Véu", "Veil druse",
             "Cristais do Véu nascendo da rocha das cavernas. Coleta com picareta.",
             light=6, weights=(2, 2, 1), count=(2, 3), channel=40, xp=3, delay=(6000, 9000),
-            faces=("floor", "wall", "ceiling"))
+            faces=("floor", "wall", "ceiling"),
+            min_level=15, chance=0.35, fragments=(2, 3))
 
 
 def arrangements(m, stage, index):

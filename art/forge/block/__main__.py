@@ -258,6 +258,8 @@ def install_node(name, meta):
         _write(ASSETS / "models" / "item" / f"{name}.json", summary["item"])
     _write(DATA / "oldstories" / "harvest_node" / f"{name}.json", node.harvest_json(name, meta))
     _write(DATA / "loot_table" / "harvest" / f"{name}.json", node.loot_json(name, meta))
+    if meta.get("fail_loot"):
+        _write(DATA / "loot_table" / "harvest" / f"{name}_fail.json", node.loot_json(name, meta, "fail_loot"))
     _write(DATA / "loot_table" / "blocks" / f"{name}.json", model.loot_table(name))
     print(f"{name}: {len(summary['models'])} modelos + blockstate + harvest_node + loot_table/harvest")
     return True

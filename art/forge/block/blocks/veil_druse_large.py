@@ -4,7 +4,8 @@ from forge.block.druse import collar, meta, prism
 META = meta("Drusa grande do Véu", "Large veil druse",
             "Um cacho alto de cristais do Véu. Coleta com picareta, e leva tempo.",
             light=9, weights=(1, 1), count=(5, 7), channel=80, xp=6, delay=(14400, 21600),
-            faces=("floor", "wall"), big=True)
+            faces=("floor", "wall"), big=True,
+            min_level=20, chance=0.3, fragments=(4, 6))
 
 
 def arrangements(m, stage, index):

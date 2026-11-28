@@ -1,10 +1,14 @@
 package com.oldstories.block;
 
+import java.util.Optional;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
 import com.oldstories.OldStories;
+import com.oldstories.player.PlayerStats;
+import com.oldstories.player.RpgAttribute;
+import com.oldstories.registry.ModDataComponents;
 import com.oldstories.profession.ProfessionDefinition;
 import com.oldstories.profession.ProfessionManager;
 import com.oldstories.fx.FxNet;
@@ -254,6 +258,15 @@ public class HarvestNodeBlock extends Block {
                     def != null ? def.name() : node.profession().get().toString()), true);
             return ItemInteractionResult.CONSUME;
         }
+        int minLevel = node.gathering().minLevel();
+        if (minLevel > 0 && node.profession().isPresent()
+                && ProfessionManager.level(sp, node.profession().get()) < minLevel) {
+            ProfessionDefinition def = ProfessionDefinition.get(node.profession().get());
+            sp.displayClientMessage(Component.translatable("oldstories.harvest.need_level",
+                    def != null ? def.name() : node.profession().get().toString(), minLevel,
+                    ProfessionManager.level(sp, node.profession().get())), true);
+            return ItemInteractionResult.CONSUME;
+        }
         if (!node.acceptsTool(stack)) {
             sp.displayClientMessage(Component.translatable("oldstories.harvest.need_tool"), true);
             return ItemInteractionResult.CONSUME;
@@ -278,8 +291,31 @@ public class HarvestNodeBlock extends Block {
             return false;
         }
         ItemStack tool = player.getMainHandItem();
-        node.lootTable().ifPresent(id -> {
-            LootTable table = level.getServer().reloadableRegistries()
+        HarvestNode.Gathering gathering = node.gathering();
+        ResourceLocation professionId = node.profession().orElse(null);
+        int professionLevel = professionId == null ? 0 : ProfessionManager.level(player, professionId);
+        PlayerStats stats = PlayerStatsManager.get(player);
+        int dexterity = stats.getAttribute(RpgAttribute.DEXTERITY);
+
+        // Extração delicada (OFICIOS_FERRARIA 13.2): sem sucesso o ponto se estilhaça e rola a tabela de falha.
+        boolean whole = gathering.extraction()
+                .map(e -> level.random.nextDouble() < e.chance(professionLevel - gathering.minLevel(), dexterity))
+                .orElse(true);
+        Optional<ResourceLocation> table = whole ? node.lootTable()
+                : gathering.extraction().flatMap(HarvestNode.Extraction::failLootTable);
+
+        // Pureza (13.1): uma rolagem por coleta, gravada em tudo o que cair.
+        Integer purity = null;
+        if (gathering.purity() && professionId != null) {
+            ProfessionDefinition def = ProfessionDefinition.get(professionId);
+            if (def != null && def.purity().isPresent()) {
+                purity = def.purity().get().roll(Math.max(1, professionLevel), dexterity,
+                        stats.getAttribute(RpgAttribute.LUCK), HarvestNode.tierOf(tool), level.random);
+            }
+        }
+        Integer rolled = purity;
+        table.ifPresent(id -> {
+            LootTable loot = level.getServer().reloadableRegistries()
                     .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
             LootParams params = new LootParams.Builder(level)
                     .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
@@ -288,16 +324,29 @@ public class HarvestNodeBlock extends Block {
                     .withParameter(LootContextParams.THIS_ENTITY, player)
                     .withLuck(player.getLuck())
                     .create(LootContextParamSets.BLOCK);
-            for (ItemStack drop : table.getRandomItems(params)) {
+            for (ItemStack drop : loot.getRandomItems(params)) {
+                if (rolled != null && !drop.isEmpty()) {
+                    drop.set(ModDataComponents.PURITY.get(), rolled);
+                }
                 if (!player.getInventory().add(drop) && !drop.isEmpty()) {
                     player.drop(drop, false);
                 }
             }
         });
+        double xpFactor = whole ? 1.0 : gathering.extraction().map(HarvestNode.Extraction::failXpFactor).orElse(1.0);
         if (node.xp() > 0) {
-            PlayerStatsManager.addXp(player, node.xp());
+            PlayerStatsManager.addXp(player, (int) Math.round(node.xp() * xpFactor));
         }
-        node.profession().ifPresent(id -> ProfessionManager.addXp(player, id, node.professionXp()));
+        if (professionId != null) {
+            ProfessionManager.addXp(player, professionId, (int) Math.round(node.professionXp() * xpFactor));
+        }
+        if (!whole) {
+            player.displayClientMessage(Component.translatable("oldstories.harvest.shattered"), true);
+            gathering.extraction().flatMap(HarvestNode.Extraction::failSound).ifPresent(id -> level.playSound(null, pos,
+                    SoundEvent.createVariableRangeEvent(id), SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.2F));
+        } else if (rolled != null) {
+            player.displayClientMessage(Component.translatable("oldstories.harvest.purity", rolled), true);
+        }
         node.sound().ifPresent(id -> level.playSound(null, pos, SoundEvent.createVariableRangeEvent(id),
                 SoundSource.BLOCKS, 1.0F, 0.9F + level.random.nextFloat() * 0.2F));
         node.fx().ifPresent(id -> FxNet.play(level, id, Vec3.atCenterOf(pos), player.getLookAngle()));

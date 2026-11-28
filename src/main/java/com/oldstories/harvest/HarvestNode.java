@@ -26,6 +26,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * {"block": "oldstories:veil_druse", "tool": "#oldstories:harvest_tools/pickaxe", "tier": 1,
  *  "channel_ticks": 40, "loot_table": "oldstories:harvest/veil_druse", "xp": 2,
  *  "profession": "oldstories:mining", "profession_xp": 16,
+ *  "gathering": {"min_level": 10, "purity": false,
+ *                "extraction": {"chance_at_min": 0.35, "per_level": 0.04, "per_dex": 0.01, "max": 0.95,
+ *                               "fail_loot_table": "oldstories:harvest/veil_druse_fail", "fail_xp_factor": 0.5,
+ *                               "fail_sound": "minecraft:block.glass.break"}},
  *  "sound": "minecraft:block.amethyst_cluster.break", "fx": "oldstories:veil_druse_harvest",
  *  "grow": [],
  *  "respawn": {"radius": 10, "delay_min": 6000, "delay_max": 9000, "faces": ["floor", "wall", "ceiling"],
@@ -39,12 +43,49 @@ import net.minecraft.world.level.block.state.BlockState;
  * = nasce maduro, como minério). {@code tool}: tag de item ({@code #...}) ou id; ausente = qualquer coisa na mão.
  * {@code hidden}/{@code seen_range}: não nasce onde um jogador a até {@code seen_range} blocos está olhando com a
  * vista livre (nem a menos de 4 blocos de alguém). {@code profession}: só quem tem essa profissão colhe, e ganha
- * {@code profession_xp} nela (docs/OFICIOS_FERRARIA.md 4.3); ausente = qualquer um colhe. {@code tier}: nível mínimo; o nível da ferramenta é o maior {@code n} da tag {@code oldstories:harvest_tier/<n>}.
+ * {@code profession_xp} nela (docs/OFICIOS_FERRARIA.md 4.3); ausente = qualquer um colhe. {@code gathering}
+ * (OFICIOS_FERRARIA.md seção 13): {@code min_level} na profissão para tentar; {@code purity} rola a pureza (fórmula
+ * da profissão) em tudo o que cair; {@code extraction} é a chance de tirar inteiro, que sobe com o nível acima do
+ * mínimo e com DES; na falha o ponto se estilhaça e rola {@code fail_loot_table}, com {@code fail_xp_factor} da XP. {@code tier}: nível mínimo; o nível da ferramenta é o maior {@code n} da tag {@code oldstories:harvest_tier/<n>}.
  */
 public record HarvestNode(ResourceLocation block, Optional<String> tool, int tier, int channelTicks,
                           Optional<ResourceLocation> lootTable, int xp, Optional<ResourceLocation> profession,
                           int professionXp, Optional<ResourceLocation> sound,
-                          Optional<ResourceLocation> fx, List<Integer> grow, Respawn respawn, String harvest) {
+                          Optional<ResourceLocation> fx, List<Integer> grow, Respawn respawn, String harvest,
+                          Gathering gathering) {
+
+    /** Chance de extrair inteiro (OFICIOS_FERRARIA.md 13.2). */
+    public record Extraction(double chanceAtMin, double perLevel, double perDex, double max,
+                             Optional<ResourceLocation> failLootTable, double failXpFactor,
+                             Optional<ResourceLocation> failSound) {
+        static final Codec<Extraction> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("chance_at_min", 0.35).forGetter(Extraction::chanceAtMin),
+                Codec.DOUBLE.optionalFieldOf("per_level", 0.04).forGetter(Extraction::perLevel),
+                Codec.DOUBLE.optionalFieldOf("per_dex", 0.01).forGetter(Extraction::perDex),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("max", 0.95).forGetter(Extraction::max),
+                ResourceLocation.CODEC.optionalFieldOf("fail_loot_table").forGetter(Extraction::failLootTable),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("fail_xp_factor", 0.5).forGetter(Extraction::failXpFactor),
+                ResourceLocation.CODEC.optionalFieldOf("fail_sound").forGetter(Extraction::failSound)
+        ).apply(instance, Extraction::new));
+
+        /** Chance (0..max) para quem está {@code levelsAbove} níveis acima do mínimo, com DES {@code dexterity}. */
+        public double chance(int levelsAbove, int dexterity) {
+            double c = chanceAtMin + perLevel * Math.max(0, levelsAbove) + perDex * Math.max(0, dexterity - 1);
+            return Math.max(0.0, Math.min(max, c));
+        }
+    }
+
+    /** O que o nível da profissão muda na coleta deste ponto. */
+    public record Gathering(int minLevel, boolean purity, Optional<Extraction> extraction) {
+        static final Codec<Gathering> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 1000).optionalFieldOf("min_level", 0).forGetter(Gathering::minLevel),
+                Codec.BOOL.optionalFieldOf("purity", false).forGetter(Gathering::purity),
+                Extraction.CODEC.optionalFieldOf("extraction").forGetter(Gathering::extraction)
+        ).apply(instance, Gathering::new));
+
+        static final Gathering NONE = new Gathering(0, false, Optional.empty());
+    }
+
 
     /** Onde e quando o ponto renasce. {@code hosts}: ids ou tags ({@code #...}) de bloco hospedeiro. */
     public record Respawn(int radius, int delayMin, int delayMax, List<String> faces, List<String> hosts,
@@ -98,7 +139,8 @@ public record HarvestNode(ResourceLocation block, Optional<String> tool, int tie
             ResourceLocation.CODEC.optionalFieldOf("fx").forGetter(HarvestNode::fx),
             Codec.intRange(1, Integer.MAX_VALUE).listOf().optionalFieldOf("grow", List.of()).forGetter(HarvestNode::grow),
             Respawn.CODEC.optionalFieldOf("respawn", Respawn.DEFAULT).forGetter(HarvestNode::respawn),
-            Codec.STRING.optionalFieldOf("harvest", "shared").forGetter(HarvestNode::harvest)
+            Codec.STRING.optionalFieldOf("harvest", "shared").forGetter(HarvestNode::harvest),
+            Gathering.CODEC.optionalFieldOf("gathering", Gathering.NONE).forGetter(HarvestNode::gathering)
     ).apply(instance, HarvestNode::new));
 
     public static final DataDefinitions<HarvestNode> DEFINITIONS =

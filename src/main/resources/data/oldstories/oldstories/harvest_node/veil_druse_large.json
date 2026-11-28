@@ -28,5 +28,18 @@
     "vein": "oldstories:veil_vein_rock",
     "vein_radius": 6
   },
-  "harvest": "shared"
+  "harvest": "shared",
+  "gathering": {
+    "min_level": 20,
+    "purity": false,
+    "extraction": {
+      "chance_at_min": 0.3,
+      "per_level": 0.04,
+      "per_dex": 0.01,
+      "max": 0.95,
+      "fail_xp_factor": 0.5,
+      "fail_sound": "minecraft:block.glass.break",
+      "fail_loot_table": "oldstories:harvest/veil_druse_large_fail"
+    }
+  }
 }

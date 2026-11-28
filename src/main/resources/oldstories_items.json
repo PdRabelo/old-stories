@@ -58,6 +58,11 @@
       "kind": "item"
     },
     {
+      "id": "veil_druse_fragment",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
       "id": "veil_staff",
       "stack": 1,
       "kind": "held3d"

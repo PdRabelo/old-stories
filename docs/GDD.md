@@ -636,7 +636,8 @@ Todo conteúdo é salvo como **arquivo de dados**. As ferramentas dentro do jogo
 - **Modo GM** (por permissão): mostra o invisível (zonas de spawn, nós de recurso, covis adormecidos, regiões do diretor) e permite construir no mundo protegido.
 - **Editor de NPC:** aparência, função (mercador, guarda, quest giver, treinador), facção, **rotina diária**, diálogo.
 - **Editor de diálogo:** árvore com **condições** (flags, reputação, classe, etapa de quest) e **ações** (dar item, iniciar quest, mudar reputação, ativar flag).
-- **Editor de quest:** etapas, objetivos, recompensas, pré-requisitos, consequências.
+- **Editor de quest:** etapas, objetivos, recompensas, pré-requisitos, consequências. Modelo de história (fatos,
+  grafo derivado, verificador, cânone): ver `docs/HISTORIA_MODELO.md`.
 - **Editor de mob:** modelo, naturezas, atributos, skills, comportamento, loot.
 - **Ferramenta de zonas:** varinha para desenhar regiões (protegida, lote, efeito de bioma, turbulência, região do diretor, área de spawn).
 - **Editor de loja e de nós de recurso.**

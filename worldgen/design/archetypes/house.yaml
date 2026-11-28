@@ -1,0 +1,9 @@
+# Casa de família: um andar (às vezes dois), cama, mesa, baú.
+id: house
+footprint: {width: [5, 9], depth: [6, 10]}
+storeys: [1, 2]
+chimney_chance: 0.5
+annex: {chance: 0.3, width: [3, 4], depth: [3, 5], kind: room}
+porch: {chance: 0.25}
+props: [bed, table, chest, crafting_table, furnace, barrel, lantern]
+npcs: []

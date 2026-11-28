@@ -1,0 +1,132 @@
+# Chão por área da Campina (E3, sessão 2). Formato: docs/MESA_TERRENO.md, seção 4.
+# Coordenadas locais, como em terreno/ e agua/. Ordem: padrão -> serra -> áreas (na ordem) -> praia -> margens.
+#
+# Tipo de chão:
+#   topo:     {bloco: peso}  o bloco de cima, em manchas (manchas = tamanho da mancha em blocos; grao = quanto
+#             de sorteio por bloco entra na mancha, 0 a 1)
+#   plantas:  densidade (fração das colunas), mistura {planta: peso}, tufos (tamanho dos tufos de densidade),
+#             variacao (0 = uniforme), manchas (tamanho das manchas de espécie)
+# A grama baixa comum continua vindo do bioma (patch_grass_plain); aqui ficam as flores, o capim alto e o resto.
+padrao: campo
+serra: serra
+praia: praia
+
+tipos:
+  campo:
+    topo: {minecraft:grass_block: 1}
+    plantas:
+      densidade: 0.018
+      tufos: 20
+      mistura: {minecraft:dandelion: 3, minecraft:poppy: 2, minecraft:oxeye_daisy: 2, minecraft:tall_grass: 3,
+                minecraft:azure_bluet: 1}
+
+  campo_florido:
+    topo: {minecraft:grass_block: 1}
+    plantas:
+      densidade: 0.16
+      tufos: 14
+      variacao: 1.2
+      manchas: 22
+      mistura: {minecraft:poppy: 3, minecraft:dandelion: 3, minecraft:cornflower: 2, minecraft:oxeye_daisy: 3,
+                minecraft:azure_bluet: 2, minecraft:allium: 1, minecraft:tall_grass: 3, minecraft:rose_bush: 1,
+                minecraft:lilac: 1}
+
+  pasto:
+    topo: {minecraft:grass_block: 14, minecraft:coarse_dirt: 1}
+    manchas: 9
+    grao: 0.35
+    plantas:
+      densidade: 0.05
+      tufos: 10
+      mistura: {minecraft:tall_grass: 4, minecraft:dandelion: 1, minecraft:oxeye_daisy: 1}
+
+  terra_batida:
+    topo: {minecraft:coarse_dirt: 5, minecraft:dirt_path: 3, minecraft:rooted_dirt: 1, minecraft:grass_block: 2}
+    manchas: 6
+    grao: 0.5
+
+  # da mesa (E4): o leito das linhas estrada/trilha e as áreas praça
+  estrada:
+    topo: {minecraft:dirt_path: 7, minecraft:coarse_dirt: 2, minecraft:gravel: 2, minecraft:packed_mud: 1}
+    manchas: 3
+    grao: 0.45
+
+  trilha:
+    topo: {minecraft:dirt_path: 5, minecraft:coarse_dirt: 2, minecraft:grass_block: 2}
+    manchas: 3
+    grao: 0.5
+
+  praca:
+    topo: {minecraft:stone_bricks: 5, minecraft:cobblestone: 3, minecraft:mossy_stone_bricks: 1,
+           minecraft:cracked_stone_bricks: 1, minecraft:andesite: 1, minecraft:gravel: 1}
+    manchas: 2
+    grao: 0.7
+
+  lama:
+    topo: {minecraft:grass_block: 7, minecraft:mud: 3, minecraft:coarse_dirt: 1}
+    manchas: 7
+    grao: 0.35
+    plantas:
+      densidade: 0.18
+      mistura: {minecraft:tall_grass: 5, minecraft:short_grass: 3, minecraft:large_fern: 1, minecraft:sugar_cane: 3}
+
+  junco:
+    topo: {minecraft:grass_block: 5, minecraft:mud: 3}
+    manchas: 6
+    grao: 0.4
+    plantas:
+      densidade: 0.28
+      tufos: 8
+      mistura: {minecraft:sugar_cane: 5, minecraft:tall_grass: 5, minecraft:large_fern: 1, minecraft:fern: 1}
+
+  pedra_de_margem:
+    topo: {minecraft:stone: 3, minecraft:andesite: 2, minecraft:cobblestone: 1, minecraft:mossy_cobblestone: 1,
+           minecraft:gravel: 1}
+    manchas: 4
+    grao: 0.6
+
+  areia:
+    topo: {minecraft:sand: 1}
+
+  praia:
+    topo: {minecraft:sand: 12, minecraft:gravel: 1}
+    manchas: 10
+    plantas:
+      densidade: 0.004
+      mistura: {minecraft:dead_bush: 1}
+
+  serra:
+    topo: {minecraft:grass_block: 10, minecraft:coarse_dirt: 2, minecraft:podzol: 1, minecraft:stone: 1}
+    manchas: 12
+    grao: 0.3
+    plantas:
+      densidade: 0.06
+      mistura: {minecraft:fern: 4, minecraft:large_fern: 2, minecraft:tall_grass: 2, minecraft:cornflower: 1}
+
+# Margens: o nome é o tipo de margem do rio (rios.yaml) ou do lago (`margem` em lagos.yaml; sem ele, 'grama',
+# que não muda o chão) e 'praia' para o mar. faixa = largura em blocos a partir da água; borda = recorte.
+# na_agua: planta sobre a água rasa da margem (vitória-régia).
+margens:
+  pedra: {tipo: pedra_de_margem, faixa: 2, borda: 1.5}
+  areia: {tipo: areia, faixa: 4}
+  lama: {tipo: lama, faixa: 5, borda: 2.5, na_agua: {planta: minecraft:lily_pad, densidade: 0.05}}
+  junco: {tipo: junco, faixa: 4, borda: 2.0, na_agua: {planta: minecraft:lily_pad, densidade: 0.10}}
+  praia: {tipo: praia, faixa: 9, borda: 3.0, ate_acima: 3}
+
+areas:
+  # campos floridos: o vale do afluente, a encosta sul do lago do oeste e o pé do morrote do vau
+  - {id: florido_do_afluente, tipo: campo_florido, centro: [820, 560], raio: 150, borda: 24}
+  - {id: florido_do_lago, tipo: campo_florido, centro: [520, 1400], raio: 110, borda: 20}
+  - {id: florido_do_vau, tipo: campo_florido, centro: [440, 1720], raio: 90, borda: 18}
+  - {id: florido_do_planalto, tipo: campo_florido, centro: [1660, 420], raio: 70, borda: 14}
+  # pastos: a planície do leste até a colina do sul e a campina do oeste
+  - id: pasto_do_leste
+    tipo: pasto
+    pontos: [[1120, 1240], [1340, 1180], [1560, 1300], [1640, 1560], [1520, 1760], [1260, 1720], [1100, 1500]]
+    borda: 30
+  - {id: pasto_do_oeste, tipo: pasto, centro: [560, 700], raio: 170, borda: 30}
+  # terra batida: o caminho do vau (até haver estrada de verdade, no E4/E5)
+  - {id: trilha_do_vau, tipo: terra_batida, centro: [690, 1700], raio: 26, borda: 8}
+  # lamaçais: a lagoa dos juncos e a boca do sangradouro
+  - {id: brejo_dos_juncos, tipo: lama, centro: [1720, 1230], raio: 95, borda: 22}
+  - {id: brejo_do_sangradouro, tipo: lama, centro: [735, 1560], raio: 46, borda: 12}

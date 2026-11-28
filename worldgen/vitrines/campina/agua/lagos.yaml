@@ -1,0 +1,35 @@
+# Lagos (E3): contorno, nível (bloco de água mais alto), profundidade, ilhotas, prainhas.
+# margem: o chão da beira (vegetacao/chao.yaml, `margens`); sem ela, 'grama' (o chão não muda).
+itens:
+  - id: lago_do_oeste
+    margem: junco
+    contorno: [[330, 1080], [400, 1020], [470, 1035], [560, 1000], [630, 1060], [640, 1150], [600, 1230],
+               [520, 1250], [450, 1290], [370, 1240], [320, 1160]]
+    nivel: 69
+    profundidade: 7
+    ilhotas:
+      - [[465, 1118], [500, 1100], [540, 1112], [552, 1150], [520, 1176], [482, 1168]]
+    prainhas: [[450, 1285]]
+
+  # No planalto de baixo, entre as duas quedas do rio.
+  - id: lago_do_planalto
+    margem: pedra
+    contorno: [[1380, 560], [1440, 528], [1520, 548], [1545, 610], [1490, 662], [1420, 672], [1368, 630]]
+    nivel: 128
+    profundidade: 5
+
+  # A lagoa do planalto alto, de onde o rio sai para a primeira queda.
+  - id: lagoa_alta
+    margem: pedra
+    contorno: [[1605, 268], [1670, 250], [1722, 288], [1702, 342], [1640, 350], [1598, 312]]
+    nivel: 165
+    profundidade: 4
+
+  - id: lagoa_dos_juncos
+    margem: junco
+    contorno: [[1650, 1190], [1720, 1158], [1792, 1188], [1805, 1252], [1752, 1302], [1680, 1292], [1640, 1240]]
+    nivel: 66
+    profundidade: 3
+    leito: minecraft:mud
+    ilhotas:
+      - [[1712, 1222], [1738, 1214], [1748, 1240], [1722, 1252]]

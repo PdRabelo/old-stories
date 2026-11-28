@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa</title>
+<link rel="stylesheet" href="mesa.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<aside id="esq" class="painel">
+  <b id="titulo">Mesa</b>
+  <div class="grupo" id="ferramentas">
+    <button data-f="sel" title="V">selecionar <kbd>V</kbd></button>
+    <button data-f="area" title="A">área <kbd>A</kbd></button>
+    <button data-f="linha" title="L">linha <kbd>L</kbd></button>
+    <button data-f="alfinete" title="P">alfinete <kbd>P</kbd></button>
+    <button data-f="construcao" title="C">construção <kbd>C</kbd></button>
+    <button data-f="lote" title="O">lote <kbd>O</kbd></button>
+  </div>
+  <label class="linha-campo" id="campo-area">área <select id="classe-area"></select></label>
+  <label class="linha-campo" id="campo-linha">linha <select id="classe-linha"></select></label>
+  <label class="linha-campo" id="campo-cons">construção <select id="cons"></select></label>
+  <div id="dica" class="dica"></div>
+  <div class="grupo">
+    <button id="vista" title="Tab">vista: isométrica <kbd>Tab</kbd></button>
+    <button id="antes" title="B" hidden>vendo: depois <kbd>B</kbd></button>
+  </div>
+  <div class="grupo checks">
+    <label><input type="checkbox" data-m="usuario" checked> minhas marcas</label>
+    <label><input type="checkbox" data-m="ia" checked> propostas da IA</label>
+    <label><input type="checkbox" data-m="descartadas"> descartadas</label>
+    <label><input type="checkbox" data-m="rotulos"> nomes do terreno</label>
+  </div>
+  <div id="lista"></div>
+  <details id="construido" hidden><summary>última construção</summary><div id="relatorio"></div></details>
+  <details class="ajuda"><summary>atalhos</summary>
+    arrastar: mover a vista · roda: zoom · <kbd>0</kbd> ver tudo<br>
+    área e linha: clique põe ponto, <kbd>Enter</kbd> ou duplo clique fecha, <kbd>Backspace</kbd> tira o último<br>
+    construção: <kbd>R</kbd> gira, clique põe<br>
+    lote: rabisque a área e escreva o programa (o que vai nele); o que cair dentro é parte dele<br>
+    terreno: área nivelar, elevar, baixar ou suavizar (os números no painel da marca)<br>
+    <kbd>T</kbd> copia o /tp de onde o mouse está · clique num alfinete copia o /tp dele<br>
+    <kbd>B</kbd> antes e depois do último <code>mesa construir</code><br>
+    selecionada: arraste o ponto ou a marca; <kbd>Del</kbd> apaga<br>
+    <kbd>Ctrl+Z</kbd> desfaz · <kbd>Ctrl+Y</kbd> refaz · <kbd>Esc</kbd> cancela
+  </details>
+</aside>
+
+<aside id="dir" class="painel" hidden></aside>
+
+<div id="rodape" class="painel"><span id="cursor">—</span>
+  <button id="copia" title="T">copiar /tp <kbd>T</kbd></button><span id="status"></span></div>
+
+<script src="mesa.js"></script>
+</body></html>

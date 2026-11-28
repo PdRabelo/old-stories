@@ -1,0 +1,133 @@
+"""Depois de construir a partir das marcas (E4, `python -m mesa construir`): o que volta para a mesa.
+
+- as marcas que viraram terreno, obra ou peça passam de `aceita` a `feita`;
+- as propostas da IA entram no marcas.json (autor `ia`, estado `proposta`), cada uma com `sobre` = a marca de que
+  ela fala. Uma proposta nova troca a antiga da mesma marca que o usuário ainda não aceitou nem descartou:
+  - o assentamento sem ficha vira um alfinete pedindo a ficha;
+  - a obra com aviso (declive, água) vira uma posição tracejada no lugar melhor que a IA achou perto, ou um
+    alfinete com o aviso quando não há lugar melhor;
+- o relatório (`out/terreno/construir.json`) que a página mostra no painel.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+from .dados import carregar, erros_marcas
+from .pagina import gravar_marcas
+
+
+def _propostas_das_obras(pl) -> list[dict]:
+    out = []
+    for nl in pl.obras:
+        if not nl.avisos:
+            continue
+        texto = "; ".join(nl.avisos)
+        if nl.sugestao:
+            out.append({"tipo": "posicao", "alvo": f"construcao:{nl.id}", "autor": "ia", "estado": "proposta",
+                        "sobre": nl.marca, "pontos": [nl.sugestao["pos"]], "rotacao": nl.sugestao["rot"],
+                        "texto": f"lugar melhor para {nl.id} ({nl.sugestao['motivo']}). No lugar marcado: {texto}"})
+        else:
+            x, z = nl.pos
+            out.append({"tipo": "alfinete", "autor": "ia", "estado": "proposta", "sobre": nl.marca,
+                        "pontos": [[x, z]], "texto": f"{nl.id}: {texto}"})
+    return out
+
+
+def registrar(v, pl) -> str:
+    """Grava no marcas.json: feitas e propostas. Lê o arquivo de novo (a página pode ter mudado) e só mexe nas
+    marcas pelo id."""
+    pasta = v.pasta
+    arq = pasta / "marcas.json"
+    raw = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {"marcas": []}
+    marcas = raw.get("marcas", [])
+    feitas = 0
+    for m in marcas:
+        if m["id"] in pl.usadas and m.get("estado") == "aceita":
+            m["estado"] = "feita"
+            feitas += 1
+    novas = list(pl.propostas) + _propostas_das_obras(pl)
+    sobre = {n["sobre"] for n in novas}
+    marcas = [m for m in marcas if not (m.get("autor") == "ia" and m.get("estado") == "proposta"
+                                        and m.get("sobre") in sobre)]
+    usados = {m["id"] for m in marcas}
+    k = 1
+    for n in novas:
+        while f"ia{k:04d}" in usados:
+            k += 1
+        n = {"id": f"ia{k:04d}", **n}
+        usados.add(n["id"])
+        marcas.append(n)
+    erros = erros_marcas(carregar(pasta), marcas)
+    if erros:
+        return "marcas NÃO gravadas (a lista nova não passou na checagem):\n  " + "\n  ".join(erros[:10])
+    gravar_marcas(arq, marcas)
+    return f"marcas: {feitas} passaram a 'feita'; {len(novas)} proposta(s) da IA na mesa"
+
+
+def relatorio(pl, destino: Path, exportou: bool) -> str:
+    obras = [{"marca": nl.marca, "id": nl.id, "pos": list(nl.pos), "rot": nl.rot, "y0": nl.y0,
+              "foge": [round(nl.foge[0], 2), round(nl.foge[1], 2)], "avisos": nl.avisos,
+              "sugestao": nl.sugestao, "inspetor": nl.inspecao, "blocos": len(nl.blocos)} for nl in pl.obras]
+    obras += [{"marca": f"lote {ol.lote}", "id": ol.id, "pos": list(ol.pos), "rot": ol.rot, "y0": ol.piso,
+               "foge": [0, 0], "avisos": [], "sugestao": None, "inspetor": ol.inspecao, "blocos": len(ol.blocos)}
+              for ol in getattr(pl, "obras_lote", [])]
+    rel = {"quando": time.strftime("%Y-%m-%d %H:%M"), "exportou": exportou, "usadas": pl.usadas,
+           "obras": obras, "pecas": [{"nome": p.nome, "blocos": len(p.blocos)} for p in pl.pecas],
+           "notas": pl.notas}
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(json.dumps(rel, ensure_ascii=False, indent=1), encoding="utf-8")
+    return f"relatório em {destino}"
+
+
+# ------------------------------------------------------------------ o pacote com o servidor ligado
+
+PENDENTE = Path(__file__).resolve().parent.parent / "out" / "terreno" / "pendente"
+
+
+def preparar_pendente(t, veg, save: Path) -> list[str]:
+    """Com o servidor ligado: escreve o pacote numa cópia (out/terreno/pendente) do oldstories/ do save, para
+    instalar em segundos quando ele parar (`python -m mesa instalar`). Devolve as regiões que vão mudar."""
+    import shutil
+    from .terreno.pacote import exportar
+    if PENDENTE.exists():
+        shutil.rmtree(PENDENTE)
+    PENDENTE.mkdir(parents=True)
+    if (save / "oldstories").exists():
+        shutil.copytree(save / "oldstories", PENDENTE / "oldstories")
+    mudou = exportar(t, PENDENTE, veg)
+    (PENDENTE / "save.txt").write_text(str(save), encoding="utf-8")
+    return mudou
+
+
+def instalar_pendente(save: Path, biomas) -> str:
+    """Põe o pacote pendente no save (servidor desligado), os biomas no level.dat e apaga as regiões que mudaram."""
+    import shutil
+    from osw.regen import regen
+    src = PENDENTE / "oldstories"
+    if not src.exists():
+        return "nada pendente"
+    dst = save / "oldstories"
+    for sub in ("worldgen", "regions", "spawn_zones"):
+        if not (src / sub).exists():
+            continue
+        if sub == "worldgen":
+            if (dst / sub).exists():
+                shutil.rmtree(dst / sub)
+            shutil.copytree(src / sub, dst / sub)
+        else:                                       # só os wg_*.json da ferramenta; os feitos à mão ficam
+            (dst / sub).mkdir(parents=True, exist_ok=True)
+            for f in (dst / sub).glob("wg_*.json"):
+                f.unlink()
+            for f in (src / sub).glob("wg_*.json"):
+                shutil.copy2(f, dst / sub / f.name)
+    msg = []
+    if (save / "level.dat").exists():
+        from osw.export.leveldat import update_biomes
+        msg.append(str(update_biomes(save / "level.dat", biomas)))
+    apagadas = regen(save)
+    shutil.rmtree(PENDENTE)
+    msg.append(f"pacote instalado em {dst / 'worldgen'}; regen: {len(apagadas)} arquivo(s) de região apagados")
+    return "\n".join(msg)

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old Stories: mapa do mundo</title>
+<style>
+  :root { --bg: #1b1a1f; --panel: #26242c; --text: #ece8f0; --muted: #a39fae; --line: #3a3742; --accent: #e8923a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+  #wrap { display: flex; height: 100%; }
+  #side { width: 300px; min-width: 300px; background: var(--panel); border-right: 1px solid var(--line); padding: 12px; overflow-y: auto; }
+  #side h1 { font-size: 15px; margin: 0 0 4px; }
+  #side h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+  label { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+  #map { flex: 1; position: relative; overflow: hidden; cursor: grab; }
+  #map.drag { cursor: grabbing; }
+  canvas { display: block; }
+  #coords { position: absolute; left: 8px; bottom: 8px; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 4px; font-family: ui-monospace, monospace; pointer-events: none; }
+  #info { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; background: #1f1d24; border: 1px solid var(--line); border-radius: 4px; padding: 8px; min-height: 60px; }
+  button { background: var(--accent); color: #1a1420; border: 0; border-radius: 4px; padding: 4px 10px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+  .legend { display: grid; grid-template-columns: 14px 1fr; gap: 3px 6px; align-items: center; }
+  .sw { width: 14px; height: 14px; border-radius: 2px; border: 1px solid rgba(255,255,255,.2); }
+  input[type=search] { width: 100%; background: #1f1d24; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px 7px; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="side">
+    <h1 id="title">Mapa</h1>
+    <div class="muted" id="subtitle"></div>
+    <h2>Fundo</h2>
+    <label><input type="radio" name="base" value="biome" checked> Biomas com relevo</label>
+    <label><input type="radio" name="base" value="relief"> Relevo (altura)</label>
+    <h2>Camadas</h2>
+    <label><input type="checkbox" data-layer="steep" checked> Encostas de pedra</label>
+    <label><input type="checkbox" data-layer="rivers" checked> Rios</label>
+    <label><input type="checkbox" data-layer="lakes" checked> Lagos</label>
+    <label><input type="checkbox" data-layer="roads" checked> Estradas</label>
+    <label><input type="checkbox" data-layer="places" checked> Lugares</label>
+    <label><input type="checkbox" data-layer="pieces" checked> Construções e lotes</label>
+    <label><input type="checkbox" data-layer="regions"> Regiões do mod (wg_)</label>
+    <label><input type="checkbox" data-layer="zones"> Zonas de spawn</label>
+    <label><input type="checkbox" data-layer="chambers" checked> Câmaras e túneis</label>
+    <label><input type="checkbox" data-layer="caves"> Cavernas naturais (intensidade)</label>
+    <label><input type="checkbox" data-layer="ores"> Províncias de minério</label>
+    <label><input type="checkbox" data-layer="falls" checked> Cachoeiras</label>
+    <label><input type="checkbox" data-layer="trees" checked> Árvores gigantes</label>
+    <label><input type="checkbox" data-layer="dungeons" checked> Dungeons (salas e escada)</label>
+    <label><input type="checkbox" data-layer="sky" checked> Ilhas voadoras</label>
+    <label><input type="checkbox" data-layer="lands"> Terras e culturas</label>
+    <label><input type="checkbox" data-layer="grid"> Grade de regiões (.mca)</label>
+    <h2>Buscar</h2>
+    <input type="search" id="search" placeholder="id de lugar, estrada, rio, peça...">
+    <h2>Clique no mapa</h2>
+    <div id="info" class="muted">Clique em qualquer ponto para ver o que existe ali.</div>
+    <button id="copy">Copiar</button>
+    <h2>Biomas</h2>
+    <div class="legend" id="legend"></div>
+    <p class="muted">Roda do mouse: zoom. Arrastar: mover. Duplo clique: centralizar.</p>
+  </div>
+  <div id="map"><canvas id="cv"></canvas><div id="coords"></div></div>
+</div>
+<script src="data.js"></script>
+<script>
+(function () {
+  const D = window.OSW, W = D.world, F = D.features, G = D.grid;
+  document.getElementById('title').textContent = 'Mapa: ' + W.id;
+  document.getElementById('subtitle').textContent = W.size_x + ' x ' + W.size_z + ' blocos, mar em y ' + W.sea_level +
+    ', encostas de pedra ' + (100 * G.steep_fraction).toFixed(1) + '%';
+  const legend = document.getElementById('legend');
+  D.biomes.forEach(b => {
+    const s = document.createElement('div'); s.className = 'sw'; s.style.background = b.color;
+    const t = document.createElement('div'); t.textContent = b.id.replace('oldstories:', '');
+    legend.append(s, t);
+  });
+
+  const dec = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const hBytes = dec(G.height), hView = new DataView(hBytes.buffer);
+  const bBytes = dec(G.biome);
+
+  const imgs = {};
+  ['biome', 'relief', 'steep', 'caves', 'ores', 'sky', 'lands'].forEach(n => { const i = new Image(); i.src = 'layers/' + n + '.png'; i.onload = draw; imgs[n] = i; });
+
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), map = document.getElementById('map');
+  let scale = 1, ox = 0, oz = 0;   // tela = (mundo - origem) * scale
+  const on = {}; document.querySelectorAll('[data-layer]').forEach(c => { on[c.dataset.layer] = c.checked; c.onchange = () => { on[c.dataset.layer] = c.checked; draw(); }; });
+  let base = 'biome'; document.querySelectorAll('[name=base]').forEach(r => r.onchange = () => { base = r.value; draw(); });
+
+  function fit() {
+    cv.width = map.clientWidth; cv.height = map.clientHeight;
+    scale = Math.min(cv.width / W.size_x, cv.height / W.size_z);
+    ox = W.min_x - (cv.width / scale - W.size_x) / 2; oz = W.min_z - (cv.height / scale - W.size_z) / 2;
+    draw();
+  }
+  const sx = x => (x - ox) * scale, sz = z => (z - oz) * scale;
+  const wx = px => px / scale + ox, wz = pz => pz / scale + oz;
+
+  function poly(pts, close) {
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(sx(p[0]), sz(p[1])) : ctx.moveTo(sx(p[0]), sz(p[1])));
+    if (close) ctx.closePath();
+  }
+  function rect(b) { ctx.beginPath(); ctx.rect(sx(b[0]), sz(b[1]), Math.max((b[2] - b[0]) * scale, 1), Math.max((b[3] - b[1]) * scale, 1)); }
+  const KIND = { house: '#c94f3d', smithy: '#555b6e', tavern: '#c0821f', guild: '#7a4fb5', temple: '#e0c35a', market: '#3d9c8f',
+                 tree: '#2e5e2a', dungeon: '#8a1f2a', wall: '#9a9488', gate: '#d8d0c0', pier: '#8a5e3c', well: '#4fb0b3' };
+  const ROADC = { real: '#e8d9a8', caminho: '#c9a36a', trilha: '#9c7b4f', rua: '#d9cdb4' };
+
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#10141c'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.imageSmoothingEnabled = scale < 0.25;
+    const im = imgs[base];
+    if (im && im.complete) ctx.drawImage(im, sx(W.min_x), sz(W.min_z), W.size_x * scale, W.size_z * scale);
+    if (on.steep && imgs.steep.complete) ctx.drawImage(imgs.steep, sx(W.min_x), sz(W.min_z), W.size_x * scale, W.size_z * scale);
+    ['caves', 'ores', 'lands', 'sky'].forEach(n => { if (on[n] && imgs[n].complete) ctx.drawImage(imgs[n], sx(W.min_x), sz(W.min_z), W.size_x * scale, W.size_z * scale); });
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (on.lakes) F.lakes.forEach(l => { poly(l.poly, true); ctx.fillStyle = 'rgba(60,130,200,.85)'; ctx.fill(); });
+    if (on.rivers) F.rivers.forEach(r => { poly(r.pts); ctx.strokeStyle = '#3c82c8'; ctx.lineWidth = Math.max(r.width * scale, 1.2); ctx.stroke(); });
+    if (on.falls) (F.falls || []).forEach(f => {
+      ctx.beginPath(); ctx.arc(sx(f.x), sz(f.z), Math.max(4, 10 * scale), 0, 7);
+      ctx.fillStyle = 'rgba(120,200,255,.9)'; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+    if (on.trees) {
+      const r = Math.max(1.2, 9 * scale);
+      ctx.fillStyle = 'rgba(30,70,30,.75)';
+      (F.trees || []).forEach(t => { ctx.beginPath(); ctx.arc(sx(t[0]), sz(t[1]), r, 0, 7); ctx.fill(); });
+    }
+    if (on.dungeons) (F.dungeons || []).forEach(d => {
+      ctx.setLineDash([3, 2]); ctx.lineWidth = 1.5;
+      d.corridors.forEach(b => { rect([b[0], b[1], b[2] + 1, b[3] + 1]); ctx.strokeStyle = '#d0606a'; ctx.stroke(); });
+      d.room_boxes.forEach(b => { rect([b[0], b[1], b[2] + 1, b[3] + 1]); ctx.fillStyle = b[5] ? 'rgba(200,40,50,.55)' : 'rgba(138,31,42,.35)'; ctx.fill(); ctx.strokeStyle = '#ff8a8a'; ctx.stroke(); });
+      ctx.setLineDash([]);
+      poly([d.stair[0], d.stair[1]]); ctx.strokeStyle = '#6fb0ff'; ctx.lineWidth = Math.max(2, 3 * scale); ctx.stroke();
+    });
+    if (on.lands) (F.lands || []).forEach(r => {
+      poly(r.poly, true); ctx.strokeStyle = r.color; ctx.lineWidth = 2; ctx.setLineDash([8, 5]); ctx.stroke(); ctx.setLineDash([]);
+      const cx = r.poly.reduce((a, p) => a + p[0], 0) / r.poly.length, cz = r.poly.reduce((a, p) => a + p[1], 0) / r.poly.length;
+      ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+      const label = r.name + ' (' + r.culture + (r.status === 'nucleo' ? ', núcleo' : '') + ')';
+      ctx.strokeText(label, sx(cx), sz(cz)); ctx.fillStyle = '#fff'; ctx.fillText(label, sx(cx), sz(cz)); ctx.textAlign = 'start';
+    });
+    if (on.chambers) {
+      F.chambers.forEach(c => { ctx.beginPath(); ctx.ellipse(sx(c.center[0]), sz(c.center[2]), c.radius[0] * scale, c.radius[2] * scale, 0, 0, 7);
+        ctx.strokeStyle = '#b06bff'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]); });
+      F.tunnels.forEach(t => { poly(t.pts); ctx.strokeStyle = '#b06bff'; ctx.setLineDash([2, 3]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); });
+    }
+    if (on.roads) F.roads.forEach(r => {
+      for (let i = 0; i < r.pts.length - 1; i++) {
+        ctx.beginPath(); ctx.moveTo(sx(r.pts[i][0]), sz(r.pts[i][1])); ctx.lineTo(sx(r.pts[i + 1][0]), sz(r.pts[i + 1][1]));
+        const k = r.kinds[i];
+        ctx.strokeStyle = k === 'bridge' ? '#ffffff' : k === 'tunnel' ? '#b06bff' : (ROADC[r.cls] || '#c9a36a');
+        ctx.lineWidth = Math.max(r.width * scale, k === 'ground' ? 1.5 : 2.5); ctx.stroke();
+      }
+    });
+    if (on.pieces) {
+      if (scale > 0.15) F.pads.forEach(p => { rect(p.box); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.stroke(); });
+      F.pieces.forEach(p => { rect(p.box); ctx.fillStyle = KIND[p.kind] || '#c94f3d'; ctx.fill(); });
+    }
+    if (on.regions) F.regions.forEach(r => { rect(r.box); ctx.strokeStyle = '#f6c95c'; ctx.lineWidth = 1.5; ctx.stroke(); });
+    if (on.zones) F.zones.forEach(r => { rect(r.box); ctx.fillStyle = 'rgba(192,82,31,.25)'; ctx.fill(); ctx.strokeStyle = '#c0521f'; ctx.stroke(); });
+    if (on.grid && scale > 0.02) {
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
+      for (let x = Math.ceil(W.min_x / 512) * 512; x <= W.min_x + W.size_x; x += 512) { ctx.beginPath(); ctx.moveTo(sx(x), sz(W.min_z)); ctx.lineTo(sx(x), sz(W.min_z + W.size_z)); ctx.stroke(); }
+      for (let z = Math.ceil(W.min_z / 512) * 512; z <= W.min_z + W.size_z; z += 512) { ctx.beginPath(); ctx.moveTo(sx(W.min_x), sz(z)); ctx.lineTo(sx(W.min_x + W.size_x), sz(z)); ctx.stroke(); }
+    }
+    if (on.places) F.places.forEach(p => {
+      if (p.outline) { poly(p.outline, true); ctx.strokeStyle = '#f6c95c'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(sx(p.x), sz(p.z), 5, 0, 7); ctx.fillStyle = '#f6c95c'; ctx.fill(); ctx.strokeStyle = '#1a1420'; ctx.stroke();
+      ctx.font = '600 12px system-ui'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3;
+      ctx.strokeText(p.name || p.id, sx(p.x) + 8, sz(p.z) + 4); ctx.fillText(p.name || p.id, sx(p.x) + 8, sz(p.z) + 4);
+    });
+  }
+
+  function lookup(x, z) {
+    const j = Math.floor((x - W.min_x) / G.step), i = Math.floor((z - W.min_z) / G.step);
+    if (i < 0 || j < 0 || i >= G.h || j >= G.w) return null;
+    const k = i * G.w + j;
+    const h = hView.getUint16(k * 2, true) / 16 + W.min_y;
+    const b = bBytes[k];
+    return { ground: h - 1, biome: b === 255 ? '-' : D.biomes[b].id };
+  }
+  function segDist(px, pz, a, b) {
+    const dx = b[0] - a[0], dz = b[1] - a[1], ll = dx * dx + dz * dz;
+    const t = ll ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / ll)) : 0;
+    return [Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz), t];
+  }
+  function lineHit(pts, x, z, tol) {
+    let best = Infinity, seg = -1;
+    for (let i = 0; i < pts.length - 1; i++) { const d = segDist(x, z, pts[i], pts[i + 1])[0]; if (d < best) { best = d; seg = i; } }
+    return best <= tol ? seg : -1;
+  }
+  function inPoly(x, z, pts) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[i], b = pts[j];
+      if ((a[1] > z) !== (b[1] > z) && x < a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) c = !c;
+    }
+    return c;
+  }
+  const inBox = (b, x, z, m) => x >= b[0] - m && x <= b[2] + m && z >= b[1] - m && z <= b[3] + m;
+
+  let lastText = '';
+  function inspect(x, z) {
+    const tol = 6 / scale, L = [];
+    L.push('x ' + Math.floor(x) + '  z ' + Math.floor(z) + '  r.' + Math.floor(x / 512) + '.' + Math.floor(z / 512));
+    const g = lookup(x, z);
+    if (g) L.push('chão ~' + g.ground.toFixed(1) + '  bioma ' + g.biome);
+    F.places.forEach(p => { if (Math.hypot(p.x - x, p.z - z) <= Math.max(tol, p.radius || 0)) L.push('lugar ' + p.id + (p.name ? ' (' + p.name + ')' : '') + (p.kind ? ' ' + p.kind : '')); });
+    F.pieces.forEach(p => { if (inBox(p.box, x, z, tol * 0.3)) L.push('peça ' + p.id + '  ' + p.template + '  y ' + p.y); });
+    F.pads.forEach(p => { if (inBox(p.box, x, z, 0)) L.push('lote ' + p.id + '  y ' + p.y); });
+    F.roads.forEach(r => { const s = lineHit(r.pts, x, z, Math.max(tol, r.width / 2)); if (s >= 0) L.push('estrada ' + r.id + ' (' + r.cls + ') trecho ' + s + ' ' + r.kinds[s] + '  y ' + r.ys[s]); });
+    F.rivers.forEach(r => { const s = lineHit(r.pts, x, z, Math.max(tol, r.width / 2)); if (s >= 0) L.push('rio ' + r.id + ' trecho ' + s + '  nível ' + r.levels[s] + '  largura ' + r.width); });
+    F.lakes.forEach(l => { if (inPoly(x, z, l.poly)) L.push('lago ' + l.id + '  nível ' + l.level); });
+    F.chambers.forEach(c => { const dx = (x - c.center[0]) / c.radius[0], dz = (z - c.center[2]) / c.radius[2]; if (dx * dx + dz * dz < 1) L.push('câmara ' + c.id + '  piso ' + c.floor); });
+    (F.falls || []).forEach(f => { if (Math.hypot(x - f.x, z - f.z) < 24) L.push('cachoeira ' + f.river + ': ' + f.top + ' -> ' + f.bottom); });
+    (F.trees || []).forEach(t => { if (Math.hypot(x - t[0], z - t[1]) < Math.max(tol, 4)) L.push('árvore gigante ' + t[2] + ' em ' + t[0] + ', ' + t[1]); });
+    (F.dungeons || []).forEach(d => {
+      d.room_boxes.forEach((b, i) => { if (inBox([b[0], b[1], b[2] + 1, b[3] + 1], x, z, 0)) L.push('dungeon ' + d.id + ' sala ' + i + (b[5] ? ' (chefe)' : '') + '  piso ' + d.floor + '  vão ' + b[4]); });
+      if (Math.hypot(x - d.entrance[0], z - d.entrance[2]) < Math.max(tol, 6)) L.push('dungeon ' + d.id + ': boca em y ' + d.entrance[1]);
+    });
+    F.regions.forEach(r => { if (inBox(r.box, x, z, 0)) L.push('região ' + r.id + ' "' + r.name + '" ' + r.type); });
+    F.zones.forEach(r => { if (inBox(r.box, x, z, 0)) L.push('zona ' + r.id + '  ' + r.mobs.join(', ')); });
+    F.patches.forEach(p => { if (inBox(p.box, x, z, 0)) L.push('patch ' + p.id); });
+    lastText = L.join('\n');
+    const info = document.getElementById('info'); info.textContent = lastText; info.classList.remove('muted');
+  }
+  document.getElementById('copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(lastText);
+
+  let drag = null, moved = false;
+  cv.addEventListener('mousedown', e => { drag = [e.offsetX, e.offsetY, ox, oz]; moved = false; map.classList.add('drag'); });
+  window.addEventListener('mouseup', e => {
+    map.classList.remove('drag');
+    if (drag && !moved && e.target === cv) inspect(wx(e.offsetX), wz(e.offsetY));
+    drag = null;
+  });
+  cv.addEventListener('mousemove', e => {
+    const x = wx(e.offsetX), z = wz(e.offsetY), g = lookup(x, z);
+    document.getElementById('coords').textContent = Math.floor(x) + ', ' + Math.floor(z) + (g ? '  y~' + Math.round(g.ground) + '  ' + g.biome.replace('oldstories:', '') : '');
+    if (drag) {
+      const dx = e.offsetX - drag[0], dz = e.offsetY - drag[1];
+      if (Math.abs(dx) + Math.abs(dz) > 3) moved = true;
+      ox = drag[2] - dx / scale; oz = drag[3] - dz / scale; draw();
+    }
+  });
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const x = wx(e.offsetX), z = wz(e.offsetY);
+    scale *= e.deltaY < 0 ? 1.25 : 0.8;
+    scale = Math.max(0.005, Math.min(scale, 16));
+    ox = x - e.offsetX / scale; oz = z - e.offsetY / scale; draw();
+  }, { passive: false });
+  cv.addEventListener('dblclick', e => { const x = wx(e.offsetX), z = wz(e.offsetY); ox = x - cv.width / 2 / scale; oz = z - cv.height / 2 / scale; draw(); });
+  function goto(x, z, s) { scale = s; ox = x - cv.width / 2 / scale; oz = z - cv.height / 2 / scale; draw(); inspect(x, z); }
+  document.getElementById('search').addEventListener('change', e => {
+    const q = e.target.value.trim().toLowerCase(); if (!q) return;
+    const p = F.places.find(p => p.id.toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q));
+    if (p) return goto(p.x, p.z, 1);
+    const pc = F.pieces.find(p => p.id.toLowerCase().includes(q));
+    if (pc) return goto((pc.box[0] + pc.box[2]) / 2, (pc.box[1] + pc.box[3]) / 2, 4);
+    for (const k of ['roads', 'rivers']) { const r = F[k].find(r => r.id.toLowerCase().includes(q)); if (r) { const m = r.pts[Math.floor(r.pts.length / 2)]; return goto(m[0], m[1], 0.5); } }
+    const l = F.lakes.find(l => l.id.toLowerCase().includes(q)); if (l) return goto(l.poly[0][0], l.poly[0][1], 0.5);
+  });
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+</body>
+</html>

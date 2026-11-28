@@ -1,0 +1,1407 @@
+[
+  {
+    "id": "minecraft:cobblestone",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "foundation",
+      "chimney"
+    ],
+    "color": "#6f6f6f",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:mossy_cobblestone",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "foundation"
+    ],
+    "color": "#5f7356",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:white_terracotta",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "wall"
+    ],
+    "color": "#d1b1a1",
+    "tags": [
+      "costa",
+      "vanilla",
+      "provisorio"
+    ]
+  },
+  {
+    "id": "minecraft:white_concrete_powder",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "wall"
+    ],
+    "color": "#e1e3e3",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:smooth_quartz",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab"
+    ],
+    "roles": [
+      "wall"
+    ],
+    "color": "y",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stripped_spruce_log",
+    "shapes": [
+      "log"
+    ],
+    "roles": [
+      "frame"
+    ],
+    "color": "c",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:spruce_planks",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "fence",
+      "door",
+      "trapdoor"
+    ],
+    "roles": [
+      "floor",
+      "frame"
+    ],
+    "color": "#73553a",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_prismarine",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab"
+    ],
+    "roles": [
+      "roof"
+    ],
+    "color": "u",
+    "tags": [
+      "costa",
+      "vanilla",
+      "provisorio"
+    ]
+  },
+  {
+    "id": "minecraft:glass_pane",
+    "shapes": [
+      "pane"
+    ],
+    "roles": [
+      "window"
+    ],
+    "color": "#c7e3ec",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:spruce_door",
+    "shapes": [
+      "door"
+    ],
+    "roles": [
+      "door"
+    ],
+    "color": "b",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:spruce_trapdoor",
+    "shapes": [
+      "trapdoor"
+    ],
+    "roles": [
+      "trapdoor"
+    ],
+    "color": "b",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:spruce_fence",
+    "shapes": [
+      "fence"
+    ],
+    "roles": [
+      "fence"
+    ],
+    "color": "b",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:spruce_stairs",
+    "shapes": [
+      "stairs"
+    ],
+    "roles": [
+      "chair"
+    ],
+    "color": "#73553a",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:spruce_slab",
+    "shapes": [
+      "slab"
+    ],
+    "roles": [
+      "counter"
+    ],
+    "color": "#73553a",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:spruce_pressure_plate",
+    "shapes": [
+      "plate"
+    ],
+    "roles": [
+      "table"
+    ],
+    "color": "#73553a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:cobblestone_wall",
+    "shapes": [
+      "wall"
+    ],
+    "roles": [
+      "chimney"
+    ],
+    "color": "#6f6f6f",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:wall_torch",
+    "shapes": [
+      "torch"
+    ],
+    "roles": [
+      "light"
+    ],
+    "color": "o",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:blue_bed",
+    "shapes": [
+      "bed"
+    ],
+    "roles": [
+      "bed"
+    ],
+    "color": "#3a5fa8",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:blue_carpet",
+    "shapes": [
+      "carpet"
+    ],
+    "roles": [
+      "carpet"
+    ],
+    "color": "#3a5fa8",
+    "tags": [
+      "costa",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:sandstone",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "foundation",
+      "wall"
+    ],
+    "color": "#d8c88e",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:smooth_sandstone",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab"
+    ],
+    "roles": [
+      "wall",
+      "roof"
+    ],
+    "color": "#e0d29e",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:cut_sandstone",
+    "shapes": [
+      "block",
+      "slab"
+    ],
+    "roles": [
+      "frame"
+    ],
+    "color": "#d4c48a",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:chiseled_sandstone",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "accent"
+    ],
+    "color": "#cdbd84",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:terracotta",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "wall"
+    ],
+    "color": "#985e43",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:orange_terracotta",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "accent"
+    ],
+    "color": "#a1531d",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stripped_acacia_log",
+    "shapes": [
+      "log"
+    ],
+    "roles": [
+      "frame"
+    ],
+    "color": "#ae5d3b",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:acacia_planks",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "fence",
+      "door",
+      "trapdoor"
+    ],
+    "roles": [
+      "floor"
+    ],
+    "color": "#a85a32",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:acacia_door",
+    "shapes": [
+      "door"
+    ],
+    "roles": [
+      "door"
+    ],
+    "color": "#a85a32",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:acacia_trapdoor",
+    "shapes": [
+      "trapdoor"
+    ],
+    "roles": [
+      "trapdoor"
+    ],
+    "color": "#a85a32",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:acacia_fence",
+    "shapes": [
+      "fence"
+    ],
+    "roles": [
+      "fence"
+    ],
+    "color": "#a85a32",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:acacia_stairs",
+    "shapes": [
+      "stairs"
+    ],
+    "roles": [
+      "chair"
+    ],
+    "color": "#a85a32",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:acacia_slab",
+    "shapes": [
+      "slab"
+    ],
+    "roles": [
+      "counter"
+    ],
+    "color": "#a85a32",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:acacia_pressure_plate",
+    "shapes": [
+      "plate"
+    ],
+    "roles": [
+      "table"
+    ],
+    "color": "#a85a32",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:smooth_sandstone_stairs",
+    "shapes": [
+      "stairs"
+    ],
+    "roles": [
+      "roof"
+    ],
+    "color": "#e0d29e",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:smooth_sandstone_slab",
+    "shapes": [
+      "slab"
+    ],
+    "roles": [
+      "roof"
+    ],
+    "color": "#e0d29e",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:sandstone_wall",
+    "shapes": [
+      "wall"
+    ],
+    "roles": [
+      "chimney"
+    ],
+    "color": "#d8c88e",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:orange_bed",
+    "shapes": [
+      "bed"
+    ],
+    "roles": [
+      "bed"
+    ],
+    "color": "#d87f33",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:orange_carpet",
+    "shapes": [
+      "carpet"
+    ],
+    "roles": [
+      "carpet"
+    ],
+    "color": "#d87f33",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:mud_bricks",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "wall"
+    ],
+    "color": "#8a6c52",
+    "tags": [
+      "deserto",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_log",
+    "shapes": [
+      "log"
+    ],
+    "roles": [
+      "frame"
+    ],
+    "color": "#3c2a18",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stripped_dark_oak_log",
+    "shapes": [
+      "log"
+    ],
+    "roles": [
+      "frame"
+    ],
+    "color": "#4a3522",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_planks",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "fence",
+      "door",
+      "trapdoor"
+    ],
+    "roles": [
+      "floor",
+      "wall"
+    ],
+    "color": "#432b17",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_door",
+    "shapes": [
+      "door"
+    ],
+    "roles": [
+      "door"
+    ],
+    "color": "#432b17",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_trapdoor",
+    "shapes": [
+      "trapdoor"
+    ],
+    "roles": [
+      "trapdoor"
+    ],
+    "color": "#432b17",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_fence",
+    "shapes": [
+      "fence"
+    ],
+    "roles": [
+      "fence"
+    ],
+    "color": "#432b17",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_stairs",
+    "shapes": [
+      "stairs"
+    ],
+    "roles": [
+      "chair"
+    ],
+    "color": "#432b17",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_slab",
+    "shapes": [
+      "slab"
+    ],
+    "roles": [
+      "counter"
+    ],
+    "color": "#432b17",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_pressure_plate",
+    "shapes": [
+      "plate"
+    ],
+    "roles": [
+      "table"
+    ],
+    "color": "#432b17",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:moss_block",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "roof"
+    ],
+    "color": "q",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:mossy_stone_bricks",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "foundation"
+    ],
+    "color": "#6a7a5c",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stone_bricks",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "foundation",
+      "wall"
+    ],
+    "color": "#7a7a7a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:cracked_stone_bricks",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "foundation"
+    ],
+    "color": "#727272",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stone_brick_wall",
+    "shapes": [
+      "wall"
+    ],
+    "roles": [
+      "wall"
+    ],
+    "color": "#7a7a7a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stone_brick_stairs",
+    "shapes": [
+      "stairs"
+    ],
+    "roles": [
+      "roof"
+    ],
+    "color": "#7a7a7a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stone_brick_slab",
+    "shapes": [
+      "slab"
+    ],
+    "roles": [
+      "roof"
+    ],
+    "color": "#7a7a7a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:mossy_cobblestone_wall",
+    "shapes": [
+      "wall"
+    ],
+    "roles": [
+      "chimney"
+    ],
+    "color": "#5f7356",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:green_bed",
+    "shapes": [
+      "bed"
+    ],
+    "roles": [
+      "bed"
+    ],
+    "color": "#4f7a32",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:green_carpet",
+    "shapes": [
+      "carpet"
+    ],
+    "roles": [
+      "carpet"
+    ],
+    "color": "#4f7a32",
+    "tags": [
+      "floresta",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:lantern",
+    "shapes": [
+      "lantern"
+    ],
+    "roles": [
+      "light"
+    ],
+    "color": "o",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dirt_path",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "road"
+    ],
+    "color": "#94794a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:coarse_dirt",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "road"
+    ],
+    "color": "#77553b",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:gravel",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "road"
+    ],
+    "color": "#857e7a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dirt",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "fill"
+    ],
+    "color": "#7a5638",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stone",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab"
+    ],
+    "roles": [
+      "fill",
+      "road"
+    ],
+    "color": "#7d7d7d",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:polished_andesite",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab"
+    ],
+    "roles": [
+      "road"
+    ],
+    "color": "#878a89",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:andesite",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "road"
+    ],
+    "color": "#8a8a8a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:oak_planks",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "fence"
+    ],
+    "roles": [
+      "deck"
+    ],
+    "color": "#a8864f",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:oak_log",
+    "shapes": [
+      "log"
+    ],
+    "roles": [
+      "frame"
+    ],
+    "color": "#6b5232",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:oak_leaves",
+    "shapes": [
+      "leaves"
+    ],
+    "roles": [
+      "leaves"
+    ],
+    "color": "#4a7a2a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:dark_oak_leaves",
+    "shapes": [
+      "leaves"
+    ],
+    "roles": [
+      "leaves"
+    ],
+    "color": "#2f5a1f",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:jungle_log",
+    "shapes": [
+      "log"
+    ],
+    "roles": [
+      "frame"
+    ],
+    "color": "#5a4a2a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:jungle_leaves",
+    "shapes": [
+      "leaves"
+    ],
+    "roles": [
+      "leaves"
+    ],
+    "color": "#3d7a1f",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:spruce_log",
+    "shapes": [
+      "log"
+    ],
+    "roles": [
+      "frame"
+    ],
+    "color": "#3a2a18",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:mangrove_roots",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "roots"
+    ],
+    "color": "#4a3a28",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:rooted_dirt",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "roots"
+    ],
+    "color": "#8a6448",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:moss_carpet",
+    "shapes": [
+      "carpet"
+    ],
+    "roles": [
+      "detail"
+    ],
+    "color": "q",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:vine",
+    "shapes": [
+      "vine"
+    ],
+    "roles": [
+      "detail"
+    ],
+    "color": "#3a6a22",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:polished_deepslate",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "wall"
+    ],
+    "color": "#48484d",
+    "tags": [
+      "anao",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:deepslate_bricks",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "wall",
+      "foundation"
+    ],
+    "color": "#4f4f53",
+    "tags": [
+      "anao",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:deepslate_tiles",
+    "shapes": [
+      "block",
+      "stairs",
+      "slab",
+      "wall"
+    ],
+    "roles": [
+      "roof"
+    ],
+    "color": "#36363a",
+    "tags": [
+      "anao",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:cracked_deepslate_bricks",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "foundation"
+    ],
+    "color": "#4a4a4e",
+    "tags": [
+      "anao",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:chiseled_deepslate",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "accent"
+    ],
+    "color": "#3a3a3e",
+    "tags": [
+      "anao",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:iron_bars",
+    "shapes": [
+      "pane"
+    ],
+    "roles": [
+      "window"
+    ],
+    "color": "#a8afbb",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:iron_door",
+    "shapes": [
+      "door"
+    ],
+    "roles": [
+      "door"
+    ],
+    "color": "#c8c8c8",
+    "tags": [
+      "anao",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:chain",
+    "shapes": [
+      "chain"
+    ],
+    "roles": [
+      "detail"
+    ],
+    "color": "#4c5263",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:red_bed",
+    "shapes": [
+      "bed"
+    ],
+    "roles": [
+      "bed"
+    ],
+    "color": "#9c2a2a",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:gray_carpet",
+    "shapes": [
+      "carpet"
+    ],
+    "roles": [
+      "carpet"
+    ],
+    "color": "#4c5263",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:soul_lantern",
+    "shapes": [
+      "lantern"
+    ],
+    "roles": [
+      "light"
+    ],
+    "color": "v",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:glowstone",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "light"
+    ],
+    "color": "o",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:stone_slab",
+    "shapes": [
+      "slab"
+    ],
+    "roles": [
+      "road"
+    ],
+    "color": "#7d7d7d",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:polished_andesite_slab",
+    "shapes": [
+      "slab"
+    ],
+    "roles": [
+      "road"
+    ],
+    "color": "#878a89",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:sand",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "road"
+    ],
+    "color": "#dccf9b",
+    "tags": [
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:white_wool",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "awning"
+    ],
+    "color": "#e9ecec",
+    "tags": [
+      "areia",
+      "vanilla",
+      "provisorio"
+    ]
+  },
+  {
+    "id": "minecraft:orange_wool",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "awning"
+    ],
+    "color": "#f07613",
+    "tags": [
+      "areia",
+      "vanilla",
+      "provisorio"
+    ]
+  },
+  {
+    "id": "minecraft:red_wool",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "awning"
+    ],
+    "color": "#a12722",
+    "tags": [
+      "areia",
+      "vanilla",
+      "provisorio"
+    ]
+  },
+  {
+    "id": "minecraft:yellow_wool",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "awning"
+    ],
+    "color": "#f8c527",
+    "tags": [
+      "areia",
+      "vanilla",
+      "provisorio"
+    ]
+  },
+  {
+    "id": "minecraft:barrel",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "decor"
+    ],
+    "color": "#7a5a35",
+    "tags": [
+      "dungeon",
+      "vanilla"
+    ]
+  },
+  {
+    "id": "minecraft:cobweb",
+    "shapes": [
+      "block"
+    ],
+    "roles": [
+      "decor"
+    ],
+    "color": "#e6e6e6",
+    "tags": [
+      "dungeon",
+      "vanilla"
+    ]
+  }
+]

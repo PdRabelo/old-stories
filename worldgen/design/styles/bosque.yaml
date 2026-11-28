@@ -1,0 +1,38 @@
+# Estilo "bosque" (W6, provisório, só blocos vanilla): povo da floresta gigante do noroeste.
+# Casas de carvalho-escuro e abeto, quase sempre em palafitas (o chão da mata é úmido e cheio de raiz),
+# telhado íngreme de musgo com escadas de carvalho-escuro, trepadeira nas paredes.
+id: bosque
+roles:
+  foundation: [[minecraft:mossy_cobblestone, 2], [minecraft:cobblestone, 1]]
+  rim: minecraft:stripped_dark_oak_log
+  stilt: minecraft:dark_oak_log
+  wall: [[minecraft:spruce_planks, 5], [minecraft:dark_oak_planks, 1]]
+  frame: minecraft:dark_oak_log
+  floor: minecraft:dark_oak_planks
+  roof_stairs: minecraft:dark_oak_stairs
+  roof_slab: minecraft:dark_oak_slab
+  roof_block: minecraft:moss_block
+  window: minecraft:glass_pane
+  door: minecraft:dark_oak_door
+  trapdoor: minecraft:dark_oak_trapdoor
+  fence: minecraft:dark_oak_fence
+  chair: minecraft:spruce_stairs
+  counter: minecraft:spruce_slab
+  chimney: minecraft:mossy_cobblestone
+  chimney_top: minecraft:mossy_cobblestone_wall
+roof: {shapes: [[gable, 1]], overhang: 1, pitch: 2}
+storey_height: [3, 4]
+window: [single, double]
+framing: true
+flower_boxes: 0.25
+weathering: 0.1
+variants:
+  minecraft:mossy_cobblestone: [minecraft:cobblestone]
+  minecraft:spruce_planks: [minecraft:dark_oak_planks]
+vines: 0.12
+stilts: {chance: 0.7, height: [2, 3]}
+door_lamp: minecraft:wall_torch
+bed_color: minecraft:green_bed
+carpet: minecraft:moss_carpet
+table_top: minecraft:dark_oak_pressure_plate
+street_style: terra

@@ -1,0 +1,16 @@
+# Vila do povo do bosque (W6), no meio da mata velha do noroeste (bioma floresta_gigante, árvores
+# gigantes em volta). Casas em palafitas com telhado íngreme de musgo, paliçada, ruas de terra.
+id: raiz_funda
+name: Raiz Funda
+kind: village
+layout: grid
+style: bosque
+pos: [-4450, -4950]
+size: 65
+density: 0.7
+walls: palisade
+street_style: terra
+must_have: [guild, smithy, tavern]
+region_type: oldstories:city
+spawn_zones:
+  - {name: lobos da mata, mobs: [{mob: oldstories:corrupted_wolf, weight: 1}], ring: [150, 230], count: 3, max_mobs: 3}

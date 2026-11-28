@@ -1,0 +1,61 @@
+# Terras e culturas do mapa de teste do W7 (32 768 de lado). Quem mora onde, no macro.
+# A primeira terra da lista que contém o ponto vence. status: nucleo (aberto no lançamento, denso) ou
+# futuro (só terreno e biomas por enquanto; a cultura ganha estilo, lugares e quests depois).
+# styles: estilos de construção que a cultura usa (lugar com outro estilo vira aviso do validate).
+# As regras de bioma usam `region: <id>` (design/biomes); as fronteiras passam pelo mar ou por istmos.
+regions:
+  - id: nucleo
+    name: Reino do Meio
+    culture: reino
+    status: nucleo
+    color: "#e0c070"
+    styles: [costa, areia, bosque]
+    polygon: [[-7700, -7400], [7500, -7400], [7500, 7400], [-7700, 7400]]
+
+  - id: ilhas_voadoras
+    name: Ilhas Voadoras
+    culture: celeste
+    status: futuro
+    color: "#c9a8ff"
+    styles: []
+    polygon: [[10000, -14800], [15200, -14800], [15200, -7000], [10000, -7000]]
+
+  - id: planicies_do_vazio
+    name: Planícies do Vazio
+    culture: vazio
+    status: futuro
+    color: "#b8c0b0"
+    styles: []
+    polygon: [[8800, -16384], [16384, -16384], [16384, -4600], [8800, -4600]]
+
+  - id: norte
+    name: Norte Gelado
+    culture: nortenho
+    status: futuro
+    color: "#a8d0e8"
+    styles: []
+    polygon: [[-16384, -16384], [8800, -16384], [8800, -7400], [-7700, -7400], [-7700, -8200], [-16384, -8200]]
+
+  - id: terras_mortas
+    name: Terras Mortas
+    culture: cinza
+    status: futuro
+    color: "#7a5a50"
+    styles: []
+    polygon: [[7500, -4600], [16384, -4600], [16384, 9200], [7500, 9200]]
+
+  - id: imperio
+    name: Império das Areias
+    culture: imperial
+    status: futuro
+    color: "#e8a050"
+    styles: [areia]
+    polygon: [[-16384, -8200], [-7700, -8200], [-7700, 7400], [-16384, 7400]]
+
+  - id: selva
+    name: Selva e Arquipélago
+    culture: ilheu
+    status: futuro
+    color: "#50b070"
+    styles: []
+    polygon: [[-16384, 7400], [7500, 7400], [7500, 9200], [16384, 9200], [16384, 16384], [-16384, 16384]]

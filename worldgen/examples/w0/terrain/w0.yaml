@@ -1,0 +1,20 @@
+# Terreno de teste do W0. Altura em y do chão.
+# Ordem importa: cada forma é aplicada sobre o resultado das anteriores.
+base: 70
+shapes:
+  # ilha: fora do raio vira fundo de mar
+  - {type: coast, id: costa, center: [0, 0], radius: 880, falloff: 140}
+
+  # colina suave a sudoeste, com estrada subindo
+  - {type: hill, id: colina, center: [-420, 320], radius: 220, height: 38}
+
+  # planalto com lago em cima e penhasco ao sul (por onde o rio cai)
+  - type: plateau
+    id: mesa
+    polygon: [[180, -560], [640, -560], [640, -100], [180, -100]]
+    height: 100
+    edge: 48          # encosta comum (blocos)
+    cliff: 3          # penhasco (blocos)
+    cliff_edges:      # quais lados são penhasco
+      - [[180, -100], [640, -100]]
+    detail: true      # precisa de patch em resolução de bloco (penhasco não cabe no raster de 16)

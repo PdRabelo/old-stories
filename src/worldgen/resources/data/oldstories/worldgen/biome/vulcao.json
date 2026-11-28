@@ -1,0 +1,37 @@
+{
+  "has_precipitation": false,
+  "temperature": 2.0,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 9072486,
+    "fog_color": 7165264,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [
+      "oldstories:cave_fluids",
+      "oldstories:slope_surface"
+    ],
+    [
+      "oldstories:map_water"
+    ],
+    [],
+    [],
+    [
+      "oldstories:roads",
+      "oldstories:planned_pieces"
+    ],
+    [],
+    [
+      "oldstories:map_ores"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,17 @@
+# Estradas. No W0 o traçado é dado por pontos de passagem; o A* entra no W4.
+styles:
+  terra:
+    surface: [[minecraft:dirt_path, 6], [minecraft:coarse_dirt, 2], [minecraft:gravel, 1]]
+    edge: [[minecraft:coarse_dirt, 2], [minecraft:dirt_path, 1]]
+    fill: minecraft:dirt
+    deck: [[minecraft:spruce_planks, 1]]
+    rail: minecraft:spruce_fence
+
+classes:
+  caminho: {width: 5, max_slope: 0.2}
+
+roads:
+  # atravessa a vila e cruza o rio por uma ponte em x = 400
+  - {id: estrada_leste, class: caminho, style: terra, path: [[-300, 0], [100, 0], [700, 0]]}
+  # sobe a colina
+  - {id: subida_colina, class: caminho, style: terra, path: [[-300, 0], [-380, 120], [-420, 290]]}

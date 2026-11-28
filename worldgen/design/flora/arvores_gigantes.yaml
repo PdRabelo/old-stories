@@ -1,0 +1,57 @@
+# Árvores gigantes (W6): gerador próprio (osw/flora). Cada espécie gera `variants` templates, e cada um
+# sai nas 4 rotações. Blocos precisam estar no kit (design/kit/blocks.json).
+#
+# Espécie: log, leaves, height [min, max], trunk (largura do tronco), lean (inclinação máxima, blocos por
+# bloco), roots / root_length (raízes em aleta), branches / branch_height (fração da altura) /
+# branch_length / branch_rise, tuft (raio do tufo na ponta do galho), crown (raio da copa), squash
+# (achatamento vertical da copa), vines (chance por face do tronco), variants.
+trees:
+  carvalho_ancestral:
+    log: minecraft:dark_oak_log
+    leaves: minecraft:dark_oak_leaves
+    height: [22, 30]
+    trunk: [3, 3]
+    lean: 0.06
+    roots: [5, 7]
+    root_length: 8
+    branches: [4, 6]
+    branch_height: [0.45, 0.85]
+    branch_length: [6, 10]
+    branch_rise: 0.45
+    tuft: [3, 5]
+    crown: [7, 10]
+    squash: 0.55
+    vines: 0.04
+    variants: 12
+
+  jequitiba:
+    log: minecraft:jungle_log
+    leaves: minecraft:jungle_leaves
+    height: [32, 44]
+    trunk: [2, 2]
+    lean: 0.03
+    roots: [4, 6]
+    root_length: 6
+    branches: [3, 5]
+    branch_height: [0.72, 0.92]
+    branch_length: [5, 8]
+    branch_rise: 0.6
+    tuft: [3, 4]
+    crown: [8, 11]
+    squash: 0.45
+    vines: 0.2
+    variants: 12
+
+# Bosques: onde as árvores nascem. polygon e/ou biome; spacing = grade (no máximo uma árvore por célula);
+# density = chance da célula ter árvore; jitter = quanto o ponto anda dentro da célula (fração);
+# clear = distância mínima de estrada, rio, lago, lote e lugar; max_drop = desnível máximo do chão num
+# anel de 6 blocos em volta do tronco.
+groves:
+  - id: mata_velha
+    trees: [[carvalho_ancestral, 3], [jequitiba, 1]]
+    biome: oldstories:floresta_gigante
+    spacing: 30
+    density: 0.7
+    jitter: 0.3
+    clear: 12
+    max_drop: 6

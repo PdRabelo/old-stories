@@ -1,0 +1,12 @@
+# Vilarejo de teste do W0: quatro lotes dos dois lados da estrada (que passa em z = 0).
+# facing = lado do lote que dá para a rua (a porta fica desse lado).
+# O lote_2 cruza a borda de chunk em x = 16 de propósito.
+id: w0_vila
+name: Vila de Teste
+style: costa
+region_type: oldstories:city
+lots:
+  - {id: lote_1, archetype: house, box: [-12, 5, 0, 17], facing: north}
+  - {id: lote_2, archetype: house, box: [8, 5, 22, 18], facing: north}
+  - {id: lote_3, archetype: house, box: [-12, -18, 0, -5], facing: south}
+  - {id: lote_4, archetype: house, box: [8, -17, 20, -5], facing: south}

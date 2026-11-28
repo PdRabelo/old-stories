@@ -1,0 +1,161 @@
+# Pinceladas de relevo da Campina (E3). Formato: docs/MESA_TERRENO.md, seção 2. Aplicadas na ordem.
+# Coordenadas locais: (0, 0) é o canto noroeste, x para leste, z para sul; podem sair da vitrine (0..2047).
+# h = altura do primeiro ar (chão = h - 1). Mar em 63 (a água vai até y 62).
+#
+# Rascunho 2 (2026-11-27): o usuário pediu "mais acidentado, mais rios, mais lagos, mais fantasy". A campina
+# continua campina (dá para andar e plantar), mas cheia de acentos: morros em terraços, o espigão rochoso do
+# oeste, a crista que o rio atravessa por uma garganta, o planalto em dois andares com duas quedas, o campo de
+# pedras-agulha, o cabo de falésia e as agulhas no mar.
+itens:
+  - id: planicie
+    pincel: base
+    altura: 76
+    ondulacao: 13          # coxilhas largas
+    comprimento: 340
+    miudo: 2.0
+
+  # relevo miúdo mais forte no meio da vitrine (some perto das bordas)
+  - id: acidentes
+    pincel: rugosidade
+    pontos: [[1024, 1000]]
+    raio: 1500
+    amplitude: 6
+    comprimento: 80
+
+  # A parede de montanha do norte: prenúncio da vitrine 2. Continua para os dois lados, fora da vitrine.
+  - id: serra_do_norte
+    pincel: serra
+    pontos: [[-900, 40], [200, -40], [800, 30], [1400, -30], [2100, 50], [3000, 0]]
+    largura: 380
+    altura: 150
+
+  # O espigão: um braço rochoso da serra que desce pelo oeste e separa o vale do lago.
+  - id: espigao_do_oeste
+    pincel: serra
+    pontos: [[120, 120], [200, 420], [150, 700], [240, 900]]
+    largura: 150
+    altura: 60
+
+  # A crista que corta a campina no meio; o rio passa por ela pela garganta (desfiladeiro, abaixo).
+  - id: crista_central
+    pincel: serra
+    pontos: [[560, 1480], [800, 1380], [1050, 1330], [1250, 1250]]
+    largura: 90
+    altura: 34
+
+  # O planalto do leste, em dois andares (topo absoluto). Ao norte ele encosta na serra e emenda com ela.
+  - id: planalto_leste
+    pincel: planalto
+    pontos: [[1300, 150], [1520, 110], [1780, 160], [1850, 560], [1790, 780], [1570, 850], [1390, 800],
+             [1285, 650], [1270, 390]]
+    topo: 132              # 2026-11-27, sessão 3: mais alto (era 112), o usuário pediu relevo mais extremo
+    borda: penhasco
+
+  - id: planalto_alto
+    pincel: planalto
+    # o norte entra na serra (z 40-70): sem a vala no pé da serra, o córrego chega no nível da lagoa
+    pontos: [[1490, 70], [1770, 40], [1800, 420], [1700, 500], [1560, 470], [1480, 330]]
+    topo: 168              # era 134
+    borda: penhasco
+
+  # Morros em terraços (o "fantasy" da campina) e morros comuns.
+  - id: colina_oeste
+    pincel: colina
+    pontos: [[430, 540]]
+    raio: 190
+    altura: 22
+    degraus: 3
+
+  # O morro do marco: uma mesa de penhasco no alto da colina do oeste, com o carvalho gigante sozinho em cima.
+  # Vista de longe de quase toda a campina (sessão 3: "o planalto com o carvalho não chama atenção").
+  - id: morro_do_marco
+    pincel: planalto
+    pontos: [[400, 470], [465, 455], [510, 500], [505, 575], [455, 615], [395, 600], [365, 535]]
+    topo: 156
+    borda: penhasco
+
+  - id: colina_do_sul
+    pincel: colina
+    pontos: [[1450, 1500]]
+    raio: 230
+    altura: 38
+    degraus: 5
+
+  - id: colina_norte
+    pincel: colina
+    pontos: [[860, 430]]
+    raio: 160
+    altura: 18
+
+  - id: coxilha_do_leste
+    pincel: colina
+    pontos: [[1930, 1050]]
+    raio: 210
+    altura: 22
+    degraus: 3
+
+  - id: morrote_do_vau
+    pincel: colina
+    pontos: [[600, 1700]]
+    raio: 110
+    altura: 14
+
+  # Bacias dos lagos.
+  - id: bacia_do_lago
+    pincel: colina
+    pontos: [[470, 1140]]
+    raio: 270
+    altura: -12
+
+  - id: bacia_dos_juncos
+    pincel: colina
+    pontos: [[1720, 1230]]
+    raio: 170
+    altura: -2
+
+  # A garganta por onde o rio atravessa a crista central.
+  - id: garganta
+    pincel: desfiladeiro
+    pontos: [[905, 1230], [885, 1340], [860, 1470]]
+    largura: 90
+    fundo: 30
+    profundidade: 40
+    piso: 72               # o fundo da garganta (o rio corre nele)
+
+  # O mar do sul, com uma baía na foz do rio.
+  - id: mar_do_sul
+    pincel: mar
+    pontos: [[-900, 1900], [300, 1880], [520, 1905], [620, 1850], [740, 1905], [1000, 1890], [1350, 1950],
+             [1750, 1880], [3000, 1920], [3000, 3000], [-900, 3000]]
+    profundidade: 18
+    praia: 14
+
+  # O cabo de falésia: um planalto que o mar corta (vem depois do mar, para a falésia cair direto na água).
+  - id: cabo_das_gaivotas
+    pincel: planalto
+    pontos: [[1080, 1830], [1250, 1800], [1330, 1880], [1300, 2000], [1150, 2010], [1060, 1930]]
+    topo: 96
+    borda: penhasco
+
+  # Pedras-agulha: o campo ao pé do planalto e as agulhas no mar, ao lado do cabo.
+  - id: campo_das_agulhas
+    pincel: agulhas
+    pontos: [[1560, 1000]]
+    quantidade: 9
+    espalhar: 110
+    raio: 9
+    altura: 42
+
+  - id: agulhas_do_mar
+    pincel: agulhas
+    pontos: [[1390, 1990], [1430, 1960], [1460, 2010], [990, 2000]]
+    raio: 7
+    altura: 34
+
+  - id: pedras_do_espigao
+    pincel: agulhas
+    pontos: [[330, 860]]
+    quantidade: 4
+    espalhar: 60
+    raio: 6
+    altura: 26

@@ -1,0 +1,5 @@
+# Casa simples de um andar.
+id: house
+footprint: {width: [5, 9], depth: [7, 11]}
+chimney_chance: 0.5
+props: [lantern, crafting_table, bed]

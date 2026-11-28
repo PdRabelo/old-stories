@@ -1,0 +1,16 @@
+# Construção importante: um arquivo de dados (este) + o código que constrói (ferraria.py, a partir da silhueta).
+id: ferraria
+lugar: lugar:bancada
+funcao: ferraria
+gerador: arquivo                # arquivo = feita à mão em <id>.py | variante = sai do gerador de casas comuns
+estado: aprovada           # portão do E2, 2026-11-27: prova de conceito; melhorar depois
+assinatura: placa de ferreiro na fachada e o fole com braseiro aceso visível da porta
+# O que a torna única:
+singular: >-
+  oficina num alpendre aberto ao lado da casa, de frente para a rua, com a chaminé de pedra (larga embaixo,
+  estreita em cima, coroa com mísulas) subindo acima da cumeeira; a casa põe a empena de enxaimel para a rua
+  em balanço sobre mísulas, com uma trapeira na água oeste e a placa pendurada num braço de viga na quina
+posicao: {x: 1112, z: -104}     # na bancada: coordenada de mundo; na vitrine: local
+rotacao: 0                      # 0 | 90 | 180 | 270 (0 = porta para o sul)
+nota_olho: 8               # 2026-11-27: usuário aprovou no jogo, de longe e de perto (>= 8, sem nota exata)
+ligacoes: []

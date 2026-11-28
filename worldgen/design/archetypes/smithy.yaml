@@ -1,0 +1,7 @@
+# Ferraria: loja fechada com forja aberta ao lado (fornalha, bigorna, esmeril), chaminé sempre.
+id: smithy
+footprint: {width: [6, 9], depth: [7, 10]}
+storeys: [1, 1]
+annex: {chance: 1.0, width: [3, 4], depth: [5, 7], kind: forge}
+props: [chimney, counter, smithing_table, chest, barrel, furnace, grindstone, lantern]
+npcs: [{npc: oldstories:merchant, at: forge}]

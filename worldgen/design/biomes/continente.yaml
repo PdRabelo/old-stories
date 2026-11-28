@@ -1,0 +1,320 @@
+# Biomas do continente. O índice é a posição na lista e NUNCA muda depois de publicado (vai para o raster).
+# Bioma novo entra no fim.
+#
+# Campos: color (prévia), surface (top/under/underwater), detail (amplitude do ruído fino, blocos),
+# steep (encosta íngreme: inclinação mínima, blocos do topo e quantos), trees (árvores com o filtro de
+# lote/estrada), vegetation (features vanilla). Minérios ficam em design/ores.yaml (W5).
+biomes:
+  - id: oldstories:mar
+    color: "#2f5d8a"
+    temperature: 0.5
+    downfall: 0.5
+    surface: {top: minecraft:sand, under: minecraft:sand, underwater: minecraft:gravel}
+    detail: 1.5
+    vegetation: [minecraft:seagrass_normal]
+
+  - id: oldstories:praia
+    color: "#e3d49a"
+    temperature: 0.8
+    downfall: 0.4
+    surface: {top: minecraft:sand, under: minecraft:sandstone, underwater: minecraft:sand}
+    detail: 0.8
+    steep: {slope: 1.1, depth: 2, blocks: [[minecraft:sandstone, 3], [minecraft:stone, 1]]}
+
+  - id: oldstories:campo
+    color: "#7fa65a"
+    temperature: 0.8
+    downfall: 0.4
+    grass_color: "#8db360"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 2.5
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 5], [minecraft:andesite, 2], [minecraft:gravel, 1]]}
+    trees: [{feature: minecraft:oak, count: 1, rarity: 4}, {feature: minecraft:fancy_oak, count: 1, rarity: 12}]
+    vegetation: [minecraft:patch_grass_plain, minecraft:flower_plains]
+
+  - id: oldstories:floresta
+    color: "#3f6b35"
+    temperature: 0.7
+    downfall: 0.8
+    grass_color: "#79a84f"
+    foliage_color: "#5f9a3a"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 3.5
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 4], [minecraft:mossy_cobblestone, 1], [minecraft:gravel, 1]]}
+    trees:
+      - {feature: minecraft:oak, count: 5}
+      - {feature: minecraft:birch, count: 2}
+      - {feature: minecraft:fancy_oak, count: 1, rarity: 2}
+    vegetation: [minecraft:patch_grass_forest, minecraft:forest_flowers, minecraft:brown_mushroom_normal]
+
+  - id: oldstories:deserto
+    color: "#d9b56a"
+    temperature: 2.0
+    downfall: 0.0
+    precipitation: false
+    sky_color: "#6eb1ff"
+    surface: {top: minecraft:sand, under: minecraft:sandstone, underwater: minecraft:sand}
+    detail: 2.0
+    steep: {slope: 0.9, depth: 4, blocks: [[minecraft:smooth_sandstone, 3], [minecraft:sandstone, 2], [minecraft:terracotta, 1]]}
+    vegetation: [minecraft:patch_dead_bush_2, minecraft:patch_cactus_desert]
+
+  - id: oldstories:montanha
+    color: "#8b8f86"
+    temperature: 0.3
+    downfall: 0.5
+    grass_color: "#86b783"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 7.0
+    steep: {slope: 0.75, depth: 4, blocks: [[minecraft:stone, 6], [minecraft:andesite, 2], [minecraft:gravel, 1], [minecraft:tuff, 1]]}
+    trees: [{feature: minecraft:spruce, count: 1, rarity: 2}]
+    vegetation: [minecraft:patch_grass_taiga]
+
+  - id: oldstories:pico_nevado
+    color: "#eef2f5"
+    temperature: -0.5
+    downfall: 0.6
+    surface: {top: minecraft:snow_block, under: minecraft:snow_block, underwater: minecraft:ice}
+    detail: 6.0
+    steep: {slope: 0.9, depth: 4, blocks: [[minecraft:stone, 4], [minecraft:packed_ice, 1]]}
+    vegetation: []
+
+  # W6: mata do noroeste, a casa do povo do bosque. Carvalho-escuro e abeto do vanilla embaixo; as árvores
+  # gigantes vêm de design/flora (peças, não feature do bioma).
+  - id: oldstories:floresta_gigante
+    color: "#24452a"
+    temperature: 0.6
+    downfall: 0.9
+    grass_color: "#5e8c3e"
+    foliage_color: "#3d7a2c"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 3.0
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 3], [minecraft:mossy_cobblestone, 2], [minecraft:gravel, 1]]}
+    trees:
+      - {feature: minecraft:dark_oak, count: 3}
+      - {feature: minecraft:spruce, count: 1}
+      - {feature: minecraft:mega_spruce, count: 1, rarity: 3}
+    vegetation: [minecraft:patch_grass_taiga, minecraft:patch_large_fern, minecraft:brown_mushroom_normal]
+
+  # ------------------------------------------------------------------ W7: as terras em volta do núcleo
+  # Norte gelado
+  - id: oldstories:tundra
+    color: "#c8d6cf"
+    temperature: 0.0
+    downfall: 0.4
+    grass_color: "#80b497"
+    sky_color: "#8fb4e6"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 2.0
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 4], [minecraft:gravel, 2], [minecraft:andesite, 1]]}
+    trees: [{feature: minecraft:spruce, count: 1, rarity: 10}]
+    vegetation: [minecraft:patch_grass_taiga, minecraft:freeze_top_layer]
+
+  - id: oldstories:taiga_nevada
+    color: "#5d7f6c"
+    temperature: -0.3
+    downfall: 0.6
+    grass_color: "#80b497"
+    foliage_color: "#68a07a"
+    sky_color: "#8fb4e6"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 3.0
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 4], [minecraft:mossy_cobblestone, 1], [minecraft:gravel, 1]]}
+    trees: [{feature: minecraft:spruce, count: 4}, {feature: minecraft:pine, count: 2}, {feature: minecraft:mega_spruce, count: 1, rarity: 4}]
+    vegetation: [minecraft:patch_grass_taiga, minecraft:patch_berry_common, minecraft:freeze_top_layer]
+
+  - id: oldstories:geleira
+    color: "#dfeaf2"
+    temperature: -0.7
+    downfall: 0.7
+    sky_color: "#9cbde8"
+    surface: {top: minecraft:snow_block, under: minecraft:packed_ice, underwater: minecraft:ice}
+    detail: 5.0
+    steep: {slope: 0.85, depth: 4, blocks: [[minecraft:packed_ice, 3], [minecraft:stone, 3], [minecraft:blue_ice, 1]]}
+    vegetation: [minecraft:freeze_top_layer]
+
+  # Império das areias
+  - id: oldstories:dunas
+    color: "#e9c77e"
+    temperature: 2.0
+    downfall: 0.0
+    precipitation: false
+    sky_color: "#7ab8ff"
+    surface: {top: minecraft:sand, under: minecraft:sand, underwater: minecraft:sand}
+    detail: 1.5
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:sandstone, 3], [minecraft:smooth_sandstone, 1]]}
+    vegetation: [minecraft:patch_dead_bush_2, minecraft:patch_cactus_desert]
+
+  - id: oldstories:canion
+    color: "#c4703c"
+    temperature: 2.0
+    downfall: 0.0
+    precipitation: false
+    sky_color: "#7ab8ff"
+    surface: {top: minecraft:red_sand, under: minecraft:terracotta, underwater: minecraft:red_sand}
+    detail: 2.5
+    steep: {slope: 0.8, depth: 5, blocks: [[minecraft:terracotta, 3], [minecraft:orange_terracotta, 2], [minecraft:red_terracotta, 2], [minecraft:yellow_terracotta, 1], [minecraft:white_terracotta, 1]]}
+    vegetation: [minecraft:patch_dead_bush_badlands]
+
+  # Selva e arquipélago
+  - id: oldstories:selva
+    color: "#2f8a3c"
+    temperature: 0.95
+    downfall: 0.9
+    grass_color: "#59c93c"
+    foliage_color: "#30bb0b"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:sand}
+    detail: 3.5
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 3], [minecraft:mossy_cobblestone, 2], [minecraft:moss_block, 1]]}
+    trees:
+      - {feature: minecraft:jungle_tree, count: 6}
+      - {feature: minecraft:mega_jungle_tree, count: 1, rarity: 2}
+      - {feature: minecraft:fancy_oak, count: 1, rarity: 3}
+    vegetation: [minecraft:patch_grass_jungle, minecraft:vines, minecraft:patch_melon, minecraft:bamboo_light]
+
+  - id: oldstories:mangue
+    color: "#4f7a4a"
+    temperature: 0.8
+    downfall: 0.9
+    grass_color: "#6a7039"
+    foliage_color: "#8db127"
+    water_color: "#3a7a6a"
+    water_fog_color: "#4d7a60"
+    surface: {top: minecraft:mud, under: minecraft:mud, underwater: minecraft:mud}
+    detail: 1.0
+    trees: [{feature: minecraft:mangrove, count: 2}]
+    vegetation: [minecraft:patch_grass_normal]
+
+  # Terras mortas
+  - id: oldstories:terras_mortas
+    color: "#6e5f52"
+    temperature: 1.2
+    downfall: 0.1
+    precipitation: false
+    grass_color: "#8a7f5a"
+    foliage_color: "#7a6a45"
+    sky_color: "#9a8f86"
+    fog_color: "#8d7f74"
+    water_color: "#4d5a3a"
+    water_fog_color: "#2a2a1a"
+    surface: {top: minecraft:coarse_dirt, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 3.0
+    steep: {slope: 0.95, depth: 4, blocks: [[minecraft:tuff, 3], [minecraft:stone, 2], [minecraft:basalt, 1]]}
+    vegetation: [minecraft:patch_dead_bush]
+
+  - id: oldstories:cinzas
+    color: "#8c8a86"
+    temperature: 1.2
+    downfall: 0.0
+    precipitation: false
+    sky_color: "#8f8a88"
+    fog_color: "#7a7470"
+    water_color: "#4d5a3a"
+    surface: {top: minecraft:gravel, under: minecraft:tuff, underwater: minecraft:gravel}
+    detail: 2.0
+    steep: {slope: 0.9, depth: 4, blocks: [[minecraft:tuff, 3], [minecraft:blackstone, 1]]}
+    vegetation: []
+
+  - id: oldstories:vulcao
+    color: "#3a302e"
+    temperature: 2.0
+    downfall: 0.0
+    precipitation: false
+    sky_color: "#8a6f66"
+    fog_color: "#6d5550"
+    surface: {top: minecraft:blackstone, under: minecraft:basalt, underwater: minecraft:magma_block}
+    detail: 4.0
+    steep: {slope: 0.8, depth: 4, blocks: [[minecraft:basalt, 4], [minecraft:blackstone, 3], [minecraft:magma_block, 1]]}
+    vegetation: []
+
+  # Planícies do vazio e ilhas voadoras
+  - id: oldstories:planicie_vazia
+    color: "#b4bcae"
+    temperature: 0.5
+    downfall: 0.3
+    grass_color: "#a9b3a3"
+    foliage_color: "#9aa59a"
+    sky_color: "#c9c3e6"
+    fog_color: "#d9d6ea"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 0.8
+    steep: {slope: 0.9, depth: 4, blocks: [[minecraft:calcite, 2], [minecraft:stone, 2], [minecraft:tuff, 1]]}
+    trees: [{feature: minecraft:birch, count: 1, rarity: 8}]
+    vegetation: [minecraft:patch_grass_plain]
+
+  # A coluna em cima do abismo: o chão não existe, então o topo do bioma só aparece nas ilhas voadoras.
+  - id: oldstories:abismo
+    color: "#120f1e"
+    temperature: 0.6
+    downfall: 0.5
+    grass_color: "#7ccf6a"
+    foliage_color: "#62b85a"
+    sky_color: "#b9a8ff"
+    fog_color: "#e0d6ff"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 0.0
+    trees: [{feature: minecraft:cherry, count: 1, rarity: 2}, {feature: minecraft:fancy_oak, count: 1, rarity: 3}]
+    vegetation: [minecraft:flower_cherry, minecraft:patch_grass_plain]
+
+# Regras do mapa de biomas, da primeira para a última; vence a primeira que casar.
+
+  # Projeto Mesa (vitrine 1, Campina do Reino; docs/MESA_TERRENO.md). Sem árvores vanilla: a vegetação da
+  # vitrine é decidida pela ferramenta. Não entram no mapa do continente.
+  - id: oldstories:campina
+    color: "#86b25a"
+    temperature: 0.8
+    downfall: 0.5
+    grass_color: "#8fbb57"
+    foliage_color: "#77ab2f"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 0.0
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 5], [minecraft:andesite, 2], [minecraft:cobblestone, 1]]}
+    vegetation: [minecraft:patch_grass_plain]
+
+  - id: oldstories:campina_serra
+    color: "#8b9a7c"
+    temperature: 0.5
+    downfall: 0.5
+    grass_color: "#86b26a"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    detail: 0.0
+    steep: {slope: 0.8, depth: 4, blocks: [[minecraft:stone, 6], [minecraft:andesite, 2], [minecraft:tuff, 1], [minecraft:gravel, 1]]}
+    vegetation: [minecraft:patch_grass_taiga]
+
+  - id: oldstories:campina_costa
+    color: "#e3d49a"
+    temperature: 0.8
+    downfall: 0.5
+    surface: {top: minecraft:sand, under: minecraft:sandstone, underwater: minecraft:sand}
+    detail: 0.0
+    steep: {slope: 1.1, depth: 2, blocks: [[minecraft:sandstone, 3], [minecraft:stone, 1]]}
+
+map:
+  default: oldstories:campo
+  rules:
+    - {biome: oldstories:mar, height_below: 59}
+    - {biome: oldstories:deserto, shape: mesa_vermelha, warp: 120}
+    - {biome: oldstories:praia, height_below: 66}
+    # W7: as terras novas (as regras do núcleo ficam embaixo e só valem onde nenhuma terra nova casou)
+    - {biome: oldstories:abismo, shape: abismo_grande, salt: w7_abismo_abismo_grande}
+    - {biome: oldstories:planicie_vazia, region: ilhas_voadoras, salt: w7_planicie_vazia_ilhas_voadoras}
+    - {biome: oldstories:planicie_vazia, region: planicies_do_vazio, warp: 300, salt: w7_planicie_vazia_planicies_do_vazio}
+    - {biome: oldstories:pico_nevado, region: norte, height_above: 205, salt: w7_pico_nevado_norte}
+    - {biome: oldstories:geleira, region: norte, height_above: 130, salt: w7_geleira_norte}
+    - {biome: oldstories:taiga_nevada, region: norte, warp: 300, noise: {wavelength: 1600, above: -0.15}, salt: w7_taiga_nevada_norte}
+    - {biome: oldstories:tundra, region: norte, warp: 300, salt: w7_tundra_norte}
+    - {biome: oldstories:vulcao, region: terras_mortas, height_above: 150, salt: w7_vulcao_terras_mortas}
+    - {biome: oldstories:cinzas, region: terras_mortas, warp: 300, noise: {wavelength: 1200, above: 0.15}, salt: w7_cinzas_terras_mortas}
+    - {biome: oldstories:terras_mortas, region: terras_mortas, warp: 300, salt: w7_terras_mortas_terras_mortas}
+    - {biome: oldstories:canion, shape: planalto_imperial, warp: 160, salt: w7_canion_planalto}
+    - {biome: oldstories:dunas, region: imperio, warp: 300, salt: w7_dunas_imperio}
+    - {biome: oldstories:mangue, region: selva, height_below: 70, salt: w7_mangue_selva}
+    - {biome: oldstories:selva, region: selva, warp: 300, salt: w7_selva_selva}
+    - {biome: oldstories:pico_nevado, height_above: 196}
+    - {biome: oldstories:montanha, height_above: 140}
+    - biome: oldstories:deserto
+      warp: 900
+      polygon: [[-7400, -3200], [-3000, -3400], [-2700, 1600], [-5000, 2100], [-7600, 1400]]
+    - biome: oldstories:floresta_gigante
+      warp: 900
+      polygon: [[-7400, -6000], [-2400, -6800], [-1600, -3400], [-3200, -3000], [-7200, -3300]]
+    - {biome: oldstories:floresta, noise: {wavelength: 1300, above: 0.12}}

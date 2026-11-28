@@ -1,0 +1,7 @@
+id: herbalista_da_granja
+nome: null
+oficio: herbalista
+mora_em: construcao:casa_da_granja
+trabalha_em: construcao:secador_de_ervas
+quests: []
+ligacoes: [{para: ocupante:fazendeiro_das_ervas, tipo: parentesco, nota: filha do fazendeiro}]

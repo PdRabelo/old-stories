@@ -1,0 +1,65 @@
+:root {
+  --fundo: #bad0e6; --painel: rgba(20, 24, 30, .86); --texto: #eef0f2; --fraco: #9aa3ad;
+  --acento: #ffd84a; --borda: rgba(255, 255, 255, .14); --botao: rgba(255, 255, 255, .08);
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fundo); color: var(--texto);
+  font: 13px/1.45 system-ui, sans-serif; }
+canvas { display: block; cursor: crosshair; }
+canvas.arrasta { cursor: grabbing; }
+.painel { position: fixed; background: var(--painel); border-radius: 8px; padding: 10px 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+#esq { top: 10px; left: 10px; width: 236px; max-height: calc(100% - 64px); overflow: auto; }
+#dir { top: 10px; right: 10px; width: 300px; max-height: calc(100% - 64px); overflow: auto; }
+#rodape { left: 10px; right: 10px; bottom: 10px; padding: 5px 12px; display: flex; gap: 16px;
+  justify-content: space-between; font-variant-numeric: tabular-nums; }
+#status { color: var(--fraco); }
+#status.erro { color: #ff8a7a; }
+#titulo { font-size: 15px; display: block; margin-bottom: 6px; }
+.grupo { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.checks { display: block; }
+.checks label { display: block; cursor: pointer; }
+button { background: var(--botao); color: var(--texto); border: 1px solid var(--borda); border-radius: 5px;
+  padding: 3px 8px; font: inherit; cursor: pointer; }
+button:hover { background: rgba(255, 255, 255, .16); }
+button.ativo { background: var(--acento); color: #222; border-color: var(--acento); }
+button.perigo { color: #ffb0a6; }
+kbd { font: 11px ui-monospace, monospace; opacity: .7; }
+button.ativo kbd { opacity: .8; }
+select, textarea, input[type=text] { background: rgba(0, 0, 0, .35); color: var(--texto);
+  border: 1px solid var(--borda); border-radius: 4px; font: inherit; padding: 2px 4px; }
+.linha-campo { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 4px 0; }
+.linha-campo select { flex: 1; min-width: 0; }
+.dica { color: var(--fraco); min-height: 1.4em; }
+#lista { border-top: 1px solid var(--borda); margin-top: 6px; padding-top: 6px; }
+#lista .item { display: flex; gap: 6px; align-items: center; padding: 1px 4px; border-radius: 4px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lista .item:hover { background: rgba(255, 255, 255, .08); }
+#lista .item.sel { background: rgba(255, 216, 74, .22); }
+#lista .cor { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+#lista .ia { font-style: italic; }
+#lista h4 { margin: 6px 0 2px; font-size: 12px; color: var(--fraco); font-weight: 600; }
+#dir h3 { margin: 0 0 6px; font-size: 15px; }
+#dir .meta { color: var(--fraco); margin-bottom: 8px; }
+#dir textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: vertical; }
+#dir dl { margin: 6px 0; }
+#dir dt { color: var(--fraco); font-size: 12px; margin-top: 6px; }
+#dir dd { margin: 0; }
+.ajuda { color: var(--fraco); margin-top: 8px; }
+.ajuda summary { cursor: pointer; }
+
+.terreno { border-left: 3px solid #c9a46b; padding-left: 8px; margin: 6px 0; }
+.terreno input[type=number] { width: 7em; }
+.proposta { background: #123c63; border-radius: 4px; padding: 6px 8px; margin: 6px 0; font-size: 12px; }
+#construido { margin-top: 8px; font-size: 12px; }
+#construido .obra { margin: 6px 0; }
+#construido .aviso { color: #ffcf7a; margin-left: 6px; }
+
+.lote { border-left: 3px solid #d65cff; padding-left: 8px; margin: 6px 0; }
+.lote textarea { min-height: 80px; }
+.lote .parte { cursor: pointer; padding: 1px 4px; border-radius: 4px; display: flex; gap: 6px; align-items: center; }
+.lote .parte:hover { background: rgba(255, 255, 255, .08); }
+.lote .parte .cor { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.etapas { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
+.etapas span { font-size: 11px; padding: 0 5px; border-radius: 3px; background: rgba(255, 255, 255, .08); color: var(--fraco); }
+.etapas span.agora { background: #d65cff; color: #fff; }
+#lista .parte-de { padding-left: 18px; }

@@ -1,0 +1,9 @@
+# Casa da guilda: grande, dois andares, telhado de quatro águas preferido, estantes e púlpito.
+id: guild
+footprint: {width: [11, 15], depth: [10, 13]}
+storeys: [2, 2]
+roof_shapes: [[hip, 3], [gable, 1]]
+tables: 2
+beds: 2
+props: [counter, table, lectern, bookshelf, bookshelf, bookshelf, bookshelf, cartography_table, chest, chest, banner, bed, lantern]
+npcs: [{npc: oldstories:guard_captain, at: counter}]

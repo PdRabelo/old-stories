@@ -1,0 +1,14 @@
+# Estilo "costa" (provisório, só blocos vanilla). Papéis -> blocos.
+# Quando a pipeline de blocos entregar os blocos custom, troca aqui e todas as casas mudam.
+id: costa
+roles:
+  foundation: [[minecraft:cobblestone, 5], [minecraft:mossy_cobblestone, 1]]
+  wall: minecraft:white_terracotta
+  frame: minecraft:stripped_spruce_log
+  floor: minecraft:spruce_planks
+  roof_stairs: minecraft:spruce_stairs
+  roof_ridge: minecraft:spruce_planks
+  window: minecraft:glass_pane
+  door: minecraft:spruce_door
+  chimney: minecraft:cobblestone
+storey_height: [3, 4]

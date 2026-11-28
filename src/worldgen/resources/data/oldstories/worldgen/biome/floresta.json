@@ -1,0 +1,46 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.7,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 7907327,
+    "fog_color": 12638463,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "grass_color": 7972943,
+    "foliage_color": 6265402
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [
+      "oldstories:cave_fluids",
+      "oldstories:slope_surface"
+    ],
+    [
+      "oldstories:map_water"
+    ],
+    [],
+    [],
+    [
+      "oldstories:roads",
+      "oldstories:planned_pieces"
+    ],
+    [],
+    [
+      "oldstories:map_ores"
+    ],
+    [],
+    [],
+    [
+      "oldstories:wg_trees_floresta_0",
+      "oldstories:wg_trees_floresta_1",
+      "oldstories:wg_trees_floresta_2",
+      "minecraft:patch_grass_forest",
+      "minecraft:forest_flowers",
+      "minecraft:brown_mushroom_normal"
+    ],
+    []
+  ]
+}

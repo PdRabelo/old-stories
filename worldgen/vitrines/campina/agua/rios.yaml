@@ -1,0 +1,70 @@
+# Rios (E3). Formato: docs/MESA_TERRENO.md, seção 3. `pontos` vai da nascente à foz; os trechos e as margens
+# começam no índice `de` de um ponto de controle. O nível da água sai do terreno (nunca sobe).
+# A ordem importa: cada rio enxerga a água dos lagos e dos rios de cima (o afluente chega no nível do
+# principal, e o rio sai do lago no nível do lago). O principal vem primeiro.
+itens:
+  # Desce da serra, cruza a lagoa do planalto alto, cai para o planalto de baixo (queda alta), cruza o lago do
+  # planalto, cai pela face oeste (a cachoeira grande), atravessa a campina, passa pela garganta da crista e
+  # chega à baía.
+  - id: rio_da_campina
+    pontos: [[1600, 40], [1640, 250], [1630, 400], [1580, 500], [1480, 580], [1380, 620], [1290, 650],
+             [1180, 710], [1000, 820], [920, 1000], [900, 1180], [885, 1340], [860, 1470], [760, 1600],
+             [680, 1760], [620, 1880], [610, 1960]]
+    meandro: 14
+    trechos:
+      - {de: 0, largura: 5, profundidade: 1.5, tipo: corredeira}   # córrego da serra
+      - {de: 1, largura: 7, profundidade: 2}                       # planalto alto
+      - {de: 4, largura: 9, profundidade: 2}                       # planalto de baixo
+      - {de: 7, largura: 14, profundidade: 4, tipo: fundo}         # o poço no pé da cachoeira
+      - {de: 8, largura: 16, profundidade: 3}
+      - {de: 10, largura: 11, profundidade: 3, tipo: corredeira}   # a garganta
+      - {de: 13, largura: 26, profundidade: 1, tipo: vau}          # o vau: passa a pé
+      - {de: 14, largura: 18, profundidade: 3}
+      - {de: 15, largura: 24, profundidade: 4, tipo: fundo}        # a foz
+    margens:
+      padrao: pedra
+      trechos:
+        - {de: 8, ate: 10, tipo: junco}
+        - {de: 13, ate: 14, tipo: areia}
+        - {de: 15, tipo: lama}
+
+  - id: afluente_norte
+    pontos: [[880, 220], [930, 420], [960, 600], [990, 760], [1002, 818]]
+    meandro: 10
+    trechos:
+      - {de: 0, largura: 5, profundidade: 1.5}
+      - {de: 2, largura: 7, profundidade: 2}
+    margens: {padrao: junco}
+
+  # Sangradouro: a saída do lago do oeste até o rio principal, logo acima do vau.
+  - id: sangradouro
+    pontos: [[575, 1235], [640, 1360], [700, 1480], [752, 1592]]
+    meandro: 9
+    trechos:
+      - {de: 0, largura: 8, profundidade: 2}
+    margens: {padrao: lama}
+
+  # Desce o espigão e enche o lago do oeste.
+  - id: riacho_do_oeste
+    pontos: [[330, 170], [290, 420], [290, 700], [350, 930], [430, 1075]]
+    meandro: 12
+    trechos:
+      - {de: 0, largura: 5, profundidade: 1.5, tipo: corredeira}
+      - {de: 2, largura: 7, profundidade: 2}
+    margens: {padrao: pedra}
+
+  # Nasce no planalto de baixo, cai pela face leste, passa pela lagoa dos juncos e vai ao mar a leste do cabo.
+  - id: ribeirao_leste
+    pontos: [[1700, 660], [1790, 630], [1845, 620], [1900, 760], [1880, 960], [1790, 1150], [1730, 1230],
+             [1720, 1330], [1730, 1520], [1710, 1750], [1720, 1960]]
+    meandro: 12
+    trechos:
+      - {de: 0, largura: 6, profundidade: 2}
+      - {de: 3, largura: 9, profundidade: 3, tipo: fundo}
+      - {de: 4, largura: 10, profundidade: 2}
+      - {de: 9, largura: 14, profundidade: 3}
+    margens:
+      padrao: pedra
+      trechos:
+        - {de: 5, ate: 8, tipo: junco}
+        - {de: 9, tipo: areia}

@@ -1,0 +1,11 @@
+id: casa_da_granja
+lugar: lugar:granja_das_ervas
+funcao: casa
+gerador: arquivo
+estado: ficha
+assinatura: fachada voltada ao pátio e ao portão leste, com as costas e a cozinha para o rio, com feixes de ervas secando no beiral da varanda
+singular: >-
+  casa de família grande no patamar do meio, planta que não é caixa (corpo principal mais ala da cozinha em L),
+  diferente da casa do sítio do E2; telhado-escultura com duas águas desencontradas
+posicao: {x: 396, z: 958}
+rotacao: 0

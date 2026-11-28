@@ -1,0 +1,45 @@
+# Biomas de teste do W0. O índice é a posição na lista e NUNCA muda depois de publicado
+# (o índice vai para o raster). Bioma novo entra no fim.
+biomes:
+  - id: oldstories:w0_mar
+    color: "#2f5d8a"
+    temperature: 0.5
+    downfall: 0.5
+    precipitation: true
+    surface: {top: minecraft:sand, under: minecraft:sand, underwater: minecraft:gravel}
+    vegetation: []
+
+  - id: oldstories:w0_campo
+    color: "#7fa65a"
+    temperature: 0.8
+    downfall: 0.4
+    precipitation: true
+    grass_color: "#8db360"
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:gravel}
+    trees: [{feature: minecraft:oak, count: 1, rarity: 3}]
+    vegetation: [minecraft:patch_grass_plain, minecraft:flower_plains]
+
+  - id: oldstories:w0_praia
+    color: "#e3d49a"
+    temperature: 0.8
+    downfall: 0.4
+    precipitation: true
+    surface: {top: minecraft:sand, under: minecraft:sandstone, underwater: minecraft:sand}
+    vegetation: []
+
+  - id: oldstories:w0_deserto
+    color: "#d9b56a"
+    temperature: 2.0
+    downfall: 0.0
+    precipitation: false
+    surface: {top: minecraft:sand, under: minecraft:sandstone, underwater: minecraft:sand}
+    vegetation: [minecraft:patch_dead_bush_2, minecraft:patch_cactus_desert]
+
+# Regras do mapa de biomas, da primeira para a última; vence a primeira que casar.
+map:
+  default: oldstories:w0_campo
+  rules:
+    - {biome: oldstories:w0_mar, height_below: 61}
+    - {biome: oldstories:w0_praia, height_below: 66}
+    - biome: oldstories:w0_deserto
+      polygon: [[-1100, -1100], [-600, -1100], [-600, 1100], [-1100, 1100]]

@@ -1,0 +1,19 @@
+# Lote u0012 (rabisco do usuário), crescido na entrevista: o programa pedia mais chão do que o rabisco.
+id: granja_das_ervas
+tipo: sitio
+nome: Granja das Ervas
+estado: ficha
+lote: marca:u0012
+posicao: {x: 417, z: 961}      # centro do lote, coordenada local da vitrine (mundo -607, -63)
+ficha:
+  economia: >-
+    ervas secas (do secador) e hortaliça vendidas na estrada; poucas ovelhas; o excedente da colheita vai para a
+    taverna
+  assinatura: >-
+    o celeiro alto no patamar de cima, visto sobre a casa, e a cerca de pedra quebrada contornando os degraus; da
+    estrada, o portão grande com coluna enfeitada marca a entrada
+  diferenca: >-
+    a granja foi terraceada pela família ao longo das gerações: casa no meio, plantação irregular descendo o
+    degrau, muro de pedra que acompanha as curvas de nível e tem trechos caídos que ninguém consertou
+  quest: null
+ligacoes: []

@@ -1,0 +1,22 @@
+# Cidade murada litorânea com porto (W3): muralha baixa de pedra, portões, três píeres no mar ao sul.
+id: porto_do_sul
+name: Porto do Sul
+kind: town
+layout: grid
+style: costa
+pos: [800, 6400]
+size: 150
+walls: low_stone
+features: [harbor, plaza]
+harbor_piers: 3
+pier_length: 30
+street_style: rua
+must_have: [guild, smithy, tavern]
+region_type: oldstories:city
+spawn_zones:
+  - name: saqueadores
+    mobs: [{mob: oldstories:bandit, weight: 3}, {mob: oldstories:bandit_archer, weight: 1}]
+    ring: [230, 320]
+    count: 3
+    max_mobs: 4
+    respawn_mode: synchronized

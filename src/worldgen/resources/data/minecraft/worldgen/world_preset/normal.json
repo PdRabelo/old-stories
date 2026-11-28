@@ -1,0 +1,39 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "minecraft:noise",
+        "settings": "oldstories:overworld",
+        "biome_source": {
+          "type": "oldstories:map",
+          "biomes": [
+            "oldstories:mar",
+            "oldstories:praia",
+            "oldstories:campo",
+            "oldstories:floresta",
+            "oldstories:deserto",
+            "oldstories:montanha",
+            "oldstories:pico_nevado",
+            "oldstories:floresta_gigante",
+            "oldstories:tundra",
+            "oldstories:taiga_nevada",
+            "oldstories:geleira",
+            "oldstories:dunas",
+            "oldstories:canion",
+            "oldstories:selva",
+            "oldstories:mangue",
+            "oldstories:terras_mortas",
+            "oldstories:cinzas",
+            "oldstories:vulcao",
+            "oldstories:planicie_vazia",
+            "oldstories:abismo",
+            "oldstories:campina",
+            "oldstories:campina_serra",
+            "oldstories:campina_costa"
+          ]
+        }
+      }
+    }
+  }
+}

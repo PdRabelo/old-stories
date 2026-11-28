@@ -1,0 +1,257 @@
+"""A mesa (E4): o servidor local da página onde o usuário marca a vitrine (docs/MESA_PAGINA.md).
+
+  python -m mesa serve [--porta 8766]
+
+Serve:
+- /                       a página (pagina/index.html, mesa.js, mesa.css)
+- /regiao/...             os ladrilhos do olho de região (out/terreno/regiao: info.json, altura.bin, cima.jpg)
+- GET  /api/estado        vitrine, classes de marca, construções (com ficha e ocupantes) e lugares
+- GET  /api/marcas        {"versao", "marcas"}; a versão é o hash do arquivo
+- PUT  /api/marcas        {"base", "marcas"}: grava se a base for a versão atual (senão 409 com a atual) e se a
+                          lista passar na checagem do formato (senão 400 com os erros)
+- GET  /api/planta/<id>   a planta de uma construção: as colunas que ela ocupa, para arrastar na página
+- /regiao_antes/...       o olho de região de antes do último `mesa construir` (para o antes e o depois)
+- GET  /api/construir     o relatório do último `mesa construir` (out/terreno/construir.json)
+- POST /api/lote/<id>/ficha  faz a ficha do lugar do lote (E4b) a partir do lugar guardado; devolve a página
+- /lotes/<id>/...         a ficha e a folha do lote (out/lotes)
+
+O marcas.json é o canal com a IA: a página grava o que o usuário marca, a IA lê e escreve propostas (autor "ia")
+no mesmo arquivo, e a página percebe a mudança sozinha (pergunta a versão a cada poucos segundos).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import mimetypes
+import os
+import threading
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+from ..dados import CLASSES_MARCA, ETAPAS_LOTE, carregar, erros_marcas
+
+PAGINA = Path(__file__).resolve().parent
+FORMATO_MARCAS = 1
+
+
+def versao(p: Path) -> str:
+    return hashlib.sha1(p.read_bytes()).hexdigest()[:12] if p.exists() else "vazio"
+
+
+def ler_marcas(p: Path) -> dict:
+    if not p.exists():
+        return {"versao": "vazio", "marcas": []}
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    return {"versao": versao(p), "marcas": raw.get("marcas", [])}
+
+
+def gravar_marcas(p: Path, marcas: list) -> str:
+    """Grava de forma atômica, uma marca por linha (o diff fica legível)."""
+    linhas = ",\n".join("  " + json.dumps(m, ensure_ascii=False) for m in marcas)
+    texto = '{"formato": %d, "marcas": [\n%s\n]}\n' % (FORMATO_MARCAS, linhas) if marcas else \
+        '{"formato": %d, "marcas": []}\n' % FORMATO_MARCAS
+    tmp = p.with_suffix(".json.tmp")
+    tmp.write_text(texto, encoding="utf-8")
+    os.replace(tmp, p)
+    return versao(p)
+
+
+def planta(arq: Path) -> dict:
+    """As colunas que a construção ocupa (relativas à posição dela, rotação 0) e a altura de cada uma."""
+    from .. import obra as ob
+    o, blocos = ob.construir(arq)
+    if not o.terreno:
+        blocos = {p: s for p, s in blocos.items() if p[1] >= 0}
+    topo: dict[tuple[int, int], int] = {}
+    for (x, y, z) in blocos:
+        if topo.get((x, z), -999) < y:
+            topo[(x, z)] = y
+    xs = [k[0] for k in topo]
+    zs = [k[1] for k in topo]
+    return {"celulas": [[x, z, y] for (x, z), y in sorted(topo.items())],
+            "caixa": [min(xs), min(zs), max(xs), max(zs)], "altura": max(topo.values()) + 1}
+
+
+class Mesa:
+    """O estado do servidor: a pasta da vitrine e a do olho de região."""
+
+    def __init__(self, pasta_vitrine: Path, pasta_regiao: Path):
+        self.vitrine = pasta_vitrine
+        self.regiao = pasta_regiao
+        self.antes = pasta_regiao.parent / "regiao_antes"
+        self.relatorio = pasta_regiao.parent / "construir.json"
+        self.marcas = pasta_vitrine / "marcas.json"
+        self.lotes = pasta_regiao.parent.parent / "lotes"
+        self._lugar = None                              # (mtime do meta.json, lugar guardado)
+        self.trava = threading.Lock()
+        self._plantas: dict[str, tuple[float, dict]] = {}
+
+    def estado(self) -> dict:
+        v = carregar(self.vitrine)
+        cfg = v.config
+
+        def ocupantes(e):
+            out = []
+            for ref, campo in e.filhos:
+                o = v.busca(ref)
+                if o is not None and o.tipo == "ocupante":
+                    out.append({"id": o.id, "papel": campo, "oficio": o.dados.get("oficio"),
+                                "nome": o.dados.get("nome")})
+            return out
+
+        cons = []
+        for c in v.construcoes.values():
+            d = c.dados
+            cons.append({"id": c.id, "funcao": d.get("funcao"), "estado": d.get("estado"),
+                         "lugar": d.get("lugar"), "assinatura": d.get("assinatura"),
+                         "singular": d.get("singular"), "nota_olho": d.get("nota_olho"),
+                         "tem_planta": (self.vitrine / "construcoes" / f"{c.id}.py").exists(),
+                         "ocupantes": ocupantes(c)})
+        lugares = [{"id": lg.id, "tipo": lg.dados.get("tipo"), "nome": lg.dados.get("nome"),
+                    "estado": lg.dados.get("estado"), "posicao": lg.dados.get("posicao")}
+                   for lg in v.lugares.values()]
+        return {"vitrine": {"id": v.id, "nome": cfg.get("nome", v.id), "tamanho": cfg["tamanho"],
+                            "origem_mundo": cfg["origem_mundo"], "nivel_do_mar": cfg.get("nivel_do_mar")},
+                "classes": {k: list(x) for k, x in CLASSES_MARCA.items()}, "etapas": list(ETAPAS_LOTE),
+                "construcoes": cons, "lugares": lugares,
+                "regiao": (self.regiao / "info.json").exists(),
+                "antes": (self.antes / "info.json").exists(),
+                "avisos": v.erros[:20]}
+
+    def gravar(self, corpo: dict) -> tuple[int, dict]:
+        marcas = corpo.get("marcas")
+        if not isinstance(marcas, list):
+            return 400, {"erros": ["'marcas' tem de ser uma lista"]}
+        with self.trava:
+            atual = ler_marcas(self.marcas)
+            if corpo.get("base") != atual["versao"]:
+                return 409, atual
+            v = carregar(self.vitrine)
+            erros = erros_marcas(v, marcas)
+            if erros:
+                return 400, {"erros": erros}
+            return 200, {"versao": gravar_marcas(self.marcas, marcas)}
+
+    def ficha(self, lote_id: str) -> tuple[int, dict]:
+        """A ficha do lugar do lote, do lugar guardado (out/terreno/lugar). Sem ele, não monta aqui (minutos):
+        pede o `mesa terreno`."""
+        from ..lote import achar
+        from ..lote.ficha import fazer
+        from ..terreno import guardado
+        v = carregar(self.vitrine)
+        try:
+            lote = achar(v, lote_id)
+        except KeyError as e:
+            return 404, {"erros": [str(e)]}
+        if not guardado.existe():
+            return 409, {"erros": ["sem o lugar guardado (out/terreno/lugar): rode 'python -m mesa terreno "
+                                   "--sem-regiao' uma vez (~3 min)"]}
+        mt = (guardado.PASTA / "meta.json").stat().st_mtime
+        with self.trava:
+            if self._lugar is None or self._lugar[0] != mt:
+                self._lugar = (mt, guardado.carregar())
+            lugar = self._lugar[1]
+        r = fazer(v, lote, lugar, self.regiao, self.lotes / lote_id)
+        return 200, {"pagina": f"lotes/{lote_id}/ficha.html?t={int(mt)}", "imagens": [p.name for p in r["imagens"]]}
+
+    def planta(self, cid: str) -> dict | None:
+        arq = self.vitrine / "construcoes" / f"{cid}.py"
+        if not arq.exists():
+            return None
+        mt = arq.stat().st_mtime
+        cache = self._plantas.get(cid)
+        if cache is None or cache[0] != mt:
+            cache = (mt, planta(arq))
+            self._plantas[cid] = cache
+        return cache[1]
+
+
+def _handler(mesa: Mesa):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):       # silencioso, menos os erros
+            if args and str(args[1]).startswith(("4", "5")) and not str(args[1]).startswith("404"):
+                super().log_message(fmt, *args)
+
+        def _json(self, codigo: int, obj) -> None:
+            dados = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(codigo)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(dados)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(dados)
+
+        def _arquivo(self, base: Path, rel: str) -> None:
+            alvo = (base / rel).resolve()
+            if base.resolve() not in alvo.parents and alvo != base.resolve() or not alvo.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            tipo = mimetypes.guess_type(alvo.name)[0] or "application/octet-stream"
+            dados = alvo.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", tipo + ("; charset=utf-8" if tipo.startswith("text/")
+                                                     or tipo.endswith("javascript") else ""))
+            self.send_header("Content-Length", str(len(dados)))
+            # ladrilhos: guardados pelo navegador até o olho ser refeito (o info.json muda junto)
+            self.send_header("Cache-Control", "no-cache" if rel.endswith((".json", ".html", ".js", ".css", ".bin"))
+                             or base in (PAGINA, mesa.lotes) else "max-age=600")
+            self.end_headers()
+            self.wfile.write(dados)
+
+        def do_GET(self):
+            caminho = unquote(urlparse(self.path).path)
+            try:
+                if caminho in ("/", "/index.html"):
+                    return self._arquivo(PAGINA, "index.html")
+                if caminho in ("/mesa.js", "/mesa.css"):
+                    return self._arquivo(PAGINA, caminho[1:])
+                if caminho.startswith("/regiao/"):
+                    return self._arquivo(mesa.regiao, caminho[len("/regiao/"):])
+                if caminho.startswith("/lotes/"):
+                    return self._arquivo(mesa.lotes, caminho[len("/lotes/"):])
+                if caminho.startswith("/regiao_antes/"):
+                    return self._arquivo(mesa.antes, caminho[len("/regiao_antes/"):])
+                if caminho == "/api/construir":
+                    if not mesa.relatorio.exists():
+                        return self._json(404, {"erros": ["nada construído ainda"]})
+                    return self._json(200, json.loads(mesa.relatorio.read_text(encoding="utf-8")))
+                if caminho == "/api/estado":
+                    return self._json(200, mesa.estado())
+                if caminho == "/api/marcas":
+                    return self._json(200, ler_marcas(mesa.marcas))
+                if caminho.startswith("/api/planta/"):
+                    p = mesa.planta(caminho.rsplit("/", 1)[1])
+                    return self._json(200, p) if p else self._json(404, {"erros": ["sem planta"]})
+                self.send_error(HTTPStatus.NOT_FOUND)
+            except Exception as e:                # noqa: BLE001 - a página mostra o erro
+                self._json(500, {"erros": [f"{type(e).__name__}: {e}"]})
+
+        def do_POST(self):
+            partes = urlparse(self.path).path.strip("/").split("/")
+            if len(partes) == 4 and partes[:2] == ["api", "lote"] and partes[3] == "ficha":
+                try:
+                    codigo, resp = mesa.ficha(partes[2])
+                except Exception as e:            # noqa: BLE001 - a página mostra o erro
+                    codigo, resp = 500, {"erros": [f"{type(e).__name__}: {e}"]}
+                return self._json(codigo, resp)
+            self.send_error(HTTPStatus.NOT_FOUND)
+
+        def do_PUT(self):
+            if urlparse(self.path).path != "/api/marcas":
+                return self.send_error(HTTPStatus.NOT_FOUND)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                corpo = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            except (ValueError, UnicodeDecodeError) as e:
+                return self._json(400, {"erros": [f"JSON inválido: {e}"]})
+            codigo, resp = mesa.gravar(corpo)
+            self._json(codigo, resp)
+
+    return H
+
+
+def servidor(mesa: Mesa, porta: int, host: str = "127.0.0.1") -> ThreadingHTTPServer:
+    return ThreadingHTTPServer((host, porta), _handler(mesa))

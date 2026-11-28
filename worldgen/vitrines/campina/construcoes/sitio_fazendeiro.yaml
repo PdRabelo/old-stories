@@ -1,0 +1,16 @@
+# Construção importante: um arquivo de dados (este) + o código que constrói (sitio_fazendeiro.py, a partir da silhueta).
+id: sitio_fazendeiro
+lugar: lugar:bancada
+funcao: sitio
+gerador: arquivo
+estado: aprovada           # portão do E2, 2026-11-27: prova de conceito; melhorar depois
+assinatura: a passagem coberta de tora redonda entre a casa e o celeiro, com a carroça de feno parada embaixo, e o guincho de feno saindo da empena do celeiro
+singular: >-
+  o fazendeiro de leite e queijo ligou casa e celeiro por uma passagem coberta (ele não se molha indo do fogão ao
+  curral); três corpos em fila de telhados diferentes (celeiro mansarda de cumeeira em z, passagem baixa aberta,
+  casa íngreme de barro cruzando); tendal de feno aberto atrás; horta cercada num terraço abaixo, com espantalho;
+  curral a oeste ligado à porta do celeiro; lenha sob o beiral
+posicao: {x: 1112, z: -24}
+rotacao: 0
+nota_olho: 8               # 2026-11-27: usuário aprovou no jogo, de longe e de perto (>= 8, sem nota exata)
+ligacoes: []

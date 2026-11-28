@@ -1,0 +1,17 @@
+# Forte na boca norte do Passo do Corvo (W4): o outro lado da cordilheira. A estrada até Pouso da Serra
+# só chega aqui atravessando o passo; se o A* tentar subir os Dentes de Ferro, a inclinação o barra.
+id: forte_do_corvo
+name: Forte do Corvo
+kind: hamlet
+layout: grid
+style: costa
+pos: [5560, -4480]
+size: 50
+density: 0.2          # guarnição pequena: a cota mais alguns lotes
+walls: low_stone
+street_style: rua
+quota: {house: 4, smithy: 1}
+must_have: [smithy]
+region_type: oldstories:city
+spawn_zones:
+  - {name: lobos do passo, mobs: [{mob: oldstories:corrupted_wolf, weight: 1}], ring: [150, 240], count: 2, max_mobs: 3}

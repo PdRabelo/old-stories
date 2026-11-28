@@ -1,0 +1,14 @@
+# Construção importante: um arquivo de dados (este) + o código que constrói (casa_palafita.py, a partir da silhueta).
+id: casa_palafita
+lugar: lugar:bancada
+funcao: pesca
+gerador: arquivo
+estado: aprovada           # portão do E2, 2026-11-27: prova de conceito; melhorar depois
+assinatura: a torre-farol de vidro com o braço do guincho da rede para fora e a lanterna de sinal no cume
+singular: >-
+  convés irregular dentro de um remanso, sobre esteios de tora redonda; casa de duas águas e torre quadrada de
+  cobre oxidado; molhe fino até a margem, barco amarrado a oeste, secagem de peixe no canto sudoeste
+posicao: {x: 1192, z: -24}
+rotacao: 0
+nota_olho: 8               # 2026-11-27: usuário aprovou no jogo, de longe e de perto (>= 8, sem nota exata)
+ligacoes: []

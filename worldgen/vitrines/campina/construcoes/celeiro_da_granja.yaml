@@ -1,0 +1,11 @@
+id: celeiro_da_granja
+lugar: lugar:granja_das_ervas
+funcao: celeiro
+gerador: arquivo
+estado: ficha
+assinatura: o volume mais alto do lote, no patamar de cima, visto da estrada e do alto a oeste
+singular: >-
+  celeiro isolado (não ligado à casa, ao contrário do sítio do E2), de silhueta própria; abrigo das ovelhas num
+  anexo baixo e palheiro no alto
+posicao: {x: 402, z: 928}
+rotacao: 0

@@ -1,0 +1,12 @@
+id: portao_leste
+lugar: lugar:granja_das_ervas
+funcao: portao
+gerador: arquivo
+estado: ficha
+assinatura: portão grande de duas folhas entre duas colunas de pedra enfeitadas, a entrada principal da granja, voltada ao leste
+singular: >-
+  colunas de pedra com capitel e lanterna, folhas de madeira com ferragem; a cerca de pedra quebrada nasce das
+  colunas. Leste porque o rio, a oeste, ainda não tem ponte (a ponte é tarefa futura)
+solitaria: true
+posicao: {x: 450, z: 971}
+rotacao: 0

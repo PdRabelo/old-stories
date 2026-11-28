@@ -1,0 +1,92 @@
+# Estradas: estilos (blocos), classes (largura, inclinação máxima, custo) e o grafo de ligações entre lugares.
+# O traçado é automático (A* sobre o custo do terreno) a partir de `links`; `roads` aceita traçados à mão.
+# Ligação aceita `style` (estilo de bloco; padrão: o da classe).
+styles:
+  terra:
+    surface: [[minecraft:dirt_path, 6], [minecraft:coarse_dirt, 2], [minecraft:gravel, 1]]
+    edge: [[minecraft:coarse_dirt, 2], [minecraft:dirt_path, 1]]
+    fill: minecraft:dirt
+    deck: [[minecraft:spruce_planks, 1]]
+    rail: minecraft:spruce_fence
+  pedra:
+    surface: [[minecraft:stone_bricks, 4], [minecraft:cobblestone, 2], [minecraft:andesite, 2], [minecraft:cracked_stone_bricks, 1]]
+    edge: [[minecraft:cobblestone, 2], [minecraft:mossy_cobblestone, 1], [minecraft:gravel, 1]]
+    fill: minecraft:stone
+    deck: [[minecraft:spruce_planks, 1]]
+    rail: minecraft:spruce_fence
+    slab: minecraft:stone_brick_slab
+    light: minecraft:lantern
+    light_every: 48
+  rua:
+    surface: [[minecraft:cobblestone, 4], [minecraft:andesite, 2], [minecraft:gravel, 1], [minecraft:stone, 1]]
+    edge: [[minecraft:cobblestone, 2], [minecraft:mossy_cobblestone, 1]]
+    fill: minecraft:stone
+    deck: [[minecraft:spruce_planks, 1]]
+    rail: minecraft:spruce_fence
+    slab: minecraft:cobblestone_slab
+  rua_caverna:     # ruas da cidade em câmara: pedra polida, lanterna no chão a cada 16 blocos
+    surface: [[minecraft:polished_andesite, 3], [minecraft:stone_bricks, 2], [minecraft:cobblestone, 1]]
+    edge: [[minecraft:stone_bricks, 2], [minecraft:cracked_stone_bricks, 1]]
+    fill: minecraft:stone
+    deck: [[minecraft:spruce_planks, 1]]
+    rail: minecraft:spruce_fence
+    light: minecraft:lantern
+    light_every: 16
+  areia:
+    surface: [[minecraft:smooth_sandstone, 3], [minecraft:sandstone, 2], [minecraft:sand, 1]]
+    edge: [[minecraft:sandstone, 2], [minecraft:sand, 1]]
+    fill: minecraft:sandstone
+    deck: [[minecraft:acacia_planks, 1]]
+    rail: minecraft:acacia_fence
+    slab: minecraft:smooth_sandstone_slab
+
+classes:
+  real:    {width: 7, max_slope: 0.12, style: pedra, cost: 1.0}
+  caminho: {width: 5, max_slope: 0.18, style: terra, cost: 1.2}
+  trilha:  {width: 3, max_slope: 0.3, style: terra, cost: 1.5}
+
+# custo extra por bioma (multiplica o custo da classe)
+biome_cost:
+  oldstories:floresta: 1.25
+  oldstories:floresta_gigante: 1.4
+  oldstories:montanha: 1.6
+  oldstories:pico_nevado: 3.0
+  oldstories:deserto: 1.15
+  oldstories:praia: 1.3
+bridge_cost: 40
+
+# Túneis (W5): saída de cidade em câmara e atalho por baixo de corcova (`tunnel: auto` na ligação).
+# height/side: altura livre no eixo e parede reta antes do arco; extra_width: vão além da pista;
+# slope: fração da inclinação máxima da classe; cost: custo por bloco de túnel (x classe);
+# climb: custo por bloco de subida/descida; cover: rocha mínima em cima do vão; light: no chão do túnel.
+tunnel:
+  height: 6
+  side: 3
+  extra_width: 2
+  slope: 0.6
+  cost: 3.0
+  climb: 10
+  cover: 4
+  min_hump: 24
+  min_length: 64
+  max_length: 900
+  max_mouth: 1400
+  light: minecraft:lantern
+  light_every: 14
+
+roads: []
+
+# Ligações entre lugares (traçado automático pelo A*, de portão a portão), na ordem em que são traçadas:
+# a primeira é a estrada real, e as seguintes se encostam na rede que já existe em vez de andar em cima
+# dela (o trecho em cima é aparado; ligação inteira aparada = os lugares já estavam ligados).
+links:
+  - {from: porto_do_sul, to: vila_do_vale, class: real}
+  - {from: vila_do_vale, to: rua_de_teste, class: caminho}
+  - {from: vila_do_vale, to: pouso_da_serra, class: caminho}
+  - {from: pouso_da_serra, to: forte_do_corvo, class: caminho}   # atravessa o Passo do Corvo
+  - {from: pousada_meia_legua, to: porto_do_sul, class: caminho}
+  - {from: pousada_meia_legua, to: vila_do_vale, class: caminho}
+  - {from: rua_de_teste, to: porto_do_sul, class: trilha}
+  - {from: pouso_da_serra, to: forja_funda, class: caminho}       # W5: túnel até a cidade da caverna
+  - {from: areia_rubra, to: rua_de_teste, class: caminho, style: areia}   # W6: o deserto
+  - {from: raiz_funda, to: areia_rubra, class: caminho}                   # W6: a mata velha

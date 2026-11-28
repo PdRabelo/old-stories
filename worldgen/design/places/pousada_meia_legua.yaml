@@ -1,0 +1,16 @@
+# Pousada na metade do caminho entre Porto do Sul e Vila do Vale (W4): existe por causa da estrada real,
+# e as ligações dela até as duas cidades são ramos curtos que encostam na estrada (junção).
+id: pousada_meia_legua
+name: Pousada da Meia-Légua
+kind: hamlet
+layout: grid
+style: costa
+pos: [1397, 3748]
+size: 34
+density: 0.0          # só o que a cota pede: 3 casas e a taverna
+street_style: rua
+quota: {house: 3, tavern: 1}
+must_have: [tavern]
+region_type: oldstories:city
+spawn_zones:
+  - {name: saqueadores da estrada, mobs: [{mob: oldstories:bandit, weight: 3}, {mob: oldstories:bandit_archer, weight: 1}], ring: [120, 190], count: 2, max_mobs: 3}

@@ -1,0 +1,44 @@
+# Ilhas voadoras (W7) em cima do abismo das Planícies do Vazio e na borda dele.
+# Conta da forma em osw/core/skymodel.py; o gerador (osw/sky) descarta a ilha cujo fundo chegaria a menos
+# de `clearance` blocos do chão ou que encostaria noutra ilha. Topo máximo do mundo: y 319.
+
+# relevo do topo (rough) e recorte do fundo (under): fbm 2D que vai para o pacote (world.json "sky")
+noise:
+  top: {wavelength: 34, octaves: 3}
+  under: {wavelength: 16, octaves: 2}
+
+# à mão: a ilha-mãe no meio do abismo e duas irmãs
+islands:
+  - {id: ilha_mae, center: [12600, -10900], radius: [260, 200], top: 205, depth: 230, dome: 12, rough: 5, under: 0.3}
+  - {id: ilha_irma_norte, center: [12100, -12600], radius: [130, 105], top: 232, depth: 150, dome: 7, rough: 4, under: 0.35}
+  - {id: ilha_irma_sul, center: [13300, -9200], radius: [120, 140], top: 186, depth: 140, dome: 6, rough: 4, under: 0.35}
+
+fields:
+  # o arquipélago do céu: denso em cima do abismo
+  - id: ceu_do_abismo
+    polygon: [[10500, -14300], [14700, -14300], [15000, -7600], [10300, -7600]]
+    spacing: 170
+    chance: 0.75
+    radius: [12, 85]
+    aspect: [0.7, 1.4]
+    top: [140, 255]
+    depth: [0.9, 1.7]
+    dome: [1, 6]
+    rough: 3
+    under: 0.35
+    clearance: 24
+    gap: 14
+  # poucas e pequenas sobre as planícies em volta (só as altas passam na folga do chão)
+  - id: ceu_das_planicies
+    polygon: [[9600, -15000], [15200, -15000], [15200, -6200], [9600, -6200]]
+    spacing: 420
+    chance: 0.5
+    radius: [10, 40]
+    aspect: [0.7, 1.4]
+    top: [170, 250]
+    depth: [0.9, 1.5]
+    dome: [1, 4]
+    rough: 3
+    under: 0.35
+    clearance: 30
+    gap: 40

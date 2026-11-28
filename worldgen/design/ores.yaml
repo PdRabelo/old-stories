@@ -1,0 +1,40 @@
+# Minérios (W5): por província e faixa de altura. Vão no pacote de mundo (exportou, vale; não recompila).
+# Província: vence a primeira que casar (mesmos campos de área do mapa de biomas); a última é o padrão.
+# Regra: block, deepslate (variante abaixo de y 8, onde a pedra vira ardósia), size (blocos por veio),
+# count (veios por chunk), y [min, max], shape uniform|trapezoid (trapezoid = mais no meio da faixa),
+# rarity (1 chunk em N), air_discard (0..1: chance de sumir o bloco que encosta no ar da caverna).
+sets:
+  comum:
+    - {block: minecraft:coal_ore, deepslate: minecraft:deepslate_coal_ore, size: 12, count: 12, y: [0, 150], shape: trapezoid}
+    - {block: minecraft:iron_ore, deepslate: minecraft:deepslate_iron_ore, size: 8, count: 6, y: [-48, 64], shape: trapezoid}
+    - {block: minecraft:copper_ore, deepslate: minecraft:deepslate_copper_ore, size: 10, count: 6, y: [-16, 96], shape: trapezoid}
+    - {block: minecraft:redstone_ore, deepslate: minecraft:deepslate_redstone_ore, size: 8, count: 3, y: [-56, -16]}
+    - {block: minecraft:lapis_ore, deepslate: minecraft:deepslate_lapis_ore, size: 6, count: 1, y: [-48, 16], shape: trapezoid}
+    - {block: minecraft:diamond_ore, deepslate: minecraft:deepslate_diamond_ore, size: 6, count: 1, y: [-56, -32], rarity: 2, air_discard: 0.5}
+
+provinces:
+  # Dentes de Ferro: o ferro que dá nome à cordilheira, esmeralda no alto
+  - id: dentes_de_ferro
+    shape: dentes_de_ferro
+    warp: 250
+    use: [comum]
+    ores:
+      - {block: minecraft:iron_ore, deepslate: minecraft:deepslate_iron_ore, size: 9, count: 14, y: [-32, 200]}
+      - {block: minecraft:emerald_ore, size: 3, count: 5, y: [80, 240]}
+  # Mesa Vermelha: ouro, inclusive raso dentro da mesa
+  - id: mesa_vermelha
+    shape: mesa_vermelha
+    warp: 150
+    use: [comum]
+    ores:
+      - {block: minecraft:gold_ore, deepslate: minecraft:deepslate_gold_ore, size: 8, count: 5, y: [-48, 60], shape: trapezoid}
+      - {block: minecraft:gold_ore, size: 6, count: 2, y: [64, 120]}
+  # Serra Velha: cobre em veios grandes
+  - id: serra_velha
+    shape: serra_velha
+    warp: 200
+    use: [comum]
+    ores:
+      - {block: minecraft:copper_ore, deepslate: minecraft:deepslate_copper_ore, size: 14, count: 6, y: [0, 110]}
+  - id: comum
+    use: [comum]

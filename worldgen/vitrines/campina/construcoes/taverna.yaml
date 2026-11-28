@@ -1,0 +1,15 @@
+# Construção importante: um arquivo de dados (este) + o código que constrói (taverna.py, a partir da silhueta).
+id: taverna
+lugar: lugar:bancada
+funcao: taverna
+gerador: arquivo
+estado: aprovada           # portão do E2, 2026-11-27: prova de conceito; melhorar depois
+assinatura: o caramanchão de lúpulo no pátio, com mesas debaixo, e a torre redonda da escada com chapéu de ardósia
+singular: >-
+  salão comprido de lado para a estrada, em quatro águas de beiral comprido, com a ponta leste virando cumeeira
+  cruzada sobre o alpendre; ala da cervejaria com a empena de enxaimel para a estrada e a chaminé da caldeira na
+  cumeeira; a torre redonda no cotovelo do L; a adega sob o salão abre para os fundos, onde o terreno cai
+posicao: {x: 1176, z: -104}
+rotacao: 0
+nota_olho: 8               # 2026-11-27: usuário aprovou no jogo, de longe e de perto (>= 8, sem nota exata)
+ligacoes: []

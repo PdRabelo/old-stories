@@ -1,0 +1,10 @@
+# Taverna: dois andares, balcão e mesas embaixo, quartos em cima.
+id: tavern
+footprint: {width: [9, 13], depth: [9, 12]}
+storeys: [2, 2]
+chimney_chance: 1.0
+porch: {chance: 0.5}
+tables: 4
+beds: 3
+props: [counter, table, bed, barrel, barrel, smoker, chest, lantern]
+npcs: [{npc: oldstories:merchant, at: counter}]

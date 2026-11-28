@@ -1,0 +1,42 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.0,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 9417958,
+    "fog_color": 12638463,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "grass_color": 8434839
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [
+      "oldstories:cave_fluids",
+      "oldstories:slope_surface"
+    ],
+    [
+      "oldstories:map_water"
+    ],
+    [],
+    [],
+    [
+      "oldstories:roads",
+      "oldstories:planned_pieces"
+    ],
+    [],
+    [
+      "oldstories:map_ores"
+    ],
+    [],
+    [],
+    [
+      "minecraft:patch_grass_taiga",
+      "oldstories:wg_trees_tundra_0",
+      "minecraft:freeze_top_layer"
+    ],
+    []
+  ]
+}

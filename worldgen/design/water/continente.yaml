@@ -1,0 +1,27 @@
+# Água desenhada à mão. level = altura do bloco de água mais alto; `auto` = 1 abaixo da margem mais baixa.
+lakes:
+  - id: lago_central
+    level: auto
+    depth: 6
+    polygon: [[-1440, -1010], [-1240, -1060], [-1040, -950], [-960, -760], [-1080, -640], [-1320, -660], [-1470, -820]]
+
+  # W7: lagos de lava nas crateras das Terras Mortas (fluid: minecraft:lava; o leito é magma)
+  - id: lava_vulcao_rei
+    level: auto
+    depth: 5
+    fluid: minecraft:lava
+    bed: minecraft:magma_block
+    polygon: [[11710, -1000], [11699, -952], [11668, -913], [11624, -892], [11575, -892], [11531, -913], [11500, -952], [11490, -1000], [11500, -1047], [11531, -1086], [11575, -1107], [11624, -1107], [11668, -1086], [11699, -1047]]
+  - id: lava_vulcao_irmao
+    level: auto
+    depth: 5
+    fluid: minecraft:lava
+    bed: minecraft:magma_block
+    polygon: [[13780, 3300], [13772, 3334], [13749, 3362], [13717, 3377], [13682, 3377], [13650, 3362], [13627, 3334], [13620, 3300], [13627, 3265], [13650, 3237], [13682, 3222], [13717, 3222], [13749, 3237], [13772, 3265]]
+  - id: lava_vulcao_menor
+    level: auto
+    depth: 5
+    fluid: minecraft:lava
+    bed: minecraft:magma_block
+    polygon: [[10365, 5400], [10358, 5428], [10340, 5450], [10314, 5463], [10285, 5463], [10259, 5450], [10241, 5428], [10235, 5400], [10241, 5371], [10259, 5349], [10285, 5336], [10314, 5336], [10340, 5349], [10358, 5371]]
+rivers: []

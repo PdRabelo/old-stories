@@ -1,0 +1,22 @@
+# Mapa de teste do W7: 32 768 x 32 768 blocos centrados em (0, 0) (4 x 4 supertiles). O continente do W1
+# (16 384 no meio) é o núcleo de lançamento; em volta, seis terras com cultura marcada para o futuro
+# (design/regions.yaml). Não é o mundo final: é o teste de escala do motor.
+id: continente
+seed: 20261124
+# DataVersion dos templates .nbt. 3955 = Minecraft 1.21.1.
+data_version: 3955
+bounds: {min_x: -16384, min_z: -16384, size_x: 32768, size_z: 32768}
+sea_level: 63
+ocean_floor: 38
+min_y: -64
+height: 384
+
+# Ruído fino do terreno (vai para o Java). A amplitude vem do campo `detail` de cada bioma.
+detail: {wavelength: 72, octaves: 4, gain: 0.5}
+
+# Borda orgânica dos biomas: a amostra do bioma anda até `amp` blocos (vai para o Java).
+biome_warp: {amp: 28, wavelength: 110, octaves: 3}
+
+# Ardósia (deepslate) por baixo: abaixo de `bottom` tudo é ardósia, entre `bottom` e `top` mistura
+# (vai para a regra de superfície do datapack; mudou, roda osw datapack e recompila).
+deepslate: {bottom: 0, top: 8}

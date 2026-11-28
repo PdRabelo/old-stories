@@ -1,0 +1,13 @@
+# Lugarejo ao pé dos Dentes de Ferro, na boca do Passo do Corvo (ponto de partida para a montanha).
+id: pouso_da_serra
+name: Pouso da Serra
+kind: hamlet
+layout: grid
+style: costa
+pos: [3100, -2300]
+size: 55
+street_style: rua
+quota: {house: 5, tavern: 1}
+region_type: oldstories:city
+spawn_zones:
+  - {name: lobos da serra, mobs: [{mob: oldstories:corrupted_wolf, weight: 1}], ring: [140, 220], count: 2, max_mobs: 3}

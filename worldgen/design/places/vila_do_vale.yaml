@@ -1,0 +1,12 @@
+# Vila sem muralha no campo (W3): ruas em grade, praça com poço, ferraria e taverna.
+id: vila_do_vale
+name: Vila do Vale
+kind: village
+layout: grid
+style: costa
+pos: [2400, 1200]
+size: 95
+street_style: rua
+region_type: oldstories:city
+spawn_zones:
+  - {name: lobos, mobs: [{mob: oldstories:corrupted_wolf, weight: 1}], ring: [180, 260], count: 2, max_mobs: 3}

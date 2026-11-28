@@ -1,0 +1,612 @@
+"""mesa: linha de comando do projeto Mesa. Rodar de dentro de worldgen/:
+
+  python -m mesa validar            checa os dados da vitrine
+  python -m mesa resumo             lugares, construções e ocupantes, com as ligações
+  python -m mesa mundo              onde fica o save da vitrine e em que pé ele está
+  python -m mesa olho portao        folhas do portão do E1 (casas vanilla + casinha da forja)
+  python -m mesa olho <fonte>       folha de uma construção (.nbt ou vanilla:<caminho da estrutura>)
+  python -m mesa olho cena:<nome>   cena de conferência de blocos (telhado, rua, campo); --blocos a,b
+                                    escolhe os blocos e --ensaio lê o install de ensaio da forja
+  python -m mesa ladrilhos <fonte>  a vista isométrica em ladrilhos presos ao mundo
+  python -m mesa obra <id>          constrói construcoes/<id>.py: template .nbt + folha do olho (E2)
+  python -m mesa obra <id> --jogo   ... e a maquete com o terreno de teste no save, para /place template
+  python -m mesa inspecionar <id>   o inspetor da obra: caminho, soltos, invasão, escuro, portas, cabeça
+  python -m mesa terreno            monta o terreno e o rio (E3): out/terreno/mapa.png e iso.png
+  python -m mesa terreno --exportar ... e escreve o pacote de mundo no save da vitrine (servidor desligado)
+  python -m mesa terreno ... --sem-regiao  sem o olho de região (out/terreno/regiao/index.html, ~2 min)
+  python -m mesa terreno ... --sem-vegetacao  sem chão por área e sem árvores (só relevo e água)
+  python -m mesa serve              a mesa (E4): a página de marcar a vitrine, em http://127.0.0.1:8766
+  python -m mesa marcas             o que está marcado na página, com coordenada de mundo e altura do chão
+  python -m mesa construir          constrói a partir das marcas (E4): terreno, obras no lugar, estradas,
+                                    áreas; o olho de região (o anterior fica como "antes"), o pacote no save
+                                    (servidor ligado: fica pendente), as marcas feitas e as propostas da IA
+  python -m mesa instalar --esperar espera o servidor parar e instala o pacote pendente (+ level.dat e regen)
+  python -m mesa lote               os lotes da mesa (E4b, docs/MESA_LOTE.md); `lote <id>` mostra um
+  python -m mesa lote <id> ficha    a ficha do lugar (dados + imagens) em out/lotes/<id>/
+  python -m mesa lote <id> implantar [yaml]  a proposta tracejada da IA na mesa (padrão: out/lotes/<id>/implantacao.yaml)
+  python -m mesa lote <id> posicoes as posições aceitas na mesa vão para os construcoes/<id>.yaml
+  python -m mesa lote <id> folha    a folha do lote: o lugar com as obras no relevo de verdade, antes e depois
+  python -m mesa lote <id> etapa <e>  rabisco, entrevista, implantacao, desenho, aprovado, no_jogo
+  python -m mesa --vitrine <id> ... outra vitrine (padrão: campina)
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from .dados import ErroFormato, Vitrine, carregar
+
+ROOT = Path(__file__).resolve().parent.parent          # worldgen/
+VITRINES = ROOT / "vitrines"
+OUT = ROOT / "out" / "olho"
+
+
+def _olho(a) -> int:
+    from .olho import cenas, estrutura, folha, portao
+    from .olho.recursos import ENSAIO, Recursos, SemRecurso
+    try:
+        rec = Recursos(extra=[ENSAIO] if a.ensaio else ())
+    except SemRecurso as e:
+        print(f"ERRO: {e}")
+        return 1
+    OUT.mkdir(parents=True, exist_ok=True)
+    if a.fonte.startswith("cena:"):
+        nome = a.fonte.split(":", 1)[1]
+        pedidos = [x.strip() for x in (a.blocos or "").split(",") if x.strip()]
+        blocos = cenas.montar(nome, pedidos)
+        img, info = cenas.folha_cena(blocos, rec, a.titulo or f"Cena: {nome}"
+                                     + (f" ({', '.join(pedidos)})" if pedidos else "")
+                                     + ("  [ensaio]" if a.ensaio else ""))
+        p = OUT / f"cena_{nome}.png"
+        img.save(p)
+        print(f"{p}" + (f"  (não desenhados: {info['faltando']})" if info["faltando"] else ""))
+        return 0
+    if a.fonte == "portao":
+        cenas = [(k, f"Vanilla: {v.split('/')[-1]}", estrutura.carregar("vanilla:" + v, rec))
+                 for k, v in portao.VANILLA.items()]
+        cenas.append(("casinha_da_forja", "Peças da forja: casinha de conferência", portao.casinha_da_forja()))
+    else:
+        nome = Path(a.fonte.split(":")[-1]).stem
+        cenas = [(nome, a.titulo or nome, estrutura.carregar(a.fonte, rec))]
+    for nome, titulo, blocos in cenas:
+        if a.cmd == "ladrilhos":
+            ps = folha.ladrilhos(estrutura.com_chao(blocos), rec, OUT / "ladrilhos" / nome, escala=a.escala)
+            print(f"{nome}: {len(ps)} ladrilho(s) em {ps[0].parent}")
+            continue
+        img, info = folha.folha(blocos, rec, titulo, chao=not a.sem_chao, lado=a.frente)
+        p = OUT / f"{nome}.png"
+        img.save(p)
+        extra = ""
+        if info["aproximados"] or info["faltando"]:
+            extra = f"; aproximados {info['aproximados']}, não desenhados {info['faltando']}"
+        print(f"{p}  ({info['tamanho'][0]}x{info['tamanho'][1]}x{info['tamanho'][2]}, "
+              f"{len(info['andares'])} andar(es), frente {info['frente']}{extra})")
+    return 0
+
+
+def _obra(a) -> int:
+    from . import obra as ob
+    from .olho import folha
+    from .olho.recursos import ENSAIO, Recursos, SemRecurso
+    arq = pasta_vitrine(a.vitrine) / "construcoes" / f"{a.id}.py"
+    if not arq.exists():
+        print(f"ERRO: {arq} não existe")
+        return 1
+    o, blocos = ob.construir(arq)
+    nbt = ob.salvar_nbt(o, ROOT / "out" / "obras" / f"{a.id}.nbt")
+    if o.terreno:                       # terreno de teste: o chão é ele (só para o olho)
+        predio = blocos
+        chao = {p: s for p, s in o.terreno.items() if p not in o.b}
+    else:                               # bancada plana: o que a obra põe abaixo do piso é o chão
+        predio = {p: s for p, s in blocos.items() if p[1] >= 0}
+        chao = {p: s for p, s in blocos.items() if p[1] < 0}
+    print(f"{nbt}  ({len(predio)} blocos da construção, {len(chao)} de chão)")
+    no_lugar = sorted({k for k in ob.papeis_no_lugar()})
+    if no_lugar:
+        print(f"papéis com vanilla no lugar (a forja ainda não fez): {', '.join(no_lugar)}")
+    if a.jogo:
+        _maquete(a, o)
+    try:
+        rec = Recursos(extra=[ENSAIO] if a.ensaio else ())
+    except SemRecurso as e:
+        if not a.so_nbt:
+            print(f"ERRO: {e}")
+            return 1
+        rec = None
+    if not a.sem_inspetor:
+        from .obra.inspetor import inspecionar
+        print(inspecionar(o, rec).texto(limite=6))
+    if a.so_nbt:
+        return 0
+    OUT.mkdir(parents=True, exist_ok=True)
+    img, info = folha.folha(predio, rec, a.titulo or f"{a.id} (E2)", terreno=chao,
+                            pisos=getattr(o, "pisos", None), lado=getattr(o, "frente", None))
+    p = OUT / f"{a.id}.png"
+    img.save(p)
+    extra = ""
+    if info["aproximados"] or info["faltando"]:
+        extra = f"; aproximados {info['aproximados']}, não desenhados {info['faltando']}"
+    print(f"{p}  ({info['tamanho'][0]}x{info['tamanho'][1]}x{info['tamanho'][2]}, "
+          f"{len(info['andares'])} andar(es), frente {info['frente']}{extra})")
+    return 0
+
+
+def _inspecionar(a) -> int:
+    from . import obra as ob
+    from .obra.inspetor import inspecionar
+    from .olho.recursos import ENSAIO, Recursos, SemRecurso
+    arq = pasta_vitrine(a.vitrine) / "construcoes" / f"{a.id}.py"
+    if not arq.exists():
+        print(f"ERRO: {arq} não existe")
+        return 1
+    o, _ = ob.construir(arq)
+    try:
+        rec = Recursos(extra=[ENSAIO] if a.ensaio else ())
+    except SemRecurso:
+        rec = None
+    rel = inspecionar(o, rec)
+    print(rel.texto(limite=a.limite))
+    return 0 if rel.limpo else 2
+
+
+def _maquete(a, o) -> None:
+    """Grava a maquete (obra + terreno de teste) na pasta generated/ do save, onde o /place template acha sem
+    recompilar o mod, e diz o comando para pôr na bancada."""
+    from . import obra as ob
+    v = carregar(pasta_vitrine(a.vitrine))
+    m = v.config["mundo"]
+    save = (v.pasta / m["save"]).resolve() if a.jogo == "vitrine" else (ROOT.parent / "run-server" / a.jogo)
+    t = ob.maquete(o)
+    destino = save / "generated" / "oldstories" / "structures" / "bancada" / f"{a.id}.nbt"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_bytes(t.to_nbt(ob.DATA_VERSION))
+    (x0, y0, z0), _ = t.bounds()
+    c = v.construcoes.get(a.id)
+    pos = (c.dados.get("posicao") if c else None) or {"x": 0, "z": 0}
+    yb = m.get("bancada", {}).get("y", 64)
+    # bancada.y é o bloco de cima do chão; na obra, o chão de fora é y=-1
+    px, py, pz = pos["x"] + x0, yb + 1 + y0, pos["z"] + z0
+    sx, sy, sz = t.normalized().size()
+    print(f"maquete: {destino}  ({sx}x{sy}x{sz})")
+    print(f"  no jogo: /place template oldstories:bancada/{a.id} {px} {py} {pz}")
+    print(f"  ver de fora: /tp @s {pos['x'] + 4} {yb + 13} {pos['z'] + sz + z0 + 6} 180 25")
+
+
+def _servidor_ligado(save: Path) -> bool:
+    """O servidor segura o session.lock do save enquanto roda."""
+    lock = save / "session.lock"
+    if not lock.exists():
+        return False
+    try:
+        import msvcrt
+        with open(lock, "r+b") as f:
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        return False
+    except ImportError:
+        return False
+    except OSError:
+        return True
+
+
+def _terreno(a, v: Vitrine, construir: bool = False) -> int:
+    import time
+    from .terreno import mapa
+    from .terreno.montar import checar, montar
+    from .terreno.pacote import exportar, save_da_vitrine
+    erros = checar(v)
+    for e in erros:
+        print(f"ERRO: {e}")
+    if erros:
+        return 1
+    t0 = time.time()
+    t = montar(v, None if (construir or not a.sem_marcas) else False)
+    pl = t.plano
+    if pl is not None:
+        print(f"marcas: {len(pl.usadas)} viram terreno, obra ou peça; {len(pl.obras)} obra(s), "
+              f"{len(pl.estradas)} estrada(s)/trilha(s)")
+        for nl in pl.obras:
+            print(f"  {nl.id} ({nl.marca}): piso no y {nl.y0}; corte/aterro na pegada média {nl.foge[0]:.1f}, "
+                  f"p90 {nl.foge[1]:.0f}")
+            for av in nl.avisos:
+                print(f"    aviso: {av}")
+            if nl.sugestao:
+                print(f"    lugar melhor perto: {nl.sugestao}")
+    print(f"terreno montado em {time.time() - t0:.0f} s: chão de {t.chao.min():.0f} a {t.chao.max():.0f}, "
+          f"{len(t.agua.itens)} corpo(s) de água no pacote")
+    for r in t.agua.rios:
+        quedas = ", ".join(f"{d} no bloco {i}" for i, d in r.quedas) or "nenhuma"
+        print(f"  {r.id}: {len(r.centro)} blocos, nível {r.nivel[0]} -> {r.nivel[-1]}; quedas de 3+: {quedas}")
+    veg = None
+    if not a.sem_vegetacao:
+        from .terreno.montar import vestir
+        t0 = time.time()
+        veg = vestir(t)
+        print(f"chão e árvores em {time.time() - t0:.0f} s")
+        for n in veg[0].notas + veg[1].notas + (pl.notas if pl is not None else []):
+            print(f"  {n}")
+        if pl is not None:
+            for nl in pl.obras:
+                print(f"  obra {nl.id}: {len(nl.blocos)} blocos; inspetor no lugar: {len(nl.inspecao)} aviso(s)")
+                for x in nl.inspecao[:6]:
+                    print(f"    {x}")
+            for ol in pl.obras_lote:
+                print(f"  obra do lote {ol.lote} {ol.id}: piso no y {ol.piso}, {len(ol.blocos)} blocos; inspetor: "
+                      f"{len(ol.inspecao)} aviso(s)")
+                for x in ol.inspecao[:6]:
+                    print(f"    {x}")
+            print(f"  peças das marcas: " + ", ".join(f"{p.nome} ({len(p.blocos)})" for p in pl.pecas))
+    out = ROOT / "out" / "terreno"
+    if veg is not None:                  # o lugar guardado: a ficha do lote e a obra no chão real leem daqui
+        from .terreno import guardado
+        lg = guardado.salvar(veg[0], veg[1], pl.pecas if pl is not None else [],
+                             comando="construir" if construir else "terreno")
+        print(f"lugar guardado em {lg}")
+    out = ROOT / "out" / "terreno"
+    if construir and (out / "regiao" / "info.json").exists() and not a.sem_regiao:
+        import shutil
+        antes = out / "regiao_antes"
+        if antes.exists():
+            shutil.rmtree(antes)
+        shutil.copytree(out / "regiao", antes)
+        print(f"o olho de antes ficou em {antes}")
+    if not a.sem_imagens:
+        print(mapa.mapa(t, out / "mapa.png"))
+        print(mapa.iso(t, out / "iso.png"))
+        if veg is not None and not a.sem_regiao:
+            from .olho.recursos import Recursos, SemRecurso
+            from .terreno import regiao
+            t0 = time.time()
+            try:
+                pag = regiao.gerar(t, veg[0], veg[1], Recursos(), out / "regiao")
+                print(f"{pag}  (olho de região, {time.time() - t0:.0f} s)")
+            except SemRecurso as e:
+                print(f"olho de região não desenhado: {e}")
+    exportou = False
+    if a.exportar:
+        save = (ROOT.parent / "run-server" / a.save) if a.save else save_da_vitrine(v)
+        if construir and _servidor_ligado(save):
+            from .construir import PENDENTE, preparar_pendente
+            mudou = preparar_pendente(t, veg, save)
+            print(f"o servidor está ligado ({save.name}): o pacote ficou pendente em {PENDENTE} "
+                  f"({len(mudou)} região(ões) a regenerar). 'python -m mesa instalar' espera o servidor parar e "
+                  f"instala em segundos")
+            a.exportar = False
+    if a.exportar:
+        mudou = exportar(t, save, veg)
+        exportou = True
+        print(f"pacote em {save / 'oldstories' / 'worldgen'}; {len(mudou)} região(ões) a regenerar")
+        if (save / "level.dat").exists():
+            from osw.export.leveldat import update_biomes
+            from .terreno.montar import BIOMAS
+            print(update_biomes(save / "level.dat", BIOMAS))
+        if construir:
+            from osw.regen import regen
+            apagadas = regen(save)
+            print(f"regen: {len(apagadas)} arquivo(s) de região apagados; é só subir o servidor")
+        else:
+            print(f"depois: python -m osw regen --world {save}  (servidor desligado)")
+    if construir and pl is not None:
+        from .construir import PENDENTE, relatorio, registrar
+        print(registrar(v, pl))
+        print(relatorio(pl, out / "construir.json", "save" if exportou else
+                        "pendente" if (PENDENTE / "save.txt").exists() else "nao"))
+    return 0
+
+
+def _instalar(a, v: Vitrine) -> int:
+    """Espera o servidor parar e instala o pacote pendente do último `mesa construir`."""
+    import time
+    from .construir import PENDENTE, instalar_pendente
+    from .terreno.montar import BIOMAS
+    if not (PENDENTE / "save.txt").exists():
+        print("nada pendente")
+        return 0
+    save = Path((PENDENTE / "save.txt").read_text(encoding="utf-8").strip())
+    avisou = False
+    while _servidor_ligado(save):
+        if not a.esperar:
+            print(f"o servidor está ligado ({save.name}); rode com --esperar ou desligue antes")
+            return 1
+        if not avisou:
+            print(f"esperando o servidor parar ({save.name})...", flush=True)
+            avisou = True
+        time.sleep(5)
+    time.sleep(2)                                    # o servidor termina de soltar os arquivos
+    print(instalar_pendente(save, BIOMAS))
+    return 0
+
+
+def _serve(a, v: Vitrine) -> int:
+    from .pagina import Mesa, servidor
+    regiao = ROOT / "out" / "terreno" / "regiao"
+    if not (regiao / "info.json").exists():
+        print("aviso: sem o olho de região (out/terreno/regiao/info.json); rode 'python -m mesa terreno'")
+    srv = servidor(Mesa(v.pasta, regiao), a.porta)
+    print(f"mesa de '{v.id}' em http://127.0.0.1:{a.porta}  (Ctrl+C para parar)")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+def _marcas(a, v: Vitrine) -> int:
+    import numpy as np
+    from .terreno.regiao import ALTURA_BASE
+    bin_ = ROOT / "out" / "terreno" / "regiao" / "altura.bin"
+    tx, tz = v.config["tamanho"]["x"], v.config["tamanho"]["z"]
+    alt = np.fromfile(bin_, "<u2").reshape(tz, tx).astype(int) - ALTURA_BASE if bin_.exists() else None
+    if not v.marcas:
+        print("nenhuma marca")
+    for m in v.marcas:
+        if a.estado and m.get("estado") != a.estado:
+            continue
+        pts = m.get("pontos") or []
+        cab = f"{m['id']}  {m.get('tipo')}" + (f" {m['classe']}" if m.get("classe") else "") +             (f" -> {m['alvo']} rot {m.get('rotacao', 0)}" if m.get("alvo") else "") +             f"  [{m.get('autor')}, {m.get('estado')}]"
+        print(cab)
+        if m.get("texto"):
+            print(f"  \"{m['texto']}\"")
+        for x, z in pts[:a.pontos]:
+            wx, wz = v.mundo(x, z)
+            y = f", chão y {alt[int(z), int(x)]}" if alt is not None else ""
+            print(f"  local ({x}, {z})  mundo ({int(wx)}, {int(wz)}){y}")
+        if len(pts) > a.pontos:
+            print(f"  ... mais {len(pts) - a.pontos} ponto(s)")
+    return 0
+
+
+def _lote(a, v: Vitrine) -> int:
+    """Os lotes (E4b, docs/MESA_LOTE.md): listar, ficha, implantação, posições, folha, etapa."""
+    from .dados import lotes, partes_do_lote
+    from . import lote as L
+    if not a.id:
+        lts = lotes(v.marcas)
+        if not lts:
+            print("nenhum lote (na mesa: tecla O, rabisque a área e escreva o programa)")
+        for m in lts:
+            lg = L.lugar_do_lote(v, m["id"])
+            print(f"{m['id']}  [{m.get('etapa', 'rabisco')}]  {m.get('texto') or '(sem programa)'}")
+            print(f"  {len(partes_do_lote(m, v.marcas))} parte(s); lugar: {lg.ref if lg else '—'}")
+        return 0
+    try:
+        m = L.achar(v, a.id)
+    except KeyError as e:
+        print(f"ERRO: {e.args[0]}")
+        return 1
+    acao = a.acao or "ver"
+    if acao == "ver":
+        lg = L.lugar_do_lote(v, a.id)
+        print(f"lote {a.id}  [{m.get('etapa', 'rabisco')}]")
+        print(f"  programa: {m.get('texto') or '(o usuário ainda não escreveu)'}")
+        print(f"  lugar: {lg.ref + ' (' + str(lg.dados.get('tipo')) + ')' if lg else '— (a entrevista cria)'}")
+        for c in L.construcoes_do_lote(v, a.id):
+            d = c.dados
+            tem = (v.pasta / "construcoes" / f"{c.id}.py").exists()
+            print(f"  construção {c.id}: {d.get('funcao')} ({d.get('estado')}); posicao {d.get('posicao')} rot "
+                  f"{d.get('rotacao', 0)}; {'tem' if tem else 'sem'} programa")
+        print("  partes:")
+        for p in partes_do_lote(m, v.marcas):
+            alvo = f" -> {p['alvo']}" if p.get("alvo") else ""
+            print(f"    {p['id']} {p['tipo']} {p.get('classe') or ''}{alvo} [{p.get('autor')}, {p.get('estado')}]"
+                  + (f": {p['texto']}" if p.get("texto") else ""))
+        pasta = L.OUT / a.id
+        for nome in ("ficha.md", "folha.png"):
+            if (pasta / nome).exists():
+                print(f"  {pasta / nome}")
+        return 0
+    if acao == "ficha":
+        from .lote.ficha import fazer
+        r = fazer(v, m)
+        print(r["pasta"] / "ficha.md")
+        for p in r["imagens"]:
+            print(p)
+        print(r["pasta"] / "ficha.html")
+        return 0
+    if acao == "implantar":
+        from .lote.implantacao import implantar
+        arq = Path(a.arquivo) if a.arquivo else L.OUT / a.id / "implantacao.yaml"
+        if not arq.exists():
+            print(f"ERRO: {arq} não existe")
+            return 1
+        try:
+            print(implantar(v.pasta, a.id, arq))
+        except ValueError as e:
+            print(f"ERRO: {e}")
+            return 1
+        return 0
+    if acao == "posicoes":
+        from .lote.implantacao import posicoes
+        for linha in posicoes(v.pasta, a.id):
+            print(linha)
+        return 0
+    if acao == "folha":
+        from .lote.folha import fazer
+        from .lote.implantacao import posicoes
+        if not a.sem_posicoes:
+            for linha in posicoes(v.pasta, a.id):
+                print(linha)
+            v = carregar(v.pasta)
+            m = L.achar(v, a.id)
+        r = fazer(v, m, passeio=not a.sem_passeio)
+        for o in r["obras"] + r["notas"]:
+            print(f"  {o}")
+        print(f"{r['folha']}  ({r['segundos']} s; antes.png e depois.png ao lado)")
+        return 0
+    if acao == "etapa":
+        if not a.arquivo:
+            print("ERRO: diga a etapa (rabisco, entrevista, implantacao, desenho, aprovado, no_jogo)")
+            return 1
+        try:
+            print(L.mudar_etapa(v, a.id, a.arquivo))
+        except (ValueError, KeyError) as e:
+            print(f"ERRO: {e}")
+            return 1
+        return 0
+    print(f"ERRO: ação '{acao}' (ver, ficha, implantar, posicoes, folha, etapa)")
+    return 1
+
+
+def _validar(v: Vitrine) -> int:
+    for a in v.avisos:
+        print(f"aviso: {a}")
+    for e in v.erros:
+        print(f"ERRO: {e}")
+    if v.erros:
+        return 1
+    print(f"vitrine '{v.id}' ok: {len(v.lugares)} lugar(es), {len(v.construcoes)} construção(ões), "
+          f"{len(v.ocupantes)} ocupante(s), {len(v.marcas)} marca(s), "
+          f"{len(v.terreno)} pincelada(s), {sum(len(x) for x in v.agua.values())} item(ns) de água")
+    return 0
+
+
+def _resumo(v: Vitrine) -> int:
+    print(f"{v.config['nome']} ({v.id}): {v.config['tamanho']['x']} x {v.config['tamanho']['z']}, "
+          f"origem no mundo {v.config['origem_mundo']}")
+    soltas = [c for c in v.construcoes.values() if not c.dados.get("lugar")]
+    for lg in v.lugares.values():
+        d = lg.dados
+        print(f"\n[{d.get('tipo')}] {lg.id} — {d.get('nome') or '(sem nome)'}  ({d.get('estado')})")
+        for ref, _ in lg.filhos:
+            c = v.busca(ref)
+            if c is None:
+                continue
+            cd = c.dados
+            nota = f", nota {cd['nota_olho']}" if cd.get("nota_olho") is not None else ""
+            print(f"  {c.id}: {cd.get('funcao')} ({cd.get('estado')}{nota})")
+            papeis: dict[str, list[str]] = {}
+            for oref, campo in c.filhos:
+                papeis.setdefault(oref, []).append(campo.replace("_", " "))
+            for oref, campos in papeis.items():
+                o = v.busca(oref)
+                print(f"    {' e '.join(campos)}: {o.id} ({o.dados.get('oficio')})")
+    if soltas:
+        print("\nconstruções sem lugar:")
+        for c in soltas:
+            print(f"  {c.id}: {c.dados.get('funcao')} ({c.dados.get('estado')})")
+    if v.erros:
+        print(f"\n{len(v.erros)} erro(s); rode 'python -m mesa validar'")
+    return 0
+
+
+def _mundo(v: Vitrine) -> int:
+    m = v.config["mundo"]
+    save = (v.pasta / m["save"]).resolve()
+    o, t = v.config["origem_mundo"], v.config["tamanho"]
+    print(f"save: {save}")
+    print(f"  {'existe' if (save / 'level.dat').exists() else 'ainda não criado (o servidor cria na primeira subida)'}")
+    print(f"vitrine no mundo: x {o['x']}..{o['x'] + t['x'] - 1}, z {o['z']}..{o['z'] + t['z'] - 1}")
+    b = m.get("bancada")
+    if b:
+        print(f"bancada (área plana de teste): x {b['x']}..{b['x'] + b['tamanho'] - 1}, "
+              f"z {b['z']}..{b['z'] + b['tamanho'] - 1}, chão em y={b['y']}")
+    return 0
+
+
+def pasta_vitrine(nome: str) -> Path:
+    """O id de uma vitrine em worldgen/vitrines, ou o caminho de uma pasta de vitrine (ensaios, testes)."""
+    p = Path(nome)
+    return p if ("/" in nome or "\\" in nome) and p.is_dir() else VITRINES / nome
+
+
+def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except AttributeError:
+            pass
+    ap = argparse.ArgumentParser(prog="mesa", description="Projeto Mesa: vitrines do Old Stories")
+    ap.add_argument("--vitrine", default="campina",
+                    help="id da vitrine (pasta em worldgen/vitrines) ou o caminho de uma pasta de vitrine")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("validar", help="checa os dados da vitrine")
+    sub.add_parser("resumo", help="árvore de lugares, construções e ocupantes")
+    sub.add_parser("mundo", help="save e posição da vitrine no mundo")
+    for nome, ajuda in (("olho", "folha de construção renderizada"), ("ladrilhos", "vista em ladrilhos")):
+        p = sub.add_parser(nome, help=ajuda)
+        p.add_argument("fonte", help="'portao', um .nbt, ou vanilla:<caminho em data/minecraft/structure>")
+        p.add_argument("--titulo")
+        p.add_argument("--sem-chao", action="store_true", help="não põe grama em volta")
+        p.add_argument("--frente", choices=["sul", "norte", "leste", "oeste"], help="padrão: o lado da porta")
+        p.add_argument("--escala", type=float, default=16, help="px por bloco (ladrilhos)")
+        p.add_argument("--blocos", help="cena: blocos separados por vírgula (sem namespace = oldstories)")
+        p.add_argument("--ensaio", action="store_true",
+                       help="lê também art/forge/out/ensaio (o install --ensaio da forja)")
+    p = sub.add_parser("obra", help="constrói uma construção do E2 (template + folha)")
+    p.add_argument("id", help="id da construção (construcoes/<id>.py)")
+    p.add_argument("--titulo")
+    p.add_argument("--so-nbt", action="store_true", help="só o template, sem a folha")
+    p.add_argument("--ensaio", action="store_true", help="lê também art/forge/out/ensaio")
+    p.add_argument("--jogo", nargs="?", const="vitrine", metavar="SAVE",
+                   help="grava também a maquete (obra + terreno de teste) no generated/ do save para o /place "
+                        "(padrão: o save da vitrine; ou o nome de uma pasta em run-server)")
+    p.add_argument("--sem-inspetor", action="store_true", help="não roda o inspetor")
+    p = sub.add_parser("inspecionar", help="o inspetor de uma construção do E2 (saída em texto)")
+    p.add_argument("id", help="id da construção (construcoes/<id>.py)")
+    p.add_argument("--limite", type=int, default=40, help="avisos mostrados por grupo")
+    p.add_argument("--ensaio", action="store_true", help="lê também art/forge/out/ensaio")
+    p = sub.add_parser("terreno", help="terreno e rio da vitrine (E3): mapa, vista isométrica, pacote de mundo")
+    p.add_argument("--exportar", action="store_true", help="escreve o pacote no save (servidor desligado)")
+    p.add_argument("--save", help="outra pasta em run-server (padrão: o save do vitrine.yaml)")
+    p.add_argument("--sem-imagens", action="store_true", help="não desenha o mapa e a vista")
+    p.add_argument("--sem-regiao", action="store_true", help="não desenha o olho de região (~2 min)")
+    p.add_argument("--sem-vegetacao", action="store_true", help="sem chão por área e sem árvores")
+    p.add_argument("--sem-marcas", action="store_true", help="ignora o marcas.json da mesa")
+    p = sub.add_parser("construir", help="constrói a partir das marcas da mesa (E4) e exporta para o save")
+    p.add_argument("--save", help="outra pasta em run-server (padrão: o save do vitrine.yaml)")
+    p.add_argument("--sem-exportar", action="store_true", help="não escreve no save")
+    p.add_argument("--sem-regiao", action="store_true", help="não redesenha o olho de região")
+    p = sub.add_parser("instalar", help="instala o pacote pendente do último construir (servidor desligado)")
+    p.add_argument("--esperar", action="store_true", help="espera o servidor parar")
+    p = sub.add_parser("serve", help="a mesa (E4): página local para marcar a vitrine")
+    p.add_argument("--porta", type=int, default=8766)
+    p = sub.add_parser("lote", help="lotes (E4b): ficha do lugar, implantação, posições, folha, etapa")
+    p.add_argument("id", nargs="?", help="a marca do lote (ex.: u0003); sem ele, lista os lotes")
+    p.add_argument("acao", nargs="?", choices=["ver", "ficha", "implantar", "posicoes", "folha", "etapa"])
+    p.add_argument("arquivo", nargs="?", help="implantar: o yaml (padrão out/lotes/<id>/implantacao.yaml); "
+                                              "etapa: a etapa nova")
+    p.add_argument("--sem-passeio", action="store_true", help="folha: sem o passeio de perto (mais rápido)")
+    p.add_argument("--sem-posicoes", action="store_true",
+                   help="folha: não copia as posições aceitas na mesa para os yamls antes")
+    p = sub.add_parser("marcas", help="lista as marcas da página com coordenada de mundo")
+    p.add_argument("--estado", choices=["proposta", "aceita", "feita", "descartada"])
+    p.add_argument("--pontos", type=int, default=6, help="pontos mostrados por marca")
+    a = ap.parse_args(argv)
+    if a.cmd == "obra":
+        return _obra(a)
+    if a.cmd == "inspecionar":
+        return _inspecionar(a)
+    if a.cmd in ("olho", "ladrilhos"):
+        return _olho(a)
+    try:
+        v = carregar(pasta_vitrine(a.vitrine))
+    except ErroFormato as e:
+        print(f"ERRO: {e}")
+        return 1
+    if a.cmd == "validar":
+        return _validar(v)
+    if v.erros and a.cmd == "mundo":
+        return _validar(v)
+    if a.cmd == "terreno":
+        return _terreno(a, v)
+    if a.cmd == "instalar":
+        return _instalar(a, v)
+    if a.cmd == "construir":
+        a.exportar = not a.sem_exportar
+        a.sem_imagens = False
+        a.sem_vegetacao = False
+        a.sem_marcas = False
+        return _terreno(a, v, construir=True)
+    if a.cmd == "serve":
+        return _serve(a, v)
+    if a.cmd == "marcas":
+        return _marcas(a, v)
+    if a.cmd == "lote":
+        return _lote(a, v)
+    return {"resumo": _resumo, "mundo": _mundo}[a.cmd](v)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

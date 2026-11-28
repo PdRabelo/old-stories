@@ -1,0 +1,821 @@
+// A mesa (E4): ver a vitrine em ladrilhos e marcar onde as coisas vão (docs/MESA_PAGINA.md).
+// Coordenadas das marcas: blocos locais da vitrine [x, z] (0..tamanho-1), como nos .yaml do terreno.
+"use strict";
+const $ = s => document.querySelector(s);
+const cv = $("#c"), ctx = cv.getContext("2d");
+
+let INFO = null, EST = null, ALT = null, TX = 0, TZ = 0, TOPMAX = 0, TOPMIN = 0, CIMA = null;
+let vista = "iso", esc = 1, ox = 0, oy = 0;
+let marcas = [], versao = null, salvando = false;
+const sujo = new Map();                 // id -> marca (ou null = apagada) desde o último salvo
+const desfazer = [], refazer = [];
+let ferr = "sel", rascunho = null, selId = null, girar = 0;
+let mouse = { sx: 0, sy: 0, bloco: null }, press = null;
+const mostrar = { usuario: true, ia: true, descartadas: false, rotulos: false };
+const plantas = new Map();               // id da construção -> planta (ou promessa)
+const cache = new Map();
+
+const COR = {
+  plantacao: "#e2bd3f", pasto: "#9be05a", bosque: "#2e9b45", praca: "#d8d0bd", nao_construir: "#ef4b42",
+  assentamento: "#f0922c", campo_florido: "#e98ae0", outra: "#ffffff",
+  estrada: "#c28f55", trilha: "#efd29a", rio: "#3f95ef", muro: "#a8a8a8", cerca: "#8a6035",
+  alfinete: "#ff5a36", posicao: "#ffd84a",
+  nivelar: "#c9a46b", elevar: "#b07a3c", baixar: "#5f7fa8", suavizar: "#9fb6a0",
+  lote: "#d65cff",
+};
+const TERRENO = ["nivelar", "elevar", "baixar", "suavizar"];
+let fonte = "regiao";                    // "regiao" (depois) ou "regiao_antes" (antes do último construir)
+const NOME = { area: "área", linha: "linha", alfinete: "alfinete", posicao: "construção" };
+const ETAPAS = ["rabisco", "entrevista", "implantacao", "desenho", "aprovado", "no_jogo"];
+const cor = m => m.tipo === "alfinete" && m.autor === "ia" ? "#7ec8ff" : COR[m.classe] || COR[m.tipo] || "#fff";
+
+// ------------------------------------------------------------------ geometria
+
+const dentro = (x, z) => x >= 0 && z >= 0 && x < TX && z < TZ;
+function topo(x, z) {
+  x = Math.max(0, Math.min(TX - 1, Math.floor(x))); z = Math.max(0, Math.min(TZ - 1, Math.floor(z)));
+  return ALT[z * TX + x] - INFO.altura_base;
+}
+// ponto contínuo da vitrine (X, Z) -> px da imagem base da vista
+function base(X, Z, Y) {
+  if (vista === "cima") return [X, Z];
+  const P = INFO.proj;
+  if (Y === undefined) Y = topo(X, Z) + 1;
+  return [P.A * (X - Z) + P.du, P.B * (X + Z) - P.C * Y + P.dv];
+}
+function tela(X, Z, Y) { const [u, v] = base(X, Z, Y); return [ox + u * esc, oy + v * esc]; }
+const telaBloco = (p, Y) => tela(p[0] + 0.5, p[1] + 0.5, Y);
+// px da tela -> bloco [x, z] sob o cursor (no isométrico, o raio desce até achar o chão)
+function escolhe(sx, sy) {
+  const U = (sx - ox) / esc, V = (sy - oy) / esc;
+  if (vista === "cima") { const x = Math.floor(U), z = Math.floor(V); return dentro(x, z) ? [x, z] : null; }
+  const P = INFO.proj, d = (U - P.du) / P.A;
+  for (let Y = TOPMAX + 1; Y >= TOPMIN; Y -= 0.25) {
+    const s = (V - P.dv + P.C * Y) / P.B, x = Math.floor((s + d) / 2), z = Math.floor((s - d) / 2);
+    if (dentro(x, z) && topo(x, z) + 1 >= Y) return [x, z];
+  }
+  return null;
+}
+// polilinha em px de tela, deitada no relevo (no isométrico, cada aresta é amostrada a cada 4 blocos)
+function caminho(pts, fechado) {
+  const out = [], n = pts.length, segs = fechado ? n : n - 1;
+  for (let i = 0; i < segs; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const k = vista === "iso" ? Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)) : 1;
+    for (let j = 0; j < k; j++) {
+      const t = j / k;
+      out.push(tela(a[0] + 0.5 + (b[0] - a[0]) * t, a[1] + 0.5 + (b[1] - a[1]) * t));
+    }
+  }
+  if (!fechado && n) out.push(telaBloco(pts[n - 1]));
+  return out;
+}
+function distSeg(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+function distLinha(c, sx, sy) {
+  let d = Infinity;
+  for (let i = 0; i + 1 < c.length; i++) d = Math.min(d, distSeg([sx, sy], c[i], c[i + 1]));
+  return d;
+}
+function dentroPoli(c, sx, sy) {
+  let ok = false;
+  for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
+    const [xi, yi] = c[i], [xj, yj] = c[j];
+    if ((yi > sy) !== (yj > sy) && sx < (xj - xi) * (sy - yi) / (yj - yi) + xi) ok = !ok;
+  }
+  return ok;
+}
+// o lote (MESA_LOTE.md, seção 2): o que cai dentro dele é dele. Igual a dados.partes_do_lote.
+function dentroBlocos(px, pz, pts) {
+  let ok = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, zi] = pts[i], [xj, zj] = pts[j];
+    if ((zi > pz) !== (zj > pz) && px < (xj - xi) * (pz - zi) / (zj - zi) + xi) ok = !ok;
+  }
+  return ok;
+}
+function pontoDaMarca(m) {
+  const pts = m.pontos;
+  if (m.tipo === "area" || m.tipo === "linha") {
+    let x = 0, z = 0; for (const p of pts) { x += p[0]; z += p[1]; }
+    return [x / pts.length + 0.5, z / pts.length + 0.5];
+  }
+  return [pts[0][0] + 0.5, pts[0][1] + 0.5];
+}
+const ehLote = m => m.tipo === "area" && m.classe === "lote";
+function partes(lote) {
+  return marcas.filter(m => m !== lote && !ehLote(m) && m.estado !== "descartada" &&
+    (m.sobre === lote.id || (m.autor !== "ia" && m.estado === "aceita" && dentroBlocos(...pontoDaMarca(m), lote.pontos))));
+}
+function loteDe(m) {
+  for (const l of marcas) if (ehLote(l) && l.estado !== "descartada" && partes(l).includes(m)) return l;
+  return null;
+}
+
+// rotação de 90 graus no sentido horário, igual ao jogo: (x, z) -> (-z, x)
+function roda(x, z, rot) {
+  for (let k = 0; k < ((rot / 90) | 0) % 4; k++) [x, z] = [-z, x];
+  return [x, z];
+}
+
+// ------------------------------------------------------------------ dados
+
+const proximoId = () => {
+  let n = 0;
+  for (const m of marcas) { const r = /^u(\d+)$/.exec(m.id); if (r) n = Math.max(n, +r[1]); }
+  return "u" + String(n + 1).padStart(4, "0");
+};
+const acha = id => marcas.find(m => m.id === id);
+const copia = x => JSON.parse(JSON.stringify(x));
+
+// toda mudança passa por aqui: guarda o antes (desfazer), marca o que mudou e agenda o salvar
+function muda(fn) {
+  const antes = copia(marcas);
+  fn();
+  if (diferenca(antes, marcas)) { desfazer.push(antes); if (desfazer.length > 200) desfazer.shift(); refazer.length = 0; }
+  agendaSalvar(); tudo();
+}
+function diferenca(a, b) {
+  const ma = new Map(a.map(m => [m.id, JSON.stringify(m)])), mb = new Map(b.map(m => [m.id, m]));
+  let mudou = false;
+  for (const [id, s] of ma) {
+    if (!mb.has(id)) { sujo.set(id, null); mudou = true; }
+    else if (JSON.stringify(mb.get(id)) !== s) { sujo.set(id, mb.get(id)); mudou = true; }
+  }
+  for (const [id, m] of mb) if (!ma.has(id)) { sujo.set(id, m); mudou = true; }
+  return mudou;
+}
+function volta(de, para) {
+  if (!de.length) return;
+  const agora = copia(marcas);
+  marcas = de.pop(); para.push(agora);
+  diferenca(agora, marcas);
+  if (selId && !acha(selId)) selId = null;
+  agendaSalvar(); tudo();
+}
+
+let tSalvar = null;
+function agendaSalvar() { clearTimeout(tSalvar); tSalvar = setTimeout(salvar, 250); }
+async function salvar() {
+  if (salvando || !sujo.size) return;
+  salvando = true;
+  try {
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      const r = await fetch("api/marcas", { method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ base: versao, marcas }) });
+      const j = await r.json();
+      if (r.ok) { versao = j.versao; sujo.clear(); status("salvo"); break; }
+      if (r.status === 409) {          // mudou por fora (a IA): junta as minhas mudanças sobre a versão nova
+        marcas = mescla(j.marcas); versao = j.versao; status("juntando com a versão de fora…"); continue;
+      }
+      status("não salvo: " + (j.erros || []).join("; "), true); break;
+    }
+  } catch (e) { status("sem servidor: " + e.message, true); }
+  salvando = false; pinta(); lista();
+}
+function mescla(deFora) {
+  const m = new Map(deFora.map(x => [x.id, x])), ordem = deFora.map(x => x.id);
+  for (const [id, v] of sujo) {
+    if (v === null) m.delete(id);
+    else { if (!m.has(id)) ordem.push(id); m.set(id, v); }
+  }
+  return ordem.filter(id => m.has(id)).map(id => m.get(id));
+}
+// a IA escreve no mesmo marcas.json: a página pergunta a versão e recarrega quando muda
+async function vigia() {
+  if (salvando || sujo.size) return;
+  try {
+    const j = await (await fetch("api/marcas")).json();
+    if (j.versao !== versao && !salvando && !sujo.size) {
+      const tinha = marcas.length;
+      marcas = j.marcas; versao = j.versao; desfazer.length = 0; refazer.length = 0;
+      if (selId && !acha(selId)) selId = null;
+      status(`marcas recarregadas de fora (${tinha} → ${marcas.length})`); tudo(); relatorio();
+    }
+  } catch (e) { status("sem servidor", true); }
+}
+
+async function planta(cid) {
+  if (!plantas.has(cid)) {
+    plantas.set(cid, null);
+    fetch("api/planta/" + cid).then(r => r.ok ? r.json() : false).then(p => { plantas.set(cid, p); pinta(); })
+      .catch(() => plantas.set(cid, false));
+  }
+  return plantas.get(cid);
+}
+const plantaJa = cid => { planta(cid); return plantas.get(cid); };
+
+// ------------------------------------------------------------------ desenho
+
+function cabe() {
+  const W = vista === "iso" ? INFO.largura : TX, H = vista === "iso" ? INFO.altura : TZ;
+  esc = Math.min(innerWidth / W, innerHeight / H) * 0.95;
+  ox = (innerWidth - W * esc) / 2; oy = (innerHeight - H * esc) / 2;
+}
+function tamanho() {
+  if (INFO && !(esc > 0) && innerWidth > 0) cabe();      // a página pode abrir com a janela ainda de tamanho 0
+  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
+  cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; pinta();
+}
+function ladrilho(n, x, y) {
+  const k = n + "/" + x + "_" + y; let im = cache.get(fonte + "/" + k);
+  if (!im) { im = new Image(); im.onload = () => pinta(); im.onerror = () => { im.falhou = true; };
+    im.src = fonte + "/" + k + ".jpg"; cache.set(fonte + "/" + k, im); }
+  return im;
+}
+const pronta = im => im && im.complete && !im.falhou && im.naturalWidth;
+
+function pintaFundo() {
+  const d = devicePixelRatio;
+  ctx.fillStyle = "#bad0e6"; ctx.fillRect(0, 0, innerWidth, innerHeight);
+  if (vista === "cima") {
+    ctx.imageSmoothingEnabled = esc < 2;
+    if (pronta(CIMA)) ctx.drawImage(CIMA, ox, oy, TX * esc, TZ * esc);
+    return;
+  }
+  const n = Math.max(0, Math.min(INFO.niveis - 1, Math.floor(Math.log2(1 / (esc * d)))));
+  const f = 2 ** n, lado = INFO.lado * f * esc;
+  const x0 = Math.max(0, Math.floor(-ox / lado)), y0 = Math.max(0, Math.floor(-oy / lado));
+  const x1 = Math.floor((innerWidth - ox) / lado), y1 = Math.floor((innerHeight - oy) / lado);
+  ctx.imageSmoothingEnabled = esc * d < 1.5;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (x * INFO.lado * f >= INFO.largura || y * INFO.lado * f >= INFO.altura) continue;
+    const im = ladrilho(n, x, y);
+    if (pronta(im)) ctx.drawImage(im, ox + x * lado, oy + y * lado, lado + 0.5, lado + 0.5);
+    else if (n + 1 < INFO.niveis) {
+      const p = ladrilho(n + 1, x >> 1, y >> 1);
+      if (pronta(p)) ctx.drawImage(p, (x & 1) * INFO.lado / 2, (y & 1) * INFO.lado / 2, INFO.lado / 2, INFO.lado / 2,
+                                   ox + x * lado, oy + y * lado, lado + 0.5, lado + 0.5);
+    }
+  }
+}
+
+function etiqueta(texto, sx, sy, fundo, frente = "#fff") {
+  ctx.font = "12px system-ui"; ctx.textAlign = "center";
+  const w = ctx.measureText(texto).width + 8;
+  ctx.fillStyle = fundo; ctx.fillRect(sx - w / 2, sy - 18, w, 16);
+  ctx.fillStyle = frente; ctx.fillText(texto, sx, sy - 6);
+}
+const curto = (s, n = 28) => s && s.length > n ? s.slice(0, n - 1) + "…" : s;
+const visivel = m => (m.estado !== "descartada" || mostrar.descartadas) && mostrar[m.autor === "ia" ? "ia" : "usuario"];
+
+function traco(m, sel) {
+  ctx.setLineDash(m.autor === "ia" ? [7, 5] : []);
+  ctx.globalAlpha = m.estado === "descartada" ? 0.35 : m.estado === "feita" ? 0.6 : 1;
+}
+
+function pintaMarca(m) {
+  const sel = m.id === selId, c = cor(m);
+  traco(m, sel);
+  if (ehLote(m)) {
+    const p = caminho(m.pontos, true);
+    ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    ctx.fillStyle = c + (sel ? "30" : "1c"); ctx.fill();
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 7; ctx.strokeStyle = sel ? "#fff" : c; ctx.stroke();       // borda dupla: larga na cor...
+    ctx.lineWidth = 3; ctx.strokeStyle = "#1e1e1e"; ctx.stroke();               // ...com um fio escuro no meio
+  } else if (m.tipo === "area") {
+    const p = caminho(m.pontos, true);
+    ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    ctx.fillStyle = c + (sel ? "55" : "38"); ctx.fill();
+    ctx.lineWidth = sel ? 3 : 2; ctx.strokeStyle = sel ? "#fff" : c; ctx.stroke();
+  } else if (m.tipo === "linha") {
+    const p = caminho(m.pontos, false);
+    ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.lineWidth = (m.classe === "estrada" ? 7 : 5) + (sel ? 2 : 0); ctx.strokeStyle = sel ? "#fff" : "#000a"; ctx.stroke();
+    ctx.lineWidth = m.classe === "estrada" ? 4 : 2.5; ctx.strokeStyle = c; ctx.stroke();
+  } else if (m.tipo === "posicao") {
+    pintaPlanta(m.alvo.split(":")[1], m.pontos[0], m.rotacao || 0, sel ? "#ffffffaa" : c + "99", sel ? "#fff" : c, m.caixa);
+  } else if (m.tipo === "alfinete") {
+    const [x, y] = telaBloco(m.pontos[0]);
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "#000"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 14); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y - 18, sel ? 8 : 6.5, 0, 7);
+    ctx.fillStyle = m.autor === "ia" ? "#7ec8ff" : c; ctx.fill();
+    ctx.lineWidth = sel ? 3 : 1.5; ctx.strokeStyle = sel ? "#fff" : "#000"; ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  // rótulo
+  const txt = ehLote(m) ? `${m.id} · ${curto(m.texto, 34) || "lote sem programa"}` :
+    m.tipo === "alfinete" ? curto(m.texto) || "(sem texto)" :
+    m.tipo === "posicao" ? m.alvo.split(":")[1] : (m.texto ? curto(m.texto, 22) : null);
+  if (txt && (sel || esc > 0.12 || m.tipo !== "area" || ehLote(m))) {
+    const p = m.tipo === "area" ? centro(m.pontos) : m.pontos[0];
+    const [x, y] = telaBloco(p);
+    etiqueta(txt, x, m.tipo === "alfinete" ? y - 26 : y - 4,
+             ehLote(m) ? "#5a1f6edd" : m.autor === "ia" ? "#123c63dd" : "#1e1e1edd");
+  }
+  if (sel && (m.tipo === "area" || m.tipo === "linha")) {
+    for (const p of m.pontos) {
+      const [x, y] = telaBloco(p);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5;
+      ctx.fillRect(x - 4, y - 4, 8, 8); ctx.strokeRect(x - 4, y - 4, 8, 8);
+    }
+  }
+}
+function centro(pts) {
+  let x = 0, z = 0; for (const p of pts) { x += p[0]; z += p[1]; }
+  return [Math.round(x / pts.length), Math.round(z / pts.length)];
+}
+
+// a planta da construção: cada coluna ocupada vira um losango no chão (ou um quadrado na vista de cima)
+function celulas(cid, origem, rot, caixa) {
+  const pl = plantaJa(cid);
+  if (!pl) {
+    // a construção ainda não tem programa (implantação do lote): a caixa da proposta faz as vezes da planta
+    if (!caixa || pl === null) return null;
+    const out = [];
+    for (let x = caixa[0]; x <= caixa[2]; x++) for (let z = caixa[1]; z <= caixa[3]; z++) {
+      const [rx, rz] = roda(x, z, rot); out.push([origem[0] + rx, origem[1] + rz]);
+    }
+    return out;
+  }
+  return pl.celulas.map(([x, z]) => { const [rx, rz] = roda(x, z, rot); return [origem[0] + rx, origem[1] + rz]; });
+}
+function pintaPlanta(cid, origem, rot, preenche, contorno, caixa) {
+  const cs = celulas(cid, origem, rot, caixa);
+  if (!cs) { const [x, y] = telaBloco(origem); etiqueta("carregando " + cid, x, y, "#000a"); return; }
+  const Y = topo(origem[0], origem[1]) + 1;      // a construção assenta num nível (o da origem)
+  ctx.fillStyle = preenche;
+  ctx.beginPath();
+  for (const [x, z] of cs) {
+    const a = tela(x, z, Y), b = tela(x + 1, z, Y), c = tela(x + 1, z + 1, Y), d = tela(x, z + 1, Y);
+    ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath();
+  }
+  ctx.fill();
+  // a porta (lado sul na rotação 0) como uma seta saindo da origem
+  const [fx, fz] = roda(0, 6, rot);
+  const p0 = telaBloco(origem, Y), p1 = telaBloco([origem[0] + fx, origem[1] + fz], Y);
+  ctx.strokeStyle = contorno; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+  ctx.beginPath(); ctx.arc(p1[0], p1[1], 3.5, 0, 7); ctx.fillStyle = contorno; ctx.fill();
+}
+
+function pinta() {
+  if (!INFO) return;
+  const d = devicePixelRatio;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  pintaFundo();
+  if (mostrar.rotulos) for (const r of INFO.rotulos) {
+    const [sx, sy] = vista === "iso" ? [ox + r.u * esc, oy + r.v * esc] : telaBloco([r.x, r.z]);
+    if (sx > -100 && sy > -20 && sx < innerWidth + 100 && sy < innerHeight + 20) etiqueta(r.nome, sx, sy, "#2b2b2bb0");
+  }
+  const vis = marcas.filter(visivel);
+  for (const m of vis) if (m.tipo === "area") pintaMarca(m);
+  // as partes ligadas ao lote: um fio do centro do lote até cada parte
+  for (const l of vis) if (ehLote(l)) {
+    const sel = l.id === selId || (selId && partes(l).some(p => p.id === selId));
+    const c0 = telaBloco(centro(l.pontos));
+    ctx.setLineDash([2, 4]); ctx.lineWidth = sel ? 2 : 1.2; ctx.strokeStyle = sel ? "#fff" : COR.lote + "bb";
+    for (const p of partes(l)) {
+      if (!visivel(p)) continue;
+      const c1 = telaBloco(p.tipo === "area" || p.tipo === "linha" ? centro(p.pontos) : p.pontos[0]);
+      ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  for (const m of vis) if (m.tipo === "linha" || m.tipo === "posicao") pintaMarca(m);
+  for (const m of vis) if (m.tipo === "alfinete") pintaMarca(m);
+  const s = selId && acha(selId); if (s && visivel(s)) pintaMarca(s);
+  // rascunho de área ou linha
+  if (rascunho) {
+    const pts = mouse.bloco ? [...rascunho.pontos, mouse.bloco] : rascunho.pontos;
+    const p = caminho(pts, rascunho.tipo === "area" && pts.length > 2);
+    ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    if (rascunho.tipo === "area" && pts.length > 2) { ctx.closePath(); ctx.fillStyle = cor(rascunho) + "30"; ctx.fill(); }
+    ctx.setLineDash([4, 4]); ctx.lineWidth = 2.5; ctx.strokeStyle = cor(rascunho); ctx.stroke(); ctx.setLineDash([]);
+    for (const q of rascunho.pontos) { const [x, y] = telaBloco(q); ctx.fillStyle = "#fff"; ctx.fillRect(x - 3, y - 3, 6, 6); }
+  }
+  // construção pronta para pôr
+  if (ferr === "construcao" && mouse.bloco && $("#cons").value)
+    pintaPlanta($("#cons").value, mouse.bloco, girar, "#ffd84a66", "#ffd84a");
+  // o bloco sob o cursor
+  if (mouse.bloco && !press?.arrastando) {
+    const [x, z] = mouse.bloco, Y = topo(x, z) + 1;
+    const q = [tela(x, z, Y), tela(x + 1, z, Y), tela(x + 1, z + 1, Y), tela(x, z + 1, Y)];
+    ctx.beginPath(); q.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+}
+
+// ------------------------------------------------------------------ escolher marcas na tela
+
+function marcaEm(sx, sy) {
+  const vis = marcas.filter(visivel).reverse(), b = escolhe(sx, sy);
+  for (const m of vis) if (m.tipo === "alfinete") {
+    const [x, y] = telaBloco(m.pontos[0]); if (Math.hypot(sx - x, sy - y + 18) < 10) return m;
+  }
+  for (const m of vis) if (m.tipo === "posicao" && b) {
+    const cs = celulas(m.alvo.split(":")[1], m.pontos[0], m.rotacao || 0, m.caixa);
+    if (cs && cs.some(([x, z]) => x === b[0] && z === b[1])) return m;
+  }
+  for (const m of vis) if (m.tipo === "linha" && distLinha(caminho(m.pontos, false), sx, sy) < 7) return m;
+  for (const m of vis) if (m.tipo === "area") {
+    const c = caminho(m.pontos, true);
+    if (dentroPoli(c, sx, sy) || distLinha([...c, c[0]], sx, sy) < 6) return m;
+  }
+  return null;
+}
+function verticeEm(m, sx, sy) {
+  if (!m || (m.tipo !== "area" && m.tipo !== "linha")) return -1;
+  for (let i = 0; i < m.pontos.length; i++) {
+    const [x, y] = telaBloco(m.pontos[i]); if (Math.abs(sx - x) < 7 && Math.abs(sy - y) < 7) return i;
+  }
+  return -1;
+}
+
+// ------------------------------------------------------------------ ferramentas
+
+function usa(f) {
+  ferr = f; rascunho = null;
+  document.querySelectorAll("#ferramentas button").forEach(b => b.classList.toggle("ativo", b.dataset.f === f));
+  $("#campo-area").style.display = f === "area" ? "" : "none";
+  $("#campo-linha").style.display = f === "linha" ? "" : "none";
+  $("#campo-cons").style.display = f === "construcao" ? "" : "none";
+  $("#dica").textContent = {
+    sel: "clique numa marca para ver e editar",
+    area: "clique os cantos; Enter ou duplo clique fecha",
+    linha: "clique os pontos; Enter ou duplo clique termina",
+    lote: "rabisque a área do lote; Enter fecha; depois escreva o programa",
+    alfinete: "clique onde vai o alfinete e escreva",
+    construcao: "R gira; clique para pôr",
+  }[f];
+  if (f === "construcao" && $("#cons").value) planta($("#cons").value);
+  pinta();
+}
+function fechaRascunho() {
+  if (!rascunho) return;
+  const pts = rascunho.pontos.filter((p, i, a) => !i || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]);
+  const min = rascunho.tipo === "area" ? 3 : 2;
+  if (pts.length >= min) {
+    const nova = { id: proximoId(), tipo: rascunho.tipo, classe: rascunho.classe, autor: "usuario", estado: "aceita", pontos: pts };
+    if (nova.classe === "lote") nova.etapa = "rabisco";
+    muda(() => marcas.push(nova)); selId = nova.id;
+    if (nova.classe === "lote") { rascunho = null; usa("sel"); tudo(); $("#sel-texto")?.focus(); return; }
+  }
+  rascunho = null; tudo();
+}
+function clique(e) {
+  const b = mouse.bloco;
+  if (ferr === "sel") {
+    const m = marcaEm(e.clientX, e.clientY); selId = m ? m.id : null; tudo();
+    if (m && m.tipo === "alfinete") copiaTp(m.pontos[0]);
+    return;
+  }
+  if (!b) return;
+  if (ferr === "area" || ferr === "linha" || ferr === "lote") {
+    if (!rascunho) rascunho = ferr === "lote" ? { tipo: "area", classe: "lote", pontos: [] } :
+      { tipo: ferr, classe: $(ferr === "area" ? "#classe-area" : "#classe-linha").value, pontos: [] };
+    if (rascunho.tipo === "area" && rascunho.pontos.length >= 3) {
+      const [x, y] = telaBloco(rascunho.pontos[0]);
+      if (Math.hypot(e.clientX - x, e.clientY - y) < 10) return fechaRascunho();
+    }
+    rascunho.pontos.push(b); pinta(); return;
+  }
+  if (ferr === "alfinete") {
+    const nova = { id: proximoId(), tipo: "alfinete", autor: "usuario", estado: "aceita", pontos: [b], texto: "" };
+    muda(() => marcas.push(nova)); selId = nova.id; usa("sel"); tudo();
+    $("#dir textarea")?.focus(); return;
+  }
+  if (ferr === "construcao" && $("#cons").value) {
+    const nova = { id: proximoId(), tipo: "posicao", alvo: "construcao:" + $("#cons").value, autor: "usuario",
+                   estado: "aceita", pontos: [b], rotacao: girar };
+    muda(() => marcas.push(nova)); selId = nova.id; usa("sel");
+  }
+}
+
+// ------------------------------------------------------------------ painéis
+
+function tudo() { pinta(); painelDir(); lista(); }
+function status(t, erro = false) { const s = $("#status"); s.textContent = t; s.classList.toggle("erro", erro); }
+const esc_ = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function mundo(p) { const o = EST.vitrine.origem_mundo; return [p[0] + o.x, p[1] + o.z]; }
+// o /tp de um bloco local: em pé em cima do chão (ou da água)
+function tp(p) { const w = mundo(p); return `/tp @s ${w[0]} ${topo(p[0], p[1]) + 1} ${w[1]}`; }
+async function copiaTp(p) {
+  if (!p) return status("mouse fora da vitrine", true);
+  const t = tp(p);
+  try { await navigator.clipboard.writeText(t); return status("copiado: " + t); } catch (e) { /* reserva abaixo */ }
+  const ta = document.createElement("textarea");          // navegador sem permissão de clipboard: o jeito antigo
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta);
+  ta.select(); const ok = document.execCommand("copy"); ta.remove();
+  status(ok ? "copiado: " + t : "não deu para copiar: " + t, !ok);
+}
+
+let painelDe = null;
+function painelDir() {
+  const el = $("#dir"), m = selId && acha(selId);
+  if (!m) { el.hidden = true; painelDe = null; return; }
+  // escrevendo no painel da mesma marca: não refaz (perderia o texto e o foco)
+  const foco = document.activeElement;
+  if (painelDe === m.id && el.contains(foco) && foco.matches("textarea, input[type=text], input[type=number]")) return;
+  painelDe = m.id;
+  el.hidden = false;
+  const p0 = m.tipo === "area" ? centro(m.pontos) : m.pontos[0], w = mundo(p0);
+  let h = `<h3>${NOME[m.tipo]}${m.classe ? ": " + esc_(m.classe.replace("_", " ")) : ""}</h3>
+    <div class="meta">${esc_(m.id)} · ${m.autor === "ia" ? "proposta da IA" : "minha"} · ${esc_(m.estado)}<br>
+    ${m.tipo === "area" ? "centro" : "ponto"} local ${p0[0]}, ${p0[1]} · mundo ${w[0]}, ${w[1]} · chão y ${topo(p0[0], p0[1])}
+    ${m.pontos.length > 1 ? `<br>${m.pontos.length} pontos` : ""}</div>`;
+  const dono = !ehLote(m) && loteDe(m);
+  if (dono) h += `<div class="meta">parte do lote <a href="#" id="vai-lote">${esc_(dono.id)}</a>: uma dica, a implantação é da IA</div>`;
+  if (ehLote(m)) { el.innerHTML = h + painelLote(m); ligaLote(m); return; }
+  if (m.tipo === "area" || m.tipo === "linha") {
+    h += `<label class="linha-campo">classe <select id="sel-classe">${EST.classes[m.tipo].map(c =>
+      `<option ${c === m.classe ? "selected" : ""}>${c}</option>`).join("")}</select></label>`;
+  }
+  if (m.tipo === "area" && TERRENO.includes(m.classe)) h += camposTerreno(m);
+  if (m.tipo === "posicao") {
+    const c = EST.construcoes.find(x => "construcao:" + x.id === m.alvo);
+    h += `<div class="grupo"><button id="gira-e">↺ girar</button><button id="gira-d">girar ↻</button>
+          <span class="meta">rotação ${m.rotacao || 0}°</span></div>`;
+    if (c) h += `<dl><dt>função</dt><dd>${esc_(c.funcao)} (${esc_(c.estado)}${c.nota_olho != null ? ", nota " + c.nota_olho : ""})</dd>
+      ${c.assinatura ? `<dt>assinatura</dt><dd>${esc_(c.assinatura)}</dd>` : ""}
+      ${c.singular ? `<dt>singular</dt><dd>${esc_(c.singular)}</dd>` : ""}
+      ${c.ocupantes.length ? `<dt>quem</dt><dd>${quem(c.ocupantes)}</dd>` : ""}</dl>`;
+  }
+  if (m.autor === "ia" && m.texto && m.tipo !== "alfinete") h += `<div class="proposta">${esc_(m.texto)}</div>`;
+  h += `<label>${m.tipo === "alfinete" ? "o que vai aqui" : "nota"}<textarea id="sel-texto" placeholder="ex.: ferraria aqui, de frente para a praça">${esc_(m.texto || "")}</textarea></label>`;
+  h += `<div class="grupo">`;
+  if (m.autor === "ia" && m.estado === "proposta") h += `<button id="aceita">aceitar</button><button id="descarta">descartar</button>`;
+  if (m.estado === "descartada") h += `<button id="reabre">reabrir</button>`;
+  h += `<button id="copia-tp">copiar /tp</button><button id="centra">centralizar</button><button id="apaga" class="perigo">apagar <kbd>Del</kbd></button></div>`;
+  el.innerHTML = h;
+  const sc = $("#sel-classe"); if (sc) sc.onchange = () => muda(() => { m.classe = sc.value; });
+  const tx = $("#sel-texto");
+  tx.onchange = () => muda(() => { if (tx.value.trim()) m.texto = tx.value.trim(); else delete m.texto; });
+  tx.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); tx.blur(); } e.stopPropagation(); };
+  const liga = (id, fn) => { const b = $("#" + id); if (b) b.onclick = fn; };
+  liga("aceita", () => muda(() => {
+    m.estado = "aceita";
+    // a IA propôs outro lugar para uma construção: aceitar troca a marca antiga (ela fica descartada)
+    const velha = m.tipo === "posicao" && m.sobre && acha(m.sobre);
+    if (velha && velha.tipo === "posicao") velha.estado = "descartada";
+  }));
+  ligaTerreno(m);
+  liga("descarta", () => muda(() => { m.estado = "descartada"; }));
+  liga("reabre", () => muda(() => { m.estado = m.autor === "ia" ? "proposta" : "aceita"; }));
+  liga("apaga", apaga);
+  liga("centra", () => centra(m));
+  liga("copia-tp", () => copiaTp(p0));
+  liga("gira-e", () => muda(() => { m.rotacao = ((m.rotacao || 0) + 270) % 360; }));
+  liga("gira-d", () => muda(() => { m.rotacao = ((m.rotacao || 0) + 90) % 360; }));
+  liga("vai-lote", e => { e.preventDefault(); selId = dono.id; centra(dono); tudo(); });
+}
+// o painel do lote: o programa, a etapa, as partes e a ficha do lugar
+function painelLote(m) {
+  const ps = partes(m), etapa = m.etapa || "rabisco";
+  const props = ps.filter(p => p.autor === "ia" && p.estado === "proposta");
+  const h = `<div class="lote"><label>programa (o que vai no lote)<textarea id="sel-texto"
+      placeholder="ex.: a casa do fazendeiro, com celeiro e uma plantação bem irregular">${esc_(m.texto || "")}</textarea></label>
+    <div class="etapas">${ETAPAS.map(e => `<span class="${e === etapa ? "agora" : ""}">${e.replace("_", " ")}</span>`).join("")}</div>
+    <label class="linha-campo">etapa <select id="sel-etapa">${ETAPAS.map(e =>
+      `<option ${e === etapa ? "selected" : ""}>${e}</option>`).join("")}</select></label>
+    <dl><dt>partes (${ps.length})</dt><dd>${ps.length ? ps.map(p => `<div class="parte" data-id="${esc_(p.id)}">
+      <span class="cor" style="background:${cor(p)}"></span>${esc_(nomeMarca(p))}${p.autor === "ia" ? ` <i>(IA, ${esc_(p.estado)})</i>` : ""}</div>`).join("")
+      : `<span class="meta">nada dentro ainda: alfinetes, áreas e linhas dentro do lote viram dicas</span>`}</dd></dl>
+    <div class="grupo"><button id="ficha">abrir a ficha do lugar</button>
+      <button id="folha" title="out/lotes/${esc_(m.id)}/folha.png (python -m mesa lote ${esc_(m.id)} folha)">folha do lote</button>
+      ${props.length ? `<button id="aceita-tudo">aceitar a implantação (${props.length})</button>` : ""}</div>
+    <div class="meta">na conversa: "constrói o lote ${esc_(m.id)}" (skill <code>/lote</code>)</div></div>`;
+  return h + `<div class="grupo"><button id="copia-tp">copiar /tp</button><button id="centra">centralizar</button>
+    <button id="apaga" class="perigo">apagar <kbd>Del</kbd></button></div>`;
+}
+function ligaLote(m) {
+  const tx = $("#sel-texto");
+  tx.onchange = () => muda(() => { if (tx.value.trim()) m.texto = tx.value.trim(); else delete m.texto; });
+  tx.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); tx.blur(); } e.stopPropagation(); };
+  const se = $("#sel-etapa"); se.onchange = () => muda(() => { m.etapa = se.value; });
+  document.querySelectorAll("#dir .parte").forEach(el => el.onclick = () => { selId = el.dataset.id; const p = acha(selId); if (p) centra(p); tudo(); });
+  $("#ficha").onclick = () => abreFicha(m);
+  $("#folha").onclick = async () => {
+    const r = await fetch(`lotes/${m.id}/folha.png`);           // o servidor só responde GET
+    if (r.ok) window.open(`lotes/${m.id}/folha.png?t=${Date.now()}`, "_blank");
+    else status(`sem folha ainda: a IA faz com 'python -m mesa lote ${m.id} folha' depois do desenho`, true);
+  };
+  const at = $("#aceita-tudo");
+  if (at) at.onclick = () => muda(() => { for (const p of partes(m)) if (p.autor === "ia" && p.estado === "proposta") p.estado = "aceita"; });
+  $("#apaga").onclick = apaga; $("#centra").onclick = () => centra(m); $("#copia-tp").onclick = () => copiaTp(centro(m.pontos));
+}
+const nomeMarca = m => m.tipo === "posicao" ? m.alvo.split(":")[1] : m.texto ? curto(m.texto, 24) : (m.classe || NOME[m.tipo]).replace("_", " ");
+async function abreFicha(m) {
+  // a ficha sai do lugar guardado pelo último `mesa terreno`/`construir` (segundos). A janela abre antes, no
+  // clique, para o navegador não bloquear
+  const w = window.open("about:blank", "_blank");
+  status(`fazendo a ficha de ${m.id}…`);
+  try {
+    if (sujo.size) await salvar();
+    const r = await fetch(`api/lote/${m.id}/ficha`, { method: "POST" }), j = await r.json();
+    if (!r.ok) { status("ficha: " + (j.erros || []).join("; "), true); if (w) w.close(); return; }
+    status(`ficha de ${m.id} pronta`);
+    if (w) w.location = j.pagina; else window.open(j.pagina, "_blank");
+  } catch (e) { status("ficha: " + e.message, true); if (w) w.close(); }
+}
+// os números de uma marca de terreno (MESA_PAGINA.md, seção 4.1)
+function camposTerreno(m) {
+  const num = (campo, rot, ph, min, max) => `<label class="linha-campo">${rot} <input type="number" id="t-${campo}"
+      min="${min}" max="${max}" value="${m[campo] ?? ""}" placeholder="${ph}"></label>`;
+  let h = `<div class="terreno">`;
+  if (m.classe === "nivelar") {
+    h += num("altura", "y do chão", "média de dentro", -60, 300);
+    h += `<label class="linha-campo">borda <select id="t-borda">${["talude", "arrimo"].map(b =>
+      `<option ${b === (m.borda || "talude") ? "selected" : ""}>${b}</option>`).join("")}</select></label>`;
+    if ((m.borda || "talude") === "talude") h += num("largura", "rampa (blocos)", "6", 1, 40);
+  } else if (m.classe === "elevar" || m.classe === "baixar") {
+    h += num("quanto", "quanto (blocos)", "4", 1, 40) + num("largura", "rampa (blocos)", "8", 1, 40);
+  } else h += num("largura", "borda (blocos)", "8", 1, 40);
+  return h + `<div class="meta">o efeito sai no <code>mesa construir</code></div></div>`;
+}
+function ligaTerreno(m) {
+  for (const campo of ["altura", "quanto", "largura"]) {
+    const i = $("#t-" + campo); if (!i) continue;
+    i.onchange = () => muda(() => { const v = i.value.trim(); if (v === "") delete m[campo]; else m[campo] = Math.round(+v); });
+    i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); i.blur(); } e.stopPropagation(); };
+  }
+  const b = $("#t-borda"); if (b) b.onchange = () => muda(() => { m.borda = b.value; });
+}
+function quem(ocs) {          // um ocupante por linha, com os papéis juntos ("mora em, trabalha em")
+  const por = new Map();
+  for (const o of ocs) { if (!por.has(o.id)) por.set(o.id, { ...o, papeis: [] }); por.get(o.id).papeis.push(o.papel.replace("_", " ")); }
+  return [...por.values()].map(o => `${esc_(o.nome || o.id)} (${esc_(o.oficio)}): ${esc_(o.papeis.join(", "))}`).join("<br>");
+}
+function apaga() { if (!selId) return; const id = selId; selId = null; muda(() => { marcas = marcas.filter(m => m.id !== id); }); }
+function centra(m) {
+  const [x, y] = telaBloco(m.tipo === "area" ? centro(m.pontos) : m.pontos[0]);
+  ox += innerWidth / 2 - x; oy += innerHeight / 2 - y; pinta();
+}
+function lista() {
+  const grupos = [["minhas marcas", m => m.autor !== "ia"], ["propostas da IA", m => m.autor === "ia"]];
+  let h = "";
+  // as partes de um lote aparecem debaixo dele (as do usuário e as propostas da IA sobre o lote)
+  const deLote = new Set();
+  for (const l of marcas) if (ehLote(l) && l.estado !== "descartada") for (const p of partes(l)) deLote.add(p.id);
+  for (const [titulo, f] of grupos) {
+    const ms = marcas.filter(m => f(m) && !deLote.has(m.id) && (m.estado !== "descartada" || mostrar.descartadas));
+    if (!ms.length) continue;
+    h += `<h4>${titulo} (${ms.length})</h4>`;
+    const item = (m, cls = "") => `<div class="item ${cls} ${m.id === selId ? "sel" : ""} ${m.autor === "ia" ? "ia" : ""}" data-id="${esc_(m.id)}">
+        <span class="cor" style="background:${cor(m)}"></span>${esc_(ehLote(m) ? "lote " + m.id + (m.texto ? ": " + curto(m.texto, 18) : "") : nomeMarca(m))}${m.estado === "feita" ? " ✓" : ""}</div>`;
+    for (const m of ms) {
+      h += item(m);
+      if (ehLote(m)) for (const p of partes(m)) h += item(p, "parte-de");
+    }
+  }
+  $("#lista").innerHTML = h || `<span class="dica">nenhuma marca ainda</span>`;
+  document.querySelectorAll("#lista .item").forEach(el => el.onclick = () => {
+    selId = el.dataset.id; const m = acha(selId); if (m) centra(m); tudo();
+  });
+}
+
+// o antes e o depois do último construir: troca os ladrilhos (a altura do clique continua a de agora)
+function trocaAntes() {
+  if (!EST.antes) return;
+  fonte = fonte === "regiao" ? "regiao_antes" : "regiao";
+  $("#antes").innerHTML = `vendo: ${fonte === "regiao" ? "depois" : "antes"} <kbd>B</kbd>`;
+  $("#antes").classList.toggle("ativo", fonte !== "regiao");
+  CIMA = new Image(); CIMA.onload = () => pinta(); CIMA.src = fonte + "/cima.jpg";
+  status(fonte === "regiao" ? "depois do último construir" : "antes do último construir");
+  pinta();
+}
+async function relatorio() {
+  try {
+    const r = await fetch("api/construir"); if (!r.ok) return;
+    const j = await r.json();
+    let h = `<div class="meta">${esc_(j.quando)} · ${{save: "no save (é só subir o servidor)", pendente: "pendente: instala quando o servidor parar", nao: "não foi para o save"}[j.exportou] || j.exportou}</div>`;
+    for (const o of j.obras) {
+      h += `<div class="obra"><b>${esc_(o.id)}</b> <span class="meta">(${esc_(o.marca)}) piso y ${o.y0} · corte/aterro ${o.foge[0]} (p90 ${o.foge[1]})</span>`;
+      for (const a of o.avisos) h += `<div class="aviso">${esc_(a)}</div>`;
+      if (o.inspetor.length) h += `<div class="meta">inspetor no lugar: ${o.inspetor.length} aviso(s)</div>`;
+      h += `</div>`;
+    }
+    if (j.pecas.length) h += `<div class="meta">peças: ${j.pecas.map(p => esc_(p.nome)).join(", ")}</div>`;
+    for (const n of j.notas) h += `<div class="meta">${esc_(n)}</div>`;
+    $("#relatorio").innerHTML = h; $("#construido").hidden = false;
+  } catch (e) { /* sem relatório */ }
+}
+
+// ------------------------------------------------------------------ eventos
+
+function trocaVista() {
+  const c = escolhe(innerWidth / 2, innerHeight / 2) || [TX >> 1, TZ >> 1];
+  const k = 11.3;                                     // px de largura de um bloco: isométrico ~ 11,3 x vista de cima
+  vista = vista === "iso" ? "cima" : "iso";
+  esc = vista === "cima" ? esc * k : esc / k;
+  const [x, y] = telaBloco(c); ox += innerWidth / 2 - x; oy += innerHeight / 2 - y;
+  $("#vista").innerHTML = `vista: ${vista === "iso" ? "isométrica" : "de cima"} <kbd>Tab</kbd>`;
+  pinta();
+}
+
+cv.onmousedown = e => {
+  mouse.sx = e.clientX; mouse.sy = e.clientY; mouse.bloco = escolhe(e.clientX, e.clientY);
+  let s = selId && acha(selId);
+  press = { sx: e.clientX, sy: e.clientY, ox, oy, arrastando: false, botao: e.button };
+  if (e.button === 0 && ferr === "sel") {
+    // alfinete e construção arrastam direto; área e linha só depois de selecionadas
+    const sob = marcaEm(e.clientX, e.clientY);
+    if (sob && sob !== s && (sob.tipo === "alfinete" || sob.tipo === "posicao")) { s = sob; selId = sob.id; tudo(); }
+  }
+  if (e.button === 0 && ferr === "sel" && s) {
+    const i = verticeEm(s, e.clientX, e.clientY);
+    if (i >= 0) { press.modo = "vertice"; press.i = i; press.antes = copia(marcas); }
+    else if (marcaEm(e.clientX, e.clientY) === s && mouse.bloco) {
+      press.modo = "mover"; press.b0 = mouse.bloco; press.p0 = copia(s.pontos); press.antes = copia(marcas);
+    }
+  }
+};
+onmousemove = e => {
+  mouse.sx = e.clientX; mouse.sy = e.clientY;
+  if (e.target === cv || press) mouse.bloco = INFO ? escolhe(e.clientX, e.clientY) : null;
+  if (press) {
+    if (!press.arrastando && Math.hypot(e.clientX - press.sx, e.clientY - press.sy) > 4) press.arrastando = true;
+    if (press.arrastando) {
+      const s = selId && acha(selId);
+      if (press.modo === "vertice" && s && mouse.bloco) s.pontos[press.i] = mouse.bloco;
+      else if (press.modo === "mover" && s && mouse.bloco) {
+        const dx = mouse.bloco[0] - press.b0[0], dz = mouse.bloco[1] - press.b0[1];
+        s.pontos = press.p0.map(([x, z]) => [Math.max(0, Math.min(TX - 1, x + dx)), Math.max(0, Math.min(TZ - 1, z + dz))]);
+      } else { ox = press.ox + e.clientX - press.sx; oy = press.oy + e.clientY - press.sy; cv.classList.add("arrasta"); }
+    }
+  }
+  const b = mouse.bloco;
+  if (b && EST) { const w = mundo(b); $("#cursor").textContent = `local ${b[0]}, ${b[1]} · mundo ${w[0]} ${topo(b[0], b[1]) + 1} ${w[1]}`; }
+  pinta();
+};
+onmouseup = e => {
+  if (!press) return;
+  const p = press; press = null; cv.classList.remove("arrasta");
+  if ((p.modo === "vertice" || p.modo === "mover") && p.arrastando) {
+    if (diferenca(p.antes, marcas)) { desfazer.push(p.antes); refazer.length = 0; agendaSalvar(); }
+    tudo(); return;
+  }
+  if (!p.arrastando && p.botao === 0 && e.target === cv) { mouse.bloco = escolhe(e.clientX, e.clientY); clique(e); }
+};
+cv.ondblclick = e => { if (rascunho) { rascunho.pontos.pop(); fechaRascunho(); } };
+cv.oncontextmenu = e => e.preventDefault();
+cv.onwheel = e => {
+  e.preventDefault();
+  const k = Math.exp(-e.deltaY * 0.0015), lim = vista === "iso" ? [0.01, 4] : [0.1, 40];
+  const ne = Math.min(lim[1], Math.max(lim[0], esc * k)), r = ne / esc;
+  ox = e.clientX - (e.clientX - ox) * r; oy = e.clientY - (e.clientY - oy) * r; esc = ne; pinta();
+};
+onkeydown = e => {
+  if (e.target.matches("textarea, input, select")) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); return e.shiftKey ? volta(refazer, desfazer) : volta(desfazer, refazer); }
+  if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); return volta(refazer, desfazer); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (k === "tab") { e.preventDefault(); return trocaVista(); }
+  if (k === "0") { cabe(); return pinta(); }
+  if (k === "b") return trocaAntes();
+  if (k === "t") return copiaTp(mouse.bloco);
+  if (k === "escape") { if (rascunho) rascunho = null; else if (ferr !== "sel") usa("sel"); else selId = null; return tudo(); }
+  if (k === "enter") return fechaRascunho();
+  if (k === "backspace" && rascunho) { rascunho.pontos.pop(); return pinta(); }
+  if (k === "delete" || k === "backspace") return apaga();
+  if (k === "r") {
+    if (ferr === "construcao") { girar = (girar + 90) % 360; return pinta(); }
+    const s = selId && acha(selId); if (s && s.tipo === "posicao") muda(() => { s.rotacao = ((s.rotacao || 0) + 90) % 360; });
+    return;
+  }
+  const f = { v: "sel", a: "area", l: "linha", p: "alfinete", c: "construcao", o: "lote" }[k];
+  if (f) usa(f);
+};
+onresize = tamanho;
+document.querySelectorAll("#ferramentas button").forEach(b => b.onclick = () => usa(b.dataset.f));
+document.querySelectorAll("[data-m]").forEach(i => i.onchange = () => { mostrar[i.dataset.m] = i.checked; tudo(); });
+$("#vista").onclick = trocaVista;
+$("#antes").onclick = trocaAntes;
+let ultimoBloco = null;
+$("#copia").onmouseenter = () => { ultimoBloco = mouse.bloco; };
+$("#copia").onclick = () => copiaTp(ultimoBloco || mouse.bloco);
+$("#cons").onchange = () => { planta($("#cons").value); pinta(); };
+
+// ------------------------------------------------------------------ início
+
+(async function inicio() {
+  try {
+    EST = await (await fetch("api/estado")).json();
+    $("#titulo").textContent = EST.vitrine.nome + " — mesa";
+    document.title = EST.vitrine.nome + " — mesa";
+    $("#classe-area").innerHTML = EST.classes.area.filter(c => c !== "lote").map(c => `<option>${c}</option>`).join("");
+    $("#classe-linha").innerHTML = EST.classes.linha.map(c => `<option>${c}</option>`).join("");
+    const cons = EST.construcoes.filter(c => c.tem_planta);
+    $("#cons").innerHTML = cons.map(c => `<option value="${esc_(c.id)}">${esc_(c.id)} (${esc_(c.funcao)})</option>`).join("");
+    if (!EST.regiao) { status("sem o olho de região: rode 'python -m mesa terreno'", true); return; }
+    INFO = await (await fetch("regiao/info.json")).json();
+    [TX, TZ] = INFO.tamanho;
+    ALT = new Uint16Array(await (await fetch("regiao/altura.bin")).arrayBuffer());
+    TOPMAX = -1e9; TOPMIN = 1e9;
+    for (let i = 0; i < ALT.length; i++) { const v = ALT[i]; if (v > TOPMAX) TOPMAX = v; if (v < TOPMIN) TOPMIN = v; }
+    TOPMAX -= INFO.altura_base; TOPMIN -= INFO.altura_base;
+    CIMA = new Image(); CIMA.onload = () => pinta(); CIMA.src = "regiao/cima.jpg";
+    const j = await (await fetch("api/marcas")).json();
+    marcas = j.marcas; versao = j.versao;
+    usa("sel"); cabe(); tamanho(); tudo(); relatorio();
+    $("#antes").hidden = !EST.antes;
+    status(`${marcas.length} marca(s)`);
+    setInterval(vigia, 2500);
+  } catch (e) { status("erro ao abrir: " + e.message, true); }
+})();

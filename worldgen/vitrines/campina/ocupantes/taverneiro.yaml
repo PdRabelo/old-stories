@@ -1,0 +1,8 @@
+# Por enquanto só referência: o NPC de verdade é outra etapa do mod. Nome entra na ficha do E5.
+id: taverneiro
+nome: null
+oficio: taverneiro
+mora_em: construcao:taverna
+trabalha_em: construcao:taverna
+quests: []                      # ids de quest do mod, quando existirem
+ligacoes: []                    # [{para: ocupante:<id>, tipo: comercio | parentesco | quest, nota: ""}]

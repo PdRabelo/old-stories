@@ -1,0 +1,10 @@
+# Mundo de teste do W0: 2048 x 2048 blocos centrados em (0, 0).
+id: w0
+seed: 20261123
+# DataVersion dos templates .nbt. 3955 = Minecraft 1.21.1. Conferir no W0 com um .nbt salvo pelo jogo.
+data_version: 3955
+bounds: {min_x: -1024, min_z: -1024, size_x: 2048, size_z: 2048}
+sea_level: 63
+ocean_floor: 45
+min_y: -64
+height: 384

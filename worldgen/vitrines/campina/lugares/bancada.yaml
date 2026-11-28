@@ -1,0 +1,12 @@
+# A bancada do E2: área plana fora da vitrine onde as construções do piloto são testadas no jogo.
+# Não é um lugar da vitrine; some no E7.
+id: bancada
+tipo: bancada
+nome: Bancada do piloto de estruturas
+estado: aprovada
+posicao: {x: 1088, z: -128}     # bancada usa coordenada de mundo (fora da vitrine)
+ficha:
+  economia: nenhuma (área de teste)
+  assinatura: as quatro construções do E2 lado a lado
+  diferenca: só existe para julgar construções no jogo
+ligacoes: []

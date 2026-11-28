@@ -1,0 +1,250 @@
+"""O kit de construção do E2: a grade de uma obra, os papéis e as misturas com semente fixa.
+
+Coordenadas locais de uma obra: x para leste, y para cima, z para sul. y=0 é o piso do térreo (o chão de fora fica
+em y=-1). A porta principal olha para o sul (+z), que é a rotação 0 do formato.
+
+**Papel:** o nome do que o bloco faz na obra ("braseiro", "fole", "bigorna"). Cada papel aponta primeiro para o
+bloco da forja e, enquanto ele não existe no mod, para um vanilla no lugar. Quando a forja instala o bloco, a
+obra troca sozinha, sem mexer no arquivo da construção.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import random
+from contextlib import contextmanager
+from pathlib import Path
+
+from osw.build.template import State
+
+ROOT = Path(__file__).resolve().parents[3]                      # raiz do repositório
+BLOCKSTATES = ROOT / "src" / "main" / "resources" / "assets" / "oldstories" / "blockstates"
+
+AR = "minecraft:air"
+DIRS = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+OPOSTO = {"north": "south", "south": "north", "west": "east", "east": "west"}
+HORARIO = {"north": "east", "east": "south", "south": "west", "west": "north"}
+ANTI = {v: k for k, v in HORARIO.items()}
+
+
+def S(nome: str, **props) -> State:
+    """Estado de bloco. Sem namespace = minecraft (o vanilla é a regra; a forja é a exceção)."""
+    if ":" not in nome:
+        nome = "minecraft:" + nome
+    return State.of(nome, **props)
+
+
+def F(nome: str, **props) -> State:
+    """Estado de um bloco da forja (oldstories:)."""
+    return State.of("oldstories:" + nome, **props)
+
+
+def instalado(nome: str) -> bool:
+    """O bloco da forja existe no mod (tem blockstate)?"""
+    return (BLOCKSTATES / f"{nome.split(':')[-1]}.json").exists()
+
+
+# papel -> (bloco da forja, propriedades que ele aceita, o vanilla no lugar)
+# O vanilla no lugar recebe as mesmas propriedades quando faz sentido (facing); o resto é descartado.
+PAPEIS = {
+    "braseiro": ("forge_hearth", (), lambda p: S("campfire", lit=True, facing=p.get("facing", "south"),
+                                                  signal_fire=False, waterlogged=False)),
+    "fole": ("forge_bellows", ("facing",), lambda p: S("spruce_stairs", facing=OPOSTO[p.get("facing", "south")],
+                                                        half="bottom", shape="straight", waterlogged=False)),
+    "bigorna": ("kingdom_anvil", ("facing",), lambda p: S("anvil", facing=HORARIO[p.get("facing", "south")])),
+    "tempera": ("quench_barrel", ("facing",), lambda p: S("water_cauldron", level=3)),
+    "ferramentas": ("tool_rack", ("facing",), lambda p: S("spruce_trapdoor", facing=p.get("facing", "south"),
+                                                          half="top", open=True, powered=False, waterlogged=False)),
+    "armas": ("weapon_rack", ("facing", "part"), lambda p: S("spruce_fence")),
+    "carvao": ("coal_heap", ("facing",), lambda p: S("coal_block")),
+    "barras": ("iron_ingot_pile", ("facing",), lambda p: S("heavy_weighted_pressure_plate", power=0)),
+    "amolar": ("grindstone_wheel", ("facing",), lambda p: S("grindstone", face="floor",
+                                                            facing=p.get("facing", "south"))),
+    "placa_ferreiro": ("smith_sign", ("face", "facing"), None),
+    "mesa_molde": ("mold_table", (), None),
+    "lanterna_parede": ("wall_lantern", ("face", "facing"), None),
+    "barril": ("barrel", ("face", "facing"), None),
+    "mesa": ("tavern_table", ("facing", "part"), None),
+    "banco": ("tavern_bench", ("facing", "part"), None),
+    "parapeito": ("wooden_railing", ("facing", "part"), None),
+    "enxaimel": ("half_timber", (), None),
+    "reboco": ("town_plaster", (), None),
+    "vitral": ("stained_glass", (), None),
+    "vidro": ("clear_glass", (), None),
+    "viga": ("dark_log_beam", ("axis", "part"), None),
+    "pilar": ("dark_log_pillar", ("part",), None),
+    # tora redonda (2026-11-27): não deixa buraco, mas ainda mostra um pouco do bloco por dentro. Só em lugar
+    # aberto (varanda, estaca, cerca): nunca como estrutura de parede de cômodo.
+    "tora_redonda_viga": ("rounded_log_beam", ("axis", "part"), None),
+    "tora_redonda_pilar": ("rounded_log_pillar", ("part",), None),
+    "hera": ("ivy", ("north", "south", "east", "west", "up"), None),
+    "erva": ("field_herb", ("face", "facing", "stage"), None),
+    # taverna (MESA_BLOCOS_LOTES.md): o vanilla no lugar até a forja fazer
+    "balcao": ("bar_counter", ("facing", "part"), lambda p: S("spruce_stairs", facing=p.get("facing", "south"),
+                                                              half="top", shape="straight", waterlogged=False)),
+    "banqueta": ("bar_stool", ("facing",), lambda p: S("spruce_fence", waterlogged=False)),
+    "prateleira": ("bottle_shelf", ("facing", "part"), lambda p: S("chiseled_bookshelf",
+                                                                   facing=p.get("facing", "south"))),
+    "barril_cerveja": ("ale_keg", ("facing",), lambda p: S("barrel", facing=p.get("facing", "south"), open=False)),
+    "quadro": ("notice_board", ("facing",), lambda p: S("spruce_wall_sign", facing=p.get("facing", "south"),
+                                                        waterlogged=False)),
+}
+
+
+def papel(nome: str, **props) -> State:
+    forja, aceitas, vanilla = PAPEIS[nome]
+    if instalado(forja) or vanilla is None:
+        return F(forja, **{k: v for k, v in props.items() if k in aceitas})
+    return vanilla(props)
+
+
+def papeis_no_lugar() -> list[str]:
+    """Os papéis que hoje usam o vanilla no lugar (a forja ainda não fez o bloco)."""
+    return [k for k, (forja, _, v) in PAPEIS.items() if v is not None and not instalado(forja)]
+
+
+class Obra:
+    """Uma construção em montagem: {(x, y, z): State}, mais a semente e os registros do que foi feito."""
+
+    def __init__(self, id: str, semente: int | None = None):
+        self.id = id
+        self.semente = semente if semente is not None else int(hashlib.sha1(id.encode()).hexdigest()[:8], 16)
+        self.b: dict[tuple[int, int, int], State] = {}
+        self.notas: list[str] = []
+        # o chão: y do bloco de cima por coluna (sem entrada = -1, o chão plano da bancada). As peças de encaixe
+        # (fundação, patamar) atualizam isso; o desgaste e o mato assentam nele.
+        self.chao: dict[tuple[int, int], int] = {}
+        # o terreno de teste: só para o olho, não vai no template (no jogo o terreno é o do lugar)
+        self.terreno: dict[tuple[int, int, int], State] = {}
+        # o lado da frente para a folha (sul, norte, leste, oeste); sem isso, a folha acha pela porta
+        self.frente: str | None = None
+        # cômodos declarados (o volume de ar de cada um) e o dono de cada bloco posto com comodo=nome. O inspetor
+        # acusa bloco sem dono dentro de um cômodo (telhado, forro, alvenaria que invadiu).
+        self.comodos: dict[str, tuple[int, int, int, int, int, int]] = {}
+        self.dono: dict[tuple[int, int, int], str] = {}
+        # avisos do inspetor aceitos pela obra: chave -> motivo (o motivo vai também para o caderno)
+        self.aceitos: dict[str, str] = {}
+        # cômodos reservados: o que tentou entrar num cômodo sem ser dele (telhado, forro, alvenaria, chaminé,
+        # desgaste) é barrado por `por` e fica aqui; o inspetor lista cada um (MESA_INSPETOR.md 3.1)
+        self.invasoes: list[tuple[str, tuple[int, int, int], str]] = []
+        self._atual: str | None = None                  # o cômodo do `with o.em(nome)` em curso
+
+    def g(self, x, z) -> int:
+        """O y do bloco de cima do chão na coluna."""
+        return self.chao.get((x, z), -1)
+
+    # ---------------------------------------------------------------- acaso fixo
+    def acaso(self, *chave) -> float:
+        """Número em [0, 1) fixo para a chave (posição, nome da passada...). Mesma obra, mesmo resultado."""
+        h = hashlib.blake2b(repr((self.semente,) + chave).encode(), digest_size=8).digest()
+        return int.from_bytes(h, "big") / 2 ** 64
+
+    def ruido(self, nome: str, x: float, z: float, escala: float = 4.0) -> float:
+        """Ruído suave em [0, 1): manchas contínuas (chão gasto, musgo) em vez de confete bloco a bloco."""
+        gx, gz = x / escala, z / escala
+        x0, z0 = int(gx // 1), int(gz // 1)
+        fx, fz = gx - x0, gz - z0
+        fx, fz = fx * fx * (3 - 2 * fx), fz * fz * (3 - 2 * fz)
+        v = [[self.acaso("ruido", nome, x0 + i, z0 + j) for j in (0, 1)] for i in (0, 1)]
+        a = v[0][0] * (1 - fx) + v[1][0] * fx
+        b = v[0][1] * (1 - fx) + v[1][1] * fx
+        return a * (1 - fz) + b * fz
+
+    def rng(self, *chave) -> random.Random:
+        return random.Random(int(self.acaso(*chave) * 2 ** 53))
+
+    def escolhe(self, pesos, *chave):
+        """pesos: [(State|callable, peso)] ou {State: peso}; sorteio fixo pela chave."""
+        itens = list(pesos.items()) if isinstance(pesos, dict) else list(pesos)
+        total = sum(p for _, p in itens)
+        r = self.acaso(*chave) * total
+        for s, p in itens:
+            r -= p
+            if r < 0:
+                return s
+        return itens[-1][0]
+
+    # ---------------------------------------------------------------- pôr e tirar
+    def por(self, x, y, z, s: State | str | None, so_vazio=False, comodo: str | None = None):
+        if s is None:
+            return
+        if isinstance(s, str):
+            s = S(s)
+        if so_vazio and (x, y, z) in self.b:
+            return
+        if comodo is None:
+            comodo = self._atual
+        if s.name != AR:                                  # abrir vão (ar) é sempre permitido
+            de = self.comodo_em(x, y, z)
+            if de is not None and de != comodo:
+                self.invasoes.append((de, (x, y, z), s.name.split(":")[-1]))
+                return
+        self.b[(x, y, z)] = s
+        if comodo is not None:
+            self.dono[(x, y, z)] = comodo
+        else:
+            self.dono.pop((x, y, z), None)
+
+    def tirar(self, x, y, z):
+        self.b.pop((x, y, z), None)
+        self.dono.pop((x, y, z), None)
+
+    def ar(self, x, y, z):
+        """Ar explícito: abre um vão (a estrutura no jogo apaga o que houver ali)."""
+        self.b[(x, y, z)] = S("air")
+
+    def get(self, x, y, z) -> State | None:
+        return self.b.get((x, y, z))
+
+    def cheio(self, x, y, z) -> bool:
+        s = self.b.get((x, y, z))
+        return s is not None and s.name != AR
+
+    def encher(self, x0, y0, z0, x1, y1, z1, s, so_vazio=False, comodo: str | None = None):
+        """Enche a caixa (inclusiva). s pode ser um State ou uma função (x, y, z) -> State."""
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for y in range(min(y0, y1), max(y0, y1) + 1):
+                for z in range(min(z0, z1), max(z0, z1) + 1):
+                    self.por(x, y, z, s(x, y, z) if callable(s) else s, so_vazio, comodo)
+
+    def esvaziar(self, x0, y0, z0, x1, y1, z1):
+        self.encher(x0, y0, z0, x1, y1, z1, S("air"))
+
+    def blocos(self, com_ar=False) -> dict:
+        if com_ar:
+            return dict(self.b)
+        return {p: s for p, s in self.b.items() if s.name != AR}
+
+    def nota(self, texto: str):
+        self.notas.append(texto)
+
+    # ---------------------------------------------------------------- cômodos e inspetor
+    def comodo(self, nome: str, x0, y0, z0, x1, y1, z1):
+        """Declara o volume de ar de um cômodo (caixa inclusiva, do piso andável ao teto). Só o que for posto com
+        comodo=nome pode ficar dentro; o resto o inspetor acusa como invasão."""
+        self.comodos[nome] = (min(x0, x1), min(y0, y1), min(z0, z1), max(x0, x1), max(y0, y1), max(z0, z1))
+
+    def comodo_em(self, x, y, z) -> str | None:
+        """O cômodo declarado cujo volume de ar contém a célula (None se nenhum)."""
+        for nome, (x0, y0, z0, x1, y1, z1) in self.comodos.items():
+            if x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1:
+                return nome
+        return None
+
+    @contextmanager
+    def em(self, nome: str):
+        """Tudo que for posto dentro do `with` é dono do cômodo `nome` (mobiliário, escada, luz do cômodo)."""
+        antes, self._atual = self._atual, nome
+        try:
+            yield self
+        finally:
+            self._atual = antes
+
+    def aceitar(self, chave: str, motivo: str):
+        """Aceita um aviso do inspetor (a chave que ele imprime), com o motivo escrito."""
+        self.aceitos[chave] = motivo
+
+
+def mistura(obra: Obra, pesos, passada: str):
+    """Um material que varia por bloco com semente fixa: mistura(obra, {S('cobblestone'): 6, ...}, 'base')."""
+    return lambda x, y, z: obra.escolhe(pesos, passada, x, y, z)

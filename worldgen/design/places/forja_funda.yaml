@@ -1,0 +1,19 @@
+# Cidade dentro da montanha (W5): mora no Salão da Forja, debaixo do maciço a leste do Passo do Corvo.
+# Sem patch nem pad: o chão é o piso plano da câmara. Ruas são trechos de túnel (pavimento, sem mexer no
+# terreno lá em cima); lotes só onde o teto deixa a construção caber; lanternas penduradas no teto.
+id: forja_funda
+name: Forja Funda
+kind: village
+layout: grid
+style: costa
+chamber: salao_da_forja
+size: 62
+density: 0.75
+street_style: rua_caverna
+quota: {house: 10, smithy: 2, tavern: 1}
+must_have: [smithy, tavern]
+min_headroom: 11      # teto mínimo (blocos acima do piso) nos cantos de um lote
+ceiling_gap: 2        # folga entre o topo da construção e o teto
+wall_margin: 10       # distância mínima entre o contorno da cidade e a borda do piso plano
+lamps: {every: 13, hang: 9}
+region_type: oldstories:city

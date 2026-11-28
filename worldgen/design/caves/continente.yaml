@@ -1,0 +1,33 @@
+# Cavernas do continente (W5). A conta do vão está em osw/core/cavemodel.py (o Java repete).
+#
+# noise: ruído 3D das cavernas naturais. Só abre abaixo de (chão - roof) e acima de min_y, sumindo em
+# `fade` blocos nas duas pontas. "queijo" = salões irregulares (threshold menor = mais buraco);
+# "espaguete" = galerias compridas (width maior = galeria mais larga). y_scale > 1 achata no vertical.
+noise:
+  roof: 14
+  min_y: -56
+  fade: 10
+  lava_below: -48          # abaixo disso o vão das cavernas é lava (como o fundo do vanilla)
+  cheese: {wavelength: 72, octaves: 2, threshold: 0.36, y_scale: 2.2}
+  spaghetti: {wavelength: 110, octaves: 1, width: 0.075, y_scale: 1.7}
+  chamber_rough: {wavelength: 22, octaves: 2}
+
+# Onde há cavernas naturais e com que força (0..1). Vence a primeira regra que casar; os campos são os
+# das regras do mapa de biomas.
+areas:
+  - {id: sem_caverna_no_mar, height_below: 62, intensity: 0.0}
+  - {id: entranhas_dos_dentes, shape: dentes_de_ferro, warp: 300, intensity: 1.0}
+  - {id: serra_velha, shape: serra_velha, warp: 200, intensity: 0.6}
+  - {id: mesa_vermelha, shape: mesa_vermelha, warp: 150, intensity: 0.5}
+  - {id: colinas, height_above: 95, intensity: 0.3}
+  - {id: planicie, intensity: 0.12}
+blur: 3            # pixels de 16 blocos de suavização da borda
+keep_clear: 40     # blocos sem caverna natural em volta das câmaras e túneis
+
+# Câmaras: elipsoide com piso plano em `floor`; o centro fica `lift` blocos acima do piso.
+chambers:
+  # Salão da Forja: debaixo do maciço a leste do Passo do Corvo (chão lá em cima entre 190 e 210).
+  # O piso fica no nível da estrada do passo (~100): a cidade Forja Funda mora aqui.
+  - {id: salao_da_forja, center: [4740, -3160], floor: 100, radius: [96, 38, 82], lift: 11, rough: 4}
+
+tunnels: []

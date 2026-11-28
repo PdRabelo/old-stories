@@ -1,0 +1,45 @@
+# Estilo "areia" (W6, provisório, só blocos vanilla): povo do deserto da Mesa Vermelha.
+# Casas de arenito liso em bloco, terraço com platibanda, cúpula de terracota na guilda (e às vezes na
+# taverna), janelas de grade, toldo listrado em cima da porta. Sem estrutura de madeira à vista.
+id: areia
+roles:
+  foundation: [[minecraft:sandstone, 4], [minecraft:smooth_sandstone, 1]]
+  wall: [[minecraft:smooth_sandstone, 6], [minecraft:sandstone, 1]]
+  frame: minecraft:cut_sandstone
+  floor: minecraft:terracotta
+  roof_stairs: minecraft:smooth_sandstone_stairs
+  roof_slab: minecraft:smooth_sandstone_slab
+  roof_block: minecraft:smooth_sandstone
+  parapet: [[minecraft:cut_sandstone, 3], [minecraft:smooth_sandstone, 1]]
+  dome: minecraft:orange_terracotta
+  dome_top: minecraft:sandstone_wall
+  window: minecraft:iron_bars
+  door: minecraft:acacia_door
+  trapdoor: minecraft:acacia_trapdoor
+  fence: minecraft:acacia_fence
+  chair: minecraft:acacia_stairs
+  counter: minecraft:acacia_slab
+  chimney: minecraft:sandstone
+  chimney_top: minecraft:sandstone_wall
+roof:
+  shapes: [[flat, 1]]
+  overhang: 0
+  annex: flat
+  archetypes:
+    guild: [[dome, 1]]
+    tavern: [[flat, 2], [dome, 1]]
+storey_height: [3, 3, 4]
+window: [single]
+framing: false
+flower_boxes: 0.0
+weathering: 0.05
+variants:
+  minecraft:smooth_sandstone: [minecraft:sandstone]
+awning:
+  chance: 0.6
+  blocks: [minecraft:white_wool, minecraft:orange_wool, minecraft:red_wool, minecraft:yellow_wool]
+door_lamp: minecraft:wall_torch
+bed_color: minecraft:orange_bed
+carpet: minecraft:orange_carpet
+table_top: minecraft:acacia_pressure_plate
+street_style: areia

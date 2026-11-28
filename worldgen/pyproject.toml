@@ -1,0 +1,19 @@
+[project]
+name = "osw"
+version = "0.1.0"
+description = "Old Stories Worldgen: ferramenta que desenha o mundo e exporta o pacote lido pelo mod"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "pillow>=10.0", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[project.scripts]
+osw = "osw.__main__:main"
+mesa = "mesa.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["osw*", "mesa*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

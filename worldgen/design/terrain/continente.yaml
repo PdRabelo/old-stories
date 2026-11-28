@@ -1,0 +1,313 @@
+# Terreno do mapa de teste do W7 (32 768 de lado): o continente do W1 é o núcleo, cercado pelas terras novas. Altura em y do chão. Formas aplicadas na ordem do arquivo;
+# os `continent` são unidos e aplicados na posição do primeiro.
+base: 76
+shapes:
+  # relevo ondulado em toda parte
+  - {type: hills, id: ondulado, amp: 36, wavelength: 1400, octaves: 5}
+  - {type: hills, id: colinas_finas, amp: 10, wavelength: 300, octaves: 3}
+
+  # colinas mais altas no centro-sul (só positivas: sobem o chão)
+  - type: hills
+    id: colinas_centrais
+    amp: 34
+    wavelength: 1500
+    octaves: 3
+    positive: true
+    polygon: [[-2600, 1200], [2400, 600], [3600, 3600], [200, 4600], [-3000, 3800]]
+    falloff: 900
+
+  # cordilheira de nordeste: Dentes de Ferro (picos acima de 230)
+  - type: range
+    id: dentes_de_ferro
+    line: [[1000, -6300], [2800, -5000], [4400, -3600], [5600, -2000], [6300, -300]]
+    width: 2800
+    peak: 180
+    character: jagged
+    taper: 1400
+
+  # passo que cruza a cordilheira (estrada no W4)
+  - type: valley
+    id: passo_do_corvo
+    line: [[3500, -2700], [4400, -3600], [5300, -4500]]
+    width: 700
+    depth: 95
+    taper: 450
+
+  # serra baixa e arredondada no sudoeste
+  - type: range
+    id: serra_velha
+    line: [[-6300, 2300], [-5000, 4100], [-3200, 5300]]
+    width: 1900
+    peak: 70
+    character: smooth
+    taper: 900
+
+  # planalto do deserto, borda irregular
+  - type: plateau
+    id: mesa_vermelha
+    polygon: [[-6500, -2500], [-4300, -2800], [-3500, -1300], [-3900, 700], [-5500, 1300], [-6800, 200]]
+    height: 118
+    edge: 110
+    edge_noise: {amp: 180, wavelength: 520, octaves: 3}
+
+  # bacia do lago central
+  - {type: valley, id: bacia_do_lago, line: [[-1350, -900], [-1050, -760]], width: 820, depth: 12}
+
+  # ================================================================== W7: o mapa de 32 768
+  # As formas das terras novas vêm antes da máscara de terra (os `continent` lá embaixo), como as do núcleo.
+
+  # --- Norte gelado: a Espinha Branca de oeste a leste e fiordes na costa norte
+  - type: range
+    id: espinha_branca
+    line: [[-12500, -11500], [-9000, -12300], [-5500, -11800], [-2000, -12600], [1500, -12000], [5000, -12500], [8000, -11800]]
+    width: 3400
+    peak: 175
+    character: jagged
+    taper: 1800
+  - {type: hills, id: colinas_do_norte, amp: 22, wavelength: 900, octaves: 4, positive: true,
+     polygon: [[-14000, -14800], [8600, -14800], [8600, -8400], [-14000, -8400]], falloff: 800}
+  - {type: valley, id: fiorde_do_lobo, line: [[-9000, -16200], [-8700, -14600], [-8100, -13400]], width: 340, depth: 160, floor: 30, taper: 300}
+  - {type: valley, id: fiorde_da_baleia, line: [[-2600, -16300], [-2350, -14800], [-2900, -13700]], width: 300, depth: 160, floor: 30, taper: 300}
+  - {type: valley, id: fiorde_do_gelo, line: [[3200, -16300], [3050, -14600], [3700, -13500]], width: 320, depth: 160, floor: 30, taper: 300}
+  - {type: valley, id: fiorde_do_oeste, line: [[-15800, -11000], [-14000, -11250], [-12900, -10700]], width: 300, depth: 160, floor: 30, taper: 300}
+
+  # --- Planícies do vazio: planalto chato e pálido no nordeste, com o abismo no meio
+  - type: plateau
+    id: planalto_do_vazio
+    polygon: [[9400, -15200], [15000, -15000], [15300, -7200], [13900, -5900], [10800, -6400], [9300, -9200]]
+    height: 100
+    edge: 420
+    edge_noise: {amp: 320, wavelength: 900, octaves: 4}
+  - {type: hills, id: ondas_do_vazio, amp: 5, wavelength: 700, octaves: 3,
+     polygon: [[9400, -15200], [15000, -15000], [15300, -7200], [13900, -5900], [10800, -6400], [9300, -9200]], falloff: 400}
+  - type: abyss
+    id: abismo_grande
+    polygon: [[10900, -13500], [12600, -14100], [14300, -13000], [14600, -11000], [14100, -8600], [12300, -7700], [10800, -8700], [10500, -11200]]
+    edge: 5
+    step: 10
+    edge_noise: {amp: 480, wavelength: 760, octaves: 5}
+
+  # --- Terras mortas: ermo de cristas e três vulcões
+  - {type: hills, id: ermos_cinzentos, amp: 26, wavelength: 700, octaves: 4, ridged: true,
+     polygon: [[8200, -3800], [15600, -3800], [15600, 8200], [8200, 8200]], falloff: 900}
+  - {type: volcano, id: vulcao_rei, center: [11600, -1000], radius: 1500, height: 175, crater: {radius: 170, depth: 45}}
+  - {type: volcano, id: vulcao_irmao, center: [13700, 3300], radius: 1100, height: 130, crater: {radius: 130, depth: 32}}
+  - {type: volcano, id: vulcao_menor, center: [10300, 5400], radius: 850, height: 95, crater: {radius: 110, depth: 24}}
+
+  # --- Deserto do império: dunas, o planalto imperial e um cânion que o corta
+  - type: dunes
+    id: mar_de_dunas
+    polygon: [[-15200, -7000], [-8800, -6600], [-8300, 4800], [-14900, 6000]]
+    amp: 20
+    wavelength: 240
+    direction: 30
+    stretch: 3
+    falloff: 700
+  - type: plateau
+    id: planalto_imperial
+    polygon: [[-14200, 600], [-10600, 200], [-9300, 2600], [-9800, 5000], [-13800, 5600], [-14900, 3200]]
+    height: 112
+    edge: 160
+    edge_noise: {amp: 220, wavelength: 600, octaves: 3}
+  - {type: valley, id: garganta_do_sol, line: [[-15400, 2400], [-13200, 3100], [-11800, 2600], [-10300, 3400], [-8800, 3000]],
+     width: 240, depth: 46, floor: 66}
+
+  # --- Selva: colinas altas e úmidas no sul
+  - {type: hills, id: morros_da_selva, amp: 34, wavelength: 800, octaves: 4, positive: true,
+     polygon: [[-10000, 8600], [7800, 8600], [7800, 13000], [-10000, 13000]], falloff: 900}
+
+  # a terra do núcleo: fora das terras vira fundo de mar
+  - type: continent
+    id: terra
+    polygon: [[-7200, -5600], [-6100, -6500], [-4400, -7100], [-2600, -6500], [-500, -7000], [1500, -6400],
+              [3500, -7300], [5600, -6600], [6900, -5300], [7300, -3300], [6700, -1600], [7400, 400],
+              [7000, 2700], [6100, 4200], [5000, 6300], [3300, 6600], [1800, 7300], [300, 6700],
+              [-1800, 6900], [-3600, 6200], [-5200, 7000], [-6500, 5900], [-7200, 4300], [-6800, 2800],
+              [-7600, 1000], [-7100, -1000], [-7600, -2900], [-7000, -4300]]
+    falloff: 650
+    coast: {amp: 650, wavelength: 1300, octaves: 5}
+
+  # --- W7: as terras em volta do núcleo (unidas com ele pela máscara de terra)
+  # istmos: as terras novas encostam no núcleo por terra (a máscara de cada terra abre um estreito na
+  # costa; sem estes, todo encontro vira canal de mar)
+  - {type: continent, id: istmo_do_norte, polygon: [[-3700, -6000], [-1700, -6000], [-1300, -8700], [-3500, -8700]],
+     falloff: 300, coast: {amp: 220, wavelength: 900, octaves: 4}}
+  - {type: continent, id: istmo_do_imperio, polygon: [[-9200, -2700], [-6300, -2700], [-6300, -1100], [-9200, -1100]],
+     falloff: 300, coast: {amp: 220, wavelength: 900, octaves: 4}}
+  - {type: continent, id: istmo_da_selva, polygon: [[-6500, 5900], [-4500, 5900], [-4300, 9100], [-6300, 9100]],
+     falloff: 300, coast: {amp: 220, wavelength: 900, octaves: 4}}
+  - {type: continent, id: istmo_de_cinza, polygon: [[6300, 700], [9300, 700], [9300, 2100], [6300, 2100]],
+     falloff: 300, coast: {amp: 220, wavelength: 900, octaves: 4}}
+  - type: continent
+    id: terra_do_norte
+    polygon: [[-14600, -9000], [-14200, -12400], [-12800, -14700], [-10000, -15500], [-7000, -15000], [-4200, -15700], [-1200, -15200], [1800, -15600], [4800, -14900], [7600, -15500], [10400, -15700], [13200, -15500], [15500, -14400], [15800, -11000], [15500, -7600], [14400, -5600], [12200, -5000], [10200, -5800], [8800, -7400], [7000, -8400], [4800, -8300], [2600, -8600], [500, -8300], [-1600, -8000], [-3200, -6900], [-5200, -6800], [-6400, -7600], [-8200, -8400], [-10200, -8200], [-12400, -8800]]
+    falloff: 650
+    coast: {amp: 700, wavelength: 1500, octaves: 5}
+  - type: continent
+    id: terra_morta
+    polygon: [[8600, -3800], [11000, -4300], [13600, -3900], [15600, -2400], [15800, 1200], [15400, 4600], [14200, 7600], [11800, 8400], [9600, 7800], [8400, 5600], [8200, 2600], [7300, 1900], [7200, 900], [8300, -200]]
+    falloff: 600
+    coast: {amp: 600, wavelength: 1300, octaves: 5}
+  - type: continent
+    id: terra_do_imperio
+    polygon: [[-15900, -5200], [-15800, -7600], [-13000, -7800], [-10400, -7400], [-8200, -6200], [-7200, -3600], [-7000, -200], [-7800, 2400], [-8600, 5200], [-10000, 7400], [-12800, 7800], [-15000, 6600], [-15800, 3000], [-15600, -1600]]
+    falloff: 650
+    coast: {amp: 650, wavelength: 1400, octaves: 5}
+  - type: continent
+    id: terra_da_selva
+    polygon: [[-6200, 6400], [-4400, 7400], [-2600, 8800], [-600, 9600], [1800, 9800], [4400, 9200], [6600, 8800], [8200, 10200], [7600, 12400], [4800, 13200], [1200, 12600], [-2400, 13400], [-6200, 12800], [-9200, 11600], [-10400, 9400], [-9000, 7600]]
+    falloff: 650
+    coast: {amp: 650, wavelength: 1300, octaves: 5}
+  - type: continent
+    id: ilha_00
+    polygon: [[10216, 14304], [10092, 13977], [10344, 13754], [10542, 13443], [10855, 13628], [11108, 13850], [11117, 14215], [10866, 14496], [10504, 14480]]
+    falloff: 240
+    coast: {amp: 144, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_01
+    polygon: [[-5922, 14229], [-5455, 14301], [-5278, 14716], [-5222, 15128], [-5415, 15622], [-5959, 15641], [-6292, 15286], [-6541, 14888], [-6378, 14412]]
+    falloff: 346
+    coast: {amp: 207, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_02
+    polygon: [[-1590, 15482], [-2119, 15534], [-2643, 15229], [-2665, 14614], [-2421, 14035], [-1808, 14101], [-1434, 14341], [-1222, 14693], [-1115, 15217]]
+    falloff: 380
+    coast: {amp: 240, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_03
+    polygon: [[12844, 12241], [12598, 12666], [12208, 12901], [11676, 12963], [11609, 12417], [11612, 12068], [11826, 11784], [12197, 11636], [12748, 11689]]
+    falloff: 358
+    coast: {amp: 215, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_04
+    polygon: [[-13450, 13109], [-12893, 12833], [-12521, 13331], [-12633, 13857], [-12745, 14406], [-13319, 14641], [-13744, 14218], [-13983, 13795], [-13889, 13303]]
+    falloff: 380
+    coast: {amp: 257, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_05
+    polygon: [[6813, 14265], [7209, 14428], [7559, 14471], [7653, 14823], [7560, 15172], [7233, 15325], [6873, 15298], [6642, 15012], [6554, 14617]]
+    falloff: 278
+    coast: {amp: 166, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_06
+    polygon: [[13376, 14686], [13514, 14075], [13408, 13419], [14062, 13420], [14550, 13489], [15080, 13827], [14733, 14361], [14480, 14773], [13913, 15100]]
+    falloff: 380
+    coast: {amp: 257, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_07
+    polygon: [[-8365, 14925], [-8995, 15089], [-9844, 15033], [-10266, 14203], [-9633, 13559], [-9080, 13229], [-8308, 13032], [-7836, 13698], [-7700, 14498]]
+    falloff: 380
+    coast: {amp: 280, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_08
+    polygon: [[980, 14814], [575, 14751], [322, 14354], [451, 13871], [854, 13503], [1369, 13672], [1543, 14103], [1771, 14539], [1442, 14932]]
+    falloff: 355
+    coast: {amp: 213, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_09
+    polygon: [[4620, 13841], [4882, 14241], [5215, 14917], [4618, 15388], [3862, 15497], [3350, 14948], [3368, 14295], [3547, 13697], [4161, 13642]]
+    falloff: 380
+    coast: {amp: 280, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_10
+    polygon: [[-10171, 9427], [-10222, 10180], [-10012, 10807], [-10625, 11035], [-11164, 11054], [-11508, 10662], [-11854, 10141], [-11532, 9556], [-10903, 9213]]
+    falloff: 380
+    coast: {amp: 280, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_11
+    polygon: [[-3916, 13780], [-4159, 14072], [-4475, 14116], [-4842, 14172], [-5117, 13857], [-5024, 13445], [-4717, 13201], [-4316, 13108], [-3970, 13365]]
+    falloff: 273
+    coast: {amp: 163, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_12
+    polygon: [[9185, 13160], [9402, 13486], [9306, 13917], [8894, 14073], [8513, 13957], [8179, 13696], [8277, 13283], [8442, 12849], [8934, 12747]]
+    falloff: 324
+    coast: {amp: 194, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_13
+    polygon: [[-14672, 15794], [-15000, 15840], [-15270, 15724], [-15557, 15499], [-15391, 15174], [-15170, 14926], [-14816, 14907], [-14553, 15147], [-14480, 15496]]
+    falloff: 238
+    coast: {amp: 143, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_14
+    polygon: [[9630, 8965], [9628, 9729], [9439, 10408], [8750, 10461], [8207, 10336], [7613, 9956], [7796, 9265], [8247, 8785], [8954, 8531]]
+    falloff: 380
+    coast: {amp: 280, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_15
+    polygon: [[13923, 10993], [14148, 10441], [14741, 10513], [15161, 10793], [15486, 11262], [15365, 11908], [14753, 12180], [14174, 11969], [13621, 11593]]
+    falloff: 380
+    coast: {amp: 280, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_16
+    polygon: [[-13587, 9986], [-13706, 9591], [-13479, 9298], [-13240, 9080], [-12878, 9074], [-12719, 9391], [-12670, 9707], [-12807, 10067], [-13212, 10206]]
+    falloff: 292
+    coast: {amp: 175, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_17
+    polygon: [[-11645, 15738], [-12020, 15407], [-12076, 14978], [-11923, 14625], [-11596, 14439], [-11126, 14342], [-10855, 14754], [-10852, 15228], [-11177, 15564]]
+    falloff: 339
+    coast: {amp: 203, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_18
+    polygon: [[10221, 10274], [10391, 9937], [10470, 9549], [10844, 9677], [11084, 9818], [11202, 10080], [11091, 10349], [10845, 10510], [10457, 10613]]
+    falloff: 285
+    coast: {amp: 171, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_19
+    polygon: [[12251, 15326], [12375, 15110], [12582, 14832], [12929, 14936], [12986, 15271], [13029, 15560], [12781, 15721], [12478, 15867], [12242, 15620]]
+    falloff: 225
+    coast: {amp: 135, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_20
+    polygon: [[-10733, 12866], [-11007, 13235], [-11445, 13399], [-11760, 13075], [-11986, 12757], [-11791, 12426], [-11510, 12278], [-11125, 12107], [-11012, 12515]]
+    falloff: 300
+    coast: {amp: 180, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_21
+    polygon: [[-15557, 11526], [-15535, 11087], [-15295, 10756], [-14899, 10596], [-14549, 10832], [-14523, 11200], [-14566, 11507], [-14802, 11786], [-15179, 11733]]
+    falloff: 289
+    coast: {amp: 173, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_22
+    polygon: [[-4235, 15116], [-4068, 14888], [-3808, 14740], [-3605, 14957], [-3388, 15135], [-3503, 15394], [-3666, 15662], [-3999, 15654], [-4285, 15452]]
+    falloff: 230
+    coast: {amp: 138, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_23
+    polygon: [[9400, 15662], [9162, 15483], [9144, 15173], [9349, 14955], [9627, 14872], [10041, 14862], [10100, 15269], [10092, 15680], [9716, 15868]]
+    falloff: 281
+    coast: {amp: 168, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_24
+    polygon: [[12286, 10143], [12045, 9849], [12077, 9480], [12310, 9206], [12678, 9081], [12994, 9315], [13076, 9670], [13038, 10068], [12644, 10123]]
+    falloff: 298
+    coast: {amp: 179, wavelength: 700, octaves: 4}
+  - type: continent
+    id: ilha_25
+    polygon: [[11594, 15042], [11653, 15397], [11587, 15720], [11269, 15760], [10990, 15820], [10880, 15556], [10658, 15264], [10932, 15032], [11250, 14912]]
+    falloff: 232
+    coast: {amp: 139, wavelength: 700, octaves: 4}
+
+# Erosão fluvial e térmica numa grade de 32 blocos (só a ferramenta).
+erosion:
+  cell: 32
+  iterations: 24
+  reroute: 3
+  k: 0.0009
+  m: 0.5
+  n: 1.0
+  thermal: {talus: 1.3, iterations: 4}
+
+# Rios derivados da drenagem: área mínima drenada para virar rio; a largura cresce com a área.
+drainage:
+  min_area_km2: 5
+  # W7: cota por terra (design/regions.yaml) pela nascente; "*" = terra sem cota própria ou fora das terras
+  max_rivers: {nucleo: 24, "*": 16}
+  width: [5, 15]
+  depth: [2, 4]
+  width_area_km2: 60
+  # W5: nascente na montanha vira cachoeira. Sobe a encosta até o chão ficar `drop` blocos acima da
+  # nascente (no máximo `search` blocos; a busca sobe até `reach` blocos pelo caminho da drenagem) e
+  # cava ali um poço de `pool` blocos no nível de cima.
+  falls: {max: 10, min_y: 95, drop: 20, search: 160, pool: 12, reach: 4000}

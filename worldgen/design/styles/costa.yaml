@@ -1,0 +1,33 @@
+# Estilo "costa" (provisório, só blocos vanilla): paredes caiadas, estrutura de abeto, telhado azul-esverdeado.
+# Papéis -> blocos. Quando a pipeline de blocos entregar os blocos custom, troca aqui e todas as construções mudam.
+id: costa
+roles:
+  foundation: [[minecraft:cobblestone, 5], [minecraft:mossy_cobblestone, 1]]
+  wall: minecraft:white_terracotta
+  wall_upper: [[minecraft:white_terracotta, 4], [minecraft:smooth_quartz, 1]]
+  frame: minecraft:stripped_spruce_log
+  floor: minecraft:spruce_planks
+  roof_stairs: minecraft:dark_prismarine_stairs
+  roof_slab: minecraft:dark_prismarine_slab
+  roof_block: minecraft:dark_prismarine
+  window: minecraft:glass_pane
+  door: minecraft:spruce_door
+  trapdoor: minecraft:spruce_trapdoor
+  fence: minecraft:spruce_fence
+  chair: minecraft:spruce_stairs
+  counter: minecraft:spruce_slab
+  chimney: minecraft:cobblestone
+  chimney_top: minecraft:cobblestone_wall
+roof: {shapes: [[gable, 3], [hip, 1]], overhang: 1}
+storey_height: [3, 4]
+window: [single, single, double]
+framing: true
+flower_boxes: 0.5
+weathering: 0.08
+variants:
+  minecraft:cobblestone: [minecraft:mossy_cobblestone]
+  minecraft:white_terracotta: [minecraft:white_concrete_powder]
+door_lamp: minecraft:wall_torch
+bed_color: minecraft:blue_bed
+carpet: minecraft:blue_carpet
+table_top: minecraft:spruce_pressure_plate

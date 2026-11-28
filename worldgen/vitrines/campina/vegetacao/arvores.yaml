@@ -1,0 +1,175 @@
+# Árvores da Campina (E3, sessão 2). Formato: docs/MESA_TERRENO.md, seção 4. Coordenadas locais.
+# Nenhuma árvore vanilla: os biomas campina* não têm árvore, e tudo o que cresce está aqui.
+#
+# Espécie (sessão 3): todas usam o gerador `galhada`, o do carvalho gigante do osw em tamanho de campina
+# (o usuário: "as árvores mais básicas têm que ser como ele"). Campos do osw (design/flora/arvores_gigantes.yaml):
+# log, leaves, height, trunk, lean, roots, root_length (mínimo 4), branches, branch_height, branch_length,
+# branch_rise, tuft, crown, squash, vines. Mais: flor + flor_fracao (macieira), choro (salgueiro),
+# variantes (cada uma nas 4 rotações) e distancia (tronco a tronco, mínimo).
+especies:
+  # O carvalho da campina: copa larga e achatada, galhos abertos, raízes à mostra.
+  carvalho:
+    gerador: galhada
+    log: minecraft:oak_log
+    leaves: minecraft:oak_leaves
+    height: [12, 17]
+    trunk: [1, 2]
+    lean: 0.08
+    roots: [3, 5]
+    root_length: 5
+    branches: [4, 6]
+    branch_height: [0.45, 0.8]
+    branch_length: [4, 6]
+    branch_rise: 0.4
+    tuft: [3, 4]
+    crown: [5, 7]
+    squash: 0.55
+    variantes: 12
+    distancia: 11
+
+  # O carvalho novo: a mesma forma, menor (dá escala ao lado dos grandes).
+  carvalho_jovem:
+    gerador: galhada
+    log: minecraft:oak_log
+    leaves: minecraft:oak_leaves
+    height: [7, 10]
+    trunk: [1, 1]
+    lean: 0.1
+    roots: [2, 4]
+    root_length: 4
+    branches: [3, 4]
+    branch_height: [0.5, 0.8]
+    branch_length: [2, 4]
+    branch_rise: 0.5
+    tuft: [2, 3]
+    crown: [3, 5]
+    squash: 0.6
+    variantes: 10
+    distancia: 6
+
+  # A bétula: alta e fina, copa estreita e mais alta que larga.
+  betula:
+    gerador: galhada
+    log: minecraft:birch_log
+    leaves: minecraft:birch_leaves
+    height: [12, 17]
+    trunk: [1, 1]
+    lean: 0.04
+    roots: [2, 3]
+    root_length: 4
+    branches: [3, 5]
+    branch_height: [0.4, 0.85]
+    branch_length: [2, 3]
+    branch_rise: 0.8
+    tuft: [2, 3]
+    crown: [3, 4]
+    squash: 1.1
+    variantes: 10
+    distancia: 5
+
+  # A macieira do pomar: baixa e torta, galhos abrindo cedo, copa larga com flor e fruto.
+  macieira:
+    gerador: galhada
+    log: minecraft:oak_log
+    leaves: minecraft:oak_leaves
+    flor: minecraft:flowering_azalea_leaves
+    flor_fracao: 0.22
+    height: [5, 7]
+    trunk: [1, 1]
+    lean: 0.14
+    roots: [2, 4]
+    root_length: 4
+    branches: [3, 5]
+    branch_height: [0.35, 0.6]
+    branch_length: [3, 4]
+    branch_rise: 0.35
+    tuft: [2, 3]
+    crown: [3, 4]
+    squash: 0.5
+    variantes: 10
+    distancia: 6
+
+  # O salgueiro: tronco torto, galhos compridos e baixos, copa clara em cúpula e a cortina caindo até a água.
+  salgueiro:
+    gerador: galhada
+    log: minecraft:oak_log
+    leaves: minecraft:azalea_leaves
+    choro: 0.45
+    height: [9, 12]
+    trunk: [1, 2]
+    lean: 0.16
+    roots: [4, 6]
+    root_length: 6
+    branches: [4, 6]
+    branch_height: [0.6, 0.85]
+    branch_length: [4, 6]
+    branch_rise: 0.25
+    tuft: [3, 4]
+    crown: [5, 6]
+    squash: 0.4
+    vines: 0.05
+    variantes: 10
+    distancia: 12
+
+  carvalho_do_marco:
+    gerador: gigante
+    base: carvalho_ancestral                    # design/flora/arvores_gigantes.yaml do osw
+    log: minecraft:oak_log
+    leaves: minecraft:oak_leaves
+    height: [28, 32]
+    crown: [11, 13]
+    variantes: 3
+    distancia: 30
+
+# A árvore-marco: o carvalho gigante sozinho no alto da colina do oeste, visto de longe.
+avulsas:
+  - {id: carvalho_do_marco, especie: carvalho_do_marco, em: [440, 540]}
+
+# O pomar entre o rio e o pasto do leste.
+pomares:
+  - {id: pomar_do_rio, especie: macieira, centro: [1170, 920], tamanho: [120, 80], angulo: 18, espaco: 10}
+
+bosques:
+  # A mata do espigão: carvalho e bétula nas encostas do braço rochoso do oeste (sem subir a colina do oeste,
+  # que é do carvalho-marco sozinho).
+  - id: mata_do_espigao
+    pontos: [[230, 290], [330, 270], [345, 420], [320, 700], [370, 900], [300, 960], [240, 760], [215, 500]]
+    especies: [[carvalho, 3], [carvalho_jovem, 2], [betula, 2]]
+    espaco: 9
+    densidade: 0.8
+  # O bosque do pé da serra, ao norte da campina.
+  - id: bosque_da_serra
+    pontos: [[520, 170], [760, 150], [1000, 180], [1120, 260], [900, 300], [640, 290]]
+    especies: [[betula, 3], [carvalho_jovem, 1], [carvalho, 1]]
+    espaco: 7
+    densidade: 0.75
+  # O capão de carvalhos no pé norte da colina do sul.
+  - id: capao_da_colina
+    pontos: [[1260, 1240], [1380, 1220], [1440, 1300], [1340, 1340], [1250, 1310]]
+    especies: [[carvalho, 2], [carvalho_jovem, 1]]
+    espaco: 12
+    densidade: 0.85
+  # O bosquete de bétulas do planalto alto, ao lado da lagoa.
+  - id: betulas_do_planalto
+    pontos: [[1540, 370], [1620, 360], [1660, 440], [1580, 470], [1520, 430]]
+    especies: [[betula, 1]]
+    espaco: 6
+    densidade: 0.75
+
+# Salgueiros nas margens de junco e lama (lago do oeste, lagoa dos juncos, sangradouro e o meio do rio).
+beira_agua:
+  - id: salgueiros
+    especies: [[salgueiro, 1]]
+    espaco: 26
+    densidade: 0.55
+    faixa: [2, 6]
+    margens: [junco, lama]
+
+# Carvalhos soltos no campo e no pasto (sombra de boi), raros.
+espalhadas:
+  - id: carvalhos_do_campo
+    especies: [[carvalho, 5], [carvalho_jovem, 2], [betula, 1]]
+    espaco: 60
+    densidade: 0.35
+    tipos_chao: [campo, pasto, campo_florido]
+    longe_da_agua: 6

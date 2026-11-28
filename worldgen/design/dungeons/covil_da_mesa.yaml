@@ -1,0 +1,38 @@
+# Covil da Mesa (W6): esconderijo de saqueadores cavado no pé leste da Mesa Vermelha, a ~250 blocos do
+# portão oeste de Areia Rubra. A escada desce para oeste, para dentro do platô (y 118 em cima).
+#
+# entrance: [x, z] da boca (o y é o chão); direction: para onde a escada desce (para o terreno mais alto);
+# floor: y do piso; rooms: [mín, máx] de salas; cell: grade das salas (blocos); max_side: quantas células
+# para cada lado do eixo; room_size / room_height: vão da sala; boss_room: {size, height};
+# corridor: {width, height}; loops: chance de ligar duas salas vizinhas que a árvore não ligou;
+# min_cover: rocha mínima em cima do teto; blocks: wall, floor, pillar, stairs, light, dais (piso do
+# chefe), decor (cantos), web (teto dos cantos); mobs / room_mobs / respawn_seconds: zona de cada sala
+# (a primeira não tem); boss: {mob, respawn_seconds}; region_type: região do mod em volta.
+id: covil_da_mesa
+name: Covil da Mesa
+entrance: [-3470, -400]
+direction: west
+floor: 52
+rooms: [8, 10]
+cell: 26
+max_side: 2
+room_size: [9, 15]
+room_height: [5, 7]
+boss_room: {size: 21, height: 10}
+corridor: {width: 3, height: 4}
+loops: 0.25
+min_cover: 6
+blocks:
+  wall: [[minecraft:cut_sandstone, 4], [minecraft:sandstone, 3], [minecraft:smooth_sandstone, 1]]
+  floor: [[minecraft:smooth_sandstone, 3], [minecraft:sandstone, 1]]
+  pillar: minecraft:chiseled_sandstone
+  stairs: minecraft:smooth_sandstone_stairs
+  light: minecraft:soul_lantern
+  dais: minecraft:orange_terracotta
+  decor: [[minecraft:barrel, 3], [minecraft:sandstone_wall, 1]]
+  web: minecraft:cobweb
+mobs: [{mob: oldstories:bandit, weight: 3}, {mob: oldstories:bandit_archer, weight: 2}, {mob: oldstories:ash_scorpion, weight: 1}]
+room_mobs: 2
+respawn_seconds: 120
+boss: {mob: oldstories:bandit_captain, respawn_seconds: 900}
+region_type: oldstories:wild

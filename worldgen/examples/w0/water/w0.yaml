@@ -1,0 +1,20 @@
+# Água do W0. level = altura do bloco de água mais alto.
+lakes:
+  - id: lago_mesa
+    level: 97
+    depth: 5
+    polygon: [[350, -385], [430, -390], [462, -340], [445, -280], [380, -272], [338, -320]]
+
+rivers:
+  # Sai do lago, corre no planalto, cai no penhasco (cachoeira de ~29 blocos),
+  # cruza a planície, cai de novo (5 blocos) e chega ao mar.
+  # O nível de cada trecho é o do ponto onde ele começa.
+  - id: rio_mesa
+    width: 9
+    depth: 3
+    points:
+      - [400, 97, -300]
+      - [400, 68, -104]
+      - [400, 68, 300]
+      - [420, 63, 640]
+      - [440, 63, 1010]

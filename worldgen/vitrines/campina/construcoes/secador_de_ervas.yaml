@@ -1,0 +1,11 @@
+id: secador_de_ervas
+lugar: lugar:granja_das_ervas
+funcao: secador
+gerador: arquivo
+estado: ficha
+assinatura: gazebo aberto com ervas penduradas em feixes no teto, na borda oeste do patamar do meio
+singular: >-
+  o gazebo é secador: teto de caibros com varais, bancada de debulha e cestos; fica na borda do degrau, de frente
+  para o rio
+posicao: {x: 396, z: 984}
+rotacao: 0

@@ -1,0 +1,21 @@
+# Vitrine 1: Campina do Reino. Formato em docs/MESA_FORMATO.md; plano em docs/MESA_PILOTO.md.
+formato: 1
+id: campina
+nome: Campina do Reino
+
+# Tamanho em blocos e canto noroeste (x e z mínimos) no mundo. Toda posição nos outros arquivos é local:
+# (0, 0) é este canto, e x cresce para leste, z para sul. A vitrine fica centrada no spawn (0, 0).
+tamanho: {x: 2048, z: 2048}
+origem_mundo: {x: -1024, z: -1024}
+nivel_do_mar: 63
+y_min: -64
+altura: 384
+
+# Bordas (em aberto, VITRINE_1_CAMPINA.md seção 7): montanha = prenúncio da vitrine 2.
+bordas: {norte: montanha, sul: costa, leste: aberta, oeste: aberta}
+
+mundo:
+  # O save é só da vitrine (decisão 1 de MESA_PILOTO.md). Caminho relativo a esta pasta.
+  save: ../../../run-server/campina
+  # Área plana de teste do E2, fora da vitrine (a leste). Coordenadas de MUNDO, não locais.
+  bancada: {x: 1088, z: -128, tamanho: 256, y: 64}

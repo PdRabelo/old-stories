@@ -1,0 +1,14 @@
+# Rua de teste do W2 (gate 2): as quatro famílias do estilo costa lado a lado, perto do spawn.
+id: rua_de_teste
+name: Rua de Teste
+kind: street
+layout: street
+style: costa
+pos: [0, 0]
+axis: x
+length: 150
+street_width: 5
+street_style: rua
+lot_depth: 18
+buildings: [house, smithy, tavern, guild, house, smithy, house, house, house, tavern]
+region_type: oldstories:city

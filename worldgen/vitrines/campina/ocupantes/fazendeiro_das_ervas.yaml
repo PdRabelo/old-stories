@@ -1,0 +1,7 @@
+id: fazendeiro_das_ervas
+nome: null
+oficio: fazendeiro
+mora_em: construcao:casa_da_granja
+trabalha_em: construcao:celeiro_da_granja
+quests: []
+ligacoes: []

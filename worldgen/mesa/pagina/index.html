@@ -24,12 +24,26 @@
     <button id="vista" title="Tab">vista: isométrica <kbd>Tab</kbd></button>
     <button id="antes" title="B" hidden>vendo: depois <kbd>B</kbd></button>
   </div>
-  <div class="grupo checks">
-    <label><input type="checkbox" data-m="usuario" checked> minhas marcas</label>
-    <label><input type="checkbox" data-m="ia" checked> propostas da IA</label>
-    <label><input type="checkbox" data-m="descartadas"> descartadas</label>
-    <label><input type="checkbox" data-m="rotulos"> nomes do terreno</label>
-  </div>
+  <details class="camadas" open><summary>camadas</summary>
+    <div class="grupo checks">
+      <label><span class="cor" style="background:#d65cff"></span><input type="checkbox" data-m="lotes"> contornos dos lotes</label>
+      <label><span class="cor" style="background:#ffd84a"></span><input type="checkbox" data-m="construcoes"> construções</label>
+      <label><span class="cor" style="background:#c28f55"></span><input type="checkbox" data-m="linhas"> linhas (estradas, trilhas, muros)</label>
+      <label><span class="cor" style="background:#e2bd3f"></span><input type="checkbox" data-m="areas"> áreas (plantação, pasto…)</label>
+      <label><span class="cor" style="background:#ff5a36"></span><input type="checkbox" data-m="alfinetes"> alfinetes</label>
+      <hr>
+      <label><input type="checkbox" data-m="prontos"> já no jogo (lotes prontos e marcas feitas)</label>
+      <label><input type="checkbox" data-m="nomes"> nomes sempre (senão só ao passar o mouse)</label>
+      <label><input type="checkbox" data-m="usuario"> minhas marcas</label>
+      <label><input type="checkbox" data-m="ia"> propostas da IA</label>
+      <label><input type="checkbox" data-m="descartadas"> descartadas</label>
+      <label><input type="checkbox" data-m="rotulos"> nomes do terreno</label>
+    </div>
+    <div class="grupo">
+      <button id="foco" title="F">foco no lote <kbd>F</kbd></button>
+      <button id="esconde" title="H">esconder marcas <kbd>H</kbd></button>
+    </div>
+  </details>
   <div id="lista"></div>
   <details id="construido" hidden><summary>última construção</summary><div id="relatorio"></div></details>
   <details class="ajuda"><summary>atalhos</summary>
@@ -39,6 +53,7 @@
     lote: rabisque a área e escreva o programa (o que vai nele); o que cair dentro é parte dele<br>
     terreno: área nivelar, elevar, baixar ou suavizar (os números no painel da marca)<br>
     <kbd>T</kbd> copia o /tp de onde o mouse está · clique num alfinete copia o /tp dele<br>
+    <kbd>F</kbd> foco no lote selecionado · <kbd>H</kbd> esconde todas as marcas<br>
     <kbd>B</kbd> antes e depois do último <code>mesa construir</code><br>
     selecionada: arraste o ponto ou a marca; <kbd>Del</kbd> apaga<br>
     <kbd>Ctrl+Z</kbd> desfaz · <kbd>Ctrl+Y</kbd> refaz · <kbd>Esc</kbd> cancela

@@ -11,7 +11,14 @@ const sujo = new Map();                 // id -> marca (ou null = apagada) desde
 const desfazer = [], refazer = [];
 let ferr = "sel", rascunho = null, selId = null, girar = 0;
 let mouse = { sx: 0, sy: 0, bloco: null }, press = null;
-const mostrar = { usuario: true, ia: true, descartadas: false, rotulos: false };
+// As camadas (o que se vê): cada uma liga e desliga; ficam guardadas no navegador. `prontos` = o que já está no jogo
+// (lotes em "no_jogo" e marcas "feitas"): o mapa já mostra o resultado, então por padrão ficam escondidos.
+const mostrar = { usuario: true, ia: true, descartadas: false, rotulos: false,
+  lotes: true, construcoes: true, linhas: true, areas: true, alfinetes: true, prontos: false, nomes: false, marcas: true };
+let foco = null, hoverId = null, PRONTOS = new Set();
+try { Object.assign(mostrar, JSON.parse(localStorage.getItem("mesa.camadas") || "{}")); } catch (e) { /* sem guardado */ }
+mostrar.marcas = true;                    // "esconder marcas" (H) vale só para a sessão
+const guardaCamadas = () => { try { const { marcas, ...o } = mostrar; localStorage.setItem("mesa.camadas", JSON.stringify(o)); } catch (e) { /* ok */ } };
 const plantas = new Map();               // id da construção -> planta (ou promessa)
 const cache = new Map();
 
@@ -260,7 +267,24 @@ function etiqueta(texto, sx, sy, fundo, frente = "#fff") {
   ctx.fillStyle = frente; ctx.fillText(texto, sx, sy - 6);
 }
 const curto = (s, n = 28) => s && s.length > n ? s.slice(0, n - 1) + "…" : s;
-const visivel = m => (m.estado !== "descartada" || mostrar.descartadas) && mostrar[m.autor === "ia" ? "ia" : "usuario"];
+const CAMADA = { lote: "lotes", area: "areas", linha: "linhas", posicao: "construcoes", alfinete: "alfinetes" };
+// o que já está no jogo: o lote em "no_jogo", as partes dele e toda marca "feita"
+function refrescaProntos() {
+  PRONTOS = new Set();
+  for (const l of marcas) if (ehLote(l) && l.etapa === "no_jogo") { PRONTOS.add(l.id); for (const p of partes(l)) PRONTOS.add(p.id); }
+  for (const m of marcas) if (m.estado === "feita") PRONTOS.add(m.id);
+}
+const emFoco = m => foco && (m.id === foco || (acha(foco) && partes(acha(foco)).includes(m)));
+function visivel(m) {
+  if (!mostrar.marcas) return false;
+  if (m.estado === "descartada" && !mostrar.descartadas) return false;
+  if (!mostrar[m.autor === "ia" ? "ia" : "usuario"]) return false;
+  if (foco) return emFoco(m);                                  // foco: só o lote escolhido e as partes dele
+  if (m.id === selId) return true;                             // o que está selecionado nunca some
+  if (!mostrar[ehLote(m) ? "lotes" : CAMADA[m.tipo]]) return false;
+  if (!mostrar.prontos && PRONTOS.has(m.id)) return false;
+  return true;
+}
 
 function traco(m, sel) {
   ctx.setLineDash(m.autor === "ia" ? [7, 5] : []);
@@ -270,7 +294,11 @@ function traco(m, sel) {
 function pintaMarca(m) {
   const sel = m.id === selId, c = cor(m);
   traco(m, sel);
-  if (ehLote(m)) {
+  if (ehLote(m) && m.etapa === "no_jogo" && !sel) {              // lote pronto: só um fio tracejado
+    const p = caminho(m.pontos, true);
+    ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    ctx.setLineDash([10, 6]); ctx.lineWidth = 2; ctx.strokeStyle = c + "cc"; ctx.stroke();
+  } else if (ehLote(m)) {
     const p = caminho(m.pontos, true);
     ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
     ctx.fillStyle = c + (sel ? "30" : "1c"); ctx.fill();
@@ -303,7 +331,7 @@ function pintaMarca(m) {
   const txt = ehLote(m) ? `${m.id} · ${curto(m.texto, 34) || "lote sem programa"}` :
     m.tipo === "alfinete" ? curto(m.texto) || "(sem texto)" :
     m.tipo === "posicao" ? m.alvo.split(":")[1] : (m.texto ? curto(m.texto, 22) : null);
-  if (txt && (sel || esc > 0.12 || m.tipo !== "area" || ehLote(m))) {
+  if (txt && (sel || m.id === hoverId || foco || mostrar.nomes)) {
     const p = m.tipo === "area" ? centro(m.pontos) : m.pontos[0];
     const [x, y] = telaBloco(p);
     etiqueta(txt, x, m.tipo === "alfinete" ? y - 26 : y - 4,
@@ -356,6 +384,7 @@ function pintaPlanta(cid, origem, rot, preenche, contorno, caixa) {
 
 function pinta() {
   if (!INFO) return;
+  refrescaProntos();
   const d = devicePixelRatio;
   ctx.setTransform(d, 0, 0, d, 0, 0);
   pintaFundo();
@@ -366,7 +395,7 @@ function pinta() {
   const vis = marcas.filter(visivel);
   for (const m of vis) if (m.tipo === "area") pintaMarca(m);
   // as partes ligadas ao lote: um fio do centro do lote até cada parte
-  for (const l of vis) if (ehLote(l)) {
+  for (const l of vis) if (ehLote(l) && !(l.etapa === "no_jogo" && l.id !== selId)) {
     const sel = l.id === selId || (selId && partes(l).some(p => p.id === selId));
     const c0 = telaBloco(centro(l.pontos));
     ctx.setLineDash([2, 4]); ctx.lineWidth = sel ? 2 : 1.2; ctx.strokeStyle = sel ? "#fff" : COR.lote + "bb";
@@ -404,6 +433,7 @@ function pinta() {
 // ------------------------------------------------------------------ escolher marcas na tela
 
 function marcaEm(sx, sy) {
+  refrescaProntos();
   const vis = marcas.filter(visivel).reverse(), b = escolhe(sx, sy);
   for (const m of vis) if (m.tipo === "alfinete") {
     const [x, y] = telaBloco(m.pontos[0]); if (Math.hypot(sx - x, sy - y + 18) < 10) return m;
@@ -647,22 +677,26 @@ function centra(m) {
   ox += innerWidth / 2 - x; oy += innerHeight / 2 - y; pinta();
 }
 function lista() {
+  refrescaProntos();
   const grupos = [["minhas marcas", m => m.autor !== "ia"], ["propostas da IA", m => m.autor === "ia"]];
   let h = "";
   // as partes de um lote aparecem debaixo dele (as do usuário e as propostas da IA sobre o lote)
   const deLote = new Set();
   for (const l of marcas) if (ehLote(l) && l.estado !== "descartada") for (const p of partes(l)) deLote.add(p.id);
   for (const [titulo, f] of grupos) {
-    const ms = marcas.filter(m => f(m) && !deLote.has(m.id) && (m.estado !== "descartada" || mostrar.descartadas));
+    const ms = marcas.filter(m => f(m) && !deLote.has(m.id) && (m.estado !== "descartada" || mostrar.descartadas)
+      && (mostrar.prontos || !PRONTOS.has(m.id) || m.id === selId));
     if (!ms.length) continue;
     h += `<h4>${titulo} (${ms.length})</h4>`;
     const item = (m, cls = "") => `<div class="item ${cls} ${m.id === selId ? "sel" : ""} ${m.autor === "ia" ? "ia" : ""}" data-id="${esc_(m.id)}">
         <span class="cor" style="background:${cor(m)}"></span>${esc_(ehLote(m) ? "lote " + m.id + (m.texto ? ": " + curto(m.texto, 18) : "") : nomeMarca(m))}${m.estado === "feita" ? " ✓" : ""}</div>`;
     for (const m of ms) {
       h += item(m);
-      if (ehLote(m)) for (const p of partes(m)) h += item(p, "parte-de");
+      if (ehLote(m) && (mostrar.prontos || !PRONTOS.has(m.id) || m.id === selId)) for (const p of partes(m)) h += item(p, "parte-de");
     }
   }
+  const ocultas = marcas.filter(m => PRONTOS.has(m.id) && m.id !== selId).length;
+  if (!mostrar.prontos && ocultas) h += `<div class="dica">${ocultas} marca(s) já no jogo escondidas (camada "já no jogo")</div>`;
   $("#lista").innerHTML = h || `<span class="dica">nenhuma marca ainda</span>`;
   document.querySelectorAll("#lista .item").forEach(el => el.onclick = () => {
     selId = el.dataset.id; const m = acha(selId); if (m) centra(m); tudo();
@@ -739,6 +773,10 @@ onmousemove = e => {
       } else { ox = press.ox + e.clientX - press.sx; oy = press.oy + e.clientY - press.sy; cv.classList.add("arrasta"); }
     }
   }
+  if (ferr === "sel" && !press?.arrastando && e.target === cv) {
+    const h = marcaEm(e.clientX, e.clientY); const id = h ? h.id : null;
+    if (id !== hoverId) { hoverId = id; cv.style.cursor = id ? "pointer" : ""; }
+  } else if (hoverId) hoverId = null;
   const b = mouse.bloco;
   if (b && EST) { const w = mundo(b); $("#cursor").textContent = `local ${b[0]}, ${b[1]} · mundo ${w[0]} ${topo(b[0], b[1]) + 1} ${w[1]}`; }
   pinta();
@@ -770,6 +808,8 @@ onkeydown = e => {
   if (k === "0") { cabe(); return pinta(); }
   if (k === "b") return trocaAntes();
   if (k === "t") return copiaTp(mouse.bloco);
+  if (k === "f") return trocaFoco();
+  if (k === "h") return trocaMarcas();
   if (k === "escape") { if (rascunho) rascunho = null; else if (ferr !== "sel") usa("sel"); else selId = null; return tudo(); }
   if (k === "enter") return fechaRascunho();
   if (k === "backspace" && rascunho) { rascunho.pontos.pop(); return pinta(); }
@@ -784,7 +824,30 @@ onkeydown = e => {
 };
 onresize = tamanho;
 document.querySelectorAll("#ferramentas button").forEach(b => b.onclick = () => usa(b.dataset.f));
-document.querySelectorAll("[data-m]").forEach(i => i.onchange = () => { mostrar[i.dataset.m] = i.checked; tudo(); });
+document.querySelectorAll("[data-m]").forEach(i => {
+  i.checked = !!mostrar[i.dataset.m];
+  i.onchange = () => { mostrar[i.dataset.m] = i.checked; guardaCamadas(); tudo(); };
+});
+function trocaMarcas() {
+  mostrar.marcas = !mostrar.marcas;
+  $("#esconde").classList.toggle("ativo", !mostrar.marcas);
+  $("#esconde").innerHTML = (mostrar.marcas ? "esconder marcas" : "mostrar marcas") + " <kbd>H</kbd>";
+  status(mostrar.marcas ? "marcas à vista" : "marcas escondidas: só o mapa (H volta)"); tudo();
+}
+function trocaFoco() {
+  if (foco) foco = null;
+  else {
+    const s = selId && acha(selId), l = s && (ehLote(s) ? s : loteDe(s));
+    if (!l) return status("foco: selecione um lote (ou uma parte dele) primeiro", true);
+    foco = l.id;
+  }
+  $("#foco").classList.toggle("ativo", !!foco);
+  $("#foco").innerHTML = (foco ? "sair do foco " + foco : "foco no lote") + " <kbd>F</kbd>";
+  if (foco) { const l = acha(foco); if (l) centra(l); status("foco no lote " + foco + ": só ele e as partes dele"); }
+  tudo();
+}
+$("#esconde").onclick = trocaMarcas;
+$("#foco").onclick = trocaFoco;
 $("#vista").onclick = trocaVista;
 $("#antes").onclick = trocaAntes;
 let ultimoBloco = null;

@@ -27,7 +27,6 @@ def construir() -> Obra:
     L.assentar(0, 15, 0, 11, como="mediana")
     L.vestir(o, -12, 28, -10, 24)
     o.frente = "leste"
-    o.pisos = [1]
     o.comodo("sala", 1, 1, 1, 14, 4, 6)
     o.comodo("cozinha", 1, 1, 9, 6, 4, 10)
 
@@ -137,7 +136,7 @@ def construir() -> Obra:
     dg.hera(o, "north", 0, AX1, 1, 4, 0, densidade=0.35, sobe=3)
     # a encosta natural cai 1 bloco a cada ~5: a borda do chão vira o pátio só pulando, como em qualquer relevo do jogo;
     # o resto dos avisos de alcance descende daí
-    for k in ("caminho:1,1,1", "comodo:sala", "comodo:cozinha", "alvo:4,1,10", "alvo:6,1,9", "alvo:16,1,6",
+    for k in ("caminho:1,1,1", "andar:1", "comodo:sala", "comodo:cozinha", "alvo:4,1,10", "alvo:6,1,9", "alvo:16,1,6",
               "alvo:12,1,1", "alvo:2,1,10", "alvo:13,1,2", "alvo:2,1,9", "alvo:4,1,3"):
         o.aceitar(k, "pátio na encosta natural (1 bloco por ~5): sobe-se pulando como em qualquer relevo do jogo")
     for k in ("caminho:0,5,8", "caminho:9,5,2"):

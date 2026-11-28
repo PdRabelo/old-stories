@@ -28,7 +28,6 @@ def construir() -> Obra:
     L.assentar(0, 14, 0, 9, como="mediana")
     L.vestir(o, -12, 28, -10, 22)
     o.frente = "leste"
-    o.pisos = [1]
     o.comodo("palheiro", BX0 + 1, 1, BZ0 + 1, BX1 - 1, 5, BZ1 - 1)
     o.comodo("silo", TX0 + 1, 1, TZ0 + 1, TX1 - 1, 7, TZ1 - 1)
     o.comodo("curral", SX0 + 1, 1, SZ0 + 1, SX1 - 1, 3, SZ1 - 1)

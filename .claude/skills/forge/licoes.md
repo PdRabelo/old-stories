@@ -1,0 +1,111 @@
+# Lições da forja de mobs
+
+Leia antes de modelar. Acrescente no fim de cada mob o que aprendeu **e que serve a outros mobs**
+(uma linha ou duas, com o porquê). Não registre aqui o que já está no `art/forge/README.md`.
+
+## Referências de qualidade (piso, não teto)
+Dois mobs que o usuário aprovou como o nível mínimo esperado (2026-11-25). Estude **o que fazem bem**; não copie
+a geometria, a paleta nem a estrutura do script. Mob novo tem que ter silhueta e ideia próprias e, no mínimo, este
+nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista: não troque por conta própria.
+- **Wendigo** (`art/forge/mobs/wendigo.py`, bípede alto): forma refeita em meio pixel e articulada; cabeça
+  com o maior investimento de detalhe; pelo, osso, sangue e olhos de órbita funda com pontinho aceso (ponto focal);
+  marchas `walk` e `run` com passada proporcional à perna; ataques de corpo inteiro com peso e telegrafia.
+- **Sino-do-Céu** (`art/forge/mobs/sky_bell.py`, flutuante): silhueta que lê sem textura (sino, pétalas, fios);
+  ponto focal decidido antes (núcleo) e o resto mais escuro que ele; cards com alpha de pétala, fios finos com
+  dobra em S, onda viajante e mola; cada golpe com preparação, impacto e recuperação, e o instante de impacto
+  como constante única entre animação e JSON; brilho de verdade (`m.halo`) e voo de verdade (`model.flight`).
+- **Feedback de gameplay (o que o usuário mais elogiou, vale para todo mob):** o jogador precisa de uma pista
+  clara e uma chance de reagir, e o mob precisa ser difícil de ignorar.
+  - *Telegrafia por mais de um canal, não só visual.* O Sino-do-Céu quase não avisa com o corpo, mas toca um sino
+    antes de cada golpe (som de ametista, tom agudo): o jogador ouve e tem tempo de esquivar. Som, partícula,
+    postura e marca no chão se somam; escolha pelo menos um que não dependa de olhar para o bicho.
+  - *Proatividade.* O Sino-do-Céu voa até você, sobe e mergulha, nunca fica parado esperando ser atacado, então
+    não dá para ignorá-lo nem matá-lo "de graça". Mob comum que só espera ou só persegue em linha reta é fraco:
+    dê a ele movimento próprio (investida, mudança de altura, recuo) e golpes que escolhem pela distância.
+  - *Movimento com personalidade.* Marchas que acompanham o que ele é (pulsos de sino, passada de caçador),
+    transição suave entre elas e animação que reage ao dano (`hurt`). O usuário citou a movimentação como uma
+    das razões de o Sino-do-Céu ser referência; o Wendigo (versão final) acerta o mesmo com a passada e o peso.
+- O que os dois têm em comum e vale mais que qualquer detalhe: o usuário viu a prévia, apontou o que estava
+  fraco, e o mob foi refeito até a forma, o brilho e o movimento convencerem. Não pare na primeira versão que
+  passa no QA; o QA é necessário, não suficiente.
+
+## Outros exemplos por plano de corpo
+- **Muitas patas, comprido e baixo:** `art/forge/mobs/ash_scorpion.py`.
+- **Espiritual com véu (cards):** `art/forge/mobs/espirito_cristal.py`.
+- Referência externa de qualidade (só olhar, não copiar código): `wendigo-kit/wendigo-kit/previews/`
+  e o método em `wendigo-kit/wendigo-kit/GUIA_PARA_O_CLAUDE.md` (§3, §5, §6).
+
+## Forma
+- **A forma pesa mais que a textura.** k=2 numa geometria de pixel inteiro fica pior que k=1: o
+  detalhe fino da textura só denuncia a forma tosca (wendigo_a2, golem_a2, cristal v2). O escorpião e
+  o wendigo_a3 ficaram bons porque a geometria foi refeita em meio pixel e articulada.
+- **A cabeça recebe o maior investimento.** O crânio do wendigo_a3 saiu um bloco grande e liso
+  (cubo principal 6×5×6,5) e a galhada de varetas de 1 px: forma certa no corpo, cabeça pobre. Recorte
+  órbitas, focinho e maçãs; afine chifres da base para a ponta.
+- **Ponto focal antes de pintar.** O acento do Véu do wendigo_a3 ficou em 0% da textura: os olhos
+  sumiram e nada puxa o olhar.
+- **Bípede magro precisa de massa lateral** (ombros, costelas, pelo em cards) senão vira palito de
+  frente.
+
+## Cor
+- A rampa Terra é "madeira, couro": pintada com fios verticais regulares, pelo vira tábua. Pelo pede
+  rampa derivada dessaturada e fios irregulares (comprimento e tom por fio).
+- Sangue uniforme parece luva; use filetes. Muito vermelho no crânio fica sujo. Olho grande e
+  brilhante fica cartunesco; ponto pequeno no fundo de órbita funda assusta mais.
+
+## Animação
+- **Euler em peito inclinado:** pose de braço não se chuta em ângulos; resolva por FK (sonda no
+  scratchpad) para não atravessar o crânio. Torção de tronco vai na pelve, não no peito inclinado.
+- **Compensações de repouso:** se a animação endireita um osso que em repouso compensa a inclinação
+  do pai, o filho gira junto ("braço de zumbi"). Compense.
+- **Curvas somadas:** dobrar pelve, abdômen, peito e pescoço juntos enfia a cabeça no chão;
+  distribua e contra-gire o pescoço.
+- **Passada proporcional à perna.** A `walk` do wendigo_a3 tinha passada de 7 px num bicho de 64 px
+  de altura: o mob desliza. A passada por ciclo tem que ser da ordem do comprimento da perna, e mob
+  rápido precisa de marcha de corrida.
+- **Ataque de corpo inteiro.** Patada com as pernas paradas foi rejeitada pelo usuário no kit; o
+  peso vai para uma perna e o pé planta.
+
+## Flutuante com brilho (sky_bell, 2026-11-25)
+- **Sino de cubos não é pirâmide:** camadas de 0,5 px com raio de elipse (múltiplos de 0,25) e o quadrado girado 45° 0,25 px mais baixo (não briga com o topo) dão cúpula redonda; camadas de 1,5 px viram pirâmide escalonada.
+- **Card no jogo = uma face só (2026-11-27):** o UV de caixa gera frente e verso no mesmo plano e a passada base do GeckoLib desenha sem culling, então as duas brigavam. O `GeoRpgMobRenderer.renderCube` descarta a face sul/oeste/baixo de todo cubo de espessura zero na passada base; a de brilho (com culling) mantém as duas. Não "conserte" card com caixa de 0,01 px: isso volta a ter duas faces quase coplanares.
+- **Halo não pode atravessar a malha (sky_bell, 2026-11-27, visto em vídeo):** o sprite é um plano testado contra a profundidade; dentro da cúpula ele acendia só as camadas atrás do plano, e o corte seguia o contorno das camadas e piscava a cada balanço ("camadas disputando"). Halo largo: `toward_camera` maior que a distância do centro dele até a borda da malha que cobre. Só um halo pequeno pode ficar atrás de uma peça inteira (pétala), nunca fatiando uma superfície de lado.
+- **Cards viram pétala só com alpha lanceolado** (largura = f(posição), contorno exato). `ragged` num card pica o contorno em ruído; pétala de caixa fina parece telha.
+- **Prévia não mostra brilho.** A forja desenha só a textura iluminada; para julgar mob emissivo, renderize o glowmask por cima (`render(..., flat=True)`, ver o script de prévia emissiva do sky_bell) em fundo escuro. Pintar o bicho todo como emissivo some o contraste do núcleo: deixe a cúpula mais escura que o ponto focal.
+- **Brilho de verdade = `m.halo()`** (luz aditiva desenhada pelo jogo, `HaloLayer`), não cor viva na textura. O usuário quer luz, não tinta clara.
+- **Fios soltos:** muitos segmentos finos (0,5 px) com dobra em S no repouso (rotação alternada por segmento, ajustada depois de `taper_chain`), onda viajante em cada cadeia e `follow_through` com driver = −rotação do corpo.
+- **Loop não pode ter giro contínuo:** o fechamento do loop zera o último quadro; use oscilação (seno) para satélites em órbita e giro de ida e volta nos ataques (um giro de 360° terminaria desfazendo na troca de animação).
+- **Fio que toca o chão no repouso:** tire um segmento em vez de deixar afundar em `idle`/`hurt` (o QA acusa pé abaixo do chão).
+- **Voo é recurso do motor, não da arte (aprendido no sky_bell):** mob que "flutua/voa" na ficha precisa de `model.flight` no JSON (sem gravidade, navegação aérea, altura de pairo, investida mirada no alvo). Antes de fechar a ficha de um flutuante, diga ao usuário que o motor só voa se `flight` estiver ligado, e peça para ele decidir; pairo só visual com mob de chão foi lido como bug.
+- **Sprite aditivo:** degradê no RGB (preto fora) e intensidade na cor; contar com o alfa da textura num `RenderType.eyes` gerou um quadrado branco em volta do mob.
+
+## Gárgula de Torre (tower_gargoyle, 2026-11-27)
+- **Meio pixel não é só resolução, é espessura.** A v1 usou k=2 mas desenhou com caixas de 3 a 5 px e saiu um blocão ao lado de Wendigo e escorpião. O nível deles vem de membros de 1,5 a 3 px, muitas peças pequenas (200+ cubos), dedos e garras individuais e volumes que afinam. Antes de modelar, compare a espessura dos membros com a do Wendigo, não só a contagem de cubos.
+- **"Largo" não é "porco", "comprido" não é "jacaré".** Crânio largo e curto sem disco de focinho: ponte do nariz em cunha, narinas em fenda nas laterais, sobrancelha pesada inclinada para dentro, maçãs que abrem para fora, lábio arreganhado com presas finas e queixo à frente do focinho. Os olhos têm que ficar acima do focinho, senão o focinho os esconde de frente.
+- **Garra é um gancho, não a ponta pintada de escuro.** Cadeia fina de 2 a 3 segmentos que continua o dedo (`taper_chain` com `bend`), marfim com a base fuliginosa. Dedo do pé deitado: a curva para baixo atravessa o chão no repouso (o QA acusa), então eleve o eixo do dedo e meça.
+- **Asa de morcego de pedra:** autore no plano horizontal do layout (úmero, antebraço, dedos como `taper_chain` em XZ) e a membrana como UMA carta por osso com alpha por polígono (ponto no polígono vetorizado nas coordenadas locais X, Z) mais distância às varas para as nervuras. Dobrar é rotação de repouso: o osso do braço sobe e o do punho gira a mão para baixo. O tronco inclinado inclina junto o plano da asa: compense o X do osso da asa (o plano só fica horizontal depois de somar a inclinação do peito) e confira as pontas com `FK`.
+- **Tronco inclinado escurece a face da frente** (a normal aponta para baixo e a luz da entidade fica no piso de 0,4): peça de frente que precisa ler (brasão) pendure na vertical com `m.hang` ou pinte mais clara.
+- **IK de pé e mão preso ao chão** (`leg_ik` com alvo zero) mantém pés e mãos plantados com a pelve se mexendo; peso `w(t)` solta no ar. Em transições (despertar, volta ao poleiro) o IK pode virar para o lado errado partindo das chaves zeradas: guarde as juntas que o IK achou na pose de estátua (`a.baked()`) e use-as como chaves nas pontas.
+- **Rabo e pelve baixa:** rabo que cai perto do chão afunda quando a pelve agacha; deixe o repouso levantar a ponta (direção horizontal e curva para cima) e confira a altura mínima do rabo em cada animação.
+- **Poleiro dormente é Java:** `model.dormant` (despertar por proximidade ou dano, volta ao poleiro). A lógica roda em `tick()` e não em `customServerAiStep`, e `isImmobile()` desliga os objetivos; a pose `perch` tem nome fixo no cliente.
+
+## Gárgula de Torre: refação do comportamento (2026-11-27)
+- **Voador vanilla é lento demais para lutar.** No ar o `FlyingMoveControl` acelera 0,02 × `flying_speed` por tick: com 0,3 o mob
+  faz ~1,3 bloco/s e o jogador só andando (4,3) nunca é alcançado. Voador que luta usa `flight.cruise_speed` (blocos/s, `FlyerMoveControl`).
+- **Sem IA, o vanilla zera `xxa`/`zza` mas não `yya`.** Um voador que vira estátua com o último comando vertical "subir" sobe para sempre
+  na pose parada. O `GeoRpgMob.aiStep` zera os três; quem escrever outro controle não deve deixar comando preso.
+- **Voadora não luta como mob de chão.** Ir até o alvo e parar vira "inalvejável andando de lado". Use o `FlyerCombatGoal` (circular,
+  investir mirando onde o alvo vai estar, recuar) e `track: true` nos golpes; garra rápida (armação ~5 ticks) e knockback baixo, senão o
+  empurrão joga o alvo para fora do alcance e a luta para.
+- **`max_range` tem que caber no golpe.** O golpe alcança `reach` + 0,83 entre as bordas das hitboxes; armar de mais longe é errar no ar
+  (o `qa.txt` avisa em `reach ...`).
+- **Sinais das pernas (medido com `FK`):** neste rig, coxa com X positivo leva a perna para a FRENTE e pé com X positivo levanta os dedos.
+  A camada de voo antiga (coxa +22, pé +14) deixava a gárgula "em pé no ar". Pendurada: coxa -50, canela +25, pé -20 (garras a ~45°; com pé -70 elas desciam 12 px abaixo dos pés). Meça com `FK`
+  antes de chutar sinal.
+- **Acelerar uma animação já autorada:** `Retimed(a, escala)` escala os tempos das chaves; camadas procedurais (`fly_layer`,
+  `tail_follow`) vão na animação real com a duração de jogo.
+- **Voador encostado no chão se arrasta.** No chão o vanilla troca o atrito do ar (0,91) pelo do bloco (0,6 × 0,91 na
+  pedra): o `FlyerMoveControl` compensa com o atrito real do bloco e, com destino, sobe pelo menos 0,18 bloco/tick até sair
+  do chão; o fim do despertar dá um impulso de decolagem. Voador não leva dano de queda (`causeFallDamage`).
+- **Vigia no alto:** `dormant.wake_range` é horizontal e `wake_height` é a tolerância vertical. Ao aumentar a percepção,
+  aumente junto `follow_range` (o vanilla larga o alvo além dele, em 3D) e `leash_range`, senão ela acorda e desiste.

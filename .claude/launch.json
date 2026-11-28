@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "olho-regiao",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "worldgen/out/terreno/regiao"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "mesa",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "mesa",
+        "serve",
+        "--porta",
+        "8766"
+      ],
+      "cwd": "worldgen",
+      "port": 8766
+    }
+  ]
+}

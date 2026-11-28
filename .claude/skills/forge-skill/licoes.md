@@ -1,0 +1,116 @@
+# Lições da forja de skills
+
+Leia antes da fase 3. Acrescente no fim de cada skill o que aprendeu **e que serve a outras skills** (uma linha ou
+duas, com o porquê). Não registre aqui o que já está no `art/forge/fx/README.md` ou no `art/forge/sound/README.md`.
+
+## Referências de qualidade
+
+**Ainda não escolhidas pelo usuário.** Para mobs e blocos foi ele quem nomeou o piso; aqui também. Quando ele
+aprovar uma skill no jogo como "o nível mínimo", registre-a aqui; não escolha por conta própria. Situação do
+piloto (2026-11-27):
+- **Furacão** (`tornado.py`, `tornado_march.py`): visual e destroços aprovados no jogo ("ficou muito bom"); o puxão
+  precisou de ajuste (ver abaixo).
+- **Ira de Thor** (`thor_wrath.py`): funciona no jogo; três ajustes visuais depois do primeiro olhar e um depois do
+  segundo; aguarda o veredito final.
+- **Lamaçal** (`mud_pool.py`): aguarda teste no jogo; o som de lama ainda espera o estilo escolhido.
+
+## Exemplos por tipo de skill
+- **Zona parada no chão, controle sem dano, status no corpo, reação:** `mud_pool.py` (decalque que segue o relevo,
+  passos de quem anda dentro, laço de som, `status_fx()`, `reactions()`).
+- **Zona que anda, puxão e ergue, malha, destroços:** `tornado.py` (errante no ponto mirado) e `tornado_march.py`
+  (sai do conjurador e avança em linha; reaproveita visual e números do `tornado.py` por import).
+- **Conjuração longa, telegrafia, chegada com impacto, muitos acertos:** `thor_wrath.py` (círculo mágico, conjurador
+  que acende, raio, luz, tela, tremor, fogo onde o raio toca).
+- **Projétil rápido, golpe barato:** `water_jet.py` (efeito de voo preso ao projétil com fita e gotas no caminho,
+  acerto virado pelo ricochete, mancha no chão).
+- **Esqueleto mínimo** (telegrafia + zona + dano por tick): `v2_test_zone.py`.
+
+## Leitura e tempo
+- **A linha do tempo começa na conjuração.** O alvo é fixado ali, então a telegrafia mostra a área exata. A
+  telegrafia é uma zona (some na interrupção); efeito pontual não tem como parar, por isso o brilho do conjurador
+  usa sustentação + `FxReleasePayload` (solto no fim, parado na interrupção).
+- **Laço de zona = só o trecho estável.** A zona vive um ou dois ticks além da fase no cliente; se o `sustain`
+  incluir o crescimento, ele volta a tocar (o círculo da Ira de Thor "aparecia, sumia e reaparecia"). Crescimento
+  fora do laço, `sustain` só na parte que se repete.
+- **Dano e visual no mesmo tick** (o QA cobra). O momento-assinatura também: o golpe forte da chegada é o tick do
+  raio grosso, do clarão e do tremor.
+
+## Desenho (o que quebra no jogo e a prévia não mostra)
+- **Nunca usar o `energySwirl` do jogo para soma com textura:** ele escreve profundidade até onde a textura é
+  preta; um quadrado de luz perto da câmera escondia tudo atrás (o círculo no chão sumia). Toda soma com textura usa
+  o tipo próprio (`FxRenderTypes.meshAdditive`). Textura somada: preta onde é transparente.
+- **Luz grande atravessa o chão como retângulo** se testar profundidade: use `depth=False` no clarão e nas luzes
+  grandes (efeito colateral aceito: atravessam morro e parede).
+- **Ordem na lista importa:** raio antes das camadas que usam `strikes()`/`anchor="strikes"`. Nuvem que esconde a
+  raiz do raio: malha com `depth=True` (o motor fecha translúcidos antes das somas).
+- **Luz presa ao conjurador não aparece em primeira pessoa** (como o corpo do próprio jogador); em terceira pessoa e
+  para os outros, sim. Não conte com ela para o próprio jogador ler a conjuração: use chão, mão ou som.
+- **Lama, poeira, nuvem são translúcidas com a luz do mundo** (de noite escurecem); só o que é energia (raio, fogo,
+  faísca, chão aceso) é somado. Brilho molhado é passe translúcido rolando, não aditivo.
+- **Malha translúcida sem escrever profundidade** (padrão) deixa ver a poeira de dentro do funil.
+- **Shaders:** o passo 8 ainda espera o teste (Complementary e um leve). Até lá, cada skill nova herda os mesmos
+  riscos da tabela do passo 8 na especificação; a chave `/osfx particulas translucida` é o desvio para partícula
+  somada que some.
+
+## Jogo
+- **Erguer mob precisa vencer a gravidade:** ela tira ~0,08 por tick; um `pull` que toca a cada N ticks precisa de
+  `lift` > 0,08 × N em toda a parte de dentro, não só no eixo (onde o giro não deixa ninguém ficar). `lift_height`
+  faz quem sobe flutuar numa altura em vez de sair pelo topo. No ar não há atrito: giro e `max_speed` menores, senão
+  o giro cospe o mob para fora.
+- **Puxão e dano até a altura de quem é erguido** (`height` do cilindro); quem passa disso cai.
+- **Muitos acertos por segundo** = tipo de dano com `bypasses_cooldown` (`oldstories:storm`, `vortex`) e
+  `hit_interval` por alvo. O `spell` comum respeita a janela de 10 ticks.
+- **Zona que avança** precisa de `blocked` no `move_zone` (`end` para "se desfaz na parede"; o errante vira).
+
+## Som
+- O agente mede, o usuário ouve. Sempre entregue o `.mp4` da prévia com som e registre o veredito na ficha e nas
+  lições de ouvido do README da forja de som.
+- Elétrico irrita fácil (o usuário reprovou "parece mosca"): sem tom periódico no médio, agudos contidos, silêncio
+  entre as rajadas. Lama é viscosa: bolhas raras, lentas e graves, nada de "plim". O vento é a referência de acerto.
+- Laço: sorteio por evento só por `scatter`/`per_event` (senão a emenda estala). Impacto se mede pelo máximo
+  momentâneo; ficar 0,2 LUFS fora da faixa é aviso aceitável, não motivo de refazer.
+
+## Prévia (o que ela não julga)
+Brilho somado real, bloom, shaders, tremor (aparece só como deslocamento do quadro), luz do mundo, colisão com
+relevo de verdade. O aviso de clarão mede a média do quadro inteiro: piscar local de raio quase não mexe nela, e só
+a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, com "reduzir clarões".
+
+## Por skill
+
+- **Tremor** (migração, 2026-11-27): o que precisa ficar no chão enquanto a zona anda vai como **efeito pontual**
+  (`"type": "fx"`), não como visual da zona (que arrasta tudo junto); a zona leva só o que acompanha a crista. A forma
+  `line` reparte as partículas do tick por igual (os mesmos pontos todo tick): taxa fracionária subindo faz a linha se
+  encher. "Bloco genérico" incomodou o usuário: chão que se mexe tem que ser o modelo do próprio bloco
+  (`ground_wave`).
+- **Queda da gárgula** (2026-11-27): o impacto ainda usava o `shockwave` antigo (blocos falsos do servidor) e a terra
+  saía com outra textura que a do Tremor. Virou `ground_wave` com `"mode": "ring"` (`gargoyle_slam`), e o código
+  antigo (`Tremors`, o lamaçal `MudPools`, todo o `BlockDisplays`, efeito `tremor` V1) foi apagado. Chão levantando,
+  de skill ou de mob: sempre `ground_wave`; coisa no chão: `decal`. Nunca entidade `BlockDisplay`.
+
+- **Jato d'Água** (migração, 2026-11-27): projétil a 1,8 bloco/tick não se lê por partícula na cabeça; quem lê é a
+  **fita** (`ribbon`) e as partículas com `along_path` (sem buracos no caminho). Visual de projétil vai no evento
+  (`"fx"` do `projectile`), não em fase. Decalque pequeno (< 1 bloco) com `subdiv` 2 sai em forma de estrela na
+  prévia: use 4. Efeito pontual só vira no plano: para "espirrar para cima" num acerto no chão, some uma camada
+  `dir="up"` (a coroa) ao leque virado pelo ricochete.
+  Projétil saindo do olho estraga a leitura em primeira pessoa (borrão na cara, fita de ponta): use `muzzle` (sai da
+  mão e mira no ponto da mira). Velocidade acima de ~1,2 bloco/tick fica difícil de acompanhar com o olho.
+
+- **Projétil Arcano** (migração, 2026-11-27): "fio tremido" sem camada nova = textura de zigue-zague (ciclo inteiro
+  na altura) numa `ribbon` aditiva rolando. Sprite/textura aditivos: preto onde é transparente, e o decalque aditivo
+  não leva `rim` no passe. Receita de som com FM de cristal passou de 12% de energia acima de 12 kHz: `lowpass` em 8 kHz
+  na saída resolve. Laço de seno: frequências arredondadas a ciclos inteiros por laço.
+- **Skill básica e muito usada (Projétil Arcano, 2026-11-27):** o usuário reprovou o primeiro desenho por chamativo
+  demais (luz grande presa ao tiro enche a tela perto da câmera; som alto). Para jab: sem `light` no voo, clarão curto,
+  sons a ~0,4–0,5 de volume. E todo projétil leva `range` explícito (nível 1 = 6 blocos), nunca o padrão de 40 ticks.
+
+- **Explosão Arcana** (migração, 2026-11-27): **o decalque só escala a máscara, não a textura** (`map: local` fixa a
+  textura no raio da instância). Anel que abre/fecha = borda da máscara: `rim` com largura em blocos + passe de textura
+  lisa branca com cor preta e `rim: "tint"` (só a borda acende) + um passe baixo de lavagem para o disco. Segundo golpe
+  no mesmo alvo: `spell` comum só acerta de novo depois da janela de 10 ticks (eco no tick 12). O QA exige um evento
+  `fx` no tick de cada dano: golpe em momento diferente = efeito pontual próprio, não camada tardia do mesmo.
+
+- **Barreira Arcana** (migração, 2026-11-27): efeito que fica **segundos no jogador** (escudo, aura) precisa de som
+  quase subliminar: receita grave sem tinido (`arcane` kind `hum`), volume ~0,12, nada de sino; o arcano acumulado de
+  várias skills fica agudo, então baixe também o `brightness` dos sons curtos. A forma segue o **corpo** (esfera
+  esticada: raio ~0,6, altura ~2,0), não uma bolha: bolha larga deixa o mob "entrar" nela e tapa a câmera em primeira
+  pessoa; alfa baixo e `fade` macio no topo (a câmera fica dentro, no alto).

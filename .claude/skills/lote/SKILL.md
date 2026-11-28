@@ -1,0 +1,138 @@
+---
+name: lote
+description: Constrói um lote da mesa do Old Stories sob medida para o lugar (E4b, docs/MESA_LOTE.md) — lê a ficha do lugar, conduz a entrevista, propõe a implantação tracejada na página, escreve cada construção para o chão real (o.lugar), mostra a folha do lote para aprovação no olho e só então leva ao jogo. Use quando o usuário digitar /lote ou pedir "constrói o lote <id>", "faz o lote", "implanta o lote" ou falar de um lote rabiscado na mesa. Não serve para pôr uma construção pronta (ferramenta C da mesa) nem para criar blocos (/forja-item) ou mobs (/forge).
+---
+
+# /lote — do rabisco ao lugar aprovado
+
+O usuário rabiscou na mesa uma área `classe: lote` (tecla `O`) e escreveu o **programa** (o que quer nela).
+Tudo o que ele rabiscou dentro é **dica**, não ordem. Você lê o lugar, entrevista, implanta, desenha cada obra
+para aquele chão e só leva ao jogo o que ele aprovou no olho. **Primeiro o relevo, depois a casa**: a obra nasce do
+chão, nunca o chão moldado para a obra.
+
+Plano técnico: `docs/MESA_LOTE.md` (o "como ficou" está na seção 7). Formato: `docs/MESA_FORMATO.md`. Kit e
+método das obras: `docs/MESA_OBRA.md`, `docs/MESA_INSPETOR.md`. Comandos rodam de `worldgen/`.
+
+Regras do projeto que valem o tempo todo:
+- **Não rode Gradle** e **não faça commit** sem pedido.
+- Nenhuma casa sem função: toda construção tem ocupante (ou `solitaria: true`) e assinatura.
+- As referências do E2 (`construcoes/ferraria.py`, `taverna.py`, `sitio_fazendeiro.py`, `casa_palafita.py`) são
+  **piso, não molde**: cada obra do lote tem silhueta própria. Pergunte sempre "isso já existe em outra obra?".
+- Silhueta (memória do usuário): telhado-escultura, planta que não é caixa, contorno nas bordas, encaixe no relevo.
+- Wynncraft é a referência de qualidade; o usuário julga de longe e de perto.
+
+## As etapas e as paradas
+
+A etapa do lote fica na marca (`etapa`): `rabisco → entrevista → implantacao → desenho → aprovado → no_jogo`.
+Mude com `python -m mesa lote <id> etapa <e>`. **Três paradas** esperam o usuário: a ficha da entrevista, a
+implantação na página e a folha do lote. A quarta (o jogo) é dele.
+
+### 1. Ler o lugar (sem parar)
+
+```
+python -m mesa lote                 # os lotes
+python -m mesa lote <id>            # programa, partes, lugar, construções
+python -m mesa lote <id> ficha      # out/lotes/<id>/ficha.md, ficha.json, iso.png, cima.png
+```
+
+Leia o `ficha.md` inteiro e olhe as duas imagens (Read). O `ficha.json` tem `alturas.linhas` (o y de cada
+coluna) para quando precisar de um número exato. Sem o lugar guardado, a ficha monta o terreno (~3 min); se o
+terreno mudou desde o último `mesa terreno`/`construir`, avise.
+
+Anote para você: os patamares (onde assentar sem corte grande), a queda geral, a água (e de que lado), as
+árvores que valem a pena manter, por onde a estrada chega, de onde o lote é visto (a fachada que importa), as
+dicas do usuário.
+
+### 2. Entrevista — PARADA 1
+
+Etapa `entrevista`. Confira o programa **contra o lugar** antes de perguntar o resto: "a área é pequena para
+ferraria e celeiro: cabe um ferreiro de aldeia, ou aumenta?", "o patamar bom fica longe da estrada: a casa vai lá
+em cima e a trilha sobe, ou fica perto da estrada no barranco?". Depois: quem mora (ofício, família), a economia,
+a assinatura (o que se vê da estrada), a relação com o rio e a estrada, o que é singular. Poucas perguntas de
+cada vez, com a sua proposta já escrita para ele só corrigir.
+
+Saída, depois do "ok" dele:
+- `vitrines/<v>/lugares/<lugar>.yaml`: `tipo` (sitio, vila...), `estado: ficha`, `lote: marca:<id>`,
+  `posicao` (centro do lote), `ficha` (economia, assinatura, diferenca, quest);
+- `construcoes/<id>.yaml` por construção: `lugar: lugar:<lugar>`, `funcao`, `gerador: arquivo`,
+  `estado: ficha`, `assinatura`, `singular` (sem `posicao` ainda);
+- `ocupantes/<id>.yaml` para quem mora e trabalha.
+`python -m mesa validar` tem de passar.
+
+### 3. Implantação — PARADA 2
+
+Escreva `out/lotes/<id>/implantacao.yaml` (o formato está no topo de `mesa/lote/implantacao.py`): uma posição
+por construção (origem, rotação, `caixa` aproximada da planta), caminhos, cercas, áreas (plantação, pasto, praça)
+e alfinetes, **cada item com o `por_que`** (o patamar, a vista, a água, a estrada). As coordenadas são suas, não
+as do rabisco: mova, gire e redesenhe para ficar bonito e assentar no chão.
+
+```
+python -m mesa lote <id> implantar          # propostas tracejadas da IA na página; etapa implantacao
+```
+
+Peça ao usuário para olhar na mesa (`python -m mesa serve`, http://127.0.0.1:8766): ele aceita (o botão
+"aceitar a implantação" no painel do lote aceita tudo), arrasta, gira ou descarta. Pedidos de mudança: reescreva
+o yaml e implante de novo (as propostas não aceitas são trocadas). Quando ele aceitar:
+
+```
+python -m mesa lote <id> posicoes           # as posições aceitas vão para os construcoes/<id>.yaml
+python -m mesa lote <id> etapa desenho
+```
+
+### 4. Desenho (sem parar, obra por obra)
+
+Cada construção importante é `construcoes/<id>.py` escrita **para aquele chão** — o modelo:
+
+```python
+from mesa.obra.encaixe import escada_de_terreno, fundacao, patamar, estacas
+from mesa.obra.kit import Obra, S, mistura, papel
+from mesa.obra.lugar import no_lugar
+
+def construir() -> Obra:
+    o = Obra("casa_do_fazendeiro")
+    L = no_lugar(o)                  # o chão real: posição e rotação do yaml, chão do lugar guardado
+    L.assentar(0, 11, 0, 8, como="p75")   # o y=0 (piso) sai do chão de verdade (mediana, min, max, p25, p75)
+    L.vestir(o, -12, 24, -12, 20)    # o chão em volta vira o.chao/o.terreno (folha e inspetor veem o lugar)
+    ...                              # o.g(x, z) é o chão do lugar; L.molhado / L.agua / L.arvores() / L.vizinhos
+```
+
+- Não há `terreno_de_teste` nem assento: o relevo em volta não é mexido. O que a obra muda (patamar, arrimo,
+  corte, estacas, escada de barranco) é dela e vai junto.
+- Use o kit, os cômodos reservados (`o.comodo`, `with o.em`), as referências do E2 e o método de autocrítica do
+  E2 (`docs/MESA_OBRA.md`): silhueta, módulos, interior, desgaste, revisão.
+- `python -m mesa obra <id>` faz a folha da obra no chão real e roda o inspetor; resolva o que ele acusa (ou
+  aceite com motivo). Ajuste `estado` no yaml conforme avança.
+
+### 5. A folha do lote — PARADA 3
+
+```
+python -m mesa lote <id> folha              # out/lotes/<id>/folha.png (~2 min); --sem-passeio é mais rápido
+```
+
+Antes e depois lado a lado, as 4 isométricas, de cima, os cortes de cada obra e o passeio de perto. Olhe você
+primeiro (Read) e faça uma autocrítica antes de mostrar: casa flutuando, degrau seco, trilha que não chega à
+porta, obras parecidas entre si, a assinatura que não aparece da estrada. Mostre ao usuário com o que mudou e o
+que você ainda acha fraco. Ele dá a nota e pede ajustes: refaça **só o que foi pedido** e gere a folha de novo.
+
+Aprovado no olho: `python -m mesa lote <id> etapa aprovado` e as construções `estado: aprovada`.
+
+### 6. Ao jogo
+
+```
+python -m mesa construir                    # só os lotes aprovado/no_jogo entram; o resto do lote fica de fora
+python -m mesa instalar --esperar           # se o servidor estava ligado
+```
+
+Diga ao usuário onde ir (o `/tp` do centro do lote está na ficha) e o que olhar de longe e de perto. Aprovado
+no jogo, ele (ou você, a pedido) passa o lote a `no_jogo`.
+
+Se o terreno mudar depois (rio novo, nivelar em volta), rode a folha de novo: a obra relê o chão; o que deixou de
+casar (o inspetor acusa, a fundação exposta aparece) você refaz.
+
+## Armadilhas já vistas
+
+- O rabisco é dica: plantação irregular desenhada pelo usuário vira a área proposta **sua**, já assentada no
+  patamar certo; não copie o contorno.
+- Sem `posicao` no yaml a obra não roda (`no_lugar` reclama): aceite a implantação e rode `posicoes`.
+- A página só mostra a planta de verdade quando a obra tem `.py` e posição; antes disso, a `caixa` da proposta.
+- O lugar guardado é o do último `mesa terreno`/`construir`. A ficha diz a data; terreno mudou, refaça.

@@ -276,7 +276,8 @@ de fora ou da porta. É ele que diz ao jogador "aqui mora um ferreiro" antes de 
 **Placa de ferreiro ✔ e Mesa de molde ✔** (`smith_sign`, `mold_table`): já existem.
 
 #### Braseiro de forja ✔ · `forge_hearth` · `connected` · P1
-- **Feito em 2026-11-28** como peça com forma (leito que emenda), no lugar do cubo desta ficha: ver
+- **Feito em 2026-11-28** como peça com forma (leito que emenda, depois a "Cratera" com estados), no lugar do cubo
+  desta ficha: ver
   `art/forge/fichas/item_forge_hearth.md`.
 - **Para quê:** o coração da ferraria; a construção monta a forja de alvenaria em volta dele.
 - **Forma:** topo de carvão em brasa (laranja a amarelo no centro, cinza nas bordas); lados de tijolo

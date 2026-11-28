@@ -31,7 +31,11 @@ ao (oclusão de ambiente, padrão False), particle (textura de partícula, ex. "
 animate = dict(frames=4, frametime=15, interpolate=True) (textura animada: model() lê a fase em m.phase, de 0 a 1,
 e só a pintura muda), particles = lista de partículas que a peça solta (connected; ParticleConnectedBlock),
 variants e weights (shape e connected: desenhos alternativos sorteados por posição), seat e seat_height (connected e shape:
-sentar com a mão vazia), backdrop (fundo do cartão: "wall" ou "floor"), outline ("bounds": colisão e contorno de
+sentar com a mão vazia),
+states = dict(prop=[valores]) (connected: propriedades de estado além de facing e part; o model() lê m.state, um dict),
+state_default = dict (o estado do item, do cartão e de quem é posto no mundo), state_fix = fn(estado) -> estado
+(combinação que não existe aponta para outra, que existe), state_meta = fn(estado) -> dict que troca campos do META
+naquele estado (animate, particles, light), backdrop (fundo do cartão: "wall" ou "floor"), outline ("bounds": colisão e contorno de
 seleção = UMA caixa em volta da peça; o padrão é uma caixa por parte, que num barril desenha cada aduela).
 
 Biblioteca de partes: forge.block.parts (tábua, suporte, corrente, gaiola, tora, balaústre...). Pele de bloco
@@ -47,6 +51,7 @@ baixa, e a conexão montada (sozinha, ponta, meio).
 """
 from __future__ import annotations
 
+import itertools
 import math
 
 import numpy as np
@@ -99,6 +104,50 @@ def keys(meta):
     if nv > 1 and kind != "connected":
         raise SystemExit(f"{meta.get('name')}: variants só em shape e connected (não em {kind})")
     return [(p if nv == 1 else f"{p}_v{v}", p, v) for p in parts_of(meta) for v in range(nv)]
+
+
+def state_id(state):
+    """Sufixo do modelo e chave no JSON: os valores na ordem das propriedades."""
+    return "_".join(str(v) for v in state.values())
+
+
+def combos(meta):
+    """[(estado pedido, estado desenhado)] de todas as combinações de META["states"], na ordem declarada."""
+    props = meta.get("states")
+    if not props:
+        return []
+    if meta["kind"] != "connected" or meta.get("corner"):
+        raise SystemExit(f"{meta.get('name')}: states só em connected sem corner")
+    fix = meta.get("state_fix", lambda s: s)
+    out = []
+    for values in itertools.product(*props.values()):
+        asked = dict(zip(props, values))
+        out.append((asked, dict(fix(dict(asked)))))
+    return out
+
+
+def drawn_states(meta):
+    """Os estados que têm desenho próprio, o padrão primeiro."""
+    if not meta.get("states"):
+        return [{}]
+    default = dict(meta["state_default"])
+    out = [default]
+    for _, s in combos(meta):
+        if s not in out:
+            out.append(s)
+    return out
+
+
+def state_key(meta, key, state):
+    """Chave do modelo de `key` num estado: o padrão fica sem sufixo."""
+    if not state or state == meta["state_default"]:
+        return key
+    return f"{key}_{state_id(state)}"
+
+
+def meta_for(meta, state):
+    fn = meta.get("state_meta")
+    return {**meta, **fn(dict(state))} if fn and state else meta
 
 
 def parts_of(meta):
@@ -436,18 +485,20 @@ def build(name, mod):
     if len(weights) != nv:
         raise SystemExit(f"{name}: weights {weights} precisa de {nv} pesos")
     models, errors, warnings = {}, [], []
-    for key, sel, v in ks:
+    for (key, sel, v), state in [(kk, st) for st in drawn_states(meta) for kk in ks]:
+        key = state_key(meta, key, state)
         mn = model_name(name, key)
-        def draw(phase, mn=mn, sel=sel, v=v):
+        def draw(phase, mn=mn, sel=sel, v=v, state=state):
             m = _new_model(mn, k, int(meta.get("texture", 64)))
             m.phase = phase                          # só importa com META["animate"]
+            m.state = dict(state)                    # só importa com META["states"]
             if kind == "shape" or (kind == "connected" and nv > 1):
                 mod.model(m, sel, v)
             else:
                 mod.model(m, sel)
             return m
 
-        info = _export(mn, draw, meta, kind, sel)
+        info = _export(mn, draw, meta_for(meta, state), kind, sel)
         if meta.get("outline") == "bounds" and info["boxes"]:
             b = np.array(info["boxes"])
             info["boxes"] = [[int(x) for x in np.r_[b[:, :3].min(0), b[:, 3:].max(0)]]]
@@ -470,6 +521,8 @@ def build(name, mod):
     n_el = sum(len(i["model"]["elements"]) for i in models.values())
     glowing = sum(1 for i in models.values() for el in i["model"]["elements"] if "neoforge_data" in el)
     stats = f"{len(models)} modelos, {n_el} elementos ({glowing} com brilho), k={k}"
+    if meta.get("states"):
+        stats += f", {len(drawn_states(meta))} estados desenhados"
     built = dict(models=models, keys=ks, shapes=shapes, weights=weights, errors=errors, warnings=warnings,
                  stats=stats, kind=kind, name=name)
     warnings += qa_views(name, meta, built)
@@ -505,6 +558,14 @@ def blockstate(name, meta, built):
         for p in PARTS["beam"]:
             variants[f"axis=x,part={p}"] = _var(model_name(name, p))
             variants[f"axis=z,part={p}"] = _var(model_name(name, p), 90)
+    elif kind == "connected" and meta.get("states"):
+        for facing in FACINGS:
+            for p in PARTS["connected"]:
+                for asked, drawn in combos(meta):
+                    lst = [_var(model_name(name, state_key(meta, key, drawn)), Y_OF[facing], built["weights"][v])
+                           for key, sel, v in built["keys"] if sel == p]
+                    extra = "".join(f",{a}={b}" for a, b in asked.items())
+                    variants[f"facing={facing},part={p}{extra}"] = lst if len(lst) > 1 else lst[0]
     elif kind == "connected":
         for facing in FACINGS:
             for p in PARTS["connected"]:
@@ -544,6 +605,12 @@ def definition_extra(meta, built):
         if kind != "connected" or meta.get("corner"):
             raise SystemExit(f"{meta.get('name')}: particles só em connected sem corner (o Java só tem esse)")
         out["particles"] = list(meta["particles"])
+    if meta.get("states"):
+        out["states"] = {k: list(v) for k, v in meta["states"].items()}
+        out["state_default"] = dict(meta["state_default"])
+        # por combinação pedida ("hot_full"): luz e partículas do estado que ela desenha
+        out["state_light"] = {state_id(a): int(meta_for(meta, d).get("light", 0)) for a, d in combos(meta)}
+        out["state_particles"] = {state_id(a): list(meta_for(meta, d).get("particles") or []) for a, d in combos(meta)}
     return out
 
 
@@ -690,6 +757,27 @@ def qa_views(name, meta, built):
     return out
 
 
+def state_rows(name, built, meta):
+    """Uma linha por estado desenhado: de perto e de cima, de frente a 6 blocos, de noite e a fileira montada."""
+    stone = backdrop("stone")
+    rows = []
+    first = built["keys"][0][0]
+    for state in drawn_states(meta):
+        info = built["models"][state_key(meta, first, state)]
+        label = ", ".join(f"{a}={b}" for a, b in state.items())
+        sc = _scene_for(info, "connected", "single", stone, span=1)
+        row = [ER.label(sc.render_scale(200, yaw=15, pitch=38, size=(240, 240), center=(8, 8, 8)), label)]
+        for dim, lbl in ((1.0, "6 blocos"), (0.3, "6 blocos, luz baixa")):
+            im = sc.render_scale(57, yaw=20, pitch=12, size=(120, 120), center=(8, 8, 8),
+                                 bg=S.SKY if dim == 1 else S.NIGHT, dim=dim)
+            row.append(ER.label(S.nearest(im, 2), lbl))
+        view = {**built, "models": {key: built["models"][state_key(meta, key, state)] for key, _, _ in built["keys"]}}
+        row.append(ER.label(assembled(name, view, "connected").render_fit(yaw=200, pitch=32, size=(420, 240)),
+                            "sozinha | fileira"))
+        rows.append(ER.hstack(row))
+    return rows
+
+
 def card(name, built, meta):
     kind = built["kind"]
     md = built["models"]
@@ -759,5 +847,7 @@ def card(name, built, meta):
                                             f"{lbl} (giro {y})") for y in (45, 135, 225, 315)]))
     if meta.get("motion"):
         rows += MO.card_rows(built)
+    if meta.get("states"):
+        rows += state_rows(name, built, meta)
     head = ER.label(Image.new("RGB", (720, 2), (250, 248, 252)), f"{meta.get('name', name)} — {built['stats']}")
     return ER.vstack([head] + rows)

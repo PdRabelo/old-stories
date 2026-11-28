@@ -1,50 +1,470 @@
 {
   "variants": {
-    "facing=north,part=single": [
+    "facing=north,part=single,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_empty"
+      }
+    ],
+    "facing=north,part=single,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_low"
+      }
+    ],
+    "facing=north,part=single,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_full"
+      }
+    ],
+    "facing=north,part=single,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=single,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_low"
+      }
+    ],
+    "facing=north,part=single,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_full"
+      }
+    ],
+    "facing=north,part=single,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=single,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_hot_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_hot_low"
+      }
+    ],
+    "facing=north,part=single,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_single_v0"
       },
       {
         "model": "oldstories:block/piece/forge_hearth_single_v1"
-      },
-      {
-        "model": "oldstories:block/piece/forge_hearth_single_v2"
       }
     ],
-    "facing=north,part=left": [
+    "facing=north,part=single,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=single,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_white_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_white_low"
+      }
+    ],
+    "facing=north,part=single,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_white_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_white_full"
+      }
+    ],
+    "facing=north,part=left,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_empty"
+      }
+    ],
+    "facing=north,part=left,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_low"
+      }
+    ],
+    "facing=north,part=left,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_full"
+      }
+    ],
+    "facing=north,part=left,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=left,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_low"
+      }
+    ],
+    "facing=north,part=left,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_full"
+      }
+    ],
+    "facing=north,part=left,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=left,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_hot_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_hot_low"
+      }
+    ],
+    "facing=north,part=left,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_left_v0"
       },
       {
         "model": "oldstories:block/piece/forge_hearth_left_v1"
-      },
-      {
-        "model": "oldstories:block/piece/forge_hearth_left_v2"
       }
     ],
-    "facing=north,part=middle": [
+    "facing=north,part=left,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=left,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_white_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_white_low"
+      }
+    ],
+    "facing=north,part=left,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_white_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_white_full"
+      }
+    ],
+    "facing=north,part=middle,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_empty"
+      }
+    ],
+    "facing=north,part=middle,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_low"
+      }
+    ],
+    "facing=north,part=middle,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_full"
+      }
+    ],
+    "facing=north,part=middle,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=middle,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_low"
+      }
+    ],
+    "facing=north,part=middle,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_full"
+      }
+    ],
+    "facing=north,part=middle,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=middle,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_hot_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_hot_low"
+      }
+    ],
+    "facing=north,part=middle,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_middle_v0"
       },
       {
         "model": "oldstories:block/piece/forge_hearth_middle_v1"
-      },
-      {
-        "model": "oldstories:block/piece/forge_hearth_middle_v2"
       }
     ],
-    "facing=north,part=right": [
+    "facing=north,part=middle,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=middle,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_white_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_white_low"
+      }
+    ],
+    "facing=north,part=middle,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_white_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_white_full"
+      }
+    ],
+    "facing=north,part=right,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_empty"
+      }
+    ],
+    "facing=north,part=right,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_low"
+      }
+    ],
+    "facing=north,part=right,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_full"
+      }
+    ],
+    "facing=north,part=right,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=right,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_low"
+      }
+    ],
+    "facing=north,part=right,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_full"
+      }
+    ],
+    "facing=north,part=right,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=right,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_hot_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_hot_low"
+      }
+    ],
+    "facing=north,part=right,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_right_v0"
       },
       {
         "model": "oldstories:block/piece/forge_hearth_right_v1"
-      },
-      {
-        "model": "oldstories:block/piece/forge_hearth_right_v2"
       }
     ],
-    "facing=south,part=single": [
+    "facing=north,part=right,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty"
+      }
+    ],
+    "facing=north,part=right,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_white_low"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_white_low"
+      }
+    ],
+    "facing=north,part=right,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_white_full"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_white_full"
+      }
+    ],
+    "facing=south,part=single,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_hot_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_hot_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_single_v0",
         "y": 180
@@ -52,13 +472,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_single_v1",
         "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 180
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_single_v2",
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
         "y": 180
       }
     ],
-    "facing=south,part=left": [
+    "facing=south,part=single,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_white_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_white_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=single,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_white_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_white_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_hot_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_hot_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_left_v0",
         "y": 180
@@ -66,13 +592,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_left_v1",
         "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 180
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_left_v2",
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
         "y": 180
       }
     ],
-    "facing=south,part=middle": [
+    "facing=south,part=left,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_white_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_white_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_white_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_white_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_hot_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_hot_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_middle_v0",
         "y": 180
@@ -80,13 +712,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_middle_v1",
         "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 180
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_middle_v2",
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
         "y": 180
       }
     ],
-    "facing=south,part=right": [
+    "facing=south,part=middle,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_white_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_white_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_white_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_white_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_full",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_hot_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_hot_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_right_v0",
         "y": 180
@@ -94,13 +832,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_right_v1",
         "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 180
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_right_v2",
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
         "y": 180
       }
     ],
-    "facing=west,part=single": [
+    "facing=south,part=right,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_white_low",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_white_low",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_white_full",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_white_full",
+        "y": 180
+      }
+    ],
+    "facing=west,part=single,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_hot_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_hot_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_single_v0",
         "y": 270
@@ -108,13 +952,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_single_v1",
         "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 270
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_single_v2",
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
         "y": 270
       }
     ],
-    "facing=west,part=left": [
+    "facing=west,part=single,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_white_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_white_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=single,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_white_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_white_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_hot_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_hot_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_left_v0",
         "y": 270
@@ -122,13 +1072,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_left_v1",
         "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 270
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_left_v2",
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
         "y": 270
       }
     ],
-    "facing=west,part=middle": [
+    "facing=west,part=left,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_white_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_white_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_white_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_white_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_hot_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_hot_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_middle_v0",
         "y": 270
@@ -136,13 +1192,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_middle_v1",
         "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 270
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_middle_v2",
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
         "y": 270
       }
     ],
-    "facing=west,part=right": [
+    "facing=west,part=middle,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_white_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_white_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_white_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_white_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_full",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_hot_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_hot_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_right_v0",
         "y": 270
@@ -150,13 +1312,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_right_v1",
         "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 270
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_right_v2",
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
         "y": 270
       }
     ],
-    "facing=east,part=single": [
+    "facing=west,part=right,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_white_low",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_white_low",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_white_full",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_white_full",
+        "y": 270
+      }
+    ],
+    "facing=east,part=single,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_off_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_off_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_hot_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_hot_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_single_v0",
         "y": 90
@@ -164,13 +1432,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_single_v1",
         "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_ember_empty",
+        "y": 90
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_single_v2",
+        "model": "oldstories:block/piece/forge_hearth_single_v1_ember_empty",
         "y": 90
       }
     ],
-    "facing=east,part=left": [
+    "facing=east,part=single,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_white_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_white_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=single,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0_white_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1_white_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_off_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_off_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_hot_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_hot_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_left_v0",
         "y": 90
@@ -178,13 +1552,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_left_v1",
         "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_ember_empty",
+        "y": 90
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_left_v2",
+        "model": "oldstories:block/piece/forge_hearth_left_v1_ember_empty",
         "y": 90
       }
     ],
-    "facing=east,part=middle": [
+    "facing=east,part=left,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_white_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_white_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0_white_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1_white_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_off_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_off_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_hot_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_hot_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_middle_v0",
         "y": 90
@@ -192,13 +1672,119 @@
       {
         "model": "oldstories:block/piece/forge_hearth_middle_v1",
         "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_ember_empty",
+        "y": 90
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_middle_v2",
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_ember_empty",
         "y": 90
       }
     ],
-    "facing=east,part=right": [
+    "facing=east,part=middle,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_white_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_white_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0_white_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1_white_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=off,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=off,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=off,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_off_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_off_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=ember,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=ember,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=ember,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_full",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=hot,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=hot,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_hot_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_hot_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=hot,coal=full": [
       {
         "model": "oldstories:block/piece/forge_hearth_right_v0",
         "y": 90
@@ -206,9 +1792,35 @@
       {
         "model": "oldstories:block/piece/forge_hearth_right_v1",
         "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=white,coal=empty": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_ember_empty",
+        "y": 90
       },
       {
-        "model": "oldstories:block/piece/forge_hearth_right_v2",
+        "model": "oldstories:block/piece/forge_hearth_right_v1_ember_empty",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=white,coal=low": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_white_low",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_white_low",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right,heat=white,coal=full": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0_white_full",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1_white_full",
         "y": 90
       }
     ]

@@ -186,6 +186,15 @@ sem isto tem colisão e contorno recortados a 0..16; limites no docstring de `bl
   (um bloco perto é chamado cerca de uma vez a cada 2 ou 3 s); `from`/`to` em px do bloco (0..16), simétricos, porque a
   zona não gira com a peça.
 
+**Peça com estados** (`connected` sem `corner`; exemplo `forge_hearth`: calor e carvão):
+- `states = dict(heat=[...], coal=[...])`, `state_default` (item, cartão e quem é posto no mundo), `state_fix(estado)`
+  (combinação que não existe aponta para outra) e `state_meta(estado)`, que troca `light`, `particles` e `animate`
+  naquele estado (cada textura tem o seu ritmo). O `model()` lê `m.state`.
+- Modelos: o estado padrão sai com o nome de sempre e os outros com sufixo (`_white_low`). Colisão e contorno são os do
+  padrão. O cartão ganha uma linha por estado. O olho da mesa completa o que faltar com o `state_default`.
+- No jogo, as propriedades são Java: hoje só existe `ForgeHearthBlock` (`heat`, `coal`); outra peça com estados pede
+  classe nova. O install grava `states`, `state_default`, `state_light` e `state_particles`.
+
 **Vocabulário:**
 - `parts.py` (cada parte com desenho ASCII no docstring): `board`, `plank_panel`, `deck`, `post`, `turned`, `log`,
   `ring` (octógono em qualquer eixo), `staves` (`axis=`, `segments=3|5`), `stave_segments`/`radius_at`, `hoop(axis=)`,

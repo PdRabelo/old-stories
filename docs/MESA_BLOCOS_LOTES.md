@@ -88,7 +88,7 @@ As fichas estão em `VITRINE_1_BLOCOS.md`; os **novos** ainda não têm ficha e 
 
 | Bloco | O que é | Prio |
 |---|---|---|
-| `forge_hearth` ✔ | braseiro aceso (luz 12). Pronto 2026-11-28 (instalado; falta compilar e testar no jogo): leito baixo que emenda, barra esquentando, pulso na textura, faíscas e fumaça | P1 |
+| `forge_hearth` ✔ | braseiro aceso (luz 12). Pronto 2026-11-28 (instalado; falta compilar e testar no jogo): leito baixo que emenda, com cratera, estados de calor (4) e carvão (3), labaredas, faíscas e fumaça | P1 |
 | `forge_bellows` ✔ | fole, o objeto assinatura. Instalado 2026-11-28, respira (partes móveis); falta compilar e testar no jogo | P1 |
 | `kingdom_anvil` ✔ | bigorna sobre toco cintado. Instalada 2026-11-28 (falta testar no jogo): chifre longo, cepo com raízes e dois aros, martelo encostado | P1 |
 | `quench_barrel` | barril de têmpera com lâmina na água | P2 |

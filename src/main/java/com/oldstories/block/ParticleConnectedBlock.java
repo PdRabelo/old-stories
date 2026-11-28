@@ -84,6 +84,11 @@ public class ParticleConnectedBlock extends ConnectedBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        emit(emitters, level, pos, random);
+    }
+
+    /** Uma chamada do animateTick de uma lista de emissores. */
+    static void emit(List<Emitter> emitters, Level level, BlockPos pos, RandomSource random) {
         for (Emitter e : emitters) {
             if (random.nextFloat() >= e.chance) {
                 continue;

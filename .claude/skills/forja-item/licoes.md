@@ -154,4 +154,9 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
 - **Ponto de coleta maior que o bloco:** `big=True` (ver o README). A união de caixas envolventes funde cristais
   inclinados num bloco maciço; por isso a forja usa cubinhos de 4 px. `build`/`install` de um id não pode apagar por
   `glob(f"{nome}_*")`: `veil_druse` levava junto `veil_druse_small` (agora casa o padrão `_s<n>_a<n>`).
-
+- **Fogo com estados (`forge_hearth`, "Cratera"):** o que faz uma coroa de carvão ler como cratera são as faces
+  viradas para o miolo acesas; pedra alta e fina lê como estaca preta. Labareda é `card` com alfa recortado por
+  coluna: poucas línguas largas e claras (muitas e escuras viram gravetos) e sem interpolar. Nível "pouco" precisa
+  passar do aro, senão some. A cratera só lê de cima: de frente, a 6 blocos, o que diz o estado é cor e labareda.
+- **Marcador em prévia:** objeto de mentira numa vista (a peça no ninho) precisa ter cara do que representa; um
+  bloco branco liso o usuário leu como defeito.

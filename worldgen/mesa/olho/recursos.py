@@ -56,6 +56,9 @@ class Recursos:
         self.movimento = _movimento(MOD_BLOCKS)          # peças com partes móveis (o fole)
         for e in reversed(self.extra):
             self.movimento.update(_movimento(e / "oldstories_blocks.json"))
+        self.padrao = _padrao(MOD_BLOCKS)                # estado de quem não diz tudo (o braseiro: calor e carvão)
+        for e in reversed(self.extra):
+            self.padrao.update(_padrao(e / "oldstories_blocks.json"))
 
     # ------------------------------------------------------------ arquivos
     def ler(self, caminho: str) -> bytes | None:
@@ -83,7 +86,7 @@ class Recursos:
         bs = self.json(f"assets/{ns}/blockstates/{path}.json")
         if bs is None:
             return ()
-        p = dict(props)
+        p = {**self.padrao.get(nome, {}), **dict(props)}
         out = []
         if "variants" in bs:
             escolhida = None
@@ -190,6 +193,13 @@ def _movimento(arquivo: Path) -> dict[str, dict]:
         return {}
     d = json.loads(arquivo.read_text(encoding="utf-8"))
     return {f"oldstories:{b['id']}": b["motion"] for b in d.get("blocks", []) if b.get("motion")}
+
+
+def _padrao(arquivo: Path) -> dict[str, dict]:
+    if not arquivo.exists():
+        return {}
+    d = json.loads(arquivo.read_text(encoding="utf-8"))
+    return {f"oldstories:{b['id']}": b["state_default"] for b in d.get("blocks", []) if b.get("state_default")}
 
 
 def _luz_mod(arquivo: Path) -> dict[str, int]:

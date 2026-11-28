@@ -1,0 +1,32 @@
+{
+  "name": "Gárgula: grito de chamada",
+  "radius": 28.0,
+  "length": 28,
+  "layers": [
+    {"type": "mesh", "name": "anel", "from": 0, "to": 18, "essential": true, "form": "ring",
+     "segments": 56, "rings": 2, "inner": 0.9, "radius": [[0, 0.02], [0.777778, 1.0], [1, 1.0]],
+     "offset": [0, 1.3, 0], "texture": "oldstories:gargoyle_ring", "repeat": [1, 1], "blend": "additive",
+     "color": "#ff8a3a", "alpha": [[0, 1], [0.7, 0.9], [1, 0]]},
+    {"type": "mesh", "name": "anel_quente", "from": 2, "to": 20, "form": "ring", "segments": 56,
+     "rings": 2, "inner": 0.94, "radius": [[0, 0.02], [0.777778, 0.96], [1, 0.98]],
+     "offset": [0, 1.35, 0], "texture": "oldstories:gargoyle_ring", "repeat": [1, 1], "blend": "additive",
+     "color": "#ffd9a0", "alpha": [[0, 1], [0.6, 0.8], [1, 0]]},
+    {"type": "particle", "name": "explosao", "from": 0, "to": 0, "burst": 110,
+     "sprite": "oldstories:fx_glow", "frames": "random", "blend": "additive",
+     "shape": {"kind": "sphere", "radius": 0.25}, "offset": [0, 1.3, 0], "life": [14, 24], "dir": "out",
+     "speed": [0.45, 1.1], "spread": 0.15, "drag": 0.06, "size": [[0, 0.2], [1, 0.04]], "size_var": 0.4,
+     "color": "#ff8a3a", "alpha": [[0, 1], [0.7, 0.8], [1, 0]]},
+    {"type": "particle", "name": "brasas", "from": 2, "to": 22, "rate": [[0, 6], [1, 0]],
+     "sprite": "oldstories:fx_glow", "frames": "random", "blend": "additive",
+     "shape": {"kind": "sphere", "radius": 0.5}, "offset": [0, 1.3, 0], "life": [16, 26], "dir": "up",
+     "speed": [0.04, 0.12], "spread": 0.5, "gravity": -0.004,
+     "turbulence": {"strength": 0.01, "scale": 1.2, "speed": 0.05}, "size": [[0, 0.1], [1, 0.02]],
+     "size_var": 0.4, "color": "#ff8a3a", "alpha": [[0, 1], [0.8, 0.8], [1, 0]]},
+    {"type": "light", "name": "clarao", "from": 0, "to": 16, "size": [[0, 3.0], [0.15, 11.0], [1, 4.0]],
+     "offset": [0, 1.3, 0], "color": "#ff8a3a", "alpha": [[0, 0.9], [0.2, 0.9], [1, 0]], "flicker": 0.15},
+    {"type": "screen", "name": "clarao_tela", "from": 0, "to": 8, "flash": true, "range": [6.0, 24.0],
+     "color": "#ff9a40", "alpha": [[0, 0.3], [1, 0]]},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 14,
+     "intensity": [[0, 1.6], [0.4, 0.8], [1, 0]], "range": [4.0, 26.0], "freq": 1.0}
+  ]
+}

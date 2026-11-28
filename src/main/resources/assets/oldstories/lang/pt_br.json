@@ -105,6 +105,7 @@
   "command.oldstories.quest.unknown": "Quest desconhecida: %s",
   "effect.oldstories.wet": "Molhado",
   "effect.oldstories.muddy": "Enlameado",
+  "effect.oldstories.ember_call": "Brasa chamada",
   "message.oldstories.class_changed": "Você agora é %s!",
   "command.oldstories.class.unknown": "Classe desconhecida: %s",
   "message.oldstories.region.protected": "O mundo é protegido: você não pode mexer aqui",

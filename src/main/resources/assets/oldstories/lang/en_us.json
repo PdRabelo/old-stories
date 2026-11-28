@@ -105,6 +105,7 @@
   "command.oldstories.quest.unknown": "Unknown quest: %s",
   "effect.oldstories.wet": "Wet",
   "effect.oldstories.muddy": "Muddy",
+  "effect.oldstories.ember_call": "Called Ember",
   "message.oldstories.class_changed": "You are now a %s!",
   "command.oldstories.class.unknown": "Unknown class: %s",
   "message.oldstories.region.protected": "The world is protected: you cannot change anything here",

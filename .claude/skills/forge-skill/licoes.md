@@ -114,3 +114,8 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
   várias skills fica agudo, então baixe também o `brightness` dos sons curtos. A forma segue o **corpo** (esfera
   esticada: raio ~0,6, altura ~2,0), não uma bolha: bolha larga deixa o mob "entrar" nela e tapa a câmera em primeira
   pessoa; alfa baixo e `fade` macio no topo (a câmera fica dentro, no alto).
+
+## Grito de chamada das gárgulas (gargoyle_rally, 2026-11-27)
+- **Habilidade de mob também usa a forja de efeitos:** sem `skill()`, só `fx()`; o JSON do mob aponta o id (`"fx"` do `ground_slam`/`rally_cry`) e o Java toca com `FxNet.play` no impacto. Bufe visível = efeito de status próprio (`ModEffects`, tag `#oldstories:visual`, `status_fx()`, ícone em `world_textures()` `mob_effect/<nome>`, lang): nunca prender o visual ao efeito vanilla (Força), senão todo mundo com Força ganha a aura.
+- **O motor não liga duas entidades** (nenhuma camada lê duas posições). O fio de brasa do líder até cada atendida saiu como poeira e faíscas do servidor (`rally_cry.link`); se virar necessidade geral, a lacuna é uma camada `link` (cliente lê as duas entidades por quadro).
+- **Anel no chão:** `mesh` `form="ring"` com `inner` alto e uma textura de faixa (preto = nada) lê bem como onda; dois anéis (laranja e branco-quente mais fino) dão profundidade. Aura de corpo pequeno precisa de mais brasas e luz maior do que parece (primeira versão sumia no cartão).

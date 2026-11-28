@@ -166,7 +166,10 @@
         "sound": "minecraft:entity.ravager.roar",
         "volume": 1.6,
         "pitch": 0.7
-      }
+      },
+      "effect": "oldstories:ember_call",
+      "fx": "oldstories:gargoyle_rally",
+      "link": {}
     }
   ],
   "model": {

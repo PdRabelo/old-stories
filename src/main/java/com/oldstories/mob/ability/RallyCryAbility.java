@@ -8,14 +8,23 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.entity.GeoRpgMob;
+import com.oldstories.fx.FxNet;
 import com.oldstories.entity.RpgMob;
 import com.oldstories.mob.fx.SoundSpec;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * Grito de chamada: o líder de uma família ruge e chama os mobs da MESMA família ("model.family") que estão por
@@ -30,7 +39,17 @@ import net.minecraft.world.phys.Vec3;
 public record RallyCryAbility(int cooldownSeconds, int windupTicks, Optional<String> anim, int animLength,
                               float radius, float vertical, int maxAnswers, int alertSeconds, boolean wakeDormant,
                               int answerDelayTicks, int durationSeconds, int amplifier,
-                              Optional<SoundSpec> sound) implements MobAbility {
+                              Optional<SoundSpec> sound, Holder<MobEffect> effect, Optional<ResourceLocation> fx,
+                              Optional<Link> link) implements MobAbility {
+
+    /** Linha de brasa do líder até cada atendida: partículas a cada "spacing" blocos, da cor "color" (RGB 0..1). */
+    public record Link(float spacing, List<Float> color, float scale) {
+        public static final Codec<Link> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.floatRange(0.1F, 4F).optionalFieldOf("spacing", 0.35F).forGetter(Link::spacing),
+                Codec.FLOAT.listOf(3, 3).optionalFieldOf("color", List.of(0.94F, 0.5F, 0.2F)).forGetter(Link::color),
+                Codec.floatRange(0.1F, 4F).optionalFieldOf("scale", 1.1F).forGetter(Link::scale)
+        ).apply(instance, Link::new));
+    }
 
     public static final String TYPE = "rally_cry";
     public static final MapCodec<RallyCryAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -46,7 +65,12 @@ public record RallyCryAbility(int cooldownSeconds, int windupTicks, Optional<Str
             Codec.intRange(0, 200).optionalFieldOf("answer_delay_ticks", 20).forGetter(RallyCryAbility::answerDelayTicks),
             Codec.INT.optionalFieldOf("duration_seconds", 8).forGetter(RallyCryAbility::durationSeconds),
             Codec.INT.optionalFieldOf("amplifier", 0).forGetter(RallyCryAbility::amplifier),
-            SoundSpec.CODEC.optionalFieldOf("sound").forGetter(RallyCryAbility::sound)
+            SoundSpec.CODEC.optionalFieldOf("sound").forGetter(RallyCryAbility::sound),
+            // Efeito de status do bufe (o "Força" vanilla se omitido) e visual V2 do grito (anel de brasa no impacto).
+            BuiltInRegistries.MOB_EFFECT.holderByNameCodec().optionalFieldOf("effect", MobEffects.DAMAGE_BOOST)
+                    .forGetter(RallyCryAbility::effect),
+            ResourceLocation.CODEC.optionalFieldOf("fx").forGetter(RallyCryAbility::fx),
+            Link.CODEC.optionalFieldOf("link").forGetter(RallyCryAbility::link)
     ).apply(instance, RallyCryAbility::new));
 
     @Override
@@ -93,11 +117,31 @@ public record RallyCryAbility(int cooldownSeconds, int windupTicks, Optional<Str
         if (!(target instanceof Player player) || mob.level().isClientSide) {
             return;
         }
-        mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, durationSeconds * 20, amplifier));
+        mob.addEffect(new MobEffectInstance(effect, durationSeconds * 20, amplifier));
+        fx.ifPresent(id -> FxNet.play((ServerLevel) mob.level(), id, origin, Vec3.directionFromRotation(0F, mob.getYRot())));
         for (GeoRpgMob ally : callable(mob)) {
             int delay = answerDelayTicks <= 0 ? 0 : mob.getRandom().nextInt(answerDelayTicks + 1);
             ally.answerRally(player, mob.getUUID(), delay, alertSeconds);
-            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, durationSeconds * 20, amplifier));
+            ally.addEffect(new MobEffectInstance(effect, durationSeconds * 20, amplifier));
+            link.ifPresent(l -> drawLink((ServerLevel) mob.level(), mob, ally, l));
+        }
+    }
+
+    /** O fio de brasa: poeira colorida do peito do líder ao peito da atendida, com uma faísca de vez em quando. */
+    private static void drawLink(ServerLevel level, RpgMob from, GeoRpgMob to, Link link) {
+        Vec3 a = from.position().add(0, from.getBbHeight() * 0.6, 0);
+        Vec3 b = to.position().add(0, to.getBbHeight() * 0.5, 0);
+        Vec3 d = b.subtract(a);
+        double length = d.length();
+        int points = Math.max(2, (int) (length / link.spacing()));
+        DustParticleOptions dust = new DustParticleOptions(new Vector3f(link.color().get(0), link.color().get(1),
+                link.color().get(2)), link.scale());
+        for (int i = 0; i <= points; i++) {
+            Vec3 p = a.add(d.scale(i / (double) points));
+            level.sendParticles(dust, p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0);
+            if (i % 3 == 0) {
+                level.sendParticles(ParticleTypes.SMALL_FLAME, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.005);
+            }
         }
     }
 }

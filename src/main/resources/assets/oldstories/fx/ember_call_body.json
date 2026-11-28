@@ -1,0 +1,20 @@
+{
+  "name": "Brasa chamada (corpo)",
+  "radius": 1.0,
+  "length": 30,
+  "sustain": [0, 20],
+  "layers": [
+    {"type": "particle", "name": "brasas", "from": 0, "to": 19, "essential": true, "rate": 3.0,
+     "sprite": "oldstories:fx_glow", "frames": "random", "blend": "additive",
+     "shape": {"kind": "column", "radius": 0.35, "height": 1.1}, "offset": [0, 0.05, 0], "life": [14, 22],
+     "dir": "up", "speed": [0.015, 0.04], "turbulence": {"strength": 0.004, "scale": 1.0, "speed": 0.05},
+     "size": [[0, 0.11], [1, 0.03]], "size_var": 0.35, "color": "#ff8a3a",
+     "alpha": [[0, 0], [0.2, 1], [1, 0]]},
+    {"type": "light", "name": "brilho", "from": 0, "to": 19, "size": 2.8, "offset": [0, 0.55, 0],
+     "color": "#ff7a2a", "alpha": [[0, 0.42], [1, 0.42]], "flicker": 0.25},
+    {"type": "particle", "name": "ultimas", "from": 20, "to": 29, "rate": [[0, 1.2], [1, 0]],
+     "sprite": "oldstories:fx_glow", "frames": "random", "blend": "additive",
+     "shape": {"kind": "column", "radius": 0.3, "height": 1.0}, "offset": [0, 0.05, 0], "life": [12, 18],
+     "dir": "up", "speed": [0.015, 0.035], "size": 0.05, "color": "#ff8a3a", "alpha": [[0, 1], [1, 0]]}
+  ]
+}

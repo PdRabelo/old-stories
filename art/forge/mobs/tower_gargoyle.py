@@ -1236,6 +1236,9 @@ def mob_json(ident, name):
             "cooldown_seconds": 25, "radius": 28, "vertical": 24, "max_answers": 6, "alert_seconds": 20,
             "wake_dormant": True, "answer_delay_ticks": 20, "duration_seconds": 8, "amplifier": 0,
             "sound": {"sound": "minecraft:entity.ravager.roar", "volume": 1.6, "pitch": 0.7},
+            # visual (art/forge/fx/skills/gargoyle_rally.py): anel de brasa no impacto, bufe "Brasa chamada" com brasas
+            # no corpo, e o fio de brasa até cada atendida (partículas do servidor)
+            "effect": "oldstories:ember_call", "fx": "oldstories:gargoyle_rally", "link": {},
         },
     ]
     return {

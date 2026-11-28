@@ -93,8 +93,6 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
         elif mc_ligado and not a.sem_servidor:
             print(f"a porta {porta_mc} continua ocupada por algo que não é o servidor deste repositório")
             return 1
-        else:
-            (REPO / "run-server" / parar.PEDIDO).unlink(missing_ok=True)
 
     lock = save / "session.lock"
     if mc_ligado and not a.sem_servidor and lock.exists():

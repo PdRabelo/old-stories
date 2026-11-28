@@ -13,9 +13,9 @@ mesa run client     # derruba tudo o que estiver ligado e sobe de novo, com o cl
 ```
 
 **`mesa run client` recomeça do zero:** derruba outros `mesa run`, o servidor, o cliente, os Gradle do
-`runServer`/`runClient` deste repositório (também os abertos na mão) e a página; `--manter` não derruba nada. O
-servidor é desligado salvando o mundo: o mesa cria `run-server/mesa.parar`, e o mod, só em desenvolvimento, para
-como no `/stop` (`dev/MesaStopEvents.java`). Se não obedecer em 60 s, é encerrado à força.
+`runServer`/`runClient` deste repositório (também os abertos na mão) e a página; `--manter` não derruba nada. É tudo
+encerrado na hora, sem esperar: o que mudou no mundo depois do último salvamento do servidor se perde (para guardar,
+`/save-all` no jogo antes).
 
 Cada coisa abre na sua janela; sem o cliente, o que já está ligado não sobe de novo, **menos o servidor velho**: o Minecraft só
 lê itens, blocos e Java ao subir. Se o mod mudou depois que ele subiu, o comando avisa, espera você pará-lo

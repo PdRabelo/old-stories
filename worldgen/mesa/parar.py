@@ -1,12 +1,9 @@
 """Derruba o que um `mesa run` anterior (ou um Gradle na mão) deixou ligado deste repositório.
 
-A ordem importa:
-1. outros `mesa run` que estejam esperando, para não subirem nada no meio;
-2. o servidor do Minecraft: pede para parar salvando (o arquivo mesa.parar, que o mod lê em desenvolvimento);
-3. o cliente: pede para fechar a janela, como no X;
-4. os Gradle do runServer/runClient (cancela o que ainda compila) e as janelas do mesa;
-5. a página (`mesa serve`).
-O que não obedecer a tempo é encerrado à força. Os daemons do Gradle ficam.
+Tudo é encerrado na hora, sem pedir nem esperar: do mundo, o que mudou depois do último salvamento do servidor se
+perde. A ordem importa: primeiro outros `mesa run` que estejam esperando, para não subirem nada no meio; depois o
+servidor, o cliente, os Gradle do runServer/runClient (cancela o que ainda compila), as janelas do mesa e a página.
+Os daemons do Gradle ficam.
 """
 
 from __future__ import annotations
@@ -18,7 +15,6 @@ import subprocess
 import time
 from pathlib import Path
 
-PEDIDO = "mesa.parar"          # na pasta do servidor; ver dev/MesaStopEvents.java
 ORDEM = ("outro mesa run", "servidor do Minecraft", "cliente do Minecraft", "Gradle", "janela do mesa", "página")
 
 
@@ -98,27 +94,12 @@ def derrubar(repo: Path, passo, seco: bool, com_servidor: bool = True) -> bool:
         return True
     for tipo, pid in achados:
         passo(f"derrubando: {tipo} (pid {pid})")
-        if seco or not _vivo(pid):
-            continue
-        saiu = False
-        if tipo == "servidor do Minecraft":
-            pedido = repo / "run-server" / PEDIDO
-            pedido.write_text("mesa run\n", encoding="utf-8")
-            passo("  pedindo para salvar e parar (até 60 s; um servidor de antes deste pedido não escuta: nele, /stop)")
-            saiu = _esperar_sair(pid, 60)
-            pedido.unlink(missing_ok=True)
-            if not saiu:
-                passo("  não parou: encerrando à força (o que mudou depois do último salvamento automático se perde)")
-        elif tipo == "cliente do Minecraft":
-            subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True)        # fecha como no X
-            saiu = _esperar_sair(pid, 20)
-        if not saiu:
+        if not seco:
             _matar(pid)
-            _esperar_sair(pid, 10)
     if seco:
         return True
-    sobrou = [(t, p) for t, p in achados if _vivo(p)]
+    sobrou = [(t, p) for t, p in achados if not _esperar_sair(p, 5)]
     for tipo, pid in sobrou:
         passo(f"não consegui derrubar: {tipo} (pid {pid})")
-    time.sleep(2)                                    # solta as portas e os arquivos do mundo
+    time.sleep(1)                                    # solta as portas e os arquivos do mundo
     return not sobrou

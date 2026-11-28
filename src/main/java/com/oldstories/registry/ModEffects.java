@@ -1,6 +1,7 @@
 package com.oldstories.registry;
 
 import com.oldstories.OldStories;
+import com.oldstories.effect.MuddyEffect;
 import com.oldstories.effect.WetEffect;
 
 import net.minecraft.core.registries.Registries;
@@ -16,4 +17,7 @@ public final class ModEffects {
 
     /** Molhado: aplicado por skills de água; terra num alvo molhado vira lamaçal. */
     public static final DeferredHolder<MobEffect, MobEffect> WET = EFFECTS.register("wet", WetEffect::new);
+
+    /** Enlameado: pula menos; aplicado pelo Lamaçal (skill mud_pool). */
+    public static final DeferredHolder<MobEffect, MobEffect> MUDDY = EFFECTS.register("muddy", MuddyEffect::new);
 }

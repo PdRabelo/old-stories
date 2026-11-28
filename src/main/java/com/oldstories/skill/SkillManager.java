@@ -1,5 +1,7 @@
 package com.oldstories.skill;
 
+import javax.annotation.Nullable;
+
 import com.oldstories.OldStories;
 import com.oldstories.combat.DamageNumbers;
 import com.oldstories.network.SyncSkillStatePayload;
@@ -8,6 +10,10 @@ import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.StatFormulas;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.spell.PlayerCaster;
+import com.oldstories.spell.ShieldFx;
+import com.oldstories.spell.SkillRun;
+import com.oldstories.spell.SkillRuns;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -60,30 +66,40 @@ public final class SkillManager {
             feedback(player, Component.translatable("message.oldstories.skill.cooldown", seconds));
             return;
         }
-        if (stats.getMana() < skill.manaCost()) {
+        PlayerCaster caster = new PlayerCaster(player);
+        if (!caster.canPay(skill.definition().cost())) {
             feedback(player, Component.translatable("message.oldstories.skill.no_mana"));
             return;
         }
 
         int castTicks = skill.castTicks(stats);
+        // A linha do tempo começa já na conjuração (alvo fixado, telegrafia, efeito de conjuração).
+        state.cancelRun();
+        state.run = SkillRuns.start(caster, skill, castTicks, false);
         if (castTicks <= 0) {
             release(player, stats, state, skill, now);
         } else {
             state.startCast(skill, now, now + castTicks);
             setCastingSlowdown(player, true);
-            skill.onCastStart(player);
         }
         sync(player);
     }
 
-    /** A skill sai: gasta mana, inicia recargas e aplica o efeito. */
+    /** A skill sai: paga o custo, inicia recargas e aplica o efeito (ou solta a linha do tempo V2). */
     private static void release(ServerPlayer player, PlayerStats stats, SkillState state, Skill skill, long now) {
-        stats.setMana(stats.getMana() - skill.manaCost());
+        if (!new PlayerCaster(player).spend(skill.definition().cost())) {
+            state.cancelRun();
+            feedback(player, Component.translatable("message.oldstories.skill.no_mana"));
+            return;
+        }
         state.globalCooldownUntil = now + StatFormulas.GLOBAL_COOLDOWN_TICKS;
         if (skill.cooldownTicks() > 0) {
             state.cooldownUntil.put(skill.id().toString(), now + skill.cooldownTicks());
         }
-        skill.execute(player, stats);
+        if (state.run != null) {
+            state.run.release();
+            state.run = null;
+        }
     }
 
     public static void tick(ServerPlayer player) {
@@ -93,6 +109,7 @@ public final class SkillManager {
         if (state.isCasting()) {
             if (player.isDeadOrDying()) {
                 state.clearCast();
+                state.cancelRun();
                 return;
             }
             if (now >= state.castEnd) {
@@ -100,20 +117,16 @@ public final class SkillManager {
                 Skill skill = Skills.get(state.castingSkill.id());
                 if (skill == null) {
                     state.clearCast();
+                    state.cancelRun();
                     setCastingSlowdown(player, false);
                     sync(player);
                     return;
                 }
                 state.clearCast();
                 setCastingSlowdown(player, false);
-                PlayerStats stats = PlayerStatsManager.get(player);
-                if (stats.getMana() >= skill.manaCost()) {
-                    release(player, stats, state, skill, now);
-                } else {
-                    feedback(player, Component.translatable("message.oldstories.skill.no_mana"));
-                }
+                release(player, PlayerStatsManager.get(player), state, skill, now);
                 sync(player);
-            } else if (player.tickCount % 3 == 0) {
+            } else if (player.tickCount % 3 == 0 && !hasCastVisual(state.castingSkill)) {
                 player.serverLevel().sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0,
                         player.getZ(), 6, 0.4, 0.6, 0.4, 0.5);
             }
@@ -123,12 +136,19 @@ public final class SkillManager {
 
         if (state.shield > 0) {
             if (now >= state.shieldUntil) {
-                clearShield(player, state);
-            } else if (player.tickCount % 5 == 0) {
+                clearShield(player, state, false);
+            } else if (player.tickCount % 5 == 0 && state.shieldFx == null) {
+                // Escudo V2 tem casca própria; estas faíscas vanilla só valem para o escudo legado.
                 player.serverLevel().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0,
                         player.getZ(), 2, 0.5, 0.7, 0.5, 0.0);
             }
         }
+    }
+
+    /** Skill V2 com efeito de conjuração próprio: as partículas genéricas de conjuração não aparecem. */
+    private static boolean hasCastVisual(Skill skill) {
+        return skill.definition().timeline().map(spec -> spec.phases().cast().fx().isPresent()
+                || spec.telegraph().isPresent()).orElse(false);
     }
 
     // --- Interrupção ---
@@ -139,6 +159,10 @@ public final class SkillManager {
         if (!state.isCasting()) {
             return;
         }
+        SkillRun run = state.run;
+        if (run != null && !run.interruptible()) {
+            return;
+        }
         if (damage > 0 && damage >= StatFormulas.CAST_INTERRUPT_MIN_DAMAGE) {
             interrupt(player, state);
         }
@@ -146,6 +170,7 @@ public final class SkillManager {
 
     private static void interrupt(ServerPlayer player, SkillState state) {
         state.clearCast();
+        state.cancelRun();
         setCastingSlowdown(player, false);
         state.globalCooldownUntil = player.serverLevel().getGameTime() + StatFormulas.GLOBAL_COOLDOWN_TICKS;
         feedback(player, Component.translatable("message.oldstories.skill.interrupted"));
@@ -188,6 +213,7 @@ public final class SkillManager {
 
         if (state.isCasting()) {
             state.clearCast();
+            state.cancelRun();
             setCastingSlowdown(player, false);
             sync(player);
         }
@@ -205,10 +231,22 @@ public final class SkillManager {
     // --- Escudo ---
 
     public static void applyShield(ServerPlayer player, float amount, int durationTicks) {
+        applyShield(player, amount, durationTicks, null);
+    }
+
+    /** Escudo com casca e quebra (evento {@code shield} da V2). Trocar o escudo solta a casca anterior, sem pulso. */
+    public static void applyShield(ServerPlayer player, float amount, int durationTicks, @Nullable ShieldFx fx) {
         SkillState state = state(player);
+        if (state.shieldFx != null) {
+            state.shieldFx.end(player, true);
+        }
         state.shield = amount;
         state.shieldMax = amount;
         state.shieldUntil = player.serverLevel().getGameTime() + durationTicks;
+        state.shieldFx = fx;
+        if (fx != null) {
+            fx.begin(player);
+        }
         sync(player);
     }
 
@@ -222,16 +260,28 @@ public final class SkillManager {
         state.shield -= absorbed;
         DamageNumbers.send(player, player, absorbed, DamageNumbers.Kind.ABSORBED);
         if (state.shield <= 0) {
-            clearShield(player, state);
+            ShieldFx fx = state.shieldFx;
+            clearShield(player, state, true);
             player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK,
                     SoundSource.PLAYERS, 0.8F, 1.0F);
+            if (fx != null) {
+                fx.onBreak(player);
+            }
         } else {
+            if (state.shieldFx != null) {
+                state.shieldFx.onHit(player);
+            }
             sync(player);
         }
         return damage - absorbed;
     }
 
-    private static void clearShield(ServerPlayer player, SkillState state) {
+    /** @param broke o dano zerou o escudo (a casca some na hora); falso = expirou (a casca toca a saída) */
+    private static void clearShield(ServerPlayer player, SkillState state, boolean broke) {
+        if (state.shieldFx != null) {
+            state.shieldFx.end(player, broke);
+            state.shieldFx = null;
+        }
         state.shield = 0;
         state.shieldMax = 0;
         state.shieldUntil = 0;

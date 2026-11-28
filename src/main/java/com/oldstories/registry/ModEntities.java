@@ -3,9 +3,12 @@ package com.oldstories.registry;
 import java.util.function.Supplier;
 
 import com.oldstories.OldStories;
+import com.oldstories.entity.GeoRpgMob;
 import com.oldstories.entity.SpellProjectile;
+import com.oldstories.entity.SpellZone;
 import com.oldstories.entity.NpcEntity;
 import com.oldstories.entity.RpgMob;
+import com.oldstories.entity.SeatEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -29,6 +32,21 @@ public final class ModEntities {
                     .noSave()
                     .build("spell_projectile"));
 
+    /**
+     * Zona de skill V2 (furacão, lamaçal, tempestade, telegrafia): só números sincronizados; o cliente desenha.
+     * Alcance de 8 chunks: efeito grande se vê de longe. Atualização a cada 2 ticks (o cliente desliza entre elas).
+     */
+    public static final Supplier<EntityType<SpellZone>> SPELL_ZONE = ENTITY_TYPES.register(
+            "spell_zone",
+            () -> EntityType.Builder.<SpellZone>of(SpellZone::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .noSave()
+                    .noSummon()
+                    .fireImmune()
+                    .build("spell_zone"));
+
     /** Mob genérico: atributos, aparência e comportamento vêm do JSON de cada definição. */
     public static final Supplier<EntityType<RpgMob>> RPG_MOB = ENTITY_TYPES.register(
             "rpg_mob",
@@ -37,6 +55,18 @@ public final class ModEntities {
                     .clientTrackingRange(8)
                     .noSave()
                     .build("rpg_mob"));
+
+    /**
+     * Mob genérico com modelo GeckoLib: usado quando o JSON tem "model". A hitbox real vem do JSON;
+     * o tamanho daqui só vale até a definição ser aplicada.
+     */
+    public static final Supplier<EntityType<GeoRpgMob>> GEO_RPG_MOB = ENTITY_TYPES.register(
+            "geo_rpg_mob",
+            () -> EntityType.Builder.<GeoRpgMob>of(GeoRpgMob::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(8)
+                    .noSave()
+                    .build("geo_rpg_mob"));
 
     /** NPC fixo, com diálogo. Fica salvo no mundo. */
     public static final Supplier<EntityType<NpcEntity>> NPC = ENTITY_TYPES.register(
@@ -47,8 +77,19 @@ public final class ModEntities {
                     .fireImmune()
                     .build("npc"));
 
+    /** Assento invisível dos móveis da forja (banco, cadeira): montado pelo jogador, some ao desmontar. */
+    public static final Supplier<EntityType<SeatEntity>> SEAT = ENTITY_TYPES.register(
+            "seat",
+            () -> EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .clientTrackingRange(10)
+                    .noSave()
+                    .noSummon()
+                    .build("seat"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(RPG_MOB.get(), RpgMob.createAttributes().build());
+        event.put(GEO_RPG_MOB.get(), RpgMob.createAttributes().build());
         event.put(NPC.get(), NpcEntity.createAttributes().build());
     }
 }

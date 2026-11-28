@@ -1,0 +1,1225 @@
+package com.oldstories.entity;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import com.oldstories.entity.control.FlyerMoveControl;
+import com.oldstories.entity.goal.FlyerCombatGoal;
+import com.oldstories.entity.goal.FlyingStrollGoal;
+import com.oldstories.entity.goal.TimedMeleeAttackGoal;
+import com.oldstories.mob.MobAttack;
+import com.oldstories.mob.MobDefinition;
+import com.oldstories.mob.fx.Burst;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+/**
+ * {@link RpgMob} com modelo e animações do GeckoLib, escolhidos pelo campo "model" do JSON.
+ *
+ * Ataques com telegrafia e variação: o mob tem uma lista de ataques ({@link MobAttack}) e sorteia
+ * um a cada investida, entre os que o alcance permite. Enquanto o ataque roda, o servidor segue a
+ * linha do tempo dele — golpes, empurrões e partículas — e o dano de cada golpe só sai se o alvo
+ * ainda estiver ao alcance e dentro do arco. Assim o recuo da animação é um aviso real.
+ *
+ * A animação de ação (ataque, dano, habilidade) é sincronizada por {@link #DATA_ACTION}, no formato
+ * "contador|nome": o contador muda mesmo quando o nome repete, para o cliente reiniciar a animação
+ * em dois golpes iguais seguidos. Qualquer nome de animação do arquivo funciona, sem registrar nada
+ * no cliente.
+ */
+public class GeoRpgMob extends RpgMob implements GeoEntity {
+    private static final EntityDataAccessor<String> DATA_MODEL =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Float> DATA_WIDTH =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_HEIGHT =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_WALK_ANIM_SPEED =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
+    /** Escala só visual do modelo (model.render_scale do JSON); a hitbox não muda. */
+    private static final EntityDataAccessor<Float> DATA_RENDER_SCALE =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
+    /** Atacando agora: o cliente trava o corpo na direção da cabeça. */
+    private static final EntityDataAccessor<Boolean> DATA_ATTACKING =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.BOOLEAN);
+    /** Animação de ação em curso, "contador|nome" (vazio = idle/walk). */
+    private static final EntityDataAccessor<String> DATA_ACTION =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
+    /**
+     * Marchas do modelo ("gaits" do JSON) para o cliente, que não tem as definições:
+     * "anim,stride,cycle,enter,exit;..." (vazio = sem marchas, vale walk_anim_speed).
+     */
+    private static final EntityDataAccessor<String> DATA_GAITS =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
+    /**
+     * Poleiro dormente (model.dormant do JSON): parado como estátua, tocando "perch" em loop. Fica ligado
+     * também durante o despertar e a volta ao poleiro, para a IA continuar desligada até o fim da animação.
+     */
+    private static final EntityDataAccessor<Boolean> DATA_DORMANT =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.BOOLEAN);
+    /** Quanto da pele é pedra (0..1): 1 na estátua, cai no despertar, volta no pouso. Lido pelo StoneSkinLayer. */
+    private static final EntityDataAccessor<Float> DATA_STONE =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
+    /** Fração inicial do despertar em que a estátua só treme e grita, ainda toda de pedra. */
+    private static final float WAKE_STONE_HOLD = 0.3F;
+
+    /**
+     * Histerese da troca idle/walk, sobre o "limb swing" (velocidade de passada suavizada pelo próprio
+     * Minecraft). Começa a andar acima de START e só volta ao idle abaixo de STOP, para não ficar
+     * alternando (e reiniciando a caminhada) a cada pequena variação de velocidade.
+     */
+    private static final float WALK_START = 0.2F;
+    private static final float WALK_STOP = 0.08F;
+
+    private static final String CONTROLLER = "main";
+    private static final String ANIM_HURT = "hurt";
+    /** Pose de estátua do poleiro dormente (o cliente não tem a definição, então o nome é fixo). */
+    private static final String ANIM_PERCH = "perch";
+    /** A cada quantos ticks o mob dormente procura um jogador por perto. */
+    private static final int WAKE_CHECK_TICKS = 5;
+    /** Passou deste tempo voltando ao poleiro, teleporta. */
+    private static final int RETURN_TO_PERCH_TIMEOUT_TICKS = 400;
+    /** Mais perto que isto (0,35 bloco) do poleiro: pousa. */
+    private static final double PERCH_LAND_DISTANCE_SQR = 0.35 * 0.35;
+    /** Mais perto que isto (3 blocos): voa em linha reta até o ponto exato, sem o navegador. */
+    private static final double PERCH_APPROACH_DISTANCE_SQR = 3.0 * 3.0;
+    /**
+     * Ticks de transição entre animações. O GeckoLib faz a transição antes de começar a animação
+     * nova, então o golpe na tela acontece uns ticks depois do tempo autorado; os ticks dos golpes
+     * no JSON já contam com isso.
+     */
+    private static final int TRANSITION_TICKS = 3;
+    /** Freio por tick do embalo de um voador depois do primeiro golpe (além do atrito do ar). */
+    private static final double FOLLOW_THROUGH_DRAG = 0.8;
+    /** Velocidade para cima (blocos/tick) ao fim do despertar: a decolagem do poleiro. */
+    private static final double WAKE_TAKEOFF_SPEED = 0.45;
+
+    /** Suavização da velocidade medida no cliente (média móvel exponencial). */
+    private static final double SPEED_SMOOTHING = 0.3;
+    /** Permanência mínima numa marcha antes de trocar (ticks), para não piscar entre walk e run. */
+    private static final int GAIT_MIN_TICKS = 10;
+    /** Limites da taxa da animação de locomoção: fora disso falta uma marcha (a forja avisa). */
+    private static final double GAIT_RATE_MIN = 0.5;
+    private static final double GAIT_RATE_MAX = 2.0;
+
+    private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+
+    /** Voo do mob (model.flight do JSON); null = mob de chão. Só no servidor (o cliente só vê o efeito). */
+    private MobDefinition.Flight flight;
+
+    /** Uma habilidade (o mergulho do ground_slam) comanda o movimento: o pairo automático não mexe na altura. */
+    private boolean flightControlled;
+    /** Voando de volta ao poleiro: o pairo não segura a altura, para ela chegar ao ponto. */
+    private boolean returningToPerch;
+
+    // --- Poleiro dormente (só no servidor; null = mob comum) ---
+    private MobDefinition.Dormant dormant;
+    /** Ticks que faltam do despertar (maior que zero = acordando). */
+    private int wakeTicksLeft;
+    /** Tocando a animação de voltar a ser estátua. */
+    private boolean resting;
+    private Vec3 perchPos;
+    private float perchYaw;
+    private int idleTicks;
+    private int returnToPerchTicks;
+    private UUID wakeTarget;
+
+    // --- Estado do ataque (só no servidor) ---
+    private List<MobAttack> attacks = List.of();
+    private List<Burst> ambient = List.of();
+    private int hurtTicks = 12;
+    /** Ataque em andamento (null quando não está atacando). */
+    private MobAttack attack;
+    /** Índice do último ataque usado, para não repetir o mesmo duas vezes seguidas. */
+    private int lastAttackIndex = -1;
+    private LivingEntity attackTarget;
+    /** Ticks desde o início do ataque; -1 quando não está atacando. */
+    private int attackTicks = -1;
+    private int cooldownTicks;
+    /** Golpe que vem em seguida ("follow_up" do último), ou -1. */
+    private int pendingFollowUp = -1;
+    /** Movimento do alvo medido pela posição (o servidor não tem a velocidade real de um jogador). */
+    private LivingEntity trackedTarget;
+    private Vec3 lastTargetPos;
+    private Vec3 targetVelocity = Vec3.ZERO;
+    /** Quanto falta da animação de ação; quando chega a zero, o cliente volta para idle/walk. */
+    private int actionTicksLeft;
+    private int actionCounter;
+
+    // --- Só no cliente ---
+    private boolean walkingAnim;
+    private String playingAction = "";
+    private final Map<String, RawAnimation> actionAnims = new HashMap<>();
+    private final Map<String, RawAnimation> gaitAnims = new HashMap<>();
+    /** Velocidade horizontal medida no cliente, suavizada (blocos/tick). */
+    private double clientSpeed;
+    private List<MobDefinition.Gait> clientGaits = List.of();
+    private String clientGaitsSource = "";
+    private int gaitIndex;
+    private int gaitTicks;
+
+    public GeoRpgMob(EntityType<? extends GeoRpgMob> type, Level level) {
+        super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_MODEL, "");
+        builder.define(DATA_WIDTH, 0.6F);
+        builder.define(DATA_HEIGHT, 1.95F);
+        builder.define(DATA_WALK_ANIM_SPEED, 1F);
+        builder.define(DATA_RENDER_SCALE, 1F);
+        builder.define(DATA_ATTACKING, false);
+        builder.define(DATA_ACTION, "");
+        builder.define(DATA_GAITS, "");
+        builder.define(DATA_DORMANT, false);
+        builder.define(DATA_STONE, 0F);
+    }
+
+    @Override
+    public void applyDefinition(ResourceLocation mobId, MobDefinition definition) {
+        // Antes do super: os objetivos de IA criados lá já dependem de o mob voar ou não.
+        definition.model().flatMap(MobDefinition.Model::flight).ifPresent(this::enableFlight);
+        super.applyDefinition(mobId, definition);
+        definition.model().ifPresent(model -> {
+            attacks = model.attacks();
+            ambient = model.ambient();
+            hurtTicks = model.hurtTicks();
+            entityData.set(DATA_MODEL, model.geo().toString());
+            entityData.set(DATA_WIDTH, model.width());
+            entityData.set(DATA_HEIGHT, model.height());
+            entityData.set(DATA_WALK_ANIM_SPEED, model.walkAnimSpeed());
+            entityData.set(DATA_RENDER_SCALE, model.renderScale());
+            entityData.set(DATA_GAITS, encodeGaits(model.gaits()));
+            model.dormant().ifPresent(config -> {
+                dormant = config;
+                entityData.set(DATA_DORMANT, true);
+                entityData.set(DATA_STONE, 1F);
+            });
+            refreshDimensions();
+        });
+    }
+
+    // --- Poleiro dormente ---
+
+    /** Dormente ou acordando: sem IA (objetivos, alvo e passeio ficam parados). */
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || entityData.get(DATA_DORMANT);
+    }
+
+    public boolean isDormant() {
+        return entityData.get(DATA_DORMANT);
+    }
+
+    /** Quanto da pele é pedra agora (0..1). Cliente e servidor. */
+    public float getStoneFactor() {
+        return entityData.get(DATA_STONE);
+    }
+
+    private void setStone(float value) {
+        float clamped = Mth.clamp(value, 0F, 1F);
+        if (Math.abs(entityData.get(DATA_STONE) - clamped) > 1.0E-3F) {
+            entityData.set(DATA_STONE, clamped);
+        }
+    }
+
+    /**
+     * Roda no tick (não em customServerAiStep, que não roda sem IA): procura jogadores, conta o despertar e a
+     * volta ao poleiro. Só no servidor.
+     */
+    private void tickDormant() {
+        if (perchPos == null) {
+            // A estátua é decoração: olha para um ponto cardeal (o mais perto de como nasceu) e volta sempre para ele.
+            perchPos = position();
+            perchYaw = Math.round(getYRot() / 90F) * 90F;
+            facePerch();
+        }
+        if (!isAlive()) {
+            return;
+        }
+        if (entityData.get(DATA_DORMANT)) {
+            if (wakeTicksLeft > 0) {
+                int elapsed = dormant.wakeTicks() - wakeTicksLeft;
+                if (elapsed > 0 && level() instanceof ServerLevel server) {
+                    Burst.emitAt(dormant.wakeParticles(), elapsed, server, this, null);
+                }
+                // segura a pedra no começo (o grito), depois a pedra se solta até o fim do despertar
+                float progress = elapsed / (float) dormant.wakeTicks();
+                setStone(1F - (progress - WAKE_STONE_HOLD) / (1F - WAKE_STONE_HOLD));
+                if (--wakeTicksLeft == 0) {
+                    finishWake();
+                }
+            } else if (resting) {
+                setStone(1F - actionTicksLeft / (float) Math.max(1, dormant.restAnimTicks()));
+                if (actionTicksLeft > 0 && --actionTicksLeft == 0) {
+                    clearAction();
+                    resting = false;
+                    setStone(1F);
+                }
+            } else if (tickCount % WAKE_CHECK_TICKS == 0) {
+                Player near = watchedPlayer(position());
+                if (near != null) {
+                    startWake(near);
+                }
+            }
+        } else {
+            tickAwake();
+        }
+    }
+
+    /**
+     * Jogador mais perto (na horizontal) que a vigia enxerga daqui: até "wake_range" blocos na horizontal e até
+     * "wake_height" acima ou abaixo. Fora do criativo e do espectador.
+     */
+    private Player watchedPlayer(Vec3 from) {
+        double range = dormant.wakeRange();
+        Player best = null;
+        double bestSqr = range * range;
+        for (Player player : level().players()) {
+            if (!EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player) || !player.isAlive()
+                    || Math.abs(player.getY() - from.y) > dormant.wakeHeight()) {
+                continue;
+            }
+            double dx = player.getX() - from.x;
+            double dz = player.getZ() - from.z;
+            double sqr = dx * dx + dz * dz;
+            if (sqr <= bestSqr) {
+                bestSqr = sqr;
+                best = player;
+            }
+        }
+        return best;
+    }
+
+    private void startWake(Player cause) {
+        wakeTicksLeft = dormant.wakeTicks();
+        resting = false;
+        wakeTarget = cause == null ? null : cause.getUUID();
+        playAction(dormant.wakeAnim(), wakeTicksLeft);
+        dormant.wakeSound().ifPresent(sound -> sound.play(level(), this));
+        for (var sound : dormant.wakeSounds()) {
+            sound.play(level(), this);
+        }
+        if (level() instanceof ServerLevel server) {
+            Burst.emitAt(dormant.wakeParticles(), 0, server, this, cause);
+        }
+    }
+
+    private void finishWake() {
+        entityData.set(DATA_DORMANT, false);
+        setStone(0F);
+        clearAction();
+        idleTicks = 0;
+        returnToPerchTicks = 0;
+        returningToPerch = false;
+        if (flight != null) {
+            // Decola do poleiro: sai do chão já no primeiro tick (no chão o atrito do bloco a seguraria).
+            setDeltaMovement(getDeltaMovement().x, WAKE_TAKEOFF_SPEED, getDeltaMovement().z);
+            hasImpulse = true;
+        }
+        Player cause = wakeTarget == null ? null : level().getPlayerByUUID(wakeTarget);
+        wakeTarget = null;
+        if (cause != null && cause.isAlive() && !cause.isCreative() && !cause.isSpectator()) {
+            setTarget(cause);
+        }
+    }
+
+    /**
+     * Acordada. Desiste da luta e volta ao poleiro quando fica "rest_ticks" sem alvo ou quando é puxada a mais
+     * de "leash_range" blocos do poleiro.
+     */
+    private void tickAwake() {
+        if (returningToPerch) {
+            tickReturn();
+            return;
+        }
+        if (isAttacking() || flightControlled) {
+            idleTicks = 0;
+            return;
+        }
+        LivingEntity target = getTarget();
+        if (target != null && target.isAlive()) {
+            idleTicks = 0;
+            double leash = dormant.leashRange();
+            if (distanceToSqr(perchPos) > leash * leash) {
+                giveUp();
+            }
+            return;
+        }
+        if (dormant.restTicks() > 0 && ++idleTicks >= dormant.restTicks()) {
+            giveUp();
+        }
+    }
+
+    /** Larga o alvo e o agro e começa a voltar ao poleiro (sem alvo novo até chegar; ver {@link #canAttack}). */
+    private void giveUp() {
+        returningToPerch = true;
+        returnToPerchTicks = 0;
+        idleTicks = 0;
+        setTarget(null);
+        clearThreat();
+        getNavigation().stop();
+    }
+
+    /** Volta a lutar no meio da volta ao poleiro. */
+    private void stopReturning() {
+        returningToPerch = false;
+        returnToPerchTicks = 0;
+        idleTicks = 0;
+        getNavigation().stop();
+    }
+
+    /**
+     * Voltando ao poleiro: regenera aos poucos e chega exatamente ao ponto. Volta a lutar se um jogador chegar
+     * perto do poleiro (o atacante é tratado em {@link #hurt}).
+     */
+    private void tickReturn() {
+        if (tickCount % WAKE_CHECK_TICKS == 0) {
+            Player near = watchedPlayer(perchPos);
+            if (near != null) {
+                stopReturning();
+                setTarget(near);
+                return;
+            }
+        }
+        if (dormant.regenPerSecond() > 0 && getHealth() < getMaxHealth()) {
+            heal(getMaxHealth() * dormant.regenPerSecond() / 20F);
+        }
+        double distanceSqr = distanceToSqr(perchPos);
+        if (distanceSqr < PERCH_LAND_DISTANCE_SQR || ++returnToPerchTicks > RETURN_TO_PERCH_TIMEOUT_TICKS) {
+            landOnPerch();
+            return;
+        }
+        double speed = getDefinition().movement().returnHome();
+        if (distanceSqr < PERCH_APPROACH_DISTANCE_SQR) {
+            // Últimos blocos em linha reta até o ponto exato (o caminho do navegador termina perto, não nele).
+            getNavigation().stop();
+            getMoveControl().setWantedPosition(perchPos.x, perchPos.y, perchPos.z, speed);
+        } else if (tickCount % WAKE_CHECK_TICKS == 0 || getNavigation().isDone()) {
+            getNavigation().moveTo(perchPos.x, perchPos.y, perchPos.z, speed);
+        }
+    }
+
+    /**
+     * Pousa no poleiro: posição e direção exatas, parado de verdade (inclusive o comando vertical do voo, que
+     * sem IA ficaria preso e a levaria para cima), vida cheia, e vira estátua tocando "rest_anim".
+     */
+    private void landOnPerch() {
+        getNavigation().stop();
+        teleportTo(perchPos.x, perchPos.y, perchPos.z);
+        facePerch();
+        setDeltaMovement(Vec3.ZERO);
+        stopMoveInputs();
+        setHealth(getMaxHealth());
+        entityData.set(DATA_DORMANT, true);
+        returningToPerch = false;
+        resting = true;
+        idleTicks = 0;
+        returnToPerchTicks = 0;
+        playAction(dormant.restAnim(), dormant.restAnimTicks());
+    }
+
+    /** Vira o corpo, a cabeça e o olhar inteiros para a direção do poleiro (sem interpolar do ângulo anterior). */
+    private void facePerch() {
+        setYRot(perchYaw);
+        setXRot(0F);
+        yRotO = perchYaw;
+        yBodyRot = perchYaw;
+        yBodyRotO = perchYaw;
+        yHeadRot = perchYaw;
+        yHeadRotO = perchYaw;
+    }
+
+    private void stopMoveInputs() {
+        setXxa(0);
+        setYya(0);
+        setZza(0);
+    }
+
+    /**
+     * Sem IA (estátua ou despertando) o vanilla zera xxa e zza, mas não yya: o último comando vertical do
+     * controle de voo ficaria valendo para sempre e o mob subiria (ou desceria) sem parar.
+     */
+    @Override
+    public void aiStep() {
+        if (isImmobile()) {
+            stopMoveInputs();
+        }
+        super.aiStep();
+    }
+
+    /** Voltando ao poleiro: os objetivos de alvo não pegam ninguém (o poleiro decide quando voltar a lutar). */
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return !returningToPerch && super.canAttack(target);
+    }
+
+    /** Com poleiro, a volta é a do poleiro (com regeneração), não a coleira da zona. */
+    @Override
+    protected boolean usesZoneLeash() {
+        return dormant == null;
+    }
+
+    public boolean isReturningToPerch() {
+        return returningToPerch;
+    }
+
+    // --- Voo ---
+
+    /** Liga o voo: sem gravidade, controle de movimento e navegação aéreos (os do morcego e da abelha). */
+    private void enableFlight(MobDefinition.Flight config) {
+        flight = config;
+        setNoGravity(true);
+        AttributeInstance flying = getAttribute(Attributes.FLYING_SPEED);
+        if (flying != null) {
+            flying.setBaseValue(config.flyingSpeed());
+        }
+        moveControl = config.cruiseSpeed() > 0 ? new FlyerMoveControl(this, config) : new FlyingMoveControl(this, 20, true);
+        FlyingPathNavigation air = new FlyingPathNavigation(this, level());
+        air.setCanOpenDoors(false);
+        air.setCanFloat(true);
+        air.setCanPassDoors(true);
+        navigation = air;
+    }
+
+    public void setFlightControlled(boolean controlled) {
+        flightControlled = controlled;
+    }
+
+    /** Golpe em andamento ou habilidade comandando o corpo: o controle de voo não mexe na velocidade. */
+    public boolean isMovementScripted() {
+        return flightControlled || (isAttacking() && !isTrackingWindup());
+    }
+
+    /**
+     * Armando um golpe com "track": o mob ainda voa para o alvo (o FlyerCombatGoal dirige), até o primeiro
+     * golpe ou a primeira investida (dali em diante o movimento é da física).
+     */
+    public boolean isTrackingWindup() {
+        return isAttacking() && attack.track() && attackTicks < attack.trackUntilTick();
+    }
+
+    public MobDefinition.Flight getFlight() {
+        return flight;
+    }
+
+    /** Atualiza a velocidade medida do alvo (média suavizada do deslocamento por tick). */
+    private void trackTargetMotion() {
+        LivingEntity target = getTarget();
+        if (target != trackedTarget) {
+            trackedTarget = target;
+            lastTargetPos = target == null ? null : target.position();
+            targetVelocity = Vec3.ZERO;
+            return;
+        }
+        if (target == null) {
+            return;
+        }
+        Vec3 now = target.position();
+        Vec3 step = now.subtract(lastTargetPos);
+        lastTargetPos = now;
+        if (step.lengthSqr() > 4) {
+            step = Vec3.ZERO; // teleporte, não movimento
+        }
+        targetVelocity = targetVelocity.scale(0.6).add(step.scale(0.4));
+    }
+
+    /**
+     * Onde o alvo vai estar daqui a {@code ticks} ticks, se mantiver o movimento horizontal (pulos não entram:
+     * a altura medida oscila demais).
+     */
+    public Vec3 predictPosition(LivingEntity target, int ticks) {
+        Vec3 velocity = target == trackedTarget ? targetVelocity : Vec3.ZERO;
+        return target.position().add(velocity.x * ticks, 0, velocity.z * ticks);
+    }
+
+    public boolean isFlyer() {
+        return flight != null;
+    }
+
+    @Override
+    protected Goal createStrollGoal() {
+        if (flight != null) {
+            return new FlyingStrollGoal(this, getDefinition().movement().stroll(), flight, 120);
+        }
+        return super.createStrollGoal();
+    }
+
+    /** Voador não leva dano de queda (os mergulhos e o ground_slam contam como queda para o vanilla). */
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        if (flight != null) {
+            return false;
+        }
+        return super.causeFallDamage(fallDistance, multiplier, source);
+    }
+
+    /** Sem gravidade, o corpo morto ficaria parado no ar durante a animação de morte. */
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        setNoGravity(false);
+        entityData.set(DATA_DORMANT, false);
+    }
+
+    /** Altura (Y) do topo do primeiro bloco sólido abaixo do mob, ou NaN se não há chão perto (vazio). */
+    private double groundBelow() {
+        BlockPos.MutableBlockPos pos = blockPosition().mutable();
+        int min = level().getMinBuildHeight();
+        for (int i = 0; i < 32 && pos.getY() >= min; i++, pos.move(Direction.DOWN)) {
+            BlockState state = level().getBlockState(pos);
+            if (!state.getCollisionShape(level(), pos).isEmpty()) {
+                return pos.getY() + state.getCollisionShape(level(), pos).max(Direction.Axis.Y);
+            }
+        }
+        return Double.NaN;
+    }
+
+    /**
+     * Mantém a altura de pairo: com alvo, os pés a combat_height dos pés dele; sem alvo, a hover_height do chão.
+     * Corrige a velocidade vertical só quando o mob está parado (sem caminho) ou fora da faixa permitida;
+     * durante o caminho o navegador sobe e desce sozinho. Sem chão por perto (sobre o vazio entre ilhas),
+     * mantém a altura em que está.
+     */
+    private void hoverStep() {
+        double ground = groundBelow();
+        if (Double.isNaN(ground)) {
+            return;
+        }
+        double height = getY() - ground;
+        LivingEntity target = getTarget();
+        double wantedY = target != null && target.isAlive()
+                ? target.getY() + flight.combatHeight()
+                : ground + flight.hoverHeight();
+        if (moveControl instanceof FlyerMoveControl flyer) {
+            // Voo novo: o controle sobe e desce até a altura quando não há destino (o caminho já leva a altura).
+            if (getNavigation().isDone()) {
+                flyer.holdAltitude(Mth.clamp(wantedY, ground + 0.4, ground + flight.maxHeight()));
+            }
+            return;
+        }
+        boolean outside = height > flight.maxHeight() || height < 0.4;
+        if (getNavigation().isDone() || outside) {
+            double step = Mth.clamp((wantedY - getY()) * 0.15, -flight.climbSpeed(), flight.climbSpeed());
+            Vec3 motion = getDeltaMovement();
+            setDeltaMovement(motion.x, step, motion.z);
+        }
+    }
+
+    /**
+     * Investida de um mob voador: o impulso vai em direção ao alvo, para cima ou para baixo. "forward" do
+     * lunge é o teto; o impulso é o necessário para chegar ao alvo no tick do primeiro golpe, contando o
+     * arrasto do ar (0,91 por tick).
+     */
+    private Vec3 aimedLunge(MobAttack.Lunge lunge) {
+        Vec3 from = position().add(0, getBbHeight() * 0.5, 0);
+        int ticks = Math.max(1, attack.firstHitTick() - lunge.tick());
+        Vec3 to = predictPosition(attackTarget, ticks).add(0, attackTarget.getBbHeight() * 0.55, 0);
+        Vec3 line = to.subtract(from);
+        double distance = line.length();
+        if (distance < 1.0E-4) {
+            return Vec3.ZERO;
+        }
+        double factor = (1 - Math.pow(0.91, ticks)) / 0.09;
+        double impulse = Math.min(lunge.forward(), Math.max(0, distance - 0.6) / factor);
+        return line.scale(impulse / distance);
+    }
+
+    /** Escala só visual do modelo (1 = como foi exportado). Lida pelo renderer a cada quadro. */
+    public float getRenderScale() {
+        return entityData.get(DATA_RENDER_SCALE);
+    }
+
+    @Override
+    protected Goal createMeleeGoal() {
+        MobDefinition definition = getDefinition();
+        if (definition != null && definition.model().isPresent()) {
+            MobDefinition.Flight air = definition.model().flatMap(MobDefinition.Model::flight).orElse(null);
+            if (air != null && air.cruiseSpeed() > 0) {
+                return new FlyerCombatGoal(this, air.combat());
+            }
+            return new TimedMeleeAttackGoal(this, chaseSpeed());
+        }
+        return super.createMeleeGoal();
+    }
+
+    /** Id do modelo, ex.: "oldstories:wendigo". Sincronizado com o cliente. */
+    public String getModelId() {
+        return entityData.get(DATA_MODEL);
+    }
+
+    // --- Hitbox vinda do JSON ---
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        if (getModelId().isEmpty()) {
+            return super.getDefaultDimensions(pose);
+        }
+        return EntityDimensions.scalable(entityData.get(DATA_WIDTH), entityData.get(DATA_HEIGHT));
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_WIDTH.equals(key) || DATA_HEIGHT.equals(key) || DATA_MODEL.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    // --- Animação de ação (ataques, dano, habilidades) ---
+
+    /**
+     * Toca uma animação do arquivo do modelo por {@code ticks} ticks. É assim que as habilidades
+     * do JSON animam o mob: {@code mob.playAction("howl", 40)}.
+     */
+    public void playAction(String anim, int ticks) {
+        if (level().isClientSide) {
+            return;
+        }
+        actionCounter++;
+        actionTicksLeft = ticks;
+        entityData.set(DATA_ACTION, actionCounter + "|" + anim);
+    }
+
+    private void clearAction() {
+        actionTicksLeft = 0;
+        if (!entityData.get(DATA_ACTION).isEmpty()) {
+            entityData.set(DATA_ACTION, "");
+        }
+    }
+
+    // --- Ataque sincronizado com a animação ---
+
+    public boolean isAttacking() {
+        return attackTicks >= 0;
+    }
+
+    public boolean canStartAttack() {
+        return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch;
+    }
+
+    /** Armando o golpe (antes do primeiro impacto): ainda pode girar para o alvo. */
+    public boolean isWindingUp() {
+        return isAttacking() && attackTicks < attack.firstHitTick();
+    }
+
+    /** Distância em blocos entre a borda da hitbox do mob e a do alvo (0 = colados). */
+    public double attackGap(LivingEntity target) {
+        double dx = Math.max(0, Math.max(getBoundingBox().minX - target.getBoundingBox().maxX,
+                target.getBoundingBox().minX - getBoundingBox().maxX));
+        double dz = Math.max(0, Math.max(getBoundingBox().minZ - target.getBoundingBox().maxZ,
+                target.getBoundingBox().minZ - getBoundingBox().maxZ));
+        return Math.sqrt(dx * dx + dz * dz);
+    }
+
+    /** Tem algum ataque que alcança o alvo daqui? (O objetivo de IA usa isso para parar de andar.) */
+    public boolean hasAttackInRange(LivingEntity target) {
+        double gap = attackGap(target);
+        for (MobAttack candidate : attacks) {
+            if (candidate.inRange(gap)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Sorteia o ataque desta investida entre os que alcançam o alvo, por peso. Evita repetir o
+     * último quando existe outra opção, para a luta não virar o mesmo golpe em sequência.
+     */
+    private int pickAttack(LivingEntity target) {
+        double gap = attackGap(target);
+        List<Integer> pool = new ArrayList<>();
+        for (int i = 0; i < attacks.size(); i++) {
+            if (attacks.get(i).inRange(gap)) {
+                pool.add(i);
+            }
+        }
+        if (pool.isEmpty()) {
+            return -1;
+        }
+        if (pool.size() > 1) {
+            pool.removeIf(i -> i == lastAttackIndex);
+        }
+        float total = 0;
+        for (int i : pool) {
+            total += attacks.get(i).weight();
+        }
+        float roll = getRandom().nextFloat() * total;
+        for (int i : pool) {
+            roll -= attacks.get(i).weight();
+            if (roll <= 0) {
+                return i;
+            }
+        }
+        return pool.get(pool.size() - 1);
+    }
+
+    /**
+     * Sorteia o próximo golpe por peso, sem olhar o alcance (o voador escolhe antes e se posiciona para ele).
+     * Evita repetir o último. -1 sem ataques.
+     */
+    public int planAttack() {
+        if (pendingFollowUp >= 0) {
+            return pendingFollowUp;
+        }
+        List<Integer> pool = new ArrayList<>();
+        for (int i = 0; i < attacks.size(); i++) {
+            pool.add(i);
+        }
+        if (pool.size() > 1) {
+            pool.removeIf(i -> i == lastAttackIndex);
+        }
+        if (pool.isEmpty()) {
+            return -1;
+        }
+        float total = 0;
+        for (int i : pool) {
+            total += attacks.get(i).weight();
+        }
+        float roll = getRandom().nextFloat() * total;
+        for (int i : pool) {
+            roll -= attacks.get(i).weight();
+            if (roll <= 0) {
+                return i;
+            }
+        }
+        return pool.get(pool.size() - 1);
+    }
+
+    /** O último golpe pediu uma emenda ("follow_up")? O voador pula o intervalo de circular. */
+    public boolean hasFollowUp() {
+        return pendingFollowUp >= 0;
+    }
+
+    public MobAttack attackAt(int index) {
+        return attacks.get(index);
+    }
+
+    /** Começa um ataque sorteado. Retorna falso se nenhum alcança o alvo daqui. */
+    public boolean startAttack(LivingEntity target) {
+        if (!canStartAttack()) {
+            return false;
+        }
+        int index = pickAttack(target);
+        return index >= 0 && beginAttack(target, index);
+    }
+
+    /** Começa o golpe {@code index}, se ele alcança o alvo daqui. */
+    public boolean startAttack(LivingEntity target, int index) {
+        if (!canStartAttack() || index < 0 || index >= attacks.size()
+                || !attacks.get(index).inRange(attackGap(target))) {
+            return false;
+        }
+        return beginAttack(target, index);
+    }
+
+    private boolean beginAttack(LivingEntity target, int index) {
+        lastAttackIndex = index;
+        pendingFollowUp = -1;
+        attack = attacks.get(index);
+        attackTarget = target;
+        attackTicks = 0;
+        entityData.set(DATA_ATTACKING, true);
+        playAction(attack.anim(), attack.lengthTicks());
+        attack.sound().ifPresent(sound -> sound.play(level(), this));
+        return true;
+    }
+
+    /**
+     * Gira o corpo inteiro (não só a cabeça) na direção do alvo, até turn_speed graus por tick.
+     * Sem isso o corpo de um quadrúpede fica parado na direção em que vinha andando e a mordida
+     * sai de lado.
+     */
+    public void faceTarget(LivingEntity target) {
+        double dx = target.getX() - getX();
+        double dz = target.getZ() - getZ();
+        if (dx * dx + dz * dz < 1.0E-4 || attack == null) {
+            return;
+        }
+        float wanted = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
+        float yaw = Mth.approachDegrees(getYRot(), wanted, attack.turnSpeed());
+        setYRot(yaw);
+        yBodyRot = yaw;
+        yHeadRot = yaw;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // No cliente o corpo de um mob parado não acompanha a cabeça; durante o ataque, acompanha.
+        if (level().isClientSide && entityData.get(DATA_ATTACKING)) {
+            yBodyRot = yHeadRot;
+        }
+        // Estátua (ou despertando): corpo e cabeça na direção dela, sem o giro do corpo que o cliente faz sozinho.
+        if (level().isClientSide && entityData.get(DATA_DORMANT)) {
+            yBodyRot = getYRot();
+            yBodyRotO = yRotO;
+            yHeadRot = getYRot();
+            yHeadRotO = yRotO;
+        }
+        if (level().isClientSide) {
+            trackGait();
+        } else if (dormant != null) {
+            tickDormant();
+        }
+    }
+
+    // --- Marchas (só no cliente) ---
+
+    private static String encodeGaits(List<MobDefinition.Gait> gaits) {
+        StringBuilder out = new StringBuilder();
+        for (MobDefinition.Gait g : gaits) {
+            if (out.length() > 0) {
+                out.append(';');
+            }
+            // String.valueOf(float) não depende do idioma (sempre ponto decimal)
+            out.append(g.anim()).append(',').append(g.stride()).append(',').append(g.cycle())
+                    .append(',').append(g.enter()).append(',').append(g.exit());
+        }
+        return out.toString();
+    }
+
+    private List<MobDefinition.Gait> gaits() {
+        String source = entityData.get(DATA_GAITS);
+        if (!source.equals(clientGaitsSource)) {
+            clientGaitsSource = source;
+            List<MobDefinition.Gait> parsed = new ArrayList<>();
+            for (String part : source.split(";")) {
+                String[] f = part.split(",");
+                if (f.length != 5) {
+                    continue;
+                }
+                try {
+                    parsed.add(new MobDefinition.Gait(f[0], Float.parseFloat(f[1]), Float.parseFloat(f[2]),
+                            Float.parseFloat(f[3]), Float.parseFloat(f[4])));
+                } catch (NumberFormatException ignored) {
+                    // entrada inválida: a marcha é ignorada
+                }
+            }
+            clientGaits = List.copyOf(parsed);
+            gaitIndex = 0;
+            gaitTicks = 0;
+        }
+        return clientGaits;
+    }
+
+    /**
+     * Mede a velocidade horizontal real pela variação da posição neste tick (não pelo "limb swing", que
+     * o vanilla limita e escala) e escolhe a marcha: a mais rápida cujo "enter" a velocidade alcança;
+     * só sai de uma marcha quando a velocidade cai abaixo do "exit" dela; fica pelo menos
+     * {@link #GAIT_MIN_TICKS} numa marcha.
+     */
+    private void trackGait() {
+        double dx = getX() - xo;
+        double dz = getZ() - zo;
+        clientSpeed += SPEED_SMOOTHING * (Math.sqrt(dx * dx + dz * dz) - clientSpeed);
+        List<MobDefinition.Gait> gaits = gaits();
+        if (gaits.size() < 2) {
+            gaitIndex = 0;
+            return;
+        }
+        gaitTicks++;
+        int fastest = 0;
+        for (int i = 1; i < gaits.size(); i++) {
+            if (clientSpeed >= gaits.get(i).enter()) {
+                fastest = i;
+            }
+        }
+        int target = gaitIndex;
+        if (fastest > gaitIndex) {
+            target = fastest;
+        } else if (gaitIndex > 0 && clientSpeed < gaits.get(gaitIndex).exit()) {
+            target = Math.min(fastest, gaitIndex - 1);
+        }
+        if (target != gaitIndex && gaitTicks >= GAIT_MIN_TICKS) {
+            gaitIndex = target;
+            gaitTicks = 0;
+        }
+    }
+
+    /** Taxa da animação da marcha atual para a passada acompanhar o chão. */
+    private double gaitRate() {
+        MobDefinition.Gait gait = clientGaits.get(Math.min(gaitIndex, clientGaits.size() - 1));
+        double stride = gait.stride() * getScale();
+        double blocksPerSecond = clientSpeed * 20.0;
+        return Mth.clamp(blocksPerSecond * gait.cycle() / Math.max(stride, 1.0E-3), GAIT_RATE_MIN, GAIT_RATE_MAX);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (level() instanceof ServerLevel server && !ambient.isEmpty() && isAlive()) {
+            Burst.emitAmbient(ambient, server.getGameTime(), server, this);
+        }
+        if (cooldownTicks > 0) {
+            cooldownTicks--;
+        }
+        trackTargetMotion();
+        if (flight != null && isAlive() && !isAttacking() && !flightControlled && !returningToPerch
+                && !entityData.get(DATA_DORMANT)) {
+            hoverStep();
+        }
+        if (actionTicksLeft > 0 && --actionTicksLeft == 0) {
+            clearAction();
+        }
+        if (!isAttacking()) {
+            return;
+        }
+        if (isReturningHome() || returningToPerch) {
+            // Desistiu da luta (coleira ou volta ao poleiro): cancela o golpe.
+            endAttack();
+            clearAction();
+            return;
+        }
+        runAttackTick();
+    }
+
+    /** Um tick da linha do tempo do ataque: empurrões, partículas e golpes marcados para agora. */
+    private void runAttackTick() {
+        if (level() instanceof ServerLevel server) {
+            Burst.emitAt(attack.effects(), attackTicks, server, this, attackTarget);
+        }
+        for (MobAttack.Lunge lunge : attack.lunges()) {
+            if (lunge.tick() == attackTicks) {
+                Vec3 forward;
+                if (flight != null && lunge.forward() > 0 && attackTarget != null) {
+                    forward = aimedLunge(lunge);
+                } else {
+                    float yaw = getYRot() * Mth.DEG_TO_RAD;
+                    forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)).scale(lunge.forward());
+                }
+                setDeltaMovement(getDeltaMovement().add(forward.x, forward.y + lunge.up(), forward.z));
+                hasImpulse = true;
+            }
+        }
+        for (MobAttack.Hit hit : attack.hits()) {
+            if (hit.tick() == attackTicks) {
+                strike(hit);
+            }
+        }
+        // Voador com voo novo: depois do primeiro golpe, freia o embalo (o rasante passa do alvo e para perto,
+        // em vez de seguir vários blocos à deriva, sem controle, até o fim da animação).
+        if (flight != null && flight.cruiseSpeed() > 0 && attackTicks > attack.firstHitTick()) {
+            setDeltaMovement(getDeltaMovement().scale(FOLLOW_THROUGH_DRAG));
+        }
+        attackTicks++;
+        if (attackTicks >= attack.lengthTicks()) {
+            endAttack();
+        }
+    }
+
+    private void endAttack() {
+        pendingFollowUp = -1;
+        if (attack != null && attack.followUp().isPresent()) {
+            for (int i = 0; i < attacks.size(); i++) {
+                if (attacks.get(i).anim().equals(attack.followUp().get())) {
+                    pendingFollowUp = i;
+                    break;
+                }
+            }
+        }
+        attackTicks = -1;
+        attackTarget = null;
+        cooldownTicks = attack == null ? 20 : attack.cooldownTicks();
+        attack = null;
+        entityData.set(DATA_ATTACKING, false);
+    }
+
+    /**
+     * Um impacto: acerta só quem ainda está ao alcance, dentro do arco e à vista. Sem "aoe" acerta
+     * apenas o alvo da investida; com "aoe", todo jogador na área (golpes de garra largos).
+     */
+    private void strike(MobAttack.Hit hit) {
+        // Voador: meio bloco de folga na vertical (ele bate de cima, e a caixa vanilla não cresce em Y).
+        AABB reach = getAttackBoundingBox().inflate(hit.reach(), flight != null ? 0.5 : 0, hit.reach());
+        List<LivingEntity> hurt = new ArrayList<>();
+        if (hit.aoe()) {
+            for (Player player : level().getEntitiesOfClass(Player.class, reach,
+                    player -> !player.isCreative() && !player.isSpectator())) {
+                hurt.add(player);
+            }
+        } else if (attackTarget != null && attackTarget.isAlive()
+                && reach.intersects(attackTarget.getHitbox())) {
+            hurt.add(attackTarget);
+        }
+        boolean connected = false;
+        for (LivingEntity victim : hurt) {
+            if (!inArc(victim, hit.arc()) || !getSensing().hasLineOfSight(victim)) {
+                continue;
+            }
+            float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage();
+            if (victim.hurt(damageSources().mobAttack(this), damage)) {
+                connected = true;
+                setLastHurtMob(victim);
+                applyPush(victim, hit);
+            }
+        }
+        if (connected) {
+            hit.sound().ifPresent(sound -> sound.play(level(), this));
+            if (level() instanceof ServerLevel server) {
+                for (Burst burst : hit.particles()) {
+                    burst.emit(server, this, hurt.isEmpty() ? null : hurt.get(0));
+                }
+            }
+        }
+    }
+
+    /** O alvo está dentro da abertura do golpe, medida a partir da direção em que o mob está virado? */
+    private boolean inArc(Entity target, float arc) {
+        if (arc >= 360F) {
+            return true;
+        }
+        double dx = target.getX() - getX();
+        double dz = target.getZ() - getZ();
+        if (dx * dx + dz * dz < 1.0E-4) {
+            return true;
+        }
+        float toTarget = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
+        return Math.abs(Mth.degreesDifference(getYRot(), toTarget)) <= arc / 2F;
+    }
+
+    private void applyPush(LivingEntity victim, MobAttack.Hit hit) {
+        if (hit.knockback() > 0) {
+            float yaw = getYRot() * Mth.DEG_TO_RAD;
+            victim.knockback(hit.knockback(), Mth.sin(yaw), -Mth.cos(yaw));
+        }
+        if (hit.lift() > 0) {
+            victim.setDeltaMovement(victim.getDeltaMovement().add(0, hit.lift(), 0));
+        }
+        if (hit.knockback() > 0 || hit.lift() > 0) {
+            victim.hurtMarked = true;
+        }
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        // Estátua que apanha acorda (antes do dano, para a animação de despertar vir no lugar da "hurt").
+        if (!level().isClientSide && dormant != null && dormant.wakeOnDamage() && amount > 0
+                && entityData.get(DATA_DORMANT) && wakeTicksLeft == 0) {
+            startWake(source.getEntity() instanceof Player player ? player : null);
+        }
+        // Atacada enquanto volta ao poleiro: volta a lutar (antes do dano, para o agro e o HurtByTarget valerem).
+        if (!level().isClientSide && returningToPerch && amount > 0 && source.getEntity() instanceof Player player
+                && !player.isCreative() && !player.isSpectator()) {
+            stopReturning();
+        }
+        boolean hurt = super.hurt(source, amount);
+        // Não interrompe o ataque: a telegrafia continua valendo mesmo se ele apanhar.
+        // Dormente sem acordar por dano: a animação "hurt" taparia o poleiro e o contador não corre sem IA.
+        if (hurt && !level().isClientSide && isAlive() && !isAttacking() && actionTicksLeft <= 0
+                && !entityData.get(DATA_DORMANT)) {
+            playAction(ANIM_HURT, hurtTicks);
+        }
+        return hurt;
+    }
+
+    // --- GeckoLib ---
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        String prefix = animationPrefix();
+        RawAnimation idle = RawAnimation.begin().thenLoop(prefix + ".idle");
+        RawAnimation walk = RawAnimation.begin().thenLoop(prefix + ".walk");
+        RawAnimation perch = RawAnimation.begin().thenLoop(prefix + "." + ANIM_PERCH);
+        controllers.add(new PhasedAnimationController<>(this, CONTROLLER, TRANSITION_TICKS, state -> {
+                    String action = entityData.get(DATA_ACTION);
+                    if (!action.isEmpty()) {
+                        if (!action.equals(playingAction)) {
+                            playingAction = action;
+                            // O nome pode repetir (dois golpes iguais seguidos); o contador muda, e o
+                            // reset força o GeckoLib a recomeçar a animação em vez de continuar nela.
+                            state.getController().forceAnimationReset();
+                        }
+                        return state.setAndContinue(actionAnim(prefix, action));
+                    }
+                    playingAction = "";
+                    if (entityData.get(DATA_DORMANT)) {
+                        walkingAnim = false;
+                        return state.setAndContinue(perch);
+                    }
+                    // Não usa state.isMoving(): ele compara a velocidade do pacote com um limite fixo e,
+                    // num mob controlado pelo servidor, fica ligando e desligando, reiniciando a caminhada.
+                    float swing = state.getLimbSwingAmount();
+                    walkingAnim = walkingAnim ? swing > WALK_STOP : swing > WALK_START;
+                    if (!walkingAnim) {
+                        return state.setAndContinue(idle);
+                    }
+                    List<MobDefinition.Gait> gaits = gaits();
+                    if (gaits.isEmpty()) {
+                        return state.setAndContinue(walk);
+                    }
+                    // a troca de marcha usa a transição do controlador (TRANSITION_TICKS)
+                    String anim = gaits.get(Math.min(gaitIndex, gaits.size() - 1)).anim();
+                    return state.setAndContinue(gaitAnims.computeIfAbsent(anim,
+                            key -> RawAnimation.begin().thenLoop(prefix + "." + key)));
+                })
+                .setAnimationSpeedHandler(GeoRpgMob::animationSpeed));
+    }
+
+    /** "12|claw_left" → a animação "animation.wendigo.claw_left" (em cache por nome). */
+    private RawAnimation actionAnim(String prefix, String action) {
+        String name = action.substring(action.indexOf('|') + 1);
+        return actionAnims.computeIfAbsent(name, key -> RawAnimation.begin().thenPlay(prefix + "." + key));
+    }
+
+    /**
+     * Velocidade das animações deste controlador. As ações ficam sempre em 1 para os golpes continuarem
+     * batendo com os ticks do JSON. A locomoção, com "gaits", acompanha a velocidade real a cada quadro
+     * (o {@link PhasedAnimationController} integra o tempo, então mudar a taxa não faz a animação pular);
+     * sem "gaits", usa o walk_anim_speed fixo do JSON.
+     */
+    private double animationSpeed() {
+        if (!entityData.get(DATA_ACTION).isEmpty() || !walkingAnim) {
+            return 1.0;
+        }
+        if (!gaits().isEmpty()) {
+            return gaitRate();
+        }
+        return entityData.get(DATA_WALK_ANIM_SPEED);
+    }
+
+    /** "oldstories:wendigo" → "animation.wendigo" (convenção do Blockbench). */
+    private String animationPrefix() {
+        ResourceLocation id = ResourceLocation.tryParse(getModelId());
+        return "animation." + (id == null ? "missing" : id.getPath());
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animationCache;
+    }
+}

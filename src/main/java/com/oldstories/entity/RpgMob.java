@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
+import com.oldstories.entity.goal.LeashedMeleeAttackGoal;
 import com.oldstories.entity.goal.ReturnHomeGoal;
 import com.oldstories.entity.goal.UseAbilityGoal;
 import com.oldstories.mob.MobBehavior;
@@ -27,8 +28,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
@@ -88,7 +89,8 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
                 .add(Attributes.MAX_HEALTH, 20)
                 .add(Attributes.ATTACK_DAMAGE, 2)
                 .add(Attributes.MOVEMENT_SPEED, 0.25)
-                .add(Attributes.FOLLOW_RANGE, 16);
+                .add(Attributes.FOLLOW_RANGE, 16)
+                .add(Attributes.FLYING_SPEED, 0.3);
     }
 
     @Override
@@ -131,7 +133,7 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         setDropChance(EquipmentSlot.MAINHAND, 0F);
 
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new ReturnHomeGoal(this, 1.2));
+        goalSelector.addGoal(1, new ReturnHomeGoal(this, definition.movement().returnHome()));
         if (!definition.abilities().isEmpty()) {
             goalSelector.addGoal(2, new UseAbilityGoal(this, definition.abilities()));
         }
@@ -139,14 +141,34 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
             goalSelector.addGoal(3, new RangedBowAttackGoal<>(this, 1.0, definition.attackIntervalTicks(),
                     definition.attackRange()));
         } else {
-            goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, true));
+            goalSelector.addGoal(3, createMeleeGoal());
         }
-        goalSelector.addGoal(5, new RandomStrollGoal(this, 0.8, 120));
+        goalSelector.addGoal(5, createStrollGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    /** Objetivo de passeio. Mobs voadores trocam por um que anda no ar. */
+    protected Goal createStrollGoal() {
+        return new RandomStrollGoal(this, definition.movement().stroll(), 120);
+    }
+
+    /** Objetivo de ataque corpo a corpo. Mobs com animação de ataque trocam por um com telegrafia. */
+    protected Goal createMeleeGoal() {
+        return new LeashedMeleeAttackGoal(this, chaseSpeed());
+    }
+
+    /** Modificador de velocidade da perseguição ("movement.chase" do JSON, padrão 1,15). */
+    protected double chaseSpeed() {
+        return definition == null ? MobDefinition.Movement.DEFAULT.chase() : definition.movement().chase();
+    }
+
+    /** Definição aplicada (null antes de {@link #applyDefinition}). */
+    protected MobDefinition getDefinition() {
+        return definition;
     }
 
     private void setBaseAttribute(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
@@ -177,6 +199,13 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         super.customServerAiStep();
         if (tickCount % NAMEPLATE_UPDATE_TICKS == 0) {
             updateNameplate();
+        }
+        if (!usesZoneLeash()) {
+            // Volta própria (poleiro): só o agro por dano vale aqui.
+            if (tickCount % THREAT_CHECK_TICKS == 0) {
+                updateTargetFromThreat();
+            }
+            return;
         }
         if (home == null || territory == null) {
             return;
@@ -284,6 +313,19 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
 
     public boolean isReturningHome() {
         return returningHome;
+    }
+
+    /**
+     * Usa a coleira da zona (puxou longe, cura na hora e volta para casa)? Mobs com volta própria
+     * (o poleiro dormente do {@link GeoRpgMob}) desligam, para os dois sistemas não brigarem.
+     */
+    protected boolean usesZoneLeash() {
+        return true;
+    }
+
+    /** Esquece a tabela de agro (o mob desistiu da luta). */
+    protected void clearThreat() {
+        threat.clear();
     }
 
     public BlockPos getHome() {

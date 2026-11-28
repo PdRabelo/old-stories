@@ -2,6 +2,9 @@ package com.oldstories.network;
 
 import java.util.function.Consumer;
 
+import com.oldstories.entity.SpellProjectile;
+import com.oldstories.entity.SpellZone;
+
 /**
  * Ponte para ações que precisam de classes exclusivas do cliente (abrir telas, por exemplo).
  * O registro de pacotes roda nos dois lados e não pode citar essas classes diretamente;
@@ -14,4 +17,12 @@ public final class ClientBridge {
     public static volatile Consumer<OpenDialoguePayload> openDialogue = payload -> {};
     public static volatile Runnable closeDialogue = () -> {};
     public static volatile Consumer<OpenShopPayload> openShop = payload -> {};
+    /** Efeito V2 (docs/FORJA_EFEITOS_V2.md): o cliente desenha. */
+    public static volatile Consumer<FxPlayPayload> playFx = payload -> {};
+    /** Soltar ou parar um efeito V2 preso a uma entidade (brilho do conjurador). */
+    public static volatile Consumer<FxReleasePayload> releaseFx = payload -> {};
+    /** Tick de uma zona de skill no cliente: o cliente cria e mantém o visual dela. */
+    public static volatile Consumer<SpellZone> zoneTick = zone -> {};
+    /** Tick de um projétil de skill no cliente: o cliente cria e mantém o visual de voo dele. */
+    public static volatile Consumer<SpellProjectile> projectileTick = projectile -> {};
 }

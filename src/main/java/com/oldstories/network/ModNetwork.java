@@ -19,7 +19,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "8";
+    private static final String PROTOCOL_VERSION = "10";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -52,6 +52,11 @@ public final class ModNetwork {
 
         registrar.playToClient(DamageNumberPayload.TYPE, DamageNumberPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientDamageNumbers.add(payload)));
+
+        registrar.playToClient(FxPlayPayload.TYPE, FxPlayPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.playFx.accept(payload)));
+        registrar.playToClient(FxReleasePayload.TYPE, FxReleasePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.releaseFx.accept(payload)));
 
         registrar.playToServer(DodgePayload.TYPE, DodgePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {

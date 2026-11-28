@@ -4,10 +4,13 @@ import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.mob.ability.MobAbilities;
 import com.oldstories.mob.ability.MobAbility;
+import com.oldstories.mob.fx.Burst;
+import com.oldstories.mob.fx.SoundSpec;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -35,7 +38,9 @@ public record MobDefinition(
         float followRange,
         Ranged ranged,
         Rewards rewards,
-        List<MobAbility> abilities) {
+        List<MobAbility> abilities,
+        Optional<Model> model,
+        Movement movement) {
 
     public static final Codec<MobDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(MobDefinition::name),
@@ -51,8 +56,180 @@ public record MobDefinition(
             Codec.FLOAT.optionalFieldOf("follow_range", 16F).forGetter(MobDefinition::followRange),
             Ranged.CODEC.forGetter(MobDefinition::ranged),
             Rewards.CODEC.forGetter(MobDefinition::rewards),
-            MobAbilities.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(MobDefinition::abilities)
+            MobAbilities.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(MobDefinition::abilities),
+            Model.CODEC.optionalFieldOf("model").forGetter(MobDefinition::model),
+            Movement.CODEC.optionalFieldOf("movement", Movement.DEFAULT).forGetter(MobDefinition::movement)
     ).apply(instance, MobDefinition::new));
+
+    /**
+     * Modificadores de velocidade de cada estado (multiplicam o atributo "speed"). Padrões: passeio 0,8,
+     * perseguição 1,15, volta para casa 1,2. No chão do vanilla a velocidade cresce com o QUADRADO de
+     * atributo × modificador, então perseguir a 1,15 é ~2× passear a 0,8 (a forja usa isso para estimar a
+     * taxa das marchas).
+     */
+    public record Movement(float stroll, float chase, float returnHome) {
+        public static final Movement DEFAULT = new Movement(0.8F, 1.15F, 1.2F);
+        public static final Codec<Movement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.floatRange(0.05F, 5F).optionalFieldOf("stroll", DEFAULT.stroll()).forGetter(Movement::stroll),
+                Codec.floatRange(0.05F, 5F).optionalFieldOf("chase", DEFAULT.chase()).forGetter(Movement::chase),
+                Codec.floatRange(0.05F, 5F).optionalFieldOf("return_home", DEFAULT.returnHome()).forGetter(Movement::returnHome)
+        ).apply(instance, Movement::new));
+    }
+
+    /**
+     * Uma marcha (locomoção) do modelo. A lista "gaits" vai da mais lenta para a mais rápida.
+     * - anim: nome da animação ("walk", "run").
+     * - stride: blocos que o corpo avança por ciclo da animação, na escala 1 do modelo (o jogo multiplica
+     *   pela escala do mob). A forja mede isso nos pés.
+     * - cycle: duração do ciclo em segundos.
+     * - enter / exit: velocidade horizontal (blocos/tick) para entrar e sair desta marcha (histerese).
+     *   A primeira marcha não usa enter/exit.
+     */
+    public record Gait(String anim, float stride, float cycle, float enter, float exit) {
+        public static final Codec<Gait> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.fieldOf("anim").forGetter(Gait::anim),
+                Codec.floatRange(0.01F, 64F).fieldOf("stride").forGetter(Gait::stride),
+                Codec.floatRange(0.05F, 30F).fieldOf("cycle").forGetter(Gait::cycle),
+                Codec.floatRange(0F, 10F).optionalFieldOf("enter", 0F).forGetter(Gait::enter),
+                Codec.floatRange(0F, 10F).optionalFieldOf("exit", 0F).forGetter(Gait::exit)
+        ).apply(instance, Gait::new));
+    }
+
+    /**
+     * Modelo próprio (GeckoLib) no lugar do corpo humanoide.
+     * - geo: id do modelo. "oldstories:corrupted_wolf" lê assets/oldstories/geo/entity/corrupted_wolf.geo.json,
+     *   assets/oldstories/animations/entity/corrupted_wolf.animation.json e as animações
+     *   animation.corrupted_wolf.idle / walk / hurt, mais a animação de cada ataque.
+     * - width, height: hitbox em blocos (o atributo de escala multiplica por cima).
+     * - walk_anim_speed: velocidade fixa da animação "walk" enquanto anda (1 = como foi autorada). Só vale
+     *   sem "gaits".
+     * - gaits: marchas guiadas pela velocidade real (ver {@link Gait}); a taxa da animação acompanha o chão.
+     *   Opcional: sem ele vale walk_anim_speed (mobs antigos).
+     * - attacks: os ataques corpo a corpo, sorteados a cada investida (ver {@link MobAttack}).
+     * - hurt_ticks: duração da animação "hurt" (o servidor precisa saber quando ela acaba).
+     * - ambient: partículas contínuas do mob (campo "every_ticks" de cada emissão).
+     * - flight: o mob voa (sem gravidade, navegação aérea) e paira a "hover_height" blocos do chão; ver {@link Flight}.
+     * - dormant: o mob nasce "estátua" e só acorda por proximidade ou dano; ver {@link Dormant}.
+     * - render_scale: escala SÓ VISUAL do modelo (padrão 1). A forja escreve 1/k quando autora o
+     *   modelo com k texels por pixel (geometria k vezes maior no arquivo). Não mexe na hitbox, que
+     *   continua vindo de width/height; para mudar o tamanho do mob no mundo use o campo "scale".
+     */
+    public record Model(ResourceLocation geo, float width, float height, float walkAnimSpeed,
+                        List<MobAttack> attacks, int hurtTicks, List<Burst> ambient, float renderScale,
+                        List<Gait> gaits, Optional<Flight> flight, Optional<Dormant> dormant) {
+        public static final Codec<Model> CODEC = RecordCodecBuilder.<Model>create(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("geo").forGetter(Model::geo),
+                Codec.floatRange(0.1F, 16F).fieldOf("width").forGetter(Model::width),
+                Codec.floatRange(0.1F, 16F).fieldOf("height").forGetter(Model::height),
+                Codec.floatRange(0.1F, 5F).optionalFieldOf("walk_anim_speed", 1F).forGetter(Model::walkAnimSpeed),
+                MobAttack.CODEC.listOf().fieldOf("attacks").forGetter(Model::attacks),
+                Codec.intRange(1, 100).optionalFieldOf("hurt_ticks", 12).forGetter(Model::hurtTicks),
+                Burst.CODEC.listOf().optionalFieldOf("ambient", List.of()).forGetter(Model::ambient),
+                Codec.floatRange(0.01F, 16F).optionalFieldOf("render_scale", 1F).forGetter(Model::renderScale),
+                Gait.CODEC.listOf().optionalFieldOf("gaits", List.of()).forGetter(Model::gaits),
+                Flight.CODEC.optionalFieldOf("flight").forGetter(Model::flight),
+                Dormant.CODEC.optionalFieldOf("dormant").forGetter(Model::dormant)
+        ).apply(instance, Model::new)).validate(model -> model.attacks().isEmpty()
+                ? DataResult.error(() -> "o modelo precisa de pelo menos um ataque em \"attacks\"")
+                : DataResult.success(model));
+    }
+
+    /**
+     * Poleiro dormente ("dormant" dentro de "model"). O mob nasce parado, tocando a animação "perch"
+     * (a pose de estátua, em loop), sem IA e sem alvo. Acorda quando um jogador (fora do criativo e do
+     * espectador) chega a "wake_range" blocos na horizontal (e até "wake_height" acima ou abaixo: uma vigia no alto
+     * da muralha vê quem passa lá embaixo) ou, com "wake_on_damage", quando leva dano: toca a animação
+     * "wake_anim" por "wake_ticks" ticks (ainda sem IA) e depois passa a lutar, já com o jogador que o
+     * acordou como alvo. Com "rest_ticks" maior que zero, depois desse tempo sem alvo ele volta ao
+     * ponto onde nasceu (o poleiro) e toca "rest_anim" por "rest_anim_ticks" ticks, voltando a ser estátua.
+     * Também desiste e volta se for puxado a mais de "leash_range" blocos do poleiro; enquanto volta,
+     * regenera "regen_per_second" da vida por segundo e, se um jogador chegar perto do poleiro ou o atacar,
+     * volta a lutar. "wake_sound" e "wake_sounds" tocam no começo do despertar; cada emissão de "wake_particles" sai
+     * no "tick" dela, contado do começo do despertar (lascas de pedra em ondas). Com "&lt;textura&gt;_stone.png" ao lado
+     * da textura, a estátua é de pedra e a pedra some durante o despertar (e volta no pouso).
+     */
+    public record Dormant(float wakeRange, boolean wakeOnDamage, String wakeAnim, int wakeTicks, int restTicks,
+                          String restAnim, int restAnimTicks, Optional<SoundSpec> wakeSound,
+                          List<Burst> wakeParticles, float leashRange, float regenPerSecond,
+                          List<SoundSpec> wakeSounds, float wakeHeight) {
+        public static final Codec<Dormant> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.floatRange(0.5F, 64F).optionalFieldOf("wake_range", 9F).forGetter(Dormant::wakeRange),
+                Codec.BOOL.optionalFieldOf("wake_on_damage", true).forGetter(Dormant::wakeOnDamage),
+                Codec.STRING.optionalFieldOf("wake_anim", "wake").forGetter(Dormant::wakeAnim),
+                Codec.intRange(1, 400).optionalFieldOf("wake_ticks", 40).forGetter(Dormant::wakeTicks),
+                Codec.intRange(0, 72000).optionalFieldOf("rest_ticks", 0).forGetter(Dormant::restTicks),
+                Codec.STRING.optionalFieldOf("rest_anim", "recover").forGetter(Dormant::restAnim),
+                Codec.intRange(1, 400).optionalFieldOf("rest_anim_ticks", 40).forGetter(Dormant::restAnimTicks),
+                SoundSpec.CODEC.optionalFieldOf("wake_sound").forGetter(Dormant::wakeSound),
+                Burst.CODEC.listOf().optionalFieldOf("wake_particles", List.of()).forGetter(Dormant::wakeParticles),
+                // Afastou-se mais que isto do poleiro: desiste da luta e volta (a coleira dos mobs de zona não vale aqui).
+                Codec.floatRange(2F, 128F).optionalFieldOf("leash_range", 24F).forGetter(Dormant::leashRange),
+                // Fração da vida máxima recuperada por segundo enquanto volta ao poleiro (0 = não regenera).
+                Codec.floatRange(0F, 1F).optionalFieldOf("regen_per_second", 0F).forGetter(Dormant::regenPerSecond),
+                // Mais sons tocados junto com "wake_sound" (o grito em camadas).
+                SoundSpec.CODEC.listOf().optionalFieldOf("wake_sounds", List.of()).forGetter(Dormant::wakeSounds),
+                // "wake_range" é horizontal (vigia no alto de muralha): até quantos blocos acima ou abaixo ela enxerga.
+                Codec.floatRange(0.5F, 128F).optionalFieldOf("wake_height", 8F).forGetter(Dormant::wakeHeight)
+        ).apply(instance, Dormant::new));
+    }
+
+    /**
+     * Voo do mob ("flight" dentro de "model"). Sem gravidade e com navegação aérea; parado ou passeando, o mob
+     * se mantém a "hover_height" blocos acima do chão (e nunca acima de "max_height"), sobe e desce a
+     * até "climb_speed" blocos por tick para voltar a essa faixa. Com alvo, mantém os pés a "combat_height"
+     * blocos acima dos pés do alvo (para os golpes alcançarem). "flying_speed" é o atributo de velocidade de voo
+     * (o do chão, "speed", não vale no ar): a ~0,3 o mob cruza ~1,3 bloco/s no passeio e ~1,9 na perseguição. Os golpes com "lunges" de "forward" positivo
+     * viram investidas em direção ao alvo (também para baixo): "forward" passa a ser o TETO do impulso, e o
+     * mob calcula o necessário para chegar ao alvo no tick do primeiro golpe.
+     *
+     * Voo novo (FlyerMoveControl): com "cruise_speed" > 0 (blocos por segundo) o mob voa por velocidade direta,
+     * sem o atributo: velocidade = cruise_speed × o modificador do "movement" (stroll, chase, return_home),
+     * acelerando e freando a até "accel" blocos/s², girando a até "turn_rate" graus por tick. A altura de pairo
+     * passa a ser mantida pelo próprio controle (climb_speed e flying_speed não valem). Sem "cruise_speed" fica o
+     * voo vanilla de antes.
+     */
+    public record Flight(float hoverHeight, float maxHeight, float climbSpeed, float combatHeight,
+                         float flyingSpeed, float cruiseSpeed, float accel, float turnRate, Combat combat) {
+        public static final Codec<Flight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.floatRange(0F, 32F).optionalFieldOf("hover_height", 1.5F).forGetter(Flight::hoverHeight),
+                Codec.floatRange(0F, 64F).optionalFieldOf("max_height", 5F).forGetter(Flight::maxHeight),
+                Codec.floatRange(0.005F, 1F).optionalFieldOf("climb_speed", 0.06F).forGetter(Flight::climbSpeed),
+                Codec.floatRange(-4F, 8F).optionalFieldOf("combat_height", 0.6F).forGetter(Flight::combatHeight),
+                Codec.floatRange(0.01F, 2F).optionalFieldOf("flying_speed", 0.3F).forGetter(Flight::flyingSpeed),
+                Codec.floatRange(0F, 40F).optionalFieldOf("cruise_speed", 0F).forGetter(Flight::cruiseSpeed),
+                Codec.floatRange(1F, 400F).optionalFieldOf("accel", 30F).forGetter(Flight::accel),
+                Codec.floatRange(1F, 180F).optionalFieldOf("turn_rate", 20F).forGetter(Flight::turnRate),
+                Combat.CODEC.optionalFieldOf("combat", Combat.DEFAULT).forGetter(Flight::combat)
+        ).apply(instance, Flight::new));
+
+        /**
+         * Luta de voadora (FlyerCombatGoal, só com "cruise_speed"). Entre um golpe e outro o mob circula o alvo a
+         * "orbit_radius" blocos e "orbit_height" acima dos pés dele, na velocidade "orbit_speed" (modificador do
+         * cruzeiro), por "orbit_min_ticks" a "orbit_max_ticks" ticks (sorteado). Depois escolhe o golpe e investe
+         * ("engage_speed") mirando onde o alvo vai estar daqui a até "lead_ticks" ticks; desiste e volta a circular
+         * depois de "engage_timeout_ticks". Terminado o golpe, recua "recover_distance" blocos e sobe
+         * "recover_height" por "recover_ticks" ticks: é a janela para o jogador revidar.
+         */
+        public record Combat(float orbitRadius, float orbitHeight, float orbitSpeed, int orbitMinTicks,
+                             int orbitMaxTicks, float engageSpeed, int engageTimeoutTicks, int leadTicks,
+                             int recoverTicks, float recoverDistance, float recoverHeight) {
+            public static final Combat DEFAULT = new Combat(5F, 2.5F, 0.75F, 12, 40, 1.3F, 60, 12, 14, 3.5F, 2F);
+
+            public static final Codec<Combat> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    Codec.floatRange(1F, 32F).optionalFieldOf("orbit_radius", DEFAULT.orbitRadius()).forGetter(Combat::orbitRadius),
+                    Codec.floatRange(-4F, 16F).optionalFieldOf("orbit_height", DEFAULT.orbitHeight()).forGetter(Combat::orbitHeight),
+                    Codec.floatRange(0.05F, 4F).optionalFieldOf("orbit_speed", DEFAULT.orbitSpeed()).forGetter(Combat::orbitSpeed),
+                    Codec.intRange(0, 400).optionalFieldOf("orbit_min_ticks", DEFAULT.orbitMinTicks()).forGetter(Combat::orbitMinTicks),
+                    Codec.intRange(0, 400).optionalFieldOf("orbit_max_ticks", DEFAULT.orbitMaxTicks()).forGetter(Combat::orbitMaxTicks),
+                    Codec.floatRange(0.05F, 4F).optionalFieldOf("engage_speed", DEFAULT.engageSpeed()).forGetter(Combat::engageSpeed),
+                    Codec.intRange(1, 400).optionalFieldOf("engage_timeout_ticks", DEFAULT.engageTimeoutTicks()).forGetter(Combat::engageTimeoutTicks),
+                    Codec.intRange(0, 60).optionalFieldOf("lead_ticks", DEFAULT.leadTicks()).forGetter(Combat::leadTicks),
+                    Codec.intRange(0, 200).optionalFieldOf("recover_ticks", DEFAULT.recoverTicks()).forGetter(Combat::recoverTicks),
+                    Codec.floatRange(0F, 16F).optionalFieldOf("recover_distance", DEFAULT.recoverDistance()).forGetter(Combat::recoverDistance),
+                    Codec.floatRange(-4F, 16F).optionalFieldOf("recover_height", DEFAULT.recoverHeight()).forGetter(Combat::recoverHeight)
+            ).apply(instance, Combat::new));
+        }
+    }
 
     /** Campos do comportamento "ranged": "attack_interval_ticks" e "attack_range". */
     public record Ranged(int attackIntervalTicks, float attackRange) {

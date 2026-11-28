@@ -1,5 +1,7 @@
 package com.oldstories.mob.ability;
 
+import java.util.Optional;
+
 import com.oldstories.entity.RpgMob;
 
 import net.minecraft.world.entity.LivingEntity;
@@ -20,7 +22,29 @@ public interface MobAbility {
 
     int windupTicks();
 
+    /**
+     * Animação do modelo tocada do começo da preparação até {@link #animTicks()} (campo "anim" do
+     * JSON). Mobs com modelo próprio telegrafam a habilidade com ela; sem isso o mob só ficaria
+     * parado. Mobs sem modelo (humanoides) ignoram.
+     */
+    default Optional<String> anim() {
+        return Optional.empty();
+    }
+
+    /** Por quantos ticks a animação da habilidade toca (o padrão cobre a preparação e o impacto). */
+    default int animTicks() {
+        return windupTicks() + 10;
+    }
+
     boolean canStart(RpgMob mob, LivingEntity target);
+
+    /**
+     * Ponto de referência da habilidade, guardado no começo da preparação e passado a {@link #tickWindup} e
+     * {@link #execute}. Por padrão é onde o mob está; habilidades de mobs voadores usam o ponto do chão do alvo.
+     */
+    default Vec3 targetOrigin(RpgMob mob, LivingEntity target) {
+        return mob.position();
+    }
 
     /** Começo da preparação. {@code origin} é a posição do mob nesse momento. */
     default void onStart(RpgMob mob, Vec3 origin) {}

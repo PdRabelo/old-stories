@@ -3,6 +3,9 @@ package com.oldstories.skill;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.oldstories.spell.ShieldFx;
+import com.oldstories.spell.SkillRun;
+
 /**
  * Estado de combate de um jogador: recargas, conjuração em andamento e escudo.
  * Temporário: não é salvo e zera ao morrer ou relogar.
@@ -15,10 +18,14 @@ public class SkillState {
     Skill castingSkill;
     long castStart;
     long castEnd;
+    /** Skill V2 em conjuração (a linha do tempo começou: alvo fixado, telegrafia no chão). */
+    SkillRun run;
 
     float shield;
     float shieldMax;
     long shieldUntil;
+    /** Casca e quebra do escudo V2 (null: escudo antigo, sem casca). */
+    ShieldFx shieldFx;
 
     private boolean combatMode;
 
@@ -41,6 +48,14 @@ public class SkillState {
         castingSkill = skill;
         castStart = start;
         castEnd = end;
+    }
+
+    /** Interrompe a skill V2 em conjuração, se houver (a telegrafia some). */
+    void cancelRun() {
+        if (run != null) {
+            run.cancel();
+            run = null;
+        }
     }
 
     void clearCast() {

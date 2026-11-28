@@ -3,6 +3,7 @@ package com.oldstories.entity.goal;
 import java.util.EnumSet;
 import java.util.List;
 
+import com.oldstories.entity.GeoRpgMob;
 import com.oldstories.entity.RpgMob;
 import com.oldstories.mob.ability.MobAbility;
 
@@ -67,9 +68,12 @@ public final class UseAbilityGoal extends Goal {
     public void start() {
         current = abilities.get(pendingIndex);
         readyAt[pendingIndex] = mob.level().getGameTime() + current.cooldownTicks();
-        origin = mob.position();
+        origin = current.targetOrigin(mob, target);
         ticks = 0;
         mob.getNavigation().stop();
+        if (mob instanceof GeoRpgMob geo) {
+            current.anim().ifPresent(anim -> geo.playAction(anim, current.animTicks()));
+        }
         current.onStart(mob, origin);
     }
 
@@ -102,6 +106,9 @@ public final class UseAbilityGoal extends Goal {
 
     @Override
     public void stop() {
+        if (mob instanceof GeoRpgMob geo) {
+            geo.setFlightControlled(false);
+        }
         current = null;
         target = null;
         pendingIndex = -1;

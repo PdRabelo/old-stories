@@ -20,6 +20,7 @@ import com.oldstories.player.RpgAttribute;
 import com.oldstories.player.StatFormulas;
 import com.oldstories.zone.SpawnZone;
 import com.oldstories.zone.SpawnZoneManager;
+import com.oldstories.worldgen.WorldgenCommands;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -46,6 +47,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /oldstories zone create <id> <raio> <mob> <máximo>   cria uma zona centrada em você
  *   /oldstories zone list                                lista as zonas
  *   /oldstories zone remove <id>                         apaga a zona e os mobs dela
+ * Efeitos de partícula e ambiente: ver {@link FxCommands}. Teste de skills: ver {@link SkillCommands}.
  * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}. Quests: ver {@link QuestCommands}. Regiões: ver {@link RegionCommands}.
  * Para recarregar os JSONs (mobs, zonas, NPCs, diálogos, lojas, quests, skills, classes): /reload
  */
@@ -94,7 +96,10 @@ public final class OldStoriesCommands {
                 .then(EconomyCommands.coins())
                 .then(EconomyCommands.shop())
                 .then(QuestCommands.quest())
-                .then(RegionCommands.region()));
+                .then(RegionCommands.region())
+                .then(FxCommands.fx())
+                .then(SkillCommands.skill())
+                .then(WorldgenCommands.wg()));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> zoneCommands() {

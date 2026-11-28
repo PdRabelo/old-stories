@@ -318,7 +318,9 @@ public final class SpawnZoneManager {
      */
     public static RpgMob spawn(ServerLevel level, ResourceLocation mobId, MobDefinition definition, BlockPos pos,
                                AABB territory, int leashRange) {
-        RpgMob mob = ModEntities.RPG_MOB.get().create(level);
+        RpgMob mob = definition.model().isPresent()
+                ? ModEntities.GEO_RPG_MOB.get().create(level)
+                : ModEntities.RPG_MOB.get().create(level);
         if (mob == null) {
             return null;
         }

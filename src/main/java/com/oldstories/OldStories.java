@@ -3,12 +3,15 @@ package com.oldstories;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.oldstories.effect.StatusVisualEvents;
+import com.oldstories.ambient.AmbientEvents;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.DamagePipeline;
 import com.oldstories.command.OldStoriesCommands;
 import com.oldstories.data.DataReloadEvents;
 import com.oldstories.dialogue.DialogueEvents;
 import com.oldstories.gameplay.StackSizes;
+import com.oldstories.harvest.HarvestEvents;
 import com.oldstories.magic.MagicEvents;
 import com.oldstories.quest.QuestEvents;
 import com.oldstories.gameplay.VanillaOverrides;
@@ -16,9 +19,13 @@ import com.oldstories.mob.MobEvents;
 import com.oldstories.network.ModNetwork;
 import com.oldstories.player.PlayerStatsEvents;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.registry.ModBlocks;
 import com.oldstories.registry.ModEffects;
 import com.oldstories.registry.ModEntities;
+import com.oldstories.registry.ModItems;
 import com.oldstories.skill.SkillEvents;
+import com.oldstories.worldgen.WorldgenEvents;
+import com.oldstories.worldgen.WorldgenRegistries;
 import com.oldstories.zone.RegionEvents;
 
 import net.neoforged.bus.api.IEventBus;
@@ -39,6 +46,10 @@ public class OldStories {
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModEffects.EFFECTS.register(modEventBus);
+        ModBlocks.BLOCKS.register(modEventBus);   // antes dos itens: cada bloco registra o item dele
+        ModItems.ITEMS.register(modEventBus);
+        ModItems.TABS.register(modEventBus);
+        WorldgenRegistries.register(modEventBus);
         modEventBus.addListener(ModNetwork::register);
         modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(StackSizes::onModifyDefaultComponents);
@@ -53,8 +64,12 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(DialogueEvents.class);
         NeoForge.EVENT_BUS.register(QuestEvents.class);
         NeoForge.EVENT_BUS.register(MagicEvents.class);
+        NeoForge.EVENT_BUS.register(StatusVisualEvents.class);
+        NeoForge.EVENT_BUS.register(AmbientEvents.class);
         NeoForge.EVENT_BUS.register(RegionEvents.class);
+        NeoForge.EVENT_BUS.register(HarvestEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
+        NeoForge.EVENT_BUS.register(WorldgenEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
 
         LOGGER.info("Old Stories carregado");

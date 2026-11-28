@@ -3,6 +3,8 @@ package com.oldstories.registry;
 import java.util.function.Supplier;
 
 import com.oldstories.OldStories;
+import com.oldstories.effect.StatusVisuals;
+import com.oldstories.harvest.HarvestSession;
 import com.oldstories.player.PlayerFlags;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.quest.QuestLog;
@@ -12,7 +14,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Dados extras que o mod guarda em entidades (por enquanto, só no jogador). */
+/** Dados extras que o mod guarda em entidades. */
 public final class ModAttachments {
     private ModAttachments() {}
 
@@ -47,4 +49,20 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<SkillState>> SKILL_STATE = ATTACHMENT_TYPES.register(
             "skill_state",
             () -> AttachmentType.builder(SkillState::new).build());
+
+    /** Coleta em andamento num ponto de coleta (canalização). Não é salvo: sessão volátil. */
+    public static final Supplier<AttachmentType<HarvestSession>> HARVEST_SESSION = ATTACHMENT_TYPES.register(
+            "harvest_session",
+            () -> AttachmentType.builder(HarvestSession::new).build());
+
+    /**
+     * Status com visual (molhado, enlameado) de qualquer entidade viva, sincronizado para todos os clientes que a
+     * veem (o NeoForge manda junto com a entidade e a cada mudança). Não é salvo: é refeito dos efeitos ativos ao
+     * entrar no mundo ({@code StatusVisualEvents}).
+     */
+    public static final Supplier<AttachmentType<StatusVisuals>> STATUS_VISUALS = ATTACHMENT_TYPES.register(
+            "status_visuals",
+            () -> AttachmentType.builder(() -> StatusVisuals.EMPTY)
+                    .sync(StatusVisuals.STREAM_CODEC)
+                    .build());
 }

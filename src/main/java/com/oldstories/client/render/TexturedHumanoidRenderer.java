@@ -6,6 +6,7 @@ import java.util.Map;
 import com.oldstories.entity.TexturedHumanoid;
 
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
@@ -23,7 +24,9 @@ public class TexturedHumanoidRenderer<T extends Mob & TexturedHumanoid>
     private final Map<String, ResourceLocation> textureCache = new HashMap<>();
 
     public TexturedHumanoidRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.5F);
+        // Modelo de jogador (largo): desenha a camada de fora (chapéu, capa, manga, bolsa) e não espelha o braço esquerdo.
+        // Só é seguro porque nenhum NPC aponta mais para textura de zumbi.
+        super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
     }
 
     @Override

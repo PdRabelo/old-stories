@@ -7,26 +7,46 @@ import com.oldstories.client.hud.QuestTrackerHud;
 import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.client.hud.StatsHud;
 import com.oldstories.client.render.CombatModeHandRenderer;
+import com.oldstories.client.render.CtmModel;
 import com.oldstories.client.render.DamageNumberRenderer;
+import com.oldstories.client.render.GeoRpgMobRenderer;
 import com.oldstories.client.render.TexturedHumanoidRenderer;
 import com.oldstories.client.screen.DialogueScreen;
 import com.oldstories.client.screen.InventoryCoinsOverlay;
 import com.oldstories.client.screen.ShopScreen;
 import com.oldstories.network.ClientBridge;
 import com.oldstories.combat.CombatMode;
+import com.oldstories.fx.client.FxClient;
+import com.oldstories.fx.client.FxClientCommands;
+import com.oldstories.fx.client.FxConfig;
+import com.oldstories.fx.client.FxDebug;
+import com.oldstories.fx.client.StatusFxDefinitions;
+import com.oldstories.fx.client.StatusTintLayer;
+import com.oldstories.fx.client.FxDefinitions;
 import com.oldstories.registry.ModEntities;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterNamedRenderTypesEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -50,14 +70,64 @@ public class OldStoriesClient {
             VanillaGuiLayers.HOTBAR,
             VanillaGuiLayers.SELECTED_ITEM_NAME);
 
-    public OldStoriesClient(IEventBus modEventBus) {
+    /** Deslocamento mínimo por tick (em blocos) para contar como "se mexendo": abaixo do agachado (~0,065). */
+    private static final double MOVING_MIN = 0.02;
+
+    /**
+     * Propriedade de item {@code oldstories:moving}: 1 enquanto a entidade viva que segura o item se mexe, 0 parada
+     * ou sem entidade (moldura, item no chão). Genérica: vale para qualquer item, e só
+     * tem efeito nos modelos que a citam num {@code override}. A forja de pixel usa para a textura animada que só
+     * roda andando ({@code META["animate"]["when"] = "moving"}, a poção que balança). Mede pela posição do tick
+     * anterior, então funciona também para outros jogadores e mobs, não só para o jogador local.
+     */
+    private static void registerItemProperties(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.registerGeneric(
+                ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "moving"),
+                (stack, level, entity, seed) -> {
+                    if (entity == null) {
+                        return 0.0F;
+                    }
+                    double dx = entity.getX() - entity.xo;
+                    double dy = entity.getY() - entity.yo;
+                    double dz = entity.getZ() - entity.zo;
+                    return dx * dx + dy * dy + dz * dz > MOVING_MIN * MOVING_MIN ? 1.0F : 0.0F;
+                }));
+    }
+
+    /**
+     * Tipo de render {@code oldstories:glow}, para modelos JSON ({@code "render_type": "oldstories:glow"}): luz
+     * aditiva sem sombra e sem escrever profundidade ({@code RenderType.eyes} do jogo, sobre o atlas de blocos,
+     * onde ficam as texturas de item). É o halo dos itens 3D na mão (forja de pixel: cartões de brilho em volta
+     * do cristal do cajado), o mesmo efeito do {@code HaloLayer} dos mobs. Em bloco cai no translúcido comum.
+     */
+    private static void registerNamedRenderTypes(RegisterNamedRenderTypesEvent event) {
+        event.register(ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "glow"),
+                RenderType.translucent(), RenderType.eyes(TextureAtlas.LOCATION_BLOCKS));
+    }
+
+    public OldStoriesClient(IEventBus modEventBus, ModContainer modContainer) {
+        // Configuração do cliente dos efeitos V2 (config/oldstories-fx-client.toml) e a tela Mods → Configurar
+        modContainer.registerConfig(ModConfig.Type.CLIENT, FxConfig.SPEC, "oldstories-fx-client.toml");
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        modEventBus.addListener((ModConfigEvent.Loading e) -> FxConfig.onConfig(e));
+        modEventBus.addListener((ModConfigEvent.Reloading e) -> FxConfig.onConfig(e));
         modEventBus.addListener(OldStoriesClient::registerGuiLayers);
         modEventBus.addListener(OldStoriesClient::registerRenderers);
+        modEventBus.addListener(OldStoriesClient::registerReloadListeners);
         modEventBus.addListener(ClientKeys::register);
+        modEventBus.addListener(OldStoriesClient::registerItemProperties);
+        modEventBus.addListener(OldStoriesClient::registerNamedRenderTypes);
+        modEventBus.addListener(CtmModel::register);           // modelo oldstories:ctm (textura conectada da forja)
+        modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> StatusTintLayer.register(e));   // lama nas pernas
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
+        NeoForge.EVENT_BUS.addListener(HarvestSparkle::onClientTick);
+        NeoForge.EVENT_BUS.addListener(FxClient::onClientTick);          // efeitos V2
+        NeoForge.EVENT_BUS.addListener(FxClient::onRenderLevel);         // camadas desenhadas (decalque)
+        NeoForge.EVENT_BUS.addListener(FxClient::onCameraAngles);        // tremor de câmera V2
+        NeoForge.EVENT_BUS.addListener(FxClientCommands::register);     // /osfx (depuração dos efeitos V2)
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderHand);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatModeHandRenderer::onRenderPlayerPre);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
@@ -66,6 +136,10 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(InventoryCoinsOverlay::onRender);
 
         // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
+        ClientBridge.playFx = FxClient::play;
+        ClientBridge.releaseFx = FxClient::release;
+        ClientBridge.zoneTick = FxClient::zoneTick;
+        ClientBridge.projectileTick = FxClient::projectileTick;
         ClientBridge.openDialogue = payload -> Minecraft.getInstance().setScreen(new DialogueScreen(payload));
         ClientBridge.openShop = payload -> {
             // Depois de um negócio o servidor manda a loja de novo: atualiza a tela aberta.
@@ -86,13 +160,26 @@ public class OldStoriesClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR, StatsHud.ID, StatsHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, SkillBarHud.ID, SkillBarHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, QuestTrackerHud.ID, QuestTrackerHud::render);
+        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, FxClient.SCREEN_LAYER, FxClient::renderScreen);   // clarão V2
+        event.registerAboveAll(FxDebug.LAYER, FxDebug::render);                                                   // /osfx debug
     }
 
     /** Projéteis mágicos não têm modelo; o visual vem das partículas. */
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.RPG_MOB.get(), TexturedHumanoidRenderer::new);
+        event.registerEntityRenderer(ModEntities.GEO_RPG_MOB.get(), GeoRpgMobRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC.get(), TexturedHumanoidRenderer::new);
+        event.registerEntityRenderer(ModEntities.SEAT.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.SPELL_ZONE.get(), NoopRenderer::new);   // visual: FxClient
+    }
+
+    /** Os arquivos de halo dos mobs (brilho) e os efeitos V2 são relidos quando os recursos recarregam (F3+T). */
+    private static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                manager -> com.oldstories.client.render.HaloLayer.clearCache());
+        event.registerReloadListener(FxDefinitions.INSTANCE);   // efeitos V2: assets/<ns>/fx/*.json
+        event.registerReloadListener(StatusFxDefinitions.INSTANCE);   // visual de status: assets/<ns>/status_fx/
     }
 
     private static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
@@ -109,5 +196,6 @@ public class OldStoriesClient {
         CombatMode.resetClient();
         ClientDamageNumbers.reset();
         ClientQuestLog.reset();
+        FxClient.reset();
     }
 }

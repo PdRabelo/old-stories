@@ -1,0 +1,56 @@
+package com.oldstories.fx;
+
+import java.util.List;
+
+import javax.annotation.Nullable;
+
+import com.oldstories.network.FxPlayPayload;
+import com.oldstories.network.FxReleasePayload;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Lado do servidor dos efeitos V2: sorteia a semente, marca o tick de início e manda <b>um</b> pacote para quem
+ * acompanha o chunk (docs/FORJA_EFEITOS_V2.md, seção 4). O servidor não conhece os efeitos (são recurso do
+ * cliente): manda só o id. Efeito que dura ou anda vira entidade {@code SpellZone} (passo 4), não pacote.
+ */
+public final class FxNet {
+    private FxNet() {}
+
+    /** Efeito pontual, virado para {@code forward}, com o raio de projeto. */
+    public static long play(ServerLevel level, ResourceLocation fx, Vec3 origin, Vec3 forward) {
+        return play(level, fx, origin, forward, 0F, null, null, List.of());
+    }
+
+    /**
+     * Toca o efeito para todos os jogadores que acompanham o chunk da origem.
+     *
+     * @param radius  0 = o raio de projeto do efeito
+     * @param attach  entidade que o efeito segue (mão do conjurador, corpo do alvo), ou null
+     * @param owner   quem lançou, ou null
+     * @param sources pontos de fonte do terreno (5.4)
+     * @return a semente sorteada (para quem quiser repetir o mesmo desenho)
+     */
+    public static long play(ServerLevel level, ResourceLocation fx, Vec3 origin, Vec3 forward, float radius,
+                            @Nullable Entity attach, @Nullable Entity owner, List<Vec3> sources) {
+        long seed = level.getRandom().nextLong();
+        FxPlayPayload payload = new FxPlayPayload(fx, origin, forward, seed, level.getGameTime(), radius,
+                attach == null ? -1 : attach.getId(), owner == null ? -1 : owner.getId(), sources);
+        PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(BlockPos.containing(origin)), payload);
+        return seed;
+    }
+
+    /**
+     * Solta ({@code stop} false: a sustentação acaba, o efeito toca a saída) ou para ({@code stop} true) o efeito
+     * {@code fx} preso a {@code entity}, para quem acompanha a entidade (e ela mesma, se for jogador).
+     */
+    public static void release(Entity entity, ResourceLocation fx, boolean stop) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new FxReleasePayload(entity.getId(), fx, stop));
+    }
+}

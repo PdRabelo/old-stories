@@ -2,6 +2,7 @@ package com.oldstories.mob.ability;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -22,13 +23,15 @@ import net.minecraft.world.phys.Vec3;
  * Só é usado se houver pelo menos um aliado por perto. Incentiva matar o chefe primeiro
  * ou afastar os capangas dele.
  */
-public record WarCryAbility(int cooldownSeconds, int windupTicks, float radius, int durationSeconds,
-                            int amplifier) implements MobAbility {
+public record WarCryAbility(int cooldownSeconds, int windupTicks, Optional<String> anim, int animLength,
+                            float radius, int durationSeconds, int amplifier) implements MobAbility {
 
     public static final String TYPE = "war_cry";
     public static final MapCodec<WarCryAbility> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.INT.optionalFieldOf("cooldown_seconds", 20).forGetter(WarCryAbility::cooldownSeconds),
             Codec.INT.optionalFieldOf("windup_ticks", 15).forGetter(WarCryAbility::windupTicks),
+            Codec.STRING.optionalFieldOf("anim").forGetter(WarCryAbility::anim),
+            Codec.INT.optionalFieldOf("anim_ticks", 0).forGetter(WarCryAbility::animLength),
             Codec.FLOAT.optionalFieldOf("radius", 10F).forGetter(WarCryAbility::radius),
             Codec.INT.optionalFieldOf("duration_seconds", 8).forGetter(WarCryAbility::durationSeconds),
             Codec.INT.optionalFieldOf("amplifier", 0).forGetter(WarCryAbility::amplifier)
@@ -42,6 +45,11 @@ public record WarCryAbility(int cooldownSeconds, int windupTicks, float radius, 
     @Override
     public int cooldownTicks() {
         return cooldownSeconds * 20;
+    }
+
+    @Override
+    public int animTicks() {
+        return animLength > 0 ? animLength : windupTicks + 12;
     }
 
     @Override

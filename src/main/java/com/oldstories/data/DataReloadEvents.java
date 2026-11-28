@@ -1,7 +1,9 @@
 package com.oldstories.data;
 
+import com.oldstories.ambient.AmbientEffect;
 import com.oldstories.dialogue.DialogueManager;
-import com.oldstories.magic.MudCombo;
+import com.oldstories.harvest.HarvestNode;
+import com.oldstories.magic.Reaction;
 import com.oldstories.mob.MobDefinitions;
 import com.oldstories.npc.NpcDefinition;
 import com.oldstories.player.ClassDefinition;
@@ -9,6 +11,7 @@ import com.oldstories.quest.QuestManager;
 import com.oldstories.shop.ItemValues;
 import com.oldstories.shop.ShopManager;
 import com.oldstories.skill.Skills;
+import com.oldstories.spell.AffectRule;
 import com.oldstories.zone.RegionManager;
 import com.oldstories.zone.RegionType;
 import com.oldstories.zone.SpawnZoneManager;
@@ -34,8 +37,11 @@ public final class DataReloadEvents {
         event.addListener(QuestManager.QUESTS.loader());
         event.addListener(Skills.SKILLS.loader());
         event.addListener(ClassDefinition.CLASSES.loader());
-        event.addListener(MudCombo.CONFIG.loader());
+        event.addListener(Reaction.REACTIONS.loader());
+        event.addListener(AffectRule.RULES.loader());
+        event.addListener(AmbientEffect.DEFINITIONS.loader());
         event.addListener(RegionType.TYPES.loader());
+        event.addListener(HarvestNode.DEFINITIONS.loader());
         // Zonas e regiões ficam na pasta do mundo, não em datapack; o /reload só pede para relê-las.
         event.addListener((ResourceManagerReloadListener) resourceManager -> {
             SpawnZoneManager.requestReload();

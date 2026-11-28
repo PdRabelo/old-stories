@@ -16,12 +16,15 @@ import net.minecraft.resources.ResourceLocation;
  *   {
  *     "name": "Elementalista",
  *     "skill_bar": ["oldstories:arcane_bolt", "oldstories:water_jet", ...],   (até 9; posição = tecla)
- *     "hand_elements": ["water", "earth"]       (opcional: partículas nas mãos no modo de combate)
+ *     "hand_elements": ["water", "earth"],      (opcional: partículas nas mãos no modo de combate)
+ *     "terrain_affinity": true                  (opcional: o terreno muda forma e custo das skills V2; só
+ *                                                o Elementalista, docs/FORJA_EFEITOS_V2.md 5.4)
  *   }
  *
  * Todo personagem começa como {@link #DEFAULT} (Mago). A evolução troca a classe por recompensa de quest.
  */
-public record ClassDefinition(String name, List<ResourceLocation> skillBar, List<Element> handElements) {
+public record ClassDefinition(String name, List<ResourceLocation> skillBar, List<Element> handElements,
+                              boolean terrainAffinity) {
 
     public static final int SKILL_BAR_SIZE = 9;
     public static final ResourceLocation DEFAULT = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "mage");
@@ -30,7 +33,8 @@ public record ClassDefinition(String name, List<ResourceLocation> skillBar, List
             Codec.STRING.fieldOf("name").forGetter(ClassDefinition::name),
             ResourceLocation.CODEC.sizeLimitedListOf(SKILL_BAR_SIZE).optionalFieldOf("skill_bar", List.of())
                     .forGetter(ClassDefinition::skillBar),
-            Element.CODEC.listOf().optionalFieldOf("hand_elements", List.of()).forGetter(ClassDefinition::handElements)
+            Element.CODEC.listOf().optionalFieldOf("hand_elements", List.of()).forGetter(ClassDefinition::handElements),
+            Codec.BOOL.optionalFieldOf("terrain_affinity", false).forGetter(ClassDefinition::terrainAffinity)
     ).apply(instance, ClassDefinition::new));
 
     public static final DataDefinitions<ClassDefinition> CLASSES =

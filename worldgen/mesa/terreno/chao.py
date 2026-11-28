@@ -100,6 +100,8 @@ class Chao:
     notas: list = field(default_factory=list)
     sem_arvore: np.ndarray = None   # [z, x] bool: onde a mesa não deixa árvore (obra, estrada, praça, lavoura)
     forca: np.ndarray = None        # [z, x] bool: encosta forte que a área pinta mesmo assim (`ingreme` da área)
+    parede: np.ndarray = None       # [z, x] int: 1 + índice em `paredes` na beira de paredão pintada (0 = nada)
+    paredes: list = field(default_factory=list)   # [{nome, ...spec}] (parede.py)
 
     @property
     def molhado(self):
@@ -109,7 +111,8 @@ class Chao:
     def muda(self):
         """Colunas que vão para as peças de chão (o topo muda ou tem planta)."""
         livre = ~self.ingreme if self.forca is None else (~self.ingreme | self.forca)
-        return ((self.topo != self.padrao) & livre & ~self.molhado) | (self.planta > 0)
+        m = ((self.topo != self.padrao) & livre & ~self.molhado) | (self.planta > 0)
+        return m if self.parede is None else m | (self.parede > 0)
 
     def idx(self, nome: str) -> int:
         if nome not in self.paleta:
@@ -132,7 +135,18 @@ def checar(veg: dict) -> list[str]:
     for k, tp in tipos.items():
         if not (tp or {}).get("topo"):
             erros.append(f"chao.yaml: tipo '{k}' sem topo")
+    paredes = c.get("paredes") or {}
+    from .parede import checar as checar_parede
+    for k, sp in paredes.items():
+        erros += checar_parede(k, sp or {})
     for a in c.get("areas") or []:
+        if a.get("parede") is not None:
+            if a["parede"] not in paredes:
+                erros.append(f"chao.yaml: área '{a.get('id')}' com parede '{a['parede']}' que não existe")
+            if a.get("tipo") is None:
+                if not a.get("pontos") and not (a.get("centro") and a.get("raio")):
+                    erros.append(f"chao.yaml: área '{a.get('id')}' precisa de pontos (contorno) ou centro + raio")
+                continue
         if a.get("tipo") not in tipos:
             erros.append(f"chao.yaml: área '{a.get('id')}' com tipo '{a.get('tipo')}' que não existe")
         if not a.get("pontos") and not (a.get("centro") and a.get("raio")):
@@ -371,6 +385,18 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
     for i, a in enumerate(cfg.get("areas") or []):
         s = sem + 100 + 17 * i
         m = _mascara_area(g, a, s, X, Z)
+        if a.get("parede") is not None:            # a pele das faces dos paredões (parede.py)
+            from .parede import FACE_MIN, mais_baixo
+            nomes_p = [p["nome"] for p in c.paredes]
+            if a["parede"] not in nomes_p:
+                c.paredes.append({"nome": a["parede"], **(cfg.get("paredes") or {})[a["parede"]]})
+                nomes_p.append(a["parede"])
+            if c.parede is None:
+                c.parede = np.zeros((tz, tx), np.int64)
+            face = m & ~molhado & (y - mais_baixo(y) >= FACE_MIN)
+            c.parede[face] = nomes_p.index(a["parede"]) + 1
+            if a.get("tipo") is None:
+                continue
         if "acima" in a or "abaixo" in a:
             from .previa import _filtro_altura
             m &= _filtro_altura(a, y, X, Z, 300 + i)
@@ -458,6 +484,18 @@ def blocos_da_coluna(c: Chao, i: int, j: int) -> list[tuple[int, State]]:
     livre = not c.ingreme[i, j] or (c.forca is not None and c.forca[i, j])
     if seco and livre and c.topo[i, j] != c.padrao[i, j]:
         out.append((y, State(c.paleta[c.topo[i, j]])))
+    if seco and c.parede is not None and c.parede[i, j] > 0:      # a face do paredão (parede.py)
+        from .parede import deslocamento, escolher, estado, nomes
+        tz, tx = c.y.shape
+        viz = [int(c.y[a, b]) for a, b in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)) if 0 <= a < tz and 0 <= b < tx]
+        baixo = min(viz) if viz else y
+        ate = y if c.ingreme[i, j] else y - 1               # na borda de cima, o topo que já está fica
+        if ate > baixo:
+            sp = c.paredes[int(c.parede[i, j]) - 1]
+            ys = np.arange(baixo + 1, ate + 1)
+            k = escolher(sp, j, ys, i, deslocamento(sp, j, i))
+            lista = nomes(sp)
+            out += [(int(yy), estado(lista[int(q)])) for yy, q in zip(ys, k)]
     p = int(c.planta[i, j])
     if p:
         nome = c.plantas[p]

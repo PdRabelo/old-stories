@@ -23,7 +23,7 @@ import numpy as np
 PASTA = Path(__file__).resolve().parents[2] / "out" / "terreno" / "lugar"
 GRADES = {"y": np.int16, "agua": np.int16, "ingreme": np.bool_, "bioma": np.uint8, "topo": np.uint8,
           "padrao": np.uint8, "planta": np.uint8, "alto": np.uint8, "tipo": np.uint8, "dist_agua": np.int16,
-          "margem": np.uint8, "sem_arvore": np.bool_}
+          "margem": np.uint8, "sem_arvore": np.bool_, "parede": np.uint8}
 
 
 def salvar(chao, arv, pecas, pasta: Path = PASTA, comando: str = "") -> Path:
@@ -43,7 +43,7 @@ def salvar(chao, arv, pecas, pasta: Path = PASTA, comando: str = "") -> Path:
         grades[k] = a.astype(tp)
     np.savez_compressed(pasta / "chao.npz", **grades)
     meta = {"origem": list(chao.origem), "paleta": chao.paleta, "plantas": chao.plantas, "tipos": chao.tipos,
-            "margens": chao.margens, "quando": time.strftime("%Y-%m-%d %H:%M"), "comando": comando}
+            "margens": chao.margens, "paredes": chao.paredes, "quando": time.strftime("%Y-%m-%d %H:%M"), "comando": comando}
     (pasta / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     with open(pasta / "arvores.pkl", "wb") as f:
         pickle.dump(arv, f, protocol=pickle.HIGHEST_PROTOCOL)
@@ -69,7 +69,8 @@ def carregar(pasta: Path = PASTA):
     sem_arvore = g.pop("sem_arvore", None)
     margem = g.pop("margem", None)
     c = Chao(origem=tuple(meta["origem"]), margem=margem, margens=meta["margens"], paleta=meta["paleta"],
-             plantas=meta["plantas"], tipos=meta["tipos"], sem_arvore=sem_arvore, **g)
+             plantas=meta["plantas"], tipos=meta["tipos"], sem_arvore=sem_arvore,
+             paredes=meta.get("paredes", []), **g)
     arv = pecas = None
     if (pasta / "arvores.pkl").exists():
         with open(pasta / "arvores.pkl", "rb") as f:

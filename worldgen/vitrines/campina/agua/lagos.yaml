@@ -58,3 +58,16 @@ itens:
     contorno: [[912, 226], [944, 226], [950, 238], [935, 244], [915, 244], [908, 236]]
     nivel: 249
     profundidade: 3
+
+  # O vale_encantado (/relevo, 2026-11-28): a lagoa do marco no alto do morro, encostada na borda leste; ela
+  # transborda no salto que cai na fenda, na frente da boca da gruta, e enche o poço da cabeceira.
+  - id: lagoa_do_marco
+    margem: pedra
+    contorno: [[444, 590], [458, 586], [468, 592], [469, 604], [460, 610], [446, 606]]
+    nivel: 154
+    profundidade: 3
+  - id: poco_do_salto
+    margem: pedra
+    contorno: [[496, 589], [512, 586], [522, 594], [520, 606], [508, 610], [497, 605]]
+    nivel: 106
+    profundidade: 3

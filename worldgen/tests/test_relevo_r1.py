@@ -136,3 +136,30 @@ def test_ficha(vit, rid):
     assert any(p["id"] == "colina_oeste" for p in f["pinceis"])
     assert f["grade"]["linhas"] and f["patamares"]
     assert (r["pasta"] / "ficha.md").exists() and (r["pasta"] / "mapa.png").exists()
+
+
+def test_parede_pinta_a_face_igual_no_jogo_e_na_previa():
+    """A pele das paredes (parede.py): a face do paredão sai com a mistura do chao.yaml, e o jogo
+    (chao.blocos_da_coluna) e a prévia (parede.escolher) escolhem o mesmo bloco."""
+    import numpy as np
+    from mesa.terreno import parede as P
+    from mesa.terreno.chao import Chao, blocos_da_coluna
+    sp = {"faixas": [{"blocos": {"minecraft:andesite": 1}, "altura": 3}, {"blocos": {"minecraft:calcite": 1}, "altura": 2}],
+          "verde": {"minecraft:azalea_leaves": 1}, "verde_frac": 0.2}
+    n = 6
+    y = np.full((n, n), 80)
+    y[:, :3] = 140
+    z = lambda: np.zeros((n, n), np.int64)  # noqa: E731
+    c = Chao(origem=(0, 0), y=y, agua=np.full((n, n), -10000), ingreme=np.zeros((n, n), bool), bioma=z(), topo=z(),
+             padrao=z(), planta=z(), alto=z(), tipo=z(), dist_agua=z(), paleta=["minecraft:grass_block"])
+    c.parede = z()
+    c.parede[:, 2] = 1
+    c.paredes = [{"nome": "t", **sp}]
+    assert c.muda[:, 2].all()
+    b = blocos_da_coluna(c, 3, 2)
+    assert [yy for yy, _ in b] == list(range(81, 140))         # do vizinho + 1 até abaixo da borda de cima
+    nomes = {s.name for _, s in b}
+    assert {"minecraft:andesite", "minecraft:calcite", "minecraft:azalea_leaves"} <= nomes
+    assert all(dict(s.props).get("persistent") == "true" for _, s in b if s.name.endswith("_leaves"))
+    k = P.escolher(sp, 2, np.arange(81, 140), 3, P.deslocamento(sp, 2, 3))
+    assert [P.nomes(sp)[q] for q in k] == [s.name for _, s in b]

@@ -26,6 +26,17 @@ COR_BLOCO = {
     "minecraft:dirt": (134, 96, 67), "minecraft:podzol": (91, 63, 24), "minecraft:sand": (214, 201, 152),
     "minecraft:smooth_basalt": (72, 72, 78), "minecraft:cobblestone": (120, 120, 120), "minecraft:mud": (60, 57, 60),
     "minecraft:dirt_path": (148, 122, 65), "minecraft:moss_block": (89, 110, 45),
+    "minecraft:azalea_leaves": (92, 124, 44), "minecraft:flowering_azalea_leaves": (118, 122, 78),
+    "minecraft:oak_leaves": (72, 110, 34), "minecraft:mossy_cobblestone": (104, 120, 92),
+    "minecraft:granite": (149, 103, 85), "minecraft:polished_granite": (154, 106, 89),
+    "minecraft:terracotta": (152, 94, 67), "minecraft:white_terracotta": (210, 178, 161),
+    "minecraft:light_gray_terracotta": (135, 107, 98), "minecraft:brown_terracotta": (77, 51, 36),
+    "minecraft:yellow_terracotta": (186, 133, 35), "minecraft:orange_terracotta": (162, 84, 38),
+    "minecraft:red_terracotta": (143, 61, 47), "minecraft:dripstone_block": (134, 107, 92),
+    "minecraft:sandstone": (216, 203, 155), "minecraft:smooth_sandstone": (223, 214, 170),
+    "minecraft:deepslate": (80, 80, 82), "minecraft:cobbled_deepslate": (77, 77, 80),
+    "minecraft:mossy_stone_bricks": (115, 121, 105), "minecraft:packed_mud": (142, 106, 79),
+    "minecraft:rooted_dirt": (144, 103, 76),
 }
 ROCHA = np.array([(125, 125, 125), (136, 136, 134), (108, 109, 102), (118, 112, 104)], dtype=np.float64)
 
@@ -88,9 +99,32 @@ def _filtro_altura(a, y, X, Z, semente):
     return ok
 
 
-def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2):
+def paredes(v, h, X, Z):
+    """A pele das faces (parede.py) no recorte: (índice [z, x] com 0 = nada, k = specs[k-1], specs) ou None."""
+    from .chao import _mascara_area
+    from .parede import FACE_MIN, mais_baixo
+    cfg = (v.vegetacao or {}).get("chao") or {}
+    areas = [(i, a) for i, a in enumerate(cfg.get("areas") or []) if a.get("parede") is not None]
+    if not areas:
+        return None
+    g = Grade(X[0], Z[:, 0])
+    y = np.floor(h - 0.5).astype(np.int64)
+    face = (y - mais_baixo(y)) >= FACE_MIN
+    idx = np.zeros(h.shape, np.int64)
+    specs, nomes_ = [], []
+    for i, a in areas:
+        if a["parede"] not in nomes_:
+            nomes_.append(a["parede"])
+            specs.append(cfg["paredes"][a["parede"]])
+        idx[_mascara_area(g, a, 100 + i, X, Z) & face] = nomes_.index(a["parede"]) + 1
+    return (idx, specs) if idx.any() else None
+
+
+def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None):
     """Vista oblíqua em voxels, fatia por fatia de trás para a frente (pintor ao contrário: a da frente primeiro,
-    só pinta onde ainda está vazio). As câmaras viram ar de verdade."""
+    só pinta onde ainda está vazio). As câmaras viram ar de verdade. `parede` = paredes(...): as faces pintadas
+    com a mesma escolha de bloco do jogo."""
+    from .parede import deslocamento, escolher, nomes as nomes_parede
     from osw.core.cavemodel import chamber_air
     nz, nx = h.shape
     hi = np.ceil(h - 0.5).astype(int)              # primeiro ar
@@ -119,6 +153,16 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2):
     sol = rot(sol)
     cor = rotc(cor)
     hi = rotc(hi[..., None])[..., 0]
+    if parede is not None:                          # índice, x, z locais e o deslocamento das faixas, girados
+        pidx, specs = parede
+        Xl, Zl = np.meshgrid(Xw, Zw)
+        off = np.zeros(pidx.shape)
+        for q, sp in enumerate(specs):
+            m = pidx == q + 1
+            off[m] = deslocamento(sp, Xl[m], Zl[m])
+        pg = rotc(np.stack([pidx, Xl, Zl, off], -1).astype(np.float64))
+        p_idx, p_x, p_z, p_off = pg[..., 0].astype(np.int64), pg[..., 1], pg[..., 2], pg[..., 3]
+        pal = [np.array([COR_BLOCO.get(n, (125, 125, 125)) for n in nomes_parede(sp)], np.float64) for sp in specs]
     nz, ny, nx = sol.shape
     altura_img = ny + int(np.ceil(nz * k)) + 2
     img = np.zeros((altura_img, nx, 3))
@@ -138,6 +182,14 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2):
         base = np.where(superf[..., None], cor[z][None, :, :], 0)
         kk = (np.floor((Y - ymin) / 4.0).astype(int)[:, None] + (np.arange(nx)[None, :] // 23)) % len(ROCHA)
         rocha = ROCHA[kk] * 0.92
+        if parede is not None and (p_idx[z] > 0).any():
+            rocha = rocha.copy()
+            for q, sp in enumerate(specs):
+                sel = p_idx[z] == q + 1
+                if sel.any():
+                    ii = escolher(sp, p_x[z][sel][None, :].astype(np.int64), Y[:, None], p_z[z][sel][None, :].astype(np.int64),
+                                  p_off[z][sel][None, :])
+                    rocha[:, sel] = pal[q][ii]
         c = np.where(superf[..., None], base, rocha)
         luz = np.where(topo_, 1.0, np.where(frente, 0.74, 0.6))
         luz = luz * np.where(s & ~esq, 1.08, 1.0) * np.where(s & ~dirt, 0.86, 1.0)
@@ -204,8 +256,15 @@ def caixa_de(v, alvo: str, margem: int = 48):
             if m.get("id") == alvo and m.get("pontos"):
                 pts, r = np.asarray(m["pontos"], float), float(m.get("raio", 0))
                 break
-    if pts is None:
-        raise ValueError(f"'{alvo}' não é item de terreno nem marca da mesa")
+    if pts is None:                       # o nome de um relevo (/relevo): a caixa do rascunho ou da ficha
+        import json
+        import yaml
+        rasc, ficha = OUT / alvo / "proposta.yaml", OUT / alvo / "ficha.json"
+        if rasc.exists() and (yaml.safe_load(rasc.read_text(encoding="utf-8")) or {}).get("caixa"):
+            return tuple(int(q) for q in yaml.safe_load(rasc.read_text(encoding="utf-8"))["caixa"])
+        if ficha.exists():
+            return tuple(int(q) for q in json.loads(ficha.read_text(encoding="utf-8"))["alvo"]["caixa"])
+        raise ValueError(f"'{alvo}' não é item de terreno, marca da mesa nem relevo (out/relevo/<id>)")
     x0, z0 = pts.min(axis=0) - r - margem
     x1, z1 = pts.max(axis=0) + r + margem
     return int(x0), int(z0), int(x1 - x0), int(z1 - z0)
@@ -271,12 +330,13 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
     incl = np.maximum(np.abs(hp[1:-1, 2:] - hp[1:-1, :-2]), np.abs(hp[2:, 1:-1] - hp[:-2, 1:-1])) / 2.0
     cor = pele(v, h, X, Z, incl)
     cams = _camaras(vd, x0, z0, w, d)
+    par = paredes(v, h, X, Z)
     pasta = Path(pasta) if pasta else OUT / (nome or f"{x0}_{z0}")
     pasta.mkdir(parents=True, exist_ok=True)
     de_cima(h, cor).save(pasta / "cima.png")
     imgs = {"cima": "cima.png"}
     for lado in (lados or [de]):
-        obliqua(h, cor, cams, x0, z0, de=lado, k=k).save(pasta / f"obliqua_{lado}.png")
+        obliqua(h, cor, cams, x0, z0, de=lado, k=k, parede=par).save(pasta / f"obliqua_{lado}.png")
         imgs[f"obliqua_{lado}"] = f"obliqua_{lado}.png"
     info = {"x0": x0, "z0": z0, "largura": w, "profundidade": d, "imagens": imgs,
             "chao": [float(h.min() - 1), float(h.max() - 1)], "camaras": [c.id for c in cams],

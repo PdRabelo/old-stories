@@ -88,3 +88,18 @@ itens:
     meandro: 0
     trechos: [{de: 0, largura: 5, profundidade: 1.5}]
     margens: {padrao: pedra}
+
+  # O vale_encantado (/relevo, 2026-11-28): o salto do marco (da lagoa no alto do morro ao poço da fenda) e o rio do
+  # vale, que cai no degrau da fenda e na boca dela e corre manso até o afluente_norte (chega no nível dele).
+  - id: salto_do_marco
+    pontos: [[462, 599], [480, 600], [497, 599]]
+    meandro: 0
+    trechos: [{de: 0, largura: 5, profundidade: 1.5}]
+    margens: {padrao: pedra}
+  - id: rio_do_vale
+    pontos: [[512, 599], [560, 598], [600, 599], [640, 600], [690, 603], [740, 606], [800, 609], [870, 606], [930, 602], [956, 599]]
+    meandro: 5
+    trechos:
+      - {de: 0, largura: 6, profundidade: 1.5}
+      - {de: 4, largura: 8, profundidade: 2}
+    margens: {padrao: pedra, trechos: [{de: 5, tipo: junco}]}

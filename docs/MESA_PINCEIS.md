@@ -67,6 +67,13 @@ inteira, que é correto mas lento). Se ele não tem `pontos`, o rótulo do mapa 
 - `ingreme`: `false` (padrão: na encosta forte o jogo põe a pedra do bioma), `true` (pinta a encosta também), `"so"`
   (só a encosta).
 
+**A face dos paredões** (`mesa/terreno/parede.py`): o chão por área só pinta o bloco de cima de cada coluna; a face de
+um paredão é o lado das colunas altas, que o jogo enche de pedra do bioma (cinza liso). A seção `paredes:` do
+`chao.yaml` descreve a pele da face (faixas de rocha que repetem, ondulam e mergulham, `manchas` e veios `verde` de
+musgo e folhagem), e uma área com `parede: <nome>` (sem `tipo`) a aplica às colunas que ficam 3+ blocos acima do
+vizinho. O jogo e a prévia escolhem o mesmo bloco. Exemplo: `rocha_do_vale` / `paredes_do_vale` (o vale encantado).
+**Paredão sem pele de parede fica feio** (veredito do usuário, 2026-11-28): todo relevo com face alta leva uma.
+
 Ordem importa: a área de depois pinta por cima, mas não desfaz a encosta que uma anterior pintou com `ingreme`.
 Exemplos na Campina: `neve_dos_picos` + `rocha_dos_picos`, `cinza_do_vulcao`, `neve_do_vulcao`, `cratera_do_vulcao`,
 `lava_do_vulcao` (lava como bloco de cima, rente ao chão do fundo plano da cratera).

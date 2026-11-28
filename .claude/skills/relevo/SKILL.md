@@ -70,7 +70,9 @@ Em texto, curta, para ele só corrigir:
 - a variação escolhida (ou a mistura) em uma frase, a silhueta, o ponto focal, de onde se vê primeiro;
 - os pincéis previstos (id, pincel, o que cada um faz) e o que eles substituem;
 - as câmaras (vão), se houver; a água (lagoas, saltos, rio que nasce ali) e onde ela vai;
-- a pele (neve, rocha, cinza: as áreas de `vegetacao/chao.yaml` com `acima`/`ingreme`);
+- a pele (neve, rocha, cinza: as áreas de `vegetacao/chao.yaml` com `acima`/`ingreme`) e **a pele das faces**
+  (`paredes:` + área `parede:`, `MESA_PINCEIS.md` seção 2): paredão só de pedra é feio, toda face alta leva faixas,
+  manchas e verde, e a prévia já mostra;
 - os ganchos aceitos (estrada, ponte, mirante, lote-rascunho, alfinete) e o porquê de cada um;
 - o que muda em volta (o que sai, o que se move) e o que fica intocado;
 - a autocrítica pela carta (o que ainda acha fraco).
@@ -99,6 +101,10 @@ Para iterar, mude o `proposta.yaml` e rode `propor` de novo (troca os pincéis e
   `dentro`?); `topo` que não desceu (só sobe);
 - **água**: córrego em escada descendo encosta (cachoeira épica = lagoa na beira + salto); lago por cima de morro
   (corta o morro); poço debaixo de teto de câmara;
+- **junção**: nível alto encostado em nível baixo sem degrau intermediário (use `patamar` ligado, ombros de
+  altura média, `largura_borda` 6); **vãos** entre pincéis vizinhos (o `recorte` puxa as duas bordas para dentro:
+  sobreponha os contornos e confira a grade de alturas, não só a imagem);
+- face sem pele de parede (cinza liso);
 - a proposta respeita o que não pode mexer (a estrada não ganhou um barranco, o lote não ficou pendurado).
 
 Mostre a prévia com o que mudou e o que você ainda acha fraco. O usuário corrige em palavras; refaça **só o que foi

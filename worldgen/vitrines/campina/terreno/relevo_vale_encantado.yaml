@@ -1,0 +1,248 @@
+# Relevo 'vale_encantado' (/relevo, MESA_RELEVO.md R1), variação c: a garganta que se abre.
+# uma fenda alta e estreita guarda o salto do morro; adiante ela se abre num vale largo de paredes mais baixas
+# Pedido: um vale com paredes fantásticas dos dois lados, rio no meio com quedas d'água e estrada num dos lados (u0014)
+# Gerado por `python -m mesa relevo propor`; o rascunho é out/relevo/<id>/proposta.yaml.
+# estado: aceita -> só a prévia vê; `mesa relevo aceitar` passa a valer no construir.
+itens:
+- id: vale_garganta_norte
+  pincel: planalto
+  pontos:
+  - [468, 505]
+  - &id001 [505, 495]
+  - &id002 [560, 486]
+  - &id003 [610, 502]
+  - &id004 [662, 512]
+  - &id005 [678, 532]
+  - &id006 [670, 560]
+  - &id007 [650, 578]
+  - &id008 [628, 580]
+  - &id009 [600, 572]
+  - &id010 [565, 584]
+  - &id011 [520, 578]
+  - [490, 580]
+  - [470, 560]
+  topo: 162
+  borda: penhasco
+  recorte: 1.6
+  largura_borda: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_garganta_sul
+  pincel: planalto
+  pontos:
+  - [412, 596]
+  - [468, 598]
+  - [495, 622]
+  - &id012 [530, 630]
+  - &id013 [565, 622]
+  - &id014 [600, 630]
+  - &id015 [636, 624]
+  - &id016 [662, 634]
+  - &id017 [676, 650]
+  - &id018 [662, 684]
+  - &id019 [600, 682]
+  - &id020 [555, 700]
+  - &id021 [500, 688]
+  - &id022 [462, 678]
+  - [436, 640]
+  topo: 154
+  borda: penhasco
+  recorte: 1.6
+  largura_borda: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_aberto_norte
+  pincel: planalto
+  pontos: &id023
+  - [655, 505]
+  - [710, 488]
+  - [760, 500]
+  - [815, 484]
+  - [870, 498]
+  - [902, 522]
+  - [872, 545]
+  - [835, 532]
+  - [795, 552]
+  - [750, 540]
+  - [712, 562]
+  - [668, 566]
+  topo: 128
+  borda: penhasco
+  recorte: 2.0
+  largura_borda: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_aberto_sul
+  pincel: planalto
+  pontos: &id024
+  - [664, 644]
+  - [705, 662]
+  - [745, 654]
+  - [790, 676]
+  - [835, 664]
+  - [880, 678]
+  - [930, 662]
+  - [936, 702]
+  - [880, 722]
+  - [820, 708]
+  - [760, 726]
+  - [700, 712]
+  - [662, 692]
+  topo: 122
+  borda: penhasco
+  recorte: 2.0
+  largura_borda: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_cabeceira
+  pincel: planalto
+  pontos:
+  - [466, 576]
+  - [598, 576]
+  - [612, 588]
+  - [618, 603]
+  - [610, 618]
+  - [598, 630]
+  - [462, 630]
+  - [456, 604]
+  topo: 108
+  borda: penhasco
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_degrau_garganta
+  pincel: planalto
+  pontos:
+  - [598, 576]
+  - [668, 574]
+  - [684, 586]
+  - [691, 603]
+  - [683, 620]
+  - [668, 634]
+  - [598, 632]
+  topo: 93
+  borda: penhasco
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_ombro_norte
+  pincel: planalto
+  pontos:
+  - [636, 505]
+  - [700, 498]
+  - [716, 530]
+  - [704, 566]
+  - [664, 572]
+  - [640, 560]
+  topo: 146
+  borda: penhasco
+  largura_borda: 6
+  recorte: 1.6
+  por_que: degrau de junção entre a parede da fenda (162) e a do vale aberto (128)
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_ombro_sul
+  pincel: planalto
+  pontos:
+  - [648, 632]
+  - [700, 648]
+  - [716, 680]
+  - [696, 706]
+  - [652, 694]
+  topo: 138
+  borda: penhasco
+  largura_borda: 6
+  recorte: 1.6
+  por_que: degrau de junção entre a parede da fenda (154) e a do vale aberto (122)
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_leito_baixo
+  pincel: vale
+  pontos:
+  - [672, 604]
+  - [800, 610]
+  - [965, 600]
+  largura: 80
+  profundidade: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_topos_garganta_norte
+  pincel: serra
+  pontos:
+  - [515, 535]
+  - [580, 530]
+  - [640, 540]
+  largura: 60
+  altura: 14
+  dentro:
+  - *id001
+  - *id002
+  - *id003
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - *id008
+  - *id009
+  - *id010
+  - *id011
+  borda_dentro: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_topos_garganta_sul
+  pincel: serra
+  pontos:
+  - [480, 655]
+  - [560, 660]
+  - [640, 658]
+  largura: 55
+  altura: 12
+  dentro:
+  - [455, 630]
+  - [495, 622]
+  - *id012
+  - *id013
+  - *id014
+  - *id015
+  - *id016
+  - *id017
+  - *id018
+  - *id019
+  - *id020
+  - *id021
+  - *id022
+  borda_dentro: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_topos_aberto_norte
+  pincel: serra
+  pontos:
+  - [680, 525]
+  - [760, 515]
+  - [840, 512]
+  - [890, 520]
+  largura: 50
+  altura: 12
+  dentro: *id023
+  borda_dentro: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_topos_aberto_sul
+  pincel: serra
+  pontos:
+  - [690, 685]
+  - [770, 695]
+  - [850, 695]
+  - [915, 685]
+  largura: 50
+  altura: 10
+  dentro: *id024
+  borda_dentro: 6
+  estado: aceita
+  relevo: vale_encantado
+- id: vale_gruta
+  pincel: camara
+  centro: [480, 601]
+  piso: 107
+  raio: [12, 6, 9]
+  por_que: a gruta atrás da cortina do salto
+  estado: aceita
+  relevo: vale_encantado

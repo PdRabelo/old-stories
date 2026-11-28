@@ -133,6 +133,25 @@ margens:
   junco: {tipo: junco, faixa: 4, borda: 2.0, na_agua: {planta: minecraft:lily_pad, densidade: 0.10}}
   praia: {tipo: praia, faixa: 9, borda: 3.0, ate_acima: 3}
 
+# Paredes (parede.py): a pele das faces dos paredões, que o chão por área (só o topo) não alcança. Faixas de rocha
+# de baixo para cima, repetindo, ondulando e mergulhando; manchas e veios verdes por cima.
+paredes:
+  rocha_do_vale:           # o vale_encantado (/relevo, 2026-11-28): estratos quentes e claros, musgo e azaleia
+    faixas:
+      - {blocos: {minecraft:andesite: 3, minecraft:stone: 2, minecraft:tuff: 1}, altura: 5}
+      - {blocos: {minecraft:calcite: 3, minecraft:diorite: 2}, altura: 2}
+      - {blocos: {minecraft:granite: 3, minecraft:terracotta: 2, minecraft:orange_terracotta: 1}, altura: 4}
+      - {blocos: {minecraft:tuff: 3, minecraft:deepslate: 1, minecraft:andesite: 1}, altura: 3}
+      - {blocos: {minecraft:white_terracotta: 2, minecraft:light_gray_terracotta: 2, minecraft:calcite: 1}, altura: 3}
+      - {blocos: {minecraft:yellow_terracotta: 1, minecraft:granite: 2, minecraft:dripstone_block: 2}, altura: 3}
+      - {blocos: {minecraft:stone: 3, minecraft:andesite: 2, minecraft:cobblestone: 1}, altura: 4}
+    ondula: 7
+    inclina: 0.035
+    manchas: {minecraft:mossy_cobblestone: 3, minecraft:cobblestone: 1, minecraft:packed_mud: 1}
+    manchas_frac: 0.10
+    verde: {minecraft:moss_block: 3, minecraft:azalea_leaves: 3, minecraft:flowering_azalea_leaves: 1, minecraft:oak_leaves: 1}
+    verde_frac: 0.18
+
 areas:
   # campos floridos: o vale do afluente, a encosta sul do lago do oeste e o pé do morrote do vau
   - {id: florido_do_afluente, tipo: campo_florido, centro: [820, 560], raio: 150, borda: 24}
@@ -157,3 +176,5 @@ areas:
   - {id: lava_do_vulcao, tipo: lava, centro: [1400, 1470], raio: 44, borda: 0, abaixo: 216, faixa: 0}
   - {id: rocha_dos_picos, tipo: rocha_nevada, centro: [860, 130], raio: 420, borda: 20, acima: 222, faixa: 8, ingreme: so}
   - {id: neve_dos_picos, tipo: neve, centro: [860, 130], raio: 420, borda: 20, acima: 210, faixa: 10}
+  # o vale_encantado (/relevo): a pele das faces das paredes do vale e da fenda
+  - {id: paredes_do_vale, parede: rocha_do_vale, pontos: [[478, 470], [960, 470], [960, 745], [445, 745], [445, 628], [478, 600]], borda: 6}

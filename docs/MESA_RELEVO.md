@@ -295,3 +295,23 @@ Respondidas da seção 6: as propostas ficam no próprio terreno da vitrine com 
 
 Falta do R1: o **ensaio com um relevo real que o usuário pedir** (o portão é dele). Próximo: R2, pedra no ar.
 
+### R1 — o ensaio (2026-11-28): o vale encantado (`u0014`)
+
+Pedido do usuário: um vale com paredes fantásticas dos dois lados, rio com quedas d'água e vegetação bonita, estrada num
+dos lados. Entrevista em uma rodada (extensão até o afluente, torres de rocha de 50 a 70, salto do morro do marco,
+estrada na margem sul); três variações com croqui; escolhida a C, **a garganta que se abre**: fenda de ~45 blocos com
+paredes de 154 e 162 guardando o salto de 46 blocos do morro, abrindo num vale largo de paredes de 122 e 128 até o
+afluente_norte. 14 pincéis em `terreno/relevo_vale_encantado.yaml`, gruta atrás do salto (câmara), lagoa do marco,
+poço do salto e rio do vale (`agua/`), 7 ganchos (estrada da margem sul, caminho do mirante, trilha até a u0007,
+bosque, campo florido, dois alfinetes).
+
+O que o usuário corrigiu na prévia, e virou regra na skill:
+- **mais junção entre os níveis** (queda abrupta, mas emendada): patamar no meio das paredes, ombros de altura média
+  entre a fenda e o vale aberto, borda um pouco menos vertical;
+- **aberturas entre as paredes**: o `recorte` puxava as bordas de pincéis vizinhos e deixava rachaduras de ~20 blocos
+  (vistas na grade de alturas); os contornos agora se sobrepõem;
+- **parede só de pedra é feia**: não havia como pintar a face. Nasceu a pele das paredes (`mesa/terreno/parede.py`,
+  `paredes:` no `chao.yaml`), com a mesma escolha de bloco no jogo e na prévia.
+
+Ele gostou das encostas caminháveis (os patamares e taludes): ficam. Aprovado na prévia; `construir` feito.
+

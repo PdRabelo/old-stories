@@ -2,6 +2,7 @@ package com.oldstories.entity;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,6 +25,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -126,7 +128,7 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         setBaseAttribute(Attributes.SCALE, definition.scale());
         setHealth(getMaxHealth());
 
-        entityData.set(DATA_TEXTURE, definition.texture().toString());
+        entityData.set(DATA_TEXTURE, pickTexture(definition).toString());
         updateNameplate();
 
         definition.mainHand().ifPresent(item -> setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item)));
@@ -147,8 +149,33 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
-        targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        // O alerta por dano só chega a mobs da mesma família (sem família: só a quem também não tem), e não a quem
+        // dorme: a estátua acorda pelas regras do poleiro, não por ser "alertada".
+        targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+            @Override
+            protected void alertOther(Mob other, LivingEntity target) {
+                if (other instanceof RpgMob rpg && java.util.Objects.equals(rpg.getFamily(), RpgMob.this.getFamily())
+                        && !(rpg instanceof GeoRpgMob geo && geo.isDormant())) {
+                    super.alertOther(other, target);
+                }
+            }
+        }.setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    /** Sorteia a textura entre a do JSON e as "texture_variants" do modelo (cada mob nasce com a sua). */
+    private ResourceLocation pickTexture(MobDefinition definition) {
+        List<ResourceLocation> variants = definition.model().map(MobDefinition.Model::textureVariants).orElse(List.of());
+        if (variants.isEmpty()) {
+            return definition.texture();
+        }
+        int pick = getRandom().nextInt(variants.size() + 1);
+        return pick == 0 ? definition.texture() : variants.get(pick - 1);
+    }
+
+    /** Família do mob (model.family do JSON), ou null. O alerta por dano e o "rally_cry" só valem dentro dela. */
+    public String getFamily() {
+        return definition == null ? null : definition.model().flatMap(MobDefinition.Model::family).orElse(null);
     }
 
     /** Objetivo de passeio. Mobs voadores trocam por um que anda no ar. */

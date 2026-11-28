@@ -110,13 +110,21 @@ public record MobDefinition(
      * - ambient: partículas contínuas do mob (campo "every_ticks" de cada emissão).
      * - flight: o mob voa (sem gravidade, navegação aérea) e paira a "hover_height" blocos do chão; ver {@link Flight}.
      * - dormant: o mob nasce "estátua" e só acorda por proximidade ou dano; ver {@link Dormant}.
+     * - family: família do mob (ex.: "gargoyle"). O alerta por dano ("setAlertOthers") e o grito de chamada
+     *   ("rally_cry") só atingem mobs da MESMA família; mobs sem família só alertam mobs sem família.
+     * - texture_variants: texturas extras do mesmo modelo; o mob sorteia uma entre "texture" e estas ao nascer
+     *   (cada uma com o seu "_glowmask", "_stone" e "_halo.json" ao lado, se houver).
+     * - family_death_range: se maior que zero, este mob é o LÍDER da família: quando morre, os outros da família
+     *   (que não são líderes) a até esse raio perdem a brasa: viram pedra e morrem em poucos segundos, com XP e
+     *   drops normais, para quem mais machucou o líder.
      * - render_scale: escala SÓ VISUAL do modelo (padrão 1). A forja escreve 1/k quando autora o
      *   modelo com k texels por pixel (geometria k vezes maior no arquivo). Não mexe na hitbox, que
      *   continua vindo de width/height; para mudar o tamanho do mob no mundo use o campo "scale".
      */
     public record Model(ResourceLocation geo, float width, float height, float walkAnimSpeed,
                         List<MobAttack> attacks, int hurtTicks, List<Burst> ambient, float renderScale,
-                        List<Gait> gaits, Optional<Flight> flight, Optional<Dormant> dormant) {
+                        List<Gait> gaits, Optional<Flight> flight, Optional<Dormant> dormant,
+                        Optional<String> family, List<ResourceLocation> textureVariants, float familyDeathRange) {
         public static final Codec<Model> CODEC = RecordCodecBuilder.<Model>create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("geo").forGetter(Model::geo),
                 Codec.floatRange(0.1F, 16F).fieldOf("width").forGetter(Model::width),
@@ -128,7 +136,11 @@ public record MobDefinition(
                 Codec.floatRange(0.01F, 16F).optionalFieldOf("render_scale", 1F).forGetter(Model::renderScale),
                 Gait.CODEC.listOf().optionalFieldOf("gaits", List.of()).forGetter(Model::gaits),
                 Flight.CODEC.optionalFieldOf("flight").forGetter(Model::flight),
-                Dormant.CODEC.optionalFieldOf("dormant").forGetter(Model::dormant)
+                Dormant.CODEC.optionalFieldOf("dormant").forGetter(Model::dormant),
+                Codec.STRING.optionalFieldOf("family").forGetter(Model::family),
+                ResourceLocation.CODEC.listOf().optionalFieldOf("texture_variants", List.of())
+                        .forGetter(Model::textureVariants),
+                Codec.floatRange(0F, 256F).optionalFieldOf("family_death_range", 0F).forGetter(Model::familyDeathRange)
         ).apply(instance, Model::new)).validate(model -> model.attacks().isEmpty()
                 ? DataResult.error(() -> "o modelo precisa de pelo menos um ataque em \"attacks\"")
                 : DataResult.success(model));
@@ -145,13 +157,15 @@ public record MobDefinition(
      * Também desiste e volta se for puxado a mais de "leash_range" blocos do poleiro; enquanto volta,
      * regenera "regen_per_second" da vida por segundo e, se um jogador chegar perto do poleiro ou o atacar,
      * volta a lutar. "wake_sound" e "wake_sounds" tocam no começo do despertar; cada emissão de "wake_particles" sai
-     * no "tick" dela, contado do começo do despertar (lascas de pedra em ondas). Com "&lt;textura&gt;_stone.png" ao lado
+     * no "tick" dela, contado do começo do despertar (lascas de pedra em ondas). "leash_range_alert" é a coleira
+     * enquanto em alerta do grito; "family_wake_range" acorda este mob quando um da família apanha por perto. Com "&lt;textura&gt;_stone.png" ao lado
      * da textura, a estátua é de pedra e a pedra some durante o despertar (e volta no pouso).
      */
     public record Dormant(float wakeRange, boolean wakeOnDamage, String wakeAnim, int wakeTicks, int restTicks,
                           String restAnim, int restAnimTicks, Optional<SoundSpec> wakeSound,
                           List<Burst> wakeParticles, float leashRange, float regenPerSecond,
-                          List<SoundSpec> wakeSounds, float wakeHeight) {
+                          List<SoundSpec> wakeSounds, float wakeHeight, float leashRangeAlert,
+                          float familyWakeRange) {
         public static final Codec<Dormant> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.floatRange(0.5F, 64F).optionalFieldOf("wake_range", 9F).forGetter(Dormant::wakeRange),
                 Codec.BOOL.optionalFieldOf("wake_on_damage", true).forGetter(Dormant::wakeOnDamage),
@@ -169,7 +183,11 @@ public record MobDefinition(
                 // Mais sons tocados junto com "wake_sound" (o grito em camadas).
                 SoundSpec.CODEC.listOf().optionalFieldOf("wake_sounds", List.of()).forGetter(Dormant::wakeSounds),
                 // "wake_range" é horizontal (vigia no alto de muralha): até quantos blocos acima ou abaixo ela enxerga.
-                Codec.floatRange(0.5F, 128F).optionalFieldOf("wake_height", 8F).forGetter(Dormant::wakeHeight)
+                Codec.floatRange(0.5F, 128F).optionalFieldOf("wake_height", 8F).forGetter(Dormant::wakeHeight),
+                // Coleira enquanto em alerta (atendeu o "rally_cry"): vale no lugar de "leash_range".
+                Codec.floatRange(2F, 256F).optionalFieldOf("leash_range_alert", 48F).forGetter(Dormant::leashRangeAlert),
+                // Acorda quando um mob da mesma família a até esta distância apanha de um jogador (0 = não acorda).
+                Codec.floatRange(0F, 128F).optionalFieldOf("family_wake_range", 0F).forGetter(Dormant::familyWakeRange)
         ).apply(instance, Dormant::new));
     }
 

@@ -96,6 +96,9 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   Desenhe a variante de poste como o desenho da parede deslocado (`wall_z = 8 + gap`), não de outro jeito: a
   chapa toca a face do poste e o corpo mantém o mesmo vão. Elementos de 16 a 32 px são válidos (aviso "sai do
   bloco" esperado); a seleção recorta a 0..16, então use `outline="bounds"` ou o alvo vira uma lasca.
+- **Objeto pequeno em móvel (`bottle_shelf`):** a 1ª forma (duas prateleiras, garrafas de 3-4 px) foi recusada:
+  "pequenas, parece frasco de qualquer coisa". Uma prateleira, objetos com o dobro da altura e a silhueta do que
+  são. Julgue o tamanho pelo que o jogador precisa reconhecer, não por quantos cabem. Receita em `RECEITAS.md`.
 - **Corrente até o teto:** pendure até y = 18, não 16: o trecho acima de 16 some dentro de bloco cheio e encosta
   numa viga fina (face de baixo em 18). Chapa de teto de 0,5 px, fora das fronteiras dos elos (z-fighting).
 - **Espantalho (`scarecrow`):** a 1ª versão (sorriso, botões, amarelo vivo) foi recusada por "infantil, boba": para
@@ -104,3 +107,38 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   Java; o `ShapeBlock` usa a mesma forma para contorno e colisão, então colisão só do poste exigiria Java novo
   (ficou sem colisão). O QA de z-fighting conta até face escondida dentro de outra caixa (mesmo sentido e plano):
   dê a cada caixa sobreposta uma medida diferente (ex.: tufo de palha 0,5 px mais fundo que o poste).
+- **Cor que some na peça (`ale_keg`):** o corte de cores padrão das peças (median cut em sRGB) apaga cor rara e
+  saturada: a torneira de latão saiu bege e o verde da marca, cinza. Use `quantize="lab"` quando a peça tem um
+  detalhe pequeno de cor própria. No `metal` pequeno, `reflection=False` (a faixa escura vira cor de outra coisa).
+- **Marca numa tampa:** a tampa são 3 caixas; use `lid(..., deco=lambda p: decal(p, img, at=(x, y, z)))`.
+- **Peças lado a lado:** nada que repete (aro) pode passar de x = ±8, senão duas vizinhas tremem.
+- **Peça maior que um bloco (`ale_tun`):** cabe até 2x2x2 sem Java (autoria x, z de -8 a 24, y de 0 a 32), com
+  `collision_box` e `texture=128`; as outras casas seguem ar (ver o docstring de `blocks/ale_tun.py`). O cartão
+  padrão corta o que passa do bloco: monte vistas próprias com `scene.render_scale`.
+- **Balcão em L (`bar_counter`):** o cartão mostra a fileira só por um lado; para julgar a frente, renderize uma cena
+  própria (fileira com as banquetas, e os dois L de perto). Foi ela que mostrou o latão lendo como madeira e a
+  canelura lendo como puxador. Receita em `RECEITAS.md`, "Balcão que dobra".
+- **Direção visual incerta (placas):** antes da ficha, um estudo com 3 direções renderizadas (script no
+  rascunho, `pieces.build` com um módulo em memória) decidiu em uma rodada. Numa família, o motor comum vai para
+  um módulo (`block/signs.py`) e cada peça só desenha o que muda.
+- **Desenho a tinta (cartazes, `forge/poster`):** o usuário prefere ícone e retrato no mesmo sépia monocromático.
+  Sem cor, a leitura depende de tom e contorno: desenhe já nos tons (cabo escuro × lâmina clara). Objeto com
+  partes finas (feixe de trigo) só ficou legível pixel a pixel; elipses e polígonos viraram "árvore". Pacote com
+  laço lê como presente: barbante em cruz, nó curto e rótulo.
+- **Retrato de mob:** o osso `head` de frente resolve a maioria; textura picada ou corpo plano não vira retrato.
+- **`install` com outra sessão na mesma pasta:** o `oldstories_blocks.json` é refeito com todo bloco que tenha
+  build em `out/`, inclusive o inacabado dos outros (sem blockstate nem textura no mod). Compare o registro antes
+  e depois e tire o que não é seu.
+- **Cepo (`kingdom_anvil`):** pé alargado em anel inteiro + dois aros lia como três cintos (barril); raízes soltas
+  de tamanhos diferentes alargam o pé sem listrar. A seção octogonal (`log` sem `profile`) lê como caixote; a redonda
+  em degraus fica, ainda com um resto de ripa. Detalhe de 2×2 texels com quatro pontas vira cruz (lê como Igreja).
+- **Brasa (`forge_hearth`):** pedras grandes e escuras leem como "caixas queimadas"; o que lê como fogo são pedras
+  miúdas, baixas e acesas na frente e as apagadas, mais altas, atrás. Branco no leito inteiro apaga o ponto focal:
+  esfrie o resto e deixe o branco num lugar só. Peça que emenda com miolo cheio de objetos precisa de arranjos.
+- **Peça baixa troca o vanilla de bloco cheio:** confira a construção: o que ficava na frente passa a escondê-la, e o
+  papel pode estar sendo usado com outro sentido (a lareira de uma casa usava o papel `braseiro`).
+- **Nada saindo do bloco para a frente** em peça de encostar: o inspetor acusa que ela entra no vizinho.
+- **Sanfona (`forge_bellows`):** peça que se mexe é `META["motion"]` (README da forja de blocos). O couro lê com
+  cristas finas e claras e vincos 0,5 px recuados em tom próximo; recuo de 1 px e tons muito afastados viram
+  persiana. Borda gasta de 1 texel na face de cima desenha um contorno que caixas em degraus não mostram; borda e
+  cinta claras e grossas roubam o ponto focal.

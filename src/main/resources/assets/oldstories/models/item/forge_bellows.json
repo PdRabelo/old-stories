@@ -1,0 +1,129 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "oldstories:block/piece/forge_bellows_floor"
+  },
+  "children": {
+    "body": {
+      "parent": "oldstories:block/piece/forge_bellows_floor"
+    },
+    "fold1": {
+      "parent": "oldstories:block/piece/forge_bellows_part_fold1",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -2.4998
+        }
+      }
+    },
+    "fold2": {
+      "parent": "oldstories:block/piece/forge_bellows_part_fold2",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -4.9995
+        }
+      }
+    },
+    "fold3": {
+      "parent": "oldstories:block/piece/forge_bellows_part_fold3",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -7.4992
+        }
+      }
+    },
+    "fold4": {
+      "parent": "oldstories:block/piece/forge_bellows_part_fold4",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -9.999
+        }
+      }
+    },
+    "fold5": {
+      "parent": "oldstories:block/piece/forge_bellows_part_fold5",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -12.501
+        }
+      }
+    },
+    "fold6": {
+      "parent": "oldstories:block/piece/forge_bellows_part_fold6",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -15.0007
+        }
+      }
+    },
+    "fold7": {
+      "parent": "oldstories:block/piece/forge_bellows_part_fold7",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -17.5005
+        }
+      }
+    },
+    "fold8": {
+      "parent": "oldstories:block/piece/forge_bellows_part_fold8",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -20.0003
+        }
+      }
+    },
+    "top": {
+      "parent": "oldstories:block/piece/forge_bellows_part_top",
+      "transform": {
+        "origin": [
+          0.5,
+          0.3125,
+          0.25
+        ],
+        "rotation": {
+          "x": -22.5
+        }
+      }
+    }
+  }
+}

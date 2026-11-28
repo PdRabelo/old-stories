@@ -365,7 +365,7 @@ def rings_paint(m, ramp=RINGS, axis="y", center=(0.0, 0.0), r=6.0, bark=1.0, sid
     return caps(side or wood(ramp, "x", wear=0.0), cap, axis)
 
 
-def lid(m, bone, name, axis="y", a=13.0, r=5.0, thick=1.0, center=(0.0, 0.0), ramp=RINGS, toward=1):
+def lid(m, bone, name, axis="y", a=13.0, r=5.0, thick=1.0, center=(0.0, 0.0), ramp=RINGS, toward=1, deco=None):
     """Tampa/fundo de um ring ou staves: cruz de 3 caixas que tapa a boca do octógono de raio interno r (a face
     de dentro da aduela), com anéis na face da ponta. a = posição da face visível ao longo do eixo; toward = +1
     se ela olha para o +eixo (tampa de cima), -1 para o -eixo. Rebaixe 1 px da ponta das aduelas (a ponta
@@ -375,12 +375,16 @@ def lid(m, bone, name, axis="y", a=13.0, r=5.0, thick=1.0, center=(0.0, 0.0), ra
           ####
         ########      os braços entram um pouco nas aduelas diagonais (fica escondido)
         ########
-          ####"""
+          ####
+    deco: função(pintura) -> pintura, para pôr marca na tampa (ex.: lambda p: decal(p, sprite, face="north",
+    at=(0, 16, 0))); o `at` é obrigatório, porque a tampa são 3 caixas."""
     w = q(m, r * 0.75)
     rr = q(m, r)
     t = q(m, thick)
     a0, a1 = (a - t, a) if toward > 0 else (a, a + t)
     p = rings_paint(m, ramp, axis, center, rr + g(m) * 0.5, bark=0.6)
+    if deco:
+        p = deco(p)
     c1, c2 = center
     return [_box_along(m, bone, f"{name}_0", axis, a0, a1, (c1 - rr, c1 + rr), (c2 - w, c2 + w), p),
             _box_along(m, bone, f"{name}_1", axis, a0, a1, (c1 - w, c1 + w), (c2 - rr, c2 - w), p),

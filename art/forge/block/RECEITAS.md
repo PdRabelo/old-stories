@@ -29,24 +29,25 @@ não passando por dentro dela).
 
 ---
 
-## Placa (caso: `smith_sign`)
+## Placa (caso: família `*_sign`, motor `signs.py`)
 
 - **Placa de loja = placa de RUA:** perpendicular à fachada, grande, pendendo para fora da casa, para quem passa
   ver de longe e dos dois lados. (A primeira versão, uma plaquinha de 12 x 7 px colada na parede, foi recusada.)
-- `kind="shape"`, `faces=["wall"]`, `k=2`, sem colisão. Uma chamada: `parts.hanging_sign(m, "root", "sign",
-  emblem)`: chapa na parede, braço de 2 blocos com mão-francesa, tirante e voluta, duas correntes, tábua de
-  24 x 20 px (1,5 x 1,25 bloco) com moldura escura, crista e gota, campo pintado (`field`, sangue de boi) e o
-  emblema nas DUAS faces (oeste e leste).
-- **Limite do formato:** elementos só de -16 a 32 px, então nada passa de 2 blocos da parede; a tábua desce para
-  o bloco de baixo (rua livre embaixo). O contorno de seleção fica só dentro do bloco (chapa e começo do braço).
-- **Emblema:** RGBA 44 x 36 (o campo em k=2). Filete dourado a 1 texel da moldura; figuras com contorno próprio
-  quase preto (cada figura o seu, senão martelo e bigorna fundem); 3 a 4 tons por figura, luz em cima; poucas
-  formas largas. Claro sobre campo escuro lê melhor de longe que escuro sobre madeira clara.
-- **Outra profissão:** copie o arquivo e troque só `emblem()` (e, se quiser, `field=`).
-- **Cartão:** a fileira "da rua" (de lado, dos dois sentidos, e de três quartos) é a que julga a placa; as vistas
-  de frente a mostram de perfil.
-- **Lições:** martelo em pé sobre a bigorna fundia com ela (parecia bigorna de dois andares); martelo inclinado
-  com cabeça em losango lia como machado. O que leu foi o martelo DEITADO acima da bigorna, separado por 1 texel.
+- **Visual da casa:** cal ocre sobre tábuas, **uma tinta quase preta** como xilogravura, aro e cantoneiras de
+  ferro. A versão colorida (sangue de boi, filete dourado, faíscas; `parts.hanging_sign`) foi recusada como
+  "coloridinha, bobinha".
+- `kind="shape"`, `faces=["wall"]`, `k=2`, sem colisão. `signs.trade_sign(m, emblem())`: braço de 2 blocos com
+  tirante por cima e voluta, duas correntes, tábua de 29 x 24 px, emblema nas DUAS faces.
+- **Outra profissão:** um arquivo com `META = dict(G.META, ...)`, `emblem()` com `G.Art()` e a chamada acima.
+- **Emblema:** campo de 54 x 44 texels. Cada `art.ink()` é uma figura com filete de cal próprio; `art.carve()`
+  entalha. Formas largas; entalhe fino e linha de 1 texel somem a 8 blocos.
+- **Limite do formato:** nada passa de 2 blocos da parede. A tábua desce 11 px abaixo do bloco dono e a chapa
+  sobe 11 px acima dele (precisa de parede ali). Tábua grande não deixa lugar para mão-francesa embaixo.
+- **Cartão:** julgue de lado ("da rua"); as vistas de frente a mostram de perfil.
+- **Lições dos emblemas:** martelo DEITADO acima da bigorna (em pé funde; cabeça em losango lê como machado ou
+  clava). Machado só lê com o cabo inclinado atravessando o olho e o gume abrindo para um lado (simétrico lê
+  como sino). Pele solta lê como tartaruga ou folha: amarrada num quadro de curtir, lê como couro. Cruz grande
+  numa moeda lê como Igreja.
 
 ## Luz (caso: `wall_lantern`)
 
@@ -115,6 +116,17 @@ não passando por dentro dela).
 - **Pernas recuadas** 1 px da borda do tampo: a sombra embaixo do tampo é o que separa móvel de caixote.
 - **Lição:** perna que sobe até dentro da saia dá z-fighting; a perna termina onde a saia começa.
 
+## Estante de parede com objetos (caso: `bottle_shelf`)
+
+- `kind="connected"`, `support="wall"` (a parede atrás segura a peça; o cartão ganha a fileira de 6 montada),
+  `variants` + `weights`: `model(m, part, variant)`, arranjos sorteados por posição. Fileira sem variante repete o
+  objeto chamativo (a garrafa tombada) em todo bloco do meio.
+- **O objeto pede altura.** Duas prateleiras num bloco deixam 3 a 4 px por garrafa e ela lê como frasco; uma só,
+  com 7 px, lê como bebida: corpo, ombro em degrau, gargalo comprido, rolha e rótulo com selo. Poucos e grandes.
+- **Lateral recortada** some de frente: faça pontas que saem para fora dela e deixe a cornija sobrar.
+- **Peça inclinada** (caneca pela asa): todas as caixas com o mesmo `pivot` e `rot`; pintura que depende da
+  normal ou da posição perde o volume no giro, então desfaça o giro dentro da pintura.
+
 ## Cerca e parapeito (caso: `wooden_railing`)
 
 - `kind="connected"`. Corrimão em cima, travessa embaixo, balaústres torneados (`turned`) e poste (`post`) mais
@@ -155,3 +167,19 @@ não passando por dentro dela).
   atrás): contra o céu não dá para ver a translucidez.
 - **Teste de orientação:** `python -m forge.block ctmtest` (setas e números por pedaço nas 4 paredes e no piso).
 - **Lição:** o vidro mostra a face de trás através da frente (é físico); reflexo forte demais vira treliça.
+
+## Balcão que dobra (caso: `bar_counter`)
+
+- `kind="connected"`, `corner=True`, `k=2`, `outline="bounds"`.
+- **Monte cada lado em (u, w):** u ao longo do lado, w para dentro a partir da borda do bloco, com uma função que
+  leva a caixa para north, south, west ou east. A frente da fileira, as duas frentes do canto por fora e o fundo
+  do canto por dentro saem das mesmas funções.
+- **Ponto focal que atravessa a fileira:** a borda polida do tampo, que no canto dá a volta (no canto por dentro
+  ela é só o quadradinho do vão).
+- **Relevo da almofada:** fundo um tom abaixo do corpo, moldura um acima, almofada saliente com luz no topo. Com
+  fundo e moldura no mesmo tom ela some.
+- **Latão ao lado de madeira clara** precisa de rampa bem amarela; um latão "envelhecido" lia como mais um filete
+  de madeira. E nada de filete claro de madeira logo acima da barra.
+- **Barra vertical estreita e contrastada numa pilastra lê como puxador ou fenda;** um florão quadrado não.
+- A frente não varia; os **arranjos** (`variants=3`) mudam só os objetos da prateleira de trás.
+

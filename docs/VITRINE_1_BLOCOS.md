@@ -275,7 +275,9 @@ de fora ou da porta. É ele que diz ao jogador "aqui mora um ferreiro" antes de 
 
 **Placa de ferreiro ✔ e Mesa de molde ✔** (`smith_sign`, `mold_table`): já existem.
 
-#### Braseiro de forja · `forge_hearth` · `cube_bottom_top` · P1
+#### Braseiro de forja ✔ · `forge_hearth` · `connected` · P1
+- **Feito em 2026-11-28** como peça com forma (leito que emenda), no lugar do cubo desta ficha: ver
+  `art/forge/fichas/item_forge_hearth.md`.
 - **Para quê:** o coração da ferraria; a construção monta a forja de alvenaria em volta dele.
 - **Forma:** topo de carvão em brasa (laranja a amarelo no centro, cinza nas bordas); lados de tijolo
   refratário escurecido.
@@ -283,14 +285,15 @@ de fora ou da porta. É ele que diz ao jogador "aqui mora um ferreiro" antes de 
   quadros), se a forja permitir.
 - **Cuidado:** o brilho é o ponto focal da oficina inteira. Visto pela porta, ele chama o jogador.
 
-#### Fole · `forge_bellows` · `shape` (chão) · P1
+#### Fole ✔ · `forge_bellows` · `shape` (chão) · P1
+- **Feito (2026-11-28):** gota em cavalete que respira (partes móveis); instalado, falta compilar e testar no jogo.
 - **Para quê:** o objeto assinatura; encostado no braseiro.
 - **Forma:** duas tábuas em forma de gota, couro sanfonado entre elas, bico de ferro apontando para a frente,
   alça em cima.
 - **Cuidado:** a silhueta da gota com sanfona tem que ler a 6 blocos. É o que diferencia esta ferraria de "uma
   sala com bigorna".
 
-#### Bigorna do Reino · `kingdom_anvil` · `shape` · P1
+#### Bigorna do Reino ✔ · `kingdom_anvil` · `shape` · P1
 - **Para quê:** o centro da oficina.
 - **Forma:** bigorna de ferro escuro com chifre bem marcado, sobre um toco de tronco cintado de ferro;
   martelo apoiado no toco.
@@ -317,7 +320,7 @@ de fora ou da porta. É ele que diz ao jogador "aqui mora um ferreiro" antes de 
 
 **Mesa ✔ e Banco ✔** (`tavern_table`, `tavern_bench`): já existem.
 
-#### Balcão do bar · `bar_counter` · `connected` · P1
+#### Balcão do bar · `bar_counter` · `connected` · P1 ✔ (2026-11-28, com canto em L; aguarda teste no jogo)
 - **Para quê:** onde fica o taverneiro.
 - **Forma:** tampo grosso e escuro, polido no uso (faixa mais clara na borda), frente de tábuas verticais com
   apoio de pé de ferro embaixo; altura de bloco cheio.
@@ -330,7 +333,9 @@ de fora ou da porta. É ele que diz ao jogador "aqui mora um ferreiro" antes de 
 - **Variantes:** 2 madeiras (clara e escura).
 - **Cuidado:** empilhar 3 em pirâmide tem que ficar bonito. A construção faz isso com blocos vizinhos.
 
-#### Prateleira de garrafas · `bottle_shelf` · `connected` (parede) · P2
+#### Prateleira de garrafas ✔ · `bottle_shelf` · `connected` (parede) · P2
+> Instalada em 2026-11-28. A pedido do usuário ficou com **uma** prateleira (com duas as garrafas liam como
+> frascos): ficha `art/forge/fichas/item_bottle_shelf.md`.
 - **Forma:** duas prateleiras com garrafas verdes e âmbar de alturas diferentes, uma tombada, canecas
   penduradas embaixo.
 

@@ -14,10 +14,14 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.oldstories.OldStories;
+import com.oldstories.block.AnimatedShapeBlock;
 import com.oldstories.block.BeamBlock;
+import com.oldstories.block.PieceMotion;
 import com.oldstories.block.ClimberBlock;
 import com.oldstories.block.ConnectedBlock;
+import com.oldstories.block.CounterBlock;
 import com.oldstories.block.HarvestNodeBlock;
+import com.oldstories.block.ParticleConnectedBlock;
 import com.oldstories.block.PieceParts;
 import com.oldstories.block.PieceShapes;
 import com.oldstories.block.PillarBlock;
@@ -248,6 +252,11 @@ public final class ModBlocks {
                 }
                 boolean seat = definition.has("seat") && definition.get("seat").getAsBoolean();
                 double seatHeight = definition.has("seat_height") ? definition.get("seat_height").getAsDouble() : 0.45;
+                if (definition.has("motion")) {                      // partes móveis (o fole)
+                    PieceMotion motion = PieceMotion.read(definition.getAsJsonObject("motion"));
+                    yield BLOCKS.register(id,
+                            () -> new AnimatedShapeBlock(frozen, shapes, collision, faces, seat, seatHeight, motion));
+                }
                 yield BLOCKS.register(id, () -> new ShapeBlock(frozen, shapes, collision, faces, seat, seatHeight));
             }
             case "pillar" -> BLOCKS.register(id, () -> new PillarBlock(frozen, shapes, collision));
@@ -255,6 +264,14 @@ public final class ModBlocks {
             default -> {
                 boolean seat = definition.has("seat") && definition.get("seat").getAsBoolean();
                 double seatHeight = definition.has("seat_height") ? definition.get("seat_height").getAsDouble() : 0.45;
+                if (definition.has("corner") && definition.get("corner").getAsBoolean()) {
+                    yield BLOCKS.register(id, () -> new CounterBlock(frozen, shapes, collision));
+                }
+                if (definition.has("particles")) {
+                    var emitters = ParticleConnectedBlock.emitters(definition.getAsJsonArray("particles"));
+                    yield BLOCKS.register(id,
+                            () -> new ParticleConnectedBlock(frozen, shapes, collision, seat, seatHeight, emitters));
+                }
                 yield BLOCKS.register(id, () -> new ConnectedBlock(frozen, shapes, collision, seat, seatHeight));
             }
         };

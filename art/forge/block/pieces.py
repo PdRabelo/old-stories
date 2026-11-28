@@ -9,8 +9,10 @@ Tipos (META["kind"]) e o que o arquivo do bloco define:
                model(m, part)            part em single, base, middle, top
     beam       viga e tora horizontal, ponta só nas pontas (o jogo escolhe o eixo X ou Z)
                model(m, part)            part em single, end_a, middle, end_b
-    connected  móvel e parapeito que emendam na horizontal (mesa, banco, balaústre)
+    connected  móvel e parapeito que emendam na horizontal (mesa, banco, balaústre, prateleira)
                model(m, part)            part em single, left, middle, right
+               model(m, part, variant)   com META["variants"] > 1 (arranjos sorteados por posição)
+               META["support"] = "wall": peça de parede (parede ATRÁS, z > 8); sem isso, apoia no chão
 
 Referencial de autoria (o mesmo para todos, px do bloco, origem no centro do chão):
     x e z de -8 a 8, y de 0 a 16; a FRENTE da peça olha para o norte (-Z).
@@ -26,7 +28,9 @@ Referencial de autoria (o mesmo para todos, px do bloco, origem no centro do ch�
 Outros campos de META: name, name_en, sound, light (0..15), k (1 padrão; 2 só em peça pequena de detalhe),
 collision (padrão: True em pillar/beam/connected, False em shape), render_type ("minecraft:cutout" padrão),
 ao (oclusão de ambiente, padrão False), particle (textura de partícula, ex. "oldstories:block/imperial_brick"),
-variants e weights (shape: desenhos alternativos sorteados por posição), seat e seat_height (connected e shape:
+animate = dict(frames=4, frametime=15, interpolate=True) (textura animada: model() lê a fase em m.phase, de 0 a 1,
+e só a pintura muda), particles = lista de partículas que a peça solta (connected; ParticleConnectedBlock),
+variants e weights (shape e connected: desenhos alternativos sorteados por posição), seat e seat_height (connected e shape:
 sentar com a mão vazia), backdrop (fundo do cartão: "wall" ou "floor"), outline ("bounds": colisão e contorno de
 seleção = UMA caixa em volta da peça; o padrão é uma caixa por parte, que num barril desenha cada aduela).
 
@@ -51,9 +55,10 @@ from PIL import Image
 from forge import elements as E
 from forge import elements_render as ER
 from forge import render as R
-from forge.color import srgb_to_oklab
+from forge.color import quantize_lab, srgb_to_oklab
 from forge.core import Model, Paint
 
+from . import motion as MO
 from . import node as N
 from . import scene as S
 
@@ -63,6 +68,7 @@ FACINGS = ("north", "south", "west", "east")
 Y_OF = {"north": 0, "east": 90, "south": 180, "west": 270}
 PARTS = {"pillar": ("single", "base", "middle", "top"), "beam": ("single", "end_a", "middle", "end_b"),
          "connected": ("single", "left", "middle", "right")}
+CORNER_PARTS = ("corner_out", "corner_in")     # connected com META["corner"]: balcão que dobra em L
 PIECE_KINDS = ("shape", "pillar", "beam", "connected")
 OFFSET = (8.0, 0.0, 8.0)
 ELEMENT_WARN = 60
@@ -89,7 +95,21 @@ def keys(meta):
             raise SystemExit(f"{meta.get('name')}: faces {faces} (use {FACES})")
         nv = int(meta.get("variants", 1))
         return [(f if nv == 1 else f"{f}_v{v}", f, v) for f in faces for v in range(nv)]
-    return [(p, p, 0) for p in PARTS[kind]]
+    nv = int(meta.get("variants", 1))
+    if nv > 1 and kind != "connected":
+        raise SystemExit(f"{meta.get('name')}: variants só em shape e connected (não em {kind})")
+    return [(p if nv == 1 else f"{p}_v{v}", p, v) for p in parts_of(meta) for v in range(nv)]
+
+
+def parts_of(meta):
+    """As partes que o arquivo do bloco desenha (com os cantos, se META["corner"])."""
+    extra = CORNER_PARTS if meta["kind"] == "connected" and meta.get("corner") else ()
+    return PARTS[meta["kind"]] + extra
+
+
+def part_models(built, part):
+    """Os modelos de uma parte (ou face), um por variante, na ordem das variantes."""
+    return [built["models"][key] for key, sel, _ in built["keys"] if sel == part]
 
 
 # ============================================================================ pele e decalque
@@ -175,12 +195,14 @@ _FACE_N = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": 
            "down": (0, -1, 0)}
 
 
-def decal(paint, sprite, face="north", offset=(0, 0), wear=0.2, peel=0.25, seed=0):
+def decal(paint, sprite, face="north", offset=(0, 0), wear=0.2, peel=0.25, seed=0, at=None):
     """Pinta um sprite (Sprite da forja de pixel V3, imagem RGBA ou array) por cima de uma face, 1 pixel do
     sprite por texel, centrado (offset em texels: + direita, + baixo, vistos de fora). É o emblema da placa,
     o rótulo do barril, o brasão: a mesma tábua serve a outra profissão trocando só o sprite.
     wear: desgaste (a tinta perde força onde o ruído passa do limiar); peel: tinta descascada na borda do
-    desenho (texels do contorno somem por sorteio). Devolve uma pintura de face para Model.box."""
+    desenho (texels do contorno somem por sorteio). at=(x, y, z): o centro do desenho num ponto do modelo em
+    vez do centro de cada face; use quando a superfície é feita de várias caixas (a tampa do lid(), que são 3)
+    e o desenho tem que atravessar todas sem se repetir. Devolve uma pintura de face para Model.box."""
     spr = _rgba(sprite)
     sh, sw = spr.shape[:2]
     nface = np.array(_FACE_N[face], float)
@@ -213,6 +235,11 @@ def decal(paint, sprite, face="north", offset=(0, 0), wear=0.2, peel=0.25, seed=
         iy = np.floor((sy - (sy.min() - 0.5 / k)) * k + 1e-6).astype(int)
         W, H = ix.max() + 1, iy.max() + 1
         ox, oy = (W - sw) // 2 + offset[0], (H - sh) // 2 + offset[1]
+        if at is not None:
+            A = np.asarray(at, float)
+            ix = np.floor((sx - float(A @ right)) * k + sw / 2 + 1e-6).astype(int)
+            iy = np.floor((sy - float(A @ down)) * k + sh / 2 + 1e-6).astype(int)
+            ox, oy = offset
         px, py = ix - ox, iy - oy
         inside = (px >= 0) & (px < sw) & (py >= 0) & (py < sh)
         pxc, pyc = np.clip(px, 0, sw - 1), np.clip(py, 0, sh - 1)
@@ -240,13 +267,13 @@ def caps(side, cap, axis="y"):
 
 # ============================================================================ build
 
-def _new_model(mname, k):
-    m = Model(mname, texture=64, k=k, color="free")
+def _new_model(mname, k, texture=64):
+    m = Model(mname, texture=texture, k=k, color="free")
     m.bone("root")
     return m
 
 
-def _host(kind, sel):
+def _host(kind, sel, support="floor"):
     """Predicado: o elemento (lo, hi em px do bloco) encosta no que segura a peça?"""
     eps = 1e-3
     if kind == "shape":
@@ -260,7 +287,12 @@ def _host(kind, sel):
     # connected: o chão, ou o lado onde está o vizinho (a peça do meio de uma mesa se apoia nas pontas)
     side = {"single": lambda lo, hi: False, "left": lambda lo, hi: hi[0] >= 16 - eps,
             "right": lambda lo, hi: lo[0] <= eps,
-            "middle": lambda lo, hi: lo[0] <= eps or hi[0] >= 16 - eps}[sel]
+            "middle": lambda lo, hi: lo[0] <= eps or hi[0] >= 16 - eps,
+            # braços do canto (modelo canônico = o canto "left" de facing north): leste+sul e leste+norte
+            "corner_out": lambda lo, hi: hi[0] >= 16 - eps or hi[2] >= 16 - eps,
+            "corner_in": lambda lo, hi: hi[0] >= 16 - eps or lo[2] <= eps}[sel]
+    if support == "wall":                                    # peça de parede que emenda: a parede fica atrás
+        return lambda lo, hi: hi[2] >= 16 - eps or side(lo, hi)
     return lambda lo, hi: lo[1] <= eps or side(lo, hi)
 
 
@@ -323,19 +355,45 @@ def _model_json(mname, elements, meta):
             "textures": {"0": t, "particle": meta.get("particle", t)}, "elements": elements}
 
 
-def _export(mname, m, meta, kind, sel):
+def _export(mname, draw, meta, kind, sel):
+    """draw(fase) -> Model já desenhado. Com META["animate"], pinta um quadro por fase (0..1) sobre a MESMA
+    geometria; os quadros são reduzidos de cores juntos (o que não anima sai igual em todos)."""
+    m = draw(0.0)
     if not m.cubes:
         raise SystemExit(f"{mname}: nenhum cubo")
     geo = R.Geo(m.geo_json())
     img, glow, _ = m.paint_texture(geo)
+    anim = meta.get("animate")
+    n_frames = int(anim.get("frames", 4)) if anim else 1
+    w, h = img.size
+    if n_frames > 1:
+        imgs, glows = [img], [glow]
+        for f in range(1, n_frames):
+            other = draw(f / n_frames)
+            if other.geo_json() != m.geo_json():
+                raise SystemExit(f"{mname}: a animação só muda a pintura, não a geometria (quadro {f})")
+            i2, g2, _ = other.paint_texture(geo)
+            imgs.append(i2)
+            glows.append(g2)
+        img, glow = _stack(imgs), _stack(glows)
     mc = meta.get("max_colors", MAX_COLORS)
-    if mc:
+    if mc and meta.get("quantize") == "lab":     # guarda cor rara e saturada (latão, marca) que o median cut apaga
+        img = Image.fromarray(quantize_lab(np.asarray(img.convert("RGBA")), int(mc))[0], "RGBA")
+        gl = np.array(glow.convert("RGBA"))
+        gl[gl[..., 3] > 0, :3] = np.asarray(img)[gl[..., 3] > 0, :3]
+        glow = Image.fromarray(gl, "RGBA")
+    elif mc:
         img, glow = E.quantize(img, glow, int(mc))
+    strip = mcmeta = None
+    if n_frames > 1:
+        strip, img, glow = img, img.crop((0, 0, w, h)), glow.crop((0, 0, w, h))   # a prévia usa o 1o quadro
+        mcmeta = {"animation": {"frametime": int(anim.get("frametime", 10)),
+                                "interpolate": bool(anim.get("interpolate", True)), "width": w, "height": h}}
     elements, errors = E.to_elements(m, geo, OFFSET)
     model = _model_json(mname, elements, meta)
     e2, warnings = E.check(model, (geo.tw, geo.th), atlas="block")
     errors += e2
-    for nm in floating(elements, _host(kind, sel)):
+    for nm in floating(elements, _host(kind, sel, meta.get("support", "floor"))):
         errors.append(f"{mname}/{nm}: solto no ar (não toca outro elemento nem o hospedeiro)")
     for pair in coplanar(elements):
         errors.append(f"{mname}: faces coplanares sobrepostas {pair} (z-fighting)")
@@ -351,7 +409,16 @@ def _export(mname, m, meta, kind, sel):
         warnings.append(f"{mname}: k={m.k} numa peça grande ({(hi - lo).round(1)} px): densidade diferente dos "
                         f"blocos vizinhos (k=1)")
     return dict(model=model, tex=img, glow=glow, errors=errors, warnings=warnings,
-                boxes=N.shape_boxes(elements), notes=list(m.notes))
+                boxes=N.shape_boxes(elements), notes=list(m.notes), strip=strip, mcmeta=mcmeta)
+
+
+def _stack(frames):
+    """Quadros de uma textura animada, um embaixo do outro."""
+    w, h = frames[0].size
+    out = Image.new("RGBA", (w, h * len(frames)), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        out.paste(f.convert("RGBA"), (0, i * h))
+    return out
 
 
 def build(name, mod):
@@ -371,22 +438,32 @@ def build(name, mod):
     models, errors, warnings = {}, [], []
     for key, sel, v in ks:
         mn = model_name(name, key)
-        m = _new_model(mn, k)
-        if kind == "shape":
-            mod.model(m, sel, v)
-        else:
-            mod.model(m, sel)
-        info = _export(mn, m, meta, kind, sel)
+        def draw(phase, mn=mn, sel=sel, v=v):
+            m = _new_model(mn, k, int(meta.get("texture", 64)))
+            m.phase = phase                          # só importa com META["animate"]
+            if kind == "shape" or (kind == "connected" and nv > 1):
+                mod.model(m, sel, v)
+            else:
+                mod.model(m, sel)
+            return m
+
+        info = _export(mn, draw, meta, kind, sel)
         if meta.get("outline") == "bounds" and info["boxes"]:
             b = np.array(info["boxes"])
             info["boxes"] = [[int(x) for x in np.r_[b[:, :3].min(0), b[:, 3:].max(0)]]]
+        if meta.get("collision_box"):                        # peça maior que o bloco: shape_boxes recorta a 0..16
+            info["boxes"] = [[int(x) for x in meta["collision_box"]]]
         models[key] = info
         errors += info["errors"]
         warnings += info["warnings"]
+    if meta.get("motion"):                                   # partes móveis (forge.block.motion)
+        e2, w2 = MO.build(name, mod, models, _export, _new_model)
+        errors += e2
+        warnings += w2
     if kind == "shape":
         shapes = {f: [models[key]["boxes"] for key, sel, v in ks if sel == f] for f in meta["faces"]}
     else:
-        shapes = {key: [models[key]["boxes"]] for key, _, _ in ks}
+        shapes = {p: [models[key]["boxes"] for key, sel, _ in ks if sel == p] for p in parts_of(meta)}
     for key, *_ in ks:
         if key not in models:
             errors.append(f"estado {key} sem modelo")
@@ -394,7 +471,7 @@ def build(name, mod):
     glowing = sum(1 for i in models.values() for el in i["model"]["elements"] if "neoforge_data" in el)
     stats = f"{len(models)} modelos, {n_el} elementos ({glowing} com brilho), k={k}"
     built = dict(models=models, keys=ks, shapes=shapes, weights=weights, errors=errors, warnings=warnings,
-                 stats=stats, kind=kind)
+                 stats=stats, kind=kind, name=name)
     warnings += qa_views(name, meta, built)
     return built
 
@@ -431,11 +508,22 @@ def blockstate(name, meta, built):
     elif kind == "connected":
         for facing in FACINGS:
             for p in PARTS["connected"]:
-                variants[f"facing={facing},part={p}"] = _var(model_name(name, p), Y_OF[facing])
+                lst = [_var(model_name(name, key), Y_OF[facing], built["weights"][v])
+                       for key, sel, v in built["keys"] if sel == p]
+                variants[f"facing={facing},part={p}"] = lst if len(lst) > 1 else lst[0]
+            if meta.get("corner"):
+                # como na escada: o canto "right" é o modelo "left" girado (por fora +90, por dentro -90)
+                for c, turn in (("corner_out", 90), ("corner_in", 270)):
+                    for side, y in (("left", Y_OF[facing]), ("right", (Y_OF[facing] + turn) % 360)):
+                        lst = [_var(model_name(name, key), y, built["weights"][v])
+                               for key, sel, v in built["keys"] if sel == c]
+                        variants[f"facing={facing},part={c}_{side}"] = lst if len(lst) > 1 else lst[0]
     return {"variants": variants}
 
 
 def item_model(name, meta, built):
+    if meta.get("motion"):
+        return MO.item_model(name, meta)
     return {"parent": f"oldstories:block/piece/{model_name(name, built['keys'][0][0])}"}
 
 
@@ -445,9 +533,17 @@ def definition_extra(meta, built):
            "weights": built["weights"]}
     if kind == "shape":
         out["faces"] = list(meta["faces"])
+    if meta.get("motion"):
+        out["motion"] = MO.definition(built["name"], meta)
     if kind in ("connected", "shape") and meta.get("seat"):
         out["seat"] = True
         out["seat_height"] = float(meta.get("seat_height", 0.45))
+    if kind == "connected" and meta.get("corner"):
+        out["corner"] = True
+    if meta.get("particles"):
+        if kind != "connected" or meta.get("corner"):
+            raise SystemExit(f"{meta.get('name')}: particles só em connected sem corner (o Java só tem esse)")
+        out["particles"] = list(meta["particles"])
     return out
 
 
@@ -471,11 +567,11 @@ def backdrop(name):
     return _BG[name]
 
 
-def _host_cubes(sc, kind, sel, bg, span=1):
+def _host_cubes(sc, kind, sel, bg, span=1, support="floor"):
     """Hospedeiro e entorno da peça na posição (0, 0, 0): parede atrás, chão embaixo ou teto."""
     r = range(-span, span + 1)
-    if kind == "shape" and sel in WALL_GAPS:
-        gap = WALL_GAPS[sel]
+    if (kind == "shape" and sel in WALL_GAPS) or (kind == "connected" and support == "wall"):
+        gap = WALL_GAPS.get(sel, 0)
         for x in r:
             for y in r:
                 if gap == 0:
@@ -503,16 +599,18 @@ def _post_model(gap):
     return {"textures": {"t": "oldstories:block/archipelago_plank"}, "elements": [el]}
 
 
-def _scene_for(info, kind, sel, bg, span=1, pos=(0, 0, 0)):
+def _scene_for(info, kind, sel, bg, span=1, pos=(0, 0, 0), support="floor"):
     sc = S.Scene()
-    _host_cubes(sc, kind, sel, bg, span)
-    sc.model(info["model"], info["tex"], pos)
+    _host_cubes(sc, kind, sel, bg, span, support)
+    MO.put(sc, info, pos)
     return sc
 
 
 def assembled(name, built, kind):
     """A conexão montada: sozinha, e uma fileira ponta-meio-ponta (pilha base-meio-topo na coluna)."""
     md = built["models"]
+    if kind == "connected":
+        md = {p: part_models(built, p)[0] for p in PARTS[kind]}
     sc = S.Scene()
     if kind == "pillar":
         sc.model(md["single"]["model"], md["single"]["tex"], (0, 0, 0))
@@ -527,7 +625,41 @@ def assembled(name, built, kind):
     else:
         sc.model(md["single"]["model"], md["single"]["tex"], (0, 0, -2))
         for i, p in enumerate(("left", "middle", "middle", "right")):
-            sc.model(md[p]["model"], md[p]["tex"], (i - 1, 0, 0))
+            vs = part_models(built, p)                       # variantes alternadas ao longo da fileira
+            pick = vs[i % len(vs)]
+            sc.model(pick["model"], pick["tex"], (i - 1, 0, 0))
+    return sc
+
+
+def assembled_corner(built, which):
+    """Um L com o canto por fora (freguês em volta) ou por dentro (freguês no vão do L), 3 blocos por braço."""
+    md = {p: part_models(built, p)[0] for p in PARTS["connected"] + CORNER_PARTS}
+    sc = S.Scene()
+    for x in range(-3, 4):
+        for z in range(-3, 4):
+            sc.cube((x, -1, z), backdrop("archipelago_plank"))
+    sc.model(md[which]["model"], md[which]["tex"], (0, 0, 0))
+    for p, x in (("middle", 1), ("right", 2)):
+        sc.model(md[p]["model"], md[p]["tex"], (x, 0, 0))
+    side, yaw = (1, 270) if which == "corner_out" else (-1, 90)     # braço de facing west / east
+    for p, z in (("middle", 1), ("left", 2)):
+        sc.model(md[p]["model"], md[p]["tex"], (0, 0, side * z), y=yaw)
+    return sc
+
+
+def wall_row(name, built, parts=("left", "middle", "middle", "middle", "middle", "right"), wall="town_plaster"):
+    """Fileira montada na parede, com as variantes sorteadas pela posição como no jogo (peça de parede que
+    emenda): a cena que julga a repetição."""
+    from .preview import variant_at
+    sc = S.Scene()
+    bg = backdrop(wall)
+    for x in range(-1, len(parts) + 1):
+        for y in range(-1, 2):
+            sc.cube((x, y, 1), bg)
+    for x, p in enumerate(parts):
+        vs = part_models(built, p)
+        pick = vs[variant_at(x, 2, 1, built["weights"]) if len(vs) > 1 else 0]
+        sc.model(pick["model"], pick["tex"], (x, 0, 0))
     return sc
 
 
@@ -537,7 +669,7 @@ def qa_views(name, meta, built):
     key, sel, _ = built["keys"][0]
     info = built["models"][key]
     out = []
-    sc = S.Scene().model(info["model"], info["tex"], (0, 0, 0))
+    sc = MO.put(S.Scene(), info)                   # peça móvel: com as partes em repouso
     ppb = 57                                       # px de tela por bloco a 6 blocos (480 px de altura, FOV 70)
     img = sc.render_scale(ppb, yaw=20, pitch=10, size=(ppb * 2, ppb * 2), center=(8, 8, 8), bg=(255, 0, 255),
                           ssaa=1)
@@ -561,6 +693,7 @@ def qa_views(name, meta, built):
 def card(name, built, meta):
     kind = built["kind"]
     md = built["models"]
+    support = meta.get("support", "floor")
     rows = []
     # 1. cada chave sobre o hospedeiro (pedra)
     stone = backdrop("stone")
@@ -569,7 +702,8 @@ def card(name, built, meta):
         sc = _scene_for(md[key], kind, sel, stone, span=0)
         pitch = -18 if (kind == "shape" and sel == "ceiling") else 22
         row.append(ER.label(sc.render_fit(yaw=35, pitch=pitch, size=(170, 170), bg=S.SKY), key))
-    rows.append(ER.hstack(row))
+    for i in range(0, len(row), 6):
+        rows.append(ER.hstack(row[i:i + 6]))
     # 2 e 3: para cada face desenhada (shape) ou a primeira chave: os três fundos de frente, e a 6 e a 16 blocos
     # de dia e com luz baixa (16 blocos só na primeira)
     firsts, seen = [], set()
@@ -582,7 +716,7 @@ def card(name, built, meta):
     for n, (key, sel) in enumerate(firsts):
         row = []
         for label, bgname in BACKDROPS:
-            sc = _scene_for(md[key], kind, sel, backdrop(bgname), span=1)
+            sc = _scene_for(md[key], kind, sel, backdrop(bgname), span=1, support=support)
             pitch = -10 if sel == "ceiling" else 12
             row.append(ER.label(sc.render_scale(150, yaw=20, pitch=pitch, size=(200, 200), center=(8, 8, 8)),
                                 f"{sel if kind == 'shape' else ''} sobre {label}".strip()))
@@ -591,7 +725,7 @@ def card(name, built, meta):
         dists = ((6, 57), (16, 21)) if n == 0 else ((6, 57),)
         for dist, ppb in dists:
             for dim, lbl in ((1.0, "dia"), (0.3, "luz baixa")):
-                sc = _scene_for(md[key], kind, sel, stone, span=2)
+                sc = _scene_for(md[key], kind, sel, stone, span=2, support=support)
                 im = sc.render_scale(ppb, yaw=20, pitch=10, size=(ppb * 3, ppb * 3),
                                      center=(8, 8, 8), bg=S.SKY if dim == 1 else S.NIGHT, dim=dim)
                 im = S.nearest(im, max(1, 171 // im.width))
@@ -610,8 +744,20 @@ def card(name, built, meta):
             row.append(ER.label(sc.render_scale(100, yaw=yaw, pitch=8, size=(240, 240), center=c), f"{wsel}: {lbl}"))
         rows.append(ER.hstack(row))
     # 4. a conexão montada
-    if kind in PARTS:
+    if support == "wall" and kind == "connected":
+        for yaw, lbl in ((0, "de frente"), (35, "de três quartos")):
+            rows.append(ER.label(wall_row(name, built).render_scale(96, yaw=yaw, pitch=8, size=(700, 220),
+                                                                    center=(48, 8, 8)),
+                                 f"fileira de 6 na parede, {lbl} (arranjos sorteados como no jogo)"))
+    elif kind in PARTS:
         rows.append(ER.label(assembled(name, built, kind).render_fit(yaw=210, pitch=24, size=(520, 260)),
                              "conexão: sozinha | ponta-meio-ponta"))
+    if meta.get("corner"):
+        for which, lbl in (("corner_out", "L, canto por fora"), ("corner_in", "L, canto por dentro")):
+            rows.append(ER.hstack([ER.label(assembled_corner(built, which).render_fit(yaw=y, pitch=35,
+                                                                                      size=(280, 240)),
+                                            f"{lbl} (giro {y})") for y in (45, 135, 225, 315)]))
+    if meta.get("motion"):
+        rows += MO.card_rows(built)
     head = ER.label(Image.new("RGB", (720, 2), (250, 248, 252)), f"{meta.get('name', name)} — {built['stats']}")
     return ER.vstack([head] + rows)

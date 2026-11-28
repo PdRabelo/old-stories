@@ -1,0 +1,31 @@
+package com.oldstories.registry;
+
+import com.oldstories.OldStories;
+import com.oldstories.block.AnimatedPieceBlockEntity;
+import com.oldstories.block.AnimatedShapeBlock;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * O tipo de BlockEntity das peças animadas. Os blocos que o usam são os que o {@link ModBlocks} registrou como
+ * {@link AnimatedShapeBlock} (peça nova com {@code motion} no JSON não mexe aqui). A lista é montada quando o jogo
+ * registra os BlockEntities, depois dos blocos.
+ */
+public final class ModAnimatedPieces {
+    private ModAnimatedPieces() {}
+
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, OldStories.MODID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnimatedPieceBlockEntity>> BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("animated_piece", () -> BlockEntityType.Builder
+                    .of(AnimatedPieceBlockEntity::new, ModBlocks.all().stream()
+                            .map(holder -> (Block) holder.get())
+                            .filter(block -> block instanceof AnimatedShapeBlock)
+                            .toArray(Block[]::new))
+                    .build(null));
+}

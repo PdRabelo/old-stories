@@ -1,0 +1,216 @@
+{
+  "variants": {
+    "facing=north,part=single": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v2"
+      }
+    ],
+    "facing=north,part=left": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v2"
+      }
+    ],
+    "facing=north,part=middle": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v2"
+      }
+    ],
+    "facing=north,part=right": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1"
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v2"
+      }
+    ],
+    "facing=south,part=single": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v2",
+        "y": 180
+      }
+    ],
+    "facing=south,part=left": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v2",
+        "y": 180
+      }
+    ],
+    "facing=south,part=middle": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v2",
+        "y": 180
+      }
+    ],
+    "facing=south,part=right": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1",
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v2",
+        "y": 180
+      }
+    ],
+    "facing=west,part=single": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v2",
+        "y": 270
+      }
+    ],
+    "facing=west,part=left": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v2",
+        "y": 270
+      }
+    ],
+    "facing=west,part=middle": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v2",
+        "y": 270
+      }
+    ],
+    "facing=west,part=right": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1",
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v2",
+        "y": 270
+      }
+    ],
+    "facing=east,part=single": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v0",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v1",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_single_v2",
+        "y": 90
+      }
+    ],
+    "facing=east,part=left": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v0",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v1",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_left_v2",
+        "y": 90
+      }
+    ],
+    "facing=east,part=middle": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v0",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v1",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_middle_v2",
+        "y": 90
+      }
+    ],
+    "facing=east,part=right": [
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v0",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v1",
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/piece/forge_hearth_right_v2",
+        "y": 90
+      }
+    ]
+  }
+}

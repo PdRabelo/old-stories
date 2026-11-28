@@ -157,11 +157,34 @@ teto teria corrente); a parede fica ATRÁS (z = 8); o jogo só gira em Y; `lying
 escolhe agachando). `beam`: desenhe em X, end_a na ponta -X. `connected`: left = ponta -X. Elementos vão de -16 a 32 px:
 nada passa de 2 blocos do bloco de origem (placa de 2 blocos de largura só como duas peças).
 
+**`connected` que dobra em L** (exemplo `bar_counter`): `corner=True` acrescenta duas partes, `corner_out` (freguês em
+volta; braços a leste e sul) e `corner_in` (freguês no vão; braços a leste e norte), desenhadas como o canto "left" de
+quem olha o norte. O blockstate gira o mesmo modelo para o "right", o jogo usa o `CounterBlock` (o canto sai da facing
+do vizinho de trás ou da frente, como na escada; não senta) e a mesa aplica a mesma regra (`_balcoes` em
+`worldgen/mesa/obra/modulos.py`). O cartão mostra os dois L.
+
+**`connected` de parede e com arranjos** (exemplo `bottle_shelf`): `support="wall"` põe o apoio na parede de trás
+(sem isso, a peça apoia no chão) e o cartão mostra a fileira de 6 montada; `variants` + `weights` criam um modelo por
+parte × arranjo (`<nome>_<parte>_v<i>`), com a função `model(m, part, variant)`, e o jogo sorteia pela posição.
+
 `META` das peças: `k` (1 padrão; 2 só em peça pequena de detalhe), `collision` (padrão True em pillar/beam/connected,
 False em shape), `render_type` (`minecraft:cutout`), `ao`, `particle`, `variants`/`weights` (desenhos alternativos do
 shape sorteados por posição), `seat`/`seat_height` (connected e shape: sentar com a mão vazia; no shape não emenda), `backdrop` (fundo do cartão:
 `"wall"` ou `"floor"`), `outline="bounds"` (colisão e contorno de seleção numa caixa só em volta da peça; o padrão é uma
-caixa por parte, que num barril desenha cada aduela), `max_colors` (padrão 40).
+caixa por parte, que num barril desenha cada aduela), `max_colors` (padrão 40), `quantize="lab"` (redução de cores
+em OKLab: guarda cor rara e saturada, como uma torneira de latão ou uma marca pintada, que o corte padrão funde),
+`collision_box` ([x0, y0, z0, x1, y1, z1] em px do bloco, de -16 a 32: caixa única para peça maior que um bloco, que
+sem isto tem colisão e contorno recortados a 0..16; limites no docstring de `blocks/ale_tun.py`).
+
+**Peça viva** (exemplo `forge_hearth`):
+- `animate = dict(frames=4, frametime=15, interpolate=True)`: o `model()` é chamado uma vez por quadro com a fase em
+  `m.phase` (0 a 1) e só a **pintura** pode mudar (geometria diferente é erro). Os quadros são reduzidos de cores
+  juntos; o install grava a folha e o `.mcmeta` (com largura e altura do quadro, que pode não ser quadrado). O cartão
+  e o olho da mesa mostram o primeiro quadro.
+- `particles = [dict(type=, chance=, from=, to=, speed=)]` (só `connected` sem `corner`): vai para o
+  `oldstories_blocks.json` e o jogo registra um `ParticleConnectedBlock`. `chance` é por chamada do `animateTick`
+  (um bloco perto é chamado cerca de uma vez a cada 2 ou 3 s); `from`/`to` em px do bloco (0..16), simétricos, porque a
+  zona não gira com a peça.
 
 **Vocabulário:**
 - `parts.py` (cada parte com desenho ASCII no docstring): `board`, `plank_panel`, `deck`, `post`, `turned`, `log`,
@@ -173,6 +196,7 @@ caixa por parte, que num barril desenha cada aduela), `max_colors` (padrão 40).
   `BRASS`, `GLOW_WARM`, `GLASS_COOL`, `PAINT_DARK`, `PAINT_RED`, `SIGN_FIELD`, `PLASTER`, `STONE_IMP`.
 - `pieces.skin(bloco)`: pinta com a textura 16x16 de um bloco da forja, contínua com o bloco cheio (k=1).
 - `pieces.decal(pintura, sprite)`: emblema/rótulo/brasão por cima de uma face, com desgaste e borda descascada.
+  `at=(x, y, z)` ancora o desenho num ponto, para atravessar várias caixas (marca na tampa: `lid(..., deco=)`).
 - `pieces.caps(lado, ponta, eixo)`: pintura diferente nas faces de ponta (anéis da tora, topo do poste).
 - Materiais de bloco em `forge.materials`: `bark`, `end_grain`, `painted`, `plaster`, `glass_block`, `metal_forged`.
 - Brilho: tag `"glow"` no cubo (luz 15) ou `"light:<n>"` (parcial), mais `META["light"]` para iluminar em volta.
@@ -196,6 +220,21 @@ blocos de dia e com luz baixa, e a 16 na primeira; peças de parede ganham a fil
 quartos); a conexão montada (sozinha, ponta, meio); no ctm, embutido numa parede com um cômodo atrás, a 6 e 16 blocos e
 com luz baixa. Vitrine: `python -m forge.block showcase c2`. Textura conectada: `python -m forge.block ctmtest` (setas
 para cima e pedaços avançando para a direita e para baixo nas 4 paredes e no piso; borda só no perímetro).
+
+## Partes móveis (`META["motion"]`, `motion.py`)
+
+Um `shape` de face `floor`, sem variantes, com partes que giram numa charneira (eixo X). Caso: `forge_bellows`, o fole
+que respira. `model()` desenha o corpo parado; `part(m, nome)` desenha cada parte **fechada** (plana, ângulo 0);
+`META["motion"]` dá pivô, ângulos (`min`, `max`, `rest`), ciclo (`cycle_ticks`, `open_ticks`) e as partes com a
+fração do ângulo que cada uma gira. Várias fatias finas com frações crescentes abrem em leque (a sanfona). Fatias que
+se sobrepõem precisam de larguras diferentes (`inflate` negativo crescente), senão os lados tremem.
+
+- O build grava um modelo por parte; o QA olha o conjunto fechado (elemento solto, faces laterais coplanares) e avisa
+  se a peça aberta passa do teto. O cartão mostra a pose de repouso e três poses.
+- O item é um modelo `neoforge:composite`: o campo `transform` de cada filho aceita qualquer ângulo.
+- O install grava `motion` em `oldstories_blocks.json`. No jogo: `AnimatedShapeBlock` + `AnimatedPieceRenderer`
+  (só no cliente; o JSON é lido na abertura do jogo). Colisão e contorno são os da pose de repouso.
+- O olho da mesa desenha as partes na pose de repouso (`Recursos.movimento`).
 
 ## Pontos de coleta (`node`)
 

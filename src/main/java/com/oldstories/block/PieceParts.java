@@ -73,6 +73,52 @@ public final class PieceParts {
     }
 
     /**
+     * Balcão ({@link CounterBlock}): as partes da fileira mais os cantos do L. Os cantos {@code left}/{@code right}
+     * dividem a mesma forma ({@link #shapeKey}), girada pelo bloco.
+     */
+    public enum Counter implements StringRepresentable {
+        SINGLE("single"), LEFT("left"), MIDDLE("middle"), RIGHT("right"),
+        CORNER_OUT_LEFT("corner_out_left"), CORNER_OUT_RIGHT("corner_out_right"),
+        CORNER_IN_LEFT("corner_in_left"), CORNER_IN_RIGHT("corner_in_right");
+
+        private final String name;
+
+        Counter(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+
+        public static Counter row(boolean negative, boolean positive) {
+            return negative && positive ? MIDDLE : positive ? LEFT : negative ? RIGHT : SINGLE;
+        }
+
+        /** A chave em {@code shapes} do JSON. */
+        public String shapeKey() {
+            return switch (this) {
+                case CORNER_OUT_LEFT, CORNER_OUT_RIGHT -> "corner_out";
+                case CORNER_IN_LEFT, CORNER_IN_RIGHT -> "corner_in";
+                default -> name;
+            };
+        }
+
+        public Counter mirrored() {
+            return switch (this) {
+                case LEFT -> RIGHT;
+                case RIGHT -> LEFT;
+                case CORNER_OUT_LEFT -> CORNER_OUT_RIGHT;
+                case CORNER_OUT_RIGHT -> CORNER_OUT_LEFT;
+                case CORNER_IN_LEFT -> CORNER_IN_RIGHT;
+                case CORNER_IN_RIGHT -> CORNER_IN_LEFT;
+                default -> this;
+            };
+        }
+    }
+
+    /**
      * Onde a peça solta ({@code shape}) se apoia: chão, parede (atrás), teto, ou DEITADA no chão (barril, tora
      * solta), que o jogador escolhe agachando ao pôr no chão. Cada uma tem o próprio desenho na forja.
      *

@@ -62,9 +62,9 @@ comuns e `tall_meadow_grass`.
 
 ## Já existe (✔)
 
-`smith_sign`, `mold_table`, `tavern_table`, `tavern_bench`, `bar_stool`, `barrel`, `wall_lantern` (agora também poste, teto e chão), `wooden_railing`,
+`smith_sign`, `mold_table`, `tavern_table`, `tavern_bench`, `bar_stool`, `bar_counter`, `barrel`, `wall_lantern` (agora também poste, teto e chão), `wooden_railing`,
 `stained_glass`, `clear_glass`, `town_plaster`, `half_timber`, `dark_log_beam`, `dark_log_pillar`, `ivy`,
-`field_herb`, `iron_outcrop`.
+`field_herb`, `iron_outcrop`, `kingdom_anvil`.
 
 ## A lista, na ordem das construções do E2
 
@@ -75,9 +75,9 @@ As fichas estão em `VITRINE_1_BLOCOS.md`; os **novos** ainda não têm ficha e 
 
 | Bloco | O que é | Prio |
 |---|---|---|
-| `bar_counter` | balcão do bar, emenda em linha | P1 |
+| `bar_counter` ✔ | balcão do bar, emenda em linha e dobra em L. Pronto 2026-11-28 (forma e instalação; falta compilar e testar no jogo): castanho escuro, frente de almofadas, barra de latão | P1 |
 | `bar_stool` ✔ | banqueta alta encostada no balcão, assento redondo e apoio de pé. Pronta 2026-11-27 (forma e instalação; falta testar no jogo): `shape` que senta, 3 pernas, aro de ferro | P1 |
-| `bottle_shelf` | prateleira de parede com garrafas verdes e âmbar de alturas diferentes | P1 |
+| `bottle_shelf` ✔ | prateleira de parede com garrafas verdes e âmbar de alturas diferentes. Pronta 2026-11-28 (instalada; falta testar no jogo): uma prateleira, garrafas de bebida, canecas penduradas de lado, 3 arranjos por posição | P1 |
 | `ale_keg` (**novo**) | barril grande de cerveja atrás do bar, com torneira de latão e caneca embaixo; maior que o `barrel`. Pode pedir peça de 2 de altura ou 2×2 (tipo novo) ou ser montado com dois blocos: decidir na ficha | P1 |
 | `cask` | barril deitado no berço, para empilhar em pirâmide | P2 |
 | `table_setting` | o que fica sobre a mesa (jantar, só bebida, dados, restos) | P2 |
@@ -88,9 +88,9 @@ As fichas estão em `VITRINE_1_BLOCOS.md`; os **novos** ainda não têm ficha e 
 
 | Bloco | O que é | Prio |
 |---|---|---|
-| `forge_hearth` | braseiro aceso (luz 12) | P1 |
-| `forge_bellows` | fole, o objeto assinatura | P1 |
-| `kingdom_anvil` | bigorna sobre toco cintado | P1 |
+| `forge_hearth` ✔ | braseiro aceso (luz 12). Pronto 2026-11-28 (instalado; falta compilar e testar no jogo): leito baixo que emenda, barra esquentando, pulso na textura, faíscas e fumaça | P1 |
+| `forge_bellows` ✔ | fole, o objeto assinatura. Instalado 2026-11-28, respira (partes móveis); falta compilar e testar no jogo | P1 |
+| `kingdom_anvil` ✔ | bigorna sobre toco cintado. Instalada 2026-11-28 (falta testar no jogo): chifre longo, cepo com raízes e dois aros, martelo encostado | P1 |
 | `quench_barrel` | barril de têmpera com lâmina na água | P2 |
 | `tool_rack` | ganchos de parede com tenaz, martelo, lima | P2 |
 | `weapon_rack` | cavalete de armas, emenda em fileira | P2 |

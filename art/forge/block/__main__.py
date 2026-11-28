@@ -268,7 +268,9 @@ def build_piece(name, mod):
     for key, info in built["models"].items():
         mn = pieces.model_name(name, key)
         _write(PIECE_OUT / f"{mn}.json", info["model"])
-        info["tex"].save(PIECE_OUT / f"{mn}.png")
+        (info["strip"] or info["tex"]).save(PIECE_OUT / f"{mn}.png")
+        if info["mcmeta"]:
+            _write(PIECE_OUT / f"{mn}.png.mcmeta", info["mcmeta"])
     summary = dict(models=[pieces.model_name(name, k) for k in built["models"]],
                    blockstate=pieces.blockstate(name, meta, built), item=pieces.item_model(name, meta, built),
                    extra=pieces.definition_extra(meta, built))
@@ -286,13 +288,16 @@ def install_piece(name, meta):
     summary = json.loads(summary_p.read_text(encoding="utf-8"))
     tex_dir = ASSETS / "textures" / "block" / "piece"
     mod_dir = ASSETS / "models" / "block" / "piece"
-    for old in list(tex_dir.glob(f"{name}_*.png")) + list(mod_dir.glob(f"{name}_*.json")):
+    for old in (list(tex_dir.glob(f"{name}_*.png")) + list(tex_dir.glob(f"{name}_*.png.mcmeta"))
+                + list(mod_dir.glob(f"{name}_*.json"))):
         old.unlink()
     tex_dir.mkdir(parents=True, exist_ok=True)
     mod_dir.mkdir(parents=True, exist_ok=True)
     for mn in summary["models"]:
         shutil.copyfile(PIECE_OUT / f"{mn}.png", tex_dir / f"{mn}.png")
         shutil.copyfile(PIECE_OUT / f"{mn}.json", mod_dir / f"{mn}.json")
+        if (PIECE_OUT / f"{mn}.png.mcmeta").exists():
+            shutil.copyfile(PIECE_OUT / f"{mn}.png.mcmeta", tex_dir / f"{mn}.png.mcmeta")
     _write(ASSETS / "blockstates" / f"{name}.json", summary["blockstate"])
     if meta.get("item", True):
         _write(ASSETS / "models" / "item" / f"{name}.json", summary["item"])

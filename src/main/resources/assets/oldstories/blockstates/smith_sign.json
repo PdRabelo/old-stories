@@ -30,6 +30,51 @@
       "model": "oldstories:block/piece/smith_sign_wall",
       "y": 90
     },
+    "face=wall2,facing=north": {
+      "model": "oldstories:block/piece/smith_sign_wall"
+    },
+    "face=wall2,facing=south": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 180
+    },
+    "face=wall2,facing=west": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 270
+    },
+    "face=wall2,facing=east": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 90
+    },
+    "face=wall4,facing=north": {
+      "model": "oldstories:block/piece/smith_sign_wall"
+    },
+    "face=wall4,facing=south": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 180
+    },
+    "face=wall4,facing=west": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 270
+    },
+    "face=wall4,facing=east": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 90
+    },
+    "face=wall6,facing=north": {
+      "model": "oldstories:block/piece/smith_sign_wall"
+    },
+    "face=wall6,facing=south": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 180
+    },
+    "face=wall6,facing=west": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 270
+    },
+    "face=wall6,facing=east": {
+      "model": "oldstories:block/piece/smith_sign_wall",
+      "y": 90
+    },
     "face=ceiling,facing=north": {
       "model": "oldstories:block/piece/smith_sign_wall"
     },

@@ -83,6 +83,7 @@ public class FlyerCombatGoal extends Goal {
 
     @Override
     public void stop() {
+        mob.setDiveCommitted(false);
         mob.getNavigation().stop();
         mob.setAggressive(false);
         planned = -1;
@@ -120,6 +121,7 @@ public class FlyerCombatGoal extends Goal {
     // --- Fases ---
 
     private void enterOrbit(LivingEntity target) {
+        mob.setDiveCommitted(false);
         phase = Phase.ORBIT;
         phaseTicks = 0;
         int spread = Math.max(0, combat.orbitMaxTicks() - combat.orbitMinTicks());
@@ -141,11 +143,34 @@ public class FlyerCombatGoal extends Goal {
         flyTo(target, point, speed);
         if (phaseTicks >= orbitTicksWanted && mob.canStartAttack()) {
             planned = mob.planAttack();
+            if (planned >= 0 && !takeDiveSlot(target, planned)) {
+                planned = -1;               // sem ficha: segue circulando e tenta de novo no próximo tick
+            }
             if (planned >= 0) {
                 phase = Phase.ENGAGE;
                 phaseTicks = 0;
             }
         }
+    }
+
+    /**
+     * Fichas de ataque: golpe com investida (mergulho) só começa se houver menos de "max_divers" da mesma família
+     * mergulhando no mesmo alvo. Golpe sem investida, ou sem limite configurado, sempre passa.
+     */
+    private boolean takeDiveSlot(LivingEntity target, int index) {
+        int max = combat.maxDivers();
+        if (max <= 0 || mob.attackAt(index).lunges().isEmpty()) {
+            return true;
+        }
+        String family = mob.getFamily();
+        long diving = mob.level().getEntitiesOfClass(GeoRpgMob.class, mob.getBoundingBox().inflate(32.0),
+                other -> other != mob && other.isAlive() && other.isDiveCommitted() && other.getTarget() == target
+                        && java.util.Objects.equals(other.getFamily(), family)).size();
+        if (diving >= max) {
+            return false;
+        }
+        mob.setDiveCommitted(true);
+        return true;
     }
 
     private void engage(LivingEntity target) {
@@ -166,6 +191,7 @@ public class FlyerCombatGoal extends Goal {
     }
 
     private void enterRecover(LivingEntity target) {
+        mob.setDiveCommitted(false);
         phase = Phase.RECOVER;
         phaseTicks = 0;
         planned = -1;
@@ -186,6 +212,7 @@ public class FlyerCombatGoal extends Goal {
         // Combo ("follow_up"): emenda o próximo golpe sem circular.
         if (mob.hasFollowUp() && mob.canStartAttack()) {
             planned = mob.planAttack();
+            mob.setDiveCommitted(planned >= 0 && !mob.attackAt(planned).lunges().isEmpty());
             phase = Phase.ENGAGE;
             phaseTicks = 0;
         } else {

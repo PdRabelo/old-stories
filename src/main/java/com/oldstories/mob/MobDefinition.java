@@ -226,12 +226,13 @@ public record MobDefinition(
          * cruzeiro), por "orbit_min_ticks" a "orbit_max_ticks" ticks (sorteado). Depois escolhe o golpe e investe
          * ("engage_speed") mirando onde o alvo vai estar daqui a até "lead_ticks" ticks; desiste e volta a circular
          * depois de "engage_timeout_ticks". Terminado o golpe, recua "recover_distance" blocos e sobe
-         * "recover_height" por "recover_ticks" ticks: é a janela para o jogador revidar.
+         * "recover_height" por "recover_ticks" ticks: é a janela para o jogador revidar. "max_divers" limita quantos
+         * da família investem ao mesmo tempo no mesmo alvo (as fichas de ataque do bando).
          */
         public record Combat(float orbitRadius, float orbitHeight, float orbitSpeed, int orbitMinTicks,
                              int orbitMaxTicks, float engageSpeed, int engageTimeoutTicks, int leadTicks,
-                             int recoverTicks, float recoverDistance, float recoverHeight) {
-            public static final Combat DEFAULT = new Combat(5F, 2.5F, 0.75F, 12, 40, 1.3F, 60, 12, 14, 3.5F, 2F);
+                             int recoverTicks, float recoverDistance, float recoverHeight, int maxDivers) {
+            public static final Combat DEFAULT = new Combat(5F, 2.5F, 0.75F, 12, 40, 1.3F, 60, 12, 14, 3.5F, 2F, 0);
 
             public static final Codec<Combat> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     Codec.floatRange(1F, 32F).optionalFieldOf("orbit_radius", DEFAULT.orbitRadius()).forGetter(Combat::orbitRadius),
@@ -244,7 +245,10 @@ public record MobDefinition(
                     Codec.intRange(0, 60).optionalFieldOf("lead_ticks", DEFAULT.leadTicks()).forGetter(Combat::leadTicks),
                     Codec.intRange(0, 200).optionalFieldOf("recover_ticks", DEFAULT.recoverTicks()).forGetter(Combat::recoverTicks),
                     Codec.floatRange(0F, 16F).optionalFieldOf("recover_distance", DEFAULT.recoverDistance()).forGetter(Combat::recoverDistance),
-                    Codec.floatRange(-4F, 16F).optionalFieldOf("recover_height", DEFAULT.recoverHeight()).forGetter(Combat::recoverHeight)
+                    Codec.floatRange(-4F, 16F).optionalFieldOf("recover_height", DEFAULT.recoverHeight()).forGetter(Combat::recoverHeight),
+                    // Fichas de ataque: no máximo tantos da família mergulhando (golpe com investida) ao mesmo tempo contra o
+                    // mesmo alvo; os outros orbitam e esperam a vez. 0 = sem limite.
+                    Codec.intRange(0, 16).optionalFieldOf("max_divers", DEFAULT.maxDivers()).forGetter(Combat::maxDivers)
             ).apply(instance, Combat::new));
         }
     }

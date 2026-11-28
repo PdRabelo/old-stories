@@ -176,6 +176,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** A brasa do líder apagou: vira pedra e morre quando chega a zero. */
     private int extinguishTicks;
     private UUID extinguishCredit;
+    /** Comprometido com um golpe de investida (mergulho): conta nas fichas de ataque do bando (max_divers). */
+    private boolean diveCommitted;
 
     // --- Estado do ataque (só no servidor) ---
     private List<MobAttack> attacks = List.of();
@@ -441,6 +443,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     // --- Alerta do grito (rally_cry) ---
+
+    public boolean isDiveCommitted() {
+        return diveCommitted;
+    }
+
+    public void setDiveCommitted(boolean committed) {
+        diveCommitted = committed;
+    }
 
     /** Líder da família (model.family_death_range > 0): é quem grita, e quando morre apaga a brasa dos outros. */
     public boolean isFamilyLeader() {

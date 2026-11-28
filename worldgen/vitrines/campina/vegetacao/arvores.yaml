@@ -124,6 +124,9 @@ especies:
 # A árvore-marco: o carvalho gigante sozinho no alto da colina do oeste, visto de longe.
 avulsas:
   - {id: carvalho_do_marco, especie: carvalho_do_marco, em: [440, 540]}
+  # Granja das Ervas (lote u0012): as árvores que ocupam o vazio ao sul da plantação
+  - {id: carvalho_da_granja, especie: carvalho, em: [412, 996]}
+  - {id: jovem_do_portao, especie: carvalho_jovem, em: [443, 1010]}
 
 # O pomar entre o rio e o pasto do leste.
 pomares:

@@ -1,7 +1,7 @@
 # Ficha: Drusas do Véu (`veil_druse_small`, `veil_druse`, `veil_druse_large`, `veil_druse_giant`)
 
-> Status: rascunho (conceito, tamanhos, rendimento e Java aprovados na conversa em 2026-11-28; falta aprovar
-> esta ficha)
+> Status: aprovada em 2026-11-28 | forma aprovada em 2026-11-28 | instalado em 2026-11-28 (Java conferido só com
+> `javac`; aguarda compilar e testar no jogo)
 
 ## Conceito
 - **Uma frase:** quartzo do Véu em pontas de bisel, grosso e assimétrico, agarrado por pedra escura da caverna.

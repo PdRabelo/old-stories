@@ -42,6 +42,7 @@ from __future__ import annotations
 import importlib
 import json
 import pkgutil
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -203,18 +204,28 @@ def build_node(name, mod):
     meta = mod.META
     NODE_OUT.mkdir(parents=True, exist_ok=True)
     built = node.build(name, mod)
+    own = re.compile(rf"^{name}_(s\d+_a\d+\.|install\.)")   # veil_druse não apaga veil_druse_small
     for f in NODE_OUT.glob(f"{name}_*"):
-        f.unlink()
+        if own.match(f.name):
+            f.unlink()
     for mn, info in built["models"].items():
         _write(NODE_OUT / f"{mn}.json", info["model"])
-        info["tex"].save(NODE_OUT / f"{mn}.png")
+        frames = info.get("frames") or [info["tex"]]
+        w, h = info["tex"].size
+        strip = Image.new("RGBA", (w, h * len(frames)), (0, 0, 0, 0))
+        for i, fr in enumerate(frames):                # tira vertical (1 quadro = textura parada)
+            strip.paste(fr.convert("RGBA"), (0, i * h))
+        strip.save(NODE_OUT / f"{mn}.png")
+        if len(frames) > 1:
+            _write(NODE_OUT / f"{mn}.png.mcmeta", node.animation_json(meta, (w, h)))
     summary = dict(models=sorted(built["models"]),
                    blockstate=node.blockstate(name, meta, built["weights"], built["stages"]),
                    item=node.item_model(name, meta), extra=node.definition_extra(meta, built))
     if not built["errors"]:                              # com erro, não instala
         _write(NODE_OUT / f"{name}_install.json", summary)
     faces = meta.get("harvest", {}).get("respawn", {}).get("faces", node.FACES)
-    node.card(name, built, meta.get("name"), host=meta.get("preview_host", "stone"), faces=faces).save(
+    node.card(name, built, meta.get("name"), host=meta.get("preview_host", "stone"), faces=faces,
+              span=1 if meta.get("big") else 0).save(
         OUT / f"{name}_card.png")
     status = "ERRO" if built["errors"] else ("aviso" if built["warnings"] else "ok")
     lines = [f"[{status}] {name} ({meta['kind']}) {built['stats']}"]
@@ -230,13 +241,18 @@ def install_node(name, meta):
     summary = json.loads(summary_p.read_text(encoding="utf-8"))
     tex_dir = ASSETS / "textures" / "block" / "node"
     mod_dir = ASSETS / "models" / "block" / "node"
-    for old in list(tex_dir.glob(f"{name}_*.png")) + list(mod_dir.glob(f"{name}_*.json")):
-        old.unlink()                                   # estágios/arranjos que deixaram de existir
+    own = re.compile(rf"^{name}_s\d+_a\d+\.")
+    for old in list(tex_dir.glob(f"{name}_*")) + list(mod_dir.glob(f"{name}_*.json")):
+        if own.match(old.name):
+            old.unlink()                               # estágios/arranjos que deixaram de existir
     tex_dir.mkdir(parents=True, exist_ok=True)
     mod_dir.mkdir(parents=True, exist_ok=True)
     for mn in summary["models"]:
         shutil.copyfile(NODE_OUT / f"{mn}.png", tex_dir / f"{mn}.png")
         shutil.copyfile(NODE_OUT / f"{mn}.json", mod_dir / f"{mn}.json")
+        meta_file = NODE_OUT / f"{mn}.png.mcmeta"
+        if meta_file.exists():
+            shutil.copyfile(meta_file, tex_dir / meta_file.name)
     _write(ASSETS / "blockstates" / f"{name}.json", summary["blockstate"])
     if meta.get("item", True):
         _write(ASSETS / "models" / "item" / f"{name}.json", summary["item"])

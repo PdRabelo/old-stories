@@ -4,7 +4,7 @@
   "tier": 1,
   "channel_ticks": 40,
   "loot_table": "oldstories:harvest/veil_druse",
-  "xp": 2,
+  "xp": 3,
   "sound": "minecraft:block.amethyst_cluster.break",
   "fx": "oldstories:veil_druse_harvest",
   "grow": [],

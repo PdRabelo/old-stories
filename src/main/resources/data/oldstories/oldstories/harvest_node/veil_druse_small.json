@@ -1,0 +1,31 @@
+{
+  "block": "oldstories:veil_druse_small",
+  "tool": "#oldstories:harvest_tools/pickaxe",
+  "tier": 1,
+  "channel_ticks": 30,
+  "loot_table": "oldstories:harvest/veil_druse_small",
+  "xp": 1,
+  "sound": "minecraft:block.amethyst_cluster.break",
+  "fx": "oldstories:veil_druse_harvest",
+  "grow": [],
+  "respawn": {
+    "radius": 10,
+    "delay_min": 3600,
+    "delay_max": 6000,
+    "faces": [
+      "floor",
+      "wall",
+      "ceiling"
+    ],
+    "hosts": [
+      "#minecraft:base_stone_overworld",
+      "oldstories:veil_vein_rock",
+      "oldstories:stained_rock"
+    ],
+    "hidden": true,
+    "seen_range": 20,
+    "vein": "oldstories:veil_vein_rock",
+    "vein_radius": 6
+  },
+  "harvest": "shared"
+}

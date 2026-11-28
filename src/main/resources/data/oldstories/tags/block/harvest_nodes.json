@@ -3,6 +3,9 @@
   "values": [
     "oldstories:field_herb",
     "oldstories:iron_outcrop",
-    "oldstories:veil_druse"
+    "oldstories:veil_druse",
+    "oldstories:veil_druse_giant",
+    "oldstories:veil_druse_large",
+    "oldstories:veil_druse_small"
   ]
 }

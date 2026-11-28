@@ -1,5 +1,7 @@
 package com.oldstories.block;
 
+import java.util.List;
+
 import org.jetbrains.annotations.Nullable;
 
 import com.oldstories.OldStories;
@@ -8,10 +10,12 @@ import com.oldstories.harvest.HarvestEvents;
 import com.oldstories.harvest.HarvestNode;
 import com.oldstories.harvest.HarvestWorld;
 import com.oldstories.harvest.NodeShapes;
+import com.oldstories.registry.ModBlocks;
 import com.oldstories.player.PlayerStatsManager;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -32,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -44,6 +49,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -62,6 +68,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * <p>O clique é tratado no {@code useItemOn} do bloco, não no item: as regras de região e o modo de combate
  * cortam o uso do ITEM, mas deixam a interação com o BLOCO, então a coleta funciona em modo aventura.
+ *
+ * <p>Ponto GRANDE ({@code multiblock} no JSON): este bloco é o centro e tem as regras; as casas vizinhas que o
+ * desenho ocupa recebem {@link HarvestPartBlock}. O centro cria as partes ao ser posto (inclusive por
+ * {@code /setblock}); posto pelo worldgen, que não chama {@code onPlace}, ele as cria no primeiro tick
+ * aleatório ou no primeiro clique.
  */
 public class HarvestNodeBlock extends Block {
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
@@ -112,7 +123,8 @@ public class HarvestNodeBlock extends Block {
                 : clicked == Direction.DOWN ? AttachFace.CEILING : AttachFace.WALL;
         Direction facing = face == AttachFace.WALL ? clicked : context.getHorizontalDirection().getOpposite();
         // posto à mão (criativo, testes): já maduro, para dar para colher na hora
-        return defaultBlockState().setValue(FACE, face).setValue(FACING, facing).setValue(STAGE, mature());
+        BlockState placed = defaultBlockState().setValue(FACE, face).setValue(FACING, facing).setValue(STAGE, mature());
+        return cellsFree(context.getLevel(), context.getClickedPos(), placed) ? placed : null;
     }
 
     // --- forma
@@ -127,11 +139,95 @@ public class HarvestNodeBlock extends Block {
         return collision ? getShape(state, level, pos, context) : Shapes.empty();
     }
 
+    // --- partes (ponto grande)
+
+    public boolean multiblock() {
+        return shapes.multiblock();
+    }
+
+    boolean solid() {
+        return collision;
+    }
+
+    VoxelShape partShape(BlockState core, BlockPos corePos, Vec3i offset) {
+        return shapes.partShape(core.getValue(STAGE), corePos, core.getValue(FACE), core.getValue(FACING), offset);
+    }
+
+    /** As casas vizinhas que este estado ocupa, com o centro em {@code pos}. */
+    public List<BlockPos> partPositions(BlockPos pos, BlockState state) {
+        return shapes.cells(state.getValue(STAGE), pos, state.getValue(FACE), state.getValue(FACING)).stream()
+                .map(pos::offset).toList();
+    }
+
+    /** A caixa do desenho inteiro no mundo (cintilância no cliente). */
+    public AABB fullBounds(BlockPos pos, BlockState state) {
+        return shapes.bounds(state.getValue(STAGE), pos, state.getValue(FACE), state.getValue(FACING)).move(pos);
+    }
+
+    /** Todas as casas das partes estão livres (ou já são partes deste centro)? */
+    public boolean cellsFree(LevelReader level, BlockPos pos, BlockState state) {
+        for (BlockPos p : partPositions(pos, state)) {
+            if (level.isOutsideBuildHeight(p) || !takeable(level.getBlockState(p), p, pos)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean takeable(BlockState there, BlockPos p, BlockPos core) {
+        return HarvestPartBlock.belongsTo(there, p, core)
+                || there.isAir() || (there.canBeReplaced() && there.getFluidState().isEmpty());
+    }
+
+    /** Põe as partes que faltam (só em casa livre: não destrói nada) e tira as que sobram. */
+    private void syncParts(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!multiblock()) {
+            return;
+        }
+        List<BlockPos> wanted = partPositions(pos, state);
+        removeParts(level, pos, wanted);
+        HarvestPartBlock part = ModBlocks.NODE_PART.get();
+        for (BlockPos p : wanted) {
+            if (!level.isLoaded(p) || level.isOutsideBuildHeight(p)) {
+                continue;
+            }
+            BlockState there = level.getBlockState(p);
+            BlockState target = part.at(p.subtract(pos));
+            if (!there.equals(target) && takeable(there, p, pos)) {
+                level.setBlock(p, target, Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    /** Tira as partes deste centro que não estão em {@code keep}. */
+    private static void removeParts(ServerLevel level, BlockPos core, List<BlockPos> keep) {
+        for (BlockPos p : BlockPos.betweenClosed(core.offset(-1, -1, -1), core.offset(1, 1, 1))) {
+            if (level.isLoaded(p) && !keep.contains(p)
+                    && HarvestPartBlock.belongsTo(level.getBlockState(p), p, core)) {
+                level.removeBlock(p.immutable(), false);
+            }
+        }
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (level instanceof ServerLevel server) {
+            syncParts(server, pos, state);
+        }
+    }
+
     // --- coleta
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        return interact(stack, state, level, pos, player, hand);
+    }
+
+    /** O clique no ponto, venha ele do centro ou de uma parte. {@code pos} é sempre a do centro. */
+    ItemInteractionResult interact(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                   InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
@@ -139,6 +235,7 @@ public class HarvestNodeBlock extends Block {
             return ItemInteractionResult.SUCCESS;      // balança o braço; quem decide é o servidor
         }
         ServerPlayer sp = (ServerPlayer) player;
+        syncParts((ServerLevel) level, pos, state);
         HarvestNode node = HarvestNode.forBlock(this);
         if (node == null) {
             OldStories.LOGGER.warn("Ponto de coleta {} sem harvest_node: nada a colher",
@@ -207,6 +304,9 @@ public class HarvestNodeBlock extends Block {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!newState.is(this) && level instanceof ServerLevel server) {
             HarvestWorld.get(server).forget(server, pos);
+            if (multiblock()) {
+                removeParts(server, pos, List.of());
+            }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -230,12 +330,13 @@ public class HarvestNodeBlock extends Block {
     /** Rede de segurança: um ponto crescendo sem tick agendado (posto por /setblock, regra mudada) volta a andar. */
     @Override
     protected boolean isRandomlyTicking(BlockState state) {
-        return state.getValue(STAGE) < mature();
+        return multiblock() || state.getValue(STAGE) < mature();
     }
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!level.getBlockTicks().hasScheduledTick(pos, this)) {
+        syncParts(level, pos, state);          // ponto grande posto pelo worldgen ainda sem partes
+        if (state.getValue(STAGE) < mature() && !level.getBlockTicks().hasScheduledTick(pos, this)) {
             HarvestNode node = HarvestNode.forBlock(this);
             int ticks = node == null ? 20 : node.growTicks(state.getValue(STAGE));
             level.scheduleTick(pos, this, Math.max(20, ticks));

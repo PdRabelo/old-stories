@@ -22,11 +22,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -140,7 +142,8 @@ public final class HarvestWorld extends SavedData {
                 continue;
             }
             BlockState state = orient(level, p, block, rule, random);
-            if (state == null || !reachable(level, p) || (rule.hidden() && seen(level, p, rule.seenRange()))) {
+            if (state == null || !fits(level, p, block, state) || !reachable(level, p, block.partPositions(p, state))
+                    || (rule.hidden() && seen(level, p, rule.seenRange()))) {
                 continue;
             }
             level.setBlock(p, state, Block.UPDATE_ALL);
@@ -157,6 +160,36 @@ public final class HarvestWorld extends SavedData {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Ponto grande: todas as casas livres, ninguém dentro delas, e a camada encostada no hospedeiro inteira
+     * apoiada (nada de drusa colossal pendurada na beira de um buraco). Ponto pequeno sempre cabe.
+     */
+    private static boolean fits(ServerLevel level, BlockPos p, HarvestNodeBlock block, BlockState state) {
+        if (!block.multiblock()) {
+            return true;
+        }
+        if (!block.cellsFree(level, p, state)) {
+            return false;
+        }
+        Direction toHost = switch (state.getValue(HarvestNodeBlock.FACE)) {
+            case FLOOR -> Direction.DOWN;
+            case CEILING -> Direction.UP;
+            case WALL -> state.getValue(HarvestNodeBlock.FACING).getOpposite();
+        };
+        for (BlockPos q : block.partPositions(p, state)) {
+            if (!level.isLoaded(q) || !level.getEntitiesOfClass(LivingEntity.class, new AABB(q)).isEmpty()) {
+                return false;
+            }
+            BlockPos d = q.subtract(p);
+            boolean againstHost = toHost.getAxis().choose(d.getX(), d.getY(), d.getZ()) == 0;
+            BlockPos h = q.relative(toHost);
+            if (againstHost && !level.getBlockState(h).isFaceSturdy(level, h, toHost.getOpposite())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean isFree(ServerLevel level, BlockPos p) {
@@ -203,13 +236,14 @@ public final class HarvestWorld extends SavedData {
     }
 
     /** Existe um lugar de pé perto de onde o jogador alcança o ponto, sem nada no meio. */
-    private static boolean reachable(ServerLevel level, BlockPos p) {
+    private static boolean reachable(ServerLevel level, BlockPos p, List<BlockPos> parts) {
         Vec3 target = Vec3.atCenterOf(p);
         for (int dy = -4; dy <= 1; dy++) {
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
                     BlockPos feet = p.offset(dx, dy, dz);
-                    if (feet.equals(p) || !standable(level, feet)) {
+                    if (feet.equals(p) || parts.contains(feet) || parts.contains(feet.above())
+                            || !standable(level, feet)) {
                         continue;
                     }
                     Vec3 eye = new Vec3(feet.getX() + 0.5, feet.getY() + EYE, feet.getZ() + 0.5);

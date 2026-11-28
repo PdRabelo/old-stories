@@ -1,6 +1,7 @@
 package com.oldstories.harvest;
 
 import com.oldstories.block.HarvestNodeBlock;
+import com.oldstories.block.HarvestPartBlock;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.registry.ModAttachments;
 
@@ -98,14 +99,21 @@ public final class HarvestEvents {
         s.ticks++;
         if (s.ticks % 5 == 0) {
             HitResult hit = player.pick(player.blockInteractionRange(), 1.0F, false);
-            if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK || !bh.getBlockPos().equals(s.pos)) {
+            if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK
+                    || !HarvestPartBlock.coreOf(level, bh.getBlockPos()).equals(s.pos)) {
                 cancel(player, s, "oldstories.harvest.interrupted");
                 return;
             }
         }
         if (s.ticks % 4 == 0) {
-            Vec3 c = Vec3.atCenterOf(s.pos);
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), c.x, c.y - 0.2, c.z,
+            Vec3 c = Vec3.atCenterOf(s.pos).add(0, -0.2, 0);
+            if (block.multiblock()) {       // no centro de uma drusa grande as lascas ficariam escondidas
+                HitResult look = player.pick(player.blockInteractionRange(), 1.0F, false);
+                if (look.getType() == HitResult.Type.BLOCK) {
+                    c = look.getLocation();
+                }
+            }
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), c.x, c.y, c.z,
                     4, 0.2, 0.15, 0.2, 0.05);
             SoundType sound = state.getSoundType(level, s.pos, player);
             level.playSound(null, s.pos, sound.getHitSound(), SoundSource.BLOCKS,

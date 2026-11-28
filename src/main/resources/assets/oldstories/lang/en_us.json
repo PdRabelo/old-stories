@@ -144,6 +144,7 @@
   "block.oldstories.veil_crystal_vein": "Veil crystal vein",
   "block.oldstories.white_sand": "White sand",
   "item.oldstories.veil_staff_pulse": "Veil Staff (pulse)",
+  "block.oldstories.node_part": "Druse part",
   "block.oldstories.veil_druse": "Veil druse",
   "block.oldstories.iron_outcrop": "Iron outcrop",
   "block.oldstories.stained_rock": "Stained rock",
@@ -327,5 +328,8 @@
   "block.oldstories.ale_tun": "Great ale tun",
   "block.oldstories.kingdom_anvil": "Kingdom anvil",
   "block.oldstories.forge_hearth": "Forge hearth",
-  "block.oldstories.forge_bellows": "Forge bellows"
+  "block.oldstories.forge_bellows": "Forge bellows",
+  "block.oldstories.veil_druse_small": "Small veil druse",
+  "block.oldstories.veil_druse_large": "Large veil druse",
+  "block.oldstories.veil_druse_giant": "Colossal veil druse"
 }

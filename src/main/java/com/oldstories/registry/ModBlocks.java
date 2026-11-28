@@ -21,6 +21,7 @@ import com.oldstories.block.ClimberBlock;
 import com.oldstories.block.ConnectedBlock;
 import com.oldstories.block.CounterBlock;
 import com.oldstories.block.HarvestNodeBlock;
+import com.oldstories.block.HarvestPartBlock;
 import com.oldstories.block.ParticleConnectedBlock;
 import com.oldstories.block.PieceParts;
 import com.oldstories.block.PieceShapes;
@@ -62,6 +63,22 @@ public final class ModBlocks {
     private static final String DEFINITIONS = "/oldstories_blocks.json";
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(OldStories.MODID);
+
+    /**
+     * A parte invisível dos pontos de coleta grandes. É infraestrutura, não conteúdo: sem item, fora de
+     * {@link #all()} e do JSON da forja.
+     */
+    public static final DeferredBlock<HarvestPartBlock> NODE_PART = BLOCKS.register("node_part",
+            () -> new HarvestPartBlock(BlockBehaviour.Properties.of()
+                    .sound(SoundType.AMETHYST)
+                    .strength(1.5F, 6.0F)
+                    .noOcclusion()
+                    .dynamicShape()
+                    .randomTicks()
+                    .noLootTable()
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false)
+                    .pushReaction(PushReaction.BLOCK)));
 
     private static final List<DeferredBlock<? extends Block>> ALL = new ArrayList<>();
     /** Por id, para a família de formas achar o bloco base (que vem antes no arquivo). */

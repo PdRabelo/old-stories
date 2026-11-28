@@ -255,9 +255,17 @@ respawn=dict(radius, delay=(mín, máx), faces, hosts, vein, vein_radius, hidden
 (para testar rápido, baixe `delay`/`grow` no JSON instalado e `/reload`). Cartão: estágios × arranjos sobre o
 hospedeiro de `preview_host`, o maduro nas faces permitidas e um close de dois lados.
 
-Exemplos: `veil_druse` (cacho em leque, brilho nas pontas, corpo com luz parcial), `iron_outcrop`, `field_herb`;
-veio decorativo: `veil_vein_rock`. Lição da drusa: corpo inteiro aceso fica chapado; corpo quadrado e liso com ponta
-redonda lê como mamadeira — seção chanfrada, gomos e ponta em bisel.
+**Peça grande** (`big=True`): o desenho pode ir de -24 a 24 px em x e z e até 32 em y (3×2×3 blocos). A forja escreve
+as formas por cubinhos de 4 px sobre a geometria real (`node.voxel_boxes`) e marca `multiblock`; o Java dá a cada casa
+vizinha ocupada uma parte invisível (`node_part`): clique, colisão, coleta e remoção valem pela drusa inteira, e só
+renasce onde cabe, com a camada de apoio inteira. Use `texture=128` ou `256`. O cartão põe um chão de 3×3. Posto pelo
+worldgen (sem `onPlace`), o centro cria as partes no primeiro tick aleatório ou no primeiro clique.
+
+**Textura animada:** `animate=dict(frames=, frametime=, interpolate=)`. A forja pinta a mesma geometria `frames` vezes
+com `model.phase` de 0 a 1; a pintura lê `c["model"].phase`. Sai tira vertical + `.mcmeta`; o cartão mostra o quadro 0.
+
+Exemplos: a família `veil_druse*` (motor comum em `block/druse.py`: lapidação pintada, ponta em bisel, colar de pedras,
+pulso), `iron_outcrop`, `field_herb`; veio decorativo: `veil_vein_rock`.
 
 ## QA
 

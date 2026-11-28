@@ -60,8 +60,8 @@ RESPAWN_DEFAULTS = dict(radius=10, delay=(6000, 9000), faces=["floor"], hosts=[]
                         hidden=True, seen_range=20)
 
 
-def new_model(name):
-    m = Model(name, texture=64, k=2, color="free")
+def new_model(name, texture=64):
+    m = Model(name, texture=texture, k=2, color="free")
     m.bone("root")
     return m
 
@@ -116,6 +116,36 @@ def shape_boxes(elements, min_size=1.0):
     return [[int(x) for x in b] for b in boxes]
 
 
+def voxel_boxes(elements, step=4):
+    """Formas de uma peça GRANDE: grade de `step` px em -16..32 sobre a geometria real (com a inclinação). Um
+    cubinho conta se o centro dele cai dentro de algum elemento; os vizinhos são juntados em caixas. A caixa
+    envolvente por elemento não serve aqui: cristais inclinados e sobrepostos viravam um paredão só. O Java
+    reparte as caixas entre a casa do centro e as partes (NodeShapes)."""
+    n = 48 // step
+    axis = -16 + step * (np.arange(n) + 0.5)
+    pts = np.stack(np.meshgrid(axis, axis, axis, indexing="ij"), axis=-1).reshape(-1, 3)
+    full = np.zeros(len(pts), bool)
+    homo = np.c_[pts, np.ones(len(pts))]
+    for el in elements:
+        local = (homo @ np.linalg.inv(ER._element_matrix(el)).T)[:, :3]
+        full |= np.all((local >= np.array(el["from"], float)) & (local <= np.array(el["to"], float)), axis=1)
+    grid = full.reshape(n, n, n)
+    boxes = []
+    for x, y, z in zip(*np.nonzero(grid)):
+        if not grid[x, y, z]:
+            continue
+        x1, y1, z1 = x + 1, y + 1, z + 1                  # cresce em x, depois z, depois y
+        while x1 < n and grid[x1, y, z]:
+            x1 += 1
+        while z1 < n and grid[x:x1, y, z1].all():
+            z1 += 1
+        while y1 < n and grid[x:x1, y1, z:z1].all():
+            y1 += 1
+        grid[x:x1, y:y1, z:z1] = False
+        boxes.append([int(-16 + step * v) for v in (x, y, z, x1, y1, z1)])
+    return boxes
+
+
 # ============================================================================ build
 
 def _model_json(mname, elements):
@@ -126,8 +156,11 @@ def _model_json(mname, elements):
             "textures": {"0": t, "particle": t}, "elements": elements}
 
 
-def _one(mname, fill):
-    m = new_model(mname)
+def _one(mname, fill, texture=64, big=False, frames=1):
+    """frames > 1: textura animada. A mesma geometria é pintada de novo com model.phase = i / frames, e a
+    pintura que quiser animar lê c["model"].phase."""
+    m = new_model(mname, texture)
+    m.phase = 0.0
     fill(m)
     if not m.cubes:
         raise SystemExit(f"{mname}: nenhum cubo (o arranjo precisa desenhar alguma coisa)")
@@ -139,13 +172,22 @@ def _one(mname, fill):
     errors += e2
     for el in elements:
         lo, hi = _element_box(el)
-        if lo.min() < -1.0 or hi.max() > 17.0:        # até 1 px: peça inclinada enterrada no hospedeiro
+        if not big and (lo.min() < -1.0 or hi.max() > 17.0):   # até 1 px: peça inclinada enterrada no hospedeiro
             warnings.append(f"{mname}/{el.get('name')}: sai do bloco ({lo.round(2)}..{hi.round(2)})")
             break
     if len(elements) > ELEMENT_WARN:
         warnings.append(f"{mname}: {len(elements)} elementos (> {ELEMENT_WARN})")
-    return dict(model=model, tex=img, glow=glow, errors=errors, warnings=warnings,
-                boxes=shape_boxes(elements), notes=list(m.notes))
+    strip = [img]
+    for i in range(1, frames):
+        mi = new_model(mname, texture)
+        mi.phase = i / frames
+        fill(mi)
+        other = mi.paint_texture(R.Geo(mi.geo_json()))[0]
+        if other.size != img.size:
+            errors.append(f"{mname}: o quadro {i} tem {other.size}, o primeiro {img.size}")
+        strip.append(other)
+    return dict(model=model, tex=img, frames=strip, glow=glow, errors=errors, warnings=warnings,
+                boxes=voxel_boxes(elements) if big else shape_boxes(elements), notes=list(m.notes))
 
 
 def build(name, mod):
@@ -169,7 +211,8 @@ def build(name, mod):
         shapes[str(s)] = []
         for a in range(n_arr):
             mn = model_name(name, s, a)
-            info = _one(mn, lambda m, s=s, a=a: mod.arrangements(m, s, a))
+            info = _one(mn, lambda m, s=s, a=a: mod.arrangements(m, s, a), int(meta.get("texture", 64)),
+                        bool(meta.get("big", False)), int((meta.get("animate") or {}).get("frames", 1)))
             models[mn] = info
             shapes[str(s)].append(info["boxes"])
     for mn, info in models.items():
@@ -212,10 +255,19 @@ def item_model(name, meta):
     return {"parent": f"oldstories:block/node/{model_name(name, stages - 1, 0)}"}
 
 
+def animation_json(meta, size):
+    """.png.mcmeta da tira vertical. width/height vão explícitos: o atlas do ponto não é quadrado."""
+    a = meta["animate"]
+    return {"animation": {"frametime": int(a.get("frametime", 4)), "interpolate": bool(a.get("interpolate", False)),
+                          "width": size[0], "height": size[1]}}
+
+
 def definition_extra(meta, built):
     """Campos de oldstories_blocks.json que só os pontos de coleta têm. O estágio maduro é stages - 1."""
     out = {"collision": bool(meta.get("collision", False)), "stages": built["stages"],
            "weights": built["weights"], "shapes": built["shapes"]}
+    if meta.get("big"):
+        out["multiblock"] = True
     light = meta.get("light", 0)
     if isinstance(light, (list, tuple)):
         out["light_stages"] = [int(x) for x in light]
@@ -302,17 +354,27 @@ def _host_tex(host="stone"):
     return ER.tex_array(img) if img is not None else (120, 120, 124)
 
 
-def view(info, face="floor", facing="north", yaw=35, pitch=28, size=(170, 170), host="stone"):
+def view(info, face="floor", facing="north", yaw=35, pitch=28, size=(170, 170), host="stone", span=0):
+    """span: casas de hospedeiro para cada lado no plano de apoio (1 = 3x3, para as peças grandes)."""
     M = orient_matrix(face, facing)
     t = ER.tex_array(info["tex"])
     items = [(ER.triangles(info["model"], (t.shape[1], t.shape[0]), M), t, "block"),
-             (_host_tris(host_offset(face, facing)), _host_tex(host), "block")]
+             ]
+    off = host_offset(face, facing)
+    flat = [i for i in range(3) if off[i] == 0]               # os dois eixos do plano de apoio
+    tex = _host_tex(host)
+    for du in range(-span, span + 1):
+        for dv in range(-span, span + 1):
+            o = list(off)
+            o[flat[0]] += 16 * du
+            o[flat[1]] += 16 * dv
+            items.append((_host_tris(o), tex, "block"))
     pts = np.concatenate([P for P, *_ in items[0][0]] + [np.array([[0, 0, 0], [16, 16, 16]], float)])
     cam = ER.fit(pts, yaw, pitch, size, margin=0.8)
     return ER.draw(items, cam, bg=(46, 44, 54))
 
 
-def card(name, built, title=None, host="stone", faces=FACES):
+def card(name, built, title=None, host="stone", faces=FACES, span=0):
     """Folha de conferência: estágios × arranjos sobre o hospedeiro; o maduro nas faces permitidas; e um
     close maior do arranjo 0 maduro de dois lados."""
     models = built["models"]
@@ -320,13 +382,13 @@ def card(name, built, title=None, host="stone", faces=FACES):
     rows = []
     for s in range(stages):
         label = f"estágio {s}" + (" (maduro, colhe)" if s == stages - 1 else "")
-        rows.append(ER.hstack([ER.label(view(models[model_name(name, s, a)], host=host), f"{label}, arranjo {a}")
+        rows.append(ER.hstack([ER.label(view(models[model_name(name, s, a)], host=host, span=span), f"{label}, arranjo {a}")
                                for a in range(n_arr)]))
     mature = models[model_name(name, stages - 1, 0)]
     ori = [("floor", "north", 35), ("wall", "north", 20), ("wall", "east", 70), ("ceiling", "north", 35)]
-    rows.append(ER.hstack([ER.label(view(mature, f, fc, yaw=yaw, host=host), f"{f} {fc}")
+    rows.append(ER.hstack([ER.label(view(mature, f, fc, yaw=yaw, host=host, span=span), f"{f} {fc}")
                            for f, fc, yaw in ori if f in faces]))
-    rows.append(ER.hstack([ER.label(view(mature, yaw=yaw, pitch=18, size=(300, 300), host=host), f"close {lbl}")
+    rows.append(ER.hstack([ER.label(view(mature, yaw=yaw, pitch=18, size=(300, 300), host=host, span=span), f"close {lbl}")
                            for yaw, lbl in ((35, "3/4"), (215, "trás"))]))
     head = ER.label(Image.new("RGB", (700, 2), (250, 248, 252)), f"{title or name} — {built['stats']}")
     return ER.vstack([head] + rows)

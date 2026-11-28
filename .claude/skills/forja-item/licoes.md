@@ -142,3 +142,16 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   cristas finas e claras e vincos 0,5 px recuados em tom próximo; recuo de 1 px e tons muito afastados viram
   persiana. Borda gasta de 1 texel na face de cima desenha um contorno que caixas em degraus não mostram; borda e
   cinta claras e grossas roubam o ponto focal.
+- **Cristal, versão que o usuário aprovou (drusas `veil_druse*`, 2026-11-28):** poucos volumes GROSSOS (3 a 14
+  cristais, mestre de 3 a 10 px), hierarquia clara e pedras agarrando as laterais com a frente aberta. Substitui a
+  receita antiga de gomos e degraus. **Ponta em bisel sem Java:** um cubo de lado largura/√2 a 45° do corpo, meio
+  enterrado no topo (corpo a ±22,5° usa o cubo a ∓22,5°; a ±45°, a 0°). De lado a cumeeira é reta: quem inclina para
+  a frente usa o eixo z. Pedra em anel regular vira bandeja ou fogueira; crista alta em peça pequena vira coluna.
+- **Cor que precisa ir do fundo ao claro** (cristal): o material `crystal` manda na cor e o topo estoura num ciano
+  chapado; tire a cor da própria rampa no `post` (`druse._ramp`), com t por altura e por face, e deixe os detalhes em
+  `shade`. Face grande lisa: linhas de crescimento em V e um **fantasma** (cristal menor por dentro) que pulsa; o
+  reflexo diagonal não pode cruzar o fantasma.
+- **Ponto de coleta maior que o bloco:** `big=True` (ver o README). A união de caixas envolventes funde cristais
+  inclinados num bloco maciço; por isso a forja usa cubinhos de 4 px. `build`/`install` de um id não pode apagar por
+  `glob(f"{nome}_*")`: `veil_druse` levava junto `veil_druse_small` (agora casa o padrão `_s<n>_a<n>`).
+

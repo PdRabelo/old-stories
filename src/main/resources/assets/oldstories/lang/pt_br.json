@@ -144,6 +144,7 @@
   "block.oldstories.veil_crystal_vein": "Veio de cristal do Véu",
   "block.oldstories.white_sand": "Areia branca",
   "item.oldstories.veil_staff_pulse": "Cajado do Véu (pulso)",
+  "block.oldstories.node_part": "Parte de drusa",
   "block.oldstories.veil_druse": "Drusa do Véu",
   "block.oldstories.iron_outcrop": "Afloramento de ferro",
   "block.oldstories.stained_rock": "Rocha manchada",
@@ -327,5 +328,8 @@
   "block.oldstories.ale_tun": "Tonel de cerveja",
   "block.oldstories.kingdom_anvil": "Bigorna do Reino",
   "block.oldstories.forge_hearth": "Braseiro de forja",
-  "block.oldstories.forge_bellows": "Fole de ferreiro"
+  "block.oldstories.forge_bellows": "Fole de ferreiro",
+  "block.oldstories.veil_druse_small": "Broto de drusa do Véu",
+  "block.oldstories.veil_druse_large": "Drusa grande do Véu",
+  "block.oldstories.veil_druse_giant": "Drusa colossal do Véu"
 }

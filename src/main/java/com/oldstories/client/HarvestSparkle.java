@@ -62,11 +62,10 @@ public final class HarvestSparkle {
                     if (particle == null) {
                         continue;
                     }
-                    var shape = state.getShape(level, pos);
-                    var box = shape.isEmpty() ? new net.minecraft.world.phys.AABB(0.3, 0, 0.3, 0.7, 0.5, 0.7) : shape.bounds();
-                    double x = pos.getX() + box.minX + random.nextDouble() * (box.maxX - box.minX);
-                    double y = pos.getY() + box.minY + random.nextDouble() * (box.maxY - box.minY);
-                    double z = pos.getZ() + box.minZ + random.nextDouble() * (box.maxZ - box.minZ);
+                    var box = node.fullBounds(pos, state);      // o desenho inteiro, inclusive o das partes
+                    double x = box.minX + random.nextDouble() * (box.maxX - box.minX);
+                    double y = box.minY + random.nextDouble() * (box.maxY - box.minY);
+                    double z = box.minZ + random.nextDouble() * (box.maxZ - box.minZ);
                     level.addParticle(particle, x, y, z, 0.0, 0.01, 0.0);
                 }
             }

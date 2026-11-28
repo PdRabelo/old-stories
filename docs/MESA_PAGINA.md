@@ -12,7 +12,10 @@ mesa run            # página + olho de região + servidor do Minecraft, e abre 
 mesa run --cliente  # ... e o cliente do Minecraft
 ```
 
-Cada coisa abre na sua janela; o que já está ligado não sobe de novo. Antes de subir o servidor, instala o pacote
+Cada coisa abre na sua janela; o que já está ligado não sobe de novo, **menos o servidor velho**: o Minecraft só
+lê itens, blocos e Java ao subir. Se o mod mudou depois que ele subiu, o comando avisa, espera você pará-lo
+(`/stop` no jogo) e sobe um novo (`--manter` segue com o velho). Com `--cliente`, o cliente abre depois que o
+servidor está no ar. Antes de subir o servidor, instala o pacote
 pendente do último `construir` e, sem o olho de região, monta o terreno. Outras opções: `--sem-servidor`,
 `--sem-navegador`, `--olho` (abre também o olho puro, que é só de olhar: as ferramentas ficam na aba da mesa),
 `--seco` (só mostra o que faria). O `mesa` é o `mesa.cmd` da raiz do repositório e aceita

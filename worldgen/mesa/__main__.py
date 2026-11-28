@@ -2,7 +2,7 @@
 com o mesa.cmd da raiz no PATH):
 
   python -m mesa run                sobe tudo: página, olho de região e servidor do Minecraft (--cliente,
-                                    --olho, --sem-servidor, --sem-navegador, --seco)
+                                    --olho, --manter, --sem-servidor, --sem-navegador, --seco)
   python -m mesa validar            checa os dados da vitrine
   python -m mesa resumo             lugares, construções e ocupantes, com as ligações
   python -m mesa mundo              onde fica o save da vitrine e em que pé ele está
@@ -344,7 +344,7 @@ def _run(a, v: Vitrine) -> int:
     from .run import rodar
     from .terreno.pacote import save_da_vitrine
     save = save_da_vitrine(v)
-    return rodar(a, a.vitrine, save, _servidor_ligado(save))
+    return rodar(a, a.vitrine, save, lambda: _servidor_ligado(save))
 
 
 def _marcas(a, v: Vitrine) -> int:
@@ -643,6 +643,7 @@ def main(argv=None) -> int:
     p.add_argument("--porta", type=int, default=8766)
     p.add_argument("--cliente", action="store_true", help="abre também o cliente do Minecraft (runClient)")
     p.add_argument("--olho", action="store_true", help="abre também a aba do olho puro (só olhar)")
+    p.add_argument("--manter", action="store_true", help="segue com o servidor no ar mesmo se o mod mudou depois")
     p.add_argument("--sem-servidor", action="store_true", help="não sobe o servidor do Minecraft")
     p.add_argument("--sem-navegador", action="store_true", help="não abre as abas no navegador")
     p.add_argument("--seco", action="store_true", help="só mostra o que faria")

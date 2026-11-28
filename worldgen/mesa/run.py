@@ -6,7 +6,10 @@
 4. o servidor do Minecraft (`gradlew runServer`), e o cliente com --cliente;
 5. abre a página no navegador. O olho puro (/regiao/index.html) é só de olhar, sem ferramentas: abre com --olho.
 
-O que já está ligado não sobe de novo.
+O que já está ligado não sobe de novo, menos o servidor velho: o Minecraft só lê itens, blocos e Java ao subir. Se o
+mod mudou depois que ele subiu (o session.lock do save guarda a hora), o comando espera ele parar e sobe um novo
+(--manter segue com o velho). Com --cliente, o cliente só compila depois que o servidor está no ar: dois Gradle
+ao mesmo tempo escreveriam na mesma pasta build/.
 """
 
 from __future__ import annotations
@@ -37,6 +40,20 @@ def porta_do_servidor(arq: Path = REPO / "run-server" / "server.properties") -> 
     return 25565
 
 
+def fontes_novas(desde: float, repo: Path = REPO) -> list[Path]:
+    """Os arquivos do mod mudados depois de `desde`, o mais novo primeiro."""
+    arqs = [p for p in (repo / "src").rglob("*") if p.is_file()]
+    arqs += [repo / "build.gradle", repo / "gradle.properties"]
+    novos = [(p.stat().st_mtime, p) for p in arqs if p.exists()]
+    return [p for t, p in sorted(novos, reverse=True) if t > desde]
+
+
+def _esperar_parar(ligado, porta: int) -> None:
+    while ligado() or porta_ocupada(porta):
+        time.sleep(3)
+    time.sleep(2)                                    # o servidor termina de soltar os arquivos
+
+
 def _janela(titulo: str, comando: list[str], pasta: Path) -> None:
     """Abre o comando num console novo, que fica aberto no fim para o erro não sumir."""
     linha = f"title {titulo} && {subprocess.list2cmdline(comando)}"
@@ -52,15 +69,35 @@ def _esperar_porta(porta: int, segundos: int = 30) -> bool:
     return False
 
 
-def rodar(a, vitrine_arg: str, save: Path, servidor_ligado: bool) -> int:
+def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
     from .construir import PENDENTE
     mesa = [sys.executable, "-m", "mesa", "--vitrine", vitrine_arg]
     regiao = WORLDGEN / "out" / "terreno" / "regiao" / "info.json"
     porta_mc = porta_do_servidor()
-    mc_ligado = servidor_ligado or porta_ocupada(porta_mc)
+    mc_ligado = ligado() or porta_ocupada(porta_mc)
 
     def passo(texto: str) -> None:
         print(("[seco] " if a.seco else "") + texto, flush=True)
+
+    lock = save / "session.lock"
+    if mc_ligado and not a.sem_servidor and lock.exists():
+        subiu = lock.stat().st_mtime
+        novos = fontes_novas(subiu)
+        if novos:
+            passo(f"ATENÇÃO: o servidor no ar subiu às {time.strftime('%d/%m %H:%M', time.localtime(subiu))} e "
+                  f"{len(novos)} arquivo(s) do mod mudaram depois (ex.: {novos[0].name}). Ele não vê o que é novo.")
+            if a.manter:
+                passo("seguindo com o servidor velho (--manter)")
+            else:
+                passo("pare o servidor velho: /stop no jogo, ou Ctrl+C no terminal onde ele roda. Esperando para "
+                      "subir o novo (Ctrl+C aqui desiste)...")
+                if not a.seco:
+                    try:
+                        _esperar_parar(ligado, porta_mc)
+                    except KeyboardInterrupt:
+                        print("desisti; nada subiu")
+                        return 1
+                mc_ligado = False
 
     if not regiao.exists():
         passo("sem o olho de região: montando o terreno (~3 min)")
@@ -92,11 +129,6 @@ def rodar(a, vitrine_arg: str, save: Path, servidor_ligado: bool) -> int:
         if not a.seco:
             _janela("mesa - servidor", [gradlew, "runServer"], REPO)
 
-    if a.cliente:
-        passo("abrindo o cliente do Minecraft")
-        if not a.seco:
-            _janela("mesa - cliente", [gradlew, "runClient"], REPO)
-
     base = f"http://127.0.0.1:{a.porta}"
     enderecos = ([base + "/regiao/index.html"] if a.olho else []) + [base + "/"]   # a mesa por último: fica na frente
     for url in enderecos:
@@ -107,4 +139,14 @@ def rodar(a, vitrine_arg: str, save: Path, servidor_ligado: bool) -> int:
             return 1
         for url in enderecos:
             webbrowser.open(url)
+    if a.cliente:
+        if not (a.sem_servidor or mc_ligado):
+            passo("esperando o servidor ficar no ar para abrir o cliente (os dois não compilam juntos)")
+            if not a.seco and not _esperar_porta(porta_mc, 20 * 60):
+                print("o servidor não subiu em 20 min; veja a janela 'mesa - servidor'")
+                return 1
+        passo("abrindo o cliente do Minecraft")
+        if not a.seco:
+            _janela("mesa - cliente", [gradlew, "runClient"], REPO)
+
     return 0

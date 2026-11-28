@@ -446,7 +446,7 @@ fazer uma rosácea, um padrão `ctm` 3x3 redondo para a fachada da catedral.
 - **Forma:** varas tortas e descascadas em zigue-zague ou em 2 travessas, amarradas nos postes.
 - **Cuidado:** bem mais rústica que a cerca vanilla; precisa ficar bonita em linhas longas e em curva.
 
-#### Espantalho · `scarecrow` · tipo novo (2 de altura) · P2
+#### Espantalho · `scarecrow` · `shape` de 2 blocos de altura · P2 ✔ (2026-11-28, aguarda teste no jogo)
 - **Para quê:** o marco de toda plantação; dá personalidade ao sítio.
 - **Forma:** cruz de madeira, camisa remendada, cabeça de saco com chapéu de palha, palha saindo das mangas.
 - **Variantes:** 2 roupas, e uma com corvo pousado.

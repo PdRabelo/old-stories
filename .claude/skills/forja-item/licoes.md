@@ -82,3 +82,25 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   (a `dark_log_*` tem 12 px). Octógono chanfrado de 2,5 px lê como caixa; `parts.log(profile=[(3,8),(5,7),(7,5),(8,3)])`
   (círculo de 16 px em degraus) lê redondo e continua opaco, pois toda faixa tem largura > 0. Faixas todas até a
   ponta: com recuo de 1 px a ponta mostra uma risca escura. Sem pé alargado na coluna (passaria do bloco).
+- **Banqueta (`bar_stool`):** o modelo só gira cada elemento em UM eixo, então perna em três não é radial: a da
+  frente gira em X e as de trás em Z (com o topo num círculo, os pés ficam quase num círculo). Sinais, conferidos
+  no jogo: com o pivô no topo, rot=(+22.5,0,0) leva o pé para -Z (norte) e rot=(0,0,+22.5) leva o pé para +X.
+  **O cartão enganou:** a perna do fundo (norte) fica escondida atrás das outras duas e inclinada para dentro
+  parecia certa; o jogo mostrou o erro. Em peça com perna inclinada, confira também pela conta (pés no mundo:
+  `elements_render._element_matrix` sobre from/to) e não só pelo cartão. `shape` agora senta (`seat`,
+  `seat_height`) sem emendar: banqueta e tamborete são `shape`, móvel de fileira é `connected`.
+- **Uma peça, vários apoios (`wall_lantern`):** o `shape` troca o desenho pela face. Além de floor/wall/ceiling
+  há `wall2/wall4/wall6`: a mesma parede com o hospedeiro fino (tora de 12 px, muro de 8, cerca de 4), em que a
+  face dele fica 2, 4 ou 6 px depois do limite do bloco. O `ShapeBlock` mede a forma do bloco de trás
+  (`min`/`max` no eixo) e escolhe a mais próxima entre as que a peça declara; sem elas, é sempre `wall`.
+  Desenhe a variante de poste como o desenho da parede deslocado (`wall_z = 8 + gap`), não de outro jeito: a
+  chapa toca a face do poste e o corpo mantém o mesmo vão. Elementos de 16 a 32 px são válidos (aviso "sai do
+  bloco" esperado); a seleção recorta a 0..16, então use `outline="bounds"` ou o alvo vira uma lasca.
+- **Corrente até o teto:** pendure até y = 18, não 16: o trecho acima de 16 some dentro de bloco cheio e encosta
+  numa viga fina (face de baixo em 18). Chapa de teto de 0,5 px, fora das fronteiras dos elos (z-fighting).
+- **Espantalho (`scarecrow`):** a 1ª versão (sorriso, botões, amarelo vivo) foi recusada por "infantil, boba": para
+  peça de lore de campo, rosto inexpressivo, cores apagadas e desgaste (tiras rasgadas, remendos com pontos, mato
+  seco no pé) leem melhor que "simpático". Peça de 2 blocos de altura é só `shape` com elementos até 32 px, sem
+  Java; o `ShapeBlock` usa a mesma forma para contorno e colisão, então colisão só do poste exigiria Java novo
+  (ficou sem colisão). O QA de z-fighting conta até face escondida dentro de outra caixa (mesmo sentido e plano):
+  dê a cada caixa sobreposta uma medida diferente (ex.: tufo de palha 0,5 px mais fundo que o poste).

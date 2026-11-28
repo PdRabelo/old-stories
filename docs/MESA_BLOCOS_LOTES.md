@@ -62,7 +62,7 @@ comuns e `tall_meadow_grass`.
 
 ## Já existe (✔)
 
-`smith_sign`, `mold_table`, `tavern_table`, `tavern_bench`, `barrel`, `wall_lantern`, `wooden_railing`,
+`smith_sign`, `mold_table`, `tavern_table`, `tavern_bench`, `bar_stool`, `barrel`, `wall_lantern` (agora também poste, teto e chão), `wooden_railing`,
 `stained_glass`, `clear_glass`, `town_plaster`, `half_timber`, `dark_log_beam`, `dark_log_pillar`, `ivy`,
 `field_herb`, `iron_outcrop`.
 
@@ -76,7 +76,7 @@ As fichas estão em `VITRINE_1_BLOCOS.md`; os **novos** ainda não têm ficha e 
 | Bloco | O que é | Prio |
 |---|---|---|
 | `bar_counter` | balcão do bar, emenda em linha | P1 |
-| `bar_stool` (**novo**) | banqueta alta encostada no balcão, assento redondo e apoio de pé | P1 |
+| `bar_stool` ✔ | banqueta alta encostada no balcão, assento redondo e apoio de pé. Pronta 2026-11-27 (forma e instalação; falta testar no jogo): `shape` que senta, 3 pernas, aro de ferro | P1 |
 | `bottle_shelf` | prateleira de parede com garrafas verdes e âmbar de alturas diferentes | P1 |
 | `ale_keg` (**novo**) | barril grande de cerveja atrás do bar, com torneira de latão e caneca embaixo; maior que o `barrel`. Pode pedir peça de 2 de altura ou 2×2 (tipo novo) ou ser montado com dois blocos: decidir na ficha | P1 |
 | `cask` | barril deitado no berço, para empilhar em pirâmide | P2 |

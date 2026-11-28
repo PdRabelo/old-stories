@@ -42,7 +42,7 @@ Saída em `art/forge/out/block/` (fora do git): `<textura>.png`, `<nome>.txt` (g
 | `plant` | vegetação em cruz, sem colisão | `{"plant": Sprite 16x16}` | `PlantBlock` |
 | `cluster` | cacho de cristal em cruz (**sai** quando o lote B for aprovado; só aviso) | `{"plant": Sprite}` | `PlantBlock` |
 | `node` | ponto de coleta (drusa, afloramento, erva) | `arrangements(m, stage, index)` | `HarvestNodeBlock` |
-| `shape` | peça solta no chão, parede, teto ou deitada no chão (placa, lanterna, barril) | `model(m, face, variant)`; `META["faces"]` (floor, wall, ceiling, lying) | `ShapeBlock` (face, facing; lying = agachado) |
+| `shape` | peça solta no chão, parede, teto ou deitada no chão (placa, lanterna, barril) | `model(m, face, variant)`; `META["faces"]` (floor, wall, ceiling, lying; wall2/wall4/wall6 = parede de hospedeiro fino, a face dele 2, 4 ou 6 px além do bloco: poste, muro, cerca; o jogo escolhe pela forma do bloco de trás) | `ShapeBlock` (face, facing; lying = agachado) |
 | `pillar` | coluna/tora vertical que emenda | `model(m, part)`: single, base, middle, top | `PillarBlock` |
 | `beam` | viga/tora horizontal, eixo X ou Z | `model(m, part)`: single, end_a, middle, end_b (desenhe em X) | `BeamBlock` |
 | `connected` | móvel e parapeito que emendam na horizontal | `model(m, part)`: single, left, middle, right | `ConnectedBlock` (+ sentar) |
@@ -159,7 +159,7 @@ nada passa de 2 blocos do bloco de origem (placa de 2 blocos de largura só como
 
 `META` das peças: `k` (1 padrão; 2 só em peça pequena de detalhe), `collision` (padrão True em pillar/beam/connected,
 False em shape), `render_type` (`minecraft:cutout`), `ao`, `particle`, `variants`/`weights` (desenhos alternativos do
-shape sorteados por posição), `seat`/`seat_height` (connected: sentar com a mão vazia), `backdrop` (fundo do cartão:
+shape sorteados por posição), `seat`/`seat_height` (connected e shape: sentar com a mão vazia; no shape não emenda), `backdrop` (fundo do cartão:
 `"wall"` ou `"floor"`), `outline="bounds"` (colisão e contorno de seleção numa caixa só em volta da peça; o padrão é uma
 caixa por parte, que num barril desenha cada aduela), `max_colors` (padrão 40).
 

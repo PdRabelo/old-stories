@@ -173,7 +173,7 @@
   "block.oldstories.tavern_bench": "Tavern bench",
   "block.oldstories.tavern_table": "Tavern table",
   "block.oldstories.town_plaster": "Town plaster",
-  "block.oldstories.wall_lantern": "Wall lantern",
+  "block.oldstories.wall_lantern": "Iron lantern",
   "block.oldstories.wooden_railing": "Wooden railing",
   "block.oldstories.barrel": "Barrel",
   "block.oldstories.stained_glass": "Stained glass window",
@@ -250,5 +250,7 @@
   "subtitles.oldstories.fx.wind_field_gust": "Wind gusts",
   "subtitles.oldstories.fx.wind_sea_gust": "Sea breeze",
   "subtitles.oldstories.fx.iron_harvest": "Pick on iron",
-  "subtitles.oldstories.fx.veil_druse_harvest": "Veil crystal breaks"
+  "subtitles.oldstories.fx.veil_druse_harvest": "Veil crystal breaks",
+  "block.oldstories.bar_stool": "Bar stool",
+  "block.oldstories.scarecrow": "Scarecrow"
 }

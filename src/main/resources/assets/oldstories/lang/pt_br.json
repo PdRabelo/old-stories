@@ -173,7 +173,7 @@
   "block.oldstories.tavern_bench": "Banco de taverna",
   "block.oldstories.tavern_table": "Mesa de taverna",
   "block.oldstories.town_plaster": "Reboco da vila",
-  "block.oldstories.wall_lantern": "Lanterna de parede",
+  "block.oldstories.wall_lantern": "Lanterna de ferro",
   "block.oldstories.wooden_railing": "Parapeito de madeira",
   "block.oldstories.barrel": "Barril",
   "block.oldstories.stained_glass": "Vitral",
@@ -250,5 +250,7 @@
   "subtitles.oldstories.fx.wind_field_gust": "Vento sopra",
   "subtitles.oldstories.fx.wind_sea_gust": "Brisa do mar",
   "subtitles.oldstories.fx.iron_harvest": "Picareta no ferro",
-  "subtitles.oldstories.fx.veil_druse_harvest": "Cristal do Véu se parte"
+  "subtitles.oldstories.fx.veil_druse_harvest": "Cristal do Véu se parte",
+  "block.oldstories.bar_stool": "Banqueta de balcão",
+  "block.oldstories.scarecrow": "Espantalho"
 }

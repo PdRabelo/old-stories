@@ -246,7 +246,9 @@ public final class ModBlocks {
                         faces.add(PieceParts.Mount.of(f.getAsString()));
                     }
                 }
-                yield BLOCKS.register(id, () -> new ShapeBlock(frozen, shapes, collision, faces));
+                boolean seat = definition.has("seat") && definition.get("seat").getAsBoolean();
+                double seatHeight = definition.has("seat_height") ? definition.get("seat_height").getAsDouble() : 0.45;
+                yield BLOCKS.register(id, () -> new ShapeBlock(frozen, shapes, collision, faces, seat, seatHeight));
             }
             case "pillar" -> BLOCKS.register(id, () -> new PillarBlock(frozen, shapes, collision));
             case "beam" -> BLOCKS.register(id, () -> new BeamBlock(frozen, shapes, collision));

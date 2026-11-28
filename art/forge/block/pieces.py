@@ -26,7 +26,7 @@ Referencial de autoria (o mesmo para todos, px do bloco, origem no centro do ch�
 Outros campos de META: name, name_en, sound, light (0..15), k (1 padrão; 2 só em peça pequena de detalhe),
 collision (padrão: True em pillar/beam/connected, False em shape), render_type ("minecraft:cutout" padrão),
 ao (oclusão de ambiente, padrão False), particle (textura de partícula, ex. "oldstories:block/imperial_brick"),
-variants e weights (shape: desenhos alternativos sorteados por posição), seat e seat_height (connected:
+variants e weights (shape: desenhos alternativos sorteados por posição), seat e seat_height (connected e shape:
 sentar com a mão vazia), backdrop (fundo do cartão: "wall" ou "floor"), outline ("bounds": colisão e contorno de
 seleção = UMA caixa em volta da peça; o padrão é uma caixa por parte, que num barril desenha cada aduela).
 
@@ -57,7 +57,8 @@ from forge.core import Model, Paint
 from . import node as N
 from . import scene as S
 
-FACES = ("floor", "wall", "ceiling", "lying")
+FACES = ("floor", "wall", "wall2", "wall4", "wall6", "ceiling", "lying")
+WALL_GAPS = {"wall": 0, "wall2": 2, "wall4": 4, "wall6": 6}   # px que a face do hospedeiro passa do limite do bloco
 FACINGS = ("north", "south", "west", "east")
 Y_OF = {"north": 0, "east": 90, "south": 180, "west": 270}
 PARTS = {"pillar": ("single", "base", "middle", "top"), "beam": ("single", "end_a", "middle", "end_b"),
@@ -250,7 +251,7 @@ def _host(kind, sel):
     eps = 1e-3
     if kind == "shape":
         return {"floor": lambda lo, hi: lo[1] <= eps, "lying": lambda lo, hi: lo[1] <= eps,
-                "wall": lambda lo, hi: hi[2] >= 16 - eps,
+                **{w: (lambda lo, hi, g=g: hi[2] >= 16 + g - eps) for w, g in WALL_GAPS.items()},
                 "ceiling": lambda lo, hi: hi[1] >= 16 - eps}[sel]
     if kind == "pillar":
         return lambda lo, hi: lo[1] <= eps or hi[1] >= 16 - eps
@@ -444,7 +445,7 @@ def definition_extra(meta, built):
            "weights": built["weights"]}
     if kind == "shape":
         out["faces"] = list(meta["faces"])
-    if kind == "connected" and meta.get("seat"):
+    if kind in ("connected", "shape") and meta.get("seat"):
         out["seat"] = True
         out["seat_height"] = float(meta.get("seat_height", 0.45))
     return out
@@ -473,10 +474,15 @@ def backdrop(name):
 def _host_cubes(sc, kind, sel, bg, span=1):
     """Hospedeiro e entorno da peça na posição (0, 0, 0): parede atrás, chão embaixo ou teto."""
     r = range(-span, span + 1)
-    if kind == "shape" and sel == "wall":
+    if kind == "shape" and sel in WALL_GAPS:
+        gap = WALL_GAPS[sel]
         for x in r:
             for y in r:
-                sc.cube((x, y, 1), bg)
+                if gap == 0:
+                    sc.cube((x, y, 1), bg)
+        if gap:                                   # hospedeiro fino: um poste de (16 - 2 gap) px, de cima a baixo
+            for y in r:
+                sc.model(_post_model(gap), backdrop("archipelago_plank"), (0, y, 0))
     elif kind == "shape" and sel == "ceiling":
         for x in r:
             for z in r:
@@ -486,6 +492,15 @@ def _host_cubes(sc, kind, sel, bg, span=1):
             for z in r:
                 sc.cube((x, -1, z), bg)
     return sc
+
+
+def _post_model(gap):
+    """Poste de prévia para as paredes de hospedeiro fino (wall2/4/6): cerca, muro, tora de 12 px."""
+    w = 16 - 2 * gap
+    face = {"uv": [0, 0, 16, 16], "texture": "#t"}
+    el = {"from": [8 - w / 2, 0, 16 + gap], "to": [8 + w / 2, 16, 16 + gap + w],
+          "faces": {f: dict(face) for f in ("north", "south", "east", "west", "up", "down")}}
+    return {"textures": {"t": "oldstories:block/archipelago_plank"}, "elements": [el]}
 
 
 def _scene_for(info, kind, sel, bg, span=1, pos=(0, 0, 0)):
@@ -584,15 +599,15 @@ def card(name, built, meta):
         rows.append(ER.hstack(row))
     # 3b. peça de parede vista da rua (de lado, dos dois sentidos, e de três quartos): a placa perpendicular à
     # fachada some nas vistas de frente
-    if kind == "shape" and "wall" in [sel for _, sel, _ in built["keys"]]:
-        key = next(k for k, sel, _ in built["keys"] if sel == "wall")
+    for wsel in [w for w in WALL_GAPS if kind == "shape" and w in [sel for _, sel, _ in built["keys"]]]:
+        key = next(k for k, sel, _ in built["keys"] if sel == wsel)
         lo = np.min([N._element_box(el)[0] for el in md[key]["model"]["elements"]], 0)
         hi = np.max([N._element_box(el)[1] for el in md[key]["model"]["elements"]], 0)
         c = tuple(((lo + hi) / 2 - np.array(OFFSET) + np.array([8.0, 0.0, 8.0])).tolist())
         row = []
         for yaw, lbl in ((90, "da rua, de um lado"), (270, "do outro lado"), (60, "de três quartos")):
-            sc = _scene_for(md[key], kind, "wall", backdrop("town_plaster"), span=2)
-            row.append(ER.label(sc.render_scale(100, yaw=yaw, pitch=8, size=(240, 240), center=c), lbl))
+            sc = _scene_for(md[key], kind, wsel, backdrop("town_plaster"), span=2)
+            row.append(ER.label(sc.render_scale(100, yaw=yaw, pitch=8, size=(240, 240), center=c), f"{wsel}: {lbl}"))
         rows.append(ER.hstack(row))
     # 4. a conexão montada
     if kind in PARTS:

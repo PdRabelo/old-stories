@@ -1,6 +1,7 @@
 package com.oldstories.entity;
 
 import com.oldstories.block.ConnectedBlock;
+import com.oldstories.block.ShapeBlock;
 import com.oldstories.registry.ModEntities;
 
 import net.minecraft.core.BlockPos;
@@ -14,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Assento invisível dos móveis (FORJA_ITENS_V3 5.7.3, "sentar"): criado no clique direito com a mão vazia num
- * {@link ConnectedBlock} com {@code seat}, um por bloco; o jogador monta. Some quando ele desmonta ou quando o
+ * {@link ConnectedBlock} ou {@link ShapeBlock} com {@code seat}, um por bloco; o jogador monta. Some quando ele desmonta ou quando o
  * bloco deixa de ser um assento. Não é salvo (registro com {@code noSave}): ao recarregar, ninguém está sentado.
  *
  * <p>Altura: o ponto de passageiro de uma entidade de 0,1 bloco fica no topo dela, então ela nasce em
@@ -51,9 +52,13 @@ public class SeatEntity extends Entity {
         if (level().isClientSide()) {
             return;
         }
-        if (getPassengers().isEmpty() || !(level().getBlockState(blockPosition()).getBlock() instanceof ConnectedBlock)) {
+        if (getPassengers().isEmpty() || !isSeatBlock(level().getBlockState(blockPosition()).getBlock())) {
             discard();
         }
+    }
+
+    private static boolean isSeatBlock(net.minecraft.world.level.block.Block block) {
+        return block instanceof ConnectedBlock || block instanceof ShapeBlock;
     }
 
     /** Ao levantar, o jogador fica em cima do móvel (não dentro dele). */

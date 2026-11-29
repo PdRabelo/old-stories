@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "face=floor,facing=north": {
+      "model": "oldstories:block/piece/assembly_bench_floor"
+    },
+    "face=floor,facing=south": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 180
+    },
+    "face=floor,facing=west": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 270
+    },
+    "face=floor,facing=east": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 90
+    },
+    "face=wall,facing=north": {
+      "model": "oldstories:block/piece/assembly_bench_floor"
+    },
+    "face=wall,facing=south": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 180
+    },
+    "face=wall,facing=west": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 270
+    },
+    "face=wall,facing=east": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 90
+    },
+    "face=wall2,facing=north": {
+      "model": "oldstories:block/piece/assembly_bench_floor"
+    },
+    "face=wall2,facing=south": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 180
+    },
+    "face=wall2,facing=west": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 270
+    },
+    "face=wall2,facing=east": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 90
+    },
+    "face=wall4,facing=north": {
+      "model": "oldstories:block/piece/assembly_bench_floor"
+    },
+    "face=wall4,facing=south": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 180
+    },
+    "face=wall4,facing=west": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 270
+    },
+    "face=wall4,facing=east": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 90
+    },
+    "face=wall6,facing=north": {
+      "model": "oldstories:block/piece/assembly_bench_floor"
+    },
+    "face=wall6,facing=south": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 180
+    },
+    "face=wall6,facing=west": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 270
+    },
+    "face=wall6,facing=east": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 90
+    },
+    "face=ceiling,facing=north": {
+      "model": "oldstories:block/piece/assembly_bench_floor"
+    },
+    "face=ceiling,facing=south": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 180
+    },
+    "face=ceiling,facing=west": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 270
+    },
+    "face=ceiling,facing=east": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 90
+    },
+    "face=lying,facing=north": {
+      "model": "oldstories:block/piece/assembly_bench_floor"
+    },
+    "face=lying,facing=south": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 180
+    },
+    "face=lying,facing=west": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 270
+    },
+    "face=lying,facing=east": {
+      "model": "oldstories:block/piece/assembly_bench_floor",
+      "y": 90
+    }
+  }
+}

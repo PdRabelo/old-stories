@@ -214,6 +214,32 @@
       "sound": "wood"
     },
     {
+      "id": "assembly_bench",
+      "kind": "shape",
+      "sound": "wood",
+      "collision": true,
+      "shapes": {
+        "floor": [
+          [
+            [
+              0,
+              0,
+              1,
+              32,
+              14,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ]
+    },
+    {
       "id": "banker_sign",
       "kind": "shape",
       "sound": "wood",

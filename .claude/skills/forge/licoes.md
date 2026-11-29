@@ -185,3 +185,17 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
 - **Escala no peito de quadrúpede enterra as patas** (os braços são filhos dele e o IK não vê escala): respire pela juba.
 - **Salto de mob de chão não mira a distância.** `lunges.forward` 0,62 anda ~2,2 blocos; 1,15 anda ~2,8 em 4 ticks e ~4,5
   no total. Escolha o tick do golpe pela distância percorrida e o `max_range` por ela.
+
+## Sapo-boi: bicho agachado, papo que infla, língua (bog_toad, 2026-11-29)
+- **O que infla por escala precisa nascer redondo.** Caixas escaladas viram um caixote; fatias ovais de meio pixel
+  (duas caixas cruzadas por fatia) inflam como balão. Mostre a pose inflada junto com a forma: é parte da silhueta.
+- **Pata com dedos longos tomba.** O `leg_ik` não controla yaw nem roll do último osso; em perna que abre para o lado
+  os dedos furam o chão. Nivele o pé nos três eixos depois do IK (`level_feet` no script).
+- **Perna em 3D:** monte cada trecho reto em −Y e resolva a rotação pelo vetor até a junta seguinte (`limb`/`aim`).
+- **Boca grande sobre outra peça abre por cima:** levante a cabeça e contra-gire a mandíbula.
+- **Língua-chicote:** haste que estica por escala em Z e ponta separada que viaja por posição, as duas no mesmo ângulo.
+  Fina demais some a distância: engrosse haste e ponta durante o golpe.
+- **Olho em torre quadrada com tampa chata vira lanterna.** Cúpula em degraus, pálpebra em cruz e sobrancelha só na
+  borda de cima; sobrancelha que desce sobre a íris apaga o olho.
+- **Golpe só de longe + habilidade com recarga deixa um buraco:** quem cola no mob bate de graça. Confira o que ele faz
+  a distância zero com a habilidade em recarga.

@@ -11,6 +11,7 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 |---|---|---|---|---|---|
 | Lobo | `wolf` | comum | 2 | Campina (bordas de mata, pastos) | instalado em 2026-11-29, aguardando compilar e testar |
 | Javali-de-barro | `mud_boar` | comum | 2 | Campina (margens de rio, lagoas e brejo) | instalado em 2026-11-29, aguardando teste no jogo |
+| Sapo-boi do Brejo | `bog_toad` | comum | 2 | Campina (brejos e margens de lagoa) | instalado em 2026-11-29, aguardando teste no jogo |
 | Saqueador | `bandit` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Arqueiro Saqueador | `bandit_archer` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Capitão Saqueador | `bandit_captain` | elite | 5 | — | instalado (modelo humanoide, sem entrada detalhada) |
@@ -25,6 +26,24 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 
 Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
 pelo `/forge`. As versões de teste antigas foram apagadas (o Golem de Magma saiu por inteiro).
+
+---
+
+## Sapo-boi do Brejo (`bog_toad`)
+
+![Sapo-boi do Brejo](../art/forge/out/bog_toad/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| comum | 2 | Campina: brejos e margens de lagoa, sozinho ou em dupla | Bestial | instalado em 2026-11-29 (3 pelagens), aguardando teste no jogo |
+
+**Conceito.** O sapo-boi do brejo passa o dia atolado até os olhos, e quem não repara nos juncos que se mexem pisa perto demais. Antes de brigar ele enche o papo, três vezes, cada vez maior. Quem conhece não espera a terceira.
+
+**Em combate.** Hostil de visão curta (9 blocos): dá para contornar. *Estouro do papo* (arma a até 2,8 blocos, recarga 7 s): o papo enche em três puxadas, um círculo de 3 blocos cresce no chão e, em 1,4 s, o coaxo fere (9) e empurra forte quem ficou dentro. Depois ele murcha, achatado e ofegante. *Chicote de língua* (até 3,5 blocos): a cabeça recua, o alto da boca se abre e a língua sai reta em 0,6 s (6 de dano, arco de 30°). Ele quase não gira enquanto arma: um passo para o lado escapa.
+
+**Drops.** Bola de slime (50%, 1 a 2), como muco do papo, até existir item próprio. XP 22.
+
+Arquivos: ficha `art/forge/fichas/bog_toad.md`, script `art/forge/mobs/bog_toad.py`.
 
 ---
 

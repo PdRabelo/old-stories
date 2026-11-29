@@ -19,7 +19,7 @@ Aprovado em 2026-11-29. Um é fácil e cada um dos outros ensina uma lição. A 
 | 2 | 🟨 instalado, aguarda teste | Lobo Corrompido (**do zero**) | `corrupted_wolf` | 3 | hostil | esquivar do bote e revidar no erro | — |
 | 3 | ⬜ | Lebre-galhada (o fácil) | `antlered_hare` | 1 | neutro | primeira luta: um aviso longo, um golpe | comportamento neutro |
 | 4 | 🟨 instalado, aguarda teste | Javali-de-barro | `mud_boar` | 2 | hostil, territorial (percepção curta) | esquivar de lado da investida reta | — |
-| 5 | 🟨 forma, aguarda aprovação | Sapo-boi do brejo | `bog_toad` | 2 | hostil (percepção curta) | sair da área marcada no chão | — |
+| 5 | 🟨 instalado, aguarda teste | Sapo-boi do brejo | `bog_toad` | 2 | hostil (percepção curta) | sair da área marcada no chão | — |
 | 6 | ⬜ | Saqueador (**remake**) | `bandit` | 2 | hostil | ler a postura: corte rápido ou pancada pesada | — |
 | 7 | ⬜ | Arqueiro Saqueador (**remake**) | `bandit_archer` | 3 | hostil | quebrar a linha de tiro; matar primeiro quem atira | flecha em mob com modelo próprio |
 | 8 | ⬜ | Capitão Saqueador (**remake**) | `bandit_captain` | 5 | hostil, elite | junta as lições: pancada no chão e grito que fortalece o bando | — (`ground_slam` e `war_cry` já existem) |

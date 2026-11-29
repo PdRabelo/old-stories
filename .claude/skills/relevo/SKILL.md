@@ -110,6 +110,10 @@ Para iterar, mude o `proposta.yaml` e rode `propor` de novo (troca os pincéis e
 - face sem pele de parede (cinza liso);
 - a proposta respeita o que não pode mexer (a estrada não ganhou um barranco, o lote não ficou pendurado).
 
+Se a proposta tem água que cai, rode também `python -m mesa relevo quedas <rios>` e olhe **cada queda na vista do
+jogador** antes de mostrar (critérios na seção "O cenário de cada queda" do `MESA_PINCEIS.md`): não basta a água
+descer, o relevo em volta tem de explicar a queda.
+
 Mostre a prévia com o que mudou e o que você ainda acha fraco. O usuário corrige em palavras; refaça **só o que foi
 pedido**. Pincel novo (quando as classes não bastam) segue a receita da seção 1 do `MESA_PINCEIS.md` e precisa do
 exemplo na galeria (o teste de fumaça falha sem ele).

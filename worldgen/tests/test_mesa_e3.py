@@ -145,6 +145,30 @@ def test_varzea_nao_come_o_paredao():
     assert (h - h2)[longe].max() <= 1.5
 
 
+def test_cenario_da_queda():
+    """O relevo que leva a queda: rocha mais alta que a água dos dois lados da boca, a frente limpa até o pé e
+    patamares (não um muro só) entre a boca e o pé."""
+    from mesa.terreno.agua import aplicar
+    from mesa.terreno.relevo import Contexto
+    g = campo.Grade.blocos(0, 0, 200, 200)
+    h = np.where(g.malha()[1] < 90, 120.0, 80.0)
+    rio = {"id": "r", "pontos": [[100, 40], [100, 90], [100, 170]], "meandro": 0, "sinuosidade": 0, "vale": 1,
+           "trechos": [{"de": 0, "largura": 7, "profundidade": 2}]}
+    ag, h2 = aplicar(h.copy(), g, {"rios": [rio], "lagos": []}, Contexto(vitrine="t", nivel_do_mar=63))
+    r = ag.rios[0]
+    iq, alt = max(r.quedas, key=lambda q: q[1])
+    x, z = r.centro[iq].astype(int)
+    L = r.nivel[iq]
+    for lado in (-1, 1):                                  # os ombros, logo ao lado da boca
+        assert h2[z - 2:z + 2, x + lado * 9 - 3:x + lado * 9 + 3].max() - 1 > L + 1.5
+    pe = h2[z + 4:z + 10, x - 2:x + 3]                    # no vão, à frente, nada segura a água no alto
+    assert np.median(pe) - 1 < r.nivel[iq + 1] + 2
+    lados = h2[z - 5:z + 45, x + 8:x + 20] - 1            # as bancadas: alturas intermediárias de verdade
+    meio = (lados > r.nivel[iq + 1] + alt * 0.25) & (lados < L - alt * 0.25)
+    assert meio.sum() > 40
+    assert ag.rocha.any()
+
+
 def test_pacote(campina, tmp_path):
     from mesa.terreno.pacote import exportar, mundo
     w = mundo(campina)

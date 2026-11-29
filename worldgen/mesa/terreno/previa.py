@@ -99,13 +99,14 @@ def _filtro_altura(a, y, X, Z, semente):
     return ok
 
 
-def paredes(v, h, X, Z):
+def paredes(v, h, X, Z, rocha=None):
     """A pele das faces (parede.py) no recorte: (índice [z, x] com 0 = nada, k = specs[k-1], specs) ou None."""
     from .chao import _mascara_area
     from .parede import FACE_MIN, mais_baixo
     cfg = (v.vegetacao or {}).get("chao") or {}
     areas = [(i, a) for i, a in enumerate(cfg.get("areas") or []) if a.get("parede") is not None]
-    if not areas:
+    queda = (cfg.get("paredes") or {}).get("rocha_da_queda")
+    if not areas and (rocha is None or not queda):
         return None
     g = Grade(X[0], Z[:, 0])
     y = np.floor(h - 0.5).astype(np.int64)
@@ -117,6 +118,9 @@ def paredes(v, h, X, Z):
             nomes_.append(a["parede"])
             specs.append(cfg["paredes"][a["parede"]])
         idx[_mascara_area(g, a, 100 + i, X, Z) & face] = nomes_.index(a["parede"]) + 1
+    if rocha is not None and queda:
+        specs.append(queda)
+        idx[rocha & face & (idx == 0)] = len(specs)
     return (idx, specs) if idx.any() else None
 
 
@@ -143,7 +147,7 @@ def agua_do_recorte(v, pl, terreno_v, x0, z0, w, d):
     for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         viz = np.roll(np.where(molhado, topo, -np.inf), (dz, dx), (0, 1))
         cai = np.maximum(cai, np.where(molhado & (viz >= topo + 2), viz, -np.inf))
-    return h[sl].copy(), topo[sl], cai[sl], ag.pedras[sl]
+    return h[sl].copy(), topo[sl], cai[sl], ag.pedras[sl], ag.rocha[sl]
 
 
 def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None, agua=None):
@@ -379,15 +383,16 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
         print(f"  prévia sem água: {e}")
     if agua_ is not None:
         h_relevo = h
-        h, nivel_, cai_, pedras_ = agua_
+        h, nivel_, cai_, pedras_, rocha_ = agua_
         molhado_ = np.isfinite(nivel_)
         hp = np.pad(h, 1, mode="edge")
         incl = np.maximum(np.abs(hp[1:-1, 2:] - hp[1:-1, :-2]), np.abs(hp[2:, 1:-1] - hp[:-2, 1:-1])) / 2.0
     cor = pele(v, h, X, Z, incl)
     if agua_ is not None:
         cor[pedras_] = PEDRA_RIO
+        cor[rocha_ & (incl >= 0.75)] = PEDRA_RIO
     cams = _camaras(vd, x0, z0, w, d)
-    par = paredes(v, h, X, Z)
+    par = paredes(v, h, X, Z, None if agua_ is None else rocha_)
     pasta = Path(pasta) if pasta else OUT / (nome or f"{x0}_{z0}")
     pasta.mkdir(parents=True, exist_ok=True)
     cima_h, cima_cor = h, cor

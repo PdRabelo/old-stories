@@ -455,6 +455,26 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
                 cand = np.nonzero(onde)
                 onde[cand] = np.hypot(X[cand] - px, Z[cand] - pz) + 3.0 * fbm(X[cand], Z[cand], s, 8.0, 2) < 16
                 _aplicar_tipo(c, onde, tipos["areia"], "areia", Xw, Zw, s)
+    # o cenário das quedas (agua.py, moldar_queda): a face vira rocha com estratos e musgo; o pé e a beira da
+    # boca viram pedra; os patamares planos continuam com a grama de antes, aqui e ali
+    rocha = getattr(t.agua, "rocha", None)
+    if rocha is not None and rocha.any():
+        from .parede import FACE_MIN, mais_baixo
+        degrau = y - mais_baixo(y)
+        if "pedra_de_margem" in tipos:
+            manchado = fbm(X, Z, sem + 971, 7.0, 2) > -0.25
+            pedra = rocha & ~molhado & ((degrau >= 2) | ((dist <= 3) & manchado))
+            _aplicar_tipo(c, pedra, tipos["pedra_de_margem"], "pedra_de_margem", Xw, Zw, sem + 970)
+        pele_q = (cfg.get("paredes") or {}).get("rocha_da_queda")
+        if pele_q:
+            nomes_p = [p["nome"] for p in c.paredes]
+            if "rocha_da_queda" not in nomes_p:
+                c.paredes.append({"nome": "rocha_da_queda", **pele_q})
+                nomes_p.append("rocha_da_queda")
+            if c.parede is None:
+                c.parede = np.zeros((tz, tx), np.int64)
+            face = rocha & ~molhado & (degrau >= FACE_MIN) & (c.parede == 0)      # a pele já pintada manda
+            c.parede[face] = nomes_p.index("rocha_da_queda") + 1
     # pedras de rio (agua.py): saem da água como rocha, não como calombo de grama
     pedras = getattr(t.agua, "pedras", None)
     if pedras is not None and "pedra_de_margem" in tipos:

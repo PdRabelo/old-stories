@@ -111,6 +111,28 @@ largo, um raso largo (com ilha comprida) ou uma garganta (com pedras). As duas m
 barranco sobe do lado de fora da curva e vira prainha por dentro, e o leito é um mosaico (areia, cascalho, argila,
 pedra, lama). `variacao: 0` é o canal liso, usado nos saltos.
 
+### O cenário de cada queda
+
+"Não basta só um bloco: o relevo que leva a queda tem que ser natural" (usuário, 2026-11-29). Todo degrau de 6+
+blocos ganha sozinho um **circo de rocha** (`agua.py`, `moldar_queda`):
+
+- **ombros** acima da água dos dois lados, um mais alto que o outro: a queda sai de um entalhe, não da linha do céu;
+- **ferradura**: a linha do paredão passa na boca e avança nos lados;
+- **bancadas** de rocha, de beira torta e alturas desiguais (a grama de antes fica nos patamares); o vão abre em
+  funil para a frente, sem bancada no caminho da água;
+- **o pé**: poço que cresce com a altura, pedra caída e matacões;
+- **a boca** alarga com a altura, e **dentes** de pedra dividem a lâmina larga em fios;
+- agulhas e fendas finas são filtradas; a face ganha a pele `rocha_da_queda` do `chao.yaml` (onde nenhuma outra
+  pele já foi pintada).
+
+No item do rio: `cenario` (força; 0 não molda) e `bancadas` (o máximo que elas avançam; padrão 34. Os saltos da
+gaveta usam 14 para não fechar a boca da câmara).
+
+**Julgue no olho do jogador:** `python -m mesa relevo quedas [rio ...] [--min 12]` faz uma vista em perspectiva de
+cada queda (`out/relevo/quedas.png`, ~5 s por queda). A oblíqua da prévia achata a profundidade e **não serve**
+para dizer se uma queda ficou natural. Reprovam: fita colada em muro liso, água saindo do alto de um pilar, bico à
+frente dos lados, agulhas, pé seco sem pedra.
+
 ## 4. O que a prova ensinou (para não repetir)
 
 - Crie o pincel com **todos os consumidores** em mente: relevo fino e grosso, prévia, mapa, olho de região, pacote,

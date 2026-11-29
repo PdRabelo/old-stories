@@ -74,18 +74,21 @@ itens:
   # Prova de conceito do /relevo (2026-11-28): três saltos. Cada um sai de uma lagoa de degelo na beira do
   # paredão e cai de uma vez (~140 blocos) na frente da gaveta, no poço.
   - id: salto_oeste
+    bancadas: 14
     vale: 1
     pontos: [[800, 222], [806, 246], [810, 272]]
     meandro: 0
     trechos: [{de: 0, largura: 5, profundidade: 1.5}]
     margens: {padrao: pedra}
   - id: salto_central
+    bancadas: 14
     vale: 1
     pontos: [[866, 219], [866, 245], [866, 272]]
     meandro: 0
     trechos: [{de: 0, largura: 7, profundidade: 1.5}]
     margens: {padrao: pedra}
   - id: salto_leste
+    bancadas: 14
     vale: 1
     pontos: [[928, 225], [924, 248], [918, 272]]
     meandro: 0

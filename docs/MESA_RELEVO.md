@@ -329,6 +329,11 @@ em alturas diferentes. As causas, todas do motor da água:
 | encontros desnivelados | o afluente não chegava plano; o `sangradouro` nem alcançava o principal | trecho de chegada no nível; regra `fozes` |
 | canaletas | seção, largura e leito quase constantes | ritmo de poço, raso e garganta; margens independentes; ilhas, pedras, mosaico |
 
+No mesmo dia, segundo retorno: **o relevo que leva a queda tem que ser natural**. A queda funcionava, mas era uma
+fita num muro liso, ou saía de um ressalto. Entraram o circo de rocha em cada queda (`moldar_queda`,
+[`MESA_PINCEIS.md`](MESA_PINCEIS.md)) e a **vista do jogador** em perspectiva (`mesa/terreno/vista.py`,
+`mesa relevo quedas`), que é onde se julga uma queda.
+
 Os testes antigos só perguntavam se a água **vazava**. Os novos perguntam se ela **cai**, se os encontros batem e se
 os polígonos são a água coluna por coluna. E a prévia passou a desenhar a água: sem isso o paredão comido só
 aparecia no jogo. O Java não mudou.

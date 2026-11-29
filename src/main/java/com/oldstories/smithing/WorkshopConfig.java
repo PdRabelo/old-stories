@@ -1,5 +1,7 @@
 package com.oldstories.smithing;
 
+import java.util.List;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.OldStories;
@@ -26,7 +28,91 @@ import net.minecraft.resources.ResourceLocation;
  * {@code decay_without_coal} vezes isso sem carvão. Os limiares {@code *_from} escolhem o estado do fogo.
  */
 public record WorkshopConfig(ResourceLocation profession, int linkRadius, int enterRadius, int exitRadius,
-                             Heat heat, Coal coal, Piece piece) {
+                             Heat heat, Coal coal, Piece piece, Smithing smithing) {
+
+    /**
+     * O ciclo da O5 que não é de metal nem de receita: a lingoteira esfria {@code mold_cool_factor} vezes mais depressa
+     * que a peça no ar, e o cadinho {@code crucible_cool_factor} vezes (o barro guarda calor); um raspão a cada {@code scrape_cooldown} ticks; {@code smelt_xp} por lingote; a amolação, o que
+     * o rebolo mói e os sons.
+     */
+    public record Smithing(float moldCoolFactor, float crucibleCoolFactor, int scrapeCooldown, int smeltXp,
+                           Sharpen sharpen, List<Grind> grind, Sounds sounds) {
+        static final Smithing DEFAULT = new Smithing(2.5F, 0.4F, 6, 8, Sharpen.DEFAULT,
+                List.of(new Grind(ResourceLocation.fromNamespaceAndPath("oldstories", "veil_druse_fragment"),
+                        ResourceLocation.fromNamespaceAndPath("oldstories", "veil_dust"), 1, 6)),
+                Sounds.DEFAULT);
+        static final Codec<Smithing> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.floatRange(0.1F, 100F).optionalFieldOf("mold_cool_factor", DEFAULT.moldCoolFactor)
+                        .forGetter(Smithing::moldCoolFactor),
+                Codec.floatRange(0.01F, 100F).optionalFieldOf("crucible_cool_factor", DEFAULT.crucibleCoolFactor)
+                        .forGetter(Smithing::crucibleCoolFactor),
+                Codec.intRange(1, 200).optionalFieldOf("scrape_cooldown", DEFAULT.scrapeCooldown)
+                        .forGetter(Smithing::scrapeCooldown),
+                Codec.intRange(0, 10000).optionalFieldOf("smelt_xp", DEFAULT.smeltXp).forGetter(Smithing::smeltXp),
+                Sharpen.CODEC.optionalFieldOf("sharpen", Sharpen.DEFAULT).forGetter(Smithing::sharpen),
+                Grind.CODEC.listOf().optionalFieldOf("grind", DEFAULT.grind).forGetter(Smithing::grind),
+                Sounds.CODEC.optionalFieldOf("sounds", Sounds.DEFAULT).forGetter(Smithing::sounds)
+        ).apply(i, Smithing::new));
+    }
+
+    /**
+     * Amolar (8.5): dura {@code ticks}; a faixa tem meia largura {@code band} (de 1, a altura do marcador), mais
+     * {@code dex_band} por ponto de DES; o marcador deriva {@code drift} por tick e o mouse o move {@code sensitivity}
+     * por grau. Ficar dentro menos que {@code form_loss_below} do tempo tira {@code form_loss} de forma. A roda leva
+     * uma pedalada a cada {@code pedal_every} ticks enquanto se amola.
+     */
+    public record Sharpen(int ticks, float band, float dexBand, float drift, float sensitivity, float formLossBelow,
+                          float formLoss, int pedalEvery) {
+        static final Sharpen DEFAULT = new Sharpen(100, 0.22F, 0.004F, 0.035F, 0.03F, 0.5F, 3F, 8);
+        static final Codec<Sharpen> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(20, 2000).optionalFieldOf("ticks", DEFAULT.ticks).forGetter(Sharpen::ticks),
+                Codec.floatRange(0.02F, 1F).optionalFieldOf("band", DEFAULT.band).forGetter(Sharpen::band),
+                Codec.floatRange(0F, 0.1F).optionalFieldOf("dex_band", DEFAULT.dexBand).forGetter(Sharpen::dexBand),
+                Codec.floatRange(0F, 1F).optionalFieldOf("drift", DEFAULT.drift).forGetter(Sharpen::drift),
+                Codec.floatRange(0F, 1F).optionalFieldOf("sensitivity", DEFAULT.sensitivity)
+                        .forGetter(Sharpen::sensitivity),
+                Codec.floatRange(0F, 1F).optionalFieldOf("form_loss_below", DEFAULT.formLossBelow)
+                        .forGetter(Sharpen::formLossBelow),
+                Codec.floatRange(0F, 100F).optionalFieldOf("form_loss", DEFAULT.formLoss).forGetter(Sharpen::formLoss),
+                Codec.intRange(1, 100).optionalFieldOf("pedal_every", DEFAULT.pedalEvery).forGetter(Sharpen::pedalEvery)
+        ).apply(i, Sharpen::new));
+    }
+
+    /** O rebolo mói {@code input} em {@code count} de {@code output} a cada {@code pedals} pedaladas, sem mini-jogo. */
+    public record Grind(ResourceLocation input, ResourceLocation output, int count, int pedals) {
+        static final Codec<Grind> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.fieldOf("input").forGetter(Grind::input),
+                ResourceLocation.CODEC.fieldOf("output").forGetter(Grind::output),
+                Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(Grind::count),
+                Codec.intRange(1, 200).optionalFieldOf("pedals", 6).forGetter(Grind::pedals)
+        ).apply(i, Grind::new));
+    }
+
+    /** Os sons do ciclo (vanilla provisório até a forja de sons fazer os da ferraria). */
+    public record Sounds(ResourceLocation tink, ResourceLocation sizzle, ResourceLocation crack, ResourceLocation creak,
+                         ResourceLocation scrape, ResourceLocation pour, ResourceLocation grind) {
+        static final Sounds DEFAULT = new Sounds(
+                ResourceLocation.withDefaultNamespace("block.anvil.land"),
+                ResourceLocation.withDefaultNamespace("block.lava.extinguish"),
+                ResourceLocation.withDefaultNamespace("entity.item.break"),
+                ResourceLocation.withDefaultNamespace("block.chain.step"),
+                ResourceLocation.withDefaultNamespace("block.grindstone.use"),
+                ResourceLocation.withDefaultNamespace("item.bucket.empty_lava"),
+                ResourceLocation.withDefaultNamespace("block.grindstone.use"));
+        static final Codec<Sounds> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceLocation.CODEC.optionalFieldOf("tink", DEFAULT.tink).forGetter(Sounds::tink),
+                ResourceLocation.CODEC.optionalFieldOf("sizzle", DEFAULT.sizzle).forGetter(Sounds::sizzle),
+                ResourceLocation.CODEC.optionalFieldOf("crack", DEFAULT.crack).forGetter(Sounds::crack),
+                ResourceLocation.CODEC.optionalFieldOf("creak", DEFAULT.creak).forGetter(Sounds::creak),
+                ResourceLocation.CODEC.optionalFieldOf("scrape", DEFAULT.scrape).forGetter(Sounds::scrape),
+                ResourceLocation.CODEC.optionalFieldOf("pour", DEFAULT.pour).forGetter(Sounds::pour),
+                ResourceLocation.CODEC.optionalFieldOf("grind", DEFAULT.grind).forGetter(Sounds::grind)
+        ).apply(i, Sounds::new));
+
+        public static net.minecraft.sounds.SoundEvent event(ResourceLocation id) {
+            return net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id);
+        }
+    }
 
     public record Heat(float ignite, float pump, float shortPumpMin, float decayBase, float decayPerHeat,
                        float decayWithoutCoal, float emberFrom, float hotFrom, float whiteFrom) {
@@ -73,7 +159,7 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
     private static final ResourceLocation SMITHING = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "smithing");
 
     public static final WorkshopConfig DEFAULT = new WorkshopConfig(SMITHING, 4, 3, 6, Heat.DEFAULT, Coal.DEFAULT,
-            Piece.DEFAULT);
+            Piece.DEFAULT, Smithing.DEFAULT);
 
     public static final Codec<WorkshopConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.optionalFieldOf("profession", SMITHING).forGetter(WorkshopConfig::profession),
@@ -82,7 +168,8 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
             Codec.intRange(2, 16).optionalFieldOf("exit_radius", 6).forGetter(WorkshopConfig::exitRadius),
             Heat.CODEC.optionalFieldOf("heat", Heat.DEFAULT).forGetter(WorkshopConfig::heat),
             Coal.CODEC.optionalFieldOf("coal", Coal.DEFAULT).forGetter(WorkshopConfig::coal),
-            Piece.CODEC.optionalFieldOf("piece", Piece.DEFAULT).forGetter(WorkshopConfig::piece)
+            Piece.CODEC.optionalFieldOf("piece", Piece.DEFAULT).forGetter(WorkshopConfig::piece),
+            Smithing.CODEC.optionalFieldOf("smithing", Smithing.DEFAULT).forGetter(WorkshopConfig::smithing)
     ).apply(i, WorkshopConfig::new));
 
     public static final DataDefinitions<WorkshopConfig> CONFIGS =

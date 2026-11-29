@@ -1,0 +1,10 @@
+{
+  "medium": "water",
+  "name": "água",
+  "profile": "duro",
+  "uses": 6,
+  "target_ticks": 40,
+  "window_ticks": 6,
+  "max_dev_ticks": 30,
+  "dex_window": 0.03
+}

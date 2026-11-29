@@ -12,6 +12,8 @@ import com.oldstories.registry.ModWorkshop;
 import com.oldstories.smithing.WorkshopActions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Containers;
@@ -143,5 +145,11 @@ public class ForgeHearthBlock extends ConnectedBlock implements EntityBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         ParticleConnectedBlock.emit(looks.particles.getOrDefault(Looks.key(state), List.of()), level, pos, random);
+        Heat heat = state.getValue(HEAT);                       // o crepitar sobe com o fogo (O5; som vanilla)
+        int every = heat == Heat.WHITE ? 5 : heat == Heat.HOT ? 10 : heat == Heat.EMBER ? 40 : 0;
+        if (every > 0 && random.nextInt(every) == 0) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.CAMPFIRE_CRACKLE,
+                    SoundSource.BLOCKS, heat == Heat.EMBER ? 0.3F : 0.6F, 0.9F + random.nextFloat() * 0.2F, false);
+        }
     }
 }

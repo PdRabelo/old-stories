@@ -603,6 +603,10 @@ def definition_extra(meta, built):
         if kind != "shape" or meta.get("motion"):
             raise SystemExit(f"{meta.get('name')}: anvil só em shape sem partes móveis (AnvilBlock)")
         out["anvil"] = meta["anvil"]
+    if meta.get("bench"):
+        if kind != "shape" or meta.get("motion") or meta.get("anvil"):
+            raise SystemExit(f"{meta.get('name')}: bench só em shape sem partes móveis nem anvil (AssemblyBenchBlock)")
+        out["bench"] = meta["bench"]
     if kind in ("connected", "shape") and meta.get("seat"):
         out["seat"] = True
         out["seat_height"] = float(meta.get("seat_height", 0.45))

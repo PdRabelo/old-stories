@@ -7,7 +7,7 @@ Autoria: x de -8 a 24, z de -8 a 8, frente -Z. O bloco posto é o da DIREITA de 
 segunda casa é ar para o jogo.
 
 Manta (para o código da O5): x de 0,5 a 15,5, z de -2 a 5,5, superfície em y = 13,5.
-INCOMPLETO DE PROPÓSITO: o uso é da O4/O5 (ficha, "Voltar nesta peça").
+O5: lâmina, guarda e cabo pousam na manta (`META["bench"]`, AssemblyBenchBlock no Java).
 """
 import numpy as np
 
@@ -17,7 +17,14 @@ from forge.core import Paint
 META = dict(name="Bancada de montagem", name_en="Assembly bench", kind="shape", faces=["floor"], k=2,
             sound="wood", collision=True, outline="bounds", collision_box=[0, 0, 1, 32, 14, 16],
             backdrop="floor", max_colors=48, quantize="lab", texture=128,
-            desc="Bancada de armeiro com morsa de perna. Ocupa 2 blocos de largura.")
+            desc="Bancada de armeiro com morsa de perna. Ocupa 2 blocos de largura.",
+            # O5: os pousos na manta (px do bloco posto, frente norte = autoria + 8 em x e z), na ordem do código:
+            # lâmina, guarda, cabo. Deitados (pitch -90) e girados para a diagonal do ícone correr ao longo da manta.
+            bench=dict(slots=[
+                dict(x=18.5, y=13.5, z=9.75, pitch=-90.0, yaw=-45.0, scale=0.62),
+                dict(x=12.0, y=13.5, z=9.75, pitch=-90.0, yaw=45.0, scale=0.42),
+                dict(x=9.5, y=13.5, z=9.75, pitch=-90.0, yaw=-45.0, scale=0.42),
+            ]))
 
 # do escuro ao claro: o carvalho da oficina (o do barril de têmpera); o tampo um tom acima, gasto de uso
 TOP_WOOD = [(52, 36, 26), (76, 54, 38), (100, 73, 51), (126, 95, 67), (153, 120, 87)]

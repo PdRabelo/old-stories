@@ -1,8 +1,30 @@
 {
-  "name": "Ferro velado",
+  "name": "ferro velado",
   "items": [
     "oldstories:veiled_iron_ingot"
   ],
+  "ores": [],
+  "ingot": "oldstories:veiled_iron_ingot",
+  "scrap": "oldstories:metal_scrap",
+  "mold_metal": "veiled",
   "heat_per_second": 0.14,
-  "cool_per_second": 0.028
+  "cool_per_second": 0.028,
+  "melt_heat": 80,
+  "ores_per_ingot": 2,
+  "default_purity": 40,
+  "slag_step": 20,
+  "slag_penalty": 6,
+  "work": [
+    55,
+    90
+  ],
+  "burn_purity": 1,
+  "strike_cool": 2.0,
+  "anneal_per_second": 0.8,
+  "quench": [
+    50,
+    78
+  ],
+  "crack_from": 55,
+  "scrap_purity_loss": 20
 }

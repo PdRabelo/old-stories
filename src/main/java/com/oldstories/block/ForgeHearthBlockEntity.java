@@ -7,8 +7,11 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import com.oldstories.registry.ModWorkshop;
+import com.oldstories.smithing.CrucibleContents;
 import com.oldstories.smithing.SmithMaterial;
+import com.oldstories.smithing.Smithing;
 import com.oldstories.smithing.Temperature;
+import com.oldstories.smithing.Workpiece;
 import com.oldstories.smithing.WorkshopConfig;
 import com.oldstories.smithing.WorkshopSessions;
 
@@ -336,7 +339,10 @@ public class ForgeHearthBlockEntity extends BlockEntity {
         }
     }
 
-    /** A peça no ninho se aproxima do calor do braseiro, na velocidade do metal dela. */
+    /**
+     * A peça no ninho se aproxima do calor do braseiro, na velocidade do metal dela. O cadinho cheio derrete no calor
+     * de fusão e solta a escória (8.1); a peça em obra dentro da janela de trabalho recoze (a tensão cai, 7).
+     */
     private void heatNest(ServerLevel server) {
         SmithMaterial material = SmithMaterial.of(nest);
         if (material == null) {
@@ -348,7 +354,25 @@ public class ForgeHearthBlockEntity extends BlockEntity {
         if (Math.abs(next - now) < 0.05F && next < Temperature.COLD) {
             return;
         }
-        Temperature.set(nest, server, next, material.coolPerSecond());
+        CrucibleContents crucible = CrucibleContents.of(nest);
+        float cool = material.coolPerSecond()
+                * (crucible != null ? WorkshopConfig.get().smithing().crucibleCoolFactor() : 1F);
+        Temperature.set(nest, server, next, cool);
+        if (crucible != null && !crucible.molten() && crucible.ores() >= material.smelt().oresPerIngot()
+                && next >= material.smelt().meltHeat()) {
+            int slag = (int) Math.ceil(Math.max(0, 100 - crucible.averagePurity())
+                    / (float) material.smelt().slagStep());
+            CrucibleContents.put(nest, crucible.melt(slag));
+            Vec3 at = nestPoint();
+            server.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.1, at.z, 6, 0.1, 0.02, 0.1, 0.0);
+            Smithing.sound(server, worldPosition, Smithing.sounds().pour(), 0.5F, 0.8F);
+        }
+        Workpiece piece = Workpiece.of(nest);
+        if (piece != null && piece.tension() > 0F && next >= material.work().workMin()
+                && next <= material.work().workMax()) {
+            float tension = Math.max(0F, piece.tension() - material.work().annealPerSecond() * 0.5F);
+            piece.withTension(tension, Smithing.cracks(material, tension)).put(nest);
+        }
         changed();
     }
 

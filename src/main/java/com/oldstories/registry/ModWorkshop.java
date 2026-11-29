@@ -1,8 +1,14 @@
 package com.oldstories.registry;
 
 import com.oldstories.OldStories;
+import com.oldstories.block.AssemblyBenchBlock;
+import com.oldstories.block.AssemblyBenchBlockEntity;
 import com.oldstories.block.ForgeHearthBlock;
 import com.oldstories.block.ForgeHearthBlockEntity;
+import com.oldstories.block.IngotMoldBlock;
+import com.oldstories.block.IngotMoldBlockEntity;
+import com.oldstories.block.QuenchBarrelBlock;
+import com.oldstories.block.QuenchBarrelBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -25,6 +31,33 @@ public final class ModWorkshop {
                     .of(ForgeHearthBlockEntity::new, ModBlocks.all().stream()
                             .map(holder -> (Block) holder.get())
                             .filter(block -> block instanceof ForgeHearthBlock)
+                            .toArray(Block[]::new))
+                    .build(null));
+
+    /** A lingoteira: o lingote esfriando (8.1). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IngotMoldBlockEntity>> INGOT_MOLD =
+            BLOCK_ENTITIES.register("ingot_mold", () -> BlockEntityType.Builder
+                    .of(IngotMoldBlockEntity::new, ModBlocks.all().stream()
+                            .map(holder -> (Block) holder.get())
+                            .filter(block -> block instanceof IngotMoldBlock)
+                            .toArray(Block[]::new))
+                    .build(null));
+
+    /** O barril de têmpera: usos do enchimento e o fogo do óleo (8.4). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QuenchBarrelBlockEntity>> QUENCH_BARREL =
+            BLOCK_ENTITIES.register("quench_barrel", () -> BlockEntityType.Builder
+                    .of(QuenchBarrelBlockEntity::new, ModBlocks.all().stream()
+                            .map(holder -> (Block) holder.get())
+                            .filter(block -> block instanceof QuenchBarrelBlock)
+                            .toArray(Block[]::new))
+                    .build(null));
+
+    /** A bancada de montagem: lâmina e partes na manta (8.6). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AssemblyBenchBlockEntity>> BENCH =
+            BLOCK_ENTITIES.register("assembly_bench", () -> BlockEntityType.Builder
+                    .of(AssemblyBenchBlockEntity::new, ModBlocks.all().stream()
+                            .map(holder -> (Block) holder.get())
+                            .filter(block -> block instanceof AssemblyBenchBlock)
                             .toArray(Block[]::new))
                     .build(null));
 }

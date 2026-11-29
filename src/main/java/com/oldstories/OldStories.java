@@ -81,6 +81,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(com.oldstories.profession.ProfessionEvents.class);
         NeoForge.EVENT_BUS.register(PosterEvents.class);
         NeoForge.EVENT_BUS.register(com.oldstories.smithing.WorkshopSessions.class);   // modo oficina
+        NeoForge.EVENT_BUS.register(com.oldstories.smithing.SmithingSessions.class);   // mini-jogos da ferraria
         NeoForge.EVENT_BUS.register(ContractEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
         NeoForge.EVENT_BUS.register(WorldgenEvents.class);

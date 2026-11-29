@@ -4,7 +4,10 @@ import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
 import com.oldstories.OldStories;
+import com.oldstories.smithing.CrucibleContents;
+import com.oldstories.smithing.ForgedItem;
 import com.oldstories.smithing.Temperature;
+import com.oldstories.smithing.Workpiece;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -45,5 +48,26 @@ public final class ModDataComponents {
                     .persistent(ItemContainerContents.CODEC)
                     .networkSynchronized(ItemContainerContents.STREAM_CODEC)
                     .cacheEncoding()
+                    .build());
+
+    /** A peça em obra: metal, pureza, receita, forma, tensão, etapa e notas (docs/OFICIOS_FERRARIA.md seção 7). */
+    public static final Supplier<DataComponentType<Workpiece>> WORKPIECE = COMPONENTS.register("workpiece",
+            () -> DataComponentType.<Workpiece>builder()
+                    .persistent(Workpiece.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(Workpiece.CODEC))
+                    .build());
+
+    /** O que está dentro do cadinho: minério, pureza, escória, derretido (8.1). */
+    public static final Supplier<DataComponentType<CrucibleContents>> CRUCIBLE = COMPONENTS.register("crucible",
+            () -> DataComponentType.<CrucibleContents>builder()
+                    .persistent(CrucibleContents.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(CrucibleContents.CODEC))
+                    .build());
+
+    /** A arma montada na bancada: as notas de cada etapa e o autor, para a qualidade da O6 (8.6). */
+    public static final Supplier<DataComponentType<ForgedItem>> FORGED = COMPONENTS.register("forged",
+            () -> DataComponentType.<ForgedItem>builder()
+                    .persistent(ForgedItem.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(ForgedItem.CODEC))
                     .build());
 }

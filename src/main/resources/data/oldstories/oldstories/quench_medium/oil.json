@@ -1,0 +1,14 @@
+{
+  "medium": "oil",
+  "name": "óleo",
+  "profile": "tenaz",
+  "uses": 5,
+  "target_ticks": 60,
+  "window_ticks": 8,
+  "max_dev_ticks": 40,
+  "dex_window": 0.03,
+  "fire_above": 65,
+  "fire_seconds": 5,
+  "fire_penalty": 0.5,
+  "fire_damage": 2.0
+}

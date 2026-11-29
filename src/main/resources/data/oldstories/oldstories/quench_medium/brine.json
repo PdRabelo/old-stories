@@ -1,0 +1,12 @@
+{
+  "medium": "brine",
+  "name": "salmoura",
+  "profile": "afiado",
+  "uses": 4,
+  "target_ticks": 30,
+  "window_ticks": 5,
+  "max_dev_ticks": 24,
+  "dex_window": 0.03,
+  "crack_tension": 40,
+  "crack_chance": 0.35
+}

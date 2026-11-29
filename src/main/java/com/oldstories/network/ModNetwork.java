@@ -5,6 +5,7 @@ import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientProfessions;
 import com.oldstories.client.ClientQuestLog;
 import com.oldstories.client.ClientStatsCache;
+import com.oldstories.client.ClientSmithing;
 import com.oldstories.client.ClientWorkshop;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.dialogue.DialogueManager;
@@ -12,6 +13,9 @@ import com.oldstories.poster.PosterViews;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.shop.ShopManager;
 import com.oldstories.skill.SkillManager;
+import com.oldstories.smithing.Forging;
+import com.oldstories.smithing.Quenching;
+import com.oldstories.smithing.Sharpening;
 import com.oldstories.smithing.WorkshopSessions;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +27,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "13";
+    private static final String PROTOCOL_VERSION = "14";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -117,6 +121,34 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         WorkshopSessions.toggle(player);
+                    }
+                }));
+
+        // mini-jogos da ferraria (O5)
+        registrar.playToClient(StartPassPayload.TYPE, StartPassPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientSmithing.startPass(payload)));
+        registrar.playToClient(BeginQuenchPayload.TYPE, BeginQuenchPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientSmithing.beginQuench(payload)));
+        registrar.playToClient(BeginSharpenPayload.TYPE, BeginSharpenPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientSmithing.beginSharpen(payload)));
+        registrar.playToClient(EndSmithingPayload.TYPE, EndSmithingPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(ClientSmithing::end));
+        registrar.playToServer(StrikePayload.TYPE, StrikePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        Forging.strike(player, payload.index(), Forging.Judgment.of(payload.judgment()));
+                    }
+                }));
+        registrar.playToServer(QuenchReleasePayload.TYPE, QuenchReleasePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        Quenching.release(player);
+                    }
+                }));
+        registrar.playToServer(SharpenResultPayload.TYPE, SharpenResultPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        Sharpening.result(player, payload.inside());
                     }
                 }));
 

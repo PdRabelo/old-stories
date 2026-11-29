@@ -1,0 +1,68 @@
+{
+  "name": "Espada curta",
+  "profession_level": 1,
+  "known": true,
+  "results": {
+    "oldstories:iron": "oldstories:short_sword",
+    "oldstories:veiled_iron": "oldstories:veiled_short_sword"
+  },
+  "parts": [
+    "oldstories:sword_guard",
+    "oldstories:sword_grip"
+  ],
+  "milestones": [
+    25,
+    55,
+    85
+  ],
+  "passes": [
+    {
+      "strikes": 6,
+      "edge": 0.0
+    },
+    {
+      "strikes": 6,
+      "edge": 0.15
+    },
+    {
+      "strikes": 7,
+      "edge": 0.35
+    },
+    {
+      "strikes": 7,
+      "edge": 0.6
+    },
+    {
+      "strikes": 6,
+      "edge": 0.8
+    }
+  ],
+  "rhythm": {
+    "lead_ticks": 16,
+    "ring_ticks": 18,
+    "gap_ticks": 14
+  },
+  "windows_ms": {
+    "perfect": 70,
+    "good": 140,
+    "bad": 240
+  },
+  "dex_window": 0.02,
+  "form": {
+    "perfect": 5.0,
+    "good": 3.5,
+    "bad": 1.0
+  },
+  "tension": {
+    "bad": 3,
+    "miss": 5,
+    "wrong": 6,
+    "cold": 4
+  },
+  "xp": {
+    "forge": 20,
+    "quench": 10,
+    "sharpen": 10,
+    "assemble": 15
+  }
+}

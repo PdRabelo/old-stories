@@ -5,6 +5,10 @@
       "id": "oldstories:workpiece",
       "required": false
     },
-    "minecraft:iron_ingot"
+    "minecraft:iron_ingot",
+    {
+      "id": "oldstories:veiled_iron_ingot",
+      "required": false
+    }
   ]
 }

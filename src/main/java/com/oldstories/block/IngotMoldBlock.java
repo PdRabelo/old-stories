@@ -5,23 +5,40 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import com.google.gson.JsonObject;
+import org.jetbrains.annotations.Nullable;
 
+import com.google.gson.JsonObject;
+import com.oldstories.registry.ModWorkshop;
+import com.oldstories.smithing.WorkshopActions;
+
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * A lingoteira: peça solta com o metal ({@code metal}) e o ponto do lingote ({@code cast}) no blockstate. Formas,
  * modelos, o estado de quem é posto no mundo ({@code state_default}) e a luz de cada combinação ({@code state_light},
  * chave = "{metal}_{cast}") vêm do {@code oldstories_blocks.json}, escrito pela forja de blocos.
  *
- * <p>Ainda é decorativa: o estado só muda por comando. Despejar, esfriar e tirar o lingote são das etapas O4 e O5
- * (docs/OFICIOS_FERRARIA.md; a lista está em art/forge/fichas/item_ingot_mold.md, "Voltar nesta peça").
+ * <p>Recebe o metal do cadinho na tenaz, esfria sozinha e entrega o lingote ({@link IngotMoldBlockEntity},
+ * docs/OFICIOS_FERRARIA.md 8.1; os cliques em {@link WorkshopActions}). Posta e nunca usada, fica como foi posta.
  */
-public class IngotMoldBlock extends ShapeBlock {
+public class IngotMoldBlock extends ShapeBlock implements EntityBlock {
 
     public enum Metal implements StringRepresentable {
         IRON, VEILED;
@@ -74,5 +91,43 @@ public class IngotMoldBlock extends ShapeBlock {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(METAL, CAST);
+    }
+
+    @Override
+    @Nullable
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new IngotMoldBlockEntity(pos, state);
+    }
+
+    @Override
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            BlockEntityType<T> type) {
+        if (level.isClientSide() || type != ModWorkshop.INGOT_MOLD.get()) {
+            return null;
+        }
+        return (BlockEntityTicker<T>) (BlockEntityTicker<IngotMoldBlockEntity>) IngotMoldBlockEntity::serverTick;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        return WorkshopActions.moldItem(stack, level, pos, player);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
+        return WorkshopActions.moldHand(level, pos, player);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IngotMoldBlockEntity mold
+                && !mold.isEmpty() && !mold.isLiquid()) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, mold.take());
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 }

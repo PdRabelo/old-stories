@@ -103,6 +103,21 @@ public class OldStoriesClient {
                     Level at = level != null ? level : Minecraft.getInstance().level;
                     return com.oldstories.smithing.Temperature.of(piece, at) > HOT_GLOW ? 2.0F : 1.0F;
                 }));
+        // oldstories:stage (O5): o modelo da peça em obra = estágio (0 barra .. 3 lâmina) + 4 × trincas (0, 1, 2).
+        // Um número só porque a forja de pixel faz variantes por uma propriedade; 0 a 3 são os modelos sem trinca.
+        event.enqueueWork(() -> ItemProperties.registerGeneric(
+                ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "stage"),
+                (stack, level, entity, seed) -> {
+                    com.oldstories.smithing.Workpiece piece = com.oldstories.smithing.Workpiece.of(stack);
+                    return piece == null ? 0.0F : piece.stage() + 4 * piece.cracks();
+                }));
+        // oldstories:crucible (O5): 0 vazio, 1 com minério, 2 derretido, 3 derretido com escória
+        event.enqueueWork(() -> ItemProperties.registerGeneric(
+                ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "crucible"),
+                (stack, level, entity, seed) -> {
+                    com.oldstories.smithing.CrucibleContents c = com.oldstories.smithing.CrucibleContents.of(stack);
+                    return c == null ? 0.0F : c.look();
+                }));
         event.enqueueWork(() -> ItemProperties.registerGeneric(
                 ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "moving"),
                 (stack, level, entity, seed) -> {
@@ -153,6 +168,10 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(FxClient::onRenderLevel);         // camadas desenhadas (decalque)
         NeoForge.EVENT_BUS.addListener(FxClient::onCameraAngles);        // tremor de câmera V2
         NeoForge.EVENT_BUS.addListener(FxClientCommands::register);     // /osfx (depuração dos efeitos V2)
+        NeoForge.EVENT_BUS.addListener(ClientSmithing::onClientTick);       // mini-jogos da ferraria
+        NeoForge.EVENT_BUS.addListener(ClientSmithing::onInput);
+        NeoForge.EVENT_BUS.addListener(ClientSmithing::onFrame);
+        NeoForge.EVENT_BUS.addListener(ClientSmithing::onFov);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderHand);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatModeHandRenderer::onRenderPlayerPre);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
@@ -193,6 +212,7 @@ public class OldStoriesClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR, QuestTrackerHud.ID, QuestTrackerHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.WorkshopHud.ID,
                 com.oldstories.client.hud.WorkshopHud::render);                            // modo oficina
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ClientSmithing.HUD, ClientSmithing::render);  // mini-jogos
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, FxClient.SCREEN_LAYER, FxClient::renderScreen);   // clarão V2
         event.registerAboveAll(FxDebug.LAYER, FxDebug::render);                                                   // /osfx debug
     }
@@ -214,6 +234,8 @@ public class OldStoriesClient {
                 com.oldstories.client.render.AnvilRenderer::new);                         // a peça na bigorna
         event.registerBlockEntityRenderer(com.oldstories.registry.ModWorkshop.HEARTH.get(),
                 com.oldstories.client.render.ForgeHearthRenderer::new);                   // a peça no ninho
+        event.registerBlockEntityRenderer(com.oldstories.registry.ModWorkshop.BENCH.get(),
+                com.oldstories.client.render.AssemblyBenchRenderer::new);                 // as partes na bancada
     }
 
     /** Os arquivos de halo dos mobs (brilho) e os efeitos V2 são relidos quando os recursos recarregam (F3+T). */
@@ -242,6 +264,7 @@ public class OldStoriesClient {
         ClientQuestLog.reset();
         ClientProfessions.reset();
         ClientWorkshop.reset();
+        ClientSmithing.reset();
         FxClient.reset();
     }
 }

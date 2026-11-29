@@ -3,7 +3,9 @@
 > Status: **ficha aprovada em 2026-11-28**; forma aguarda aprovação.
 >
 > Desvios na forma: um aro só por cepo (dois liam como barril), com raízes cortadas no pé; o chifre vai até x = 13
-> (`collision_box` de -4 a 21); 53 elementos. Redesenho completo para a ferraria nova (O3/O4 de
+> (`collision_box` de -4 a 21); 53 elementos. **Proposto, aguarda aprovação:** o selo passa a ter só o martelo
+> (martelo cruzado com tenaz em 12 x 7 texels lia como um X); paleta de 48 para 96 cores (com 48, as marcas de
+> martelo da mesa saíam alaranjadas; o aviso de cores do QA é aceito por isso). Redesenho completo para a ferraria nova (O3/O4 de
 > `docs/OFICIOS_FERRARIA.md`). A versão anterior ("cepo cintado", 16 px, só decoração) foi aprovada e instalada em
 > 2026-11-28 sem teste no jogo; sai do mod, com cópia em `art/forge/out/block/_installed_before_v3/kingdom_anvil_cepo/`
 > (e no git). Estudo de silhueta aprovado: opção C do estudo de 2026-11-28 (A "dois chifres" e B "touro" descartadas).

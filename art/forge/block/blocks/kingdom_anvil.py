@@ -17,7 +17,7 @@ from forge.block.pieces import caps, decal
 from forge.elements import surface
 
 META = dict(name="Bigorna do Reino", name_en="Kingdom anvil", kind="shape", faces=["floor"], k=2, sound="metal",
-            collision=True, outline="bounds", collision_box=[-4, 0, 0, 21, 16, 16], max_colors=48,
+            collision=True, outline="bounds", collision_box=[-4, 0, 0, 21, 16, 16], max_colors=96,
             quantize="lab", texture=128,
             desc="Bigorna de mesa longa sobre dois cepos cintados. A peça em obra deita sobre ela.")
 
@@ -183,30 +183,44 @@ def holes():
 
 
 def mark():
-    """Martelo (cabeça cheia em cima, à esquerda) cruzado com a tenaz (bocas abertas em cima, à direita), em
-    baixo-relevo: o sulco escuro e o lábio claro logo abaixo. 12 x 7 texels."""
-    rows = [".##.....#.#.",
-            "####....#.#.",
-            ".###....##..",
-            "...##..##...",
+    """A plaqueta inteira, 12 x 7 texels: campo de latão liso com aro de 1 texel (luz em cima e à esquerda) e um
+    martelo de ferreiro de perfil em baixo-relevo (face chata à esquerda, pena fina à direita), com o lábio claro
+    logo abaixo do sulco. Um emblema só: martelo cruzado com tenaz virava um X ilegível.
+
+        ............
+        ..#####.....
+        ..########..
+        ..#####.....
+        .....##.....
+        .....##.....
+        .....##....."""
+    rows = ["............",
+            "..#####.....",
+            "..########..",
+            "..#####.....",
             ".....##.....",
-            "...##..##...",
-            "..##....##.."]
+            ".....##.....",
+            ".....##....."]
+    a = np.zeros((7, 12, 4), np.uint8)
+    a[:] = BRASS[3] + (255,)
+    a[0] = a[:, 0] = BRASS[4] + (255,)
+    a[-1] = a[1:, -1] = BRASS[1] + (255,)
     ink = np.array([[ch == "#" for ch in row] for row in rows])
     lip = np.zeros_like(ink)
     lip[1:] = ink[:-1]
-    a = np.zeros((7, 12, 4), np.uint8)
     a[lip & ~ink] = BRASS[4] + (255,)
     a[ink] = BRASS[0] + (255,)
     return Image.fromarray(a, "RGBA")
 
 
 def seal(m):
-    """O selo do mestre: placa de latão gasto cravada na frente, com a ponta de baixo em degrau."""
-    brass = surface("metal", BRASS[1:4], band=0.35, axis=(1, 0, 0), reflection=False)
-    m.box("root", "seal", (C - 3.0, 11.5, -4.0), (C + 3.0, 15.5 - 0.5, -3.5),
+    """O selo do mestre: placa de latão gasto cravada na frente, com a ponta de baixo em degrau. A face da frente
+    é toda do desenho de mark(): a faixa do material metal cortava a placa em dois tons e engolia o cabo."""
+    brass = surface("metal", BRASS[1:4], band=0.12, axis=(1, 0, 0), reflection=False)
+    m.box("root", "seal", (C - 3.0, 11.5, -4.0), (C + 3.0, 15.0, -3.5),
           decal(brass, mark(), face="north", wear=0.0, peel=0.0))
-    m.box("root", "seal_tip", (C - 1.5, 11.0, -4.0), (C + 1.5, 11.5, -3.5), brass)
+    m.box("root", "seal_tip", (C - 1.5, 11.0, -4.0), (C + 1.5, 11.5, -3.5),
+          surface("metal", BRASS[1:3], band=0.12, axis=(1, 0, 0), reflection=False))
 
 
 def model(m, face, variant):

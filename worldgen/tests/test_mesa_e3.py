@@ -99,10 +99,50 @@ def test_afluentes_chegam_no_nivel_do_principal(campina):
 
 
 def test_ilhota_fica_fora_da_agua(campina):
-    lago = next(lk for lk in campina.agua.itens if lk.id == "lago_do_oeste")
-    ilha = np.asarray(campina.agua.lagos[0]["ilhotas"][0], dtype=float).mean(axis=0)
-    assert not point_in_polygon(np.array([ilha[0]]), np.array([ilha[1]]), lago.polygon)[0]
-    assert campina.h[int(ilha[1]), int(ilha[0])] - 1 >= lago.level
+    ag = campina.agua
+    ilha = np.asarray(ag.lagos[0]["ilhotas"][0], dtype=float).mean(axis=0)
+    x, z = int(ilha[0]), int(ilha[1])
+    assert not np.isfinite(ag.nivel[z, x])
+    assert campina.h[z, x] - 1 >= ag.lagos[0]["nivel"]
+
+
+def test_poligonos_sao_a_agua_coluna_por_coluna(campina):
+    """O que o jogo enche (os polígonos do pacote, pela regra do par-ímpar do Java) é exatamente a água que a
+    ferramenta decidiu: sem fresta entre dois patamares e sem coluna a mais."""
+    ag = campina.agua
+    g = campo.Grade.blocos(0, 0, *campina.h.shape[::-1])
+    pintado = np.full(campina.h.shape, -np.inf)
+    for lk in ag.itens:
+        p = np.asarray(lk.polygon)
+        sl = g.janela(p[:, 0].min(), p[:, 1].min(), p[:, 0].max(), p[:, 1].max())
+        m = campo.dentro(campo.Grade(g.xs[sl[1]], g.zs[sl[0]]), p)
+        pintado[sl] = np.where(m, np.maximum(pintado[sl], lk.level), pintado[sl])
+    assert (pintado == ag.nivel).all()
+
+
+def test_regras_da_agua(campina):
+    """Sem encontro em alturas diferentes, sem queda tapada, sem escada de pocinhas e sem água pendurada."""
+    from mesa.terreno import regras_agua as ra
+    ag = campina.agua
+    assert ra.encontros(ag) == []
+    assert ra.bocas(campina.h, ag) == []
+    assert ra.escada(ag) == []
+    assert ra.placas(campina.h, ag) == []
+    assert ra.fozes(ag, campina.ctx.nivel_do_mar) == []
+
+
+def test_varzea_nao_come_o_paredao():
+    """A água assenta no relevo desenhado: fora do canal ela não rebaixa o chão mais que o teto da várzea."""
+    from mesa.terreno.agua import aplicar
+    from mesa.terreno.relevo import Contexto
+    g = campo.Grade.blocos(0, 0, 160, 160)
+    h = np.where(g.malha()[1] < 80, 180.0, 90.0)
+    rio = {"id": "salto", "pontos": [[80, 50], [80, 78], [80, 130]], "meandro": 0, "sinuosidade": 0,
+           "variacao": 0, "vale": 1, "trechos": [{"de": 0, "largura": 6, "profundidade": 2}]}
+    ag, h2 = aplicar(h.copy(), g, {"rios": [rio], "lagos": []}, Contexto(vitrine="t", nivel_do_mar=63))
+    assert [a for _, a in ag.rios[0].quedas] == [90]
+    longe = np.abs(g.malha()[0] - 80) > 18
+    assert (h - h2)[longe].max() <= 1.5
 
 
 def test_pacote(campina, tmp_path):

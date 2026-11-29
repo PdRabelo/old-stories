@@ -67,9 +67,9 @@ Erosão por área fica para quando ajudar (o `osw/terrain/erosion.py` está pron
     longa e rasa), `areia`. A margem também abre uma **várzea**: o terreno a até `varzea` blocos desce
     suavemente na direção do nível do rio, para o rio correr num vale e não numa vala.
 - **Ordem e encontros:** os lagos são cavados primeiro, depois os rios na ordem do arquivo (o principal antes dos
-  afluentes). Cada rio enxerga a água de antes: o rio que cruza um lago sai no nível do lago, e o afluente chega
-  no nível do principal. No fim, as margens de cada rio voltam a segurar a água onde um rio de depois as
-  baixou.
+  afluentes). Cada rio enxerga a água de antes e chega nela num trecho plano, já no nível dela. As regras todas,
+  a forma dos rios e as cachoeiras estão em [`MESA_PINCEIS.md`](MESA_PINCEIS.md), seção 3 (motor reescrito em
+  2026-11-29: água por coluna, polígonos pelo contorno exato, várzea com teto).
 - **Lago** (`lagos.yaml`): `contorno`, `nivel`, `profundidade`, `ilhotas`, `prainhas`, `margem`. O fundo tem
   uma plataforma rasa na beira (largura variando em volta), o declive, e covas e lombas no fundo. As ilhotas
   sobem acima do nível e descem em rampa até o fundo, com uma plataforma rasa em volta. As prainhas abrem uma

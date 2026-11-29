@@ -1,6 +1,6 @@
 """Prévia rápida do relevo (protótipo da peça 3.1 de docs/MESA_RELEVO.md): roda só os pincéis num recorte e
 desenha, em segundos, a vista de cima (sombreado + curvas de nível) e uma vista oblíqua em voxels, com as
-câmaras (o vão) escavadas. Não tem água, árvores nem obras: mostra a forma do chão e a pele aproximada.
+câmaras (o vão) escavadas. Com a água de verdade (lagos, rios, pedras e a lâmina das quedas); sem árvores nem obras.
 
     python -m mesa relevo previa <x0 z0 largura profundidade | id> [--de sul|leste|norte|oeste|todos] [--k 0.35]
     (ou python -m mesa.terreno.previa campina ..., os mesmos argumentos)
@@ -120,7 +120,33 @@ def paredes(v, h, X, Z):
     return (idx, specs) if idx.any() else None
 
 
-def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None):
+AGUA_RASA = np.array((92, 158, 214), np.float64)
+AGUA_FUNDA = np.array((24, 52, 128), np.float64)
+ESPUMA = np.array((196, 224, 244), np.float64)
+PEDRA_RIO = (118, 120, 112)
+
+
+def agua_do_recorte(v, pl, terreno_v, x0, z0, w, d):
+    """A água de verdade (a vitrine inteira, ~8 s) cortada no recorte: (chão já cavado, topo da água [z, x] com
+    -inf no seco, lâmina das quedas [z, x] com o y de onde a água cai, pedras de rio) ou None fora da vitrine."""
+    from .montar import fino_e_agua
+    cfg = v.config.get("tamanho") or {}
+    if not (v.agua.get("rios") or v.agua.get("lagos")) or not cfg:
+        return None
+    if x0 < 0 or z0 < 0 or x0 + w > cfg["x"] or z0 + d > cfg["z"]:
+        return None
+    _, _, _, _, h, ag = fino_e_agua(terreno_v, pl)
+    sl = (slice(z0, z0 + d), slice(x0, x0 + w))
+    topo = ag.nivel.copy()
+    cai = np.full(topo.shape, -np.inf)                 # na coluna de baixo, até onde sobe a lâmina da queda
+    molhado = ag.dono >= 0
+    for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        viz = np.roll(np.where(molhado, topo, -np.inf), (dz, dx), (0, 1))
+        cai = np.maximum(cai, np.where(molhado & (viz >= topo + 2), viz, -np.inf))
+    return h[sl].copy(), topo[sl], cai[sl], ag.pedras[sl]
+
+
+def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None, agua=None):
     """Vista oblíqua em voxels, fatia por fatia de trás para a frente (pintor ao contrário: a da frente primeiro,
     só pinta onde ainda está vazio). As câmaras viram ar de verdade. `parede` = paredes(...): as faces pintadas
     com a mesma escolha de bloco do jogo."""
@@ -128,6 +154,15 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None):
     from osw.core.cavemodel import chamber_air
     nz, nx = h.shape
     hi = np.ceil(h - 0.5).astype(int)              # primeiro ar
+    chao_i = hi.copy()
+    topo_agua = np.full(h.shape, -10 ** 6)
+    base_queda = np.full(h.shape, 10 ** 6)
+    if agua is not None:                             # a água entra como coluna até o nível; a queda, como lâmina
+        nivel, cai = agua
+        molhado = np.isfinite(nivel)
+        topo_agua[molhado] = np.maximum(nivel, cai)[molhado].astype(int)
+        base_queda[molhado] = nivel[molhado].astype(int)
+        hi = np.where(molhado, np.maximum(hi, topo_agua + 1), hi)
     ymin = int(hi.min()) - 6
     ymax = int(hi.max()) + 1
     ny = ymax - ymin
@@ -153,6 +188,7 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None):
     sol = rot(sol)
     cor = rotc(cor)
     hi = rotc(hi[..., None])[..., 0]
+    chao_i, topo_agua, base_queda = (rotc(a[..., None])[..., 0] for a in (chao_i, topo_agua, base_queda))
     if parede is not None:                          # índice, x, z locais e o deslocamento das faixas, girados
         pidx, specs = parede
         Xl, Zl = np.meshgrid(Xw, Zw)
@@ -191,6 +227,13 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None):
                                   p_off[z][sel][None, :])
                     rocha[:, sel] = pal[q][ii]
         c = np.where(superf[..., None], base, rocha)
+        molha = (Y[:, None] >= chao_i[z][None, :]) & (Y[:, None] <= topo_agua[z][None, :])
+        if molha.any():
+            fundo_ = np.clip((topo_agua[z] - chao_i[z]) / 8.0, 0, 1)[None, :, None]
+            cor_a = AGUA_RASA + (AGUA_FUNDA - AGUA_RASA) * fundo_
+            queda = (Y[:, None] > base_queda[z][None, :])[..., None]
+            cor_a = np.where(queda, ESPUMA - 26 * ((np.arange(nx)[None, :, None] + Y[:, None, None] // 3) % 2), cor_a)
+            c = np.where(molha[..., None], cor_a, c)
         luz = np.where(topo_, 1.0, np.where(frente, 0.74, 0.6))
         luz = luz * np.where(s & ~esq, 1.08, 1.0) * np.where(s & ~dirt, 0.86, 1.0)
         # dentro do vão (piso da câmara abaixo da superfície da coluna; parede cuja frente é ar escavado): sombra
@@ -328,25 +371,47 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
     X, Z = g.malha()
     hp = np.pad(h, 1, mode="edge")
     incl = np.maximum(np.abs(hp[1:-1, 2:] - hp[1:-1, :-2]), np.abs(hp[2:, 1:-1] - hp[:-2, 1:-1])) / 2.0
+    molhado_ = agua_ = None
+    h_relevo = h
+    try:
+        agua_ = agua_do_recorte(v, pl, vd, x0, z0, w, d)
+    except ValueError as e:                          # a água de uma proposta ainda quebrada não derruba a forma
+        print(f"  prévia sem água: {e}")
+    if agua_ is not None:
+        h_relevo = h
+        h, nivel_, cai_, pedras_ = agua_
+        molhado_ = np.isfinite(nivel_)
+        hp = np.pad(h, 1, mode="edge")
+        incl = np.maximum(np.abs(hp[1:-1, 2:] - hp[1:-1, :-2]), np.abs(hp[2:, 1:-1] - hp[:-2, 1:-1])) / 2.0
     cor = pele(v, h, X, Z, incl)
+    if agua_ is not None:
+        cor[pedras_] = PEDRA_RIO
     cams = _camaras(vd, x0, z0, w, d)
     par = paredes(v, h, X, Z)
     pasta = Path(pasta) if pasta else OUT / (nome or f"{x0}_{z0}")
     pasta.mkdir(parents=True, exist_ok=True)
-    de_cima(h, cor).save(pasta / "cima.png")
+    cima_h, cima_cor = h, cor
+    if molhado_ is not None:
+        fundo_ = np.clip((nivel_ - (np.ceil(h - 0.5) - 1)) / 8.0, 0, 1)
+        cima_h = np.where(molhado_, np.where(molhado_, nivel_, 0) + 1.0, h)
+        cima_cor = np.where(molhado_[..., None], AGUA_RASA + (AGUA_FUNDA - AGUA_RASA) * np.nan_to_num(fundo_)[..., None],
+                            cor)
+        cima_cor = np.where((molhado_ & np.isfinite(cai_))[..., None], ESPUMA, cima_cor)
+    de_cima(cima_h, cima_cor).save(pasta / "cima.png")
     imgs = {"cima": "cima.png"}
     for lado in (lados or [de]):
-        obliqua(h, cor, cams, x0, z0, de=lado, k=k, parede=par).save(pasta / f"obliqua_{lado}.png")
+        obliqua(h, cor, cams, x0, z0, de=lado, k=k, parede=par,
+                agua=None if agua_ is None else (nivel_, cai_)).save(pasta / f"obliqua_{lado}.png")
         imgs[f"obliqua_{lado}"] = f"obliqua_{lado}.png"
     info = {"x0": x0, "z0": z0, "largura": w, "profundidade": d, "imagens": imgs,
             "chao": [float(h.min() - 1), float(h.max() - 1)], "camaras": [c.id for c in cams],
             "tempo": {"relevo": round(t1 - t0, 1), "imagens": round(time.time() - t1, 1)}}
     from .carta import avisos, medidas
-    info["carta"] = {"medidas": medidas(h)}
+    info["carta"] = {"medidas": medidas(h_relevo)}
     info["carta"]["avisos"] = avisos(info["carta"]["medidas"])
     if antes is not None:
-        _delta(h, antes).save(pasta / "delta.png")
-        dl = h - antes
+        _delta(h_relevo, antes).save(pasta / "delta.png")
+        dl = h_relevo - antes
         info["imagens"]["delta"] = "delta.png"
         info["delta"] = {"sem": list(sem), "sobe_ate": round(float(dl.max()), 1), "desce_ate": round(float(-dl.min()), 1)}
     (pasta / "previa.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")

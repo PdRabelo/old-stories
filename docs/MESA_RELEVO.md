@@ -315,3 +315,21 @@ O que o usuário corrigiu na prévia, e virou regra na skill:
 
 Ele gostou das encostas caminháveis (os patamares e taludes): ficam. Aprovado na prévia; `construir` feito.
 
+### A água refeita (2026-11-29), depois do primeiro jogo
+
+O usuário viu no jogo: rios iguais a canaletas, cachoeiras que não caíam (viravam uma escada de poças) e encontros
+em alturas diferentes. As causas, todas do motor da água:
+
+| Sintoma | Causa | Conserto |
+|---|---|---|
+| a cachoeira não cai | o `dique` levantava chão seco na fresta entre os polígonos de dois patamares: um muro na boca | água decidida por coluna; soleira de 1 bloco; poço no pé |
+| escada de poças | um patamar a cada 5 a 14 blocos numa encosta | patamar mínimo de 24: os degraus viram uma queda |
+| paredão comido (não aparecia na prévia) | a várzea rebaixava até 154 blocos em volta de um salto | teto na várzea (`vale`) e na beira dos lagos |
+| placa de água na face | o contorno das lagoas passava da beira | `recorte` por lago; as lagoas da gaveta recuaram 12 blocos |
+| encontros desnivelados | o afluente não chegava plano; o `sangradouro` nem alcançava o principal | trecho de chegada no nível; regra `fozes` |
+| canaletas | seção, largura e leito quase constantes | ritmo de poço, raso e garganta; margens independentes; ilhas, pedras, mosaico |
+
+Os testes antigos só perguntavam se a água **vazava**. Os novos perguntam se ela **cai**, se os encontros batem e se
+os polígonos são a água coluna por coluna. E a prévia passou a desenhar a água: sem isso o paredão comido só
+aparecia no jogo. O Java não mudou.
+

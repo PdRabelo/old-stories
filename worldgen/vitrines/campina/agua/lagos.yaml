@@ -45,18 +45,21 @@ itens:
   # As três lagoas de degelo na beira do paredão: a água transborda pela borda e cai de uma vez na gaveta.
   - id: lagoa_do_salto_oeste
     margem: pedra
-    contorno: [[785, 226], [815, 224], [822, 236], [812, 240], [790, 240], [780, 234]]
+    contorno: [[785, 214], [815, 212], [822, 224], [812, 228], [790, 228], [780, 222]]
     nivel: 254
+    recorte: 0.15
     profundidade: 3
   - id: lagoa_do_salto_central
     margem: pedra
-    contorno: [[848, 222], [880, 220], [886, 232], [876, 237], [852, 237], [844, 230]]
+    contorno: [[848, 210], [880, 208], [886, 220], [876, 225], [852, 225], [844, 218]]
     nivel: 259
+    recorte: 0.15
     profundidade: 3
   - id: lagoa_do_salto_leste
     margem: pedra
-    contorno: [[912, 226], [944, 226], [950, 238], [935, 244], [915, 244], [908, 236]]
+    contorno: [[912, 214], [944, 214], [950, 226], [935, 232], [915, 232], [908, 224]]
     nivel: 249
+    recorte: 0.15
     profundidade: 3
 
   # O vale_encantado (/relevo, 2026-11-28): a lagoa do marco no alto do morro, encostada na borda leste; ela
@@ -65,6 +68,7 @@ itens:
     margem: pedra
     contorno: [[444, 590], [458, 586], [468, 592], [469, 604], [460, 610], [446, 606]]
     nivel: 154
+    recorte: 0.2
     profundidade: 3
   - id: poco_do_salto
     margem: pedra

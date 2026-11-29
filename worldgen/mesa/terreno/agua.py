@@ -1,7 +1,9 @@
 """Rios e lagos da vitrine (agua/*.yaml): cavam o leito na altura fina e produzem a água do jogo.
 
-A água vai ao pacote como lagos do osw com depth 0 (só enchem, não cavam): um por patamar de nível de cada rio
-e um por lago (com as ilhotas como buracos do polígono). Ver docs/MESA_TERRENO.md, seção 3.
+A água é decidida **coluna por coluna** (cada coluna molhada tem um nível, um dono e um leito) e só no fim vira
+polígonos: o contorno exato das colunas, por ladrilho, nível e leito. O que se calcula aqui é o que o jogo enche,
+sem fresta entre dois patamares (a fresta virava barragem na boca da cachoeira, 2026-11-29). Vai ao pacote como
+lagos do osw com depth 0 (só enchem, não cavam). Ver docs/MESA_TERRENO.md, seção 3.
 """
 
 from __future__ import annotations
@@ -24,6 +26,13 @@ MARGENS = {
     "junco": (0.4, 5.0, 0.10, "minecraft:mud"),
 }
 VARZEA = 64.0      # blocos de cada lado em que o vale do rio desce até perto do nível
+VALE_MAX = 12.0    # o quanto a várzea de um rio pode rebaixar o relevo (`vale` no item muda). Sem este teto ela
+                   # comia o paredão de um salto inteiro (150 blocos) e deixava as lagoas em cima de torres
+BEIRA_MAX = 7.0    # o mesmo para o rebaixo em volta de um lago
+LEITOS = ["minecraft:gravel", "minecraft:sand", "minecraft:mud", "minecraft:clay", "minecraft:stone",
+          "minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:dirt", "minecraft:coarse_dirt",
+          "minecraft:andesite"]
+LADRILHO = 64      # lado dos pedaços de polígono (o jogo testa cada polígono por coluna)
 
 
 @dataclass
@@ -37,6 +46,12 @@ class Rio:
     nivel: np.ndarray = None    # [N] int, bloco de água mais alto
     controle: np.ndarray = None  # índice da amostra mais próxima de cada ponto de controle
     quedas: list = field(default_factory=list)   # (índice, altura) onde o nível cai 3 ou mais
+    meia_e: np.ndarray = None   # [N] meia largura de cada lado (as bordas não são paralelas)
+    meia_d: np.ndarray = None
+    feicao: np.ndarray = None   # [N] "", "poco", "raso" ou "garganta"
+    natural: float = 1.0        # `variacao` do item: 0 = canal liso (os saltos)
+    semente: int = 0
+    vale: float = 12.0
 
 
 @dataclass
@@ -45,6 +60,11 @@ class Agua:
     lagos: list[dict]
     itens: list[Lake]           # a água para o pacote
     nivel: np.ndarray           # [z, x] nível da água por coluna (-inf onde não há rio nem lago)
+    dono: np.ndarray = None     # [z, x] índice em `donos` (-1 = seco)
+    amostra: np.ndarray = None  # [z, x] amostra do rio dono (-1 nos lagos)
+    leito: np.ndarray = None    # [z, x] índice em LEITOS
+    pedras: np.ndarray = None   # [z, x] bool: pedra de rio, fora da água
+    donos: list = field(default_factory=list)    # ids: os lagos e depois os rios
 
 
 def _por_trecho(item, n_ctrl, controle, n):
@@ -85,6 +105,38 @@ def _margens(item, controle, n):
 FATOR_TIPO = {"normal": 1.0, "vau": 0.8, "fundo": 1.0, "corredeira": 0.25}
 
 
+def _ritmo(n, larg_base, semente, tipo):
+    """O ritmo do rio: uma sequência de poços, rasos e gargantas, um a cada ~3 a 5 larguras. Devolve o fator de
+    largura, o de profundidade e a feição de cada amostra (o nó vale em cheio e some na emenda com o vizinho)."""
+    rng = np.random.default_rng(semente & 0x7FFFFFFF)
+    nos, fw, fp, nomes = [0.0], [1.0], [1.0], [""]
+    s, ultimo = 0.0, ""
+    faixas = {"poco": ((1.45, 2.0), (1.5, 2.1), 3.0), "raso": ((1.3, 1.8), (0.45, 0.7), 3.0),
+              "garganta": ((0.52, 0.7), (1.1, 1.5), 2.0), "": ((0.9, 1.1), (0.85, 1.15), 1.5)}
+    while s < n:
+        s += max(float(larg_base[min(int(s), n - 1)]), 7.0) * rng.uniform(2.6, 5.0)
+        opcoes = [f for f in faixas if f != ultimo or not f]
+        pesos = np.array([faixas[f][2] for f in opcoes])
+        f = opcoes[int(rng.choice(len(opcoes), p=pesos / pesos.sum()))]
+        nos.append(s)
+        fw.append(rng.uniform(*faixas[f][0]))
+        fp.append(rng.uniform(*faixas[f][1]))
+        nomes.append(f)
+        ultimo = f
+    t = np.arange(n, dtype=np.float64)
+    nos, fw, fp = np.array(nos), np.array(fw), np.array(fp)
+    i = np.clip(np.searchsorted(nos, t, "right") - 1, 0, len(nos) - 2)
+    u = suave((t - nos[i]) / np.maximum(nos[i + 1] - nos[i], 1e-9))
+    larg = fw[i] * (1 - u) + fw[i + 1] * u
+    prof = fp[i] * (1 - u) + fp[i + 1] * u
+    feicao = np.array(nomes, dtype=object)[np.where(u < 0.5, i, i + 1)]
+    parado = np.array([t_ in ("vau", "fundo") for t_ in tipo])       # o desenho do trecho manda
+    larg[parado] = 1.0 + (larg[parado] - 1.0) * 0.3
+    prof[parado] = 1.0 + (prof[parado] - 1.0) * 0.3
+    feicao[parado] = ""
+    return larg, prof, feicao
+
+
 def montar_rio(item, ctx: Contexto) -> Rio:
     """Linha do rio: os pontos de controle suavizados, mais o meandro grande (curvas do tamanho de ~10 larguras,
     amplitude `sinuosidade` x 2,5 larguras; pouco na corredeira) e o meandro miúdo (`meandro`, em blocos).
@@ -119,11 +171,15 @@ def montar_rio(item, ctx: Contexto) -> Rio:
     controle = np.array([int(np.argmin(np.hypot(*(linha - c).T))) for c in ctrl])
     larg, prof, tipo = _por_trecho(item, len(ctrl), controle, n)
     var = float(item.get("variacao", 1.0))
+    feicao = np.array([""] * n, dtype=object)
     if var > 0:
         t = np.arange(n, dtype=np.float64)
         z = np.zeros(n)
-        larg = larg * np.clip(1.0 + var * 0.35 * fbm(t, z, sem + 11, 70, 3), 0.55, 1.6)
-        prof = prof * np.clip(1.0 + var * 0.35 * fbm(t, z, sem + 12, 50, 2), 0.5, 1.7)
+        fw, fp, feicao = _ritmo(n, larg, sem + 21, tipo)
+        peso = min(var, 1.0)
+        larg = larg * (1.0 + (fw - 1.0) * peso) * np.clip(1.0 + var * 0.2 * fbm(t, z, sem + 11, 70, 3), 0.7, 1.3)
+        prof = prof * (1.0 + (fp - 1.0) * peso) * np.clip(1.0 + var * 0.2 * fbm(t, z, sem + 12, 50, 2), 0.7, 1.3)
+        larg = np.maximum(larg, 3.5)
     # curvatura (1/blocos, com sinal: + vira à esquerda); a curva cava mais
     tg = np.gradient(linha, axis=0)
     tg /= np.maximum(np.hypot(tg[:, 0], tg[:, 1]), 1e-9)[:, None]
@@ -132,9 +188,23 @@ def montar_rio(item, ctx: Contexto) -> Rio:
     kap = np.convolve(np.pad(kap, 12, mode="edge"), np.ones(25) / 25, "valid")
     curva = np.clip(kap * larg * 2.0, -1.0, 1.0)
     prof = prof * (1.0 + 0.45 * np.abs(curva))
-    rio = Rio(id=item["id"], centro=linha, largura=larg, profundidade=prof, tipo=tipo,
+    meias = []
+    for sal in (31, 47):                              # cada margem com o seu recorte
+        m = larg / 2.0
+        if var > 0:
+            t = np.arange(n, dtype=np.float64)
+            z = np.zeros(n)
+            peso = min(var, 1.0)
+            m = m * (1.0 + peso * 0.3 * fbm(t, z, sem + sal, 26, 2)) + peso * 1.3 * fbm(t, z, sem + sal + 1, 8, 2)
+        meias.append(np.maximum(m, 1.6))
+    rio = Rio(id=item["id"], centro=linha, largura=meias[0] + meias[1], profundidade=prof, tipo=tipo,
               margem=_margens(item, controle, n), controle=controle)
     rio.curva = curva
+    rio.meia_e, rio.meia_d = meias
+    rio.feicao = feicao
+    rio.natural = var
+    rio.semente = sem
+    rio.vale = float(item.get("vale", VALE_MAX))
     return rio
 
 
@@ -150,7 +220,11 @@ def _amostra(h, g: Grade, pts):
 
 CORTE_MAX = 3        # quantos blocos o estirão pode cortar abaixo do chão antes de virar degrau
 ESTIRAO_MAX = 260    # comprimento máximo de um estirão (blocos)
-SUBIDA_MAX = 80      # quanto do rio antes de um lago pode subir até o nível do lago (blocos)
+SUBIDA_MAX = 80      # quanto do rio antes de uma água mais alta sobe até ela sem aviso (blocos)
+PATAMAR_MIN = 24     # um patamar menor que isto não existe: os degraus se juntam numa queda só
+CHEGADA = 16         # blocos planos, já no nível de quem recebe, antes de um rio entrar noutra água
+QUEDA = 3            # degrau a partir do qual é cachoeira (poço no pé)
+PONTA = 32           # sobra de rio depois de atravessar a água de quem recebe
 
 
 def niveis(rio: Rio, h, g: Grade, nivel_do_mar: int, agua_antes=None):
@@ -180,17 +254,18 @@ def niveis(rio: Rio, h, g: Grade, nivel_do_mar: int, agua_antes=None):
         dentro = ac > -1e8
         # dentro do lago o rio fica no nível do lago (a beira não puxa para baixo)
         bruto = np.where(dentro, np.round(ac), bruto).astype(int)
-        # chegando num lago mais alto: o trecho antes da entrada sobe até o nível do lago (o dique segura as
-        # margens), senão o lago despeja no rio. Até SUBIDA_MAX amostras; além disso, aviso.
+        # chegando noutra água (lago ou rio de antes): os últimos blocos antes da entrada ficam exatamente no
+        # nível dela. Se o rio vem mais alto, a queda é antes; se vem mais baixo, o trecho sobe até ela.
         for e in np.nonzero(dentro[1:] & ~dentro[:-1])[0] + 1:
             L = bruto[e]
             j = e - 1
-            while j >= 0 and bruto[j] < L and e - j <= SUBIDA_MAX:
+            while j >= 0 and not dentro[j] and (e - j <= CHEGADA or bruto[j] < L):
                 bruto[j] = L
                 j -= 1
-            if j >= 0 and bruto[j] < L:
-                rio.avisos.append(f"{rio.id}: chega ao lago (nível {L}) mais baixo por mais de {SUBIDA_MAX} blocos")
-        bruto = np.minimum.accumulate(bruto)
+            if e - j - 1 > SUBIDA_MAX:
+                rio.avisos.append(f"{rio.id}: sobe {e - j - 1} blocos para chegar na água de nível {L}")
+        # a água nunca sobe: o que vem depois não fica acima do que veio antes (dentro d'água vale a de lá)
+        bruto = np.where(dentro, bruto, np.minimum.accumulate(bruto))
     lv = bruto.copy()
     a = 0
     while a < n:
@@ -207,119 +282,369 @@ def niveis(rio: Rio, h, g: Grade, nivel_do_mar: int, agua_antes=None):
         lv[a:b + 1] = ref if saida else bruto[b]
         a = b + 1
     lv = np.maximum(np.minimum.accumulate(lv), nivel_do_mar - 1).astype(int)
-    # saliência no meio de um despenhadeiro: um patamar de até 3 amostras entre duas quedas que somam 30+ blocos
-    # não segura água (seria uma poça pendurada na parede): vira parte da queda (2026-11-28, os saltos da gaveta)
-    mudou = True
-    while mudou:
-        mudou = False
-        i = 1
-        while i < n:
-            if lv[i] < lv[i - 1]:
-                j = i
-                while j + 1 < n and lv[j + 1] == lv[i]:
-                    j += 1
-                if (j + 1 < n and j - i < 3 and lv[j + 1] < lv[i] and lv[i - 1] - lv[j + 1] >= 30
-                        and not dentro[i:j + 1].any()):
-                    lv[i:j + 1] = lv[j + 1]
-                    mudou = True
-                i = j + 1
-            else:
-                i += 1
+    lv = juntar_patamares(lv, dentro)
+    # a ponta que atravessa a água de quem recebe e sai do outro lado continua no nível dela
+    molhadas = np.nonzero(dentro)[0]
+    if len(molhadas) and 0 < n - 1 - molhadas[-1] <= PONTA:
+        lv[molhadas[-1] + 1:] = lv[molhadas[-1]]
     rio.nivel = lv
     rio.dentro = dentro
     rio.bruto = bruto
     d = -np.diff(lv)
-    rio.quedas = [(int(i), int(d[i])) for i in np.nonzero(d >= 3)[0]]
+    rio.quedas = [(int(i), int(d[i])) for i in np.nonzero(d >= QUEDA)[0]]
     return lv
 
 
-def cavar_rio(h, g: Grade, rio: Rio, ctx: Contexto, poco_em=(), agua_antes=None):
-    hw = rio.largura / 2.0
-    alcance = float(hw.max() + VARZEA + 2)
+def _corridas(lv, dentro):
+    """[(a, b, nível, dentro)] dos trechos de mesmo nível (b exclusivo)."""
+    out, a = [], 0
+    for i in range(1, len(lv) + 1):
+        if i == len(lv) or lv[i] != lv[a] or dentro[i] != dentro[a]:
+            out.append((a, i, int(lv[a]), bool(dentro[a])))
+            a = i
+    return out
+
+
+def juntar_patamares(lv, dentro):
+    """Nenhum patamar curto no meio do caminho: a escada de pocinhas vira uma queda só. O patamar curto desce
+    para o nível do seguinte (a queda anda para montante, num entalhe) até o poço juntado ter PATAMAR_MIN.
+    A nascente fica; o que está dentro de outra água não se mexe."""
+    lv = lv.copy()
+    mudou = True
+    while mudou:
+        mudou = False
+        cs = _corridas(lv, dentro)
+        for q in range(1, len(cs) - 1):
+            a, b, nivel, d_ = cs[q]
+            _, _, prox, d2 = cs[q + 1]
+            if not d_ and not d2 and b - a < PATAMAR_MIN and prox < nivel < cs[q - 1][2]:
+                lv[a:b] = prox
+                mudou = True
+                break
+    return lv
+
+
+@dataclass
+class Camadas:
+    """A água coluna por coluna, enquanto é montada."""
+    nivel: np.ndarray
+    dono: np.ndarray
+    amostra: np.ndarray
+    leito: np.ndarray
+    pedras: np.ndarray
+
+    @classmethod
+    def vazias(cls, forma):
+        return cls(np.full(forma, -np.inf), np.full(forma, -1, np.int16), np.full(forma, -1, np.int32),
+                   np.zeros(forma, np.int8), np.zeros(forma, bool))
+
+
+def _mosaico(X, Z, semente, prof, rapido, margem):
+    """O leito de cada coluna: areia no raso, cascalho no meio, argila no fundo; pedra onde a água corre; lama
+    nas margens de lama e junco. Em manchas, nunca um bloco só."""
+    a = fbm(X, Z, semente, 11, 2)
+    b = fbm(X, Z, semente + 1, 5, 2)
+    out = np.full(X.shape, LEITOS.index("minecraft:gravel"), np.int8)
+
+    def pinta(m, nome):
+        out[m] = LEITOS.index(nome)
+    pinta((prof <= 1.6) & (a > -0.1), "minecraft:sand")
+    pinta((prof <= 1.6) & (b > 0.55), "minecraft:coarse_dirt")
+    pinta((prof > 3.0) & (a > 0.15), "minecraft:clay")
+    pinta((prof > 3.0) & (b < -0.5), "minecraft:dirt")
+    pinta((prof > 1.6) & (prof <= 3.0) & (a > 0.5), "minecraft:sand")
+    pinta(rapido & (a > -0.25), "minecraft:stone")
+    pinta(rapido & (b > 0.2), "minecraft:cobblestone")
+    pinta(rapido & (b < -0.45), "minecraft:andesite")
+    pinta((b > 0.62) & ~rapido, "minecraft:mossy_cobblestone")
+    lama = np.isin(margem, ("lama", "junco"))
+    pinta(lama & (a > -0.3), "minecraft:mud")
+    pinta(lama & (b > 0.4), "minecraft:clay")
+    pinta((margem == "areia") & (b < 0.45), "minecraft:sand")
+    return out
+
+
+def _pocos(rio: Rio):
+    """O poço redondo no pé de cada queda: (índice, cx, cz, raio, fundura, nível). Cobre a boca inteira."""
+    out = []
+    n = len(rio.centro)
+    dentro = rio.dentro
+    for iq, alt in rio.quedas:
+        meia = max(rio.meia_e[iq], rio.meia_d[iq])
+        raio = float(np.clip(meia * 1.35 + alt / 16.0, meia + 1.5, 15.0))
+        if dentro[min(iq + 1, n - 1)]:
+            continue                                      # cai direto noutra água: ela é o poço
+        k = min(iq + 1 + int(round(raio * 0.75)), n - 1)
+        out.append((iq, float(rio.centro[k, 0]), float(rio.centro[k, 1]), raio,
+                    float(np.clip(2.5 + alt / 10.0, 3.0, 10.0)), int(rio.nivel[min(iq + 1, n - 1)])))
+    return out
+
+
+def _ate_a_queda(nivel):
+    """Quantas amostras faltam, de cada uma, até a boca da próxima queda (99 = longe)."""
+    n = len(nivel)
+    out = np.full(n, 99)
+    for i in range(n - 2, -1, -1):
+        out[i] = 0 if nivel[i + 1] < nivel[i] else min(out[i + 1] + 1, 99)
+    return out
+
+
+def cavar_rio(h, g: Grade, rio: Rio, ctx: Contexto, cam: Camadas, eu: int):
+    n = len(rio.centro)
+    alcance = float(max(rio.meia_e.max(), rio.meia_d.max()) + VARZEA + 2)
     d, s = dist_linha(g, rio.centro, alcance)
     ok = np.isfinite(d)
     if not ok.any():
         return h
     jj, ii = np.nonzero(ok)
     dd = d[ok]
-    k = np.clip(np.rint(s[ok]).astype(int), 0, len(rio.centro) - 1)
-    L = rio.nivel[k].astype(np.float64)
-    w = hw[k]
-    P = rio.profundidade[k].copy()
-    tipos = np.array(rio.tipo)[k]
-    marg = np.array(rio.margem)[k]
-    bh = np.vectorize(lambda m: MARGENS[m][0])(marg)
-    bw = np.vectorize(lambda m: MARGENS[m][1])(marg)
-    decl = np.vectorize(lambda m: MARGENS[m][2])(marg)
-    # poço no pé de cada queda
-    for (iq, alt) in poco_em:
-        perto = np.abs(k - iq) < max(int(w.max() * 1.5), 8)
-        P = np.where(perto & (k > iq), P + min(3.0, alt / 6.0), P)
+    k = np.clip(np.rint(s[ok] + (1.8 * fbm(g.xs[ii], g.zs[jj], ctx.semente({"id": rio.id}, "boca"), 7, 2)
+                                  if rio.natural > 0 else 0.0)).astype(int), 0, n - 1)   # a boca é torta
     hv = h[ok]
     X = g.xs[ii]
     Z = g.zs[jj]
-    rug = 0.5 * fbm(X, Z, ctx.semente({"id": rio.id}, "leito"), 12, 2)
+    L = rio.nivel[k].astype(np.float64)
+    P = rio.profundidade[k].copy()
+    tipos = np.array(rio.tipo)[k]
+    marg = np.array(rio.margem)[k]
+    feic = rio.feicao[k]
+    bh, bw, decl = (np.array([MARGENS[m][q] for m in rio.margem], dtype=np.float64)[k] for q in (0, 1, 2))
+    sem = ctx.semente({"id": rio.id}, "leito")
     # lado de cada coluna (+ esquerda da direção) e a curva no trecho: o fundo vai para o lado de fora da curva
     # (barranco fundo) e o lado de dentro fica raso (a prainha da curva)
     tg = np.gradient(rio.centro, axis=0)
     tg /= np.maximum(np.hypot(tg[:, 0], tg[:, 1]), 1e-9)[:, None]
     rel = np.c_[X - rio.centro[k, 0], Z - rio.centro[k, 1]]
     lado = np.sign(tg[k, 0] * rel[:, 1] - tg[k, 1] * rel[:, 0])
-    curva = getattr(rio, "curva", np.zeros(len(rio.centro)))[k]
+    w = np.where(lado >= 0, rio.meia_e[k], rio.meia_d[k])
+    if rio.natural > 0:                                      # o recorte miúdo da beira
+        w = np.maximum(w + 0.9 * fbm(X, Z, sem + 3, 6, 2), 1.4)
+    curva = rio.curva[k]
     qs = np.clip(lado * dd / np.maximum(w, 0.5), -1, 1)          # -1..1 através do canal
     c0 = -0.45 * curva                                           # o fundo anda para fora da curva
     u = np.where(qs >= c0, (qs - c0) / np.maximum(1 - c0, 0.2), (qs - c0) / np.maximum(1 + c0, 0.2))
     q = np.clip(np.abs(u), 0, 1)
     forma = np.where(tipos == "vau", 1 - q ** 4, np.where(tipos == "fundo", 1 - q ** 1.5, 1 - q * q))
-    leito = L - P * forma + 1.0 + rug
+    rug = (0.5 + 0.35 * min(rio.natural, 1.0)) * fbm(X, Z, sem, 9, 2)
+    # a soleira: antes de uma queda o fundo sobe e fica plano, com 1 bloco de água (é dela que a água
+    # transborda; funda, sobraria um paredão de água parada na face)
+    falta = _ate_a_queda(rio.nivel)[k]
+    t = suave((falta - 2.0) / 6.0)
+    P = 1.0 + (P - 1.0) * t
+    forma = np.where((falta <= 3) & (np.abs(qs) < 0.92), 1.0, forma)
+    rug = rug * t
     dentro_canal = dd < w
+    leito = L - P * forma + 1.0 + rug
+    # o poço no pé de cada queda: redondo, de borda irregular, só para jusante da boca
+    no_poco = np.zeros(len(dd), bool)
+    for iq, cx, cz, raio, fundura, lp in _pocos(rio):
+        r = np.hypot(X - cx, Z - cz) / (raio * (1.0 + 0.18 * fbm(X, Z, sem + 5, 9, 2)))
+        m = (r < 1.0) & (k > iq) & (rio.nivel[k] == lp)
+        fundo = lp + 1.0 - (1.0 + (fundura - 1.0) * np.clip(1.0 - r * r, 0, 1))
+        leito = np.where(m, np.where(dentro_canal, np.minimum(leito, fundo), fundo), leito)
+        no_poco |= m
+    dentro_canal = dentro_canal | no_poco
     db = np.maximum(dd - w, 0.0)
+    # as margens variam: barranco alto do lado de fora da curva, prainha por dentro, e trechos quase rasos
+    if rio.natural > 0:
+        fora = np.clip(-lado * curva * 2.0, -1.0, 1.0)                              # + = lado de fora
+        bh = bh * np.clip(1.0 + 1.3 * fbm(X, Z, sem + 9, 34, 2) + 1.1 * fora, 0.1, 3.2)
+        decl = decl * np.clip(1.0 + 0.8 * fbm(X, Z, sem + 13, 52, 2) + 0.7 * fora, 0.35, 2.4)
+        bw = bw * np.clip(1.0 - 0.5 * fora, 0.6, 2.0)
+    # o vale não tem degrau: fora da borda que segura a água, ele segue o nível amaciado ao longo do rio, e a
+    # amostra de cada coluna é torcida por ruído (senão cada queda vira um muro reto atravessando a várzea)
+    macio = rio.nivel.astype(np.float64)
+    for janela in (24, 24):
+        macio = np.convolve(np.pad(macio, janela, mode="edge"), np.ones(2 * janela + 1) / (2 * janela + 1), "valid")
+    torto = np.clip(s[ok] + fbm(X, Z, sem + 29, 22, 3) * np.minimum(db, 18.0), 0, n - 1)
+    Lv = L + (np.interp(torto, np.arange(n), macio) - L) * suave((db - 1.0) / 5.0)
     # vale em calha: sobe devagar perto do rio e cada vez mais rápido, até encontrar o terreno sem vinco
     longe = np.maximum(db - bw, 0)
-    margem_h = L + 1.0 + bh * suave(db / bw) + longe * decl + longe * longe / 110.0
+    margem_h = Lv + 1.0 + bh * suave(db / bw) + longe * decl + longe * longe / 110.0
     peso = 1.0 - suave((db - 0.7 * VARZEA) / (0.3 * VARZEA))
-    corte = hv + (np.minimum(hv, margem_h) - hv) * peso
+    teto = max(float(rio.vale), 0.1)
+    baixa = (hv - np.minimum(hv, margem_h)) * peso
+    corte = hv - teto * np.tanh(baixa / teto)             # o relevo desenhado manda; a várzea só assenta
     # a margem nunca fica abaixo da água nos primeiros blocos (a água não vaza)
     # (no nível do mar o próprio mar segura a água: sem dique)
-    sem_agua = True if agua_antes is None else ~(agua_antes[ok] >= L)
-    corte = np.where((db < 3.0) & (L >= ctx.nivel_do_mar) & sem_agua, np.maximum(corte, L + 1.0), corte)
-    novo = np.where(dentro_canal, np.minimum(hv, leito), corte)
+    antes = cam.nivel[ok]
+    ja = np.isfinite(antes)                       # água de antes: o dono dela continua mandando
+    corte = np.where((db < 3.0) & (L >= ctx.nivel_do_mar), np.maximum(corte, L + 1.0), corte)
+    # dentro do canal o fundo é o desenhado: cava o que sobra e enche o que falta (nada de placa de água
+    # pendurada onde o chão despencava antes da boca)
+    novo = np.where(dentro_canal, leito, corte)
+    novo = np.where(ja, np.where(dentro_canal & (antes == L), np.minimum(hv, leito), hv), novo)
     h[ok] = novo
+    # as colunas molhadas deste rio
+    gy = np.ceil(novo - 0.5) - 1
+    molha = dentro_canal & ~ja & (gy < L) & (L >= ctx.nivel_do_mar - 1)
+    mj, mi = jj[molha], ii[molha]
+    cam.nivel[mj, mi] = L[molha]
+    cam.dono[mj, mi] = eu
+    cam.amostra[mj, mi] = k[molha]
+    rapido = (tipos == "corredeira") | (feic == "garganta") | (falta <= 6) | no_poco
+    cam.leito[mj, mi] = _mosaico(X[molha], Z[molha], sem + 17, (L - gy)[molha], rapido[molha], marg[molha])
     # a faixa da margem que segura esta água (rios de depois não podem baixá-la)
     faixa = (db < 3.0) & ~dentro_canal & (L >= ctx.nivel_do_mar)
     rio.margem_faixa = (jj[faixa], ii[faixa], L[faixa] + 1.0)
     return h
 
 
-def poligonos_rio(rio: Rio, passo: int = 3):
-    """Um polígono por patamar de nível: as bordas do canal (meio bloco para fora) entre a primeira e a última
-    amostra do patamar, mais uma amostra do seguinte quando a queda é pequena (a água emenda)."""
-    out = []
-    lv = rio.nivel
-    n = len(lv)
+def _gota(h, g: Grade, cam: Camadas, eu: int, cx, cz, rx, rz, ang, topo, nivel, semente, pedra):
+    """Uma pedra ou ilha dentro da água do rio `eu`: uma elipse irregular que sai da água e desce em degrau por
+    baixo dela. Só mexe em coluna molhada deste rio, no mesmo nível."""
+    r = max(rx, rz) * 1.5 + 2
+    sl = g.janela(cx - r, cz - r, cx + r, cz + r)
+    if sl is None:
+        return
+    X, Z = Grade(g.xs[sl[1]], g.zs[sl[0]]).malha()
+    ca, sa = np.cos(ang), np.sin(ang)
+    a = (X - cx) * ca + (Z - cz) * sa
+    b = -(X - cx) * sa + (Z - cz) * ca
+    e = np.hypot(a / rx, b / rz) * (1.0 + 0.28 * fbm(X, Z, semente, max(rz, 3.0), 2))
+    minha = (cam.dono[sl] == eu) & (cam.nivel[sl] == nivel)
+    fora = minha & (e < 1.0)
+    if not fora.any():
+        return
+    hs = h[sl].copy()
+    alto = nivel + 1.0 + (topo - nivel) * np.clip(1.0 - e * e, 0, 1)      # o bloco de cima >= o da água
+    hs[fora] = np.maximum(hs[fora], alto[fora])
+    pe = minha & (e >= 1.0) & (e < 1.35)                                  # o pé submerso
+    hs[pe] = np.maximum(hs[pe], np.minimum(nivel - 0.4, hs[pe] + 1.4))
+    h[sl] = hs
+    nv, dn, am, pd = (c[sl].copy() for c in (cam.nivel, cam.dono, cam.amostra, cam.pedras))
+    nv[fora], dn[fora], am[fora] = -np.inf, -1, -1
+    if pedra:
+        pd[fora] = True
+    cam.nivel[sl], cam.dono[sl], cam.amostra[sl], cam.pedras[sl] = nv, dn, am, pd
+
+
+def feicoes(h, g: Grade, rio: Rio, cam: Camadas, eu: int):
+    """O que quebra a canaleta: ilhas compridas nos rasos largos, pedras nas gargantas, nas corredeiras e no pé
+    das quedas, e uma pedra solta de vez em quando. Sempre sobra passagem para a água."""
+    if rio.natural <= 0:
+        return
+    n = len(rio.centro)
+    rng = np.random.default_rng((rio.semente + 91) & 0x7FFFFFFF)
+    tg = np.gradient(rio.centro, axis=0)
+    tg /= np.maximum(np.hypot(tg[:, 0], tg[:, 1]), 1e-9)[:, None]
     nrm = normais(rio.centro)
-    dentro = getattr(rio, "dentro", np.zeros(n, dtype=bool))
-    a = 0
-    k = 0
-    while a < n:
-        if dentro[a]:                  # o lago (ou o rio de antes) já tem a água aqui
-            a += 1
+
+    def livre(i, folga):
+        """Longe de queda (com folga) e fora de outra água."""
+        a, b = max(i - folga - 4, 0), min(i + folga + 5, n)
+        return not rio.dentro[a:b].any() and rio.nivel[a] == rio.nivel[b - 1]
+
+    def poe(i, desvio, rx, rz, alto, pedra):
+        meia = min(rio.meia_e[i], rio.meia_d[i])
+        c = rio.centro[i] + nrm[i] * desvio * meia
+        _gota(h, g, cam, eu, c[0], c[1], rx, rz, float(np.arctan2(tg[i, 1], tg[i, 0])), rio.nivel[i] + alto,
+              rio.nivel[i], int(rng.integers(1 << 30)), pedra)
+
+    ultima_ilha = -999
+    i = int(rng.integers(12, 40))
+    while i < n - 8:
+        meia = min(rio.meia_e[i], rio.meia_d[i])
+        f, tipo = rio.feicao[i], rio.tipo[i]
+        if f == "raso" and meia >= 4.0 and i - ultima_ilha > 80 and livre(i, int(meia * 1.8)):
+            poe(i, rng.uniform(-0.2, 0.2), meia * rng.uniform(1.3, 2.4), meia * rng.uniform(0.28, 0.42),
+                rng.uniform(1.0, 2.6), False)
+            ultima_ilha = i
+            i += int(meia * 4)
             continue
-        b = a
-        while b + 1 < n and lv[b + 1] == lv[a] and not dentro[b + 1]:
-            b += 1
-        fim = b + 1 if (b + 1 < n and lv[a] - lv[b + 1] <= 2 and not dentro[b + 1]) else b
-        idx = list(range(a, fim + 1, passo))
-        if idx[-1] != fim:
-            idx.append(fim)
-        r = rio.largura[idx] / 2.0 + 0.75
-        esq = rio.centro[idx] + nrm[idx] * r[:, None]
-        dir_ = rio.centro[idx] - nrm[idx] * r[:, None]
-        poli = np.vstack([esq, dir_[::-1]])
-        marg = rio.margem[a]
-        out.append((f"{rio.id}_{k:03d}", int(lv[a]), [(float(x), float(z)) for x, z in poli], MARGENS[marg][3]))
-        k += 1
-        a = b + 1
+        if (f == "garganta" or tipo == "corredeira") and meia >= 2.2 and livre(i, 5):
+            for _ in range(int(rng.integers(1, 4))):
+                j = int(np.clip(i + rng.integers(-5, 6), 0, n - 1))
+                raio = rng.uniform(0.8, max(0.9, min(meia * 0.34, 2.2)))
+                poe(j, rng.choice([-1, 1]) * rng.uniform(0.3, 0.85), raio * rng.uniform(1.0, 1.5), raio,
+                    rng.uniform(0.6, 2.0), True)
+            i += int(rng.integers(7, 18))
+            continue
+        if meia >= 3.0 and rng.random() < 0.35 and livre(i, 4):
+            raio = rng.uniform(0.9, max(1.0, min(meia * 0.3, 2.4)))
+            poe(i, rng.choice([-1, 1]) * rng.uniform(0.4, 0.9), raio * 1.3, raio, rng.uniform(0.7, 1.8), True)
+        i += int(rng.integers(14, 36))
+    for iq, cx, cz, raio, _, lp in _pocos(rio):               # matacões na borda do poço, fora do eixo da boca
+        eixo = float(np.arctan2(tg[iq, 1], tg[iq, 0]))
+        for _ in range(int(rng.integers(3, 7))):
+            ang = eixo + rng.choice([-1, 1]) * rng.uniform(0.7, 2.1)
+            r = rng.uniform(1.0, max(1.1, min(raio * 0.24, 2.6)))
+            _gota(h, g, cam, eu, cx + np.cos(ang) * raio * 0.85, cz + np.sin(ang) * raio * 0.85, r * 1.2, r, ang,
+                  lp + rng.uniform(0.8, 2.6), lp, int(rng.integers(1 << 30)), True)
+
+
+def _lacos(m: np.ndarray) -> list:
+    """Os contornos (fora e buracos) de uma máscara de colunas, pelos cantos dos blocos, sem pontos colineares."""
+    p = np.pad(m, 1)
+    saidas: dict = {}
+
+    def aresta(a, b):
+        saidas.setdefault(a, []).append(b)
+    jj, ii = np.nonzero(m)
+    for j, i in zip(jj.tolist(), ii.tolist()):
+        if not p[j, i + 1]:
+            aresta((i, j), (i + 1, j))
+        if not p[j + 1, i + 2]:
+            aresta((i + 1, j), (i + 1, j + 1))
+        if not p[j + 2, i + 1]:
+            aresta((i + 1, j + 1), (i, j + 1))
+        if not p[j + 1, i]:
+            aresta((i, j + 1), (i, j))
+    lacos = []
+    while saidas:
+        ini = next(iter(saidas))
+        cur, laco = ini, [ini]
+        while True:
+            lst = saidas[cur]
+            prox = lst.pop()
+            if not lst:
+                del saidas[cur]
+            if prox == ini:
+                break
+            laco.append(prox)
+            cur = prox
+        q = len(laco)
+        lacos.append([laco[a] for a in range(q)
+                      if not (laco[a - 1][0] == laco[a][0] == laco[(a + 1) % q][0]
+                              or laco[a - 1][1] == laco[a][1] == laco[(a + 1) % q][1])])
+    return lacos
+
+
+def _poligono(lacos, x0, z0) -> list:
+    """Os laços num polígono só: cada um ligado ao primeiro por uma ponte de ida e volta (não muda o par-ímpar)."""
+    def pt(c):
+        return (float(c[0] + x0), float(c[1] + z0))
+    base = pt(lacos[0][0])
+    out = [pt(c) for c in lacos[0]]
+    if len(lacos) > 1:
+        out.append(base)
+        for laco in lacos[1:]:
+            out += [pt(c) for c in laco] + [pt(laco[0]), base]
+    return out
+
+
+def poligonos(cam: Camadas, g: Grade, donos: list) -> list:
+    """A água para o pacote: um polígono por ladrilho, nível e leito, com o contorno exato das colunas."""
+    molhado = cam.dono >= 0
+    if not molhado.any():
+        return []
+    ox, oz = int(round(g.xs[0] - 0.5)), int(round(g.zs[0] - 0.5))
+    out = []
+    nz, nx = cam.dono.shape
+    for tz in range(0, nz, LADRILHO):
+        for tx in range(0, nx, LADRILHO):
+            sl = (slice(tz, tz + LADRILHO), slice(tx, tx + LADRILHO))
+            m = molhado[sl]
+            if not m.any():
+                continue
+            chave = np.full(m.shape, -1, np.int64)
+            chave[m] = (cam.nivel[sl][m].astype(np.int64) + 1000) * 64 + cam.leito[sl][m]
+            for c in np.unique(chave[m]).tolist():
+                nivel, bloco = c // 64 - 1000, c % 64
+                mc = chave == c
+                dono = int(np.bincount(cam.dono[sl][mc]).argmax())
+                out.append(Lake(id=f"{donos[dono]}_{len(out):05d}", level=int(nivel), depth=0,
+                                polygon=_poligono(_lacos(mc), tx + ox, tz + oz), bed=LEITOS[bloco]))
     return out
 
 
@@ -332,7 +657,8 @@ def _borda_lago(lago: dict, ctx: Contexto, X, Z):
     Z = np.asarray(Z, dtype=np.float64)
     e = polygon_edge_dist(X, Z, p)
     e = np.where(point_in_polygon(X, Z, p), e, -e)
-    return e + 14.0 * fbm(X, Z, s, 70, 3) + 4.0 * fbm(X, Z, s + 5, 20, 2)
+    r = float(lago.get("recorte", 1.0))          # lago pequeno na beira de um paredão: recorte baixo
+    return e + r * (14.0 * fbm(X, Z, s, 70, 3) + 4.0 * fbm(X, Z, s + 5, 20, 2))
 
 
 def cavar_lago(h, g: Grade, lago: dict, ctx: Contexto):
@@ -346,7 +672,8 @@ def cavar_lago(h, g: Grade, lago: dict, ctx: Contexto):
         return h
     sub = Grade(g.xs[sl[1]], g.zs[sl[0]])
     X, Z = sub.malha()
-    e = dist_poligono(sub, p, alcance) + 14.0 * fbm(X, Z, s, 70, 3) + 4.0 * fbm(X, Z, s + 5, 20, 2)
+    r = float(lago.get("recorte", 1.0))
+    e = dist_poligono(sub, p, alcance) + r * (14.0 * fbm(X, Z, s, 70, 3) + 4.0 * fbm(X, Z, s + 5, 20, 2))
     hw = h[sl]
     # fundo: plataforma rasa (1-2 blocos) na beira, o declive, e o fundo com relevo (covas e lombas); a
     # largura da plataforma varia em volta do lago
@@ -359,8 +686,12 @@ def cavar_lago(h, g: Grade, lago: dict, ctx: Contexto):
     beira = N + 1.0 + np.maximum(-e, 0) * 0.25
     peso = 1.0 - suave((-e - 6) / 24.0)
     fora = hw + (np.minimum(hw, beira) - hw) * peso
+    fora = np.maximum(fora, hw - BEIRA_MAX)
     fora = np.where(-e < 12, np.maximum(fora, N + 1.0), fora)
-    novo = np.where(e > 0, np.minimum(hw, fundo), fora)
+    # onde o chão já caiu muito abaixo do fundo (a face de um paredão) não há lago: nem água pendurada, nem
+    # pedra enchendo o vazio
+    vazio = hw < N - D - 6
+    novo = np.where(e > -1.0, np.where(vazio, hw, fundo), fora)
     for ilha in lago.get("ilhotas") or []:
         q = np.asarray(ilha, dtype=np.float64)
         ei = dist_poligono(sub, q, 40.0) + 6.0 * fbm(X, Z, s + 2, 22, 3)
@@ -376,43 +707,6 @@ def cavar_lago(h, g: Grade, lago: dict, ctx: Contexto):
         novo = np.where((t < 1) & (e <= 0), novo + (np.minimum(novo, rampa) - novo) * (1 - t * t), novo)
     h[sl] = novo
     return h
-
-
-def _anel(pts, ctx_fn, margem):
-    """Anda pela normal de cada ponto do contorno reamostrado até a beira de verdade (onde ctx_fn cruza 0) e
-    devolve o anel `margem` blocos para fora dela."""
-    p = reamostrar(np.vstack([pts, pts[:1]]), 3.0)[:-1]
-    c = p.mean(axis=0)
-    v = p - c
-    nrm = v / np.maximum(np.hypot(v[:, 0], v[:, 1]), 1e-9)[:, None]
-    ts = np.arange(-30.0, 30.01, 0.5)
-    PX = p[:, 0:1] + nrm[:, 0:1] * ts[None, :]
-    PZ = p[:, 1:2] + nrm[:, 1:2] * ts[None, :]
-    e = ctx_fn(PX, PZ)
-    # último t ainda dentro (e > 0); se nenhum, o próprio ponto
-    dentro_ = e > 0
-    idx = np.where(dentro_.any(axis=1), dentro_.shape[1] - 1 - np.argmax(dentro_[:, ::-1], axis=1), 60)
-    t = ts[idx] + margem
-    return [(float(x), float(z)) for x, z in p + nrm * t[:, None]]
-
-
-def poligono_lago(lago: dict, ctx: Contexto):
-    """A beira de verdade do lago, 1,5 bloco para fora (a água só entra onde o fundo ficou abaixo do nível), com
-    cada ilhota emendada como buraco (a ponte de ida e volta não muda a regra par-ímpar)."""
-    anel = _anel(np.asarray(lago["contorno"], dtype=np.float64), lambda X, Z: _borda_lago(lago, ctx, X, Z), 1.5)
-    out = list(anel)
-    s = ctx.semente(lago)
-    for ilha in lago.get("ilhotas") or []:
-        q = np.asarray(ilha, dtype=np.float64)
-
-        def ei(X, Z, q=q):
-            from osw.core.geom import point_in_polygon, polygon_edge_dist
-            qq = [tuple(x) for x in q]
-            e = polygon_edge_dist(X, Z, qq)
-            return np.where(point_in_polygon(X, Z, qq), e, -e) + 6.0 * fbm(X, Z, s + 2, 22, 3)
-        buraco = _anel(q, ei, -1.0)
-        out += [anel[0]] + buraco + [buraco[0], anel[0]]
-    return out
 
 
 def checar(agua: dict) -> list[str]:
@@ -435,18 +729,6 @@ def checar(agua: dict) -> list[str]:
         if c.get("rio") not in rios:
             erros.append(f"{c.get('id')}: cachoeira aponta para rio '{c.get('rio')}' que não existe")
     return erros
-
-
-def _pintar_nivel(nivel, g: Grade, lk: Lake):
-    from .campo import dentro
-    xs = [p[0] for p in lk.polygon]
-    zs = [p[1] for p in lk.polygon]
-    sl = g.janela(min(xs), min(zs), max(xs), max(zs))
-    if sl is None:
-        return
-    sub = Grade(g.xs[sl[1]], g.zs[sl[0]])
-    m = dentro(sub, lk.polygon)
-    nivel[sl] = np.where(m, np.maximum(nivel[sl], lk.level), nivel[sl])
 
 
 DIQUE_FOLGA = 1.2     # h = topo da água + isto: o bloco sólido de cima fica no nível da água (com folga do arredondamento)
@@ -472,33 +754,75 @@ def dique(h, nivel, nivel_do_mar: int, passadas: int = 3):
     return h
 
 
+FOZ_EMENDA = 30.0     # um traçado que para até aqui de outra água é emendado nela
+
+
+def emendar_foz(item: dict, g: Grade, cam) -> dict:
+    """Um rio desenhado à mão quase nunca acerta o ponto: se o último ponto está no seco e há água de antes por
+    perto, o traçado continua até uns blocos para dentro dela."""
+    x, z = item["pontos"][-1]
+    sl = g.janela(x - FOZ_EMENDA, z - FOZ_EMENDA, x + FOZ_EMENDA, z + FOZ_EMENDA)
+    if sl is None:
+        return item
+    X, Z = Grade(g.xs[sl[1]], g.zs[sl[0]]).malha()
+    d = np.where(cam.dono[sl] >= 0, np.hypot(X - x, Z - z), np.inf)
+    j, i = np.unravel_index(int(np.argmin(d)), d.shape)
+    perto = d[j, i]
+    if not 1.5 < perto <= FOZ_EMENDA:
+        return item
+    alem = (perto + 5.0) / perto
+    return {**item, "pontos": list(item["pontos"]) + [[float(x + (X[j, i] - x) * alem),
+                                                         float(z + (Z[j, i] - z) * alem)]]}
+
+
 def aplicar(h, g: Grade, agua: dict, ctx: Contexto):
-    """Cava lagos e rios em h (grade fina), nesta ordem, e devolve a água para o pacote e o mapa de nível
-    (o mesmo critério do MapWaterFeature: o maior nível dos polígonos que contêm a coluna). Cada rio enxerga a
-    água dos lagos e dos rios anteriores: a ordem do arquivo importa (o principal primeiro, depois os afluentes)."""
+    """Cava lagos e rios em h (grade fina), nesta ordem, e devolve a água para o pacote e a água por coluna.
+    Cada rio enxerga a água dos lagos e dos rios anteriores: a ordem do arquivo importa (o principal primeiro,
+    depois os afluentes)."""
     rios = []
-    itens = []
-    nivel = np.full(h.shape, -np.inf)
+    cam = Camadas.vazias(h.shape)
+    donos = []
     for lago in agua.get("lagos", []):
+        antes = h.copy()
         h = cavar_lago(h, g, lago, ctx)
-        lk = Lake(id=lago["id"], level=int(lago["nivel"]), depth=0, polygon=poligono_lago(lago, ctx),
-                  bed=lago.get("leito", "minecraft:sand"))
-        itens.append(lk)
-        _pintar_nivel(nivel, g, lk)
+        h = np.where(cam.dono >= 0, antes, h)      # um lago não escava por baixo da água de outro
+        _molhar_lago(h, g, lago, ctx, cam, len(donos))
+        donos.append(lago["id"])
     for item in agua.get("rios", []):
-        rio = montar_rio(item, ctx)
-        niveis(rio, h, g, ctx.nivel_do_mar, nivel)
-        h = cavar_rio(h, g, rio, ctx, list(rio.quedas), nivel)
+        rio = montar_rio(emendar_foz(item, g, cam), ctx)
+        niveis(rio, h, g, ctx.nivel_do_mar, cam.nivel)
+        h = cavar_rio(h, g, rio, ctx, cam, len(donos))
+        feicoes(h, g, rio, cam, len(donos))
+        donos.append(rio.id)
         rios.append(rio)
-        for lid, lv, poli, bed in poligonos_rio(rio):
-            lk = Lake(id=lid, level=lv, depth=0, polygon=poli, bed=bed)
-            itens.append(lk)
-            _pintar_nivel(nivel, g, lk)
     # as margens de cada rio voltam a segurar a água onde um rio de depois as baixou (fora de qualquer água)
     for rio in rios:
         jj, ii, piso = getattr(rio, "margem_faixa", ((), (), ()))
         if len(piso):
-            seco = ~np.isfinite(nivel[jj, ii])
+            seco = ~np.isfinite(cam.nivel[jj, ii])
             h[jj[seco], ii[seco]] = np.maximum(h[jj[seco], ii[seco]], piso[seco])
-    h = dique(h, nivel, ctx.nivel_do_mar)
-    return Agua(rios=rios, lagos=list(agua.get("lagos", [])), itens=itens, nivel=nivel), h
+    h = dique(h, cam.nivel, ctx.nivel_do_mar)
+    return Agua(rios=rios, lagos=list(agua.get("lagos", [])), itens=poligonos(cam, g, donos), nivel=cam.nivel,
+                dono=cam.dono, amostra=cam.amostra, leito=cam.leito, pedras=cam.pedras, donos=donos), h
+
+
+def _molhar_lago(h, g: Grade, lago: dict, ctx: Contexto, cam: Camadas, eu: int):
+    """As colunas molhadas do lago: até 1,5 bloco para fora da beira de verdade, com o fundo abaixo do nível."""
+    p = np.asarray(lago["contorno"], dtype=np.float64)
+    sl = g.janela(p[:, 0].min() - 40, p[:, 1].min() - 40, p[:, 0].max() + 40, p[:, 1].max() + 40)
+    if sl is None:
+        return
+    X, Z = Grade(g.xs[sl[1]], g.zs[sl[0]]).malha()
+    N = int(lago["nivel"])
+    e = _borda_lago(lago, ctx, X, Z)
+    gy = np.ceil(h[sl] - 0.5) - 1
+    nv, dn, lt = (c[sl].copy() for c in (cam.nivel, cam.dono, cam.leito))
+    m = (e > -1.0) & (gy < N) & (gy >= N - float(lago.get("profundidade", 5)) - 9) & ~np.isfinite(nv)
+    nv[m], dn[m] = N, eu
+    cama = lago.get("leito")
+    if cama:
+        lt[m] = LEITOS.index(cama) if cama in LEITOS else 0
+    else:
+        marg = np.full(int(m.sum()), lago.get("margem", "grama"))
+        lt[m] = _mosaico(X[m], Z[m], ctx.semente(lago) + 23, (N - gy)[m], np.zeros(int(m.sum()), bool), marg)
+    cam.nivel[sl], cam.dono[sl], cam.leito[sl] = nv, dn, lt

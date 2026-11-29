@@ -80,22 +80,36 @@ Exemplos na Campina: `neve_dos_picos` + `rocha_dos_picos`, `cinza_do_vulcao`, `n
 
 ## 3. As regras da água
 
-Conferidas por `mesa/terreno/regras_agua.py` (os testes e o `mesa relevo agua` usam as mesmas funções).
+Conferidas por `mesa/terreno/regras_agua.py` (os testes e o `mesa relevo agua` usam as mesmas funções). A prévia
+**desenha a água de verdade** (lagos, rios, pedras e a lâmina das quedas) quando o recorte está dentro da vitrine.
 
-1. **O jogo limita o chão a nível+1 dentro de qualquer contorno de água.** Lago ou rio que passa por cima de um
-   morro corta o morro. Poço na boca de uma câmara fica **fora** do teto dela.
-2. **A água segue o chão em patamares** (estirões de nível constante, degraus de até 3 blocos de corte, e quedas onde
-   o chão despenca). Córrego descendo uma encosta de 100+ blocos vira **escada** de quedinhas. Cachoeira épica =
-   **lagoa na beira do paredão + salto**: a lagoa encosta na borda, transborda, e o rio de 2 a 3 pontos vai da lagoa
-   ao poço de baixo. O teste "degraus demais" pega a escada (rio curto pode ter até 3 níveis: nascente, poço no meio
-   da queda, pé).
-3. **Saliência de até 3 blocos no meio de um despenhadeiro de 30+ blocos vira parte da queda** (senão ficaria uma
-   poça pendurada na parede).
-4. **Rio que sai de lago começa no nível do lago**; rio que chega num lago mais alto sobe até ele (até 80 blocos
-   antes, senão aviso). **Afluente chega no nível do principal.** A ordem em `rios.yaml` importa: o principal primeiro.
-5. **Leito abaixo da água, margem acima** dentro de cada patamar (a beira de uma queda não conta).
-6. **Cada lago tem um nível só** (o do contorno, ou um abaixo na beira).
-7. **Água quase nunca encosta em chão seco mais baixo** (até 60 colunas na vitrine inteira: as emendas de corredeira).
+**Como a água é feita** (reescrita em 2026-11-29): cada coluna tem um nível, um dono e um leito, e os polígonos do
+jogo são o contorno exato dessas colunas. O que a prévia mostra é o que o jogo enche.
+
+1. **O jogo limita o chão a nível+1 dentro de qualquer contorno de água.** Poço na boca de uma câmara fica **fora**
+   do teto dela.
+2. **Queda tem a frente aberta** (`bocas`): antes da queda o fundo sobe até 1 bloco de água (a soleira), e à frente
+   há ar. É a conta que faz o `MapWaterFeature` mandar a água correr.
+3. **Nada de escada** (`escada`): patamar com menos de 24 blocos não existe; os degraus se juntam numa queda só,
+   com um poço redondo no pé. Cachoeira épica continua sendo **lagoa na beira + salto**.
+4. **Encontro na mesma altura** (`encontros`): o rio chega noutra água num trecho plano, já no nível dela. Água
+   encostada em água de outro nível só vale numa queda. Se acusar, mude o ponto de encontro para um trecho plano
+   de quem recebe.
+5. **Todo rio acaba em água** (`fozes`): lago, rio ou mar. O traço que para a até 30 blocos de outra água é
+   emendado sozinho. Rio de marca do usuário pode acabar no seco.
+6. **A água assenta no relevo, não o esculpe.** Fora do canal, a várzea de um rio rebaixa no máximo `vale` blocos
+   (padrão 12; **salto: `vale: 1`**) e a beira de um lago, 7. Sem esse teto, a várzea de um salto comia 150 blocos
+   de paredão.
+7. **Nada de água pendurada** (`placas`): lago pequeno na beira de um paredão usa `recorte: 0.15` (o contorno
+   quase não é recortado) e fica **inteiro em cima da rocha firme** (confira as alturas antes de desenhar). A
+   borda de verdade pode ir até 18 blocos além do contorno quando `recorte` é 1.
+8. **Leito e margem** (`leito_e_margem`) e **cada lago com um nível só** (`lagos_um_nivel`). A ordem em
+   `rios.yaml` importa: o principal primeiro.
+
+**O que dá caráter a um rio** (automático com `variacao` > 0, o padrão): a cada 3 a 5 larguras vem um poço fundo e
+largo, um raso largo (com ilha comprida) ou uma garganta (com pedras). As duas margens têm recortes diferentes, o
+barranco sobe do lado de fora da curva e vira prainha por dentro, e o leito é um mosaico (areia, cascalho, argila,
+pedra, lama). `variacao: 0` é o canal liso, usado nos saltos.
 
 ## 4. O que a prova ensinou (para não repetir)
 

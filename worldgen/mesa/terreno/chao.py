@@ -455,6 +455,10 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
                 cand = np.nonzero(onde)
                 onde[cand] = np.hypot(X[cand] - px, Z[cand] - pz) + 3.0 * fbm(X[cand], Z[cand], s, 8.0, 2) < 16
                 _aplicar_tipo(c, onde, tipos["areia"], "areia", Xw, Zw, s)
+    # pedras de rio (agua.py): saem da água como rocha, não como calombo de grama
+    pedras = getattr(t.agua, "pedras", None)
+    if pedras is not None and "pedra_de_margem" in tipos:
+        _aplicar_tipo(c, pedras & ~molhado, tipos["pedra_de_margem"], "pedra_de_margem", Xw, Zw, sem + 960)
     if reserva is not None:
         c.sem_arvore, sem_planta = reserva
         c.planta[sem_planta] = 0

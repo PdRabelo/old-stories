@@ -99,8 +99,11 @@ Para iterar, mude o `proposta.yaml` e rode `propor` de novo (troca os pincéis e
 - **degrau seco** onde devia haver transição; **transição morna** (rampa longa e sem graça) onde devia haver escarpa;
 - planalto alto com degrau sozinho no meio (faltou `patamar: false`?); `serra` levantando o que está em volta (faltou
   `dentro`?); `topo` que não desceu (só sobe);
-- **água**: córrego em escada descendo encosta (cachoeira épica = lagoa na beira + salto); lago por cima de morro
-  (corta o morro); poço debaixo de teto de câmara;
+- **água** (olhe a prévia, que desenha a água, e rode `mesa relevo agua`): queda tapada, encontro em alturas
+  diferentes, escada de pocinhas, foz solta, água pendurada numa face (seção 3 do `MESA_PINCEIS.md`); poço debaixo
+  de teto de câmara; **a água não pode desmanchar o relevo** (salto com `vale: 1`; lagoa de beira com `recorte: 0.15`
+  e inteira sobre rocha firme); **rio com cara de canaleta** (confira poços, estreitos, ilhas e pedras; não zere
+  `variacao` nem `meandro` fora de um salto);
 - **junção**: nível alto encostado em nível baixo sem degrau intermediário (use `patamar` ligado, ombros de
   altura média, `largura_borda` 6); **vãos** entre pincéis vizinhos (o `recorte` puxa as duas bordas para dentro:
   sobreponha os contornos e confira a grade de alturas, não só a imagem);
@@ -140,7 +143,8 @@ foi aceito se desfaz à mão: os substituídos estão comentados no fim do `rele
 
 ## Limites que você deve dizer ao usuário
 
-- A prévia mostra a forma do chão e a pele aproximada: **sem água nem árvores**. O jogo é o teste final.
+- A prévia mostra a forma do chão, a pele aproximada e a água: **sem árvores nem obras**. A queda aparece como
+  lâmina reta; no jogo a água escorre pela física do Minecraft. O jogo é o teste final.
 - Pedra no ar (arco, beiral, cogumelo, ponte de pedra) ainda não existe (R2): proponha como gancho para depois,
   não finja com mapa de altura.
 - O teto das câmaras é liso.

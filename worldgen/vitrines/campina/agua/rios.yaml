@@ -40,7 +40,7 @@ itens:
 
   # Sangradouro: a saída do lago do oeste até o rio principal, logo acima do vau.
   - id: sangradouro
-    pontos: [[575, 1235], [640, 1360], [700, 1480], [752, 1592]]
+    pontos: [[575, 1235], [640, 1360], [700, 1480], [748, 1566], [770, 1590]]
     meandro: 9
     trechos:
       - {de: 0, largura: 8, profundidade: 2}
@@ -74,17 +74,20 @@ itens:
   # Prova de conceito do /relevo (2026-11-28): três saltos. Cada um sai de uma lagoa de degelo na beira do
   # paredão e cai de uma vez (~140 blocos) na frente da gaveta, no poço.
   - id: salto_oeste
-    pontos: [[800, 234], [806, 252], [810, 272]]
+    vale: 1
+    pontos: [[800, 222], [806, 246], [810, 272]]
     meandro: 0
     trechos: [{de: 0, largura: 5, profundidade: 1.5}]
     margens: {padrao: pedra}
   - id: salto_central
-    pontos: [[866, 232], [866, 252], [866, 272]]
+    vale: 1
+    pontos: [[866, 219], [866, 245], [866, 272]]
     meandro: 0
     trechos: [{de: 0, largura: 7, profundidade: 1.5}]
     margens: {padrao: pedra}
   - id: salto_leste
-    pontos: [[928, 238], [924, 255], [918, 272]]
+    vale: 1
+    pontos: [[928, 225], [924, 248], [918, 272]]
     meandro: 0
     trechos: [{de: 0, largura: 5, profundidade: 1.5}]
     margens: {padrao: pedra}
@@ -92,6 +95,7 @@ itens:
   # O vale_encantado (/relevo, 2026-11-28): o salto do marco (da lagoa no alto do morro ao poço da fenda) e o rio do
   # vale, que cai no degrau da fenda e na boca dela e corre manso até o afluente_norte (chega no nível dele).
   - id: salto_do_marco
+    vale: 1
     pontos: [[462, 599], [480, 600], [497, 599]]
     meandro: 0
     trechos: [{de: 0, largura: 5, profundidade: 1.5}]

@@ -151,6 +151,24 @@ def _rot_elemento(P, rot):
     return Q + o
 
 
+def _pose_giro(mov, follow):
+    """(matriz, deslocamento) de uma parte de giro a pedal na pose de repouso; a mesma conta de
+    art/forge/block/motion.py (linkage e spin_matrix), com as medidas em px do bloco."""
+    _, ay, az = mov["axle"]
+    _, hy, hz = mov["hinge"]
+    giro = math.radians(mov["rest"])
+    cy, cz = ay + mov["crank"] * math.cos(giro), az - mov["crank"] * math.sin(giro)
+    vy, vz, d = cy - hy, cz - hz, mov["reach"]
+    k = (vy * vy + vz * vz + d * d - mov["rod"] ** 2) / (2 * d)
+    fi = math.asin(k / math.hypot(vy, vz)) - math.atan2(-vz, vy)
+    by, bz = hy + d * math.sin(fi), hz - d * math.cos(fi)
+    psi = math.atan2(-(cz - bz), cy - by)
+    de, para, ang = {"wheel": ((ay, az), (ay, az), -giro), "pedal": ((hy, hz), (hy, hz), fi),
+                     "rod": ((ay - mov["rod"], az), (by, bz), -psi)}[follow]
+    M = _rx(ang)
+    return M, np.array([0.0, *para]) - M @ np.array([0.0, *de])
+
+
 def _dir_de(v) -> str:
     v = np.round(v).astype(int)
     return NOME_DIR.get(tuple(int(c) for c in v), "up")
@@ -330,6 +348,11 @@ class Montador:
         _, x, y, _, _ = info["partes"][0][0]
         for parte in mov["parts"]:
             m = self.rec.modelo(parte["model"])
+            if mov.get("type") == "spin":                  # giro a pedal: a pose entra depois do giro do elemento
+                pose = _pose_giro(mov, parte["follow"])
+                els = [{**el, "pose": pose} for el in m.get("elements", [])]
+                self._modelo(pos, s, {**m, "elements": els}, x, y, False, info)
+                continue
             giro = {"origin": mov["pivot"], "axis": "x", "angle": -mov["rest"] * parte["frac"]}
             els = [{**el, "rotation": giro} for el in m.get("elements", [])]   # as partes vêm sem rotação própria
             self._modelo(pos, s, {**m, "elements": els}, x, y, False, info)
@@ -364,6 +387,8 @@ class Montador:
                     continue
                 tex = self.rec.textura(nome_tex)
                 P = _rot_elemento(_cantos(f, t, face), el.get("rotation"))
+                if "pose" in el:                           # parte móvel: (matriz 3x3, deslocamento) em px
+                    P = P @ el["pose"][0].T + el["pose"][1]
                 P = (P - 8) @ R.T + 8
                 n = np.cross(P[3] - P[0], P[1] - P[0])
                 nn = np.linalg.norm(n)

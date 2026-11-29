@@ -249,6 +249,13 @@ se sobrepõem precisam de larguras diferentes (`inflate` negativo crescente), se
   reabrir, dá um sopro curto (força = quanto estava aberta). Durante o sopro o clique não faz nada.
 - O olho da mesa desenha as partes na pose de repouso (`Recursos.movimento`).
 
+**Giro a pedal** (`motion.type = "spin"`; caso: `grindstone_wheel`): roda no eixo X com manivela, biela e pedal
+(mecanismo de quatro barras). Cada clique soma velocidade; a roda perde força (`drag`, `friction`) e para. As partes
+são `follow="wheel" | "rod" | "pedal"`, e cada uma tem uma pose de desenho própria (docstring de `motion.py`). O
+build recusa mecanismo que não fecha em algum ângulo; a biela fica fora do QA de apoio. No jogo: `SpinShapeBlock` +
+`SpinPieceRenderer`. O olho da mesa desenha o ângulo `rest`. Disco redondo sem Java: 8 barras no mesmo eixo, giradas
+de 22,5 em 22,5 graus, cada uma com `inflate` 1/64 menor.
+
 ## Pontos de coleta (`node`)
 
 Minério, cristal e erva não se quebram: são pontos de coleta (FORJA_ITENS_V3, seção 6). Só o que aponta para fora da

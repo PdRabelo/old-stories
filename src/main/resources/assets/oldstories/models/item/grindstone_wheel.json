@@ -1,0 +1,66 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "oldstories:block/piece/grindstone_wheel_floor"
+  },
+  "children": {
+    "body": {
+      "parent": "oldstories:block/piece/grindstone_wheel_floor"
+    },
+    "wheel": {
+      "parent": "oldstories:block/piece/grindstone_wheel_part_wheel",
+      "transform": {
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotation": {
+          "x": -55.0
+        },
+        "translation": [
+          0.0,
+          -0.169713,
+          0.673985
+        ]
+      }
+    },
+    "rod": {
+      "parent": "oldstories:block/piece/grindstone_wheel_part_rod",
+      "transform": {
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotation": {
+          "x": -14.5336
+        },
+        "translation": [
+          0.0,
+          -0.053701,
+          0.080362
+        ]
+      }
+    },
+    "pedal": {
+      "parent": "oldstories:block/piece/grindstone_wheel_part_pedal",
+      "transform": {
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "rotation": {
+          "x": 24.4559
+        },
+        "translation": [
+          0.0,
+          0.356316,
+          0.043358
+        ]
+      }
+    }
+  }
+}

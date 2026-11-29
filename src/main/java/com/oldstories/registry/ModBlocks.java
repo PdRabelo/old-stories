@@ -32,6 +32,8 @@ import com.oldstories.block.PillarBlock;
 import com.oldstories.block.PlantBlock;
 import com.oldstories.block.QuenchBarrelBlock;
 import com.oldstories.block.ShapeBlock;
+import com.oldstories.block.SpinMotion;
+import com.oldstories.block.SpinShapeBlock;
 import com.oldstories.block.VeinRockBlock;
 import com.oldstories.block.VerticalSlabBlock;
 import com.oldstories.harvest.NodeShapes;
@@ -273,6 +275,10 @@ public final class ModBlocks {
                 }
                 boolean seat = definition.has("seat") && definition.get("seat").getAsBoolean();
                 double seatHeight = definition.has("seat_height") ? definition.get("seat_height").getAsDouble() : 0.45;
+                if (definition.has("motion") && SpinMotion.isSpin(definition.getAsJsonObject("motion"))) {
+                    SpinMotion spin = SpinMotion.read(definition.getAsJsonObject("motion"));      // o rebolo
+                    yield BLOCKS.register(id, () -> new SpinShapeBlock(frozen, shapes, collision, faces, spin));
+                }
                 if (definition.has("motion")) {                      // partes móveis (o fole)
                     PieceMotion motion = PieceMotion.read(definition.getAsJsonObject("motion"));
                     yield BLOCKS.register(id,

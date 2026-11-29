@@ -165,3 +165,7 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   passar do aro, senão some. A cratera só lê de cima: de frente, a 6 blocos, o que diz o estado é cor e labareda.
 - **Marcador em prévia:** objeto de mentira numa vista (a peça no ninho) precisa ter cara do que representa; um
   bloco branco liso o usuário leu como defeito.
+- **Peça que gira (`grindstone_wheel`, aprovada na 1ª forma):** entre duas pernas, a calha de água sumia embaixo da
+  pedra; o que se vê é o trecho que avança para a frente. Disco liso esconde o giro: ponha uma marca fora de simetria
+  (veio, lasca). Julgue movimento num GIF, não só nos quadros do cartão. Para a prévia contra o vanilla, o modelo
+  vanilla tem várias texturas: junte numa folha só e refaça o uv antes de pôr na `Scene`.

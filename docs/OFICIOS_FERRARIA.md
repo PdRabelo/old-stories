@@ -547,3 +547,7 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
 - 2026-11-28: **O3, barril de têmpera aprovado e instalado, Java sem compilar (`QuenchBarrelBlock`); aguarda o teste
   no jogo.** Decorativo, com os quatro meios por `/setblock` (`medium`). Roteiro de teste e a lista do que volta na
   O4 e na O5: `art/forge/fichas/item_quench_barrel.md`.
+- 2026-11-28: **O3, rebolo de pedal (`grindstone_wheel`) aprovado e instalado, Java sem compilar (giro a pedal:
+  `SpinShapeBlock`); aguarda o teste no jogo.** Decorativo: clique pedala. Amolar (seção 8.5), faíscas e moer drusa
+  são da O5. Roteiro de teste e a lista do que volta: `art/forge/fichas/item_grindstone_wheel.md`. Faltam na O3: a
+  bancada de montagem, a lingoteira, os opcionais (suporte de ferramentas, carvoeira) e refazer a espada curta.

@@ -3,6 +3,8 @@ package com.oldstories.registry;
 import com.oldstories.OldStories;
 import com.oldstories.block.AnimatedPieceBlockEntity;
 import com.oldstories.block.AnimatedShapeBlock;
+import com.oldstories.block.SpinPieceBlockEntity;
+import com.oldstories.block.SpinShapeBlock;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +28,15 @@ public final class ModAnimatedPieces {
                     .of(AnimatedPieceBlockEntity::new, ModBlocks.all().stream()
                             .map(holder -> (Block) holder.get())
                             .filter(block -> block instanceof AnimatedShapeBlock)
+                            .toArray(Block[]::new))
+                    .build(null));
+
+    /** O das peças de giro a pedal ({@link SpinShapeBlock}). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SpinPieceBlockEntity>> SPIN_ENTITY =
+            BLOCK_ENTITIES.register("spin_piece", () -> BlockEntityType.Builder
+                    .of(SpinPieceBlockEntity::new, ModBlocks.all().stream()
+                            .map(holder -> (Block) holder.get())
+                            .filter(block -> block instanceof SpinShapeBlock)
                             .toArray(Block[]::new))
                     .build(null));
 }

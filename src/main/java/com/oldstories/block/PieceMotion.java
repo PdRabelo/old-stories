@@ -45,21 +45,25 @@ public record PieceMotion(float pivotX, float pivotY, float pivotZ, float min, f
             }
             parts.add(new Part(model, part.get("frac").getAsFloat()));
         }
-        Sound sound = null;
-        if (json.has("sound")) {
-            JsonObject s = json.getAsJsonObject("sound");
-            ResourceLocation id = ResourceLocation.tryParse(s.get("id").getAsString());
-            if (id == null) {
-                OldStories.LOGGER.error("motion: som inválido {}", s.get("id"));
-            } else {
-                sound = new Sound(SoundEvent.createVariableRangeEvent(id), s.get("volume").getAsFloat(),
-                        s.get("pitch").getAsFloat());
-            }
-        }
         return new PieceMotion(pivot.get(0).getAsFloat(), pivot.get(1).getAsFloat(), pivot.get(2).getAsFloat(),
                 json.get("min").getAsFloat(), json.get("max").getAsFloat(),
                 Math.max(1, json.get("blow_ticks").getAsInt()), Math.max(1, json.get("open_ticks").getAsInt()),
-                sound, List.copyOf(parts));
+                readSound(json), List.copyOf(parts));
+    }
+
+    /** O campo opcional {@code sound} de um {@code motion}. */
+    static Sound readSound(JsonObject json) {
+        if (!json.has("sound")) {
+            return null;
+        }
+        JsonObject s = json.getAsJsonObject("sound");
+        ResourceLocation id = ResourceLocation.tryParse(s.get("id").getAsString());
+        if (id == null) {
+            OldStories.LOGGER.error("motion: som inválido {}", s.get("id"));
+            return null;
+        }
+        return new Sound(SoundEvent.createVariableRangeEvent(id), s.get("volume").getAsFloat(),
+                s.get("pitch").getAsFloat());
     }
 
     /** Quanto dura o sopro de força {@code strength}: sopro curto fecha mais depressa. */

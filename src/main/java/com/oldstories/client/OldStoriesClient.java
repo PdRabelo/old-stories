@@ -124,6 +124,7 @@ public class OldStoriesClient {
         modEventBus.addListener(OldStoriesClient::registerNamedRenderTypes);
         modEventBus.addListener(CtmModel::register);           // modelo oldstories:ctm (textura conectada da forja)
         modEventBus.addListener(com.oldstories.client.render.AnimatedPieceRenderer::registerModels);
+        modEventBus.addListener(com.oldstories.client.render.SpinPieceRenderer::registerModels);
         modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> StatusTintLayer.register(e));   // lama nas pernas
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onLoggingOut);
@@ -188,6 +189,8 @@ public class OldStoriesClient {
         event.registerEntityRenderer(ModEntities.SPELL_ZONE.get(), NoopRenderer::new);   // visual: FxClient
         event.registerBlockEntityRenderer(com.oldstories.registry.ModAnimatedPieces.BLOCK_ENTITY.get(),
                 com.oldstories.client.render.AnimatedPieceRenderer::new);                 // partes móveis (fole)
+        event.registerBlockEntityRenderer(com.oldstories.registry.ModAnimatedPieces.SPIN_ENTITY.get(),
+                com.oldstories.client.render.SpinPieceRenderer::new);                     // giro a pedal (rebolo)
         event.registerBlockEntityRenderer(com.oldstories.registry.ModAnvils.BLOCK_ENTITY.get(),
                 com.oldstories.client.render.AnvilRenderer::new);                         // a peça na bigorna
     }

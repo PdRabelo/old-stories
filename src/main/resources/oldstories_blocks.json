@@ -2016,6 +2016,73 @@
       }
     },
     {
+      "id": "grindstone_wheel",
+      "kind": "shape",
+      "sound": "wood",
+      "collision": true,
+      "shapes": {
+        "floor": [
+          [
+            [
+              2,
+              0,
+              0,
+              16,
+              15,
+              15
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "motion": {
+        "type": "spin",
+        "axle": [
+          8.0,
+          9.0,
+          8.0
+        ],
+        "hinge": [
+          8.0,
+          1.25,
+          13.5
+        ],
+        "crank": 1.5,
+        "reach": 5.6,
+        "rod": 6.5,
+        "rest": 55.0,
+        "kick": 9.0,
+        "max_speed": 24.0,
+        "drag": 0.97,
+        "friction": 0.08,
+        "stop": 0.4,
+        "sound": {
+          "id": "minecraft:block.grindstone.use",
+          "volume": 0.35,
+          "pitch": 1.2
+        },
+        "parts": [
+          {
+            "model": "oldstories:block/piece/grindstone_wheel_part_wheel",
+            "follow": "wheel"
+          },
+          {
+            "model": "oldstories:block/piece/grindstone_wheel_part_rod",
+            "follow": "rod"
+          },
+          {
+            "model": "oldstories:block/piece/grindstone_wheel_part_pedal",
+            "follow": "pedal"
+          }
+        ]
+      }
+    },
+    {
       "id": "half_timber",
       "kind": "ctm",
       "sound": "wood"

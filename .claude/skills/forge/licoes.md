@@ -123,3 +123,19 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
 - **Reaproveitar animação com outros tempos:** troque as constantes de tempo do módulo só durante a chamada (`try/finally`); as chaves absolutas da animação original têm que caber no novo comprimento.
 - **Avisos de "afunda no chão" em voador são esperados** (os pés ficam pendurados, o corpo paira); a grande tem os mesmos.
 
+## Vigia do Sepulcro: olho flutuante com fases (crypt_watcher, 2026-11-29)
+- **Penduricalho de voador que anda de lado e de ré não se anima na marcha.** Arrasto gravado em "walk" aponta para o lado
+  errado quando o mob recua. Use `model.dangle` (física no cliente pelo movimento real) com ossos que nenhuma animação
+  toca (`*_d1`, `*_dyn`, `lean`); a animação só balança por cima.
+- **Três donos de osso.** Pose de fase, física e animação do corpo não podem dividir osso: crie um osso pai para cada um
+  (`squint_top` > `lid_top`; `chain_1_mount` > `chain_1_d1` > `chain_1_1`).
+- **A prévia da forja mostra uma animação por vez.** Com controlador de fase, renderize a soma (pose da fase por cima da
+  do corpo) antes de julgar.
+- **Peça que fica parada não vai no osso que fecha.** O cenho preso à pálpebra girava junto e abria um buraco escuro.
+- **Pupila que dilata muito vira buraco preto** quando a pálpebra está meio fechada: teto de ~1,5×.
+- **Corrente:** argolas em carta (alpha oval), planos alternados, passo 1,75 px com argola de 3 px e um pino fino em cada
+  junção. Com passo maior, de um dos lados ela vira pontos soltos.
+- **Olho grande:** esclera quase preta, íris escura por fora e anel claro só junto da pupila em fenda, cenho caído sobre o
+  topo da íris. Pupila redonda grande com íris pastel ficou fofo.
+- **Pose de apontar** (haste, braço): resolva a raiz por busca numérica com `FK` e nivele o olho invertendo a rotação dos
+  pais (`aim_pose`, `_eye_level`), em vez de chutar ângulos.

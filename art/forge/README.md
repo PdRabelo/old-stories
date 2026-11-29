@@ -152,6 +152,15 @@ impacto, virado para onde o mob olha. É por ele que o chão levanta: camada `gr
 efeitos (`art/forge/fx/skills/gargoyle_slam.py`), que desenha o modelo de verdade de cada bloco. O antigo `shockwave` (blocos falsos
 do servidor, `Tremors.startRing`) foi apagado em 2026-11-27: a grama saía com outra cor e outro giro que o chão em volta. Não recriar.
 
+### Raios, fases e balanço (2026-11-29, `crypt_watcher`)
+- Golpe de longe: `attacks[].rays` (`aim_tick`, `lock_tick`, `tick`, `origin` [direita, cima, frente] em blocos, cor, efeitos; ver
+  `mob/MobRay.java`) e `attacks[].beam` (feixe que gira atrás do alvo; `mob/MobBeam.java`). `hits` fica opcional. A origem sai da própria
+  animação por `FK` (ver `_front_of`). `recharge_ticks` dá recarga própria a um golpe.
+- Voadora que atira: `flight.combat.ranged` (`min_distance`, `max_distance`, `strafe_ticks`) troca o `FlyerCombatGoal` pelo `GazerCombatGoal`.
+- Segunda fase: `model.phases` (`mob/MobPhases.java`) e as animações de nome fixo `phase1`, `phase_break`, `phase2`, tocadas por um segundo
+  controlador por cima do corpo. A troca de textura usa uma variante (`m.tex_variants`), que NÃO entra em `texture_variants`.
+- Balanço pelo movimento real: `model.dangle` (`mob/MobDangle.java`, `client/render/DanglePhysics.java`), em ossos sem animação.
+
 ### Pele de estátua: `m.stone_skin`
 Função `img -> img` (ex.: `petrify` em `mobs/tower_gargoyle.py`): o build grava `<id>_stone.png` e o `--install` copia. No jogo
 (`StoneSkinLayer`) a pedra cobre o mob dormente e some durante o despertar (segura os primeiros 30% do `wake_ticks`, o grito), voltando no

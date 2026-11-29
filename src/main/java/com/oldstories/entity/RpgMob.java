@@ -163,6 +163,11 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
+    /** Troca a textura em jogo (a segunda fase de um mob). */
+    protected void setTexture(String texture) {
+        entityData.set(DATA_TEXTURE, texture);
+    }
+
     /** Sorteia a textura entre a do JSON e as "texture_variants" do modelo (cada mob nasce com a sua). */
     private ResourceLocation pickTexture(MobDefinition definition) {
         List<ResourceLocation> variants = definition.model().map(MobDefinition.Model::textureVariants).orElse(List.of());

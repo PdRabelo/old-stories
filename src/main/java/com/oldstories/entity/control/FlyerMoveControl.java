@@ -103,7 +103,7 @@ public class FlyerMoveControl extends MoveControl {
         mob.setDeltaMovement(next);
 
         // Armando um golpe, o corpo fica virado para o alvo (GeoRpgMob.faceTarget), não para onde voa.
-        if (!flyer.isAttacking() && next.horizontalDistanceSqr() > TURN_MIN_SPEED_SQR) {
+        if (!flyer.isAttacking() && !flyer.isFacingLocked() && next.horizontalDistanceSqr() > TURN_MIN_SPEED_SQR) {
             float yaw = (float) (Mth.atan2(next.z, next.x) * Mth.RAD_TO_DEG) - 90F;
             mob.setYRot(rotlerp(mob.getYRot(), yaw, turnRate));
         }

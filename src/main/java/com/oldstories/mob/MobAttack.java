@@ -39,7 +39,10 @@ public record MobAttack(
         List<Lunge> lunges,
         Optional<SoundSpec> sound,
         boolean track,
-        Optional<String> followUp) {
+        Optional<String> followUp,
+        List<MobRay> rays,
+        Optional<MobBeam> beam,
+        int rechargeTicks) {
 
     public static final Codec<MobAttack> CODEC = RecordCodecBuilder.<MobAttack>create(instance -> instance.group(
             Codec.STRING.optionalFieldOf("anim", "attack").forGetter(MobAttack::anim),
@@ -49,17 +52,29 @@ public record MobAttack(
             Codec.intRange(1, 400).fieldOf("length_ticks").forGetter(MobAttack::lengthTicks),
             Codec.intRange(0, 400).optionalFieldOf("cooldown_ticks", 20).forGetter(MobAttack::cooldownTicks),
             Codec.floatRange(0F, 180F).optionalFieldOf("turn_speed", 15F).forGetter(MobAttack::turnSpeed),
-            Hit.CODEC.listOf().fieldOf("hits").forGetter(MobAttack::hits),
+            Hit.CODEC.listOf().optionalFieldOf("hits", List.of()).forGetter(MobAttack::hits),
             Burst.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(MobAttack::effects),
             Lunge.CODEC.listOf().optionalFieldOf("lunges", List.of()).forGetter(MobAttack::lunges),
             SoundSpec.CODEC.optionalFieldOf("sound").forGetter(MobAttack::sound),
             Codec.BOOL.optionalFieldOf("track", false).forGetter(MobAttack::track),
-            Codec.STRING.optionalFieldOf("follow_up").forGetter(MobAttack::followUp)
+            Codec.STRING.optionalFieldOf("follow_up").forGetter(MobAttack::followUp),
+            MobRay.CODEC.listOf().optionalFieldOf("rays", List.of()).forGetter(MobAttack::rays),
+            MobBeam.CODEC.optionalFieldOf("beam").forGetter(MobAttack::beam),
+            Codec.intRange(0, 72000).optionalFieldOf("recharge_ticks", 0).forGetter(MobAttack::rechargeTicks)
     ).apply(instance, MobAttack::new)).validate(MobAttack::validate);
 
     private DataResult<MobAttack> validate() {
-        if (hits.isEmpty()) {
-            return DataResult.error(() -> "o ataque '" + anim + "' precisa de pelo menos um golpe em \"hits\"");
+        if (hits.isEmpty() && rays.isEmpty() && beam.isEmpty()) {
+            return DataResult.error(() -> "o ataque '" + anim + "' precisa de \"hits\", \"rays\" ou \"beam\"");
+        }
+        for (MobRay ray : rays) {
+            if (ray.tick() >= lengthTicks || ray.lockTick() > ray.tick() || ray.aimTick() > ray.lockTick()) {
+                return DataResult.error(() -> "raio de '" + anim + "' fora de ordem: aim_tick <= lock_tick <= tick"
+                        + " < length_ticks");
+            }
+        }
+        if (beam.isPresent() && (beam.get().endTick() > lengthTicks || beam.get().startTick() >= beam.get().endTick())) {
+            return DataResult.error(() -> "feixe de '" + anim + "' fora de ordem: start_tick < end_tick <= length_ticks");
         }
         for (Hit hit : hits) {
             if (hit.tick() >= lengthTicks) {
@@ -80,6 +95,24 @@ public record MobAttack(
             first = Math.min(first, hit.tick());
         }
         return first;
+    }
+
+    /**
+     * Até que tick o mob ainda gira o corpo para o alvo: o primeiro golpe, o último raio ou o começo do feixe (daí
+     * em diante quem vira o mob é o próprio feixe).
+     */
+    public int facingUntilTick() {
+        if (beam.isPresent()) {
+            return beam.get().startTick();
+        }
+        if (!rays.isEmpty()) {
+            int last = 0;
+            for (MobRay ray : rays) {
+                last = Math.max(last, ray.tick());
+            }
+            return last;
+        }
+        return firstHitTick();
     }
 
     /** Até que tick um golpe com "track" segue mirando: o primeiro golpe ou a primeira investida. */

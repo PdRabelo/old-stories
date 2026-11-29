@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.oldstories.entity.GeoRpgMob;
 
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +46,13 @@ public class GeoRpgMobRenderer extends GeoEntityRenderer<GeoRpgMob> {
         this.scaleWidth = renderScale;
         this.scaleHeight = renderScale;
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        MobBeamRenderer.render(entity, partialTick, poseStack, bufferSource);
+    }
+
+    /** Com um raio na tela o mob é desenhado mesmo fora da visão: a ponta pode estar na frente da câmera. */
+    @Override
+    public boolean shouldRender(GeoRpgMob entity, Frustum frustum, double cameraX, double cameraY, double cameraZ) {
+        return super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ) || MobBeamRenderer.hasBeams(entity);
     }
 
     /**

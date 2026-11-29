@@ -17,6 +17,7 @@ opcional: mob que é "só um monstro" tem entrada curta.
 | Wendigo | `wendigo` | — | 9 | — | instalado (forja V3, referência de qualidade, sem entrada detalhada) |
 | Sino-do-Céu | `sky_bell` | comum | 12 | Ilhas suspensas | instalado (forja V3, referência de qualidade, aguardando teste no jogo) |
 | Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
+| Vigia do Sepulcro | `crypt_watcher` | mini-boss | 8 | Catacumbas do Reino central | instalado em 2026-11-29 (2 fases), aguardando compilar e testar |
 | Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 
 Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
@@ -77,3 +78,27 @@ Arquivos: ficha `art/forge/fichas/tower_gargoyle.md`, script `art/forge/mobs/tow
 **Drops.** Nenhum por enquanto. XP 25, moedas 1 a 4.
 
 **Lore.** As casas encomendaram um guardião grande para o portão e uma dúzia de pequenas para os beirais. A brasa da grande acendeu as pequenas por contágio: dependem dela. Quando a grande apaga, elas apagam.
+
+---
+
+## Vigia do Sepulcro (`crypt_watcher`)
+
+![Vigia do Sepulcro](../art/forge/out/crypt_watcher/11_fases.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| mini-boss | 8 | Catacumbas do Reino central: um só, numa sala própria alta (6+ blocos) e com pilares | Abissal | instalado em 2026-11-29, aguardando compilar e testar no jogo |
+
+**Conceito.** Um olho de além do Véu, posto de guarda diante de uma porta selada e preso numa armação de ferro. A carne cresceu por cima do aro. Dorme com o olho fechado até alguém chegar a 12 blocos ou feri-lo: então os olhos das hastes abrem um a um e o grande abre por último.
+
+**Em combate.** Voa mais devagar que um jogador correndo e mantém de 6 a 10 blocos, recuando e circulando, sempre de frente. *Raios das hastes*: um fio fraco sai de um olho e segue o jogador; 0,3 s antes do disparo ele **trava e clareia**. Quem se mexe nesse instante escapa, e pilar bloqueia. A cor diz o efeito e cada um tem um som de aviso: rosa fere, azul deixa lento, verde enfraquece, branco empurra. *Salva* dispara dois em sequência. Colado nele: *mordida* ou *chicote de correntes* (gira e empurra quem estiver em volta). Com a vida cheia, o olho fica **meio fechado**.
+
+**Segunda fase** (metade da vida): encolhe, treme e **grita**; o aro arrebenta, o olho se abre inteiro, rachaduras acesas ficam na carne, com clarão, tremor e empurrão em volta (3 s sem levar dano). Golpes mais frequentes, o *leque* (as seis hastes em sequência) e o **feixe**: 1,5 s de carga, 3 s de raio girando atrás do jogador a 30°/s, parado no lugar. De perto escapa-se correndo de lado; de longe, atrás de um pilar. Depois ele fica exausto, com o olho semicerrado: a janela para bater. Abre a fase com o feixe.
+
+**Se o jogador foge**, ele volta ao posto regenerando; com a vida cheia, o aro volta inteiro e a luta recomeça da primeira fase.
+
+**Drops.** Nenhum por enquanto. XP 400, moedas 30 a 60.
+
+**Lore.** Foi acorrentado diante de uma porta selada. Quem o pôs ali, e o que há atrás, ninguém lembra. Os selos estão partindo, mas o ferro ainda o segura no posto, e ele continua olhando.
+
+Arquivos: ficha `art/forge/fichas/crypt_watcher.md`, script `art/forge/mobs/crypt_watcher.py`, efeito do estouro `art/forge/fx/skills/crypt_watcher_break.py`.

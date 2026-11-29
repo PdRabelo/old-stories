@@ -9,15 +9,20 @@ import java.util.UUID;
 import com.oldstories.entity.control.FlyerMoveControl;
 import com.oldstories.entity.goal.FlyerCombatGoal;
 import com.oldstories.entity.goal.FlyingStrollGoal;
+import com.oldstories.entity.goal.GazerCombatGoal;
 import com.oldstories.entity.goal.TimedMeleeAttackGoal;
+import com.oldstories.fx.FxNet;
 import com.oldstories.mob.MobAttack;
+import com.oldstories.mob.MobDangle;
 import com.oldstories.mob.MobDefinition;
+import com.oldstories.mob.MobPhases;
 import com.oldstories.mob.fx.Burst;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -25,6 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -47,6 +53,8 @@ import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -96,6 +104,22 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Quanto da pele é pedra (0..1): 1 na estátua, cai no despertar, volta no pouso. Lido pelo StoneSkinLayer. */
     private static final EntityDataAccessor<Float> DATA_STONE =
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
+    /** Linhas de raio e feixe para o cliente desenhar (ver RayAttackRunner); vazio = nada. */
+    private static final EntityDataAccessor<CompoundTag> DATA_BEAMS =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.COMPOUND_TAG);
+    /** Fase (model.phases): {@link #PHASE_NONE} para mobs sem fases. */
+    private static final EntityDataAccessor<Integer> DATA_PHASE =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.INT);
+    /** Física de balanço do cliente (model.dangle), codificada por {@link MobDangle#encode}. */
+    private static final EntityDataAccessor<String> DATA_DANGLE =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
+    private static final int PHASE_NONE = 0;
+    private static final int PHASE_FIRST = 1;
+    private static final int PHASE_BREAKING = 2;
+    private static final int PHASE_SECOND = 3;
+    private static final String PHASE_CONTROLLER = "phase";
+    /** Intervalo antes do primeiro golpe da fase nova. */
+    private static final int OPENER_DELAY_TICKS = 10;
     /** Fração inicial do despertar em que a estátua só treme e grita, ainda toda de pedra. */
     private static final float WAKE_STONE_HOLD = 0.3F;
 
@@ -201,7 +225,24 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private int actionTicksLeft;
     private int actionCounter;
 
+    // --- Raios, feixe e fases ---
+    private final RayAttackRunner rayRunner = new RayAttackRunner(this);
+    /** Segunda fase (model.phases); null = mob sem fases. Só no servidor. */
+    private MobPhases phases;
+    /** Ticks que faltam da troca de fase (maior que zero = trocando: sem atacar e sem levar dano). */
+    private int transitionTicks;
+    /** Primeiro golpe da fase nova, esperando o alvo estar ao alcance; -1 = nenhum. */
+    private int openerIndex = -1;
+    /** Tick do mundo a partir do qual cada ataque pode sair de novo ("recharge_ticks"). */
+    private long[] attackReadyAt = new long[0];
+    private String baseTexture = "";
+    /** O objetivo de combate manda no giro do corpo (o voo não o vira para onde anda). */
+    private boolean facingLocked;
+
     // --- Só no cliente ---
+    private CompoundTag beams = new CompoundTag();
+    private CompoundTag previousBeams = new CompoundTag();
+    private int beamsTick;
     private boolean walkingAnim;
     private String playingAction = "";
     private final Map<String, RawAnimation> actionAnims = new HashMap<>();
@@ -230,6 +271,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         builder.define(DATA_GAITS, "");
         builder.define(DATA_DORMANT, false);
         builder.define(DATA_STONE, 0F);
+        builder.define(DATA_BEAMS, new CompoundTag());
+        builder.define(DATA_PHASE, PHASE_NONE);
+        builder.define(DATA_DANGLE, "");
     }
 
     @Override
@@ -247,6 +291,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             entityData.set(DATA_WALK_ANIM_SPEED, model.walkAnimSpeed());
             entityData.set(DATA_RENDER_SCALE, model.renderScale());
             entityData.set(DATA_GAITS, encodeGaits(model.gaits()));
+            entityData.set(DATA_DANGLE, MobDangle.encode(model.dangle()));
+            attackReadyAt = new long[attacks.size()];
+            baseTexture = getTexture();
+            model.phases().ifPresent(config -> {
+                phases = config;
+                entityData.set(DATA_PHASE, PHASE_FIRST);
+            });
             model.dormant().ifPresent(config -> {
                 dormant = config;
                 entityData.set(DATA_DORMANT, true);
@@ -620,6 +671,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         setDeltaMovement(Vec3.ZERO);
         stopMoveInputs();
         setHealth(getMaxHealth());
+        resetPhase();
         entityData.set(DATA_DORMANT, true);
         returningToPerch = false;
         resting = true;
@@ -697,7 +749,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Golpe em andamento ou habilidade comandando o corpo: o controle de voo não mexe na velocidade. */
     public boolean isMovementScripted() {
-        return flightControlled || (isAttacking() && !isTrackingWindup());
+        return flightControlled || isTransitioning() || (isAttacking() && !isTrackingWindup());
     }
 
     /**
@@ -768,6 +820,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     public void die(DamageSource source) {
         super.die(source);
         setNoGravity(false);
+        rayRunner.clear();
+        if (!level().isClientSide) {
+            entityData.set(DATA_BEAMS, new CompoundTag());
+        }
         entityData.set(DATA_DORMANT, false);
         if (!level().isClientSide && isFamilyLeader() && getFamily() != null) {
             extinguishFamily(source);
@@ -861,6 +917,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (definition != null && definition.model().isPresent()) {
             MobDefinition.Flight air = definition.model().flatMap(MobDefinition.Model::flight).orElse(null);
             if (air != null && air.cruiseSpeed() > 0) {
+                if (air.combat().ranged().isPresent()) {
+                    return new GazerCombatGoal(this, air.combat(), air.combat().ranged().get());
+                }
                 return new FlyerCombatGoal(this, air.combat());
             }
             return new TimedMeleeAttackGoal(this, chaseSpeed());
@@ -886,6 +945,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
+        if (DATA_BEAMS.equals(key) && level() != null && level().isClientSide) {
+            previousBeams = beams;
+            beams = entityData.get(DATA_BEAMS);
+            beamsTick = tickCount;
+        }
         if (DATA_WIDTH.equals(key) || DATA_HEIGHT.equals(key) || DATA_MODEL.equals(key)) {
             refreshDimensions();
         }
@@ -920,12 +984,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     public boolean canStartAttack() {
-        return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch;
+        return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch
+                && !isTransitioning();
     }
 
     /** Armando o golpe (antes do primeiro impacto): ainda pode girar para o alvo. */
     public boolean isWindingUp() {
-        return isAttacking() && attackTicks < attack.firstHitTick();
+        return isAttacking() && attackTicks < attack.facingUntilTick();
     }
 
     /** Distância em blocos entre a borda da hitbox do mob e a do alvo (0 = colados). */
@@ -940,12 +1005,30 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Tem algum ataque que alcança o alvo daqui? (O objetivo de IA usa isso para parar de andar.) */
     public boolean hasAttackInRange(LivingEntity target) {
         double gap = attackGap(target);
-        for (MobAttack candidate : attacks) {
-            if (candidate.inRange(gap)) {
+        for (int i = 0; i < attacks.size(); i++) {
+            if (isAttackAvailable(i) && attacks.get(i).inRange(gap)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** O golpe vale agora? (liberado pela fase e fora da recarga própria dele) */
+    private boolean isAttackAvailable(int index) {
+        if (phases != null && entityData.get(DATA_PHASE) == PHASE_FIRST
+                && phases.lockedAttacks().contains(attacks.get(index).anim())) {
+            return false;
+        }
+        return index >= attackReadyAt.length || level().getGameTime() >= attackReadyAt[index];
+    }
+
+    /** O primeiro golpe da fase nova, quando o alvo estiver ao alcance dele; senão, um golpe sorteado. */
+    public boolean startAttackOrFollowUp(LivingEntity target) {
+        if (openerIndex >= 0 && startAttack(target, openerIndex)) {
+            openerIndex = -1;
+            return true;
+        }
+        return startAttack(target);
     }
 
     /**
@@ -956,7 +1039,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         double gap = attackGap(target);
         List<Integer> pool = new ArrayList<>();
         for (int i = 0; i < attacks.size(); i++) {
-            if (attacks.get(i).inRange(gap)) {
+            if (isAttackAvailable(i) && attacks.get(i).inRange(gap)) {
                 pool.add(i);
             }
         }
@@ -990,7 +1073,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         List<Integer> pool = new ArrayList<>();
         for (int i = 0; i < attacks.size(); i++) {
-            pool.add(i);
+            if (isAttackAvailable(i)) {
+                pool.add(i);
+            }
         }
         if (pool.size() > 1) {
             pool.removeIf(i -> i == lastAttackIndex);
@@ -1045,6 +1130,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         attack = attacks.get(index);
         attackTarget = target;
         attackTicks = 0;
+        if (index < attackReadyAt.length && attack.rechargeTicks() > 0) {
+            attackReadyAt[index] = level().getGameTime() + attack.rechargeTicks();
+        }
+        rayRunner.begin(attack);
         entityData.set(DATA_ATTACKING, true);
         playAction(attack.anim(), attack.lengthTicks());
         attack.sound().ifPresent(sound -> sound.play(level(), this));
@@ -1067,6 +1156,137 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         setYRot(yaw);
         yBodyRot = yaw;
         yHeadRot = yaw;
+    }
+
+    /** Vira corpo e cabeça para o alvo, no máximo {@code speed} graus (entre um golpe e outro). */
+    public void turnTowards(LivingEntity target, float speed) {
+        double dx = target.getX() - getX();
+        double dz = target.getZ() - getZ();
+        if (dx * dx + dz * dz < 1.0E-4) {
+            return;
+        }
+        float wanted = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
+        setBodyFacing(Mth.approachDegrees(getYRot(), wanted, speed));
+    }
+
+    void setBodyFacing(float yaw) {
+        setYRot(yaw);
+        yBodyRot = yaw;
+        yHeadRot = yaw;
+    }
+
+    public boolean isFacingLocked() {
+        return facingLocked;
+    }
+
+    public void setFacingLocked(boolean locked) {
+        facingLocked = locked;
+    }
+
+    // --- Fases ---
+
+    /** Trocando de fase agora (sem atacar e sem levar dano). */
+    public boolean isTransitioning() {
+        return transitionTicks > 0;
+    }
+
+    /** Um tick das fases no servidor: dispara a troca quando a vida cai e conduz o estouro. */
+    private void tickPhases(ServerLevel server) {
+        if (phases == null || !isAlive()) {
+            return;
+        }
+        if (transitionTicks <= 0) {
+            if (entityData.get(DATA_PHASE) == PHASE_FIRST && !returningToPerch
+                    && getHealth() <= getMaxHealth() * phases.healthFraction()) {
+                startTransition();
+            }
+            return;
+        }
+        int elapsed = phases.transitionTicks() - transitionTicks;
+        if (elapsed == phases.burstTick()) {
+            burst(server);
+        }
+        if (--transitionTicks == 0) {
+            finishTransition();
+        }
+    }
+
+    private void startTransition() {
+        if (isAttacking()) {
+            endAttack();
+        }
+        rayRunner.clear();
+        getNavigation().stop();
+        transitionTicks = phases.transitionTicks();
+        entityData.set(DATA_PHASE, PHASE_BREAKING);
+        playAction(phases.transitionAnim(), transitionTicks);
+        phases.startSounds().forEach(sound -> sound.play(level(), this));
+    }
+
+    /** O estouro: o grito, a onda, o empurrão e a pele da fase nova. */
+    private void burst(ServerLevel server) {
+        phases.burstSounds().forEach(sound -> sound.play(server, this));
+        phases.burstParticles().forEach(particles -> particles.emit(server, this, null));
+        phases.burstFx().ifPresent(fx -> {
+            float yaw = getYRot() * Mth.DEG_TO_RAD;
+            FxNet.play(server, fx, position(), new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)));
+        });
+        phases.texture().ifPresent(texture -> setTexture(texture.toString()));
+        double radius = phases.pushRadius();
+        if (radius <= 0) {
+            return;
+        }
+        for (Player player : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(radius),
+                player -> !player.isCreative() && !player.isSpectator() && player.distanceTo(this) <= radius)) {
+            player.knockback(phases.pushStrength(), getX() - player.getX(), getZ() - player.getZ());
+            player.setDeltaMovement(player.getDeltaMovement().add(0, 0.25, 0));
+            player.hurtMarked = true;
+        }
+    }
+
+    private void finishTransition() {
+        entityData.set(DATA_PHASE, PHASE_SECOND);
+        cooldownTicks = OPENER_DELAY_TICKS;
+        openerIndex = -1;
+        phases.opener().ifPresent(anim -> {
+            for (int i = 0; i < attacks.size(); i++) {
+                if (attacks.get(i).anim().equals(anim)) {
+                    openerIndex = i;
+                    break;
+                }
+            }
+        });
+    }
+
+    private void resetPhase() {
+        transitionTicks = 0;
+        openerIndex = -1;
+        attackReadyAt = new long[attacks.size()];
+        if (phases != null) {
+            entityData.set(DATA_PHASE, PHASE_FIRST);
+            setTexture(baseTexture);
+        }
+    }
+
+    // --- Raios (cliente) ---
+
+    /** Linhas de raio recebidas por último (cliente). */
+    public CompoundTag getBeams() {
+        return beams;
+    }
+
+    /** As do pacote anterior, para interpolar. */
+    public CompoundTag getPreviousBeams() {
+        return previousBeams;
+    }
+
+    /** Em que tick (tickCount do cliente) chegaram as de agora. */
+    public int getBeamsTick() {
+        return beamsTick;
+    }
+
+    public String getDangleSource() {
+        return entityData.get(DATA_DANGLE);
     }
 
     @Override
@@ -1181,23 +1401,28 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             cooldownTicks--;
         }
         trackTargetMotion();
-        if (flight != null && isAlive() && !isAttacking() && !flightControlled && !returningToPerch
-                && !entityData.get(DATA_DORMANT)) {
+        rayRunner.age();
+        if (level() instanceof ServerLevel server) {
+            tickPhases(server);
+        }
+        if (flight != null && isAlive() && !isAttacking() && !isTransitioning() && !flightControlled
+                && !returningToPerch && !entityData.get(DATA_DORMANT)) {
             hoverStep();
         }
         if (actionTicksLeft > 0 && --actionTicksLeft == 0) {
             clearAction();
         }
-        if (!isAttacking()) {
-            return;
+        if (isAttacking()) {
+            if (isReturningHome() || returningToPerch) {
+                // Desistiu da luta (coleira ou volta ao poleiro): cancela o golpe.
+                endAttack();
+                clearAction();
+            } else {
+                runAttackTick();
+            }
         }
-        if (isReturningHome() || returningToPerch) {
-            // Desistiu da luta (coleira ou volta ao poleiro): cancela o golpe.
-            endAttack();
-            clearAction();
-            return;
-        }
-        runAttackTick();
+        // set() só envia quando o conteúdo muda
+        entityData.set(DATA_BEAMS, rayRunner.snapshot());
     }
 
     /** Um tick da linha do tempo do ataque: empurrões, partículas e golpes marcados para agora. */
@@ -1223,6 +1448,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 strike(hit);
             }
         }
+        if (level() instanceof ServerLevel server) {
+            rayRunner.tick(server, attack, attackTicks, attackTarget);
+        }
         // Voador com voo novo: depois do primeiro golpe, freia o embalo (o rasante passa do alvo e para perto,
         // em vez de seguir vários blocos à deriva, sem controle, até o fim da animação).
         if (flight != null && flight.cruiseSpeed() > 0 && attackTicks > attack.firstHitTick()) {
@@ -1247,6 +1475,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         attackTicks = -1;
         attackTarget = null;
         cooldownTicks = attack == null ? 20 : attack.cooldownTicks();
+        if (phases != null && entityData.get(DATA_PHASE) == PHASE_SECOND) {
+            cooldownTicks = Math.round(cooldownTicks * phases.cooldownMul());
+        }
+        rayRunner.end();
         attack = null;
         entityData.set(DATA_ATTACKING, false);
     }
@@ -1319,6 +1551,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // Trocando de fase: nada passa (menos /kill e o vazio).
+        if (!level().isClientSide && isTransitioning() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
         // Estátua que apanha acorda (antes do dano, para a animação de despertar vir no lugar da "hurt").
         if (!level().isClientSide && dormant != null && dormant.wakeOnDamage() && amount > 0
                 && entityData.get(DATA_DORMANT) && wakeTicksLeft == 0) {
@@ -1384,6 +1620,18 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                             key -> RawAnimation.begin().thenLoop(prefix + "." + key)));
                 })
                 .setAnimationSpeedHandler(GeoRpgMob::animationSpeed));
+
+        // Registrado depois do "main": nos ossos que os dois tocam (pálpebras da fase, aro, suportes) é este que vale.
+        RawAnimation first = RawAnimation.begin().thenLoop(prefix + ".phase1");
+        RawAnimation breaking = RawAnimation.begin().thenPlay(prefix + ".phase_break").thenLoop(prefix + ".phase2");
+        RawAnimation second = RawAnimation.begin().thenLoop(prefix + ".phase2");
+        controllers.add(new AnimationController<>(this, PHASE_CONTROLLER, TRANSITION_TICKS, state -> {
+            int phase = entityData.get(DATA_PHASE);
+            if (phase == PHASE_NONE) {
+                return PlayState.STOP;
+            }
+            return state.setAndContinue(phase == PHASE_FIRST ? first : phase == PHASE_BREAKING ? breaking : second);
+        }));
     }
 
     /** "12|claw_left" → a animação "animation.wendigo.claw_left" (em cache por nome). */

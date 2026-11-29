@@ -117,6 +117,8 @@ public record MobDefinition(
      * - family_death_range: se maior que zero, este mob é o LÍDER da família: quando morre, os outros da família
      *   (que não são líderes) a até esse raio perdem a brasa: viram pedra e morrem em poucos segundos, com XP e
      *   drops normais, para quem mais machucou o líder.
+     * - phases: segunda fase com a vida baixa (ver {@link MobPhases}).
+     * - dangle: balanço no cliente que acompanha o movimento real (ver {@link MobDangle}).
      * - render_scale: escala SÓ VISUAL do modelo (padrão 1). A forja escreve 1/k quando autora o
      *   modelo com k texels por pixel (geometria k vezes maior no arquivo). Não mexe na hitbox, que
      *   continua vindo de width/height; para mudar o tamanho do mob no mundo use o campo "scale".
@@ -124,7 +126,8 @@ public record MobDefinition(
     public record Model(ResourceLocation geo, float width, float height, float walkAnimSpeed,
                         List<MobAttack> attacks, int hurtTicks, List<Burst> ambient, float renderScale,
                         List<Gait> gaits, Optional<Flight> flight, Optional<Dormant> dormant,
-                        Optional<String> family, List<ResourceLocation> textureVariants, float familyDeathRange) {
+                        Optional<String> family, List<ResourceLocation> textureVariants, float familyDeathRange,
+                        Optional<MobPhases> phases, List<MobDangle> dangle) {
         public static final Codec<Model> CODEC = RecordCodecBuilder.<Model>create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("geo").forGetter(Model::geo),
                 Codec.floatRange(0.1F, 16F).fieldOf("width").forGetter(Model::width),
@@ -140,7 +143,9 @@ public record MobDefinition(
                 Codec.STRING.optionalFieldOf("family").forGetter(Model::family),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("texture_variants", List.of())
                         .forGetter(Model::textureVariants),
-                Codec.floatRange(0F, 256F).optionalFieldOf("family_death_range", 0F).forGetter(Model::familyDeathRange)
+                Codec.floatRange(0F, 256F).optionalFieldOf("family_death_range", 0F).forGetter(Model::familyDeathRange),
+                MobPhases.CODEC.optionalFieldOf("phases").forGetter(Model::phases),
+                MobDangle.CODEC.listOf().optionalFieldOf("dangle", List.of()).forGetter(Model::dangle)
         ).apply(instance, Model::new)).validate(model -> model.attacks().isEmpty()
                 ? DataResult.error(() -> "o modelo precisa de pelo menos um ataque em \"attacks\"")
                 : DataResult.success(model));
@@ -231,8 +236,10 @@ public record MobDefinition(
          */
         public record Combat(float orbitRadius, float orbitHeight, float orbitSpeed, int orbitMinTicks,
                              int orbitMaxTicks, float engageSpeed, int engageTimeoutTicks, int leadTicks,
-                             int recoverTicks, float recoverDistance, float recoverHeight, int maxDivers) {
-            public static final Combat DEFAULT = new Combat(5F, 2.5F, 0.75F, 12, 40, 1.3F, 60, 12, 14, 3.5F, 2F, 0);
+                             int recoverTicks, float recoverDistance, float recoverHeight, int maxDivers,
+                             Optional<Standoff> ranged) {
+            public static final Combat DEFAULT = new Combat(5F, 2.5F, 0.75F, 12, 40, 1.3F, 60, 12, 14, 3.5F, 2F, 0,
+                    Optional.empty());
 
             public static final Codec<Combat> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                     Codec.floatRange(1F, 32F).optionalFieldOf("orbit_radius", DEFAULT.orbitRadius()).forGetter(Combat::orbitRadius),
@@ -248,9 +255,25 @@ public record MobDefinition(
                     Codec.floatRange(-4F, 16F).optionalFieldOf("recover_height", DEFAULT.recoverHeight()).forGetter(Combat::recoverHeight),
                     // Fichas de ataque: no máximo tantos da família mergulhando (golpe com investida) ao mesmo tempo contra o
                     // mesmo alvo; os outros orbitam e esperam a vez. 0 = sem limite.
-                    Codec.intRange(0, 16).optionalFieldOf("max_divers", DEFAULT.maxDivers()).forGetter(Combat::maxDivers)
+                    Codec.intRange(0, 16).optionalFieldOf("max_divers", DEFAULT.maxDivers()).forGetter(Combat::maxDivers),
+                    // Com "ranged" o voador não circula e investe: mantém distância (GazerCombatGoal).
+                    Standoff.CODEC.optionalFieldOf("ranged").forGetter(Combat::ranged)
             ).apply(instance, Combat::new));
         }
+    }
+
+    /**
+     * Luta de voadora à distância ("ranged" dentro de "flight.combat"). Mantém-se entre "min_distance" e
+     * "max_distance" do alvo (na horizontal), recuando se ele chega perto, e circula devagar ("orbit_speed" do
+     * combat), trocando de sentido a cada "strafe_ticks" em média. Fica sempre de frente para o alvo. Os golpes são
+     * escolhidos pela distância (min_range / max_range de cada um).
+     */
+    public record Standoff(float minDistance, float maxDistance, int strafeTicks) {
+        public static final Codec<Standoff> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.floatRange(1F, 32F).optionalFieldOf("min_distance", 6F).forGetter(Standoff::minDistance),
+                Codec.floatRange(1F, 48F).optionalFieldOf("max_distance", 10F).forGetter(Standoff::maxDistance),
+                Codec.intRange(10, 1200).optionalFieldOf("strafe_ticks", 70).forGetter(Standoff::strafeTicks)
+        ).apply(instance, Standoff::new));
     }
 
     /** Campos do comportamento "ranged": "attack_interval_ticks" e "attack_range". */

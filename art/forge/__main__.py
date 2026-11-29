@@ -199,7 +199,7 @@ def reach_qa(model):
     `ATTACK_BOX_REACH + reach` entre as bordas das hitboxes; `max_range` deve ficar dentro disso."""
     rep = []
     for atk in (model.mob_json or {}).get("model", {}).get("attacks", []):
-        if atk.get("lunges"):
+        if atk.get("lunges") or not atk.get("hits"):         # raio e feixe não têm golpe corpo a corpo
             continue
         reach = ATTACK_BOX_REACH + max(h.get("reach", 0.6) for h in atk["hits"])
         top = atk.get("max_range", 2.0)

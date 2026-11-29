@@ -14,7 +14,7 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 | Saqueador | `bandit` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Arqueiro Saqueador | `bandit_archer` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Capitão Saqueador | `bandit_captain` | elite | 5 | — | instalado (modelo humanoide, sem entrada detalhada) |
-| Lobo Corrompido | `corrupted_wolf` | comum | 3 | — | instalado (Blockbench, sem entrada detalhada) |
+| Lobo Corrompido | `corrupted_wolf` | comum | 3 | Campina (cercas, matas e passos) | refeito do zero e instalado em 2026-11-29, aguardando teste no jogo |
 | Escorpião de Cinzas | `ash_scorpion` | comum | 4 | — | instalado (forja V3, sem entrada detalhada) |
 | Espírito de Cristal | `espirito_cristal` | — | 5 | Cavernas de cristal | instalado (forja V3, sem entrada detalhada) |
 | Wendigo | `wendigo` | — | 9 | — | instalado (forja V3, referência de qualidade, sem entrada detalhada) |
@@ -152,3 +152,29 @@ alto. A lição é esquivar de lado.
 
 Arquivos: ficha `art/forge/fichas/mud_boar.md`, script `art/forge/mobs/mud_boar.py`. Sem Java novo: a investida usa
 `lunges` e a trava de direção no primeiro golpe.
+
+---
+
+## Lobo Corrompido (`corrupted_wolf`)
+
+![Lobo Corrompido](../art/forge/out/corrupted_wolf/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| comum | 3 | Campina: cercas, matas e passos, sozinho ou em dupla | Bestial / Corrompido | instalado em 2026-11-29, aguardando teste no jogo |
+
+**Conceito.** De um lado ainda é o lobo da campina. Do outro, a Mácula tomou: ombro inchado, costelas à mostra, blocos
+tortos no dorso, a canela no osso, a cauda acabando em vértebras e um olho rosa que chora. Manca ao andar.
+
+**Em combate.** Hostil, não avisa que não quer briga. *Bocada dupla* (colado): escancara a boca e morde duas vezes,
+sacudindo a cabeça. *Bote* (de 2,5 a 5 blocos, no máximo a cada 6 s): **gane agudo**, agacha, treme, e os blocos e as
+costelas incham entre faíscas rosa por 1 s; salta em linha reta, sem mudar de direção no ar. Um passo para o lado
+escapa. Depois de **todo** bote ele derrapa, tomba sobre o lado doente e se contorce por 1,3 s sem andar nem virar: é a
+hora de bater.
+
+**Drops.** Carne podre (60%, 1 a 2), couro (20%). XP 40, moedas 1 a 4.
+
+**Lore.** A Mácula entrou pela ferida do lado direito e ainda não terminou.
+
+Arquivos: ficha `art/forge/fichas/corrupted_wolf.md`, script `art/forge/mobs/corrupted_wolf.py` (kit do `wolf.py`: mudar
+o lobo muda o corrompido junto).

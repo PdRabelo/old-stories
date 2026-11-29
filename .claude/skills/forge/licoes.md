@@ -174,3 +174,14 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   `lunge` começa e repita os empurrões (0,27 por tick, 11 ticks ≈ 6 blocos). Golpes repetidos dentro de 10 ticks
   contam como um acerto só. Some o atraso da transição (+2 ticks) em golpes, empurrões e partículas.
 - **Perna curta tem pouca folga de IK:** meça (soma dos trechos × distância reta) antes de escolher a passada.
+
+## Variante corrompida sobre um mob pronto (corrupted_wolf, 2026-11-29)
+- **Kit sem copiar:** importe o módulo do sadio, chame `geometry()` e `paint()`, depois tire, redimensione e acrescente
+  peças pelo nome do cubo. A corrupção entra como camada por cima dos materiais prontos (embrulhe `face_paints[nome]` e
+  repasse o `alpha`, senão as cartas viram placas). Prove que o sadio não mudou comparando o md5 dos arquivos antes e depois.
+- **Peça nova num focinho inclinado** precisa do mesmo pivô e rotação dos cubos do focinho, senão flutua e pisca.
+- **O que fica atrás da juba some:** costelas expostas precisam sair para fora (x 4) e ficar atrás do ombro, sem cartas na
+  frente.
+- **Escala no peito de quadrúpede enterra as patas** (os braços são filhos dele e o IK não vê escala): respire pela juba.
+- **Salto de mob de chão não mira a distância.** `lunges.forward` 0,62 anda ~2,2 blocos; 1,15 anda ~2,8 em 4 ticks e ~4,5
+  no total. Escolha o tick do golpe pela distância percorrida e o `max_range` por ela.

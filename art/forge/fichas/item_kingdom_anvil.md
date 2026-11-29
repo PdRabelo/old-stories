@@ -1,9 +1,9 @@
 # Ficha: Bigorna do Reino (`kingdom_anvil`), versão da oficina "Ponte"
 
-> Status: **ficha aprovada em 2026-11-28**; forma aguarda aprovação.
+> Status: **ficha e forma aprovadas em 2026-11-28**; instalada, Java sem compilar, aguarda o teste no jogo.
 >
 > Desvios na forma: um aro só por cepo (dois liam como barril), com raízes cortadas no pé; o chifre vai até x = 13
-> (`collision_box` de -4 a 21); 53 elementos. **Proposto, aguarda aprovação:** o selo passa a ter só o martelo
+> (`collision_box` de -4 a 21); 53 elementos. **Aprovado com a forma:** o selo passa a ter só o martelo
 > (martelo cruzado com tenaz em 12 x 7 texels lia como um X); paleta de 48 para 96 cores (com 48, as marcas de
 > martelo da mesa saíam alaranjadas; o aviso de cores do QA é aceito por isso). Redesenho completo para a ferraria nova (O3/O4 de
 > `docs/OFICIOS_FERRARIA.md`). A versão anterior ("cepo cintado", 16 px, só decoração) foi aprovada e instalada em
@@ -38,10 +38,10 @@
   dois pés se juntam numa cintura sob a mesa; a mesa é longa e plana, com o chifre afinando em degraus para um lado
   e um talão curto, com o furo quadrado da forja, para o outro. De frente vê-se o vão entre os pés, de lado só um
   corpo.
-- **Ponto focal:** a mesa (topo polido do talão até o chifre) e o selo de latão na frente.
+- **Ponto focal:** a mesa (topo polido do talão até o chifre) e o selo de latão na frente (só o martelo).
 - **Onde vai o detalhe:** (1) o perfil: vão, degraus do chifre, lábio do talão; (2) o topo da mesa: faixa polida onde
   bate o martelo, furo quadrado e furo redondo no talão (pequenos, a 4 e 5 px, nunca onde a peça pousa); (3) o selo
-  de latão com martelo e tenaz cruzados; (4) os cepos: casca, aros com rebites, topo cortado com anéis.
+  de latão com o martelo de perfil; (4) os cepos: casca, aros com rebites, topo cortado com anéis.
 - **Tamanho e orçamento:** `k=2`. Eixo comprido em X (chifre para +X, talão para -X), frente para o norte (-Z).
   Ferro de ponta a ponta: 24 px (x de -12 a 12), largura da mesa 7 px, altura total 16 px (cepo 6,5 + pé 4,5 + corpo
   5). `collision_box` em x de -4 a 20, y de 0 a 16, z de 0,5 a 15,5 (a bigorna sai 4 px de cada lado do bloco; o

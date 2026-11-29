@@ -169,3 +169,7 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   pedra; o que se vê é o trecho que avança para a frente. Disco liso esconde o giro: ponha uma marca fora de simetria
   (veio, lasca). Julgue movimento num GIF, não só nos quadros do cartão. Para a prévia contra o vanilla, o modelo
   vanilla tem várias texturas: junte numa folha só e refaça o uv antes de pôr na `Scene`.
+- **Emblema minúsculo (`kingdom_anvil`, 12 x 7 texels):** dois objetos cruzados viram um X; um só, de perfil e de
+  formas largas, lê a 6 blocos. Desenhe a plaqueta inteira (campo, aro, emblema) no sprite: a faixa do `metal`
+  cortava o fundo em dois tons e engolia o cabo. Com `quantize="lab"`, cinza raro cai na caixa de uma cor quente
+  (marcas de martelo alaranjadas): conte os texels quentes na face lisa somando TODOS os elementos dela.

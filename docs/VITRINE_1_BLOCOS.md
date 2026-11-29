@@ -296,9 +296,10 @@ de fora ou da porta. É ele que diz ao jogador "aqui mora um ferreiro" antes de 
 
 #### Bigorna do Reino ✔ · `kingdom_anvil` · `shape` · P1
 - **Para quê:** o centro da oficina.
-- **Forma:** bigorna de ferro escuro com chifre bem marcado, sobre um toco de tronco cintado de ferro;
-  martelo apoiado no toco.
-- **Cuidado:** mais artesanal e mais alta que a vanilla; o toco é metade da graça.
+- **Forma:** "Ponte": mesa longa de ferro preto-azulado sobre dois pés com um vão no meio, em dois cepos cintados,
+  com o selo de latão do martelo na frente; a peça em obra deita sobre a mesa
+  (`art/forge/fichas/item_kingdom_anvil.md`).
+- **Cuidado:** o vão e o chifre são o que lê "bigorna" de longe; nada de martelo apoiado (é item na mão).
 
 #### Barril de têmpera · `quench_barrel` · `shape` · P2
 - **Forma:** barril aberto e baixo com água escura no topo e o cabo de uma lâmina saindo dela; respingos no

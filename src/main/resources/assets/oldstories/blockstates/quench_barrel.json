@@ -1,0 +1,424 @@
+{
+  "variants": {
+    "face=floor,facing=north,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty"
+    },
+    "face=floor,facing=north,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor"
+    },
+    "face=floor,facing=north,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil"
+    },
+    "face=floor,facing=north,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine"
+    },
+    "face=floor,facing=south,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 180
+    },
+    "face=floor,facing=south,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 180
+    },
+    "face=floor,facing=south,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 180
+    },
+    "face=floor,facing=south,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 180
+    },
+    "face=floor,facing=west,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 270
+    },
+    "face=floor,facing=west,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 270
+    },
+    "face=floor,facing=west,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 270
+    },
+    "face=floor,facing=west,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 270
+    },
+    "face=floor,facing=east,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 90
+    },
+    "face=floor,facing=east,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 90
+    },
+    "face=floor,facing=east,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 90
+    },
+    "face=floor,facing=east,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 90
+    },
+    "face=wall,facing=north,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty"
+    },
+    "face=wall,facing=north,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor"
+    },
+    "face=wall,facing=north,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil"
+    },
+    "face=wall,facing=north,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine"
+    },
+    "face=wall,facing=south,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 180
+    },
+    "face=wall,facing=south,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 180
+    },
+    "face=wall,facing=south,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 180
+    },
+    "face=wall,facing=south,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 180
+    },
+    "face=wall,facing=west,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 270
+    },
+    "face=wall,facing=west,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 270
+    },
+    "face=wall,facing=west,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 270
+    },
+    "face=wall,facing=west,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 270
+    },
+    "face=wall,facing=east,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 90
+    },
+    "face=wall,facing=east,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 90
+    },
+    "face=wall,facing=east,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 90
+    },
+    "face=wall,facing=east,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 90
+    },
+    "face=wall2,facing=north,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty"
+    },
+    "face=wall2,facing=north,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor"
+    },
+    "face=wall2,facing=north,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil"
+    },
+    "face=wall2,facing=north,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine"
+    },
+    "face=wall2,facing=south,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 180
+    },
+    "face=wall2,facing=south,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 180
+    },
+    "face=wall2,facing=south,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 180
+    },
+    "face=wall2,facing=south,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 180
+    },
+    "face=wall2,facing=west,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 270
+    },
+    "face=wall2,facing=west,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 270
+    },
+    "face=wall2,facing=west,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 270
+    },
+    "face=wall2,facing=west,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 270
+    },
+    "face=wall2,facing=east,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 90
+    },
+    "face=wall2,facing=east,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 90
+    },
+    "face=wall2,facing=east,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 90
+    },
+    "face=wall2,facing=east,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 90
+    },
+    "face=wall4,facing=north,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty"
+    },
+    "face=wall4,facing=north,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor"
+    },
+    "face=wall4,facing=north,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil"
+    },
+    "face=wall4,facing=north,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine"
+    },
+    "face=wall4,facing=south,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 180
+    },
+    "face=wall4,facing=south,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 180
+    },
+    "face=wall4,facing=south,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 180
+    },
+    "face=wall4,facing=south,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 180
+    },
+    "face=wall4,facing=west,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 270
+    },
+    "face=wall4,facing=west,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 270
+    },
+    "face=wall4,facing=west,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 270
+    },
+    "face=wall4,facing=west,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 270
+    },
+    "face=wall4,facing=east,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 90
+    },
+    "face=wall4,facing=east,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 90
+    },
+    "face=wall4,facing=east,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 90
+    },
+    "face=wall4,facing=east,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 90
+    },
+    "face=wall6,facing=north,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty"
+    },
+    "face=wall6,facing=north,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor"
+    },
+    "face=wall6,facing=north,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil"
+    },
+    "face=wall6,facing=north,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine"
+    },
+    "face=wall6,facing=south,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 180
+    },
+    "face=wall6,facing=south,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 180
+    },
+    "face=wall6,facing=south,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 180
+    },
+    "face=wall6,facing=south,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 180
+    },
+    "face=wall6,facing=west,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 270
+    },
+    "face=wall6,facing=west,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 270
+    },
+    "face=wall6,facing=west,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 270
+    },
+    "face=wall6,facing=west,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 270
+    },
+    "face=wall6,facing=east,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 90
+    },
+    "face=wall6,facing=east,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 90
+    },
+    "face=wall6,facing=east,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 90
+    },
+    "face=wall6,facing=east,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 90
+    },
+    "face=ceiling,facing=north,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty"
+    },
+    "face=ceiling,facing=north,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor"
+    },
+    "face=ceiling,facing=north,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil"
+    },
+    "face=ceiling,facing=north,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine"
+    },
+    "face=ceiling,facing=south,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 180
+    },
+    "face=ceiling,facing=south,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 180
+    },
+    "face=ceiling,facing=south,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 180
+    },
+    "face=ceiling,facing=south,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 180
+    },
+    "face=ceiling,facing=west,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 270
+    },
+    "face=ceiling,facing=west,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 270
+    },
+    "face=ceiling,facing=west,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 270
+    },
+    "face=ceiling,facing=west,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 270
+    },
+    "face=ceiling,facing=east,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 90
+    },
+    "face=ceiling,facing=east,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 90
+    },
+    "face=ceiling,facing=east,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 90
+    },
+    "face=ceiling,facing=east,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 90
+    },
+    "face=lying,facing=north,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty"
+    },
+    "face=lying,facing=north,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor"
+    },
+    "face=lying,facing=north,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil"
+    },
+    "face=lying,facing=north,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine"
+    },
+    "face=lying,facing=south,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 180
+    },
+    "face=lying,facing=south,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 180
+    },
+    "face=lying,facing=south,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 180
+    },
+    "face=lying,facing=south,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 180
+    },
+    "face=lying,facing=west,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 270
+    },
+    "face=lying,facing=west,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 270
+    },
+    "face=lying,facing=west,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 270
+    },
+    "face=lying,facing=west,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 270
+    },
+    "face=lying,facing=east,medium=empty": {
+      "model": "oldstories:block/piece/quench_barrel_floor_empty",
+      "y": 90
+    },
+    "face=lying,facing=east,medium=water": {
+      "model": "oldstories:block/piece/quench_barrel_floor",
+      "y": 90
+    },
+    "face=lying,facing=east,medium=oil": {
+      "model": "oldstories:block/piece/quench_barrel_floor_oil",
+      "y": 90
+    },
+    "face=lying,facing=east,medium=brine": {
+      "model": "oldstories:block/piece/quench_barrel_floor_brine",
+      "y": 90
+    }
+  }
+}

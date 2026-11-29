@@ -192,7 +192,8 @@ sem isto tem colisão e contorno recortados a 0..16; limites no docstring de `bl
   naquele estado (cada textura tem o seu ritmo). O `model()` lê `m.state`.
 - Modelos: o estado padrão sai com o nome de sempre e os outros com sufixo (`_white_low`). Colisão e contorno são os do
   padrão. O cartão ganha uma linha por estado. O olho da mesa completa o que faltar com o `state_default`.
-- No jogo, as propriedades são Java: hoje só existe `ForgeHearthBlock` (`heat`, `coal`); outra peça com estados pede
+- No jogo, as propriedades são Java: hoje existem `ForgeHearthBlock` (`connected`: `heat`, `coal`) e
+  `QuenchBarrelBlock` (`shape`: `medium`); outra peça com estados pede
   classe nova. O install grava `states`, `state_default`, `state_light` e `state_particles`.
 
 **Vocabulário:**

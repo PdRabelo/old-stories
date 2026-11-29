@@ -30,6 +30,7 @@ import com.oldstories.block.PieceParts;
 import com.oldstories.block.PieceShapes;
 import com.oldstories.block.PillarBlock;
 import com.oldstories.block.PlantBlock;
+import com.oldstories.block.QuenchBarrelBlock;
 import com.oldstories.block.ShapeBlock;
 import com.oldstories.block.VeinRockBlock;
 import com.oldstories.block.VerticalSlabBlock;
@@ -280,6 +281,11 @@ public final class ModBlocks {
                 if (definition.has("anvil")) {                       // a bigorna, que segura a peça
                     AnvilSetup setup = AnvilSetup.read(definition.getAsJsonObject("anvil"));
                     yield BLOCKS.register(id, () -> new AnvilBlock(frozen, shapes, collision, faces, setup));
+                }
+                if (definition.has("states")) {                      // o barril de têmpera: o meio
+                    var start = QuenchBarrelBlock.Medium.of(
+                            definition.getAsJsonObject("state_default").get("medium").getAsString());
+                    yield BLOCKS.register(id, () -> new QuenchBarrelBlock(frozen, shapes, collision, faces, start));
                 }
                 yield BLOCKS.register(id, () -> new ShapeBlock(frozen, shapes, collision, faces, seat, seatHeight));
             }

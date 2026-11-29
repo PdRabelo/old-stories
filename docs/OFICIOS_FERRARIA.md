@@ -544,4 +544,6 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
   pó de drusa, lingote de ferro velado e espada de ferro velado (pulso ciano), óleo, sal, esboço, cabo, guarda,
   espada curta (placeholder) e a **peça em obra** com 4 estágios (`META["variants"]`, novo na forja: propriedade
   `oldstories:stage`, registrada no Java na O5). Os blocos da oficina o usuário faz em paralelo.
-
+- 2026-11-28: **O3, barril de têmpera aprovado e instalado, Java sem compilar (`QuenchBarrelBlock`); aguarda o teste
+  no jogo.** Decorativo, com os quatro meios por `/setblock` (`medium`). Roteiro de teste e a lista do que volta na
+  O4 e na O5: `art/forge/fichas/item_quench_barrel.md`.

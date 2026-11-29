@@ -1,6 +1,7 @@
 # Ficha: Barril de têmpera (`quench_barrel`)
 
-> Status: ficha aprovada em 2026-11-28. Etapa O3 de `docs/OFICIOS_FERRARIA.md`.
+> Status: ficha e forma aprovadas em 2026-11-28; instalado no mesmo dia, Java sem compilar, aguarda o teste no jogo.
+> Etapa O3 de `docs/OFICIOS_FERRARIA.md`. Aviso do QA aceito: a salmoura tem 61 elementos (os torrões de sal).
 > **Peça incompleta de propósito:** vapor, efeitos, som e uso ficam para a O4 e a O5. Quem fizer essas etapas
 > **tem que voltar nesta peça**: ver "Voltar nesta peça".
 

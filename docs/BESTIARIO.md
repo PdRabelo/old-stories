@@ -2,12 +2,14 @@
 
 Documentação dos mobs do Old Stories: o que são, onde vivem, como lutam e o que deixam cair. Mobs
 novos entram aqui pela skill `/forge` (modelo em `.claude/skills/forge/bestiario_modelo.md`). Lore é
-opcional: mob que é "só um monstro" tem entrada curta.
+opcional: mob que é "só um monstro" tem entrada curta. O andamento dos mobs da Campina (o que falta
+fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 
 ## Índice
 
 | Mob | id | Papel | Nível | Região | Status |
 |---|---|---|---|---|---|
+| Lobo | `wolf` | comum | 2 | Campina (bordas de mata, pastos) | instalado em 2026-11-29, aguardando compilar e testar |
 | Saqueador | `bandit` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Arqueiro Saqueador | `bandit_archer` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Capitão Saqueador | `bandit_captain` | elite | 5 | — | instalado (modelo humanoide, sem entrada detalhada) |
@@ -102,3 +104,26 @@ Arquivos: ficha `art/forge/fichas/tower_gargoyle.md`, script `art/forge/mobs/tow
 **Lore.** Foi acorrentado diante de uma porta selada. Quem o pôs ali, e o que há atrás, ninguém lembra. Os selos estão partindo, mas o ferro ainda o segura no posto, e ele continua olhando.
 
 Arquivos: ficha `art/forge/fichas/crypt_watcher.md`, script `art/forge/mobs/crypt_watcher.py`, efeito do estouro `art/forge/fx/skills/crypt_watcher_break.py`.
+
+---
+
+## Lobo (`wolf`)
+
+![Lobo](../art/forge/out/wolf/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| comum | 2 | Campina: bordas de mata e pastos, em grupos de 2 ou 3, ou sozinho | Bestial | instalado em 2026-11-29 (3 pelagens), aguardando compilar e testar |
+
+**Conceito.** O lobo da campina: magro, de pernas longas e juba nos ombros. Não procura gente. Nasce cinza, pardo ou escuro.
+
+**Em combate.** É **neutro**: não ataca quem só passa. A menos de 5 blocos ele para, encara e **rosna** (cabeça baixa, juba
+eriçada, rabo alto). Quem se afasta é deixado em paz; quem fica 3 s, chega a 2,5 blocos ou bate é atacado. Se há outro lobo
+calmo a até 10 blocos, o provocado **uiva** antes de atacar, e os outros entram no fim do uivo: é a hora de decidir se fica.
+*Mordida* (colada): cabeça baixa, estoca e **pula para trás**. *Salto* (1,5 a 3,5 blocos): agacha balançando a anca, late e
+salta mordendo no ar. A lição é escolher a briga: um lobo isolado é fácil, a alcateia não.
+
+**Drops.** Couro (60%, 1 a 2). XP 22, sem moedas.
+
+Arquivos: ficha `art/forge/fichas/wolf.md`, script `art/forge/mobs/wolf.py`. Usa o temperamento neutro (`temperament` no
+JSON: `mob/Temperament.java`, `entity/goal/NeutralWarnGoal.java`) e os sons próprios (`sounds`: `mob/MobSounds.java`).

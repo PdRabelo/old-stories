@@ -37,6 +37,11 @@ public class TimedMeleeAttackGoal extends LeashedMeleeAttackGoal {
             }
             return;
         }
+        // Uivando pela alcateia: fica onde está até o uivo acabar.
+        if (mob.isHoldingStill()) {
+            mob.getNavigation().stop();
+            return;
+        }
         super.tick();
         closeLastGap();
     }

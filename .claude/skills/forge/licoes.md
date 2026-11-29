@@ -139,3 +139,25 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   topo da íris. Pupila redonda grande com íris pastel ficou fofo.
 - **Pose de apontar** (haste, braço): resolva a raiz por busca numérica com `FK` e nivele o olho invertendo a rotação dos
   pais (`aim_pose`, `_eye_level`), em vez de chutar ângulos.
+
+## Lobo: rosto pequeno (wolf, 2026-11-29)
+- **Olho tapado pelo focinho é o erro que mais passa:** a ponte do focinho cobria a metade de dentro dos olhos e sobravam dois
+  cantos acesos. Aproxime a câmera no rosto (frente reta e 3/4, escala bem maior que a do `04_head`) antes de mostrar.
+- **Olho de bicho calmo é carta rente à face** (0,06 px à frente), com desenho por texel e alpha: caixa saliente vira óculos,
+  com as laterais pretas. Contorno marrom quente só na pálpebra, pupila de 1 texel; contorno preto em volta toda pesa.
+- **Sobrancelha em V é cara de bravo.** Para um neutro, quase reta e da cor do pelo.
+- **Focinho inclinado:** mandíbula e língua giram com o MESMO pivô dos cubos do focinho (rotação de cubo, osso zerado), senão a
+  boca abre um vão preto. Dentes ficam escondidos dentro da mandíbula; boca fechada não mostra presa.
+- **Quando o usuário diz que o rosto está feio, renderize 3 desenhos lado a lado** (uma constante de estilo no script) para ele
+  escolher.
+- **"Mais parecido com o antigo" e "volta pro formato antigo" são ambíguos:** confirme se é o corpo ou o rosto, e QUAL versão,
+  antes de reconstruir. No lobo, uma reconstrução blocuda inteira foi descartada. Guarde cópia do script antes de trocar a forma.
+
+## Quadrúpede e mob neutro (wolf, 2026-11-29)
+- **Patas de cachorro:** na passada, a pata da frente precisa dobrar o pulso (`toe_pitch` ≈ −48 só nas dianteiras, −18 nas
+  traseiras); com −16 ela viaja chata no ar. Com a ponta para baixo, dê +1 px de `lift` ou o QA acusa pé arrastando.
+- **Quatro patas no chão numa ação:** um `plant_feet(a, fn)` com `leg_ik` por pata (offset, pitch) resolve idle, rosnado,
+  uivo, mordida e salto; o corpo mexe livre e as patas ficam.
+- **Cauda levantada:** corpo que agacha ou empina a traseira enterra a ponta; levante os três gomos, não só o primeiro.
+- **Mob neutro:** use o bloco `temperament` (aviso em loop, provocação e uivo da alcateia). A animação de aviso TEM de ser
+  `loop=True`: o jogo toca uma vez com duração longa e encerra quando o aviso acaba. Testar no criativo não mostra nada.

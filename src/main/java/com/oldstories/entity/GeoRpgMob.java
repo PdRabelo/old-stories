@@ -15,6 +15,8 @@ import com.oldstories.fx.FxNet;
 import com.oldstories.mob.MobAttack;
 import com.oldstories.mob.MobDangle;
 import com.oldstories.mob.MobDefinition;
+import com.oldstories.entity.goal.NeutralWarnGoal;
+import com.oldstories.mob.Temperament;
 import com.oldstories.mob.MobPhases;
 import com.oldstories.mob.fx.Burst;
 
@@ -225,6 +227,15 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private int actionTicksLeft;
     private int actionCounter;
 
+    // --- Temperamento neutro (só no servidor; null = mob que caça) ---
+    private Temperament temperament;
+    /** Já está em luta: a transição de calmo para provocado acontece uma vez. */
+    private boolean engaged;
+    /** Está atendendo ao uivo de outro: entra na luta sem uivar de novo. */
+    private boolean answeringPack;
+    /** Ticks que faltam do uivo (maior que zero = uivando: parado e sem atacar). */
+    private int howlTicks;
+
     // --- Raios, feixe e fases ---
     private final RayAttackRunner rayRunner = new RayAttackRunner(this);
     /** Segunda fase (model.phases); null = mob sem fases. Só no servidor. */
@@ -305,6 +316,88 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             });
             refreshDimensions();
         });
+        definition.temperament().ifPresent(config -> {
+            temperament = config;
+            goalSelector.addGoal(2, new NeutralWarnGoal(this, config));
+        });
+    }
+
+    // --- Temperamento neutro (ver Temperament) ---
+
+    /** Neutro que ainda não "entrou" na luta, ou uivando: fica parado e não começa golpe. */
+    public boolean isHoldingStill() {
+        return temperament != null && (!engaged || howlTicks > 0);
+    }
+
+    /** Encerra a animação de ação em curso, se for esta. */
+    public void clearActionIf(String anim) {
+        if (!level().isClientSide && entityData.get(DATA_ACTION).endsWith("|" + anim)) {
+            clearAction();
+        }
+    }
+
+    private boolean isCalmPackmate() {
+        return temperament != null && isAlive() && getTarget() == null && !isReturningHome();
+    }
+
+    private List<GeoRpgMob> calmPack() {
+        String family = getFamily();
+        float range = temperament.alertRange();
+        if (family == null || range <= 0) {
+            return List.of();
+        }
+        return level().getEntitiesOfClass(GeoRpgMob.class, getBoundingBox().inflate(range),
+                other -> other != this && family.equals(other.getFamily()) && other.isCalmPackmate()
+                        && distanceTo(other) <= range);
+    }
+
+    private void answerPack(LivingEntity target) {
+        answeringPack = true;
+        setTarget(target);
+    }
+
+    private void tickTemperament() {
+        if (temperament == null || !isAlive()) {
+            return;
+        }
+        LivingEntity target = getTarget();
+        // Sem o objetivo de caça do vanilla, ninguém larga o alvo por nós: o temperamento desiste.
+        double giveUp = getAttributeValue(Attributes.FOLLOW_RANGE) * 1.5;
+        if (target != null && (!target.isAlive() || distanceToSqr(target) > giveUp * giveUp
+                || target instanceof Player player && (player.isCreative() || player.isSpectator()))) {
+            setTarget(null);
+            clearThreat();
+            target = null;
+        }
+        if (target == null || isReturningHome()) {
+            engaged = false;
+            answeringPack = false;
+            if (howlTicks > 0) {
+                howlTicks = 0;
+                clearActionIf(temperament.alertAnim());
+            }
+            return;
+        }
+        if (!engaged) {
+            engaged = true;
+            clearActionIf(temperament.warnAnim());
+            if (!answeringPack && !calmPack().isEmpty()) {
+                howlTicks = temperament.alertAnimTicks();
+                playAction(temperament.alertAnim(), howlTicks);
+                temperament.alertSound().ifPresent(sound -> sound.play(level(), this));
+            }
+        }
+        if (howlTicks > 0) {
+            getNavigation().stop();
+            turnTowards(target, 10F);
+            int elapsed = temperament.alertAnimTicks() - howlTicks;
+            if (elapsed == Math.min(temperament.alertDelayTicks(), temperament.alertAnimTicks() - 1)) {
+                for (GeoRpgMob ally : calmPack()) {
+                    ally.answerPack(target);
+                }
+            }
+            howlTicks--;
+        }
     }
 
     // --- Poleiro dormente ---
@@ -985,7 +1078,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     public boolean canStartAttack() {
         return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch
-                && !isTransitioning();
+                && !isTransitioning() && !isHoldingStill();
     }
 
     /** Armando o golpe (antes do primeiro impacto): ainda pode girar para o alvo. */
@@ -1412,6 +1505,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (actionTicksLeft > 0 && --actionTicksLeft == 0) {
             clearAction();
         }
+        tickTemperament();
         if (isAttacking()) {
             if (isReturningHome() || returningToPerch) {
                 // Desistiu da luta (coleira ou volta ao poleiro): cancela o golpe.

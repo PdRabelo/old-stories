@@ -40,7 +40,7 @@ public record MobDefinition(
         Rewards rewards,
         List<MobAbility> abilities,
         Optional<Model> model,
-        Movement movement) {
+        Habits habits) {
 
     public static final Codec<MobDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(MobDefinition::name),
@@ -58,8 +58,20 @@ public record MobDefinition(
             Rewards.CODEC.forGetter(MobDefinition::rewards),
             MobAbilities.CODEC.listOf().optionalFieldOf("abilities", List.of()).forGetter(MobDefinition::abilities),
             Model.CODEC.optionalFieldOf("model").forGetter(MobDefinition::model),
-            Movement.CODEC.optionalFieldOf("movement", Movement.DEFAULT).forGetter(MobDefinition::movement)
+            Habits.CODEC.forGetter(MobDefinition::habits)
     ).apply(instance, MobDefinition::new));
+
+    /**
+     * Hábitos: "movement" (velocidades por estado), "temperament" (mob neutro, ver {@link Temperament}) e
+     * "sounds" (sons próprios, ver {@link MobSounds}). Agrupados só no código, pelo limite de campos do codec.
+     */
+    public record Habits(Movement movement, Optional<Temperament> temperament, Optional<MobSounds> sounds) {
+        public static final MapCodec<Habits> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Movement.CODEC.optionalFieldOf("movement", Movement.DEFAULT).forGetter(Habits::movement),
+                Temperament.CODEC.optionalFieldOf("temperament").forGetter(Habits::temperament),
+                MobSounds.CODEC.optionalFieldOf("sounds").forGetter(Habits::sounds)
+        ).apply(instance, Habits::new));
+    }
 
     /**
      * Modificadores de velocidade de cada estado (multiplicam o atributo "speed"). Padrões: passeio 0,8,
@@ -304,7 +316,19 @@ public record MobDefinition(
         ).apply(instance, Drop::new));
     }
 
-    // Atalhos para não espalhar ".rewards()" e ".ranged()" pelo código.
+    // Atalhos para não espalhar ".rewards()", ".ranged()" e ".habits()" pelo código.
+
+    public Movement movement() {
+        return habits.movement();
+    }
+
+    public Optional<Temperament> temperament() {
+        return habits.temperament();
+    }
+
+    public Optional<MobSounds> sounds() {
+        return habits.sounds();
+    }
 
     public int xp() {
         return rewards.xp();

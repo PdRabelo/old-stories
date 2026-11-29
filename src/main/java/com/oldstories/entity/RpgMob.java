@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.oldstories.entity.goal.LeashedMeleeAttackGoal;
@@ -11,6 +12,8 @@ import com.oldstories.entity.goal.ReturnHomeGoal;
 import com.oldstories.entity.goal.UseAbilityGoal;
 import com.oldstories.mob.MobBehavior;
 import com.oldstories.mob.MobDefinition;
+import com.oldstories.mob.MobSounds;
+import com.oldstories.mob.fx.SoundSpec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -20,6 +23,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -151,7 +155,9 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
 
         // O alerta por dano só chega a mobs da mesma família (sem família: só a quem também não tem), e não a quem
         // dorme: a estátua acorda pelas regras do poleiro, não por ser "alertada".
-        targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+        // O mob neutro ("temperament") não caça e não chama ninguém na hora: a alcateia dele vem pelo uivo.
+        boolean neutral = definition.temperament().isPresent();
+        HurtByTargetGoal hurtBy = new HurtByTargetGoal(this) {
             @Override
             protected void alertOther(Mob other, LivingEntity target) {
                 if (other instanceof RpgMob rpg && java.util.Objects.equals(rpg.getFamily(), RpgMob.this.getFamily())
@@ -159,8 +165,48 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
                     super.alertOther(other, target);
                 }
             }
-        }.setAlertOthers());
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        };
+        targetSelector.addGoal(1, neutral ? hurtBy : hurtBy.setAlertOthers());
+        if (!neutral) {
+            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        }
+    }
+
+    // --- Sons próprios ("sounds" no JSON); o que faltar fica com o padrão de monstro ---
+
+    private Optional<MobSounds> ownSounds() {
+        return definition == null ? Optional.empty() : definition.sounds();
+    }
+
+    @Override
+    public void playAmbientSound() {
+        Optional<SoundSpec> own = ownSounds().flatMap(MobSounds::ambient);
+        if (own.isEmpty()) {
+            super.playAmbientSound();
+        } else if (getTarget() == null) {
+            // em luta quem fala são os sons dos golpes
+            own.get().play(level(), this);
+        }
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return ownSounds().map(MobSounds::ambientIntervalTicks).orElseGet(super::getAmbientSoundInterval);
+    }
+
+    @Override
+    protected void playHurtSound(DamageSource source) {
+        Optional<SoundSpec> own = ownSounds().flatMap(MobSounds::hurt);
+        if (own.isEmpty()) {
+            super.playHurtSound(source);
+        } else {
+            own.get().play(level(), this);
+        }
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ownSounds().flatMap(MobSounds::death).map(SoundSpec::sound).orElseGet(super::getDeathSound);
     }
 
     /** Troca a textura em jogo (a segunda fase de um mob). */

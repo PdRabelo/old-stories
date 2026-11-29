@@ -1,0 +1,174 @@
+{
+  "name": "Lobo",
+  "level": 2,
+  "behavior": "melee",
+  "scale": 1.0,
+  "texture": "oldstories:textures/entity/wolf.png",
+  "health": 45,
+  "damage": 7,
+  "defense": 1,
+  "speed": 0.3,
+  "follow_range": 16,
+  "xp": 22,
+  "coins_min": 0,
+  "coins_max": 0,
+  "drops": [
+    {
+      "item": "minecraft:leather",
+      "chance": 0.6,
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "temperament": {
+    "warn_range": 5.0,
+    "provoke_range": 2.5,
+    "warn_seconds": 3.0,
+    "calm_ticks": 30,
+    "warn_anim": "growl",
+    "warn_sound": {
+      "sound": "minecraft:entity.wolf.growl",
+      "volume": 1.0,
+      "pitch": 0.85,
+      "pitch_jitter": 0.08
+    },
+    "warn_sound_ticks": 28,
+    "alert_range": 10.0,
+    "alert_anim": "howl",
+    "alert_anim_ticks": 28,
+    "alert_delay_ticks": 25,
+    "alert_sound": {
+      "sound": "minecraft:entity.wolf.howl",
+      "volume": 2.0,
+      "pitch": 0.95,
+      "pitch_jitter": 0.05
+    }
+  },
+  "sounds": {
+    "ambient": {
+      "sound": "minecraft:entity.wolf.ambient",
+      "volume": 0.6,
+      "pitch": 0.85,
+      "pitch_jitter": 0.08
+    },
+    "ambient_interval_ticks": 220,
+    "hurt": {
+      "sound": "minecraft:entity.wolf.hurt",
+      "volume": 0.9,
+      "pitch": 0.9,
+      "pitch_jitter": 0.08
+    },
+    "death": {
+      "sound": "minecraft:entity.wolf.death",
+      "volume": 0.9,
+      "pitch": 0.9,
+      "pitch_jitter": 0.08
+    }
+  },
+  "model": {
+    "geo": "oldstories:wolf",
+    "width": 0.9,
+    "height": 1.1,
+    "hurt_ticks": 10,
+    "family": "wolf",
+    "texture_variants": [
+      "oldstories:textures/entity/wolf_parda.png",
+      "oldstories:textures/entity/wolf_escura.png"
+    ],
+    "attacks": [
+      {
+        "anim": "bite",
+        "weight": 3,
+        "min_range": 0.0,
+        "max_range": 1.0,
+        "length_ticks": 18,
+        "cooldown_ticks": 18,
+        "turn_speed": 30,
+        "sound": {
+          "sound": "minecraft:entity.wolf.growl",
+          "volume": 0.6,
+          "pitch": 1.25,
+          "pitch_jitter": 0.08
+        },
+        "hits": [
+          {
+            "tick": 8,
+            "damage": 1.0,
+            "reach": 0.5,
+            "arc": 90,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.fox.bite",
+              "volume": 1.0,
+              "pitch": 0.75,
+              "pitch_jitter": 0.08
+            }
+          }
+        ],
+        "lunges": [
+          {
+            "tick": 6,
+            "forward": 0.22
+          },
+          {
+            "tick": 14,
+            "forward": -0.42,
+            "up": 0.2
+          }
+        ]
+      },
+      {
+        "anim": "leap",
+        "weight": 2,
+        "min_range": 1.5,
+        "max_range": 3.5,
+        "length_ticks": 29,
+        "cooldown_ticks": 24,
+        "turn_speed": 24,
+        "sound": {
+          "sound": "minecraft:entity.wolf.ambient",
+          "volume": 1.1,
+          "pitch": 1.15,
+          "pitch_jitter": 0.05
+        },
+        "lunges": [
+          {
+            "tick": 12,
+            "forward": 0.62,
+            "up": 0.34
+          }
+        ],
+        "hits": [
+          {
+            "tick": 16,
+            "damage": 1.3,
+            "reach": 0.6,
+            "arc": 70,
+            "knockback": 0.35,
+            "sound": {
+              "sound": "minecraft:entity.fox.bite",
+              "volume": 1.0,
+              "pitch": 0.65,
+              "pitch_jitter": 0.08
+            }
+          }
+        ]
+      }
+    ],
+    "gaits": [
+      {
+        "anim": "walk",
+        "stride": 1.359,
+        "cycle": 0.7
+      },
+      {
+        "anim": "run",
+        "stride": 2.545,
+        "cycle": 0.55,
+        "enter": 0.165,
+        "exit": 0.135
+      }
+    ],
+    "render_scale": 0.5
+  }
+}

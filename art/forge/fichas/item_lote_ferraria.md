@@ -2,6 +2,7 @@
 
 > Status: instalado em 2026-11-28. Martelo e tenaz aprovados como textura base (tier 1; os de nível alto vêm
 > depois). Espadas curtas = placeholder, "péssima" no veredito do usuário: refazer pela skill inteira mais tarde.
+> Refeitas em 2026-11-29: `item_short_sword.md` (vale sobre as linhas de espada desta ficha).
 > Os outros itens sem veredito. Uma ficha para o lote inteiro: as peças são do mesmo ofício, da mesma oficina e
 > dividem rampas. Os blocos da oficina (barril de têmpera, rebolo, bancada, lingoteira) o usuário faz em paralelo.
 

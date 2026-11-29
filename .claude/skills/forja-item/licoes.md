@@ -169,6 +169,13 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   pedra; o que se vê é o trecho que avança para a frente. Disco liso esconde o giro: ponha uma marca fora de simetria
   (veio, lasca). Julgue movimento num GIF, não só nos quadros do cartão. Para a prévia contra o vanilla, o modelo
   vanilla tem várias texturas: junte numa folha só e refaça o uv antes de pôr na `Scene`.
+- **Superfície de couro (`assembly_bench`):** couro claro com grão picado leu como cortiça, e costura clara e densa
+  como jogo americano. Funcionou: couro fundo e avermelhado, poucos tons em formas grandes (polido, vincos, mancha),
+  costura miúda. O que prova que é couro é a sobra ENROLADA e amarrada na ponta, com mais altura que a manta (uma
+  ripa baixa lê como madeira).
+- **Uma rampa nova rouba cor das outras:** com o corte em `lab`, um couro grande puxou cavilhas, panos e o desgaste
+  claro da madeira para o laranja. Antes de subir `max_colors`, reaproveite rampas (cavilha = madeira de topo) e faça
+  o desgaste tender a um tom da própria rampa em vez de multiplicar o brilho.
 - **Peça baixa sobre apoio (`ingot_mold`):** dois apoios finos com vão largo leem como pernas de banquinho; pilhas
   largas com vão estreito leem como calços. Recipiente visto de pé precisa de boca larga e conteúdo a 0,5 px da
   borda: a 1 px num molde pequeno, o conteúdo some a 6 blocos. Líquido × sólido se distingue pela forma (encher até a
@@ -177,3 +184,11 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   formas largas, lê a 6 blocos. Desenhe a plaqueta inteira (campo, aro, emblema) no sprite: a faixa do `metal`
   cortava o fundo em dois tons e engolia o cabo. Com `quantize="lab"`, cinza raro cai na caixa de uma cor quente
   (marcas de martelo alaranjadas): conte os texels quentes na face lisa somando TODOS os elementos dela.
+- **Arma é sempre k=2 (`short_sword`, "Gládio de forja"):** a versão em k=4 com degradê foi achada excelente sozinha,
+  mas ao lado do cajado parecia de outro jogo. Compare toda arma nova com o `veil_staff` na mesma escala antes de
+  mostrar. "3D de brinquedo" vinha de proporção curta e gorda, listras lisas, guarda em escada e pomo em bloco.
+- **Lâmina curva em k=2:** em vez de caixas em escada, três camadas finas (fio, corpo recuado, crista) recortadas por
+  alpha nas faces norte/sul, laterais transparentes, com o perfil numa lista de meia largura por fileira de texels.
+  Marca de punção em V espelhado vira carinha: use um talho só, atravessado.
+- **Meça a arma na mão contra a `guild_sword`** (altura do modelo exportado) antes de aprovar: comparar só com o cajado
+  deixou o gládio, que devia ser curto, mais comprido que ela (31,5 contra 20,5 px).

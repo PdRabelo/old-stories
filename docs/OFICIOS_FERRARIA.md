@@ -477,8 +477,6 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
 
 - **Martelo e tenaz de nível alto:** tier na ferramenta (tag, como a picareta de coleta) e o material exigindo o
   tier; arte nova por tier a partir da base de hoje. Entra junto com o primeiro material acima do ferro velado.
-- **Espada curta de verdade:** a de hoje é placeholder (o usuário achou feia; refazer pela `/forja-item` inteira,
-  com entrevista e conceitos, quando a forja chegar no item final).
 
 - **Trocar de profissão**: proposta, custo alto em dinheiro com o mestre e o XP da antiga guardado (volta se
   reaprender). Precisa decisão.
@@ -554,3 +552,8 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
 - 2026-11-28: **O3, lingoteira (`ingot_mold`) aprovada e instalada, Java sem compilar (`IngotMoldBlock`); aguarda o
   teste no jogo.** Decorativa, com ferro e ferro velado em quatro pontos de esfriamento (mais a vazia) por
   `/setblock` (`metal`, `cast`). Roteiro de teste e a lista do que volta: `art/forge/fichas/item_ingot_mold.md`.
+- 2026-11-28: **O3, bancada de montagem (`assembly_bench`) aprovada e instalada; aguarda o teste no jogo.** 2 blocos
+  de largura sem Java (a segunda casa é ar), decorativa. Roteiro de teste e o que volta na O4 e na O5:
+  `art/forge/fichas/item_assembly_bench.md`.
+- 2026-11-29: **espada curta refeita (Gládio de forja), aprovada e instalada; aguarda o teste no jogo.** Ferro e ferro
+  velado com a mesma forma, em k=2 (padrão de toda arma). Ficha e roteiro: `art/forge/fichas/item_short_sword.md`.

@@ -1,0 +1,8 @@
+{
+  "name": "Ferro velado",
+  "items": [
+    "oldstories:veiled_iron_ingot"
+  ],
+  "heat_per_second": 0.14,
+  "cool_per_second": 0.028
+}

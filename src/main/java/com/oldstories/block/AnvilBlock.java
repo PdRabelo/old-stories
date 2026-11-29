@@ -4,10 +4,11 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.smithing.WorkshopActions;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
@@ -27,12 +28,14 @@ import net.minecraft.world.phys.Vec3;
  * A bigorna da ferraria: um {@link ShapeBlock} que segura UMA peça deitada na mesa.
  *
  * <ul>
- * <li>Clique direito com um item da tag {@code workable} e a mesa vazia: pousa um.
- * <li>Clique direito de mão vazia: tira a peça.
+ * <li>Clique direito com um item da tag {@code workable} e a mesa vazia: pousa um (frio).
+ * <li>Clique direito com a tenaz: pega ou pousa a peça, quente ou fria.
+ * <li>Clique direito de mão vazia: tira a peça, se fria; quente, queima.
  * <li>Clique direito com um item da tag {@code hammers} e peça na mesa: pancada (som e faíscas). Ainda não muda a
- * peça: forma, tensão e notas são da etapa O5 de docs/OFICIOS_FERRARIA.md. Ligar ao braseiro e limitar quem usa é
- * da O4, e é nela que a peça quente passa a não sair daqui.
+ * peça: forma, tensão e notas são da etapa O5 de docs/OFICIOS_FERRARIA.md.
  * </ul>
+ *
+ * <p>Tudo isso só numa bigorna ligada a um braseiro e com direito de uso (O4, {@code WorkshopActions}).
  *
  * <p>Qualquer outro item segue o comportamento normal dele. Os números vêm do {@link AnvilSetup}. Registrado pelo
  * {@code ModBlocks} quando a linha de {@code oldstories_blocks.json} tem {@code anvil}.
@@ -59,41 +62,13 @@ public class AnvilBlock extends ShapeBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
-        if (stack.isEmpty() || player.isSpectator() || !(level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-        if (stack.is(setup.hammers()) && !anvil.piece().isEmpty()) {
-            if (!level.isClientSide() && !player.getCooldowns().isOnCooldown(stack.getItem())) {
-                player.getCooldowns().addCooldown(stack.getItem(), setup.strike().cooldown());
-                strike((ServerLevel) level, pos, state);
-            }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide());
-        }
-        if (stack.is(setup.workable()) && anvil.piece().isEmpty()) {
-            if (!level.isClientSide()) {
-                anvil.setPiece(stack.copyWithCount(1));
-                stack.consume(1, player);
-                level.playSound(null, pos, SoundEvents.ANVIL_HIT, SoundSource.BLOCKS, 0.25F, 1.2F);
-            }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide());
-        }
-        return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;    // o outro item age como sempre
+        return WorkshopActions.anvilItem(this, stack, state, level, pos, player);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
-        if (player.isSpectator() || !player.getMainHandItem().isEmpty()
-                || !(level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil) || anvil.piece().isEmpty()) {
-            return InteractionResult.PASS;
-        }
-        if (!level.isClientSide()) {
-            ItemStack piece = anvil.piece().copy();
-            anvil.setPiece(ItemStack.EMPTY);
-            player.setItemInHand(InteractionHand.MAIN_HAND, piece);
-            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 0.9F);
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return WorkshopActions.anvilHand(level, pos, player);
     }
 
     /** O ponto de pouso no mundo: o do JSON (frente para o norte) girado em volta de Y com a {@code facing}. */
@@ -107,7 +82,7 @@ public class AnvilBlock extends ShapeBlock implements EntityBlock {
         return new Vec3(pos.getX() + 0.5 + x, pos.getY() + setup.slot().y() / 16.0, pos.getZ() + 0.5 + z);
     }
 
-    private void strike(ServerLevel level, BlockPos pos, BlockState state) {
+    public void strike(ServerLevel level, BlockPos pos, BlockState state) {
         AnvilSetup.Strike strike = setup.strike();
         Vec3 at = slotPosition(pos, state);
         float pitch = Mth.lerp(level.getRandom().nextFloat(), strike.pitchMin(), strike.pitchMax());

@@ -4,7 +4,13 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.smithing.Station;
+import com.oldstories.smithing.Workshop;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -19,8 +25,9 @@ import net.minecraft.world.phys.BlockHitResult;
  * as partes de {@link PieceMotion} são desenhadas no cliente pelo {@code AnimatedPieceRenderer}. Colisão e contorno
  * são os da pose de repouso e não se mexem.
  *
- * <p>Parada até alguém clicar: cada clique direito é uma bombeada ({@link PieceMotion}). Ainda não aquece nada; a
- * oficina (docs/OFICIOS_FERRARIA.md, etapa O4) é que vai ligar o sopro ao braseiro e limitar quem pode bombear.
+ * <p>Parada até alguém clicar: cada clique direito é uma bombeada ({@link PieceMotion}). Se a peça é o fole de uma
+ * oficina (tag {@code oldstories:workshop/bellows}), a bombeada pede braseiro perto e direito de uso, e sopra o
+ * braseiro com a força do quanto o fole estava aberto (docs/OFICIOS_FERRARIA.md 6.3).
  *
  * <p>Registrado pelo {@code ModBlocks} quando a linha de {@code oldstories_blocks.json} tem {@code motion}.
  */
@@ -55,6 +62,13 @@ public class AnimatedShapeBlock extends ShapeBlock implements EntityBlock {
         if (piece.isBlowing(motion)) {
             return InteractionResult.CONSUME;
         }
+        ForgeHearthBlockEntity core = null;
+        if (Station.of(state) == Station.BELLOWS) {                 // o fole da oficina: só com braseiro e direito
+            core = Workshop.claimAt((ServerPlayer) player, pos);
+            if (core == null) {
+                return InteractionResult.CONSUME;
+            }
+        }
         float strength = motion.openness(piece.angle(motion, 0F));
         level.blockEvent(pos, this, AnimatedPieceBlockEntity.PUMP_EVENT,
                 Math.round(strength * AnimatedPieceBlockEntity.STRENGTH_STEPS));
@@ -62,6 +76,16 @@ public class AnimatedShapeBlock extends ShapeBlock implements EntityBlock {
         if (sound != null) {                                        // sopro curto soa mais baixo
             level.playSound(null, pos, sound.event(), SoundSource.BLOCKS,
                     sound.volume() * (0.35F + 0.65F * strength), sound.pitch());
+        }
+        if (core != null) {
+            switch (core.pump(strength)) {
+                case OUT -> player.displayClientMessage(Component.translatable("oldstories.workshop.fire_out")
+                        .withStyle(ChatFormatting.GRAY), true);
+                case NO_COAL -> player.displayClientMessage(Component.translatable("oldstories.workshop.ash")
+                        .withStyle(ChatFormatting.GRAY), true);
+                case OK -> {
+                }
+            }
         }
         return InteractionResult.CONSUME;
     }

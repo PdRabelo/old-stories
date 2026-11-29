@@ -5,12 +5,14 @@ import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientProfessions;
 import com.oldstories.client.ClientQuestLog;
 import com.oldstories.client.ClientStatsCache;
+import com.oldstories.client.ClientWorkshop;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.dialogue.DialogueManager;
 import com.oldstories.poster.PosterViews;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.shop.ShopManager;
 import com.oldstories.skill.SkillManager;
+import com.oldstories.smithing.WorkshopSessions;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -21,7 +23,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "12";
+    private static final String PROTOCOL_VERSION = "13";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -105,6 +107,16 @@ public final class ModNetwork {
                         case ACCEPT -> payload.pos().ifPresent(pos -> PosterViews.accept(player, pos));
                         case ABANDON -> payload.quest().ifPresent(quest -> PosterViews.abandon(player, quest));
                         case VIEW_CONTRACT -> payload.quest().ifPresent(quest -> PosterViews.openContract(player, quest));
+                    }
+                }));
+
+        registrar.playToClient(SyncWorkshopPayload.TYPE, SyncWorkshopPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientWorkshop.update(payload)));
+
+        registrar.playToServer(ToggleWorkshopPayload.TYPE, ToggleWorkshopPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        WorkshopSessions.toggle(player);
                     }
                 }));
 

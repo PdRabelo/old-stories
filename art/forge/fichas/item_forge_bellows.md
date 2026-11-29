@@ -46,8 +46,9 @@ um uma fração do ângulo. Assim a sanfona abre e fecha em leque, sem esticar t
 (28°). Cada clique direito é uma bombeada: sopra em 20 ticks (até 6°) e reenche em 30. Clicado enquanto reenche, dá
 um sopro curto, proporcional ao quanto estava aberto (mais rápido e mais baixo); durante o sopro o clique não faz
 nada. A ordem é sopro e depois reenchimento, para o sopro responder ao clique. Tempos, ângulos e som em
-`META["motion"]` (mudar pede reinstalar e reabrir o jogo). O som é provisório (vanilla). Faísca e calor no braseiro
-entram com a oficina (O4); até lá qualquer jogador pode bombear.
+`META["motion"]` (mudar pede reinstalar e reabrir o jogo). O som é provisório (vanilla). Desde a O4 (2026-11-29) a
+bombeada pede braseiro a até 4 blocos e direito de uso, sobe o calor e solta faísca no ninho (cinza sem carvão ou
+com o fogo apagado).
 
 **Na forja (genérico, serve a outra peça móvel):**
 - `META["motion"]` na peça: pivô, eixo, ângulo mínimo, máximo e de repouso, fração por parte, ciclo.

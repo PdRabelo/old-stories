@@ -6,6 +6,7 @@ import com.oldstories.client.screen.QuestJournalScreen;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.network.DodgePayload;
 import com.oldstories.network.SetCombatModePayload;
+import com.oldstories.network.ToggleWorkshopPayload;
 import com.oldstories.network.UseSkillPayload;
 import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.StatFormulas;
@@ -33,6 +34,9 @@ public final class ClientKeys {
             new KeyMapping("key.oldstories.dodge", InputConstants.KEY_LALT, CATEGORY);
     public static final KeyMapping QUEST_JOURNAL =
             new KeyMapping("key.oldstories.quest_journal", InputConstants.KEY_J, CATEGORY);
+    /** Sai do modo oficina, ou entra na oficina mais perto (docs/OFICIOS_FERRARIA.md 6.4). */
+    public static final KeyMapping WORKSHOP =
+            new KeyMapping("key.oldstories.workshop", InputConstants.KEY_G, CATEGORY);
 
     /** Último tick de jogo em que o jogador esquivou (para respeitar a recarga sem esperar o servidor). */
     private static long lastDodgeGameTime = Long.MIN_VALUE / 2;
@@ -47,6 +51,7 @@ public final class ClientKeys {
         event.register(TOGGLE_COMBAT);
         event.register(DODGE);
         event.register(QUEST_JOURNAL);
+        event.register(WORKSHOP);
     }
 
     /**
@@ -103,6 +108,9 @@ public final class ClientKeys {
         }
         while (DODGE.consumeClick()) {
             tryDodge(mc);
+        }
+        while (WORKSHOP.consumeClick()) {
+            PacketDistributor.sendToServer(ToggleWorkshopPayload.INSTANCE);
         }
         if (CombatMode.isLocalActive()) {
             for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {

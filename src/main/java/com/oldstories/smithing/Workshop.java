@@ -1,0 +1,186 @@
+package com.oldstories.smithing;
+
+import java.util.List;
+
+import org.jetbrains.annotations.Nullable;
+
+import com.oldstories.OldStories;
+import com.oldstories.block.ForgeHearthBlock;
+import com.oldstories.block.ForgeHearthBlockEntity;
+import com.oldstories.profession.ProfessionManager;
+import com.oldstories.registry.ModDataComponents;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.Level;
+
+/**
+ * As regras comuns da oficina (docs/OFICIOS_FERRARIA.md seções 6 e 7): de qual núcleo um bloco é, quem pode usar,
+ * a peça quente e a tenaz. Os blocos chamam daqui; o modo oficina mora em {@link WorkshopSessions}.
+ */
+public final class Workshop {
+    private Workshop() {}
+
+    // --- tags de item (data/oldstories/tags/item/)
+
+    public static final TagKey<Item> TONGS = itemTag("forge_tongs");
+    public static final TagKey<Item> HAMMERS = itemTag("forge_hammers");
+    public static final TagKey<Item> SCRAPERS = itemTag("forge_scrapers");
+    /** O que abastece o braseiro (carvão, carvão vegetal). */
+    public static final TagKey<Item> FUEL = itemTag("forge_fuel");
+    /** O que acende o braseiro (isqueiro, bola de fogo). */
+    public static final TagKey<Item> IGNITERS = itemTag("forge_igniters");
+    /** O que pousa no ninho do braseiro: a peça, o lingote, o cadinho. */
+    public static final TagKey<Item> NESTABLE = itemTag("hearth_nestable");
+
+    private static TagKey<Item> itemTag(String name) {
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(OldStories.MODID, name));
+    }
+
+    // --- de qual núcleo
+
+    /**
+     * O núcleo a que o bloco em {@code pos} está ligado: o da fileira de braseiro mais próxima, contando até
+     * {@code link_radius} blocos (em cubo) de qualquer bloco da fileira. Null se não há braseiro por perto. Para um
+     * braseiro, é o da própria fileira.
+     */
+    @Nullable
+    public static ForgeHearthBlockEntity coreFor(Level level, BlockPos pos) {
+        if (level.getBlockState(pos).getBlock() instanceof ForgeHearthBlock) {
+            return ForgeHearthBlockEntity.core(level, pos);
+        }
+        int r = WorkshopConfig.get().linkRadius();
+        BlockPos best = null;
+        int bestDistance = Integer.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, -r, -r), pos.offset(r, r, r))) {
+            if (level.getBlockState(p).getBlock() instanceof ForgeHearthBlock) {
+                int d = (int) p.distSqr(pos);
+                if (d < bestDistance) {
+                    bestDistance = d;
+                    best = p.immutable();
+                }
+            }
+        }
+        return best == null ? null : ForgeHearthBlockEntity.core(level, best);
+    }
+
+    /** Os blocos de oficina ligados a {@code core} (sem contar o braseiro), como bits de {@link Station}. */
+    public static int stations(ForgeHearthBlockEntity core) {
+        Level level = core.getLevel();
+        if (level == null) {
+            return 0;
+        }
+        int r = WorkshopConfig.get().linkRadius();
+        int found = Station.HEARTH.bit();
+        List<BlockPos> row = core.row();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        for (BlockPos hearth : row) {
+            for (BlockPos p : BlockPos.betweenClosed(hearth.offset(-r, -r, -r), hearth.offset(r, r, r))) {
+                Station station = Station.of(level.getBlockState(p));
+                if (station == null || station == Station.HEARTH || (found & station.bit()) != 0
+                        || !seen.add(p.immutable())) {
+                    continue;
+                }
+                ForgeHearthBlockEntity linked = coreFor(level, p);
+                if (linked == core) {
+                    found |= station.bit();
+                }
+            }
+        }
+        return found;
+    }
+
+    // --- quem pode usar (6.2)
+
+    /** Por que o jogador não pode usar a oficina agora, ou null se pode. */
+    @Nullable
+    public static Component denial(ServerPlayer player, ForgeHearthBlockEntity core) {
+        WorkshopConfig config = WorkshopConfig.get();
+        if (!ProfessionManager.has(player, config.profession())) {
+            return Component.translatable("oldstories.workshop.need_profession");
+        }
+        if (core.owner() != null && !core.owner().equals(player.getUUID())) {
+            return Component.translatable("oldstories.workshop.owned", core.ownerName());
+        }
+        if (core.user() != null && !core.user().equals(player.getUUID())) {
+            return Component.translatable("oldstories.workshop.busy", core.userName());
+        }
+        return null;
+    }
+
+    /**
+     * O jogador vai usar um bloco ligado a {@code core}: confere o direito de uso (avisa na tela se não pode) e põe
+     * o jogador no modo oficina deste núcleo, se ainda não estiver. Uma oficina atende uma pessoa por vez.
+     */
+    public static boolean claim(ServerPlayer player, ForgeHearthBlockEntity core) {
+        Component denied = denial(player, core);
+        if (denied != null) {
+            player.displayClientMessage(denied.copy().withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        if (!WorkshopSessions.isUsing(player.getUUID(), player.level(), core.getBlockPos())) {
+            WorkshopSessions.enter(player, core);
+        }
+        return true;
+    }
+
+    /** O núcleo do bloco em {@code pos} com o direito de uso já conferido, ou null (e o aviso já foi dado). */
+    @Nullable
+    public static ForgeHearthBlockEntity claimAt(ServerPlayer player, BlockPos pos) {
+        ForgeHearthBlockEntity core = coreFor(player.level(), pos);
+        if (core == null) {
+            player.displayClientMessage(Component.translatable("oldstories.workshop.no_hearth",
+                    WorkshopConfig.get().linkRadius()).withStyle(ChatFormatting.GRAY), true);
+            return null;
+        }
+        return claim(player, core) ? core : null;
+    }
+
+    // --- a peça quente (7)
+
+    public static boolean isHot(ItemStack stack, Level level) {
+        return Temperature.of(stack, level) > WorkshopConfig.get().piece().hotAbove();
+    }
+
+    /** Pegou metal quente sem a tenaz: queima de leve, e a peça fica onde estava. */
+    public static void burn(ServerPlayer player) {
+        player.hurt(player.damageSources().hotFloor(), WorkshopConfig.get().piece().burnDamage());
+        player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS,
+                0.4F, 1.6F);
+        player.displayClientMessage(Component.translatable("oldstories.workshop.burn")
+                .withStyle(ChatFormatting.GOLD), true);
+    }
+
+    // --- a tenaz
+
+    /** A peça presa na tenaz (cópia), ou vazio. */
+    public static ItemStack held(ItemStack tongs) {
+        ItemContainerContents contents = tongs.get(ModDataComponents.HELD_PIECE.get());
+        if (contents == null) {
+            return ItemStack.EMPTY;
+        }
+        return contents.stream().filter(s -> !s.isEmpty()).findFirst().orElse(ItemStack.EMPTY);
+    }
+
+    public static void hold(ItemStack tongs, ItemStack piece) {
+        if (piece.isEmpty()) {
+            tongs.remove(ModDataComponents.HELD_PIECE.get());
+        } else {
+            tongs.set(ModDataComponents.HELD_PIECE.get(), ItemContainerContents.fromItems(List.of(piece)));
+        }
+    }
+
+    public static void tongsSound(Level level, BlockPos pos) {
+        level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 1.4F);
+    }
+}

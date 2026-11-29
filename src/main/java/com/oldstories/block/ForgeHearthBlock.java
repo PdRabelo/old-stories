@@ -5,26 +5,42 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.google.gson.JsonObject;
+import com.oldstories.registry.ModWorkshop;
+import com.oldstories.smithing.WorkshopActions;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * O braseiro de forja: peça que emenda com o fogo ({@code heat}) e o carvão ({@code coal}) no blockstate. Modelos,
  * luz, partículas e o estado de quem é posto no mundo vêm do {@code oldstories_blocks.json}, escrito pela forja de
  * blocos ({@code state_default}, {@code state_light}, {@code state_particles}; chave = "{heat}_{coal}").
  *
- * <p>Ainda é decorativo: o estado só muda por comando. A oficina (docs/OFICIOS_FERRARIA.md, etapa O4) é que vai
- * mandar nele, com a fileira inteira junto.
+ * <p>É o núcleo da oficina (docs/OFICIOS_FERRARIA.md 6.1 e 6.3): o {@link ForgeHearthBlockEntity} da cabeça da
+ * fileira guarda o calor, o carvão e a peça no ninho, e manda no estado da fileira inteira. Posto e nunca usado, ele
+ * fica no estado em que foi posto (decorativo). Os cliques estão em {@link WorkshopActions}.
  */
-public class ForgeHearthBlock extends ConnectedBlock {
+public class ForgeHearthBlock extends ConnectedBlock implements EntityBlock {
 
     public enum Heat implements StringRepresentable {
         OFF, EMBER, HOT, WHITE;
@@ -85,6 +101,43 @@ public class ForgeHearthBlock extends ConnectedBlock {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(HEAT, COAL);
+    }
+
+    @Override
+    @Nullable
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ForgeHearthBlockEntity(pos, state);
+    }
+
+    @Override
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            BlockEntityType<T> type) {
+        if (level.isClientSide() || type != ModWorkshop.HEARTH.get()) {
+            return null;
+        }
+        return (BlockEntityTicker<T>) (BlockEntityTicker<ForgeHearthBlockEntity>) ForgeHearthBlockEntity::serverTick;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        return WorkshopActions.hearthItem(stack, level, pos, player, hand);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
+        return WorkshopActions.hearthHand(level, pos, player);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ForgeHearthBlockEntity hearth) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, hearth.nest());
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

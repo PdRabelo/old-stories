@@ -54,6 +54,7 @@ public class OldStories {
         ModPosters.BLOCK_ENTITIES.register(modEventBus);   // registra também os dois blocos e itens de cartaz
         com.oldstories.registry.ModAnimatedPieces.BLOCK_ENTITIES.register(modEventBus);   // peças animadas (fole)
         com.oldstories.registry.ModAnvils.BLOCK_ENTITIES.register(modEventBus);           // bigorna
+        com.oldstories.registry.ModWorkshop.BLOCK_ENTITIES.register(modEventBus);         // braseiro (núcleo)
         ModItems.ITEMS.register(modEventBus);
         com.oldstories.registry.ModDataComponents.COMPONENTS.register(modEventBus);
         ModItems.TABS.register(modEventBus);
@@ -79,6 +80,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(HarvestEvents.class);
         NeoForge.EVENT_BUS.register(com.oldstories.profession.ProfessionEvents.class);
         NeoForge.EVENT_BUS.register(PosterEvents.class);
+        NeoForge.EVENT_BUS.register(com.oldstories.smithing.WorkshopSessions.class);   // modo oficina
         NeoForge.EVENT_BUS.register(ContractEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
         NeoForge.EVENT_BUS.register(WorldgenEvents.class);

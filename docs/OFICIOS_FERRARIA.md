@@ -557,3 +557,57 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
   `art/forge/fichas/item_assembly_bench.md`.
 - 2026-11-29: **espada curta refeita (Gládio de forja), aprovada e instalada; aguarda o teste no jogo.** Ferro e ferro
   velado com a mesma forma, em k=2 (padrão de toda arma). Ficha e roteiro: `art/forge/fichas/item_short_sword.md`.
+- 2026-11-29: **O4 escrita, Java sem compilar; aguarda o teste no jogo.**
+  - **Núcleo:** `ForgeHearthBlockEntity` em todo braseiro; manda o da **cabeça** da fileira (o bloco sem vizinho
+    do lado anti-horário da frente, ponta `single`/`left`, onde está o ninho). Um calor, um carvão, um ninho e um
+    dono por fileira, e a fileira inteira troca de `heat`/`coal` junto. Braseiro posto à mão ou pela mesa fica
+    **decorativo** (a ferraria da vila continua acesa) até alguém mexer: aí o calor e o carvão nascem do estado que
+    ele mostrava e passam a ser simulados. Emendar um braseiro na ponta passa tudo para a nova cabeça; quebrar a
+    cabeça derruba a peça do ninho.
+  - **Ligação:** fole, bigorna, barril, rebolo, lingoteira e bancada se ligam ao braseiro mais próximo a até
+    `link_radius` (4) blocos de qualquer bloco da fileira, calculado na hora (nada salvo). Qual bloco é qual vem das
+    tags de bloco `oldstories:workshop/<estação>`. Ao entrar, a oficina avisa o que falta.
+  - **Calor e carvão** (6.3), números em `forge_workshop/default.json`: carvão e carvão vegetal (tag `forge_fuel`)
+    valem 4 unidades, até 16; isqueiro ou bola de fogo (tag `forge_igniters`) acende em 18 (brasa), com carvão. Cada
+    bombeada sobe até 7 × o quanto o fole estava aberto (mínimo 25%) e gasta 0,25 de carvão; o fogo aceso gasta
+    0,6 por minuto. O calor cai `0,15 + 0,012 × calor` por segundo, 3 vezes isso sem carvão. Estados: brasa a partir
+    de 1, vivo de 35, branco de 75; sem carvão o fogo não passa de brasa. Sem fole não passa da brasa do acender.
+    Fole com o fogo apagado levanta cinza e avisa; sem carvão, só cinza.
+  - **Direito de uso** (6.2): precisa do ofício (`profession`); oficina com dono só o dono usa; **uma pessoa por
+    vez** ("Em uso por Fulano"). Dono por comando de GM até existirem as escrituras de lote; aluguel é da O7.
+  - **Modo oficina** (6.4, `WorkshopSessions`): entra sozinho a `enter_radius` (3) blocos com direito de uso, ou ao
+    usar um bloco da oficina; sai a mais de `exit_radius` (6), ao morrer, trocar de dimensão, deslogar, ligar o
+    combate, ou pela tecla **G** (Modo oficina; entra de novo pela mesma tecla). Os slots 1 a 5 da hotbar recebem
+    tenaz, martelo, raspador, peça e carvão, por **troca de lugar** com o inventário (nada é copiado), e voltam ao
+    sair. O que falta fica com véu vermelho no slot. HUD à direita da hotbar: barra de calor com as marcas de vivo
+    e branco, carvão, a peça no ninho e na tenaz com a temperatura.
+  - **Temperatura** (7): componente `oldstories:temperature` (valor, momento, esfriamento do metal), calculado sem
+    tick. No ninho a peça se aproxima do calor do braseiro na velocidade do metal; fora, esfria. Metais em
+    `smith_material/` (ferro: lingote e peça em obra; ferro velado: lingote), por enquanto só com `heat_per_second`
+    e `cool_per_second`. Acima de `hot_above` (25) a peça é quente: pegar de mão queima (2 de dano, a peça fica) e
+    a peça brilha no ninho e na bigorna. Na dica: "Quente (64°)" ou "Morno".
+  - **Tenaz** (componente `oldstories:held_piece`): vazia pega do ninho ou da bigorna, cheia pousa; clique no ar
+    solta a peça no inventário se já esfriou, senão avisa. Na dica: "Segurando: …". A propriedade de item
+    `oldstories:holding` (0/1/2) já existe para a arte da tenaz cheia, que ainda não existe.
+  - Bigorna, fole e rebolo da oficina pedem braseiro perto e direito de uso; o barril, a lingoteira e a bancada
+    contam como estações mas ainda não têm clique (O5).
+  - GM: `/oldstories workshop` (estado do braseiro mais perto), `owner <jogador>`, `unowner`, `heat <0-100>`,
+    `coal <unidades>`.
+  - Fora da O4, de propósito: qualidade da oficina e das ferramentas (O6), ferramentas da casa e aluguel (O7), som de
+    crepitar e gestos (O5), câmera travada na bigorna (O5), cor da peça pela temperatura (O5).
+  - Roteiro de teste:
+    1. `/oldstories profession learn oldstories:smithing`; pegar `smith_tongs`, `smith_hammer`, `slag_scraper`,
+       `iron_ingot`, carvão e isqueiro. Montar braseiro (1 a 3 blocos), fole e bigorna a até 4 blocos.
+    2. Chegar perto: entra no modo oficina, a hotbar se arruma, a HUD aparece, o aviso diz o que falta. G sai
+       (ferramentas voltam) e G entra de novo. Afastar 7 blocos sai sozinho.
+    3. Braseiro apagado (`/oldstories workshop heat 0` e `coal 0`): carvão no braseiro (até cheio), isqueiro acende
+       em brasa, fole bombeia: o fogo passa a vivo e a branco, a fileira inteira junto. Parar de bombear: volta a
+       vivo, brasa, apaga. Sem carvão: só cinza.
+    4. Lingote frio no ninho (de mão), ver esquentar na HUD e brilhar. Pegar de mão quente: queima e fica. Pegar com a
+       tenaz, levar à bigorna, pousar; martelar (faísca); tirar com a tenaz; esperar esfriar e clicar no ar para
+       soltar no inventário.
+    5. Segundo jogador com o ofício: "Em uso por …". Sem o ofício: "Você não sabe usar isso."
+       `/oldstories workshop owner <outro>`: "Esta oficina é de …". Fole ou bigorna longe de braseiro: "Precisa de
+       um braseiro…".
+    6. Emendar um braseiro novo na ponta da cabeça com peça no ninho: a peça passa para o novo ninho. Sair e voltar
+       ao mundo: calor, carvão e ninho continuam. Braseiro da vila (posto pela mesa) segue aceso até alguém mexer.

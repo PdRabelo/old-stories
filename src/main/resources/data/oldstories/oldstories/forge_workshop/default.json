@@ -1,0 +1,28 @@
+{
+  "profession": "oldstories:smithing",
+  "link_radius": 4,
+  "enter_radius": 3,
+  "exit_radius": 6,
+  "heat": {
+    "ignite": 18,
+    "pump": 7.0,
+    "short_pump_min": 0.25,
+    "decay_base": 0.15,
+    "decay_per_heat": 0.012,
+    "decay_without_coal": 3.0,
+    "ember_from": 1,
+    "hot_from": 35,
+    "white_from": 75
+  },
+  "coal": {
+    "per_item": 4.0,
+    "max": 16.0,
+    "per_pump": 0.25,
+    "per_minute_lit": 0.6,
+    "low_below": 6.0
+  },
+  "piece": {
+    "hot_above": 25,
+    "burn_damage": 2.0
+  }
+}

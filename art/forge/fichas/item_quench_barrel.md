@@ -68,8 +68,8 @@ Na O3 o barril é só arte e quatro estados. O agente que fizer a O4 e a O5 **pr
 (`QuenchBarrelBlock`), na arte (`art/forge/block/blocks/quench_barrel.py`) e nesta ficha.
 
 **O4 (a oficina):**
-- [ ] O barril se liga ao núcleo (braseiro) a até 4 blocos (spec 6.1) e obedece ao direito de uso (6.2).
-- [ ] Peça quente só entra pela tenaz; contar como bloco da oficina (nível de equipamento).
+- [x] O barril se liga ao núcleo (braseiro) a até 4 blocos (spec 6.1) e conta como estação da oficina (2026-11-29). O direito de uso entra com o primeiro clique dele, na O5.
+- [ ] Peça quente só entra pela tenaz (na O5, com o mergulho); nível de equipamento na nota (O6).
 
 **O5 (o ciclo):**
 - [ ] Encher: balde de água; frasco de óleo (`quench_oil`); sal na água vira salmoura. Esvaziar e trocar de meio.

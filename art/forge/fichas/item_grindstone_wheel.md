@@ -64,7 +64,7 @@
 - **Som:** rangido e pedra rodando, provisórios (vanilla) até a O5.
 
 ## Voltar nesta peça (O4 e O5)
-**O4:** [ ] ligar ao núcleo (braseiro) a até 4 blocos e obedecer ao direito de uso; contar como bloco da oficina.
+**O4:** [x] ligado ao núcleo (braseiro) a até 4 blocos e contado como estação da oficina (2026-11-29). Pedalar pede braseiro perto e direito de uso. O nível de equipamento na nota é da O6.
 
 **O5:**
 - [ ] Segurar para pedalar (em vez de um clique por pedalada) e o mini-jogo de ângulo (spec 8.5).

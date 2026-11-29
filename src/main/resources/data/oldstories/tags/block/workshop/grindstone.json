@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "oldstories:grindstone_wheel",
+      "required": false
+    }
+  ]
+}

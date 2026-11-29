@@ -4,7 +4,11 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.smithing.Station;
+import com.oldstories.smithing.Workshop;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -19,8 +23,9 @@ import net.minecraft.world.phys.BlockHitResult;
  * de {@link SpinMotion} são desenhados no cliente pelo {@code SpinPieceRenderer}. Colisão e contorno não se mexem.
  *
  * <p>Cada clique direito é uma pedalada (segurar o botão pedala em sequência). Ainda não amola nada: o mini-jogo, as
- * faíscas e moer a drusa são da O5, e quem pode pedalar é da O4 (docs/OFICIOS_FERRARIA.md; a lista está em
- * art/forge/fichas/item_grindstone_wheel.md, "Voltar nesta peça").
+ * faíscas e moer a drusa são da O5 (docs/OFICIOS_FERRARIA.md; a lista está em
+ * art/forge/fichas/item_grindstone_wheel.md, "Voltar nesta peça"). O rebolo da oficina (tag
+ * {@code oldstories:workshop/grindstone}) só pedala com braseiro perto e direito de uso (O4).
  *
  * <p>Registrado pelo {@code ModBlocks} quando o {@code motion} da peça tem {@code "type": "spin"}.
  */
@@ -51,6 +56,9 @@ public class SpinShapeBlock extends ShapeBlock implements EntityBlock {
         }
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
+        }
+        if (Station.of(state) == Station.GRINDSTONE && Workshop.claimAt((ServerPlayer) player, pos) == null) {
+            return InteractionResult.CONSUME;                       // o rebolo da oficina: braseiro e direito
         }
         float speed = motion.kicked(piece.wheel(motion, 0F).speed());
         level.blockEvent(pos, this, SpinPieceBlockEntity.PEDAL_EVENT,

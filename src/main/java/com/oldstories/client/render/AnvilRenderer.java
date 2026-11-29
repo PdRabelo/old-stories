@@ -7,7 +7,10 @@ import com.oldstories.block.AnvilBlockEntity;
 import com.oldstories.block.AnvilSetup;
 import com.oldstories.block.PieceShapes;
 import com.oldstories.block.ShapeBlock;
+import com.oldstories.client.OldStoriesClient;
+import com.oldstories.smithing.Temperature;
 
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -48,7 +51,9 @@ public class AnvilRenderer implements BlockEntityRenderer<AnvilBlockEntity> {
         pose.mulPose(Axis.YP.rotationDegrees(slot.yaw()));
         pose.mulPose(Axis.XP.rotationDegrees(slot.pitch()));
         pose.scale(slot.scale(), slot.scale(), slot.scale());
-        items.renderStatic(piece, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers,
+        int glow = Temperature.of(piece, anvil.getLevel()) > OldStoriesClient.HOT_GLOW ? LightTexture.FULL_BRIGHT
+                : light;                                       // peça quente: a brasa aparece no escuro
+        items.renderStatic(piece, ItemDisplayContext.NONE, glow, OverlayTexture.NO_OVERLAY, pose, buffers,
                 anvil.getLevel(), (int) anvil.getBlockPos().asLong());
         pose.popPose();
     }

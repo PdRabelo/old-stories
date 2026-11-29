@@ -1,0 +1,9 @@
+{
+  "name": "Ferro",
+  "items": [
+    "oldstories:workpiece",
+    "minecraft:iron_ingot"
+  ],
+  "heat_per_second": 0.18,
+  "cool_per_second": 0.035
+}

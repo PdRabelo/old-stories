@@ -70,13 +70,13 @@ São 10 combinações que valem (vazio × 2, pouco × 4, cheio × 4).
 - **Luz e partículas por estado**, no `oldstories_blocks.json`.
 - Java: bloco do braseiro com as duas propriedades. **Fica sem compilar** até o teste.
 - Mesa: o olho precisa desenhar o estado padrão.
-- **Fora desta etapa (O4):** block entity, calor e carvão de verdade, a fileira mudando junto, a peça e o cadinho
-  desenhados no ninho.
+- **O4 (2026-11-29):** block entity na cabeça da fileira, calor e carvão de verdade, a fileira mudando junto, a
+  peça e o cadinho desenhados no ninho (luz cheia quando quente). Da O5: o brilho por cor da temperatura e o som.
 
 ## Regras de jogo
 - Nesta etapa é decorativo, e o estado só muda por `/setblock`.
 - **Estado padrão** (colocado à mão ou pela mesa): `heat=vivo`, `coal=cheio`, para a ferraria continuar acesa.
-  Quando a oficina existir (O4), o núcleo passa a mandar no estado.
+  Desde a O4 o núcleo manda no estado, mas só depois do primeiro uso: até lá o braseiro fica como foi posto.
 
 ## Lang
 - pt-br: Braseiro de forja · en: Forge hearth

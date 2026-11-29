@@ -48,6 +48,8 @@ public final class DataReloadEvents {
         event.addListener(RegionType.TYPES.loader());
         event.addListener(HarvestNode.DEFINITIONS.loader());
         event.addListener(ProfessionDefinition.PROFESSIONS.loader());
+        event.addListener(com.oldstories.smithing.WorkshopConfig.CONFIGS.loader());
+        event.addListener(com.oldstories.smithing.SmithMaterial.MATERIALS.loader());
         // Zonas e regiões ficam na pasta do mundo, não em datapack; o /reload só pede para relê-las.
         event.addListener((ResourceManagerReloadListener) resourceManager -> {
             SpawnZoneManager.requestReload();

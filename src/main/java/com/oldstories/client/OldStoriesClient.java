@@ -36,6 +36,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -75,6 +77,9 @@ public class OldStoriesClient {
             VanillaGuiLayers.HOTBAR,
             VanillaGuiLayers.SELECTED_ITEM_NAME);
 
+    /** Acima disto a peça brilha no desenho (só visual; a regra de "quente" é do servidor, no JSON da oficina). */
+    public static final float HOT_GLOW = 25F;
+
     /** Deslocamento mínimo por tick (em blocos) para contar como "se mexendo": abaixo do agachado (~0,065). */
     private static final double MOVING_MIN = 0.02;
 
@@ -86,6 +91,18 @@ public class OldStoriesClient {
      * anterior, então funciona também para outros jogadores e mobs, não só para o jogador local.
      */
     private static void registerItemProperties(FMLClientSetupEvent event) {
+        // oldstories:holding (docs/OFICIOS_FERRARIA.md 7): 0 tenaz vazia, 1 segurando peça fria, 2 peça quente.
+        // Genérica como a de baixo; só pesa nos modelos que a citam (a arte da tenaz cheia ainda não existe).
+        event.enqueueWork(() -> ItemProperties.registerGeneric(
+                ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "holding"),
+                (stack, level, entity, seed) -> {
+                    ItemStack piece = com.oldstories.smithing.Workshop.held(stack);
+                    if (piece.isEmpty()) {
+                        return 0.0F;
+                    }
+                    Level at = level != null ? level : Minecraft.getInstance().level;
+                    return com.oldstories.smithing.Temperature.of(piece, at) > HOT_GLOW ? 2.0F : 1.0F;
+                }));
         event.enqueueWork(() -> ItemProperties.registerGeneric(
                 ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "moving"),
                 (stack, level, entity, seed) -> {
@@ -174,6 +191,8 @@ public class OldStoriesClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR, StatsHud.ID, StatsHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, SkillBarHud.ID, SkillBarHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, QuestTrackerHud.ID, QuestTrackerHud::render);
+        event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.WorkshopHud.ID,
+                com.oldstories.client.hud.WorkshopHud::render);                            // modo oficina
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, FxClient.SCREEN_LAYER, FxClient::renderScreen);   // clarão V2
         event.registerAboveAll(FxDebug.LAYER, FxDebug::render);                                                   // /osfx debug
     }
@@ -193,6 +212,8 @@ public class OldStoriesClient {
                 com.oldstories.client.render.SpinPieceRenderer::new);                     // giro a pedal (rebolo)
         event.registerBlockEntityRenderer(com.oldstories.registry.ModAnvils.BLOCK_ENTITY.get(),
                 com.oldstories.client.render.AnvilRenderer::new);                         // a peça na bigorna
+        event.registerBlockEntityRenderer(com.oldstories.registry.ModWorkshop.HEARTH.get(),
+                com.oldstories.client.render.ForgeHearthRenderer::new);                   // a peça no ninho
     }
 
     /** Os arquivos de halo dos mobs (brilho) e os efeitos V2 são relidos quando os recursos recarregam (F3+T). */
@@ -220,6 +241,7 @@ public class OldStoriesClient {
         ClientDamageNumbers.reset();
         ClientQuestLog.reset();
         ClientProfessions.reset();
+        ClientWorkshop.reset();
         FxClient.reset();
     }
 }

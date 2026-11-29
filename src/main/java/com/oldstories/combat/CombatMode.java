@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.oldstories.network.SyncCombatModePayload;
 import com.oldstories.skill.SkillManager;
+import com.oldstories.smithing.WorkshopSessions;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -71,6 +72,9 @@ public final class CombatMode {
     }
 
     public static void setActive(ServerPlayer player, boolean active) {
+        if (active) {
+            WorkshopSessions.leave(player, true);           // combate e oficina não andam juntos
+        }
         SkillManager.state(player).setCombatMode(active);
         broadcast(player);
     }

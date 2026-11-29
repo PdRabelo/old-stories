@@ -74,20 +74,21 @@ linha de `oldstories_blocks.json` tem `anvil` (como o `motion` do fole). Tudo co
 
 - **Pôr a peça:** clique direito com um item da tag `oldstories:anvil_workable` e a mesa vazia: pousa 1 (sai da
   mão). Hoje a tag lista `oldstories:workpiece` (opcional) e `minecraft:iron_ingot`, só para testar.
-- **Tirar a peça:** clique direito de mão vazia. Só peça fria: a trava de peça quente chega na O4 com a temperatura.
+- **Tirar a peça:** clique direito de mão vazia. Só peça fria: quente queima (O4). Com a tenaz pega e pousa,
+  quente ou fria.
 - **Pancada de teste:** clique direito com um item da tag `oldstories:forge_hammers` (hoje `smith_hammer`) com peça
   na mesa: som metálico e faíscas no ponto de pouso, com um intervalo mínimo. Não mexe na peça: forma, tensão e
   notas são da O5.
 - **Desenho da peça:** o cliente desenha o item deitado na mesa (renderer de BlockEntity), com a pose do `META`.
 - **Persistência:** o item salva no NBT do bloco e sai junto se o bloco for tirado do mundo (loot table).
-- **O que ainda não faz:** ligar a um braseiro (núcleo), direito de uso, modo oficina, anel e notas de batida. Tudo
-  isso é O4/O5 e vai ler o mesmo BlockEntity.
+- **O4 (2026-11-29):** só funciona ligada a um braseiro e com direito de uso; a peça quente brilha na mesa.
+- **O que ainda não faz:** anel e notas de batida, câmera travada. É da O5 e vai ler o mesmo BlockEntity.
 - **JSON do bloco** (`META["anvil"]`, vai para `oldstories_blocks.json`): pouso (`x`, `y`, `z`, giro, escala), tags,
   som e `pitch`, partículas e quantidade, intervalo mínimo entre pancadas em ticks.
 
 ## Lang
 - pt-br: Bigorna do Reino · en: Kingdom anvil
-- Mensagens (a confirmar no jogo): "Não cabe na bigorna." (item errado), "Ainda está quente." (O4, não agora).
+- Mensagens (a confirmar no jogo): "Não cabe na bigorna." (item errado), "Está quente demais. Use a tenaz." (O4).
 
 ## Teste no jogo
 Criativo para pôr nas quatro direções; ver a 2, 4, 8 e 16 blocos, de dia e à noite; colisão e contorno (a mesa

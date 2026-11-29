@@ -67,7 +67,9 @@ ganhar o componente; até lá o item mostra o estágio 0.
 ## Regras de jogo
 - Pilha: ferramentas e espadas 1; cadinho 16; materiais e peça em obra 64 (a peça em obra com dados diferentes não
   empilha mesmo assim).
-- Sem classe Java nova nesta etapa: martelo, tenaz e raspador ganham comportamento no modo oficina (O4).
+- Sem classe Java nova nesta etapa. Na O4 (2026-11-29) a tenaz segura a peça (`oldstories:held_piece`) e o
+  martelo bate na bigorna da oficina; o raspador só ocupa o slot 3 até a fundição (O5). Falta a arte da
+  **tenaz cheia** (propriedade `oldstories:holding`: 1 fria, 2 quente).
 
 ## Lang
 O install junta `name`/`name_en` de cada arquivo.

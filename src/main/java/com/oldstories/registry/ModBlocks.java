@@ -25,6 +25,7 @@ import com.oldstories.block.ForgeHearthBlock;
 import com.oldstories.block.CounterBlock;
 import com.oldstories.block.HarvestNodeBlock;
 import com.oldstories.block.HarvestPartBlock;
+import com.oldstories.block.IngotMoldBlock;
 import com.oldstories.block.ParticleConnectedBlock;
 import com.oldstories.block.PieceParts;
 import com.oldstories.block.PieceShapes;
@@ -287,6 +288,11 @@ public final class ModBlocks {
                 if (definition.has("anvil")) {                       // a bigorna, que segura a peça
                     AnvilSetup setup = AnvilSetup.read(definition.getAsJsonObject("anvil"));
                     yield BLOCKS.register(id, () -> new AnvilBlock(frozen, shapes, collision, faces, setup));
+                }
+                if (definition.has("states") && definition.getAsJsonObject("states").has("cast")) {  // a lingoteira
+                    var looks = new IngotMoldBlock.Looks(definition);
+                    yield BLOCKS.register(id,
+                            () -> new IngotMoldBlock(frozen.lightLevel(looks::light), shapes, collision, faces, looks));
                 }
                 if (definition.has("states")) {                      // o barril de têmpera: o meio
                     var start = QuenchBarrelBlock.Medium.of(

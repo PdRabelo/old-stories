@@ -551,3 +551,6 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
   `SpinShapeBlock`); aguarda o teste no jogo.** Decorativo: clique pedala. Amolar (seção 8.5), faíscas e moer drusa
   são da O5. Roteiro de teste e a lista do que volta: `art/forge/fichas/item_grindstone_wheel.md`. Faltam na O3: a
   bancada de montagem, a lingoteira, os opcionais (suporte de ferramentas, carvoeira) e refazer a espada curta.
+- 2026-11-28: **O3, lingoteira (`ingot_mold`) aprovada e instalada, Java sem compilar (`IngotMoldBlock`); aguarda o
+  teste no jogo.** Decorativa, com ferro e ferro velado em quatro pontos de esfriamento (mais a vazia) por
+  `/setblock` (`metal`, `cast`). Roteiro de teste e a lista do que volta: `art/forge/fichas/item_ingot_mold.md`.

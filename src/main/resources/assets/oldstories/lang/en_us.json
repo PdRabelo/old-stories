@@ -370,5 +370,6 @@
   "item.oldstories.short_sword": "Iron Short Sword",
   "item.oldstories.veiled_short_sword": "Veiled Iron Short Sword",
   "block.oldstories.quench_barrel": "Quench barrel",
-  "block.oldstories.grindstone_wheel": "Pedal grindstone"
+  "block.oldstories.grindstone_wheel": "Pedal grindstone",
+  "block.oldstories.ingot_mold": "Ingot mold"
 }

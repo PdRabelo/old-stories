@@ -169,6 +169,10 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   pedra; o que se vê é o trecho que avança para a frente. Disco liso esconde o giro: ponha uma marca fora de simetria
   (veio, lasca). Julgue movimento num GIF, não só nos quadros do cartão. Para a prévia contra o vanilla, o modelo
   vanilla tem várias texturas: junte numa folha só e refaça o uv antes de pôr na `Scene`.
+- **Peça baixa sobre apoio (`ingot_mold`):** dois apoios finos com vão largo leem como pernas de banquinho; pilhas
+  largas com vão estreito leem como calços. Recipiente visto de pé precisa de boca larga e conteúdo a 0,5 px da
+  borda: a 1 px num molde pequeno, o conteúdo some a 6 blocos. Líquido × sólido se distingue pela forma (encher até a
+  parede × encolher com fresta e degrau). Veio em peça de 12 × 8 texels é UM fio fino; ruído de pontos vira confete.
 - **Emblema minúsculo (`kingdom_anvil`, 12 x 7 texels):** dois objetos cruzados viram um X; um só, de perfil e de
   formas largas, lê a 6 blocos. Desenhe a plaqueta inteira (campo, aro, emblema) no sprite: a faixa do `metal`
   cortava o fundo em dois tons e engolia o cabo. Com `quantize="lab"`, cinza raro cai na caixa de uma cor quente

@@ -1,0 +1,1054 @@
+{
+  "variants": {
+    "face=floor,facing=north,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=floor,facing=north,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten"
+    },
+    "face=floor,facing=north,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor"
+    },
+    "face=floor,facing=north,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red"
+    },
+    "face=floor,facing=north,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold"
+    },
+    "face=floor,facing=north,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=floor,facing=north,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten"
+    },
+    "face=floor,facing=north,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange"
+    },
+    "face=floor,facing=north,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red"
+    },
+    "face=floor,facing=north,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold"
+    },
+    "face=floor,facing=south,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 180
+    },
+    "face=floor,facing=south,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 180
+    },
+    "face=floor,facing=west,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 270
+    },
+    "face=floor,facing=west,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 270
+    },
+    "face=floor,facing=east,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 90
+    },
+    "face=floor,facing=east,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 90
+    },
+    "face=wall,facing=north,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=wall,facing=north,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten"
+    },
+    "face=wall,facing=north,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor"
+    },
+    "face=wall,facing=north,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red"
+    },
+    "face=wall,facing=north,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold"
+    },
+    "face=wall,facing=north,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=wall,facing=north,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten"
+    },
+    "face=wall,facing=north,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange"
+    },
+    "face=wall,facing=north,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red"
+    },
+    "face=wall,facing=north,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold"
+    },
+    "face=wall,facing=south,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 180
+    },
+    "face=wall,facing=south,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 180
+    },
+    "face=wall,facing=west,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 270
+    },
+    "face=wall,facing=west,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 270
+    },
+    "face=wall,facing=east,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 90
+    },
+    "face=wall,facing=east,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 90
+    },
+    "face=wall2,facing=north,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=wall2,facing=north,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten"
+    },
+    "face=wall2,facing=north,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor"
+    },
+    "face=wall2,facing=north,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red"
+    },
+    "face=wall2,facing=north,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold"
+    },
+    "face=wall2,facing=north,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=wall2,facing=north,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten"
+    },
+    "face=wall2,facing=north,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange"
+    },
+    "face=wall2,facing=north,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red"
+    },
+    "face=wall2,facing=north,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold"
+    },
+    "face=wall2,facing=south,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 180
+    },
+    "face=wall2,facing=south,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 180
+    },
+    "face=wall2,facing=west,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 270
+    },
+    "face=wall2,facing=west,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 270
+    },
+    "face=wall2,facing=east,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 90
+    },
+    "face=wall2,facing=east,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 90
+    },
+    "face=wall4,facing=north,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=wall4,facing=north,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten"
+    },
+    "face=wall4,facing=north,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor"
+    },
+    "face=wall4,facing=north,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red"
+    },
+    "face=wall4,facing=north,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold"
+    },
+    "face=wall4,facing=north,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=wall4,facing=north,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten"
+    },
+    "face=wall4,facing=north,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange"
+    },
+    "face=wall4,facing=north,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red"
+    },
+    "face=wall4,facing=north,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold"
+    },
+    "face=wall4,facing=south,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 180
+    },
+    "face=wall4,facing=south,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 180
+    },
+    "face=wall4,facing=west,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 270
+    },
+    "face=wall4,facing=west,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 270
+    },
+    "face=wall4,facing=east,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 90
+    },
+    "face=wall4,facing=east,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 90
+    },
+    "face=wall6,facing=north,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=wall6,facing=north,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten"
+    },
+    "face=wall6,facing=north,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor"
+    },
+    "face=wall6,facing=north,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red"
+    },
+    "face=wall6,facing=north,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold"
+    },
+    "face=wall6,facing=north,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=wall6,facing=north,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten"
+    },
+    "face=wall6,facing=north,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange"
+    },
+    "face=wall6,facing=north,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red"
+    },
+    "face=wall6,facing=north,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold"
+    },
+    "face=wall6,facing=south,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 180
+    },
+    "face=wall6,facing=south,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 180
+    },
+    "face=wall6,facing=west,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 270
+    },
+    "face=wall6,facing=west,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 270
+    },
+    "face=wall6,facing=east,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 90
+    },
+    "face=wall6,facing=east,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 90
+    },
+    "face=ceiling,facing=north,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=ceiling,facing=north,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten"
+    },
+    "face=ceiling,facing=north,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor"
+    },
+    "face=ceiling,facing=north,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red"
+    },
+    "face=ceiling,facing=north,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold"
+    },
+    "face=ceiling,facing=north,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=ceiling,facing=north,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten"
+    },
+    "face=ceiling,facing=north,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange"
+    },
+    "face=ceiling,facing=north,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red"
+    },
+    "face=ceiling,facing=north,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold"
+    },
+    "face=ceiling,facing=south,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 180
+    },
+    "face=ceiling,facing=south,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 180
+    },
+    "face=ceiling,facing=west,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 270
+    },
+    "face=ceiling,facing=west,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 270
+    },
+    "face=ceiling,facing=east,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 90
+    },
+    "face=ceiling,facing=east,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 90
+    },
+    "face=lying,facing=north,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=lying,facing=north,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten"
+    },
+    "face=lying,facing=north,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor"
+    },
+    "face=lying,facing=north,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red"
+    },
+    "face=lying,facing=north,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold"
+    },
+    "face=lying,facing=north,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty"
+    },
+    "face=lying,facing=north,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten"
+    },
+    "face=lying,facing=north,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange"
+    },
+    "face=lying,facing=north,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red"
+    },
+    "face=lying,facing=north,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold"
+    },
+    "face=lying,facing=south,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 180
+    },
+    "face=lying,facing=south,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 180
+    },
+    "face=lying,facing=west,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 270
+    },
+    "face=lying,facing=west,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 270
+    },
+    "face=lying,facing=east,metal=iron,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=iron,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_molten",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=iron,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=iron,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_red",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=iron,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_cold",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=veiled,cast=empty": {
+      "model": "oldstories:block/piece/ingot_mold_floor_iron_empty",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=veiled,cast=molten": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_molten",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=veiled,cast=orange": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_orange",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=veiled,cast=red": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_red",
+      "y": 90
+    },
+    "face=lying,facing=east,metal=veiled,cast=cold": {
+      "model": "oldstories:block/piece/ingot_mold_floor_veiled_cold",
+      "y": 90
+    }
+  }
+}

@@ -2181,6 +2181,74 @@
       "sound": "stone"
     },
     {
+      "id": "ingot_mold",
+      "kind": "shape",
+      "sound": "metal",
+      "light": 9,
+      "collision": true,
+      "shapes": {
+        "floor": [
+          [
+            [
+              0,
+              0,
+              2,
+              16,
+              8,
+              13
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "states": {
+        "metal": [
+          "iron",
+          "veiled"
+        ],
+        "cast": [
+          "empty",
+          "molten",
+          "orange",
+          "red",
+          "cold"
+        ]
+      },
+      "state_default": {
+        "metal": "iron",
+        "cast": "orange"
+      },
+      "state_light": {
+        "iron_empty": 0,
+        "iron_molten": 12,
+        "iron_orange": 9,
+        "iron_red": 5,
+        "iron_cold": 0,
+        "veiled_empty": 0,
+        "veiled_molten": 12,
+        "veiled_orange": 9,
+        "veiled_red": 5,
+        "veiled_cold": 3
+      },
+      "state_particles": {
+        "iron_empty": [],
+        "iron_molten": [],
+        "iron_orange": [],
+        "iron_red": [],
+        "iron_cold": [],
+        "veiled_empty": [],
+        "veiled_molten": [],
+        "veiled_orange": [],
+        "veiled_red": [],
+        "veiled_cold": []
+      }
+    },
+    {
       "id": "inn_sign",
       "kind": "shape",
       "sound": "wood",

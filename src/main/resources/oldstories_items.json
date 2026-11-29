@@ -18,6 +18,11 @@
       "class": "harvest_tool"
     },
     {
+      "id": "metal_scrap",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
       "id": "potion_life",
       "stack": 16,
       "kind": "item"

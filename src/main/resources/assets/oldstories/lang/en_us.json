@@ -471,5 +471,6 @@
   "hud.oldstories.smithing.judgment.1": "Good",
   "hud.oldstories.smithing.judgment.2": "Poor",
   "hud.oldstories.smithing.judgment.3": "Miss",
-  "hud.oldstories.smithing.judgment.4": "Wrong blow"
+  "hud.oldstories.smithing.judgment.4": "Wrong blow",
+  "item.oldstories.metal_scrap": "Metal scrap"
 }

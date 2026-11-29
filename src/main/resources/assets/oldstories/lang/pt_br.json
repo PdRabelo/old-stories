@@ -471,5 +471,6 @@
   "hud.oldstories.smithing.judgment.1": "Bom",
   "hud.oldstories.smithing.judgment.2": "Ruim",
   "hud.oldstories.smithing.judgment.3": "Errou",
-  "hud.oldstories.smithing.judgment.4": "Golpe errado"
+  "hud.oldstories.smithing.judgment.4": "Golpe errado",
+  "item.oldstories.metal_scrap": "Sucata de metal"
 }

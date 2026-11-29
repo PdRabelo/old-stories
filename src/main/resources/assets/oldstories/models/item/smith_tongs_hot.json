@@ -1,0 +1,24 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "oldstories:item/smith_tongs_hot"
+  },
+  "base": {
+    "parent": "oldstories:item/3d/smith_tongs_hot"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/smith_tongs_hot"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/smith_tongs_hot"
+      }
+    }
+  }
+}

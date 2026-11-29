@@ -20,5 +20,19 @@
         "layer0": "oldstories:item/smith_tongs"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:holding": 1
+      },
+      "model": "oldstories:item/smith_tongs_cold"
+    },
+    {
+      "predicate": {
+        "oldstories:holding": 2
+      },
+      "model": "oldstories:item/smith_tongs_hot"
+    }
+  ]
 }

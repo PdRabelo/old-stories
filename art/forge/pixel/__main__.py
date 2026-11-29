@@ -105,6 +105,12 @@ def build(names):
             e3, w3, st3 = build3d(name, mod, img)
             report.append(f"[{'ERRO' if e3 else ('aviso' if w3 else 'ok')}] {name} 3D: {st3}")
             report += [f"   erro 3D: {e}" for e in e3] + [f"   aviso 3D: {w}" for w in w3]
+            variants = mod.META.get("variants")
+            if variants:                     # held3d com variantes: um 3D por variante (<id>_<variante>)
+                for i, vn in enumerate(variants["names"][1:], start=1):
+                    e3, w3, st3 = build3d(f"{name}_{vn}", mod, sprites[i].image(), variant=i)
+                    report.append(f"[{'ERRO' if e3 else ('aviso' if w3 else 'ok')}] {name}_{vn} 3D: {st3}")
+                    report += [f"   erro 3D: {e}" for e in e3] + [f"   aviso 3D: {w}" for w in w3]
     if imgs:
         preview.overview(imgs).save(OUT / "overview.png")
         tiles = [preview.label(preview.zoom(im, 9 if im.width <= 16 else 8 if im.width <= 18 else 5), n[:18])
@@ -321,6 +327,19 @@ def install(names):
                 bad += 1
                 continue
             _write_json(ASSETS / "models" / "item" / "3d" / f"{name}.json", model3d)
+            held_variants = []               # held3d com variantes: modelo 3D, ícone e separate_transforms de cada
+            for vn in (meta.get("variants") or {}).get("names", [])[1:]:
+                vj, vt = OUT / "3d" / f"{name}_{vn}.json", OUT / "3d" / f"{name}_{vn}.png"
+                if not vj.exists() or not vt.exists():
+                    raise SystemExit(f"{name}: variante {vn} sem modelo 3D em out/pixel/3d (rode build)")
+                vmodel = json.loads(vj.read_text(encoding="utf-8"))
+                verr, _ = E.check(vmodel)
+                if verr:
+                    raise SystemExit(f"{name}_{vn}: 3D com erro: {verr}")
+                _write_json(ASSETS / "models" / "item" / "3d" / f"{name}_{vn}.json", vmodel)
+                _copy_texture(OUT / "3d", f"{name}_{vn}", ASSETS / "textures" / "item" / "3d" / f"{name}_{vn}.png",
+                              False)
+                held_variants.append(vn)
             _copy_texture(OUT / "3d", name, ASSETS / "textures" / "item" / "3d" / f"{name}.png",
                           bool(meta.get("animate")))
             halo_src = OUT / "3d" / f"{name}_halo.json"
@@ -352,7 +371,22 @@ def install(names):
         if kind in ITEM_KINDS:
             mp = ASSETS / "models" / "item" / f"{name}.json"
             if kind == "held3d":
-                _write_json(mp, separate_transforms(name, icon_tex, tuple(meta.get("icon_in", ICON_IN)), halo_display))
+                base_model = separate_transforms(name, icon_tex, tuple(meta.get("icon_in", ICON_IN)), halo_display)
+                if held_variants:
+                    # as overrides ficam no modelo de fora (o vanilla lê "overrides" de qualquer JSON de modelo e o
+                    # NeoForge passa para o bake do separate_transforms); cada variante é um separate_transforms
+                    prop = meta["variants"]["property"]
+                    base_model["overrides"] = []
+                    for i, vn in enumerate(held_variants, start=1):
+                        dst_v = ASSETS / "textures" / f"{out[:-4]}_{vn}.png"
+                        _copy_texture(OUT, f"{name}_{vn}", dst_v, False)
+                        _write_json(ASSETS / "models" / "item" / f"{name}_{vn}.json",
+                                    separate_transforms(f"{name}_{vn}", f"{icon_tex}_{vn}",
+                                                        tuple(meta.get("icon_in", ICON_IN))))
+                        base_model["overrides"].append({"predicate": {prop: i},
+                                                        "model": f"oldstories:item/{name}_{vn}"})
+                    line += f" + {len(held_variants)} variantes 3D ({prop})"
+                _write_json(mp, base_model)
                 if halo_display is not None:
                     line += f" + halo (models/item/3d/{name}_halo.json, textures/item/3d/{name}_halo.png animada)"
                 line += f" + textures/item/3d/{name}.png + models/item/3d/{name}.json" \

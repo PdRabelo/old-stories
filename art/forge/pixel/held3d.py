@@ -25,9 +25,10 @@ MEAN_DE_WARN = 0.10            # OKLab distance: mean colour of the icon vs the 
 VANILLA_HELD = {"blade": "iron_sword", "staff": "iron_sword", "held": "iron_sword"}
 
 
-def build3d(name, mod, icon):
-    """Returns (errors, warnings, stats)."""
-    spec = mod.model3d()
+def build3d(name, mod, icon, variant=None):
+    """Returns (errors, warnings, stats). variant: index of META["variants"] (name is then <id>_<variant>):
+    model3d(variant=i) draws it, and it is written as its own model (install adds the overrides)."""
+    spec = mod.model3d() if variant is None else mod.model3d(variant=variant)
     m = spec["model"]
     out = OUT / "3d"
     out.mkdir(parents=True, exist_ok=True)
@@ -57,7 +58,7 @@ def build3d(name, mod, icon):
     else:
         for f in out.glob(f"{name}_halo*"):
             f.unlink()
-    anim = mod.META.get("animate")
+    anim = mod.META.get("animate") if variant is None else None
     if anim:
         ea, wa, sta = animate3d(name, mod, model, tex, spec, out)
         errors += ea

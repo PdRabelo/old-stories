@@ -21,6 +21,54 @@
         "oldstories:stage": 3
       },
       "model": "oldstories:item/workpiece_blade"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 4
+      },
+      "model": "oldstories:item/workpiece_bar_crack"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 5
+      },
+      "model": "oldstories:item/workpiece_drawn_crack"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 6
+      },
+      "model": "oldstories:item/workpiece_rough_crack"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 7
+      },
+      "model": "oldstories:item/workpiece_blade_crack"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 8
+      },
+      "model": "oldstories:item/workpiece_bar_split"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 9
+      },
+      "model": "oldstories:item/workpiece_drawn_split"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 10
+      },
+      "model": "oldstories:item/workpiece_rough_split"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 11
+      },
+      "model": "oldstories:item/workpiece_blade_split"
     }
   ]
 }

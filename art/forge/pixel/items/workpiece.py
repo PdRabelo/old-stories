@@ -9,13 +9,17 @@ import numpy as np
 
 from forge.pixel.core import Canvas, Mask, Sprite
 from forge.pixel.items import _smithy as S
-from forge.pixel.items import short_sword as sword
 
 STAGES = ["bar", "drawn", "rough", "blade"]
+# O5 ("Fio de cabelo e racha", ficha art/forge/fichas/item_ferraria_estados.md): a propriedade oldstories:stage vale
+# estágio + 4 × trincas (0 sem, 1 fios finos a partir da tensão 60, 2 racha aberta a partir de 80)
+VARIANTS = STAGES + [f"{st}_crack" for st in STAGES] + [f"{st}_split" for st in STAGES]
+HALF = {"bar": 2.8, "drawn": 1.3, "rough": 1.9, "blade": 2.2}          # meia largura do corpo, para a trinca
+FENDA = (12, 12, 18)                                                  # o escuro de dentro da racha
 META = dict(name="Peça em obra", name_en="Workpiece", kind="item", out="item/workpiece.png",
             focus=(17, 15), silhouette="bar", compare=["iron_ingot", "iron_sword"],
             desc="Metal no meio do trabalho. Quente, só na tenaz.",
-            variants=dict(property="oldstories:stage", names=STAGES))
+            variants=dict(property="oldstories:stage", names=VARIANTS))
 
 TANG = ((6.0, 26.0), (12.4, 19.6))
 BASE = np.array([12.4, 19.6])
@@ -45,8 +49,32 @@ def silhouettes():
     return {k: _shape(c, k)[0] | _shape(c, k)[1] for k in STAGES}
 
 
+def _fuller(c):
+    """O sulco da lâmina pronta: um fio ao longo do meio (a short_sword foi refeita e não exporta mais o dela)."""
+    return c.path([S.pt(BASE + 2.5 * S.D), S.pt(BASE + 13.5 * S.D)], 0.45)
+
+
+def _hairline(c, length, half, f, tilt):
+    """Um fio fino em zigue-zague curto atravessando o corpo na fração f do comprimento, sem tocar a borda."""
+    pts = []
+    for k, side in enumerate((-0.75, -0.25, 0.25, 0.75)):
+        q = BASE + (f + tilt * side) * length * S.D + (0.6 if k % 2 else -0.6) * S.D + side * half * S.P
+        pts.append(S.pt(q))
+    return c.path(pts, 0.42)
+
+
+def _split(c, length, half, f):
+    """A racha aberta: serrilhada, de borda a quase borda, mais larga no meio."""
+    pts = []
+    for k, side in enumerate((-1.05, -0.6, -0.15, 0.3, 0.75)):
+        q = BASE + f * length * S.D + (0.8 if k % 2 else -0.8) * S.D + side * half * S.P
+        pts.append(S.pt(q))
+    return c.path(pts, 0.75)
+
+
 def build(variant=0):
-    stage = STAGES[variant]
+    stage = STAGES[variant % 4]
+    cracks = variant // 4
     s = Sprite("workpiece", size=32, color="free", focus=META["focus"])
     c = s.c
     body, tang, length = _shape(c, stage)
@@ -63,5 +91,18 @@ def build(variant=0):
             scale = scale | c.ellipse(S.pt(q), 1.1)
         p.mark(scale & body, S.CAREPA)
     else:
-        p.mark(sword.fuller(c), -1)
+        p.mark(_fuller(c) & body, -1)
+    half = HALF[stage]
+    if cracks == 1:                      # fios de cabelo, com um lume de metal vivo de um lado (lê no ferro escuro)
+        lines = _hairline(c, length, half, 0.42, 0.025)
+        if stage != "drawn":
+            lines = lines | _hairline(c, length, half * 0.8, 0.68, -0.02)
+        lines = lines & body
+        p.mark(lines.shift(0, -1) & body - lines, 3)
+        p.mark(lines, FENDA)
+    elif cracks == 2:                    # racha aberta com a borda de metal vivo, e um fio
+        split = _split(c, length, half, 0.5) & body
+        p.mark(split.shift(0, -1) & body - split, 4)
+        p.mark(split, FENDA)
+        p.mark(_hairline(c, length, half * 0.8, 0.25, 0.02) & body, FENDA)
     return s

@@ -2,5 +2,25 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "oldstories:item/crucible"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:crucible": 1
+      },
+      "model": "oldstories:item/crucible_ore"
+    },
+    {
+      "predicate": {
+        "oldstories:crucible": 2
+      },
+      "model": "oldstories:item/crucible_molten"
+    },
+    {
+      "predicate": {
+        "oldstories:crucible": 3
+      },
+      "model": "oldstories:item/crucible_slag"
+    }
+  ]
 }

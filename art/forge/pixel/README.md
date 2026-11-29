@@ -142,8 +142,12 @@ def model3d():
   o `build(variant=i)` desenha cada uma; a 0 é o ícone e as outras viram `<id>_<nome>.png` (prévia lado a lado em
   `<id>_variants.png`). O install escreve `textures/item/<id>_<nome>.png`, `models/item/<id>_<nome>.json` e os
   `overrides` no modelo do item (predicado = índice da variante). A propriedade é registrada no Java
-  (`ItemProperties`); sem ela o item mostra a variante 0. Só em `item`/`handheld`, sem `animate.when`. Exemplo:
-  `items/workpiece.py` (os 4 estágios da peça em obra).
+  (`ItemProperties`); sem ela o item mostra a variante 0. Em `item`/`handheld`, sem `animate.when`. Exemplo:
+  `items/workpiece.py` (estágios e trincas da peça em obra, 12 variantes numa propriedade só).
+  **Em `held3d`** (desde 2026-11-29): `build(variant=i)` e `model3d(variant=i)`; o build gera um 3D por variante
+  (`out/pixel/3d/<id>_<nome>`) e o install escreve, para cada uma, o modelo 3D, o ícone e um `separate_transforms`
+  próprio, com os `overrides` no modelo de fora. Sem animação nas variantes. Exemplo: `items/smith_tongs.py`
+  (vazia, peça fria, peça quente). Confirmar no jogo que o `separate_transforms` respeita os `overrides`.
 - **Partícula:** `kind="particle"` + `flipbook=True` exporta uma folha em `out/pixel/particles/<id>/` (layout de
   `assets/oldstories/`), sem instalar. Projétil de skill **não** é item: o visual dele é da forja de efeitos.
 

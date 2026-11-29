@@ -1,6 +1,10 @@
 """Tenaz (lote da ferraria). Investimento: de ofício. Dois braços de ferro escurecido pelo fogo que se cruzam num
 rebite e fecham em bico; os cabos abrem um pouco embaixo. Única forma de segurar metal quente (OFICIOS_FERRARIA 7):
-fica na mão a forja inteira, por isso tem 3D."""
+fica na mão a forja inteira, por isso tem 3D.
+
+O5 (ficha art/forge/fichas/item_ferraria_estados.md): variantes pela propriedade oldstories:holding (0 vazia, 1 peça
+fria, 2 peça quente), no ícone e no 3D. A peça presa é uma barra curta genérica atravessada nas mandíbulas (a tenaz
+não sabe o estágio); quente, na rampa da brasa e com brilho no 3D."""
 from forge.core import Model
 from forge.elements import surface
 from forge.pixel.core import Canvas, Sprite
@@ -8,7 +12,12 @@ from forge.pixel.items import _smithy as S
 
 META = dict(name="Tenaz", name_en="Smithing Tongs", kind="held3d", out="item/smith_tongs.png",
             focus=(18, 14), silhouette="bico", compare=["shears", "iron_pickaxe"],
-            desc="Segura o metal quente entre o braseiro, a bigorna e o barril. Sem ela, a mão queima.")
+            desc="Segura o metal quente entre o braseiro, a bigorna e o barril. Sem ela, a mão queima.",
+            variants=dict(property="oldstories:holding", names=["empty", "cold", "hot"]))
+
+# a peça presa: o ferro da peça em obra (fria) ou a rampa da brasa do braseiro (quente)
+BRASA = [(96, 26, 12), (168, 56, 18), (224, 110, 30), (248, 168, 56), (255, 216, 120)]
+BAR = ((23.6, 7.8), (29.4, 13.6))          # presa pela ponta nas mandíbulas, saindo para um lado só
 
 RIVET = (17.6, 14.4)
 
@@ -35,7 +44,7 @@ def silhouettes():
     return {k: S.union(*_shape(c, k)) for k in ("bico", "boca", "reta")}
 
 
-def build():
+def build(variant=0):
     s = Sprite("smith_tongs", size=32, color="free", focus=META["focus"])
     c = s.c
     arm_a, arm_b, jaw, rivet = _shape(c, META["silhouette"])
@@ -46,11 +55,16 @@ def build():
     pa.mark(c.capsule((22.4, 9.6), (27.4, 4.4), 1.4) & (arm_a | jaw), -1)   # o bico, mais preto de fogo
     s.part("rivet", rivet, S.GUARDA, material="metal", z=2, profile="round", depth=1.2,
            shine=((220, 224, 232), 1, (17, 13)))
+    if variant:                          # a peça presa, por cima das mandíbulas
+        bar = c.capsule(*BAR, 1.25)
+        hot = variant == 2
+        s.part("piece", bar, BRASA if hot else S.FERRO[:5], material="plain" if hot else "metal_worn",
+               axis=(0.707, 0.707), z=3, sep="dark", profile="round", depth=1.0)
     return s
 
 
 # ---------------------------------------------------------------- modelo 3D na mão
-def model3d():
+def model3d(variant=0):
     """Em pé (+Y): o bico em cima, rebite em y=5, os cabos retos e paralelos embaixo com uma fresta (o formato só
     gira em 22,5°, e dois braços abertos assim liam como compasso). Os braços ficam em z diferentes, um na frente do
     outro, como uma tenaz de verdade."""
@@ -65,4 +79,9 @@ def model3d():
     m.box("root", "handle_l", (-1.5, -7, -0.5), (-0.5, 4, 0), iron)
     m.box("root", "handle_r", (0.5, -7, 0), (1.5, 4, 0.5), iron)
     m.box("root", "rivet", (-1.5, 4, -1.0), (1.5, 6, 1.0), surface("metal", S.GUARDA, band=0.5))
+    if variant:                          # a barra presa pela ponta entre as mandíbulas, saindo para a frente (de um
+                                         # lado só: dos dois, o perfil vira uma cruz)
+        hot = variant == 2
+        paint = surface("metal", BRASA, band=0.4, glow=True) if hot else             surface("metal_worn", S.FERRO[:5], span=(-0.5, 5.5))
+        m.box("root", "piece", (-0.5, 9.0, -0.5), (0.5, 10.5, 5.5), paint, tags=("glow",) if hot else ())
     return dict(model=m, hold="blade", grip=(0, -2, 0), display=None)

@@ -611,3 +611,50 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
        um braseiro…".
     6. Emendar um braseiro novo na ponta da cabeça com peça no ninho: a peça passa para o novo ninho. Sair e voltar
        ao mundo: calor, carvão e ninho continuam. Braseiro da vila (posto pela mesa) segue aceso até alguém mexer.
+- 2026-11-29: **O5 escrita, Java sem compilar; aguarda o teste no jogo.** Código no commit `39a6fed`; arte dos estados
+  pela forja de itens (fichas `item_metal_scrap.md` e `item_ferraria_estados.md`).
+  - **Dados:** `smith_material/` ganhou minérios, lingote, sucata, fusão, escória, janela de trabalho e de têmpera,
+    esfriamento por golpe, recozimento e trincas; `smith_recipe/short_sword.json` (passadas, ritmo, janelas em ms, forma,
+    tensão, marcos do modelo, partes, resultado por metal, XP por etapa); `quench_medium/` (água, óleo, salmoura);
+    `forge_workshop/default.json` ganhou `smithing` (lingoteira, cadinho, raspão, amolação, moagem, sons).
+  - **Fundir (8.1):** cadinho no ninho; minério (ou sucata) de mão entra nele, com a pureza; cheio (2) e no calor de
+    fusão (70, fogo branco) derrete e solta escória (um raspão a cada 20 de pureza que falta); raspador tira. Tenaz pega o
+    cadinho e despeja na lingoteira (acima da fusão; o barro guarda calor: esfria a 40%). A lingoteira esfria sozinha
+    (líquido, laranja, vermelho, frio); a tenaz tira o lingote quente, a mão só frio. Pureza = média − escória × 6.
+  - **Martelar (8.2):** lingote quente na bigorna + martelo vira peça em obra da receita (a primeira que o jogador
+    conhece; a tela de escolha vem com a segunda receita). Cada martelada com a peça na janela abre uma passada: câmera
+    aproxima e trava, pontos ao longo da peça com anel que fecha, laranja = esquerdo (plano), azul = direito (borda).
+    Notas perfeito/bom/ruim/errou/golpe errado no cliente (DES alarga), aplicadas no servidor: forma, tensão, queima de
+    pureza acima da janela, esfriamento por golpe, tink mais agudo frio, faíscas. Passada acaba quando a peça esfria.
+    Trincas a partir de tensão 60 e 80 (modelo e aviso), racha em 100 = sucata. No ninho, na janela, a tensão cai.
+    Forma 100 = forjada (nome "Lâmina de ferro forjada").
+  - **Temperar (8.4):** barril enche com balde d'água, óleo, sal na água; balde vazio esvazia. Tenaz com a lâmina
+    forjada na janela de têmpera: segurar o botão, vapor e chiado acalmam até o ponto, soltar. Nota pela distância ao
+    ponto (DES alarga). Óleo com peça acima de 65 pega fogo (5 s, queima quem está perto, nota × 0,5); salmoura racha a
+    peça com tensão 40+ (35%). Usos por enchimento.
+  - **Amolar (8.5):** tenaz com a lâmina temperada no rebolo, segurar: a roda pedala sozinha, a câmera trava, o mouse na
+    vertical segura o marcador (que deriva) na faixa; a fração do tempo dentro é o fio. Abaixo de 50%, perde forma.
+    Fragmento de drusa na mão + rebolo: a cada 6 pedaladas, 1 pó.
+  - **Montar (8.6):** lâmina amolada, guarda e cabo na manta da bancada (aparecem em cima, `META["bench"]` na forja);
+    martelo monta a arma do metal, com o componente `oldstories:forged` (notas, tensão, pureza, autor; a O6 lê).
+    Mão vazia tira a última peça. **Decisão:** sem tela; as partes ficam na bancada (pedir a tela se fizer falta).
+  - **Visual e som:** propriedades `oldstories:stage` (estágio + 4 × trincas), `oldstories:crucible` e
+    `oldstories:holding` com a arte nova; crepitar do braseiro pelo calor; sons vanilla provisórios no JSON. Gesto do
+    jogador = o balanço do braço (golpe, mergulho, raspão); gestos próprios ficam para depois.
+  - **Itens novos/estados:** `metal_scrap` (sucata, minério do ferro); cadinho com 4 estados; peça em obra com trincas
+    (12 modelos); tenaz vazia/fria/quente em 3D (a forja de pixel ganhou variantes em held3d).
+  - Fora da O5, de propósito: qualidade, Golpe de Mestre, afixos e marca (O6); ferramentas da casa e aluguel (O7);
+    liga e esboços (O8; a sucata de ferro velado volta como ferro).
+  - Roteiro de teste:
+    1. Ofício de ferreiro, oficina montada (braseiro, fole, bigorna, barril, rebolo, lingoteira, bancada); `raw_iron`,
+       cadinho, tenaz, martelo, raspador, carvão, isqueiro, balde d'água, `sword_guard`, `sword_grip`.
+    2. Cadinho no ninho, dois minérios, fogo até branco (`/oldstories workshop heat 95` acelera): derrete; raspar a
+       escória; tenaz pega o cadinho, despeja na lingoteira; esperar esfriar a laranja e tirar com a tenaz.
+    3. Lingote quente na bigorna, martelo: "Forjando: Espada curta"; jogar as passadas, voltando ao ninho quando
+       esfria. Errar de propósito numa peça para ver trincas, o recozimento no ninho e a racha em sucata.
+    4. Lâmina forjada no ninho até passar da cor e esfriar na tenaz até a janela; barril com água: segurar e soltar
+       quando o chiado acalmar. Testar óleo quente demais (fogo) e salmoura com tensão alta.
+    5. Rebolo: segurar e manter o marcador na faixa com o mouse. Moer fragmento de drusa.
+    6. Bancada: lâmina, guarda e cabo; martelo monta. Ver a dica "Forjada por".
+    7. Conferir os modelos: cadinho nos 4 estados (no ninho e no slot), trincas na peça, tenaz cheia na mão (fria e
+       quente, 1ª e 3ª pessoa).

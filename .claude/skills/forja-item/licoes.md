@@ -192,3 +192,14 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   Marca de punção em V espelhado vira carinha: use um talho só, atravessado.
 - **Meça a arma na mão contra a `guild_sword`** (altura do modelo exportado) antes de aprovar: comparar só com o cajado
   deixou o gládio, que devia ser curto, mais comprido que ela (31,5 contra 20,5 px).
+- **Estados por propriedade (O5 da ferraria):** a forja faz variantes por UMA propriedade; para dois eixos (estágio e
+  trincas da peça em obra) o Java devolve um número combinado (`estágio + 4 × trincas`) e a lista de variantes segue
+  essa ordem. Marca escura sobre metal escuro some: trinca precisa de um lume claro de 1 px de um lado. Fio que corre
+  ao longo da peça vira risco ou sinal de menos; de través, em zigue-zague curto, lê como trinca.
+- **Peça presa na ferramenta (`smith_tongs` cheia):** barra atravessando dos dois lados da mandíbula vira cruz de perfil
+  (símbolo da Igreja); presa pela ponta, saindo para um lado só, lê como "segurando". Ícone que importa a 1×: barra fria
+  num tom mais claro que a ferramenta, senão some.
+- **Sucata genérica (`metal_scrap`):** leque simétrico de retalhos virou o símbolo "i" e a espiral, um caracol; pilha de
+  lascas com borda serrilhada e uma apara espetada e curvada lê como retalho. Lasca de borda reta lê como chapa.
+- **Item que usa função de outro (`workpiece` usava `short_sword.fuller`):** refazer um item quebra o build dos que
+  importam dele; prefira copiar o detalhe pequeno para o próprio arquivo.

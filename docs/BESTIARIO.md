@@ -10,6 +10,7 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 | Mob | id | Papel | Nível | Região | Status |
 |---|---|---|---|---|---|
 | Lobo | `wolf` | comum | 2 | Campina (bordas de mata, pastos) | instalado em 2026-11-29, aguardando compilar e testar |
+| Javali-de-barro | `mud_boar` | comum | 2 | Campina (margens de rio, lagoas e brejo) | instalado em 2026-11-29, aguardando teste no jogo |
 | Saqueador | `bandit` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Arqueiro Saqueador | `bandit_archer` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Capitão Saqueador | `bandit_captain` | elite | 5 | — | instalado (modelo humanoide, sem entrada detalhada) |
@@ -127,3 +128,27 @@ salta mordendo no ar. A lição é escolher a briga: um lobo isolado é fácil, 
 
 Arquivos: ficha `art/forge/fichas/wolf.md`, script `art/forge/mobs/wolf.py`. Usa o temperamento neutro (`temperament` no
 JSON: `mob/Temperament.java`, `entity/goal/NeutralWarnGoal.java`) e os sons próprios (`sounds`: `mob/MobSounds.java`).
+
+---
+
+## Javali-de-barro (`mud_boar`)
+
+![Javali-de-barro](../art/forge/out/mud_boar/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| comum | 2 | Campina: margens de rio, lagoas e brejo, sozinho ou em dupla | Bestial | instalado em 2026-11-29 (3 pelagens), aguardando teste no jogo |
+
+**Conceito.** O javali-de-barro passa a manhã se espojando no brejo, e a lama seca no lombo dele até virar casca rachada.
+Não vai atrás de ninguém, mas não divide o lamaçal. Nasce com barro claro, avermelhado ou lama escura com limo.
+
+**Em combate.** Hostil, com percepção curta (10 blocos): dá para contornar. *Investida* (de 3 a 7 blocos): raspa a terra
+duas vezes com a pata direita, a crina eriça, bufa e baixa a cabeça por 1 s; dispara cerca de 6 blocos **em linha reta**
+e freia derrapando. A direção trava quando a corrida começa: quem sai de lado escapa e bate nele na freada (~0,9 s).
+Recarrega em 6 s. *Presada* (colado): afunda a cabeça de lado e levanta as presas num tranco que joga o jogador para o
+alto. A lição é esquivar de lado.
+
+**Drops.** Carne de porco crua (80%, 1 a 2), couro (40%, 1). XP 24, sem moedas.
+
+Arquivos: ficha `art/forge/fichas/mud_boar.md`, script `art/forge/mobs/mud_boar.py`. Sem Java novo: a investida usa
+`lunges` e a trava de direção no primeiro golpe.

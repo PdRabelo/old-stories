@@ -161,3 +161,16 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
 - **Cauda levantada:** corpo que agacha ou empina a traseira enterra a ponta; levante os três gomos, não só o primeiro.
 - **Mob neutro:** use o bloco `temperament` (aviso em loop, provocação e uivo da alcateia). A animação de aviso TEM de ser
   `loop=True`: o jogo toca uma vez com duração longa e encerra quando o aviso acaba. Testar no criativo não mostra nada.
+
+## Javali-de-barro: casca em placas e investida reta (mud_boar, 2026-11-29)
+- **Casca, crosta ou carapaça não é um monte de caixas.** Caixas de 1 px em ângulos soltos leem como blocos empilhados.
+  O que funcionou: polígonos que dividem os mesmos cortes, cada um fatiado em tiras de meio pixel coplanares (`crust`),
+  assentados por cima da carne medindo as caixas do corpo no repouso (`body_solids` + `seat`), e a pintura medindo a
+  distância ao contorno do POLÍGONO (não das tiras). Fresta: fio de 1 texel; mais grosso vira camuflagem.
+- **Peça pequena demais vira ruído:** poucas placas grandes leem melhor que muitas.
+- **Pernas por juntas:** descreva as juntas no repouso (z, y) e calcule as rotações (`leg`): o casco nasce assentado.
+- **Cartas e caixas com contas:** um ajudante que arredonda os tamanhos para meio pixel evita erro de build a cada número.
+- **Investida reta sem Java:** o mob gira só até o primeiro `hit`; ponha o primeiro golpe no tick em que o primeiro
+  `lunge` começa e repita os empurrões (0,27 por tick, 11 ticks ≈ 6 blocos). Golpes repetidos dentro de 10 ticks
+  contam como um acerto só. Some o atraso da transição (+2 ticks) em golpes, empurrões e partículas.
+- **Perna curta tem pouca folga de IK:** meça (soma dos trechos × distância reta) antes de escolher a passada.

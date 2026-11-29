@@ -1,0 +1,666 @@
+{
+  "name": "Javali-de-barro",
+  "level": 2,
+  "behavior": "melee",
+  "scale": 1.0,
+  "texture": "oldstories:textures/entity/mud_boar.png",
+  "health": 60,
+  "damage": 7,
+  "defense": 2,
+  "speed": 0.27,
+  "follow_range": 10,
+  "xp": 24,
+  "drops": [
+    {
+      "item": "minecraft:porkchop",
+      "chance": 0.8,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "minecraft:leather",
+      "chance": 0.4,
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "sounds": {
+    "ambient": {
+      "sound": "minecraft:entity.pig.ambient",
+      "volume": 0.7,
+      "pitch": 0.62,
+      "pitch_jitter": 0.08
+    },
+    "ambient_interval_ticks": 200,
+    "hurt": {
+      "sound": "minecraft:entity.hoglin.hurt",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "pitch_jitter": 0.08
+    },
+    "death": {
+      "sound": "minecraft:entity.hoglin.death",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "pitch_jitter": 0.08
+    }
+  },
+  "model": {
+    "geo": "oldstories:mud_boar",
+    "width": 1.0,
+    "height": 1.1,
+    "hurt_ticks": 10,
+    "texture_variants": [
+      "oldstories:textures/entity/mud_boar_red.png",
+      "oldstories:textures/entity/mud_boar_dark.png"
+    ],
+    "attacks": [
+      {
+        "anim": "charge",
+        "weight": 5,
+        "min_range": 3.0,
+        "max_range": 7.0,
+        "length_ticks": 50,
+        "cooldown_ticks": 16,
+        "turn_speed": 9,
+        "recharge_ticks": 120,
+        "sound": {
+          "sound": "minecraft:entity.hoglin.angry",
+          "volume": 1.1,
+          "pitch": 0.75,
+          "pitch_jitter": 0.08
+        },
+        "effects": [
+          {
+            "tick": 8,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:coarse_dirt"
+            },
+            "count": 18,
+            "anchor": "mob",
+            "offset": [
+              0.3,
+              0.1,
+              0.5
+            ],
+            "spread": [
+              0.15,
+              0.05,
+              0.2
+            ],
+            "speed": 0.12
+          },
+          {
+            "tick": 9,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:mud"
+            },
+            "count": 10,
+            "anchor": "mob",
+            "offset": [
+              0.3,
+              0.15,
+              0.1
+            ],
+            "spread": [
+              0.2,
+              0.08,
+              0.2
+            ],
+            "speed": 0.1
+          },
+          {
+            "tick": 14,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:coarse_dirt"
+            },
+            "count": 18,
+            "anchor": "mob",
+            "offset": [
+              0.3,
+              0.1,
+              0.5
+            ],
+            "spread": [
+              0.15,
+              0.05,
+              0.2
+            ],
+            "speed": 0.12
+          },
+          {
+            "tick": 15,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:mud"
+            },
+            "count": 10,
+            "anchor": "mob",
+            "offset": [
+              0.3,
+              0.15,
+              0.1
+            ],
+            "spread": [
+              0.2,
+              0.08,
+              0.2
+            ],
+            "speed": 0.1
+          },
+          {
+            "tick": 18,
+            "particle": {
+              "type": "minecraft:poof"
+            },
+            "count": 7,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.3,
+              1.25
+            ],
+            "spread": [
+              0.14,
+              0.04,
+              0.08
+            ],
+            "speed": 0.03
+          },
+          {
+            "tick": 22,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:mud"
+            },
+            "count": 9,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              -0.5
+            ],
+            "spread": [
+              0.3,
+              0.05,
+              0.25
+            ],
+            "speed": 0.08
+          },
+          {
+            "tick": 24,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:mud"
+            },
+            "count": 9,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              -0.5
+            ],
+            "spread": [
+              0.3,
+              0.05,
+              0.25
+            ],
+            "speed": 0.08
+          },
+          {
+            "tick": 26,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:mud"
+            },
+            "count": 9,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              -0.5
+            ],
+            "spread": [
+              0.3,
+              0.05,
+              0.25
+            ],
+            "speed": 0.08
+          },
+          {
+            "tick": 28,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:mud"
+            },
+            "count": 9,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              -0.5
+            ],
+            "spread": [
+              0.3,
+              0.05,
+              0.25
+            ],
+            "speed": 0.08
+          },
+          {
+            "tick": 30,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:mud"
+            },
+            "count": 9,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              -0.5
+            ],
+            "spread": [
+              0.3,
+              0.05,
+              0.25
+            ],
+            "speed": 0.08
+          },
+          {
+            "tick": 32,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:mud"
+            },
+            "count": 9,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              -0.5
+            ],
+            "spread": [
+              0.3,
+              0.05,
+              0.25
+            ],
+            "speed": 0.08
+          },
+          {
+            "tick": 33,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:coarse_dirt"
+            },
+            "count": 16,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              0.4
+            ],
+            "spread": [
+              0.45,
+              0.05,
+              0.35
+            ],
+            "speed": 0.1
+          },
+          {
+            "tick": 36,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:coarse_dirt"
+            },
+            "count": 16,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              0.4
+            ],
+            "spread": [
+              0.45,
+              0.05,
+              0.35
+            ],
+            "speed": 0.1
+          },
+          {
+            "tick": 39,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": "minecraft:coarse_dirt"
+            },
+            "count": 16,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.1,
+              0.4
+            ],
+            "spread": [
+              0.45,
+              0.05,
+              0.35
+            ],
+            "speed": 0.1
+          }
+        ],
+        "lunges": [
+          {
+            "tick": 22,
+            "forward": 0.27
+          },
+          {
+            "tick": 23,
+            "forward": 0.27
+          },
+          {
+            "tick": 24,
+            "forward": 0.27
+          },
+          {
+            "tick": 25,
+            "forward": 0.27
+          },
+          {
+            "tick": 26,
+            "forward": 0.27
+          },
+          {
+            "tick": 27,
+            "forward": 0.27
+          },
+          {
+            "tick": 28,
+            "forward": 0.27
+          },
+          {
+            "tick": 29,
+            "forward": 0.27
+          },
+          {
+            "tick": 30,
+            "forward": 0.27
+          },
+          {
+            "tick": 31,
+            "forward": 0.27
+          },
+          {
+            "tick": 32,
+            "forward": 0.27
+          }
+        ],
+        "hits": [
+          {
+            "damage": 1.43,
+            "reach": 0.4,
+            "arc": 70,
+            "knockback": 1.3,
+            "lift": 0.28,
+            "sound": {
+              "sound": "minecraft:entity.hoglin.attack",
+              "volume": 1.0,
+              "pitch": 0.8,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:block",
+                  "block_state": "minecraft:mud"
+                },
+                "count": 24,
+                "anchor": "target",
+                "offset": [
+                  0,
+                  0.6,
+                  0
+                ],
+                "spread": [
+                  0.3,
+                  0.3,
+                  0.3
+                ],
+                "speed": 0.15
+              }
+            ],
+            "tick": 22
+          },
+          {
+            "damage": 1.43,
+            "reach": 0.4,
+            "arc": 70,
+            "knockback": 1.3,
+            "lift": 0.28,
+            "sound": {
+              "sound": "minecraft:entity.hoglin.attack",
+              "volume": 1.0,
+              "pitch": 0.8,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:block",
+                  "block_state": "minecraft:mud"
+                },
+                "count": 24,
+                "anchor": "target",
+                "offset": [
+                  0,
+                  0.6,
+                  0
+                ],
+                "spread": [
+                  0.3,
+                  0.3,
+                  0.3
+                ],
+                "speed": 0.15
+              }
+            ],
+            "tick": 24
+          },
+          {
+            "damage": 1.43,
+            "reach": 0.4,
+            "arc": 70,
+            "knockback": 1.3,
+            "lift": 0.28,
+            "sound": {
+              "sound": "minecraft:entity.hoglin.attack",
+              "volume": 1.0,
+              "pitch": 0.8,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:block",
+                  "block_state": "minecraft:mud"
+                },
+                "count": 24,
+                "anchor": "target",
+                "offset": [
+                  0,
+                  0.6,
+                  0
+                ],
+                "spread": [
+                  0.3,
+                  0.3,
+                  0.3
+                ],
+                "speed": 0.15
+              }
+            ],
+            "tick": 26
+          },
+          {
+            "damage": 1.43,
+            "reach": 0.4,
+            "arc": 70,
+            "knockback": 1.3,
+            "lift": 0.28,
+            "sound": {
+              "sound": "minecraft:entity.hoglin.attack",
+              "volume": 1.0,
+              "pitch": 0.8,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:block",
+                  "block_state": "minecraft:mud"
+                },
+                "count": 24,
+                "anchor": "target",
+                "offset": [
+                  0,
+                  0.6,
+                  0
+                ],
+                "spread": [
+                  0.3,
+                  0.3,
+                  0.3
+                ],
+                "speed": 0.15
+              }
+            ],
+            "tick": 28
+          },
+          {
+            "damage": 1.43,
+            "reach": 0.4,
+            "arc": 70,
+            "knockback": 1.3,
+            "lift": 0.28,
+            "sound": {
+              "sound": "minecraft:entity.hoglin.attack",
+              "volume": 1.0,
+              "pitch": 0.8,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:block",
+                  "block_state": "minecraft:mud"
+                },
+                "count": 24,
+                "anchor": "target",
+                "offset": [
+                  0,
+                  0.6,
+                  0
+                ],
+                "spread": [
+                  0.3,
+                  0.3,
+                  0.3
+                ],
+                "speed": 0.15
+              }
+            ],
+            "tick": 30
+          }
+        ]
+      },
+      {
+        "anim": "gore",
+        "weight": 2,
+        "min_range": 0.0,
+        "max_range": 1.0,
+        "length_ticks": 20,
+        "cooldown_ticks": 18,
+        "turn_speed": 22,
+        "sound": {
+          "sound": "minecraft:entity.pig.ambient",
+          "volume": 1.0,
+          "pitch": 0.55,
+          "pitch_jitter": 0.08
+        },
+        "effects": [
+          {
+            "tick": 7,
+            "particle": {
+              "type": "minecraft:poof"
+            },
+            "count": 4,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              0.3,
+              1.1
+            ],
+            "spread": [
+              0.12,
+              0.04,
+              0.06
+            ],
+            "speed": 0.02
+          }
+        ],
+        "hits": [
+          {
+            "tick": 11,
+            "damage": 1.0,
+            "reach": 0.4,
+            "arc": 100,
+            "knockback": 0.3,
+            "lift": 0.45,
+            "sound": {
+              "sound": "minecraft:entity.hoglin.attack",
+              "volume": 0.9,
+              "pitch": 1.1,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "anchor": "mob",
+                "offset": [
+                  0,
+                  0.8,
+                  1.2
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "gaits": [
+      {
+        "anim": "walk",
+        "stride": 0.872,
+        "cycle": 0.65
+      },
+      {
+        "anim": "run",
+        "stride": 1.53,
+        "cycle": 0.42,
+        "enter": 0.122,
+        "exit": 0.099
+      }
+    ],
+    "render_scale": 0.5
+  },
+  "movement": {
+    "stroll": 0.8,
+    "chase": 1.15,
+    "return_home": 1.2
+  }
+}

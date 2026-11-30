@@ -408,3 +408,6 @@ degraus de 1); a vista testava 33 bolhas por passo de raio (agora usa a tabela d
 
 Limites: a queda continua sendo uma lâmina reta (largura maior, sem véu nem respingo); a vista não desenha a luz das
 bagas nem árvores; o salão é feito de elipsoides (de perto a parede ainda é lisa entre as bolhas, só o teto é áspero).
+
+**Aprovado pelo usuário (2026-11-29).** As lições, os erros e o guia do fluxo ficaram em
+[`MESA_RELEVO_LICOES.md`](MESA_RELEVO_LICOES.md). Próximos: `relevo beira`, a prateleira que faltou, e a R3.

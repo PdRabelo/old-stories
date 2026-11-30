@@ -9,6 +9,8 @@ O usuário quer **dizer o relevo que quer e iterar até dar certo**. Você lê o
 (variações e ganchos, não só perguntas), mostra a prévia e corrige até ele aprovar. Só então o jogo.
 
 Leia antes de esculpir (todo o tempo que a prova de conceito perdeu foi por descobrir regras tarde):
+- [`docs/MESA_RELEVO_LICOES.md`](../../../docs/MESA_RELEVO_LICOES.md): **leia primeiro**: os erros já cometidos, o fluxo
+  certo com o custo de cada passo e a cola das formas (caverna, arco, lábio, prateleira, pele, queda).
 - [`docs/MESA_PINCEIS.md`](../../../docs/MESA_PINCEIS.md): o ciclo rápido, cada pincel e **a pegadinha dele**, a
   pele (neve, cinza, rocha por altura e inclinação), **as regras da água**;
 - [`docs/MESA_RELEVO_ESTILO.md`](../../../docs/MESA_RELEVO_ESTILO.md): a carta de estilo (piso, não molde) e as

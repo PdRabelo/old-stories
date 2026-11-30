@@ -375,7 +375,11 @@ def rochas(itens, chao: Chao, vegetacao=None, caixa_xz=None) -> list[Rocha]:
             b = caixa_xz
             if a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1]:
                 continue
-        out.append(forma(it, chao, vegetacao))
+        r = forma(it, chao, vegetacao)
+        if not len(r):          # lição da gaveta: uma prateleira sumiu calada (a linha caiu dentro da parede)
+            print(f"  aviso: '{it['id']}' ({it['pincel']}) ficou vazio: a forma caiu toda dentro do chão; "
+                  f"a linha/os pontos estão dentro da rocha (afaste para o lado do vazio)")
+        out.append(r)
     return out
 
 

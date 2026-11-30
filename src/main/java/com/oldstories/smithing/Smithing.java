@@ -95,10 +95,17 @@ public final class Smithing {
         return scrap;
     }
 
-    /** O nome da peça conforme a etapa: "Peça de ferro em obra", "Lâmina de ferro forjada" etc. */
+    /**
+     * O nome da peça conforme a família da receita e a etapa: "Peça de ferro em obra", "Lâmina de ferro forjada",
+     * "Cabeça de ferro temperada" etc. (chaves {@code item.oldstories.workpiece.<família>.<etapa>}).
+     */
     public static void name(ItemStack stack, Workpiece piece) {
-        stack.set(DataComponents.ITEM_NAME, Component.translatable("item.oldstories.workpiece." + piece.step()
-                .getSerializedName(), SmithMaterial.nameOf(piece.material())));
+        SmithRecipe recipe = piece.recipe().map(SmithRecipe::get).orElse(null);
+        String family = recipe == null ? "blade" : recipe.family();
+        String step = piece.step().getSerializedName();
+        String key = piece.step() == Workpiece.Step.CAST ? "item.oldstories.workpiece.cast"
+                : "item.oldstories.workpiece." + family + "." + step;
+        stack.set(DataComponents.ITEM_NAME, Component.translatable(key, SmithMaterial.nameOf(piece.material())));
     }
 
     /** As trincas que a tensão mostra (0 a 2): a partir de {@code crack_from} e na metade do caminho até 100. */

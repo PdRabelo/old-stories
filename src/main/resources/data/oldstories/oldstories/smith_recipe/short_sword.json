@@ -1,13 +1,20 @@
 {
+  "family": "blade",
   "profession_level": 1,
   "known": true,
   "results": {
     "oldstories:iron": "oldstories:short_sword",
     "oldstories:veiled_iron": "oldstories:veiled_short_sword"
   },
-  "parts": [
-    "oldstories:sword_guard",
-    "oldstories:sword_grip"
+  "materials": [
+    {
+      "ingredient": "minecraft:leather",
+      "count": 1
+    },
+    {
+      "ingredient": "#minecraft:planks",
+      "count": 1
+    }
   ],
   "milestones": [
     25,

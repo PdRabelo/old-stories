@@ -93,16 +93,6 @@
       "kind": "held3d"
     },
     {
-      "id": "sword_grip",
-      "stack": 64,
-      "kind": "item"
-    },
-    {
-      "id": "sword_guard",
-      "stack": 64,
-      "kind": "item"
-    },
-    {
       "id": "travel_bread",
       "stack": 64,
       "kind": "item"

@@ -14,9 +14,9 @@ import net.minecraft.resources.ResourceLocation;
  * (docs/OFICIOS_FERRARIA.md 8.2, 8.6 e 12).
  *
  * <pre>
- * {"profession_level": 1, "known": true,
+ * {"family": "blade", "profession_level": 1, "known": true,
  *  "results": {"oldstories:iron": "oldstories:short_sword"},
- *  "parts": ["oldstories:sword_guard", "oldstories:sword_grip"],
+ *  "materials": [{"ingredient": "minecraft:leather", "count": 1}, {"ingredient": "#minecraft:planks", "count": 1}],
  *  "milestones": [25, 55, 85],
  *  "passes": [{"strikes": 6, "edge": 0.0}, {"strikes": 7, "edge": 0.4}],
  *  "rhythm": {"lead_ticks": 16, "ring_ticks": 18, "gap_ticks": 14},
@@ -28,8 +28,12 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <ul>
  * <li>O nome vem da chave de idioma {@code oldstories.smith_recipe.<id>} (nada de texto no JSON).
+ * <li>{@code family}: a família de forma da peça em obra (revisão O5b, seção 19): {@code blade} (lâmina),
+ * {@code head} (cabeça de machado, martelo, maça), {@code plate} (placa de armadura). A família dá o nome e os modelos
+ * da peça em obra; uma arma nova reaproveita a família, sem arte nova de peça.
  * <li>{@code results}: o que sai na bancada para cada metal (a receita só aceita os metais que lista).
- * {@code parts}: o que entra com a lâmina na bancada (no piloto, guarda e cabo do ferreiro NPC).
+ * {@code materials}: o que entra com a peça na bancada, sempre <b>material comum</b> (couro, madeira, lingote), nunca
+ * peça própria de uma arma: {@code ingredient} é um id de item ou uma tag ({@code #...}); até {@link #MAX_MATERIALS}.
  * <li>{@code milestones}: a forma em que o modelo da peça troca (alongada, lâmina bruta, lâmina).
  * <li>{@code passes}: cada passada na bigorna, em ordem (depois da última, repete a última): quantos golpes e a chance
  * de cada um ser de borda (botão direito) em vez de plano (esquerdo).
@@ -40,9 +44,54 @@ import net.minecraft.resources.ResourceLocation;
  * peça abaixo da janela. {@code xp}: XP de ferraria por etapa concluída.
  * </ul>
  */
-public record SmithRecipe(int professionLevel, boolean known, Map<ResourceLocation, ResourceLocation> results,
-                          List<ResourceLocation> parts, List<Integer> milestones, List<Pass> passes, Rhythm rhythm,
+public record SmithRecipe(String family, int professionLevel, boolean known,
+                          Map<ResourceLocation, ResourceLocation> results, List<Material> materials,
+                          List<Integer> milestones, List<Pass> passes, Rhythm rhythm,
                           Windows windows, float dexWindow, Gains form, Tension tension, Map<String, Integer> xp) {
+
+    /** Quantas casas de material a bancada tem (a primeira casa é a da peça). */
+    public static final int MAX_MATERIALS = 2;
+
+    /** Um material da bancada: um item ou uma tag ({@code #namespace:caminho}) e quantos. */
+    public record Material(String ingredient, int count) {
+        static final Codec<Material> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("ingredient").forGetter(Material::ingredient),
+                Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(Material::count)
+        ).apply(i, Material::new));
+
+        public boolean isTag() {
+            return ingredient.startsWith("#");
+        }
+
+        public boolean matches(net.minecraft.world.item.ItemStack stack) {
+            if (stack.isEmpty()) {
+                return false;
+            }
+            if (isTag()) {
+                ResourceLocation id = ResourceLocation.tryParse(ingredient.substring(1));
+                return id != null && stack.is(net.minecraft.tags.TagKey.create(
+                        net.minecraft.core.registries.Registries.ITEM, id));
+            }
+            ResourceLocation id = ResourceLocation.tryParse(ingredient);
+            return id != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(id);
+        }
+
+        /** O nome para os avisos: o item, ou o primeiro item da tag. */
+        public net.minecraft.network.chat.Component display() {
+            ResourceLocation id = ResourceLocation.tryParse(isTag() ? ingredient.substring(1) : ingredient);
+            if (id == null) {
+                return net.minecraft.network.chat.Component.literal(ingredient);
+            }
+            if (!isTag()) {
+                return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id).getDescription();
+            }
+            var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id);
+            for (var holder : net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
+                return holder.value().getDescription();
+            }
+            return net.minecraft.network.chat.Component.literal(ingredient);
+        }
+    }
 
     public record Pass(int strikes, float edge) {
         static final Codec<Pass> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -89,11 +138,12 @@ public record SmithRecipe(int professionLevel, boolean known, Map<ResourceLocati
     }
 
     public static final Codec<SmithRecipe> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.optionalFieldOf("family", "blade").forGetter(SmithRecipe::family),
             Codec.intRange(1, 1000).optionalFieldOf("profession_level", 1).forGetter(SmithRecipe::professionLevel),
             Codec.BOOL.optionalFieldOf("known", true).forGetter(SmithRecipe::known),
             Codec.unboundedMap(ResourceLocation.CODEC, ResourceLocation.CODEC).fieldOf("results")
                     .forGetter(SmithRecipe::results),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(SmithRecipe::parts),
+            Material.CODEC.listOf().optionalFieldOf("materials", List.of()).forGetter(SmithRecipe::materials),
             Codec.INT.listOf().optionalFieldOf("milestones", List.of(25, 55, 85)).forGetter(SmithRecipe::milestones),
             Pass.CODEC.listOf().fieldOf("passes").forGetter(SmithRecipe::passes),
             Rhythm.CODEC.optionalFieldOf("rhythm", Rhythm.DEFAULT).forGetter(SmithRecipe::rhythm),

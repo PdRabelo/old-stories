@@ -68,7 +68,8 @@ Percepção de 9 blocos: dá para contornar o brejo. Quem foge além disso é de
 - **Círculo:** verde-lodo na borda e creme no preenchimento, com o som, a animação `croak` e partículas de lama
   e bolhas no estouro, tudo pelos campos do `ground_slam`.
 - **Como se escapa:** colado nele, são ~2,5 blocos até a borda (menos de 1 s correndo), com 1,4 s de aviso.
-- **Língua:** o sapo quase não gira durante a armação (`turn_speed` 1), então um passo de lado escapa.
+- **Língua:** o sapo mira rápido no começo da armação (`turn_speed` 25) e trava a direção 6 ticks antes do impacto
+  (`lock_ticks`): um passo de lado depois da trava escapa. `reach_up` 1,25 alcança quem está um degrau acima.
 - Os instantes de impacto são constantes únicas no script, usadas na animação e no JSON.
 
 ## Como ficou na instalação
@@ -81,7 +82,7 @@ Percepção de 9 blocos: dá para contornar o brejo. Quem foge além disso é de
 - O bloco `sounds` (sons de sapo em tom grave) já foi usado: o Java dele está no repositório.
 
 ## Limite do motor
-**Nenhum Java novo.** Uma ressalva sobre a janela para revidar: o motor não obriga o mob a ficar parado depois que o
+**Nenhum Java novo na instalação** (a correção da mira da língua depois criou `lock_ticks` e `reach_up` no golpe). Uma ressalva sobre a janela para revidar: o motor não obriga o mob a ficar parado depois que o
 `ground_slam` sai. A animação murcha toca, mas o sapo pode voltar a andar antes de ela acabar. Garantir a pausa pediria
 um ajuste pequeno em Java; a decisão fica para depois do teste no jogo.
 

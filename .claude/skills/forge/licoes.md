@@ -197,6 +197,8 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   Fina demais some a distância: engrosse haste e ponta durante o golpe.
 - **Olho em torre quadrada com tampa chata vira lanterna.** Cúpula em degraus, pálpebra em cruz e sobrancelha só na
   borda de cima; sobrancelha que desce sobre a íris apaga o olho.
+- **Esquiva não se faz com `turn_speed` baixo.** O mob começa o golpe com o corpo torto e erra o jogador parado. Gire
+  rápido (25) e trave a mira antes do impacto (`lock_ticks` no primeiro golpe); mob baixo precisa de `reach_up`.
 - **Golpe só de longe + habilidade com recarga deixa um buraco:** quem cola no mob bate de graça. Confira o que ele faz
   a distância zero com a habilidade em recarga.
 - **Som prometido na ficha tem que virar som no JSON.** O Vigia abria a boca no despertar sem gritar: a prévia é muda e o QA

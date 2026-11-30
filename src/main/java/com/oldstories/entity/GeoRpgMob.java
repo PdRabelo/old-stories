@@ -1588,7 +1588,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
      */
     private void strike(MobAttack.Hit hit) {
         // Voador: meio bloco de folga na vertical (ele bate de cima, e a caixa vanilla não cresce em Y).
-        AABB reach = getAttackBoundingBox().inflate(hit.reach(), flight != null ? 0.5 : 0, hit.reach());
+        double vertical = Math.max(hit.reachUp(), flight != null ? 0.5 : 0);
+        AABB reach = getAttackBoundingBox().inflate(hit.reach(), vertical, hit.reach());
         List<LivingEntity> hurt = new ArrayList<>();
         if (hit.aoe()) {
             for (Player player : level().getEntitiesOfClass(Player.class, reach,

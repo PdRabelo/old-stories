@@ -1069,13 +1069,14 @@ def mob_json(ident):
             "family": "bog_toad",
             "texture_variants": [f"oldstories:textures/entity/{ident}_{s}.png" for s, _ in VARIANTS],
             "attacks": [
-                # quase não gira na armação (turn_speed 1): um passo para o lado escapa. Vale também colado,
+                # mira rápido e trava a direção 6 ticks antes do impacto (lock_ticks): um passo para o lado depois disso escapa. Vale também colado,
                 # senão quem cola no sapo enquanto o estouro recarrega nunca é atacado
                 {"anim": "tongue", "weight": 1, "min_range": 0.0, "max_range": 3.5,
-                 "length_ticks": tick(TONGUE_LEN), "cooldown_ticks": 40, "turn_speed": 1,
+                 "length_ticks": tick(TONGUE_LEN), "cooldown_ticks": 40, "turn_speed": 25,
                  "sound": snd("entity.frog.eat", 1.2, 0.55, 0.04),
                  "effects": [puff("item_slime", 4, [0, 0.45, 0.65], [0.1, 0.05, 0.1], 0.02, tick=tick(TONGUE_OPEN))],
                  "hits": [{"tick": tick(TONGUE_HIT), "damage": 1.0, "reach": 2.75, "arc": 30, "knockback": 0.1,
+                           "lock_ticks": 6, "reach_up": 1.25,
                            "sound": snd("entity.frog.tongue", 1.4, 0.7),
                            "particles": [puff("item_slime", 8, [0, 0.6, 0], [0.2, 0.2, 0.2], 0.05,
                                               anchor="target")]}]},

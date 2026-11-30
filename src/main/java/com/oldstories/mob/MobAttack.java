@@ -98,8 +98,8 @@ public record MobAttack(
     }
 
     /**
-     * Até que tick o mob ainda gira o corpo para o alvo: o primeiro golpe, o último raio ou o começo do feixe (daí
-     * em diante quem vira o mob é o próprio feixe).
+     * Até que tick o mob ainda gira o corpo para o alvo: o primeiro golpe (menos o "lock_ticks" dele), o último raio
+     * ou o começo do feixe (daí em diante quem vira o mob é o próprio feixe).
      */
     public int facingUntilTick() {
         if (beam.isPresent()) {
@@ -112,7 +112,14 @@ public record MobAttack(
             }
             return last;
         }
-        return firstHitTick();
+        int first = firstHitTick();
+        int lock = 0;
+        for (Hit hit : hits) {
+            if (hit.tick() == first) {
+                lock = Math.max(lock, hit.lockTicks());
+            }
+        }
+        return Math.max(0, first - lock);
     }
 
     /** Até que tick um golpe com "track" segue mirando: o primeiro golpe ou a primeira investida. */
@@ -137,9 +144,12 @@ public record MobAttack(
      * - knockback / lift: empurrão horizontal e para cima.
      * - aoe: acerta todos os jogadores na área, não só o alvo do ataque.
      * - particles / sound: o que sai no momento do impacto.
+     * - lock_ticks: o mob para de girar para o alvo tantos ticks antes do impacto (vale no primeiro golpe):
+     *   é a janela para sair da linha.
+     * - reach_up: alcance extra para cima e para baixo, em blocos (alvo num degrau, mob baixo).
      */
     public record Hit(int tick, float damage, float reach, float arc, float knockback, float lift,
-                      boolean aoe, List<Burst> particles, Optional<SoundSpec> sound) {
+                      boolean aoe, List<Burst> particles, Optional<SoundSpec> sound, int lockTicks, float reachUp) {
 
         public static final Codec<Hit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Hit::tick),
@@ -150,7 +160,9 @@ public record MobAttack(
                 Codec.floatRange(0F, 3F).optionalFieldOf("lift", 0F).forGetter(Hit::lift),
                 Codec.BOOL.optionalFieldOf("aoe", false).forGetter(Hit::aoe),
                 Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Hit::particles),
-                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Hit::sound)
+                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Hit::sound),
+                Codec.intRange(0, 400).optionalFieldOf("lock_ticks", 0).forGetter(Hit::lockTicks),
+                Codec.floatRange(0F, 4F).optionalFieldOf("reach_up", 0F).forGetter(Hit::reachUp)
         ).apply(instance, Hit::new));
     }
 

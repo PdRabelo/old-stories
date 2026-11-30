@@ -181,7 +181,7 @@
         "max_range": 3.5,
         "length_ticks": 29,
         "cooldown_ticks": 40,
-        "turn_speed": 1,
+        "turn_speed": 25,
         "sound": {
           "sound": "minecraft:entity.frog.eat",
           "volume": 1.2,
@@ -214,6 +214,8 @@
             "damage": 1.0,
             "reach": 2.75,
             "arc": 30,
+            "lock_ticks": 6,
+            "reach_up": 1.25,
             "knockback": 0.1,
             "sound": {
               "sound": "minecraft:entity.frog.tongue",

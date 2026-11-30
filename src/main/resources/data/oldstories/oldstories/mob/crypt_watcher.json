@@ -1350,6 +1350,72 @@
         "volume": 2.0,
         "pitch": 0.5
       },
+      "wake_timed_sounds": [
+        {
+          "tick": 11,
+          "sound": {
+            "sound": "minecraft:block.sculk_sensor.clicking",
+            "volume": 1.6,
+            "pitch": 0.7
+          }
+        },
+        {
+          "tick": 15,
+          "sound": {
+            "sound": "minecraft:block.sculk_sensor.clicking",
+            "volume": 1.6,
+            "pitch": 0.79
+          }
+        },
+        {
+          "tick": 20,
+          "sound": {
+            "sound": "minecraft:block.sculk_sensor.clicking",
+            "volume": 1.6,
+            "pitch": 0.88
+          }
+        },
+        {
+          "tick": 25,
+          "sound": {
+            "sound": "minecraft:block.sculk_sensor.clicking",
+            "volume": 1.6,
+            "pitch": 0.97
+          }
+        },
+        {
+          "tick": 29,
+          "sound": {
+            "sound": "minecraft:block.sculk_sensor.clicking",
+            "volume": 1.6,
+            "pitch": 1.06
+          }
+        },
+        {
+          "tick": 34,
+          "sound": {
+            "sound": "minecraft:block.sculk_sensor.clicking",
+            "volume": 1.6,
+            "pitch": 1.15
+          }
+        },
+        {
+          "tick": 51,
+          "sound": {
+            "sound": "minecraft:entity.warden.roar",
+            "volume": 4.0,
+            "pitch": 1.15
+          }
+        },
+        {
+          "tick": 51,
+          "sound": {
+            "sound": "minecraft:entity.ender_dragon.growl",
+            "volume": 2.5,
+            "pitch": 1.15
+          }
+        }
+      ],
       "wake_particles": [
         {
           "tick": 51,

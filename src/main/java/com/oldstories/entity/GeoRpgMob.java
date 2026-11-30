@@ -452,6 +452,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 if (elapsed > 0 && level() instanceof ServerLevel server) {
                     Burst.emitAt(dormant.wakeParticles(), elapsed, server, this, null);
                 }
+                for (var timed : dormant.wakeTimedSounds()) {
+                    if (timed.tick() == elapsed && elapsed > 0) {
+                        timed.sound().play(level(), this);
+                    }
+                }
                 // segura a pedra no começo (o grito), depois a pedra se solta até o fim do despertar
                 float progress = elapsed / (float) dormant.wakeTicks();
                 setStone(1F - (progress - WAKE_STONE_HOLD) / (1F - WAKE_STONE_HOLD));

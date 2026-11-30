@@ -917,6 +917,16 @@ def anim_perch(m):
     _gravity(m, a)
 
 
+# ordem em que os olhos das hastes abrem no despertar; o som de cada estalo usa os mesmos tempos
+WAKE_STALKS = ("stalk_wound_r", "stalk_weight_l", "stalk_wither", "stalk_wound_l", "stalk_repel", "stalk_weight_r")
+WAKE_EYE_OPEN = 0.14                             # do começo da haste até a pálpebra estalar aberta
+WAKE_ROAR = 2.45                                 # a boca escancara
+
+
+def _wake_stalk_start(i):
+    return 0.30 + 0.23 * i
+
+
 def anim_wake(m):
     """Os olhos das hastes abrem um a um, o corpo estremece, o central abre por último, acha o jogador e ruge."""
     a = m.anim("wake", WAKE_LEN)
@@ -932,11 +942,10 @@ def anim_wake(m):
                                  WAKE_LEN: ((0, 0, 0), "inout")})
     a.keys("pupil", "scale", {0: (1, 1, 1), 2.30: (1.4, 1.1, 1), 2.50: ((0.45, 1.1, 1), "snap"),
                               WAKE_LEN: ((1, 1, 1), "inout")})
-    a.keys("jaw", "rot", {0: (2.5, 0, 0), 2.20: (2.5, 0, 0), 2.45: ((-34, 0, 0), "hit"), 2.75: ((-30, 0, 0), "inout"),
+    a.keys("jaw", "rot", {0: (2.5, 0, 0), 2.20: (2.5, 0, 0), WAKE_ROAR: ((-34, 0, 0), "hit"), 2.75: ((-30, 0, 0), "inout"),
                           WAKE_LEN: ((-3.5, 0, 0), "inout")})
-    for i, name in enumerate(("stalk_wound_r", "stalk_weight_l", "stalk_wither", "stalk_wound_l", "stalk_repel",
-                              "stalk_weight_r")):
-        t0 = 0.30 + 0.23 * i
+    for i, name in enumerate(WAKE_STALKS):
+        t0 = _wake_stalk_start(i)
         for b, v in _stalk_closed(m, name).items():
             a.keys(b, "rot", {0: tuple(v), t0: (tuple(v), "inout"), t0 + 0.28: ((0, 0, 0), "settle")})
         a.keys(f"{name}_lid", "rot", {0: (-50, 0, 0), t0 + 0.08: (-50, 0, 0), t0 + 0.14: ((16, 0, 0), "snap"),
@@ -1334,6 +1343,17 @@ RAY_DATA = {
 }
 
 
+def _wake_sounds():
+    """Um estalo por olho que abre (cada um um pouco mais agudo) e o grito quando a boca escancara."""
+    out = [{"tick": HIT_TICK(_wake_stalk_start(i) + WAKE_EYE_OPEN),
+            "sound": _snd("minecraft:block.sculk_sensor.clicking", 1.6, round(0.7 + 0.09 * i, 2))}
+           for i in range(len(WAKE_STALKS))]
+    for cry in (_snd("minecraft:entity.warden.roar", 4.0, 1.15),
+                _snd("minecraft:entity.ender_dragon.growl", 2.5, 1.15)):
+        out.append({"tick": HIT_TICK(WAKE_ROAR), "sound": cry})
+    return out
+
+
 def _ray(m, anim, stalk, kind, fire, aim_from):
     d = RAY_DATA[kind]
     lock = fire - RAY_LOCK_BEFORE
@@ -1447,6 +1467,7 @@ def mob_json(m, ident, name):
                         "wake_ticks": TICKS(WAKE_LEN), "rest_ticks": 200, "rest_anim": "recover",
                         "rest_anim_ticks": TICKS(RECOVER_LEN), "leash_range": 32, "regen_per_second": 0.05,
                         "wake_sound": _snd("minecraft:block.chain.break", 2.0, 0.5),
+                        "wake_timed_sounds": _wake_sounds(),
                         "wake_particles": [{"tick": HIT_TICK(2.45), "particle": _dust((220, 80, 170), 1.6),
                                             "count": 30, "offset": [0, 1.8, 0], "spread": [1.0, 0.8, 1.0]}]},
             "ambient": [{"particle": _dust((140, 40, 100), 0.9), "count": 1, "anchor": "mob", "offset": [0, 1.2, 0],

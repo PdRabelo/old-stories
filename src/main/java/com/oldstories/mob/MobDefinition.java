@@ -11,6 +11,7 @@ import com.oldstories.mob.ability.MobAbilities;
 import com.oldstories.mob.ability.MobAbility;
 import com.oldstories.mob.fx.Burst;
 import com.oldstories.mob.fx.SoundSpec;
+import com.oldstories.mob.fx.TimedSound;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -173,7 +174,8 @@ public record MobDefinition(
      * ponto onde nasceu (o poleiro) e toca "rest_anim" por "rest_anim_ticks" ticks, voltando a ser estátua.
      * Também desiste e volta se for puxado a mais de "leash_range" blocos do poleiro; enquanto volta,
      * regenera "regen_per_second" da vida por segundo e, se um jogador chegar perto do poleiro ou o atacar,
-     * volta a lutar. "wake_sound" e "wake_sounds" tocam no começo do despertar; cada emissão de "wake_particles" sai
+     * volta a lutar. "wake_sound" e "wake_sounds" tocam no começo do despertar; cada um de "wake_timed_sounds" toca no
+     * "tick" dele; cada emissão de "wake_particles" sai
      * no "tick" dela, contado do começo do despertar (lascas de pedra em ondas). "leash_range_alert" é a coleira
      * enquanto em alerta do grito; "family_wake_range" acorda este mob quando um da família apanha por perto. Com "&lt;textura&gt;_stone.png" ao lado
      * da textura, a estátua é de pedra e a pedra some durante o despertar (e volta no pouso).
@@ -182,7 +184,7 @@ public record MobDefinition(
                           String restAnim, int restAnimTicks, Optional<SoundSpec> wakeSound,
                           List<Burst> wakeParticles, float leashRange, float regenPerSecond,
                           List<SoundSpec> wakeSounds, float wakeHeight, float leashRangeAlert,
-                          float familyWakeRange) {
+                          float familyWakeRange, List<TimedSound> wakeTimedSounds) {
         public static final Codec<Dormant> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.floatRange(0.5F, 64F).optionalFieldOf("wake_range", 9F).forGetter(Dormant::wakeRange),
                 Codec.BOOL.optionalFieldOf("wake_on_damage", true).forGetter(Dormant::wakeOnDamage),
@@ -204,7 +206,10 @@ public record MobDefinition(
                 // Coleira enquanto em alerta (atendeu o "rally_cry"): vale no lugar de "leash_range".
                 Codec.floatRange(2F, 256F).optionalFieldOf("leash_range_alert", 48F).forGetter(Dormant::leashRangeAlert),
                 // Acorda quando um mob da mesma família a até esta distância apanha de um jogador (0 = não acorda).
-                Codec.floatRange(0F, 64F).optionalFieldOf("family_wake_range", 0F).forGetter(Dormant::familyWakeRange)
+                Codec.floatRange(0F, 64F).optionalFieldOf("family_wake_range", 0F).forGetter(Dormant::familyWakeRange),
+                // Sons no "tick" deles, contado do começo do despertar (o grito quando a boca abre).
+                TimedSound.CODEC.listOf().optionalFieldOf("wake_timed_sounds", List.of())
+                        .forGetter(Dormant::wakeTimedSounds)
         ).apply(instance, Dormant::new));
     }
 

@@ -199,3 +199,6 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   borda de cima; sobrancelha que desce sobre a íris apaga o olho.
 - **Golpe só de longe + habilidade com recarga deixa um buraco:** quem cola no mob bate de graça. Confira o que ele faz
   a distância zero com a habilidade em recarga.
+- **Som prometido na ficha tem que virar som no JSON.** O Vigia abria a boca no despertar sem gritar: a prévia é muda e o QA
+  não confere. Antes de instalar, passe a ficha linha a linha atrás de cada som (grito, rugido, estalo) e confira o tick.
+  Som no meio do despertar usa `dormant.wake_timed_sounds`; `wake_sound(s)` tocam no começo.

@@ -19,7 +19,7 @@ def _cena(nome):
     return itens, h, rochas.Chao(h)
 
 
-@pytest.mark.parametrize("nome", rochas.PINCEIS_ROCHA)
+@pytest.mark.parametrize("nome", [n for n in rochas.PINCEIS_ROCHA if n != "cipo"])   # o cipó não é pedra
 def test_forma_assenta_e_veste(nome):
     itens, h, chao = _cena(nome)
     lista = rochas.rochas(itens, chao)
@@ -32,6 +32,27 @@ def test_forma_assenta_e_veste(nome):
     assert "minecraft:grass_block" in nomes, "grama no alto"
     assert sum(n.startswith("minecraft:grass") for n in nomes) < 0.4 * len(nomes), "a face é rocha, não grama"
     # sem blocos repetidos
+    k = (r.x * 4096 + r.z) * 1024 + r.y + 256
+    assert len(np.unique(k)) == len(k)
+
+
+def test_cipo_pende_da_face():
+    """O cipó (ensaio do labirinto, 2026-11-30): trepadeira de verdade presa a uma coluna mais alta do lado ligado,
+    no ar, e uma parte das colunas desce até perto do chão (dá para subir)."""
+    itens, h, chao = _cena("cipo")
+    r = rochas.rochas(itens, chao)[0]
+    assert len(r) > 100 and all(n.startswith("minecraft:vine[") for n in r.nomes)
+    lados = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}
+    perto = set()
+    for x, y, z, b in zip(r.x.tolist(), r.y.tolist(), r.z.tolist(), r.bloco.tolist()):
+        liga = [k for k in lados if f"{k}=true" in r.nomes[b]]
+        assert len(liga) == 1
+        dx, dz = lados[liga[0]]
+        assert int(chao(np.array([x + dx]), np.array([z + dz]))[0]) > y, "preso numa parede"
+        assert y >= int(chao(np.array([x]), np.array([z]))[0]), "no ar"
+        if y <= int(chao(np.array([x]), np.array([z]))[0]) + 2:
+            perto.add((x, z))
+    assert len(perto) >= 5
     k = (r.x * 4096 + r.z) * 1024 + r.y + 256
     assert len(np.unique(k)) == len(k)
 

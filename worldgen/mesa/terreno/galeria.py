@@ -45,6 +45,8 @@ EXEMPLOS = {
     "beiral": {"pincel": "beiral", "pontos": [[66, 188], [128, 192], [184, 186]], "avanco": 13, "grossura": 7},
     "cogumelo": {"pincel": "cogumelo", "pontos": [[90, 120], [150, 140], [120, 190]], "altura": [12, 20],
                  "chapeu": [8, 11]},
+    # trepadeira na face sul de um paredão (a beira em z ~190): cortinas penduradas, algumas até o chão
+    "cipo": {"pincel": "cipo", "pontos": [[90, 196], [130, 198], [170, 196]], "raio": 10},
 }
 # a câmara só aparece com um paredão em volta: o exemplo da galeria põe um planalto e a boca na face sul
 CENA = {"camara": [dict(EXEMPLOS["planalto"], id="paredao", topo=130),
@@ -52,6 +54,7 @@ CENA = {"camara": [dict(EXEMPLOS["planalto"], id="paredao", topo=130),
         "serra": [dict(EXEMPLOS["planalto"], id="paredao", topo=110)],
         # o beiral é o lábio de um paredão: um planalto reto (sem recorte), com a beira em z ~190
         "beiral": [dict(EXEMPLOS["planalto"], id="paredao", topo=120, recorte=0.0)],
+        "cipo": [dict(EXEMPLOS["planalto"], id="paredao", topo=120, recorte=0.0)],
         # o salão debaixo de um paredão, com a boca na face sul (a planta passa da beira em z ~190)
         "salao": [dict(EXEMPLOS["planalto"], id="paredao", topo=130, recorte=0.0)]}
 

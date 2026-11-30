@@ -469,6 +469,17 @@ def _lote(a, v: Vitrine) -> int:
 
 
 def _relevo(a, v: Vitrine) -> int:
+    if a.acao == "labirinto":
+        from .relevo.labirinto import rascunho
+        try:
+            r = rascunho(v, a.id, a.marca, entrada=a.entrada, semente=a.semente, topo=a.topo, piso=a.piso)
+        except ValueError as e:
+            print(f"ERRO: {e}")
+            return 1
+        print(f"{r['arquivo']}: {r['itens']} pincéis; boca {r['entrada']}, centro {r['centro']}, "
+              f"{r['caminho']} blocos de fundo andável da boca ao centro")
+        print(f"próximo: python -m mesa relevo croquis {a.id}  (depois propor, lugar, aceitar)")
+        return 0
     if a.acao == "patamar":
         from .relevo.integracao import rascunho_patamar
         try:
@@ -754,6 +765,14 @@ def main(argv=None) -> int:
                                          "proposta.yaml, 2 variações); precisa da ficha do lote")
     pt.add_argument("id", help="o lote (marca classe lote)")
     pt.add_argument("--relevo", help="o nome do relevo (padrão: o id do lote)")
+    plb = rsub.add_parser("labirinto", help="rascunho de labirinto de fendas num platô numa área da mesa "
+                                            "(mesa/relevo/labirinto.py): out/relevo/<id>/proposta.yaml")
+    plb.add_argument("id")
+    plb.add_argument("marca", help="a área da mesa (o contorno do platô)")
+    plb.add_argument("--entrada", type=int, nargs=2, help="x z: a boca sai na borda mais perto daqui")
+    plb.add_argument("--semente", type=int, default=7)
+    plb.add_argument("--topo", type=int, default=114)
+    plb.add_argument("--piso", type=int, default=73)
     p = sub.add_parser("marcas", help="lista as marcas da página com coordenada de mundo")
     p.add_argument("--estado", choices=["proposta", "aceita", "feita", "descartada"])
     p.add_argument("--pontos", type=int, default=6, help="pontos mostrados por marca")

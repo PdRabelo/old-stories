@@ -26,7 +26,7 @@ COR_BLOCO = {
     "minecraft:calcite": (222, 223, 218), "minecraft:diorite": (190, 190, 190), "minecraft:packed_ice": (140, 180, 250),
     "minecraft:dirt": (134, 96, 67), "minecraft:podzol": (91, 63, 24), "minecraft:sand": (214, 201, 152),
     "minecraft:smooth_basalt": (72, 72, 78), "minecraft:cobblestone": (120, 120, 120), "minecraft:mud": (60, 57, 60),
-    "minecraft:dirt_path": (148, 122, 65), "minecraft:moss_block": (89, 110, 45),
+    "minecraft:dirt_path": (148, 122, 65), "minecraft:moss_block": (89, 110, 45), "minecraft:vine": (64, 112, 38),
     "minecraft:azalea_leaves": (92, 124, 44), "minecraft:flowering_azalea_leaves": (118, 122, 78),
     "minecraft:oak_leaves": (72, 110, 34), "minecraft:mossy_cobblestone": (104, 120, 92),
     "minecraft:granite": (149, 103, 85), "minecraft:polished_granite": (154, 106, 89),

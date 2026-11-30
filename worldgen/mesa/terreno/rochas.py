@@ -34,6 +34,16 @@ paredes (parede.py) nas faces e um bloco de topo (grama, musgo) onde fica de car
       chapeu_altura: 5               # espessura do chapéu
       inclina: 3                     # a ponta pende até tantos blocos
 
+    - id: cipos_da_face
+      pincel: cipo
+      pontos: [[x, z], ...]          # perto de uma face: a cortina pende das colunas de parede a até `raio` dali
+      raio: 9                        # o tamanho da cortina em volta de cada ponto (varia com o ruído)
+      parede_min: 8                  # só pende de face com pelo menos tantos blocos de altura
+      chega: 0.4                     # fração das colunas que descem até 1-2 blocos do chão (dá para subir)
+
+O `cipo` não é pedra: é trepadeira de verdade (minecraft:vine, escalável) presa à face (a propriedade do lado da
+parede ligada), da crista para baixo, em comprimentos desiguais. Vai ao jogo como peça, como as rochas.
+
 Comuns: `pele` (nome de uma parede do vegetacao/chao.yaml; padrão: estratos de pedra cinza), `topo_bloco` (pesos do
 bloco de cima; padrão grama com musgo), `enterra` (quantos blocos a forma desce no chão: 3).
 """
@@ -48,7 +58,7 @@ import numpy as np
 
 from osw.core.noise import fbm3
 
-PINCEIS_ROCHA = ("arco", "beiral", "cogumelo")
+PINCEIS_ROCHA = ("arco", "beiral", "cogumelo", "cipo")
 ENTERRA = 3
 ROCHA_PADRAO = {"faixas": [{"blocos": {"minecraft:stone": 3, "minecraft:andesite": 2}, "altura": 4},
                            {"blocos": {"minecraft:tuff": 2, "minecraft:stone": 1}, "altura": 2},
@@ -123,6 +133,8 @@ def caixa(it: dict) -> tuple[int, int, int, int]:
         r = max(float(it.get("largura", 12)), float(it.get("grossura", 9))) / 2 * float(it.get("pe", 2.0)) + asp
     elif pc == "beiral":
         r = float(it.get("avanco", 12)) + 8 + asp
+    elif pc == "cipo":
+        r = float(it.get("raio", 9)) * 1.4 + 2
     else:
         ch = it.get("chapeu", 9)
         r = max(ch) if isinstance(ch, (list, tuple)) else float(ch)
@@ -292,6 +304,55 @@ def _cogumelo(it, chao: Chao):
 
 FORMAS = {"arco": _arco, "beiral": _beiral, "cogumelo": _cogumelo}
 
+LADOS_CIPO = ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south"), (0, -1, "north"))
+
+
+def _cipo(it: dict, chao: Chao) -> "Rocha":
+    """Cortinas de trepadeira presas às faces perto de cada ponto (ver o topo do arquivo)."""
+    from .chao import branco
+    raio = float(it.get("raio", 9))
+    minimo = int(it.get("parede_min", 8))
+    chega = float(it.get("chega", 0.4))
+    s = _semente(it, "cipo") % 997
+    feitos: dict[tuple, str] = {}
+    for k, (px, pz) in enumerate(np.asarray(it["pontos"], float).reshape(-1, 2)):
+        r = int(math.ceil(raio * 1.4))
+        xs, zs = np.meshgrid(np.arange(-r, r + 1) + int(round(px)), np.arange(-r, r + 1) + int(round(pz)))
+        xs, zs = xs.ravel(), zs.ravel()
+        d = np.hypot(xs - px, zs - pz)
+        borda = raio * (0.6 + 0.5 * branco(xs // 3, zs // 3 + 7 * k, s))      # cortina de contorno torto
+        perto = d <= borda
+        hi = chao(xs, zs)
+        melhor = np.zeros(len(xs))
+        lado = np.full(len(xs), -1)
+        topo = np.zeros(len(xs), np.int64)
+        for q, (dx, dz, _) in enumerate(LADOS_CIPO):
+            alto = chao(xs + dx, zs + dz) - hi
+            m = (alto >= minimo) & (alto > melhor)
+            melhor[m], lado[m], topo[m] = alto[m], q, (hi + alto)[m]
+        for i in np.nonzero(perto & (lado >= 0))[0]:
+            x, z, h0, t = int(xs[i]), int(zs[i]), int(hi[i]), int(topo[i])
+            altura = t - h0                                     # da primeira coluna de ar até a crista
+            w = float(branco(np.array([x]), np.array([z + 31 * k]), s + 5)[0])
+            if w < chega:
+                comp = altura - 1 - int(w * 3)                    # chega a 1-3 blocos do chão: dá para subir
+            else:
+                comp = int(altura * (0.25 + 0.6 * w))
+            nome = "minecraft:vine[" + ",".join(f"{n}={'true' if j == lado[i] else 'false'}"
+                                                for j, (_, _, n) in enumerate(LADOS_CIPO)) + ",up=false]"
+            for y in range(t - 1, t - 1 - max(comp, 2), -1):
+                if y < h0:
+                    break
+                feitos.setdefault((x, y, z), nome)
+    if not feitos:
+        return Rocha(it["id"], np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0, np.int64), [],
+                     np.zeros(0, np.int64))
+    ks = list(feitos)
+    nomes = sorted(set(feitos.values()))
+    idx = np.array([nomes.index(feitos[q]) for q in ks], np.int64)
+    a = np.array(ks, np.int64)
+    return Rocha(it["id"], a[:, 0], a[:, 1], a[:, 2], nomes, idx)
+
 
 # ------------------------------------------------------------------ assentar e vestir
 
@@ -321,6 +382,8 @@ def _spec_pele(it, vegetacao) -> dict:
 def forma(it: dict, chao: Chao, vegetacao=None) -> Rocha:
     """A forma do item assentada no chão (só do chão - `enterra` para cima) e vestida."""
     from .parede import deslocamento, escolher, nomes as nomes_parede
+    if it["pincel"] == "cipo":
+        return _cipo(it, chao)
     X, Y, Z = FORMAS[it["pincel"]](it, chao)
     hi = chao(X, Z)
     enterra = int(it.get("enterra", ENTERRA))
@@ -398,8 +461,8 @@ def checar(it: dict) -> list[str]:
         return [f"{it.get('id')}: 'arco' pede 2 pontos (os pés)"]
     if pc == "beiral" and len(pts) < 2:
         return [f"{it.get('id')}: 'beiral' pede pelo menos 2 pontos (a beira)"]
-    if pc == "cogumelo" and len(pts) < 1:
-        return [f"{it.get('id')}: 'cogumelo' pede pelo menos 1 ponto"]
+    if pc in ("cogumelo", "cipo") and len(pts) < 1:
+        return [f"{it.get('id')}: '{pc}' pede pelo menos 1 ponto"]
     if pc == "beiral" and it.get("lado", "auto") not in ("auto", "esquerda", "direita"):
         return [f"{it.get('id')}: 'lado' é auto, esquerda ou direita"]
     return []

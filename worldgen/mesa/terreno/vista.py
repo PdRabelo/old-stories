@@ -212,7 +212,7 @@ def camera_da_queda(h, ag, rio, iq, alt):
 def folha_das_quedas(v, destino, rios=None, minimo: int = 12, colunas: int = 3):
     """Uma vista por queda de `minimo` blocos ou mais (dos `rios` pedidos, ou todos). Devolve o caminho."""
     from .montar import fino_e_agua
-    _, _, _, _, h, ag = fino_e_agua(v)
+    _, _, _, _, h, ag = fino_e_agua(previa.vitrine_com(v))     # com as propostas do /relevo
     celas = []
     for r in ag.rios:
         if rios and r.id not in rios:
@@ -322,7 +322,7 @@ def folha_das_rochas(v, destino, ids=None, colunas: int = 2):
     from .montar import fino_e_agua
     from .vaos import camaras as cams_de, teto as teto_de
     vd = previa.vitrine_com(v)
-    _, _, _, _, h, ag = fino_e_agua(v)
+    _, _, _, _, h, ag = fino_e_agua(vd)              # com as propostas: a pedra assenta no chão proposto
     its = [it for it in vd.terreno if R.eh_rocha(it) and (not ids or it["id"] in ids)]
     if not its:
         raise ValueError("nenhuma pedra no ar (arco, beiral, cogumelo)" + (f" com id {ids}" if ids else ""))
@@ -404,7 +404,9 @@ def folha_do_lugar(v, caixa, destino, olhos=None, colunas: int = 2):
     from .montar import fino_e_agua
     from .vaos import camaras as cams_de, teto as teto_de, vao_colunas
     vd = previa.vitrine_com(v)
-    _, _, _, _, h, ag = fino_e_agua(v)
+    # o chão COM as propostas do /relevo (o portão julga a proposta antes do aceitar; o relevo incremental refaz só
+    # a janela delas)
+    _, _, _, _, h, ag = fino_e_agua(vd)
     x0, z0, w, d = (int(q) for q in caixa)
     cx, cz = x0 + w / 2, z0 + d / 2
     cams, teto = cams_de(vd), teto_de(vd)
@@ -419,6 +421,7 @@ def folha_do_lugar(v, caixa, destino, olhos=None, colunas: int = 2):
             dx, dz = math.cos(math.radians(ang)), math.sin(math.radians(ang))
             for f in (0.75, 1.0, 1.3):
                 px, pz = cx + dx * L * f, cz + dz * L * f
+                px, pz = float(np.clip(px, 8, h.shape[1] - 8)), float(np.clip(pz, 8, h.shape[0] - 8))  # dentro da vitrine
                 ix, iz = int(np.clip(px, 0, h.shape[1] - 1)), int(np.clip(pz, 0, h.shape[0] - 1))
                 olho = (px, float(h[iz, ix]) + 2.0, pz)
                 s_ = np.array(olho) + (np.array((cx, alvo_y, cz)) - np.array(olho)) * np.linspace(0.03, 0.6, 60)[:, None]

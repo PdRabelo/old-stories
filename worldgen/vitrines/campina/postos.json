@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "quando": "2026-11-30 14:00",
+ "quando": "2026-11-30 15:06",
  "nota": "gerado por 'python -m mesa postos' (e no fim do 'mesa construir'); não edite: o posto vem da obra (o.posto) e a posição do último construir",
  "construcoes": {
   "casa_palafita": {

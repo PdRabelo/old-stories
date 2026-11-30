@@ -423,8 +423,10 @@ bagas nem árvores; o salão é feito de elipsoides (de perto a parede ainda é 
 | `relevo beira` e prateleiras refeitas | feitas (2026-11-30, 03a55cd) |
 | R3 integração | feita (2026-11-30): veredito de patamar na ficha do lote, `mesa relevo patamar`, lotes-rascunho dos ganchos, modo relevo e propostas de terreno na mesa (seção "R3 — como ficou") |
 
-O portão do plano inteiro ainda não foi cumprido: relevo descrito em palavras, variações e ganchos, prévia, correção
-em poucas rodadas, e o jogo bate com a prévia. Falta o ensaio com o usuário, de ponta a ponta, agora com a mesa.
+| Ensaio-portão: o labirinto (`u0015`) | feito até o jogo (2026-11-30); aguarda o usuário ver no jogo (seção "O ensaio do labirinto") |
+
+O portão do plano inteiro: relevo descrito em palavras, variações e ganchos, prévia, correção em poucas rodadas, e o
+jogo bate com a prévia. Falta só o último passo (o usuário no jogo).
 
 ### R3 — como ficou (2026-11-30)
 
@@ -446,3 +448,33 @@ os 14 pincéis. Os botões aceitar e descartar foram exercitados nos testes, num
 Limites: as curvas só na vista de cima (no isométrico o relevo já mostra a forma); o rascunho de patamar parte do
 contorno do lote, não da planta das obras (a obra ainda não existe nessa hora); a prévia de uma marca dentro de um
 lote não aprovado não mostra nada (a marca é dica até o lote ser aprovado, regra do `plano`).
+
+### O ensaio do labirinto (2026-11-30): o portão do plano
+
+**Pedido do usuário** (área `u0015` rabiscada na mesa): "um labirinto de canyons. O jogador passa por cima ou por baixo.
+Por cima tem a visão completa, mas não atravessa os vãos, salvo em lugares específicos. Por baixo, só a desorientação.
+Praticamente um platô rachado, as rachaduras viram o labirinto. No centro, uma clareira com uma pequena ruína
+esquecida." Entrevista (1 rodada): ~40 acima da campina; fendas variadas (largas de 12 a 25 com vegetação, outras
+estreitas); só escalando; 1 entrada.
+
+**Variações** (croquis): (a) o platô rachado, uma mesa só; (b) as mesas partidas, o miolo mais alto. Escolhida a (a)
+com os ganchos ruína (lote-rascunho `ia0032`), becos com segredo (3 alfinetes) e cipós para escalar.
+
+**O que foi feito** (`terreno/relevo_labirinto.yaml`, 56 pincéis, gerados por `mesa/relevo/labirinto.py`, agora
+`python -m mesa relevo labirinto <id> <marca>`):
+- platô de topo 114 com o contorno do rabisco recortado (ondas e baías); 5 cristas na borda, cada uma em 3 a 5
+  pedaços de alturas diferentes; 3 trechos desmoronados; 4 manchas altas no topo; 7 grupos de agulhas na frente;
+- labirinto perfeito (árvore numa grade torta de 47 células): 10 fendas (`desfiladeiro` com `piso` 73), 2 ravinas
+  largas com cogumelos de pedra; uma boca no norte; ~400 blocos de fundo andável da boca à clareira (`conferir`);
+  9 becos;
+- clareira de ~60 blocos (`nivelar` arrimo), 5 pontes de pedra (`arco`) como as únicas travessias por cima;
+- **pincel novo `cipo`**: cortinas de `minecraft:vine` presas às faces (16 pontos achados no chão de verdade, metade
+  por fora, metade dentro das fendas como rota de fuga), parte delas até perto do chão;
+- pele `rocha_do_labirinto` (arenito e terracota em estratos que ondulam), chão de sombra no fundo das fendas e
+  campo na clareira (`vegetacao/chao.yaml`).
+
+**As rodadas** (o que o portão pegou antes do usuário): contorno reto do rabisco → recortado; face em dois degraus
+paralelos → de um lance; **vista do norte, muro de topo reto (o erro da gaveta)** → cristas, desmoronados e
+agulhas; cristas lendo como caixas (pedido do usuário) → cristas em pedaços; pontes assentadas na campina → as
+ferramentas de vista passaram a enxergar a proposta. Lições em
+[`MESA_RELEVO_LICOES.md`](MESA_RELEVO_LICOES.md), seção 1c.

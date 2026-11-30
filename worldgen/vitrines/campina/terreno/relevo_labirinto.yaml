@@ -1,0 +1,1383 @@
+# Relevo 'labirinto' (/relevo, MESA_RELEVO.md R1), variação a: o platô rachado.
+# uma mesa rachada por um labirinto de fendas que desce até o chão da campina
+# Pedido: labirinto de cânions: um platô rachado; por cima vê tudo mas só atravessa em poucos lugares; por baixo, só a desorientação; fendas variadas (largas de 12 a 25 com vegetação, outras estreitas); ~40 acima da campina; só escalando; 1 entrada; no centro uma clareira com uma ruína esquecida
+# Gerado por `python -m mesa relevo propor`; o rascunho é out/relevo/<id>/proposta.yaml.
+# estado: aceita -> só a prévia vê; `mesa relevo aceitar` passa a valer no construir.
+itens:
+- id: lab_plato
+  pincel: planalto
+  pontos:
+  - [70, 1266]
+  - [69, 1283]
+  - [70, 1299]
+  - [69, 1315]
+  - [67, 1331]
+  - [62, 1347]
+  - [79, 1364]
+  - [87, 1380]
+  - [80, 1396]
+  - [59, 1412]
+  - [52, 1428]
+  - [51, 1445]
+  - [49, 1461]
+  - [50, 1477]
+  - [52, 1493]
+  - [55, 1509]
+  - [55, 1526]
+  - [54, 1542]
+  - [51, 1558]
+  - [50, 1574]
+  - [50, 1591]
+  - [51, 1607]
+  - [52, 1623]
+  - [44, 1630]
+  - [59, 1635]
+  - [76, 1638]
+  - [92, 1639]
+  - [110, 1639]
+  - [126, 1641]
+  - [142, 1645]
+  - [158, 1650]
+  - [174, 1655]
+  - [190, 1658]
+  - [206, 1663]
+  - [221, 1669]
+  - [235, 1678]
+  - [250, 1686]
+  - [265, 1693]
+  - [281, 1697]
+  - [297, 1701]
+  - [313, 1706]
+  - [328, 1712]
+  - [344, 1718]
+  - [360, 1722]
+  - [376, 1725]
+  - [392, 1728]
+  - [408, 1734]
+  - [422, 1742]
+  - [437, 1749]
+  - [453, 1756]
+  - [471, 1751]
+  - [493, 1735]
+  - [463, 1784]
+  - [459, 1769]
+  - [461, 1751]
+  - [453, 1736]
+  - [451, 1720]
+  - [458, 1700]
+  - [451, 1686]
+  - [445, 1670]
+  - [441, 1654]
+  - [435, 1639]
+  - [429, 1624]
+  - [423, 1608]
+  - [420, 1592]
+  - [418, 1576]
+  - [415, 1560]
+  - [410, 1544]
+  - [404, 1529]
+  - [397, 1514]
+  - [391, 1499]
+  - [388, 1483]
+  - [384, 1467]
+  - [379, 1451]
+  - [373, 1436]
+  - [368, 1420]
+  - [365, 1404]
+  - [364, 1387]
+  - [364, 1370]
+  - [361, 1354]
+  - [356, 1338]
+  - [350, 1323]
+  - [346, 1307]
+  - [322, 1298]
+  - [338, 1307]
+  - [322, 1304]
+  - [306, 1289]
+  - [290, 1287]
+  - [274, 1288]
+  - [258, 1287]
+  - [242, 1285]
+  - [226, 1285]
+  - [210, 1286]
+  - [193, 1287]
+  - [177, 1286]
+  - [161, 1284]
+  - [145, 1282]
+  - [129, 1283]
+  - [113, 1285]
+  - [97, 1288]
+  - [81, 1289]
+  - [64, 1288]
+  topo: 114
+  borda: penhasco
+  patamar: false
+  recorte: 1.2
+  por_que: 'o platô inteiro: a mesa que as fendas racham (face de um lance, contorno recortado)'
+  estado: aceita
+  relevo: labirinto
+- id: lab_alto_1
+  pincel: planalto
+  pontos:
+  - [459, 1681]
+  - [468, 1692]
+  - [473, 1710]
+  - [466, 1724]
+  - [451, 1731]
+  - [436, 1734]
+  - [421, 1731]
+  - [411, 1718]
+  - [408, 1705]
+  - [401, 1698]
+  - [389, 1692]
+  - [381, 1681]
+  - [384, 1668]
+  - [391, 1656]
+  - [396, 1644]
+  - [406, 1632]
+  - [421, 1629]
+  - [435, 1634]
+  - [447, 1639]
+  - [458, 1646]
+  - [462, 1659]
+  - [458, 1672]
+  topo: 123
+  borda: penhasco
+  patamar: false
+  recorte: 1.5
+  por_que: 'mancha mais alta no topo: o horizonte sobe e desce, a face não é um muro só'
+  estado: aceita
+  relevo: labirinto
+- id: lab_alto_2
+  pincel: planalto
+  pontos:
+  - [174, 1632]
+  - [176, 1639]
+  - [174, 1646]
+  - [170, 1653]
+  - [165, 1660]
+  - [157, 1666]
+  - [148, 1665]
+  - [140, 1659]
+  - [133, 1655]
+  - [126, 1650]
+  - [123, 1641]
+  - [128, 1632]
+  - [133, 1627]
+  - [134, 1621]
+  - [135, 1613]
+  - [140, 1606]
+  - [148, 1602]
+  - [157, 1597]
+  - [168, 1597]
+  - [175, 1607]
+  - [174, 1619]
+  - [172, 1627]
+  topo: 124
+  borda: penhasco
+  patamar: false
+  recorte: 1.5
+  por_que: 'mancha mais alta no topo: o horizonte sobe e desce, a face não é um muro só'
+  estado: aceita
+  relevo: labirinto
+- id: lab_alto_3
+  pincel: planalto
+  pontos:
+  - [164, 1370]
+  - [161, 1381]
+  - [156, 1389]
+  - [148, 1395]
+  - [142, 1403]
+  - [133, 1415]
+  - [119, 1420]
+  - [107, 1414]
+  - [98, 1403]
+  - [88, 1395]
+  - [79, 1385]
+  - [79, 1370]
+  - [89, 1359]
+  - [98, 1352]
+  - [104, 1344]
+  - [112, 1338]
+  - [122, 1336]
+  - [132, 1332]
+  - [148, 1324]
+  - [165, 1326]
+  - [174, 1340]
+  - [170, 1358]
+  topo: 127
+  borda: penhasco
+  patamar: false
+  recorte: 1.5
+  por_que: 'mancha mais alta no topo: o horizonte sobe e desce, a face não é um muro só'
+  estado: aceita
+  relevo: labirinto
+- id: lab_alto_4
+  pincel: planalto
+  pontos:
+  - [182, 1389]
+  - [176, 1402]
+  - [161, 1407]
+  - [150, 1409]
+  - [144, 1413]
+  - [137, 1419]
+  - [128, 1422]
+  - [117, 1423]
+  - [102, 1423]
+  - [90, 1416]
+  - [88, 1402]
+  - [95, 1389]
+  - [100, 1379]
+  - [102, 1370]
+  - [109, 1361]
+  - [119, 1359]
+  - [128, 1358]
+  - [137, 1355]
+  - [148, 1354]
+  - [158, 1359]
+  - [166, 1367]
+  - [175, 1376]
+  topo: 124
+  borda: penhasco
+  patamar: false
+  recorte: 1.5
+  por_que: 'mancha mais alta no topo: o horizonte sobe e desce, a face não é um muro só'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_1_1
+  pincel: planalto
+  pontos:
+  - [373, 1396]
+  - [372, 1405]
+  - [365, 1412]
+  - [361, 1422]
+  - [352, 1431]
+  - [340, 1430]
+  - [328, 1426]
+  - [316, 1421]
+  - [316, 1406]
+  - [327, 1396]
+  - [329, 1390]
+  - [325, 1378]
+  - [330, 1367]
+  - [340, 1359]
+  - [353, 1353]
+  - [365, 1362]
+  - [366, 1379]
+  - [367, 1388]
+  topo: 138
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_1_2
+  pincel: planalto
+  pontos:
+  - [353, 1366]
+  - [347, 1374]
+  - [343, 1380]
+  - [337, 1385]
+  - [331, 1397]
+  - [318, 1409]
+  - [305, 1402]
+  - [301, 1387]
+  - [297, 1377]
+  - [294, 1366]
+  - [301, 1357]
+  - [308, 1351]
+  - [312, 1342]
+  - [321, 1338]
+  - [331, 1338]
+  - [345, 1334]
+  - [361, 1337]
+  - [362, 1353]
+  topo: 129
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_1_3
+  pincel: planalto
+  pontos:
+  - [370, 1394]
+  - [369, 1405]
+  - [362, 1413]
+  - [351, 1414]
+  - [344, 1417]
+  - [335, 1419]
+  - [328, 1414]
+  - [321, 1410]
+  - [306, 1406]
+  - [298, 1394]
+  - [307, 1382]
+  - [319, 1377]
+  - [328, 1374]
+  - [336, 1376]
+  - [343, 1376]
+  - [354, 1369]
+  - [369, 1370]
+  - [372, 1382]
+  topo: 119
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_1_4
+  pincel: planalto
+  pontos:
+  - [380, 1379]
+  - [392, 1391]
+  - [393, 1409]
+  - [378, 1415]
+  - [363, 1415]
+  - [351, 1416]
+  - [340, 1408]
+  - [336, 1396]
+  - [330, 1389]
+  - [325, 1379]
+  - [330, 1369]
+  - [333, 1359]
+  - [335, 1340]
+  - [348, 1330]
+  - [364, 1339]
+  - [373, 1351]
+  - [378, 1361]
+  - [377, 1371]
+  topo: 134
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_1_5
+  pincel: planalto
+  pontos:
+  - [362, 1388]
+  - [358, 1393]
+  - [356, 1397]
+  - [355, 1405]
+  - [349, 1410]
+  - [341, 1410]
+  - [334, 1408]
+  - [329, 1402]
+  - [333, 1393]
+  - [336, 1388]
+  - [332, 1384]
+  - [331, 1376]
+  - [335, 1371]
+  - [341, 1366]
+  - [349, 1365]
+  - [354, 1372]
+  - [356, 1379]
+  - [360, 1383]
+  topo: 133
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_2_1
+  pincel: planalto
+  pontos:
+  - [443, 1661]
+  - [440, 1664]
+  - [442, 1669]
+  - [442, 1678]
+  - [436, 1681]
+  - [429, 1679]
+  - [424, 1675]
+  - [421, 1669]
+  - [423, 1664]
+  - [421, 1661]
+  - [417, 1655]
+  - [420, 1650]
+  - [425, 1648]
+  - [429, 1643]
+  - [436, 1641]
+  - [441, 1645]
+  - [444, 1651]
+  - [445, 1656]
+  topo: 134
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_2_2
+  pincel: planalto
+  pontos:
+  - [447, 1652]
+  - [444, 1655]
+  - [446, 1660]
+  - [445, 1667]
+  - [440, 1670]
+  - [433, 1671]
+  - [427, 1669]
+  - [426, 1662]
+  - [426, 1656]
+  - [424, 1652]
+  - [423, 1647]
+  - [427, 1644]
+  - [431, 1642]
+  - [434, 1636]
+  - [440, 1634]
+  - [446, 1637]
+  - [451, 1640]
+  - [452, 1647]
+  topo: 134
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_2_3
+  pincel: planalto
+  pontos:
+  - [463, 1646]
+  - [460, 1653]
+  - [452, 1657]
+  - [446, 1659]
+  - [441, 1661]
+  - [436, 1660]
+  - [429, 1661]
+  - [418, 1663]
+  - [410, 1656]
+  - [415, 1646]
+  - [422, 1640]
+  - [426, 1635]
+  - [431, 1633]
+  - [436, 1631]
+  - [442, 1625]
+  - [451, 1624]
+  - [456, 1631]
+  - [458, 1638]
+  topo: 126
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_2_4
+  pincel: planalto
+  pontos:
+  - [453, 1649]
+  - [454, 1656]
+  - [449, 1660]
+  - [442, 1660]
+  - [438, 1660]
+  - [435, 1659]
+  - [431, 1658]
+  - [425, 1659]
+  - [417, 1656]
+  - [416, 1649]
+  - [422, 1644]
+  - [426, 1641]
+  - [430, 1638]
+  - [434, 1639]
+  - [438, 1638]
+  - [444, 1636]
+  - [448, 1639]
+  - [450, 1644]
+  topo: 122
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_3_1
+  pincel: planalto
+  pontos:
+  - [387, 1470]
+  - [389, 1474]
+  - [391, 1482]
+  - [386, 1487]
+  - [379, 1487]
+  - [373, 1489]
+  - [365, 1489]
+  - [362, 1482]
+  - [362, 1475]
+  - [362, 1470]
+  - [365, 1466]
+  - [368, 1463]
+  - [368, 1455]
+  - [372, 1446]
+  - [381, 1446]
+  - [386, 1453]
+  - [389, 1459]
+  - [389, 1465]
+  topo: 133
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_3_2
+  pincel: planalto
+  pontos:
+  - [408, 1476]
+  - [408, 1481]
+  - [409, 1489]
+  - [406, 1499]
+  - [397, 1500]
+  - [389, 1495]
+  - [382, 1494]
+  - [376, 1490]
+  - [376, 1482]
+  - [379, 1476]
+  - [377, 1470]
+  - [378, 1464]
+  - [383, 1458]
+  - [388, 1451]
+  - [398, 1447]
+  - [405, 1455]
+  - [404, 1466]
+  - [405, 1471]
+  topo: 125
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_3_3
+  pincel: planalto
+  pontos:
+  - [414, 1478]
+  - [410, 1483]
+  - [407, 1488]
+  - [406, 1497]
+  - [400, 1504]
+  - [391, 1502]
+  - [384, 1498]
+  - [380, 1491]
+  - [384, 1482]
+  - [385, 1478]
+  - [379, 1472]
+  - [377, 1463]
+  - [384, 1458]
+  - [391, 1455]
+  - [399, 1455]
+  - [405, 1461]
+  - [407, 1468]
+  - [412, 1472]
+  topo: 124
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_3_4
+  pincel: planalto
+  pontos:
+  - [400, 1467]
+  - [399, 1473]
+  - [396, 1479]
+  - [390, 1480]
+  - [384, 1476]
+  - [381, 1476]
+  - [376, 1479]
+  - [370, 1478]
+  - [366, 1474]
+  - [363, 1467]
+  - [366, 1461]
+  - [374, 1460]
+  - [378, 1459]
+  - [381, 1455]
+  - [385, 1454]
+  - [389, 1457]
+  - [394, 1458]
+  - [399, 1461]
+  topo: 124
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_3_5
+  pincel: planalto
+  pontos:
+  - [405, 1482]
+  - [408, 1487]
+  - [405, 1492]
+  - [401, 1497]
+  - [396, 1501]
+  - [390, 1499]
+  - [385, 1494]
+  - [381, 1492]
+  - [379, 1487]
+  - [382, 1482]
+  - [383, 1478]
+  - [381, 1472]
+  - [383, 1465]
+  - [389, 1462]
+  - [396, 1462]
+  - [402, 1466]
+  - [401, 1474]
+  - [400, 1479]
+  topo: 134
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_4_1
+  pincel: planalto
+  pontos:
+  - [227, 1313]
+  - [224, 1322]
+  - [213, 1326]
+  - [208, 1331]
+  - [203, 1345]
+  - [190, 1352]
+  - [178, 1346]
+  - [168, 1337]
+  - [167, 1324]
+  - [177, 1313]
+  - [182, 1307]
+  - [177, 1296]
+  - [180, 1283]
+  - [191, 1280]
+  - [203, 1278]
+  - [216, 1280]
+  - [222, 1292]
+  - [223, 1303]
+  topo: 134
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_4_2
+  pincel: planalto
+  pontos:
+  - [178, 1331]
+  - [178, 1337]
+  - [174, 1343]
+  - [172, 1351]
+  - [166, 1362]
+  - [155, 1362]
+  - [147, 1353]
+  - [140, 1347]
+  - [134, 1340]
+  - [137, 1331]
+  - [143, 1324]
+  - [145, 1318]
+  - [149, 1312]
+  - [156, 1308]
+  - [165, 1301]
+  - [179, 1298]
+  - [185, 1310]
+  - [180, 1323]
+  topo: 132
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_4_3
+  pincel: planalto
+  pontos:
+  - [198, 1340]
+  - [201, 1348]
+  - [199, 1356]
+  - [192, 1361]
+  - [185, 1368]
+  - [175, 1370]
+  - [168, 1360]
+  - [169, 1349]
+  - [166, 1345]
+  - [162, 1340]
+  - [160, 1333]
+  - [159, 1322]
+  - [163, 1311]
+  - [175, 1312]
+  - [183, 1320]
+  - [189, 1323]
+  - [196, 1326]
+  - [197, 1334]
+  topo: 134
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_4_4
+  pincel: planalto
+  pontos:
+  - [224, 1309]
+  - [228, 1322]
+  - [218, 1330]
+  - [206, 1331]
+  - [197, 1331]
+  - [190, 1326]
+  - [186, 1322]
+  - [174, 1325]
+  - [160, 1321]
+  - [159, 1309]
+  - [166, 1299]
+  - [171, 1291]
+  - [180, 1286]
+  - [190, 1289]
+  - [197, 1288]
+  - [206, 1287]
+  - [211, 1294]
+  - [214, 1301]
+  topo: 128
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_5_1
+  pincel: planalto
+  pontos:
+  - [466, 1731]
+  - [469, 1738]
+  - [468, 1747]
+  - [460, 1751]
+  - [453, 1755]
+  - [443, 1759]
+  - [435, 1754]
+  - [435, 1742]
+  - [436, 1735]
+  - [432, 1731]
+  - [430, 1724]
+  - [430, 1715]
+  - [433, 1704]
+  - [443, 1700]
+  - [452, 1708]
+  - [457, 1716]
+  - [463, 1718]
+  - [466, 1724]
+  topo: 124
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_5_2
+  pincel: planalto
+  pontos:
+  - [459, 1747]
+  - [457, 1751]
+  - [458, 1756]
+  - [455, 1761]
+  - [450, 1763]
+  - [444, 1764]
+  - [438, 1762]
+  - [438, 1755]
+  - [440, 1749]
+  - [438, 1747]
+  - [434, 1742]
+  - [435, 1737]
+  - [438, 1732]
+  - [444, 1728]
+  - [450, 1732]
+  - [452, 1737]
+  - [456, 1740]
+  - [460, 1742]
+  topo: 132
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_5_3
+  pincel: planalto
+  pontos:
+  - [459, 1757]
+  - [456, 1765]
+  - [454, 1773]
+  - [451, 1783]
+  - [440, 1785]
+  - [432, 1776]
+  - [428, 1770]
+  - [423, 1767]
+  - [420, 1763]
+  - [414, 1757]
+  - [407, 1747]
+  - [411, 1737]
+  - [424, 1736]
+  - [432, 1738]
+  - [439, 1737]
+  - [445, 1741]
+  - [448, 1746]
+  - [455, 1750]
+  topo: 120
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_5_4
+  pincel: planalto
+  pontos:
+  - [454, 1743]
+  - [454, 1753]
+  - [450, 1763]
+  - [443, 1772]
+  - [431, 1769]
+  - [423, 1758]
+  - [419, 1755]
+  - [410, 1757]
+  - [401, 1752]
+  - [398, 1743]
+  - [395, 1732]
+  - [402, 1723]
+  - [414, 1722]
+  - [422, 1722]
+  - [430, 1719]
+  - [437, 1723]
+  - [440, 1731]
+  - [446, 1736]
+  topo: 133
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_crista_5_5
+  pincel: planalto
+  pontos:
+  - [470, 1738]
+  - [471, 1745]
+  - [465, 1749]
+  - [459, 1751]
+  - [454, 1752]
+  - [450, 1748]
+  - [447, 1746]
+  - [440, 1748]
+  - [431, 1746]
+  - [431, 1738]
+  - [435, 1732]
+  - [439, 1728]
+  - [445, 1727]
+  - [450, 1728]
+  - [454, 1726]
+  - [460, 1724]
+  - [464, 1728]
+  - [466, 1733]
+  topo: 124
+  borda: penhasco
+  patamar: false
+  recorte: 2.0
+  por_que: 'a crista quebrada em pedaços de alturas diferentes: o topo não é uma caixa, a face sobe e desce'
+  estado: aceita
+  relevo: labirinto
+- id: lab_quebrada_1
+  pincel: deslocar
+  pontos:
+  - [397, 1721]
+  - [388, 1727]
+  - [384, 1732]
+  - [382, 1741]
+  - [374, 1745]
+  - [365, 1744]
+  - [355, 1740]
+  - [352, 1730]
+  - [353, 1721]
+  - [353, 1713]
+  - [360, 1707]
+  - [368, 1707]
+  - [374, 1701]
+  - [384, 1697]
+  - [393, 1702]
+  - [399, 1711]
+  quanto: -15
+  largura: 5
+  por_que: 'a borda desmoronou aqui: a crista baixa (ainda alta demais para subir a pé)'
+  estado: aceita
+  relevo: labirinto
+- id: lab_quebrada_2
+  pincel: deslocar
+  pontos:
+  - [79, 1526]
+  - [76, 1533]
+  - [72, 1540]
+  - [67, 1546]
+  - [59, 1545]
+  - [53, 1540]
+  - [48, 1536]
+  - [46, 1531]
+  - [42, 1526]
+  - [37, 1517]
+  - [41, 1508]
+  - [51, 1508]
+  - [59, 1509]
+  - [64, 1512]
+  - [68, 1516]
+  - [75, 1519]
+  quanto: -15
+  largura: 5
+  por_que: 'a borda desmoronou aqui: a crista baixa (ainda alta demais para subir a pé)'
+  estado: aceita
+  relevo: labirinto
+- id: lab_quebrada_3
+  pincel: deslocar
+  pontos:
+  - [79, 1414]
+  - [83, 1422]
+  - [84, 1434]
+  - [75, 1442]
+  - [63, 1445]
+  - [52, 1441]
+  - [48, 1430]
+  - [44, 1423]
+  - [39, 1414]
+  - [43, 1406]
+  - [48, 1399]
+  - [53, 1388]
+  - [63, 1384]
+  - [75, 1387]
+  - [84, 1394]
+  - [84, 1406]
+  quanto: -13
+  largura: 5
+  por_que: 'a borda desmoronou aqui: a crista baixa (ainda alta demais para subir a pé)'
+  estado: aceita
+  relevo: labirinto
+- id: lab_agulha_1
+  pincel: agulhas
+  pontos:
+  - [411, 1371]
+  quantidade: 2
+  espalhar: 14
+  raio: 7.231480825737242
+  altura: 30
+  por_que: 'pedaço do platô que ficou para trás: quebra a linha da face vista de longe'
+  estado: aceita
+  relevo: labirinto
+- id: lab_agulha_2
+  pincel: agulhas
+  pontos:
+  - [177, 1727]
+  quantidade: 3
+  espalhar: 14
+  raio: 6.312664650395726
+  altura: 29
+  por_que: 'pedaço do platô que ficou para trás: quebra a linha da face vista de longe'
+  estado: aceita
+  relevo: labirinto
+- id: lab_agulha_3
+  pincel: agulhas
+  pontos:
+  - [119, 1233]
+  quantidade: 3
+  espalhar: 14
+  raio: 6.168058902003189
+  altura: 23
+  por_que: 'pedaço do platô que ficou para trás: quebra a linha da face vista de longe'
+  estado: aceita
+  relevo: labirinto
+- id: lab_agulha_4
+  pincel: agulhas
+  pontos:
+  - [218, 1230]
+  quantidade: 2
+  espalhar: 14
+  raio: 7.912087772436088
+  altura: 32
+  por_que: 'pedaço do platô que ficou para trás: quebra a linha da face vista de longe'
+  estado: aceita
+  relevo: labirinto
+- id: lab_agulha_5
+  pincel: agulhas
+  pontos:
+  - [118, 1696]
+  quantidade: 2
+  espalhar: 14
+  raio: 5.18098326606892
+  altura: 32
+  por_que: 'pedaço do platô que ficou para trás: quebra a linha da face vista de longe'
+  estado: aceita
+  relevo: labirinto
+- id: lab_agulha_6
+  pincel: agulhas
+  pontos:
+  - [153, 1231]
+  quantidade: 3
+  espalhar: 14
+  raio: 6.215859632074749
+  altura: 33
+  por_que: 'pedaço do platô que ficou para trás: quebra a linha da face vista de longe'
+  estado: aceita
+  relevo: labirinto
+- id: lab_agulha_7
+  pincel: agulhas
+  pontos:
+  - [433, 1784]
+  quantidade: 3
+  espalhar: 14
+  raio: 7.382937277892346
+  altura: 26
+  por_que: 'pedaço do platô que ficou para trás: quebra a linha da face vista de longe'
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_01
+  pincel: desfiladeiro
+  pontos:
+  - [230, 1499]
+  - [203, 1521]
+  - [186, 1550]
+  - [209, 1559]
+  - [232, 1549]
+  - [262, 1548]
+  - [287, 1564]
+  - [300, 1580]
+  - [295, 1601]
+  - [263, 1603]
+  - [230, 1605]
+  - [214, 1592]
+  - [195, 1598]
+  - [169, 1600]
+  - [143, 1603]
+  - [140, 1572]
+  - &id001 [146, 1543]
+  - [124, 1548]
+  - [101, 1552]
+  - [108, 1534]
+  - [108, 1514]
+  - [118, 1485]
+  - [122, 1455]
+  - [122, 1434]
+  - [116, 1415]
+  - [139, 1416]
+  - [162, 1415]
+  - [167, 1400]
+  - [158, 1388]
+  - [159, 1360]
+  - [143, 1337]
+  - [123, 1339]
+  - [104, 1334]
+  largura: 21
+  fundo: 16
+  profundidade: 80
+  piso: 73
+  por_que: 'ravina larga: luz, vegetação e cogumelos de pedra'
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_02
+  pincel: desfiladeiro
+  pontos:
+  - [143, 1337]
+  - [169, 1333]
+  - [195, 1341]
+  - [195, 1358]
+  - [209, 1367]
+  - [221, 1371]
+  - [231, 1365]
+  - [225, 1350]
+  - [232, 1335]
+  - [259, 1340]
+  - [282, 1326]
+  - [279, 1350]
+  - [294, 1368]
+  - [307, 1378]
+  - [323, 1376]
+  - [334, 1391]
+  - [326, 1408]
+  - [299, 1418]
+  - [274, 1431]
+  - [258, 1415]
+  - [235, 1412]
+  - [238, 1432]
+  - [238, 1453]
+  - [217, 1467]
+  - [191, 1464]
+  - [194, 1438]
+  - [190, 1413]
+  largura: 14
+  fundo: 11
+  profundidade: 80
+  piso: 73
+  por_que: fenda estreita
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_03
+  pincel: desfiladeiro
+  pontos:
+  - [238, 1453]
+  - [263, 1449]
+  - [287, 1455]
+  - [303, 1453]
+  - [318, 1459]
+  - [322, 1486]
+  - [324, 1513]
+  - [339, 1529]
+  - [341, 1551]
+  - [342, 1579]
+  - [341, 1608]
+  - [346, 1622]
+  - [341, 1637]
+  - [311, 1628]
+  - [280, 1637]
+  - [264, 1625]
+  - [245, 1631]
+  largura: 11
+  fundo: 10
+  profundidade: 80
+  piso: 73
+  por_que: fenda estreita
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_04
+  pincel: desfiladeiro
+  pontos:
+  - [191, 1464]
+  - [170, 1457]
+  - [151, 1468]
+  - [150, 1488]
+  - [142, 1507]
+  largura: 11
+  fundo: 9
+  profundidade: 80
+  piso: 73
+  por_que: fenda estreita
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_05
+  pincel: desfiladeiro
+  pontos:
+  - [341, 1637]
+  - [360, 1632]
+  - [380, 1632]
+  - [375, 1620]
+  - [372, 1607]
+  largura: 11
+  fundo: 10
+  profundidade: 80
+  piso: 73
+  por_que: fenda estreita
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_06
+  pincel: desfiladeiro
+  pontos:
+  - [380, 1632]
+  - [372, 1654]
+  - &id002 [365, 1675]
+  - [344, 1686]
+  - [323, 1677]
+  largura: 20
+  fundo: 16
+  profundidade: 80
+  piso: 73
+  por_que: 'ravina larga: luz, vegetação e cogumelos de pedra'
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_07
+  pincel: desfiladeiro
+  pontos:
+  - [365, 1675]
+  - [388, 1683]
+  - [409, 1694]
+  largura: 11
+  fundo: 9
+  profundidade: 80
+  piso: 73
+  por_que: fenda estreita
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_08
+  pincel: desfiladeiro
+  pontos:
+  - [324, 1513]
+  - [302, 1513]
+  - [287, 1496]
+  largura: 14
+  fundo: 11
+  profundidade: 80
+  piso: 73
+  por_que: fenda estreita
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_09
+  pincel: desfiladeiro
+  pontos:
+  - [101, 1552]
+  - [105, 1576]
+  - [99, 1600]
+  largura: 13
+  fundo: 10
+  profundidade: 80
+  piso: 73
+  por_que: fenda estreita
+  estado: aceita
+  relevo: labirinto
+- id: lab_fenda_10
+  pincel: desfiladeiro
+  pontos:
+  - [282, 1326]
+  - [288, 1291]
+  - [278, 1258]
+  largura: 14
+  fundo: 12
+  profundidade: 80
+  piso: 73
+  por_que: 'a boca: a única entrada por baixo'
+  estado: aceita
+  relevo: labirinto
+- id: lab_clareira
+  pincel: nivelar
+  pontos:
+  - [257, 1499]
+  - [254, 1505]
+  - [251, 1510]
+  - [249, 1515]
+  - [248, 1522]
+  - [244, 1530]
+  - [238, 1535]
+  - [230, 1535]
+  - [222, 1532]
+  - [216, 1529]
+  - [210, 1524]
+  - [206, 1518]
+  - [205, 1511]
+  - [206, 1505]
+  - [205, 1499]
+  - [203, 1493]
+  - [202, 1486]
+  - [205, 1480]
+  - [210, 1475]
+  - [217, 1472]
+  - [223, 1470]
+  - [230, 1467]
+  - [237, 1466]
+  - [244, 1469]
+  - [249, 1475]
+  - [253, 1481]
+  - [256, 1487]
+  - [258, 1493]
+  altura: 73
+  borda: arrimo
+  por_que: a clareira do centro, onde está a ruína
+  estado: aceita
+  relevo: labirinto
+- id: lab_ponte_1
+  pincel: arco
+  pontos:
+  - [271, 1464]
+  - [278, 1439]
+  vao: 3
+  grossura: 5
+  largura: 5
+  pe: 1.6
+  aspero: 1.0
+  pele: rocha_do_labirinto
+  por_que: uma das poucas travessias por cima (ponte de pedra natural)
+  estado: aceita
+  relevo: labirinto
+- id: lab_ponte_2
+  pincel: arco
+  pontos:
+  - [331, 1625]
+  - [355, 1633]
+  vao: 3
+  grossura: 5
+  largura: 5
+  pe: 1.6
+  aspero: 1.0
+  pele: rocha_do_labirinto
+  por_que: uma das poucas travessias por cima (ponte de pedra natural)
+  estado: aceita
+  relevo: labirinto
+- id: lab_ponte_3
+  pincel: arco
+  pontos:
+  - [233, 1380]
+  - [218, 1355]
+  vao: 3
+  grossura: 5
+  largura: 5
+  pe: 1.6
+  aspero: 1.0
+  pele: rocha_do_labirinto
+  por_que: uma das poucas travessias por cima (ponte de pedra natural)
+  estado: aceita
+  relevo: labirinto
+- id: lab_ponte_4
+  pincel: arco
+  pontos:
+  - [88, 1584]
+  - [115, 1591]
+  vao: 3
+  grossura: 5
+  largura: 5
+  pe: 1.6
+  aspero: 1.0
+  pele: rocha_do_labirinto
+  por_que: uma das poucas travessias por cima (ponte de pedra natural)
+  estado: aceita
+  relevo: labirinto
+- id: lab_ponte_5
+  pincel: arco
+  pontos:
+  - [134, 1492]
+  - [157, 1502]
+  vao: 3
+  grossura: 5
+  largura: 5
+  pe: 1.6
+  aspero: 1.0
+  pele: rocha_do_labirinto
+  por_que: uma das poucas travessias por cima (ponte de pedra natural)
+  estado: aceita
+  relevo: labirinto
+- id: lab_cogumelos
+  pincel: cogumelo
+  pontos:
+  - *id001
+  - *id002
+  altura: [12, 20]
+  chapeu: [5, 7]
+  pele: rocha_do_labirinto
+  por_que: as ravinas largas ganham cogumelos de pedra no fundo
+  estado: aceita
+  relevo: labirinto
+- id: lab_cipos
+  pincel: cipo
+  pontos:
+  - [391, 1376]
+  - [418, 1774]
+  - [207, 1270]
+  - [414, 1493]
+  - [109, 1696]
+  - [464, 1646]
+  - [392, 1423]
+  - [491, 1728]
+  - [251, 1623]
+  - [129, 1345]
+  - [324, 1460]
+  - [293, 1306]
+  - [275, 1447]
+  - [214, 1364]
+  - [343, 1527]
+  - [151, 1494]
+  raio: 9
+  por_que: 'cortinas de cipó: por fora, a escalada; por dentro, a rota de fuga do labirinto'
+  estado: aceita
+  relevo: labirinto

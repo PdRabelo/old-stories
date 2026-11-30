@@ -369,8 +369,8 @@ function pintaPinceis() {
       pts = Array.from({ length: 24 }, (_, k) => [cx + rr * Math.cos(k * Math.PI / 12), cz + rr * Math.sin(k * Math.PI / 12)]);
     }
     if (!pts || !pts.length) continue;
-    if (pts.length === 1) {
-      const [x, y] = telaBloco(pts[0]); ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.stroke();
+    if (pts.length === 1 || ["cipo", "cogumelo", "agulhas"].includes(it.pincel)) {   // pincéis de pontos soltos
+      for (const q of pts) { const [x, y] = telaBloco(q); ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.stroke(); }
     } else {
       const fechado = pts.length > 2 && !ABERTOS.includes(it.pincel);
       const p = caminho(pts, fechado);

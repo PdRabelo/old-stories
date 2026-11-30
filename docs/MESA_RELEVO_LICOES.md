@@ -31,6 +31,26 @@ avisa `paredão em ESCADA` e `contorno RETO` (`mesa/terreno/carta.py`). **Se o p
 usuário antes de fazer** e proponha a forma irregular (pedra no ar, salão, degraus desiguais, beira recortada).
 O paredão da gaveta continua reprovado nesse ponto: refazê-lo irregular é trabalho a fazer (seção 4).
 
+## 1c. O ensaio do labirinto (2026-11-30): o que custou e o que ficou
+
+- **As vistas do jogador não viam a proposta.** `relevo lugar`, `relevo rochas` e `relevo quedas` usavam o chão
+  valendo (`fino_e_agua(v)`): o portão julgava o lugar **sem** o relevo proposto, e as pontes saíram assentadas na
+  campina. Agora as três usam `vitrine_com(v)` (o chão com as propostas). Regra: ferramenta de portão nova tem de
+  ser testada com uma proposta ainda não aceita.
+- **As câmeras do `lugar` saíam da vitrine** perto da borda (viam o vazio). Agora ficam presas dentro.
+- **Muro de topo reto, de novo.** O platô de um contorno só (mesmo recortado) visto do chão é um muro comprido de
+  topo plano, o erro da gaveta. O que resolveu: cristas sobre a borda **em pedaços** (3 a 5 mesinhas encavaladas,
+  cada uma numa altura), trechos desmoronados (`deslocar` negativo na borda), agulhas soltas na frente, face de um
+  lance com ombro só em algumas cristas. Uma crista de uma peça só ainda lê como caixa.
+- **O contorno do rabisco é reto.** O usuário rabisca com 4 a 6 cliques: o contorno vira linhas retas. Recorte o
+  contorno (`labirinto.irregular`: ondas para dentro e baías) antes de usar como planalto.
+- **Labirinto: gerador, não à mão.** `mesa/relevo/labirinto.py` faz a árvore (uma só solução, becos) numa grade
+  torta e solta pincéis que já existem; `conferir` prova que o fundo é andável da boca ao centro. Diagnóstico com
+  número antes de mostrar.
+- **`mesa validar` não pega tipo de chão inexistente** numa área do `chao.yaml` (pôr o tipo em `margens:` em vez de
+  `tipos:` passou); a água (`relevo agua`) pegou. Rode a `relevo agua` antes do construir sempre que mexer no
+  `chao.yaml`.
+
 ## 2. Os erros, um por um
 
 ### 2.1 De forma (o que ficou feio)

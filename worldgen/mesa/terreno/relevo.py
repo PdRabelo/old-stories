@@ -18,7 +18,8 @@ from osw.core.seeds import seed as _seed
 from .campo import Grade, blur, dist_linha, dist_poligono, fbm, suave
 
 PINCEIS = ("base", "colina", "vale", "planalto", "serra", "mar", "suavizar", "rugosidade", "agulhas", "desfiladeiro",
-           "vulcao", "nivelar", "deslocar", "estrada", "camara", "salao", "arco", "beiral", "cogumelo")
+           "vulcao", "nivelar", "deslocar", "estrada", "camara", "salao", "arco", "beiral", "cogumelo",
+           "cipo")
 
 
 @dataclass
@@ -509,7 +510,7 @@ FUNCOES = {"base": base, "colina": colina, "vale": vale, "planalto": planalto, "
            "vulcao": vulcao, "camara": lambda h, g, item, ctx: h, "salao": lambda h, g, item, ctx: h, "nivelar": nivelar, "deslocar": deslocar, "estrada": estrada,
            # pedra no ar (rochas.py): não mexem no mapa de alturas; viram peça por cima do chão
            "arco": lambda h, g, item, ctx: h, "beiral": lambda h, g, item, ctx: h,
-           "cogumelo": lambda h, g, item, ctx: h}
+           "cogumelo": lambda h, g, item, ctx: h, "cipo": lambda h, g, item, ctx: h}
 
 
 def ponto_do_rotulo(it) -> tuple[float, float] | None:
@@ -548,7 +549,7 @@ def checar(itens) -> list[str]:
                 if len(it.get("pontos") or []) < 3 or "piso" not in it:
                     raise ErroPincel(f"{it['id']}: 'salao' pede 'pontos' (a planta, 3+) e 'piso'")
                 continue
-            if pc in ("arco", "beiral", "cogumelo"):
+            if pc in ("arco", "beiral", "cogumelo", "cipo"):
                 from .rochas import checar as checar_rocha
                 erros += checar_rocha(it)
                 continue

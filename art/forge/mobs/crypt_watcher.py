@@ -648,6 +648,11 @@ RAY_LOCK, RAY_FIRE, RAY_LEN = 0.60, 0.90, 1.40
 VOLLEY_FIRES, VOLLEY_LEN = (1.00, 1.55), 2.00
 RAY_LOCK_BEFORE = 0.30                           # a mira trava 0,3 s antes do disparo
 FAN_FIRES, FAN_LEN = tuple(round(1.10 + 0.50 * i, 2) for i in range(6)), 4.20
+# fase 2: dois raios por golpe. O segundo trava a mira logo depois do disparo do primeiro: são dois desvios seguidos
+TWIN_FIRES, TWIN_LEN = (0.70, 1.05), 1.50
+TWINS = {"twin_a": ("stalk_wound_l", "stalk_weight_r"), "twin_b": ("stalk_wound_r", "stalk_wither"),
+         "twin_c": ("stalk_weight_l", "stalk_repel")}
+PHASE2_COOLDOWN = 0.45                           # intervalo entre golpes na fase 2
 BITE_HIT, BITE_LEN = 0.70, 1.20
 LASH_HIT, LASH_LEN = 0.80, 1.60
 BEAM_START, BEAM_END, BEAM_LEN = 1.50, 4.50, 5.70
@@ -1026,6 +1031,32 @@ def anim_volley(m):
     chain_follow(m, a, _body_driver(a))
 
 
+def anim_twin(m, name, stalks):
+    """Fase 2: duas hastes de lados opostos armam quase juntas e disparam uma logo depois da outra."""
+    L = TWIN_LEN
+    f1, f2 = TWIN_FIRES
+    a = m.anim(name, L)
+    stalk_life(m, a, L, amp=0.35, blink=False, look=0.0)
+    stalk_shot(m, a, stalks[0], f1, ready=0.38, back=f1 + 0.40)
+    stalk_shot(m, a, stalks[1], f2, start=0.12, ready=0.62, back=L - 0.03)
+    sx = 1 if next(s for n, s, *_ in STALKS if n == stalks[0])[0] > 0 else -1
+    a.keys("body", "rot", {0: (0, 0, 0), 0.40: ((6, sx * 12, -sx * 6), "inout"),
+                           f1 + 0.06: ((10, sx * 7, -sx * 4), "hit"), f2 - 0.12: ((6, -sx * 12, sx * 6), "inout"),
+                           f2 + 0.06: ((10, -sx * 7, sx * 4), "hit"), L: ((0, 0, 0), "inout")})
+    a.keys("body", "pos", {0: (0, 0, 0), 0.40: ((0, 0.7, 0.9), "inout"), f1 + 0.06: ((0, 0.9, 2.5), "hit"),
+                           f2 - 0.12: ((0, 0.8, 1.4), "inout"), f2 + 0.06: ((0, 1.1, 3.1), "hit"),
+                           L: ((0, 0, 0), "inout")})
+    a.keys("jaw", "rot", {0: (-3.5, 0, 0), 0.40: ((-14, 0, 0), "inout"), f1 + 0.05: ((-24, 0, 0), "hit"),
+                          f2 - 0.10: ((-14, 0, 0), "inout"), f2 + 0.05: ((-28, 0, 0), "hit"),
+                          L: ((-3.5, 0, 0), "inout")})
+    a.keys("pupil", "scale", {0: (1, 1, 1), 0.30: ((1.45, 1.1, 1), "out"), f1 + 0.05: ((0.6, 1, 1), "snap"),
+                              f2 - 0.10: ((1.45, 1.1, 1), "inout"), f2 + 0.05: ((0.6, 1, 1), "snap"),
+                              L: ((1, 1, 1), "inout")})
+    chain_sway(m, a, L, amp=1.8)
+    _gravity(m, a)
+    chain_follow(m, a, _body_driver(a))
+
+
 def anim_fan(m):
     """Fase 2: as seis hastes abrem em leque e disparam em sequência."""
     L = FAN_LEN
@@ -1305,6 +1336,8 @@ def animate(m):
     for name, (stalk, _) in RAY_STALKS.items():
         anim_ray(m, name, stalk)
     anim_volley(m)
+    for name, stalks in TWINS.items():
+        anim_twin(m, name, stalks)
     anim_fan(m)
     anim_bite(m)
     anim_lash(m)
@@ -1379,6 +1412,11 @@ def mob_json(m, ident, name):
                  "cooldown_ticks": 34, "turn_speed": 20,
                  "rays": [_ray(m, "volley", VOLLEY_STALKS[0], "wound", VOLLEY_FIRES[0], 0.15),
                           _ray(m, "volley", VOLLEY_STALKS[1], "weight", VOLLEY_FIRES[1], 0.75)]})
+    for anim, stalks in TWINS.items():
+        atks.append({"anim": anim, "weight": 1.4, "min_range": 2.5, "max_range": 18, "length_ticks": TICKS(TWIN_LEN),
+                     "cooldown_ticks": 24, "turn_speed": 26,
+                     "rays": [_ray(m, anim, st, ray_of(st), fire, aim)
+                              for st, fire, aim in zip(stalks, TWIN_FIRES, (0.05, 0.40))]})
     atks.append({"anim": "bite", "weight": 2.0, "min_range": 0, "max_range": 2.2, "length_ticks": TICKS(BITE_LEN),
                  "cooldown_ticks": 30, "turn_speed": 22, "sound": _snd("minecraft:entity.hoglin.angry", 1.4, 0.65),
                  "lunges": [{"tick": HIT_TICK(0.56), "forward": 0.55}],
@@ -1444,7 +1482,9 @@ def mob_json(m, ident, name):
             "phases": {
                 "health_fraction": 0.5, "transition_anim": "break", "transition_ticks": TICKS(BREAK_LEN),
                 "texture": f"oldstories:textures/entity/{ident}_p2.png",
-                "locked_attacks": ["ray_fan", "gaze_beam"], "opener": "gaze_beam", "cooldown_mul": 0.7,
+                "locked_attacks": ["ray_fan", "gaze_beam", *TWINS], "opener": "gaze_beam",
+                # na fase 2 os golpes de um raio só (e a salva lenta) dão lugar aos de dois
+                "retired_attacks": [*RAY_STALKS, "volley"], "cooldown_mul": PHASE2_COOLDOWN,
                 "start_sounds": [_snd("minecraft:entity.warden.heartbeat", 3.0, 0.6),
                                  _snd("minecraft:block.chain.break", 2.0, 0.5)],
                 "burst_tick": HIT_TICK(BREAK_BURST),

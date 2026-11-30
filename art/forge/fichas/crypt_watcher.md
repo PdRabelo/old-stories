@@ -141,5 +141,12 @@ por cima do ferro. Quem o acorrentou não está mais lá, e ele continua olhando
 - Hitbox 1,7 × 2,7 (o corpo paira acima dos pés). Voo a 3,6 blocos/s. Distância preferida 6 a 10.
 - Atraso de 2 ticks somado a todos os ticks do JSON (transição do controlador).
 
+## Fase 2 mais difícil (2026-11-29, pedido do usuário depois do teste)
+- O intervalo entre golpes passou de 0,7× para **0,45×** (vale para mordida e correntes também).
+- Os quatro raios simples e a salva saem de cena (`phases.retired_attacks`) e entram `twin_a`, `twin_b`, `twin_c`: duas
+  hastes de lados opostos, disparos em 0,70 e 1,05 s, cada um travando 0,3 s antes. A segunda mira trava logo depois
+  do primeiro disparo: são dois desvios seguidos. Pares: Ferir + Peso, Ferir + Murchar, Peso + Repelir.
+- Conta no papel: fase 1 ≈ 1 raio a cada 2,6 s; fase 2 ≈ 2 raios a cada 2 s, fora leque e feixe.
+
 ## Spawn
 Nada gravado em save. Para testar: `/oldstories spawn oldstories:crypt_watcher`.

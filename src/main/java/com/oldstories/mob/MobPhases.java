@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
  * troca para a textura "texture". Depois disso:
  * <ul>
  * <li>os ataques de "locked_attacks" (nomes de "anim") passam a valer;</li>
+ * <li>os de "retired_attacks" deixam de sair (trocados por versões mais fortes);</li>
  * <li>"opener" é o primeiro golpe da fase nova;</li>
  * <li>o intervalo entre golpes é multiplicado por "cooldown_mul".</li>
  * </ul>
@@ -28,7 +29,7 @@ public record MobPhases(float healthFraction, String transitionAnim, int transit
                         Optional<ResourceLocation> texture, List<String> lockedAttacks, Optional<String> opener,
                         float cooldownMul, List<SoundSpec> startSounds, int burstTick, List<SoundSpec> burstSounds,
                         List<Burst> burstParticles, Optional<ResourceLocation> burstFx, float pushRadius,
-                        float pushStrength) {
+                        float pushStrength, List<String> retiredAttacks) {
 
     public static final Codec<MobPhases> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.floatRange(0.01F, 0.99F).optionalFieldOf("health_fraction", 0.5F)
@@ -45,6 +46,7 @@ public record MobPhases(float healthFraction, String transitionAnim, int transit
             Burst.CODEC.listOf().optionalFieldOf("burst_particles", List.of()).forGetter(MobPhases::burstParticles),
             ResourceLocation.CODEC.optionalFieldOf("burst_fx").forGetter(MobPhases::burstFx),
             Codec.floatRange(0F, 32F).optionalFieldOf("push_radius", 0F).forGetter(MobPhases::pushRadius),
-            Codec.floatRange(0F, 5F).optionalFieldOf("push_strength", 1F).forGetter(MobPhases::pushStrength)
+            Codec.floatRange(0F, 5F).optionalFieldOf("push_strength", 1F).forGetter(MobPhases::pushStrength),
+            Codec.STRING.listOf().optionalFieldOf("retired_attacks", List.of()).forGetter(MobPhases::retiredAttacks)
     ).apply(instance, MobPhases::new));
 }

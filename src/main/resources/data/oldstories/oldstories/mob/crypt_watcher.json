@@ -447,6 +447,393 @@
         ]
       },
       {
+        "anim": "twin_a",
+        "weight": 1.4,
+        "min_range": 2.5,
+        "max_range": 18,
+        "length_ticks": 30,
+        "cooldown_ticks": 24,
+        "turn_speed": 26,
+        "rays": [
+          {
+            "aim_tick": 3,
+            "lock_tick": 10,
+            "tick": 16,
+            "origin": [
+              -0.753,
+              2.872,
+              1.049
+            ],
+            "color": [
+              236,
+              86,
+              160
+            ],
+            "range": 20.0,
+            "width": 0.14,
+            "damage": 1.0,
+            "knockback": 0.0,
+            "lift": 0.0,
+            "effects": [],
+            "aim_sound": {
+              "sound": "minecraft:block.respawn_anchor.charge",
+              "volume": 1.4,
+              "pitch": 1.35
+            },
+            "lock_sound": {
+              "sound": "minecraft:block.note_block.hat",
+              "volume": 1.4,
+              "pitch": 0.7
+            },
+            "fire_sound": {
+              "sound": "minecraft:entity.shulker.shoot",
+              "volume": 1.2,
+              "pitch": 1.5
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.925,
+                    0.337,
+                    0.627
+                  ],
+                  "scale": 1.4
+                },
+                "count": 18,
+                "spread": [
+                  0.25,
+                  0.35,
+                  0.25
+                ],
+                "speed": 0.05
+              }
+            ]
+          },
+          {
+            "aim_tick": 10,
+            "lock_tick": 17,
+            "tick": 23,
+            "origin": [
+              1.063,
+              2.655,
+              0.906
+            ],
+            "color": [
+              88,
+              172,
+              246
+            ],
+            "range": 20.0,
+            "width": 0.14,
+            "damage": 0.4,
+            "knockback": 0.0,
+            "lift": 0.0,
+            "effects": [
+              {
+                "id": "minecraft:slowness",
+                "duration": 80,
+                "amplifier": 2
+              }
+            ],
+            "aim_sound": {
+              "sound": "minecraft:block.beacon.deactivate",
+              "volume": 1.6,
+              "pitch": 0.6
+            },
+            "lock_sound": {
+              "sound": "minecraft:block.note_block.hat",
+              "volume": 1.4,
+              "pitch": 0.7
+            },
+            "fire_sound": {
+              "sound": "minecraft:entity.shulker.shoot",
+              "volume": 1.2,
+              "pitch": 0.7
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.345,
+                    0.675,
+                    0.965
+                  ],
+                  "scale": 1.4
+                },
+                "count": 18,
+                "spread": [
+                  0.25,
+                  0.35,
+                  0.25
+                ],
+                "speed": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "anim": "twin_b",
+        "weight": 1.4,
+        "min_range": 2.5,
+        "max_range": 18,
+        "length_ticks": 30,
+        "cooldown_ticks": 24,
+        "turn_speed": 26,
+        "rays": [
+          {
+            "aim_tick": 3,
+            "lock_tick": 10,
+            "tick": 16,
+            "origin": [
+              0.834,
+              2.989,
+              1.256
+            ],
+            "color": [
+              236,
+              86,
+              160
+            ],
+            "range": 20.0,
+            "width": 0.14,
+            "damage": 1.0,
+            "knockback": 0.0,
+            "lift": 0.0,
+            "effects": [],
+            "aim_sound": {
+              "sound": "minecraft:block.respawn_anchor.charge",
+              "volume": 1.4,
+              "pitch": 1.35
+            },
+            "lock_sound": {
+              "sound": "minecraft:block.note_block.hat",
+              "volume": 1.4,
+              "pitch": 0.7
+            },
+            "fire_sound": {
+              "sound": "minecraft:entity.shulker.shoot",
+              "volume": 1.2,
+              "pitch": 1.5
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.925,
+                    0.337,
+                    0.627
+                  ],
+                  "scale": 1.4
+                },
+                "count": 18,
+                "spread": [
+                  0.25,
+                  0.35,
+                  0.25
+                ],
+                "speed": 0.05
+              }
+            ]
+          },
+          {
+            "aim_tick": 10,
+            "lock_tick": 17,
+            "tick": 23,
+            "origin": [
+              -1.32,
+              1.57,
+              0.938
+            ],
+            "color": [
+              170,
+              208,
+              54
+            ],
+            "range": 20.0,
+            "width": 0.14,
+            "damage": 0.4,
+            "knockback": 0.0,
+            "lift": 0.0,
+            "effects": [
+              {
+                "id": "minecraft:weakness",
+                "duration": 120,
+                "amplifier": 1
+              }
+            ],
+            "aim_sound": {
+              "sound": "minecraft:entity.evoker.prepare_attack",
+              "volume": 1.4,
+              "pitch": 0.65
+            },
+            "lock_sound": {
+              "sound": "minecraft:block.note_block.hat",
+              "volume": 1.4,
+              "pitch": 0.7
+            },
+            "fire_sound": {
+              "sound": "minecraft:entity.shulker.shoot",
+              "volume": 1.2,
+              "pitch": 0.9
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.667,
+                    0.816,
+                    0.212
+                  ],
+                  "scale": 1.4
+                },
+                "count": 18,
+                "spread": [
+                  0.25,
+                  0.35,
+                  0.25
+                ],
+                "speed": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "anim": "twin_c",
+        "weight": 1.4,
+        "min_range": 2.5,
+        "max_range": 18,
+        "length_ticks": 30,
+        "cooldown_ticks": 24,
+        "turn_speed": 26,
+        "rays": [
+          {
+            "aim_tick": 3,
+            "lock_tick": 10,
+            "tick": 16,
+            "origin": [
+              -1.16,
+              2.687,
+              1.002
+            ],
+            "color": [
+              88,
+              172,
+              246
+            ],
+            "range": 20.0,
+            "width": 0.14,
+            "damage": 0.4,
+            "knockback": 0.0,
+            "lift": 0.0,
+            "effects": [
+              {
+                "id": "minecraft:slowness",
+                "duration": 80,
+                "amplifier": 2
+              }
+            ],
+            "aim_sound": {
+              "sound": "minecraft:block.beacon.deactivate",
+              "volume": 1.6,
+              "pitch": 0.6
+            },
+            "lock_sound": {
+              "sound": "minecraft:block.note_block.hat",
+              "volume": 1.4,
+              "pitch": 0.7
+            },
+            "fire_sound": {
+              "sound": "minecraft:entity.shulker.shoot",
+              "volume": 1.2,
+              "pitch": 0.7
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.345,
+                    0.675,
+                    0.965
+                  ],
+                  "scale": 1.4
+                },
+                "count": 18,
+                "spread": [
+                  0.25,
+                  0.35,
+                  0.25
+                ],
+                "speed": 0.05
+              }
+            ]
+          },
+          {
+            "aim_tick": 10,
+            "lock_tick": 17,
+            "tick": 23,
+            "origin": [
+              1.194,
+              1.467,
+              0.745
+            ],
+            "color": [
+              236,
+              230,
+              206
+            ],
+            "range": 20.0,
+            "width": 0.14,
+            "damage": 0.3,
+            "knockback": 1.7,
+            "lift": 0.4,
+            "effects": [],
+            "aim_sound": {
+              "sound": "minecraft:block.amethyst_block.resonate",
+              "volume": 1.8,
+              "pitch": 1.7
+            },
+            "lock_sound": {
+              "sound": "minecraft:block.note_block.hat",
+              "volume": 1.4,
+              "pitch": 0.7
+            },
+            "fire_sound": {
+              "sound": "minecraft:entity.shulker.shoot",
+              "volume": 1.2,
+              "pitch": 1.9
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.925,
+                    0.902,
+                    0.808
+                  ],
+                  "scale": 1.4
+                },
+                "count": 18,
+                "spread": [
+                  0.25,
+                  0.35,
+                  0.25
+                ],
+                "speed": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      {
         "anim": "bite",
         "weight": 2.0,
         "min_range": 0,
@@ -995,10 +1382,20 @@
       "texture": "oldstories:textures/entity/crypt_watcher_p2.png",
       "locked_attacks": [
         "ray_fan",
-        "gaze_beam"
+        "gaze_beam",
+        "twin_a",
+        "twin_b",
+        "twin_c"
       ],
       "opener": "gaze_beam",
-      "cooldown_mul": 0.7,
+      "retired_attacks": [
+        "ray_wound",
+        "ray_weight",
+        "ray_wither",
+        "ray_repel",
+        "volley"
+      ],
+      "cooldown_mul": 0.45,
       "start_sounds": [
         {
           "sound": "minecraft:entity.warden.heartbeat",

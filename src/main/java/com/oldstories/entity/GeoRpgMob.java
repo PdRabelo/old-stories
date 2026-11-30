@@ -1113,9 +1113,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** O golpe vale agora? (liberado pela fase e fora da recarga própria dele) */
     private boolean isAttackAvailable(int index) {
-        if (phases != null && entityData.get(DATA_PHASE) == PHASE_FIRST
-                && phases.lockedAttacks().contains(attacks.get(index).anim())) {
-            return false;
+        if (phases != null) {
+            List<String> unavailable = entityData.get(DATA_PHASE) == PHASE_FIRST
+                    ? phases.lockedAttacks() : phases.retiredAttacks();
+            if (unavailable.contains(attacks.get(index).anim())) {
+                return false;
+            }
         }
         return index >= attackReadyAt.length || level().getGameTime() >= attackReadyAt[index];
     }

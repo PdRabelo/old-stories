@@ -46,14 +46,14 @@ public class AnvilRenderer implements BlockEntityRenderer<AnvilBlockEntity> {
         pose.translate(0.5F, 0F, 0.5F);                       // o giro do blockstate: quartos de volta em Y
         pose.mulPose(Axis.YP.rotationDegrees(-90F * PieceShapes.stepsOf(state.getValue(ShapeBlock.FACING))));
         pose.translate(-0.5F, 0F, -0.5F);
-        // um item chapado tem 1/16 de espessura: meia espessura acima da mesa
-        pose.translate(slot.x() / 16F, slot.y() / 16F + slot.scale() / 32F, slot.z() / 16F);
+        // o pouso; a peça 3D deita (ou fica em pé) pelo SmithPieceRender, o ícone chapado como antes
+        ItemStack shown = SmithPieceRender.shown(piece);
+        pose.translate(slot.x() / 16F, slot.y() / 16F, slot.z() / 16F);
         pose.mulPose(Axis.YP.rotationDegrees(slot.yaw()));
-        pose.mulPose(Axis.XP.rotationDegrees(slot.pitch()));
-        pose.scale(slot.scale(), slot.scale(), slot.scale());
+        SmithPieceRender.lay(pose, SmithPieceRender.pose(shown), slot.pitch(), slot.scale());
         int glow = Temperature.of(piece, anvil.getLevel()) > OldStoriesClient.HOT_GLOW ? LightTexture.FULL_BRIGHT
                 : light;                                       // peça quente: a brasa aparece no escuro
-        items.renderStatic(piece, ItemDisplayContext.NONE, glow, OverlayTexture.NO_OVERLAY, pose, buffers,
+        items.renderStatic(shown, ItemDisplayContext.NONE, glow, OverlayTexture.NO_OVERLAY, pose, buffers,
                 anvil.getLevel(), (int) anvil.getBlockPos().asLong());
         pose.popPose();
     }

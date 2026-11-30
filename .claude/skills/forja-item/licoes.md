@@ -203,3 +203,7 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   lascas com borda serrilhada e uma apara espetada e curvada lê como retalho. Lasca de borda reta lê como chapa.
 - **Item que usa função de outro (`workpiece` usava `short_sword.fuller`):** refazer um item quebra o build dos que
   importam dele; prefira copiar o detalhe pequeno para o próprio arquivo.
+- 2026-11-29 (peças da ferraria em 3D): `surface("stone", ...)` não aceita `band=` (só os metais); caixas só em
+  múltiplos de 0,5 px no k=2 (0,75 de espessura falha). Peça que o jogo deita no apoio: autore em pé (+Y) com as
+  faces largas em ±Z e a pega no meio; quem deita é o renderizador. `held3d` muda a pilha padrão para 1: ponha
+  `stack=64` no META do que empilha (lingote).

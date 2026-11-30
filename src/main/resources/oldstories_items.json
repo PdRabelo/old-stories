@@ -4,7 +4,7 @@
     {
       "id": "crucible",
       "stack": 16,
-      "kind": "item"
+      "kind": "held3d"
     },
     {
       "id": "guild_sword",
@@ -125,7 +125,7 @@
     {
       "id": "veiled_iron_ingot",
       "stack": 64,
-      "kind": "item"
+      "kind": "held3d"
     },
     {
       "id": "veiled_short_sword",
@@ -134,8 +134,8 @@
     },
     {
       "id": "workpiece",
-      "stack": 64,
-      "kind": "item"
+      "stack": 1,
+      "kind": "held3d"
     }
   ]
 }

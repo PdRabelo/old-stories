@@ -49,11 +49,11 @@ public class AssemblyBenchRenderer implements BlockEntityRenderer<AssemblyBenchB
             pose.translate(0.5F, 0F, 0.5F);
             pose.mulPose(Axis.YP.rotationDegrees(-90F * PieceShapes.stepsOf(state.getValue(ShapeBlock.FACING))));
             pose.translate(-0.5F, 0F, -0.5F);
-            pose.translate(slot.x() / 16F, slot.y() / 16F + slot.scale() / 32F, slot.z() / 16F);
+            ItemStack shown = SmithPieceRender.shown(stack);
+            pose.translate(slot.x() / 16F, slot.y() / 16F, slot.z() / 16F);
             pose.mulPose(Axis.YP.rotationDegrees(slot.yaw()));
-            pose.mulPose(Axis.XP.rotationDegrees(slot.pitch()));
-            pose.scale(slot.scale(), slot.scale(), slot.scale());
-            items.renderStatic(stack, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers,
+            SmithPieceRender.lay(pose, SmithPieceRender.pose(shown), slot.pitch(), slot.scale());
+            items.renderStatic(shown, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers,
                     bench.getLevel(), (int) bench.getBlockPos().asLong() + i);
             pose.popPose();
         }

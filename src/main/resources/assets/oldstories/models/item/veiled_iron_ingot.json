@@ -1,6 +1,24 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "oldstories:item/veiled_iron_ingot"
+    "particle": "oldstories:item/veiled_iron_ingot"
+  },
+  "base": {
+    "parent": "oldstories:item/3d/veiled_iron_ingot"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/veiled_iron_ingot"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/veiled_iron_ingot"
+      }
+    }
   }
 }

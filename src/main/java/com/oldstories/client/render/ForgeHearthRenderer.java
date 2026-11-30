@@ -27,6 +27,8 @@ import net.minecraft.world.phys.AABB;
  */
 public class ForgeHearthRenderer implements BlockEntityRenderer<ForgeHearthBlockEntity> {
     private static final float SCALE = 0.42F;
+    /** As peças 3D deitadas (a lâmina tem 17,5 px de ponta a ponta): cabem no ninho de 7 px. */
+    private static final float SCALE_3D = 0.45F;
 
     private final ItemRenderer items;
 
@@ -45,14 +47,30 @@ public class ForgeHearthRenderer implements BlockEntityRenderer<ForgeHearthBlock
         boolean empty = state.getValue(ForgeHearthBlock.COAL) == ForgeHearthBlock.Coal.EMPTY;
         int glow = Temperature.of(piece, hearth.getLevel()) > OldStoriesClient.HOT_GLOW ? LightTexture.FULL_BRIGHT
                 : light;
+        ItemStack shown = SmithPieceRender.shown(piece);
         pose.pushPose();
         pose.translate(0.5F, 0F, 0.5F);
         pose.mulPose(Axis.YP.rotationDegrees(-90F * PieceShapes.stepsOf(state.getValue(ConnectedBlock.FACING))));
-        pose.translate(0F, (empty ? 7F : 8F) / 16F + SCALE / 32F, 0F);
-        pose.mulPose(Axis.XP.rotationDegrees(90F));            // deitada
-        pose.mulPose(Axis.ZP.rotationDegrees(45F));            // os itens da ferraria são desenhados na diagonal
-        pose.scale(SCALE, SCALE, SCALE);
-        items.renderStatic(piece, ItemDisplayContext.NONE, glow, OverlayTexture.NO_OVERLAY, pose, buffers,
+        float floor = (empty ? 7F : 8F) / 16F;
+        switch (SmithPieceRender.pose(shown)) {
+            case FLAT -> {                                     // o ícone chapado, deitado na diagonal (como antes)
+                pose.translate(0F, floor + SCALE / 32F, 0F);
+                pose.mulPose(Axis.XP.rotationDegrees(90F));
+                pose.mulPose(Axis.ZP.rotationDegrees(45F));
+                pose.scale(SCALE, SCALE, SCALE);
+            }
+            case LYING -> {                                    // a peça 3D, autorada em pé: só deita
+                pose.translate(0F, floor + SCALE_3D / 16F, 0F);
+                pose.mulPose(Axis.XP.rotationDegrees(90F));
+                pose.scale(SCALE_3D, SCALE_3D, SCALE_3D);
+            }
+            case UPRIGHT -> {                                  // o cadinho em pé, a base no carvão
+                float s = SCALE * SmithPieceRender.UPRIGHT_SCALE;
+                pose.translate(0F, floor + s * 3.25F / 16F, 0F);
+                pose.scale(s, s, s);
+            }
+        }
+        items.renderStatic(shown, ItemDisplayContext.NONE, glow, OverlayTexture.NO_OVERLAY, pose, buffers,
                 hearth.getLevel(), (int) hearth.getBlockPos().asLong());
         pose.popPose();
     }

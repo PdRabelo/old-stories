@@ -1,6 +1,24 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "oldstories:item/workpiece_rough"
+    "particle": "oldstories:item/workpiece_rough"
+  },
+  "base": {
+    "parent": "oldstories:item/3d/workpiece_rough"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/workpiece_rough"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/workpiece_rough"
+      }
+    }
   }
 }

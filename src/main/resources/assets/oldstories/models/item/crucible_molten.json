@@ -1,6 +1,24 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "oldstories:item/crucible_molten"
+    "particle": "oldstories:item/crucible_molten"
+  },
+  "base": {
+    "parent": "oldstories:item/3d/crucible_molten"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/crucible_molten"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/crucible_molten"
+      }
+    }
   }
 }

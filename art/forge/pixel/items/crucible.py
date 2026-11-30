@@ -4,11 +4,16 @@ minério e despeja na lingoteira (OFICIOS_FERRARIA 8.1). Não pode ler como vaso
 
 O5 ("Boca acesa", ficha art/forge/fichas/item_ferraria_estados.md): variantes pela propriedade oldstories:crucible
 (CrucibleContents.look() no Java): vazio (o ícone), minério (torrões de ferro cru passando da borda), derretido (a boca
-vira metal líquido, o ponto mais claro) e escória (placas foscas boiando no derretido)."""
+vira metal líquido, o ponto mais claro) e escória (placas foscas boiando no derretido).
+
+O5b-5: vira held3d. O 3D (em pé) é o que aparece no ninho do braseiro e na tenaz; o ícone fica no inventário. A escória
+saiu do jogo na O5b: o estado 3 desenha como o derretido."""
+from forge.core import Model
+from forge.elements import surface
 from forge.pixel.core import Canvas, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Cadinho", name_en="Crucible", kind="item", out="item/crucible.png", stack=16,
+META = dict(name="Cadinho", name_en="Crucible", kind="held3d", out="item/crucible.png", stack=16,
             focus=(7, 10), silhouette="cone", compare=["flower_pot", "cauldron"],
             desc="Barro que aguenta o fogo. O minério derrete aqui dentro.",
             variants=dict(property="oldstories:crucible", names=["empty", "ore", "molten", "slag"]))
@@ -66,3 +71,37 @@ def build(variant=0):
     body_p = s.parts[0]
     body_p.mark(c.rect(5, 10, 27, 14) - rim, -2)            # fuligem logo abaixo da borda
     return s
+
+
+# ---------------------------------------------------------------- modelo 3D (O5b-5)
+BOCA_VAZIA = [(14, 10, 10), (24, 18, 16), (34, 24, 22), (48, 34, 30), (60, 44, 38)]
+
+
+def model3d(variant=0):
+    """Em pé: pote que abre para cima (três anéis de largura), a boca 0,5 px abaixo da borda, o bico na frente (-Z).
+    Minério: torrões passando da borda. Derretido: a boca vira metal líquido com brilho."""
+    state = STATES[variant]
+    m = Model("crucible", texture=64, k=2, color="free")
+    m.bone("root")
+    clay = surface("stone", S.BARRO, span=(0, 6.5))
+    burnt = surface("crust", S.BARRO[:4], span=(5.5, 6.5))
+    m.box("root", "foot", (-2, 0, -2), (2, 1, 2), clay)
+    m.box("root", "belly", (-2.5, 1, -2.5), (2.5, 4, 2.5), clay)
+    m.box("root", "neck", (-3, 4, -3), (3, 5.5, 3), clay)
+    m.box("root", "rim_n", (-3, 5.5, -3), (3, 6.5, -2.5), burnt)
+    m.box("root", "rim_s", (-3, 5.5, 2.5), (3, 6.5, 3), burnt)
+    m.box("root", "rim_w", (-3, 5.5, -2.5), (-2.5, 6.5, 2.5), burnt)
+    m.box("root", "rim_e", (2.5, 5.5, -2.5), (3, 6.5, 2.5), burnt)
+    m.box("root", "spout", (-0.5, 5.5, -3.5), (0.5, 6.5, -3), burnt)
+    molten = state in ("molten", "slag")
+    if molten:
+        m.box("root", "melt", (-2.5, 5.5, -2.5), (2.5, 6, 2.5), surface("metal", LIQUIDO, band=0.4, glow=True),
+              tags=("glow",))
+    else:
+        m.box("root", "mouth", (-2.5, 5.5, -2.5), (2.5, 6, 2.5), surface("stone", BOCA_VAZIA))
+    if state == "ore":
+        ore = surface("stone", CRU)
+        m.box("root", "ore0", (-2, 6, -1.5), (-0.5, 7, 0), ore)
+        m.box("root", "ore1", (-0.5, 6, -0.5), (1.5, 7.5, 1.5), ore)
+        m.box("root", "ore2", (0.5, 6, -2), (2, 6.5, -0.5), ore)
+    return dict(model=m, hold="held", grip=(0, 3.25, 0), display=None)

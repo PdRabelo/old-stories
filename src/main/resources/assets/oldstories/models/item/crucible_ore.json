@@ -1,6 +1,24 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "oldstories:item/crucible_ore"
+    "particle": "oldstories:item/crucible_ore"
+  },
+  "base": {
+    "parent": "oldstories:item/3d/crucible_ore"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/crucible_ore"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/crucible_ore"
+      }
+    }
   }
 }

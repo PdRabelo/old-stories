@@ -1,6 +1,24 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "oldstories:item/crucible_slag"
+    "particle": "oldstories:item/crucible_slag"
+  },
+  "base": {
+    "parent": "oldstories:item/3d/crucible_slag"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/crucible_slag"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "oldstories:item/crucible_slag"
+      }
+    }
   }
 }

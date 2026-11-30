@@ -1,0 +1,14 @@
+id: santuario_afundado
+lugar: lugar:coracao_do_labirinto
+funcao: santuario
+gerador: arquivo
+estado: aprovada
+assinatura: >-
+  as costelas da cúpula partida (a mestra, ao sul, quase no topo dos paredões) e o Coração do Véu, um grande
+  cristal aceso suspenso sobre a ilha
+singular: >-
+  poço de 24 blocos aberto pela própria obra, com uma borda inteira ligando as três fendas; plataforma sobre o
+  vazio na chegada do norte; descida por dois terraços quebrados e uma ponte até a arena
+solitaria: true            # ruína sem morador
+posicao: {x: 229, z: 1501}
+rotacao: 0

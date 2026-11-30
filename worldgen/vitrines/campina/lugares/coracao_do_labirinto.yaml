@@ -1,0 +1,19 @@
+# Lote ia0032 (gancho do relevo labirinto). 1ª ficha (santuário pequeno) reprovada em 2026-11-30: "fraca para um
+# centro de labirinto". Esta é a 2ª, da nova entrevista do mesmo dia; ela substitui o "pequena" do programa.
+id: coracao_do_labirinto
+tipo: ruina
+nome: null
+estado: ficha
+lote: marca:ia0032
+posicao: {x: 229, z: 1501}     # centro do poço, coordenada local da vitrine
+ficha:
+  economia: >-
+    nenhuma: lugar abandonado do Antigo Império, no fundo do labirinto
+  assinatura: >-
+    o poço tomando a clareira, as costelas da cúpula partida subindo quase até o topo dos paredões e o Coração do
+    Véu aceso no meio do vazio; de cima, um olho partido
+  diferenca: >-
+    santuário da lembrança afundado, 24 blocos abaixo da clareira: terraços desiguais com colunatas, descida
+    quebrada até uma arena em ilha (espaço para um mini-chefe), baús escondidos, o mato mais denso no leste
+  quest: null
+ligacoes: []

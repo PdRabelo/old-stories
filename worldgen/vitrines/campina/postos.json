@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "quando": "2026-11-30 15:06",
+ "quando": "2026-11-30 17:45",
  "nota": "gerado por 'python -m mesa postos' (e no fim do 'mesa construir'); não edite: o posto vem da obra (o.posto) e a posição do último construir",
  "construcoes": {
   "casa_palafita": {
@@ -192,6 +192,30 @@
      "z": -37.5,
      "olhar": 90,
      "lado": "west"
+    }
+   ]
+  },
+  "santuario_afundado": {
+   "marca": "lote ia0032",
+   "pos": [
+    229,
+    1501
+   ],
+   "rot": 0,
+   "y0": 74,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      229,
+      1502
+     ],
+     "x": -794.5,
+     "y": 75,
+     "z": 478.5,
+     "olhar": 180,
+     "lado": "north"
     }
    ]
   }

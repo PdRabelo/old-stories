@@ -1,6 +1,7 @@
 """Braseiro de forja (`forge_hearth`, ficha art/forge/fichas/item_forge_hearth.md): o núcleo da oficina. Cocho
 baixo de tijolo refratário, aro de ferro cravado e o carvão em coroa em volta de uma CRATERA (o ninho onde a peça
-ou o cadinho pousa), só no bloco da ponta (`single` e `left`).
+ou o cadinho pousa), em todo bloco da fileira: desde a revisão O5b (OFICIOS_FERRARIA seção 19) cada bloco tem o
+seu ninho (fileira de 3 = 3 cadinhos); antes era só o bloco da ponta (`single` e `left`).
 
 Estados: `heat` (off, ember, hot, white) e `coal` (empty, low, full). Sem carvão só há off e ember. Em `hot` e
 `white` sobem labaredas em planos recortados, que nunca cruzam o ninho.
@@ -469,7 +470,7 @@ def _trough(m, left, right):
 
 def model(m, part, variant=0):
     left, right = part in ("single", "left"), part in ("single", "right")
-    crater = part in ("single", "left")                # o ninho fica num bloco só: o núcleo
+    crater = True                                      # O5b: um ninho por bloco (antes só no núcleo, single/left)
     m.pulse = PULSE_FAST if m.state["heat"] in ("hot", "white") else PULSE
     _trough(m, left, right)
     if crater:

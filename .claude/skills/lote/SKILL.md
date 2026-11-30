@@ -20,6 +20,9 @@ Regras do projeto que valem o tempo todo:
   **piso, não molde**: cada obra do lote tem silhueta própria. Pergunte sempre "isso já existe em outra obra?".
 - Silhueta (memória do usuário): telhado-escultura, planta que não é caixa, contorno nas bordas, encaixe no relevo.
 - Wynncraft é a referência de qualidade; o usuário julga de longe e de perto.
+- Referências de construção do usuário em `docs/referencias/construcao/` (leia o README e olhe as imagens antes de
+  desenhar): o santuário afundado é o exemplo de beleza, irregularidade e lore. **Exemplo, não molde**; só o usuário
+  troca a lista.
 
 ## As etapas e as paradas
 

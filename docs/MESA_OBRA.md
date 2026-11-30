@@ -3,6 +3,9 @@
 > O método das construções do E2 de [`MESA_PILOTO.md`](MESA_PILOTO.md). Código: `worldgen/mesa/obra/`. As
 > construções ficam em `worldgen/vitrines/campina/construcoes/<id>.py`. Testes: `worldgen/tests/test_mesa_e2.py`.
 
+**Referências de construção** (do usuário; exemplo de nível, não molde):
+[`referencias/construcao/`](referencias/construcao/README.md).
+
 ## Comando (de dentro de `worldgen/`)
 
 ```

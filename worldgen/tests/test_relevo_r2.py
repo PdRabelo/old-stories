@@ -109,3 +109,52 @@ def test_teto_aspero():
     liso = chamber_air(c, None, xx, yy, zz)
     aspero = chamber_air(c, teto(v), xx, yy, zz)
     assert (liso != aspero).sum() > 200
+
+
+# ------------------------------------------------------------------ a gaveta refeita (salão, caverna viva, pendurados)
+
+def test_salao_vira_muitas_bolhas_com_boca_alta():
+    from mesa.terreno.vaos import _salao
+    it = dict(EXEMPLOS["salao"], id="s")
+    bs = _salao(it)
+    assert len(bs) >= 6
+    alturas = [c[1][1] + c[2][1] - it["piso"] for c in bs]
+    assert max(alturas) > 1.5 * min(alturas), "bolhas de tamanhos diferentes"
+    com_boca = _salao(dict(it, boca=[[80, 205], [170, 205]], boca_altura=34))
+    perto = [c for c in com_boca if c[1][2] > 185]
+    assert perto and min(c[1][1] + c[2][1] for c in perto) - it["piso"] >= 20, "perto da boca as bolhas ficam altas"
+
+
+def test_pendurado_e_achado_e_emendado():
+    from mesa.terreno.vaos import pendurados
+    hi = np.full((20, 20), 100)
+    baixo = np.full((20, 20), -1)
+    alto = np.full((20, 20), -1)
+    baixo[5:15, 5:15], alto[5:15, 5:15] = 71, 90          # vão de 71 a 90 coberto (chão até 99)
+    hi[5:15, 5:15] = 100
+    # uma ponta solta: rocha de 91 a 95 numa coluna cujos vizinhos de vão têm o chão só até 90
+    hi[5:15, 5:15] = 91
+    hi[9, 9] = 96
+    rot, ped = pendurados(hi, baixo, alto)
+    assert len(ped) == 1 and rot[9, 9] > 0
+    hi[5:15, 5:15] = 100                                   # teto inteiro preso nas beiras: nada solto
+    assert pendurados(hi, baixo, alto)[1] == []
+
+
+def test_caverna_viva():
+    from mesa.terreno.caverna import vida
+    from mesa.terreno.vaos import camaras, teto
+    itens, h, chao = _cena("salao")
+    v = SimpleNamespace(id="r2", terreno=itens, vegetacao={}, config={"origem_mundo": {"x": 0, "z": 0}})
+    lista, rel = vida(v, h, camaras(v), teto(v))
+    assert rel["colunas_de_vao"] > 500 and rel["blocos"] > 1000
+    nomes = {n.split("[")[0] for r in lista for n in r.nomes}
+    assert {"minecraft:cave_vines", "minecraft:moss_block"} & nomes
+    for r in lista:                                        # nada fora do vão e nada repetido
+        k = (r.x * 4096 + r.z) * 1024 + r.y + 256
+        assert len(np.unique(k)) == len(k)
+    pieces, templates = rochas.pecas(lista, (0, 0), "r2", 3955)
+    assert len(pieces) == len(lista) and all("caverna" in p.template for p in pieces)
+    assert rochas.estado_de(lista[0].nomes[0]).name.startswith("minecraft:")
+    st = rochas.estado_de("minecraft:cave_vines[age=25,berries=true]")
+    assert st.get("berries") == "true"

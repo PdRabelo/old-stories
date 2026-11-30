@@ -84,6 +84,11 @@ def mundo(t: Terreno, veg=None) -> World:
     from . import rochas                             # pedra no ar (arco, beiral, cogumelo): uma peça cada
     pr, tr = rochas.pecas(rochas.da_vitrine(t), t.origem, v.id, cfg.data_version)
     items.pieces += pr
+    from .caverna import vida                        # a caverna viva: piso, plantas, luz, colunas, pedra emendada
+    cv, _ = vida(v, t.h)
+    pc_, tc_ = rochas.pecas(cv, t.origem, v.id, cfg.data_version)
+    items.pieces += pc_
+    tr.update(tc_)
     b = cfg_v.get("mundo", {}).get("bancada")
     if b:
         items.pads.append(Pad(id="bancada", box=(b["x"], b["z"], b["x"] + b["tamanho"] - 1, b["z"] + b["tamanho"] - 1),

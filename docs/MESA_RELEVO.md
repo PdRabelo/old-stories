@@ -387,3 +387,24 @@ Dificuldades desta sessão (para a próxima ir mais rápido):
 Próximo, antes da R3: **refazer a gaveta** com o que falta acima (forma de vão, piso vivo, pele nas faces, sem
 colunas penduradas, quedas largas), cada item como ferramenta reutilizável e com teste, e o portão sendo a vista
 do lugar inteiro.
+
+### A gaveta refeita (2026-11-29), com ferramenta
+
+Cada problema do retorno virou peça reutilizável, com teste, e o portão foi a vista do lugar inteiro:
+
+| Problema | Ferramenta | Onde |
+|---|---|---|
+| "três bolas" | pincel `salao`: a planta cheia de bolhas que se fundem; `boca` + `boca_altura` abrem uma boca só | `vaos.py` (`_salao`); a gaveta virou um salão de 33 bolhas |
+| colunas que não chegam ao chão | `vaos.pendurados` (acha a rocha acima do vão que não encosta em nada) e a caverna viva emenda cada uma ao piso como coluna larga | confirmado antes de mexer: 6 pedaços soltos na gaveta antiga, um de 142 colunas (y 174..209) |
+| chão reto e sem vida | `caverna.py`: piso, poças, plantas, líquen, trepadeiras com bagas, estalactites, colunas, para todo vão | `chao.yaml`, seção `caverna:` (padrão no código) |
+| paredões monocromáticos | pele `rocha_da_gaveta` em todas as faces do maciço; prateleiras (`beiral` com `y`) em alturas diferentes | `chao.yaml`, `pedra_no_ar.yaml` |
+| quedas em fita | saltos de 12/18/12 (eram 5/7/5) | `agua/rios.yaml`; `relevo agua` sem problemas |
+| julgar só a peça | `mesa relevo lugar <id>`: 4 vistas de chegada e 2 de dentro, com o escuro da caverna | `vista.py` (`folha_do_lugar`) |
+
+O que a própria ferramenta pegou no caminho (e foi consertado antes do jogo): a vista não escurecia a caverna (a
+boca sumia); a câmera de dentro nascia dentro de um monte; a emenda de uma coluna só virava um poste de 50 blocos
+(agora alarga 3 blocos com a beira roída); o piso com ruído fino parecia cubos soltos (agora montes largos em
+degraus de 1); a vista testava 33 bolhas por passo de raio (agora usa a tabela do vão por coluna: 10 min → 2 min).
+
+Limites: a queda continua sendo uma lâmina reta (largura maior, sem véu nem respingo); a vista não desenha a luz das
+bagas nem árvores; o salão é feito de elipsoides (de perto a parede ainda é lisa entre as bolhas, só o teto é áspero).

@@ -114,6 +114,11 @@ Se a proposta tem água que cai, rode também `python -m mesa relevo quedas <rio
 jogador** antes de mostrar (critérios na seção "O cenário de cada queda" do `MESA_PINCEIS.md`): não basta a água
 descer, o relevo em volta tem de explicar a queda.
 
+**O portão é o lugar inteiro, não a peça nova** (retorno do R2, 2026-11-29): antes de mostrar e antes de levar ao
+jogo, rode `python -m mesa relevo lugar <id>` e olhe as vistas de chegada e as de dentro (se há vão). Uma peça boa
+num lugar ruim não serve. Caverna ou gaveta: use `salao` (com `boca`), não câmaras grandes soltas; a caverna viva e
+a emenda da pedra pendurada vêm sozinhas, mas confira na vista de dentro.
+
 Se a proposta tem **pedra no ar** (`arco`, `beiral`, `cogumelo`), rode `python -m mesa relevo rochas <ids>` e olhe
 cada uma na vista do jogador: o arco tem vão de verdade e emoldura algo (a chegada, uma queda, a boca de uma câmara);
 o lábio aparece de lado (paredão alto pede `avanco` de 18+); nenhum lábio em cima de cachoeira; pés no patamar, não

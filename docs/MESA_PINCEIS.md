@@ -13,6 +13,7 @@
 | O fluxo do pedido (`/relevo`) | `python -m mesa relevo ficha <id> [alvo]`, `croquis <id>`, `propor <id>`, `aceitar <id>` (ver `MESA_RELEVO.md`, R1) | ~15 s / ~10 s por variação |
 | Pincel novo ou mudado | `python -m pytest tests/test_relevo_fumaca.py -q` | ~15 s |
 | Conferir a água | `python -m mesa relevo agua [<id> \| caixa]` | ~7 s (relevo guardado) |
+| **O portão: o lugar inteiro** | `python -m mesa relevo lugar <id \| caixa>` → `out/relevo/lugar_<id>.png`: de pé, chegando de cada lado, e de dentro do vão (para a boca e para o fundo), com pedra no ar, caverna viva e o escuro da caverna; cada vista traz o `/tp` | ~2 a 3 min |
 | Julgar uma queda ou uma pedra no ar | `python -m mesa relevo quedas [rio ...]`, `python -m mesa relevo rochas [id ...]` (vista do jogador, em perspectiva) | ~30 a 50 s |
 | Ao jogo | `python -m mesa construir` + `python -m mesa instalar --esperar` | ~3 min |
 | Bateria inteira (uma vez, no fim) | `python -m pytest tests/test_mesa_e3.py tests/test_mesa_e3_vegetacao.py -q` | ~5 min |
@@ -46,6 +47,7 @@ a pegadinha. Todos são aplicados **em ordem** (o de baixo vê o chão que os de
 | `nivelar` | área num nível só (`altura`, ou a média de dentro); borda `talude` ou `arrimo` | sem `altura`, o nível é a média do chão de dentro: muda quando o chão muda |
 | `deslocar` | sobe ou desce a área inteira (`quanto`) | — |
 | `estrada` | corta e aterra o leito no perfil alisado | **o perfil é da estrada inteira**: mexer no chão em qualquer ponto dela muda o leito todo |
+| `salao` | **vão orgânico** (gaveta refeita): a planta (`pontos`) cheia de bolhas de tamanhos diferentes que se fundem (`altura: [beira, meio]`, `bolhas`, `aspero`), `boca` (linha na face) com `boca_altura` | cada bolha é uma câmara do osw (o Java já escava). Sem `boca`, a beira fica baixa e a face abre em vários buracos. O piso e a vida vêm da caverna viva (abaixo) |
 | `arco` | **pedra no ar** (R2): arco de rocha entre dois pés (`pontos: [[A], [B]]`), `vao` (livre debaixo do meio, acima do pé mais alto) ou `topo`, `grossura`, `largura`, `pe` (engrossa no pé), `curva` (0,4 meia-lua, 1 ogiva), `aspero` | não mexe na altura: vira **peça** de pedra (como as árvores). Pés em alturas diferentes = ponte de pedra. O pé assenta na mediana do chão em volta: num degrau, ponha o ponto no patamar de baixo ou de cima, não na beira |
 | `beiral` | **pedra no ar**: lábio que sai da beira de um paredão (`pontos` = a beira, onde o chão de cima acaba), `avanco`, `grossura`, `lado` (auto = para o mais baixo), `y` (opcional) | a altura vem do chão **6 blocos para dentro** da linha, alisada: ponha a linha na beira de verdade (a ficha e a grade de alturas mostram). Não ponha lábio em cima de uma cachoeira: a água cairia na pedra. Paredão de 100+ pede `avanco` de 18+, senão some |
 | `cogumelo` | **pedra no ar**: um cogumelo de pedra em cada ponto (`altura`, `raio_pe`, `cintura`, `chapeu`, `chapeu_altura`, `inclina`; número ou faixa `[min, max]` sorteada por ponto) | o chapéu é largo: pontos a menos de 2 x `chapeu` se fundem |
@@ -66,6 +68,12 @@ a pegadinha. Todos são aplicados **em ordem** (o de baixo vê o chão que os de
 **Pincel novo:** função em `mesa/terreno/relevo.py` + `FUNCOES` + `checar`; exemplo em `mesa/terreno/galeria.py`
 (sem ele o teste de fumaça falha); alcance em `mesa/terreno/incremental.py` (sem ele, mexer no pincel refaz a vitrine
 inteira, que é correto mas lento). Se ele não tem `pontos`, o rótulo do mapa já sabe lidar (`ponto_do_rotulo`).
+
+**Caverna viva** (`mesa/terreno/caverna.py`): todo vão coberto de toda vitrine ganha, sem pedir, piso com montes
+baixos, poças nas baixadas, musgo e plantas perto da boca (luz do dia), líquen e trepadeiras com bagas (luz) no
+fundo, estalactites, algumas colunas onde o teto é baixo, e **a pedra pendurada emendada ao piso** (vaos.pendurados:
+rocha acima do vão que não encosta em nada vira coluna larga). Receita em `chao.yaml`, seção `caverna:`. Peças por
+ladrilho de 64.
 
 **Pedra no ar** (`mesa/terreno/rochas.py`): `arco`, `beiral` e `cogumelo` são pincéis que não mexem no mapa de
 alturas. Cada item vira uma forma 3D (distância a uma curva ou a uma beira + ruído 3D), assentada no chão (desce

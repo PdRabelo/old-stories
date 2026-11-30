@@ -508,6 +508,13 @@ def _relevo(a, v: Vitrine) -> int:
             print(f"ERRO: {e}")
             return 1
         return 0
+    if a.acao == "lugar":
+        from .terreno.previa import OUT, caixa_de
+        from .terreno.vista import folha_do_lugar
+        caixa = caixa_de(v, a.caixa[0], a.margem) if len(a.caixa) == 1 else tuple(int(float(q)) for q in a.caixa)
+        nome = a.caixa[0] if len(a.caixa) == 1 else "_".join(a.caixa[:2])
+        print(folha_do_lugar(v, caixa, OUT / f"lugar_{nome}.png"))
+        return 0
     if a.acao == "rochas":
         from .terreno.previa import OUT
         from .terreno.vista import folha_das_rochas
@@ -687,6 +694,10 @@ def main(argv=None) -> int:
                                          "(out/relevo/quedas.png)")
     pq.add_argument("rios", nargs="*", help="só estes rios (padrão: todos)")
     pq.add_argument("--min", type=int, default=12, help="só quedas deste tamanho para cima")
+    pl_ = rsub.add_parser("lugar", help="o portão: o lugar inteiro como o jogador chega (4 lados e de dentro do "
+                                        "vão), com pedra no ar e caverna viva (out/relevo/lugar_<nome>.png)")
+    pl_.add_argument("caixa", nargs="+", help="x0 z0 largura profundidade, ou o id de um item de terreno ou marca")
+    pl_.add_argument("--margem", type=int, default=48)
     pr_ = rsub.add_parser("rochas", help="uma vista em perspectiva de cada pedra no ar (arco, beiral, cogumelo), "
                                          "como o jogador a veria (out/relevo/rochas.png)")
     pr_.add_argument("ids", nargs="*", help="só estes itens (padrão: todos)")

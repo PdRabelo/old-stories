@@ -403,9 +403,23 @@ def checar(it: dict) -> list[str]:
 
 # ------------------------------------------------------------------ consumidores
 
-def estados(r: Rocha):
+def estado_de(nome: str):
+    """'minecraft:x[a=1,b=true]' -> State (folha ganha persistent, como na parede)."""
+    from osw.build.template import State
     from .parede import estado
-    return [estado(n) for n in r.nomes]
+    if "[" not in nome:
+        return estado(nome)
+    base, props = nome[:-1].split("[", 1)
+    return State.of(base, **dict(p.split("=", 1) for p in props.split(",")))
+
+
+def cor_de(nome: str):
+    from .previa import COR_BLOCO
+    return COR_BLOCO.get(nome.split("[", 1)[0], (125, 125, 125))
+
+
+def estados(r: Rocha):
+    return [estado_de(n) for n in r.nomes]
 
 
 def pecas(lista: list[Rocha], origem, vitrine_id: str, data_version: int):
@@ -422,7 +436,7 @@ def pecas(lista: list[Rocha], origem, vitrine_id: str, data_version: int):
         for x, y, z, b in zip(r.x.tolist(), r.y.tolist(), r.z.tolist(), r.bloco.tolist()):
             t.set(x, y, z, est[b])
         (x0, y0, z0), _ = t.bounds()
-        nome = f"mesa/{vitrine_id}/rochas/{r.id}"
+        nome = f"mesa/{vitrine_id}/{'caverna' if r.id.startswith('caverna_') else 'rochas'}/{r.id}"
         templates[nome] = t.to_nbt(data_version)
         pieces.append(Piece(id=nome, template=nome, pos=(ox + x0, y0, oz + z0), size=t.size(), reserve=False))
     return pieces, templates

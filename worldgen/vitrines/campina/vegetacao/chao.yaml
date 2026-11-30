@@ -160,6 +160,21 @@ paredes:
     manchas_frac: 0.10
     verde: {minecraft:moss_block: 3, minecraft:azalea_leaves: 3, minecraft:flowering_azalea_leaves: 1, minecraft:oak_leaves: 1}
     verde_frac: 0.18
+  rocha_da_gaveta:         # o maciço da gaveta (refeita 2026-11-29): era cinza liso. Estratos frios e escuros que
+                           # mergulham para leste, faixas claras de calcita, musgo e azaleia nos veios úmidos
+    faixas:
+      - {blocos: {minecraft:stone: 3, minecraft:andesite: 2, minecraft:cobblestone: 1}, altura: 6}
+      - {blocos: {minecraft:tuff: 3, minecraft:deepslate: 2, minecraft:cobbled_deepslate: 1}, altura: 4}
+      - {blocos: {minecraft:calcite: 3, minecraft:diorite: 1, minecraft:andesite: 1}, altura: 2}
+      - {blocos: {minecraft:andesite: 3, minecraft:stone: 2, minecraft:tuff: 1}, altura: 5}
+      - {blocos: {minecraft:deepslate: 2, minecraft:tuff: 2, minecraft:smooth_basalt: 1}, altura: 3}
+      - {blocos: {minecraft:dripstone_block: 2, minecraft:granite: 1, minecraft:stone: 2}, altura: 3}
+    ondula: 6
+    inclina: 0.06
+    manchas: {minecraft:mossy_cobblestone: 3, minecraft:cobblestone: 2, minecraft:gravel: 1}
+    manchas_frac: 0.10
+    verde: {minecraft:moss_block: 4, minecraft:azalea_leaves: 2, minecraft:mossy_cobblestone: 2}
+    verde_frac: 0.14
 
 areas:
   # campos floridos: o vale do afluente, a encosta sul do lago do oeste e o pé do morrote do vau
@@ -186,4 +201,6 @@ areas:
   - {id: rocha_dos_picos, tipo: rocha_nevada, centro: [860, 130], raio: 420, borda: 20, acima: 222, faixa: 8, ingreme: so}
   - {id: neve_dos_picos, tipo: neve, centro: [860, 130], raio: 420, borda: 20, acima: 210, faixa: 10}
   # o vale_encantado (/relevo): a pele das faces das paredes do vale e da fenda
+  # a gaveta refeita (2026-11-29): a pele de todas as faces do maciço da gaveta (paredão, picos e patamares)
+  - {id: paredes_da_gaveta, parede: rocha_da_gaveta, pontos: [[420, 20], [1300, 20], [1300, 480], [420, 480]], borda: 6}
   - {id: paredes_do_vale, parede: rocha_do_vale, pontos: [[478, 470], [960, 470], [960, 745], [445, 745], [445, 628], [478, 600]], borda: 6}

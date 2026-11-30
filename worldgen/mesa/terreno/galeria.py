@@ -39,6 +39,8 @@ EXEMPLOS = {
     "deslocar": {"pincel": "deslocar", "pontos": QUADRADO, "quanto": 5, "largura": 8},
     "estrada": {"pincel": "estrada", "pontos": [[10, 128], [246, 140]], "largura": 5},
     # pedra no ar (rochas.py): não mexem no relevo, viram peça
+    "salao": {"pincel": "salao", "pontos": [[70, 120], [130, 100], [190, 125], [180, 205], [128, 215], [75, 200]],
+              "piso": 76, "altura": [14, 34], "aspero": 8},
     "arco": {"pincel": "arco", "pontos": [[70, 150], [186, 160]], "vao": 26, "grossura": 9, "largura": 11},
     "beiral": {"pincel": "beiral", "pontos": [[66, 188], [128, 192], [184, 186]], "avanco": 13, "grossura": 7},
     "cogumelo": {"pincel": "cogumelo", "pontos": [[90, 120], [150, 140], [120, 190]], "altura": [12, 20],
@@ -49,7 +51,9 @@ CENA = {"camara": [dict(EXEMPLOS["planalto"], id="paredao", topo=130),
                    dict(EXEMPLOS["camara"], id="ex_camara", centro=[128, 190], piso=76, raio=[40, 18, 30])],
         "serra": [dict(EXEMPLOS["planalto"], id="paredao", topo=110)],
         # o beiral é o lábio de um paredão: um planalto reto (sem recorte), com a beira em z ~190
-        "beiral": [dict(EXEMPLOS["planalto"], id="paredao", topo=120, recorte=0.0)]}
+        "beiral": [dict(EXEMPLOS["planalto"], id="paredao", topo=120, recorte=0.0)],
+        # o salão debaixo de um paredão, com a boca na face sul (a planta passa da beira em z ~190)
+        "salao": [dict(EXEMPLOS["planalto"], id="paredao", topo=130, recorte=0.0)]}
 
 
 def itens_de(nome: str) -> list[dict]:
@@ -59,6 +63,8 @@ def itens_de(nome: str) -> list[dict]:
     extra = CENA.get(nome)
     if nome == "camara":
         return [dict(BASE)] + [dict(i) for i in extra]
+    if nome == "salao":
+        return [dict(BASE)] + [dict(i) for i in extra] + [dict(EXEMPLOS["salao"], id="ex_salao")]
     return [dict(BASE)] + [dict(i) for i in (extra or [])] + [dict(EXEMPLOS[nome], id=f"ex_{nome}")]
 
 
@@ -81,8 +87,11 @@ def gerar(v=None, pasta: Path = PASTA) -> list[Path]:
                                 config={"origem_mundo": {"x": 0, "z": 0}})
         cor = previa.pele(SimpleNamespace(vegetacao={}), h, X, Z, incl)
         cams = camaras(falso)
+        from .vaos import teto as teto_de
         pr = rochas(itens, Chao(h), falso.vegetacao)
-        obl = previa.obliqua(h, cor, cams, 0, 0, de="sul", k=0.35, escala=2, rochas=pr)
+        from .caverna import vida
+        pr += vida(falso, h, cams, teto_de(falso))[0]
+        obl = previa.obliqua(h, cor, cams, 0, 0, de="sul", k=0.35, escala=2, rochas=pr, teto=teto_de(falso))
         cima = previa.de_cima(*previa._rochas_de_cima(h, cor, pr, 0, 0), escala=2)
         W = cima.width + obl.width + 12
         H = max(cima.height, obl.height) + 34

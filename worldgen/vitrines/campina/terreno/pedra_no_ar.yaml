@@ -10,12 +10,27 @@ itens:
     pontos: [[688, 238], [722, 236], [758, 238], [788, 238]]
     avanco: 22
     grossura: 11
+    pele: rocha_da_gaveta
 
   - id: beiral_da_gaveta_leste
     pincel: beiral
     pontos: [[944, 242], [975, 241], [1005, 243], [1036, 238]]
     avanco: 19
     grossura: 10
+    pele: rocha_da_gaveta
+
+  # Prateleiras (gaveta refeita, 2026-11-29): o paredão era uma parede reta de 130 blocos. Lábios curtos com `y`
+  # fixo, em alturas diferentes, longe das quedas e fora da boca: quebram a vertical e põem verde na face.
+  - {id: prateleira_oeste_baixa, pincel: beiral, pontos: [[692, 240], [725, 238], [758, 240]], y: 165, avanco: 7,
+     grossura: 5, pele: rocha_da_gaveta}
+  - {id: prateleira_oeste_alta, pincel: beiral, pontos: [[700, 239], [738, 237], [770, 239]], y: 207, avanco: 9,
+     grossura: 6, pele: rocha_da_gaveta}
+  - {id: prateleira_meio_oeste, pincel: beiral, pontos: [[818, 236], [850, 236]], y: 196, avanco: 6, grossura: 5,
+     pele: rocha_da_gaveta}
+  - {id: prateleira_meio_leste, pincel: beiral, pontos: [[880, 239], [910, 240]], y: 212, avanco: 6, grossura: 5,
+     pele: rocha_da_gaveta}
+  - {id: prateleira_leste, pincel: beiral, pontos: [[994, 244], [1015, 243], [1036, 240]], y: 182, avanco: 8,
+     grossura: 6, pele: rocha_da_gaveta}
 
   # A porta da gaveta: um arco de pedra sobre o afluente, na beira do último patamar (y ~90). Quem sobe da campina
   # pelo rio passa debaixo dele e vê a gaveta emoldurada.

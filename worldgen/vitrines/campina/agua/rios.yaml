@@ -78,21 +78,21 @@ itens:
     vale: 1
     pontos: [[800, 222], [806, 246], [810, 272]]
     meandro: 0
-    trechos: [{de: 0, largura: 5, profundidade: 1.5}]
+    trechos: [{de: 0, largura: 12, profundidade: 1.5}]   # gaveta refeita: era 5 (fita)
     margens: {padrao: pedra}
   - id: salto_central
     bancadas: 14
     vale: 1
     pontos: [[866, 219], [866, 245], [866, 272]]
     meandro: 0
-    trechos: [{de: 0, largura: 7, profundidade: 1.5}]
+    trechos: [{de: 0, largura: 18, profundidade: 1.5}]   # era 7
     margens: {padrao: pedra}
   - id: salto_leste
     bancadas: 14
     vale: 1
     pontos: [[928, 225], [924, 248], [918, 272]]
     meandro: 0
-    trechos: [{de: 0, largura: 5, profundidade: 1.5}]
+    trechos: [{de: 0, largura: 12, profundidade: 1.5}]   # era 5
     margens: {padrao: pedra}
 
   # O vale_encantado (/relevo, 2026-11-28): o salto do marco (da lagoa no alto do morro ao poço da fenda) e o rio do

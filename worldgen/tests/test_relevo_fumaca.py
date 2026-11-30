@@ -49,7 +49,7 @@ def test_pincel_passa_por_todos(nome):
     v = SimpleNamespace(id="fumaca", terreno=itens, vegetacao={}, pasta=None,
                         config={"origem_mundo": {"x": -1024, "z": -1024}})
     cams = camaras(v)
-    assert len(cams) == (nome == "camara")
+    assert (len(cams) > 0) == (nome in ("camara", "salao"))
     if nome != "base":
         x0, z0, w, d = previa.caixa_de(v, f"ex_{nome}")
         assert w > 0 and d > 0

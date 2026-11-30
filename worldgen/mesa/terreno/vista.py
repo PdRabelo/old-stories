@@ -26,6 +26,10 @@ def _chave(x, y, z):
     return ((np.asarray(x, np.int64) + 8192) * 16384 + (np.asarray(z, np.int64) + 8192)) * 1024 + (np.asarray(y, np.int64) + 256)
 
 
+def cor_de(n):
+    return previa.cor_de(n)
+
+
 class _Pedras:
     """Os blocos das rochas (rochas.Rocha) para o raio: chave ordenada -> cor."""
 
@@ -36,7 +40,7 @@ class _Pedras:
             return
         ks, cs = [], []
         for r in lista:
-            pal = np.array([previa.COR_BLOCO.get(n, (125, 125, 125)) for n in r.nomes], np.float64)
+            pal = np.array([cor_de(n) for n in r.nomes], np.float64)
             ks.append(_chave(r.x, r.y, r.z))
             cs.append(pal[r.bloco])
         k = np.concatenate(ks)
@@ -64,11 +68,18 @@ class _Pedras:
 
 
 def render(h, cor, x0, z0, olho, alvo, parede=None, agua=None, largura=640, altura=480, abertura=70.0,
-           longe=260.0, rochas=None, camaras=None, teto=None):
+           longe=260.0, rochas=None, camaras=None, teto=None, sombra=None):
     """olho, alvo = (x, y, z) em coordenadas locais da vitrine; h, cor, agua = (nivel, cai) são o recorte que
     começa em (x0, z0). `rochas` = lista de rochas.Rocha; `camaras` (locais) e `teto` = o vão e o teto áspero."""
     from osw.core.cavemodel import chamber_air
     pedras = _Pedras(rochas or [])
+    # sombra [z, x]: o último y de ar debaixo de rocha (vão coberto); o que o raio acerta até ali está na caverna
+    vb = va = None
+    if camaras:                                      # o vão coluna a coluna (o mesmo do caverna.py): ar de vb a va
+        from .vaos import vao_colunas
+        vb, va = vao_colunas(camaras, teto, x0, z0, h.shape[1], h.shape[0])
+        if sombra is None:
+            sombra = np.where((va >= 0) & (va < np.ceil(h - 0.5) - 1), va, -10 ** 6)
     nz, nx = h.shape
     chao = np.ceil(h - 0.5).astype(np.int64)              # primeiro ar
     topo = chao.copy()
@@ -113,13 +124,13 @@ def render(h, cor, x0, z0, olho, alvo, parede=None, agua=None, largura=640, altu
         dentro = (ix >= 0) & (iz >= 0) & (ix < nx) & (iz < nz)
         bate = np.zeros(len(vivos), bool)
         bate[dentro] = y[dentro] < topo[iz[dentro], ix[dentro]]
-        if camaras and bate.any():                       # o vão das câmaras é ar
+        if va is not None and bate.any():                # o vão das câmaras é ar
             q = np.nonzero(bate)[0]
-            ar = np.zeros(len(q), bool)
-            for c in camaras:
-                ar |= chamber_air(c, teto, b[q, 0], b[q, 1], b[q, 2])
+            yq = y[q]
+            ar = (yq >= vb[iz[q], ix[q]]) & (yq <= va[iz[q], ix[q]])
             bate[q[ar]] = False
         pedra, ip = pedras.achar(np.stack([b[:, 0], b[:, 1], b[:, 2]], -1))
+        pedra &= dentro
         bate |= pedra
         if bate.any():
             q = np.nonzero(bate)[0]
@@ -150,6 +161,12 @@ def render(h, cor, x0, z0, olho, alvo, parede=None, agua=None, largura=640, altu
             pq = pedra[q]
             if pq.any():
                 c[pq] = pedras.c[ip[q][pq]]
+            if sombra is not None:                         # o raio vinha do ar de um vão coberto: escuro
+                ai, ak, ay = a[:, 0] - x0, a[:, 2] - z0, a[:, 1]
+                ok_ = (ai >= 0) & (ai < nx) & (ak >= 0) & (ak < nz)
+                esc = np.zeros(len(q), bool)
+                esc[ok_] = (ay[ok_] <= sombra[ak[ok_], ai[ok_]]) & (ay[ok_] >= vb[ak[ok_], ai[ok_]])
+                c = np.where(esc[:, None], c * 0.45, c)
             grao = 1.0 + 0.07 * ((((i * 73) ^ (yy * 151) ^ (k * 283)) % 7) / 3.0 - 1.0)
             luz = np.where(de_cima, 1.04, np.where(eixo == 0, luz_lado[0], luz_lado[2]))
             c = c * (luz * grao)[:, None]
@@ -312,6 +329,8 @@ def folha_das_rochas(v, destino, ids=None, colunas: int = 2):
     todas = R.rochas([it for it in vd.terreno if R.eh_rocha(it)], R.Chao(h), getattr(v, "vegetacao", None))
     por_id = {r.id: r for r in todas}
     cams, teto = cams_de(vd), teto_de(vd)
+    from .caverna import vida
+    todas = todas + vida(vd, h, cams, teto)[0]
     ox, oz = v.config["origem_mundo"]["x"], v.config["origem_mundo"]["z"]
     celas = []
     for it in its:
@@ -349,6 +368,102 @@ def folha_das_rochas(v, destino, ids=None, colunas: int = 2):
     folha = Image.new("RGB", (colunas * (w + 8), linhas * (a + 8)), (20, 20, 20))
     for i, c in enumerate(celas):
         folha.paste(c, ((i % colunas) * (w + 8), (i // colunas) * (a + 8)))
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    folha.save(destino)
+    return destino
+
+
+def _recorte_render(v, h, ag, x0, z0, x1, z1):
+    """h, cor, parede e água de um recorte para o render (o mesmo preparo da folha das quedas)."""
+    x0, z0 = max(int(x0), 0), max(int(z0), 0)
+    x1, z1 = min(int(x1), h.shape[1]), min(int(z1), h.shape[0])
+    sl = (slice(z0, z1), slice(x0, x1))
+    hh, nv = h[sl], ag.nivel[sl]
+    molhado = np.isfinite(nv)
+    cai = np.full(nv.shape, -np.inf)
+    for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        viz = np.roll(np.where(molhado, nv, -np.inf), (dz, dx), (0, 1))
+        cai = np.maximum(cai, np.where(molhado & (viz >= nv + 2), viz, -np.inf))
+    X, Z = np.meshgrid(np.arange(hh.shape[1]) + x0 + .5, np.arange(hh.shape[0]) + z0 + .5)
+    gz, gx = np.gradient(hh)
+    incl = np.maximum(np.abs(gx), np.abs(gz))
+    cor = previa.pele(v, hh, X, Z, incl)
+    cor[ag.rocha[sl] & (incl >= 0.9)] = previa.PEDRA_RIO
+    cor[ag.pedras[sl]] = previa.PEDRA_RIO
+    par = previa.paredes(v, hh, X, Z, ag.rocha[sl])
+    return hh, cor, par, (nv, cai), x0, z0
+
+
+def folha_do_lugar(v, caixa, destino, olhos=None, colunas: int = 2):
+    """O portão de uma fase (MESA_RELEVO.md, retorno do R2): o lugar inteiro como o jogador chega. Quatro vistas de
+    longe (sul, leste, norte, oeste, de pé no chão), e uma de dentro de cada salão/câmara grande da caixa.
+    `olhos` = [(rótulo, (x, y, z), (ax, ay, az))] locais em vez das automáticas. Com pedra no ar e caverna viva."""
+    import math
+    from . import rochas as R
+    from .caverna import vida
+    from .montar import fino_e_agua
+    from .vaos import camaras as cams_de, teto as teto_de, vao_colunas
+    vd = previa.vitrine_com(v)
+    _, _, _, _, h, ag = fino_e_agua(v)
+    x0, z0, w, d = (int(q) for q in caixa)
+    cx, cz = x0 + w / 2, z0 + d / 2
+    cams, teto = cams_de(vd), teto_de(vd)
+    pedras = R.rochas([it for it in vd.terreno if R.eh_rocha(it)], R.Chao(h), getattr(v, "vegetacao", None))
+    pedras += vida(vd, h, cams, teto)[0]
+    sub = h[max(z0, 0):z0 + d, max(x0, 0):x0 + w]
+    alvo_y = float(np.percentile(sub, 35) + (sub.max() - np.percentile(sub, 35)) * 0.3)
+    if olhos is None:
+        olhos = []
+        L = max(w, d)
+        for nome, ang in (("do sul", 90), ("de leste", 0), ("do norte", 270), ("de oeste", 180)):
+            dx, dz = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            for f in (0.75, 1.0, 1.3):
+                px, pz = cx + dx * L * f, cz + dz * L * f
+                ix, iz = int(np.clip(px, 0, h.shape[1] - 1)), int(np.clip(pz, 0, h.shape[0] - 1))
+                olho = (px, float(h[iz, ix]) + 2.0, pz)
+                s_ = np.array(olho) + (np.array((cx, alvo_y, cz)) - np.array(olho)) * np.linspace(0.03, 0.6, 60)[:, None]
+                i = np.clip(s_[:, 0].astype(int), 0, h.shape[1] - 1)
+                k = np.clip(s_[:, 2].astype(int), 0, h.shape[0] - 1)
+                if not (s_[:, 1] < h[k, i] - 0.5).any():
+                    break
+            else:
+                olho = (olho[0], olho[1] + L * 0.25, olho[2])          # o chão tapa: sobe (de um morro)
+            olhos.append((nome, olho, (cx, alvo_y, cz)))
+        # de dentro: no piso da câmara mais alta da caixa, olhando para a boca (a coluna aberta ao céu mais perto)
+        dentro = [c for c in cams if x0 <= c.center[0] < x0 + w and z0 <= c.center[2] < z0 + d]
+        if dentro:
+            b, a = vao_colunas(cams, teto, x0, z0, w, d)
+            hi = np.ceil(h[z0:z0 + d, x0:x0 + w] - 0.5)
+            fechado = (a >= 0) & (a < hi - 1)
+            aberto = (a >= 0) & ~fechado
+            if fechado.any() and aberto.any():
+                livre = np.where(fechado, a - b, -1)
+                j, i = np.unravel_index(int(np.argmax(livre)), livre.shape)
+                ja, ia = np.nonzero(aberto)
+                q = int(np.argmin((ja - j) ** 2 + (ia - i) ** 2))
+                olho = (x0 + i + 0.5, float(b[j, i]) + 9.0, z0 + j + 0.5)
+                olhos.append(("de dentro, para a boca", olho, (x0 + ia[q], float(b[j, i]) + 8, z0 + ja[q])))
+                vx, vz = x0 + ia[q] - olho[0], z0 + ja[q] - olho[2]
+                olhos.append(("de dentro, para o fundo", olho, (olho[0] - vx, float(b[j, i]) + 10, olho[2] - vz)))
+    ox, oz = v.config["origem_mundo"]["x"], v.config["origem_mundo"]["z"]
+    celas = []
+    for nome, olho, alvo in olhos:
+        r = int(max(abs(olho[0] - alvo[0]), abs(olho[2] - alvo[2])) + max(w, d) * 0.6 + 60)
+        hh, cor, par, agua, rx0, rz0 = _recorte_render(vd, h, ag, min(olho[0], alvo[0]) - r, min(olho[2], alvo[2]) - r,
+                                                        max(olho[0], alvo[0]) + r, max(olho[2], alvo[2]) + r)
+        img = render(hh, cor, rx0, rz0, olho, alvo, parede=par, agua=agua, rochas=pedras, camaras=cams, teto=teto,
+                     longe=float(2.2 * r))
+        cela = Image.new("RGB", (img.width, img.height + 18), (20, 20, 20))
+        ImageDraw.Draw(cela).text((4, 3), f"{nome}   /tp @s {int(olho[0] + ox)} {int(olho[1])} {int(olho[2] + oz)}",
+                                  fill=(255, 255, 255))
+        cela.paste(img, (0, 18))
+        celas.append(cela)
+    colunas = min(colunas, len(celas))
+    cw, ch = celas[0].size
+    linhas = (len(celas) + colunas - 1) // colunas
+    folha = Image.new("RGB", (colunas * (cw + 8), linhas * (ch + 8)), (20, 20, 20))
+    for i, c in enumerate(celas):
+        folha.paste(c, ((i % colunas) * (cw + 8), (i // colunas) * (ch + 8)))
     destino.parent.mkdir(parents=True, exist_ok=True)
     folha.save(destino)
     return destino

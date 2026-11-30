@@ -133,28 +133,20 @@ itens:
     largura_borda: 3
     recorte: 2.2
 
-  # A gaveta: três câmaras emendadas no pé do paredão (a do meio grande, duas laterais menores e mais baixas).
+  # A gaveta (refeita 2026-11-29, depois do jogo): eram três câmaras grandes que de longe pareciam três bolas
+  # esculpidas. Agora é um salão: a planta cheia de bolhas de tamanhos diferentes que se fundem (vaos.py, salao).
+  # A boca só abre no meio (x ~765..985, onde a planta passa da face em z ~240); os lobos dos lados ficam por
+  # dentro, escondidos. Teto áspero; o piso, as plantas, a luz e as colunas vêm da caverna viva (caverna.py).
   - id: gaveta
-    pincel: camara
-    centro: [860, 252]
+    pincel: salao
+    pontos: [[700, 205], [735, 180], [790, 172], [840, 160], [900, 166], [960, 175], [1010, 190], [1040, 212],
+             [1020, 232], [985, 238], [960, 252], [925, 262], [880, 266], [835, 262], [795, 254], [765, 240],
+             [730, 232], [705, 224]]
     piso: 118
-    raio: [115, 52, 72]
-    elevar: 8
-    aspero: 14            # R2: teto áspero (o rough do osw)
-  - id: gaveta_oeste
-    pincel: camara
-    centro: [750, 246]
-    piso: 118
-    raio: [60, 34, 50]
-    elevar: 4
-    aspero: 10
-  - id: gaveta_leste
-    pincel: camara
-    centro: [975, 244]
-    piso: 118
-    raio: [62, 38, 54]
-    elevar: 4
-    aspero: 10
+    altura: [22, 62]
+    aspero: 12
+    boca: [[770, 242], [830, 246], [880, 250], [940, 248], [985, 242]]   # a boca: uma só, alta, atrás das quedas
+    boca_altura: 46
 
   - id: coxilha_do_leste
     pincel: colina

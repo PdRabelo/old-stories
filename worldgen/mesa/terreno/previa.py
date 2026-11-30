@@ -37,7 +37,11 @@ COR_BLOCO = {
     "minecraft:sandstone": (216, 203, 155), "minecraft:smooth_sandstone": (223, 214, 170),
     "minecraft:deepslate": (80, 80, 82), "minecraft:cobbled_deepslate": (77, 77, 80),
     "minecraft:mossy_stone_bricks": (115, 121, 105), "minecraft:packed_mud": (142, 106, 79),
-    "minecraft:rooted_dirt": (144, 103, 76),
+    "minecraft:rooted_dirt": (144, 103, 76), "minecraft:water": (52, 92, 190), "minecraft:clay": (160, 166, 179),
+    "minecraft:moss_carpet": (89, 110, 45), "minecraft:azalea": (98, 124, 48), "minecraft:flowering_azalea": (124, 116, 110),
+    "minecraft:fern": (80, 120, 50), "minecraft:brown_mushroom": (150, 112, 82), "minecraft:glow_lichen": (112, 140, 122),
+    "minecraft:cave_vines_plant": (96, 116, 40), "minecraft:cave_vines": (220, 160, 60),
+    "minecraft:pointed_dripstone": (130, 104, 90),
 }
 ROCHA = np.array([(125, 125, 125), (136, 136, 134), (108, 109, 102), (118, 112, 104)], dtype=np.float64)
 
@@ -151,6 +155,10 @@ def agua_do_recorte(v, pl, terreno_v, x0, z0, w, d):
     return h[sl].copy(), topo[sl], cai[sl], ag.pedras[sl], ag.rocha[sl]
 
 
+def cor_de(n):
+    return COR_BLOCO.get(n.split("[", 1)[0], (125, 125, 125))
+
+
 def _rochas_do_recorte(vd, terreno, ctx, h, x0, z0, w, d):
     """A pedra no ar que toca o recorte, assentada no chão. Se alguma forma passa da beira do recorte, o chão dela
     vem de um relevo maior (sem água), para o pé não assentar na beira repetida."""
@@ -195,7 +203,7 @@ def _rochas_de_cima(h, cor, lista, x0, z0):
         ult = np.r_[col[1:] != col[:-1], True]
         jj, ii, yy, bb = j[ordem][ult], i[ordem][ult], y[ordem][ult], b[ordem][ult]
         sobe = yy + 1 > h[jj, ii]
-        pal = np.array([COR_BLOCO.get(n, (125, 125, 125)) for n in r.nomes], np.float64)
+        pal = np.array([cor_de(n) for n in r.nomes], np.float64)
         h[jj[sobe], ii[sobe]] = yy[sobe] + 1.0
         cor[jj[sobe], ii[sobe]] = pal[bb[sobe]]
     return h, cor
@@ -243,7 +251,7 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None, ag
         rk = np.zeros(sol.shape, np.uint16)
         pal_r, base_ = [], 0
         for r in rochas:
-            pal_r += [COR_BLOCO.get(n, (125, 125, 125)) for n in r.nomes]
+            pal_r += [cor_de(n) for n in r.nomes]
             i, j, yy = r.x - x0, r.z - z0, r.y - ymin
             ok = (i >= 0) & (i < nx) & (j >= 0) & (j < nz) & (yy >= 0) & (yy < ny)
             rk[j[ok], yy[ok], i[ok]] = r.bloco[ok] + 1 + base_
@@ -464,6 +472,12 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
     cams = _camaras(vd, x0, z0, w, d)
     from .vaos import teto
     pedras_ar = _rochas_do_recorte(vd, terreno, ctx, h, x0, z0, w, d)
+    if cams and x0 >= 0 and z0 >= 0:                  # a caverna viva do recorte (o chão de fora vem do recorte)
+        from .caverna import vida
+        hv = np.full((z0 + d, x0 + w), 0.0)
+        hv[z0:, x0:] = h
+        cv, rel_cv = vida(vd, hv, cams, teto(vd), caixa=(x0, z0, w, d))
+        pedras_ar = pedras_ar + cv
     par = paredes(v, h, X, Z, None if agua_ is None else rocha_)
     pasta = Path(pasta) if pasta else OUT / (nome or f"{x0}_{z0}")
     pasta.mkdir(parents=True, exist_ok=True)

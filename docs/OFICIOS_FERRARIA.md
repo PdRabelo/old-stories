@@ -775,3 +775,26 @@ A revisão da seção 19 em etapas, depois da spec de equipamento (docs/EQUIPAME
 | **O6** | **Qualidade:** a nota da técnica vira a qualidade do `equipment_state` (comum, bem feita, excelente, obra-prima) e um ajuste nos números; afixos depois. |
 
 Ordem sugerida: O5b-1 e O5b-2 primeiro (o que mais incomodou no teste), depois O5b-3 e O5b-4, a arte (O5b-5) e a O6.
+
+## 21. Para depois: tiers, balanceamento e tipos de item (anotado em 2026-11-29)
+
+Depois do primeiro teste da O5b o usuário decidiu seguir a ordem da seção 16 (próxima: **O7, aluguel**) e deixar
+para uma rodada própria, mais à frente, o que segue. Nada disto tem etapa marcada ainda; quando chegar a hora, vira
+uma spec curta aprovada antes do código, como a O5b.
+
+- **Tiers.** Hoje existem só dois materiais (`smith_material/iron.json` tier 1 e `veiled_iron.json` tier 2) e uma
+  receita (`smith_recipe/short_sword.json`). Falta: a escada de materiais acima do ferro velado (de onde vem cada
+  um: mineração, liga, drop de boss), o nível de ferraria de cada tier, a janela de trabalho e o calor de cada um, o
+  meio de têmpera exigido (água, óleo, salmoura), e o tier da ferramenta (martelo e tenaz, ver seção 17).
+- **Balanceamento.** Os números da qualidade (degraus 60/80/93% e multiplicadores ×1,08/×1,16/×1,25 nos números,
+  ×1,15/×1,3/×1,5 na durabilidade, em `forge_workshop/default.json`) foram chutados para o piloto. Rever junto com o
+  combate de verdade: quanto uma obra-prima tier 1 encosta numa comum tier 2 (seção 5), o peso da técnica contra o
+  tier, a curva de XP do ferreiro, custo em carvão e minério por peça, preço de venda e de compra no NPC. A ideia de
+  **piso e teto por arma** (seção 17) é a candidata para trocar os multiplicadores iguais para tudo.
+- **Tipos de item.** Hoje só a espada curta (e a de ferro velado). Falta escolher a lista de armas e peças forjáveis
+  (espada longa, machado, maça, lança, adaga, escudo, peças de armadura, ferramentas) e, para cada uma: a família de
+  forma (lâmina, cabeça, placa, seção 19), os materiais genéricos da bancada, o `equipment/<item>.json` com os números
+  base e a arte 3D (k=2, comparada com o cajado e a `guild_sword`). A espada curta placeholder ainda precisa ser
+  refeita pela skill inteira (O3).
+- **O que a O6 deixou para depois:** Golpe de Mestre, afixos e marca do ferreiro (seção 9); a cor do calor no 3D
+  das peças (hoje só a luz cheia).

@@ -2,6 +2,7 @@
   "family": "blade",
   "profession_level": 1,
   "known": true,
+  "quench_tier": 1,
   "results": {
     "oldstories:iron": "oldstories:short_sword",
     "oldstories:veiled_iron": "oldstories:veiled_short_sword"
@@ -23,24 +24,16 @@
   ],
   "passes": [
     {
-      "strikes": 6,
+      "strikes": 7,
       "edge": 0.0
     },
     {
-      "strikes": 6,
-      "edge": 0.15
-    },
-    {
       "strikes": 7,
-      "edge": 0.35
+      "edge": 0.3
     },
     {
       "strikes": 7,
       "edge": 0.6
-    },
-    {
-      "strikes": 6,
-      "edge": 0.8
     }
   ],
   "rhythm": {
@@ -55,9 +48,9 @@
   },
   "dex_window": 0.02,
   "form": {
-    "perfect": 5.0,
-    "good": 3.5,
-    "bad": 1.0
+    "perfect": 7.0,
+    "good": 5.0,
+    "bad": 1.5
   },
   "tension": {
     "bad": 3,

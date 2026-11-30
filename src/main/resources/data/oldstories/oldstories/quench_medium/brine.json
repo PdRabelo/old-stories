@@ -1,5 +1,6 @@
 {
   "medium": "brine",
+  "tier": 3,
   "profile": "afiado",
   "uses": 4,
   "target_ticks": 30,

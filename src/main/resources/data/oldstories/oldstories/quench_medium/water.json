@@ -1,5 +1,6 @@
 {
   "medium": "water",
+  "tier": 1,
   "profile": "duro",
   "uses": 6,
   "target_ticks": 40,

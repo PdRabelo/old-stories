@@ -66,6 +66,13 @@ public class SpinShapeBlock extends ShapeBlock implements EntityBlock {
                 return InteractionResult.CONSUME;
             }
             ItemStack hand = player.getMainHandItem();
+            if (hand.isEmpty()) {                                    // tenaz automática com a lâmina temperada
+                ItemStack auto = Workshop.autoTongs(sp, tongs -> {
+                    com.oldstories.smithing.Workpiece work = com.oldstories.smithing.Workpiece.of(Workshop.held(tongs));
+                    return work != null && work.step() == com.oldstories.smithing.Workpiece.Step.QUENCHED;
+                });
+                hand = auto.isEmpty() ? hand : auto;
+            }
             if (hand.is(Workshop.TONGS) && !Workshop.held(hand).isEmpty()) {
                 Sharpening.begin(sp, pos, hand);                     // amolar a lâmina temperada
                 return InteractionResult.CONSUME;

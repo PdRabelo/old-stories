@@ -73,13 +73,15 @@ public final class WorkshopSessions {
         final ResourceKey<Level> dimension;
         final BlockPos core;
         final List<Swap> swaps;
+        Map<Station, BlockPos> positions;
         int stations;
 
-        Session(ResourceKey<Level> dimension, BlockPos core, List<Swap> swaps, int stations) {
+        Session(ResourceKey<Level> dimension, BlockPos core, List<Swap> swaps, Map<Station, BlockPos> positions) {
             this.dimension = dimension;
             this.core = core;
             this.swaps = swaps;
-            this.stations = stations;
+            this.positions = positions;
+            this.stations = Workshop.bits(positions);
         }
     }
 
@@ -120,7 +122,7 @@ public final class WorkshopSessions {
         core.setUser(player.getUUID(), player.getGameProfile().getName());
         List<Swap> swaps = arrangeTools(player);
         Session session = new Session(player.level().dimension(), core.getBlockPos().immutable(), swaps,
-                Workshop.stations(core));
+                Workshop.stationPositions(core));
         SESSIONS.put(player.getUUID(), session);
         DISMISSED.remove(player.getUUID());
         WARNED.remove(player.getUUID());
@@ -267,7 +269,7 @@ public final class WorkshopSessions {
         WorkshopConfig config = WorkshopConfig.get();
         PacketDistributor.sendToPlayer(player, new SyncWorkshopPayload(true, session.core, core.heat(), core.coal(),
                 config.coal().max(), config.heat().hotFrom(), config.heat().whiteFrom(), config.piece().hotAbove(),
-                session.stations));
+                session.stations, WorkshopHints.next(player, core, session.positions)));
     }
 
     // --- eventos
@@ -291,7 +293,8 @@ public final class WorkshopSessions {
                 core.setUser(player.getUUID(), player.getGameProfile().getName());
             }
             if (player.tickCount % STATIONS_TICKS == 0) {
-                session.stations = Workshop.stations(core);
+                session.positions = Workshop.stationPositions(core);
+                session.stations = Workshop.bits(session.positions);
             }
             sync(player, session, core);
             return;

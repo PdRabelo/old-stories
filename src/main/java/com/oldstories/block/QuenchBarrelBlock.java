@@ -84,4 +84,10 @@ public class QuenchBarrelBlock extends ShapeBlock implements EntityBlock {
             Player player, InteractionHand hand, BlockHitResult hit) {
         return WorkshopActions.barrelItem(stack, level, pos, player, hand);
     }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            Player player, BlockHitResult hit) {
+        return WorkshopActions.barrelHand(level, pos, player);
+    }
 }

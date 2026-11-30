@@ -75,24 +75,38 @@ public final class Workshop {
 
     /** Os blocos de oficina ligados a {@code core} (sem contar o braseiro), como bits de {@link Station}. */
     public static int stations(ForgeHearthBlockEntity core) {
+        return bits(stationPositions(core));
+    }
+
+    /** Os bits de {@link Station} de um mapa de posições (o braseiro sempre conta). */
+    public static int bits(java.util.Map<Station, BlockPos> positions) {
+        int found = Station.HEARTH.bit();
+        for (Station station : positions.keySet()) {
+            found |= station.bit();
+        }
+        return found;
+    }
+
+    /** Onde está cada estação ligada a {@code core} (a primeira achada de cada tipo; sem o braseiro). */
+    public static java.util.Map<Station, BlockPos> stationPositions(ForgeHearthBlockEntity core) {
+        java.util.Map<Station, BlockPos> found = new java.util.EnumMap<>(Station.class);
         Level level = core.getLevel();
         if (level == null) {
-            return 0;
+            return found;
         }
         int r = WorkshopConfig.get().linkRadius();
-        int found = Station.HEARTH.bit();
         List<BlockPos> row = core.row();
         java.util.Set<BlockPos> seen = new java.util.HashSet<>();
         for (BlockPos hearth : row) {
             for (BlockPos p : BlockPos.betweenClosed(hearth.offset(-r, -r, -r), hearth.offset(r, r, r))) {
                 Station station = Station.of(level.getBlockState(p));
-                if (station == null || station == Station.HEARTH || (found & station.bit()) != 0
+                if (station == null || station == Station.HEARTH || found.containsKey(station)
                         || !seen.add(p.immutable())) {
                     continue;
                 }
                 ForgeHearthBlockEntity linked = coreFor(level, p);
                 if (linked == core) {
-                    found |= station.bit();
+                    found.put(station, p.immutable());
                 }
             }
         }
@@ -177,6 +191,68 @@ public final class Workshop {
         } else {
             tongs.set(ModDataComponents.HELD_PIECE.get(), ItemContainerContents.fromItems(List.of(piece)));
         }
+    }
+
+    // --- a tenaz automática (revisão O5b)
+
+    /** O slot da hotbar com a tenaz (a que segura uma peça vem antes), ou -1. */
+    public static int hotbarTongsSlot(net.minecraft.world.entity.player.Player player) {
+        int any = -1;
+        for (int i = 0; i < net.minecraft.world.entity.player.Inventory.getSelectionSize(); i++) {
+            ItemStack stack = player.getInventory().items.get(i);
+            if (stack.is(TONGS)) {
+                if (!held(stack).isEmpty()) {
+                    return i;
+                }
+                if (any < 0) {
+                    any = i;
+                }
+            }
+        }
+        return any;
+    }
+
+    /** A tenaz que o jogador tem no inventário (a que segura uma peça vem antes), ou vazio. Para a HUD e as dicas. */
+    public static ItemStack anyTongs(net.minecraft.world.entity.player.Player player) {
+        ItemStack any = ItemStack.EMPTY;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(TONGS)) {
+                if (!held(stack).isEmpty()) {
+                    return stack;
+                }
+                if (any.isEmpty()) {
+                    any = stack;
+                }
+            }
+        }
+        return any;
+    }
+
+    /**
+     * Tenaz automática: no modo oficina, com a mão vazia, a tenaz da hotbar vai para a mão quando o clique precisa
+     * dela. {@code use(tenaz)} decide se precisa (ela segura algo para pousar, ou o lugar tem peça quente). Devolve a
+     * tenaz já na mão (o slot escolhido muda e o cliente é avisado), ou vazio.
+     */
+    public static ItemStack autoTongs(ServerPlayer player, java.util.function.Predicate<ItemStack> use) {
+        if (!WorkshopSessions.isActive(player) || !player.getMainHandItem().isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        int slot = hotbarTongsSlot(player);
+        if (slot < 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack tongs = player.getInventory().items.get(slot);
+        if (!use.test(tongs)) {
+            return ItemStack.EMPTY;
+        }
+        player.getInventory().selected = slot;
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(slot));
+        return tongs;
+    }
+
+    /** A tenaz automática para pousar ou pegar: pousa se segura algo e o lugar está vazio; pega se o lugar tem peça quente. */
+    public static ItemStack autoTongsFor(ServerPlayer player, ItemStack slot) {
+        return autoTongs(player, tongs -> held(tongs).isEmpty() ? isHot(slot, player.level()) : slot.isEmpty());
     }
 
     public static void tongsSound(Level level, BlockPos pos) {

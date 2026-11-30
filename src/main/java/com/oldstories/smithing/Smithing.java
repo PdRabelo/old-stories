@@ -108,6 +108,13 @@ public final class Smithing {
         stack.set(DataComponents.ITEM_NAME, Component.translatable(key, SmithMaterial.nameOf(piece.material())));
     }
 
+    /** O degrau de meio de têmpera que a peça pede: o maior entre o da receita e o do metal (revisão O5b). */
+    public static int quenchTier(Workpiece piece) {
+        SmithMaterial material = SmithMaterial.get(piece.material());
+        SmithRecipe recipe = piece.recipe().map(SmithRecipe::get).orElse(null);
+        return Math.max(material == null ? 1 : material.work().quenchTier(), recipe == null ? 1 : recipe.quenchTier());
+    }
+
     /** As trincas que a tensão mostra (0 a 2): a partir de {@code crack_from} e na metade do caminho até 100. */
     public static int cracks(SmithMaterial material, float tension) {
         float from = material.work().crackFrom();

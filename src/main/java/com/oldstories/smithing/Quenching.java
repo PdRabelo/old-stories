@@ -17,7 +17,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Temperar (docs/OFICIOS_FERRARIA.md 8.4): a peça forjada, na cor da têmpera, entra no barril na tenaz. O jogador
  * segura o botão; o vapor e o chiado começam fortes e acalmam até o ponto certo, e calam depois dele. Soltar perto do
- * ponto é nota cheia. O meio dá o perfil; o óleo pega fogo com a peça quente demais; a salmoura racha a peça tensa.
+ * ponto é nota cheia. O meio é progressão (revisão O5b): a peça pede um degrau (água, depois óleo, depois salmoura)
+ * e aceita esse ou um acima. O óleo pega fogo com a peça quente demais; a salmoura racha a peça tensa.
  */
 public final class Quenching {
     private Quenching() {}
@@ -70,6 +71,13 @@ public final class Quenching {
         SmithMaterial material = work == null ? null : SmithMaterial.get(work.material());
         if (work == null || material == null || work.step() != Workpiece.Step.FORGED) {
             WorkshopActions.say(player, "oldstories.smithing.not_forged", ChatFormatting.GRAY);
+            return;
+        }
+        int tier = Smithing.quenchTier(work);
+        if (medium.tier() < tier) {
+            QuenchMedium need = QuenchMedium.lowestFor(tier);
+            player.displayClientMessage(Component.translatable("oldstories.smithing.quench_needs",
+                    need == null ? Component.literal("?") : need.displayName()).withStyle(ChatFormatting.GOLD), true);
             return;
         }
         float temp = Temperature.of(piece, player.level());

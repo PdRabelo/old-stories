@@ -21,8 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Desenha a peça (ou o cadinho) deitada no ninho do braseiro (docs/OFICIOS_FERRARIA.md 6.1): centro do bloco da
- * cabeça, em cima do carvão (y = 8 px; 7 sem carvão, ficha do braseiro), ao comprido da fileira. Peça quente sai com
+ * Desenha a peça (ou o cadinho) deitada no ninho do braseiro (docs/OFICIOS_FERRARIA.md 6.1): cada bloco da fileira
+ * tem o seu ninho (revisão O5b), no centro do bloco, em cima do carvão (y = 8 px; 7 sem carvão, ficha do braseiro), ao comprido da fileira. Peça quente sai com
  * luz cheia, para a brasa dela aparecer mesmo à noite. O brilho por cor da temperatura é da O5.
  */
 public class ForgeHearthRenderer implements BlockEntityRenderer<ForgeHearthBlockEntity> {

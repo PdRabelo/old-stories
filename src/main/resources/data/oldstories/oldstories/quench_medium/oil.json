@@ -1,5 +1,6 @@
 {
   "medium": "oil",
+  "tier": 2,
   "profile": "tenaz",
   "uses": 5,
   "target_ticks": 60,

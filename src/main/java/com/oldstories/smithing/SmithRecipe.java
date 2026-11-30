@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
  * (docs/OFICIOS_FERRARIA.md 8.2, 8.6 e 12).
  *
  * <pre>
- * {"family": "blade", "profession_level": 1, "known": true,
+ * {"family": "blade", "profession_level": 1, "known": true, "quench_tier": 1,
  *  "results": {"oldstories:iron": "oldstories:short_sword"},
  *  "materials": [{"ingredient": "minecraft:leather", "count": 1}, {"ingredient": "#minecraft:planks", "count": 1}],
  *  "milestones": [25, 55, 85],
@@ -31,6 +31,8 @@ import net.minecraft.resources.ResourceLocation;
  * <li>{@code family}: a família de forma da peça em obra (revisão O5b, seção 19): {@code blade} (lâmina),
  * {@code head} (cabeça de machado, martelo, maça), {@code plate} (placa de armadura). A família dá o nome e os modelos
  * da peça em obra; uma arma nova reaproveita a família, sem arte nova de peça.
+ * <li>{@code quench_tier}: o degrau do meio de têmpera que a receita pede (1 água, 2 óleo, 3 salmoura); vale o
+ * maior entre o da receita e o do metal.
  * <li>{@code results}: o que sai na bancada para cada metal (a receita só aceita os metais que lista).
  * {@code materials}: o que entra com a peça na bancada, sempre <b>material comum</b> (couro, madeira, lingote), nunca
  * peça própria de uma arma: {@code ingredient} é um id de item ou uma tag ({@code #...}); até {@link #MAX_MATERIALS}.
@@ -44,7 +46,7 @@ import net.minecraft.resources.ResourceLocation;
  * peça abaixo da janela. {@code xp}: XP de ferraria por etapa concluída.
  * </ul>
  */
-public record SmithRecipe(String family, int professionLevel, boolean known,
+public record SmithRecipe(String family, int professionLevel, boolean known, int quenchTier,
                           Map<ResourceLocation, ResourceLocation> results, List<Material> materials,
                           List<Integer> milestones, List<Pass> passes, Rhythm rhythm,
                           Windows windows, float dexWindow, Gains form, Tension tension, Map<String, Integer> xp) {
@@ -141,6 +143,7 @@ public record SmithRecipe(String family, int professionLevel, boolean known,
             Codec.STRING.optionalFieldOf("family", "blade").forGetter(SmithRecipe::family),
             Codec.intRange(1, 1000).optionalFieldOf("profession_level", 1).forGetter(SmithRecipe::professionLevel),
             Codec.BOOL.optionalFieldOf("known", true).forGetter(SmithRecipe::known),
+            Codec.intRange(1, 10).optionalFieldOf("quench_tier", 1).forGetter(SmithRecipe::quenchTier),
             Codec.unboundedMap(ResourceLocation.CODEC, ResourceLocation.CODEC).fieldOf("results")
                     .forGetter(SmithRecipe::results),
             Material.CODEC.listOf().optionalFieldOf("materials", List.of()).forGetter(SmithRecipe::materials),

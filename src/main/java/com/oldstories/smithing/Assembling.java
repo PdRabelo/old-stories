@@ -100,6 +100,16 @@ public final class Assembling {
                 || !(level.getBlockEntity(pos) instanceof AssemblyBenchBlockEntity bench)) {
             return InteractionResult.PASS;
         }
+        if (!level.isClientSide() && bench.get(AssemblyBenchBlockEntity.BLADE).isEmpty()) {
+            ServerPlayer sp = (ServerPlayer) player;                     // tenaz automática com a lâmina amolada
+            ItemStack auto = Workshop.autoTongs(sp, tongs -> isBlade(Workshop.held(tongs)));
+            if (!auto.isEmpty()) {
+                if (Workshop.claimAt(sp, pos) != null) {
+                    placeBlade(sp, bench, pos, auto, Workshop.held(auto));
+                }
+                return InteractionResult.CONSUME;
+            }
+        }
         int last = -1;
         for (int i = AssemblyBenchBlockEntity.SLOTS - 1; i >= 0 && last < 0; i--) {
             if (!bench.get(i).isEmpty()) {

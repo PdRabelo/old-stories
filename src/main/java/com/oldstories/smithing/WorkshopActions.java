@@ -33,6 +33,11 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>A <b>tenaz</b> é o único jeito de mexer em metal quente: com a tenaz vazia, clicar num lugar com peça pega a
  * peça; com a tenaz cheia, clicar num lugar vazio pousa. Sem tenaz, a peça fria vai e vem pela mão; a quente queima.
+ *
+ * <p><b>Tenaz automática</b> (revisão O5b): no modo oficina, o clique de mão vazia que precisa da tenaz (pegar peça
+ * quente, pousar o que ela segura, despejar, temperar, amolar, pôr a lâmina na bancada) põe a tenaz da hotbar na mão
+ * e age com ela ({@link Workshop#autoTongs}). Com o martelo na mão, clicar na bigorna vazia pousa o que a tenaz
+ * segura, para martelar em seguida.
  */
 public final class WorkshopActions {
     private WorkshopActions() {}
@@ -113,6 +118,14 @@ public final class WorkshopActions {
             return InteractionResult.PASS;
         }
         ForgeHearthBlockEntity nest = nestAt(level, pos, core);
+        ItemStack auto = Workshop.autoTongsFor(sp, nest.nest());
+        if (!auto.isEmpty()) {
+            if (Workshop.claim(sp, core)) {
+                withTongs(sp, auto, nest.nest(), nest::setNest, nest.getBlockPos(), "oldstories.workshop.nest_empty",
+                        "oldstories.workshop.nest_full");
+            }
+            return InteractionResult.CONSUME;
+        }
         if (nest.nest().isEmpty()) {
             WorkshopConfig.Coal c = WorkshopConfig.get().coal();
             sp.displayClientMessage(Component.translatable("oldstories.workshop.status", Math.round(core.heat()),
@@ -136,7 +149,11 @@ public final class WorkshopActions {
         boolean hammer = stack.is(block.setup().hammers()) && !anvil.piece().isEmpty();
         boolean tongs = stack.is(Workshop.TONGS);
         boolean place = stack.is(block.setup().workable()) && anvil.piece().isEmpty();
-        if (!hammer && !tongs && !place) {
+        int tongsSlot = Workshop.hotbarTongsSlot(player);
+        ItemStack hotbarTongs = tongsSlot < 0 ? ItemStack.EMPTY : player.getInventory().items.get(tongsSlot);
+        boolean hammerPlace = stack.is(block.setup().hammers()) && anvil.piece().isEmpty()
+                && !Workshop.held(hotbarTongs).isEmpty();                // tenaz automática: pousa para martelar
+        if (!hammer && !tongs && !place && !hammerPlace) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;     // o outro item age como sempre
         }
         if (level.isClientSide()) {
@@ -149,7 +166,11 @@ public final class WorkshopActions {
         if (SmithingSessions.busy(sp)) {
             return ItemInteractionResult.CONSUME;            // no meio de uma passada a peça não sai
         }
-        if (hammer) {
+        if (hammerPlace) {
+            anvil.setPiece(Workshop.held(hotbarTongs));
+            Workshop.hold(hotbarTongs, ItemStack.EMPTY);
+            Workshop.tongsSound(level, pos);
+        } else if (hammer) {
             if (!player.getCooldowns().isOnCooldown(stack.getItem())) {
                 player.getCooldowns().addCooldown(stack.getItem(), block.setup().strike().cooldown());
                 Forging.hammer(sp, block, anvil, pos, state);
@@ -167,17 +188,31 @@ public final class WorkshopActions {
         return ItemInteractionResult.CONSUME;
     }
 
-    /** Clique de mão vazia na bigorna: tira a peça, se fria. */
+    /** Clique de mão vazia na bigorna: a tenaz automática pega ou pousa; sem ela, tira a peça fria. */
     public static InteractionResult anvilHand(Level level, BlockPos pos, Player player) {
         if (player.isSpectator() || !player.getMainHandItem().isEmpty()
-                || !(level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil) || anvil.piece().isEmpty()) {
+                || !(level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
+            return anvil.piece().isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
         }
         ServerPlayer sp = (ServerPlayer) player;
-        if (!SmithingSessions.busy(sp) && Workshop.claimAt(sp, pos) != null) {
+        if (SmithingSessions.busy(sp)) {
+            return InteractionResult.CONSUME;
+        }
+        ItemStack auto = Workshop.autoTongsFor(sp, anvil.piece());
+        if (!auto.isEmpty()) {
+            if (Workshop.claimAt(sp, pos) != null) {
+                withTongs(sp, auto, anvil.piece(), anvil::setPiece, pos, "oldstories.workshop.anvil_empty",
+                        "oldstories.workshop.anvil_full");
+            }
+            return InteractionResult.CONSUME;
+        }
+        if (anvil.piece().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (Workshop.claimAt(sp, pos) != null) {
             takeByHand(sp, anvil.piece(), anvil::setPiece, pos);
         }
         return InteractionResult.CONSUME;
@@ -212,16 +247,35 @@ public final class WorkshopActions {
         return ItemInteractionResult.CONSUME;
     }
 
-    /** Mão vazia na lingoteira: o lingote frio vai para a mão; quente queima. */
+    /**
+     * Mão vazia na lingoteira: a tenaz automática despeja o cadinho derretido ou tira o lingote quente; sem ela, o
+     * lingote frio vai para a mão e o quente queima.
+     */
     public static InteractionResult moldHand(Level level, BlockPos pos, Player player) {
         if (player.isSpectator() || !player.getMainHandItem().isEmpty()
-                || !(level.getBlockEntity(pos) instanceof IngotMoldBlockEntity mold) || mold.isEmpty()) {
+                || !(level.getBlockEntity(pos) instanceof IngotMoldBlockEntity mold)) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
+            return mold.isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
         }
         ServerPlayer sp = (ServerPlayer) player;
+        ItemStack auto = Workshop.autoTongs(sp, tongs -> {
+            ItemStack held = Workshop.held(tongs);
+            if (held.isEmpty()) {
+                return !mold.isEmpty() && !mold.isLiquid()
+                        && mold.temperature() > WorkshopConfig.get().piece().hotAbove();
+            }
+            CrucibleContents contents = CrucibleContents.of(held);
+            return contents != null && contents.molten() && mold.isEmpty();
+        });
+        if (!auto.isEmpty()) {
+            moldItem(auto, level, pos, player);
+            return InteractionResult.CONSUME;
+        }
+        if (mold.isEmpty()) {
+            return InteractionResult.PASS;
+        }
         if (Workshop.claimAt(sp, pos) == null) {
             return InteractionResult.CONSUME;
         }
@@ -289,6 +343,38 @@ public final class WorkshopActions {
             level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.8F, 1F);
         }
         return ItemInteractionResult.CONSUME;
+    }
+
+    /**
+     * Mão vazia no barril: a tenaz automática mergulha a peça forjada; sem peça, o barril diz para que o meio dele
+     * serve (a têmpera é progressão: água, depois óleo, depois salmoura).
+     */
+    public static InteractionResult barrelHand(Level level, BlockPos pos, Player player) {
+        if (player.isSpectator() || !player.getMainHandItem().isEmpty()
+                || !(level.getBlockEntity(pos) instanceof QuenchBarrelBlockEntity barrel)) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        ServerPlayer sp = (ServerPlayer) player;
+        if (SmithingSessions.busy(sp)) {
+            return InteractionResult.CONSUME;
+        }
+        ItemStack auto = Workshop.autoTongs(sp, tongs -> {
+            Workpiece work = Workpiece.of(Workshop.held(tongs));
+            return work != null && work.step() == Workpiece.Step.FORGED;
+        });
+        if (!auto.isEmpty()) {
+            if (Workshop.claimAt(sp, pos) != null) {
+                Quenching.begin(sp, barrel, auto);
+            }
+            return InteractionResult.CONSUME;
+        }
+        QuenchBarrelBlock.Medium medium = barrel.medium();
+        say(sp, medium == QuenchBarrelBlock.Medium.EMPTY ? "oldstories.smithing.barrel_uses"
+                : "oldstories.quench_medium." + medium.getSerializedName() + ".use", ChatFormatting.GRAY);
+        return InteractionResult.CONSUME;
     }
 
     // --- comum

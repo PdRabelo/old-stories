@@ -21,8 +21,9 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * A HUD do modo oficina (docs/OFICIOS_FERRARIA.md 6.3 e 6.4), à direita da hotbar: o calor do braseiro numa barra
- * com as cores do fogo, o carvão, a peça no ninho e na tenaz (com a temperatura) e a tecla para sair. Os slots 1 a 5
- * da hotbar são as ferramentas; o que falta fica com um véu vermelho no slot.
+ * com as cores do fogo, o carvão, a peça no ninho e na tenaz (com a temperatura) e a tecla para sair. Os primeiros
+ * slots da hotbar são as ferramentas; o que falta fica com um véu vermelho no slot. Acima da hotbar, o <b>próximo
+ * passo</b> da peça (revisão O5b), que o servidor manda pronto; some durante os mini-jogos.
  */
 public final class WorkshopHud {
     private WorkshopHud() {}
@@ -86,11 +87,18 @@ public final class WorkshopHud {
 
         // a peça no ninho e na tenaz
         int lineY = coalY + 5;
-        ItemStack nest = mc.level != null && mc.level.getBlockEntity(s.core()) instanceof ForgeHearthBlockEntity core
-                ? core.nest() : ItemStack.EMPTY;
+        ItemStack nest = ItemStack.EMPTY;                       // cada bloco tem o seu ninho: o primeiro ocupado
+        if (mc.level != null && mc.level.getBlockEntity(s.core()) instanceof ForgeHearthBlockEntity core) {
+            for (net.minecraft.core.BlockPos p : core.row()) {
+                if (mc.level.getBlockEntity(p) instanceof ForgeHearthBlockEntity block && !block.nest().isEmpty()) {
+                    nest = block.nest();
+                    break;
+                }
+            }
+        }
         pieceLine(graphics, font, left, lineY, "hud.oldstories.workshop.nest", nest, s);
         ItemStack tongs = player.getMainHandItem().is(Workshop.TONGS) ? player.getMainHandItem()
-                : player.getInventory().items.get(0);
+                : Workshop.anyTongs(player);
         ItemStack held = tongs.is(Workshop.TONGS) ? Workshop.held(tongs) : ItemStack.EMPTY;
         pieceLine(graphics, font, left, lineY + 10, "hud.oldstories.workshop.tongs", held, s);
 
@@ -99,6 +107,14 @@ public final class WorkshopHud {
         Component hint = missingStation ? Component.translatable("hud.oldstories.workshop.incomplete")
                 : Component.translatable("hud.oldstories.workshop.leave", ClientKeys.WORKSHOP.getTranslatedKeyMessage());
         graphics.drawString(font, hint, left, lineY + 20, COLOR_DIM, false);
+
+        // o próximo passo, acima da hotbar (fora dos mini-jogos)
+        if (!s.hint().getString().isEmpty() && !com.oldstories.client.ClientSmithing.isActive()) {
+            int width = font.width(s.hint());
+            int y = bottom - 88;                                 // acima das mensagens da barra de ação
+            graphics.fill(center - width / 2 - 4, y - 3, center + width / 2 + 4, y + 11, COLOR_BACK);
+            graphics.drawCenteredString(font, s.hint(), center, y, COLOR_TITLE);
+        }
     }
 
     private static void markAt(GuiGraphics graphics, int left, int y, float heat) {

@@ -50,6 +50,29 @@ gasta com o uso e se conserta no ferreiro, e mostra tudo numa ficha própria ao 
 `cast_speed`, `mana_cost`... Cada chave diz como aparece na ficha e como entra na conta. Item novo combina as chaves
 que quiser; chave nova é JSON (e o Java que a lê, uma vez).
 
+### 3.4 Os atributos (rumo decidido em 2026-11-29; números em `attribute/*.json`)
+RPG de ação: o jogador **não tem esquiva passiva** (a esquiva é a de ação) e **o mob nunca erra por dado**: só a
+esquiva do jogador evita um golpe. Quem pode errar é o **golpe físico do jogador**, contra a evasão do mob, com o
+erro visível (o mob desvia ou apara, com animação e "Errou") e com teto.
+
+| Atributo | O que faz |
+|---|---|
+| **FOR** | Teto do dano físico (e um pouco do piso). Requisito de toda arma física. |
+| **DES** | Piso do dano físico (dano mais constante) e precisão contra a evasão do mob. **Velocidade de conjuração** (sai da AGI). Janelas dos mini-jogos de ofício. |
+| **AGI** | Atributo das classes físicas: stamina, velocidade de ataque e mobilidade. O que ela faz na esquiva de ação está em aberto (nunca janela de invulnerabilidade maior: ver abaixo). |
+| **SOR** | Chance de crítico físico. Coleta e drops. |
+| **VIT** | Vida, defesa base, menos tempo em controle e status físicos (lamaçal, atordoar, congelar) e **resistência a empurrão** (o paladino toma o golpe e fica; o mago voa). |
+| **INT** | Dano mágico e mana; resistência mágica base e resistência a efeitos mágicos (escuridão e afins, mobs do Vazio). |
+
+- **Dano físico em faixa:** cada golpe sorteia entre mínimo e máximo; o máximo vem da arma e da FOR, o mínimo é uma
+  fração do máximo que sobe com a DES (com teto).
+- **Crítico físico:** não erra, ignora a defesa física e não sorteia: é o **dano máximo + o bônus de crítico** (base
+  no JSON; arma, afixo e runa podem somar).
+- **Esquiva de ação, regra de segurança:** a janela de invulnerabilidade é **fixa para todos**. Atributo nenhum a
+  aumenta, senão quem empilha AGI e stamina nunca é acertado.
+- Em aberto: crítico na magia (proposta: não; o pico da magia vem dos combos elementais e das naturezas) e o papel da
+  AGI na esquiva (distância, custo, fadiga de esquivas seguidas).
+
 ### 3.3 Dos mobs
 A `defense` única de hoje (dano × 100 / (100 + defesa), `DamagePipeline`) vira **defesa** contra físico e
 **resistência** contra mágico. Um construto com defesa alta cai na magia; um espírito com resistência alta, no

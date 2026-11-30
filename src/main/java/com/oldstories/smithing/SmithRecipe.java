@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
  * (docs/OFICIOS_FERRARIA.md 8.2, 8.6 e 12).
  *
  * <pre>
- * {"name": "Espada curta", "profession_level": 1, "known": true,
+ * {"profession_level": 1, "known": true,
  *  "results": {"oldstories:iron": "oldstories:short_sword"},
  *  "parts": ["oldstories:sword_guard", "oldstories:sword_grip"],
  *  "milestones": [25, 55, 85],
@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
  * </pre>
  *
  * <ul>
+ * <li>O nome vem da chave de idioma {@code oldstories.smith_recipe.<id>} (nada de texto no JSON).
  * <li>{@code results}: o que sai na bancada para cada metal (a receita só aceita os metais que lista).
  * {@code parts}: o que entra com a lâmina na bancada (no piloto, guarda e cabo do ferreiro NPC).
  * <li>{@code milestones}: a forma em que o modelo da peça troca (alongada, lâmina bruta, lâmina).
@@ -39,7 +40,7 @@ import net.minecraft.resources.ResourceLocation;
  * peça abaixo da janela. {@code xp}: XP de ferraria por etapa concluída.
  * </ul>
  */
-public record SmithRecipe(String name, int professionLevel, boolean known, Map<ResourceLocation, ResourceLocation> results,
+public record SmithRecipe(int professionLevel, boolean known, Map<ResourceLocation, ResourceLocation> results,
                           List<ResourceLocation> parts, List<Integer> milestones, List<Pass> passes, Rhythm rhythm,
                           Windows windows, float dexWindow, Gains form, Tension tension, Map<String, Integer> xp) {
 
@@ -88,7 +89,6 @@ public record SmithRecipe(String name, int professionLevel, boolean known, Map<R
     }
 
     public static final Codec<SmithRecipe> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Codec.STRING.fieldOf("name").forGetter(SmithRecipe::name),
             Codec.intRange(1, 1000).optionalFieldOf("profession_level", 1).forGetter(SmithRecipe::professionLevel),
             Codec.BOOL.optionalFieldOf("known", true).forGetter(SmithRecipe::known),
             Codec.unboundedMap(ResourceLocation.CODEC, ResourceLocation.CODEC).fieldOf("results")
@@ -109,6 +109,11 @@ public record SmithRecipe(String name, int professionLevel, boolean known, Map<R
 
     public static SmithRecipe get(ResourceLocation id) {
         return RECIPES.get(id);
+    }
+
+    /** O nome da receita pela chave de idioma: {@code oldstories.smith_recipe.<caminho do id>}. */
+    public static net.minecraft.network.chat.Component nameOf(ResourceLocation id) {
+        return net.minecraft.network.chat.Component.translatable("oldstories.smith_recipe." + id.getPath());
     }
 
     /** A passada de número {@code index} (a partir de 0); depois da última, repete a última. */

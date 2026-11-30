@@ -126,7 +126,7 @@ public final class Quenching {
         if (recipe != null) {
             Smithing.xp(player, recipe.xpFor("quench"));
         }
-        player.displayClientMessage(Component.translatable("oldstories.smithing.quenched", medium.name(),
+        player.displayClientMessage(Component.translatable("oldstories.smithing.quenched", medium.displayName(),
                 Math.round(score * 100)).withStyle(score >= 0.75F ? ChatFormatting.GREEN : ChatFormatting.GOLD), true);
     }
 }

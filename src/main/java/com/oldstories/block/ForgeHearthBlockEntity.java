@@ -26,7 +26,6 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -37,14 +36,15 @@ import net.minecraft.world.phys.Vec3;
 /**
  * O núcleo da oficina (docs/OFICIOS_FERRARIA.md 6.1 e 6.3). Todo bloco de braseiro tem um, mas só o da <b>cabeça</b>
  * da fileira manda: o bloco sem vizinho do lado anti-horário da frente, que é a ponta {@code single}/{@code left},
- * onde a forja desenhou o ninho. Uma fileira emendada é um fogo só: um calor, um carvão, um ninho, um dono.
+ * Uma fileira emendada é um fogo só: um calor, um carvão, um dono. Cada bloco tem o <b>seu ninho</b> (revisão O5b:
+ * fileira de 3 = 3 cadinhos), e a cabeça esquenta o ninho de todos com o calor da fileira.
  *
  * <ul>
  * <li><b>Decorativo até alguém mexer.</b> Posto à mão ou pela mesa, o braseiro mostra o estado do blockstate (a
  * ferraria da vila fica acesa) e não roda nada. No primeiro uso o calor e o carvão nascem do estado que ele mostra,
  * e daí em diante é simulado: o calor cai sozinho, o carvão queima e a fileira inteira troca de estado junto.
- * <li><b>Cabeça que deixou de ser cabeça</b> (alguém emendou um braseiro na ponta): passa tudo para a nova cabeça.
- * Cabeça quebrada: o ninho cai no chão e a nova cabeça continua do estado que a fileira mostrava.
+ * <li><b>Cabeça que deixou de ser cabeça</b> (alguém emendou um braseiro na ponta): o fogo e o dono passam para a
+ * nova cabeça; o ninho fica no bloco. Bloco quebrado: o ninho dele cai no chão.
  * <li>O <b>usuário</b> (quem está no modo oficina aqui) não é salvo: a sessão é que o põe e tira.
  * </ul>
  */
@@ -168,8 +168,10 @@ public class ForgeHearthBlockEntity extends BlockEntity {
         this.userName = user == null ? "" : name;
     }
 
+    /** Põe o que está no ninho deste bloco (a fileira acorda: o fogo passa a ser simulado). */
     public void setNest(ItemStack stack) {
-        activate();
+        ForgeHearthBlockEntity head = level == null ? null : core(level, worldPosition);
+        (head == null ? this : head).activate();
         nest = stack;
         changed();
     }
@@ -269,10 +271,10 @@ public class ForgeHearthBlockEntity extends BlockEntity {
             server.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.1, at.z, 4, 0.2, 0.05, 0.2, 0.01);
             return PumpResult.NO_COAL;
         }
-        float push = Math.max(config.heat().shortPumpMin(), strength);
+        float push = config.heat().push(strength);            // afobado rende pouco: pelo quadrado da abertura
         heat = Math.min(100F, heat + config.heat().pump() * push);
         coal = Math.max(0F, coal - config.coal().perPump() * push);
-        int sparks = 2 + Math.round(push * heat / 12F);
+        int sparks = 1 + Math.round(push * heat / 10F);
         server.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.05, at.z, sparks, 0.18, 0.04, 0.18, 0.03);
         server.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.05, at.z, Math.max(1, sparks / 3), 0.15, 0.02,
                 0.15, 0.0);
@@ -331,7 +333,11 @@ public class ForgeHearthBlockEntity extends BlockEntity {
             }
         }
         if (time % 10 == 0) {
-            heatNest(server);
+            for (BlockPos p : row()) {
+                if (server.getBlockEntity(p) instanceof ForgeHearthBlockEntity block) {
+                    block.heatNest(server, heat);
+                }
+            }
             refreshRow();
         }
         if (time % 40 == 0) {
@@ -343,7 +349,7 @@ public class ForgeHearthBlockEntity extends BlockEntity {
      * A peça no ninho se aproxima do calor do braseiro, na velocidade do metal dela. O cadinho cheio derrete no calor
      * de fusão e solta a escória (8.1); a peça em obra dentro da janela de trabalho recoze (a tensão cai, 7).
      */
-    private void heatNest(ServerLevel server) {
+    private void heatNest(ServerLevel server, float heat) {
         SmithMaterial material = SmithMaterial.of(nest);
         if (material == null) {
             return;
@@ -400,9 +406,9 @@ public class ForgeHearthBlockEntity extends BlockEntity {
         }
     }
 
-    /** Deixou de ser cabeça: o fogo, o ninho e o dono vão para a cabeça de agora. */
+    /** Deixou de ser cabeça: o fogo e o dono vão para a cabeça de agora (o ninho fica neste bloco). */
     private void handOver() {
-        if (!simulated && nest.isEmpty() && owner == null) {
+        if (!simulated && owner == null) {
             return;
         }
         ForgeHearthBlockEntity head = core(level, worldPosition);
@@ -417,16 +423,7 @@ public class ForgeHearthBlockEntity extends BlockEntity {
         if (head.owner == null && owner != null) {
             head.setOwner(owner, ownerName);
         }
-        if (!nest.isEmpty()) {
-            if (head.nest.isEmpty()) {
-                head.nest = nest;
-            } else {
-                Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
-                        worldPosition.getZ() + 0.5, nest);
-            }
-        }
         simulated = false;
-        nest = ItemStack.EMPTY;
         owner = null;
         ownerName = "";
         head.changed();

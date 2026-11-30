@@ -59,9 +59,10 @@ public final class WorkshopActions {
         if (core == null) {
             return ItemInteractionResult.CONSUME;
         }
-        BlockPos at = core.getBlockPos();
+        ForgeHearthBlockEntity nest = nestAt(level, pos, core);   // cada bloco da fileira tem o seu ninho
+        BlockPos at = nest.getBlockPos();
         if (tongs) {
-            withTongs(sp, stack, core.nest(), core::setNest, at, "oldstories.workshop.nest_empty",
+            withTongs(sp, stack, nest.nest(), nest::setNest, at, "oldstories.workshop.nest_empty",
                     "oldstories.workshop.nest_full");
         } else if (fuel) {
             if (core.addCoal()) {
@@ -85,13 +86,13 @@ public final class WorkshopActions {
                 case ALREADY -> say(sp, "oldstories.workshop.already_lit", ChatFormatting.GRAY);
             }
         } else if (ore) {
-            Smelting.addOre(sp, core, stack);
+            Smelting.addOre(sp, nest, stack);
         } else if (scraper) {
-            Smelting.scrape(sp, core, stack);
+            Smelting.scrape(sp, nest, stack);
         } else if (Workshop.isHot(stack, level)) {
             Workshop.burn(sp);
-        } else if (core.nest().isEmpty()) {
-            core.setNest(stack.copyWithCount(1));
+        } else if (nest.nest().isEmpty()) {
+            nest.setNest(stack.copyWithCount(1));
             stack.consume(1, player);
             Workshop.tongsSound(level, at);
         } else {
@@ -113,14 +114,15 @@ public final class WorkshopActions {
         if (core == null) {
             return InteractionResult.PASS;
         }
-        if (core.nest().isEmpty()) {
+        ForgeHearthBlockEntity nest = nestAt(level, pos, core);
+        if (nest.nest().isEmpty()) {
             WorkshopConfig.Coal c = WorkshopConfig.get().coal();
             sp.displayClientMessage(Component.translatable("oldstories.workshop.status", Math.round(core.heat()),
                     String.format("%.1f", core.coal()), Math.round(c.max())).withStyle(ChatFormatting.GOLD), true);
             return InteractionResult.CONSUME;
         }
         if (Workshop.claim(sp, core)) {
-            takeByHand(sp, core.nest(), core::setNest, core.getBlockPos());
+            takeByHand(sp, nest.nest(), nest::setNest, nest.getBlockPos());
         }
         return InteractionResult.CONSUME;
     }
@@ -292,6 +294,11 @@ public final class WorkshopActions {
     }
 
     // --- comum
+
+    /** O bloco de braseiro clicado (o dono do ninho), ou a cabeça se não houver. */
+    private static ForgeHearthBlockEntity nestAt(Level level, BlockPos pos, ForgeHearthBlockEntity core) {
+        return level.getBlockEntity(pos) instanceof ForgeHearthBlockEntity block ? block : core;
+    }
 
     /** Tenaz cheia pousa no lugar vazio; tenaz vazia pega do lugar com peça. */
     private static void withTongs(ServerPlayer player, ItemStack tongs, ItemStack slot, Consumer<ItemStack> setSlot,

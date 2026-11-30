@@ -410,7 +410,7 @@
   "hud.oldstories.workshop.empty": "vazio",
   "hud.oldstories.workshop.incomplete": "Falta fole ou bigorna",
   "hud.oldstories.workshop.leave": "%s: sair",
-  "command.oldstories.workshop.none": "Nenhum braseiro a até 8 blocos.",
+  "command.oldstories.workshop.none": "Nenhum braseiro por perto.",
   "command.oldstories.workshop.info": "Oficina em %s (%s braseiros): calor %s, carvão %s, %s. Dono: %s. Em uso por: %s. Ligados: %s.",
   "command.oldstories.workshop.simulated": "simulada",
   "command.oldstories.workshop.decorative": "decorativa (ninguém mexeu ainda)",
@@ -466,7 +466,7 @@
   "oldstories.smithing.assembled": "Pronta: %s.",
   "hud.oldstories.smithing.quench": "Segure... solte quando o chiado acalmar.",
   "hud.oldstories.smithing.pass_hint": "Esquerdo: golpe plano · direito: de borda",
-  "hud.oldstories.smithing.sharpen_hint": "Segure e mantenha o ângulo na faixa (mouse)",
+  "hud.oldstories.smithing.sharpen_hint": "Mantenha o ângulo na faixa com o mouse",
   "hud.oldstories.smithing.judgment.0": "Perfeito!",
   "hud.oldstories.smithing.judgment.1": "Bom",
   "hud.oldstories.smithing.judgment.2": "Ruim",
@@ -543,5 +543,11 @@
   "item.oldstories.veil_staff_pulse.desc": "Madeira de raiz presa a um Cristal do Véu. Foco de quem estuda a magia arcana.",
   "item.oldstories.veiled_iron_ingot.desc": "Ferro ligado ao pó de drusa. Mais duro, mais difícil de trabalhar.",
   "item.oldstories.veiled_short_sword.desc": "Ferro ligado ao pó de drusa. O veio do Véu corre pelo meio da lâmina.",
-  "item.oldstories.workpiece.desc": "Metal no meio do trabalho. Quente, só na tenaz."
+  "item.oldstories.workpiece.desc": "Metal no meio do trabalho. Quente, só na tenaz.",
+  "oldstories.smith_material.iron": "ferro",
+  "oldstories.smith_material.veiled_iron": "ferro velado",
+  "oldstories.smith_recipe.short_sword": "Espada curta",
+  "oldstories.quench_medium.water": "água",
+  "oldstories.quench_medium.oil": "óleo",
+  "oldstories.quench_medium.brine": "salmoura"
 }

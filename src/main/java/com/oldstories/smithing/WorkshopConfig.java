@@ -14,8 +14,8 @@ import net.minecraft.resources.ResourceLocation;
  * {@code data/<namespace>/oldstories/forge_workshop/default.json}. Sem o arquivo, valem os padrões daqui.
  *
  * <pre>
- * {"profession": "oldstories:smithing", "link_radius": 4, "enter_radius": 3, "exit_radius": 6,
- *  "heat": {"ignite": 18, "pump": 7.0, "short_pump_min": 0.25, "decay_base": 0.15, "decay_per_heat": 0.012,
+ * {"profession": "oldstories:smithing", "link_radius": 8, "enter_radius": 3, "exit_radius": 10,
+ *  "heat": {"ignite": 18, "pump": 18.0, "pump_exponent": 2, "decay_base": 0.08, "decay_per_heat": 0.005,
  *           "decay_without_coal": 3.0, "ember_from": 1, "hot_from": 35, "white_from": 75},
  *  "coal": {"per_item": 4.0, "max": 16.0, "per_pump": 0.25, "per_minute_lit": 0.6, "low_below": 6.0},
  *  "piece": {"hot_above": 25, "burn_damage": 2.0}}
@@ -23,8 +23,8 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <p>Calor e temperatura vão de 0 a 100 na mesma escala: a peça no ninho se aproxima do calor do braseiro.
  * {@code ignite}: o calor de um fogo recém-aceso (abaixo de "vivo": só o fole leva além da brasa). {@code pump}: o
- * quanto sobe uma bombeada cheia; uma curta sobe proporcional ao quanto o fole estava aberto, mas nunca menos que
- * {@code short_pump_min} da cheia. O calor cai sozinho {@code decay_base + decay_per_heat × calor} por segundo, e
+ * quanto sobe uma bombeada cheia (3 a 4 levam do acender ao branco); uma curta sobe pelo quadrado do quanto o fole
+ * estava aberto ({@code pump_exponent}), então bombear afobado rende pouco (revisão O5b, seção 19). O calor cai sozinho {@code decay_base + decay_per_heat × calor} por segundo, e
  * {@code decay_without_coal} vezes isso sem carvão. Os limiares {@code *_from} escolhem o estado do fogo.
  */
 public record WorkshopConfig(ResourceLocation profession, int linkRadius, int enterRadius, int exitRadius,
@@ -114,14 +114,14 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
         }
     }
 
-    public record Heat(float ignite, float pump, float shortPumpMin, float decayBase, float decayPerHeat,
+    public record Heat(float ignite, float pump, float pumpExponent, float decayBase, float decayPerHeat,
                        float decayWithoutCoal, float emberFrom, float hotFrom, float whiteFrom) {
-        static final Heat DEFAULT = new Heat(18F, 7F, 0.25F, 0.15F, 0.012F, 3F, 1F, 35F, 75F);
+        static final Heat DEFAULT = new Heat(18F, 18F, 2F, 0.08F, 0.005F, 3F, 1F, 35F, 75F);
         static final Codec<Heat> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0F, 100F).optionalFieldOf("ignite", DEFAULT.ignite).forGetter(Heat::ignite),
                 Codec.floatRange(0F, 100F).optionalFieldOf("pump", DEFAULT.pump).forGetter(Heat::pump),
-                Codec.floatRange(0F, 1F).optionalFieldOf("short_pump_min", DEFAULT.shortPumpMin)
-                        .forGetter(Heat::shortPumpMin),
+                Codec.floatRange(1F, 4F).optionalFieldOf("pump_exponent", DEFAULT.pumpExponent)
+                        .forGetter(Heat::pumpExponent),
                 Codec.floatRange(0F, 100F).optionalFieldOf("decay_base", DEFAULT.decayBase).forGetter(Heat::decayBase),
                 Codec.floatRange(0F, 1F).optionalFieldOf("decay_per_heat", DEFAULT.decayPerHeat)
                         .forGetter(Heat::decayPerHeat),
@@ -131,6 +131,11 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
                 Codec.floatRange(0F, 100F).optionalFieldOf("hot_from", DEFAULT.hotFrom).forGetter(Heat::hotFrom),
                 Codec.floatRange(0F, 100F).optionalFieldOf("white_from", DEFAULT.whiteFrom).forGetter(Heat::whiteFrom)
         ).apply(i, Heat::new));
+
+        /** O quanto sobe uma bombeada com o fole aberto {@code openness} (0 a 1): {@code pump × openness^expoente}. */
+        public float push(float openness) {
+            return (float) Math.pow(Math.max(0F, Math.min(1F, openness)), pumpExponent);
+        }
     }
 
     /** Carvão em unidades: cada item de carvão vale {@code per_item}; o braseiro guarda até {@code max}. */
@@ -158,14 +163,14 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
 
     private static final ResourceLocation SMITHING = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "smithing");
 
-    public static final WorkshopConfig DEFAULT = new WorkshopConfig(SMITHING, 4, 3, 6, Heat.DEFAULT, Coal.DEFAULT,
+    public static final WorkshopConfig DEFAULT = new WorkshopConfig(SMITHING, 8, 3, 10, Heat.DEFAULT, Coal.DEFAULT,
             Piece.DEFAULT, Smithing.DEFAULT);
 
     public static final Codec<WorkshopConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.optionalFieldOf("profession", SMITHING).forGetter(WorkshopConfig::profession),
-            Codec.intRange(1, 8).optionalFieldOf("link_radius", 4).forGetter(WorkshopConfig::linkRadius),
-            Codec.intRange(1, 8).optionalFieldOf("enter_radius", 3).forGetter(WorkshopConfig::enterRadius),
-            Codec.intRange(2, 16).optionalFieldOf("exit_radius", 6).forGetter(WorkshopConfig::exitRadius),
+            Codec.intRange(1, 16).optionalFieldOf("link_radius", 8).forGetter(WorkshopConfig::linkRadius),
+            Codec.intRange(1, 16).optionalFieldOf("enter_radius", 3).forGetter(WorkshopConfig::enterRadius),
+            Codec.intRange(2, 32).optionalFieldOf("exit_radius", 10).forGetter(WorkshopConfig::exitRadius),
             Heat.CODEC.optionalFieldOf("heat", Heat.DEFAULT).forGetter(WorkshopConfig::heat),
             Coal.CODEC.optionalFieldOf("coal", Coal.DEFAULT).forGetter(WorkshopConfig::coal),
             Piece.CODEC.optionalFieldOf("piece", Piece.DEFAULT).forGetter(WorkshopConfig::piece),

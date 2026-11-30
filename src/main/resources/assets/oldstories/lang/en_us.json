@@ -410,7 +410,7 @@
   "hud.oldstories.workshop.empty": "empty",
   "hud.oldstories.workshop.incomplete": "Bellows or anvil missing",
   "hud.oldstories.workshop.leave": "%s: leave",
-  "command.oldstories.workshop.none": "No hearth within 8 blocks.",
+  "command.oldstories.workshop.none": "No hearth nearby.",
   "command.oldstories.workshop.info": "Workshop at %s (%s hearths): heat %s, coal %s, %s. Owner: %s. In use by: %s. Linked: %s.",
   "command.oldstories.workshop.simulated": "simulated",
   "command.oldstories.workshop.decorative": "decorative (untouched)",
@@ -466,7 +466,7 @@
   "oldstories.smithing.assembled": "Done: %s.",
   "hud.oldstories.smithing.quench": "Hold... release when the hiss settles.",
   "hud.oldstories.smithing.pass_hint": "Left: flat blow · right: edge blow",
-  "hud.oldstories.smithing.sharpen_hint": "Hold and keep the angle in the band (mouse)",
+  "hud.oldstories.smithing.sharpen_hint": "Keep the angle in the band with the mouse",
   "hud.oldstories.smithing.judgment.0": "Perfect!",
   "hud.oldstories.smithing.judgment.1": "Good",
   "hud.oldstories.smithing.judgment.2": "Poor",
@@ -543,5 +543,11 @@
   "item.oldstories.veil_staff_pulse.desc": "Root wood bound to a Veil Crystal. A focus for students of arcane magic.",
   "item.oldstories.veiled_iron_ingot.desc": "Iron alloyed with druse dust. Harder, and harder to work.",
   "item.oldstories.veiled_short_sword.desc": "Iron alloyed with druse dust. A Veil vein runs down the blade.",
-  "item.oldstories.workpiece.desc": "Metal halfway through the work. When hot, tongs only."
+  "item.oldstories.workpiece.desc": "Metal halfway through the work. When hot, tongs only.",
+  "oldstories.smith_material.iron": "iron",
+  "oldstories.smith_material.veiled_iron": "veiled iron",
+  "oldstories.smith_recipe.short_sword": "Short sword",
+  "oldstories.quench_medium.water": "water",
+  "oldstories.quench_medium.oil": "oil",
+  "oldstories.quench_medium.brine": "brine"
 }

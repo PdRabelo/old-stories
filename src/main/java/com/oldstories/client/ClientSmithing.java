@@ -39,8 +39,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * vai como "errou".
  * <li><b>Mergulho</b> (barril): o jogador segura o botão de usar; ao soltar, o cliente avisa. A dica é o chiado e o
  * vapor, que o servidor manda; não há barra.
- * <li><b>Amolação</b> (rebolo): a câmera trava na roda; o mouse na vertical move o marcador de ângulo, que deriva
- * sozinho, e o tempo dentro da faixa vira a nota.
+ * <li><b>Amolação</b> (rebolo): começa no clique e dura o tempo da amolação (barra de tempo embaixo), sem precisar
+ * segurar; a câmera trava na roda, o mouse na vertical move o marcador de ângulo, que deriva sozinho, e o tempo dentro
+ * da faixa vira a nota.
  * </ul>
  */
 public final class ClientSmithing {
@@ -188,7 +189,7 @@ public final class ClientSmithing {
                 if (Math.abs(marker) <= sharpen.band()) {
                     insideTicks++;
                 }
-                if (sharpenTicks >= sharpen.ticks() || !mc.options.keyUse.isDown()) {
+                if (sharpenTicks >= sharpen.ticks()) {             // corre o tempo todo: soltar não encerra
                     sent = true;
                     PacketDistributor.sendToServer(new SharpenResultPayload(insideTicks / (float) Math.max(1,
                             sharpenTicks)));
@@ -338,7 +339,11 @@ public final class ClientSmithing {
         graphics.fill(left - 3, y - 1, left + width + 3, y + 1, in ? 0xFFFFF1B0 : 0xFFE05050);
         int pct = Math.round(100F * insideTicks / Math.max(1, sharpenTicks));
         graphics.drawString(font, pct + "%", left + width + 5, cy - 4, COLOR_TEXT, true);
+        int barWidth = 80, barY = top + height + 8;                  // o tempo da amolação
+        float done = Math.min(1F, sharpenTicks / (float) Math.max(1, sharpen.ticks()));
+        graphics.fill(cx - barWidth / 2 - 1, barY - 1, cx + barWidth / 2 + 1, barY + 4, 0xFF000000);
+        graphics.fill(cx - barWidth / 2, barY, cx - barWidth / 2 + Math.round(barWidth * done), barY + 3, 0xFFE8D5A3);
         graphics.drawCenteredString(font, Component.translatable("hud.oldstories.smithing.sharpen_hint"), cx,
-                top + height + 8, 0xFFAAAAAA);
+                barY + 8, 0xFFAAAAAA);
     }
 }

@@ -101,10 +101,8 @@ public final class Smithing {
 
     /** O nome da peça conforme a etapa: "Peça de ferro em obra", "Lâmina de ferro forjada" etc. */
     public static void name(ItemStack stack, Workpiece piece) {
-        SmithMaterial material = SmithMaterial.get(piece.material());
-        String metal = material == null ? "?" : material.name();
         stack.set(DataComponents.ITEM_NAME, Component.translatable("item.oldstories.workpiece." + piece.step()
-                .getSerializedName(), metal));
+                .getSerializedName(), SmithMaterial.nameOf(piece.material())));
     }
 
     /** As trincas que a tensão mostra (0 a 2): a partir de {@code crack_from} e na metade do caminho até 100. */

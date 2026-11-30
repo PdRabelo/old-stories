@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * (docs/OFICIOS_FERRARIA.md seções 5, 7, 8 e 15). Temperaturas na escala 0 a 100 do calor do braseiro.
  *
  * <pre>
- * {"name": "Ferro", "items": ["oldstories:workpiece", "minecraft:iron_ingot"],
+ * {"items": ["oldstories:workpiece", "minecraft:iron_ingot"],
  *  "ores": ["minecraft:raw_iron", "oldstories:metal_scrap"], "ingot": "minecraft:iron_ingot",
  *  "scrap": "oldstories:metal_scrap", "mold_metal": "iron",
  *  "heat_per_second": 0.18, "cool_per_second": 0.035,
@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
  * </pre>
  *
  * <ul>
+ * <li>O nome vem da chave de idioma {@code oldstories.smith_material.<id>} (nada de texto no JSON).
  * <li>{@code items}: o que é feito deste metal e esquenta no ninho (a peça em obra ainda sem dono conta como o
  * primeiro metal que a lista). {@code ores}: o que entra no cadinho (o minério e a sucata). {@code ingot}: o lingote
  * que sai da lingoteira. {@code scrap}: o que sobra quando a peça racha. {@code mold_metal}: o estado {@code metal}
@@ -43,7 +44,7 @@ import net.minecraft.world.item.ItemStack;
  * {@code crack_from}; em 100 a peça racha e vira sucata com {@code scrap_purity_loss} a menos de pureza.
  * </ul>
  */
-public record SmithMaterial(String name, List<ResourceLocation> items, List<ResourceLocation> ores,
+public record SmithMaterial(List<ResourceLocation> items, List<ResourceLocation> ores,
                             Optional<ResourceLocation> ingot, Optional<ResourceLocation> scrap, String moldMetal,
                             float heatPerSecond, float coolPerSecond, Smelt smelt, Work work) {
 
@@ -102,7 +103,6 @@ public record SmithMaterial(String name, List<ResourceLocation> items, List<Reso
     }
 
     public static final Codec<SmithMaterial> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Codec.STRING.fieldOf("name").forGetter(SmithMaterial::name),
             ResourceLocation.CODEC.listOf().optionalFieldOf("items", List.of()).forGetter(SmithMaterial::items),
             ResourceLocation.CODEC.listOf().optionalFieldOf("ores", List.of()).forGetter(SmithMaterial::ores),
             ResourceLocation.CODEC.optionalFieldOf("ingot").forGetter(SmithMaterial::ingot),
@@ -181,6 +181,11 @@ public record SmithMaterial(String name, List<ResourceLocation> items, List<Reso
             }
         }
         return null;
+    }
+
+    /** O nome do metal pela chave de idioma: {@code oldstories.smith_material.<caminho do id>}. */
+    public static net.minecraft.network.chat.Component nameOf(ResourceLocation id) {
+        return net.minecraft.network.chat.Component.translatable("oldstories.smith_material." + id.getPath());
     }
 
     public static Item item(ResourceLocation id) {

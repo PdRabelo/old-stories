@@ -109,7 +109,7 @@ public final class Forging {
             piece = Smithing.toWorkpiece(piece, ingotMetal.id(), recipe.getKey(), player);
             anvil.setPiece(piece);
             player.displayClientMessage(Component.translatable("oldstories.smithing.recipe_chosen",
-                    recipe.getValue().name()).withStyle(ChatFormatting.GOLD), false);
+                    SmithRecipe.nameOf(recipe.getKey())).withStyle(ChatFormatting.GOLD), false);
         }
         Workpiece work = Workpiece.of(piece);
         if (work == null || work.recipe().isEmpty()) {

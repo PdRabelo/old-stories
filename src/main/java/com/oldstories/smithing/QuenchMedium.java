@@ -10,13 +10,14 @@ import com.oldstories.data.DataDefinitions;
  * (docs/OFICIOS_FERRARIA.md 8.4).
  *
  * <pre>
- * {"medium": "oil", "name": "Óleo", "profile": "tenaz", "uses": 5,
+ * {"medium": "oil", "profile": "tenaz", "uses": 5,
  *  "target_ticks": 60, "window_ticks": 8, "max_dev_ticks": 40, "dex_window": 0.03,
  *  "fire_above": 65, "fire_seconds": 5, "fire_penalty": 0.5, "fire_damage": 2.0,
  *  "crack_tension": 0, "crack_chance": 0}
  * </pre>
  *
  * <ul>
+ * <li>O nome vem da chave de idioma {@code oldstories.quench_medium.<medium>}.
  * <li>{@code medium}: o estado do barril ({@code water}, {@code oil}, {@code brine}). {@code profile}: o perfil que a
  * peça ganha (duro, tenaz, afiado), que a O6 lê. {@code uses}: quantas têmperas cada enchimento aguenta.
  * <li>O jogador segura o botão e solta: soltar a {@code window_ticks} do {@code target_ticks} é nota cheia, e a nota cai
@@ -26,13 +27,12 @@ import com.oldstories.data.DataDefinitions;
  * {@code crack_tension}, a peça racha com chance {@code crack_chance}.
  * </ul>
  */
-public record QuenchMedium(String medium, String name, String profile, int uses, int targetTicks, int windowTicks,
+public record QuenchMedium(String medium, String profile, int uses, int targetTicks, int windowTicks,
                            int maxDevTicks, float dexWindow, float fireAbove, int fireSeconds, float firePenalty,
                            float fireDamage, float crackTension, float crackChance) {
 
     public static final Codec<QuenchMedium> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("medium").forGetter(QuenchMedium::medium),
-            Codec.STRING.optionalFieldOf("name", "").forGetter(QuenchMedium::name),
             Codec.STRING.optionalFieldOf("profile", "").forGetter(QuenchMedium::profile),
             Codec.intRange(1, 1000).optionalFieldOf("uses", 5).forGetter(QuenchMedium::uses),
             Codec.intRange(1, 1000).optionalFieldOf("target_ticks", 40).forGetter(QuenchMedium::targetTicks),
@@ -49,6 +49,11 @@ public record QuenchMedium(String medium, String name, String profile, int uses,
 
     public static final DataDefinitions<QuenchMedium> MEDIA =
             new DataDefinitions<>("oldstories/quench_medium", CODEC, "meio de têmpera");
+
+    /** O nome do meio pela chave de idioma. */
+    public net.minecraft.network.chat.Component displayName() {
+        return net.minecraft.network.chat.Component.translatable("oldstories.quench_medium." + medium);
+    }
 
     /** O meio do estado do barril, ou null (vazio, ou sem JSON). */
     public static QuenchMedium of(QuenchBarrelBlock.Medium state) {

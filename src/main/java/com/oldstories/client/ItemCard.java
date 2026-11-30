@@ -65,6 +65,11 @@ public final class ItemCard {
         if (def != null) {
             card.add(Component.translatable("oldstories.card.kind", type(def), Component.translatable(
                     "oldstories.card.quality." + state.quality()), def.tier()).withStyle(ChatFormatting.DARK_GRAY));
+            if (state.statBonus() != 1F || state.durabilityBonus() != 1F) {   // o que a qualidade soma (O6)
+                card.add(Component.translatable("oldstories.card.quality_bonus",
+                        Math.round((state.statBonus() - 1F) * 100), Math.round((state.durabilityBonus() - 1F) * 100))
+                        .withStyle(qualityColor(state.quality())));
+            }
             card.add(Component.empty());
             def.stats().keySet().stream()
                     .sorted((a, b) -> Integer.compare(rank(a), rank(b)) != 0 ? Integer.compare(rank(a), rank(b))

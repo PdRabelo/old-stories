@@ -250,9 +250,12 @@ public final class Workshop {
         return tongs;
     }
 
-    /** A tenaz automática para pousar ou pegar: pousa se segura algo e o lugar está vazio; pega se o lugar tem peça quente. */
+    /**
+     * A tenaz automática para pousar: se ela segura algo e o lugar está vazio. <b>Pegar</b> peça quente continua
+     * pedindo a tenaz na mão: a mão vazia queima (pedido do usuário depois do teste da O5b).
+     */
     public static ItemStack autoTongsFor(ServerPlayer player, ItemStack slot) {
-        return autoTongs(player, tongs -> held(tongs).isEmpty() ? isHot(slot, player.level()) : slot.isEmpty());
+        return autoTongs(player, tongs -> !held(tongs).isEmpty() && slot.isEmpty());
     }
 
     public static void tongsSound(Level level, BlockPos pos) {

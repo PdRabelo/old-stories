@@ -34,9 +34,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>A <b>tenaz</b> é o único jeito de mexer em metal quente: com a tenaz vazia, clicar num lugar com peça pega a
  * peça; com a tenaz cheia, clicar num lugar vazio pousa. Sem tenaz, a peça fria vai e vem pela mão; a quente queima.
  *
- * <p><b>Tenaz automática</b> (revisão O5b): no modo oficina, o clique de mão vazia que precisa da tenaz (pegar peça
- * quente, pousar o que ela segura, despejar, temperar, amolar, pôr a lâmina na bancada) põe a tenaz da hotbar na mão
- * e age com ela ({@link Workshop#autoTongs}). Com o martelo na mão, clicar na bigorna vazia pousa o que a tenaz
+ * <p><b>Tenaz automática</b> (revisão O5b): no modo oficina, o clique de mão vazia que usa o que a tenaz já segura
+ * (pousar, despejar, temperar, amolar, pôr a lâmina na bancada) põe a tenaz da hotbar na mão e age com ela
+ * ({@link Workshop#autoTongs}). Pegar peça quente é com a tenaz na mão: a mão vazia queima. Com o martelo na mão, clicar na bigorna vazia pousa o que a tenaz
  * segura, para martelar em seguida.
  */
 public final class WorkshopActions {
@@ -248,8 +248,8 @@ public final class WorkshopActions {
     }
 
     /**
-     * Mão vazia na lingoteira: a tenaz automática despeja o cadinho derretido ou tira o lingote quente; sem ela, o
-     * lingote frio vai para a mão e o quente queima.
+     * Mão vazia na lingoteira: a tenaz automática despeja o cadinho derretido; sem ela, o lingote frio vai para a mão
+     * e o quente queima.
      */
     public static InteractionResult moldHand(Level level, BlockPos pos, Player player) {
         if (player.isSpectator() || !player.getMainHandItem().isEmpty()
@@ -260,13 +260,8 @@ public final class WorkshopActions {
             return mold.isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
         }
         ServerPlayer sp = (ServerPlayer) player;
-        ItemStack auto = Workshop.autoTongs(sp, tongs -> {
-            ItemStack held = Workshop.held(tongs);
-            if (held.isEmpty()) {
-                return !mold.isEmpty() && !mold.isLiquid()
-                        && mold.temperature() > WorkshopConfig.get().piece().hotAbove();
-            }
-            CrucibleContents contents = CrucibleContents.of(held);
+        ItemStack auto = Workshop.autoTongs(sp, tongs -> {        // só despejar: tirar o lingote quente é na tenaz
+            CrucibleContents contents = CrucibleContents.of(Workshop.held(tongs));
             return contents != null && contents.molten() && mold.isEmpty();
         });
         if (!auto.isEmpty()) {

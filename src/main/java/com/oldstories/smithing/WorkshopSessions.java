@@ -327,11 +327,27 @@ public final class WorkshopSessions {
         enter(player, core);
     }
 
-    /** Clique direito no ar com a tenaz cheia: solta a peça no inventário, se já esfriou. */
+    /**
+     * Clique direito fora da oficina com a tenaz (no ar, ou num bloco que não é da oficina):
+     * <ul>
+     * <li>cheia e a peça fria: solta no inventário;
+     * <li>cheia e quente, <b>agachado</b>: pousa no chão à frente, onde ela esfria sozinha (o cadinho não prende mais a
+     * tenaz); quente, ninguém a pega pela mão ({@link #onPickup});
+     * <li>vazia: pega a peça quente do chão para onde o jogador olha.
+     * </ul>
+     */
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         ItemStack stack = event.getItemStack();
-        if (!stack.is(Workshop.TONGS) || Workshop.held(stack).isEmpty()) {
+        if (!stack.is(Workshop.TONGS)) {
+            return;
+        }
+        ItemStack piece = Workshop.held(stack);
+        if (piece.isEmpty()) {
+            if (event.getEntity() instanceof ServerPlayer player && pickFromGround(player, stack)) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            }
             return;
         }
         event.setCanceled(true);
@@ -339,14 +355,73 @@ public final class WorkshopSessions {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        ItemStack piece = Workshop.held(stack);
         if (Workshop.isHot(piece, player.level())) {
-            WorkshopActions.say(player, "oldstories.workshop.still_hot", ChatFormatting.GOLD);
+            if (player.isShiftKeyDown()) {
+                putOnGround(player, stack, piece);
+            } else {
+                WorkshopActions.say(player, "oldstories.workshop.still_hot", ChatFormatting.GOLD);
+            }
             return;
         }
         Temperature.settle(piece, player.level());
         Workshop.hold(stack, ItemStack.EMPTY);
         player.getInventory().placeItemBackInInventory(piece);
+    }
+
+    /** A peça quente vai ao chão, parada, um passo à frente; não some com o tempo enquanto esfria. */
+    private static void putOnGround(ServerPlayer player, ItemStack tongs, ItemStack piece) {
+        net.minecraft.world.phys.Vec3 look = player.getLookAngle().multiply(1, 0, 1);
+        look = look.lengthSqr() < 1.0E-4 ? net.minecraft.world.phys.Vec3.ZERO : look.normalize();
+        net.minecraft.world.phys.Vec3 at = player.position().add(look.scale(1.1)).add(0, 0.3, 0);
+        net.minecraft.world.entity.item.ItemEntity entity = new net.minecraft.world.entity.item.ItemEntity(
+                player.level(), at.x, at.y, at.z, piece, 0, 0, 0);
+        entity.setUnlimitedLifetime();
+        entity.setPickUpDelay(20);
+        player.level().addFreshEntity(entity);
+        Workshop.hold(tongs, ItemStack.EMPTY);
+        Workshop.tongsSound(player.level(), player.blockPosition());
+        WorkshopActions.say(player, "oldstories.workshop.on_ground", ChatFormatting.GRAY);
+    }
+
+    /** Tenaz vazia: pega a peça de ferraria do chão mais perto da mira, a até 4 blocos. */
+    private static boolean pickFromGround(ServerPlayer player, ItemStack tongs) {
+        net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+        net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+        net.minecraft.world.entity.item.ItemEntity best = null;
+        double bestDot = 0.93;                               // dentro de uns 20° da mira
+        for (net.minecraft.world.entity.item.ItemEntity e : player.level().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(4.0))) {
+            ItemStack item = e.getItem();
+            if (!item.is(Workshop.NESTABLE) && SmithMaterial.of(item) == null) {
+                continue;
+            }
+            net.minecraft.world.phys.Vec3 to = e.position().add(0, 0.15, 0).subtract(eye);
+            double dot = to.normalize().dot(look);
+            if (to.length() <= 4.5 && dot > bestDot) {
+                bestDot = dot;
+                best = e;
+            }
+        }
+        if (best == null) {
+            return false;
+        }
+        ItemStack item = best.getItem();
+        Workshop.hold(tongs, item.copyWithCount(1));
+        if (item.getCount() > 1) {
+            best.setItem(item.copyWithCount(item.getCount() - 1));
+        } else {
+            best.discard();
+        }
+        Workshop.tongsSound(player.level(), best.blockPosition());
+        return true;
+    }
+
+    /** Peça quente no chão: ninguém pega pela mão (passando por cima); com a tenaz, sim. */
+    @SubscribeEvent
+    public static void onPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event) {
+        if (Workshop.isHot(event.getItemEntity().getItem(), event.getItemEntity().level())) {
+            event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
+        }
     }
 
     @SubscribeEvent

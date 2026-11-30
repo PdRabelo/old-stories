@@ -5,10 +5,10 @@
   "exit_radius": 10,
   "heat": {
     "ignite": 18,
-    "pump": 18.0,
+    "pump": 16.0,
     "pump_exponent": 2,
-    "decay_base": 0.08,
-    "decay_per_heat": 0.005,
+    "decay_base": 0.12,
+    "decay_per_heat": 0.009,
     "decay_without_coal": 3.0,
     "ember_from": 1,
     "hot_from": 35,
@@ -17,8 +17,8 @@
   "coal": {
     "per_item": 4.0,
     "max": 16.0,
-    "per_pump": 0.25,
-    "per_minute_lit": 0.6,
+    "per_pump": 0.5,
+    "per_minute_lit": 2.0,
     "low_below": 6.0
   },
   "piece": {

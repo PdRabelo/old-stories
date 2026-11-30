@@ -15,9 +15,9 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <pre>
  * {"profession": "oldstories:smithing", "link_radius": 8, "enter_radius": 3, "exit_radius": 10,
- *  "heat": {"ignite": 18, "pump": 18.0, "pump_exponent": 2, "decay_base": 0.08, "decay_per_heat": 0.005,
+ *  "heat": {"ignite": 18, "pump": 16.0, "pump_exponent": 2, "decay_base": 0.12, "decay_per_heat": 0.009,
  *           "decay_without_coal": 3.0, "ember_from": 1, "hot_from": 35, "white_from": 75},
- *  "coal": {"per_item": 4.0, "max": 16.0, "per_pump": 0.25, "per_minute_lit": 0.6, "low_below": 6.0},
+ *  "coal": {"per_item": 4.0, "max": 16.0, "per_pump": 0.5, "per_minute_lit": 2.0, "low_below": 6.0},
  *  "piece": {"hot_above": 25, "burn_damage": 2.0}}
  * </pre>
  *
@@ -167,7 +167,7 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
 
     public record Heat(float ignite, float pump, float pumpExponent, float decayBase, float decayPerHeat,
                        float decayWithoutCoal, float emberFrom, float hotFrom, float whiteFrom) {
-        static final Heat DEFAULT = new Heat(18F, 18F, 2F, 0.08F, 0.005F, 3F, 1F, 35F, 75F);
+        static final Heat DEFAULT = new Heat(18F, 16F, 2F, 0.12F, 0.009F, 3F, 1F, 35F, 75F);
         static final Codec<Heat> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0F, 100F).optionalFieldOf("ignite", DEFAULT.ignite).forGetter(Heat::ignite),
                 Codec.floatRange(0F, 100F).optionalFieldOf("pump", DEFAULT.pump).forGetter(Heat::pump),
@@ -191,7 +191,7 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
 
     /** Carvão em unidades: cada item de carvão vale {@code per_item}; o braseiro guarda até {@code max}. */
     public record Coal(float perItem, float max, float perPump, float perMinuteLit, float lowBelow) {
-        static final Coal DEFAULT = new Coal(4F, 16F, 0.25F, 0.6F, 6F);
+        static final Coal DEFAULT = new Coal(4F, 16F, 0.5F, 2F, 6F);
         static final Codec<Coal> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0.1F, 1000F).optionalFieldOf("per_item", DEFAULT.perItem).forGetter(Coal::perItem),
                 Codec.floatRange(1F, 1000F).optionalFieldOf("max", DEFAULT.max).forGetter(Coal::max),

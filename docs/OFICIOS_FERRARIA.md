@@ -475,6 +475,10 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
 
 ## 17. Em aberto
 
+- **Piso e teto por arma** (ideia do usuário, 2026-11-29, não decidida): em vez dos degraus multiplicarem tudo igual,
+  cada `equipment/<item>.json` forjável teria um piso e um teto de cada número, e a nota da técnica poria a peça
+  entre os dois; os degraus de qualidade virariam só o nome da faixa.
+
 - **Martelo e tenaz de nível alto:** tier na ferramenta (tag, como a picareta de coleta) e o material exigindo o
   tier; arte nova por tier a partir da base de hoje. Entra junto com o primeiro material acima do ferro velado.
 
@@ -721,6 +725,14 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     `equipment_state` (`quality`, `stat_bonus`, `durability_bonus`), que a soma de equipamento, a durabilidade e a
     ficha do item leem; a dica ganhou "Forjada por X · técnica N% · têmpera em água". Afixos e marca do ferreiro
     ficam para depois.
+- 2026-11-29: **primeiro teste da O5b: "melhorou bastante, bem mais intuitivo".** Ajustes pedidos, escritos (Java sem
+  compilar): o fole tinha ficado forte demais (duas bombeadas e um carvão duravam o processo inteiro), então o fogo
+  esfria mais rápido (`decay_base` 0,12, `decay_per_heat` 0,009: manter o branco pede uma bombeada cheia a cada 15 a
+  20 s; `pump` 16) e o carvão queima ~3 vezes mais (`per_minute_lit` 2, `per_pump` 0,5: um braseiro cheio dá um
+  processo). Pegar peça quente de mão vazia **volta a queimar**: a tenaz automática só pousa e usa o que ela já
+  segura. A tenaz cheia, **agachado**, pousa a peça quente no chão, onde ela esfria (sem sumir com o tempo e sem
+  ninguém pegar pela mão enquanto quente); a tenaz vazia pega de volta o que estiver na mira. A ficha da arma mostra
+  "Qualidade: +N% nos números, +M% de durabilidade" (a comum não mostra: é a base).
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 

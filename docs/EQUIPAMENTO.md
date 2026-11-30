@@ -57,8 +57,8 @@ físico. A natureza continua por cima, pela propriedade da skill.
 
 ## 4. Requisitos
 - `requires`: `{"attributes": {"strength": 80}, "classes": ["oldstories:paladin"]}`, os dois opcionais.
-- **Em aberto:** o que acontece sem o requisito. Proposta: **não equipa** (armadura) e **não ataca** com a arma
-  (aviso na tela), em vez de penalidade parcial: mais claro e sem conta escondida.
+- **Sem o requisito, não usa** (decidido 2026-11-29): a armadura não equipa e a arma não ataca, com aviso na tela.
+  Nada de penalidade parcial.
 - A ficha mostra o requisito em vermelho quando o jogador não tem.
 
 ## 5. Tier, qualidade e de onde vêm os números
@@ -70,8 +70,8 @@ físico. A natureza continua por cima, pela propriedade da skill.
 - **Afixos:** propriedades especiais (prefixo/sufixo, GDD §12), da técnica na forja ou da sorte no drop.
 
 ## 6. Durabilidade e reparo
-- Arma e armadura gastam com o uso; em 0 a peça **não quebra**, fica "danificada" e para de dar os números até o
-  reparo (perder um item de endgame por desgaste é punição demais; **em aberto**, confirmar).
+- Arma e armadura gastam com o uso; em 0 a peça **não quebra**: fica "danificada" e para de dar os números até o
+  reparo (decidido 2026-11-29).
 - **Ferreiro (jogador):** repara na própria oficina, gastando material do metal da peça (O9 da ferraria; a
   afinação pelo autor também).
 - **Ferreiro NPC:** repara por moedas, preço pelo tier e pelo quanto falta. Couro e tecido, os ofícios deles.
@@ -86,14 +86,12 @@ Ao passar o mouse, uma janela própria no lugar da dica vanilla, para **todo** i
 - origem: "Forjada por X", a qualidade da técnica e a têmpera; ou de onde caiu.
 Itens sem número (material, consumível) mostram o que fazem em uma linha.
 
-## 8. Pedras rúnicas (em aberto)
-Objetivo decidido: **o item de endgame chega cru e cresce com o jogador.** Direções para a conversa:
-- **Slots que se abrem com uso:** o item ganha experiência no combate e abre slots; as runas vêm de grind (dungeon,
-  chefe, Ecos).
-- **Refino em níveis:** cada refino (+1, +2...) pede material raro e pode falhar; runa é o catalisador.
-- **Runas que despertam:** a runa encaixada é fraca e cresce ao matar o tipo de mob dela (casa com o bestiário e as
-  naturezas).
-Decidir o caminho antes do código; a ficha do item já reserva o espaço.
+## 8. Refino e pedras rúnicas (dois sistemas; desenho depois)
+Objetivo decidido: **o item de endgame chega cru e cresce com o jogador.** Decidido em 2026-11-29:
+- **Refino** (+1, +2, +3...): sobe os números do próprio item. Custo, chance de falhar e teto: a desenhar.
+- **Runas:** encantamento **à parte do refino**, nos slots do item; dão mais números ou números novos (e, depois,
+  um efeito visual na arma, como brilho). **Fora do escopo por enquanto.**
+A ficha do item já reserva o nível de refino e os slots.
 
 ## 9. Dados (proposta)
 | Pasta | O que tem |
@@ -110,13 +108,13 @@ Decidir o caminho antes do código; a ficha do item já reserva o espaço.
 | **E1** | Chaves de equipamento, `attribute/` em JSON, ataque e defesa físicos e mágicos no `DamagePipeline`, defesa e resistência dos mobs |
 | **E2** | Requisitos (atributo e classe) e a ficha do item |
 | **E3** | Durabilidade e reparo no NPC (o do ferreiro jogador é a O9) |
-| **E4** | Pedras rúnicas, depois de decididas |
+| **E4** | Refino; runas depois, quando decididas |
 
 A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quando vier, lê dele.
 
 ## 11. Em aberto
-- O papel de AGI, DES e SOR (e se FOR é o atributo físico de todas as armas ou só das pesadas).
-- Sem requisito: não usa, ou usa com penalidade?
-- Durabilidade em 0: danificada (proposta) ou quebra?
-- Pedras rúnicas: qual das direções da seção 8 (ou outra).
+- **FOR é o atributo de todas as armas físicas** (decidido 2026-11-29). O papel de AGI, DES, SOR, VIT e INT está em
+  discussão (rumo na conversa: dano físico em faixa, DES sobe o piso e a precisão, FOR o teto, SOR o crítico que não
+  erra e ignora a defesa; mobs podem desviar do golpe; sem esquiva passiva do jogador, que já tem a esquiva de ação).
+- Refino: custo, falha e teto. Runas: depois.
 - Arco e armas à distância: chave própria (`projectile_attack`) ou o ataque físico?

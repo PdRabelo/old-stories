@@ -658,3 +658,28 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     6. Bancada: lâmina, guarda e cabo; martelo monta. Ver a dica "Forjada por".
     7. Conferir os modelos: cadinho nos 4 estados (no ninho e no slot), trincas na peça, tenaz cheia na mão (fria e
        quente, 1ª e 3ª pessoa).
+
+## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
+
+O primeiro teste mostrou um ciclo realista demais: muitas etapas, estado escondido, peças que não mudam nada e
+escolhas sem explicação. Decisões do usuário, que valem por cima das seções 5 a 13 onde conflitarem:
+
+- **Pureza sai do jogo inteiro.** A mineração (nível, DES, SOR) decide a **quantidade**: de nada a vários minérios,
+  com fragmento na falha. Sem escória para raspar (o raspador sai do ciclo), sem queima de pureza na bigorna, sem
+  pureza na sucata. A qualidade da peça vem só da técnica (bigorna, têmpera, fio) e o material pesa pelo tier.
+- **Guarda e cabo saem como itens.** A bancada de montagem fica: ela pede a peça forjada mais **materiais genéricos**
+  da receita (ex.: espada longa = lâmina + couro + madeira; empunhadura de ferro = lâmina + lingote). Abstração: a
+  receita lista materiais comuns, nunca peças específicas de cada arma.
+- **Óleo e salmoura viram progressão, não trade-off.** No começo só água. Peças de nível alto (receita ou material)
+  passam a exigir óleo e depois salmoura. O barril diz o que cada meio serve.
+- **Forja mais curta:** menos passadas na bigorna (umas 3). **Fole forte:** 3 a 4 bombeadas cheias levam ao branco,
+  e bombear afobado rende pouco (sem o abuso do sopro curto com mínimo). **O braseiro esfria mais devagar.**
+- **Rebolo legível:** o clique começa e a amolação dura alguns segundos, com barra de tempo; nada instantâneo.
+- **HUD com o próximo passo** da peça; **tenaz automática** no modo oficina; **modelos 3D** das peças no braseiro, na
+  bigorna e na bancada; **um cadinho por bloco de braseiro** (fileira de 3 = 3 cadinhos); **alcance da oficina 8**.
+- **Idioma padronizado:** nada de nome em português vindo dos JSONs; tudo por chave de tradução.
+- **Receitas por família de forma** (lâmina, cabeça, placa...), para escalar a armas e armaduras sem arte nova por arma.
+- Pré-requisito descoberto: **atributos de equipamento e a ficha do item** (dano físico e mágico, propriedades, slots
+  de pedra rúnica, tooltip próprio do mod). É spec própria do mod, antes da O6.
+
+Ainda a escrever: o desenho detalhado da O5b (etapas, dados, o que muda no código) para aprovação antes do código.

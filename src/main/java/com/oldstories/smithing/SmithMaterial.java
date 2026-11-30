@@ -21,9 +21,9 @@ import net.minecraft.world.item.ItemStack;
  *  "ores": ["minecraft:raw_iron", "oldstories:metal_scrap"], "ingot": "minecraft:iron_ingot",
  *  "scrap": "oldstories:metal_scrap", "mold_metal": "iron",
  *  "heat_per_second": 0.18, "cool_per_second": 0.035,
- *  "melt_heat": 70, "ores_per_ingot": 2, "default_purity": 40, "slag_step": 20, "slag_penalty": 6,
- *  "work": [45, 85], "burn_purity": 1, "strike_cool": 2.5, "anneal_per_second": 1.0,
- *  "quench": [40, 70], "crack_from": 60, "scrap_purity_loss": 15}
+ *  "melt_heat": 70, "ores_per_ingot": 2,
+ *  "work": [45, 85], "strike_cool": 2.5, "anneal_per_second": 1.0,
+ *  "quench": [40, 70], "crack_from": 60}
  * </pre>
  *
  * <ul>
@@ -34,51 +34,40 @@ import net.minecraft.world.item.ItemStack;
  * da lingoteira.
  * <li>{@code heat_per_second}: fração da distância ao calor do braseiro que a peça anda por segundo no ninho.
  * {@code cool_per_second}: fração da temperatura que ela perde por segundo fora do fogo.
- * <li>Fundir (8.1): o cadinho cheio ({@code ores_per_ingot} minérios) derrete a partir de {@code melt_heat}. A
- * escória é um raspão a cada {@code slag_step} pontos que faltam na pureza média; cada raspão não feito tira
- * {@code slag_penalty} da pureza do lingote. Sem pureza no minério vale {@code default_purity}.
- * <li>Martelar (8.2): a janela de trabalho {@code work} [mín, máx]. Golpe acima do máximo queima {@code burn_purity}
- * de pureza; cada golpe esfria a peça {@code strike_cool}. No ninho, dentro da janela, a tensão cai
- * {@code anneal_per_second} por segundo (o recozimento).
+ * <li>Fundir (8.1): o cadinho cheio ({@code ores_per_ingot} minérios) derrete a partir de {@code melt_heat}. Sem
+ * pureza nem escória (revisão O5b).
+ * <li>Martelar (8.2): a janela de trabalho {@code work} [mín, máx]; cada golpe esfria a peça {@code strike_cool}. No
+ * ninho, dentro da janela, a tensão cai {@code anneal_per_second} por segundo (o recozimento).
  * <li>Temperar (8.4): a janela de têmpera {@code quench} [mín, máx]. Trincas aparecem a partir da tensão
- * {@code crack_from}; em 100 a peça racha e vira sucata com {@code scrap_purity_loss} a menos de pureza.
+ * {@code crack_from}; em 100 a peça racha e vira sucata, que volta ao cadinho.
  * </ul>
  */
 public record SmithMaterial(List<ResourceLocation> items, List<ResourceLocation> ores,
                             Optional<ResourceLocation> ingot, Optional<ResourceLocation> scrap, String moldMetal,
                             float heatPerSecond, float coolPerSecond, Smelt smelt, Work work) {
 
-    /** Fundir: calor de fusão, carga do cadinho e escória. */
-    public record Smelt(float meltHeat, int oresPerIngot, int defaultPurity, int slagStep, int slagPenalty) {
-        static final Smelt DEFAULT = new Smelt(70F, 2, 40, 20, 6);
+    /** Fundir: calor de fusão e carga do cadinho. */
+    public record Smelt(float meltHeat, int oresPerIngot) {
+        static final Smelt DEFAULT = new Smelt(70F, 2);
         static final com.mojang.serialization.MapCodec<Smelt> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.floatRange(1F, 100F).optionalFieldOf("melt_heat", DEFAULT.meltHeat).forGetter(Smelt::meltHeat),
                 Codec.intRange(1, 16).optionalFieldOf("ores_per_ingot", DEFAULT.oresPerIngot)
-                        .forGetter(Smelt::oresPerIngot),
-                Codec.intRange(1, 100).optionalFieldOf("default_purity", DEFAULT.defaultPurity)
-                        .forGetter(Smelt::defaultPurity),
-                Codec.intRange(1, 100).optionalFieldOf("slag_step", DEFAULT.slagStep).forGetter(Smelt::slagStep),
-                Codec.intRange(0, 100).optionalFieldOf("slag_penalty", DEFAULT.slagPenalty)
-                        .forGetter(Smelt::slagPenalty)
+                        .forGetter(Smelt::oresPerIngot)
         ).apply(i, Smelt::new));
     }
 
-    /** Martelar e temperar: janelas, queima, esfriamento por golpe, recozimento, trinca e sucata. */
-    public record Work(List<Float> window, float burnPurity, float strikeCool, float annealPerSecond,
-                       List<Float> quench, float crackFrom, int scrapPurityLoss) {
-        static final Work DEFAULT = new Work(List.of(45F, 85F), 1F, 2.5F, 1F, List.of(40F, 70F), 60F, 15);
+    /** Martelar e temperar: janelas, esfriamento por golpe, recozimento e trinca. */
+    public record Work(List<Float> window, float strikeCool, float annealPerSecond, List<Float> quench,
+                       float crackFrom) {
+        static final Work DEFAULT = new Work(List.of(45F, 85F), 2.5F, 1F, List.of(40F, 70F), 60F);
         static final com.mojang.serialization.MapCodec<Work> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.FLOAT.listOf().optionalFieldOf("work", DEFAULT.window).forGetter(Work::window),
-                Codec.floatRange(0F, 100F).optionalFieldOf("burn_purity", DEFAULT.burnPurity)
-                        .forGetter(Work::burnPurity),
                 Codec.floatRange(0F, 100F).optionalFieldOf("strike_cool", DEFAULT.strikeCool)
                         .forGetter(Work::strikeCool),
                 Codec.floatRange(0F, 100F).optionalFieldOf("anneal_per_second", DEFAULT.annealPerSecond)
                         .forGetter(Work::annealPerSecond),
                 Codec.FLOAT.listOf().optionalFieldOf("quench", DEFAULT.quench).forGetter(Work::quench),
-                Codec.floatRange(0F, 100F).optionalFieldOf("crack_from", DEFAULT.crackFrom).forGetter(Work::crackFrom),
-                Codec.intRange(0, 100).optionalFieldOf("scrap_purity_loss", DEFAULT.scrapPurityLoss)
-                        .forGetter(Work::scrapPurityLoss)
+                Codec.floatRange(0F, 100F).optionalFieldOf("crack_from", DEFAULT.crackFrom).forGetter(Work::crackFrom)
         ).apply(i, Work::new));
 
         private static float at(List<Float> pair, int i, List<Float> fallback) {

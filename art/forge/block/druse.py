@@ -195,7 +195,7 @@ def meta(name, name_en, desc, *, light, weights, count, channel, xp, delay, face
         animate=dict(PULSE), big=big, texture=texture,
         harvest=dict(tool="#oldstories:harvest_tools/pickaxe", tier=1, channel_ticks=channel, xp=xp,
                      profession="oldstories:mining", profession_xp=8 * xp,
-                     gathering=dict(min_level=min_level, purity=False,
+                     gathering=dict(min_level=min_level,
                                     extraction=dict(chance_at_min=chance, per_level=0.04, per_dex=0.01, max=0.95,
                                                     fail_xp_factor=0.5, fail_sound="minecraft:block.glass.break")),
                      sound="minecraft:block.amethyst_cluster.break", fx="oldstories:veil_druse_harvest",

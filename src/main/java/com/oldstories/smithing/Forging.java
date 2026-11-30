@@ -25,7 +25,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Aquecer e martelar (docs/OFICIOS_FERRARIA.md 8.2). O martelo na peça quente começa uma <b>passada</b>: a receita
  * diz quantos golpes e quantos são de borda; o cliente desenha os pontos e os anéis, julga cada batida e manda a nota
- * de cada uma ({@link #strike}). Cada golpe mexe na forma, na tensão, na pureza e na temperatura da peça; a passada
+ * de cada uma ({@link #strike}). Cada golpe mexe na forma, na tensão e na temperatura da peça; a passada
  * acaba quando os golpes acabam ou a peça sai da janela de trabalho.
  *
  * <p>Na primeira vez que um lingote quente apanha, ele vira peça em obra da receita do metal.
@@ -192,7 +192,6 @@ public final class Forging {
         }
         float form = work.form();
         float tension = work.tension() + (cold ? recipe.tension().cold() : 0F);
-        int purity = work.purity();
         switch (judgment) {
             case PERFECT -> form += recipe.form().perfect();
             case GOOD -> form += recipe.form().good();
@@ -203,11 +202,8 @@ public final class Forging {
             case MISS -> tension += recipe.tension().miss();
             case WRONG -> tension += recipe.tension().wrong();
         }
-        if (judgment != Judgment.MISS && temp > rules.workMax()) {
-            purity -= Math.round(rules.burnPurity());        // acima da janela a peça queima
-        }
         int cracks = Smithing.cracks(material, tension);
-        Workpiece next = work.withWork(form, tension, purity, recipe.stageFor(form), cracks,
+        Workpiece next = work.withWork(form, tension, recipe.stageFor(form), cracks,
                 judgment == Judgment.MISS ? work.execution().withStrike(0F) : work.execution().withStrike(judgment.score));
         ItemStack stack = piece.copy();
         Vec3 at = block.slotPosition(pass.pos, level.getBlockState(pass.pos));

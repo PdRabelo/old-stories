@@ -9,7 +9,7 @@ META = dict(name="Afloramento de ferro", name_en="Iron outcrop", kind="node", so
             light=0, stages=1, arrangements=2, collision=True, sparkle="minecraft:electric_spark",
             harvest=dict(tool="#oldstories:harvest_tools/pickaxe", tier=1, channel_ticks=60, xp=3,
                          profession="oldstories:mining", profession_xp=20,
-                         gathering=dict(min_level=1, purity=True),
+                         gathering=dict(min_level=1, yield_=True),
                          sound="minecraft:block.stone.break", fx="oldstories:iron_outcrop_harvest",
                          respawn=dict(radius=12, delay=(8000, 12000), faces=["floor", "wall"],
                                       hosts=["#minecraft:base_stone_overworld", "oldstories:stained_rock"])),

@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@code execution}: as notas de cada etapa, que a O6 transforma em qualidade.
  * </ul>
  */
-public record Workpiece(ResourceLocation material, int purity, Optional<ResourceLocation> recipe, float form,
+public record Workpiece(ResourceLocation material, Optional<ResourceLocation> recipe, float form,
                         float tension, Step step, int passes, int stage, int cracks, Execution execution,
                         Optional<UUID> author, String authorName) {
 
@@ -71,7 +71,6 @@ public record Workpiece(ResourceLocation material, int purity, Optional<Resource
 
     public static final Codec<Workpiece> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.fieldOf("material").forGetter(Workpiece::material),
-            Codec.intRange(1, 100).optionalFieldOf("purity", 40).forGetter(Workpiece::purity),
             ResourceLocation.CODEC.optionalFieldOf("recipe").forGetter(Workpiece::recipe),
             Codec.FLOAT.optionalFieldOf("form", 0F).forGetter(Workpiece::form),
             Codec.FLOAT.optionalFieldOf("tension", 0F).forGetter(Workpiece::tension),
@@ -90,32 +89,30 @@ public record Workpiece(ResourceLocation material, int purity, Optional<Resource
 
     public void put(ItemStack stack) {
         stack.set(ModDataComponents.WORKPIECE.get(), this);
-        stack.set(ModDataComponents.PURITY.get(), Math.max(1, Math.min(100, purity)));
     }
 
     public Workpiece withRecipe(ResourceLocation id) {
-        return new Workpiece(material, purity, Optional.of(id), form, tension, step, passes, stage, cracks, execution,
+        return new Workpiece(material, Optional.of(id), form, tension, step, passes, stage, cracks, execution,
                 author, authorName);
     }
 
-    public Workpiece withWork(float newForm, float newTension, int newPurity, int newStage, int newCracks,
-            Execution newExecution) {
-        return new Workpiece(material, Math.max(1, Math.min(100, newPurity)), recipe, clamp(newForm),
-                clamp(newTension), step, passes, newStage, newCracks, newExecution, author, authorName);
+    public Workpiece withWork(float newForm, float newTension, int newStage, int newCracks, Execution newExecution) {
+        return new Workpiece(material, recipe, clamp(newForm), clamp(newTension), step, passes, newStage, newCracks,
+                newExecution, author, authorName);
     }
 
     public Workpiece withPasses(int newPasses) {
-        return new Workpiece(material, purity, recipe, form, tension, step, newPasses, stage, cracks, execution,
+        return new Workpiece(material, recipe, form, tension, step, newPasses, stage, cracks, execution,
                 author, authorName);
     }
 
     public Workpiece withTension(float newTension, int newCracks) {
-        return new Workpiece(material, purity, recipe, form, clamp(newTension), step, passes, stage, newCracks,
+        return new Workpiece(material, recipe, form, clamp(newTension), step, passes, stage, newCracks,
                 execution, author, authorName);
     }
 
     public Workpiece withStep(Step newStep, Execution newExecution) {
-        return new Workpiece(material, purity, recipe, form, tension, newStep, passes, stage, cracks, newExecution,
+        return new Workpiece(material, recipe, form, tension, newStep, passes, stage, cracks, newExecution,
                 author, authorName);
     }
 

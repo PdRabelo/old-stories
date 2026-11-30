@@ -19,20 +19,21 @@ import net.minecraft.util.StringRepresentable;
  * {"name": "Mineração", "kind": "gathering", "description": "Tirar minério e cristal da rocha.",
  *  "max_level": 50, "xp": {"base": 40, "exponent": 1.3},
  *  "unlocks": [{"level": 1, "text": "Afloramento de ferro"}, {"level": 10, "text": "Drusa do Véu pequena"}],
- *  "purity": {"base": 35, "per_level": 1.2, "per_dex": 0.8, "per_luck": 0.5, "per_tool_tier": 5,
- *             "spread": 12, "step": 10}}
+ *  "yield": {"base": 1.0, "per_level": 0.04, "per_dex": 0.03, "per_luck": 0.03, "per_tool_tier": 0.3,
+ *            "spread": 0.6, "max": 5}}
  * </pre>
  *
  * {@code kind}: {@code gathering} (coleta) ou {@code craft} (ofício); cada jogador tem uma de cada.
  * {@code xp}: XP para sair do nível n = {@code base * n^exponent}. {@code unlocks}: só o que o diário mostra; a regra
  * de verdade mora no JSON de quem usa o nível (o ponto de coleta, a receita).
- * {@code purity} (só coleta, OFICIOS_FERRARIA.md 13.1): pureza média = {@code base + per_level × (nível − 1) +
+ * {@code yield} (só coleta; revisão O5b, OFICIOS_FERRARIA.md seção 19: a pureza saiu, a mineração decide a
+ * <b>quantidade</b>): quantas vezes a tabela do ponto rola. Média = {@code base + per_level × (nível − 1) +
  * per_dex × (DES − 1) + per_tool_tier × (nível da ferramenta − 1)}; a rolagem soma ±{@code spread} e até
- * {@code per_luck × (SOR − 1)}, fica entre 1 e 100 e é arredondada para o {@code step} mais próximo (pilhas não se
- * partem em cem). Vale nos pontos de coleta com {@code "gathering": {"purity": true}}.
+ * {@code per_luck × (SOR − 1)}, arredonda ao acaso pela fração (1,3 = 1 com 70%, 2 com 30%) e fica entre 0 (nada)
+ * e {@code max}. Vale nos pontos de coleta com {@code "gathering": {"yield": true}}.
  */
 public record ProfessionDefinition(String name, Kind kind, String description, int maxLevel, XpCurve xp,
-                                   List<Unlock> unlocks, Optional<Purity> purity) {
+                                   List<Unlock> unlocks, Optional<Yield> yieldRoll) {
 
     public enum Kind implements StringRepresentable {
         GATHERING, CRAFT;
@@ -54,25 +55,30 @@ public record ProfessionDefinition(String name, Kind kind, String description, i
         static final XpCurve DEFAULT = new XpCurve(40, 1.3);
     }
 
-    public record Purity(double base, double perLevel, double perDex, double perLuck, double perToolTier,
-                         double spread, int step) {
-        static final Codec<Purity> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.DOUBLE.optionalFieldOf("base", 35.0).forGetter(Purity::base),
-                Codec.DOUBLE.optionalFieldOf("per_level", 1.2).forGetter(Purity::perLevel),
-                Codec.DOUBLE.optionalFieldOf("per_dex", 0.8).forGetter(Purity::perDex),
-                Codec.DOUBLE.optionalFieldOf("per_luck", 0.5).forGetter(Purity::perLuck),
-                Codec.DOUBLE.optionalFieldOf("per_tool_tier", 5.0).forGetter(Purity::perToolTier),
-                Codec.doubleRange(0.0, 100.0).optionalFieldOf("spread", 12.0).forGetter(Purity::spread),
-                Codec.intRange(1, 50).optionalFieldOf("step", 10).forGetter(Purity::step)
-        ).apply(instance, Purity::new));
+    public record Yield(double base, double perLevel, double perDex, double perLuck, double perToolTier,
+                        double spread, int max) {
+        static final Codec<Yield> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.DOUBLE.optionalFieldOf("base", 1.0).forGetter(Yield::base),
+                Codec.DOUBLE.optionalFieldOf("per_level", 0.04).forGetter(Yield::perLevel),
+                Codec.DOUBLE.optionalFieldOf("per_dex", 0.03).forGetter(Yield::perDex),
+                Codec.DOUBLE.optionalFieldOf("per_luck", 0.03).forGetter(Yield::perLuck),
+                Codec.DOUBLE.optionalFieldOf("per_tool_tier", 0.3).forGetter(Yield::perToolTier),
+                Codec.doubleRange(0.0, 10.0).optionalFieldOf("spread", 0.6).forGetter(Yield::spread),
+                Codec.intRange(1, 64).optionalFieldOf("max", 5).forGetter(Yield::max)
+        ).apply(instance, Yield::new));
 
-        /** Uma rolagem de pureza (1..100, no degrau). */
+        /** Quantas vezes a tabela do ponto rola (0 = o veio não rendeu). */
         public int roll(int level, int dexterity, int luck, int toolTier, RandomSource random) {
             double mean = base + perLevel * (level - 1) + perDex * (dexterity - 1)
                     + perToolTier * Math.max(0, toolTier - 1);
-            double value = mean + (random.nextDouble() * 2 - 1) * spread + random.nextDouble() * perLuck * (luck - 1);
-            int rounded = (int) Math.round(Math.max(1, Math.min(100, value)) / step) * step;
-            return Math.max(1, Math.min(100, rounded));
+            double value = mean + (random.nextDouble() * 2 - 1) * spread
+                    + random.nextDouble() * perLuck * Math.max(0, luck - 1);
+            value = Math.max(0.0, value);
+            int whole = (int) Math.floor(value);
+            if (random.nextDouble() < value - whole) {
+                whole++;
+            }
+            return Math.max(0, Math.min(max, whole));
         }
     }
 
@@ -90,7 +96,7 @@ public record ProfessionDefinition(String name, Kind kind, String description, i
             Codec.intRange(1, 1000).optionalFieldOf("max_level", 50).forGetter(ProfessionDefinition::maxLevel),
             XpCurve.CODEC.optionalFieldOf("xp", XpCurve.DEFAULT).forGetter(ProfessionDefinition::xp),
             Unlock.CODEC.listOf().optionalFieldOf("unlocks", List.of()).forGetter(ProfessionDefinition::unlocks),
-            Purity.CODEC.optionalFieldOf("purity").forGetter(ProfessionDefinition::purity)
+            Yield.CODEC.optionalFieldOf("yield").forGetter(ProfessionDefinition::yieldRoll)
     ).apply(instance, ProfessionDefinition::new));
 
     public static final DataDefinitions<ProfessionDefinition> PROFESSIONS =

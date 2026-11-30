@@ -32,12 +32,13 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
 
     /**
      * O ciclo da O5 que não é de metal nem de receita: a lingoteira esfria {@code mold_cool_factor} vezes mais depressa
-     * que a peça no ar, e o cadinho {@code crucible_cool_factor} vezes (o barro guarda calor); um raspão a cada {@code scrape_cooldown} ticks; {@code smelt_xp} por lingote; a amolação, o que
+     * que a peça no ar, e o cadinho {@code crucible_cool_factor} vezes (o barro guarda calor); {@code smelt_xp} por
+     * lingote; a amolação, o que
      * o rebolo mói e os sons.
      */
-    public record Smithing(float moldCoolFactor, float crucibleCoolFactor, int scrapeCooldown, int smeltXp,
+    public record Smithing(float moldCoolFactor, float crucibleCoolFactor, int smeltXp,
                            Sharpen sharpen, List<Grind> grind, Sounds sounds) {
-        static final Smithing DEFAULT = new Smithing(2.5F, 0.4F, 6, 8, Sharpen.DEFAULT,
+        static final Smithing DEFAULT = new Smithing(2.5F, 0.4F, 8, Sharpen.DEFAULT,
                 List.of(new Grind(ResourceLocation.fromNamespaceAndPath("oldstories", "veil_druse_fragment"),
                         ResourceLocation.fromNamespaceAndPath("oldstories", "veil_dust"), 1, 6)),
                 Sounds.DEFAULT);
@@ -46,8 +47,6 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
                         .forGetter(Smithing::moldCoolFactor),
                 Codec.floatRange(0.01F, 100F).optionalFieldOf("crucible_cool_factor", DEFAULT.crucibleCoolFactor)
                         .forGetter(Smithing::crucibleCoolFactor),
-                Codec.intRange(1, 200).optionalFieldOf("scrape_cooldown", DEFAULT.scrapeCooldown)
-                        .forGetter(Smithing::scrapeCooldown),
                 Codec.intRange(0, 10000).optionalFieldOf("smelt_xp", DEFAULT.smeltXp).forGetter(Smithing::smeltXp),
                 Sharpen.CODEC.optionalFieldOf("sharpen", Sharpen.DEFAULT).forGetter(Smithing::sharpen),
                 Grind.CODEC.listOf().optionalFieldOf("grind", DEFAULT.grind).forGetter(Smithing::grind),
@@ -90,13 +89,12 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
 
     /** Os sons do ciclo (vanilla provisório até a forja de sons fazer os da ferraria). */
     public record Sounds(ResourceLocation tink, ResourceLocation sizzle, ResourceLocation crack, ResourceLocation creak,
-                         ResourceLocation scrape, ResourceLocation pour, ResourceLocation grind) {
+                         ResourceLocation pour, ResourceLocation grind) {
         static final Sounds DEFAULT = new Sounds(
                 ResourceLocation.withDefaultNamespace("block.anvil.land"),
                 ResourceLocation.withDefaultNamespace("block.lava.extinguish"),
                 ResourceLocation.withDefaultNamespace("entity.item.break"),
                 ResourceLocation.withDefaultNamespace("block.chain.step"),
-                ResourceLocation.withDefaultNamespace("block.grindstone.use"),
                 ResourceLocation.withDefaultNamespace("item.bucket.empty_lava"),
                 ResourceLocation.withDefaultNamespace("block.grindstone.use"));
         static final Codec<Sounds> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -104,7 +102,6 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
                 ResourceLocation.CODEC.optionalFieldOf("sizzle", DEFAULT.sizzle).forGetter(Sounds::sizzle),
                 ResourceLocation.CODEC.optionalFieldOf("crack", DEFAULT.crack).forGetter(Sounds::crack),
                 ResourceLocation.CODEC.optionalFieldOf("creak", DEFAULT.creak).forGetter(Sounds::creak),
-                ResourceLocation.CODEC.optionalFieldOf("scrape", DEFAULT.scrape).forGetter(Sounds::scrape),
                 ResourceLocation.CODEC.optionalFieldOf("pour", DEFAULT.pour).forGetter(Sounds::pour),
                 ResourceLocation.CODEC.optionalFieldOf("grind", DEFAULT.grind).forGetter(Sounds::grind)
         ).apply(i, Sounds::new));

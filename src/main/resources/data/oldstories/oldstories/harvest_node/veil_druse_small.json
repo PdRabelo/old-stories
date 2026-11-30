@@ -32,7 +32,6 @@
   "harvest": "shared",
   "gathering": {
     "min_level": 10,
-    "purity": false,
     "extraction": {
       "chance_at_min": 0.4,
       "per_level": 0.04,

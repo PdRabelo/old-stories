@@ -44,7 +44,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * combate: entrar desliga o combate, e ligar o combate sai da oficina.
  * <li><b>Sai</b> ao passar de {@code exit_radius} blocos da fileira, ao morrer, ao trocar de dimensão, ao deslogar
  * ou pela tecla. Saída pela tecla não volta sozinha enquanto o jogador não se afasta daquela oficina.
- * <li><b>A hotbar vira ferramentas</b>: os slots 1 a 5 recebem, nesta ordem, tenaz, martelo, raspador, peça e carvão,
+ * <li><b>A hotbar vira ferramentas</b>: os slots 1 a 4 recebem, nesta ordem, tenaz, martelo, peça e carvão,
  * cada um o primeiro do inventário (a tenaz que já segura uma peça vem antes). É troca de lugar, nunca cópia:
  * o que estava no slot vai para onde a ferramenta estava, e volta ao sair (se a ferramenta ainda estiver lá). A
  * melhor ferramenta por tier e as ferramentas da casa da oficina alugada entram junto com o tier (17) e o
@@ -56,10 +56,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class WorkshopSessions {
     private WorkshopSessions() {}
 
-    /** O papel de cada um dos cinco primeiros slots da hotbar no modo oficina. */
+    /** O papel de cada um dos primeiros slots da hotbar no modo oficina (o raspador saiu na revisão O5b). */
     public enum Role {
-        TONGS(Workshop.TONGS), HAMMER(Workshop.HAMMERS), SCRAPER(Workshop.SCRAPERS), PIECE(Workshop.NESTABLE),
-        FUEL(Workshop.FUEL);
+        TONGS(Workshop.TONGS), HAMMER(Workshop.HAMMERS), PIECE(Workshop.NESTABLE), FUEL(Workshop.FUEL);
 
         public final TagKey<Item> tag;
 

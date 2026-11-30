@@ -24,9 +24,10 @@ public final class ModDataComponents {
             DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, OldStories.MODID);
 
     /**
-     * Pureza do minério (1 a 100, em degraus para a pilha não se partir em cem), rolada na coleta
-     * (docs/OFICIOS_FERRARIA.md 13.1). Vira menos escória na fundição.
+     * Pureza antiga do minério (1 a 100). <b>Fora do jogo desde a revisão O5b</b> (docs/OFICIOS_FERRARIA.md seção 19):
+     * nada mais grava nem lê; fica registrada só para os itens de mundos de teste carregarem sem erro.
      */
+    @Deprecated
     public static final Supplier<DataComponentType<Integer>> PURITY = COMPONENTS.register("purity",
             () -> DataComponentType.<Integer>builder()
                     .persistent(Codec.intRange(1, 100))

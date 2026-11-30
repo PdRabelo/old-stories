@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * {"block": "oldstories:veil_druse", "tool": "#oldstories:harvest_tools/pickaxe", "tier": 1,
  *  "channel_ticks": 40, "loot_table": "oldstories:harvest/veil_druse", "xp": 2,
  *  "profession": "oldstories:mining", "profession_xp": 16,
- *  "gathering": {"min_level": 10, "purity": false,
+ *  "gathering": {"min_level": 10, "yield": false,
  *                "extraction": {"chance_at_min": 0.35, "per_level": 0.04, "per_dex": 0.01, "max": 0.95,
  *                               "fail_loot_table": "oldstories:harvest/veil_druse_fail", "fail_xp_factor": 0.5,
  *                               "fail_sound": "minecraft:block.glass.break"}},
@@ -44,8 +44,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@code hidden}/{@code seen_range}: não nasce onde um jogador a até {@code seen_range} blocos está olhando com a
  * vista livre (nem a menos de 4 blocos de alguém). {@code profession}: só quem tem essa profissão colhe, e ganha
  * {@code profession_xp} nela (docs/OFICIOS_FERRARIA.md 4.3); ausente = qualquer um colhe. {@code gathering}
- * (OFICIOS_FERRARIA.md seção 13): {@code min_level} na profissão para tentar; {@code purity} rola a pureza (fórmula
- * da profissão) em tudo o que cair; {@code extraction} é a chance de tirar inteiro, que sobe com o nível acima do
+ * (OFICIOS_FERRARIA.md seção 13): {@code min_level} na profissão para tentar; {@code yield} rola quantas vezes a tabela
+ * cai (fórmula da profissão: nível, DES, SOR, ferramenta; de nada a vários); {@code extraction} é a chance de tirar inteiro, que sobe com o nível acima do
  * mínimo e com DES; na falha o ponto se estilhaça e rola {@code fail_loot_table}, com {@code fail_xp_factor} da XP. {@code tier}: nível mínimo; o nível da ferramenta é o maior {@code n} da tag {@code oldstories:harvest_tier/<n>}.
  */
 public record HarvestNode(ResourceLocation block, Optional<String> tool, int tier, int channelTicks,
@@ -76,10 +76,10 @@ public record HarvestNode(ResourceLocation block, Optional<String> tool, int tie
     }
 
     /** O que o nível da profissão muda na coleta deste ponto. */
-    public record Gathering(int minLevel, boolean purity, Optional<Extraction> extraction) {
+    public record Gathering(int minLevel, boolean yieldRoll, Optional<Extraction> extraction) {
         static final Codec<Gathering> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 1000).optionalFieldOf("min_level", 0).forGetter(Gathering::minLevel),
-                Codec.BOOL.optionalFieldOf("purity", false).forGetter(Gathering::purity),
+                Codec.BOOL.optionalFieldOf("yield", false).forGetter(Gathering::yieldRoll),
                 Extraction.CODEC.optionalFieldOf("extraction").forGetter(Gathering::extraction)
         ).apply(instance, Gathering::new));
 

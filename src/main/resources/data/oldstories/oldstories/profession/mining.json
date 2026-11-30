@@ -1,7 +1,7 @@
 {
   "name": "Mineração",
   "kind": "gathering",
-  "description": "Tirar minério e cristal da rocha. Quem minera bem entrega metal mais puro.",
+  "description": "Tirar minério e cristal da rocha. Quem minera bem tira mais de cada veio.",
   "max_level": 50,
   "xp": {
     "base": 40,
@@ -29,13 +29,13 @@
       "text": "Drusa do Véu gigante"
     }
   ],
-  "purity": {
-    "base": 35,
-    "per_level": 1.2,
-    "per_dex": 0.8,
-    "per_luck": 0.5,
-    "per_tool_tier": 5,
-    "spread": 12,
-    "step": 10
+  "yield": {
+    "base": 1.0,
+    "per_level": 0.04,
+    "per_dex": 0.03,
+    "per_luck": 0.03,
+    "per_tool_tier": 0.3,
+    "spread": 0.6,
+    "max": 5
   }
 }

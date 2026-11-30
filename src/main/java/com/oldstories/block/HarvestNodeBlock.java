@@ -8,7 +8,6 @@ import org.jetbrains.annotations.Nullable;
 import com.oldstories.OldStories;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.RpgAttribute;
-import com.oldstories.registry.ModDataComponents;
 import com.oldstories.profession.ProfessionDefinition;
 import com.oldstories.profession.ProfessionManager;
 import com.oldstories.fx.FxNet;
@@ -304,16 +303,16 @@ public class HarvestNodeBlock extends Block {
         Optional<ResourceLocation> table = whole ? node.lootTable()
                 : gathering.extraction().flatMap(HarvestNode.Extraction::failLootTable);
 
-        // Pureza (13.1): uma rolagem por coleta, gravada em tudo o que cair.
-        Integer purity = null;
-        if (gathering.purity() && professionId != null) {
+        // Rendimento (revisão O5b): quantas vezes a tabela rola, de nada a vários. Só na extração inteira.
+        int rolls = 1;
+        if (whole && gathering.yieldRoll() && professionId != null) {
             ProfessionDefinition def = ProfessionDefinition.get(professionId);
-            if (def != null && def.purity().isPresent()) {
-                purity = def.purity().get().roll(Math.max(1, professionLevel), dexterity,
+            if (def != null && def.yieldRoll().isPresent()) {
+                rolls = def.yieldRoll().get().roll(Math.max(1, professionLevel), dexterity,
                         stats.getAttribute(RpgAttribute.LUCK), HarvestNode.tierOf(tool), level.random);
             }
         }
-        Integer rolled = purity;
+        int times = rolls;
         table.ifPresent(id -> {
             LootTable loot = level.getServer().reloadableRegistries()
                     .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
@@ -324,12 +323,11 @@ public class HarvestNodeBlock extends Block {
                     .withParameter(LootContextParams.THIS_ENTITY, player)
                     .withLuck(player.getLuck())
                     .create(LootContextParamSets.BLOCK);
-            for (ItemStack drop : loot.getRandomItems(params)) {
-                if (rolled != null && !drop.isEmpty()) {
-                    drop.set(ModDataComponents.PURITY.get(), rolled);
-                }
-                if (!player.getInventory().add(drop) && !drop.isEmpty()) {
-                    player.drop(drop, false);
+            for (int r = 0; r < times; r++) {
+                for (ItemStack drop : loot.getRandomItems(params)) {
+                    if (!player.getInventory().add(drop) && !drop.isEmpty()) {
+                        player.drop(drop, false);
+                    }
                 }
             }
         });
@@ -344,8 +342,8 @@ public class HarvestNodeBlock extends Block {
             player.displayClientMessage(Component.translatable("oldstories.harvest.shattered"), true);
             gathering.extraction().flatMap(HarvestNode.Extraction::failSound).ifPresent(id -> level.playSound(null, pos,
                     SoundEvent.createVariableRangeEvent(id), SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.2F));
-        } else if (rolled != null) {
-            player.displayClientMessage(Component.translatable("oldstories.harvest.purity", rolled), true);
+        } else if (times == 0) {
+            player.displayClientMessage(Component.translatable("oldstories.harvest.nothing"), true);
         }
         node.sound().ifPresent(id -> level.playSound(null, pos, SoundEvent.createVariableRangeEvent(id),
                 SoundSource.BLOCKS, 1.0F, 0.9F + level.random.nextFloat() * 0.2F));

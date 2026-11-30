@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.oldstories.registry.ModDataComponents;
 import com.oldstories.registry.ModWorkshop;
 import com.oldstories.smithing.SmithMaterial;
 import com.oldstories.smithing.Temperature;
@@ -28,7 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * O lingote na lingoteira (docs/OFICIOS_FERRARIA.md 8.1): o metal, a pureza, quem despejou e a temperatura (a mesma
+ * O lingote na lingoteira (docs/OFICIOS_FERRARIA.md 8.1): o metal, quem despejou e a temperatura (a mesma
  * conta sem tick da peça, com o esfriamento do metal vezes {@code mold_cool_factor}). O estado {@code cast} segue a
  * temperatura: líquido, laranja, vermelho, frio.
  *
@@ -36,7 +35,6 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class IngotMoldBlockEntity extends BlockEntity {
     @Nullable private ResourceLocation material;
-    private int purity;
     @Nullable private Temperature temperature;
     @Nullable private UUID author;
     private String authorName = "";
@@ -53,9 +51,8 @@ public class IngotMoldBlockEntity extends BlockEntity {
         return temperature == null || level == null ? 0F : temperature.at(level.getGameTime());
     }
 
-    public void cast(SmithMaterial metal, int purity, float heat, ServerPlayer by) {
+    public void cast(SmithMaterial metal, float heat, ServerPlayer by) {
         this.material = metal.id();
-        this.purity = purity;
         this.temperature = new Temperature(heat, by.level().getGameTime(),
                 metal.coolPerSecond() * WorkshopConfig.get().smithing().moldCoolFactor());
         this.author = by.getUUID();
@@ -64,14 +61,13 @@ public class IngotMoldBlockEntity extends BlockEntity {
         changed();
     }
 
-    /** Tira o lingote (com a pureza e a temperatura de agora) e esvazia o molde. Vazio se não há lingote. */
+    /** Tira o lingote (com a temperatura de agora) e esvazia o molde. Vazio se não há lingote. */
     public ItemStack take() {
         SmithMaterial metal = material == null ? null : SmithMaterial.get(material);
         if (metal == null || metal.ingot().isEmpty() || level == null) {
             return ItemStack.EMPTY;
         }
         ItemStack ingot = new ItemStack(SmithMaterial.item(metal.ingot().get()));
-        ingot.set(ModDataComponents.PURITY.get(), Math.max(1, Math.min(100, purity)));
         Temperature.set(ingot, level, temperature(), metal.coolPerSecond());
         material = null;
         temperature = null;
@@ -137,7 +133,6 @@ public class IngotMoldBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         if (material != null && temperature != null) {
             tag.putString("material", material.toString());
-            tag.putInt("purity", purity);
             tag.putFloat("temp", temperature.value());
             tag.putLong("temp_time", temperature.time());
             tag.putFloat("temp_cool", temperature.cool());
@@ -152,7 +147,6 @@ public class IngotMoldBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         material = tag.contains("material") ? ResourceLocation.tryParse(tag.getString("material")) : null;
-        purity = tag.getInt("purity");
         temperature = material == null ? null
                 : new Temperature(tag.getFloat("temp"), tag.getLong("temp_time"), tag.getFloat("temp_cool"));
         author = tag.hasUUID("author") ? tag.getUUID("author") : null;

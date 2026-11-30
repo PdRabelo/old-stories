@@ -64,14 +64,12 @@ public final class Smithing {
         return null;
     }
 
-    /** O lingote vira peça em obra da receita, com a mesma pureza e a mesma temperatura. */
+    /** O lingote vira peça em obra da receita, com a mesma temperatura. */
     public static ItemStack toWorkpiece(ItemStack ingot, ResourceLocation material, ResourceLocation recipe,
             ServerPlayer author) {
         ItemStack stack = new ItemStack(item("workpiece"));
-        Integer purity = ingot.get(ModDataComponents.PURITY.get());
-        Workpiece piece = new Workpiece(material, purity == null ? SmithMaterial.get(material).smelt().defaultPurity()
-                : purity, Optional.of(recipe), 0F, 0F, Workpiece.Step.CAST, 0, 0, 0, Workpiece.Execution.EMPTY,
-                Optional.of(author.getUUID()), author.getGameProfile().getName());
+        Workpiece piece = new Workpiece(material, Optional.of(recipe), 0F, 0F, Workpiece.Step.CAST, 0, 0, 0,
+                Workpiece.Execution.EMPTY, Optional.of(author.getUUID()), author.getGameProfile().getName());
         piece.put(stack);
         Temperature t = ingot.get(ModDataComponents.TEMPERATURE.get());
         if (t != null) {
@@ -81,7 +79,7 @@ public final class Smithing {
         return stack;
     }
 
-    /** A peça rachou: vira sucata do metal, com menos pureza, que volta ao cadinho como minério. */
+    /** A peça rachou: vira sucata do metal, que volta ao cadinho como minério. */
     public static ItemStack toScrap(ItemStack stack, Workpiece piece) {
         SmithMaterial material = SmithMaterial.get(piece.material());
         Item scrapItem = material != null && material.scrap().isPresent() ? SmithMaterial.item(material.scrap().get())
@@ -90,8 +88,6 @@ public final class Smithing {
             return ItemStack.EMPTY;
         }
         ItemStack scrap = new ItemStack(scrapItem);
-        int loss = material.work().scrapPurityLoss();
-        scrap.set(ModDataComponents.PURITY.get(), Math.max(1, piece.purity() - loss));
         Temperature t = stack.get(ModDataComponents.TEMPERATURE.get());
         if (t != null) {
             scrap.set(ModDataComponents.TEMPERATURE.get(), t);

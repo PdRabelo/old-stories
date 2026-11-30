@@ -28,7 +28,6 @@
   "smithing": {
     "mold_cool_factor": 2.5,
     "crucible_cool_factor": 0.4,
-    "scrape_cooldown": 6,
     "smelt_xp": 8,
     "sharpen": {
       "ticks": 100,
@@ -53,7 +52,6 @@
       "sizzle": "minecraft:block.lava.extinguish",
       "crack": "minecraft:entity.item.break",
       "creak": "minecraft:block.chain.step",
-      "scrape": "minecraft:block.grindstone.use",
       "pour": "minecraft:item.bucket.empty_lava",
       "grind": "minecraft:block.grindstone.use"
     }

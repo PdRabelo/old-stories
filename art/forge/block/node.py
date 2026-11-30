@@ -23,8 +23,10 @@ Autoria (o arquivo do bloco em blocks/):
           harvest = dict(tool, tier, channel_ticks, xp, sound, fx,
                          profession="oldstories:mining", profession_xp=N  (trava e XP de profissão,
                          docs/OFICIOS_FERRARIA.md 4.3; sem profession, qualquer um colhe),
-                         gathering=dict(min_level, purity, extraction=dict(chance_at_min, per_level, per_dex,
-                                        max, fail_xp_factor, fail_sound))  (OFICIOS_FERRARIA seção 13),
+                         gathering=dict(min_level, yield_=True (rendimento: nível/DES/SOR decidem quantas
+                                        vezes a tabela rola, revisão O5b), extraction=dict(chance_at_min,
+                                        per_level, per_dex, max, fail_xp_factor, fail_sound))
+                                        (OFICIOS_FERRARIA seções 13 e 19),
           fail_loot (como loot: o que cai quando a extração falha; vira loot_table/harvest/<id>_fail),
                          grow=[ticks de cada estágio antes do maduro]  (len = stages - 1),
                          respawn=dict(radius, delay=(min, max), faces, hosts, vein, vein_radius, hidden,
@@ -312,7 +314,9 @@ def harvest_json(name, meta):
     out["harvest"] = "shared"
     if h.get("gathering"):
         g = dict(h["gathering"])
-        gj = {"min_level": int(g.get("min_level", 0)), "purity": bool(g.get("purity", False))}
+        gj = {"min_level": int(g.get("min_level", 0))}
+        if g.get("yield_"):
+            gj["yield"] = True
         if g.get("extraction"):
             e = dict(g["extraction"])
             if meta.get("fail_loot"):

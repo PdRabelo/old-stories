@@ -35,7 +35,6 @@ public final class Workshop {
 
     public static final TagKey<Item> TONGS = itemTag("forge_tongs");
     public static final TagKey<Item> HAMMERS = itemTag("forge_hammers");
-    public static final TagKey<Item> SCRAPERS = itemTag("forge_scrapers");
     /** O que abastece o braseiro (carvão, carvão vegetal). */
     public static final TagKey<Item> FUEL = itemTag("forge_fuel");
     /** O que acende o braseiro (isqueiro, bola de fogo). */

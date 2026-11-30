@@ -14,20 +14,15 @@
   "cool_per_second": 0.035,
   "melt_heat": 70,
   "ores_per_ingot": 2,
-  "default_purity": 40,
-  "slag_step": 20,
-  "slag_penalty": 6,
   "work": [
     45,
     85
   ],
-  "burn_purity": 1,
   "strike_cool": 2.5,
   "anneal_per_second": 1.0,
   "quench": [
     40,
     70
   ],
-  "crack_from": 60,
-  "scrap_purity_loss": 15
+  "crack_from": 60
 }

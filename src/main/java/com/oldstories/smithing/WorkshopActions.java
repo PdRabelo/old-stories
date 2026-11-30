@@ -47,8 +47,8 @@ public final class WorkshopActions {
         }
         boolean tongs = stack.is(Workshop.TONGS), fuel = stack.is(Workshop.FUEL),
                 igniter = stack.is(Workshop.IGNITERS), piece = stack.is(Workshop.NESTABLE),
-                ore = SmithMaterial.ofOre(stack) != null, scraper = stack.is(Workshop.SCRAPERS);
-        if (!tongs && !fuel && !igniter && !piece && !ore && !scraper) {
+                ore = SmithMaterial.ofOre(stack) != null;
+        if (!tongs && !fuel && !igniter && !piece && !ore) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide()) {
@@ -87,8 +87,6 @@ public final class WorkshopActions {
             }
         } else if (ore) {
             Smelting.addOre(sp, nest, stack);
-        } else if (scraper) {
-            Smelting.scrape(sp, nest, stack);
         } else if (Workshop.isHot(stack, level)) {
             Workshop.burn(sp);
         } else if (nest.nest().isEmpty()) {

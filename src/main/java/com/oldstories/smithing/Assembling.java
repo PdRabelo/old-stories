@@ -147,9 +147,8 @@ public final class Assembling {
             return;
         }
         ItemStack result = new ItemStack(SmithMaterial.item(resultId));
-        result.set(ModDataComponents.FORGED.get(), new ForgedItem(blade.material(), blade.purity(),
-                blade.recipe().get(), blade.tension(), blade.execution(), blade.author(), blade.authorName()));
-        result.set(ModDataComponents.PURITY.get(), blade.purity());
+        result.set(ModDataComponents.FORGED.get(), new ForgedItem(blade.material(), blade.recipe().get(),
+                blade.tension(), blade.execution(), blade.author(), blade.authorName()));
         for (int i = 0; i < AssemblyBenchBlockEntity.SLOTS; i++) {
             bench.set(i, ItemStack.EMPTY);
         }

@@ -19,12 +19,6 @@ public final class ItemTooltips {
     private ItemTooltips() {}
 
     public static void onTooltip(ItemTooltipEvent event) {
-        Integer purity = event.getItemStack().get(ModDataComponents.PURITY.get());
-        if (purity != null) {
-            ChatFormatting color = purity >= 80 ? ChatFormatting.AQUA : purity >= 50 ? ChatFormatting.GREEN
-                    : purity >= 30 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY;
-            event.getToolTip().add(1, Component.translatable("oldstories.item.purity", purity).withStyle(color));
-        }
         ItemStack stack = event.getItemStack();
         Level level = Minecraft.getInstance().level;
         float heat = Temperature.of(stack, level);
@@ -45,8 +39,8 @@ public final class ItemTooltips {
         CrucibleContents crucible = CrucibleContents.of(stack);
         if (crucible != null) {                                  // o cadinho (O5)
             event.getToolTip().add(1, Component.translatable(crucible.molten()
-                    ? "oldstories.item.crucible.molten" : "oldstories.item.crucible.ores", crucible.ores(),
-                    crucible.slag()).withStyle(ChatFormatting.GRAY));
+                    ? "oldstories.item.crucible.molten" : "oldstories.item.crucible.ores", crucible.ores())
+                    .withStyle(ChatFormatting.GRAY));
         }
         ForgedItem forged = stack.get(ModDataComponents.FORGED.get());
         if (forged != null && !forged.authorName().isEmpty()) {  // a arma montada (O5; qualidade e marca na O6)

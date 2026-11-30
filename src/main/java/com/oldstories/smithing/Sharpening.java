@@ -88,8 +88,8 @@ public final class Sharpening {
         WorkshopConfig.Sharpen config = WorkshopConfig.get().smithing().sharpen();
         Workpiece next = work.withStep(Workpiece.Step.SHARPENED, work.execution().withSharpen(score));
         if (score < config.formLossBelow()) {
-            next = next.withWork(next.form() - config.formLoss(), next.tension(), next.purity(), next.stage(),
-                    next.cracks(), next.execution());
+            next = next.withWork(next.form() - config.formLoss(), next.tension(), next.stage(), next.cracks(),
+                    next.execution());
         }
         next.put(piece);
         Smithing.name(piece, next);

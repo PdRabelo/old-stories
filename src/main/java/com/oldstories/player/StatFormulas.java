@@ -1,8 +1,8 @@
 package com.oldstories.player;
 
 /**
- * Fórmulas de progressão do personagem. Valores provisórios para o protótipo 1.
- * No futuro devem ir para arquivos de dados, para balancear sem recompilar.
+ * Fórmulas de progressão do personagem que ainda não foram para o JSON (nível, XP, regeneração, recarga global). Vida,
+ * mana, stamina, dano físico, crítico, esquiva e o resto estão em {@link CombatRules} e {@link CharacterStats}.
  */
 public final class StatFormulas {
     private StatFormulas() {}
@@ -17,22 +17,18 @@ public final class StatFormulas {
     public static final float HEALTH_REGEN_PER_SECOND = 0.02F;
     /** Fração da mana máxima regenerada por segundo. */
     public static final float MANA_REGEN_PER_SECOND = 0.03F;
-    /** Stamina regenerada por segundo (valor absoluto). */
-    public static final float STAMINA_REGEN_PER_SECOND = 25.0F;
+    /**
+     * Versão das regras de combate (sobe a cada /reload): os números guardados no {@link PlayerStats} são recalculados
+     * quando ela muda. Vida, mana, stamina e o resto vêm de {@link CharacterStats} (JSON), não mais daqui.
+     */
+    private static volatile int rulesVersion;
 
-    /** VIT aumenta a vida. */
-    public static float maxHealth(int level, int vitality) {
-        return 100 + 10 * vitality + 5 * (level - 1);
+    public static int rulesVersion() {
+        return rulesVersion;
     }
 
-    /** INT aumenta a mana (e, a partir do M2, o dano mágico). */
-    public static float maxMana(int level, int intelligence) {
-        return 50 + 8 * intelligence + 3 * (level - 1);
-    }
-
-    /** AGI aumenta a stamina (e, a partir do M2, a velocidade de conjuração). */
-    public static float maxStamina(int agility) {
-        return 100 + 2 * agility;
+    public static void bumpRulesVersion() {
+        rulesVersion++;
     }
 
     /** Tempo mínimo entre duas skills quaisquer (recarga global), em ticks. */
@@ -46,26 +42,20 @@ public final class StatFormulas {
     /** Redução de velocidade de movimento enquanto conjura (0,5 = metade). */
     public static final float CASTING_SLOWDOWN = 0.5F;
 
-    /** Stamina gasta por esquiva. */
-    public static final float DODGE_STAMINA_COST = 30F;
-    /** Tempo mínimo entre duas esquivas, em ticks. */
-    public static final int DODGE_COOLDOWN_TICKS = 12;
-    /** Janela de invulnerabilidade no começo da esquiva, em ticks (6 = 0,3 s). */
-    public static final int DODGE_INVULNERABLE_TICKS = 6;
-    /** Força do impulso horizontal da esquiva. */
-    public static final double DODGE_SPEED = 1.1;
-
     /** INT aumenta o dano mágico. */
     public static float magicDamage(float base, float perIntelligence, int intelligence) {
         return base + perIntelligence * intelligence;
     }
 
-    /** AGI encurta o tempo de conjuração. Sem cast continua sem cast. */
-    public static int castTicks(int baseTicks, int agility) {
+    /**
+     * A velocidade de conjuração ({@code cast_speed}, hoje da DES; docs/EQUIPAMENTO.md 3.4) encurta o tempo de
+     * conjuração. Sem cast continua sem cast.
+     */
+    public static int castTicks(int baseTicks, float castSpeed) {
         if (baseTicks <= 0) {
             return 0;
         }
-        return Math.max(5, Math.round(baseTicks * 100F / (100F + 3F * agility)));
+        return Math.max(5, Math.round(baseTicks * 100F / (100F + Math.max(0F, castSpeed))));
     }
 
     /** XP necessária para sair do nível atual. Zero no nível máximo. */

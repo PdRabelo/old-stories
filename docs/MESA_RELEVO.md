@@ -358,3 +358,32 @@ emoldurada) e o teto áspero nas três câmaras da gaveta (`aspero` 14/10/10).
 Limites: a forma é escolhida entre as três (nada de escultura livre); o lábio segue a beira que a linha diz (linha
 fora da beira = lábio torto); a vista do jogador não desenha árvores nem obras. Próximo: R3, integração com o `/lote`
 e o modo relevo da mesa.
+
+### R2 — o retorno do jogo (2026-11-29)
+
+O usuário viu no jogo. **O arco ficou muito bom.** A gaveta, olhada como um todo, não:
+
+| O que se vê | A causa provável (no motor, não no gosto) | O que falta na ferramenta |
+|---|---|---|
+| "três bolas esculpidas": duas menores dos lados e uma no meio | a gaveta são três `camara`, e a câmara é um elipsoide liso; de longe a silhueta de cada uma aparece | uma forma de vão que não seja elipsoide: boca irregular, câmaras que se fundem, abside, colunas |
+| chão de dentro reto e sem vida, sem bioma | a câmara tem piso plano por definição e nada pinta o chão dela (o chão por área só olha o topo da coluna, que está acima do teto) | relevo do piso (degraus, blocos caídos, poças), chão e plantas de caverna, luz |
+| colunas de pedra que não chegam ao chão | o vão corta a parte de baixo de colunas do mapa de alturas (as pontas da serra entre os saltos) e a de cima fica pendurada | uma regra no `checar`/teste: coluna com rocha acima do vão e ar embaixo, mais fina que N, é erro |
+| paredões retos e monocromáticos | o paredão da gaveta não tem área de `paredes:` (só o vale tem): o jogo enche de pedra do bioma; e o `planalto` sem `patamar` faz parede vertical lisa | pele nas faces de toda a vitrine (não só onde alguém pediu); quebra da face (contrafortes, reentrâncias) como regra da carta |
+| cachoeiras em fita | o salto sai de uma lagoa por um canal de largura fixa (`vale: 1`) e cai como uma lâmina de 1 a 3 blocos | queda com largura e véu (várias lâminas, espuma), lagoa que transborda numa beira larga |
+
+**A lição de processo:** cada peça foi julgada sozinha (o arco pela vista dele, os lábios pela deles) e a gaveta, que
+era o lugar, nunca foi olhada inteira contra a carta de estilo depois da R2. A prévia e as vistas existem; faltou o
+passo "olhar o lugar inteiro de longe, como o jogador chega" antes de construir. Passa a ser regra do `/relevo`
+(autocrítica) e de toda fase: **o portão de uma fase é o lugar inteiro, não a peça nova**.
+
+Dificuldades desta sessão (para a próxima ir mais rápido):
+- achar a beira de um paredão foi um script descartável (a maior queda em 4 blocos por coluna): vira comando
+  (`mesa relevo beira <área>`, que devolve a linha pronta para um `beiral`);
+- a oblíqua não mostra lábio nem vão: a vista do jogador é o juiz da pedra no ar e de câmara;
+- a pele do vale (estratos avermelhados) destoou do paredão cinza: pele é escolhida pelo lugar em volta, não pelo
+  último usado;
+- um paredão de 140 pede avanço de 18+ no lábio, senão some.
+
+Próximo, antes da R3: **refazer a gaveta** com o que falta acima (forma de vão, piso vivo, pele nas faces, sem
+colunas penduradas, quedas largas), cada item como ferramenta reutilizável e com teste, e o portão sendo a vista
+do lugar inteiro.

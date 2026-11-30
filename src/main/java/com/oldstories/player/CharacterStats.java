@@ -1,0 +1,62 @@
+package com.oldstories.player;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Os números do personagem (docs/EQUIPAMENTO.md 3.1 e 3.4): base + nível + atributos (regras em {@link CombatRules}) +
+ * equipamento ativo, com os tetos aplicados. Imutável; {@link PlayerStats} guarda o último calculado.
+ *
+ * <p>As chaves e as unidades (quem lê cada uma):
+ * <ul>
+ * <li>{@code max_health}, {@code max_mana}, {@code max_stamina}: pontos. {@code stamina_regen}: por segundo.
+ * <li>{@code physical_max}: teto do dano físico sem arma (a arma soma {@code physical_attack}). {@code physical_floor}:
+ * o piso do golpe, em % do teto. {@code accuracy}: precisão contra a {@code evasion} do mob.
+ * <li>{@code crit_chance} (%), {@code crit_bonus} (% a mais sobre o dano máximo).
+ * <li>{@code attack_speed} (% sobre a velocidade de ataque), {@code reach} (blocos a mais de alcance).
+ * <li>{@code cast_speed}: conjuração = tempo × 100 / (100 + cast_speed).
+ * <li>{@code dodge_fatigue_reduction} (% do acréscimo das esquivas seguidas que some), {@code dodge_distance} (%).
+ * <li>{@code defense} e {@code resistance}: dano físico e mágico × 100 / (100 + valor).
+ * <li>{@code cc_reduction} e {@code magic_effect_resistance} (% a menos de duração dos status de controle e dos
+ * efeitos mágicos), {@code knockback_resistance} (% do empurrão que some).
+ * <li>{@code effect_chance} (% a mais na chance de efeito secundário das magias), {@code magic_power} (% a mais no dano
+ * mágico).
+ * </ul>
+ */
+public record CharacterStats(Map<String, Float> values) {
+
+    public static final CharacterStats EMPTY = new CharacterStats(Map.of());
+
+    public float get(String key) {
+        return values.getOrDefault(key, 0F);
+    }
+
+    /** Os números de um personagem com esse nível, esses atributos e esse equipamento ativo. */
+    public static CharacterStats compute(int level, Map<RpgAttribute, Integer> attributes, Map<String, Float> equipment) {
+        CombatRules.Rules rules = CombatRules.rules();
+        Map<String, Float> out = new HashMap<>(rules.base());
+        rules.perLevel().forEach((k, v) -> out.merge(k, v * Math.max(0, level - 1), Float::sum));
+        for (RpgAttribute attribute : RpgAttribute.values()) {
+            CombatRules.AttributeRule rule = CombatRules.attribute(attribute);
+            int points = attributes.getOrDefault(attribute, StatFormulas.BASE_ATTRIBUTE);
+            if (rule != null) {
+                rule.perPoint().forEach((k, v) -> out.merge(k, v * points, Float::sum));
+            }
+        }
+        equipment.forEach((k, v) -> out.merge(k, v, Float::sum));
+        rules.caps().forEach((k, cap) -> out.computeIfPresent(k, (key, v) -> Math.min(v, cap)));
+        return new CharacterStats(Map.copyOf(out));
+    }
+
+    /** Chance de acerto (0 a 1) de um golpe físico com essa precisão contra essa evasão. */
+    public static float hitChance(float accuracy, float evasion) {
+        CombatRules.Hit hit = CombatRules.rules().hit();
+        float pct = hit.base() + (accuracy - evasion) * hit.perPoint();
+        return Math.max(hit.min(), Math.min(hit.max(), pct)) / 100F;
+    }
+
+    /** Redução de dano por defesa ou resistência: dano × 100 / (100 + valor). */
+    public static float reduce(float amount, float value) {
+        return value <= 0 ? amount : amount * 100F / (100F + value);
+    }
+}

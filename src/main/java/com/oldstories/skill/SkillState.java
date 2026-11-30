@@ -31,6 +31,9 @@ public class SkillState {
 
     long dodgeInvulnerableUntil;
     long dodgeCooldownUntil;
+    /** A última esquiva e quantas vieram coladas (fadiga, docs/EQUIPAMENTO.md 3.4). */
+    long lastDodge = Long.MIN_VALUE / 2;
+    int dodgeChain;
 
     public boolean isCombatMode() {
         return combatMode;

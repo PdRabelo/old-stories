@@ -6,6 +6,7 @@ import com.oldstories.OldStories;
 import com.oldstories.combat.DamageNumbers;
 import com.oldstories.network.SyncSkillStatePayload;
 import com.oldstories.player.ClassDefinition;
+import com.oldstories.player.CombatRules;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.StatFormulas;
@@ -204,12 +205,16 @@ public final class SkillManager {
         SkillState state = state(player);
         long now = player.serverLevel().getGameTime();
         PlayerStats stats = PlayerStatsManager.get(player);
-        if (now < state.dodgeCooldownUntil || stats.getStamina() < StatFormulas.DODGE_STAMINA_COST) {
+        CombatRules.Dodge dodge = CombatRules.rules().dodge();
+        float cost = dodgeCost(state, stats, now);
+        if (now < state.dodgeCooldownUntil || stats.getStamina() < cost) {
             return;
         }
-        stats.setStamina(stats.getStamina() - StatFormulas.DODGE_STAMINA_COST);
-        state.dodgeCooldownUntil = now + StatFormulas.DODGE_COOLDOWN_TICKS;
-        state.dodgeInvulnerableUntil = now + StatFormulas.DODGE_INVULNERABLE_TICKS;
+        state.dodgeChain = now - state.lastDodge <= dodge.fatigueWindowTicks() ? state.dodgeChain + 1 : 0;
+        state.lastDodge = now;
+        stats.setStamina(stats.getStamina() - cost);
+        state.dodgeCooldownUntil = now + dodge.cooldownTicks();
+        state.dodgeInvulnerableUntil = now + dodge.invulnerableTicks();    // janela fixa: atributo nenhum mexe
 
         if (state.isCasting()) {
             state.clearCast();
@@ -221,6 +226,17 @@ public final class SkillManager {
                 6, 0.3, 0.1, 0.3, 0.02);
         player.level().playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS,
                 0.6F, 1.6F);
+    }
+
+    /**
+     * O custo da próxima esquiva: o base, mais {@code fatigue_step}% por esquiva colada na anterior (dentro da janela
+     * de fadiga), menos a parte que a AGI tira ({@code dodge_fatigue_reduction}).
+     */
+    public static float dodgeCost(SkillState state, PlayerStats stats, long now) {
+        CombatRules.Dodge dodge = CombatRules.rules().dodge();
+        int chain = now - state.lastDodge <= dodge.fatigueWindowTicks() ? state.dodgeChain + 1 : 0;
+        float extra = chain * dodge.fatigueStep() / 100F * (1F - stats.stats().get("dodge_fatigue_reduction") / 100F);
+        return dodge.cost() * (1F + Math.max(0F, extra));
     }
 
     /** Durante a janela da esquiva, o jogador não leva dano. */

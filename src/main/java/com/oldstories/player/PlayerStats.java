@@ -40,6 +40,11 @@ public class PlayerStats {
     // Estado temporário, não salvo.
     private long lastHurtGameTime = Long.MIN_VALUE / 2;
     private boolean dirty = true;
+    /** O que o equipamento ativo soma (docs/EQUIPAMENTO.md), posto pelo PlayerStatsManager.refresh. */
+    private Map<String, Float> equipment = Map.of();
+    /** Os números calculados; null = recalcular (mudou nível, atributo, equipamento ou as regras). */
+    private CharacterStats cached;
+    private int cachedVersion = -1;
 
     public PlayerStats() {
         this(1, 0, 0, Map.of(), 0F, 0F, false, ClassDefinition.DEFAULT.toString(), 0);
@@ -69,16 +74,31 @@ public class PlayerStats {
 
     // --- Valores derivados ---
 
+    /** Os números do personagem (base + nível + atributos + equipamento), recalculados só quando algo muda. */
+    public CharacterStats stats() {
+        if (cached == null || cachedVersion != StatFormulas.rulesVersion()) {
+            cached = CharacterStats.compute(level, attributes, equipment);
+            cachedVersion = StatFormulas.rulesVersion();
+        }
+        return cached;
+    }
+
+    public void setEquipment(Map<String, Float> equipment) {
+        this.equipment = Map.copyOf(equipment);
+        this.cached = null;
+        markDirty();
+    }
+
     public float getMaxHealth() {
-        return StatFormulas.maxHealth(level, getAttribute(RpgAttribute.VITALITY));
+        return Math.max(1F, stats().get("max_health"));
     }
 
     public float getMaxMana() {
-        return StatFormulas.maxMana(level, getAttribute(RpgAttribute.INTELLIGENCE));
+        return Math.max(0F, stats().get("max_mana"));
     }
 
     public float getMaxStamina() {
-        return StatFormulas.maxStamina(getAttribute(RpgAttribute.AGILITY));
+        return Math.max(0F, stats().get("max_stamina"));
     }
 
     public int getXpToNextLevel() {
@@ -141,6 +161,7 @@ public class PlayerStats {
 
     public void setLevel(int level) {
         this.level = Math.max(1, Math.min(level, StatFormulas.MAX_LEVEL));
+        cached = null;
         markDirty();
     }
 
@@ -156,6 +177,7 @@ public class PlayerStats {
 
     public void setAttribute(RpgAttribute attribute, int value) {
         attributes.put(attribute, Math.max(StatFormulas.BASE_ATTRIBUTE, value));
+        cached = null;
         markDirty();
     }
 
@@ -209,6 +231,7 @@ public class PlayerStats {
         for (RpgAttribute attribute : RpgAttribute.values()) {
             attributes.put(attribute, StatFormulas.BASE_ATTRIBUTE);
         }
+        cached = null;
         mana = getMaxMana();
         stamina = getMaxStamina();
         markDirty();

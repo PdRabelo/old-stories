@@ -1,7 +1,6 @@
 package com.oldstories.skill;
 
 import com.oldstories.player.PlayerStats;
-import com.oldstories.player.RpgAttribute;
 import com.oldstories.player.StatFormulas;
 
 import net.minecraft.resources.ResourceLocation;
@@ -22,8 +21,8 @@ public record Skill(ResourceLocation id, SkillDefinition definition) {
         return definition.timeline().isPresent();
     }
 
-    /** Tempo de conjuração já com o bônus de AGI. Zero = instantânea. */
+    /** Tempo de conjuração já com a velocidade de conjuração (DES, docs/EQUIPAMENTO.md 3.4). Zero = instantânea. */
     public int castTicks(PlayerStats stats) {
-        return StatFormulas.castTicks(definition.castTicks(), stats.getAttribute(RpgAttribute.AGILITY));
+        return StatFormulas.castTicks(definition.castTicks(), stats.stats().get("cast_speed"));
     }
 }

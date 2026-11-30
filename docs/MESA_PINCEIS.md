@@ -13,6 +13,7 @@
 | O fluxo do pedido (`/relevo`) | `python -m mesa relevo ficha <id> [alvo]`, `croquis <id>`, `propor <id>`, `aceitar <id>` (ver `MESA_RELEVO.md`, R1) | ~15 s / ~10 s por variação |
 | Pincel novo ou mudado | `python -m pytest tests/test_relevo_fumaca.py -q` | ~15 s |
 | Conferir a água | `python -m mesa relevo agua [<id> \| caixa]` | ~7 s (relevo guardado) |
+| Julgar uma queda ou uma pedra no ar | `python -m mesa relevo quedas [rio ...]`, `python -m mesa relevo rochas [id ...]` (vista do jogador, em perspectiva) | ~30 a 50 s |
 | Ao jogo | `python -m mesa construir` + `python -m mesa instalar --esperar` | ~3 min |
 | Bateria inteira (uma vez, no fim) | `python -m pytest tests/test_mesa_e3.py tests/test_mesa_e3_vegetacao.py -q` | ~5 min |
 
@@ -20,7 +21,7 @@ O relevo fino da vitrine fica guardado (`out/cache/relevo_<vitrine>.npz`): quand
 refeita (`mesa/terreno/incremental.py`; `MESA_SEM_CACHE=1` desliga). Por isso o `montar` caiu de ~100 s para ~16 s
 quando pouco mudou.
 
-A prévia mostra **a forma do chão e a pele aproximada**: sem água, árvores nem obras. O mapa geral e a vista
+A prévia mostra **a forma do chão, a pele aproximada, a água e a pedra no ar**: sem árvores nem obras. O mapa geral e a vista
 isométrica do `construir` não mostram a pele (neve, cinza). O jogo é o teste final.
 
 ## 1. Os pincéis
@@ -41,10 +42,13 @@ a pegadinha. Todos são aplicados **em ordem** (o de baixo vê o chão que os de
 | `agulhas` | pilares de parede reta com entulho no pé | o pé é a **mediana do chão em volta**: mudar o chão perto muda a agulha |
 | `desfiladeiro` | garganta de paredes íngremes com patamar no meio | `piso` absoluto: fora da crista vira vale raso, nunca abaixo do mar |
 | `vulcao` | cone côncavo até a borda da cratera (`topo`), cratera (`cratera`, `profundidade`) de fundo plano (a lagoa de lava), `sulcos` radiais, `degraus` de rocha em manchas na saia, `cones` parasitas `[[x, z, raio, altura]]`; `pe` = o chão em volta | dê `pe` explícito: sem ele o pé é a mediana da janela e muda com o recorte; a saia emenda por máximo suave e some na borda (fora dela o chão não muda) |
-| `camara` | **vão**: elipsoide com piso plano escavado no relevo (`centro`, `piso`, `raio: [rx, ry, rz]`, `elevar`); não mexe na altura, vai para o pacote como câmara do osw (o Java já escava) | o `piso` tem de ser **igual ao chão da frente** (patamar), senão vira degrau na boca; o teto é liso (sem `rough`: a vitrine não tem configuração de caverna); a água não pode ter contorno debaixo do teto (ver 3) |
+| `camara` | **vão**: elipsoide com piso plano escavado no relevo (`centro`, `piso`, `raio: [rx, ry, rz]`, `elevar`); não mexe na altura, vai para o pacote como câmara do osw (o Java já escava) | o `piso` tem de ser **igual ao chão da frente** (patamar), senão vira degrau na boca; `aspero: N` (R2) faz o teto subir e descer até ~0,4 x N blocos (o `rough` do osw; o pacote leva só o ruído do teto, sem cavernas naturais); a água não pode ter contorno debaixo do teto (ver 3) |
 | `nivelar` | área num nível só (`altura`, ou a média de dentro); borda `talude` ou `arrimo` | sem `altura`, o nível é a média do chão de dentro: muda quando o chão muda |
 | `deslocar` | sobe ou desce a área inteira (`quanto`) | — |
 | `estrada` | corta e aterra o leito no perfil alisado | **o perfil é da estrada inteira**: mexer no chão em qualquer ponto dela muda o leito todo |
+| `arco` | **pedra no ar** (R2): arco de rocha entre dois pés (`pontos: [[A], [B]]`), `vao` (livre debaixo do meio, acima do pé mais alto) ou `topo`, `grossura`, `largura`, `pe` (engrossa no pé), `curva` (0,4 meia-lua, 1 ogiva), `aspero` | não mexe na altura: vira **peça** de pedra (como as árvores). Pés em alturas diferentes = ponte de pedra. O pé assenta na mediana do chão em volta: num degrau, ponha o ponto no patamar de baixo ou de cima, não na beira |
+| `beiral` | **pedra no ar**: lábio que sai da beira de um paredão (`pontos` = a beira, onde o chão de cima acaba), `avanco`, `grossura`, `lado` (auto = para o mais baixo), `y` (opcional) | a altura vem do chão **6 blocos para dentro** da linha, alisada: ponha a linha na beira de verdade (a ficha e a grade de alturas mostram). Não ponha lábio em cima de uma cachoeira: a água cairia na pedra. Paredão de 100+ pede `avanco` de 18+, senão some |
+| `cogumelo` | **pedra no ar**: um cogumelo de pedra em cada ponto (`altura`, `raio_pe`, `cintura`, `chapeu`, `chapeu_altura`, `inclina`; número ou faixa `[min, max]` sorteada por ponto) | o chapéu é largo: pontos a menos de 2 x `chapeu` se fundem |
 
 ![colina](pinceis/colina.png)
 ![planalto](pinceis/planalto.png)
@@ -53,12 +57,23 @@ a pegadinha. Todos são aplicados **em ordem** (o de baixo vê o chão que os de
 ![camara](pinceis/camara.png)
 ![agulhas](pinceis/agulhas.png)
 ![desfiladeiro](pinceis/desfiladeiro.png)
+![arco](pinceis/arco.png)
+![beiral](pinceis/beiral.png)
+![cogumelo](pinceis/cogumelo.png)
 
 (As outras estão em [`pinceis/`](pinceis/).)
 
 **Pincel novo:** função em `mesa/terreno/relevo.py` + `FUNCOES` + `checar`; exemplo em `mesa/terreno/galeria.py`
 (sem ele o teste de fumaça falha); alcance em `mesa/terreno/incremental.py` (sem ele, mexer no pincel refaz a vitrine
 inteira, que é correto mas lento). Se ele não tem `pontos`, o rótulo do mapa já sabe lidar (`ponto_do_rotulo`).
+
+**Pedra no ar** (`mesa/terreno/rochas.py`): `arco`, `beiral` e `cogumelo` são pincéis que não mexem no mapa de
+alturas. Cada item vira uma forma 3D (distância a uma curva ou a uma beira + ruído 3D), assentada no chão (desce
+`enterra` blocos, padrão 3) e vestida: **grama no alto** só onde a cara de cima é quase plana (`topo_bloco`, padrão
+grama e musgo) e, nas faces, a **pele das paredes** (`pele: <parede do chao.yaml>`, padrão estratos cinza). Vai ao
+jogo como uma peça por item (template sem ar, `reserve: false`); o Java não muda. Árvore não nasce debaixo (até 24
+acima do chão) nem planta no pé. A prévia (oblíqua e de cima) e a vista do jogador (`relevo rochas`) desenham os
+blocos de verdade. Forma nova = função em `FORMAS` de `rochas.py` + exemplo na galeria.
 
 ## 2. A pele (o bloco de cima por altura e inclinação)
 

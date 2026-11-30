@@ -1,6 +1,7 @@
 """Prévia rápida do relevo (protótipo da peça 3.1 de docs/MESA_RELEVO.md): roda só os pincéis num recorte e
 desenha, em segundos, a vista de cima (sombreado + curvas de nível) e uma vista oblíqua em voxels, com as
-câmaras (o vão) escavadas. Com a água de verdade (lagos, rios, pedras e a lâmina das quedas); sem árvores nem obras.
+câmaras (o vão) escavadas e a pedra no ar (arcos, beirais, cogumelos: rochas.py) por cima. Com a água de verdade
+(lagos, rios, pedras e a lâmina das quedas); sem árvores nem obras.
 
     python -m mesa relevo previa <x0 z0 largura profundidade | id> [--de sul|leste|norte|oeste|todos] [--k 0.35]
     (ou python -m mesa.terreno.previa campina ..., os mesmos argumentos)
@@ -150,10 +151,60 @@ def agua_do_recorte(v, pl, terreno_v, x0, z0, w, d):
     return h[sl].copy(), topo[sl], cai[sl], ag.pedras[sl], ag.rocha[sl]
 
 
-def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None, agua=None):
+def _rochas_do_recorte(vd, terreno, ctx, h, x0, z0, w, d):
+    """A pedra no ar que toca o recorte, assentada no chão. Se alguma forma passa da beira do recorte, o chão dela
+    vem de um relevo maior (sem água), para o pé não assentar na beira repetida."""
+    from .relevo import relevo_recorte
+    from .rochas import Chao, caixa, eh_rocha, rochas
+    its = [it for it in terreno if eh_rocha(it)]
+    if not its:
+        return []
+    cx = (x0, z0, x0 + w - 1, z0 + d - 1)
+    toca = []
+    for it in its:
+        a = caixa(it)
+        if not (a[2] < cx[0] or cx[2] < a[0] or a[3] < cx[1] or cx[3] < a[1]):
+            toca.append((it, a))
+    if not toca:
+        return []
+    ux0 = min([x0] + [a[0] for _, a in toca]); uz0 = min([z0] + [a[1] for _, a in toca])
+    ux1 = max([x0 + w - 1] + [a[2] for _, a in toca]); uz1 = max([z0 + d - 1] + [a[3] for _, a in toca])
+    if (ux0, uz0, ux1, uz1) == cx:
+        chao = Chao(h, x0, z0)
+    else:
+        hu = relevo_recorte(ux0, uz0, ux1 - ux0 + 1, uz1 - uz0 + 1, terreno, ctx)
+        hu[z0 - uz0:z0 - uz0 + d, x0 - ux0:x0 - ux0 + w] = h           # dentro do recorte, o chão já com a água
+        chao = Chao(hu, ux0, uz0)
+    return rochas([it for it, _ in toca], chao, getattr(vd, "vegetacao", None))
+
+
+def _rochas_de_cima(h, cor, lista, x0, z0):
+    """A vista de cima com a pedra no ar: onde o alto da rocha passa do chão, vale a rocha (altura e cor do topo)."""
+    if not lista:
+        return h, cor
+    nz, nx = h.shape
+    h, cor = h.copy(), cor.copy()
+    for r in lista:
+        i, j = r.x - x0, r.z - z0
+        ok = (i >= 0) & (i < nx) & (j >= 0) & (j < nz)
+        if not ok.any():
+            continue
+        i, j, y, b = i[ok], j[ok], r.y[ok], r.bloco[ok]
+        ordem = np.lexsort((y, j * nx + i))                # por coluna, o mais alto por último
+        col = (j * nx + i)[ordem]
+        ult = np.r_[col[1:] != col[:-1], True]
+        jj, ii, yy, bb = j[ordem][ult], i[ordem][ult], y[ordem][ult], b[ordem][ult]
+        sobe = yy + 1 > h[jj, ii]
+        pal = np.array([COR_BLOCO.get(n, (125, 125, 125)) for n in r.nomes], np.float64)
+        h[jj[sobe], ii[sobe]] = yy[sobe] + 1.0
+        cor[jj[sobe], ii[sobe]] = pal[bb[sobe]]
+    return h, cor
+
+
+def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None, agua=None, rochas=None, teto=None):
     """Vista oblíqua em voxels, fatia por fatia de trás para a frente (pintor ao contrário: a da frente primeiro,
     só pinta onde ainda está vazio). As câmaras viram ar de verdade. `parede` = paredes(...): as faces pintadas
-    com a mesma escolha de bloco do jogo."""
+    com a mesma escolha de bloco do jogo. `rochas` = lista de rochas.Rocha (pedra no ar), com os blocos delas."""
     from .parede import deslocamento, escolher, nomes as nomes_parede
     from osw.core.cavemodel import chamber_air
     nz, nx = h.shape
@@ -169,6 +220,9 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None, ag
         hi = np.where(molhado, np.maximum(hi, topo_agua + 1), hi)
     ymin = int(hi.min()) - 6
     ymax = int(hi.max()) + 1
+    rochas = [r for r in (rochas or []) if len(r)]
+    if rochas:
+        ymax = max(ymax, max(int(r.y.max()) for r in rochas) + 2)
     ny = ymax - ymin
     Xw = np.arange(nx) + x0
     Zw = np.arange(nz) + z0
@@ -183,13 +237,27 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None, ag
         if j0 >= j1 or i0 >= i1:
             continue
         zz, yy, xx = np.meshgrid(Zw[j0:j1], Y, Xw[i0:i1], indexing="ij")
-        sol[j0:j1, :, i0:i1] &= ~chamber_air(c, None, xx, yy, zz)
+        sol[j0:j1, :, i0:i1] &= ~chamber_air(c, teto, xx, yy, zz)
+    rk = None
+    if rochas:                                       # a pedra no ar: índice + 1 na paleta de todas as rochas
+        rk = np.zeros(sol.shape, np.uint16)
+        pal_r, base_ = [], 0
+        for r in rochas:
+            pal_r += [COR_BLOCO.get(n, (125, 125, 125)) for n in r.nomes]
+            i, j, yy = r.x - x0, r.z - z0, r.y - ymin
+            ok = (i >= 0) & (i < nx) & (j >= 0) & (j < nz) & (yy >= 0) & (yy < ny)
+            rk[j[ok], yy[ok], i[ok]] = r.bloco[ok] + 1 + base_
+            base_ += len(r.nomes)
+        pal_r = np.array([(0, 0, 0)] + pal_r, np.float64)
+        sol |= rk > 0
     # gira para a câmera
     rot = {"sul": lambda a: a, "norte": lambda a: a[::-1, :, ::-1],
            "leste": lambda a: np.transpose(a, (2, 1, 0))[:, :, ::-1], "oeste": lambda a: np.transpose(a, (2, 1, 0))[::-1]}[de]
     rotc = {"sul": lambda a: a, "norte": lambda a: a[::-1, ::-1], "leste": lambda a: np.transpose(a, (1, 0, 2))[:, ::-1],
             "oeste": lambda a: np.transpose(a, (1, 0, 2))[::-1]}[de]
     sol = rot(sol)
+    if rk is not None:
+        rk = rot(rk)
     cor = rotc(cor)
     hi = rotc(hi[..., None])[..., 0]
     chao_i, topo_agua, base_queda = (rotc(a[..., None])[..., 0] for a in (chao_i, topo_agua, base_queda))
@@ -231,6 +299,8 @@ def obliqua(h, cor, camaras, x0, z0, de="sul", k=0.55, escala=2, parede=None, ag
                                   p_off[z][sel][None, :])
                     rocha[:, sel] = pal[q][ii]
         c = np.where(superf[..., None], base, rocha)
+        if rk is not None and rk[z].any():
+            c = np.where((rk[z] > 0)[..., None], pal_r[rk[z]], c)
         molha = (Y[:, None] >= chao_i[z][None, :]) & (Y[:, None] <= topo_agua[z][None, :])
         if molha.any():
             fundo_ = np.clip((topo_agua[z] - chao_i[z]) / 8.0, 0, 1)[None, :, None]
@@ -392,6 +462,8 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
         cor[pedras_] = PEDRA_RIO
         cor[rocha_ & (incl >= 0.75)] = PEDRA_RIO
     cams = _camaras(vd, x0, z0, w, d)
+    from .vaos import teto
+    pedras_ar = _rochas_do_recorte(vd, terreno, ctx, h, x0, z0, w, d)
     par = paredes(v, h, X, Z, None if agua_ is None else rocha_)
     pasta = Path(pasta) if pasta else OUT / (nome or f"{x0}_{z0}")
     pasta.mkdir(parents=True, exist_ok=True)
@@ -402,14 +474,18 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
         cima_cor = np.where(molhado_[..., None], AGUA_RASA + (AGUA_FUNDA - AGUA_RASA) * np.nan_to_num(fundo_)[..., None],
                             cor)
         cima_cor = np.where((molhado_ & np.isfinite(cai_))[..., None], ESPUMA, cima_cor)
+    cima_h, cima_cor = _rochas_de_cima(cima_h, cima_cor, pedras_ar, x0, z0)
     de_cima(cima_h, cima_cor).save(pasta / "cima.png")
     imgs = {"cima": "cima.png"}
     for lado in (lados or [de]):
         obliqua(h, cor, cams, x0, z0, de=lado, k=k, parede=par,
-                agua=None if agua_ is None else (nivel_, cai_)).save(pasta / f"obliqua_{lado}.png")
+                agua=None if agua_ is None else (nivel_, cai_), rochas=pedras_ar,
+                teto=teto(vd)).save(pasta / f"obliqua_{lado}.png")
         imgs[f"obliqua_{lado}"] = f"obliqua_{lado}.png"
     info = {"x0": x0, "z0": z0, "largura": w, "profundidade": d, "imagens": imgs,
             "chao": [float(h.min() - 1), float(h.max() - 1)], "camaras": [c.id for c in cams],
+            "rochas": [{"id": r.id, "blocos": len(r), "y": [int(r.y.min()), int(r.y.max())] if len(r) else None}
+                       for r in pedras_ar],
             "tempo": {"relevo": round(t1 - t0, 1), "imagens": round(time.time() - t1, 1)}}
     from .carta import avisos, medidas
     info["carta"] = {"medidas": medidas(h_relevo)}
@@ -423,7 +499,7 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
     dt = info["tempo"]
     extra = f"; delta: sobe até {info['delta']['sobe_ate']}, desce até {info['delta']['desce_ate']}" if antes is not None else ""
     print(f"prévia {x0},{z0} {w}x{d}: relevo {dt['relevo']} s, imagens {dt['imagens']} s; chão "
-          f"{info['chao'][0]:.0f}..{info['chao'][1]:.0f}; {len(cams)} câmara(s){extra} -> {pasta}")
+          f"{info['chao'][0]:.0f}..{info['chao'][1]:.0f}; {len(cams)} câmara(s), {len(pedras_ar)} pedra(s) no ar{extra} -> {pasta}")
     cm = info["carta"]["medidas"]
     print(f"carta: morno {cm['morno']:.0%}, protagonista {cm['protagonista']:.0f}, maior paredão {cm['maior_face']:.0f}, "
           f"parede {cm['faces_altas']:.1%} do recorte, desnível p90 {cm['desnivel_p90']:.0f}")

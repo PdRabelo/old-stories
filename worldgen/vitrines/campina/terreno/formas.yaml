@@ -140,18 +140,21 @@ itens:
     piso: 118
     raio: [115, 52, 72]
     elevar: 8
+    aspero: 14            # R2: teto áspero (o rough do osw)
   - id: gaveta_oeste
     pincel: camara
     centro: [750, 246]
     piso: 118
     raio: [60, 34, 50]
     elevar: 4
+    aspero: 10
   - id: gaveta_leste
     pincel: camara
     centro: [975, 244]
     piso: 118
     raio: [62, 38, 54]
     elevar: 4
+    aspero: 10
 
   - id: coxilha_do_leste
     pincel: colina

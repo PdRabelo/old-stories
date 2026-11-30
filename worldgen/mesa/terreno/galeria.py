@@ -38,11 +38,18 @@ EXEMPLOS = {
     "nivelar": {"pincel": "nivelar", "pontos": QUADRADO, "altura": 80, "borda": "talude", "largura": 6},
     "deslocar": {"pincel": "deslocar", "pontos": QUADRADO, "quanto": 5, "largura": 8},
     "estrada": {"pincel": "estrada", "pontos": [[10, 128], [246, 140]], "largura": 5},
+    # pedra no ar (rochas.py): não mexem no relevo, viram peça
+    "arco": {"pincel": "arco", "pontos": [[70, 150], [186, 160]], "vao": 26, "grossura": 9, "largura": 11},
+    "beiral": {"pincel": "beiral", "pontos": [[66, 188], [128, 192], [184, 186]], "avanco": 13, "grossura": 7},
+    "cogumelo": {"pincel": "cogumelo", "pontos": [[90, 120], [150, 140], [120, 190]], "altura": [12, 20],
+                 "chapeu": [8, 11]},
 }
 # a câmara só aparece com um paredão em volta: o exemplo da galeria põe um planalto e a boca na face sul
 CENA = {"camara": [dict(EXEMPLOS["planalto"], id="paredao", topo=130),
                    dict(EXEMPLOS["camara"], id="ex_camara", centro=[128, 190], piso=76, raio=[40, 18, 30])],
-        "serra": [dict(EXEMPLOS["planalto"], id="paredao", topo=110)]}
+        "serra": [dict(EXEMPLOS["planalto"], id="paredao", topo=110)],
+        # o beiral é o lábio de um paredão: um planalto reto (sem recorte), com a beira em z ~190
+        "beiral": [dict(EXEMPLOS["planalto"], id="paredao", topo=120, recorte=0.0)]}
 
 
 def itens_de(nome: str) -> list[dict]:
@@ -58,6 +65,7 @@ def itens_de(nome: str) -> list[dict]:
 def gerar(v=None, pasta: Path = PASTA) -> list[Path]:
     from . import previa
     from .relevo import Contexto, relevo
+    from .rochas import Chao, rochas
     from .vaos import camaras
     ctx = Contexto(vitrine="galeria", nivel_do_mar=63)
     pasta.mkdir(parents=True, exist_ok=True)
@@ -73,8 +81,9 @@ def gerar(v=None, pasta: Path = PASTA) -> list[Path]:
                                 config={"origem_mundo": {"x": 0, "z": 0}})
         cor = previa.pele(SimpleNamespace(vegetacao={}), h, X, Z, incl)
         cams = camaras(falso)
-        obl = previa.obliqua(h, cor, cams, 0, 0, de="sul", k=0.35, escala=2)
-        cima = previa.de_cima(h, cor, escala=2)
+        pr = rochas(itens, Chao(h), falso.vegetacao)
+        obl = previa.obliqua(h, cor, cams, 0, 0, de="sul", k=0.35, escala=2, rochas=pr)
+        cima = previa.de_cima(*previa._rochas_de_cima(h, cor, pr, 0, 0), escala=2)
         W = cima.width + obl.width + 12
         H = max(cima.height, obl.height) + 34
         img = Image.new("RGB", (W, H), (34, 38, 44))

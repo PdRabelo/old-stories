@@ -114,6 +114,11 @@ Se a proposta tem água que cai, rode também `python -m mesa relevo quedas <rio
 jogador** antes de mostrar (critérios na seção "O cenário de cada queda" do `MESA_PINCEIS.md`): não basta a água
 descer, o relevo em volta tem de explicar a queda.
 
+Se a proposta tem **pedra no ar** (`arco`, `beiral`, `cogumelo`), rode `python -m mesa relevo rochas <ids>` e olhe
+cada uma na vista do jogador: o arco tem vão de verdade e emoldura algo (a chegada, uma queda, a boca de uma câmara);
+o lábio aparece de lado (paredão alto pede `avanco` de 18+); nenhum lábio em cima de cachoeira; pés no patamar, não
+na beira de um degrau. Pedra no ar também é ótimo **gancho** ("um arco sobre o rio na chegada").
+
 Mostre a prévia com o que mudou e o que você ainda acha fraco. O usuário corrige em palavras; refaça **só o que foi
 pedido**. Pincel novo (quando as classes não bastam) segue a receita da seção 1 do `MESA_PINCEIS.md` e precisa do
 exemplo na galeria (o teste de fumaça falha sem ele).
@@ -149,6 +154,7 @@ foi aceito se desfaz à mão: os substituídos estão comentados no fim do `rele
 
 - A prévia mostra a forma do chão, a pele aproximada e a água: **sem árvores nem obras**. A queda aparece como
   lâmina reta; no jogo a água escorre pela física do Minecraft. O jogo é o teste final.
-- Pedra no ar (arco, beiral, cogumelo, ponte de pedra) ainda não existe (R2): proponha como gancho para depois,
-  não finja com mapa de altura.
-- O teto das câmaras é liso.
+- Pedra no ar existe em três formas (arco, que com pés em alturas diferentes é ponte de pedra; beiral; cogumelo).
+  Outras formas (agulha inclinada, ilha de pedra presa por um fio) ainda não: proponha como gancho para depois, não
+  finja com mapa de altura.
+- O teto das câmaras é liso, salvo com `aspero: N` na câmara.

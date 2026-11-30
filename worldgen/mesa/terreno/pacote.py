@@ -4,7 +4,8 @@
 - a vitrine em 16 patches de 512 x 512 alinhados às regiões, com o alfa caindo na borda;
 - a água como lagos de depth 0 (um por patamar de rio, um por lago);
 - a bancada do E2 como aplainado (pad) com o chão no y dela;
-- o chão por área e as árvores (sessão 2) como peças: templates sem ar, `reserve: false`.
+- o chão por área e as árvores (sessão 2) como peças: templates sem ar, `reserve: false`;
+- a pedra no ar (rochas.py: arco, beiral, cogumelo) também como peça, uma por item.
 """
 
 from __future__ import annotations
@@ -80,11 +81,20 @@ def mundo(t: Terreno, veg=None) -> World:
                                 polygon=[(round(x + ox, 2), round(z + oz, 2)) for x, z in lk.polygon]))
     from .vaos import camaras
     items.chambers += camaras(v, mundo=True)
+    from . import rochas                             # pedra no ar (arco, beiral, cogumelo): uma peça cada
+    pr, tr = rochas.pecas(rochas.da_vitrine(t), t.origem, v.id, cfg.data_version)
+    items.pieces += pr
     b = cfg_v.get("mundo", {}).get("bancada")
     if b:
         items.pads.append(Pad(id="bancada", box=(b["x"], b["z"], b["x"] + b["tamanho"] - 1, b["z"] + b["tamanho"] - 1),
                               y=int(b["y"]), blend=24))
     w = World(cfg=cfg, biomes=_biomas(), rasters=rasters, items=items)
+    w.templates.update(tr)
+    from .vaos import parametros
+    cav = parametros(v)                              # o teto áspero das câmaras (sem cavernas naturais)
+    if cav is not None:
+        w.cave = cav
+        w.extra["cave_params"] = cav.to_json()
     if veg is not None:
         from . import arvores, chao
         c, arv = veg

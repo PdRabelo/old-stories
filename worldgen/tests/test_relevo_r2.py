@@ -1,0 +1,111 @@
+"""R2 do relevo (MESA_RELEVO.md): pedra no ar (arco, beiral, cogumelo) e o teto áspero das câmaras. Segundos."""
+
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from mesa.terreno import previa, rochas, vista
+from mesa.terreno.campo import Grade
+from mesa.terreno.galeria import EXEMPLOS, itens_de
+from mesa.terreno.relevo import Contexto, relevo
+
+CTX = Contexto(vitrine="r2", nivel_do_mar=63)
+
+
+def _cena(nome):
+    itens = itens_de(nome)
+    h = relevo(Grade.blocos(0, 0, 256, 256), [dict(i) for i in itens], CTX)
+    return itens, h, rochas.Chao(h)
+
+
+@pytest.mark.parametrize("nome", rochas.PINCEIS_ROCHA)
+def test_forma_assenta_e_veste(nome):
+    itens, h, chao = _cena(nome)
+    lista = rochas.rochas(itens, chao)
+    assert len(lista) == 1 and len(lista[0]) > 500
+    r = lista[0]
+    hi = chao(r.x, r.z)
+    assert (r.y >= hi - rochas.ENTERRA).all(), "a forma não desce mais que `enterra` no chão"
+    assert (r.y >= hi).sum() > 0.5 * len(r), "a maior parte da pedra fica no ar"
+    nomes = [r.nomes[b] for b in r.bloco]
+    assert "minecraft:grass_block" in nomes, "grama no alto"
+    assert sum(n.startswith("minecraft:grass") for n in nomes) < 0.4 * len(nomes), "a face é rocha, não grama"
+    # sem blocos repetidos
+    k = (r.x * 4096 + r.z) * 1024 + r.y + 256
+    assert len(np.unique(k)) == len(k)
+
+
+def test_arco_tem_vao():
+    itens, h, chao = _cena("arco")
+    r = rochas.rochas(itens, chao)[0]
+    (ax, az), (bx, bz) = EXEMPLOS["arco"]["pontos"]
+    mx, mz = (ax + bx) // 2, (az + bz) // 2
+    col = (np.abs(r.x - mx) <= 1) & (np.abs(r.z - mz) <= 1)
+    chao_meio = int(chao(np.array([mx]), np.array([mz]))[0])
+    assert col.any() and r.y[col].min() >= chao_meio + EXEMPLOS["arco"]["vao"] - 6, "o meio do arco é vão"
+
+
+def test_beiral_sai_para_o_vazio():
+    itens, h, chao = _cena("beiral")
+    r = rochas.rochas(itens, chao)[0]
+    hi = chao(r.x, r.z)
+    no_ar = r.y >= hi + 10                         # pedra a 10+ do chão: o lábio sobre o vazio (z > 190)
+    assert no_ar.sum() > 300 and r.z[no_ar].mean() > 190
+
+
+def test_previa_e_vista_mostram_a_pedra():
+    itens, h, chao = _cena("arco")
+    lista = rochas.rochas(itens, chao)
+    X, Z = Grade.blocos(0, 0, 256, 256).malha()
+    cor = previa.pele(SimpleNamespace(vegetacao={}), h, X, Z, np.zeros_like(h))
+    com = np.asarray(previa.obliqua(h, cor, [], 0, 0, k=0.3, escala=1, rochas=lista))
+    sem = np.asarray(previa.obliqua(h, cor, [], 0, 0, k=0.3, escala=1))
+    assert com.shape != sem.shape or (com != sem).any()
+    hc, cc = previa._rochas_de_cima(h, cor, lista, 0, 0)
+    assert hc.max() > h.max() + 20
+    olho, alvo = vista.camera_da_rocha(h, lista[0], dict(EXEMPLOS["arco"], id="ex_arco"))
+    a = np.asarray(vista.render(h, cor, 0, 0, olho, alvo, largura=96, altura=72, rochas=lista))
+    b = np.asarray(vista.render(h, cor, 0, 0, olho, alvo, largura=96, altura=72))
+    assert (a != b).any()
+
+
+def test_pecas_e_pegada():
+    itens, h, chao = _cena("cogumelo")
+    lista = rochas.rochas(itens, chao)
+    pieces, templates = rochas.pecas(lista, (-1024, -1024), "r2", 3955)
+    assert len(pieces) == 1 and pieces[0].template in templates and not pieces[0].reserve
+    r = lista[0]
+    assert pieces[0].pos == (-1024 + int(r.x.min()), int(r.y.min()), -1024 + int(r.z.min()))
+    sa, sp = rochas.pegada(lista, h.shape, np.ceil(h - 0.5).astype(np.int64))
+    for px, pz in EXEMPLOS["cogumelo"]["pontos"]:
+        assert sa[pz, px] and sp[pz, px]
+    assert not sa[5, 5]
+
+
+def test_checar_rocha():
+    from mesa.terreno.relevo import checar
+    from mesa.terreno.galeria import BASE
+    ruins = [{"id": "a", "pincel": "arco", "pontos": [[0, 0]]}, {"id": "b", "pincel": "beiral", "pontos": [[0, 0]]},
+             {"id": "c", "pincel": "beiral", "pontos": [[0, 0], [9, 9]], "lado": "cima"}]
+    assert len(checar([BASE] + ruins)) == 3
+    with pytest.raises(rochas.ErroRocha):
+        rochas.forma({"id": "p", "pincel": "cogumelo", "pontos": [[10, 10]], "pele": "nao_existe"},
+                     rochas.Chao(np.full((32, 32), 70.0)), {"chao": {"paredes": {}}})
+
+
+def test_teto_aspero():
+    from osw.core.cavemodel import chamber_air
+    from mesa.terreno.vaos import camaras, parametros, teto
+    cam = {"id": "c", "pincel": "camara", "centro": [64, 64], "piso": 70, "raio": [30, 14, 30]}
+    v = SimpleNamespace(id="r2", terreno=[cam], config={"origem_mundo": {"x": 0, "z": 0}})
+    assert teto(v) is None and parametros(v) is None
+    v.terreno = [dict(cam, aspero=12)]
+    cp = parametros(v)
+    assert cp is not None and cp.rough.octaves > 0 and cp.to_json()["chamber_rough"]["octaves"] > 0
+    c = camaras(v)[0]
+    assert c.rough == 12
+    xx, yy, zz = np.meshgrid(np.arange(40, 90), np.arange(70, 95), np.arange(40, 90), indexing="ij")
+    liso = chamber_air(c, None, xx, yy, zz)
+    aspero = chamber_air(c, teto(v), xx, yy, zz)
+    assert (liso != aspero).sum() > 200

@@ -18,7 +18,7 @@ from osw.core.seeds import seed as _seed
 from .campo import Grade, blur, dist_linha, dist_poligono, fbm, suave
 
 PINCEIS = ("base", "colina", "vale", "planalto", "serra", "mar", "suavizar", "rugosidade", "agulhas", "desfiladeiro",
-           "vulcao", "nivelar", "deslocar", "estrada")
+           "vulcao", "nivelar", "deslocar", "estrada", "camara", "arco", "beiral", "cogumelo")
 
 
 @dataclass
@@ -506,7 +506,10 @@ def estrada(h, g, item, ctx):
 
 FUNCOES = {"base": base, "colina": colina, "vale": vale, "planalto": planalto, "serra": serra, "mar": mar,
            "suavizar": suavizar, "rugosidade": rugosidade, "agulhas": agulhas, "desfiladeiro": desfiladeiro,
-           "vulcao": vulcao, "camara": lambda h, g, item, ctx: h, "nivelar": nivelar, "deslocar": deslocar, "estrada": estrada}
+           "vulcao": vulcao, "camara": lambda h, g, item, ctx: h, "nivelar": nivelar, "deslocar": deslocar, "estrada": estrada,
+           # pedra no ar (rochas.py): não mexem no mapa de alturas; viram peça por cima do chão
+           "arco": lambda h, g, item, ctx: h, "beiral": lambda h, g, item, ctx: h,
+           "cogumelo": lambda h, g, item, ctx: h}
 
 
 def ponto_do_rotulo(it) -> tuple[float, float] | None:
@@ -540,6 +543,10 @@ def checar(itens) -> list[str]:
             if pc == "camara":
                 if "centro" not in it or "piso" not in it or len(it.get("raio") or []) != 3:
                     raise ErroPincel(f"{it['id']}: 'camara' pede 'centro', 'piso' e 'raio: [rx, ry, rz]'")
+                continue
+            if pc in ("arco", "beiral", "cogumelo"):
+                from .rochas import checar as checar_rocha
+                erros += checar_rocha(it)
                 continue
             if pc != "base":
                 _pontos(it, {"vale": 2, "serra": 2, "planalto": 3, "mar": 3, "desfiladeiro": 2, "nivelar": 3,

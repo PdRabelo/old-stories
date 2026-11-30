@@ -483,6 +483,13 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
         c.sem_arvore, sem_planta = reserva
         c.planta[sem_planta] = 0
         c.alto[sem_planta] = 0
+    from . import rochas as _rochas                 # pedra no ar (R2): nada de árvore debaixo, nem planta no pé
+    pr = _rochas.da_vitrine(t)
+    if pr:
+        sa, sp = _rochas.pegada(pr, (tz, tx), np.ceil(t.h - 0.5).astype(np.int64))
+        c.sem_arvore = sa if c.sem_arvore is None else (c.sem_arvore | sa)
+        c.planta[sp] = 0
+        c.alto[sp] = 0
     _plantas_validas(c)
     n_muda = int(c.muda.sum())
     c.notas.append(f"chão: {n_muda} colunas mudam ({100.0 * n_muda / c.y.size:.1f}%), "

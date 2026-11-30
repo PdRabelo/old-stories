@@ -50,7 +50,7 @@ def alcance(it: dict):
     pts = it.get("pontos")
     if pc == "base" or pc not in _ALCANCE:
         return None
-    if pc == "camara":
+    if pc in ("camara", "arco", "beiral", "cogumelo"):      # vão e pedra no ar: o mapa de alturas não muda
         return ()
     return _ALCANCE[pc](it, pts)
 
@@ -91,7 +91,7 @@ _ALCANCE = {
     "nivelar": lambda it, p: _caixa(p, float(it.get("largura", 6)) + 8),
     "deslocar": lambda it, p: _caixa(p, float(it.get("largura", 8)) + 8),
     "estrada": lambda it, p: _caixa(p, float(it.get("largura", 5)) / 2 + float(it.get("ombro", 4)) + 8),
-    "camara": None,
+    "camara": None, "arco": None, "beiral": None, "cogumelo": None,
 }
 
 

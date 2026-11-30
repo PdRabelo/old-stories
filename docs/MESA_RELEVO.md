@@ -338,3 +338,23 @@ Os testes antigos só perguntavam se a água **vazava**. Os novos perguntam se e
 os polígonos são a água coluna por coluna. E a prévia passou a desenhar a água: sem isso o paredão comido só
 aparecia no jogo. O Java não mudou.
 
+### R2 — como ficou (2026-11-29): pedra no ar
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| Três pincéis novos | `arco`, `beiral`, `cogumelo` em `terreno/*.yaml`; `mesa/terreno/rochas.py`; ficha em [`MESA_PINCEIS.md`](MESA_PINCEIS.md) | não mexem no mapa de alturas: cada item vira uma forma 3D (distância a uma curva/beira + ruído 3D), assentada no chão (`enterra` 3) e vestida com a pele das paredes nas faces e grama no alto (só onde a cara de cima é quase plana) |
+| Ao jogo | `pacote.py`: uma peça por item (template sem ar, `reserve: false`) | o caminho das árvores; **o Java não mudou** |
+| Chão em volta | `chao.calcular`: árvore não nasce debaixo (até 24 acima do chão, e 2 em volta), planta não nasce no pé | |
+| Prévia | a oblíqua e a vista de cima desenham os blocos de verdade; `previa.json` lista as rochas | a forma que passa da beira do recorte ganha o chão de um relevo maior (o pé não assenta na borda repetida) |
+| Vista do jogador | `python -m mesa relevo rochas [id ...]` → `out/relevo/rochas.png` (~50 s); a `vista.render` agora vê pedra no ar e o vão das câmaras | o arco de frente para o vão; o beiral de lado, do vazio, na altura do lábio |
+| Teto áspero | `aspero: N` na câmara (`vaos.py`); o pacote leva um `caves` só com o `chamber_rough` (raster de caverna zerado: nenhuma caverna natural) | a mesma conta no Java (`CaveModel`), na prévia e na vista |
+| Testes | `tests/test_relevo_r2.py` (9, ~10 s); as três formas entram no teste de fumaça pela galeria | |
+
+**O piloto na Campina** (`terreno/pedra_no_ar.yaml`, o que a prova pediu): o lábio do paredão sobre a gaveta em dois
+trechos (`beiral_da_gaveta_oeste` e `_leste`, avanço ~20, deixando livres as três cachoeiras), a **porta da gaveta**
+(arco de ~100 blocos sobre o afluente, na beira do último patamar, vão de 30: quem sobe pelo rio vê a gaveta
+emoldurada) e o teto áspero nas três câmaras da gaveta (`aspero` 14/10/10).
+
+Limites: a forma é escolhida entre as três (nada de escultura livre); o lábio segue a beira que a linha diz (linha
+fora da beira = lábio torto); a vista do jogador não desenha árvores nem obras. Próximo: R3, integração com o `/lote`
+e o modo relevo da mesa.

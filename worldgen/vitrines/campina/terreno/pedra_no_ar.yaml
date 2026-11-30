@@ -1,0 +1,29 @@
+# Pedra no ar (R2 de docs/MESA_RELEVO.md, 2026-11-29): o piloto que a prova de conceito pediu. Formato dos
+# pincéis arco, beiral e cogumelo: docs/MESA_PINCEIS.md e mesa/terreno/rochas.py. Não mexem no mapa de alturas:
+# cada item vira uma peça de pedra assentada no chão, com a pele das paredes nas faces e grama no alto.
+
+itens:
+  # O lábio do paredão sobre a gaveta: a borda de cima sai uns 20 blocos para o vazio, em dois trechos, deixando
+  # livres as três cachoeiras (x ~800, 866, 925), que caem entre os lábios.
+  - id: beiral_da_gaveta_oeste
+    pincel: beiral
+    pontos: [[688, 238], [722, 236], [758, 238], [788, 238]]
+    avanco: 22
+    grossura: 11
+
+  - id: beiral_da_gaveta_leste
+    pincel: beiral
+    pontos: [[944, 242], [975, 241], [1005, 243], [1036, 238]]
+    avanco: 19
+    grossura: 10
+
+  # A porta da gaveta: um arco de pedra sobre o afluente, na beira do último patamar (y ~90). Quem sobe da campina
+  # pelo rio passa debaixo dele e vê a gaveta emoldurada.
+  - id: porta_da_gaveta
+    pincel: arco
+    pontos: [[864, 442], [962, 452]]
+    vao: 30
+    grossura: 10
+    largura: 12
+    pe: 2.3
+    curva: 0.55

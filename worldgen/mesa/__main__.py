@@ -508,6 +508,15 @@ def _relevo(a, v: Vitrine) -> int:
             print(f"ERRO: {e}")
             return 1
         return 0
+    if a.acao == "rochas":
+        from .terreno.previa import OUT
+        from .terreno.vista import folha_das_rochas
+        try:
+            print(folha_das_rochas(v, OUT / "rochas.png", ids=a.ids or None))
+        except ValueError as e:
+            print(f"ERRO: {e}")
+            return 1
+        return 0
     if a.acao == "agua":
         import time
         from .terreno import regras_agua
@@ -678,6 +687,9 @@ def main(argv=None) -> int:
                                          "(out/relevo/quedas.png)")
     pq.add_argument("rios", nargs="*", help="só estes rios (padrão: todos)")
     pq.add_argument("--min", type=int, default=12, help="só quedas deste tamanho para cima")
+    pr_ = rsub.add_parser("rochas", help="uma vista em perspectiva de cada pedra no ar (arco, beiral, cogumelo), "
+                                         "como o jogador a veria (out/relevo/rochas.png)")
+    pr_.add_argument("ids", nargs="*", help="só estes itens (padrão: todos)")
     pa = rsub.add_parser("agua", help="confere as regras da água (segundos com o relevo guardado), na vitrine ou "
                                       "só numa caixa/item")
     pa.add_argument("caixa", nargs="*", help="x0 z0 largura profundidade, ou o id de um item de terreno ou marca")

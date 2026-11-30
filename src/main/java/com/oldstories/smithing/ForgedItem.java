@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * afixos e a marca; a O5 só grava.
  */
 public record ForgedItem(ResourceLocation material, ResourceLocation recipe, float tension,
-                         Workpiece.Execution execution, Optional<UUID> author, String authorName) {
+                         Workpiece.Execution execution, Optional<UUID> author, String authorName, float score) {
 
     public static final Codec<ForgedItem> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.fieldOf("material").forGetter(ForgedItem::material),
@@ -24,6 +24,7 @@ public record ForgedItem(ResourceLocation material, ResourceLocation recipe, flo
             Workpiece.Execution.CODEC.optionalFieldOf("execution", Workpiece.Execution.EMPTY)
                     .forGetter(ForgedItem::execution),
             UUIDUtil.CODEC.optionalFieldOf("author").forGetter(ForgedItem::author),
-            Codec.STRING.optionalFieldOf("author_name", "").forGetter(ForgedItem::authorName)
+            Codec.STRING.optionalFieldOf("author_name", "").forGetter(ForgedItem::authorName),
+            Codec.FLOAT.optionalFieldOf("score", 0F).forGetter(ForgedItem::score)
     ).apply(i, ForgedItem::new));
 }

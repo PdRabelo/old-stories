@@ -56,7 +56,12 @@ public final class Equipment {
     }
 
     public static boolean isDamaged(ItemStack stack, EquipmentDefinition def) {
-        return def.durability() > 0 && EquipmentState.of(stack).wear() >= def.durability();
+        return def.durability() > 0 && EquipmentState.of(stack).wear() >= maxDurability(stack, def);
+    }
+
+    /** A durabilidade desta peça: a do JSON vezes a da qualidade dela. */
+    public static int maxDurability(ItemStack stack, EquipmentDefinition def) {
+        return Math.max(1, Math.round(def.durability() * EquipmentState.of(stack).durabilityBonus()));
     }
 
     /** O que todo equipamento ativo soma (no lugar certo, com requisito e não danificado). */
@@ -68,7 +73,8 @@ public final class Equipment {
             if (def == null || def.equipmentSlot() != slot || isDamaged(stack, def) || !missing(player, def).isEmpty()) {
                 continue;
             }
-            def.stats().forEach((k, v) -> out.merge(k, v, Float::sum));
+            EquipmentState state = EquipmentState.of(stack);           // a qualidade multiplica os números
+            def.stats().forEach((k, v) -> out.merge(k, state.stat(v), Float::sum));
         }
         return out;
     }
@@ -81,7 +87,7 @@ public final class Equipment {
         }
         EquipmentState next = EquipmentState.of(stack).withWear(EquipmentState.of(stack).wear() + amount);
         stack.set(ModDataComponents.EQUIPMENT_STATE.get(), next);
-        if (next.wear() >= def.durability()) {
+        if (next.wear() >= maxDurability(stack, def)) {
             player.displayClientMessage(Component.translatable("oldstories.equipment.damaged", stack.getHoverName())
                     .withStyle(ChatFormatting.RED), false);
             player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.7F,

@@ -23,7 +23,8 @@ import net.minecraft.world.level.Level;
  * Montar (docs/OFICIOS_FERRARIA.md 8.6, revisto na O5b, seção 19): na manta da bancada, a peça amolada na casa 0 e os
  * <b>materiais comuns</b> da receita nas outras (couro, madeira, lingote; a receita diz quantos), cada um na casa da
  * ordem de {@code materials}. Com tudo no lugar, o martelo monta a arma do metal da peça e grava nela as notas de cada
- * etapa e o autor ({@link ForgedItem}); a qualidade é da O6. Mão vazia tira a última casa posta (a pilha inteira).
+ * etapa e o autor ({@link ForgedItem}). A nota da técnica vira a <b>qualidade</b> (O6): o degrau da tabela
+ * {@code quality} do JSON da oficina, gravado no {@code equipment_state} com os multiplicadores dele. Mão vazia tira a última casa posta (a pilha inteira).
  */
 public final class Assembling {
     private Assembling() {}
@@ -211,8 +212,13 @@ public final class Assembling {
             return;
         }
         ItemStack result = new ItemStack(SmithMaterial.item(resultId));
+        WorkshopConfig.Quality quality = WorkshopConfig.get().quality();
+        float score = quality.score(blade.execution(), blade.tension());
+        WorkshopConfig.Quality.Tier tier = quality.tierFor(score);
         result.set(ModDataComponents.FORGED.get(), new ForgedItem(blade.material(), blade.recipe().get(),
-                blade.tension(), blade.execution(), blade.author(), blade.authorName()));
+                blade.tension(), blade.execution(), blade.author(), blade.authorName(), score));
+        result.set(ModDataComponents.EQUIPMENT_STATE.get(), new com.oldstories.equipment.EquipmentState(0, 0,
+                tier.id(), tier.stats(), tier.durability()));
         for (int i = 0; i < AssemblyBenchBlockEntity.SLOTS; i++) {
             ItemStack have = bench.get(i);
             int used = i == 0 ? have.getCount() : i - 1 < materials.size() ? materials.get(i - 1).count() : 0;
@@ -222,7 +228,8 @@ public final class Assembling {
         player.level().playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1F);
         player.getInventory().placeItemBackInInventory(result);
         Smithing.xp(player, recipe.xpFor("assemble"));
-        player.displayClientMessage(Component.translatable("oldstories.smithing.assembled", result.getHoverName())
+        player.displayClientMessage(Component.translatable("oldstories.smithing.assembled", result.getHoverName(),
+                Component.translatable("oldstories.card.quality." + tier.id()), Math.round(score * 100))
                 .withStyle(ChatFormatting.GREEN), false);
     }
 }

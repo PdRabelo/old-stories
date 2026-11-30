@@ -28,7 +28,61 @@ import net.minecraft.resources.ResourceLocation;
  * {@code decay_without_coal} vezes isso sem carvão. Os limiares {@code *_from} escolhem o estado do fogo.
  */
 public record WorkshopConfig(ResourceLocation profession, int linkRadius, int enterRadius, int exitRadius,
-                             Heat heat, Coal coal, Piece piece, Smithing smithing) {
+                             Heat heat, Coal coal, Piece piece, Smithing smithing, Quality quality) {
+
+    /**
+     * A qualidade da arma montada (O6, docs/OFICIOS_FERRARIA.md seções 9 e 20): a nota da técnica é a média dos golpes,
+     * da têmpera e do fio pelos pesos de {@code weights}, menos {@code tension_penalty × tensão/100}. A nota escolhe o
+     * degrau mais alto de {@code tiers} cujo {@code from} ela alcança; o degrau grava na peça o multiplicador dos
+     * números ({@code stats}) e da durabilidade ({@code durability}).
+     */
+    public record Quality(Weights weights, float tensionPenalty, List<Tier> tiers) {
+        public record Weights(float strikes, float quench, float sharpen) {
+            static final Weights DEFAULT = new Weights(0.5F, 0.25F, 0.25F);
+            static final Codec<Weights> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.floatRange(0F, 10F).optionalFieldOf("strikes", 0.5F).forGetter(Weights::strikes),
+                    Codec.floatRange(0F, 10F).optionalFieldOf("quench", 0.25F).forGetter(Weights::quench),
+                    Codec.floatRange(0F, 10F).optionalFieldOf("sharpen", 0.25F).forGetter(Weights::sharpen)
+            ).apply(i, Weights::new));
+        }
+
+        public record Tier(String id, float from, float stats, float durability) {
+            static final Codec<Tier> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.STRING.fieldOf("id").forGetter(Tier::id),
+                    Codec.floatRange(0F, 1F).fieldOf("from").forGetter(Tier::from),
+                    Codec.floatRange(0.1F, 10F).optionalFieldOf("stats", 1F).forGetter(Tier::stats),
+                    Codec.floatRange(0.1F, 10F).optionalFieldOf("durability", 1F).forGetter(Tier::durability)
+            ).apply(i, Tier::new));
+        }
+
+        static final Quality DEFAULT = new Quality(Weights.DEFAULT, 0.3F, List.of(
+                new Tier("common", 0F, 1F, 1F), new Tier("fine", 0.6F, 1.08F, 1.15F),
+                new Tier("excellent", 0.8F, 1.16F, 1.3F), new Tier("masterwork", 0.93F, 1.25F, 1.5F)));
+        static final Codec<Quality> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Weights.CODEC.optionalFieldOf("weights", Weights.DEFAULT).forGetter(Quality::weights),
+                Codec.floatRange(0F, 1F).optionalFieldOf("tension_penalty", 0.3F).forGetter(Quality::tensionPenalty),
+                Tier.CODEC.listOf().optionalFieldOf("tiers", DEFAULT.tiers).forGetter(Quality::tiers)
+        ).apply(i, Quality::new));
+
+        /** A nota (0 a 1) das notas da peça e da tensão final. */
+        public float score(Workpiece.Execution e, float tension) {
+            float total = weights.strikes + weights.quench + weights.sharpen;
+            float raw = total <= 0F ? 0F : (weights.strikes * e.strikeScore() + weights.quench * e.quenchScore()
+                    + weights.sharpen * e.sharpenScore()) / total;
+            return Math.max(0F, Math.min(1F, raw - tensionPenalty * tension / 100F));
+        }
+
+        /** O degrau da nota (o mais alto alcançado; sem degraus, comum). */
+        public Tier tierFor(float score) {
+            Tier best = new Tier("common", 0F, 1F, 1F);
+            for (Tier t : tiers) {
+                if (score >= t.from && t.from >= best.from) {
+                    best = t;
+                }
+            }
+            return best;
+        }
+    }
 
     /**
      * O ciclo da O5 que não é de metal nem de receita: a lingoteira esfria {@code mold_cool_factor} vezes mais depressa
@@ -161,7 +215,7 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
     private static final ResourceLocation SMITHING = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "smithing");
 
     public static final WorkshopConfig DEFAULT = new WorkshopConfig(SMITHING, 8, 3, 10, Heat.DEFAULT, Coal.DEFAULT,
-            Piece.DEFAULT, Smithing.DEFAULT);
+            Piece.DEFAULT, Smithing.DEFAULT, Quality.DEFAULT);
 
     public static final Codec<WorkshopConfig> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.optionalFieldOf("profession", SMITHING).forGetter(WorkshopConfig::profession),
@@ -171,7 +225,8 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
             Heat.CODEC.optionalFieldOf("heat", Heat.DEFAULT).forGetter(WorkshopConfig::heat),
             Coal.CODEC.optionalFieldOf("coal", Coal.DEFAULT).forGetter(WorkshopConfig::coal),
             Piece.CODEC.optionalFieldOf("piece", Piece.DEFAULT).forGetter(WorkshopConfig::piece),
-            Smithing.CODEC.optionalFieldOf("smithing", Smithing.DEFAULT).forGetter(WorkshopConfig::smithing)
+            Smithing.CODEC.optionalFieldOf("smithing", Smithing.DEFAULT).forGetter(WorkshopConfig::smithing),
+            Quality.CODEC.optionalFieldOf("quality", Quality.DEFAULT).forGetter(WorkshopConfig::quality)
     ).apply(i, WorkshopConfig::new));
 
     public static final DataDefinitions<WorkshopConfig> CONFIGS =

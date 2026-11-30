@@ -69,9 +69,10 @@ public final class ItemCard {
             def.stats().keySet().stream()
                     .sorted((a, b) -> Integer.compare(rank(a), rank(b)) != 0 ? Integer.compare(rank(a), rank(b))
                             : a.compareTo(b))
-                    .forEach(key -> card.add(stat(key, def.stats().get(key))));
+                    .forEach(key -> card.add(stat(key, state.stat(def.stats().get(key)))));
             if (def.stats().containsKey("physical_attack")) {
-                float max = Math.max(1F, ClientStatsCache.stat("physical_max") + def.stats().get("physical_attack"));
+                float max = Math.max(1F, ClientStatsCache.stat("physical_max")
+                        + state.stat(def.stats().get("physical_attack")));
                 float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
                 card.add(Component.translatable("oldstories.card.your_hit", Math.round(min), Math.round(max),
                         number(ClientStatsCache.stat("crit_chance"))).withStyle(ChatFormatting.GRAY));
@@ -82,11 +83,12 @@ public final class ItemCard {
             }
             requirements(card, def);
             if (def.durability() > 0) {
-                int left = Math.max(0, def.durability() - state.wear());
+                int total = Equipment.maxDurability(stack, def);
+                int left = Math.max(0, total - state.wear());
                 card.add(Equipment.isDamaged(stack, def)
                         ? Component.translatable("oldstories.card.damaged").withStyle(ChatFormatting.RED)
-                        : Component.translatable("oldstories.card.durability", left, def.durability())
-                                .withStyle(left * 4 < def.durability() ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+                        : Component.translatable("oldstories.card.durability", left, total)
+                                .withStyle(left * 4 < total ? ChatFormatting.GOLD : ChatFormatting.GRAY));
             }
         }
 

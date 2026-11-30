@@ -43,9 +43,11 @@ public final class ItemTooltips {
                     .withStyle(ChatFormatting.GRAY));
         }
         ForgedItem forged = stack.get(ModDataComponents.FORGED.get());
-        if (forged != null && !forged.authorName().isEmpty()) {  // a arma montada (O5; qualidade e marca na O6)
-            event.getToolTip().add(1, Component.translatable("oldstories.item.forged_by", forged.authorName())
-                    .withStyle(ChatFormatting.DARK_AQUA));
+        if (forged != null && !forged.authorName().isEmpty()) {  // a arma montada: quem forjou, a técnica e a têmpera
+            Component medium = forged.execution().quenchMedium().isEmpty() ? Component.literal("-")
+                    : Component.translatable("oldstories.quench_medium." + forged.execution().quenchMedium());
+            event.getToolTip().add(1, Component.translatable("oldstories.item.forged_by", forged.authorName(),
+                    Math.round(forged.score() * 100), medium).withStyle(ChatFormatting.DARK_AQUA));
         }
         ItemStack held = Workshop.held(stack);
         if (!held.isEmpty()) {                                   // a tenaz: o que ela segura

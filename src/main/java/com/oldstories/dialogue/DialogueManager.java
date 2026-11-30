@@ -146,7 +146,8 @@ public final class DialogueManager {
     }
 
     private static String format(String text, ServerPlayer player, NpcEntity npc) {
-        return text.replace("%player%", player.getGameProfile().getName())
+        String out = text.replace("%player%", player.getGameProfile().getName())
                 .replace("%npc%", npc.getPlainName());
+        return com.oldstories.smithing.Rentals.placeholders(out, player, npc);   // %rent_price% etc. (O7)
     }
 }

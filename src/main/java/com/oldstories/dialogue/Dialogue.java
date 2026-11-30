@@ -17,7 +17,9 @@ import net.minecraft.server.level.ServerPlayer;
  * - "entry_points" (opcional): nós iniciais alternativos, testados em ordem antes do "start".
  *   Ex.: cumprimentar diferente quem já conversou antes.
  *
- * Nos textos, %player% vira o nome do jogador e %npc% o nome do NPC.
+ * Nos textos, %player% vira o nome do jogador e %npc% o nome do NPC. O aluguel de oficina acrescenta %rent_price%,
+ * %rent_minutes%, %rent_free%, %rent_wait%, %rent_left%, %extend_price%, %extend_minutes%, %pawn_fee% e
+ * %pawn_count% (ver {@code Rentals.placeholders}).
  */
 public record Dialogue(String start, List<EntryPoint> entryPoints, Map<String, Node> nodes) {
 

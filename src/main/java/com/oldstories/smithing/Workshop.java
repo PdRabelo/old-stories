@@ -125,6 +125,10 @@ public final class Workshop {
         if (core.owner() != null && !core.owner().equals(player.getUUID())) {
             return Component.translatable("oldstories.workshop.owned", core.ownerName());
         }
+        Component rental = Rentals.denial(player, core);     // oficina de aluguel: só quem tem o contrato (O7)
+        if (rental != null) {
+            return rental;
+        }
         if (core.user() != null && !core.user().equals(player.getUUID())) {
             return Component.translatable("oldstories.workshop.busy", core.userName());
         }

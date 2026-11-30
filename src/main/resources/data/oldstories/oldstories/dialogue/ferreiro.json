@@ -25,6 +25,45 @@
           ]
         },
         {
+          "text": "Quero alugar a forja.",
+          "next": "alugar",
+          "conditions": [
+            {
+              "type": "has_profession",
+              "profession": "oldstories:smithing"
+            },
+            {
+              "type": "not",
+              "conditions": [
+                {
+                  "type": "forge_renting",
+                  "rental": "oldstories:ferreiro"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Quero mais tempo na forja.",
+          "next": "prorrogar",
+          "conditions": [
+            {
+              "type": "forge_renting",
+              "rental": "oldstories:ferreiro"
+            }
+          ]
+        },
+        {
+          "text": "Vim buscar o que ficou no penhor.",
+          "next": "penhor",
+          "conditions": [
+            {
+              "type": "forge_pawned",
+              "rental": "oldstories:ferreiro"
+            }
+          ]
+        },
+        {
           "text": "Como se sobe no ofício?",
           "next": "conselho_ferraria",
           "conditions": [
@@ -114,6 +153,69 @@
       "options": [
         {
           "text": "Obrigado."
+        }
+      ]
+    },
+    "alugar": {
+      "text": "Quinze minutos de forja, contados no relógio, por %rent_price% moedas agora. Livres: %rent_free%. Se faltar tenaz ou martelo, empresto os da casa. Acabou o tempo, o que estiver no fogo fica comigo no penhor.",
+      "options": [
+        {
+          "text": "Fechado. (%rent_price% moedas)",
+          "actions": [
+            {
+              "type": "forge_rent"
+            }
+          ]
+        },
+        {
+          "text": "Agora não."
+        }
+      ]
+    },
+    "prorrogar": {
+      "text": "Faltam uns %rent_left% minutos. Mais %extend_minutes% saem por %extend_price% moedas; cada vez que pede, sobe.",
+      "options": [
+        {
+          "text": "Quero. (%extend_price% moedas)",
+          "actions": [
+            {
+              "type": "forge_extend"
+            }
+          ]
+        },
+        {
+          "text": "Deixa assim."
+        }
+      ]
+    },
+    "penhor": {
+      "text": "Guardo %pawn_count% coisa(s) suas, já frias. A taxa é %pawn_fee% moedas. Ou alugue de novo que eu ponho tudo de volta na bigorna.",
+      "options": [
+        {
+          "text": "Pago a taxa. (%pawn_fee% moedas)",
+          "actions": [
+            {
+              "type": "forge_redeem"
+            }
+          ]
+        },
+        {
+          "text": "Prefiro alugar de novo.",
+          "next": "alugar",
+          "conditions": [
+            {
+              "type": "not",
+              "conditions": [
+                {
+                  "type": "forge_renting",
+                  "rental": "oldstories:ferreiro"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Depois."
         }
       ]
     }

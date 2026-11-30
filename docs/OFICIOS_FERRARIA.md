@@ -734,6 +734,49 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
   ninguém pegar pela mão enquanto quente); a tenaz vazia pega de volta o que estiver na mira. A ficha da arma mostra
   "Qualidade: +N% nos números, +M% de durabilidade" (a comum não mostra: é a base).
 
+- 2026-11-30: **O7, aluguel, escrita; Java sem compilar, aguarda o teste no jogo.**
+  - **Dados:** `forge_rental/<npc>.json` (o id do arquivo é o do NPC: `forge_rental/ferreiro.json` = `oldstories:ferreiro`):
+    tempo (900 s), preço (40), ocupação (+100% quando só sobra uma livre), prorrogação (300 s; 15 e +10 a cada vez),
+    taxa do penhor (20), avisos (120 e 30 s), sino (60 s) e as ferramentas da casa. Tudo em JSON.
+  - **Ligar a oficina ao NPC:** `/oldstories workshop rental oldstories:ferreiro` no braseiro mais perto (`rental none`
+    desliga; tira o dono). As oficinas, os contratos e o penhor ficam no mundo (`smithing/RentalData`,
+    `oldstories_forge_rentals.dat`). **Decisão:** o penhor fica no mundo, por jogador, e não no anexo do jogador,
+    porque o contrato pode vencer com ele deslogado; continua "no jogador, não no bloco".
+  - **Contrato** (`smithing/Rentals`): um por jogador, na primeira oficina livre do NPC, contado em milissegundos de
+    verdade (lag não come, deslogar não para). Só o dono do contrato entra; os outros veem "Em uso por Fulano
+    (faltam ~N min)", e sem contrato "fale com o ferreiro". Sem vaga: o NPC diz em quantos minutos vaga a próxima.
+    O tier do material **ainda não** entra no preço (o NPC não sabe o que vai ser forjado).
+  - **Ferramentas da casa:** ao entrar no modo oficina alugada, quem não tem tenaz ou martelo recebe os da casa
+    (componente `house_tool`, linha "Ferramenta da casa" na dica). Somem no fim do contrato (ou no login, se venceu
+    com o jogador fora); jogadas fora somem na hora.
+  - **Cronômetro:** canto de cima à esquerda (`client/hud/RentalHud`), visível mesmo longe da oficina; dourado nos
+    últimos 2 min, vermelho piscando nos últimos 30 s. Avisos na tela aos 2 min e 30 s, e o sino a 1 min.
+  - **Fim:** ninhos, bigorna, lingoteira e bancada são esvaziados; tudo esfria na hora (forma e tensão ficam) e vai
+    para o penhor, com a peça que a tenaz da casa segurava. O jogador sai do modo oficina. O carvão fica com a casa.
+    **Fora, de propósito:** o barril não guarda peça (não há "barril pegando fogo" para apagar), e a peça na tenaz
+    **do próprio jogador** fica com ele.
+  - **Penhor:** "Vim buscar o que ficou no penhor" paga a taxa e devolve ao inventário (só com o ofício, seção 14). Ou
+    alugar de novo com o mesmo NPC: a peça em obra volta direto para a bigorna, o cadinho para um ninho vazio e o resto
+    para o inventário, sem taxa. Penhor que vence (seção 17) continua em aberto.
+  - **Diálogo do ferreiro:** "Quero alugar a forja" (preço de agora e vagas no texto), "Quero mais tempo na forja" e
+    "Vim buscar o que ficou no penhor". Ações `forge_rent`, `forge_extend`, `forge_redeem`; condições `forge_renting`
+    e `forge_pawned`; marcadores `%rent_price%`, `%rent_free%`, `%rent_left%`, `%extend_price%`, `%pawn_fee%` etc.
+  - **GM:** `/oldstories workshop` mostra o aluguel e o contrato; `workshop rent time <jogador> <s>` põe quanto falta;
+    `workshop rent end <jogador>` acaba agora.
+  - Roteiro de teste:
+    1. Oficina completa, sem dono. Nela, `/oldstories workshop rental oldstories:ferreiro`. Jogador com o ofício e
+       moedas (`/oldstories coins add 500`), **sem** tenaz nem martelo.
+    2. Chegar perto sem contrato: "fale com o ferreiro". Falar com o ferreiro, "Quero alugar a forja": paga, o
+       cronômetro aparece. Entrar na oficina: tenaz e martelo da casa vêm para a hotbar.
+    3. Com um segundo jogador (ou só olhar a mensagem): "Em uso por Fulano (faltam ~N min)".
+    4. Começar uma peça (lingote no ninho, uma passada na bigorna). `/oldstories workshop rent time @s 130`: aviso de
+       2 min; esperar o sino a 1 min e o aviso dos 30 s; ou `rent end @s`. A peça some da bigorna e do ninho, a tenaz
+       e o martelo da casa somem, a mensagem diz quantas coisas foram para o penhor.
+    5. Ferreiro: "Vim buscar o que ficou no penhor" paga 20 e devolve fria; ou "Prefiro alugar de novo" e a peça volta
+       direto para a bigorna.
+    6. Prorrogar com contrato ativo: o preço sobe a cada vez e o cronômetro soma 5 min.
+    7. Deslogar com contrato e voltar depois do fim: o penhor espera e as ferramentas da casa somem no login.
+
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
 O primeiro teste mostrou um ciclo realista demais: muitas etapas, estado escondido, peças que não mudam nada e
@@ -778,7 +821,7 @@ Ordem sugerida: O5b-1 e O5b-2 primeiro (o que mais incomodou no teste), depois O
 
 ## 21. Para depois: tiers, balanceamento e tipos de item (anotado em 2026-11-29)
 
-Depois do primeiro teste da O5b o usuário decidiu seguir a ordem da seção 16 (próxima: **O7, aluguel**) e deixar
+Depois do primeiro teste da O5b o usuário decidiu seguir a ordem da seção 16 (a O7, aluguel, foi escrita em 2026-11-30) e deixar
 para uma rodada própria, mais à frente, o que segue. Nada disto tem etapa marcada ainda; quando chegar a hora, vira
 uma spec curta aprovada antes do código, como a O5b.
 

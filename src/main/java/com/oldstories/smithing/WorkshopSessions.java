@@ -47,8 +47,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * <li><b>A hotbar vira ferramentas</b>: os slots 1 a 4 recebem, nesta ordem, tenaz, martelo, peça e carvão,
  * cada um o primeiro do inventário (a tenaz que já segura uma peça vem antes). É troca de lugar, nunca cópia:
  * o que estava no slot vai para onde a ferramenta estava, e volta ao sair (se a ferramenta ainda estiver lá). A
- * melhor ferramenta por tier e as ferramentas da casa da oficina alugada entram junto com o tier (17) e o
- * aluguel (O7).
+ * melhor ferramenta por tier entra junto com o tier (17); as ferramentas da casa da oficina alugada vêm de
+ * {@link Rentals#lendTools} (O7).
  * </ul>
  *
  * <p>A sessão não é salva: ao reiniciar o servidor ninguém está em oficina nenhuma.
@@ -120,6 +120,7 @@ public final class WorkshopSessions {
             CombatMode.setActive(player, false);
         }
         core.setUser(player.getUUID(), player.getGameProfile().getName());
+        Rentals.lendTools(player, core);                     // oficina alugada: tenaz e martelo da casa (O7)
         List<Swap> swaps = arrangeTools(player);
         Session session = new Session(player.level().dimension(), core.getBlockPos().immutable(), swaps,
                 Workshop.stationPositions(core));

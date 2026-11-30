@@ -214,6 +214,8 @@ public class OldStoriesClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR, QuestTrackerHud.ID, QuestTrackerHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.WorkshopHud.ID,
                 com.oldstories.client.hud.WorkshopHud::render);                            // modo oficina
+        event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.RentalHud.ID,
+                com.oldstories.client.hud.RentalHud::render);                              // cronômetro do aluguel
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ClientSmithing.HUD, ClientSmithing::render);  // mini-jogos
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, FxClient.SCREEN_LAYER, FxClient::renderScreen);   // clarão V2
         event.registerAboveAll(FxDebug.LAYER, FxDebug::render);                                                   // /osfx debug
@@ -266,6 +268,7 @@ public class OldStoriesClient {
         ClientQuestLog.reset();
         ClientProfessions.reset();
         ClientWorkshop.reset();
+        ClientRental.reset();
         ClientSmithing.reset();
         FxClient.reset();
     }

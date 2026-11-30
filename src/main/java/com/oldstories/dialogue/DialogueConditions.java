@@ -49,6 +49,10 @@ import net.minecraft.util.StringRepresentable;
  *   { "type": "has_profession", "profession": "oldstories:mining" }
  *   { "type": "profession_level_at_least", "profession": "oldstories:mining", "level": 10 }
  *   { "type": "profession_slot_free", "kind": "craft" }          (gathering ou craft)
+ *
+ * Aluguel de oficina (OFICIOS_FERRARIA.md seção 10), com o id do NPC que aluga:
+ *   { "type": "forge_renting", "rental": "oldstories:ferreiro" }   tem contrato ativo com ele
+ *   { "type": "forge_pawned", "rental": "oldstories:ferreiro" }    ele guarda peças do jogador no penhor
  */
 public final class DialogueConditions {
     private DialogueConditions() {}
@@ -440,7 +444,41 @@ public final class DialogueConditions {
         }
     }
 
+    public record ForgeRenting(ResourceLocation rental) implements DialogueCondition {
+        static final MapCodec<ForgeRenting> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("rental").forGetter(ForgeRenting::rental)
+        ).apply(instance, ForgeRenting::new));
+
+        @Override
+        public String type() {
+            return "forge_renting";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return com.oldstories.smithing.Rentals.hasContract(player, rental);
+        }
+    }
+
+    public record ForgePawned(ResourceLocation rental) implements DialogueCondition {
+        static final MapCodec<ForgePawned> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("rental").forGetter(ForgePawned::rental)
+        ).apply(instance, ForgePawned::new));
+
+        @Override
+        public String type() {
+            return "forge_pawned";
+        }
+
+        @Override
+        public boolean test(ServerPlayer player) {
+            return com.oldstories.smithing.Rentals.hasPawn(player, rental);
+        }
+    }
+
     static {
+        REGISTRY.register("forge_renting", ForgeRenting.CODEC);
+        REGISTRY.register("forge_pawned", ForgePawned.CODEC);
         REGISTRY.register("has_profession", HasProfession.CODEC);
         REGISTRY.register("profession_level_at_least", ProfessionLevelAtLeast.CODEC);
         REGISTRY.register("profession_slot_free", ProfessionSlotFree.CODEC);

@@ -1,0 +1,12 @@
+{
+  "seconds": 900,
+  "price": 40,
+  "occupancy": 1.0,
+  "extend_seconds": 300,
+  "extend_price": 15,
+  "extend_step": 10,
+  "pawn_fee": 20,
+  "warnings": [120, 30],
+  "bell_at": 60,
+  "house_tools": ["oldstories:smith_tongs", "oldstories:smith_hammer"]
+}

@@ -79,4 +79,14 @@ public final class ModDataComponents {
                     .persistent(EquipmentState.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(EquipmentState.CODEC))
                     .build());
+
+    /**
+     * Ferramenta da casa (docs/OFICIOS_FERRARIA.md 10.1): a tenaz ou o martelo que a oficina alugada empresta a quem
+     * não tem os seus. O valor é o NPC que aluga; some do inventário quando o contrato acaba.
+     */
+    public static final Supplier<DataComponentType<net.minecraft.resources.ResourceLocation>> HOUSE_TOOL =
+            COMPONENTS.register("house_tool", () -> DataComponentType.<net.minecraft.resources.ResourceLocation>builder()
+                    .persistent(net.minecraft.resources.ResourceLocation.CODEC)
+                    .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC)
+                    .build());
 }

@@ -41,6 +41,12 @@ import net.minecraft.world.item.ItemStack;
  * Profissões (OFICIOS_FERRARIA.md seção 4):
  *   { "type": "learn_profession", "profession": "oldstories:smithing" }   (só com o slot do tipo livre)
  *
+ * Aluguel de oficina (OFICIOS_FERRARIA.md seção 10), com o NPC que fala (o id dele é o do forge_rental):
+ *   { "type": "forge_rent" }      aluga uma oficina livre (cobra o preço de agora; o penhor volta para a oficina)
+ *   { "type": "forge_extend" }    prorroga o contrato ativo com este NPC
+ *   { "type": "forge_redeem" }    paga a taxa e tira do penhor
+ *   Cada uma avisa o motivo se não der, e nada é cobrado nesse caso.
+ *
  * {@code npc} pode ser null quando a ação vem da recompensa de uma quest (rewards.actions).
  */
 public final class DialogueActions {
@@ -281,7 +287,35 @@ public final class DialogueActions {
         }
     }
 
+    /** Aluguel de oficina (O7): alugar, prorrogar ou tirar do penhor, com o NPC desta conversa. */
+    public record ForgeRental(String type) implements DialogueAction {
+        static MapCodec<ForgeRental> codec(String type) {
+            return MapCodec.unit(() -> new ForgeRental(type));
+        }
+
+        @Override
+        public boolean canApply(ServerPlayer player) {
+            return true;                                     // o motivo de não dar vem na própria ação
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            if (npc == null || npc.getNpcId() == null) {
+                return;
+            }
+            switch (type) {
+                case "forge_rent" -> com.oldstories.smithing.Rentals.rent(player, npc.getNpcId());
+                case "forge_extend" -> com.oldstories.smithing.Rentals.extend(player, npc.getNpcId());
+                case "forge_redeem" -> com.oldstories.smithing.Rentals.redeem(player, npc.getNpcId());
+                default -> { }
+            }
+        }
+    }
+
     static {
+        REGISTRY.register("forge_rent", ForgeRental.codec("forge_rent"));
+        REGISTRY.register("forge_extend", ForgeRental.codec("forge_extend"));
+        REGISTRY.register("forge_redeem", ForgeRental.codec("forge_redeem"));
         REGISTRY.register("learn_profession", LearnProfession.CODEC);
         REGISTRY.register("give_money", GiveMoney.CODEC);
         REGISTRY.register("open_shop", OpenShop.CODEC);

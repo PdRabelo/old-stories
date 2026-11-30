@@ -117,6 +117,9 @@ public final class ModNetwork {
         registrar.playToClient(SyncWorkshopPayload.TYPE, SyncWorkshopPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientWorkshop.update(payload)));
 
+        registrar.playToClient(SyncRentalPayload.TYPE, SyncRentalPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.oldstories.client.ClientRental.update(payload)));
+
         registrar.playToServer(ToggleWorkshopPayload.TYPE, ToggleWorkshopPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {

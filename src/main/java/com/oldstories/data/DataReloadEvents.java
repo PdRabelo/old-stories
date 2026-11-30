@@ -36,6 +36,7 @@ public final class DataReloadEvents {
         event.addListener(NpcDefinition.DEFINITIONS.loader());
         event.addListener(FactionDefinition.DEFINITIONS.loader());
         event.addListener(DialogueManager.DIALOGUES.loader());
+        event.addListener(com.oldstories.smithing.RentalDefinition.RENTALS.loader());   // aluguel de oficina (O7)
         event.addListener(ShopManager.SHOPS.loader());
         event.addListener(ItemValues.TABLES.loader());
         event.addListener(QuestManager.QUESTS.loader());

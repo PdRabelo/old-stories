@@ -66,6 +66,8 @@ Também pelo painel de navegador do app (configuração `mesa` em `.claude/launc
 | `C` | construção | escolha uma construção com `<id>.py`; a planta dela (as colunas que ocupa) segue o cursor; `R` gira; clique põe |
 | `G` | gancho (Q3) | clique e escreva "uma quest aqui, sobre isto"; entrada para o `/quest` e lugar de objetivo (`marca:<id>`) |
 | `O` | lote (E4b) | rabisque a área e escreva o programa; o que cair dentro vira parte; painel com etapa, partes, ficha do lugar e folha ([`MESA_LOTE.md`](MESA_LOTE.md), seção 7) |
+| `E` | prévia do relevo | segundos; da marca selecionada ou do centro da tela ([`MESA_RELEVO.md`](MESA_RELEVO.md), R0); a marca de terreno tem "prévia desta marca" no painel (o antes sem ela, o depois com ela, quanto sobe e desce) |
+| `M` | modo relevo (R3) | só o terreno: marcas de terreno, pedidos de relevo, ganchos de relevo, os contornos dos pincéis de cada `relevo_<id>.yaml` (proposta tracejada laranja) e, na vista de cima, curvas de nível a cada 5 blocos (25 mais fortes) |
 
 - O rodapé mostra onde o mouse está (local e mundo, com o y de pé). `T` ou o botão "copiar /tp" copia o
   `/tp` dali; clicar num alfinete copia o `/tp` dele; o painel de qualquer marca tem "copiar /tp".
@@ -73,6 +75,9 @@ Também pelo painel de navegador do app (configuração `mesa` em `.claude/launc
 - Alfinete e construção arrastam direto. Área e linha: selecione e arraste um ponto ou a marca inteira.
 - `Del` apaga; `Ctrl+Z` desfaz e `Ctrl+Y` refaz (o desfazer zera quando chega uma mudança de fora).
 - Camadas: minhas marcas, propostas da IA (tracejadas, alfinete azul), descartadas, nomes do terreno.
+- **Propostas de terreno** (R3): no topo da lista, cada relevo com proposta ou rascunho (no modo relevo, também os
+  que já valem), com aceitar, descartar, prévia e croquis; os botões fazem o mesmo que `mesa relevo aceitar|descartar`
+  (`POST /api/relevo/<id>/aceitar|descartar`). O painel do pedido de relevo (área `classe: relevo`) mostra o mesmo.
 - Camada **história** (Q3, [`HISTORIA_MODELO.md`](HISTORIA_MODELO.md) seções 9 e 12): os NPCs no posto da
   construção do ocupante, os arcos como linhas, a quest escolhida acende os lugares dos objetivos, e os problemas
   do verificador como selos no mapa. Só leitura: a história se escreve em `historia/`.

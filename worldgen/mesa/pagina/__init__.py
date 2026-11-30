@@ -16,6 +16,10 @@ Serve:
 - /lotes/<id>/...         a ficha e a folha do lote (out/lotes)
 - POST /api/relevo/previa {x0, z0, largura, profundidade, de?, k?} ou {alvo: id}: a prévia do relevo em segundos
                           (MESA_RELEVO.md, R0); as imagens ficam em /relevo/pagina/
+                          `sem: [ids]` = o "antes" sem estes itens (a prévia de uma marca de terreno: marca_<id>)
+- GET  /api/relevo        os relevos (R3): cada terreno/relevo_<id>.yaml ou rascunho, com estado, pincéis
+                          (contornos), variação escolhida, a marca do pedido e os lotes-rascunho dos ganchos
+- POST /api/relevo/<id>/aceitar | descartar   o mesmo que `mesa relevo aceitar|descartar <id>`
 - /relevo/...             as prévias do relevo (out/relevo)
 - GET  /api/historia      a camada História (Q3, HISTORIA_MODELO.md seção 9): NPCs no posto, quests, arcos e os
                           problemas do verificador com o ponto do mapa (historia/mapa.py); refeita quando algum
@@ -182,11 +186,37 @@ class Mesa:
                 x0, z0, w, d = (int(float(corpo[k])) for k in ("x0", "z0", "largura", "profundidade"))
         except (KeyError, ValueError) as e:
             return 400, {"erros": [f"prévia: {e}"]}
+        sem = [str(x) for x in corpo.get("sem") or []] or None
+        if corpo.get("marca"):
+            # a prévia de uma marca de terreno (R3): o "depois" com ela valendo (mesmo se ainda for proposta da IA),
+            # o "antes" sem ela; o delta diz quanto ela sobe e desce
+            mid = str(corpo["marca"])
+            v.marcas = [dict(m, estado="aceita") if m.get("id") == mid and m.get("estado") == "proposta" else m
+                        for m in v.marcas]
+            sem = [f"marca_{mid}"]
         with self.trava_previa:
-            info = pv.rodar(v, x0, z0, w, d, de=de, k=float(corpo.get("k", 0.3)), pasta=self.relevo / "pagina")
+            info = pv.rodar(v, x0, z0, w, d, de=de, k=float(corpo.get("k", 0.3)), pasta=self.relevo / "pagina",
+                            sem=sem, propostas=[] if corpo.get("marca") else None)
         t = int(time.time() * 1000)
         info["url"] = {k: f"relevo/pagina/{n}?t={t}" for k, n in info["imagens"].items()}
         return 200, info
+
+    def relevos(self) -> dict:
+        """Os relevos para a lista da página (R3)."""
+        from ..relevo.integracao import relevos
+        return {"relevos": relevos(carregar(self.vitrine))}
+
+    def acao_relevo(self, rid: str, acao: str) -> tuple[int, dict]:
+        """aceitar ou descartar as propostas de um relevo (mexe no terreno e no marcas.json, sob a trava das marcas)."""
+        from ..relevo import proposta as rp
+        if acao not in ("aceitar", "descartar"):
+            return 404, {"erros": [f"ação '{acao}'"]}
+        with self.trava:
+            try:
+                linhas = getattr(rp, acao)(carregar(self.vitrine), rid)
+            except ValueError as e:
+                return 400, {"erros": [str(e)]}
+        return 200, {"linhas": linhas, "versao": versao(self.marcas)}
 
     def historia(self) -> dict:
         """A camada História da página. Fica guardada até mudar um arquivo de que ela depende."""
@@ -277,6 +307,8 @@ def _handler(mesa: Mesa):
                     return self._json(200, mesa.estado())
                 if caminho == "/api/marcas":
                     return self._json(200, ler_marcas(mesa.marcas))
+                if caminho == "/api/relevo":
+                    return self._json(200, mesa.relevos())
                 if caminho == "/api/historia":
                     return self._json(200, mesa.historia())
                 if caminho.startswith("/api/planta/"):
@@ -293,6 +325,12 @@ def _handler(mesa: Mesa):
                     n = int(self.headers.get("Content-Length") or 0)
                     corpo = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
                     codigo, resp = mesa.previa(corpo)
+                except Exception as e:            # noqa: BLE001 - a página mostra o erro
+                    codigo, resp = 500, {"erros": [f"{type(e).__name__}: {e}"]}
+                return self._json(codigo, resp)
+            if len(partes) == 4 and partes[:2] == ["api", "relevo"]:
+                try:
+                    codigo, resp = mesa.acao_relevo(partes[2], partes[3])
                 except Exception as e:            # noqa: BLE001 - a página mostra o erro
                     codigo, resp = 500, {"erros": [f"{type(e).__name__}: {e}"]}
                 return self._json(codigo, resp)

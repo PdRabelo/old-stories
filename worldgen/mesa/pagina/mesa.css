@@ -87,3 +87,9 @@ select, textarea, input[type=text] { background: rgba(0, 0, 0, .35); color: var(
 #dir a, .hist a { color: #7af0d0; }
 #previa { right: 10px; bottom: 52px; width: min(560px, calc(100% - 290px)); max-height: calc(100% - 120px); overflow: auto; }
 #previa img { display: block; width: 100%; image-rendering: pixelated; border-radius: 4px; margin: 6px 0; }
+/* R3: os relevos na lista e no painel (propostas de terreno, com aceitar e descartar) */
+.relevo-item { border-left: 3px solid #ff9a3c; padding: 3px 6px; margin: 4px 0; border-radius: 4px; background: rgba(255, 154, 60, .08); font-size: 12px; }
+.relevo-item .cor { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+.relevo-item .meta { color: var(--fraco); margin: 2px 0; }
+.relevo-item .grupo { margin-top: 3px; }
+#modo-relevo.ativo { background: #ff9a3c; color: #111; }

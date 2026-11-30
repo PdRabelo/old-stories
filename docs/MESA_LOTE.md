@@ -180,3 +180,10 @@ relevo de verdade. No plano do `construir`: lote em implantação, nada vai; apr
 **Limites conhecidos**: a folha leva ~2 min (o olho desenha tudo de novo); a vista de cima da folha não tem grade;
 o alfinete da IA (poço, por exemplo) é só nota, não vira peça; o passeio a 16 blocos de `mesa obra <id>` cai fora
 do chão quando a caixa do `vestir` é pequena (na folha do lote não).
+
+**Relevo antes do lote (R3 do relevo, 2026-11-30).** A ficha do lote ganhou "Assentar e relevo proposto": o veredito
+de patamar (o maior patamar dentro do lote tem de ter 25% da área, entre 80 e 400 colunas, e 9 blocos de lado) e os
+pincéis e marcas de terreno que mexem no lote, inclusive os ainda propostos. Sem patamar bom, o `/lote` roda
+`python -m mesa relevo patamar <lote>` (2 variações de `nivelar` feitas da ficha) e segue pelo fluxo do relevo
+(croquis, propor, aceitar, `mesa terreno --sem-regiao`) antes da implantação. O lote que nasce de um gancho do
+`/relevo` tem `relevo: <id>` e `por_que` na marca. Detalhes em [`MESA_RELEVO.md`](MESA_RELEVO.md), "R3 — como ficou".

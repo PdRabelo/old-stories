@@ -410,4 +410,39 @@ Limites: a queda continua sendo uma lâmina reta (largura maior, sem véu nem re
 bagas nem árvores; o salão é feito de elipsoides (de perto a parede ainda é lisa entre as bolhas, só o teto é áspero).
 
 **Aprovado pelo usuário (2026-11-29).** As lições, os erros e o guia do fluxo ficaram em
-[`MESA_RELEVO_LICOES.md`](MESA_RELEVO_LICOES.md). Próximos: `relevo beira`, a prateleira que faltou, e a R3.
+[`MESA_RELEVO_LICOES.md`](MESA_RELEVO_LICOES.md).
+
+### Estado (2026-11-30)
+
+| Fase | Estado |
+|---|---|
+| R0 fundação | feita (2026-11-28, 69a1090) |
+| R1 skill `/relevo` + ensaio do vale encantado | feita (2026-11-28, 263b525 e 480c564) |
+| Água refeita e circo de rocha nas quedas | feitas (2026-11-29, 8281899 e 50bdb9d) |
+| R2 pedra no ar | feita (2026-11-29, 73f2950); gaveta refeita e aprovada (f5f0acd, 2026-11-29) |
+| `relevo beira` e prateleiras refeitas | feitas (2026-11-30, 03a55cd) |
+| R3 integração | feita (2026-11-30): veredito de patamar na ficha do lote, `mesa relevo patamar`, lotes-rascunho dos ganchos, modo relevo e propostas de terreno na mesa (seção "R3 — como ficou") |
+
+O portão do plano inteiro ainda não foi cumprido: relevo descrito em palavras, variações e ganchos, prévia, correção
+em poucas rodadas, e o jogo bate com a prévia. Falta o ensaio com o usuário, de ponta a ponta, agora com a mesa.
+
+### R3 — como ficou (2026-11-30)
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| Veredito de patamar | `mesa/relevo/integracao.py` (`assentar`), seção "Assentar e relevo proposto" da ficha do lote | patamar bom = o maior patamar dentro do lote com 25% da área (entre 80 e 400 colunas) e 9+ de lado; sem ele, a ficha manda chamar o relevo em vez de torcer a obra |
+| O que mexe no lote | `relevo_no_lote` (na ficha do lote) | os pincéis que alcançam o lote (valendo e **propostos**, que ainda não estão no lugar guardado), as marcas de terreno dentro dele e, se o lote veio de um gancho, de qual relevo |
+| Rascunho de patamar | `python -m mesa relevo patamar <lote> [--relevo r]` (precisa da ficha do lote) | `out/relevo/<lote>/proposta.yaml` com (a) um `nivelar` no miolo do lote (o contorno a 60%, na mediana de dentro, talude 8) e (b) dois `nivelar` em degrau cortados na perpendicular da queda (só quando o chão cai 0,5+ a cada 10 e o degrau dá 2+); `destaque: false` tira os avisos da carta dos croquis. Daí é o fluxo do relevo: croquis, propor, aceitar |
+| Ganchos que viram lote | `_ganchos` em `proposta.py` | o gancho `classe: lote` já entrava como lote `rabisco`; agora leva o `por_que` na marca, o `aceitar` lista os lotes-rascunho (`-> /lote <id>`) e lembra de rodar `mesa terreno`, e `mesa lote`, `mesa relevo lista` e o painel do lote dizem de que relevo ele nasceu |
+| Modo relevo | tecla `M` / botão na barra (`mesa.js`) | só as marcas de terreno, os pedidos e os ganchos de relevo; os contornos dos pincéis dos `relevo_<id>.yaml` (proposta tracejada laranja, aceito fino); na vista de cima, curvas de nível a cada 5 blocos (a cada 25 mais fortes), calculadas uma vez do `altura.bin`; a lista também filtra |
+| Propostas de terreno | topo da lista e painel do pedido; `GET /api/relevo`, `POST /api/relevo/<id>/aceitar\|descartar` | cada relevo (proposta, rascunho, ou todos no modo relevo) com a variação, os pincéis com o porquê, os lotes-rascunho e os botões aceitar, descartar (pede confirmação), prévia e croquis |
+| Prévia de uma marca | botão "prévia desta marca" no painel da marca de terreno; `POST /api/relevo/previa` com `marca` | o antes sem a marca e o depois com ela (mesmo se ainda for proposta da IA); o painel da prévia diz quanto sobe e desce, quantas colunas mexe e quanto em média |
+| Testes | `tests/test_relevo_r3.py` (7, ~25 s) | veredito, corte do polígono, gancho → lote-rascunho → aceitar, `relevos()`, aceitar/descartar pela mesa, prévia de uma marca proposta, rascunho de patamar numa ficha sintética |
+
+Conferido na página (servidor de teste, vitrine de verdade, só leitura): o modo relevo esconde a história e as
+outras marcas, as curvas aparecem nas paredes do vale encantado, e o painel do `u0014` mostra o relevo valendo com
+os 14 pincéis. Os botões aceitar e descartar foram exercitados nos testes, numa cópia da Campina.
+
+Limites: as curvas só na vista de cima (no isométrico o relevo já mostra a forma); o rascunho de patamar parte do
+contorno do lote, não da planta das obras (a obra ainda não existe nessa hora); a prévia de uma marca dentro de um
+lote não aprovado não mostra nada (a marca é dica até o lote ser aprovado, regra do `plano`).

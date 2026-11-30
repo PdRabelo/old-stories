@@ -508,7 +508,9 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
         _delta(h_relevo, antes).save(pasta / "delta.png")
         dl = h_relevo - antes
         info["imagens"]["delta"] = "delta.png"
-        info["delta"] = {"sem": list(sem), "sobe_ate": round(float(dl.max()), 1), "desce_ate": round(float(-dl.min()), 1)}
+        mexe = np.abs(dl) >= 0.5
+        info["delta"] = {"sem": list(sem), "sobe_ate": round(float(dl.max()), 1), "desce_ate": round(float(-dl.min()), 1),
+                         "colunas": int(mexe.sum()), "media": round(float(np.abs(dl[mexe]).mean()), 1) if mexe.any() else 0.0}
     (pasta / "previa.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     dt = info["tempo"]
     extra = f"; delta: sobe até {info['delta']['sobe_ate']}, desce até {info['delta']['desce_ate']}" if antes is not None else ""

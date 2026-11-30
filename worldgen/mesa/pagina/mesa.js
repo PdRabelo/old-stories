@@ -202,7 +202,7 @@ async function vigia() {
       const tinha = marcas.length;
       marcas = j.marcas; versao = j.versao; desfazer.length = 0; refazer.length = 0;
       if (selId && !acha(selId)) selId = null;
-      status(`marcas recarregadas de fora (${tinha} → ${marcas.length})`); tudo(); relatorio();
+      status(`marcas recarregadas de fora (${tinha} → ${marcas.length})`); tudo(); relatorio(); carregaRelevos();
     }
   } catch (e) { status("sem servidor", true); }
 }
@@ -267,6 +267,10 @@ function pintaFundo() {
 // E roda a prévia da marca selecionada (ou de 512 blocos em volta do centro da tela); na vista de cima, a imagem
 // fica no lugar dela no mapa; no isométrico, só o contorno. O painel mostra a vista oblíqua e gira nos 4 lados.
 let PREVIA = null, previaRodando = false;
+// R3: o modo relevo (M) mostra só o terreno: marcas de terreno, pedidos de relevo, ganchos de relevo, os contornos
+// dos pincéis dos relevo_<id>.yaml e as curvas de nível (vista de cima). RELEVOS vem de /api/relevo.
+let RELEVOS = [], modoRelevo = false, CURVAS = null;
+const ehTerreno = m => (m.tipo === "area" && (TERRENO.includes(m.classe) || m.classe === "relevo")) || !!m.relevo;
 function pintaPrevia() {
   if (!PREVIA || !mostrar.previa) return;
   const P = PREVIA, im = mostrar.previaDelta && P.deltaImg ? P.deltaImg : P.cimaImg;
@@ -314,7 +318,7 @@ function painelPrevia() {
   const ob = P.url["obliqua_" + P.de], d = P.delta;
   el.innerHTML = `<div class="linha-campo"><b>prévia do relevo</b><button id="pv-fecha">fechar</button></div>
     <div class="dica">${P.caixa.nome}: x ${P.x0}..${P.x0 + P.largura}, z ${P.z0}..${P.z0 + P.profundidade} · chão ${Math.round(P.chao[0])}..${Math.round(P.chao[1])}${P.camaras.length ? " · " + P.camaras.length + " câmara(s)" : ""}</div>
-    ${d ? `<div class="dica">propostas (${d.sem.join(", ")}): sobe até ${d.sobe_ate}, desce até ${d.desce_ate} blocos</div>` : ""}
+    ${d ? `<div class="dica">${P.caixa.marca ? "a marca " + P.caixa.marca : "propostas (" + d.sem.join(", ") + ")"}: sobe até ${d.sobe_ate}, desce até ${d.desce_ate} blocos${d.colunas != null ? ` · mexe em ${d.colunas} colunas, ${d.media} em média` : ""}</div>` : ""}
     ${P.carta ? `<div class="dica">carta: morno ${Math.round(P.carta.medidas.morno * 100)}% · protagonista ${Math.round(P.carta.medidas.protagonista)} · maior paredão ${Math.round(P.carta.medidas.maior_face)}</div>
       ${P.carta.avisos.map(a => `<div class="dica" style="color:#ffcf7a">⚠ ${a}</div>`).join("")}` : ""}
     <img src="${ob}" alt="vista oblíqua">
@@ -328,6 +332,119 @@ function painelPrevia() {
   el.querySelectorAll("[data-lado]").forEach(b => b.onclick = () => previaRelevo(b.dataset.lado, P.caixa));
   const bd = el.querySelector("#pv-delta");
   if (bd) bd.onclick = () => { mostrar.previaDelta = !mostrar.previaDelta; painelPrevia(); pinta(); };
+}
+
+// ------------------------------------------------------------------ modo relevo (MESA_RELEVO.md, R3)
+// curvas de nível a cada 5 blocos (a cada 25 mais fortes), feitas uma vez do altura.bin numa imagem do tamanho da
+// vitrine; só na vista de cima (no isométrico o próprio relevo já mostra a forma)
+function curvas() {
+  if (CURVAS) return CURVAS;
+  const c = document.createElement("canvas"); c.width = TX; c.height = TZ;
+  const g = c.getContext("2d"), im = g.createImageData(TX, TZ), px = im.data;
+  for (let z = 0; z < TZ; z++) for (let x = 0; x < TX; x++) {
+    const i = z * TX + x, h = ALT[i], hx = x + 1 < TX ? ALT[i + 1] : h, hz = z + 1 < TZ ? ALT[i + TX] : h;
+    const a = Math.floor(h / 5);
+    if (a === Math.floor(hx / 5) && a === Math.floor(hz / 5)) continue;
+    const forte = Math.floor(h / 25) !== Math.floor(hx / 25) || Math.floor(h / 25) !== Math.floor(hz / 25);
+    px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = forte ? 20 : 45; px[i * 4 + 3] = forte ? 230 : 140;
+  }
+  g.putImageData(im, 0, 0);
+  return (CURVAS = c);
+}
+function pintaCurvas() {
+  if (vista !== "cima" || !ALT) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(curvas(), ox, oy, TX * esc, TZ * esc);
+}
+// os contornos dos pincéis dos relevos: proposta tracejada laranja, aceito fino
+const ABERTOS = ["estrada", "serra", "vale", "desfiladeiro", "beiral", "arco"];
+function pintaPinceis() {
+  for (const r of RELEVOS) for (const it of r.itens) {
+    const prop = it.estado === "proposta";
+    ctx.setLineDash(prop ? [7, 5] : []); ctx.lineWidth = prop ? 2.5 : 1.2;
+    ctx.strokeStyle = prop ? COR.relevo : COR.relevo + "88";
+    let pts = it.pontos;
+    if ((!pts || !pts.length) && it.centro) {          // câmara: o círculo do raio
+      const rr = Array.isArray(it.raio) ? it.raio[0] : it.raio || 8, cx = it.centro[0], cz = it.centro[it.centro.length - 1];
+      pts = Array.from({ length: 24 }, (_, k) => [cx + rr * Math.cos(k * Math.PI / 12), cz + rr * Math.sin(k * Math.PI / 12)]);
+    }
+    if (!pts || !pts.length) continue;
+    if (pts.length === 1) {
+      const [x, y] = telaBloco(pts[0]); ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.stroke();
+    } else {
+      const fechado = pts.length > 2 && !ABERTOS.includes(it.pincel);
+      const p = caminho(pts, fechado);
+      ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (fechado) ctx.closePath(); ctx.stroke();
+    }
+    if (prop || mostrar.nomes) { const [x, y] = telaBloco(pts[0]); etiqueta(`${it.id} (${it.pincel})`, x, y - 4, prop ? "#ff9a3cd0" : "#2b2b2bb0"); }
+  }
+  ctx.setLineDash([]);
+}
+async function carregaRelevos() {
+  try {
+    const r = await fetch("api/relevo"); if (!r.ok) return;
+    const j = await r.json(), antes = JSON.stringify(RELEVOS);
+    RELEVOS = j.relevos || [];
+    if (JSON.stringify(RELEVOS) !== antes) tudo();
+  } catch (e) { /* sem servidor: a vigia das marcas já avisa */ }
+}
+function trocaModoRelevo() {
+  modoRelevo = !modoRelevo;
+  $("#modo-relevo").classList.toggle("ativo", modoRelevo);
+  $("#modo-relevo").innerHTML = (modoRelevo ? "sair do modo relevo" : "modo relevo") + " <kbd>M</kbd>";
+  if (modoRelevo) { carregaRelevos(); status("modo relevo: só o terreno" + (vista === "iso" ? " (Tab: a vista de cima mostra as curvas de nível)" : "")); }
+  tudo();
+}
+const relevoDe = m => RELEVOS.find(r => r.marca === m.id || r.id === m.id);
+async function acaoRelevo(rid, acao) {
+  if (acao === "descartar" && !confirm(`descartar as propostas do relevo ${rid}? (os pincéis propostos e os ganchos não aceitos saem)`)) return;
+  if (sujo.size) await salvar();
+  status(`${acao}: relevo ${rid}…`);
+  try {
+    const r = await fetch(`api/relevo/${encodeURIComponent(rid)}/${acao}`, { method: "POST" }), j = await r.json();
+    if (!r.ok) throw new Error((j.erros || []).join("; ") || r.status);
+    status(`${rid}: ${j.linhas.join(" · ")}`);
+  } catch (e) { status(`${acao}: ${e.message}`, true); }
+  await carregaRelevos(); vigia();
+}
+function previaDoRelevo(r) {
+  if (!r.caixa) return status(`${r.id}: sem caixa (rode a ficha do relevo)`, true);
+  const [x0, z0, w, d] = r.caixa;
+  previaRelevo(PREVIA ? PREVIA.de : "sul", { x0, z0, largura: w, profundidade: d, nome: "relevo " + r.id });
+}
+// um relevo na lista e no painel: estado, variação, pincéis, lotes-rascunho e os botões
+function htmlRelevo(r, curto_ = false) {
+  const est = r.estado === "proposta" ? "proposta da IA" : r.estado === "rascunho" ? "rascunho (ainda sem propor)" : "valendo";
+  let h = `<div class="relevo-item" data-rid="${esc_(r.id)}"><div><span class="cor" style="background:${COR.relevo}"></span>
+    <a href="#" class="vai-relevo">relevo ${esc_(r.id)}</a> · ${est}</div>`;
+  if (r.variacao && r.variacao.titulo) h += `<div class="meta">variação ${esc_(r.variacao.chave)}: ${esc_(r.variacao.titulo)}${!curto_ && r.variacao.frase ? " — " + esc_(r.variacao.frase) : ""}</div>`;
+  else if (r.variacoes.length) h += `<div class="meta">${r.variacoes.length} variação(ões): ${r.variacoes.map(v => esc_(v.chave + ") " + (v.titulo || ""))).join(", ")}</div>`;
+  if (!curto_) {
+    if (r.pedido) h += `<div class="meta">pedido: ${esc_(r.pedido)}</div>`;
+    for (const it of r.itens) h += `<div class="meta">· ${esc_(it.id)} (${esc_(it.pincel)}, ${esc_(it.estado)})${it.por_que ? ": " + esc_(it.por_que) : ""}</div>`;
+  }
+  if (r.lotes.length) h += `<div class="meta">lotes-rascunho: ${r.lotes.map(l => `<a href="#" class="vai-marca" data-id="${esc_(l.id)}">${esc_(l.id)}</a> (${esc_(l.estado)})`).join(", ")} → <code>/lote</code></div>`;
+  h += `<div class="grupo">`;
+  if (r.estado === "proposta") h += `<button class="rel-aceita">aceitar</button><button class="rel-descarta">descartar</button>`;
+  if (r.caixa) h += `<button class="rel-previa">prévia</button>`;
+  if (r.croquis) h += `<button class="rel-croquis">croquis</button>`;
+  return h + `</div></div>`;
+}
+function ligaRelevos(raiz) {
+  raiz.querySelectorAll(".relevo-item").forEach(el => {
+    const r = RELEVOS.find(x => x.id === el.dataset.rid); if (!r) return;
+    const b = (sel, fn) => { const x = el.querySelector(sel); if (x) x.onclick = e => { e.preventDefault(); e.stopPropagation(); fn(); }; };
+    b(".rel-aceita", () => acaoRelevo(r.id, "aceitar"));
+    b(".rel-descarta", () => acaoRelevo(r.id, "descartar"));
+    b(".rel-previa", () => previaDoRelevo(r));
+    b(".rel-croquis", () => window.open(r.croquis + "?t=" + Date.now(), "_blank"));
+    b(".vai-relevo", () => {
+      const m = r.marca && acha(r.marca);
+      if (m) { selId = m.id; centra(m); tudo(); }
+      else if (r.caixa) { const [x0, z0, w, d] = r.caixa; const [x, y] = telaBloco([x0 + w / 2, z0 + d / 2]); ox += innerWidth / 2 - x; oy += innerHeight / 2 - y; pinta(); }
+    });
+    el.querySelectorAll(".vai-marca").forEach(a => a.onclick = e => { e.preventDefault(); const m = acha(a.dataset.id); if (m) { selId = m.id; centra(m); tudo(); } });
+  });
 }
 
 function etiqueta(texto, sx, sy, fundo, frente = "#fff") {
@@ -349,6 +466,7 @@ function visivel(m) {
   if (!mostrar.marcas) return false;
   if (m.estado === "descartada" && !mostrar.descartadas) return false;
   if (!mostrar[m.autor === "ia" ? "ia" : "usuario"]) return false;
+  if (modoRelevo) return ehTerreno(m);                         // modo relevo: só o terreno
   if (foco) return emFoco(m);                                  // foco: só o lote escolhido e as partes dele
   if (m.id === selId) return true;                             // o que está selecionado nunca some
   if (!mostrar[ehLote(m) ? "lotes" : CAMADA[m.tipo]]) return false;
@@ -470,6 +588,7 @@ function pinta() {
     const [sx, sy] = vista === "iso" ? [ox + r.u * esc, oy + r.v * esc] : telaBloco([r.x, r.z]);
     if (sx > -100 && sy > -20 && sx < innerWidth + 100 && sy < innerHeight + 20) etiqueta(r.nome, sx, sy, "#2b2b2bb0");
   }
+  if (modoRelevo) { pintaCurvas(); pintaPinceis(); }
   const vis = marcas.filter(visivel);
   for (const m of vis) if (m.tipo === "area") pintaMarca(m);
   // as partes ligadas ao lote: um fio do centro do lote até cada parte
@@ -646,9 +765,12 @@ function painelDir() {
       `<option ${c === m.classe ? "selected" : ""}>${c}</option>`).join("")}</select></label>`;
   }
   if (m.tipo === "area" && TERRENO.includes(m.classe)) h += camposTerreno(m);
-  if (m.tipo === "area" && m.classe === "relevo")       // o pedido do /relevo (MESA_RELEVO.md, R1)
+  if (m.tipo === "area" && m.classe === "relevo") {     // o pedido do /relevo (MESA_RELEVO.md, R1)
     h += `<div class="meta">pedido de relevo: escreva na nota o que quer sentir aqui (ex.: "um mirante com queda
       para o rio"). Na conversa: <code>/relevo ${esc_(m.id)}</code>. As propostas aparecem tracejadas e na prévia (E).</div>`;
+    const r = relevoDe(m); if (r) h += htmlRelevo(r);
+  } else if (m.relevo)
+    h += `<div class="meta">gancho do relevo <a href="#" id="vai-relevo-de">${esc_(m.relevo)}</a>${m.por_que ? ": " + esc_(m.por_que) : ""}</div>`;
   if (m.tipo === "posicao") {
     const c = EST.construcoes.find(x => "construcao:" + x.id === m.alvo);
     h += `<div class="grupo"><button id="gira-e">↺ girar</button><button id="gira-d">girar ↻</button>
@@ -683,6 +805,9 @@ function painelDir() {
     if (velha && velha.tipo === "posicao") velha.estado = "descartada";
   }));
   ligaTerreno(m);
+  ligaRelevos($("#dir"));
+  liga("t-previa", () => previaDaMarca(m));
+  liga("vai-relevo-de", e => { e.preventDefault(); const r = RELEVOS.find(x => x.id === m.relevo), a = r && r.marca && acha(r.marca); if (a) { selId = a.id; centra(a); tudo(); } else if (r) previaDoRelevo(r); });
   liga("descarta", () => muda(() => { m.estado = "descartada"; }));
   liga("reabre", () => muda(() => { m.estado = m.autor === "ia" ? "proposta" : "aceita"; }));
   liga("apaga", apaga);
@@ -708,7 +833,8 @@ function painelLote(m) {
     <div class="grupo"><button id="ficha">abrir a ficha do lugar</button>
       <button id="folha" title="out/lotes/${esc_(m.id)}/folha.png (python -m mesa lote ${esc_(m.id)} folha)">folha do lote</button>
       ${props.length ? `<button id="aceita-tudo">aceitar a implantação (${props.length})</button>` : ""}</div>
-    <div class="meta">na conversa: "constrói o lote ${esc_(m.id)}" (skill <code>/lote</code>)</div></div>`;
+    ${m.relevo ? `<div class="meta">nasceu de um gancho do relevo ${esc_(m.relevo)}${m.por_que ? ": " + esc_(m.por_que) : ""}</div>` : ""}
+    <div class="meta">na conversa: "constrói o lote ${esc_(m.id)}" (skill <code>/lote</code>); sem patamar bom, o /lote chama o <code>/relevo</code></div></div>`;
   return h + `<div class="grupo"><button id="copia-tp">copiar /tp</button><button id="centra">centralizar</button>
     <button id="apaga" class="perigo">apagar <kbd>Del</kbd></button></div>`;
 }
@@ -755,7 +881,15 @@ function camposTerreno(m) {
   } else if (m.classe === "elevar" || m.classe === "baixar") {
     h += num("quanto", "quanto (blocos)", "4", 1, 40) + num("largura", "rampa (blocos)", "8", 1, 40);
   } else h += num("largura", "borda (blocos)", "8", 1, 40);
-  return h + `<div class="meta">o efeito sai no <code>mesa construir</code></div></div>`;
+  return h + `<div class="grupo"><button id="t-previa" title="o antes sem a marca e o depois com ela (segundos)">prévia desta marca</button></div>
+    <div class="meta">a prévia diz quanto ela sobe e desce; o efeito no jogo sai no <code>mesa construir</code></div></div>`;
+}
+async function previaDaMarca(m) {
+  if (sujo.size) await salvar();                         // o servidor lê a marca do marcas.json
+  const xs = m.pontos.map(p => p[0]), zs = m.pontos.map(p => p[1]), g = 48 + (m.largura || 8);
+  const x0 = Math.max(0, Math.min(...xs) - g), z0 = Math.max(0, Math.min(...zs) - g);
+  previaRelevo(PREVIA ? PREVIA.de : "sul", { x0, z0, largura: Math.max(...xs) + g - x0, profundidade: Math.max(...zs) + g - z0,
+    nome: "marca " + m.id, marca: m.id });
 }
 function ligaTerreno(m) {
   for (const campo of ["altura", "quanto", "largura"]) {
@@ -784,6 +918,7 @@ function lista() {
   for (const l of marcas) if (ehLote(l) && l.estado !== "descartada") for (const p of partes(l)) deLote.add(p.id);
   for (const [titulo, f] of grupos) {
     const ms = marcas.filter(m => f(m) && !deLote.has(m.id) && (m.estado !== "descartada" || mostrar.descartadas)
+      && (!modoRelevo || ehTerreno(m))
       && (mostrar.prontos || !PRONTOS.has(m.id) || m.id === selId));
     if (!ms.length) continue;
     h += `<h4>${titulo} (${ms.length})</h4>`;
@@ -794,12 +929,16 @@ function lista() {
       if (ehLote(m) && (mostrar.prontos || !PRONTOS.has(m.id) || m.id === selId)) for (const p of partes(m)) h += item(p, "parte-de");
     }
   }
+  // as propostas de terreno (R3): cada relevo com proposta ou rascunho; no modo relevo, também os que já valem
+  const rels = RELEVOS.filter(r => r.estado !== "aceita" || modoRelevo);
+  if (rels.length) h = `<h4>propostas de terreno (${rels.filter(r => r.estado === "proposta").length})</h4>` + rels.map(r => htmlRelevo(r, true)).join("") + h;
   const ocultas = marcas.filter(m => PRONTOS.has(m.id) && m.id !== selId).length;
   if (!mostrar.prontos && ocultas) h += `<div class="dica">${ocultas} marca(s) já no jogo escondidas (camada "já no jogo")</div>`;
   $("#lista").innerHTML = h || `<span class="dica">nenhuma marca ainda</span>`;
   document.querySelectorAll("#lista .item").forEach(el => el.onclick = () => {
     selId = el.dataset.id; const m = acha(selId); if (m) centra(m); tudo();
   });
+  ligaRelevos($("#lista"));
 }
 
 // o antes e o depois do último construir: troca os ladrilhos (a altura do clique continua a de agora)
@@ -839,7 +978,7 @@ const npcDe = id => HIST && HIST.npcs.find(n => n.id === id);
 const questDe = id => HIST && HIST.quests.find(q => q.id === id);
 const arcoDe = id => HIST && HIST.arcos.find(a => a.id === id);
 function corArco(id) { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h}, 75%, 62%)`; }
-const histVisivel = () => HIST && mostrar.historia && mostrar.marcas && !foco;
+const histVisivel = () => HIST && mostrar.historia && mostrar.marcas && !foco && !modoRelevo;
 // a quest e os NPCs que estão acesos agora (a escolhida, ou as do NPC escolhido)
 function acesos() {
   const out = { quests: new Set(), npcs: new Set() };
@@ -1129,6 +1268,7 @@ onkeydown = e => {
   if (k === "t") return copiaTp(mouse.bloco);
   if (k === "f") return trocaFoco();
   if (k === "h") return trocaMarcas();
+  if (k === "m") return trocaModoRelevo();
   if (k === "e") return previaRelevo(PREVIA ? PREVIA.de : "sul", PREVIA && !selId ? PREVIA.caixa : null);
   if (k === "escape") { if (rascunho) rascunho = null; else if (ferr !== "sel") usa("sel"); else { selId = null; hSel = null; } return tudo(); }
   if (k === "enter") return fechaRascunho();
@@ -1168,6 +1308,7 @@ function trocaFoco() {
   tudo();
 }
 $("#esconde").onclick = trocaMarcas;
+$("#modo-relevo").onclick = trocaModoRelevo;
 $("#foco").onclick = trocaFoco;
 $("#vista").onclick = trocaVista;
 $("#antes").onclick = trocaAntes;
@@ -1202,5 +1343,6 @@ $("#cons").onchange = () => { planta($("#cons").value); pinta(); };
     status(`${marcas.length} marca(s)`);
     setInterval(vigia, 2500);
     vigiaHistoria(); setInterval(vigiaHistoria, 5000);
+    carregaRelevos(); setInterval(carregaRelevos, 6000);
   } catch (e) { status("erro ao abrir: " + e.message, true); }
 })();

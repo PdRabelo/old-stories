@@ -61,6 +61,26 @@ Saída, depois do "ok" dele:
 
 ### 3. Implantação — PARADA 2
 
+**Antes, o chão (R3 do relevo, `docs/MESA_RELEVO.md`).** A ficha tem a seção "Assentar e relevo proposto". Se ela
+diz **sem patamar bom**, não torça a obra para caber (nem estaca alta, nem casa enterrada): chame o fluxo do relevo.
+
+```
+python -m mesa relevo patamar <id>          # out/relevo/<id>/proposta.yaml: (a) um patamar no miolo, (b) dois em
+                                            # degrau seguindo a queda; ajuste os contornos e as alturas à mão
+python -m mesa relevo croquis <id>          # as variações lado a lado (sem os avisos da carta: destaque: false)
+```
+
+Mostre os croquis junto com a pergunta da implantação ("a casa vai no patamar alto, o quintal desce para o
+leste?"). Com o ok: `mesa relevo propor <id> --variacao <x>`, o usuário vê na mesa (tracejado laranja no modo relevo,
+tecla `M`; "propostas de terreno" no topo da lista), `mesa relevo aceitar <id>` e **`python -m mesa terreno
+--sem-regiao`** (~3 min, em segundo plano) para o lugar guardado ter o chão novo; só então refaça a `ficha` e
+implante. Se o usuário quiser mais que um patamar (um morro, um paredão atrás da casa), é o `/relevo` inteiro com o
+lote como alvo (`/relevo <id>`). Patamar bom na ficha: siga direto, o patamar é opcional.
+
+**Lote que nasceu de um relevo.** Um lote-rascunho vindo de gancho do `/relevo` tem `relevo: <id>` e `por_que` na
+marca (`mesa lote <id>` mostra; a ficha também). Leia o `out/relevo/<relevo>/proposta.yaml`: o lote foi pensado para
+aquele relevo (a vista, a chegada); a entrevista parte dali.
+
 Escreva `out/lotes/<id>/implantacao.yaml` (o formato está no topo de `mesa/lote/implantacao.py`): uma posição
 por construção (origem, rotação, `caixa` aproximada da planta), caminhos, cercas, áreas (plantação, pasto, praça)
 e alfinetes, **cada item com o `por_que`** (o patamar, a vista, a água, a estrada). As coordenadas são suas, não
@@ -159,3 +179,5 @@ só para passar sem aviso, e não aceite aviso sem verificar a causa.
 - Sem `posicao` no yaml a obra não roda (`no_lugar` reclama): aceite a implantação e rode `posicoes`.
 - A página só mostra a planta de verdade quando a obra tem `.py` e posição; antes disso, a `caixa` da proposta.
 - O lugar guardado é o do último `mesa terreno`/`construir`. A ficha diz a data; terreno mudou, refaça.
+- Relevo proposto (estado `proposta`) não está no lugar guardado nem no `construir`: a ficha avisa. Aceite e rode
+  `mesa terreno --sem-regiao` antes de desenhar as obras em cima.

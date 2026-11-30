@@ -6,6 +6,8 @@ O rascunho da IA é out/relevo/<id>/proposta.yaml:
     alvo: u0040                                # a marca (área classe relevo) ou o item; padrão: o da ficha
     caixa: [x0, z0, largura, profundidade]     # o recorte da prévia (padrão: o da ficha)
     de: sul                                    # o lado da câmera dos croquis (padrão: sul)
+    destaque: false                            # opcional: não é lugar de destaque (patamar de lote, R3): sem os
+                                               # avisos da carta de estilo nos croquis
     variacoes:
       a:
         titulo: "o mirante"
@@ -111,6 +113,8 @@ def croquis(v, rid: str, k: float = 0.3) -> dict:
             raise ValueError(f"variação {chave}:\n  " + "\n  ".join(erros))
         print(f"variação {chave}: {var.get('titulo', '')}")
         res[chave] = rodar(v, x0, z0, w, d, de=de, k=k, lados=[de], pasta=OUT / rid / f"var_{chave}", propostas=itens)
+        if spec.get("destaque") is False:          # patamar de lote (R3): a carta de lugar de destaque não se aplica
+            res[chave]["carta"]["avisos"] = []
     # a folha: uma linha por variação (oblíqua | de cima | delta), com o título e os avisos da carta
     alt = 300
     linhas = []
@@ -165,6 +169,8 @@ def _ganchos(spec: dict, rid: str, sobre: str | None) -> list[dict]:
             for k in ("largura", "altura", "quanto", "borda"):
                 if g.get(k) is not None:
                     m[k] = g[k]
+        if g.get("por_que"):                       # o porquê do gancho fica na marca (o /lote lê do lote-rascunho)
+            m["por_que"] = str(g["por_que"])
         out.append(m)
     return out
 
@@ -294,7 +300,12 @@ def aceitar(v, rid: str) -> list[str]:
     if n:
         gravar_marcas(marq, marcas)
     return [f"{arq.name}: {len(props)} pincel(is) valendo"] + \
-        [f"tirado de {o}: {b.split(chr(10))[0].strip()}" for o, b in tirados if b] + [f"{n} gancho(s) aceito(s)"]
+        [f"tirado de {o}: {b.split(chr(10))[0].strip()}" for o, b in tirados if b] + [f"{n} gancho(s) aceito(s)"] + \
+        [f"lote-rascunho {m['id']} (etapa {m.get('etapa', 'rabisco')}): {m.get('texto') or '(sem programa)'} "
+         f"-> /lote {m['id']}" for m in marcas
+         if m.get("relevo") == rid and m.get("classe") == "lote" and m.get("estado") == "aceita"] + \
+        (["o chão mudou: rode `python -m mesa terreno --sem-regiao` (ou o construir) antes da ficha de um lote "
+          "em cima dele"] if props else [])
 
 
 def descartar(v, rid: str) -> list[str]:
@@ -325,6 +336,10 @@ def lista(v) -> list[str]:
         its = [it for it in v.terreno + v.terreno_propostas if it.get("_arquivo") == arq.name]
         est = Counter(it.get("estado", "aceita") for it in its)
         out.append(f"relevo {rid}: {', '.join(f'{n} {e}' for e, n in est.items())} ({arq.name})")
+    for m in v.marcas:
+        if m.get("classe") == "lote" and m.get("relevo") and m.get("estado") != "descartada":
+            out.append(f"lote-rascunho {m['id']} do relevo {m['relevo']} [{m.get('estado')}, etapa "
+                       f"{m.get('etapa', 'rabisco')}]: {m.get('texto') or '(sem programa)'}")
     for p in sorted(OUT.glob("*/proposta.yaml")):
         rid = p.parent.name
         if not arquivo_da_vitrine(v, rid).exists():

@@ -32,6 +32,7 @@ com o mesa.cmd da raiz no PATH):
   python -m mesa lote <id> posicoes as posições aceitas na mesa vão para os construcoes/<id>.yaml
   python -m mesa lote <id> folha    a folha do lote: o lugar com as obras no relevo de verdade, antes e depois
   python -m mesa lote <id> etapa <e>  rabisco, entrevista, implantacao, desenho, aprovado, no_jogo
+  python -m mesa relevo patamar <lote>  rascunho de patamar para um lote sem patamar bom (o /lote chama o /relevo)
   python -m mesa --vitrine <id> ... outra vitrine (padrão: campina)
 """
 
@@ -384,7 +385,8 @@ def _lote(a, v: Vitrine) -> int:
         for m in lts:
             lg = L.lugar_do_lote(v, m["id"])
             print(f"{m['id']}  [{m.get('etapa', 'rabisco')}]  {m.get('texto') or '(sem programa)'}")
-            print(f"  {len(partes_do_lote(m, v.marcas))} parte(s); lugar: {lg.ref if lg else '—'}")
+            print(f"  {len(partes_do_lote(m, v.marcas))} parte(s); lugar: {lg.ref if lg else '—'}"
+                  + (f"; gancho do relevo {m['relevo']} [{m.get('estado')}]" if m.get("relevo") else ""))
         return 0
     try:
         m = L.achar(v, a.id)
@@ -396,6 +398,8 @@ def _lote(a, v: Vitrine) -> int:
         lg = L.lugar_do_lote(v, a.id)
         print(f"lote {a.id}  [{m.get('etapa', 'rabisco')}]")
         print(f"  programa: {m.get('texto') or '(o usuário ainda não escreveu)'}")
+        if m.get("relevo"):
+            print(f"  nasceu de um gancho do relevo {m['relevo']}" + (f": {m['por_que']}" if m.get("por_que") else ""))
         print(f"  lugar: {lg.ref + ' (' + str(lg.dados.get('tipo')) + ')' if lg else '— (a entrevista cria)'}")
         for c in L.construcoes_do_lote(v, a.id):
             d = c.dados
@@ -465,6 +469,19 @@ def _lote(a, v: Vitrine) -> int:
 
 
 def _relevo(a, v: Vitrine) -> int:
+    if a.acao == "patamar":
+        from .relevo.integracao import rascunho_patamar
+        try:
+            r = rascunho_patamar(v, a.id, a.relevo)
+        except ValueError as e:
+            print(f"ERRO: {e}")
+            return 1
+        print(f"{r['arquivo']}: variações {', '.join(r['variacoes'])}")
+        if r["aviso"]:
+            print(f"aviso: {r['aviso']}")
+        rid = a.relevo or a.id
+        print(f"próximo: python -m mesa relevo croquis {rid}  (depois propor / aceitar; o /relevo conduz)")
+        return 0
     if a.acao in ("lista", "ficha", "croquis", "propor", "aceitar", "descartar"):
         from .relevo import proposta as rp
         try:
@@ -732,6 +749,11 @@ def main(argv=None) -> int:
     for nome, ajuda in (("aceitar", "as propostas do relevo passam a valer (e os ganchos ficam aceitos)"),
                         ("descartar", "tira os pincéis propostos e os ganchos ainda não aceitos do relevo")):
         rsub.add_parser(nome, help=ajuda).add_argument("id")
+    # a R3 (MESA_RELEVO.md): o /lote chama o relevo quando o lote não tem patamar bom
+    pt = rsub.add_parser("patamar", help="rascunho de patamar de um lote sem patamar bom (out/relevo/<lote>/"
+                                         "proposta.yaml, 2 variações); precisa da ficha do lote")
+    pt.add_argument("id", help="o lote (marca classe lote)")
+    pt.add_argument("--relevo", help="o nome do relevo (padrão: o id do lote)")
     p = sub.add_parser("marcas", help="lista as marcas da página com coordenada de mundo")
     p.add_argument("--estado", choices=["proposta", "aceita", "feita", "descartada"])
     p.add_argument("--pontos", type=int, default=6, help="pontos mostrados por marca")

@@ -81,6 +81,14 @@ Em texto, curta, para ele só corrigir:
 
 Com o "ok", escreva `escolhida:` e `ganchos:` no `proposta.yaml` (ganchos: `tipo` linha/area/alfinete, `classe`,
 `pontos` ou `x`/`z`, `por_que`; lote-rascunho é `tipo: area, classe: lote` com o programa no `texto`).
+O lote-rascunho entra na mesa como lote de verdade (etapa `rabisco`, `relevo: <id>`, `por_que`): depois do `aceitar`,
+o próximo passo dele é o `/lote <id>` (a lista e o `aceitar` dizem quais nasceram).
+
+**Chamado pelo `/lote` (R3).** Quando um lote não tem patamar bom, o `/lote` roda `mesa relevo patamar <lote>`
+(um rascunho com 2 variações de `nivelar`, `destaque: false`) e só pede o `/relevo` inteiro se o usuário quiser mais
+que um patamar. Nesse caso o alvo é o lote; a entrevista pode ser curta (o programa do lote já diz o que vai em
+cima) e as variações têm de deixar patamar para a obra principal. Os avisos da carta de destaque não valem para um
+patamar de lote.
 
 ### 4. Propor e iterar
 
@@ -91,6 +99,10 @@ python -m mesa relevo previa <id ou caixa> --de todos   # rodadas seguintes (~5-
 ```
 
 Os pincéis propostos **só existem para a prévia** (e a tecla E da mesa): o `construir` não os vê até o `aceitar`.
+Na mesa, o usuário vê a proposta no **modo relevo** (tecla `M`: só o terreno, os contornos dos pincéis tracejados
+em laranja e, na vista de cima, curvas de nível a cada 5 blocos) e em "propostas de terreno", no topo da lista, com
+**aceitar**, **descartar**, **prévia** e **croquis** (os botões fazem o mesmo que os comandos). Se ele aceitar
+pela página, siga do passo 5 sem rodar o `aceitar` de novo (`mesa relevo lista` mostra o estado).
 Para iterar, mude o `proposta.yaml` e rode `propor` de novo (troca os pincéis e os ganchos não aceitos), ou edite
 `terreno/relevo_<id>.yaml` direto e rode a `previa`.
 

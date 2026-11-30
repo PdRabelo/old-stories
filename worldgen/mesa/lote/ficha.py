@@ -310,6 +310,10 @@ def dados(v, lote: dict, c, arv, pecas, meta) -> dict:
     # as alturas (y do chão; água: o nível com um ~) linha a linha, para o agente ler o que quiser
     out["alturas"] = {"x0": R.x0, "z0": R.z0, "linhas": [
         " ".join((f"~{R.W[z, x]}" if mol[z, x] else str(Y[z, x])) for x in range(R.w)) for z in range(R.h)]}
+    # R3 do relevo: há patamar bom, ou o lote pede o /relevo? E o que já mexe (ou vai mexer) no chão dele
+    from ..relevo.integracao import assentar, relevo_no_lote
+    out["assentar"] = assentar(out)
+    out["relevo_no_lote"] = relevo_no_lote(v, lote)
     return out
 
 
@@ -395,6 +399,9 @@ def texto(f: dict) -> str:
     for b in f["barrancos"]:
         L.append(f"- barranco: {b['colunas']} colunas em {b['centro']}, desnível {b['desnivel']}"
                  f"{' (dentro do lote)' if b['dentro_do_lote'] else ''}")
+    if f.get("assentar"):
+        from ..relevo.integracao import texto_relevo
+        L += ["", "## Assentar e relevo proposto", ""] + texto_relevo(f["relevo_no_lote"], f["assentar"])
     L += ["", "## Água", ""]
     ag = f["agua"]
     if ag.get("niveis"):

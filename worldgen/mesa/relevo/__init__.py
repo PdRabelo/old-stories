@@ -6,6 +6,7 @@
     python -m mesa relevo propor <id> [--variacao a]  a variação escolhida vira terreno/relevo_<id>.yaml (proposta)
     python -m mesa relevo aceitar <id>              as propostas passam a valer (o construir as vê)
     python -m mesa relevo descartar <id>            tira as propostas (pincéis e ganchos) do relevo
+    python -m mesa relevo patamar <lote>            rascunho de patamar de um lote sem patamar bom (R3, integracao.py)
 
 O `alvo` é uma marca da mesa (de preferência uma área `classe: relevo`, com o pedido no texto), um item de terreno
 ou uma caixa `x0 z0 largura profundidade`; sem ele, o próprio `<id>` é o alvo. O rascunho da IA fica em

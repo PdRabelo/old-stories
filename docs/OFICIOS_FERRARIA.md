@@ -658,6 +658,55 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     6. Bancada: lâmina, guarda e cabo; martelo monta. Ver a dica "Forjada por".
     7. Conferir os modelos: cadinho nos 4 estados (no ninho e no slot), trincas na peça, tenaz cheia na mão (fria e
        quente, 1ª e 3ª pessoa).
+- 2026-11-29: **O5b-1 a O5b-4 escritas, Java sem compilar; aguardam o teste no jogo** (commits `0c97487`, `bf604f1`,
+  `f9cb9b6`, `b629142`). Vale a seção 19; o que mudou no código:
+  - **O5b-1, atrito fora.** Fole: cada bombeada sobe `pump × abertura²` (`pump` 18, `pump_exponent` 2): 3 a 4 cheias
+    levam do acender (18) ao branco (75); bombear afobado (fole meio aberto) rende um quarto. Sem o mínimo do sopro
+    curto. Braseiro esfria devagar (`decay_base` 0,08, `decay_per_heat` 0,005: do branco a vivo em ~1 min sem
+    bombear). Alcance da oficina `link_radius` 8 (saída `exit_radius` 10). **Um ninho por bloco de braseiro**: cada
+    bloco guarda e desenha o seu (fileira de 3 = 3 cadinhos), a cabeça esquenta todos com o calor da fileira; emendar
+    um braseiro não mexe nos ninhos; quebrar um bloco derruba o dele. **Rebolo**: o clique começa e a amolação corre
+    os 5 s inteiros (soltar não encerra), com barra de tempo embaixo do marcador. **Idioma**: metal, receita e meio de
+    têmpera sem `name` no JSON; chaves `oldstories.smith_material.<id>`, `oldstories.smith_recipe.<id>`,
+    `oldstories.quench_medium.<meio>`.
+  - **O5b-2, pureza fora.** Componente `oldstories:purity` sem uso (registrado só para os itens antigos carregarem).
+    Mineração: `profession/mining.json` ganhou `yield` (base 1, +0,04 por nível, +0,03 por DES, +0,03 por SOR, +0,3 por
+    nível de picareta, ±0,6, até 5): quantas vezes a tabela do ponto rola, com a fração arredondada ao acaso; 0 =
+    "O veio não rendeu nada desta vez". Vale nos pontos com `"gathering": {"yield": true}` (o afloramento de ferro;
+    a forja de blocos escreve `yield_=True`). A drusa segue com a chance de extração e os fragmentos na falha.
+    Cadinho sem escória (desenho 3 sem uso), lingote, peça, sucata e arma sem pureza; **raspador fora do ciclo** (o
+    item continua existindo; saiu da hotbar da oficina e a tag `forge_scrapers` foi apagada). Hotbar da oficina:
+    tenaz, martelo, peça, carvão.
+  - **O5b-3, bancada genérica.** `sword_guard` e `sword_grip` saíram do jogo (registro, modelo, textura, idioma e
+    fonte da forja). A receita ganhou `family` (`blade`, `head`, `plate`: nomes da peça em obra por família,
+    `item.oldstories.workpiece.<família>.<etapa>`) e `materials` (até 2, item ou tag com quantidade). Espada curta =
+    lâmina + 1 couro + 1 tábua (`#minecraft:planks`). Na bancada, o material vai para a casa dele até a quantidade
+    pedida; o martelo monta e gasta só o que a receita pede.
+  - **O5b-4, forja curta e legível.** Espada curta em 3 passadas de 7 golpes (forma: perfeito 7, bom 5, ruim 1,5;
+    tudo bom fecha a forma). **HUD com o próximo passo** acima da hotbar, calculado no servidor
+    (`WorkshopHints`: tenaz, bigorna, ninhos, lingoteira, bancada; senão o fogo); some nos mini-jogos. **Tenaz
+    automática**: no modo oficina, clique de mão vazia que precisa da tenaz (pegar peça quente, pousar o que ela
+    segura, despejar, temperar, amolar, pôr a lâmina na bancada) põe a tenaz da hotbar na mão e age; com o martelo na
+    mão, a bigorna vazia recebe o que a tenaz segura. A peça fria com a tenaz vazia continua indo para a mão.
+    **Têmpera por degrau**: `quench_medium` ganhou `tier` (água 1, óleo 2, salmoura 3); a peça pede o maior entre o
+    `quench_tier` da receita e o do metal (ferro 1, ferro velado 2) e aceita esse meio ou um acima ("Esta peça pede
+    têmpera em óleo"). Mão vazia no barril diz para que o meio serve. Protocolo de rede 16.
+  - Fica para a **O5b-5** (arte, pela skill, com aprovação): modelos 3D do cadinho, do lingote e da peça em obra por
+    família no braseiro, na bigorna e na bancada; o ninho desenhado em cada bloco do braseiro (hoje a arte só tem o
+    da cabeça).
+  - Roteiro de teste:
+    1. Ofício de ferreiro, oficina com braseiro de 2 ou 3 blocos, fole, bigorna, barril, rebolo, lingoteira e bancada
+       espalhados a até 8 blocos. `raw_iron`, cadinho, tenaz, martelo, carvão, isqueiro, balde d'água, couro, tábuas.
+    2. Minerar o afloramento de ferro algumas vezes (nível 1 e depois `profession setlevel oldstories:mining 30` com
+       DES alta): a quantidade varia, às vezes nada; sem linha de pureza.
+    3. Acender e bombear: 3 a 4 bombeadas cheias levam ao branco; cliques afobados quase não sobem. Parado, o fogo
+       demora a cair. Ler a linha de próximo passo em cada momento.
+    4. Um cadinho em cada bloco do braseiro, minério nos dois: os dois fundem juntos. Mão vazia pega o cadinho (a
+       tenaz vem para a mão), mão vazia na lingoteira despeja, depois tira o lingote quente.
+    5. Lingote no ninho até a cor, mão vazia leva à bigorna (ou martelo na mão clica a bigorna vazia), 3 passadas e a
+       forma fecha. Mão vazia no barril sem peça: a dica do meio. Têmpera com água (ferro); ferro velado na água recusa
+       e pede óleo.
+    6. Rebolo: um clique, a amolação corre com a barra de tempo. Bancada: couro e tábua, martelo monta a espada.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
@@ -682,9 +731,9 @@ escolhas sem explicação. Decisões do usuário, que valem por cima das seçõe
 - Pré-requisito descoberto: **atributos de equipamento e a ficha do item** (dano físico e mágico, propriedades, slots
   de pedra rúnica, tooltip próprio do mod). É spec própria do mod, antes da O6.
 
-Ainda a escrever: o desenho detalhado da O5b (etapas, dados, o que muda no código) para aprovação antes do código.
+O desenho em etapas está na seção 20; o que foi feito, na seção 18.
 
-## 20. Próximo trabalho: a O5b (plano a aprovar)
+## 20. A O5b em etapas (aprovada em 2026-11-29; O5b-1 a O5b-4 escritas, ver seção 18)
 
 A revisão da seção 19 em etapas, depois da spec de equipamento (docs/EQUIPAMENTO.md, E1 e E2 escritas em
 2026-11-29). A ferraria agora escreve nos números de equipamento: a peça forjada sai com `equipment_state`

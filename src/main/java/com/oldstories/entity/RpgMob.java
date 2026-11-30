@@ -460,9 +460,19 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         return min + getRandom().nextInt(max - min + 1);
     }
 
-    /** Defesa reduz o dano recebido: dano × 100 / (100 + defesa). */
+    /** Defesa reduz o dano físico recebido: dano × 100 / (100 + defesa). */
     public float getDefense() {
-        return definition == null ? 0 : definition.defense();
+        return definition == null ? 0 : definition.defenses().defense();
+    }
+
+    /** Resistência reduz o dano mágico recebido, na mesma conta (docs/EQUIPAMENTO.md 3.3). */
+    public float getResistance() {
+        return definition == null ? 0 : definition.defenses().magicResistance();
+    }
+
+    /** Evasão: o golpe físico do jogador erra contra a precisão dele. */
+    public float getEvasion() {
+        return definition == null ? 0 : definition.defenses().evasion();
     }
 
     // --- Cliente ---

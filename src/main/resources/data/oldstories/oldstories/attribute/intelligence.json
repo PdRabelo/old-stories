@@ -1,0 +1,7 @@
+{
+  "per_point": {
+    "max_mana": 8.0,
+    "resistance": 1.0,
+    "magic_effect_resistance": 0.8
+  }
+}

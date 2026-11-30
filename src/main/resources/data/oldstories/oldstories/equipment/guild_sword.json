@@ -1,0 +1,10 @@
+{
+  "type": "weapon",
+  "slot": "mainhand",
+  "family": "sword",
+  "tier": 1,
+  "stats": {
+    "physical_attack": 6
+  },
+  "durability": 300
+}

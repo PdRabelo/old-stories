@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
 import com.oldstories.OldStories;
+import com.oldstories.equipment.EquipmentState;
 import com.oldstories.smithing.CrucibleContents;
 import com.oldstories.smithing.ForgedItem;
 import com.oldstories.smithing.Temperature;
@@ -69,5 +70,12 @@ public final class ModDataComponents {
             () -> DataComponentType.<ForgedItem>builder()
                     .persistent(ForgedItem.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(ForgedItem.CODEC))
+                    .build());
+
+    /** Desgaste, refino e qualidade de uma peça de equipamento (docs/EQUIPAMENTO.md). */
+    public static final Supplier<DataComponentType<EquipmentState>> EQUIPMENT_STATE = COMPONENTS.register(
+            "equipment_state", () -> DataComponentType.<EquipmentState>builder()
+                    .persistent(EquipmentState.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(EquipmentState.CODEC))
                     .build());
 }

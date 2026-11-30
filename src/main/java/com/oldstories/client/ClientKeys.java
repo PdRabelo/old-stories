@@ -9,7 +9,7 @@ import com.oldstories.network.SetCombatModePayload;
 import com.oldstories.network.ToggleWorkshopPayload;
 import com.oldstories.network.UseSkillPayload;
 import com.oldstories.player.ClassDefinition;
-import com.oldstories.player.StatFormulas;
+import com.oldstories.player.CombatRules;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -65,8 +65,8 @@ public final class ClientKeys {
             return;
         }
         long now = player.level().getGameTime();
-        if (now - lastDodgeGameTime < StatFormulas.DODGE_COOLDOWN_TICKS
-                || ClientStatsCache.stamina() < StatFormulas.DODGE_STAMINA_COST) {
+        CombatRules.Dodge dodge = CombatRules.rules().dodge();      // no cliente dedicado, os valores padrão
+        if (now - lastDodgeGameTime < dodge.cooldownTicks() || ClientStatsCache.stamina() < dodge.cost()) {
             return;
         }
         lastDodgeGameTime = now;
@@ -85,7 +85,8 @@ public final class ClientKeys {
         double worldX = localX * cos - localZ * sin;
         double worldZ = localZ * cos + localX * sin;
         double up = player.onGround() ? 0.15 : player.getDeltaMovement().y;
-        player.setDeltaMovement(worldX * StatFormulas.DODGE_SPEED, up, worldZ * StatFormulas.DODGE_SPEED);
+        double speed = dodge.speed() * (1.0 + ClientStatsCache.stat("dodge_distance") / 100.0);   // AGI: mais longe
+        player.setDeltaMovement(worldX * speed, up, worldZ * speed);
         PacketDistributor.sendToServer(DodgePayload.INSTANCE);
     }
 

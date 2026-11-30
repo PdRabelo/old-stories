@@ -1,0 +1,7 @@
+{
+  "per_point": {
+    "physical_floor": 1.0,
+    "accuracy": 1.0,
+    "cast_speed": 3.0
+  }
+}

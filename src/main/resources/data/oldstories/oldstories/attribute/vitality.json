@@ -1,0 +1,8 @@
+{
+  "per_point": {
+    "max_health": 10.0,
+    "defense": 1.0,
+    "cc_reduction": 0.8,
+    "knockback_resistance": 1.0
+  }
+}

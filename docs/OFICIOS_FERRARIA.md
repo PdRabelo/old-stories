@@ -683,3 +683,20 @@ escolhas sem explicação. Decisões do usuário, que valem por cima das seçõe
   de pedra rúnica, tooltip próprio do mod). É spec própria do mod, antes da O6.
 
 Ainda a escrever: o desenho detalhado da O5b (etapas, dados, o que muda no código) para aprovação antes do código.
+
+## 20. Próximo trabalho: a O5b (plano a aprovar)
+
+A revisão da seção 19 em etapas, depois da spec de equipamento (docs/EQUIPAMENTO.md, E1 e E2 escritas em
+2026-11-29). A ferraria agora escreve nos números de equipamento: a peça forjada sai com `equipment_state`
+(qualidade pela técnica) e a ficha do item mostra tudo.
+
+| Etapa | O quê |
+|---|---|
+| **O5b-1** | **Atrito fora:** fole forte (3 a 4 bombeadas cheias até o branco; calor pelo quadrado da abertura, sem o mínimo do sopro curto); braseiro esfria mais devagar; alcance da oficina 8; um cadinho por bloco de braseiro; rebolo que começa no clique e dura alguns segundos com barra de tempo; idioma por chave (nomes de receita e de metal fora dos JSONs). |
+| **O5b-2** | **Pureza sai:** mineração rende quantidade (nível, DES, SOR; fragmento na falha); cadinho sem escória (raspador sai do ciclo); bigorna sem queima de pureza; sucata sem pureza. Limpar componente, dica e dados. |
+| **O5b-3** | **Bancada com materiais genéricos:** guarda e cabo saem como itens; a receita pede a lâmina e materiais comuns (couro, madeira; lingote para empunhadura de ferro). Receitas por família de forma (lâmina, cabeça, placa). |
+| **O5b-4** | **Forja mais curta e legível:** 3 passadas; HUD da oficina com o próximo passo; tenaz automática no modo oficina; têmpera só com água até as peças de nível alto (óleo e salmoura como progressão, com o barril dizendo para que serve). |
+| **O5b-5** | **3D no braseiro, na bigorna e na bancada:** modelos da forja de blocos para o cadinho (estados), o lingote e a peça em obra (estágios e trincas), pela skill. |
+| **O6** | **Qualidade:** a nota da técnica vira a qualidade do `equipment_state` (comum, bem feita, excelente, obra-prima) e um ajuste nos números; afixos depois. |
+
+Ordem sugerida: O5b-1 e O5b-2 primeiro (o que mais incomodou no teste), depois O5b-3 e O5b-4, a arte (O5b-5) e a O6.

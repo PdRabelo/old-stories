@@ -1,7 +1,7 @@
 # Equipamento: atributos de item, requisitos, durabilidade e a ficha do item
 
-> Status: rascunho de conversa (2026-11-29). Pré-requisito da ferraria (OFICIOS_FERRARIA.md seção 19 e O6) e de todo
-> drop do jogo. Nada aqui tem código ainda.
+> Status: E1 e E2 escritas em 2026-11-29 (Java sem compilar; ver seção 12). Pré-requisito da ferraria
+> (OFICIOS_FERRARIA.md seções 19 e 20) e de todo drop do jogo.
 
 ## 0. Em uma frase
 
@@ -141,3 +141,51 @@ A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quand
   erra e ignora a defesa; mobs podem desviar do golpe; sem esquiva passiva do jogador, que já tem a esquiva de ação).
 - Refino: custo, falha e teto. Runas: depois.
 - Arco e armas à distância: chave própria (`projectile_attack`) ou o ataque físico?
+
+## 12. Estado
+
+- 2026-11-29: **E1 e E2 escritas, Java sem compilar; aguardam o teste no jogo.**
+  - **Números do personagem em JSON:** `combat/default.json` (base, por nível, tetos, acerto, esquiva, arco do golpe)
+    e `attribute/<atributo>.json` (o que cada ponto soma). `CharacterStats` soma base + nível + atributos +
+    equipamento ativo e aplica os tetos; `PlayerStats.stats()` guarda o último cálculo. As fórmulas fixas do
+    `StatFormulas` (vida, mana, stamina, esquiva) saíram do Java. Números iniciais: FOR +1 teto; DES +1% piso, +1
+    precisão, +3 conjuração; AGI +3 stamina, +0,5/s recuperação, +1% ataque, +1% fôlego e +0,5% distância de esquiva;
+    SOR +0,5% crítico, +1% chance de efeito; VIT +10 vida, +1 defesa, +0,8% controle, +1% empurrão; INT +8 mana, +1
+    resistência, +0,8% efeitos mágicos. Vida, mana e stamina de base iguais às de antes.
+  - **FOR aceita pontos.** A conjuração passou da AGI para a DES. A esquiva tem janela de invulnerabilidade fixa e
+    fadiga: cada esquiva colada (1,5 s) custa +50%, menos o que a AGI tira; a AGI também alonga o dash.
+  - **Dano físico × mágico:** tag de dano `oldstories:magic` (skills e magia vanilla); o resto é físico. Mobs têm
+    `defense`, `resistance` (sem ela, vale a defesa: os mobs de antes continuam iguais contra magia) e `evasion`.
+    O jogador também reduz o dano pela defesa (físico) e resistência (mágico).
+  - **Golpe físico do jogador** (enquanto o combate físico novo não existe, o ataque de arma do jogo passa por
+    `PhysicalAttack`): arma sem requisito não ataca; erro contra a evasão ("Errou"); dano sorteado entre piso e
+    teto; crítico = teto + 40%, ignora a defesa, nunca erra, número com "!"; clique sem carga vale menos; o arco do
+    golpe passa 25% aos vizinhos. O foco mágico soma `magic_power`% ao dano das magias.
+  - **Status:** tags `oldstories:crowd_control` (lentidão, lama) e `oldstories:magic_affliction` (cegueira,
+    escuridão, náusea) duram menos com a VIT e a INT. A SOR sobe a chance de efeito secundário das magias.
+  - **Equipamento:** `equipment/<item>.json` (tipo, lugar, família, tier, números, requisitos, durabilidade, slots
+    de runa) e o componente `oldstories:equipment_state` (desgaste, refino, qualidade). Requisito de atributo e de
+    classe; sem ele a arma não ataca, a armadura volta ao inventário e nada soma. Arma gasta 1 por golpe que acerta,
+    armadura e escudo 1 por golpe levado; no fim fica danificada (aviso, para de somar). Velocidade de ataque,
+    resistência a empurrão e alcance vão como modificadores do próprio jogo. Equipamentos de hoje: Espada da Guilda,
+    espada curta, espada curta de ferro velado e os dois cajados do Véu.
+  - **A ficha do item:** todo item do mod e todo equipamento ganham uma ficha com moldura na cor da qualidade (vermelha
+    se danificada): nome, tipo · qualidade · tier, números, "Seu golpe: X a Y · crítico Z%" com o personagem de agora,
+    slots de runa, requisitos (vermelhos quando faltam), durabilidade, as linhas dos outros sistemas e uma linha do que
+    o item é (descrições novas no lang, pt-br e inglês). As definições vão ao cliente ao entrar e a cada /reload.
+  - **Tela de personagem:** descrição nova de cada atributo; dano físico sem arma, crítico, precisão, defesa e
+    resistência.
+  - Fora daqui: reparo no NPC (E3), refino (E4), runas, o combate físico novo, armaduras do mod.
+  - Roteiro de teste:
+    1. Tela de personagem (K): pôr pontos em FOR, DES, SOR, VIT e INT e ver os números de baixo mudarem; a vida sobe
+       com VIT, a mana com INT.
+    2. Passar o mouse na Espada da Guilda, na espada curta e no cajado: ficha com moldura, números, "Seu golpe",
+       requisito (FOR 3 da espada curta em vermelho com FOR baixa) e durabilidade.
+    3. Espada curta com FOR abaixo de 3: não ataca e avisa. Com FOR 3: ataca; números de dano variam entre piso e
+       teto; "Errou" às vezes contra um mob com `evasion`; crítico com "!" (pôr muita SOR para ver).
+    4. Bater até gastar a durabilidade (ou dar `oldstories:equipment_state={wear:299}` por comando): aviso de
+       danificada e a ficha vermelha; ela para de somar.
+    5. Esquivar várias vezes seguidas: a stamina cai mais rápido a cada esquiva colada. AGI alta: dash mais longo e a
+       fadiga menor; a janela de invulnerabilidade igual.
+    6. Elementalista com DES alta conjura mais rápido; cajado na mão aumenta o dano das magias e a mana.
+    7. Levar golpe de mob com VIT baixa e alta: com VIT alta empurra menos; lama dura menos.

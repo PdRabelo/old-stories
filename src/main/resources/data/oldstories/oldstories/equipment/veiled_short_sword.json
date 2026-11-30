@@ -1,0 +1,17 @@
+{
+  "type": "weapon",
+  "slot": "mainhand",
+  "family": "sword",
+  "tier": 2,
+  "stats": {
+    "physical_attack": 8,
+    "attack_speed": 10
+  },
+  "requires": {
+    "attributes": {
+      "strength": 6
+    }
+  },
+  "durability": 400,
+  "rune_slots": 1
+}

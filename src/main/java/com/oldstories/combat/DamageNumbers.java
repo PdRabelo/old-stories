@@ -23,7 +23,11 @@ public final class DamageNumbers {
         /** Golpe evitado pela esquiva. */
         DODGED(0xFFDDDDDD),
         /** Moedas recebidas ao matar um mob. */
-        COINS(0xFFF2C14E);
+        COINS(0xFFF2C14E),
+        /** Golpe físico que errou (o mob desviou). */
+        MISS(0xFFB0B0B0),
+        /** Crítico: o dano máximo mais o bônus, sem a defesa. */
+        CRIT(0xFFFFB02E);
 
         private final int color;
 

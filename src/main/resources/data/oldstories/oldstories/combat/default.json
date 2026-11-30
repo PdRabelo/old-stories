@@ -1,0 +1,38 @@
+{
+  "base": {
+    "max_health": 100,
+    "max_mana": 50,
+    "max_stamina": 100,
+    "stamina_regen": 25,
+    "physical_max": 2,
+    "physical_floor": 40,
+    "crit_bonus": 40
+  },
+  "per_level": {
+    "max_health": 5,
+    "max_mana": 3
+  },
+  "caps": {
+    "physical_floor": 95,
+    "crit_chance": 75,
+    "cc_reduction": 60,
+    "magic_effect_resistance": 60,
+    "knockback_resistance": 80,
+    "dodge_fatigue_reduction": 90
+  },
+  "hit": {
+    "base": 95,
+    "per_point": 0.5,
+    "min": 60,
+    "max": 100
+  },
+  "dodge": {
+    "cost": 30,
+    "cooldown_ticks": 12,
+    "invulnerable_ticks": 6,
+    "speed": 1.1,
+    "fatigue_window_ticks": 30,
+    "fatigue_step": 50
+  },
+  "sweep_fraction": 0.25
+}

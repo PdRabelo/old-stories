@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Tela de personagem: nível, XP, recursos e distribuição de pontos de atributo. */
 public class CharacterScreen extends Screen {
     private static final int PANEL_WIDTH = 230;
-    private static final int PANEL_HEIGHT = 204;
+    private static final int PANEL_HEIGHT = 244;
     private static final int PADDING = 10;
     private static final int ATTRIBUTES_Y = 56;
     private static final int ROW_HEIGHT = 16;
@@ -116,6 +116,16 @@ public class CharacterScreen extends Screen {
                 minecraft != null && minecraft.player != null ? minecraft.player.getMaxHealth() : 0, x, derivedY);
         drawDerived(graphics, "screen.oldstories.character.max_mana", ClientStatsCache.maxMana(), x, derivedY + 12);
         drawDerived(graphics, "screen.oldstories.character.max_stamina", ClientStatsCache.maxStamina(), x, derivedY + 24);
+        float max = Math.max(1F, ClientStatsCache.stat("physical_max"));         // sem arma; a ficha da arma mostra com ela
+        float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
+        graphics.drawString(font, Component.translatable("screen.oldstories.character.physical", Math.round(min),
+                Math.round(max)), x, derivedY + 36, COLOR_TEXT, false);
+        graphics.drawString(font, Component.translatable("screen.oldstories.character.crit",
+                Math.round(ClientStatsCache.stat("crit_chance")), Math.round(ClientStatsCache.stat("accuracy"))),
+                x, derivedY + 48, COLOR_TEXT, false);
+        graphics.drawString(font, Component.translatable("screen.oldstories.character.defenses",
+                Math.round(ClientStatsCache.stat("defense")), Math.round(ClientStatsCache.stat("resistance"))),
+                x, derivedY + 60, COLOR_TEXT, false);
 
         if (hovered != null) {
             graphics.renderTooltip(font, Component.translatable(hovered.descriptionKey()).withStyle(ChatFormatting.GRAY),

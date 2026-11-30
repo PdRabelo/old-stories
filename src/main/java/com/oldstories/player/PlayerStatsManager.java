@@ -26,6 +26,13 @@ public final class PlayerStatsManager {
 
     private static final ResourceLocation MAX_HEALTH_MODIFIER =
             ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "max_health");
+    /** Os números do personagem que o próprio jogo aplica (docs/EQUIPAMENTO.md 3.4). */
+    private static final ResourceLocation ATTACK_SPEED_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "attack_speed");
+    private static final ResourceLocation KNOCKBACK_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "knockback_resistance");
+    private static final ResourceLocation REACH_MODIFIER =
+            ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "reach");
     /** A cada quantos ticks os valores que mudam sozinhos (mana, stamina) são enviados ao cliente. */
     private static final int SYNC_INTERVAL_TICKS = 4;
 
@@ -37,7 +44,7 @@ public final class PlayerStatsManager {
 
     public static void onLogin(ServerPlayer player) {
         PlayerStats stats = get(player);
-        applyMaxHealth(player, stats);
+        refresh(player);
         if (!stats.isInitialized()) {
             player.setHealth(player.getMaxHealth());
             stats.setMana(stats.getMaxMana());
@@ -49,7 +56,7 @@ public final class PlayerStatsManager {
 
     public static void onRespawn(ServerPlayer player) {
         PlayerStats stats = get(player);
-        applyMaxHealth(player, stats);
+        refresh(player);
         player.setHealth(player.getMaxHealth());
         stats.setMana(stats.getMaxMana());
         stats.setStamina(stats.getMaxStamina());
@@ -68,7 +75,7 @@ public final class PlayerStatsManager {
             player.heal(player.getMaxHealth() * StatFormulas.HEALTH_REGEN_PER_SECOND / 20F);
         }
         stats.setMana(stats.getMana() + stats.getMaxMana() * StatFormulas.MANA_REGEN_PER_SECOND / 20F);
-        stats.setStamina(stats.getStamina() + StatFormulas.STAMINA_REGEN_PER_SECOND / 20F);
+        stats.setStamina(stats.getStamina() + stats.stats().get("stamina_regen") / 20F);
 
         if (stats.isDirty() && player.tickCount % SYNC_INTERVAL_TICKS == 0) {
             sync(player);
@@ -156,14 +163,13 @@ public final class PlayerStatsManager {
         if (gained > 0) {
             stats.setUnspentPoints(stats.getUnspentPoints() + gained * StatFormulas.POINTS_PER_LEVEL);
         }
-        applyMaxHealth(player, stats);
-        sync(player);
+        refresh(player);
     }
 
     public static void reset(ServerPlayer player) {
         PlayerStats stats = get(player);
         stats.reset();
-        applyMaxHealth(player, stats);
+        refresh(player);
         player.setHealth(player.getMaxHealth());
         sync(player);
     }
@@ -179,12 +185,11 @@ public final class PlayerStatsManager {
         }
         stats.setUnspentPoints(stats.getUnspentPoints() - 1);
         stats.setAttribute(attribute, stats.getAttribute(attribute) + 1);
-        applyMaxHealth(player, stats);
-        sync(player);
+        refresh(player);
     }
 
     private static void onLevelUp(ServerPlayer player, PlayerStats stats) {
-        applyMaxHealth(player, stats);
+        refresh(player);
         player.setHealth(player.getMaxHealth());
         stats.setMana(stats.getMaxMana());
         stats.setStamina(stats.getMaxStamina());
@@ -192,6 +197,39 @@ public final class PlayerStatsManager {
                 .withStyle(ChatFormatting.GOLD));
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
                 SoundSource.PLAYERS, 0.8F, 1.0F);
+    }
+
+    // --- Recalcular ---
+
+    /**
+     * Recalcula o personagem: o que o equipamento ativo soma, a vida máxima e os números que o jogo aplica sozinho
+     * (velocidade de ataque, resistência a empurrão, alcance). Chamado ao logar, renascer, mudar atributo ou nível,
+     * trocar de equipamento, danificar uma peça e a cada /reload.
+     */
+    public static void refresh(ServerPlayer player) {
+        PlayerStats stats = get(player);
+        stats.setEquipment(com.oldstories.equipment.Equipment.collect(player));
+        applyMaxHealth(player, stats);
+        CharacterStats c = stats.stats();
+        setModifier(player, Attributes.ATTACK_SPEED, ATTACK_SPEED_MODIFIER, c.get("attack_speed") / 100.0,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        setModifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_MODIFIER,
+                Math.min(1.0, c.get("knockback_resistance") / 100.0), AttributeModifier.Operation.ADD_VALUE);
+        setModifier(player, Attributes.ENTITY_INTERACTION_RANGE, REACH_MODIFIER, c.get("reach"),
+                AttributeModifier.Operation.ADD_VALUE);
+        sync(player);
+    }
+
+    private static void setModifier(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+            ResourceLocation id, double value, AttributeModifier.Operation operation) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        instance.removeModifier(id);
+        if (value != 0) {
+            instance.addPermanentModifier(new AttributeModifier(id, value, operation));
+        }
     }
 
     // --- Vida ---

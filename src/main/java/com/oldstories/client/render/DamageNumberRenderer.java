@@ -66,6 +66,9 @@ public final class DamageNumberRenderer {
         if (entry.kind == DamageNumbers.Kind.DODGED) {
             return Component.translatable("damage.oldstories.dodged").getString();
         }
+        if (entry.kind == DamageNumbers.Kind.MISS) {
+            return Component.translatable("damage.oldstories.miss").getString();
+        }
         if (entry.kind == DamageNumbers.Kind.COINS) {
             return Component.translatable("damage.oldstories.coins", Math.round(entry.amount)).getString();
         }
@@ -73,6 +76,9 @@ public final class DamageNumberRenderer {
                 : String.format("%.1f", entry.amount);
         if (entry.kind == DamageNumbers.Kind.ABSORBED) {
             return "(" + value + ")";
+        }
+        if (entry.kind == DamageNumbers.Kind.CRIT) {
+            return value + "!";
         }
         return value;
     }

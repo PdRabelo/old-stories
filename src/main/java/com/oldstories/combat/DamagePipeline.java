@@ -1,11 +1,23 @@
 package com.oldstories.combat;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.oldstories.OldStories;
 import com.oldstories.entity.RpgMob;
+import com.oldstories.equipment.Equipment;
+import com.oldstories.player.CharacterStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.skill.SkillManager;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,26 +28,39 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * Todo o tratamento de dano do mod, num lugar só e em ordem explícita.
  * Para adicionar uma regra nova (ex.: afinidade por natureza), encaixe uma etapa na posição certa.
  *
+ * <p>Dano <b>mágico</b> é o dos tipos da tag {@code oldstories:magic} (as skills, a magia vanilla); o resto é
+ * <b>físico</b> (docs/EQUIPAMENTO.md 3).
+ *
  * Antes do dano ({@link #onIncoming}), cada etapa pode cancelar ou alterar o valor:
  *   1. Fogo amigo     mobs do mod não ferem uns aos outros
- *   2. Esquiva        jogador na janela de esquiva não leva dano
- *   3. Escudo         a Barreira absorve antes de chegar na vida
- *   4. Defesa do mob  dano × 100 / (100 + defesa)
+ *   2. Golpe físico   o ataque de arma do jogador: requisito, acerto, faixa e crítico ({@link PhysicalAttack})
+ *   3. Poder mágico   o foco do jogador soma {@code magic_power}% ao dano mágico dele
+ *   4. Esquiva        jogador na janela de esquiva não leva dano
+ *   5. Escudo         a Barreira absorve antes de chegar na vida
+ *   6. Defesas        físico × 100 / (100 + defesa), mágico × 100 / (100 + resistência), no mob e no jogador; o
+ *                     crítico ignora a defesa
  *
  * Depois do dano ({@link #onApplied}), com o valor final que saiu da vida:
- *   1. Jogador ferido marca o momento (regeneração) e interrompe conjuração
+ *   1. Jogador ferido marca o momento (regeneração), interrompe conjuração e gasta a armadura
  *   2. Mob ferido     soma agro para quem bateu
- *   3. Números de dano
+ *   3. Números de dano (o crítico aparece diferente)
  */
 public final class DamagePipeline {
     private DamagePipeline() {}
+
+    public static final TagKey<DamageType> MAGIC =
+            TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "magic"));
+
+    /** As vítimas de um crítico neste tick (para o número de dano sair como crítico). */
+    private static final Map<Integer, Long> CRITS = new ConcurrentHashMap<>();
 
     // --- Antes do dano ---
 
     @SubscribeEvent
     public static void onIncoming(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        Entity attacker = event.getSource().getEntity();
+        DamageSource source = event.getSource();
+        Entity attacker = source.getEntity();
 
         // 1. Fogo amigo
         if (victim instanceof RpgMob && attacker instanceof RpgMob) {
@@ -43,25 +68,56 @@ public final class DamagePipeline {
             return;
         }
 
+        boolean magic = source.is(MAGIC);
+        boolean crit = false;
+
+        // 2. Golpe físico do jogador
+        if (attacker instanceof ServerPlayer player && !magic && source.getDirectEntity() == player
+                && victim != player) {
+            PhysicalAttack.Strike strike = PhysicalAttack.resolve(player, victim);
+            if (strike.cancel()) {
+                event.setCanceled(true);
+                return;
+            }
+            event.setAmount(strike.amount());
+            crit = strike.crit();
+            if (crit) {
+                CRITS.put(victim.getId(), victim.level().getGameTime());
+            }
+        }
+
+        // 3. Poder mágico
+        if (attacker instanceof ServerPlayer player && magic) {
+            float power = PlayerStatsManager.get(player).stats().get("magic_power");
+            if (power != 0) {
+                event.setAmount(event.getAmount() * (1F + power / 100F));
+            }
+        }
+
         if (victim instanceof ServerPlayer player) {
-            // 2. Esquiva
+            // 4. Esquiva
             if (SkillManager.isDodging(player)) {
                 event.setCanceled(true);
                 DamageNumbers.send(player, player, 0, DamageNumbers.Kind.DODGED);
                 return;
             }
-            // 3. Escudo
+            // 5. Escudo
             float remaining = SkillManager.absorbWithShield(player, event.getAmount());
             if (remaining <= 0) {
                 event.setCanceled(true);
                 return;
             }
             event.setAmount(remaining);
+            // 6. Defesas do jogador
+            CharacterStats stats = PlayerStatsManager.get(player).stats();
+            event.setAmount(CharacterStats.reduce(event.getAmount(),
+                    magic ? stats.get("resistance") : stats.get("defense")));
         }
 
-        // 4. Defesa do mob
-        if (victim instanceof RpgMob mob && mob.getDefense() > 0) {
-            event.setAmount(event.getAmount() * 100F / (100F + mob.getDefense()));
+        // 6. Defesas do mob
+        if (victim instanceof RpgMob mob) {
+            float value = magic ? mob.getResistance() : crit ? 0F : mob.getDefense();
+            event.setAmount(CharacterStats.reduce(event.getAmount(), value));
         }
     }
 
@@ -80,6 +136,10 @@ public final class DamagePipeline {
         if (victim instanceof ServerPlayer player) {
             PlayerStatsManager.onHurt(player);
             SkillManager.onDamageTaken(player, damage);
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+                    EquipmentSlot.FEET, EquipmentSlot.OFFHAND}) {
+                Equipment.wear(player, player.getItemBySlot(slot), 1);     // só o que tem durabilidade do mod
+            }
         }
 
         // 2. Mob ferido
@@ -89,7 +149,9 @@ public final class DamagePipeline {
 
         // 3. Números de dano
         if (attacker instanceof ServerPlayer source && source != victim) {
-            DamageNumbers.send(source, victim, damage, DamageNumbers.Kind.DEALT);
+            Long critTick = CRITS.remove(victim.getId());
+            boolean crit = critTick != null && victim.level().getGameTime() - critTick <= 1;
+            DamageNumbers.send(source, victim, damage, crit ? DamageNumbers.Kind.CRIT : DamageNumbers.Kind.DEALT);
         }
         if (victim instanceof ServerPlayer player) {
             DamageNumbers.send(player, player, damage, DamageNumbers.Kind.TAKEN);

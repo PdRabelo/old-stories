@@ -48,6 +48,9 @@ public final class DataReloadEvents {
         event.addListener(RegionType.TYPES.loader());
         event.addListener(HarvestNode.DEFINITIONS.loader());
         event.addListener(ProfessionDefinition.PROFESSIONS.loader());
+        event.addListener(com.oldstories.player.CombatRules.RULES.loader());          // números do personagem
+        event.addListener(com.oldstories.player.CombatRules.ATTRIBUTES.loader());
+        event.addListener(com.oldstories.equipment.EquipmentDefinition.DEFINITIONS.loader());
         event.addListener(com.oldstories.smithing.WorkshopConfig.CONFIGS.loader());
         event.addListener(com.oldstories.smithing.SmithMaterial.MATERIALS.loader());
         event.addListener(com.oldstories.smithing.SmithRecipe.RECIPES.loader());

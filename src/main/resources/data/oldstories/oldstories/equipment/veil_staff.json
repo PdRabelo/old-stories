@@ -1,0 +1,15 @@
+{
+  "type": "focus",
+  "slot": "mainhand",
+  "family": "staff",
+  "tier": 2,
+  "stats": {
+    "magic_power": 15,
+    "max_mana": 20
+  },
+  "requires": {
+    "attributes": {
+      "intelligence": 3
+    }
+  }
+}

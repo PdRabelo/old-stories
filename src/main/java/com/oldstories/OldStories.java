@@ -70,6 +70,8 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(MobEvents.class);
         NeoForge.EVENT_BUS.register(CombatMode.class);
         NeoForge.EVENT_BUS.register(DamagePipeline.class);
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.PhysicalAttack.class);          // golpe físico do jogador
+        NeoForge.EVENT_BUS.register(com.oldstories.equipment.EquipmentEvents.class);      // equipamento e status
         NeoForge.EVENT_BUS.register(DialogueEvents.class);
         NeoForge.EVENT_BUS.register(QuestEvents.class);
         NeoForge.EVENT_BUS.register(NpcManager.class);

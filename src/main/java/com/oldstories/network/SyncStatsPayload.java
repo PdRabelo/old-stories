@@ -11,7 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Servidor → cliente: o estado do personagem, para a HUD e as telas. */
 public record SyncStatsPayload(int level, int xp, int xpToNextLevel, int unspentPoints, int[] attributes,
-                               float mana, float maxMana, float stamina, float maxStamina, int coins)
+                               float mana, float maxMana, float stamina, float maxStamina, int coins,
+                               String classId, java.util.Map<String, Float> stats)
         implements CustomPacketPayload {
 
     public static final Type<SyncStatsPayload> TYPE =
@@ -27,7 +28,8 @@ public record SyncStatsPayload(int level, int xp, int xpToNextLevel, int unspent
         }
         return new SyncStatsPayload(stats.getLevel(), stats.getXp(), stats.getXpToNextLevel(),
                 stats.getUnspentPoints(), attributes, stats.getMana(), stats.getMaxMana(),
-                stats.getStamina(), stats.getMaxStamina(), stats.getCoins());
+                stats.getStamina(), stats.getMaxStamina(), stats.getCoins(), stats.getClassId().toString(),
+                stats.stats().values());
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -41,12 +43,27 @@ public record SyncStatsPayload(int level, int xp, int xpToNextLevel, int unspent
         buf.writeFloat(stamina);
         buf.writeFloat(maxStamina);
         buf.writeVarInt(coins);
+        buf.writeUtf(classId);
+        buf.writeVarInt(stats.size());
+        stats.forEach((k, v) -> {
+            buf.writeUtf(k);
+            buf.writeFloat(v);
+        });
     }
 
     private static SyncStatsPayload read(FriendlyByteBuf buf) {
-        return new SyncStatsPayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                buf.readVarIntArray(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                buf.readVarInt());
+        int level = buf.readVarInt(), xp = buf.readVarInt(), toNext = buf.readVarInt(), points = buf.readVarInt();
+        int[] attributes = buf.readVarIntArray();
+        float mana = buf.readFloat(), maxMana = buf.readFloat(), stamina = buf.readFloat(), maxStamina = buf.readFloat();
+        int coins = buf.readVarInt();
+        String classId = buf.readUtf();
+        int n = buf.readVarInt();
+        java.util.Map<String, Float> stats = new java.util.HashMap<>();
+        for (int i = 0; i < n; i++) {
+            stats.put(buf.readUtf(), buf.readFloat());
+        }
+        return new SyncStatsPayload(level, xp, toNext, points, attributes, mana, maxMana, stamina, maxStamina, coins,
+                classId, stats);
     }
 
     public int attribute(RpgAttribute attribute) {

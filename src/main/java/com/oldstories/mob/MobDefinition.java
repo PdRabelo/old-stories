@@ -34,7 +34,7 @@ public record MobDefinition(
         Optional<Item> mainHand,
         float health,
         float damage,
-        float defense,
+        Defenses defenses,
         float speed,
         float followRange,
         Ranged ranged,
@@ -52,7 +52,7 @@ public record MobDefinition(
             BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("main_hand").forGetter(MobDefinition::mainHand),
             Codec.FLOAT.fieldOf("health").forGetter(MobDefinition::health),
             Codec.FLOAT.fieldOf("damage").forGetter(MobDefinition::damage),
-            Codec.FLOAT.optionalFieldOf("defense", 0F).forGetter(MobDefinition::defense),
+            Defenses.CODEC.forGetter(MobDefinition::defenses),
             Codec.FLOAT.optionalFieldOf("speed", 0.25F).forGetter(MobDefinition::speed),
             Codec.FLOAT.optionalFieldOf("follow_range", 16F).forGetter(MobDefinition::followRange),
             Ranged.CODEC.forGetter(MobDefinition::ranged),
@@ -61,6 +61,29 @@ public record MobDefinition(
             Model.CODEC.optionalFieldOf("model").forGetter(MobDefinition::model),
             Habits.CODEC.forGetter(MobDefinition::habits)
     ).apply(instance, MobDefinition::new));
+
+    /**
+     * Defesas (docs/EQUIPAMENTO.md 3.3), no mesmo nível do JSON: {@code defense} reduz o dano físico,
+     * {@code resistance} o mágico (sem ela, vale a defesa: os mobs de antes continuam iguais contra magia) e
+     * {@code evasion} faz o golpe físico do jogador errar (contra a precisão dele).
+     */
+    public record Defenses(float defense, float resistance, float evasion) {
+        public static final MapCodec<Defenses> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.FLOAT.optionalFieldOf("defense", 0F).forGetter(Defenses::defense),
+                Codec.FLOAT.optionalFieldOf("resistance", -1F).forGetter(Defenses::resistance),
+                Codec.FLOAT.optionalFieldOf("evasion", 0F).forGetter(Defenses::evasion)
+        ).apply(instance, Defenses::new));
+
+        /** A resistência mágica: a do JSON, ou a defesa quando o JSON não diz. */
+        public float magicResistance() {
+            return resistance < 0 ? defense : resistance;
+        }
+    }
+
+    /** A defesa física (atalho para quem lia o campo antigo). */
+    public float defense() {
+        return defenses.defense();
+    }
 
     /**
      * Hábitos: "movement" (velocidades por estado), "temperament" (mob neutro, ver {@link Temperament}),

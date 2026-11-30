@@ -27,7 +27,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "14";
+    private static final String PROTOCOL_VERSION = "15";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -151,6 +151,10 @@ public final class ModNetwork {
                         Sharpening.result(player, payload.inside());
                     }
                 }));
+
+        registrar.playToClient(SyncEquipmentPayload.TYPE, SyncEquipmentPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.oldstories.equipment.EquipmentDefinition.setClient(payload.definitions())));
 
         registrar.playToServer(SpendAttributePointPayload.TYPE, SpendAttributePointPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {

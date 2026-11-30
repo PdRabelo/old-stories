@@ -122,7 +122,13 @@ public final class SpellActions {
             if (!AffectRule.canAffect(run.caster(), target, kind())) {
                 return;
             }
-            if (chance < 1F && run.level().getRandom().nextFloat() >= chance) {
+            float effective = chance;
+            if (chance < 1F && run.caster().entity() instanceof net.minecraft.server.level.ServerPlayer player) {
+                // SOR: a chance de efeito secundário sobe effect_chance% (docs/EQUIPAMENTO.md 3.4)
+                effective = Math.min(1F, chance * (1F + com.oldstories.player.PlayerStatsManager.get(player).stats()
+                        .get("effect_chance") / 100F));
+            }
+            if (effective < 1F && run.level().getRandom().nextFloat() >= effective) {
                 return;
             }
             target.addEffect(new MobEffectInstance(id, ticks, amplifier, false, true, true), run.caster().entity());

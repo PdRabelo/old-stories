@@ -164,6 +164,8 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(HarvestSparkle::onClientTick);
         NeoForge.EVENT_BUS.addListener(ItemTooltips::onTooltip);         // pureza do minério
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ItemCard::onTooltip);   // a ficha do item (depois das outras)
+        NeoForge.EVENT_BUS.addListener(ItemCard::onColor);                // a moldura da ficha
         NeoForge.EVENT_BUS.addListener(FxClient::onClientTick);          // efeitos V2
         NeoForge.EVENT_BUS.addListener(FxClient::onRenderLevel);         // camadas desenhadas (decalque)
         NeoForge.EVENT_BUS.addListener(FxClient::onCameraAngles);        // tremor de câmera V2

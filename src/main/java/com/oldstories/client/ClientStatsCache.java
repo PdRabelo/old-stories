@@ -49,6 +49,16 @@ public final class ClientStatsCache {
         return current == null ? 0 : current.coins();
     }
 
+    /** Um número do personagem ({@code CharacterStats}: physical_max, crit_chance, defense...). */
+    public static float stat(String key) {
+        return current == null ? 0F : current.stats().getOrDefault(key, 0F);
+    }
+
+    /** A classe do jogador ({@code oldstories:mage}...), ou null antes do primeiro pacote. */
+    public static net.minecraft.resources.ResourceLocation classId() {
+        return current == null ? null : net.minecraft.resources.ResourceLocation.tryParse(current.classId());
+    }
+
     public static float mana() {
         return current == null ? 0 : current.mana();
     }

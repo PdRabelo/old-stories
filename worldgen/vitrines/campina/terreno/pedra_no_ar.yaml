@@ -21,15 +21,17 @@ itens:
 
   # Prateleiras (gaveta refeita, 2026-11-29): o paredão era uma parede reta de 130 blocos. Lábios curtos com `y`
   # fixo, em alturas diferentes, longe das quedas e fora da boca: quebram a vertical e põem verde na face.
+  # As linhas saem de `python -m mesa relevo beira <caixa> --lado sul --y <y>` (a face naquela altura, não a beira
+  # de cima: entre as quedas a face avança até 25 blocos).
   - {id: prateleira_oeste_baixa, pincel: beiral, pontos: [[692, 240], [725, 238], [758, 240]], y: 165, avanco: 7,
      grossura: 5, pele: rocha_da_gaveta}
   - {id: prateleira_oeste_alta, pincel: beiral, pontos: [[700, 239], [738, 237], [770, 239]], y: 207, avanco: 9,
      grossura: 6, pele: rocha_da_gaveta}
-  - {id: prateleira_meio_oeste, pincel: beiral, pontos: [[818, 236], [850, 236]], y: 196, avanco: 6, grossura: 5,
+  - {id: prateleira_meio_oeste, pincel: beiral, pontos: [[818, 241], [826, 250], [834, 260], [842, 261]], y: 196, avanco: 6, grossura: 5,
      pele: rocha_da_gaveta}
-  - {id: prateleira_meio_leste, pincel: beiral, pontos: [[880, 239], [910, 240]], y: 212, avanco: 6, grossura: 5,
+  - {id: prateleira_meio_leste, pincel: beiral, pontos: [[878, 229], [886, 234], [894, 250], [902, 260], [910, 246]], y: 212, avanco: 6, grossura: 5,
      pele: rocha_da_gaveta}
-  - {id: prateleira_leste, pincel: beiral, pontos: [[994, 244], [1015, 243], [1036, 240]], y: 182, avanco: 8,
+  - {id: prateleira_leste, pincel: beiral, pontos: [[992, 249], [1008, 248], [1024, 244], [1032, 240]], y: 182, avanco: 8,
      grossura: 6, pele: rocha_da_gaveta}
 
   # A porta da gaveta: um arco de pedra sobre o afluente, na beira do último patamar (y ~90). Quem sobe da campina

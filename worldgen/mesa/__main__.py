@@ -508,6 +508,9 @@ def _relevo(a, v: Vitrine) -> int:
             print(f"ERRO: {e}")
             return 1
         return 0
+    if a.acao == "beira":
+        from .relevo.beira import comando
+        return comando(v, a)
     if a.acao == "lugar":
         from .terreno.previa import OUT, caixa_de
         from .terreno.vista import folha_do_lugar
@@ -694,6 +697,12 @@ def main(argv=None) -> int:
                                          "(out/relevo/quedas.png)")
     pq.add_argument("rios", nargs="*", help="só estes rios (padrão: todos)")
     pq.add_argument("--min", type=int, default=12, help="só quedas deste tamanho para cima")
+    pb_ = rsub.add_parser("beira", help="a linha da face de um paredão (na beira de cima ou na altura --y), pronta "
+                                        "para beiral e prateleira")
+    pb_.add_argument("caixa", nargs="+", help="x0 z0 largura profundidade, ou o id de um item/marca")
+    pb_.add_argument("--lado", default="sul", choices=("sul", "norte", "leste", "oeste"), help="para onde fica o vazio")
+    pb_.add_argument("--y", type=int, default=None, help="a face nesta altura (padrão: a beira de cima)")
+    pb_.add_argument("--passo", type=int, default=8)
     pl_ = rsub.add_parser("lugar", help="o portão: o lugar inteiro como o jogador chega (4 lados e de dentro do "
                                         "vão), com pedra no ar e caverna viva (out/relevo/lugar_<nome>.png)")
     pl_.add_argument("caixa", nargs="+", help="x0 z0 largura profundidade, ou o id de um item de terreno ou marca")

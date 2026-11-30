@@ -22,6 +22,15 @@ caverna, paredão ou queda.** O plano está em [`MESA_RELEVO.md`](MESA_RELEVO.md
 5. **Custo de tempo medido cedo.** Se uma ferramenta passa de ~3 min, pare e ache o laço caro antes de rodar de
    novo (ver 2.3). Comando de mais de 2 min vai em segundo plano com espera por arquivo de log.
 
+## 1b. Irregularidade é melhor do que padrão (do usuário, 2026-11-30)
+
+O arco da porta da gaveta ficou "épico, cheio de irregularidade, coisa de Avatar"; o paredão da gaveta, "chapado,
+com padrão visível, parece uma escada, formas retas e geométricas, feito em lote". Regra 0 da carta
+([`MESA_RELEVO_ESTILO.md`](MESA_RELEVO_ESTILO.md)), com as duas imagens nas referências 6 e 7. Em código, a prévia
+avisa `paredão em ESCADA` e `contorno RETO` (`mesa/terreno/carta.py`). **Se o pedido só sai com padrão, avise o
+usuário antes de fazer** e proponha a forma irregular (pedra no ar, salão, degraus desiguais, beira recortada).
+O paredão da gaveta continua reprovado nesse ponto: refazê-lo irregular é trabalho a fazer (seção 4).
+
 ## 2. Os erros, um por um
 
 ### 2.1 De forma (o que ficou feio)
@@ -40,6 +49,7 @@ caverna, paredão ou queda.** O plano está em [`MESA_RELEVO.md`](MESA_RELEVO.md
 | Lábio que "some" | avanço 14 num paredão de 140 | paredão de 100+ pede `avanco` de 18+ |
 | Grama em toda a face áspera do arco | todo bloco sem nada em cima virava "topo" | grama só com 3 dos 4 vizinhos de lado (já no código) |
 | Quedas em fita | canal de 5 a 7 blocos | salto de destaque com 12+ de largura; `relevo agua` depois |
+| Medida da face no relevo sem água | linha 20 blocos fora perto das quedas | `relevo beira` usa o chão do jogo (com água) |
 | Uma prateleira sumiu calada | a linha estava na beira **de cima**; na altura `y` a face fica ~25 blocos mais ao sul (a ponta entre as quedas é inclinada) | aviso "ficou vazio" (já no código); pendente: `relevo beira --y` (seção 4) |
 
 ### 2.2 De ferramenta (o que fez a ferramenta mentir)
@@ -72,6 +82,7 @@ De `worldgen/`, nesta ordem; só volte um passo se o passo falhar:
 |---|---|---|---|
 | 1 | Ler o lugar | `python -m mesa relevo ficha <id>` | ~15 s |
 | 2 | Forma e água de cima | `python -m mesa relevo previa <id> --de todos` | 5 a 40 s |
+| 2b | Linha de lábio/prateleira | `python -m mesa relevo beira <caixa> --lado <vazio> [--y Y]` | ~12 s |
 | 3 | Pedra no ar / quedas | `python -m mesa relevo rochas <ids>`, `python -m mesa relevo quedas <rios>` | 30 a 50 s |
 | 4 | Água | `python -m mesa relevo agua <caixa>` | ~15 s |
 | 5 | **Portão: o lugar inteiro** | `python -m mesa relevo lugar <id>` (4 chegadas + 2 de dentro, com `/tp`) | ~2,5 min |
@@ -83,9 +94,11 @@ Mande ao usuário a folha do passo 5 junto com os `/tp`: é a mesma vista que el
 
 ## 4. Ferramentas que ainda faltam (anotadas para não refazer à mão)
 
-- `mesa relevo beira <área> [--y Y]`: a linha da face de um paredão (na beira de cima, ou na altura `y`), pronta
-  para `beiral` e prateleira. Foi script descartável duas vezes.
-- A prateleira `prateleira_meio_oeste` (vazia hoje) volta com a linha certa quando houver o comando acima.
+- ~~`mesa relevo beira`~~ **feito** (2026-11-29): `python -m mesa relevo beira <caixa> --lado sul [--y Y]` imprime a
+  linha da face (beira de cima, ou na altura `y`) pronta para `beiral`/prateleira, a partir do **chão do jogo com a
+  água**. Na primeira versão usei o relevo sem a água e a linha saiu 20 blocos fora: o circo das quedas remodela a
+  face. Regra: medida de face sempre no chão com água (`fino_e_agua`). As prateleiras da gaveta foram refeitas com ele.
+- **O paredão da gaveta irregular** (regra 0): os patamares 119/104/90 em escada e a beira reta; a carta já acusa.
 - Queda com véu (várias lâminas, espuma, respingo no poço): hoje é uma lâmina reta mais larga.
 - Parede da caverna entre as bolhas: o teto é áspero, a parede é lisa (ruído na parede pede conta nova no Java).
 - A vista não desenha luz (as bagas iluminam no jogo, não na vista) nem árvores.
@@ -97,6 +110,7 @@ Mande ao usuário a folha do passo 5 junto com os `/tp`: é a mesma vista que el
 - **Arco**: pés no patamar (não na beira de um degrau), `vao` 25 a 35, `grossura` ~10, `pe` ~2,3. Ponha onde ele
   emoldura algo (a chegada, uma queda, uma boca): a `porta_da_gaveta` é o modelo aprovado.
 - **Lábio** (`beiral`): na beira de cima, `avanco` 18+ em paredão alto, nunca em cima de queda.
-- **Prateleira** (`beiral` com `y`): a linha tem de estar **na face naquela altura**, não na beira de cima.
+- **Prateleira** (`beiral` com `y`): a linha tem de estar **na face naquela altura**, não na beira de cima: tire
+  de `relevo beira --y`.
 - **Pele**: toda face de destaque tem área de `paredes:`; escolha pela vizinhança.
 - **Queda de destaque**: 12+ de largura, lagoa larga em cima, poço embaixo.

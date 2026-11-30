@@ -158,3 +158,34 @@ def test_caverna_viva():
     assert rochas.estado_de(lista[0].nomes[0]).name.startswith("minecraft:")
     st = rochas.estado_de("minecraft:cave_vines[age=25,berries=true]")
     assert st.get("berries") == "true"
+
+
+def test_beira_acha_a_face_na_altura():
+    from mesa.relevo.beira import beira
+    hi = np.full((60, 40), 80)
+    hi[:30, :] = 200                         # paredão até z 29; vazio ao sul
+    hi[:40, 10:20] = 200                     # uma ponta que avança até z 39 entre x 10 e 19
+    hi[30:40, 10:20] = np.arange(30, 40)[:, None] * -8 + 440   # a ponta desce: em y 150 a face está em z ~36
+    topo = beira(hi, 0, 0, "sul", None, passo=4)
+    assert topo and all(26 <= z <= 33 for x, z in topo[0] if not 10 <= x < 20)
+    em_y = beira(hi, 0, 0, "sul", 150, passo=2)
+    zs = {x: z for t in em_y for x, z in t}
+    assert zs[2] == 29 and 35 <= zs[12] <= 37, zs
+    assert beira(hi, 0, 0, "sul", 300) == []
+
+
+def test_carta_pega_escada_e_contorno_reto():
+    from mesa.terreno.carta import avisos, medidas
+    z = np.arange(256)[:, None] * np.ones((1, 256))
+    x = np.ones((256, 1)) * np.arange(256)[None, :]
+    # paredão reto em três degraus iguais (o "ruim" da gaveta): patamares de 30 em 30, beira em linhas retas
+    h = 80 + 30 * (z < 170) + 30 * (z < 110) + 30 * (z < 50)
+    m = medidas(h.astype(float))
+    assert m["escada_cv"] is not None and m["escada_cv"] < 0.25 and m["reto"] > 0.45
+    txt = " ".join(avisos(m))
+    assert "ESCADA" in txt and "RETO" in txt
+    # o mesmo desnível, irregular: degraus de alturas diferentes e beira ondulada
+    onda = 18 * np.sin(x / 23.0) + 9 * np.sin(x / 7.0 + 1)
+    h2 = 80 + 17 * (z < 170 + onda) + 41 * (z < 112 - onda) + 23 * (z < 48 + onda * 0.7)
+    m2 = medidas(h2.astype(float))
+    assert m2["reto"] < m["reto"] and (m2["escada_cv"] is None or m2["escada_cv"] >= 0.25)

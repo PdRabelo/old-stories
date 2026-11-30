@@ -13,6 +13,7 @@
 | O fluxo do pedido (`/relevo`) | `python -m mesa relevo ficha <id> [alvo]`, `croquis <id>`, `propor <id>`, `aceitar <id>` (ver `MESA_RELEVO.md`, R1) | ~15 s / ~10 s por variação |
 | Pincel novo ou mudado | `python -m pytest tests/test_relevo_fumaca.py -q` | ~15 s |
 | Conferir a água | `python -m mesa relevo agua [<id> \| caixa]` | ~7 s (relevo guardado) |
+| Linha de lábio ou prateleira | `python -m mesa relevo beira <caixa> --lado <vazio> [--y Y]` (no chão do jogo, com a água) | ~12 s |
 | **O portão: o lugar inteiro** | `python -m mesa relevo lugar <id \| caixa>` → `out/relevo/lugar_<id>.png`: de pé, chegando de cada lado, e de dentro do vão (para a boca e para o fundo), com pedra no ar, caverna viva e o escuro da caverna; cada vista traz o `/tp` | ~2 a 3 min |
 | Julgar uma queda ou uma pedra no ar | `python -m mesa relevo quedas [rio ...]`, `python -m mesa relevo rochas [id ...]` (vista do jogador, em perspectiva) | ~30 a 50 s |
 | Ao jogo | `python -m mesa construir` + `python -m mesa instalar --esperar` | ~3 min |

@@ -15,8 +15,25 @@ Prints do Wynncraft em [`referencias/relevo/`](referencias/relevo/). O que cada 
 | [`3_falesias_brancas_torres`](referencias/relevo/3_falesias_brancas_torres.webp) | rocha clara em **torres de blocos verticais** (paredes retas, topos achatados); a face desce em degraus até a praia; campo de pilares no mar; vegetação só nos bolsões planos |
 | [`4_arcadas_sobre_bacia`](referencias/relevo/4_arcadas_sobre_bacia.webp) | a montanha **abre arcadas** (bocas enormes em arco) sobre uma bacia habitada; a parede de baixo em faixas avermelhadas; o teto avança sobre o vazio |
 | [`5_mesas_cogumelo_estratos`](referencias/relevo/5_mesas_cogumelo_estratos.webp) | mesas-cogumelo com **estratos coloridos** em faixas; abismos escuros entre elas; pontes ligando topos; vilas em cima |
+| [`6_BOM_arco_irregular_porta_da_gaveta`](referencias/relevo/6_BOM_arco_irregular_porta_da_gaveta.png) | **o bom, nosso** (2026-11-30): a porta da gaveta. Arco cheio de irregularidade, "coisa de Avatar", fantasy, não parece da realidade. Visto no jogo por cima da floresta de bétulas, chama atenção no bom sentido |
+| [`7_RUIM_paredao_escada_gaveta`](referencias/relevo/7_RUIM_paredao_escada_gaveta.png) | **o ruim, nosso** (2026-11-30): o paredão da gaveta. Chapado, com padrão visível; mesmo com níveis, **parece uma escada**; formas retas e geométricas, "feito em lote para cumprir tabela" |
+
+(As 6 e 7 são a vista do jogador, `relevo rochas` / `relevo lugar`, dos mesmos lugares das prints do usuário.)
 
 ## 2. As regras (o que a IA confere)
+
+**Regra 0 (do usuário, 2026-11-30): irregularidade é melhor do que padrão.** Em world building, forma irregular
+chama atenção no bom sentido (quando faz sentido); padrão visível, degraus iguais, faces chapadas e formas retas e
+geométricas parecem coisa feita em lote. A prova é o mesmo lugar: o arco (6) aprovado, o paredão (7) reprovado.
+Na prática:
+- prefira **forma 3D irregular** (pedra no ar: arco, lábio, cogumelo, prateleira; salão de bolhas) a parede de mapa
+  de alturas, que só sabe ser vertical, em degraus ou rampa;
+- nada de **degraus de mesma altura** (`planalto` com `patamar`, patamares 119/104/90 de 15 em 15): varie
+  (17, 41, 23), some degraus, emende com encosta;
+- nada de **beira em linha reta**: recorte, avance pontas, abra reentrâncias;
+- **se o pedido só sai com padrão** (um paredão alto e longo só com o mapa de alturas, um muro de montanhas
+  reto), **avise antes de fazer**: "alerta: assim vai ficar chapado/em escada; proponho X para ficar irregular".
+  A carta mede (seção 3: `escada`, `reto`) e o aviso aparece na prévia.
 
 **Forma**
 1. **Toda área de destaque tem um protagonista vertical**: algo que se vê de longe e passa a mediana do lugar em 40+
@@ -50,6 +67,8 @@ Prints do Wynncraft em [`referencias/relevo/`](referencias/relevo/). O que cada 
 | maior paredão | o maior desnível em 4 blocos de distância | 30+ blocos |
 | parede | fração das colunas com desnível de 12+ em 4 blocos | (informativo) |
 | desnível p90 | o desnível típico das janelas de 128 | 30+ blocos |
+| **escada** (regra 0) | os patamares ao lado de paredão caem em 3+ níveis de espaçamento quase igual | variação do espaçamento 25%+ (a gaveta: 89/103/118, 3% → aviso) |
+| **reto** (regra 0) | fração das janelas de 64 com paredão de 24+ cuja beira é quase uma reta | até 45% (a gaveta 57% → aviso; o vale encantado 41%) |
 
 Passar do limite gera **aviso**, não trava. A campina mansa entre os destaques tem direito a ser morna: a carta vale
 para o recorte do lugar épico, não para a vitrine inteira.

@@ -707,6 +707,20 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
        forma fecha. Mão vazia no barril sem peça: a dica do meio. Têmpera com água (ferro); ferro velado na água recusa
        e pede óleo.
     6. Rebolo: um clique, a amolação corre com a barra de tempo. Bancada: couro e tábua, martelo monta a espada.
+- 2026-11-29: **O5b-5 e O6 escritas, Java sem compilar; aguardam o teste no jogo** (commits `c0a84e7`, `36c38fd`,
+  `00ab6c3`). O usuário pediu tudo de uma vez e o teste no fim: as paradas da skill de arte ficam para o jogo.
+  - **O5b-5, arte.** O braseiro desenha um ninho (cratera) em **todo** bloco da fileira. Cadinho, peça em obra e
+    lingote de ferro velado viraram `held3d`: o ícone segue no inventário e o **3D aparece no ninho, na bigorna e na
+    bancada** (`client/render/SmithPieceRender`, tags `smith_upright`, `smith_lying_3d`, `smith_bar_stand_in`).
+    Cadinho em pé com boca vazia, torrões ou metal líquido aceso; peça em obra deitada nos 4 estágios com carepa,
+    sulco e trincas; lingote velado com veios que pulsam. O lingote de ferro (do jogo base) aparece como a barra 3D.
+    Ficha: `art/forge/fichas/item_ferraria_3d.md`. O calor ainda não muda a cor do 3D (só a luz cheia).
+  - **O6, qualidade.** Na montagem, a nota da técnica = golpes 50% + têmpera 25% + fio 25%, menos 0,3 × tensão/100
+    (`forge_workshop/default.json`, bloco `quality`). Degraus: comum; bem feita a partir de 60% (números ×1,08,
+    durabilidade ×1,15); excelente de 80% (×1,16, ×1,3); obra-prima de 93% (×1,25, ×1,5). O degrau vai para o
+    `equipment_state` (`quality`, `stat_bonus`, `durability_bonus`), que a soma de equipamento, a durabilidade e a
+    ficha do item leem; a dica ganhou "Forjada por X · técnica N% · têmpera em água". Afixos e marca do ferreiro
+    ficam para depois.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
@@ -733,7 +747,7 @@ escolhas sem explicação. Decisões do usuário, que valem por cima das seçõe
 
 O desenho em etapas está na seção 20; o que foi feito, na seção 18.
 
-## 20. A O5b em etapas (aprovada em 2026-11-29; O5b-1 a O5b-4 escritas, ver seção 18)
+## 20. A O5b em etapas (aprovada em 2026-11-29; O5b-1 a O5b-5 e O6 escritas, ver seção 18)
 
 A revisão da seção 19 em etapas, depois da spec de equipamento (docs/EQUIPAMENTO.md, E1 e E2 escritas em
 2026-11-29). A ferraria agora escreve nos números de equipamento: a peça forjada sai com `equipment_state`

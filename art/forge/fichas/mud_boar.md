@@ -93,3 +93,7 @@ dá um passo para o lado.
 - **Sons:** o bloco `sounds` do lobo ficou pronto a tempo, então o javali usa porco grave, e hoglin na dor e na morte.
 - **Som da raspada:** o ataque só tem um som, no começo (o bufo bravo de hoglin). As raspadas têm terra voando, sem som
   próprio, porque as partículas do JSON não tocam som.
+
+## Ajuste de combate (2026-11-29, aguarda compilar e testar)
+- A investida causa dano do tick 22 ao 34 (um acerto só, `once`; arco 80°).
+- Depois da chifrada, com a investida carregada, ele recua até ~4 blocos e investe (`spacing`).

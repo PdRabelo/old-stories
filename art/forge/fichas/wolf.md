@@ -85,3 +85,8 @@ com autorização.
 ## Bestiário
 Magro, de pernas longas e juba nos ombros, o lobo da campina não procura gente. Quem chega perto ganha um rosnado; quem
 insiste ganha os dentes. E se houver outros por perto, o primeiro uiva antes de a luta crescer.
+
+## Ajuste de combate (2026-11-29, aguarda compilar e testar)
+- O salto mede a força pela distância (`aim`; `forward` 1,35 é o teto) e trava a direção ao sair do chão (`lock_ticks` 4).
+- Depois de 75% das mordidas ele se afasta circulando (até ~2,6 blocos, 0,9 a 1,8 s) e tenta o salto (`spacing`).
+- O cerco da alcateia continua de fora.

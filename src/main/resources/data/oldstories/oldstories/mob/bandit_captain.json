@@ -21,7 +21,7 @@
       "radius": 4,
       "damage": 30,
       "knockback": 1.2,
-      "trigger_range": 5
+      "trigger_range": 3.7
     },
     {
       "type": "war_cry",

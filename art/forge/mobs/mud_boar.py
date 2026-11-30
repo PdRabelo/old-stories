@@ -1016,7 +1016,7 @@ def mob_json(ident, name):
     for t in (AT(CHARGE_STOP) + 1, AT(CHARGE_STOP) + 4, AT(CHARGE_STOP) + 7):   # a derrapada
         effects.append(burst(t, dirt, 16, [0.0, 0.1, 0.4], [0.45, 0.05, 0.35], 0.1))
 
-    charge_hit = {"damage": 1.43, "reach": 0.4, "arc": 70, "knockback": 1.3, "lift": 0.28,
+    charge_hit = {"damage": 1.43, "reach": 0.4, "arc": 80, "once": True, "knockback": 1.3, "lift": 0.28,
                   "sound": snd("entity.hoglin.attack", 1.0, 0.8),
                   "particles": [{"particle": mud, "count": 24, "anchor": "target", "offset": [0, 0.6, 0],
                                  "spread": [0.3, 0.3, 0.3], "speed": 0.15}]}
@@ -1038,7 +1038,7 @@ def mob_json(ident, name):
                  "cooldown_ticks": 16, "turn_speed": 9, "recharge_ticks": 120,
                  "sound": snd("entity.hoglin.angry", 1.1, 0.75),
                  "effects": effects, "lunges": lunges,
-                 "hits": [dict(charge_hit, tick=AT(t)) for t in CHARGE_HITS]},
+                 "hits": [dict(charge_hit, tick=t) for t in range(AT(CHARGE_GO), AT(CHARGE_STOP) + 3)]},
                 {"anim": "gore", "weight": 2, "min_range": 0.0, "max_range": 1.0, "length_ticks": AT(GORE_LEN),
                  "cooldown_ticks": 18, "turn_speed": 22,
                  "sound": snd("entity.pig.ambient", 1.0, 0.55),
@@ -1051,4 +1051,5 @@ def mob_json(ident, name):
             ],
         },
         "movement": {"stroll": 0.8, "chase": 1.15, "return_home": 1.2},
+        "spacing": {"after": ["gore"], "chance": 1.0, "distance": 4.2, "min_ticks": 20, "max_ticks": 50, "speed": 1.25, "next": "charge", "needs_next": True},
     }

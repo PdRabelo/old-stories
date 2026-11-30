@@ -452,9 +452,9 @@ def mob_json(ident, name):
                  "cooldown_ticks": 24, "turn_speed": 20,
                  "sound": {"sound": "minecraft:block.amethyst_block.chime", "volume": 0.8, "pitch": 1.7},
                  "effects": [mote(3, 4, [0.2, 0.2, 0.2])],
-                 "hits": [{"tick": TICKS(STING_HIT_1), "damage": 0.55, "reach": 0.8, "arc": 80, "knockback": 0.1,
+                 "hits": [{"tick": TICKS(STING_HIT_1), "damage": 0.55, "reach": 1.8, "arc": 80, "knockback": 0.1,
                            "sound": sting_snd},
-                          {"tick": TICKS(STING_HIT_2), "damage": 0.55, "reach": 0.8, "arc": 80, "knockback": 0.3,
+                          {"tick": TICKS(STING_HIT_2), "damage": 0.55, "reach": 1.8, "arc": 80, "knockback": 0.3,
                            "sound": sting_snd}]},
             ],
             "ambient": [

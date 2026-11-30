@@ -410,7 +410,7 @@ POUNCE_LAND = 1.20       # bate no chão e começa a derrapar
 POUNCE_RISE = 2.35       # para de se contorcer e levanta
 POUNCE_LEN = 2.6
 # Impulso do salto de um mob de chão (não mira a distância): 1,15 percorre ~2,8 blocos até o golpe e ~4,5 no total.
-POUNCE_FORWARD, POUNCE_UP = 1.15, 0.36
+POUNCE_FORWARD, POUNCE_UP = 1.9, 0.36
 
 WALK = dict(L=0.74, stride=22.0, lift=2.8, stance=0.56, lame_stance=0.34)
 RUN = dict(L=0.58, stride=42.0, lift=4.2, stance=0.30, lame_stance=0.22)
@@ -674,6 +674,7 @@ def mob_json(ident):
             "hurt": snd("entity.wolf.hurt", 0.9, 0.62),
             "death": snd("entity.wolf.death", 1.0, 0.6),
         },
+        "spacing": {"after": ["bite"], "chance": 0.35, "distance": 3.3, "min_ticks": 18, "max_ticks": 30, "circle_degrees": 25, "speed": 1.2, "next": "pounce", "needs_next": True},
         "model": {
             "geo": f"oldstories:{ident}",
             "width": 0.9,
@@ -704,8 +705,8 @@ def mob_json(ident):
                              {"tick": end, "particle": {"type": "minecraft:dust_plume"}, "count": 18,
                               "anchor": "ground", "shape": "disc", "radius": 0.8, "speed": 0.05},
                              dust(end + 10, 10, [0.0, 0.5, 0.0], [0.5, 0.2, 0.5], 0.8)],
-                 "lunges": [{"tick": tick(POUNCE_JUMP), "forward": POUNCE_FORWARD, "up": POUNCE_UP}],
-                 "hits": [{"tick": tick(POUNCE_HIT), "damage": 1.5, "reach": 0.9, "arc": 120, "knockback": 0.9,
+                 "lunges": [{"tick": tick(POUNCE_JUMP), "forward": POUNCE_FORWARD, "up": POUNCE_UP, "aim": True}],
+                 "hits": [{"tick": tick(POUNCE_HIT), "damage": 1.5, "reach": 0.9, "arc": 120, "lock_ticks": 4, "knockback": 0.9,
                            "lift": 0.12, "sound": snd("entity.fox.bite", 1.3, 0.45)}]},
             ],
         },

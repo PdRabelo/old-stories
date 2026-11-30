@@ -1009,6 +1009,7 @@ def mob_json(ident):
             "hurt": snd("entity.wolf.hurt", 0.9, 0.9),
             "death": snd("entity.wolf.death", 0.9, 0.9),
         },
+        "spacing": {"after": ["bite"], "chance": 0.75, "distance": 2.6, "min_ticks": 18, "max_ticks": 36, "circle_degrees": 55, "speed": 1.15, "next": "leap"},
         "model": {
             "geo": f"oldstories:{ident}",
             "width": 0.9,
@@ -1027,8 +1028,8 @@ def mob_json(ident):
                 {"anim": "leap", "weight": 2, "min_range": 1.5, "max_range": 3.5,
                  "length_ticks": round(LEAP_LEN * 20) + 1, "cooldown_ticks": 24, "turn_speed": 24,
                  "sound": snd("entity.wolf.ambient", 1.1, 1.15, 0.05),
-                 "lunges": [{"tick": tick(LEAP_JUMP), "forward": 0.62, "up": 0.34}],
-                 "hits": [{"tick": tick(LEAP_HIT), "damage": 1.3, "reach": 0.6, "arc": 70, "knockback": 0.35,
+                 "lunges": [{"tick": tick(LEAP_JUMP), "forward": 1.35, "up": 0.34, "aim": True}],
+                 "hits": [{"tick": tick(LEAP_HIT), "damage": 1.3, "reach": 0.6, "arc": 70, "lock_ticks": 4, "knockback": 0.35,
                            "sound": snd("entity.fox.bite", 1.0, 0.65)}]},
             ],
         },

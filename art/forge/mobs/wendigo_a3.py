@@ -1391,17 +1391,17 @@ def mob_json(m, name):
         },
         {   # salto da fome: fecha distância e cai em cima
             "anim": "pounce", "weight": 2.5, "min_range": 2.4, "max_range": 7.0,
-            "length_ticks": tick(PO[0]), "cooldown_ticks": 44, "turn_speed": 10,
+            "length_ticks": tick(PO[0]), "cooldown_ticks": 44, "turn_speed": 18,
             "sound": {"sound": "minecraft:entity.hoglin.angry", "volume": 1.2, "pitch": 0.45,
                       "pitch_jitter": 0.06},
-            "lunges": [{"tick": tick(PO[1]), "forward": 0.86, "up": 0.44}],
+            "lunges": [{"tick": tick(PO[1]), "forward": 1.35, "up": 0.44, "aim": True}],
             "effects": [{"tick": tick(PO[1] - 0.12), "particle": FROST, "count": 12, "anchor": "ground",
                          "offset": [0, 0.1, 0], "spread": [0.6, 0.1, 0.6], "speed": 0.02},
                         {"tick": tick(PO[1] + 0.02), "particle": PLUME, "count": 10, "anchor": "ground",
                          "offset": [0, 0.1, 0], "spread": [0.7, 0.1, 0.7], "speed": 0.08},
                         {"tick": tick(PO[1] + 0.38), "particle": SCULK, "count": 6, "offset": [0, 1.4, 0],
                          "spread": [0.4, 0.4, 0.4], "speed": 0.02}],
-            "hits": [{"tick": tick(PO[2]), "damage": 1.3, "reach": 1.8, "arc": 230, "knockback": 0.7,
+            "hits": [{"tick": tick(PO[2]), "damage": 1.3, "reach": 1.8, "arc": 230, "lock_ticks": tick(PO[2]) - tick(PO[1]), "knockback": 0.7,
                       "lift": 0.18, "aoe": True,
                       "sound": {"sound": "minecraft:entity.generic.big_fall", "volume": 1.3, "pitch": 0.6},
                       "particles": [{"particle": PLUME, "count": 26, "anchor": "ground", "shape": "disc",
@@ -1418,7 +1418,7 @@ def mob_json(m, name):
     abilities = [
         {   # Debulhada: círculo telegrafado em tom de geada, garras no chão
             "type": "ground_slam", "anim": "rake_ground", "windup_ticks": tick(RG[1]), "anim_ticks": tick(RG[0]),
-            "cooldown_seconds": 15, "radius": 4.5, "damage": 22, "knockback": 1.1, "trigger_range": 5,
+            "cooldown_seconds": 15, "radius": 4.5, "damage": 22, "knockback": 1.1, "trigger_range": 4.2,
             "edge_color": [0.61, 0.89, 0.84], "fill_color": [0.16, 0.44, 0.49],
             "sound": {"sound": "minecraft:entity.warden.angry", "volume": 1.1, "pitch": 0.7},
             "hit_sound": {"sound": "minecraft:block.glass.break", "volume": 1.4, "pitch": 0.5,
@@ -1436,7 +1436,7 @@ def mob_json(m, name):
         },
         {   # Uivo da Fome: área com lentidão, fome e fraqueza
             "type": "frost_howl", "anim": "howl", "windup_ticks": tick(HO[1]), "anim_ticks": tick(HO[0]),
-            "cooldown_seconds": 20, "radius": 7.5, "damage": 12, "knockback": 1.0, "trigger_range": 9,
+            "cooldown_seconds": 20, "radius": 7.5, "damage": 12, "knockback": 1.0, "trigger_range": 7.0,
             "effects": [
                 {"id": "minecraft:slowness", "duration": 140, "amplifier": 1},
                 {"id": "minecraft:hunger", "duration": 320, "amplifier": 1},

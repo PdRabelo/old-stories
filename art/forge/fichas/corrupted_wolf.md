@@ -91,3 +91,7 @@ gravar no save com autorização.
 ## Bestiário
 De um lado ainda é o lobo da campina. Do outro, as costelas aparecem, blocos tortos rasgam o dorso e um olho rosa
 chora. Ele não avisa que não quer briga: só avisa o bote. Quem sai da frente o encontra caído, se contorcendo.
+
+## Ajuste de combate (2026-11-29, aguarda compilar e testar)
+- O bote mede a força pela distância (`aim`; teto 1,9) e agora trava de fato ao sair do chão (`lock_ticks` 4).
+- Com o bote carregado, 35% das mordidas viram um recuo curto para armá-lo (`spacing`).

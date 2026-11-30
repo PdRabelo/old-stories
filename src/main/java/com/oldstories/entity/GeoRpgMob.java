@@ -151,6 +151,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
      * no JSON já contam com isso.
      */
     private static final int TRANSITION_TICKS = 3;
+    /** Folga vertical mínima de todo golpe, em blocos. */
+    private static final double MIN_REACH_UP = 0.5;
+    /** Bote mirado: para esta distância antes de encostar e, no golpe, fica só com esta fração do embalo. */
+    private static final double LUNGE_STOP_GAP = 0.2;
+    private static final double LUNGE_BRAKE = 0.35;
     /** Freio por tick do embalo de um voador depois do primeiro golpe (além do atrito do ar). */
     private static final double FOLLOW_THROUGH_DRAG = 0.8;
     /** Velocidade para cima (blocos/tick) ao fim do despertar: a decolagem do poleiro. */
@@ -214,6 +219,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Índice do último ataque usado, para não repetir o mesmo duas vezes seguidas. */
     private int lastAttackIndex = -1;
     private LivingEntity attackTarget;
+    /** O ataque em curso já feriu alguém? (golpes "once") */
+    private boolean attackConnected;
     /** Ticks desde o início do ataque; -1 quando não está atacando. */
     private int attackTicks = -1;
     private int cooldownTicks;
@@ -986,6 +993,50 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     /**
+     * Bote mirado de mob de chão: o impulso que leva até a frente do alvo no tick do golpe seguinte, sem passar do
+     * "forward" do JSON. Mede só na direção em que o mob já está virado: quem saiu de lado depois da trava escapa.
+     */
+    private double aimedGroundImpulse(MobAttack.Lunge lunge, Vec3 facing) {
+        int ticks = Math.max(1, attack.hitTickAfter(lunge.tick()) - lunge.tick());
+        double along = predictPosition(attackTarget, ticks).subtract(position()).dot(facing);
+        double travel = along - (getBbWidth() + attackTarget.getBbWidth()) * 0.5 - LUNGE_STOP_GAP;
+        return Math.min(lunge.forward(), Math.max(0, travel) / groundTravel(lunge.up(), ticks));
+    }
+
+    /** Blocos que um impulso horizontal de 1 anda em {@code ticks} ticks, em chão plano (atrito do chão e do ar). */
+    private static double groundTravel(double up, int ticks) {
+        double distance = 0;
+        double speed = 1;
+        double height = 0;
+        double rise = up - 0.0784;
+        boolean grounded = true;
+        for (int i = 0; i < ticks; i++) {
+            distance += speed;
+            speed *= grounded ? 0.546 : 0.91;
+            height += rise;
+            grounded = height <= 0;
+            rise = grounded ? -0.0784 : (rise - 0.08) * 0.98;
+            height = Math.max(0, height);
+        }
+        return distance;
+    }
+
+    /** Nome ("anim") do último golpe começado, ou "". */
+    public String lastAttackAnim() {
+        return lastAttackIndex >= 0 && lastAttackIndex < attacks.size() ? attacks.get(lastAttackIndex).anim() : "";
+    }
+
+    /** Índice do golpe com essa "anim", se ele vale agora (fase e recarga própria); senão -1. */
+    public int readyAttack(String anim) {
+        for (int i = 0; i < attacks.size(); i++) {
+            if (attacks.get(i).anim().equals(anim) && isAttackAvailable(i)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
      * Investida de um mob voador: o impulso vai em direção ao alvo, para cima ou para baixo. "forward" do
      * lunge é o teto; o impulso é o necessário para chegar ao alvo no tick do primeiro golpe, contando o
      * arrasto do ar (0,91 por tick).
@@ -1020,7 +1071,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 }
                 return new FlyerCombatGoal(this, air.combat());
             }
-            return new TimedMeleeAttackGoal(this, chaseSpeed());
+            return new TimedMeleeAttackGoal(this, chaseSpeed(), definition.spacing().orElse(null));
         }
         return super.createMeleeGoal();
     }
@@ -1231,6 +1282,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         attack = attacks.get(index);
         attackTarget = target;
         attackTicks = 0;
+        attackConnected = false;
         if (index < attackReadyAt.length && attack.rechargeTicks() > 0) {
             attackReadyAt[index] = level().getGameTime() + attack.rechargeTicks();
         }
@@ -1539,7 +1591,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                     forward = aimedLunge(lunge);
                 } else {
                     float yaw = getYRot() * Mth.DEG_TO_RAD;
-                    forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)).scale(lunge.forward());
+                    Vec3 facing = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+                    double impulse = flight == null && lunge.aim() && attackTarget != null
+                            ? aimedGroundImpulse(lunge, facing) : lunge.forward();
+                    forward = facing.scale(impulse);
                 }
                 setDeltaMovement(getDeltaMovement().add(forward.x, forward.y + lunge.up(), forward.z));
                 hasImpulse = true;
@@ -1547,8 +1602,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         for (MobAttack.Hit hit : attack.hits()) {
             if (hit.tick() == attackTicks) {
-                strike(hit);
+                if (!hit.once() || !attackConnected) {
+                    strike(hit);
+                }
             }
+        }
+        if (flight == null && attack.brakesAt(attackTicks)) {
+            Vec3 motion = getDeltaMovement();
+            setDeltaMovement(motion.x * LUNGE_BRAKE, motion.y, motion.z * LUNGE_BRAKE);
         }
         if (level() instanceof ServerLevel server) {
             rayRunner.tick(server, attack, attackTicks, attackTarget);
@@ -1590,8 +1651,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
      * apenas o alvo da investida; com "aoe", todo jogador na área (golpes de garra largos).
      */
     private void strike(MobAttack.Hit hit) {
-        // Voador: meio bloco de folga na vertical (ele bate de cima, e a caixa vanilla não cresce em Y).
-        double vertical = Math.max(hit.reachUp(), flight != null ? 0.5 : 0);
+        // A caixa vanilla não cresce em Y: sem folga, mob baixo (ou voador batendo de cima) erra por um degrau.
+        double vertical = Math.max(hit.reachUp(), MIN_REACH_UP);
         AABB reach = getAttackBoundingBox().inflate(hit.reach(), vertical, hit.reach());
         List<LivingEntity> hurt = new ArrayList<>();
         if (hit.aoe()) {
@@ -1611,6 +1672,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage();
             if (victim.hurt(damageSources().mobAttack(this), damage)) {
                 connected = true;
+                attackConnected = true;
                 setLastHurtMob(victim);
                 applyPush(victim, hit);
             }

@@ -177,7 +177,7 @@
           {
             "tick": 8,
             "damage": 0.55,
-            "reach": 0.8,
+            "reach": 1.8,
             "arc": 80,
             "knockback": 0.1,
             "sound": {
@@ -189,7 +189,7 @@
           {
             "tick": 12,
             "damage": 0.55,
-            "reach": 0.8,
+            "reach": 1.8,
             "arc": 80,
             "knockback": 0.3,
             "sound": {

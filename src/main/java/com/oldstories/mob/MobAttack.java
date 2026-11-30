@@ -88,6 +88,27 @@ public record MobAttack(
         return DataResult.success(this);
     }
 
+    /** Tick do primeiro golpe depois de {@code tick} (o fim do ataque, se não há mais nenhum). */
+    public int hitTickAfter(int tick) {
+        int next = lengthTicks;
+        for (Hit hit : hits) {
+            if (hit.tick() > tick) {
+                next = Math.min(next, hit.tick());
+            }
+        }
+        return next;
+    }
+
+    /** O golpe deste tick fecha um bote mirado? Nele o mob freia. */
+    public boolean brakesAt(int tick) {
+        for (Lunge lunge : lunges) {
+            if (lunge.aim() && hitTickAfter(lunge.tick()) == tick) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Tick do primeiro golpe: até lá o mob ainda gira para o alvo. */
     public int firstHitTick() {
         int first = lengthTicks;
@@ -146,10 +167,13 @@ public record MobAttack(
      * - particles / sound: o que sai no momento do impacto.
      * - lock_ticks: o mob para de girar para o alvo tantos ticks antes do impacto (vale no primeiro golpe):
      *   é a janela para sair da linha.
-     * - reach_up: alcance extra para cima e para baixo, em blocos (alvo num degrau, mob baixo).
+     * - reach_up: alcance extra para cima e para baixo, em blocos (alvo num degrau, mob baixo). Todo golpe já tem
+     *   pelo menos meio bloco.
+     * - once: não sai se o ataque já acertou (corrida com vários impactos que fere uma vez só).
      */
     public record Hit(int tick, float damage, float reach, float arc, float knockback, float lift,
-                      boolean aoe, List<Burst> particles, Optional<SoundSpec> sound, int lockTicks, float reachUp) {
+                      boolean aoe, List<Burst> particles, Optional<SoundSpec> sound, int lockTicks, float reachUp,
+                      boolean once) {
 
         public static final Codec<Hit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Hit::tick),
@@ -162,20 +186,24 @@ public record MobAttack(
                 Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Hit::particles),
                 SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Hit::sound),
                 Codec.intRange(0, 400).optionalFieldOf("lock_ticks", 0).forGetter(Hit::lockTicks),
-                Codec.floatRange(0F, 4F).optionalFieldOf("reach_up", 0F).forGetter(Hit::reachUp)
+                Codec.floatRange(0F, 4F).optionalFieldOf("reach_up", 0F).forGetter(Hit::reachUp),
+                Codec.BOOL.optionalFieldOf("once", false).forGetter(Hit::once)
         ).apply(instance, Hit::new));
     }
 
     /**
      * Empurrão do próprio mob durante o ataque (o bote): "forward" blocos por tick na direção em que
      * ele está virado e "up" para cima. É o que faz o salto e a investida saírem do lugar.
+     * Com "aim" (mob de chão), "forward" vira o TETO do impulso: o mob calcula o necessário para chegar ao alvo no
+     * tick do golpe seguinte e freia nele, em vez de cair curto de longe ou passar direto de perto.
      */
-    public record Lunge(int tick, float forward, float up) {
+    public record Lunge(int tick, float forward, float up, boolean aim) {
 
         public static final Codec<Lunge> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Lunge::tick),
                 Codec.floatRange(-3F, 3F).optionalFieldOf("forward", 0F).forGetter(Lunge::forward),
-                Codec.floatRange(-3F, 3F).optionalFieldOf("up", 0F).forGetter(Lunge::up)
+                Codec.floatRange(-3F, 3F).optionalFieldOf("up", 0F).forGetter(Lunge::up),
+                Codec.BOOL.optionalFieldOf("aim", false).forGetter(Lunge::aim)
         ).apply(instance, Lunge::new));
     }
 }

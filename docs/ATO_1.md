@@ -15,9 +15,9 @@ da cidade é o monstro da ruína e enfrenta, dentro da memória dele, a coisa qu
 
 ### 1.1 Decisões
 
-- **O Império fica na borda leste, não no centro.** A borda é aberta: o endgame cresce para leste quando a lore dele
-  existir, sem mexer no que já foi construído.
-- **A Campina fica no oeste,** com o mar a oeste. É o hub de onde as estradas saem em leque.
+- **O Império fica na borda leste do continente (do mapa inteiro), não no centro.** A borda é aberta: o endgame
+  cresce para leste quando a lore dele existir, sem mexer no que já foi construído.
+- **A Campina fica no extremo oeste do continente,** com o mar a oeste. É o hub de onde as estradas saem em leque.
 - **Dificuldade = distância da Campina.** Para leste há muito mais espaço que para norte e sul. Norte e sul podem ser
   regiões muito fortes, mas nunca tanto quanto o leste profundo.
 - **Cada região tem um gradiente interno.** A borda que encosta na Campina (ou na estrada que vem dela) é a mais fácil
@@ -63,7 +63,7 @@ Planícies, planaltos e muitas plantações. Lista aprovada:
 | **Castelo em ruína** | Construído pela casa nobre dentro da ruína imperial. Em cima, ruína; embaixo, a cripta imperial. |
 | **Vila mineira** (pé da serra) | Ferreiro e mineiro: o gancho das profissões. |
 | **Caravana da Trupe** | Muda de lugar; rumores e a classe Circense. |
-| **Bosque do Círculo** | Na nascente de um afluente; a classe Druida. |
+| **Bosque do Círculo** | No noroeste, colado às Florestas colossais (o Círculo nasceu lá), na nascente de um afluente; a classe Druida. |
 
 O GDD 4.3 dizia que todos começam numa cidade com a Guilda. Agora o início é a vila do vau, com um posto da Guilda; o
 salão principal fica na Cidade da Chama.

@@ -23,6 +23,8 @@ nav button{font-family:var(--f-display);font-size:18px;letter-spacing:.06em;back
 nav button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .frame{background:var(--desk2);padding:10px;border-radius:2px;box-shadow:0 20px 44px rgba(0,0,0,.5)}
+[hidden]{display:none!important}
+#c-campina{aspect-ratio:5/4}
 canvas{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:16/10;background:var(--paper)}
 .lede{max-width:72ch;margin:0;color:var(--text)}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px 30px}
@@ -60,18 +62,16 @@ section{display:flex;flex-direction:column;gap:18px}
   </section>
 
   <section id="v-campina" hidden>
-    <div class="frame"><canvas id="c-campina" width="2400" height="1500" role="img" aria-label="Mapa da Campina: o rio vem do leste e desce até o mar a oeste"></canvas></div>
-    <p class="lede">O Ato 1 sobe o rio: o jogador acorda no vau, perto do mar, e anda para leste até a ruína colossal, na direção da Fenda. O oeste é fácil e o leste vai ficando cinza e morto. O tamanho proposto é de 2560 por 2048 blocos.</p>
+    <div class="frame"><canvas id="c-campina" width="2000" height="1600" role="img" aria-label="Mapa da Campina: o rio vem do leste e desce até o mar a oeste"></canvas></div>
+    <p class="lede">O Ato 1 sobe o rio, do vau perto do mar até a ruína colossal. Quanto mais a leste, mais cinza: no oeste há ruínas pontuais; perto da ruína colossal, aldeias vazias, granjas queimadas e árvores mortas. As bordas hachuradas (floresta, montanhas, deserto, Pântano) são só marcação: não recebem detalhe agora. A grade pontilhada é de 250 blocos, a distância-alvo entre pontos de interesse.</p>
     <div class="notes">
-      <div class="note"><h3>Vila do vau</h3><p>O início. Vila agrícola com campos, moinho d'água, pasto, curtume, balsa e o posto da Guilda.</p></div>
-      <div class="note"><h3>Cidade da Chama</h3><p>A capital sobre o rio: catedral e a Santa, Inquisição, casas nobres, o salão da Guilda, a estátua do campeão.</p></div>
-      <div class="note"><h3>Ponte do pedágio</h3><p>Torre de uma casa nobre na estrada do leste: a intriga política na prática.</p></div>
-      <div class="note"><h3>Planalto</h3><p>A abadia no alto; moinhos e socalcos na encosta sul; uma cachoeira desce para o rio.</p></div>
-      <div class="note"><h3>Vila mineira</h3><p>No pé da serra, a borda das Montanhas. Ferreiro e mineiro.</p></div>
-      <div class="note"><h3>Bosque do Círculo</h3><p>No noroeste, colado às Florestas colossais, na nascente do afluente.</p></div>
-      <div class="note"><h3>Desertores</h3><p>Nas colinas do sudeste, entre o bosque e a estrada da ponte.</p></div>
-      <div class="note"><h3>Ruína colossal</h3><p>O Império em pedra gigante; o castelo da casa extinta fica no coração dela, e a cripta embaixo.</p></div>
-      <div class="note"><h3>Caravana da Trupe</h3><p>Anda pela estrada entre o vau e a capital; nunca está no mesmo lugar.</p></div>
+      <div class="note"><h3>Lugares grandes</h3><p>Vila do vau (início), Aldeia da foz, Cidade da Chama, Socalcos (cidadezinha dos moinhos), Abadia do planalto, Solar da casa nobre, Encruzilhada, Ponte do pedágio e Pouso da ponte, Vila mineira, Bosque do Círculo, Desertores, Ruína colossal e o castelo.</p></div>
+      <div class="note"><h3>Marcadores</h3><p><span style="color:#d77a6a">vermelho</span>: side quest · <span style="color:#7fb0ad">verde-azulado</span>: exploração (formação, ruína, mirante) · <span style="color:#e8dcc0">preto</span>: covil ou caverna.</p></div>
+    </div>
+    <div class="notes">
+      <div class="note"><h3>Oeste · níveis 1 a 5</h3><p>1 Farol da ponta · 2 Naufrágio da prainha · 3 Sítio do pastor · 4 Cabana da apicultora · 5 Gruta da maré · 6 Sítio do lavrador · 7 Torre caída · 8 Cabana do lenhador · 9 Menires do norte</p></div>
+      <div class="note"><h3>Centro · níveis 5 a 10</h3><p>10 Lagoa dos sapos · 11 Pomar velho · 12 Pedreira dos saqueadores · 13 Ermida da colina · 14 Ponte de pedra imperial · 15 Cachoeira e gruta · 16 Arco de pedra · 17 Ninho do corvo · 18 Sítio das cabras · 19 Torre de vigia · 20 Fogueira da Inquisição</p></div>
+      <div class="note"><h3>Leste · níveis 10 a 15</h3><p>21 Sítio do cão · 22 Aldeia vazia · 23 Acampamento de refugiados · 24 Granja queimada · 25 Vila do moinho parado · 26 Cemitério dos nobres · 27 Capela selada · 28 Ponte imperial quebrada · 29 Mina velha · 30 Posto da estrada leste · 31 Jardim que não murcha · 32 Covil dos lobos</p></div>
     </div>
   </section>
 </div>
@@ -207,6 +207,22 @@ const I={
     ln(ctx,x,y-20,x,y-30);ctx.strokeStyle='rgba(58,44,31,.6)';ctx.lineWidth=.9;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x-30,y-2+k*4);ctx.quadraticCurveTo(x,y-8+k*4,x+30,y-1+k*4);ctx.stroke();}},
   ford(ctx,x,y){ctx.strokeStyle=INK;ctx.lineWidth=.8;for(let k=-3;k<=3;k++){ctx.beginPath();ctx.ellipse(x+k*1.2,y+k*4.2,3,2,0,0,7);ctx.fillStyle='#bdb6a4';ctx.fill();ctx.stroke();}}
 };
+I.hamlet=function(ctx,x,y){I.village(ctx,x,y,.7);};
+I.town=function(ctx,x,y){ctx.strokeStyle=INK;ctx.lineWidth=1;const H=[[-22,4],[-8,-8],[6,-2],[20,6],[-14,14],[2,12],[16,-12],[-26,-8]];
+  H.forEach((h,i)=>house(ctx,x+h[0],y+h[1],9,7,i%2?'#7a5a3a':'#8e4b33'));I.windmill(ctx,x-44,y-4,.3);I.windmill(ctx,x+42,y-10,.9);I.windmill(ctx,x+8,y-30,.5);};
+I.abandoned=function(ctx,x,y){ctx.strokeStyle='#4a4038';ctx.lineWidth=1;for(const h of [[-14,2,1],[0,-6,0],[13,1,1],[-3,11,2]]){const cx=x+h[0],cy=y+h[1];
+  if(h[2]===2){ctx.fillStyle='#a69b8b';ctx.fillRect(cx-5,cy-3,4,3);ctx.fillRect(cx+1,cy-2,4,2);continue;}
+  ctx.fillStyle='#bdb3a3';ctx.fillRect(cx-4.5,cy-7,9,7);ctx.strokeRect(cx-4.5,cy-7,9,7);ctx.fillStyle='#2e2924';ctx.fillRect(cx-1,cy-4,2,4);
+  ctx.beginPath();ctx.moveTo(cx-6,cy-7);ctx.lineTo(cx-1,cy-12);ctx.lineTo(h[2]?cx+1:cx+6,h[2]?cy-9:cy-7);ctx.closePath();ctx.fillStyle='#5a4f45';ctx.fill();ctx.stroke();}};
+I.manor=function(ctx,x,y){ctx.strokeStyle='#5e7a4e';ctx.lineWidth=2;ctx.setLineDash([2,2]);ctx.strokeRect(x-30,y-6,60,24);ctx.setLineDash([]);ctx.strokeStyle=INK;ctx.lineWidth=1;
+  ctx.fillStyle='#e3d3ad';ctx.fillRect(x-16,y-12,30,12);ctx.strokeRect(x-16,y-12,30,12);ctx.beginPath();ctx.moveTo(x-18,y-12);ctx.lineTo(x-12,y-20);ctx.lineTo(x+10,y-20);ctx.lineTo(x+16,y-12);ctx.closePath();ctx.fillStyle='#6b3f4e';ctx.fill();ctx.stroke();
+  ctx.fillStyle='#e3d3ad';ctx.fillRect(x+14,y-24,8,24);ctx.strokeRect(x+14,y-24,8,24);ctx.beginPath();ctx.moveTo(x+13,y-24);ctx.lineTo(x+18,y-32);ctx.lineTo(x+23,y-24);ctx.closePath();ctx.fillStyle='#6b3f4e';ctx.fill();ctx.stroke();
+  ln(ctx,x+18,y-32,x+18,y-40);ctx.beginPath();ctx.moveTo(x+18,y-40);ctx.lineTo(x+25,y-37);ctx.lineTo(x+18,y-34);ctx.fillStyle='#6b3f4e';ctx.fill();};
+I.fishing=function(ctx,x,y){I.village(ctx,x,y,.7);ctx.strokeStyle=INK;ctx.lineWidth=2;ln(ctx,x-12,y+10,x-26,y+30);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x-40,y+34);ctx.quadraticCurveTo(x-32,y+40,x-24,y+34);ctx.closePath();ctx.fillStyle='#7a5a3a';ctx.fill();ctx.stroke();};
+const PINC={q:'#8e3a2e',e:'#3f6b6b',c:'#2e2620'};
+function pin(ctx,x,y,n,t){ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fillStyle=PINC[t];ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(236,223,192,.95)';ctx.stroke();
+  ctx.font='500 13px Alegreya, Georgia, serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f4ead2';ctx.fillText(String(n),x,y+.5);}
 function skyIsland(ctx,x,y,s){ctx.beginPath();ctx.ellipse(x+s*.8,y+s*2,s*.9,s*.28,0,0,7);ctx.fillStyle='rgba(60,40,20,.16)';ctx.fill();
   ctx.strokeStyle=INK;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-s,y);ctx.lineTo(x-s*.55,y+s*.75);ctx.lineTo(x-s*.15,y+s*1.35);ctx.lineTo(x+s*.35,y+s*.85);ctx.lineTo(x+s,y);ctx.closePath();ctx.fillStyle='#ad987b';ctx.fill();ctx.stroke();
   ctx.strokeStyle='rgba(58,44,31,.5)';ctx.lineWidth=.7;for(let k=1;k<4;k++)ln(ctx,x+s*.1*k,y+s*.15*k,x-s*.05+s*.12*k,y+s*(.3+.2*k));
@@ -238,7 +254,7 @@ function render(canvas,M){
   ctx.fillStyle=PAPER;ctx.fillRect(0,0,M.W,M.H);
   const C=3,nx=Math.ceil(M.W/C)+1,ny=Math.ceil(M.H/C)+1,F=new Float32Array(nx*ny);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)F[j*nx+i]=M.f(i*C,j*C);
-  const biomeAt=(x,y)=>{const wx=x+fbm(x/170,y/170,M.seed+1,3)*M.warp,wy=y+fbm(x/170,y/170,M.seed+2,3)*M.warp;let best=0,bd=1e18;
+  const biomeAt=(x,y)=>{if(M.border){const bb=M.border(x,y);if(bb)return bb;}const wx=x+fbm(x/170,y/170,M.seed+1,3)*M.warp,wy=y+fbm(x/170,y/170,M.seed+2,3)*M.warp;let best=0,bd=1e18;
     for(let k=0;k<M.seeds.length;k++){const s=M.seeds[k],dx=wx-s[1],dy=wy-s[2],d=dx*dx+dy*dy;if(d<bd){bd=d;best=k;}}return M.seeds[best][0];};
   /* lavagem de cor */
   const cw=nx-1,chh=ny-1,off=document.createElement('canvas');off.width=cw;off.height=chh;const oc=off.getContext('2d'),img=oc.createImageData(cw,chh),Bc=new Array(cw*chh);
@@ -247,6 +263,8 @@ function render(canvas,M){
     if(v<=0){c=mix(sea,deep,Math.min(1,-v/140));Bc[j*cw+i]=null;}else{const b=biomeAt(x,y);Bc[j*cw+i]=b;c=cols[b];if(M.tint)c=M.tint(b,x,y,c);}
     const o=(j*cw+i)*4;img.data[o]=c[0]*(1+n);img.data[o+1]=c[1]*(1+n);img.data[o+2]=c[2]*(1+n);img.data[o+3]=255;}
   oc.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,cw*C,chh*C);
+  if(M.border){ctx.strokeStyle='rgba(58,44,31,.2)';ctx.lineWidth=.9;ctx.beginPath();for(let d=-M.H;d<M.W;d+=11)for(let t=0;t<M.H;t+=4){const x=d+t,y=t;if(x<0||x>M.W)continue;
+    if(M.border(x,y)&&M.f(x,y)>0){ctx.moveTo(x,y);ctx.lineTo(x+4,y+4);}}ctx.stroke();}
   if(M.under)M.under(ctx,R);
   /* costa e ondas */
   ctx.strokeStyle='rgba(58,44,31,.5)';ctx.lineWidth=.8;strokeSegs(ctx,contours(F,nx,ny,C,-10));
@@ -281,7 +299,7 @@ function render(canvas,M){
   const gl=[];const blocked=(x,y,pad)=>ob.hit(x,y,pad)||M.places.some(p=>Math.hypot(p.x-x,p.y-y)<(p.clear||0)+pad);
   for(let gy=8;gy<M.H-4;gy+=10)for(let gx=4;gx<M.W-4;gx+=10){const x=gx+(R()-.5)*10,y=gy+(R()-.5)*10;if(M.f(x,y)<7)continue;
     const b=biomeAt(x,y),def=M.biomes[b];if(!def||!def.g)continue;if(M.fields&&b===M.fieldBiome&&M.fields.some(z=>Math.hypot(z[0]-x,z[1]-y)<z[2]*.85))continue;
-    const k=(10/def.step)*(10/def.step);let roll=R(),pick=null;for(const o of def.g){if(roll<o[1]*k){pick=o;break;}roll-=o[1]*k;}if(!pick)continue;
+    const k=(10/def.step)*(10/def.step);let roll=R(),pick=null;for(const o of def.g){if(roll<o[1]*k){pick=o;break;}roll-=o[1]*k;}if(!pick&&M.extra)pick=M.extra(b,x,y,R);if(!pick)continue;
     const s=pick[2]+R()*(pick[3]-pick[2]);if(blocked(x,y,s*.8))continue;gl.push([y,x,pick[0],s]);}
   if(M.woods)for(const w of M.woods){for(let gy=w[1]-w[2];gy<w[1]+w[2];gy+=9)for(let gx=w[0]-w[2];gx<w[0]+w[2];gx+=9){const x=gx+(R()-.5)*8,y=gy+(R()-.5)*8;
     if(Math.hypot(x-w[0],y-w[1])>w[2]*(.7+.35*fbm(x/40,y/40,M.seed+7,2))||M.f(x,y)<8||R()>.75)continue;const s=4+R()*2.2;if(blocked(x,y,s))continue;gl.push([y,x,(w[3]&&R()<.6)?'deadtree':'tree',s]);}}
@@ -289,7 +307,8 @@ function render(canvas,M){
   if(M.over)M.over(ctx,R);
   /* lugares */
   for(const p of M.places){if(p.icon)I[p.icon](ctx,p.x,p.y,R);}
-  for(const p of M.places){if(p.name)label(ctx,p.name,p.lx||p.x,p.ly||p.y+30,{size:p.size||21,italic:true});}
+  for(const p of M.places){if(p.name)label(ctx,p.name,p.lx||p.x,p.ly||p.y+30,{size:p.size||21,italic:true,color:p.dim?'#5a5048':INK});}
+  if(M.pins)for(const p of M.pins)pin(ctx,p[1],p[2],p[0],p[3]);
   for(const l of M.labels)label(ctx,l[0],l[1],l[2],l[3]);
   if(M.decor)M.decor(ctx,R);
   /* moldura, manchas e vinheta */
@@ -357,50 +376,75 @@ function continente(){const SD=101;
       const fog=ctx.createLinearGradient(1480,0,1600,0);fog.addColorStop(0,'rgba(236,223,192,0)');fog.addColorStop(1,'rgba(236,223,192,.75)');ctx.fillStyle=fog;ctx.fillRect(1480,0,120,1000);},
     decor(ctx){compass(ctx,540,940,40);cartouche(ctx,1230,30,340,92,'O Continente','proposta, escala a definir');}};}
 
-/* ---------- a Campina ---------- */
-function campina(){const SD=202;
-  const isles=[[150,935,28],[70,860,18],[236,985,15]];
-  const f=(x,y)=>{const west=95+30*fbm(.5,y/160,21,4)+55*Math.exp(-Math.pow((y-640)/55,2));
-    let v=Math.min(x-west,(x-210)-(y-830)*.95+22*fbm(x/120,y/120,22,3));
-    for(const s of isles){const d=Math.hypot(x-s[0],y-s[1]);v=Math.max(v,s[2]*(1+.35*fbm(x/30,y/30,SD+s[0],3))-d);}return v;};
-  return{W:1600,H:1000,seed:SD,warp:55,f,fieldBiome:'planicie',cliff:'planalto',
-    seeds:[['floresta',120,90],['floresta',300,60],['floresta',100,240],['floresta',470,40],['floresta',230,170],
-      ['planalto',640,220],['planalto',800,240],['planalto',720,320],['planalto',900,290],['planalto',570,290],['planalto',980,200],
-      ['serra',1250,80],['serra',1450,110],['serra',1120,110],['serra',1560,240],['serra',1350,170],
-      ['planicie',300,500],['planicie',480,560],['planicie',700,520],['planicie',880,520],['planicie',330,760],['planicie',600,760],['planicie',250,880],['planicie',780,800],['planicie',450,430],['planicie',1000,480],['planicie',380,360],
-      ['colinas',1150,800],['colinas',1350,860],['colinas',1020,900],['colinas',1500,820],
-      ['leste',1180,460],['leste',1280,640],['leste',1150,620],['leste',1480,380],['leste',1300,330],['leste',1180,300],
-      ['ruina',1410,470],['ruina',1500,560]],
+/* ---------- a Campina (1 px = 1,6 bloco; 1600 x 1280 px = 2560 x 2048 blocos) ---------- */
+function campina(){const SD=303;
+  const isles=[[90,1075,16]],lakes=[[600,900,38]];
+  const f=(x,y)=>{const west=100+30*fbm(.5,y/160,31,4)+55*Math.exp(-Math.pow((y-720)/55,2));
+    let v=Math.min(x-west,(x-260)-(y-1000)*.9+22*fbm(x/120,y/120,32,3));
+    for(const s of isles){const d=Math.hypot(x-s[0],y-s[1]);v=Math.max(v,s[2]*(1+.35*fbm(x/30,y/30,SD+s[0],3))-d);}
+    for(const l of lakes){const d=Math.hypot(x-l[0],y-l[1]);v=Math.min(v,d-l[2]*(1+.25*fbm(x/25,y/25,SD+9,3)));}return v;};
+  const border=(x,y)=>{const n=.14*fbm(x/110,y/110,SD+4,3);
+    if((x/400)*(x/400)+(y/330)*(y/330)<1+n)return 'b_floresta';
+    if(((1600-x)/470)*((1600-x)/470)+(y/230)*(y/230)<1+n)return 'b_montanha';
+    if(y>1170+160*n&&x>640+300*n)return 'b_deserto';
+    if(x>1545+200*n)return 'b_leste';return null;};
+  const ph={color:'#d3cdbc'};
+  return{W:1600,H:1280,seed:SD,warp:55,f,border,fieldBiome:'planicie',cliff:'planalto',
+    seeds:[['planalto',660,250],['planalto',820,260],['planalto',740,360],['planalto',940,320],['planalto',600,330],['planalto',1000,220],['planalto',860,400],
+      ['planicie',300,600],['planicie',450,700],['planicie',600,760],['planicie',800,700],['planicie',350,900],['planicie',500,1000],['planicie',450,500],['planicie',300,450],['planicie',700,560],['planicie',950,600],['planicie',250,1050],['planicie',480,380],
+      ['colinas',850,1050],['colinas',1000,1110],['colinas',700,1150],['colinas',1150,1100],
+      ['leste',1150,500],['leste',1250,700],['leste',1100,850],['leste',1400,760],['leste',1300,1000],['leste',1450,1050],['leste',1250,350],['leste',1450,300],
+      ['ruina',1390,520],['ruina',1470,600]],
     biomes:{planicie:{color:'#d9d6a1',step:14,g:[['grass',.28,3,4],['tree',.035,4,5.5],['hill',.03,8,11]]},
       planalto:{color:'#d7c592',step:15,g:[['grass',.18,3,4],['hill',.1,8,12]]},
-      serra:{color:'#cabc9d',step:19,g:[['peak',.92,15,27]]},
-      floresta:{color:'#a4b686',step:14,g:[['bigtree',.9,9,14]]},
       colinas:{color:'#d2ca96',step:15,g:[['hill',.5,9,14],['tree',.12,4,6]]},
-      leste:{color:'#cec4a0',step:15,g:[['grass',.12,3,4],['deadtree',.05,6,8],['hill',.06,8,12]]},
-      ruina:{color:'#bcafa0',step:16,g:[['rubble',.22,5,8],['deadtree',.1,6,8]]}},
-    tint:(b,x,y,c)=>x>950?mix(c,[150,140,128],Math.min(1,(x-950)/650)*.32):c,
-    fields:[[300,790,140],[560,775,120],[480,580,72],[830,712,105],[1000,735,68]],
-    woods:[[1225,790,85,0],[1050,875,70,0],[460,885,55,0],[770,895,55,0],[1330,705,58,1],[210,480,55,0],[1480,700,50,1]],
-    rivers:[river([[1640,520],[1530,540],[1420,522],[1300,542],[1180,575],[1050,600],[905,602],[780,612],[680,642],[560,662],[450,652],[345,650],[240,640],[150,640],[50,640]],3,10,12,SD+20),
-      river([[300,262],[322,340],[350,440],[368,540],[386,648]],1.5,3.6,7,SD+21),
-      river([[820,300],[842,380],[860,440],[882,520],[960,600]],1.4,3.2,6,SD+22)],
-    roads:[[[330,705],[420,722],[520,690],[598,642],[640,598]],[[640,565],[780,578],[905,600]],[[905,600],[1050,642],[1200,622],[1320,560],[1400,492]],
-      [[640,560],[628,480],[612,430],[662,362],[722,282],[760,205]],[[905,600],[962,520],[1042,422],[1122,342],[1180,292]],
-      [[330,705],[342,650],[332,560],[312,420],[300,268]],[[330,705],[222,722],[160,762]],[[620,664],[642,782],[702,902],[762,1000]],[[905,600],[1002,702],[1122,762],[1200,782]]],
-    places:[{icon:'village',x:330,y:708,clear:30,name:'Vila do vau',ly:745},{icon:'ford',x:345,y:650},{icon:'city',x:640,y:562,clear:50,name:'Cidade da Chama',ly:500},
-      {icon:'bridgeTower',x:905,y:600,clear:24,name:'Ponte do pedágio',lx:905,ly:645},{icon:'abbey',x:760,y:192,clear:34,name:'Abadia do planalto',ly:222},
-      {x:620,y:372,clear:60,name:'Moinhos e socalcos',ly:458},{icon:'mine',x:1180,y:292,clear:44,name:'Vila mineira',lx:1195,ly:330},
-      {icon:'camp',x:1205,y:782,clear:28,name:'Desertores',ly:815},{icon:'colossal',x:1410,y:462,clear:76,name:'Ruína colossal e o castelo',ly:500},
-      {icon:'stones',x:300,y:236,clear:34,name:'Bosque do Círculo',ly:272},{icon:'wagon',x:505,y:716,clear:20,name:'Caravana da Trupe',ly:740,size:17}],
-    labels:[['Florestas Colossais',215,46,{size:26,sc:true,spacing:3}],['Montanhas',1400,40,{size:26,sc:true,spacing:4}],['Planalto',820,140,{size:22,sc:true,spacing:6,color:'#5a4632'}],
-      ['rumo à Fenda',1535,592,{size:18,italic:true,color:'#5e1a1f'}],['Arquipélago',112,985,{size:20,sc:true,spacing:3}],['Deserto de cinzas',900,984,{size:18,italic:true}],
-      ['Mar',42,420,{size:24,sc:true,spacing:8,rot:-Math.PI/2,color:'#3b4c4c'}],['cachoeira',902,418,{size:16,italic:true}],['ilha à deriva',1060,176,{size:17,italic:true}],['vau',372,634,{size:15,italic:true}]],
-    mid(ctx,R){ctx.strokeStyle='rgba(58,44,31,.5)';ctx.lineWidth=1;for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(530,398+k*9);ctx.quadraticCurveTo(625,383+k*9,722,406+k*9);ctx.stroke();
-        ctx.fillStyle=k%2?'rgba(190,200,130,.45)':'rgba(217,194,122,.45)';ctx.beginPath();ctx.moveTo(530,398+k*9);ctx.quadraticCurveTo(625,383+k*9,722,406+k*9);ctx.lineTo(722,414+k*9);ctx.quadraticCurveTo(625,391+k*9,530,406+k*9);ctx.closePath();ctx.fill();}},
-    over(ctx,R){I.windmill(ctx,566,384,.3);I.windmill(ctx,622,366,.9);I.windmill(ctx,684,388,.5);
-      ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.4;for(let k=0;k<4;k++)ln(ctx,849+k*3,398,850+k*3,416);
-      skyIsland(ctx,1060,118,26);},
-    decor(ctx){compass(ctx,48,300,30);cartouche(ctx,1270,880,300,92,'A Campina','Ato 1, proposta',{px:156,txt:'250 blocos'});}};}
+      leste:{color:'#cfc6a2',step:15,g:[['grass',.12,3,4],['hill',.06,8,12]]},
+      ruina:{color:'#bcafa0',step:16,g:[['rubble',.22,5,8],['deadtree',.12,6,8]]},
+      b_floresta:ph,b_montanha:ph,b_deserto:ph,b_leste:ph},
+    tint:(b,x,y,c)=>x>800?mix(c,[146,138,128],Math.min(1,(x-800)/750)*.38):c,
+    extra:(b,x,y,R)=>{if(b==='ruina'||b.startsWith('b_'))return null;const t=sstep(450,1450,x),r=R();
+      if(r<.012*t+.002)return['rubble',1,5,8];if(r<.05*t)return['deadtree',1,6,8];return null;},
+    fields:[[450,810,110],[262,772,55],[570,830,85],[840,800,95],[620,585,52],[1105,765,58],[340,640,48]],
+    woods:[[230,440,55,0],[900,1085,60,0],[1205,1000,70,1],[480,1110,45,0],[1340,430,50,1],[760,975,40,0],[1100,565,40,1],[1480,820,45,1]],
+    rivers:[river([[1640,600],[1540,620],[1440,592],[1340,615],[1240,650],[1120,680],[1000,672],[860,690],[760,720],[640,740],[520,735],[400,728],[300,722],[200,712],[128,720]],3,10,24,SD+20),
+      river([[312,312],[340,400],[372,520],[400,630],[420,728]],1.5,3.6,14,SD+21),
+      river([[880,330],[900,420],[915,470],[935,560],[1005,672]],1.4,3.2,12,SD+22),
+      river([[780,1150],[760,1060],[748,1010],[730,900],[712,800],[702,735]],1.2,3,12,SD+23)],
+    roads:[[[175,655],[250,720],[330,790]],[[330,790],[300,900],[320,1050],[420,1200],[520,1280]],[[330,790],[470,768],[600,742],[700,700],[720,650]],
+      [[720,650],[600,605],[500,560],[400,440],[310,300]],[[720,612],[690,540],[650,470],[700,380],[770,290],[820,220]],
+      [[760,642],[880,652],[1000,670]],[[1000,670],[1100,702],[1200,690],[1300,620],[1390,560]],[[1000,670],[1040,560],[1080,420],[1150,290]],
+      [[700,760],[640,880],[560,1012],[600,1150],[680,1280]],[[560,1012],[420,1000],[330,1050]],
+      [[1000,690],[1050,850],[1060,990]],[[1050,850],[1260,880],[1440,920]],[[820,212],[960,178],[1150,268]]],
+    places:[{icon:'village',x:330,y:790,clear:30,name:'Vila do vau',ly:828},{icon:'ford',x:342,y:725},
+      {icon:'fishing',x:178,y:655,clear:26,name:'Aldeia da foz',ly:615,size:18},
+      {icon:'city',x:720,y:650,clear:50,name:'Cidade da Chama',ly:596},
+      {icon:'town',x:650,y:462,clear:52,name:'Socalcos',ly:424},
+      {icon:'abbey',x:820,y:212,clear:34,name:'Abadia do planalto',ly:242},
+      {icon:'mine',x:1150,y:268,clear:44,name:'Vila mineira',lx:1172,ly:306},
+      {icon:'bridgeTower',x:1000,y:670,clear:26,name:'Ponte do pedágio',lx:952,ly:714},
+      {icon:'hamlet',x:1075,y:748,clear:20,name:'Pouso da ponte',lx:1090,ly:775,size:17},
+      {icon:'hamlet',x:560,y:1012,clear:22,name:'Encruzilhada',ly:1040,size:18},
+      {icon:'manor',x:500,y:560,clear:34,name:'Solar da casa nobre',ly:596,size:18},
+      {icon:'stones',x:300,y:288,clear:34,name:'Bosque do Círculo',lx:330,ly:326,size:18},
+      {icon:'colossal',x:1390,y:518,clear:80,name:'Ruína colossal e o castelo',ly:558},
+      {icon:'camp',x:1295,y:708,clear:28,name:'Desertores',ly:740,size:18},
+      {icon:'abandoned',x:1160,y:472,clear:26,name:'Aldeia vazia',ly:503,size:17,dim:true},
+      {icon:'abandoned',x:1262,y:880,clear:24,name:'Granja queimada',ly:910,size:17,dim:true},
+      {icon:'abandoned',x:1440,y:922,clear:26,name:'Vila do moinho parado',ly:953,size:17,dim:true}],
+    pins:[[1,150,522,'q'],[2,172,872,'e'],[3,262,905,'q'],[4,300,1012,'q'],[5,405,1142,'c'],[6,470,890,'q'],[7,460,432,'q'],[8,240,420,'q'],[9,520,250,'e'],
+      [10,646,906,'q'],[11,830,865,'q'],[12,935,1010,'c'],[13,620,1165,'q'],[14,750,1010,'e'],[15,912,455,'e'],[16,560,330,'e'],[17,1010,410,'e'],[18,725,325,'q'],[19,965,175,'e'],[20,880,775,'q'],
+      [21,1090,830,'q'],[22,1192,450,'q'],[23,1060,995,'q'],[24,1288,862,'q'],[25,1468,898,'c'],[26,1385,300,'e'],[27,1490,420,'q'],[28,1195,642,'e'],[29,1240,365,'c'],[30,1505,650,'e'],[31,1385,1060,'q'],[32,1240,1012,'c']],
+    labels:[['Florestas colossais · a definir',200,110,{size:22,sc:true,spacing:2,color:'#5a5048'}],['Montanhas · a definir',1390,80,{size:22,sc:true,spacing:2,color:'#5a5048'}],
+      ['Deserto de cinzas · a definir',1110,1238,{size:22,sc:true,spacing:2,color:'#5a5048'}],['rumo ao Pântano · a definir',1578,700,{size:19,italic:true,rot:Math.PI/2,color:'#5a5048'}],
+      ['Planalto',700,170,{size:22,sc:true,spacing:6,color:'#5a4632'}],['Arquipélago',230,1108,{size:20,sc:true,spacing:3,color:'#3b4c4c'}],
+      ['Mar',45,420,{size:24,sc:true,spacing:8,rot:-Math.PI/2,color:'#3b4c4c'}],['ilha à deriva',1050,178,{size:17,italic:true}],
+      ['Lagoa',600,860,{size:15,italic:true,color:'#3b4c4c'}]],
+    mid(ctx){for(let k=0;k<5;k++){const y0=498+k*9;ctx.fillStyle=k%2?'rgba(190,200,130,.5)':'rgba(217,194,122,.5)';ctx.beginPath();ctx.moveTo(575,y0);ctx.quadraticCurveTo(665,y0-14,760,y0+6);
+        ctx.lineTo(760,y0+14);ctx.quadraticCurveTo(665,y0-6,575,y0+8);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(58,44,31,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(575,y0);ctx.quadraticCurveTo(665,y0-14,760,y0+6);ctx.stroke();}},
+    over(ctx){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.4;for(let k=0;k<4;k++)ln(ctx,906+k*3,462,907+k*3,482);skyIsland(ctx,1050,122,26);},
+    decor(ctx){const step=156.25;ctx.strokeStyle='rgba(58,44,31,.13)';ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();
+      for(let x=step;x<1600;x+=step){ctx.moveTo(x,18);ctx.lineTo(x,1262);}for(let y=step;y<1280;y+=step){ctx.moveTo(18,y);ctx.lineTo(1582,y);}ctx.stroke();ctx.setLineDash([]);
+      compass(ctx,52,300,30);cartouche(ctx,28,1160,300,92,'A Campina','Ato 1 · 2560 × 2048 blocos',{px:156,txt:'250 blocos'});}};}
 
 /* ---------- abas ---------- */
 const done={};

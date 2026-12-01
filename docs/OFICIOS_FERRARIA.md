@@ -841,3 +841,53 @@ uma spec curta aprovada antes do código, como a O5b.
   refeita pela skill inteira (O3).
 - **O que a O6 deixou para depois:** Golpe de Mestre, afixos e marca do ferreiro (seção 9); a cor do calor no 3D
   das peças (hoje só a luz cheia).
+
+## 22. Lacunas para fechar a ferraria (anotado em 2026-11-30)
+
+Checklist do que falta para a ferraria ficar pronta. Marcar `[x]` quando a etapa fechar com teste no jogo e commit.
+Origem de cada item entre parênteses.
+
+### 22.1 Etapas da seção 16
+
+- [ ] **O8, liga e ferro velado**: liga com faixa de proporção (quebradiço fora dela), caderno de ligas no diário,
+      esboços (loja do NPC e drop de mob), nível 15 para o tier 2. Fecha com espada curta de ferro velado (seção 5.2, 12).
+- [ ] **O9, depois da venda**: reparo só com ferreiro (depende do E3 de `docs/EQUIPAMENTO.md`), afinação pelo autor
+      (uma vez, um degrau) e encomendas no quadro da Guilda. Depende da marca do ferreiro (22.2) (seção 11).
+- [ ] **O10, aprendiz**: encomenda de graça para quem começa sem dinheiro, com o ferreiro comentando o que a pessoa
+      faz (seção 10.5).
+
+### 22.2 Pendências da O6 (contam para "pronta")
+
+- [ ] **Golpe de Mestre**: faísca dourada por golpe (SOR), janela de ~0,5 s que cresce com DES. Sem ele o Lendário
+      não existe, porque o topo hoje é a obra-prima (seção 9.2).
+- [ ] **Afixos forjados**: tabela `forged_affix` por família de perfil (corte, resistência, golpe), número de afixos
+      pela qualidade e força pelo Golpe de Mestre (seção 9.3).
+- [ ] **Marca do ferreiro completa**: "Forjada por X" já aparece na dica. Falta a marca que não sai com reparo e
+      serve à afinação (seção 9.4).
+
+### 22.3 Lacunas sem etapa marcada
+
+- [ ] **Tiers, balanceamento e tipos de item** (seção 21): escada de materiais acima do ferro velado, números de
+      qualidade (chutados no piloto) e lista de armas e peças forjáveis. Pede spec curta aprovada antes do código.
+- [ ] **Animações próprias do jogador**: martelar, bombear, mergulhar e pedalar, em primeira e terceira pessoa. Hoje
+      é o balanço de braço vanilla (seção 3.3, 8.3).
+- [ ] **Drusa inteira no rebolo**: hoje só o fragmento vira pó. Confirmar se a drusa inteira também deve moer
+      (seção 8.5, 3.2).
+- [ ] **Martelo e tenaz de nível**: tier na ferramenta, antes do primeiro material acima do ferro velado (seção 17).
+- [ ] **Opcionais da oficina**: suporte de ferramentas e carvoeira (seção 3.1).
+- [ ] **Cor do calor no 3D** das peças (hoje só a luz cheia) (seção 18, O5b-5; seção 21).
+
+### 22.4 Em aberto (seção 17)
+
+- [ ] Penhor que vence (quanto tempo real antes do NPC vender).
+- [ ] Piso e teto por arma, no lugar de multiplicadores iguais para tudo.
+- [ ] Trocar de profissão (custo e XP guardado).
+- [ ] Coleta básica sem profissão (lasca de pureza baixa, se ninguém ficar travado).
+- [ ] Linha de fratura no minério.
+- [ ] Ferro velado com regra própria (trabalho fora da luz do sol, pulso com a drusa).
+
+### 22.5 Fora desta pasta
+
+- [ ] Vitrine: o ferreiro ainda está provisoriamente na taverna até a ferraria entrar na vitrine (seção 18, O1).
+      A ferraria v1 da vitrine foi avaliada em 6-7 (memória `feedback-building-silhouette`); reavaliar antes de
+      fechar.

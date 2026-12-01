@@ -182,6 +182,8 @@ Lugares onde uma memória forte ficou presa no mundo: versões distorcidas de mo
 - **Fixo e feito à mão:** montanhas grandes, florestas enormes, rios, cachoeiras, cidades.
 - A identidade de cada região vem do **bioma e da cultura**, não de títulos como "Reino da Luz".
 - Há **ruínas do Antigo Império em toda parte**, o que leva lore a todas as regiões.
+- **Macro (2026-11-30):** a Campina fica no oeste e o Império na borda leste, aberta para crescer; a dificuldade sobe
+  com a distância da Campina, e cada região tem um gradiente interno. Detalhes em [`ATO_1.md`](ATO_1.md) seção 1.
 
 ### 4.2 Reinos
 
@@ -198,7 +200,8 @@ Lugares onde uma memória forte ficou presa no mundo: versões distorcidas de mo
 
 ### 4.3 Raças
 - **Só humanos são jogáveis**, com **origens** (reino central, clãs do norte, arquipélago, família exilada das montanhas etc.).
-- **Todos começam no mesmo lugar:** uma cidade de entrada onde fica a Guilda dos Aventureiros.
+- **Todos começam no mesmo lugar:** a vila do vau, na Campina, com um posto da Guilda dos Aventureiros (o salão
+  principal fica na capital). Todo personagem é um **tocado**: achado no rio, sem memória (ver [`ATO_1.md`](ATO_1.md)).
 - A origem muda diálogos, reações de NPCs, alguma quest pessoal e talvez um bônus pequeno.
 - **Povos não humanos existem como NPCs**, com conceitos originais amarrados à lore (fugindo do elfo e do anão clássicos):
   - **Povo das árvores colossais** *(nome provisório)*: vive em simbiose com as árvores gigantes e envelhece como elas.
@@ -657,7 +660,7 @@ Todo conteúdo é salvo como **arquivo de dados**. As ferramentas dentro do jogo
 - [ ] Fortalezas de guilda e cercos.
 - [ ] Diretor com duas forças (corrupção e cristalização).
 - [ ] Engenharia.
-- [ ] Mapa macro: posição das regiões e distribuição de dificuldade.
+- [x] Mapa macro: posição das regiões e distribuição de dificuldade (2026-11-30, [`ATO_1.md`](ATO_1.md)).
 - [ ] Escopo do primeiro protótipo jogável (uma cidade, uma região, 2–3 classes, uma profissão, um covil dinâmico).
 
 ---

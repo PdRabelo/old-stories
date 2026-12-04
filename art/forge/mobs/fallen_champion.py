@@ -283,8 +283,10 @@ def ramps(m):
     m.ramp("vinho_gasto", "corpo", chroma=0.25, light=-0.08)
     m.ramp("latao", "chama", chroma=0.35, light=-0.05)
     m.ramp("fita", "veu", chroma=0.35, light=0.16)
-    m.ramp("sombra", "macula", chroma=0.22, light=0.22)
-    m.ramp("sombra_funda", "macula", chroma=0.30, light=0.02)
+    # a sombra: miolo quase preto-violeta (Abismo), borda fria e clara que acende (o contorno de um espectro)
+    m.ramp("sombra", "macula", chroma=0.30, light=-0.10)
+    m.ramp("sombra_funda", "macula", chroma=0.35, light=-0.20)
+    m.ramp("sombra_borda", "macula", chroma=0.40, light=0.08)
 
 
 # Rosto 8x8, como numa skin: linha 0 = topo da cabeça; coluna 0 = esquerda da IMAGEM (o lado direito dele).
@@ -551,35 +553,59 @@ def paint(m):
 
     # ---- a sombra (no jogo, translúcida; aqui só a cor)
     def shade_v(c, base):
-        return tone(c, base, 0.10, 30) + 0.10 * (c["edge"] < 2)
+        return tone(c, base, 0.08, 30)
+
+    def spectral(c, base, rim_w=1.0, alpha=None):
+        """Miolo escuro com veios de névoa; a borda (1 px) clara e acesa: o contorno do espectro."""
+        q = px(c)
+        col = rc(c, "sombra", shade_v(c, base))
+        vein = cell_rand(q["wx"] * 0.5, q["wy"] * 0.25, q["wz"] * 0.5, 1.0, seed=34) > 0.82
+        col = mix(col, rc(c, "sombra_funda", 0.15), 0.6 * vein)
+        rim = c["edge"] < 1 * rim_w
+        col = np.where(rim[..., None], rc(c, "sombra_borda", tone(c, 0.45, 0.10, 35)), col)
+        glow = rim if alpha is None else rim & (alpha > 0.5)
+        return Paint(rgb=to_rgb(lit(col, c)), alpha=alpha, glow=glow)
 
     @m.face_material("shade_plate")
     def _(c):
-        return out(rc(c, "sombra", shade_v(c, 0.52)), c)
+        return spectral(c, 0.42)
 
     @m.face_material("shade_cloth")
     def _(c):
         q = px(c)
-        col = rc(c, "sombra", shade_v(c, 0.40))
-        return out(mix(col, rc(c, "sombra_funda", 0.25), 0.5 * smoothstep(34, 26, q["wy"])), c)
+        # some para baixo: cada vez mais escuro e mais furado
+        a = (cell_rand(q["wx"], q["wy"], q["wz"], 1.0, seed=36) > smoothstep(31, 25, q["wy"]) * 0.7).astype(float)
+        return spectral(c, 0.30, 0.8, alpha=a)
 
     def strips(c, up, seed):
-        """Tiras de 1 px de comprimentos desiguais (farrapo descendo ou fiapo subindo)."""
+        """Tiras de 1 px de comprimentos desiguais (farrapo descendo ou fiapo subindo), furadas na ponta."""
         q = px(c)
         r = cell_rand(q["wx"], 0 * q["wy"], q["wz"], 1.0, seed=seed)
         y0, y1 = c["cube"].frm[1], c["cube"].to[1]
         L = (y1 - y0) * (0.35 + 0.65 * r)
         keep = (q["wy"] < y0 + L) if up else (q["wy"] > y1 - L)
         gap = cell_rand(q["wx"], 0 * q["wy"], q["wz"], 1.0, seed=seed + 1) > 0.8
-        return (keep & ~gap).astype(float)
+        tip = (q["wy"] - y0 > L * 0.7) if up else (y1 - q["wy"] > L * 0.7)
+        holes = tip & (cell_rand(q["wx"], q["wy"], q["wz"], 1.0, seed=seed + 2) > 0.5)
+        return (keep & ~gap & ~holes).astype(float)
+
+    def mist(c, base, up, seed):
+        """Farrapo e fiapo: escuros, só as pontas clareiam (a névoa que se desfaz)."""
+        q = px(c)
+        a = strips(c, up, seed)
+        y0, y1 = c["cube"].frm[1], c["cube"].to[1]
+        u = (q["wy"] - y0) / max(y1 - y0, 1e-6)
+        fade = u if up else 1 - u
+        col = mix(rc(c, "sombra", shade_v(c, base)), rc(c, "sombra_borda", 0.45), 0.7 * smoothstep(0.5, 1.0, fade))
+        return Paint(rgb=to_rgb(lit(col, c)), alpha=a, glow=(a > 0.5) & (fade > 0.75))
 
     @m.face_material("shade_tatter")
     def _(c):
-        return out(rc(c, "sombra", shade_v(c, 0.36)), c, alpha=strips(c, False, 31))
+        return mist(c, 0.26, False, 31)
 
     @m.face_material("shade_wisp")
     def _(c):
-        return out(rc(c, "sombra", shade_v(c, 0.55)), c, alpha=strips(c, True, 33))
+        return mist(c, 0.34, True, 33)
 
     @m.face_material("shade_plume")
     def _(c):
@@ -588,7 +614,7 @@ def paint(m):
         a = (cell_rand(0 * q["wx"], q["wy"], 0 * q["wz"], 1.0, seed=60) > 0.2).astype(float)
         if c["cube"].bone == "shade_plume_4":
             a = a * (c["fz"] < 0.6 + 0.4 * cell_rand(0 * q["wx"], q["wy"], 0 * q["wz"], 1.0, seed=61))
-        return out(rc(c, "sombra", shade_v(c, 0.58)), c, alpha=a)
+        return spectral(c, 0.36, alpha=a)
 
     @m.face_material("shade_visor")
     def _(c):
@@ -602,21 +628,24 @@ def paint(m):
 
     @m.face_material("shade_engraved")
     def _(c):
-        """Placa da estátua com gravura: moldura funda e um ramo em losango no meio (o herói perfeito)."""
+        """Placa da estátua com gravura: moldura funda e um ramo em losango no meio (o herói perfeito); a gravura
+        é a parte clara (acende), a placa é escura."""
         q = px(c)
-        col = rc(c, "sombra", shade_v(c, 0.52))
+        col = rc(c, "sombra", shade_v(c, 0.40))
         if c["face"] == "north":
             e = c["edge"]
             frame = (e >= 1) & (e < 2)
             ax = np.abs(q["wx"])
             cy = (c["cube"].frm[1] + c["cube"].to[1]) / 2
             diamond = np.abs(ax + np.abs(q["wy"] - cy) - 2.5) < 0.5
-            col = mix(col, rc(c, "sombra_funda", 0.38), 0.6 * (frame | diamond))
+            line = frame | diamond
+            col = np.where(line[..., None], rc(c, "sombra_borda", 0.50), col)
+            return Paint(rgb=to_rgb(lit(col, c)), glow=line)
         return out(col, c)
 
     @m.face_material("shade_steel")
     def _(c):
-        return out(rc(c, "sombra", shade_v(c, 0.66)), c)
+        return spectral(c, 0.50)
 
     @m.face_material("shade_sword")
     def _(c):
@@ -627,8 +656,10 @@ def paint(m):
         else:
             mid = np.zeros((c["h"], c["w"]), bool)
             edge = np.ones((c["h"], c["w"]), bool)
-        v = 0.64 - 0.22 * mid + 0.14 * edge + grain(c, 51, 0.01)
-        return out(rc(c, "sombra", v), c, extra=0.04)
+        v = 0.40 - 0.22 * mid + grain(c, 51, 0.01)
+        col = rc(c, "sombra", v)
+        col = np.where(edge[..., None], rc(c, "sombra_borda", 0.70), col)
+        return Paint(rgb=to_rgb(lit(col, c)), glow=edge)
 
 
 def halos(m):

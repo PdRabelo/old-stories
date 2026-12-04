@@ -95,3 +95,10 @@ chora. Ele não avisa que não quer briga: só avisa o bote. Quem sai da frente 
 ## Ajuste de combate (2026-11-29, aguarda compilar e testar)
 - O bote mede a força pela distância (`aim`; teto 1,9) e agora trava de fato ao sair do chão (`lock_ticks` 4).
 - Com o bote carregado, 35% das mordidas viram um recuo curto para armá-lo (`spacing`).
+
+## Refação sobre o lobo novo (2026-12-04)
+O lobo base virou "lobudo" (ver `wolf.md`, Refação v2) e este herdou o corpo. Reposicionados no corpo mais largo:
+flanco aberto e costelas (+0,75 em X), ombro inchado, blocos do dorso (cernelha mais alta), rosto ferido (focinho a −5°,
+bochecha, gengiva, molares, nós da cabeça). Cartas novas do lobo que caem no lado doente saem (`ruff3`, `hip_fur_r`,
+`cheek_tuft_r_1`, `forearm_r:flexor`, `tail_3:puff`). Bote: as patas traseiras sobem um pouco caído no chão. Aviso
+`head_contrast` 0,90 (mín 1,0) no qa: o rosto continua sendo o foco pelo olho aceso; julgar no jogo.

@@ -230,3 +230,14 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
 - **Record do Minecraft tem limite de 16 campos:** `Model` e `MobAttack` já estavam cheios; o kit de chefe entrou como
   um campo só (`model.boss`) e `family` + `family_death_range` viraram um MapCodec solto (`FamilyLink`).
 
+
+## Lobo lobudo: coiote de desenho (wolf v2, 2026-12-04)
+- **Canídeo que lê "Papa-Léguas":** focinho mais comprido que o crânio e estreito (bico), orelhas maiores que a cabeça,
+  cabeça pequena na ponta de pescoço longo, perna de palito e cauda rala. Lobo = crânio largo, focinho do tamanho do
+  crânio e alto com trufa quadrada, orelha de ~metade da cabeça, pescoço curto na juba, perna de 2 px e pata grande.
+  Meça as razões no script (focinho/crânio, orelha/cabeça) antes de julgar a prévia.
+- **Carta de pelo em leque vira barbatana de frente.** Juba lateral que sobe até as orelhas com yaw ~20° e tufo de
+  bochecha quase horizontal aparecem como aletas ao lado da cabeça. Juba abaixo da linha dos olhos e quase paralela ao
+  corpo (≤10°); tufos pendendo. Para achar o culpado, renderize a frente tirando um grupo de cartas por vez.
+- **Faixa escura de "boca aberta":** linha de lábio pintada também na face da frente (focinho e queixo) soma com a trufa
+  e vira boca escancarada de frente. Linha da boca só nas faces laterais.

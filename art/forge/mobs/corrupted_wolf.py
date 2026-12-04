@@ -28,12 +28,12 @@ SICK_COAT = {"lobo_cinza": "doente_meio", "lobo_escuro": "doente_escuro", "lobo_
 RIB_Z = (-3.25, -1.75, -0.25, 1.25)          # costelas expostas no flanco direito
 # crescimentos do dorso: (osso, pai, base xyz, rotação, largura, altura, topo, brilha na ponta)
 GROWTHS = [
-    ("growth_1", "chest", (1.75, 15.25, -5.75), (-8, 0, -20), 2.5, 5.0, 1.5, True),
-    ("growth_2", "chest", (-0.25, 15.5, -3.25), (16, 20, 10), 2.0, 4.0, 1.5, True),
-    ("growth_3", "chest", (3.5, 14.75, -4.75), (6, -14, -55), 2.0, 3.0, 1.0, False),
-    ("growth_4", "chest", (1.25, 14.5, 0.0), (24, 30, -18), 1.5, 3.5, 1.0, False),
-    ("growth_5", "pelvis", (1.5, 14.0, 5.0), (-10, 25, -24), 2.5, 2.0, 1.5, False),
-    ("growth_6", "pelvis", (-0.75, 14.25, 2.75), (18, 0, 22), 1.0, 2.0, 0.5, False),
+    ("growth_1", "chest", (2.0, 16.0, -5.75), (-8, 0, -20), 2.5, 5.0, 1.5, True),
+    ("growth_2", "chest", (-0.25, 16.25, -3.25), (16, 20, 10), 2.0, 4.0, 1.5, True),
+    ("growth_3", "chest", (4.25, 15.25, -4.75), (6, -14, -55), 2.0, 3.0, 1.0, False),
+    ("growth_4", "chest", (1.5, 15.0, 0.0), (24, 30, -18), 1.5, 3.5, 1.0, False),
+    ("growth_5", "pelvis", (1.75, 14.25, 5.0), (-10, 25, -24), 2.5, 2.0, 1.5, False),
+    ("growth_6", "pelvis", (-0.75, 14.75, 2.75), (18, 0, 22), 1.0, 2.0, 0.5, False),
 ]
 
 
@@ -67,38 +67,38 @@ def corrupt(m):
 
 def open_flank(m):
     """O flanco direito aberto: o tronco recua para dentro e as costelas ficam soltas por cima do buraco."""
-    resize(m, "chest:ribcage", to=(3.0, 15.0, -3.75))
-    m.box("chest", "chest:ribcage_in", (-3.0, 9.5, -3.75), (1.5, 15.0, -2.0), "coat")
-    resize(m, "chest:back_rib", to=(1.25, 14.25, 1.0))
-    m.box("chest", "chest:cavity_a", (1.5, 10.0, -3.75), (1.75, 14.5, -2.0), "cavity")
-    m.box("chest", "chest:cavity_b", (1.25, 10.5, -2.0), (1.5, 14.0, 1.0), "cavity")
-    m.box("chest", "chest:flap_top", (1.0, 14.0, -3.75), (2.25, 14.5, 1.5), "flesh")
-    m.box("chest", "chest:flap_low", (0.75, 9.75, -3.5), (1.75, 10.5, 0.0), "flesh")
-    m.box("pelvis", "pelvis:cavity_c", (2.0, 11.0, 1.0), (2.25, 13.5, 2.5), "cavity")
-    drop_cubes(m, "chest:fringe_r")
+    resize(m, "chest:ribcage", to=(3.75, 15.25, -3.75))
+    m.box("chest", "chest:ribcage_in", (-3.75, 9.25, -3.75), (2.25, 15.25, -2.0), "coat")
+    resize(m, "chest:back_rib", to=(2.0, 14.75, 1.25))
+    m.box("chest", "chest:cavity_a", (2.25, 10.0, -3.75), (2.5, 14.75, -2.0), "cavity")
+    m.box("chest", "chest:cavity_b", (2.0, 10.25, -2.0), (2.25, 14.5, 1.25), "cavity")
+    m.box("chest", "chest:flap_top", (1.75, 14.5, -3.75), (3.0, 15.0, 1.5), "flesh")
+    m.box("chest", "chest:flap_low", (1.5, 9.5, -3.5), (2.5, 10.25, 0.0), "flesh")
+    m.box("pelvis", "pelvis:cavity_c", (2.75, 11.0, 1.0), (3.0, 13.75, 2.5), "cavity")
+    drop_cubes(m, "chest:fringe_r", "pelvis:hip_fur_r")
     for i, z in enumerate(RIB_Z):
-        out = 4.0 - 0.25 * i
+        out = 4.75 - 0.25 * i
         low = 9.75 + 0.25 * i
-        m.box("chest", f"chest:rib{i}_top", (1.5, 13.5, z), (out - 0.25, 14.25, z + 0.5), "rib",
-              pivot=(1.5, 13.75, z), rot=(0, 0, -6))
-        m.box("chest", f"chest:rib{i}_mid", (out - 0.5, 11.5, z), (out, 13.75, z + 0.5), "rib")
-        m.box("chest", f"chest:rib{i}_low", (1.5, low, z), (out - 0.5, low + 0.5, z + 0.5), "rib",
+        m.box("chest", f"chest:rib{i}_top", (2.25, 14.0, z), (out - 0.25, 14.75, z + 0.5), "rib",
+              pivot=(2.25, 14.25, z), rot=(0, 0, -6))
+        m.box("chest", f"chest:rib{i}_mid", (out - 0.5, 11.5, z), (out, 14.25, z + 0.5), "rib")
+        m.box("chest", f"chest:rib{i}_low", (2.25, low, z), (out - 0.5, low + 0.5, z + 0.5), "rib",
               pivot=(out - 0.5, low + 0.25, z), rot=(0, 0, 0))
         m.box("chest", f"chest:rib{i}_bend", (out - 0.75, low + 0.5, z), (out - 0.25, 11.75, z + 0.5), "rib")
     # uma costela partida que espeta para fora
-    m.box("chest", "chest:rib_snap", (3.25, 11.25, -1.0), (5.25, 11.75, -0.5), "rib",
-          pivot=(3.25, 11.5, -0.75), rot=(0, 12, -24))
+    m.box("chest", "chest:rib_snap", (4.0, 11.25, -1.0), (6.0, 11.75, -0.5), "rib",
+          pivot=(4.0, 11.5, -0.75), rot=(0, 12, -24))
 
 
 def shoulder(m):
     """O ombro inchado: massas desiguais por cima da escápula direita."""
     B = m.box
-    B("chest", "chest:swell_a", (2.25, 12.75, -6.75), (4.25, 15.75, -3.75), "tumor", pivot=(3, 14, -5), rot=(0, 0, -9))
-    B("chest", "chest:swell_b", (1.5, 14.75, -7.25), (3.5, 16.5, -4.75), "tumor", pivot=(2.5, 15.5, -6), rot=(-10, 14, -14))
-    B("chest", "chest:swell_c", (3.5, 12.25, -5.75), (4.75, 14.0, -4.25), "tumor", pivot=(4, 13, -5), rot=(20, 0, -18))
-    B("chest", "chest:swell_d", (3.75, 14.5, -6.25), (4.75, 15.5, -5.25), "tumor", pivot=(4.25, 15, -5.75), rot=(24, 20, -30))
+    B("chest", "chest:swell_a", (3.0, 12.75, -7.0), (5.0, 15.75, -4.0), "tumor", pivot=(3.75, 14, -5.5), rot=(0, 0, -9))
+    B("chest", "chest:swell_b", (2.25, 15.0, -7.5), (4.25, 16.75, -5.0), "tumor", pivot=(3.25, 15.75, -6.25), rot=(-10, 14, -14))
+    B("chest", "chest:swell_c", (4.25, 12.25, -6.0), (5.5, 14.0, -4.5), "tumor", pivot=(4.75, 13, -5.25), rot=(20, 0, -18))
+    B("chest", "chest:swell_d", (4.5, 14.5, -6.5), (5.5, 15.5, -5.5), "tumor", pivot=(5.0, 15, -6.0), rot=(24, 20, -30))
     # a juba deste lado quase se foi
-    drop_cubes(m, "mane_r:ruff0", "mane_r:ruff1", "mane_r:ruff2", "mane_r:pad_low")
+    drop_cubes(m, "mane_r:ruff0", "mane_r:ruff1", "mane_r:ruff2", "mane_r:ruff3", "mane_r:pad_low")
     resize(m, "mane_r:pad", paint="tumor")
 
 
@@ -121,7 +121,7 @@ def growths(m):
 
 def bone_leg(m):
     """A pata dianteira direita no osso: a pele acaba rasgada no cotovelo e volta na pata."""
-    drop_cubes(m, "forearm_r:feather")
+    drop_cubes(m, "forearm_r:feather", "forearm_r:flexor")
     c = cube(m, "forearm_r:radius")
     x0, y0, z0 = c.frm
     x1, y1, z1 = c.to
@@ -134,7 +134,7 @@ def bone_leg(m):
 
 def bone_tail(m):
     """A cauda acaba em vértebras: o terceiro gomo vira uma fileira de ossos cada vez menores."""
-    drop_cubes(m, "tail_3:core", "tail_3:tip", "tail_3:fur_side", "tail_3:fur_flat")
+    drop_cubes(m, "tail_3:core", "tail_3:puff", "tail_3:tip", "tail_3:fur_side", "tail_3:fur_flat")
     px, py, pz = m.bones["tail_3"].pivot
     y = py
     for i, (w, h) in enumerate(((1.5, 1.0), (1.0, 1.0), (1.0, 1.0), (0.5, 1.0), (0.5, 0.5))):
@@ -144,8 +144,8 @@ def bone_tail(m):
             m.box("tail_3", f"tail_3:spur{i}", (-0.25, y - 0.75, pz - a - 0.75), (0.25, y - 0.25, pz - a), "tail_bone")
         y -= h + 0.25
     m.box("tail_3", "tail_3:marrow", (-0.25, y + 0.25, pz - 0.25), (0.25, py, pz + 0.25), "flesh")
-    m.box("tail_2", "tail_2:stump", (-1.0, m.bones["tail_3"].pivot[1] - 0.25, pz - 1.0),
-          (1.0, m.bones["tail_3"].pivot[1] + 1.0, pz + 1.0), "flesh")
+    m.box("tail_2", "tail_2:stump", (-1.5, m.bones["tail_3"].pivot[1] - 0.25, pz - 1.5),
+          (1.5, m.bones["tail_3"].pivot[1] + 1.0, pz + 1.5), "flesh")
 
 
 def ruined_head(m):
@@ -159,24 +159,25 @@ def ruined_head(m):
                                    cube(m, "ear_r:rim_out").to[2]))
     m.bones["ear_r"].rot = (10, -24, -40)
     # bochecha aberta: dá para ver os dentes de trás
-    drop_cubes(m, "head:jowl_r", "head:cheek_tuft_r", "head:lip_r")
-    resize(m, "head:cheek_r", frm=(2.0, 13.25 - d, -13.0), to=(3.0, 14.5 - d, -11.5))
-    snout = dict(pivot=(0.0, 14.0 - d, -13.5), rot=(-9, 0, 0))      # o mesmo eixo dos cubos do focinho
-    B("head", "head:gum_r", (1.0, 12.5 - d, -15.25), (1.5, 13.5 - d, -13.25), "flesh", **snout)
-    for i, z in enumerate((-15.25, -14.5, -13.75)):
-        B("head", f"head:molar_up_{i}", (1.25, 12.0 - d, z), (1.75, 12.75 - d, z + 0.5), "tooth", **snout)
-        B("jaw", f"jaw:molar_{i}", (1.0, 12.0 - d, z + 0.35), (1.5, 12.75 - d, z + 0.85), "tooth", **snout)
+    drop_cubes(m, "head:jowl_r", "head:cheek_tuft_r", "head:cheek_tuft_r_1", "head:lip_r")
+    resize(m, "head:cheek_r", frm=(2.75, 12.75 - d, -13.0), to=(3.75, 14.5 - d, -11.0))
+    snout = dict(pivot=(0.0, 14.0 - d, -13.5), rot=(-5, 0, 0))      # o mesmo eixo dos cubos do focinho
+    B("head", "head:gum_r", (1.5, 12.25 - d, -15.5), (2.0, 13.5 - d, -13.25), "flesh", **snout)
+    for i, z in enumerate((-15.5, -14.75, -14.0)):
+        B("head", f"head:molar_up_{i}", (1.5, 11.75 - d, z), (2.0, 12.5 - d, z + 0.5), "tooth", **snout)
+        B("jaw", f"jaw:molar_{i}", (1.25, 11.75 - d, z + 0.35), (1.75, 12.5 - d, z + 0.85), "tooth", **snout)
     # o olho direito é maior e salta da ferida; o esquerdo é pequeno e fundo
     resize(m, "head:eye_r", frm=(0.75, 14.0 - d, -13.62), to=(3.25, 16.0 - d, -13.62), paint="eye_big")
+    cube(m, "head:eye_r").rot = (0, 0, 0)
     resize(m, "head:eye_l", paint="eye_small")
     drop_cubes(m, "head:brow_r")
-    B("head", "head:brow_torn", (1.25, 16.0 - d, -13.75), (2.75, 16.5 - d, -12.75), "tumor",
-      pivot=(2.0, 16.25 - d, -13.25), rot=(0, 0, -16))
+    B("head", "head:brow_torn", (1.25, 15.75 - d, -13.75), (3.0, 16.25 - d, -12.75), "tumor",
+      pivot=(2.0, 16.0 - d, -13.25), rot=(0, 0, -16))
     # crescimento na cabeça, atrás da orelha rasgada (longe do olho)
-    B("head", "head:node_a", (2.0, 15.0 - d, -11.0), (3.5, 16.5 - d, -9.5), "growth",
-      pivot=(2.75, 15.75 - d, -10.25), rot=(18, 20, -30))
-    B("head", "head:node_b", (3.0, 16.0 - d, -10.5), (4.0, 17.0 - d, -9.5), "growth",
-      pivot=(3.5, 16.5 - d, -10.0), rot=(10, 35, -40))
+    B("head", "head:node_a", (2.5, 15.5 - d, -10.75), (4.0, 17.0 - d, -9.25), "growth",
+      pivot=(3.25, 16.25 - d, -10.0), rot=(18, 20, -30))
+    B("head", "head:node_b", (3.5, 16.5 - d, -10.25), (4.5, 17.5 - d, -9.25), "growth",
+      pivot=(4.0, 17.0 - d, -9.75), rot=(10, 35, -40))
 
 
 # =================================================================================== pintura
@@ -217,7 +218,7 @@ def infection(c):
     borda rasgada. -> campo (h, w)."""
     X, Y, Z = c["wx"], c["wy"], c["wz"]
     n = fbm3(X, Y, Z, 0.34, 3, seed=61) - 0.5
-    shoulder_d = np.sqrt((X - 3.0) ** 2 + (Y - 14.0) ** 2 + (Z + 4.5) ** 2)
+    shoulder_d = np.sqrt((X - 3.75) ** 2 + (Y - 14.0) ** 2 + (Z + 4.5) ** 2)
     hip_d = np.sqrt((X - 2.5) ** 2 + (Y - 12.0) ** 2 + (Z - 6.0) ** 2)
     f = (smoothstep(0.2, 2.6, X) * 0.55 + 0.75 * (1 - smoothstep(2.0, 6.5, shoulder_d))
          + 0.35 * (1 - smoothstep(1.0, 4.5, hip_d)))
@@ -566,8 +567,8 @@ def pounce(m):
     fit = lambda t: pulse(t, LAND + 0.25, LAND + 0.40, RISE - 0.20, RISE)   # convulsão
     shk = lambda t, f=11.0, p=0.0: math.sin(TAU * t * f + p)
     a.keys("body", "pos", {0.0: (0, 0, 0), 0.40: (0, -3.6, 1.8), J - 0.06: (0, -3.9, 2.6), J + 0.08: (0, 1.4, -1.2),
-                           H: (0, 1.8, -2.2), LAND: (0, -1.2, -1.6), LAND + 0.22: (2.2, -4.7, -0.6),
-                           RISE - 0.05: (2.2, -4.6, 0.2), RISE + 0.16: (0.3, -1.4, 0.2), L: (0, 0, 0)}, "inout")
+                           H: (0, 1.8, -2.2), LAND: (0, -1.2, -1.6), LAND + 0.22: (2.2, -4.35, -0.6),
+                           RISE - 0.05: (2.2, -4.25, 0.2), RISE + 0.16: (0.3, -1.4, 0.2), L: (0, 0, 0)}, "inout")
     a.keys("body", "rot", {0.0: (0, 0, 0), 0.40: (-6, 0, 0), J - 0.06: (-4, 0, 0), J + 0.08: (18, 0, 0),
                            H: (3, 0, 0), LAND: (-13, 6, -6), LAND + 0.22: (-4, 15, -27),
                            RISE - 0.05: (-3, 13, -26), RISE + 0.16: (0, 2, -5), L: (0, 0, 0)}, "inout")
@@ -612,7 +613,8 @@ def pounce(m):
         air = pulse(t, J + 0.05, H, LAND, LAND + 0.14)
         push = pulse(t, J - 0.04, J + 0.05, J + 0.07, J + 0.14)
         kick = fit(t) * max(0.0, shk(t, 5.0, 1.5 if sg > 0 else 4.0))
-        off = np.array([sg * 1.8 * down(t), 3.6 * air + 2.4 * kick * (sg < 0) + 0.2 * down(t),
+        off = np.array([sg * 1.8 * down(t), 3.6 * air + 2.4 * kick * (sg < 0) + 0.55 * down(t)
+                        + 0.5 * pulse(t, LAND + 0.04, LAND + 0.12, LAND + 0.18, LAND + 0.3),
                         5.2 * air + 1.5 * push + 2.0 * down(t) - 2.5 * kick])
         return off, -38.0 * air - 20.0 * kick * (sg < 0)
     plant_feet(a, feet, reg=0.03)

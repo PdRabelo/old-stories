@@ -134,9 +134,9 @@ Arquivos: ficha `art/forge/fichas/crypt_watcher.md`, script `art/forge/mobs/cryp
 
 | Papel | Nível | Região | Natureza | Status |
 |---|---|---|---|---|
-| comum | 2 | Campina: bordas de mata e pastos, em grupos de 2 ou 3, ou sozinho | Bestial | instalado em 2026-11-29 (3 pelagens), aguardando compilar e testar |
+| comum | 2 | Campina: bordas de mata e pastos, em grupos de 2 ou 3, ou sozinho | Bestial | instalado em 2026-11-29 (3 pelagens); forma refeita em 2026-12-04 ("lobudo"), aguardando teste no jogo |
 
-**Conceito.** O lobo da campina: magro, de pernas longas e juba nos ombros. Não procura gente. Nasce cinza, pardo ou escuro.
+**Conceito.** O lobo da campina: peito fundo, juba farta no cangote, cabeça larga de focinho forte e cauda de escova. Não procura gente. Nasce cinza, pardo ou escuro.
 
 **Em combate.** É **neutro**: não ataca quem só passa. A menos de 5 blocos ele para, encara e **rosna** (cabeça baixa, juba
 eriçada, rabo alto). Quem se afasta é deixado em paz; quem fica 3 s, chega a 2,5 blocos ou bate é atacado. Se há outro lobo
@@ -181,7 +181,7 @@ Arquivos: ficha `art/forge/fichas/mud_boar.md`, script `art/forge/mobs/mud_boar.
 
 | Papel | Nível | Região | Natureza | Status |
 |---|---|---|---|---|
-| comum | 3 | Campina: cercas, matas e passos, sozinho ou em dupla | Bestial / Corrompido | instalado em 2026-11-29, aguardando teste no jogo |
+| comum | 3 | Campina: cercas, matas e passos, sozinho ou em dupla | Bestial / Corrompido | instalado em 2026-11-29; refeito sobre o lobo novo em 2026-12-04, aguardando teste no jogo |
 
 **Conceito.** De um lado ainda é o lobo da campina. Do outro, a Mácula tomou: ombro inchado, costelas à mostra, blocos
 tortos no dorso, a canela no osso, a cauda acabando em vértebras e um olho rosa que chora. Manca ao andar.

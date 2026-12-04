@@ -24,13 +24,13 @@ MOB_NAME = "Lobo"
 EYE = ["....",
        ".LLL",
        "LaPg"]
-HEAD_DROP = 1.75        # a cabeça é montada na altura do pescoço reto e descida isto: carregada abaixo dos ombros
+HEAD_DROP = 0.25        # a cabeça é montada na altura do pescoço reto e descida isto: carregada abaixo dos ombros
 SIDE = {"r": 1, "l": -1}
 
 # --------------------------------------------------------------------------- juntas (px de modelo, y, z)
 # Pernas: cada ponto é (y, z); o x é fixo por trecho. A última junta é o pivô da pata, a 1 px do chão.
-FRONT_X = 2.5
-HIND_X = 2.5
+FRONT_X = 2.75
+HIND_X = 2.75
 FRONT = [(12.5, -5.0), (8.5, -3.6), (3.4, -4.4), (1.25, -5.2)]      # ombro, cotovelo, carpo, boleto
 HIND = [(12.25, 5.25), (8.25, 3.0), (4.9, 7.2), (1.25, 6.2)]        # quadril, joelho, jarrete, boleto
 FRONT_BONES = ["arm", "forearm", "wrist", "forepaw"]
@@ -109,7 +109,7 @@ def drop_head(m):
     for c in m.cubes:
         part = c.name.split(":")[-1]
         if (c.bone == "head" and part.startswith(snout)) or c.bone in ("jaw", "tongue"):
-            c.pivot, c.rot = (0.0, 14.0, -13.5), (-9, 0, 0)
+            c.pivot, c.rot = (0.0, 14.0, -13.5), (-5, 0, 0)
     names = m.subtree("head")
     for n in names:
         b = m.bones[n]
@@ -124,27 +124,30 @@ def drop_head(m):
 
 def torso(m):
     B = m.box
-    # ---- peito: fundo e estreito, a quilha desce até quase o cotovelo
-    B("chest", "chest:ribcage", (-3.0, 9.5, -6.5), (3.0, 15.0, -2.0), "coat")
-    B("chest", "chest:keel", (-2.0, 8.0, -6.0), (2.0, 9.5, -2.5), "coat")
-    B("chest", "chest:brisket", (-1.5, 8.5, -7.5), (1.5, 12.5, -6.5), "coat")
-    B("chest", "chest:withers", (-2.0, 15.0, -6.0), (2.0, 16.0, -3.0), "coat")
-    B("chest", "chest:back_rib", (-2.5, 10.0, -2.0), (2.5, 14.25, 1.0), "coat")
-    B("chest", "chest:spine", (-1.0, 14.25, -3.0), (1.0, 14.75, -0.5), "coat")
-    # ---- cintura recolhida e anca
-    B("pelvis", "pelvis:loin", (-2.0, 10.75, 0.5), (2.0, 13.75, 4.0), "coat")
-    B("pelvis", "pelvis:belly", (-1.5, 10.25, 0.75), (1.5, 10.75, 3.25), "coat")
-    B("pelvis", "pelvis:rump", (-2.5, 10.25, 3.5), (2.5, 14.5, 7.5), "coat")
-    B("pelvis", "pelvis:croup", (-1.5, 14.5, 4.0), (1.5, 15.0, 7.0), "coat")
-    B("pelvis", "pelvis:seat", (-1.5, 11.0, 7.5), (1.5, 13.75, 8.5), "coat")
-    # tufos de pelo rasgado: barriga, lombo e culote
+    # ---- peito: largo e fundo, a quilha desce até o cotovelo; ombros de lobo, não de galgo
+    B("chest", "chest:ribcage", (-3.75, 9.25, -7.0), (3.75, 15.25, -2.0), "coat")
+    B("chest", "chest:keel", (-2.75, 8.0, -6.75), (2.75, 9.25, -2.25), "coat")
+    B("chest", "chest:brisket", (-2.25, 8.5, -8.0), (2.25, 13.0, -7.0), "coat")
+    B("chest", "chest:prow", (-1.5, 9.0, -8.5), (1.5, 12.0, -8.0), "coat")
+    B("chest", "chest:withers", (-2.75, 15.25, -6.5), (2.75, 16.25, -2.75), "coat")
+    B("chest", "chest:back_rib", (-3.25, 9.5, -2.0), (3.25, 14.75, 1.25), "coat")
+    B("chest", "chest:spine", (-1.5, 14.75, -2.75), (1.5, 15.25, 0.5), "coat")
+    # ---- lombo cheio (cintura recolhida, sem vespa) e anca um pouco abaixo da cernelha
+    B("pelvis", "pelvis:loin", (-2.75, 10.5, 0.5), (2.75, 14.25, 4.0), "coat")
+    B("pelvis", "pelvis:belly", (-2.0, 10.0, 0.75), (2.0, 10.5, 3.5), "coat")
+    B("pelvis", "pelvis:rump", (-3.0, 10.0, 3.5), (3.0, 14.5, 7.5), "coat")
+    B("pelvis", "pelvis:croup", (-2.0, 14.5, 3.75), (2.0, 15.0, 7.0), "coat")
+    B("pelvis", "pelvis:seat", (-2.0, 10.75, 7.5), (2.0, 13.75, 8.5), "coat")
+    # pelo: franja da barriga, pelo do flanco, culote cheio
     for s, sg in SIDE.items():
-        x = 2.9 * sg
-        m.card("chest", f"chest:fringe_{s}", (x, 7.5, -5.5), (x, 10.0, -1.0), "fur_hang")
-        x = 2.4 * sg
-        m.card("pelvis", f"pelvis:culotte_{s}", (x, 9.0, 6.0), (x, 12.5, 9.5), "fur_back")
-    m.card("pelvis", "pelvis:ridge", (0, 13.25, 1.5), (0, 15.75, 6.5), "fur_crest")
-    m.card("chest", "chest:belly_tuft", (0, 6.75, -6.5), (0, 8.25, -1.5), "fur_hang")
+        x = 3.6 * sg
+        m.card("chest", f"chest:fringe_{s}", (x, 7.25, -6.5), (x, 10.0, -0.5), "fur_hang")
+        x = 3.0 * sg
+        m.card("pelvis", f"pelvis:culotte_{s}", (x, 8.5, 5.5), (x, 13.0, 9.75), "fur_back")
+        x = 3.1 * sg
+        m.card("pelvis", f"pelvis:hip_fur_{s}", (x, 11.0, 1.0), (x, 14.5, 5.5), "fur_back")
+    m.card("pelvis", "pelvis:ridge", (0, 13.75, 1.0), (0, 15.75, 6.5), "fur_crest")
+    m.card("chest", "chest:belly_tuft", (0, 7.0, -5.5), (0, 8.25, -1.0), "fur_hang")
 
 
 def legs(m):
@@ -153,164 +156,177 @@ def legs(m):
         names = [f"{n}_{s}" for n in FRONT_BONES]
         rows = limb(m, names, "chest", FRONT_X * sg, FRONT)
         (arm, pa, la), (fore, pf, lf), (wr, pw, lw), (paw, pp, _) = rows
-        # escápula e músculo do ombro (por fora do peito)
-        seg(m, arm, "scapula", pa, *mx(-0.25, 1.25, sg), -0.5, 2.0, -1.25, 1.25, "coat")
-        seg(m, arm, "scap_top", pa, *mx(-0.5, 0.5, sg), 2.0, 2.5, -0.5, 1.0, "coat")
-        seg(m, arm, "upper", pa, -1.0, 1.0, -half(la) + 0.5, 0.0, -1.25, 1.25, "coat_leg")
-        seg(m, arm, "triceps", pa, -0.75, 0.75, -half(la) + 1.0, -0.5, 0.75, 1.75, "coat_leg")
-        seg(m, fore, "elbow", pf, -0.75, 0.75, -0.5, 0.75, 0.25, 1.75, "coat_leg")
-        seg(m, fore, "radius", pf, -0.75, 0.75, -half(lf), 0.25, -0.75, 0.75, "shank")
-        m.card(fore, f"{fore}:feather", (pf[0], pf[1] - 4.0, pf[2] + 0.5), (pf[0], pf[1] + 0.5, pf[2] + 2.25),
+        # escápula e ombro musculoso (por fora do peito)
+        seg(m, arm, "scapula", pa, *mx(0.0, 1.75, sg), -1.0, 2.25, -1.75, 1.5, "coat")
+        seg(m, arm, "scap_top", pa, *mx(-0.25, 1.0, sg), 2.25, 3.0, -0.75, 1.25, "coat")
+        seg(m, arm, "upper", pa, -1.25, 1.25, -half(la) + 0.5, 0.0, -1.5, 1.5, "coat_leg")
+        seg(m, arm, "triceps", pa, -1.0, 1.0, -half(la) + 1.0, -0.5, 1.0, 2.25, "coat_leg")
+        seg(m, fore, "elbow", pf, -1.0, 1.0, -0.75, 1.0, 0.25, 2.0, "coat_leg")
+        seg(m, fore, "radius", pf, -1.0, 1.0, -half(lf), 0.25, -1.0, 1.0, "shank")
+        seg(m, fore, "flexor", pf, -0.75, 0.75, -half(lf) + 1.25, -0.25, 0.75, 1.5, "shank")
+        m.card(fore, f"{fore}:feather", (pf[0], pf[1] - 4.25, pf[2] + 0.75), (pf[0], pf[1] + 0.75, pf[2] + 2.75),
                "fur_back")
-        seg(m, wr, "carpus", pw, -1.0, 1.0, -0.75, 0.5, -0.75, 0.75, "shank")
-        seg(m, wr, "pastern", pw, -0.5, 0.5, -half(lw) - 0.25, -0.5, -0.75, 0.5, "shank")
-        seg(m, wr, "dewclaw", pw, *mx(-1.25, -0.75, sg), -1.0, -0.5, 0.25, 0.75, "claw")
+        seg(m, wr, "carpus", pw, -1.25, 1.25, -0.75, 0.5, -1.0, 1.0, "shank")
+        seg(m, wr, "pastern", pw, -0.75, 0.75, -half(lw) - 0.25, -0.5, -1.0, 0.75, "shank")
+        seg(m, wr, "dewclaw", pw, *mx(-1.5, -1.0, sg), -1.0, -0.5, 0.25, 0.75, "claw")
         paw_geo(m, paw, pp, wide=True)
         # ------------------------------------------------ traseira
         names = [f"{n}_{s}" for n in HIND_BONES]
         rows = limb(m, names, "pelvis", HIND_X * sg, HIND)
         (th, pt, lt), (sh, ps, ls), (hk, ph, lh), (paw, pp, _) = rows
-        seg(m, th, "haunch", pt, *mx(-1.0, 0.75, sg), -3.0, 0.5, -1.5, 1.5, "coat")
-        seg(m, th, "ham", pt, *mx(-1.0, 0.5, sg), -half(lt) + 0.5, -2.0, -1.25, 1.75, "coat_leg")
-        seg(m, th, "knee", pt, -0.75, 0.75, -half(lt) - 0.25, -half(lt) + 1.5, -1.25, 0.75, "coat_leg")
-        seg(m, sh, "tibia", ps, -0.75, 0.75, -half(ls), 0.5, -0.75, 0.75, "shank")
-        seg(m, sh, "gastroc", ps, -0.5, 0.5, -half(ls) + 1.5, 0.0, 0.5, 1.5, "coat_leg")
-        seg(m, hk, "heel", ph, -0.75, 0.75, -0.5, 1.0, 0.0, 1.5, "shank")          # calcâneo saltado
-        seg(m, hk, "metatarsus", ph, -0.5, 0.5, -half(lh) - 0.25, 0.25, -0.75, 0.5, "shank")
+        seg(m, th, "haunch", pt, *mx(-1.25, 1.0, sg), -3.5, 0.75, -2.0, 2.0, "coat")
+        seg(m, th, "ham", pt, *mx(-1.25, 0.75, sg), -half(lt) + 0.5, -2.0, -1.5, 2.25, "coat_leg")
+        seg(m, th, "knee", pt, -1.0, 1.0, -half(lt) - 0.25, -half(lt) + 1.5, -1.5, 0.75, "coat_leg")
+        seg(m, sh, "tibia", ps, -1.0, 1.0, -half(ls), 0.5, -1.0, 1.0, "shank")
+        seg(m, sh, "gastroc", ps, -0.75, 0.75, -half(ls) + 1.5, 0.25, 0.5, 2.0, "coat_leg")
+        m.card(sh, f"{sh}:feather", (ps[0], ps[1] - 3.75, ps[2] + 1.0), (ps[0], ps[1] + 0.5, ps[2] + 2.75),
+               "fur_back")
+        seg(m, hk, "heel", ph, -1.0, 1.0, -0.5, 1.0, 0.0, 1.75, "shank")          # calcâneo saltado
+        seg(m, hk, "metatarsus", ph, -0.75, 0.75, -half(lh) - 0.25, 0.25, -1.0, 0.75, "shank")
         paw_geo(m, paw, pp, wide=False)
 
 
 def paw_geo(m, bone, p, wide):
-    """Pata: almofada, três dedos separados e uma garra em cada. O pivô fica a 1,25 px do chão."""
-    w = 1.25 if wide else 1.0
+    """Pata grande de lobo: almofada, quatro dedos (os do meio à frente) e uma garra em cada. O pivô fica a 1,25
+    px do chão."""
+    w = 1.5 if wide else 1.25
     ground = -FRONT[-1][0]            # a junta da pata fica a 1,25 px do chão no mundo (o pivô do layout é outro)
     y = lambda h: ground + h          # altura h do chão, relativa ao pivô
-    seg(m, bone, "ankle", p, -0.75, 0.75, y(0.75), y(1.75), -0.75, 0.75, "shank")
-    seg(m, bone, "pad", p, -w, w, y(0.0), y(1.0), -1.25, 0.75, "paw", tags=("foot",))
-    xs = [(-w, -w + 0.5), (-0.25, 0.25), (w - 0.5, w)]
+    seg(m, bone, "ankle", p, -1.0, 1.0, y(0.75), y(2.0), -1.0, 0.75, "shank")
+    seg(m, bone, "pad", p, -w, w, y(0.0), y(1.25), -1.5, 1.0, "paw", tags=("foot",))
+    xs = [(-w, -w + 0.5), (-0.75, -0.25), (0.25, 0.75), (w - 0.5, w)]
     for i, (x0, x1) in enumerate(xs):
-        fwd = 0.25 if i == 1 else 0.0
-        seg(m, bone, f"toe{i}", p, x0, x1, y(0.0), y(1.0), -2.25 - fwd, -1.25, "paw")
-        seg(m, bone, f"claw{i}", p, x0, x1, y(0.0), y(0.5), -2.75 - fwd, -2.25 - fwd, "claw")
+        fwd = 0.5 if i in (1, 2) else 0.0
+        seg(m, bone, f"toe{i}", p, x0, x1, y(0.0), y(1.0), -2.5 - fwd, -1.5, "paw")
+        seg(m, bone, f"claw{i}", p, x0, x1, y(0.0), y(0.5), -3.0 - fwd, -2.5 - fwd, "claw")
 
 
 def neck_head(m):
     B = m.box
-    # ---- pescoço: sai alto dos ombros e desce um pouco até a cabeça
-    m.bone("neck_1", "chest", (0, 13.0, -5.5))
-    m.bone("neck_2", "neck_1", (0, 12.25, -8.5))
-    B("neck_1", "neck_1:core", (-2.25, 10.75, -9.0), (2.25, 14.75, -5.0), "coat", pivot=(0, 13, -5.5), rot=(-18, 0, 0))
-    B("neck_1", "neck_1:throat", (-1.5, 9.25, -8.5), (1.5, 10.75, -6.0), "ruff", pivot=(0, 11, -6), rot=(-24, 0, 0))
-    B("neck_2", "neck_2:core", (-1.75, 10.0, -11.25), (1.75, 13.75, -8.25), "coat", pivot=(0, 12.25, -8.5), rot=(-8, 0, 0))
-    B("neck_2", "neck_2:throat", (-1.25, 9.25, -10.75), (1.25, 10.25, -8.75), "ruff")
+    # ---- pescoço: curto e grosso, quase todo enterrado na juba
+    m.bone("neck_1", "chest", (0, 13.25, -6.0))
+    m.bone("neck_2", "neck_1", (0, 12.75, -8.25))
+    B("neck_1", "neck_1:core", (-2.75, 10.5, -9.0), (2.75, 15.0, -5.5), "coat", pivot=(0, 13.25, -6), rot=(-14, 0, 0))
+    B("neck_1", "neck_1:throat", (-2.0, 9.25, -9.0), (2.0, 10.75, -6.25), "ruff", pivot=(0, 11, -6.5), rot=(-20, 0, 0))
+    B("neck_2", "neck_2:core", (-2.25, 10.5, -10.25), (2.25, 14.75, -8.0), "coat", pivot=(0, 12.75, -8.25), rot=(-6, 0, 0))
+    B("neck_2", "neck_2:throat", (-1.75, 9.75, -10.5), (1.75, 10.75, -8.5), "ruff")
 
-    # ---- cabeça
-    m.bone("head", "neck_2", (0, 13.75, -10.75))
-    B("head", "head:cranium", (-2.5, 12.5, -12.0), (2.5, 15.5, -10.5), "head")
-    B("head", "head:face", (-2.75, 12.5, -13.5), (2.75, 15.75, -12.0), "head")
-    B("head", "head:cap", (-2.0, 15.5, -12.75), (2.0, 15.75, -10.75), "head")
-    B("head", "head:crown", (-1.5, 15.75, -13.0), (1.5, 16.25, -10.75), "head")
-    B("head", "head:forehead", (-0.75, 15.5, -13.75), (0.75, 16.0, -13.0), "head")
-    B("head", "head:occiput", (-1.5, 13.0, -10.5), (1.5, 15.25, -9.75), "head")
+    # ---- cabeça: crânio largo e cheio, testa plana
+    m.bone("head", "neck_2", (0, 14.0, -10.0))
+    B("head", "head:cranium", (-3.0, 12.25, -12.5), (3.0, 15.75, -9.5), "head")
+    B("head", "head:face", (-3.0, 12.0, -13.5), (3.0, 15.75, -12.5), "head")
+    B("head", "head:cap", (-2.5, 15.75, -13.0), (2.5, 16.25, -9.75), "head")
+    B("head", "head:crown", (-1.5, 16.25, -12.5), (1.5, 16.5, -10.0), "head")
+    B("head", "head:forehead", (-1.75, 15.0, -14.0), (1.75, 16.0, -13.5), "head")
+    B("head", "head:occiput", (-2.0, 12.5, -9.5), (2.0, 15.5, -8.75), "head")
     for s, sg in SIDE.items():
-        # sobrancelha leve, quase reta: sem o V de bicho bravo
+        # arcada baixa e da cor do pelo: dá fundo ao olho sem cara de bravo
+        x0, x1 = mx(1.0, 3.0, sg)
+        B("head", f"head:brow_{s}", (x0, 15.5, -13.75), (x1, 16.0, -13.0), "brow",
+          pivot=(sg * 2.0, 15.75, -13.5), rot=(0, 0, sg * 8))
+        # olho: carta rente à face, oblíquo (o canto de fora mais alto)
         x0, x1 = mx(0.75, 2.75, sg)
-        B("head", f"head:brow_{s}", (x0, 15.75, -13.75), (x1, 16.25, -12.75), "brow",
-          pivot=(sg * 1.75, 16.0, -13.5), rot=(0, 0, sg * -7))
-        # olho: carta rente à face
-        x0, x1 = mx(0.75, 2.75, sg)
-        m.card("head", f"head:eye_{s}", (x0, 14.25, -13.56), (x1, 15.75, -13.56), "eye")
-        # maçã do rosto que abre para fora, com tufo
-        x0, x1 = mx(2.0, 3.0, sg)
-        B("head", f"head:cheek_{s}", (x0, 12.75, -13.0), (x1, 14.5, -11.0), "cheek")
-        x0, x1 = mx(2.75, 3.25, sg)
-        B("head", f"head:jowl_{s}", (x0, 12.25, -12.25), (x1, 13.75, -10.75), "cheek")
-        x = 3.1 * sg
-        m.card("head", f"head:cheek_tuft_{s}", (x, 11.25, -12.25), (x, 13.75, -9.5), "fur_cheek",
-               pivot=(x, 13.0, -12.5), rot=(0, sg * 24, 0))
-    # ---- focinho: ponte em cunha, flancos claros, nariz preto
-    B("head", "head:stop", (-0.75, 13.75, -14.5), (0.75, 14.75, -13.5), "muzzle")
-    B("head", "head:bridge", (-0.75, 13.5, -17.0), (0.75, 14.25, -14.5), "muzzle")
-    B("head", "head:muzzle", (-1.25, 12.75, -16.0), (1.25, 13.75, -13.5), "muzzle")
-    B("head", "head:muzzle_tip", (-1.25, 12.75, -17.75), (1.25, 13.75, -16.0), "muzzle")
-    B("head", "head:nose", (-0.75, 13.5, -18.25), (0.75, 14.25, -17.5), "nose")
-    B("head", "head:nose_under", (-0.25, 13.0, -18.0), (0.25, 13.5, -17.75), "nose")
-    B("head", "head:palate", (-1.0, 12.5, -17.25), (1.0, 12.75, -13.5), "mouth")
-    for s, sg in SIDE.items():
-        x0, x1 = mx(0.2, 0.7, sg)
-        B("head", f"head:fang_{s}", (x0, 11.9, -16.9), (x1, 12.65, -16.4), "tooth")
-        x0, x1 = mx(0.6, 1.1, sg)
-        B("head", f"head:tooth_a_{s}", (x0, 12.0, -15.9), (x1, 12.5, -15.4), "tooth")
-        B("head", f"head:tooth_b_{s}", (x0, 12.0, -14.75), (x1, 12.5, -14.25), "tooth")
-        x0, x1 = mx(1.1, 1.6, sg)
-        B("head", f"head:lip_{s}", (x0, 12.5, -14.75), (x1, 13.25, -13.5), "lip")
-
-    # ---- mandíbula e língua
-    m.bone("jaw", "head", (0, 12.5, -12.25))
-    B("jaw", "jaw:back", (-1.75, 11.5, -13.75), (1.75, 12.5, -12.0), "jaw")
-    B("jaw", "jaw:mid", (-1.25, 11.5, -16.0), (1.25, 12.5, -13.75), "jaw")
-    B("jaw", "jaw:chin", (-0.75, 11.75, -17.0), (0.75, 12.5, -16.0), "jaw")
+        m.card("head", f"head:eye_{s}", (x0, 14.25, -13.56), (x1, 15.75, -13.56), "eye",
+               pivot=(sg * 1.75, 15.0, -13.56), rot=(0, 0, sg * 6))
+        # maçã larga e bochecha de pelo que abre para fora: o rosto em losango
+        x0, x1 = mx(2.75, 3.75, sg)
+        B("head", f"head:cheek_{s}", (x0, 12.0, -13.0), (x1, 14.5, -10.5), "cheek")
+        x0, x1 = mx(3.5, 4.0, sg)
+        B("head", f"head:jowl_{s}", (x0, 11.75, -12.25), (x1, 13.75, -10.25), "cheek")
+        for i, (x, y0, y1, z0, z1, yaw, roll) in enumerate((
+                (3.8, 10.25, 13.5, -12.5, -9.5, 18, -14),
+                (3.4, 9.5, 12.25, -12.0, -9.25, 12, -20))):
+            sfx = "" if i == 0 else f"_{i}"
+            m.card("head", f"head:cheek_tuft_{s}{sfx}", (sg * x, y0, z0), (sg * x, y1, z1), "fur_cheek",
+                   pivot=(sg * x, y1, z0), rot=(0, sg * yaw, sg * roll))
+    # ---- focinho: largo e alto, do tamanho do crânio, ponta quase reta e trufa quadrada
+    B("head", "head:stop", (-1.25, 14.0, -14.75), (1.25, 15.25, -13.5), "muzzle")
+    B("head", "head:bridge", (-1.25, 13.75, -17.0), (1.25, 14.5, -14.5), "muzzle")
+    B("head", "head:muzzle", (-1.75, 12.5, -16.5), (1.75, 13.75, -13.5), "muzzle")
+    B("head", "head:muzzle_tip", (-1.5, 12.5, -17.5), (1.5, 13.75, -16.5), "muzzle")
+    B("head", "head:nose", (-1.0, 13.25, -18.0), (1.0, 14.5, -17.25), "nose")
+    B("head", "head:nose_under", (-0.5, 12.75, -17.75), (0.5, 13.25, -17.5), "nose")
+    B("head", "head:palate", (-1.25, 12.25, -16.75), (1.25, 12.5, -13.5), "mouth")
     for s, sg in SIDE.items():
         x0, x1 = mx(0.5, 1.0, sg)
-        B("jaw", f"jaw:fang_{s}", (x0, 12.0, -16.75), (x1, 12.75, -16.25), "tooth")
-    m.bone("tongue", "jaw", (0, 12.25, -12.75))
-    B("tongue", "tongue:base", (-0.75, 11.75, -15.0), (0.75, 12.25, -12.75), "tongue")
-    B("tongue", "tongue:tip", (-0.5, 12.0, -15.75), (0.5, 12.25, -15.0), "tongue")
+        B("head", f"head:fang_{s}", (x0, 11.75, -16.75), (x1, 12.5, -16.25), "tooth")
+        x0, x1 = mx(0.75, 1.25, sg)
+        B("head", f"head:tooth_a_{s}", (x0, 12.0, -15.75), (x1, 12.5, -15.25), "tooth")
+        B("head", f"head:tooth_b_{s}", (x0, 12.0, -14.75), (x1, 12.5, -14.25), "tooth")
+        # beiço que cai pelos lados do focinho
+        x0, x1 = mx(1.5, 2.0, sg)
+        B("head", f"head:lip_{s}", (x0, 12.0, -16.25), (x1, 13.25, -13.5), "lip")
 
-    # ---- orelhas: triângulos cheios, altos, contorno escuro e miolo claro virado para a frente
+    # ---- mandíbula e língua
+    m.bone("jaw", "head", (0, 12.25, -12.25))
+    B("jaw", "jaw:back", (-2.0, 11.25, -13.75), (2.0, 12.25, -12.0), "jaw")
+    B("jaw", "jaw:mid", (-1.5, 11.25, -16.0), (1.5, 12.25, -13.75), "jaw")
+    B("jaw", "jaw:chin", (-1.0, 11.5, -17.0), (1.0, 12.25, -16.0), "jaw")
     for s, sg in SIDE.items():
-        e = m.bone(f"ear_{s}", "head", (sg * 2.25, 15.5, -11.75), (4, sg * -10, sg * -18))
-        cx = sg * 2.25
+        x0, x1 = mx(0.5, 1.0, sg)
+        B("jaw", f"jaw:fang_{s}", (x0, 11.75, -16.5), (x1, 12.5, -16.0), "tooth")
+    m.bone("tongue", "jaw", (0, 12.0, -12.75))
+    B("tongue", "tongue:base", (-1.0, 11.5, -15.0), (1.0, 12.0, -12.75), "tongue")
+    B("tongue", "tongue:tip", (-0.75, 11.75, -15.75), (0.75, 12.0, -15.0), "tongue")
+
+    # ---- orelhas: base larga, altura de metade da cabeça, ponta arredondada, abertas para fora
+    for s, sg in SIDE.items():
+        e = m.bone(f"ear_{s}", "head", (sg * 2.5, 15.75, -11.25), (6, sg * -12, sg * -24))
+        cx = sg * 2.5
 
         def ear(part, x0, x1, y0, y1, z0, z1, mat):
             a, b = mx(x0, x1, sg)
-            B(e, f"{e}:{part}", (cx + a, 15.25 + y0, -11.75 + z0), (cx + b, 15.25 + y1, -11.75 + z1), mat)
+            B(e, f"{e}:{part}", (cx + a, 15.5 + y0, -11.25 + z0), (cx + b, 15.5 + y1, -11.25 + z1), mat)
 
-        ear("a", -1.5, 1.5, 0.0, 2.0, 0.0, 0.75, "ear_back")
-        ear("heel", -1.0, 1.0, 0.0, 1.25, 0.75, 1.75, "ear_back")
-        ear("heel_up", -0.5, 1.0, 1.25, 2.5, 0.5, 1.25, "ear_back")
-        ear("b", -1.0, 1.5, 2.0, 3.25, 0.0, 0.5, "ear_back")
-        ear("c", -0.5, 1.25, 3.25, 4.25, 0.0, 0.5, "ear_back")
-        ear("d", 0.0, 1.0, 4.25, 5.25, 0.0, 0.5, "ear_tip")
-        ear("inner_a", -1.0, 1.0, 0.0, 2.0, -0.25, 0.0, "ear_in")
-        ear("inner_b", -0.5, 1.0, 2.0, 3.25, -0.25, 0.0, "ear_in")
-        ear("inner_c", 0.0, 0.75, 3.25, 4.25, -0.25, 0.0, "ear_in")
-        ear("rim_in", -1.5, -1.0, 0.0, 2.0, -0.5, 0.0, "ear_rim")
-        ear("rim_in_up", -1.0, -0.5, 2.0, 3.25, -0.5, 0.0, "ear_tip")
-        ear("rim_in_top", -0.5, 0.0, 3.25, 4.25, -0.5, 0.0, "ear_tip")
-        ear("rim_out", 1.0, 1.5, 0.0, 3.25, -0.5, 0.0, "ear_rim")
+        ear("a", -1.5, 1.5, 0.0, 1.5, 0.0, 0.75, "ear_back")
+        ear("heel", -1.25, 1.25, 0.0, 1.0, 0.75, 1.5, "ear_back")
+        ear("heel_up", -0.75, 1.0, 1.0, 2.0, 0.5, 1.0, "ear_back")
+        ear("b", -1.25, 1.25, 1.5, 2.5, 0.0, 0.5, "ear_back")
+        ear("c", -0.75, 1.0, 2.5, 3.25, 0.0, 0.5, "ear_back")
+        ear("d", -0.25, 0.75, 3.25, 3.75, 0.0, 0.5, "ear_tip")
+        ear("inner_a", -1.0, 1.0, 0.0, 1.5, -0.25, 0.0, "ear_in")
+        ear("inner_b", -0.75, 0.75, 1.5, 2.5, -0.25, 0.0, "ear_in")
+        ear("inner_c", -0.25, 0.5, 2.5, 3.0, -0.25, 0.0, "ear_in")
+        ear("rim_in", -1.5, -1.0, 0.0, 1.5, -0.5, 0.0, "ear_rim")
+        ear("rim_in_up", -1.25, -0.75, 1.5, 2.5, -0.5, 0.0, "ear_tip")
+        ear("rim_in_top", -0.75, -0.25, 2.5, 3.25, -0.5, 0.0, "ear_tip")
+        ear("rim_out", 1.0, 1.5, 0.0, 2.5, -0.5, 0.0, "ear_rim")
+        m.card(e, f"{e}:tuft", (cx, 15.25, -11.75), (cx, 17.25, -11.25), "fur_cheek")
 
 
 def mane(m):
-    """O colar: um bloco de pelo por cima dos ombros e cartas em camadas, que eriçam no aviso."""
+    """A juba é o volume do lobo: um bloco de pelo no cangote e cartas em camadas dos cantos do rosto até o meio das
+    costas, mais fartas no peito. Eriça no aviso."""
     B = m.box
-    m.bone("mane_top", "neck_1", (0, 15.0, -6.5))
-    B("mane_top", "mane_top:hump", (-2.25, 14.0, -7.25), (2.25, 15.5, -4.0), "mane")
-    B("mane_top", "mane_top:hump_b", (-1.5, 15.0, -4.0), (1.5, 15.75, -2.0), "mane")
-    m.card("mane_top", "mane_top:crest", (0, 13.75, -7.25), (0, 17.0, -2.0), "fur_crest")
+    m.bone("mane_top", "neck_1", (0, 15.25, -6.5))
+    B("mane_top", "mane_top:hump", (-2.75, 14.25, -8.25), (2.75, 16.0, -4.0), "mane")
+    B("mane_top", "mane_top:hump_b", (-2.0, 15.25, -4.25), (2.0, 16.25, -1.5), "mane")
+    m.card("mane_top", "mane_top:crest", (0, 14.0, -8.5), (0, 17.25, -1.0), "fur_crest")
     for s, sg in SIDE.items():
-        m.card("mane_top", f"mane_top:crest_{s}", (sg * 1.5, 14.0, -7.0), (sg * 1.5, 16.0, -2.5), "fur_crest",
-               pivot=(sg * 1.5, 15.0, -6.0), rot=(0, 0, sg * -22))
+        m.card("mane_top", f"mane_top:crest_{s}", (sg * 2.0, 14.25, -8.0), (sg * 2.0, 16.75, -1.5), "fur_crest",
+               pivot=(sg * 2.0, 15.5, -7.0), rot=(0, 0, sg * -26))
     for s, sg in SIDE.items():
-        b = m.bone(f"mane_{s}", "neck_1", (sg * 2.25, 14.5, -6.5))
-        x0, x1 = mx(2.0, 3.25, sg)
-        B(b, f"{b}:pad", (x0, 11.25, -7.5), (x1, 14.25, -4.5), "mane")
-        x0, x1 = mx(1.75, 2.75, sg)
-        B(b, f"{b}:pad_low", (x0, 9.75, -8.0), (x1, 11.5, -5.75), "ruff")
+        b = m.bone(f"mane_{s}", "neck_1", (sg * 2.75, 14.5, -6.5))
+        x0, x1 = mx(2.5, 4.0, sg)
+        B(b, f"{b}:pad", (x0, 10.75, -8.75), (x1, 14.5, -4.5), "mane")
+        x0, x1 = mx(2.25, 3.5, sg)
+        B(b, f"{b}:pad_low", (x0, 9.25, -9.25), (x1, 11.25, -6.0), "ruff")
         for i, (x, z0, z1, y0, y1, yaw, roll) in enumerate((
-                (2.9, -8.5, -3.5, 9.25, 14.75, 18, 6),
-                (3.4, -7.0, -2.25, 10.25, 15.75, 22, 8),
-                (2.4, -9.25, -6.0, 8.75, 12.25, 12, 0))):
+                (4.1, -8.75, -3.5, 9.0, 14.5, 8, 4),
+                (4.3, -7.0, -2.0, 10.0, 15.0, 10, 6),
+                (3.6, -9.5, -6.0, 8.25, 12.25, 6, 0),
+                (3.9, -9.75, -7.0, 9.5, 13.75, 10, 3))):
             m.card(b, f"{b}:ruff{i}", (sg * x, y0, z0), (sg * x, y1, z1), "fur_ruff",
                    pivot=(sg * x, y1, z0), rot=(0, sg * yaw, sg * roll))
-    # peitilho: cartas de frente, abaixo do pescoço
-    m.card("neck_1", "neck_1:bib", (-2.25, 6.75, -8.1), (2.25, 10.25, -8.1), "fur_bib")
-    m.card("chest", "chest:bib", (-1.75, 7.0, -7.6), (1.75, 10.0, -7.6), "fur_bib")
+    # peitilho farto: cartas de frente, abaixo do pescoço e no peito
+    m.card("neck_1", "neck_1:bib", (-2.75, 6.5, -9.1), (2.75, 10.5, -9.1), "fur_bib")
+    m.card("neck_2", "neck_2:bib", (-2.25, 8.0, -10.6), (2.25, 11.0, -10.6), "fur_bib")
+    m.card("chest", "chest:bib", (-2.25, 6.75, -8.6), (2.25, 10.5, -8.6), "fur_bib")
 
 
 def tail(m):
-    """Cauda cheia e caída, três segmentos; mais grossa no meio, ponta escura."""
-    parts = [((13.5, 7.75), (11.25, 11.25)), ((11.25, 11.25), (8.0, 13.25)), ((8.0, 13.25), (5.25, 14.0))]
+    """Cauda de escova: grossa, pendendo quase reta até o jarrete, ponta preta."""
+    parts = [((13.75, 7.75), (11.0, 10.0)), ((11.0, 10.0), (7.5, 11.0)), ((7.5, 11.0), (4.75, 11.25))]
     par, total = "pelvis", 0.0
     piv = np.array([0.0, parts[0][0][0], parts[0][0][1]])
     for i, (a, b) in enumerate(parts, 1):
@@ -318,17 +334,18 @@ def tail(m):
         ang, length = pitch(a, b), math.dist(a, b)
         m.bone(name, par, tuple(np.round(piv, 4)), (round(ang - total, 3), 0, 0))
         L = half(length)
-        w = [0.75, 1.25, 0.75][i - 1]
+        w = [1.0, 1.5, 1.0][i - 1]
         seg(m, name, "core", piv, -w, w, -L, 0.25, -w, w, "tail")
         x, y, z = piv
         if i == 2:
-            seg(m, name, "puff", piv, -1.0, 1.0, -L + 1.0, -0.5, -1.75, 1.75, "tail")
+            seg(m, name, "puff", piv, -1.75, 1.75, -L + 0.75, -0.5, -2.0, 2.0, "tail")
         if i == 3:
-            seg(m, name, "tip", piv, -0.5, 0.5, -L - 1.5, -L, -0.5, 0.5, "tail")
-        wide = [2.0, 3.0, 2.25][i - 1]
+            seg(m, name, "puff", piv, -1.25, 1.25, -L + 0.5, -0.25, -1.5, 1.5, "tail")
+            seg(m, name, "tip", piv, -0.75, 0.75, -L - 1.5, -L, -0.75, 0.75, "tail")
+        wide = [2.5, 3.5, 3.0][i - 1]
         lo = y - L - (2.5 if i == 3 else 0.5)
         m.card(name, f"{name}:fur_side", (0, lo, z - wide), (0, y + 0.5, z + wide), "fur_tail")
-        m.card(name, f"{name}:fur_flat", (-wide * 0.75, lo, z), (wide * 0.75, y + 0.5, z), "fur_tail")
+        m.card(name, f"{name}:fur_flat", (-wide * 0.8, lo, z), (wide * 0.8, y + 0.5, z), "fur_tail")
         par, total = name, ang
         piv = piv - np.array([0.0, length, 0.0])
 
@@ -468,8 +485,8 @@ def paint(m):
         # o colar: escuro no alto, prata no meio, claro embaixo
         v = coat_value(c, 0.54, 2, 3.5, 43, 1.25)
         col = rc(c, "lobo_cinza", v)
-        top = smoothstep(14.0, 15.2, c["wy"] + wob(c, 0.7, 44, 1.0))
-        col = mix(col, rc(c, "lobo_escuro", v + 0.02), top)
+        top = smoothstep(14.6, 16.0, c["wy"] + wob(c, 0.7, 44, 1.0))
+        col = mix(col, rc(c, "lobo_escuro", v + 0.06), 0.7 * top)
         low = 1 - smoothstep(11.0, 12.6, c["wy"] + wob(c, 0.7, 45, 1.0))
         col = mix(col, rc(c, "lobo_claro", v), low)
         return out(col, c)
@@ -496,14 +513,14 @@ def paint(m):
     def _(c):
         v, col = face_base(c)
         top = smoothstep(14.8, 16.2, c["wy"] + wob(c, 0.8, 52, 0.7))
-        col = mix(col, rc(c, "lobo_escuro", v + 0.02), 0.75 * top)
+        col = mix(col, rc(c, "lobo_escuro", v + 0.02), 0.45 * top)
         col = mask_face(c, col, v)
         return out(col, c)
 
     @fm("brow")
     def _(c):
         v, col = face_base(c, 0.52, 55)
-        col = mix(col, rc(c, "lobo_escuro", v + 0.06), 0.55)
+        col = mix(col, rc(c, "lobo_escuro", v + 0.06), 0.25)
         light = (np.abs(np.abs(c["wx"]) - 1.5) < 0.4) & (c["face"] == "north")
         col = np.where(light[..., None], rc(c, "lobo_claro", v - 0.02), col)
         return out(col, c)
@@ -532,7 +549,7 @@ def paint(m):
         # pintas dos bigodes
         dots = (cell_rand(c["wx"], c["wy"], c["wz"], 0.5, 63) > 0.84) & (wy > 13.0) & (wy < 13.5) & (c["wz"] < -15.5)
         col = np.where(dots[..., None], rc(c, "lobo_escuro", 0.3), col)
-        lipline = ((c["fy"] * c["cube"].size[1]) < 0.5) & (c["face"] in ("east", "west", "north"))
+        lipline = ((c["fy"] * c["cube"].size[1]) < 0.5) & (c["face"] in ("east", "west")) & (c["cube"].name == "head:muzzle_tip")
         col = np.where(lipline[..., None], rc(c, "lobo_escuro", v - 0.12), col)
         return out(col, c)
 
@@ -570,7 +587,12 @@ def paint(m):
 
     @fm("lip")
     def _(c):
-        return out(rc(c, "lobo_cinza", coat_value(c, 0.40, 2, 1.0, 66, 0.6)), c)
+        # beiço claro como o focinho; só a borda de baixo escura (a linha da boca)
+        v = coat_value(c, 0.56, 2, 1.0, 66, 0.5)
+        col = rc(c, "lobo_claro", v + 0.04)
+        edge = (c["fy"] * c["cube"].size[1]) < 0.5
+        col = np.where(np.asarray(edge)[..., None], rc(c, "lobo_escuro", v - 0.14), col)
+        return out(col, c)
 
     @fm("mouth")
     def _(c):
@@ -595,8 +617,8 @@ def paint(m):
         if c["face"] == "up":
             col = rc(c, "boca", 0.34 + grain(c, 72, 0.04))
         else:
-            rim = (1 - c["fy"]) * c["cube"].size[1] < 0.5
-            col = np.where(rim[..., None], rc(c, "lobo_escuro", v - 0.06), col)
+            rim = ((1 - c["fy"]) * c["cube"].size[1] < 0.5) & (c["face"] in ("east", "west"))
+            col = np.where(np.asarray(rim)[..., None], rc(c, "lobo_escuro", v - 0.06), col)
         return out(col, c)
 
     @fm("ear_back")
@@ -820,7 +842,7 @@ def run(m):
     a.add("tongue", "rot", lambda t: (-4 * c1(t, 1.8), 0, 0))
     ears(a, lambda t: (34 + 5 * c1(t, 1.2), 0, 0))
     for i, b in enumerate(("tail_1", "tail_2", "tail_3")):
-        a.add(b, "rot", lambda t, i=i: ((-34, -13, -10)[i] + 7 * math.sin(TAU * t / L - 1.3 - 0.8 * i), 0, 0))
+        a.add(b, "rot", lambda t, i=i: ((-46, -16, -12)[i] + 7 * math.sin(TAU * t / L - 1.3 - 0.8 * i), 0, 0))
     a.add(["mane_r", "mane_l", "mane_top"], "rot", lambda t: (6 + 4 * c1(t, 2.8), 0, 0))
     legs = []
     for s, front, ph in (("r", False, 0.0), ("l", False, 0.10), ("r", True, 0.48), ("l", True, 0.58)):
@@ -869,8 +891,8 @@ def howl(m):
     a.add("jaw", "rot", lambda t: (-24 * voice(t) - 1.5 * voice(t) * math.sin(TAU * t * 7), 0, 0))
     a.add("chest", "scale", lambda t: (0.04 * voice(t), 0.03 * voice(t), 0))
     ears(a, lambda t: (38 * up(t), 0, 0))
-    a.add("tail_1", "rot", lambda t: (-13 * up(t), 0, 0))
-    a.add("tail_2", "rot", lambda t: (-6 * up(t), 0, 0))
+    a.add("tail_1", "rot", lambda t: (-24 * up(t), 0, 0))
+    a.add("tail_2", "rot", lambda t: (-8 * up(t), 0, 0))
     a.add("tail_3", "rot", lambda t: (-9 * up(t), 0, 0))
     plant_feet(a, lambda t, front, sg: (np.array([0.0, 0.15 * up(t) if front else 0.0, 0.0]), 0.0), reg=0.02)
 

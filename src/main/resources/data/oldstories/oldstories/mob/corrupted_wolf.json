@@ -297,15 +297,15 @@
     "gaits": [
       {
         "anim": "walk",
-        "stride": 1.365,
+        "stride": 1.361,
         "cycle": 0.74
       },
       {
         "anim": "run",
-        "stride": 2.538,
+        "stride": 2.537,
         "cycle": 0.58,
         "enter": 0.172,
-        "exit": 0.141
+        "exit": 0.14
       }
     ],
     "render_scale": 0.5

@@ -556,15 +556,13 @@ def paint(m):
         return tone(c, base, 0.08, 30)
 
     def spectral(c, base, rim_w=1.0, alpha=None):
-        """Miolo escuro com veios de névoa; a borda (1 px) clara e acesa: o contorno do espectro."""
+        """Miolo escuro com veios de névoa, clareando de leve para o alto (a luz fria vem de cima). SEM contorno
+        aceso: borda pintada em cada face vira aramado no jogo (o brilho acende cheio)."""
         q = px(c)
-        col = rc(c, "sombra", shade_v(c, base))
+        col = rc(c, "sombra", shade_v(c, base) + 0.10 * smoothstep(30, 60, q["wy"]))
         vein = cell_rand(q["wx"] * 0.5, q["wy"] * 0.25, q["wz"] * 0.5, 1.0, seed=34) > 0.82
         col = mix(col, rc(c, "sombra_funda", 0.15), 0.6 * vein)
-        rim = c["edge"] < 1 * rim_w
-        col = np.where(rim[..., None], rc(c, "sombra_borda", tone(c, 0.45, 0.10, 35)), col)
-        glow = rim if alpha is None else rim & (alpha > 0.5)
-        return Paint(rgb=to_rgb(lit(col, c)), alpha=alpha, glow=glow)
+        return Paint(rgb=to_rgb(lit(col, c)), alpha=alpha)
 
     @m.face_material("shade_plate")
     def _(c):
@@ -597,7 +595,7 @@ def paint(m):
         u = (q["wy"] - y0) / max(y1 - y0, 1e-6)
         fade = u if up else 1 - u
         col = mix(rc(c, "sombra", shade_v(c, base)), rc(c, "sombra_borda", 0.45), 0.7 * smoothstep(0.5, 1.0, fade))
-        return Paint(rgb=to_rgb(lit(col, c)), alpha=a, glow=(a > 0.5) & (fade > 0.75))
+        return Paint(rgb=to_rgb(lit(col, c)), alpha=a)
 
     @m.face_material("shade_tatter")
     def _(c):
@@ -639,8 +637,8 @@ def paint(m):
             cy = (c["cube"].frm[1] + c["cube"].to[1]) / 2
             diamond = np.abs(ax + np.abs(q["wy"] - cy) - 2.5) < 0.5
             line = frame | diamond
-            col = np.where(line[..., None], rc(c, "sombra_borda", 0.50), col)
-            return Paint(rgb=to_rgb(lit(col, c)), glow=line)
+            col = mix(col, rc(c, "sombra_borda", 0.30), 0.45 * line)
+            return Paint(rgb=to_rgb(lit(col, c)))
         return out(col, c)
 
     @m.face_material("shade_steel")

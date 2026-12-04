@@ -57,7 +57,12 @@ public final class SkillBarHud {
             if (skill == null) {
                 continue;
             }
-            graphics.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(skill.icon())), x + 2, y + 2);
+            // Esquecimento (golpe da sombra do Campeão Caído): o ícone some, fica só um "?"
+            if (mc.player.hasEffect(com.oldstories.registry.ModEffects.FORGETTING)) {
+                graphics.drawCenteredString(font, "?", x + SLOT_SIZE / 2, y + 6, 0xFFB070A0);
+            } else {
+                graphics.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(skill.icon())), x + 2, y + 2);
+            }
 
             // Desenha por cima do ícone (itens são desenhados mais "à frente" na tela).
             graphics.pose().pushPose();

@@ -173,6 +173,135 @@
     ],
     "subtitle": "subtitles.oldstories.fx.arcane_bolt_shot"
   },
+  "fx.champion_finale": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_finale_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_finale"
+  },
+  "fx.champion_heartbeat": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_heartbeat_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_heartbeat"
+  },
+  "fx.champion_iai_1": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_iai_1_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_iai_1"
+  },
+  "fx.champion_iai_2": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_iai_2_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_iai_2"
+  },
+  "fx.champion_iai_3": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_iai_3_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_iai_3"
+  },
+  "fx.champion_iai_4": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_iai_4_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_iai_4"
+  },
+  "fx.champion_iai_5": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_iai_5_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_iai_5"
+  },
+  "fx.champion_iai_6": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_iai_6_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_iai_6"
+  },
+  "fx.champion_music_1": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_1_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_music_1"
+  },
+  "fx.champion_music_2": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_2_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_music_2"
+  },
+  "fx.champion_music_3": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_3_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_music_3"
+  },
+  "fx.champion_whisper": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_whisper_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_whisper_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_whisper_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_whisper"
+  },
+  "fx.champion_whispers": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_whispers_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_whispers_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_whispers"
+  },
   "fx.iron_harvest": {
     "sounds": [
       {

@@ -1487,8 +1487,11 @@ CLANG = lambda p=1.0: snd("entity.player.attack.strong", 1.0, p, 0.06)
 SCRAPE = snd("block.grindstone.use", 1.4, 0.7, 0.05)
 SHEATH = snd("item.armor.equip_chain", 1.6, 1.5, 0.03)
 CUT_LINE = snd("item.trident.riptide_1", 1.4, 1.6, 0.05)
-WHISPER = snd("entity.warden.nearby_closer", 1.6, 1.4, 0.05)       # provisório: o sussurro invertido (síntese, bloco 3)
-NOTE = lambda p: snd("block.note_block.chime", 2.0, p, 0.0)         # provisório: a caixinha de música (síntese, bloco 3)
+# sons sintetizados (art/forge/mobs/fallen_champion_sounds.py): o sussurro invertido, a caixinha, o coração
+WHISPER = snd("oldstories:fx.champion_whisper", 1.6, 1.0, 0.05)
+WHISPERS = snd("oldstories:fx.champion_whispers", 2.0, 1.0, 0.0)
+HEART = snd("oldstories:fx.champion_heartbeat", 1.8, 1.0, 0.0)
+NOTE = lambda i: snd(f"oldstories:fx.champion_iai_{i}", 2.2, 1.0, 0.0)
 SPARK = [{"particle": {"type": "minecraft:crit"}, "count": 10, "offset": [0, 1.1, -0.9], "spread": [0.5, 0.4, 0.5],
           "speed": 0.3}]
 SWEEP_FX = [{"particle": {"type": "minecraft:sweep_attack"}, "count": 1, "offset": [0, 1.1, -1.3]}]
@@ -1535,6 +1538,60 @@ def dash_move(lock, t0, t1, cut, dist=9.0, width=0.8, dmg=1.6, extra_sounds=()):
                            "particles": [{"particle": {"type": "minecraft:sweep_attack"}, "count": 1}]}],
             "sounds": [{"tick": hit_tick(DCUT["line"]), **SCRAPE}, {"tick": hit_tick(t0) - 2, **SHEATH},
                        *extra_sounds]}
+
+
+LINES = [
+    # (evento, atraso em s, voz, chave, texto pt, texto en, grupo)
+    ("wake", 0.4, "champion", "wake_1", "Chegaste tarde.", "You came late.", 0),
+    ("wake", 1.9, "champion", "wake_2", "Chegamos todos tarde. Em guarda.", "We all came late. En garde.", 0),
+    ("first_parry", 0.3, "champion", "parry", "A mão cai antes do golpe. Corrige.",
+     "Your hand drops before the blow. Fix it.", 0),
+    ("first_big_hit", 0.5, "champion", "big_hit", "Bom. Ela teria gostado de ver isto.",
+     "Good. She would have liked to see this.", 0),
+    ("phase2", 0.5, "champion", "p2_1", "Não... agora não. Ainda não terminei.", "No... not now. I'm not done yet.", 0),
+    ("phase2", 1.8, "entity", "p2_2", "Terminaste há muito, campeão. Eu só seguro a dor longe de ti.",
+     "You were done long ago, champion. I only keep the pain away from you.", 0),
+    ("phase2", 3.2, "entity", "p2_3", "Ele não lembra por que luta. Eu lembro por ele.",
+     "He doesn't remember why he fights. I remember for him.", 0),
+    ("summon", 0.2, "entity", "summon_1", "Olha, campeão. Eles também voltaram.", "Look, champion. They came back too.", 0),
+    ("summon", 2.2, "champion", "summon_2", "...perdoem-me.", "...forgive me.", 0),
+    ("phase3", 0.6, "entity", "p3", "Tu também tens um vão, tocado. Que gosto terá?",
+     "You have a hollow too, touched one. What will it taste like?", 0),
+    ("iai_first", 1.0, "champion", "iai_q", "Essa canção... quem cantava essa canção?",
+     "That song... who used to sing that song?", 0),
+    ("iai_first", 2.6, "entity", "iai_a", "Ninguém. Nunca houve canção.", "No one. There never was a song.", 0),
+    ("iai", 0.8, "champion", "iai_1", "Um corte. Só mais um.", "One cut. Just one more.", 1),
+    ("iai", 0.8, "champion", "iai_2", "Mais um e paro.", "One more and I stop.", 1),
+    ("defeat", 2.4, "champion", "defeat", "...ela tinha uma fita azul.", "...she had a blue ribbon.", 0),
+    ("defeat", 3.6, "entity", "defeat_scream", "§k~~~~~~~~~~~~", "§k~~~~~~~~~~~~", 0),
+]
+
+
+def lines_json():
+    out = []
+    for ev, delay, voice, key, pt, en, group in LINES:
+        e = {"event": ev, "delay_ticks": round(delay * 20), "ticks": 70, "voice": voice,
+             "key": f"oldstories.boss.fallen_champion.{key}"}
+        if group:
+            e["group"] = group
+            e["once"] = False
+        if ev == "iai_first":
+            # a pergunta só vem no primeiro Iai; nos seguintes, a fala que alterna
+            pass
+        if voice == "entity":
+            e["sound"] = WHISPER
+        out.append(e)
+    return out
+
+
+def lang_entries():
+    pt, en = {}, {}
+    for ev, delay, voice, key, tpt, ten, group in LINES:
+        pt[f"oldstories.boss.fallen_champion.{key}"] = tpt
+        en[f"oldstories.boss.fallen_champion.{key}"] = ten
+    pt["effect.oldstories.forgetting"] = "Esquecimento"
+    en["effect.oldstories.forgetting"] = "Forgetting"
+    return {"pt_br": pt, "en_us": en}
 
 
 def mob_json(ident):
@@ -1632,7 +1689,7 @@ def mob_json(ident):
          "speed": 10.0, "width": 0.9, "damage": 0.9, "knockback": 0.4,
          "sound": snd("block.deepslate.break", 2.0, 0.4)}]}
     # fase 3: o Iai (bloco 3: raio seguro e silêncio; as notas já tocam)
-    notes = [(0.6, 1.19), (1.1, 1.06), (1.6, 0.94), (2.1, 0.89), (2.55, 0.79), (IAI["cut"], 0.70)]
+    notes = [(0.6, 1), (1.1, 2), (1.6, 3), (2.1, 4), (2.55, 5), (IAI["cut"], 6)]       # 6 notas, cada vez mais espaçadas
     atk.append({"anim": "iai", "weight": 3.0, "min_range": 0.0, "max_range": 24.0,
                 "length_ticks": ticks(IAI["L"]), "cooldown_ticks": 20, "recharge_ticks": 500, "turn_speed": 10,
                 "hits": [hit(IAI["cut"], 2.2, 24.0, 360, 1.2, snd("entity.player.attack.sweep", 2.0, 0.5),
@@ -1641,8 +1698,7 @@ def mob_json(ident):
                             "silence_to_tick": hit_tick(IAI["cut"]), "uninterruptible": True},
                     "sounds": [{"tick": hit_tick(IAI["sheath"]), **SHEATH},
                                *[{"tick": hit_tick(t), **NOTE(p)} for t, p in notes],
-                               *[{"tick": hit_tick(t + 0.25), **snd("entity.warden.heartbeat", 1.5, 0.8, 0.0)}
-                                 for t, _ in notes[:-1]]]}
+                               *[{"tick": hit_tick(t + 0.25), **HEART} for t, _ in notes[:-1]]]}
 
     phase2 = [f"{n}_echo" for n in ("combo_thrust", "combo_sweep")] + ["wind_fan_echo", "cross_cut", "fissure"]
     phase_common = lambda: {"push_radius": 4.0, "push_strength": 1.0}
@@ -1688,7 +1744,8 @@ def mob_json(ident):
                      "idle_anim": "idle", "locked_attacks": phase2,
                      "retired_attacks": ["combo_thrust", "combo_sweep", "wind_fan"], "cooldown_mul": 0.75,
                      "damage_mul": 1.15, "opener": "cross_cut",
-                     "start_sounds": [WHISPER, snd("ambient.soul_sand_valley.mood", 2.0, 0.8)],
+                     "start_sounds": [WHISPERS, snd("ambient.soul_sand_valley.mood", 2.0, 0.8)],
+                     "summon": {"mob": "oldstories:faceless_soldier", "count": 4, "radius": 6.0, "delay_ticks": 10},
                      "burst_tick": hit_tick(POSSESSION["snap"]),
                      "burst_sounds": [snd("entity.warden.roar", 2.0, 1.4), snd("entity.wither.spawn", 0.8, 1.6)],
                      "burst_particles": [{"particle": dust((170, 120, 170), 2.0), "count": 60, "offset": [0, 2.5, 0.4],
@@ -1700,7 +1757,7 @@ def mob_json(ident):
                      "retired_attacks": phase2[:2] + ["wind_fan_echo", "cross_cut", "fissure"],
                      "restore_attacks": ["combo_thrust", "combo_sweep"],
                      "cooldown_mul": 0.9, "damage_mul": 1.0, "opener": "iai",
-                     "start_sounds": [snd("entity.warden.heartbeat", 2.0, 0.6)],
+                     "start_sounds": [HEART, WHISPERS],
                      "burst_tick": hit_tick(VOID["drop"]),
                      "burst_sounds": [snd("entity.warden.sonic_boom", 1.0, 0.6), snd("entity.player.hurt", 1.0, 0.6)],
                      "burst_particles": [{"particle": dust((90, 40, 90), 2.2), "count": 80, "offset": [0, 3.0, 0.4],
@@ -1709,7 +1766,13 @@ def mob_json(ident):
                 ],
                 "moves": moves,
                 "defeat": {"anim": "kneel", "anim_ticks": ticks(KNEEL_LEN), "loop_anim": "defeated",
-                           "fact": "fallen_champion_defeated"},
+                           "fact": "fallen_champion_defeated", "credit_range": 40,
+                           "sounds": [WHISPERS, snd("entity.warden.sonic_boom", 0.7, 0.5)],
+                           "particles": [{"particle": dust((90, 40, 90), 2.2), "count": 80, "offset": [0, 3.0, 0.4],
+                                          "spread": [1.0, 2.0, 1.0], "speed": 0.2}]},
+                "music": {"tracks": [f"oldstories:fx.champion_music_{i}" for i in (1, 2, 3)], "range": 40,
+                          "finale": "oldstories:fx.champion_finale"},
+                "lines": lines_json(),
             },
         },
     }

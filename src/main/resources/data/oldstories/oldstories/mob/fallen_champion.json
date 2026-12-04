@@ -1122,10 +1122,10 @@
           "opener": "cross_cut",
           "start_sounds": [
             {
-              "sound": "minecraft:entity.warden.nearby_closer",
-              "volume": 1.6,
-              "pitch": 1.4,
-              "pitch_jitter": 0.05
+              "sound": "oldstories:fx.champion_whispers",
+              "volume": 2.0,
+              "pitch": 1.0,
+              "pitch_jitter": 0.0
             },
             {
               "sound": "minecraft:ambient.soul_sand_valley.mood",
@@ -1134,6 +1134,12 @@
               "pitch_jitter": 0.05
             }
           ],
+          "summon": {
+            "mob": "oldstories:faceless_soldier",
+            "count": 4,
+            "radius": 6.0,
+            "delay_ticks": 10
+          },
           "burst_tick": 50,
           "burst_sounds": [
             {
@@ -1202,10 +1208,16 @@
           "opener": "iai",
           "start_sounds": [
             {
-              "sound": "minecraft:entity.warden.heartbeat",
+              "sound": "oldstories:fx.champion_heartbeat",
+              "volume": 1.8,
+              "pitch": 1.0,
+              "pitch_jitter": 0.0
+            },
+            {
+              "sound": "oldstories:fx.champion_whispers",
               "volume": 2.0,
-              "pitch": 0.6,
-              "pitch_jitter": 0.05
+              "pitch": 1.0,
+              "pitch_jitter": 0.0
             }
           ],
           "burst_tick": 34,
@@ -1280,23 +1292,23 @@
           "sounds": [
             {
               "tick": 13,
-              "sound": "minecraft:entity.warden.nearby_closer",
+              "sound": "oldstories:fx.champion_whisper",
               "volume": 1.6,
-              "pitch": 1.4,
+              "pitch": 1.0,
               "pitch_jitter": 0.05
             },
             {
               "tick": 21,
-              "sound": "minecraft:entity.warden.nearby_closer",
+              "sound": "oldstories:fx.champion_whisper",
               "volume": 1.6,
-              "pitch": 1.4,
+              "pitch": 1.0,
               "pitch_jitter": 0.05
             },
             {
               "tick": 31,
-              "sound": "minecraft:entity.warden.nearby_closer",
+              "sound": "oldstories:fx.champion_whisper",
               "volume": 1.6,
-              "pitch": 1.4,
+              "pitch": 1.0,
               "pitch_jitter": 0.05
             }
           ]
@@ -1327,23 +1339,23 @@
           "sounds": [
             {
               "tick": 13,
-              "sound": "minecraft:entity.warden.nearby_closer",
+              "sound": "oldstories:fx.champion_whisper",
               "volume": 1.6,
-              "pitch": 1.4,
+              "pitch": 1.0,
               "pitch_jitter": 0.05
             },
             {
               "tick": 21,
-              "sound": "minecraft:entity.warden.nearby_closer",
+              "sound": "oldstories:fx.champion_whisper",
               "volume": 1.6,
-              "pitch": 1.4,
+              "pitch": 1.0,
               "pitch_jitter": 0.05
             },
             {
               "tick": 32,
-              "sound": "minecraft:entity.warden.nearby_closer",
+              "sound": "oldstories:fx.champion_whisper",
               "volume": 1.6,
-              "pitch": 1.4,
+              "pitch": 1.0,
               "pitch_jitter": 0.05
             }
           ]
@@ -1849,9 +1861,9 @@
             },
             {
               "tick": 36,
-              "sound": "minecraft:entity.warden.nearby_closer",
+              "sound": "oldstories:fx.champion_whisper",
               "volume": 1.6,
-              "pitch": 1.4,
+              "pitch": 1.0,
               "pitch_jitter": 0.05
             }
           ]
@@ -1911,79 +1923,79 @@
             },
             {
               "tick": 14,
-              "sound": "minecraft:block.note_block.chime",
-              "volume": 2.0,
-              "pitch": 1.19,
+              "sound": "oldstories:fx.champion_iai_1",
+              "volume": 2.2,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 24,
-              "sound": "minecraft:block.note_block.chime",
-              "volume": 2.0,
-              "pitch": 1.06,
+              "sound": "oldstories:fx.champion_iai_2",
+              "volume": 2.2,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 34,
-              "sound": "minecraft:block.note_block.chime",
-              "volume": 2.0,
-              "pitch": 0.94,
+              "sound": "oldstories:fx.champion_iai_3",
+              "volume": 2.2,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 44,
-              "sound": "minecraft:block.note_block.chime",
-              "volume": 2.0,
-              "pitch": 0.89,
+              "sound": "oldstories:fx.champion_iai_4",
+              "volume": 2.2,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 53,
-              "sound": "minecraft:block.note_block.chime",
-              "volume": 2.0,
-              "pitch": 0.79,
+              "sound": "oldstories:fx.champion_iai_5",
+              "volume": 2.2,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 62,
-              "sound": "minecraft:block.note_block.chime",
-              "volume": 2.0,
-              "pitch": 0.7,
+              "sound": "oldstories:fx.champion_iai_6",
+              "volume": 2.2,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 19,
-              "sound": "minecraft:entity.warden.heartbeat",
-              "volume": 1.5,
-              "pitch": 0.8,
+              "sound": "oldstories:fx.champion_heartbeat",
+              "volume": 1.8,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 29,
-              "sound": "minecraft:entity.warden.heartbeat",
-              "volume": 1.5,
-              "pitch": 0.8,
+              "sound": "oldstories:fx.champion_heartbeat",
+              "volume": 1.8,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 39,
-              "sound": "minecraft:entity.warden.heartbeat",
-              "volume": 1.5,
-              "pitch": 0.8,
+              "sound": "oldstories:fx.champion_heartbeat",
+              "volume": 1.8,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 49,
-              "sound": "minecraft:entity.warden.heartbeat",
-              "volume": 1.5,
-              "pitch": 0.8,
+              "sound": "oldstories:fx.champion_heartbeat",
+              "volume": 1.8,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             },
             {
               "tick": 58,
-              "sound": "minecraft:entity.warden.heartbeat",
-              "volume": 1.5,
-              "pitch": 0.8,
+              "sound": "oldstories:fx.champion_heartbeat",
+              "volume": 1.8,
+              "pitch": 1.0,
               "pitch_jitter": 0.0
             }
           ]
@@ -1993,8 +2005,211 @@
         "anim": "kneel",
         "anim_ticks": 80,
         "loop_anim": "defeated",
-        "fact": "fallen_champion_defeated"
-      }
+        "fact": "fallen_champion_defeated",
+        "credit_range": 40,
+        "sounds": [
+          {
+            "sound": "oldstories:fx.champion_whispers",
+            "volume": 2.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.0
+          },
+          {
+            "sound": "minecraft:entity.warden.sonic_boom",
+            "volume": 0.7,
+            "pitch": 0.5,
+            "pitch_jitter": 0.05
+          }
+        ],
+        "particles": [
+          {
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.35294117647058826,
+                0.1568627450980392,
+                0.35294117647058826
+              ],
+              "scale": 2.2
+            },
+            "count": 80,
+            "offset": [
+              0,
+              3.0,
+              0.4
+            ],
+            "spread": [
+              1.0,
+              2.0,
+              1.0
+            ],
+            "speed": 0.2
+          }
+        ]
+      },
+      "music": {
+        "tracks": [
+          "oldstories:fx.champion_music_1",
+          "oldstories:fx.champion_music_2",
+          "oldstories:fx.champion_music_3"
+        ],
+        "range": 40,
+        "finale": "oldstories:fx.champion_finale"
+      },
+      "lines": [
+        {
+          "event": "wake",
+          "delay_ticks": 8,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.wake_1"
+        },
+        {
+          "event": "wake",
+          "delay_ticks": 38,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.wake_2"
+        },
+        {
+          "event": "first_parry",
+          "delay_ticks": 6,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.parry"
+        },
+        {
+          "event": "first_big_hit",
+          "delay_ticks": 10,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.big_hit"
+        },
+        {
+          "event": "phase2",
+          "delay_ticks": 10,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.p2_1"
+        },
+        {
+          "event": "phase2",
+          "delay_ticks": 36,
+          "ticks": 70,
+          "voice": "entity",
+          "key": "oldstories.boss.fallen_champion.p2_2",
+          "sound": {
+            "sound": "oldstories:fx.champion_whisper",
+            "volume": 1.6,
+            "pitch": 1.0,
+            "pitch_jitter": 0.05
+          }
+        },
+        {
+          "event": "phase2",
+          "delay_ticks": 64,
+          "ticks": 70,
+          "voice": "entity",
+          "key": "oldstories.boss.fallen_champion.p2_3",
+          "sound": {
+            "sound": "oldstories:fx.champion_whisper",
+            "volume": 1.6,
+            "pitch": 1.0,
+            "pitch_jitter": 0.05
+          }
+        },
+        {
+          "event": "summon",
+          "delay_ticks": 4,
+          "ticks": 70,
+          "voice": "entity",
+          "key": "oldstories.boss.fallen_champion.summon_1",
+          "sound": {
+            "sound": "oldstories:fx.champion_whisper",
+            "volume": 1.6,
+            "pitch": 1.0,
+            "pitch_jitter": 0.05
+          }
+        },
+        {
+          "event": "summon",
+          "delay_ticks": 44,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.summon_2"
+        },
+        {
+          "event": "phase3",
+          "delay_ticks": 12,
+          "ticks": 70,
+          "voice": "entity",
+          "key": "oldstories.boss.fallen_champion.p3",
+          "sound": {
+            "sound": "oldstories:fx.champion_whisper",
+            "volume": 1.6,
+            "pitch": 1.0,
+            "pitch_jitter": 0.05
+          }
+        },
+        {
+          "event": "iai_first",
+          "delay_ticks": 20,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.iai_q"
+        },
+        {
+          "event": "iai_first",
+          "delay_ticks": 52,
+          "ticks": 70,
+          "voice": "entity",
+          "key": "oldstories.boss.fallen_champion.iai_a",
+          "sound": {
+            "sound": "oldstories:fx.champion_whisper",
+            "volume": 1.6,
+            "pitch": 1.0,
+            "pitch_jitter": 0.05
+          }
+        },
+        {
+          "event": "iai",
+          "delay_ticks": 16,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.iai_1",
+          "group": 1,
+          "once": false
+        },
+        {
+          "event": "iai",
+          "delay_ticks": 16,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.iai_2",
+          "group": 1,
+          "once": false
+        },
+        {
+          "event": "defeat",
+          "delay_ticks": 48,
+          "ticks": 70,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.defeat"
+        },
+        {
+          "event": "defeat",
+          "delay_ticks": 72,
+          "ticks": 70,
+          "voice": "entity",
+          "key": "oldstories.boss.fallen_champion.defeat_scream",
+          "sound": {
+            "sound": "oldstories:fx.champion_whisper",
+            "volume": 1.6,
+            "pitch": 1.0,
+            "pitch_jitter": 0.05
+          }
+        }
+      ]
     },
     "gaits": [
       {

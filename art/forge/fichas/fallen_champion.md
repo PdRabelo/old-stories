@@ -1,7 +1,7 @@
 # Ficha: Campeão Caído (`fallen_champion`)
 
 > Status: ficha e forma aprovadas em 2026-12-04; animações, JSON e bloco 1 de Java feitos e instalados em 2026-12-04,
-> aguardando compilar e testar. Bloco 2 escrito em 2026-12-04.
+> aguardando compilar e testar. Blocos 2 e 3 escritos em 2026-12-04.
 > Nome provisório: o campeão e a casa ainda não têm nome (ATO_1 §9). As falas usam `<Casa>` como marcador.
 
 ## Conceito
@@ -361,4 +361,23 @@ alguma coisa alta e vazia luta com ele.
   até o alvo (o chão levanta no pouso). No ricochete, encosta no pilar do lado do alvo e dispara o corte atrasado.
   Sem pilar, o salto sai do chão e o ricochete vira corte atrasado comum. O ricochete em vários pilares ficou para
   depois (só o salto pula entre pilares).
+
+## Bloco 3 de Java (2026-12-04, escrito, sem compilar)
+- **Sons sintetizados** (`art/forge/mobs/fallen_champion_sounds.py`, receitas `music_box`, `whisper_rev`, `heartbeat`):
+  a canção de ninar original em caixinha de música em três laços (fase 1 limpa; fase 2 desafinada, lenta, corda
+  grave; fase 3 com notas faltando, tom afundando e coração), as 6 notas do Iai, a frase final, o sussurro invertido
+  e os sussurros em camadas. O `SoundSpec` passou a aceitar ids não registrados (`oldstories:fx.*`).
+- **Trilha** (`client/BossMusic.java`): o laço da fase para quem está a até 40 blocos, troca suave, some no
+  silêncio do Iai e toca a frase final no fim; a música do vanilla para.
+- **Iai**: raio seguro de 2 blocos, silêncio, sem empurrão.
+- **Falas flutuantes** (`entity/BossLines.java`, `text_display`): 16 falas em pt e en, as da entidade em violeta,
+  itálico, tremendo e com o sussurro.
+- **Fim ajoelhado** (`boss.defeat`): no zero ele fica com 1 de vida, ajoelha, a sombra some com os sussurros, e quem
+  lutou (40 blocos) recebe o "kill" das quests. Fato: `fallen_champion_defeated`.
+- **Sombra solta** (`champion_shade`, `art/forge/mobs/champion_shade.py`): voa, não leva dano, alterna a vez com o
+  campeão, corte de cima com a espada da estátua e **Esquecimento** (efeito `oldstories:forgetting`: os ícones da
+  barra de skills viram "?" por 5 s; não reaplica em 15 s).
+- **Soldados sem rosto**: a invocação está pronta (`summon` na fase 2), mas o mob `faceless_soldier` ainda não foi
+  forjado; até lá a fase 2 avisa no log e segue sem eles.
+- Fora: o shader de tela do Esquecimento (só os ícones somem).
 

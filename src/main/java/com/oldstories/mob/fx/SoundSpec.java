@@ -16,9 +16,17 @@ import net.minecraft.world.level.Level;
  */
 public record SoundSpec(SoundEvent sound, float volume, float pitch, float pitchJitter) {
 
+    /**
+     * Id de som: o do registro, se existir; senão um evento direto pelo id (os sons sintetizados da forja,
+     * "oldstories:fx.&lt;nome&gt;", estão só no sounds.json e não no registro).
+     */
+    public static final Codec<SoundEvent> SOUND = net.minecraft.resources.ResourceLocation.CODEC.xmap(
+            id -> BuiltInRegistries.SOUND_EVENT.getOptional(id).orElseGet(() -> SoundEvent.createVariableRangeEvent(id)),
+            SoundEvent::getLocation);
+
     /** Os campos soltos (para listas com "tick" ao lado, ex.: os sons marcados de um golpe de chefe). */
     public static final com.mojang.serialization.MapCodec<SoundSpec> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("sound").forGetter(SoundSpec::sound),
+            SOUND.fieldOf("sound").forGetter(SoundSpec::sound),
             Codec.FLOAT.optionalFieldOf("volume", 1F).forGetter(SoundSpec::volume),
             Codec.FLOAT.optionalFieldOf("pitch", 1F).forGetter(SoundSpec::pitch),
             Codec.FLOAT.optionalFieldOf("pitch_jitter", 0F).forGetter(SoundSpec::pitchJitter)

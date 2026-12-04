@@ -163,6 +163,7 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(HarvestSparkle::onClientTick);
+        NeoForge.EVENT_BUS.addListener(BossMusic::onClientTick);
         NeoForge.EVENT_BUS.addListener(ItemTooltips::onTooltip);         // pureza do minério
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ItemCard::onTooltip);   // a ficha do item (depois das outras)
         NeoForge.EVENT_BUS.addListener(ItemCard::onColor);                // a moldura da ficha

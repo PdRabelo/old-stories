@@ -22,7 +22,7 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 | Sino-do-Céu | `sky_bell` | comum | 12 | Ilhas suspensas | instalado (forja V3, referência de qualidade, aguardando teste no jogo) |
 | Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 | Vigia do Sepulcro | `crypt_watcher` | mini-boss | 8 | Catacumbas do Reino central | instalado em 2026-11-29 (2 fases), aguardando compilar e testar |
-| Campeão Caído | `fallen_champion` | boss | 15 | Eco do campeão (instância do fim do Ato 1) | instalado em 2026-12-04 (3 fases, bloco 1 de Java), aguardando compilar e testar |
+| Campeão Caído | `fallen_champion` | boss | 15 | Eco do campeão (instância do fim do Ato 1) | instalado em 2026-12-04 (3 fases, blocos 1 a 3 de Java), aguardando compilar e testar |
 | Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 
 Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
@@ -215,7 +215,7 @@ o lobo muda o corrompido junto).
 
 **Fases.** Aos 60% ele trava no meio do golpe, a cabeça cai de lado e a sombra sobe das costas (**A Noite**): a técnica continua, com trancos, e a sombra repete cada golpe 0,6 s depois, maior (**Eco da Sombra**). Entram a **Cruz** (dois passos em X que explodem) e as fendas. Aos 25% a sombra o ergue, joga de joelhos e se solta (**O Vão**): ele luta cansado, e o **Iai do Vão** apaga a arena inteira na sexta nota da caixinha de música. Para escapar, role nessa nota ou fique colado nele. O rosto vai sendo tomado a cada fase.
 
-**Fim.** No zero de vida ele cai de joelhos, e a escolha fica com a quest (ainda não implementado: por ora ele morre).
+**Fim.** No zero de vida ele cai de joelhos, a sombra é arrancada com um grito e a caixinha termina a canção; a escolha fica com a quest.
 
 **Drops.** Nenhum (a recompensa vem da escolha). XP 1500, moedas 80 a 140.
 

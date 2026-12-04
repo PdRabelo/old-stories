@@ -41,6 +41,11 @@ public class BossMoveRunner {
     /** Onde cada passo terminou de fato (pode parar antes, na parede). */
     private Vec3[] endedAt = new Vec3[0];
 
+    /** Extras do golpe em curso (null fora de golpe ou sem extras). */
+    public BossKit.Move current() {
+        return move;
+    }
+
     public BossMoveRunner(GeoRpgMob mob) {
         this.mob = mob;
     }

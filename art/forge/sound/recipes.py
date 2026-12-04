@@ -676,6 +676,135 @@ def arcane(ctx, kind="hit", brightness=1.0):
     return dsp.lowpass(dsp.reverb(dsp.highpass(out, 60), "room", 0.18, ctx.seed), 8000, order=2)
 
 
+# ================================================================================================ chefe: o Campeão Caído
+
+# A canção de ninar (original): ré menor, 3/4, 24 tempos. (semitons acima de ré 4, tempos)
+LULLABY = [(7, 1), (5, 1), (3, 1), (2, 2), (0, 1), (3, 1), (5, 1), (7, 1), (5, 3),
+           (10, 1), (8, 1), (7, 1), (5, 2), (3, 1), (2, 1), (3, 1), (0, 1), (0, 3)]
+LULLABY_BEATS = sum(b for _, b in LULLABY)
+D4 = 293.66
+# as 6 notas do Iai: a frase final, descendo (a sexta é o corte)
+IAI_NOTES = [7, 5, 3, 2, 0, -5]
+
+
+def _comb_note(ctx, f, length=2.2, bright=1.0, detune_cents=0.0):
+    """Uma lâmina de caixinha de música: parciais quase harmônicas (pente de metal) que apagam rápido no agudo e
+    devagar no grave, com o estalo do pino."""
+    g = sub(ctx, length)
+    f = f * 2 ** (detune_cents / 1200)
+    out = np.zeros(g.n)
+    for ratio, amp, decay in ((1.0, 1.0, 1.6), (2.0, 0.25 * bright, 0.7), (3.93, 0.35 * bright, 0.35),
+                              (8.6, 0.12 * bright, 0.12)):
+        out += dsp.sine(g, f * ratio) * dsp.perc(g.n, 0.0015, decay * length / 2.2, 3.0) * amp
+    pin = dsp.highpass(g.noise("white"), 3000) * dsp.perc(g.n, 0.0003, 0.006, 4) * 0.25
+    return out + pin
+
+
+def _melody(ctx, beat, notes, detune=0.0, drop=(), sag=0.0, bright=1.0, gain=0.5):
+    """Toca a canção no contexto (em laço, repetida a cada período). drop: índices de notas que faltam; sag: quanto o
+    tom afunda (cents) no meio da volta e volta no fim (a mola gasta); detune: oscilação de afinação (cents)."""
+    out = np.zeros(ctx.n)
+    period = ctx.seconds
+    t = 0.0
+    starts = []
+    for i, (deg, beats) in enumerate(notes):
+        starts.append((t, i, deg, beats))
+        t += beats * beat
+    c = ctx.child("afinação")
+    wob = c.rng.uniform(-1, 1, len(notes))
+    for k in ((-1, 0, 1) if ctx.loop else (0,)):
+        for t0, i, deg, beats in starts:
+            if i in drop:
+                continue
+            u = t0 / period
+            cents = detune * wob[i] - sag * math.sin(math.pi * u)
+            note = _comb_note(ctx, D4 * 2 ** (deg / 12), length=max(1.2, beats * beat * 1.6), bright=bright,
+                              detune_cents=cents)
+            ctx.place(out, t0 + k * period, note, gain)
+    return out
+
+
+@recipe("music_box", {"phase1": ("ambient", LULLABY_BEATS * 0.40, True),
+                      "phase2": ("ambient", LULLABY_BEATS * 0.48, True),
+                      "phase3": ("ambient", LULLABY_BEATS * 0.54, True),
+                      "note": ("impact", 2.4, False),
+                      "finale": ("sustain", LULLABY_BEATS * 0.45 + 2.5, False)}, degree=0)
+def music_box(ctx, kind="phase1", degree=0):
+    """A canção das crianças numa caixinha de música, o tema da luta do Campeão. phase1: quase limpa, num salão vazio;
+    phase2: a mola gasta (desafina, mais lenta, uma corda grave por baixo); phase3: faltam notas (a memória comida),
+    o tom afunda no meio da volta, batimento grave; note: uma nota só (o Iai); finale: a frase inteira, limpa, e para."""
+    if kind == "note":
+        x = _comb_note(ctx, D4 * 2 ** (degree / 12), 2.4)
+        out = np.zeros(ctx.n)
+        ctx.place(out, 0.0, x, 0.8)
+        return dsp.reverb(out, "cave", 0.45, ctx.seed)
+    if kind == "finale":
+        out = _melody(ctx, 0.45, LULLABY, gain=0.55)
+        return dsp.reverb(out, "room", 0.35, ctx.seed)
+    if kind == "phase1":
+        out = _melody(ctx, 0.40, LULLABY, gain=0.45)
+        return dsp.reverb(out, "cave", 0.40, ctx.seed)
+    if kind == "phase2":
+        out = _melody(ctx, 0.48, LULLABY, detune=22, sag=12, bright=0.8, gain=0.45)
+        drone = dsp.lowpass(dsp.saw(ctx.child("corda"), D4 / 4), 300) * 0.06
+        drone *= 0.7 + 0.3 * ctx.lfo(1 / ctx.seconds * 3, 0.0, 0, 1)
+        return dsp.reverb(out + drone, "cave", 0.45, ctx.seed)
+    # phase3: notas que faltam, afundando, coração grave
+    drop = {2, 5, 9, 13, 16}
+    out = _melody(ctx, 0.54, LULLABY, detune=30, drop=drop, sag=60, bright=0.6, gain=0.42)
+    beats = np.arange(-2 * ctx.seconds, 2 * ctx.seconds, 1.08)
+    for t0 in beats:
+        ctx.place(out, float(t0), _thump(ctx, 1.0), 0.35)
+        ctx.place(out, float(t0) + 0.26, _thump(ctx, 0.7), 0.25)
+    return dsp.reverb(out, "cave", 0.5, ctx.seed)
+
+
+def _thump(ctx, weight):
+    g = sub(ctx, 0.35)
+    f = 52 * (0.7 + 0.3 * np.exp(-g.t * 18))
+    return dsp.sine(g, f) * dsp.perc(g.n, 0.004, 0.18, 3) * weight +         dsp.lowpass(g.noise("brown"), 150) * dsp.perc(g.n, 0.002, 0.05, 4) * 0.3 * weight
+
+
+@recipe("heartbeat", {"beat": ("impact", 0.9, False)}, weight=1.0)
+def heartbeat(ctx, kind="beat", weight=1.0):
+    """Coração grave: lub-dub."""
+    out = np.zeros(ctx.n)
+    ctx.place(out, 0.0, _thump(ctx, weight), 0.9)
+    ctx.place(out, 0.26, _thump(ctx, 0.7 * weight), 0.6)
+    return out
+
+
+@recipe("whisper_rev", {"swell": ("impact", 0.75, False), "layers": ("sustain", 2.6, False)}, voices=1)
+def whisper_rev(ctx, kind="swell", voices=1):
+    """Sussurro ao contrário que cresce e corta seco (a telegrafia da sombra): sílabas de ruído em formantes de vogal
+    que trocam, mais uma respiração; desenhado para a frente e invertido. "layers": várias vozes desencontradas."""
+    n_voices = voices if kind == "swell" else 4
+    out = np.zeros(ctx.n)
+    for v in range(n_voices):
+        c = ctx.child(f"voz{v}")
+        T = ctx.seconds * (1 if kind == "swell" else c.rng.uniform(0.5, 0.9))
+        g = sub(c, T)
+        breath = dsp.bandpass(g.noise("pink"), 1800, 0.8) * 0.4
+        vowels = [(700, 1200), (400, 2000), (300, 900), (550, 1700)]
+        syl = np.zeros(g.n)
+        k = 0
+        step = 0.09
+        t = 0.0
+        while t < T:
+            f1, f2 = vowels[int(c.rng.integers(len(vowels)))]
+            a = sub(c, step * 1.6)
+            nz = a.noise("white")
+            s_ = (dsp.bandpass(nz, f1, 6) + 0.7 * dsp.bandpass(nz, f2, 8)) * dsp.perc(a.n, 0.01, step, 2)
+            g.place(syl, t, s_, c.rng.uniform(0.5, 1.0))
+            t += step * c.rng.uniform(0.7, 1.3)
+            k += 1
+        x = (breath + syl * 1.6) * dsp.perc(g.n, 0.002, T * 0.9, 1.5)
+        x = x[::-1]                                       # ao contrário: cresce e corta
+        x = dsp.reverb(x, "room", 0.25, ctx.seed + v)
+        ctx.place(out, c.rng.uniform(0, ctx.seconds - T) if kind == "layers" else 0.0, x, 1.0 / n_voices ** 0.5)
+    return out
+
+
 def render(name, kind=None, seconds=None, seed=0, **params):
     """Desenha uma variante. Devolve (vetor do trecho de trabalho, contexto, categoria, é laço)."""
     r = RECIPES[name]

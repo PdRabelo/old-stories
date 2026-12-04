@@ -2,6 +2,7 @@ package com.oldstories.registry;
 
 import com.oldstories.OldStories;
 import com.oldstories.effect.EmberCallEffect;
+import com.oldstories.effect.ForgettingEffect;
 import com.oldstories.effect.MuddyEffect;
 import com.oldstories.effect.WetEffect;
 
@@ -24,4 +25,7 @@ public final class ModEffects {
 
     /** Brasa chamada: bufe de dano de quem atende o grito de chamada das gárgulas (habilidade rally_cry). */
     public static final DeferredHolder<MobEffect, MobEffect> EMBER_CALL = EFFECTS.register("ember_call", EmberCallEffect::new);
+
+    /** Esquecimento: some com os ícones da barra de skills (golpe "memory_bite" da sombra do Campeão Caído). */
+    public static final DeferredHolder<MobEffect, MobEffect> FORGETTING = EFFECTS.register("forgetting", ForgettingEffect::new);
 }

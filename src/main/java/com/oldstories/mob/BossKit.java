@@ -29,15 +29,102 @@ import net.minecraft.core.particles.ParticleTypes;
  * ajoelhado) ficam no JSON e são ignorados até existirem.
  */
 public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, List<Phase> phases,
-                      Map<String, Move> moves, Optional<Guard> guard) {
+                      Map<String, Move> moves, Optional<Guard> guard, List<Line> lines, Optional<Music> music,
+                      Optional<Defeat> defeat, Optional<Minion> minion) {
 
     public static final Codec<BossKit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Translucent.CODEC.optionalFieldOf("translucent").forGetter(BossKit::translucent),
             Duel.CODEC.optionalFieldOf("duel").forGetter(BossKit::duel),
             Phase.CODEC.listOf().optionalFieldOf("phases", List.of()).forGetter(BossKit::phases),
             Codec.unboundedMap(Codec.STRING, Move.CODEC).optionalFieldOf("moves", Map.of()).forGetter(BossKit::moves),
-            Guard.CODEC.optionalFieldOf("guard").forGetter(BossKit::guard)
+            Guard.CODEC.optionalFieldOf("guard").forGetter(BossKit::guard),
+            Line.CODEC.listOf().optionalFieldOf("lines", List.of()).forGetter(BossKit::lines),
+            Music.CODEC.optionalFieldOf("music").forGetter(BossKit::music),
+            Defeat.CODEC.optionalFieldOf("defeat").forGetter(BossKit::defeat),
+            Minion.CODEC.optionalFieldOf("minion").forGetter(BossKit::minion)
     ).apply(instance, BossKit::new));
+
+    /**
+     * Uma fala flutuante (text_display acima do mob): no evento "event" ("wake", "phase2", "phase3", "first_parry",
+     * "first_big_hit", "summon", "iai_first", "iai", "defeat"), depois de "delay_ticks", por "ticks". "voice":
+     * "champion" (branco-osso, parado) ou "entity" (violeta, tremendo, com "sound"). "key": chave de lang. "once": só
+     * na primeira vez. Várias falas do mesmo evento com "group" > 0 alternam (uma por vez).
+     */
+    public record Line(String event, int delayTicks, int ticks, String voice, String key, boolean once, int group,
+                       Optional<SoundSpec> sound) {
+        public static final Codec<Line> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.fieldOf("event").forGetter(Line::event),
+                Codec.intRange(0, 400).optionalFieldOf("delay_ticks", 0).forGetter(Line::delayTicks),
+                Codec.intRange(10, 400).optionalFieldOf("ticks", 60).forGetter(Line::ticks),
+                Codec.STRING.optionalFieldOf("voice", "champion").forGetter(Line::voice),
+                Codec.STRING.fieldOf("key").forGetter(Line::key),
+                Codec.BOOL.optionalFieldOf("once", true).forGetter(Line::once),
+                Codec.intRange(0, 16).optionalFieldOf("group", 0).forGetter(Line::group),
+                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Line::sound)
+        ).apply(instance, Line::new));
+    }
+
+    /**
+     * Trilha do chefe, no cliente: "tracks" = um laço por fase (a 1, a 2...), tocado sem atenuação para quem está a
+     * até "range" blocos enquanto ele luta; a troca de fase faz a troca suave; durante o silêncio de um golpe (Iai) o
+     * volume cai a zero. No fim (ajoelhado), toca "finale" uma vez.
+     */
+    public record Music(List<String> tracks, float range, Optional<String> finale) {
+        public static final Codec<Music> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.listOf().fieldOf("tracks").forGetter(Music::tracks),
+                Codec.floatRange(4F, 128F).optionalFieldOf("range", 40F).forGetter(Music::range),
+                Codec.STRING.optionalFieldOf("finale").forGetter(Music::finale)
+        ).apply(instance, Music::new));
+
+        public String encode() {
+            return String.join(";", tracks) + "|" + range + "|" + finale.orElse("");
+        }
+    }
+
+    /**
+     * Não morre: quando a vida chegaria a zero, fica com 1, para de lutar e não leva mais dano; toca "anim" por
+     * "anim_ticks" e depois "loop_anim" para sempre. Conta como vitória para quem lutou ("kill" das quests, para quem
+     * estiver a até "credit_range" blocos). "fact" é o nome do fato para a quest da escolha.
+     */
+    public record Defeat(String anim, int animTicks, String loopAnim, String fact, float creditRange,
+                         List<SoundSpec> sounds, List<Burst> particles) {
+        public static final Codec<Defeat> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.optionalFieldOf("anim", "kneel").forGetter(Defeat::anim),
+                Codec.intRange(1, 400).optionalFieldOf("anim_ticks", 80).forGetter(Defeat::animTicks),
+                Codec.STRING.optionalFieldOf("loop_anim", "defeated").forGetter(Defeat::loopAnim),
+                Codec.STRING.optionalFieldOf("fact", "").forGetter(Defeat::fact),
+                Codec.floatRange(1F, 128F).optionalFieldOf("credit_range", 40F).forGetter(Defeat::creditRange),
+                SoundSpec.CODEC.listOf().optionalFieldOf("sounds", List.of()).forGetter(Defeat::sounds),
+                Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Defeat::particles)
+        ).apply(instance, Defeat::new));
+    }
+
+    /**
+     * Mob invocado por um chefe: some depois de "lifetime_ticks" (0 = nunca) ou de "max_attacks" golpes (0 = sem
+     * limite), em cinza; "invulnerable" não leva dano (a sombra solta); "alternate": não ataca enquanto o dono ataca
+     * (e o dono não ataca enquanto ele ataca). Some junto com o dono.
+     */
+    public record Minion(int lifetimeTicks, int maxAttacks, boolean invulnerable, boolean alternate,
+                         List<Burst> vanishParticles, Optional<SoundSpec> vanishSound) {
+        public static final Codec<Minion> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 72000).optionalFieldOf("lifetime_ticks", 0).forGetter(Minion::lifetimeTicks),
+                Codec.intRange(0, 100).optionalFieldOf("max_attacks", 0).forGetter(Minion::maxAttacks),
+                Codec.BOOL.optionalFieldOf("invulnerable", false).forGetter(Minion::invulnerable),
+                Codec.BOOL.optionalFieldOf("alternate", false).forGetter(Minion::alternate),
+                Burst.CODEC.listOf().optionalFieldOf("vanish_particles", List.of()).forGetter(Minion::vanishParticles),
+                SoundSpec.CODEC.optionalFieldOf("vanish_sound").forGetter(Minion::vanishSound)
+        ).apply(instance, Minion::new));
+    }
+
+    /** Invocação na troca de fase: "count" mobs "mob" em volta, a "radius" blocos, "delay_ticks" depois do fim da troca. */
+    public record Summon(String mob, int count, float radius, int delayTicks) {
+        public static final Codec<Summon> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.fieldOf("mob").forGetter(Summon::mob),
+                Codec.intRange(1, 16).optionalFieldOf("count", 4).forGetter(Summon::count),
+                Codec.floatRange(1F, 32F).optionalFieldOf("radius", 6F).forGetter(Summon::radius),
+                Codec.intRange(0, 400).optionalFieldOf("delay_ticks", 0).forGetter(Summon::delayTicks)
+        ).apply(instance, Summon::new));
+    }
 
     /**
      * Guarda (duelista): entre um golpe e outro, perto do alvo ("range"), com chance "chance" por segundo e fora da
@@ -111,12 +198,15 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * e mais: "idle_anim" (a guarda parada desta fase em diante), "damage_mul" (multiplica o dano dos golpes) e
      * "restore_attacks" (golpes aposentados numa fase anterior que voltam nesta).
      */
-    public record Phase(MobPhases base, Optional<String> idleAnim, float damageMul, List<String> restoreAttacks) {
+    public record Phase(MobPhases base, Optional<String> idleAnim, float damageMul, List<String> restoreAttacks,
+                        Optional<Summon> summon, Optional<String> shadeEntity) {
         public static final Codec<Phase> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 MobPhases.MAP_CODEC.forGetter(Phase::base),
                 Codec.STRING.optionalFieldOf("idle_anim").forGetter(Phase::idleAnim),
                 Codec.floatRange(0.1F, 5F).optionalFieldOf("damage_mul", 1F).forGetter(Phase::damageMul),
-                Codec.STRING.listOf().optionalFieldOf("restore_attacks", List.of()).forGetter(Phase::restoreAttacks)
+                Codec.STRING.listOf().optionalFieldOf("restore_attacks", List.of()).forGetter(Phase::restoreAttacks),
+                Summon.CODEC.optionalFieldOf("summon").forGetter(Phase::summon),
+                Codec.STRING.optionalFieldOf("shade_entity").forGetter(Phase::shadeEntity)
         ).apply(instance, Phase::new));
     }
 
@@ -127,7 +217,7 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      */
     public record Move(Optional<Dash> dash, List<Dash> dashes, List<LineHit> lineHits, Optional<LineMarker> lineMarker,
                        List<TimedSound> sounds, List<Wave> projectiles, List<Wave> fissures, List<Scar> scars,
-                       Optional<Leap> leap, Optional<Pillar> pillar) {
+                       Optional<Leap> leap, Optional<Pillar> pillar, Optional<Iai> iai, Optional<HitEffect> hitEffect) {
         public static final Codec<Move> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Dash.CODEC.optionalFieldOf("dash").forGetter(Move::dash),
                 Dash.CODEC.listOf().optionalFieldOf("dashes", List.of()).forGetter(Move::dashes),
@@ -138,7 +228,9 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Wave.CODEC.listOf().optionalFieldOf("fissures", List.of()).forGetter(Move::fissures),
                 Scar.CODEC.listOf().optionalFieldOf("scars", List.of()).forGetter(Move::scars),
                 Leap.CODEC.optionalFieldOf("leap").forGetter(Move::leap),
-                Pillar.CODEC.optionalFieldOf("pillar").forGetter(Move::pillar)
+                Pillar.CODEC.optionalFieldOf("pillar").forGetter(Move::pillar),
+                Iai.CODEC.optionalFieldOf("iai").forGetter(Move::iai),
+                HitEffect.CODEC.optionalFieldOf("hit_effect").forGetter(Move::hitEffect)
         ).apply(instance, Move::new));
 
         /** "dash" e "dashes" juntos, na ordem. */
@@ -279,5 +371,32 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.STRING.optionalFieldOf("hop_anim", "pillar_hop").forGetter(Pillar::hopAnim),
                 SoundSpec.CODEC.optionalFieldOf("hop_sound").forGetter(Pillar::hopSound)
         ).apply(instance, Pillar::new));
+    }
+
+    /**
+     * Golpe de arena inevitável (o Iai): os "hits" do ataque não pegam quem está a até "safe_radius" blocos do mob;
+     * de "silence_from_tick" a "silence_to_tick" a trilha some (cliente); "uninterruptible": não leva empurrão.
+     */
+    public record Iai(float safeRadius, int silenceFromTick, int silenceToTick, boolean uninterruptible) {
+        public static final Codec<Iai> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.floatRange(0F, 16F).optionalFieldOf("safe_radius", 2F).forGetter(Iai::safeRadius),
+                Codec.intRange(0, 400).optionalFieldOf("silence_from_tick", 0).forGetter(Iai::silenceFromTick),
+                Codec.intRange(0, 400).optionalFieldOf("silence_to_tick", 0).forGetter(Iai::silenceToTick),
+                Codec.BOOL.optionalFieldOf("uninterruptible", true).forGetter(Iai::uninterruptible)
+        ).apply(instance, Iai::new));
+    }
+
+    /**
+     * Efeito de status em quem o golpe acerta ("effect", "duration", "amplifier"); "repeat_ticks": não aplica de novo
+     * no mesmo jogador antes disso (retornos decrescentes).
+     */
+    public record HitEffect(net.minecraft.resources.ResourceLocation effect, int duration, int amplifier,
+                            int repeatTicks) {
+        public static final Codec<HitEffect> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                net.minecraft.resources.ResourceLocation.CODEC.fieldOf("effect").forGetter(HitEffect::effect),
+                Codec.intRange(1, 72000).optionalFieldOf("duration", 100).forGetter(HitEffect::duration),
+                Codec.intRange(0, 10).optionalFieldOf("amplifier", 0).forGetter(HitEffect::amplifier),
+                Codec.intRange(0, 72000).optionalFieldOf("repeat_ticks", 300).forGetter(HitEffect::repeatTicks)
+        ).apply(instance, HitEffect::new));
     }
 }

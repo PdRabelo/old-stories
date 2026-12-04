@@ -31,7 +31,8 @@ public record MobPhases(float healthFraction, String transitionAnim, int transit
                         List<Burst> burstParticles, Optional<ResourceLocation> burstFx, float pushRadius,
                         float pushStrength, List<String> retiredAttacks) {
 
-    public static final Codec<MobPhases> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    /** Os campos soltos no objeto (o {@code BossKit.Phase} lê os mesmos campos e acrescenta os dele). */
+    public static final com.mojang.serialization.MapCodec<MobPhases> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.floatRange(0.01F, 0.99F).optionalFieldOf("health_fraction", 0.5F)
                     .forGetter(MobPhases::healthFraction),
             Codec.STRING.optionalFieldOf("transition_anim", "break").forGetter(MobPhases::transitionAnim),
@@ -49,4 +50,6 @@ public record MobPhases(float healthFraction, String transitionAnim, int transit
             Codec.floatRange(0F, 5F).optionalFieldOf("push_strength", 1F).forGetter(MobPhases::pushStrength),
             Codec.STRING.listOf().optionalFieldOf("retired_attacks", List.of()).forGetter(MobPhases::retiredAttacks)
     ).apply(instance, MobPhases::new));
+
+    public static final Codec<MobPhases> CODEC = MAP_CODEC.codec();
 }

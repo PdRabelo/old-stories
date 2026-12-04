@@ -1,0 +1,1728 @@
+{
+  "name": "Campeão Caído",
+  "level": 15,
+  "behavior": "melee",
+  "scale": 1.0,
+  "texture": "oldstories:textures/entity/fallen_champion.png",
+  "health": 1500,
+  "damage": 20,
+  "defense": 14,
+  "resistance": 8,
+  "evasion": 0.05,
+  "speed": 0.3,
+  "follow_range": 40,
+  "xp": 1500,
+  "coins_min": 80,
+  "coins_max": 140,
+  "sounds": {
+    "hurt": {
+      "sound": "minecraft:entity.player.hurt",
+      "volume": 1.0,
+      "pitch": 0.8,
+      "pitch_jitter": 0.08
+    },
+    "death": {
+      "sound": "minecraft:entity.player.death",
+      "volume": 1.0,
+      "pitch": 0.7,
+      "pitch_jitter": 0.05
+    }
+  },
+  "movement": {
+    "stroll": 0.75,
+    "chase": 1.2,
+    "return_home": 1.0
+  },
+  "model": {
+    "geo": "oldstories:fallen_champion",
+    "width": 0.8,
+    "height": 2.0,
+    "hurt_ticks": 10,
+    "attacks": [
+      {
+        "anim": "combo_thrust",
+        "weight": 3.0,
+        "min_range": 0.0,
+        "max_range": 2.6,
+        "length_ticks": 40,
+        "cooldown_ticks": 16,
+        "turn_speed": 22,
+        "hits": [
+          {
+            "tick": 11,
+            "damage": 0.6,
+            "reach": 1.6,
+            "arc": 110,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 1.15,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ],
+            "lock_ticks": 4
+          },
+          {
+            "tick": 19,
+            "damage": 0.6,
+            "reach": 1.6,
+            "arc": 110,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 1.0,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ]
+          },
+          {
+            "tick": 29,
+            "damage": 1.1,
+            "reach": 3.2,
+            "arc": 40,
+            "knockback": 0.5,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.strong",
+              "volume": 1.0,
+              "pitch": 0.9,
+              "pitch_jitter": 0.06
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:crit"
+                },
+                "count": 10,
+                "offset": [
+                  0,
+                  1.1,
+                  -0.9
+                ],
+                "spread": [
+                  0.5,
+                  0.4,
+                  0.5
+                ],
+                "speed": 0.3
+              }
+            ]
+          }
+        ],
+        "lunges": [
+          {
+            "tick": 9,
+            "forward": 0.25
+          },
+          {
+            "tick": 17,
+            "forward": 0.2
+          },
+          {
+            "tick": 27,
+            "forward": 0.55
+          }
+        ]
+      },
+      {
+        "anim": "combo_sweep",
+        "weight": 3.0,
+        "min_range": 0.0,
+        "max_range": 2.6,
+        "length_ticks": 40,
+        "cooldown_ticks": 16,
+        "turn_speed": 22,
+        "hits": [
+          {
+            "tick": 11,
+            "damage": 0.6,
+            "reach": 1.6,
+            "arc": 110,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 1.15,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ],
+            "lock_ticks": 4
+          },
+          {
+            "tick": 19,
+            "damage": 0.6,
+            "reach": 1.6,
+            "arc": 110,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 1.0,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ]
+          },
+          {
+            "tick": 30,
+            "damage": 1.0,
+            "reach": 2.4,
+            "arc": 360,
+            "knockback": 0.6,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 0.8,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ],
+            "aoe": true
+          }
+        ],
+        "lunges": [
+          {
+            "tick": 9,
+            "forward": 0.25
+          },
+          {
+            "tick": 17,
+            "forward": 0.2
+          },
+          {
+            "tick": 28,
+            "forward": 0.15
+          }
+        ]
+      },
+      {
+        "anim": "combo_thrust_echo",
+        "weight": 3.0,
+        "min_range": 0.0,
+        "max_range": 2.6,
+        "length_ticks": 40,
+        "cooldown_ticks": 16,
+        "turn_speed": 22,
+        "hits": [
+          {
+            "tick": 11,
+            "damage": 0.69,
+            "reach": 1.6,
+            "arc": 110,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 1.15,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ],
+            "lock_ticks": 4
+          },
+          {
+            "tick": 19,
+            "damage": 0.69,
+            "reach": 1.6,
+            "arc": 110,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 1.0,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ]
+          },
+          {
+            "tick": 29,
+            "damage": 1.265,
+            "reach": 3.2,
+            "arc": 40,
+            "knockback": 0.5,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.strong",
+              "volume": 1.0,
+              "pitch": 0.9,
+              "pitch_jitter": 0.06
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:crit"
+                },
+                "count": 10,
+                "offset": [
+                  0,
+                  1.1,
+                  -0.9
+                ],
+                "spread": [
+                  0.5,
+                  0.4,
+                  0.5
+                ],
+                "speed": 0.3
+              }
+            ]
+          },
+          {
+            "tick": 23,
+            "damage": 0.9199999999999999,
+            "reach": 3.6,
+            "arc": 140,
+            "knockback": 0.35,
+            "sound": {
+              "sound": "minecraft:entity.warden.attack_impact",
+              "volume": 1.2,
+              "pitch": 1.3,
+              "pitch_jitter": 0.05
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.5882352941176471,
+                    0.43137254901960786,
+                    0.5882352941176471
+                  ],
+                  "scale": 1.6
+                },
+                "count": 18,
+                "offset": [
+                  0,
+                  2.2,
+                  -1.8
+                ],
+                "spread": [
+                  1.4,
+                  0.8,
+                  1.4
+                ]
+              }
+            ],
+            "aoe": true
+          },
+          {
+            "tick": 31,
+            "damage": 0.9199999999999999,
+            "reach": 3.6,
+            "arc": 140,
+            "knockback": 0.35,
+            "sound": {
+              "sound": "minecraft:entity.warden.attack_impact",
+              "volume": 1.2,
+              "pitch": 1.3,
+              "pitch_jitter": 0.05
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.5882352941176471,
+                    0.43137254901960786,
+                    0.5882352941176471
+                  ],
+                  "scale": 1.6
+                },
+                "count": 18,
+                "offset": [
+                  0,
+                  2.2,
+                  -1.8
+                ],
+                "spread": [
+                  1.4,
+                  0.8,
+                  1.4
+                ]
+              }
+            ],
+            "aoe": true
+          },
+          {
+            "tick": 41,
+            "damage": 0.9199999999999999,
+            "reach": 3.6,
+            "arc": 140,
+            "knockback": 0.35,
+            "sound": {
+              "sound": "minecraft:entity.warden.attack_impact",
+              "volume": 1.2,
+              "pitch": 1.3,
+              "pitch_jitter": 0.05
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.5882352941176471,
+                    0.43137254901960786,
+                    0.5882352941176471
+                  ],
+                  "scale": 1.6
+                },
+                "count": 18,
+                "offset": [
+                  0,
+                  2.2,
+                  -1.8
+                ],
+                "spread": [
+                  1.4,
+                  0.8,
+                  1.4
+                ]
+              }
+            ],
+            "aoe": true
+          }
+        ],
+        "lunges": [
+          {
+            "tick": 9,
+            "forward": 0.25
+          },
+          {
+            "tick": 17,
+            "forward": 0.2
+          },
+          {
+            "tick": 27,
+            "forward": 0.55
+          }
+        ]
+      },
+      {
+        "anim": "combo_sweep_echo",
+        "weight": 3.0,
+        "min_range": 0.0,
+        "max_range": 2.6,
+        "length_ticks": 40,
+        "cooldown_ticks": 16,
+        "turn_speed": 22,
+        "hits": [
+          {
+            "tick": 11,
+            "damage": 0.69,
+            "reach": 1.6,
+            "arc": 110,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 1.15,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ],
+            "lock_ticks": 4
+          },
+          {
+            "tick": 19,
+            "damage": 0.69,
+            "reach": 1.6,
+            "arc": 110,
+            "knockback": 0.15,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 1.0,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ]
+          },
+          {
+            "tick": 30,
+            "damage": 1.15,
+            "reach": 2.4,
+            "arc": 360,
+            "knockback": 0.6,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 1.2,
+              "pitch": 0.8,
+              "pitch_jitter": 0.08
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ],
+            "aoe": true
+          },
+          {
+            "tick": 23,
+            "damage": 0.9199999999999999,
+            "reach": 3.6,
+            "arc": 140,
+            "knockback": 0.35,
+            "sound": {
+              "sound": "minecraft:entity.warden.attack_impact",
+              "volume": 1.2,
+              "pitch": 1.3,
+              "pitch_jitter": 0.05
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.5882352941176471,
+                    0.43137254901960786,
+                    0.5882352941176471
+                  ],
+                  "scale": 1.6
+                },
+                "count": 18,
+                "offset": [
+                  0,
+                  2.2,
+                  -1.8
+                ],
+                "spread": [
+                  1.4,
+                  0.8,
+                  1.4
+                ]
+              }
+            ],
+            "aoe": true
+          },
+          {
+            "tick": 31,
+            "damage": 0.9199999999999999,
+            "reach": 3.6,
+            "arc": 140,
+            "knockback": 0.35,
+            "sound": {
+              "sound": "minecraft:entity.warden.attack_impact",
+              "volume": 1.2,
+              "pitch": 1.3,
+              "pitch_jitter": 0.05
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.5882352941176471,
+                    0.43137254901960786,
+                    0.5882352941176471
+                  ],
+                  "scale": 1.6
+                },
+                "count": 18,
+                "offset": [
+                  0,
+                  2.2,
+                  -1.8
+                ],
+                "spread": [
+                  1.4,
+                  0.8,
+                  1.4
+                ]
+              }
+            ],
+            "aoe": true
+          },
+          {
+            "tick": 42,
+            "damage": 0.9199999999999999,
+            "reach": 3.6,
+            "arc": 140,
+            "knockback": 0.35,
+            "sound": {
+              "sound": "minecraft:entity.warden.attack_impact",
+              "volume": 1.2,
+              "pitch": 1.3,
+              "pitch_jitter": 0.05
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.5882352941176471,
+                    0.43137254901960786,
+                    0.5882352941176471
+                  ],
+                  "scale": 1.6
+                },
+                "count": 18,
+                "offset": [
+                  0,
+                  2.2,
+                  -1.8
+                ],
+                "spread": [
+                  1.4,
+                  0.8,
+                  1.4
+                ]
+              }
+            ],
+            "aoe": true
+          }
+        ],
+        "lunges": [
+          {
+            "tick": 9,
+            "forward": 0.25
+          },
+          {
+            "tick": 17,
+            "forward": 0.2
+          },
+          {
+            "tick": 28,
+            "forward": 0.15
+          }
+        ]
+      },
+      {
+        "anim": "delayed_cut",
+        "weight": 2.2,
+        "min_range": 2.0,
+        "max_range": 9.0,
+        "length_ticks": 46,
+        "cooldown_ticks": 24,
+        "turn_speed": 30,
+        "hits": [
+          {
+            "tick": 19,
+            "damage": 0.4,
+            "reach": 0.6,
+            "arc": 360,
+            "knockback": 0.4,
+            "once": true
+          }
+        ]
+      },
+      {
+        "anim": "wind_fan",
+        "weight": 1.6,
+        "min_range": 3.0,
+        "max_range": 12.0,
+        "length_ticks": 46,
+        "cooldown_ticks": 30,
+        "recharge_ticks": 120,
+        "turn_speed": 24,
+        "sound": {
+          "sound": "minecraft:entity.breeze.charge",
+          "volume": 1.6,
+          "pitch": 0.9,
+          "pitch_jitter": 0.05
+        },
+        "hits": [
+          {
+            "tick": 36,
+            "damage": 0.6,
+            "reach": 1.4,
+            "arc": 360,
+            "knockback": 0.5,
+            "sound": {
+              "sound": "minecraft:entity.generic.small_fall",
+              "volume": 1.4,
+              "pitch": 0.6,
+              "pitch_jitter": 0.05
+            },
+            "aoe": true
+          }
+        ]
+      },
+      {
+        "anim": "wind_fan_echo",
+        "weight": 1.6,
+        "min_range": 3.0,
+        "max_range": 12.0,
+        "length_ticks": 46,
+        "cooldown_ticks": 30,
+        "recharge_ticks": 120,
+        "turn_speed": 24,
+        "sound": {
+          "sound": "minecraft:entity.breeze.charge",
+          "volume": 1.6,
+          "pitch": 0.9,
+          "pitch_jitter": 0.05
+        },
+        "hits": [
+          {
+            "tick": 36,
+            "damage": 0.6,
+            "reach": 1.4,
+            "arc": 360,
+            "knockback": 0.5,
+            "sound": {
+              "sound": "minecraft:entity.generic.small_fall",
+              "volume": 1.4,
+              "pitch": 0.6,
+              "pitch_jitter": 0.05
+            },
+            "aoe": true
+          }
+        ]
+      },
+      {
+        "anim": "pillar_leap",
+        "weight": 1.4,
+        "min_range": 3.0,
+        "max_range": 12.0,
+        "length_ticks": 44,
+        "cooldown_ticks": 30,
+        "recharge_ticks": 160,
+        "turn_speed": 30,
+        "lunges": [
+          {
+            "tick": 14,
+            "forward": 1.0,
+            "up": 0.75,
+            "aim": true
+          }
+        ],
+        "hits": [
+          {
+            "tick": 34,
+            "damage": 1.4,
+            "reach": 3.0,
+            "arc": 360,
+            "knockback": 1.0,
+            "sound": {
+              "sound": "minecraft:entity.generic.explode",
+              "volume": 1.2,
+              "pitch": 0.7,
+              "pitch_jitter": 0.05
+            },
+            "aoe": true,
+            "lift": 0.35
+          }
+        ]
+      },
+      {
+        "anim": "pillar_ricochet",
+        "weight": 1.2,
+        "min_range": 3.0,
+        "max_range": 12.0,
+        "length_ticks": 28,
+        "cooldown_ticks": 24,
+        "recharge_ticks": 140,
+        "turn_speed": 30,
+        "hits": [
+          {
+            "tick": 13,
+            "damage": 0.4,
+            "reach": 0.6,
+            "arc": 360,
+            "knockback": 0.4,
+            "once": true
+          }
+        ]
+      },
+      {
+        "anim": "cross_cut",
+        "weight": 2.6,
+        "min_range": 2.0,
+        "max_range": 9.0,
+        "length_ticks": 60,
+        "cooldown_ticks": 26,
+        "recharge_ticks": 100,
+        "turn_speed": 30,
+        "hits": [
+          {
+            "tick": 17,
+            "damage": 0.4,
+            "reach": 0.6,
+            "arc": 360,
+            "knockback": 0.4,
+            "once": true
+          }
+        ]
+      },
+      {
+        "anim": "fissure",
+        "weight": 1.8,
+        "min_range": 2.0,
+        "max_range": 12.0,
+        "length_ticks": 36,
+        "cooldown_ticks": 26,
+        "recharge_ticks": 120,
+        "turn_speed": 26,
+        "sound": {
+          "sound": "minecraft:block.deepslate.break",
+          "volume": 1.6,
+          "pitch": 0.5,
+          "pitch_jitter": 0.05
+        },
+        "hits": [
+          {
+            "tick": 18,
+            "damage": 0.8,
+            "reach": 1.6,
+            "arc": 120,
+            "knockback": 0.6,
+            "sound": {
+              "sound": "minecraft:block.deepslate.break",
+              "volume": 2.0,
+              "pitch": 0.6,
+              "pitch_jitter": 0.05
+            },
+            "aoe": true
+          }
+        ]
+      },
+      {
+        "anim": "iai",
+        "weight": 3.0,
+        "min_range": 0.0,
+        "max_range": 24.0,
+        "length_ticks": 100,
+        "cooldown_ticks": 20,
+        "recharge_ticks": 500,
+        "turn_speed": 10,
+        "hits": [
+          {
+            "tick": 62,
+            "damage": 2.2,
+            "reach": 24.0,
+            "arc": 360,
+            "knockback": 1.2,
+            "sound": {
+              "sound": "minecraft:entity.player.attack.sweep",
+              "volume": 2.0,
+              "pitch": 0.5,
+              "pitch_jitter": 0.05
+            },
+            "particles": [
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "offset": [
+                  0,
+                  1.1,
+                  -1.3
+                ]
+              }
+            ],
+            "aoe": true
+          }
+        ]
+      }
+    ],
+    "dormant": {
+      "wake_range": 10,
+      "wake_height": 6,
+      "wake_on_damage": true,
+      "wake_anim": "wake",
+      "wake_ticks": 60,
+      "rest_ticks": 400,
+      "rest_anim": "wake",
+      "rest_anim_ticks": 20,
+      "leash_range": 40,
+      "regen_per_second": 0.05,
+      "wake_sound": {
+        "sound": "minecraft:block.grindstone.use",
+        "volume": 1.2,
+        "pitch": 0.6,
+        "pitch_jitter": 0.05
+      },
+      "wake_timed_sounds": [
+        {
+          "tick": 22,
+          "sound": "minecraft:item.armor.equip_iron",
+          "volume": 1.5,
+          "pitch": 0.8,
+          "pitch_jitter": 0.05
+        },
+        {
+          "tick": 32,
+          "sound": "minecraft:entity.player.attack.strong",
+          "volume": 1.0,
+          "pitch": 1.6,
+          "pitch_jitter": 0.06
+        }
+      ]
+    },
+    "dangle": [
+      {
+        "bones": [
+          "ribbon"
+        ],
+        "dir": [
+          0,
+          -1,
+          0
+        ],
+        "gain": 10.0,
+        "max_deg": 70,
+        "stiffness": 30,
+        "damping": 3.5
+      }
+    ],
+    "boss": {
+      "translucent": {
+        "bone_prefix": "shade_",
+        "alpha": 0.55
+      },
+      "duel": {
+        "min_distance": 3.0,
+        "max_distance": 5.0,
+        "strafe_speed": 0.75,
+        "strafe_ticks_min": 25,
+        "strafe_ticks_max": 60,
+        "strafe_left": "strafe_l",
+        "strafe_right": "strafe_r",
+        "backstep_anim": "backstep",
+        "backstep_ticks": 10,
+        "backstep_push": 0.75,
+        "backstep_after_hits": 2,
+        "backstep_window_ticks": 40,
+        "backstep_cooldown_ticks": 60
+      },
+      "phases": [
+        {
+          "health_fraction": 0.6,
+          "transition_anim": "possession",
+          "transition_ticks": 60,
+          "texture": "oldstories:textures/entity/fallen_champion_p2.png",
+          "idle_anim": "idle",
+          "locked_attacks": [
+            "combo_thrust_echo",
+            "combo_sweep_echo",
+            "wind_fan_echo",
+            "cross_cut",
+            "fissure"
+          ],
+          "retired_attacks": [
+            "combo_thrust",
+            "combo_sweep",
+            "wind_fan"
+          ],
+          "cooldown_mul": 0.75,
+          "damage_mul": 1.15,
+          "opener": "cross_cut",
+          "start_sounds": [
+            {
+              "sound": "minecraft:entity.warden.nearby_closer",
+              "volume": 1.6,
+              "pitch": 1.4,
+              "pitch_jitter": 0.05
+            },
+            {
+              "sound": "minecraft:ambient.soul_sand_valley.mood",
+              "volume": 2.0,
+              "pitch": 0.8,
+              "pitch_jitter": 0.05
+            }
+          ],
+          "burst_tick": 50,
+          "burst_sounds": [
+            {
+              "sound": "minecraft:entity.warden.roar",
+              "volume": 2.0,
+              "pitch": 1.4,
+              "pitch_jitter": 0.05
+            },
+            {
+              "sound": "minecraft:entity.wither.spawn",
+              "volume": 0.8,
+              "pitch": 1.6,
+              "pitch_jitter": 0.05
+            }
+          ],
+          "burst_particles": [
+            {
+              "particle": {
+                "type": "minecraft:dust",
+                "color": [
+                  0.6666666666666666,
+                  0.47058823529411764,
+                  0.6666666666666666
+                ],
+                "scale": 2.0
+              },
+              "count": 60,
+              "offset": [
+                0,
+                2.5,
+                0.4
+              ],
+              "spread": [
+                1.2,
+                1.4,
+                1.2
+              ],
+              "speed": 0.1
+            }
+          ],
+          "push_radius": 4.0,
+          "push_strength": 1.0
+        },
+        {
+          "health_fraction": 0.25,
+          "transition_anim": "the_void",
+          "transition_ticks": 70,
+          "texture": "oldstories:textures/entity/fallen_champion_p3.png",
+          "idle_anim": "tired_idle",
+          "locked_attacks": [
+            "iai"
+          ],
+          "retired_attacks": [
+            "combo_thrust_echo",
+            "combo_sweep_echo",
+            "wind_fan_echo",
+            "cross_cut",
+            "fissure"
+          ],
+          "restore_attacks": [
+            "combo_thrust",
+            "combo_sweep"
+          ],
+          "cooldown_mul": 0.9,
+          "damage_mul": 1.0,
+          "opener": "iai",
+          "start_sounds": [
+            {
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 2.0,
+              "pitch": 0.6,
+              "pitch_jitter": 0.05
+            }
+          ],
+          "burst_tick": 34,
+          "burst_sounds": [
+            {
+              "sound": "minecraft:entity.warden.sonic_boom",
+              "volume": 1.0,
+              "pitch": 0.6,
+              "pitch_jitter": 0.05
+            },
+            {
+              "sound": "minecraft:entity.player.hurt",
+              "volume": 1.0,
+              "pitch": 0.6,
+              "pitch_jitter": 0.05
+            }
+          ],
+          "burst_particles": [
+            {
+              "particle": {
+                "type": "minecraft:dust",
+                "color": [
+                  0.35294117647058826,
+                  0.1568627450980392,
+                  0.35294117647058826
+                ],
+                "scale": 2.2
+              },
+              "count": 80,
+              "offset": [
+                0,
+                3.0,
+                0.4
+              ],
+              "spread": [
+                1.0,
+                2.0,
+                1.0
+              ],
+              "speed": 0.15
+            }
+          ],
+          "shade_entity": "oldstories:champion_shade",
+          "push_radius": 4.0,
+          "push_strength": 1.0
+        }
+      ],
+      "moves": {
+        "delayed_cut": {
+          "dash": {
+            "lock_tick": 14,
+            "start_tick": 18,
+            "end_tick": 22,
+            "distance": 9.0,
+            "overshoot": 2.0
+          },
+          "line_marker": {
+            "from_tick": 8,
+            "to_tick": 32,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.9215686274509803,
+                0.8823529411764706,
+                0.8235294117647058
+              ],
+              "scale": 0.7
+            },
+            "spacing": 0.5,
+            "every_ticks": 2
+          },
+          "line_hits": [
+            {
+              "tick": 32,
+              "dash": 0,
+              "width": 0.8,
+              "damage": 1.6,
+              "knockback": 0.3,
+              "sound": {
+                "sound": "minecraft:item.trident.riptide_1",
+                "volume": 1.4,
+                "pitch": 1.6,
+                "pitch_jitter": 0.05
+              },
+              "particles": [
+                {
+                  "particle": {
+                    "type": "minecraft:sweep_attack"
+                  },
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "sounds": [
+            {
+              "tick": 8,
+              "sound": "minecraft:block.grindstone.use",
+              "volume": 1.4,
+              "pitch": 0.7,
+              "pitch_jitter": 0.05
+            },
+            {
+              "tick": 16,
+              "sound": "minecraft:item.armor.equip_chain",
+              "volume": 1.6,
+              "pitch": 1.5,
+              "pitch_jitter": 0.03
+            }
+          ]
+        },
+        "wind_fan": {
+          "projectiles": [
+            {
+              "tick": 17,
+              "count": 3,
+              "spread_deg": 40,
+              "speed": 14.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:champion_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.0,
+                "pitch_jitter": 0.05
+              }
+            },
+            {
+              "tick": 23,
+              "count": 5,
+              "spread_deg": 70,
+              "speed": 14.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:champion_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.0,
+                "pitch_jitter": 0.05
+              }
+            },
+            {
+              "tick": 29,
+              "count": 1,
+              "spread_deg": 0,
+              "speed": 22.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:champion_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.3,
+                "pitch_jitter": 0.05
+              }
+            }
+          ]
+        },
+        "wind_fan_echo": {
+          "projectiles": [
+            {
+              "tick": 17,
+              "count": 3,
+              "spread_deg": 40,
+              "speed": 14.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:champion_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.0,
+                "pitch_jitter": 0.05
+              }
+            },
+            {
+              "tick": 23,
+              "count": 5,
+              "spread_deg": 70,
+              "speed": 14.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:champion_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.0,
+                "pitch_jitter": 0.05
+              }
+            },
+            {
+              "tick": 29,
+              "count": 1,
+              "spread_deg": 0,
+              "speed": 22.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:champion_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.3,
+                "pitch_jitter": 0.05
+              }
+            },
+            {
+              "tick": 29,
+              "count": 3,
+              "spread_deg": 66.0,
+              "speed": 14.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:shade_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.0,
+                "pitch_jitter": 0.05
+              }
+            },
+            {
+              "tick": 35,
+              "count": 5,
+              "spread_deg": 108.0,
+              "speed": 14.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:shade_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.0,
+                "pitch_jitter": 0.05
+              }
+            },
+            {
+              "tick": 41,
+              "count": 1,
+              "spread_deg": 10.0,
+              "speed": 22.0,
+              "range": 14.0,
+              "damage": 0.5,
+              "width": 1.2,
+              "fx": "oldstories:shade_crescent",
+              "sound": {
+                "sound": "minecraft:entity.breeze.shoot",
+                "volume": 1.4,
+                "pitch": 1.3,
+                "pitch_jitter": 0.05
+              }
+            }
+          ]
+        },
+        "pillar_leap": {
+          "pillar": {
+            "mode": "leap",
+            "search_radius": 10.0,
+            "min_height": 3
+          },
+          "slam_fx": "oldstories:gargoyle_slam",
+          "sounds": [
+            {
+              "tick": 8,
+              "sound": "minecraft:block.stone.step",
+              "volume": 1.6,
+              "pitch": 0.8,
+              "pitch_jitter": 0.05
+            },
+            {
+              "tick": 14,
+              "sound": "minecraft:block.stone.step",
+              "volume": 1.6,
+              "pitch": 0.7,
+              "pitch_jitter": 0.05
+            }
+          ]
+        },
+        "pillar_ricochet": {
+          "dash": {
+            "lock_tick": 7,
+            "start_tick": 9,
+            "end_tick": 13,
+            "distance": 9.0,
+            "overshoot": 2.0
+          },
+          "line_marker": {
+            "from_tick": 8,
+            "to_tick": 23,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.9215686274509803,
+                0.8823529411764706,
+                0.8235294117647058
+              ],
+              "scale": 0.7
+            },
+            "spacing": 0.5,
+            "every_ticks": 2
+          },
+          "line_hits": [
+            {
+              "tick": 23,
+              "dash": 0,
+              "width": 0.8,
+              "damage": 1.4,
+              "knockback": 0.3,
+              "sound": {
+                "sound": "minecraft:item.trident.riptide_1",
+                "volume": 1.4,
+                "pitch": 1.6,
+                "pitch_jitter": 0.05
+              },
+              "particles": [
+                {
+                  "particle": {
+                    "type": "minecraft:sweep_attack"
+                  },
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "sounds": [
+            {
+              "tick": 8,
+              "sound": "minecraft:block.grindstone.use",
+              "volume": 1.4,
+              "pitch": 0.7,
+              "pitch_jitter": 0.05
+            },
+            {
+              "tick": 7,
+              "sound": "minecraft:item.armor.equip_chain",
+              "volume": 1.6,
+              "pitch": 1.5,
+              "pitch_jitter": 0.03
+            }
+          ],
+          "pillar": {
+            "mode": "ricochet",
+            "search_radius": 10.0,
+            "min_height": 3,
+            "bounces_phase2": 3
+          }
+        },
+        "cross_cut": {
+          "dashes": [
+            {
+              "lock_tick": 13,
+              "start_tick": 16,
+              "end_tick": 20,
+              "distance": 9.0,
+              "overshoot": 2.0
+            },
+            {
+              "lock_tick": 25,
+              "start_tick": 28,
+              "end_tick": 32,
+              "distance": 9.0,
+              "overshoot": 2.0,
+              "cross": true
+            }
+          ],
+          "line_marker": {
+            "from_tick": 11,
+            "to_tick": 46,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.7843137254901961,
+                0.47058823529411764,
+                0.7450980392156863
+              ],
+              "scale": 0.8
+            },
+            "spacing": 0.5,
+            "every_ticks": 2
+          },
+          "line_hits": [
+            {
+              "tick": 46,
+              "dash": 0,
+              "width": 0.9,
+              "damage": 1.0,
+              "knockback": 0.4,
+              "sound": {
+                "sound": "minecraft:entity.warden.sonic_boom",
+                "volume": 0.8,
+                "pitch": 1.6,
+                "pitch_jitter": 0.05
+              },
+              "particles": [
+                {
+                  "particle": {
+                    "type": "minecraft:dust",
+                    "color": [
+                      0.7843137254901961,
+                      0.35294117647058826,
+                      0.7058823529411765
+                    ],
+                    "scale": 1.4
+                  },
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "tick": 46,
+              "dash": 1,
+              "width": 0.9,
+              "damage": 1.0,
+              "knockback": 0.4,
+              "sound": {
+                "sound": "minecraft:entity.warden.sonic_boom",
+                "volume": 0.8,
+                "pitch": 1.6,
+                "pitch_jitter": 0.05
+              },
+              "particles": [
+                {
+                  "particle": {
+                    "type": "minecraft:dust",
+                    "color": [
+                      0.7843137254901961,
+                      0.35294117647058826,
+                      0.7058823529411765
+                    ],
+                    "scale": 1.4
+                  },
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "sounds": [
+            {
+              "tick": 11,
+              "sound": "minecraft:block.grindstone.use",
+              "volume": 1.4,
+              "pitch": 0.7,
+              "pitch_jitter": 0.05
+            },
+            {
+              "tick": 14,
+              "sound": "minecraft:item.armor.equip_chain",
+              "volume": 1.6,
+              "pitch": 1.5,
+              "pitch_jitter": 0.03
+            },
+            {
+              "tick": 26,
+              "sound": "minecraft:item.armor.equip_chain",
+              "volume": 1.6,
+              "pitch": 1.5,
+              "pitch_jitter": 0.03
+            },
+            {
+              "tick": 36,
+              "sound": "minecraft:entity.warden.nearby_closer",
+              "volume": 1.6,
+              "pitch": 1.4,
+              "pitch_jitter": 0.05
+            }
+          ]
+        },
+        "fissure": {
+          "fissures": [
+            {
+              "tick": 18,
+              "count": 3,
+              "spread_deg": 30,
+              "offset_deg": 0,
+              "length": 12.0,
+              "speed": 10.0,
+              "width": 0.9,
+              "damage": 0.9,
+              "fx": "oldstories:champion_fissure"
+            },
+            {
+              "tick": 28,
+              "count": 3,
+              "spread_deg": 30,
+              "offset_deg": 15,
+              "length": 12.0,
+              "speed": 10.0,
+              "width": 0.9,
+              "damage": 0.9,
+              "fx": "oldstories:champion_fissure"
+            }
+          ]
+        },
+        "iai": {
+          "iai": {
+            "safe_radius": 2.0,
+            "silence_from_tick": 10,
+            "silence_to_tick": 62,
+            "uninterruptible": true
+          },
+          "sounds": [
+            {
+              "tick": 10,
+              "sound": "minecraft:item.armor.equip_chain",
+              "volume": 1.6,
+              "pitch": 1.5,
+              "pitch_jitter": 0.03
+            },
+            {
+              "tick": 14,
+              "sound": "minecraft:block.note_block.chime",
+              "volume": 2.0,
+              "pitch": 1.19,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 24,
+              "sound": "minecraft:block.note_block.chime",
+              "volume": 2.0,
+              "pitch": 1.06,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 34,
+              "sound": "minecraft:block.note_block.chime",
+              "volume": 2.0,
+              "pitch": 0.94,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 44,
+              "sound": "minecraft:block.note_block.chime",
+              "volume": 2.0,
+              "pitch": 0.89,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 53,
+              "sound": "minecraft:block.note_block.chime",
+              "volume": 2.0,
+              "pitch": 0.79,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 62,
+              "sound": "minecraft:block.note_block.chime",
+              "volume": 2.0,
+              "pitch": 0.7,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 19,
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 1.5,
+              "pitch": 0.8,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 29,
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 1.5,
+              "pitch": 0.8,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 39,
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 1.5,
+              "pitch": 0.8,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 49,
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 1.5,
+              "pitch": 0.8,
+              "pitch_jitter": 0.0
+            },
+            {
+              "tick": 58,
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 1.5,
+              "pitch": 0.8,
+              "pitch_jitter": 0.0
+            }
+          ]
+        }
+      },
+      "defeat": {
+        "anim": "kneel",
+        "anim_ticks": 80,
+        "loop_anim": "defeated",
+        "fact": "fallen_champion_defeated"
+      }
+    },
+    "gaits": [
+      {
+        "anim": "walk",
+        "stride": 1.374,
+        "cycle": 0.9
+      },
+      {
+        "anim": "run",
+        "stride": 2.394,
+        "cycle": 0.55,
+        "enter": 0.142,
+        "exit": 0.116
+      }
+    ],
+    "render_scale": 0.5
+  }
+}

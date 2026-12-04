@@ -209,3 +209,24 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
 - **Som prometido na ficha tem que virar som no JSON.** O Vigia abria a boca no despertar sem gritar: a prévia é muda e o QA
   não confere. Antes de instalar, passe a ficha linha a linha atrás de cada som (grito, rugido, estalo) e confira o tick.
   Som no meio do despertar usa `dormant.wake_timed_sounds`; `wake_sound(s)` tocam no começo.
+
+## Campeão Caído: humanoide e chefe de várias fases (fallen_champion, 2026-12-04)
+- **Humano tem de parecer Minecraft.** A primeira forma (rosto esculpido em meio pixel, 48 px de autoria) foi recusada:
+  "não parece Minecraft". Humano/NPC usa o corpo do jogador (cabeça 8x8x8, tronco 8x12x4, membros 4x12x4), pintura em
+  pixel de 1 px (`px()` do script arredonda as coordenadas antes do ruído) e o rosto PINTADO; o detalhe extra vem de
+  peças simples por cima. Membros em dois trechos (cotovelo, joelho) não mudam a silhueta e deixam animar.
+- **O que não é humano pode ter mais detalhe** (a sombra: meio pixel, armadura em camadas), sem destoar do resto.
+- **Mudança de aparência por fase = variante de textura** (`m.tex_variants` com um estado lido pelos materiais), não
+  geometria nova: o rosto possuído avança em três texturas.
+- **Penduricalho que ficaria estático e feio vira cadeia de ossos ondulando** (penacho em 4 segmentos com onda viajante
+  no controlador de fase).
+- **Eco/cópia de gesto:** copie só a DIFERENÇA em relação ao quadro 0 (`shade_echo`), senão o eco começa já na pose da
+  guarda e fica com o braço levantado o golpe inteiro.
+- **Algo grande preso ao peito tomba junto quando o peito inclina.** A sombra vai na raiz (`root`), não no `chest`.
+- **Pernas no ar (salto feito só na animação):** os alvos do IK dos pés têm de subir junto com o corpo (y do pé ≈ y do
+  corpo − encolhimento), senão a perna estica até o chão.
+- **Golpes com movimento grande (passo-relâmpago) não andam pela animação:** o servidor move o mob (BossMoveRunner) e a
+  animação só faz a pose; o aviso `reach` do qa.txt é esperado nesses golpes.
+- **Record do Minecraft tem limite de 16 campos:** `Model` e `MobAttack` já estavam cheios; o kit de chefe entrou como
+  um campo só (`model.boss`) e `family` + `family_death_range` viraram um MapCodec solto (`FamilyLink`).
+

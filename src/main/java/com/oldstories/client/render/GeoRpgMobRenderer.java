@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.oldstories.entity.GeoRpgMob;
 
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -11,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
@@ -47,6 +50,46 @@ public class GeoRpgMobRenderer extends GeoEntityRenderer<GeoRpgMob> {
         this.scaleHeight = renderScale;
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         MobBeamRenderer.render(entity, partialTick, poseStack, bufferSource);
+    }
+
+    /** Dentro da subárvore translúcida (kit de chefe): os filhos herdam o tipo e a cor. */
+    private boolean inTranslucent = false;
+
+    /**
+     * Kit de chefe ("boss.translucent"): o osso cujo nome começa com o prefixo e todos os filhos dele (a sombra do
+     * campeão) saem translúcidos, com o alfa do JSON. Só na passada base; as camadas (brilho, auréola) seguem iguais.
+     */
+    @Override
+    public void renderRecursively(PoseStack poseStack, GeoRpgMob animatable, GeoBone bone, RenderType renderType,
+                                  MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
+                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+        if (!isReRender && !inTranslucent) {
+            String spec = animatable.getTranslucentSpec();
+            int bar = spec.indexOf('|');
+            if (bar > 0 && bone.getName().startsWith(spec.substring(0, bar))) {
+                float alpha;
+                try {
+                    alpha = Float.parseFloat(spec.substring(bar + 1));
+                } catch (NumberFormatException e) {
+                    alpha = 0.55F;
+                }
+                int a = Math.round(Math.max(0F, Math.min(1F, alpha)) * ((colour >>> 24) & 0xFF));
+                RenderType translucent = RenderType.entityTranslucent(getTextureLocation(animatable));
+                inTranslucent = true;
+                try {
+                    super.renderRecursively(poseStack, animatable, bone, translucent, bufferSource,
+                            bufferSource.getBuffer(translucent), false, partialTick, packedLight, packedOverlay,
+                            (a << 24) | (colour & 0xFFFFFF));
+                } finally {
+                    inTranslucent = false;
+                }
+                // o resto do modelo volta para o buffer de antes (getBuffer trocou o lote ativo)
+                bufferSource.getBuffer(renderType);
+                return;
+            }
+        }
+        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender,
+                partialTick, packedLight, packedOverlay, colour);
     }
 
     /** Com um raio na tela o mob é desenhado mesmo fora da visão: a ponta pode estar na frente da câmera. */

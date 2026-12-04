@@ -157,6 +157,8 @@ public record MobDefinition(
      *   (que não são líderes) a até esse raio perdem a brasa: viram pedra e morrem em poucos segundos, com XP e
      *   drops normais, para quem mais machucou o líder.
      * - phases: segunda fase com a vida baixa (ver {@link MobPhases}).
+     * - boss: o kit de chefe (IA de duelista, golpes com passo-relâmpago, várias fases, sombra translúcida);
+     *   ver {@link BossKit}.
      * - dangle: balanço no cliente que acompanha o movimento real (ver {@link MobDangle}).
      * - render_scale: escala SÓ VISUAL do modelo (padrão 1). A forja escreve 1/k quando autora o
      *   modelo com k texels por pixel (geometria k vezes maior no arquivo). Não mexe na hitbox, que
@@ -165,7 +167,7 @@ public record MobDefinition(
     public record Model(ResourceLocation geo, float width, float height, float walkAnimSpeed,
                         List<MobAttack> attacks, int hurtTicks, List<Burst> ambient, float renderScale,
                         List<Gait> gaits, Optional<Flight> flight, Optional<Dormant> dormant,
-                        Optional<String> family, List<ResourceLocation> textureVariants, float familyDeathRange,
+                        FamilyLink familyLink, List<ResourceLocation> textureVariants, Optional<BossKit> boss,
                         Optional<MobPhases> phases, List<MobDangle> dangle) {
         public static final Codec<Model> CODEC = RecordCodecBuilder.<Model>create(instance -> instance.group(
                 ResourceLocation.CODEC.fieldOf("geo").forGetter(Model::geo),
@@ -179,15 +181,36 @@ public record MobDefinition(
                 Gait.CODEC.listOf().optionalFieldOf("gaits", List.of()).forGetter(Model::gaits),
                 Flight.CODEC.optionalFieldOf("flight").forGetter(Model::flight),
                 Dormant.CODEC.optionalFieldOf("dormant").forGetter(Model::dormant),
-                Codec.STRING.optionalFieldOf("family").forGetter(Model::family),
+                FamilyLink.MAP_CODEC.forGetter(Model::familyLink),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("texture_variants", List.of())
                         .forGetter(Model::textureVariants),
-                Codec.floatRange(0F, 256F).optionalFieldOf("family_death_range", 0F).forGetter(Model::familyDeathRange),
+                BossKit.CODEC.optionalFieldOf("boss").forGetter(Model::boss),
                 MobPhases.CODEC.optionalFieldOf("phases").forGetter(Model::phases),
                 MobDangle.CODEC.listOf().optionalFieldOf("dangle", List.of()).forGetter(Model::dangle)
         ).apply(instance, Model::new)).validate(model -> model.attacks().isEmpty()
                 ? DataResult.error(() -> "o modelo precisa de pelo menos um ataque em \"attacks\"")
                 : DataResult.success(model));
+
+        public Optional<String> family() {
+            return familyLink.family();
+        }
+
+        public float familyDeathRange() {
+            return familyLink.deathRange();
+        }
+    }
+
+    /**
+     * "family" e "family_death_range" soltos no objeto do modelo (juntos num campo só porque o construtor de
+     * codecs do Minecraft aceita no máximo 16 campos por record).
+     */
+    public record FamilyLink(Optional<String> family, float deathRange) {
+        public static final com.mojang.serialization.MapCodec<FamilyLink> MAP_CODEC =
+                RecordCodecBuilder.mapCodec(instance -> instance.group(
+                        Codec.STRING.optionalFieldOf("family").forGetter(FamilyLink::family),
+                        Codec.floatRange(0F, 256F).optionalFieldOf("family_death_range", 0F)
+                                .forGetter(FamilyLink::deathRange)
+                ).apply(instance, FamilyLink::new));
     }
 
     /**

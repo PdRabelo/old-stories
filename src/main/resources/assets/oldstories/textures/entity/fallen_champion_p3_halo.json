@@ -1,0 +1,22 @@
+{
+  "halos": [
+    {
+      "bone": "shade_head",
+      "offset": [
+        0,
+        11.0,
+        -9.0
+      ],
+      "radius": 7.0,
+      "color": [
+        214,
+        92,
+        160
+      ],
+      "alpha": 0.55,
+      "pulse": 0.25,
+      "period": 2.6,
+      "toward_camera": 4.0
+    }
+  ]
+}

@@ -17,6 +17,24 @@
       "pulse": 0.25,
       "period": 2.6,
       "toward_camera": 4.0
+    },
+    {
+      "bone": "shade_body",
+      "offset": [
+        0,
+        8.0,
+        -3.0
+      ],
+      "radius": 8.0,
+      "color": [
+        200,
+        70,
+        150
+      ],
+      "alpha": 0.6,
+      "pulse": 0.4,
+      "period": 1.1,
+      "toward_camera": 6.0
     }
   ]
 }

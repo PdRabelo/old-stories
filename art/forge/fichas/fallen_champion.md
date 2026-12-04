@@ -381,3 +381,12 @@ alguma coisa alta e vazia luta com ele.
   forjado; até lá a fase 2 avisa no log e segue sem eles.
 - Fora: o shader de tela do Esquecimento (só os ícones somem).
 
+## Sombra macabra (2026-12-04, pedido do usuário: "parece skill, não possessão")
+- Contorno aceso removido (no jogo virava aramado). Brilho só na fresta, na fenda do elmo, no núcleo, nas rachaduras
+  (poucas e finas) e no fio da espada.
+- Elmo rachado com olhos no fundo da fenda, viseira de baixo arrancada (boca escura, dentes de agulha, mandíbula que
+  abre e fecha), chifres torcidos; costelas e espinha no lugar das lâminas da cintura, com o núcleo pulsando (halo);
+  garras longas; quatro tentáculos nas costas; postura curvada e torta, ombro esquerdo caído, tranco de cabeça.
+- Capa e farrapos em faixas articuladas com onda viajante (laço no controlador de fase); tentáculos se contorcendo.
+  "Ondulação dos pixels" de verdade (textura animada) o motor de mob não tem; a onda é da geometria.
+

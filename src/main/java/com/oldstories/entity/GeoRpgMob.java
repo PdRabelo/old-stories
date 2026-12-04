@@ -266,6 +266,19 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** A fase em que está entrando, durante a troca. */
     private MobPhases transitionPhase;
     private final BossMoveRunner bossRunner = new BossMoveRunner(this);
+    private final BossHazards hazards = new BossHazards(this);
+    // salto em arco (kit de chefe): de onde, para onde, quantos ticks, altura acima do mais alto dos dois
+    private Vec3 arcFrom;
+    private Vec3 arcTo;
+    private int arcTicks;
+    private int arcTotal;
+    private double arcHeight;
+    // guarda (kit de chefe)
+    private int guardTicks;
+    private int guardBrokenTicks;
+    private long guardReadyAt;
+    private int riposteIn = -1;
+    private LivingEntity riposteTarget;
     /** Ticks do mundo em que o duelista apanhou (para o salto para trás). */
     private final java.util.ArrayDeque<Long> recentHurts = new java.util.ArrayDeque<>();
     private long backstepReadyAt;
@@ -1175,7 +1188,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     public boolean canStartAttack() {
         return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch
-                && !isTransitioning() && !isHoldingStill();
+                && !isTransitioning() && !isHoldingStill() && guardTicks <= 0 && guardBrokenTicks <= 0 && !isArcing();
     }
 
     /** Armando o golpe (antes do primeiro impacto): ainda pode girar para o alvo. */
@@ -1235,7 +1248,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         double gap = attackGap(target);
         List<Integer> pool = new ArrayList<>();
         for (int i = 0; i < attacks.size(); i++) {
-            if (isAttackAvailable(i) && attacks.get(i).inRange(gap)) {
+            if (isAttackAvailable(i) && attacks.get(i).inRange(gap) && !isReactionOnly(i)) {
                 pool.add(i);
             }
         }
@@ -1273,7 +1286,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         List<Integer> pool = new ArrayList<>();
         for (int i = 0; i < attacks.size(); i++) {
-            if (isAttackAvailable(i)) {
+            if (isAttackAvailable(i) && !isReactionOnly(i)) {
                 pool.add(i);
             }
         }
@@ -1471,6 +1484,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (isAttacking()) {
             endAttack();
         }
+        endGuard();
+        guardBrokenTicks = 0;
+        riposteIn = -1;
         rayRunner.clear();
         getNavigation().stop();
         transitionPhase = next;
@@ -1524,6 +1540,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     private void resetPhase() {
         transitionTicks = 0;
+        hazards.clear();
         openerIndex = -1;
         attackReadyAt = new long[attacks.size()];
         if (phases != null || !bossPhases.isEmpty()) {
@@ -1535,6 +1552,150 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     // --- Kit de chefe ---
+
+    public BossHazards getHazards() {
+        return hazards;
+    }
+
+    /** Golpe que só sai como reação (a resposta da guarda): fica fora do sorteio. */
+    private boolean isReactionOnly(int index) {
+        return boss != null && boss.guard().isPresent() && boss.guard().get().riposte().equals(attacks.get(index).anim());
+    }
+
+    /** Começa o golpe {@code index} sem olhar o alcance (golpe de pilar, resposta da guarda). */
+    public boolean forceAttack(LivingEntity target, int index) {
+        if (index < 0 || index >= attacks.size() || isAttacking() || isTransitioning()) {
+            return false;
+        }
+        return beginAttack(target, index);
+    }
+
+    public int attackIndex(String anim) {
+        for (int i = 0; i < attacks.size(); i++) {
+            if (attacks.get(i).anim().equals(anim)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Voa em parábola até {@code to} em {@code ticks} ticks (salto, pulo de pilar em pilar). */
+    public void startArc(Vec3 to, int ticks, double height) {
+        arcFrom = position();
+        arcTo = to;
+        arcTotal = Math.max(1, ticks);
+        arcTicks = 0;
+        arcHeight = height;
+        setNoGravity(true);
+        Vec3 d = to.subtract(arcFrom);
+        if (d.horizontalDistanceSqr() > 1.0E-4) {
+            float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90F;
+            setYRot(yaw);
+            yBodyRot = yaw;
+            yHeadRot = yaw;
+        }
+    }
+
+    public boolean isArcing() {
+        return arcTo != null;
+    }
+
+    private void tickArc() {
+        if (arcTo == null) {
+            return;
+        }
+        arcTicks++;
+        double u = Math.min(1.0, arcTicks / (double) arcTotal);
+        double top = Math.max(arcFrom.y, arcTo.y) + arcHeight;
+        double base = arcFrom.y + (arcTo.y - arcFrom.y) * u;
+        double mid = (arcFrom.y + arcTo.y) / 2;
+        double y = base + (top - mid) * 4 * u * (1 - u);
+        setPos(arcFrom.x + (arcTo.x - arcFrom.x) * u, y, arcFrom.z + (arcTo.z - arcFrom.z) * u);
+        setDeltaMovement(Vec3.ZERO);
+        getNavigation().stop();
+        fallDistance = 0;
+        if (arcTicks >= arcTotal) {
+            arcTo = null;
+            setNoGravity(false);
+        }
+    }
+
+    public boolean isGuarding() {
+        return guardTicks > 0;
+    }
+
+    public boolean isGuardBroken() {
+        return guardBrokenTicks > 0;
+    }
+
+    /** Pode entrar na guarda agora (o duelista decide quando). */
+    public boolean canGuard() {
+        return boss != null && boss.guard().isPresent() && !isAttacking() && !isTransitioning() && guardTicks <= 0
+                && guardBrokenTicks <= 0 && !isArcing() && level().getGameTime() >= guardReadyAt;
+    }
+
+    public void startGuard() {
+        BossKit.Guard g = boss.guard().get();
+        guardTicks = g.maxTicks();
+        guardReadyAt = level().getGameTime() + g.cooldownTicks();
+        getNavigation().stop();
+        playAction(g.anim(), g.maxTicks());
+        g.enterSound().ifPresent(sound -> sound.play(level(), this));
+    }
+
+    private void endGuard() {
+        if (guardTicks > 0 && boss != null) {
+            clearActionIf(boss.guard().get().anim());
+        }
+        guardTicks = 0;
+    }
+
+    private void tickGuard() {
+        if (guardTicks > 0 && --guardTicks == 0) {
+            endGuard();
+        }
+        if (guardBrokenTicks > 0) {
+            guardBrokenTicks--;
+        }
+        if (riposteIn >= 0 && --riposteIn < 0) {
+            int index = attackIndex(boss.guard().get().riposte());
+            if (riposteTarget != null && riposteTarget.isAlive()) {
+                forceAttack(riposteTarget, index);
+            }
+            riposteTarget = null;
+        }
+    }
+
+    /**
+     * Golpe recebido durante a guarda. Golpe comum de jogador pela frente: aparado (true = cancela o dano) e a
+     * resposta vem logo depois. Skill ou crítico (o jogador caindo): a guarda quebra e o dano passa.
+     */
+    private boolean guardReact(DamageSource source) {
+        if (guardTicks <= 0 || !(source.getEntity() instanceof Player player) || !inArc(player, 200F)) {
+            return false;
+        }
+        BossKit.Guard g = boss.guard().get();
+        boolean plainHit = source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
+                && source.getDirectEntity() == player;
+        boolean critical = player.fallDistance > 0F && !player.onGround() && !player.isInWater();
+        if (!plainHit || critical) {
+            endGuard();
+            guardBrokenTicks = g.brokenTicks();
+            playAction(g.brokenAnim(), g.brokenTicks());
+            g.breakSound().ifPresent(sound -> sound.play(level(), this));
+            return false;
+        }
+        endGuard();
+        g.parrySound().ifPresent(sound -> sound.play(level(), this));
+        if (level() instanceof ServerLevel server) {
+            for (Burst b : g.parryParticles()) {
+                b.emit(server, this, player);
+            }
+        }
+        riposteIn = g.riposteDelay();
+        riposteTarget = player;
+        return true;
+    }
 
     /** Bloco "boss" do JSON, ou null (servidor). */
     public BossKit getBossKit() {
@@ -1704,7 +1865,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         rayRunner.age();
         if (level() instanceof ServerLevel server) {
             tickPhases(server);
+            hazards.tick(server);
         }
+        tickArc();
+        tickGuard();
         if (flight != null && isAlive() && !isAttacking() && !isTransitioning() && !flightControlled
                 && !returningToPerch && !entityData.get(DATA_DORMANT)) {
             hoverStep();
@@ -1872,6 +2036,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         // Trocando de fase: nada passa (menos /kill e o vazio).
         if (!level().isClientSide && isTransitioning() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
+        }
+        // Guarda do duelista: o golpe comum é aparado; skill ou crítico quebram a guarda.
+        if (!level().isClientSide && guardReact(source)) {
+            return false;
+        }
+        if (!level().isClientSide && guardBrokenTicks > 0 && boss != null && boss.guard().isPresent()) {
+            amount *= boss.guard().get().brokenDamageMul();
         }
         // Estátua que apanha acorda (antes do dano, para a animação de despertar vir no lugar da "hurt").
         if (!level().isClientSide && dormant != null && dormant.wakeOnDamage() && amount > 0

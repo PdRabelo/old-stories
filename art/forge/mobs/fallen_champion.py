@@ -851,7 +851,8 @@ WFAN = dict(L=2.3, jump=0.50, cuts=(0.75, 1.05, 1.35), land=1.70)
 GUARD_LEN = 1.0
 RIPOSTE = dict(L=0.8, hit=0.25)
 GBROKEN_LEN = 1.2
-PLEAP = dict(L=2.2, kick1=0.30, kick2=0.60, apex=1.05, hit=1.60)
+PLEAP = dict(L=1.9, jump=0.25, lock=0.20, apex=0.60, hit=1.00)    # o salto sai de onde ele está (chão ou alto do pilar)
+HOP = dict(L=0.6, up=0.12, land=0.55)                              # pulo para o alto de um pilar (o servidor faz o arco)
 PRICO = dict(L=1.4, wall=0.0, push=0.35, dash1=0.55, cut=1.05)
 WAKE = dict(L=3.0, lift=0.6, salute=1.5, bow=2.1)
 POSSESSION = dict(L=3.0, hang=0.5, rise=1.8, snap=2.4)
@@ -1145,32 +1146,44 @@ def guard_broken(m):
 
 
 def pillar_leap(m, name="pillar_leap"):
-    """No pilar (o servidor leva o corpo): pé na parede, segundo passo mais alto, vira no ar e desce com a espada em
-    ponta; crava em PLEAP['hit'] (o anel de chão) e arranca a espada."""
+    """Salto em arco e mergulho com a espada em ponta (o servidor faz o arco, do chão ou do alto de um pilar): agacha,
+    salta em PLEAP['jump'], encolhe no alto, desce com a espada para baixo e crava em PLEAP['hit'] (o anel de chão)."""
     P_ = PLEAP
     L = P_["L"]
     a = m.anim(name, L)
     G = guard()
-    run_up = pose((0, 0, 0), (0, -1.0, 0), (-14, 0, 0), (12, 0, 0), arm(-20, 12, 20, -75), larm(0, -8, 40),
-                  ((0, 0, 3.0), (0, 0, -2.0)))
-    step1 = pose((12, 0, 0), (0, 0.5, 0), (-6, 0, 0), (-10, 0, 0), arm(-30, 15, 20, -60), larm(30, -20, 40),
-                 ((0, 0, 3.0), (0, 7.0, -5.0)))
-    step2 = pose((20, 0, 0), (0, 2.0, 0), (-4, 0, 0), (-16, 0, 0), arm(-20, 20, 30, -60), larm(40, -25, 40),
-                 ((0, 7.5, -5.5), (0, 3.0, 2.0)))
-    tuck = pose((25, 0, 0), (0, 3.0, 0), (-10, 0, 0), (-12, 0, 0), arm(170, 10, 30, 10), larm(150, -10, 30),
+    crouch = pose((0, -10, 0), (0, -3.5, 0), (-20, -5, 0), (18, 10, 0), arm(120, 15, 40, -20), larm(-20, -40, 40),
+                  FEET_GUARD)
+    tuck = pose((25, 0, 0), (0, 0, 0), (-10, 0, 0), (-12, 0, 0), arm(170, 10, 30, 10), larm(150, -10, 30),
                 ((0, 5.0, -1.0), (0, 5.0, -1.0)))
-    dive = pose((-20, 0, 0), (0, 2.0, -1.0), (-25, 0, 0), (25, 0, 0), arm(60, -5, 10, -115), larm(55, 15, 10),
+    dive = pose((-20, 0, 0), (0, 0, -1.0), (-25, 0, 0), (25, 0, 0), arm(60, -5, 10, -115), larm(55, 15, 10),
                 ((0, 3.0, 3.0), (0, 4.0, 1.0)))
     stab = pose((0, 0, 0), (0, -6.0, -1.0), (-35, 0, 0), (30, 0, 0), arm(55, -8, 0, -120), larm(55, 15, 0),
                 ((1.0, 0, 4.0), (-1.0, 0, -3.0)))
     pull = pose((0, -10, 0), (0, -3.0, 0), (-15, -5, 0), (12, 15, 0), arm(70, 0, 30, -60), larm(-10, -30, 30),
                 FEET_GUARD)
-    ff = posekeys(a, {0.0: run_up, P_["kick1"]: step1, P_["kick2"]: step2, 0.80: tuck, P_["apex"]: tuck,
-                      P_["hit"] - 0.15: dive, P_["hit"]: stab, P_["hit"] + 0.25: stab, 2.0: pull, L: G})
+    ff = posekeys(a, {0.0: G, P_["jump"] - 0.05: crouch, P_["jump"] + 0.1: tuck, P_["apex"]: tuck,
+                      P_["hit"] - 0.15: dive, P_["hit"]: stab, P_["hit"] + 0.3: stab, 1.6: pull, L: G})
     plant(a, ff, reg=0.06)
     cape_follow(a, 2.0)
-    a.add(["cape_1", "cape_2", "cape_3"], "rot", lambda t, i: V(-25 * pulse(t, 0.8, 1.0, 1.45, 1.6), 0, 0))
+    a.add(["cape_1", "cape_2", "cape_3"], "rot", lambda t, i: V(-25 * pulse(t, P_["apex"], P_["hit"] - 0.1,
+                                                                            P_["hit"], P_["hit"] + 0.2), 0, 0))
     return a
+
+
+def pillar_hop(m):
+    """Pulo para o alto de um pilar (ou de um pilar para outro): agacha, salta encolhido, pousa agachado no alto. O
+    servidor faz o arco; termina agachado, na pose de onde sai o mergulho."""
+    H = HOP
+    L = H["L"]
+    a = m.anim("pillar_hop", L)
+    crouch = pose((0, -10, 0), (0, -3.5, 0), (-20, -5, 0), (18, 10, 0), arm(120, 15, 40, -20), larm(-20, -40, 40),
+                  FEET_GUARD)
+    tuck = pose((10, 0, 0), (0, 0, 0), (-10, 0, 0), (-6, 0, 0), arm(100, 20, 50, -30), larm(-40, -60, 30),
+                ((0, 5.0, 0.0), (0, 6.0, -1.0)))
+    ff = posekeys(a, {0.0: crouch, H["up"]: tuck, H["land"] - 0.08: tuck, H["land"]: crouch, L: crouch})
+    plant(a, ff, reg=0.06)
+    cape_follow(a, 2.0)
 
 
 def pillar_ricochet(m, name="pillar_ricochet"):
@@ -1437,6 +1450,7 @@ def animate(m):
     riposte(m)
     guard_broken(m)
     pillar_leap(m)
+    pillar_hop(m)
     pillar_ricochet(m)
     # fase 2: os mesmos golpes com o Eco da Sombra, e os novos
     combo(m, "combo_thrust_echo", "thrust", echo=True)
@@ -1530,6 +1544,15 @@ def mob_json(ident):
         mul = 1.15 if echo else 1.0
         atk.append(combo_attack(f"combo_thrust{sfx}", "thrust", echo, mul))
         atk.append(combo_attack(f"combo_sweep{sfx}", "sweep", echo, mul))
+        if echo:
+            # a lâmina de fumaça da sombra deixa riscos suspensos que explodem 1 s depois
+            for name, h3 in (("combo_thrust_echo", COMBO_HITS[2]), ("combo_sweep_echo", SWEEP_HIT)):
+                moves[name] = {"scars": [
+                    {"tick": hit_tick(COMBO_HITS[0] + ECHO), "count": 2, "radius": 3.0, "spread_deg": 60,
+                     "height": 1.4, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6},
+                    {"tick": hit_tick(h3 + ECHO), "count": 3, "radius": 3.5, "spread_deg": 90,
+                     "height": 1.2, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6}],
+                    "sounds": [{"tick": hit_tick(t + ECHO) - 10, **WHISPER} for t in (COMBO_HITS[0], COMBO_HITS[1], h3)]}
     # corte atrasado: o hit comum é só o esbarrão do passo; o dano de verdade é a linha (boss.moves)
     atk.append({"anim": "delayed_cut", "weight": 2.2, "min_range": 2.0, "max_range": 9.0,
                 "length_ticks": ticks(DCUT["L"]), "cooldown_ticks": 24, "turn_speed": 30,
@@ -1545,30 +1568,40 @@ def mob_json(ident):
                                  aoe=True)]})
         fans = [(WFAN["cuts"][0], 3, 40, 14.0), (WFAN["cuts"][1], 5, 70, 14.0), (WFAN["cuts"][2], 1, 0, 22.0)]
         proj = [{"tick": hit_tick(t), "count": n, "spread_deg": sp, "speed": v, "range": 14.0, "damage": 0.5,
-                 "width": 1.2, "fx": "oldstories:champion_crescent",
-                 "sound": snd("entity.breeze.shoot", 1.4, 1.3 if n == 1 else 1.0)} for t, n, sp, v in fans]
+                 "width": 1.2, "sound": snd("entity.breeze.shoot", 1.4, 1.3 if n == 1 else 1.0)}
+                for t, n, sp, v in fans]
         if echo:
+            # as da sombra: leque mais aberto, de fumaça violeta
             proj += [dict(p, tick=p["tick"] + ticks(ECHO), spread_deg=p["spread_deg"] * 1.4 + 10,
-                          fx="oldstories:shade_crescent") for p in list(proj)]
+                          sound=snd("entity.warden.attack_impact", 1.0, 1.5),
+                          particles=[{"particle": dust((150, 90, 150), 1.4), "count": 3, "spread": [0.4, 0.15, 0.4]},
+                                     {"particle": {"type": "minecraft:sweep_attack"}, "count": 1}])
+                     for p in list(proj)]
         moves[name] = {"projectiles": proj}
     # guarda e resposta: bloco 2 (o Java entra na guarda sozinho; "riposte" não é sorteado como golpe)
-    # pilares (bloco 2): sem pilar viram salto alto e corte atrasado
+    # guarda e resposta: a guarda não é sorteada (o duelista entra nela sozinho); a resposta só sai depois de aparar
+    atk.append({"anim": "riposte", "weight": 0.01, "min_range": 0.0, "max_range": 3.0,
+                "length_ticks": ticks(RIPOSTE["L"]), "cooldown_ticks": 10, "turn_speed": 40,
+                "hits": [hit(RIPOSTE["hit"], 1.2, 1.6, 90, 0.4, CLANG(1.1), SPARK)]})
+    # pilares: com pilar por perto ele corre até lá (e sobe, e pula de pilar em pilar); sem pilar, sai do chão
     atk.append({"anim": "pillar_leap", "weight": 1.4, "min_range": 3.0, "max_range": 12.0,
                 "length_ticks": ticks(PLEAP["L"]), "cooldown_ticks": 30, "recharge_ticks": 160, "turn_speed": 30,
-                "lunges": [{"tick": hit_tick(PLEAP["kick2"]), "forward": 1.0, "up": 0.75, "aim": True}],
                 "hits": [hit(PLEAP["hit"], 1.4, 3.0, 360, 1.0, snd("entity.generic.explode", 1.2, 0.7), aoe=True,
                              lift=0.35)]})
-    moves["pillar_leap"] = {"pillar": {"mode": "leap", "search_radius": 10.0, "min_height": 3},
-                            "slam_fx": "oldstories:gargoyle_slam",
-                            "sounds": [{"tick": hit_tick(PLEAP["kick1"]), **snd("block.stone.step", 1.6, 0.8)},
-                                       {"tick": hit_tick(PLEAP["kick2"]), **snd("block.stone.step", 1.6, 0.7)}]}
+    moves["pillar_leap"] = {
+        "leap": {"lock_tick": hit_tick(PLEAP["lock"]), "start_tick": hit_tick(PLEAP["jump"]),
+                 "land_tick": hit_tick(PLEAP["hit"]), "height": 3.0, "land_fx": "oldstories:gargoyle_slam"},
+        "pillar": {"mode": "leap", "search_radius": 10.0, "min_height": 3, "max_hops": 2,
+                   "hop_ticks": ticks(HOP["land"]), "hop_anim": "pillar_hop",
+                   "hop_sound": snd("block.stone.step", 1.6, 0.75)},
+        "sounds": [{"tick": hit_tick(PLEAP["jump"]), **snd("entity.player.attack.sweep", 1.0, 0.6)},
+                   {"tick": hit_tick(PLEAP["hit"]), **snd("block.stone.break", 2.0, 0.6)}]}
     atk.append({"anim": "pillar_ricochet", "weight": 1.2, "min_range": 3.0, "max_range": 12.0,
                 "length_ticks": ticks(PRICO["L"]), "cooldown_ticks": 24, "recharge_ticks": 140, "turn_speed": 30,
                 "hits": [hit(PRICO["dash1"], 0.4, 0.6, 360, 0.4, once=True)]})
     moves["pillar_ricochet"] = {**dash_move(PRICO["push"] - 0.1, PRICO["push"], PRICO["dash1"], PRICO["cut"],
                                             dmg=1.4),
-                                "pillar": {"mode": "ricochet", "search_radius": 10.0, "min_height": 3,
-                                           "bounces_phase2": 3}}
+                                "pillar": {"mode": "ricochet", "search_radius": 10.0, "min_height": 3}}
     # fase 2
     atk.append({"anim": "cross_cut", "weight": 2.6, "min_range": 2.0, "max_range": 9.0,
                 "length_ticks": ticks(CROSS["L"]), "cooldown_ticks": 26, "recharge_ticks": 100, "turn_speed": 30,
@@ -1592,10 +1625,12 @@ def mob_json(ident):
                 "sound": snd("block.deepslate.break", 1.6, 0.5),
                 "hits": [hit(FISSURE["hit"], 0.8, 1.6, 120, 0.6, snd("block.deepslate.break", 2.0, 0.6), aoe=True)]})
     moves["fissure"] = {"fissures": [
-        {"tick": hit_tick(FISSURE["hit"]), "count": 3, "spread_deg": 30, "offset_deg": 0, "length": 12.0,
-         "speed": 10.0, "width": 0.9, "damage": 0.9, "fx": "oldstories:champion_fissure"},
-        {"tick": hit_tick(FISSURE["shade"]), "count": 3, "spread_deg": 30, "offset_deg": 15, "length": 12.0,
-         "speed": 10.0, "width": 0.9, "damage": 0.9, "fx": "oldstories:champion_fissure"}]}
+        {"tick": hit_tick(FISSURE["hit"]), "count": 3, "spread_deg": 60, "offset_deg": 0, "range": 12.0,
+         "speed": 10.0, "width": 0.9, "damage": 0.9, "knockback": 0.4,
+         "sound": snd("block.deepslate.break", 2.0, 0.5)},
+        {"tick": hit_tick(FISSURE["shade"]), "count": 3, "spread_deg": 60, "offset_deg": 15, "range": 12.0,
+         "speed": 10.0, "width": 0.9, "damage": 0.9, "knockback": 0.4,
+         "sound": snd("block.deepslate.break", 2.0, 0.4)}]}
     # fase 3: o Iai (bloco 3: raio seguro e silêncio; as notas já tocam)
     notes = [(0.6, 1.19), (1.1, 1.06), (1.6, 0.94), (2.1, 0.89), (2.55, 0.79), (IAI["cut"], 0.70)]
     atk.append({"anim": "iai", "weight": 3.0, "min_range": 0.0, "max_range": 24.0,
@@ -1631,6 +1666,16 @@ def mob_json(ident):
                         "damping": 3.5}],
             "boss": {
                 "translucent": {"bone_prefix": "shade_", "alpha": 0.55},
+                "guard": {"anim": "guard", "riposte": "riposte", "broken_anim": "guard_broken",
+                          "max_ticks": 40, "cooldown_ticks": 200, "chance": 0.35, "range": 4.0,
+                          "broken_ticks": ticks(GBROKEN_LEN), "broken_damage_mul": 1.25, "riposte_delay": 5,
+                          "enter_sound": snd("block.anvil.place", 0.6, 2.0),
+                          "parry_sound": snd("block.anvil.land", 0.8, 1.8),
+                          "break_sound": snd("item.shield.break", 1.2, 0.7),
+                          "parry_particles": [{"particle": {"type": "minecraft:crit"}, "count": 14,
+                                               "offset": [0, 1.4, -0.8], "spread": [0.3, 0.3, 0.3], "speed": 0.4},
+                                              {"particle": {"type": "minecraft:electric_spark"}, "count": 6,
+                                               "offset": [0, 1.4, -0.8], "spread": [0.2, 0.2, 0.2], "speed": 0.2}]},
                 "duel": {"min_distance": 3.0, "max_distance": 5.0, "strafe_speed": 0.75,
                          "strafe_ticks_min": 25, "strafe_ticks_max": 60,
                          "strafe_left": "strafe_l", "strafe_right": "strafe_r",

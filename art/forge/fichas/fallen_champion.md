@@ -1,7 +1,7 @@
 # Ficha: Campeão Caído (`fallen_champion`)
 
 > Status: ficha e forma aprovadas em 2026-12-04; animações, JSON e bloco 1 de Java feitos e instalados em 2026-12-04,
-> aguardando compilar e testar.
+> aguardando compilar e testar. Bloco 2 escrito em 2026-12-04.
 > Nome provisório: o campeão e a casa ainda não têm nome (ATO_1 §9). As falas usam `<Casa>` como marcador.
 
 ## Conceito
@@ -347,4 +347,18 @@ alguma coisa alta e vazia luta com ele.
   saiu da lista de golpes até lá), pilares (os dois golpes de pilar viram salto e corte atrasado comuns), cicatrizes,
   soldados, sombra solta, Esquecimento, raio seguro e silêncio do Iai, falas, trilha e o fim ajoelhado (por ora ele
   morre). Os sons da caixinha e do sussurro são do vanilla, provisórios.
+
+## Bloco 2 de Java (2026-12-04, escrito, sem compilar)
+- **Meias-luas do leque** e **fendas** (`boss.moves.*.projectiles` / `fissures`, `entity/BossHazards.java`): ondas que
+  viajam do mob, acertam cada jogador uma vez e param em parede; a fenda corre pelo chão subindo e descendo degraus.
+  Na fase 2 a sombra solta o segundo leque, mais aberto, em fumaça violeta.
+- **Cicatrizes no ar** nos combos com eco: 2 riscos no primeiro golpe da sombra e 3 no último, que explodem 1 s depois.
+- **Guarda e resposta** (`boss.guard`): entre golpes, perto, ele às vezes entra na guarda (recarga 10 s, até 2 s).
+  Golpe comum pela frente é aparado e ele responde em 0,25 s; skill ou **crítico (golpe pulando)** quebram a guarda:
+  1,2 s parado levando ×1,25. (O jogo não tem "ataque pesado"; ficou o crítico.)
+- **Pilares** (`entity/PillarFinder.java`, `goal/PillarRoutine.java`): acha colunas finas de 3+ blocos; no salto,
+  corre até o pilar, sobe com um pulo (`pillar_hop`), às vezes pula para 1 ou 2 outros pilares, e mergulha em arco
+  até o alvo (o chão levanta no pouso). No ricochete, encosta no pilar do lado do alvo e dispara o corte atrasado.
+  Sem pilar, o salto sai do chão e o ricochete vira corte atrasado comum. O ricochete em vários pilares ficou para
+  depois (só o salto pula entre pilares).
 

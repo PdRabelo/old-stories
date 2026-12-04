@@ -57,6 +57,7 @@ public class BossMoveRunner {
     public void end() {
         move = null;
         dashes = List.of();
+        leapLanding = null;
     }
 
     /** Está no meio de um passo-relâmpago (o objetivo de IA não mexe no movimento). */
@@ -82,11 +83,59 @@ public class BossMoveRunner {
             tickDash(level, i, dashes.get(i), tick, target);
         }
         move.lineMarker().ifPresent(marker -> tickMarker(level, marker, tick, target));
+        for (BossKit.Wave w : move.projectiles()) {
+            if (w.tick() == tick) {
+                mob.getHazards().launch(level, w, false, damageMul);
+            }
+        }
+        for (BossKit.Wave w : move.fissures()) {
+            if (w.tick() == tick) {
+                mob.getHazards().launch(level, w, true, damageMul);
+            }
+        }
+        for (BossKit.Scar sc : move.scars()) {
+            if (sc.tick() == tick) {
+                mob.getHazards().scar(level, sc, damageMul);
+            }
+        }
+        move.leap().ifPresent(leap -> tickLeap(level, leap, tick, target));
         for (BossKit.LineHit hit : move.lineHits()) {
             if (hit.tick() == tick) {
                 strikeLine(level, hit, damageMul);
             }
         }
+    }
+
+    // --- salto em arco ---
+
+    private Vec3 leapLanding;
+
+    private void tickLeap(ServerLevel level, BossKit.Leap leap, int tick, LivingEntity target) {
+        if (tick == leap.lockTick() || (tick == leap.startTick() && leapLanding == null)) {
+            leapLanding = landingNear(level, target);
+        }
+        if (tick == leap.startTick() && leapLanding != null) {
+            mob.startArc(leapLanding, Math.max(1, leap.landTick() - leap.startTick()), leap.height());
+        }
+        if (tick == leap.landTick()) {
+            leapLanding = null;
+            leap.landFx().ifPresent(fx -> {
+                float yaw = mob.getYRot() * Mth.DEG_TO_RAD;
+                com.oldstories.fx.FxNet.play(level, net.minecraft.resources.ResourceLocation.parse(
+                        fx.contains(":") ? fx : "oldstories:" + fx), mob.position(), new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)));
+            });
+        }
+    }
+
+    /** Ponto de queda: um bloco antes do alvo, no chão dele (sem alvo: 4 blocos à frente). */
+    private Vec3 landingNear(ServerLevel level, LivingEntity target) {
+        if (target == null) {
+            return mob.position().add(facing().scale(4));
+        }
+        Vec3 to = target.position();
+        Vec3 back = mob.position().subtract(to).multiply(1, 0, 1);
+        back = back.lengthSqr() < 1.0E-4 ? Vec3.ZERO : back.normalize();
+        return to.add(back.scale(1.0));
     }
 
     // --- passo-relâmpago ---

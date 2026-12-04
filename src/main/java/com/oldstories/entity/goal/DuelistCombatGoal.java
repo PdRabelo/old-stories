@@ -34,6 +34,7 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     private int backstepTicks;
     private int strafeAnimTicks;
     private String strafeAnim = "";
+    private PillarRoutine routine;
 
     public DuelistCombatGoal(GeoRpgMob mob, double chaseSpeed, BossKit.Duel duel) {
         super(mob, chaseSpeed);
@@ -55,6 +56,7 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     public void stop() {
         super.stop();
         stopStrafe();
+        routine = null;
     }
 
     @Override
@@ -81,12 +83,25 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             }
             return;
         }
-        if (mob.isTransitioning() || mob.isHoldingStill()) {
+        if (mob.isTransitioning() || mob.isHoldingStill() || mob.isArcing() || mob.isGuardBroken()) {
             stopStrafe();
             mob.getNavigation().stop();
             return;
         }
         mob.getLookControl().setLookAt(target, 30F, 30F);
+        if (mob.isGuarding()) {
+            stopStrafe();
+            mob.getNavigation().stop();
+            mob.turnTowards(target, 25F);
+            return;
+        }
+        if (routine != null) {
+            if (!routine.tick(target)) {
+                routine = null;
+                planned = -1;
+            }
+            return;
+        }
         if (backstepTicks > 0) {
             backstepTicks--;
             return;
@@ -96,10 +111,24 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             backstep(target);
             return;
         }
+        // entre um golpe e outro, perto: às vezes entra na guarda
+        if (!mob.canStartAttack() && dist < guardRange() && mob.canGuard()
+                && mob.getRandom().nextFloat() < guardChance() / 20F) {
+            stopStrafe();
+            mob.startGuard();
+            return;
+        }
         if (mob.canStartAttack()) {
             if (planned < 0) {
                 planned = mob.planAttack();
                 approachTicks = 0;
+                if (planned >= 0) {
+                    routine = PillarRoutine.plan(mob, planned, target);
+                    if (routine != null) {
+                        stopStrafe();
+                        return;
+                    }
+                }
             }
             if (planned >= 0) {
                 if (mob.attackAt(planned).inRange(mob.attackGap(target)) && mob.getSensing().hasLineOfSight(target)) {
@@ -171,6 +200,14 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         mob.playAction(duel.backstepAnim(), duel.backstepTicks());
         backstepTicks = duel.backstepTicks();
         planned = -1;
+    }
+
+    private float guardRange() {
+        return mob.getBossKit() == null ? 0F : mob.getBossKit().guard().map(g -> g.range()).orElse(0F);
+    }
+
+    private float guardChance() {
+        return mob.getBossKit() == null ? 0F : mob.getBossKit().guard().map(g -> g.chance()).orElse(0F);
     }
 
     private double horizontalDistance(LivingEntity target) {

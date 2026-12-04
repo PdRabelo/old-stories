@@ -29,14 +29,44 @@ import net.minecraft.core.particles.ParticleTypes;
  * ajoelhado) ficam no JSON e são ignorados até existirem.
  */
 public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, List<Phase> phases,
-                      Map<String, Move> moves) {
+                      Map<String, Move> moves, Optional<Guard> guard) {
 
     public static final Codec<BossKit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Translucent.CODEC.optionalFieldOf("translucent").forGetter(BossKit::translucent),
             Duel.CODEC.optionalFieldOf("duel").forGetter(BossKit::duel),
             Phase.CODEC.listOf().optionalFieldOf("phases", List.of()).forGetter(BossKit::phases),
-            Codec.unboundedMap(Codec.STRING, Move.CODEC).optionalFieldOf("moves", Map.of()).forGetter(BossKit::moves)
+            Codec.unboundedMap(Codec.STRING, Move.CODEC).optionalFieldOf("moves", Map.of()).forGetter(BossKit::moves),
+            Guard.CODEC.optionalFieldOf("guard").forGetter(BossKit::guard)
     ).apply(instance, BossKit::new));
+
+    /**
+     * Guarda (duelista): entre um golpe e outro, perto do alvo ("range"), com chance "chance" por segundo e fora da
+     * recarga, entra na guarda ("anim", em laço) por até "max_ticks". Golpe comum de jogador pela frente é aparado
+     * (sem dano) e ele responde com o golpe "riposte" (um ataque da lista, fora do sorteio) "riposte_delay" ticks
+     * depois. Skill (qualquer dano que não seja o ataque comum do jogador) ou crítico (golpe pulando) QUEBRAM a
+     * guarda: "broken_anim" por "broken_ticks", sem agir, levando "broken_damage_mul" × o dano.
+     */
+    public record Guard(String anim, String riposte, String brokenAnim, int maxTicks, int cooldownTicks, float chance,
+                        float range, int brokenTicks, float brokenDamageMul, int riposteDelay,
+                        Optional<SoundSpec> enterSound, Optional<SoundSpec> parrySound, Optional<SoundSpec> breakSound,
+                        List<Burst> parryParticles) {
+        public static final Codec<Guard> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.optionalFieldOf("anim", "guard").forGetter(Guard::anim),
+                Codec.STRING.optionalFieldOf("riposte", "riposte").forGetter(Guard::riposte),
+                Codec.STRING.optionalFieldOf("broken_anim", "guard_broken").forGetter(Guard::brokenAnim),
+                Codec.intRange(1, 400).optionalFieldOf("max_ticks", 40).forGetter(Guard::maxTicks),
+                Codec.intRange(0, 4000).optionalFieldOf("cooldown_ticks", 200).forGetter(Guard::cooldownTicks),
+                Codec.floatRange(0F, 1F).optionalFieldOf("chance", 0.35F).forGetter(Guard::chance),
+                Codec.floatRange(0F, 32F).optionalFieldOf("range", 4F).forGetter(Guard::range),
+                Codec.intRange(1, 400).optionalFieldOf("broken_ticks", 24).forGetter(Guard::brokenTicks),
+                Codec.floatRange(1F, 5F).optionalFieldOf("broken_damage_mul", 1.25F).forGetter(Guard::brokenDamageMul),
+                Codec.intRange(0, 40).optionalFieldOf("riposte_delay", 5).forGetter(Guard::riposteDelay),
+                SoundSpec.CODEC.optionalFieldOf("enter_sound").forGetter(Guard::enterSound),
+                SoundSpec.CODEC.optionalFieldOf("parry_sound").forGetter(Guard::parrySound),
+                SoundSpec.CODEC.optionalFieldOf("break_sound").forGetter(Guard::breakSound),
+                Burst.CODEC.listOf().optionalFieldOf("parry_particles", List.of()).forGetter(Guard::parryParticles)
+        ).apply(instance, Guard::new));
+    }
 
     public record Translucent(String bonePrefix, float alpha) {
         public static final Codec<Translucent> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -96,13 +126,19 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * "line_marker" desenha a linha no chão antes (telegrafia); "sounds" tocam nos ticks deles.
      */
     public record Move(Optional<Dash> dash, List<Dash> dashes, List<LineHit> lineHits, Optional<LineMarker> lineMarker,
-                       List<TimedSound> sounds) {
+                       List<TimedSound> sounds, List<Wave> projectiles, List<Wave> fissures, List<Scar> scars,
+                       Optional<Leap> leap, Optional<Pillar> pillar) {
         public static final Codec<Move> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Dash.CODEC.optionalFieldOf("dash").forGetter(Move::dash),
                 Dash.CODEC.listOf().optionalFieldOf("dashes", List.of()).forGetter(Move::dashes),
                 LineHit.CODEC.listOf().optionalFieldOf("line_hits", List.of()).forGetter(Move::lineHits),
                 LineMarker.CODEC.optionalFieldOf("line_marker").forGetter(Move::lineMarker),
-                TimedSound.CODEC.listOf().optionalFieldOf("sounds", List.of()).forGetter(Move::sounds)
+                TimedSound.CODEC.listOf().optionalFieldOf("sounds", List.of()).forGetter(Move::sounds),
+                Wave.CODEC.listOf().optionalFieldOf("projectiles", List.of()).forGetter(Move::projectiles),
+                Wave.CODEC.listOf().optionalFieldOf("fissures", List.of()).forGetter(Move::fissures),
+                Scar.CODEC.listOf().optionalFieldOf("scars", List.of()).forGetter(Move::scars),
+                Leap.CODEC.optionalFieldOf("leap").forGetter(Move::leap),
+                Pillar.CODEC.optionalFieldOf("pillar").forGetter(Move::pillar)
         ).apply(instance, Move::new));
 
         /** "dash" e "dashes" juntos, na ordem. */
@@ -168,5 +204,80 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(TimedSound::tick),
                 SoundSpec.MAP_CODEC.forGetter(TimedSound::sound)
         ).apply(instance, TimedSound::new));
+    }
+
+    /**
+     * Uma onda que viaja em linha reta a partir do mob: as meias-luas de vento ("projectiles", na altura do peito) e as
+     * fendas ("fissures", rentes ao chão). Em "tick" saem "count" delas, abertas em leque de "spread_deg" graus (e
+     * giradas "offset_deg" da frente), a "speed" blocos/s até "range" blocos; cada uma acerta cada jogador uma vez
+     * ("damage" × o dano do mob) numa faixa de "width" blocos. "particles": o rastro a cada tick (sem nada, um padrão).
+     */
+    public record Wave(int tick, int count, float spreadDeg, float offsetDeg, float speed, float range, float width,
+                       float damage, float knockback, Optional<SoundSpec> sound, List<Burst> particles) {
+        public static final Codec<Wave> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 400).fieldOf("tick").forGetter(Wave::tick),
+                Codec.intRange(1, 16).optionalFieldOf("count", 1).forGetter(Wave::count),
+                Codec.floatRange(0F, 360F).optionalFieldOf("spread_deg", 0F).forGetter(Wave::spreadDeg),
+                Codec.floatRange(-180F, 180F).optionalFieldOf("offset_deg", 0F).forGetter(Wave::offsetDeg),
+                Codec.floatRange(0.5F, 60F).optionalFieldOf("speed", 12F).forGetter(Wave::speed),
+                Codec.floatRange(0.5F, 48F).optionalFieldOf("range", 14F).forGetter(Wave::range),
+                Codec.floatRange(0.1F, 8F).optionalFieldOf("width", 1.2F).forGetter(Wave::width),
+                Codec.floatRange(0F, 10F).optionalFieldOf("damage", 0.5F).forGetter(Wave::damage),
+                Codec.floatRange(0F, 5F).optionalFieldOf("knockback", 0.2F).forGetter(Wave::knockback),
+                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Wave::sound),
+                Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Wave::particles)
+        ).apply(instance, Wave::new));
+    }
+
+    /**
+     * Cicatrizes no ar: em "tick", "count" riscos parados à frente do mob (a "radius" blocos, abertos em
+     * "spread_deg", a "height" do chão) que explodem "delay_ticks" depois (raio "blast_radius", "damage").
+     */
+    public record Scar(int tick, int count, float radius, float spreadDeg, float height, int delayTicks,
+                       float blastRadius, float damage) {
+        public static final Codec<Scar> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 400).fieldOf("tick").forGetter(Scar::tick),
+                Codec.intRange(1, 8).optionalFieldOf("count", 3).forGetter(Scar::count),
+                Codec.floatRange(0F, 16F).optionalFieldOf("radius", 2.5F).forGetter(Scar::radius),
+                Codec.floatRange(0F, 360F).optionalFieldOf("spread_deg", 80F).forGetter(Scar::spreadDeg),
+                Codec.floatRange(0F, 4F).optionalFieldOf("height", 1.2F).forGetter(Scar::height),
+                Codec.intRange(1, 200).optionalFieldOf("delay_ticks", 20).forGetter(Scar::delayTicks),
+                Codec.floatRange(0.2F, 8F).optionalFieldOf("blast_radius", 1.5F).forGetter(Scar::blastRadius),
+                Codec.floatRange(0F, 10F).optionalFieldOf("damage", 0.6F).forGetter(Scar::damage)
+        ).apply(instance, Scar::new));
+    }
+
+    /**
+     * Salto em arco até o alvo: em "lock_tick" o ponto de queda trava (um bloco antes do alvo); de "start_tick" a
+     * "land_tick" o mob voa em parábola até lá, "height" blocos acima do mais alto dos dois pontos. "land_fx": efeito
+     * V2 no ponto de queda (o chão levantando). Os "hits" do ataque no land_tick fazem o dano.
+     */
+    public record Leap(int lockTick, int startTick, int landTick, float height, Optional<String> landFx) {
+        public static final Codec<Leap> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 400).fieldOf("lock_tick").forGetter(Leap::lockTick),
+                Codec.intRange(0, 400).fieldOf("start_tick").forGetter(Leap::startTick),
+                Codec.intRange(1, 400).fieldOf("land_tick").forGetter(Leap::landTick),
+                Codec.floatRange(0F, 16F).optionalFieldOf("height", 3F).forGetter(Leap::height),
+                Codec.STRING.optionalFieldOf("land_fx").forGetter(Leap::landFx)
+        ).apply(instance, Leap::new));
+    }
+
+    /**
+     * Golpe que usa pilar: antes de começar, o mob procura colunas finas de "min_height" blocos ou mais a até
+     * "search_radius" blocos e corre até uma. "leap": sobe nela com saltos ("hop_anim", "hop_ticks" cada) e pula de
+     * pilar em pilar até "max_hops" vezes antes de mergulhar; "ricochet": encosta de costas no pilar, do lado do alvo,
+     * e dispara de lá. Sem pilar, o golpe sai do chão como está.
+     */
+    public record Pillar(String mode, float searchRadius, int minHeight, int maxHops, int hopTicks, String hopAnim,
+                         Optional<SoundSpec> hopSound) {
+        public static final Codec<Pillar> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.optionalFieldOf("mode", "leap").forGetter(Pillar::mode),
+                Codec.floatRange(1F, 32F).optionalFieldOf("search_radius", 10F).forGetter(Pillar::searchRadius),
+                Codec.intRange(2, 16).optionalFieldOf("min_height", 3).forGetter(Pillar::minHeight),
+                Codec.intRange(0, 6).optionalFieldOf("max_hops", 2).forGetter(Pillar::maxHops),
+                Codec.intRange(4, 60).optionalFieldOf("hop_ticks", 12).forGetter(Pillar::hopTicks),
+                Codec.STRING.optionalFieldOf("hop_anim", "pillar_hop").forGetter(Pillar::hopAnim),
+                SoundSpec.CODEC.optionalFieldOf("hop_sound").forGetter(Pillar::hopSound)
+        ).apply(instance, Pillar::new));
     }
 }

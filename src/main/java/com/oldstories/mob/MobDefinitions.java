@@ -14,7 +14,7 @@ public final class MobDefinitions {
     private MobDefinitions() {}
 
     public static final DataDefinitions<MobDefinition> DEFINITIONS =
-            new DataDefinitions<>("oldstories/mob", MobDefinition.CODEC, "mob");
+            new DataDefinitions<>("oldstories/mob", MobDefinition.CODEC, "mob", true);
 
     public static MobDefinition get(ResourceLocation id) {
         return DEFINITIONS.get(id);

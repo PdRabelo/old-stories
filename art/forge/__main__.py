@@ -6,6 +6,7 @@
   build <mob> --anim <name>   iterating on one animation: QA and previews only for it (qa_anim_<name>.txt);
                               the files are still all written (and installed with --install)
   build <mob> --no-previews   skips the PNG/GIF previews (QA and files only)
+  check [<mob> ...]      validates the installed mob JSON against the Java codecs + boss rules (all mobs if none)
   ref <geo> <anim> <png> renders previews of an existing GeckoLib model (e.g. the Blockbench reference)
 """
 import importlib.util
@@ -299,6 +300,12 @@ def install(model, files):
                 copies.append((f, ASSETS / "textures/entity" / f.name))
     mob = files["geo"].with_name(f"{model.id}.mob.json")
     if mob.exists():
+        # o jogo recusa o mob inteiro se o JSON falha (carga estrita): confere antes, com os limites dos codecs Java
+        from . import mobcheck
+        rep = mobcheck.check(json.loads(mob.read_text(encoding="utf-8")), mobcheck.Report(), anim_path=files["anim"])
+        mobcheck.print_report(model.id, rep)
+        if rep.errors:
+            sys.exit(f"{model.id}: nada instalado; corrija os erros acima (python -m forge check {model.id})")
         copies.append((mob, DATA / "mob" / f"{model.id}.json"))
     for src, dst in copies:
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -328,6 +335,9 @@ def main(argv):
         if "--install" in argv:
             install(model, files)
         print("out:", out)
+    elif cmd == "check":
+        from . import mobcheck
+        sys.exit(mobcheck.main(argv[1:]))
     elif cmd == "ref":
         geo, anims, tex = R.Geo(argv[1]), R.Animations(argv[2]), Image.open(argv[3])
         out = ART / "forge/out/ref"

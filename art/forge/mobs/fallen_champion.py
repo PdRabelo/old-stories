@@ -1116,7 +1116,9 @@ def guard():
 
 # --- combos: diagonal descendente, revés horizontal e o final (estocada ou varrida)
 def combo(m, name, final, echo=False):
-    L = COMBO_LEN
+    # com o Eco, a animação dura ECHO a mais: a sombra termina o terceiro gesto depois que o homem volta à guarda
+    # (antes os golpes dela caíam depois do fim do golpe e nunca aconteciam; R0 da reforma)
+    L = COMBO_LEN + (ECHO if echo else 0.0)
     h1, h2, h3 = COMBO_HITS if final == "thrust" else (COMBO_HITS[0], COMBO_HITS[1], SWEEP_HIT)
     a = m.anim(name, L)
     G = guard()
@@ -1143,7 +1145,7 @@ def combo(m, name, final, echo=False):
                     larm(-40, -60, 10), ((2.5, 0, 2.0), (-2.5, 0, -4.0)))
     after = edit(hit3, body={"rot": hit3["body"]["rot"] * 0.7, "pos": hit3["body"]["pos"] * 0.6})
     frames = {0.0: G, 0.22: up1, h1: hit1, h1 + 0.10: hit1, h2 - 0.13: up2, h2: hit2, h2 + 0.10: hit2,
-              h3 - 0.22: tell, h3 - 0.08: tell, h3: hit3, h3 + 0.18: after, L: G}
+              h3 - 0.22: tell, h3 - 0.08: tell, h3: hit3, h3 + 0.18: after, COMBO_LEN: G, L: G}
     ff = posekeys(a, frames)
     plant(a, ff)
     cape_follow(a, 1.3)
@@ -1659,7 +1661,8 @@ def combo_attack(name, final, echo, mul=1.0):
         for t0, base in ((h1, 0.8), (h2, 0.8), (h3, 0.8)):
             hits.append(hit(t0 + ECHO, base * mul, 3.6, 140, 0.35, snd("entity.warden.attack_impact", 1.2, 1.3),
                             SHADE_FX, aoe=True))
-    return {"anim": name, "weight": 3.0, "min_range": 0.0, "max_range": 2.6, "length_ticks": ticks(COMBO_LEN),
+    return {"anim": name, "weight": 3.0, "min_range": 0.0, "max_range": 2.6,
+            "length_ticks": ticks(COMBO_LEN + (ECHO if echo else 0.0)),
             "cooldown_ticks": 16, "turn_speed": 22, "hits": hits, "lunges": lunges}
 
 
@@ -1772,7 +1775,7 @@ def mob_json(ident):
         moves[name] = {"projectiles": proj}
     # guarda e resposta: bloco 2 (o Java entra na guarda sozinho; "riposte" não é sorteado como golpe)
     # guarda e resposta: a guarda não é sorteada (o duelista entra nela sozinho); a resposta só sai depois de aparar
-    atk.append({"anim": "riposte", "weight": 0.01, "min_range": 0.0, "max_range": 3.0,
+    atk.append({"anim": "riposte", "weight": 0.01, "min_range": 0.0, "max_range": 2.4,
                 "length_ticks": ticks(RIPOSTE["L"]), "cooldown_ticks": 10, "turn_speed": 40,
                 "hits": [hit(RIPOSTE["hit"], 1.2, 1.6, 90, 0.4, CLANG(1.1), SPARK)]})
     # pilares: com pilar por perto ele corre até lá (e sobe, e pula de pilar em pilar); sem pilar, sai do chão

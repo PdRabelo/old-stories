@@ -287,6 +287,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private int riposteIn = -1;
     private LivingEntity riposteTarget;
     private final BossLines lines = new BossLines(this);
+    /** Telemetria da luta (R0 da reforma do Campeão Caído): só chefes e os lacaios deles gravam. */
+    private final BossTelemetry telemetry = new BossTelemetry(this);
+    /** O que a IA está fazendo agora, para o modo de depuração ("rodeando", "fechando para X"...). Servidor. */
+    private String aiState = "";
     private boolean firstParryDone;
     private boolean firstBigHitDone;
     private boolean firstIaiDone;
@@ -1003,6 +1007,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (level() instanceof ServerLevel server) {
             dismissMinions(server);
             lines.clearShown();
+            if (boss != null && ownerUuid == null) {
+                telemetry.report(server, "morreu", true);
+            }
         }
         setNoGravity(false);
         rayRunner.clear();
@@ -1383,6 +1390,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             attackReadyAt[index] = level().getGameTime() + attack.rechargeTicks();
         }
         rayRunner.begin(attack);
+        if (isTracked()) {
+            telemetry().started(telemetryPrefix() + attack.anim());
+        }
         bossRunner.begin(boss == null ? null : boss.moves().get(attack.anim()));
         if (bossRunner.current() != null && bossRunner.current().iai().isPresent()) {
             lines.event(firstIaiDone ? "iai" : "iai_first");
@@ -1559,6 +1569,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         MobPhases p = transitionPhase;
         phaseStage++;
         entityData.set(DATA_PHASE, phaseCode(false));
+        if (boss != null) {
+            telemetry.phase(phaseStage + 1);
+        }
         BossKit.Phase extras = currentBossPhase();
         if (extras != null) {
             entityData.set(DATA_IDLE, extras.idleAnim().orElse(ANIM_IDLE));
@@ -1589,6 +1602,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     private void resetPhase() {
+        if (boss != null && ownerUuid == null && level() instanceof ServerLevel server) {
+            telemetry.report(server, "desistiu e voltou ao começo", true);
+        }
         transitionTicks = 0;
         hazards.clear();
         lines.reset();
@@ -1780,6 +1796,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         defeatAnimTicks = d.animTicks();
         lines.event("defeat");
         if (level() instanceof ServerLevel server) {
+            telemetry.report(server, "ajoelhou (vitória)", true);
             d.sounds().forEach(sound -> sound.play(server, this));
             d.particles().forEach(b -> b.emit(server, this, null));
             dismissMinions(server);
@@ -1886,6 +1903,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     public void startGuard() {
         BossKit.Guard g = boss.guard().get();
+        telemetry.note("entrou na guarda");
         guardTicks = g.maxTicks();
         guardReadyAt = level().getGameTime() + g.cooldownTicks();
         getNavigation().stop();
@@ -1929,6 +1947,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 && source.getDirectEntity() == player;
         boolean critical = player.fallDistance > 0F && !player.onGround() && !player.isInWater();
         if (!plainHit || critical) {
+            telemetry.note(critical ? "guarda quebrada por crítico" : "guarda quebrada por skill");
             endGuard();
             guardBrokenTicks = g.brokenTicks();
             playAction(g.brokenAnim(), g.brokenTicks());
@@ -1936,6 +1955,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             return false;
         }
         endGuard();
+        telemetry.note("guarda aparou");
         g.parrySound().ifPresent(sound -> sound.play(level(), this));
         if (level() instanceof ServerLevel server) {
             for (Burst b : g.parryParticles()) {
@@ -2121,6 +2141,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         tickGuard();
         tickMinion();
         if (level() instanceof ServerLevel server) {
+            if (isTracked()) {
+                BossDebug.tick(this, server);
+            }
             lines.tick(server);
             if (summonIn >= 0 && --summonIn < 0 && pendingSummon != null) {
                 runSummon(server, pendingSummon);
@@ -2254,24 +2277,54 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         boolean connected = false;
         BossKit.Move extras = bossRunner.current();
         float safe = extras == null ? 0F : extras.iai().map(BossKit.Iai::safeRadius).orElse(0F);
+        // telemetria: o desfecho contra o alvo da investida (quem está lutando), acertando ou não
+        BossTelemetry.Outcome targetOutcome = null;
+        double targetExcess = 0;
         for (LivingEntity victim : hurt) {
-            if (!inArc(victim, hit.arc()) || !getSensing().hasLineOfSight(victim)) {
-                continue;
+            BossTelemetry.Outcome miss = null;
+            double excess = 0;
+            if (!inArc(victim, hit.arc())) {
+                miss = BossTelemetry.Outcome.ARC;
+                excess = arcExcess(victim, hit.arc());
+            } else if (!getSensing().hasLineOfSight(victim)) {
+                miss = BossTelemetry.Outcome.SIGHT;
+            } else if (safe > 0 && Math.sqrt(victim.distanceToSqr(getX(), victim.getY(), getZ())) <= safe) {
+                // o Iai não pega quem está colado nele (dentro da guarda)
+                miss = BossTelemetry.Outcome.SAFE;
             }
-            // o Iai não pega quem está colado nele (dentro da guarda)
-            if (safe > 0 && Math.sqrt(victim.distanceToSqr(getX(), victim.getY(), getZ())) <= safe) {
-                continue;
-            }
-            float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage() * phaseDamageMul();
-            if (victim.hurt(damageSources().mobAttack(this), damage)) {
-                connected = true;
-                attackConnected = true;
-                setLastHurtMob(victim);
-                applyPush(victim, hit);
-                if (extras != null && extras.hitEffect().isPresent()) {
-                    applyHitEffect(victim, extras.hitEffect().get());
+            if (miss == null) {
+                float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage() * phaseDamageMul();
+                if (victim.hurt(damageSources().mobAttack(this), damage)) {
+                    connected = true;
+                    attackConnected = true;
+                    setLastHurtMob(victim);
+                    applyPush(victim, hit);
+                    if (extras != null && extras.hitEffect().isPresent()) {
+                        applyHitEffect(victim, extras.hitEffect().get());
+                    }
+                    if (isTracked()) {
+                        telemetry().damageDealt(damage);
+                    }
+                } else {
+                    miss = BossTelemetry.Outcome.BLOCKED;
                 }
             }
+            if (victim == attackTarget) {
+                targetOutcome = miss == null ? BossTelemetry.Outcome.HIT : miss;
+                targetExcess = excess;
+            }
+        }
+        if (isTracked()) {
+            if (targetOutcome == null) {
+                if (attackTarget == null || !attackTarget.isAlive()) {
+                    targetOutcome = BossTelemetry.Outcome.NO_TARGET;
+                } else {
+                    targetOutcome = BossTelemetry.Outcome.REACH;
+                    targetExcess = reachShort(reach, attackTarget);
+                }
+            }
+            telemetry().strike(telemetryPrefix() + attack.anim() + "#" + (attack.hits().indexOf(hit) + 1),
+                    targetOutcome, targetExcess);
         }
         if (connected) {
             hit.sound().ifPresent(sound -> sound.play(level(), this));
@@ -2281,6 +2334,91 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 }
             }
         }
+    }
+
+    /** Quantos graus o alvo passou da borda do arco. */
+    private double arcExcess(Entity target, float arc) {
+        double dx = target.getX() - getX();
+        double dz = target.getZ() - getZ();
+        float toTarget = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
+        return Math.abs(Mth.degreesDifference(getYRot(), toTarget)) - arc / 2F;
+    }
+
+    /** Quanto faltou (blocos) para a caixa do golpe tocar a do alvo. */
+    private static double reachShort(AABB reach, LivingEntity target) {
+        AABB t = target.getHitbox();
+        double dx = Math.max(0, Math.max(reach.minX - t.maxX, t.minX - reach.maxX));
+        double dz = Math.max(0, Math.max(reach.minZ - t.maxZ, t.minZ - reach.maxZ));
+        double dy = Math.max(0, Math.max(reach.minY - t.maxY, t.minY - reach.maxY));
+        return Math.sqrt(dx * dx + dz * dz + dy * dy);
+    }
+
+    // --- Telemetria e depuração (R0) ---
+
+    /** Chefe ou lacaio de chefe: grava telemetria. */
+    public boolean isTracked() {
+        return boss != null || ownerUuid != null;
+    }
+
+    /** O registro da luta: o do dono, para a sombra e os lacaios; o próprio, para o chefe. */
+    public BossTelemetry telemetry() {
+        if (ownerUuid != null && level() instanceof ServerLevel server
+                && server.getEntity(ownerUuid) instanceof GeoRpgMob owner) {
+            return owner.telemetry;
+        }
+        return telemetry;
+    }
+
+    /** "sombra:" (ou o id do lacaio) para o que um lacaio grava no registro do dono. */
+    public String telemetryPrefix() {
+        if (ownerUuid == null) {
+            return "";
+        }
+        return getMobId() != null && getMobId().getPath().endsWith("shade") ? "sombra:" : getMobId() + ":";
+    }
+
+    public void setAiState(String state) {
+        aiState = state;
+    }
+
+    /** O estado para o modo de depuração: o do corpo (golpe, troca, guarda...) ou o que a IA disse. */
+    public String debugState() {
+        if (isDefeated()) {
+            return "derrotado";
+        }
+        if (isTransitioning()) {
+            return "troca de fase";
+        }
+        if (isAttacking() && attack != null) {
+            return "golpe " + attack.anim() + " " + attackTicks + "/" + attack.lengthTicks()
+                    + (isDashing() ? " (passo)" : "");
+        }
+        if (guardBrokenTicks > 0) {
+            return "guarda quebrada";
+        }
+        if (guardTicks > 0) {
+            return "guarda";
+        }
+        if (isArcing()) {
+            return "salto";
+        }
+        if (partnerAttacking()) {
+            return "esperando a vez";
+        }
+        return aiState.isEmpty() ? "-" : aiState;
+    }
+
+    /** O golpe em curso (servidor; null fora de golpe). */
+    public MobAttack currentAttack() {
+        return attack;
+    }
+
+    public int currentAttackTick() {
+        return attackTicks;
+    }
+
+    public BossMoveRunner getBossRunner() {
+        return bossRunner;
     }
 
     /** O alvo está dentro da abertura do golpe, medida a partir da direção em que o mob está virado? */
@@ -2351,6 +2489,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             wakeFamily(player);
         }
         boolean hurt = super.hurt(source, amount);
+        if (hurt && !level().isClientSide && boss != null && source.getEntity() instanceof Player) {
+            telemetry().damageTaken(amount);
+        }
         if (hurt && !level().isClientSide && boss != null && boss.duel().isPresent()
                 && source.getEntity() instanceof Player) {
             recentHurts.addLast(level().getGameTime());

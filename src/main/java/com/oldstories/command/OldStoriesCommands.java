@@ -104,6 +104,7 @@ public final class OldStoriesCommands {
                 .then(StoryCommands.faction())
                 .then(RegionCommands.region())
                 .then(FxCommands.fx())
+                .then(BossCommands.boss())
                 .then(SkillCommands.skill())
                 .then(WorldgenCommands.wg()));
     }
@@ -184,7 +185,10 @@ public final class OldStoriesCommands {
         ServerPlayer player = source.getPlayerOrException();
         MobDefinition definition = MobDefinitions.get(mobId);
         if (definition == null) {
-            source.sendFailure(Component.translatable("command.oldstories.unknown_mob", mobId.toString()));
+            String error = MobDefinitions.DEFINITIONS.errors().get(mobId);
+            source.sendFailure(error != null
+                    ? com.oldstories.data.DataErrorEvents.message(MobDefinitions.DEFINITIONS, mobId, error)
+                    : Component.translatable("command.oldstories.unknown_mob", mobId.toString()));
             return 0;
         }
         BlockPos pos = player.blockPosition();

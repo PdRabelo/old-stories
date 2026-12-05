@@ -87,6 +87,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(com.oldstories.smithing.SmithingSessions.class);   // mini-jogos da ferraria
         NeoForge.EVENT_BUS.register(ContractEvents.class);
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
+        NeoForge.EVENT_BUS.register(com.oldstories.data.DataErrorEvents.class);
         NeoForge.EVENT_BUS.register(WorldgenEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
 

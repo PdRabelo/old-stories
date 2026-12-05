@@ -27,7 +27,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "16";
+    private static final String PROTOCOL_VERSION = "17";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -63,6 +63,10 @@ public final class ModNetwork {
 
         registrar.playToClient(DamageNumberPayload.TYPE, DamageNumberPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientDamageNumbers.add(payload)));
+
+        // modo de depuração dos chefes (R0 da reforma do Campeão Caído)
+        registrar.playToClient(BossDebugPayload.TYPE, BossDebugPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.bossDebug.accept(payload)));
 
         registrar.playToClient(FxPlayPayload.TYPE, FxPlayPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientBridge.playFx.accept(payload)));

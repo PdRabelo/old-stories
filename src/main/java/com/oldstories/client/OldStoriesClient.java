@@ -180,10 +180,12 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(DamageNumberRenderer::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.BossDebugRenderer::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(InventoryCoinsOverlay::onRender);
 
         // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
         ClientBridge.playFx = FxClient::play;
+        ClientBridge.bossDebug = com.oldstories.client.render.BossDebugRenderer::receive;
         ClientBridge.releaseFx = FxClient::release;
         ClientBridge.zoneTick = FxClient::zoneTick;
         ClientBridge.projectileTick = FxClient::projectileTick;

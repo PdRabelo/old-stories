@@ -96,6 +96,11 @@ public class FlyerCombatGoal extends Goal {
             return;
         }
         mob.getLookControl().setLookAt(target, 30F, 30F);
+        mob.setAiState(switch (phase) {         // modo de depuração (R0 da reforma do Campeão Caído)
+            case ORBIT -> "voo: rodeando";
+            case ENGAGE -> "voo: mergulhando";
+            case RECOVER -> "voo: recuando";
+        });
         if (mob.isAttacking()) {
             wasAttacking = true;
             if (mob.isWindingUp()) {

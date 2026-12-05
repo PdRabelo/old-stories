@@ -178,7 +178,8 @@ public record MobAttack(
         public static final Codec<Hit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Hit::tick),
                 Codec.floatRange(0F, 10F).optionalFieldOf("damage", 1F).forGetter(Hit::damage),
-                Codec.floatRange(0F, 8F).optionalFieldOf("reach", 0.6F).forGetter(Hit::reach),
+                // até 32: golpe de arena (o Iai do Campeão Caído pega a sala inteira); a forja avisa reach > 8 sem "aoe"
+                Codec.floatRange(0F, 32F).optionalFieldOf("reach", 0.6F).forGetter(Hit::reach),
                 Codec.floatRange(1F, 360F).optionalFieldOf("arc", 180F).forGetter(Hit::arc),
                 Codec.floatRange(0F, 5F).optionalFieldOf("knockback", 0F).forGetter(Hit::knockback),
                 Codec.floatRange(0F, 3F).optionalFieldOf("lift", 0F).forGetter(Hit::lift),

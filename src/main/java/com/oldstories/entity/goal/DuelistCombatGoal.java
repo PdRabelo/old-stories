@@ -96,6 +96,7 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             return;
         }
         if (routine != null) {
+            mob.setAiState("rotina de pilar");
             if (!routine.tick(target)) {
                 routine = null;
                 planned = -1;
@@ -104,10 +105,12 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         }
         if (backstepTicks > 0) {
             backstepTicks--;
+            mob.setAiState("salto para trás");
             return;
         }
         double dist = horizontalDistance(target);
         if (dist < duel.minDistance() + 1.5 && mob.consumeBackstep(duel)) {
+            mob.telemetry().note("salto para trás");
             backstep(target);
             return;
         }
@@ -139,10 +142,12 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
                     return;
                 }
                 if (++approachTicks > APPROACH_TIMEOUT) {
+                    mob.telemetry().note("desistiu de fechar para " + mob.attackAt(planned).anim());
                     planned = -1;
                 } else if (mob.attackGap(target) > mob.attackAt(planned).maxRange()) {
                     // longe demais para este golpe: fecha a distância correndo
                     stopStrafe();
+                    mob.setAiState("fechando para " + mob.attackAt(planned).anim());
                     mob.getNavigation().moveTo(target, chaseSpeed);
                     return;
                 }
@@ -150,9 +155,11 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         }
         if (dist > duel.maxDistance() + CHASE_EXTRA || !mob.getSensing().hasLineOfSight(target)) {
             stopStrafe();
+            mob.setAiState(mob.getSensing().hasLineOfSight(target) ? "perseguindo" : "perseguindo (sem visão)");
             mob.getNavigation().moveTo(target, chaseSpeed);
             return;
         }
+        mob.setAiState(planned >= 0 ? "rodeando, quer " + mob.attackAt(planned).anim() : "rodeando");
         strafe(target, dist);
     }
 

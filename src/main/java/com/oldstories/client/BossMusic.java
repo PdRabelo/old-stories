@@ -25,6 +25,8 @@ public final class BossMusic {
     private static String playingTrack = "";
     private static int bossId = -1;
     private static boolean finalePlayed;
+    /** Já avisou nesta sessão que a música do jogo está em 0 (a trilha do chefe toca nesse canal). */
+    private static boolean mutedWarned;
 
     private BossMusic() {
     }
@@ -57,6 +59,11 @@ public final class BossMusic {
         int phase = Math.max(1, boss.shownPhase());
         String track = tracks[Math.min(phase, tracks.length) - 1];
         if (!track.equals(playingTrack)) {
+            if (!mutedWarned && mc.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0F) {
+                mutedWarned = true;
+                mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        "message.oldstories.boss_music_muted"), false);
+            }
             fadeOut();
             playingTrack = track;
             playing = new Loop(event(track));

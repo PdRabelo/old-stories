@@ -65,6 +65,19 @@ public class BossMoveRunner {
         leapLanding = null;
     }
 
+    /** As linhas dos passos já travados (início e fim), para o modo de depuração. */
+    public List<Vec3[]> debugLines() {
+        List<Vec3[]> out = new ArrayList<>();
+        for (int i = 0; i < dashes.size(); i++) {
+            Vec3 a = startedAt[i] != null ? startedAt[i] : (i == 0 ? mob.position() : lockedEnd[i - 1]);
+            Vec3 b = endedAt[i] != null ? endedAt[i] : lockedEnd[i];
+            if (a != null && b != null) {
+                out.add(new Vec3[] {a, b});
+            }
+        }
+        return out;
+    }
+
     /** Está no meio de um passo-relâmpago (o objetivo de IA não mexe no movimento). */
     public boolean isDashing(int tick) {
         for (BossKit.Dash d : dashes) {
@@ -263,8 +276,20 @@ public class BossMoveRunner {
                 victims.add(player);
             }
         }
+        // telemetria: o desfecho contra o alvo da luta
+        LivingEntity target = mob.getTarget();
+        BossTelemetry.Outcome outcome = target == null ? BossTelemetry.Outcome.NO_TARGET : null;
+        if (target != null && !victims.contains(target)) {
+            double dist = distanceToSegment(target.position(), a, b);
+            outcome = dist <= half + target.getBbWidth() * 0.5 ? BossTelemetry.Outcome.HEIGHT : BossTelemetry.Outcome.LINE;
+        }
         for (Player player : victims) {
-            if (player.hurt(source, damage)) {
+            boolean landed = player.hurt(source, damage);
+            if (player == target) {
+                outcome = landed ? BossTelemetry.Outcome.HIT : BossTelemetry.Outcome.BLOCKED;
+            }
+            if (landed) {
+                mob.telemetry().damageDealt(damage);
                 mob.setLastHurtMob(player);
                 if (hit.knockback() > 0) {
                     Vec3 away = awayFromLine(player.position(), a, b);
@@ -272,6 +297,10 @@ public class BossMoveRunner {
                     player.hurtMarked = true;
                 }
             }
+        }
+        if (mob.isTracked() && mob.currentAttack() != null) {
+            mob.telemetry().strike(mob.telemetryPrefix() + mob.currentAttack().anim() + "/linha" + (i + 1), outcome,
+                    target == null ? 0 : Math.max(0, distanceToSegment(target.position(), a, b) - half));
         }
         hit.sound().ifPresent(sound -> level.playSound(null, (a.x + b.x) / 2, a.y, (a.z + b.z) / 2,
                 sound.sound(), net.minecraft.sounds.SoundSource.HOSTILE, sound.volume(), sound.pitch()));

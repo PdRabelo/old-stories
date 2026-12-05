@@ -259,7 +259,7 @@
         "weight": 3.0,
         "min_range": 0.0,
         "max_range": 2.6,
-        "length_ticks": 40,
+        "length_ticks": 52,
         "cooldown_ticks": 16,
         "turn_speed": 22,
         "hits": [
@@ -483,7 +483,7 @@
         "weight": 3.0,
         "min_range": 0.0,
         "max_range": 2.6,
-        "length_ticks": 40,
+        "length_ticks": 52,
         "cooldown_ticks": 16,
         "turn_speed": 22,
         "hits": [
@@ -784,7 +784,7 @@
         "anim": "riposte",
         "weight": 0.01,
         "min_range": 0.0,
-        "max_range": 3.0,
+        "max_range": 2.4,
         "length_ticks": 16,
         "cooldown_ticks": 10,
         "turn_speed": 40,

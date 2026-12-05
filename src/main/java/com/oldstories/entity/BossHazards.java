@@ -61,7 +61,7 @@ public class BossHazards {
             float a = (yaw + off) * Mth.DEG_TO_RAD;
             Vec3 dir = new Vec3(-Mth.sin(a), 0, Mth.cos(a));
             Vec3 start = mob.position().add(dir.scale(0.8)).add(0, ground ? 0.05 : CRESCENT_HEIGHT, 0);
-            moving.add(new Moving(wave, ground, start, dir, damageMul));
+            moving.add(new Moving(wave, ground, start, dir, damageMul, key(ground ? "/fenda" : "/onda")));
         }
         wave.sound().ifPresent(sound -> sound.play(level, mob));
     }
@@ -73,7 +73,7 @@ public class BossHazards {
             float off = n == 1 ? 0F : -scar.spreadDeg() / 2F + scar.spreadDeg() * i / (n - 1);
             float a = (mob.getYRot() + off) * Mth.DEG_TO_RAD;
             Vec3 at = mob.position().add(-Mth.sin(a) * scar.radius(), scar.height(), Mth.cos(a) * scar.radius());
-            waiting.add(new Waiting(scar, at, scar.delayTicks(), damageMul));
+            waiting.add(new Waiting(scar, at, scar.delayTicks(), damageMul, key("/cicatriz")));
         }
         level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.8F,
                 0.5F);
@@ -92,6 +92,29 @@ public class BossHazards {
         }
     }
 
+    /** Chave da telemetria: o golpe que soltou o perigo + o tipo. */
+    private String key(String kind) {
+        String anim = mob.currentAttack() == null ? "?" : mob.currentAttack().anim();
+        return mob.telemetryPrefix() + anim + kind;
+    }
+
+    /** Uma onda ou cicatriz acabou: grava o que aconteceu com o alvo da luta (uma vez por onda). */
+    private void record(String key, java.util.UUID targetHit, boolean landed, double miss) {
+        if (!mob.isTracked()) {
+            return;
+        }
+        net.minecraft.world.entity.LivingEntity target = mob.getTarget();
+        BossTelemetry.Outcome o;
+        if (target == null) {
+            o = BossTelemetry.Outcome.NO_TARGET;
+        } else if (target.getUUID().equals(targetHit)) {
+            o = landed ? BossTelemetry.Outcome.HIT : BossTelemetry.Outcome.BLOCKED;
+        } else {
+            o = BossTelemetry.Outcome.LINE;
+        }
+        mob.telemetry().strike(key, o, miss);
+    }
+
     private float damage(float mul) {
         return (float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * mul;
     }
@@ -106,16 +129,29 @@ public class BossHazards {
         final boolean ground;
         final Vec3 dir;
         final float damageMul;
+        final String key;
         final Set<UUID> hit = new HashSet<>();
         Vec3 pos;
         double travelled;
+        /** O alvo da luta foi tocado (e se o dano entrou); menor distância horizontal da onda até ele. */
+        UUID targetTouched;
+        boolean targetLanded;
+        double closest = Double.MAX_VALUE;
 
-        Moving(BossKit.Wave wave, boolean ground, Vec3 start, Vec3 dir, float damageMul) {
+        Moving(BossKit.Wave wave, boolean ground, Vec3 start, Vec3 dir, float damageMul, String key) {
             this.wave = wave;
             this.ground = ground;
             this.pos = start;
             this.dir = dir;
             this.damageMul = damageMul;
+            this.key = key;
+        }
+
+        /** Acabou (alcance, parede, vazio): grava o desfecho. */
+        boolean finish() {
+            record(key, targetTouched, targetLanded, closest == Double.MAX_VALUE ? 0
+                    : Math.max(0, closest - wave.width() * 0.5));
+            return false;
         }
 
         /** false = acabou (alcance, parede, sem chão). */
@@ -126,7 +162,7 @@ public class BossHazards {
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
             if (wall.getType() == HitResult.Type.BLOCK) {
                 burstEnd(level);
-                return false;
+                return finish();
             }
             if (ground) {
                 // a fenda corre pelo chão: sobe ou desce um degrau, e acaba no vazio
@@ -134,7 +170,7 @@ public class BossHazards {
                 if (level.getBlockState(below).isAir()) {
                     BlockPos lower = below.below();
                     if (level.getBlockState(lower).isAir()) {
-                        return false;
+                        return finish();
                     }
                     next = new Vec3(next.x, lower.getY() + 1.05, next.z);
                 } else if (!level.getBlockState(below.above()).isAir()) {
@@ -145,7 +181,7 @@ public class BossHazards {
             travelled += step;
             draw(level);
             strike(level);
-            return travelled < wave.range();
+            return travelled < wave.range() || finish();
         }
 
         private void draw(ServerLevel level) {
@@ -176,8 +212,21 @@ public class BossHazards {
         private void strike(ServerLevel level) {
             double half = wave.width() * 0.5;
             AABB box = new AABB(pos, pos).inflate(half, ground ? 1.2 : 1.0, half);
+            net.minecraft.world.entity.LivingEntity target = mob.getTarget();
+            if (target != null) {
+                closest = Math.min(closest, Math.hypot(target.getX() - pos.x, target.getZ() - pos.z));
+            }
             for (Player p : level.getEntitiesOfClass(Player.class, box, BossHazards::valid)) {
-                if (hit.add(p.getUUID()) && p.hurt(mob.damageSources().mobAttack(mob), damage(wave.damage() * damageMul))) {
+                if (!hit.add(p.getUUID())) {
+                    continue;
+                }
+                boolean landed = p.hurt(mob.damageSources().mobAttack(mob), damage(wave.damage() * damageMul));
+                if (target == p) {
+                    targetTouched = p.getUUID();
+                    targetLanded = landed;
+                }
+                if (landed) {
+                    mob.telemetry().damageDealt(damage(wave.damage() * damageMul));
                     mob.setLastHurtMob(p);
                     if (wave.knockback() > 0) {
                         p.knockback(wave.knockback(), -dir.x, -dir.z);
@@ -200,13 +249,15 @@ public class BossHazards {
         final BossKit.Scar scar;
         final Vec3 at;
         final float damageMul;
+        final String key;
         int left;
 
-        Waiting(BossKit.Scar scar, Vec3 at, int left, float damageMul) {
+        Waiting(BossKit.Scar scar, Vec3 at, int left, float damageMul, String key) {
             this.scar = scar;
             this.at = at;
             this.left = left;
             this.damageMul = damageMul;
+            this.key = key;
         }
 
         boolean tick(ServerLevel level) {
@@ -225,12 +276,24 @@ public class BossHazards {
                     scar.blastRadius() * 0.4, 0.05);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.4F, 0.6F);
             double r = scar.blastRadius();
+            net.minecraft.world.entity.LivingEntity target = mob.getTarget();
+            UUID touched = null;
+            boolean landedOnTarget = false;
             for (Player p : level.getEntitiesOfClass(Player.class, new AABB(at, at).inflate(r), BossHazards::valid)) {
-                if (p.getBoundingBox().getCenter().distanceTo(at) <= r + 0.5
-                        && p.hurt(mob.damageSources().mobAttack(mob), damage(scar.damage() * damageMul))) {
-                    mob.setLastHurtMob(p);
+                if (p.getBoundingBox().getCenter().distanceTo(at) <= r + 0.5) {
+                    boolean landed = p.hurt(mob.damageSources().mobAttack(mob), damage(scar.damage() * damageMul));
+                    if (p == target) {
+                        touched = p.getUUID();
+                        landedOnTarget = landed;
+                    }
+                    if (landed) {
+                        mob.telemetry().damageDealt(damage(scar.damage() * damageMul));
+                        mob.setLastHurtMob(p);
+                    }
                 }
             }
+            record(key, touched, landedOnTarget,
+                    target == null ? 0 : Math.max(0, target.getBoundingBox().getCenter().distanceTo(at) - r - 0.5));
             return false;
         }
     }

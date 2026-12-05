@@ -14,8 +14,8 @@ O boss não falhou por uma razão só, falhou em quatro camadas ao mesmo tempo:
    não tem nenhum arquivo `champion_*`). São 70+ referências a sons do vanilla e partículas do vanilla (`sweep_attack`,
    `explosion`, `cloud`, `dust`) no lugar do visual desenhado. O Vigia do Sepulcro e as gárgulas usam a V2, por isso
    pareceram mais vivos.
-3. **IA e acerto foram escritos sem medir nada.** Os alcances do JSON não fecham com os alcances dos golpes, não há
-   mira prevista, e o duelista não sabe lidar com degrau. Andar de lado vence a luta.
+3. **IA e acerto foram escritos sem medir nada.** Não há mira prevista, nada pune quem anda de lado, e o duelista não
+   sabe lidar com degrau. Andar de lado vence a luta.
 4. **Processo.** ~1.100 linhas de Java em 3 blocos seguidos, nenhum compilado nem testado entre um e outro, e cada
    bloco empilhou campos novos no JSON que o anterior não validava.
 
@@ -42,9 +42,11 @@ A reforma ataca na ordem: **instrumentar e validar** (para nunca mais testar um 
 
 ### 1.2 IA e acerto ("se eu só andar de um lado pro outro, nenhum dos dois me acerta")
 
-- **Alcance do sorteio ≠ alcance do golpe.** Os combos começam com o jogador a até 2,6 blocos (`max_range`), mas o
-  primeiro golpe alcança só `reach` 1,6 além da caixa de ataque, com um bote de 0,25 que mal anda meio bloco. Na borda do
-  alcance o primeiro golpe erra **com o jogador parado**. A estocada final tem arco de 40°: um passo de lado basta.
+- **Errar com o jogador parado ainda não tem causa provada.** *Correção (R0):* a primeira versão desta revisão dizia
+  que o alcance do sorteio (2,6) passava do alcance do primeiro golpe (~2,2). A conta tinha esquecido a caixa de ataque
+  do vanilla (+0,83 bloco): o primeiro golpe alcança ~2,8 com o bote, então o alcance fecha. As candidatas são o giro
+  (22°/tick, só até o primeiro impacto), o arco de 40° da estocada, o bote empurrando o corpo para o lado do alvo e a
+  linha de visão. A telemetria da R0 separa os erros por causa.
 - **Sem mira prevista.** Cada golpe acerta onde o jogador estava no tick do impacto, com o corpo girando até 22°/tick só
   durante a preparação (`facingUntilTick`). Existe `predictPosition()` (usado pelos voadores), mas o duelista não usa.
 - **Só acerta o alvo da investida** (golpes sem `aoe`) e só se `hasLineOfSight`.
@@ -143,7 +145,7 @@ a prévia antes do Java.
   feito e recebido.
 - **`/oldstories boss debug`** (cliente): desenha arco e alcance do golpe em curso, a linha travada, o ponto previsto do
   alvo e o estado da IA acima do mob (rodeando, fechando, guarda, rotina de pilar, esperando a vez).
-- **Trilha num canal que você ouve** (ver decisão D1).
+- **Trilha:** continua no canal de música (D1); aviso único no chat se o volume de música estiver em 0.
 - **Conserto do JSON atual** só para o teste da R0 valer (Iai com alcance próprio fora do `reach`, sons do despertar,
   ticks da sombra).
 - **Teste:** uma luta com a telemetria ligada. Ela vira a linha de base para comparar com o fim da reforma.
@@ -210,7 +212,7 @@ a prévia antes do Java.
   dele, morde a memória (Esquecimento) e faz golpes em dupla coreografados (um avisa, o outro fecha o lado). Regra de
   justiça: nunca dois golpes inevitáveis sobrepostos; todo par tem uma saída legível.
 - Repertório maior: mergulho cortante, garra que puxa, grito que empurra, varrida de farrapos.
-- Vulnerabilidade: ver decisão D2.
+- Resposta contra a sombra (D2): golpe forte ou skill a empurra, atordoa ou deixa lenta; ela nunca morre nem some.
 - **Teste:** telemetria separada (sombra tem que causar uma fração real do dano da fase 3).
 
 ### R5. Golpes pela forja de efeitos (`/forge-skill`, um por um)
@@ -249,7 +251,7 @@ a prévia antes do Java.
 - **Teste:** ler todas as falas com ele andando e lutando.
 
 ### R8. Soldados sem rosto
-- `/forge` do `faceless_soldier` no piso das gárgulas, ou sair da luta (decisão D3). A invocação já existe.
+- `/forge` do `faceless_soldier` no piso das gárgulas (D3: forjar). A invocação já existe.
 
 ### R9. Arena de teste e balanço
 - **Arena de teste** no run-server: salão de ~24x24, pé-direito 8, pilares até o teto, um degrau de 1 e outro de 2
@@ -257,17 +259,18 @@ a prévia antes do Java.
 - **Balanço** com a telemetria: tempo de luta alvo, dano por fase, quantas mortes até aprender (ver decisão D4).
 - Ficha e bestiário atualizados; lições na `.claude/skills/forge/licoes.md` e na `forge-skill/licoes.md`.
 
-## 4. Decisões abertas (suas)
+## 4. Decisões (respondidas em 2026-12-05)
 
-- **D1. Canal da trilha:** volume próprio "trilha de chefe" na config do cliente, que toca mesmo com a música do jogo
-  desligada (proposta), ou o canal MUSIC como hoje.
-- **D2. A sombra pode ser atingida?** Proposta: não leva dano, mas um golpe forte ou skill a **dispersa** por 2 s (ela
-  se desfaz e se refaz), o que dá ao jogador uma resposta contra ela.
-- **D3. Soldados sem rosto:** forjar agora (R8) ou tirar da luta.
-- **D4. Dificuldade alvo:** proposta: um jogador nível 15 com equipamento razoável morre 2 ou 3 vezes aprendendo a luta;
-  luta de 4 a 6 minutos; a fase 3 é a mais perigosa.
-- **D5. Direção da corrupção:** veios e cristais da Mácula rompendo a armadura (proposta), ou outra (pele apodrecendo,
-  sombra vazando pelas frestas). Vou mostrar variações na R1 de qualquer jeito.
+- **D1. Trilha no canal de música do jogo** (MUSIC, como hoje); o usuário não sabia que estava com a música em 0. O
+  pedido é uma **música maneira** de verdade (R6). Na R0 entra só um aviso único no chat quando a trilha do chefe começa
+  com o volume de música em 0.
+- **D2. A sombra não morre nem se dissipa.** Golpes fortes ou skills podem **afastá-la, atordoá-la ou deixá-la lenta**
+  (R4). Nada de sumir e voltar.
+- **D3. Soldados sem rosto: forjar** (R8, `/forge`, piso das gárgulas).
+- **D4. Dificuldade:** a proposta (2 ou 3 mortes aprendendo, 4 a 6 minutos, fase 3 a mais perigosa) vale como norte,
+  mas números ficam para o fim (R9). **Foco nas mecânicas primeiro.**
+- **D5. Corrupção = veios e cristais da Mácula rompendo a armadura** (R1, com variações em folha de contato dentro
+  dessa direção).
 
 ## 5. Tamanho
 
@@ -279,3 +282,41 @@ a prévia antes do Java.
 
 ## Feito
 (cada etapa registra aqui o que foi feito, desvios e o roteiro de teste)
+
+### R0 (2026-12-05, javac limpo, sem teste no jogo ainda)
+- **Carga estrita:** `DataDefinitions` ganhou o modo estrito e guarda os erros de cada arquivo; os mobs são estritos (JSON
+  com erro = o mob não existe). `DataErrorEvents` mostra os erros de todo conteúdo em JSON a quem tem op ao entrar e
+  depois de cada /reload; o `/oldstories spawn` de um mob recusado mostra o motivo. Hoje só o campeão estava inválido.
+- **Codecs:** `wake_timed_sounds` (e todo `TimedSound` de mob) aceita as duas formas, aninhada e solta, a causa dos sons
+  do despertar perdidos. O `reach` de um impacto vai até 32 (golpe de arena, o Iai); a forja avisa reach > 8 sem `aoe`.
+- **Validador da forja:** `python -m forge check [<mob> ...]` (`art/forge/mobcheck.py`). Lê os limites dos próprios codecs
+  Java (não há cópia à mão para divergir) e soma as regras do `validate()` e as do chefe: ticks depois do fim do golpe,
+  golpes e animações que não existem, sons fora do sounds.json, efeitos V2 que não existem, campo desconhecido (erro de
+  digitação), sons e partículas do vanilla num chefe, `max_range` além do alcance do primeiro impacto. O
+  `build --install` roda o validador e não instala com erro. Rodado em todos os mobs: só o campeão tinha erro; avisos
+  de alcance em `riposte` (corrigido) e `mud_boar.charge`, e um campo ignorado no `crypt_watcher`
+  (`melee_patience_ticks`).
+- **JSON do campeão:** os combos com eco duram 2,6 s (a sombra termina o terceiro gesto depois que ele volta à guarda);
+  `riposte` com `max_range` 2,4. Reinstalado pela forja; geometria e texturas saíram idênticas.
+- **Telemetria** (`entity/BossTelemetry.java`): cada golpe que saiu e o desfecho de cada impacto contra o alvo
+  (acertou, fora do alcance com quanto faltou, fora do arco com quantos graus, sem visão, zona segura, esquiva, fora da
+  linha, altura, sem alvo), inclusive corte em linha, ondas, fendas e cicatrizes; notas da IA (entrou na guarda, aparou,
+  guarda quebrada, salto para trás, desistiu de fechar para um golpe, **nenhum pilar achado**); tempo, dano levado e
+  causado por fase. A sombra grava no registro do campeão com o prefixo `sombra:`. Sai no fim da luta (ajoelhou, morreu
+  ou desistiu) no chat de quem tem op e em `run-server/oldstories/boss_reports/<mob>_<data>.txt`;
+  `/oldstories boss report` mostra a luta até agora.
+- **Depuração** (`/oldstories boss debug`, liga e desliga): em cima de cada chefe e da sombra, o estado da IA
+  ("rodeando, quer combo_thrust", "fechando para delayed_cut", "rotina de pilar", "voo: mergulhando", "esperando a
+  vez"...), o golpe e o tick, o resumo da telemetria; no chão, o arco e o alcance do próximo impacto (amarelo, vermelho
+  nos 3 ticks antes de bater), o raio seguro do Iai (verde) e as linhas travadas dos passos (ciano). Protocolo de rede 17.
+- **Trilha:** continua no canal de música (D1); aviso único no chat se o volume de música estiver em 0.
+
+**Roteiro de teste da R0** (num salão com 2 pilares, com a música do jogo ligada):
+1. Abra o mundo como op: não deve aparecer nenhuma mensagem vermelha de "recusado". (Se aparecer, o texto diz o porquê.)
+2. `/oldstories boss debug`, depois `/oldstories spawn oldstories:fallen_champion`. Confira o texto acima dele e o arco
+   amarelo no chão durante os golpes.
+3. Lute as três fases do jeito que você lutou da primeira vez: parado um pouco, andando de lado um pouco. Na fase 3, o
+   **Iai** tem que sair (círculo verde no chão, silêncio, o corte na sexta nota).
+4. No fim (ou com `/oldstories boss report` no meio), o relatório aparece no chat. Não precisa copiar: eu leio o arquivo
+   em `run-server/oldstories/boss_reports/`. Ele é a linha de base da reforma.
+5. A música de cada fase tem de tocar (ainda é a caixinha curta; a trilha de verdade vem na R6).

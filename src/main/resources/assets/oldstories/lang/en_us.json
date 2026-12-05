@@ -637,5 +637,11 @@
   "oldstories.boss.fallen_champion.iai_2": "One more and I stop.",
   "oldstories.boss.fallen_champion.defeat": "...she had a blue ribbon.",
   "oldstories.boss.fallen_champion.defeat_scream": "§k~~~~~~~~~~~~",
-  "effect.oldstories.forgetting": "Forgetting"
+  "effect.oldstories.forgetting": "Forgetting",
+  "message.oldstories.data_rejected": "[Old Stories] %s %s rejected (fix the JSON): %s",
+  "message.oldstories.data_partial": "[Old Stories] %s %s loaded only in part: %s",
+  "command.oldstories.boss.debug_on": "Boss debug on: AI state, hit arcs and reach are drawn over bosses.",
+  "command.oldstories.boss.debug_off": "Boss debug off.",
+  "command.oldstories.boss.no_fight": "No boss fighting nearby.",
+  "message.oldstories.boss_music_muted": "The boss has a soundtrack, but your Music volume is at 0 (Options > Music & Sounds)."
 }

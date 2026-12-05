@@ -637,5 +637,11 @@
   "oldstories.boss.fallen_champion.iai_2": "Mais um e paro.",
   "oldstories.boss.fallen_champion.defeat": "...ela tinha uma fita azul.",
   "oldstories.boss.fallen_champion.defeat_scream": "§k~~~~~~~~~~~~",
-  "effect.oldstories.forgetting": "Esquecimento"
+  "effect.oldstories.forgetting": "Esquecimento",
+  "message.oldstories.data_rejected": "[Old Stories] %s %s recusado (corrija o JSON): %s",
+  "message.oldstories.data_partial": "[Old Stories] %s %s lido só em parte: %s",
+  "command.oldstories.boss.debug_on": "Depuração de chefe ligada: estado da IA, arcos e alcance dos golpes aparecem sobre os chefes.",
+  "command.oldstories.boss.debug_off": "Depuração de chefe desligada.",
+  "command.oldstories.boss.no_fight": "Nenhum chefe lutando por perto.",
+  "message.oldstories.boss_music_muted": "O chefe tem trilha sonora, mas o volume de Música está em 0 (Opções > Música e sons)."
 }

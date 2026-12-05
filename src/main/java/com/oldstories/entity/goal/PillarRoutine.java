@@ -58,6 +58,10 @@ final class PillarRoutine {
         List<PillarFinder.Pillar> found = new ArrayList<>(PillarFinder.find(level, mob.position(), spec.searchRadius(),
                 spec.minHeight()));
         found.removeIf(p -> p.center().distanceTo(target.position()) > spec.searchRadius() + 4);
+        if (found.isEmpty()) {
+            // telemetria: o golpe sai do chão (o caso do primeiro teste: pilar de salão vai até o teto)
+            mob.telemetry().note(mob.attackAt(attackIndex).anim() + ": nenhum pilar achado");
+        }
         return found.isEmpty() ? null : new PillarRoutine(mob, attackIndex, spec, found);
     }
 

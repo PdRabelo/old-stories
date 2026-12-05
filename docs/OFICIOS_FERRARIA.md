@@ -1,17 +1,23 @@
 # Ofícios: mineração e ferraria (piloto das profissões)
 
-> Especificação (O0) aprovada em 2026-11-28. O1 (base de profissões) e O2 (mineração) escritas no mesmo dia, Java
-> sem compilar; aguardam o teste no jogo (seção 18). Ordem de trabalho na seção 16. Base: GDD §11 (atributos), §12 (XP de profissão), §14 (profissões), §15 (estações para
-> alugar), §17 (escoadouros de dinheiro).
+> Especificação (O0) aprovada em 2026-11-28. Revista em 2026-11-29 (seção 19, depois do primeiro teste: pureza,
+> escória, guarda e cabo saem; forja curta) e em 2026-12-05 (seção 23: tensão sai; o tier 2 é o **aço**, uma liga de
+> receita fixa; o ferro velado sai do piloto). As seções 0 a 15 já estão escritas com essas revisões. O que foi feito
+> está na seção 18, a ordem de trabalho na 16 e o que falta na 22. Base: GDD §11 (atributos), §12 (XP de profissão),
+> §14 (profissões), §15 (estações para alugar), §17 (escoadouros de dinheiro).
 
 ## 0. Em uma frase
 
 O jogador escolhe **uma profissão de coleta e uma de ofício**. O piloto é **mineiro + ferreiro**: o mineiro tira
-minério com **pureza**, e o ferreiro transforma esse minério numa espada **com as próprias mãos**, numa forja de
-verdade. Ele bombeia o fole, segura a peça na tenaz, martela no ritmo, tempera no barril, amola no rebolo e monta
-na bancada. Quem ainda não tem casa **aluga a forja** de um ferreiro NPC por 15 minutos. A execução, a pureza do
-material, a qualidade da oficina e os atributos DES e SOR decidem a qualidade da peça. Uma peça bem feita sai com
-afixos e com o nome de quem a forjou.
+minério (mais ou menos, conforme o nível), e o ferreiro transforma esse minério numa espada **com as próprias mãos**,
+numa forja de verdade. Ele bombeia o fole, segura a peça na tenaz, martela no ritmo, tempera no barril, amola no
+rebolo e monta na bancada. Quem ainda não tem casa **aluga a forja** de um ferreiro NPC por 15 minutos. O
+**material dá o tier** (ferro, depois aço) e a **técnica dá a qualidade**: a execução, a oficina e os atributos DES e
+SOR. Uma peça bem feita sai com o nome de quem a forjou.
+
+**A regra de design (2026-12-05):** é uma profissão de RPG, não um simulador. O grind está no nível, nos
+ingredientes e no equipamento da oficina; a habilidade está no mini-jogo de ritmo. Nada de estado escondido que pune
+sem ensinar, nada de dosar ou adivinhar. **Cada tier novo acrescenta no máximo uma coisa nova** ao ciclo.
 
 ## 1. O que o usuário já decidiu
 
@@ -19,7 +25,7 @@ afixos e com o nome de quem a forjou.
 |---|---|
 | Profissões por pessoa | **1 de coleta** (mineiro, herbalista, pescador, lenhador…) + **1 de ofício** (ferreiro, cartógrafo, encantador, boticário…) |
 | Quem mexe na estação | Só quem tem o ofício **e** o direito de uso (dono ou contrato). Os outros recebem "Você não sabe usar isso" ou "Em uso por Fulano" |
-| Mini-jogo | **Ritmo de verdade**: errar dói |
+| Mini-jogo | **Ritmo de verdade**: errar baixa a qualidade. A peça **nunca racha** (tensão fora, 2026-12-05) |
 | Aluguel | **15 min de tempo real**, cronômetro **na tela do jogador** (HUD), não no bloco |
 | Tempo acaba no meio | A peça esfria e vai pro **penhor** do ferreiro; dá pra **prorrogar** pagando |
 | Fole | **Bombeado pelo jogador**: braseiro frio não esquenta a peça |
@@ -27,23 +33,27 @@ afixos e com o nome de quem a forjou.
 | Tenaz | **Obrigatória** pra mexer em metal quente |
 | Status | DES alarga as janelas de tempo; SOR faz aparecer **faíscas** (Golpe de Mestre) |
 | Depois da venda | **Marca do ferreiro**, **reparo só com ferreiro**, **afinação pelo autor**, **encomendas** |
-| Receitas | Do ferreiro NPC; as secretas vêm de **mestres escondidos** ou de **drops de mob** |
-| Drusa do Véu | Entra agora: extração **delicada**, com nível mínimo e chance que sobe com o nível |
-| Liga | Entra agora (ferro + pó de drusa) |
-| Fora | Damasco, forja comunitária, ajudante no fole |
+| Receitas | Do ferreiro NPC; as secretas vêm de **mestres escondidos** ou de **drops de mob**. Receita de arma e de liga vêm do mesmo **esboço** |
+| Drusa do Véu | Entra agora na mineração: extração **delicada**, com nível mínimo e chance que sobe com o nível. Na ferraria, só quando houver o tier do Véu |
+| Liga | Entra agora como **receita fixa**: **aço** = ferro + carvão no cadinho, tier 2 (2026-12-05). Sem faixa de proporção nem liga quebradiça |
+| Ferro velado | **Fora do piloto** (2026-12-05): o cristal do Véu pesa demais na história para ser o tier 2. Volta num tier mágico, com spec própria |
+| Fora | Damasco, forja comunitária, ajudante no fole, pureza (2026-11-29), tensão (2026-12-05) |
 
 ## 2. Princípios
 
-1. **A peça mora no mundo, não num menu.** O estado dela é lido olhando pro metal: cor, forma, trincas e som. Um
-   HUD mínimo e opcional ajuda quem precisa.
+1. **A peça mora no mundo, não num menu.** O estado dela é lido olhando pro metal: cor, forma e som. Um HUD mínimo
+   diz o próximo passo.
 2. **Um dono, um lugar.** Todo o estado de uma oficina (calor, carvão, peça, contrato) fica num **bloco central**
    só, o braseiro. Os outros blocos apontam pra ele. Isso corta a maioria dos casos de borda (seção 14).
 3. **Material dá o tier, técnica dá a qualidade.** A forja nunca sobe o tier de um material (seção 5).
-4. **Errar dói, mas não apaga.** Falha vira peça pior, fragmento ou penhor. Perda total só vem de uma escolha
-   arriscada (insistir com a peça trincando).
-5. **Tudo em JSON.** Metais, receitas, meios de têmpera, curvas de XP, afixos, preços e tempos. O Java só sabe
-   jogar as regras (design-no-vanilla-assumptions).
-6. **Nunca um jogador só.** Toda regra pensa em servidor: duas pessoas, fila, desconexão, reinício.
+4. **Errar custa qualidade, nunca a peça.** Falha vira peça pior, fragmento ou penhor. Não há perda total na
+   forja.
+5. **Sem simulador.** Cada regra precisa ser visível e ensinar alguma coisa. Se o jogador não consegue ver um
+   estado nem entender por que errou, ele sai. O que diferencia um material do outro é o mini-jogo que já existe
+   (janela de golpe, velocidade de esfriar, meio de têmpera), não uma mecânica nova.
+6. **Tudo em JSON.** Metais, ligas, receitas, meios de têmpera, curvas de XP, afixos, preços e tempos. O Java só
+   sabe jogar as regras (design-no-vanilla-assumptions).
+7. **Nunca um jogador só.** Toda regra pensa em servidor: duas pessoas, fila, desconexão, reinício.
 
 ## 3. Lista do que precisa existir
 
@@ -56,7 +66,7 @@ afixos e com o nome de quem a forjou.
 | **Bigorna** (`kingdom_anvil`) | existe | Mostra a peça em cima, no estágio de forma atual. Desenha os **pontos de batida** do mini-jogo na peça. Faíscas a cada golpe |
 | **Barril de têmpera** | **novo** | **Um bloco com 4 estados**: vazio, água, óleo e salmoura (cor e brilho do líquido mudam). Vapor e chiado ao mergulhar. O óleo pode pegar fogo se a peça entrar quente demais (seção 8.4) |
 | **Rebolo de pedal** | **novo** | Pedra redonda num cavalete com pedal. A pedra gira enquanto o jogador pedala (peça móvel, como o fole). Faísca ao amolar. **Também mói drusa em pó** |
-| **Bancada de montagem** | **novo** | Tampo de madeira com morsa. Onde lâmina, guarda e cabo viram arma e onde entra a marca do ferreiro. Mostra as partes em cima |
+| **Bancada de montagem** | **novo** | Tampo de madeira com morsa. Onde a lâmina e os materiais comuns da receita (couro, madeira) viram arma e onde entra a marca do ferreiro. Mostra as partes em cima |
 | **Lingoteira** | **novo** | Molde de ferro pequeno, no chão ou na borda da lareira. Recebe o metal fundido do cadinho e mostra o lingote esfriando (laranja até cinza) |
 | Suporte de ferramentas | novo, **opcional** | Parede com martelos e tenazes. Só decoração, que diz "oficina" de longe |
 | Carvoeira | novo, **opcional** | Caixote de carvão ao lado da lareira. Clicar abastece o braseiro (atalho de conforto) |
@@ -73,23 +83,25 @@ A arte sai pela forja de blocos (`/forja-item`), com ficha, e respeita o piso de
 |---|---|
 | **Martelo de forja** | Ferramenta da bigorna. Tem tier e qualidade, e o bônus dela entra na nota |
 | **Tenaz** | Única forma de segurar metal quente. Leva a peça entre braseiro, bigorna, barril e rebolo |
-| *Martelo e tenaz de nível* | Depois do piloto: cada material pede martelo e tenaz de tier igual ou maior (ferro velado e os materiais de boss não se trabalham com ferramenta de ferro). O martelo e a tenaz de hoje são a textura base, tier 1 (decisão de 2026-11-28) |
-| **Raspador** | Tira a escória do cadinho |
-| **Cadinho** | Vai no braseiro com o minério (e o pó de drusa, na liga). Despeja na lingoteira |
-| **Minério de ferro** | O drop do `iron_outcrop` ganha **pureza** (seção 4) |
-| **Lingote de ferro** | Carrega a pureza média do que foi fundido |
+| *Martelo e tenaz de nível* | Depois do piloto: cada material pede martelo e tenaz de tier igual ou maior (os materiais acima do aço não se trabalham com ferramenta de ferro). O martelo e a tenaz de hoje são a textura base, tier 1 (decisão de 2026-11-28) |
+| Raspador | **Fora do ciclo** desde a O5b-2 (sem escória). O item existe e não tem uso |
+| **Cadinho** | Vai no braseiro com o minério (ou com os ingredientes da liga). Despeja na lingoteira |
+| **Minério de ferro** | O drop do `iron_outcrop`. O nível de mineração decide **quanto** sai (seção 13) |
+| **Lingote de ferro** | O do jogo base. Tier 1 |
+| **Lingote de aço** | A primeira liga: ferro + carvão (seção 5.2). Tier 2. **Arte nova** |
 | **Fragmento de drusa** | Sai quando a extração da drusa falha |
 | **Drusa do Véu** (inteira) | Sai quando a extração dá certo |
-| **Pó de drusa** | Drusa ou fragmento moído no rebolo. Vai na liga |
-| **Lingote de ferro velado** | A liga (seção 5.2) |
+| **Pó de drusa** | Fragmento moído no rebolo. **Sem uso na ferraria** até o tier do Véu (seção 21); fica como bem de troca do mineiro |
+| Lingote de ferro velado | **Fora do piloto** (seção 23). A arte fica guardada para o tier do Véu |
 | **Peça em obra** | O metal sendo trabalhado (seção 7). Muda de modelo conforme a forma: barra, barra alongada, lâmina bruta, lâmina |
 | **Lâmina** | A peça pronta, temperada e amolada, que vai pra bancada |
-| **Cabo** e **guarda** | No piloto, comprados do ferreiro NPC. Depois vêm do lenhador e da couraria |
-| **Espada curta** | A receita do piloto, em ferro e em ferro velado |
+| **Espada curta** | A receita do piloto, em ferro e em aço (**arte nova** para a de aço) |
 | **Frasco de óleo** e **sal** | Enchem o barril (a água vem de balde) |
-| **Carvão** | O combustível do braseiro (o vanilla serve; trocar pelo do mod quando houver) |
-| **Esboço** | Pergaminho que ensina uma receita ao ser lido. Vendido, dado em quest ou caído de mob |
-| Ferramentas da casa | Versão básica de martelo, tenaz e raspador emprestada no aluguel, que **some quando o contrato acaba** |
+| **Carvão** | O combustível do braseiro e o ingrediente do aço (o vanilla serve; trocar pelo do mod quando houver) |
+| **Esboço** | Pergaminho que ensina **uma receita de arma ou de liga** ao ser lido. Vendido pelo ferreiro, dado em quest ou caído de mob (seção 12) |
+| Ferramentas da casa | Versão básica de martelo e tenaz emprestada no aluguel, que **some quando o contrato acaba** |
+
+Guarda e cabo saíram como itens na O5b-3: a bancada pede materiais comuns da receita (seção 8.6).
 
 ### 3.3 Fora de bloco e item
 
@@ -98,8 +110,7 @@ A arte sai pela forja de blocos (`/forja-item`), com ficha, e respeita o piso de
 - **HUD da oficina**: cronômetro do contrato e, opcionais, calor do braseiro e temperatura da peça.
 - **Animação do jogador**: martelar, bombear, mergulhar e pedalar em primeira pessoa (no mesmo caminho do
   `CombatModeHandRenderer`) e uma pose em terceira pessoa.
-- **Sons**: sopro, crepitar por nível de calor, *tink* que muda com a temperatura, chiado, rangido de tensão,
-  trinca, roda do rebolo.
+- **Sons**: sopro, crepitar por nível de calor, *tink* que muda com a temperatura, chiado, roda do rebolo.
 
 ## 4. Profissões: a base
 
@@ -115,8 +126,10 @@ A arte sai pela forja de blocos (`/forja-item`), com ficha, e respeita o piso de
 - XP de profissão é **separado** do XP principal (GDD §12) e fica por profissão.
 - Nível de **1 a 50** (o teto e a curva ficam em JSON). XP vem de coletar, de cada etapa da forja (mais por
   execução boa) e de encomendas.
-- Cada profissão declara em JSON o que o nível libera: receitas, metais, tolerância a erro, chance de extração.
-- Uma aba **Ofícios** no diário mostra nível, XP, receitas conhecidas e o caderno de ligas descobertas.
+- Cada profissão declara em JSON o que o nível libera: receitas, ligas, metais, chance de extração.
+- Uma aba **Ofícios** no diário mostra nível, XP, receitas conhecidas e o **caderno de ligas**: a lista das ligas
+  que o jogador já aprendeu, com os ingredientes de cada uma. Não é descoberta por tentativa: só entra o que veio de
+  um esboço ou de um mestre.
 
 ### 4.3 Travas
 
@@ -131,8 +144,8 @@ depois, em outra spec.
 
 | Atributo | Efeito no piloto |
 |---|---|
-| **DES** | Alarga as janelas de tempo (batida, mergulho, ângulo do rebolo). Sobe a pureza média do minério e a chance de extrair a drusa |
-| **SOR** | Chance de **faísca dourada** por golpe (Golpe de Mestre, seção 9.2). Pequeno bônus na rolagem de pureza |
+| **DES** | Alarga as janelas de tempo (batida, mergulho, ângulo do rebolo). Sobe o rendimento do minério e a chance de extrair a drusa |
+| **SOR** | Chance de **faísca dourada** por golpe (Golpe de Mestre, seção 9.2). Pequeno bônus no rendimento do minério |
 
 As fórmulas ficam em JSON (`StatFormulas` ganha a parte de ofícios).
 
@@ -141,33 +154,49 @@ As fórmulas ficam em JSON (`StatFormulas` ganha a parte de ofícios).
 O mundo é de alta fantasia, então uma espada de ferro, por melhor que seja, não pode valer uma espada celestial.
 A regra:
 
-- **O material dá o tier.** Ferro é tier 1, ferro velado tier 2, e os materiais de boss ficam lá em cima.
-- **A técnica dá a qualidade dentro do tier**: Tosco, Comum, Fino, Obra-prima, Lendário. Uma espada de ferro
-  Lendária é a **melhor tier 1 possível**, bem abaixo de qualquer coisa tier 3.
+- **O material dá o tier.** Ferro é tier 1, aço tier 2. Acima vêm os materiais mágicos (o do Véu é o candidato) e
+  os de boss (seção 21).
+- **A técnica dá a qualidade dentro do tier**: comum, bem feita, excelente, obra-prima (O6) e, quando o Golpe de
+  Mestre existir, lendária. Uma espada de ferro obra-prima é a **melhor tier 1 possível**, bem abaixo de qualquer
+  coisa tier 3.
 - **O épico chega pela forja.** Bosses e quests dão **materiais** (o "núcleo celestial"), e um ferreiro forja a
   arma com eles. O boss continua épico e o ferreiro continua necessário.
 - **Itens únicos de quest** podem cair prontos, com efeito fixo e sem a variação da forja. Eles competem por
   efeito, não por número.
-- **A faixa de cada tier se sobrepõe pouco**: uma Obra-prima tier 1 encosta numa Comum tier 2, nunca numa Fina.
-  Os números ficam em JSON (`smith_material`), e o balanceamento é revisto quando houver combate com equipamento.
+- **A faixa de cada tier se sobrepõe pouco**: uma obra-prima tier 1 encosta numa comum tier 2, nunca numa bem
+  feita. Os números ficam em JSON (`equipment/`, `smith_material/`), e o balanceamento é revisto quando houver
+  combate com equipamento.
 
 ### 5.1 Tabela do piloto
 
-| Material | Tier | De onde vem | Nível de ferraria | Particularidade |
+| Material | Tier | De onde vem | Nível de ferraria | O que muda no jogo (a "uma coisa nova") |
 |---|---|---|---|---|
-| Ferro | 1 | `iron_outcrop` (mineiro nv. 1+) | 1 | Janela de trabalho larga |
-| Ferro velado | 2 | liga: ferro + pó de drusa | 15 | Janela estreita, calor alto, veio ciano do Véu na peça |
+| Ferro | 1 | `iron_outcrop` (mineiro nv. 1+), fundido no cadinho | 1 | Janela de trabalho larga, têmpera em água |
+| Aço | 2 | liga de receita fixa: ferro + carvão no cadinho | 15 | **Têmpera em óleo**. A janela de trabalho é um pouco mais estreita e a peça esfria mais rápido a cada golpe (só números do mini-jogo, nenhuma regra nova) |
+
+O tier 3 (materiais mágicos, com a salmoura como meio novo) fica para a rodada de tiers da seção 21.
 
 ### 5.2 Liga
 
-- No cadinho entram **lingotes ou minério de ferro + pó de drusa**. A receita da liga declara a **faixa de
-  proporção** (por exemplo, de 1 pó para 4 ferros até 1 para 3).
-- **Dentro da faixa** sai ferro velado com pureza boa. **Perto da borda**, pureza menor. **Fora da faixa**, sai
-  **ferro velado quebradiço**: tensão começa alta e a peça trinca fácil.
-- A primeira vez que o jogador acerta uma proporção, ela fica no **caderno de ligas** do diário (descoberta,
-  GDD §14). A receita de liga pode também vir num esboço.
-- A ligação com a drusa dá sentido às duas profissões de uma vez: o mineiro de nível alto vende drusa, e o
-  ferreiro de nível alto compra.
+A liga é uma **receita**, não uma dosagem. Quem conhece a receita e tem o nível faz a liga sempre; não há como
+errar a mistura.
+
+- **Receita fixa.** A liga declara ingredientes e quantidades exatas. Aço, por exemplo: 3 de ferro (minério, sucata
+  ou lingote) + 1 carvão = 1 lingote de aço. Custa mais minério que o lingote de ferro; os números ficam em JSON
+  (`smith_alloy/steel.json`).
+- **O cadinho só aceita o que a receita pede.** Com ferro dentro, o carvão entra no cadinho **agachado** (sem
+  agachar, o carvão continua indo para o fogo). O cadinho recusa o que passa da receita ("O cadinho já tem carvão
+  bastante"). Quando a mistura fecha e o fogo chega ao calor de fusão do material, ela funde como o ferro funde hoje.
+- **Sem a receita ou sem o nível, não funde**, e o HUD diz por quê: "Você não conhece essa liga" ou "Pede ferraria
+  15". Nada se perde: os ingredientes continuam no cadinho e saem de mão vazia.
+- **De onde vem a receita.** De um **esboço** (seção 12). O esboço de aço é vendido pelo ferreiro da Campina e cai,
+  raro, de saqueadores. Ler o esboço pede o nível da liga e grava a receita no **caderno de ligas** do diário, para
+  sempre.
+- **Por que o aço e não o ferro velado** (decisão de 2026-12-05): o segundo degrau tem de ser básico. O aço ensina
+  o conceito de liga com ingredientes baratos e sem peso de história. O cristal do Véu é ligado à Fenda (GDD §3) e
+  fica para um tier mágico mais alto, quando o jogador já sabe o que ele significa.
+- **A troca entre profissões** continua: o mineiro abastece o ferro, e o ferreiro gasta mais dele por lingote de
+  aço. A drusa volta a ligar as duas profissões no tier do Véu.
 
 ## 6. A oficina
 
@@ -175,8 +204,8 @@ A regra:
 
 - Uma **fileira de braseiros emendados é um braseiro só** (um calor, um carvão, um dono); a peça pousa no ninho do
   bloco da ponta direita de quem olha a frente (decisão de 2026-11-28).
-- O **braseiro é o núcleo**. Fole, bigorna, barril, rebolo, bancada e lingoteira a até **4 blocos** dele (raio em
-  JSON) se **ligam automaticamente** quando colocados. Cada bloco se liga a um núcleo só, o mais próximo.
+- O **braseiro é o núcleo**. Fole, bigorna, barril, rebolo, bancada e lingoteira a até **8 blocos** dele (raio em
+  JSON, O5b-1) se **ligam automaticamente** quando colocados. Cada bloco se liga a um núcleo só, o mais próximo.
 - Uma oficina sem fole não esquenta acima de "brasa". Sem bigorna não forja. Os outros blocos só fazem falta na
   etapa deles. A oficina funciona com o que tem e avisa o que falta.
 - **Qualidade da oficina**: cada bloco tem um nível de equipamento (oficina alugada = básica). Isso entra na nota
@@ -202,8 +231,8 @@ A regra:
 
 - Entra ao chegar perto do núcleo **com direito de uso**. Sai ao se afastar, com uma tecla, ou quando o contrato
   acaba.
-- **A hotbar vira ferramentas**, como o modo de combate faz com as skills: tenaz, martelo, raspador, e espaço pra
-  peça e carvão. Cada slot usa **a melhor ferramenta do inventário**. Numa oficina alugada, o que faltar vem das
+- **A hotbar vira ferramentas**, como o modo de combate faz com as skills: tenaz, martelo, e espaço pra peça e
+  carvão. Cada slot usa **a melhor ferramenta do inventário**. Numa oficina alugada, o que faltar vem das
   ferramentas da casa.
 - A câmera **fica livre** enquanto o jogador anda entre os blocos. Só na bigorna, durante uma passada (seção
   8.2), ela **aproxima e trava** na peça, e solta quando a passada acaba.
@@ -214,11 +243,9 @@ A regra:
 
 | Campo | O que é |
 |---|---|
-| `material` | ferro, ferro velado… |
-| `pureza` | herdada do lingote (0–100) |
+| `material` | ferro, aço… |
 | `receita` | o que está sendo feito (espada curta) |
 | `forma` | 0–100: quanto falta pra receita ficar pronta |
-| `tensao` | 0–100: quanto o metal sofreu com os erros |
 | `temperatura` | 0–100, com o momento em que foi lida (o servidor calcula o resfriamento sem tick) |
 | `etapa` | fundida, forjada, temperada, amolada |
 | `tempera` | o meio usado e o acerto do tempo |
@@ -228,10 +255,9 @@ A regra:
 
 - **Forma** sobe com golpes certos. O modelo da peça troca nos marcos da receita (barra, alongada, lâmina bruta,
   lâmina).
-- **Tensão** sobe com golpe errado, golpe com a peça fria e mergulho fora do tempo. Ela desce um pouco cada vez
-  que a peça volta ao braseiro e passa um tempo no calor certo (é o recozimento, que o jogo não precisa nomear).
-  Acima de um limiar, a peça mostra **trincas** e range. Em **100 ela racha** e vira sucata de metal, que volta ao
-  cadinho com pureza menor. Esse é o único caminho de perda, e o jogo avisa bem antes.
+- **Sem tensão** (decisão de 2026-12-05). Errar só pesa na nota da execução: golpe errado não sobe a forma e
+  conta como nota baixa. A peça **nunca trinca nem racha**, e não há recozimento. A sucata continua existindo como
+  minério de ferro (a sobra que volta ao cadinho), mas não sai mais de uma peça quebrada.
 - **Quente**: acima do limiar de "quente" (JSON), a peça **só anda na tenaz**. Clicar nela com outra ferramenta,
   ou de mão vazia, **queima** (dano leve e a peça não sai do lugar).
 - **Fria**: abaixo do limiar, a peça pode ir pro inventário e sair da oficina. É assim que se guarda trabalho pela
@@ -241,30 +267,31 @@ A regra:
 
 ### 8.1 Fundir
 
-1. Encher o cadinho com minério (ou lingote e pó, na liga) e colocar no braseiro.
+1. Encher o cadinho com minério (ou com os ingredientes da liga, seção 5.2) e colocar no braseiro. Um cadinho por
+   bloco de braseiro.
 2. Bombear até o **calor de fusão** do material (JSON). Abaixo dele, nada acontece.
-3. A **escória** sobe. Ela aparece em cima do metal, e o jogador **raspa** com o raspador (alguns cliques).
-   Quanto menor a pureza do minério, mais escória. Escória não raspada baixa a pureza do lingote.
-4. Com a tenaz, despejar na **lingoteira**. O lingote esfria em alguns segundos e sai com a pureza final.
+3. Com a tenaz, despejar na **lingoteira**. O lingote esfria em alguns segundos.
+
+Sem escória e sem raspador desde a O5b-2.
 
 ### 8.2 Aquecer e martelar
 
 - **Aquecer**: a peça no braseiro se aproxima do calor do braseiro numa velocidade em JSON. Cada material tem uma
   **janela de trabalho**: a cor da peça diz onde ela está.
-- **Escolher a receita**: na primeira vez que um lingote quente vai pra bigorna, abre a lista de receitas
-  conhecidas pra aquele material.
+- **Escolher a receita**: um lingote quente na bigorna vira a peça da receita conhecida pra aquele material. Com
+  uma receita só, vai direto; a tela de escolha vem quando houver a segunda.
 - **Passada**: com a peça na bigorna, cada clique com o martelo começa uma passada. A receita define a
   sequência de **pontos de batida** de cada passada:
   - um ponto brilha na peça e um **anel se fecha** em volta dele. A batida certa é quando o anel encosta no ponto;
   - **botão esquerdo = golpe plano** (alonga), **botão direito = golpe de borda** (afia). A cor do ponto diz qual;
   - cada batida recebe **perfeito / bom / ruim / errou**. DES alarga a janela;
-  - perfeito e bom sobem a forma; ruim sobe pouco a forma e um pouco a tensão; errou e golpe errado só sobem a
-    tensão.
-- **A peça esfria a cada golpe** e com o tempo. Golpe abaixo da janela conta como "ruim" no mínimo, e sobe a
-  tensão. Acima da janela, a peça **queima** um pouco (menos pureza). Quando ela sai da janela, a passada acaba e
-  é hora de voltar pro braseiro.
-- Uma espada curta leva umas **4 a 6 passadas** (JSON). Com o vai-e-vem do braseiro, uma espada leva **5 a 8
-  minutos** pra quem já sabe. Cabe nos 15 min com folga pra uma peça, e aperta pra duas.
+  - perfeito e bom sobem a forma; ruim sobe pouco; errou e golpe errado não sobem. Todas entram na nota da
+    execução.
+- **A peça esfria a cada golpe** e com o tempo. Golpe abaixo da janela conta como "ruim" no máximo. Quando ela sai
+  da janela, a passada acaba e é hora de voltar pro braseiro. O material mexe nesses números (o aço esfria mais
+  rápido por golpe e tem a janela mais estreita).
+- Uma espada curta leva **3 passadas de 7 golpes** (JSON, O5b-4). Com o vai-e-vem do braseiro, uma espada cabe
+  folgada nos 15 min do aluguel.
 
 ### 8.3 Animação e som
 
@@ -277,16 +304,17 @@ A regra:
 
 - Com a peça na forma final e na janela de têmpera (cor certa), a tenaz mergulha no barril. O jogador **segura**
   o botão. O chiado e o vapor mudam e ele **solta no momento certo** (janela larga ou estreita conforme DES).
-- O **meio** define o **perfil**:
+- O **meio é progressão, não escolha** (O5b-4): cada meio tem um degrau, e a peça pede o maior entre o degrau da
+  receita e o do material. Ela aceita esse meio ou um acima ("Esta peça pede têmpera em óleo").
 
-| Meio | Perfil | Efeito |
+| Meio | Degrau | Quem pede |
 |---|---|---|
-| Água | duro | Mais dano, menos durabilidade. Afixos da família "corte" |
-| Óleo | tenaz | Mais durabilidade, um pouco menos de dano. Afixos da família "resistência" |
-| Salmoura | afiado | Dano alto e chance de trinca no mergulho se a tensão já estiver alta. Afixos da família "golpe" |
+| Água | 1 | ferro |
+| Óleo | 2 | aço |
+| Salmoura | 3 | o tier 3 (seção 21) |
 
 - **Óleo e peça quente demais**: o barril **pega fogo** por alguns segundos (FX, dano se ficar perto) e a têmpera
-  sai pior. Um erro que ensina.
+  sai pior. Um erro visível, que ensina. É o único risco do óleo; a salmoura não trinca nada (sem tensão).
 - Cada enchimento do barril vale um número de têmperas (JSON). Água vem de balde; óleo de frasco; salmoura de água
   com sal.
 
@@ -294,12 +322,15 @@ A regra:
 
 - Com a lâmina temperada na tenaz, o jogador **pedala** o rebolo (segurar) e mantém um **marcador de ângulo**
   dentro de uma faixa, que deriva sozinho, mexendo o mouse na vertical. DES alarga a faixa.
+- O clique começa e a amolação corre alguns segundos, com barra de tempo (O5b-1).
 - O tempo dentro da faixa vira a nota de fio e polimento. Sair muito tempo da faixa tira um pouco de forma.
-- O mesmo rebolo **mói drusa e fragmentos em pó** (sem mini-jogo, só pedalar).
+- O mesmo rebolo **mói fragmentos de drusa em pó** (sem mini-jogo, só pedalar). O pó fica sem uso na ferraria até
+  o tier do Véu.
 
 ### 8.6 Montar
 
-- Na bancada: lâmina + guarda + cabo. Uma tela simples com três encaixes e o resultado.
+- Na bancada, sem tela: a lâmina e os **materiais comuns** da receita (espada curta = lâmina + 1 couro + 1 tábua)
+  aparecem em cima, e o martelo monta (O5b-3).
 - É aqui que a nota final é calculada e a **marca do ferreiro** é gravada.
 
 ## 9. Qualidade, afixos e marca
@@ -307,14 +338,14 @@ A regra:
 ### 9.1 Nota
 
 ```
-nota = execução (marteladas, tensão final, têmpera, amolação)
-     × fator de pureza do material
-     × fator da oficina (blocos e ferramentas)
-     + bônus de nível acima do mínimo da receita
+nota = execução (golpes 50%, têmpera 25%, fio 25%)
+     × fator da oficina (blocos e ferramentas)         ← depois
+     + bônus de nível acima do mínimo da receita       ← depois
 ```
 
-Os pesos e as faixas ficam em JSON. As faixas: **Tosco, Comum, Fino, Obra-prima, Lendário**. Lendário pede nota
-quase perfeita **e** pelo menos um Golpe de Mestre.
+Os pesos e as faixas ficam em JSON (`forge_workshop/default.json`, bloco `quality`). As faixas de hoje (O6):
+**comum, bem feita (60%), excelente (80%), obra-prima (93%)**. A **lendária** entra com o Golpe de Mestre: nota
+quase perfeita **e** pelo menos um Golpe de Mestre. Pureza (2026-11-29) e tensão (2026-12-05) saíram da nota.
 
 ### 9.2 Golpe de Mestre
 
@@ -325,8 +356,9 @@ quase perfeita **e** pelo menos um Golpe de Mestre.
 
 ### 9.3 Afixos
 
-- O número de afixos vem da qualidade (por exemplo, Fino 1, Obra-prima 2, Lendário 3). A **família** vem do
-  perfil de têmpera (seção 8.4), então o ferreiro **escolhe o tipo** e a sorte escolhe o afixo dentro dele.
+- O número de afixos vem da qualidade (por exemplo, excelente 1, obra-prima 2, lendária 3). A ideia original era a
+  **família** vir do perfil de têmpera, para o ferreiro **escolher o tipo** e a sorte escolher o afixo dentro dele.
+  Como o meio virou progressão (O5b), a família precisa de outra fonte: **decidir na etapa dos afixos** (22.2).
 - É isso que separa o forjado do drop: o drop é aleatório em tudo, o forjado é previsível no tipo.
 - Tabelas em JSON (`forged_affix`), reaproveitando o que o sistema de loot com afixos usar (GDD §12) quando ele
   existir.
@@ -355,7 +387,7 @@ quase perfeita **e** pelo menos um Golpe de Mestre.
 
 ### 10.3 Penhor
 
-- Quando o tempo acaba, a peça em obra **esfria na hora** (vira fria, com a tensão e a forma que tinha) e vai pro
+- Quando o tempo acaba, a peça em obra **esfria na hora** (vira fria, com a forma que tinha) e vai pro
   **penhor**, que fica salvo **no jogador**, não no bloco. A oficina é limpa e liberada.
 - Material ainda no cadinho vai pro penhor como "cadinho com metal". O carvão comprado fica com a casa.
 - Pra tirar do penhor, paga-se uma taxa ao NPC. Ou se aluga de novo e a peça volta direto pra bigorna.
@@ -385,21 +417,29 @@ quase perfeita **e** pelo menos um Golpe de Mestre.
 
 ## 12. Receitas
 
-- **Do ferreiro NPC**: as básicas. Ele vende esboços conforme o nível do jogador.
+Um sistema só de conhecimento: o **esboço** ensina tanto uma **receita de arma** (forma) quanto uma **liga**.
+
+- **Conhecidas de saída**: a espada curta de ferro (`"known": true`).
+- **Do ferreiro NPC**: as básicas, na loja dele. O esboço de aço é a primeira.
 - **Secretas**: esboços em loot de mob (entram nas loot tables, como qualquer drop), em baús de covil ou com
   mestres escondidos.
-- Ler um esboço ensina a receita **pra sempre** e consome o pergaminho. Esboços podem ser vendidos entre
-  jogadores (GDD §14).
-- A receita em JSON declara: materiais aceitos, nível mínimo, passadas (pontos e golpes), marcos de forma,
-  janelas, partes da montagem e o item final.
+- **Ler** (clique direito) ensina **pra sempre** e consome o pergaminho. Ler pede o nível da receita: abaixo dele,
+  "Você ainda não entende este esboço (ferraria 15)" e o esboço fica. Já conhecida: "Você já sabe isto" e fica.
+  Esboços podem ser vendidos entre jogadores (GDD §14).
+- **Um item só** (`smith_sketch`), com o que ele ensina num componente (`oldstories:sketch`: tipo e id). A dica diz
+  o nome e o nível ("Esboço: Aço · ferraria 15").
+- O que o jogador sabe fica no anexo do jogador e aparece no diário: receitas na aba Ofícios, ligas no caderno.
+- A receita em JSON declara: família, materiais da bancada, nível mínimo, passadas (pontos e golpes), marcos de
+  forma, janelas, degrau de têmpera e o item final por material. A liga declara: ingredientes, nível, metal que
+  sai.
 
 ## 13. Mineração
 
-### 13.1 Pureza
+### 13.1 Rendimento
 
-- O drop dos nós de minério sai com **pureza (0–100)**, rolada no momento da coleta, a partir do nível de
-  mineração, DES, um pouco de SOR e o tier da picareta.
-- A pureza aparece na dica e vira mais ou menos escória na fundição. Quem minera bem abastece quem forja bem.
+- Desde a O5b-2, o nível de mineração, DES, SOR e o tier da picareta decidem **quanto** sai de cada coleta (de nada
+  a vários minérios), não a qualidade. A pureza saiu do jogo. Quem minera bem abastece mais, e o aço gasta mais
+  ferro por lingote.
 
 ### 13.2 Drusa do Véu
 
@@ -421,7 +461,11 @@ quase perfeita **e** pelo menos um Golpe de Mestre.
 | Duas pessoas tentam usar | Impossível: a oficina tem um usuário. A segunda recebe "Em uso por Fulano" |
 | Outra pessoa bombeia o fole | Não responde (sem direito de uso) |
 | Quebrar ou mover um bloco da oficina no meio | Fora de lote não se quebra bloco (o mundo é protegido). No lote, quebrar o braseiro devolve a peça fria ao dono e desliga os outros blocos |
-| Bloco a menos de 4 blocos de dois braseiros | Liga no mais próximo. Empate: no primeiro colocado |
+| Bloco a menos de 8 blocos de dois braseiros | Liga no mais próximo. Empate: no primeiro colocado |
+| Cadinho com ferro e carvão de quem não conhece a liga | Não funde; o HUD diz "Você não conhece essa liga". Mão vazia tira os ingredientes |
+| Carvão demais para a receita | O cadinho recusa o que passa da receita; o carvão fica na mão |
+| Ferro e carvão misturados na pilha do cadinho, mas a mistura não fecha | Não funde e o HUD diz o que falta ("Falta 1 carvão para o aço") |
+| Esboço lido abaixo do nível | Não ensina e não é consumido |
 | Contrato acaba com o metal no cadinho | Vai pro penhor como "cadinho com metal" |
 | Contrato acaba com o barril pegando fogo | O fogo apaga e a peça vai pro penhor |
 | Lag no mini-jogo | O cliente julga a batida e o servidor confere se o golpe é plausível (intervalo mínimo, temperatura, posição). O servidor manda o relógio da passada, não cada frame |
@@ -437,14 +481,15 @@ Em `data/oldstories/oldstories/`:
 | Pasta | O que tem |
 |---|---|
 | `profession/` | mineração, ferraria: tipo (coleta/ofício), curva de XP, o que cada nível libera |
-| `smith_material/` | ferro, ferro velado: tier, calor de fusão, janela de trabalho, velocidade de resfriamento, faixa de números do item |
-| `smith_alloy/` | ferro velado: ingredientes e faixa de proporção |
-| `smith_recipe/` | espada curta: materiais, nível, passadas, marcos de forma, partes, resultado |
-| `quench_medium/` | água, óleo, salmoura: perfil, janela, usos por enchimento, risco |
-| `forged_affix/` | famílias e afixos por perfil, força por qualidade e por Golpe de Mestre |
-| `forge_quality/` | pesos da nota, faixas de qualidade, fatores de oficina e ferramenta |
+| `smith_material/` | ferro, aço: itens, minérios, lingote, calor de fusão, janela de trabalho, esfriamento, degrau de têmpera |
+| `smith_alloy/` | aço: ingredientes e quantidades exatas, nível, metal que sai |
+| `smith_recipe/` | espada curta: família, materiais da bancada, nível, passadas, marcos de forma, degrau de têmpera, resultado por metal |
+| `quench_medium/` | água, óleo, salmoura: degrau, janela, usos por enchimento, fogo do óleo |
+| `forged_affix/` | famílias e afixos, força por qualidade e por Golpe de Mestre (depois) |
+| `forge_workshop/` | calor, carvão, peça quente, amolação, moagem, sons e o bloco `quality` (pesos da nota e faixas) |
 | `forge_rental/` | por NPC: oficinas, preço, tempo, prorrogação, penhor |
-| `harvest_node/` (existe) | ganha `profession`, `min_level`, a regra de pureza e a de falha (fragmento) |
+| `harvest_node/` (existe) | ganha `profession`, `gathering` (`min_level`, `yield`, `extraction`) e a falha (fragmento) |
+| `shop/` (existe) | a loja do ferreiro vende o esboço de aço |
 
 ## 16. Etapas (em sequência)
 
@@ -458,9 +503,12 @@ Em `data/oldstories/oldstories/`:
 | **O5** | O ciclo: fundir e raspar, passadas na bigorna (forma, tensão, temperatura), têmpera, amolação, montagem; animações e sons | Fazer uma espada curta de ferro do minério à arma |
 | **O6** | Qualidade, Golpe de Mestre, afixos, marca | Espadas de qualidades diferentes saindo de execuções diferentes |
 | **O7** | Aluguel: contrato, HUD, travas, prorrogação, penhor, preço por ocupação | Alugar, estourar o tempo, recuperar do penhor |
-| **O8** | Liga e ferro velado, caderno de ligas, esboços (loja do NPC e drop de mob) | Espada curta de ferro velado |
+| **O8** | Revisão de 2026-12-05 (seção 23): tensão sai; liga de receita fixa (aço), caderno de ligas, esboços (loja do NPC e drop de mob); arte do aço | Espada curta de aço, do esboço à arma |
 | **O9** | Reparo, afinação pelo autor, encomendas no quadro da Guilda | Reparar, afinar e entregar uma encomenda |
 | **O10** | Aprendiz | Começar sem dinheiro e forjar a primeira peça pelo aprendizado |
+
+As linhas O1 a O7 descrevem o que cada etapa fez na época; a pureza, a escória e a tensão saíram depois (seções 19
+e 23).
 
 O3 (arte) depende só da spec e pode andar antes do código, mas segue a ordem linear do projeto
 (feedback-linear-no-parallel). Cada etapa termina com revisão do usuário e commit.
@@ -480,15 +528,17 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
   entre os dois; os degraus de qualidade virariam só o nome da faixa.
 
 - **Martelo e tenaz de nível alto:** tier na ferramenta (tag, como a picareta de coleta) e o material exigindo o
-  tier; arte nova por tier a partir da base de hoje. Entra junto com o primeiro material acima do ferro velado.
+  tier; arte nova por tier a partir da base de hoje. Entra junto com o primeiro material acima do aço.
 
 - **Trocar de profissão**: proposta, custo alto em dinheiro com o mestre e o XP da antiga guardado (volta se
   reaprender). Precisa decisão.
 - **Coleta básica pra todos**: hoje a regra é estrita (só mineiro minera). Talvez uma coleta de "lasca" sem
-  profissão, de pureza muito baixa, pra ninguém ficar travado. Decidir depois de jogar.
+  profissão, de rendimento muito baixo, pra ninguém ficar travado. Decidir depois de jogar.
 - **Linha de fratura** no minério (bater no ponto certo tira mais): ficou de fora do piloto.
-- **Ferro velado com regra própria** (trabalhar só fora da luz do sol, pontos de batida pulsando com o brilho da
-  drusa): bonito, mas espera o ciclo básico estar bom.
+- **O tier do Véu** (o antigo ferro velado, fora do piloto desde 2026-12-05): material mágico com pó de drusa, a
+  arte já feita (lingote e espada com veios ciano que pulsam). Ideia guardada para ele: trabalhar só fora da luz do
+  sol, pontos de batida pulsando com o brilho da drusa. Antes, decidir o peso de história: o cristal do Véu é ligado
+  à Fenda e ao contrabando (GDD §3), então forjar com ele deveria custar alguma coisa (raridade, reputação, Mácula).
 - **Penhor que vence**: se a peça fica N dias reais no penhor, o NPC vende (escoadouro). Quanto é N?
 - **Números do item forjado**: dependem do sistema de equipamento em combate, que ainda não existe. O piloto grava
   qualidade e afixos e só aplica atributos quando esse sistema chegar, ou aplica um modificador simples de dano e
@@ -776,11 +826,14 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
        direto para a bigorna.
     6. Prorrogar com contrato ativo: o preço sobe a cada vez e o cronômetro soma 5 min.
     7. Deslogar com contrato e voltar depois do fim: o penhor espera e as ferramentas da casa somem no login.
+- 2026-12-05: **revisão O8 decidida e escrita na spec** (seção 23): tensão sai, aço como tier 2 por liga de receita
+  fixa, esboços como sistema de conhecimento, ferro velado fora da forja. Seções 0 a 15 reescritas com as revisões
+  O5b e O8. Código ainda não mexido; próxima é a O8-1.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
 O primeiro teste mostrou um ciclo realista demais: muitas etapas, estado escondido, peças que não mudam nada e
-escolhas sem explicação. Decisões do usuário, que valem por cima das seções 5 a 13 onde conflitarem:
+escolhas sem explicação. Decisões do usuário (desde 2026-12-05 já escritas nas seções 0 a 15):
 
 - **Pureza sai do jogo inteiro.** A mineração (nível, DES, SOR) decide a **quantidade**: de nada a vários minérios,
   com fragmento na falha. Sem escória para raspar (o raspador sai do ciclo), sem queima de pureza na bigorna, sem
@@ -825,16 +878,17 @@ Depois do primeiro teste da O5b o usuário decidiu seguir a ordem da seção 16 
 para uma rodada própria, mais à frente, o que segue. Nada disto tem etapa marcada ainda; quando chegar a hora, vira
 uma spec curta aprovada antes do código, como a O5b.
 
-- **Tiers.** Hoje existem só dois materiais (`smith_material/iron.json` tier 1 e `veiled_iron.json` tier 2) e uma
-  receita (`smith_recipe/short_sword.json`). Falta: a escada de materiais acima do ferro velado (de onde vem cada
-  um: mineração, liga, drop de boss), o nível de ferraria de cada tier, a janela de trabalho e o calor de cada um, o
+- **Tiers.** Depois da O8 existem dois materiais (`smith_material/iron.json` tier 1 e `steel.json` tier 2) e uma
+  receita (`smith_recipe/short_sword.json`). Falta: a escada de materiais acima do aço (de onde vem cada um:
+  mineração, liga, drop de boss; o tier do Véu é o candidato ao 3, seção 17), sempre com a regra de **uma coisa nova
+  por tier** (seção 0), o nível de ferraria de cada tier, a janela de trabalho e o calor de cada um, o
   meio de têmpera exigido (água, óleo, salmoura), e o tier da ferramenta (martelo e tenaz, ver seção 17).
 - **Balanceamento.** Os números da qualidade (degraus 60/80/93% e multiplicadores ×1,08/×1,16/×1,25 nos números,
   ×1,15/×1,3/×1,5 na durabilidade, em `forge_workshop/default.json`) foram chutados para o piloto. Rever junto com o
   combate de verdade: quanto uma obra-prima tier 1 encosta numa comum tier 2 (seção 5), o peso da técnica contra o
   tier, a curva de XP do ferreiro, custo em carvão e minério por peça, preço de venda e de compra no NPC. A ideia de
   **piso e teto por arma** (seção 17) é a candidata para trocar os multiplicadores iguais para tudo.
-- **Tipos de item.** Hoje só a espada curta (e a de ferro velado). Falta escolher a lista de armas e peças forjáveis
+- **Tipos de item.** Hoje só a espada curta (de ferro e, com a O8, de aço). Falta escolher a lista de armas e peças forjáveis
   (espada longa, machado, maça, lança, adaga, escudo, peças de armadura, ferramentas) e, para cada uma: a família de
   forma (lâmina, cabeça, placa, seção 19), os materiais genéricos da bancada, o `equipment/<item>.json` com os números
   base e a arte 3D (k=2, comparada com o cajado e a `guild_sword`). A espada curta placeholder ainda precisa ser
@@ -849,8 +903,9 @@ Origem de cada item entre parênteses.
 
 ### 22.1 Etapas da seção 16
 
-- [ ] **O8, liga e ferro velado**: liga com faixa de proporção (quebradiço fora dela), caderno de ligas no diário,
-      esboços (loja do NPC e drop de mob), nível 15 para o tier 2. Fecha com espada curta de ferro velado (seção 5.2, 12).
+- [ ] **O8, revisão de 2026-12-05** (seção 23): tensão sai; aço como tier 2 por liga de receita fixa, caderno de
+      ligas no diário, esboços (loja do ferreiro e drop de saqueador), nível 15; arte do aço; ferro velado fora da
+      forja. Fecha com a espada curta de aço (seção 5.2, 12).
 - [ ] **O9, depois da venda**: reparo só com ferreiro (depende do E3 de `docs/EQUIPAMENTO.md`), afinação pelo autor
       (uma vez, um degrau) e encomendas no quadro da Guilda. Depende da marca do ferreiro (22.2) (seção 11).
 - [ ] **O10, aprendiz**: encomenda de graça para quem começa sem dinheiro, com o ferreiro comentando o que a pessoa
@@ -860,20 +915,20 @@ Origem de cada item entre parênteses.
 
 - [ ] **Golpe de Mestre**: faísca dourada por golpe (SOR), janela de ~0,5 s que cresce com DES. Sem ele o Lendário
       não existe, porque o topo hoje é a obra-prima (seção 9.2).
-- [ ] **Afixos forjados**: tabela `forged_affix` por família de perfil (corte, resistência, golpe), número de afixos
-      pela qualidade e força pelo Golpe de Mestre (seção 9.3).
+- [ ] **Afixos forjados**: tabela `forged_affix`, número de afixos pela qualidade e força pelo Golpe de Mestre.
+      A família não vem mais do meio de têmpera (virou progressão): decidir de onde vem (seção 9.3).
 - [ ] **Marca do ferreiro completa**: "Forjada por X" já aparece na dica. Falta a marca que não sai com reparo e
       serve à afinação (seção 9.4).
 
 ### 22.3 Lacunas sem etapa marcada
 
-- [ ] **Tiers, balanceamento e tipos de item** (seção 21): escada de materiais acima do ferro velado, números de
+- [ ] **Tiers, balanceamento e tipos de item** (seção 21): escada de materiais acima do aço, números de
       qualidade (chutados no piloto) e lista de armas e peças forjáveis. Pede spec curta aprovada antes do código.
 - [ ] **Animações próprias do jogador**: martelar, bombear, mergulhar e pedalar, em primeira e terceira pessoa. Hoje
       é o balanço de braço vanilla (seção 3.3, 8.3).
-- [ ] **Drusa inteira no rebolo**: hoje só o fragmento vira pó. Confirmar se a drusa inteira também deve moer
-      (seção 8.5, 3.2).
-- [ ] **Martelo e tenaz de nível**: tier na ferramenta, antes do primeiro material acima do ferro velado (seção 17).
+- [ ] **Drusa inteira no rebolo**: hoje só o fragmento vira pó, e o pó fica sem uso até o tier do Véu. Decidir
+      junto com esse tier (seção 8.5, 17).
+- [ ] **Martelo e tenaz de nível**: tier na ferramenta, antes do primeiro material acima do aço (seção 17).
 - [ ] **Opcionais da oficina**: suporte de ferramentas e carvoeira (seção 3.1).
 - [ ] **Cor do calor no 3D** das peças (hoje só a luz cheia) (seção 18, O5b-5; seção 21).
 
@@ -882,12 +937,43 @@ Origem de cada item entre parênteses.
 - [ ] Penhor que vence (quanto tempo real antes do NPC vender).
 - [ ] Piso e teto por arma, no lugar de multiplicadores iguais para tudo.
 - [ ] Trocar de profissão (custo e XP guardado).
-- [ ] Coleta básica sem profissão (lasca de pureza baixa, se ninguém ficar travado).
+- [ ] Coleta básica sem profissão (lasca de rendimento baixo, se ninguém ficar travado).
 - [ ] Linha de fratura no minério.
-- [ ] Ferro velado com regra própria (trabalho fora da luz do sol, pulso com a drusa).
+- [ ] O tier do Véu (o antigo ferro velado): peso de história e regra própria.
 
 ### 22.5 Fora desta pasta
 
 - [ ] Vitrine: o ferreiro ainda está provisoriamente na taverna até a ferraria entrar na vitrine (seção 18, O1).
       A ferraria v1 da vitrine foi avaliada em 6-7 (memória `feedback-building-silhouette`); reavaliar antes de
       fechar.
+
+## 23. Revisão O8 (decidida em 2026-12-05)
+
+A O8 original (liga com faixa de proporção, ferro velado quebradiço fora dela, caderno de ligas por descoberta)
+empilhava estado escondido em cima da tensão. Era o mesmo problema que a O5b tirou: cara de simulador, não de
+profissão de RPG. Decisões do usuário, já escritas nas seções 0 a 15:
+
+- **Tensão sai do jogo inteiro.** Sem trincas, sem racha em sucata, sem recozimento no ninho, sem trinca na
+  salmoura, sem desconto na nota. Errar só baixa a nota da execução (seção 7, 8.2, 9.1).
+- **O tier 2 é básico: aço**, liga de ferro + carvão (seção 5.1). O ferro velado sai do piloto; a arte fica guardada
+  para o tier do Véu (seção 17).
+- **Liga é receita fixa**, nunca dosagem. O cadinho só aceita o que a receita pede; sem a receita ou sem o nível, não
+  funde e o HUD diz por quê. Nada se perde (seção 5.2, 14).
+- **O esboço é o sistema de conhecimento**: um item só ensina receita de arma ou liga, pede o nível para ler e vem da
+  loja do ferreiro ou de drop. O caderno de ligas é a lista do que se aprendeu, não descoberta (seção 4.2, 12).
+- **Uma coisa nova por tier**: no aço, é a têmpera em óleo. O resto é só número do mini-jogo (seção 0, 5.1).
+
+### 23.1 A O8 em etapas
+
+| Etapa | O quê |
+|---|---|
+| **O8-1** | **Tensão sai.** Peça em obra sem `tension` e sem `cracks` (o codec lê e descarta o campo dos itens antigos); bigorna sem tensão, sem trincas e sem racha; ninho sem recozimento; salmoura sem trinca; nota sem `tension_penalty`; arma forjada e penhor sem tensão; a dica sem a linha das trincas; o modelo da peça em obra só pelo estágio (os 8 modelos `_crack` e `_split` saem, na forja e no mod). Limpar `smith_material` (`crack_from`, `anneal_per_second`), `smith_recipe` (`tension`), `quench_medium/brine` (`crack_*`), `forge_workshop` (`tension_penalty`, sons `crack` e `creak`) e o idioma. |
+| **O8-2** | **Aço como material, ferro velado fora da forja.** `smith_material/steel.json` (tier 2, óleo, janela um pouco mais estreita, esfria mais rápido por golpe), item `steel_ingot`, `equipment/steel_short_sword.json` (tier 2), a receita da espada curta com o resultado do aço, a lingoteira com o metal `steel`, as tags (`anvil_workable`, `hearth_nestable`, `smith_lying_3d`). Sai `smith_material/veiled_iron.json` e o resultado velado da receita; os itens de ferro velado continuam registrados (arte guardada, só por `/give`). `profession/smithing.json`: nível 15 = "Aço (liga de ferro e carvão)". A descrição do pó de drusa deixa de falar em ferro velado. |
+| **O8-3** | **Liga.** `smith_alloy/` (ingredientes exatos, nível, metal que sai) com carregador e envio ao cliente; o cadinho guarda a mistura (o que entrou e quanto); carvão **agachado** entra no cadinho; recusa o excesso; funde só com a receita conhecida e o nível; o HUD de próximo passo diz o que falta ou por que não funde. |
+| **O8-4** | **Esboços e o que o jogador sabe.** Anexo do jogador com receitas e ligas aprendidas (sincronizado), lido pela bigorna (receitas além das `known`) e pelo cadinho (ligas); componente `oldstories:sketch` no `smith_sketch` (tipo e id), ler com clique direito (nível, já sabe, consome); dica "Esboço: Aço · ferraria 15". Loja do ferreiro (`shop/ferreiro.json`, `loja:` no YAML dele) com o esboço de aço; o esboço raro no loot de um saqueador. GM: `/oldstories smithing learn|forget <id>`. |
+| **O8-5** | **Caderno no diário.** A aba Ofícios lista as receitas conhecidas e o caderno de ligas (nome, ingredientes, nível). |
+| **O8-6** | **Arte do aço** (pela `/forja-item`, com aprovação): lingote de aço (`held3d`, como o velado, deitado no ninho e na bigorna), espada curta de aço (mesma forma do Gládio, k=2, aço mais claro e frio que o ferro), lingoteira com o aço nos pontos de esfriamento, e a peça em obra sem as variantes de trinca. |
+
+Fecha quando: comprar o esboço de aço do ferreiro, tentar ler abaixo do 15 (recusa), ler no 15, ver no caderno,
+fundir ferro + carvão no cadinho, forjar, temperar em óleo e montar a espada curta de aço; e uma espada de ferro feita
+com erros de propósito sai pior, sem trincar.

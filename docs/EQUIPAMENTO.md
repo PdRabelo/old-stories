@@ -86,7 +86,7 @@ físico. A natureza continua por cima, pela propriedade da skill.
 
 ## 5. Tier, qualidade e de onde vêm os números
 - **Família e tamanho** dão a base (espada curta: rápida e leve; espada longa: lenta e pesada).
-- **Tier do material** multiplica (ferro, ferro velado, material de chefe). Regra da ferraria mantida: o material dá
+- **Tier do material** multiplica (ferro, aço, material mágico, material de chefe; ver `OFICIOS_FERRARIA.md` §5). Regra da ferraria mantida: o material dá
   o tier, a técnica dá a qualidade, o chefe dá o material para o ferreiro.
 - **Qualidade** (comum, bem feita, excelente, obra-prima): da técnica na forja, ou rolada no drop. Ajusta os números
   dentro de uma faixa e pode abrir slots de runa (seção 8).

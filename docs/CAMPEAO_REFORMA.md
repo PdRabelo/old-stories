@@ -316,7 +316,7 @@ a prévia antes do Java.
 2. `/oldstories boss debug`, depois `/oldstories spawn oldstories:fallen_champion`. Confira o texto acima dele e o arco
    amarelo no chão durante os golpes.
 3. Lute as três fases do jeito que você lutou da primeira vez: parado um pouco, andando de lado um pouco. Na fase 3, o
-   **Iai** tem que sair (círculo verde no chão, silêncio, o corte na sexta nota).
+   **Iai** tem que sair (o círculo verde da depuração no chão, a trilha some, o corte na sexta nota).
 4. No fim (ou com `/oldstories boss report` no meio), o relatório aparece no chat. Não precisa copiar: eu leio o arquivo
    em `run-server/oldstories/boss_reports/`. Ele é a linha de base da reforma.
 5. A música de cada fase tem de tocar (ainda é a caixinha curta; a trilha de verdade vem na R6).

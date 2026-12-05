@@ -6,8 +6,15 @@ mostra, porque o rasterizador desempata sempre do mesmo jeito.
 
 `find(m)` lista os pares de faces coplanares na geometria atual e `resolve_poses(m, poses)` dá a cada caixa em
 conflito uma dilatação (`inflate`) diferente, olhando o repouso e qualquer pose dada (as animações): as faces passam
-a ficar em planos separados, sem mexer no UV. Cartas (espessura zero) não entram: dilatar uma carta a transformaria
-numa caixa.
+a ficar em planos separados, sem mexer no UV.
+
+Cartas (espessura zero) entram como faces dos dois lados (o jogo desenha a carta sem culling, então ela briga com uma
+face de caixa no mesmo plano, voltada para qualquer lado), mas nunca são dilatadas (virariam caixa): quem se move é a
+caixa do par. Carta contra carta no mesmo plano não se resolve por dilatação e sobra para o script corrigir.
+
+Desde a reforma do Campeão Caído (2026-12-05) o build roda isto em TODO mob (o campeão nunca tinha passado por aqui e
+o jogador viu o z-fighting), e o que sobra é erro do qa.txt e impede o --install. A separação mínima (`tol`) foi
+aumentada para valer de longe e com shader: 0,12 unidade emitida (com k=2, ~0,004 bloco).
 
 Unidades: as de saída do `geo_json` (k vezes o px de modelo); `inflate` das caixas é em px de modelo.
 """
@@ -23,7 +30,8 @@ from . import render as R
 CACHE_DIR = Path(__file__).parent / "out" / "_cache"
 
 
-def _faces(m, pose=None, geo=None):
+def _faces(m, pose=None, geo=None, cards=False):
+    """(cubo, normal, d do plano, 4 cantos, é_carta). Com cards=True as cartas entram com as duas normais."""
     geo = geo or R.Geo(m.geo_json())
     mats = R.bone_matrices(geo, pose or {})
     by_bone = {}
@@ -34,14 +42,24 @@ def _faces(m, pose=None, geo=None):
         cubes = by_bone.get(name, [])
         for idx, gc in enumerate(geo.bones[name]["cubes"]):
             cube = cubes[idx]
-            if 0 in cube.size:
+            card = 0 in cube.size
+            if card and not cards:
                 continue
             cm = mats[name] @ R.tr(*gc["pivot"]) @ R.rot_zyx(gc["rot"]) @ R.tr(*(-gc["pivot"]))
+            seen_plane = False
             for face, verts, uvs in R.cube_quads(gc, geo.tw, geo.th):
                 hv = (np.c_[verts, np.ones(4)] @ cm.T)[:, :3]
                 n = cm[:3, :3] @ np.array(R.NORMALS[face], float)
                 n = n / np.linalg.norm(n)
-                out.append((cube, n, float(n @ hv[0]), hv))
+                if card:
+                    # só a face que tem área (as outras são degeneradas), uma vez, com as duas normais
+                    if seen_plane or np.linalg.norm(_cross(hv[1] - hv[0], hv[3] - hv[0])) < 1e-9:
+                        continue
+                    seen_plane = True
+                    out.append((cube, n, float(n @ hv[0]), hv, True))
+                    out.append((cube, -n, float(-n @ hv[0]), hv, True))
+                    continue
+                out.append((cube, n, float(n @ hv[0]), hv, False))
     return out
 
 
@@ -128,19 +146,25 @@ def find(m, tol=0.03, min_area=0.04, pose=None):
 
 def sample_poses(m, per_anim=10):
     """Poses (rest + `per_anim` instantes de cada animação) para procurar conflitos que só aparecem em movimento
-    (dedos paralelos depois de girar, uma peça passando rente a outra). Exporta as animações do modelo."""
+    (dedos paralelos depois de girar, uma peça passando rente a outra). Exporta as animações do modelo.
+    Guarda em `m.zfight_groups` de qual animação veio cada pose (0 = repouso), para o resolve_poses medir a
+    persistência dentro de uma mesma animação."""
     anims = R.Animations.__new__(R.Animations)
     anims.anims = m.anim_json()["animations"]
     poses = [{}]
-    for name in anims.names():
+    groups = [0]
+    for g, name in enumerate(anims.names(), start=1):
         short = name.split(".")[-1]
         L = anims.length(short)
         for i in range(per_anim + 1):
             poses.append(anims.pose(short, L * i / per_anim))
+            groups.append(g)
+    m.zfight_groups = groups
     return poses
 
 
-def resolve_poses(m, poses, step=0.05, tol=0.03, min_area=0.04, reach=1.8, rounds=300, persist=3, cap=0.4):
+def resolve_poses(m, poses, step=0.05, tol=0.12, min_area=0.04, reach=1.8, rounds=300, persist=3, cap=0.6,
+                  groups=None):
     """Dá `inflate` diferente às caixas que dividem plano em QUALQUER das poses (repouso e animações), olhando a
     geometria dilatada de verdade:
     1) com inflate zero, calcula uma vez por pose todos os pares de faces de mesma direção a menos de `reach`
@@ -152,26 +176,37 @@ def resolve_poses(m, poses, step=0.05, tol=0.03, min_area=0.04, reach=1.8, round
     Só conta conflito PERSISTENTE (o par coincide em pelo menos `persist` poses): duas peças que giram uma em relação à
     outra cruzam o mesmo plano por um instante e nenhuma dilatação evita isso; piscar por um quadro não é z-fighting.
     `cap` limita a dilatação de cada caixa (px). Rápido porque só mexe em números.
-    -> (pares em conflito na 1ª rodada, pares que sobraram)."""
+    Cartas entram (ver o topo do módulo) e nunca são dilatadas.
+    `groups` (de `sample_poses`, em `m.zfight_groups`): com ele, persistente = no repouso, ou em `persist` instantes
+    da MESMA animação (pernas que se cruzam uma vez por passo, em animações diferentes, não somam). Faces voltadas
+    para baixo no nível do chão (solas, y ~ 0) não contam: só se veem por baixo do chão.
+    -> (pares em conflito na 1ª rodada, pares que sobraram). Os nomes dos que sobraram ficam em `m.zfight_left`
+    e `m.zfight_done` vira True (o build não roda de novo)."""
+    m.zfight_done = True
     for c in m.cubes:
         c.inflate = 0.0
     k = float(m.k)
     geo = R.Geo(m.geo_json())
-    cache_key = _cache_key(m, geo, poses, (step, tol, min_area, reach, rounds, persist, cap))
+    cache_key = _cache_key(m, geo, poses, (step, tol, min_area, reach, rounds, persist, cap, "cards3",
+                                           tuple(groups) if groups else None))
     cached = _cache_load(cache_key)
-    if cached is not None and len(cached["inflate"]) == len(m.cubes):
+    if cached is not None and len(cached["inflate"]) == len(m.cubes) and "pairs" in cached:
         for c, v in zip(m.cubes, cached["inflate"]):
             c.inflate = v
+        m.zfight_left = cached["pairs"]
         return cached["first"], cached["left"]
     index = {id(c): i for i, c in enumerate(m.cubes)}
+    is_card = np.array([0 in c.size for c in m.cubes])
     infl = np.zeros(len(m.cubes))
     vol = np.array([float(np.prod([max(s_, 0.25) for s_ in c.size])) for c in m.cubes])
     # Folga da caixa envolvente: o retângulo de cada face cresce até k * inflate por lado (inflate passa do cap em
     # no máximo um passo); pares cujas caixas não se tocam nem com essa folga nunca se sobrepõem.
     slack = 2.0 * k * (cap + 2 * step) * 1.5 + tol
     stores = []
+    ground = 0.3 * k             # até 0,3 px do chão: a sola
     for pose in poses:
-        faces = _faces(m, pose, geo)
+        faces = _faces(m, pose, geo, cards=True)
+        faces = [f for f in faces if not (f[1][1] < -0.99 and f[3][:, 1].max() <= ground)]
         N = np.array([f[1] for f in faces])
         D = np.array([f[2] for f in faces])
         ci = np.array([index[id(f[0])] for f in faces])
@@ -187,7 +222,7 @@ def resolve_poses(m, poses, step=0.05, tol=0.03, min_area=0.04, reach=1.8, round
     left = 0
     for r in range(rounds):
         count = {}
-        for faces, N, ii, jj, dD, ca, cb in stores:
+        for pi, (faces, N, ii, jj, dD, ca, cb) in enumerate(stores):
             now = dD + k * (infl[ca] - infl[cb])
             seen = set()
             for t in np.nonzero(np.abs(now) < tol)[0]:
@@ -198,9 +233,12 @@ def resolve_poses(m, poses, step=0.05, tol=0.03, min_area=0.04, reach=1.8, round
                 area = _overlap(faces[ii[t]][3], faces[jj[t]][3], N[ii[t]], k * infl[a], k * infl[b])
                 if area > min_area:
                     seen.add(key)
+            g = groups[pi] if groups else 0
             for key in seen:
-                count[key] = count.get(key, 0) + 1
-        bad = [key for key, n in count.items() if n >= persist]
+                per = count.setdefault(key, {})
+                per[g] = per.get(g, 0) + (persist if groups and g == 0 else 1)
+        bad = [key for key, per in count.items()
+               if (max(per.values()) if groups else sum(per.values())) >= persist]
         if first is None:
             first = len(bad)
         left = len(bad)
@@ -208,6 +246,14 @@ def resolve_poses(m, poses, step=0.05, tol=0.03, min_area=0.04, reach=1.8, round
             break
         moved = False
         for a, b in bad:
+            if is_card[a] and is_card[b]:
+                continue                      # carta com carta: só o script resolve
+            if is_card[a] or is_card[b]:
+                box = b if is_card[a] else a  # a carta não dilata: a caixa sai do plano dela
+                if infl[box] < cap:
+                    infl[box] += step * bump[(r + box) % len(bump)]
+                    moved = True
+                continue
             small = a if vol[a] <= vol[b] else b
             if infl[small] < cap:
                 infl[small] += step * bump[(r + small) % len(bump)]
@@ -220,7 +266,11 @@ def resolve_poses(m, poses, step=0.05, tol=0.03, min_area=0.04, reach=1.8, round
             break
     for c, v in zip(m.cubes, infl):
         c.inflate = round(float(v), 4)
-    _cache_save(cache_key, {"inflate": [c.inflate for c in m.cubes], "first": first or 0, "left": left})
+    names = sorted({f"{getattr(m.cubes[a], 'name', a)} | {getattr(m.cubes[b], 'name', b)}"
+                    for a, b in (bad if left else [])})
+    m.zfight_left = names
+    _cache_save(cache_key, {"inflate": [c.inflate for c in m.cubes], "first": first or 0, "left": left,
+                            "pairs": names})
     return first or 0, left
 
 

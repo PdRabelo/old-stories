@@ -320,3 +320,25 @@ a prévia antes do Java.
 4. No fim (ou com `/oldstories boss report` no meio), o relatório aparece no chat. Não precisa copiar: eu leio o arquivo
    em `run-server/oldstories/boss_reports/`. Ele é a linha de base da reforma.
 5. A música de cada fase tem de tocar (ainda é a caixinha curta; a trilha de verdade vem na R6).
+
+### R1, primeira parte (2026-12-05, prévias; nada instalado ainda, aguarda a escolha do usuário)
+- **Z-fight na forja, para todo mob:** o resolvedor (`art/forge/zfight.py`) existia, mas só as gárgulas o chamavam; o
+  campeão nunca passou por ele (25 pares em repouso, o pior a manopla no mesmo plano do antebraço). Agora o `build` roda
+  o resolvedor em todo mob (repouso + instantes de cada animação), as cartas entram (a caixa do par se afasta; carta com
+  carta sobra para o script), solas no chão não contam, a persistência conta dentro de uma mesma animação, e a separação
+  mínima subiu para valer de longe e com shader (0,12 unidade emitida). O que sobra é FAIL no `qa.txt` e o `--install`
+  recusa. A bota do campeão foi corrigida (ponta encostada no pé, meio px de fresta entre os pés).
+- **Desvio:** o culling nas caixas fechadas da passada base ficou de fora. Faces encostadas de frente uma para a outra já
+  ficam escondidas pela profundidade; o z-fight visível era o de faces de mesma direção, que o resolvedor trata.
+- **Mácula no campeão** (`art/forge/mobs/fallen_macula.py`): cristais em osso próprio (`corrupt_*`, escala por fase no
+  controlador de fase: rompem no tranco da possessão e no vão), veios pintados por cima de todo material do homem (menos
+  a frente do rosto, que tem a própria possessão), a capa queimando em franja violeta e a lâmina escurecendo a partir da
+  guarda. Três variantes, A "Ferida à esquerda", B "Coração rachado", C "Espinha e coroa", em
+  `art/forge/out/fallen_champion/variantes/` (`python -m forge.mobs.fallen_champion_variants`).
+- **Sombra nova** (`art/forge/mobs/fallen_shade.py`, kit do campeão e da `champion_shade`): opaca, o herói esvaziado
+  (cascos claros da estátua partidos sobre o vazio, costelas e espinha irregulares, núcleo e cristais, braços longos de
+  osso com antebraço de dois ossos, dedos de garra, elmo rachado ao meio com olhos no fundo e mandíbula de agulhas,
+  chifres para trás, capa e farrapos em tiras de 1,5 px com ponta em V). Translucidez tirada dos dois JSONs. Z-fight da
+  sombra: 0 pares.
+- Pendências antes de instalar: escolha da variante; ajuste fino da variante escolhida (um cristal da A encosta na lâmina
+  da ombreira); as pernas que se cruzam no passo lateral (refeito na R2) ainda acusam z-fight.

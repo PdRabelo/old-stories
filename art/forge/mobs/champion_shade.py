@@ -9,7 +9,10 @@ import math
 
 from forge.core import Model, TAU
 from forge.mobs import fallen_champion as fc
-from forge.mobs.fallen_champion import V, pulse, posekeys, hit_tick, ticks, snd, dust, hit, shade_wave, smooth
+from forge.mobs import fallen_macula as MAC
+from forge.mobs import fallen_shade as FS
+from forge.mobs.fallen_champion import V, pulse, posekeys, hit_tick, ticks, snd, dust, hit, smooth
+from forge.mobs.fallen_shade import shade_wave
 
 MOB_NAME = "Sombra do Campeão"
 CLEAVE = dict(L=1.8, hit=1.00)
@@ -21,7 +24,7 @@ FLY_LEN = 1.4
 
 def geometry(m):
     m.bone("root", None, (0, 0, 0))
-    fc.shadow(m, m.box)
+    FS.shadow(m, m.box)
 
 
 def idle(m):
@@ -106,7 +109,6 @@ def mob_json(ident):
                                 "offset": [0, 1.6, 0], "spread": [0.3, 0.3, 0.3]}])]},
             ],
             "boss": {
-                "translucent": {"bone_prefix": "shade_", "alpha": 0.55},
                 "minion": {"invulnerable": True, "alternate": True,
                            "vanish_particles": [{"particle": dust((90, 40, 90), 2.2), "count": 60,
                                                  "offset": [0, 2.5, 0], "spread": [1.0, 1.6, 1.0], "speed": 0.15}],
@@ -122,10 +124,12 @@ def mob_json(ident):
 
 def build(ident="champion_shade"):
     m = Model(ident, texture=256, nature="abissal", k=2, color="free", body="floating", focus="shade_head")
-    fc.ramps(m)
+    FS.ramps(m)
+    MAC.ramps(m)
     geometry(m)
-    fc.paint(m)
-    fc.halos(m)
+    FS.paint(m)
+    MAC.paint_crystal(m)
+    FS.halos(m)
     idle(m)
     fly(m)
     cleave(m)

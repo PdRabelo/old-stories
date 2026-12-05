@@ -17,10 +17,16 @@ Convenções: +Y para cima, o mob olha para −Z, +X é a direita. Chão em y=0.
 """
 import numpy as np
 
+from forge.mobs import fallen_macula as MAC
+from forge.mobs import fallen_shade as FS
+
 from forge.core import (Model, Paint, edge_ao, face_shade, grain, smoothstep, cell_rand, worley3,
                         ramp_color, mix, shade, lab_of, to_rgb)
 
 MOB_NAME = "Campeão Caído"
+# Variante da Mácula (R1 da reforma, fallen_macula.py): "A" ferida à esquerda, "B" coração rachado, "C" espinha e
+# coroa. O usuário escolhe pela folha de variantes; até lá, A.
+CORRUPTION = "A"
 
 
 def mirror_x(frm, to):
@@ -69,13 +75,13 @@ def geometry(m):
         m.bone(f"foot_{s}", f"shin_{s}", (2 * sg, 1, 0))
     both(B, "thigh_r", "thigh", (0, 6, -2), (4, 12, 2), "leg_up")
     both(B, "shin_r", "shin", (0, 1, -2), (4, 6, 2), "boot")
-    both(B, "foot_r", "foot", (0, 0, -2.5), (4, 1, 2), "sole")
+    both(B, "foot_r", "foot", (0.5, 0, -2.5), (4.5, 1, 2), "sole")   # meio px para fora: fresta entre os pés (z-fight no repouso)
 
     armor(m, B)
     sword(m, B)
     scabbard(m, B)
     cape(m, B)
-    shadow(m, B)
+    FS.shadow(m, B)
 
 
 def armor(m, B):
@@ -93,7 +99,7 @@ def armor(m, B):
     B("forearm_r", "forearm_r:bracer", (3.5, 11.0, -2.5), (8.5, 15.0, 2.5), "leather")
     # joelheiras e cano das botas
     both(B, "shin_r", "knee", (0.5, 5.0, -2.5), (3.5, 7.0, -2.0), "plate")
-    both(B, "foot_r", "toe", (0, 0, -3.5), (4, 1.5, -2.0), "sole")
+    both(B, "foot_r", "toe", (0.75, 0, -3.5), (4.25, 1.5, -2.5), "sole")   # encosta no pé, sem dividir plano (z-fight)
 
 
 SWORD_X = 6.0
@@ -146,151 +152,7 @@ def cape(m, B):
 
 
 # =================================================================================== geometria: a sombra
-# O herói da estátua da catedral, em bloco como ele mas com mais peças (meio pixel): armadura em camadas, elmo de
-# torneio, a espada da estátua na mão direita (ponta para baixo), mão esquerda aberta. Some em farrapos a ~1 bloco do
-# chão; ombros a ~3 blocos, crista a ~3,7.
-SZ = 6.0              # centro da sombra em z (atrás dele)
-
-
-def shadow(m, B0):
-    def B(bone, name, frm, to, mat, **kw):
-        # meio pixel: arredonda o tamanho a partir de 'frm'
-        to = tuple(f + max(0.5, round((t - f) * 2) / 2) for f, t in zip(frm, to))
-        return B0(bone, name, frm, to, mat, **kw)
-    z = SZ
-    m.bone("shade_root", "root", (0, 22, 3))       # na raiz: não tomba com o peito dele
-    # curvada para a frente e torta: o herói esvaziado, com alguma coisa dentro puxando os fios
-    m.bone("shade_body", "shade_root", (0, 30, z), (-8, 0, -3))
-    sb = "shade_body"
-    # peito: o peitoral da estátua, PARTIDO (rachaduras acesas na pintura); costas
-    B(sb, f"{sb}:chest", (-7, 38, z - 3), (7, 46, z + 3), "shade_plate")
-    B(sb, f"{sb}:breast", (-7.5, 39.5, z - 3.5), (7.5, 45.5, z - 3), "shade_engraved")
-    B(sb, f"{sb}:keel", (-1, 40, z - 4), (1, 45, z - 3.5), "shade_plate")
-    B(sb, f"{sb}:back", (-7, 38.5, z + 3), (7, 45.5, z + 3.5), "shade_plate")
-    B(sb, f"{sb}:gorget_1", (-4.5, 45.5, z - 3.5), (4.5, 47, z + 3.5), "shade_plate")
-    # onde ficava a cintura de placas: costelas e espinha à mostra, e o núcleo da entidade pulsando dentro
-    B(sb, f"{sb}:spine", (-0.75, 28, z + 1), (0.75, 38.5, z + 2.5), "shade_bone")
-    B(sb, f"{sb}:core", (-1.5, 32.5, z - 1.5), (1.5, 35.5, z + 1), "shade_core")
-    B(sb, f"{sb}:sternum", (-0.5, 33, z - 3), (0.5, 38, z - 2.5), "shade_bone")
-    for i, y in enumerate((37.0, 35.0, 33.0, 31.0)):
-        w = 5.0 - 0.6 * i
-        for sg, s_ in ((1, "r"), (-1, "l")):
-            f, t = (0.5, y, z - 3), (w, y + 0.5, z - 2.5)
-            if sg < 0:
-                f, t = mirror_x(f, t)
-            B(sb, f"{sb}:rib_{i + 1}_{s_}_f", f, t, "shade_bone", pivot=(0.5 * sg, y, z - 2.75), rot=(0, 0, -12 * sg))
-            f, t = (w - 0.5, y - 0.5, z - 2.5), (w, y, z + 2)
-            if sg < 0:
-                f, t = mirror_x(f, t)
-            B(sb, f"{sb}:rib_{i + 1}_{s_}_s", f, t, "shade_bone")
-    B(sb, f"{sb}:waist", (-4, 25, z - 2), (4, 29, z + 2), "shade_cloth")
-    # ombreiras em três lâminas, a esquerda caída (ombros desiguais)
-    for sg, s_ in ((1, "r"), (-1, "l")):
-        piv = (8 * sg, 46, z)
-        drop = 0 if sg > 0 else -1.5
-        for name, f, t, rz in (("pauldron", (6, 44 + drop, z - 3.5), (12.5, 48.5 + drop, z + 3.5), -12),
-                               ("pauldron_rim", (6.5, 48.5 + drop, z - 2.5), (11, 49.5 + drop, z + 2.5), -12),
-                               ("pauldron_l1", (6.5, 42 + drop, z - 3.25), (13, 44 + drop, z + 3.25), -8)):
-            if sg < 0:
-                f, t = mirror_x(f, t)
-            B(sb, f"{sb}:{name}_{s_}", f, t, "shade_plate", pivot=piv, rot=(0, 0, rz * sg))
-    # fiapos que sobem dos ombros
-    for i, (x0, x1, y1, zz) in enumerate([(-12, -9, 57, z + 1), (9, 12, 56, z + 1)]):
-        m.card(sb, f"{sb}:wisp_{i + 1}", (x0, 46, zz), (x1, y1, zz), "shade_wisp")
-
-    # a capa da estátua, rasgada, em faixas articuladas que ondulam sem parar (laço no controlador de fase)
-    cz = z + 3.75
-    for name, x0, x1, ang in (("c", -9.0, 9.0, 0), ("l", -12.5, -9.0, -55), ("r", 9.0, 12.5, 55)):
-        par, y = sb, 46.0
-        segs = 5 if name == "c" else 4
-        for i in range(segs):
-            L = 6.5
-            bn = m.bone(f"shade_cloak_{name}{i + 1}", par, ((x0 if name == "r" else x1) if name != "c" else 0, y, cz),
-                        ((0, ang, 0) if i == 0 else (0, 0, 0)))
-            m.card(bn, f"{bn}:card", (x0, y - L, cz), (x1, y, cz),
-                   "shade_tatter" if i == segs - 1 else "shade_cloak")
-            par, y = bn, y - L
-    # farrapos da frente: três tiras articuladas
-    for k, (x0, x1) in enumerate([(-6, -2), (-2, 2), (2, 6)]):
-        par, y = sb, 28.0
-        for i in range(3):
-            L = 4.5
-            bn = m.bone(f"shade_tatter_{k + 1}_{i + 1}", par, ((x0 + x1) / 2, y, z - 3.25))
-            m.card(bn, f"{bn}:card", (x0, y - L, z - 3.25), (x1, y, z - 3.25),
-                   "shade_tatter" if i == 2 else "shade_cloak")
-            par, y = bn, y - L
-    # tentáculos saindo das costas: a coisa que está dentro do herói
-    for k, (x, y, dx) in enumerate([(3.0, 44.0, 0.7), (-3.0, 44.0, -0.7), (5.5, 40.0, 1.0), (-5.5, 40.0, -1.0)]):
-        m.taper_chain(sb, f"shade_tendril_{k + 1}", (x, y, z + 3.5), (dx, 0.8, 0.9), 5, 1.5, 0.5,
-                      bend=(12, 0, -8 if dx > 0 else 8), paint="shade_tendril", length=13 if k < 2 else 10)
-
-    # elmo de torneio RACHADO: a fenda acesa do alto à viseira, com olhos a mais no fundo; a viseira de baixo
-    # arrancada, mostrando a boca escura e a mandíbula de dentes longos; dois chifres rompendo dos lados
-    sh = m.bone("shade_head", sb, (0, 47, z), (10, 8, 14))
-    B(sh, f"{sh}:helm", (-3.5, 51, z - 3.5), (3.5, 56, z + 4), "shade_plate")
-    B(sh, f"{sh}:helm_low", (-3.5, 47.5, z - 1), (3.5, 51, z + 4), "shade_plate")
-    B(sh, f"{sh}:brow", (-3, 52, z - 4.5), (3, 54, z - 3.5), "shade_plate")
-    B(sh, f"{sh}:visor", (-2.5, 51, z - 4.25), (2.5, 52, z - 3.75), "shade_visor")
-    m.card(sh, f"{sh}:crack", (-1.5, 52, z - 4.55), (1.5, 56, z - 4.55), "shade_crack")
-    B(sh, f"{sh}:bevor_stub", (-3.5, 48.5, z - 4.5), (-1.5, 51, z - 3), "shade_plate", pivot=(-2.5, 51, z - 3.5),
-      rot=(0, 0, -18))
-    B(sh, f"{sh}:mouth", (-2.5, 47.5, z - 3.5), (2.5, 51, z - 1), "shade_mouth")
-    m.card(sh, f"{sh}:teeth_up", (-2.5, 48.5, z - 3.55), (2.5, 51, z - 3.55), "shade_teeth")
-    jw = m.bone("shade_jaw", sh, (0, 50.5, z - 1))
-    B(jw, f"{jw}:jaw", (-3, 45.5, z - 4), (3, 47.5, z + 0.5), "shade_bone")
-    m.card(jw, f"{jw}:teeth_low", (-2.5, 47.5, z - 3.55), (2.5, 49.5, z - 3.55), "shade_teeth")
-    for sg, s_ in ((1, "r"), (-1, "l")):
-        f, t = (3.5, 49, z - 2.5), (4, 53, z + 1.5)
-        if sg < 0:
-            f, t = mirror_x(f, t)
-        B(sh, f"{sh}:cheek_{s_}", f, t, "shade_plate")
-        m.taper_chain(sh, f"shade_horn_{s_}", (3.2 * sg, 54.0, z), (sg, 0.5, 0.5), 4, 1.5, 0.5,
-                      bend=(-22, 0, -14 * sg), paint="shade_bone", length=9)
-    B(sh, f"{sh}:crest", (-0.5, 56, z - 1.5), (0.5, 58, z + 4), "shade_plate")
-    # penacho rasgado em 4 segmentos (ossos): sai da crista para trás e ondula
-    par, zz = sh, z + 3.5
-    for i, (L, h) in enumerate([(2.5, 3.0), (2.5, 2.5), (2.5, 2.0), (2.5, 1.5)]):
-        b = m.bone(f"shade_plume_{i + 1}", par, (0, 57.0, zz), (-18 if i == 0 else 8, 0, 0))
-        m.card(b, f"{b}:card", (0, 57.0 - h / 2, zz), (0, 57.0 + h / 2, zz + L), "shade_plume")
-        par, zz = b, zz + L
-
-    # braços: braçal, cotoveleira com aba, avambraço, manopla; a direita fechada no punho da espada
-    for sg, s in ((1, "r"), (-1, "l")):
-        m.bone(f"shade_arm_{s}", sb, (10 * sg, 45, z), (0, 0, 6 * sg))
-        m.bone(f"shade_forearm_{s}", f"shade_arm_{s}", (10 * sg, 35, z), (14 if sg > 0 else 8, 0, 0))
-        m.bone(f"shade_hand_{s}", f"shade_forearm_{s}", (10 * sg, 25, z))
-    both(B, "shade_arm_r", "arm", (8.5, 35, z - 1.75), (11.5, 45, z + 1.75), "shade_cloth")
-    both(B, "shade_arm_r", "rerebrace", (8.25, 37, z - 2), (11.75, 42, z + 2), "shade_plate")
-    both(B, "shade_forearm_r", "couter", (8, 33.5, z - 2.25), (12, 36.5, z + 1.5), "shade_plate")
-    both(B, "shade_forearm_r", "couter_wing", (12, 33.5, z - 1), (12.5, 37, z + 1), "shade_plate")
-    both(B, "shade_forearm_r", "forearm", (8.5, 25, z - 1.75), (11.5, 33.5, z + 1.75), "shade_cloth")
-    both(B, "shade_forearm_r", "vambrace", (8.25, 27, z - 2), (11.75, 33, z + 2), "shade_plate")
-    both(B, "shade_forearm_r", "cuff", (8, 25, z - 2.25), (12, 26.5, z + 2.25), "shade_plate")
-    B("shade_hand_r", "shade_hand_r:fist", (8.5, 22.5, z - 1.75), (11.5, 25, z + 1.75), "shade_plate")
-    B("shade_hand_l", "shade_hand_l:palm", (-11.5, 22.5, z - 1.5), (-8.5, 25, z + 1.5), "shade_plate")
-    # garras: dedos longos e finos que se curvam (na direita, fechados em volta do punho da espada)
-    for j in range(4):
-        zz = z - 1.25 + 0.85 * j
-        m.taper_chain("shade_hand_l", f"shade_claw_l{j + 1}", (-10.0 - 0.4 * (j % 2), 22.5, zz), (0, -1, -0.15), 3,
-                      0.75, 0.25, bend=(16, 0, 0), paint="shade_bone", length=7.0 - abs(j - 1.5))
-    for j in range(3):
-        zz = z - 1.0 + 1.0 * j
-        m.taper_chain("shade_hand_r", f"shade_claw_r{j + 1}", (8.6, 23.0, zz), (-0.3, -1, -0.6), 3, 0.75, 0.25,
-                      bend=(35, 0, 0), paint="shade_bone", length=4.0)
-
-    # a espada da estátua: montante pálido, ponta para baixo; é ela que corta no Eco da Sombra
-    x = 10.0
-    sw = m.bone("shade_sword", "shade_hand_r", (x, 23, z), (22, 0, 10))
-    B(sw, f"{sw}:pommel", (x - 1, 26.5, z - 1), (x + 1, 28.5, z + 1), "shade_steel")
-    B(sw, f"{sw}:grip", (x - 0.5, 20.5, z - 0.5), (x + 0.5, 26.5, z + 0.5), "shade_plate")
-    B(sw, f"{sw}:guard", (x - 5, 19.5, z - 0.75), (x + 5, 20.5, z + 0.75), "shade_steel")
-    B(sw, f"{sw}:guard_core", (x - 1, 18.5, z - 1.25), (x + 1, 21, z + 1.25), "shade_steel")
-    for sg in (1, -1):
-        B(sw, f"{sw}:quillon_{'r' if sg > 0 else 'l'}", (x + 4.5 * sg - 0.5, 18.5, z - 0.75),
-          (x + 4.5 * sg + 0.5, 19.5, z + 0.75), "shade_steel")
-    B(sw, f"{sw}:blade", (x - 0.5, 4, z - 1.5), (x + 0.5, 18.5, z + 1.5), "shade_sword")
-    B(sw, f"{sw}:blade_low", (x - 0.5, -1, z - 1), (x + 0.5, 4, z + 1), "shade_sword")
-    B(sw, f"{sw}:tip", (x - 0.5, -3, z - 0.5), (x + 0.5, -1, z + 0.5), "shade_sword")
+# Kit próprio (R1 da reforma): art/forge/mobs/fallen_shade.py (o campeão na fase 2 e a champion_shade na 3).
 
 
 # =================================================================================== pintura
@@ -524,7 +386,17 @@ def paint(m):
     @m.face_material("blade")
     def _(c):
         mid = (np.abs(c["fz"] - 0.5) < 0.2) if c["face"] in ("east", "west") else np.zeros((c["h"], c["w"]), bool)
-        return out(rc(c, "lamina", 0.66 - 0.16 * mid + grain(c, 17, 0.01)), c, extra=0.05)
+        col = rc(c, "lamina", 0.66 - 0.16 * mid + grain(c, 17, 0.01))
+        # a Mácula escurece a lâmina a partir da guarda (y 9 no layout da espada; a ponta em -6)
+        reach = {1: 0.0, 2: 0.35, 3: 0.75}[STATE["stage"]]
+        if reach > 0:
+            # altura no layout da espada (antes da rotação do osso): da guarda (9) à ponta (-6)
+            ly = c["cube"].frm[1] + c["fy"] * c["cube"].size[1]
+            u = (9.0 - ly) / 15.0
+            edge = reach + 0.08 * (cell_rand(0 * ly, np.floor(ly * 2), 0 * ly, 1.0, seed=74) - 0.5)
+            dark = u < edge
+            col = np.where(dark[..., None], mix(col, rc(c, "sombra_funda", 0.12), 0.85), col)
+        return out(col, c, extra=0.05)
 
     @m.face_material("grip")
     def _(c):
@@ -575,9 +447,13 @@ def paint(m):
         col = cape_col(c)
         a = np.ones((c["h"], c["w"]))
         if c["cube"].bone == "cape_3":
-            # barra em tiras de 1 px de comprimentos desiguais (sem chuvisco)
-            cut = 4.5 + np.floor(4 * cell_rand(q["wx"], 0 * q["wy"], q["wz"], 1.0, seed=20))
+            # barra em tiras de 1 px de comprimentos desiguais (sem chuvisco); com a Mácula ela queima e sobe
+            burn = {1: 0.0, 2: 2.0, 3: 4.5}[STATE["stage"]]
+            cut = 4.5 + burn + np.floor(4 * cell_rand(q["wx"], 0 * q["wy"], q["wz"], 1.0, seed=20))
             a = (q["wy"] > cut).astype(float)
+            if burn > 0:
+                ember = (q["wy"] <= cut + 1.0) & (q["wy"] > cut)
+                col = np.where(ember[..., None], rc(c, "veio", 0.40), col)
         if c["cube"].name == "cape_1:center":
             col = emblem(c, col)
         return out(col, c, alpha=a)
@@ -586,198 +462,10 @@ def paint(m):
     def _(c):
         return out(cape_col(c), c)
 
-    # ---- a sombra (no jogo, translúcida; aqui só a cor)
-    def shade_v(c, base):
-        return tone(c, base, 0.08, 30)
-
-    def spectral(c, base, rim_w=1.0, alpha=None):
-        """Miolo escuro com veios de névoa, clareando de leve para o alto (a luz fria vem de cima). SEM contorno
-        aceso: borda pintada em cada face vira aramado no jogo (o brilho acende cheio)."""
-        q = px(c)
-        col = rc(c, "sombra", shade_v(c, base) + 0.10 * smoothstep(30, 60, q["wy"]))
-        vein = cell_rand(q["wx"] * 0.5, q["wy"] * 0.25, q["wz"] * 0.5, 1.0, seed=34) > 0.82
-        col = mix(col, rc(c, "sombra_funda", 0.15), 0.6 * vein)
-        return Paint(rgb=to_rgb(lit(col, c)), alpha=alpha)
-
-    def cracks(c, col):
-        """Rachaduras acesas, POUCAS e finas: bordas de células grandes sorteadas (não toda borda de cubo)."""
-        f1, f2, cid = worley3(c["wx"], c["wy"] * 0.7, c["wz"], 0.16, seed=37)
-        f1b, f2b, cidb = worley3(c["wx"] + 40, c["wy"] * 0.7, c["wz"], 0.16, seed=39)
-        # só a borda entre células sorteadas, fina (meio pixel): poucas rachaduras compridas
-        line = ((f2 - f1) < 0.03) & (cid > 0.68) & (cidb > 0.5)
-        col = np.where(line[..., None], lab_of((150, 50, 110)), col)
-        return col, line
-
-    @m.face_material("shade_plate")
-    def _(c):
-        q = px(c)
-        col = rc(c, "sombra", shade_v(c, 0.42) + 0.10 * smoothstep(30, 60, q["wy"]))
-        col, line = cracks(c, col)
-        return Paint(rgb=to_rgb(lit(col, c)), glow=line)
-
-    @m.face_material("shade_bone")
-    def _(c):
-        # osso morto: cinza-violeta frio, mais escuro nas juntas
-        q = px(c)
-        v = tone(c, 0.40, 0.10, 52) + 0.08 * (c["edge"] > 1)
-        return out(mix(rc(c, "osso_morto", v), rc(c, "sombra", 0.3), 0.25), c)
-
-    @m.face_material("shade_tendril")
-    def _(c):
-        q = px(c)
-        return out(rc(c, "sombra_funda", tone(c, 0.22, 0.08, 53) + 0.06 * c["fy"]), c)
-
-    @m.face_material("shade_core")
-    def _(c):
-        # o núcleo da entidade entre as costelas: aceso no meio, escuro na borda
-        e = np.clip(c["edge"] / 3.0, 0, 1)
-        col = mix(lab_of((90, 30, 80)), lab_of("D"), e)
-        return Paint(rgb=to_rgb(col), glow=e > 0.3)
-
-    @m.face_material("shade_mouth")
-    def _(c):
-        q = px(c)
-        col = rc(c, "sombra_funda", 0.04 + grain(c, 54, 0.01))
-        if c["face"] == "north":
-            deep = (np.abs(q["wx"]) < 1.5) & (q["wy"] < 50) & (q["wy"] > 48)
-            col = np.where(deep[..., None], lab_of((110, 35, 90)), col)
-            return Paint(rgb=to_rgb(col), glow=deep)
-        return Paint(rgb=to_rgb(col))
-
-    @m.face_material("shade_teeth")
-    def _(c):
-        # dentes longos e desiguais, de agulha: cada coluna de 1 texel é um dente com o próprio comprimento
-        top = c["cube"].name.endswith("teeth_up")
-        k = c["k"]
-        col_id = np.floor(c["wx"] * k * 2) / (k * 2)
-        L = 0.35 + 0.65 * cell_rand(col_id * 7.0, 0 * col_id, 0 * col_id, 1.0, seed=55 if top else 56)
-        u = (1 - c["fy"]) if top else c["fy"]            # 0 na gengiva, 1 na ponta
-        gap = cell_rand(col_id * 7.0, 0 * col_id, 0 * col_id, 1.0, seed=57) > 0.75
-        a = ((u < L) & ~gap).astype(float)
-        col = mix(rc(c, "osso_morto", 0.62), rc(c, "osso_morto", 0.30), np.clip(u / np.maximum(L, 0.1), 0, 1))
-        return Paint(rgb=to_rgb(col), alpha=a)
-
-    @m.face_material("shade_crack")
-    def _(c):
-        # a fenda do elmo: um zigue-zague aceso de cima até a viseira, com olhos pequenos no fundo
-        q = px(c)
-        w, h = c["w"], c["h"]
-        path = 0.5 + 0.28 * np.sin(c["fy"] * 9.0) + 0.12 * np.sin(c["fy"] * 23.0 + 1.0)
-        line = np.abs(c["fx"] - path) < 0.13
-        eyes = np.zeros_like(line)
-        for ex, ey in ((0.25, 0.30), (0.78, 0.55), (0.30, 0.80)):
-            eyes |= (np.abs(c["fx"] - ex) < 0.09) & (np.abs(c["fy"] - ey) < 0.06)
-        a = (line | eyes).astype(float)
-        col = np.where(eyes[..., None], lab_of((255, 120, 200)), lab_of((170, 60, 130)))
-        col = np.broadcast_to(col, (h, w, 3)).copy()
-        return Paint(rgb=to_rgb(col), alpha=a, glow=a > 0.5)
-
-    @m.face_material("shade_cloak")
-    def _(c):
-        # faixa da capa: escura, com rasgos e furos espalhados (sem tiras: elas ficam na barra)
-        q = px(c)
-        col = rc(c, "sombra", shade_v(c, 0.26))
-        holes = cell_rand(q["wx"], q["wy"], q["wz"], 1.0, seed=58) > 0.9
-        return Paint(rgb=to_rgb(lit(col, c)), alpha=(~holes).astype(float))
-
-    @m.face_material("shade_cloth")
-    def _(c):
-        q = px(c)
-        # some para baixo: cada vez mais escuro e mais furado
-        a = (cell_rand(q["wx"], q["wy"], q["wz"], 1.0, seed=36) > smoothstep(31, 25, q["wy"]) * 0.7).astype(float)
-        return spectral(c, 0.30, 0.8, alpha=a)
-
-    def strips(c, up, seed):
-        """Tiras de 1 px de comprimentos desiguais (farrapo descendo ou fiapo subindo), furadas na ponta."""
-        q = px(c)
-        r = cell_rand(q["wx"], 0 * q["wy"], q["wz"], 1.0, seed=seed)
-        y0, y1 = c["cube"].frm[1], c["cube"].to[1]
-        L = (y1 - y0) * (0.35 + 0.65 * r)
-        keep = (q["wy"] < y0 + L) if up else (q["wy"] > y1 - L)
-        gap = cell_rand(q["wx"], 0 * q["wy"], q["wz"], 1.0, seed=seed + 1) > 0.8
-        tip = (q["wy"] - y0 > L * 0.7) if up else (y1 - q["wy"] > L * 0.7)
-        holes = tip & (cell_rand(q["wx"], q["wy"], q["wz"], 1.0, seed=seed + 2) > 0.5)
-        return (keep & ~gap & ~holes).astype(float)
-
-    def mist(c, base, up, seed):
-        """Farrapo e fiapo: escuros, só as pontas clareiam (a névoa que se desfaz)."""
-        q = px(c)
-        a = strips(c, up, seed)
-        y0, y1 = c["cube"].frm[1], c["cube"].to[1]
-        u = (q["wy"] - y0) / max(y1 - y0, 1e-6)
-        fade = u if up else 1 - u
-        col = mix(rc(c, "sombra", shade_v(c, base)), rc(c, "sombra_borda", 0.45), 0.7 * smoothstep(0.5, 1.0, fade))
-        return Paint(rgb=to_rgb(lit(col, c)), alpha=a)
-
-    @m.face_material("shade_tatter")
-    def _(c):
-        return mist(c, 0.26, False, 31)
-
-    @m.face_material("shade_wisp")
-    def _(c):
-        return mist(c, 0.34, True, 33)
-
-    @m.face_material("shade_plume")
-    def _(c):
-        # fios do penacho: tiras ao longo do comprimento, as pontas desfiando
-        q = px(c)
-        a = (cell_rand(0 * q["wx"], q["wy"], 0 * q["wz"], 1.0, seed=60) > 0.2).astype(float)
-        if c["cube"].bone == "shade_plume_4":
-            a = a * (c["fz"] < 0.6 + 0.4 * cell_rand(0 * q["wx"], q["wy"], 0 * q["wz"], 1.0, seed=61))
-        return spectral(c, 0.36, alpha=a)
-
-    @m.face_material("shade_visor")
-    def _(c):
-        q = px(c)
-        col = rc(c, "sombra_funda", 0.06)
-        if c["face"] == "north":
-            ember = np.abs(q["wx"]) < 2
-            col = np.where(ember[..., None], lab_of("D"), col)
-            return Paint(rgb=to_rgb(col), glow=ember)
-        return Paint(rgb=to_rgb(col))
-
-    @m.face_material("shade_engraved")
-    def _(c):
-        """Placa da estátua com gravura: moldura funda e um ramo em losango no meio (o herói perfeito); a gravura
-        é a parte clara (acende), a placa é escura."""
-        q = px(c)
-        col = rc(c, "sombra", shade_v(c, 0.40))
-        if c["face"] == "north":
-            e = c["edge"]
-            frame = (e >= 1) & (e < 2)
-            ax = np.abs(q["wx"])
-            cy = (c["cube"].frm[1] + c["cube"].to[1]) / 2
-            diamond = np.abs(ax + np.abs(q["wy"] - cy) - 2.5) < 0.5
-            line = frame | diamond
-            col = mix(col, rc(c, "sombra_borda", 0.30), 0.45 * line)
-            return Paint(rgb=to_rgb(lit(col, c)))
-        return out(col, c)
-
-    @m.face_material("shade_steel")
-    def _(c):
-        return spectral(c, 0.50)
-
-    @m.face_material("shade_sword")
-    def _(c):
-        # lâmina pálida, sulco central fundo e o fio mais claro
-        if c["face"] in ("east", "west"):
-            mid = np.abs(c["fz"] - 0.5) < 0.17
-            edge = np.abs(c["fz"] - 0.5) > 0.4
-        else:
-            mid = np.zeros((c["h"], c["w"]), bool)
-            edge = np.ones((c["h"], c["w"]), bool)
-        v = 0.40 - 0.22 * mid + grain(c, 51, 0.01)
-        col = rc(c, "sombra", v)
-        col = np.where(edge[..., None], rc(c, "sombra_borda", 0.70), col)
-        return Paint(rgb=to_rgb(lit(col, c)), glow=edge)
 
 
 def halos(m):
-    # a brasa na fresta do elmo da sombra (pivô da cabeça em y 46, z = SZ; a fresta na frente, z = SZ - 4,25)
-    m.halo("shade_head", offset=(0, 5.5, -4.5), radius=3.5, color=(214, 92, 160), alpha=0.55,
-           pulse=0.25, period=2.6, toward_camera=2.0)
-    m.halo("shade_body", offset=(0, 4.0, -SZ + SZ - 1.5), radius=4.0, color=(200, 70, 150), alpha=0.6,
-           pulse=0.4, period=1.1, toward_camera=3.0)
+    FS.halos(m)
 
 
 # =================================================================================== build
@@ -785,8 +473,14 @@ def build(ident="fallen_champion"):
     m = Model(ident, texture=256, nature="corrompido:humanoide/abissal", k=2, color="free", body="biped",
               head="head")
     ramps(m)
+    FS.ramps(m)
+    MAC.ramps(m)
     geometry(m)
+    MAC.corruption(m, CORRUPTION)
     paint(m)
+    FS.paint(m)
+    MAC.paint_crystal(m)
+    MAC.veins(m, CORRUPTION, lambda: STATE["stage"])
     halos(m)
     animate(m)
     m.mob_json = mob_json(ident)
@@ -1513,42 +1207,13 @@ def defeated(m):
 
 
 # --- controlador de fase (por cima do corpo): a sombra aparece, ondula e se solta
-def shade_wave(a, L, amp=1.0):
-    """Penacho em onda viajante; a sombra respira e flutua."""
-    k = max(1, round(L / 1.4))
-    for i in range(4):
-        a.add(f"shade_plume_{i + 1}", "rot",
-              lambda t, i=i: V(amp * (7 + 2 * i) * math.sin(TAU * k * t / L - 0.9 * i), amp * 6 * math.sin(TAU * k * t / L - 0.9 * i + 1.2), 0))
-    a.add("shade_root", "pos", lambda t: V(0, 0.6 * math.sin(TAU * t / L), 0))
-    # tranco de cabeça: uma vez por volta, rápido, como fio puxado
-    twitch = lambda t: pulse((t / L) % 1.0, 0.62, 0.64, 0.68, 0.74)
-    a.add("shade_head", "rot", lambda t: V(1.5 * math.sin(TAU * t / L + 1.0), 6 * twitch(t), 16 * twitch(t)))
-    a.add("shade_jaw", "rot", lambda t: V(-12 - 10 * (0.5 + 0.5 * math.sin(TAU * k * t / L * 0.5 + 0.3)), 0, 0))
-    # a capa ondula como pano dentro d'água: onda viajante que desce pelas faixas
-    for name, segs in (("c", 5), ("l", 4), ("r", 4)):
-        for i in range(segs):
-            ph = 0.9 * i + (0.0 if name == "c" else 1.3 if name == "l" else 2.1)
-            a.add(f"shade_cloak_{name}{i + 1}", "rot",
-                  lambda t, ph=ph, i=i: V(amp * (4 + 2 * i) * math.sin(TAU * k * t / L - ph),
-                                          0, amp * 2.5 * math.sin(TAU * k * t / L - ph + 1.7)))
-    for j in range(3):
-        for i in range(3):
-            ph = 0.8 * i + 1.1 * j
-            a.add(f"shade_tatter_{j + 1}_{i + 1}", "rot",
-                  lambda t, ph=ph, i=i: V(-amp * (4 + 3 * i) * math.sin(TAU * k * t / L - ph), 0,
-                                          amp * 3 * math.sin(TAU * k * t / L - ph + 0.8)))
-    # tentáculos se contorcendo, cada um no seu tempo
-    for j in range(4):
-        for i in range(5):
-            ph = 0.7 * i + 1.7 * j
-            a.add(f"shade_tendril_{j + 1}_{i + 1}", "rot",
-                  lambda t, ph=ph, i=i: V(amp * (6 + 2 * i) * math.sin(TAU * k * t / L - ph), 0,
-                                          amp * (5 + 2 * i) * math.sin(TAU * k * t / L * 1.0 - ph + 1.3)))
+shade_wave = FS.shade_wave          # a onda da sombra mora no kit dela
 
 
 def phase_anims(m):
     a = m.anim("phase1", 2.0, loop=True)
     a.keys("shade_root", "scale", {0.0: 0, 2.0: 0})
+    MAC.phase_keys(a, "phase1")
     Pz = POSSESSION
     a = m.anim("phase_break2", Pz["L"])
     a.keys("shade_root", "scale", {0.0: 0, 0.55: 0, Pz["rise"]: 0.9, Pz["snap"]: 1.0, Pz["L"]: 1.0}, "inout")
@@ -1557,16 +1222,20 @@ def phase_anims(m):
     a.keys("shade_head", "rot", {0.0: V(0, 0, 0), Pz["rise"]: V(-25, 0, 0), Pz["snap"]: V(10, 0, 0),
                                  Pz["L"]: V(0, 0, 0)}, "inout")
     shade_wave(a, Pz["L"], 1.2)
+    MAC.phase_keys(a, "break2", burst=Pz["snap"], end=Pz["L"])
     a = m.anim("phase2", 2.8, loop=True)
     shade_wave(a, 2.8)
+    MAC.phase_keys(a, "phase2")
     Vd = VOID
     a = m.anim("phase_break3", Vd["L"])
     a.keys("shade_root", "pos", {0.0: V(0, 0, 0), Vd["lift"]: V(0, 6, 0), Vd["drop"]: V(0, 8, 2),
                                  Vd["up"]: V(0, 30, 6), Vd["L"]: V(0, 40, 6)}, "inout")
     a.keys("shade_root", "scale", {0.0: 1, Vd["up"]: 1, Vd["L"]: 0}, "inout")
     shade_wave(a, Vd["L"], 1.6)
+    MAC.phase_keys(a, "break3", burst=Vd["drop"], end=Vd["L"])
     a = m.anim("phase3", 2.0, loop=True)
     a.keys("shade_root", "scale", {0.0: 0, 2.0: 0})
+    MAC.phase_keys(a, "phase3")
 
 
 def animate(m):
@@ -1859,7 +1528,6 @@ def mob_json(ident):
             "dangle": [{"bones": ["ribbon"], "dir": [0, -1, 0], "gain": 10.0, "max_deg": 70, "stiffness": 30,
                         "damping": 3.5}],
             "boss": {
-                "translucent": {"bone_prefix": "shade_", "alpha": 0.55},
                 "guard": {"anim": "guard", "riposte": "riposte", "broken_anim": "guard_broken",
                           "max_ticks": 40, "cooldown_ticks": 200, "chance": 0.35, "range": 4.0,
                           "broken_ticks": ticks(GBROKEN_LEN), "broken_damage_mul": 1.25, "riposte_delay": 5,

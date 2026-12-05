@@ -238,6 +238,10 @@ def qa(model, geo, anims, out, tex=None, only_anim=None):
         rep.append(f"anim {short}: {L}s loop={a.get('loop', False)} bones={len(a['bones'])} keys={nkeys} lowest={worst:.2f} {flag}")
     rep += gait_qa(model, ext[1])
     rep += reach_qa(model)
+    left = getattr(model, "zfight_left", None)
+    if left is not None:
+        rep.append(f"zfight: {len(left)} pares de faces no mesmo plano sobraram "
+                   + ("OK" if not left else "<- FAIL (pisca no jogo; não instala): " + "; ".join(left)))
     rep += [f"note: {n}" for n in model.notes]
     if only_anim:
         (out / f"qa_anim_{only_anim}.txt").write_text(chr(10).join(rep), encoding="utf-8")
@@ -325,6 +329,14 @@ def main(argv):
         if only_anim and only_anim not in model.anims:
             sys.exit(f"--anim {only_anim}: animação não existe (tem: {', '.join(model.anims)})")
         out = ART / "forge/out" / name
+        # z-fighting: todo mob passa pelo resolvedor (repouso + instantes de cada animação); o script pode ter chamado
+        # antes com parâmetros próprios (as gárgulas). O que sobra é erro do qa.txt e impede o --install.
+        if not getattr(model, "zfight_done", False):
+            from . import zfight
+            poses = zfight.sample_poses(model, per_anim=8)
+            first, left = zfight.resolve_poses(model, poses, groups=model.zfight_groups)
+            model.notes.append(f"z-fighting: {first} pares coplanares persistentes separados por inflate (automático "
+                               f"do build); sobraram {left}")
         files = model.build(out)
         geo, tex, anims = R.Geo(files["geo"]), Image.open(files["tex"]), R.Animations(files["anim"])
         for line in qa(model, geo, anims, out, tex, only_anim):
@@ -333,6 +345,9 @@ def main(argv):
         if "--no-previews" not in argv:
             previews(model, geo, tex, anims, out, gif="--gif" in argv, only_anim=only_anim)
         if "--install" in argv:
+            if getattr(model, "zfight_left", None):
+                sys.exit(f"{model.id}: nada instalado; {len(model.zfight_left)} pares de z-fighting sobraram "
+                         f"(veja a linha zfight do qa.txt e afaste as peças no script)")
             install(model, files)
         print("out:", out)
     elif cmd == "check":

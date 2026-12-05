@@ -41,7 +41,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public class IngotMoldBlock extends ShapeBlock implements EntityBlock {
 
     public enum Metal implements StringRepresentable {
-        IRON, VEILED;
+        IRON, STEEL, VEILED;
 
         @Override
         public String getSerializedName() {

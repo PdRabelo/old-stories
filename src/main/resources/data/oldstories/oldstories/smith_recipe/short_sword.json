@@ -5,7 +5,7 @@
   "quench_tier": 1,
   "results": {
     "oldstories:iron": "oldstories:short_sword",
-    "oldstories:veiled_iron": "oldstories:veiled_short_sword"
+    "oldstories:steel": "oldstories:steel_short_sword"
   },
   "materials": [
     {

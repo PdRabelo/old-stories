@@ -2,8 +2,11 @@
 fundido, com um munhão em cada ponta, atravessado sobre duas pilhas de tijolo refratário com um vão escuro no meio.
 Uma cavidade só, em trapézio (duas paredes em degraus), com o bico de despejo no lado da frente.
 
-Estados: `metal` (iron, veiled) e `cast` (empty, molten, orange, red, cold). `empty` só existe no ferro.
+Estados: `metal` (iron, steel, veiled) e `cast` (empty, molten, orange, red, cold). `empty` só existe no ferro.
 `molten` é plano e enche a cavidade; do `orange` em diante o lingote encolhe (fresta em volta) e ganha um degrau.
+
+O aço (O8-2) só troca a rampa do lingote frio; quente e fundido ele é igual ao ferro. O velado saiu da forja (O8)
+e a arte fica guardada para o tier do Véu.
 
 Cavidade (para o código da O5): centro em (0, 0) (px da autoria, frente = -Z), x -3.5..3.5, z -2.5..2.5 no fundo (y = 6),
 borda em y = 8. INCOMPLETO DE PROPÓSITO: despejo, esfriamento, fumaça, som e uso são da O4/O5.
@@ -37,7 +40,7 @@ def _fix(s):
 META = dict(name="Lingoteira", name_en="Ingot mold", kind="shape", faces=["floor"], k=2, sound="metal",
             collision=True, outline="bounds", backdrop="floor", max_colors=48, quantize="lab",
             desc="Molde de ferro para o metal derretido.",
-            states=dict(metal=["iron", "veiled"], cast=CASTS), state_default=dict(metal="iron", cast="orange"),
+            states=dict(metal=["iron", "steel", "veiled"], cast=CASTS), state_default=dict(metal="iron", cast="orange"),
             state_fix=_fix, light=LIGHT["orange"],
             animate=_animation(dict(metal="iron", cast="orange")),
             state_meta=lambda s: dict(light=3 if (s["cast"] == "cold" and s["metal"] == "veiled") else LIGHT[s["cast"]],
@@ -47,6 +50,8 @@ META = dict(name="Lingoteira", name_en="Ingot mold", kind="shape", faces=["floor
 CAST_IRON = [(20, 20, 25), (31, 32, 39), (45, 46, 55), (63, 64, 74), (88, 89, 100)]
 LIP = [(34, 35, 42), (52, 53, 63), (74, 75, 87), (102, 103, 116), (136, 137, 150)]      # a borda, polida de uso
 INGOT = np.array([(52, 52, 60), (78, 79, 88), (108, 110, 118), (142, 144, 152), (190, 192, 196)], float)
+# aço (O8-2): mais claro e frio que o ferro, azulado de têmpera
+INGOT_STEEL = np.array([(48, 58, 72), (74, 88, 106), (106, 122, 142), (146, 162, 180), (196, 208, 220)], float)
 INGOT_VEILED = np.array([(24, 26, 36), (38, 42, 56), (56, 62, 78), (80, 88, 106), (128, 140, 160)], float)
 CHALK = np.array([(52, 50, 52), (76, 73, 72), (106, 102, 98), (142, 137, 128)], float)
 VEIL = np.array([(16, 92, 110), (30, 156, 172), (82, 214, 222), (196, 252, 250)], float)
@@ -80,7 +85,9 @@ def _molten(veiled, phase):
     return fn
 
 
-def _ingot(cast, veiled, phase):
+def _ingot(cast, metal, phase):
+    veiled = metal == "veiled"
+
     def fn(c):
         x, y, z = np.broadcast_arrays(c["wx"], c["wy"], c["wz"])
         h, w = c["h"], c["w"]
@@ -97,7 +104,7 @@ def _ingot(cast, veiled, phase):
                 t = t - 0.15 * ((blot > 0.68) & (edge >= 1))      # a pele escura se fechando
             rgb = _heat(t + 0.055 * np.sin(2 * np.pi * (phase + blot)))
         else:
-            ramp = INGOT_VEILED if veiled else INGOT
+            ramp = {"veiled": INGOT_VEILED, "steel": INGOT_STEEL}.get(metal, INGOT)
             level = np.full((h, w), 2 if up else 1, int)
             level = np.where(blot > 0.74, level - 1, level)       # carepa
             level = np.where(up & (edge < 1) & (z < 0), 3, level)
@@ -242,7 +249,7 @@ def _metal(m, metal, cast):
         m.box("root", "pool_low", (-3.5, 6.0, -2.5), (3.5, 7.0, 2.5), _molten(veiled, m.phase), tags=tags)
         m.box("root", "pool", (-4.0, 7.0, -3.0), (4.0, 7.5, 3.0), _molten(veiled, m.phase), tags=tags)
         return
-    paint = _ingot(cast, veiled, m.phase)
+    paint = _ingot(cast, metal, m.phase)
     m.box("root", "ingot", (-3.0, 6.0, -2.0), (3.0, 7.5, 2.0), paint, tags=tags)
     m.box("root", "ingot_top", (-2.0, 7.5, -1.0), (2.0, 8.0, 1.0), paint, tags=tags)
 

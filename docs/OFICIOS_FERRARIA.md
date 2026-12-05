@@ -845,6 +845,26 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     forma sobe devagar, nada trinca nem racha, a dica mostra só "Forma N%"; terminar e ver a técnica menor na ficha.
     Peça em obra antiga (de antes da O8-1) no inventário carrega sem erro e mostra o modelo do estágio. Barril com
     salmoura: mão vazia diz só para que serve.
+- 2026-12-05: **O8-2, aço como material, escrita; Java sem compilar, aguarda o teste no jogo.**
+  - **Dados:** `smith_material/steel.json` (lingote `steel_ingot`, sem minério: só sai da liga, O8-3; funde a 80;
+    janela de trabalho 52 a 86 contra 45 a 85 do ferro; esfria 3,2 por golpe contra 2,5; têmpera 45 a 72, degrau 2 =
+    óleo). A espada curta dá `steel_short_sword` no aço; `equipment/steel_short_sword.json` (tier 2: ataque físico 8,
+    força 6, durabilidade 400, 1 slot de runa: os números que eram do velado). Tags da bigorna, do ninho e do 3D
+    deitado com o lingote de aço. `profession/smithing.json`: nível 15 = "Aço (liga de ferro e carvão)".
+  - **Ferro velado fora da forja:** saiu `smith_material/veiled_iron.json` e o resultado velado da receita. Os itens
+    (`veiled_iron_ingot`, `veiled_short_sword`) e o estado `veiled` da lingoteira continuam no mod, só por `/give` e
+    `/setblock` (arte guardada para o tier do Véu). O pó de drusa diz que ainda não serve à ferraria; o óleo no barril
+    fala em aço.
+  - **Arte provisória (aprovação na O8-6):** `steel_ingot` (o lingote trapezoidal do velado, sem veio, aço azulado
+    com a quina polida e o talho da lingoteira) e `steel_short_sword` (o Gládio de ferro com rampa de aço mais clara e
+    fria e carepa mais rala), os dois `held3d` k=2. Lingoteira com o metal `steel` (só muda o lingote frio; quente e
+    fundido é igual ao ferro), enum `IngotMoldBlock.Metal.STEEL`.
+  - Roteiro de teste (antes da O8-3 o aço só vem por comando): `/give @s oldstories:steel_ingot`, ferraria 15
+    (`/oldstories profession setlevel oldstories:smithing 15`). Lingote no ninho até a cor, bigorna: a janela é mais
+    estreita e a peça esfria mais rápido que o ferro. Barril com água recusa ("pede têmpera em óleo"); com óleo,
+    tempera. Amolar e montar: sai a espada curta de aço, tier 2 na ficha. Ver o lingote e a espada no slot, na mão e
+    deitados no ninho e na bigorna; `/setblock ~ ~ ~ oldstories:ingot_mold[metal=steel,cast=cold]` para ver a
+    lingoteira.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
@@ -979,7 +999,7 @@ profissão de RPG. Decisões do usuário, já escritas nas seções 0 a 15:
   loja do ferreiro ou de drop. O caderno de ligas é a lista do que se aprendeu, não descoberta (seção 4.2, 12).
 - **Uma coisa nova por tier**: no aço, é a têmpera em óleo. O resto é só número do mini-jogo (seção 0, 5.1).
 
-### 23.1 A O8 em etapas (O8-1 escrita em 2026-12-05, ver seção 18)
+### 23.1 A O8 em etapas (O8-1 e O8-2 escritas em 2026-12-05, ver seção 18)
 
 | Etapa | O quê |
 |---|---|

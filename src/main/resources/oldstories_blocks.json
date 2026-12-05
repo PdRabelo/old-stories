@@ -2263,6 +2263,7 @@
       "states": {
         "metal": [
           "iron",
+          "steel",
           "veiled"
         ],
         "cast": [
@@ -2283,6 +2284,11 @@
         "iron_orange": 9,
         "iron_red": 5,
         "iron_cold": 0,
+        "steel_empty": 0,
+        "steel_molten": 12,
+        "steel_orange": 9,
+        "steel_red": 5,
+        "steel_cold": 0,
         "veiled_empty": 0,
         "veiled_molten": 12,
         "veiled_orange": 9,
@@ -2295,6 +2301,11 @@
         "iron_orange": [],
         "iron_red": [],
         "iron_cold": [],
+        "steel_empty": [],
+        "steel_molten": [],
+        "steel_orange": [],
+        "steel_red": [],
+        "steel_cold": [],
         "veiled_empty": [],
         "veiled_molten": [],
         "veiled_orange": [],

@@ -11,7 +11,10 @@ CAREPA = (30, 32, 44)                    # mancha preta-azulada do fogo
 GUARDA = [(30, 32, 44), (52, 56, 72), (84, 90, 108), (128, 134, 150), (176, 181, 192)]
 FREIXO = dict(base="terra", chroma=0.85, light=0.04)
 COURO = dict(base="terra", chroma=0.9, light=-0.02)
-# ferro velado: ferro escuro puxado ao azul do Véu; os veios são o cristal do Cajado do Véu
+# aço (tier 2, O8-2): mais claro e mais frio que o ferro de forja, azulado de têmpera, com o fio quase branco
+ACO = [(30, 38, 50), (50, 62, 78), (80, 96, 114), (122, 140, 158), (176, 192, 206), (230, 238, 244)]
+# ferro velado (fora da forja desde a O8; arte guardada para o tier do Véu): ferro escuro puxado ao azul do Véu; os
+# veios são o cristal do Cajado do Véu
 FERRO_VELADO = [(18, 26, 38), (32, 46, 62), (56, 76, 94), (92, 116, 132), (146, 170, 182), (206, 224, 230)]
 CRISTAL = [(22, 62, 78), (38, 112, 126), (70, 172, 176), (140, 228, 214), (226, 254, 248)]
 BARRO = [(40, 30, 28), (86, 70, 60), (138, 120, 102), (182, 166, 144), (220, 208, 188)]

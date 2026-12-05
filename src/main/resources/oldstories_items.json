@@ -93,6 +93,16 @@
       "kind": "held3d"
     },
     {
+      "id": "steel_ingot",
+      "stack": 64,
+      "kind": "held3d"
+    },
+    {
+      "id": "steel_short_sword",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
       "id": "travel_bread",
       "stack": 64,
       "kind": "item"

@@ -7,7 +7,7 @@
     },
     "minecraft:iron_ingot",
     {
-      "id": "oldstories:veiled_iron_ingot",
+      "id": "oldstories:steel_ingot",
       "required": false
     },
     {

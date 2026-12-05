@@ -1,0 +1,22 @@
+{
+  "items": [
+    "oldstories:steel_ingot"
+  ],
+  "ores": [],
+  "ingot": "oldstories:steel_ingot",
+  "mold_metal": "steel",
+  "heat_per_second": 0.15,
+  "cool_per_second": 0.04,
+  "melt_heat": 80,
+  "ores_per_ingot": 2,
+  "work": [
+    52,
+    86
+  ],
+  "strike_cool": 3.2,
+  "quench": [
+    45,
+    72
+  ],
+  "quench_tier": 2
+}

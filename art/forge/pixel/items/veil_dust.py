@@ -8,7 +8,7 @@ from forge.pixel.items import _smithy as S
 
 META = dict(name="Pó de drusa do Véu", name_en="Veil Druse Dust", kind="item", out="item/veil_dust.png",
             focus=(16, 15), silhouette="monte", compare=["glowstone_dust", "redstone"],
-            desc="Cristal do Véu moído. Com ferro, no cadinho, vira ferro velado.",
+            desc="Cristal do Véu moído. Ainda não serve à ferraria.",
             animate=S.PULSE_ANIM)
 
 GRAINS = [(12, 17), (19, 14), (16, 12), (22, 20), (9, 22), (17, 20), (14, 23), (24, 23), (20, 25)]

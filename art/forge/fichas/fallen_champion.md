@@ -1,6 +1,6 @@
 # Ficha: Campeão Caído (`fallen_champion`)
 
-> Status: ficha e forma aprovadas em 2026-12-04; animações, JSON e bloco 1 de Java feitos e instalados em 2026-12-04,
+> **Em reforma (2026-12-05): ver docs/CAMPEAO_REFORMA.md.** Status anterior: ficha e forma aprovadas em 2026-12-04; animações, JSON e bloco 1 de Java feitos e instalados em 2026-12-04,
 > aguardando compilar e testar. Blocos 2 e 3 escritos em 2026-12-04.
 > Nome provisório: o campeão e a casa ainda não têm nome (ATO_1 §9). As falas usam `<Casa>` como marcador.
 

@@ -1,0 +1,281 @@
+# Reforma do Campeão Caído (`fallen_champion`)
+
+> Revisão e plano escritos em 2026-12-05, depois do primeiro teste no jogo (servidor de 05/12, 18:48–19:05).
+> Ficha atual: `art/forge/fichas/fallen_champion.md`. Nada é cortado da ideia; quase tudo é refeito.
+> Este documento é o mapa da reforma: cada etapa registra aqui o que foi feito, desvios e roteiro de teste.
+
+## 0. Resumo
+
+O boss não falhou por uma razão só, falhou em quatro camadas ao mesmo tempo:
+
+1. **Ele nem carregou inteiro.** O log do servidor diz `mob oldstories:fallen_champion inválido` em toda partida.
+   O carregador aceita o que conseguiu ler (`resultOrPartial`) e segue calado. O Iai foi o mais afetado.
+2. **O que carregou foi feito sem as forjas.** Nenhum golpe passou pela forja de efeitos V2 (`assets/oldstories/fx/`
+   não tem nenhum arquivo `champion_*`). São 70+ referências a sons do vanilla e partículas do vanilla (`sweep_attack`,
+   `explosion`, `cloud`, `dust`) no lugar do visual desenhado. O Vigia do Sepulcro e as gárgulas usam a V2, por isso
+   pareceram mais vivos.
+3. **IA e acerto foram escritos sem medir nada.** Os alcances do JSON não fecham com os alcances dos golpes, não há
+   mira prevista, e o duelista não sabe lidar com degrau. Andar de lado vence a luta.
+4. **Processo.** ~1.100 linhas de Java em 3 blocos seguidos, nenhum compilado nem testado entre um e outro, e cada
+   bloco empilhou campos novos no JSON que o anterior não validava.
+
+A reforma ataca na ordem: **instrumentar e validar** (para nunca mais testar um boss pela metade), depois **forma**,
+**movimento**, **IA**, **sombra**, **golpes pela forja V2**, **som**, **falas e interface**, **soldados**, e
+**arena + balanço**.
+
+## 1. Diagnóstico: cada queixa e a causa no código
+
+### 1.1 O que quebrou a luta (bugs, com evidência)
+
+| Queixa | Causa | Evidência |
+|---|---|---|
+| "O Iai nem acontece" | O golpe `iai` tem `reach: 24` e o codec do golpe aceita no máximo 8. A leitura parcial joga fora o golpe (`hit`) e o Iai fica sem dano: ele embainha, fica 5 s parado e nada acontece. O círculo seguro (0,4 s na ficha) nunca foi desenhado. | `run-server/logs/2026-12-05-1.log.gz`: `Value 24.0 outside of range [0.0:8.0]`; `MobAttack.java:181` (`reach` 0..8); `DataDefinitions.java:62` (`resultOrPartial`) |
+| Sons do despertar errados ou mudos | `wake_timed_sounds` escrito com `"sound": "id"` solto, e o codec espera objeto | mesmo log: `Not a JSON object: "minecraft:item.armor.equip_iron"` |
+| Golpes da sombra nos combos com eco "não batem" | 2 dos 3 golpes da sombra (ticks 41 e 42) caem depois do fim do golpe (`length_ticks` 40): nunca acontecem | mesmo log: `o golpe no tick 42 de 'combo_sweep_echo' acontece depois do fim da animação` |
+| "Não teve música nos 3 estágios" | A trilha toca no canal MUSIC, e o seu volume de música é 0 | `client/BossMusic.java:124` (`SoundSource.MUSIC`); `run/options.txt`: `soundCategory_music:0.0` |
+| Trilha pobre mesmo se tocasse | Os laços têm 9,6 s, 11,5 s e 13 s: uma frase de caixinha repetindo sem parar | duração dos `champion_music_*.ogg` |
+| "Não teve soldados de sombra" | O mob `faceless_soldier` nunca foi forjado | log: `mob invocado oldstories:faceless_soldier não existe` (7 vezes) |
+| "Não teve o pulo nos pilares" | O `PillarFinder` só aceita coluna FINA (3 lados livres), de 3 a 9 de altura, com **2 blocos de ar em cima**. Pilar de salão vai até o teto, então nunca é achado e o golpe vira salto comum | `entity/PillarFinder.java` (`column`) |
+| Ícone do Esquecimento não existe | Não há `textures/mob_effect/forgetting.png` (só `ember_call`, `muddy`, `wet`) | pasta `assets/oldstories/textures/mob_effect/` |
+| Balão de fala "bugando" quando ele anda | A fala é um `text_display` (outra entidade) que o servidor teleporta a cada tick para cima do mob. O mob é interpolado no cliente e o display salta, então os dois se desencontram. A voz da entidade ainda soma tremor aleatório do servidor em cada tick | `entity/BossLines.java:125,160` |
+| Sombra "some diminuindo e reaparece" na fase 3 | Foi feito assim de propósito: os ossos `shade_*` vão a escala 0 no `the_void` e o `champion_shade` nasce pronto no fim da troca, 1,5 bloco atrás | ficha §"O que mudou ao construir"; `GeoRpgMob.java:1569-1577` |
+
+### 1.2 IA e acerto ("se eu só andar de um lado pro outro, nenhum dos dois me acerta")
+
+- **Alcance do sorteio ≠ alcance do golpe.** Os combos começam com o jogador a até 2,6 blocos (`max_range`), mas o
+  primeiro golpe alcança só `reach` 1,6 além da caixa de ataque, com um bote de 0,25 que mal anda meio bloco. Na borda do
+  alcance o primeiro golpe erra **com o jogador parado**. A estocada final tem arco de 40°: um passo de lado basta.
+- **Sem mira prevista.** Cada golpe acerta onde o jogador estava no tick do impacto, com o corpo girando até 22°/tick só
+  durante a preparação (`facingUntilTick`). Existe `predictPosition()` (usado pelos voadores), mas o duelista não usa.
+- **Só acerta o alvo da investida** (golpes sem `aoe`) e só se `hasLineOfSight`.
+- **Corte atrasado e cruz** travam o destino na posição do alvo e cortam numa faixa de **0,8 bloco** 0,5 s depois. A
+  linha já está desenhada no chão: sair de lado é trivial, e nada pune quem sai.
+- **Nenhuma reação ao comportamento do jogador:** não lê quem corre de lado, quem foge, quem pula. O sorteio é por peso,
+  sem ramificação (combo que muda se o primeiro golpe acertou ou errou), sem finta, sem punir o kiting.
+- **Progressão de fase quase invisível:** a fase 2 muda só `cooldown_mul` 0,75 e dano ×1,15, e a fase 3 fica mais
+  **lenta** (0,9). Velocidade de preparação, rastreio, agressividade e o movimento são iguais nas três.
+- **Degraus.** O passo-relâmpago anda em linha reta **na altura de onde saiu** (`BossMoveRunner.java:201`): num chão
+  mais baixo ele flutua, num mais alto um degrau de 1 bloco conta como "parede" (sonda a 0,6) e o passo para. O passo
+  lateral usa `MoveControl.strafe`, que não pula: um bloco de desnível prende o duelista.
+- **Sombra inútil:** voa em órbita de 5 blocos por 3 a 5 s (`orbit_min/max_ticks` 60-100), tem recarga de 4 s, só 2
+  golpes de alcance curto (3 e 2), não ataca enquanto o campeão ataca (`alternate`) e é invulnerável. Na prática
+  passa a luta rodando.
+
+### 1.3 Movimento e animação ("patinando")
+
+- **O passo lateral é a causa principal.** É o estado em que o duelista passa mais tempo, e ele é tocado como *ação*
+  (`DuelistCombatGoal.java:179`, `playAction(anim, 22)`): ação toca sempre à velocidade 1, sem olhar a velocidade real,
+  então os pés não acompanham o chão. Além disso, ela é reiniciada a cada 20 ticks com o laço de 24: a cada segundo,
+  um tranco.
+- **Golpes com bote** (`lunges`) empurram o corpo por física enquanto os pés da animação ficam plantados: escorrega.
+- **Passo-relâmpago e salto** são `setPos` interpolado: o corpo desliza em linha reta. Sem rastro ou imagem
+  residual, parece teleporte desajeitado e não corte rápido.
+- A animação de ataque do corte reto usa o `sweep_attack` do vanilla como "corte acendendo" na linha.
+
+### 1.4 Visual
+
+- **Z-fighting.** O QA de z-fight da forja (`art/forge/zfight.py:57`) só procura faces coplanares **de mesma direção**.
+  O campeão é feito de placas encostadas no corpo (peitoral, cinto, bolsa, joelheiras, gravura do peito da sombra,
+  costas da sombra): faces **opostas** no mesmo plano. Como a passada base do GeckoLib desenha **sem culling**, as duas
+  faces brigam. A capa (carta em z=2,5) encosta na face de trás do cinto (z=2,5). As separações que o resolvedor dá
+  (passos de 0,05 px de modelo, com `render_scale` 0,5) também ficam pequenas demais de longe.
+- **Corrupção pouco aparente.** Ficou só na pintura do rosto (veia, olho, rachadura), em pixels de 1 px numa cabeça
+  8x8. O resto do corpo (o que mais aparece) é idêntico nas três fases.
+- **Sombra quadrada e bugada nos shaders.** É desenhada com `RenderType.entityTranslucent`
+  (`GeoRpgMobRenderer.java:77`): cubos translúcidos sobrepostos sem ordem de profundidade, e Iris/Complementary tratam
+  entidade translúcida mal. Somado aos pares coplanares, cintila e "quebra". O volume é feito de caixas grandes, contra a
+  regra do meio pixel fino (lições da forja de mobs, Gárgula de Torre).
+
+### 1.5 Efeitos e som
+
+- **Nenhum golpe passou pela forja de efeitos V2.** Os "efeitos" são `sendParticles` de partículas vanilla no Java:
+  - cicatrizes no ar estouram com `ParticleTypes.EXPLOSION` (`BossHazards.java:223`): a "explosão padrão" que você viu;
+  - meia-lua de vento = `sweep_attack` + `cloud`;
+  - fenda = partícula de bloco + `smoke`. A skill `tremor` já tem uma camada `ground_wave` com blocos de verdade
+    subindo, e não foi usada;
+  - linha do corte = `dust` + `sweep_attack`.
+  O único efeito V2 da luta é o `gargoyle_slam` emprestado no pouso do salto.
+- **Som:** 25 sons vanilla diferentes, usados mais de 70 vezes (`attack.sweep`, `warden.attack_impact`,
+  `breeze.shoot`, `anvil`, `grindstone`, `warden.roar`, `wither.spawn`...). Sintetizados, só sussurros, coração, as 6
+  notas do Iai e a trilha (que não tocou). Não há som de passo, de roupa, de lâmina cortando o ar sincronizado com cada
+  golpe, nem voz da sombra.
+- **Não existe ponte entre golpe de mob e efeito V2**: o JSON de ataque não tem uma linha do tempo de efeitos (só
+  `land_fx` no salto e `burst_fx` na troca de fase). Sem isso, não há como usar a forja nos golpes. É a peça de Java
+  mais importante da reforma.
+
+### 1.6 Processo (por que chegou assim)
+
+- Três blocos de Java (≈1.100 linhas) escritos e commitados no mesmo dia, nenhum compilado ou testado entre si.
+- A ficha prometia FX V2 e sons sintetizados; o bloco 1 deixou o vanilla "provisório" e ninguém voltou.
+- Carga parcial silenciosa: o boss foi testado sem o Iai e sem metade dos sons, e só o log dizia.
+- Nenhuma ferramenta para ver a IA: arcos, alcances, por que errou.
+
+## 2. Regras da reforma
+
+1. **Carga estrita para mob com `boss`.** JSON inválido = o mob não nasce, e o erro aparece no chat de quem tem op
+   (não só no log). A forja valida o JSON com os mesmos limites do Java **antes** de instalar.
+2. **Zero vanilla no boss.** Todo som vem de `art/forge/sound`, todo efeito de `art/forge/fx` (V2). Exceção só com
+   seu ok, por item.
+3. **Cada golpe é uma skill.** Cada golpe passa pelo `/forge-skill`: ficha, fases e ticks, visual, som, roteiro de teste.
+   O JSON do mob só referencia os efeitos.
+4. **Medir antes de afinar.** Telemetria da luta (golpes tentados, acertos, motivo de cada erro) e o modo de depuração
+   (arcos, alcances, estado da IA) vêm primeiro. Toda afirmação "agora acerta" vem com número.
+5. **Alcance coerente por construção.** O validador recusa golpe cujo `max_range` passe do alcance real do primeiro
+   impacto (reach + bote medido).
+6. **Uma etapa por vez, compilada (javac) e fechada antes da próxima**, com roteiro de teste curto. Visual e animação
+   são aprovados por prévia (folha de contato, GIF) antes de qualquer Java.
+7. **Piso de qualidade:** forma no nível de `wendigo_a3_v3` / `sky_bell`; a luta no
+   mínimo tão interessante quanto a do Vigia do Sepulcro.
+
+## 3. Plano em etapas
+
+Ordem linear. Cada etapa termina com javac limpo, commit e um roteiro de teste. As etapas visuais param para você aprovar
+a prévia antes do Java.
+
+### R0. Chão firme: validação, telemetria e depuração
+- **Carga estrita** para mobs com `boss` (`DataDefinitions` ou um passo de validação próprio): inválido = recusado +
+  mensagem para op ao entrar no mundo e no `/oldstories spawn`.
+- **Validador na forja** (`python -m forge validate <mob>`): espelha os limites dos codecs (alcances, ticks dentro da
+  duração, formato de som, ids de efeito e de som existentes, animações existentes no `.animation.json`), e recusa
+  `max_range` maior que o alcance real do primeiro golpe.
+- **Telemetria da luta** (servidor, no fim da luta ou por comando): por golpe, quantas vezes saiu, acertou, errou e por
+  quê (fora do arco, fora do alcance, sem visão, área segura, esquiva com invulnerabilidade); tempo em cada fase; dano
+  feito e recebido.
+- **`/oldstories boss debug`** (cliente): desenha arco e alcance do golpe em curso, a linha travada, o ponto previsto do
+  alvo e o estado da IA acima do mob (rodeando, fechando, guarda, rotina de pilar, esperando a vez).
+- **Trilha num canal que você ouve** (ver decisão D1).
+- **Conserto do JSON atual** só para o teste da R0 valer (Iai com alcance próprio fora do `reach`, sons do despertar,
+  ticks da sombra).
+- **Teste:** uma luta com a telemetria ligada. Ela vira a linha de base para comparar com o fim da reforma.
+
+### R1. Forma: campeão e sombra (forja de mobs, prévia antes do jogo)
+- **Z-fight de verdade:** o `zfight.py` passa a pegar faces **opostas** encostadas (placa sobre corpo) e cartas
+  coplanares a faces de caixa, em todas as poses das animações. A separação mínima vira regra em unidade de mundo,
+  medida a 24 blocos. A passada base desenha **com culling** nas caixas fechadas (as cartas continuam com uma face só, a
+  lição de 2026-11-27).
+- **Corrupção que se vê de longe, por fase** (pintura + geometria + efeito de corpo):
+  - fase 1: o campeão gasto, pele cinza; um fio de Mácula no punho da espada, a fita azul ainda limpa;
+  - fase 2: a Mácula sobe pelo braço esquerdo e pelo peito em veios e cristais (ossos `corrupt_*` com escala por fase),
+    a capa queima em franja violeta, a lâmina escurece a partir do punho, os olhos acendem;
+  - fase 3: metade do corpo tomada, placas rachadas com luz por dentro, cristais rompendo a ombreira, a capa em
+    farrapos que se desfazem em cinza;
+  - **efeito de corpo V2 por fase** (como `muddy_body`/`ember_call_body`): fiapos de Mácula subindo, gotas pretas, cinza
+    caindo da capa.
+  Vou trazer 2 ou 3 variações em folha de contato para você escolher a direção antes de pintar tudo.
+- **Sombra refeita:** silhueta nova no meio pixel fino (dedos, garras, costelas, farrapos em muitas tiras), **opaca com
+  recortes** (pintura com furos e bordas desfiadas, nada translúcido) e brilho só na glowmask. O "fantasmagórico" vem do
+  efeito de corpo V2 (fumaça saindo das bordas, rastro quando se move), que funciona com shader.
+- **Teste:** prévia aprovada por você; no jogo, olhar com e sem shader, de perto e a 20 blocos.
+
+### R2. Movimento e animação
+- **Locomoção por direção, não por ação:** marchas direcionais (frente, trás, esquerda, direita, e corrida), escolhidas
+  pela velocidade real em relação ao rosto, com a taxa da animação seguindo o chão (a mesma conta das `gaits`). O passo
+  lateral deixa de ser `playAction`. Java: marchas com direção no `trackGait`/controlador.
+- **Bote medido pela animação:** a forja calcula quanto os pés andam em cada golpe e emite o bote (`lunges`) com essa
+  distância e duração. Sem física solta: o corpo segue a animação.
+- **Passo-relâmpago que segue o chão:** amostra a altura do chão ao longo do caminho, sobe e desce até 1,5 bloco, para
+  só em parede de verdade. Imagem residual e rastro pela V2 (R5).
+- **Degraus no dia a dia:** o rodeio passa a andar por pontos de navegação (o pathfinder pula degrau), não por
+  `strafe` cru; preso por 1 s, troca de lado ou fecha com salto.
+- **Animações refeitas** com antecipação, peso e acompanhamento: golpes, guarda, resposta, backstep, corrida. **Entrada
+  da sombra** de verdade (ela rasga as costas dele, escorre, se ergue; nada de escala zero) e a separação da fase 3 (a
+  sombra é puxada para fora, o campeão cai de joelhos, a entidade nasce do mesmo ponto e na mesma pose).
+- **Teste:** GIFs aprovados; no jogo, rodear sobre chão irregular e degraus sem patinar nem prender.
+
+### R3. IA de combate do campeão
+- **Golpe varrido:** o impacto vale numa janela (do tick a ao b) e varre o arco da lâmina, em vez de um instante.
+- **Mira com previsão por fase:** botes, passos e cortes miram onde o jogador vai estar (`predictPosition`), com
+  fator de antecipação 0 / 0,5 / 0,8 por fase. Rastreio até um tick de compromisso; depois, trava (legível).
+- **Leitura do jogador:** distância, velocidade lateral, quem foge, quem pula, quem cura. Punição para cada hábito:
+  - corre de lado → corte em linha travado à frente do movimento, meia-lua cruzando o caminho;
+  - foge → fecha com passo-relâmpago ou salto;
+  - fica colado → varrida 360°, backstep com contra-ataque;
+  - pula muito → corte ascendente.
+- **Combos com ramificação:** o segundo golpe depende do primeiro (acertou → emenda; errou → finta ou reposiciona). Na
+  fase 2, fintas e a "trava" no meio do gesto.
+- **Curva de dificuldade explícita** (tabela no JSON por fase): preparação, recuperação, agressividade, emendas,
+  antecipação, golpes liberados. Fase 1 justa e legível, fase 2 rápida e imprevisível, fase 3 desesperada (golpes mais
+  abertos, Iai).
+- **Desnível:** alvo mais alto ou mais baixo que 1,5 bloco → salto, pilar ou golpe de distância; nada de ficar parado
+  embaixo do jogador.
+- **Pilares de verdade:** qualquer coluna ou parede próxima serve para correr na parede e saltar dela (sem precisar de
+  topo livre). O corte reto do ricochete em vários pilares, como na ficha.
+- **Teste:** telemetria comparada com a R0; meta inicial: andar de lado sozinho não pode passar de ~30% de esquiva na
+  fase 1.
+
+### R4. A sombra (fase 2 presa, fase 3 solta)
+- **Fase 2:** o eco da sombra mira onde o jogador **está** 0,6 s depois. Quem esquiva o golpe do homem para o lado
+  errado leva o da sombra: os dois juntos formam uma escolha, não duas esquivas iguais.
+- **Fase 3:** IA própria com papéis. Ela **corta a rota de fuga** enquanto o homem arma, **puxa** o jogador para perto
+  dele, morde a memória (Esquecimento) e faz golpes em dupla coreografados (um avisa, o outro fecha o lado). Regra de
+  justiça: nunca dois golpes inevitáveis sobrepostos; todo par tem uma saída legível.
+- Repertório maior: mergulho cortante, garra que puxa, grito que empurra, varrida de farrapos.
+- Vulnerabilidade: ver decisão D2.
+- **Teste:** telemetria separada (sombra tem que causar uma fração real do dano da fase 3).
+
+### R5. Golpes pela forja de efeitos (`/forge-skill`, um por um)
+- **Java primeiro, uma vez só:** linha do tempo de efeitos nos golpes de mob (`fx: [{tick, id, anchor, dir}]`, com
+  âncora no mob, no alvo, na linha travada, no ponto de queda, ou num **osso**). O efeito no osso (rastro da espada,
+  brilho do olho) precisa da posição do osso do GeckoLib no cliente. Os perigos do boss (meias-luas, fendas, cicatrizes)
+  passam a enviar o visual V2 deles no lugar de `sendParticles`.
+- **Golpes e efeitos, cada um com ficha `art/forge/fichas/skill_champion_<id>.md`:**
+  - rastro da espada (fita no osso, cor por fase), faíscas e lampejo da guarda e da resposta;
+  - corte atrasado: risco no chão que se abre, a linha que acende e rasga, imagem residual do passo;
+  - meia-lua de vento: malha em crescente com fita e poeira levantada por onde passa (nada de explosão);
+  - fenda: `ground_wave` em linha com blocos reais subindo (a camada do `tremor`), a da sombra em pedra violeta;
+  - cicatrizes no ar: rachadura de vidro suspensa que pulsa e estilhaça;
+  - cruz: dois cortes que deixam o X aceso no chão e explodem em fumaça violeta;
+  - salto do pilar: anel de chão levantando, poeira, tremor de câmera;
+  - **Iai:** o círculo seguro no chão, a arena escurecendo, silêncio, um único traço branco atravessando a tela, tremor e
+    cinza caindo depois;
+  - possessão, vão (separação), fim ajoelhado e a sombra arrancada;
+  - golpes da sombra.
+- **Teste:** cada efeito pelo `/osfx` isolado e depois na luta.
+
+### R6. Som e trilha (`art/forge/sound`)
+- **Paleta própria sem vanilla:** lâmina cortando o ar (por golpe, sincronizada com a animação), tinido, aço raspando a
+  pedra, bainha, passos com armadura e roupa, respiração, impacto, pedra rachando, vento, a voz da sombra (respiração,
+  rosnado, sussurro invertido, grito sem voz), vidro das cicatrizes, estalos da Mácula.
+- **Sons no tempo da animação:** a forja emite os sons nos quadros-chave do golpe, como faz com os ticks de impacto.
+- **Trilha de verdade:** 60 a 120 s por fase, em camadas (a caixinha de música como tema; cordas graves e percussão
+  entram na fase 2; a fase 3 desmonta o tema), vinhetas nas trocas de fase, silêncio no Iai, a frase final no fim.
+- **Teste:** ouvir a luta inteira sem nenhum som do Minecraft.
+
+### R7. Falas e interface
+- **Falas desenhadas no cliente**, presas ao mob como o nome flutuante (interpoladas com ele), revelando palavra por
+  palavra; a voz da entidade com o tremor e a cor feitos no cliente. Sai o `text_display`.
+- **Barra do chefe** com o nome da fase.
+- **Ícone do Esquecimento** (`/forja-item`) e o efeito de tela leve que ficou de fora.
+- **Teste:** ler todas as falas com ele andando e lutando.
+
+### R8. Soldados sem rosto
+- `/forge` do `faceless_soldier` no piso das gárgulas, ou sair da luta (decisão D3). A invocação já existe.
+
+### R9. Arena de teste e balanço
+- **Arena de teste** no run-server: salão de ~24x24, pé-direito 8, pilares até o teto, um degrau de 1 e outro de 2
+  blocos, um patamar. É o lugar fixo onde toda etapa é testada.
+- **Balanço** com a telemetria: tempo de luta alvo, dano por fase, quantas mortes até aprender (ver decisão D4).
+- Ficha e bestiário atualizados; lições na `.claude/skills/forge/licoes.md` e na `forge-skill/licoes.md`.
+
+## 4. Decisões abertas (suas)
+
+- **D1. Canal da trilha:** volume próprio "trilha de chefe" na config do cliente, que toca mesmo com a música do jogo
+  desligada (proposta), ou o canal MUSIC como hoje.
+- **D2. A sombra pode ser atingida?** Proposta: não leva dano, mas um golpe forte ou skill a **dispersa** por 2 s (ela
+  se desfaz e se refaz), o que dá ao jogador uma resposta contra ela.
+- **D3. Soldados sem rosto:** forjar agora (R8) ou tirar da luta.
+- **D4. Dificuldade alvo:** proposta: um jogador nível 15 com equipamento razoável morre 2 ou 3 vezes aprendendo a luta;
+  luta de 4 a 6 minutos; a fase 3 é a mais perigosa.
+- **D5. Direção da corrupção:** veios e cristais da Mácula rompendo a armadura (proposta), ou outra (pele apodrecendo,
+  sombra vazando pelas frestas). Vou mostrar variações na R1 de qualquer jeito.
+
+## 5. Tamanho
+
+- Java novo ou refeito: validação estrita, telemetria e depuração (R0); marchas direcionais, bote medido, passo que
+  segue o chão (R2); golpe varrido, previsão, leitura do jogador, curva por fase, pilares (R3); IA da sombra (R4); linha
+  do tempo de efeitos e efeito em osso (R5); falas no cliente (R7). É a maior parte do trabalho.
+- Forja: QA de z-fight, validador, bote medido e sons no tempo da animação (ferramentas que servem a todo mob depois).
+- Arte: campeão e sombra refeitos, ~12 efeitos V2, ~30 sons, 3 trilhas, um ícone.
+
+## Feito
+(cada etapa registra aqui o que foi feito, desvios e o roteiro de teste)

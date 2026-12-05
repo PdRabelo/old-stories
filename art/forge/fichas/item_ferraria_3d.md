@@ -1,5 +1,7 @@
 # Ficha: as peças da ferraria em 3D (O5b-5)
 
+> **2026-12-05 (O8-1):** sem tensão, a peça em obra perdeu as variantes de trinca: ficam os 4 estágios em 3D.
+
 Revisão O5b da ferraria (docs/OFICIOS_FERRARIA.md seções 19 e 20). O usuário pediu para fazer tudo e testar no fim,
 então as duas paradas da skill (ficha e forma) ficaram para o teste no jogo.
 

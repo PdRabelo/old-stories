@@ -32,11 +32,11 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
 
     /**
      * A qualidade da arma montada (O6, docs/OFICIOS_FERRARIA.md seções 9 e 20): a nota da técnica é a média dos golpes,
-     * da têmpera e do fio pelos pesos de {@code weights}, menos {@code tension_penalty × tensão/100}. A nota escolhe o
+     * da têmpera e do fio pelos pesos de {@code weights} (sem desconto de tensão: revisão O8). A nota escolhe o
      * degrau mais alto de {@code tiers} cujo {@code from} ela alcança; o degrau grava na peça o multiplicador dos
      * números ({@code stats}) e da durabilidade ({@code durability}).
      */
-    public record Quality(Weights weights, float tensionPenalty, List<Tier> tiers) {
+    public record Quality(Weights weights, List<Tier> tiers) {
         public record Weights(float strikes, float quench, float sharpen) {
             static final Weights DEFAULT = new Weights(0.5F, 0.25F, 0.25F);
             static final Codec<Weights> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -55,21 +55,20 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
             ).apply(i, Tier::new));
         }
 
-        static final Quality DEFAULT = new Quality(Weights.DEFAULT, 0.3F, List.of(
+        static final Quality DEFAULT = new Quality(Weights.DEFAULT, List.of(
                 new Tier("common", 0F, 1F, 1F), new Tier("fine", 0.6F, 1.08F, 1.15F),
                 new Tier("excellent", 0.8F, 1.16F, 1.3F), new Tier("masterwork", 0.93F, 1.25F, 1.5F)));
         static final Codec<Quality> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Weights.CODEC.optionalFieldOf("weights", Weights.DEFAULT).forGetter(Quality::weights),
-                Codec.floatRange(0F, 1F).optionalFieldOf("tension_penalty", 0.3F).forGetter(Quality::tensionPenalty),
                 Tier.CODEC.listOf().optionalFieldOf("tiers", DEFAULT.tiers).forGetter(Quality::tiers)
         ).apply(i, Quality::new));
 
-        /** A nota (0 a 1) das notas da peça e da tensão final. */
-        public float score(Workpiece.Execution e, float tension) {
+        /** A nota (0 a 1) das notas da peça. */
+        public float score(Workpiece.Execution e) {
             float total = weights.strikes + weights.quench + weights.sharpen;
             float raw = total <= 0F ? 0F : (weights.strikes * e.strikeScore() + weights.quench * e.quenchScore()
                     + weights.sharpen * e.sharpenScore()) / total;
-            return Math.max(0F, Math.min(1F, raw - tensionPenalty * tension / 100F));
+            return Math.max(0F, Math.min(1F, raw));
         }
 
         /** O degrau da nota (o mais alto alcançado; sem degraus, comum). */
@@ -142,20 +141,15 @@ public record WorkshopConfig(ResourceLocation profession, int linkRadius, int en
     }
 
     /** Os sons do ciclo (vanilla provisório até a forja de sons fazer os da ferraria). */
-    public record Sounds(ResourceLocation tink, ResourceLocation sizzle, ResourceLocation crack, ResourceLocation creak,
-                         ResourceLocation pour, ResourceLocation grind) {
+    public record Sounds(ResourceLocation tink, ResourceLocation sizzle, ResourceLocation pour, ResourceLocation grind) {
         static final Sounds DEFAULT = new Sounds(
                 ResourceLocation.withDefaultNamespace("block.anvil.land"),
                 ResourceLocation.withDefaultNamespace("block.lava.extinguish"),
-                ResourceLocation.withDefaultNamespace("entity.item.break"),
-                ResourceLocation.withDefaultNamespace("block.chain.step"),
                 ResourceLocation.withDefaultNamespace("item.bucket.empty_lava"),
                 ResourceLocation.withDefaultNamespace("block.grindstone.use"));
         static final Codec<Sounds> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.optionalFieldOf("tink", DEFAULT.tink).forGetter(Sounds::tink),
                 ResourceLocation.CODEC.optionalFieldOf("sizzle", DEFAULT.sizzle).forGetter(Sounds::sizzle),
-                ResourceLocation.CODEC.optionalFieldOf("crack", DEFAULT.crack).forGetter(Sounds::crack),
-                ResourceLocation.CODEC.optionalFieldOf("creak", DEFAULT.creak).forGetter(Sounds::creak),
                 ResourceLocation.CODEC.optionalFieldOf("pour", DEFAULT.pour).forGetter(Sounds::pour),
                 ResourceLocation.CODEC.optionalFieldOf("grind", DEFAULT.grind).forGetter(Sounds::grind)
         ).apply(i, Sounds::new));

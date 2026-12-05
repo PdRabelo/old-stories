@@ -103,13 +103,12 @@ public class OldStoriesClient {
                     Level at = level != null ? level : Minecraft.getInstance().level;
                     return com.oldstories.smithing.Temperature.of(piece, at) > HOT_GLOW ? 2.0F : 1.0F;
                 }));
-        // oldstories:stage (O5): o modelo da peça em obra = estágio (0 barra .. 3 lâmina) + 4 × trincas (0, 1, 2).
-        // Um número só porque a forja de pixel faz variantes por uma propriedade; 0 a 3 são os modelos sem trinca.
+        // oldstories:stage (O5): o modelo da peça em obra = estágio (0 barra .. 3 lâmina). Sem trincas (revisão O8).
         event.enqueueWork(() -> ItemProperties.registerGeneric(
                 ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "stage"),
                 (stack, level, entity, seed) -> {
                     com.oldstories.smithing.Workpiece piece = com.oldstories.smithing.Workpiece.of(stack);
-                    return piece == null ? 0.0F : piece.stage() + 4 * piece.cracks();
+                    return piece == null ? 0.0F : piece.stage();
                 }));
         // oldstories:crucible (O5): 0 vazio, 1 com minério, 2 derretido, 3 derretido com escória
         event.enqueueWork(() -> ItemProperties.registerGeneric(

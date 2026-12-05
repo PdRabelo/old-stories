@@ -22,7 +22,6 @@ import net.minecraft.resources.ResourceLocation;
  *  "rhythm": {"lead_ticks": 16, "ring_ticks": 18, "gap_ticks": 14},
  *  "windows_ms": {"perfect": 70, "good": 140, "bad": 240}, "dex_window": 0.02,
  *  "form": {"perfect": 5.0, "good": 3.5, "bad": 1.0},
- *  "tension": {"bad": 3, "miss": 5, "wrong": 6, "cold": 4},
  *  "xp": {"forge": 20, "quench": 10, "sharpen": 10, "assemble": 15}}
  * </pre>
  *
@@ -42,14 +41,14 @@ import net.minecraft.resources.ResourceLocation;
  * <li>{@code rhythm}: o anel começa a fechar {@code lead_ticks} depois do clique, leva {@code ring_ticks} para
  * encostar no ponto, e um ponto novo nasce a cada {@code gap_ticks}. {@code windows_ms}: o quanto a batida pode errar
  * o encontro para ser perfeita, boa ou ruim; cada ponto de DES alarga {@code dex_window} (2%).
- * <li>{@code form} e {@code tension}: quanto cada nota sobe a forma e a tensão; {@code cold}: tensão de golpe com a
- * peça abaixo da janela. {@code xp}: XP de ferraria por etapa concluída.
+ * <li>{@code form}: quanto cada nota sobe a forma (errou e golpe errado não sobem; sem tensão, revisão O8). Golpe com a
+ * peça abaixo da janela vale no máximo "ruim". {@code xp}: XP de ferraria por etapa concluída.
  * </ul>
  */
 public record SmithRecipe(String family, int professionLevel, boolean known, int quenchTier,
                           Map<ResourceLocation, ResourceLocation> results, List<Material> materials,
                           List<Integer> milestones, List<Pass> passes, Rhythm rhythm,
-                          Windows windows, float dexWindow, Gains form, Tension tension, Map<String, Integer> xp) {
+                          Windows windows, float dexWindow, Gains form, Map<String, Integer> xp) {
 
     /** Quantas casas de material a bancada tem (a primeira casa é a da peça). */
     public static final int MAX_MATERIALS = 2;
@@ -129,16 +128,6 @@ public record SmithRecipe(String family, int professionLevel, boolean known, int
         ).apply(i, Gains::new));
     }
 
-    public record Tension(float bad, float miss, float wrong, float cold) {
-        static final Tension DEFAULT = new Tension(3F, 5F, 6F, 4F);
-        static final Codec<Tension> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.FLOAT.optionalFieldOf("bad", 3F).forGetter(Tension::bad),
-                Codec.FLOAT.optionalFieldOf("miss", 5F).forGetter(Tension::miss),
-                Codec.FLOAT.optionalFieldOf("wrong", 6F).forGetter(Tension::wrong),
-                Codec.FLOAT.optionalFieldOf("cold", 4F).forGetter(Tension::cold)
-        ).apply(i, Tension::new));
-    }
-
     public static final Codec<SmithRecipe> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.optionalFieldOf("family", "blade").forGetter(SmithRecipe::family),
             Codec.intRange(1, 1000).optionalFieldOf("profession_level", 1).forGetter(SmithRecipe::professionLevel),
@@ -153,7 +142,6 @@ public record SmithRecipe(String family, int professionLevel, boolean known, int
             Windows.CODEC.optionalFieldOf("windows_ms", Windows.DEFAULT).forGetter(SmithRecipe::windows),
             Codec.floatRange(0F, 1F).optionalFieldOf("dex_window", 0.02F).forGetter(SmithRecipe::dexWindow),
             Gains.CODEC.optionalFieldOf("form", Gains.DEFAULT).forGetter(SmithRecipe::form),
-            Tension.CODEC.optionalFieldOf("tension", Tension.DEFAULT).forGetter(SmithRecipe::tension),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("xp", Map.of()).forGetter(SmithRecipe::xp)
     ).apply(i, SmithRecipe::new));
 

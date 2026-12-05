@@ -213,10 +213,10 @@ public final class Assembling {
         }
         ItemStack result = new ItemStack(SmithMaterial.item(resultId));
         WorkshopConfig.Quality quality = WorkshopConfig.get().quality();
-        float score = quality.score(blade.execution(), blade.tension());
+        float score = quality.score(blade.execution());
         WorkshopConfig.Quality.Tier tier = quality.tierFor(score);
         result.set(ModDataComponents.FORGED.get(), new ForgedItem(blade.material(), blade.recipe().get(),
-                blade.tension(), blade.execution(), blade.author(), blade.authorName(), score));
+                blade.execution(), blade.author(), blade.authorName(), score));
         result.set(ModDataComponents.EQUIPMENT_STATE.get(), new com.oldstories.equipment.EquipmentState(0, 0,
                 tier.id(), tier.stats(), tier.durability()));
         for (int i = 0; i < AssemblyBenchBlockEntity.SLOTS; i++) {

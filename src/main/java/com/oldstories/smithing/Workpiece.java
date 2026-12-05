@@ -18,15 +18,16 @@ import net.minecraft.world.item.ItemStack;
  * grava uma cópia nova no item.
  *
  * <ul>
- * <li>{@code form} 0 a 100: o quanto a receita já tomou forma. {@code tension} 0 a 100: o quanto o metal sofreu; em
- * 100 racha. {@code step}: fundida (em forja), forjada (forma pronta), temperada, amolada.
- * <li>{@code stage} (0 a 3) é o modelo do item, nos marcos da receita (barra, alongada, lâmina bruta, lâmina), e
- * {@code cracks} (0 a 2) as trincas que aparecem com a tensão: ficam gravados para o cliente não precisar da receita.
+ * <li>{@code form} 0 a 100: o quanto a receita já tomou forma. {@code step}: fundida (em forja), forjada (forma
+ * pronta), temperada, amolada. Sem tensão (revisão O8, seção 23): errar só pesa na nota; a peça nunca racha. Os campos
+ * {@code tension} e {@code cracks} dos itens antigos são ignorados ao carregar.
+ * <li>{@code stage} (0 a 3) é o modelo do item, nos marcos da receita (barra, alongada, lâmina bruta, lâmina): fica
+ * gravado para o cliente não precisar da receita.
  * <li>{@code execution}: as notas de cada etapa, que a O6 transforma em qualidade.
  * </ul>
  */
 public record Workpiece(ResourceLocation material, Optional<ResourceLocation> recipe, float form,
-                        float tension, Step step, int passes, int stage, int cracks, Execution execution,
+                        Step step, int passes, int stage, Execution execution,
                         Optional<UUID> author, String authorName) {
 
     public enum Step implements StringRepresentable {
@@ -73,11 +74,9 @@ public record Workpiece(ResourceLocation material, Optional<ResourceLocation> re
             ResourceLocation.CODEC.fieldOf("material").forGetter(Workpiece::material),
             ResourceLocation.CODEC.optionalFieldOf("recipe").forGetter(Workpiece::recipe),
             Codec.FLOAT.optionalFieldOf("form", 0F).forGetter(Workpiece::form),
-            Codec.FLOAT.optionalFieldOf("tension", 0F).forGetter(Workpiece::tension),
             Step.CODEC.optionalFieldOf("step", Step.CAST).forGetter(Workpiece::step),
             Codec.INT.optionalFieldOf("passes", 0).forGetter(Workpiece::passes),
             Codec.intRange(0, 3).optionalFieldOf("stage", 0).forGetter(Workpiece::stage),
-            Codec.intRange(0, 2).optionalFieldOf("cracks", 0).forGetter(Workpiece::cracks),
             Execution.CODEC.optionalFieldOf("execution", Execution.EMPTY).forGetter(Workpiece::execution),
             UUIDUtil.CODEC.optionalFieldOf("author").forGetter(Workpiece::author),
             Codec.STRING.optionalFieldOf("author_name", "").forGetter(Workpiece::authorName)
@@ -92,27 +91,22 @@ public record Workpiece(ResourceLocation material, Optional<ResourceLocation> re
     }
 
     public Workpiece withRecipe(ResourceLocation id) {
-        return new Workpiece(material, Optional.of(id), form, tension, step, passes, stage, cracks, execution,
+        return new Workpiece(material, Optional.of(id), form, step, passes, stage, execution,
                 author, authorName);
     }
 
-    public Workpiece withWork(float newForm, float newTension, int newStage, int newCracks, Execution newExecution) {
-        return new Workpiece(material, recipe, clamp(newForm), clamp(newTension), step, passes, newStage, newCracks,
-                newExecution, author, authorName);
+    public Workpiece withWork(float newForm, int newStage, Execution newExecution) {
+        return new Workpiece(material, recipe, clamp(newForm), step, passes, newStage, newExecution, author,
+                authorName);
     }
 
     public Workpiece withPasses(int newPasses) {
-        return new Workpiece(material, recipe, form, tension, step, newPasses, stage, cracks, execution,
+        return new Workpiece(material, recipe, form, step, newPasses, stage, execution,
                 author, authorName);
     }
 
-    public Workpiece withTension(float newTension, int newCracks) {
-        return new Workpiece(material, recipe, form, clamp(newTension), step, passes, stage, newCracks,
-                execution, author, authorName);
-    }
-
     public Workpiece withStep(Step newStep, Execution newExecution) {
-        return new Workpiece(material, recipe, form, tension, newStep, passes, stage, cracks, newExecution,
+        return new Workpiece(material, recipe, form, newStep, passes, stage, newExecution,
                 author, authorName);
     }
 

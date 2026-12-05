@@ -25,7 +25,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Aquecer e martelar (docs/OFICIOS_FERRARIA.md 8.2). O martelo na peça quente começa uma <b>passada</b>: a receita
  * diz quantos golpes e quantos são de borda; o cliente desenha os pontos e os anéis, julga cada batida e manda a nota
- * de cada uma ({@link #strike}). Cada golpe mexe na forma, na tensão e na temperatura da peça; a passada
+ * de cada uma ({@link #strike}). Cada golpe mexe na forma e na temperatura da peça; a passada
  * acaba quando os golpes acabam ou a peça sai da janela de trabalho.
  *
  * <p>Na primeira vez que um lingote quente apanha, ele vira peça em obra da receita do metal.
@@ -169,7 +169,7 @@ public final class Forging {
         SmithingSessions.close(player);
     }
 
-    /** Aplica um golpe na peça da bigorna; false se a passada acabou (peça fria, pronta ou rachada). */
+    /** Aplica um golpe na peça da bigorna; false se a passada acabou (peça fria ou pronta). */
     private static boolean apply(ServerPlayer player, Pass pass, int index, Judgment judgment) {
         pass.done[index] = true;
         ServerLevel level = (ServerLevel) player.level();
@@ -191,19 +191,13 @@ public final class Forging {
             judgment = Judgment.BAD;                         // peça fria: no máximo "ruim"
         }
         float form = work.form();
-        float tension = work.tension() + (cold ? recipe.tension().cold() : 0F);
-        switch (judgment) {
+        switch (judgment) {                                  // errou e golpe errado não sobem a forma
             case PERFECT -> form += recipe.form().perfect();
             case GOOD -> form += recipe.form().good();
-            case BAD -> {
-                form += recipe.form().bad();
-                tension += recipe.tension().bad();
-            }
-            case MISS -> tension += recipe.tension().miss();
-            case WRONG -> tension += recipe.tension().wrong();
+            case BAD -> form += recipe.form().bad();
+            default -> { }
         }
-        int cracks = Smithing.cracks(material, tension);
-        Workpiece next = work.withWork(form, tension, recipe.stageFor(form), cracks,
+        Workpiece next = work.withWork(form, recipe.stageFor(form),
                 judgment == Judgment.MISS ? work.execution().withStrike(0F) : work.execution().withStrike(judgment.score));
         ItemStack stack = piece.copy();
         Vec3 at = block.slotPosition(pass.pos, level.getBlockState(pass.pos));
@@ -216,18 +210,6 @@ public final class Forging {
             if (temp > rules.workMin()) {
                 level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.1, at.z, 1, 0.05, 0.02, 0.05, 0.0);
             }
-        }
-        if (next.tension() >= 100F) {                        // rachou
-            ItemStack scrap = Smithing.toScrap(stack, next);
-            anvil.setPiece(scrap);
-            Smithing.sound(level, pass.pos, Smithing.sounds().crack(), 0.9F, 0.6F);
-            level.sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.1, at.z, 10, 0.1, 0.05, 0.1, 0.02);
-            WorkshopActions.say(player, "oldstories.smithing.cracked", ChatFormatting.RED);
-            return false;
-        }
-        if (cracks > work.cracks()) {
-            Smithing.sound(level, pass.pos, Smithing.sounds().creak(), 0.7F, 0.5F);
-            WorkshopActions.say(player, "oldstories.smithing.cracks", ChatFormatting.GOLD);
         }
         Temperature.set(stack, level, Math.max(0F, temp - (judgment == Judgment.MISS ? 0F : rules.strikeCool())),
                 material.coolPerSecond());

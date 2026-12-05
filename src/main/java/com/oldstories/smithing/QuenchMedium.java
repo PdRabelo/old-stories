@@ -12,8 +12,7 @@ import com.oldstories.data.DataDefinitions;
  * <pre>
  * {"medium": "oil", "tier": 2, "profile": "tenaz", "uses": 5,
  *  "target_ticks": 60, "window_ticks": 8, "max_dev_ticks": 40, "dex_window": 0.03,
- *  "fire_above": 65, "fire_seconds": 5, "fire_penalty": 0.5, "fire_damage": 2.0,
- *  "crack_tension": 0, "crack_chance": 0}
+ *  "fire_above": 65, "fire_seconds": 5, "fire_penalty": 0.5, "fire_damage": 2.0}
  * </pre>
  *
  * <ul>
@@ -26,13 +25,12 @@ import com.oldstories.data.DataDefinitions;
  * <li>O jogador segura o botão e solta: soltar a {@code window_ticks} do {@code target_ticks} é nota cheia, e a nota cai
  * até zero em {@code max_dev_ticks}. Cada ponto de DES alarga a janela {@code dex_window}.
  * <li>Óleo: peça acima de {@code fire_above} põe fogo no barril por {@code fire_seconds}, queima {@code fire_damage}
- * de quem está perto e a nota sai vezes {@code fire_penalty}. Salmoura: com a tensão a partir de
- * {@code crack_tension}, a peça racha com chance {@code crack_chance}.
+ * de quem está perto e a nota sai vezes {@code fire_penalty}. Nenhum meio racha a peça (sem tensão, revisão O8).
  * </ul>
  */
 public record QuenchMedium(String medium, int tier, String profile, int uses, int targetTicks, int windowTicks,
                            int maxDevTicks, float dexWindow, float fireAbove, int fireSeconds, float firePenalty,
-                           float fireDamage, float crackTension, float crackChance) {
+                           float fireDamage) {
 
     public static final Codec<QuenchMedium> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("medium").forGetter(QuenchMedium::medium),
@@ -46,9 +44,7 @@ public record QuenchMedium(String medium, int tier, String profile, int uses, in
             Codec.floatRange(0F, 101F).optionalFieldOf("fire_above", 101F).forGetter(QuenchMedium::fireAbove),
             Codec.intRange(0, 120).optionalFieldOf("fire_seconds", 0).forGetter(QuenchMedium::fireSeconds),
             Codec.floatRange(0F, 1F).optionalFieldOf("fire_penalty", 1F).forGetter(QuenchMedium::firePenalty),
-            Codec.floatRange(0F, 100F).optionalFieldOf("fire_damage", 2F).forGetter(QuenchMedium::fireDamage),
-            Codec.floatRange(0F, 101F).optionalFieldOf("crack_tension", 101F).forGetter(QuenchMedium::crackTension),
-            Codec.floatRange(0F, 1F).optionalFieldOf("crack_chance", 0F).forGetter(QuenchMedium::crackChance)
+            Codec.floatRange(0F, 100F).optionalFieldOf("fire_damage", 2F).forGetter(QuenchMedium::fireDamage)
     ).apply(i, QuenchMedium::new));
 
     public static final DataDefinitions<QuenchMedium> MEDIA =

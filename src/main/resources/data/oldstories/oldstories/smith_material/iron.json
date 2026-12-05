@@ -8,7 +8,6 @@
     "oldstories:metal_scrap"
   ],
   "ingot": "minecraft:iron_ingot",
-  "scrap": "oldstories:metal_scrap",
   "mold_metal": "iron",
   "heat_per_second": 0.18,
   "cool_per_second": 0.035,
@@ -19,11 +18,9 @@
     85
   ],
   "strike_cool": 2.5,
-  "anneal_per_second": 1.0,
   "quench": [
     40,
     70
   ],
-  "crack_from": 60,
   "quench_tier": 1
 }

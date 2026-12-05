@@ -11,7 +11,6 @@ import com.oldstories.smithing.CrucibleContents;
 import com.oldstories.smithing.SmithMaterial;
 import com.oldstories.smithing.Smithing;
 import com.oldstories.smithing.Temperature;
-import com.oldstories.smithing.Workpiece;
 import com.oldstories.smithing.WorkshopConfig;
 import com.oldstories.smithing.WorkshopSessions;
 
@@ -370,12 +369,6 @@ public class ForgeHearthBlockEntity extends BlockEntity {
             Vec3 at = nestPoint();
             server.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.1, at.z, 6, 0.1, 0.02, 0.1, 0.0);
             Smithing.sound(server, worldPosition, Smithing.sounds().pour(), 0.5F, 0.8F);
-        }
-        Workpiece piece = Workpiece.of(nest);
-        if (piece != null && piece.tension() > 0F && next >= material.work().workMin()
-                && next <= material.work().workMax()) {
-            float tension = Math.max(0F, piece.tension() - material.work().annealPerSecond() * 0.5F);
-            piece.withTension(tension, Smithing.cracks(material, tension)).put(nest);
         }
         changed();
     }

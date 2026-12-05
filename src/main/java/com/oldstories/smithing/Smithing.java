@@ -18,13 +18,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
  * As regras do ciclo da ferraria que mais de um bloco usa (docs/OFICIOS_FERRARIA.md seção 8): DES, XP do ofício,
- * sons do JSON, a receita do metal, o lingote que vira peça em obra, a peça que racha em sucata e o nome da peça
- * conforme a etapa.
+ * sons do JSON, a receita do metal, o lingote que vira peça em obra e o nome da peça conforme a etapa.
  */
 public final class Smithing {
     private Smithing() {}
@@ -68,7 +66,7 @@ public final class Smithing {
     public static ItemStack toWorkpiece(ItemStack ingot, ResourceLocation material, ResourceLocation recipe,
             ServerPlayer author) {
         ItemStack stack = new ItemStack(item("workpiece"));
-        Workpiece piece = new Workpiece(material, Optional.of(recipe), 0F, 0F, Workpiece.Step.CAST, 0, 0, 0,
+        Workpiece piece = new Workpiece(material, Optional.of(recipe), 0F, Workpiece.Step.CAST, 0, 0,
                 Workpiece.Execution.EMPTY, Optional.of(author.getUUID()), author.getGameProfile().getName());
         piece.put(stack);
         Temperature t = ingot.get(ModDataComponents.TEMPERATURE.get());
@@ -77,22 +75,6 @@ public final class Smithing {
         }
         name(stack, piece);
         return stack;
-    }
-
-    /** A peça rachou: vira sucata do metal, que volta ao cadinho como minério. */
-    public static ItemStack toScrap(ItemStack stack, Workpiece piece) {
-        SmithMaterial material = SmithMaterial.get(piece.material());
-        Item scrapItem = material != null && material.scrap().isPresent() ? SmithMaterial.item(material.scrap().get())
-                : Items.AIR;
-        if (scrapItem == Items.AIR) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack scrap = new ItemStack(scrapItem);
-        Temperature t = stack.get(ModDataComponents.TEMPERATURE.get());
-        if (t != null) {
-            scrap.set(ModDataComponents.TEMPERATURE.get(), t);
-        }
-        return scrap;
     }
 
     /**
@@ -113,15 +95,6 @@ public final class Smithing {
         SmithMaterial material = SmithMaterial.get(piece.material());
         SmithRecipe recipe = piece.recipe().map(SmithRecipe::get).orElse(null);
         return Math.max(material == null ? 1 : material.work().quenchTier(), recipe == null ? 1 : recipe.quenchTier());
-    }
-
-    /** As trincas que a tensão mostra (0 a 2): a partir de {@code crack_from} e na metade do caminho até 100. */
-    public static int cracks(SmithMaterial material, float tension) {
-        float from = material.work().crackFrom();
-        if (tension < from) {
-            return 0;
-        }
-        return tension < (from + 100F) / 2F ? 1 : 2;
     }
 
     public static Item item(String path) {

@@ -4,7 +4,6 @@
   ],
   "ores": [],
   "ingot": "oldstories:veiled_iron_ingot",
-  "scrap": "oldstories:metal_scrap",
   "mold_metal": "veiled",
   "heat_per_second": 0.14,
   "cool_per_second": 0.028,
@@ -15,11 +14,9 @@
     90
   ],
   "strike_cool": 2.0,
-  "anneal_per_second": 0.8,
   "quench": [
     50,
     78
   ],
-  "crack_from": 55,
   "quench_tier": 2
 }

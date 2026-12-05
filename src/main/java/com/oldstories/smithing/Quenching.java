@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Temperar (docs/OFICIOS_FERRARIA.md 8.4): a peça forjada, na cor da têmpera, entra no barril na tenaz. O jogador
  * segura o botão; o vapor e o chiado começam fortes e acalmam até o ponto certo, e calam depois dele. Soltar perto do
  * ponto é nota cheia. O meio é progressão (revisão O5b): a peça pede um degrau (água, depois óleo, depois salmoura)
- * e aceita esse ou um acima. O óleo pega fogo com a peça quente demais; a salmoura racha a peça tensa.
+ * e aceita esse ou um acima. O óleo pega fogo com a peça quente demais. Sem tensão, nenhum meio racha a peça (revisão O8).
  */
 public final class Quenching {
     private Quenching() {}
@@ -117,12 +117,6 @@ public final class Quenching {
         float score = medium.score(held, dip.dexterity) * (dip.fire ? medium.firePenalty() : 1F);
         barrel.use();
         Smithing.sound(player.level(), dip.pos, Smithing.sounds().sizzle(), 0.3F, 0.7F);
-        if (work.tension() >= medium.crackTension() && player.getRandom().nextFloat() < medium.crackChance()) {
-            Workshop.hold(tongs, Smithing.toScrap(piece, work));        // a salmoura achou a tensão
-            Smithing.sound(player.level(), dip.pos, Smithing.sounds().crack(), 0.9F, 0.6F);
-            WorkshopActions.say(player, "oldstories.smithing.quench_cracked", ChatFormatting.RED);
-            return;
-        }
         Workpiece next = work.withStep(Workpiece.Step.QUENCHED, work.execution().withQuench(medium.medium(), score));
         next.put(piece);
         Smithing.name(piece, next);

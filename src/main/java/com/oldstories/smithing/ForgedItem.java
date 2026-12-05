@@ -11,16 +11,14 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * O que fica gravado na arma montada (componente {@code oldstories:forged}, docs/OFICIOS_FERRARIA.md 8.6 e 9): o metal,
- * a receita, a tensão final, as notas de cada etapa e quem forjou. A O6 lê daqui a nota, a qualidade, os
- * afixos e a marca; a O5 só grava.
+ * a receita, as notas de cada etapa, quem forjou e a nota final. A O6 lê daqui a qualidade; afixos e marca vêm
+ * depois. O campo {@code tension} das armas antigas é ignorado ao carregar (revisão O8).
  */
-public record ForgedItem(ResourceLocation material, ResourceLocation recipe, float tension,
-                         Workpiece.Execution execution, Optional<UUID> author, String authorName, float score) {
+public record ForgedItem(ResourceLocation material, ResourceLocation recipe, Workpiece.Execution execution, Optional<UUID> author, String authorName, float score) {
 
     public static final Codec<ForgedItem> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.fieldOf("material").forGetter(ForgedItem::material),
             ResourceLocation.CODEC.fieldOf("recipe").forGetter(ForgedItem::recipe),
-            Codec.FLOAT.optionalFieldOf("tension", 0F).forGetter(ForgedItem::tension),
             Workpiece.Execution.CODEC.optionalFieldOf("execution", Workpiece.Execution.EMPTY)
                     .forGetter(ForgedItem::execution),
             UUIDUtil.CODEC.optionalFieldOf("author").forGetter(ForgedItem::author),

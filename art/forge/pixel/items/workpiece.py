@@ -8,7 +8,10 @@ O5); a lâmina do último estágio tem a mesma forma da lâmina da short_sword.
 
 O5b-5 (revisão da ferraria, OFICIOS_FERRARIA seção 19): vira held3d. O 3D é o que aparece deitado no ninho do
 braseiro, na bigorna e na bancada (o ícone fica no inventário e na moldura). Família `blade` (a única com receita
-hoje); `head` e `plate` ganham arte quando tiverem receita."""
+hoje); `head` e `plate` ganham arte quando tiverem receita.
+
+O8-1 (revisão de 2026-12-05, OFICIOS_FERRARIA seção 23): a tensão saiu do jogo, e com ela as variantes de trinca e
+de racha. Ficam só os 4 estágios."""
 import numpy as np
 
 from forge.color import shade
@@ -18,11 +21,7 @@ from forge.pixel.core import Canvas, Mask, Sprite
 from forge.pixel.items import _smithy as S
 
 STAGES = ["bar", "drawn", "rough", "blade"]
-# O5 ("Fio de cabelo e racha", ficha art/forge/fichas/item_ferraria_estados.md): a propriedade oldstories:stage vale
-# estágio + 4 × trincas (0 sem, 1 fios finos a partir da tensão 60, 2 racha aberta a partir de 80)
-VARIANTS = STAGES + [f"{st}_crack" for st in STAGES] + [f"{st}_split" for st in STAGES]
-HALF = {"bar": 2.8, "drawn": 1.3, "rough": 1.9, "blade": 2.2}          # meia largura do corpo, para a trinca
-FENDA = (12, 12, 18)                                                  # o escuro de dentro da racha
+VARIANTS = STAGES                                                     # a propriedade oldstories:stage = estágio
 META = dict(name="Peça em obra", name_en="Workpiece", kind="held3d", out="item/workpiece.png",
             focus=(17, 15), silhouette="bar", compare=["iron_ingot", "iron_sword"],
             desc="Metal no meio do trabalho. Quente, só na tenaz.",
@@ -61,27 +60,8 @@ def _fuller(c):
     return c.path([S.pt(BASE + 2.5 * S.D), S.pt(BASE + 13.5 * S.D)], 0.45)
 
 
-def _hairline(c, length, half, f, tilt):
-    """Um fio fino em zigue-zague curto atravessando o corpo na fração f do comprimento, sem tocar a borda."""
-    pts = []
-    for k, side in enumerate((-0.75, -0.25, 0.25, 0.75)):
-        q = BASE + (f + tilt * side) * length * S.D + (0.6 if k % 2 else -0.6) * S.D + side * half * S.P
-        pts.append(S.pt(q))
-    return c.path(pts, 0.42)
-
-
-def _split(c, length, half, f):
-    """A racha aberta: serrilhada, de borda a quase borda, mais larga no meio."""
-    pts = []
-    for k, side in enumerate((-1.05, -0.6, -0.15, 0.3, 0.75)):
-        q = BASE + f * length * S.D + (0.8 if k % 2 else -0.8) * S.D + side * half * S.P
-        pts.append(S.pt(q))
-    return c.path(pts, 0.75)
-
-
 def build(variant=0):
-    stage = STAGES[variant % 4]
-    cracks = variant // 4
+    stage = STAGES[variant]
     s = Sprite("workpiece", size=32, color="free", focus=META["focus"])
     c = s.c
     body, tang, length = _shape(c, stage)
@@ -99,19 +79,6 @@ def build(variant=0):
         p.mark(scale & body, S.CAREPA)
     else:
         p.mark(_fuller(c) & body, -1)
-    half = HALF[stage]
-    if cracks == 1:                      # fios de cabelo, com um lume de metal vivo de um lado (lê no ferro escuro)
-        lines = _hairline(c, length, half, 0.42, 0.025)
-        if stage != "drawn":
-            lines = lines | _hairline(c, length, half * 0.8, 0.68, -0.02)
-        lines = lines & body
-        p.mark(lines.shift(0, -1) & body - lines, 3)
-        p.mark(lines, FENDA)
-    elif cracks == 2:                    # racha aberta com a borda de metal vivo, e um fio
-        split = _split(c, length, half, 0.5) & body
-        p.mark(split.shift(0, -1) & body - split, 4)
-        p.mark(split, FENDA)
-        p.mark(_hairline(c, length, half * 0.8, 0.25, 0.02) & body, FENDA)
     return s
 
 
@@ -121,8 +88,8 @@ def build(variant=0):
 LENGTH = {"bar": 7.0, "drawn": 11.0, "rough": 12.5, "blade": 13.5}
 
 
-def _post3d(stage, cracks, length):
-    """Carepa (peça crua) ou o sulco (lâmina), e as trincas, nas faces largas."""
+def _post3d(stage, length):
+    """Carepa (peça crua) ou o sulco (lâmina), nas faces largas."""
     def fn(c, f, lab):
         if c["face"] not in ("north", "south"):
             return lab
@@ -135,30 +102,18 @@ def _post3d(stage, cracks, length):
         else:
             m = (np.abs(X) < 0.3) & (Y > 1.0) & (Y < length * 0.68)
             lab[m] = shade(lab[m], -0.16)
-        lines = []
-        if cracks == 1:
-            lines = [(0.42, 0.22), (0.68, 0.22)] if stage != "drawn" else [(0.42, 0.22)]
-        elif cracks == 2:
-            lines = [(0.5, 0.42), (0.25, 0.2)]
-        for frac, half in lines:
-            zig = frac * length + 0.45 * np.sign(np.sin(X * 2.6))
-            crack = np.abs(Y - zig) < half
-            lit = (Y - zig > half) & (Y - zig < half + 0.5)
-            lab[lit] = shade(lab[lit], 0.14)
-            lab[crack] = shade(lab[crack], -0.62)
         return lab
     return fn
 
 
 def model3d(variant=0):
-    stage = STAGES[variant % 4]
-    cracks = variant // 4
+    stage = STAGES[variant]
     length = LENGTH[stage]
     raw = stage != "blade"
     m = Model("workpiece", texture=64, k=2, color="free")
     m.bone("root")
     body = surface("metal_worn" if raw else "metal", S.FERRO_FORJA[:5] if raw else S.FERRO, span=(0, length),
-                   band=0.35, post=_post3d(stage, cracks, length))
+                   band=0.35, post=_post3d(stage, length))
     m.box("root", "tang", (-0.5, -4, -0.5), (0.5, 0, 0.5), surface("metal_worn", S.FERRO_FORJA[:4], span=(-4, 0)))
     if stage == "bar":                   # barra grossa e curta
         m.box("root", "body", (-1.5, 0, -1), (1.5, 7, 1), body)
@@ -171,7 +126,7 @@ def model3d(variant=0):
         m.box("root", "tip1", (-0.5, 10.5, -0.5), (0.5, 12.5, 0.5), body)
     else:                                # a lâmina da espada curta, sem guarda nem cabo
         edge = surface("metal", S.FERRO, span=(0, length), band=0.7, band_width=0.5,
-                       post=_post3d(stage, cracks, length))
+                       post=_post3d(stage, length))
         m.box("root", "body", (-1, 0, -0.5), (1, 10, 0.5), body)
         m.box("root", "edge_l", (-1.5, 0, -0.25), (-1, 10, 0.25), edge)
         m.box("root", "edge_r", (1, 0, -0.25), (1.5, 10, 0.25), edge)

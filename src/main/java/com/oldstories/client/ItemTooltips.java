@@ -30,11 +30,7 @@ public final class ItemTooltips {
         Workpiece piece = Workpiece.of(stack);
         if (piece != null) {                                     // a peça em obra (O5)
             event.getToolTip().add(1, Component.translatable("oldstories.item.workpiece.state",
-                    Math.round(piece.form()), Math.round(piece.tension())).withStyle(ChatFormatting.GRAY));
-            if (piece.cracks() > 0) {
-                event.getToolTip().add(2, Component.translatable("oldstories.item.workpiece.cracks." + piece.cracks())
-                        .withStyle(ChatFormatting.RED));
-            }
+                    Math.round(piece.form())).withStyle(ChatFormatting.GRAY));
         }
         CrucibleContents crucible = CrucibleContents.of(stack);
         if (crucible != null) {                                  // o cadinho (O5)

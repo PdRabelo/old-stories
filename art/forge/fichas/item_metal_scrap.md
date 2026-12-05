@@ -1,6 +1,9 @@
 # Ficha: Sucata de metal (`metal_scrap`)
 
 > Status: aprovada em 2026-11-29 | forma aprovada em 2026-11-29 (silhueta "pilha") | instalado em 2026-11-29
+>
+> **2026-12-05 (O8-1):** a sucata não sai mais de peça rachada (tensão fora, OFICIOS_FERRARIA seção 23) nem tem pureza
+> (O5b-2). O item continua: entra no cadinho como minério de ferro.
 
 ## Conceito
 - **Uma frase:** um punhado de aparas torcidas e lascas de ferro, o que sobra de uma peça que rachou.

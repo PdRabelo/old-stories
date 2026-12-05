@@ -50,8 +50,6 @@
     "sounds": {
       "tink": "minecraft:block.anvil.land",
       "sizzle": "minecraft:block.lava.extinguish",
-      "crack": "minecraft:entity.item.break",
-      "creak": "minecraft:block.chain.step",
       "pour": "minecraft:item.bucket.empty_lava",
       "grind": "minecraft:block.grindstone.use"
     }
@@ -62,7 +60,6 @@
       "quench": 0.25,
       "sharpen": 0.25
     },
-    "tension_penalty": 0.3,
     "tiers": [
       {
         "id": "common",

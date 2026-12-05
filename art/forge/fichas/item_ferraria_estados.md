@@ -3,6 +3,9 @@
 > Status: aprovada em 2026-11-29 | forma aprovada em 2026-11-29 | instalado em 2026-11-29 (antes: cópia em
 > `art/forge/out/pixel/_installed_before_v3/o5_2026-11-29/`). Três itens que já existem (ficha `item_lote_ferraria.md`) ganham variantes
 > escolhidas por propriedade de item, registradas no Java na O5. A forma e a cor de base de cada um não mudam.
+>
+> **2026-12-05 (O8-1):** a tensão saiu do jogo (OFICIOS_FERRARIA seção 23). As variantes de trinca e racha da peça em
+> obra (seção 2 desta ficha) foram apagadas da forja e do mod; ficam só os 4 estágios. O resto da ficha vale.
 
 ## Conceito
 - **Uma frase:** o cadinho mostra o que tem dentro, a peça em obra mostra as trincas da tensão, e a tenaz mostra a

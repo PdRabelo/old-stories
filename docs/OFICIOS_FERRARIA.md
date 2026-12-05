@@ -829,6 +829,22 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
 - 2026-12-05: **revisão O8 decidida e escrita na spec** (seção 23): tensão sai, aço como tier 2 por liga de receita
   fixa, esboços como sistema de conhecimento, ferro velado fora da forja. Seções 0 a 15 reescritas com as revisões
   O5b e O8. Código ainda não mexido; próxima é a O8-1.
+- 2026-12-05: **O8-1, tensão fora, escrita; Java sem compilar, aguarda o teste no jogo.**
+  - **Peça em obra** sem `tension` e `cracks` (os campos dos itens antigos são ignorados ao carregar); `withTension`
+    saiu. **Arma forjada** (`oldstories:forged`) sem `tension`.
+  - **Bigorna:** perfeito, bom e ruim sobem a forma; errou e golpe errado não sobem; tudo entra na nota dos golpes.
+    Golpe com a peça fria vale no máximo "ruim" (como antes). Sem trinca, sem racha, sem sucata, sem aviso "o metal
+    range". **Ninho** sem recozimento. **Salmoura** sem trinca. **Nota** = golpes 50% + têmpera 25% + fio 25%, sem
+    desconto.
+  - **Dados:** saíram `crack_from`, `anneal_per_second` e `scrap` dos metais, `tension` da receita, `crack_*` da
+    salmoura, `tension_penalty` e os sons `crack` e `creak` da oficina. A sucata continua como minério do ferro.
+  - **Arte:** a peça em obra tem só os 4 estágios (forja `workpiece.py` sem variantes de trinca; os 24 modelos e
+    texturas `_crack`/`_split` apagados; a propriedade `oldstories:stage` = estágio). Dica: "Forma N%". Idioma das
+    trincas apagado; a salmoura no barril não fala mais em rachar.
+  - Roteiro de teste: forjar uma espada curta de ferro errando golpes de propósito (golpes errados, peça fria): a
+    forma sobe devagar, nada trinca nem racha, a dica mostra só "Forma N%"; terminar e ver a técnica menor na ficha.
+    Peça em obra antiga (de antes da O8-1) no inventário carrega sem erro e mostra o modelo do estágio. Barril com
+    salmoura: mão vazia diz só para que serve.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
@@ -963,7 +979,7 @@ profissão de RPG. Decisões do usuário, já escritas nas seções 0 a 15:
   loja do ferreiro ou de drop. O caderno de ligas é a lista do que se aprendeu, não descoberta (seção 4.2, 12).
 - **Uma coisa nova por tier**: no aço, é a têmpera em óleo. O resto é só número do mini-jogo (seção 0, 5.1).
 
-### 23.1 A O8 em etapas
+### 23.1 A O8 em etapas (O8-1 escrita em 2026-12-05, ver seção 18)
 
 | Etapa | O quê |
 |---|---|

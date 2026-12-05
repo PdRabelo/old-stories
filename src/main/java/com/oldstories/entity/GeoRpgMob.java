@@ -2424,8 +2424,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 // kit de chefe: "phase<n>" em laço; entrando nela, "phase_break<n>" uma vez antes
                 return state.setAndContinue(multi.computeIfAbsent(phase, code -> {
                     int shown = (code - PHASE_MULTI) / 2;
-                    boolean breaking = (code - PHASE_MULTI) % 2 == 1;
-                    return breaking
+                    boolean entering = (code - PHASE_MULTI) % 2 == 1;
+                    return entering
                             ? RawAnimation.begin().thenPlay(prefix + ".phase_break" + shown).thenLoop(prefix + ".phase" + shown)
                             : RawAnimation.begin().thenLoop(prefix + ".phase" + shown);
                 }));

@@ -148,10 +148,6 @@
       }
     ],
     "boss": {
-      "translucent": {
-        "bone_prefix": "shade_",
-        "alpha": 0.55
-      },
       "minion": {
         "invulnerable": true,
         "alternate": true,

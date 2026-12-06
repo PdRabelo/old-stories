@@ -74,7 +74,9 @@ def geometry(m):
         m.bone(f"shin_{s}", f"thigh_{s}", (2 * sg, 6, 0))
         m.bone(f"foot_{s}", f"shin_{s}", (2 * sg, 1, 0))
     both(B, "thigh_r", "thigh", (0, 6, -2), (4, 12, 2), "leg_up")
-    both(B, "shin_r", "shin", (0, 1, -2), (4, 6, 2), "boot")
+    # cano meio px mais fino que a coxa de cada lado: com a mesma largura, as laterais dos dois ficavam sempre no
+    # mesmo plano (o joelho só gira em x) e piscavam com o joelho dobrado
+    both(B, "shin_r", "shin", (0.25, 1, -1.75), (3.75, 6, 1.75), "boot")
     both(B, "foot_r", "foot", (0.5, 0, -2.5), (4.5, 1, 2), "sole")   # meio px para fora: fresta entre os pés (z-fight no repouso)
 
     armor(m, B)
@@ -98,7 +100,7 @@ def armor(m, B):
     B("forearm_l", "forearm_l:gauntlet", (-8.5, 10.0, -2.5), (-3.5, 14.0, 2.5), "plate")
     B("forearm_r", "forearm_r:bracer", (3.5, 11.0, -2.5), (8.5, 15.0, 2.5), "leather")
     # joelheiras e cano das botas
-    both(B, "shin_r", "knee", (0.5, 5.0, -2.5), (3.5, 7.0, -2.0), "plate")
+    both(B, "shin_r", "knee", (0.5, 5.0, -2.75), (3.5, 7.0, -1.75), "plate")
     both(B, "foot_r", "toe", (0.75, 0, -3.5), (4.25, 1.5, -2.5), "sole")   # encosta no pé, sem dividir plano (z-fight)
 
 

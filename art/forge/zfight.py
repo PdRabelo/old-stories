@@ -50,7 +50,10 @@ def _faces(m, pose=None, geo=None, cards=False):
             for face, verts, uvs in R.cube_quads(gc, geo.tw, geo.th):
                 hv = (np.c_[verts, np.ones(4)] @ cm.T)[:, :3]
                 n = cm[:3, :3] @ np.array(R.NORMALS[face], float)
-                n = n / np.linalg.norm(n)
+                nn = np.linalg.norm(n)
+                if nn < 1e-9:
+                    break                     # osso com escala zero (peça escondida nesta pose): não tem face
+                n = n / nn
                 if card:
                     # só a face que tem área (as outras são degeneradas), uma vez, com as duas normais
                     if seen_plane or np.linalg.norm(_cross(hv[1] - hv[0], hv[3] - hv[0])) < 1e-9:
@@ -153,8 +156,10 @@ def sample_poses(m, per_anim=10):
     anims.anims = m.anim_json()["animations"]
     poses = [{}]
     groups = [0]
+    m.zfight_group_names = ["repouso"]
     for g, name in enumerate(anims.names(), start=1):
         short = name.split(".")[-1]
+        m.zfight_group_names.append(short)
         L = anims.length(short)
         for i in range(per_anim + 1):
             poses.append(anims.pose(short, L * i / per_anim))
@@ -187,7 +192,7 @@ def resolve_poses(m, poses, step=0.05, tol=0.12, min_area=0.04, reach=1.8, round
         c.inflate = 0.0
     k = float(m.k)
     geo = R.Geo(m.geo_json())
-    cache_key = _cache_key(m, geo, poses, (step, tol, min_area, reach, rounds, persist, cap, "cards3",
+    cache_key = _cache_key(m, geo, poses, (step, tol, min_area, reach, rounds, persist, cap, "cards4",
                                            tuple(groups) if groups else None))
     cached = _cache_load(cache_key)
     if cached is not None and len(cached["inflate"]) == len(m.cubes) and "pairs" in cached:
@@ -266,7 +271,16 @@ def resolve_poses(m, poses, step=0.05, tol=0.12, min_area=0.04, reach=1.8, round
             break
     for c, v in zip(m.cubes, infl):
         c.inflate = round(float(v), 4)
-    names = sorted({f"{getattr(m.cubes[a], 'name', a)} | {getattr(m.cubes[b], 'name', b)}"
+    gnames = getattr(m, "zfight_group_names", None) if groups else None
+
+    def where(key):
+        """Em qual animação o par persiste (a que mais conta): o que corrigir depende disso."""
+        if not gnames:
+            return ""
+        per = count.get(key, {})
+        g = max(per, key=per.get) if per else 0
+        return f" ({gnames[g]})" if g < len(gnames) else ""
+    names = sorted({f"{getattr(m.cubes[a], 'name', a)} | {getattr(m.cubes[b], 'name', b)}{where((a, b))}"
                     for a, b in (bad if left else [])})
     m.zfight_left = names
     _cache_save(cache_key, {"inflate": [c.inflate for c in m.cubes], "first": first or 0, "left": left,

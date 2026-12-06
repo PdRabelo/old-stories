@@ -321,7 +321,7 @@ a prévia antes do Java.
    em `run-server/oldstories/boss_reports/`. Ele é a linha de base da reforma.
 5. A música de cada fase tem de tocar (ainda é a caixinha curta; a trilha de verdade vem na R6).
 
-### R1, primeira parte (2026-12-05, prévias; nada instalado ainda, aguarda a escolha do usuário)
+### R1, primeira parte (2026-12-05, prévias)
 - **Z-fight na forja, para todo mob:** o resolvedor (`art/forge/zfight.py`) existia, mas só as gárgulas o chamavam; o
   campeão nunca passou por ele (25 pares em repouso, o pior a manopla no mesmo plano do antebraço). Agora o `build` roda
   o resolvedor em todo mob (repouso + instantes de cada animação), as cartas entram (a caixa do par se afasta; carta com
@@ -342,3 +342,16 @@ a prévia antes do Java.
   sombra: 0 pares.
 - Pendências antes de instalar: escolha da variante; ajuste fino da variante escolhida (um cristal da A encosta na lâmina
   da ombreira); as pernas que se cruzam no passo lateral (refeito na R2) ainda acusam z-fight.
+
+### R1, segunda parte (2026-12-06, instalada; Java não mudou)
+- **Variante escolhida: A, "Ferida à esquerda"** (`CORRUPTION = "A"` em `fallen_champion.py`). O cristal do braço
+  (`upper_l`) desceu para sair por baixo da lâmina da ombreira, que ele dividia em plano na guarda.
+- **Pernas:** o z-fight que sobrava não era do passo lateral, e sim do repouso e do pouso no pilar. Coxa e cano tinham a
+  mesma largura, e o joelho só gira em x, então as laterais dos dois ficavam sempre no mesmo plano. O cano ficou meio
+  px mais fino que a coxa (a joelheira foi junto). O resolvedor agora diz em que animação cada par sobra
+  (`par (animação)` no `qa.txt`) e ignora ossos com escala zero.
+- Instalados `fallen_champion` (319 cubos, 0 pares) e `champion_shade` (0 pares). O efeito de corpo V2 por fase fica
+  para a R5, junto com os golpes pela forja de efeitos.
+- **Teste no jogo (forma):** `/oldstories spawn oldstories:fallen_champion` e lute até a fase 3, olhando de perto e de
+  longe, com e sem shader. Nada pode piscar; os cristais rompem a ombreira esquerda no tranco da fase 2 e tomam o peito,
+  a têmpora e as costas na fase 3; a sombra opaca sai na fase 3 (a animação de saída ainda é a velha, refeita na R2).

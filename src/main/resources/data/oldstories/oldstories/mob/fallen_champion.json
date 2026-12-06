@@ -1013,10 +1013,6 @@
       }
     ],
     "boss": {
-      "translucent": {
-        "bone_prefix": "shade_",
-        "alpha": 0.55
-      },
       "guard": {
         "anim": "guard",
         "riposte": "riposte",
@@ -2214,15 +2210,15 @@
     "gaits": [
       {
         "anim": "walk",
-        "stride": 1.374,
+        "stride": 1.346,
         "cycle": 0.9
       },
       {
         "anim": "run",
-        "stride": 2.394,
+        "stride": 2.354,
         "cycle": 0.55,
-        "enter": 0.142,
-        "exit": 0.116
+        "enter": 0.139,
+        "exit": 0.114
       }
     ],
     "render_scale": 0.5

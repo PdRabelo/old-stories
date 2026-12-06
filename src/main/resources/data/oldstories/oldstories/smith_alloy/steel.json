@@ -1,0 +1,9 @@
+{
+  "result": "oldstories:steel",
+  "profession_level": 15,
+  "known": true,
+  "ingredients": [
+    {"material": "oldstories:iron", "count": 3},
+    {"tag": "oldstories:forge_fuel", "count": 1}
+  ]
+}

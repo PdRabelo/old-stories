@@ -28,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -326,6 +327,24 @@ public final class WorkshopSessions {
             return;
         }
         enter(player, core);
+    }
+
+    /**
+     * Agachado com carvão, minério ou lingote na mão, o clique no braseiro vai para o bloco (a liga entra agachada no
+     * cadinho, 5.2). Sem isso, agachar com item na mão pula o bloco e só usa o item. A tenaz fica de fora: agachado
+     * com ela, a peça quente vai ao chão como antes.
+     */
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        net.minecraft.world.entity.player.Player player = event.getEntity();
+        ItemStack stack = event.getItemStack();
+        if (!player.isSecondaryUseActive() || stack.isEmpty() || stack.is(Workshop.TONGS)
+                || !(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof ForgeHearthBlock)) {
+            return;
+        }
+        if (stack.is(Workshop.FUEL) || stack.is(Workshop.NESTABLE) || SmithMaterial.ofOre(stack) != null) {
+            event.setUseBlock(TriState.TRUE);
+        }
     }
 
     /**

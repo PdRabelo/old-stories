@@ -33,15 +33,15 @@ public final class WorkshopHints {
         Level level = player.level();
         ItemStack tongs = Workshop.anyTongs(player);
         ItemStack held = tongs.isEmpty() ? ItemStack.EMPTY : Workshop.held(tongs);
-        Component hint = held.isEmpty() ? null : forPiece(held, Where.TONGS, core, level);
+        Component hint = held.isEmpty() ? null : forPiece(player, held, Where.TONGS, core, level);
         if (hint == null && at.get(Station.ANVIL) != null
                 && level.getBlockEntity(at.get(Station.ANVIL)) instanceof AnvilBlockEntity anvil) {
-            hint = forPiece(anvil.piece(), Where.ANVIL, core, level);
+            hint = forPiece(player, anvil.piece(), Where.ANVIL, core, level);
         }
         if (hint == null) {
             for (BlockPos p : core.row()) {
                 if (level.getBlockEntity(p) instanceof ForgeHearthBlockEntity block && !block.nest().isEmpty()) {
-                    hint = forPiece(block.nest(), Where.NEST, core, level);
+                    hint = forPiece(player, block.nest(), Where.NEST, core, level);
                     if (hint != null) {
                         break;
                     }
@@ -64,28 +64,14 @@ public final class WorkshopHints {
     }
 
     @Nullable
-    private static Component forPiece(ItemStack stack, Where where, ForgeHearthBlockEntity core, Level level) {
+    private static Component forPiece(ServerPlayer player, ItemStack stack, Where where, ForgeHearthBlockEntity core,
+            Level level) {
         if (stack.isEmpty()) {
             return null;
         }
         float temp = Temperature.of(stack, level);
-        CrucibleContents crucible = CrucibleContents.of(stack);
-        if (stack.is(Smithing.item("crucible"))) {
-            SmithMaterial metal = crucible == null || crucible.material().isEmpty() ? null
-                    : SmithMaterial.get(crucible.material().get());
-            int needed = metal == null ? 2 : metal.smelt().oresPerIngot();
-            if (crucible == null || crucible.ores() < needed) {
-                return where == Where.NEST ? key("crucible_fill", crucible == null ? 0 : crucible.ores(), needed)
-                        : key("to_nest");
-            }
-            if (metal == null) {
-                return null;
-            }
-            if (!crucible.molten()) {
-                return where != Where.NEST ? key("to_nest")
-                        : core.heat() < metal.smelt().meltHeat() ? fire(core, "pump_white") : key("melting");
-            }
-            return key(where == Where.TONGS ? "pour" : "take_crucible");
+        if (Smelting.isCrucible(stack)) {
+            return crucible(Smelting.status(CrucibleContents.of(stack), player), where, core);
         }
         Workpiece work = Workpiece.of(stack);
         SmithMaterial ingotMetal = SmithMaterial.ofIngot(stack);
@@ -112,6 +98,30 @@ public final class WorkshopHints {
             case QUENCHED -> key(where == Where.TONGS ? "sharpen" : "take_sharpen");
             case SHARPENED -> bench(work);
             default -> null;
+        };
+    }
+
+    /**
+     * O cadinho (8.1 e 5.2): enchendo, o que falta na liga, por que a liga não funde, fundindo, derreteu. Fora do
+     * ninho, só "leve ao ninho" até derreter.
+     */
+    private static Component crucible(Smelting.Status status, Where where, ForgeHearthBlockEntity core) {
+        Smelting.Kind kind = status.kind();
+        if (kind == Smelting.Kind.MOLTEN) {
+            return key(where == Where.TONGS ? "pour" : "take_crucible");
+        }
+        if (where != Where.NEST) {
+            return key("to_nest");
+        }
+        return switch (kind) {
+            case EMPTY -> key("crucible_empty");
+            case FILLING -> key("crucible_fill", status.count(), status.needed());
+            case MIXED -> key("crucible_mixed");
+            case ALLOY_MISSING -> key("alloy_missing", status.alloy().getValue().displayName(), status.missing());
+            case ALLOY_UNKNOWN -> key("alloy_unknown", status.alloy().getValue().displayName());
+            case ALLOY_LEVEL -> key("alloy_level", status.alloy().getValue().displayName(),
+                    status.alloy().getValue().professionLevel());
+            default -> core.heat() < status.result().smelt().meltHeat() ? fire(core, "pump_white") : key("melting");
         };
     }
 

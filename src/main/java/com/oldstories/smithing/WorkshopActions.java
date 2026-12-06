@@ -66,7 +66,10 @@ public final class WorkshopActions {
         }
         ForgeHearthBlockEntity nest = nestAt(level, pos, core);   // cada bloco da fileira tem o seu ninho
         BlockPos at = nest.getBlockPos();
-        if (tongs) {
+        boolean sneaking = player.isSecondaryUseActive();
+        if (!tongs && !igniter && Smelting.forCrucible(nest.nest(), stack, sneaking)) {
+            Smelting.addIngredient(sp, nest, stack, sneaking);  // minério de pé; carvão e lingote agachado (liga)
+        } else if (tongs) {
             withTongs(sp, stack, nest.nest(), nest::setNest, at, "oldstories.workshop.nest_empty",
                     "oldstories.workshop.nest_full");
         } else if (fuel) {
@@ -91,7 +94,7 @@ public final class WorkshopActions {
                 case ALREADY -> say(sp, "oldstories.workshop.already_lit", ChatFormatting.GRAY);
             }
         } else if (ore) {
-            Smelting.addOre(sp, nest, stack);
+            Smelting.addIngredient(sp, nest, stack, sneaking);  // sem cadinho no ninho: a mensagem de pôr o cadinho
         } else if (Workshop.isHot(stack, level)) {
             Workshop.burn(sp);
         } else if (nest.nest().isEmpty()) {
@@ -104,7 +107,10 @@ public final class WorkshopActions {
         return ItemInteractionResult.CONSUME;
     }
 
-    /** Clique de mão vazia no braseiro: pega a peça fria do ninho, ou mostra o calor e o carvão. */
+    /**
+     * Clique de mão vazia no braseiro: pega a peça fria do ninho, ou mostra o calor e o carvão. Agachado, com o
+     * cadinho ainda sem derreter, tira os ingredientes dele (5.2).
+     */
     public static InteractionResult hearthHand(Level level, BlockPos pos, Player player) {
         if (player.isSpectator() || !player.getMainHandItem().isEmpty()) {
             return InteractionResult.PASS;
@@ -118,6 +124,15 @@ public final class WorkshopActions {
             return InteractionResult.PASS;
         }
         ForgeHearthBlockEntity nest = nestAt(level, pos, core);
+        if (player.isSecondaryUseActive() && Smelting.isCrucible(nest.nest())) {
+            CrucibleContents inside = CrucibleContents.of(nest.nest());
+            if (inside != null && !inside.molten() && inside.count() > 0) {
+                if (Workshop.claim(sp, core)) {
+                    Smelting.takeIngredients(sp, nest);
+                }
+                return InteractionResult.CONSUME;
+            }
+        }
         ItemStack auto = Workshop.autoTongsFor(sp, nest.nest());
         if (!auto.isEmpty()) {
             if (Workshop.claim(sp, core)) {

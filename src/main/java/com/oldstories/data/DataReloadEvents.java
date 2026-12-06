@@ -54,6 +54,7 @@ public final class DataReloadEvents {
         event.addListener(com.oldstories.equipment.EquipmentDefinition.DEFINITIONS.loader());
         event.addListener(com.oldstories.smithing.WorkshopConfig.CONFIGS.loader());
         event.addListener(com.oldstories.smithing.SmithMaterial.MATERIALS.loader());
+        event.addListener(com.oldstories.smithing.SmithAlloy.ALLOYS.loader());           // liga de receita fixa (O8-3)
         event.addListener(com.oldstories.smithing.SmithRecipe.RECIPES.loader());
         event.addListener(com.oldstories.smithing.QuenchMedium.MEDIA.loader());
         // Zonas e regiões ficam na pasta do mundo, não em datapack; o /reload só pede para relê-las.

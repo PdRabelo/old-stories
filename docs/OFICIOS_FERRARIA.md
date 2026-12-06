@@ -184,11 +184,18 @@ errar a mistura.
 - **Receita fixa.** A liga declara ingredientes e quantidades exatas. Aço, por exemplo: 3 de ferro (minério, sucata
   ou lingote) + 1 carvão = 1 lingote de aço. Custa mais minério que o lingote de ferro; os números ficam em JSON
   (`smith_alloy/steel.json`).
-- **O cadinho só aceita o que a receita pede.** Com ferro dentro, o carvão entra no cadinho **agachado** (sem
-  agachar, o carvão continua indo para o fogo). O cadinho recusa o que passa da receita ("O cadinho já tem carvão
-  bastante"). Quando a mistura fecha e o fogo chega ao calor de fusão do material, ela funde como o ferro funde hoje.
+- **Liga entra agachada.** Tudo o que vai para a liga entra no cadinho **agachado**: o carvão (sem agachar, ele
+  continua indo para o fogo), o lingote e o minério. O que entra agachado marca a mistura como liga, e ela só funde
+  quando fecha a receita; assim 2 minérios de ferro num cadinho já quente não fundem como ferro antes de o carvão
+  entrar. De pé, o minério continua sendo metal puro, até a conta do metal (cheio, o cadinho avisa que liga é
+  agachado). Uma mistura que começou de pé vira liga no primeiro item agachado.
+- **O cadinho só aceita o que a receita pede.** Recusa o que passa da receita ("O cadinho já tem Carvão bastante") e
+  o que não entra em liga nenhuma. Quando a mistura fecha e o fogo chega ao calor de fusão do metal que sai (o aço
+  funde a 80), ela funde como o ferro funde hoje. A cada item, a barra de ação diz o que falta ("Aço: falta 1
+  Carvão").
 - **Sem a receita ou sem o nível, não funde**, e o HUD diz por quê: "Você não conhece essa liga" ou "Pede ferraria
-  15". Nada se perde: os ingredientes continuam no cadinho e saem de mão vazia.
+  15". Nada se perde: os ingredientes continuam no cadinho e saem **agachado, de mão vazia**, de volta ao inventário.
+  A conferência é de quem está usando a oficina; sem ninguém nela, a liga não funde.
 - **De onde vem a receita.** De um **esboço** (seção 12). O esboço de aço é vendido pelo ferreiro da Campina e cai,
   raro, de saqueadores. Ler o esboço pede o nível da liga e grava a receita no **caderno de ligas** do diário, para
   sempre.
@@ -462,9 +469,10 @@ Um sistema só de conhecimento: o **esboço** ensina tanto uma **receita de arma
 | Outra pessoa bombeia o fole | Não responde (sem direito de uso) |
 | Quebrar ou mover um bloco da oficina no meio | Fora de lote não se quebra bloco (o mundo é protegido). No lote, quebrar o braseiro devolve a peça fria ao dono e desliga os outros blocos |
 | Bloco a menos de 8 blocos de dois braseiros | Liga no mais próximo. Empate: no primeiro colocado |
-| Cadinho com ferro e carvão de quem não conhece a liga | Não funde; o HUD diz "Você não conhece essa liga". Mão vazia tira os ingredientes |
+| Cadinho com ferro e carvão de quem não conhece a liga | Não funde; o HUD diz "Você não conhece essa liga". Agachado, de mão vazia, tira os ingredientes |
+| Ferro posto de pé num cadinho quente, querendo aço | Fecha a conta do ferro e funde como ferro. Por isso a liga entra agachada; cheio de pé, o cadinho avisa |
 | Carvão demais para a receita | O cadinho recusa o que passa da receita; o carvão fica na mão |
-| Ferro e carvão misturados na pilha do cadinho, mas a mistura não fecha | Não funde e o HUD diz o que falta ("Falta 1 carvão para o aço") |
+| Ferro e carvão misturados na pilha do cadinho, mas a mistura não fecha | Não funde e o HUD diz o que falta ("Aço: falta 1 Carvão no cadinho") |
 | Esboço lido abaixo do nível | Não ensina e não é consumido |
 | Contrato acaba com o metal no cadinho | Vai pro penhor como "cadinho com metal" |
 | Contrato acaba com o barril pegando fogo | O fogo apaga e a peça vai pro penhor |
@@ -865,6 +873,32 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     tempera. Amolar e montar: sai a espada curta de aço, tier 2 na ficha. Ver o lingote e a espada no slot, na mão e
     deitados no ninho e na bigorna; `/setblock ~ ~ ~ oldstories:ingot_mold[metal=steel,cast=cold]` para ver a
     lingoteira.
+- 2026-12-06: **O8-3, a liga no cadinho, escrita; Java sem compilar, aguarda o teste no jogo.**
+  - **Dados:** `smith_alloy/steel.json`: `result` = `oldstories:steel`, nível 15, ingredientes 3 de
+    `material: oldstories:iron` (minério, sucata ou lingote de ferro) + 1 da tag `oldstories:forge_fuel` (carvão ou
+    carvão vegetal). `known: true` por enquanto: na O8-4 vira `false` e conhecer passa a ser ler o esboço.
+    Carregador `SmithAlloy.ALLOYS`. O nome da liga é o do metal que sai.
+  - **Cadinho:** o componente guarda a mistura (`items`: cada item que entrou e quantos, na ordem), `alloy` (entrou
+    algo agachado), `molten` e o metal que saiu (no campo `material`, o mesmo nome de antes, para os cadinhos
+    derretidos de mundos antigos). Cadinhos de antes da O8-3 com minério e sem derreter carregam vazios (o minério
+    antigo não tinha o item gravado). A dica do item lista a mistura ("Dentro: 2 Minério de ferro", "Liga: 3 Minério
+    de ferro, 1 Carvão", "Derretido: Aço").
+  - **Braseiro:** agachado com carvão, minério ou lingote, o clique vai para o bloco (evento que força o uso do
+    bloco; sem ele o jogo pula o bloco quando se agacha com item na mão). Agachado de mão vazia com o cadinho sem
+    derreter: os ingredientes voltam ao inventário. A fusão confere a liga contra quem usa a oficina (conhece e tem o
+    nível).
+  - **HUD de próximo passo:** cadinho vazio no ninho = "Ponha minério no cadinho (agachado, para liga)"; liga
+    incompleta = "Aço: falta 1 Carvão no cadinho (agachado)"; sem conhecer = "Você não conhece essa liga (Aço)"; sem
+    nível = "Aço pede ferraria 15"; mistura que não fecha nada = esvaziar agachado.
+  - **Sem envio ao cliente por enquanto:** a dica é montada no servidor e a dica do item lê a própria mistura, então
+    o cliente não precisa das ligas ainda. Elas vão ao cliente na O8-5, junto com o caderno.
+  - Roteiro de teste: ferraria 14 (`/oldstories profession setlevel oldstories:smithing 14`), cadinho no ninho,
+    agachado: 3 `raw_iron` e 1 carvão (a barra de ação conta o que falta a cada item). Um quarto minério ou um
+    segundo carvão agachado é recusado. Fogo branco: não funde, o HUD diz "Aço pede ferraria 15". Agachado de mão
+    vazia: tudo volta. Pôr de novo, ferraria 15, fogo branco: funde a 80; despejar na lingoteira, que mostra o aço;
+    forjar e temperar em óleo como na O8-2. Conferir também: 2 minérios de pé ainda fazem ferro como antes (um
+    terceiro de pé avisa "Para liga, agachado"); carvão de pé continua indo para o fogo; um lingote de ferro agachado
+    vale como 1 ferro na liga; agachado com a tenaz quente a peça ainda vai ao chão.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
@@ -999,13 +1033,13 @@ profissão de RPG. Decisões do usuário, já escritas nas seções 0 a 15:
   loja do ferreiro ou de drop. O caderno de ligas é a lista do que se aprendeu, não descoberta (seção 4.2, 12).
 - **Uma coisa nova por tier**: no aço, é a têmpera em óleo. O resto é só número do mini-jogo (seção 0, 5.1).
 
-### 23.1 A O8 em etapas (O8-1 e O8-2 escritas em 2026-12-05, ver seção 18)
+### 23.1 A O8 em etapas (O8-1 a O8-3 escritas em 2026-12-05 e 06, ver seção 18)
 
 | Etapa | O quê |
 |---|---|
 | **O8-1** | **Tensão sai.** Peça em obra sem `tension` e sem `cracks` (o codec lê e descarta o campo dos itens antigos); bigorna sem tensão, sem trincas e sem racha; ninho sem recozimento; salmoura sem trinca; nota sem `tension_penalty`; arma forjada e penhor sem tensão; a dica sem a linha das trincas; o modelo da peça em obra só pelo estágio (os 8 modelos `_crack` e `_split` saem, na forja e no mod). Limpar `smith_material` (`crack_from`, `anneal_per_second`), `smith_recipe` (`tension`), `quench_medium/brine` (`crack_*`), `forge_workshop` (`tension_penalty`, sons `crack` e `creak`) e o idioma. |
 | **O8-2** | **Aço como material, ferro velado fora da forja.** `smith_material/steel.json` (tier 2, óleo, janela um pouco mais estreita, esfria mais rápido por golpe), item `steel_ingot`, `equipment/steel_short_sword.json` (tier 2), a receita da espada curta com o resultado do aço, a lingoteira com o metal `steel`, as tags (`anvil_workable`, `hearth_nestable`, `smith_lying_3d`). Sai `smith_material/veiled_iron.json` e o resultado velado da receita; os itens de ferro velado continuam registrados (arte guardada, só por `/give`). `profession/smithing.json`: nível 15 = "Aço (liga de ferro e carvão)". A descrição do pó de drusa deixa de falar em ferro velado. |
-| **O8-3** | **Liga.** `smith_alloy/` (ingredientes exatos, nível, metal que sai) com carregador e envio ao cliente; o cadinho guarda a mistura (o que entrou e quanto); carvão **agachado** entra no cadinho; recusa o excesso; funde só com a receita conhecida e o nível; o HUD de próximo passo diz o que falta ou por que não funde. |
+| **O8-3** | **Liga.** `smith_alloy/` (ingredientes exatos, nível, metal que sai) com carregador (o envio ao cliente ficou para a O8-5); o cadinho guarda a mistura (o que entrou e quanto); carvão **agachado** entra no cadinho; recusa o excesso; funde só com a receita conhecida e o nível; o HUD de próximo passo diz o que falta ou por que não funde. |
 | **O8-4** | **Esboços e o que o jogador sabe.** Anexo do jogador com receitas e ligas aprendidas (sincronizado), lido pela bigorna (receitas além das `known`) e pelo cadinho (ligas); componente `oldstories:sketch` no `smith_sketch` (tipo e id), ler com clique direito (nível, já sabe, consome); dica "Esboço: Aço · ferraria 15". Loja do ferreiro (`shop/ferreiro.json`, `loja:` no YAML dele) com o esboço de aço; o esboço raro no loot de um saqueador. GM: `/oldstories smithing learn|forget <id>`. |
 | **O8-5** | **Caderno no diário.** A aba Ofícios lista as receitas conhecidas e o caderno de ligas (nome, ingredientes, nível). |
 | **O8-6** | **Arte do aço** (pela `/forja-item`, com aprovação): lingote de aço (`held3d`, como o velado, deitado no ninho e na bigorna), espada curta de aço (mesma forma do Gládio, k=2, aço mais claro e frio que o ferro), lingoteira com o aço nos pontos de esfriamento, e a peça em obra sem as variantes de trinca. |

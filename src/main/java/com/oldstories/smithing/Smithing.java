@@ -62,6 +62,18 @@ public final class Smithing {
         return null;
     }
 
+    /** O nível de ferraria do jogador. */
+    public static int level(ServerPlayer player) {
+        return ProfessionManager.level(player, WorkshopConfig.get().profession());
+    }
+
+    /**
+     * Se o jogador conhece a liga (5.2). No piloto, só as com {@code known}; a O8-4 soma as aprendidas no esboço.
+     */
+    public static boolean knowsAlloy(ServerPlayer player, ResourceLocation id, SmithAlloy alloy) {
+        return alloy.known();
+    }
+
     /** O lingote vira peça em obra da receita, com a mesma temperatura. */
     public static ItemStack toWorkpiece(ItemStack ingot, ResourceLocation material, ResourceLocation recipe,
             ServerPlayer author) {

@@ -119,7 +119,7 @@ public record SmithMaterial(List<ResourceLocation> items, List<ResourceLocation>
 
     /**
      * O metal de que o item é feito, ou null se ele não for metal da ferraria (não esquenta). A peça em obra diz o
-     * dela no componente; o cadinho, pelo que tem dentro.
+     * dela no componente; o cadinho, pelo que derreteu ou pelo primeiro metal da mistura.
      */
     public static SmithMaterial of(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -133,8 +133,11 @@ public record SmithMaterial(List<ResourceLocation> items, List<ResourceLocation>
             }
         }
         CrucibleContents crucible = CrucibleContents.of(stack);
-        if (crucible != null && crucible.material().isPresent()) {
-            return get(crucible.material().get());
+        if (crucible != null) {
+            Optional<ResourceLocation> metal = crucible.heatingMetal();
+            if (metal.isPresent()) {
+                return get(metal.get());
+            }
         }
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         for (SmithMaterial material : MATERIALS.all()) {

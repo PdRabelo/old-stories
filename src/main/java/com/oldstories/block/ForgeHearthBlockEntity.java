@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.oldstories.registry.ModWorkshop;
 import com.oldstories.smithing.CrucibleContents;
+import com.oldstories.smithing.Smelting;
 import com.oldstories.smithing.SmithMaterial;
 import com.oldstories.smithing.Smithing;
 import com.oldstories.smithing.Temperature;
@@ -23,6 +24,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
@@ -332,9 +334,10 @@ public class ForgeHearthBlockEntity extends BlockEntity {
             }
         }
         if (time % 10 == 0) {
+            ServerPlayer smith = user == null ? null : server.getServer().getPlayerList().getPlayer(user);
             for (BlockPos p : row()) {
                 if (server.getBlockEntity(p) instanceof ForgeHearthBlockEntity block) {
-                    block.heatNest(server, heat);
+                    block.heatNest(server, heat, smith);
                 }
             }
             refreshRow();
@@ -345,10 +348,10 @@ public class ForgeHearthBlockEntity extends BlockEntity {
     }
 
     /**
-     * A peça no ninho se aproxima do calor do braseiro, na velocidade do metal dela. O cadinho cheio derrete no calor
-     * de fusão (8.1); a peça em obra dentro da janela de trabalho recoze (a tensão cai, 7).
+     * A peça no ninho se aproxima do calor do braseiro, na velocidade do metal dela. O cadinho derrete no calor de
+     * fusão quando a mistura fecha (8.1); a liga, só se quem usa a oficina conhece a receita e tem o nível (5.2).
      */
-    private void heatNest(ServerLevel server, float heat) {
+    private void heatNest(ServerLevel server, float heat, @Nullable ServerPlayer smith) {
         SmithMaterial material = SmithMaterial.of(nest);
         if (material == null) {
             return;
@@ -363,9 +366,7 @@ public class ForgeHearthBlockEntity extends BlockEntity {
         float cool = material.coolPerSecond()
                 * (crucible != null ? WorkshopConfig.get().smithing().crucibleCoolFactor() : 1F);
         Temperature.set(nest, server, next, cool);
-        if (crucible != null && !crucible.molten() && crucible.ores() >= material.smelt().oresPerIngot()
-                && next >= material.smelt().meltHeat()) {
-            CrucibleContents.put(nest, crucible.melt());
+        if (crucible != null && Smelting.tryMelt(nest, next, smith) != null) {
             Vec3 at = nestPoint();
             server.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.1, at.z, 6, 0.1, 0.02, 0.1, 0.0);
             Smithing.sound(server, worldPosition, Smithing.sounds().pour(), 0.5F, 0.8F);

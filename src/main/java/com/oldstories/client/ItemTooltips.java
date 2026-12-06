@@ -1,15 +1,21 @@
 package com.oldstories.client;
 
+import java.util.Map;
+
 import com.oldstories.registry.ModDataComponents;
 import com.oldstories.smithing.CrucibleContents;
 import com.oldstories.smithing.ForgedItem;
+import com.oldstories.smithing.SmithMaterial;
 import com.oldstories.smithing.Temperature;
 import com.oldstories.smithing.Workpiece;
 import com.oldstories.smithing.Workshop;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -33,10 +39,24 @@ public final class ItemTooltips {
                     Math.round(piece.form())).withStyle(ChatFormatting.GRAY));
         }
         CrucibleContents crucible = CrucibleContents.of(stack);
-        if (crucible != null) {                                  // o cadinho (O5)
-            event.getToolTip().add(1, Component.translatable(crucible.molten()
-                    ? "oldstories.item.crucible.molten" : "oldstories.item.crucible.ores", crucible.ores())
-                    .withStyle(ChatFormatting.GRAY));
+        if (crucible != null && !crucible.isEmpty()) {          // o cadinho: a mistura ou o que derreteu (O8-3)
+            Component line;
+            if (crucible.molten()) {
+                line = Component.translatable("oldstories.item.crucible.molten",
+                        crucible.metal().map(SmithMaterial::nameOf).orElse(Component.literal("?")));
+            } else {
+                MutableComponent list = Component.empty();
+                boolean first = true;
+                for (Map.Entry<ResourceLocation, Integer> e : crucible.items().entrySet()) {
+                    list.append(first ? Component.empty() : Component.literal(", "))
+                            .append(Component.literal(e.getValue() + " "))
+                            .append(new ItemStack(BuiltInRegistries.ITEM.get(e.getKey())).getHoverName());
+                    first = false;
+                }
+                line = Component.translatable(crucible.alloy() ? "oldstories.item.crucible.alloy"
+                        : "oldstories.item.crucible.ores", list);
+            }
+            event.getToolTip().add(1, line.copy().withStyle(ChatFormatting.GRAY));
         }
         ForgedItem forged = stack.get(ModDataComponents.FORGED.get());
         if (forged != null && !forged.authorName().isEmpty()) {  // a arma montada: quem forjou, a técnica e a têmpera

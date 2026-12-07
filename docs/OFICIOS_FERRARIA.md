@@ -951,7 +951,11 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
   - Roteiro de teste: `/give @s oldstories:iron_ingot` e `oldstories:steel_ingot` lado a lado no inventário, na mão e
     no chão; fundir 2 `raw_iron` e despejar: sai o lingote de ferro do mod; ele no ninho, na bigorna e na tenaz (3D
     deitado); liga do aço com 3 lingotes do mod + 1 carvão; o lingote do jogo agora é recusado pela bigorna e pelo ninho.
-  - Faltam: espada curta de aço, lingoteira com o aço, peça em obra sem as variantes de trinca.
+  - **Espada curta de aço** ("Gládio revenido", `fichas/item_steel_short_sword.md`) aprovada e instalada: a forma do
+    Gládio, lâmina de aço frio com fio polido e, no lugar da carepa, uma faixa de revenido (azul junto da guarda,
+    bronze, palha) com a marca do ferreiro em talho escuro. Teste: `/give` dela e da `short_sword`, slot lado a lado,
+    1ª e 3ª pessoa, chão, moldura.
+  - Faltam: lingoteira com o aço, peça em obra sem as variantes de trinca.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 

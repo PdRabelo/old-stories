@@ -213,3 +213,7 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   volume de verdade (lingote de 2 px, não 1,5). O cartão do 3D não mostra o `icon_in` nem a peça deitada: julgue numa
   cena própria (apoio + o 3D deitado; chão com o ícone ao lado do vanilla). Revenido em faixas no topo inteiro leu
   como pincel; só nas rampas de uma ponta e misturado ao tom da face, lê como aço.
+- **Cor de assinatura em faixa pequena (`steel_short_sword`, revenido na base):** quatro cores (palha, bronze, púrpura,
+  azul) em 6 a 9 texels de ícone viraram confete; três bastam. A faixa segue a borda irregular que já existia (a da
+  carepa) em vez de uma reta. Variante de arma por material: troque só a região que carrega a identidade, reaproveite
+  forma e cabo do original (`short_sword` exporta `icon_pixels`, `blade_rgb`, `layer`, `hilt_boxes`).

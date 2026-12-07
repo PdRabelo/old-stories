@@ -5,8 +5,9 @@ Uma cavidade só, em trapézio (duas paredes em degraus), com o bico de despejo 
 Estados: `metal` (iron, steel, veiled) e `cast` (empty, molten, orange, red, cold). `empty` só existe no ferro.
 `molten` é plano e enche a cavidade; do `orange` em diante o lingote encolhe (fresta em volta) e ganha um degrau.
 
-O aço (O8-2) só troca a rampa do lingote frio; quente e fundido ele é igual ao ferro. O velado saiu da forja (O8)
-e a arte fica guardada para o tier do Véu.
+Frio (O8-6), o lingote é o mesmo dos itens: o ferro de molde (cinza fosco, carepa de través, quina gasta) e a barra
+de revenido (cinza-azulado, fio polido na frente, revenido numa ponta só nas rampas). Quente e fundido o aço é igual
+ao ferro, só a pele do vermelho se fecha menos. O velado saiu da forja (O8) e a arte fica guardada para o tier do Véu.
 
 Cavidade (para o código da O5): centro em (0, 0) (px da autoria, frente = -Z), x -3.5..3.5, z -2.5..2.5 no fundo (y = 6),
 borda em y = 8. INCOMPLETO DE PROPÓSITO: despejo, esfriamento, fumaça, som e uso são da O4/O5.
@@ -49,9 +50,16 @@ META = dict(name="Lingoteira", name_en="Ingot mold", kind="shape", faces=["floor
 # do escuro ao claro: ferro fundido, mais fosco e escuro que o aro do braseiro
 CAST_IRON = [(20, 20, 25), (31, 32, 39), (45, 46, 55), (63, 64, 74), (88, 89, 100)]
 LIP = [(34, 35, 42), (52, 53, 63), (74, 75, 87), (102, 103, 116), (136, 137, 150)]      # a borda, polida de uso
-INGOT = np.array([(52, 52, 60), (78, 79, 88), (108, 110, 118), (142, 144, 152), (190, 192, 196)], float)
-# aço (O8-2): mais claro e frio que o ferro, azulado de têmpera
-INGOT_STEEL = np.array([(48, 58, 72), (74, 88, 106), (106, 122, 142), (146, 162, 180), (196, 208, 220)], float)
+# O8-6: o lingote frio é o mesmo dos itens (pixel/items/iron_ingot.py e steel_ingot.py), para quem tira da lingoteira
+# reconhecer o que tem na mão. Ferro de molde: cinza neutro fosco, carepa em mancha de través, quina gasta.
+INGOT = np.array([(74, 74, 78), (100, 100, 100), (116, 116, 114), (156, 155, 152), (176, 175, 171)], float)
+INGOT_WORN = np.array((192, 190, 184), float)
+SCALE = np.array((66, 68, 78), float)
+SCALE_HALF = np.array((110, 110, 116), float)
+# Barra de revenido: cinza-azulado frio, fio polido na quina da frente e o revenido numa ponta, só nas rampas
+INGOT_STEEL = np.array([(58, 70, 88), (80, 96, 114), (98, 116, 134), (126, 144, 162), (146, 164, 180)], float)
+POLISH = np.array((232, 240, 246), float)
+TEMPER = np.array([(214, 182, 106), (176, 120, 72), (124, 80, 122), (72, 104, 170)], float)   # palha -> azul (púrpura fora)
 INGOT_VEILED = np.array([(24, 26, 36), (38, 42, 56), (56, 62, 78), (80, 88, 106), (128, 140, 160)], float)
 CHALK = np.array([(52, 50, 52), (76, 73, 72), (106, 102, 98), (142, 137, 128)], float)
 VEIL = np.array([(16, 92, 110), (30, 156, 172), (82, 214, 222), (196, 252, 250)], float)
@@ -85,6 +93,41 @@ def _molten(veiled, phase):
     return fn
 
 
+def _cold_iron(x, y, z, edge, up, grain):
+    """Ferro de molde frio: topo um tom acima do degrau, grão do molde raro, a mancha alongada de carepa de través no
+    topo (borda meia, miolo escuro), uma lasca de carepa na rampa da frente e a quina de perto gasta, não polida."""
+    raised = up & (y > 7.75)
+    level = np.where(raised, 4, np.where(up, 3, 1))
+    level = np.where(raised & (grain > 0.88), 3, level)
+    rgb = _pick(INGOT, level)
+    rgb = np.where((raised & (z < -0.5) & (x > -1.6) & (x < 1.6))[..., None], INGOT_WORN, rgb)   # só a fileira da frente
+    u, v = (x + 0.2) * 0.87 + (z - 0.1) * 0.5, -(x + 0.2) * 0.5 + (z - 0.1) * 0.87   # eixo da mancha, 30° de través
+    d = np.hypot(u / 1.3, v / 0.5)
+    rgb = np.where((raised & (d < 1.4))[..., None], SCALE_HALF, rgb)
+    rgb = np.where((raised & (d < 1.0))[..., None], SCALE, rgb)
+    chip = ~up & (z < -1.9) & (x > 1.0) & (x < 2.6)
+    return np.where(chip[..., None], SCALE * 0.6 + rgb * 0.4, rgb)
+
+
+def _cold_steel(x, y, z, edge, up):
+    """Barra de revenido fria: fio polido na quina longa de perto do topo; do x = 1,2 em diante uma mancha de calor
+    (palha, bronze, azul), contínua e de borda irregular, forte no fio e nas laterais e fraca no degrau de cima. Nunca
+    faixas chapadas: em quatro listras de ponta a ponta o revenido lia como arco-íris (bandeira, no 1º olho)."""
+    raised = up & (y > 7.75)
+    level = np.where(raised, 4, np.where(up, 3, 1))
+    rgb = _pick(INGOT_STEEL, level)
+    front = (raised & (z < -0.5)) | (up & ~raised & (edge < 1) & (z < 0))      # a quina longa de perto, não a ponta
+    rgb = np.where((front & raised & (x > -1.6) & (x < 1.2))[..., None], POLISH, rgb)
+    jitter = _hash(np.floor(x * 2), np.floor(z * 2) + 3 * np.floor(y * 2), 23) - 0.5
+    t = (x - 1.2) / 1.8 + 0.30 * jitter + 0.12 * np.sin(z * 2.1 + 0.6)
+    col = np.where((t < 0.5)[..., None],
+                   TEMPER[0] + (TEMPER[1] - TEMPER[0]) * np.clip(t / 0.5, 0, 1)[..., None],
+                   TEMPER[1] + (TEMPER[3] - TEMPER[1]) * np.clip((t - 0.5) / 0.5, 0, 1)[..., None])
+    k = np.where(front | ~up, 0.6, np.where(raised, 0.0, 0.38))
+    k = np.where(t > 0, k, 0.0)[..., None]
+    return rgb * (1 - k) + col * k
+
+
 def _ingot(cast, metal, phase):
     veiled = metal == "veiled"
 
@@ -100,16 +143,19 @@ def _ingot(cast, metal, phase):
             rim = 0.10 if cast == "red" else -0.12          # no vermelho a quina é o que guarda calor aparente
             worn = (edge < 1) & ((cast == "orange") | (grain > 0.42))      # quina falhada: não vira um aro
             t = base + (0.0 if up else -0.10) + rim * worn + 0.08 * (grain - 0.5)
-            if cast == "red":
-                t = t - 0.15 * ((blot > 0.68) & (edge >= 1))      # a pele escura se fechando
+            if cast == "red":                                     # a pele escura se fechando (no aço, menos)
+                t = t - 0.15 * ((blot > (0.84 if metal == "steel" else 0.68)) & (edge >= 1))
             rgb = _heat(t + 0.055 * np.sin(2 * np.pi * (phase + blot)))
+        elif metal == "iron":
+            rgb = _cold_iron(x, y, z, edge, up, grain)
+        elif metal == "steel":
+            rgb = _cold_steel(x, y, z, edge, up)
         else:
-            ramp = {"veiled": INGOT_VEILED, "steel": INGOT_STEEL}.get(metal, INGOT)
             level = np.full((h, w), 2 if up else 1, int)
             level = np.where(blot > 0.74, level - 1, level)       # carepa
             level = np.where(up & (edge < 1) & (z < 0), 3, level)
             level = np.where(up & (np.abs(x + z * 1.2 + 1.0) < 0.55) & (blot <= 0.74), level + 1, level)
-            rgb = _pick(ramp, level)
+            rgb = _pick(INGOT_VEILED, level)
         if veiled and cast != "orange" and up:
             d = _vein(x, z)
             core, halo = (VEIL[1], VEIL[0]) if cast == "red" else (VEIL[3], VEIL[1])

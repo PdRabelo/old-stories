@@ -955,7 +955,13 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     Gládio, lâmina de aço frio com fio polido e, no lugar da carepa, uma faixa de revenido (azul junto da guarda,
     bronze, palha) com a marca do ferreiro em talho escuro. Teste: `/give` dela e da `short_sword`, slot lado a lado,
     1ª e 3ª pessoa, chão, moldura.
-  - Faltam: lingoteira com o aço, peça em obra sem as variantes de trinca.
+  - **Lingoteira fria** (`fichas/item_ingot_mold.md`, seção O8-6) aprovada e instalada: o lingote `cold` é o dos
+    itens. Ferro: cinza fosco, mancha de carepa de través no topo, quina da frente gasta. Aço: cinza-azulado, fio polido
+    na quina da frente e o revenido como mancha de calor (palha, bronze, azul fraco, sem púrpura) só numa ponta; a 1ª
+    versão em quatro faixas chapadas lia como arco-íris e foi recusada. No `red` do aço a pele escura se fecha menos.
+    Teste: `/setblock ~ ~ ~ oldstories:ingot_mold[metal=iron,cast=cold]` e `metal=steel` lado a lado (e `cast=red`),
+    de perto e de cima; tirar o lingote e comparar com o item na mão.
+  - Falta: peça em obra sem as variantes de trinca.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 

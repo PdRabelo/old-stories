@@ -56,6 +56,21 @@ corrigido). São 9 combinações.
 - **Estado padrão** (na mão, no cartão, na mesa e na obra): `iron`, `orange`, para a ferraria posta na obra ler
   como em uso.
 
+## O8-6: o lingote frio de ferro e de aço (2026-12-07, aprovada e instalada; aguarda o jogo)
+O lingote que esfria no molde passa a ser o mesmo dos itens novos, para quem tira da lingoteira reconhecer o que tem
+na mão:
+- **`iron` / `cold`:** o ferro do mod (`oldstories:iron_ingot`, "Ferro de molde"): cinza neutro fosco, mais claro, uma
+  mancha alongada de carepa de través no topo, quinas de perto um tom acima (gasto, não polido). Hoje é um cinza
+  azulado com manchas pontilhadas.
+- **`steel` / `cold`:** o aço do mod (`steel_ingot`, "Barra de revenido"): cinza-azulado frio, fio polido na quina
+  longa de perto e o revenido (palha, bronze, azul) numa ponta, só nas rampas. Hoje é só o ferro em azul.
+- **Quente (`molten`, `orange`, `red`):** igual ao ferro nos dois (metal quente é cor de calor); no `red` do aço a pele
+  escura se fecha menos (o aço sai mais limpo).
+- O velado não muda (arte guardada para o tier do Véu).
+- **Como ficou:** o revenido do aço é uma mancha só, contínua e de borda irregular (palha onde o fio polido acaba,
+  bronze, azul fraco na ponta), forte no fio e nas laterais, fraca no degrau de cima, nunca no topo. A 1ª versão, em
+  quatro faixas chapadas com púrpura, lia como arco-íris ("bandeira") e foi recusada: púrpura fora.
+
 ## Cor e material
 - **Materiais:** tijolo refratário (o do braseiro), ferro fundido (`IRON` da oficina, mais fosco), metal quente
   (a rampa da brasa do braseiro), ferro frio e o `CRISTAL` do Véu (as do lote).

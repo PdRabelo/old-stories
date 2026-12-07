@@ -394,3 +394,27 @@ a prévia antes do Java.
   pulo; preso 1 s troca de lado, preso de novo fecha com o pulo `hop_anim`); sombra solta nascendo no `shade_spawn`.
   Nota: o passo lateral de hoje tocava a animação trocada (no vanilla, `strafe` com lado positivo anda para a
   esquerda e o duelista tocava `strafe_r`); com a marcha pela velocidade isso some.
+
+### R2, parecer da folha de revisão (2026-12-07): 25 aprovadas, 17 a refazer
+Folha: artifact `Wm7Kojg8QhtYFXzfApKcFV` (`python -m forge revisao fallen_champion`, roteiro em
+`art/forge/fichas/fallen_champion.revisao.json`); parecer inteiro em `art/forge/fichas/fallen_champion.parecer.json`.
+Aprovadas: strafe_l/r, idle, guard_broken, delayed_cut, hurt, wake, perch, pillar_leap, pillar_hop, phase1,
+phase_break2, phase2, phase_break3, phase3, tired_idle, iai, kneel, defeated, shade perch/idle/walk; e com condição
+combo_thrust, combo_sweep e riposte ("contanto que o golpe ganhe efeitos de intensidade": vai para a R5, `/forge-skill`).
+O usuário não reclamou do escorregão que a régua da folha mede nos combos (12-19 px); a régua fica como aviso.
+
+A refazer, agrupado por causa comum:
+1. **Locomoção caricata:** `walk` (marchando, joelho alto demais), `run` ("looney tunes": inclinar o tronco à frente),
+   `walk_back` (quase bom; ver 2).
+2. **Joelho dobrando para trás** ("perna de cachorro"): `walk_back`, `wind_fan` (no salto), `pillar_ricochet` (às
+   vezes). Causa provável no IK das pernas (`leg_ik`/`plant` escolhendo a solução invertida); corrigir no motor,
+   com aviso no QA, não pose por pose.
+3. **Pouco corpo inteiro:** `backstep`, `wind_fan`.
+4. **Guarda de punhal:** `guard` não lê como guarda de espada (segura como punhal); refazer a empunhadura e a pose.
+5. **Sombra sem vida** (pouco movimento dela): `combo_thrust_echo`, `fissure`, `combo_sweep_echo`, `wind_fan_echo`,
+   `cross_cut`, `the_void` (e mais intensidade no momento da separação), `shade:emerge`, `shade:shade_cleave`. A
+   sombra precisa de atuação própria: antecipação e golpe dela defasados dos dele, garras, capa, plumas e chifres
+   com acompanhamento, cabeça que olha.
+6. **`possession`:** a sombra saindo fica tosca e desigual, mudando de tamanho; trocar a escala por movimento de
+   verdade (escorrer e erguer).
+7. **`shade:memory_bite`:** não parece mordida (mandíbula, bote da cabeça, fechar com estalo).

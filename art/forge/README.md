@@ -11,12 +11,33 @@ python -m forge build <mob> --gif       # + um GIF por animação
 python -m forge build <mob> --install   # copia geo/anim/png(+glowmask, _stone) e o JSON do mob para src/main/resources
 python -m forge build <mob> --anim claw # iterando numa animação: QA e prévias só dela (qa_anim_claw.txt)
 python -m forge build <mob> --no-previews  # só arquivos e QA, sem PNG/GIF
+python -m forge revisao <mob>           # folha de revisão das animações (HTML + GIFs), ver abaixo
 python -m forge ref <geo> <anim> <png>  # renderiza um modelo já existente (ex.: a referência do Blockbench)
 ```
 Velocidade: `baked()`/`export()` ficam em cache por animação; o z-fight fica em cache em `out/_cache/` (refeito só quando a
 geometria ou as poses mudam); o chão das prévias é desenhado uma vez por câmera. Ao iterar, use `--anim` ou `--no-previews` e deixe o
 build completo (com `--gif`) para a conferência final.
 Revisão lado a lado: `art/forge/out/review.html` (pasta `out/` não vai para o git; é regenerável).
+
+### Folha de revisão das animações (`revisao`, 2026-12-07)
+Todo mob passa por ela antes da instalação: `python -m forge revisao <mob>` (depois do `build`) grava
+`out/<mob>/revisao/` com `index.html`, um GIF por animação em duas vistas (perfil e 3/4) e `arquivos.json` (a lista
+`[{"as", "path"}]` para publicar a página como artifact). Em cada GIF o chão anda pela raiz do golpe
+(`model.root_motion`) ou pela passada da marcha (`gaits`), a camada de fase toca por cima, e o cartão traz quanto o pé
+apoiado escorrega (régua da revisão: ponto fixo da sola enquanto está a até 0,3 px do chão; vermelho acima de 4 px).
+O usuário marca aprovar/refazer com nota e copia o parecer.
+- **Só o que mudou:** um cache por hash (animação + camada + raiz + passada + geo + textura) refaz só os GIFs que
+  mudaram; `--todas` força tudo; `--anim a,b` (ou `rotulo:nome` de companheiro) restringe.
+- **Parecer:** `--parecer <arquivo com o texto colado>` grava `fichas/<mob>.parecer.json` com o hash de cada animação
+  naquele momento (grave **antes** de mexer nas animações). A página seguinte mostra o veredito anterior, marca
+  "refeita" o que mudou e já traz aprovada a que foi aprovada e não mudou.
+- **Roteiro opcional** `fichas/<mob>.revisao.json` (sem ele: marchas, golpes do JSON, transições de fase e o resto):
+  `titulo`, `intro`, `grupos` (`[{id, titulo, texto, anims}]`), `notas` (`{anim: texto}`), `camada`
+  (`{"*": anim de fase padrão, "<anim>": outra ou null}`) e `companheiros`
+  (`[{id, rotulo, titulo, texto, anims, notas}]`, mobs que nascem do principal, como a sombra do campeão).
+  Exemplo: `fichas/fallen_champion.revisao.json`.
+- O build grava `out/<mob>/forja_info.json` (`k` e os ossos de pé) para a régua; sem ele vale k=2 e os ossos com
+  foot/paw/tarsus/hoof no nome.
 
 ## Arquivos
 - `render.py`: lê os arquivos **exportados** e desenha como o jogo (rasterizador numpy, luz de entidade do Minecraft, chão quadriculado). Validado contra as capturas do Blockbench do lobo de referência.

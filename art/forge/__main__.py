@@ -7,6 +7,8 @@
                               the files are still all written (and installed with --install)
   build <mob> --no-previews   skips the PNG/GIF previews (QA and files only)
   check [<mob> ...]      validates the installed mob JSON against the Java codecs + boss rules (all mobs if none)
+  revisao <mob> [--todas] [--anim a,b] [--parecer <arquivo>]
+                         folha de revisão das animações (HTML + GIFs) em art/forge/out/<mob>/revisao/ (ver revisao.py)
   ref <geo> <anim> <png> renders previews of an existing GeckoLib model (e.g. the Blockbench reference)
 """
 import importlib.util
@@ -362,6 +364,8 @@ def main(argv):
             model.notes.append(f"z-fighting: {first} pares coplanares persistentes separados por inflate (automático "
                                f"do build); sobraram {left}")
         files = model.build(out)
+        from .core import feet_of
+        (out / "forja_info.json").write_text(json.dumps({"k": model.k, "feet": feet_of(model)}), encoding="utf-8")
         geo, tex, anims = R.Geo(files["geo"]), Image.open(files["tex"]), R.Animations(files["anim"])
         for line in qa(model, geo, anims, out, tex, only_anim):
             print(line)
@@ -374,6 +378,9 @@ def main(argv):
                          f"(veja a linha zfight do qa.txt e afaste as peças no script)")
             install(model, files)
         print("out:", out)
+    elif cmd == "revisao":
+        from . import revisao
+        revisao.main(argv[1:])
     elif cmd == "check":
         from . import mobcheck
         sys.exit(mobcheck.main(argv[1:]))

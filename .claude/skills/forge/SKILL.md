@@ -5,8 +5,8 @@ description: Cria um mob (monstro) completo do Old Stories pela forja de código
 
 # /forge — criar um mob do começo ao fim
 
-Você vai conduzir a criação de um mob em cinco fases, com **duas paradas** para o usuário aprovar
-(a ficha e a forma). O resto você verifica sozinho pelas prévias e pelo `qa.txt`.
+Você vai conduzir a criação de um mob em cinco fases, com **três paradas** para o usuário aprovar
+(a ficha, a forma e a folha de revisão das animações). O resto você verifica sozinho pelas prévias e pelo `qa.txt`.
 
 Arquivos de apoio nesta pasta (leia quando a fase pedir):
 - `entrevista.md` — banco de perguntas e como conduzir a conversa.
@@ -85,7 +85,7 @@ quer isso agora, ou se troca por uma combinação das habilidades e ataques que 
 4. Mande ao usuário o contato, o close e a comparação, e **pare até ele aprovar a forma**. Não
    anime antes: animação em cima de geometria errada é trabalho jogado fora.
 
-## Fase 4 — Animação, marchas e comportamento (sem parada)
+## Fase 4 — Animação, marchas e comportamento (PARADA 3: folha de revisão)
 
 1. Escreva as animações da ficha. Ataques de corpo inteiro: antecipação → ação → continuação →
    acomodação; peso numa perna, pé plantado, quadril que prepara, braço livre de contrapeso, cabeça
@@ -97,12 +97,26 @@ quer isso agora, ou se troca por uma combinação das habilidades e ataques que 
    precisa de uma marcha de corrida; o `qa.txt` avisa quando falta.
 4. Comportamento no mesmo script (o build emite o mob JSON): atributos coerentes com o papel e o
    nível, ataques, habilidades, drops, sons e partículas.
-5. Build com `--gif`, confira os `03_anim_*.png` (pé deslizando, membro atravessando o corpo, cabeça
-   enfiando no chão) e os avisos de marcha. Corrija sozinho.
+5. Build e confira os `03_anim_*.png` (pé deslizando, membro atravessando o corpo, cabeça
+   enfiando no chão) e os avisos de marcha. Corrija sozinho o que enxergar.
+6. **Folha de revisão (sempre, todo mob):** `python -m forge revisao <id>` (README, "Folha de revisão das
+   animações"). Escreva antes o roteiro `art/forge/fichas/<id>.revisao.json` com grupos na ordem da luta, uma nota
+   curta do que acontece em cada animação, a camada de fase (boss) e os companheiros (mob que nasce deste). Leia a
+   régua de escorregão no terminal e corrija o vermelho que for defeito seu antes de mostrar.
+   Publique a página como artifact com `publish_files` usando a lista de `out/<id>/revisao/arquivos.json`
+   (título "<Nome>, animações", ícone `film`) e anote o endereço na ficha (linha "Revisão:"); nas rodadas
+   seguintes republique no **mesmo** artifact (slug e versão), nunca um novo. Mande o link e **pare até o parecer**.
+7. **Parecer:** o usuário cola o texto do botão "Copiar parecer". Antes de mexer em qualquer animação, salve o texto
+   num arquivo e rode `python -m forge revisao <id> --parecer <arquivo>` (grava `fichas/<id>.parecer.json` com o
+   hash de cada animação). Resuma a lista de refazer em grupos de causa comum (ex.: "sombra sem vida" em várias) e
+   registre na ficha ou no doc do mob. Refaça, rode `revisao` de novo (só os GIFs que mudaram são refeitos;
+   aprovada e sem mudança já vem marcada) e republique. Repita até tudo aprovado; aprovação condicional ("aprovada,
+   contanto que...") vira tarefa anotada para a etapa que a cumpre (efeitos, som), não bloqueia a instalação.
 
 ## Fase 5 — Instalação, bestiário e relatório
 
-1. `python -m forge build <id> --install` (id novo; nunca sobrescreva outro mob sem o usuário pedir).
+1. Só com a folha de revisão aprovada: `python -m forge build <id> --install` (id novo; nunca sobrescreva outro mob
+   sem o usuário pedir).
 2. Lang (`en_us.json` e `pt_br.json`) se o mob precisar de texto além do `name`.
 3. Spawn: zonas de spawn moram no save do mundo (`<mundo>/oldstories/spawn_zones/<id>.json`, ver
    `zone/SpawnZone.java`). Escreva na ficha a entrada sugerida e **pergunte** antes de gravar em
@@ -110,6 +124,6 @@ quer isso agora, ou se troca por uma combinação das habilidades e ataques que 
 4. Acrescente a entrada em `docs/BESTIARIO.md` (modelo em `bestiario_modelo.md`). Lore só se o
    conceito tiver; mob que é "só um monstro" fica com a entrada curta.
 5. Acrescente em `licoes.md` o que deu errado e como resolveu (só o que serve a outros mobs).
-6. Relatório final ao usuário: prévias e GIFs, o que ficou abaixo da ficha, e o roteiro de teste no
+6. Relatório final ao usuário: o link da folha de revisão aprovada, o que ficou abaixo da ficha, e o roteiro de teste no
    jogo: `/reload`, `/oldstories spawn oldstories:<id>`, o que conferir (pé no chão passeando e
    perseguindo, troca de marcha, dano no quadro do golpe, brilho, hitbox).

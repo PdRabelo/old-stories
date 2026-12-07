@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campina: rascunho do mapa (v2)</title>
+<meta name="claude:search" content="Old Stories Campina rascunho mapa v2 pontos numerados política Reino Porto Cidade da Chama cratera Fragmento maravilhas">
+<style>
+  :root{--bg:#f4efe3;--ink:#2b2620;--mute:#6b6255;--line:#d8cdb6;--card:#fbf8f1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,"Times New Roman",serif}
+  header{padding:20px 24px 8px}
+  h1{margin:0 0 4px;font-size:26px}
+  h2{font-size:20px;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  h3{font-size:16px;margin:18px 0 6px}
+  .sub{color:var(--mute);margin:0}
+  main{padding:0 24px 40px;max-width:1500px}
+  .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+  .mapbox{position:sticky;top:10px}
+  svg{width:100%;height:auto;display:block;background:#bcd3dc;border:1px solid var(--line);border-radius:6px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 0}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:1.5px solid #2b2620}
+  .sw{width:16px;height:12px;display:inline-block;border:1px dashed #555}
+  table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+  th,td{text-align:left;vertical-align:top;padding:5px 7px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+  td.n{font-weight:bold;width:34px;text-align:center}
+  tr.hl td{background:#f6e3a8}
+  .t{font-size:11px;font-weight:bold;padding:1px 5px;border-radius:3px;color:#fff;white-space:nowrap}
+  .tG{background:#8e2b22}.tQ{background:#b8860b}.tE{background:#3d7a45}.tC{background:#4a4a4a}.tM{background:#6c3f99}
+  p,li{max-width:75ch}
+  .pt{cursor:pointer}
+  .pt:hover circle{stroke-width:7}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr}.mapbox{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Campina: rascunho do mapa (v2)</h1>
+  <p class="sub">Proposta de 2026-12-07 para iterar. Nomes provisórios. Coordenadas em blocos, 2560 × 2048, norte para cima. Toque num número para ver o ponto na lista.</p>
+</header>
+<main>
+<div class="wrap">
+  <div class="mapbox">
+    <svg id="map" viewBox="0 0 2560 2048" role="img" aria-label="Mapa rudimentar da Campina com pontos numerados"></svg>
+    <div class="legend">
+      <span><i class="dot" style="background:#8e2b22"></i>Lugar grande</span>
+      <span><i class="dot" style="background:#e8b923"></i>Side quest</span>
+      <span><i class="dot" style="background:#5fa56a"></i>Exploração</span>
+      <span><i class="dot" style="background:#777"></i>Covil</span>
+      <span><i class="dot" style="background:#9b6bd0"></i>Maravilha candidata</span>
+      <span>━ escarpa (os riscos apontam para baixo)</span>
+      <span>┅ estrada</span>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:#efe1b4"></i>Coroa</span>
+      <span><i class="sw" style="background:#cfe3c0"></i>Casa do Solar</span>
+      <span><i class="sw" style="background:#cfe0e6"></i>Porto (cidade franca)</span>
+      <span><i class="sw" style="background:#ecc9a3"></i>Casa da Ponte</span>
+      <span><i class="sw" style="background:#cfc6d6"></i>Marca vazia</span>
+    </div>
+  </div>
+  <div>
+    <h2 style="margin-top:0">O que ficou e o que mudou</h2>
+    <ul>
+      <li><b>Ficou:</b> o impacto (um pedaço da capital imperial caiu no leste, e o terreno sobe em degraus de planalto até a borda da cratera), o vau, o Solar, os Socalcos, a Abadia, a Encruzilhada, a Torre afogada e os marcadores.</li>
+      <li><b>Duas cidades grandes na planície, do mesmo reino:</b> o <b>Porto</b> na foz (a ligação com o Arquipélago) e a <b>Cidade da Chama</b>, a capital, no meio. O vau fica entre as duas.</li>
+      <li><b>O Dente saiu.</b> No lugar entra <b>o Fragmento</b>: um pedaço de cidade caído de lado e meio enterrado, e não uma torre espetada.</li>
+      <li><b>As maravilhas difíceis viraram candidatas,</b> cada uma com o jeito de fazer (fim da página).</li>
+      <li><b>Saíram:</b> o Gigante caído, o rio que muda de cor e a ilha à deriva (esta continua no céu, como no ATO_1).</li>
+    </ul>
+    <h2>O relevo em degraus</h2>
+    <table>
+      <tr><th>Faixa</th><th>Altura</th><th>Níveis</th><th>Domínio</th></tr>
+      <tr><td><b>Planície</b>, do mar até x ~1150</td><td>y 62-75</td><td>1-5</td><td>Coroa, Porto e Casa do Solar</td></tr>
+      <tr><td>1ª escarpa</td><td>+40</td><td></td><td></td></tr>
+      <tr><td><b>Planalto</b></td><td>y 110-125</td><td>5-10</td><td>Casa da Ponte</td></tr>
+      <tr><td>2ª escarpa</td><td>+40</td><td></td><td></td></tr>
+      <tr><td><b>Terras altas</b></td><td>y 150-165</td><td>10-15</td><td>Marca vazia</td></tr>
+      <tr><td><b>Borda da cratera</b></td><td>y ~180</td><td></td><td></td></tr>
+      <tr><td><b>Cratera</b></td><td>y ~120</td><td>13-15</td><td>Marca vazia</td></tr>
+    </table>
+    <p>Fora dos degraus fica a <b>Mesa da Abadia</b>, um platô isolado na planície norte com a Abadia no topo e os Socalcos na face sul.</p>
+    <h2>O Fragmento (no lugar do Dente)</h2>
+    <p>É um <b>pedaço de cidade</b> de ~300 × 200 blocos que caiu de lado, inclinado uns 30°. Uma beira entrou no chão e abriu a cratera; a outra ficou 80-100 blocos acima do fundo. Por cima há ruas que viraram rampas, casas de lado, uma muralha que agora é parede e uma cúpula rachada.</p>
+    <p>O castelo da casa extinta foi construído no fundo, à sombra dele, usando-o como muralha. A cripta imperial veio junto com o pedaço que caiu, e por isso o Véu é fino ali. A forma é provisória: na hora da obra eu trago 2-3 croquis.</p>
+  </div>
+</div>
+
+<h2>Pontos</h2>
+<div id="lists"></div>
+
+<h2>Política: o continente</h2>
+<div class="wrap">
+  <div><svg id="cont" viewBox="0 0 1000 640" role="img" aria-label="Mapa rudimentar do continente com as nações" style="background:#bcd3dc"></svg></div>
+  <div>
+    <p>O Império cobria tudo. Os países de hoje são as províncias que sobraram, cada uma com um jeito de governar.</p>
+    <table id="nations"><tr><th>Nação</th><th>Quem manda</th><th>Com o Reino</th><th>Onde o Reino termina</th></tr></table>
+  </div>
+</div>
+
+<h2>Política: o Reino por dentro</h2>
+<p>Há quatro forças, e cada uma tem um pedaço do mapa (as cores do mapa da Campina).</p>
+<ol>
+  <li><b>A Coroa</b> fica com a Cidade da Chama e o miolo da planície. O rei reina, mas quem coroa é a Igreja e quem empresta o dinheiro é o Porto. Ele precisa dos dois e não confia em nenhum.</li>
+  <li><b>A Igreja da Chama</b> tem a catedral, a Abadia e os postos da Inquisição. A capital leva o nome dela, e a Santa mora na catedral: é o poder de verdade na cidade.</li>
+  <li><b>O Porto</b> é uma cidade franca, governada pela Liga mercante, e metade do povo vem do Arquipélago. Paga tributo à Coroa e não deve nada à Igreja. O contrabando de cristais que desce o rio termina ali.</li>
+  <li><b>As casas nobres:</b>
+    <ul>
+      <li>A <b>Casa do Solar</b> tem a planície norte até a Mesa (a Abadia não é dela).</li>
+      <li>A <b>Casa da Ponte</b> tem o planalto e cobra o pedágio na única subida oficial.</li>
+      <li>A <b>casa extinta</b>, a do castelo, guardava a fronteira leste. As terras dela viraram a <b>Marca vazia</b>.</li>
+    </ul>
+  </li>
+</ol>
+<p><b>A pergunta política do ato:</b> quem fica com a Marca? O Solar e a Ponte disputam as terras, a Igreja quer a cratera selada, e o Porto financia quem abrir a estrada leste.</p>
+
+<h2>As maravilhas: dá para fazer?</h2>
+<p>Todas dão. Nenhuma precisa de bloco se mexendo: é tudo parado, o mais barato que existe no Minecraft. O risco é estético, então cada uma passa pelo olho antes de ir ao mundo.</p>
+<table>
+  <tr><th>#</th><th>Maravilha</th><th>Como se faz</th><th>Dificuldade</th><th>Risco</th></tr>
+  <tr><td class="n">35</td><td><b>Campo que nunca morre</b></td><td>Um bloco novo: trigo dourado no último estágio, que não cresce nem quebra. O chão em volta fica morto, com pólen dourado no ar.</td><td>Fácil</td><td>Nenhum</td></tr>
+  <tr><td class="n">34</td><td><b>Cachoeira parada</b></td><td>Um bloco novo de "água parada": textura de água, translúcido, sem fluxo, com um brilho que corre devagar. A obra é uma coluna dele com a espuma congelada embaixo.</td><td>Fácil</td><td>Baixo</td></tr>
+  <tr><td class="n">33</td><td><b>Onda parada</b></td><td>O mesmo bloco, esculpido pelo /lote como uma onda de 40-60 blocos. Na crista, a espuma usa <i>block displays</i> girados para quebrar o degrau do voxel.</td><td>Média</td><td>Virar uma escada azul se for feita no grosso</td></tr>
+  <tr><td class="n">32</td><td><b>Raio parado</b></td><td>De blocos, o raio vira zigue-zague de Lego, então não. O certo é um renderizador no cliente que desenha um raio fixo (a forja de efeitos já desenha raios), preso num bloco marcador, com luz invisível ao longo dele.</td><td>Média (Java)</td><td>Ser visto de longe</td></tr>
+  <tr><td class="n">50</td><td><b>Pairantes</b></td><td>As rochas grandes são esculpidas, com contorno de pedra e não de cubo, e dá para pisar nelas (como as ilhas do céu do W7). O entulho pequeno são <i>block displays</i> em ângulos variados, sem colisão, com um balanço lento se quisermos.</td><td>Média</td><td>"Monte de bloco voando": a rotação do entulho resolve</td></tr>
+</table>
+<p><i>Block display</i> é uma entidade do próprio Minecraft (desde a 1.19.4; usamos a 1.21.1) que mostra um bloco com qualquer rotação e escala, sem colisão. É o recurso para tudo o que precisa sair da grade.</p>
+</main>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const txt=(p,x,y,s,a)=>{const e=el('text',Object.assign({x,y,'font-family':'Georgia,serif'},a||{}),p);e.textContent=s;return e};
+
+// [n, tipo, nome, x, y, gancho, zona]
+const P=[
+[1,'G','Vila do vau',520,1120,'O início. Vila agrícola no último trecho raso do rio: moinho d\'água, pasto, curtume, balsa, a curandeira e um posto da Guilda. Fica entre as duas cidades.','g'],
+[2,'G','Porto',220,1215,'A cidade da foz, a segunda do Reino. Cais, estaleiro, bairro do Arquipélago, casa da Liga, mercado de peixe. Ali sai o navio para o Arquipélago (Ato 2). Por baixo, o contrabando.','g'],
+[3,'G','Cidade da Chama',880,990,'A capital, no meio da planície e dos dois lados do rio. A catedral fica numa ilha do rio. Castelo do rei, a Santa, Inquisição, salão da Guilda, Colegiado, casas nobres, a estátua do campeão.','g'],
+[4,'G','Solar da Casa do Solar',700,640,'Sede da casa do norte, num morro baixo que olha a capital: intriga, casamento arranjado, criados com segredos.','g'],
+[5,'G','Abadia',960,360,'No topo da Mesa. Monges, peregrinos, a biblioteca e o copista. Só se sobe pela escadaria dos peregrinos.','g'],
+[6,'G','Socalcos',980,590,'A face sul da Mesa em terraços, com moinhos de vento. Lavradores da Casa do Solar; a festa da colheita.','g'],
+[7,'G','Encruzilhada',640,1480,'Estalagem onde a estrada do Porto cruza a do sul (Deserto). A cartógrafa.','g'],
+[8,'G','Bosque do Círculo',360,260,'A primeira árvore colossal, na fronteira fechada das Florestas, e a nascente do afluente. A classe Druida.','g'],
+[9,'G','Torre afogada',1000,1350,'Um pedaço menor da capital caiu aqui; a cratera virou lago e uma torre imperial inclinada sai da água. Mergulhar dá as primeiras inscrições.','g'],
+[10,'G','Ponte do pedágio e Pouso',1160,900,'Torre da Casa da Ponte no alto da cachoeira onde o rio desce a 1ª escarpa. Única subida oficial: por isso cobra.','g'],
+[11,'G','Vila mineira',1180,1480,'No pé da 1ª escarpa, ao sul. Ferreiro e mineiro. A mina entra na escarpa e foi fundo demais, para baixo do planalto.','g'],
+[12,'G','Vila do moinho parado',1400,850,'No planalto, sobre o rio. Covil maior dos saqueadores, com o Capitão. O moinho parou.','g'],
+[13,'G','Aldeia vazia',1450,600,'No planalto norte. Os diários contam a noite em que todos saíram.','g'],
+[14,'G','Granja queimada',1650,1000,'Nas terras altas. Queimaram a granja para a mancha não passar. Não adiantou.','g'],
+[15,'G','Desertores',1700,1150,'Abrigados sob a borda, de onde veem o castelo sem chegar perto.','g'],
+[16,'G','A cratera: o Fragmento e o castelo',2150,800,'O fechamento do ato. Desce-se da borda pela estrada antiga.','g'],
+[17,'Q','Farol',135,520,'A faroleira vê luzes no mar: contrabandistas do Porto usam o farol.','p'],
+[18,'E','Os Dedos',60,640,'Rochedos no mar e um arco de pedra; mirante.','p'],
+[19,'C','Gruta da maré',225,1420,'Só abre na maré baixa; esconderijo dos contrabandistas.','p'],
+[20,'Q','Sítio do pastor',360,930,'As ovelhas somem. Uma volta, e "não tem cheiro".','p'],
+[21,'Q','Cabana da apicultora',400,1330,'Vespões atacam as colmeias de uma viúva.','p'],
+[22,'Q','Sítio do lavrador',680,1230,'As crianças juram que o espantalho se mexe. Ele se mexe mesmo.','p'],
+[23,'Q','Torre caída',520,620,'Uma criança foi tocar a porta de uma ruína e não voltou.','p'],
+[24,'Q','Cabana do lenhador',260,400,'Na beira das árvores colossais, uma árvore que sangra seiva vermelha.','p'],
+[25,'E','Menires',520,180,'Círculo de pedras no alto da costa norte; mirante.','p'],
+[26,'Q','Lagoa dos sapos',430,1600,'A herbalista precisa de ovas do sapo-boi.','p'],
+[27,'Q','Agulha do eremita',800,1720,'No topo de uma agulha de pedra, um eremita que esqueceu o próprio nome: um tocado antigo.','p'],
+[28,'Q','Pomar velho',820,1250,'Um corvo levou o anel de noivado; o ninho fica num pilar de pedra ao lado.','p'],
+[29,'Q','Fogueira da Inquisição',720,880,'Uma mulher acusada de carregar a Mácula espera o julgamento na beira da estrada.','p'],
+[30,'E','Ponte de pedra imperial',1010,900,'Uma ponte do Império ainda de pé, com inscrições.','p'],
+[31,'E','Arco de pedra',760,500,'Arco natural ao pé da Mesa; mirante para a capital.','p'],
+[32,'M','Morro do Raio',1050,1750,'Um morro alto no sul com o raio parado no topo.','p'],
+[33,'M','A Onda parada',90,1200,'Uma onda congelada na boca do Porto, servindo de quebra-mar. A Igreja diz que a Santa a parou.','p'],
+[34,'M','Cachoeira parada',800,420,'O córrego da Mesa cai pela face oeste e ficou parado no ar. Sem som.','a'],
+[35,'M','Campo que nunca morre',1020,300,'No topo da Mesa, ao lado da Abadia: um trigal dourado que nunca morre, e nada cresce em volta.','a'],
+[36,'Q','Sítio das cabras',1180,420,'A pastora e o bode que fugiu pela trilha das cabras, a subida escondida da 1ª escarpa.','a'],
+[37,'E','Torre de vigia',1620,450,'Ruína da casa extinta na crista da 2ª escarpa.','a'],
+[38,'C','Pedreira dos saqueadores',1300,1300,'Cavada na face da 1ª escarpa; contratos da Guilda.','a'],
+[39,'Q','Sítio do cão',1420,1000,'A família fugiu; o cachorro ficou guardando a casa.','a'],
+[40,'Q','Acampamento de refugiados',1380,1180,'Gente que fugiu do leste. Abrigar quem pode estar doente?','a'],
+[41,'C','Mina velha',1500,300,'Abandonada pela Fortaleza quando o veio secou; besouros-bigorna.','a'],
+[42,'C','Covil dos lobos',1600,1350,'A alcateia corrompida e o alfa.','a'],
+[43,'E','A primeira mancha',1650,620,'Terra esquecida: chão liso e cinza, árvores que viraram silhueta, som abafado.','t'],
+[44,'Q','Capela selada',1800,480,'A Inquisição selou a capela e quer alguém que entre sem perguntar.','t'],
+[45,'E','Cemitério dos nobres',1850,1060,'Na crista da borda: os túmulos da casa extinta, virados para o castelo.','t'],
+[46,'E','Garganta',1760,830,'O cânion por onde o rio sai da cratera: ponte imperial quebrada e o caminho dos contrabandistas.','t'],
+[47,'E','Veio de cristal',2350,1150,'Cristais do Véu rompendo a borda.','t'],
+[48,'E','Lago negro',2150,960,'O rio parado no fundo da cratera. Os Esquecidos bebem aqui (o rito).','t'],
+[49,'E','Posto da estrada leste',2500,1000,'Na brecha leste da borda, a estrada segue para o Pântano: o último posto, abandonado.','t'],
+[50,'M','Os Pairantes',2330,620,'Rochas paradas no ar dentro da cratera.','t'],
+];
+const COL={G:'#8e2b22',Q:'#e8b923',E:'#5fa56a',C:'#777',M:'#9b6bd0'};
+const TNAME={G:'G',Q:'Q',E:'E',C:'C',M:'M?'};
+const CX=2150,CY=800;
+
+// ---------- Campina ----------
+const S=document.getElementById('map');
+const ring=(R,amp,seed,n=180)=>{const pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const r=R*(1+amp*(Math.sin(3*a+seed)*.55+Math.sin(7*a+seed*2.1)*.3+Math.sin(13*a+seed*.7)*.15));pts.push([CX+r*Math.cos(a),CY+r*Math.sin(a),a,r])}return pts};
+const pathOf=(pts,close)=>'M'+pts.map(p=>p[0].toFixed(0)+','+p[1].toFixed(0)).join('L')+(close?'Z':'');
+const coast=[[250,0],[210,150],[150,300],[110,470],[150,560],[95,700],[130,850],[170,1000],[150,1120],[175,1200],[160,1300],[205,1450],[250,1600],[235,1800],[290,2048]];
+
+// land (Coroa tint)
+el('path',{d:'M'+coast.map(p=>p.join(',')).join('L')+'L2560,2048L2560,0Z',fill:'#efe1b4'},S);
+// Solar (north plain)
+el('path',{d:'M'+coast.slice(0,7).map(p=>p.join(',')).join('L')+'L420,760L700,790L1000,760L1400,700L1400,0Z',fill:'#cfe3c0'},S);
+// Porto (coast strip)
+el('path',{d:'M130,850L170,1000L150,1120L175,1200L160,1300L205,1450L250,1600L360,1640L420,1420L400,1180L380,960L300,870Z',fill:'#cfe0e6'},S);
+// rings: Ponte, Marca, crater
+const R1=ring(1000,.05,1.3),R2=ring(600,.06,2.7),RIM=ring(400,.05,.4),FLOOR=ring(355,.05,.4);
+el('path',{d:pathOf(R1,1),fill:'#ecc9a3'},S);
+el('path',{d:pathOf(R2,1),fill:'#cfc6d6'},S);
+el('path',{d:pathOf(FLOOR,1),fill:'#b4a9c0'},S);
+// domain borders (dashed)
+const dash={fill:'none',stroke:'#5a5248','stroke-width':4,'stroke-dasharray':'18 12'};
+el('path',Object.assign({d:'M95,770L420,760L700,790L1000,760L1170,735'},dash),S);
+el('path',Object.assign({d:'M300,870L380,960L400,1180L420,1420L360,1640L250,1600'},dash),S);
+// escarpments with downhill ticks
+function scarp(pts,w,tick){el('path',{d:pathOf(pts,1),fill:'none',stroke:'#6b4a2b','stroke-width':w},S);
+  let d='';pts.forEach((p,i)=>{if(i%2)return;const ux=Math.cos(p[2]),uy=Math.sin(p[2]);d+=`M${p[0].toFixed(0)},${p[1].toFixed(0)}l${(ux*tick).toFixed(0)},${(uy*tick).toFixed(0)}`});
+  el('path',{d,stroke:'#6b4a2b','stroke-width':w*.6,fill:'none'},S)}
+scarp(R1,7,34);scarp(R2,7,34);
+// rim: ticks inward too (crater)
+el('path',{d:pathOf(RIM,1),fill:'none',stroke:'#4a3524','stroke-width':10},S);
+{let d='';RIM.forEach((p,i)=>{if(i%2)return;const ux=Math.cos(p[2]),uy=Math.sin(p[2]);d+=`M${p[0].toFixed(0)},${p[1].toFixed(0)}l${(ux*30).toFixed(0)},${(uy*30).toFixed(0)}M${p[0].toFixed(0)},${p[1].toFixed(0)}l${(-ux*30).toFixed(0)},${(-uy*30).toFixed(0)}`});el('path',{d,stroke:'#4a3524','stroke-width':5,fill:'none'},S)}
+// Mesa
+{const m=[];for(let i=0;i<60;i++){const a=i/60*Math.PI*2,r=170*(1+.08*Math.sin(4*a+1)+.05*Math.sin(9*a));m.push([960+r*Math.cos(a),410+r*Math.sin(a),a,r])}
+ el('path',{d:pathOf(m,1),fill:'#d9cfa4',stroke:'#6b4a2b','stroke-width':7},S);
+ let d='';m.forEach(p=>{const ux=Math.cos(p[2]),uy=Math.sin(p[2]);d+=`M${p[0].toFixed(0)},${p[1].toFixed(0)}l${(ux*30).toFixed(0)},${(uy*30).toFixed(0)}`});el('path',{d,stroke:'#6b4a2b','stroke-width':4,fill:'none'},S);
+ for(let k=0;k<4;k++)el('path',{d:`M${870+k*8},${555+k*22}Q960,${585+k*26} ${1055-k*8},${555+k*22}`,fill:'none',stroke:'#8a6a3a','stroke-width':4},S)}
+// Morro do Raio, agulha
+el('circle',{cx:1050,cy:1750,r:70,fill:'#e2d199',stroke:'#6b4a2b','stroke-width':5},S);
+// sea stuff
+el('path',{d:'M'+coast.map(p=>p.join(',')).join('L'),fill:'none',stroke:'#7f9aa5','stroke-width':6},S);
+[[60,610,22],[40,680,16],[85,560,12]].forEach(r=>el('circle',{cx:r[0],cy:r[1],r:r[2],fill:'#9a8f7d'},S));
+// rivers + lakes
+const river=[[2150,930],[2010,880],[1900,860],[1760,830],[1600,860],[1480,860],[1400,850],[1250,890],[1160,900],[1010,900],[930,960],[880,990],[800,1040],[700,1080],[600,1100],[520,1120],[420,1150],[330,1180],[220,1215],[160,1225]];
+el('path',{d:'M'+river.map(p=>p.join(',')).join('L'),fill:'none',stroke:'#4f86a8','stroke-width':16,'stroke-linejoin':'round'},S);
+el('path',{d:'M360,280L390,450L430,620L450,800L470,960L510,1110',fill:'none',stroke:'#4f86a8','stroke-width':9},S);
+el('path',{d:'M800,430L760,520L700,600L640,720L600,860L620,1000L600,1100',fill:'none',stroke:'#4f86a8','stroke-width':7},S);
+el('ellipse',{cx:2150,cy:960,rx:120,ry:65,fill:'#2f3b46'},S);
+el('circle',{cx:1000,cy:1350,r:60,fill:'#4f86a8',stroke:'#6b4a2b','stroke-width':4},S);
+el('ellipse',{cx:430,cy:1600,rx:50,ry:30,fill:'#6f9a8a'},S);
+// cathedral island hint
+el('ellipse',{cx:880,cy:990,rx:40,ry:22,fill:'#efe1b4',stroke:'#4f86a8','stroke-width':4},S);
+// Fragment: tilted slab
+{const g=el('g',{transform:'translate(2150,760) rotate(-28)'},S);
+ el('rect',{x:-150,y:-90,width:300,height:180,fill:'#8d8478',stroke:'#2b2620','stroke-width':6},g);
+ for(let i=-120;i<=120;i+=60)el('line',{x1:i,y1:-90,x2:i,y2:90,stroke:'#5f574c','stroke-width':3},g);
+ el('line',{x1:-150,y1:0,x2:150,y2:0,stroke:'#5f574c','stroke-width':3},g);
+ el('rect',{x:-150,y:60,width:300,height:30,fill:'#3d362e'},g);
+ el('rect',{x:-60,y:110,width:120,height:60,fill:'#6a5f52',stroke:'#2b2620','stroke-width':4},g);}
+// roads
+const road={fill:'none',stroke:'#3a3128','stroke-width':6,'stroke-dasharray':'22 14','stroke-linecap':'round'};
+[
+ 'M220,1215L360,1160L520,1120L700,1060L880,990L1010,900L1160,900L1300,880L1400,850L1560,880L1650,1000L1820,960L1960,880L2150,800',
+ 'M880,990L780,820L700,640L860,600L980,590L960,360',
+ 'M520,1120L600,1300L640,1480L620,1700L600,2048',
+ 'M640,1480L420,1500L250,1450L220,1215',
+ 'M220,1215L170,1000L140,700L135,520L260,400L360,260',
+ 'M880,990L960,1200L1000,1350L1180,1480',
+ 'M2150,800L2350,900L2500,1000L2560,1010'
+].forEach(d=>el('path',Object.assign({d},road),S));
+// labels
+const lab=(x,y,s,sz,col,extra)=>txt(S,x,y,s,Object.assign({'font-size':sz,fill:col||'#2b2620','text-anchor':'middle','font-style':'italic'},extra||{}));
+lab(40,330,'MAR',70,'#4d6a77',{transform:'rotate(-90 40 330)'});
+lab(560,1880,'PLANÍCIE',64,'#6b5a2c',{'letter-spacing':12});
+lab(2050,1640,'PLANALTO',56,'#7a4f25',{'letter-spacing':10});
+lab(2150,1300,'TERRAS ALTAS',44,'#4e4560',{'letter-spacing':6});
+lab(2150,600,'CRATERA',40,'#2d2638',{'letter-spacing':6});
+lab(2160,1060,'o Fragmento e o castelo',30,'#2d2638');
+lab(1100,160,'Casa do Solar',44,'#3c6a33');
+lab(318,1320,'Porto (cidade franca)',32,'#3b6070',{transform:'rotate(-90 318 1320)'});
+lab(960,1560,'Coroa',48,'#7a6420');
+lab(2050,1720,'Casa da Ponte',40,'#7a4f25');
+lab(2150,330,'Marca vazia',40,'#4e4560');
+lab(960,470,'Mesa',30,'#5a4526');
+lab(330,60,'↖ Florestas colossais (fronteira fechada)',28,'#2f5a2a');
+lab(1150,50,'↑ sopé das Montanhas',30,'#5a5248');
+lab(860,2020,'↓ Deserto de cinzas',30,'#7a6420');
+lab(2545,1270,'Pântano →',32,'#4e4560',{'text-anchor':'end'});
+lab(110,1990,'↙ Arquipélago',30,'#3b6070',{'text-anchor':'start'});
+// points
+P.forEach(p=>{const[n,t,name,x,y]=p;const g=el('g',{class:'pt','data-n':n},S);
+  const big=t==='G';el('circle',{cx:x,cy:y,r:big?36:28,fill:COL[t],stroke:'#2b2620','stroke-width':4},g);
+  txt(g,x,y+(big?12:10),n,{'font-size':big?34:28,'font-weight':'bold','text-anchor':'middle',fill:(t==='Q')?'#2b2620':'#fff','font-family':'Arial,sans-serif'});
+  el('title',{},g).textContent=n+'. '+name;
+  g.addEventListener('click',()=>{const r=document.getElementById('p'+n);if(!r)return;document.querySelectorAll('tr.hl').forEach(x=>x.classList.remove('hl'));r.classList.add('hl');r.scrollIntoView({behavior:'smooth',block:'center'})});
+});
+// north arrow + scale
+txt(S,2480,120,'N',{'font-size':50,'text-anchor':'middle','font-weight':'bold'});
+el('path',{d:'M2480,140L2460,210L2480,195L2500,210Z',fill:'#2b2620'},S);
+el('rect',{x:2160,y:1960,width:250,height:14,fill:'#2b2620'},S);
+txt(S,2285,1945,'250 blocos',{'font-size':30,'text-anchor':'middle'});
+
+// ---------- lists ----------
+const Z=[['g','Lugares grandes'],['p','Planície (níveis 1 a 5)'],['a','Planalto (níveis 5 a 10)'],['t','Terras altas e cratera (níveis 10 a 15)']];
+const L=document.getElementById('lists');
+Z.forEach(([z,title])=>{const h=document.createElement('h3');h.textContent=title;L.appendChild(h);
+  const tb=document.createElement('table');tb.innerHTML='<tr><th>#</th><th>Ponto</th><th>Tipo</th><th>Onde</th><th>O que é</th></tr>';
+  P.filter(p=>p[6]===z).forEach(p=>{const tr=document.createElement('tr');tr.id='p'+p[0];
+    tr.innerHTML=`<td class="n">${p[0]}</td><td><b>${p[2]}</b></td><td><span class="t t${p[1]}">${TNAME[p[1]]}</span></td><td>(${p[3]}, ${p[4]})</td><td>${p[5]}</td>`;tb.appendChild(tr)});
+  L.appendChild(tb)});
+
+// ---------- continent ----------
+const C=document.getElementById('cont');
+const N=[
+ ['O Reino (Campina)','#efe1b4','M70,200L190,170L270,230L330,260L300,330L250,430L150,450L80,400L60,300Z',170,280,'Um rei fraco, a Igreja da Chama e as casas nobres','—','—'],
+ ['Florestas colossais','#9cc58f','M40,120L50,60L250,30L320,90L300,190L270,230L190,170L70,200Z',170,110,'O povo das árvores (conselho dos anciãos)','Fronteira fechada, até para refugiados. O Bosque do Círculo é o último pedaço aberto.','Na primeira árvore colossal (#8)'],
+ ['Fortaleza das montanhas','#b8aea0','M320,90L560,70L600,170L560,260L420,270L330,260L270,230L300,190Z',450,180,'Os descendentes dos mineiros (uma oligarquia das minas)','Vende ferro e cristal ao Reino; é dona dos passos','No sopé, ao norte do planalto'],
+ ['Clãs do norte','#dfe7ee','M250,30L700,0L760,60L560,70L320,90Z',490,42,'Clãs, sem rei','Desconfiança; mercenários','Não encosta: chega-se pelos passos'],
+ ['Arquipélago','#bfe3d6','',120,560,'O Conselho de Capitães','Sócio do Porto; o contrabando de cristais passa por ele','No mar, além do Porto (#2)'],
+ ['Deserto de cinzas','#d8c7a5','M300,330L420,360L560,400L680,520L640,640L230,640L200,520L250,430Z',430,540,'Ninguém: caravanas, saqueadores, cidades-oásis','Rota de comércio pela Encruzilhada','Na Encruzilhada (#7), onde o capim vira cinza'],
+ ['Pântano pútrido','#8f9a76','M330,260L420,270L560,260L600,170L760,200L780,420L680,520L560,400L420,360L300,330Z',600,355,'Ninguém','De onde a Mácula vem','No posto da estrada leste (#49)'],
+ ['Ruínas do Império','#a69bb4','M760,60L1000,40L1000,640L640,640L680,520L780,420L760,200L600,170L560,70Z',880,240,'—','O passado','—'],
+];
+N.forEach(n=>{if(n[2])el('path',{d:n[2],fill:n[1],stroke:'#4a4238','stroke-width':2.5,'stroke-dasharray':'8 5'},C)});
+[[60,500,40],[130,540,26],[190,590,34],[70,600,22],[250,600,16],[30,560,14]].forEach(c=>el('circle',{cx:c[0],cy:c[1],r:c[2],fill:'#bfe3d6',stroke:'#4a4238','stroke-width':2.5},C));
+el('path',{d:'M960,320L860,310L760,300L660,300L540,300L420,300L315,295L190,330L90,360L55,380',fill:'none',stroke:'#4f86a8','stroke-width':5},C);
+el('path',{d:'M70,200L190,170L270,230L330,260L300,330L250,430L150,450L80,400L60,300Z',fill:'none',stroke:'#8e2b22','stroke-width':5},C);
+N.forEach(n=>txt(C,n[3],n[4],n[0],{'font-size':n[0].length>16?17:20,'text-anchor':'middle','font-weight':n[0].startsWith('O Reino')?'bold':'normal'}));
+txt(C,880,265,'(borda aberta →)',{'font-size':14,'text-anchor':'middle','font-style':'italic'});
+txt(C,40,250,'MAR',{'font-size':22,'fill':'#4d6a77','font-style':'italic','transform':'rotate(-90 40 250)','text-anchor':'middle'});
+txt(C,700,292,'rio',{'font-size':14,'fill':'#2f5f7e','font-style':'italic'});
+const NT=document.getElementById('nations');
+N.forEach(n=>{const tr=document.createElement('tr');tr.innerHTML=`<td><b>${n[0]}</b></td><td>${n[5]}</td><td>${n[6]}</td><td>${n[7]}</td>`;NT.appendChild(tr)});
+</script>
+</body>
+</html>

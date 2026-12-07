@@ -168,7 +168,8 @@ def gait_qa(model, height):
     rep = []
     for r in rows:
         feet = ", ".join(r["feet"]) if r["feet"] else "nenhum no chão"
-        line = (f"gait {r['anim']}: stride {r['stride']:.2f} blocos/ciclo ({r['source']}"
+        way = "" if r.get("dir", "forward") == "forward" else f" [{r['dir']}]"
+        line = (f"gait {r['anim']}{way}: stride {r['stride']:.2f} blocos/ciclo ({r['source']}"
                 + (f"; medida {r['measured']:.2f}" if r["source"] == "manual" and r["measured"] else "")
                 + f"), ciclo {r['cycle']:.2f}s, pés: {feet}")
         if r["stance"] is not None:
@@ -179,7 +180,7 @@ def gait_qa(model, height):
             line += f", lift {r['lift']:.2f} px " + ("OK" if ok else
                      f"-> dispensado ({model.waive['gait_lift']})" if "gait_lift" in model.waive else
                      f"<- aviso pé arrastando (mín {low:.2f} px)")
-        if "enter" in r and r is not rows[0]:
+        if r.get("enter") is not None:
             line += f", enter {r['enter']} exit {r['exit']} b/tick"
         rep.append(line)
     if model.mob_json:
@@ -202,9 +203,14 @@ def reach_qa(model):
     for atk in (model.mob_json or {}).get("model", {}).get("attacks", []):
         if atk.get("lunges") or not atk.get("hits"):         # raio e feixe não têm golpe corpo a corpo
             continue
-        reach = ATTACK_BOX_REACH + max(h.get("reach", 0.6) for h in atk["hits"])
+        first = min(atk["hits"], key=lambda h: h.get("tick", 0))
+        reach = ATTACK_BOX_REACH + first.get("reach", 0.6)
+        path = (model.mob_json or {}).get("model", {}).get("root_motion", {}).get(atk.get("anim"), [])
+        walked = max([row[1] for row in path if row[0] <= first.get("tick", 0)] or [0.0])
+        reach += walked
         top = atk.get("max_range", 2.0)
         rep.append(f"reach {atk.get('anim')}: max_range {top:.2f} vs golpe {reach:.2f} blocos "
+                   + (f"(anda {walked:.2f} até o primeiro impacto) " if walked else "")
                    + ("OK" if top <= reach else "<- aviso arma fora do alcance: baixe max_range ou aumente reach"))
     return rep
 
@@ -277,11 +283,29 @@ def previews(model, geo, tex, anims, out, gif=False, only_anim=None):
         # the camera is authored in model px; the exported geometry is k times bigger
         cam["scale"] = cam["scale"] / model.k
         cam["center"] = tuple(c * model.k for c in cam["center"])
-        ims = R.anim_frames(geo, tex, anims, short, times, **cam)
+        root = preview_root(model, short)
+        ims = R.anim_frames(geo, tex, anims, short, times, root=root, **cam)
         R.sheet(ims, 4).save(out / f"03_anim_{short}.png")
         if gif:
             R.anim_gif(geo, tex, anims, short, out / f"anim_{short}.gif", view=cam["view"], center=cam["center"],
-                       scale=cam["scale"] * 1.1, size=(cam["size"][0] + 20, cam["size"][1] + 20))
+                       scale=cam["scale"] * 1.1, size=(cam["size"][0] + 20, cam["size"][1] + 20), root=root)
+
+
+def preview_root(model, short):
+    """O chão das prévias anda como a entidade andaria: root motion da animação (set_root) ou, numa marcha, o
+    passo medido (stride por ciclo, na direção dela). Um pé plantado fica parado no ladrilho; se escorrega, patina.
+    -> fn(t) -> (x, z) em unidades da geometria, ou None (chão parado)."""
+    from .core import GAIT_DIRS
+    a = model.anims.get(short)
+    k = model.k
+    if a is not None and a.root is not None:
+        return lambda t: (a.root_at(t)[0] * k, a.root_at(t)[2] * k)
+    for r in getattr(model, "gait_rows", None) or []:
+        if r["anim"] == short:
+            d = GAIT_DIRS[r.get("dir", "forward")]
+            v = r["stride"] * 16.0 / r["cycle"]           # model px por segundo
+            return lambda t: (d[0] * v * t * k, d[2] * v * t * k)
+    return None
 
 
 def install(model, files):

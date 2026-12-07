@@ -313,8 +313,10 @@ _GROUND_CACHE: dict = {}
 
 
 def render(geo: Geo, tex: Image.Image, pose: dict, cam: Camera, bg=(236, 233, 240), ground=True, ssaa=2,
-           only=None, flat=False):
-    """only: draw only these bones (close-ups). flat: no entity light (silhouettes, id renders)."""
+           only=None, flat=False, ground_shift=None):
+    """only: draw only these bones (close-ups). flat: no entity light (silhouettes, id renders).
+    ground_shift: (x, z) em unidades da geometria: o chão anda por baixo do mob (root motion, marchas), em ladrilhos
+    maiores para o olho seguir; um pé plantado tem de ficar parado sobre o mesmo ladrilho."""
     W, H = cam.size
     W2, H2 = W * ssaa, H * ssaa
     img = np.zeros((H2, W2, 3), float); img[:] = bg
@@ -329,15 +331,17 @@ def render(geo: Geo, tex: Image.Image, pose: dict, cam: Camera, bg=(236, 233, 24
     if ground:
         # o chão quadriculado só depende da câmera: desenhado uma vez por câmera (os quadros de uma animação
         # repetem a mesma) e copiado depois
-        gkey = (cam2.yaw, cam2.pitch, cam2.scale, tuple(cam2.center), cam2.size, tuple(bg))
+        g, span = (2.0, 40) if ground_shift is None else (8.0, 160)
+        sx, sz = (0.0, 0.0) if ground_shift is None else (ground_shift[0] % (2 * g), ground_shift[1] % (2 * g))
+        gkey = (cam2.yaw, cam2.pitch, cam2.scale, tuple(cam2.center), cam2.size, tuple(bg), round(sx, 3), round(sz, 3))
         cached = _GROUND_CACHE.get(gkey)
         if cached is None:
-            g = 2.0
-            span = 40
-            for i in range(-span // 2, span // 2, 2):
-                for j in range(-span // 2, span // 2, 2):
-                    P = np.array([[i, 0, j], [i + g, 0, j], [i + g, 0, j + g], [i, 0, j + g]], float)
-                    shade = 0.9 if ((i + j) // 2) % 2 == 0 else 0.85
+            step = int(g)
+            for i in range(-span // 2, span // 2, step):
+                for j in range(-span // 2, span // 2, step):
+                    x0, z0 = i - sx, j - sz
+                    P = np.array([[x0, 0, z0], [x0 + g, 0, z0], [x0 + g, 0, z0 + g], [x0, 0, z0 + g]], float)
+                    shade = 0.9 if ((i + j) // step) % 2 == 0 else 0.85
                     base = np.array(bg) * shade
                     raster(P, np.zeros((4, 2)), lambda u, v, base=base: (np.broadcast_to(base, u.shape + (3,)),
                                                                          np.ones(u.shape)))
@@ -409,20 +413,25 @@ def contact_sheet(geo, tex, size=(380, 320), views=("front", "3/4 right", "right
     return sheet(ims, 3)
 
 
-def anim_frames(geo, tex, anims, name, times, view="right", size=(380, 300), scale=7.0, center=(0, 10, -2)):
+def anim_frames(geo, tex, anims, name, times, view="right", size=(380, 300), scale=7.0, center=(0, 10, -2),
+                root=None):
+    """root: fn(t) -> (x, z) deslocamento da entidade em unidades da geometria (o chão anda por baixo)."""
     yaw, pitch = VIEWS.get(view, (view, 10)) if isinstance(view, str) else view
     ims = []
     for t in times:
         pose = anims.pose(name, t)
-        ims.append(label(render(geo, tex, pose, Camera(yaw, pitch, scale, center, size)), f"{name} {t:.2f}s"))
+        ims.append(label(render(geo, tex, pose, Camera(yaw, pitch, scale, center, size),
+                                ground_shift=None if root is None else root(t)), f"{name} {t:.2f}s"))
     return ims
 
 
-def anim_gif(geo, tex, anims, name, path, fps=20, view="3/4 right", size=(320, 260), scale=6.5, center=(0, 10, -2)):
+def anim_gif(geo, tex, anims, name, path, fps=20, view="3/4 right", size=(320, 260), scale=6.5, center=(0, 10, -2),
+             root=None):
     L = anims.length(name)
     n = max(2, int(round(L * fps)))
     yaw, pitch = VIEWS[view] if isinstance(view, str) else view
-    frames = [render(geo, tex, anims.pose(name, L * i / n), Camera(yaw, pitch, scale, center, size), ssaa=1)
+    frames = [render(geo, tex, anims.pose(name, L * i / n), Camera(yaw, pitch, scale, center, size), ssaa=1,
+                     ground_shift=None if root is None else root(L * i / n))
               for i in range(n)]
     frames[0].save(path, save_all=True, append_images=frames[1:], duration=int(1000 / fps), loop=0)
 

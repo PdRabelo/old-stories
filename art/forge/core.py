@@ -546,16 +546,21 @@ class Model:
         self.anims[name] = a
         return a
 
-    def gait(self, anim, enter=None, exit=None, stride=None, feet=None):
+    def gait(self, anim, enter=None, exit=None, stride=None, feet=None, dir="forward"):
         """Declares a locomotion animation as a GAIT (docs/FORJA_MOBS_V3.md 2.6). Declare them from the
         slowest to the fastest. At build time the engine measures it on the exported files: with feet
         (default: bones named foot/paw/tarsus/hoof or holding a cube tagged "foot") it measures the
         stride (how far the body moves per cycle for the planted feet not to skate) and the cycle; with
         no foot touching the ground (floating, crawling, flying) `stride` (blocks per cycle, at the
         model scale 1) is REQUIRED. enter/exit (blocks/tick) default to around the geometric mean of
-        the natural speeds of this gait and the previous one. Writes model.gaits in the mob JSON."""
+        the natural speeds of this gait and the previous one. Writes model.gaits in the mob JSON.
+        dir: where the body goes in this gait relative to where it faces ("forward", "back", "left", "right"):
+        the game picks the gait by the real velocity measured against the body (a duelist circling the player
+        sideways plays the side gait). Each direction is its own list, from the slowest to the fastest; a
+        direction with no gait falls back to the forward ones."""
         assert anim in self.anims, f"gait: animation {anim!r} does not exist (declare after animating)"
-        self.gaits.append(dict(anim=anim, enter=enter, exit=exit, stride=stride, feet=feet))
+        assert dir in GAIT_DIRS, f"gait {anim!r}: dir {dir!r} (use one of {', '.join(GAIT_DIRS)})"
+        self.gaits.append(dict(anim=anim, enter=enter, exit=exit, stride=stride, feet=feet, dir=dir))
         return self
 
     def resolve_gaits(self, geo, anims):
@@ -564,7 +569,7 @@ class Model:
         for d in self.gaits:
             name = d["anim"]
             feet = feet_of(self, d["feet"])
-            meas = measure_gait(self, geo, anims, name, feet) if feet else {}
+            meas = measure_gait(self, geo, anims, name, feet, move=GAIT_DIRS[d["dir"]]) if feet else {}
             touching = {f: r for f, r in meas.items() if r["contact"] > 0 and r["speed"] is not None}
             cycle = anims.length(name)
             measured = _median([r["speed"] for r in touching.values()])
@@ -581,22 +586,27 @@ class Model:
                              feet=sorted(touching), all_feet=feet,
                              stance=_median([r["contact"] for r in touching.values()]),
                              lift=min((r["lift"] for r in touching.values()), default=None),
-                             enter=d["enter"], exit=d["exit"]))
+                             enter=d["enter"], exit=d["exit"], dir=d["dir"]))
         scale = float((self.mob_json or {}).get("scale", 1.0))
-        for i in range(1, len(rows)):
-            a, b = rows[i - 1], rows[i]
-            nat = lambda r: r["stride"] * scale / r["cycle"] / 20.0          # blocks/tick at rate 1
-            mid = math.sqrt(nat(a) * nat(b))
-            if b["enter"] is None:
-                b["enter"] = round(1.1 * mid, 3)
-            if b["exit"] is None:
-                b["exit"] = round(min(0.9 * mid, b["enter"] * 0.95), 3)
+        for dname in GAIT_DIRS:                      # enter/exit only between gaits of the same direction
+            group = [r for r in rows if r["dir"] == dname]
+            for i in range(1, len(group)):
+                a, b = group[i - 1], group[i]
+                nat = lambda r: r["stride"] * scale / r["cycle"] / 20.0          # blocks/tick at rate 1
+                mid = math.sqrt(nat(a) * nat(b))
+                if b["enter"] is None:
+                    b["enter"] = round(1.1 * mid, 3)
+                if b["exit"] is None:
+                    b["exit"] = round(min(0.9 * mid, b["enter"] * 0.95), 3)
         js = []
-        for i, r in enumerate(rows):
-            g = {"anim": r["anim"], "stride": round(r["stride"], 3), "cycle": round(r["cycle"], 3)}
-            if i > 0:
-                g["enter"], g["exit"] = r["enter"], r["exit"]
-            js.append(g)
+        for dname in GAIT_DIRS:
+            for i, r in enumerate([r for r in rows if r["dir"] == dname]):
+                g = {"anim": r["anim"], "stride": round(r["stride"], 3), "cycle": round(r["cycle"], 3)}
+                if i > 0:
+                    g["enter"], g["exit"] = r["enter"], r["exit"]
+                if dname != "forward":
+                    g["dir"] = dname
+                js.append(g)
         return js, rows
 
     def gait_states(self, rows):
@@ -606,6 +616,9 @@ class Model:
         scale = float(mj.get("scale", 1.0))
         mv = {**MOVEMENT_DEFAULTS, **mj.get("movement", {})}
         out = []
+        rows = [r for r in rows if r.get("dir", "forward") == "forward"]
+        if not rows:
+            return out
         for state, label in (("stroll", "passeio"), ("chase", "perseguição")):
             v = ground_speed(attr, mv[state])
             active = 0
@@ -1064,11 +1077,53 @@ class Anim:
         self.post: list = []                      # post-process passes f(anim)
         self._baked_cache = None                  # (fingerprint, data): baked() é caro (IK) e é pedido várias vezes
         self._export_cache = None
+        self.root = None                          # deslocamento da entidade (Track, model px; ver set_root)
+
+    def set_root(self, frames: dict, ease="inout"):
+        """Root motion: quanto a ENTIDADE anda durante a animação, em model px no espaço do modelo (+X direita,
+        -Z frente), cumulativo desde t=0. frames: {t: z} (só frente/trás: z NEGATIVO = andou para a frente),
+        {t: (x, z)} ou {t: ((x, z), ease)}. Os pés plantados pelo `plant` do mob ficam no mundo (local = mundo -
+        raiz), a prévia anda o chão por baixo e o mob emite o caminho no JSON (`root_ticks`): o jogo move o corpo
+        pela animação em vez de empurrar por física (a "lunge" que patinava)."""
+        tr = Track((0, 0, 0))
+        for t, v in frames.items():
+            e = ease
+            if isinstance(v, tuple) and len(v) == 2 and isinstance(v[1], str):
+                v, e = v
+            x, z = (0.0, float(v)) if isinstance(v, (int, float)) else (float(v[0]), float(v[1]))
+            tr.keys.append((float(t), np.array([x, 0.0, z]), e))
+            self.cuts.add(round(float(t), 4))
+        self.root = tr
+        return self
+
+    def root_at(self, t):
+        """Deslocamento da entidade no instante t (model px, np.array x, 0, z); zero sem root motion."""
+        return np.zeros(3) if self.root is None else self.root.value(t)
+
+    def root_ticks(self, tick_of, scale=1.0):
+        """O caminho da raiz para o JSON: [[tick, frente, direita], ...] em blocos, cumulativo, um ponto por tick
+        onde muda (o Java interpola entre eles). tick_of(t) -> tick do JSON (o mob soma a transição)."""
+        if self.root is None:
+            return []
+        out = []
+        n = int(round(self.length * 20))
+        for i in range(n + 1):
+            r = self.root.value(i / 20.0)
+            row = [tick_of(i / 20.0), round(-r[2] / 16.0 * scale, 3), round(r[0] / 16.0 * scale, 3)]
+            if out and out[-1][1:] == row[1:]:
+                continue
+            if out and out[-1][0] == row[0]:
+                out[-1] = row
+                continue
+            out.append(row)
+        # o último ponto que mudou já é o destino; pontos parados no fim não acrescentam nada
+        return out
 
     def _fingerprint(self):
         """Muda sempre que a animação muda (chave, camada, pós-processo, corte): invalida os caches."""
         return (self.length, self.loop, self.fps, len(self.tracks), len(self.post), len(self.cuts),
-                sum(len(tr.keys) + len(tr.layers) for tr in self.tracks.values()))
+                sum(len(tr.keys) + len(tr.layers) for tr in self.tracks.values()),
+                0 if self.root is None else len(self.root.keys))
 
     def _bones(self, target):
         if isinstance(target, (list, tuple)):
@@ -1421,7 +1476,9 @@ def leg_ik(anim, legs, reg=0.04, iters=14):
     and, optionally, the last bone keeps a pitch, staying close to the keyed angles.
     legs: list of dicts, one per leg (2 to 4 segments, any body plan):
       chain    [bones, root side first]                       (required)
-      target   fn(t) -> None | (offset xyz, pitch deg | None[, weight 0..1])   (required)
+      target   fn(t) -> None | (offset xyz, pitch deg | None[, weight 0..1[, yaw deg | None]])   (required)
+               yaw: where the last bone points on the ground (rot Y of the authoring, like a bone rot), for a
+               planted foot that must not spin when the hips twist; needs a yaw dof (e.g. (thigh, "rot", 1))
       end      point on the last bone, rest-pose authoring coords (default: its pivot); e.g. a toe tip
       base     absolute point the offset is added to (default: where `end` is in the rest pose)
       dofs     [(bone, "rot"|"pos", axis)] (default: first bone rot X and Z, the others rot X)
@@ -1471,12 +1528,19 @@ def leg_ik(anim, legs, reg=0.04, iters=14):
                     return p
 
                 sp = None if pitch is None else math.sin(math.radians(pitch))
+                yaw = tgt[3] if len(tgt) > 3 else None
+                dyaw = None if yaw is None else rot3((0.0, yaw, 0.0)) @ fwd
 
                 def res(q):
                     M = fk.mat(full, apply(q))
                     r = [(M @ end)[:3] - goal]
+                    f = M[:3, :3] @ fwd
                     if sp is not None:
-                        r.append([3.0 * ((M[:3, :3] @ fwd)[1] - sp)])
+                        r.append([3.0 * (f[1] - sp)])
+                    if dyaw is not None:
+                        # a ponta no chão (x, z) contra a direção pedida: zero só apontando para lá (não ao contrário)
+                        h = math.hypot(f[0], f[2]) or 1.0
+                        r.append([3.0 * (f[0] / h - dyaw[0]), 3.0 * (f[2] / h - dyaw[2])])
                     r.append(reg * (q - q0) / scl)
                     return np.concatenate(r)
 
@@ -1570,7 +1634,11 @@ def feet_of(model, feet=None):
     return [b for b in model.bones if any(w in b.lower() for w in FOOT_WORDS) or b in tagged]
 
 
-def measure_gait(model, geo, anims, name, feet, n=96):
+GAIT_DIRS = {"forward": (0.0, 0.0, -1.0), "back": (0.0, 0.0, 1.0), "right": (1.0, 0.0, 0.0),
+             "left": (-1.0, 0.0, 0.0)}      # where the body goes, model space (the mob faces -Z, its right is +X)
+
+
+def measure_gait(model, geo, anims, name, feet, n=96, move=(0.0, 0.0, -1.0)):
     """Measures a locomotion animation from the EXPORTED files (GeckoLib rules). -> {foot: dict(contact
     fraction, speed = horizontal slide speed during contact in model px/s, lift = max clearance in the
     swing in model px)}. stride (model px per cycle) = slide speed x cycle = how far the body must move
@@ -1606,8 +1674,10 @@ def measure_gait(model, geo, anims, name, feet, n=96):
         ref = np.mean([r[1] for r, o in zip(rows, on) if o] or [rows[0][1]], axis=0)
         W = np.array([(r[2] @ np.r_[ref, 1])[:3] / k for r in rows])
         px, pz = W[:, 0], W[:, 2]
+        vx_ = (np.roll(px, -1) - np.roll(px, 1)) / (2 * dt)
         vz = (np.roll(pz, -1) - np.roll(pz, 1)) / (2 * dt)
-        contact = (low <= GROUND_TOL) & (vz > -0.5)
+        along = vx_ * move[0] + vz * move[2]         # a planted foot slides against the way the body goes
+        contact = (low <= GROUND_TOL) & (along < 0.5)
         if not contact.any():
             out[f] = dict(contact=0.0, speed=None, lift=float(low.min()))
             continue

@@ -486,8 +486,12 @@ def build(ident="fallen_champion"):
     halos(m)
     animate(m)
     m.mob_json = mob_json(ident)
+    m.mob_json["model"]["root_motion"] = root_json(m)
     m.gait("walk")
     m.gait("run")
+    m.gait("walk_back", dir="back")
+    m.gait("strafe_l", dir="left")
+    m.gait("strafe_r", dir="right")
     # uma textura por fase: a principal é a 1; a 2 e a 3 trocam pelas fases (model.phases), não entram no sorteio
     m.tex_variants = [("p2", stage(2)), ("p3", stage(3))]
     m.tex_base_setup = stage(1)
@@ -500,7 +504,7 @@ def build(ident="fallen_champion"):
 # o topo para TRÁS. rot Y + vira para a esquerda dele. rot Z + leva para FORA o que pende do lado direito.
 # Valores de animação SOMAM ao repouso (braço_r 0,0,4; antebraço 10,0,0; espada 50,0,10).
 import math
-from forge.core import TAU, leg_ik, step_cycle, follow_through, FK
+from forge.core import TAU, leg_ik, step_cycle, step_path, follow_through, FK, GROUND_K
 
 FOOT_BASE = {"r": (2.0, 1.0, 0.0), "l": (-2.0, 1.0, 0.0)}
 MAN_BONES = ("root", "body", "chest", "head", "arm_r", "forearm_r", "sword", "arm_l", "forearm_l", "scabbard")
@@ -531,22 +535,50 @@ def V(*a):
     return np.array(a, float)
 
 
-def posekeys(a, frames, ease="inout"):
-    """frames: {t: pose}; pose = {bone: {"rot": v, "pos": v}, "_feet": {"r": off, "l": off}}. Todo osso citado em
-    algum quadro ganha chave em TODOS (zero onde não citado), para as poses não vazarem umas nas outras."""
+# O quadril puxa o golpe e a espada chega por último (ação sobreposta): nos golpes, cada osso chega à pose tantos
+# segundos ANTES da espada. A espada (e o impacto do JSON) fica no tempo marcado.
+LEAD = {"body": 0.06, "chest": 0.04, "head": 0.02, "arm_l": 0.03, "arm_r": 0.02, "forearm_r": 0.01}
+
+
+def posekeys(a, frames, ease="inout", lead=None):
+    """frames: {t: pose} ou {t: (pose, ease)}; pose = {bone: {"rot": v, "pos": v}, "_feet": {"r": p, "l": p},
+    "_root": z ou (x, z)}. Todo osso citado em algum quadro ganha chave em TODOS (zero onde não citado), para as
+    poses não vazarem umas nas outras. O ease de um quadro molda o trecho que TERMINA nele (antecipação lenta,
+    golpe rápido, assentar com sobra). lead: {osso: s} adianta as chaves do meio (ação sobreposta, LEAD).
+    "_root" (raiz, model px, cumulativo; z negativo = andou para a frente) vira a root motion da animação; aí os
+    "_feet" são posições NO MUNDO (a partir de onde ele estava em t=0) e o `plant` subtrai a raiz: o pé que fica
+    parado no mundo não patina."""
+    norm = {}
+    for t, v in frames.items():
+        P, e = v if isinstance(v, tuple) else (v, ease)
+        norm[t] = (P, e)
     used = {}
-    for P in frames.values():
+    for P, _ in norm.values():
         for b, ch in P.items():
             if b.startswith("_"):
                 continue
             for c in ch:
                 used.setdefault((b, c), None)
-    for t, P in sorted(frames.items()):
-        for (b, c) in used:
+    ts = sorted(norm)
+    L = a.length
+    for (b, c) in used:
+        d = (lead or {}).get(b, 0.0)
+        prev = None
+        for t in ts:
+            P, e = norm[t]
+            tt = t
+            if d and 1e-6 < t < L - 1e-6:
+                tt = max(t - d, (prev + 0.02) if prev is not None else 0.02)
+            prev = tt
             v = P.get(b, {}).get(c)
-            a.key(b, c, t, v if v is not None else (1, 1, 1) if c == "scale" else (0, 0, 0), ease)
-    feet_frames = sorted((t, P["_feet"]) for t, P in frames.items() if "_feet" in P)
-    return feet_frames
+            a.key(b, c, tt, v if v is not None else (1, 1, 1) if c == "scale" else (0, 0, 0), e)
+    yaws = [(t, norm[t][0]["_yaw"]) for t in ts if "_yaw" in norm[t][0]]
+    if yaws:
+        a.foot_yaw = yaws
+    roots = {t: (norm[t][0]["_root"], norm[t][1]) for t in ts if "_root" in norm[t][0]}
+    if roots:
+        a.set_root({t: (v if isinstance(v, tuple) else (0.0, v), e) for t, (v, e) in roots.items()})
+    return sorted((t, norm[t][0]["_feet"]) for t in ts if "_feet" in norm[t][0])
 
 
 def interp_feet(feet_frames, side, t, loop_len=None):
@@ -570,16 +602,61 @@ def interp_feet(feet_frames, side, t, loop_len=None):
     return get(len(ts) - 1), 0.0
 
 
-def plant(a, feet_frames=None, fn=None, reg=0.04):
-    """Pés no chão pelo IK (coxa, canela, pé), seguindo os deslocamentos dos quadros (ou fn(t, lado))."""
+FOOT_YAW = -25.0          # a guarda: os pés apontam para onde o quadril da guarda aponta (rot Y do corpo)
+
+
+def plant(a, feet_frames=None, fn=None, reg=0.04, yaw=None):
+    """Pés no chão pelo IK (coxa, canela, pé), seguindo os deslocamentos dos quadros (ou fn(t, lado)). Com root
+    motion (a.root), os quadros são posições no mundo: o alvo local é mundo - raiz, e os pés ficam apontados para
+    FOOT_YAW (a coxa gira em Y): quando o quadril torce no golpe, o pé plantado não roda no chão junto."""
     legs = []
+    if yaw is None and a.root is not None:
+        yaw = FOOT_YAW
+    turns = getattr(a, "foot_yaw", None)        # "_yaw" nos quadros: o pé gira quando dá o passo
+
+    def yaw_at(t, s):
+        if not turns:
+            return yaw
+        ts = [x[0] for x in turns]
+        get = lambda i: turns[i][1].get(s, yaw)
+        if t <= ts[0]:
+            return get(0)
+        for i in range(len(ts) - 1):
+            if t <= ts[i + 1]:
+                return get(i) + (get(i + 1) - get(i)) * smooth((t - ts[i]) / max(ts[i + 1] - ts[i], 1e-6))
+        return get(len(ts) - 1)
+
     for s in ("r", "l"):
         def target(t, s=s):
             if fn is not None:
                 return fn(t, s)
-            return interp_feet(feet_frames, s, t)
-        legs.append(dict(chain=[f"thigh_{s}", f"shin_{s}", f"foot_{s}"], target=target))
+            off, p = interp_feet(feet_frames, s, t)
+            return (off - a.root_at(t), p) if yaw is None else (off - a.root_at(t), p, 1.0, yaw_at(t, s))
+        leg = dict(chain=[f"thigh_{s}", f"shin_{s}", f"foot_{s}"], target=target)
+        if yaw is not None:
+            leg["dofs"] = [(f"thigh_{s}", "rot", 0), (f"thigh_{s}", "rot", 1), (f"thigh_{s}", "rot", 2),
+                           (f"shin_{s}", "rot", 0), (f"foot_{s}", "rot", 0)]
+        legs.append(leg)
     leg_ik(a, legs, reg=reg)
+
+
+def over(A, B, k=0.15, bones=("body", "chest", "arm_r", "forearm_r", "sword", "head")):
+    """Sobra do golpe: a pose B continuada além dela, k da distância A -> B (rotações), sem os pés e a raiz. A
+    lâmina passa do ponto de contato e assenta depois (peso), em vez de parar seca no impacto."""
+    Q = {b: dict(ch) for b, ch in B.items()}
+    for b in bones:
+        if b in A and b in B and "rot" in B[b]:
+            Q[b]["rot"] = V(*B[b]["rot"]) + (V(*B[b]["rot"]) - V(*A[b].get("rot", (0, 0, 0)))) * k
+    return Q
+
+
+def at(P, root, feet=None):
+    """Cópia da pose com raiz e pés no mundo: at(P, -4, ((1, 0, 3), (-0.5, 0, -10)))."""
+    Q = {b: (dict(ch) if isinstance(ch, dict) else ch) for b, ch in P.items()}
+    Q["_root"] = root
+    if feet is not None:
+        Q["_feet"] = {"r": feet[0], "l": feet[1]}
+    return Q
 
 
 def cape_follow(a, gain=1.0):
@@ -647,10 +724,13 @@ def breathe(a, L, amp=1.0, k=1):
 # Instantes de impacto (segundos da animação): a ÚNICA fonte, usada nas poses e nos ticks do JSON.
 ECHO = 0.6                                  # atraso da sombra no Eco (fase 2)
 IDLE_LEN = 3.0
-WALK = dict(L=0.9, stride=22.0, lift=3.0, stance=0.55)
-RUN = dict(L=0.55, stride=40.0, lift=4.4, stance=0.30)
-STRAFE_LEN = 1.0
+WALK = dict(L=0.9, stride=22.0, lift=4.2, stance=0.55)
+RUN = dict(L=0.55, stride=40.0, lift=5.6, stance=0.30)
+WALK_BACK = dict(L=1.0, stride=-18.0, lift=3.8, stance=0.6)
+# passo lateral de esgrimista (os pés não cruzam): ~1,2 bloco/s na taxa 1; o "strafe_speed" do duelo sai daqui
+STRAFE = dict(L=0.7, stride=13.0, lift=3.6, stance=0.6)
 BACKSTEP_LEN = 0.5
+BACKSTEP_ROOT = 20.0                        # px que o salto para trás anda (a animação leva o corpo, sem empurrão)
 COMBO_LEN = 2.0
 COMBO_HITS = (0.45, 0.85, 1.35)            # estocada; a varrida bate em 1,40
 SWEEP_HIT = 1.40
@@ -666,7 +746,8 @@ WAKE = dict(L=3.0, lift=0.6, salute=1.5, bow=2.1)
 POSSESSION = dict(L=3.0, hang=0.5, rise=1.8, snap=2.4)
 CROSS = dict(L=3.0, d1=(0.70, 0.90), d2=(1.30, 1.50), boom=2.20)
 FISSURE = dict(L=1.8, hit=0.80, shade=1.30)
-VOID = dict(L=3.5, lift=0.8, drop=1.6, up=2.6)
+VOID = dict(L=3.5, lift=0.8, drop=1.6, up=2.6, split=3.35)     # split: a sombra vira a entidade (mesmo ponto e pose)
+SHADE_SPLIT_POS = (0.0, 8.0, 10.0)          # onde a sombra está (shade_root, model px) quando se solta
 IAI = dict(L=5.0, sheath=0.4, cut=3.0)
 KNEEL_LEN = 4.0
 HURT_LEN = 0.5
@@ -706,64 +787,100 @@ def walk(m):
 
 
 def run(m):
-    """Corrida baixa, espada levada para trás, capa esticada."""
+    """Corrida baixa de quem vai cortar: tronco caído para a frente, espada arrastada atrás, o peso afunda em cada
+    apoio (o quadril desce no contato e sobe no empurrão), a cabeça firme no alvo (contra o balanço do peito)."""
     L = RUN["L"]
     a = m.anim("run", L, loop=True)
-    P = {"body": {"rot": V(0, 0, 0), "pos": V(0, -1.0, 0)}, "chest": {"rot": V(-14, 0, 0)},
-         "head": {"rot": V(12, 0, 0)}, "arm_r": {"rot": V(-20, 0, 12)}, "forearm_r": {"rot": V(20, 0, 0)},
-         "sword": {"rot": V(-75, 0, 0)}, "arm_l": {"rot": V(0, 0, -8)}, "forearm_l": {"rot": V(40, 0, 0)}}
+    P = {"body": {"rot": V(8, 0, 0), "pos": V(0, -1.4, -0.5)}, "chest": {"rot": V(-18, 0, 0)},
+         "head": {"rot": V(14, 0, 0)}, "arm_r": {"rot": V(-28, 0, 14)}, "forearm_r": {"rot": V(18, 0, 0)},
+         "sword": {"rot": V(-92, 0, 0)}, "arm_l": {"rot": V(0, 0, -8)}, "forearm_l": {"rot": V(50, 0, 0)}}
     posekeys(a, {0.0: P, L: P})
     w = lambda t, p=0.0: math.sin(TAU * t / L + p)
     c2 = lambda t, p=0.0: math.cos(TAU * 2 * t / L - p)
-    a.add("body", "pos", lambda t: V(0, 0.8 * c2(t, 0.8), 0))
-    a.add("chest", "rot", lambda t: V(1.5 * c2(t, 1.2), 6 * w(t), 0))
-    a.add("arm_l", "rot", lambda t: V(-35 * w(t), 0, 0))
-    a.add("arm_r", "rot", lambda t: V(12 * w(t), 0, 0))
+    a.add("body", "pos", lambda t: V(0, 1.0 * c2(t, 0.9), 0))
+    a.add("body", "rot", lambda t: V(1.5 * c2(t, 1.4), 7 * w(t), 0))
+    a.add("chest", "rot", lambda t: V(2.0 * c2(t, 1.6), -9 * w(t), 0))
+    a.add("head", "rot", lambda t: V(-1.5 * c2(t, 1.8), 2 * w(t), 0))
+    a.add("arm_l", "rot", lambda t: V(-40 * w(t), 0, 0))
+    a.add("forearm_l", "rot", lambda t: V(-12 * w(t, 0.6), 0, 0))
+    a.add("arm_r", "rot", lambda t: V(10 * w(t), 0, 0))
     step_cycle(a, [dict(chain=["thigh_r", "shin_r", "foot_r"], phase=0.0),
                    dict(chain=["thigh_l", "shin_l", "foot_l"], phase=0.5)],
                stride=RUN["stride"], lift=RUN["lift"], stance=RUN["stance"], toe_pitch=-25)
     cape_follow(a, 1.6)
-    a.add(["cape_1", "cape_2", "cape_3"], "rot", lambda t, i: V(-(18, 10, 8)[i] - 3 * c2(t, 1.0 + i), 0, 0))
+    a.add(["cape_1", "cape_2", "cape_3"], "rot", lambda t, i: V(-(22, 12, 9)[i] - 3 * c2(t, 1.0 + i), 0, 0))
 
 
-def strafe(m, side):
-    """Passo lateral cruzado sem perder a guarda (marcha de lado; o Java escolhe pela direção)."""
-    sg = 1 if side == "r" else -1
-    L = STRAFE_LEN
-    a = m.anim(f"strafe_{side}", L, loop=True)
-    G = P_guard()
+def walk_back(m):
+    """Recuo em guarda: o corpo um pouco para trás, a espada apontada; os pés tateiam o chão para trás."""
+    W = WALK_BACK
+    L = W["L"]
+    a = m.anim("walk_back", L, loop=True)
+    G = P_guard(lean=-3, crouch=1.0)
+    G = edit(G, body={"rot": V(-3, -18, 0), "pos": V(0, -1.0, 0.5)}, head={"rot": V(2, 18, 0)})
     del G["_feet"]
     posekeys(a, {0.0: G, L: G})
     c2 = lambda t, p=0.0: math.cos(TAU * 2 * t / L - p)
     a.add("body", "pos", lambda t: V(0, 0.3 * c2(t, 0.5), 0))
-    # os pés vão de lado: cada pé desliza no apoio para o lado contrário do passo e cruza no ar
-    S, lift, st = 8.0, 1.6, 0.55
+    a.add("body", "rot", lambda t: V(0, 3 * math.sin(TAU * t / L), 0))
+    a.add("arm_l", "rot", lambda t: V(8 * math.sin(TAU * t / L), 0, 0))
+    a.add("sword", "rot", lambda t: V(2 * c2(t, 1.0), 0, 0))
+    step_cycle(a, [dict(chain=["thigh_r", "shin_r", "foot_r"], phase=0.0),
+                   dict(chain=["thigh_l", "shin_l", "foot_l"], phase=0.5)],
+               stride=W["stride"], lift=W["lift"], stance=W["stance"], toe_pitch=8)
+    cape_follow(a)
+
+
+def strafe(m, side):
+    """Passo lateral de esgrimista sem perder a guarda: o pé do lado para onde ele vai sai primeiro, o outro
+    acompanha, e os pés não cruzam (um à frente do outro). É uma marcha (dir left/right): o jogo escolhe pela
+    velocidade de verdade em relação ao corpo e acerta a taxa pelo chão."""
+    sg = 1 if side == "r" else -1
+    S = STRAFE
+    L = S["L"]
+    a = m.anim(f"strafe_{side}", L, loop=True)
+    G = P_guard(crouch=1.5)
+    del G["_feet"]
+    posekeys(a, {0.0: G, L: G})
+    c2 = lambda t, p=0.0: math.cos(TAU * 2 * t / L - p)
+    a.add("body", "pos", lambda t: V(0, 0.35 * c2(t, 0.4), 0))
+    a.add("body", "rot", lambda t: V(0, 0, -sg * 3.0 + 1.0 * c2(t, 0.9)))       # pende para onde vai
+    a.add("chest", "rot", lambda t: V(0, 0, sg * 1.5))
+    a.add("arm_l", "rot", lambda t: V(0, 0, -sg * 4 * math.sin(TAU * t / L)))
+    paths = {s: step_path(L, 0.0 if s == side else 0.5, S["stride"], S["lift"], S["stance"]) for s in ("r", "l")}
 
     def fn(t, s):
         base = V(1.0, 0, 3.0) if s == "r" else V(-0.5, 0, -3.0)
-        ph = 0.0 if s == "r" else 0.5
-        u = ((t / L) + ph) % 1.0
-        if u < st:
-            x = S / 2 - S * (u / st)
-            y = 0.0
-        else:
-            v = (u - st) / (1 - st)
-            x = -S / 2 + S * smooth(v)
-            y = lift * math.sin(math.pi * v)
-        return base + V(sg * x, y, 0), 0.0
+        off, _ = paths[s](t)
+        # o caminho do passo é para a frente (z); de lado, o pé plantado escorrega para o lado contrário
+        return base + V(-sg * off[2], off[1], 0), 0.0
     plant(a, fn=fn)
     cape_follow(a)
 
 
 def backstep(m):
-    """Salto curto para trás (o servidor empurra no mesmo instante), braço livre de contrapeso."""
+    """Salto curto para trás (a animação leva o corpo: root motion, sem empurrão): agacha, empurra com a perna da
+    frente, voa encolhido com o braço livre de contrapeso, pousa amortecendo nos joelhos e volta à guarda."""
     L = BACKSTEP_LEN
     a = m.anim("backstep", L)
-    G = P_guard()
-    up = edit(G, body={"rot": V(-6, -25, 0), "pos": V(0, 0.8, 1.5)}, arm_l={"rot": V(-40, 0, -40)},
-              _feet={"r": (1.0, 1.5, 3.5), "l": (-0.5, 2.2, -1.0)})
-    land = edit(G, body={"rot": V(4, -25, 0), "pos": V(0, -2.2, 0.5)})
-    ff = posekeys(a, {0.0: G, 0.12: up, 0.30: land, L: G})
+    G = guard()
+    R = BACKSTEP_ROOT
+    crouch = edit(G, body={"rot": V(6, -25, 0), "pos": V(0, -3.4, -0.5)}, chest={"rot": V(-12, -5, 0)})
+    air = edit(G, body={"rot": V(-10, -25, 0), "pos": V(0, 4.5, 0.5)}, arm_l={"rot": V(-50, 0, -50)},
+               chest={"rot": V(4, -5, 0)}, head={"rot": V(10, 28, 0)})
+    land = edit(G, body={"rot": V(8, -25, 0), "pos": V(0, -3.2, 0)}, chest={"rot": V(-14, -5, 0)},
+                arm_l={"rot": V(-20, 0, -35)})
+    f0 = ((1.0, 0, 3.0), (-0.5, 0, -3.0))
+    fR = ((1.0, 0, 3.0 + R), (-0.5, 0, -3.0 + R))
+    # no ar os pés sobem junto com o corpo e recolhem (joelhos dobrados), o de trás desce primeiro para o pouso
+    ff = posekeys(a, {0.0: at(G, 0.0, f0),
+                      0.08: (at(crouch, 0.0, f0), "windup"),
+                      0.13: (at(air, 2.0, ((1.0, 2.5, 5.5), (-0.5, 1.5, -0.5))), "snap"),
+                      0.22: (at(air, 10.0, ((1.0, 5.0, 15.0), (-0.5, 6.0, 9.0))), "linear"),
+                      0.29: (at(air, 17.0, ((1.0, 2.0, 21.5), (-0.5, 3.5, 15.0))), "linear"),
+                      0.32: (at(land, R, fR), "linear"),
+                      0.40: (at(land, R, fR), "out"),
+                      L: (at(G, R, fR), "inout")})
     plant(a, ff)
     cape_follow(a, 1.5)
 
@@ -811,6 +928,36 @@ def guard():
 
 
 # --- combos: diagonal descendente, revés horizontal e o final (estocada ou varrida)
+# Cada golpe é um passo: o pé da frente avança no corte e o de trás recolhe depois; a raiz (a entidade) anda junto
+# (root motion), então os três golpes fecham a distância de verdade, ~1 bloco, com os pés parados no chão.
+COMBO_FEET = {
+    # t: (raiz, pé direito (trás), pé esquerdo (frente)) no mundo, model px
+    "thrust": [(0.00, 0.0, (1, 0, 3), (-0.5, 0, -3)), (0.45, -3.5, (1, 0, 3), (-0.5, 0, -10)),
+               (0.60, -5.5, (1, 0, -2), (-0.5, 0, -10)), (0.85, -8.5, (1, 0, -2), (-0.5, 0, -15)),
+               (1.05, -11.0, (1, 0, -8), (-0.5, 0, -15)), (1.27, -10.5, (1, 0, -8), (-0.5, 0, -15)),
+               (1.35, -15.0, (1, 0, -8), (-0.5, 0, -22)), (1.75, -16.0, (1, 0, -12.5), (-0.5, 0, -22)),
+               (2.00, -15.5, (1, 0, -12.5), (-0.5, 0, -18.5))],
+    "sweep": [(0.00, 0.0, (1, 0, 3), (-0.5, 0, -3)), (0.45, -3.5, (1, 0, 3), (-0.5, 0, -10)),
+              (0.60, -5.5, (1, 0, -2), (-0.5, 0, -10)), (0.85, -8.5, (1, 0, -2), (-0.5, 0, -15)),
+              (1.05, -11.0, (1, 0, -8), (-0.5, 0, -15)), (1.18, -11.5, (2.5, 0, -11), (-0.5, 0, -15)),
+              (1.40, -13.0, (2.5, 0, -11), (-2.5, 0, -17)), (1.75, -13.25, (1, 0, -10.5), (-2.5, 0, -17)),
+              (2.00, -13.5, (1, 0, -10.5), (-0.5, 0, -16.5))],
+}
+
+
+# giro dos pés (rot Y, como FOOT_YAW) a partir do quadro: na varrida de meia volta os pés giram com o passo, senão o
+# quadril teria de torcer 85 graus sobre os pés parados
+COMBO_YAW = {"sweep": [(0.00, {"r": -25.0, "l": -25.0}), (1.18, {"r": 10.0, "l": -25.0}),
+                       (1.40, {"r": 10.0, "l": 20.0}), (1.75, {"r": -25.0, "l": 20.0}),
+                       (2.00, {"r": -25.0, "l": -25.0})]}
+
+
+def stepped(table, t):
+    """Raiz e pés do quadro em t (o último quadro da tabela até t)."""
+    row = [r for r in table if r[0] <= t + 1e-6][-1]
+    return row[1], (row[2], row[3])
+
+
 def combo(m, name, final, echo=False):
     # com o Eco, a animação dura ECHO a mais: a sombra termina o terceiro gesto depois que o homem volta à guarda
     # (antes os golpes dela caíam depois do fim do golpe e nunca aconteciam; R0 da reforma)
@@ -818,31 +965,44 @@ def combo(m, name, final, echo=False):
     h1, h2, h3 = COMBO_HITS if final == "thrust" else (COMBO_HITS[0], COMBO_HITS[1], SWEEP_HIT)
     a = m.anim(name, L)
     G = guard()
-    # 1: arma no alto do ombro direito e corta em diagonal para baixo e para a esquerda
-    up1 = pose((0, -35, 0), (0, -1.0, 0), (-2, -15, 0), (4, 45, 0), arm(150, 20, 30, -10), larm(-10, -30, 20), FEET_GUARD)
-    hit1 = pose((0, 10, 0), (0, -1.8, -1.5), (-14, 20, 0), (10, -20, 0), arm(45, -30, 10, -40, 0, -20),
-                larm(-30, -40, 30), ((1.0, 0, 3.0), (-0.5, 0, -5.0)))
+    # 1: arma no alto do ombro direito (o peso vai para trás) e corta em diagonal para baixo e para a esquerda
+    up1 = pose((-3, -38, 0), (0, -1.2, 0.8), (2, -18, 0), (2, 45, 0), arm(155, 22, 32, -12), larm(-10, -30, 20))
+    hit1 = pose((0, 10, 0), (0, -2.4, -0.5), (-14, 20, 0), (10, -20, 0), arm(45, -30, 10, -40, 0, -20),
+                larm(-30, -40, 30))
     # 2: revés: a lâmina passa da esquerda para a direita na altura da cintura
-    up2 = pose((0, 25, 0), (0, -1.5, -1.0), (-10, 25, 0), (8, -40, 0), arm(70, -55, 55, -60, 0, 0),
-               larm(-20, -20, 30), ((1.0, 0, 3.0), (-0.5, 0, -5.0)))
-    hit2 = pose((0, -40, 0), (0, -1.8, -1.5), (-10, -20, 0), (8, 55, 0), arm(80, 45, 5, -40, 0, 30),
-                larm(-30, -50, 20), ((1.0, 0, 3.0), (-0.5, 0, -5.0)))
+    up2 = pose((0, 28, 0), (0, -1.8, 0.3), (-8, 28, 0), (8, -40, 0), arm(70, -58, 58, -62, 0, 0),
+               larm(-20, -20, 30))
+    hit2 = pose((0, -40, 0), (0, -2.4, -0.5), (-10, -20, 0), (8, 55, 0), arm(80, 45, 5, -40, 0, 30),
+                larm(-30, -50, 20))
     if final == "thrust":
-        # aviso: a ponta recua para a cintura, o corpo enrola
-        tell = pose((0, -45, 0), (0, -2.0, 1.0), (-4, -10, 0), (6, 50, 0), arm(-15, 10, 90, -40), larm(10, -40, 40),
-                    ((1.0, 0, 3.5), (-0.5, 0, -3.0)))
-        hit3 = pose((0, -15, 0), (0, -2.6, -4.0), (-18, -10, 0), (16, 25, 0), arm(85, 5, 0, -55), larm(-35, -45, 10),
-                    FEET_LUNGE)
+        # aviso: a ponta recua para a cintura, o corpo enrola e o peso vai todo para a perna de trás
+        tell = pose((2, -48, 0), (0, -2.2, 1.2), (-2, -12, 0), (6, 52, 0), arm(-18, 10, 92, -40), larm(10, -40, 40))
+        hit3 = pose((0, -15, 0), (0, -3.0, -1.0), (-18, -10, 0), (16, 25, 0), arm(85, 5, 0, -55), larm(-35, -45, 10))
     else:
         # aviso: a espada sobe acima do ombro; o final é uma varrida baixa de meia volta
-        tell = pose((0, -60, 0), (0, -1.0, 0.5), (4, -20, 0), (0, 70, 0), arm(165, 35, 25, -5), larm(-20, -40, 30),
-                    FEET_WIDE)
-        hit3 = pose((0, 60, 0), (0, -4.0, -1.0), (-20, 25, 0), (18, -60, 0), arm(70, -25, 0, -45, 0, -30),
-                    larm(-40, -60, 10), ((2.5, 0, 2.0), (-2.5, 0, -4.0)))
+        tell = pose((0, -62, 0), (0, -1.2, 0.5), (4, -22, 0), (0, 70, 0), arm(168, 35, 25, -5), larm(-20, -40, 30))
+        hit3 = pose((0, 60, 0), (0, -4.0, -0.5), (-20, 25, 0), (18, -60, 0), arm(70, -25, 0, -45, 0, -30),
+                    larm(-40, -60, 10))
     after = edit(hit3, body={"rot": hit3["body"]["rot"] * 0.7, "pos": hit3["body"]["pos"] * 0.6})
-    frames = {0.0: G, 0.22: up1, h1: hit1, h1 + 0.10: hit1, h2 - 0.13: up2, h2: hit2, h2 + 0.10: hit2,
-              h3 - 0.22: tell, h3 - 0.08: tell, h3: hit3, h3 + 0.18: after, COMBO_LEN: G, L: G}
-    ff = posekeys(a, frames)
+    T = COMBO_FEET[final]
+    turn = COMBO_YAW.get(final, [])
+
+    def F(P, t, e="inout"):
+        Q = at(P, *stepped(T, t))
+        if turn:
+            Q["_yaw"] = [r for r in turn if r[0] <= t + 1e-6][-1][1]
+        return Q, e
+    frames = {0.0: F(G, 0.0), 0.22: F(up1, 0.22, "windup"),
+              h1: F(hit1, h1, "easeInQuad"), h1 + 0.06: F(over(up1, hit1), h1 + 0.06, "snap"),
+              0.60: F(hit1, 0.60), h2 - 0.13: F(up2, h2 - 0.13, "windup"),
+              h2: F(hit2, h2, "easeInQuad"), h2 + 0.06: F(over(up2, hit2), h2 + 0.06, "snap"),
+              1.05: F(hit2, 1.05),
+              h3 - 0.22: F(tell, h3 - 0.22, "windup"), h3 - 0.08: F(tell, h3 - 0.08, "out"),
+              h3: F(hit3, h3, "easeInCubic"), h3 + 0.06: F(over(tell, hit3, 0.10), h3 + 0.06, "snap"),
+              h3 + 0.18: F(after, h3 + 0.18), 1.75: F(mixp(after, G, 0.5), 1.75), COMBO_LEN: F(G, COMBO_LEN)}
+    if echo:
+        frames[L] = F(G, COMBO_LEN)
+    ff = posekeys(a, frames, lead=LEAD)
     plant(a, ff)
     cape_follow(a, 1.3)
     if echo:
@@ -925,31 +1085,38 @@ def guard_stance(m):
 
 
 def riposte(m):
-    """Desvia para o lado e corta de volta (resposta da guarda): golpe em RIPOSTE['hit']."""
+    """Desvia para o lado direito e corta de volta com um passo à frente (resposta da guarda): golpe em
+    RIPOSTE['hit']. O corpo vai junto (root motion de lado e para a frente)."""
     L, h = RIPOSTE["L"], RIPOSTE["hit"]
     a = m.anim("riposte", L)
-    P = pose((0, -20, 0), (0, -1.6, 0), (-4, -5, 0), (4, 25, 0), arm(85, -10, 60, -105, 0, 0), larm(-10, -30, 30),
-             ((1.5, 0, 3.0), (-1.0, 0, -3.0)))
-    side = pose((0, -35, -5), (1.5, -2.0, 0), (-4, -10, 0), (6, 40, 0), arm(140, 25, 30, -10), larm(-20, -40, 20),
-                ((2.5, 0, 3.0), (0.5, 0, -3.0)))
-    cut = pose((0, 15, 0), (1.0, -2.2, -1.5), (-16, 20, 0), (12, -20, 0), arm(45, -30, 10, -40, 0, -20),
-               larm(-30, -40, 30), ((2.0, 0, 3.0), (0.0, 0, -5.0)))
-    ff = posekeys(a, {0.0: P, h - 0.12: side, h: cut, h + 0.15: cut, L: guard()})
+    P = pose((0, -20, 0), (0, -1.6, 0), (-4, -5, 0), (4, 25, 0), arm(85, -10, 60, -105, 0, 0), larm(-10, -30, 30))
+    side = pose((0, -35, 0), (0.5, -1.6, 0), (-4, -10, -4), (6, 40, 0), arm(140, 25, 30, -10), larm(-20, -40, 20))
+    cut = pose((0, 15, 0), (0, -2.4, -0.5), (-16, 20, 0), (12, -20, 0), arm(45, -30, 10, -40, 0, -20),
+               larm(-30, -40, 30))
+    ff = posekeys(a, {0.0: at(P, (0.0, 0.0), ((1.5, 0, 3), (-1, 0, -3))),
+                      h - 0.12: (at(side, (2.0, 0.0), ((4.5, 0, 3), (-1, 0, -3))), "snap"),
+                      h: (at(cut, (2.5, -3.0), ((4.5, 0, 3), (1.5, 0, -8))), "easeInQuad"),
+                      h + 0.06: (at(over(side, cut), (2.6, -3.4), ((4.5, 0, 3), (1.5, 0, -8))), "snap"),
+                      h + 0.18: at(cut, (2.6, -3.5), ((4.5, 0, 3), (1.5, 0, -8))),
+                      L: at(guard(), (2.75, -4.5), ((3.75, 0, -1.5), (2.25, 0, -7.5)))}, lead=LEAD)
     plant(a, ff)
     cape_follow(a, 1.5)
 
 
 def guard_broken(m):
-    """A espada é jogada para cima, ele recua cambaleando com o braço aberto: a janela de 1,2 s."""
+    """A espada é jogada para cima, ele é empurrado para trás e recua cambaleando, um pé de cada vez, com o braço
+    aberto: a janela de 1,2 s. O recuo é da animação (root motion)."""
     L = GBROKEN_LEN
     a = m.anim("guard_broken", L)
-    P = pose((0, -20, 0), (0, -1.6, 0), (-4, -5, 0), (4, 25, 0), arm(85, -10, 60, -105, 0, 0), larm(-10, -30, 30),
-             ((1.5, 0, 3.0), (-1.0, 0, -3.0)))
-    flung = pose((10, -10, 0), (0, -0.5, 2.0), (12, 0, 0), (-12, 10, 0), arm(170, 35, -5, 10), larm(-30, -70, 10),
-                 ((1.5, 0, 5.0), (-1.0, 0, 0.0)))
-    stagger = pose((6, -15, 4), (0, -1.5, 2.5), (8, -5, 0), (-6, 15, 0), arm(150, 45, 10, 0), larm(-20, -60, 20),
-                   ((2.0, 0, 6.0), (-1.0, 0, 1.5)))
-    ff = posekeys(a, {0.0: P, 0.12: flung, 0.55: stagger, 0.85: stagger, L: guard()})
+    P = pose((0, -20, 0), (0, -1.6, 0), (-4, -5, 0), (4, 25, 0), arm(85, -10, 60, -105, 0, 0), larm(-10, -30, 30))
+    flung = pose((12, -10, 0), (0, -0.8, 1.0), (14, 0, 0), (-14, 10, 0), arm(172, 35, -5, 10), larm(-30, -70, 10))
+    stagger = pose((6, -15, 4), (0, -1.8, 0.5), (8, -5, 0), (-6, 15, 0), arm(150, 45, 10, 0), larm(-20, -60, 20))
+    ff = posekeys(a, {0.0: at(P, 0.0, ((1.5, 0, 3), (-1, 0, -3))),
+                      0.12: (at(flung, 2.0, ((1.5, 0, 3), (-1, 0, -3))), "hit"),
+                      0.30: at(stagger, 4.5, ((2, 0, 11), (-1, 0, -3))),
+                      0.55: at(stagger, 7.0, ((2, 0, 11), (-1, 0, 9.5))),
+                      0.85: at(stagger, 7.5, ((2, 0, 11), (-1, 0, 9.5))),
+                      L: at(guard(), 8.0, ((1, 0, 11), (-0.5, 0, 5)))})
     a.add("head", "rot", lambda t: V(0, 0, 6 * math.sin(TAU * t * 3) * pulse(t, 0.1, 0.3, 0.8, 1.0)))
     plant(a, ff)
     cape_follow(a, 1.8)
@@ -1047,18 +1214,22 @@ def cross_cut(m):
 
 
 def fissure(m):
-    """Ergue a espada com as duas mãos e crava à frente (3 fendas em FISSURE['hit']); a sombra crava a dela
-    0,5 s depois (mais 3 fendas)."""
+    """Ergue a espada com as duas mãos (o corpo sobe na ponta do pé de trás), dá um passo e crava à frente (3 fendas
+    em FISSURE['hit']); a sombra crava a dela 0,5 s depois (mais 3 fendas)."""
     F = FISSURE
     L = F["L"]
     a = m.anim("fissure", L)
     G = guard()
-    raise_ = pose((0, 0, 0), (0, -0.5, 0.5), (8, 0, 0), (-6, 0, 0), arm(170, -10, 10, 0), larm(170, 12, 10),
-                  ((1.5, 0, 2.0), (-1.5, 0, -2.0)))
-    stab = pose((0, 0, 0), (0, -5.0, -1.0), (-35, 0, 0), (30, 0, 0), arm(55, -10, 0, -110), larm(55, 12, 0),
-                ((1.5, 0, 3.0), (-1.5, 0, -4.0)))
-    ff = posekeys(a, {0.0: G, F["hit"] - 0.20: raise_, F["hit"] - 0.10: raise_, F["hit"]: stab,
-                      F["shade"] + 0.15: stab, L: G})
+    raise_ = pose((-4, 0, 0), (0, 0.2, 0.8), (10, 0, 0), (-8, 0, 0), arm(172, -10, 10, 0), larm(172, 12, 10))
+    stab = pose((0, 0, 0), (0, -5.0, 0.0), (-35, 0, 0), (30, 0, 0), arm(55, -10, 0, -110), larm(55, 12, 0))
+    f0 = ((1, 0, 3), (-0.5, 0, -3))
+    f1 = ((1, 0, 3), (-1.5, 0, -8))
+    ff = posekeys(a, {0.0: at(G, 0.0, f0), F["hit"] - 0.22: (at(raise_, 0.5, f0), "windup"),
+                      F["hit"] - 0.10: (at(raise_, 0.5, f0), "out"),
+                      F["hit"]: (at(stab, -3.0, f1), "easeInCubic"),
+                      F["hit"] + 0.05: (at(over(raise_, stab, 0.06), -3.2, f1), "snap"),
+                      F["shade"] + 0.15: at(stab, -3.2, f1),
+                      L: at(G, -4.0, ((1, 0, -1), (-0.5, 0, -7)))}, lead=LEAD)
     plant(a, ff)
     cape_follow(a, 1.6)
     shade_echo(a, F["shade"] - F["hit"])
@@ -1212,29 +1383,84 @@ def defeated(m):
 shade_wave = FS.shade_wave          # a onda da sombra mora no kit dela
 
 
+def enveloped(a, env, fn):
+    """Chama fn() (que acrescenta camadas, como shade_wave) e multiplica as camadas NOVAS por env(t): a onda some
+    num instante marcado (a sombra para na pose de repouso para virar a entidade sem pulo)."""
+    before = {k: len(tr.layers) for k, tr in a.tracks.items()}
+    fn()
+    for k, tr in a.tracks.items():
+        for i in range(before.get(k, 0), len(tr.layers)):
+            f = tr.layers[i]
+            tr.layers[i] = (lambda t, f=f: np.asarray(f(t), float) * env(t))
+
+
 def phase_anims(m):
     a = m.anim("phase1", 2.0, loop=True)
     a.keys("shade_root", "scale", {0.0: 0, 2.0: 0})
     MAC.phase_keys(a, "phase1")
+
+    # --- a entrada (1 -> 2): ela rasga as costas dele com as garras na frente, escorre pelas costas até o chão como
+    # uma poça e se ergue da poça, encurvada, até endireitar no tranco dele (snap). Nada de crescer do nada no ar.
     Pz = POSSESSION
-    a = m.anim("phase_break2", Pz["L"])
-    a.keys("shade_root", "scale", {0.0: 0, 0.55: 0, Pz["rise"]: 0.9, Pz["snap"]: 1.0, Pz["L"]: 1.0}, "inout")
-    a.keys("shade_root", "pos", {0.0: V(0, -24, 4), 0.55: V(0, -24, 4), Pz["rise"]: V(0, -3, 1), Pz["snap"]: V(0, 1, 0),
-                                 Pz["L"]: V(0, 0, 0)}, "inout")
-    a.keys("shade_head", "rot", {0.0: V(0, 0, 0), Pz["rise"]: V(-25, 0, 0), Pz["snap"]: V(10, 0, 0),
-                                 Pz["L"]: V(0, 0, 0)}, "inout")
-    shade_wave(a, Pz["L"], 1.2)
-    MAC.phase_keys(a, "break2", burst=Pz["snap"], end=Pz["L"])
+    L = Pz["L"]
+    tear, drip, pool = 0.55, 0.95, 1.35
+    rise, snap = Pz["rise"], Pz["snap"]
+    a = m.anim("phase_break2", L)
+    a.keys("shade_root", "scale", {0.0: V(0.02, 0.02, 0.02), tear - 0.02: V(0.02, 0.02, 0.02),
+                                   tear + 0.10: (V(0.5, 0.45, 0.5), "snap"), drip: (V(0.85, 0.42, 0.85), "inout"),
+                                   pool: (V(1.25, 0.16, 1.25), "in"), rise: (V(1.05, 0.8, 1.05), "out"),
+                                   snap: (V(1.0, 1.04, 1.0), "hit"), snap + 0.12: (V(1, 1, 1), "settle"),
+                                   L: V(1, 1, 1)})
+    a.keys("shade_root", "pos", {0.0: V(0, 0, -2), tear - 0.02: V(0, 0, -2), tear + 0.10: (V(0, 1, 2.5), "snap"),
+                                 drip: (V(0, -9, 3.5), "in"), pool: (V(0, -20, 3), "in"),
+                                 rise: (V(0, -6, 1), "out"), snap: (V(0, 1, 0), "hit"), L: (V(0, 0, 0), "inout")})
+    for s_, sg in (("r", 1), ("l", -1)):
+        a.keys(f"shade_arm_{s_}", "rot", {0.0: V(20, 0, sg * 120), tear + 0.10: (V(20, 0, sg * 120), "snap"),
+                                          drip: (V(-25, 0, sg * 25), "inout"), pool: V(-10, 0, sg * 10),
+                                          rise - 0.2: (V(70, 0, sg * 15), "out"), snap: (V(0, 0, 0), "hit"),
+                                          L: V(0, 0, 0)})
+        a.keys(f"shade_forearm_{s_}", "rot", {0.0: V(-10, 0, 0), tear + 0.10: V(-10, 0, 0),
+                                              drip: V(10, 0, 0), rise - 0.2: (V(50, 0, 0), "out"),
+                                              snap: (V(0, 0, 0), "hit"), L: V(0, 0, 0)})
+    a.keys("shade_body", "rot", {0.0: V(0, 0, 0), tear + 0.10: V(-10, 0, 0), drip: (V(25, 0, 0), "inout"),
+                                 rise: (V(-25, 0, 0), "out"), snap: (V(4, 0, 0), "hit"), L: V(0, 0, 0)})
+    a.keys("shade_head", "rot", {0.0: V(0, 0, 0), tear + 0.10: V(-20, 0, 0), rise: (V(-25, 0, 0), "out"),
+                                 snap: (V(10, 0, 0), "hit"), L: V(0, 0, 0)})
+    shade_wave(a, L, 1.2)
+    MAC.phase_keys(a, "break2", burst=snap, end=L)
+
     a = m.anim("phase2", 2.8, loop=True)
     shade_wave(a, 2.8)
     MAC.phase_keys(a, "phase2")
+
+    # --- a separação (2 -> 3): ela o agarra por cima dos ombros e o ergue, puxa para trás e para cima com os braços
+    # ainda estendidos para ele, rompe no tombo dele (drop: ele cai de joelhos) e paira atrás dele, voltando à pose
+    # de repouso; em `split` está em SHADE_SPLIT_POS, parada (onda zerada), e some do modelo: a entidade
+    # champion_shade nasce ali, na mesma pose (o Java lê shade_spawn_tick/offset).
     Vd = VOID
-    a = m.anim("phase_break3", Vd["L"])
-    a.keys("shade_root", "pos", {0.0: V(0, 0, 0), Vd["lift"]: V(0, 6, 0), Vd["drop"]: V(0, 8, 2),
-                                 Vd["up"]: V(0, 30, 6), Vd["L"]: V(0, 40, 6)}, "inout")
-    a.keys("shade_root", "scale", {0.0: 1, Vd["up"]: 1, Vd["L"]: 0}, "inout")
-    shade_wave(a, Vd["L"], 1.6)
-    MAC.phase_keys(a, "break3", burst=Vd["drop"], end=Vd["L"])
+    L, split = Vd["L"], Vd["split"]
+    E = V(*SHADE_SPLIT_POS)
+    a = m.anim("phase_break3", L)
+    a.keys("shade_root", "pos", {0.0: V(0, 0, 0), Vd["lift"]: (V(0, 2, -1.5), "windup"),
+                                 Vd["drop"] - 0.1: (V(0, 6, 6), "in"), Vd["drop"]: (E + V(0, 0, 1.5), "hit"),
+                                 2.4: (E, "inout"), split: E})
+    a.keys("shade_root", "scale", {0.0: V(1, 1, 1), split - 0.01: V(1, 1, 1), split: (V(0, 0, 0), "step"),
+                                   L: V(0, 0, 0)})
+    for s_, sg in (("r", 1), ("l", -1)):
+        a.keys(f"shade_arm_{s_}", "rot", {0.0: V(0, 0, 0), Vd["lift"]: (V(75, 0, sg * 8), "windup"),
+                                          Vd["drop"] - 0.1: (V(95, 0, 0), "in"),
+                                          Vd["drop"] + 0.08: (V(-30, 0, sg * 60), "hit"),
+                                          3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
+        a.keys(f"shade_forearm_{s_}", "rot", {0.0: V(0, 0, 0), Vd["lift"]: (V(45, 0, 0), "windup"),
+                                              Vd["drop"] - 0.1: V(10, 0, 0), Vd["drop"] + 0.08: (V(-15, 0, 0), "hit"),
+                                              3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
+    a.keys("shade_body", "rot", {0.0: V(0, 0, 0), Vd["lift"]: (V(-25, 0, 0), "windup"),
+                                 Vd["drop"] - 0.1: (V(20, 0, 0), "in"), Vd["drop"] + 0.08: (V(28, 0, 0), "hit"),
+                                 3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
+    a.keys("shade_head", "rot", {0.0: V(0, 0, 0), Vd["lift"]: V(-15, 0, 0), Vd["drop"]: (V(30, 0, 0), "hit"),
+                                 3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
+    enveloped(a, lambda t: 1.0 - smooth((t - 2.6) / (split - 2.6)), lambda: shade_wave(a, L, 1.6))
+    MAC.phase_keys(a, "break3", burst=Vd["drop"], end=L)
     a = m.anim("phase3", 2.0, loop=True)
     a.keys("shade_root", "scale", {0.0: 0, 2.0: 0})
     MAC.phase_keys(a, "phase3")
@@ -1244,6 +1470,7 @@ def animate(m):
     idle(m)
     walk(m)
     run(m)
+    walk_back(m)
     strafe(m, "l")
     strafe(m, "r")
     backstep(m)
@@ -1325,8 +1552,7 @@ def combo_attack(name, final, echo, mul=1.0):
         hits.append(hit(h3, 1.1 * mul, 3.2, 40, 0.5, CLANG(0.9), SPARK))
     else:
         hits.append(hit(h3, 1.0 * mul, 2.4, 360, 0.6, SWING(0.8), SWEEP_FX, aoe=True))
-    lunges = [{"tick": hit_tick(h1) - 2, "forward": 0.25}, {"tick": hit_tick(h2) - 2, "forward": 0.2},
-              {"tick": hit_tick(h3) - 2, "forward": 0.55 if final == "thrust" else 0.15}]
+    # sem "lunges": o corpo anda pela animação (model.root_motion), os pés não patinam
     if echo:
         # a sombra repete os três golpes ECHO depois, com o alcance dela
         for t0, base in ((h1, 0.8), (h2, 0.8), (h3, 0.8)):
@@ -1334,7 +1560,7 @@ def combo_attack(name, final, echo, mul=1.0):
                             SHADE_FX, aoe=True))
     return {"anim": name, "weight": 3.0, "min_range": 0.0, "max_range": 2.6,
             "length_ticks": ticks(COMBO_LEN + (ECHO if echo else 0.0)),
-            "cooldown_ticks": 16, "turn_speed": 22, "hits": hits, "lunges": lunges}
+            "cooldown_ticks": 16, "turn_speed": 22, "hits": hits}
 
 
 def dash_move(lock, t0, t1, cut, dist=9.0, width=0.8, dmg=1.6, extra_sounds=()):
@@ -1401,6 +1627,23 @@ def lang_entries():
     pt["effect.oldstories.forgetting"] = "Esquecimento"
     en["effect.oldstories.forgetting"] = "Forgetting"
     return {"pt_br": pt, "en_us": en}
+
+
+def strafe_speed():
+    """Fração da velocidade do mob no rodeio para a marcha de lado tocar na taxa 1 (o passo acompanha o chão):
+    a conta do chão do vanilla (forge.core.ground_speed) ao contrário."""
+    v = STRAFE["stride"] / 16.0 / STRAFE["L"]                      # blocos por segundo na taxa 1
+    s = math.sqrt(v / (20.0 * GROUND_K))
+    return round(s / SPEED, 3)
+
+
+def root_json(m):
+    """model.root_motion: {animação: [[tick, frente, direita], ...]} em blocos, cumulativo desde o começo dela; o
+    Java move o corpo por isto enquanto a animação toca (golpe ou ação) em vez de empurrar por física."""
+    return {name: a.root_ticks(hit_tick) for name, a in m.anims.items() if a.root is not None}
+
+
+SPEED = 0.30
 
 
 def mob_json(ident):
@@ -1515,7 +1758,7 @@ def mob_json(ident):
         "name": MOB_NAME, "level": 15, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
         "health": 1500, "damage": 20, "defense": 14, "resistance": 8, "evasion": 0.05,
-        "speed": 0.30, "follow_range": 40, "xp": 1500, "coins_min": 80, "coins_max": 140,
+        "speed": SPEED, "follow_range": 40, "xp": 1500, "coins_min": 80, "coins_max": 140,
         "sounds": {"hurt": snd("entity.player.hurt", 1.0, 0.8, 0.08), "death": snd("entity.player.death", 1.0, 0.7)},
         "movement": {"stroll": 0.75, "chase": 1.2, "return_home": 1.0},
         "model": {
@@ -1540,10 +1783,11 @@ def mob_json(ident):
                                                "offset": [0, 1.4, -0.8], "spread": [0.3, 0.3, 0.3], "speed": 0.4},
                                               {"particle": {"type": "minecraft:electric_spark"}, "count": 6,
                                                "offset": [0, 1.4, -0.8], "spread": [0.2, 0.2, 0.2], "speed": 0.2}]},
-                "duel": {"min_distance": 3.0, "max_distance": 5.0, "strafe_speed": 0.75,
+                "duel": {"min_distance": 3.0, "max_distance": 5.0, "strafe_speed": strafe_speed(),
+                         "step_height": 1.0, "hop_anim": "pillar_hop", "hop_ticks": ticks(HOP["L"]),
                          "strafe_ticks_min": 25, "strafe_ticks_max": 60,
                          "strafe_left": "strafe_l", "strafe_right": "strafe_r",
-                         "backstep_anim": "backstep", "backstep_ticks": ticks(BACKSTEP_LEN), "backstep_push": 0.75,
+                         "backstep_anim": "backstep", "backstep_ticks": ticks(BACKSTEP_LEN), "backstep_push": 0.0,
                          "backstep_after_hits": 2, "backstep_window_ticks": 40, "backstep_cooldown_ticks": 60},
                 "phases": [
                     {"health_fraction": 0.60, "transition_anim": "possession",
@@ -1570,7 +1814,11 @@ def mob_json(ident):
                      "burst_sounds": [snd("entity.warden.sonic_boom", 1.0, 0.6), snd("entity.player.hurt", 1.0, 0.6)],
                      "burst_particles": [{"particle": dust((90, 40, 90), 2.2), "count": 80, "offset": [0, 3.0, 0.4],
                                           "spread": [1.0, 2.0, 1.0], "speed": 0.15}],
-                     "shade_entity": "oldstories:champion_shade", **phase_common()},
+                     "shade_entity": "oldstories:champion_shade",
+                     # a sombra do modelo some em `split` e a entidade nasce ali, na mesma pose (phase_break3)
+                     "shade_spawn": {"tick": hit_tick(VOID["split"]), "right": SHADE_SPLIT_POS[0] / 16,
+                                     "up": SHADE_SPLIT_POS[1] / 16, "back": SHADE_SPLIT_POS[2] / 16},
+                     **phase_common()},
                 ],
                 "moves": moves,
                 "defeat": {"anim": "kneel", "anim_ticks": ticks(KNEEL_LEN), "loop_anim": "defeated",

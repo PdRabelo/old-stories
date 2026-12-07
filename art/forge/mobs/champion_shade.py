@@ -74,11 +74,27 @@ def memory_bite(m):
 
 
 def emerge(m):
-    """Nasce: sobe do chão e cresce (a sombra que se soltou do campeão)."""
-    a = m.anim("emerge", EMERGE_LEN)
-    a.keys("shade_root", "scale", {0.0: 0.2, EMERGE_LEN: 1.0}, "inout")
-    a.keys("shade_root", "pos", {0.0: V(0, -20, 0), EMERGE_LEN: V(0, 0, 0)}, "inout")
-    shade_wave(a, EMERGE_LEN, 1.5)
+    """Nasce onde a sombra do campeão estava, na mesma pose (repouso, parada: o fim do phase_break3 dele), então
+    a troca não pula. Daí se sacode: o corpo se endireita e se abre, os braços se espalham com as garras, a
+    cabeça se joga para trás num grito mudo e a onda dos farrapos volta aos poucos."""
+    L = EMERGE_LEN
+    a = m.anim("emerge", L)
+    rest = {"shade_body": {"rot": V(0, 0, 0)}, "shade_head": {"rot": V(0, 0, 0)},
+            "shade_arm_r": {"rot": V(0, 0, 0)}, "shade_arm_l": {"rot": V(0, 0, 0)},
+            "shade_forearm_r": {"rot": V(0, 0, 0)}, "shade_forearm_l": {"rot": V(0, 0, 0)},
+            "shade_root": {"pos": V(0, 0, 0)}}
+    coil = {"shade_body": {"rot": V(-18, 0, 0)}, "shade_head": {"rot": V(-20, 0, 0)},
+            "shade_arm_r": {"rot": V(30, 0, -10)}, "shade_arm_l": {"rot": V(30, 0, 10)},
+            "shade_forearm_r": {"rot": V(40, 0, 0)}, "shade_forearm_l": {"rot": V(40, 0, 0)},
+            "shade_root": {"pos": V(0, -1.5, 0)}}
+    spread = {"shade_body": {"rot": V(14, 0, 0)}, "shade_head": {"rot": V(32, 0, 0)},
+              "shade_arm_r": {"rot": V(-10, 0, 75)}, "shade_arm_l": {"rot": V(-10, 0, -75)},
+              "shade_forearm_r": {"rot": V(-20, 0, 0)}, "shade_forearm_l": {"rot": V(-20, 0, 0)},
+              "shade_root": {"pos": V(0, 2.5, 0)}}
+    posekeys(a, {0.0: rest, 0.45: (coil, "windup"), 0.75: (spread, "snap"), 1.05: (spread, "out"),
+                 L: (rest, "inout")})
+    a.add("shade_jaw", "rot", lambda t: V(35 * pulse(t, 0.7, 0.8, 1.05, 1.3), 0, 0))
+    fc.enveloped(a, lambda t: smooth(t / L), lambda: shade_wave(a, L, 1.5))
 
 
 def mob_json(ident):
@@ -135,7 +151,8 @@ def build(ident="champion_shade"):
     cleave(m)
     memory_bite(m)
     emerge(m)
-    m.anim("perch", 1.0, loop=True).keys("shade_root", "scale", {0.0: 0.2, 1.0: 0.2})
+    # parada antes de acordar (o tick em que nasce): a pose de repouso, igual ao fim do phase_break3 do campeão
+    m.anim("perch", 1.0, loop=True).keys("shade_root", "scale", {0.0: 1.0, 1.0: 1.0})
     m.gait("walk", stride=6.0)
     m.mob_json = mob_json(ident)
     m.preview = {"center": (0, 40, 6), "scale": 2.4}

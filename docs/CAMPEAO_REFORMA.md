@@ -355,3 +355,42 @@ a prévia antes do Java.
 - **Teste no jogo (forma):** `/oldstories spawn oldstories:fallen_champion` e lute até a fase 3, olhando de perto e de
   longe, com e sem shader. Nada pode piscar; os cristais rompem a ombreira esquerda no tranco da fase 2 e tomam o peito,
   a têmpora e as costas na fase 3; a sombra opaca sai na fase 3 (a animação de saída ainda é a velha, refeita na R2).
+
+### R2, primeira parte (2026-12-07, prévias; nada instalado, Java não mudou)
+- **Marchas com direção** (forja, `art/forge/core.py`): `m.gait(anim, dir="forward"|"back"|"left"|"right")`. A medida
+  da passada segue o eixo da marcha (o pé apoiado escorrega contra o lado para onde o corpo vai) e cada direção tem
+  a própria lista com enter/exit; o JSON leva `"dir"` nas que não são para a frente. O campeão tem cinco: `walk` e
+  `run` (frente), `walk_back` (recuo em guarda, novo), `strafe_l` e `strafe_r` (passo lateral de esgrimista, os pés
+  não cruzam; agora são marchas, não ações). Passada medida: frente 1,34 e 2,35, trás 1,10, lados 0,92 bloco/ciclo;
+  todas sem aviso de pé arrastando. O `strafe_speed` do duelo sai da marcha de lado (0,547: a passada na taxa 1).
+- **Bote medido pela animação (root motion)**: `Anim.set_root` guarda quanto a entidade anda; os pés dos golpes
+  são escritos no MUNDO (`at(pose, raiz, pés)`), o `plant` subtrai a raiz e trava o giro do pé no chão (a coxa gira
+  em Y; `leg_ik` ganhou a restrição de `yaw`), então o pé plantado não escorrega nem roda quando o quadril torce. O
+  JSON ganha `model.root_motion` (`{animação: [[tick, frente, direita], ...]}`, blocos, cumulativo) e os combos perdem
+  os `lunges`. Golpes com raiz: os 4 combos (~1 bloco nos três golpes: cada corte é um passo à frente e o pé de trás
+  recolhe), `riposte` (de lado e à frente), `backstep` (1,25 bloco, sem empurrão: `backstep_push` 0), `guard_broken`
+  (recua 0,5 cambaleando, um pé de cada vez) e `fissure` (passo no golpe). Escorregão medido no espaço da forja com
+  os pés plantados: 1 a 3 px em 2 s; o giro do pé plantado: 2 a 5 graus (18 na varrida, onde o pé gira no passo).
+- **Peso e antecipação**: o ease de cada quadro molda o trecho (preparação lenta, golpe acelerando até o impacto,
+  sobra de 10 a 15% depois do contato, `over()`, e assentar), e a ação sobreposta (`LEAD`): o quadril chega à pose
+  0,06 s antes da espada, o peito 0,04, o braço 0,02; o impacto do JSON continua no tempo marcado. A corrida ficou
+  mais baixa e pesada (o quadril afunda no apoio, a cabeça firme).
+- **Entrada da sombra** (`phase_break2`): rasga as costas dele com as garras abertas, escorre pelas costas até o
+  chão como uma poça (achatada) e se ergue dela encurvada até endireitar no tranco dele. **Separação**
+  (`phase_break3`): agarra por cima dos ombros e o ergue, puxa para trás com os braços ainda estendidos para ele,
+  rompe no tombo (ele cai de joelhos) e volta à pose de repouso pairando atrás dele (`SHADE_SPLIT_POS`, 0,5 acima e
+  0,625 atrás). Em `split` (3,35 s) ela some do modelo e a `champion_shade` nasce ali, na mesma pose (diferença
+  medida: 0,01 grau); o `emerge` dela parte do repouso e se sacode (grito mudo, braços abertos), e o `perch` dela
+  virou o repouso em escala 1. O JSON da fase 3 ganha `shade_spawn` (tick e deslocamento) para o Java.
+- **Ferramenta de prévia**: `python -m forge.mobs.fallen_champion_r2 [animações]` grava em
+  `art/forge/out/fallen_champion/r2/` um GIF por animação (perfil e 3/4, com a animação de fase por cima) e o CHÃO
+  ANDANDO pela raiz ou pela passada da marcha (pé plantado parado no ladrilho = não patina), mais `escorregar.txt`.
+- **Campos novos no JSON que só valem com o Java da parte 2** (por isso nada foi instalado): `gaits[].dir`,
+  `model.root_motion`, `boss.duel.step_height`, `hop_anim`, `hop_ticks`, `boss.phases[].shade_spawn`.
+- **Parte 2 (Java, depois dos GIFs aprovados):** marcha pela velocidade medida contra o corpo (balde por ângulo com
+  folga); root motion no servidor para golpe e ação (`move` com colisão, para colado no alvo); passo-relâmpago que
+  segue o chão (amostra a altura no caminho, sobe e desce até 1,5, para em parede de verdade ou beirada maior); rodeio
+  por pontos de navegação encarando o alvo (`DuelMoveControl` em modo de encarar; `step_height` 1 sobe o degrau sem
+  pulo; preso 1 s troca de lado, preso de novo fecha com o pulo `hop_anim`); sombra solta nascendo no `shade_spawn`.
+  Nota: o passo lateral de hoje tocava a animação trocada (no vanilla, `strafe` com lado positivo anda para a
+  esquerda e o duelista tocava `strafe_r`); com a marcha pela velocidade isso some.

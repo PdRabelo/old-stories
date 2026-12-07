@@ -27,7 +27,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "17";
+    private static final String PROTOCOL_VERSION = "18";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -123,6 +123,11 @@ public final class ModNetwork {
 
         registrar.playToClient(SyncRentalPayload.TYPE, SyncRentalPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.oldstories.client.ClientRental.update(payload)));
+
+        // o que o jogador sabe da ferraria: receitas e ligas, conhecidas ou não (O8-4)
+        registrar.playToClient(SyncSmithKnowledgePayload.TYPE, SyncSmithKnowledgePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.oldstories.client.ClientSmithKnowledge.update(payload)));
 
         registrar.playToServer(ToggleWorkshopPayload.TYPE, ToggleWorkshopPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {

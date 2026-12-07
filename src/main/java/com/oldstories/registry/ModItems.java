@@ -11,6 +11,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.oldstories.OldStories;
 import com.oldstories.harvest.HarvestToolItem;
+import com.oldstories.smithing.SmithSketchItem;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -95,12 +96,14 @@ public final class ModItems {
 
     /**
      * Itens com comportamento próprio declaram {@code "class"} no arquivo:
-     * {@code harvest_tool} = ferramenta de coleta ({@link HarvestToolItem}).
+     * {@code harvest_tool} = ferramenta de coleta ({@link HarvestToolItem});
+     * {@code smith_sketch} = esboço de ferreiro, lido com clique direito ({@link SmithSketchItem}).
      */
     private static Item create(String id, String itemClass, Item.Properties properties) {
         return switch (itemClass) {
             case "" -> new Item(properties);
             case "harvest_tool" -> new HarvestToolItem(properties);
+            case "smith_sketch" -> new SmithSketchItem(properties);
             default -> {
                 OldStories.LOGGER.warn("Item {}: classe '{}' desconhecida, registrado como item comum", id, itemClass);
                 yield new Item(properties);

@@ -272,6 +272,7 @@ public class OldStoriesClient {
         ClientWorkshop.reset();
         ClientRental.reset();
         ClientSmithing.reset();
+        ClientSmithKnowledge.clear();
         FxClient.reset();
     }
 }

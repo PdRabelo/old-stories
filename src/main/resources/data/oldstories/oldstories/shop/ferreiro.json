@@ -1,0 +1,7 @@
+{
+  "name": "Ferraria da Campina",
+  "buys_all": true,
+  "buy": [
+    { "item": { "id": "oldstories:smith_sketch", "components": { "oldstories:sketch": { "type": "alloy", "id": "oldstories:steel" } } }, "price": 80 }
+  ]
+}

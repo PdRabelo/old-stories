@@ -899,6 +899,35 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     forjar e temperar em óleo como na O8-2. Conferir também: 2 minérios de pé ainda fazem ferro como antes (um
     terceiro de pé avisa "Para liga, agachado"); carvão de pé continua indo para o fogo; um lingote de ferro agachado
     vale como 1 ferro na liga; agachado com a tenaz quente a peça ainda vai ao chão.
+- 2026-12-07: **O8-4, esboços e o que o jogador sabe, escrita; Java sem compilar, aguarda o teste no jogo.**
+  - **Saber:** anexo do jogador `oldstories:smith_knowledge` (receitas e ligas lidas; fica depois da morte). Conhecer
+    = `known: true` no JSON ou ter lido o esboço; a bigorna e o cadinho perguntam a `Sketches`. `steel.json` passou a
+    `known: false`: o aço agora pede o esboço.
+  - **Esboço:** um item só, `smith_sketch` (classe `smith_sketch` na forja e no `oldstories_items.json`), com o
+    componente `oldstories:sketch` = `{type: alloy|recipe, id}`. Clique direito lê: sem o ofício de ferreiro, "Só um
+    ferreiro entende este esboço"; já sabendo, "Você já sabe isto" e fica; abaixo do nível, "Você ainda não entende
+    este esboço (ferraria 15)" e fica; senão ensina, some um e toca a página virando.
+  - **Cliente:** `SyncSmithKnowledgePayload` (protocolo 18) leva todas as receitas e ligas com nível, nome e se o
+    jogador sabe; vai ao entrar, a cada /reload e quando aprende ou esquece. A dica do esboço lê dali: "Esboço: liga
+    de Aço · ferraria 15" e, se já sabe, "Você já sabe isto". Os ingredientes não aparecem antes de ler (o caderno
+    da O8-5 mostra o que se sabe).
+  - **Loja do ferreiro:** `shop/ferreiro.json` (esboço de aço a 80 moedas; compra tudo pelo preço base), `loja:
+    ferreiro` e a opção "Vende esboços?" no YAML dele. **Atenção:** `historia compilar --instalar` apaga do
+    `dialogue/ferreiro.json` as falas de aluguel da O7 (o compilador não conhece `forge_rent`, `forge_extend`,
+    `forge_renting`, `forge_pawned`); nesta etapa o arquivo foi restaurado e a opção nova posta à mão.
+  - **Drop:** o capitão saqueador (`bandit_captain`) solta o esboço de aço com 10%. O `drops` dos mobs passou a
+    aceitar item com componentes (`{"id": ..., "components": {...}}`), como as lojas.
+  - **GM:** `/oldstories smithing list [jogador]`, `learn|forget <recipe|alloy> <id> [jogador]` e
+    `sketch <recipe|alloy> <id>` (dá o esboço).
+  - Roteiro de teste: ferraria 14. Cadinho com 3 `raw_iron` + 1 carvão agachado, fogo branco: o HUD diz "Você não
+    conhece essa liga (Aço)". `/oldstories smithing sketch alloy oldstories:steel`: a dica mostra "Esboço: liga de
+    Aço · ferraria 15". Clique direito: "Você ainda não entende este esboço (ferraria 15)", o esboço fica. Ferraria
+    15, clique direito: aprende, o esboço some; o cadinho agora funde. Segundo esboço: a dica diz "Você já sabe
+    isto" e o clique não o gasta. `/oldstories smithing list` mostra `oldstories:steel`; morrer e conferir de novo;
+    sair e entrar e ver a dica. `forget alloy oldstories:steel` e o cadinho volta a recusar. No ferreiro, "Vende
+    esboços?" abre a loja com o esboço de aço; conferir que "Quero alugar a forja" continua no diálogo. Matar
+    capitães saqueadores (`/oldstories spawn oldstories:bandit_captain`) até cair um esboço. Sem o ofício de
+    ferreiro, ler avisa e não gasta.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
@@ -1033,7 +1062,7 @@ profissão de RPG. Decisões do usuário, já escritas nas seções 0 a 15:
   loja do ferreiro ou de drop. O caderno de ligas é a lista do que se aprendeu, não descoberta (seção 4.2, 12).
 - **Uma coisa nova por tier**: no aço, é a têmpera em óleo. O resto é só número do mini-jogo (seção 0, 5.1).
 
-### 23.1 A O8 em etapas (O8-1 a O8-3 escritas em 2026-12-05 e 06, ver seção 18)
+### 23.1 A O8 em etapas (O8-1 a O8-4 escritas de 2026-12-05 a 07, ver seção 18)
 
 | Etapa | O quê |
 |---|---|

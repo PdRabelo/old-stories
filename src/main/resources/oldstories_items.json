@@ -85,7 +85,8 @@
     {
       "id": "smith_sketch",
       "stack": 16,
-      "kind": "item"
+      "kind": "item",
+      "class": "smith_sketch"
     },
     {
       "id": "smith_tongs",

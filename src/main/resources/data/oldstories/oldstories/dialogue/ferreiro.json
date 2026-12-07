@@ -84,6 +84,15 @@
           ]
         },
         {
+          "text": "Vende esboços?",
+          "actions": [
+            {
+              "type": "open_shop",
+              "shop": "oldstories:ferreiro"
+            }
+          ]
+        },
+        {
           "text": "Até mais."
         }
       ]
@@ -141,7 +150,7 @@
       ]
     },
     "conselho_ferraria": {
-      "text": "Martelando. Cada peça bem feita ensina mais que dez malfeitas.",
+      "text": "Martelando. Cada peça bem feita ensina mais que dez malfeitas. E quando o ferro ficar pouco, aço: três de ferro e um de carvão no cadinho. O esboço eu vendo, mas só serve a quem já tem a mão para ele.",
       "options": [
         {
           "text": "Certo."

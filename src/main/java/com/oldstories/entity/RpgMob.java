@@ -439,7 +439,7 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
                 int max = Math.max(drop.min(), drop.max());
                 int count = drop.min() + getRandom().nextInt(max - drop.min() + 1);
                 if (count > 0) {
-                    spawnAtLocation(new ItemStack(drop.item(), count));
+                    spawnAtLocation(drop.item().copyWithCount(count));
                 }
             }
         }

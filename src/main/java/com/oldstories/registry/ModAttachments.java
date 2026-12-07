@@ -10,6 +10,7 @@ import com.oldstories.player.PlayerStats;
 import com.oldstories.profession.PlayerProfessions;
 import com.oldstories.quest.QuestLog;
 import com.oldstories.skill.SkillState;
+import com.oldstories.smithing.SmithKnowledge;
 import com.oldstories.story.PlayerFactions;
 
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -52,6 +53,14 @@ public final class ModAttachments {
             "player_professions",
             () -> AttachmentType.builder(PlayerProfessions::new)
                     .serialize(PlayerProfessions.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Receitas e ligas da ferraria aprendidas nos esboços (O8-4). Mantidas após a morte. */
+    public static final Supplier<AttachmentType<SmithKnowledge>> SMITH_KNOWLEDGE = ATTACHMENT_TYPES.register(
+            "smith_knowledge",
+            () -> AttachmentType.builder(SmithKnowledge::new)
+                    .serialize(SmithKnowledge.CODEC)
                     .copyOnDeath()
                     .build());
 

@@ -46,8 +46,8 @@ public final class Smithing {
     }
 
     /**
-     * A receita que o jogador forja com este metal: a primeira conhecida (no piloto, as com {@code known}; os esboços
-     * são da O8) que aceita o metal e cabe no nível dele. Null se não há nenhuma. A tela de escolha chega com a
+     * A receita que o jogador forja com este metal: a primeira conhecida ({@code known} no JSON ou lida no esboço,
+     * seção 12) que aceita o metal e cabe no nível dele. Null se não há nenhuma. A tela de escolha chega com a
      * segunda receita.
      */
     @Nullable
@@ -55,7 +55,8 @@ public final class Smithing {
         int level = ProfessionManager.level(player, WorkshopConfig.get().profession());
         for (ResourceLocation id : SmithRecipe.RECIPES.ids().stream().sorted().toList()) {
             SmithRecipe recipe = SmithRecipe.get(id);
-            if (recipe.known() && recipe.results().containsKey(material) && level >= recipe.professionLevel()) {
+            if ((recipe.known() || Sketches.knowledge(player).has(SmithSketch.Kind.RECIPE, id))
+                    && recipe.results().containsKey(material) && level >= recipe.professionLevel()) {
                 return Map.entry(id, recipe);
             }
         }
@@ -67,11 +68,9 @@ public final class Smithing {
         return ProfessionManager.level(player, WorkshopConfig.get().profession());
     }
 
-    /**
-     * Se o jogador conhece a liga (5.2). No piloto, só as com {@code known}; a O8-4 soma as aprendidas no esboço.
-     */
+    /** Se o jogador conhece a liga (5.2): {@code known} no JSON ou lida no esboço (seção 12). */
     public static boolean knowsAlloy(ServerPlayer player, ResourceLocation id, SmithAlloy alloy) {
-        return alloy.known();
+        return alloy.known() || Sketches.knowledge(player).has(SmithSketch.Kind.ALLOY, id);
     }
 
     /** O lingote vira peça em obra da receita, com a mesma temperatura. */

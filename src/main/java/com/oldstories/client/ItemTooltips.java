@@ -2,10 +2,12 @@ package com.oldstories.client;
 
 import java.util.Map;
 
+import com.oldstories.network.SyncSmithKnowledgePayload;
 import com.oldstories.registry.ModDataComponents;
 import com.oldstories.smithing.CrucibleContents;
 import com.oldstories.smithing.ForgedItem;
 import com.oldstories.smithing.SmithMaterial;
+import com.oldstories.smithing.SmithSketch;
 import com.oldstories.smithing.Temperature;
 import com.oldstories.smithing.Workpiece;
 import com.oldstories.smithing.Workshop;
@@ -64,6 +66,20 @@ public final class ItemTooltips {
                     : Component.translatable("oldstories.quench_medium." + forged.execution().quenchMedium());
             event.getToolTip().add(1, Component.translatable("oldstories.item.forged_by", forged.authorName(),
                     Math.round(forged.score() * 100), medium).withStyle(ChatFormatting.DARK_AQUA));
+        }
+        SmithSketch sketch = SmithSketch.of(stack);
+        if (sketch != null) {                                    // o esboço: o que ensina e o nível (O8-4)
+            SyncSmithKnowledgePayload.Entry entry = ClientSmithKnowledge.entry(sketch.kind(), sketch.id());
+            Component name = entry != null ? entry.name() : Component.literal(sketch.id().getPath());
+            String kind = sketch.kind() == SmithSketch.Kind.ALLOY ? "alloy" : "recipe";
+            MutableComponent line = entry != null
+                    ? Component.translatable("oldstories.item.sketch." + kind, name, entry.level())
+                    : Component.translatable("oldstories.item.sketch." + kind + ".nolevel", name);
+            event.getToolTip().add(1, line.withStyle(ChatFormatting.DARK_AQUA));
+            if (entry != null && entry.known()) {
+                event.getToolTip().add(2, Component.translatable("oldstories.item.sketch.known")
+                        .withStyle(ChatFormatting.GRAY));
+            }
         }
         ItemStack held = Workshop.held(stack);
         if (!held.isEmpty()) {                                   // a tenaz: o que ela segura

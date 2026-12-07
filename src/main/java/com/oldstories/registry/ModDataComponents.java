@@ -7,6 +7,7 @@ import com.oldstories.OldStories;
 import com.oldstories.equipment.EquipmentState;
 import com.oldstories.smithing.CrucibleContents;
 import com.oldstories.smithing.ForgedItem;
+import com.oldstories.smithing.SmithSketch;
 import com.oldstories.smithing.Temperature;
 import com.oldstories.smithing.Workpiece;
 
@@ -64,6 +65,13 @@ public final class ModDataComponents {
             () -> DataComponentType.<CrucibleContents>builder()
                     .persistent(CrucibleContents.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(CrucibleContents.CODEC))
+                    .build());
+
+    /** O que o esboço de ferreiro ensina: receita de arma ou liga (O8-4, docs/OFICIOS_FERRARIA.md seção 12). */
+    public static final Supplier<DataComponentType<SmithSketch>> SKETCH = COMPONENTS.register("sketch",
+            () -> DataComponentType.<SmithSketch>builder()
+                    .persistent(SmithSketch.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(SmithSketch.CODEC))
                     .build());
 
     /** A arma montada na bancada: as notas de cada etapa e o autor, para a qualidade da O6 (8.6). */

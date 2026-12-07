@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.oldstories.data.ModCodecs;
 import com.oldstories.mob.ability.MobAbilities;
 import com.oldstories.mob.ability.MobAbility;
 import com.oldstories.mob.fx.Burst;
@@ -16,6 +17,7 @@ import com.oldstories.mob.fx.TimedSound;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Definição de um mob, lida de data/&lt;namespace&gt;/oldstories/mob/&lt;id&gt;.json.
@@ -360,10 +362,13 @@ public record MobDefinition(
         ).apply(instance, Rewards::new));
     }
 
-    /** Um item que pode cair: chance de 0 a 1 e quantidade entre min e max. */
-    public record Drop(Item item, float chance, int min, int max) {
+    /**
+     * Um item que pode cair: chance de 0 a 1 e quantidade entre min e max. {@code item} é o id ou, para um item com
+     * componentes (o esboço de ferreiro, O8-4), um objeto {@code {"id": ..., "components": {...}}}.
+     */
+    public record Drop(ItemStack item, float chance, int min, int max) {
         public static final Codec<Drop> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(Drop::item),
+                ModCodecs.ITEM_STACK.fieldOf("item").forGetter(Drop::item),
                 Codec.floatRange(0F, 1F).optionalFieldOf("chance", 1F).forGetter(Drop::chance),
                 Codec.INT.optionalFieldOf("min", 1).forGetter(Drop::min),
                 Codec.INT.optionalFieldOf("max", 1).forGetter(Drop::max)

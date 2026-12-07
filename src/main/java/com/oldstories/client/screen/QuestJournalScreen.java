@@ -6,10 +6,12 @@ import java.util.List;
 import com.oldstories.client.ClientKeys;
 import com.oldstories.client.ClientProfessions;
 import com.oldstories.client.ClientQuestLog;
+import com.oldstories.client.ClientSmithKnowledge;
 import com.oldstories.client.render.PosterGui;
 import com.oldstories.network.PosterActionPayload;
 import com.oldstories.network.SyncProfessionsPayload;
 import com.oldstories.network.SyncQuestLogPayload;
+import com.oldstories.network.SyncSmithKnowledgePayload;
 import com.oldstories.quest.QuestManager;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -165,9 +167,46 @@ public class QuestJournalScreen extends Screen {
                 Component text = Component.literal((open ? "✔ " : "• ") + u.level() + "  " + u.text());
                 lines.add(new Line(text.getVisualOrderText(), open ? COLOR_DONE : COLOR_MUTED, 6));
             }
+            if (e.id().equals(ClientSmithKnowledge.profession())) {
+                notebookLines(lines, e.level(), textWidth);
+            }
             lines.add(new Line(FormattedCharSequence.EMPTY, COLOR_TEXT, 0));
         }
         return lines;
+    }
+
+    /**
+     * O que o ferreiro sabe (O8-5, docs/OFICIOS_FERRARIA.md 4.2 e 12): as receitas conhecidas e o caderno de ligas, com
+     * os ingredientes de cada uma. Só o que se sabe (de saída ou lido no esboço); o que pede nível acima do atual fica
+     * apagado, com o nível.
+     */
+    private void notebookLines(List<Line> lines, int level, int textWidth) {
+        for (boolean alloys : new boolean[] {false, true}) {
+            List<SyncSmithKnowledgePayload.Entry> known = ClientSmithKnowledge.entries().stream()
+                    .filter(k -> k.alloy() == alloys && k.known()).toList();
+            lines.add(new Line(FormattedCharSequence.EMPTY, COLOR_TEXT, 0));
+            lines.add(new Line(Component.translatable(alloys ? "screen.oldstories.journal.crafts.alloys"
+                    : "screen.oldstories.journal.crafts.recipes").getVisualOrderText(), COLOR_TITLE, 6));
+            if (known.isEmpty()) {
+                for (FormattedCharSequence part : font.split(Component.translatable(alloys
+                        ? "screen.oldstories.journal.crafts.alloys.none"
+                        : "screen.oldstories.journal.crafts.recipes.none"), textWidth - 12)) {
+                    lines.add(new Line(part, COLOR_MUTED, 12));
+                }
+                continue;
+            }
+            for (SyncSmithKnowledgePayload.Entry k : known) {
+                boolean open = level >= k.level();
+                Component text = Component.literal("• ").append(k.name()).append("  ").append(Component.translatable(
+                        "screen.oldstories.journal.crafts.needs", k.level()));
+                lines.add(new Line(text.getVisualOrderText(), open ? COLOR_NAME : COLOR_MUTED, 12));
+                if (alloys && !k.detail().getString().isEmpty()) {
+                    for (FormattedCharSequence part : font.split(k.detail(), textWidth - 20)) {
+                        lines.add(new Line(part, open ? COLOR_TEXT : COLOR_MUTED, 20));
+                    }
+                }
+            }
+        }
     }
 
     /** As linhas da aba aberta que rola (Quests ou Ofícios). */

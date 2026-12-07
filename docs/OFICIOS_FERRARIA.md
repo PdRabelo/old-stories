@@ -929,6 +929,17 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     esboços?" abre a loja com o esboço de aço; conferir que "Quero alugar a forja" continua no diálogo. Matar
     capitães saqueadores (`/oldstories spawn oldstories:bandit_captain`) até cair um esboço. Sem o ofício de
     ferreiro, ler avisa e não gasta.
+- 2026-12-07: **O8-5, o caderno no diário, escrito; Java sem compilar, aguarda o teste no jogo.**
+  - Na aba **Ofícios**, debaixo do ofício de ferreiro: **Receitas** (as conhecidas, com o nível de cada uma) e o
+    **Caderno de ligas** (as ligas aprendidas, com o nível e os ingredientes: "3 Ferro, 1 Carvão"). Só entra o que se
+    sabe (`known` no JSON ou lido no esboço); o que pede nível acima do atual aparece apagado. Sem nenhuma liga:
+    "Nenhuma liga ainda. Esboços se compram com ferreiros ou se acham pelo mundo."
+  - O pacote do que o jogador sabe passou a levar o id do ofício (`forge_workshop/default.json`, `profession`), para o
+    diário saber debaixo de qual ofício pôr o caderno (protocolo 19).
+  - Roteiro de teste: com ferraria, abrir o diário (aba Ofícios): Receitas mostra a espada curta; o caderno diz que
+    não há ligas. Ler o esboço de aço no 15 (ou `/oldstories smithing learn alloy oldstories:steel`): o caderno mostra
+    "Aço  nível 15" e "3 Ferro, 1 Carvão" logo abaixo (com o diário aberto, um `learn` pelo console já aparece). Baixar para
+    ferraria 10: a linha fica apagada. `forget`: some. Sem ofício de ferreiro o caderno não aparece.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 
@@ -1063,7 +1074,7 @@ profissão de RPG. Decisões do usuário, já escritas nas seções 0 a 15:
   loja do ferreiro ou de drop. O caderno de ligas é a lista do que se aprendeu, não descoberta (seção 4.2, 12).
 - **Uma coisa nova por tier**: no aço, é a têmpera em óleo. O resto é só número do mini-jogo (seção 0, 5.1).
 
-### 23.1 A O8 em etapas (O8-1 a O8-4 escritas de 2026-12-05 a 07, ver seção 18)
+### 23.1 A O8 em etapas (O8-1 a O8-5 escritas de 2026-12-05 a 07, ver seção 18)
 
 | Etapa | O quê |
 |---|---|

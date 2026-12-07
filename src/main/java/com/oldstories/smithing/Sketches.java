@@ -121,7 +121,7 @@ public final class Sketches {
                     knows(player, SmithSketch.Kind.ALLOY, e.getKey()), alloy.displayName(),
                     alloy.missing(Map.of())));
         }
-        PacketDistributor.sendToPlayer(player, new SyncSmithKnowledgePayload(entries));
+        PacketDistributor.sendToPlayer(player, new SyncSmithKnowledgePayload(WorkshopConfig.get().profession(), entries));
     }
 
     /** Ao entrar e a cada /reload: receitas e ligas vêm do JSON e podem ter mudado. */

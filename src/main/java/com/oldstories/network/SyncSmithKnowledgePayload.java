@@ -15,10 +15,11 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Servidor → cliente: as receitas e ligas da ferraria e quais o jogador conhece (docs/OFICIOS_FERRARIA.md seção 12).
  * Vai ao entrar, a cada /reload e quando ele aprende ou esquece. O cliente usa na dica do esboço ("Esboço: Aço ·
- * ferraria 15", "Você já sabe isto") e, na O8-5, no caderno do diário. {@code detail} são os ingredientes da liga
- * ("3 Ferro, 1 Carvão"); vazio nas receitas.
+ * ferraria 15", "Você já sabe isto") e no caderno do diário (O8-5, aba Ofícios, sob o ofício {@code profession}).
+ * {@code detail} são os ingredientes da liga ("3 Ferro, 1 Carvão"); vazio nas receitas.
  */
-public record SyncSmithKnowledgePayload(List<Entry> entries) implements CustomPacketPayload {
+public record SyncSmithKnowledgePayload(ResourceLocation profession, List<Entry> entries)
+        implements CustomPacketPayload {
 
     public record Entry(boolean alloy, ResourceLocation id, int level, boolean known, Component name,
                         Component detail) {}
@@ -29,6 +30,7 @@ public record SyncSmithKnowledgePayload(List<Entry> entries) implements CustomPa
             StreamCodec.ofMember(SyncSmithKnowledgePayload::write, SyncSmithKnowledgePayload::read);
 
     private void write(RegistryFriendlyByteBuf buf) {
+        buf.writeResourceLocation(profession);
         buf.writeVarInt(entries.size());
         for (Entry e : entries) {
             buf.writeBoolean(e.alloy());
@@ -41,6 +43,7 @@ public record SyncSmithKnowledgePayload(List<Entry> entries) implements CustomPa
     }
 
     private static SyncSmithKnowledgePayload read(RegistryFriendlyByteBuf buf) {
+        ResourceLocation profession = buf.readResourceLocation();
         int n = buf.readVarInt();
         List<Entry> entries = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
@@ -48,7 +51,7 @@ public record SyncSmithKnowledgePayload(List<Entry> entries) implements CustomPa
                     ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf),
                     ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf)));
         }
-        return new SyncSmithKnowledgePayload(entries);
+        return new SyncSmithKnowledgePayload(profession, entries);
     }
 
     @Override

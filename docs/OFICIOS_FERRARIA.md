@@ -940,7 +940,7 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     não há ligas. Ler o esboço de aço no 15 (ou `/oldstories smithing learn alloy oldstories:steel`): o caderno mostra
     "Aço  nível 15" e "3 Ferro, 1 Carvão" logo abaixo (com o diário aberto, um `learn` pelo console já aparece). Baixar para
     ferraria 10: a linha fica apagada. `forget`: some. Sem ofício de ferreiro o caderno não aparece.
-- 2026-12-07: **O8-6 em curso (arte pela `/forja-item`).**
+- 2026-12-07: **O8-6 (arte pela `/forja-item`) feita; aguarda o teste no jogo.**
   - **Lingote de aço** ("Barra de revenido", `fichas/item_steel_ingot.md`) aprovado e instalado: lingote de molde,
     aço frio, fio polido e revenido na ponta. Na mão e no chão usa o ícone; o 3D (2 px, trapézio) só nos apoios.
   - **Lingote de ferro do mod** (`oldstories:iron_ingot`, "Ferro de molde", `fichas/item_iron_ingot.md`), pedido do
@@ -961,7 +961,13 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     versão em quatro faixas chapadas lia como arco-íris e foi recusada. No `red` do aço a pele escura se fecha menos.
     Teste: `/setblock ~ ~ ~ oldstories:ingot_mold[metal=iron,cast=cold]` e `metal=steel` lado a lado (e `cast=red`),
     de perto e de cima; tirar o lingote e comparar com o item na mão.
-  - Falta: peça em obra sem as variantes de trinca.
+  - **Peça em obra:** as variantes de trinca já tinham saído na O8-1 (forja e mod conferidos). O que faltava era o aço:
+    **peça em obra de aço** (`fichas/item_workpiece_steel.md`) aprovada e instalada, os 4 estágios com a mesma forma,
+    pintura do aço (carepa rala cinza-azulada nos crus, fio polido na lâmina, sem revenido). A propriedade
+    `oldstories:stage` vale estágio + 4 quando o metal é `oldstories:steel` (`OldStoriesClient`, sem compilar).
+    Teste: forjar aço e deixar esfriar em cada estágio; comparar no inventário, na moldura, no ninho e na bigorna com
+    uma peça de ferro no mesmo estágio (a de ferro não muda).
+  - **O8-6 completa** (arte do aço), aguarda o teste no jogo.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 

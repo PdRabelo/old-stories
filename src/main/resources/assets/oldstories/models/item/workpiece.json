@@ -39,6 +39,30 @@
         "oldstories:stage": 3
       },
       "model": "oldstories:item/workpiece_blade"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 4
+      },
+      "model": "oldstories:item/workpiece_steel_bar"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 5
+      },
+      "model": "oldstories:item/workpiece_steel_drawn"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 6
+      },
+      "model": "oldstories:item/workpiece_steel_rough"
+    },
+    {
+      "predicate": {
+        "oldstories:stage": 7
+      },
+      "model": "oldstories:item/workpiece_steel_blade"
     }
   ]
 }

@@ -104,11 +104,16 @@ public class OldStoriesClient {
                     return com.oldstories.smithing.Temperature.of(piece, at) > HOT_GLOW ? 2.0F : 1.0F;
                 }));
         // oldstories:stage (O5): o modelo da peça em obra = estágio (0 barra .. 3 lâmina). Sem trincas (revisão O8).
+        // O8-6: no aço soma 4 (4 barra .. 7 lâmina), as variantes steel_* da forja (fichas/item_workpiece_steel.md).
+        ResourceLocation steel = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "steel");
         event.enqueueWork(() -> ItemProperties.registerGeneric(
                 ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "stage"),
                 (stack, level, entity, seed) -> {
                     com.oldstories.smithing.Workpiece piece = com.oldstories.smithing.Workpiece.of(stack);
-                    return piece == null ? 0.0F : piece.stage();
+                    if (piece == null) {
+                        return 0.0F;
+                    }
+                    return piece.stage() + (steel.equals(piece.material()) ? 4 : 0);
                 }));
         // oldstories:crucible (O5): 0 vazio, 1 com minério, 2 derretido, 3 derretido com escória
         event.enqueueWork(() -> ItemProperties.registerGeneric(

@@ -207,3 +207,9 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   múltiplos de 0,5 px no k=2 (0,75 de espessura falha). Peça que o jogo deita no apoio: autore em pé (+Y) com as
   faces largas em ±Z e a pega no meio; quem deita é o renderizador. `held3d` muda a pilha padrão para 1: ponha
   `stack=64` no META do que empilha (lingote).
+- **Material que se carrega (`steel_ingot`, 2026-12-07):** o `held3d` põe o 3D na mão e no chão; um lingote autorado
+  como placa fina em pé ficou "feio demais, principalmente no chão, mal dá para entender". Item que só precisa do 3D
+  num apoio (lingote no ninho e na bigorna): `META["icon_in"]` com todas as perspectivas menos `none`, e o 3D com
+  volume de verdade (lingote de 2 px, não 1,5). O cartão do 3D não mostra o `icon_in` nem a peça deitada: julgue numa
+  cena própria (apoio + o 3D deitado; chão com o ícone ao lado do vanilla). Revenido em faixas no topo inteiro leu
+  como pincel; só nas rampas de uma ponta e misturado ao tom da face, lê como aço.

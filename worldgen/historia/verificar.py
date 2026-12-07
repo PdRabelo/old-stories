@@ -174,6 +174,8 @@ class Alcance:
             return a.alvo in f.profissoes
         if a.tipo == "vaga":            # todo jogador novo começa com os dois slots livres
             return True
+        if a.tipo in ("aluguel", "penhor"):   # basta o NPC alugar forja (o H01 confere): pagando, acontece
+            return True
         return False
 
     def todas(self, conds) -> bool:
@@ -371,7 +373,9 @@ class _V:
                     self.erro("H01", onde, f"a região {a.alvo} não existe ({a})")
                 elif a.tipo == "profissao" and a.alvo not in cat.profissoes:
                     self.erro("H01", onde, f"a profissão {a.alvo} não existe no mod ({a})")
-        for onde, efs, _, _ in contextos_de_efeito(h):
+                elif a.tipo in ("aluguel", "penhor") and a.alvo not in cat.alugueis:
+                    self.erro("H01", onde, f"o NPC {a.alvo} não aluga forja: falta forge_rental/{a.alvo}.json ({a})")
+        for onde, efs, peca, _ in contextos_de_efeito(h):
             for e in efs:
                 if e.tipo == "item" and not cat.item_existe(e.alvo):
                     self.erro("H01", onde, f"o item {e.alvo} não existe")
@@ -391,6 +395,10 @@ class _V:
                     self.erro("H01", onde, f"a região {e.alvo} não existe")
                 elif e.tipo == "profissao" and e.alvo not in cat.profissoes:
                     self.erro("H01", onde, f"a profissão {e.alvo} não existe no mod")
+                elif e.tipo == "forja":     # age na forja de quem fala: só em fala de NPC que aluga
+                    dono = peca[0] if isinstance(peca, tuple) else None
+                    if not onde.startswith("npc:") or getattr(dono, "id", None) not in cat.alugueis:
+                        self.erro("H01", onde, f"'{e}' só vale na fala de um NPC com forge_rental/<npc>.json")
         escolhas = {}
         for q in h.quests.values():
             onde = f"quest:{q.id}"

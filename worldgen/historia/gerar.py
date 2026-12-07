@@ -107,6 +107,10 @@ class _Gerador:
             return [{"type": "has_profession", "profession": rid(a.alvo)}]
         if a.tipo == "vaga":
             return [{"type": "profession_slot_free", "kind": "gathering" if a.alvo == "coleta" else "craft"}]
+        if a.tipo == "aluguel":
+            return [{"type": "forge_renting", "rental": rid(a.alvo)}]
+        if a.tipo == "penhor":
+            return [{"type": "forge_pawned", "rental": rid(a.alvo)}]
         raise ValueError(a)
 
     def um(self, c) -> dict:
@@ -156,6 +160,8 @@ class _Gerador:
             return {"type": "set_region_state", "region": e.alvo, "state": e.valor}
         if e.tipo == "profissao":
             return {"type": "learn_profession", "profession": rid(e.alvo)}
+        if e.tipo == "forja":         # a forja do NPC que fala (o mod lê o forge_rental dele)
+            return {"type": {"aluga": "forge_rent", "prorroga": "forge_extend", "resgata": "forge_redeem"}[e.alvo]}
         raise ValueError(e)
 
     # ----- quest

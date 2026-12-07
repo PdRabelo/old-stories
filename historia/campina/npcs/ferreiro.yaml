@@ -14,6 +14,9 @@ nos:
     opcoes:
       - {texto: "Quero aprender o ofício de ferreiro.", quando: [sem oficio], ir: ensinar_ferraria}
       - {texto: "Quero aprender a minerar.", quando: [sem coleta], ir: ensinar_mineracao}
+      - {texto: "Quero alugar a forja.", quando: [profissao smithing, {nao: alugando ferreiro}], ir: alugar}
+      - {texto: "Quero mais tempo na forja.", quando: [alugando ferreiro], ir: prorrogar}
+      - {texto: "Vim buscar o que ficou no penhor.", quando: [penhor ferreiro], ir: penhor}
       - {texto: "Como se sobe no ofício?", quando: [profissao smithing], ir: conselho_ferraria}
       - {texto: "Alguma dica de mina?", quando: [profissao mining], ir: conselho_mineracao}
       - {texto: "Vende esboços?", efeitos: [loja ferreiro]}
@@ -40,3 +43,20 @@ nos:
   conselho_mineracao:
     fala: "Ferro sai das pedras velhas. Quanto mais você minera, mais puro ele sai."
     resposta: "Obrigado."
+  # aluguel da forja (O7, docs/OFICIOS_FERRARIA.md seção 15): preço, tempo e penhor em forge_rental/ferreiro.json
+  alugar:
+    fala: "Quinze minutos de forja, contados no relógio, por %rent_price% moedas agora. Livres: %rent_free%. Se faltar tenaz ou martelo, empresto os da casa. Acabou o tempo, o que estiver no fogo fica comigo no penhor."
+    opcoes:
+      - {texto: "Fechado. (%rent_price% moedas)", efeitos: [aluga forja]}
+      - {texto: "Agora não."}
+  prorrogar:
+    fala: "Faltam uns %rent_left% minutos. Mais %extend_minutes% saem por %extend_price% moedas; cada vez que pede, sobe."
+    opcoes:
+      - {texto: "Quero. (%extend_price% moedas)", efeitos: [prorroga forja]}
+      - {texto: "Deixa assim."}
+  penhor:
+    fala: "Guardo %pawn_count% coisa(s) suas, já frias. A taxa é %pawn_fee% moedas. Ou alugue de novo que eu ponho tudo de volta na bigorna."
+    opcoes:
+      - {texto: "Pago a taxa. (%pawn_fee% moedas)", efeitos: [resgata penhor]}
+      - {texto: "Prefiro alugar de novo.", quando: [{nao: alugando ferreiro}], ir: alugar}
+      - {texto: "Depois."}

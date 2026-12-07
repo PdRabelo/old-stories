@@ -20,6 +20,7 @@ class Catalogo:
     lojas: dict = field(default_factory=dict)        # "merchant" -> [ids de item vendidos]
     classes: set = field(default_factory=set)        # "mage", "elementalist"
     profissoes: dict = field(default_factory=dict)   # "smithing" -> "craft" | "gathering" (OFICIOS_FERRARIA 4)
+    alugueis: set = field(default_factory=set)       # NPCs que alugam forja: "ferreiro" (forge_rental/<npc>.json)
     fontes_de_item: dict = field(default_factory=dict)  # item -> [onde se obtém]
     lugares: dict = field(default_factory=dict)      # vitrine -> {lugar:<id> | marca:<id>: dict}
     ocupantes: dict = field(default_factory=dict)    # "<vitrine>/<id>" -> dict
@@ -130,6 +131,8 @@ def carregar_catalogo(repo: Path) -> Catalogo:
         c.classes.add(p.stem)
     for p in sorted((repo / DATA / "profession").glob("*.json")):
         c.profissoes[p.stem] = str(_json(p).get("kind", ""))
+    for p in sorted((repo / DATA / "forge_rental").glob("*.json")):
+        c.alugueis.add(p.stem)
     for p in sorted((repo / DATA / "harvest_node").glob("*.json")):
         j = _json(p)
         lt = j.get("loot_table", "")

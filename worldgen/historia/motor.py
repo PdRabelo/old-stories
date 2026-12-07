@@ -306,6 +306,8 @@ class Motor:
             return c["profession"] in s.profissoes.values() and c["level"] <= 1
         if t == "profession_slot_free":
             return c["kind"] not in s.profissoes
+        if t in ("forge_renting", "forge_pawned"):  # o motor não aluga forja: sem contrato e sem penhor
+            return False
         raise ValueError(f"condição desconhecida no motor: {t}")
 
     # ----- ações
@@ -337,7 +339,7 @@ class Motor:
             self.comecar(a["quest"])
         elif t == "complete_quest":
             self.concluir(a["quest"])
-        elif t == "open_shop":
+        elif t in ("open_shop", "forge_rent", "forge_extend", "forge_redeem"):
             pass
         elif t == "faction_add":
             s.faccoes[a["faction"]] = s.faccoes.get(a["faction"], 0) + a["amount"]

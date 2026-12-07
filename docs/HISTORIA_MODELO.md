@@ -78,6 +78,10 @@ requer:
 O compilador lê cada átomo, confere se o fato existe e traduz para as condições JSON do mod. Átomo
 desconhecido é erro.
 
+Ofícios (docs/OFICIOS_FERRARIA.md): `profissao smithing`, `profissao mining >= 10`, `sem coleta`, `sem oficio`;
+aluguel da forja (seção 15 de lá): `alugando ferreiro` (contrato ativo com o NPC) e `penhor ferreiro` (ele guarda
+peças do jogador). O id é o do NPC, que precisa de `forge_rental/<npc>.json` (H01).
+
 ### 3.3 Efeitos
 
 ```yaml
@@ -89,7 +93,12 @@ efeitos:
   - moedas 20
   - xp 80
   - inicia quest a_carta              # só se disponível
+  - loja merchant                     # abre a loja
+  - aprende smithing                  # profissão
+  - aluga forja                       # aluguel da forja de quem fala; também prorroga forja, resgata penhor
 ```
+
+Os três efeitos de forja só valem na fala de um NPC com `forge_rental/<npc>.json` (H01).
 
 `produz` de uma quest é açúcar para efeitos de marcos.
 

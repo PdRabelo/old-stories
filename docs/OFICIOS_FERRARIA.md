@@ -912,9 +912,10 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     de Aço · ferraria 15" e, se já sabe, "Você já sabe isto". Os ingredientes não aparecem antes de ler (o caderno
     da O8-5 mostra o que se sabe).
   - **Loja do ferreiro:** `shop/ferreiro.json` (esboço de aço a 80 moedas; compra tudo pelo preço base), `loja:
-    ferreiro` e a opção "Vende esboços?" no YAML dele. **Atenção:** `historia compilar --instalar` apaga do
-    `dialogue/ferreiro.json` as falas de aluguel da O7 (o compilador não conhece `forge_rent`, `forge_extend`,
-    `forge_renting`, `forge_pawned`); nesta etapa o arquivo foi restaurado e a opção nova posta à mão.
+    ferreiro` e a opção "Vende esboços?" no YAML dele. As falas de aluguel da O7, antes escritas à mão no
+    `dialogue/ferreiro.json` (e apagadas por `historia compilar --instalar`), passaram para o YAML: o compilador
+    aprendeu `alugando <npc>`, `penhor <npc>`, `aluga forja`, `prorroga forja` e `resgata penhor`
+    (HISTORIA_MODELO 3.2 e 3.3), e o JSON compilado saiu igual ao feito à mão.
   - **Drop:** o capitão saqueador (`bandit_captain`) solta o esboço de aço com 10%. O `drops` dos mobs passou a
     aceitar item com componentes (`{"id": ..., "components": {...}}`), como as lojas.
   - **GM:** `/oldstories smithing list [jogador]`, `learn|forget <recipe|alloy> <id> [jogador]` e

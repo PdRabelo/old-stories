@@ -3,12 +3,16 @@
 Condição: uma lista em que todos os itens valem. Cada item é um átomo em texto curto ("nivel >= 3",
 "quest road_threat concluida", "marco camp_cleared", "escolha mina = norte", "faccao guilda >= 20",
 "classe mage", "classe mage+", "evento feira", "regiao campina <= inquieta", "moedas >= 10", "profissao smithing",
-"profissao mining >= 10", "sem coleta", "sem oficio") ou um dicionário
+"profissao mining >= 10", "sem coleta", "sem oficio", "alugando ferreiro", "penhor ferreiro") ou um dicionário
 {nao: <átomo ou lista>} / {qualquer: [átomos]}.
 
 Efeito: "marco x", "xp 80", "moedas 20", "item minecraft:bread x3", "faccao guilda +10", "classe elementalist",
 "inicia road_threat", "loja merchant", "evento feira", "regiao campina sitiada", "aprende smithing" (profissão,
-docs/OFICIOS_FERRARIA.md seção 4), ou {item: <id ou objeto>, x: 2}.
+docs/OFICIOS_FERRARIA.md seção 4), "aluga forja", "prorroga forja", "resgata penhor" (aluguel da forja do NPC que
+fala, docs/OFICIOS_FERRARIA.md seção 15), ou {item: <id ou objeto>, x: 2}.
+
+"alugando <npc>" vale com o contrato de aluguel ativo com aquele NPC; "penhor <npc>" vale quando ele guarda peças do
+jogador no penhor. O id é o do NPC e o do forge_rental/<npc>.json.
 """
 from __future__ import annotations
 
@@ -28,7 +32,7 @@ class ErroDeSintaxe(ValueError):
 
 @dataclass(frozen=True)
 class Atomo:
-    tipo: str            # nivel moedas quest marco escolha faccao classe evento regiao profissao vaga
+    tipo: str            # nivel moedas quest marco escolha faccao classe evento regiao profissao vaga aluguel penhor
     alvo: str = ""       # id (quest, marco, escolha, facção, classe, evento, região)
     op: str = ""         # comparador, estado da quest, ou "+" na classe (com evoluções)
     valor: object = None  # número, opção da escolha ou estado da região
@@ -68,6 +72,8 @@ _ATOMOS = [
     ("regiao", re.compile(rf"^regiao\s+({ID})\s*(>=|<=|==)\s*({'|'.join(ESTADOS_REGIAO)})$")),
     ("profissao", re.compile(rf"^profissao\s+({ID})(?:\s*(>=)\s*(\d+))?$")),
     ("vaga", re.compile(r"^sem\s+(coleta|oficio)$")),
+    ("aluguel", re.compile(rf"^alugando\s+({ID})$")),
+    ("penhor", re.compile(rf"^penhor\s+({ID})$")),
 ]
 
 
@@ -94,7 +100,7 @@ def atomo(texto: str) -> Atomo:
             return Atomo(tipo, g[0], g[1], g[2], t)
         if tipo == "profissao":       # "profissao x" (tem) ou "profissao x >= N" (nível)
             return Atomo(tipo, g[0], g[1] or "", int(g[2]) if g[2] else None, t)
-        if tipo == "vaga":            # o slot de coleta ou de ofício está livre
+        if tipo in ("vaga", "aluguel", "penhor"):   # slot livre; contrato ativo ou penhor com o NPC
             return Atomo(tipo, g[0], "", None, t)
     raise ErroDeSintaxe(f"condição desconhecida: {texto!r}")
 
@@ -142,7 +148,7 @@ def atomos_positivos(conds) -> list[Atomo]:
 
 @dataclass(frozen=True)
 class Efeito:
-    tipo: str            # marco xp moedas item faccao classe inicia loja evento regiao profissao
+    tipo: str            # marco xp moedas item faccao classe inicia loja evento regiao profissao forja
     alvo: str = ""
     valor: object = None  # número, estado da região, ou (item, quantidade)
     texto: str = ""
@@ -163,6 +169,7 @@ _EFEITOS = [
     ("evento", re.compile(rf"^evento\s+({ID})$")),
     ("regiao", re.compile(rf"^regiao\s+({ID})\s+({'|'.join(ESTADOS_REGIAO)})$")),
     ("profissao", re.compile(rf"^aprende\s+({ID})$")),
+    ("forja", re.compile(r"^(aluga forja|prorroga forja|resgata penhor)$")),
 ]
 
 
@@ -188,6 +195,8 @@ def efeito(item) -> Efeito:
             return Efeito(tipo, g[0], int(g[1]), t)
         if tipo == "regiao":
             return Efeito(tipo, g[0], g[1], t)
+        if tipo == "forja":           # alvo = o verbo: aluga, prorroga, resgata
+            return Efeito(tipo, g[0].split()[0], None, t)
         return Efeito(tipo, g[0], None, t)
     raise ErroDeSintaxe(f"efeito desconhecido: {item!r}")
 
@@ -238,7 +247,7 @@ def chave_de_fato(texto) -> str:
 
 def chave_de_atomo(a: Atomo) -> str | None:
     """O fato que um átomo de condição lê (None para nível e moedas, que não são fatos)."""
-    if a.tipo in ("nivel", "moedas", "vaga"):
+    if a.tipo in ("nivel", "moedas", "vaga", "aluguel", "penhor"):
         return None
     if a.tipo == "escolha":
         return f"escolha:{a.alvo}={a.valor}"

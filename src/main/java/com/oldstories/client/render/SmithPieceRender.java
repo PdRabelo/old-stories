@@ -20,8 +20,8 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@code oldstories:smith_upright}: em pé (o cadinho), com a base no apoio.
  * <li>{@code oldstories:smith_lying_3d}: deitada (a peça em obra, o lingote velado). O 3D é autorado em pé (+Y), então
  * deita e gira 45° para correr na mesma diagonal que o ícone chapado corria.
- * <li>{@code oldstories:smith_bar_stand_in}: lingote sem 3D próprio (o de ferro, que é do jogo base): desenha a barra
- * 3D da peça em obra no lugar dele.
+ * <li>{@code oldstories:smith_bar_stand_in}: lingote sem 3D próprio: desenha a barra 3D da peça em obra no lugar
+ * dele (vazia desde a O8-6, quando o ferro do mod ganhou 3D próprio).
  * <li>O resto: o ícone chapado, deitado, como antes.
  * </ul>
  */

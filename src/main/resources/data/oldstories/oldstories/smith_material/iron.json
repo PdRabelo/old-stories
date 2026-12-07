@@ -1,13 +1,13 @@
 {
   "items": [
     "oldstories:workpiece",
-    "minecraft:iron_ingot"
+    "oldstories:iron_ingot"
   ],
   "ores": [
     "minecraft:raw_iron",
     "oldstories:metal_scrap"
   ],
-  "ingot": "minecraft:iron_ingot",
+  "ingot": "oldstories:iron_ingot",
   "mold_metal": "iron",
   "heat_per_second": 0.18,
   "cool_per_second": 0.035,

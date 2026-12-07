@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
  * (docs/OFICIOS_FERRARIA.md seções 5, 7, 8 e 15). Temperaturas na escala 0 a 100 do calor do braseiro.
  *
  * <pre>
- * {"items": ["oldstories:workpiece", "minecraft:iron_ingot"],
- *  "ores": ["minecraft:raw_iron", "oldstories:metal_scrap"], "ingot": "minecraft:iron_ingot",
+ * {"items": ["oldstories:workpiece", "oldstories:iron_ingot"],
+ *  "ores": ["minecraft:raw_iron", "oldstories:metal_scrap"], "ingot": "oldstories:iron_ingot",
  *  "mold_metal": "iron",
  *  "heat_per_second": 0.18, "cool_per_second": 0.035,
  *  "melt_heat": 70, "ores_per_ingot": 2,

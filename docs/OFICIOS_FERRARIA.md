@@ -940,6 +940,18 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     não há ligas. Ler o esboço de aço no 15 (ou `/oldstories smithing learn alloy oldstories:steel`): o caderno mostra
     "Aço  nível 15" e "3 Ferro, 1 Carvão" logo abaixo (com o diário aberto, um `learn` pelo console já aparece). Baixar para
     ferraria 10: a linha fica apagada. `forget`: some. Sem ofício de ferreiro o caderno não aparece.
+- 2026-12-07: **O8-6 em curso (arte pela `/forja-item`).**
+  - **Lingote de aço** ("Barra de revenido", `fichas/item_steel_ingot.md`) aprovado e instalado: lingote de molde,
+    aço frio, fio polido e revenido na ponta. Na mão e no chão usa o ícone; o 3D (2 px, trapézio) só nos apoios.
+  - **Lingote de ferro do mod** (`oldstories:iron_ingot`, "Ferro de molde", `fichas/item_iron_ingot.md`), pedido do
+    usuário: o do jogo destoava ao lado do aço. Mesmo molde, ferro fosco com carepa. Substitui o `minecraft:iron_ingot`
+    no material ferro (`ingot` e `items`), nas tags `anvil_workable`, `hearth_nestable` e `smith_lying_3d` (3D
+    próprio), no preço base (8) e no drop do capitão saqueador; `smith_bar_stand_in` ficou vazia. O minério continua o
+    `minecraft:raw_iron`. Lingotes de ferro do jogo que já estão em mundos salvos deixam de servir à forja.
+  - Roteiro de teste: `/give @s oldstories:iron_ingot` e `oldstories:steel_ingot` lado a lado no inventário, na mão e
+    no chão; fundir 2 `raw_iron` e despejar: sai o lingote de ferro do mod; ele no ninho, na bigorna e na tenaz (3D
+    deitado); liga do aço com 3 lingotes do mod + 1 carvão; o lingote do jogo agora é recusado pela bigorna e pelo ninho.
+  - Faltam: espada curta de aço, lingoteira com o aço, peça em obra sem as variantes de trinca.
 
 ## 19. Revisão O5b (decidida em 2026-11-29, depois do primeiro teste no jogo)
 

@@ -14,7 +14,7 @@
     "minecraft:coal": 2,
     "minecraft:charcoal": 2,
     "minecraft:iron_nugget": 1,
-    "minecraft:iron_ingot": 8,
+    "oldstories:iron_ingot": 8,
     "minecraft:gold_nugget": 2,
     "minecraft:gold_ingot": 18,
     "minecraft:emerald": 25,

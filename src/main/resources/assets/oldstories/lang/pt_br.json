@@ -542,6 +542,7 @@
   "item.oldstories.salt.desc": "Na água do barril, vira salmoura.",
   "item.oldstories.short_sword.desc": "Feita à mão numa forja de vila. Curta, larga e com a marca de quem a forjou.",
   "item.oldstories.steel_ingot.desc": "Ferro e carvão fundidos juntos. Mais duro que o ferro, pede têmpera em óleo.",
+  "item.oldstories.iron_ingot.desc": "Ferro do afloramento, fundido na lingoteira. O metal de todo ferreiro.",
   "item.oldstories.steel_short_sword.desc": "Aço temperado em óleo. Mais dura e mais fiel que a de ferro, com a marca de quem a forjou.",
   "item.oldstories.slag_scraper.desc": "Tira a escória de cima do metal derretido.",
   "item.oldstories.smith_hammer.desc": "A ferramenta da bigorna.",
@@ -676,5 +677,6 @@
   "command.oldstories.boss.no_fight": "Nenhum chefe lutando por perto.",
   "message.oldstories.boss_music_muted": "O chefe tem trilha sonora, mas o volume de Música está em 0 (Opções > Música e sons).",
   "item.oldstories.steel_ingot": "Lingote de aço",
-  "item.oldstories.steel_short_sword": "Espada curta de aço"
+  "item.oldstories.steel_short_sword": "Espada curta de aço",
+  "item.oldstories.iron_ingot": "Lingote de ferro"
 }

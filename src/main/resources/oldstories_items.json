@@ -18,6 +18,11 @@
       "class": "harvest_tool"
     },
     {
+      "id": "iron_ingot",
+      "stack": 64,
+      "kind": "held3d"
+    },
+    {
       "id": "metal_scrap",
       "stack": 64,
       "kind": "item"

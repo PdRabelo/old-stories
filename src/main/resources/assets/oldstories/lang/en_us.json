@@ -542,6 +542,7 @@
   "item.oldstories.salt.desc": "In the barrel's water, it becomes brine.",
   "item.oldstories.short_sword.desc": "Hand-made at a village forge. Short, broad, bearing its smith's mark.",
   "item.oldstories.steel_ingot.desc": "Iron and charcoal melted together. Harder than iron; it wants an oil quench.",
+  "item.oldstories.iron_ingot.desc": "Outcrop iron, cast in the ingot mould. Every smith's metal.",
   "item.oldstories.steel_short_sword.desc": "Oil-quenched steel. Harder and truer than iron, bearing its smith's mark.",
   "item.oldstories.slag_scraper.desc": "Scrapes the slag off molten metal.",
   "item.oldstories.smith_hammer.desc": "The anvil's tool.",
@@ -676,5 +677,6 @@
   "command.oldstories.boss.no_fight": "No boss fighting nearby.",
   "message.oldstories.boss_music_muted": "The boss has a soundtrack, but your Music volume is at 0 (Options > Music & Sounds).",
   "item.oldstories.steel_ingot": "Steel Ingot",
-  "item.oldstories.steel_short_sword": "Steel Short Sword"
+  "item.oldstories.steel_short_sword": "Steel Short Sword",
+  "item.oldstories.iron_ingot": "Iron Ingot"
 }

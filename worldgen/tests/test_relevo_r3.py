@@ -16,13 +16,13 @@ from mesa.relevo import integracao as I
 from mesa.relevo import proposta as rp
 
 RAIZ = Path(__file__).resolve().parents[1]
-CAMPINA = RAIZ / "vitrines" / "campina"
+CAMPINA = RAIZ / "vitrines" / "ensaio"
 LOTE = [[300, 500], [360, 500], [360, 560], [300, 560]]
 
 
 @pytest.fixture
 def vit(tmp_path):
-    p = tmp_path / "campina"
+    p = tmp_path / "ensaio"
     shutil.copytree(CAMPINA, p, ignore=shutil.ignore_patterns("relevo_*.yaml"))
     return p
 

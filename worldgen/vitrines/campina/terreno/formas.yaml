@@ -1,222 +1,55 @@
-# Pinceladas de relevo da Campina (E3). Formato: docs/MESA_TERRENO.md, seção 2. Aplicadas na ordem.
-# Coordenadas locais: (0, 0) é o canto noroeste, x para leste, z para sul; podem sair da vitrine (0..2047).
-# h = altura do primeiro ar (chão = h - 1). Mar em 63 (a água vai até y 62).
-#
-# Rascunho 2 (2026-11-27): o usuário pediu "mais acidentado, mais rios, mais lagos, mais fantasy". A campina
-# continua campina (dá para andar e plantar), mas cheia de acentos: morros em terraços, o espigão rochoso do
-# oeste, a crista que o rio atravessa por uma garganta, o planalto em dois andares com duas quedas, o campo de
-# pedras-agulha, o cabo de falésia e as agulhas no mar.
+# FUNDO PROVISÓRIO da Campina nova (M0 de docs/CAMPINA_ESCULTURA.md), gerado por rascunho/mapa_v3.py.
+# Só para a Mesa mostrar os degraus por baixo das marcas: degraus lisos, sem escarpa de verdade, sem água.
+# O relevo de verdade é a M1 (escarpas quebradas, regra 0 da carta). Não esculpir em cima disto.
 itens:
   - id: planicie
     pincel: base
-    altura: 76
-    ondulacao: 13          # coxilhas largas
-    comprimento: 340
-    miudo: 2.0
+    altura: 70
+    ondulacao: 6
+    comprimento: 420
+    miudo: 1.0
 
-  # relevo miúdo mais forte no meio da vitrine (some perto das bordas)
-  - id: acidentes
-    pincel: rugosidade
-    pontos: [[1024, 1000]]
-    raio: 1500
-    amplitude: 6
-    comprimento: 80
-
-  # A parede de montanha do norte: prenúncio da vitrine 2. Continua para os dois lados, fora da vitrine.
-  - id: serra_do_norte
+  # o sopé das montanhas da Fortaleza, ao norte (fora da vitrine): a faixa norte sobe para ele
+  - id: sope_do_norte
     pincel: serra
-    pontos: [[-900, 40], [200, -40], [800, 30], [1400, -30], [2100, 50], [3000, 0]]
-    largura: 380
+    pontos: [[-900, -260], [600, -200], [1500, -280], [2400, -220], [3900, -260]]
+    largura: 520
     altura: 150
 
-  # O espigão: um braço rochoso da serra que desce pelo oeste e separa o vale do lago.
-  - id: espigao_do_oeste
-    pincel: serra
-    pontos: [[120, 120], [200, 420], [150, 700], [240, 900]]
-    largura: 150
-    altura: 60
+  - id: mar_do_oeste
+    pincel: mar
+    pontos: [[-900, -900], [300, -900], [300, 0], [330, 130], [290, 330], [250, 512], [210, 662], [150, 812], [110, 982], [150, 1072], [95, 1212], [130, 1362], [170, 1512], [150, 1632], [175, 1712], [160, 1812], [205, 1962], [250, 2112], [235, 2312], [290, 2560], [330, 2760], [390, 2950], [430, 3071], [430, 3900], [-900, 3900]]
+    profundidade: 18
+    praia: 12
 
-  # A crista que corta a campina no meio; o rio passa por ela pela garganta (desfiladeiro, abaixo).
-  - id: crista_central
-    pincel: serra
-    pontos: [[560, 1480], [800, 1380], [1050, 1330], [1250, 1250]]
-    largura: 90
-    altura: 34
-
-  # O planalto do leste, em dois andares (topo absoluto). Ao norte ele encosta na serra e emenda com ela.
-  - id: planalto_leste
+  - id: planalto
     pincel: planalto
-    pontos: [[1300, 150], [1520, 110], [1780, 160], [1850, 560], [1790, 780], [1570, 850], [1390, 800],
-             [1285, 650], [1270, 390]]
-    topo: 132              # 2026-11-27, sessão 3: mais alto (era 112), o usuário pediu relevo mais extremo
+    pontos: [[4106, 1312], [4086, 1458], [4038, 1598], [3988, 1733], [3945, 1869], [3897, 2005], [3825, 2130], [3727, 2237], [3618, 2330], [3507, 2417], [3389, 2493], [3261, 2548], [3129, 2590], [3002, 2638], [2876, 2699], [2742, 2754], [2600, 2778], [2456, 2771], [2314, 2748], [2173, 2720], [2035, 2676], [1906, 2610], [1786, 2530], [1666, 2450], [1544, 2368], [1435, 2268], [1358, 2142], [1310, 2002], [1273, 1862], [1238, 1725], [1214, 1588], [1206, 1449], [1206, 1312], [1200, 1174], [1194, 1032], [1213, 891], [1266, 759], [1340, 638], [1413, 519], [1485, 397], [1568, 280], [1667, 176], [1778, 82], [1894, -9], [2020, -89], [2160, -137], [2310, -145], [2458, -132], [2600, -122], [2741, -115], [2880, -96], [3015, -55], [3145, -3], [3273, 52], [3398, 118], [3506, 208], [3594, 318], [3677, 428], [3769, 531], [3867, 635], [3952, 752], [4014, 883], [4058, 1022], [4092, 1165]]
+    topo: 116
     borda: penhasco
+    patamar: false
 
-  - id: planalto_alto
+  - id: terras_altas
     pincel: planalto
-    # o norte entra na serra (z 40-70): sem a vala no pé da serra, o córrego chega no nível da lagoa
-    pontos: [[1490, 70], [1770, 40], [1800, 420], [1700, 500], [1560, 470], [1480, 330]]
-    topo: 168              # era 134
-    borda: penhasco
-
-  # Morros em terraços (o "fantasy" da campina) e morros comuns.
-  - id: colina_oeste
-    pincel: colina
-    pontos: [[430, 540]]
-    raio: 190
-    altura: 22
-    degraus: 3
-
-  # O morro do marco: uma mesa de penhasco no alto da colina do oeste, com o carvalho gigante sozinho em cima.
-  # Vista de longe de quase toda a campina (sessão 3: "o planalto com o carvalho não chama atenção").
-  - id: morro_do_marco
-    pincel: planalto
-    pontos: [[400, 470], [465, 455], [510, 500], [505, 575], [455, 615], [395, 600], [365, 535]]
+    pontos: [[3460, 1312], [3451, 1396], [3433, 1478], [3413, 1558], [3384, 1637], [3339, 1707], [3279, 1766], [3219, 1820], [3169, 1881], [3122, 1948], [3066, 2010], [3000, 2060], [2928, 2103], [2852, 2142], [2771, 2172], [2686, 2181], [2600, 2172], [2516, 2163], [2431, 2160], [2345, 2154], [2261, 2129], [2187, 2084], [2120, 2030], [2058, 1973], [2003, 1909], [1961, 1837], [1928, 1761], [1891, 1691], [1844, 1625], [1799, 1555], [1772, 1477], [1763, 1394], [1760, 1312], [1759, 1229], [1765, 1146], [1786, 1065], [1814, 986], [1840, 906], [1865, 821], [1905, 742], [1967, 679], [2044, 634], [2122, 597], [2199, 561], [2277, 532], [2358, 516], [2439, 504], [2519, 489], [2600, 472], [2683, 471], [2763, 493], [2838, 527], [2912, 559], [2989, 585], [3065, 616], [3136, 659], [3205, 707], [3275, 758], [3341, 817], [3390, 890], [3415, 975], [3426, 1061], [3439, 1145], [3454, 1228]]
     topo: 156
     borda: penhasco
+    patamar: false
 
-  # Prova de conceito do /relevo (2026-11-28): o vulcão no lugar da colina do sul. Borda da cratera em y 250,
-  # lagoa de lava no fundo, sulcos descendo a encosta, degraus de rocha na saia e um cone parasita a sudoeste.
-  - id: vulcao_do_sul
-    pincel: vulcao
-    pontos: [[1400, 1470]]
-    raio: 300
-    pe: 80
-    topo: 250
-    cratera: 48
-    profundidade: 40
-    sulcos: 0.8
-    degraus: 7
-    cones: [[1215, 1610, 55, 34]]
-
-  # Prova de conceito do /relevo (2026-11-28): o maciço nevado da gaveta. Um paredão de ~80 blocos virado
-  # para o sul, picos nevados em cima e, na base, a gaveta: uma fenda larga e funda escavada no pé do paredão
-  # (as câmaras abaixo). Na frente, três patamares descem até a campina; as cachoeiras caem do alto do paredão
-  # na frente da gaveta e o afluente desce os patamares.
-  - id: paredao_da_gaveta
+  - id: borda_da_cratera
     pincel: planalto
-    pontos: [[430, 40], [1290, 30], [1240, 120], [1150, 190], [1060, 236], [860, 250], [680, 240], [560, 170], [480, 110]]
-    topo: 200
-    borda: penhasco
-    largura_borda: 3
-    patamar: false         # paredão de um lance só
-    recorte: 1.8           # contrafortes e reentrâncias
+    pontos: [[3010, 1312], [3013, 1366], [2997, 1418], [2975, 1467], [2952, 1515], [2921, 1559], [2884, 1596], [2846, 1632], [2802, 1662], [2751, 1676], [2699, 1682], [2650, 1692], [2600, 1701], [2549, 1701], [2497, 1697], [2444, 1688], [2396, 1665], [2356, 1631], [2315, 1597], [2274, 1562], [2243, 1518], [2221, 1469], [2205, 1418], [2200, 1365], [2210, 1312], [2220, 1262], [2225, 1211], [2236, 1161], [2259, 1115], [2287, 1072], [2318, 1030], [2359, 998], [2402, 969], [2445, 937], [2492, 910], [2546, 899], [2600, 901], [2653, 908], [2704, 924], [2750, 949], [2796, 972], [2843, 996], [2881, 1031], [2909, 1075], [2935, 1118], [2960, 1163], [2977, 1211], [2993, 1260]]
+    topo: 180
+    borda: suave
 
-  - id: picos_da_gaveta
-    pincel: serra
-    pontos: [[540, 190], [700, 185], [860, 205], [1000, 180], [1180, 195]]
-    largura: 140
-    altura: 90
-    dentro: [[430, 40], [1290, 30], [1240, 120], [1150, 190], [1060, 236], [860, 250], [680, 240], [560, 170], [480, 110]]
-    borda_dentro: 6
-
-  - id: patamar_da_gaveta
-    pincel: planalto
-    pontos: [[690, 230], [1030, 225], [1050, 300], [960, 335], [790, 340], [680, 300]]
-    topo: 119
-    borda: penhasco
-    largura_borda: 3
-    recorte: 2.2
-
-  - id: patamar_do_meio
-    pincel: planalto
-    pontos: [[650, 290], [1080, 285], [1100, 360], [1000, 400], [760, 405], [640, 360]]
-    topo: 104
-    borda: penhasco
-    largura_borda: 3
-    recorte: 2.2
-
-  - id: patamar_de_baixo
-    pincel: planalto
-    pontos: [[620, 350], [1120, 340], [1140, 420], [1010, 465], [750, 470], [610, 420]]
-    topo: 90
-    borda: penhasco
-    largura_borda: 3
-    recorte: 2.2
-
-  # A gaveta (refeita 2026-11-29, depois do jogo): eram três câmaras grandes que de longe pareciam três bolas
-  # esculpidas. Agora é um salão: a planta cheia de bolhas de tamanhos diferentes que se fundem (vaos.py, salao).
-  # A boca só abre no meio (x ~765..985, onde a planta passa da face em z ~240); os lobos dos lados ficam por
-  # dentro, escondidos. Teto áspero; o piso, as plantas, a luz e as colunas vêm da caverna viva (caverna.py).
-  - id: gaveta
-    pincel: salao
-    pontos: [[700, 205], [735, 180], [790, 172], [840, 160], [900, 166], [960, 175], [1010, 190], [1040, 212],
-             [1020, 232], [985, 238], [960, 252], [925, 262], [880, 266], [835, 262], [795, 254], [765, 240],
-             [730, 232], [705, 224]]
-    piso: 118
-    altura: [22, 62]
-    aspero: 12
-    boca: [[770, 242], [830, 246], [880, 250], [940, 248], [985, 242]]   # a boca: uma só, alta, atrás das quedas
-    boca_altura: 46
-
-  - id: coxilha_do_leste
+  - id: cratera
     pincel: colina
-    pontos: [[1930, 1050]]
-    raio: 210
-    altura: 22
-    degraus: 3
+    pontos: [[2964, 1312], [2966, 1360], [2953, 1406], [2933, 1450], [2912, 1492], [2885, 1531], [2852, 1564], [2818, 1596], [2779, 1623], [2734, 1635], [2688, 1641], [2644, 1649], [2600, 1657], [2555, 1657], [2508, 1654], [2462, 1646], [2419, 1625], [2383, 1595], [2347, 1565], [2311, 1534], [2283, 1495], [2263, 1451], [2249, 1406], [2245, 1359], [2254, 1312], [2263, 1268], [2267, 1223], [2277, 1178], [2297, 1137], [2322, 1099], [2350, 1062], [2386, 1033], [2424, 1008], [2462, 980], [2504, 955], [2552, 945], [2600, 947], [2647, 953], [2692, 968], [2733, 990], [2774, 1010], [2815, 1031], [2849, 1063], [2874, 1102], [2898, 1140], [2919, 1180], [2935, 1222], [2949, 1266]]
+    altura: -58
 
-  - id: morrote_do_vau
-    pincel: colina
-    pontos: [[600, 1700]]
-    raio: 110
-    altura: 14
-
-  # Bacias dos lagos.
-  - id: bacia_do_lago
-    pincel: colina
-    pontos: [[470, 1140]]
-    raio: 270
-    altura: -12
-
-  - id: bacia_dos_juncos
-    pincel: colina
-    pontos: [[1720, 1230]]
-    raio: 170
-    altura: -2
-
-  # A garganta por onde o rio atravessa a crista central.
-  - id: garganta
-    pincel: desfiladeiro
-    pontos: [[905, 1230], [885, 1340], [860, 1470]]
-    largura: 90
-    fundo: 30
-    profundidade: 40
-    piso: 72               # o fundo da garganta (o rio corre nele)
-
-  # O mar do sul, com uma baía na foz do rio.
-  - id: mar_do_sul
-    pincel: mar
-    pontos: [[-900, 1900], [300, 1880], [520, 1905], [620, 1850], [740, 1905], [1000, 1890], [1350, 1950],
-             [1750, 1880], [3000, 1920], [3000, 3000], [-900, 3000]]
-    profundidade: 18
-    praia: 14
-
-  # O cabo de falésia: um planalto que o mar corta (vem depois do mar, para a falésia cair direto na água).
-  - id: cabo_das_gaivotas
+  - id: mesa_da_abadia
     pincel: planalto
-    pontos: [[1080, 1830], [1250, 1800], [1330, 1880], [1300, 2000], [1150, 2010], [1060, 1930]]
-    topo: 96
+    pontos: [[1150, 922], [1144, 971], [1125, 1017], [1094, 1056], [1055, 1087], [1009, 1106], [960, 1112], [911, 1106], [865, 1087], [826, 1056], [795, 1017], [776, 971], [770, 922], [776, 873], [795, 827], [826, 788], [865, 757], [911, 738], [960, 732], [1009, 738], [1055, 757], [1094, 788], [1125, 827], [1144, 873]]
+    topo: 140
     borda: penhasco
-
-  # Pedras-agulha: o campo ao pé do planalto e as agulhas no mar, ao lado do cabo.
-  - id: campo_das_agulhas
-    pincel: agulhas
-    pontos: [[1560, 1000]]
-    quantidade: 9
-    espalhar: 110
-    raio: 9
-    altura: 42
-
-  - id: agulhas_do_mar
-    pincel: agulhas
-    pontos: [[1390, 1990], [1430, 1960], [1460, 2010], [990, 2000]]
-    raio: 7
-    altura: 34
-
-  - id: pedras_do_espigao
-    pincel: agulhas
-    pontos: [[330, 860]]
-    quantidade: 4
-    espalhar: 60
-    raio: 6
-    altura: 26
+    patamar: false

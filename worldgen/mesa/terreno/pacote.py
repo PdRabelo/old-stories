@@ -54,7 +54,7 @@ def mundo(t: Terreno, veg=None) -> World:
     """O pacote de mundo. `veg` = (Chao, Arvores) da sessão 2: entram como peças (sem ar, reserve false)."""
     v = t.vitrine
     cfg_v = v.config
-    semente = seeds.seed("mesa", v.id)
+    semente = seeds.seed("mesa", getattr(v, "semente", None) or v.id)
     cfg = WorldConfig(
         id=f"vitrine_{v.id}", seed=semente & 0x7FFFFFFF, data_version=3955,
         min_x=MUNDO_MIN, min_z=MUNDO_MIN, size_x=MUNDO_TAM, size_z=MUNDO_TAM,

@@ -128,7 +128,6 @@ def _rotulos(t: Terreno, img):
         p = np.asarray(lg["contorno"], dtype=float)
         c = p.mean(axis=0)
         etiqueta(c[0], c[1] + 70, lg["id"])
-    etiqueta(tx / 2, tz - 40, "mar_do_sul")
 
 
 def iso(t: Terreno, destino: Path, passo: int = 2, vy: float = 0.5) -> Path:

@@ -2,7 +2,7 @@
 nome: Pescador
 titulo: Casa da Palafita
 aparencia: minecraft:textures/entity/player/wide/kai.png   # provisória (pele vanilla)
-ocupante: campina/pescador          # posição: a porta da casa_palafita
+ocupante: ensaio/pescador          # posição: a porta da casa_palafita
 inicio: saudacao
 nos:
   saudacao:

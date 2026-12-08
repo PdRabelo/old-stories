@@ -27,15 +27,15 @@ SOBRE = {"id": "ia0100", "tipo": "alfinete", "autor": "ia", "estado": "proposta"
 
 @pytest.fixture
 def vitrine(tmp_path) -> Path:
-    dst = tmp_path / "campina"
-    shutil.copytree(VITRINES / "campina", dst, ignore=shutil.ignore_patterns("__pycache__"))
+    dst = tmp_path / "ensaio"
+    shutil.copytree(VITRINES / "ensaio", dst, ignore=shutil.ignore_patterns("__pycache__"))
     marcas = [LOTE, DENTRO, FORA, FEITA, SOBRE]
     (dst / "marcas.json").write_text(json.dumps({"formato": 1, "marcas": marcas}), encoding="utf-8")
     return dst
 
 
 def test_formato_do_lote():
-    v = carregar(VITRINES / "campina")
+    v = carregar(VITRINES / "ensaio")
     assert erros_marcas(v, [LOTE]) == []
     assert erros_marcas(v, [{**LOTE, "etapa": "pronto"}])
     assert erros_marcas(v, [{**LOTE, "tipo": "linha"}])

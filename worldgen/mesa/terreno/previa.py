@@ -439,7 +439,7 @@ def rodar(v, x0, z0, w, d, de="sul", nome=None, k=0.35, sem=None, lados=None, pa
     props = list(getattr(v, "terreno_propostas", []) if propostas is None else propostas)
     vd = vitrine_com(v, props)
     terreno, _ = _itens(vd, pl)
-    ctx = Contexto(vitrine=v.id, nivel_do_mar=int(v.config["nivel_do_mar"]))
+    ctx = Contexto(vitrine=v.semente, nivel_do_mar=int(v.config["nivel_do_mar"]))
     g = Grade.blocos(x0, z0, w, d)
     h = relevo_recorte(x0, z0, w, d, terreno, ctx)
     if sem:

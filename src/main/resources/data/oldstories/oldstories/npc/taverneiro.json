@@ -3,7 +3,7 @@
   "title": "Taverna da Campina",
   "texture": "minecraft:textures/entity/player/wide/efe.png",
   "dialogue": "oldstories:taverneiro",
-  "occupant": "campina/taverneiro",
+  "occupant": "ensaio/taverneiro",
   "position": {
     "x": -357.5,
     "y": 76,

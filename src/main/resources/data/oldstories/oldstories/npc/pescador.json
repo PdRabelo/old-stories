@@ -3,7 +3,7 @@
   "title": "Casa da Palafita",
   "texture": "minecraft:textures/entity/player/wide/kai.png",
   "dialogue": "oldstories:pescador",
-  "occupant": "campina/pescador",
+  "occupant": "ensaio/pescador",
   "position": {
     "x": -476.5,
     "y": 72,

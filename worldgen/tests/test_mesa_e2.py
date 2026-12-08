@@ -8,7 +8,7 @@ from mesa.obra.kit import Obra, S, papel
 from mesa.obra.modulos import acabar, chamine, meia_agua, telhado_duas_aguas, viga
 from mesa.olho.estrutura import de_nbt
 
-VITRINE = Path(__file__).resolve().parents[1] / "vitrines" / "campina"
+VITRINE = Path(__file__).resolve().parents[1] / "vitrines" / "ensaio"
 FERRARIA = VITRINE / "construcoes" / "ferraria.py"
 
 

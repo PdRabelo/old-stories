@@ -17,8 +17,8 @@ from mesa.pagina import Mesa, gravar_marcas, ler_marcas, servidor
 
 @pytest.fixture
 def vitrine(tmp_path) -> Path:
-    dst = tmp_path / "campina"
-    shutil.copytree(VITRINES / "campina", dst)
+    dst = tmp_path / "ensaio"
+    shutil.copytree(VITRINES / "ensaio", dst)
     (dst / "marcas.json").write_text('{"formato": 1, "marcas": []}\n', encoding="utf-8")
     return dst
 
@@ -49,7 +49,7 @@ ALF = {"id": "u0001", "tipo": "alfinete", "autor": "usuario", "estado": "aceita"
 
 
 def test_erros_marcas():
-    v = carregar(VITRINES / "campina")
+    v = carregar(VITRINES / "ensaio")
     assert erros_marcas(v, [ALF]) == []
     ruins = [
         {**ALF, "pontos": [[3000, 10]]},                                    # fora da vitrine
@@ -67,7 +67,7 @@ def test_erros_marcas():
 def test_api(url, vitrine):
     st, corpo = _req(url + "/api/estado")
     est = json.loads(corpo)
-    assert st == 200 and est["vitrine"]["id"] == "campina" and est["regiao"]
+    assert st == 200 and est["vitrine"]["id"] == "ensaio" and est["regiao"]
     assert est["classes"]["linha"][0] == "estrada"
     fer = next(c for c in est["construcoes"] if c["id"] == "ferraria")
     assert fer["tem_planta"] and any(o["id"] == "ferreiro" for o in fer["ocupantes"])

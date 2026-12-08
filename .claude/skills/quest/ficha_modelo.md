@@ -18,7 +18,7 @@ Uma linha por NPC (como fala, o que quer). Para NPC existente, o tom das falas q
 ## NPCs
 | id | quem | novo? | ocupante | onde está no jogo |
 |---|---|---|---|---|
-| pescador | Tobias, pescador da palafita | dá nome ao rascunho | campina/pescador | casa_palafita/porta (-476, 72, 111) |
+| pescador | Tobias, pescador da palafita | dá nome ao rascunho | ensaio/pescador | casa_palafita/porta (-476, 72, 111) |
 
 ## Quests em ordem
 ### 1. <Título> — `<id>` (tipo lateral | arco | principal | rumor)

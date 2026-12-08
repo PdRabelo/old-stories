@@ -16,7 +16,7 @@ safra nova vai para o balcão, onde o taverneiro a serve.
 | id | quem | novo? | ocupante | onde está no jogo |
 |---|---|---|---|---|
 | cervejeiro | Mestre cervejeiro da taverna. Nome a definir. A ficha da taverna diz que quem faz a cerveja é o filho da taverneira | novo | `campina/cervejeiro` (ocupante a criar) | ainda não: a cervejaria não tem posto (ver "Fora do arco") |
-| taverneiro | Taverneiro, rascunho que já existe | não: ganha falas | `campina/taverneiro` | taverna/balcao (-357.5, 76, 136.5) |
+| taverneiro | Taverneiro, rascunho que já existe | não: ganha falas | `ensaio/taverneiro` | taverna/balcao (-357.5, 76, 136.5) |
 
 ## Quests em ordem
 ### 1. Material para o barril — `material_para_o_barril` (lateral)

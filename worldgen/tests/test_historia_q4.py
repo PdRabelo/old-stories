@@ -215,7 +215,7 @@ def test_cli_arco_escreve_roteiros(hist, cat, capsys):
 def test_contexto(cat):
     h = carregar(REPO / "historia")
     texto = contexto(h, cat)
-    for trecho in ("## Região campina", "`taverneiro`", "campina/ferreiro", "`marca:u0004`",
+    for trecho in ("## Região campina", "`taverneiro`", "ensaio/ferreiro", "`marca:u0004`",
                    "`construcao:taverna`", "`oldstories:bandit`", "`marco:camp_cleared`"):
         assert trecho in texto, trecho
 
@@ -232,6 +232,6 @@ def test_h19_aparece_no_mapa(hist, cat):
     from historia.mapa import mapa
     _arco_da_taverna(hist, npcs=["taverneiro"])
     h = carregar(hist)
-    m = mapa(h, cat, verificar(h, cat, roteiros=False), "campina")
+    m = mapa(h, cat, verificar(h, cat, roteiros=False), "ensaio")
     selo = next(p for p in m["problemas"] if p["codigo"] == "H19")
     assert selo["onde"] == "arco:campina/peixe" and selo["ponto"] is not None

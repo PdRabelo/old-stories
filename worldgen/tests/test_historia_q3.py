@@ -20,7 +20,7 @@ from mesa.obra.modulos import porta
 from mesa.postos import ARQUIVO, YAW, andavel, calcular, no_mundo, postos_locais
 
 REPO = Path(__file__).resolve().parents[2]
-CAMPINA = REPO / "worldgen" / "vitrines" / "campina"
+CAMPINA = REPO / "worldgen" / "vitrines" / "ensaio"
 
 
 @pytest.fixture(scope="session")
@@ -102,6 +102,9 @@ def test_postos_json_em_dia_com_as_obras():
     rel = REPO / "worldgen" / "out" / "terreno" / "construir.json"
     if not rel.exists():
         pytest.skip("sem o relatório do último construir")
+    from mesa.terreno import guardado
+    if guardado.vitrine_de() != "ensaio":        # out/terreno é um só: as obras de lote do ensaio leem o chão dele
+        pytest.skip(f"o lugar guardado é de {guardado.vitrine_de()}, não do ensaio (rode `mesa --vitrine ensaio terreno`)")
     atual = calcular(CAMPINA, json.loads(rel.read_text(encoding="utf-8")))
     gravado = json.loads((CAMPINA / ARQUIVO).read_text(encoding="utf-8"))["construcoes"]
     assert atual == gravado
@@ -121,10 +124,10 @@ def test_campina_limpa_e_com_lugar(cat):
 def test_gerar_escreve_a_posicao_do_posto(cat):
     comp = compilar(carregar(REPO / "historia"), cat)
     j = next(v for k, v in comp.arquivos.items() if k.endswith("npc/taverneiro.json"))
-    pos, _ = cat.lugar_do_ocupante("campina/taverneiro")
+    pos, _ = cat.lugar_do_ocupante("ensaio/taverneiro")
     assert j["position"] == {"x": pos["x"], "y": pos["y"], "z": pos["z"], "yaw": pos["olhar"],
                              "dimension": "minecraft:overworld"}
-    assert j["occupant"] == "campina/taverneiro"
+    assert j["occupant"] == "ensaio/taverneiro"
 
 
 def test_h18_ocupante_e_posicao_juntos(hist, cat):
@@ -133,13 +136,13 @@ def test_h18_ocupante_e_posicao_juntos(hist, cat):
 
 
 def test_h18_ocupante_repetido(hist, cat):
-    mudar(hist / "campina/npcs/pescador.yaml", lambda d: d.update(ocupante="campina/taverneiro"))
+    mudar(hist / "campina/npcs/pescador.yaml", lambda d: d.update(ocupante="ensaio/taverneiro"))
     assert tem(verificar(carregar(hist), cat, roteiros=False), "H18", trecho="já é do NPC")
 
 
 def test_h18_construcao_fora_do_jogo_e_aviso(hist, cat):
     c2 = copy.deepcopy(cat)
-    del c2.postos["campina"]["taverna"]
+    del c2.postos["ensaio"]["taverna"]
     ps = verificar(carregar(hist), c2, roteiros=False)
     assert tem(ps, "H18", "aviso", "ainda não aparece no jogo") and not tem(ps, "H18")
     j = next(v for k, v in compilar(carregar(hist), c2).arquivos.items() if k.endswith("npc/taverneiro.json"))
@@ -148,7 +151,7 @@ def test_h18_construcao_fora_do_jogo_e_aviso(hist, cat):
 
 def test_h18_posto_escolhido_inexistente(hist, cat):
     c2 = copy.deepcopy(cat)
-    c2.ocupantes["campina/taverneiro"]["posto"] = "adega"
+    c2.ocupantes["ensaio/taverneiro"]["posto"] = "adega"
     ps = verificar(carregar(hist), c2, roteiros=False)
     assert tem(ps, "H18", "aviso", "não tem o posto 'adega'")
 
@@ -171,7 +174,7 @@ def test_mapa_da_campina(hist, cat):
     h = carregar(hist)
     ps = verificar(h, cat, roteiros=False)
     assert ps == [], "\n".join(map(str, ps))
-    m = mapa(h, cat, ps + [Problema("H00", "erro", "quest:recado_ao_pescador.falas.oferta", "x")], "campina")
+    m = mapa(h, cat, ps + [Problema("H00", "erro", "quest:recado_ao_pescador.falas.oferta", "x")], "ensaio")
     assert {n["id"] for n in m["npcs"] if not n.get("aposentado")} == {
         "taverneiro", "pescador", "fazendeiro_das_ervas", "herbalista_da_granja", "atendente_da_guilda",
         "ferreiro"}

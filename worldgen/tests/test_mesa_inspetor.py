@@ -10,7 +10,7 @@ from mesa.obra.inspetor import Formas, Inspetor, inspecionar
 from mesa.obra.kit import Obra, S
 from mesa.obra.modulos import acabar, porta
 
-VITRINE = Path(__file__).resolve().parents[1] / "vitrines" / "campina"
+VITRINE = Path(__file__).resolve().parents[1] / "vitrines" / "ensaio"
 PEDRA = S("stone_bricks")
 
 

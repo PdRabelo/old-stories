@@ -3,7 +3,7 @@
 nome: Taverneiro
 titulo: Taverna da Campina
 aparencia: minecraft:textures/entity/player/wide/efe.png   # provisória (pele vanilla)
-ocupante: campina/taverneiro        # posição: o posto "balcao" da taverna (vitrines/campina/postos.json)
+ocupante: ensaio/taverneiro        # posição: o posto "balcao" da taverna (vitrines/ensaio/postos.json)
 inicio: saudacao
 nos:
   saudacao:

@@ -160,9 +160,9 @@ class Mesa:
             lote = achar(v, lote_id)
         except KeyError as e:
             return 404, {"erros": [str(e)]}
-        if not guardado.existe():
-            return 409, {"erros": ["sem o lugar guardado (out/terreno/lugar): rode 'python -m mesa terreno "
-                                   "--sem-regiao' uma vez (~3 min)"]}
+        if not guardado.existe(vitrine=v.id):
+            return 409, {"erros": [f"sem o lugar guardado da vitrine {v.id} (out/terreno/lugar): rode 'python -m mesa "
+                                   f"--vitrine {v.id} terreno --sem-regiao' uma vez (~3 min)"]}
         mt = (guardado.PASTA / "meta.json").stat().st_mtime
         with self.trava:
             if self._lugar is None or self._lugar[0] != mt:

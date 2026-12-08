@@ -5,6 +5,10 @@
 > números abaixo são os dele. Coordenadas em blocos, (0,0) no canto noroeste, x para leste, y para o sul, em
 > 2560 × 2048. Nomes provisórios.
 
+> **2026-12-07, depois:** a Campina passou a 3072 × 3072 e o mapa foi para a Mesa, com 37 pontos novos
+> (87 ao todo). As posições valendo agora são as da Mesa; o plano e a transformação estão em
+> [`CAMPINA_ESCULTURA.md`](CAMPINA_ESCULTURA.md).
+
 ## 1. O que ficou e o que mudou
 
 **Ficou:**

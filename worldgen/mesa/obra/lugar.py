@@ -406,6 +406,13 @@ class Sitio:
                 f"{self.y0} do mundo")
 
 
+def _vitrine_do_yaml(arq) -> str:
+    """O id da vitrine dona de construcoes/<id>.yaml (o vitrine.yaml duas pastas acima)."""
+    import yaml
+    cfg = yaml.safe_load((Path(arq).parent.parent / "vitrine.yaml").read_text(encoding="utf-8")) or {}
+    return str(cfg.get("id") or Path(arq).parent.parent.name)
+
+
 def _yaml_da_obra(oid: str):
     """O construcoes/<id>.yaml da obra que está rodando (pelo arquivo que o `construir` carregou)."""
     import yaml
@@ -441,9 +448,11 @@ def sitio_do_guardado(oid: str) -> Sitio:
     pos = d.get("posicao")
     if not pos:
         raise ValueError(f"{oid}: o yaml não tem posicao (aceite a implantação e rode `mesa lote <id> posicoes`)")
-    if not guardado.existe():
-        raise FileNotFoundError("sem o lugar guardado (out/terreno/lugar): rode 'python -m mesa terreno "
-                                "--sem-regiao' uma vez")
+    vit = _vitrine_do_yaml(arq)
+    if not guardado.existe(vitrine=vit):
+        raise FileNotFoundError(f"sem o lugar guardado da vitrine {vit} (out/terreno/lugar; o de agora é de "
+                                f"{guardado.vitrine_de()}): rode 'python -m mesa --vitrine {vit} terreno --sem-regiao' "
+                                "uma vez")
     mt = (guardado.PASTA / "meta.json").stat().st_mtime
     if _GUARDADO is None or _GUARDADO[0] != mt:
         _GUARDADO = (mt, guardado.carregar())

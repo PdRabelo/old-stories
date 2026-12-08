@@ -156,7 +156,7 @@ def relevo_fino(g: Grade, itens: list[dict], ctx, nome: str, relatorio: list | N
     arq = pasta / f"relevo_{nome}.npz"
     meta_arq = pasta / f"relevo_{nome}.json"
     codigo = _codigo()
-    forma = [len(g.zs), len(g.xs), float(g.xs[0]), float(g.zs[0])]
+    forma = [len(g.zs), len(g.xs), float(g.xs[0]), float(g.zs[0]), str(getattr(ctx, "vitrine", ""))]   # + a semente
     meta = None
     if os.environ.get("MESA_SEM_CACHE") != "1" and arq.exists() and meta_arq.exists():
         try:

@@ -31,7 +31,10 @@ const COR = {
   alfinete: "#ff5a36", posicao: "#ffd84a",
   nivelar: "#c9a46b", elevar: "#b07a3c", baixar: "#5f7fa8", suavizar: "#9fb6a0",
   lote: "#d65cff", gancho: "#7af0d0", relevo: "#ff9a3c",
+  escarpa: "#8b5a2b", costa: "#8fc3d6", lago: "#2f6fbf",
 };
+// o ponto numerado do rascunho do mapa (alfinete com `poi`): cor pelo tipo
+const COR_POI = { G: "#b8322a", Q: "#e8b923", E: "#5fa56a", C: "#8a8a8a", M: "#9b6bd0" };
 const TERRENO = ["nivelar", "elevar", "baixar", "suavizar"];
 let fonte = "regiao";                    // "regiao" (depois) ou "regiao_antes" (antes do último construir)
 const NOME = { area: "área", linha: "linha", alfinete: "alfinete", posicao: "construção", gancho: "gancho" };
@@ -502,10 +505,19 @@ function pintaMarca(m) {
     const p = caminho(m.pontos, false);
     ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
     ctx.lineJoin = ctx.lineCap = "round";
-    ctx.lineWidth = (m.classe === "estrada" ? 7 : 5) + (sel ? 2 : 0); ctx.strokeStyle = sel ? "#fff" : "#000a"; ctx.stroke();
-    ctx.lineWidth = m.classe === "estrada" ? 4 : 2.5; ctx.strokeStyle = c; ctx.stroke();
+    const larga = m.classe === "estrada" || m.classe === "escarpa";
+    ctx.lineWidth = (larga ? 7 : 5) + (sel ? 2 : 0); ctx.strokeStyle = sel ? "#fff" : "#000a"; ctx.stroke();
+    ctx.lineWidth = larga ? 4 : 2.5; ctx.strokeStyle = c; ctx.stroke();
   } else if (m.tipo === "posicao") {
     pintaPlanta(m.alvo.split(":")[1], m.pontos[0], m.rotacao || 0, sel ? "#ffffffaa" : c + "99", sel ? "#fff" : c, m.caixa);
+  } else if (m.tipo === "alfinete" && m.poi) {                 // ponto do mapa: disco com o número
+    const [x, y] = telaBloco(m.pontos[0]), r = (m.poi.tipo === "G" ? 11 : 9) + (sel ? 2 : 0);
+    ctx.setLineDash(m.estado === "proposta" ? [3, 2] : []);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = COR_POI[m.poi.tipo] || "#fff"; ctx.fill();
+    ctx.lineWidth = sel ? 3 : 1.8; ctx.strokeStyle = sel ? "#fff" : "#000"; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = m.poi.tipo === "Q" ? "#2b2620" : "#fff"; ctx.font = `bold ${r > 10 ? 11 : 10}px system-ui`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(m.poi.n), x, y + 0.5);
+    ctx.textBaseline = "alphabetic";
   } else if (m.tipo === "alfinete") {
     const [x, y] = telaBloco(m.pontos[0]);
     ctx.setLineDash([]);
@@ -530,7 +542,7 @@ function pintaMarca(m) {
   if (txt && (sel || m.id === hoverId || foco || mostrar.nomes)) {
     const p = m.tipo === "area" ? centro(m.pontos) : m.pontos[0];
     const [x, y] = telaBloco(p);
-    etiqueta(txt, x, m.tipo === "alfinete" || m.tipo === "gancho" ? y - 28 : y - 4,
+    etiqueta(txt, x, m.poi ? y - 16 : m.tipo === "alfinete" || m.tipo === "gancho" ? y - 28 : y - 4,
              ehLote(m) ? "#5a1f6edd" : m.autor === "ia" ? "#123c63dd" : "#1e1e1edd");
   }
   if (sel && (m.tipo === "area" || m.tipo === "linha")) {
@@ -635,7 +647,7 @@ function marcaEm(sx, sy) {
   refrescaProntos();
   const vis = marcas.filter(visivel).reverse(), b = escolhe(sx, sy);
   for (const m of vis) if (m.tipo === "alfinete" || m.tipo === "gancho") {
-    const [x, y] = telaBloco(m.pontos[0]); if (Math.hypot(sx - x, sy - y + 18) < 10) return m;
+    const [x, y] = telaBloco(m.pontos[0]); if (Math.hypot(sx - x, sy - y + (m.poi ? 0 : 18)) < (m.poi ? 12 : 10)) return m;
   }
   for (const m of vis) if (m.tipo === "posicao" && b) {
     const cs = celulas(m.alvo.split(":")[1], m.pontos[0], m.rotacao || 0, m.caixa);

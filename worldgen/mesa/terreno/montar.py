@@ -85,7 +85,7 @@ def vestir(t: "Terreno"):
                 rodar_de_lote(ol, SimpleNamespace(y=y0, agua=agua))
         reserva = reservas(pl, t.h.shape)
     c = chao.calcular(t, mundo(t), veg, reserva)
-    arv = arvores.plantar(c, veg, v.id)
+    arv = arvores.plantar(c, veg, v.semente)
     if pl is not None:
         from mesa.obra.lugar import construir_no_lugar, rodar_de_lote
         from .marcas import montar_pecas
@@ -128,7 +128,7 @@ def fino_e_agua(v, plano=None, relatorio: list | None = None):
     terreno, agua = _itens(v, plano)
     cfg = v.config
     tx, tz = cfg["tamanho"]["x"], cfg["tamanho"]["z"]
-    ctx = Contexto(vitrine=v.id, nivel_do_mar=int(cfg["nivel_do_mar"]))
+    ctx = Contexto(vitrine=v.semente, nivel_do_mar=int(cfg["nivel_do_mar"]))
     fina = Grade.blocos(0, 0, tx, tz)
     from .incremental import relevo_fino
     como = []

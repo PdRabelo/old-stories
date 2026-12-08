@@ -15,14 +15,14 @@ from mesa.relevo.proposta import _tirar_bloco
 from mesa.terreno.montar import _itens
 from mesa.terreno.previa import com_propostas
 
-CAMPINA = Path(__file__).resolve().parents[1] / "vitrines" / "campina"
+CAMPINA = Path(__file__).resolve().parents[1] / "vitrines" / "ensaio"
 OMBRO = {"id": "ombro_teste", "pincel": "planalto", "topo": 110, "borda": "penhasco",
          "pontos": [[330, 470], [560, 450], [600, 600], [420, 660], [320, 600]]}
 
 
 @pytest.fixture
 def vit(tmp_path):
-    p = tmp_path / "campina"
+    p = tmp_path / "ensaio"
     shutil.copytree(CAMPINA, p, ignore=shutil.ignore_patterns("relevo_*.yaml"))
     return p
 

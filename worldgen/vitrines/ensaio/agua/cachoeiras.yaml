@@ -1,0 +1,11 @@
+# Cachoeiras (E3): marca onde a queda do rio deve ser um paredão limpo. A queda em si sai do nível do rio.
+itens:
+  - id: queda_alta
+    rio: rio_da_campina
+    ponto: 3              # do planalto alto para o de baixo
+  - id: queda_do_planalto
+    rio: rio_da_campina
+    ponto: 6              # a grande, pela face oeste
+  - id: queda_do_leste
+    rio: ribeirao_leste
+    ponto: 2              # pela face leste

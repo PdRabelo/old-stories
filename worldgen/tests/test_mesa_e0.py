@@ -10,7 +10,7 @@ from mesa.dados import carregar
 
 
 def test_campina_valida():
-    v = carregar(VITRINES / "campina")
+    v = carregar(VITRINES / "ensaio")
     assert v.erros == []
     assert v.mundo(0, 0) == (-1024, -1024)
     ferraria = v.construcoes["ferraria"]
@@ -19,15 +19,16 @@ def test_campina_valida():
 
 
 def test_cli(capsys):
-    assert main(["validar"]) == 0
-    assert main(["resumo"]) == 0
+    assert main(["validar"]) == 0                          # a Campina nova (padrão)
+    assert main(["--vitrine", "ensaio", "validar"]) == 0
+    assert main(["--vitrine", "ensaio", "resumo"]) == 0
     assert "ferraria" in capsys.readouterr().out
 
 
 @pytest.fixture
 def copia(tmp_path) -> Path:
-    dst = tmp_path / "campina"
-    shutil.copytree(VITRINES / "campina", dst)
+    dst = tmp_path / "ensaio"
+    shutil.copytree(VITRINES / "ensaio", dst)
     return dst
 
 

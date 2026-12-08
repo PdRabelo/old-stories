@@ -3,7 +3,7 @@
   "title": "Granja das Ervas",
   "texture": "minecraft:textures/entity/player/wide/steve.png",
   "dialogue": "oldstories:fazendeiro_das_ervas",
-  "occupant": "campina/fazendeiro_das_ervas",
+  "occupant": "ensaio/fazendeiro_das_ervas",
   "position": {
     "x": -619.5,
     "y": 77,

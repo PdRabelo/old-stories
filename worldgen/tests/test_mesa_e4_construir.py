@@ -16,13 +16,13 @@ from mesa.terreno.marcas import _celulas_linha, mascara_linha, plano
 from mesa.terreno.relevo import Contexto, checar, deslocar, estrada, nivelar
 
 CTX = Contexto(vitrine="teste", nivel_do_mar=63)
-CONS = VITRINES / "campina" / "construcoes"
+CONS = VITRINES / "ensaio" / "construcoes"
 
 
 @pytest.fixture
 def vitrine(tmp_path) -> Path:
-    dst = tmp_path / "campina"
-    shutil.copytree(VITRINES / "campina", dst, ignore=shutil.ignore_patterns("__pycache__"))
+    dst = tmp_path / "ensaio"
+    shutil.copytree(VITRINES / "ensaio", dst, ignore=shutil.ignore_patterns("__pycache__"))
     return dst
 
 

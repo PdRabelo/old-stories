@@ -375,7 +375,7 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
         return c
 
     from osw.core import seeds
-    sem = seeds.seed("mesa", t.vitrine.id, "chao") & 0x7FFFFFFF
+    sem = seeds.seed("mesa", getattr(t.vitrine, "semente", None) or t.vitrine.id, "chao") & 0x7FFFFFFF
     from .montar import SERRA
     # 1. padrão e serra
     _aplicar_tipo(c, np.ones_like(molhado), tipos[cfg["padrao"]], cfg["padrao"], Xw, Zw, sem + 1)

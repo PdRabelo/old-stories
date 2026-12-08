@@ -31,9 +31,13 @@ AUTORES = {"usuario", "ia"}
 ESTADOS_MARCA = {"proposta", "aceita", "feita", "descartada"}
 CLASSES_MARCA = {         # em ordem: a primeira é a que a página oferece primeiro
     "area": ("lote", "relevo", "assentamento", "plantacao", "pasto", "bosque", "campo_florido", "praca", "nao_construir",
-             "nivelar", "elevar", "baixar", "suavizar", "outra"),
-    "linha": ("estrada", "trilha", "cerca", "muro", "rio", "outra"),
+             "nivelar", "elevar", "baixar", "suavizar", "lago", "outra"),
+    "linha": ("estrada", "trilha", "cerca", "muro", "rio", "escarpa", "costa", "outra"),
 }
+# o ponto do mapa (CAMPINA_ESCULTURA.md, M0): um alfinete com `poi: {n, tipo}` é o ponto numerado do rascunho.
+# G lugar grande, Q side quest, E exploração, C covil ou caverna, M maravilha candidata. Escarpa, costa e lago são
+# traçados do rascunho: a página desenha, o `construir` ainda não usa (o relevo da M1/M2 lê deles).
+TIPOS_POI = ("G", "Q", "E", "C", "M")
 # áreas que mexem no relevo (MESA_PAGINA.md, seção 4.1): viram pinceladas no fim do relevo
 CLASSES_TERRENO = ("nivelar", "elevar", "baixar", "suavizar")
 BORDAS_TERRENO = ("talude", "arrimo")
@@ -80,6 +84,13 @@ class Vitrine:
     @property
     def id(self) -> str:
         return self.config["id"]
+
+    @property
+    def semente(self) -> str:
+        """O nome de que saem as sementes do ruído (relevo, chão, árvores, teto das câmaras). É o id, a não ser
+        que o vitrine.yaml diga `semente:`. O ensaio guarda `semente: campina` para continuar igual ao mundo
+        que foi para o jogo quando ainda se chamava campina."""
+        return str(self.config.get("semente") or self.id)
 
     def mundo(self, x: float, z: float) -> tuple[float, float]:
         o = self.config["origem_mundo"]
@@ -371,6 +382,10 @@ def erros_marcas(v: Vitrine, marcas: list) -> list[str]:
         if cx is not None and not (isinstance(cx, list) and len(cx) == 4 and all(isinstance(c, (int, float)) for c in cx)
                                    and cx[0] <= cx[2] and cx[1] <= cx[3]):
             v.erros.append(f"{onde}: caixa {cx!r} (esperado [x0, z0, x1, z1] relativos à origem)")
+        poi = m.get("poi")
+        if poi is not None and not (m.get("tipo") == "alfinete" and isinstance(poi, dict)
+                                    and isinstance(poi.get("n"), int) and poi.get("tipo") in TIPOS_POI):
+            v.erros.append(f"{onde}: poi {poi!r} (só em alfinete: {{n: inteiro, tipo: {'/'.join(TIPOS_POI)}}})")
         if m.get("tipo") == "gancho" and len(pts) > 1:
             v.erros.append(f"{onde}: gancho tem um ponto só")
         if m.get("tipo") == "posicao":

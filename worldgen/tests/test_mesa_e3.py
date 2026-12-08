@@ -67,7 +67,7 @@ def test_vulcao_e_camara():
 @pytest.fixture(scope="module")
 def campina():
     from mesa.terreno.montar import montar
-    return montar(carregar(VITRINES / "campina"))
+    return montar(carregar(VITRINES / "ensaio"))
 
 
 def test_rio_desce_e_chega_ao_mar(campina):

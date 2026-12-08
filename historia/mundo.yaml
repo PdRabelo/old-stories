@@ -26,4 +26,4 @@ regioes:
   prototipo:
     vitrine: null        # a vila do protótipo (M9) foi feita à mão, sem mesa
   campina:
-    vitrine: campina     # worldgen/vitrines/campina: lugares, marcas, ocupantes e o postos.json (onde o NPC fica)
+    vitrine: ensaio      # worldgen/vitrines/ensaio (a Campina arquivada, até a nova ter vilas): lugares, marcas, ocupantes e o postos.json (onde o NPC fica)

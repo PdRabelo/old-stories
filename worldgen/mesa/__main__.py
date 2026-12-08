@@ -248,7 +248,7 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
     if veg is not None:                  # o lugar guardado: a ficha do lote e a obra no chão real leem daqui
         from .terreno import guardado
         lg = guardado.salvar(veg[0], veg[1], pl.pecas if pl is not None else [],
-                             comando="construir" if construir else "terreno")
+                             comando="construir" if construir else "terreno", vitrine=v.id)
         print(f"lugar guardado em {lg}")
     out = ROOT / "out" / "terreno"
     if construir and (out / "regiao" / "info.json").exists() and not a.sem_regiao:

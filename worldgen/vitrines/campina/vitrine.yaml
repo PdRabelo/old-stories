@@ -1,21 +1,24 @@
-# Vitrine 1: Campina do Reino. Formato em docs/MESA_FORMATO.md; plano em docs/MESA_PILOTO.md.
+# Vitrine 1: Campina do Reino, esculpida do rascunho do mapa (docs/CAMPINA_MAPA.md) a partir de 2026-12-07.
+# Plano em docs/CAMPINA_ESCULTURA.md (M0 a M6). A primeira Campina, a bancada de teste, está em vitrines/ensaio.
+# Formato em docs/MESA_FORMATO.md.
 formato: 1
 id: campina
 nome: Campina do Reino
 
 # Tamanho em blocos e canto noroeste (x e z mínimos) no mundo. Toda posição nos outros arquivos é local:
 # (0, 0) é este canto, e x cresce para leste, z para sul. A vitrine fica centrada no spawn (0, 0).
-tamanho: {x: 2048, z: 2048}
-origem_mundo: {x: -1024, z: -1024}
+# É só a região da Campina: as outras nações são outras vitrines em volta (o mundo do pacote tem 8192 de lado).
+tamanho: {x: 3072, z: 3072}
+origem_mundo: {x: -1536, z: -1536}
 nivel_do_mar: 63
 y_min: -64
 altura: 384
 
-# Bordas (em aberto, VITRINE_1_CAMPINA.md seção 7): montanha = prenúncio da vitrine 2.
-bordas: {norte: montanha, sul: costa, leste: aberta, oeste: aberta}
+# Bordas: o que continua fora da vitrine (prenúncio das vitrines vizinhas).
+bordas: {norte: montanha, sul: deserto, leste: aberta, oeste: mar}
 
 mundo:
-  # O save é só da vitrine (decisão 1 de MESA_PILOTO.md). Caminho relativo a esta pasta.
+  # Save novo, só desta vitrine; nasce na primeira ida ao jogo (M2). Até lá o servidor abre o ensaio.
   save: ../../../run-server/campina
-  # Área plana de teste do E2, fora da vitrine (a leste). Coordenadas de MUNDO, não locais.
-  bancada: {x: 1088, z: -128, tamanho: 256, y: 64}
+  # Área plana de teste das obras, fora da vitrine (a leste). Coordenadas de MUNDO, não locais.
+  bancada: {x: 1664, z: -128, tamanho: 256, y: 64}

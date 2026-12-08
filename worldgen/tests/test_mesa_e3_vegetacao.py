@@ -81,7 +81,7 @@ def test_pintor_o_da_frente_fica(tmp_path):
 @pytest.fixture(scope="module")
 def vestida():
     from mesa.terreno.montar import montar, vestir
-    t = montar(carregar(VITRINES / "campina"))
+    t = montar(carregar(VITRINES / "ensaio"))
     c, a = vestir(t)
     return t, c, a
 
@@ -119,7 +119,7 @@ def test_arvores_em_chao_bom(vestida):
     praia = c.tipos.index("praia")
     for p in a.plantadas:
         assert not c.molhado[p.z, p.x] and not c.ingreme[p.z, p.x] and c.tipo[p.z, p.x] != praia
-    sps = arvores.especies(carregar(VITRINES / "campina").vegetacao)
+    sps = arvores.especies(carregar(VITRINES / "ensaio").vegetacao)
     pts = np.array([(p.x, p.z) for p in a.plantadas], float)
     dist = np.array([float(sps[p.especie].get("distancia", 3)) for p in a.plantadas])
     for k in range(0, len(pts), 7):        # amostra: ninguém mais perto que a distância de qualquer um dos dois

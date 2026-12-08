@@ -1,0 +1,26 @@
+# Ensaio: a primeira Campina do Reino, a bancada de teste do Projeto Mesa (E0 a E4b, relevo R0-R3).
+# Arquivada em 2026-12-07: a Campina nova (vitrines/campina) é esculpida do zero pelo rascunho do mapa
+# (docs/CAMPINA_ESCULTURA.md). Esta continua inteira e construível (`mesa --vitrine ensaio ...`); as peças boas
+# (santuário afundado, labirinto, gaveta, granja) podem ser transplantadas. Formato em docs/MESA_FORMATO.md.
+formato: 1
+id: ensaio
+nome: Campina (ensaio)
+# O ruído continua saindo do nome antigo: o relevo fica igual ao mundo que está no jogo (run-server/ensaio).
+semente: campina
+
+# Tamanho em blocos e canto noroeste (x e z mínimos) no mundo. Toda posição nos outros arquivos é local:
+# (0, 0) é este canto, e x cresce para leste, z para sul. A vitrine fica centrada no spawn (0, 0).
+tamanho: {x: 2048, z: 2048}
+origem_mundo: {x: -1024, z: -1024}
+nivel_do_mar: 63
+y_min: -64
+altura: 384
+
+# Bordas (em aberto, VITRINE_1_CAMPINA.md seção 7): montanha = prenúncio da vitrine 2.
+bordas: {norte: montanha, sul: costa, leste: aberta, oeste: aberta}
+
+mundo:
+  # O save é só da vitrine (decisão 1 de MESA_PILOTO.md). Caminho relativo a esta pasta.
+  save: ../../../run-server/ensaio
+  # Área plana de teste do E2, fora da vitrine (a leste). Coordenadas de MUNDO, não locais.
+  bancada: {x: 1088, z: -128, tamanho: 256, y: 64}

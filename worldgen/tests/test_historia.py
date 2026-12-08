@@ -418,7 +418,7 @@ def test_q2_entregar(hist, cat):
 
 
 def _campina(hist):
-    mudar(hist / "mundo.yaml", lambda d: d["regioes"].update(campina={"vitrine": "campina"}))
+    mudar(hist / "mundo.yaml", lambda d: d["regioes"].update(campina={"vitrine": "ensaio"}))
 
 
 def test_q2_chegar_usa_coordenada_da_mesa(hist, cat):

@@ -1,7 +1,7 @@
 # O1 de docs/OFICIOS_FERRARIA.md (2026-11-28): o mestre que ensina ferraria e mineração no piloto. Nome, aparência
 # e falas de verdade vêm da ficha do E5. A ferraria ainda não está na vitrine: até lá ele espera na taverna, ao lado
 # da atendente da Guilda (posição de mundo provisória). Quando a ferraria entrar: tirar a 'posicao' e pôr
-# 'ocupante: campina/ferreiro'. O id é eterno.
+# 'ocupante: ensaio/ferreiro'. O id é eterno.
 nome: Ferreiro
 titulo: Ferraria da Campina
 aparencia: minecraft:textures/entity/player/wide/steve.png   # provisória (pele vanilla)

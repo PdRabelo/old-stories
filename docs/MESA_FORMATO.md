@@ -133,14 +133,15 @@ Escritas pela página da mesa (E4, [`MESA_PAGINA.md`](MESA_PAGINA.md)) e pela IA
 |---|---|
 | `id` | `u0001`... para as do usuário (a página numera), `ia0001`... para as da IA |
 | `tipo` | `area` (3+ pontos), `linha` (2+), `alfinete` (1), `posicao` (1, uma construção posta no mapa; exige `alvo`) |
-| `pontos` | blocos **locais** da vitrine `[x, z]` (0 a 2047), como nos `.yaml` do terreno |
+| `pontos` | blocos **locais** da vitrine `[x, z]` (0 até o tamanho da vitrine), como nos `.yaml` do terreno |
 | `autor` | `usuario` ou `ia`: as propostas da IA ficam numa camada própria |
 | `estado` | `proposta` → `aceita` → `feita`, ou `descartada`. O que o usuário marca já nasce `aceita`; o que a IA propõe nasce `proposta` e o usuário aceita ou descarta. A IA põe `feita` depois de construir |
-| `classe` | área: `lote`, `assentamento`, `plantacao`, `pasto`, `bosque`, `campo_florido`, `praca`, `nao_construir`, `outra`; linha: `estrada`, `trilha`, `cerca`, `muro`, `rio`, `outra` |
+| `classe` | área: `lote`, `assentamento`, `plantacao`, `pasto`, `bosque`, `campo_florido`, `praca`, `nao_construir`, `outra`; linha: `estrada`, `trilha`, `cerca`, `muro`, `rio`, `escarpa`, `costa`, `outra`; área também `lago` (escarpa, costa e lago são traçados do mapa: a página desenha, o `construir` ainda não usa) |
 | `texto` | o que o alfinete diz; nas outras, uma nota |
 | `alvo`, `rotacao` | `posicao`: `construcao:<id>` e 0/90/180/270 (horário, como o jogo; 0 = porta para o sul). O ponto é a origem da obra (o `(0, 0)` do `<id>.py`) |
 | `caixa` | `posicao`, opcional: `[x0, z0, x1, z1]` relativa à origem; a página desenha enquanto a obra não tem `.py` |
 | `sobre` | a marca de que a proposta da IA fala (a obra que ela move, o lote que ela implanta) |
+| `poi` | alfinete: `{n, tipo}`, o ponto numerado do mapa (G lugar grande, Q side quest, E exploração, C covil, M maravilha); a página desenha o disco com o número |
 | `etapa` | lote (`classe: lote`, programa no `texto`): `rabisco` → `entrevista` → `implantacao` → `desenho` → `aprovado` → `no_jogo`. Só `aprovado`/`no_jogo` vai para o jogo ([`MESA_LOTE.md`](MESA_LOTE.md)) |
 
 ## Terreno e água
@@ -150,7 +151,9 @@ comentado no próprio arquivo e se fecha no E3.
 
 ## O mundo da vitrine
 
-- Save novo, só da vitrine: `run-server/campina` (`level-name=campina` no `server.properties` quando for usar).
+- Save novo, só da vitrine: `run-server/<vitrine>` (`level-name=<vitrine>` no `server.properties` quando for usar).
+  Desde 2026-12-07 o servidor abre o `ensaio` (a Campina antiga); a Campina nova ganha save na M2 de
+  [`CAMPINA_ESCULTURA.md`](CAMPINA_ESCULTURA.md).
   Enquanto não houver pacote de mundo, ele nasce plano com o chão em y=64 (as linhas estão em
   [`MESA_OBRA.md`](MESA_OBRA.md), em "Ver no jogo"), e as obras entram como maquete por `/place template`.
 - Sem pacote de mundo, o gerador do mod faz mar raso. O primeiro pacote sai no E2, com a bancada plana; a

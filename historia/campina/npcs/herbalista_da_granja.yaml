@@ -2,7 +2,7 @@
 nome: Herbalista
 titulo: Granja das Ervas
 aparencia: minecraft:textures/entity/player/wide/noor.png   # provisória (pele vanilla)
-ocupante: campina/herbalista_da_granja   # trabalha no secador_de_ervas (sem porta: o chão do meio)
+ocupante: ensaio/herbalista_da_granja   # trabalha no secador_de_ervas (sem porta: o chão do meio)
 inicio: saudacao
 nos:
   saudacao:

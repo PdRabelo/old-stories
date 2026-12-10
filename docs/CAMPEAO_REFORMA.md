@@ -458,7 +458,7 @@ Fora do parecer: `phase_break2` e `phase_break3` (aprovadas sozinhas) mudaram po
 Pedido: "ele é um boss, um campeão; a espada está sem graça, a da sombra também; mais fantasy", depois "mais sombria,
 estética escura com entalhes rúnicos brilhantes, as runas brilham em padrões diferentes para cada golpe (telegrafia)".
 Módulo `art/forge/mobs/fallen_swords.py` (prévia `python -m forge.mobs.fallen_swords [runas apagadas]`), variantes
-escolhidas por `fallen_champion.SWORD` e `fallen_shade.SHADE_SWORD` (A por padrão até a escolha):
+escolhidas por `fallen_champion.SWORD` e `fallen_shade.SHADE_SWORD` (**escolha do usuário: A no campeão, B na sombra**):
 campeão A "Coroa do Torneio" / B "Flamberge"; sombra A "Montante da Catedral" / B "Tomada pela Mácula". A cruzeta
 passou a abrir no eixo da largura da lâmina (antes cruzava na espessura). Pivô e pomo no mesmo lugar: as animações
 aprovadas valem. **Runas:** peças próprias por cima do sulco (ossos `sword_rune_i`, `shade_sword_rune_i`), acesas

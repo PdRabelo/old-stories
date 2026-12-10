@@ -28,7 +28,7 @@ from forge.mobs import fallen_swords as SW
 
 SZ = 6.0              # centro da sombra em z (atrás do campeão, que olha para -Z)
 # Espada (fallen_swords.py): "A" Montante da Catedral, "B" Estátua partida.
-SHADE_SWORD = "A"
+SHADE_SWORD = "B"
 RAGS = 9              # farrapos soltos em volta da cintura
 
 

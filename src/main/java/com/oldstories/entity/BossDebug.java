@@ -91,6 +91,16 @@ public final class BossDebug {
             segments.add(line[1].y);
             segments.add(line[1].z);
         }
+        // a mira prevista (R3): um traço de pé no ponto para onde ele mira (a antecipação da fase ou da punição)
+        Vec3 aim = mob.debugAim();
+        if (aim != null) {
+            segments.add(aim.x);
+            segments.add(aim.y);
+            segments.add(aim.z);
+            segments.add(aim.x);
+            segments.add(aim.y + 2.2);
+            segments.add(aim.z);
+        }
         return new BossDebugPayload(mob.getId(), mob.debugState(), mob.getYRot(), hitTick, arc, radius, safe, segments,
                 mob.telemetry().summary());
     }

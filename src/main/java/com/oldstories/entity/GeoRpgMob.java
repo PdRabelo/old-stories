@@ -12,6 +12,7 @@ import com.oldstories.entity.goal.FlyingStrollGoal;
 import com.oldstories.entity.goal.GazerCombatGoal;
 import com.oldstories.entity.goal.TimedMeleeAttackGoal;
 import com.oldstories.entity.goal.DuelistCombatGoal;
+import com.oldstories.mob.BossAi;
 import com.oldstories.mob.BossKit;
 import com.oldstories.fx.FxNet;
 import com.oldstories.mob.MobAttack;
@@ -130,6 +131,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_DEFEATED =
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.BOOLEAN);
+    /**
+     * Velocidade da ação em curso (R3): 1 normal; a armação do golpe pode acelerar pela curva da fase ("windup_rate") e
+     * a trava no meio do gesto congela (0). O servidor anda a linha do tempo do golpe no mesmo passo.
+     */
+    private static final EntityDataAccessor<Float> DATA_ACTION_RATE =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
     private static final int PHASE_NONE = 0;
     /** Fases do kit de chefe (várias): 100 + 2 × fase (1, 2, 3...) + 1 se está entrando nela. */
     private static final int PHASE_MULTI = 100;
@@ -257,6 +264,30 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Quanto falta da animação de ação; quando chega a zero, o cliente volta para idle/walk. */
     private int actionTicksLeft;
     private int actionCounter;
+    /** Fração de tick acumulada da ação (anda {@link #actionRate} por tick do servidor). */
+    private double actionCarry;
+    /** Velocidade da ação em curso, no servidor (ver {@link #DATA_ACTION_RATE}). */
+    private float actionRate = 1F;
+    /** Relógio fracionário do golpe: a linha do tempo anda {@link #actionRate} por tick. */
+    private double attackClock;
+    // R3: trava no meio do gesto, finta, mira adiantada e golpe varrido
+    private int hitchAt = -1;
+    private int hitchTicks;
+    private int hitchLeft;
+    private int feintAt = -1;
+    private int feintInto = -1;
+    /** Antecipação da mira pedida para o próximo golpe (punição) e a do golpe em curso. */
+    private float nextLead;
+    private float attackLead;
+    private boolean lastAttackConnected;
+    private String lastEndedAnim = "";
+    private int attacksEnded;
+    /** Impactos com janela em curso: quem já levou e o melhor desfecho contra o alvo (telemetria). */
+    private final Map<MobAttack.Hit, Sweep> sweeps = new java.util.IdentityHashMap<>();
+    /** Para onde a mira apontou por último (depuração). */
+    private Vec3 debugAim;
+    /** Parado no ar (encostado na parede antes do salto do pilar): ticks que faltam. */
+    private int holdAirTicks;
 
     // --- Temperamento neutro (só no servidor; null = mob que caça) ---
     private Temperament temperament;
@@ -291,6 +322,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private int rootTick;
     private double rootPrevForward;
     private double rootPrevRight;
+    private double rootClock;
     private final BossHazards hazards = new BossHazards(this);
     // salto em arco (kit de chefe): de onde, para onde, quantos ticks, altura acima do mais alto dos dois
     private Vec3 arcFrom;
@@ -379,6 +411,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         builder.define(DATA_MUSIC, "");
         builder.define(DATA_SILENCE, false);
         builder.define(DATA_DEFEATED, false);
+        builder.define(DATA_ACTION_RATE, 1F);
     }
 
     @Override
@@ -1249,9 +1282,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         actionCounter++;
         actionTicksLeft = ticks;
+        actionCarry = 0;
         entityData.set(DATA_ACTION, actionCounter + "|" + anim);
         rootRows = rootMotion.get(anim);
         rootTick = 0;
+        rootClock = 0;
         rootPrevForward = 0;
         rootPrevRight = 0;
     }
@@ -1286,6 +1321,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (rootRows == null || !isAlive() || flight != null) {
             return;
         }
+        // anda no passo da ação: na armação acelerada, dois ticks da animação num do servidor; na trava, nenhum
+        rootClock += actionRate;
+        while (rootRows != null && rootTick < rootClock) {
+            rootMotionStep();
+        }
+    }
+
+    private void rootMotionStep() {
         double[] now = rootAt(rootRows, rootTick);
         double forward = (now[0] - rootPrevForward) * getScale();
         double right = (now[1] - rootPrevRight) * getScale();
@@ -1434,6 +1477,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
      * Evita repetir o último. -1 sem ataques.
      */
     public int planAttack() {
+        return planAttack(i -> 1.0);
+    }
+
+    /**
+     * O sorteio com o peso de cada golpe multiplicado por {@code mul} (a IA do duelista: leitura do jogador,
+     * desnível); multiplicador 0 tira o golpe do sorteio. A emenda pendente e o primeiro golpe da fase vêm antes.
+     */
+    public int planAttack(java.util.function.IntToDoubleFunction mul) {
         if (pendingFollowUp >= 0) {
             return pendingFollowUp;
         }
@@ -1442,9 +1493,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             return openerIndex;
         }
         List<Integer> pool = new ArrayList<>();
+        double[] weight = new double[attacks.size()];
         for (int i = 0; i < attacks.size(); i++) {
             if (isAttackAvailable(i) && !isReactionOnly(i)) {
-                pool.add(i);
+                weight[i] = attacks.get(i).weight() * Math.max(0, mul.applyAsDouble(i));
+                if (weight[i] > 0) {
+                    pool.add(i);
+                }
             }
         }
         if (pool.size() > 1) {
@@ -1453,18 +1508,27 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (pool.isEmpty()) {
             return -1;
         }
-        float total = 0;
+        double total = 0;
         for (int i : pool) {
-            total += attacks.get(i).weight();
+            total += weight[i];
         }
-        float roll = getRandom().nextFloat() * total;
+        double roll = getRandom().nextDouble() * total;
         for (int i : pool) {
-            roll -= attacks.get(i).weight();
+            roll -= weight[i];
             if (roll <= 0) {
                 return i;
             }
         }
         return pool.get(pool.size() - 1);
+    }
+
+    /** O golpe {@code index} está liberado agora (fase e recarga própria)? Para a IA montar emendas e fintas. */
+    public boolean attackAvailable(int index) {
+        return index >= 0 && index < attacks.size() && isAttackAvailable(index);
+    }
+
+    public int attackCount() {
+        return attacks.size();
     }
 
     /** O último golpe pediu uma emenda ("follow_up")? O voador pula o intervalo de circular. */
@@ -1503,7 +1567,15 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         attack = attacks.get(index);
         attackTarget = target;
         attackTicks = 0;
+        attackClock = 0;
         attackConnected = false;
+        attackLead = nextLead;
+        nextLead = 0F;
+        feintAt = -1;
+        feintInto = -1;
+        hitchAt = -1;
+        hitchLeft = 0;
+        sweeps.clear();
         if (index < attackReadyAt.length && attack.rechargeTicks() > 0) {
             attackReadyAt[index] = level().getGameTime() + attack.rechargeTicks();
         }
@@ -1555,6 +1627,157 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         setYRot(yaw);
         yBodyRot = yaw;
         yHeadRot = yaw;
+    }
+
+    // --- R3: curva da fase, mira adiantada, finta, trava ---
+
+    /** A linha da curva de dificuldade da fase atual ("boss.ai.phases"); a neutra sem IA. */
+    public BossAi.Curve aiCurve() {
+        if (boss == null || boss.ai().isEmpty()) {
+            return BossAi.Curve.NEUTRAL;
+        }
+        return boss.ai().get().curve(Math.max(1, shownPhase()));
+    }
+
+    /** O bloco "boss.ai", ou null. */
+    public BossAi bossAi() {
+        return boss == null ? null : boss.ai().orElse(null);
+    }
+
+    /** Teto da previsão (ticks) e do quanto o ponto previsto se afasta do alvo (blocos). */
+    private static final int AIM_MAX_TICKS = 30;
+    private static final double AIM_MAX_SHIFT = 6.0;
+
+    /** A antecipação da mira agora: a da curva da fase, ou a do golpe em curso se ele saiu como punição. */
+    public float aimLead() {
+        return Math.max(aiCurve().anticipation(), attackLead);
+    }
+
+    /**
+     * Onde mirar no alvo para um impacto daqui a {@code ticksAhead} ticks: a posição prevista pelo passo dele
+     * ({@link #predictPosition}) vezes a antecipação ({@link #aimLead}); 0 = onde ele está.
+     */
+    public Vec3 aimPoint(LivingEntity target, int ticksAhead) {
+        float lead = aimLead();
+        Vec3 at = target.position();
+        if (lead > 0 && ticksAhead > 0) {
+            int ticks = Math.min(AIM_MAX_TICKS, Math.round(ticksAhead * lead));
+            Vec3 shift = predictPosition(target, ticks).subtract(at);
+            if (shift.lengthSqr() > AIM_MAX_SHIFT * AIM_MAX_SHIFT) {
+                shift = shift.normalize().scale(AIM_MAX_SHIFT);
+            }
+            at = at.add(shift);
+        }
+        debugAim = at;
+        return at;
+    }
+
+    /** Para onde a mira apontou por último (depuração), ou null. */
+    public Vec3 debugAim() {
+        return isAttacking() ? debugAim : null;
+    }
+
+    /**
+     * Na armação: gira o corpo para onde o alvo vai estar no primeiro impacto (a antecipação da fase), até
+     * turn_speed graus por tick. Com antecipação 0 é o {@link #faceTarget} de sempre.
+     */
+    public void faceAim(LivingEntity target) {
+        if (attack == null) {
+            return;
+        }
+        Vec3 p = aimPoint(target, Math.max(0, attack.firstHitTick() - attackTicks));
+        double dx = p.x - getX();
+        double dz = p.z - getZ();
+        if (dx * dx + dz * dz < 1.0E-4) {
+            return;
+        }
+        float wanted = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
+        setBodyFacing(Mth.approachDegrees(getYRot(), wanted, attack.turnSpeed()));
+    }
+
+    /** A antecipação da mira do próximo golpe que começar (a punição pede mais que a fase). */
+    public void setNextLead(float lead) {
+        nextLead = lead;
+    }
+
+    /** No golpe em curso: no tick {@code tick} (da armação) ele vira o golpe {@code into} (finta). */
+    public void armFeint(int tick, int into) {
+        if (isAttacking() && tick > attackTicks && into >= 0 && into < attacks.size()) {
+            feintAt = tick;
+            feintInto = into;
+        }
+    }
+
+    /** No golpe em curso: no tick {@code tick} ele trava por {@code ticks} (a animação congela junto). */
+    public void armHitch(int tick, int ticks) {
+        if (isAttacking() && tick > attackTicks && tick < attack.lengthTicks()) {
+            hitchAt = tick;
+            hitchTicks = ticks;
+        }
+    }
+
+    /** O último golpe que terminou acertou alguém? */
+    public boolean lastAttackConnected() {
+        return lastAttackConnected;
+    }
+
+    /** A "anim" do último golpe que terminou (não conta o fintado). */
+    public String lastEndedAnim() {
+        return lastEndedAnim;
+    }
+
+    /** Quantos golpes já terminaram: a IA percebe o fim de um golpe pela mudança. */
+    public int attacksEnded() {
+        return attacksEnded;
+    }
+
+    /** A recarga até o próximo golpe cai para no máximo {@code ticks} (a emenda). */
+    public void shortenCooldown(int ticks) {
+        cooldownTicks = Math.min(cooldownTicks, ticks);
+    }
+
+    /** Fica parado no ar por {@code ticks} (encostado na parede antes do salto do pilar); o arco do salto solta. */
+    public void holdAir(int ticks) {
+        holdAirTicks = ticks;
+        setNoGravity(true);
+        setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void tickHoldAir() {
+        if (holdAirTicks <= 0) {
+            return;
+        }
+        if (isArcing()) {
+            holdAirTicks = 0;                   // o salto levou o corpo (o arco cuida da gravidade)
+            return;
+        }
+        setDeltaMovement(Vec3.ZERO);
+        fallDistance = 0;
+        getNavigation().stop();
+        if (--holdAirTicks == 0) {
+            setNoGravity(false);
+        }
+    }
+
+    /**
+     * A velocidade da ação neste tick: 0 na trava; na armação do golpe (até o primeiro impacto), a "windup_rate" da
+     * fase (o Iai fica no tempo dele, que é música); 1 no resto. Vai para o cliente (a animação anda junto).
+     */
+    private void updateActionRate() {
+        float rate = 1F;
+        if (hitchLeft > 0) {
+            hitchLeft--;
+            rate = 0F;
+        } else if (isAttacking() && attack != null && attackTicks < attack.firstHitTick()) {
+            BossKit.Move m = bossRunner.current();
+            if (m == null || m.iai().isEmpty()) {
+                rate = aiCurve().windupRate();
+            }
+        }
+        actionRate = rate;
+        if (entityData.get(DATA_ACTION_RATE) != rate) {
+            entityData.set(DATA_ACTION_RATE, rate);
+        }
     }
 
     public boolean isFacingLocked() {
@@ -2372,9 +2595,17 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 && !returningToPerch && !entityData.get(DATA_DORMANT)) {
             hoverStep();
         }
+        updateActionRate();
+        tickHoldAir();
         tickRootMotion();
-        if (actionTicksLeft > 0 && --actionTicksLeft == 0) {
-            clearAction();
+        if (actionTicksLeft > 0) {
+            actionCarry += actionRate;
+            while (actionCarry >= 1 && actionTicksLeft > 0) {
+                actionCarry -= 1;
+                if (--actionTicksLeft == 0) {
+                    clearAction();
+                }
+            }
         }
         tickTemperament();
         if (isAttacking()) {
@@ -2390,8 +2621,34 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         entityData.set(DATA_BEAMS, rayRunner.snapshot());
     }
 
-    /** Um tick da linha do tempo do ataque: empurrões, partículas e golpes marcados para agora. */
+    /**
+     * Um tick do servidor no golpe: a linha do tempo anda {@link #actionRate} ticks (a armação acelerada pode andar
+     * dois; a trava, nenhum) e cada tick dela passa por {@link #attackStep}.
+     */
     private void runAttackTick() {
+        attackClock += actionRate;
+        int steps = 0;
+        while (attack != null && attackTicks >= 0 && attackTicks < attackClock && hitchLeft == 0 && steps++ < 4) {
+            attackStep();
+        }
+    }
+
+    /** Um tick da linha do tempo do ataque: empurrões, partículas e golpes marcados para agora. */
+    private void attackStep() {
+        if (attackTicks == feintAt && feintInto >= 0) {
+            feint();
+            return;
+        }
+        if (attackTicks == hitchAt) {
+            // a trava no meio do gesto: a linha do tempo e a animação param (actionRate 0) por hitchTicks
+            hitchAt = -1;
+            hitchLeft = hitchTicks;
+            attackClock = attackTicks;         // o relógio não acumula durante a trava
+            if (isTracked()) {
+                telemetry().note("trava em " + attack.anim());
+            }
+            return;
+        }
         if (level() instanceof ServerLevel server) {
             Burst.emitAt(attack.effects(), attackTicks, server, this, attackTarget);
         }
@@ -2412,11 +2669,15 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
         }
         for (MobAttack.Hit hit : attack.hits()) {
-            if (hit.tick() == attackTicks) {
-                if (!hit.once() || !attackConnected) {
-                    strike(hit);
-                }
+            int k = attackTicks - hit.tick();
+            if (k < 0 || k > hit.window()) {
+                continue;
             }
+            // "once": não sai se o golpe já acertou antes da janela dele começar
+            if (hit.once() && attackConnected && !sweeps.containsKey(hit)) {
+                continue;
+            }
+            strike(hit, k);
         }
         if (flight == null && attack.brakesAt(attackTicks)) {
             Vec3 motion = getDeltaMovement();
@@ -2442,7 +2703,47 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
     }
 
+    /**
+     * A finta (R3): o golpe armado é interrompido no "feints" dele e vira outro, ao alcance. Não gasta a recarga do que
+     * foi fintado, não conta como golpe terminado (a IA não lê acerto nem erro dele) e a mira adiantada passa adiante.
+     */
+    private void feint() {
+        int into = feintInto;
+        LivingEntity target = attackTarget;
+        int from = lastAttackIndex;
+        float lead = attackLead;
+        if (isTracked()) {
+            telemetry().note("finta: " + attack.anim() + " -> " + attacks.get(into).anim());
+        }
+        endAttack(false);
+        cooldownTicks = 0;
+        if (from >= 0 && from < attackReadyAt.length) {
+            attackReadyAt[from] = 0;
+        }
+        if (target != null && target.isAlive()) {
+            nextLead = lead;
+            beginAttack(target, into);
+        }
+    }
+
     private void endAttack() {
+        endAttack(true);
+    }
+
+    /** {@code counted}: o golpe terminou de verdade (a IA lê se acertou); falso na finta. */
+    private void endAttack(boolean counted) {
+        if (counted && attack != null) {
+            lastAttackConnected = attackConnected;
+            lastEndedAnim = attack.anim();
+            attacksEnded++;
+        }
+        reportOpenSweeps();
+        sweeps.clear();
+        feintAt = -1;
+        feintInto = -1;
+        hitchAt = -1;
+        hitchLeft = 0;
+        attackLead = 0F;
         pendingFollowUp = -1;
         if (attack != null && attack.followUp().isPresent()) {
             for (int i = 0; i < attacks.size(); i++) {
@@ -2462,9 +2763,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (current != null) {
             cooldownTicks = Math.round(cooldownTicks * current.base().cooldownMul());
         }
+        cooldownTicks = Math.round(cooldownTicks * aiCurve().recovery());
         bossRunner.end();
         entityData.set(DATA_SILENCE, false);
-        if (boss != null && boss.minion().isPresent()) {
+        if (counted && boss != null && boss.minion().isPresent()) {
             minionAttacksDone++;
         }
         rayRunner.end();
@@ -2472,14 +2774,78 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         entityData.set(DATA_ATTACKING, false);
     }
 
+    /** Folga (graus) de cada lado da fatia que a lâmina varre num tick (golpe com "sweep"). */
+    private static final float SWEEP_SLACK = 12F;
+
+    /** Um impacto com janela em curso: quem já levou e o melhor desfecho contra o alvo, para a telemetria. */
+    private static final class Sweep {
+        final java.util.Set<UUID> struck = new java.util.HashSet<>();
+        BossTelemetry.Outcome best;
+        double bestExcess;
+        boolean reported;
+        String key;
+
+        /** Guarda o desfecho deste tick se for "mais perto" que o melhor até aqui. */
+        void consider(BossTelemetry.Outcome o, double excess) {
+            if (best == null || rank(o) < rank(best) || rank(o) == rank(best) && excess < bestExcess) {
+                best = o;
+                bestExcess = excess;
+            }
+        }
+
+        private static int rank(BossTelemetry.Outcome o) {
+            return switch (o) {
+                case HIT -> 0;
+                case BLOCKED, SAFE -> 1;
+                case ARC -> 2;
+                case SIGHT, HEIGHT, LINE -> 3;
+                case REACH -> 4;
+                case NO_TARGET -> 5;
+            };
+        }
+    }
+
+    /** Os impactos com janela que acabaram sem fechar (o golpe terminou ou foi fintado): grava o melhor desfecho. */
+    private void reportOpenSweeps() {
+        if (!isTracked()) {
+            return;
+        }
+        for (Sweep sw : sweeps.values()) {
+            if (!sw.reported && sw.best != null) {
+                telemetry().strike(sw.key, sw.best, sw.bestExcess);
+                sw.reported = true;
+            }
+        }
+    }
+
     /**
-     * Um impacto: acerta só quem ainda está ao alcance, dentro do arco e à vista. Sem "aoe" acerta
+     * Um impacto (ou um tick da janela dele, {@code k} de 0 a "window"): acerta só quem ainda está ao alcance, dentro
+     * do arco (ou da fatia que a lâmina varre neste tick) e à vista; cada um uma vez por impacto. Sem "aoe" acerta
      * apenas o alvo da investida; com "aoe", todo jogador na área (golpes de garra largos).
      */
-    private void strike(MobAttack.Hit hit) {
+    private void strike(MobAttack.Hit hit, int k) {
         // A caixa vanilla não cresce em Y: sem folga, mob baixo (ou voador batendo de cima) erra por um degrau.
         double vertical = Math.max(hit.reachUp(), MIN_REACH_UP);
         AABB reach = getAttackBoundingBox().inflate(hit.reach(), vertical, hit.reach());
+        float arc = Math.min(360F, hit.arc() * aiCurve().arcMul());
+        float half = arc / 2F;
+        float lo = -half;
+        float hi = half;
+        if (hit.window() > 0 && hit.sweep() != 0 && arc < 360F) {
+            // a lâmina vai de um lado do arco ao outro ao longo da janela: neste tick vale a fatia por onde passou
+            float u0 = k / (float) (hit.window() + 1);
+            float u1 = (k + 1) / (float) (hit.window() + 1);
+            float a0 = hit.sweep() * half * (1F - 2F * u0);
+            float a1 = hit.sweep() * half * (1F - 2F * u1);
+            lo = Math.max(-half, Math.min(a0, a1) - SWEEP_SLACK);
+            hi = Math.min(half, Math.max(a0, a1) + SWEEP_SLACK);
+        }
+        boolean windowed = hit.window() > 0;
+        Sweep sweep = null;
+        if (windowed) {
+            sweep = sweeps.computeIfAbsent(hit, h -> new Sweep());
+            sweep.key = telemetryPrefix() + attack.anim() + "#" + (attack.hits().indexOf(hit) + 1);
+        }
         List<LivingEntity> hurt = new ArrayList<>();
         if (hit.aoe()) {
             for (Player player : level().getEntitiesOfClass(Player.class, reach,
@@ -2490,6 +2856,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 && reach.intersects(attackTarget.getHitbox())) {
             hurt.add(attackTarget);
         }
+        if (sweep != null) {
+            final Sweep sw = sweep;
+            hurt.removeIf(v -> sw.struck.contains(v.getUUID()));
+        }
         boolean connected = false;
         BossKit.Move extras = bossRunner.current();
         float safe = extras == null ? 0F : extras.iai().map(BossKit.Iai::safeRadius).orElse(0F);
@@ -2499,9 +2869,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         for (LivingEntity victim : hurt) {
             BossTelemetry.Outcome miss = null;
             double excess = 0;
-            if (!inArc(victim, hit.arc())) {
+            float off = bearingOffset(victim);
+            if (arc < 360F && (off < lo || off > hi)) {
                 miss = BossTelemetry.Outcome.ARC;
-                excess = arcExcess(victim, hit.arc());
+                excess = off < lo ? lo - off : off - hi;
             } else if (!getSensing().hasLineOfSight(victim)) {
                 miss = BossTelemetry.Outcome.SIGHT;
             } else if (safe > 0 && Math.sqrt(victim.distanceToSqr(getX(), victim.getY(), getZ())) <= safe) {
@@ -2521,6 +2892,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                     if (isTracked()) {
                         telemetry().damageDealt(damage);
                     }
+                    if (sweep != null) {
+                        sweep.struck.add(victim.getUUID());
+                    }
                 } else {
                     miss = BossTelemetry.Outcome.BLOCKED;
                 }
@@ -2534,13 +2908,24 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             if (targetOutcome == null) {
                 if (attackTarget == null || !attackTarget.isAlive()) {
                     targetOutcome = BossTelemetry.Outcome.NO_TARGET;
+                } else if (sweep != null && sweep.struck.contains(attackTarget.getUUID())) {
+                    targetOutcome = BossTelemetry.Outcome.HIT;     // já levou antes, nesta janela
                 } else {
                     targetOutcome = BossTelemetry.Outcome.REACH;
                     targetExcess = reachShort(reach, attackTarget);
                 }
             }
-            telemetry().strike(telemetryPrefix() + attack.anim() + "#" + (attack.hits().indexOf(hit) + 1),
-                    targetOutcome, targetExcess);
+            String key = telemetryPrefix() + attack.anim() + "#" + (attack.hits().indexOf(hit) + 1);
+            if (sweep == null) {
+                telemetry().strike(key, targetOutcome, targetExcess);
+            } else if (!sweep.reported) {
+                // com janela: grava uma vez, ao acertar ou no fim dela, com o desfecho mais perto de acertar
+                sweep.consider(targetOutcome, targetExcess);
+                if (targetOutcome == BossTelemetry.Outcome.HIT || k >= hit.window()) {
+                    telemetry().strike(key, sweep.best, sweep.bestExcess);
+                    sweep.reported = true;
+                }
+            }
         }
         if (connected) {
             hit.sound().ifPresent(sound -> sound.play(level(), this));
@@ -2552,12 +2937,15 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
     }
 
-    /** Quantos graus o alvo passou da borda do arco. */
-    private double arcExcess(Entity target, float arc) {
+    /** Graus do alvo em relação à frente do mob: positivo à direita dele, negativo à esquerda. */
+    private float bearingOffset(Entity target) {
         double dx = target.getX() - getX();
         double dz = target.getZ() - getZ();
+        if (dx * dx + dz * dz < 1.0E-4) {
+            return 0F;
+        }
         float toTarget = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
-        return Math.abs(Mth.degreesDifference(getYRot(), toTarget)) - arc / 2F;
+        return Mth.degreesDifference(getYRot(), toTarget);
     }
 
     /** Quanto faltou (blocos) para a caixa do golpe tocar a do alvo. */
@@ -2798,13 +3186,17 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     /**
-     * Velocidade das animações deste controlador. As ações ficam sempre em 1 para os golpes continuarem
-     * batendo com os ticks do JSON. A locomoção, com "gaits", acompanha a velocidade real a cada quadro
+     * Velocidade das animações deste controlador. As ações andam na velocidade da ação do servidor
+     * ({@link #DATA_ACTION_RATE}: 1, a armação acelerada, 0 na trava), a mesma da linha do tempo do golpe, para os
+     * golpes continuarem batendo com os ticks do JSON. A locomoção, com "gaits", acompanha a velocidade real a cada quadro
      * (o {@link PhasedAnimationController} integra o tempo, então mudar a taxa não faz a animação pular);
      * sem "gaits", usa o walk_anim_speed fixo do JSON.
      */
     private double animationSpeed() {
-        if (!entityData.get(DATA_ACTION).isEmpty() || !walkingAnim) {
+        if (!entityData.get(DATA_ACTION).isEmpty()) {
+            return entityData.get(DATA_ACTION_RATE);
+        }
+        if (!walkingAnim) {
             return 1.0;
         }
         if (!gaits().isEmpty()) {

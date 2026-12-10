@@ -12,7 +12,10 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Acha pilares para os golpes de pilar do duelista: colunas FINAS de blocos sólidos (pelo menos {@code minHeight} de
  * altura a partir do chão do mob, com pelo menos três dos quatro lados livres, para não confundir com parede) e com
- * dois blocos de ar em cima, onde ele consegue ficar de pé.
+ * dois blocos de ar em cima, onde ele consegue ficar de pé ({@link #find}).
+ *
+ * R3: {@link #faces} acha qualquer FACE de pedra onde ele pode encostar: parede, coluna de salão que vai até o teto,
+ * pilar fino; não precisa de topo livre. É de onde sai o ricochete e o salto pela parede.
  */
 public final class PillarFinder {
     /** Altura máxima de pilar que ele sobe. */
@@ -25,7 +28,70 @@ public final class PillarFinder {
         }
     }
 
+    /**
+     * Uma face de parede ou coluna: {@code stand} é onde ele fica de pé encostado nela (o meio do bloco de ar, no chão),
+     * {@code out} a direção para fora da pedra (horizontal, unitária) e {@code height} quantos blocos sólidos ela tem a
+     * partir do chão (até {@link #MAX_HEIGHT}; mais é parede de verdade).
+     */
+    public record Face(Vec3 stand, Vec3 out, int height) {
+        /** O ponto na pedra, {@code up} blocos acima do chão, com o corpo encostado (meia largura para fora). */
+        public Vec3 onWall(double up, double halfWidth) {
+            return stand.add(out.scale(halfWidth - 0.5 + 0.05)).add(0, up, 0);
+        }
+    }
+
     private PillarFinder() {
+    }
+
+    /**
+     * Faces de pedra a até {@code radius} de {@code from}, com pelo menos {@code minHeight} blocos sólidos de altura,
+     * onde ele consegue ficar de pé encostado (dois de ar e chão embaixo), das mais perto para as mais longe. Faces
+     * vizinhas da mesma parede ficam a pelo menos {@code spacing} blocos umas das outras (não volta 20 da mesma).
+     */
+    public static List<Face> faces(ServerLevel level, Vec3 from, double radius, int minHeight, double spacing) {
+        List<Face> all = new ArrayList<>();
+        BlockPos origin = BlockPos.containing(from);
+        int r = (int) Math.ceil(radius);
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > radius * radius) {
+                    continue;
+                }
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos stand = origin.offset(dx, dy, dz);
+                    if (solid(level, stand) || solid(level, stand.above()) || !solid(level, stand.below())) {
+                        continue;
+                    }
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                        BlockPos wall = stand.relative(d);
+                        int height = 0;
+                        while (height < MAX_HEIGHT && solid(level, wall.above(height))) {
+                            height++;
+                        }
+                        if (height >= minHeight) {
+                            Vec3 out = new Vec3(-d.getStepX(), 0, -d.getStepZ());
+                            all.add(new Face(Vec3.atBottomCenterOf(stand), out, height));
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        all.sort(Comparator.comparingDouble(f -> f.stand().distanceToSqr(from)));
+        List<Face> out = new ArrayList<>();
+        for (Face f : all) {
+            boolean near = false;
+            for (Face kept : out) {
+                if (kept.stand().distanceToSqr(f.stand()) < spacing * spacing) {
+                    near = true;
+                    break;
+                }
+            }
+            if (!near) {
+                out.add(f);
+            }
+        }
+        return out;
     }
 
     /** Pilares a até {@code radius} do mob, do mais perto para o mais longe. */

@@ -864,6 +864,7 @@ FISSURE = dict(L=1.8, hit=0.80, shade=1.30)
 VOID = dict(L=3.5, lift=0.8, drop=1.6, up=2.6, split=3.35)     # split: a sombra vira a entidade (mesmo ponto e pose)
 SHADE_SPLIT_POS = (0.0, 8.0, 10.0)          # onde a sombra está (shade_root, model px) quando se solta
 IAI = dict(L=5.0, sheath=0.4, cut=3.0)
+RISING = dict(L=1.1, low=0.30, hit=0.50)    # corte ascendente (R3): pune quem pula
 KNEEL_LEN = 4.0
 HURT_LEN = 0.5
 
@@ -1274,6 +1275,30 @@ def riposte(m):
     plant(a, ff)
     cape_follow(a, 1.5)
     rune_pattern(a, runes(m, "sword"), [("guard", 0.0, h + 0.1, None)])
+
+
+def rising_cut(m):
+    """Corte ascendente (R3 da reforma, contra quem pula): afunda a guarda com a lâmina baixa atrás do quadril direito,
+    dá o passo e corta de baixo para cima em diagonal, da direita dele para a esquerda, subindo na ponta dos pés; o
+    impacto (RISING['hit']) alcança quem está no ar. A raiz anda um passo (root motion). Runas: piscam três vezes."""
+    R_ = RISING
+    L, lo, h = R_["L"], R_["low"], R_["hit"]
+    a = m.anim("rising_cut", L)
+    G = guard()
+    low = pose((-12, -45, 0), (0, -4.0, 0.5), (-14, -10, 0), (12, 45, 0), arm(-28, 28, 30, 35), larm(25, -35, 30))
+    rise = pose((8, 38, 0), (0, 0.0, -1.0), (10, 18, 0), (-18, -32, 0), arm(140, -30, 10, -12), larm(-45, -55, 20))
+    # a sobra só no tronco e na cabeça (o braço passando do alto virava a lâmina de lado, para trás)
+    after = over(low, rise, 0.10, bones=("body", "chest", "head"))
+    ff = posekeys(a, {0.0: at(G, 0.0, ((1, 0, 3), (-0.5, 0, -3))),
+                      lo: (at(low, -1.0, ((1, 0, 3), (-0.5, 0, -5))), "windup"),
+                      h: (at(rise, -3.0, ((1, 0, 3), (-0.5, 0, -8.5))), "easeInCubic"),
+                      h + 0.07: (at(after, -3.3, ((1, 0, 3), (-0.5, 0, -8.5))), "snap"),
+                      0.80: at(mixp(rise, G, 0.4), -4.0, ((1, 0, -0.5), (-0.5, 0, -8.5))),
+                      L: at(G, -4.0, ((1, 0, -1.0), (-0.5, 0, -7.0)))}, lead=LEAD)
+    plant(a, ff, reg=0.06)
+    cape_follow(a, 1.6)
+    rune_pattern(a, runes(m, "sword"), [("blink", lo - 0.1, h, None)])
+    return a
 
 
 def guard_broken(m):
@@ -1736,6 +1761,7 @@ def animate(m):
     guard_stance(m)
     riposte(m)
     guard_broken(m)
+    rising_cut(m)
     pillar_leap(m)
     pillar_hop(m)
     pillar_ricochet(m)
@@ -1795,22 +1821,31 @@ def hit(t, dmg, reach, arc, kb=0.2, sound=None, fx=None, **kw):
     return h
 
 
+def swept(t, dmg, reach, arc, kb, sound, fx, window, sweep, **kw):
+    """Golpe varrido (R3): a janela começa um tick antes do impacto marcado, a lâmina cruza o meio do arco nele."""
+    h = hit(t, dmg, reach, arc, kb, sound, fx, window=window, sweep=sweep, **kw)
+    h["tick"] -= 1
+    return h
+
+
 def combo_attack(name, final, echo, mul=1.0):
     h1, h2 = COMBO_HITS[0], COMBO_HITS[1]
     h3 = COMBO_HITS[2] if final == "thrust" else SWEEP_HIT
-    hits = [hit(h1, 0.6 * mul, 1.6, 110, 0.15, SWING(1.15), SWEEP_FX, lock_ticks=4),
-            hit(h2, 0.6 * mul, 1.6, 110, 0.15, SWING(1.0), SWEEP_FX)]
+    # 1: diagonal do ombro direito para baixo e para a esquerda (varre da direita para a esquerda); 2: o revés, da
+    # esquerda para a direita; a estocada vale numa janela curta (o passo ainda avança); a varrida de meia volta, 360°
+    hits = [swept(h1, 0.6 * mul, 1.6, 110, 0.15, SWING(1.15), SWEEP_FX, 3, 1, lock_ticks=4),
+            swept(h2, 0.6 * mul, 1.6, 110, 0.15, SWING(1.0), SWEEP_FX, 3, -1)]
     if final == "thrust":
-        hits.append(hit(h3, 1.1 * mul, 3.2, 40, 0.5, CLANG(0.9), SPARK))
+        hits.append(hit(h3, 1.1 * mul, 3.2, 40, 0.5, CLANG(0.9), SPARK, window=2))
     else:
-        hits.append(hit(h3, 1.0 * mul, 2.4, 360, 0.6, SWING(0.8), SWEEP_FX, aoe=True))
+        hits.append(swept(h3, 1.0 * mul, 2.4, 360, 0.6, SWING(0.8), SWEEP_FX, 3, 0, aoe=True))
     # sem "lunges": o corpo anda pela animação (model.root_motion), os pés não patinam
     if echo:
         # a sombra repete os três golpes ECHO depois, com o alcance dela
         for t0, base in ((h1, 0.8), (h2, 0.8), (h3, 0.8)):
             hits.append(hit(t0 + ECHO, base * mul, 3.6, 140, 0.35, snd("entity.warden.attack_impact", 1.2, 1.3),
-                            SHADE_FX, aoe=True))
-    return {"anim": name, "weight": 3.0, "min_range": 0.0, "max_range": 2.6,
+                            SHADE_FX, aoe=True, window=2))
+    return {"anim": name, "weight": 3.0, "min_range": 0.0, "max_range": 2.5,
             "length_ticks": ticks(COMBO_LEN + (ECHO if echo else 0.0)),
             "cooldown_ticks": 16, "turn_speed": 22, "hits": hits}
 
@@ -1898,6 +1933,57 @@ def root_json(m):
 SPEED = 0.30
 
 
+def ai_json():
+    """boss.ai (R3 da reforma, docs/CAMPEAO_REFORMA.md): a curva das três fases, o papel de cada golpe (que hábito do
+    jogador pune), emendas depois de acertar, fintas e travas, e o contra-ataque de quem fica colado."""
+    # fase 1 justa e legível; fase 2 rápida e imprevisível (finta, trava, ricochete); fase 3 desesperada (mais aberta)
+    phases = [
+        {"anticipation": 0.0, "windup_rate": 1.0, "recovery": 1.0, "patience_min": 20, "patience_max": 50,
+         "chain": 0.25, "feint": 0.0, "hitch": 0.0, "punish": 0.6, "ricochet_hops": 0, "arc_mul": 1.0},
+        {"anticipation": 0.5, "windup_rate": 1.2, "recovery": 0.75, "patience_min": 4, "patience_max": 20,
+         "chain": 0.55, "feint": 0.35, "hitch": 0.3, "punish": 1.0, "ricochet_hops": 2, "arc_mul": 1.0},
+        {"anticipation": 0.8, "windup_rate": 1.1, "recovery": 0.85, "patience_min": 10, "patience_max": 30,
+         "chain": 0.4, "feint": 0.15, "hitch": 0.1, "punish": 1.0, "ricochet_hops": 1, "arc_mul": 1.25},
+    ]
+    T = lambda punish=(), lead=0.0, closer=False, height=False, reactive=False: {
+        k: v for k, v in (("punish", list(punish)), ("lead", lead), ("closer", closer), ("height", height),
+                          ("reactive", reactive)) if v}
+    tactics = {
+        "combo_sweep": T(("close", "strafe")),
+        "combo_sweep_echo": T(("close", "strafe")),
+        "delayed_cut": T(("strafe", "flee", "heal"), 0.9, closer=True),       # a linha travada à frente do passo
+        "pillar_ricochet": T(("strafe",), 0.9, closer=True),
+        "cross_cut": T(("strafe", "flee"), 0.8, closer=True),
+        "wind_fan": T(("strafe", "flee"), 0.6),                                 # o leque cruza o caminho
+        "wind_fan_echo": T(("strafe", "flee"), 0.6),
+        "fissure": T(("flee",), 0.5),
+        "pillar_leap": T(("flee", "heal"), 0.6, closer=True, height=True),
+        "rising_cut": T(("jump",), 0.3, height=True, reactive=True),
+    }
+    chains = {
+        "combo_thrust": ["delayed_cut", "wind_fan"],
+        "combo_sweep": ["delayed_cut", "pillar_leap"],
+        "delayed_cut": ["combo_thrust", "rising_cut"],
+        "rising_cut": ["combo_thrust", "combo_sweep", "combo_thrust_echo"],
+        "combo_thrust_echo": ["cross_cut", "fissure"],
+        "combo_sweep_echo": ["cross_cut"],
+        "cross_cut": ["combo_thrust_echo", "rising_cut"],
+        "fissure": ["cross_cut"],
+        "wind_fan_echo": ["cross_cut"],
+    }
+    # finta: o golpe é largado na armação (antes do primeiro perigo) e vira outro
+    feint_at = {"combo_thrust": 0.30, "combo_sweep": 0.30, "combo_thrust_echo": 0.30, "combo_sweep_echo": 0.30,
+                "delayed_cut": 0.45, "cross_cut": 0.45, "fissure": 0.55, "wind_fan": 0.35, "wind_fan_echo": 0.35}
+    # trava: no aviso do terceiro golpe dos combos (a espada no alto) e com a espada erguida antes da fenda
+    hitch_at = {"combo_thrust": (1.20, 6), "combo_sweep": (1.25, 6), "combo_thrust_echo": (1.20, 6),
+                "combo_sweep_echo": (1.25, 6), "fissure": (0.65, 5), "rising_cut": (0.35, 4)}
+    return {"read": {"window_ticks": 60, "threshold": 0.45},
+            "phases": phases, "tactics": tactics, "chains": chains,
+            "feints": {k: hit_tick(t) for k, t in feint_at.items()},
+            "hitches": {k: {"tick": hit_tick(t), "ticks": n} for k, (t, n) in hitch_at.items()},
+            "counters": ["cross_cut", "delayed_cut"]}
+
+
 def mob_json(ident):
     atk, moves = [], {}
     for echo in (False, True):
@@ -1915,7 +2001,7 @@ def mob_json(ident):
                      "height": 1.2, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6}],
                     "sounds": [{"tick": hit_tick(t + ECHO) - 10, **WHISPER} for t in (COMBO_HITS[0], COMBO_HITS[1], h3)]}
     # corte atrasado: o hit comum é só o esbarrão do passo; o dano de verdade é a linha (boss.moves)
-    atk.append({"anim": "delayed_cut", "weight": 2.2, "min_range": 2.0, "max_range": 9.0,
+    atk.append({"anim": "delayed_cut", "weight": 2.2, "min_range": 1.5, "max_range": 9.0,
                 "length_ticks": ticks(DCUT["L"]), "cooldown_ticks": 24, "turn_speed": 30,
                 "hits": [hit(DCUT["dash0"] + 0.05, 0.4, 0.6, 360, 0.4, once=True)]})
     moves["delayed_cut"] = dash_move(DCUT["lock"], DCUT["dash0"], DCUT["dash1"], DCUT["cut"])
@@ -1943,7 +2029,11 @@ def mob_json(ident):
     # guarda e resposta: a guarda não é sorteada (o duelista entra nela sozinho); a resposta só sai depois de aparar
     atk.append({"anim": "riposte", "weight": 0.01, "min_range": 0.0, "max_range": 2.4,
                 "length_ticks": ticks(RIPOSTE["L"]), "cooldown_ticks": 10, "turn_speed": 40,
-                "hits": [hit(RIPOSTE["hit"], 1.2, 1.6, 90, 0.4, CLANG(1.1), SPARK)]})
+                "hits": [swept(RIPOSTE["hit"], 1.2, 1.6, 90, 0.4, CLANG(1.1), SPARK, 2, 1)]})
+    # corte ascendente (R3): só sai como punição de quem pula ou contra alvo mais alto (boss.ai.tactics: reactive)
+    atk.append({"anim": "rising_cut", "weight": 1.0, "min_range": 0.0, "max_range": 2.6,
+                "length_ticks": ticks(RISING["L"]), "cooldown_ticks": 14, "turn_speed": 28,
+                "hits": [swept(RISING["hit"], 1.0, 1.8, 100, 0.2, SWING(1.3), SWEEP_FX, 3, 1, lift=0.5, reach_up=2.6)]})
     # pilares: com pilar por perto ele corre até lá (e sobe, e pula de pilar em pilar); sem pilar, sai do chão
     atk.append({"anim": "pillar_leap", "weight": 1.4, "min_range": 3.0, "max_range": 12.0,
                 "length_ticks": ticks(PLEAP["L"]), "cooldown_ticks": 30, "recharge_ticks": 160, "turn_speed": 30,
@@ -2046,7 +2136,7 @@ def mob_json(ident):
                      "transition_ticks": ticks(POSSESSION["L"]),
                      "texture": f"oldstories:textures/entity/{ident}_p2.png",
                      "idle_anim": "idle", "locked_attacks": phase2,
-                     "retired_attacks": ["combo_thrust", "combo_sweep", "wind_fan"], "cooldown_mul": 0.75,
+                     "retired_attacks": ["combo_thrust", "combo_sweep", "wind_fan"],
                      "damage_mul": 1.15, "opener": "cross_cut",
                      "start_sounds": [WHISPERS, snd("ambient.soul_sand_valley.mood", 2.0, 0.8)],
                      "summon": {"mob": "oldstories:faceless_soldier", "count": 4, "radius": 6.0, "delay_ticks": 10},
@@ -2060,7 +2150,7 @@ def mob_json(ident):
                      "idle_anim": "tired_idle", "locked_attacks": ["iai"],
                      "retired_attacks": phase2[:2] + ["wind_fan_echo", "cross_cut", "fissure"],
                      "restore_attacks": ["combo_thrust", "combo_sweep"],
-                     "cooldown_mul": 0.9, "damage_mul": 1.0, "opener": "iai",
+                     "damage_mul": 1.0, "opener": "iai",
                      "start_sounds": [HEART, WHISPERS],
                      "burst_tick": hit_tick(VOID["drop"]),
                      "burst_sounds": [snd("entity.warden.sonic_boom", 1.0, 0.6), snd("entity.player.hurt", 1.0, 0.6)],
@@ -2073,6 +2163,7 @@ def mob_json(ident):
                      **phase_common()},
                 ],
                 "moves": moves,
+                "ai": ai_json(),
                 "defeat": {"anim": "kneel", "anim_ticks": ticks(KNEEL_LEN), "loop_anim": "defeated",
                            "fact": "fallen_champion_defeated", "credit_range": 40,
                            "sounds": [WHISPERS, snd("entity.warden.sonic_boom", 0.7, 0.5)],

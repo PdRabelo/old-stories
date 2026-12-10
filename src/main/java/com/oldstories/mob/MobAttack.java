@@ -81,6 +81,10 @@ public record MobAttack(
                 return DataResult.error(() -> "o golpe no tick " + hit.tick() + " de '" + anim
                         + "' acontece depois do fim da animação (length_ticks = " + lengthTicks + ")");
             }
+            if (hit.tick() + hit.window() >= lengthTicks) {
+                return DataResult.error(() -> "a janela do golpe no tick " + hit.tick() + " de '" + anim
+                        + "' passa do fim da animação (tick + window >= length_ticks = " + lengthTicks + ")");
+            }
         }
         if (maxRange < minRange) {
             return DataResult.error(() -> "max_range menor que min_range em '" + anim + "'");
@@ -170,10 +174,15 @@ public record MobAttack(
      * - reach_up: alcance extra para cima e para baixo, em blocos (alvo num degrau, mob baixo). Todo golpe já tem
      *   pelo menos meio bloco.
      * - once: não sai se o ataque já acertou (corrida com vários impactos que fere uma vez só).
+     * - window: o impacto vale do "tick" até "tick" + "window" (golpe varrido, R3 da reforma do Campeão Caído): a cada
+     *   tick da janela o alcance e o arco são medidos de novo (o corpo andou, o jogador andou); acerta cada um uma vez.
+     *   0 = um instante só, como antes.
+     * - sweep: com janela, a lâmina varre o arco: 1 da direita para a esquerda dele, -1 da esquerda para a direita
+     *   (a cada tick vale só a fatia por onde ela passou); 0 = o arco inteiro em todo tick da janela (estocada).
      */
     public record Hit(int tick, float damage, float reach, float arc, float knockback, float lift,
                       boolean aoe, List<Burst> particles, Optional<SoundSpec> sound, int lockTicks, float reachUp,
-                      boolean once) {
+                      boolean once, int window, int sweep) {
 
         public static final Codec<Hit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Hit::tick),
@@ -188,7 +197,9 @@ public record MobAttack(
                 SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Hit::sound),
                 Codec.intRange(0, 400).optionalFieldOf("lock_ticks", 0).forGetter(Hit::lockTicks),
                 Codec.floatRange(0F, 4F).optionalFieldOf("reach_up", 0F).forGetter(Hit::reachUp),
-                Codec.BOOL.optionalFieldOf("once", false).forGetter(Hit::once)
+                Codec.BOOL.optionalFieldOf("once", false).forGetter(Hit::once),
+                Codec.intRange(0, 40).optionalFieldOf("window", 0).forGetter(Hit::window),
+                Codec.intRange(-1, 1).optionalFieldOf("sweep", 0).forGetter(Hit::sweep)
         ).apply(instance, Hit::new));
     }
 

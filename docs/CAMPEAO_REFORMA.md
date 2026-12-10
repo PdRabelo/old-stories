@@ -505,3 +505,74 @@ debug` ligado):
    tabela das espadas acima). Fase 2: a sombra repete o padrão com o atraso do Eco; fase 3: runas violeta.
 6. Troca 2→3: a sombra é arrancada e a `champion_shade` aparece no mesmo ponto e pose, sem pulo.
 7. No fim, o relatório (`run-server/oldstories/boss_reports/`) traz as notas "rodeio preso" se ele prendeu; eu leio.
+
+### R3 (2026-12-10, Java + forja; compileJava limpo; instalado, sem teste no jogo ainda)
+A R2 ainda não foi testada no jogo; a R3 foi feita em cima dela (pedido do usuário), então o roteiro abaixo cobre as
+duas.
+- **Golpe varrido** (`MobAttack.Hit`: `window`, `sweep`): o impacto vale do tick até tick + `window`; a cada tick o
+  alcance e o arco são medidos de novo (o corpo andou com a root motion, o jogador andou) e cada um leva uma vez. Com
+  `sweep` 1/-1 a lâmina varre o arco de um lado ao outro (vale a fatia por onde passou no tick, folga de 12°). Nos
+  combos: a diagonal varre da direita para a esquerda (janela 3), o revés ao contrário (3), a estocada vale numa janela
+  de 2, a varrida de meia volta 3; os golpes da sombra no Eco, janela 2; a resposta da guarda, 2. A janela começa um
+  tick antes do impacto marcado (a lâmina cruza o meio do arco nele). Telemetria: uma linha por impacto, com o desfecho
+  mais perto de acertar da janela.
+- **Mira com previsão por fase** (`GeoRpgMob.aimPoint`, `faceAim`): na armação ele gira para onde o alvo vai estar no
+  primeiro impacto; o passo-relâmpago trava o destino onde o alvo vai estar quando a linha cortar; o salto pousa onde
+  ele vai estar no pouso. A antecipação é a da fase (0 / 0,5 / 0,8) ou a da punição, a maior (`lead` do golpe: 0,9 no
+  corte atrasado e no ricochete, 0,8 na cruz, 0,6 no leque e no salto). Teto de 30 ticks e 6 blocos. A trava de giro
+  (`lock_ticks`) continua: depois dela o golpe fica onde está (legível).
+- **Leitura do jogador** (`entity/PlayerRead.java`): média móvel de 3 s de cada hábito: **de lado** (velocidade
+  perpendicular à linha entre os dois), **foge** (velocidade para longe, a mais de 2,5 blocos), **colado** (a menos de
+  1,2), **pula** (3 pulos em 5 s = cheio) e **cura** (comendo, bebendo poção ou vida subindo 2+ de uma vez). O hábito
+  dominante (acima de 0,45) pesa o sorteio: cada golpe que o pune vale `1 + 4 × punish da fase × leitura` vezes mais.
+  Quem pune o quê (`boss.ai.tactics`): de lado → corte atrasado, ricochete, cruz, leque (cruza o caminho) e varridas;
+  foge → corte atrasado, cruz, leque, fenda, salto; colado → varridas e o **salto para trás com contra-ataque** (a cruz
+  na fase 2, o corte atrasado nas outras, logo depois do salto; recarga de 5 s); pula → **corte ascendente** (golpe
+  novo, abaixo); cura → corte atrasado e salto.
+- **Combos com ramificação:** golpe que acertou → chance (fase) de emendar o primeiro da lista dele que alcança, com a
+  recarga em 4 ticks (`chains`: combo → corte atrasado/leque/salto; corte atrasado → combo/corte ascendente; na fase 2,
+  combos do Eco → cruz/fenda, cruz → combo do Eco/corte ascendente). Golpe que errou → chance de o próximo começar como
+  **finta** (o golpe é largado na armação, antes do primeiro perigo, e vira outro ao alcance, de preferência um que pune
+  o hábito; não gasta a recarga do fintado), senão metade das vezes ele se **reposiciona** (troca o lado do rodeio).
+  **Trava no meio do gesto** (`hitches`): no aviso do terceiro golpe dos combos (6 ticks), com a espada erguida antes da
+  fenda (5) e no corte ascendente (4); a linha do tempo do golpe e a animação param juntas (`DATA_ACTION_RATE` 0).
+- **Curva de dificuldade** (`boss.ai.phases`, uma linha por fase): antecipação 0 / 0,5 / 0,8; velocidade da armação
+  1,0 / 1,2 / 1,1 (a animação acelera junto, pelo mesmo `DATA_ACTION_RATE`; o Iai fica no tempo da música); recarga
+  1,0 / 0,75 / 0,85 (substitui o `cooldown_mul` das fases, que saiu do JSON); paciência de rodeio antes de escolher
+  20-50 / 4-20 / 10-30 ticks (zero quando há hábito para punir); emenda 0,25 / 0,55 / 0,4; finta 0 / 0,35 / 0,15; trava
+  0 / 0,3 / 0,1; peso da punição 0,6 / 1 / 1; ricochete com 0 / 2 / 1 pedras a mais; abertura dos golpes ×1 / ×1 / ×1,25.
+- **Desnível:** alvo mais de 1,5 bloco acima ou abaixo e sem caminho andando até ele → só golpes de altura (salto do
+  pilar, corte ascendente); sem nenhum liberado, ele rodeia na altura dele em vez de ficar parado embaixo.
+- **Pilares de verdade** (`PillarFinder.faces`, `PillarRoutine`): qualquer face de pedra com 3+ blocos de altura onde
+  ele fica de pé encostado serve (parede, coluna até o teto, pilar fino); não precisa de topo livre. Salto do pilar:
+  com pilar fino de topo livre, como antes (sobe e pula de pilar em pilar); sem ele, corre até uma parede ou coluna,
+  salta para a pedra (`pillar_hop`) a 2,2 blocos do chão, fica encostado nela, vira para o alvo e mergulha de lá.
+  Ricochete: encosta numa face virada para o alvo; na fase 2 (e 1 vez na 3) quica de face em face antes do corte, 0,35 s
+  encostado em cada, salto rasante de 6 ticks até a próxima, de preferência do outro lado do alvo.
+- **Golpe novo, `rising_cut`** (forja, `fallen_champion.py`): agacha com a lâmina baixa atrás do quadril, passo e corte
+  em diagonal de baixo para cima; impacto em 0,5 s, janela 3, alcance 1,8 + 2,6 para cima, ergue 0,5. Runas piscam três
+  vezes (o único padrão que nenhum golpe usava). Prévia: `art/forge/out/fallen_champion/r2/rising_cut.gif`
+  (`python -m forge.mobs.fallen_champion_r2 rising_cut`). **Aguarda o seu olho.**
+- **Validador** (`mobcheck`): janela do impacto dentro do golpe; no `boss.ai`, golpes citados existem, hábito
+  conhecido, finta dentro da armação, trava antes de algum impacto, paciência mínima ≤ máxima.
+- **Depuração:** o texto acima dele mostra a leitura ("rodeando (paciência 12) | de lado 0.62"); um traço de pé no chão
+  marca para onde a mira aponta. Telemetria: notas "puniu de lado com delayed_cut", "emenda: a -> b", "finta: a -> b",
+  "trava em X", "errou X: reposiciona", "pilar achado / salto pela parede / ricochete em parede (+2)".
+- **Desvios:** o salto pela parede usa o `pillar_hop` e o começo do `pillar_leap` (agachado, encostado na pedra); uma
+  animação própria de correr na parede fica para depois, se você achar que pede. Sons e partículas dos golpes continuam
+  os provisórios (R5, R6).
+
+**Roteiro de teste da R2 + R3** (no salão com um degrau de 1 bloco, um de 2, parede e 2 colunas até o teto; com
+`/oldstories boss debug` ligado; faça a R2 primeiro, os passos 1 a 7 dela acima):
+1. **Fase 1, parado:** ele rodeia um pouco (paciência) e ataca; os combos acertam quem fica parado.
+2. **Fase 1, só andando de lado:** o texto passa a dizer "de lado 0.5+"; ele para de esperar e escolhe corte atrasado
+   ou leque; a linha no chão aparece à frente de onde você está indo (o traço de pé marca a mira). Meta: andar de lado
+   sozinho não esquiva mais que ~30% (o relatório diz).
+3. **Colado nele:** salto para trás e, logo depois, o corte atrasado.
+4. **Pulando muito** (3 pulos em 5 s): o corte ascendente (agacha, sobe em diagonal; as runas piscam).
+5. **Fugindo para longe:** ele fecha com o passo-relâmpago ou o salto.
+6. **Em cima de um bloco alto** (2+ blocos, sem escada): ele não fica embaixo; salta ou dá o corte ascendente.
+7. **Fase 2:** mais rápido na armação; às vezes larga um golpe no começo e faz outro (finta); às vezes a espada para no
+   alto do combo antes do terceiro golpe (trava); o ricochete quica em 2 ou 3 pedras antes do corte.
+8. **Fase 3:** a mira bem adiantada; golpes mais abertos.
+9. No fim o relatório (`run-server/oldstories/boss_reports/`): eu comparo com a linha de base de 06/12.

@@ -426,6 +426,52 @@ def first_hit_gap(attack: dict, root_motion: dict | None = None) -> float | None
     return VANILLA_ATTACK_INFLATE + h.get("reach", 0.6) + travel
 
 
+HABITS = {"strafe", "flee", "close", "jump", "heal"}
+
+
+def _first_hit(a: dict) -> int:
+    return min((h.get("tick", 0) for h in a.get("hits", [])), default=a.get("length_ticks", 0))
+
+
+def _check_ai(ai: dict | None, attacks: dict, rep: Report) -> None:
+    """boss.ai (R3): todo golpe citado existe; a finta cai na armação (antes do primeiro impacto); a trava cai antes de
+    algum impacto (senão não atrasa nada) e dentro do golpe."""
+    if not ai:
+        return
+    p = "model.boss.ai"
+    for name, t in ai.get("tactics", {}).items():
+        if name not in attacks:
+            rep.err(f"{p}.tactics", f"golpe {name!r} não existe")
+        bad = set(t.get("punish", [])) - HABITS
+        if bad:
+            rep.err(f"{p}.tactics.{name}", f"hábito desconhecido {sorted(bad)} (vale: {sorted(HABITS)})")
+    for name, nexts in ai.get("chains", {}).items():
+        for n in [name, *nexts]:
+            if n not in attacks:
+                rep.err(f"{p}.chains.{name}", f"golpe {n!r} não existe")
+    for n in ai.get("counters", []):
+        if n not in attacks:
+            rep.err(f"{p}.counters", f"golpe {n!r} não existe")
+    for name, tick in ai.get("feints", {}).items():
+        if name not in attacks:
+            rep.err(f"{p}.feints", f"golpe {name!r} não existe")
+        elif not 0 < tick < _first_hit(attacks[name]):
+            rep.err(f"{p}.feints.{name}", f"tick {tick} fora da armação (1..{_first_hit(attacks[name]) - 1}): a finta "
+                                          "tem de largar o golpe antes do primeiro impacto")
+    for name, h in ai.get("hitches", {}).items():
+        if name not in attacks:
+            rep.err(f"{p}.hitches", f"golpe {name!r} não existe")
+            continue
+        a = attacks[name]
+        if not any(x.get("tick", 0) > h.get("tick", 0) for x in a.get("hits", [])):
+            rep.err(f"{p}.hitches.{name}", f"tick {h.get('tick')} depois do último impacto: a trava não atrasa nada")
+    curves = ai.get("phases", [])
+    if curves:
+        for i, c in enumerate(curves):
+            if c.get("patience_min", 0) > c.get("patience_max", 0):
+                rep.err(f"{p}.phases[{i}]", "patience_min maior que patience_max")
+
+
 def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: Path | None = None) -> Report:
     """anim_path: o .animation.json a conferir (o recém-gerado pela forja, antes de instalar); sem ele, o instalado."""
     schema = schema or JavaSchema()
@@ -443,6 +489,8 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
         for h in a.get("hits", []):
             if h.get("tick", 0) >= L:
                 rep.err(p, f"golpe no tick {h.get('tick')} depois do fim (length_ticks {L})", fatal=True)
+            elif h.get("tick", 0) + h.get("window", 0) >= L:
+                rep.err(p, f"a janela do golpe no tick {h.get('tick')} passa do fim (length_ticks {L})", fatal=True)
             if h.get("reach", 0.6) > 8 and not h.get("aoe"):
                 rep.warn(p, f"reach {h.get('reach')} > 8 sem \"aoe\": é golpe de arena?")
         for r in a.get("rays", []):
@@ -482,6 +530,7 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                         rep.err(p, f"{f}: golpe {n!r} não existe")
             if ph.get("opener") and ph["opener"] not in attacks:
                 rep.err(p, f"opener {ph['opener']!r} não existe")
+        _check_ai(boss.get("ai"), attacks, rep)
         guard = boss.get("guard")
         if guard and guard.get("riposte", "riposte") not in attacks:
             rep.err("model.boss.guard", f"riposte {guard.get('riposte', 'riposte')!r} não existe em model.attacks")

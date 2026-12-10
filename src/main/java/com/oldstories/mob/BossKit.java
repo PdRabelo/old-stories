@@ -24,13 +24,14 @@ import net.minecraft.core.particles.ParticleTypes;
  *     "phase1", depois "phase_break2" e "phase2", "phase_break3" e "phase3"...</li>
  * <li>moves: extras por golpe, pela "anim" do ataque ({@link Move}): passo-relâmpago, corte em linha, marca no
  *     chão e sons marcados.</li>
+ * <li>ai: a IA de combate do duelista ({@link BossAi}): curva por fase, leitura do jogador, punições, emendas, fintas.</li>
  * </ul>
  * Campos que ainda não têm Java (projéteis, fendas, guarda, pilares, sombra solta, falas, trilha, fim
  * ajoelhado) ficam no JSON e são ignorados até existirem.
  */
 public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, List<Phase> phases,
                       Map<String, Move> moves, Optional<Guard> guard, List<Line> lines, Optional<Music> music,
-                      Optional<Defeat> defeat, Optional<Minion> minion) {
+                      Optional<Defeat> defeat, Optional<Minion> minion, Optional<BossAi> ai) {
 
     public static final Codec<BossKit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Translucent.CODEC.optionalFieldOf("translucent").forGetter(BossKit::translucent),
@@ -41,7 +42,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
             Line.CODEC.listOf().optionalFieldOf("lines", List.of()).forGetter(BossKit::lines),
             Music.CODEC.optionalFieldOf("music").forGetter(BossKit::music),
             Defeat.CODEC.optionalFieldOf("defeat").forGetter(BossKit::defeat),
-            Minion.CODEC.optionalFieldOf("minion").forGetter(BossKit::minion)
+            Minion.CODEC.optionalFieldOf("minion").forGetter(BossKit::minion),
+            BossAi.CODEC.optionalFieldOf("ai").forGetter(BossKit::ai)
     ).apply(instance, BossKit::new));
 
     /**

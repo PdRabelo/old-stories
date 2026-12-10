@@ -392,3 +392,13 @@ alguma coisa alta e vazia luta com ele.
 - Capa e farrapos em faixas articuladas com onda viajante (laço no controlador de fase); tentáculos se contorcendo.
   "Ondulação dos pixels" de verdade (textura animada) o motor de mob não tem; a onda é da geometria.
 
+
+## IA de combate, R3 da reforma (2026-12-10)
+Detalhe em `docs/CAMPEAO_REFORMA.md` ("R3"). Para a ficha: golpe novo **`rising_cut`** (corte ascendente, 1,1 s,
+impacto em 0,5 s, alcança 2,6 para cima, ergue): fora do sorteio comum, só sai contra quem pula muito ou contra alvo
+mais alto; runas piscam três vezes. O comportamento ganhou `boss.ai`: curva por fase (antecipação da mira 0 / 0,5 /
+0,8; armação 1,0 / 1,2 / 1,1; recarga 1,0 / 0,75 / 0,85; paciência de rodeio; emenda, finta, trava; ricochete em 0 /
+2 / 1 pedras a mais; golpes 25% mais abertos na fase 3), o papel de cada golpe (que hábito do jogador pune), emendas
+depois de acertar, fintas e travas por golpe e o contra-ataque de quem fica colado. Os golpes dos combos valem numa
+janela e varrem o arco (diagonal da direita para a esquerda, revés ao contrário). O `cooldown_mul` das fases saiu
+(virou `recovery` da curva).

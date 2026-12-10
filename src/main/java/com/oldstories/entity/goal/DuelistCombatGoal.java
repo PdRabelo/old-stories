@@ -1,10 +1,15 @@
 package com.oldstories.entity.goal;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 
 import com.oldstories.entity.GeoRpgMob;
+import com.oldstories.entity.PlayerRead;
 import com.oldstories.entity.control.DuelMoveControl;
+import com.oldstories.mob.BossAi;
 import com.oldstories.mob.BossKit;
+import com.oldstories.mob.MobAttack;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,6 +23,14 @@ import net.minecraft.world.phys.Vec3;
  * distância até ele alcançar. Apanhou várias vezes seguidas: salta para trás.
  *
  * O golpe em si (telegrafia, passos-relâmpago, cortes) é do {@link GeoRpgMob}; aqui só se decide quando e onde.
+ *
+ * Com "boss.ai" (R3 da reforma do Campeão Caído, {@link BossAi}): lê o jogador ({@link PlayerRead}: de lado, foge,
+ * colado, pula, cura) e o sorteio pesa os golpes que punem o hábito dominante (com a mira adiantada da punição);
+ * espera "patience" ticks de rodeio antes de escolher (menos numa fase mais agressiva, nada quando pune); depois de um
+ * golpe que acertou, às vezes emenda ("chains"); depois de um erro, às vezes o próximo começa como finta ("feints") ou
+ * ele se reposiciona; às vezes trava no meio do gesto ("hitches"); quem fica colado leva o salto para trás com
+ * contra-ataque ("counters"). Alvo num desnível maior que {@link #HEIGHT_GAP} que ele não alcança andando: só golpes de
+ * altura e, sem eles, rodeia de longe em vez de ficar parado embaixo.
  */
 public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     /** Muito longe: corre até o alvo em vez de rodear. */
@@ -35,6 +48,16 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     /** O pulo para sair de onde prendeu: para cima e para o lado (blocos/tick). */
     private static final double HOP_UP = 0.5;
     private static final double HOP_SIDE = 0.25;
+    /** A emenda: a recarga depois de um golpe que acertou cai para isto (ticks). */
+    private static final int CHAIN_COOLDOWN = 4;
+    /** Desnível (blocos) a partir do qual o alvo pede golpe de altura, se não dá para chegar andando. */
+    private static final double HEIGHT_GAP = 1.5;
+    /** Colado nele: recarga do salto para trás com contra-ataque (ticks). */
+    private static final int HUG_BACKSTEP_COOLDOWN = 100;
+    /** Quanto a punição pesa no sorteio, por ponto de leitura (vezes o "punish" da fase). */
+    private static final double PUNISH_WEIGHT = 4.0;
+    /** Depois de um erro sem finta: chance de se reposicionar (troca de lado no rodeio). */
+    private static final float REPOSITION_CHANCE = 0.5F;
 
     private final GeoRpgMob mob;
     private final BossKit.Duel duel;
@@ -55,6 +78,19 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     private int stuckCount;
     private long lastStuckAt;
     private int hopTicks;
+    // R3
+    private final PlayerRead read = new PlayerRead();
+    /** Ticks de rodeio que ainda faltam antes de escolher o golpe; -1 = ainda não sorteado. */
+    private int patience = -1;
+    private int seenEnded;
+    private boolean feintNext;
+    private int counterAfterBackstep = -1;
+    private long hugBackstepReadyAt;
+    /** O hábito que o golpe planejado pune (null = sorteio comum). */
+    private PlayerRead.Habit punishing;
+    /** O alvo está num desnível que ele não alcança andando (recalculado a cada escolha e a cada segundo). */
+    private boolean uneven;
+    private int unevenCheck;
 
     public DuelistCombatGoal(GeoRpgMob mob, double chaseSpeed, BossKit.Duel duel) {
         super(mob, chaseSpeed);
@@ -70,6 +106,11 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         planned = -1;
         strafeLeft = 0;
         backstepTicks = 0;
+        patience = -1;
+        feintNext = false;
+        counterAfterBackstep = -1;
+        punishing = null;
+        seenEnded = mob.attacksEnded();
     }
 
     @Override
@@ -95,11 +136,19 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         if (target == null) {
             return;
         }
+        BossAi ai = mob.bossAi();
+        if (ai != null) {
+            read.tick(mob, target, ai.read());
+        }
+        if (mob.attacksEnded() != seenEnded) {
+            seenEnded = mob.attacksEnded();
+            afterAttack(target, ai);
+        }
         if (mob.isAttacking()) {
             stopStrafe();
             mob.getNavigation().stop();
             if (mob.isWindingUp() && !mob.isDashing()) {
-                mob.faceTarget(target);
+                mob.faceAim(target);
             }
             return;
         }
@@ -116,7 +165,7 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             return;
         }
         if (routine != null) {
-            mob.setAiState("rotina de pilar");
+            state("rotina de pilar");
             if (!routine.tick(target)) {
                 routine = null;
                 planned = -1;
@@ -125,7 +174,15 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         }
         if (backstepTicks > 0) {
             backstepTicks--;
-            mob.setAiState("salto para trás");
+            state("salto para trás");
+            if (backstepTicks == 0 && counterAfterBackstep >= 0) {
+                // o contra-ataque de quem estava colado: sai logo depois do salto
+                planned = counterAfterBackstep;
+                counterAfterBackstep = -1;
+                patience = 0;
+                approachTicks = 0;
+                mob.shortenCooldown(0);
+            }
             return;
         }
         double dist = horizontalDistance(target);
@@ -133,6 +190,13 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             mob.telemetry().note("salto para trás");
             backstep(target);
             return;
+        }
+        if (ai != null && punishHug(target, ai)) {
+            return;
+        }
+        if (ai != null && --unevenCheck <= 0) {
+            unevenCheck = 20;
+            uneven = isUneven(target);
         }
         // entre um golpe e outro, perto: às vezes entra na guarda
         if (!mob.canStartAttack() && dist < guardRange() && mob.canGuard()
@@ -142,8 +206,18 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             return;
         }
         if (mob.canStartAttack()) {
-            if (planned < 0) {
-                planned = mob.planAttack();
+            if (planned < 0 && ai != null) {
+                // a paciência da fase: rodeia um pouco antes de escolher (punindo um hábito, não espera)
+                if (patience < 0) {
+                    patience = rollPatience(ai);
+                }
+                if (patience > 0) {
+                    patience--;
+                }
+            }
+            if (planned < 0 && (ai == null || patience == 0)) {
+                planned = choose(target, ai);
+                patience = -1;
                 approachTicks = 0;
                 if (planned >= 0) {
                     routine = PillarRoutine.plan(mob, planned, target);
@@ -157,30 +231,242 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
                 if (mob.attackAt(planned).inRange(mob.attackGap(target)) && mob.getSensing().hasLineOfSight(target)) {
                     stopStrafe();
                     mob.getNavigation().stop();
-                    mob.startAttack(target, planned);
-                    planned = -1;
+                    begin(target, ai);
                     return;
                 }
                 if (++approachTicks > APPROACH_TIMEOUT) {
                     mob.telemetry().note("desistiu de fechar para " + mob.attackAt(planned).anim());
                     planned = -1;
-                } else if (mob.attackGap(target) > mob.attackAt(planned).maxRange()) {
+                    punishing = null;
+                } else if (mob.attackGap(target) > mob.attackAt(planned).maxRange() && !uneven) {
                     // longe demais para este golpe: fecha a distância correndo
                     stopStrafe();
-                    mob.setAiState("fechando para " + mob.attackAt(planned).anim());
+                    state("fechando para " + mob.attackAt(planned).anim());
                     mob.getNavigation().moveTo(target, chaseSpeed);
                     return;
                 }
             }
         }
-        if (dist > duel.maxDistance() + CHASE_EXTRA || !mob.getSensing().hasLineOfSight(target)) {
+        if (!uneven && (dist > duel.maxDistance() + CHASE_EXTRA || !mob.getSensing().hasLineOfSight(target))) {
             stopStrafe();
-            mob.setAiState(mob.getSensing().hasLineOfSight(target) ? "perseguindo" : "perseguindo (sem visão)");
+            state(mob.getSensing().hasLineOfSight(target) ? "perseguindo" : "perseguindo (sem visão)");
             mob.getNavigation().moveTo(target, chaseSpeed);
             return;
         }
-        mob.setAiState(planned >= 0 ? "rodeando, quer " + mob.attackAt(planned).anim() : "rodeando");
+        String what = planned >= 0 ? "rodeando, quer " + mob.attackAt(planned).anim() : "rodeando";
+        if (patience > 0) {
+            what += " (paciência " + patience + ")";
+        }
+        state(uneven ? "desnível: " + what : what);
         strafe(target, dist);
+    }
+
+    /** O estado para a depuração, com a leitura do jogador quando há IA. */
+    private void state(String what) {
+        String habits = read.describe();
+        mob.setAiState(habits.isEmpty() ? what : what + " | " + habits);
+    }
+
+    // --- R3: escolha, punição, emenda, finta, contra-ataque, desnível ---
+
+    /** Começa o golpe planejado, com a mira da punição, e arma a finta ou a trava se a fase pedir. */
+    private void begin(LivingEntity target, BossAi ai) {
+        int index = planned;
+        String anim = mob.attackAt(index).anim();
+        BossAi.Tactic tactic = ai == null ? BossAi.Tactic.NONE : ai.tactic(anim);
+        if (punishing != null) {
+            mob.setNextLead(tactic.lead());
+        }
+        planned = -1;
+        if (!mob.startAttack(target, index)) {
+            mob.setNextLead(0F);
+            punishing = null;
+            return;
+        }
+        if (punishing != null) {
+            mob.telemetry().note("puniu " + punishing.label + " com " + anim);
+            punishing = null;
+        }
+        if (ai == null) {
+            return;
+        }
+        BossAi.Curve curve = mob.aiCurve();
+        Integer feintTick = ai.feints().get(anim);
+        if (feintNext && feintTick != null) {
+            int into = feintTarget(target, index, ai);
+            if (into >= 0) {
+                mob.armFeint(feintTick, into);
+            }
+        }
+        feintNext = false;
+        BossAi.Hitch hitch = ai.hitches().get(anim);
+        if (hitch != null && mob.getRandom().nextFloat() < curve.hitch()) {
+            mob.armHitch(hitch.tick(), hitch.ticks());
+        }
+    }
+
+    /**
+     * O sorteio da IA: o peso de cada golpe vezes a punição do hábito dominante; golpes "reactive" só como punição ou
+     * contra desnível; com o alvo num desnível que ele não alcança, só os golpes de altura (se houver algum).
+     */
+    private int choose(LivingEntity target, BossAi ai) {
+        punishing = null;
+        if (ai == null) {
+            return mob.planAttack();
+        }
+        uneven = isUneven(target);
+        BossAi.Curve curve = mob.aiCurve();
+        PlayerRead.Habit habit = curve.punish() > 0 ? read.dominant(ai.read().threshold()) : null;
+        boolean anyHeight = false;
+        if (uneven) {
+            for (int i = 0; i < mob.attackCount(); i++) {
+                if (mob.attackAvailable(i) && ai.tactic(mob.attackAt(i).anim()).height()) {
+                    anyHeight = true;
+                    break;
+                }
+            }
+        }
+        final boolean heightOnly = anyHeight;
+        int index = mob.planAttack(i -> {
+            BossAi.Tactic t = ai.tactic(mob.attackAt(i).anim());
+            boolean punishes = habit != null && t.punish().contains(habit.key);
+            if (heightOnly && !t.height()) {
+                return 0;
+            }
+            if (t.reactive() && !punishes && !(uneven && t.height())) {
+                return 0;
+            }
+            double w = 1;
+            if (punishes) {
+                w *= 1 + PUNISH_WEIGHT * curve.punish() * read.score(habit);
+            }
+            return w;
+        });
+        if (index >= 0 && habit != null && ai.tactic(mob.attackAt(index).anim()).punish().contains(habit.key)) {
+            punishing = habit;
+        }
+        return index;
+    }
+
+    /** Ticks de rodeio antes de escolher: entre patience_min e max da fase; zero quando há hábito para punir. */
+    private int rollPatience(BossAi ai) {
+        BossAi.Curve curve = mob.aiCurve();
+        if (curve.punish() > 0 && read.dominant(ai.read().threshold()) != null) {
+            return 0;
+        }
+        int lo = Math.min(curve.patienceMin(), curve.patienceMax());
+        int hi = Math.max(curve.patienceMin(), curve.patienceMax());
+        return lo + (hi > lo ? mob.getRandom().nextInt(hi - lo + 1) : 0);
+    }
+
+    /**
+     * Um golpe terminou: acertou → às vezes emenda (o primeiro de "chains" que alcança, com a recarga curta); errou →
+     * às vezes o próximo começa como finta, senão às vezes ele se reposiciona (troca de lado).
+     */
+    private void afterAttack(LivingEntity target, BossAi ai) {
+        if (ai == null) {
+            return;
+        }
+        BossAi.Curve curve = mob.aiCurve();
+        String last = mob.lastEndedAnim();
+        if (mob.lastAttackConnected()) {
+            if (mob.getRandom().nextFloat() < curve.chain()) {
+                int next = firstReachable(ai.chains().getOrDefault(last, List.of()), target);
+                if (next >= 0) {
+                    planned = next;
+                    patience = 0;
+                    approachTicks = 0;
+                    routine = null;
+                    mob.shortenCooldown(CHAIN_COOLDOWN);
+                    mob.telemetry().note("emenda: " + last + " -> " + mob.attackAt(next).anim());
+                }
+            }
+            return;
+        }
+        if (mob.getRandom().nextFloat() < curve.feint()) {
+            feintNext = true;
+            mob.telemetry().note("errou " + last + ": o próximo vem com finta");
+        } else if (mob.getRandom().nextFloat() < REPOSITION_CHANCE) {
+            strafeSide = -strafeSide;
+            strafeLeft = Math.min(strafeLeft, 15);
+            repathTicks = 0;
+            mob.telemetry().note("errou " + last + ": reposiciona");
+        }
+    }
+
+    /** O primeiro golpe da lista liberado e que alcança o alvo daqui (ou que fecha a distância até ele). */
+    private int firstReachable(List<String> names, LivingEntity target) {
+        double gap = mob.attackGap(target);
+        for (String name : names) {
+            int i = mob.attackIndex(name);
+            if (i >= 0 && mob.attackAvailable(i) && gap <= mob.attackAt(i).maxRange()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Para onde a finta vira: um golpe liberado, outro, que alcança o alvo daqui; de preferência um que pune o hábito
+     * dominante. -1 = nenhum (o golpe sai sem finta).
+     */
+    private int feintTarget(LivingEntity target, int from, BossAi ai) {
+        double gap = mob.attackGap(target);
+        PlayerRead.Habit habit = read.dominant(ai.read().threshold());
+        List<Integer> pool = new ArrayList<>();
+        List<Integer> punishers = new ArrayList<>();
+        for (int i = 0; i < mob.attackCount(); i++) {
+            MobAttack a = mob.attackAt(i);
+            BossAi.Tactic t = ai.tactic(a.anim());
+            if (i == from || !mob.attackAvailable(i) || !a.inRange(gap) || t.reactive()
+                    || mob.getBossKit().guard().map(g -> g.riposte().equals(a.anim())).orElse(false)) {
+                continue;
+            }
+            pool.add(i);
+            if (habit != null && t.punish().contains(habit.key)) {
+                punishers.add(i);
+            }
+        }
+        List<Integer> from2 = punishers.isEmpty() ? pool : punishers;
+        return from2.isEmpty() ? -1 : from2.get(mob.getRandom().nextInt(from2.size()));
+    }
+
+    /**
+     * Quem fica colado nele ("close" dominante, a menos de "close_gap"): salta para trás e o contra-ataque ("counters",
+     * o primeiro liberado) sai logo depois. true = saltou.
+     */
+    private boolean punishHug(LivingEntity target, BossAi ai) {
+        if (ai.counters().isEmpty() || mob.isAttacking() || mob.level().getGameTime() < hugBackstepReadyAt
+                || read.dominant(ai.read().threshold()) != PlayerRead.Habit.CLOSE
+                || mob.attackGap(target) > ai.read().closeGap()) {
+            return false;
+        }
+        int counter = -1;
+        for (String name : ai.counters()) {
+            int i = mob.attackIndex(name);
+            if (i >= 0 && mob.attackAvailable(i)) {
+                counter = i;
+                break;
+            }
+        }
+        if (counter < 0) {
+            return false;
+        }
+        hugBackstepReadyAt = mob.level().getGameTime() + HUG_BACKSTEP_COOLDOWN;
+        mob.telemetry().note("puniu colado: salto para trás e " + mob.attackAt(counter).anim());
+        backstep(target);
+        counterAfterBackstep = counter;
+        punishing = PlayerRead.Habit.CLOSE;
+        return true;
+    }
+
+    /** O alvo está mais alto ou mais baixo que {@link #HEIGHT_GAP} e o caminho andando não chega até ele. */
+    private boolean isUneven(LivingEntity target) {
+        if (Math.abs(target.getY() - mob.getY()) <= HEIGHT_GAP) {
+            return false;
+        }
+        Path path = mob.getNavigation().createPath(target, 0);
+        return path == null || !path.canReach();
     }
 
     /** Rodeia o alvo de lado, corrigindo a distância. */
@@ -238,7 +524,8 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         double next = bearing + strafeSide * ORBIT_ARC / Math.max(1.5, radius);
         double x = target.getX() + Math.cos(next) * radius;
         double z = target.getZ() + Math.sin(next) * radius;
-        Path path = mob.getNavigation().createPath(x, target.getY(), z, 0);
+        // num desnível, o círculo fica na altura dele (não procura caminho até o alto onde o alvo está)
+        Path path = mob.getNavigation().createPath(x, uneven ? mob.getY() : target.getY(), z, 0);
         if (path == null || !mob.getNavigation().moveTo(path, duel.strafeSpeed())) {
             stuck();
         }
@@ -323,6 +610,8 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         mob.playAction(duel.backstepAnim(), duel.backstepTicks());
         backstepTicks = duel.backstepTicks();
         planned = -1;
+        counterAfterBackstep = -1;
+        punishing = null;
     }
 
     private float guardRange() {

@@ -144,7 +144,7 @@ public class BossMoveRunner {
 
     private void tickLeap(ServerLevel level, BossKit.Leap leap, int tick, LivingEntity target) {
         if (tick == leap.lockTick() || (tick == leap.startTick() && leapLanding == null)) {
-            leapLanding = landingNear(level, target);
+            leapLanding = landingNear(level, target, leap.landTick() - tick);
         }
         if (tick == leap.startTick() && leapLanding != null) {
             mob.startArc(leapLanding, Math.max(1, leap.landTick() - leap.startTick()), leap.height());
@@ -159,12 +159,15 @@ public class BossMoveRunner {
         }
     }
 
-    /** Ponto de queda: um bloco antes do alvo, no chão dele (sem alvo: 4 blocos à frente). */
-    private Vec3 landingNear(ServerLevel level, LivingEntity target) {
+    /**
+     * Ponto de queda: um bloco antes de onde o alvo vai estar no pouso (a antecipação da fase, R3), na altura dele
+     * (sem alvo: 4 blocos à frente).
+     */
+    private Vec3 landingNear(ServerLevel level, LivingEntity target, int ticksAhead) {
         if (target == null) {
             return mob.position().add(facing().scale(4));
         }
-        Vec3 to = target.position();
+        Vec3 to = mob.aimPoint(target, ticksAhead);
         Vec3 back = mob.position().subtract(to).multiply(1, 0, 1);
         back = back.lengthSqr() < 1.0E-4 ? Vec3.ZERO : back.normalize();
         return to.add(back.scale(1.0));
@@ -174,11 +177,11 @@ public class BossMoveRunner {
 
     private void tickDash(ServerLevel level, int i, BossKit.Dash dash, int tick, LivingEntity target) {
         if (tick == dash.lockTick()) {
-            lockedEnd[i] = aim(level, dash, target);
+            lockedEnd[i] = aim(level, i, dash, target, tick);
         }
         if (tick == dash.startTick()) {
             if (lockedEnd[i] == null) {
-                lockedEnd[i] = aim(level, dash, target);
+                lockedEnd[i] = aim(level, i, dash, target, tick);
             }
             startedAt[i] = mob.position();
             Vec3 dir = lockedEnd[i].subtract(startedAt[i]);
@@ -209,14 +212,15 @@ public class BossMoveRunner {
 
     /**
      * Destino do passo: através do alvo, "overshoot" além dele, no máximo "distance" de onde o mob está, parando meio
-     * bloco antes de uma parede. Sem alvo, segue reto para a frente.
+     * bloco antes de uma parede. Sem alvo, segue reto para a frente. O alvo é onde ele vai estar quando a linha do
+     * passo cortar (ou no fim do passo), pela antecipação da mira (R3: a linha travada à frente de quem anda de lado).
      */
-    private Vec3 aim(ServerLevel level, BossKit.Dash dash, LivingEntity target) {
+    private Vec3 aim(ServerLevel level, int index, BossKit.Dash dash, LivingEntity target, int tick) {
         Vec3 from = mob.position();
         Vec3 dir;
         double length;
         if (target != null) {
-            Vec3 to = target.position().subtract(from).multiply(1, 0, 1);
+            Vec3 to = mob.aimPoint(target, dangerTick(index, dash) - tick).subtract(from).multiply(1, 0, 1);
             length = to.length() + dash.overshoot();
             dir = to.lengthSqr() < 1.0E-4 ? facing() : to.normalize();
         } else {
@@ -232,6 +236,17 @@ public class BossMoveRunner {
             length = Math.max(0, wall.getLocation().distanceTo(probeFrom) - mob.getBbWidth() * 0.5 - 0.3);
         }
         return from.add(dir.scale(length));
+    }
+
+    /** O tick em que o passo {@code index} fere: o primeiro corte da linha dele, ou o fim do passo. */
+    private int dangerTick(int index, BossKit.Dash dash) {
+        int at = Integer.MAX_VALUE;
+        for (BossKit.LineHit hit : move.lineHits()) {
+            if (hit.dash() == index) {
+                at = Math.min(at, hit.tick());
+            }
+        }
+        return at == Integer.MAX_VALUE ? dash.endTick() : at;
     }
 
     private Vec3 facing() {
@@ -350,7 +365,7 @@ public class BossMoveRunner {
         }
         // O primeiro passo ainda não travou: a linha segue o alvo (aviso de que vem um passo, sem dizer onde termina)
         if (!drewLocked && target != null) {
-            drawLine(level, marker, mob.position(), aim(level, dashes.get(0), target));
+            drawLine(level, marker, mob.position(), aim(level, 0, dashes.get(0), target, tick));
         }
     }
 

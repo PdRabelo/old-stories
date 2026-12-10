@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from . import joelho as J
 from . import render as R
 
 ART = Path(__file__).resolve().parents[1]
@@ -57,6 +58,7 @@ class Subject:
                  ["minecraft:geometry"][0]["bones"]}
         self.feet = [f for f in info.get("feet") or sorted(b for b in bones if any(w in b.lower() for w in FOOT_WORDS))
                      if f in bones]
+        self.knees = [c for c in info.get("knees") or [] if all(b in bones for b in c)]
         raw = json.loads((d / f"{mob_id}.animation.json").read_text(encoding="utf-8"))["animations"]
         self.raw = {k.split(".")[-1]: v for k, v in raw.items()}
         self.base_hash = _sha(*(p.read_bytes() for p in (d / f"{mob_id}.geo.json", d / f"{mob_id}.png")))
@@ -118,6 +120,7 @@ def frame_cams(subj, name, overlay):
     L = subj.anims.length(name)
     pts = np.concatenate([np.concatenate([P for P, *_ in R.build_triangles(subj.geo, subj.pose(name, overlay, L * i / 8))])
                           for i in range(9)])
+    pts = pts[pts[:, 1] >= 0]                            # o que está embaixo do chão não aparece (clip_ground)
     pts = np.r_[pts, [[0, 0, 0]]]                        # o chão sob a entidade entra no quadro
     cams = []
     for yaw, pitch in VIEWS:
@@ -143,7 +146,7 @@ def render_gif(subj, name, overlay, root, path, scale_cap=None):
         out = Image.new("RGB", (VIEW_SIZE[0] * len(cams), VIEW_SIZE[1]), (236, 233, 240))
         for j, (yaw, pitch, scale, center) in enumerate(cams):
             im = R.render(subj.geo, subj.tex, pose, R.Camera(yaw, pitch, scale, center, VIEW_SIZE), ssaa=1,
-                          ground_shift=None if root is None else root(t))
+                          ground_shift=None if root is None else root(t), clip_ground=True)
             out.paste(im, (VIEW_SIZE[0] * j, 0))
         ImageDraw.Draw(out).text((6, 4), f"{name}  {t:.2f}s" + (f"  (+{overlay})" if overlay else ""),
                                  fill=(40, 40, 50))
@@ -303,7 +306,7 @@ def main(argv):
             if subj.id not in scales:
                 scales[subj.id] = body_scale(subj)
             render_gif(subj, n, o, root, gif, scale_cap=None if o else scales[subj.id])
-            c = dict(hash=h, slip=slip(subj, n, root))
+            c = dict(hash=h, slip=slip(subj, n, root), joelho=J.check(subj.geo, subj.anims, n, subj.knees))
             cache[key] = c
             rendered += 1
             print(f"gif {key}" + "".join(f"  {f} {a} px (pior {b})" for f, (a, b) in c["slip"].items()), flush=True)
@@ -312,7 +315,8 @@ def main(argv):
             nome=key, src=gif.relative_to(dest).as_posix(), dur=round(subj.anims.length(n), 2),
             loop=subj.has_loop(n), camada=o, chao={"raiz": "chão andando pela raiz", "passada":
                                                     "chão andando pela passada"}.get(kind, "chão parado"),
-            nota=note, slip=c.get("slip", {}), hash=c.get("hash", h), atual=c.get("hash") == h,
+            nota=note, slip=c.get("slip", {}), joelho=c.get("joelho", {}), hash=c.get("hash", h),
+            atual=c.get("hash") == h,
             antes=dict(veredito=prev.get("veredito", ""), nota=prev.get("nota", ""),
                        mudou=bool(prev) and prev.get("hash") != h) if prev else None))
     dest.mkdir(parents=True, exist_ok=True)

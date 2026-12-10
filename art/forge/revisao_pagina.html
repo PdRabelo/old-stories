@@ -100,6 +100,11 @@ const slipLine = c => {
   const worst = Math.max(...f.map(([, v]) => v[0]));
   return `<p class="${worst > D.aviso ? 'warn' : 'sl'}">Pé apoiado escorrega: ${f.map(([k, v]) => `${esc(FOOT(k))} ${fmt(v[0])} px`).join(', ')} (pior ${fmt(Math.max(...f.map(([, v]) => v[1])))} px por tick)</p>`;
 };
+const kneeLine = c => {
+  const f = Object.entries(c.joelho || {});
+  if (!f.length) return '';
+  return `<p class="warn">Joelho invertido (perna de cachorro): ${f.map(([k, v]) => `${esc(k)} em ${v[0]} de ${v[1]} quadros, dobra até ${v[2]}°`).join(', ')}</p>`;
+};
 const prevLine = c => {
   if (!c.antes) return '';
   const v = c.antes.veredito, label = v === 'ok' ? 'aprovada' : v === 'refazer' ? 'refazer' : 'sem marca';
@@ -110,7 +115,7 @@ document.getElementById('main').innerHTML = D.secoes.map(s => `<section id="${es
   <button class="img" data-src="${esc(c.src)}" data-cap="${esc(c.nome)}" aria-label="Ampliar ${esc(c.nome)}"><img loading="lazy" src="${esc(c.src)}" alt="${esc(c.nome)} em perfil e 3/4"></button>
   <div class="b">
    <div class="t"><strong>${esc(c.nome)}</strong><code>${fmt(c.dur).replace(/,0$/, '')} s${c.loop ? ', loop' : ''}</code><span class="tag${c.chao !== 'chão parado' ? ' n' : ''}">${esc(c.chao)}</span>${c.camada ? `<span class="tag">+ ${esc(c.camada)}</span>` : ''}${c.antes && c.antes.mudou ? '<span class="tag n">refeita</span>' : ''}</div>
-   ${c.nota ? `<p class="note">${esc(c.nota)}</p>` : ''}${slipLine(c)}${prevLine(c)}
+   ${c.nota ? `<p class="note">${esc(c.nota)}</p>` : ''}${slipLine(c)}${kneeLine(c)}${prevLine(c)}
    <div class="v"><button class="a" aria-pressed="false">Aprovar</button><button class="r" aria-pressed="false">Refazer</button><input placeholder="Nota" aria-label="Nota sobre ${esc(c.nome)}"></div>
   </div></article>`).join('')}</div></section>`).join('');
 const paint = el => {

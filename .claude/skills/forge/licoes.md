@@ -230,6 +230,35 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
 - **Record do Minecraft tem limite de 16 campos:** `Model` e `MobAttack` já estavam cheios; o kit de chefe entrou como
   um campo só (`model.boss`) e `family` + `family_death_range` viraram um MapCodec solto (`FamilyLink`).
 
+## Campeão Caído, parecer R2 (17 animações refeitas, 2026-12-10)
+- **Perna de cachorro vem do IK, não da pose.** De uma perna reta o `leg_ik` escolhia às vezes a solução espelhada
+  (pé à frente do joelho): 28 de 36 animações tinham quadros assim, inclusive aprovadas. Bípede de gente declara
+  `m.human_knees(...)` (limite na canela e partida dobrada) e a folha avisa o joelho invertido.
+- **Tronco inclinado para trás na corrida = desenho animado.** Lembre o sinal: no tronco, rot X + leva o topo para
+  TRÁS. Corrida pesada: quadril -17, peito -9, cabeça +24 contra a inclinação; as pernas correm debaixo do corpo.
+- **Marchando = pé alto demais no passo curto.** Lift de 4,2 px no andar em guarda subia o joelho; 2,3 arrastava
+  (qa: lift medido 0,9 px). Ficou 3,3.
+- **Guarda de espada se resolve por FK, não por chute de ângulo.** Mão no ponto, direção da lâmina e do fio, a outra
+  mão alcançando o punho (espada de mão e meia = duas mãos): o solver devolve os ângulos (com o giro da espada limitado
+  a ±45 em Y e Z, senão a interpolação de Euler gira a lâmina no caminho). Mão junto do rosto com lâmina deitada lê
+  como punhal.
+- **Espada não entra no chão no pouso nem no agachamento:** com o corpo baixo, qualquer lâmina para baixo crava. Abra
+  para fora na horizontal ou leve para trás e para cima (também por FK).
+- **Corpo inteiro = quadril, peito, cabeça e os DOIS braços em sentidos opostos** (contrapeso), mais antecipação,
+  sobra e assentar; no salto, as pernas encolhem relativas à altura do corpo e tesouram contra o giro do tronco.
+- **Quem é dono de cada osso no jogo:** o controlador de fase (registrado depois) vence nos canais que ele anima. Na
+  fase 2 ele é dono da cabeça, da mandíbula, da posição da raiz e dos panos da sombra; o golpe só pode mexer no resto.
+  Para a sombra olhar e dar bote com a cabeça no golpe, entrou um osso de pescoço sem cubos (`shade_neck`).
+- **Sombra viva no Eco:** além de repetir o gesto dele (`shade_echo`), ela se prepara enquanto ele bate (empina, torce,
+  a garra livre sobe aberta) e dá o bote com a raiz inteira, o pescoço e a garra (`shade_act`), com recuo trêmulo; entre
+  golpes o pescoço procura devagar com um tique torto. Quando a pose de repouso dela difere da dele (a espada dela
+  pende), o eco copiado aponta a lâmina errado: aí ela ganha golpe próprio (a fissura de duas mãos).
+- **Aparecer sem mudar de tamanho:** escala achatada (poça) lê "tosca, desigual, mudando de tamanho". A sombra sobe do
+  chão (toda enterrada no início; o chão a esconde no jogo e, com `clip_ground`, na folha), as garras rompem primeiro.
+- **Mordida é da cabeça:** empina com a boca abrindo devagar até escancarar, bote do pescoço (o corpo vai menos), fecha
+  num estalo que passa do fechado e quica, e sacode arrancando. A onda da mandíbula sai durante a mordida
+  (`quiet_jaw`).
+
 
 ## Lobo lobudo: coiote de desenho (wolf v2, 2026-12-04)
 - **Canídeo que lê "Papa-Léguas":** focinho mais comprido que o crânio e estreito (bico), orelhas maiores que a cabeça,

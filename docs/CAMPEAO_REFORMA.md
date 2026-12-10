@@ -418,3 +418,38 @@ A refazer, agrupado por causa comum:
 6. **`possession`:** a sombra saindo fica tosca e desigual, mudando de tamanho; trocar a escala por movimento de
    verdade (escorrer e erguer).
 7. **`shade:memory_bite`:** não parece mordida (mandíbula, bote da cabeça, fechar com estalo).
+
+### R2, as 17 refeitas (2026-12-10, prévias; nada instalado, Java não mudou)
+Folha: `python -m forge revisao fallen_champion` (mesmo roteiro). Por grupo do parecer:
+1. **Locomoção:** `walk` com o pé mais baixo (lift 4,2 -> 3,3; o qa ainda avisa "pé arrastando", lift medido 1,9 px
+   contra 2,4, aceito: duelista em guarda arrasta o passo); `run` com o corpo caído para a frente a partir do quadril
+   (o quadril estava +8, topo para TRÁS: as pernas corriam à frente do corpo); `walk_back` com passo mais baixo.
+2. **Joelho invertido, no motor:** `m.human_knees` (forja) limita a canela no `leg_ik` e parte de uma dobra no sentido
+   certo; `forge/joelho.py` mede a dobra contra a ponta do pé no export (qa.txt, linha `knees`; cartão vermelho na
+   folha). Antes: 28 de 36 animações com quadros de perna de cachorro (inclusive aprovadas: `strafe_r` quase inteira);
+   depois: 0. Por isso TODAS as animações do campeão mudam (só as pernas) e voltam marcadas "refeita" na folha.
+3. **Corpo inteiro:** `backstep` (agacha enrolando sobre a perna da frente, voa arqueado com espada e braço livre
+   abertos de contrapeso, pousa desabando sobre os joelhos, sobra e guarda); `wind_fan` reescrito (agachamento com a
+   espada atrás e no alto, decolagem com os braços subindo, torção grande do tronco a cada corte com as pernas
+   encolhidas pela altura do corpo e tesourando, arco para trás antes do vertical, pouso de joelho com a espada aberta
+   para fora; antes a espada entrava 8,7 px no chão).
+4. **Guarda:** duas mãos no punho (espada de mão e meia), mão direita à frente do peito, lâmina em diagonal para cima
+   cruzando o corpo, ponta no alvo; ângulos por FK. O primeiro quadro de `riposte` e `guard_broken` (aprovadas) passou
+   a ser essa guarda, para a transição não pular.
+5. **Sombra viva:** osso `shade_neck` (sem cubos) entre o corpo e a cabeça: no Eco o controlador de fase é dono da
+   cabeça, da mandíbula, da posição da raiz e dos panos; o golpe atua pela raiz (rotação), corpo, pescoço, braços e
+   garras. `shade_act` nos Ecos (`combo_*_echo`, `wind_fan_echo`, `cross_cut`, `fissure`): prepara enquanto ele bate,
+   bote do corpo inteiro com pescoço e garra esquerda, recuo trêmulo, olhar inquieto entre golpes. Na `fissure` ela
+   tem golpe próprio de duas mãos (o eco copiado apontava a lâmina dela para trás). `the_void` + `phase_break3`:
+   ela agarra os ombros, os dois se debatem num tremor crescente, é arrancada uivando (mandíbula, braços abertos) e
+   convulsiona duas vezes antes do repouso exato do `split` (a `champion_shade` continua nascendo na mesma pose).
+   `champion_shade`: `emerge` (tremor, punhos, grito com garras espalmadas, a cabeça desce e mira) e `shade_cleave`
+   (empina e torce, garra de contrapeso, bote com a raiz e o pescoço, sobra pesada e tremor).
+6. **Entrada (`possession` + `phase_break2`):** sem escala; ela sobe do chão atrás dele (toda enterrada no começo): a
+   garra esquerda e as pontas dos chifres rompem o chão, ela crava e se iça encurvada olhando para cima, as garras
+   pousam nos ombros dele (ele leva dois trancos) e endireita no tranco com um grito mudo. A folha agora corta o que
+   está abaixo do chão (`clip_ground`), como o jogo.
+7. **`memory_bite`:** bote da cabeça (empina com a boca abrindo devagar, escancara, fecha num estalo que quica, sacode
+   arrancando), a garra agarra; sem a escala da mão.
+Fora do parecer: `phase_break2` e `phase_break3` (aprovadas sozinhas) mudaram por serem a camada de `possession` e
+`the_void`.

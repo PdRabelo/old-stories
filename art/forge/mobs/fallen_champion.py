@@ -484,6 +484,7 @@ def build(ident="fallen_champion"):
     MAC.paint_crystal(m)
     MAC.veins(m, CORRUPTION, lambda: STATE["stage"])
     halos(m)
+    m.human_knees(["thigh_r", "shin_r", "foot_r"], ["thigh_l", "shin_l", "foot_l"])
     animate(m)
     m.mob_json = mob_json(ident)
     m.mob_json["model"]["root_motion"] = root_json(m)
@@ -677,6 +678,71 @@ def shade_echo(a, delay=0.6, gain=1.15, bones=(("arm_r", "shade_arm_r"), ("forea
         a.add(dst, "rot", lambda t, tr=tr, g=g: (tr.value(max(0.0, t - delay)) - tr.value(0.0)) * g)
 
 
+SHADE_CLAWS_L = [f"shade_claw_l{j}_{i}" for j in range(1, 5) for i in range(1, 4)] + \
+    [f"shade_thumb_l_{i}" for i in range(1, 4)]
+# bote de cada tipo de golpe dela: (raiz no bote, raiz na preparação, pescoço no bote, pescoço na preparação, garra)
+# rot X + = topo para trás (a raiz empina, a cabeça recua); Y + = gira para a esquerda dela
+SHADE_BLOWS = {
+    "cut": ((-16, 16, 6), (10, -18, -4), (-20, -12, 8), (16, 18, -6), 1.0),
+    "sweep": ((-10, 30, -8), (6, -28, 6), (-14, -26, 6), (10, 26, -4), 1.0),
+    "thrust": ((-22, 0, 0), (12, 10, 0), (-24, 0, 0), (14, -6, 0), 0.6),
+    "slam": ((-20, 0, 0), (16, 0, 0), (-26, 0, 0), (24, 0, 0), 0.5),
+    "slam2": ((-16, 0, 0), (14, 0, 0), (-26, 0, 0), (24, 0, 0), 0.0),      # as duas mãos na espada (sem a garra)
+}
+
+
+def shade_act(a, strikes, look=1.0):
+    """A sombra com atuação própria no Eco, por cima do shade_echo (que repete o braço da espada dele): para cada
+    golpe dela, em T (o dele + o atraso), ela se prepara enquanto ELE ainda bate (empina e torce para longe, a garra
+    esquerda sobe aberta, o pescoço recua) e dá o bote em T com o corpo inteiro (a raiz cai para a frente e torce,
+    o pescoço mergulha, a garra rasga em diagonal e fecha num estalo), com recuo trêmulo depois. Entre os golpes ela
+    não para: o pescoço vira devagar procurando, com um tique torto (fio puxado). strikes: [(T, tipo de SHADE_BLOWS)].
+    Ossos daqui são os livres no Eco: o controlador de fase (por cima) é dono da cabeça, mandíbula, posição da
+    raiz e panos; o pescoço (shade_neck) existe para isso."""
+
+    def wind(t, T):
+        # 0 -> 1 de T-0.45 a T-0.12 (devagar), volta a 0 no bote (rápido)
+        if t <= T - 0.45 or t >= T:
+            return 0.0
+        if t < T - 0.12:
+            return smooth((t - (T - 0.45)) / 0.33)
+        return 1.0 - smooth((t - (T - 0.12)) / 0.12)
+
+    def blow(t, T):
+        # o bote chega em T, segura um instante e recua com um tremor que morre
+        if t <= T - 0.08 or t >= T + 0.55:
+            return 0.0
+        if t < T:
+            return smooth((t - (T - 0.08)) / 0.08)
+        if t < T + 0.10:
+            return 1.0
+        u = (t - T - 0.10) / 0.45
+        return (1.0 - smooth(u)) + 0.18 * math.sin(TAU * 3 * u) * (1.0 - u)
+
+    def sum3(t, i_blow, i_wind):
+        out = V(0, 0, 0)
+        for T, kind in strikes:
+            k = SHADE_BLOWS[kind]
+            out = out + V(*k[i_blow]) * blow(t, T) + V(*k[i_wind]) * wind(t, T)
+        return out
+
+    def busy(t):
+        return max([max(wind(t, T), min(1.0, blow(t, T))) for T, _ in strikes] + [0.0])
+
+    claw = lambda t, f: sum(SHADE_BLOWS[k][4] * f(t, T) for T, k in strikes)
+    a.add("shade_root", "rot", lambda t: sum3(t, 0, 1))
+    a.add("shade_body", "rot", lambda t: V(-8 * claw(t, blow) + 6 * claw(t, wind), 0, 0))
+    a.add("shade_neck", "rot", lambda t: sum3(t, 2, 3) + (1.0 - busy(t)) * look * V(
+        4 * math.sin(TAU * t / 2.6), 16 * math.sin(TAU * t / 2.3 + 0.5),
+        7 * math.sin(TAU * t / 1.7 + 1.0) + 10 * pulse((t / 1.9) % 1.0, 0.55, 0.58, 0.64, 0.72)))
+    # a garra esquerda: sobe aberta na preparação, rasga para baixo e para dentro no bote
+    a.add("shade_arm_l", "rot", lambda t: V(100 * claw(t, wind) + 30 * claw(t, blow), 0,
+                                            -45 * claw(t, wind) + 25 * claw(t, blow)))
+    a.add("shade_forearm_l", "rot", lambda t: V(-30 * claw(t, wind) + 40 * claw(t, blow), 0, 0))
+    a.add("shade_hand_l", "rot", lambda t: V(-30 * claw(t, wind) + 30 * claw(t, blow), 0, 0))
+    a.add(SHADE_CLAWS_L, "rot", lambda t, i: V(-25 * claw(t, wind) + 35 * claw(t, blow), 0, 0))
+
+
 # ---- poses (deltas sobre o repouso)
 def P_guard(lean=0.0, crouch=1.2):
     """Guarda de duelista: lado esquerdo (ombreira) à frente, peso na perna de trás, espada baixa apontada para o
@@ -724,9 +790,9 @@ def breathe(a, L, amp=1.0, k=1):
 # Instantes de impacto (segundos da animação): a ÚNICA fonte, usada nas poses e nos ticks do JSON.
 ECHO = 0.6                                  # atraso da sombra no Eco (fase 2)
 IDLE_LEN = 3.0
-WALK = dict(L=0.9, stride=22.0, lift=4.2, stance=0.55)
-RUN = dict(L=0.55, stride=40.0, lift=5.6, stance=0.30)
-WALK_BACK = dict(L=1.0, stride=-18.0, lift=3.8, stance=0.6)
+WALK = dict(L=0.9, stride=22.0, lift=3.3, stance=0.6)        # com 4,2 o joelho subia (marchando); 2,3 arrastava
+RUN = dict(L=0.55, stride=40.0, lift=5.0, stance=0.32)
+WALK_BACK = dict(L=1.0, stride=-18.0, lift=3.0, stance=0.6)
 # passo lateral de esgrimista (os pés não cruzam): ~1,2 bloco/s na taxa 1; o "strafe_speed" do duelo sai daqui
 STRAFE = dict(L=0.7, stride=13.0, lift=3.6, stance=0.6)
 BACKSTEP_LEN = 0.5
@@ -743,7 +809,7 @@ PLEAP = dict(L=1.9, jump=0.25, lock=0.20, apex=0.60, hit=1.00)    # o salto sai 
 HOP = dict(L=0.6, up=0.12, land=0.55)                              # pulo para o alto de um pilar (o servidor faz o arco)
 PRICO = dict(L=1.4, wall=0.0, push=0.35, dash1=0.55, cut=1.05)
 WAKE = dict(L=3.0, lift=0.6, salute=1.5, bow=2.1)
-POSSESSION = dict(L=3.0, hang=0.5, rise=1.8, snap=2.4)
+POSSESSION = dict(L=3.0, hang=0.5, tear=0.55, drip=0.95, pool=1.35, rise=1.8, snap=2.4)
 CROSS = dict(L=3.0, d1=(0.70, 0.90), d2=(1.30, 1.50), boom=2.20)
 FISSURE = dict(L=1.8, hit=0.80, shade=1.30)
 VOID = dict(L=3.5, lift=0.8, drop=1.6, up=2.6, split=3.35)     # split: a sombra vira a entidade (mesmo ponto e pose)
@@ -787,13 +853,14 @@ def walk(m):
 
 
 def run(m):
-    """Corrida baixa de quem vai cortar: tronco caído para a frente, espada arrastada atrás, o peso afunda em cada
-    apoio (o quadril desce no contato e sobe no empurrão), a cabeça firme no alvo (contra o balanço do peito)."""
+    """Corrida baixa de quem vai cortar: o corpo inteiro caído para a frente a partir do quadril (as pernas correm
+    DEBAIXO dele, não à frente; com o quadril para trás virava desenho animado), espada arrastada atrás, o peso
+    afunda em cada apoio, a cabeça erguida contra a inclinação, firme no alvo."""
     L = RUN["L"]
     a = m.anim("run", L, loop=True)
-    P = {"body": {"rot": V(8, 0, 0), "pos": V(0, -1.4, -0.5)}, "chest": {"rot": V(-18, 0, 0)},
-         "head": {"rot": V(14, 0, 0)}, "arm_r": {"rot": V(-28, 0, 14)}, "forearm_r": {"rot": V(18, 0, 0)},
-         "sword": {"rot": V(-92, 0, 0)}, "arm_l": {"rot": V(0, 0, -8)}, "forearm_l": {"rot": V(50, 0, 0)}}
+    P = {"body": {"rot": V(-17, 0, 0), "pos": V(0, -1.6, -1.8)}, "chest": {"rot": V(-9, 0, 0)},
+         "head": {"rot": V(24, 0, 0)}, "arm_r": {"rot": V(-12, 0, 14)}, "forearm_r": {"rot": V(18, 0, 0)},
+         "sword": {"rot": V(-100, 0, 0)}, "arm_l": {"rot": V(10, 0, -8)}, "forearm_l": {"rot": V(50, 0, 0)}}
     posekeys(a, {0.0: P, L: P})
     w = lambda t, p=0.0: math.sin(TAU * t / L + p)
     c2 = lambda t, p=0.0: math.cos(TAU * 2 * t / L - p)
@@ -806,7 +873,7 @@ def run(m):
     a.add("arm_r", "rot", lambda t: V(10 * w(t), 0, 0))
     step_cycle(a, [dict(chain=["thigh_r", "shin_r", "foot_r"], phase=0.0),
                    dict(chain=["thigh_l", "shin_l", "foot_l"], phase=0.5)],
-               stride=RUN["stride"], lift=RUN["lift"], stance=RUN["stance"], toe_pitch=-25)
+               stride=RUN["stride"], lift=RUN["lift"], stance=RUN["stance"], toe_pitch=-12)
     cape_follow(a, 1.6)
     a.add(["cape_1", "cape_2", "cape_3"], "rot", lambda t, i: V(-(22, 12, 9)[i] - 3 * c2(t, 1.0 + i), 0, 0))
 
@@ -865,24 +932,35 @@ def backstep(m):
     a = m.anim("backstep", L)
     G = guard()
     R = BACKSTEP_ROOT
-    crouch = edit(G, body={"rot": V(6, -25, 0), "pos": V(0, -3.4, -0.5)}, chest={"rot": V(-12, -5, 0)})
-    air = edit(G, body={"rot": V(-10, -25, 0), "pos": V(0, 4.5, 0.5)}, arm_l={"rot": V(-50, 0, -50)},
-               chest={"rot": V(4, -5, 0)}, head={"rot": V(10, 28, 0)})
-    land = edit(G, body={"rot": V(8, -25, 0), "pos": V(0, -3.2, 0)}, chest={"rot": V(-14, -5, 0)},
-                arm_l={"rot": V(-20, 0, -35)})
+    # o corpo inteiro: agacha enrolando o tronco sobre a perna da frente (a espada recolhe junto ao corpo), empurra e
+    # voa ARQUEADO para trás com o queixo erguido, a espada aberta para fora e o braço livre jogado para trás (os
+    # dois de contrapeso); pousa no pé de trás, o tronco desaba sobre os joelhos, e a sobra (um passo de tronco para
+    # a frente) assenta na guarda
+    crouch = edit(G, body={"rot": V(-14, -32, 4), "pos": V(0, -4.4, -1.2)}, chest={"rot": V(-18, -10, 0)},
+                  head={"rot": V(14, 34, 0)}, arm_r={"rot": V(18, 0, 14)}, forearm_r={"rot": V(70, 0, 0)},
+                  sword={"rot": V(-10, 0, -10)}, arm_l={"rot": V(20, 0, -10)}, forearm_l={"rot": V(50, 0, 0)})
+    air = edit(G, body={"rot": V(16, -16, -6), "pos": V(0, 5.0, 1.0)}, chest={"rot": V(12, 4, 4)},
+               head={"rot": V(-6, 20, 0)}, arm_r={"rot": V(70, 0, 48)}, forearm_r={"rot": V(18, 0, 0)},
+               sword={"rot": V(-50, 0, -20)}, arm_l={"rot": V(-75, 0, -70)}, forearm_l={"rot": V(10, 0, 0)})
+    land = edit(G, body={"rot": V(-18, -30, 5), "pos": V(0, -4.8, -0.8)}, chest={"rot": V(-20, -8, 0)},
+                head={"rot": V(18, 30, 0)}, arm_r={"rot": V(50, 0, 22)}, forearm_r={"rot": V(55, 0, 0)},
+                sword={"rot": V(-45, 0, -10)}, arm_l={"rot": V(-35, 0, -55)}, forearm_l={"rot": V(30, 0, 0)})
+    settle = edit(G, body={"rot": V(-6, -27, 2), "pos": V(0, -2.4, -0.4)}, chest={"rot": V(-10, -6, 0)},
+                  head={"rot": V(8, 30, 0)}, arm_l={"rot": V(-20, 0, -30)})
     f0 = ((1.0, 0, 3.0), (-0.5, 0, -3.0))
     fR = ((1.0, 0, 3.0 + R), (-0.5, 0, -3.0 + R))
     # no ar os pés sobem junto com o corpo e recolhem (joelhos dobrados), o de trás desce primeiro para o pouso
     ff = posekeys(a, {0.0: at(G, 0.0, f0),
-                      0.08: (at(crouch, 0.0, f0), "windup"),
-                      0.13: (at(air, 2.0, ((1.0, 2.5, 5.5), (-0.5, 1.5, -0.5))), "snap"),
-                      0.22: (at(air, 10.0, ((1.0, 5.0, 15.0), (-0.5, 6.0, 9.0))), "linear"),
+                      0.09: (at(crouch, 0.0, f0), "windup"),
+                      0.14: (at(air, 2.0, ((1.0, 2.5, 5.5), (-0.5, 1.5, -0.5))), "snap"),
+                      0.22: (at(air, 10.0, ((1.0, 5.5, 15.0), (-0.5, 6.5, 9.0))), "linear"),
                       0.29: (at(air, 17.0, ((1.0, 2.0, 21.5), (-0.5, 3.5, 15.0))), "linear"),
                       0.32: (at(land, R, fR), "linear"),
-                      0.40: (at(land, R, fR), "out"),
+                      0.39: (at(land, R, fR), "out"),
+                      0.45: (at(settle, R, fR), "inout"),
                       L: (at(G, R, fR), "inout")})
     plant(a, ff)
-    cape_follow(a, 1.5)
+    cape_follow(a, 1.8)
 
 
 def hurt(m):
@@ -1007,6 +1085,7 @@ def combo(m, name, final, echo=False):
     cape_follow(a, 1.3)
     if echo:
         shade_echo(a, ECHO)
+        shade_act(a, [(h1 + ECHO, "cut"), (h2 + ECHO, "sweep"), (h3 + ECHO, "thrust" if final == "thrust" else "sweep")])
     return a
 
 
@@ -1044,23 +1123,43 @@ def wind_fan(m, name="wind_fan", echo=False):
     c1, c2, c3 = W["cuts"]
     a = m.anim(name, L)
     G = guard()
-    tuck = ((1.0, 7.5, 1.5), (-0.5, 8.5, -1.5))
-    crouch = pose((0, -25, 0), (0, -3.5, 0), (-15, -5, 0), (14, 28, 0), arm(10, 10, 40, -40), larm(-10, -30, 30),
-                  FEET_GUARD)
-    air0 = pose((0, -30, 0), (0, 9.0, 0), (-5, -15, 0), (5, 40, 0), arm(150, 25, 30, -10), larm(-30, -50, 20), tuck)
-    cut1 = pose((0, 15, 0), (0, 11.0, -1.0), (-15, 20, 0), (12, -20, 0), arm(55, -30, 10, -40, 0, -20),
-                larm(-40, -50, 20), tuck)
-    up2 = pose((0, 25, 0), (0, 11.5, -1.0), (-10, 25, 0), (8, -30, 0), arm(70, -55, 55, -60), larm(-30, -40, 20), tuck)
-    cut2 = pose((0, -35, 0), (0, 11.5, -1.5), (-12, -20, 0), (10, 50, 0), arm(85, 45, 5, -40, 0, 30),
-                larm(-40, -60, 20), tuck)
-    up3 = pose((0, -20, 0), (0, 10.5, 0), (5, -5, 0), (-2, 22, 0), arm(170, 10, 20, 0), larm(-30, -50, 20), tuck)
-    cut3 = pose((0, -15, 0), (0, 8.0, -1.0), (-25, 0, 0), (22, 15, 0), arm(70, 5, 10, -50), larm(-50, -40, 10), tuck)
-    land = pose((0, -20, 0), (0, -6.0, 0), (-25, -5, 0), (22, 25, 0), arm(40, 15, 10, -70), larm(-40, -40, 20),
-                ((1.0, 0, 5.0), (-0.5, 0, -3.0)))
-    frames = {0.0: G, W["jump"] - 0.15: crouch, W["jump"]: crouch, W["jump"] + 0.15: air0, c1 - 0.06: air0,
-              c1 + 0.04: cut1, c2 - 0.10: up2, c2 + 0.04: cut2, c3 - 0.12: up3, c3 + 0.04: cut3,
-              W["land"]: land, W["land"] + 0.15: land, L: G}
-    ff = posekeys(a, frames)
+
+    def tuck(by, kick=0.0):
+        """Pernas encolhidas no ar com o corpo a `by` px do chão: o pé fica ~6 px abaixo do quadril (joelhos
+        dobrados à frente); kick tesoura as pernas contra o giro do tronco (uma vai, a outra volta)."""
+        return ((1.0, by + 4.5, 3.0 + kick), (-0.5, by + 3.5, 0.5 - kick))
+    # corpo inteiro: o agachamento enrola o tronco e joga a espada para trás e para baixo (o impulso); a decolagem
+    # estica tudo e leva os braços para cima; no ar o tronco torce de um lado para o outro a cada corte (o quadril
+    # puxa, as pernas tesouram contra), arqueia para trás antes do vertical e dobra sobre ele; pousa de joelho
+    # (o direito quase no chão) com a espada aberta para fora, não cravada
+    # braço da espada no agachamento e no pouso resolvido por FK (mão no ponto, lâmina na direção): a lâmina fica
+    # atrás e no alto (agachado) e aberta para fora na horizontal (de joelho), longe do chão
+    crouch = pose((-18, -30, 0), (0, -4.5, -1.0), (-15, -8, 0), (22, 30, 0),
+                  arm(-5.7, -14.9, 61.6, -21.7, -45.0, 25.5, -74.1), larm(30, -20, 30), FEET_GUARD)
+    take = pose((8, -20, 0), (0, 4.0, 0), (6, 0, 0), (0, 25, 0), arm(160, 20, 20, -10), larm(120, -30, 20),
+                ((1.0, 1.5, 4.0), (-0.5, 2.5, -1.0)))
+    air0 = pose((10, -42, 0), (0, 10.0, 0), (0, -20, 0), (-2, 52, 0), arm(165, 30, 30, -10), larm(-40, -60, 20),
+                tuck(10.0))
+    cut1 = pose((-14, 25, 6), (0, 11.5, -1.0), (-18, 25, 0), (14, -28, 0), arm(55, -30, 10, -40, 0, -20),
+                larm(-50, -60, 20), tuck(11.5, 2.0))
+    up2 = pose((-4, 36, 0), (0, 11.5, -1.0), (-8, 30, 0), (8, -42, 0), arm(70, -55, 55, -60), larm(-30, -40, 20),
+               tuck(11.5, -1.0))
+    cut2 = pose((-10, -46, -6), (0, 11.5, -1.5), (-14, -30, 0), (12, 56, 0), arm(85, 45, 5, -40, 0, 30),
+                larm(-50, -70, 20), tuck(11.5, -2.0))
+    up3 = pose((14, -15, 0), (0, 10.5, 0), (10, -5, 0), (-8, 20, 0), arm(175, 10, 20, 0), larm(40, -40, 20),
+               tuck(10.5))
+    cut3 = pose((-30, -10, 0), (0, 8.5, -1.5), (-25, 0, 0), (28, 10, 0), arm(65, 5, 10, -50), larm(-55, -50, 10),
+                ((1.0, 4.0, 4.5), (-0.5, 4.5, -2.5)))
+    land = pose((-20, -25, 0), (0, -7.0, -0.5), (-22, -5, 0), (26, 28, 0),
+                arm(26.7, -33.7, 92.5, -37.1, -10.6, 44.4, -34.1), larm(-20, -50, 20), ((1.0, 0, 8.0), (-0.5, 0, -3.5)))
+    kneel_hold = edit(land, body={"rot": V(-16, -25, 0), "pos": V(0, -6.6, -0.5)}, chest={"rot": V(-18, -5, 0)})
+    frames = {0.0: G, W["jump"] - 0.15: (crouch, "windup"), W["jump"]: crouch,
+              W["jump"] + 0.06: (take, "snap"), W["jump"] + 0.17: (air0, "out"), c1 - 0.06: (air0, "inout"),
+              c1 + 0.04: (cut1, "easeInQuad"), c2 - 0.10: (up2, "windup"), c2 + 0.04: (cut2, "easeInQuad"),
+              c3 - 0.12: (up3, "windup"), c3 + 0.04: (cut3, "easeInCubic"),
+              W["land"]: (land, "in"), W["land"] + 0.06: (over(cut3, land, 0.08), "snap"),
+              W["land"] + 0.25: kneel_hold, 2.05: mixp(kneel_hold, G, 0.6), L: G}
+    ff = posekeys(a, frames, lead=LEAD)
 
     def feet(t, s):
         off, p = interp_feet(ff, s, t)
@@ -1069,17 +1168,31 @@ def wind_fan(m, name="wind_fan", echo=False):
     cape_follow(a, 2.0)
     if echo:
         shade_echo(a, ECHO)
+        shade_act(a, [(c1 + ECHO, "cut"), (c2 + ECHO, "sweep"), (c3 + ECHO, "slam")])
     return a
 
 
+def guard_high():
+    """Guarda de espada (apara), com as DUAS mãos no punho (é espada de mão e meia): a mão direita à frente do peito,
+    a esquerda logo abaixo, perto do pomo; a lâmina sobe em diagonal cruzando o corpo, ponta para o alvo, fio para
+    fora. Ângulos resolvidos por FK (mão no ponto, lâmina e fio na direção; a esquerda alcança o punho): a guarda
+    antiga, com a mão junto do rosto e a lâmina deitada, lia como punhal (parecer R2)."""
+    P = pose((0, -20, 0), (0, -1.8, 0), (-6, -5, 0), (4, 25, 0), arm(32.0, -71.8, 28.2, -20.4, -91.1, -93.6, 12.7),
+             None, ((1.5, 0, 3.0), (-1.0, 0, -3.0)))
+    P["arm_l"] = {"rot": V(31.4, -43.8, 2.3)}
+    P["forearm_l"] = {"rot": V(60.4, 0, 0)}
+    return P
+
+
 def guard_stance(m):
-    """Guarda alta (apara): espada na horizontal diante do rosto, ponta para a frente. Laço."""
+    """Guarda alta (apara), laço: as duas mãos no punho, a lâmina em diagonal diante do corpo. O peso troca de leve
+    entre as pernas e a ponta respira com o peito (o tronco leva os dois braços juntos: as mãos não soltam o punho)."""
     L = GUARD_LEN
     a = m.anim("guard", L, loop=True)
-    P = pose((0, -20, 0), (0, -1.6, 0), (-4, -5, 0), (4, 25, 0), arm(85, -10, 60, -105, 0, 0), larm(-10, -30, 30),
-             ((1.5, 0, 3.0), (-1.0, 0, -3.0)))
+    P = guard_high()
     ff = posekeys(a, {0.0: P, L: P})
-    a.add("sword", "rot", lambda t: V(0, 0, 1.5 * math.sin(TAU * t / L)))
+    a.add("body", "pos", lambda t: V(0, -0.25 * math.sin(TAU * t / L), 0))
+    a.add("chest", "rot", lambda t: V(1.2 * math.sin(TAU * t / L), 1.5 * math.sin(TAU * t / L + 0.8), 0))
     plant(a, ff)
     cape_follow(a)
 
@@ -1089,7 +1202,8 @@ def riposte(m):
     RIPOSTE['hit']. O corpo vai junto (root motion de lado e para a frente)."""
     L, h = RIPOSTE["L"], RIPOSTE["hit"]
     a = m.anim("riposte", L)
-    P = pose((0, -20, 0), (0, -1.6, 0), (-4, -5, 0), (4, 25, 0), arm(85, -10, 60, -105, 0, 0), larm(-10, -30, 30))
+    P = guard_high()                             # parte da guarda (o quadro 0 é o fim do laço "guard")
+    del P["_feet"]
     side = pose((0, -35, 0), (0.5, -1.6, 0), (-4, -10, -4), (6, 40, 0), arm(140, 25, 30, -10), larm(-20, -40, 20))
     cut = pose((0, 15, 0), (0, -2.4, -0.5), (-16, 20, 0), (12, -20, 0), arm(45, -30, 10, -40, 0, -20),
                larm(-30, -40, 30))
@@ -1108,7 +1222,8 @@ def guard_broken(m):
     aberto: a janela de 1,2 s. O recuo é da animação (root motion)."""
     L = GBROKEN_LEN
     a = m.anim("guard_broken", L)
-    P = pose((0, -20, 0), (0, -1.6, 0), (-4, -5, 0), (4, 25, 0), arm(85, -10, 60, -105, 0, 0), larm(-10, -30, 30))
+    P = guard_high()
+    del P["_feet"]
     flung = pose((12, -10, 0), (0, -0.8, 1.0), (14, 0, 0), (-14, 10, 0), arm(172, 35, -5, 10), larm(-30, -70, 10))
     stagger = pose((6, -15, 4), (0, -1.8, 0.5), (8, -5, 0), (-6, 15, 0), arm(150, 45, 10, 0), larm(-20, -60, 20))
     ff = posekeys(a, {0.0: at(P, 0.0, ((1.5, 0, 3), (-1, 0, -3))),
@@ -1211,6 +1326,8 @@ def cross_cut(m):
     plant(a, ff)
     cape_follow(a, 2.0)
     shade_echo(a, ECHO)
+    # ela corta junto da primeira linha e, no estouro do X, bate as garras e a espada no chão (o X acende)
+    shade_act(a, [(a1 + ECHO, "cut"), (C["boom"], "slam")])
 
 
 def fissure(m):
@@ -1232,7 +1349,24 @@ def fissure(m):
                       L: at(G, -4.0, ((1, 0, -1), (-0.5, 0, -7)))}, lead=LEAD)
     plant(a, ff)
     cape_follow(a, 1.6)
-    shade_echo(a, F["shade"] - F["hit"])
+    # a sombra crava a dela com as duas mãos, golpe próprio (o eco copiado do gesto dele deixava a lâmina dela
+    # apontada para trás: a espada dela repousa pendendo, não em guarda): sobe as duas mãos acima do elmo enquanto
+    # ele crava, e desce em bote com a ponta à frente e para baixo
+    s = F["shade"]
+    rest = {"shade_arm_r": {"rot": V(0, 0, 0)}, "shade_forearm_r": {"rot": V(0, 0, 0)},
+            "shade_sword": {"rot": V(0, 0, 0)}, "shade_arm_l": {"rot": V(0, 0, 0)},
+            "shade_forearm_l": {"rot": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)}}
+    up = {"shade_arm_r": {"rot": V(165, 0, -12)}, "shade_forearm_r": {"rot": V(20, 0, 0)},
+          "shade_sword": {"rot": V(30, 0, 0)}, "shade_arm_l": {"rot": V(165, 0, 14)},
+          "shade_forearm_l": {"rot": V(25, 0, 0)}, "shade_body": {"rot": V(14, 0, 0)}}
+    down = {"shade_arm_r": {"rot": V(72, 0, -8)}, "shade_forearm_r": {"rot": V(-10, 0, 0)},
+            "shade_sword": {"rot": V(10, 0, 0)}, "shade_arm_l": {"rot": V(70, 0, 22)},
+            "shade_forearm_l": {"rot": V(15, 0, 0)}, "shade_body": {"rot": V(-18, 0, 0)}}
+    sink = edit(down, shade_arm_r={"rot": V(62, 0, -8)}, shade_arm_l={"rot": V(60, 0, 22)},
+                shade_body={"rot": V(-22, 0, 0)})
+    posekeys(a, {0.0: rest, F["hit"] - 0.05: rest, s - 0.14: (up, "windup"), s - 0.06: (up, "out"),
+                 s: (down, "easeInCubic"), s + 0.06: (sink, "snap"), s + 0.25: (sink, "inout"), L: (rest, "inout")})
+    shade_act(a, [(s, "slam2")])
 
 
 def possession(m):
@@ -1253,6 +1387,13 @@ def possession(m):
                       Pz["snap"] + 0.08: snapped, L: G})
     # tremor fino enquanto pende
     a.add("head", "rot", lambda t: V(0, 0, 3 * math.sin(TAU * t * 9) * pulse(t, 0.5, 0.8, 2.2, 2.4)))
+    # trancos dela: as garras rompendo o chão atrás dele (as costas arqueiam) e o agarrão quando ela se iça nele
+    a.add("chest", "rot", lambda t: V(9 * pulse(t, Pz["tear"] - 0.02, Pz["tear"] + 0.06, Pz["tear"] + 0.12,
+                                                Pz["tear"] + 0.45)
+                                      + 7 * pulse(t, Pz["pool"] - 0.06, Pz["pool"] + 0.04, Pz["rise"] - 0.3,
+                                                  Pz["rise"]), 0, 0))
+    a.add("body", "pos", lambda t: V(0, 0, 0.8 * pulse(t, Pz["pool"] - 0.06, Pz["pool"] + 0.04, Pz["rise"] - 0.3,
+                                                         Pz["rise"])))
     plant(a, ff)
     cape_follow(a, 1.5)
 
@@ -1272,7 +1413,12 @@ def void_break(m):
                 ((1.5, 0, 3.5), (-1.0, 0, -3.0)))
     ff = posekeys(a, {0.0: G, Vd["lift"]: lifted, Vd["drop"] - 0.05: lifted, Vd["drop"] + 0.12: knees,
                       Vd["up"]: knees, 3.2: rise, L: tired_guard()})
-    a.add("body", "rot", lambda t: V(0, 0, 2.5 * math.sin(TAU * t * 7) * pulse(t, 0.8, 0.9, 1.5, 1.6)))
+    # erguido, ele se debate (tremor que cresce até o rompimento, a cabeça sacode); de joelhos, o peito arfa
+    a.add("body", "rot", lambda t: V(0, 0, 5 * math.sin(TAU * t * 7) * pulse(t, 0.8, 1.45, 1.55, 1.65)))
+    a.add("head", "rot", lambda t: V(4 * math.sin(TAU * t * 9), 5 * math.sin(TAU * t * 6 + 1), 0)
+          * pulse(t, 0.8, 1.4, 1.55, 1.7))
+    a.add("arm_r", "rot", lambda t: V(0, 0, 8 * math.sin(TAU * t * 8 + 2)) * pulse(t, 0.8, 1.4, 1.55, 1.65))
+    a.add("chest", "rot", lambda t: V(5 * math.sin(TAU * (t - 1.75) / 0.7), 0, 0) * pulse(t, 1.75, 1.95, 2.6, 3.1))
     plant(a, ff, reg=0.06)
     cape_follow(a, 1.8)
 
@@ -1399,33 +1545,53 @@ def phase_anims(m):
     a.keys("shade_root", "scale", {0.0: 0, 2.0: 0})
     MAC.phase_keys(a, "phase1")
 
-    # --- a entrada (1 -> 2): ela rasga as costas dele com as garras na frente, escorre pelas costas até o chão como
-    # uma poça e se ergue da poça, encurvada, até endireitar no tranco dele (snap). Nada de crescer do nada no ar.
+    # --- a entrada (1 -> 2): ela SOBE DO CHÃO atrás dele, sempre do mesmo tamanho (a escala achatada da poça lia
+    # "tosca, mudando de tamanho", parecer R2). Começa toda enterrada (o chão a esconde, no jogo e na folha); as
+    # garras e as pontas dos chifres rompem o chão primeiro (tear), ela crava as garras atrás dele e se iça
+    # encurvada, a cabeça olhando para cima (drip, pool), agarra as costas dele e sobe de vez (rise), e endireita
+    # no tranco dele com um grito mudo (snap)
     Pz = POSSESSION
     L = Pz["L"]
-    tear, drip, pool = 0.55, 0.95, 1.35
+    tear, drip, pool = Pz["tear"], Pz["drip"], Pz["pool"]
     rise, snap = Pz["rise"], Pz["snap"]
+    DEEP = -66.0                                 # toda embaixo do chão (o chifre mais alto fica abaixo de 0)
     a = m.anim("phase_break2", L)
-    a.keys("shade_root", "scale", {0.0: V(0.02, 0.02, 0.02), tear - 0.02: V(0.02, 0.02, 0.02),
-                                   tear + 0.10: (V(0.5, 0.45, 0.5), "snap"), drip: (V(0.85, 0.42, 0.85), "inout"),
-                                   pool: (V(1.25, 0.16, 1.25), "in"), rise: (V(1.05, 0.8, 1.05), "out"),
-                                   snap: (V(1.0, 1.04, 1.0), "hit"), snap + 0.12: (V(1, 1, 1), "settle"),
-                                   L: V(1, 1, 1)})
-    a.keys("shade_root", "pos", {0.0: V(0, 0, -2), tear - 0.02: V(0, 0, -2), tear + 0.10: (V(0, 1, 2.5), "snap"),
-                                 drip: (V(0, -9, 3.5), "in"), pool: (V(0, -20, 3), "in"),
-                                 rise: (V(0, -6, 1), "out"), snap: (V(0, 1, 0), "hit"), L: (V(0, 0, 0), "inout")})
-    for s_, sg in (("r", 1), ("l", -1)):
-        a.keys(f"shade_arm_{s_}", "rot", {0.0: V(20, 0, sg * 120), tear + 0.10: (V(20, 0, sg * 120), "snap"),
-                                          drip: (V(-25, 0, sg * 25), "inout"), pool: V(-10, 0, sg * 10),
-                                          rise - 0.2: (V(70, 0, sg * 15), "out"), snap: (V(0, 0, 0), "hit"),
-                                          L: V(0, 0, 0)})
-        a.keys(f"shade_forearm_{s_}", "rot", {0.0: V(-10, 0, 0), tear + 0.10: V(-10, 0, 0),
-                                              drip: V(10, 0, 0), rise - 0.2: (V(50, 0, 0), "out"),
-                                              snap: (V(0, 0, 0), "hit"), L: V(0, 0, 0)})
-    a.keys("shade_body", "rot", {0.0: V(0, 0, 0), tear + 0.10: V(-10, 0, 0), drip: (V(25, 0, 0), "inout"),
-                                 rise: (V(-25, 0, 0), "out"), snap: (V(4, 0, 0), "hit"), L: V(0, 0, 0)})
-    a.keys("shade_head", "rot", {0.0: V(0, 0, 0), tear + 0.10: V(-20, 0, 0), rise: (V(-25, 0, 0), "out"),
-                                 snap: (V(10, 0, 0), "hit"), L: V(0, 0, 0)})
+    a.keys("shade_root", "scale", {0.0: V(1, 1, 1), L: V(1, 1, 1)})
+    # z: ela fica ATRÁS dele; o encurvar leva o tronco para a frente, a raiz recua para compensar
+    a.keys("shade_root", "pos", {0.0: V(0, DEEP, 14), tear - 0.08: V(0, DEEP, 14),
+                                 tear + 0.14: (V(0, -50, 14), "snap"), drip: (V(0, -44, 12), "out"),
+                                 pool: (V(0, -30, 8), "inout"), rise: (V(0, -7, 3), "out"),
+                                 snap: (V(0, 1.5, 0), "hit"), snap + 0.18: (V(0, 0, 0), "settle"), L: V(0, 0, 0)})
+    # a garra esquerda rompe o chão primeiro, crava e puxa; na subida as duas pousam nos ombros dele; no tranco abrem
+    a.keys("shade_arm_l", "rot", {0.0: V(175, 0, -12), tear - 0.08: V(175, 0, -12),
+                                  tear + 0.14: (V(168, 0, -28), "snap"), drip: (V(140, 0, -18), "inout"),
+                                  pool: (V(105, 0, -12), "inout"), rise: (V(32, 0, -4), "out"),
+                                  snap: (V(-10, 0, -45), "hit"), snap + 0.3: (V(4, 0, -6), "settle"), L: V(0, 0, 0)})
+    # a direita segura a espada: vem arrastada atrás e embaixo (a lâmina não rompe o chão antes dela)
+    a.keys("shade_arm_r", "rot", {0.0: V(-30, 0, 18), pool: (V(-20, 0, 22), "inout"), rise: (V(28, 0, 4), "out"),
+                                  snap: (V(-10, 0, 40), "hit"), snap + 0.3: (V(4, 0, 6), "settle"), L: V(0, 0, 0)})
+    for s_ in ("l", "r"):
+        a.keys(f"shade_forearm_{s_}", "rot", {0.0: V(-20, 0, 0), tear + 0.14: (V(-10, 0, 0), "snap"),
+                                              drip: (V(35, 0, 0), "inout"), pool: (V(60, 0, 0), "inout"),
+                                              rise: (V(60, 0, 0), "out"), snap: (V(-25, 0, 0), "hit"),
+                                              L: V(0, 0, 0)})
+    a.keys("shade_body", "rot", {0.0: V(-28, 0, 0), drip: (V(-30, 0, 0), "inout"), pool: (V(-24, 6, 0), "inout"),
+                                 rise: (V(-10, -4, 0), "out"), snap: (V(10, 0, 0), "hit"), snap + 0.3: (V(-2, 0, 0), "settle"),
+                                 L: V(0, 0, 0)})
+    a.keys("shade_neck", "rot", {0.0: V(30, 0, 0), pool: (V(28, -10, 6), "inout"), rise: (V(14, 8, -4), "out"),
+                                 snap: (V(-14, 0, 0), "hit"), snap + 0.3: (V(4, 0, 0), "settle"), L: V(0, 0, 0)})
+    a.keys("shade_head", "rot", {0.0: V(0, 0, 0), snap - 0.1: V(0, 0, 0), snap: (V(18, 0, 0), "hit"),
+                                 L: (V(0, 0, 0), "inout")})
+    a.keys("shade_jaw", "rot", {0.0: V(0, 0, 0), rise: V(4, 0, 0), snap: (V(34, 0, 0), "hit"),
+                                snap + 0.45: (V(6, 0, 0), "inout"), L: V(0, 0, 0)})
+    # garras abertas ao romper o chão, cravadas (fechadas) no içar
+    for s_ in ("l", "r"):
+        claws = [f"shade_claw_{s_}{j}_{i}" for j in range(1, 5) for i in range(1, 4)]
+        a.add(claws, "rot", lambda t, i: V(-25 * pulse(t, tear - 0.1, tear + 0.1, drip - 0.1, drip + 0.05)
+                                           + 30 * pulse(t, drip, pool - 0.1, rise - 0.2, rise), 0, 0))
+    # ela se debate ao sair (tremor que cresce no içar e some no tranco)
+    a.add("shade_root", "rot", lambda t: V(3 * math.sin(TAU * t * 7), 0, 4 * math.sin(TAU * t * 9 + 1))
+          * pulse(t, tear, pool, rise, snap))
     shade_wave(a, L, 1.2)
     MAC.phase_keys(a, "break2", burst=snap, end=L)
 
@@ -1441,24 +1607,45 @@ def phase_anims(m):
     L, split = Vd["L"], Vd["split"]
     E = V(*SHADE_SPLIT_POS)
     a = m.anim("phase_break3", L)
-    a.keys("shade_root", "pos", {0.0: V(0, 0, 0), Vd["lift"]: (V(0, 2, -1.5), "windup"),
-                                 Vd["drop"] - 0.1: (V(0, 6, 6), "in"), Vd["drop"]: (E + V(0, 0, 1.5), "hit"),
-                                 2.4: (E, "inout"), split: E})
+    lift, drop = Vd["lift"], Vd["drop"]
+    a.keys("shade_root", "pos", {0.0: V(0, 0, 0), lift: (V(0, 5, -2), "windup"),
+                                 drop - 0.1: (V(0, 8, 5), "in"), drop + 0.06: (E + V(0, 4, 5), "hit"),
+                                 2.0: (E + V(0, -1, 0.5), "out"), 2.4: (E, "inout"), split: E})
     a.keys("shade_root", "scale", {0.0: V(1, 1, 1), split - 0.01: V(1, 1, 1), split: (V(0, 0, 0), "step"),
                                    L: V(0, 0, 0)})
     for s_, sg in (("r", 1), ("l", -1)):
-        a.keys(f"shade_arm_{s_}", "rot", {0.0: V(0, 0, 0), Vd["lift"]: (V(75, 0, sg * 8), "windup"),
-                                          Vd["drop"] - 0.1: (V(95, 0, 0), "in"),
-                                          Vd["drop"] + 0.08: (V(-30, 0, sg * 60), "hit"),
+        # agarra os ombros e ergue, crava mais no rompimento, é arrancada com os braços ainda estendidos para ele e
+        # os abre no uivo; duas convulsões e o repouso
+        a.keys(f"shade_arm_{s_}", "rot", {0.0: V(0, 0, 0), lift: (V(38, 0, sg * 6), "windup"),
+                                          drop - 0.1: (V(52, 0, -sg * 4), "in"),
+                                          drop + 0.06: (V(70, 0, sg * 20), "hit"),
+                                          drop + 0.25: (V(-45, 0, sg * 85), "snap"),
+                                          2.05: (V(20, 0, sg * 10), "inout"), 2.3: (V(-15, 0, sg * 40), "snap"),
                                           3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
-        a.keys(f"shade_forearm_{s_}", "rot", {0.0: V(0, 0, 0), Vd["lift"]: (V(45, 0, 0), "windup"),
-                                              Vd["drop"] - 0.1: V(10, 0, 0), Vd["drop"] + 0.08: (V(-15, 0, 0), "hit"),
-                                              3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
-    a.keys("shade_body", "rot", {0.0: V(0, 0, 0), Vd["lift"]: (V(-25, 0, 0), "windup"),
-                                 Vd["drop"] - 0.1: (V(20, 0, 0), "in"), Vd["drop"] + 0.08: (V(28, 0, 0), "hit"),
+        a.keys(f"shade_forearm_{s_}", "rot", {0.0: V(0, 0, 0), lift: (V(55, 0, 0), "windup"),
+                                              drop - 0.1: V(60, 0, 0), drop + 0.06: (V(5, 0, 0), "hit"),
+                                              drop + 0.25: (V(-25, 0, 0), "snap"), 2.05: (V(40, 0, 0), "inout"),
+                                              2.3: (V(-15, 0, 0), "snap"), 3.0: (V(0, 0, 0), "inout"),
+                                              split: V(0, 0, 0)})
+    a.keys("shade_body", "rot", {0.0: V(0, 0, 0), lift: (V(-30, 0, 0), "windup"),
+                                 drop - 0.1: (V(-12, 0, 0), "in"), drop + 0.06: (V(34, 0, 0), "hit"),
+                                 2.05: (V(-22, 8, 0), "inout"), 2.3: (V(16, -6, 0), "snap"),
                                  3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
-    a.keys("shade_head", "rot", {0.0: V(0, 0, 0), Vd["lift"]: V(-15, 0, 0), Vd["drop"]: (V(30, 0, 0), "hit"),
+    a.keys("shade_neck", "rot", {0.0: V(0, 0, 0), lift: (V(-20, 0, 0), "windup"), drop - 0.1: (V(-28, 0, 0), "in"),
+                                 drop + 0.1: (V(38, 0, 0), "hit"), 2.05: (V(-18, 16, 10), "inout"),
+                                 2.3: (V(20, -10, -14), "snap"), 3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
+    a.keys("shade_head", "rot", {0.0: V(0, 0, 0), lift: V(-10, 0, 0), drop: (V(18, 0, 0), "hit"),
                                  3.0: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
+    a.keys("shade_jaw", "rot", {0.0: V(0, 0, 0), lift: V(10, 0, 0), drop - 0.1: (V(25, 0, 0), "in"),
+                                drop + 0.1: (V(45, 0, 0), "hit"), 2.2: (V(30, 0, 0), "inout"),
+                                2.9: (V(0, 0, 0), "inout"), split: V(0, 0, 0)})
+    # os dois se debatem: tremor dela que cresce até o rompimento e some no uivo (nada sobra no split)
+    a.add("shade_root", "rot", lambda t: V(4 * math.sin(TAU * t * 8), 2 * math.sin(TAU * t * 5),
+                                           6 * math.sin(TAU * t * 11 + 1)) * pulse(t, lift, drop - 0.05, drop, drop + 0.2))
+    for s_ in ("l", "r"):
+        claws = [f"shade_claw_{s_}{j}_{i}" for j in range(1, 5) for i in range(1, 4)]
+        a.add(claws, "rot", lambda t, i: V(35 * pulse(t, lift - 0.2, lift, drop, drop + 0.1)
+                                           - 30 * pulse(t, drop + 0.1, drop + 0.25, 2.0, 2.6), 0, 0))
     enveloped(a, lambda t: 1.0 - smooth((t - 2.6) / (split - 2.6)), lambda: shade_wave(a, L, 1.6))
     MAC.phase_keys(a, "break3", burst=Vd["drop"], end=L)
     a = m.anim("phase3", 2.0, loop=True)

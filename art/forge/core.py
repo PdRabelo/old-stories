@@ -332,6 +332,7 @@ class Model:
         self.reference = reference
         self.derived: dict[str, dict] = {}       # Model.ramp registry
         self.gaits: list[dict] = []              # Model.gait declarations (filled at export)
+        self.knees: dict[str, tuple] = {}        # Model.human_knees: shin bone -> (chain, lo, hi) on rot X
         self.reserved_area: Counter = Counter()  # texels per BASE ramp of the chains used (lore rule)
         self.id = ident
         self.tex = texture
@@ -545,6 +546,16 @@ class Model:
         a = Anim(self, name, length, loop, fps)
         self.anims[name] = a
         return a
+
+    def human_knees(self, *chains, lo=-150.0, hi=0.0):
+        """Joelho de gente (dobra só para a frente do pé): cada chain é [coxa, canela, pé]. O leg_ik passa a limitar a
+        rot X da canela a [lo, hi] (na autoria, canela com X positivo leva o pé para a FRENTE do joelho: perna de
+        cachorro) e parte de uma dobra no sentido certo; o build e a folha de revisão medem a dobra contra a ponta do
+        pé (forge/joelho.py) e avisam. Opt-in: pernas de jarrete (gárgulas, wendigo) dobram ao contrário de propósito.
+        Declare antes de animar."""
+        for ch in chains:
+            assert len(ch) == 3 and all(b in self.bones for b in ch), f"human_knees: chain {ch} (coxa, canela, pé)"
+            self.knees[ch[1]] = (list(ch), float(lo), float(hi))
 
     def gait(self, anim, enter=None, exit=None, stride=None, feet=None, dir="forward"):
         """Declares a locomotion animation as a GAIT (docs/FORJA_MOBS_V3.md 2.6). Declare them from the
@@ -1470,6 +1481,9 @@ class FK:
         return (M @ np.r_[self.m.bones[bone].pivot if p is None else p, 1])[:3]
 
 
+KNEE_SEED = 15.0          # graus: de onde o joelho de gente parte no IK (já dobrado para a frente do pé)
+
+
 def leg_ik(anim, legs, reg=0.04, iters=14):
     """Foot IK as a post-process (after keys, layers and follow_through): for every baked frame, the
     joints of the leg are solved (Gauss-Newton, finite differences) so its end point sits at base + offset
@@ -1482,7 +1496,10 @@ def leg_ik(anim, legs, reg=0.04, iters=14):
       end      point on the last bone, rest-pose authoring coords (default: its pivot); e.g. a toe tip
       base     absolute point the offset is added to (default: where `end` is in the rest pose)
       dofs     [(bone, "rot"|"pos", axis)] (default: first bone rot X and Z, the others rot X)
-      forward  local direction of the last bone that the pitch is measured on (default (0, 0, -1))"""
+      forward  local direction of the last bone that the pitch is measured on (default (0, 0, -1))
+      limits   {(bone, "rot"|"pos", axis): (lo, hi)} joint limits (projected each iteration); default: the
+               knees declared with m.human_knees (shin rot X <= 0), which also start the solve already bent the
+               right way (from a straight leg the solver could pick the mirrored, dog-leg solution)"""
     m = anim.m
     fk = FK(m)
     prepared = []
@@ -1497,10 +1514,17 @@ def leg_ik(anim, legs, reg=0.04, iters=14):
         full = fk.chain(last)
         base = np.asarray(leg["base"], float) if leg.get("base") is not None else (fk.mat(full, {}) @ end)[:3]
         fwd = np.asarray(leg.get("forward", (0.0, 0.0, -1.0)), float)
-        prepared.append((leg["target"], full, end, dofs, base, fwd))
+        limits = leg.get("limits")
+        if limits is None:
+            limits = {(b, "rot", 0): (lo, hi) for b, (ch, lo, hi) in getattr(m, "knees", {}).items() if b in chain}
+        lo = np.array([limits.get(d, (-np.inf, np.inf))[0] for d in dofs], float)
+        hi = np.array([limits.get(d, (-np.inf, np.inf))[1] for d in dofs], float)
+        # partida dobrada: um joelho limitado a <= 0 que começa reto (ou do lado errado) parte de -KNEE_SEED
+        seed = np.array([-KNEE_SEED if (h == 0.0 and lo_ < -KNEE_SEED) else np.nan for lo_, h in zip(lo, hi)])
+        prepared.append((leg["target"], full, end, dofs, base, fwd, lo, hi, seed))
 
     def post(a, ts, data):
-        for target, full, end, dofs, base, fwd in prepared:
+        for target, full, end, dofs, base, fwd, lo, hi, seed in prepared:
             keys = sorted({(b, "rotation" if ch == "rot" else "position") for b, ch, ax in dofs})
             for k in keys:
                 data.setdefault(k, [(t, np.zeros(3)) for t in ts])
@@ -1544,7 +1568,8 @@ def leg_ik(anim, legs, reg=0.04, iters=14):
                     r.append(reg * (q - q0) / scl)
                     return np.concatenate(r)
 
-                q = q0.copy()
+                q = np.clip(q0, lo, hi)
+                q = np.where(~np.isnan(seed) & (q > seed), seed, q)
                 n = len(q)
                 for _ in range(iters):
                     r = res(q)
@@ -1554,10 +1579,12 @@ def leg_ik(anim, legs, reg=0.04, iters=14):
                         dq[j] = step[j]
                         J[:, j] = (res(q + dq) - r) / step[j]
                     st = np.linalg.solve(J.T @ J + 1e-3 * np.eye(n), -J.T @ r)
-                    q = q + st
+                    qn = np.clip(q + st, lo, hi)
+                    st = qn - q
+                    q = qn
                     if np.abs(st).max() < 0.005:
                         break
-                q = q0 + (q - q0) * wgt
+                q = np.clip(q0 + (q - q0) * wgt, lo, hi)
                 p = apply(q)
                 for k in keys:
                     data[k][i] = (t, p[k])

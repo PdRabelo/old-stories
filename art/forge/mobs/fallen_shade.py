@@ -156,7 +156,9 @@ def shadow(m, B0):
                       paint="shade_claw", length=5.5 - 0.5 * (j % 2))
 
     # --- elmo da estátua, RACHADO AO MEIO: as duas metades da frente se abrem; no fundo, o vazio com olhos
-    sh = m.bone("shade_head", sb, (0, 46.5, z - 1.0), (20, 8, 12))
+    # pescoço sem cubos: no Eco a cabeça é do controlador de fase (o tique da onda); o golpe atua pelo pescoço
+    nk = m.bone("shade_neck", sb, (0, 46.5, z - 1.0))
+    sh = m.bone("shade_head", nk, (0, 46.5, z - 1.0), (20, 8, 12))
     B(sh, f"{sh}:dome_back", (-3.5, 49.0, z - 1.5), (3.5, 54.0, z + 3.0), "shade_plate")
     B(sh, f"{sh}:dome_top", (-3.0, 54.0, z - 2.5), (3.0, 55.5, z + 2.5), "shade_plate")
     B(sh, f"{sh}:crest", (-0.25, 55.5, z - 2.0), (0.25, 57.5, z + 3.5), "shade_plate")

@@ -102,7 +102,8 @@ quer isso agora, ou se troca por uma combinação das habilidades e ataques que 
 6. **Folha de revisão (sempre, todo mob):** `python -m forge revisao <id>` (README, "Folha de revisão das
    animações"). Escreva antes o roteiro `art/forge/fichas/<id>.revisao.json` com grupos na ordem da luta, uma nota
    curta do que acontece em cada animação, a camada de fase (boss) e os companheiros (mob que nasce deste). Leia a
-   régua de escorregão no terminal e corrija o vermelho que for defeito seu antes de mostrar.
+   régua de escorregão e o aviso de joelho invertido (bípede de gente: declare `m.human_knees`) e corrija o
+   vermelho que for defeito seu antes de mostrar.
    Publique a página como artifact com `publish_files` usando a lista de `out/<id>/revisao/arquivos.json`
    (título "<Nome>, animações", ícone `film`) e anote o endereço na ficha (linha "Revisão:"); nas rodadas
    seguintes republique no **mesmo** artifact (slug e versão), nunca um novo. Mande o link e **pare até o parecer**.

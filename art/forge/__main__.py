@@ -244,6 +244,11 @@ def qa(model, geo, anims, out, tex=None, only_anim=None):
         a = anims.anims[name]
         nkeys = sum(len(c) for b in a["bones"].values() for c in b.values() if isinstance(c, dict))
         rep.append(f"anim {short}: {L}s loop={a.get('loop', False)} bones={len(a['bones'])} keys={nkeys} lowest={worst:.2f} {flag}")
+        if getattr(model, "knees", None):
+            from . import joelho
+            r = joelho.check(geo, anims, short, [c for c, lo, hi in model.knees.values()])
+            if r:
+                rep.append(f"knees {short}: <- aviso joelho invertido (perna de cachorro): {joelho.line(r)}")
     rep += gait_qa(model, ext[1])
     rep += reach_qa(model)
     left = getattr(model, "zfight_left", None)
@@ -365,7 +370,9 @@ def main(argv):
                                f"do build); sobraram {left}")
         files = model.build(out)
         from .core import feet_of
-        (out / "forja_info.json").write_text(json.dumps({"k": model.k, "feet": feet_of(model)}), encoding="utf-8")
+        (out / "forja_info.json").write_text(json.dumps({"k": model.k, "feet": feet_of(model),
+                                                         "knees": [c for c, lo, hi in model.knees.values()]}),
+                                             encoding="utf-8")
         geo, tex, anims = R.Geo(files["geo"]), Image.open(files["tex"]), R.Animations(files["anim"])
         for line in qa(model, geo, anims, out, tex, only_anim):
             print(line)

@@ -7,6 +7,8 @@ estátua (`shade_cleave`) e a mordida da memória (`memory_bite`, Esquecimento: 
 """
 import math
 
+import numpy as np
+
 from forge.core import Model, TAU
 from forge.mobs import fallen_champion as fc
 from forge.mobs import fallen_macula as MAC
@@ -41,36 +43,91 @@ def fly(m):
     a.add(["shade_arm_r", "shade_arm_l"], "rot", lambda t, i: V(-18, 0, 0))
 
 
+CLAWS = {s: [f"shade_claw_{s}{j}_{i}" for j in range(1, 5) for i in range(1, 4)] for s in ("l", "r")}
+
+
+def shiver(a, amp, env, hz=(8.0, 11.0)):
+    """Tremor da sombra inteira pela raiz (fio puxado), multiplicado por env(t)."""
+    a.add("shade_root", "rot", lambda t: V(amp * 0.6 * math.sin(TAU * hz[0] * t), 0,
+                                           amp * math.sin(TAU * hz[1] * t + 1.0)) * env(t))
+
+
+def quiet_jaw(a, env):
+    """Tira a onda da mandíbula (a última camada dela) onde env(t) = 1: na mordida a boca é da animação."""
+    tr = a.track("shade_jaw", "rotation")
+    f = tr.layers[-1]
+    tr.layers[-1] = lambda t, f=f: np.asarray(f(t), float) * (1.0 - env(t))
+
+
 def cleave(m):
-    """Ergue a espada da estátua acima do elmo (o sussurro toca antes) e corta de cima para baixo, maior que ele."""
+    """O talho com a espada da estátua, com o corpo inteiro: empina e torce para longe (a espada sobe acima do elmo,
+    a garra esquerda abre de contrapeso, a cabeça mira o alvo por baixo do braço), segura tremendo, e cai em bote:
+    a raiz mergulha para a frente e para baixo, a cabeça vai junto com a boca aberta, a garra é jogada para trás;
+    passa do ponto, pesa no chão e volta com um tremor."""
     L, h = CLEAVE["L"], CLEAVE["hit"]
     a = m.anim("shade_cleave", L)
-    rest = {"shade_body": {"rot": V(0, 0, 0)}, "shade_arm_r": {"rot": V(0, 0, 0)},
+    rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
+            "shade_neck": {"rot": V(0, 0, 0)}, "shade_arm_r": {"rot": V(0, 0, 0)},
             "shade_forearm_r": {"rot": V(0, 0, 0)}, "shade_sword": {"rot": V(0, 0, 0)},
-            "shade_head": {"rot": V(0, 0, 0)}}
-    up = {"shade_body": {"rot": V(10, -15, 0)}, "shade_arm_r": {"rot": V(170, 0, 10)},
-          "shade_forearm_r": {"rot": V(20, 0, 0)}, "shade_sword": {"rot": V(30, 0, 0)},
-          "shade_head": {"rot": V(-10, 0, 0)}}
-    down = {"shade_body": {"rot": V(-25, 10, 0)}, "shade_arm_r": {"rot": V(60, 0, -10)},
-            "shade_forearm_r": {"rot": V(-10, 0, 0)}, "shade_sword": {"rot": V(-10, 0, 0)},
-            "shade_head": {"rot": V(15, 0, 0)}}
-    posekeys(a, {0.0: rest, h - 0.35: up, h - 0.12: up, h: down, h + 0.3: down, L: rest})
+            "shade_arm_l": {"rot": V(0, 0, 0)}, "shade_forearm_l": {"rot": V(0, 0, 0)},
+            "shade_jaw": {"rot": V(0, 0, 0)}}
+    up = {"shade_root": {"rot": V(14, -22, 0), "pos": V(0, 2.5, 2.5)}, "shade_body": {"rot": V(12, -15, 0)},
+          "shade_neck": {"rot": V(-8, 26, 4)}, "shade_arm_r": {"rot": V(172, 0, 10)},
+          "shade_forearm_r": {"rot": V(24, 0, 0)}, "shade_sword": {"rot": V(32, 0, 0)},
+          "shade_arm_l": {"rot": V(35, 0, -32)}, "shade_forearm_l": {"rot": V(35, 0, 0)},
+          "shade_jaw": {"rot": V(8, 0, 0)}}
+    down = {"shade_root": {"rot": V(-16, 14, 0), "pos": V(0, 0.0, -4.5)}, "shade_body": {"rot": V(-20, 10, 0)},
+            "shade_neck": {"rot": V(-18, -8, 0)}, "shade_arm_r": {"rot": V(58, 0, -10)},
+            "shade_forearm_r": {"rot": V(-10, 0, 0)}, "shade_sword": {"rot": V(-12, 0, 0)},
+            "shade_arm_l": {"rot": V(-35, 0, -35)}, "shade_forearm_l": {"rot": V(10, 0, 0)},
+            "shade_jaw": {"rot": V(32, 0, 0)}}
+    heavy = {b: {c: v * 0.85 for c, v in ch.items()} for b, ch in down.items()}
+    heavy["shade_jaw"] = {"rot": V(12, 0, 0)}
+    over = {b: {c: v * 1.12 for c, v in ch.items()} for b, ch in down.items()}
+    posekeys(a, {0.0: rest, h - 0.42: (up, "windup"), h - 0.12: (up, "out"), h: (down, "easeInCubic"),
+                 h + 0.06: (over, "snap"), h + 0.35: (heavy, "inout"), L: (rest, "inout")})
+    a.add(CLAWS["l"], "rot", lambda t, i: V(-30 * pulse(t, h - 0.42, h - 0.2, h - 0.05, h) +
+                                            30 * pulse(t, h, h + 0.05, h + 0.3, h + 0.6), 0, 0))
+    shiver(a, 2.5, lambda t: pulse(t, h - 0.25, h - 0.15, h - 0.08, h - 0.02) + 0.8 * pulse(t, h + 0.35, h + 0.45,
+                                                                                          h + 0.6, L - 0.05))
     shade_wave(a, L, 1.3)
 
 
 def memory_bite(m):
-    """A mão esquerda abre, a fresta do elmo acende (halo) e ela agarra para a frente."""
+    """A mordida da memória: a cabeça empina para trás e a mandíbula abre devagar até escancarar (a fresta do
+    elmo acende), a garra esquerda já estendida para agarrar; o bote é da CABEÇA (a raiz e o corpo vão juntos para
+    a frente), a mandíbula fecha num estalo no impacto (passa do fechado e quica), a garra agarra, e ela sacode a
+    cabeça arrancando o que mordeu antes de recuar."""
     L, h = BITE["L"], BITE["hit"]
     a = m.anim("memory_bite", L)
-    rest = {"shade_body": {"rot": V(0, 0, 0)}, "shade_arm_l": {"rot": V(0, 0, 0)},
-            "shade_forearm_l": {"rot": V(0, 0, 0)}, "shade_head": {"rot": V(0, 0, 0)}}
-    reach = {"shade_body": {"rot": V(-5, 20, 0)}, "shade_arm_l": {"rot": V(40, 0, -30)},
-             "shade_forearm_l": {"rot": V(30, 0, 0)}, "shade_head": {"rot": V(-12, -10, 0)}}
-    grab = {"shade_body": {"rot": V(-25, -10, 0)}, "shade_arm_l": {"rot": V(95, 0, -5)},
-            "shade_forearm_l": {"rot": V(5, 0, 0)}, "shade_head": {"rot": V(10, 0, 0)}}
-    posekeys(a, {0.0: rest, h - 0.4: reach, h - 0.1: reach, h: grab, h + 0.3: grab, L: rest})
-    a.add("shade_hand_l", "scale", lambda t: V(0.25, 0.25, 0.25) * pulse(t, h - 0.5, h - 0.1, h, h + 0.1))
+    rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
+            "shade_neck": {"rot": V(0, 0, 0)}, "shade_jaw": {"rot": V(0, 0, 0)},
+            "shade_arm_l": {"rot": V(0, 0, 0)}, "shade_forearm_l": {"rot": V(0, 0, 0)}}
+    coil = {"shade_root": {"rot": V(12, 6, 0), "pos": V(0, 1.5, 3.0)}, "shade_body": {"rot": V(14, 0, 0)},
+            "shade_neck": {"rot": V(26, -6, 12)}, "shade_jaw": {"rot": V(30, 0, 0)},
+            "shade_arm_l": {"rot": V(45, 0, -30)}, "shade_forearm_l": {"rot": V(-15, 0, 0)}}
+    gape = {"shade_root": {"rot": V(14, 6, 0), "pos": V(0, 2.0, 3.5)}, "shade_body": {"rot": V(16, 0, 0)},
+            "shade_neck": {"rot": V(30, -4, 8)}, "shade_jaw": {"rot": V(55, 0, 0)},
+            "shade_arm_l": {"rot": V(60, 0, -25)}, "shade_forearm_l": {"rot": V(-20, 0, 0)}}
+    bite = {"shade_root": {"rot": V(-10, 0, 0), "pos": V(0, -1.5, -7.0)}, "shade_body": {"rot": V(-14, 0, 0)},
+            "shade_neck": {"rot": V(-34, 0, 0)}, "shade_jaw": {"rot": V(-18, 0, 0)},
+            "shade_arm_l": {"rot": V(95, 0, -5)}, "shade_forearm_l": {"rot": V(5, 0, 0)}}
+    bounce = dict(bite, shade_jaw={"rot": V(6, 0, 0)})
+    shut = dict(bite, shade_jaw={"rot": V(-16, 0, 0)})
+    hold = {b: {c: v * 0.8 for c, v in ch.items()} for b, ch in bite.items()}
+    hold["shade_jaw"] = {"rot": V(-14, 0, 0)}
+    posekeys(a, {0.0: rest, h - 0.5: (coil, "windup"), h - 0.1: (gape, "inout"), h: (bite, "easeInCubic"),
+                 h + 0.05: (bounce, "snap"), h + 0.1: (shut, "snap"), h + 0.4: (hold, "inout"),
+                 L: (rest, "inout")})
+    # arranca: sacode a cabeça (e a raiz de leve) de um lado para o outro com a boca fechada
+    worry = lambda t: pulse(t, h + 0.08, h + 0.12, h + 0.3, h + 0.42)
+    a.add("shade_neck", "rot", lambda t: V(0, 14 * math.sin(TAU * 7 * (t - h)), 8 * math.sin(TAU * 7 * (t - h) + 1.2))
+          * worry(t))
+    a.add("shade_root", "rot", lambda t: V(0, 4 * math.sin(TAU * 7 * (t - h) + 0.5), 0) * worry(t))
+    a.add(CLAWS["l"], "rot", lambda t, i: V(-30 * pulse(t, h - 0.5, h - 0.2, h - 0.05, h) +
+                                            35 * pulse(t, h, h + 0.04, h + 0.4, h + 0.55), 0, 0))
     shade_wave(a, L, 1.2)
+    quiet_jaw(a, lambda t: pulse(t, h - 0.55, h - 0.45, h + 0.45, h + 0.6))
 
 
 def emerge(m):
@@ -91,9 +148,25 @@ def emerge(m):
               "shade_arm_r": {"rot": V(-10, 0, 75)}, "shade_arm_l": {"rot": V(-10, 0, -75)},
               "shade_forearm_r": {"rot": V(-20, 0, 0)}, "shade_forearm_l": {"rot": V(-20, 0, 0)},
               "shade_root": {"pos": V(0, 2.5, 0)}}
-    posekeys(a, {0.0: rest, 0.45: (coil, "windup"), 0.75: (spread, "snap"), 1.05: (spread, "out"),
-                 L: (rest, "inout")})
-    a.add("shade_jaw", "rot", lambda t: V(35 * pulse(t, 0.7, 0.8, 1.05, 1.3), 0, 0))
+    look = {"shade_body": {"rot": V(-8, 6, 0)}, "shade_head": {"rot": V(0, 0, 0)},
+            "shade_arm_r": {"rot": V(10, 0, 18)}, "shade_arm_l": {"rot": V(25, 0, -30)},
+            "shade_forearm_r": {"rot": V(10, 0, 0)}, "shade_forearm_l": {"rot": V(-10, 0, 0)},
+            "shade_root": {"pos": V(0, 0.5, -1.0)}}
+    # parte do repouso, parada (o fim do phase_break3 dele): um tremor que cresce (ela se solta dos fios), o
+    # corpo enrola com os punhos cerrados, abre tudo num grito mudo (garras espalmadas, a cabeça jogada para trás),
+    # e então a cabeça desce de estalo e se vira para quem está ali, torta, antes do repouso de luta
+    posekeys(a, {0.0: rest, 0.45: (coil, "windup"), 0.75: (spread, "snap"), 1.0: (spread, "out"),
+                 1.18: (look, "snap"), L: (rest, "inout")})
+    a.keys("shade_neck", "rot", {0.0: V(0, 0, 0), 0.45: (V(-18, 0, 0), "windup"), 0.75: (V(24, 0, 0), "snap"),
+                                 1.0: (V(20, 0, 0), "out"), 1.18: (V(-12, 22, 14), "snap"),
+                                 L: (V(0, 0, 0), "inout")})
+    a.keys("shade_root", "rot", {0.0: V(0, 0, 0), 0.45: (V(-6, 0, 0), "windup"), 0.75: (V(12, 0, 0), "snap"),
+                                 1.18: (V(-6, 10, 0), "snap"), L: (V(0, 0, 0), "inout")})
+    a.add("shade_jaw", "rot", lambda t: V(45 * pulse(t, 0.7, 0.8, 1.0, 1.25), 0, 0))
+    for s_ in ("l", "r"):
+        a.add(CLAWS[s_], "rot", lambda t, i: V(30 * pulse(t, 0.1, 0.4, 0.5, 0.65) - 35 * pulse(t, 0.68, 0.76, 1.0, 1.3),
+                                               0, 0))
+    shiver(a, 4.0, lambda t: pulse(t, 0.0, 0.4, 0.45, 0.55) + 0.6 * pulse(t, 0.76, 0.8, 0.95, 1.1))
     fc.enveloped(a, lambda t: smooth(t / L), lambda: shade_wave(a, L, 1.5))
 
 

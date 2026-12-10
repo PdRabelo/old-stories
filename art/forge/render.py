@@ -271,10 +271,11 @@ class Camera:
         return np.c_[sx, sy, q[:, 2]]  # bigger z = nearer
 
 
-def raster_into(img, zb, S, UV, color_fn):
+def raster_into(img, zb, S, UV, color_fn, Y=None):
     """Draws one quad (4 projected points S[:, (sx, sy, depth)], bigger depth = nearer; UV[4, 2]) into
     img (H, W, 3) with the z-buffer zb. color_fn(u, v) -> (rgb (h, w, 3), alpha (h, w)); alpha <= 0.5 is
-    cut. Shared with forge.elements_render (same rasteriser for element models)."""
+    cut. Y: the world height of the 4 corners; given, the pixels below the ground (y < 0) are cut (the terrain
+    hides them in the game). Shared with forge.elements_render (same rasteriser for element models)."""
     H2, W2 = zb.shape
     for tri in ((0, 1, 2), (0, 2, 3)):
         s = S[list(tri)]
@@ -294,6 +295,9 @@ def raster_into(img, zb, S, UV, color_fn):
         b = ((y2 - y0) * (xs - x2) + (x0 - x2) * (ys - y2)) / den
         c = 1 - a - b
         m = (a >= -1e-6) & (b >= -1e-6) & (c >= -1e-6)
+        if Y is not None:
+            yt = np.asarray(Y, float)[list(tri)]
+            m &= (a * yt[0] + b * yt[1] + c * yt[2]) >= -0.05
         if not m.any():
             continue
         z = a * s[0, 2] + b * s[1, 2] + c * s[2, 2]
@@ -313,10 +317,11 @@ _GROUND_CACHE: dict = {}
 
 
 def render(geo: Geo, tex: Image.Image, pose: dict, cam: Camera, bg=(236, 233, 240), ground=True, ssaa=2,
-           only=None, flat=False, ground_shift=None):
+           only=None, flat=False, ground_shift=None, clip_ground=False):
     """only: draw only these bones (close-ups). flat: no entity light (silhouettes, id renders).
     ground_shift: (x, z) em unidades da geometria: o chão anda por baixo do mob (root motion, marchas), em ladrilhos
-    maiores para o olho seguir; um pé plantado tem de ficar parado sobre o mesmo ladrilho."""
+    maiores para o olho seguir; um pé plantado tem de ficar parado sobre o mesmo ladrilho.
+    clip_ground: corta o que está abaixo do chão (y < 0), como a terra esconde no jogo (a folha de revisão usa)."""
     W, H = cam.size
     W2, H2 = W * ssaa, H * ssaa
     img = np.zeros((H2, W2, 3), float); img[:] = bg
@@ -357,7 +362,10 @@ def render(geo: Geo, tex: Image.Image, pose: dict, cam: Camera, bg=(236, 233, 24
             iv = np.clip(np.floor(v - 1e-4 * np.sign(v)), 0, th - 1).astype(int)
             t = texa[iv, iu]
             return t[..., :3] * lit, t[..., 3] / 255.0
-        raster(P, UV, color_fn)
+        if clip_ground:
+            raster_into(img, zb, cam2.project(P), UV, color_fn, P[:, 1])
+        else:
+            raster(P, UV, color_fn)
 
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     if ssaa > 1:

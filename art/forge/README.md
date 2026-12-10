@@ -36,8 +36,14 @@ O usuário marca aprovar/refazer com nota e copia o parecer.
   (`{"*": anim de fase padrão, "<anim>": outra ou null}`) e `companheiros`
   (`[{id, rotulo, titulo, texto, anims, notas}]`, mobs que nascem do principal, como a sombra do campeão).
   Exemplo: `fichas/fallen_champion.revisao.json`.
-- O build grava `out/<mob>/forja_info.json` (`k` e os ossos de pé) para a régua; sem ele vale k=2 e os ossos com
-  foot/paw/tarsus/hoof no nome.
+- O build grava `out/<mob>/forja_info.json` (`k`, os ossos de pé e as pernas de `m.human_knees`) para as réguas; sem
+  ele vale k=2 e os ossos com foot/paw/tarsus/hoof no nome.
+- **Joelho invertido** (2026-12-10): nas pernas declaradas com `m.human_knees([coxa, canela, pé], ...)` o cartão
+  avisa em vermelho quando o joelho dobra para trás da ponta do pé (perna de cachorro), com quadros e dobra máxima;
+  o `qa.txt` ganha a linha `knees <anim>` e `python -m forge.joelho <mob> [anim ...]` mede à mão.
+- **O chão esconde** (2026-12-10): os GIFs cortam o que fica abaixo de y = 0 (`render(..., clip_ground=True)`), como
+  a terra no jogo, e o enquadramento ignora essa parte: um mob que sobe do chão aparece só no que já saiu. A régua
+  do qa (`lowest=... dips`) continua avisando o que afunda.
 
 ## Arquivos
 - `render.py`: lê os arquivos **exportados** e desenha como o jogo (rasterizador numpy, luz de entidade do Minecraft, chão quadriculado). Validado contra as capturas do Blockbench do lobo de referência.
@@ -94,6 +100,11 @@ m.gait("walk", stride=2.7)   # sem pé no chão (flutua, rasteja, voa): blocos p
 - `step_cycle` serve para N patas (bípede, quadrúpede, 8 patas): cada pata é uma cadeia de 2 a 4 ossos
   com sua fase; `end` (ponto da pata, ex. ponta do tarso), `base`, `dofs` e `pitch` são opcionais.
   `leg_ik` é o IK por trás (pós-processo nos quadros assados).
+- **Joelho de gente:** `m.human_knees(["thigh_r", "shin_r", "foot_r"], ["thigh_l", "shin_l", "foot_l"])` antes de
+  animar. O `leg_ik` limita a rot X da canela a `<= 0` (na autoria, X positivo leva o pé para a frente do joelho) e
+  parte de uma dobra de 15 graus; sem isso, de uma perna reta o solver escolhia às vezes a solução espelhada (perna
+  de cachorro no recuo, no passo lateral, nos saltos). Opt-in: perna de jarrete (gárgulas, wendigo) dobra ao
+  contrário de propósito. `leg_ik` aceita também `limits` por perna (`{(osso, "rot", eixo): (lo, hi)}`).
 - O motor mede: contato = ponto mais baixo no chão **e** a mancha de contato indo para trás; stride =
   velocidade do pé no apoio × ciclo (o deslize ÷ fração de apoio). `qa.txt` mostra stride, lift, apoio e a
   taxa que o jogo vai usar no passeio e na perseguição (velocidade do vanilla no chão ≈ 43,2 ×

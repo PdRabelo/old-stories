@@ -9,6 +9,7 @@ import com.oldstories.mob.fx.Burst;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -22,12 +23,22 @@ import net.minecraft.world.phys.Vec3;
  * Os extras de golpe do kit de chefe ({@link BossKit.Move}), no servidor: passo-relâmpago, corte em linha, marca da
  * linha no chão e sons marcados. Um por mob; {@link #begin} no começo do golpe, {@link #tick} a cada tick dele.
  *
- * O passo move o mob por posição (setPos), em linha reta, do ponto onde estava até o destino travado: é rápido demais
+ * O passo move o mob por posição (setPos), do ponto onde estava até o destino travado, seguindo o chão (sobe e desce
+ * degraus até 1,5 bloco, para na parede ou na beirada funda): é rápido demais
  * para a física e não pode desviar. A linha de cada passo fica guardada para os "line_hits" que vêm depois.
  */
 public class BossMoveRunner {
-    /** Altura acima dos pés em que a parede é procurada (o passo para antes dela). */
-    private static final double WALL_PROBE_HEIGHT = 0.6;
+    /** Degrau mais alto que o passo sobe e beirada mais funda que ele desce (blocos); além disso, para. */
+    private static final double MAX_CLIMB = 1.5;
+    private static final double MAX_DROP = 1.5;
+    /** Amostragem do caminho pelo chão (blocos) e o passo vertical da busca do chão. */
+    private static final double PATH_STEP = 0.4;
+    private static final double GROUND_STEP = 0.125;
+    /**
+     * Altura acima dos pés em que a parede é procurada na mira (o passo para antes dela): acima do degrau que ele
+     * sobe, para um degrau baixo não parar o passo (o caminho pelo chão cuida dele).
+     */
+    private static final double WALL_PROBE_HEIGHT = MAX_CLIMB + 0.1;
     /** Folga vertical do corte em linha (blocos): quem pulou por cima de um corte rente ao chão ainda leva. */
     private static final double LINE_REACH_UP = 1.6;
 
@@ -40,6 +51,8 @@ public class BossMoveRunner {
     private Vec3[] startedAt = new Vec3[0];
     /** Onde cada passo terminou de fato (pode parar antes, na parede). */
     private Vec3[] endedAt = new Vec3[0];
+    /** O caminho de cada passo pelo chão (null antes do start_tick). */
+    private List<List<Vec3>> paths = new ArrayList<>();
 
     /** Extras do golpe em curso (null fora de golpe ou sem extras). */
     public BossKit.Move current() {
@@ -57,6 +70,7 @@ public class BossMoveRunner {
         lockedEnd = new Vec3[n];
         startedAt = new Vec3[n];
         endedAt = new Vec3[n];
+        paths = new ArrayList<>(java.util.Collections.nCopies(n, (List<Vec3>) null));
     }
 
     public void end() {
@@ -175,9 +189,15 @@ public class BossMoveRunner {
                 mob.setYBodyRot(yaw);
             }
         }
+        if (tick == dash.startTick() && startedAt[i] != null) {
+            // o caminho segue o chão: sobe e desce degraus até MAX_CLIMB/MAX_DROP, para na parede ou na beirada
+            paths.set(i, groundPath(level, startedAt[i], lockedEnd[i]));
+            lockedEnd[i] = paths.get(i).get(paths.get(i).size() - 1);
+        }
         if (startedAt[i] != null && tick > dash.startTick() && tick <= dash.endTick()) {
             float u = (tick - dash.startTick()) / (float) Math.max(1, dash.endTick() - dash.startTick());
-            Vec3 at = startedAt[i].lerp(lockedEnd[i], Math.min(1F, u));
+            Vec3 at = paths.get(i) != null ? along(paths.get(i), Math.min(1F, u))
+                    : startedAt[i].lerp(lockedEnd[i], Math.min(1F, u));
             mob.setPos(at.x, at.y, at.z);
             mob.setDeltaMovement(Vec3.ZERO);
             mob.getNavigation().stop();
@@ -217,6 +237,97 @@ public class BossMoveRunner {
     private Vec3 facing() {
         float yaw = mob.getYRot() * Mth.DEG_TO_RAD;
         return new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+    }
+
+    /**
+     * O caminho do passo pelo chão, de {@code from} até {@code to} (na horizontal), amostrado a cada
+     * {@link #PATH_STEP} blocos: em cada ponto a altura dos pés é a do chão ali, partindo da altura do ponto anterior.
+     * Para antes de uma parede (nada livre até {@link #MAX_CLIMB} acima) ou de uma beirada (chão mais de
+     * {@link #MAX_DROP} abaixo). -> pontos, o primeiro é {@code from}.
+     */
+    private List<Vec3> groundPath(ServerLevel level, Vec3 from, Vec3 to) {
+        List<Vec3> pts = new ArrayList<>();
+        pts.add(from);
+        double fx = to.x - from.x;
+        double fz = to.z - from.z;
+        double len = Math.sqrt(fx * fx + fz * fz);
+        if (len < 1.0E-3) {
+            return pts;
+        }
+        double y = from.y;
+        int n = (int) Math.ceil(len / PATH_STEP);
+        for (int k = 1; k <= n; k++) {
+            double d = Math.min(len, k * PATH_STEP);
+            double x = from.x + fx / len * d;
+            double z = from.z + fz / len * d;
+            Double ground = groundY(level, x, y, z);
+            if (ground == null) {
+                break;
+            }
+            y = ground;
+            pts.add(new Vec3(x, y, z));
+        }
+        return pts;
+    }
+
+    /** A altura dos pés no chão em (x, z), partindo de y: sobe até MAX_CLIMB, desce até MAX_DROP; null = não dá. */
+    private Double groundY(ServerLevel level, double x, double y, double z) {
+        EntityDimensions dims = mob.getDimensions(mob.getPose());
+        double free = Double.NaN;
+        for (double h = 0; h <= MAX_CLIMB + 1.0E-6; h += GROUND_STEP) {
+            if (level.noCollision(mob, dims.makeBoundingBox(x, y + h, z))) {
+                free = y + h;
+                break;
+            }
+        }
+        if (Double.isNaN(free)) {
+            return null;                              // parede
+        }
+        for (double h = 0; h <= MAX_DROP + 1.0E-6; h += GROUND_STEP) {
+            double at = free - h;
+            AABB below = dims.makeBoundingBox(x, at - GROUND_STEP, z);
+            if (!level.noCollision(mob, below)) {
+                // chão entre at - GROUND_STEP e at: acha a altura com algumas bisseções
+                double lo = at - GROUND_STEP;
+                double hi = at;
+                for (int it = 0; it < 4; it++) {
+                    double mid = (lo + hi) * 0.5;
+                    if (level.noCollision(mob, dims.makeBoundingBox(x, mid, z))) {
+                        hi = mid;
+                    } else {
+                        lo = mid;
+                    }
+                }
+                return hi;
+            }
+        }
+        return null;                                  // beirada funda
+    }
+
+    /** O ponto na fração {@code u} (0..1) do comprimento horizontal do caminho. */
+    private static Vec3 along(List<Vec3> path, float u) {
+        if (path.size() == 1) {
+            return path.get(0);
+        }
+        double total = 0;
+        for (int k = 1; k < path.size(); k++) {
+            total += horizontal(path.get(k - 1), path.get(k));
+        }
+        double want = total * u;
+        for (int k = 1; k < path.size(); k++) {
+            double seg = horizontal(path.get(k - 1), path.get(k));
+            if (want <= seg || k == path.size() - 1) {
+                return path.get(k - 1).lerp(path.get(k), seg < 1.0E-6 ? 1.0 : Math.min(1.0, want / seg));
+            }
+            want -= seg;
+        }
+        return path.get(path.size() - 1);
+    }
+
+    private static double horizontal(Vec3 a, Vec3 b) {
+        double dx = b.x - a.x;
+        double dz = b.z - a.z;
+        return Math.sqrt(dx * dx + dz * dz);
     }
 
     // --- a linha no chão ---

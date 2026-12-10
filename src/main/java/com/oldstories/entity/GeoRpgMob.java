@@ -42,6 +42,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -185,6 +186,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Limites da taxa da animação de locomoção: fora disso falta uma marcha (a forja avisa). */
     private static final double GAIT_RATE_MIN = 0.5;
     private static final double GAIT_RATE_MAX = 2.0;
+    /** Folga (graus) além da borda de 45° antes de trocar a direção da marcha (frente, lado, trás). */
+    private static final double GAIT_DIR_SLACK = 15.0;
+    /** Abaixo disto (blocos/tick) a direção da marcha não é reavaliada (parado, o ruído vira direção). */
+    private static final double GAIT_DIR_MIN_SPEED = 0.01;
+    /** Root motion: folga (blocos) entre as caixas dele e do alvo onde o avanço da animação para. */
+    private static final double ROOT_STOP_GAP = 0.15;
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -273,6 +280,17 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** A fase em que está entrando, durante a troca. */
     private MobPhases transitionPhase;
     private final BossMoveRunner bossRunner = new BossMoveRunner(this);
+    /** model.root_motion, por animação: linhas [tick, frente, direita] (servidor). */
+    private Map<String, float[][]> rootMotion = Map.of();
+    /** Root motion da ação em curso (null = nenhum), o tick dela e o quanto já andou. */
+    private float[][] rootRows;
+    /** A sombra solta desta troca de fase já nasceu (shade_spawn). */
+    private boolean shadeSpawnedInTransition;
+    /** O modelo tem marchas de lado (servidor). */
+    private boolean sideGaits;
+    private int rootTick;
+    private double rootPrevForward;
+    private double rootPrevRight;
     private final BossHazards hazards = new BossHazards(this);
     // salto em arco (kit de chefe): de onde, para onde, quantos ticks, altura acima do mais alto dos dois
     private Vec3 arcFrom;
@@ -329,6 +347,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private double clientSpeed;
     private List<MobDefinition.Gait> clientGaits = List.of();
     private String clientGaitsSource = "";
+    /** Velocidade horizontal medida no cliente, suavizada, como vetor (blocos/tick): a direção da marcha. */
+    private double clientVelX;
+    private double clientVelZ;
+    private String gaitDir = "forward";
     private int gaitIndex;
     private int gaitTicks;
 
@@ -375,6 +397,20 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             entityData.set(DATA_RENDER_SCALE, model.renderScale());
             entityData.set(DATA_GAITS, encodeGaits(model.gaits()));
             entityData.set(DATA_DANGLE, MobDangle.encode(model.dangle()));
+            Map<String, float[][]> roots = new HashMap<>();
+            model.rootMotion().forEach((anim, rows) -> {
+                float[][] out = new float[rows.size()][];
+                for (int i = 0; i < rows.size(); i++) {
+                    List<Float> r = rows.get(i);
+                    out[i] = new float[] {r.get(0), r.get(1), r.get(2)};
+                }
+                java.util.Arrays.sort(out, (a, b) -> Float.compare(a[0], b[0]));
+                if (out.length > 0) {
+                    roots.put(anim, out);
+                }
+            });
+            rootMotion = Map.copyOf(roots);
+            sideGaits = model.gaits().stream().anyMatch(g -> g.dir().equals("left") || g.dir().equals("right"));
             attackReadyAt = new long[attacks.size()];
             baseTexture = getTexture();
             model.phases().ifPresent(config -> {
@@ -387,6 +423,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 kit.music().ifPresent(m -> entityData.set(DATA_MUSIC, m.encode()));
                 if (kit.duel().isPresent() && flight == null) {
                     this.moveControl = new com.oldstories.entity.control.DuelMoveControl(this);
+                    // sobe o degrau andando, sem pulo (o vanilla é 0,6)
+                    AttributeInstance step = getAttribute(Attributes.STEP_HEIGHT);
+                    if (step != null) {
+                        step.setBaseValue(kit.duel().get().stepHeight());
+                    }
                 }
                 kit.translucent().ifPresent(t -> entityData.set(DATA_TRANSLUCENT, t.encode()));
                 if (!kit.phases().isEmpty()) {
@@ -1209,13 +1250,90 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         actionCounter++;
         actionTicksLeft = ticks;
         entityData.set(DATA_ACTION, actionCounter + "|" + anim);
+        rootRows = rootMotion.get(anim);
+        rootTick = 0;
+        rootPrevForward = 0;
+        rootPrevRight = 0;
     }
 
     private void clearAction() {
         actionTicksLeft = 0;
+        rootRows = null;
         if (!entityData.get(DATA_ACTION).isEmpty()) {
             entityData.set(DATA_ACTION, "");
         }
+    }
+
+    // --- Root motion: a animação leva o corpo (model.root_motion) ---
+
+    /** A animação desta ação anda com o corpo (tem "root_motion" no modelo). */
+    public boolean hasRootMotion(String anim) {
+        return rootMotion.containsKey(anim);
+    }
+
+    /** O modelo tem marchas de lado ("gaits" com dir left/right): o rodeio anda por caminho e a marcha vem da velocidade. */
+    public boolean hasSideGaits() {
+        return sideGaits;
+    }
+
+    /**
+     * Um tick do root motion da ação em curso: a diferença do quanto a animação andou desde o tick anterior,
+     * girada pela direção em que ele olha agora, aplicada com colisão ({@code move}: sobe degrau, para na parede).
+     * O avanço em direção ao alvo para quando as caixas encostam (com {@link #ROOT_STOP_GAP} de folga): o golpe
+     * fecha a distância sem atravessar o jogador. O tick conta como os "hits" do golpe (o mesmo do JSON).
+     */
+    private void tickRootMotion() {
+        if (rootRows == null || !isAlive() || flight != null) {
+            return;
+        }
+        double[] now = rootAt(rootRows, rootTick);
+        double forward = (now[0] - rootPrevForward) * getScale();
+        double right = (now[1] - rootPrevRight) * getScale();
+        rootPrevForward = now[0];
+        rootPrevRight = now[1];
+        rootTick++;
+        if (rootTick > rootRows[rootRows.length - 1][0]) {
+            rootRows = null;
+        }
+        if (Math.abs(forward) + Math.abs(right) < 1.0E-5) {
+            return;
+        }
+        float yaw = getYRot() * Mth.DEG_TO_RAD;
+        double fx = -Mth.sin(yaw);
+        double fz = Mth.cos(yaw);
+        // a direita de quem olha para (fx, fz): girar 90° no sentido horário visto de cima
+        Vec3 step = new Vec3(fx * forward - fz * right, 0, fz * forward + fx * right);
+        LivingEntity target = attackTarget != null ? attackTarget : getTarget();
+        if (target != null) {
+            Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
+            double dist = to.length();
+            if (dist > 1.0E-4) {
+                Vec3 toward = to.scale(1.0 / dist);
+                double along = step.dot(toward);
+                double room = Math.max(0, dist - (getBbWidth() + target.getBbWidth()) * 0.5 - ROOT_STOP_GAP);
+                if (along > room) {
+                    step = step.subtract(toward.scale(along - room));
+                }
+            }
+        }
+        move(MoverType.SELF, step);
+    }
+
+    /** O deslocamento cumulativo (frente, direita) da animação no tick dado, interpolado entre as linhas. */
+    private static double[] rootAt(float[][] rows, int tick) {
+        if (tick <= rows[0][0]) {
+            return new double[] {rows[0][1], rows[0][2]};
+        }
+        for (int i = 1; i < rows.length; i++) {
+            if (tick <= rows[i][0]) {
+                float[] a = rows[i - 1];
+                float[] b = rows[i];
+                double u = (tick - a[0]) / Math.max(1.0E-6, b[0] - a[0]);
+                return new double[] {a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u};
+            }
+        }
+        float[] last = rows[rows.length - 1];
+        return new double[] {last[1], last[2]};
     }
 
     // --- Ataque sincronizado com a animação ---
@@ -1470,8 +1588,37 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (elapsed == transitionPhase.burstTick()) {
             burst(server);
         }
+        // a sombra solta nasce no tick da animação de troca em que ela some do modelo dele (shade_spawn)
+        BossKit.Phase entering = phaseStage < bossPhases.size() ? bossPhases.get(phaseStage) : null;
+        if (entering != null && !shadeSpawnedInTransition && entering.shadeEntity().isPresent()
+                && entering.shadeSpawn().isPresent() && elapsed + 1 >= entering.shadeSpawn().get().tick()) {
+            spawnShade(server, entering.shadeEntity().get(), entering.shadeSpawn().get());
+        }
         if (--transitionTicks == 0) {
             finishTransition();
+        }
+    }
+
+    /**
+     * A sombra se solta e vira um mob próprio, no ponto exato em que a animação de troca a deixa (direita, cima,
+     * trás em relação a ele), olhando para onde ele olha: a mesma pose do último quadro dela no modelo dele.
+     */
+    private void spawnShade(ServerLevel server, String id, BossKit.ShadeSpawn spawn) {
+        shadeSpawnedInTransition = true;
+        float yawDeg = getYRot();
+        float yaw = yawDeg * Mth.DEG_TO_RAD;
+        double fx = -Mth.sin(yaw);
+        double fz = Mth.cos(yaw);
+        double s = getScale();
+        Vec3 at = position().add((-fz * spawn.right() - fx * spawn.back()) * s, spawn.up() * s,
+                (fx * spawn.right() - fz * spawn.back()) * s);
+        GeoRpgMob shade = spawnMinion(server, id, at);
+        if (shade != null) {
+            shade.moveTo(at.x, at.y, at.z, yawDeg, 0F);
+            shade.setYBodyRot(yawDeg);
+            shade.setYHeadRot(yawDeg);
+            shade.setDeltaMovement(Vec3.ZERO);
+            shadeUuid = shade.getUUID();
         }
     }
 
@@ -1537,6 +1684,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         getNavigation().stop();
         transitionPhase = next;
         transitionTicks = next.transitionTicks();
+        shadeSpawnedInTransition = false;
         entityData.set(DATA_PHASE, phaseCode(true));
         playAction(next.transitionAnim(), transitionTicks);
         lines.event("phase" + (phaseStage + 2));
@@ -1579,7 +1727,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 pendingSummon = sm;
                 summonIn = sm.delayTicks();
             });
-            if (extras.shadeEntity().isPresent() && level() instanceof ServerLevel server) {
+            if (extras.shadeEntity().isPresent() && extras.shadeSpawn().isEmpty() && level() instanceof ServerLevel server) {
                 // a sombra se solta: vira um mob próprio, logo acima e atrás dele
                 float yaw = getYRot() * Mth.DEG_TO_RAD;
                 Vec3 at = position().add(Mth.sin(yaw) * 1.5, 1.0, -Mth.cos(yaw) * 1.5);
@@ -2051,7 +2199,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
             // String.valueOf(float) não depende do idioma (sempre ponto decimal)
             out.append(g.anim()).append(',').append(g.stride()).append(',').append(g.cycle())
-                    .append(',').append(g.enter()).append(',').append(g.exit());
+                    .append(',').append(g.enter()).append(',').append(g.exit()).append(',').append(g.dir());
         }
         return out.toString();
     }
@@ -2063,50 +2211,96 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             List<MobDefinition.Gait> parsed = new ArrayList<>();
             for (String part : source.split(";")) {
                 String[] f = part.split(",");
-                if (f.length != 5) {
+                if (f.length != 5 && f.length != 6) {
                     continue;
                 }
                 try {
                     parsed.add(new MobDefinition.Gait(f[0], Float.parseFloat(f[1]), Float.parseFloat(f[2]),
-                            Float.parseFloat(f[3]), Float.parseFloat(f[4])));
+                            Float.parseFloat(f[3]), Float.parseFloat(f[4]), f.length == 6 ? f[5] : "forward"));
                 } catch (NumberFormatException ignored) {
                     // entrada inválida: a marcha é ignorada
                 }
             }
             clientGaits = List.copyOf(parsed);
+            gaitDir = "forward";
             gaitIndex = 0;
             gaitTicks = 0;
         }
         return clientGaits;
     }
 
+    /** As marchas de uma direção, da mais lenta para a mais rápida (sem nenhuma: as de frente). */
+    private List<MobDefinition.Gait> gaitsToward(String dir) {
+        List<MobDefinition.Gait> all = gaits();
+        List<MobDefinition.Gait> out = new ArrayList<>();
+        for (MobDefinition.Gait g : all) {
+            if (g.dir().equals(dir)) {
+                out.add(g);
+            }
+        }
+        if (out.isEmpty() && !dir.equals("forward")) {
+            return gaitsToward("forward");
+        }
+        return out;
+    }
+
+    /** A marcha que está tocando (null sem marchas). */
+    private MobDefinition.Gait currentGait() {
+        List<MobDefinition.Gait> list = gaitsToward(gaitDir);
+        return list.isEmpty() ? null : list.get(Math.min(gaitIndex, list.size() - 1));
+    }
+
     /**
      * Mede a velocidade horizontal real pela variação da posição neste tick (não pelo "limb swing", que
-     * o vanilla limita e escala) e escolhe a marcha: a mais rápida cujo "enter" a velocidade alcança;
-     * só sai de uma marcha quando a velocidade cai abaixo do "exit" dela; fica pelo menos
-     * {@link #GAIT_MIN_TICKS} numa marcha.
+     * o vanilla limita e escala) e escolhe a marcha. Primeiro a direção: a velocidade contra o corpo (frente,
+     * trás, direita, esquerda), em fatias de 90° com {@link #GAIT_DIR_SLACK} graus de folga para não ficar
+     * trocando na diagonal. Depois, dentro da direção, a mais rápida cujo "enter" a velocidade alcança; só sai de
+     * uma marcha quando a velocidade cai abaixo do "exit" dela; fica pelo menos {@link #GAIT_MIN_TICKS} numa marcha
+     * (a troca de direção também espera, menos quando o mob muda de sentido de vez).
      */
     private void trackGait() {
         double dx = getX() - xo;
         double dz = getZ() - zo;
-        clientSpeed += SPEED_SMOOTHING * (Math.sqrt(dx * dx + dz * dz) - clientSpeed);
-        List<MobDefinition.Gait> gaits = gaits();
-        if (gaits.size() < 2) {
+        double speedNow = Math.sqrt(dx * dx + dz * dz);
+        clientSpeed += SPEED_SMOOTHING * (speedNow - clientSpeed);
+        clientVelX += SPEED_SMOOTHING * (dx - clientVelX);
+        clientVelZ += SPEED_SMOOTHING * (dz - clientVelZ);
+        if (gaits().isEmpty()) {
             gaitIndex = 0;
             return;
         }
         gaitTicks++;
+        // direção da velocidade contra o corpo: 0° = frente, +90° = direita dele
+        if (clientSpeed > GAIT_DIR_MIN_SPEED) {
+            float yaw = yBodyRot * Mth.DEG_TO_RAD;
+            double fwd = clientVelX * -Mth.sin(yaw) + clientVelZ * Mth.cos(yaw);
+            double right = clientVelX * -Mth.cos(yaw) + clientVelZ * -Mth.sin(yaw);
+            double angle = Math.toDegrees(Math.atan2(right, fwd));
+            String dir = gaitDirFor(angle, gaitDir);
+            boolean reversed = gaitDir.equals("forward") && dir.equals("back") || gaitDir.equals("back") && dir.equals("forward")
+                    || gaitDir.equals("left") && dir.equals("right") || gaitDir.equals("right") && dir.equals("left");
+            if (!dir.equals(gaitDir) && (gaitTicks >= GAIT_MIN_TICKS || reversed)) {
+                gaitDir = dir;
+                gaitIndex = 0;
+                gaitTicks = 0;
+            }
+        }
+        List<MobDefinition.Gait> gaits = gaitsToward(gaitDir);
+        if (gaits.size() < 2) {
+            gaitIndex = 0;
+            return;
+        }
         int fastest = 0;
         for (int i = 1; i < gaits.size(); i++) {
             if (clientSpeed >= gaits.get(i).enter()) {
                 fastest = i;
             }
         }
-        int target = gaitIndex;
-        if (fastest > gaitIndex) {
+        int target = Math.min(gaitIndex, gaits.size() - 1);
+        if (fastest > target) {
             target = fastest;
-        } else if (gaitIndex > 0 && clientSpeed < gaits.get(gaitIndex).exit()) {
-            target = Math.min(fastest, gaitIndex - 1);
+        } else if (target > 0 && clientSpeed < gaits.get(target).exit()) {
+            target = Math.min(fastest, target - 1);
         }
         if (target != gaitIndex && gaitTicks >= GAIT_MIN_TICKS) {
             gaitIndex = target;
@@ -2114,9 +2308,30 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
     }
 
+    /** A direção da marcha para um ângulo da velocidade (graus, 0 = frente, +90 = direita), com folga na borda. */
+    private static String gaitDirFor(double angle, String current) {
+        double a = Math.abs(angle);
+        String raw = a <= 45 ? "forward" : a >= 135 ? "back" : angle > 0 ? "right" : "left";
+        if (raw.equals(current)) {
+            return raw;
+        }
+        // só troca passando a borda com folga (a borda fica a 45° de cada lado)
+        double center = switch (current) {
+            case "forward" -> 0;
+            case "back" -> 180;
+            case "right" -> 90;
+            default -> -90;
+        };
+        double off = Math.abs(Mth.wrapDegrees(angle - center));
+        return off > 45 + GAIT_DIR_SLACK ? raw : current;
+    }
+
     /** Taxa da animação da marcha atual para a passada acompanhar o chão. */
     private double gaitRate() {
-        MobDefinition.Gait gait = clientGaits.get(Math.min(gaitIndex, clientGaits.size() - 1));
+        MobDefinition.Gait gait = currentGait();
+        if (gait == null) {
+            return 1.0;
+        }
         double stride = gait.stride() * getScale();
         double blocksPerSecond = clientSpeed * 20.0;
         return Mth.clamp(blocksPerSecond * gait.cycle() / Math.max(stride, 1.0E-3), GAIT_RATE_MIN, GAIT_RATE_MAX);
@@ -2157,6 +2372,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 && !returningToPerch && !entityData.get(DATA_DORMANT)) {
             hoverStep();
         }
+        tickRootMotion();
         if (actionTicksLeft > 0 && --actionTicksLeft == 0) {
             clearAction();
         }
@@ -2540,12 +2756,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                                 : gaitAnims.computeIfAbsent(idleName, key -> RawAnimation.begin().thenLoop(prefix + "." + key));
                         return state.setAndContinue(idle);
                     }
-                    List<MobDefinition.Gait> gaits = gaits();
-                    if (gaits.isEmpty()) {
+                    MobDefinition.Gait gait = currentGait();
+                    if (gait == null) {
                         return state.setAndContinue(walk);
                     }
-                    // a troca de marcha usa a transição do controlador (TRANSITION_TICKS)
-                    String anim = gaits.get(Math.min(gaitIndex, gaits.size() - 1)).anim();
+                    // a troca de marcha (e de direção) usa a transição do controlador (TRANSITION_TICKS)
+                    String anim = gait.anim();
                     return state.setAndContinue(gaitAnims.computeIfAbsent(anim,
                             key -> RawAnimation.begin().thenLoop(prefix + "." + key)));
                 })

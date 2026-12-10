@@ -467,3 +467,41 @@ guarda para a ponta, varrida alternadas, corte atrasado da ponta para a guarda, 
 para fora, fissura a ponta pulsando, resposta só as da guarda, saltos cintilando; a sombra repete com o atraso do Eco e
 tem padrão próprio no talho e na mordida. Cor: brasa no campeão na fase 1, violeta nas fases 2 e 3; violeta na
 sombra. **Muda a ficha:** "na fase 1 nada nele brilha" deixa de valer para as runas da espada (pedido do usuário).
+
+### R2, segunda parte (2026-12-10, Java; compileJava limpo; instalado, sem teste no jogo ainda)
+Animações aprovadas na folha ("por enquanto", 2026-12-10) e as espadas escolhidas (A no campeão, B na sombra).
+- **Marcha pela direção real** (`GeoRpgMob.trackGait`, cliente): a velocidade medida contra o corpo escolhe a direção
+  (frente, trás, direita, esquerda, fatias de 90° com 15° de folga) e, dentro dela, a marcha pela velocidade (enter/exit
+  como antes). `gaits[].dir` no codec (`MobDefinition.Gait`), padrão "forward". Corrige o passo lateral trocado.
+- **Root motion no servidor** (`model.root_motion`, dentro de `FamilyLink`, que virou o lugar dos campos soltos do
+  modelo: o record `Model` está no limite de 16): toda ação com root motion (golpe, resposta, salto para trás, guarda
+  quebrada, fissura) move o corpo a cada tick pela diferença da animação, girada pela direção em que ele olha, com
+  `move` (colisão, degrau), e o avanço para quando as caixas encostam no alvo (folga 0,15). O salto para trás com root
+  motion não leva mais o empurrão nem o pulinho.
+- **Passo-relâmpago pelo chão** (`BossMoveRunner`): o caminho é amostrado a cada 0,4 bloco; em cada ponto os pés vão
+  para o chão dali (sobe até 1,5, desce até 1,5), e o passo para antes de parede ou beirada mais funda. A mira só para
+  em parede acima de 1,6 (degrau baixo não segura o passo).
+- **Rodeio por navegação** (`DuelistCombatGoal.orbit` + `DuelMoveControl` em modo de encarar): a cada 10 ticks um ponto
+  num círculo em volta do alvo, 2,5 blocos de arco adiante no lado da vez, no raio que volta para a faixa min..max; o
+  caminho é seguido sem virar o corpo (frente/lado contra quem ele encara). `step_height` (1) é o atributo STEP_HEIGHT:
+  sobe degrau sem pular. Preso 1 s: troca de lado; preso de novo em 3 s: pula de lado com `hop_anim` (pillar_hop).
+  Modelo sem marchas de lado continua no passo lateral antigo.
+- **A sombra solta nasce no `shade_spawn`** (`BossKit.Phase.shade_spawn`): no tick 69 da troca 2→3, deslocada
+  (direita 0, cima 0,5, trás 0,625) e olhando para onde ele olha, na pose do último quadro dela no modelo dele.
+- **Validador:** `mobcheck.first_hit_gap` soma o root motion até o primeiro golpe (o bote não é mais `lunges`).
+- **Runas** (espadas novas): só animação e textura, sem Java.
+
+**Roteiro de teste da R2** (num salão plano com um degrau de 1 bloco, um de 2 e uma parede; com `/oldstories boss
+debug` ligado):
+1. `/oldstories spawn oldstories:fallen_champion`, acorde-o. Ande em volta dele: ele rodeia de lado SEM virar o corpo,
+   tocando o passo lateral do lado certo (esquerda ao ir para a esquerda dele), recua de costas quando você chega perto
+   e anda de frente quando você se afasta. Nada de patinar.
+2. Fique perto do degrau de 1 bloco: no rodeio ele sobe sem pular. Encoste-o na parede: em 1 s troca de lado; se
+   prender de novo, dá o pulinho.
+3. Combos, resposta e fissura: cada corte é um passo à frente de verdade (o corpo anda com os pés), parando colado em
+   você, sem atravessar. Salto para trás: recua ~1,25 bloco pela animação.
+4. Corte atrasado e cruz: o passo-relâmpago sobe e desce o degrau de 1 bloco e para no de 2 ou na beirada.
+5. Runas: em repouso acesas (brasa na fase 1); antes de cada golpe grande elas apagam e acendem no padrão dele (a
+   tabela das espadas acima). Fase 2: a sombra repete o padrão com o atraso do Eco; fase 3: runas violeta.
+6. Troca 2→3: a sombra é arrancada e a `champion_shade` aparece no mesmo ponto e pose, sem pulo.
+7. No fim, o relatório (`run-server/oldstories/boss_reports/`) traz as notas "rodeio preso" se ele prendeu; eu leio.

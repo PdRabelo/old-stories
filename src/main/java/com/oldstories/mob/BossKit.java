@@ -171,10 +171,15 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * "strafe_right", a "strafe_speed" da velocidade), trocando de lado a cada "strafe_ticks_min".."max". Quando a
      * recarga acaba, escolhe o golpe e fecha a distância até ele alcançar. Se apanha "backstep_after_hits" vezes em
      * "backstep_window_ticks", salta para trás ("backstep_anim", empurrão "backstep_push"), com recarga própria.
+     * O rodeio anda por pontos de navegação em volta do alvo sem deixar de encará-lo (a marcha de lado vem da
+     * velocidade real, "gaits" com "dir"); "step_height" é o degrau que ele sobe andando, sem pulo. Preso 1 s, troca de
+     * lado; preso de novo, pula ("hop_anim", "hop_ticks"). Com "root_motion" na animação do salto para trás, é ela que
+     * leva o corpo (sem o empurrão).
      */
     public record Duel(float minDistance, float maxDistance, float strafeSpeed, int strafeTicksMin, int strafeTicksMax,
                        String strafeLeft, String strafeRight, String backstepAnim, int backstepTicks,
-                       float backstepPush, int backstepAfterHits, int backstepWindowTicks, int backstepCooldownTicks) {
+                       float backstepPush, int backstepAfterHits, int backstepWindowTicks, int backstepCooldownTicks,
+                       float stepHeight, String hopAnim, int hopTicks) {
         public static final Codec<Duel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.floatRange(0F, 32F).optionalFieldOf("min_distance", 3F).forGetter(Duel::minDistance),
                 Codec.floatRange(0F, 32F).optionalFieldOf("max_distance", 5F).forGetter(Duel::maxDistance),
@@ -189,25 +194,45 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.intRange(1, 20).optionalFieldOf("backstep_after_hits", 2).forGetter(Duel::backstepAfterHits),
                 Codec.intRange(1, 400).optionalFieldOf("backstep_window_ticks", 40).forGetter(Duel::backstepWindowTicks),
                 Codec.intRange(0, 2000).optionalFieldOf("backstep_cooldown_ticks", 60)
-                        .forGetter(Duel::backstepCooldownTicks)
+                        .forGetter(Duel::backstepCooldownTicks),
+                Codec.floatRange(0.5F, 2F).optionalFieldOf("step_height", 1F).forGetter(Duel::stepHeight),
+                Codec.STRING.optionalFieldOf("hop_anim", "").forGetter(Duel::hopAnim),
+                Codec.intRange(1, 100).optionalFieldOf("hop_ticks", 12).forGetter(Duel::hopTicks)
         ).apply(instance, Duel::new));
     }
 
     /**
      * Uma fase: os mesmos campos de {@link MobPhases} (limiar, transição, textura, golpes que entram e saem, estouro)
      * e mais: "idle_anim" (a guarda parada desta fase em diante), "damage_mul" (multiplica o dano dos golpes) e
-     * "restore_attacks" (golpes aposentados numa fase anterior que voltam nesta).
+     * "restore_attacks" (golpes aposentados numa fase anterior que voltam nesta). "shade_entity": a sombra se solta e
+     * vira esse mob; com "shade_spawn" ela nasce no tick e no ponto em que a animação de troca a deixa (a mesma pose:
+     * a troca não pula), senão no fim da troca, acima e atrás dele.
      */
     public record Phase(MobPhases base, Optional<String> idleAnim, float damageMul, List<String> restoreAttacks,
-                        Optional<Summon> summon, Optional<String> shadeEntity) {
+                        Optional<Summon> summon, Optional<String> shadeEntity, Optional<ShadeSpawn> shadeSpawn) {
         public static final Codec<Phase> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 MobPhases.MAP_CODEC.forGetter(Phase::base),
                 Codec.STRING.optionalFieldOf("idle_anim").forGetter(Phase::idleAnim),
                 Codec.floatRange(0.1F, 5F).optionalFieldOf("damage_mul", 1F).forGetter(Phase::damageMul),
                 Codec.STRING.listOf().optionalFieldOf("restore_attacks", List.of()).forGetter(Phase::restoreAttacks),
                 Summon.CODEC.optionalFieldOf("summon").forGetter(Phase::summon),
-                Codec.STRING.optionalFieldOf("shade_entity").forGetter(Phase::shadeEntity)
+                Codec.STRING.optionalFieldOf("shade_entity").forGetter(Phase::shadeEntity),
+                ShadeSpawn.CODEC.optionalFieldOf("shade_spawn").forGetter(Phase::shadeSpawn)
         ).apply(instance, Phase::new));
+    }
+
+    /**
+     * Onde a sombra solta nasce: no "tick" da animação de troca (conta como os "hits": 2 ticks de transição do
+     * controlador), deslocada "right", "up" e "back" blocos em relação a ele (escala 1 do modelo), olhando para onde
+     * ele olha.
+     */
+    public record ShadeSpawn(int tick, float right, float up, float back) {
+        public static final Codec<ShadeSpawn> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 2000).fieldOf("tick").forGetter(ShadeSpawn::tick),
+                Codec.floatRange(-16F, 16F).optionalFieldOf("right", 0F).forGetter(ShadeSpawn::right),
+                Codec.floatRange(-16F, 16F).optionalFieldOf("up", 0F).forGetter(ShadeSpawn::up),
+                Codec.floatRange(-16F, 16F).optionalFieldOf("back", 0F).forGetter(ShadeSpawn::back)
+        ).apply(instance, ShadeSpawn::new));
     }
 
     /**

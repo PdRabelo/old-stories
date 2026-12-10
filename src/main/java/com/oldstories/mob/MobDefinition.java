@@ -1,6 +1,7 @@
 package com.oldstories.mob;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
@@ -124,15 +125,23 @@ public record MobDefinition(
      *   pela escala do mob). A forja mede isso nos pés.
      * - cycle: duração do ciclo em segundos.
      * - enter / exit: velocidade horizontal (blocos/tick) para entrar e sair desta marcha (histerese).
-     *   A primeira marcha não usa enter/exit.
+     *   A primeira marcha de cada direção não usa enter/exit.
+     * - dir: para onde o corpo vai nesta marcha em relação a para onde olha ("forward", padrão, "back", "left",
+     *   "right"). O cliente mede a velocidade real contra o corpo e escolhe a direção (com folga, para não ficar
+     *   trocando na diagonal); cada direção é a sua lista, da mais lenta para a mais rápida, e uma direção sem marcha
+     *   usa as de frente. É assim que o duelista que rodeia o jogador de lado toca o passo lateral certo.
      */
-    public record Gait(String anim, float stride, float cycle, float enter, float exit) {
+    public record Gait(String anim, float stride, float cycle, float enter, float exit, String dir) {
+        public static final List<String> DIRS = List.of("forward", "back", "left", "right");
         public static final Codec<Gait> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("anim").forGetter(Gait::anim),
                 Codec.floatRange(0.01F, 64F).fieldOf("stride").forGetter(Gait::stride),
                 Codec.floatRange(0.05F, 30F).fieldOf("cycle").forGetter(Gait::cycle),
                 Codec.floatRange(0F, 10F).optionalFieldOf("enter", 0F).forGetter(Gait::enter),
-                Codec.floatRange(0F, 10F).optionalFieldOf("exit", 0F).forGetter(Gait::exit)
+                Codec.floatRange(0F, 10F).optionalFieldOf("exit", 0F).forGetter(Gait::exit),
+                Codec.STRING.validate(d -> DIRS.contains(d) ? DataResult.success(d)
+                                : DataResult.error(() -> "dir da marcha: \"" + d + "\" (use forward, back, left ou right)"))
+                        .optionalFieldOf("dir", "forward").forGetter(Gait::dir)
         ).apply(instance, Gait::new));
     }
 
@@ -200,18 +209,33 @@ public record MobDefinition(
         public float familyDeathRange() {
             return familyLink.deathRange();
         }
+
+        /** "root_motion" do modelo (ver {@link FamilyLink}). */
+        public Map<String, List<List<Float>>> rootMotion() {
+            return familyLink.rootMotion();
+        }
     }
 
     /**
-     * "family" e "family_death_range" soltos no objeto do modelo (juntos num campo só porque o construtor de
-     * codecs do Minecraft aceita no máximo 16 campos por record).
+     * Campos soltos no objeto do modelo, juntos num campo só porque o construtor de codecs do Minecraft aceita no
+     * máximo 16 campos por record: "family" e "family_death_range", e "root_motion".
+     * - root_motion: quanto a ENTIDADE anda durante uma animação de ação (golpe, salto para trás, guarda quebrada),
+     *   medido pela forja nos pés plantados: {"animação": [[tick, frente, direita], ...]}, em blocos na escala 1 do
+     *   modelo, cumulativo desde o começo da animação; o tick conta como os "hits" (2 ticks de transição do
+     *   controlador). O servidor move o mob por essa diferença a cada tick, com colisão, e para colado no alvo: o
+     *   pé plantado não patina e o golpe fecha a distância de verdade.
      */
-    public record FamilyLink(Optional<String> family, float deathRange) {
+    public record FamilyLink(Optional<String> family, float deathRange, Map<String, List<List<Float>>> rootMotion) {
         public static final com.mojang.serialization.MapCodec<FamilyLink> MAP_CODEC =
                 RecordCodecBuilder.mapCodec(instance -> instance.group(
                         Codec.STRING.optionalFieldOf("family").forGetter(FamilyLink::family),
                         Codec.floatRange(0F, 256F).optionalFieldOf("family_death_range", 0F)
-                                .forGetter(FamilyLink::deathRange)
+                                .forGetter(FamilyLink::deathRange),
+                        Codec.unboundedMap(Codec.STRING, Codec.FLOAT.listOf().validate(row -> row.size() == 3
+                                        ? DataResult.success(row)
+                                        : DataResult.error(() -> "root_motion: cada linha é [tick, frente, direita]"))
+                                        .listOf())
+                                .optionalFieldOf("root_motion", Map.of()).forGetter(FamilyLink::rootMotion)
                 ).apply(instance, FamilyLink::new));
     }
 

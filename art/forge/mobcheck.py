@@ -404,9 +404,10 @@ def _move_ticks(move: dict):
         yield "iai.silence_to_tick", move["iai"].get("silence_to_tick", 0)
 
 
-def first_hit_gap(attack: dict) -> float | None:
+def first_hit_gap(attack: dict, root_motion: dict | None = None) -> float | None:
     """Alcance real (borda a borda, em blocos) do primeiro impacto: caixa de ataque do vanilla + reach + o que o bote
-    já andou até ele. None se o ataque não tem hits."""
+    (ou o root motion da animação, model.root_motion) já andou para a frente até ele. None se o ataque não tem
+    hits."""
     hits = sorted(attack.get("hits", []), key=lambda h: h["tick"])
     if not hits:
         return None
@@ -417,6 +418,11 @@ def first_hit_gap(attack: dict) -> float | None:
         if n > 0 and not lunge.get("aim"):
             f = lunge.get("forward", 0.0)
             travel += f * (1 - GROUND_DRAG ** n) / (1 - GROUND_DRAG)
+    rows = (root_motion or {}).get(attack.get("anim", ""), [])
+    if rows:
+        # cumulativo [tick, frente, direita]; o tick conta como os hits
+        before = [r for r in rows if r[0] <= h["tick"]]
+        travel += max(0.0, before[-1][1] if before else rows[0][1])
     return VANILLA_ATTACK_INFLATE + h.get("reach", 0.6) + travel
 
 
@@ -449,7 +455,7 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
         move = (boss or {}).get("moves", {}).get(name, {})
         mobile = any(k in move for k in ("dash", "dashes", "leap", "pillar", "projectiles", "fissures", "iai"))
         jumps = any(l.get("aim") or l.get("up", 0) > 0 for l in a.get("lunges", []))
-        gap = first_hit_gap(a)
+        gap = first_hit_gap(a, model.get("root_motion"))
         if (gap is not None and not mobile and not jumps and not model.get("flight") and not a.get("rays")
                 and not a.get("beam")):
             mx = a.get("max_range", 2.0)

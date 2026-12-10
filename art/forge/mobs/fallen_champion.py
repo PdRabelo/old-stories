@@ -1,4 +1,4 @@
-"""Campeão Caído (`fallen_champion`): boss do fechamento do Ato 1 (Campina).
+﻿"""Campeão Caído (`fallen_champion`): boss do fechamento do Ato 1 (Campina).
 
 Ficha: art/forge/fichas/fallen_champion.md (aprovada em 2026-12-04). Lore: docs/ATO_1.md §5.
 
@@ -19,6 +19,7 @@ import numpy as np
 
 from forge.mobs import fallen_macula as MAC
 from forge.mobs import fallen_shade as FS
+from forge.mobs import fallen_swords as SW
 
 from forge.core import (Model, Paint, edge_ao, face_shade, grain, smoothstep, cell_rand, worley3,
                         ramp_color, mix, shade, lab_of, to_rgb)
@@ -27,6 +28,8 @@ MOB_NAME = "Campeão Caído"
 # Variante da Mácula (R1 da reforma, fallen_macula.py): "A" ferida à esquerda, "B" coração rachado, "C" espinha e
 # coroa. O usuário escolhe pela folha de variantes; até lá, A.
 CORRUPTION = "A"
+# Espadas (fallen_swords.py): "A" Coroa do Torneio, "B" Flamberge. O usuário escolhe pela folha das espadas.
+SWORD = "A"
 
 
 def mirror_x(frm, to):
@@ -108,20 +111,9 @@ SWORD_X = 6.0
 
 
 def sword(m, B):
-    """Espada de mão e meia na mão direita, apontada para baixo e para a frente. Montada ao longo de −Y a partir
-    do punho; a lâmina tem a largura em Z (o fio aponta para a frente), a guarda cruza em X."""
-    x = SWORD_X
-    m.bone("sword", "forearm_r", (x, 11.0, 0), (50, 0, 10))
-    B("sword", "sword:pommel", (x - 0.75, 15.0, -0.75), (x + 0.75, 16.5, 0.75), "steel")
-    B("sword", "sword:grip", (x - 0.5, 10.0, -0.5), (x + 0.5, 15.0, 0.5), "grip")
-    B("sword", "sword:guard", (x - 3.0, 9.0, -0.5), (x + 3.0, 10.0, 0.5), "steel")
-    B("sword", "sword:blade", (x - 0.5, -4.0, -1.0), (x + 0.5, 9.0, 1.0), "blade")
-    B("sword", "sword:tip", (x - 0.5, -6.0, -0.5), (x + 0.5, -4.0, 0.5), "blade")
-    # fita azul amarrada no punho, uma ponta pendendo
-    B("sword", "sword:ribbon_knot", (x - 0.75, 10.0, -0.75), (x + 0.75, 11.0, 0.75), "ribbon")
-    m.bone("ribbon", "sword", (x + 0.75, 10.5, 0))
-    m.card("ribbon", "ribbon:tail", (x + 0.75, 6.5, -0.5), (x + 0.75, 10.5, 0.5), "ribbon_card")
-    m.hang("ribbon")
+    """A espada do campeão de torneio (variantes em fallen_swords.py; SWORD escolhe), com a fita da filha. O pivô (a
+    mão) e o pomo (onde as duas mãos pousam no perch) ficam onde estavam: as animações não mudam."""
+    SW.champion_sword(m, B, SWORD_X, SWORD)
 
 
 def scabbard(m, B):
@@ -477,10 +469,12 @@ def build(ident="fallen_champion"):
     ramps(m)
     FS.ramps(m)
     MAC.ramps(m)
+    SW.ramps(m)
     geometry(m)
     MAC.corruption(m, CORRUPTION)
     paint(m)
     FS.paint(m)
+    SW.paint(m, lambda: STATE["stage"])
     MAC.paint_crystal(m)
     MAC.veins(m, CORRUPTION, lambda: STATE["stage"])
     halos(m)

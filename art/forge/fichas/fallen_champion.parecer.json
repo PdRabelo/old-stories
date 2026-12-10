@@ -1,215 +1,215 @@
 {
- "data": "2026-12-07",
+ "data": "2026-12-10",
  "animacoes": {
   "walk": {
-   "veredito": "refazer",
-   "nota": "Parece que está marchando. Subindo muito o joelho",
-   "hash": "c5a2ad63a5265711"
-  },
-  "run": {
-   "veredito": "refazer",
-   "nota": "Ta correndo muito looney tunes. Se o corpo se inclinar mais pra frente acho que fica melhor",
-   "hash": "3312368ab7385e51"
-  },
-  "walk_back": {
-   "veredito": "refazer",
-   "nota": "Quase bom, mas quando ele ta andando pra trás a perna fica dobrada pra trás parecendo perna de cachorro. Antinatural",
-   "hash": "c314b42ce9d2b127"
-  },
-  "strafe_l": {
    "veredito": "ok",
-   "nota": "",
-   "hash": "1129d9f27a74aa06"
-  },
-  "strafe_r": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "65cda88d05666615"
-  },
-  "backstep": {
-   "veredito": "refazer",
-   "nota": "Faltou mais movimento do corpo todo",
-   "hash": "6c5a9d4f6ff0653b"
-  },
-  "idle": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "9e099ebe316a137c"
-  },
-  "combo_thrust": {
-   "veredito": "ok",
-   "nota": "Aprovada, contanto que coloquemos uns efeitos no golpe para intensidade",
-   "hash": "6df305e9979f782e"
-  },
-  "combo_sweep": {
-   "veredito": "ok",
-   "nota": "Aprovada, contanto que coloquemos uns efeitos no golpe para intensidade",
-   "hash": "0d37658ce555b441"
-  },
-  "guard": {
-   "veredito": "refazer",
-   "nota": "Nao parece uma guarda. Parece que ta segurando igual um punhal",
-   "hash": "6d8c1b38e495711b"
-  },
-  "riposte": {
-   "veredito": "ok",
-   "nota": "Aprovada, contanto que coloquemos uns efeitos no golpe para intensidade",
-   "hash": "c4363c2a78ffd50c"
-  },
-  "guard_broken": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "4abf1991c91f47a7"
-  },
-  "delayed_cut": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "448494c0a6f3a353"
-  },
-  "wind_fan": {
-   "veredito": "refazer",
-   "nota": "Mais movimento com o corpo todo. Joelho buga quando salta tambem",
-   "hash": "596198f80387e678"
-  },
-  "hurt": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "45f5529e349da3a9"
-  },
-  "wake": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "e26fe5a7933be8d5"
-  },
-  "perch": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "3e18ea25038c77aa"
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "8b072cb1b26c760a"
   },
   "pillar_leap": {
    "veredito": "ok",
-   "nota": "",
-   "hash": "15e8d5cb09daff29"
-  },
-  "pillar_hop": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "3a386c885f4268ed"
-  },
-  "pillar_ricochet": {
-   "veredito": "refazer",
-   "nota": "Joelho \"quebra pra trás\" as vezes",
-   "hash": "52ce0ad8a1a934cf"
-  },
-  "phase1": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "cd23b8afb1a51c3b"
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "8c9dfc7b61669c04"
   },
   "possession": {
-   "veredito": "refazer",
-   "nota": "Ficou quase bom, mas a animação da sombra saindo ta meio tosca e desigual. Mudando de tamanho",
-   "hash": "3638b9f3d0b78d4b"
-  },
-  "combo_thrust_echo": {
-   "veredito": "refazer",
-   "nota": "Sombra sem vida. Pouco movimento nela",
-   "hash": "195b33711a48216b"
-  },
-  "fissure": {
-   "veredito": "refazer",
-   "nota": "Sombra sem vida. Pouco movimento nela",
-   "hash": "665eac8827ddf975"
-  },
-  "combo_sweep_echo": {
-   "veredito": "refazer",
-   "nota": "Sombra sem vida. Pouco movimento nela",
-   "hash": "dca83aefd8ffc3e4"
-  },
-  "wind_fan_echo": {
-   "veredito": "refazer",
-   "nota": "Sombra sem vida. Pouco movimento nela",
-   "hash": "b13173840ac5ee7f"
-  },
-  "cross_cut": {
-   "veredito": "refazer",
-   "nota": "Sombra sem vida. Pouco movimento nela",
-   "hash": "416443106f6fec53"
-  },
-  "phase_break2": {
    "veredito": "ok",
-   "nota": "",
-   "hash": "2826d58282620a07"
-  },
-  "phase2": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "84a0e58eccabff7a"
-  },
-  "the_void": {
-   "veredito": "refazer",
-   "nota": "Sombra sem vida. Pouco movimento nela. Mais intensidade no momento",
-   "hash": "19da84d9d47d81ed"
-  },
-  "phase_break3": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "3ba57ef370296de7"
-  },
-  "phase3": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "457ebbf7cf05c098"
-  },
-  "tired_idle": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "041ab161dbbeb0f1"
-  },
-  "iai": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "bdc824f374c74c24"
-  },
-  "kneel": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "435971e94f5d191e"
-  },
-  "defeated": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "e82d895fce9ea287"
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "54d8400b49b83f1f"
   },
   "shade:emerge": {
-   "veredito": "refazer",
-   "nota": "Sombra sem vida. Pouco movimento nela",
-   "hash": "6f721ed3623d1097"
-  },
-  "shade:perch": {
    "veredito": "ok",
-   "nota": "",
-   "hash": "6bc81623cf51ba03"
-  },
-  "shade:idle": {
-   "veredito": "ok",
-   "nota": "",
-   "hash": "529d093be28b34aa"
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "3155168b9acae832"
   },
   "shade:walk": {
    "veredito": "ok",
-   "nota": "",
-   "hash": "696e9dff6270f788"
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "8b03f866519af8c7"
+  },
+  "run": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "648e8470758c5ebf"
+  },
+  "walk_back": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "14558a95736637aa"
+  },
+  "strafe_l": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "c5a0de552c1eeb8a"
+  },
+  "strafe_r": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "8458a024b10bcd73"
+  },
+  "backstep": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "42f39dc39f576bb5"
+  },
+  "idle": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "f30f7ef7f613e353"
+  },
+  "combo_thrust": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "4f93efb985e5e535"
+  },
+  "combo_sweep": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "4cb269c2673a4d03"
+  },
+  "guard": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "746c03968f35d282"
+  },
+  "riposte": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "7486a4c8361d3119"
+  },
+  "guard_broken": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "0f71a6cfdb06650b"
+  },
+  "delayed_cut": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "7570c081a8b2b362"
+  },
+  "wind_fan": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "e071f6640eff0fb5"
+  },
+  "hurt": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "9734f20617608f0e"
+  },
+  "wake": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "9ce747f90acafbe2"
+  },
+  "perch": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "4c99a477f9afc0ef"
+  },
+  "pillar_hop": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "6262d585193acb1b"
+  },
+  "pillar_ricochet": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "fbb7f275bd11f943"
+  },
+  "phase1": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "9833f3c564e1ed74"
+  },
+  "combo_thrust_echo": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "48e2bf47d8ecbb84"
+  },
+  "fissure": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "f46627a873e62aa8"
+  },
+  "combo_sweep_echo": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "58321c0e259ef18d"
+  },
+  "wind_fan_echo": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "9f74e18d6a0975a2"
+  },
+  "cross_cut": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "55057da0cdd165a6"
+  },
+  "phase_break2": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "4457be207b2f5997"
+  },
+  "phase2": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "5c000613811c4b61"
+  },
+  "the_void": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "23b3e16a70341c0a"
+  },
+  "phase_break3": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "7516b2a49d60a725"
+  },
+  "phase3": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "9079ccb12b0f9f16"
+  },
+  "tired_idle": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "c9dda1c9dc340d68"
+  },
+  "iai": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "bdfedd5361a1ee84"
+  },
+  "kneel": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "76e403d5239bc707"
+  },
+  "defeated": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "ee0eb675b04c433d"
+  },
+  "shade:perch": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "0d3ab12fd16a136c"
+  },
+  "shade:idle": {
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "e640b550729620d1"
   },
   "shade:shade_cleave": {
-   "veredito": "refazer",
-   "nota": "Sombra sem vida. Pouco movimento nela",
-   "hash": "d9e9669deb79b54d"
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "71af87c2974f1d03"
   },
   "shade:memory_bite": {
-   "veredito": "refazer",
-   "nota": "Nao parece uma mordida",
-   "hash": "1e5aed777c1226cd"
+   "veredito": "ok",
+   "nota": "aprovada por enquanto (2026-12-10, celular)",
+   "hash": "04072e3f93104278"
   }
  }
 }

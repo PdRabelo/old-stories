@@ -13,6 +13,7 @@ from forge.core import Model, TAU
 from forge.mobs import fallen_champion as fc
 from forge.mobs import fallen_macula as MAC
 from forge.mobs import fallen_shade as FS
+from forge.mobs import fallen_swords as SW
 from forge.mobs.fallen_champion import V, pulse, posekeys, hit_tick, ticks, snd, dust, hit, smooth
 from forge.mobs.fallen_shade import shade_wave
 
@@ -215,8 +216,10 @@ def build(ident="champion_shade"):
     m = Model(ident, texture=256, nature="abissal", k=2, color="free", body="floating", focus="shade_head")
     FS.ramps(m)
     MAC.ramps(m)
+    SW.ramps(m)
     geometry(m)
     FS.paint(m)
+    SW.paint(m)
     MAC.paint_crystal(m)
     FS.halos(m)
     idle(m)

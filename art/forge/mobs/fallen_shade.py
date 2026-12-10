@@ -1,4 +1,4 @@
-"""A sombra do Campeão Caído (R1 da reforma, docs/CAMPEAO_REFORMA.md): kit usado pelo campeão (presa às costas dele na
+﻿"""A sombra do Campeão Caído (R1 da reforma, docs/CAMPEAO_REFORMA.md): kit usado pelo campeão (presa às costas dele na
 fase 2) e pela `champion_shade` (solta na fase 3).
 
 O primeiro teste reprovou a sombra antiga: "quadrada", pouco macabra, z-fighting, e translúcida (quebrava nos
@@ -24,8 +24,11 @@ import numpy as np
 from forge.core import (Paint, ramp_color, mix, shade, lab_of, to_rgb, cell_rand, smoothstep, worley3, edge_ao,
                         face_shade, grain, TAU)
 from forge.mobs import fallen_macula as MAC
+from forge.mobs import fallen_swords as SW
 
 SZ = 6.0              # centro da sombra em z (atrás do campeão, que olha para -Z)
+# Espada (fallen_swords.py): "A" Montante da Catedral, "B" Estátua partida.
+SHADE_SWORD = "A"
 RAGS = 9              # farrapos soltos em volta da cintura
 
 
@@ -237,19 +240,8 @@ def shadow(m, B0):
         m.taper_chain(sb, f"shade_tendril_{k + 1}", (x, y, z + 3.0), (0.45 * dx, 0.8, 1.0), 5, 1.0, 0.5,
                       bend=(16, 0, -7 if dx > 0 else 7), paint="shade_tendril", length=12 if k < 2 else 10)
 
-    # --- a espada da estátua: montante pálido, ponta para baixo; é ela que corta no Eco da Sombra
-    x = 10.0
-    sw = m.bone("shade_sword", "shade_hand_r", (x, 23, z), (22, 0, 10))
-    B(sw, f"{sw}:pommel", (x - 0.75, 26.5, z - 0.75), (x + 0.75, 28.0, z + 0.75), "shade_steel")
-    B(sw, f"{sw}:grip", (x - 0.5, 20.5, z - 0.5), (x + 0.5, 26.5, z + 0.5), "shade_grip")
-    B(sw, f"{sw}:guard", (x - 4.5, 19.5, z - 0.5), (x + 4.5, 20.5, z + 0.5), "shade_steel")
-    B(sw, f"{sw}:guard_core", (x - 1.0, 18.75, z - 1.0), (x + 1.0, 21.25, z + 1.0), "shade_steel")
-    for sg in (1, -1):
-        B(sw, f"{sw}:quillon_{'r' if sg > 0 else 'l'}", (x + 4.0 * sg - 0.5, 18.5, z - 0.5),
-          (x + 4.0 * sg + 0.5, 19.5, z + 0.5), "shade_steel")
-    B(sw, f"{sw}:blade", (x - 0.5, 3.0, z - 1.25), (x + 0.5, 18.75, z + 1.25), "shade_sword")
-    B(sw, f"{sw}:blade_low", (x - 0.5, -1.5, z - 0.75), (x + 0.5, 3.0, z + 0.75), "shade_sword")
-    B(sw, f"{sw}:tip", (x - 0.5, -3.5, z - 0.25), (x + 0.5, -1.5, z + 0.25), "shade_sword")
+    # --- a espada da estátua (variantes em fallen_swords.py; SHADE_SWORD escolhe): é ela que corta no Eco
+    SW.shade_sword(m, B, "shade_hand_r", 10.0, z, SHADE_SWORD, MAC)
 
 
 # =================================================================================== pintura

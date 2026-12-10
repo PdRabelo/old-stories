@@ -634,3 +634,50 @@ abaixo vem depois dos delas.
    e fica pendurada, atordoada, com as runas apagadas; logo depois um segundo golpe forte só empurra. Ela nunca morre.
 8. **Relatório:** "Fases" da fase 3 traz "(sombra X, Y%)": a meta é a sombra causar uma fração real do dano dela (um
    terço é o norte). Eu leio as notas de dupla perdida e de finta segurada.
+
+### R5, parte 1: o Java dos efeitos (2026-12-10; compileJava limpo; nenhum efeito novo ainda, nada muda no jogo)
+A R4 foi conferida contra a seção R4 do plano: tudo entrou (b1784d4). A R5 começa pelo "Java primeiro, uma vez só".
+Nenhum JSON de mob mudou: sem os campos novos, o boss continua com as partículas provisórias.
+- **Linha do tempo de efeitos nos golpes** (`boss.moves.<golpe>.fx`, `BossKit.FxCue`, tocada pelo `BossMoveRunner`):
+  `{"tick": 6, "id": "champion_trail_{phase}", "anchor": "bone", "bone": "sword", "offset": [0, -42, 0]}`.
+  - `anchor`: `mob` (os pés dele), `bone` (um osso do modelo, seguido quadro a quadro no cliente), `target` (os pés
+    do alvo), `aim` (a mira adiantada do próximo impacto), `line` (um efeito por trecho de `spacing` blocos ao longo
+    da linha do passo `dash`), `landing` (o ponto de queda travado do salto).
+  - `offset`: no osso, pixels no espaço do osso; nos outros, blocos [frente, cima, direita].
+  - `dir`: `facing`, `target` ou `line`. `radius`: 0 = o de projeto.
+  - `follow`: o efeito acompanha quem o segura (padrão só no osso). `cancel` (padrão sim): golpe largado antes do fim
+    (finta, atordoado, troca de fase) para na hora os efeitos presos dele.
+  - `{phase}` no id vira 1, 2 ou 3: a cor por fase sai de três efeitos irmãos, sem Java de cor.
+- **Efeito preso a osso** (`FxPlayPayload.bone`/`boneOffset`, `FxNet.playOnBone`, `client/render/BoneAnchors`): o
+  renderer liga as matrizes do GeckoLib só nos ossos pedidos e guarda uma cópia por entidade (o osso é o mesmo objeto
+  para todos os mobs do modelo); a posição é a da entidade no quadro mais a matriz guardada. Fora da tela, o último
+  quadro desenhado; antes do primeiro, os pés.
+  - Pontas medidas no modelo instalado: lâmina do campeão `sword` [0, -42, 0] (punho em [0, 0, 0]); lâmina da sombra
+    `shade_sword` [0, -53, 0] (no campeão e na sombra solta).
+- **Perigos com visual V2** (no lugar das partículas; sem o campo, como antes):
+  - meias-luas e fendas (`Wave.fx`, `end_fx`): o visual vai preso a uma `SpellZone` que anda com a onda (o cliente
+    desliza com ela; quando ela acaba, a zona some e o efeito toca a saída); `end_fx` na parede ou no fim do alcance;
+  - cicatrizes (`Scar.fx`, `blast_fx`): o risco suspenso numa zona parada até o estouro; `blast_fx` com o raio do
+    estouro (e sem o som de vidro vanilla);
+  - corte atrasado: `line_marker.fx` (um efeito por trecho de `fx_spacing`, uma vez, quando a linha trava; a
+    `particle` virou opcional e só desenha a linha que ainda segue o alvo) e `line_hits[].fx` (por trecho, um
+    `fx_delay` ticks depois do outro: o rasgo corre pela linha; fila nova `BossHazards.playLater`);
+  - marca do Eco: `echo.marker_fx`, uma vez no ponto travado.
+- **Validador** (`mobcheck`): ids sem namespace e com `{phase}` (confere cada fase), `end_fx`/`blast_fx`/`marker_fx`,
+  âncora e direção conhecidas, osso que existe no `.geo.json` instalado, passo existente para `line`, aviso de
+  `landing` sem salto.
+- **Limite conhecido:** a fita (`ribbon`) guarda um ponto por tick; um golpe de 3 ticks vira uma fita de 3 ou 4
+  segmentos (quebrada). Para o rastro da espada ficar liso precisa de camada nova (ver abaixo).
+
+**R5, parte 2: os efeitos, um por vez pelo `/forge-skill`** (duas paradas cada: ficha e prévia com som). Ordem
+proposta, do que aparece em toda luta para o que aparece uma vez:
+1. rastro da espada (campeão e sombra, cor por fase) e faíscas/lampejo da guarda e da resposta;
+2. corte atrasado: risco no chão (`line_marker.fx`), o rasgo (`line_hits.fx`), imagem residual do passo;
+3. meia-lua de vento (`projectiles.fx`/`end_fx`);
+4. fenda (`fissures.fx`, `ground_wave` com blocos reais; a da sombra em pedra violeta);
+5. cicatrizes no ar (`scars.fx`/`blast_fx`);
+6. cruz (o X aceso no chão e a fumaça violeta);
+7. salto do pilar (anel de chão, poeira, tremor) e o `land_fx` dos saltos;
+8. Iai (círculo seguro, arena escura, silêncio, o traço branco na tela, cinza depois);
+9. possessão, vão (separação), fim ajoelhado e a sombra arrancada;
+10. golpes da sombra (mergulho, garra, grito, varrida, marca do Eco).

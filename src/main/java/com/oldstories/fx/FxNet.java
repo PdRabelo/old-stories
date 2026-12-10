@@ -47,6 +47,20 @@ public final class FxNet {
     }
 
     /**
+     * Toca o efeito preso ao osso {@code bone} do modelo GeckoLib de {@code entity} (R5: rastro da espada, brilho do
+     * olho): o cliente acompanha o ponto {@code boneOffset} (pixels no espaço do osso) quadro a quadro. Sem o modelo
+     * (entidade fora da tela, osso que não existe), o efeito fica nos pés da entidade, seguindo-a.
+     */
+    public static long playOnBone(ServerLevel level, ResourceLocation fx, Entity entity, String bone, Vec3 boneOffset,
+                                  Vec3 forward, float radius) {
+        long seed = level.getRandom().nextLong();
+        FxPlayPayload payload = new FxPlayPayload(fx, entity.position(), forward, seed, level.getGameTime(), radius,
+                entity.getId(), entity.getId(), List.of(), bone, boneOffset);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, payload);
+        return seed;
+    }
+
+    /**
      * Solta ({@code stop} false: a sustentação acaba, o efeito toca a saída) ou para ({@code stop} true) o efeito
      * {@code fx} preso a {@code entity}, para quem acompanha a entidade (e ela mesma, se for jogador).
      */

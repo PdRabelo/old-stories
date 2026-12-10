@@ -324,12 +324,13 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * Extras de um golpe. "dash" (um) ou "dashes" (vários, em ordem) são passos-relâmpago ({@link Dash});
      * "line_hits" ferem ao longo da linha que um passo deixou, num tick posterior (o corte atrasado);
      * "line_marker" desenha a linha no chão antes (telegrafia); "sounds" tocam nos ticks deles. "echo": impactos da
-     * sombra que miram por conta própria ({@link Echo}); "pull": os impactos do golpe puxam ou empurram ({@link Pull}).
+     * sombra que miram por conta própria ({@link Echo}); "pull": os impactos do golpe puxam ou empurram ({@link Pull});
+     * "fx": a linha do tempo de efeitos V2 do golpe ({@link FxCue}, R5).
      */
     public record Move(Optional<Dash> dash, List<Dash> dashes, List<LineHit> lineHits, Optional<LineMarker> lineMarker,
                        List<TimedSound> sounds, List<Wave> projectiles, List<Wave> fissures, List<Scar> scars,
                        Optional<Leap> leap, Optional<Pillar> pillar, Optional<Iai> iai, Optional<HitEffect> hitEffect,
-                       Optional<Echo> echo, Optional<Pull> pull) {
+                       Optional<Echo> echo, Optional<Pull> pull, List<FxCue> fx) {
         public static final Codec<Move> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Dash.CODEC.optionalFieldOf("dash").forGetter(Move::dash),
                 Dash.CODEC.listOf().optionalFieldOf("dashes", List.of()).forGetter(Move::dashes),
@@ -344,7 +345,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Iai.CODEC.optionalFieldOf("iai").forGetter(Move::iai),
                 HitEffect.CODEC.optionalFieldOf("hit_effect").forGetter(Move::hitEffect),
                 Echo.CODEC.optionalFieldOf("echo").forGetter(Move::echo),
-                Pull.CODEC.optionalFieldOf("pull").forGetter(Move::pull)
+                Pull.CODEC.optionalFieldOf("pull").forGetter(Move::pull),
+                FxCue.CODEC.listOf().optionalFieldOf("fx", List.of()).forGetter(Move::fx)
         ).apply(instance, Move::new));
 
         /** "dash" e "dashes" juntos, na ordem. */
@@ -357,18 +359,97 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
     }
 
     /**
+     * Um efeito V2 na linha do tempo do golpe (R5 da reforma do Campeão Caído): em "tick", toca o efeito "id"
+     * ({@code assets/<ns>/fx/<id>.json}; "{phase}" no id vira o número da fase do chefe, 1, 2, 3: a cor por fase).
+     * <ul>
+     * <li>"anchor": onde nasce. "mob" (os pés dele), "bone" (o osso "bone" do modelo, no cliente, seguido quadro a
+     *     quadro: rastro da espada, brilho do olho), "target" (os pés do alvo), "aim" (onde o alvo vai estar no
+     *     primeiro impacto, a mira adiantada), "line" (ao longo da linha do passo "dash": um efeito a cada "spacing"
+     *     blocos), "landing" (o ponto de queda travado do salto).</li>
+     * <li>"offset": em "bone", pixels no espaço do osso; nos outros, blocos [frente, cima, direita] pela frente do
+     *     efeito.</li>
+     * <li>"dir": a frente do efeito. "facing" (para onde ele olha), "target" (dele para o alvo), "line" (o sentido do
+     *     passo).</li>
+     * <li>"follow": o efeito acompanha quem o segura (o mob em "mob" e "bone", o alvo em "target"); padrão: só em
+     *     "bone". "cancel": se o golpe é largado antes do fim (finta, atordoado, troca de fase), o efeito preso para na
+     *     hora. "radius": 0 = o raio de projeto do efeito.</li>
+     * </ul>
+     */
+    public record FxCue(int tick, String id, String anchor, String bone, List<Float> offset, String dir, float radius,
+                        Optional<Boolean> follow, boolean cancel, int dash, float spacing) {
+        public static final List<String> ANCHORS = List.of("mob", "bone", "target", "aim", "line", "landing");
+        public static final List<String> DIRS = List.of("facing", "target", "line");
+
+        public static final Codec<FxCue> CODEC = RecordCodecBuilder.<FxCue>create(instance -> instance.group(
+                Codec.intRange(0, 400).fieldOf("tick").forGetter(FxCue::tick),
+                Codec.STRING.fieldOf("id").forGetter(FxCue::id),
+                Codec.STRING.optionalFieldOf("anchor", "mob").forGetter(FxCue::anchor),
+                Codec.STRING.optionalFieldOf("bone", "").forGetter(FxCue::bone),
+                Codec.FLOAT.listOf().optionalFieldOf("offset", List.of()).forGetter(FxCue::offset),
+                Codec.STRING.optionalFieldOf("dir", "facing").forGetter(FxCue::dir),
+                Codec.floatRange(0F, 64F).optionalFieldOf("radius", 0F).forGetter(FxCue::radius),
+                Codec.BOOL.optionalFieldOf("follow").forGetter(FxCue::follow),
+                Codec.BOOL.optionalFieldOf("cancel", true).forGetter(FxCue::cancel),
+                Codec.intRange(0, 8).optionalFieldOf("dash", 0).forGetter(FxCue::dash),
+                Codec.floatRange(0.25F, 8F).optionalFieldOf("spacing", 1F).forGetter(FxCue::spacing)
+        ).apply(instance, FxCue::new)).validate(FxCue::validate);
+
+        private com.mojang.serialization.DataResult<FxCue> validate() {
+            if (!ANCHORS.contains(anchor)) {
+                return com.mojang.serialization.DataResult.error(() -> "fx '" + id + "': anchor '" + anchor
+                        + "' desconhecida (" + String.join(", ", ANCHORS) + ")");
+            }
+            if (!DIRS.contains(dir)) {
+                return com.mojang.serialization.DataResult.error(() -> "fx '" + id + "': dir '" + dir
+                        + "' desconhecida (" + String.join(", ", DIRS) + ")");
+            }
+            if (anchor.equals("bone") && bone.isEmpty()) {
+                return com.mojang.serialization.DataResult.error(() -> "fx '" + id + "': anchor bone sem \"bone\"");
+            }
+            if (!offset.isEmpty() && offset.size() != 3) {
+                return com.mojang.serialization.DataResult.error(() -> "fx '" + id + "': offset precisa de 3 números");
+            }
+            if (net.minecraft.resources.ResourceLocation.tryParse(id.replace("{phase}", "1").contains(":")
+                    ? id.replace("{phase}", "1") : "oldstories:" + id.replace("{phase}", "1")) == null) {
+                return com.mojang.serialization.DataResult.error(() -> "fx: id inválido '" + id + "'");
+            }
+            return com.mojang.serialization.DataResult.success(this);
+        }
+
+        /** O efeito segue quem o segura? Padrão: só preso a osso. */
+        public boolean follows() {
+            return follow.orElse(anchor.equals("bone"));
+        }
+
+        /** O id para a fase {@code phase} (1, 2, 3...), com o namespace do mod se não tiver um. */
+        public net.minecraft.resources.ResourceLocation idFor(int phase) {
+            String s = id.replace("{phase}", Integer.toString(Math.max(1, phase)));
+            return net.minecraft.resources.ResourceLocation.parse(s.contains(":") ? s : "oldstories:" + s);
+        }
+
+        /** O deslocamento (vazio = zero). */
+        public net.minecraft.world.phys.Vec3 offsetVec() {
+            return offset.size() == 3 ? new net.minecraft.world.phys.Vec3(offset.get(0), offset.get(1), offset.get(2))
+                    : net.minecraft.world.phys.Vec3.ZERO;
+        }
+    }
+
+    /**
      * O Eco da fase 2 com mira própria (R4). "hits" são os impactos da sombra (índices de "hits" do golpe, a partir de
      * 1) e "from" os do homem que cada um repete, na mesma ordem. No impacto do homem a sombra trava a mira onde o
      * alvo vai estar quando o dela cair (pelo passo dele, vezes "lead"): quem esquiva o homem e segue para o mesmo lado
      * leva o dela; quem para ou volta, escapa. O impacto dela mede o arco a partir da direção travada, não da frente do
-     * homem. "marker": partícula no ponto travado até o impacto (telegrafia provisória; a V2 vem na R5).
+     * homem. "marker": partícula no ponto travado até o impacto (telegrafia provisória); "marker_fx": efeito V2 tocado
+     * uma vez no ponto, quando a mira trava (R5; com ele, a partícula não sai).
      */
-    public record Echo(List<Integer> hits, List<Integer> from, float lead, Optional<ParticleOptions> marker) {
+    public record Echo(List<Integer> hits, List<Integer> from, float lead, Optional<ParticleOptions> marker,
+                       Optional<String> markerFx) {
         public static final Codec<Echo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(1, 32).listOf().fieldOf("hits").forGetter(Echo::hits),
                 Codec.intRange(1, 32).listOf().fieldOf("from").forGetter(Echo::from),
                 Codec.floatRange(0F, 1.5F).optionalFieldOf("lead", 1F).forGetter(Echo::lead),
-                ParticleTypes.CODEC.optionalFieldOf("marker").forGetter(Echo::marker)
+                ParticleTypes.CODEC.optionalFieldOf("marker").forGetter(Echo::marker),
+                Codec.STRING.optionalFieldOf("marker_fx").forGetter(Echo::markerFx)
         ).apply(instance, Echo::new));
     }
 
@@ -405,10 +486,12 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
 
     /**
      * Dano ao longo da linha do passo "dash" (índice), em "tick": todo jogador a até "width"/2 da linha (mais a
-     * metade da largura dele) leva "damage" × o dano do mob e um empurrão para fora da linha.
+     * metade da largura dele) leva "damage" × o dano do mob e um empurrão para fora da linha. "fx": efeito V2 de um
+     * trecho, tocado a cada "fx_spacing" blocos da linha, um "fx_delay" ticks depois do outro (o corte que corre pela
+     * linha); com ele, as "particles" não saem.
      */
     public record LineHit(int tick, int dash, float width, float damage, float knockback, Optional<SoundSpec> sound,
-                          List<Burst> particles) {
+                          List<Burst> particles, Optional<String> fx, float fxSpacing, float fxDelay) {
         public static final Codec<LineHit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(LineHit::tick),
                 Codec.intRange(0, 8).optionalFieldOf("dash", 0).forGetter(LineHit::dash),
@@ -416,23 +499,35 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.floatRange(0F, 10F).optionalFieldOf("damage", 1F).forGetter(LineHit::damage),
                 Codec.floatRange(0F, 5F).optionalFieldOf("knockback", 0.3F).forGetter(LineHit::knockback),
                 SoundSpec.CODEC.optionalFieldOf("sound").forGetter(LineHit::sound),
-                Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(LineHit::particles)
+                Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(LineHit::particles),
+                Codec.STRING.optionalFieldOf("fx").forGetter(LineHit::fx),
+                Codec.floatRange(0.25F, 8F).optionalFieldOf("fx_spacing", 1F).forGetter(LineHit::fxSpacing),
+                Codec.floatRange(0F, 10F).optionalFieldOf("fx_delay", 0F).forGetter(LineHit::fxDelay)
         ).apply(instance, LineHit::new));
     }
 
     /**
      * A linha no chão, de "from_tick" a "to_tick": partículas a cada "spacing" blocos, renovadas a cada "every_ticks".
      * Antes do "lock_tick" do passo a linha segue o alvo; depois fica onde travou. Com vários passos, desenha todos os
-     * que já travaram.
+     * que já travaram. "fx" (R5): efeito V2 de um trecho, tocado uma vez por trecho ("fx_spacing" blocos) quando a
+     * linha do passo trava; com ele, a "particle" (agora opcional) só desenha a linha que ainda segue o alvo.
      */
-    public record LineMarker(int fromTick, int toTick, ParticleOptions particle, float spacing, int everyTicks) {
+    public record LineMarker(int fromTick, int toTick, Optional<ParticleOptions> particle, float spacing,
+                             int everyTicks, Optional<String> fx, float fxSpacing) {
         public static final Codec<LineMarker> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("from_tick").forGetter(LineMarker::fromTick),
                 Codec.intRange(0, 400).fieldOf("to_tick").forGetter(LineMarker::toTick),
-                ParticleTypes.CODEC.fieldOf("particle").forGetter(LineMarker::particle),
+                ParticleTypes.CODEC.optionalFieldOf("particle").forGetter(LineMarker::particle),
                 Codec.floatRange(0.1F, 4F).optionalFieldOf("spacing", 0.5F).forGetter(LineMarker::spacing),
-                Codec.intRange(1, 40).optionalFieldOf("every_ticks", 2).forGetter(LineMarker::everyTicks)
+                Codec.intRange(1, 40).optionalFieldOf("every_ticks", 2).forGetter(LineMarker::everyTicks),
+                Codec.STRING.optionalFieldOf("fx").forGetter(LineMarker::fx),
+                Codec.floatRange(0.25F, 8F).optionalFieldOf("fx_spacing", 1F).forGetter(LineMarker::fxSpacing)
         ).apply(instance, LineMarker::new));
+    }
+
+    /** Id de efeito V2 de um campo do JSON: sem namespace, é do mod. */
+    public static net.minecraft.resources.ResourceLocation fxId(String id) {
+        return net.minecraft.resources.ResourceLocation.parse(id.contains(":") ? id : "oldstories:" + id);
     }
 
     /** Um som num tick do golpe: {@code {"tick": 12, "sound": "...", "volume": 1, "pitch": 1}}. */
@@ -448,9 +543,12 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * fendas ("fissures", rentes ao chão). Em "tick" saem "count" delas, abertas em leque de "spread_deg" graus (e
      * giradas "offset_deg" da frente), a "speed" blocos/s até "range" blocos; cada uma acerta cada jogador uma vez
      * ("damage" × o dano do mob) numa faixa de "width" blocos. "particles": o rastro a cada tick (sem nada, um padrão).
+     * "fx" (R5): o visual V2 da onda, preso a uma zona que anda com ela (no lugar das partículas); "end_fx": o efeito
+     * de quando ela acaba (parede ou alcance).
      */
     public record Wave(int tick, int count, float spreadDeg, float offsetDeg, float speed, float range, float width,
-                       float damage, float knockback, Optional<SoundSpec> sound, List<Burst> particles) {
+                       float damage, float knockback, Optional<SoundSpec> sound, List<Burst> particles,
+                       Optional<String> fx, Optional<String> endFx) {
         public static final Codec<Wave> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Wave::tick),
                 Codec.intRange(1, 16).optionalFieldOf("count", 1).forGetter(Wave::count),
@@ -462,16 +560,20 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.floatRange(0F, 10F).optionalFieldOf("damage", 0.5F).forGetter(Wave::damage),
                 Codec.floatRange(0F, 5F).optionalFieldOf("knockback", 0.2F).forGetter(Wave::knockback),
                 SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Wave::sound),
-                Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Wave::particles)
+                Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Wave::particles),
+                Codec.STRING.optionalFieldOf("fx").forGetter(Wave::fx),
+                Codec.STRING.optionalFieldOf("end_fx").forGetter(Wave::endFx)
         ).apply(instance, Wave::new));
     }
 
     /**
      * Cicatrizes no ar: em "tick", "count" riscos parados à frente do mob (a "radius" blocos, abertos em
-     * "spread_deg", a "height" do chão) que explodem "delay_ticks" depois (raio "blast_radius", "damage").
+     * "spread_deg", a "height" do chão) que explodem "delay_ticks" depois (raio "blast_radius", "damage"). "fx" (R5):
+     * o risco suspenso, preso a uma zona parada até explodir; "blast_fx": o estilhaço. Com eles, as partículas e o som
+     * vanilla não saem.
      */
     public record Scar(int tick, int count, float radius, float spreadDeg, float height, int delayTicks,
-                       float blastRadius, float damage) {
+                       float blastRadius, float damage, Optional<String> fx, Optional<String> blastFx) {
         public static final Codec<Scar> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Scar::tick),
                 Codec.intRange(1, 8).optionalFieldOf("count", 3).forGetter(Scar::count),
@@ -480,7 +582,9 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.floatRange(0F, 4F).optionalFieldOf("height", 1.2F).forGetter(Scar::height),
                 Codec.intRange(1, 200).optionalFieldOf("delay_ticks", 20).forGetter(Scar::delayTicks),
                 Codec.floatRange(0.2F, 8F).optionalFieldOf("blast_radius", 1.5F).forGetter(Scar::blastRadius),
-                Codec.floatRange(0F, 10F).optionalFieldOf("damage", 0.6F).forGetter(Scar::damage)
+                Codec.floatRange(0F, 10F).optionalFieldOf("damage", 0.6F).forGetter(Scar::damage),
+                Codec.STRING.optionalFieldOf("fx").forGetter(Scar::fx),
+                Codec.STRING.optionalFieldOf("blast_fx").forGetter(Scar::blastFx)
         ).apply(instance, Scar::new));
     }
 

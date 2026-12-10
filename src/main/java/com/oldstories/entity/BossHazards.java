@@ -42,14 +42,31 @@ public class BossHazards {
     private final GeoRpgMob mob;
     private final List<Moving> moving = new ArrayList<>();
     private final List<Waiting> waiting = new ArrayList<>();
+    /** Efeitos V2 marcados para depois (o corte que corre pela linha, trecho a trecho). */
+    private final List<Later> later = new ArrayList<>();
+
+    private record Later(net.minecraft.resources.ResourceLocation fx, Vec3 at, Vec3 dir, float radius, long due) {}
 
     public BossHazards(GeoRpgMob mob) {
         this.mob = mob;
     }
 
     public void clear() {
+        moving.forEach(Moving::dropZone);
+        waiting.forEach(Waiting::dropZone);
         moving.clear();
         waiting.clear();
+        later.clear();
+    }
+
+    /** Toca um efeito V2 daqui a {@code ticks} ticks (continua mesmo que o golpe acabe). */
+    public void playLater(net.minecraft.resources.ResourceLocation fx, Vec3 at, Vec3 dir, float radius, int ticks) {
+        later.add(new Later(fx, at, dir, radius, mob.level().getGameTime() + Math.max(1, ticks)));
+    }
+
+    /** Zona que carrega o visual V2 de um perigo (anda com a onda, fica parada com a cicatriz). */
+    private SpellZone zone(ServerLevel level, String fx, Vec3 at, Vec3 dir) {
+        return SpellZone.spawn(level, at, dir, BossKit.fxId(fx), 0F, level.getRandom().nextLong(), mob);
     }
 
     /** Solta as ondas de um golpe, em leque, a partir de onde o mob está virado. */
@@ -61,7 +78,11 @@ public class BossHazards {
             float a = (yaw + off) * Mth.DEG_TO_RAD;
             Vec3 dir = new Vec3(-Mth.sin(a), 0, Mth.cos(a));
             Vec3 start = mob.position().add(dir.scale(0.8)).add(0, ground ? 0.05 : CRESCENT_HEIGHT, 0);
-            moving.add(new Moving(wave, ground, start, dir, damageMul, key(ground ? "/fenda" : "/onda")));
+            Moving m = new Moving(wave, ground, start, dir, damageMul, key(ground ? "/fenda" : "/onda"));
+            if (wave.fx().isPresent()) {
+                m.zone = zone(level, wave.fx().get(), start, dir);
+            }
+            moving.add(m);
         }
         wave.sound().ifPresent(sound -> sound.play(level, mob));
     }
@@ -73,13 +94,30 @@ public class BossHazards {
             float off = n == 1 ? 0F : -scar.spreadDeg() / 2F + scar.spreadDeg() * i / (n - 1);
             float a = (mob.getYRot() + off) * Mth.DEG_TO_RAD;
             Vec3 at = mob.position().add(-Mth.sin(a) * scar.radius(), scar.height(), Mth.cos(a) * scar.radius());
-            waiting.add(new Waiting(scar, at, scar.delayTicks(), damageMul, key("/cicatriz")));
+            Waiting w = new Waiting(scar, at, scar.delayTicks(), damageMul, key("/cicatriz"));
+            if (scar.fx().isPresent()) {
+                Vec3 dir = new Vec3(-Mth.sin(a), 0, Mth.cos(a));
+                w.zone = zone(level, scar.fx().get(), at, dir);
+            }
+            waiting.add(w);
         }
-        level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.8F,
-                0.5F);
+        if (scar.fx().isEmpty()) {
+            level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.8F,
+                    0.5F);
+        }
     }
 
     public void tick(ServerLevel level) {
+        if (!later.isEmpty()) {
+            long now = level.getGameTime();
+            for (Iterator<Later> it = later.iterator(); it.hasNext(); ) {
+                Later l = it.next();
+                if (l.due() <= now) {
+                    com.oldstories.fx.FxNet.play(level, l.fx(), l.at(), l.dir(), l.radius(), null, mob, List.of());
+                    it.remove();
+                }
+            }
+        }
         for (Iterator<Moving> it = moving.iterator(); it.hasNext(); ) {
             if (!it.next().tick(level)) {
                 it.remove();
@@ -133,6 +171,8 @@ public class BossHazards {
         final Set<UUID> hit = new HashSet<>();
         Vec3 pos;
         double travelled;
+        /** O visual V2 andando com a onda (R5), ou null (partículas). */
+        SpellZone zone;
         /** O alvo da luta foi tocado (e se o dano entrou); menor distância horizontal da onda até ele. */
         UUID targetTouched;
         boolean targetLanded;
@@ -149,9 +189,18 @@ public class BossHazards {
 
         /** Acabou (alcance, parede, vazio): grava o desfecho. */
         boolean finish() {
+            dropZone();
             record(key, targetTouched, targetLanded, closest == Double.MAX_VALUE ? 0
                     : Math.max(0, closest - wave.width() * 0.5));
             return false;
+        }
+
+        /** A zona some: no cliente o visual toca a saída. */
+        void dropZone() {
+            if (zone != null) {
+                zone.discard();
+                zone = null;
+            }
         }
 
         /** false = acabou (alcance, parede, sem chão). */
@@ -179,9 +228,20 @@ public class BossHazards {
             }
             pos = next;
             travelled += step;
-            draw(level);
+            if (zone != null) {
+                zone.setPos(pos.x, pos.y, pos.z);
+                zone.touch();
+            } else {
+                draw(level);
+            }
             strike(level);
-            return travelled < wave.range() || finish();
+            if (travelled >= wave.range()) {
+                if (wave.endFx().isPresent()) {
+                    burstEnd(level);
+                }
+                return finish();
+            }
+            return true;
         }
 
         private void draw(ServerLevel level) {
@@ -240,7 +300,13 @@ public class BossHazards {
         }
 
         private void burstEnd(ServerLevel level) {
-            level.sendParticles(ParticleTypes.CLOUD, pos.x, pos.y, pos.z, 6, 0.3, 0.3, 0.3, 0.02);
+            if (wave.endFx().isPresent()) {
+                com.oldstories.fx.FxNet.play(level, BossKit.fxId(wave.endFx().get()), pos, dir, 0F, null, mob, List.of());
+                return;
+            }
+            if (zone == null) {
+                level.sendParticles(ParticleTypes.CLOUD, pos.x, pos.y, pos.z, 6, 0.3, 0.3, 0.3, 0.02);
+            }
         }
     }
 
@@ -251,6 +317,15 @@ public class BossHazards {
         final float damageMul;
         final String key;
         int left;
+        /** O risco suspenso V2 (R5), ou null (partículas). */
+        SpellZone zone;
+
+        void dropZone() {
+            if (zone != null) {
+                zone.discard();
+                zone = null;
+            }
+        }
 
         Waiting(BossKit.Scar scar, Vec3 at, int left, float damageMul, String key) {
             this.scar = scar;
@@ -262,6 +337,10 @@ public class BossHazards {
 
         boolean tick(ServerLevel level) {
             if (--left > 0) {
+                if (zone != null) {
+                    zone.touch();
+                    return true;
+                }
                 // o risco suspenso: uma linha curta e acesa que treme
                 for (int k = -1; k <= 1; k++) {
                     level.sendParticles(SCAR, at.x + k * 0.25, at.y + k * 0.18, at.z, 1, 0.02, 0.02, 0.02, 0);
@@ -271,10 +350,18 @@ public class BossHazards {
                 }
                 return true;
             }
-            level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-            level.sendParticles(SCAR, at.x, at.y, at.z, 24, scar.blastRadius() * 0.4, scar.blastRadius() * 0.4,
-                    scar.blastRadius() * 0.4, 0.05);
-            level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.4F, 0.6F);
+            Vec3 face = zone != null ? zone.forward() : new Vec3(0, 0, 1);
+            dropZone();
+            if (scar.blastFx().isPresent()) {
+                com.oldstories.fx.FxNet.play(level, BossKit.fxId(scar.blastFx().get()), at, face, scar.blastRadius(),
+                        null, mob, List.of());
+            } else {
+                level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+                level.sendParticles(SCAR, at.x, at.y, at.z, 24, scar.blastRadius() * 0.4, scar.blastRadius() * 0.4,
+                        scar.blastRadius() * 0.4, 0.05);
+                level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.4F,
+                        0.6F);
+            }
             double r = scar.blastRadius();
             net.minecraft.world.entity.LivingEntity target = mob.getTarget();
             UUID touched = null;

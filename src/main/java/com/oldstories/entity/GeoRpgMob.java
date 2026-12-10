@@ -1886,6 +1886,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         return phaseStage > 0 && phaseStage <= bossPhases.size() ? bossPhases.get(phaseStage - 1) : null;
     }
 
+    /** Número da fase do chefe (1 na primeira): o "{phase}" dos ids de efeito V2 (R5). */
+    public int bossPhaseNumber() {
+        return phaseStage + 1;
+    }
+
     /** Multiplicador de dano dos golpes na fase atual. */
     public float phaseDamageMul() {
         BossKit.Phase p = currentBossPhase();
@@ -2250,6 +2255,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
             echoAims.put(to, at.add(shift));
             debugAim = at.add(shift);
+            if (echo.markerFx().isPresent() && level() instanceof ServerLevel server) {
+                // R5: a marca V2 nasce uma vez no ponto travado e dura até o impacto dela (o efeito tem esse tempo)
+                Vec3 mark = at.add(shift);
+                Vec3 dir = mark.subtract(position()).multiply(1, 0, 1);
+                FxNet.play(server, BossKit.fxId(echo.markerFx().get()), mark,
+                        dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize(), 0F, null, this, List.of());
+            }
         }
         // a mira que vale agora: a do próximo impacto da sombra que ainda não passou
         Vec3 current = null;
@@ -2265,7 +2277,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (Math.abs(entityData.get(DATA_ECHO_YAW) - yaw) > 0.5F) {
             entityData.set(DATA_ECHO_YAW, yaw == 0F ? 0.01F : yaw);
         }
-        if (current != null && attackTicks % 2 == 0 && echo.marker().isPresent()
+        if (current != null && attackTicks % 2 == 0 && echo.marker().isPresent() && echo.markerFx().isEmpty()
                 && level() instanceof ServerLevel server) {
             server.sendParticles(echo.marker().get(), current.x, current.y + 0.1, current.z, 6, 0.35, 0.02, 0.35, 0.0);
         }
@@ -3046,6 +3058,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** {@code counted}: o golpe terminou de verdade (a IA lê se acertou); falso na finta. */
     private void endAttack(boolean counted) {
+        // largado antes do último tick (finta, atordoado, troca de fase): os efeitos presos do golpe param
+        boolean endedEarly = attack != null && attackTicks >= 0 && attackTicks < attack.lengthTicks();
         if (counted && attack != null) {
             lastAttackConnected = attackConnected;
             lastEndedAnim = attack.anim();
@@ -3082,7 +3096,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             cooldownTicks = Math.round(cooldownTicks * current.base().cooldownMul());
         }
         cooldownTicks = Math.round(cooldownTicks * aiCurve().recovery());
-        bossRunner.end();
+        bossRunner.end(attack != null && endedEarly);
         entityData.set(DATA_SILENCE, false);
         if (counted && boss != null && boss.minion().isPresent()) {
             minionAttacksDone++;

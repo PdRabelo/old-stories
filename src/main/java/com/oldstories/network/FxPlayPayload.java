@@ -24,9 +24,18 @@ import net.minecraft.world.phys.Vec3;
  * @param entity   entidade a que o efeito fica preso (segue a posição), ou -1
  * @param owner    entidade de quem lançou, ou -1 (efeitos de outros jogadores são reduzidos no cliente)
  * @param sources  pontos de fonte do terreno (5.4), em coordenadas do mundo; pode ser vazio
+ * @param bone     osso do modelo GeckoLib de {@code entity} a que o efeito fica preso (R5 do Campeão Caído: rastro da
+ *                 espada), ou "" (segue só a posição da entidade)
+ * @param boneOffset ponto no espaço do osso, em pixels do modelo
  */
 public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long seed, long start, float radius,
-                            int entity, int owner, List<Vec3> sources) implements CustomPacketPayload {
+                            int entity, int owner, List<Vec3> sources, String bone, Vec3 boneOffset)
+        implements CustomPacketPayload {
+
+    public FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long seed, long start, float radius,
+                         int entity, int owner, List<Vec3> sources) {
+        this(fx, origin, forward, seed, start, radius, entity, owner, sources, "", Vec3.ZERO);
+    }
 
     /** Teto de pontos de fonte por pacote (o "visual_sources" da skill fica bem abaixo disso). */
     public static final int MAX_SOURCES = 32;
@@ -58,6 +67,12 @@ public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long
             buf.writeFloat((float) (s.y - origin.y));
             buf.writeFloat((float) (s.z - origin.z));
         }
+        buf.writeUtf(bone, 64);
+        if (!bone.isEmpty()) {
+            buf.writeFloat((float) boneOffset.x);
+            buf.writeFloat((float) boneOffset.y);
+            buf.writeFloat((float) boneOffset.z);
+        }
     }
 
     private static FxPlayPayload read(FriendlyByteBuf buf) {
@@ -74,7 +89,10 @@ public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long
         for (int i = 0; i < n; i++) {
             sources.add(origin.add(buf.readFloat(), buf.readFloat(), buf.readFloat()));
         }
-        return new FxPlayPayload(fx, origin, forward, seed, start, radius, entity, owner, List.copyOf(sources));
+        String bone = buf.readUtf(64);
+        Vec3 boneOffset = bone.isEmpty() ? Vec3.ZERO : new Vec3(buf.readFloat(), buf.readFloat(), buf.readFloat());
+        return new FxPlayPayload(fx, origin, forward, seed, start, radius, entity, owner, List.copyOf(sources), bone,
+                boneOffset);
     }
 
     @Override

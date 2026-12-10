@@ -69,8 +69,9 @@ public final class FxClient {
             return;
         }
         Entity attached = payload.entity() >= 0 ? level.getEntity(payload.entity()) : null;
-        add(payload.fx(), level, payload.origin(), payload.forward(), payload.seed(), payload.start(),
-                payload.radius(), attached, payload.owner(), payload.sources(), false, 1F);
+        add(payload.fx(), level, payload.origin(), payload.forward(), payload.seed(),
+                payload.start(), payload.radius(), attached, payload.owner(), payload.sources(), false, 1F,
+                payload.bone().isEmpty() || attached == null ? null : payload.bone(), payload.boneOffset());
     }
 
     /** Pacote do servidor: soltar (saída) ou parar o efeito preso à entidade. */
@@ -95,7 +96,8 @@ public final class FxClient {
             return false;
         }
         int owner = mc.player == null ? -1 : mc.player.getId();
-        add(id, mc.level, origin, forward, seed, mc.level.getGameTime(), radius, null, owner, List.of(), loop, slow);
+        add(id, mc.level, origin, forward, seed, mc.level.getGameTime(), radius, null, owner, List.of(), loop, slow,
+                null, Vec3.ZERO);
         return true;
     }
 
@@ -165,24 +167,30 @@ public final class FxClient {
         instance.tick();
     }
 
-    private static void add(ResourceLocation id, ClientLevel level, Vec3 origin, Vec3 forward, long seed, long start,
-                            float radius, Entity attached, int owner, List<Vec3> sources, boolean loop, float slow) {
+    @javax.annotation.Nullable
+    private static FxInstance add(ResourceLocation id, ClientLevel level, Vec3 origin, Vec3 forward, long seed,
+                                  long start, float radius, Entity attached, int owner, List<Vec3> sources,
+                                  boolean loop, float slow, @javax.annotation.Nullable String bone, Vec3 boneOffset) {
         FxDefinition def = FxDefinitions.get(id);
         if (def == null) {
             if (MISSING.add(id)) {
                 OldStories.LOGGER.error("efeito V2 {} não existe (assets/{}/fx/{}.json)", id, id.getNamespace(),
                         id.getPath());
             }
-            return;
+            return null;
         }
         if (INSTANCES.size() >= MAX_INSTANCES) {
-            return;
+            return null;
         }
         FxInstance instance = new FxInstance(def, level, origin, forward, seed, start, radius, attached, owner,
                 sources, loop, slow, null);
+        if (bone != null) {
+            instance.attachBone(bone, boneOffset);
+        }
         INSTANCES.add(instance);
         //  o primeiro tick sai já, no mesmo quadro em que o pacote chegou
         instance.tick();
+        return instance;
     }
 
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -190,8 +198,10 @@ public final class FxClient {
         if (mc.level == null) {
             INSTANCES.clear();
             STATUS.clear();
+            com.oldstories.client.render.BoneAnchors.clear();
         } else if (!mc.isPaused()) {
             ticks++;
+            com.oldstories.client.render.BoneAnchors.prune();
             statusTick(mc.level);
             Iterator<FxInstance> it = INSTANCES.iterator();
             while (it.hasNext()) {

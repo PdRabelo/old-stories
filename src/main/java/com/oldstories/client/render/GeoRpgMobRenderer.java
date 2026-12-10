@@ -63,6 +63,24 @@ public class GeoRpgMobRenderer extends GeoEntityRenderer<GeoRpgMob> {
     public void renderRecursively(PoseStack poseStack, GeoRpgMob animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
                                   float partialTick, int packedLight, int packedOverlay, int colour) {
+        // efeito V2 preso a este osso (R5): liga a conta das matrizes e guarda a desta entidade depois de desenhar
+        boolean anchor = !isReRender && BoneAnchors.wants(animatable.getId(), bone.getName());
+        if (anchor && !bone.isTrackingMatrices()) {
+            bone.setTrackingMatrices(true);
+        }
+        try {
+            renderBone(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
+                    packedLight, packedOverlay, colour);
+        } finally {
+            if (anchor) {
+                BoneAnchors.capture(animatable.getId(), bone);
+            }
+        }
+    }
+
+    private void renderBone(PoseStack poseStack, GeoRpgMob animatable, GeoBone bone, RenderType renderType,
+                            MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
+                            float partialTick, int packedLight, int packedOverlay, int colour) {
         if (!isReRender && !inTranslucent) {
             String spec = animatable.getTranslucentSpec();
             int bar = spec.indexOf('|');

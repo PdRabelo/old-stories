@@ -75,6 +75,9 @@ final class FxInstance {
     /** Estado de cada camada nesta instância (malha do decalque, pegadas, som em laço). */
     final Map<FxLayer, Object> state = new IdentityHashMap<>();
     private Vec3 attachOffset = Vec3.ZERO;
+    /** Osso do modelo da entidade seguida (R5: rastro da espada), ou null; o ponto no espaço do osso, em pixels. */
+    @Nullable private String bone;
+    private Vec3 boneOffset = Vec3.ZERO;
     /** Quanto a origem andou no último tick do cliente (mundo): projétil, zona que anda. */
     private Vec3 moved = Vec3.ZERO;
     private final Vec3[] sources;
@@ -235,10 +238,30 @@ final class FxInstance {
         return attached;
     }
 
+    /**
+     * Prende a instância a um osso do modelo da entidade seguida (pacote com "bone"): a origem passa a ser o ponto
+     * {@code offsetPx} do osso, quadro a quadro. Enquanto o osso não foi desenhado, fica nos pés da entidade.
+     */
+    void attachBone(String bone, Vec3 offsetPx) {
+        if (attached == null || bone == null || bone.isEmpty()) {
+            return;
+        }
+        this.bone = bone;
+        this.boneOffset = offsetPx;
+        com.oldstories.client.render.BoneAnchors.want(attached.getId(), bone);
+        followEntity();
+    }
+
     /** Origem no quadro: a da entidade seguida interpolada pelo tick parcial (zona que anda desliza sem degrau). */
     Vec3 renderOrigin(float partialTick) {
         if (attached == null || attached.isRemoved()) {
             return origin;
+        }
+        if (bone != null) {
+            Vec3 at = com.oldstories.client.render.BoneAnchors.world(attached, bone, boneOffset, partialTick);
+            if (at != null) {
+                return at;
+            }
         }
         return attached.getPosition(partialTick).add(attachOffset);
     }
@@ -403,7 +426,9 @@ final class FxInstance {
             }
             return;
         }
-        origin = attached.position().add(attachOffset);
+        Vec3 onBone = bone == null ? null
+                : com.oldstories.client.render.BoneAnchors.world(attached, bone, boneOffset, 1F);
+        origin = onBone != null ? onBone : attached.position().add(attachOffset);
         if (zone != null && zone.getRadius() > 0) {
             scale = zone.getRadius() / def.radius;
         }

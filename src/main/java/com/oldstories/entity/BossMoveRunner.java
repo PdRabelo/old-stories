@@ -54,6 +54,12 @@ public class BossMoveRunner {
     /** O caminho de cada passo pelo chão (null antes do start_tick). */
     private List<List<Vec3>> paths = new ArrayList<>();
 
+    /** Efeitos presos (a osso, ao mob, ao alvo) tocados neste golpe e que param se ele for largado: quem e qual. */
+    private final List<net.minecraft.world.entity.Entity> heldBy = new ArrayList<>();
+    private final List<net.minecraft.resources.ResourceLocation> heldFx = new ArrayList<>();
+    /** A linha de cada passo já ganhou o efeito V2 do "line_marker" (uma vez por passo). */
+    private boolean[] markedFx = new boolean[0];
+
     /** Extras do golpe em curso (null fora de golpe ou sem extras). */
     public BossKit.Move current() {
         return move;
@@ -70,10 +76,31 @@ public class BossMoveRunner {
         lockedEnd = new Vec3[n];
         startedAt = new Vec3[n];
         endedAt = new Vec3[n];
+        markedFx = new boolean[n];
         paths = new ArrayList<>(java.util.Collections.nCopies(n, (List<Vec3>) null));
+        heldBy.clear();
+        heldFx.clear();
     }
 
     public void end() {
+        end(false);
+    }
+
+    /**
+     * Fim do golpe. {@code early}: largado antes do fim (finta, atordoado, troca de fase): os efeitos presos com
+     * "cancel" param na hora (o rastro da espada não continua num golpe que não aconteceu).
+     */
+    public void end(boolean early) {
+        if (early) {
+            for (int k = 0; k < heldBy.size(); k++) {
+                net.minecraft.world.entity.Entity e = heldBy.get(k);
+                if (e != null && !e.isRemoved()) {
+                    com.oldstories.fx.FxNet.release(e, heldFx.get(k), true);
+                }
+            }
+        }
+        heldBy.clear();
+        heldFx.clear();
         move = null;
         dashes = List.of();
         leapLanding = null;
@@ -102,10 +129,14 @@ public class BossMoveRunner {
         return false;
     }
 
+    /** O tick do golpe em curso (para a mira das âncoras de linha). */
+    private int nowTick;
+
     public void tick(ServerLevel level, int tick, LivingEntity target, float damageMul) {
         if (move == null) {
             return;
         }
+        nowTick = tick;
         for (BossKit.TimedSound s : move.sounds()) {
             if (s.tick() == tick) {
                 s.sound().play(level, mob);
@@ -134,6 +165,143 @@ public class BossMoveRunner {
         for (BossKit.LineHit hit : move.lineHits()) {
             if (hit.tick() == tick) {
                 strikeLine(level, hit, damageMul);
+            }
+        }
+        for (BossKit.FxCue cue : move.fx()) {
+            if (cue.tick() == tick) {
+                playCue(level, cue, target);
+            }
+        }
+    }
+
+    // --- a linha do tempo de efeitos V2 (R5) ---
+
+    /** Toca um efeito da linha do tempo do golpe na âncora dele. */
+    private void playCue(ServerLevel level, BossKit.FxCue cue, LivingEntity target) {
+        net.minecraft.resources.ResourceLocation id = cue.idFor(mob.bossPhaseNumber());
+        Vec3 fwd = cueDir(cue, target);
+        switch (cue.anchor()) {
+            case "bone" -> {
+                com.oldstories.fx.FxNet.playOnBone(level, id, mob, cue.bone(), cue.offsetVec(), fwd, cue.radius());
+                hold(cue, mob, id);
+            }
+            case "line" -> {
+                Vec3[] line = lineOf(cue.dash(), target, level);
+                if (line != null) {
+                    playAlong(level, id, line[0], line[1], cue.spacing(), cue.radius(), 0F);
+                }
+            }
+            case "target" -> {
+                if (target == null) {
+                    return;
+                }
+                Vec3 at = target.position().add(local(fwd, cue.offsetVec()));
+                if (cue.follows()) {
+                    com.oldstories.fx.FxNet.play(level, id, at, fwd, cue.radius(), target, mob, List.of());
+                    hold(cue, target, id);
+                } else {
+                    com.oldstories.fx.FxNet.play(level, id, at, fwd, cue.radius(), null, mob, List.of());
+                }
+            }
+            case "aim", "landing" -> {
+                Vec3 base;
+                if (cue.anchor().equals("landing") && leapLanding != null) {
+                    base = leapLanding;
+                } else if (target != null && mob.currentAttack() != null) {
+                    base = mob.aimPoint(target, Math.max(0, mob.currentAttack().hitTickAfter(cue.tick()) - cue.tick()));
+                } else {
+                    base = mob.position().add(facing().scale(3));
+                }
+                com.oldstories.fx.FxNet.play(level, id, base.add(local(fwd, cue.offsetVec())), fwd, cue.radius(), null,
+                        mob, List.of());
+            }
+            default -> {                                  // "mob"
+                Vec3 at = mob.position().add(local(fwd, cue.offsetVec()));
+                if (cue.follows()) {
+                    com.oldstories.fx.FxNet.play(level, id, at, fwd, cue.radius(), mob, mob, List.of());
+                    hold(cue, mob, id);
+                } else {
+                    com.oldstories.fx.FxNet.play(level, id, at, fwd, cue.radius(), null, mob, List.of());
+                }
+            }
+        }
+    }
+
+    private void hold(BossKit.FxCue cue, net.minecraft.world.entity.Entity by, net.minecraft.resources.ResourceLocation id) {
+        if (cue.cancel() && (cue.follows() || cue.anchor().equals("bone"))) {
+            heldBy.add(by);
+            heldFx.add(id);
+        }
+    }
+
+    /** A frente do efeito: para onde ele olha, para o alvo, ou o sentido do passo. */
+    private Vec3 cueDir(BossKit.FxCue cue, LivingEntity target) {
+        if (cue.dir().equals("target") && target != null) {
+            Vec3 d = target.position().subtract(mob.position()).multiply(1, 0, 1);
+            if (d.lengthSqr() > 1.0E-4) {
+                return d.normalize();
+            }
+        }
+        if (cue.dir().equals("line")) {
+            Vec3[] line = lineOf(cue.dash(), target, null);
+            if (line != null) {
+                Vec3 d = line[1].subtract(line[0]).multiply(1, 0, 1);
+                if (d.lengthSqr() > 1.0E-4) {
+                    return d.normalize();
+                }
+            }
+        }
+        return facing();
+    }
+
+    /** [frente, cima, direita] na base da frente {@code fwd}. */
+    private static Vec3 local(Vec3 fwd, Vec3 o) {
+        if (o.lengthSqr() == 0) {
+            return Vec3.ZERO;
+        }
+        Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
+        return fwd.scale(o.x).add(0, o.y, 0).add(right.scale(o.z));
+    }
+
+    /**
+     * A linha do passo {@code i}: onde começou (ou onde ele está) até onde terminou (ou o destino travado). Sem
+     * nada travado ainda e com {@code level}, a mira de agora; null se não há passo.
+     */
+    private Vec3[] lineOf(int i, LivingEntity target, ServerLevel level) {
+        if (i >= dashes.size()) {
+            return null;
+        }
+        Vec3 a = startedAt[i] != null ? startedAt[i] : (i == 0 ? mob.position() : lockedEnd[i - 1]);
+        Vec3 b = endedAt[i] != null ? endedAt[i] : lockedEnd[i];
+        if (a == null) {
+            return null;
+        }
+        if (b == null) {
+            if (level == null || target == null) {
+                return null;
+            }
+            b = aim(level, i, dashes.get(i), target, nowTick);
+        }
+        return new Vec3[] {a, b};
+    }
+
+    /**
+     * Um efeito de trecho a cada {@code spacing} blocos de a até b, virado no sentido da linha, no meio de cada
+     * trecho; com {@code delay} > 0, um trecho depois do outro (ticks por trecho), pela fila dos perigos.
+     */
+    private void playAlong(ServerLevel level, net.minecraft.resources.ResourceLocation id, Vec3 a, Vec3 b,
+                           float spacing, float radius, float delay) {
+        Vec3 d = b.subtract(a);
+        double len = d.horizontalDistance();
+        Vec3 dir = len < 1.0E-3 ? facing() : new Vec3(d.x / len, 0, d.z / len);
+        int n = Math.max(1, Math.min(com.oldstories.network.FxPlayPayload.MAX_SOURCES, (int) Math.ceil(len / spacing)));
+        for (int k = 0; k < n; k++) {
+            Vec3 p = a.add(d.scale((k + 0.5) / n));
+            int wait = Math.round(k * delay);
+            if (wait <= 0) {
+                com.oldstories.fx.FxNet.play(level, id, p, dir, radius, null, mob, List.of());
+            } else {
+                mob.getHazards().playLater(id, p, dir, radius, wait);
             }
         }
     }
@@ -359,7 +527,15 @@ public class BossMoveRunner {
             Vec3 a = startedAt[i] != null ? startedAt[i] : (i == 0 ? mob.position() : lockedEnd[i - 1]);
             Vec3 b = endedAt[i] != null ? endedAt[i] : lockedEnd[i];
             if (a != null && b != null) {
-                drawLine(level, marker, a, b);
+                if (marker.fx().isPresent()) {
+                    // V2: o risco nasce uma vez, quando a linha trava; o próprio efeito dura até o corte
+                    if (!markedFx[i]) {
+                        markedFx[i] = true;
+                        playAlong(level, BossKit.fxId(marker.fx().get()), a, b, marker.fxSpacing(), 0F, 0F);
+                    }
+                } else {
+                    drawLine(level, marker, a, b);
+                }
                 drewLocked = true;
             }
         }
@@ -370,12 +546,15 @@ public class BossMoveRunner {
     }
 
     private void drawLine(ServerLevel level, BossKit.LineMarker marker, Vec3 a, Vec3 b) {
+        if (marker.particle().isEmpty()) {
+            return;
+        }
         Vec3 d = b.subtract(a);
         double len = d.horizontalDistance();
         int n = Math.max(1, (int) Math.ceil(len / marker.spacing()));
         for (int k = 0; k <= n; k++) {
             Vec3 p = a.add(d.scale(k / (double) n));
-            level.sendParticles(marker.particle(), p.x, p.y + 0.08, p.z, 1, 0.03, 0, 0.03, 0);
+            level.sendParticles(marker.particle().get(), p.x, p.y + 0.08, p.z, 1, 0.03, 0, 0.03, 0);
         }
     }
 
@@ -431,6 +610,10 @@ public class BossMoveRunner {
         hit.sound().ifPresent(sound -> level.playSound(null, (a.x + b.x) / 2, a.y, (a.z + b.z) / 2,
                 sound.sound(), net.minecraft.sounds.SoundSource.HOSTILE, sound.volume(), sound.pitch()));
         // o corte acende na linha inteira
+        if (hit.fx().isPresent()) {
+            playAlong(level, BossKit.fxId(hit.fx().get()), a, b, hit.fxSpacing(), 0F, hit.fxDelay());
+            return;
+        }
         Vec3 d = b.subtract(a);
         int n = Math.max(1, (int) Math.ceil(d.horizontalDistance()));
         for (int k = 0; k <= n; k++) {

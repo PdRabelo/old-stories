@@ -495,6 +495,48 @@ def _check_echo_pull(name: str, move: dict, attack: dict, rep: Report) -> None:
         rep.err(f"{p}.pull", f"toward {pull.get('toward')!r}: vale \"self\" ou \"owner\"")
 
 
+FX_ANCHORS = ("mob", "bone", "target", "aim", "line", "landing")
+FX_DIRS = ("facing", "target", "line")
+
+
+def _bones(geo_id: str) -> set[str] | None:
+    """Os ossos do modelo instalado (None se não achou o .geo.json)."""
+    name = geo_id.split(":")[-1]
+    p = ASSETS / "geo" / "entity" / f"{name}.geo.json"
+    if not p.exists():
+        return None
+    data = json.loads(p.read_text(encoding="utf-8"))
+    return {b.get("name") for g in data.get("minecraft:geometry", []) for b in g.get("bones", [])}
+
+
+def _check_fx_cues(name: str, move: dict, model: dict, rep: Report) -> None:
+    """A linha do tempo de efeitos V2 do golpe (R5): âncora, osso que existe, passo ou salto para "line"/"landing"."""
+    cues = move.get("fx", [])
+    if not cues:
+        return
+    bones = _bones(model.get("geo", "")) if model.get("geo") else None
+    n_dash = (1 if "dash" in move else 0) + len(move.get("dashes", []))
+    for i, c in enumerate(cues):
+        p = f"model.boss.moves.{name}.fx[{i}]"
+        anchor = c.get("anchor", "mob")
+        if anchor not in FX_ANCHORS:
+            rep.err(p, f"anchor {anchor!r} desconhecida ({', '.join(FX_ANCHORS)})", fatal=True)
+        if c.get("dir", "facing") not in FX_DIRS:
+            rep.err(p, f"dir {c.get('dir')!r} desconhecida ({', '.join(FX_DIRS)})", fatal=True)
+        if anchor == "bone":
+            bone = c.get("bone", "")
+            if not bone:
+                rep.err(p, "anchor bone sem \"bone\"", fatal=True)
+            elif bones is not None and bone not in bones:
+                rep.err(p, f"osso {bone!r} não existe no modelo: o efeito fica nos pés")
+        if "offset" in c and len(c["offset"]) != 3:
+            rep.err(p, "offset precisa de 3 números", fatal=True)
+        if (anchor == "line" or c.get("dir") == "line") and c.get("dash", 0) >= n_dash:
+            rep.err(p, f"âncora/direção de linha sem o passo {c.get('dash', 0)} no golpe")
+        if anchor == "landing" and "leap" not in move:
+            rep.warn(p, "anchor landing num golpe sem \"leap\": cai na mira adiantada")
+
+
 def _owner_attacks(data: dict) -> set[str] | None:
     """Os golpes do dono de uma sombra solta: o mob instalado cujas fases a soltam (shade_entity com o mesmo modelo)."""
     me = (data.get("model") or {}).get("geo", "").split(":")[-1]
@@ -583,6 +625,7 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                 continue
             L = attacks[name].get("length_ticks", 0)
             _check_echo_pull(name, move, attacks[name], rep)
+            _check_fx_cues(name, move, model, rep)
             for where, t in _move_ticks(move):
                 if t >= L:
                     rep.err(p, f"{where} = {t} depois do fim do golpe (length_ticks {L}): nunca acontece")
@@ -616,6 +659,7 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
     # --- sons e efeitos V2
     sounds = set(json.loads((ASSETS / "sounds.json").read_text(encoding="utf-8")))
     fx = {p.stem for p in (ASSETS / "fx").glob("*.json")}
+    n_phases = 1 + len((boss or {}).get("phases", []))
     vanilla_sounds, vanilla_particles = set(), set()
     for p, k, v in _walk(data):
         if not isinstance(v, str):
@@ -625,9 +669,14 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                 rep.err(p, f"som {v} não está no sounds.json")
             elif not v.startswith("oldstories:"):
                 vanilla_sounds.add(v)
-        if k in ("land_fx", "burst_fx", "fx", "id") and "fx" in p and v.startswith("oldstories:"):
-            if v.split(":", 1)[1] not in fx:
-                rep.err(p, f"efeito V2 {v} não existe em assets/oldstories/fx")
+        if k in ("land_fx", "burst_fx", "fx", "end_fx", "blast_fx", "marker_fx") or (k == "id" and "fx" in p):
+            # sem namespace = do mod; "{phase}" vira o número de cada fase do chefe (a cor por fase, R5)
+            if ":" in v and not v.startswith("oldstories:"):
+                continue
+            name = v.split(":", 1)[-1]
+            for n in sorted({name.replace("{phase}", str(i)) for i in range(1, n_phases + 1)}):
+                if n not in fx:
+                    rep.err(p, f"efeito V2 {n} não existe em assets/oldstories/fx")
         if k == "type" and v.startswith("minecraft:") and ("particle" in p or "particles" in p):
             vanilla_particles.add(v)
     for p, k, v in _walk(data):

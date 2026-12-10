@@ -161,6 +161,10 @@ SCHEMA = {
         "texture": "str", "uv_length": "num", "scroll": "num", "blend": {"translucent", "additive"}, "bright": "bool",
         "offset": "vec",
     },
+    "blade": {
+        "age": "num", "inner": "num", "outer": "num", "color": "color", "alpha": "curve", "texture": "str",
+        "blend": {"translucent", "additive"}, "bright": "bool", "demo": "obj:height,radius,from_deg,to_deg",
+    },
     "camera_shake": {
         "intensity": "curve", "pulse": "obj:every,decay,floor", "range": "vec2", "freq": "num", "roll": "num",
     },
@@ -278,6 +282,13 @@ class Fx:
         instância que anda (projétil, zona): na prévia, `PREVIEW["motion"]`."""
         return self.layer("ribbon", name, at, **kw)
 
+    def blade(self, name, at=0, **kw):
+        """Rastro de lâmina (FxBladeLayer, R5 do Campeão Caído): a faixa entre o punho e a ponta do osso a que o
+        efeito está preso, amostrada a cada quadro, de agora para trás até `age` ticks; `inner`/`outer` = frações do
+        pivô até a ponta; `color`/`alpha` na idade (0 agora, 1 `age` atrás); textura com `u` do punho à ponta e `v` na
+        idade. Sem osso (prévia, /osfx play), varre o `demo` {height, radius, from_deg, to_deg}."""
+        return self.layer("blade", name, at, **kw)
+
     # ------------------------------------------------------------------ medidas (mesma conta do Java)
 
     def clock(self):
@@ -336,6 +347,8 @@ class Fx:
                 out = max(out, ground_wave_tail(l))
             if l["type"] == "ribbon":
                 out = max(out, math.ceil(max(0.25, float(l.get("age", 2)))) + 1)
+            if l["type"] == "blade":
+                out = max(out, math.ceil(max(0.25, float(l.get("age", 4)))) + 1)
         return out
 
     def tail(self):

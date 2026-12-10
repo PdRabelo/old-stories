@@ -196,6 +196,11 @@ def static(fx: Fx, sprites=None, sounds_extra=()):
                 err.append(f"{where}: fita sem texture (o jogo recusa o efeito)")
             if float(layer.get("age", 2)) * 20 < 1:
                 warn.append(f"{where}.age: menor que um tick, a fita não aparece")
+        if t == "blade":
+            if not layer.get("texture"):
+                err.append(f"{where}: lâmina sem texture (o jogo recusa o efeito)")
+            if float(layer.get("outer", 1.0)) <= float(layer.get("inner", 0.3)):
+                warn.append(f"{where}: outer <= inner, a faixa some")
         if t == "block_debris":
             if not layer.get("rate") and not layer.get("burst"):
                 warn.append(f"{where}: sem rate nem burst (não nasce nada)")
@@ -272,7 +277,7 @@ def static(fx: Fx, sprites=None, sounds_extra=()):
             err.append("hold negativo")
     if not any(l.get("essential") for l in fx.layers if l.get("type") in ("particle", "decal", "mesh",
                                                                           "block_debris", "bolt", "ground_wave",
-                                                                          "ribbon")):
+                                                                          "ribbon", "blade")):
         warn.append("nenhuma camada essential: em qualidade baixa e longe, nada é garantido na tela")
     if sprites is not None:
         for layer in fx.layers:
@@ -289,7 +294,7 @@ def static(fx: Fx, sprites=None, sounds_extra=()):
             crack = layer.get("crack")
             if layer.get("type") == "ground_wave" and isinstance(crack, dict) and crack.get("texture"):
                 sprites.texture(layer["crack"]["texture"])
-            if layer.get("type") in ("mesh", "ribbon") and isinstance(layer.get("texture"), str) and layer.get("texture"):
+            if layer.get("type") in ("mesh", "ribbon", "blade") and isinstance(layer.get("texture"), str) and layer.get("texture"):
                 sprites.texture(layer["texture"])
             if layer.get("type") == "light":
                 sprites.texture(layer.get("texture", "oldstories:light_glow"))

@@ -2646,8 +2646,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         telemetry.note("guarda aparou");
         g.parrySound().ifPresent(sound -> sound.play(level(), this));
         if (level() instanceof ServerLevel server) {
-            for (Burst b : g.parryParticles()) {
-                b.emit(server, this, player);
+            if (g.parryFx().isPresent()) {
+                bossRunner.playCue(server, g.parryFx().get(), player);
+            } else {
+                for (Burst b : g.parryParticles()) {
+                    b.emit(server, this, player);
+                }
             }
         }
         riposteIn = g.riposteDelay();
@@ -3233,6 +3237,15 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                     }
                     if (sweep != null) {
                         sweep.struck.add(victim.getUUID());
+                    }
+                    if (hit.hitFx().isPresent() && level() instanceof ServerLevel server) {
+                        // R5: o acerto estala no peito de quem levou, virado do mob para ele
+                        Vec3 dir = victim.position().subtract(position()).multiply(1, 0, 1);
+                        FxNet.play(server, BossKit.fxId(hit.hitFx().get().replace("{phase}",
+                                        Integer.toString(bossPhaseNumber()))),
+                                victim.position().add(0, victim.getBbHeight() * 0.6, 0),
+                                dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize(), 0F, null, this,
+                                List.of());
                     }
                 } else {
                     miss = BossTelemetry.Outcome.BLOCKED;

@@ -221,7 +221,7 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
     public record Guard(String anim, String riposte, String brokenAnim, int maxTicks, int cooldownTicks, float chance,
                         float range, int brokenTicks, float brokenDamageMul, int riposteDelay,
                         Optional<SoundSpec> enterSound, Optional<SoundSpec> parrySound, Optional<SoundSpec> breakSound,
-                        List<Burst> parryParticles) {
+                                List<Burst> parryParticles, Optional<FxCue> parryFx) {
         public static final Codec<Guard> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.optionalFieldOf("anim", "guard").forGetter(Guard::anim),
                 Codec.STRING.optionalFieldOf("riposte", "riposte").forGetter(Guard::riposte),
@@ -236,7 +236,10 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 SoundSpec.CODEC.optionalFieldOf("enter_sound").forGetter(Guard::enterSound),
                 SoundSpec.CODEC.optionalFieldOf("parry_sound").forGetter(Guard::parrySound),
                 SoundSpec.CODEC.optionalFieldOf("break_sound").forGetter(Guard::breakSound),
-                Burst.CODEC.listOf().optionalFieldOf("parry_particles", List.of()).forGetter(Guard::parryParticles)
+                Burst.CODEC.listOf().optionalFieldOf("parry_particles", List.of()).forGetter(Guard::parryParticles),
+                // R5: o lampejo do aparo (um efeito como os da linha do tempo, sem tick: em geral preso ao osso da
+                // lâmina); com ele, as partículas não saem
+                FxCue.CODEC.optionalFieldOf("parry_fx").forGetter(Guard::parryFx)
         ).apply(instance, Guard::new));
     }
 
@@ -381,7 +384,7 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
         public static final List<String> DIRS = List.of("facing", "target", "line");
 
         public static final Codec<FxCue> CODEC = RecordCodecBuilder.<FxCue>create(instance -> instance.group(
-                Codec.intRange(0, 400).fieldOf("tick").forGetter(FxCue::tick),
+                Codec.intRange(0, 400).optionalFieldOf("tick", 0).forGetter(FxCue::tick),
                 Codec.STRING.fieldOf("id").forGetter(FxCue::id),
                 Codec.STRING.optionalFieldOf("anchor", "mob").forGetter(FxCue::anchor),
                 Codec.STRING.optionalFieldOf("bone", "").forGetter(FxCue::bone),

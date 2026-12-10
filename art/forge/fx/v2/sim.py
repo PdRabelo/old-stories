@@ -377,6 +377,7 @@ class Result:
     shake: list = field(default_factory=list)
     ticks: list = field(default_factory=list)    # por tick absoluto: o tick do efeito (-1 = acabou)
     ribbons: list = field(default_factory=list)  # por tick: [(RibbonLayer, [(x, y, z, s)], comprimento, relógio)]
+    blades: list = field(default_factory=list)   # por tick: [(BladeLayer, [(punho, ponta, idade 0..1)])]
 
 
 # ---------------------------------------------------------------------------------------------- decalque
@@ -1101,6 +1102,60 @@ class RibbonLayer:
         return (out, length) if len(out) >= 2 and length >= 0.02 else ([], 0.0)
 
 
+class BladeLayer:
+    """`FxBladeLayer`: o leque entre punho e ponta, da posição de agora para trás até `age` ticks. O Java amostra a
+    cada quadro; aqui, `SUB` amostras por tick da varrida (`demo`, a mesma conta) ou de `ends(t)` dado de fora (a
+    prévia dos golpes lê o osso da animação do mob)."""
+
+    SUB = 6
+
+    def __init__(self, d: dict, ends=None):
+        self.d = d
+        self.name = d["name"]
+        self.frm = max(0, int(d.get("from", 0)))
+        self.to = max(self.frm, int(d.get("to", self.frm)))
+        self.essential = bool(d.get("essential", False))
+        self.age = max(0.25, float(d.get("age", 4)))
+        self.inner = max(0.0, float(d.get("inner", 0.3)))
+        self.outer = max(self.inner + 0.01, float(d.get("outer", 1.0)))
+        self.color = ColorCurve(d.get("color"))
+        self.alpha = Curve(d.get("alpha"), 1.0)
+        self.texture = d.get("texture", "")
+        self.blend = d.get("blend", "translucent")
+        demo = d.get("demo") or {}
+        self.dh = float(demo.get("height", 1.3))
+        self.dr = float(demo.get("radius", 1.6))
+        self.d0 = float(demo.get("from_deg", -80))
+        self.d1 = float(demo.get("to_deg", 80))
+        self.ends = ends
+
+    def _ends(self, inst, t):
+        if self.ends is not None:
+            return self.ends(t, self.inner, self.outer)
+        u = min(1.0, max(0.0, (t - self.frm) / (self.to - self.frm))) if self.to > self.frm else 1.0
+        a = math.radians(self.d0 + (self.d1 - self.d0) * u)
+        d = (math.cos(a), 0.0, -math.sin(a))
+        o = inst.origin
+        r = self.dr * inst.scale
+        piv = (o[0], o[1] + self.dh * inst.scale, o[2])
+        return (tuple(piv[j] + d[j] * r * self.inner for j in range(3)),
+                tuple(piv[j] + d[j] * r * self.outer for j in range(3)))
+
+    def strip(self, inst, k):
+        """As amostras do quadro no relógio k: [(punho, ponta, idade)], a mais nova primeiro."""
+        head = min(float(k), self.to + 1.0)
+        tail = max(float(self.frm), float(k) - self.age)
+        if head <= tail:
+            return []
+        n = max(2, int(math.ceil((head - tail) * self.SUB)) + 1)
+        out = []
+        for i in range(n):
+            t = head - (head - tail) * i / (n - 1)
+            a, b = self._ends(inst, t)
+            out.append((a, b, min(1.0, max(0.0, (k - t) / self.age))))
+        return out
+
+
 def _walker_at(w, k):
     """Posição (x, z) do andarilho da prévia no tick k: parado no começo do caminho até `from`, depois vai e
     volta pelo segmento com `speed` blocos/tick."""
@@ -1164,9 +1219,11 @@ def _motion_at(m, k):
 
 
 def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, ground=None, plants=None,
-             reduce_flashes=False, motion=None):
+             reduce_flashes=False, motion=None, blade_ends=None):
     """Roda o efeito do tick 0 até o fim da cauda. `frames_of(sprite)` -> lista de ids de quadro.
     Com sustentação, segura o trecho por `fx.held()` ticks (como o `/osfx play`) e segue para a saída.
+    `blade_ends(t, inner, outer)` -> (punho, ponta): o osso de verdade para as camadas `blade` (sem ele, a varrida
+    de demonstração).
     `walker` (de `PREVIEW`): {"path": [[x, z], [x, z]], "speed", "from", "width"} anda dentro do efeito.
     `ground` e `plants` (de `PREVIEW`, "#rrggbb"): a cor do chão e das plantas para `ground_tint` e destroços.
     `reduce_flashes`: a opção do cliente "reduzir clarões" (sem piscar, luzes até 50%, sem tela de clarão).
@@ -1179,7 +1236,7 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
     if plants:
         inst.plants = tuple(ColorCurve(plants).at(0))
     layers, sound_layers, decals, meshes, debris, waves = [], [], [], [], [], []
-    bolts, lights, screens, shakes, ribbons = [], [], [], [], []
+    bolts, lights, screens, shakes, ribbons, blade_layers = [], [], [], [], [], []
     flick = 0.0 if reduce_flashes else 1.0
     cap = 0.5 if reduce_flashes else 1.0
     for d in fx.layers:
@@ -1205,6 +1262,8 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
             shakes.append(ShakeLayer(d))
         elif d["type"] == "ribbon":
             ribbons.append(RibbonLayer(d))
+        elif d["type"] == "blade":
+            blade_layers.append(BladeLayer(d, blade_ends))
     st = fx.steps or {}
     tracker = StepTracker(max(0.2, float(st.get("stride", 0.8))), (walker or {}).get("width", 0.6)) \
         if walker and fx.uses_steps() else None
@@ -1215,7 +1274,7 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
     tail = fx.tail()
     live: list[Particle] = []
     out, born, sounds, total, dec, walk, msh = [], [], [], 0, [], [], []
-    f_bolts, f_lights, f_screens, f_shake, f_ticks, f_ribbons = [], [], [], [], [], []
+    f_bolts, f_lights, f_screens, f_shake, f_ticks, f_ribbons, f_blades = [], [], [], [], [], [], []
     if motion:
         inst.origin = _motion_at(motion, 0)
         inst.attached = True
@@ -1297,6 +1356,13 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
                 if pts:
                     fr.append((L, pts, length, float(k)))
         f_ribbons.append(fr)
+        fb = []
+        if last >= 0:
+            for L in blade_layers:
+                st_ = L.strip(inst, k)
+                if len(st_) >= 2:
+                    fb.append((L, st_))
+        f_blades.append(fb)
         snaps = []
         for L in debris:
             snaps += L.snapshots(k, fx.radius * inst.scale, inst.scale)
@@ -1310,10 +1376,10 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
         out.append([snapshot(p) for p in live] + snaps)
         dec.append(frame_decals)
         msh.append(frame_meshes)
-        if k >= clock and not live and not snaps and not fr and not any(L.pending(k) for L in waves):
+        if k >= clock and not live and not snaps and not fr and not fb and not any(L.pending(k) for L in waves):
             break                     # a cauda acabou antes da vida mais longa possível
     return Result(out, born, sounds, clock, total, dec, walk, inst.scale, msh, seed, tuple(inst.ground),
-                  f_bolts, f_lights, f_screens, f_shake, f_ticks, f_ribbons)
+                  f_bolts, f_lights, f_screens, f_shake, f_ticks, f_ribbons, f_blades)
 
 
 def _pitch(d, rnd):

@@ -179,10 +179,12 @@ public record MobAttack(
      *   0 = um instante só, como antes.
      * - sweep: com janela, a lâmina varre o arco: 1 da direita para a esquerda dele, -1 da esquerda para a direita
      *   (a cada tick vale só a fatia por onde ela passou); 0 = o arco inteiro em todo tick da janela (estocada).
+     * - hit_fx: efeito V2 no peito de quem levou, quando o dano entrou (não no escudo nem na esquiva), virado do mob
+     *   para ele; "{phase}" vira o número da fase do chefe (R5 da reforma do Campeão Caído).
      */
     public record Hit(int tick, float damage, float reach, float arc, float knockback, float lift,
                       boolean aoe, List<Burst> particles, Optional<SoundSpec> sound, int lockTicks, float reachUp,
-                      boolean once, int window, int sweep) {
+                      boolean once, int window, int sweep, Optional<String> hitFx) {
 
         public static final Codec<Hit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Hit::tick),
@@ -199,7 +201,8 @@ public record MobAttack(
                 Codec.floatRange(0F, 4F).optionalFieldOf("reach_up", 0F).forGetter(Hit::reachUp),
                 Codec.BOOL.optionalFieldOf("once", false).forGetter(Hit::once),
                 Codec.intRange(0, 40).optionalFieldOf("window", 0).forGetter(Hit::window),
-                Codec.intRange(-1, 1).optionalFieldOf("sweep", 0).forGetter(Hit::sweep)
+                Codec.intRange(-1, 1).optionalFieldOf("sweep", 0).forGetter(Hit::sweep),
+                Codec.STRING.optionalFieldOf("hit_fx").forGetter(Hit::hitFx)
         ).apply(instance, Hit::new));
     }
 

@@ -7,7 +7,7 @@ import com.oldstories.fx.FxRandom;
  * Uma camada de um efeito V2 (docs/FORJA_EFEITOS_V2.md, 3.2): tem uma janela de tempo {@code from..to} (ticks,
  * inclusive) e recebe cada tick da instância. Camadas: {@code particle}, {@code sound} (passo 1), {@code decal}
  * (passo 5), {@code mesh} e {@code block_debris} (passo 6), {@code bolt}, {@code light}, {@code screen} e
- * {@code camera_shake} (passo 7), {@code ground_wave} (Tremor, migração), {@code ribbon} (Jato d'Água, migração). Camadas desenhadas por
+ * {@code camera_shake} (passo 7), {@code ground_wave} (Tremor, migração), {@code ribbon} (Jato d'Água, migração), {@code blade} (rastro de lâmina, R5 do Campeão Caído). Camadas desenhadas por
  * nós (não pelo motor de partículas) também recebem {@link #render} a cada quadro.
  *
  * <p>Campos comuns no JSON: {@code type}, {@code name} (semente e mensagens; padrão "layer&lt;i&gt;"),
@@ -76,6 +76,7 @@ abstract class FxLayer {
             case "screen" -> new FxScreenLayer(json, index);
             case "camera_shake" -> new FxShakeLayer(json, index);
             case "ribbon" -> new FxRibbonLayer(json, index);
+            case "blade" -> new FxBladeLayer(json, index);
             default -> throw new IllegalArgumentException("tipo de camada desconhecido: '" + type + "'");
         };
     }

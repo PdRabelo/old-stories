@@ -312,6 +312,53 @@ class Painter:
             np.clip(img, 0, 1, out=img)
         return img
 
+    def blades(self, img, frame_blades):
+        """Rastros de lâmina do quadro (`FxBladeLayer`): a faixa punho-ponta pelas amostras, pontos densos com a
+        textura (u do punho à ponta, v na idade), a cor e o alfa na idade; translúcida cobre, aditiva soma."""
+        h, w = img.shape[:2]
+        cam = self.cam
+        for L, strip in frame_blades:
+            A = np.asarray([s[0] for s in strip], np.float64)
+            B = np.asarray([s[1] for s in strip], np.float64)
+            age = np.asarray([s[2] for s in strip], np.float64)
+            span = max(np.linalg.norm(B - A, axis=1).max(), 1e-3)
+            path = np.linalg.norm(np.diff(B, axis=0), axis=1).sum()
+            n = max(2, int(math.ceil(path * cam.ppb / 0.6)) + 1)
+            m = max(3, int(math.ceil(span * cam.ppb / 0.6)) + 1)
+            src = np.linspace(0.0, len(strip) - 1, n)
+            j0 = np.floor(src).astype(int).clip(0, len(strip) - 2)
+            f = (src - j0)[:, None]
+            Ai = A[j0] * (1 - f) + A[j0 + 1] * f
+            Bi = B[j0] * (1 - f) + B[j0 + 1] * f
+            ai = age[j0] * (1 - f[:, 0]) + age[j0 + 1] * f[:, 0]
+            across = np.linspace(0.0, 1.0, m)
+            pos = Ai[:, None, :] + (Bi - Ai)[:, None, :] * across[None, :, None]
+            tex = self._texture(L.texture)
+            th, tw = tex.shape[:2]
+            tx = np.floor(np.broadcast_to(across[None, :], (n, m)) * (tw - 1e-6)).astype(int) % tw
+            ty = np.floor(np.broadcast_to(ai[:, None], (n, m)).clip(0, 0.9999) * th).astype(int) % th
+            sample = tex[ty, tx].reshape(-1, 4)
+            col = np.asarray([L.color.at(x) for x in ai], np.float32)
+            al = np.clip(np.asarray([L.alpha.at(x) for x in ai], np.float32), 0, 1)
+            rgb = sample[:, :3] * np.repeat(col, m, axis=0)
+            a = sample[:, 3] * np.repeat(al, m)
+            pp = cam.project(pos.reshape(-1, 3))
+            px = np.round(pp[:, 0]).astype(int)
+            py = np.round(pp[:, 1]).astype(int)
+            ok = (px >= 0) & (px < w) & (py >= 0) & (py < h)
+            idx = py[ok] * w + px[ok]
+            acc_a = np.bincount(idx, weights=a[ok], minlength=h * w)
+            cnt = np.bincount(idx, minlength=h * w)
+            acc = np.stack([np.bincount(idx, weights=a[ok] * rgb[ok, c], minlength=h * w) for c in range(3)], 1)
+            layer_a = np.where(cnt > 0, acc_a / np.maximum(cnt, 1), 0).reshape(h, w).astype(np.float32)
+            layer_rgb = (acc / np.maximum(acc_a, 1e-6)[:, None]).reshape(h, w, 3).astype(np.float32)
+            if L.blend == "additive":
+                img += layer_rgb * layer_a[..., None]
+            else:
+                _over(img, layer_rgb, layer_a)
+            np.clip(img, 0, 1, out=img)
+        return img
+
     # ------------------------------------------------------------------------------------------ raio e luz
 
     def bolts(self, img, frame_bolts):
@@ -411,8 +458,10 @@ class Painter:
         return np.roll(np.roll(img, dx, axis=1), dy, axis=0)
 
     def draw(self, parts, quality=1.0, frame_decals=(), radius=1.0, walker=None, k=0, frame_meshes=(),
-             frame_bolts=(), frame_lights=(), frame_screens=(), shake=0.0, tick=0, frame_ribbons=()):
+             frame_bolts=(), frame_lights=(), frame_screens=(), shake=0.0, tick=0, frame_ribbons=(), frame_blades=()):
         img = self._draw(parts, quality, frame_decals, radius, walker, k, frame_meshes, tick, frame_ribbons)
+        if frame_blades:
+            img = self.blades(img, frame_blades)
         if frame_bolts:
             img = self.bolts(img, frame_bolts)
         if frame_lights:
@@ -525,6 +574,10 @@ def _auto_cam(res: Result, view, size):
         for _L, pts, _len, _now in f:
             for p in pts:
                 reach = max(reach, abs(p[0]), abs(p[2]), p[1] * 0.8)
+    for f in getattr(res, "blades", ()):
+        for _L, strip in f:
+            for a, b, _age in strip:
+                reach = max(reach, abs(b[0]), abs(b[2]), b[1] * 0.8)
     for f in res.meshes:
         for L, t in f:
             reach = max(reach, res.scale * view.get("radius", 1.0) * L.radius.at(t) * 1.1,
@@ -553,7 +606,7 @@ def frames(res: Result, sprites, view=None, size=(400, 300), quality=1.0, captio
         pick = lambda lst: lst[t] if t < len(lst) else ()
         arr = painter.draw(parts, quality, dec, radius, walker, t, msh, pick(res.bolts), pick(res.lights),
                            pick(res.screens), res.shake[t] if t < len(res.shake) else 0.0, _tick_of(res, t),
-                           pick(res.ribbons))
+                           pick(res.ribbons), pick(getattr(res, "blades", [])))
         lin = np.where(arr <= 0.04045, arr / 12.92, ((arr + 0.055) / 1.055) ** 2.4)
         lum.append(float((lin @ np.array([0.2126, 0.7152, 0.0722], np.float32)).mean()))
         im = Image.fromarray((arr * 255 + 0.5).astype(np.uint8), "RGB")

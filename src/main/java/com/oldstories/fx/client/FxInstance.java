@@ -252,6 +252,17 @@ final class FxInstance {
         followEntity();
     }
 
+    /** O osso seguido (camada {@code blade}) ou null. */
+    @Nullable
+    String bone() {
+        return attached == null || attached.isRemoved() ? null : bone;
+    }
+
+    /** O ponto no espaço do osso (pixels), a ponta da lâmina na camada {@code blade}. */
+    Vec3 boneOffset() {
+        return boneOffset;
+    }
+
     /** Origem no quadro: a da entidade seguida interpolada pelo tick parcial (zona que anda desliza sem degrau). */
     Vec3 renderOrigin(float partialTick) {
         if (attached == null || attached.isRemoved()) {

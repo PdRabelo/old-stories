@@ -515,6 +515,55 @@ def whoosh(ctx, kind="pass", speed=1.0, pitch=1.0):
     return out
 
 
+@recipe("blade", {"swing": ("impact", 0.42, False), "thrust": ("impact", 0.3, False),
+                  "shade": ("impact", 0.55, False), "hit": ("impact", 0.45, False),
+                  "parry": ("impact", 0.6, False), "macula": ("impact", 0.5, False)}, speed=1.0, weight=1.0)
+def blade(ctx, kind="swing", speed=1.0, weight=1.0):
+    """Golpes de espada (R5 do Campeão Caído). O corte no ar segue a lição do vento (o uivo vem de ressonâncias
+    estreitas que derivam, não de um filtro só varrendo): três faixas estreitas sobem e descem num sino rápido, sobre
+    um sopro largo e grave. `thrust`: mais curto e seco. `shade`: rouco, mais grave e lento, com um sussurro raspado.
+    `hit`: aço entrando em gente de armadura, baque grave curto mais uma raspa, sem tinido. `parry`: aço contra aço
+    contido (tinido inarmônico que apaga rápido, sem sino longo, passa-baixa). `macula`: chiado baixo e molhado por
+    cima do acerto nas fases 2 e 3. Tudo com agudo contido: golpe se ouve toda hora."""
+    c = ctx.child("lamina")
+    T = ctx.seconds
+    t = np.clip(ctx.t, 0, None)
+    if kind in ("swing", "thrust", "shade"):
+        peak_at = {"swing": 0.45, "thrust": 0.3, "shade": 0.55}[kind]
+        bell = dsp.curve(ctx, [(0, 0.0), (T * peak_at, 1), (T, 0)]) ** (1.3 if kind != "thrust" else 2.0)
+        base = {"swing": 420, "thrust": 560, "shade": 230}[kind] * speed
+        pink = c.noise("pink")
+        out = dsp.lowpass(pink, base * 1.3, 0.8) * bell * 0.7
+        for k, (mult, q, g) in enumerate(((1.0, 9, 1.0), (1.55, 12, 0.6), (2.35, 16, 0.35))):
+            drift = c.wander(0.8 + 0.3 * k, 0.94, 1.06)
+            f = base * mult * drift * (0.65 + 0.7 * bell)
+            out += dsp.bandpass(pink, f, q) * bell * g * 1.8
+        if kind == "shade":
+            rasp = dsp.bandpass(c.noise("white"), 1500 * c.wander(1.5, 0.85, 1.15), 3) * bell ** 2 * 0.35
+            out = out + rasp + dsp.lowpass(c.noise("brown"), 120) * bell * 0.6
+        return dsp.lowpass(dsp.highpass(out, 60), 6500)
+    if kind == "hit":
+        thump = dsp.sine(c, (95 / weight ** 0.3) * (0.6 + 0.4 * np.exp(-t * 14))) * dsp.perc(ctx.n, 0.002, 0.16, 5)
+        body = dsp.lowpass(c.noise("pink"), 700) * dsp.perc(ctx.n, 0.001, 0.09, 4)
+        scrape = dsp.bandpass(c.noise("white"), 2200 * c.wander(3.0, 0.9, 1.1), 2.5) * dsp.perc(ctx.n, 0.004, 0.07, 3)
+        out = thump * 1.3 * weight + body * 0.9 + scrape * 0.35
+        return dsp.highpass(dsp.reverb(dsp.lowpass(out, 7000), "open", 0.08, ctx.seed), 30)
+    if kind == "parry":
+        hit = dsp.lowpass(c.noise("white"), 3500) * dsp.perc(ctx.n, 0.0005, 0.03, 6)
+        ring = np.zeros(ctx.n)
+        f0 = 620 * c.rng.uniform(0.95, 1.05)
+        for mult, g, d in ((1.0, 1.0, 0.22), (2.41, 0.5, 0.14), (3.93, 0.28, 0.09), (5.6, 0.14, 0.06)):
+            ring += dsp.sine(c, f0 * mult) * dsp.perc(ctx.n, 0.001, d, 5) * g
+        out = hit * 0.9 + ring * 0.55 + dsp.lowpass(c.noise("pink"), 400) * dsp.perc(ctx.n, 0.001, 0.08, 4) * 0.5
+        return dsp.highpass(dsp.reverb(dsp.lowpass(out, 5500), "open", 0.12, ctx.seed), 30)
+    # macula: chiado molhado que afunda, com estalinhos raros
+    env = dsp.curve(ctx, [(0, 0), (0.03, 1), (T * 0.5, 0.5), (T, 0)])
+    hiss = dsp.bandpass(c.noise("pink"), 900 * (1.2 - 0.5 * t / T), 1.4) * env
+    low = dsp.lowpass(c.noise("brown"), 150) * env * 0.8
+    pops = _crackle(ctx.child("estalos"), env * 0.6, 18, hp=500, tone=1400, boost=2.0, cap=1.5) * 0.25
+    return dsp.highpass(dsp.lowpass(hiss + low + pops, 5000), 30)
+
+
 @recipe("ore", {"mine": ("impact", 1.4, False)}, pitch=1.0, ring=0.25, crumble=1.0, partials=(1.0, 2.76, 5.4))
 def ore(ctx, kind="mine", pitch=1.0, ring=0.25, crumble=1.0, partials=(1.0, 2.76, 5.4)):
     """Minério picado: dois golpes de picareta (estalo seco mais tinido inarmônico que apaga em `ring` s) e a pedra

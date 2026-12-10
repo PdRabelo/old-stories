@@ -176,8 +176,8 @@ public class BossMoveRunner {
 
     // --- a linha do tempo de efeitos V2 (R5) ---
 
-    /** Toca um efeito da linha do tempo do golpe na âncora dele. */
-    private void playCue(ServerLevel level, BossKit.FxCue cue, LivingEntity target) {
+    /** Toca um efeito da linha do tempo do golpe na âncora dele (também o aparo da guarda, fora de golpe). */
+    public void playCue(ServerLevel level, BossKit.FxCue cue, LivingEntity target) {
         net.minecraft.resources.ResourceLocation id = cue.idFor(mob.bossPhaseNumber());
         Vec3 fwd = cueDir(cue, target);
         switch (cue.anchor()) {

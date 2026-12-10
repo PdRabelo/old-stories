@@ -38,6 +38,9 @@ O usuário marca aprovar/refazer com nota e copia o parecer.
   Exemplo: `fichas/fallen_champion.revisao.json`.
 - O build grava `out/<mob>/forja_info.json` (`k`, os ossos de pé e as pernas de `m.human_knees`) para as réguas; sem
   ele vale k=2 e os ossos com foot/paw/tarsus/hoof no nome.
+- **Arquivo único** (2026-12-10): `--arquivo-unico` grava também `out/<mob>/revisao/<mob>_revisao.html` com os GIFs
+  embutidos (abre sozinho, no celular inclusive; o do campeão dá ~34 MB). Para ver fora do PC sem ferramenta de
+  artifact: link temporário (litterbox.catbox.moe, 72 h), só com o OK do usuário.
 - **Joelho invertido** (2026-12-10): nas pernas declaradas com `m.human_knees([coxa, canela, pé], ...)` o cartão
   avisa em vermelho quando o joelho dobra para trás da ponta do pé (perna de cachorro), com quadros e dobra máxima;
   o `qa.txt` ganha a linha `knees <anim>` e `python -m forge.joelho <mob> [anim ...]` mede à mão.

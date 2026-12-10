@@ -327,6 +327,18 @@ def main(argv):
     html = TEMPLATE.replace("__TITLE__", _esc(title)).replace(
         "__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     (dest / "index.html").write_text(html, encoding="utf-8")
+    if "--arquivo-unico" in argv:
+        # um HTML só, com os GIFs embutidos (data URI): abre em qualquer lugar (celular), sem a pasta gif/
+        import base64
+        for sec in sections:
+            for card in sec["cards"]:
+                raw = (dest / card["src"]).read_bytes()
+                card["src"] = "data:image/gif;base64," + base64.b64encode(raw).decode("ascii")
+        one = TEMPLATE.replace("__TITLE__", _esc(title)).replace(
+            "__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+        p1 = dest / f"{mob_id}_revisao.html"
+        p1.write_text(one, encoding="utf-8")
+        print(f"arquivo único: {p1} ({p1.stat().st_size / 1e6:.1f} MB)")
     files = [{"as": "index.html", "path": str(dest / "index.html")}]
     files += [{"as": card["src"], "path": str(dest / card["src"])} for sec in sections for card in sec["cards"]]
     (dest / "arquivos.json").write_text(json.dumps(files, indent=1), encoding="utf-8")

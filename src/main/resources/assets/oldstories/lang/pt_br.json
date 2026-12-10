@@ -678,5 +678,11 @@
   "message.oldstories.boss_music_muted": "O chefe tem trilha sonora, mas o volume de Música está em 0 (Opções > Música e sons).",
   "item.oldstories.steel_ingot": "Lingote de aço",
   "item.oldstories.steel_short_sword": "Espada curta de aço",
-  "item.oldstories.iron_ingot": "Lingote de ferro"
+  "item.oldstories.iron_ingot": "Lingote de ferro",
+  "subtitles.oldstories.fx.champion_swing": "Lâmina corta o ar",
+  "subtitles.oldstories.fx.champion_thrust": "Estocada",
+  "subtitles.oldstories.fx.shade_swing": "Sombra corta o ar",
+  "subtitles.oldstories.fx.champion_hit": "Lâmina acerta",
+  "subtitles.oldstories.fx.champion_parry": "Aço apara",
+  "subtitles.oldstories.fx.champion_macula": "Mácula chia"
 }

@@ -55,37 +55,8 @@
             "reach": 3.0,
             "arc": 150,
             "knockback": 0.6,
-            "sound": {
-              "sound": "minecraft:entity.warden.attack_impact",
-              "volume": 1.2,
-              "pitch": 1.2,
-              "pitch_jitter": 0.05
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.5882352941176471,
-                    0.35294117647058826,
-                    0.5882352941176471
-                  ],
-                  "scale": 1.6
-                },
-                "count": 20,
-                "offset": [
-                  0,
-                  1.5,
-                  -1.5
-                ],
-                "spread": [
-                  1.2,
-                  0.8,
-                  1.2
-                ]
-              }
-            ],
-            "aoe": true
+            "aoe": true,
+            "hit_fx": "shade_hit"
           }
         ]
       },
@@ -112,37 +83,7 @@
             "reach": 2.0,
             "arc": 90,
             "knockback": 0.2,
-            "sound": {
-              "sound": "minecraft:entity.vex.charge",
-              "volume": 1.2,
-              "pitch": 0.5,
-              "pitch_jitter": 0.05
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.7843137254901961,
-                    0.35294117647058826,
-                    0.6666666666666666
-                  ],
-                  "scale": 1.2
-                },
-                "count": 16,
-                "anchor": "target",
-                "offset": [
-                  0,
-                  1.6,
-                  0
-                ],
-                "spread": [
-                  0.3,
-                  0.3,
-                  0.3
-                ]
-              }
-            ]
+            "hit_fx": "shade_hit"
           }
         ]
       },
@@ -168,7 +109,8 @@
             "reach": 0.6,
             "arc": 360,
             "knockback": 0.3,
-            "once": true
+            "once": true,
+            "hit_fx": "shade_hit"
           }
         ]
       },
@@ -201,30 +143,7 @@
               "pitch": 0.7,
               "pitch_jitter": 0.05
             },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.47058823529411764,
-                    0.27450980392156865,
-                    0.5098039215686274
-                  ],
-                  "scale": 1.4
-                },
-                "count": 10,
-                "offset": [
-                  0,
-                  1.4,
-                  -1.0
-                ],
-                "spread": [
-                  1.0,
-                  0.5,
-                  1.0
-                ]
-              }
-            ]
+            "hit_fx": "shade_hit"
           }
         ]
       },
@@ -306,33 +225,10 @@
               "pitch": 1.3,
               "pitch_jitter": 0.05
             },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.47058823529411764,
-                    0.27450980392156865,
-                    0.5098039215686274
-                  ],
-                  "scale": 1.4
-                },
-                "count": 16,
-                "offset": [
-                  0,
-                  0.6,
-                  -1.0
-                ],
-                "spread": [
-                  1.0,
-                  0.5,
-                  1.0
-                ]
-              }
-            ],
             "window": 4,
             "sweep": 1,
-            "aoe": true
+            "aoe": true,
+            "hit_fx": "shade_hit"
           }
         ]
       }
@@ -474,7 +370,20 @@
             "strength": 1.2,
             "up": 0.35,
             "stop": 2.0
-          }
+          },
+          "fx": [
+            {
+              "tick": 11,
+              "id": "shade_claws",
+              "anchor": "bone",
+              "bone": "shade_claw_l2_1",
+              "offset": [
+                0,
+                15,
+                0
+              ]
+            }
+          ]
         },
         "shade_scream": {
           "pull": {
@@ -482,6 +391,36 @@
             "strength": -1.1,
             "up": 0.3
           }
+        },
+        "shade_cleave": {
+          "fx": [
+            {
+              "tick": 19,
+              "id": "shade_blade",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            }
+          ]
+        },
+        "rag_sweep": {
+          "fx": [
+            {
+              "tick": 14,
+              "id": "shade_blade",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            }
+          ]
         }
       },
       "partner": {

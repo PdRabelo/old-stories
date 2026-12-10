@@ -1,0 +1,33 @@
+{
+  "name": "Campeão: acerto (fase 3)",
+  "radius": 0.6,
+  "length": 4,
+  "layers": [
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 0, "burst": 14, "essential": true,
+     "sprite": "oldstories:steel_spark", "frames": "random", "blend": "additive",
+     "shape": {"kind": "cone", "angle": 55, "length": 0.1}, "life": [4, 7], "dir": "away",
+     "speed": [0.16, 0.32], "spread": 0.05, "drag": 0.86, "gravity": 0.04, "collide": true,
+     "size": [[0, 0.08], [1, 0.03]], "size_var": 0.3,
+     "color": [[0, "#fff1d6"], [0.5, "#ffb35a"], [1, "#b0502a"]], "alpha": [[0, 1], [0.7, 0.9], [1, 0]]},
+    {"type": "particle", "name": "lampejo", "from": 0, "to": 0, "burst": 1, "essential": true,
+     "sprite": "oldstories:steel_spark", "blend": "additive", "shape": {"kind": "sphere", "radius": 0.0},
+     "life": [2, 2], "size": [[0, 0.5], [1, 0.25]], "color": "#fff1d6", "alpha": [[0, 0.9], [1, 0]]},
+    {"type": "light", "name": "luz", "from": 0, "to": 1, "size": [[0, 1.6], [1, 0.8]], "color": "#d08cff",
+     "alpha": [[0, 0.5], [1, 0]]},
+    {"type": "particle", "name": "gotas", "from": 0, "to": 0, "burst": 10,
+     "sprite": "oldstories:macula_drop", "frames": "random",
+     "shape": {"kind": "cone", "angle": 70, "length": 0.1}, "life": [8, 13], "dir": "away",
+     "speed": [0.08, 0.18], "gravity": 0.05, "collide": true, "drag": 0.94,
+     "size": [[0, 0.05], [1, 0.04]], "size_var": 0.3, "color": "#1a0f22",
+     "alpha": [[0, 0.95], [0.8, 0.9], [1, 0]]},
+    {"type": "particle", "name": "fumaca", "from": 0, "to": 0, "burst": 7,
+     "sprite": "oldstories:macula_wisp", "frames": "random", "shape": {"kind": "sphere", "radius": 0.15},
+     "life": [8, 12], "dir": "away", "speed": [0.02, 0.05], "drag": 0.85, "gravity": -0.006,
+     "size": [[0, 0.15], [1, 0.35]], "size_var": 0.3, "color": [[0, "#9a4fd6"], [1, "#4a1d63"]],
+     "alpha": {"points": [[0, 0.5], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_acerto", "from": 0, "to": 0, "sound": "oldstories:fx.champion_hit",
+     "volume": 0.6, "pitch_var": 0.08, "source": "hostile"},
+    {"type": "sound", "name": "som_macula", "from": 0, "to": 0, "sound": "oldstories:fx.champion_macula",
+     "volume": 0.5, "pitch_var": 0.08, "source": "hostile"}
+  ]
+}

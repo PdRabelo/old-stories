@@ -191,6 +191,27 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_heartbeat"
   },
+  "fx.champion_hit": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_hit_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_hit_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_hit_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_hit_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_hit"
+  },
   "fx.champion_iai_1": {
     "sounds": [
       {
@@ -245,6 +266,23 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_iai_6"
   },
+  "fx.champion_macula": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_macula_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_macula_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_macula_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_macula"
+  },
   "fx.champion_music_1": {
     "sounds": [
       {
@@ -271,6 +309,61 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_music_3"
+  },
+  "fx.champion_parry": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_parry_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_parry_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_parry_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_parry"
+  },
+  "fx.champion_swing": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_swing_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_swing_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_swing_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_swing_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_swing"
+  },
+  "fx.champion_thrust": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_thrust_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_thrust_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_thrust_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_thrust"
   },
   "fx.champion_whisper": {
     "sounds": [
@@ -369,6 +462,23 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.mud_step"
+  },
+  "fx.shade_swing": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/shade_swing_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_swing_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_swing_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.shade_swing"
   },
   "fx.stone_lance_hit": {
     "sounds": [

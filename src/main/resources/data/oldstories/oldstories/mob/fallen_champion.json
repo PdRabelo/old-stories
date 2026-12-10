@@ -54,28 +54,10 @@
             "reach": 1.6,
             "arc": 110,
             "knockback": 0.15,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.15,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
             "sweep": 1,
-            "lock_ticks": 4
+            "lock_ticks": 4,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 18,
@@ -83,27 +65,9 @@
             "reach": 1.6,
             "arc": 110,
             "knockback": 0.15,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.0,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
-            "sweep": -1
+            "sweep": -1,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 29,
@@ -111,32 +75,8 @@
             "reach": 3.2,
             "arc": 40,
             "knockback": 0.5,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.strong",
-              "volume": 1.0,
-              "pitch": 0.9,
-              "pitch_jitter": 0.06
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:crit"
-                },
-                "count": 10,
-                "offset": [
-                  0,
-                  1.1,
-                  -0.9
-                ],
-                "spread": [
-                  0.5,
-                  0.4,
-                  0.5
-                ],
-                "speed": 0.3
-              }
-            ],
-            "window": 2
+            "window": 2,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -155,28 +95,10 @@
             "reach": 1.6,
             "arc": 110,
             "knockback": 0.15,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.15,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
             "sweep": 1,
-            "lock_ticks": 4
+            "lock_ticks": 4,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 18,
@@ -184,27 +106,9 @@
             "reach": 1.6,
             "arc": 110,
             "knockback": 0.15,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.0,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
-            "sweep": -1
+            "sweep": -1,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 29,
@@ -212,28 +116,10 @@
             "reach": 2.4,
             "arc": 360,
             "knockback": 0.6,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 0.8,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
             "sweep": 0,
-            "aoe": true
+            "aoe": true,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -252,28 +138,10 @@
             "reach": 1.6,
             "arc": 110,
             "knockback": 0.15,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.15,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
             "sweep": 1,
-            "lock_ticks": 4
+            "lock_ticks": 4,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 18,
@@ -281,27 +149,9 @@
             "reach": 1.6,
             "arc": 110,
             "knockback": 0.15,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.0,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
-            "sweep": -1
+            "sweep": -1,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 29,
@@ -309,32 +159,8 @@
             "reach": 3.2,
             "arc": 40,
             "knockback": 0.5,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.strong",
-              "volume": 1.0,
-              "pitch": 0.9,
-              "pitch_jitter": 0.06
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:crit"
-                },
-                "count": 10,
-                "offset": [
-                  0,
-                  1.1,
-                  -0.9
-                ],
-                "spread": [
-                  0.5,
-                  0.4,
-                  0.5
-                ],
-                "speed": 0.3
-              }
-            ],
-            "window": 2
+            "window": 2,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 23,
@@ -342,38 +168,9 @@
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
-            "sound": {
-              "sound": "minecraft:entity.warden.attack_impact",
-              "volume": 1.2,
-              "pitch": 1.3,
-              "pitch_jitter": 0.05
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.5882352941176471,
-                    0.43137254901960786,
-                    0.5882352941176471
-                  ],
-                  "scale": 1.6
-                },
-                "count": 18,
-                "offset": [
-                  0,
-                  2.2,
-                  -1.8
-                ],
-                "spread": [
-                  1.4,
-                  0.8,
-                  1.4
-                ]
-              }
-            ],
             "aoe": true,
-            "window": 2
+            "window": 2,
+            "hit_fx": "shade_hit"
           },
           {
             "tick": 31,
@@ -381,38 +178,9 @@
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
-            "sound": {
-              "sound": "minecraft:entity.warden.attack_impact",
-              "volume": 1.2,
-              "pitch": 1.3,
-              "pitch_jitter": 0.05
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.5882352941176471,
-                    0.43137254901960786,
-                    0.5882352941176471
-                  ],
-                  "scale": 1.6
-                },
-                "count": 18,
-                "offset": [
-                  0,
-                  2.2,
-                  -1.8
-                ],
-                "spread": [
-                  1.4,
-                  0.8,
-                  1.4
-                ]
-              }
-            ],
             "aoe": true,
-            "window": 2
+            "window": 2,
+            "hit_fx": "shade_hit"
           },
           {
             "tick": 41,
@@ -420,38 +188,9 @@
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
-            "sound": {
-              "sound": "minecraft:entity.warden.attack_impact",
-              "volume": 1.2,
-              "pitch": 1.3,
-              "pitch_jitter": 0.05
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.5882352941176471,
-                    0.43137254901960786,
-                    0.5882352941176471
-                  ],
-                  "scale": 1.6
-                },
-                "count": 18,
-                "offset": [
-                  0,
-                  2.2,
-                  -1.8
-                ],
-                "spread": [
-                  1.4,
-                  0.8,
-                  1.4
-                ]
-              }
-            ],
             "aoe": true,
-            "window": 2
+            "window": 2,
+            "hit_fx": "shade_hit"
           }
         ]
       },
@@ -470,28 +209,10 @@
             "reach": 1.6,
             "arc": 110,
             "knockback": 0.15,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.15,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
             "sweep": 1,
-            "lock_ticks": 4
+            "lock_ticks": 4,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 18,
@@ -499,27 +220,9 @@
             "reach": 1.6,
             "arc": 110,
             "knockback": 0.15,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.0,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
-            "sweep": -1
+            "sweep": -1,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 29,
@@ -527,28 +230,10 @@
             "reach": 2.4,
             "arc": 360,
             "knockback": 0.6,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 0.8,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
             "sweep": 0,
-            "aoe": true
+            "aoe": true,
+            "hit_fx": "champion_hit_{phase}"
           },
           {
             "tick": 23,
@@ -556,38 +241,9 @@
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
-            "sound": {
-              "sound": "minecraft:entity.warden.attack_impact",
-              "volume": 1.2,
-              "pitch": 1.3,
-              "pitch_jitter": 0.05
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.5882352941176471,
-                    0.43137254901960786,
-                    0.5882352941176471
-                  ],
-                  "scale": 1.6
-                },
-                "count": 18,
-                "offset": [
-                  0,
-                  2.2,
-                  -1.8
-                ],
-                "spread": [
-                  1.4,
-                  0.8,
-                  1.4
-                ]
-              }
-            ],
             "aoe": true,
-            "window": 2
+            "window": 2,
+            "hit_fx": "shade_hit"
           },
           {
             "tick": 31,
@@ -595,38 +251,9 @@
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
-            "sound": {
-              "sound": "minecraft:entity.warden.attack_impact",
-              "volume": 1.2,
-              "pitch": 1.3,
-              "pitch_jitter": 0.05
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.5882352941176471,
-                    0.43137254901960786,
-                    0.5882352941176471
-                  ],
-                  "scale": 1.6
-                },
-                "count": 18,
-                "offset": [
-                  0,
-                  2.2,
-                  -1.8
-                ],
-                "spread": [
-                  1.4,
-                  0.8,
-                  1.4
-                ]
-              }
-            ],
             "aoe": true,
-            "window": 2
+            "window": 2,
+            "hit_fx": "shade_hit"
           },
           {
             "tick": 42,
@@ -634,38 +261,9 @@
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
-            "sound": {
-              "sound": "minecraft:entity.warden.attack_impact",
-              "volume": 1.2,
-              "pitch": 1.3,
-              "pitch_jitter": 0.05
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.5882352941176471,
-                    0.43137254901960786,
-                    0.5882352941176471
-                  ],
-                  "scale": 1.6
-                },
-                "count": 18,
-                "offset": [
-                  0,
-                  2.2,
-                  -1.8
-                ],
-                "spread": [
-                  1.4,
-                  0.8,
-                  1.4
-                ]
-              }
-            ],
             "aoe": true,
-            "window": 2
+            "window": 2,
+            "hit_fx": "shade_hit"
           }
         ]
       },
@@ -684,7 +282,8 @@
             "reach": 0.6,
             "arc": 360,
             "knockback": 0.4,
-            "once": true
+            "once": true,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -710,13 +309,8 @@
             "reach": 1.4,
             "arc": 360,
             "knockback": 0.5,
-            "sound": {
-              "sound": "minecraft:entity.generic.small_fall",
-              "volume": 1.4,
-              "pitch": 0.6,
-              "pitch_jitter": 0.05
-            },
-            "aoe": true
+            "aoe": true,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -742,13 +336,8 @@
             "reach": 1.4,
             "arc": 360,
             "knockback": 0.5,
-            "sound": {
-              "sound": "minecraft:entity.generic.small_fall",
-              "volume": 1.4,
-              "pitch": 0.6,
-              "pitch_jitter": 0.05
-            },
-            "aoe": true
+            "aoe": true,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -767,33 +356,9 @@
             "reach": 1.6,
             "arc": 90,
             "knockback": 0.4,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.strong",
-              "volume": 1.0,
-              "pitch": 1.1,
-              "pitch_jitter": 0.06
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:crit"
-                },
-                "count": 10,
-                "offset": [
-                  0,
-                  1.1,
-                  -0.9
-                ],
-                "spread": [
-                  0.5,
-                  0.4,
-                  0.5
-                ],
-                "speed": 0.3
-              }
-            ],
             "window": 2,
-            "sweep": 1
+            "sweep": 1,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -812,29 +377,11 @@
             "reach": 1.8,
             "arc": 100,
             "knockback": 0.2,
-            "sound": {
-              "sound": "minecraft:entity.player.attack.sweep",
-              "volume": 1.2,
-              "pitch": 1.3,
-              "pitch_jitter": 0.08
-            },
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:sweep_attack"
-                },
-                "count": 1,
-                "offset": [
-                  0,
-                  1.1,
-                  -1.3
-                ]
-              }
-            ],
             "window": 3,
             "sweep": 1,
             "lift": 0.5,
-            "reach_up": 2.6
+            "reach_up": 2.6,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -854,14 +401,9 @@
             "reach": 3.0,
             "arc": 360,
             "knockback": 1.0,
-            "sound": {
-              "sound": "minecraft:entity.generic.explode",
-              "volume": 1.2,
-              "pitch": 0.7,
-              "pitch_jitter": 0.05
-            },
             "aoe": true,
-            "lift": 0.35
+            "lift": 0.35,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -881,7 +423,8 @@
             "reach": 0.6,
             "arc": 360,
             "knockback": 0.4,
-            "once": true
+            "once": true,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -901,7 +444,8 @@
             "reach": 0.6,
             "arc": 360,
             "knockback": 0.4,
-            "once": true
+            "once": true,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -927,13 +471,8 @@
             "reach": 1.6,
             "arc": 120,
             "knockback": 0.6,
-            "sound": {
-              "sound": "minecraft:block.deepslate.break",
-              "volume": 2.0,
-              "pitch": 0.6,
-              "pitch_jitter": 0.05
-            },
-            "aoe": true
+            "aoe": true,
+            "hit_fx": "champion_hit_{phase}"
           }
         ]
       },
@@ -1057,42 +596,16 @@
           "pitch": 0.7,
           "pitch_jitter": 0.05
         },
-        "parry_particles": [
-          {
-            "particle": {
-              "type": "minecraft:crit"
-            },
-            "count": 14,
-            "offset": [
-              0,
-              1.4,
-              -0.8
-            ],
-            "spread": [
-              0.3,
-              0.3,
-              0.3
-            ],
-            "speed": 0.4
-          },
-          {
-            "particle": {
-              "type": "minecraft:electric_spark"
-            },
-            "count": 6,
-            "offset": [
-              0,
-              1.4,
-              -0.8
-            ],
-            "spread": [
-              0.2,
-              0.2,
-              0.2
-            ],
-            "speed": 0.2
-          }
-        ]
+        "parry_fx": {
+          "id": "champion_parry",
+          "anchor": "bone",
+          "bone": "sword",
+          "offset": [
+            0,
+            -26,
+            0
+          ]
+        }
       },
       "duel": {
         "min_distance": 3.0,
@@ -1351,7 +864,75 @@
               ],
               "scale": 1.0
             }
-          }
+          },
+          "fx": [
+            {
+              "tick": 7,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 15,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 26,
+              "id": "champion_thrust_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 20,
+              "id": "shade_blade",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            },
+            {
+              "tick": 28,
+              "id": "shade_blade",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            },
+            {
+              "tick": 38,
+              "id": "shade_blade",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            }
+          ]
         },
         "combo_sweep_echo": {
           "scars": [
@@ -1420,7 +1001,75 @@
               ],
               "scale": 1.0
             }
-          }
+          },
+          "fx": [
+            {
+              "tick": 7,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 15,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 26,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 20,
+              "id": "shade_blade",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            },
+            {
+              "tick": 28,
+              "id": "shade_blade",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            },
+            {
+              "tick": 39,
+              "id": "shade_blade",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            }
+          ]
         },
         "delayed_cut": {
           "dash": {
@@ -2059,6 +1708,110 @@
               "volume": 1.8,
               "pitch": 1.0,
               "pitch_jitter": 0.0
+            }
+          ]
+        },
+        "combo_thrust": {
+          "fx": [
+            {
+              "tick": 7,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 15,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 26,
+              "id": "champion_thrust_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            }
+          ]
+        },
+        "combo_sweep": {
+          "fx": [
+            {
+              "tick": 7,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 15,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            },
+            {
+              "tick": 26,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            }
+          ]
+        },
+        "riposte": {
+          "fx": [
+            {
+              "tick": 3,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
+            }
+          ]
+        },
+        "rising_cut": {
+          "fx": [
+            {
+              "tick": 8,
+              "id": "champion_blade_{phase}",
+              "anchor": "bone",
+              "bone": "sword",
+              "offset": [
+                0,
+                -42,
+                0
+              ]
             }
           ]
         }

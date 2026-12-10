@@ -691,3 +691,22 @@ reagindo à velocidade do corpo (`drag`) e no cotovelo e nas garras (`whip`). Pr
 `python -m forge revisao champion_shade --anim dive_cut,claw_pull,shade_scream,rag_sweep,shade_reel`. Aprovados,
 instala com `python -m forge build champion_shade --install` e a R4 fecha.
 **Aprovados e instalados em 2026-12-10: a R4 está fechada** (falta só o teste no jogo, pelo roteiro da R4).
+
+### R5, efeito 1: os golpes (2026-12-10; Java compileJava limpo; instalado, sem teste no jogo ainda)
+Ficha `art/forge/fichas/skill_champion_strikes.md` (proposta B, "a lâmina que sangra Mácula"), módulo
+`art/forge/fx/skills/champion_strikes.py`. Java novo: camada `blade` (`FxBladeLayer`: o leque entre punho e ponta do
+osso, amostrado a cada quadro), `hits[].hit_fx` (o acerto só quando o dano entra, no peito, virado do mob para o
+alvo) e `guard.parry_fx` (um cue como os da linha do tempo). A forja dos dois mobs escreve os cues
+(`champion_strikes.apply_champion`/`apply_shade` no fim do `mob_json`). Prévia na animação de verdade:
+`python -m forge.fx.v2.onmob <mob> <golpe> --phase N` (rastros e sons; partículas nos cartões).
+
+**Roteiro de teste do efeito 1** (no salão; F3+T depois de compilar; `/osfx list` mostra os `champion_*` e `shade_*`):
+1. `/osfx play oldstories:champion_blade_1 1 loop 4`: a varrida de demonstração em câmera lenta (sem osso).
+2. Fase 1: cada golpe do combo deixa o leque claro do lado certo; estocada = risco reto com lampejo na ponta; com a
+   vida caindo, faíscas no seu peito; de escudo, sem faísca. Resposta da guarda e corte ascendente também.
+3. Bata nele na guarda: lampejo branco na lâmina e faíscas (sem as partículas vanilla de antes).
+4. Fase 2: borda violeta e fiapos; no combo com Eco, o rastro escuro da sombra presa nas costas dele.
+5. Fase 3: leque escuro, cinza e brasas violeta que ficam no ar; a sombra solta com rastro desfiado, os três riscos
+   da garra e o acerto de fumaça violeta.
+6. De perto, encostado: o leque não pode tapar a tela; `/osfx qualidade baixa`: leque e faísca continuam; com
+   shaders, se tiver.

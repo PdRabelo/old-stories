@@ -678,5 +678,11 @@
   "message.oldstories.boss_music_muted": "The boss has a soundtrack, but your Music volume is at 0 (Options > Music & Sounds).",
   "item.oldstories.steel_ingot": "Steel Ingot",
   "item.oldstories.steel_short_sword": "Steel Short Sword",
-  "item.oldstories.iron_ingot": "Iron Ingot"
+  "item.oldstories.iron_ingot": "Iron Ingot",
+  "subtitles.oldstories.fx.champion_swing": "Blade cuts the air",
+  "subtitles.oldstories.fx.champion_thrust": "Blade thrusts",
+  "subtitles.oldstories.fx.shade_swing": "Shade slashes",
+  "subtitles.oldstories.fx.champion_hit": "Blade strikes",
+  "subtitles.oldstories.fx.champion_parry": "Steel parries",
+  "subtitles.oldstories.fx.champion_macula": "Taint hisses"
 }

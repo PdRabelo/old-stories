@@ -15,7 +15,7 @@ import math
 
 import numpy as np
 
-from forge.core import Model, TAU
+from forge.core import Model, TAU, follow_through
 from forge.mobs import fallen_champion as fc
 from forge.mobs import fallen_macula as MAC
 from forge.mobs import fallen_shade as FS
@@ -190,77 +190,199 @@ def emerge(m):
 # ---- R4: o repertório de parceira
 
 
+# Refeitas em 2026-12-10 (a primeira versão foi reprovada como "travada"): pose a pose, com o corpo inteiro chegando
+# junto em cada chave, parando congelado nos picos e os farrapos só no seno de sempre. Agora, nas cinco:
+#   - ação sobreposta: a raiz puxa, o tronco e a cabeça vêm logo, os braços depois; antebraço, mão, garras e lâmina
+#     ficam no tempo da chave (chegam por último, como chicote) (`LEAD`, `whip`);
+#   - nenhuma pausa parada: a segunda chave de uma "pausa" é a mesma pose um pouco mais fundo (`deeper`), então o
+#     corpo segue indo para lá enquanto treme;
+#   - antecipação pequena ao contrário antes de cada armação, e sobra depois do golpe (passa do ponto e volta);
+#   - arrasto: farrapos, capa, tentáculos e penacho levam uma mola que reage à velocidade do corpo (`drag`): ficam
+#     para trás no bote e chicoteiam depois que ele para. O seno da sombra viva continua por baixo.
+
+LEAD = {"shade_root": 0.08, "shade_body": 0.06, "shade_neck": 0.07, "shade_arm_r": 0.03, "shade_arm_l": 0.03}
+
+
+def deeper(P, k=1.08, drift=None):
+    """A mesma pose um pouco mais fundo (a pausa que continua indo); drift: {osso: {canal: soma}}."""
+    out = {b: {c: v * k for c, v in ch.items()} for b, ch in P.items()}
+    for b, ch in (drift or {}).items():
+        for c, v in ch.items():
+            out.setdefault(b, {})[c] = out.get(b, {}).get(c, V(0, 0, 0)) + v
+    return out
+
+
+def mixed(A, B, u):
+    """Entre duas poses (osso que falta numa = zero)."""
+    out = {}
+    for b in set(A) | set(B):
+        for c in set(A.get(b, {})) | set(B.get(b, {})):
+            va = A.get(b, {}).get(c, V(0, 0, 0))
+            vb = B.get(b, {}).get(c, V(0, 0, 0))
+            out.setdefault(b, {})[c] = va + (vb - va) * u
+    return out
+
+
+def _vel(a, bone, ch, t, dt=1.0 / 60):
+    tr = a.track(bone, ch)
+    t0, t1 = max(0.0, t - dt), min(a.length, t + dt)
+    return (np.asarray(tr.value(t1), float) - np.asarray(tr.value(t0), float)) / max(1e-6, t1 - t0)
+
+
+def _cached(fn):
+    """O sinal da mola é lido milhares de vezes por simulação: guarda por instante (1/240 s)."""
+    memo = {}
+
+    def f(t):
+        k = round(t * 240)
+        if k not in memo:
+            memo[k] = np.asarray(fn(k / 240.0), float)
+        return memo[k]
+    return f
+
+
+def _soft(x, cap):
+    return cap * math.tanh(x / cap)
+
+
+STRIPS = ([[f"shade_cloak_c{i}" for i in range(1, 6)], [f"shade_cloak_l{i}" for i in range(1, 5)],
+           [f"shade_cloak_r{i}" for i in range(1, 5)]]
+          + [[f"shade_tatter_{j}_{i}" for i in range(1, 4)] for j in range(1, 4)]
+          + [[f"shade_tendril_{j}_{i}" for i in range(1, 6)] for j in range(1, 5)]
+          + [[f"shade_rag_{j}"] for j in range(1, 10)])
+
+
+def drag(a, gain=1.0):
+    """Os pedaços soltos atrasam o corpo: uma mola em cada tira, puxada pela velocidade da raiz e do tronco. Andar
+    para a frente (z menor) e tombar para a frente (x menor) jogam as pontas para trás (+x, a convenção da capa do
+    campeão); girar torce as tiras ao contrário. Quando o corpo para, a mola passa do ponto e volta (o chicote)."""
+    def drv(t):
+        vp = _vel(a, "shade_root", "position", t)
+        vr = _vel(a, "shade_root", "rotation", t) + _vel(a, "shade_body", "rotation", t)
+        return V(_soft(-vp[2] * 0.45 - vr[0] * 0.06, 40), _soft(-vr[1] * 0.05, 30), _soft(-vr[2] * 0.05, 25))
+    drv = _cached(drv)
+    for chain in STRIPS:
+        follow_through(a, chain, drv, stiffness=48, damping=7, gain=gain, lag=0.05, axis=(1, 1, 1))
+    plume = lambda t: V(_soft(-(_vel(a, "shade_neck", "rotation", t)[0] + _vel(a, "shade_root", "rotation", t)[0])
+                              * 0.05 - _vel(a, "shade_root", "position", t)[2] * 0.3, 35), 0, 0)
+    plume = _cached(plume)
+    follow_through(a, [f"shade_plume_{i}" for i in range(1, 5)], plume, stiffness=55, damping=7, gain=gain, lag=0.04)
+
+
+def whip(a, side, gain=1.0):
+    """O antebraço, a mão e as garras de um lado atrasam o braço (o cotovelo dobra no bote e estala depois)."""
+    up = f"shade_arm_{side}"
+    drv = lambda t: V(_soft(-_vel(a, up, "rotation", t)[0] * 0.035, 30), 0, _soft(-_vel(a, up, "rotation", t)[2]
+                                                                                    * 0.03, 25))
+    drv = _cached(drv)
+    follow_through(a, [f"shade_forearm_{side}", f"shade_hand_{side}"], drv, stiffness=70, damping=9, gain=gain,
+                   lag=0.03, axis=(1, 0, 1))
+    for j in range(1, 5):
+        follow_through(a, [f"shade_claw_{side}{j}_{i}" for i in range(1, 4)], drv, stiffness=80, damping=9,
+                       gain=0.5 * gain, lag=0.02, axis=(1, 0, 0))
+
+
+def alive(a, L, gain=1.0, wave=1.0):
+    """O que toda animação de golpe da sombra leva por cima das chaves."""
+    shade_wave(a, L, wave)
+    drag(a, gain)
+    whip(a, "r", gain)
+    whip(a, "l", gain)
+
+
 def dive_cut(m):
-    """O mergulho cortante: sobe e se arqueia para trás com a espada acima do elmo (a linha já está no chão), treme no
-    alto, e se joga de frente, o corpo deitado no ar e a lâmina rente ao chão; o servidor leva o corpo pela linha (o
-    passo) e o corte cai no fim dela; a lâmina passa do ponto e ela volta a se erguer."""
+    """O mergulho cortante: um afundar curto (antecipação), sobe e se arqueia para trás com a espada acima do elmo (a
+    linha já está no chão), continua subindo e tremendo no alto, e se joga de frente, o corpo deitado no ar e a
+    lâmina rente ao chão; o servidor leva o corpo pela linha (o passo) e o corte cai no fim dela; a lâmina passa do
+    ponto, o corpo quica e ela volta a se erguer, os farrapos chicoteando por cima."""
     D = DIVE
     a = m.anim("dive_cut", D["L"])
     rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
             "shade_neck": {"rot": V(0, 0, 0)}, "shade_arm_r": {"rot": V(0, 0, 0)},
             "shade_forearm_r": {"rot": V(0, 0, 0)}, "shade_sword": {"rot": V(0, 0, 0)},
             "shade_arm_l": {"rot": V(0, 0, 0)}, "shade_forearm_l": {"rot": V(0, 0, 0)}}
+    dip = {"shade_root": {"rot": V(-8, 4, 0), "pos": V(0, -2.0, -0.5)}, "shade_body": {"rot": V(-8, 3, 0)},
+           "shade_neck": {"rot": V(10, -6, 0)}, "shade_arm_r": {"rot": V(20, 0, 6)},
+           "shade_forearm_r": {"rot": V(25, 0, 0)}, "shade_sword": {"rot": V(-10, 0, 0)},
+           "shade_arm_l": {"rot": V(15, 0, -12)}, "shade_forearm_l": {"rot": V(20, 0, 0)}}
     rise = {"shade_root": {"rot": V(18, -10, 0), "pos": V(0, 5.0, 3.0)}, "shade_body": {"rot": V(14, -8, 0)},
             "shade_neck": {"rot": V(-16, 10, 0)}, "shade_arm_r": {"rot": V(165, 0, 14)},
             "shade_forearm_r": {"rot": V(20, 0, 0)}, "shade_sword": {"rot": V(40, 0, 0)},
             "shade_arm_l": {"rot": V(-20, 0, -45)}, "shade_forearm_l": {"rot": V(30, 0, 0)}}
+    top = deeper(rise, 1.1, {"shade_root": {"pos": V(0, 1.2, 0.8)}, "shade_neck": {"rot": V(-6, 0, 0)}})
     dive = {"shade_root": {"rot": V(-46, 0, 0), "pos": V(0, 6.0, -6.0)}, "shade_body": {"rot": V(-10, 0, 0)},
             "shade_neck": {"rot": V(34, 0, 0)}, "shade_arm_r": {"rot": V(128, 0, -8)},
             "shade_forearm_r": {"rot": V(-6, 0, 0)}, "shade_sword": {"rot": V(12, 0, 0)},
             "shade_arm_l": {"rot": V(-60, 0, -20)}, "shade_forearm_l": {"rot": V(10, 0, 0)}}
+    stretch = deeper(dive, 1.08, {"shade_root": {"pos": V(0, -1.0, -1.5)}, "shade_arm_r": {"rot": V(-12, 0, -10)}})
     cut = {"shade_root": {"rot": V(-34, 18, 0), "pos": V(0, 4.5, -7.0)}, "shade_body": {"rot": V(-10, 22, 0)},
            "shade_neck": {"rot": V(30, -14, 0)}, "shade_arm_r": {"rot": V(70, 0, -70)},
            "shade_forearm_r": {"rot": V(-10, 0, 0)}, "shade_sword": {"rot": V(10, 0, 0)},
            "shade_arm_l": {"rot": V(-50, 0, -30)}, "shade_forearm_l": {"rot": V(15, 0, 0)}}
-    settle = {b: {c: v * 0.4 for c, v in ch.items()} for b, ch in cut.items()}
-    posekeys(a, {0.0: rest, D["lock"]: (rise, "windup"), D["dash0"] - 0.03: (rise, "out"),
-                 D["dash0"] + 0.05: (dive, "snap"), D["dash1"]: (dive, "linear"), D["cut"] + 0.05: (cut, "snap"),
-                 D["cut"] + 0.35: (settle, "inout"), D["L"]: (rest, "inout")})
+    over = deeper(cut, 1.15, {"shade_root": {"pos": V(0, -1.2, -0.8)}})
+    rebound = mixed(cut, rest, 0.55)
+    rebound["shade_root"]["pos"] = rebound["shade_root"]["pos"] + V(0, 1.5, 0)
+    settle = mixed(cut, rest, 0.8)
+    posekeys(a, {0.0: rest, 0.12: (dip, "inout"), D["lock"]: (rise, "windup"), D["dash0"] - 0.03: (top, "out"),
+                 D["dash0"] + 0.05: (dive, "snap"), D["dash1"]: (stretch, "linear"), D["cut"] + 0.05: (cut, "snap"),
+                 D["cut"] + 0.13: (over, "out"), D["cut"] + 0.38: (rebound, "inout"),
+                 D["cut"] + 0.58: (settle, "inout"), D["L"]: (rest, "inout")}, lead=LEAD)
     a.add(CLAWS["l"], "rot", lambda t, i: V(-35 * pulse(t, 0.1, D["lock"], D["dash0"], D["dash0"] + 0.1), 0, 0))
     shiver(a, 2.5, lambda t: pulse(t, D["lock"] - 0.1, D["lock"], D["dash0"] - 0.08, D["dash0"]))
-    shade_wave(a, D["L"], 1.6)
+    alive(a, D["L"], 1.3, 1.2)
     fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("fill_rev", D["line"], D["dash0"], None),
                                                      ("blink", D["dash0"], D["cut"] + 0.1, None)])
 
 
 def claw_pull(m):
-    """A garra que puxa: o braço esquerdo vai para trás e a garra se abre, o corpo torce, a cabeça aponta; arremessa a
-    garra estendida com um bote da raiz, fecha no impacto (agarrou) e dá um tranco para trás puxando com o corpo
-    inteiro (o jogador vem junto, para ELE); a garra solta com um sacudir."""
+    """A garra que puxa: um tranco curto para a frente (antecipação), o braço esquerdo vai para trás e a garra se
+    abre, o corpo torce e continua torcendo, a cabeça aponta; arremessa a garra com um bote da raiz (o braço vem
+    depois do corpo, a mão por último), fecha no impacto (agarrou) e dá um tranco para trás puxando com o corpo
+    inteiro (o jogador vem junto, para ELE); a garra solta com um sacudir e o corpo assenta."""
     L, h = CLAW["L"], CLAW["hit"]
     a = m.anim("claw_pull", L)
     rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
             "shade_neck": {"rot": V(0, 0, 0)}, "shade_arm_l": {"rot": V(0, 0, 0)},
             "shade_forearm_l": {"rot": V(0, 0, 0)}, "shade_hand_l": {"rot": V(0, 0, 0)},
             "shade_arm_r": {"rot": V(0, 0, 0)}}
+    twitch = {"shade_root": {"rot": V(-5, -6, 0), "pos": V(0, -0.5, -1.0)}, "shade_body": {"rot": V(-4, -6, 0)},
+              "shade_neck": {"rot": V(-8, 8, 0)}, "shade_arm_l": {"rot": V(18, 0, -8)},
+              "shade_forearm_l": {"rot": V(-10, 0, 0)}, "shade_hand_l": {"rot": V(0, 0, 0)},
+              "shade_arm_r": {"rot": V(-8, 0, 6)}}
     draw = {"shade_root": {"rot": V(8, 24, 0), "pos": V(0, 1.0, 2.5)}, "shade_body": {"rot": V(6, 20, 0)},
             "shade_neck": {"rot": V(-10, -26, 0)}, "shade_arm_l": {"rot": V(-50, 0, -40)},
             "shade_forearm_l": {"rot": V(60, 0, 0)}, "shade_hand_l": {"rot": V(20, 0, 0)},
             "shade_arm_r": {"rot": V(20, 0, 25)}}
+    cocked = deeper(draw, 1.1, {"shade_root": {"pos": V(0, 0.6, 0.6)}})
     throw = {"shade_root": {"rot": V(-12, -12, 0), "pos": V(0, -0.5, -6.0)}, "shade_body": {"rot": V(-10, -14, 0)},
              "shade_neck": {"rot": V(-14, 12, 0)}, "shade_arm_l": {"rot": V(92, 0, -4)},
              "shade_forearm_l": {"rot": V(-4, 0, 0)}, "shade_hand_l": {"rot": V(-10, 0, 0)},
              "shade_arm_r": {"rot": V(-25, 0, 20)}}
+    reach = deeper(throw, 1.1, {"shade_root": {"pos": V(0, -0.3, -1.0)}})
     yank = {"shade_root": {"rot": V(18, 16, 0), "pos": V(0, 1.5, 4.0)}, "shade_body": {"rot": V(16, 18, 0)},
             "shade_neck": {"rot": V(10, -10, 0)}, "shade_arm_l": {"rot": V(20, 0, -20)},
             "shade_forearm_l": {"rot": V(70, 0, 0)}, "shade_hand_l": {"rot": V(30, 0, 0)},
             "shade_arm_r": {"rot": V(30, 0, 30)}}
-    posekeys(a, {0.0: rest, h - 0.2: (draw, "windup"), h - 0.06: (draw, "out"), h: (throw, "easeInCubic"),
-                 h + 0.06: (throw, "snap"), h + 0.32: (yank, "snap"), h + 0.5: (yank, "out"), L: (rest, "inout")})
+    heave = deeper(yank, 1.12, {"shade_root": {"pos": V(0, 0.5, 0.8)}})
+    settle = mixed(yank, rest, 0.6)
+    posekeys(a, {0.0: rest, 0.14: (twitch, "inout"), h - 0.2: (draw, "windup"), h - 0.05: (cocked, "out"),
+                 h: (throw, "easeInCubic"), h + 0.07: (reach, "snap"), h + 0.3: (yank, "snap"),
+                 h + 0.45: (heave, "out"), h + 0.62: (settle, "inout"), L: (rest, "inout")}, lead=LEAD)
     # garra: abre na armação, fecha num estalo no impacto e segura até soltar
     a.add(CLAWS["l"], "rot", lambda t, i: V(-40 * pulse(t, h - 0.35, h - 0.1, h - 0.02, h)
                                             + 45 * pulse(t, h, h + 0.04, h + 0.5, h + 0.7), 0, 0))
     a.add("shade_hand_l", "rot", lambda t: V(0, 0, 12 * math.sin(TAU * 9 * (t - h - 0.5)))
           * pulse(t, h + 0.5, h + 0.55, h + 0.65, h + 0.75))
     shiver(a, 2.0, lambda t: pulse(t, h + 0.06, h + 0.1, h + 0.3, h + 0.36))
-    shade_wave(a, L, 1.2)
+    alive(a, L, 1.2, 1.1)
     fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("tip", h - 0.4, h + 0.3, None)])
 
 
 def scream(m):
-    """O grito que empurra: encolhe e puxa o ar (os braços se cruzam na frente, a cabeça desce, os farrapos se
-    recolhem), segura, e abre tudo de uma vez: arqueia para trás, braços e garras escancarados, a mandíbula no máximo,
-    o corpo vibrando com o grito sem voz; volta devagar."""
+    """O grito que empurra: puxa o ar devagar (encolhe em duas tomadas, os braços se cruzando na frente, a cabeça
+    descendo, os farrapos se recolhendo e apertando), e abre tudo de uma vez: o peito vai primeiro, a cabeça é jogada
+    para trás, os braços e as garras escancaram por último e passam do ponto; o corpo vibra com o grito sem voz,
+    afrouxa e cai um pouco para a frente, esvaziado, antes de voltar."""
     L, h = SCREAM["L"], SCREAM["hit"]
     a = m.anim("shade_scream", L)
     rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
@@ -271,51 +393,75 @@ def scream(m):
             "shade_neck": {"rot": V(24, 0, 0)}, "shade_arm_r": {"rot": V(45, 0, 35)},
             "shade_arm_l": {"rot": V(45, 0, -35)}, "shade_forearm_r": {"rot": V(70, 0, 0)},
             "shade_forearm_l": {"rot": V(70, 0, 0)}}
+    breath = mixed(rest, curl, 0.55)
+    breath["shade_root"]["pos"] = breath["shade_root"]["pos"] + V(0, 0.8, 0)       # a primeira tomada sobe um pouco
+    tight = deeper(curl, 1.1, {"shade_root": {"pos": V(0, -0.6, 0)}})
     burst = {"shade_root": {"rot": V(-10, 0, 0), "pos": V(0, 2.5, 1.0)}, "shade_body": {"rot": V(-20, 0, 0)},
              "shade_neck": {"rot": V(-28, 0, 0)}, "shade_arm_r": {"rot": V(-15, 0, 85)},
              "shade_arm_l": {"rot": V(-15, 0, -85)}, "shade_forearm_r": {"rot": V(-15, 0, 0)},
              "shade_forearm_l": {"rot": V(-15, 0, 0)}}
-    hold = {b: {c: v * 0.8 for c, v in ch.items()} for b, ch in burst.items()}
-    posekeys(a, {0.0: rest, h - 0.12: (curl, "windup"), h - 0.04: (curl, "out"), h + 0.04: (burst, "snap"),
-                 h + 0.4: (hold, "out"), L: (rest, "inout")})
+    wide = deeper(burst, 1.12)
+    hold = deeper(burst, 0.85)
+    spent = {"shade_root": {"rot": V(8, 0, 0), "pos": V(0, -0.8, -0.5)}, "shade_body": {"rot": V(10, 0, 0)},
+             "shade_neck": {"rot": V(14, 0, 4)}, "shade_arm_r": {"rot": V(-8, 0, 20)},
+             "shade_arm_l": {"rot": V(-8, 0, -20)}, "shade_forearm_r": {"rot": V(15, 0, 0)},
+             "shade_forearm_l": {"rot": V(15, 0, 0)}}
+    posekeys(a, {0.0: rest, h - 0.45: (breath, "inout"), h - 0.12: (curl, "windup"), h - 0.03: (tight, "out"),
+                 h + 0.04: (burst, "snap"), h + 0.14: (wide, "out"), h + 0.42: (hold, "inout"),
+                 h + 0.6: (spent, "inout"), L: (rest, "inout")},
+            lead={"shade_root": 0.05, "shade_body": 0.06, "shade_neck": 0.03, "shade_arm_r": 0.01, "shade_arm_l": 0.01})
     a.add("shade_jaw", "rot", lambda t: V(-8 * pulse(t, 0.0, h - 0.2, h - 0.08, h) + 62 * pulse(t, h - 0.04, h + 0.04,
                                                                                                h + 0.4, h + 0.6), 0, 0))
     for s_ in ("l", "r"):
         a.add(CLAWS[s_], "rot", lambda t, i: V(30 * pulse(t, 0.1, h - 0.15, h - 0.05, h)
                                                - 40 * pulse(t, h, h + 0.05, h + 0.4, h + 0.6), 0, 0))
     shiver(a, 4.5, lambda t: pulse(t, h, h + 0.03, h + 0.45, h + 0.6), hz=(13.0, 17.0))
-    shade_wave(a, L, 1.5)
+    alive(a, L, 1.4, 1.3)
     quiet_jaw(a, lambda t: pulse(t, 0.05, 0.2, h + 0.55, h + 0.7))
     fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("strobe", h - 0.5, h + 0.45, None)])
 
 
 def rag_sweep(m):
-    """A varrida de farrapos: afunda e torce para a direita, os braços recolhidos atrás do quadril, e gira para a
-    esquerda rente ao chão com os braços abertos; a capa e os tentáculos vêm atrás em leque (a onda dobrada); passa do
-    ponto e desenrola de volta."""
+    """A varrida de farrapos: um meio giro curto para a esquerda (antecipação), afunda e torce para a direita com os
+    braços recolhidos atrás do quadril (continua torcendo, mola armada), e gira para a esquerda rente ao chão: o
+    quadril vai primeiro, o tronco e a cabeça depois, os braços abertos por último; a capa e os tentáculos vêm atrás em
+    leque; passa do ponto, desenrola em duas voltas e assenta."""
     L, h = RAG["L"], RAG["hit"]
     a = m.anim("rag_sweep", L)
     rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
             "shade_neck": {"rot": V(0, 0, 0)}, "shade_arm_r": {"rot": V(0, 0, 0)},
             "shade_arm_l": {"rot": V(0, 0, 0)}, "shade_sword": {"rot": V(0, 0, 0)}}
+    antic = {"shade_root": {"rot": V(-4, 14, 0), "pos": V(0, 0.6, 0)}, "shade_body": {"rot": V(-3, 8, 0)},
+             "shade_neck": {"rot": V(0, -10, 0)}, "shade_arm_r": {"rot": V(10, 0, 15)},
+             "shade_arm_l": {"rot": V(5, 0, -12)}, "shade_sword": {"rot": V(5, 0, 0)}}
     coil = {"shade_root": {"rot": V(14, -55, 0), "pos": V(0, -2.0, 1.0)}, "shade_body": {"rot": V(10, -25, 0)},
             "shade_neck": {"rot": V(-6, 60, 0)}, "shade_arm_r": {"rot": V(-35, 0, 60)},
             "shade_arm_l": {"rot": V(20, 0, 30)}, "shade_sword": {"rot": V(30, 0, 0)}}
+    wound = deeper(coil, 1.08, {"shade_root": {"pos": V(0, -0.5, 0)}})
     spin = {"shade_root": {"rot": V(-6, 75, 0), "pos": V(0, -1.5, -1.5)}, "shade_body": {"rot": V(-6, 30, 0)},
             "shade_neck": {"rot": V(0, -55, 0)}, "shade_arm_r": {"rot": V(10, 0, 82)},
             "shade_arm_l": {"rot": V(10, 0, -70)}, "shade_sword": {"rot": V(20, 0, 0)}}
-    over = {b: {c: v * 1.12 for c, v in ch.items()} for b, ch in spin.items()}
-    posekeys(a, {0.0: rest, h - 0.1: (coil, "windup"), h - 0.04: (coil, "out"), h + 0.2: (spin, "easeInCubic"),
-                 h + 0.3: (over, "snap"), h + 0.55: (spin, "inout"), L: (rest, "inout")})
+    over = deeper(spin, 1.15)
+    back = deeper(spin, 0.7)
+    settle = deeper(spin, 0.85)
+    posekeys(a, {0.0: rest, 0.2: (antic, "inout"), h - 0.1: (coil, "windup"), h - 0.03: (wound, "out"),
+                 h + 0.2: (spin, "easeInCubic"), h + 0.3: (over, "snap"), h + 0.48: (back, "inout"),
+                 h + 0.62: (settle, "inout"), L: (rest, "inout")},
+            lead={"shade_root": 0.1, "shade_body": 0.06, "shade_neck": 0.05, "shade_arm_r": 0.02,
+                  "shade_arm_l": 0.02})
     a.add(CLAWS["l"] + CLAWS["r"], "rot", lambda t, i: V(-30 * pulse(t, h - 0.2, h, h + 0.3, h + 0.5), 0, 0))
     fc.enveloped(a, lambda t: 1.0 + 1.2 * pulse(t, h - 0.05, h + 0.15, h + 0.4, h + 0.7),
                  lambda: shade_wave(a, L, 1.0))
+    drag(a, 1.5)
+    whip(a, "r", 1.3)
+    whip(a, "l", 1.3)
     fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("alt", h - 0.5, h + 0.2, None)])
 
 
 def reel(m):
-    """Atordoada (D2): o golpe a joga para trás de estalo (a cabeça vira, os braços se abrem), e ela fica pendurada no
-    ar, curvada, os braços caídos, tremendo em fios; as runas apagam e voltam piscando antes de ela se endireitar."""
+    """Atordoada (D2): o golpe a joga para trás de estalo; a raiz vai primeiro e a cabeça e os braços chicoteiam
+    depois (passam do ponto); ela fica pendurada no ar, curvada, os braços caídos, balançando nos fios de um lado para
+    o outro e tremendo; as runas apagam e voltam piscando antes de ela se endireitar."""
     L = REEL_LEN
     a = m.anim("shade_reel", L)
     rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
@@ -326,15 +472,25 @@ def reel(m):
               "shade_neck": {"rot": V(-30, 24, 10)}, "shade_arm_r": {"rot": V(-30, 0, 60)},
               "shade_arm_l": {"rot": V(-30, 0, -60)}, "shade_forearm_r": {"rot": V(-10, 0, 0)},
               "shade_forearm_l": {"rot": V(-10, 0, 0)}}
+    flung = deeper(thrown, 1.15, {"shade_root": {"pos": V(0, 0.4, 0.8)}})
     droop = {"shade_root": {"rot": V(14, 4, -4), "pos": V(0, -2.0, 1.5)}, "shade_body": {"rot": V(18, 0, 0)},
              "shade_neck": {"rot": V(34, -10, -12)}, "shade_arm_r": {"rot": V(-32, 0, 6)},
              "shade_arm_l": {"rot": V(-32, 0, -6)}, "shade_forearm_r": {"rot": V(8, 0, 0)},
              "shade_forearm_l": {"rot": V(8, 0, 0)}}
-    posekeys(a, {0.0: rest, 0.1: (thrown, "snap"), 0.4: (droop, "inout"), 1.15: (droop, "linear"),
-                 L: (rest, "inout")})
+    sway = deeper(droop, 1.05, {"shade_root": {"rot": V(-3, -8, 9), "pos": V(0, -0.4, 0)},
+                                "shade_neck": {"rot": V(4, 18, 22)}})
+    sway2 = deeper(droop, 0.95, {"shade_root": {"rot": V(2, 4, -3)}, "shade_neck": {"rot": V(0, -6, -8)}})
+    lift = mixed(droop, rest, 0.6)
+    lift["shade_neck"]["rot"] = lift["shade_neck"]["rot"] + V(-12, 0, 0)    # a cabeça sobe antes do corpo
+    posekeys(a, {0.0: rest, 0.08: (thrown, "snap"), 0.17: (flung, "out"), 0.42: (droop, "inout"),
+                 0.75: (sway, "inout"), 1.05: (sway2, "inout"), 1.27: (lift, "inout"), L: (rest, "inout")},
+            lead={"shade_root": 0.04, "shade_body": 0.02})
     shiver(a, 3.5, lambda t: pulse(t, 0.05, 0.12, 0.3, 0.5) + 0.6 * pulse(t, 0.4, 0.6, 1.0, 1.2), hz=(10.0, 7.0))
     a.add("shade_jaw", "rot", lambda t: V(28 * pulse(t, 0.0, 0.08, 0.2, 0.5), 0, 0))
     fc.enveloped(a, lambda t: 0.4 + 0.6 * smooth((t - 1.0) / 0.5), lambda: shade_wave(a, L, 1.0))
+    drag(a, 1.5)
+    whip(a, "r", 1.4)
+    whip(a, "l", 1.4)
     quiet_jaw(a, lambda t: pulse(t, 0.0, 0.02, 0.6, 0.9))
     fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("off", 0.05, 1.0, None), ("strobe", 1.0, 1.35, None)])
 

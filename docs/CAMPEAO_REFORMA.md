@@ -681,3 +681,12 @@ proposta, do que aparece em toda luta para o que aparece uma vez:
 8. Iai (círculo seguro, arena escura, silêncio, o traço branco na tela, cinza depois);
 9. possessão, vão (separação), fim ajoelhado e a sombra arrancada;
 10. golpes da sombra (mergulho, garra, grito, varrida, marca do Eco).
+
+### R4, os 5 golpes da sombra refeitos (2026-12-10; prévias; nada instalado)
+O usuário achou os golpes da sombra "travados" (corpo rígido, sem arrasto, pose a pose). Refeitos em
+`champion_shade.py` sem mudar os tempos (o Java e o JSON da R4 continuam valendo): ação sobreposta (`LEAD`: raiz,
+tronco e cabeça puxam; antebraço, mão, garras e lâmina chegam por último), pausas que continuam indo (`deeper`),
+antecipação curta ao contrário antes de cada armação e sobra depois, e molas em farrapos, capa, tentáculos e penacho
+reagindo à velocidade do corpo (`drag`) e no cotovelo e nas garras (`whip`). Prévia:
+`python -m forge revisao champion_shade --anim dive_cut,claw_pull,shade_scream,rag_sweep,shade_reel`. Aprovados,
+instala com `python -m forge build champion_shade --install` e a R4 fecha.

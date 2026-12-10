@@ -737,6 +737,61 @@ def shade_act(a, strikes, look=1.0):
     a.add(SHADE_CLAWS_L, "rot", lambda t, i: V(-25 * claw(t, wind) + 35 * claw(t, blow), 0, 0))
 
 
+# ---- runas das espadas: telegrafia por golpe (pedido do usuário, 2026-12-10)
+# Em repouso ficam acesas (escala 1, o padrão do osso); na janela do golpe principal elas apagam e acendem num padrão
+# próprio de cada golpe, que o jogador aprende a ler. Índice 0 = junto da guarda. As peças são ossos com escala 0/1
+# (fallen_swords.fuller_runes); a cor (brasa, violeta) vem da textura da fase.
+def _rune_on(kind, i, n, u, t, arg):
+    if kind == "fill":                       # da guarda para a ponta (estocada: vai para a frente)
+        return i < math.floor(u * (n + 1))
+    if kind == "fill_rev":                   # da ponta para a guarda (o corte atrasado: volta)
+        return (n - 1 - i) < math.floor(u * (n + 1))
+    if kind == "alt":                        # alternadas, três trocas (a varrida: largura)
+        return (i + math.floor(u * 6)) % 2 == 0
+    if kind == "blink":                      # todas piscam três vezes
+        return math.floor(u * 6) % 2 == 1
+    if kind == "center":                     # do meio para fora (o X)
+        return abs(i - (n - 1) / 2) <= u * n / 2
+    if kind == "tip":                        # só a metade da ponta, pulsando (a fissura: a ponta no chão)
+        return i >= n // 2 and math.floor(u * 4) % 2 == 0
+    if kind == "guard":                      # só as duas junto da guarda (a resposta)
+        return i < 2
+    if kind == "strobe":                     # cintilando (saltos)
+        return cell_rand(np.array([float(i)]), np.array([math.floor(t * 14)]), np.array([0.0]), 1.0,
+                         seed=301)[0] > 0.5
+    if kind == "count":                      # um par a cada corte (o leque: conte os cortes)
+        return i < 2 * sum(t >= c for c in arg)
+    raise ValueError(kind)
+
+
+def rune_pattern(a, bones, windows, dt=0.05):
+    """windows: [(tipo, t0, t1, arg)]; fora das janelas as runas ficam acesas. Chaves em degrau só onde muda."""
+    if not bones:
+        return
+    n = len(bones)
+    L = a.length
+    times = sorted({0.0, L} | {round(t0 + k * dt, 3) for kind, t0, t1, arg in windows
+                               for k in range(int((t1 - t0) / dt) + 2) if 0.0 <= t0 + k * dt <= L})
+
+    def on(i, t):
+        for kind, t0, t1, arg in windows:
+            if t0 <= t < t1:
+                return _rune_on(kind, i, n, (t - t0) / max(t1 - t0, 1e-6), t, arg)
+        return True
+    for i, b in enumerate(bones):
+        keys, last = {}, None
+        for t in times:
+            s = 1.0 if on(i, t) else 0.0
+            if s != last or t in (0.0, L):
+                keys[t] = s
+            last = s
+        a.keys(b, "scale", keys, "step")
+
+
+def runes(m, bone):
+    return getattr(m, "rune_bones", {}).get(bone, [])
+
+
 # ---- poses (deltas sobre o repouso)
 def P_guard(lean=0.0, crouch=1.2):
     """Guarda de duelista: lado esquerdo (ombreira) à frente, peso na perna de trás, espada baixa apontada para o
@@ -1080,6 +1135,10 @@ def combo(m, name, final, echo=False):
     if echo:
         shade_echo(a, ECHO)
         shade_act(a, [(h1 + ECHO, "cut"), (h2 + ECHO, "sweep"), (h3 + ECHO, "thrust" if final == "thrust" else "sweep")])
+    kind, w = ("fill", 0.45) if final == "thrust" else ("alt", 0.5)
+    rune_pattern(a, runes(m, "sword"), [(kind, h3 - w, h3, None)])
+    if echo:
+        rune_pattern(a, runes(m, "shade_sword"), [(kind, h3 - w + ECHO, h3 + ECHO, None)])
     return a
 
 
@@ -1106,6 +1165,8 @@ def delayed_cut(m, name="delayed_cut", dash=None, echo=False):
     cape_follow(a, 2.0)
     if echo:
         shade_echo(a, ECHO)
+    rune_pattern(a, runes(m, "sword"), [("fill_rev", D["line"], t0, None), ("blink", D["cut"] - 0.15, D["cut"] + 0.1,
+                                                                            None)])
     return a
 
 
@@ -1163,6 +1224,9 @@ def wind_fan(m, name="wind_fan", echo=False):
     if echo:
         shade_echo(a, ECHO)
         shade_act(a, [(c1 + ECHO, "cut"), (c2 + ECHO, "sweep"), (c3 + ECHO, "slam")])
+        rune_pattern(a, runes(m, "shade_sword"), [("count", W["jump"] + ECHO, W["land"] + ECHO,
+                                                    [c + ECHO for c in W["cuts"]])])
+    rune_pattern(a, runes(m, "sword"), [("count", W["jump"], W["land"], list(W["cuts"]))])
     return a
 
 
@@ -1209,6 +1273,7 @@ def riposte(m):
                       L: at(guard(), (2.75, -4.5), ((3.75, 0, -1.5), (2.25, 0, -7.5)))}, lead=LEAD)
     plant(a, ff)
     cape_follow(a, 1.5)
+    rune_pattern(a, runes(m, "sword"), [("guard", 0.0, h + 0.1, None)])
 
 
 def guard_broken(m):
@@ -1254,6 +1319,7 @@ def pillar_leap(m, name="pillar_leap"):
     cape_follow(a, 2.0)
     a.add(["cape_1", "cape_2", "cape_3"], "rot", lambda t, i: V(-25 * pulse(t, P_["apex"], P_["hit"] - 0.1,
                                                                             P_["hit"], P_["hit"] + 0.2), 0, 0))
+    rune_pattern(a, runes(m, "sword"), [("strobe", P_["jump"], P_["hit"], None)])
     return a
 
 
@@ -1291,6 +1357,7 @@ def pillar_ricochet(m, name="pillar_ricochet"):
                       P_["cut"]: slide, L: G})
     plant(a, ff, reg=0.06)
     cape_follow(a, 2.0)
+    rune_pattern(a, runes(m, "sword"), [("strobe", 0.0, P_["cut"], None)])
     return a
 
 
@@ -1322,6 +1389,8 @@ def cross_cut(m):
     shade_echo(a, ECHO)
     # ela corta junto da primeira linha e, no estouro do X, bate as garras e a espada no chão (o X acende)
     shade_act(a, [(a1 + ECHO, "cut"), (C["boom"], "slam")])
+    rune_pattern(a, runes(m, "sword"), [("center", 0.45, C["boom"], None)])
+    rune_pattern(a, runes(m, "shade_sword"), [("center", 0.45 + ECHO, C["boom"], None)])
 
 
 def fissure(m):
@@ -1361,6 +1430,8 @@ def fissure(m):
     posekeys(a, {0.0: rest, F["hit"] - 0.05: rest, s - 0.14: (up, "windup"), s - 0.06: (up, "out"),
                  s: (down, "easeInCubic"), s + 0.06: (sink, "snap"), s + 0.25: (sink, "inout"), L: (rest, "inout")})
     shade_act(a, [(s, "slam2")])
+    rune_pattern(a, runes(m, "sword"), [("tip", F["hit"] - 0.5, F["hit"], None)])
+    rune_pattern(a, runes(m, "shade_sword"), [("tip", s - 0.5, s, None)])
 
 
 def possession(m):

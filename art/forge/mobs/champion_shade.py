@@ -92,6 +92,7 @@ def cleave(m):
     shiver(a, 2.5, lambda t: pulse(t, h - 0.25, h - 0.15, h - 0.08, h - 0.02) + 0.8 * pulse(t, h + 0.35, h + 0.45,
                                                                                           h + 0.6, L - 0.05))
     shade_wave(a, L, 1.3)
+    fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("fill", h - 0.45, h, None)])
 
 
 def memory_bite(m):
@@ -129,6 +130,7 @@ def memory_bite(m):
                                             35 * pulse(t, h, h + 0.04, h + 0.4, h + 0.55), 0, 0))
     shade_wave(a, L, 1.2)
     quiet_jaw(a, lambda t: pulse(t, h - 0.55, h - 0.45, h + 0.45, h + 0.6))
+    fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("center", h - 0.5, h, None)])
 
 
 def emerge(m):
@@ -169,6 +171,7 @@ def emerge(m):
                                                0, 0))
     shiver(a, 4.0, lambda t: pulse(t, 0.0, 0.4, 0.45, 0.55) + 0.6 * pulse(t, 0.76, 0.8, 0.95, 1.1))
     fc.enveloped(a, lambda t: smooth(t / L), lambda: shade_wave(a, L, 1.5))
+    fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("strobe", 0.1, 0.75, None)])
 
 
 def mob_json(ident):

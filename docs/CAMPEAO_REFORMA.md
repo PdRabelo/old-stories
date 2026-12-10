@@ -453,3 +453,17 @@ Folha: `python -m forge revisao fallen_champion` (mesmo roteiro). Por grupo do p
    arrancando), a garra agarra; sem a escala da mão.
 Fora do parecer: `phase_break2` e `phase_break3` (aprovadas sozinhas) mudaram por serem a camada de `possession` e
 `the_void`.
+
+### Espadas novas (2026-12-10, prévias; nada instalado)
+Pedido: "ele é um boss, um campeão; a espada está sem graça, a da sombra também; mais fantasy", depois "mais sombria,
+estética escura com entalhes rúnicos brilhantes, as runas brilham em padrões diferentes para cada golpe (telegrafia)".
+Módulo `art/forge/mobs/fallen_swords.py` (prévia `python -m forge.mobs.fallen_swords [runas apagadas]`), variantes
+escolhidas por `fallen_champion.SWORD` e `fallen_shade.SHADE_SWORD` (A por padrão até a escolha):
+campeão A "Coroa do Torneio" / B "Flamberge"; sombra A "Montante da Catedral" / B "Tomada pela Mácula". A cruzeta
+passou a abrir no eixo da largura da lâmina (antes cruzava na espessura). Pivô e pomo no mesmo lugar: as animações
+aprovadas valem. **Runas:** peças próprias por cima do sulco (ossos `sword_rune_i`, `shade_sword_rune_i`), acesas
+(glowmask) em repouso; cada golpe as apaga e acende num padrão (`rune_pattern` em fallen_champion.py): estocada da
+guarda para a ponta, varrida alternadas, corte atrasado da ponta para a guarda, leque um par por corte, cruz do meio
+para fora, fissura a ponta pulsando, resposta só as da guarda, saltos cintilando; a sombra repete com o atraso do Eco e
+tem padrão próprio no talho e na mordida. Cor: brasa no campeão na fase 1, violeta nas fases 2 e 3; violeta na
+sombra. **Muda a ficha:** "na fase 1 nada nele brilha" deixa de valer para as runas da espada (pedido do usuário).

@@ -23,7 +23,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from forge.fx.v2 import Fx, cone, disc, ring, smooth, sphere
+from forge.fx.v2 import Fx, cone, disc, line, ring, smooth, sphere
 from forge.fx.skills import champion_strikes as CS
 from forge.sound import Sound
 
@@ -76,23 +76,22 @@ def line_risk(n):
     T = lambda tick: round(tick / L, 4)
     f = Fx(f"champion_line_risk_{n}", name=f"Campeão: risco da linha (fase {n})", radius=0.6, length=L + 2)
     f.decal("risco", at=(0, L), essential=True, search=3, lift=0.014, subdiv=4,
-            radius=smooth([[0, 0.5], [T(6), 0.8], [1, 0.8]]), edge={"noise": 0.05, "scale": 1.4, "soft": 0.08},
+            radius=smooth([[0, 0.85], [T(4), 0.94], [1, 0.94]]), edge={"noise": 0.0, "scale": 1.4, "soft": 0.01},
             passes=[{"texture": RISK, "map": "forward", "tile": 1.0, "color": "#1c1a1e" if n < 3 else "#120c16",
                      "alpha": smooth([[0, 0], [T(4), 0.75], [1, 0.9]])},
                     {"texture": RISK, "map": "forward", "tile": 1.0, "blend": "additive",
                      "color": [[0, _glow(n)], [1, "#ffffff"]],
-                     "alpha": [[0, 0], [T(12), 0.08], [T(L - 8), 0.3], [T(L - 2), 1.0], [1, 0.6]],
-                     "flicker": 0.25}])
-    f.particle("poeira", at=(2, L - 4), rate=0.35, sprite=DUST, frames="random", shape=disc(0.4),
+                     "alpha": [[0, 0], [T(12), 0.08], [T(L - 8), 0.3], [T(L - 2), 1.0], [1, 0.6]]}])
+    f.particle("poeira", at=(2, L - 4), rate=0.12, sprite=DUST, frames="random", shape=disc(0.5),
                offset=(0, 0.05, 0), life=(14, 22), dir="up", speed=(0.005, 0.015), drag=0.9,
                size=[[0, 0.12], [1, 0.3]], size_var=0.3, color="#ffffff", ground_tint=0.9,
                alpha=smooth([[0, 0.35], [1, 0]]))
     f.particle("faiscas", at=(L - 5, L), rate=1.2, sprite=SPARK, frames="random", blend="additive",
-               shape=disc(0.45), offset=(0, 0.05, 0), life=(3, 6), dir="up", speed=(0.04, 0.1), drag=0.85,
+               shape=disc(0.5), offset=(0, 0.05, 0), life=(3, 6), dir="up", speed=(0.04, 0.1), drag=0.85,
                gravity=0.01, size=[[0, 0.05], [1, 0.02]], color=_glow(n), alpha=[[0, 1], [1, 0]])
     if n >= 2:
-        f.particle("fiapos", at=(8, L), rate=0.4 if n == 2 else 0.7, sprite=WISP, frames="random",
-                   blend="additive", shape=disc(0.4), offset=(0, 0.05, 0), life=(8, 14), dir="up",
+        f.particle("fiapos", at=(8, L), rate=0.2 if n == 2 else 0.35, sprite=WISP, frames="random",
+                   blend="additive", shape=disc(0.5), offset=(0, 0.05, 0), life=(8, 14), dir="up",
                    speed=(0.01, 0.03), drag=0.9, size=[[0, 0.1], [1, 0.25]], size_var=0.3,
                    color=[[0, VIOLET], [1, VIOLET_DEEP]], alpha=smooth([[0, 0.5], [1, 0]]))
     return f
@@ -105,26 +104,26 @@ def line_cut(n):
     T = lambda tick: round(tick / L, 4)
     f = Fx(f"champion_line_cut_{n}", name=f"Campeão: rasgo da linha (fase {n})", radius=0.6, length=L)
     f.particle("lamina", at=0, burst=7, essential=True, sprite=SPARK, frames="random", blend="additive",
-               shape=disc(0.45), offset=(0, 0.1, 0), life=(3, 5), dir="up", speed=(0.25, 0.45), spread=0.15,
+               shape=line(1.0), offset=(0, 0.1, 0), life=(3, 5), dir="up", speed=(0.25, 0.45), spread=0.15,
                drag=0.75, size=[[0, 0.09], [1, 0.03]], size_var=0.3, color=[[0, "#ffffff"], [1, _glow(n)]],
                alpha=[[0, 1], [1, 0]])
-    f.particle("poeira", at=0, burst=6, essential=True, sprite=DUST, frames="random", shape=disc(0.4),
-               offset=(0, 0.08, 0), life=(12, 20), dir="out", speed=(0.06, 0.14), drag=0.86,
+    f.particle("poeira", at=0, burst=6, essential=True, sprite=DUST, frames="random", shape=line(1.0),
+               offset=(0, 0.08, 0), life=(12, 20), dir="up", speed=(0.05, 0.12), spread=0.8, drag=0.86,
                size=[[0, 0.25], [1, 0.55]], size_var=0.3, color="#ffffff", ground_tint=0.9,
                alpha=smooth([[0, 0.55], [1, 0]]))
-    f.particle("lascas", at=0, burst=3, sprite=CHIP, frames="random", shape=disc(0.4), offset=(0, 0.1, 0),
+    f.particle("lascas", at=0, burst=3, sprite=CHIP, frames="random", shape=line(1.0), offset=(0, 0.1, 0),
                life=(8, 14), dir="up", speed=(0.12, 0.22), spread=0.4, gravity=0.05, collide=True,
                size=[[0, 0.07], [1, 0.06]], size_var=0.3, color="#ffffff", ground_tint=1.0, alpha=[[0, 1], [1, 0]])
     f.light("luz", at=(0, 1), size=[[0, 1.2], [1, 0.6]], color=_glow(n), alpha=[[0, 0.35], [1, 0]])
-    f.decal("cicatriz", at=(0, L - 1), search=3, lift=0.016, subdiv=4, radius=0.8,
-            edge={"noise": 0.05, "scale": 1.4, "soft": 0.08},
+    f.decal("cicatriz", at=(0, L - 1), search=3, lift=0.016, subdiv=4, radius=0.94,
+            edge={"noise": 0.0, "scale": 1.4, "soft": 0.01},
             passes=[{"texture": SCORCH, "map": "forward", "tile": 1.0, "color": "#141216",
                      "alpha": smooth([[0, 0.85], [0.6, 0.6], [1, 0]])},
                     {"texture": SCORCH, "map": "forward", "tile": 1.0, "blend": "additive", "color": _glow(n),
                      "alpha": smooth([[0, 0.8], [T(8), 0.2], [1, 0]])}])
     if n >= 2:
         f.particle("fiapos", at=0, burst=3 if n == 2 else 5, sprite=WISP, frames="random", blend="additive",
-                   shape=disc(0.4), offset=(0, 0.1, 0), life=(8, 13), dir="up", speed=(0.04, 0.08), drag=0.88,
+                   shape=line(1.0), offset=(0, 0.1, 0), life=(8, 13), dir="up", speed=(0.04, 0.08), drag=0.88,
                    size=[[0, 0.12], [1, 0.3]], size_var=0.3, color=[[0, VIOLET_HOT], [1, VIOLET_DEEP]],
                    alpha=smooth([[0, 0.7], [1, 0]]))
     return f
@@ -197,7 +196,10 @@ def fissure():
     """A fenda (pontual na saída, virada para ela): o chão de verdade subindo em linha na velocidade da fenda, com a
     rachadura ficando no topo de cada coluna."""
     c = CONST
-    f = Fx("champion_fissure", name="Campeão: fenda", radius=1.0, length=4)
+    # o relógio do efeito cobre a onda inteira (como o tremor_wave): 12 blocos a 0,5/tick + a vida da coluna + a
+    # rachadura; com 4 ticks a instância acabava e o chão parava de subir a ~2 blocos (o bug da primeira prévia)
+    tail = math.ceil((c["fissure_range"] - 0.5) / c["fissure_speed"] + 0.3 * 0.95 + 10 + 60)
+    f = Fx("champion_fissure", name="Campeão: fenda", radius=1.0, length=tail)
     f.ground_wave("chao", at=0, essential=True, speed=c["fissure_speed"], start=0.5, length=c["fissure_range"],
                   width=0.45, search=2, lag=0.3, life=10, rise=smooth([[0, 0], [0.3, 1], [1, 0]]), height=0.55,
                   jitter=0.3, tilt=0.18, crack={"texture": CRACK, "life": 60, "alpha": smooth([[0, 0.9], [0.6, 0.8],
@@ -268,25 +270,25 @@ def cross_burst():
     L = 60
     T = lambda tick: round(tick / L, 4)
     f = Fx("champion_cross_burst", name="Campeão: a cruz explode", radius=0.6, length=L)
-    f.particle("coluna", at=0, burst=10, essential=True, sprite=WISP, frames="random", shape=disc(0.4),
+    f.particle("coluna", at=0, burst=10, essential=True, sprite=WISP, frames="random", shape=line(1.0),
                offset=(0, 0.2, 0), life=(16, 24), dir="up", speed=(0.1, 0.2), drag=0.9, gravity=-0.006,
                size=[[0, 0.45], [1, 1.1]], size_var=0.3, color=[[0, "#4a2a66"], [1, "#160e1c"]],
                alpha=smooth([[0, 0.8], [1, 0]]))
     f.particle("chama", at=0, burst=8, essential=True, sprite=WISP, frames="random", blend="additive",
-               shape=disc(0.35), offset=(0, 0.2, 0), life=(7, 12), dir="up", speed=(0.14, 0.26), drag=0.85,
+               shape=line(1.0), offset=(0, 0.2, 0), life=(7, 12), dir="up", speed=(0.14, 0.26), drag=0.85,
                size=[[0, 0.3], [1, 0.6]], size_var=0.3, color=[[0, VIOLET_HOT], [1, VIOLET_DEEP]],
                alpha=smooth([[0, 1.0], [1, 0]]))
-    f.particle("cacos", at=0, burst=4, sprite=SHARD, frames="random", shape=disc(0.35), offset=(0, 0.2, 0),
+    f.particle("cacos", at=0, burst=4, sprite=SHARD, frames="random", shape=line(1.0), offset=(0, 0.2, 0),
                life=(10, 16), dir="up", speed=(0.15, 0.3), spread=0.5, gravity=0.05, collide=True,
                spin=(-0.4, 0.4), roll=True, size=[[0, 0.09], [1, 0.07]], color=[[0, "#f1ddff"], [1, VIOLET]],
                alpha=[[0, 1], [1, 0]])
-    f.particle("brasas", at=0, burst=4, sprite=SPARK, frames="random", blend="additive", shape=disc(0.35),
+    f.particle("brasas", at=0, burst=4, sprite=SPARK, frames="random", blend="additive", shape=line(1.0),
                offset=(0, 0.3, 0), life=(12, 20), dir="up", speed=(0.04, 0.1), drag=0.92, gravity=-0.002,
                size=[[0, 0.05], [1, 0.02]], color=[[0, VIOLET_HOT], [1, VIOLET]], alpha=smooth([[0, 1], [1, 0]]))
     f.light("luz", at=(0, 2), size=[[0, 1.6], [1, 0.8]], color=VIOLET_HOT, alpha=[[0, 0.4], [1, 0]])
     f.camera_shake("tremor", at=(0, 4), intensity=[[0, 0.6], [1, 0]], range=[3, 10])
-    f.decal("x", at=(0, L - 1), search=3, lift=0.016, subdiv=4, radius=0.8,
-            edge={"noise": 0.05, "scale": 1.4, "soft": 0.08},
+    f.decal("x", at=(0, L - 1), search=3, lift=0.016, subdiv=4, radius=0.94,
+            edge={"noise": 0.0, "scale": 1.4, "soft": 0.01},
             passes=[{"texture": SCORCH, "map": "forward", "tile": 1.0, "color": "#120c16",
                      "alpha": smooth([[0, 0.9], [0.6, 0.6], [1, 0]])},
                     {"texture": SCORCH, "map": "forward", "tile": 1.0, "blend": "additive", "color": VIOLET_HOT,
@@ -372,32 +374,38 @@ PREVIEW["champion_cross_burst"] = {"seed": 5, "ground": _GROUND,
 # ================================================================================================== texturas
 
 
+# o raio do decalque é FRAÇÃO do raio do efeito (0,6): 0,94 × 0,6 = 0,56 bloco, o trecho inteiro e a emenda
+def _seam(s=32):
+    """Emenda dos trechos: a textura cobre 1,2 bloco (tile 1 × raio 0,6) e os trechos estão a 1 bloco; nas pontas
+    (|x| de 0,48 a 0,52 bloco) o alfa cai em rampa, e a rampa do vizinho sobe no mesmo lugar: a soma fica constante."""
+    x = ((np.arange(s) + 0.5) / s - 0.5) * 1.2
+    return np.clip((0.52 - np.abs(x)) / 0.04, 0, 1)
+
+
 def risk_texture(s=32):
-    """O risco do chão (mapa "forward": u na frente da linha): uma linha fina no meio de v, de ponta a ponta em u, com
-    bordas roídas e uma fenda mais escura no centro."""
-    u = (np.arange(s) + 0.5) / s
+    """O risco do chão (mapa "forward": u na frente da linha). Constante em u: os trechos (um por bloco) se emendam
+    sem costura; a variação fica só de través (v): borda macia, fenda mais escura e fina no centro."""
     v = (np.arange(s) + 0.5) / s
-    nz = CS._noise2(s, s, 71, 3)
-    off = 0.04 * (CS._noise1(s, 73, 4) - 0.5)[None, :]
-    d = np.abs(v[:, None] - 0.5 - off)
-    w = 0.07 + 0.03 * nz
-    a = np.clip(1 - d / w, 0, 1) ** 0.7
-    core = np.clip(1 - d / (w * 0.35), 0, 1)
-    rgb = np.dstack([(0.7 + 0.3 * core) * a] * 3)          # preto fora do risco: o passe somado não acende o quadrado
-    return CS._rgba(rgb, a)
+    d = np.abs(v - 0.5)
+    a = np.clip(1 - d / 0.075, 0, 1) ** 0.7
+    core = np.clip(1 - d / 0.025, 0, 1)
+    seam = _seam(s)[None, :]
+    a = a[:, None] * seam
+    lum = ((0.7 + 0.3 * core) * np.clip(1 - d / 0.075, 0, 1) ** 0.7)[:, None] * seam
+    return CS._rgba(np.dstack([lum] * 3), a)          # preto fora do risco: o passe somado não acende o quadrado
 
 
 def scorch_texture(s=32):
-    """A cicatriz queimada do rasgo e da cruz: faixa mais larga que o risco, chamuscada, com veio claro no meio."""
-    u = (np.arange(s) + 0.5) / s
+    """A cicatriz queimada do rasgo e da cruz: faixa mais larga que o risco, com veio claro no meio; constante em u
+    (emenda sem costura de um trecho para o outro)."""
     v = (np.arange(s) + 0.5) / s
-    nz = CS._noise2(s, s, 81, 3)
-    d = np.abs(v[:, None] - 0.5)
-    w = 0.14 + 0.08 * (nz - 0.5)
-    a = np.clip(1 - d / w, 0, 1) ** 0.6 * (0.7 + 0.3 * nz)
-    core = np.broadcast_to(np.clip(1 - d / 0.04, 0, 1), (s, s))
-    rgb = np.dstack([(0.55 + 0.45 * core) * a] * 3)
-    return CS._rgba(rgb, a)
+    d = np.abs(v - 0.5)
+    a = np.clip(1 - d / 0.15, 0, 1) ** 0.6
+    core = np.clip(1 - d / 0.04, 0, 1)
+    seam = _seam(s)[None, :]
+    A = a[:, None] * seam
+    lum = ((0.55 + 0.45 * core) * a)[:, None] * seam
+    return CS._rgba(np.dstack([lum] * 3), A)
 
 
 def scar_frames(n=3, s=16):

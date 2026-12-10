@@ -690,3 +690,4 @@ antecipação curta ao contrário antes de cada armação e sobra depois, e mola
 reagindo à velocidade do corpo (`drag`) e no cotovelo e nas garras (`whip`). Prévia:
 `python -m forge revisao champion_shade --anim dive_cut,claw_pull,shade_scream,rag_sweep,shade_reel`. Aprovados,
 instala com `python -m forge build champion_shade --install` e a R4 fecha.
+**Aprovados e instalados em 2026-12-10: a R4 está fechada** (falta só o teste no jogo, pelo roteiro da R4).

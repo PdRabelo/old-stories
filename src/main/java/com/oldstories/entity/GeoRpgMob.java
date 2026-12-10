@@ -137,6 +137,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
      */
     private static final EntityDataAccessor<Float> DATA_ACTION_RATE =
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
+    /**
+     * O Eco da fase 2 (R4): para onde a sombra presa nele mira, em graus em relação à frente do corpo (positivo à
+     * direita dele); 0 fora do Eco. O cliente gira os ossos da sombra para lá.
+     */
+    private static final EntityDataAccessor<Float> DATA_ECHO_YAW =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.FLOAT);
     private static final int PHASE_NONE = 0;
     /** Fases do kit de chefe (várias): 100 + 2 × fase (1, 2, 3...) + 1 se está entrando nela. */
     private static final int PHASE_MULTI = 100;
@@ -288,6 +294,17 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private Vec3 debugAim;
     /** Parado no ar (encostado na parede antes do salto do pilar): ticks que faltam. */
     private int holdAirTicks;
+    // R4: o Eco com mira própria (índice do impacto da sombra -> ponto travado) e a sombra parceira
+    private final Map<Integer, Vec3> echoAims = new HashMap<>();
+    /** Atordoada (lacaio com "stagger"): ticks que faltam; e quando pode ser atordoada de novo. */
+    private int stunTicks;
+    private long stunReadyAt;
+    /** Lentidão (0..slow_max) e quantos ticks faltam para ela sumir. */
+    private float slow;
+    private int slowLeft;
+    /** O dono: a emenda pedida pela garra da sombra (nomes de golpe) e até quando vale. */
+    private List<String> partnerChain = List.of();
+    private long partnerChainUntil;
 
     // --- Temperamento neutro (só no servidor; null = mob que caça) ---
     private Temperament temperament;
@@ -412,6 +429,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         builder.define(DATA_SILENCE, false);
         builder.define(DATA_DEFEATED, false);
         builder.define(DATA_ACTION_RATE, 1F);
+        builder.define(DATA_ECHO_YAW, 0F);
     }
 
     @Override
@@ -1008,7 +1026,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Golpe em andamento ou habilidade comandando o corpo: o controle de voo não mexe na velocidade. */
     public boolean isMovementScripted() {
-        return flightControlled || isTransitioning() || (isAttacking() && !isTrackingWindup());
+        return flightControlled || isTransitioning() || stunTicks > 0 || (isAttacking() && !isTrackingWindup());
     }
 
     /**
@@ -1227,6 +1245,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (definition != null && definition.model().isPresent()) {
             MobDefinition.Flight air = definition.model().flatMap(MobDefinition.Model::flight).orElse(null);
             if (air != null && air.cruiseSpeed() > 0) {
+                BossKit.Partner partner = definition.model().flatMap(MobDefinition.Model::boss)
+                        .flatMap(BossKit::partner).orElse(null);
+                if (partner != null) {
+                    // a sombra solta como parceira do dono (R4): papéis, duplas, regra de justiça
+                    return new com.oldstories.entity.goal.ShadeCombatGoal(this, air.combat(), partner);
+                }
                 if (air.combat().ranged().isPresent()) {
                     return new GazerCombatGoal(this, air.combat(), air.combat().ranged().get());
                 }
@@ -1388,7 +1412,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     public boolean canStartAttack() {
         return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch
                 && !isTransitioning() && !isHoldingStill() && guardTicks <= 0 && guardBrokenTicks <= 0 && !isArcing()
-                && !isDefeated() && !partnerAttacking();
+                && !isDefeated() && stunTicks <= 0 && !partnerAttacking();
     }
 
     /** Armando o golpe (antes do primeiro impacto): ainda pode girar para o alvo. */
@@ -1448,7 +1472,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         double gap = attackGap(target);
         List<Integer> pool = new ArrayList<>();
         for (int i = 0; i < attacks.size(); i++) {
-            if (isAttackAvailable(i) && attacks.get(i).inRange(gap) && !isReactionOnly(i)) {
+            if (isAttackAvailable(i) && attacks.get(i).inRange(gap) && !isReactionOnly(i) && !partnerConflict(i)) {
                 pool.add(i);
             }
         }
@@ -1552,7 +1576,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Começa o golpe {@code index}, se ele alcança o alvo daqui. */
     public boolean startAttack(LivingEntity target, int index) {
         if (!canStartAttack() || index < 0 || index >= attacks.size()
-                || !attacks.get(index).inRange(attackGap(target))) {
+                || !attacks.get(index).inRange(attackGap(target)) || partnerConflict(index)) {
             return false;
         }
         return beginAttack(target, index);
@@ -1710,7 +1734,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** No golpe em curso: no tick {@code tick} ele trava por {@code ticks} (a animação congela junto). */
     public void armHitch(int tick, int ticks) {
-        if (isAttacking() && tick > attackTicks && tick < attack.lengthTicks()) {
+        // a trava atrasa os perigos dele: com a sombra parceira em golpe, empurraria o dele para cima do dela
+        if (isAttacking() && tick > attackTicks && tick < attack.lengthTicks() && !partnerBusy()) {
             hitchAt = tick;
             hitchTicks = ticks;
         }
@@ -1773,6 +1798,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             if (m == null || m.iai().isEmpty()) {
                 rate = aiCurve().windupRate();
             }
+        }
+        if (slow > 0F && isAttacking()) {
+            rate *= 1F - slow * SLOW_GESTURE;          // a sombra lenta arma e golpeia mais devagar (R4, D2)
         }
         actionRate = rate;
         if (entityData.get(DATA_ACTION_RATE) != rate) {
@@ -2043,11 +2071,282 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (!(level() instanceof ServerLevel server)) {
             return false;
         }
+        if (partnerSpec(server) != null) {
+            // R4: os dois golpeiam ao mesmo tempo e a regra de justiça (partnerConflict) separa os perigos; a sombra
+            // só espera a troca de fase dele
+            return ownerUuid != null && server.getEntity(ownerUuid) instanceof GeoRpgMob owner && owner.isTransitioning();
+        }
         if (ownerUuid != null && boss != null && boss.minion().map(BossKit.Minion::alternate).orElse(false)
                 && server.getEntity(ownerUuid) instanceof GeoRpgMob owner && (owner.isAttacking() || owner.isTransitioning())) {
             return true;
         }
         return shadeUuid != null && server.getEntity(shadeUuid) instanceof GeoRpgMob shade && shade.isAttacking();
+    }
+
+    // --- R4: a sombra parceira, o Eco com mira própria, o cambaleio ---
+
+    /** Quanto a lentidão (0..1) freia o gesto (armação e golpe): metade dela. */
+    private static final float SLOW_GESTURE = 0.5F;
+    /** O pedido de emenda da garra da sombra vale por isto (ticks). */
+    private static final int PARTNER_CHAIN_TICKS = 30;
+    /** Teto do quanto a mira do Eco se afasta de onde o alvo está (blocos). */
+    private static final double ECHO_MAX_SHIFT = 4.0;
+
+    /**
+     * A parceria (R4) entre este mob e o par dele, ou null: a do próprio lacaio ("boss.partner"), ou, para o dono, a
+     * da sombra solta dele.
+     */
+    private BossKit.Partner partnerSpec(ServerLevel server) {
+        if (ownerUuid != null) {
+            return boss == null ? null : boss.partner().orElse(null);
+        }
+        if (shadeUuid != null && server.getEntity(shadeUuid) instanceof GeoRpgMob shade && shade.isAlive()
+                && shade.boss != null) {
+            return shade.boss.partner().orElse(null);
+        }
+        return null;
+    }
+
+    /** O par na parceria: o dono, para a sombra; a sombra, para o dono. */
+    private GeoRpgMob partnerMob(ServerLevel server) {
+        UUID id = ownerUuid != null ? ownerUuid : shadeUuid;
+        return id != null && server.getEntity(id) instanceof GeoRpgMob other && other.isAlive() ? other : null;
+    }
+
+    /** O dono (lacaio, sombra solta), ou null. Servidor. */
+    public GeoRpgMob owner() {
+        return ownerUuid != null && level() instanceof ServerLevel server
+                && server.getEntity(ownerUuid) instanceof GeoRpgMob owner && owner.isAlive() ? owner : null;
+    }
+
+    /**
+     * Os perigos de um golpe a partir do tick {@code from} da linha do tempo dele, em ticks a partir de agora:
+     * [começo, fim] de cada impacto (com a janela), corte de linha e pouso de salto. A armação acelerada ou a lenta
+     * não entram na conta (o "gap_ticks" da parceria cobre a diferença).
+     */
+    private List<int[]> dangers(MobAttack a, BossKit.Move m, int from) {
+        List<int[]> out = new ArrayList<>();
+        for (MobAttack.Hit h : a.hits()) {
+            if (h.tick() + h.window() >= from) {
+                out.add(new int[] {h.tick() - from, h.tick() + h.window() - from});
+            }
+        }
+        if (m != null) {
+            for (BossKit.LineHit lh : m.lineHits()) {
+                if (lh.tick() >= from) {
+                    out.add(new int[] {lh.tick() - from, lh.tick() - from});
+                }
+            }
+            m.leap().ifPresent(l -> {
+                if (l.landTick() >= from) {
+                    out.add(new int[] {l.landTick() - from, l.landTick() - from});
+                }
+            });
+        }
+        return out;
+    }
+
+    /** Os perigos do golpe {@code index} se começasse agora (ticks a partir do começo). */
+    public List<int[]> dangersOf(int index) {
+        MobAttack a = attacks.get(index);
+        return dangers(a, boss == null ? null : boss.moves().get(a.anim()), 0);
+    }
+
+    /** Os perigos que ainda vêm no golpe em curso (vazio fora de golpe). */
+    public List<int[]> dangerAhead() {
+        if (!isAttacking() || attack == null) {
+            return List.of();
+        }
+        return dangers(attack, bossRunner.current(), attackTicks);
+    }
+
+    /**
+     * A regra de justiça (R4): começar agora o golpe {@code index} poria um perigo dele a menos de "gap_ticks" de um
+     * perigo do par? Também: a sombra não começa nada durante os golpes "quiet" do dono (o Iai), e o dono não começa
+     * um golpe "quiet" com a sombra em golpe.
+     */
+    public boolean partnerConflict(int index) {
+        if (!(level() instanceof ServerLevel server) || index < 0 || index >= attacks.size()) {
+            return false;
+        }
+        BossKit.Partner spec = partnerSpec(server);
+        GeoRpgMob other = spec == null ? null : partnerMob(server);
+        if (other == null || !other.isAttacking() || other.attack == null) {
+            return false;
+        }
+        MobAttack mine = attacks.get(index);
+        if (ownerUuid != null && spec.quiet().contains(other.attack.anim())
+                || ownerUuid == null && spec.quiet().contains(mine.anim())) {
+            return true;
+        }
+        List<int[]> theirs = other.dangerAhead();
+        if (theirs.isEmpty()) {
+            return false;
+        }
+        int gap = spec.gapTicks();
+        for (int[] a : dangers(mine, boss == null ? null : boss.moves().get(mine.anim()), 0)) {
+            for (int[] b : theirs) {
+                if (a[0] - gap <= b[1] && b[0] - gap <= a[1]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** O par está num golpe com perigo ainda por vir. */
+    private boolean partnerBusy() {
+        if (!(level() instanceof ServerLevel server) || partnerSpec(server) == null) {
+            return false;
+        }
+        GeoRpgMob other = partnerMob(server);
+        return other != null && !other.dangerAhead().isEmpty();
+    }
+
+    /** O dono: a garra da sombra trouxe o alvo até ele; emenda o primeiro de {@code names} que alcançar. */
+    public void partnerPulled(List<String> names, String by) {
+        if (names.isEmpty()) {
+            return;
+        }
+        partnerChain = names;
+        partnerChainUntil = level().getGameTime() + PARTNER_CHAIN_TICKS;
+        if (isTracked()) {
+            telemetry().note("sombra puxou com " + by);
+        }
+    }
+
+    /** A emenda pedida pela sombra, se ainda vale (e a consome); vazio sem pedido. */
+    public List<String> takePartnerChain() {
+        List<String> out = level().getGameTime() <= partnerChainUntil ? partnerChain : List.of();
+        partnerChain = List.of();
+        return out;
+    }
+
+    /**
+     * O Eco (R4): no impacto do homem ("from"), a sombra trava a mira do impacto dela ("hits") onde o alvo vai estar
+     * quando ele cair; até lá, a marca no ponto travado e os ossos dela virados para lá (DATA_ECHO_YAW).
+     */
+    private void tickEcho() {
+        BossKit.Move m = bossRunner.current();
+        if (m == null || m.echo().isEmpty() || attack == null) {
+            return;
+        }
+        BossKit.Echo echo = m.echo().get();
+        List<MobAttack.Hit> hits = attack.hits();
+        for (int j = 0; j < Math.min(echo.hits().size(), echo.from().size()); j++) {
+            int from = echo.from().get(j) - 1;
+            int to = echo.hits().get(j) - 1;
+            if (from < 0 || to < 0 || from >= hits.size() || to >= hits.size() || hits.get(from).tick() != attackTicks) {
+                continue;
+            }
+            Vec3 at = attackTarget != null && attackTarget.isAlive() ? attackTarget.position() : null;
+            if (at == null) {
+                continue;
+            }
+            int ahead = Math.max(0, hits.get(to).tick() - attackTicks);
+            Vec3 shift = predictPosition(attackTarget, ahead).subtract(at).scale(echo.lead());
+            if (shift.lengthSqr() > ECHO_MAX_SHIFT * ECHO_MAX_SHIFT) {
+                shift = shift.normalize().scale(ECHO_MAX_SHIFT);
+            }
+            echoAims.put(to, at.add(shift));
+            debugAim = at.add(shift);
+        }
+        // a mira que vale agora: a do próximo impacto da sombra que ainda não passou
+        Vec3 current = null;
+        int best = Integer.MAX_VALUE;
+        for (Map.Entry<Integer, Vec3> e : echoAims.entrySet()) {
+            MobAttack.Hit h = hits.get(e.getKey());
+            if (h.tick() + h.window() >= attackTicks && h.tick() < best) {
+                best = h.tick();
+                current = e.getValue();
+            }
+        }
+        float yaw = current == null ? 0F : Mth.clamp(Mth.degreesDifference(getYRot(), yawTo(current)), -100F, 100F);
+        if (Math.abs(entityData.get(DATA_ECHO_YAW) - yaw) > 0.5F) {
+            entityData.set(DATA_ECHO_YAW, yaw == 0F ? 0.01F : yaw);
+        }
+        if (current != null && attackTicks % 2 == 0 && echo.marker().isPresent()
+                && level() instanceof ServerLevel server) {
+            server.sendParticles(echo.marker().get(), current.x, current.y + 0.1, current.z, 6, 0.35, 0.02, 0.35, 0.0);
+        }
+    }
+
+    /** Para onde a sombra presa nele mira no Eco: graus em relação à frente do corpo; 0 fora do Eco. Cliente. */
+    public float getEchoYaw() {
+        return entityData.get(DATA_ECHO_YAW);
+    }
+
+    /** Puxa (para o dono ou para si) ou empurra a vítima ({@link BossKit.Pull}). */
+    private void applyPull(LivingEntity victim, BossKit.Pull pull) {
+        Entity anchor = this;
+        if ("owner".equals(pull.toward())) {
+            GeoRpgMob owner = owner();
+            if (owner != null) {
+                anchor = owner;
+            }
+        }
+        Vec3 d = new Vec3(anchor.getX() - victim.getX(), 0, anchor.getZ() - victim.getZ());
+        double dist = d.length();
+        Vec3 dir = dist < 1.0E-3 ? Vec3.ZERO : d.scale(1.0 / dist);
+        double speed;
+        if (pull.strength() > 0) {
+            // no ar o atrito é 0,91 por tick: v ≈ distância / ~6 ticks de voo baixo (o "up" tira do chão)
+            speed = Math.min(pull.strength(), Math.max(0, dist - pull.stop()) / 6.0);
+        } else {
+            speed = pull.strength();            // negativo: para longe da âncora
+        }
+        victim.setDeltaMovement(dir.x * speed, Math.max(victim.getDeltaMovement().y, 0) + pull.up(), dir.z * speed);
+        victim.hurtMarked = true;
+    }
+
+    /**
+     * O golpe do jogador na sombra solta (D2): forte (dano, crítico ou skill) empurra e atordoa, se a recarga do
+     * atordoamento passou; senão empurra menos. Todo golpe soma lentidão. Nunca tira vida.
+     */
+    private void stagger(DamageSource source, Player player, float amount, BossKit.Stagger s) {
+        boolean skill = !(source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
+                && source.getDirectEntity() == player);
+        boolean critical = player.fallDistance > 0F && !player.onGround() && !player.isInWater();
+        boolean strong = amount >= s.strong() || skill || critical;
+        long now = level().getGameTime();
+        Vec3 from = source.getSourcePosition() != null ? source.getSourcePosition() : player.position();
+        Vec3 away = new Vec3(getX() - from.x, 0, getZ() - from.z);
+        away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize();
+        slow = Math.min(s.slowMax(), slow + s.slowPerHit());
+        slowLeft = s.slowTicks();
+        double push = s.push();
+        String why = skill ? "skill" : critical ? "crítico" : strong ? "golpe forte" : "golpe";
+        if (strong && s.stunTicks() > 0 && now >= stunReadyAt) {
+            stunTicks = s.stunTicks();
+            stunReadyAt = now + s.stunTicks() + s.stunCooldown();
+            if (isAttacking()) {
+                endAttack(false);
+            }
+            if (!s.anim().isEmpty()) {
+                playAction(s.anim(), s.stunTicks());
+            }
+            if (isTracked()) {
+                telemetry().note("sombra atordoada (" + why + ")");
+            }
+        } else {
+            push *= strong ? 0.6 : 0.3;
+            if (isTracked()) {
+                telemetry().note(strong ? "sombra empurrada (" + why + ")" : "sombra lenta (" + why + ")");
+            }
+        }
+        setDeltaMovement(getDeltaMovement().add(away.x * push, 0.08, away.z * push));
+        hasImpulse = true;
+        s.sound().ifPresent(sound -> sound.play(level(), this));
+    }
+
+    /** Atordoada agora (lacaio com "stagger"). */
+    public boolean isStunned() {
+        return stunTicks > 0;
+    }
+
+    /** O quanto da velocidade sobra com a lentidão (1 = normal). */
+    public float slowMul() {
+        return 1F - slow;
     }
 
     /** O mob foi invocado por {@code owner} (lacaio, sombra solta). */
@@ -2124,6 +2423,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         BossKit.Minion m = boss.minion().get();
         minionTicks++;
+        if (stunTicks > 0) {
+            stunTicks--;
+        }
+        if (slowLeft > 0 && --slowLeft == 0) {
+            slow = 0F;
+        }
         boolean ownerGone = ownerUuid != null && !(server.getEntity(ownerUuid) instanceof GeoRpgMob owner
                 && owner.isAlive() && !owner.isDefeated());
         if (ownerGone || m.lifetimeTicks() > 0 && minionTicks >= m.lifetimeTicks()
@@ -2636,8 +2941,16 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Um tick da linha do tempo do ataque: empurrões, partículas e golpes marcados para agora. */
     private void attackStep() {
         if (attackTicks == feintAt && feintInto >= 0) {
-            feint();
-            return;
+            if (!partnerConflict(feintInto)) {
+                feint();
+                return;
+            }
+            // o golpe da finta cairia em cima do da sombra: segue o golpe armado (regra de justiça, R4)
+            feintAt = -1;
+            feintInto = -1;
+            if (isTracked()) {
+                telemetry().note("finta segurada: a vez da sombra");
+            }
         }
         if (attackTicks == hitchAt) {
             // a trava no meio do gesto: a linha do tempo e a animação param (actionRate 0) por hitchTicks
@@ -2668,6 +2981,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 hasImpulse = true;
             }
         }
+        tickEcho();
         for (MobAttack.Hit hit : attack.hits()) {
             int k = attackTicks - hit.tick();
             if (k < 0 || k > hit.window()) {
@@ -2739,6 +3053,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         reportOpenSweeps();
         sweeps.clear();
+        echoAims.clear();
+        if (entityData.get(DATA_ECHO_YAW) != 0F) {
+            entityData.set(DATA_ECHO_YAW, 0F);
+        }
         feintAt = -1;
         feintInto = -1;
         hitchAt = -1;
@@ -2846,6 +3164,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             sweep = sweeps.computeIfAbsent(hit, h -> new Sweep());
             sweep.key = telemetryPrefix() + attack.anim() + "#" + (attack.hits().indexOf(hit) + 1);
         }
+        // o Eco (R4): o impacto da sombra mede o arco a partir da direção que ela travou, não da frente dele
+        Vec3 echoAim = echoAims.get(attack.hits().indexOf(hit));
+        float baseYaw = echoAim == null ? getYRot() : yawTo(echoAim);
         List<LivingEntity> hurt = new ArrayList<>();
         if (hit.aoe()) {
             for (Player player : level().getEntitiesOfClass(Player.class, reach,
@@ -2869,7 +3190,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         for (LivingEntity victim : hurt) {
             BossTelemetry.Outcome miss = null;
             double excess = 0;
-            float off = bearingOffset(victim);
+            float off = bearingOffset(victim, baseYaw);
             if (arc < 360F && (off < lo || off > hi)) {
                 miss = BossTelemetry.Outcome.ARC;
                 excess = off < lo ? lo - off : off - hi;
@@ -2885,12 +3206,16 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                     connected = true;
                     attackConnected = true;
                     setLastHurtMob(victim);
-                    applyPush(victim, hit);
+                    if (extras != null && extras.pull().isPresent()) {
+                        applyPull(victim, extras.pull().get());
+                    } else {
+                        applyPush(victim, hit);
+                    }
                     if (extras != null && extras.hitEffect().isPresent()) {
                         applyHitEffect(victim, extras.hitEffect().get());
                     }
                     if (isTracked()) {
-                        telemetry().damageDealt(damage);
+                        telemetry().damageDealt(damage, telemetryPrefix());
                     }
                     if (sweep != null) {
                         sweep.struck.add(victim.getUUID());
@@ -2927,6 +3252,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 }
             }
         }
+        if (connected && extras != null && extras.pull().map(pl -> "owner".equals(pl.toward()) && pl.strength() > 0)
+                .orElse(false) && ownerUuid != null && level() instanceof ServerLevel server
+                && server.getEntity(ownerUuid) instanceof GeoRpgMob owner && boss != null && boss.partner().isPresent()) {
+            owner.partnerPulled(boss.partner().get().afterPull(), attack.anim());
+        }
         if (connected) {
             hit.sound().ifPresent(sound -> sound.play(level(), this));
             if (level() instanceof ServerLevel server) {
@@ -2937,15 +3267,25 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
     }
 
-    /** Graus do alvo em relação à frente do mob: positivo à direita dele, negativo à esquerda. */
-    private float bearingOffset(Entity target) {
+    /** Graus do alvo em relação a {@code baseYaw} (a frente do mob, ou a mira do Eco): positivo à direita. */
+    private float bearingOffset(Entity target, float baseYaw) {
         double dx = target.getX() - getX();
         double dz = target.getZ() - getZ();
         if (dx * dx + dz * dz < 1.0E-4) {
             return 0F;
         }
         float toTarget = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
-        return Mth.degreesDifference(getYRot(), toTarget);
+        return Mth.degreesDifference(baseYaw, toTarget);
+    }
+
+    /** O yaw (graus, como o do mob) de quem olha daqui para {@code p}. */
+    private float yawTo(Vec3 p) {
+        double dx = p.x - getX();
+        double dz = p.z - getZ();
+        if (dx * dx + dz * dz < 1.0E-4) {
+            return getYRot();
+        }
+        return (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
     }
 
     /** Quanto faltou (blocos) para a caixa do golpe tocar a do alvo. */
@@ -2987,6 +3327,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** O estado para o modo de depuração: o do corpo (golpe, troca, guarda...) ou o que a IA disse. */
     public String debugState() {
+        if (stunTicks > 0) {
+            return "atordoada";
+        }
         if (isDefeated()) {
             return "derrotado";
         }
@@ -3056,6 +3399,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     public boolean hurt(DamageSource source, float amount) {
         // Trocando de fase: nada passa (menos /kill e o vazio).
         if (!level().isClientSide && isTransitioning() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+        // a sombra solta (R4, D2): invulnerável, mas o golpe a empurra, atordoa ou deixa lenta
+        if (!level().isClientSide && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && boss != null
+                && boss.minion().flatMap(BossKit.Minion::stagger).isPresent()
+                && source.getEntity() instanceof Player player && !player.isCreative() && !player.isSpectator()) {
+            stagger(source, player, amount, boss.minion().get().stagger().get());
             return false;
         }
         if (!level().isClientSide && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && (isDefeated()

@@ -576,3 +576,61 @@ duas.
    alto do combo antes do terceiro golpe (trava); o ricochete quica em 2 ou 3 pedras antes do corte.
 8. **Fase 3:** a mira bem adiantada; golpes mais abertos.
 9. No fim o relatório (`run-server/oldstories/boss_reports/`): eu comparo com a linha de base de 06/12.
+
+### R4 (2026-12-10, Java + forja; compileJava limpo; instalado, sem teste no jogo ainda)
+A sombra deixou de alternar a vez com ele: virou **parceira**. R2 e R3 ainda não foram testadas no jogo; o roteiro
+abaixo vem depois dos delas.
+- **Fase 2, Eco com mira própria** (`boss.moves.<combo>_echo.echo`: `hits` 4, 5, 6 repetem `from` 1, 2, 3): no
+  impacto do homem a sombra trava a mira onde o jogador vai estar quando o dela cair (0,6 s, pelo passo dele, `lead` 1,
+  teto de 4 blocos); o impacto dela mede o arco a partir dessa direção, não da frente dele, e o arco caiu de 140° para
+  80° (`ECHO_ARC`). Quem esquiva o homem e segue para o mesmo lado leva o dela; quem para ou volta, escapa. Telegrafia:
+  uma marca violeta no ponto travado (partícula provisória, V2 na R5) e os ossos da sombra presa giram para lá
+  (`DATA_ECHO_YAW` → `GeoRpgMobModel.echo`, gira o `shade_root`).
+- **Fase 3, IA própria** (`ShadeCombatGoal`, ligada por `boss.partner` no JSON dela):
+  - **sanduíche**: fora de golpe, ela rodeia o jogador do lado oposto ao homem (o jogador fica entre os dois);
+  - **corta a rota**: enquanto ele arma ou golpeia, ela fica 3,5 blocos atrás do jogador, do lado oposto a ele,
+    adiantada 0,5 s pelo passo do jogador;
+  - **duplas** (`partner.duos`, ele avisa e ela fecha): corte atrasado → mergulho cortante; leque → mergulho; combo de
+    estocada → varrida de farrapos; combo de varrida → garra que puxa. O primeiro perigo dela cai `after` ticks
+    (10 a 12) depois do último dele;
+  - **pressão**: com ele livre, ela escolhe pelo hábito do jogador lido em relação a ELE: foge dele → garra que puxa;
+    de lado → mergulho; colado nele → varrida por trás; cura → mordida da memória;
+  - **grito**: quem chega a 1,5 bloco dela é empurrado de volta para ele;
+  - **quieta no Iai** (`quiet`): ela se afasta e não ataca.
+- **Regra de justiça** (`GeoRpgMob.partnerConflict`, `gap_ticks` 8): nenhum golpe começa (dele ou dela) se um perigo
+  dele (impacto com janela, corte de linha, pouso) cair a menos de 0,4 s de um perigo ainda por vir do outro. A finta
+  dele é segurada e a trava não arma enquanto a sombra tem perigo pela frente. Telemetria: "dupla: a + b", "dupla
+  perdida (motivo)", "finta segurada: a vez da sombra".
+- **Golpes novos da sombra** (forja `champion_shade.py`): `dive_cut` (sobe, a linha no chão aparece, se joga deitada
+  pela linha e o corte cai no fim; o passo-relâmpago do campeão), `claw_pull` (arremessa a garra a 4 blocos e puxa o
+  jogador até 2 blocos DELE: `boss.moves.claw_pull.pull` com `toward: owner`; acertou, ele emenda um combo,
+  `partner.after_pull`), `shade_scream` (encolhe, abre num grito mudo, empurra em 360° para longe dela) e `rag_sweep`
+  (torce e gira rente ao chão, 300° numa janela de 4 ticks).
+- **D2, a sombra nunca morre** (`boss.minion.stagger`): golpe de 6+ de dano, crítico ou skill → empurrão e 1,5 s
+  atordoada (`shade_reel`: larga o golpe, fica pendurada no ar com as runas apagadas), depois 4 s em que golpe forte só
+  empurra; todo golpe soma lentidão (12% por golpe, até 60%, some em 3 s): voo e gesto mais lentos.
+- **Telemetria**: o dano da sombra sai separado em cada fase ("causou X (sombra Y, Z%)").
+- **Validador** (`mobcheck`): pares do Eco existem e o dela cai depois do dele; puxão com âncora conhecida; resposta da
+  dupla existe; `after` ≥ `gap_ticks`; golpes do dono citados existem (procura quem solta a sombra).
+- **Prévia**: os 5 golpes novos em `art/forge/out/champion_shade/revisao/index.html`
+  (`python -m forge revisao champion_shade --anim dive_cut,claw_pull,shade_scream,rag_sweep,shade_reel`).
+  **Aguardam o seu olho.**
+- **Desvios**: sons e partículas dos golpes novos são os provisórios (sussurros dela e fumaça violeta); a V2 é da R5.
+  A conta da regra de justiça usa a linha do tempo na velocidade 1: a armação acelerada da fase 3 (1,1) adianta o
+  perigo dele e só aumenta a folga; a sombra lenta atrasa o dela (os 8 ticks cobrem o comum).
+
+**Roteiro de teste da R4** (no mesmo salão; `/oldstories boss debug` ligado; depois dos roteiros da R2 e da R3):
+1. **Fase 2, Eco:** fique parado no combo com Eco: o homem acerta e a sombra também. Esquive o primeiro golpe dele
+   andando para um lado e siga andando: a marca violeta aparece à frente de onde você vai, a sombra gira para lá e o
+   dela acerta. Repita esquivando e parando (ou voltando): o dela erra.
+2. **Fase 3, posição:** ande em volta dele: a sombra fica do outro lado de você (o texto acima dela diz "sanduíche").
+   Quando ele arma, ela vai para trás de você ("cortando a rota").
+3. **Duplas:** o corte atrasado dele, e logo depois a linha dela no chão cruzando para onde você foi; o combo dele, e a
+   varrida dela atrás. Nunca os dois perigos juntos: sempre dá para esquivar um, depois o outro.
+4. **Fuja para longe dele:** a garra puxa você até ele, e ele emenda um combo ("emenda do puxão" no relatório).
+5. **Chegue colado nela:** o grito empurra você de volta para ele.
+6. **Iai:** a sombra se afasta e não ataca enquanto ele faz o Iai.
+7. **Bata nela:** golpe comum = ela recua um pouco e fica lenta; golpe forte, crítico ou skill = ela é jogada para trás
+   e fica pendurada, atordoada, com as runas apagadas; logo depois um segundo golpe forte só empurra. Ela nunca morre.
+8. **Relatório:** "Fases" da fase 3 traz "(sombra X, Y%)": a meta é a sombra causar uma fração real do dano dela (um
+   terço é o norte). Eu leio as notas de dupla perdida e de finta segurada.

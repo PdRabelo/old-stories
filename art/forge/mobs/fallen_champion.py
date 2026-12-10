@@ -759,6 +759,8 @@ def _rune_on(kind, i, n, u, t, arg):
     if kind == "strobe":                     # cintilando (saltos)
         return cell_rand(np.array([float(i)]), np.array([math.floor(t * 14)]), np.array([0.0]), 1.0,
                          seed=301)[0] > 0.5
+    if kind == "off":                        # todas apagadas (a sombra atordoada)
+        return False
     if kind == "count":                      # um par a cada corte (o leque: conte os cortes)
         return i < 2 * sum(t >= c for c in arg)
     raise ValueError(kind)
@@ -838,6 +840,7 @@ def breathe(a, L, amp=1.0, k=1):
 # =================================================================================== animação: tempos
 # Instantes de impacto (segundos da animação): a ÚNICA fonte, usada nas poses e nos ticks do JSON.
 ECHO = 0.6                                  # atraso da sombra no Eco (fase 2)
+ECHO_ARC = 80                               # R4: o arco do impacto da sombra no Eco, em volta da mira travada dela
 IDLE_LEN = 3.0
 WALK = dict(L=0.9, stride=22.0, lift=3.3, stance=0.6)        # com 4,2 o joelho subia (marchando); 2,3 arrastava
 RUN = dict(L=0.55, stride=40.0, lift=5.0, stance=0.32)
@@ -1841,9 +1844,10 @@ def combo_attack(name, final, echo, mul=1.0):
         hits.append(swept(h3, 1.0 * mul, 2.4, 360, 0.6, SWING(0.8), SWEEP_FX, 3, 0, aoe=True))
     # sem "lunges": o corpo anda pela animação (model.root_motion), os pés não patinam
     if echo:
-        # a sombra repete os três golpes ECHO depois, com o alcance dela
+        # a sombra repete os três golpes ECHO depois, com o alcance dela; R4: cada um mira sozinho (boss.moves.echo),
+        # onde o jogador vai estar quando ele cair, então o arco é estreito (a mira é que acompanha a esquiva)
         for t0, base in ((h1, 0.8), (h2, 0.8), (h3, 0.8)):
-            hits.append(hit(t0 + ECHO, base * mul, 3.6, 140, 0.35, snd("entity.warden.attack_impact", 1.2, 1.3),
+            hits.append(hit(t0 + ECHO, base * mul, 3.6, ECHO_ARC, 0.35, snd("entity.warden.attack_impact", 1.2, 1.3),
                             SHADE_FX, aoe=True, window=2))
     return {"anim": name, "weight": 3.0, "min_range": 0.0, "max_range": 2.5,
             "length_ticks": ticks(COMBO_LEN + (ECHO if echo else 0.0)),
@@ -1999,7 +2003,10 @@ def mob_json(ident):
                      "height": 1.4, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6},
                     {"tick": hit_tick(h3 + ECHO), "count": 3, "radius": 3.5, "spread_deg": 90,
                      "height": 1.2, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6}],
-                    "sounds": [{"tick": hit_tick(t + ECHO) - 10, **WHISPER} for t in (COMBO_HITS[0], COMBO_HITS[1], h3)]}
+                    "sounds": [{"tick": hit_tick(t + ECHO) - 10, **WHISPER} for t in (COMBO_HITS[0], COMBO_HITS[1], h3)],
+                    # R4: no impacto dele (1, 2, 3) ela trava a mira onde o jogador vai estar quando o dela (4, 5, 6)
+                    # cair: quem esquiva e segue para o mesmo lado leva; quem para ou volta, escapa
+                    "echo": {"hits": [4, 5, 6], "from": [1, 2, 3], "lead": 1.0, "marker": dust((150, 90, 150), 1.0)}}
     # corte atrasado: o hit comum é só o esbarrão do passo; o dano de verdade é a linha (boss.moves)
     atk.append({"anim": "delayed_cut", "weight": 2.2, "min_range": 1.5, "max_range": 9.0,
                 "length_ticks": ticks(DCUT["L"]), "cooldown_ticks": 24, "turn_speed": 30,

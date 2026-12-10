@@ -76,6 +76,8 @@ public class BossTelemetry {
         final long startTick;
         float taken;
         float dealt;
+        /** A parte do "dealt" que veio da sombra solta (R4: ela tem de causar uma fração real do dano da fase 3). */
+        float shadeDealt;
 
         PhaseStat(int phase, long startTick) {
             this.phase = phase;
@@ -133,8 +135,17 @@ public class BossTelemetry {
     }
 
     public void damageDealt(float amount) {
+        damageDealt(amount, "");
+    }
+
+    /** Dano causado; {@code prefix} "sombra:" conta também na parte da sombra. */
+    public void damageDealt(float amount, String prefix) {
         touch();
-        phases.get(phases.size() - 1).dealt += amount;
+        PhaseStat p = phases.get(phases.size() - 1);
+        p.dealt += amount;
+        if (prefix.startsWith("sombra")) {
+            p.shadeDealt += amount;
+        }
     }
 
     /** Resumo de uma linha para o modo de depuração: "impactos 12/40 (30%)". */
@@ -204,6 +215,10 @@ public class BossTelemetry {
             long end = i + 1 < phases.size() ? phases.get(i + 1).startTick : now;
             ph.append(String.format(Locale.ROOT, " [%d] %s, levou %.0f, causou %.0f", p.phase, time(end - p.startTick),
                     p.taken, p.dealt));
+            if (p.shadeDealt > 0) {
+                ph.append(String.format(Locale.ROOT, " (sombra %.0f, %s)", p.shadeDealt,
+                        pct(Math.round(p.shadeDealt), Math.round(p.dealt))));
+            }
         }
         out.add(ph.toString());
         // por golpe: quantas vezes saiu e os impactos somados

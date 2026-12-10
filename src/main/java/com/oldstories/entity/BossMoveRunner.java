@@ -415,7 +415,7 @@ public class BossMoveRunner {
                 outcome = landed ? BossTelemetry.Outcome.HIT : BossTelemetry.Outcome.BLOCKED;
             }
             if (landed) {
-                mob.telemetry().damageDealt(damage);
+                mob.telemetry().damageDealt(damage, mob.telemetryPrefix());
                 mob.setLastHurtMob(player);
                 if (hit.knockback() > 0) {
                     Vec3 away = awayFromLine(player.position(), a, b);

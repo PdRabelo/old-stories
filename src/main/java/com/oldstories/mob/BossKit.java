@@ -25,13 +25,15 @@ import net.minecraft.core.particles.ParticleTypes;
  * <li>moves: extras por golpe, pela "anim" do ataque ({@link Move}): passo-relâmpago, corte em linha, marca no
  *     chão e sons marcados.</li>
  * <li>ai: a IA de combate do duelista ({@link BossAi}): curva por fase, leitura do jogador, punições, emendas, fintas.</li>
+ * <li>partner: a sombra solta como parceira do dono (R4, {@link Partner}): papéis, duplas e a regra de justiça.</li>
  * </ul>
  * Campos que ainda não têm Java (projéteis, fendas, guarda, pilares, sombra solta, falas, trilha, fim
  * ajoelhado) ficam no JSON e são ignorados até existirem.
  */
 public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, List<Phase> phases,
                       Map<String, Move> moves, Optional<Guard> guard, List<Line> lines, Optional<Music> music,
-                      Optional<Defeat> defeat, Optional<Minion> minion, Optional<BossAi> ai) {
+                      Optional<Defeat> defeat, Optional<Minion> minion, Optional<BossAi> ai,
+                      Optional<Partner> partner) {
 
     public static final Codec<BossKit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Translucent.CODEC.optionalFieldOf("translucent").forGetter(BossKit::translucent),
@@ -43,7 +45,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
             Music.CODEC.optionalFieldOf("music").forGetter(BossKit::music),
             Defeat.CODEC.optionalFieldOf("defeat").forGetter(BossKit::defeat),
             Minion.CODEC.optionalFieldOf("minion").forGetter(BossKit::minion),
-            BossAi.CODEC.optionalFieldOf("ai").forGetter(BossKit::ai)
+            BossAi.CODEC.optionalFieldOf("ai").forGetter(BossKit::ai),
+            Partner.CODEC.optionalFieldOf("partner").forGetter(BossKit::partner)
     ).apply(instance, BossKit::new));
 
     /**
@@ -104,18 +107,98 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
     /**
      * Mob invocado por um chefe: some depois de "lifetime_ticks" (0 = nunca) ou de "max_attacks" golpes (0 = sem
      * limite), em cinza; "invulnerable" não leva dano (a sombra solta); "alternate": não ataca enquanto o dono ataca
-     * (e o dono não ataca enquanto ele ataca). Some junto com o dono.
+     * (e o dono não ataca enquanto ele ataca). Some junto com o dono. "stagger": invulnerável, mas reage ao golpe
+     * ({@link Stagger}, decisão D2 da reforma: a sombra nunca morre, só é empurrada, atordoada ou fica lenta).
      */
     public record Minion(int lifetimeTicks, int maxAttacks, boolean invulnerable, boolean alternate,
-                         List<Burst> vanishParticles, Optional<SoundSpec> vanishSound) {
+                         List<Burst> vanishParticles, Optional<SoundSpec> vanishSound, Optional<Stagger> stagger) {
         public static final Codec<Minion> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 72000).optionalFieldOf("lifetime_ticks", 0).forGetter(Minion::lifetimeTicks),
                 Codec.intRange(0, 100).optionalFieldOf("max_attacks", 0).forGetter(Minion::maxAttacks),
                 Codec.BOOL.optionalFieldOf("invulnerable", false).forGetter(Minion::invulnerable),
                 Codec.BOOL.optionalFieldOf("alternate", false).forGetter(Minion::alternate),
                 Burst.CODEC.listOf().optionalFieldOf("vanish_particles", List.of()).forGetter(Minion::vanishParticles),
-                SoundSpec.CODEC.optionalFieldOf("vanish_sound").forGetter(Minion::vanishSound)
+                SoundSpec.CODEC.optionalFieldOf("vanish_sound").forGetter(Minion::vanishSound),
+                Stagger.CODEC.optionalFieldOf("stagger").forGetter(Minion::stagger)
         ).apply(instance, Minion::new));
+    }
+
+    /**
+     * A reação do lacaio invulnerável ao golpe do jogador (D2). Golpe forte (dano de pelo menos "strong", crítico ou
+     * skill): empurrado ("push", blocos/tick, para longe de quem bateu) e atordoado por "stun_ticks" (larga o golpe em
+     * curso e toca "anim"); depois disso, "stun_cooldown" ticks em que golpe forte só empurra e deixa lento (nada de
+     * atordoar em cadeia). Golpe comum: "slow_per_hit" de lentidão (soma até "slow_max", some em "slow_ticks" sem
+     * apanhar) e um empurrão menor. A lentidão tira velocidade do voo e da armação.
+     */
+    public record Stagger(float strong, float push, int stunTicks, String anim, int stunCooldown, float slowPerHit,
+                          float slowMax, int slowTicks, Optional<SoundSpec> sound) {
+        public static final Codec<Stagger> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.floatRange(0F, 1000F).optionalFieldOf("strong", 6F).forGetter(Stagger::strong),
+                Codec.floatRange(0F, 3F).optionalFieldOf("push", 0.8F).forGetter(Stagger::push),
+                Codec.intRange(0, 200).optionalFieldOf("stun_ticks", 30).forGetter(Stagger::stunTicks),
+                Codec.STRING.optionalFieldOf("anim", "").forGetter(Stagger::anim),
+                Codec.intRange(0, 2000).optionalFieldOf("stun_cooldown", 80).forGetter(Stagger::stunCooldown),
+                Codec.floatRange(0F, 1F).optionalFieldOf("slow_per_hit", 0.12F).forGetter(Stagger::slowPerHit),
+                Codec.floatRange(0F, 0.9F).optionalFieldOf("slow_max", 0.6F).forGetter(Stagger::slowMax),
+                Codec.intRange(1, 2000).optionalFieldOf("slow_ticks", 60).forGetter(Stagger::slowTicks),
+                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Stagger::sound)
+        ).apply(instance, Stagger::new));
+    }
+
+    /**
+     * A sombra solta como parceira do dono (R4 da reforma do Campeão Caído). Ela não alterna a vez com ele: os dois
+     * podem estar em golpe ao mesmo tempo, mas os PERIGOS (impactos, cortes de linha, pouso) de um nunca caem a menos
+     * de "gap_ticks" dos do outro (a regra de justiça: nunca dois golpes inevitáveis sobrepostos).
+     * <ul>
+     * <li>cut_*: enquanto ele arma ou golpeia, ela corta a rota de fuga: fica "cut_distance" blocos atrás do jogador,
+     *     do lado oposto ao dono, adiantada "cut_lead" segundos pelo passo do jogador, a "cut_height" do chão.</li>
+     * <li>orbit_*: fora disso, rodeia o jogador do lado oposto ao dono (o jogador fica entre os dois).</li>
+     * <li>duos: golpes em dupla ({@link Duo}): ele avisa, ela fecha o lado.</li>
+     * <li>quiet: golpes do dono em que ela se afasta e não ataca (o Iai).</li>
+     * <li>after_pull: quando a garra dela puxa o jogador até ele, ele emenda o primeiro destes que alcança.</li>
+     * <li>repel / repel_range: quem chega a menos de "repel_range" dela leva este golpe (o grito que empurra de volta
+     *     para ele), se a regra de justiça deixar.</li>
+     * </ul>
+     */
+    public record Partner(int gapTicks, float cutDistance, float cutHeight, float cutLead, float orbitRadius,
+                          float orbitHeight, List<Duo> duos, List<String> quiet, List<String> afterPull,
+                          Optional<String> repel, float repelRange) {
+        public static final Codec<Partner> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 100).optionalFieldOf("gap_ticks", 8).forGetter(Partner::gapTicks),
+                Codec.floatRange(0.5F, 16F).optionalFieldOf("cut_distance", 3F).forGetter(Partner::cutDistance),
+                Codec.floatRange(0F, 8F).optionalFieldOf("cut_height", 0.6F).forGetter(Partner::cutHeight),
+                Codec.floatRange(0F, 3F).optionalFieldOf("cut_lead", 0.5F).forGetter(Partner::cutLead),
+                Codec.floatRange(1F, 16F).optionalFieldOf("orbit_radius", 4.5F).forGetter(Partner::orbitRadius),
+                Codec.floatRange(0F, 8F).optionalFieldOf("orbit_height", 1F).forGetter(Partner::orbitHeight),
+                Duo.CODEC.listOf().optionalFieldOf("duos", List.of()).forGetter(Partner::duos),
+                Codec.STRING.listOf().optionalFieldOf("quiet", List.of()).forGetter(Partner::quiet),
+                Codec.STRING.listOf().optionalFieldOf("after_pull", List.of()).forGetter(Partner::afterPull),
+                Codec.STRING.optionalFieldOf("repel").forGetter(Partner::repel),
+                Codec.floatRange(0F, 8F).optionalFieldOf("repel_range", 2.5F).forGetter(Partner::repelRange)
+        ).apply(instance, Partner::new));
+
+        /** A dupla que responde ao golpe {@code ownerAnim} do dono, ou null. */
+        public Duo duoFor(String ownerAnim) {
+            for (Duo d : duos) {
+                if (d.owner().equals(ownerAnim)) {
+                    return d;
+                }
+            }
+            return null;
+        }
+    }
+
+    /**
+     * Golpe em dupla: quando o dono começa "owner", ela responde com "answer" de modo que o primeiro perigo dela caia
+     * "after" ticks depois do último perigo dele (tem de ser pelo menos o "gap_ticks"). Ele avisa (a linha, a armação),
+     * ela fecha o lado para onde o jogador fugiu; a saída é o outro lado, ou parar depois da primeira esquiva.
+     */
+    public record Duo(String owner, String answer, int after) {
+        public static final Codec<Duo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.fieldOf("owner").forGetter(Duo::owner),
+                Codec.STRING.fieldOf("answer").forGetter(Duo::answer),
+                Codec.intRange(0, 100).optionalFieldOf("after", 10).forGetter(Duo::after)
+        ).apply(instance, Duo::new));
     }
 
     /** Invocação na troca de fase: "count" mobs "mob" em volta, a "radius" blocos, "delay_ticks" depois do fim da troca. */
@@ -240,11 +323,13 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
     /**
      * Extras de um golpe. "dash" (um) ou "dashes" (vários, em ordem) são passos-relâmpago ({@link Dash});
      * "line_hits" ferem ao longo da linha que um passo deixou, num tick posterior (o corte atrasado);
-     * "line_marker" desenha a linha no chão antes (telegrafia); "sounds" tocam nos ticks deles.
+     * "line_marker" desenha a linha no chão antes (telegrafia); "sounds" tocam nos ticks deles. "echo": impactos da
+     * sombra que miram por conta própria ({@link Echo}); "pull": os impactos do golpe puxam ou empurram ({@link Pull}).
      */
     public record Move(Optional<Dash> dash, List<Dash> dashes, List<LineHit> lineHits, Optional<LineMarker> lineMarker,
                        List<TimedSound> sounds, List<Wave> projectiles, List<Wave> fissures, List<Scar> scars,
-                       Optional<Leap> leap, Optional<Pillar> pillar, Optional<Iai> iai, Optional<HitEffect> hitEffect) {
+                       Optional<Leap> leap, Optional<Pillar> pillar, Optional<Iai> iai, Optional<HitEffect> hitEffect,
+                       Optional<Echo> echo, Optional<Pull> pull) {
         public static final Codec<Move> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Dash.CODEC.optionalFieldOf("dash").forGetter(Move::dash),
                 Dash.CODEC.listOf().optionalFieldOf("dashes", List.of()).forGetter(Move::dashes),
@@ -257,7 +342,9 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Leap.CODEC.optionalFieldOf("leap").forGetter(Move::leap),
                 Pillar.CODEC.optionalFieldOf("pillar").forGetter(Move::pillar),
                 Iai.CODEC.optionalFieldOf("iai").forGetter(Move::iai),
-                HitEffect.CODEC.optionalFieldOf("hit_effect").forGetter(Move::hitEffect)
+                HitEffect.CODEC.optionalFieldOf("hit_effect").forGetter(Move::hitEffect),
+                Echo.CODEC.optionalFieldOf("echo").forGetter(Move::echo),
+                Pull.CODEC.optionalFieldOf("pull").forGetter(Move::pull)
         ).apply(instance, Move::new));
 
         /** "dash" e "dashes" juntos, na ordem. */
@@ -267,6 +354,37 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
             out.addAll(dashes);
             return out;
         }
+    }
+
+    /**
+     * O Eco da fase 2 com mira própria (R4). "hits" são os impactos da sombra (índices de "hits" do golpe, a partir de
+     * 1) e "from" os do homem que cada um repete, na mesma ordem. No impacto do homem a sombra trava a mira onde o
+     * alvo vai estar quando o dela cair (pelo passo dele, vezes "lead"): quem esquiva o homem e segue para o mesmo lado
+     * leva o dela; quem para ou volta, escapa. O impacto dela mede o arco a partir da direção travada, não da frente do
+     * homem. "marker": partícula no ponto travado até o impacto (telegrafia provisória; a V2 vem na R5).
+     */
+    public record Echo(List<Integer> hits, List<Integer> from, float lead, Optional<ParticleOptions> marker) {
+        public static final Codec<Echo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(1, 32).listOf().fieldOf("hits").forGetter(Echo::hits),
+                Codec.intRange(1, 32).listOf().fieldOf("from").forGetter(Echo::from),
+                Codec.floatRange(0F, 1.5F).optionalFieldOf("lead", 1F).forGetter(Echo::lead),
+                ParticleTypes.CODEC.optionalFieldOf("marker").forGetter(Echo::marker)
+        ).apply(instance, Echo::new));
+    }
+
+    /**
+     * Puxão (ou empurrão) dos impactos do golpe, no lugar do "knockback". "toward": "owner" (para o dono: a garra da
+     * sombra que traz o jogador até o homem) ou "self" (para o próprio mob). "strength" > 0 puxa, com a força que leva
+     * o alvo até "stop" blocos da âncora (no máximo "strength" blocos/tick); < 0 empurra para longe dela, com essa
+     * força. "up": quanto ergue (tira do chão, para o atrito não comer o puxão).
+     */
+    public record Pull(String toward, float strength, float up, float stop) {
+        public static final Codec<Pull> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.optionalFieldOf("toward", "self").forGetter(Pull::toward),
+                Codec.floatRange(-3F, 3F).optionalFieldOf("strength", 1F).forGetter(Pull::strength),
+                Codec.floatRange(0F, 2F).optionalFieldOf("up", 0.3F).forGetter(Pull::up),
+                Codec.floatRange(0F, 8F).optionalFieldOf("stop", 2F).forGetter(Pull::stop)
+        ).apply(instance, Pull::new));
     }
 
     /**

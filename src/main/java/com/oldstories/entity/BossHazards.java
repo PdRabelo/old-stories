@@ -226,7 +226,7 @@ public class BossHazards {
                     targetLanded = landed;
                 }
                 if (landed) {
-                    mob.telemetry().damageDealt(damage(wave.damage() * damageMul));
+                    mob.telemetry().damageDealt(damage(wave.damage() * damageMul), mob.telemetryPrefix());
                     mob.setLastHurtMob(p);
                     if (wave.knockback() > 0) {
                         p.knockback(wave.knockback(), -dir.x, -dir.z);
@@ -287,7 +287,7 @@ public class BossHazards {
                         landedOnTarget = landed;
                     }
                     if (landed) {
-                        mob.telemetry().damageDealt(damage(scar.damage() * damageMul));
+                        mob.telemetry().damageDealt(damage(scar.damage() * damageMul), mob.telemetryPrefix());
                         mob.setLastHurtMob(p);
                     }
                 }

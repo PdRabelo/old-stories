@@ -206,6 +206,19 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             return;
         }
         if (mob.canStartAttack()) {
+            // R4: a garra da sombra trouxe o jogador até ele: emenda na hora (o golpe vem da lista "after_pull" dela)
+            List<String> pulled = mob.takePartnerChain();
+            if (!pulled.isEmpty()) {
+                int next = firstReachable(pulled, target);
+                if (next >= 0) {
+                    planned = next;
+                    patience = 0;
+                    approachTicks = 0;
+                    routine = null;
+                    punishing = null;
+                    mob.telemetry().note("emenda do puxão: " + mob.attackAt(next).anim());
+                }
+            }
             if (planned < 0 && ai != null) {
                 // a paciência da fase: rodeia um pouco antes de escolher (punindo um hábito, não espera)
                 if (patience < 0) {

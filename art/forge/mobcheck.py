@@ -10,6 +10,9 @@ monta o esquema. Por cima, as regras que o codec não tem ou que só existem no 
     - golpe (hit/raio) no tick >= length_ticks; max_range < min_range; ataque sem hits, raios ou feixe;
     - extras de chefe (boss.moves) com tick depois do fim do golpe, ou para um golpe que não existe;
     - fases citando golpes que não existem; animação que não existe no .animation.json;
+    - R4: Eco ("echo") com impacto que não existe ou que cai antes do impacto dele; puxão com "toward" desconhecido;
+      parceria ("partner") com dupla cuja resposta não existe, "after" menor que "gap_ticks" (a regra de justiça),
+      ou citando golpes do dono que não existem;
     - som "oldstories:*" que não está no sounds.json; efeito V2 que não está em assets/oldstories/fx;
   AVISOS:
     - max_range maior que o alcance do primeiro impacto (caixa de ataque do vanilla + reach + bote até ele), em golpe
@@ -472,6 +475,66 @@ def _check_ai(ai: dict | None, attacks: dict, rep: Report) -> None:
                 rep.err(f"{p}.phases[{i}]", "patience_min maior que patience_max")
 
 
+def _check_echo_pull(name: str, move: dict, attack: dict, rep: Report) -> None:
+    """R4: o Eco aponta impactos que existem, em pares (o dele antes do dela); o puxão tem âncora conhecida."""
+    p = f"model.boss.moves.{name}"
+    hits = attack.get("hits", [])
+    echo = move.get("echo")
+    if echo:
+        mine, theirs = echo.get("hits", []), echo.get("from", [])
+        if len(mine) != len(theirs):
+            rep.err(f"{p}.echo", f"\"hits\" ({len(mine)}) e \"from\" ({len(theirs)}) têm de ter o mesmo tamanho")
+        for a, b in zip(theirs, mine):
+            if not (1 <= a <= len(hits) and 1 <= b <= len(hits)):
+                rep.err(f"{p}.echo", f"impacto {a} -> {b} fora de \"hits\" (1..{len(hits)})")
+            elif hits[b - 1]["tick"] <= hits[a - 1]["tick"]:
+                rep.err(f"{p}.echo", f"o impacto da sombra ({b}, tick {hits[b - 1]['tick']}) tem de cair depois do "
+                                     f"dele ({a}, tick {hits[a - 1]['tick']}): a mira trava no dele")
+    pull = move.get("pull")
+    if pull and pull.get("toward", "self") not in ("self", "owner"):
+        rep.err(f"{p}.pull", f"toward {pull.get('toward')!r}: vale \"self\" ou \"owner\"")
+
+
+def _owner_attacks(data: dict) -> set[str] | None:
+    """Os golpes do dono de uma sombra solta: o mob instalado cujas fases a soltam (shade_entity com o mesmo modelo)."""
+    me = (data.get("model") or {}).get("geo", "").split(":")[-1]
+    for path in sorted((DATA / "mob").glob("*.json")):
+        try:
+            other = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        phases = ((other.get("model") or {}).get("boss") or {}).get("phases", [])
+        if any(ph.get("shade_entity", "").split(":")[-1] == me for ph in phases):
+            return {a.get("anim", "attack") for a in other["model"].get("attacks", [])}
+    return None
+
+
+def _check_partner(data: dict, partner: dict | None, attacks: dict, rep: Report) -> None:
+    """R4: as duplas respondem com golpes dela e respeitam a regra de justiça; os golpes citados do dono existem."""
+    if not partner:
+        return
+    p = "model.boss.partner"
+    gap = partner.get("gap_ticks", 8)
+    owner = _owner_attacks(data)
+    if owner is None:
+        rep.warn(p, "nenhum mob instalado solta esta sombra (phases[].shade_entity): os golpes do dono não foram "
+                    "conferidos")
+    for i, d in enumerate(partner.get("duos", [])):
+        if d.get("answer") not in attacks:
+            rep.err(f"{p}.duos[{i}]", f"resposta {d.get('answer')!r} não existe em model.attacks")
+        if d.get("after", 10) < gap:
+            rep.err(f"{p}.duos[{i}]", f"after {d.get('after', 10)} < gap_ticks {gap}: a resposta cairia em cima do "
+                                      "golpe dele (a regra de justiça a seguraria sempre)")
+        if owner is not None and d.get("owner") not in owner:
+            rep.err(f"{p}.duos[{i}]", f"golpe do dono {d.get('owner')!r} não existe")
+    if partner.get("repel") and partner["repel"] not in attacks:
+        rep.err(f"{p}.repel", f"golpe {partner['repel']!r} não existe em model.attacks")
+    for f in ("quiet", "after_pull"):
+        for n in partner.get(f, []):
+            if owner is not None and n not in owner:
+                rep.err(f"{p}.{f}", f"golpe do dono {n!r} não existe")
+
+
 def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: Path | None = None) -> Report:
     """anim_path: o .animation.json a conferir (o recém-gerado pela forja, antes de instalar); sem ele, o instalado."""
     schema = schema or JavaSchema()
@@ -519,6 +582,7 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                 rep.err(p, "extras para um golpe que não existe em model.attacks")
                 continue
             L = attacks[name].get("length_ticks", 0)
+            _check_echo_pull(name, move, attacks[name], rep)
             for where, t in _move_ticks(move):
                 if t >= L:
                     rep.err(p, f"{where} = {t} depois do fim do golpe (length_ticks {L}): nunca acontece")
@@ -531,6 +595,7 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
             if ph.get("opener") and ph["opener"] not in attacks:
                 rep.err(p, f"opener {ph['opener']!r} não existe")
         _check_ai(boss.get("ai"), attacks, rep)
+        _check_partner(data, boss.get("partner"), attacks, rep)
         guard = boss.get("guard")
         if guard and guard.get("riposte", "riposte") not in attacks:
             rep.err("model.boss.guard", f"riposte {guard.get('riposte', 'riposte')!r} não existe em model.attacks")

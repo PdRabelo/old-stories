@@ -188,7 +188,7 @@ public class BossMoveRunner {
             case "line" -> {
                 Vec3[] line = lineOf(cue.dash(), target, level);
                 if (line != null) {
-                    playAlong(level, id, line[0], line[1], cue.spacing(), cue.radius(), 0F);
+                    playAlong(level, id, line[0], line[1], cue.spacing(), cue.radius(), 0F, 0);
                 }
             }
             case "target" -> {
@@ -290,7 +290,7 @@ public class BossMoveRunner {
      * trecho; com {@code delay} > 0, um trecho depois do outro (ticks por trecho), pela fila dos perigos.
      */
     private void playAlong(ServerLevel level, net.minecraft.resources.ResourceLocation id, Vec3 a, Vec3 b,
-                           float spacing, float radius, float delay) {
+                           float spacing, float radius, float delay, int age) {
         Vec3 d = b.subtract(a);
         double len = d.horizontalDistance();
         Vec3 dir = len < 1.0E-3 ? facing() : new Vec3(d.x / len, 0, d.z / len);
@@ -299,7 +299,7 @@ public class BossMoveRunner {
             Vec3 p = a.add(d.scale((k + 0.5) / n));
             int wait = Math.round(k * delay);
             if (wait <= 0) {
-                com.oldstories.fx.FxNet.play(level, id, p, dir, radius, null, mob, List.of());
+                com.oldstories.fx.FxNet.play(level, id, p, dir, radius, null, mob, List.of(), age);
             } else {
                 mob.getHazards().playLater(id, p, dir, radius, wait);
             }
@@ -321,8 +321,8 @@ public class BossMoveRunner {
             leapLanding = null;
             leap.landFx().ifPresent(fx -> {
                 float yaw = mob.getYRot() * Mth.DEG_TO_RAD;
-                com.oldstories.fx.FxNet.play(level, net.minecraft.resources.ResourceLocation.parse(
-                        fx.contains(":") ? fx : "oldstories:" + fx), mob.position(), new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)));
+                com.oldstories.fx.FxNet.play(level, BossKit.fxId(fx, mob.bossPhaseNumber()), mob.position(),
+                        new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)));
             });
         }
     }
@@ -531,7 +531,9 @@ public class BossMoveRunner {
                     // V2: o risco nasce uma vez, quando a linha trava; o próprio efeito dura até o corte
                     if (!markedFx[i]) {
                         markedFx[i] = true;
-                        playAlong(level, BossKit.fxId(marker.fx().get()), a, b, marker.fxSpacing(), 0F, 0F);
+                        int age = marker.fxTicks() <= 0 ? 0 : Math.max(0, marker.fxTicks() - (dangerTick(i, dashes.get(i)) - tick));
+                        playAlong(level, BossKit.fxId(marker.fx().get(), mob.bossPhaseNumber()), a, b,
+                                marker.fxSpacing(), 0F, 0F, age);
                     }
                 } else {
                     drawLine(level, marker, a, b);
@@ -611,7 +613,8 @@ public class BossMoveRunner {
                 sound.sound(), net.minecraft.sounds.SoundSource.HOSTILE, sound.volume(), sound.pitch()));
         // o corte acende na linha inteira
         if (hit.fx().isPresent()) {
-            playAlong(level, BossKit.fxId(hit.fx().get()), a, b, hit.fxSpacing(), 0F, hit.fxDelay());
+            playAlong(level, BossKit.fxId(hit.fx().get(), mob.bossPhaseNumber()), a, b, hit.fxSpacing(), 0F,
+                    hit.fxDelay(), 0);
             return;
         }
         Vec3 d = b.subtract(a);

@@ -66,7 +66,7 @@ public class BossHazards {
 
     /** Zona que carrega o visual V2 de um perigo (anda com a onda, fica parada com a cicatriz). */
     private SpellZone zone(ServerLevel level, String fx, Vec3 at, Vec3 dir) {
-        return SpellZone.spawn(level, at, dir, BossKit.fxId(fx), 0F, level.getRandom().nextLong(), mob);
+        return SpellZone.spawn(level, at, dir, BossKit.fxId(fx, mob.bossPhaseNumber()), 0F, level.getRandom().nextLong(), mob);
     }
 
     /** Solta as ondas de um golpe, em leque, a partir de onde o mob está virado. */
@@ -79,6 +79,10 @@ public class BossHazards {
             Vec3 dir = new Vec3(-Mth.sin(a), 0, Mth.cos(a));
             Vec3 start = mob.position().add(dir.scale(0.8)).add(0, ground ? 0.05 : CRESCENT_HEIGHT, 0);
             Moving m = new Moving(wave, ground, start, dir, damageMul, key(ground ? "/fenda" : "/onda"));
+            if (wave.launchFx().isPresent()) {
+                com.oldstories.fx.FxNet.play(level, BossKit.fxId(wave.launchFx().get(), mob.bossPhaseNumber()),
+                        ground ? start.add(0, -0.05, 0) : start, dir, 0F, null, mob, List.of());
+            }
             if (wave.fx().isPresent()) {
                 m.zone = zone(level, wave.fx().get(), start, dir);
             }
@@ -301,7 +305,7 @@ public class BossHazards {
 
         private void burstEnd(ServerLevel level) {
             if (wave.endFx().isPresent()) {
-                com.oldstories.fx.FxNet.play(level, BossKit.fxId(wave.endFx().get()), pos, dir, 0F, null, mob, List.of());
+                com.oldstories.fx.FxNet.play(level, BossKit.fxId(wave.endFx().get(), mob.bossPhaseNumber()), pos, dir, 0F, null, mob, List.of());
                 return;
             }
             if (zone == null) {
@@ -353,7 +357,7 @@ public class BossHazards {
             Vec3 face = zone != null ? zone.forward() : new Vec3(0, 0, 1);
             dropZone();
             if (scar.blastFx().isPresent()) {
-                com.oldstories.fx.FxNet.play(level, BossKit.fxId(scar.blastFx().get()), at, face, scar.blastRadius(),
+                com.oldstories.fx.FxNet.play(level, BossKit.fxId(scar.blastFx().get(), mob.bossPhaseNumber()), at, face, scar.blastRadius(),
                         null, mob, List.of());
             } else {
                 level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);

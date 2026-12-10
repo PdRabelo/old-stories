@@ -514,9 +514,11 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * Antes do "lock_tick" do passo a linha segue o alvo; depois fica onde travou. Com vários passos, desenha todos os
      * que já travaram. "fx" (R5): efeito V2 de um trecho, tocado uma vez por trecho ("fx_spacing" blocos) quando a
      * linha do passo trava; com ele, a "particle" (agora opcional) só desenha a linha que ainda segue o alvo.
+     * "fx_ticks": a duração de projeto do risco; o efeito começa "adiantado" para o fim dele cair no tick do corte daquele
+     * passo (o primeiro "line_hits" dele), qualquer que seja a espera. 0 = começa do início.
      */
     public record LineMarker(int fromTick, int toTick, Optional<ParticleOptions> particle, float spacing,
-                             int everyTicks, Optional<String> fx, float fxSpacing) {
+                             int everyTicks, Optional<String> fx, float fxSpacing, int fxTicks) {
         public static final Codec<LineMarker> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("from_tick").forGetter(LineMarker::fromTick),
                 Codec.intRange(0, 400).fieldOf("to_tick").forGetter(LineMarker::toTick),
@@ -524,13 +526,19 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.floatRange(0.1F, 4F).optionalFieldOf("spacing", 0.5F).forGetter(LineMarker::spacing),
                 Codec.intRange(1, 40).optionalFieldOf("every_ticks", 2).forGetter(LineMarker::everyTicks),
                 Codec.STRING.optionalFieldOf("fx").forGetter(LineMarker::fx),
-                Codec.floatRange(0.25F, 8F).optionalFieldOf("fx_spacing", 1F).forGetter(LineMarker::fxSpacing)
+                Codec.floatRange(0.25F, 8F).optionalFieldOf("fx_spacing", 1F).forGetter(LineMarker::fxSpacing),
+                Codec.intRange(0, 400).optionalFieldOf("fx_ticks", 0).forGetter(LineMarker::fxTicks)
         ).apply(instance, LineMarker::new));
     }
 
     /** Id de efeito V2 de um campo do JSON: sem namespace, é do mod. */
     public static net.minecraft.resources.ResourceLocation fxId(String id) {
         return net.minecraft.resources.ResourceLocation.parse(id.contains(":") ? id : "oldstories:" + id);
+    }
+
+    /** Idem, com "{phase}" trocado pelo número da fase do chefe (1, 2, 3): a cor por fase (R5). */
+    public static net.minecraft.resources.ResourceLocation fxId(String id, int phase) {
+        return fxId(id.replace("{phase}", Integer.toString(Math.max(1, phase))));
     }
 
     /** Um som num tick do golpe: {@code {"tick": 12, "sound": "...", "volume": 1, "pitch": 1}}. */
@@ -547,11 +555,12 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * giradas "offset_deg" da frente), a "speed" blocos/s até "range" blocos; cada uma acerta cada jogador uma vez
      * ("damage" × o dano do mob) numa faixa de "width" blocos. "particles": o rastro a cada tick (sem nada, um padrão).
      * "fx" (R5): o visual V2 da onda, preso a uma zona que anda com ela (no lugar das partículas); "end_fx": o efeito
-     * de quando ela acaba (parede ou alcance).
+     * de quando ela acaba (parede ou alcance); "launch_fx": efeito pontual na saída de cada onda, virado para ela (o chão
+     * de verdade subindo da fenda é calculado na saída: preso à zona, seria arrastado).
      */
     public record Wave(int tick, int count, float spreadDeg, float offsetDeg, float speed, float range, float width,
                        float damage, float knockback, Optional<SoundSpec> sound, List<Burst> particles,
-                       Optional<String> fx, Optional<String> endFx) {
+                       Optional<String> fx, Optional<String> endFx, Optional<String> launchFx) {
         public static final Codec<Wave> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Wave::tick),
                 Codec.intRange(1, 16).optionalFieldOf("count", 1).forGetter(Wave::count),
@@ -565,7 +574,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Wave::sound),
                 Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Wave::particles),
                 Codec.STRING.optionalFieldOf("fx").forGetter(Wave::fx),
-                Codec.STRING.optionalFieldOf("end_fx").forGetter(Wave::endFx)
+                Codec.STRING.optionalFieldOf("end_fx").forGetter(Wave::endFx),
+                Codec.STRING.optionalFieldOf("launch_fx").forGetter(Wave::launchFx)
         ).apply(instance, Wave::new));
     }
 

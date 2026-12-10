@@ -2259,7 +2259,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 // R5: a marca V2 nasce uma vez no ponto travado e dura até o impacto dela (o efeito tem esse tempo)
                 Vec3 mark = at.add(shift);
                 Vec3 dir = mark.subtract(position()).multiply(1, 0, 1);
-                FxNet.play(server, BossKit.fxId(echo.markerFx().get()), mark,
+                FxNet.play(server, BossKit.fxId(echo.markerFx().get(), bossPhaseNumber()), mark,
                         dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize(), 0F, null, this, List.of());
             }
         }

@@ -409,7 +409,7 @@ class DecalLayer:
                                 "scroll": (float(sc[0]), float(sc[1])), "color": ColorCurve(p.get("color")),
                                 "alpha": Curve(p.get("alpha"), 1.0), "rim": p.get("rim", "none"),
                                 "additive": p.get("blend", "translucent") == "additive",
-                                "local": p.get("map", "world") == "local", "spin": float(p.get("spin", 0)),
+                                "local": p.get("map", "world") in ("local", "forward"), "spin": float(p.get("spin", 0)),
                                 "flicker": min(1.0, max(0.0, float(p.get("flicker", 0))))})
         pr = d.get("prints")
         self.prints = None if not pr else {

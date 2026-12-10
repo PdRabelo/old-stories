@@ -576,8 +576,8 @@ def partner_moves():
 
 def mob_json(ident):
     """O JSON do mob com os efeitos V2 dos golpes dela (R5; fx/skills/champion_strikes.py)."""
-    from forge.fx.skills import champion_strikes as CS
-    return CS.apply_shade(_mob_json(ident))
+    from forge.fx.skills import champion_hazards as CH, champion_strikes as CS
+    return CH.apply_shade(CS.apply_shade(_mob_json(ident)))
 
 
 def _mob_json(ident):

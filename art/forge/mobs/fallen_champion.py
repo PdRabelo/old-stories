@@ -1989,9 +1989,9 @@ def ai_json():
 
 
 def mob_json(ident):
-    """O JSON do mob com os efeitos V2 dos golpes (R5: rastros, acertos, aparo; fx/skills/champion_strikes.py)."""
-    from forge.fx.skills import champion_strikes as CS
-    return CS.apply_champion(_mob_json(ident))
+    """O JSON do mob com os efeitos V2 (R5: golpes em fx/skills/champion_strikes.py, perigos em champion_hazards.py)."""
+    from forge.fx.skills import champion_hazards as CH, champion_strikes as CS
+    return CH.apply_champion(CS.apply_champion(_mob_json(ident)))
 
 
 def _mob_json(ident):

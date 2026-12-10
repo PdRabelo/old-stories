@@ -39,8 +39,17 @@ public final class FxNet {
      */
     public static long play(ServerLevel level, ResourceLocation fx, Vec3 origin, Vec3 forward, float radius,
                             @Nullable Entity attach, @Nullable Entity owner, List<Vec3> sources) {
+        return play(level, fx, origin, forward, radius, attach, owner, sources, 0);
+    }
+
+    /**
+     * Idem, começando {@code ageTicks} ticks "adiantado" (o cliente pula o começo do efeito: o risco que termina no tick
+     * do corte, qualquer que seja a espera).
+     */
+    public static long play(ServerLevel level, ResourceLocation fx, Vec3 origin, Vec3 forward, float radius,
+                            @Nullable Entity attach, @Nullable Entity owner, List<Vec3> sources, int ageTicks) {
         long seed = level.getRandom().nextLong();
-        FxPlayPayload payload = new FxPlayPayload(fx, origin, forward, seed, level.getGameTime(), radius,
+        FxPlayPayload payload = new FxPlayPayload(fx, origin, forward, seed, level.getGameTime() - Math.max(0, ageTicks), radius,
                 attach == null ? -1 : attach.getId(), owner == null ? -1 : owner.getId(), sources);
         PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(BlockPos.containing(origin)), payload);
         return seed;

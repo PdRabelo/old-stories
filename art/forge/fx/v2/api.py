@@ -172,7 +172,7 @@ SCHEMA = {
 
 #  campos de cada passe do decalque (o QA confere cada um)
 PASS_FIELDS = {"texture": "str", "tile": "num", "scroll": "vec2", "color": "color", "alpha": "curve",
-               "rim": {"none", "tint", "fade"}, "blend": {"translucent", "additive"}, "map": {"world", "local"},
+               "rim": {"none", "tint", "fade"}, "blend": {"translucent", "additive"}, "map": {"world", "local", "forward"},
                "spin": "num", "flicker": "num"}
 
 

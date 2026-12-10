@@ -517,7 +517,9 @@ def whoosh(ctx, kind="pass", speed=1.0, pitch=1.0):
 
 @recipe("blade", {"swing": ("impact", 0.42, False), "thrust": ("impact", 0.3, False),
                   "shade": ("impact", 0.55, False), "hit": ("impact", 0.45, False),
-                  "parry": ("impact", 0.6, False), "macula": ("impact", 0.5, False)}, speed=1.0, weight=1.0)
+                  "parry": ("impact", 0.6, False), "macula": ("impact", 0.5, False),
+                  "scrape": ("impact", 1.4, False), "tear": ("impact", 0.8, False),
+                  "glass_hum": ("impact", 1.0, False), "shatter": ("impact", 0.9, False)}, speed=1.0, weight=1.0)
 def blade(ctx, kind="swing", speed=1.0, weight=1.0):
     """Golpes de espada (R5 do Campeão Caído). O corte no ar segue a lição do vento (o uivo vem de ressonâncias
     estreitas que derivam, não de um filtro só varrendo): três faixas estreitas sobem e descem num sino rápido, sobre
@@ -556,6 +558,48 @@ def blade(ctx, kind="swing", speed=1.0, weight=1.0):
             ring += dsp.sine(c, f0 * mult) * dsp.perc(ctx.n, 0.001, d, 5) * g
         out = hit * 0.9 + ring * 0.55 + dsp.lowpass(c.noise("pink"), 400) * dsp.perc(ctx.n, 0.001, 0.08, 4) * 0.5
         return dsp.highpass(dsp.reverb(dsp.lowpass(out, 5500), "open", 0.12, ctx.seed), 30)
+    if kind == "scrape":
+        # aço raspando pedra: grão de ruído em faixa média com micro-trancos, subindo de tom e de volume até o fim
+        env = dsp.curve(ctx, [(0, 0), (0.15, 0.35), (T * 0.85, 1), (T, 0)])
+        grit = dsp.bandpass(c.noise("white"), 1100 * (0.8 + 0.5 * t / T) * c.wander(6.0, 0.9, 1.1), 3.5)
+        jolt = 0.6 + 0.4 * c.wander(14.0, 0.0, 1.0)
+        body = dsp.lowpass(c.noise("brown"), 220) * 0.7
+        out = (grit * jolt + body) * env
+        return dsp.highpass(dsp.lowpass(out, 6000), 40)
+    if kind == "tear":
+        # o rasgo: um corte no ar (como o swing, mais largo e rápido) e pedra rachando curta embaixo
+        bell = dsp.curve(ctx, [(0, 0.0), (0.06, 1), (T, 0)]) ** 1.4
+        pink = c.noise("pink")
+        air = sum(dsp.bandpass(pink, 520 * m * c.wander(1.0, 0.95, 1.05) * (0.7 + 0.6 * bell), q) * g
+                  for m, q, g in ((1.0, 8, 1.0), (1.6, 11, 0.6), (2.4, 14, 0.3))) * bell * 1.8
+        crack = _clatter(ctx.child("pedra"), 0, 0.6, falling=True) * 0.8
+        thud = dsp.sine(c, 70 * (0.6 + 0.4 * np.exp(-t * 12))) * dsp.perc(ctx.n, 0.003, 0.15, 4) * 0.8
+        return dsp.highpass(dsp.reverb(dsp.lowpass(air + crack + thud, 6500), "open", 0.12, ctx.seed), 30)
+    if kind == "glass_hum":
+        # vidro vibrando, baixo: parciais inarmônicas com batimento, entrando devagar, sem ataque de sino
+        env = dsp.curve(ctx, [(0, 0), (T * 0.3, 1), (T * 0.8, 0.8), (T, 0)])
+        f0 = 330 * c.rng.uniform(0.96, 1.04)
+        out = np.zeros(ctx.n)
+        for m, g in ((1.0, 1.0), (2.32, 0.4), (4.1, 0.15)):
+            out += (dsp.sine(c, f0 * m) + dsp.sine(c, f0 * m * 1.004)) * 0.5 * g
+        out = out * env * (0.75 + 0.25 * c.wander(3.0, 0.0, 1.0))
+        return dsp.highpass(dsp.lowpass(out + dsp.bandpass(c.noise("pink"), 900, 4) * env * 0.15, 4000), 40)
+    if kind == "shatter":
+        # estilhaço contido: estalo, chuva de cacos curtos que caem, um baque grave; sem sino longo
+        snap = dsp.lowpass(c.noise("white"), 4500) * dsp.perc(ctx.n, 0.0005, 0.04, 6)
+        shards = np.zeros(ctx.n)
+        times = ctx.events(30, rate_curve=env_at(ctx, dsp.curve(ctx, [(0, 1), (T * 0.6, 0.3), (T, 0)])))
+        for i, tt in enumerate(times):
+            ev = ctx.child(f"caco{i}")
+            f = ev.rng.uniform(1800, 3800)
+            L = int(SR * ev.rng.uniform(0.02, 0.06))
+            seg = np.sin(2 * np.pi * f * np.arange(L) / SR) * np.exp(-np.linspace(0, 6, L)) * ev.rng.uniform(0.2, 0.6)
+            k0 = int(tt * SR)
+            k1 = min(ctx.n, k0 + L)
+            if k0 < ctx.n:
+                shards[k0:k1] += seg[:k1 - k0]
+        thud = dsp.sine(c, 90 * (0.6 + 0.4 * np.exp(-t * 15))) * dsp.perc(ctx.n, 0.002, 0.12, 4)
+        return dsp.highpass(dsp.reverb(dsp.lowpass(snap + shards * 0.7 + thud, 6000), "open", 0.15, ctx.seed), 30)
     # macula: chiado molhado que afunda, com estalinhos raros
     env = dsp.curve(ctx, [(0, 0), (0.03, 1), (T * 0.5, 0.5), (T, 0)])
     hiss = dsp.bandpass(c.noise("pink"), 900 * (1.2 - 0.5 * t / T), 1.4) * env

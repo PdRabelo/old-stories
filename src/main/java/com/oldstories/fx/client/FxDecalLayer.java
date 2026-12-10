@@ -63,7 +63,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * lama escura; os pacotes de shaders leem como entidade translúcida comum).
  *
  * <p>Passo 7, opções do passe: {@code "blend": "additive"} (soma, brilho cheio: o chão que acende sob a tempestade;
- * textura preta onde é transparente), {@code "map": "local"} (a textura fica centrada na origem, cobrindo um círculo
+ * textura preta onde é transparente), {@code "map": "forward"} (como "local", com o "u" da textura na frente do
+ * efeito: um risco reto segue a direção em que foi tocado), {@code "map": "local"} (a textura fica centrada na origem, cobrindo um círculo
  * de {@code tile} raios da instância, girando {@code spin} rad/tick: o círculo mágico desenhado no chão, seguindo o
  * relevo) e {@code "flicker"} (alfa sorteado a cada tick, 1 - flicker × sorteio; sem piscar com "reduzir clarões").
  *
@@ -77,7 +78,7 @@ final class FxDecalLayer extends FxLayer {
     private static final int MAX_PRINTS = 48;
 
     record Pass(ResourceLocation texture, float tile, float scrollU, float scrollV, FxColorCurve color, FxCurve alpha,
-                String rim, boolean additive, boolean local, float spin, float flicker) {}
+                String rim, boolean additive, boolean local, float spin, float flicker, boolean forward) {}
 
     record Prints(ResourceLocation texture, float size, int life, FxColorCurve color, FxCurve alpha) {}
 
@@ -129,7 +130,7 @@ final class FxDecalLayer extends FxLayer {
                 throw new IllegalArgumentException("blend desconhecido: " + blend);
             }
             String map = FxJson.string(p, "map", "world");
-            if (!List.of("world", "local").contains(map)) {
+            if (!List.of("world", "local", "forward").contains(map)) {
                 throw new IllegalArgumentException("map desconhecido: " + map);
             }
             parsed.add(new Pass(texture(FxJson.string(p, "texture", "")),
@@ -137,8 +138,9 @@ final class FxDecalLayer extends FxLayer {
                     sc == null ? 0F : sc.get(0).getAsFloat(),
                     sc == null ? 0F : sc.get(1).getAsFloat(),
                     FxColorCurve.parse(p.get("color"), FxColorCurve.WHITE),
-                    FxCurve.parse(p.get("alpha"), FxCurve.ONE), r, blend.equals("additive"), map.equals("local"),
-                    FxJson.number(p, "spin", 0), Mth.clamp(FxJson.number(p, "flicker", 0), 0F, 1F)));
+                    FxCurve.parse(p.get("alpha"), FxCurve.ONE), r, blend.equals("additive"), !map.equals("world"),
+                    FxJson.number(p, "spin", 0), Mth.clamp(FxJson.number(p, "flicker", 0), 0F, 1F),
+                    map.equals("forward")));
         }
         this.passes = List.copyOf(parsed);
         JsonObject pr = FxJson.object(json, "prints");
@@ -404,6 +406,11 @@ final class FxDecalLayer extends FxLayer {
             //  mapa local: o "tile" é o raio coberto pela textura, em raios da instância
             double half = pass.tile * instance.def.radius * instance.scale;
             double rot = pass.spin * clock;
+            if (pass.forward) {
+                //  "forward": o mapa local girado para a frente do efeito (o risco reto ao longo da linha, R5)
+                Vec3 fwd = instance.forwardDir();
+                rot += Math.atan2(fwd.z, fwd.x);
+            }
             double[] lm = pass.local ? new double[] {center.x, center.z, Math.cos(rot), Math.sin(rot), half} : null;
             VertexConsumer vc = ctx.buffer(pass.additive ? FxRenderTypes.meshAdditive(pass.texture)
                     : RenderType.entityTranslucent(pass.texture));

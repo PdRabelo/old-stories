@@ -669,7 +669,7 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                 rep.err(p, f"som {v} não está no sounds.json")
             elif not v.startswith("oldstories:"):
                 vanilla_sounds.add(v)
-        if k in ("land_fx", "burst_fx", "fx", "end_fx", "blast_fx", "marker_fx") or (k == "id" and "fx" in p):
+        if k in ("land_fx", "burst_fx", "fx", "end_fx", "blast_fx", "marker_fx", "launch_fx") or (k == "id" and "fx" in p):
             # sem namespace = do mod; "{phase}" vira o número de cada fase do chefe (a cor por fase, R5)
             if ":" in v and not v.startswith("oldstories:"):
                 continue

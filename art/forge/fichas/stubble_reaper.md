@@ -1,6 +1,15 @@
 # Ficha: Ceifador de Restolho (`stubble_reaper`)
 
-> Status: rascunho (2026-12-14)
+> Status: aprovada em 2026-12-14
+
+## Direção de movimento (pedido do usuário na aprovação)
+Movimento **travado e antinatural**, de boneco: longos instantes **totalmente parado** (nem respiração, nem
+balanço do corpo; só a palha e as abas do saco se mexem com o vento) e de repente um **estalo** brusco para a
+próxima pose, sem amortecer, e trava de novo. Pense em stop-motion com quadros faltando: chaves com easing em degrau
+(segura, salta em 1 a 3 quadros, segura), cabeça que gira em estalos e às vezes passa do ponto e corrige, membros
+que chegam antes do corpo. A passada é rígida e em solavancos; a corrida é um tropel desengonçado e inclinado. A
+telegrafia aproveita o contraste: **antes de cada golpe ele congela** por um instante, e o golpe sai como um
+estalo. Os penduricalhos (palha, saco, chapéu) são a única coisa "natural" nele, o que reforça o estranhamento.
 
 ## Conceito
 - **Uma frase:** uma armação de guarda-colheita do Antigo Império, de bronze, desenterrada pelo arado, vestida de

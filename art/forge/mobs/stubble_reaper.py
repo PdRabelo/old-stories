@@ -167,40 +167,45 @@ def geometry(m):
     m.box("neck", "noose", (-1.75, NK + 0.5, -2.0), (1.75, NK + 1.5, 1.0), "rope")
     m.box("neck", "noose_knot", (0.5, NK - 0.5, 1.0), (2.0, NK + 1.0, 2.0), "rope")
     m.bone("head", "neck", (0, HY, -0.25), (-4.0, 0, 6.0))
-    # máscara de bronze (por baixo): rosto comprido e estreito, com a fenda do olho na frente; o queixo aparece
-    m.box("head", "mask", (-2.0, HY - 0.5, -2.75), (2.0, HY + 5.0, 0.75), "mask")
-    m.box("head", "mask_chin", (-1.25, HY - 1.5, -3.0), (1.25, HY - 0.5, -0.5), "mask")
-    m.box("head", "mask_jaw", (-1.75, HY - 1.0, -0.5), (1.75, HY - 0.5, 0.5), "mask")
-    # saco por cima, em três volumes (bojo na altura dos olhos), buracos cortados a faca e um rasgo (alpha)
-    m.box("head", "sack_low", (-2.5, HY - 0.5, -3.25), (2.5, HY + 1.5, 1.25), "sack")
-    m.box("head", "sack", (-3.0, HY + 1.5, -3.5), (3.0, HY + 4.5, 1.5), "sack")
-    m.box("head", "sack_up", (-2.5, HY + 4.5, -3.0), (2.5, HY + 5.5, 1.0), "sack")
+    # máscara de bronze (por baixo): rosto comprido, a fenda do olho na frente; o queixo aparece sob o saco
+    m.box("head", "mask", (-2.5, HY - 0.5, -3.25), (2.5, HY + 6.0, 0.75), "mask")
+    m.box("head", "mask_chin", (-1.5, HY - 1.5, -3.5), (1.5, HY - 0.5, -1.0), "mask")
+    m.box("head", "mask_jaw", (-2.0, HY - 1.0, -1.0), (2.0, HY - 0.5, 0.5), "mask")
+    # saco por cima, em três volumes (bojo na altura dos olhos); o rosto é pintado (ver o material `sack`)
+    m.box("head", "sack_low", (-3.0, HY - 0.5, -3.75), (3.0, HY + 2.0, 1.25), "sack")
+    m.box("head", "sack", (-3.5, HY + 2.0, -4.0), (3.5, HY + 5.5, 1.5), "sack")
+    m.box("head", "sack_up", (-3.0, HY + 5.5, -3.5), (3.0, HY + 6.5, 1.0), "sack")
+    m.box("head", "sack_nose", (-0.25, HY + 2.0, -4.5), (0.75, HY + 3.0, -4.0), "sack")          # nó de aniagem
+    m.box("head", "sack_patch", (-2.75, HY + 0.5, -4.25), (-0.75, HY + 2.0, -3.75), "patch")      # remendo xadrez
     for sn, sg in SIDES:                                 # as pontas do saco espetadas para os lados, sob a aba
-        sbox(m, "head", f"sack_ear_{sn}", sg, 2.5, 5.0, HY + 3.5, HY + 4.5, -1.5, 0.0, "sack",
-             pivot=(sg * 2.5, HY + 4.0, -0.75), rot=(0, sg * 15, sg * 20))
+        sbox(m, "head", f"sack_ear_{sn}", sg, 3.0, 5.5, HY + 4.5, HY + 5.5, -1.5, 0.0, "sack",
+             pivot=(sg * 3.0, HY + 5.0, -0.75), rot=(0, sg * 15, sg * 20))
     # barra do saco franzida no pescoço: abas que pendem (balançam)
-    for nm, (cx, cz, nrm) in {"f": (0.0, -3.25, (0, 0, -1)), "b": (0.0, 1.25, (0, 0, 1)),
-                               "r": (2.5, -1.0, (1, 0, 0)), "l": (-2.5, -1.0, (-1, 0, 0))}.items():
+    for nm, (cx, cz, nrm) in {"f": (0.0, -3.75, (0, 0, -1)), "b": (0.0, 1.25, (0, 0, 1)),
+                               "r": (3.0, -1.25, (1, 0, 0)), "l": (-3.0, -1.25, (-1, 0, 0))}.items():
         b = m.bone(f"sack_flap_{nm}", "head", (cx, HY - 0.5, cz), (-nrm[2] * 12.0, 0, nrm[0] * 12.0))
         if nm in "fb":
-            m.card(b, f"sack_flap_{nm}", (-2.5, HY - 2.5, cz), (2.5, HY - 0.5, cz), "sack_fringe")
+            m.card(b, f"sack_flap_{nm}", (-3.0, HY - 2.5, cz), (3.0, HY - 0.5, cz), "sack_fringe")
         else:
-            m.card(b, f"sack_flap_{nm}", (cx, HY - 2.5, -3.0), (cx, HY - 0.5, 1.0), "sack_fringe")
-    tuft(m, "head", "neck_tuft_r", (2.0, HY - 0.5, 0.5), (0.8, -0.6, 0.4), 2.5, 2.0)
-    tuft(m, "head", "neck_tuft_l", (-2.0, HY - 0.5, -1.5), (-0.9, -0.7, -0.3), 2.0, 1.5)
+            m.card(b, f"sack_flap_{nm}", (cx, HY - 2.5, -3.5), (cx, HY - 0.5, 1.0), "sack_fringe")
+    tuft(m, "head", "neck_tuft_r", (2.5, HY - 0.5, 0.5), (0.8, -0.6, 0.4), 2.5, 2.0)
+    tuft(m, "head", "neck_tuft_l", (-2.5, HY - 0.5, -1.5), (-0.9, -0.7, -0.3), 2.0, 1.5)
+    tuft(m, "head", "eye_tuft", (2.5, HY + 2.25, -4.0), (0.55, -0.7, -0.45), 2.0, 1.5)        # palha pelo rasgo
+    tuft(m, "head", "top_tuft", (-1.5, HY + 6.5, 0.5), (-0.5, 0.4, 0.8), 2.5, 2.0)
     # chapéu de palha de aba larga, torto para a esquerda; copa em degraus, amassada; aba caída na frente
-    m.bone("hat", "head", (0, HY + 5.5, -1.0), (3.0, 0, 9.0))
-    m.box("hat", "hat_crown", (-3.0, HY + 6.0, -4.0), (3.0, HY + 7.5, 2.0), "hat")
-    m.box("hat", "hat_crown2", (-2.75, HY + 7.5, -3.75), (2.75, HY + 8.5, 1.75), "hat")
-    m.bone("hat_tip", "hat", (0, HY + 8.5, -1.0), (-6.0, 0, 12.0))
-    m.box("hat_tip", "hat_crown_top", (-2.25, HY + 8.5, -3.25), (2.25, HY + 9.5, 1.25), "hat")
-    m.box("hat", "hat_band", (-3.25, HY + 6.0, -4.25), (3.25, HY + 7.0, 2.25), "hat_band")
-    m.box("hat", "hat_brim", (-7.5, HY + 5.5, -6.5), (7.5, HY + 6.0, 3.5), "hat_brim")
-    m.box("hat", "hat_brim_back", (-6.5, HY + 5.5, 3.5), (6.5, HY + 6.0, 6.0), "hat_brim")
-    m.bone("hat_droop", "hat", (0, HY + 5.75, -6.5), (-16.0, 0, 0))
-    m.box("hat_droop", "hat_brim_front", (-6.5, HY + 5.5, -9.0), (6.5, HY + 6.0, -6.5), "hat_brim")
-    tuft(m, "hat", "hat_tuft_a", (-2.5, HY + 5.5, 3.0), (-0.4, -0.9, 0.6), 3.0, 2.0)
-    tuft(m, "hat", "hat_tuft_b", (2.0, HY + 5.5, 2.5), (0.5, -1.0, 0.4), 2.5, 1.5)
+    m.bone("hat", "head", (0, HY + 6.5, -1.0), (3.0, 0, 9.0))
+    m.box("hat", "hat_crown", (-3.5, HY + 7.0, -4.5), (3.5, HY + 8.5, 2.5), "hat")
+    m.box("hat", "hat_crown2", (-3.0, HY + 8.5, -4.0), (3.0, HY + 9.5, 2.0), "hat")
+    m.bone("hat_tip", "hat", (0, HY + 9.5, -1.0), (-6.0, 0, 12.0))
+    m.box("hat_tip", "hat_crown_top", (-2.5, HY + 9.5, -3.5), (2.5, HY + 10.5, 1.5), "hat")
+    m.box("hat", "hat_band", (-3.75, HY + 7.0, -4.75), (3.75, HY + 8.0, 2.75), "hat_band")
+    m.box("hat", "hat_band_knot", (-4.75, HY + 6.5, -1.0), (-3.75, HY + 8.0, 0.5), "hat_band")
+    m.box("hat", "hat_brim", (-8.0, HY + 6.5, -7.0), (8.0, HY + 7.0, 4.0), "hat_brim")
+    m.box("hat", "hat_brim_back", (-7.0, HY + 6.5, 4.0), (7.0, HY + 7.0, 6.5), "hat_brim")
+    m.bone("hat_droop", "hat", (0, HY + 6.75, -7.0), (-16.0, 0, 0))
+    m.box("hat_droop", "hat_brim_front", (-7.0, HY + 6.5, -9.5), (7.0, HY + 7.0, -7.0), "hat_brim")
+    tuft(m, "hat", "hat_tuft_a", (-3.0, HY + 6.5, 3.5), (-0.4, -0.9, 0.6), 3.0, 2.0)
+    tuft(m, "hat", "hat_tuft_b", (2.5, HY + 6.5, 3.0), (0.5, -1.0, 0.4), 2.5, 1.5)
 
     # ---- braços de bronze longos e finos: ombro de esfera, cotovelo, mão de três dedos compridos
     for sn, sg in SIDES:
@@ -218,6 +223,8 @@ def geometry(m):
         sbox(m, f"forearm_{s}", f"bracer_{s}", sg, 3.5, 5.0, el - FA + 1.0, el - 4.0, -1.0, 0.5, "bronze_plate")
         wr = el - FA
         m.bone(f"hand_{s}", f"forearm_{s}", (sg * 4.25, wr, -0.25))
+        if s == "R":                    # a mão direita é o punho fechado no cabo da foice (ver scythe())
+            continue
         sbox(m, f"hand_{s}", f"palm_{s}", sg, 3.5, 5.0, wr - 2.0, wr + 0.5, -1.25, 0.75, "bronze")
         for j, fz in enumerate((-1.0, -0.25, 0.5)):
             m.taper_chain(f"hand_{s}", f"finger_{s}{j}", (sg * (4.0 + 0.25 * (j == 1)), wr - 2.0, fz),
@@ -250,26 +257,45 @@ def geometry(m):
 
 
 def scythe(m):
-    """A foice, na mão direita: cabo vertical ao lado do corpo, lâmina no alto, curva para a frente e para dentro.
-    O osso `scythe` é pendurado (hang) para ficar alinhado ao mundo; tudo nele é autorado em direções do mundo."""
-    hb = m.bones["hand_R"]
-    gx, gy, gz = hb.pivot[0], hb.pivot[1] - 1.0, hb.pivot[2] - 0.25
-    m.bone("scythe", "hand_R", (gx, gy, gz))
+    """A foice, no punho direito. O osso `scythe` nasce no meio do punho (a pega) e é pendurado (hang): fica alinhado
+    ao mundo, então tudo nele é autorado como deslocamento no mundo a partir da pega. O cabo é vertical e apoia o pé no
+    chão, a lâmina sai do topo para a frente e para dentro; os dedos de bronze se fecham em volta do cabo."""
+    fk = FK(m)
+    Mh = fk.mat(fk.chain("hand_R"), {})
+    W = fk.point("hand_R", {})                           # pulso, no mundo
+    E = fk.point("forearm_R", {})                        # cotovelo
+    f = (W - E) / np.linalg.norm(W - E)                  # direção do antebraço
+    G = W + f * 1.5                                      # a pega: meio do punho, logo depois do pulso
+    p = (np.linalg.inv(Mh) @ np.r_[G, 1.0])[:3]          # a pega no layout do osso da mão
+    m.bone("scythe", "hand_R", tuple(np.round(p, 4)))
     m.hang("scythe")
-    SB, ST = gy - 15.0, gy + 21.0                  # pé e topo do cabo
-    m.box("scythe", "snath", (gx - 0.5, SB, gz - 0.5), (gx + 0.5, ST, gz + 0.5), "wood")
-    for i, y in enumerate((gy - 2.5, gy + 1.5, ST - 1.5)):
-        m.box("scythe", f"snath_ring{i}", (gx - 0.75, y, gz - 0.75), (gx + 0.75, y + 1.0, gz + 0.75), "bronze")
-    m.box("scythe", "snath_foot", (gx - 0.75, SB - 0.5, gz - 0.75), (gx + 0.75, SB + 0.5, gz + 0.75), "bronze")
-    # manete (a pega do meio da foice), saindo para a frente acima da mão
-    m.box("scythe", "nib", (gx - 0.5, gy + 6.0, gz - 3.5), (gx + 0.5, gy + 7.0, gz - 0.5), "wood")
-    m.box("scythe", "nib_ring", (gx - 0.75, gy + 5.75, gz - 1.25), (gx + 0.75, gy + 7.25, gz - 0.25), "bronze")
-    # colar da lâmina no topo do cabo
-    m.box("scythe", "tang", (gx - 0.75, ST - 0.5, gz - 1.25), (gx + 0.75, ST + 1.0, gz + 0.75), "bronze")
+    GRIP["world"] = G
+
+    def bx(name, lo, hi, paint):
+        m.box("scythe", name, tuple(p + np.array(lo)), tuple(p + np.array(hi)), paint)
+
+    yb = -math.floor(G[1] * 2) / 2 + 0.5                 # pé do cabo, rente ao chão
+    st = yb + 36.0                                       # topo do cabo
+    bx("snath", (-0.5, yb, -0.5), (0.5, st, 0.5), "wood")
+    bx("snath_foot", (-0.75, yb - 0.5, -0.75), (0.75, yb + 1.0, 0.75), "bronze")
+    for i, y in enumerate((-3.5, 2.0, st - 2.0)):
+        bx(f"snath_ring{i}", (-0.75, y, -0.75), (0.75, y + 1.0, 0.75), "bronze")
+    # manete (a pega do meio da foice), para a frente, acima do punho
+    bx("nib", (-0.5, 9.0, -3.5), (0.5, 10.0, -0.5), "wood")
+    bx("nib_ring", (-0.75, 8.75, -1.25), (0.75, 10.25, -0.25), "bronze")
+    bx("tang", (-0.75, st - 0.5, -1.25), (0.75, st + 1.0, 0.75), "bronze")
+    # o punho: costas da mão do lado do pulso, quatro dedos enrolados pela frente do cabo, polegar por dentro
+    c = np.round(-f * 1.0 * 4) / 4
+    bx("fist_back", (c[0] - 0.75, -1.5, c[2] - 0.75), (c[0] + 0.75, 1.5, c[2] + 0.75), "bronze_plate")
+    bx("fist_knuckle", (0.5, -1.5, -0.75), (1.5, 1.5, 0.75), "bronze")
+    for i, y in enumerate((-1.5, -0.75, 0.0, 0.75)):
+        bx(f"fist_finger{i}", (-0.75, y, -1.5), (1.25, y + 0.5, -0.5), "bronze")
+        bx(f"fist_tip{i}", (-1.5, y, -1.25), (-0.5, y + 0.5, -0.25), "bronze")
+    bx("fist_thumb", (-1.5, 1.0, -1.0), (-0.5, 1.5, 1.0), "bronze")
     # lâmina: cadeia de segmentos chatos (0,5 px) no plano vertical, larga perto do cabo, curvando para baixo
     d = np.array([-0.45, 0.10, -0.89])
     par = "scythe"
-    piv = np.array([gx, ST + 0.25, gz - 0.25])
+    piv = p + np.array([0.0, st + 0.25, -0.25])
     widths = [3.0, 2.5, 2.0, 1.5, 1.0, 0.5]
     lens = [3.5, 3.5, 3.0, 3.0, 2.5, 2.0]
     for i, (L, w) in enumerate(zip(lens, widths)):
@@ -284,28 +310,27 @@ def scythe(m):
         piv = piv + np.array([0.0, L, 0.0])
 
 
+GRIP = {}
+
+
 def build_geometry(m):
     geometry(m)
     for s in "RL":
         m.hang(f"arm_{s}")
         m.hang(f"sleeve_{s}")
-    # braço direito segura a foice: o braço vai um pouco à frente e para fora, o antebraço sobe para a frente
-    m.bones["arm_R"].rot = tuple(np.add(m.bones["arm_R"].rot, (12.0, 0.0, 8.0)))
-    m.bones["forearm_R"].rot = (38.0, 0.0, -6.0)
-    m.bones["hand_R"].rot = (-20.0, 0.0, 0.0)
+    # braço direito segura a foice em pé: o braço desce um pouco para fora, o antebraço vai para a frente na altura
+    # do peito; o punho fecha no cabo (scythe)
+    m.bones["arm_R"].rot = tuple(np.add(m.bones["arm_R"].rot, (6.0, 0.0, 12.0)))
+    m.bones["forearm_R"].rot = (72.0, 0.0, -10.0)
+    m.bones["hand_R"].rot = (0.0, 0.0, 0.0)
     m.bones["arm_L"].rot = tuple(np.add(m.bones["arm_L"].rot, (-4.0, 0.0, -5.0)))
     m.bones["forearm_L"].rot = (10.0, 0.0, 0.0)
-    for j in range(3):                       # dedos da mão direita fechados em volta do cabo
-        b1 = m.bones[f"finger_R{j}_1"]
-        b1.rot = tuple(np.add(b1.rot, (35.0, 0.0, 0.0)))
-        m.bones[f"finger_R{j}_2"].rot = (-70.0, 0.0, 0.0)
-        m.bones[f"finger_R{j}_3"].rot = (-60.0, 0.0, 0.0)
     scythe(m)
 
 
 # ======================================================================================== pintura
 
-VERD = lab_of((84, 140, 118))           # azinhavre
+VERD = lab_of((92, 156, 128))           # azinhavre
 DIRT = lab_of((74, 58, 44))             # terra seca
 SOOT = lab_of((40, 34, 32))
 SUN = lab_of((236, 212, 150))           # palha queimada de sol
@@ -325,8 +350,8 @@ def bronze_lab(c, base=0.50, verd=1.0, ramp="bronze"):
     col = ramp_color(c, ramp, np.clip(v, 0, 1))
     # azinhavre: nas cavidades (perto das bordas e embaixo) e em manchas
     edge = 1.0 - np.clip((c["edge"] + 0.5) / c["k"] / 0.9, 0, 1)
-    patch = smoothstep(0.52, 0.72, fbm3(wx, wy, wz, 0.38, 3, seed=7))
-    col = tint(col, VERD, verd * np.clip(0.55 * patch + 0.35 * edge * (patch > 0.15), 0, 0.85), light=0.15)
+    patch = smoothstep(0.52, 0.70, fbm3(wx, wy, wz, 0.38, 3, seed=7))
+    col = tint(col, VERD, verd * np.clip(0.70 * patch + 0.40 * edge * (patch > 0.05), 0, 0.85), light=0.3)
     # polido nas arestas: realce fino e quente
     worn = smoothstep(0.62, 0.8, noise3(wx, wy, wz, 1.1, seed=9)) * edge
     col = shade(col, 0.18 * worn)
@@ -339,7 +364,10 @@ def paint(m):
     m.ramp("lenho", "terra", chroma=0.35, light=-0.02)
     m.ramp("corda", "terra", chroma=0.45, light=0.10)
     m.ramp("linho", "pergaminho", chroma=0.50, light=-0.16)
-    m.ramp("aniagem", "terra", chroma=0.62, light=0.17)
+    m.ramp("aniagem", "pergaminho", chroma=0.9, light=-0.10)
+    m.ramp("camisa", "ferro", chroma=2.2, light=0.08, hue=-10)
+    m.ramp("tijolo", "chama", chroma=0.55, light=-0.08, hue=-8)
+    m.ramp("fita", "chama", chroma=0.75, light=-0.12, hue=-12)
     m.ramp("palha", "pergaminho", chroma=1.8, light=-0.06)
     m.ramp("chapeu", "pergaminho", chroma=1.2, light=-0.22)
     m.ramp("aco", "ferro", chroma=0.55, light=0.06)
@@ -370,7 +398,7 @@ def paint(m):
         if front:
             # a fenda: um corte horizontal acima do meio, mais largo à direita do mob; fundo escuro e brilho de Véu
             X, Y = c["X"], c["Y"]
-            sx = slit["x"] + 1.0                         # a fenda só aparece pelo buraco direito; o esquerdo fica escuro
+            sx = slit["x"]                               # a fenda só aparece pelo buraco direito do saco
             cy = slit["y"] + 0.15 * (X - sx)
             d = np.abs(Y - cy)
             inside = (d < 0.6) & (np.abs(X - sx) < 1.3)
@@ -418,11 +446,11 @@ def paint(m):
         col = tint(col, DIRT, 0.3, light=0.2)
         return P(shade(col, _ao(c, 0.22, 0.4)))
 
-    def linen(c, base, holes=None):
+    def linen(c, base, ramp="camisa"):
         wx, wy, wz = c["wx"], c["wy"], c["wz"]
         weave = 0.5 + 0.25 * (np.sin(c["px"] * 3.1) * np.sin(c["py"] * 3.1))
         n = fbm3(wx, wy, wz, 0.35, 3, seed=61)
-        col = ramp_color(c, "linho", np.clip(base + 0.12 * (n - 0.5) + 0.03 * (weave - 0.5) + grain(c, 62, 0.015), 0, 1))
+        col = ramp_color(c, ramp, np.clip(base + 0.12 * (n - 0.5) + 0.03 * (weave - 0.5) + grain(c, 62, 0.015), 0, 1))
         # sujeira de terra subindo da barra, manchas de suor e chuva
         dirt = smoothstep(0.35, 0.8, fbm3(wx, wy, wz, 0.4, 2, seed=63)) * 0.55
         col = tint(col, DIRT, dirt, light=0.35)
@@ -449,7 +477,9 @@ def paint(m):
             col = tint(col, SOOT, 0.45 * near, light=0.5)
             # remendo e costura (lado esquerdo do mob, embaixo)
             patch = (X < -1.0) & (X > -3.2) & (Y > CH + 0.2) & (Y < CH + 2.6)
-            col = np.where(patch[..., None], ramp_color(c, "lenho", 0.55), col)
+            check = ((np.floor(X * 1.5) + np.floor(Y * 1.5)) % 2 == 0)
+            pc = mix(ramp_color(c, "tijolo", 0.50), ramp_color(c, "tijolo", 0.72), check.astype(float))
+            col = np.where(patch[..., None], tint(pc, DIRT, 0.25, light=0.2), col)
             stitch = patch & ((np.abs(X + 1.0) < 0.3) | (np.abs(Y - (CH + 2.6)) < 0.3)) & ((c["px"] + c["py"]) % 3 == 0)
             col = np.where(stitch[..., None], np.broadcast_to(lab_of((40, 30, 26)), col.shape), col)
         elif name == "shirt_back":
@@ -494,33 +524,57 @@ def paint(m):
         col = burlap(c, 0.56)
         alpha = np.ones((c["h"], c["w"]), bool)
         front = float(c["n"][2]) < -0.7
+        INK = lab_of((36, 28, 26))
         if front and c["cube"].name == "sack_low":
-            # boca: uma costura torta de lado a lado, linha e pontos cruzados (cara de quem foi costurado)
-            my = HY + 0.55 + 0.18 * (X - slit["x"]) + 0.15 * np.sin(X * 2.3)
-            span = np.abs(X - slit["x"] + 0.2) < 2.0
-            line = (np.abs(Y - my) < 0.16) & span
-            ticks = (np.abs(Y - my) < 0.5) & span & ((np.round(X * c["k"]).astype(int) % 3) == 0)
-            mouth = line | ticks
-            col = np.where(mouth[..., None], np.broadcast_to(lab_of((44, 34, 30)), col.shape), col)
+            # boca: costura em zigue-zague, torta, subindo para a direita do mob (um meio sorriso), com pontos cruzados
+            my = HY + 0.85 + 0.22 * X
+            zz = 0.28 * (2 * np.abs((X * 1.4) % 1.0 - 0.5) - 0.5)
+            span = (X > -0.6) & (X < 2.6)
+            line = (np.abs(Y - my - zz) < 0.15) & span
+            ticks = (np.abs(Y - my) < 0.55) & span & ((np.round(X * c["k"]).astype(int) % 3) == 0)
+            col = np.where((line | ticks)[..., None], np.broadcast_to(INK, col.shape), col)
+            # baba de terra escorrendo do canto da boca
+            col = tint(col, DIRT, 0.5 * ((np.abs(X - 2.3) < 0.3) & (Y < my) & (Y > HY - 0.5)), light=0.4)
         if front and c["cube"].name == "sack":
-            # dois buracos de olho cortados a faca (tortos, um maior) e um rasgo descendo do direito
             rough = (noise3(X, Y, Z, 1.8, seed=74) - 0.5) * 0.5
-            eR = np.hypot((X - slit["x"] - 1.0) / 1.35, (Y - slit["y"] - 0.1) / 1.05) + rough < 1.0
-            eL = np.hypot((X - slit["x"] + 1.45) / 0.65, (Y - slit["y"] + 0.35) / 0.5) + rough < 1.0
-            tear = (np.abs(X - slit["x"] - 1.3 - 0.25 * (Y - slit["y"])) < 0.35 + rough * 0.4) & \
-                   (Y < slit["y"]) & (Y > slit["y"] - 2.6)
-            alpha &= ~(eR | eL | tear)
-            ring = np.hypot((X - slit["x"] - 1.0) / 1.35, (Y - slit["y"] - 0.1) / 1.05) + rough < 1.4
-            ring |= np.hypot((X - slit["x"] + 1.45) / 0.65, (Y - slit["y"] + 0.35) / 0.5) + rough < 1.6
-            # sobrancelhas riscadas a carvão pelo lavrador, tortas
-            brow = (np.abs(Y - (slit["y"] + 1.25 + 0.4 * (X - slit["x"] - 1.0))) < 0.22) & (np.abs(X - slit["x"] - 1.0) < 1.2)
-            brow |= (np.abs(Y - (slit["y"] + 0.55 - 0.45 * (X - slit["x"] + 1.45))) < 0.22) & (np.abs(X - slit["x"] + 1.45) < 0.9)
-            col = np.where(brow[..., None], np.broadcast_to(lab_of((38, 30, 28)), col.shape), col)
-            col = tint(col, SOOT, 0.55 * ring, light=0.55)
+            ex, ey = slit["x"], slit["y"]
+            # olho direito do mob: buraco grande cortado a faca, com um rasgo descendo; por ele aparece a fenda acesa
+            eR = np.hypot((X - ex) / 1.3, (Y - ey) / 1.05) + rough < 1.0
+            tear = (np.abs(X - ex - 0.6 - 0.35 * (Y - ey)) < 0.3 + rough * 0.4) & (Y < ey) & (Y > ey - 1.9)
+            alpha &= ~(eR | tear)
+            ring = (np.hypot((X - ex) / 1.3, (Y - ey) / 1.05) + rough < 1.45) | \
+                   ((np.abs(X - ex - 0.6 - 0.35 * (Y - ey)) < 0.7) & (Y < ey) & (Y > ey - 2.1))
+            col = tint(col, SOOT, 0.6 * ring, light=0.6)
+            # olho esquerdo: costurado em X com linha grossa, sobre uma mancha escura
+            lx, ly = -1.6, ey - 0.1
+            u, v = X - lx, Y - ly
+            smear = np.hypot(u / 1.2, v / 1.0) < 1.0
+            col = tint(col, SOOT, 0.30 * smear, light=0.3)
+            xmark = ((np.abs(u - v) < 0.2) | (np.abs(u + v) < 0.2)) & (np.abs(u) < 0.95) & (np.abs(v) < 0.95)
+            col = np.where(xmark[..., None], np.broadcast_to(INK, col.shape), col)
+            # sobrancelhas a carvão, em V (bravo), uma mais alta que a outra
+            brow = (np.abs(Y - (ey + 1.35 + 0.45 * (X - ex))) < 0.2) & (np.abs(X - ex) < 1.25)
+            brow |= (np.abs(Y - (ly + 1.25 - 0.5 * (X - lx))) < 0.2) & (np.abs(X - lx) < 1.1)
+            col = np.where(brow[..., None], np.broadcast_to(INK, col.shape), col)
+            # costura do saco descendo pela testa, com pontos cruzados
+            sx0 = 0.0 + 0.1 * (Y - HY)
+            seam = (np.abs(X - sx0) < 0.12) & (Y > HY + 4.3)
+            seam |= (np.abs(X - sx0) < 0.45) & (Y > HY + 4.3) & ((np.round(Y * c["k"]).astype(int) % 3) == 0)
+            col = np.where(seam[..., None], np.broadcast_to(shade(INK, 0.6), col.shape), col)
         # costura do saco nas laterais
         seam = (np.abs(c["fx"] - 0.5) < 0.04) & (abs(float(c["n"][0])) > 0.7)
         col = shade(col, -0.25 * seam)
         return P(shade(col, _ao(c, 0.14, 0.5)), alpha=alpha.astype(float))
+
+    @fm("patch")
+    def _(c):
+        X, Y = c["X"], c["Y"]
+        check = ((np.floor(X * 1.6) + np.floor(Y * 1.6)) % 2 == 0)
+        col = mix(ramp_color(c, "tijolo", 0.45), ramp_color(c, "tijolo", 0.70), check.astype(float))
+        col = tint(col, DIRT, 0.3 * smoothstep(0.4, 0.8, fbm3(c["wx"], c["wy"], c["wz"], 0.7, 2, seed=77)), light=0.3)
+        stitch = (c["edge"] < 1) & (((c["px"] + c["py"]) % 2) == 0)
+        col = np.where(stitch[..., None], np.broadcast_to(lab_of((214, 200, 160)), col.shape), col)
+        return P(shade(col, _ao(c, 0.12, 0.4)))
 
     @fm("sack_fringe")
     def _(c):
@@ -586,7 +640,8 @@ def paint(m):
 
     @fm("hat_band")
     def _(c):
-        col = ramp_color(c, "lenho", np.clip(0.22 + 0.08 * fbm3(c["wx"], c["wy"], c["wz"], 0.8, 2, seed=94), 0, 1))
+        col = ramp_color(c, "fita", np.clip(0.48 + 0.10 * fbm3(c["wx"], c["wy"], c["wz"], 0.8, 2, seed=94), 0, 1))
+        col = tint(col, DIRT, 0.25, light=0.2)
         return P(shade(col, _ao(c, 0.2, 0.4)))
 
     @fm("hat_brim")
@@ -628,8 +683,8 @@ def slit_geometry(m):
     fk = FK(m)
     M = fk.mat(fk.chain("head"), {})
     c = next(c for c in m.cubes if c.name == "mask")
-    p = M @ np.array([0.35, HY + 2.6, c.frm[2], 1.0])
-    return dict(x=0.35, y=HY + 2.6, world=p[:3])
+    p = M @ np.array([1.5, HY + 3.4, c.frm[2], 1.0])
+    return dict(x=1.5, y=HY + 3.4, world=p[:3])
 
 
 # ======================================================================================== luz
@@ -637,8 +692,8 @@ def slit_geometry(m):
 def halos(m):
     """Luz de verdade (HaloLayer): a fenda do olho e o núcleo, em Véu. O resto não brilha."""
     VEIL, HOT = (90, 214, 200), (210, 255, 246)
-    m.halo("head", offset=(1.35, 2.6, -3.0), radius=3.0, color=VEIL, alpha=0.45, pulse=0.12, period=3.1, toward_camera=3)
-    m.halo("head", offset=(1.35, 2.6, -3.0), radius=1.2, color=HOT, alpha=0.6, pulse=0.10, period=3.1, toward_camera=3)
+    m.halo("head", offset=(1.5, 3.4, -3.75), radius=3.0, color=VEIL, alpha=0.45, pulse=0.12, period=3.1, toward_camera=3)
+    m.halo("head", offset=(1.5, 3.4, -3.75), radius=1.2, color=HOT, alpha=0.6, pulse=0.10, period=3.1, toward_camera=3)
     m.halo("core", offset=(0, 0, -0.5), radius=5.0, color=VEIL, alpha=0.22, pulse=0.25, period=2.2, toward_camera=3.5)
     m.halo("core", offset=(0, 0, -0.5), radius=2.0, color=HOT, alpha=0.40, pulse=0.2, period=2.2, toward_camera=3.5)
 

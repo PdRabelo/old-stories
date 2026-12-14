@@ -218,14 +218,15 @@ um boneco: fica totalmente parado e de repente salta para a próxima pose num es
 tranco e os braços caem da cruz um de cada vez. Anda devagar e luta pela distância. *Ceifa* (1,2 a 2,6 blocos):
 leva a foice para trás à direita num estalo e **congela** quase um segundo, com um som de pedra de amolar e centelhas
 no fio; corta 240° à frente. Atrás dele é seguro, e depois do corte ele fica torcido, de costas abertas. *Chute*
-(colado): o joelho sobe e trava; joga o jogador para cima e uns 4 blocos para trás, de volta para dentro da Ceifa, e ele abre distância para emendar a
+(colado): o joelho sobe e trava; empurra uns 4 blocos para trás, rente ao chão, de volta para dentro da Ceifa, e ele abre distância para emendar a
 Ceifa. *Passada da foice* (3,5 a 7 blocos): ergue a foice, trava, avança ~4 blocos e fisga. *Estaca* (habilidade, até
 3 blocos, recarga 12 s): ergue a foice sobre a cabeça, o bronze treme e um círculo de 3,5 blocos em Véu marca o chão
 em volta dele; crava a lâmina no chão e fica **preso 1 s puxando a foice**: a melhor janela da luta. **Na metade da
 vida** ele crava na pose da cruz, treme e a palha **estoura** (empurra quem está a 4 blocos): sem camisa nem palha,
-o bronze fica exposto e os golpes vêm mais seguidos. A Ceifa vira *Ceifa dupla*, cujo segundo corte volta pelo outro
-lado e pega quem foi para trás (saia do alcance, não dê a volta), e entra a *Roda* (abre a fase): gira uma volta
-inteira de braços abertos e desgira, cortando em volta de si. Se o alvo foge para longe (22 blocos do poleiro ou 8 s
+o bronze fica exposto e os golpes vêm mais seguidos. A Ceifa vira *Ceifa dupla*, : o primeiro corte segura quem
+pegou, ele dá um passo e o revés volta pelo outro lado, arremessa e também pega quem foi para trás (saia do
+alcance, não dê a volta). Entra a *Roda* (abre a fase, colado nele): gira uma volta inteira de braços abertos
+avançando e desgira, cortando em volta de si; o primeiro giro segura, o segundo arremessa. Se o alvo foge para longe (22 blocos do poleiro ou 8 s
 sem alvo), volta regenerando, sobe os braços para a cruz e vira espantalho de novo.
 
 **Drops.** Trigo (60%, 1 a 3), sucata de metal (40%, 1 a 2), pó do Véu (20%, 1). XP 120, moedas 8 a 18.

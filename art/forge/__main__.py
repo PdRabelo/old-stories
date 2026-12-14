@@ -243,6 +243,65 @@ def weapon_reach_qa(model, geo, anims):
     return rep
 
 
+def _push(k, lift):
+    """Velocidade do jogador depois do golpe: hurt() dá knockback(0,4) vanilla e o applyPush do mod chama
+    knockback(k) de novo, que divide o anterior por 2 (k < 0,2 empurra MENOS que nenhum knockback)."""
+    v, vy = (0.2 + k, min(0.4, 0.2 + k)) if k > 0 else (0.4, 0.4)
+    return v, vy + lift
+
+
+def combo_qa(model):
+    """Golpe de vários acertos: o 1º empurrão tira o jogador do 2º? Simula um jogador parado bem à frente, na
+    metade e no fim do max_range, com a física do jogador (0,546 de atrito no chão, 0,91 no ar) e as investidas
+    mira das do JSON. "X." = o 1º pegou e o 2º errou."""
+    mj = model.mob_json or {}
+    m = mj.get("model", {})
+    half = m.get("width", 0.6) / 2
+    rep = []
+    for atk in m.get("attacks", []):
+        hits = sorted(atk.get("hits", []), key=lambda h: h["tick"])
+        if len(hits) < 2:
+            continue
+        row = []
+        for frac in (0.5, 1.0):
+            gap = max(0.3, atk.get("max_range", 2.0) * frac)
+            z, y, vz, vy = half + 0.3 + gap, 0.0, 0.0, 0.0
+            mz, mv = 0.0, 0.0
+            lunges = {l["tick"]: l for l in atk.get("lunges", [])}
+            got = []
+            for tick in range(hits[-1]["tick"] + 1):
+                if tick in lunges:
+                    ln = lunges[tick]
+                    f = ln.get("forward", 0.0)
+                    if ln.get("aim"):
+                        nxt = [h["tick"] for h in hits if h["tick"] > tick]
+                        n = max(1, (min(nxt) if nxt else tick + 1) - tick)
+                        f = min(f, max(0.0, z - mz - half - 0.3 - 0.2) / sum(0.546 ** i for i in range(n)))
+                    mv = f
+                for h in hits:
+                    if h["tick"] != tick:
+                        continue
+                    mv *= 0.35
+                    box = half + ATTACK_BOX_REACH + h.get("reach", 0.6) + 0.3
+                    ok = abs(z - mz) < box and y < 3.0 and (h.get("arc", 180) >= 360 or z > mz)
+                    got.append(ok)
+                    if ok:
+                        vz, vy = _push(h.get("knockback", 0.0), h.get("lift", 0.0))
+                z += vz; y += vy; mz += mv; mv *= 0.546
+                if y <= 0:
+                    y, vy = 0.0, 0.0
+                    vz *= 0.546
+                else:
+                    vy = (vy - 0.08) * 0.98
+                    vz *= 0.91
+            row.append((gap, "".join("X" if g else "." for g in got)))
+        bad = any(r.startswith("X.") for _, r in row)
+        rep.append(f"combo {atk.get('anim')}: " + ", ".join(f"borda a {g:.1f} b -> {r}" for g, r in row) + " "
+                   + ("<- aviso o empurrão do 1º acerto tira o jogador do seguinte: baixe o knockback do 1º "
+                      "(0,05 segura) ou ponha uma investida mirada entre eles" if bad else "OK"))
+    return rep
+
+
 def qa(model, geo, anims, out, tex=None, only_anim=None):
     """only_anim: só a QA dessa animação (e da pose de repouso), em qa_anim_<nome>.txt; o qa.txt completo fica."""
     rep = []
@@ -274,6 +333,7 @@ def qa(model, geo, anims, out, tex=None, only_anim=None):
     rep += reach_qa(model)
     if not only_anim:
         rep += weapon_reach_qa(model, geo, anims)
+        rep += combo_qa(model)
     rep += [f"note: {n}" for n in model.notes]
     if only_anim:
         (out / f"qa_anim_{only_anim}.txt").write_text(chr(10).join(rep), encoding="utf-8")

@@ -737,6 +737,7 @@ REAP_FREEZE, REAP_HIT, REAP_LEN = 0.90, 1.00, 1.80
 HOOK_GO, HOOK_HIT, HOOK_LEN = 0.60, 0.90, 1.60
 STAKE_HIT, STAKE_FREE, STAKE_LEN = 1.30, 2.05, 2.40
 REAP2_HITS, REAP2_LEN = (0.75, 1.35), 1.80        # 12 ticks entre os golpes: os dois contam
+REAP2_STEP = 0.95                                # passo mirado entre os cortes, no tranco para o revés
 WHIRL_HITS, WHIRL_LEN = (0.70, 1.30), 2.00
 BREAK_LEN, BREAK_BURST = 2.50, 1.40
 
@@ -1388,7 +1389,7 @@ def mob_json(m, ident, name):
                         {"tick": AT(KICK_HIT), "particle": CLOD, "count": 14, "anchor": "mob", "offset": [0.15, 0.05, -0.2],
                          "spread": [0.3, 0.05, 0.3], "speed": 0.12}],
             "lunges": [{"tick": AT(KICK_HIT - 0.05), "forward": 0.35}],
-            "hits": [{"tick": AT(KICK_HIT), "damage": 0.6, "reach": 0.4, "arc": 90, "knockback": 0.2, "lift": 0.5,
+            "hits": [{"tick": AT(KICK_HIT), "damage": 0.6, "reach": 0.4, "arc": 90, "knockback": 0.35, "lift": 0.05,
                       "lock_ticks": 3, "sound": snd("entity.wind_charge.wind_burst", 1.2, 0.7),
                       "particles": [{"particle": SMALL_GUST, "count": 3, "anchor": "target", "offset": [0, 1.0, 0],
                                      "spread": [0.3, 0.3, 0.3]},
@@ -1439,7 +1440,10 @@ def mob_json(m, ident, name):
                        + blade_trail(m, "reap_double", REAP2_HITS[1] - 0.08, REAP2_HITS[1] + 0.05, n=5)
                        + stubble(m, "reap_double", REAP2_HITS[0] - 0.06, REAP2_HITS[0] + 0.06)
                        + stubble(m, "reap_double", REAP2_HITS[1] - 0.06, REAP2_HITS[1] + 0.06),
-            "hits": [{"tick": AT(REAP2_HITS[0]), "damage": 1.1, "reach": 1.8, "arc": 240, "knockback": 0.5,
+            # o 1º corte quase não empurra (knockback 0,05 < 0,2 corta pela metade o empurrão de 0,4 do dano vanilla)
+            # e o passo mirado entre os cortes fecha o que sobrou: o 2º corte pega quem levou o 1º
+            "lunges": [{"tick": AT(REAP2_STEP), "forward": 0.7, "aim": True}],
+            "hits": [{"tick": AT(REAP2_HITS[0]), "damage": 1.1, "reach": 1.8, "arc": 240, "knockback": 0.05,
                       "aoe": True, "lock_ticks": 4, "sound": snd("entity.player.attack.sweep", 1.4, 0.6),
                       "particles": sweep_fx(-0.6)},
                      {"tick": AT(REAP2_HITS[1]), "damage": 1.1, "reach": 2.1, "arc": 360, "knockback": 0.8,
@@ -1447,7 +1451,7 @@ def mob_json(m, ident, name):
                       "particles": sweep_fx(0.6)}],
         },
         {   # Fase 2: a Roda, de ida e de volta, em volta de si (abre a fase)
-            "anim": "whirl", "weight": 2, "min_range": 0.0, "max_range": 2.0, "length_ticks": AT(WHIRL_LEN),
+            "anim": "whirl", "weight": 2, "min_range": 0.0, "max_range": 1.4, "length_ticks": AT(WHIRL_LEN),
             "cooldown_ticks": 30, "turn_speed": 25,
             "sound": snd("item.trident.riptide_1", 1.2, 0.7, 0.05),
             "effects": [{"tick": AT(h), "particle": HAY, "count": 30, "anchor": "ground", "shape": "ring",
@@ -1455,7 +1459,10 @@ def mob_json(m, ident, name):
                         for h in WHIRL_HITS]
                        + [{"tick": AT(h), "particle": SMALL_GUST, "count": 6, "anchor": "ground", "shape": "ring",
                            "radius": 2.0, "offset": [0, 0.8, 0], "spread": [0.1, 0.2, 0.1]} for h in WHIRL_HITS],
-            "hits": [{"tick": AT(h), "damage": 0.9, "reach": 2.0, "arc": 360, "knockback": 0.9, "lift": 0.2,
+            # 1º giro segura (knockback 0,05: metade do empurrão vanilla), avança girando e o 2º arremessa
+            "lunges": [{"tick": AT(WHIRL_HITS[0]) + 3, "forward": 0.6, "aim": True}],
+            "hits": [{"tick": AT(h), "damage": 0.9, "reach": 2.0, "arc": 360,
+                      **({"knockback": 0.05} if i == 0 else {"knockback": 0.9, "lift": 0.2}),
                       "aoe": True, "sound": snd("entity.player.attack.sweep", 1.3, 0.8 + 0.15 * i),
                       "particles": [{"particle": SWEEP, "count": 8, "anchor": "mob", "shape": "ring", "radius": 2.0,
                                      "offset": [0, 0.9, 0], "spread": [0.1, 0.2, 0.1]},

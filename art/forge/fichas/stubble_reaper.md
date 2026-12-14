@@ -211,7 +211,18 @@ travados, chute fraco, passada e estaca feias, "z-fighting", golpes sem efeito.
   Ceifa acertava a 3,9 b com a lâmina a 2,9. Na diagonal o quadrado vai até 1,41 vez mais longe (limite do Java).
 - `max_range` da Ceifa e da Ceifa dupla caiu para 2,6 e o do Chute para 1,2, para ele não armar fora do alcance.
 - **Chute:** o knockback 2,4 da rodada 2 jogava o jogador a ~24 blocos (física do jogador: 0,91 de arrasto no ar).
-  Agora 0,2 com `lift` 0,5: sobe alto e cai a ~4 blocos.
+  Agora 0,35 com `lift` 0,05: ~4,4 blocos para trás e só 1,4 de altura (o usuário quis mais horizontal).
 - **Prévia dos efeitos:** `forge/mobfx.py` desenha as partículas do JSON por cima dos quadros do `--gif`, mais o
   boneco-alvo e a área de acerto no chão.
+
+## Golpes de dois acertos (rodada 4, 2026-12-14)
+O 1º acerto da Ceifa dupla (knockback 0,5) e da Roda (0,9) jogava o jogador para fora do 2º: simulado com a física
+do jogador, o 2º **nunca** pegava quem levou o 1º. Agora:
+- o 1º acerto tem knockback 0,05. O dano vanilla já dá `knockback(0,4)`; o push do mod chama `knockback(k)` de novo,
+  que divide o anterior por 2: horizontal 0,2 + k. Com k entre 0 e 0,2 o jogador anda MENOS que sem knockback;
+- entre os acertos há uma investida mirada (`aim`): Ceifa dupla no tick `AT(0,95)` com `forward` 0,7 (o tranco
+  para o revés); Roda 3 ticks depois do 1º giro com `forward` 0,6 (avança girando). Ela para 0,2 bloco antes do
+  jogador, então não atravessa;
+- a Roda arma só até 1,4 bloco (`max_range`), que é golpe de quem está colado.
+O `qa.txt` ganhou a linha `combo` (jogador parado na metade e no fim do `max_range`): as duas dão `XX`.
 

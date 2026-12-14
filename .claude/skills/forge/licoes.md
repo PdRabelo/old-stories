@@ -246,4 +246,8 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   no ar: 1,0 já joga ~10 blocos, 2,4 joga ~24. Para "empurra ~3 blocos", use 0,1 a 0,2; para dar peso, `lift`.
 - **Efeito que ninguém vê não existe.** O usuário julga pelos vídeos; o `--gif` agora desenha as partículas do JSON
   (`forge/mobfx.py`). Se a prévia não mostra, ele vai achar que o golpe está sem efeito.
+- **Golpe de dois acertos: o 1º não pode empurrar.** O dano vanilla já empurra 0,4 e o `knockback` do 1º acerto
+  soma a isso; com 0,5 o jogador sai do alcance antes do 2º e o golpe vira um só. Use 0,05 no 1º (fica em 0,25,
+  menos que o vanilla) e uma investida mirada entre os acertos; o empurrão forte vai no último. A linha `combo`
+  do `qa.txt` simula isso.
 

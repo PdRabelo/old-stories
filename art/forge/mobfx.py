@@ -133,13 +133,15 @@ class MobFx:
                 box = self.half + ATTACK_BOX_REACH + h.get("reach", 0.6)
                 arc = h.get("arc", 180)
                 dz = tz - mob_z
-                hit = self.has_target and abs(dz) <= box + PLAYER_W / 2 and (arc >= 360 or dz > 0) and ty < 1.0
+                hit = self.has_target and abs(dz) <= box + PLAYER_W / 2 and (arc >= 360 or dz > 0) and ty < 3.0
                 area = (box, arc, hit)
                 if hit:
                     flash = 4
                     k = h.get("knockback", 0.0)
-                    tvz = 0.2 + k                                  # hurt(): 0,4 vanilla, depois o push do golpe
-                    tvy = min(0.4, 0.4 + k) + h.get("lift", 0.0)
+                    # hurt() dá o knockback(0,4) vanilla; o push do golpe chama knockback(k) de novo, que divide
+                    # o anterior por 2: horizontal 0,2 + k e vertical min(0,4; 0,2 + k) (k < 0,2 empurra MENOS)
+                    tvz, tvy = (0.2 + k, min(0.4, 0.2 + k)) if k > 0 else (0.4, 0.4)
+                    tvy += h.get("lift", 0.0)
                     for b in h.get("particles", []):
                         parts += self._emit(b, mob_z, (tz, ty))
             if tl["slam"] and tick == tl["slam"]["windup_ticks"]:
@@ -150,7 +152,7 @@ class MobFx:
                 if hit:
                     flash = 4
                     k = tl["slam"].get("knockback", 0.0)
-                    tvz, tvy = 0.2 + k, min(0.4, 0.4 + k)
+                    tvz, tvy = (0.2 + k, min(0.4, 0.2 + k)) if k > 0 else (0.4, 0.4)
             for t0, b, _ in tl["bursts"]:
                 if t0 == tick:
                     parts += self._emit(b, mob_z, (tz, ty))

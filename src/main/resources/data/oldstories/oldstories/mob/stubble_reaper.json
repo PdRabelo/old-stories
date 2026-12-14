@@ -321,8 +321,8 @@
             "damage": 0.6,
             "reach": 0.4,
             "arc": 90,
-            "knockback": 0.2,
-            "lift": 0.5,
+            "knockback": 0.35,
+            "lift": 0.05,
             "lock_ticks": 3,
             "sound": {
               "sound": "minecraft:entity.wind_charge.wind_burst",
@@ -2524,13 +2524,20 @@
             "speed": 0.15
           }
         ],
+        "lunges": [
+          {
+            "tick": 21,
+            "forward": 0.7,
+            "aim": true
+          }
+        ],
         "hits": [
           {
             "tick": 17,
             "damage": 1.1,
             "reach": 1.8,
             "arc": 240,
-            "knockback": 0.5,
+            "knockback": 0.05,
             "aoe": true,
             "lock_ticks": 4,
             "sound": {
@@ -2634,7 +2641,7 @@
         "anim": "whirl",
         "weight": 2,
         "min_range": 0.0,
-        "max_range": 2.0,
+        "max_range": 1.4,
         "length_ticks": 42,
         "cooldown_ticks": 30,
         "turn_speed": 25,
@@ -2734,14 +2741,20 @@
             ]
           }
         ],
+        "lunges": [
+          {
+            "tick": 19,
+            "forward": 0.6,
+            "aim": true
+          }
+        ],
         "hits": [
           {
             "tick": 16,
             "damage": 0.9,
             "reach": 2.0,
             "arc": 360,
-            "knockback": 0.9,
-            "lift": 0.2,
+            "knockback": 0.05,
             "aoe": true,
             "sound": {
               "sound": "minecraft:entity.player.attack.sweep",

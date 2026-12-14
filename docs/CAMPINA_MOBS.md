@@ -41,6 +41,7 @@ Sem imagem de referência: a forma é proposta na ficha e aprovada na prévia.
 | ⬜ | Corvo ladrão | `thief_crow` | 2 | bater no voador na descida | — (voo já existe) |
 | ⬜ | Vespão do pomar (dupla) | `orchard_hornet` | 2 | não deixar o debuff acumular | a conferir na ficha |
 | ⬜ | Besouro-bigorna | `anvil_beetle` | 3 | contornar: a carapaça segura golpes de frente | defesa por lado |
+| 🟨 instalado, aguarda compilar e testar | Ceifador de Restolho (elite, 2 fases) | `stubble_reaper` | 6 | achar o lugar seguro de cada golpe: atrás dele na fase 1, fora do alcance na fase 2 | — |
 
 ## 3. Inofensivos
 

@@ -23,6 +23,7 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 | Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 | Vigia do Sepulcro | `crypt_watcher` | mini-boss | 8 | Catacumbas do Reino central | instalado em 2026-11-29 (2 fases), aguardando compilar e testar |
 | Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
+| Ceifador de Restolho | `stubble_reaper` | elite | 6 | Campina (lavouras longe da vila, sítios abandonados) | instalado em 2026-12-14 (2 fases), aguardando compilar e testar |
 
 Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
 pelo `/forge`. As versões de teste antigas foram apagadas (o Golem de Magma saiu por inteiro).
@@ -197,3 +198,43 @@ hora de bater.
 
 Arquivos: ficha `art/forge/fichas/corrupted_wolf.md`, script `art/forge/mobs/corrupted_wolf.py` (kit do `wolf.py`: mudar
 o lobo muda o corrompido junto).
+
+---
+
+## Ceifador de Restolho (`stubble_reaper`)
+
+![Ceifador de Restolho](../art/forge/out/stubble_reaper/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| elite | 6 | Campina: lavouras de trigo e cevada longe da vila, sítios abandonados, campos em volta da ruína colossal; um por lavoura | Construto | instalado em 2026-12-14 (2 fases, poleiro dormente), aguardando compilar e testar no jogo |
+
+**Conceito.** Uma armação de guarda-colheita do Antigo Império, de bronze, desenterrada pelo arado e vestida de
+espantalho pelos lavradores: camisa velha na travessa dos ombros, mangas vazias penduradas, saia de palha, saco na
+cabeça e chapéu de aba larga. Pelos rasgos do saco aparece a máscara de bronze com a fenda acesa em Véu. Mexe-se como
+um boneco: fica totalmente parado e de repente salta para a próxima pose num estalo.
+
+**Em combate.** Parado na cruz como espantalho até alguém chegar a 7 blocos (ou feri-lo); a cabeça levanta num
+tranco e os braços caem da cruz um de cada vez. Anda devagar e luta pela distância. *Ceifa* (1,2 a 3,4 blocos):
+leva a foice para trás à direita num estalo e **congela** quase um segundo, com um som de pedra de amolar e centelhas
+no fio; corta 240° à frente. Atrás dele é seguro, e depois do corte ele fica torcido, de costas abertas. *Chute*
+(colado): o joelho sobe e trava; empurra forte de volta para dentro da Ceifa, e ele abre distância para emendar a
+Ceifa. *Passada da foice* (3,5 a 7 blocos): ergue a foice, trava, avança ~4 blocos e fisga. *Estaca* (habilidade, até
+3 blocos, recarga 12 s): ergue a foice sobre a cabeça, o bronze treme e um círculo de 3,5 blocos em Véu marca o chão
+em volta dele; crava a lâmina no chão e fica **preso 1 s puxando a foice**: a melhor janela da luta. **Na metade da
+vida** ele crava na pose da cruz, treme e a palha **estoura** (empurra quem está a 4 blocos): sem camisa nem palha,
+o bronze fica exposto e os golpes vêm mais seguidos. A Ceifa vira *Ceifa dupla*, cujo segundo corte volta pelo outro
+lado e pega quem foi para trás (saia do alcance, não dê a volta), e entra a *Roda* (abre a fase): gira uma volta
+inteira de braços abertos e desgira, cortando em volta de si. Se o alvo foge para longe (22 blocos do poleiro ou 8 s
+sem alvo), volta regenerando, sobe os braços para a cruz e vira espantalho de novo.
+
+**Drops.** Trigo (60%, 1 a 3), sucata de metal (40%, 1 a 2), pó do Véu (20%, 1). XP 120, moedas 8 a 18.
+
+**Lore.** O Império fez guardas de colheita: armações altas que vigiavam os campos e ceifavam quem roubava grão.
+Quando o Império caiu elas pararam e foram enterradas pelo tempo. Hoje o arado ainda acha uma de vez em quando, e o
+lavrador, sem saber o que é, aproveita a cruz de bronze para o espantalho. Na maioria das vezes não acontece nada.
+
+Arquivos: ficha `art/forge/fichas/stubble_reaper.md`, script `art/forge/mobs/stubble_reaper.py`. Usa o poleiro
+dormente (`model.dormant`), as fases (`model.phases`, textura `stubble_reaper_bare.png`), o `ground_slam` e o
+`HaloLayer` para a fenda e o núcleo. Falta o efeito V2 `oldstories:reaper_stake` da Estaca (hoje só partículas).
+

@@ -209,3 +209,25 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
 - **Som prometido na ficha tem que virar som no JSON.** O Vigia abria a boca no despertar sem gritar: a prévia é muda e o QA
   não confere. Antes de instalar, passe a ficha linha a linha atrás de cada som (grito, rugido, estalo) e confira o tick.
   Som no meio do despertar usa `dormant.wake_timed_sounds`; `wake_sound(s)` tocam no começo.
+
+## Ceifador de Restolho: boneco travado, foice na mão, 2 fases (stubble_reaper, 2026-12-14)
+- **Movimento "parado e estalo" é um ajudante, não um easing.** `snapkeys`/`jerk` no script: cada pose fica IMÓVEL
+  até o tempo da próxima menos o estalo (0,05 a 0,1 s, `easeOutCubic`) e pode passar do ponto e corrigir (`over`).
+  Poses inteiras num dict por instante; osso ausente volta ao repouso. A palha (e só ela) fica viva: vento em seno e
+  uma mola que reage à VELOCIDADE do corpo (derivada da trilha), não ao ângulo: com o ângulo a palha fica torta
+  enquanto o corpo segura a pose.
+- **Arma longa na mão: mire no mundo, não no braço.** O osso da arma é filho da mão; o valor de animação que dá a
+  direção de mundo desejada (cabo para lá, lâmina para cá) sai da rotação acumulada dos pais na pose (`scythe_value`).
+  Desconte o `root` se ele gira (a Roda gira o `root`), e escolha o caminho curto entre chaves (±180).
+- **O punho que envolve o cabo mora no osso da arma.** Então a arma não desliza na mão (o punho iria junto); para
+  alcançar mais, estique o braço.
+- **Cabo comprido que vai até o chão afunda** sempre que o corpo abaixa (passada, agachada): deixe o pé do cabo um
+  palmo acima do chão no repouso.
+- **Perna reta não acompanha pelve alta.** Com a passada medida (stride × apoio), a pelve tem de descer até
+  √(perna² − (meia passada)²); acima disso o pé sai do chão e o QA mede apoio baixo (23% em vez de 44%).
+- **Golpe duplo:** dois impactos a menos de 10 ticks contam como um. A ficha pedia 0,7 e 1,05 s; ficou 0,7 e 1,3.
+- **Fase 2 que tira roupa:** a variante de textura deixa os materiais de pano e palha transparentes (embrulhe
+  `face_paints[nome]` e devolva `alpha=0` com a variante ligada); o controlador de fase só faz o voo da palha no
+  estouro. A textura troca no `burst_tick`.
+- **Nome de partícula não pode repetir nome de cor da pintura** (`DIRT` era a cor de terra e virou dict de partícula:
+  o build quebra dentro de um material).

@@ -19,7 +19,8 @@ import math
 import numpy as np
 
 from forge.core import (Model, Paint, edge_ao, face_shade, grain, fbm3, noise3, worley3, smoothstep, cell_rand,
-                        ramp_color, mix, shade, tint, lab_of, to_rgb, FK, rot3, strands)
+                        ramp_color, mix, shade, tint, lab_of, to_rgb, FK, rot3, strands, TAU, step_cycle,
+                        leg_ik, follow_through)
 from forge import zfight
 
 MOB_NAME = "Ceifador de Restolho"
@@ -274,8 +275,8 @@ def scythe(m):
     def bx(name, lo, hi, paint):
         m.box("scythe", name, tuple(p + np.array(lo)), tuple(p + np.array(hi)), paint)
 
-    yb = -math.floor(G[1] * 2) / 2 + 0.5                 # pé do cabo, rente ao chão
-    st = yb + 36.0                                       # topo do cabo
+    yb = -math.floor(G[1] * 2) / 2 + 3.5                 # pé do cabo, um palmo acima do chão (o corpo abaixa nos golpes)
+    st = yb + 33.0                                       # topo do cabo
     bx("snath", (-0.5, yb, -0.5), (0.5, st, 0.5), "wood")
     bx("snath_foot", (-0.75, yb - 0.5, -0.75), (0.75, yb + 1.0, 0.75), "bronze")
     for i, y in enumerate((-3.5, 2.0, st - 2.0)):
@@ -678,6 +679,23 @@ def paint(m):
         return P(shade(col, face_shade(c, 0.05, -0.08)))
 
 
+PHASE = {"bare": False}       # textura da fase 2: sem palha, sem camisa, sem mangas (o bronze exposto)
+BARE = ("straw", "straw_hang", "shirt", "sleeve")
+
+
+def bare_variant(m):
+    """Embrulha os materiais de pano e palha: na textura `bare` eles saem transparentes."""
+    for name in BARE:
+        fn = m.face_paints[name]
+
+        def wrapped(c, fn=fn):
+            p = fn(c)
+            if PHASE["bare"]:
+                return p._replace(alpha=0.0)
+            return p
+        m.face_paints[name] = wrapped
+
+
 def slit_geometry(m):
     """Centro da fenda do olho na face da frente da máscara (mundo, repouso)."""
     fk = FK(m)
@@ -698,37 +716,723 @@ def halos(m):
     m.halo("core", offset=(0, 0, -0.5), radius=2.0, color=HOT, alpha=0.40, pulse=0.2, period=2.2, toward_camera=3.5)
 
 
-# ======================================================================================== animação (prévia da forma)
+# ======================================================================================== tempos (a animação e o JSON usam os mesmos)
+
+TICKS = lambda sec: int(round(sec * 20))
+LAG = 2                                          # a transição do controlador atrasa a animação na tela
+AT = lambda sec: TICKS(sec) + LAG
+
+SNAP = 0.07                                      # um estalo: 1 a 2 quadros
+OVER_T = 0.10                                    # quanto dura a correção depois de passar do ponto
+
+IDLE_LEN = 3.0
+WALK = dict(L=1.30, stride=22.0, lift=3.2, stance=0.70)
+RUN = dict(L=0.64, stride=36.0, lift=5.0, stance=0.44)
+WAKE_LEN, WAKE_HEAD, WAKE_ARMS = 1.6, 0.55, (0.95, 1.10)
+RECOVER_LEN = 1.8
+HURT_LEN = 0.5
+KICK_UP, KICK_HIT, KICK_LEN = 0.35, 0.40, 0.85
+REAP_FREEZE, REAP_HIT, REAP_LEN = 0.90, 1.00, 1.80
+HOOK_GO, HOOK_HIT, HOOK_LEN = 0.60, 0.90, 1.60
+STAKE_HIT, STAKE_FREE, STAKE_LEN = 1.30, 2.05, 2.40
+REAP2_HITS, REAP2_LEN = (0.75, 1.35), 1.80        # 12 ticks entre os golpes: os dois contam
+WHIRL_HITS, WHIRL_LEN = (0.70, 1.30), 2.00
+BREAK_LEN, BREAK_BURST = 2.50, 1.40
+
+LEGS = {s: [f"thigh_{s}", f"shin_{s}", f"foot_{s}"] for s, _ in SIDES}
+SKIRT = ["skirt_f_r", "skirt_f_l", "skirt_b_r", "skirt_b_l", "skirt_s_r", "skirt_s_l"]
+CHEST_STRAW = ["chest_tuft_a", "chest_tuft_b", "back_tuft", "hem_tuft", "cuff_Ra", "cuff_Rb", "cuff_La", "cuff_Lb"]
+HEAD_STRAW = ["sack_flap_f", "sack_flap_b", "sack_flap_r", "sack_flap_l", "neck_tuft_r", "neck_tuft_l", "eye_tuft",
+              "top_tuft", "hat_tuft_a", "hat_tuft_b", "hat_droop", "hat_tip"]
+SLEEVES = ["sleeve_R", "sleeve_L"]
+STRAW = SKIRT + CHEST_STRAW + HEAD_STRAW + SLEEVES
+STRAW_ONLY = [b for b in STRAW if not b.startswith(("sack_flap", "hat_droop", "hat_tip"))]   # some na fase 2
+FINGERS_L = [f"finger_L{j}_{i}" for j in range(3) for i in (1, 2, 3)]
+
+
+# ======================================================================================== ajudantes
+
+def snapkeys(a, bones, ch, frames):
+    """Parado, depois estalo: frames {t: vec | (vec, snap) | (vec, snap, over)}. Cada valor fica IMÓVEL até o tempo
+    da chave seguinte menos `snap`, e chega nela num estalo (easeOutCubic). `over` passa do ponto (fração) e corrige
+    em OVER_T."""
+    prev, prev_t = None, None
+    for t in sorted(frames):
+        v = frames[t]
+        if isinstance(v, tuple) and len(v) in (2, 3) and isinstance(v[0], (tuple, list, np.ndarray)):
+            vec, d, over = np.array(v[0], float), v[1], (v[2] if len(v) == 3 else 0.0)
+        else:
+            vec, d, over = np.array(v, float), SNAP, 0.0
+        if prev is None:
+            a.key(bones, ch, t, tuple(vec))
+            prev, prev_t = vec, t
+            continue
+        if t - d > prev_t + 1e-3:
+            a.key(bones, ch, t - d, tuple(prev), "linear")
+        if over:
+            a.key(bones, ch, t, tuple(prev + (vec - prev) * (1 + over)), "snap")
+            a.key(bones, ch, t + OVER_T, tuple(vec), "inout")
+            prev_t = t + OVER_T
+        else:
+            a.key(bones, ch, t, tuple(vec), "snap" if d > 0 else "step")
+            prev_t = t
+        prev = vec
+
+
+def scythe_world(s, b):
+    """Rotação de mundo do osso `scythe` com o cabo apontando `s` (da mão para a lâmina) e a lâmina para `b`."""
+    s = np.asarray(s, float)
+    s = s / np.linalg.norm(s)
+    b = np.asarray(b, float)
+    b = b - s * (b @ s)
+    b = b / np.linalg.norm(b)
+    y0 = np.array((0.0, 1.0, 0.0))
+    b0 = np.array((-0.45, 0.0, -0.89))
+    b0 = b0 / np.linalg.norm(b0)
+    F0 = np.stack([y0, b0, np.cross(y0, b0)], axis=1)
+    F1 = np.stack([s, b, np.cross(s, b)], axis=1)
+    return F1 @ F0.T
+
+
+def scythe_value(m, pose, W):
+    """Valor de animação do osso `scythe` que dá a rotação de mundo W na pose do braço."""
+    Rp = np.eye(3)
+    for n in FK(m).chain("hand_R")[1:]:                 # sem o root: a mira é no referencial do mob
+        Rp = Rp @ rot3(np.add(m.bones[n].rot, pose.get((n, "rotation"), 0.0)))
+    return np.subtract(euler_of(Rp.T @ W), m.bones["scythe"].rot)
+
+
+def heading(yaw, pitch=0.0):
+    """Direção no mundo: yaw 0 = frente (−Z), positivo vira para a ESQUERDA do mob (+Y da forja); pitch + sobe."""
+    y, p = math.radians(yaw), math.radians(pitch)
+    return np.array((-math.sin(y) * math.cos(p), math.sin(p), -math.cos(y) * math.cos(p)))
+
+
+def reap_aim(yaw, pitch=-10.0, backhand=False):
+    """Foice de ceifa: o cabo para `yaw`, a lâmina deitada e virada para onde a varrida vai (direita -> esquerda;
+    `backhand` ao contrário)."""
+    s = heading(yaw, pitch)
+    b = heading(yaw + (-90 if backhand else 90), 0.0)
+    return (s, b)
+
+
+def jerk(a, m, frames, snap=SNAP):
+    """Poses inteiras no estilo parado/estalo. frames {t: pose | (pose, snap) | (pose, snap, over)}; pose é um dict
+    {osso: rot, "osso@pos": pos, "scythe@aim": (cabo, lâmina) | None}. Osso ausente numa pose volta ao repouso (0).
+    A foice é resolvida por último, pela pose dos pais em cada chave."""
+    ts = sorted(frames)
+    parsed = {}
+    for t in ts:
+        v = frames[t]
+        if isinstance(v, tuple):
+            pose, d, over = v[0], (v[1] if len(v) > 1 else snap), (v[2] if len(v) > 2 else 0.0)
+        else:
+            pose, d, over = v, snap, 0.0
+        parsed[t] = (pose, d, over)
+    chans = set()
+    for pose, _, _ in parsed.values():
+        chans |= {k for k in pose if k != "scythe@aim"}
+    for k in sorted(chans):
+        bone, ch = (k.split("@") + ["rot"])[:2]
+        zero = (1, 1, 1) if ch == "scale" else (0, 0, 0)
+        snapkeys(a, bone, ch, {t: (tuple(p.get(k, zero)), d, o) for t, (p, d, o) in parsed.items()})
+    if any("scythe@aim" in p for p, _, _ in parsed.values()):
+        out, last = {}, None
+        for t, (p, d, o) in parsed.items():
+            at = t + (OVER_T if o else 0.0)
+            aim = p.get("scythe@aim")
+            if aim is None:
+                val = np.zeros(3)
+            else:
+                val = scythe_value(m, a.sample(at), scythe_world(*aim))
+            if last is not None:
+                val = last + (val - last + 180.0) % 360.0 - 180.0          # o caminho curto
+            out[t] = (tuple(val), d, o)
+            last = val
+        snapkeys(a, "scythe", "rot", out)
+
+
+def track_sum(a, bones, ch="rot"):
+    return lambda t: sum((a.track(b, ch).value(t) for b in bones), np.zeros(3))
+
+
+def straw(a, body=None, head=None, wind=1.0, gain=1.0):
+    """A palha, as mangas, as abas do saco e o chapéu: as únicas coisas 'vivas'. Vento leve sempre, e uma mola que
+    reage à VELOCIDADE do corpo (o estalo do corpo vira chicote na palha)."""
+    L = a.length
+    k = max(1, round(L / 1.2))                   # ciclos inteiros no loop
+    for i, b in enumerate(STRAW):
+        ph = 0.9 * i
+        amp = (2.6 if b in SKIRT else 3.2 if b in SLEEVES else 2.2) * wind
+        a.add(b, "rot", lambda t, ph=ph, amp=amp: (amp * math.sin(TAU * k * t / L + ph), 0.0,
+                                                   0.7 * amp * math.sin(TAU * (k + 1) * t / L + 1.7 * ph)))
+    if body is None:
+        return
+    head = head or body
+    dt = 0.06
+
+    def vel(f, scale):
+        def fn(t):
+            t0 = (t - dt) % L if a.loop else max(0.0, t - dt)
+            return (np.asarray(f(t), float) - np.asarray(f(t0), float)) / dt * scale
+        return fn
+    vb, vh = vel(body, -0.045 * gain), vel(head, -0.04 * gain)
+    for b in SKIRT + CHEST_STRAW + SLEEVES:
+        follow_through(a, [b], vb, stiffness=90, damping=7, gain=1.0, lag=0.0, axis=(1, 0, 1))
+    for b in HEAD_STRAW:
+        follow_through(a, [b], vh, stiffness=110, damping=7, gain=1.0, lag=0.0, axis=(1, 0, 1))
+
+
+def plant(a, m, w=None, paths=None):
+    """Pés presos ao chão (IK). w[s](t) em 0..1 solta o pé `s`; paths[s](t) -> deslocamento do pé."""
+    legs = []
+    for s, _ in SIDES:
+        ws = (w or {}).get(s) or (lambda t: 1.0)
+        ps = (paths or {}).get(s) or (lambda t: np.zeros(3))
+        legs.append(dict(chain=LEGS[s], target=lambda t, ws=ws, ps=ps: (ps(t), 0.0, ws(t))))
+    leg_ik(a, legs)
+
+
+def body_driver(a):
+    return track_sum(a, ["pelvis", "spine", "chest"])
+
+
+def head_driver(a):
+    return track_sum(a, ["pelvis", "spine", "chest", "neck", "head"])
+
+
+def tremor(a, bones, start, end, amp, freq=17.0, grow=True):
+    """Bronze vibrando (aviso): cresce até `end`."""
+    def env(t):
+        if not start <= t <= end:
+            return 0.0
+        u = (t - start) / (end - start)
+        return u if grow else 1.0
+    for i, b in enumerate(bones):
+        a.add(b, "rot", lambda t, i=i: (amp * env(t) * math.sin(TAU * freq * t + 1.3 * i), 0.0,
+                                        amp * env(t) * math.sin(TAU * freq * 1.31 * t + 0.7 * i)))
+
+
+# ======================================================================================== poses
+
+PERCH = {}           # pose do poleiro (valores de animação), preenchida por perch_pose()
+
+
+def perch_pose(m):
+    """Braços na cruz até o cotovelo, antebraços pendurados, cabeça caída de lado, foice em pé."""
+    R0 = {b: np.array(m.bones[b].rot) for b in ("arm_R", "forearm_R", "hand_R", "arm_L", "forearm_L")}
+    p = {"arm_R": (-R0["arm_R"][0], 0, 76 - R0["arm_R"][2]),
+         "forearm_R": (-R0["forearm_R"][0], 0, -79 - R0["forearm_R"][2]),
+         "hand_R": (-R0["hand_R"][0], 0, 0),
+         "arm_L": (-R0["arm_L"][0], 0, -76 - R0["arm_L"][2]),
+         "forearm_L": (-R0["forearm_L"][0], 0, 76),
+         "head": (-14, 0, 22), "hat": (0, 0, -8), "neck": (4, 0, 0)}
+    p["scythe@aim"] = (np.array((0.0, 1.0, 0.0)), rot3((0, -20, 0)) @ np.array((-0.45, 0.0, -0.89)))
+    PERCH.clear()
+    PERCH.update(p)
+    return p
+
+
+def with_(base, **kw):
+    out = dict(base)
+    for k, v in kw.items():
+        out[k.replace("__", "@")] = v
+    return out
+
+
+# ======================================================================================== animações
 
 def perch(m):
-    """Pose de espantalho: braços na cruz até o cotovelo (antebraços pendurados ao lado das mangas), cabeça caída de
-    lado, pés juntos, a foice pendurada reta do punho direito. Só a palha e o saco se mexem (fase 4)."""
+    """Espantalho de verdade: nada se mexe além da palha e das abas do saco no vento."""
     a = m.anim("perch", 4.0, loop=True)
-    R0 = {b: np.array(m.bones[b].rot) for b in ("arm_R", "forearm_R", "hand_R", "arm_L", "forearm_L")}
-    a.key("arm_R", "rot", 0, (-R0["arm_R"][0], 0, 76 - R0["arm_R"][2]))
-    a.key("forearm_R", "rot", 0, (-R0["forearm_R"][0], 0, -79 - R0["forearm_R"][2]))
-    a.key("hand_R", "rot", 0, (-R0["hand_R"][0], 0, 0))
-    a.key("arm_L", "rot", 0, (-R0["arm_L"][0], 0, -76 - R0["arm_L"][2]))
-    a.key("forearm_L", "rot", 0, (-R0["forearm_L"][0], 0, 76))
-    a.key("hand_L", "rot", 0, (0, 0, 0))
-    a.key("head", "rot", 0, (-14, 0, 22))
-    a.key("hat", "rot", 0, (0, 0, -8))
-    a.key("scythe", "rot", 0, upright_scythe(m, a.sample(0.0), yaw=-20.0))
-    return a
+    jerk(a, m, {0.0: PERCH, 4.0: PERCH})
+    straw(a, wind=1.2)
+    plant(a, m)
 
 
-def upright_scythe(m, pose, yaw=0.0):
-    """Valor de animação do osso `scythe` que deixa o cabo na vertical (com a lâmina virada `yaw` graus) numa pose
-    qualquer do braço: inverte a rotação acumulada dos pais. pose: {(osso, canal): vetor}."""
-    Rp = np.eye(3)
-    for n in FK(m).chain("hand_R"):
-        Rp = Rp @ rot3(np.add(m.bones[n].rot, pose.get((n, "rotation"), 0.0)))
-    want = Rp.T @ rot3((0.0, yaw, 0.0))
-    return tuple(np.subtract(euler_of(want), m.bones["scythe"].rot))
+def idle(m):
+    """Parado de pé, imóvel; a cabeça dá trancos (passa do ponto e volta), um ombro sobe num estalo."""
+    L = IDLE_LEN
+    a = m.anim("idle", L, loop=True)
+    jerk(a, m, {
+        0.00: {"head": (0, 0, 6)},
+        0.80: ({"head": (-4, -26, 10), "neck": (0, -8, 0)}, SNAP, 0.25),
+        1.55: ({"head": (-4, -26, 10), "neck": (0, -8, 0)}),
+        1.62: ({"head": (6, 14, -14), "neck": (0, 6, 0)}, SNAP, 0.3),
+        2.35: ({"head": (6, 14, -14), "neck": (0, 6, 0), "chest": (0, 0, 2.5), "arm_L": (0, 0, -6)}),
+        2.42: ({"head": (6, 14, -14), "neck": (0, 6, 0), "chest": (0, 0, 2.5), "arm_L": (0, 0, -6)}),
+        2.85: ({"head": (0, 0, 6)}, 0.12),
+        L: {"head": (0, 0, 6)},
+    })
+    # dedos da esquerda: um tique de um quadro
+    snapkeys(a, FINGERS_L, "rot", {0: (0, 0, 0), 1.20: ((14, 0, 0), 0.04), 1.32: ((0, 0, 0), 0.04), L: (0, 0, 0)})
+    straw(a, body_driver(a), head_driver(a))
+    plant(a, m)
+
+
+def walk(m):
+    """Passo de marionete: as pernas andam inteiras, o tronco fica travado e dá um tranco a cada pisada; o braço solto
+    balança em estalos; a cabeça segura a mira e corrige atrasada."""
+    L, st = WALK["L"], WALK["stance"]
+    a = m.anim("walk", L, loop=True)
+    h = L / 2
+    lean = {"spine": (-4, 0, 0)}
+    jerk(a, m, {
+        0.00: with_(lean, pelvis__pos=(0, -2.4, 0), chest=(0, 7, 2), pelvis=(0, -4, -2), head=(0, -6, 8),
+                    arm_L=(14, 0, 0), forearm_L=(10, 0, 0), forearm_R=(-4, 0, 0)),
+        0.30: (with_(lean, pelvis__pos=(0, -1.6, 0), chest=(0, 7, 2), pelvis=(0, -4, -2), head=(0, -6, 8),
+                     arm_L=(14, 0, 0), forearm_L=(10, 0, 0), forearm_R=(-4, 0, 0)), 0.08),
+        h: (with_(lean, pelvis__pos=(0, -2.4, 0), chest=(0, -7, -2), pelvis=(0, 4, 2), head=(0, 6, 4),
+                  arm_L=(-14, 0, 0), forearm_L=(4, 0, 0), forearm_R=(4, 0, 0)), SNAP, 0.3),
+        h + 0.30: (with_(lean, pelvis__pos=(0, -1.6, 0), chest=(0, -7, -2), pelvis=(0, 4, 2), head=(0, 6, 4),
+                         arm_L=(-14, 0, 0), forearm_L=(4, 0, 0), forearm_R=(4, 0, 0)), 0.08),
+        L: (with_(lean, pelvis__pos=(0, -2.4, 0), chest=(0, 7, 2), pelvis=(0, -4, -2), head=(0, -6, 8),
+                  arm_L=(14, 0, 0), forearm_L=(10, 0, 0), forearm_R=(-4, 0, 0)), SNAP),
+    })
+    straw(a, body_driver(a), head_driver(a), gain=0.8)
+    legs = [dict(chain=LEGS["R"], phase=0.0), dict(chain=LEGS["L"], phase=0.5)]
+    step_cycle(a, legs, stride=WALK["stride"], lift=WALK["lift"], stance=st, toe_pitch=-12)
+
+
+def run(m):
+    """Corrida desengonçada: tronco caído para a frente, a foice arrastada para trás, o braço solto jogado em trancos,
+    a cabeça erguida e torta."""
+    L = RUN["L"]
+    a = m.anim("run", L, loop=True)
+    h = L / 2
+    trail = (heading(-140, 22), np.array((0.0, -1.0, 0.0)))
+    base = {"spine": (-12, 0, 0), "chest": (-8, 0, 0), "neck": (10, 0, 0), "head": (8, 0, 12),
+            "arm_R": (-30, 0, 14), "forearm_R": (-48, 0, 0), "scythe@aim": trail}
+    jerk(a, m, {
+        0.00: with_(base, pelvis__pos=(0, -3.4, 0), pelvis=(0, -6, 0), arm_L=(38, 0, -10), forearm_L=(30, 0, 0)),
+        0.16: (with_(base, pelvis__pos=(0, -1.9, 0), pelvis=(0, -6, 0), arm_L=(38, 0, -10), forearm_L=(30, 0, 0)),
+               0.06),
+        h: (with_(base, pelvis__pos=(0, -3.4, 0), pelvis=(0, 6, 0), arm_L=(-34, 0, -16), forearm_L=(6, 0, 0)),
+            SNAP, 0.2),
+        h + 0.16: (with_(base, pelvis__pos=(0, -1.9, 0), pelvis=(0, 6, 0), arm_L=(-34, 0, -16), forearm_L=(6, 0, 0)),
+                   0.06),
+        L: (with_(base, pelvis__pos=(0, -3.4, 0), pelvis=(0, -6, 0), arm_L=(38, 0, -10), forearm_L=(30, 0, 0)),
+            SNAP),
+    })
+    straw(a, body_driver(a), head_driver(a), gain=0.6)
+    legs = [dict(chain=LEGS["R"], phase=0.0), dict(chain=LEGS["L"], phase=0.5)]
+    step_cycle(a, legs, stride=RUN["stride"], lift=RUN["lift"], stance=RUN["stance"], toe_pitch=-24)
+
+
+def wake(m):
+    """Desce da cruz: parado; a cabeça levanta num tranco e mira (rangido); o braço esquerdo cai como peso morto, depois
+    o direito traz a foice; o tronco se inclina para a frente e para no repouso."""
+    L = WAKE_LEN
+    a = m.anim("wake", L)
+    up = with_(PERCH, head=(-2, 0, 4), neck=(0, 0, 0))
+    left_down = with_(up, arm_L=(0, 0, 0), forearm_L=(0, 0, 0))
+    jerk(a, m, {
+        0.0: PERCH,
+        0.40: with_(PERCH, chest=(0, 0, 1.5)),
+        0.44: with_(PERCH),
+        WAKE_HEAD: (with_(up, head=(-8, -10, 6)), SNAP, 0.35),
+        WAKE_ARMS[0] - 0.12: with_(up, head=(-8, -10, 6)),
+        WAKE_ARMS[0]: (with_(left_down, head=(-8, -10, 6)), 0.08, 0.3),
+        WAKE_ARMS[1]: ({"head": (-6, -6, 6), "chest": (-8, 0, 0), "spine": (-4, 0, 0), "pelvis@pos": (0, -1, 0)},
+                       0.08, 0.25),
+        1.40: ({"head": (-2, 0, 4), "chest": (-3, 0, 0)}, 0.10),
+        L: ({}, 0.12),
+    })
+    straw(a, body_driver(a), head_driver(a), wind=1.0)
+    plant(a, m)
+
+
+def recover(m):
+    """Volta para a cruz: os braços sobem em dois trancos, a cabeça cai de lado como peso morto, e tudo para."""
+    L = RECOVER_LEN
+    a = m.anim("recover", L)
+    left_up = {"arm_L": PERCH["arm_L"], "forearm_L": PERCH["forearm_L"], "head": (-4, 8, 0)}
+    jerk(a, m, {
+        0.0: {},
+        0.35: {},
+        0.42: (left_up, SNAP, 0.25),
+        0.80: dict(left_up),
+        0.87: (with_(PERCH, head=(-4, 8, 0), hat=(0, 0, 0), neck=(0, 0, 0)), SNAP, 0.25),
+        1.20: with_(PERCH, head=(-4, 8, 0), hat=(0, 0, 0), neck=(0, 0, 0)),
+        1.34: (PERCH, 0.14, 0.2),
+        L: PERCH,
+    })
+    straw(a, body_driver(a), head_driver(a))
+    plant(a, m)
+
+
+def hurt(m):
+    L = HURT_LEN
+    a = m.anim("hurt", L)
+    hit = {"chest": (9, 8, -6), "spine": (4, 0, 0), "head": (14, -16, -22), "neck": (6, 0, 0), "arm_L": (-18, 0, -20),
+           "pelvis@pos": (0, -0.4, 1.0)}
+    jerk(a, m, {0.0: {}, 0.06: (hit, 0.05, 0.2), 0.30: dict(hit), 0.40: ({}, 0.1), L: {}})
+    straw(a, body_driver(a), head_driver(a))
+    plant(a, m)
+
+
+def kick(m):
+    """Chute de vara: a perna esquerda dobra (aviso), trava, e estica num quadro; fica esticada um instante e volta."""
+    L, U, H = KICK_LEN, KICK_UP, KICK_HIT
+    a = m.anim("kick", L)
+    chamber = {"thigh_L": (82, 0, 0), "shin_L": (-112, 0, 0), "foot_L": (34, 0, 0), "spine": (6, 0, 0),
+               "chest": (4, -8, 0), "head": (-6, 6, 8), "arm_L": (10, 0, -30), "arm_R": (-10, 0, 10),
+               "pelvis@pos": (0, 0.4, 0.6)}
+    out = {"thigh_L": (78, 0, 0), "shin_L": (-6, 0, 0), "foot_L": (-14, 0, 0), "spine": (12, 0, 0),
+           "chest": (6, -4, 0), "head": (-12, 2, 8), "arm_L": (-12, 0, -40), "arm_R": (-14, 0, 14),
+           "pelvis@pos": (0, 0.6, 1.6)}
+    jerk(a, m, {0.0: {}, 0.12: (chamber, 0.08), U: dict(chamber), H: (out, 0.05, 0.12), 0.55: dict(out),
+                0.64: (chamber, 0.08), 0.74: ({"shin_L": (-10, 0, 0)}, 0.08), L: ({}, 0.08)})
+    straw(a, body_driver(a), head_driver(a))
+    loose = lambda t: 0.0 if 0.08 < t < 0.76 else 1.0
+    plant(a, m, w={"L": loose})
+
+
+def reap(m):
+    """A ceifa: num estalo a foice vai para trás à direita e o corpo torce; TRAVA quase um segundo (o aviso, com o
+    rangido da pedra de amolar); varre o arco da frente num quadro; fica torcida para a esquerda (as costas abertas)."""
+    L, F, H = REAP_LEN, REAP_FREEZE, REAP_HIT
+    a = m.anim("reap", L)
+    wind = {"pelvis": (0, -18, 0), "spine": (-4, -24, 0), "chest": (-4, -20, 0), "pelvis@pos": (0, -1.4, 0.6),
+            "neck": (0, 22, 0), "head": (2, 18, 10),
+            "arm_R": (-28, 0, 52), "forearm_R": (-60, 0, 0), "scythe@aim": reap_aim(-120, -12),
+            "arm_L": (30, 0, -40), "forearm_L": (20, 0, 0)}
+    cut = {"pelvis": (0, 18, 0), "spine": (-6, 26, 0), "chest": (-6, 22, 0), "pelvis@pos": (0, -1.6, -0.8),
+           "neck": (0, -24, 0), "head": (0, -20, -6),
+           "arm_R": (40, 0, -6), "forearm_R": (-62, 0, 0), "scythe@aim": reap_aim(70, -16),
+           "arm_L": (-30, 0, -50), "forearm_L": (10, 0, 0)}
+    jerk(a, m, {
+        0.0: {},
+        0.12: (wind, 0.09, 0.15),
+        0.55: dict(wind),
+        0.60: (with_(wind, head=(2, 10, 22)), 0.05, 0.3),               # a cabeça tomba de lado, presa no aviso
+        F: with_(wind, head=(2, 10, 22)),
+        H: (cut, H - F, 0.12),
+        1.40: dict(cut),
+        1.55: (with_(cut, pelvis=(0, 6, 0), spine=(-2, 8, 0), chest=(-2, 6, 0), arm_R=(10, 0, 0),
+                     forearm_R=(0, 0, 0), pelvis__pos=(0, -0.6, 0), scythe__aim=(heading(0, 80), heading(30, 0))),
+               0.08),
+        L: ({}, 0.1),
+    })
+    straw(a, body_driver(a), head_driver(a))
+    plant(a, m)
+
+
+def hook(m):
+    """Passada da foice: ergue a foice à frente e trava; investe (o Java empurra) com a lâmina pendurada lá na
+    frente; puxa num tranco para baixo e para trás, fisgando."""
+    L, G, H = HOOK_LEN, HOOK_GO, HOOK_HIT
+    a = m.anim("hook", L)
+    raise_ = {"spine": (6, 0, 0), "chest": (4, 0, 0), "pelvis@pos": (0, 0.4, 1.2), "neck": (-6, 0, 0),
+              "head": (-8, 0, 14), "arm_R": (110, 0, 4), "forearm_R": (-62, 0, 0),
+              "scythe@aim": (heading(-4, 40), np.array((0.0, -1.0, 0.0))),
+              "arm_L": (-24, 0, -34), "forearm_L": (20, 0, 0)}
+    lunge = {"spine": (-16, 0, 0), "chest": (-10, 0, 0), "pelvis@pos": (0, -2.0, -2.0), "neck": (14, 0, 0),
+             "head": (10, 0, 10), "arm_R": (96, 0, 0), "forearm_R": (-66, 0, 0),
+             "scythe@aim": (heading(-4, 10), heading(-4, -70)),
+             "arm_L": (-40, 0, -20), "forearm_L": (10, 0, 0)}
+    pull = {"spine": (-4, 0, 0), "chest": (4, 0, 0), "pelvis@pos": (0, -1.0, 0.8), "neck": (4, 0, 0),
+            "head": (4, 0, 8), "arm_R": (48, 0, 8), "forearm_R": (-30, 0, 0),
+            "scythe@aim": (heading(-6, 38), heading(180, -40)),
+            "arm_L": (20, 0, -20), "forearm_L": (10, 0, 0)}
+    jerk(a, m, {0.0: {}, 0.10: (raise_, 0.08, 0.15), G: dict(raise_), G + 0.06: (lunge, 0.06),
+                H - 0.05: dict(lunge), H: (pull, 0.05, 0.15), 1.25: dict(pull), L: ({}, 0.1)})
+    straw(a, body_driver(a), head_driver(a))
+    plant(a, m)
+
+
+def stake(m):
+    """Estaca: a foice sobe acima da cabeça com a lâmina para baixo e o bronze treme cada vez mais (o círculo no
+    chão); a cabeça olha o céu e desce num tranco; crava a lâmina no chão à frente; fica presa, dá dois puxões, solta."""
+    L, H, FR = STAKE_LEN, STAKE_HIT, STAKE_FREE
+    a = m.anim("stake", L)
+    up = {"spine": (8, 0, 0), "chest": (6, 0, 0), "pelvis@pos": (0, 0.5, 0.8), "neck": (-14, 0, 0),
+          "head": (-18, 0, 6), "arm_R": (150, 0, -14), "forearm_R": (-70, 0, 0),
+          "scythe@aim": (heading(0, 70), heading(0, -20)),
+          "arm_L": (150, 0, 14), "forearm_L": (10, 0, 0)}
+    look = with_(up, neck=(6, 0, 0), head=(10, 0, 4))
+    drive = {"spine": (-22, 0, 0), "chest": (-14, 0, 0), "pelvis@pos": (0, -3.4, -1.0), "neck": (10, 0, 0),
+             "head": (8, 0, 6), "arm_R": (60, 0, -6), "forearm_R": (-66, 0, 0),
+             "scythe@aim": (heading(0, -48), heading(0, -120)),
+             "arm_L": (56, 0, 10), "forearm_L": (-10, 0, 0)}
+    tug = with_(drive, pelvis__pos=(0, -2.6, 0.6), spine=(-14, 0, 0), chest=(-8, 0, 0), head=(2, 0, 14))
+    jerk(a, m, {0.0: {}, 0.20: (up, 0.12, 0.12), 1.00: dict(up), 1.05: (look, 0.05, 0.3), H - 0.12: dict(look),
+                H: (drive, 0.08, 0.08), 1.62: dict(drive), 1.66: (tug, 0.04), 1.74: (drive, 0.05),
+                1.88: dict(drive), 1.92: (tug, 0.04), FR - 0.06: dict(tug),
+                FR: (with_(look, arm_R=(110, 0, -10), arm_L=(110, 0, 10)), 0.06, 0.2), L: ({}, 0.14)})
+    tremor(a, ["chest", "head", "arm_R", "arm_L"], 0.25, H - 0.12, 2.2)
+    straw(a, body_driver(a), head_driver(a))
+    plant(a, m)
+
+
+def reap_double(m):
+    """Fase 2: ceifa e volta. Arma, trava curto, varre da direita para a esquerda; trava torcido; arma de novo do
+    lado esquerdo e devolve em revés."""
+    L, (H1, H2) = REAP2_LEN, REAP2_HITS
+    a = m.anim("reap_double", L)
+    wind = {"pelvis": (0, -26, 0), "spine": (-4, -20, 0), "chest": (-4, -16, 0), "pelvis@pos": (0, -2.2, 0.6),
+            "neck": (0, 20, 0), "head": (2, 16, 14),
+            "arm_R": (-28, 0, 52), "forearm_R": (-60, 0, 0), "scythe@aim": reap_aim(-120, -12),
+            "arm_L": (30, 0, -40), "forearm_L": (20, 0, 0)}
+    cut = {"pelvis": (0, 30, 0), "spine": (-6, 22, 0), "chest": (-6, 18, 0), "pelvis@pos": (0, -2.6, -1.0),
+           "neck": (0, -24, 0), "head": (0, -20, -6),
+           "arm_R": (40, 0, -6), "forearm_R": (-62, 0, 0), "scythe@aim": reap_aim(70, -16),
+           "arm_L": (-30, 0, -50), "forearm_L": (10, 0, 0)}
+    back_wind = with_(cut, pelvis=(0, 38, 0), spine=(-6, 28, 0), chest=(-4, 20, 0), arm_R=(60, 0, -20),
+                      scythe__aim=reap_aim(110, -8, backhand=True), head=(0, -24, -16))
+    back = with_(wind, pelvis=(0, -32, 0), spine=(-6, -22, 0), chest=(-6, -16, 0), arm_R=(-10, 0, 66),
+                 forearm_R=(-58, 0, 0), scythe__aim=reap_aim(-100, -16, backhand=True), head=(0, 22, 8))
+    jerk(a, m, {0.0: {}, 0.10: (wind, 0.08, 0.15), H1 - 0.08: dict(wind), H1: (cut, 0.08, 0.12),
+                0.95: dict(cut), 1.02: (back_wind, 0.07, 0.15), H2 - 0.08: dict(back_wind), H2: (back, 0.08, 0.12),
+                1.58: dict(back), L: ({}, 0.12)})
+    straw(a, body_driver(a), head_driver(a))
+    plant(a, m)
+
+
+def whirl(m):
+    """Fase 2: rodopio de ida e volta com a foice esticada (área em volta). Torce, trava, gira uma volta inteira
+    para a esquerda num borrão, trava de costas, e desgira para a direita."""
+    L, (H1, H2) = WHIRL_LEN, WHIRL_HITS
+    a = m.anim("whirl", L)
+    arm = {"arm_R": (10, 0, 72), "forearm_R": (-62, 0, 0), "arm_L": (10, 0, -70), "forearm_L": (0, 0, 0),
+           "spine": (-6, 0, 0)}
+    wind = with_(arm, pelvis=(0, -60, 0), head=(0, 30, 10), scythe__aim=reap_aim(-150, -8))
+    # a varrida é no osso `root`: o corpo inteiro gira e os pés vão junto (giro sobre a ponta do pé)
+    a.keys("root", "rot", {0: (0, 0, 0), 0.20: ((0, 0, 0), "linear"), 0.52: ((0, 0, 0), "linear"),
+                           H1 + 0.08: ((0, 250, 0), "easeInQuad"), 0.86: ((0, 300, 0), "out"),
+                           1.12: ((0, 300, 0), "linear"), H2 + 0.08: ((0, 0, 0), "easeInQuad"),
+                           1.48: ((0, -30, 0), "out"), 1.70: ((0, -30, 0), "linear"), L: ((0, 0, 0), "inout")})
+    spin = with_(arm, pelvis=(0, 0, 0), head=(0, 0, 10), scythe__aim=reap_aim(-90, -14))
+    jerk(a, m, {0.0: {}, 0.18: (wind, 0.1, 0.15), 0.52: dict(wind), 0.62: (spin, 0.1), 1.48: dict(spin),
+                1.70: (with_(spin, head=(0, -20, 14)), 0.06, 0.2), L: ({}, 0.12)})
+    straw(a, body_driver(a), head_driver(a), gain=0.6)
+    free = lambda t: 0.0 if 0.55 < t < 1.72 else 1.0
+    plant(a, m, w={"R": free, "L": free})
+
+
+def break_(m):
+    """Transição para a fase 2: crava na pose da cruz, o bronze treme cada vez mais, encolhe e ESTOURA (a palha voa,
+    no controlador de fase); fica arqueado, imóvel; a cabeça desce num tranco e o corpo volta ao combate."""
+    L, B = BREAK_LEN, BREAK_BURST
+    a = m.anim("break", L)
+    cross = with_(PERCH, head=(-12, 0, 0), hat=(0, 0, 0), neck=(-6, 0, 0), chest=(4, 0, 0))
+    crouch = with_(cross, pelvis__pos=(0, -2.4, 0), chest=(-8, 0, 0), spine=(-6, 0, 0), head=(10, 0, 0))
+    burst = with_(PERCH, hat=(0, 0, 0), chest=(16, 0, 0), spine=(8, 0, 0), neck=(-20, 0, 0), head=(-24, 0, 0),
+                  pelvis__pos=(0, 1.0, 0.8))
+    burst["arm_R"] = tuple(np.add(PERCH["arm_R"], (0, 0, 24)))
+    burst["arm_L"] = tuple(np.add(PERCH["arm_L"], (0, 0, -24)))
+    jerk(a, m, {0.0: {}, 0.16: (cross, 0.08, 0.2), 1.18: dict(cross), 1.30: (crouch, 0.1), B - 0.03: dict(crouch),
+                B: (burst, 0.03, 0.15), 1.95: dict(burst), 2.02: (with_(burst, neck=(10, 0, 0), head=(12, 0, 10)),
+                                                             0.06, 0.3),
+                2.22: ({"head": (8, 0, 10), "chest": (-6, 0, 0)}, 0.08), L: ({}, 0.12)})
+    tremor(a, ["chest", "head", "arm_R", "arm_L", "spine"], 0.3, B - 0.03, 2.8, freq=19.0)
+    straw(a, body_driver(a), head_driver(a))
+    plant(a, m)
+
+
+def anim_phases(m):
+    """Controlador de fase: a palha (saia, tufos, mangas) existe na fase 1, explode no estouro e some na fase 2.
+    A textura `bare` já apaga a palha e a camisa; aqui é só o voo dela no estouro."""
+    a = m.anim("phase1", 1.0, loop=True)
+    for b in STRAW_ONLY:
+        a.key(b, "scale", 0, 1.0)
+    a = m.anim("phase2", 1.0, loop=True)
+    for b in STRAW_ONLY:
+        a.key(b, "scale", 0, 0.0)
+    a = m.anim("phase_break", BREAK_LEN)
+    B = BREAK_BURST
+    for i, b in enumerate(STRAW_ONLY):
+        a.keys(b, "scale", {0: 1.0, B - 0.02: (1.0, "linear"), B + 0.06: (1.7, "snap"), B + 0.18: (0.0, "in"),
+                            BREAK_LEN: (0.0, "linear")})
+        a.keys(b, "rot", {0: (0, 0, 0), B - 0.02: ((0, 0, 0), "linear"),
+                          B + 0.16: ((-40 - 7 * (i % 4), 0, 30 * (1 if i % 2 else -1)), "snap"),
+                          BREAK_LEN: ((0, 0, 0), "step")})
 
 
 def animate(m):
-    perch(m)
+    perch_pose(m)
+    for fn in (perch, idle, walk, run, wake, recover, hurt, kick, reap, hook, stake, reap_double, whirl, break_):
+        fn(m)
+    anim_phases(m)
+
+
+# ======================================================================================== comportamento
+
+def snd(sound, volume=1.0, pitch=1.0, jitter=0.08):
+    return {"sound": f"minecraft:{sound}", "volume": volume, "pitch": pitch, "pitch_jitter": jitter}
+
+
+def dust(rgb, scale=1.0):
+    return {"type": "minecraft:dust", "color": [round(c / 255, 3) for c in rgb], "scale": scale}
+
+
+VEIL = dust((90, 214, 200), 0.9)
+VEIL_HOT = dust((210, 255, 246), 1.2)
+HAY = {"type": "minecraft:block", "block_state": {"Name": "minecraft:hay_block"}}
+CLOD = {"type": "minecraft:block", "block_state": {"Name": "minecraft:coarse_dirt"}}
+SWEEP = {"type": "minecraft:sweep_attack"}
+CRIT = {"type": "minecraft:crit"}
+POOF = {"type": "minecraft:poof"}
+PLUME = {"type": "minecraft:dust_plume"}
+
+
+def point_at(m, anim, t, bone, offset=(0, 0, 0)):
+    """Ponto (blocos, relativo aos pés: [direita, cima, frente]) de um osso na pose da animação no instante t."""
+    a = m.anims[anim]
+    pose = {k: v for k, v in a.sample(t).items() if k[1] != "scale"}
+    p = FK(m).point(bone, pose, tuple(np.add(m.bones[bone].pivot, offset)))
+    return [round(float(p[0]) / 16, 2), round(float(p[1]) / 16, 2), round(float(-p[2]) / 16, 2)]
+
+
+def blade_glints(m, anim, start, end, every=0.15):
+    """O fio da lâmina acende na preparação: centelhas de Véu ao longo do fio, no lugar onde a lâmina está."""
+    out = []
+    t = start
+    while t <= end + 1e-6:
+        for bone in ("blade_2", "blade_4", "blade_6"):
+            out.append({"tick": AT(t), "particle": VEIL, "count": 2, "anchor": "mob",
+                        "offset": point_at(m, anim, t, bone), "spread": [0.08, 0.08, 0.08], "speed": 0.0})
+        t += every
+    return out
+
+
+def mob_json(m, ident, name):
+    sweep_fx = lambda side: [{"particle": SWEEP, "count": 3, "anchor": "mob", "offset": [side, 0.9, 1.6],
+                              "spread": [1.2, 0.2, 0.8]},
+                             {"particle": CRIT, "count": 10, "anchor": "mob", "offset": [0, 0.9, 1.6],
+                              "spread": [1.4, 0.3, 0.9], "speed": 0.2}]
+    attacks = [
+        {   # Chute: devolve o jogador colado para a faixa da Ceifa
+            "anim": "kick", "weight": 2, "min_range": 0.0, "max_range": 1.3, "length_ticks": AT(KICK_LEN),
+            "cooldown_ticks": 14, "turn_speed": 25,
+            "sound": snd("block.iron_trapdoor.open", 1.0, 0.55),
+            "hits": [{"tick": AT(KICK_HIT), "damage": 0.6, "reach": 1.0, "arc": 90, "knockback": 2.0, "lift": 0.35,
+                      "lock_ticks": 3, "sound": snd("entity.iron_golem.attack", 1.0, 1.25),
+                      "particles": [{"particle": POOF, "count": 6, "anchor": "target", "offset": [0, 1.0, 0],
+                                     "spread": [0.2, 0.3, 0.2], "speed": 0.05}]}],
+        },
+        {   # Ceifa: trava quase um segundo com a pedra de amolar; 240° à frente; atrás dele é seguro
+            "anim": "reap", "weight": 3, "min_range": 1.2, "max_range": 3.4, "length_ticks": AT(REAP_LEN),
+            "cooldown_ticks": 24, "turn_speed": 25,
+            "sound": snd("block.grindstone.use", 1.3, 0.7, 0.05),
+            "effects": blade_glints(m, "reap", 0.2, REAP_FREEZE - 0.05),
+            "hits": [{"tick": AT(REAP_HIT), "damage": 1.3, "reach": 2.6, "arc": 240, "knockback": 0.8, "lift": 0.2,
+                      "aoe": True, "lock_ticks": 6, "sound": snd("entity.player.attack.sweep", 1.4, 0.55),
+                      "particles": sweep_fx(0.0)}],
+        },
+        {   # Passada da foice: fecha a distância de quem fugiu da Ceifa
+            "anim": "hook", "weight": 2, "min_range": 3.5, "max_range": 7.0, "length_ticks": AT(HOOK_LEN),
+            "cooldown_ticks": 30, "turn_speed": 25,
+            "sound": snd("block.iron_trapdoor.open", 1.2, 0.45),
+            "effects": [{"tick": AT(0.12), "particle": VEIL_HOT, "count": 4, "anchor": "mob",
+                         "offset": point_at(m, "hook", 0.3, "head", (1.5, 3.4, -4.5)), "spread": [0.05, 0.05, 0.05]},
+                        {"tick": AT(HOOK_GO), "particle": CLOD, "count": 14, "anchor": "mob", "offset": [0, 0.1, -0.3],
+                         "spread": [0.4, 0.05, 0.3], "speed": 0.1}],
+            "lunges": [{"tick": AT(HOOK_GO), "forward": 1.15, "aim": True}],
+            "hits": [{"tick": AT(HOOK_HIT), "damage": 1.0, "reach": 1.8, "arc": 70, "knockback": 0.3, "lock_ticks": 2,
+                      "sound": snd("item.trident.hit", 1.2, 0.7),
+                      "particles": [{"particle": CRIT, "count": 12, "anchor": "target", "offset": [0, 1.0, 0],
+                                     "spread": [0.3, 0.4, 0.3], "speed": 0.2}]}],
+        },
+        {   # Fase 2: ceifa de ida e de volta; a volta pega quem foi para trás
+            "anim": "reap_double", "weight": 3, "min_range": 1.2, "max_range": 3.4, "length_ticks": AT(REAP2_LEN),
+            "cooldown_ticks": 24, "turn_speed": 25,
+            "sound": snd("block.grindstone.use", 1.3, 0.9, 0.05),
+            "effects": blade_glints(m, "reap_double", 0.15, REAP2_HITS[0] - 0.1, every=0.2),
+            "hits": [{"tick": AT(REAP2_HITS[0]), "damage": 1.1, "reach": 2.6, "arc": 240, "knockback": 0.5,
+                      "aoe": True, "lock_ticks": 4, "sound": snd("entity.player.attack.sweep", 1.4, 0.6),
+                      "particles": sweep_fx(-0.6)},
+                     {"tick": AT(REAP2_HITS[1]), "damage": 1.1, "reach": 2.6, "arc": 360, "knockback": 0.8,
+                      "aoe": True, "sound": snd("entity.player.attack.sweep", 1.4, 0.5),
+                      "particles": sweep_fx(0.6)}],
+        },
+        {   # Fase 2: a Roda, de ida e de volta, em volta de si (abre a fase)
+            "anim": "whirl", "weight": 2, "min_range": 0.0, "max_range": 2.0, "length_ticks": AT(WHIRL_LEN),
+            "cooldown_ticks": 30, "turn_speed": 25,
+            "sound": snd("item.trident.riptide_1", 1.2, 0.7, 0.05),
+            "hits": [{"tick": AT(h), "damage": 0.9, "reach": 2.0, "arc": 360, "knockback": 0.9, "lift": 0.2,
+                      "aoe": True, "sound": snd("entity.player.attack.sweep", 1.3, 0.8 + 0.15 * i),
+                      "particles": [{"particle": SWEEP, "count": 8, "anchor": "mob", "shape": "ring", "radius": 2.0,
+                                     "offset": [0, 0.9, 0], "spread": [0.1, 0.2, 0.1]}]}
+                     for i, h in enumerate(WHIRL_HITS)],
+        },
+    ]
+    abilities = [
+        {   # Estaca: o círculo em Véu marca o chão, ele crava a foice e fica preso puxando (a janela grande)
+            "type": "ground_slam", "anim": "stake", "windup_ticks": AT(STAKE_HIT), "anim_ticks": AT(STAKE_LEN),
+            "cooldown_seconds": 12, "radius": 3.5, "damage": 18, "knockback": 1.2, "trigger_range": 3.0,
+            "edge_color": [0.31, 0.69, 0.70], "fill_color": [0.16, 0.44, 0.50],
+            "sound": snd("block.respawn_anchor.charge", 1.2, 0.6, 0.0),
+            "hit_sound": snd("item.trident.hit_ground", 1.6, 0.5),
+            "hit_sounds": [snd("entity.generic.explode", 0.6, 0.7), snd("block.rooted_dirt.break", 1.4, 0.6),
+                           snd("block.anvil.land", 0.4, 0.6)],
+            "hit_particles": [
+                {"particle": PLUME, "count": 50, "anchor": "ground", "shape": "disc", "radius": 3.3,
+                 "offset": [0, 0.15, 0], "spread": [0.1, 0.4, 0.1], "speed": 0.15},
+                {"particle": VEIL, "count": 30, "anchor": "ground", "shape": "ring", "radius": 3.5,
+                 "offset": [0, 0.2, 0], "spread": [0.05, 0.3, 0.05], "speed": 0.05},
+                {"particle": CLOD, "count": 24, "anchor": "mob", "offset": point_at(m, "stake", STAKE_HIT, "blade_4"),
+                 "spread": [0.3, 0.2, 0.3], "speed": 0.2},
+            ],
+        },
+    ]
+    return {
+        "name": name, "level": 6, "behavior": "melee", "scale": 1.0,
+        "texture": f"oldstories:textures/entity/{ident}.png",
+        "health": 210, "damage": 14, "defense": 12, "resistance": 8, "speed": 0.24, "follow_range": 24, "xp": 120,
+        "coins_min": 8, "coins_max": 18,
+        "drops": [{"item": "minecraft:wheat", "chance": 0.6, "min": 1, "max": 3},
+                  {"item": "oldstories:metal_scrap", "chance": 0.4, "min": 1, "max": 2},
+                  {"item": "oldstories:veil_dust", "chance": 0.2, "min": 1, "max": 1}],
+        "sounds": {"ambient": snd("block.iron_door.open", 0.5, 0.45), "ambient_interval_ticks": 260,
+                   "hurt": snd("entity.iron_golem.hurt", 0.9, 1.25), "death": snd("entity.iron_golem.death", 1.0, 0.8)},
+        "abilities": abilities,
+        "model": {
+            "geo": f"oldstories:{ident}", "width": 0.9, "height": 2.7, "hurt_ticks": TICKS(HURT_LEN),
+            "attacks": attacks,
+            "phases": {
+                "health_fraction": 0.5, "transition_anim": "break", "transition_ticks": AT(BREAK_LEN),
+                "texture": f"oldstories:textures/entity/{ident}_bare.png",
+                "locked_attacks": ["reap_double", "whirl"], "retired_attacks": ["reap"], "opener": "whirl",
+                "cooldown_mul": 0.7,
+                "start_sounds": [snd("block.iron_door.open", 1.4, 0.4, 0.0), snd("block.beacon.ambient", 2.0, 0.7, 0.0)],
+                "burst_tick": AT(BREAK_BURST),
+                "burst_sounds": [snd("block.grass.break", 2.0, 0.6), snd("block.chain.break", 2.0, 0.5),
+                                 snd("entity.zombie.break_wooden_door", 1.0, 0.8), snd("block.beacon.deactivate", 1.5, 1.4)],
+                "burst_particles": [
+                    {"particle": HAY, "count": 90, "anchor": "mob", "offset": [0, 1.5, 0], "spread": [0.7, 0.8, 0.7],
+                     "speed": 0.35},
+                    {"particle": VEIL_HOT, "count": 30, "anchor": "mob", "offset": [0, 1.8, 0],
+                     "spread": [0.3, 0.3, 0.3], "speed": 0.25},
+                    {"particle": POOF, "count": 12, "anchor": "mob", "offset": [0, 1.4, 0], "spread": [0.6, 0.6, 0.6],
+                     "speed": 0.05},
+                ],
+                "push_radius": 4.0, "push_strength": 1.2,
+            },
+            "dormant": {"wake_range": 7, "wake_on_damage": True, "wake_anim": "wake", "wake_ticks": TICKS(WAKE_LEN),
+                        "rest_ticks": 160, "rest_anim": "recover", "rest_anim_ticks": TICKS(RECOVER_LEN),
+                        "leash_range": 22, "regen_per_second": 0.05,
+                        # o rangido longo de metal e o farfalhar da palha no começo; estalos quando a cabeça sobe e
+                        # quando cada braço cai da cruz
+                        "wake_sounds": [snd("block.iron_door.open", 1.4, 0.4, 0.0), snd("block.grass.break", 1.2, 0.7)],
+                        "wake_timed_sounds": [{"tick": AT(WAKE_HEAD), "sound": snd("block.iron_trapdoor.close", 1.2, 0.6)}]
+                                             + [{"tick": AT(t), "sound": snd("block.chain.place", 1.2, 0.55)}
+                                                for t in WAKE_ARMS],
+                        "wake_particles": [{"particle": HAY, "count": 20, "anchor": "mob", "offset": [0, 1.6, 0],
+                                            "spread": [0.9, 0.4, 0.4], "speed": 0.05, "tick": AT(t)}
+                                           for t in WAKE_ARMS]
+                                          + [{"particle": VEIL_HOT, "count": 5, "anchor": "mob",
+                                              "offset": point_at(m, "wake", WAKE_HEAD + 0.1, "head", (1.5, 3.4, -4.5)),
+                                              "spread": [0.04, 0.04, 0.04], "tick": AT(WAKE_HEAD)}]},
+            # a palha vai caindo aos poucos (até dormindo: espantalho velho)
+            "ambient": [{"particle": HAY, "count": 1, "anchor": "mob", "offset": [0, 1.3, 0],
+                         "spread": [0.4, 0.4, 0.4], "speed": 0.0, "every_ticks": 37}],
+        },
+        "movement": {"stroll": 0.7, "chase": 1.2, "return_home": 1.2},
+        "spacing": {"after": ["kick"], "chance": 1.0, "distance": 2.2, "min_ticks": 10, "max_ticks": 30,
+                    "speed": 1.1, "next": "reap", "needs_next": True},
+    }
+
 
 # ======================================================================================== build
 
@@ -741,9 +1445,15 @@ def build(ident="stubble_reaper", name=MOB_NAME):
                        "secundário; o aviso conta o núcleo, que fica fora da caixa da cabeça",
     }
     paint(m)
+    bare_variant(m)
+    m.tex_variants = [("bare", lambda: PHASE.__setitem__("bare", True))]
+    m.tex_base_setup = lambda: PHASE.__setitem__("bare", False)
     halos(m)
     animate(m)
-    first, left = zfight.resolve_poses(m, [{}], cap=0.6)
+    m.gait("walk")
+    m.gait("run")
+    m.mob_json = mob_json(m, ident, name)
+    first, left = zfight.resolve_poses(m, zfight.sample_poses(m, per_anim=6), cap=0.6)
     m.notes.append(f"z-fighting: {first} pares separados por inflate; sobraram {left}")
     m.preview = {"view": (35, 14), "size": (320, 360), "scale": 4.2, "center": (0, 23, 0)}
     return m

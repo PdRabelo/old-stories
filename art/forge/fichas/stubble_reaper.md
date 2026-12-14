@@ -99,13 +99,13 @@ Pés com `step_cycle` + `leg_ik`; saia de palha, abas do saco e chapéu com `han
 | wake | 1,6 s | A cabeça se ergue de estalo, a fenda acende, os braços descem da cruz rangendo (um de cada vez), a foice gira na mão e para em guarda. Palha cai em volta. |
 | recover | 1,8 s | Volta à cruz: braços sobem, cabeça cai de lado, a fenda apaga. |
 | idle | 3,0 s loop | Em guarda, inclinado para frente, a foice baixa atrás do corpo; o peso troca de perna; a cabeça vira em estalos curtos (como quem procura). |
-| walk | ~1,4 s loop | Passada longa e rígida, joelhos de bronze marcados, a foice arrastando de leve atrás. |
-| run | ~0,9 s loop | Corpo bem inclinado, passadas compridas, a foice levada atrás na horizontal, braço esquerdo à frente. |
+| walk | 1,3 s loop | Passada longa e rígida, joelhos de bronze marcados, a foice arrastando de leve atrás. |
+| run | 0,64 s loop | Corpo bem inclinado, passadas compridas, a foice levada atrás na horizontal, braço esquerdo à frente. |
 | kick | 0,85 s | Chute de sola com a perna esquerda (ver ataques). |
 | reap | 1,8 s | Ceifa larga (ver ataques). |
 | hook | 1,6 s | Passada da foice (ver ataques). |
 | stake | 2,4 s | Estaca (habilidade, ver ataques). |
-| reap_double | 1,7 s | Fase 2: ceifa de ida e de volta. |
+| reap_double | 1,8 s | Fase 2: ceifa de ida e de volta. |
 | whirl | 2,0 s | Fase 2: roda de ceifa. |
 | break | 2,5 s | Transição para a fase 2: treme, o núcleo pulsa, a palha estoura para fora. |
 | phase1 / phase_break / phase2 | — | Controlador de fase: `phase2` zera a escala dos ossos de palha e da camisa. |
@@ -121,8 +121,8 @@ JSON).
 | **Ceifa** (`reap`) | 0,9 | 1,0 | 0,8 | 1,2 a 3,8 blocos / **240° à frente** | 1,3× | a foice vai para trás do corpo, o pé de trás planta, o fio da lâmina acende (halo) e um **som de lâmina na pedra de amolar** sobe; a mira trava 0,3 s antes | empurrão médio. **Lugar seguro: atrás dele** (os 120° de trás) ou fora do alcance. Na recuperação a lâmina fica enterrada no chão: janela para bater |
 | **Passada da foice** (`hook`) | 0,6 | 0,9 | 0,7 | 4 a 8 blocos (investida mirada) / 70° | 1,0× | agacha, a foice vai à frente na horizontal, a fenda pisca | avança ~4 blocos e golpeia de cima. É o que impede o jogador de só fugir da Ceifa |
 | **Estaca** (`stake`, habilidade `ground_slam`) | 1,3 | 1,3 | 1,1 | círculo de 3,5 blocos em volta dele / 360° | 18 | ergue a foice com as duas mãos sobre a cabeça; o **círculo marca o chão** e cresce; o núcleo brilha forte | crava a foice no chão: o chão levanta em anel (efeito V2) e empurra. Fica **preso 1,1 s puxando a foice**: a melhor janela da luta. Recarga 12 s, dispara a até 4 blocos |
-| **Ceifa dupla** (`reap_double`, fase 2, troca a Ceifa) | 0,7 | 0,75 e 1,25 | 0,45 | 1,2 a 3,8 / 240° cada | 1,1× cada | igual à Ceifa, mais rápida, e o corpo **já torce de volta** depois do primeiro corte | o segundo corte volta pelo outro lado e pega quem foi para trás dele. **Fase 2 ensina a sair do alcance, não a dar a volta** |
-| **Roda** (`whirl`, fase 2) | 0,6 | 0,7 e 1,05 | 0,95 | 0 a 2,8 blocos / 360°, em área | 0,9× cada | agacha e gira a foice sobre a cabeça com um assobio crescente | dois giros completos; depois ele cambaleia tonto (0,95 s). É o primeiro golpe da fase 2 |
+| **Ceifa dupla** (`reap_double`, fase 2, troca a Ceifa) | 0,7 | 0,75 e 1,35 | 0,45 | 1,2 a 3,4 / 240° e depois 360° | 1,1× cada | igual à Ceifa, mais rápida, e o corpo **já torce de volta** depois do primeiro corte | o segundo corte volta pelo outro lado e pega quem foi para trás dele. **Fase 2 ensina a sair do alcance, não a dar a volta** |
+| **Roda** (`whirl`, fase 2) | 0,6 | 0,7 e 1,3 | 0,7 | 0 a 2,8 blocos / 360°, em área | 0,9× cada | agacha e gira a foice sobre a cabeça com um assobio crescente | dois giros completos; depois ele cambaleia tonto (0,95 s). É o primeiro golpe da fase 2 |
 
 **Ritmo:** o Chute serve para devolver o jogador à faixa da Ceifa; a Passada fecha a distância de quem fugiu; a
 Estaca castiga quem fica colado e abre a janela grande. Quem lê bem passa a luta atrás dele ou na borda do alcance.
@@ -166,3 +166,22 @@ chão em anel; fica preso puxando a foice. **Na metade da vida** a palha estoura
 a voltar pelo outro lado: ir para trás não salva mais. Abre a fase com a *Roda*, dois giros em volta de si.
 
 **Drops.** Trigo, sucata de metal, pó do Véu. XP 120, moedas 8 a 18.
+
+## Notas da animação (fase 4, 2026-12-14)
+O que mudou em relação ao texto acima, e por quê:
+- **Golpes duplos com 12 ticks entre os impactos** (Ceifa dupla 0,75 e 1,35; Roda 0,70 e 1,30): o jogo trata dois
+  acertos a menos de 10 ticks como um só.
+- **A Roda é um giro de ida e volta** (uma volta inteira para a esquerda, trava de costas, desgira), com os braços
+  abertos na cruz, e não "dois giros completos": a lição do loop proíbe 360° contínuo, e a cruz rima com o poleiro.
+- **Ceifa dupla:** o segundo corte é 360° (pega quem foi para trás), como o texto da fase 2 pede.
+- **Andar e correr:** 1,3 s e 0,64 s, medidos pela velocidade de passeio (1,22 b/s) e de perseguição (3,58 b/s); as
+  pernas não alcançavam o chão com passadas maiores.
+- **Em guarda** é o repouso aprovado na forma (foice em pé na mão direita), não a foice baixa atrás do corpo.
+- **O fio da lâmina acende** com centelhas de Véu ao longo do fio durante a trava da Ceifa (partículas do golpe), não
+  com halo: o halo não liga e desliga pelo JSON.
+- **Alcance da Ceifa 1,2 a 3,4 blocos** (o que a lâmina alcança de fato), não 3,8.
+- **Cabo da foice 3 px mais curto embaixo:** o pé do cabo afundava no chão sempre que o corpo abaixava.
+- **Fase 2:** a textura `bare` deixa transparentes a palha, a camisa e as mangas; o controlador de fase faz a palha
+  voar e sumir (escala) no estouro.
+- **Efeito V2 `oldstories:reaper_stake`** ainda não existe: a Estaca sai com partículas (poeira em disco, anel de Véu,
+  torrões) até ele ser feito na forja de efeitos.

@@ -1,0 +1,76 @@
+{
+  "halos": [
+    {
+      "bone": "head",
+      "offset": [
+        -3.0,
+        6.8,
+        -7.5
+      ],
+      "radius": 6.0,
+      "color": [
+        90,
+        214,
+        200
+      ],
+      "alpha": 0.45,
+      "pulse": 0.12,
+      "period": 3.1,
+      "toward_camera": 6
+    },
+    {
+      "bone": "head",
+      "offset": [
+        -3.0,
+        6.8,
+        -7.5
+      ],
+      "radius": 2.4,
+      "color": [
+        210,
+        255,
+        246
+      ],
+      "alpha": 0.6,
+      "pulse": 0.1,
+      "period": 3.1,
+      "toward_camera": 6
+    },
+    {
+      "bone": "core",
+      "offset": [
+        0,
+        0,
+        -1.0
+      ],
+      "radius": 10.0,
+      "color": [
+        90,
+        214,
+        200
+      ],
+      "alpha": 0.22,
+      "pulse": 0.25,
+      "period": 2.2,
+      "toward_camera": 7.0
+    },
+    {
+      "bone": "core",
+      "offset": [
+        0,
+        0,
+        -1.0
+      ],
+      "radius": 4.0,
+      "color": [
+        210,
+        255,
+        246
+      ],
+      "alpha": 0.4,
+      "pulse": 0.2,
+      "period": 2.2,
+      "toward_camera": 7.0
+    }
+  ]
+}

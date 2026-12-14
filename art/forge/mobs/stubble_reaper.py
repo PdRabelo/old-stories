@@ -123,7 +123,7 @@ def geometry(m):
     m.bone("chest", "spine", (0, CH, 0.25), (CHEST_LEAN, 0, 0))
     m.box("chest", "backbone", (-0.5, CH, 1.75), (0.5, CH + 9.0, 2.25), "bronze")
     m.box("chest", "sternum", (-0.5, CH + 2.0, -2.75), (0.5, CH + 8.0, -2.25), "bronze")
-    m.box("chest", "collar", (-4.0, CH + 8.0, -1.5), (4.0, CH + 9.0, 1.5), "bronze")
+    m.box("chest", "collar", (-3.5, CH + 8.0, -1.5), (3.5, CH + 9.0, 1.5), "bronze")
     for i in range(5):                                   # costelas: arcos finos, a gaiola estreita para baixo
         y = CH + 1.5 + 1.4 * i
         w = 2.0 + 0.5 * (i // 2)
@@ -145,16 +145,16 @@ def geometry(m):
     for sn, sg in SIDES:
         m.card("chest", f"shirt_side_{sn}", (sg * 3.5, CH - 1.5, -3.25), (sg * 3.5, CH + 7.0, 2.75), "shirt")
     # a cruz: travessa de madeira amarrada nos ombros, com cordas em X no meio e nas pontas
-    m.box("chest", "yoke", (-12.0, YK, -1.0), (12.0, YK + 1.5, 0.5), "wood")
+    m.box("chest", "yoke", (-9.5, YK, -1.0), (9.5, YK + 1.5, 0.5), "wood")
     m.box("chest", "yoke_lash", (-1.5, YK - 0.5, -1.5), (1.5, YK + 2.0, 1.0), "rope")
     for sn, sg in SIDES:
         sbox(m, "chest", f"yoke_lash_{sn}", sg, 4.5, 5.5, YK - 0.5, YK + 2.0, -1.5, 1.0, "rope")
-        sbox(m, "chest", f"yoke_end_{sn}", sg, 11.5, 12.5, YK - 0.5, YK + 2.0, -1.5, 1.0, "wood")
+        sbox(m, "chest", f"yoke_end_{sn}", sg, 9.0, 10.0, YK - 0.5, YK + 2.0, -1.5, 1.0, "wood")
         # manga vazia pendurada na ponta da cruz (o braço de verdade sai pelo rasgo do lado)
-        b = m.bone(f"sleeve_{sn}", "chest", (sg * 9.25, YK, -0.25))
-        sbox(m, b, f"sleeve_{sn}", sg, 7.5, 11.0, YK - 6.5, YK + 0.5, -1.75, 1.25, "sleeve")
-        tuft(m, b, f"cuff_{sn}a", (sg * 9.0, YK - 6.0, -0.5), (sg * 0.25, -1.0, -0.2), 3.0, 2.0)
-        tuft(m, b, f"cuff_{sn}b", (sg * 10.0, YK - 6.0, 0.25), (sg * 0.45, -1.0, 0.3), 2.5, 1.5)
+        b = m.bone(f"sleeve_{sn}", "chest", (sg * 7.25, YK, -0.25))
+        sbox(m, b, f"sleeve_{sn}", sg, 6.0, 8.5, YK - 6.0, YK + 0.5, -1.5, 1.0, "sleeve")
+        tuft(m, b, f"cuff_{sn}a", (sg * 7.0, YK - 5.5, -0.5), (sg * 0.25, -1.0, -0.2), 3.0, 2.0)
+        tuft(m, b, f"cuff_{sn}b", (sg * 8.0, YK - 5.5, 0.25), (sg * 0.45, -1.0, 0.3), 2.5, 1.5)
     # palha saindo pelos rasgos da camisa
     tuft(m, "chest", "chest_tuft_a", (-2.0, CH + 2.5, -3.0), (-0.6, -0.5, -1.0), 2.5, 2.0)
     tuft(m, "chest", "chest_tuft_b", (2.75, CH + 6.5, -2.75), (0.7, 0.3, -1.0), 2.0, 1.5)
@@ -211,8 +211,8 @@ def geometry(m):
     for sn, sg in SIDES:
         s = sn
         m.bone(f"arm_{s}", "chest", (sg * 4.25, SH, -0.25))
-        sbox(m, f"arm_{s}", f"shoulder_ball_{s}", sg, 3.25, 5.25, SH - 1.0, SH + 1.0, -1.25, 0.75, "bronze")
-        sbox(m, f"arm_{s}", f"shoulder_cap_{s}", sg, 3.0, 5.5, SH + 0.5, SH + 1.5, -1.5, 1.0, "bronze_plate")
+        sbox(m, f"arm_{s}", f"shoulder_ball_{s}", sg, 3.5, 5.0, SH - 0.75, SH + 0.75, -1.0, 0.5, "bronze")
+        sbox(m, f"arm_{s}", f"shoulder_cap_{s}", sg, 3.5, 5.0, SH + 0.5, SH + 1.0, -1.0, 0.5, "bronze_plate")
         sbox(m, f"arm_{s}", f"arm_rod_{s}", sg, 3.75, 4.75, SH - UA + 0.5, SH - 1.0, -0.75, 0.25, "bronze")
         sbox(m, f"arm_{s}", f"arm_plate_{s}", sg, 3.5, 5.0, SH - 5.5, SH - 2.0, -1.0, 0.5, "bronze_plate")
         el = SH - UA
@@ -497,7 +497,7 @@ def paint(m):
     def _(c):
         X, Y, Z = c["X"], c["Y"], c["Z"]
         col = linen(c, 0.58)
-        cuff = Y - (YK - 6.5) - 1.6 * noise3(X, Y * 0, Z, 1.5, seed=66)
+        cuff = Y - (YK - 6.0) - 1.6 * noise3(X, Y * 0, Z, 1.5, seed=66)
         alpha = cuff > 0.0
         # dobras verticais
         fold = 0.5 + 0.5 * np.sin(c["px"] * 0.9 + noise3(X, Y, Z, 0.6, seed=67) * 2)
@@ -507,7 +507,7 @@ def paint(m):
         if bottom:
             alpha = np.zeros_like(alpha)                 # manga oca: por baixo não tem pano
             return P(col, alpha=alpha.astype(float))
-        col = tint(col, DIRT, 0.35 * smoothstep(YK - 3.0, YK - 6.5, Y), light=0.3)
+        col = tint(col, DIRT, 0.35 * smoothstep(YK - 3.0, YK - 6.0, Y), light=0.3)
         return P(shade(col, _ao(c, 0.10, 0.5)), alpha=alpha.astype(float))
 
     def burlap(c, base):
@@ -705,11 +705,11 @@ def perch(m):
     lado, pés juntos, a foice pendurada reta do punho direito. Só a palha e o saco se mexem (fase 4)."""
     a = m.anim("perch", 4.0, loop=True)
     R0 = {b: np.array(m.bones[b].rot) for b in ("arm_R", "forearm_R", "hand_R", "arm_L", "forearm_L")}
-    a.key("arm_R", "rot", 0, (-R0["arm_R"][0], 0, 92 - R0["arm_R"][2]))
-    a.key("forearm_R", "rot", 0, (-R0["forearm_R"][0], 0, -95 - R0["forearm_R"][2]))
+    a.key("arm_R", "rot", 0, (-R0["arm_R"][0], 0, 76 - R0["arm_R"][2]))
+    a.key("forearm_R", "rot", 0, (-R0["forearm_R"][0], 0, -79 - R0["forearm_R"][2]))
     a.key("hand_R", "rot", 0, (-R0["hand_R"][0], 0, 0))
-    a.key("arm_L", "rot", 0, (-R0["arm_L"][0], 0, -92 - R0["arm_L"][2]))
-    a.key("forearm_L", "rot", 0, (-R0["forearm_L"][0], 0, 92))
+    a.key("arm_L", "rot", 0, (-R0["arm_L"][0], 0, -76 - R0["arm_L"][2]))
+    a.key("forearm_L", "rot", 0, (-R0["forearm_L"][0], 0, 76))
     a.key("hand_L", "rot", 0, (0, 0, 0))
     a.key("head", "rot", 0, (-14, 0, 22))
     a.key("hat", "rot", 0, (0, 0, -8))

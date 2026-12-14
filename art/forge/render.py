@@ -313,8 +313,10 @@ _GROUND_CACHE: dict = {}
 
 
 def render(geo: Geo, tex: Image.Image, pose: dict, cam: Camera, bg=(236, 233, 240), ground=True, ssaa=2,
-           only=None, flat=False):
-    """only: draw only these bones (close-ups). flat: no entity light (silhouettes, id renders)."""
+           only=None, flat=False, under=None, over=None):
+    """only: draw only these bones (close-ups). flat: no entity light (silhouettes, id renders).
+    under / over: fn(img, zb, cam) chamada antes / depois do modelo, na resolução do ssaa (forge.mobfx desenha
+    o chão e as partículas do JSON assim, com o mesmo z-buffer)."""
     W, H = cam.size
     W2, H2 = W * ssaa, H * ssaa
     img = np.zeros((H2, W2, 3), float); img[:] = bg
@@ -346,6 +348,8 @@ def render(geo: Geo, tex: Image.Image, pose: dict, cam: Camera, bg=(236, 233, 24
             _GROUND_CACHE[gkey] = (img.copy(), zb.copy())
         else:
             img[:], zb[:] = cached
+    if under:
+        under(img, zb, cam2)
     for P, UV, n, _ in build_triangles(geo, pose, only):
         lit = 1.0 if flat else min(1.0, 0.4 + 0.6 * (max(0.0, n @ _L0) + max(0.0, n @ _L1)))
         def color_fn(u, v, lit=lit):
@@ -355,6 +359,8 @@ def render(geo: Geo, tex: Image.Image, pose: dict, cam: Camera, bg=(236, 233, 24
             return t[..., :3] * lit, t[..., 3] / 255.0
         raster(P, UV, color_fn)
 
+    if over:
+        over(img, zb, cam2)
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     if ssaa > 1:
         out = out.resize((W, H), Image.LANCZOS)
@@ -418,12 +424,17 @@ def anim_frames(geo, tex, anims, name, times, view="right", size=(380, 300), sca
     return ims
 
 
-def anim_gif(geo, tex, anims, name, path, fps=20, view="3/4 right", size=(320, 260), scale=6.5, center=(0, 10, -2)):
+def anim_gif(geo, tex, anims, name, path, fps=20, view="3/4 right", size=(320, 260), scale=6.5, center=(0, 10, -2),
+             fx=None):
+    """fx: um forge.mobfx.MobFx da animação (partículas do JSON, alvo e área de acerto por cima dos quadros)."""
     L = anims.length(name)
     n = max(2, int(round(L * fps)))
     yaw, pitch = VIEWS[view] if isinstance(view, str) else view
-    frames = [render(geo, tex, anims.pose(name, L * i / n), Camera(yaw, pitch, scale, center, size), ssaa=1)
-              for i in range(n)]
+    frames = []
+    for i in range(n):
+        under, over = fx.layers(L * i / n) if fx else (None, None)
+        frames.append(render(geo, tex, anims.pose(name, L * i / n), Camera(yaw, pitch, scale, center, size), ssaa=1,
+                             under=under, over=over))
     # sem pontilhado: o dithering do GIF muda a cada quadro e cintila como z-fighting
     frames = [f.convert("RGB").quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
               for f in frames]

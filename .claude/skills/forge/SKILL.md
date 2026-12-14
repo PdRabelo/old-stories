@@ -98,7 +98,10 @@ quer isso agora, ou se troca por uma combinação das habilidades e ataques que 
 4. Comportamento no mesmo script (o build emite o mob JSON): atributos coerentes com o papel e o
    nível, ataques, habilidades, drops, sons e partículas.
 5. Build com `--gif`, confira os `03_anim_*.png` (pé deslizando, membro atravessando o corpo, cabeça
-   enfiando no chão) e os avisos de marcha. Corrija sozinho.
+   enfiando no chão) e os avisos de marcha. Corrija sozinho. Os GIFs dos golpes já trazem as partículas do JSON,
+   um boneco-alvo do tamanho de um jogador e a área de acerto no chão (`forge/mobfx.py`): confira se o efeito sai
+   onde a arma está e se o golpe pega onde a arma chega. O `qa.txt` traz uma linha `alcance` por golpe (modelo
+   contra caixa de acerto); acerte o `reach` até ficar OK.
 
 ## Fase 5 — Instalação, bestiário e relatório
 

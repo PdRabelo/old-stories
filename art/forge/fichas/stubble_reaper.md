@@ -117,11 +117,11 @@ JSON).
 
 | Ataque | Preparação | Impacto | Recuperação | Alcance / arco | Dano | Telegrafia | Efeitos |
 |---|---|---|---|---|---|---|---|
-| **Chute** (`kick`) | 0,35 | 0,40 | 0,45 | 0 a 1,5 bloco / 90° | 0,6× | o joelho esquerdo sobe e o corpo recua; rangido de metal | empurra forte (~3 blocos): joga o jogador de volta para a zona da foice. Depois do chute ele abre distância (`spacing`) e emenda a Ceifa |
-| **Ceifa** (`reap`) | 0,9 | 1,0 | 0,8 | 1,2 a 3,8 blocos / **240° à frente** | 1,3× | a foice vai para trás do corpo, o pé de trás planta, o fio da lâmina acende (halo) e um **som de lâmina na pedra de amolar** sobe; a mira trava 0,3 s antes | empurrão médio. **Lugar seguro: atrás dele** (os 120° de trás) ou fora do alcance. Na recuperação a lâmina fica enterrada no chão: janela para bater |
+| **Chute** (`kick`) | 0,35 | 0,40 | 0,45 | 0 a 1,2 bloco / 90° | 0,6× | o joelho esquerdo sobe e o corpo recua; rangido de metal | joga o jogador para cima e ~4 blocos para trás: de volta de volta para a zona da foice. Depois do chute ele abre distância (`spacing`) e emenda a Ceifa |
+| **Ceifa** (`reap`) | 0,9 | 1,0 | 0,8 | 1,2 a 2,6 blocos / **240° à frente** | 1,3× | a foice vai para trás do corpo, o pé de trás planta, o fio da lâmina acende (halo) e um **som de lâmina na pedra de amolar** sobe; a mira trava 0,3 s antes | empurrão médio. **Lugar seguro: atrás dele** (os 120° de trás) ou fora do alcance. Na recuperação a lâmina fica enterrada no chão: janela para bater |
 | **Passada da foice** (`hook`) | 0,6 | 0,9 | 0,7 | 4 a 8 blocos (investida mirada) / 70° | 1,0× | agacha, a foice vai à frente na horizontal, a fenda pisca | avança ~4 blocos e golpeia de cima. É o que impede o jogador de só fugir da Ceifa |
 | **Estaca** (`stake`, habilidade `ground_slam`) | 1,3 | 1,3 | 1,1 | círculo de 3,5 blocos em volta dele / 360° | 18 | ergue a foice com as duas mãos sobre a cabeça; o **círculo marca o chão** e cresce; o núcleo brilha forte | crava a foice no chão: o chão levanta em anel (efeito V2) e empurra. Fica **preso 1,1 s puxando a foice**: a melhor janela da luta. Recarga 12 s, dispara a até 4 blocos |
-| **Ceifa dupla** (`reap_double`, fase 2, troca a Ceifa) | 0,7 | 0,75 e 1,35 | 0,45 | 1,2 a 3,4 / 240° e depois 360° | 1,1× cada | igual à Ceifa, mais rápida, e o corpo **já torce de volta** depois do primeiro corte | o segundo corte volta pelo outro lado e pega quem foi para trás dele. **Fase 2 ensina a sair do alcance, não a dar a volta** |
+| **Ceifa dupla** (`reap_double`, fase 2, troca a Ceifa) | 0,7 | 0,75 e 1,35 | 0,45 | 1,2 a 2,6 / 240° e depois 360° | 1,1× cada | igual à Ceifa, mais rápida, e o corpo **já torce de volta** depois do primeiro corte | o segundo corte volta pelo outro lado e pega quem foi para trás dele. **Fase 2 ensina a sair do alcance, não a dar a volta** |
 | **Roda** (`whirl`, fase 2) | 0,6 | 0,7 e 1,3 | 0,7 | 0 a 2,8 blocos / 360°, em área | 0,9× cada | agacha e gira a foice sobre a cabeça com um assobio crescente | dois giros completos; depois ele cambaleia tonto (0,95 s). É o primeiro golpe da fase 2 |
 
 **Ritmo:** o Chute serve para devolver o jogador à faixa da Ceifa; a Passada fecha a distância de quem fugiu; a
@@ -195,10 +195,23 @@ travados, chute fraco, passada e estaca feias, "z-fighting", golpes sem efeito.
 - **Andar e correr sem estalo:** o "parado e estalo" ficou só nos golpes e na cabeça. Locomoção travada lê como
   robô; o andar é seno contínuo (quadril, tronco, braço solto) e a corrida é uma pose-base com camadas em seno.
 - **Chute:** joelho mais alto (coxa 98°, canela −128°), treme na carga, o quadril avança 2,6 px e o tronco tomba 22°
-  no golpe e segura até 0,60 s; avanço curto (`forward` 0,35), knockback 2,4 com `lift` 0,45, som de rajada de vento.
+  no golpe e segura até 0,60 s; avanço curto (`forward` 0,35), knockback 0,2 com `lift` 0,5 (sobe alto e cai a ~4 blocos, de volta à faixa da Ceifa), som de rajada de vento.
 - **Passada:** foice atrás do ombro, golpe de cima para baixo cravando o gancho à frente e arrastando.
 - **Estaca:** a mão esquerda pega o cabo por IK (`grip_left`) da subida até depois do impacto.
 - **Efeitos:** rastro de Véu e de corte na lâmina (`blade_trail`), restolho voando rente ao chão (`stubble`), terra
   no avanço e na ponta, rajadas (`small_gust`, `gust`), anel de rajada e explosão na estaca.
 - **"Z-fighting" nos vídeos era pontilhado do GIF:** cada quadro pontilhava diferente e cintilava. A checagem de
   geometria não acha faces coplanares; o `anim_gif` agora quantiza sem pontilhado e a galeria usa WebP.
+
+## Alcance e prévia dos efeitos (rodada 3, 2026-12-14)
+- **Caixa de acerto medida contra a lâmina.** O golpe do mod acerta quem encosta na caixa
+  `hitbox + sqrt(2,04) - 0,6 + reach` (um quadrado, não um círculo). O `reach` foi ajustado para a borda da caixa
+  cair onde a lâmina chega no quadro do golpe: Chute 0,4 (pé a 1,62 b, caixa 1,68), Ceifa 1,8 (2,94 / 3,08),
+  Passada 2,2 (3,53 / 3,48), Ceifa dupla 1,8 e 2,1 (2,95 / 3,08 e 3,34 / 3,38), Roda 2,0 (3,27 / 3,28). Antes a
+  Ceifa acertava a 3,9 b com a lâmina a 2,9. Na diagonal o quadrado vai até 1,41 vez mais longe (limite do Java).
+- `max_range` da Ceifa e da Ceifa dupla caiu para 2,6 e o do Chute para 1,2, para ele não armar fora do alcance.
+- **Chute:** o knockback 2,4 da rodada 2 jogava o jogador a ~24 blocos (física do jogador: 0,91 de arrasto no ar).
+  Agora 0,2 com `lift` 0,5: sobe alto e cai a ~4 blocos.
+- **Prévia dos efeitos:** `forge/mobfx.py` desenha as partículas do JSON por cima dos quadros do `--gif`, mais o
+  boneco-alvo e a área de acerto no chão.
+

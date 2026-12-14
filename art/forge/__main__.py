@@ -208,6 +208,41 @@ def reach_qa(model):
     return rep
 
 
+def weapon_reach_qa(model, geo, anims):
+    """A caixa de acerto bate com a arma? No quadro do golpe (janela de 4 ticks, cobre o atraso da animação), mede
+    o ponto do modelo mais longe do centro dentro do arco e compara com a borda da caixa (meia largura +
+    ATTACK_BOX_REACH + reach), medida no eixo. Caixa bem maior que a arma = acerta de longe sem encostar; arma
+    bem maior que a caixa = a lâmina passa pelo jogador e não acerta. A caixa é um quadrado: na diagonal vai
+    até 1,41 vezes mais longe."""
+    mj = model.mob_json or {}
+    half = mj.get("model", {}).get("width", 0.6) / 2
+    unit = 16.0 * model.k
+    rep = []
+    for atk in mj.get("model", {}).get("attacks", []):
+        name = atk.get("anim")
+        if not name or name not in [n.split(".")[-1] for n in anims.names()]:
+            continue
+        for i, h in enumerate(atk.get("hits", [])):
+            arc = h.get("arc", 180)
+            box = half + ATTACK_BOX_REACH + h.get("reach", 0.6)
+            far = 0.0
+            for tk in range(h["tick"] - 3, h["tick"] + 2):
+                pts = np.concatenate([P for P, *_ in R.build_triangles(geo, anims.pose(name, max(0, tk) / 20))])
+                x, z = pts[:, 0] / unit, -pts[:, 2] / unit            # frente = -Z
+                r = np.hypot(x, z)
+                ang = np.degrees(np.abs(np.arctan2(x, z)))
+                inside = ang <= arc / 2 + 1e-6
+                if inside.any():
+                    far = max(far, float(r[inside].max()))
+            gap = box - far
+            flag = ("OK" if abs(gap) <= 0.5 else
+                    "<- aviso caixa maior que o golpe: acerta sem encostar, baixe reach" if gap > 0 else
+                    "<- aviso golpe maior que a caixa: a arma passa sem acertar, aumente reach")
+            rep.append(f"alcance {name}#{i}: modelo chega a {far:.2f} b, caixa a {box:.2f} b no eixo "
+                       f"({box * 1.414:.2f} na diagonal) {flag}")
+    return rep
+
+
 def qa(model, geo, anims, out, tex=None, only_anim=None):
     """only_anim: só a QA dessa animação (e da pose de repouso), em qa_anim_<nome>.txt; o qa.txt completo fica."""
     rep = []
@@ -237,6 +272,8 @@ def qa(model, geo, anims, out, tex=None, only_anim=None):
         rep.append(f"anim {short}: {L}s loop={a.get('loop', False)} bones={len(a['bones'])} keys={nkeys} lowest={worst:.2f} {flag}")
     rep += gait_qa(model, ext[1])
     rep += reach_qa(model)
+    if not only_anim:
+        rep += weapon_reach_qa(model, geo, anims)
     rep += [f"note: {n}" for n in model.notes]
     if only_anim:
         (out / f"qa_anim_{only_anim}.txt").write_text(chr(10).join(rep), encoding="utf-8")
@@ -275,8 +312,14 @@ def previews(model, geo, tex, anims, out, gif=False, only_anim=None):
         ims = R.anim_frames(geo, tex, anims, short, times, **cam)
         R.sheet(ims, 4).save(out / f"03_anim_{short}.png")
         if gif:
+            fx = None
+            if model.mob_json:
+                from .mobfx import MobFx
+                fx = MobFx(model.mob_json, short, length=L, lag=getattr(model, "fx_lag", 0), units=16.0 * model.k)
+                if not (fx.tl["bursts"] or fx.tl["hits"]):
+                    fx = None
             R.anim_gif(geo, tex, anims, short, out / f"anim_{short}.gif", view=cam["view"], center=cam["center"],
-                       scale=cam["scale"] * 1.1, size=(cam["size"][0] + 20, cam["size"][1] + 20))
+                       scale=cam["scale"] * 1.1, size=(cam["size"][0] + 20, cam["size"][1] + 20), fx=fx)
 
 
 def install(model, files):

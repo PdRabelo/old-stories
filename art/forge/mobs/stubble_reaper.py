@@ -1378,7 +1378,7 @@ def mob_json(m, ident, name):
     tip = lambda anim, t: point_at(m, anim, t, "blade_6")
     attacks = [
         {   # Chute: devolve o jogador colado para a faixa da Ceifa
-            "anim": "kick", "weight": 2, "min_range": 0.0, "max_range": 1.3, "length_ticks": AT(KICK_LEN),
+            "anim": "kick", "weight": 2, "min_range": 0.0, "max_range": 1.2, "length_ticks": AT(KICK_LEN),
             "cooldown_ticks": 14, "turn_speed": 25,
             "sound": snd("block.iron_trapdoor.open", 1.0, 0.55),
             "effects": [{"tick": AT(0.12), "particle": CLOD, "count": 10, "anchor": "mob", "offset": [0.15, 0.05, 0],
@@ -1388,7 +1388,7 @@ def mob_json(m, ident, name):
                         {"tick": AT(KICK_HIT), "particle": CLOD, "count": 14, "anchor": "mob", "offset": [0.15, 0.05, -0.2],
                          "spread": [0.3, 0.05, 0.3], "speed": 0.12}],
             "lunges": [{"tick": AT(KICK_HIT - 0.05), "forward": 0.35}],
-            "hits": [{"tick": AT(KICK_HIT), "damage": 0.6, "reach": 1.1, "arc": 90, "knockback": 2.4, "lift": 0.45,
+            "hits": [{"tick": AT(KICK_HIT), "damage": 0.6, "reach": 0.4, "arc": 90, "knockback": 0.2, "lift": 0.5,
                       "lock_ticks": 3, "sound": snd("entity.wind_charge.wind_burst", 1.2, 0.7),
                       "particles": [{"particle": SMALL_GUST, "count": 3, "anchor": "target", "offset": [0, 1.0, 0],
                                      "spread": [0.3, 0.3, 0.3]},
@@ -1398,7 +1398,7 @@ def mob_json(m, ident, name):
                                      "spread": [0.2, 0.3, 0.2], "speed": 0.06}]}],
         },
         {   # Ceifa: trava quase um segundo com a pedra de amolar; 240° à frente; atrás dele é seguro
-            "anim": "reap", "weight": 3, "min_range": 1.2, "max_range": 3.4, "length_ticks": AT(REAP_LEN),
+            "anim": "reap", "weight": 3, "min_range": 1.2, "max_range": 2.6, "length_ticks": AT(REAP_LEN),
             "cooldown_ticks": 24, "turn_speed": 25,
             "sound": snd("block.grindstone.use", 1.3, 0.7, 0.05),
             "effects": blade_glints(m, "reap", 0.2, REAP_FREEZE - 0.05)
@@ -1406,7 +1406,7 @@ def mob_json(m, ident, name):
                        + blade_trail(m, "reap", REAP_FREEZE + 0.04, REAP_HIT + 0.06, n=4, bones=("blade_4",),
                                      particle=SWEEP, count=1, spread=0.0, speed=0.0)
                        + stubble(m, "reap", REAP_FREEZE + 0.03, REAP_HIT + 0.08),
-            "hits": [{"tick": AT(REAP_HIT), "damage": 1.3, "reach": 2.6, "arc": 240, "knockback": 0.8, "lift": 0.2,
+            "hits": [{"tick": AT(REAP_HIT), "damage": 1.3, "reach": 1.8, "arc": 240, "knockback": 0.8, "lift": 0.2,
                       "aoe": True, "lock_ticks": 6, "sound": snd("entity.player.attack.sweep", 1.4, 0.55),
                       "particles": sweep_fx(0.0)}],
         },
@@ -1424,14 +1424,14 @@ def mob_json(m, ident, name):
                          "offset": tip("hook", HOOK_HIT), "spread": [0.2, 0.1, 0.2]}]
                        + blade_trail(m, "hook", HOOK_HIT - 0.06, HOOK_HIT, n=4),
             "lunges": [{"tick": AT(HOOK_GO), "forward": 1.15, "aim": True}],
-            "hits": [{"tick": AT(HOOK_HIT), "damage": 1.0, "reach": 2.0, "arc": 70, "knockback": 0.3, "lock_ticks": 2,
+            "hits": [{"tick": AT(HOOK_HIT), "damage": 1.0, "reach": 2.2, "arc": 70, "knockback": 0.3, "lock_ticks": 2,
                       "sound": snd("item.trident.hit", 1.2, 0.7),
                       "particles": [{"particle": CRIT, "count": 16, "anchor": "target", "offset": [0, 1.0, 0],
                                      "spread": [0.3, 0.4, 0.3], "speed": 0.3},
                                     {"particle": SWEEP, "count": 1, "anchor": "target", "offset": [0, 1.0, 0]}]}],
         },
         {   # Fase 2: ceifa de ida e de volta; a volta pega quem foi para trás
-            "anim": "reap_double", "weight": 3, "min_range": 1.2, "max_range": 3.4, "length_ticks": AT(REAP2_LEN),
+            "anim": "reap_double", "weight": 3, "min_range": 1.2, "max_range": 2.6, "length_ticks": AT(REAP2_LEN),
             "cooldown_ticks": 24, "turn_speed": 25,
             "sound": snd("block.grindstone.use", 1.3, 0.9, 0.05),
             "effects": blade_glints(m, "reap_double", 0.15, REAP2_HITS[0] - 0.1, every=0.2)
@@ -1439,10 +1439,10 @@ def mob_json(m, ident, name):
                        + blade_trail(m, "reap_double", REAP2_HITS[1] - 0.08, REAP2_HITS[1] + 0.05, n=5)
                        + stubble(m, "reap_double", REAP2_HITS[0] - 0.06, REAP2_HITS[0] + 0.06)
                        + stubble(m, "reap_double", REAP2_HITS[1] - 0.06, REAP2_HITS[1] + 0.06),
-            "hits": [{"tick": AT(REAP2_HITS[0]), "damage": 1.1, "reach": 2.6, "arc": 240, "knockback": 0.5,
+            "hits": [{"tick": AT(REAP2_HITS[0]), "damage": 1.1, "reach": 1.8, "arc": 240, "knockback": 0.5,
                       "aoe": True, "lock_ticks": 4, "sound": snd("entity.player.attack.sweep", 1.4, 0.6),
                       "particles": sweep_fx(-0.6)},
-                     {"tick": AT(REAP2_HITS[1]), "damage": 1.1, "reach": 2.6, "arc": 360, "knockback": 0.8,
+                     {"tick": AT(REAP2_HITS[1]), "damage": 1.1, "reach": 2.1, "arc": 360, "knockback": 0.8,
                       "aoe": True, "sound": snd("entity.player.attack.sweep", 1.4, 0.5),
                       "particles": sweep_fx(0.6)}],
         },
@@ -1566,6 +1566,7 @@ def build(ident="stubble_reaper", name=MOB_NAME):
     m.gait("walk")
     m.gait("run")
     m.mob_json = mob_json(m, ident, name)
+    m.fx_lag = LAG                                   # prévia das partículas: tick do JSON = tempo da animação + LAG
     first, left = zfight.resolve_poses(m, zfight.sample_poses(m, per_anim=6), cap=0.6)
     m.notes.append(f"z-fighting: {first} pares separados por inflate; sobraram {left}")
     m.preview = {"view": (35, 14), "size": (320, 360), "scale": 4.2, "center": (0, 23, 0)}

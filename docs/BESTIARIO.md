@@ -215,10 +215,10 @@ cabeça e chapéu de aba larga. Pelos rasgos do saco aparece a máscara de bronz
 um boneco: fica totalmente parado e de repente salta para a próxima pose num estalo.
 
 **Em combate.** Parado na cruz como espantalho até alguém chegar a 7 blocos (ou feri-lo); a cabeça levanta num
-tranco e os braços caem da cruz um de cada vez. Anda devagar e luta pela distância. *Ceifa* (1,2 a 3,4 blocos):
+tranco e os braços caem da cruz um de cada vez. Anda devagar e luta pela distância. *Ceifa* (1,2 a 2,6 blocos):
 leva a foice para trás à direita num estalo e **congela** quase um segundo, com um som de pedra de amolar e centelhas
 no fio; corta 240° à frente. Atrás dele é seguro, e depois do corte ele fica torcido, de costas abertas. *Chute*
-(colado): o joelho sobe e trava; empurra forte de volta para dentro da Ceifa, e ele abre distância para emendar a
+(colado): o joelho sobe e trava; joga o jogador para cima e uns 4 blocos para trás, de volta para dentro da Ceifa, e ele abre distância para emendar a
 Ceifa. *Passada da foice* (3,5 a 7 blocos): ergue a foice, trava, avança ~4 blocos e fisga. *Estaca* (habilidade, até
 3 blocos, recarga 12 s): ergue a foice sobre a cabeça, o bronze treme e um círculo de 3,5 blocos em Véu marca o chão
 em volta dele; crava a lâmina no chão e fica **preso 1 s puxando a foice**: a melhor janela da luta. **Na metade da

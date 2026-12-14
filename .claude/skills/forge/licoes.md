@@ -238,4 +238,12 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   (rápido, sem build completo); o build só avisa o pior quadro.
 - **Cintilação em GIF parece z-fighting.** O pontilhado do GIF muda por quadro. Antes de caçar faces coplanares,
   confira um quadro em PNG; `anim_gif` agora salva sem pontilhado e, para mostrar ao usuário, prefira WebP animado.
+- **`reach` é somado a uma caixa que já é grande.** O golpe acerta quem encosta em
+  `hitbox + sqrt(2,04) - 0,6 + reach`, um quadrado (1,41 vez mais longe na diagonal). Um `reach` "do tamanho da
+  arma" acerta quase 1 bloco além da lâmina. Use a linha `alcance` do `qa.txt` (ponto do modelo mais longe dentro
+  do arco, no quadro do golpe) e ajuste até ficar OK.
+- **Knockback é velocidade, não distância.** `knockback` vira blocos por tick no jogador, que arrasta 0,91 por tick
+  no ar: 1,0 já joga ~10 blocos, 2,4 joga ~24. Para "empurra ~3 blocos", use 0,1 a 0,2; para dar peso, `lift`.
+- **Efeito que ninguém vê não existe.** O usuário julga pelos vídeos; o `--gif` agora desenha as partículas do JSON
+  (`forge/mobfx.py`). Se a prévia não mostra, ele vai achar que o golpe está sem efeito.
 

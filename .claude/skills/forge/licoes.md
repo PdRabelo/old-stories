@@ -231,3 +231,11 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   estouro. A textura troca no `burst_tick`.
 - **Nome de partícula não pode repetir nome de cor da pintura** (`DIRT` era a cor de terra e virou dict de partícula:
   o build quebra dentro de um material).
+- **"Parado e estalo" só nos golpes.** Na locomoção ele lê como robô (o usuário reclamou do andar e da corrida com
+  braço travado e perna fluida). Andar/correr em seno contínuo no corpo todo; o estalo fica na cabeça e nos ataques.
+- **Arma de cabo longo: mão no pé do cabo.** Segurar no meio deixa a arma curta e o golpe feio. Ao mudar a pega,
+  reângule cada golpe com um script de cinemática direta que imprime a ponta da lâmina e a menor altura por instante
+  (rápido, sem build completo); o build só avisa o pior quadro.
+- **Cintilação em GIF parece z-fighting.** O pontilhado do GIF muda por quadro. Antes de caçar faces coplanares,
+  confira um quadro em PNG; `anim_gif` agora salva sem pontilhado e, para mostrar ao usuário, prefira WebP animado.
+

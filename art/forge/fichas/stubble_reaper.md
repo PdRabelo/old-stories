@@ -97,10 +97,10 @@ Pés com `step_cycle` + `leg_ik`; saia de palha, abas do saco e chapéu com `han
 |---|---|---|
 | perch | 4,0 s loop | Pose de espantalho: braços abertos na cruz, cabeça caída para um lado, foice pendurada reta do punho direito, pés juntos. Só a palha balança ao vento (quase nada). |
 | wake | 1,6 s | A cabeça se ergue de estalo, a fenda acende, os braços descem da cruz rangendo (um de cada vez), a foice gira na mão e para em guarda. Palha cai em volta. |
-| recover | 1,8 s | Volta à cruz: braços sobem, cabeça cai de lado, a fenda apaga. |
+| recover | 2,4 s | Volta à cruz devagar, rangendo: o braço esquerdo sobe tremendo, depois os dois, e a cabeça tomba por último (cai com `easeInQuad`, assenta com `easeOutBack`). |
 | idle | 3,0 s loop | Em guarda, inclinado para frente, a foice baixa atrás do corpo; o peso troca de perna; a cabeça vira em estalos curtos (como quem procura). |
-| walk | 1,3 s loop | Passada longa e rígida, joelhos de bronze marcados, a foice arrastando de leve atrás. |
-| run | 0,64 s loop | Corpo bem inclinado, passadas compridas, a foice levada atrás na horizontal, braço esquerdo à frente. |
+| walk | 1,3 s loop | Gingado mole de espantalho: quadril balança, gira e inclina em seno, o tronco contra-gira, o braço esquerdo pendula; a foice vai em pé na mão. Só a cabeça dá trancos (vira num estalo e volta). |
+| run | 0,64 s loop | Corpo bem inclinado, passadas compridas, a foice arrastada atrás; braços, tronco e cabeça soltos em seno junto com as pernas (nada travado). |
 | kick | 0,85 s | Chute de sola com a perna esquerda (ver ataques). |
 | reap | 1,8 s | Ceifa larga (ver ataques). |
 | hook | 1,6 s | Passada da foice (ver ataques). |
@@ -185,3 +185,20 @@ O que mudou em relação ao texto acima, e por quê:
   voar e sumir (escala) no estouro.
 - **Efeito V2 `oldstories:reaper_stake`** ainda não existe: a Estaca sai com partículas (poeira em disco, anel de Véu,
   torrões) até ele ser feito na forja de efeitos.
+
+## Notas da animação, rodada 2 (2026-12-14)
+Retorno do usuário pela galeria: volta à cruz abrupta, mão muito alta na foice, andar robótico, corrida com braços
+travados, chute fraco, passada e estaca feias, "z-fighting", golpes sem efeito.
+- **Empunhadura no pé do cabo:** a mão direita segura a 5 px da ponta de baixo (cabo de 35 px acima da mão). A foice
+  fica comprida e o arco dos golpes abre. Hook e estaca foram reangulados com um script de cinemática direta para
+  a ponta da lâmina só raspar o chão (a estaca crava ~11 px de propósito no impacto).
+- **Andar e correr sem estalo:** o "parado e estalo" ficou só nos golpes e na cabeça. Locomoção travada lê como
+  robô; o andar é seno contínuo (quadril, tronco, braço solto) e a corrida é uma pose-base com camadas em seno.
+- **Chute:** joelho mais alto (coxa 98°, canela −128°), treme na carga, o quadril avança 2,6 px e o tronco tomba 22°
+  no golpe e segura até 0,60 s; avanço curto (`forward` 0,35), knockback 2,4 com `lift` 0,45, som de rajada de vento.
+- **Passada:** foice atrás do ombro, golpe de cima para baixo cravando o gancho à frente e arrastando.
+- **Estaca:** a mão esquerda pega o cabo por IK (`grip_left`) da subida até depois do impacto.
+- **Efeitos:** rastro de Véu e de corte na lâmina (`blade_trail`), restolho voando rente ao chão (`stubble`), terra
+  no avanço e na ponta, rajadas (`small_gust`, `gust`), anel de rajada e explosão na estaca.
+- **"Z-fighting" nos vídeos era pontilhado do GIF:** cada quadro pontilhava diferente e cintilava. A checagem de
+  geometria não acha faces coplanares; o `anim_gif` agora quantiza sem pontilhado e a galeria usa WebP.

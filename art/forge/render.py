@@ -424,6 +424,9 @@ def anim_gif(geo, tex, anims, name, path, fps=20, view="3/4 right", size=(320, 2
     yaw, pitch = VIEWS[view] if isinstance(view, str) else view
     frames = [render(geo, tex, anims.pose(name, L * i / n), Camera(yaw, pitch, scale, center, size), ssaa=1)
               for i in range(n)]
+    # sem pontilhado: o dithering do GIF muda a cada quadro e cintila como z-fighting
+    frames = [f.convert("RGB").quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+              for f in frames]
     frames[0].save(path, save_all=True, append_images=frames[1:], duration=int(1000 / fps), loop=0)
 
 

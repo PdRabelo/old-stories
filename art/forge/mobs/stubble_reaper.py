@@ -275,15 +275,16 @@ def scythe(m):
     def bx(name, lo, hi, paint):
         m.box("scythe", name, tuple(p + np.array(lo)), tuple(p + np.array(hi)), paint)
 
-    yb = -math.floor(G[1] * 2) / 2 + 3.5                 # pé do cabo, um palmo acima do chão (o corpo abaixa nos golpes)
-    st = yb + 33.0                                       # topo do cabo
+    # a mão segura perto do pé do cabo (como numa foice de verdade): pouco cabo abaixo do punho, o resto para cima
+    yb = -5.0                                            # pé do cabo
+    st = 30.0                                            # topo do cabo
     bx("snath", (-0.5, yb, -0.5), (0.5, st, 0.5), "wood")
     bx("snath_foot", (-0.75, yb - 0.5, -0.75), (0.75, yb + 1.0, 0.75), "bronze")
-    for i, y in enumerate((-3.5, 2.0, st - 2.0)):
+    for i, y in enumerate((-3.0, 2.0, st - 2.0)):
         bx(f"snath_ring{i}", (-0.75, y, -0.75), (0.75, y + 1.0, 0.75), "bronze")
-    # manete (a pega do meio da foice), para a frente, acima do punho
-    bx("nib", (-0.5, 9.0, -3.5), (0.5, 10.0, -0.5), "wood")
-    bx("nib_ring", (-0.75, 8.75, -1.25), (0.75, 10.25, -0.25), "bronze")
+    # manete (a pega do meio da foice, onde vai a outra mão), para a frente
+    bx("nib", (-0.5, 13.0, -3.5), (0.5, 14.0, -0.5), "wood")
+    bx("nib_ring", (-0.75, 12.75, -1.25), (0.75, 14.25, -0.25), "bronze")
     bx("tang", (-0.75, st - 0.5, -1.25), (0.75, st + 1.0, 0.75), "bronze")
     # o punho: costas da mão do lado do pulso, quatro dedos enrolados pela frente do cabo, polegar por dentro
     c = np.round(-f * 1.0 * 4) / 4
@@ -726,10 +727,10 @@ SNAP = 0.07                                      # um estalo: 1 a 2 quadros
 OVER_T = 0.10                                    # quanto dura a correção depois de passar do ponto
 
 IDLE_LEN = 3.0
-WALK = dict(L=1.30, stride=22.0, lift=3.2, stance=0.70)
+WALK = dict(L=1.30, stride=22.0, lift=3.0, stance=0.68)
 RUN = dict(L=0.64, stride=36.0, lift=5.0, stance=0.44)
 WAKE_LEN, WAKE_HEAD, WAKE_ARMS = 1.6, 0.55, (0.95, 1.10)
-RECOVER_LEN = 1.8
+RECOVER_LEN = 2.4
 HURT_LEN = 0.5
 KICK_UP, KICK_HIT, KICK_LEN = 0.35, 0.40, 0.85
 REAP_FREEZE, REAP_HIT, REAP_LEN = 0.90, 1.00, 1.80
@@ -759,8 +760,10 @@ def snapkeys(a, bones, ch, frames):
     prev, prev_t = None, None
     for t in sorted(frames):
         v = frames[t]
-        if isinstance(v, tuple) and len(v) in (2, 3) and isinstance(v[0], (tuple, list, np.ndarray)):
-            vec, d, over = np.array(v[0], float), v[1], (v[2] if len(v) == 3 else 0.0)
+        ease = "snap"
+        if isinstance(v, tuple) and len(v) in (2, 3, 4) and isinstance(v[0], (tuple, list, np.ndarray)):
+            vec, d, over = np.array(v[0], float), v[1], (v[2] if len(v) >= 3 else 0.0)
+            ease = v[3] if len(v) == 4 else ease
         else:
             vec, d, over = np.array(v, float), SNAP, 0.0
         if prev is None:
@@ -770,11 +773,11 @@ def snapkeys(a, bones, ch, frames):
         if t - d > prev_t + 1e-3:
             a.key(bones, ch, t - d, tuple(prev), "linear")
         if over:
-            a.key(bones, ch, t, tuple(prev + (vec - prev) * (1 + over)), "snap")
+            a.key(bones, ch, t, tuple(prev + (vec - prev) * (1 + over)), ease)
             a.key(bones, ch, t + OVER_T, tuple(vec), "inout")
             prev_t = t + OVER_T
         else:
-            a.key(bones, ch, t, tuple(vec), "snap" if d > 0 else "step")
+            a.key(bones, ch, t, tuple(vec), ease if d > 0 else "step")
             prev_t = t
         prev = vec
 
@@ -826,19 +829,20 @@ def jerk(a, m, frames, snap=SNAP):
         v = frames[t]
         if isinstance(v, tuple):
             pose, d, over = v[0], (v[1] if len(v) > 1 else snap), (v[2] if len(v) > 2 else 0.0)
+            ease = v[3] if len(v) > 3 else "snap"
         else:
-            pose, d, over = v, snap, 0.0
-        parsed[t] = (pose, d, over)
+            pose, d, over, ease = v, snap, 0.0, "snap"
+        parsed[t] = (pose, d, over, ease)
     chans = set()
-    for pose, _, _ in parsed.values():
+    for pose, *_ in parsed.values():
         chans |= {k for k in pose if k != "scythe@aim"}
     for k in sorted(chans):
         bone, ch = (k.split("@") + ["rot"])[:2]
         zero = (1, 1, 1) if ch == "scale" else (0, 0, 0)
-        snapkeys(a, bone, ch, {t: (tuple(p.get(k, zero)), d, o) for t, (p, d, o) in parsed.items()})
-    if any("scythe@aim" in p for p, _, _ in parsed.values()):
+        snapkeys(a, bone, ch, {t: (tuple(p.get(k, zero)), d, o, e) for t, (p, d, o, e) in parsed.items()})
+    if any("scythe@aim" in p for p, *_ in parsed.values()):
         out, last = {}, None
-        for t, (p, d, o) in parsed.items():
+        for t, (p, d, o, e) in parsed.items():
             at = t + (OVER_T if o else 0.0)
             aim = p.get("scythe@aim")
             if aim is None:
@@ -847,9 +851,40 @@ def jerk(a, m, frames, snap=SNAP):
                 val = scythe_value(m, a.sample(at), scythe_world(*aim))
             if last is not None:
                 val = last + (val - last + 180.0) % 360.0 - 180.0          # o caminho curto
-            out[t] = (tuple(val), d, o)
+            out[t] = (tuple(val), d, o, e)
             last = val
         snapkeys(a, "scythe", "rot", out)
+
+
+def grip_left(a, m, w, along=9.0):
+    """Mão esquerda no cabo (IK), `along` px acima do punho direito, com peso w(t) em 0..1."""
+    fk = FK(m)
+    piv = np.array(m.bones["scythe"].pivot, float)
+    end = np.array(m.bones["hand_L"].pivot, float) + (0.0, -1.5, 0.0)
+    base = (fk.mat(fk.chain("hand_L"), {}) @ np.r_[end, 1.0])[:3]
+
+    def target(t):
+        ww = w(t)
+        if ww <= 0:
+            return None
+        P = fk.point("scythe", a.sample(t), tuple(piv + (0.0, along, 0.0)))
+        return (P - base, None, ww)
+    leg_ik(a, [dict(chain=["arm_L", "forearm_L", "hand_L"], end=tuple(end), base=base, target=target,
+                    dofs=[("arm_L", "rot", 0), ("arm_L", "rot", 1), ("arm_L", "rot", 2), ("forearm_L", "rot", 0)])])
+    a.add(FINGERS_L, "rot", lambda t: (45.0 * w(t), 0.0, 0.0))
+
+
+def ramp(t0, t1, t2, t3):
+    """0 antes de t0, sobe até 1 em t1, fica, desce a 0 de t2 a t3."""
+    def fn(t):
+        if t <= t0 or t >= t3:
+            return 0.0
+        if t < t1:
+            return (t - t0) / (t1 - t0)
+        if t > t2:
+            return (t3 - t) / (t3 - t2)
+        return 1.0
+    return fn
 
 
 def track_sum(a, bones, ch="rot"):
@@ -971,49 +1006,47 @@ def idle(m):
 
 
 def walk(m):
-    """Passo de marionete: as pernas andam inteiras, o tronco fica travado e dá um tranco a cada pisada; o braço solto
-    balança em estalos; a cabeça segura a mira e corrige atrasada."""
+    """Passo de espantalho: o quadril balança e roda, o peito torce ao contrário, o braço solto vai e volta como
+    pêndulo, tudo contínuo. O estranho fica na cabeça: segura a mira e, uma vez por ciclo, vira num tranco e volta."""
     L, st = WALK["L"], WALK["stance"]
     a = m.anim("walk", L, loop=True)
-    h = L / 2
-    lean = {"spine": (-4, 0, 0)}
-    jerk(a, m, {
-        0.00: with_(lean, pelvis__pos=(0, -2.4, 0), chest=(0, 7, 2), pelvis=(0, -4, -2), head=(0, -6, 8),
-                    arm_L=(14, 0, 0), forearm_L=(10, 0, 0), forearm_R=(-4, 0, 0)),
-        0.30: (with_(lean, pelvis__pos=(0, -1.6, 0), chest=(0, 7, 2), pelvis=(0, -4, -2), head=(0, -6, 8),
-                     arm_L=(14, 0, 0), forearm_L=(10, 0, 0), forearm_R=(-4, 0, 0)), 0.08),
-        h: (with_(lean, pelvis__pos=(0, -2.4, 0), chest=(0, -7, -2), pelvis=(0, 4, 2), head=(0, 6, 4),
-                  arm_L=(-14, 0, 0), forearm_L=(4, 0, 0), forearm_R=(4, 0, 0)), SNAP, 0.3),
-        h + 0.30: (with_(lean, pelvis__pos=(0, -1.6, 0), chest=(0, -7, -2), pelvis=(0, 4, 2), head=(0, 6, 4),
-                         arm_L=(-14, 0, 0), forearm_L=(4, 0, 0), forearm_R=(4, 0, 0)), 0.08),
-        L: (with_(lean, pelvis__pos=(0, -2.4, 0), chest=(0, 7, 2), pelvis=(0, -4, -2), head=(0, -6, 8),
-                  arm_L=(14, 0, 0), forearm_L=(10, 0, 0), forearm_R=(-4, 0, 0)), SNAP),
-    })
+    w = lambda t, k=1, p=0.0: math.sin(TAU * k * t / L + p)
+    a.add("pelvis", "pos", lambda t: (0.5 * w(t), -2.2 + 0.4 * w(t, 2, -math.pi / 2), 0))
+    a.add("pelvis", "rot", lambda t: (0, 5 * w(t), 3.5 * w(t, 1, math.pi / 2)))
+    a.add("spine", "rot", lambda t: (-4 + 1.2 * w(t, 2, 0.4), -2.5 * w(t), 0))
+    a.add("chest", "rot", lambda t: (1.5 * w(t, 2, 0.8), -6 * w(t, 1, 0.3), -2.5 * w(t, 1, math.pi / 2 + 0.4)))
+    a.add("neck", "rot", lambda t: (2 + 1.5 * w(t, 2, 1.2), 3 * w(t, 1, 0.5), 0))
+    a.add("arm_L", "rot", lambda t: (-18 * w(t, 1, 0.35), 0, -3 + 2 * w(t, 2)))
+    a.add("forearm_L", "rot", lambda t: (10 - 8 * w(t, 1, -0.4), 0, 0))
+    a.add(FINGERS_L, "rot", lambda t: (6 - 6 * w(t, 1, -0.9), 0, 0))
+    a.add("arm_R", "rot", lambda t: (3 * w(t, 1, 0.3 + math.pi), 0, 0))
+    a.add("forearm_R", "rot", lambda t: (2 * w(t, 2, 1.0), 0, 0))
+    snapkeys(a, "head", "rot", {0: (0, 4, 10), 0.42: ((-4, -18, 14), SNAP, 0.3), 0.80: (-4, -18, 14),
+                                0.88: ((0, 4, 10), 0.08, 0.2), L: (0, 4, 10)})
     straw(a, body_driver(a), head_driver(a), gain=0.8)
     legs = [dict(chain=LEGS["R"], phase=0.0), dict(chain=LEGS["L"], phase=0.5)]
     step_cycle(a, legs, stride=WALK["stride"], lift=WALK["lift"], stance=st, toe_pitch=-12)
 
 
 def run(m):
-    """Corrida desengonçada: tronco caído para a frente, a foice arrastada para trás, o braço solto jogado em trancos,
-    a cabeça erguida e torta."""
+    """Corrida desengonçada e solta: tronco caído para a frente, o braço livre balançando largo, a foice arrastada
+    atrás subindo e descendo com o passo, a cabeça erguida e torta."""
     L = RUN["L"]
     a = m.anim("run", L, loop=True)
-    h = L / 2
-    trail = (heading(-140, 22), np.array((0.0, -1.0, 0.0)))
-    base = {"spine": (-12, 0, 0), "chest": (-8, 0, 0), "neck": (10, 0, 0), "head": (8, 0, 12),
-            "arm_R": (-30, 0, 14), "forearm_R": (-48, 0, 0), "scythe@aim": trail}
-    jerk(a, m, {
-        0.00: with_(base, pelvis__pos=(0, -3.4, 0), pelvis=(0, -6, 0), arm_L=(38, 0, -10), forearm_L=(30, 0, 0)),
-        0.16: (with_(base, pelvis__pos=(0, -1.9, 0), pelvis=(0, -6, 0), arm_L=(38, 0, -10), forearm_L=(30, 0, 0)),
-               0.06),
-        h: (with_(base, pelvis__pos=(0, -3.4, 0), pelvis=(0, 6, 0), arm_L=(-34, 0, -16), forearm_L=(6, 0, 0)),
-            SNAP, 0.2),
-        h + 0.16: (with_(base, pelvis__pos=(0, -1.9, 0), pelvis=(0, 6, 0), arm_L=(-34, 0, -16), forearm_L=(6, 0, 0)),
-                   0.06),
-        L: (with_(base, pelvis__pos=(0, -3.4, 0), pelvis=(0, -6, 0), arm_L=(38, 0, -10), forearm_L=(30, 0, 0)),
-            SNAP),
-    })
+    w = lambda t, k=1, p=0.0: math.sin(TAU * k * t / L + p)
+    trail = (heading(-140, 24), np.array((0.0, -1.0, 0.0)))
+    base = {"spine": (-12, 0, 0), "chest": (-8, 0, 0), "neck": (10, 0, 0), "head": (8, 0, 10),
+            "arm_R": (-30, 0, 14), "forearm_R": (-48, 0, 0), "arm_L": (10, 0, -12), "forearm_L": (30, 0, 0),
+            "pelvis@pos": (0, -2.6, 0), "scythe@aim": trail}
+    jerk(a, m, {0.0: base, L: base})
+    a.add("pelvis", "pos", lambda t: (0, 0.8 * w(t, 2, -math.pi / 2 - 0.5), 0))
+    a.add("pelvis", "rot", lambda t: (0, 7 * w(t), 0))
+    a.add("chest", "rot", lambda t: (2 * w(t, 2, 0.3), -9 * w(t, 1, 0.2), 0))
+    a.add("arm_L", "rot", lambda t: (-38 * w(t, 1, 0.3), 0, 0))
+    a.add("forearm_L", "rot", lambda t: (14 * w(t, 1, -0.6), 0, 0))
+    a.add("arm_R", "rot", lambda t: (9 * w(t, 1, 0.3 + math.pi), 0, 0))
+    a.add("forearm_R", "rot", lambda t: (5 * w(t, 2, 0.8), 0, 0))
+    a.add("head", "rot", lambda t: (3 * w(t, 2, 1.4), 4 * w(t, 1, 0.6), 0))
     straw(a, body_driver(a), head_driver(a), gain=0.6)
     legs = [dict(chain=LEGS["R"], phase=0.0), dict(chain=LEGS["L"], phase=0.5)]
     step_cycle(a, legs, stride=RUN["stride"], lift=RUN["lift"], stance=RUN["stance"], toe_pitch=-24)
@@ -1043,20 +1076,24 @@ def wake(m):
 
 
 def recover(m):
-    """Volta para a cruz: os braços sobem em dois trancos, a cabeça cai de lado como peso morto, e tudo para."""
+    """Volta para a cruz devagar, rangendo: o braço esquerdo sobe tremendo, depois o direito traz a foice, a cabeça
+    pende de lado e assenta. Só no fim tudo para."""
     L = RECOVER_LEN
     a = m.anim("recover", L)
-    left_up = {"arm_L": PERCH["arm_L"], "forearm_L": PERCH["forearm_L"], "head": (-4, 8, 0)}
+    left_up = {"arm_L": PERCH["arm_L"], "forearm_L": PERCH["forearm_L"], "head": (-6, 10, 4)}
+    both = with_(PERCH, head=(-6, 10, 4), hat=(0, 0, 0), neck=(0, 0, 0))
     jerk(a, m, {
         0.0: {},
-        0.35: {},
-        0.42: (left_up, SNAP, 0.25),
-        0.80: dict(left_up),
-        0.87: (with_(PERCH, head=(-4, 8, 0), hat=(0, 0, 0), neck=(0, 0, 0)), SNAP, 0.25),
-        1.20: with_(PERCH, head=(-4, 8, 0), hat=(0, 0, 0), neck=(0, 0, 0)),
-        1.34: (PERCH, 0.14, 0.2),
-        L: PERCH,
+        0.30: {},
+        0.95: (left_up, 0.60, 0.0, "inout"),
+        1.10: dict(left_up),
+        1.70: (both, 0.55, 0.0, "inout"),
+        1.80: dict(both),
+        2.15: (with_(PERCH, head=(-15, 0, 24)), 0.30, 0.0, "easeInQuad"),
+        L: (PERCH, 0.25, 0.0, "easeOutBack"),
     })
+    tremor(a, ["arm_L", "forearm_L"], 0.35, 0.95, 1.6, freq=11.0, grow=False)
+    tremor(a, ["arm_R", "forearm_R"], 1.15, 1.70, 1.4, freq=11.0, grow=False)
     straw(a, body_driver(a), head_driver(a))
     plant(a, m)
 
@@ -1072,19 +1109,21 @@ def hurt(m):
 
 
 def kick(m):
-    """Chute de vara: a perna esquerda dobra (aviso), trava, e estica num quadro; fica esticada um instante e volta."""
+    """Chute de vara: a perna esquerda dobra alta e o corpo recua (aviso, tremendo de carga); estica num quadro com o
+    quadril indo junto e o corpo jogado para trás; segura esticada (o tranco) e recolhe."""
     L, U, H = KICK_LEN, KICK_UP, KICK_HIT
     a = m.anim("kick", L)
-    chamber = {"thigh_L": (82, 0, 0), "shin_L": (-112, 0, 0), "foot_L": (34, 0, 0), "spine": (6, 0, 0),
-               "chest": (4, -8, 0), "head": (-6, 6, 8), "arm_L": (10, 0, -30), "arm_R": (-10, 0, 10),
-               "pelvis@pos": (0, 0.4, 0.6)}
-    out = {"thigh_L": (78, 0, 0), "shin_L": (-6, 0, 0), "foot_L": (-14, 0, 0), "spine": (12, 0, 0),
-           "chest": (6, -4, 0), "head": (-12, 2, 8), "arm_L": (-12, 0, -40), "arm_R": (-14, 0, 14),
-           "pelvis@pos": (0, 0.6, 1.6)}
-    jerk(a, m, {0.0: {}, 0.12: (chamber, 0.08), U: dict(chamber), H: (out, 0.05, 0.12), 0.55: dict(out),
-                0.64: (chamber, 0.08), 0.74: ({"shin_L": (-10, 0, 0)}, 0.08), L: ({}, 0.08)})
-    straw(a, body_driver(a), head_driver(a))
-    loose = lambda t: 0.0 if 0.08 < t < 0.76 else 1.0
+    chamber = {"thigh_L": (98, 0, 0), "shin_L": (-128, 0, 0), "foot_L": (40, 0, 0), "spine": (12, 0, 0),
+               "chest": (8, -10, 0), "neck": (-6, 0, 0), "head": (-10, 8, 10), "arm_L": (-30, 0, -55),
+               "forearm_L": (40, 0, 0), "arm_R": (-20, 0, 20), "pelvis@pos": (0, 0.2, 1.4)}
+    out = {"thigh_L": (90, 0, 0), "shin_L": (-2, 0, 0), "foot_L": (-24, 0, 0), "spine": (22, 0, 0),
+           "chest": (8, -4, 0), "neck": (-8, 0, 0), "head": (-16, 0, 8), "arm_L": (-55, 0, -72),
+           "forearm_L": (10, 0, 0), "arm_R": (-34, 0, 26), "pelvis@pos": (0, 0.8, -2.6)}
+    jerk(a, m, {0.0: {}, 0.12: (chamber, 0.08, 0.15), U: dict(chamber), H: (out, 0.04, 0.18), 0.60: dict(out),
+                0.68: (chamber, 0.08), 0.77: ({"shin_L": (-10, 0, 0), "spine": (4, 0, 0)}, 0.08), L: ({}, 0.08)})
+    tremor(a, ["thigh_L", "shin_L", "chest"], 0.18, U, 1.8, freq=21.0)
+    straw(a, body_driver(a), head_driver(a), gain=1.3)
+    loose = lambda t: 0.0 if 0.08 < t < 0.79 else 1.0
     plant(a, m, w={"L": loose})
 
 
@@ -1119,50 +1158,55 @@ def reap(m):
 
 
 def hook(m):
-    """Passada da foice: ergue a foice à frente e trava; investe (o Java empurra) com a lâmina pendurada lá na
-    frente; puxa num tranco para baixo e para trás, fisgando."""
+    """Passada da foice: ergue a foice alta atrás do ombro e trava; investe (o Java empurra) armando mais; desce num
+    golpe de cima, a lâmina cravando à frente; arrasta um pouco para trás e solta."""
     L, G, H = HOOK_LEN, HOOK_GO, HOOK_HIT
     a = m.anim("hook", L)
-    raise_ = {"spine": (6, 0, 0), "chest": (4, 0, 0), "pelvis@pos": (0, 0.4, 1.2), "neck": (-6, 0, 0),
-              "head": (-8, 0, 14), "arm_R": (110, 0, 4), "forearm_R": (-62, 0, 0),
-              "scythe@aim": (heading(-4, 40), np.array((0.0, -1.0, 0.0))),
-              "arm_L": (-24, 0, -34), "forearm_L": (20, 0, 0)}
-    lunge = {"spine": (-16, 0, 0), "chest": (-10, 0, 0), "pelvis@pos": (0, -2.0, -2.0), "neck": (14, 0, 0),
-             "head": (10, 0, 10), "arm_R": (96, 0, 0), "forearm_R": (-66, 0, 0),
-             "scythe@aim": (heading(-4, 10), heading(-4, -70)),
-             "arm_L": (-40, 0, -20), "forearm_L": (10, 0, 0)}
-    pull = {"spine": (-4, 0, 0), "chest": (4, 0, 0), "pelvis@pos": (0, -1.0, 0.8), "neck": (4, 0, 0),
-            "head": (4, 0, 8), "arm_R": (48, 0, 8), "forearm_R": (-30, 0, 0),
-            "scythe@aim": (heading(-6, 38), heading(180, -40)),
-            "arm_L": (20, 0, -20), "forearm_L": (10, 0, 0)}
-    jerk(a, m, {0.0: {}, 0.10: (raise_, 0.08, 0.15), G: dict(raise_), G + 0.06: (lunge, 0.06),
-                H - 0.05: dict(lunge), H: (pull, 0.05, 0.15), 1.25: dict(pull), L: ({}, 0.1)})
+    raise_ = {"spine": (10, -10, 0), "chest": (6, -12, 0), "pelvis@pos": (0, 0.2, 1.4), "neck": (-8, 10, 0),
+              "head": (-10, 6, 12), "arm_R": (150, 0, -6), "forearm_R": (-50, 0, 0),
+              "scythe@aim": (heading(170, 62), heading(0, -10)),
+              "arm_L": (-20, 0, -40), "forearm_L": (30, 0, 0)}
+    cock = with_(raise_, spine=(4, -6, 0), chest=(0, -8, 0), pelvis__pos=(0, -1.6, -1.6), neck=(4, 6, 0),
+                 head=(2, 4, 10), arm_R=(162, 0, -6), scythe__aim=(heading(175, 80), heading(0, 5)),
+                 arm_L=(-40, 0, -30))
+    chop = {"spine": (-24, 6, 0), "chest": (-14, 4, 0), "pelvis@pos": (0, -3.0, -2.4), "neck": (16, 0, 0),
+            "head": (12, 0, 8), "arm_R": (80, 0, -4), "forearm_R": (-40, 0, 0),
+            "scythe@aim": (heading(-4, 0), heading(-4, -90)),
+            "arm_L": (-40, 0, -30), "forearm_L": (20, 0, 0)}
+    drag = with_(chop, pelvis__pos=(0, -2.2, -0.8), spine=(-16, 4, 0), arm_R=(62, 0, -2),
+                 scythe__aim=(heading(-4, -4), heading(-4, -100)))
+    jerk(a, m, {0.0: {}, 0.10: (raise_, 0.08, 0.15), G: dict(raise_), G + 0.08: (cock, 0.08),
+                H - 0.06: dict(cock), H: (chop, 0.06, 0.12), 1.15: dict(chop), 1.30: (drag, 0.12, 0.0, "inout"),
+                1.42: dict(drag), L: ({}, 0.14, 0.0, "inout")})
     straw(a, body_driver(a), head_driver(a))
     plant(a, m)
 
 
 def stake(m):
-    """Estaca: a foice sobe acima da cabeça com a lâmina para baixo e o bronze treme cada vez mais (o círculo no
-    chão); a cabeça olha o céu e desce num tranco; crava a lâmina no chão à frente; fica presa, dá dois puxões, solta."""
+    """Estaca: a foice sobe com as DUAS mãos acima da cabeça, a lâmina para a frente; o bronze treme cada vez mais (o
+    círculo no chão); a cabeça olha o céu e desce num tranco; desce como picareta e a ponta crava no chão à frente;
+    fica presa, dá dois puxões, solta."""
     L, H, FR = STAKE_LEN, STAKE_HIT, STAKE_FREE
     a = m.anim("stake", L)
-    up = {"spine": (8, 0, 0), "chest": (6, 0, 0), "pelvis@pos": (0, 0.5, 0.8), "neck": (-14, 0, 0),
-          "head": (-18, 0, 6), "arm_R": (150, 0, -14), "forearm_R": (-70, 0, 0),
-          "scythe@aim": (heading(0, 70), heading(0, -20)),
-          "arm_L": (150, 0, 14), "forearm_L": (10, 0, 0)}
+    up = {"spine": (10, 0, 0), "chest": (8, 0, 0), "pelvis@pos": (0, 0.4, 1.0), "neck": (-16, 0, 0),
+          "head": (-20, 0, 6), "arm_R": (168, 0, -10), "forearm_R": (-64, 0, 0),
+          "scythe@aim": (heading(180, 76), heading(0, -6)),
+          "arm_L": (150, 0, 14), "forearm_L": (20, 0, 0)}
     look = with_(up, neck=(6, 0, 0), head=(10, 0, 4))
-    drive = {"spine": (-22, 0, 0), "chest": (-14, 0, 0), "pelvis@pos": (0, -3.4, -1.0), "neck": (10, 0, 0),
-             "head": (8, 0, 6), "arm_R": (60, 0, -6), "forearm_R": (-66, 0, 0),
-             "scythe@aim": (heading(0, -48), heading(0, -120)),
-             "arm_L": (56, 0, 10), "forearm_L": (-10, 0, 0)}
-    tug = with_(drive, pelvis__pos=(0, -2.6, 0.6), spine=(-14, 0, 0), chest=(-8, 0, 0), head=(2, 0, 14))
+    drive = {"spine": (-26, 0, 0), "chest": (-16, 0, 0), "pelvis@pos": (0, -3.2, -1.2), "neck": (12, 0, 0),
+             "head": (8, 0, 6), "arm_R": (76, 0, -8), "forearm_R": (-56, 0, 0),
+             "scythe@aim": (heading(0, -7), heading(0, -97)),
+             "arm_L": (60, 0, 10), "forearm_L": (-10, 0, 0)}
+    tug = with_(drive, pelvis__pos=(0, -2.4, 0.4), spine=(-18, 0, 0), chest=(-10, 0, 0), head=(2, 0, 14),
+                arm_R=(74, 0, -8), scythe__aim=(heading(0, -17), heading(0, -107)))
     jerk(a, m, {0.0: {}, 0.20: (up, 0.12, 0.12), 1.00: dict(up), 1.05: (look, 0.05, 0.3), H - 0.12: dict(look),
                 H: (drive, 0.08, 0.08), 1.62: dict(drive), 1.66: (tug, 0.04), 1.74: (drive, 0.05),
                 1.88: dict(drive), 1.92: (tug, 0.04), FR - 0.06: dict(tug),
-                FR: (with_(look, arm_R=(110, 0, -10), arm_L=(110, 0, 10)), 0.06, 0.2), L: ({}, 0.14)})
-    tremor(a, ["chest", "head", "arm_R", "arm_L"], 0.25, H - 0.12, 2.2)
+                FR: (with_(look, arm_R=(120, 0, -10), arm_L=(110, 0, 10)), 0.06, 0.2), L: ({}, 0.14)})
+    tremor(a, ["chest", "head", "arm_R"], 0.25, H - 0.12, 2.2)
     straw(a, body_driver(a), head_driver(a))
     plant(a, m)
+    grip_left(a, m, ramp(0.06, 0.20, FR, FR + 0.12))
 
 
 def reap_double(m):
@@ -1203,8 +1247,11 @@ def whirl(m):
                            1.12: ((0, 300, 0), "linear"), H2 + 0.08: ((0, 0, 0), "easeInQuad"),
                            1.48: ((0, -30, 0), "out"), 1.70: ((0, -30, 0), "linear"), L: ((0, 0, 0), "inout")})
     spin = with_(arm, pelvis=(0, 0, 0), head=(0, 0, 10), scythe__aim=reap_aim(-90, -14))
+    upright = (np.array((0.0, 1.0, 0.0)), np.array((-0.45, 0.0, -0.89)))
     jerk(a, m, {0.0: {}, 0.18: (wind, 0.1, 0.15), 0.52: dict(wind), 0.62: (spin, 0.1), 1.48: dict(spin),
-                1.70: (with_(spin, head=(0, -20, 14)), 0.06, 0.2), L: ({}, 0.12)})
+                1.70: (with_(spin, head=(0, -20, 14)), 0.06, 0.2),
+                1.86: ({"arm_R": (5, 0, 24), "forearm_R": (-20, 0, 0), "arm_L": (0, 0, -20), "head": (0, -10, 10),
+                        "scythe@aim": upright}, 0.08), L: ({}, 0.12)})
     straw(a, body_driver(a), head_driver(a), gain=0.6)
     free = lambda t: 0.0 if 0.55 < t < 1.72 else 1.0
     plant(a, m, w={"R": free, "L": free})
@@ -1274,6 +1321,10 @@ SWEEP = {"type": "minecraft:sweep_attack"}
 CRIT = {"type": "minecraft:crit"}
 POOF = {"type": "minecraft:poof"}
 PLUME = {"type": "minecraft:dust_plume"}
+GUST = {"type": "minecraft:gust"}
+SMALL_GUST = {"type": "minecraft:small_gust"}
+GUST_RING = {"type": "minecraft:gust_emitter_small"}
+EXPLOSION = {"type": "minecraft:explosion"}
 
 
 def point_at(m, anim, t, bone, offset=(0, 0, 0)):
@@ -1296,49 +1347,98 @@ def blade_glints(m, anim, start, end, every=0.15):
     return out
 
 
+def blade_trail(m, anim, t0, t1, n=5, bones=("blade_3", "blade_6"), particle=None, count=2, spread=0.1, speed=0.02):
+    """Rastro do golpe: partículas onde a lâmina passa entre t0 e t1 (cada uma no tick em que ela passa ali)."""
+    out = []
+    for i in range(n):
+        t = t0 + (t1 - t0) * i / max(1, n - 1)
+        for b in bones:
+            out.append({"tick": AT(t), "particle": particle or VEIL, "count": count, "anchor": "mob",
+                        "offset": point_at(m, anim, t, b), "spread": [spread] * 3, "speed": speed})
+    return out
+
+
+def stubble(m, anim, t0, t1, n=4):
+    """Restolho voando: a lâmina rente ao chão arranca palha e torrão por onde passa."""
+    out = []
+    for i in range(n):
+        t = t0 + (t1 - t0) * i / max(1, n - 1)
+        p = point_at(m, anim, t, "blade_5")
+        p[1] = 0.15
+        out.append({"tick": AT(t), "particle": HAY, "count": 6, "anchor": "mob", "offset": p,
+                    "spread": [0.25, 0.1, 0.25], "speed": 0.15})
+    return out
+
+
 def mob_json(m, ident, name):
     sweep_fx = lambda side: [{"particle": SWEEP, "count": 3, "anchor": "mob", "offset": [side, 0.9, 1.6],
                               "spread": [1.2, 0.2, 0.8]},
-                             {"particle": CRIT, "count": 10, "anchor": "mob", "offset": [0, 0.9, 1.6],
-                              "spread": [1.4, 0.3, 0.9], "speed": 0.2}]
+                             {"particle": CRIT, "count": 14, "anchor": "mob", "offset": [0, 0.9, 1.6],
+                              "spread": [1.4, 0.3, 0.9], "speed": 0.25}]
+    tip = lambda anim, t: point_at(m, anim, t, "blade_6")
     attacks = [
         {   # Chute: devolve o jogador colado para a faixa da Ceifa
             "anim": "kick", "weight": 2, "min_range": 0.0, "max_range": 1.3, "length_ticks": AT(KICK_LEN),
             "cooldown_ticks": 14, "turn_speed": 25,
             "sound": snd("block.iron_trapdoor.open", 1.0, 0.55),
-            "hits": [{"tick": AT(KICK_HIT), "damage": 0.6, "reach": 1.0, "arc": 90, "knockback": 2.0, "lift": 0.35,
-                      "lock_ticks": 3, "sound": snd("entity.iron_golem.attack", 1.0, 1.25),
-                      "particles": [{"particle": POOF, "count": 6, "anchor": "target", "offset": [0, 1.0, 0],
-                                     "spread": [0.2, 0.3, 0.2], "speed": 0.05}]}],
+            "effects": [{"tick": AT(0.12), "particle": CLOD, "count": 10, "anchor": "mob", "offset": [0.15, 0.05, 0],
+                         "spread": [0.25, 0.05, 0.25], "speed": 0.08},
+                        {"tick": AT(KICK_HIT), "particle": GUST, "count": 1, "anchor": "mob",
+                         "offset": point_at(m, "kick", KICK_HIT + 0.05, "foot_L"), "spread": [0, 0, 0]},
+                        {"tick": AT(KICK_HIT), "particle": CLOD, "count": 14, "anchor": "mob", "offset": [0.15, 0.05, -0.2],
+                         "spread": [0.3, 0.05, 0.3], "speed": 0.12}],
+            "lunges": [{"tick": AT(KICK_HIT - 0.05), "forward": 0.35}],
+            "hits": [{"tick": AT(KICK_HIT), "damage": 0.6, "reach": 1.1, "arc": 90, "knockback": 2.4, "lift": 0.45,
+                      "lock_ticks": 3, "sound": snd("entity.wind_charge.wind_burst", 1.2, 0.7),
+                      "particles": [{"particle": SMALL_GUST, "count": 3, "anchor": "target", "offset": [0, 1.0, 0],
+                                     "spread": [0.3, 0.3, 0.3]},
+                                    {"particle": CRIT, "count": 16, "anchor": "target", "offset": [0, 1.0, 0],
+                                     "spread": [0.3, 0.4, 0.3], "speed": 0.3},
+                                    {"particle": POOF, "count": 8, "anchor": "target", "offset": [0, 1.0, 0],
+                                     "spread": [0.2, 0.3, 0.2], "speed": 0.06}]}],
         },
         {   # Ceifa: trava quase um segundo com a pedra de amolar; 240° à frente; atrás dele é seguro
             "anim": "reap", "weight": 3, "min_range": 1.2, "max_range": 3.4, "length_ticks": AT(REAP_LEN),
             "cooldown_ticks": 24, "turn_speed": 25,
             "sound": snd("block.grindstone.use", 1.3, 0.7, 0.05),
-            "effects": blade_glints(m, "reap", 0.2, REAP_FREEZE - 0.05),
+            "effects": blade_glints(m, "reap", 0.2, REAP_FREEZE - 0.05)
+                       + blade_trail(m, "reap", REAP_FREEZE + 0.02, REAP_HIT + 0.06, n=5)
+                       + blade_trail(m, "reap", REAP_FREEZE + 0.04, REAP_HIT + 0.06, n=4, bones=("blade_4",),
+                                     particle=SWEEP, count=1, spread=0.0, speed=0.0)
+                       + stubble(m, "reap", REAP_FREEZE + 0.03, REAP_HIT + 0.08),
             "hits": [{"tick": AT(REAP_HIT), "damage": 1.3, "reach": 2.6, "arc": 240, "knockback": 0.8, "lift": 0.2,
                       "aoe": True, "lock_ticks": 6, "sound": snd("entity.player.attack.sweep", 1.4, 0.55),
                       "particles": sweep_fx(0.0)}],
         },
-        {   # Passada da foice: fecha a distância de quem fugiu da Ceifa
+        {   # Passada da foice: fecha a distância de quem fugiu da Ceifa; golpe de cima
             "anim": "hook", "weight": 2, "min_range": 3.5, "max_range": 7.0, "length_ticks": AT(HOOK_LEN),
             "cooldown_ticks": 30, "turn_speed": 25,
             "sound": snd("block.iron_trapdoor.open", 1.2, 0.45),
             "effects": [{"tick": AT(0.12), "particle": VEIL_HOT, "count": 4, "anchor": "mob",
                          "offset": point_at(m, "hook", 0.3, "head", (1.5, 3.4, -4.5)), "spread": [0.05, 0.05, 0.05]},
-                        {"tick": AT(HOOK_GO), "particle": CLOD, "count": 14, "anchor": "mob", "offset": [0, 0.1, -0.3],
-                         "spread": [0.4, 0.05, 0.3], "speed": 0.1}],
+                        {"tick": AT(HOOK_GO), "particle": CLOD, "count": 16, "anchor": "mob", "offset": [0, 0.1, -0.3],
+                         "spread": [0.4, 0.05, 0.3], "speed": 0.12},
+                        {"tick": AT(HOOK_HIT), "particle": CLOD, "count": 24, "anchor": "mob",
+                         "offset": tip("hook", HOOK_HIT), "spread": [0.3, 0.1, 0.3], "speed": 0.2},
+                        {"tick": AT(HOOK_HIT), "particle": SMALL_GUST, "count": 2, "anchor": "mob",
+                         "offset": tip("hook", HOOK_HIT), "spread": [0.2, 0.1, 0.2]}]
+                       + blade_trail(m, "hook", HOOK_HIT - 0.06, HOOK_HIT, n=4),
             "lunges": [{"tick": AT(HOOK_GO), "forward": 1.15, "aim": True}],
-            "hits": [{"tick": AT(HOOK_HIT), "damage": 1.0, "reach": 1.8, "arc": 70, "knockback": 0.3, "lock_ticks": 2,
+            "hits": [{"tick": AT(HOOK_HIT), "damage": 1.0, "reach": 2.0, "arc": 70, "knockback": 0.3, "lock_ticks": 2,
                       "sound": snd("item.trident.hit", 1.2, 0.7),
-                      "particles": [{"particle": CRIT, "count": 12, "anchor": "target", "offset": [0, 1.0, 0],
-                                     "spread": [0.3, 0.4, 0.3], "speed": 0.2}]}],
+                      "particles": [{"particle": CRIT, "count": 16, "anchor": "target", "offset": [0, 1.0, 0],
+                                     "spread": [0.3, 0.4, 0.3], "speed": 0.3},
+                                    {"particle": SWEEP, "count": 1, "anchor": "target", "offset": [0, 1.0, 0]}]}],
         },
         {   # Fase 2: ceifa de ida e de volta; a volta pega quem foi para trás
             "anim": "reap_double", "weight": 3, "min_range": 1.2, "max_range": 3.4, "length_ticks": AT(REAP2_LEN),
             "cooldown_ticks": 24, "turn_speed": 25,
             "sound": snd("block.grindstone.use", 1.3, 0.9, 0.05),
-            "effects": blade_glints(m, "reap_double", 0.15, REAP2_HITS[0] - 0.1, every=0.2),
+            "effects": blade_glints(m, "reap_double", 0.15, REAP2_HITS[0] - 0.1, every=0.2)
+                       + blade_trail(m, "reap_double", REAP2_HITS[0] - 0.08, REAP2_HITS[0] + 0.05, n=5)
+                       + blade_trail(m, "reap_double", REAP2_HITS[1] - 0.08, REAP2_HITS[1] + 0.05, n=5)
+                       + stubble(m, "reap_double", REAP2_HITS[0] - 0.06, REAP2_HITS[0] + 0.06)
+                       + stubble(m, "reap_double", REAP2_HITS[1] - 0.06, REAP2_HITS[1] + 0.06),
             "hits": [{"tick": AT(REAP2_HITS[0]), "damage": 1.1, "reach": 2.6, "arc": 240, "knockback": 0.5,
                       "aoe": True, "lock_ticks": 4, "sound": snd("entity.player.attack.sweep", 1.4, 0.6),
                       "particles": sweep_fx(-0.6)},
@@ -1350,13 +1450,22 @@ def mob_json(m, ident, name):
             "anim": "whirl", "weight": 2, "min_range": 0.0, "max_range": 2.0, "length_ticks": AT(WHIRL_LEN),
             "cooldown_ticks": 30, "turn_speed": 25,
             "sound": snd("item.trident.riptide_1", 1.2, 0.7, 0.05),
+            "effects": [{"tick": AT(h), "particle": HAY, "count": 30, "anchor": "ground", "shape": "ring",
+                         "radius": 2.2, "offset": [0, 0.2, 0], "spread": [0.1, 0.1, 0.1], "speed": 0.2}
+                        for h in WHIRL_HITS]
+                       + [{"tick": AT(h), "particle": SMALL_GUST, "count": 6, "anchor": "ground", "shape": "ring",
+                           "radius": 2.0, "offset": [0, 0.8, 0], "spread": [0.1, 0.2, 0.1]} for h in WHIRL_HITS],
             "hits": [{"tick": AT(h), "damage": 0.9, "reach": 2.0, "arc": 360, "knockback": 0.9, "lift": 0.2,
                       "aoe": True, "sound": snd("entity.player.attack.sweep", 1.3, 0.8 + 0.15 * i),
                       "particles": [{"particle": SWEEP, "count": 8, "anchor": "mob", "shape": "ring", "radius": 2.0,
-                                     "offset": [0, 0.9, 0], "spread": [0.1, 0.2, 0.1]}]}
+                                     "offset": [0, 0.9, 0], "spread": [0.1, 0.2, 0.1]},
+                                    {"particle": VEIL, "count": 24, "anchor": "mob", "shape": "ring", "radius": 2.4,
+                                     "offset": [0, 1.0, 0], "spread": [0.1, 0.3, 0.1], "speed": 0.05}]}
                      for i, h in enumerate(WHIRL_HITS)],
         },
     ]
+    stake_tip = tip("stake", STAKE_HIT)
+    stake_tip[1] = 0.1
     abilities = [
         {   # Estaca: o círculo em Véu marca o chão, ele crava a foice e fica preso puxando (a janela grande)
             "type": "ground_slam", "anim": "stake", "windup_ticks": AT(STAKE_HIT), "anim_ticks": AT(STAKE_LEN),
@@ -1367,12 +1476,16 @@ def mob_json(m, ident, name):
             "hit_sounds": [snd("entity.generic.explode", 0.6, 0.7), snd("block.rooted_dirt.break", 1.4, 0.6),
                            snd("block.anvil.land", 0.4, 0.6)],
             "hit_particles": [
-                {"particle": PLUME, "count": 50, "anchor": "ground", "shape": "disc", "radius": 3.3,
+                {"particle": PLUME, "count": 60, "anchor": "ground", "shape": "disc", "radius": 3.3,
                  "offset": [0, 0.15, 0], "spread": [0.1, 0.4, 0.1], "speed": 0.15},
-                {"particle": VEIL, "count": 30, "anchor": "ground", "shape": "ring", "radius": 3.5,
+                {"particle": VEIL, "count": 40, "anchor": "ground", "shape": "ring", "radius": 3.5,
                  "offset": [0, 0.2, 0], "spread": [0.05, 0.3, 0.05], "speed": 0.05},
-                {"particle": CLOD, "count": 24, "anchor": "mob", "offset": point_at(m, "stake", STAKE_HIT, "blade_4"),
-                 "spread": [0.3, 0.2, 0.3], "speed": 0.2},
+                {"particle": CLOD, "count": 40, "anchor": "ground", "shape": "ring", "radius": 2.0,
+                 "offset": [0, 0.2, 0], "spread": [0.2, 0.2, 0.2], "speed": 0.25},
+                {"particle": CLOD, "count": 30, "anchor": "mob", "offset": stake_tip, "spread": [0.3, 0.2, 0.3],
+                 "speed": 0.3},
+                {"particle": EXPLOSION, "count": 1, "anchor": "mob", "offset": stake_tip},
+                {"particle": GUST_RING, "count": 1, "anchor": "mob", "offset": [0, 0.3, 0]},
             ],
         },
     ]

@@ -112,7 +112,7 @@
           "particle": {
             "type": "minecraft:dust_plume"
           },
-          "count": 50,
+          "count": 60,
           "anchor": "ground",
           "shape": "disc",
           "radius": 3.3,
@@ -138,7 +138,7 @@
             ],
             "scale": 0.9
           },
-          "count": 30,
+          "count": 40,
           "anchor": "ground",
           "shape": "ring",
           "radius": 3.5,
@@ -161,19 +161,66 @@
               "Name": "minecraft:coarse_dirt"
             }
           },
-          "count": 24,
+          "count": 40,
+          "anchor": "ground",
+          "shape": "ring",
+          "radius": 2.0,
+          "offset": [
+            0,
+            0.2,
+            0
+          ],
+          "spread": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "speed": 0.25
+        },
+        {
+          "particle": {
+            "type": "minecraft:block",
+            "block_state": {
+              "Name": "minecraft:coarse_dirt"
+            }
+          },
+          "count": 30,
           "anchor": "mob",
           "offset": [
-            0.23,
-            -0.53,
-            0.93
+            0.18,
+            0.1,
+            2.62
           ],
           "spread": [
             0.3,
             0.2,
             0.3
           ],
-          "speed": 0.2
+          "speed": 0.3
+        },
+        {
+          "particle": {
+            "type": "minecraft:explosion"
+          },
+          "count": 1,
+          "anchor": "mob",
+          "offset": [
+            0.18,
+            0.1,
+            2.62
+          ]
+        },
+        {
+          "particle": {
+            "type": "minecraft:gust_emitter_small"
+          },
+          "count": 1,
+          "anchor": "mob",
+          "offset": [
+            0,
+            0.3,
+            0
+          ]
         }
       ]
     }
@@ -198,27 +245,132 @@
           "pitch": 0.55,
           "pitch_jitter": 0.08
         },
+        "effects": [
+          {
+            "tick": 4,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:coarse_dirt"
+              }
+            },
+            "count": 10,
+            "anchor": "mob",
+            "offset": [
+              0.15,
+              0.05,
+              0
+            ],
+            "spread": [
+              0.25,
+              0.05,
+              0.25
+            ],
+            "speed": 0.08
+          },
+          {
+            "tick": 10,
+            "particle": {
+              "type": "minecraft:gust"
+            },
+            "count": 1,
+            "anchor": "mob",
+            "offset": [
+              -0.14,
+              1.37,
+              1.34
+            ],
+            "spread": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "tick": 10,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:coarse_dirt"
+              }
+            },
+            "count": 14,
+            "anchor": "mob",
+            "offset": [
+              0.15,
+              0.05,
+              -0.2
+            ],
+            "spread": [
+              0.3,
+              0.05,
+              0.3
+            ],
+            "speed": 0.12
+          }
+        ],
+        "lunges": [
+          {
+            "tick": 9,
+            "forward": 0.35
+          }
+        ],
         "hits": [
           {
             "tick": 10,
             "damage": 0.6,
-            "reach": 1.0,
+            "reach": 1.1,
             "arc": 90,
-            "knockback": 2.0,
-            "lift": 0.35,
+            "knockback": 2.4,
+            "lift": 0.45,
             "lock_ticks": 3,
             "sound": {
-              "sound": "minecraft:entity.iron_golem.attack",
-              "volume": 1.0,
-              "pitch": 1.25,
+              "sound": "minecraft:entity.wind_charge.wind_burst",
+              "volume": 1.2,
+              "pitch": 0.7,
               "pitch_jitter": 0.08
             },
             "particles": [
               {
                 "particle": {
+                  "type": "minecraft:small_gust"
+                },
+                "count": 3,
+                "anchor": "target",
+                "offset": [
+                  0,
+                  1.0,
+                  0
+                ],
+                "spread": [
+                  0.3,
+                  0.3,
+                  0.3
+                ]
+              },
+              {
+                "particle": {
+                  "type": "minecraft:crit"
+                },
+                "count": 16,
+                "anchor": "target",
+                "offset": [
+                  0,
+                  1.0,
+                  0
+                ],
+                "spread": [
+                  0.3,
+                  0.4,
+                  0.3
+                ],
+                "speed": 0.3
+              },
+              {
+                "particle": {
                   "type": "minecraft:poof"
                 },
-                "count": 6,
+                "count": 8,
                 "anchor": "target",
                 "offset": [
                   0,
@@ -230,7 +382,7 @@
                   0.3,
                   0.2
                 ],
-                "speed": 0.05
+                "speed": 0.06
               }
             ]
           }
@@ -265,9 +417,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.38,
-              1.25,
-              -1.43
+              2.17,
+              1.04,
+              -1.94
             ],
             "spread": [
               0.08,
@@ -290,9 +442,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.54,
-              1.27,
-              -1.06
+              2.33,
+              1.05,
+              -1.57
             ],
             "spread": [
               0.08,
@@ -315,9 +467,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.53,
-              1.31,
-              -0.72
+              2.32,
+              1.09,
+              -1.23
             ],
             "spread": [
               0.08,
@@ -340,9 +492,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.42,
-              1.25,
-              -1.37
+              2.24,
+              1.05,
+              -1.84
             ],
             "spread": [
               0.08,
@@ -365,9 +517,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.56,
-              1.27,
-              -0.99
+              2.38,
+              1.07,
+              -1.46
             ],
             "spread": [
               0.08,
@@ -390,9 +542,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.54,
-              1.31,
-              -0.65
+              2.36,
+              1.11,
+              -1.13
             ],
             "spread": [
               0.08,
@@ -415,9 +567,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.42,
-              1.25,
-              -1.37
+              2.24,
+              1.05,
+              -1.84
             ],
             "spread": [
               0.08,
@@ -440,9 +592,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.56,
-              1.27,
-              -0.99
+              2.38,
+              1.07,
+              -1.46
             ],
             "spread": [
               0.08,
@@ -465,9 +617,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.54,
-              1.31,
-              -0.65
+              2.36,
+              1.11,
+              -1.13
             ],
             "spread": [
               0.08,
@@ -490,9 +642,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.42,
-              1.25,
-              -1.37
+              2.24,
+              1.05,
+              -1.84
             ],
             "spread": [
               0.08,
@@ -515,9 +667,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.56,
-              1.27,
-              -0.99
+              2.38,
+              1.07,
+              -1.46
             ],
             "spread": [
               0.08,
@@ -540,9 +692,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.54,
-              1.31,
-              -0.65
+              2.36,
+              1.11,
+              -1.13
             ],
             "spread": [
               0.08,
@@ -565,9 +717,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.42,
-              1.25,
-              -1.37
+              2.24,
+              1.05,
+              -1.84
             ],
             "spread": [
               0.08,
@@ -590,9 +742,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.56,
-              1.27,
-              -0.99
+              2.38,
+              1.07,
+              -1.46
             ],
             "spread": [
               0.08,
@@ -615,9 +767,9 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.54,
-              1.31,
-              -0.65
+              2.36,
+              1.11,
+              -1.13
             ],
             "spread": [
               0.08,
@@ -625,6 +777,420 @@
               0.08
             ],
             "speed": 0.0
+          },
+          {
+            "tick": 20,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -0.11,
+              0.33,
+              2.29
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 20,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -0.53,
+              0.4,
+              1.98
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 21,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.68,
+              0.51,
+              0.72
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 21,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.6,
+              0.58,
+              0.21
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 22,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.88,
+              0.62,
+              0.18
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 22,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.72,
+              0.73,
+              -0.3
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 23,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.86,
+              0.6,
+              0.27
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 23,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.71,
+              0.7,
+              -0.22
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 23,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.74,
+              0.54,
+              0.6
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 23,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.64,
+              0.61,
+              0.09
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 21,
+            "particle": {
+              "type": "minecraft:sweep_attack"
+            },
+            "count": 1,
+            "anchor": "mob",
+            "offset": [
+              -2.26,
+              0.41,
+              1.23
+            ],
+            "spread": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 22,
+            "particle": {
+              "type": "minecraft:sweep_attack"
+            },
+            "count": 1,
+            "anchor": "mob",
+            "offset": [
+              -2.85,
+              0.64,
+              0.04
+            ],
+            "spread": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 22,
+            "particle": {
+              "type": "minecraft:sweep_attack"
+            },
+            "count": 1,
+            "anchor": "mob",
+            "offset": [
+              -2.85,
+              0.64,
+              0.06
+            ],
+            "spread": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 23,
+            "particle": {
+              "type": "minecraft:sweep_attack"
+            },
+            "count": 1,
+            "anchor": "mob",
+            "offset": [
+              -2.74,
+              0.56,
+              0.41
+            ],
+            "spread": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 21,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              -1.65,
+              0.15,
+              1.64
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
+          },
+          {
+            "tick": 22,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              -2.8,
+              0.15,
+              -0.13
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
+          },
+          {
+            "tick": 23,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              -2.79,
+              0.15,
+              -0.05
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
+          },
+          {
+            "tick": 24,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              -2.65,
+              0.15,
+              0.39
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
           }
         ],
         "hits": [
@@ -665,7 +1231,7 @@
                 "particle": {
                   "type": "minecraft:crit"
                 },
-                "count": 10,
+                "count": 14,
                 "anchor": "mob",
                 "offset": [
                   0,
@@ -677,7 +1243,7 @@
                   0.3,
                   0.9
                 ],
-                "speed": 0.2
+                "speed": 0.25
               }
             ]
           }
@@ -712,9 +1278,9 @@
             "count": 4,
             "anchor": "mob",
             "offset": [
-              0.04,
-              2.5,
-              0.26
+              0.07,
+              2.48,
+              0.14
             ],
             "spread": [
               0.05,
@@ -730,7 +1296,7 @@
                 "Name": "minecraft:coarse_dirt"
               }
             },
-            "count": 14,
+            "count": 16,
             "anchor": "mob",
             "offset": [
               0,
@@ -742,7 +1308,247 @@
               0.05,
               0.3
             ],
-            "speed": 0.1
+            "speed": 0.12
+          },
+          {
+            "tick": 20,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:coarse_dirt"
+              }
+            },
+            "count": 24,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              -0.32,
+              2.92
+            ],
+            "spread": [
+              0.3,
+              0.1,
+              0.3
+            ],
+            "speed": 0.2
+          },
+          {
+            "tick": 20,
+            "particle": {
+              "type": "minecraft:small_gust"
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              -0.32,
+              2.92
+            ],
+            "spread": [
+              0.2,
+              0.1,
+              0.2
+            ]
+          },
+          {
+            "tick": 19,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              0.04,
+              4.9,
+              0.2
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 19,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              0.04,
+              4.74,
+              0.69
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 19,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              0.15,
+              1.95,
+              3.52
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 19,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              0.09,
+              1.43,
+              3.46
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 20,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -0.01,
+              0.29,
+              3.34
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 20,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -0.0,
+              -0.13,
+              3.04
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 20,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -0.02,
+              0.08,
+              3.25
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 20,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              0.0,
+              -0.32,
+              2.92
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
           }
         ],
         "lunges": [
@@ -756,7 +1562,7 @@
           {
             "tick": 20,
             "damage": 1.0,
-            "reach": 1.8,
+            "reach": 2.0,
             "arc": 70,
             "knockback": 0.3,
             "lock_ticks": 2,
@@ -771,7 +1577,7 @@
                 "particle": {
                   "type": "minecraft:crit"
                 },
-                "count": 12,
+                "count": 16,
                 "anchor": "target",
                 "offset": [
                   0,
@@ -783,7 +1589,19 @@
                   0.4,
                   0.3
                 ],
-                "speed": 0.2
+                "speed": 0.3
+              },
+              {
+                "particle": {
+                  "type": "minecraft:sweep_attack"
+                },
+                "count": 1,
+                "anchor": "target",
+                "offset": [
+                  0,
+                  1.0,
+                  0
+                ]
               }
             ]
           }
@@ -818,8 +1636,58 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.17,
-              1.2,
+              1.82,
+              0.92,
+              -2.34
+            ],
+            "spread": [
+              0.08,
+              0.08,
+              0.08
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 5,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.05,
+              0.93,
+              -2.01
+            ],
+            "spread": [
+              0.08,
+              0.08,
+              0.08
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 5,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.12,
+              0.98,
               -1.68
             ],
             "spread": [
@@ -830,7 +1698,7 @@
             "speed": 0.0
           },
           {
-            "tick": 5,
+            "tick": 9,
             "particle": {
               "type": "minecraft:dust",
               "color": [
@@ -843,19 +1711,519 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
+              2.24,
+              0.99,
+              -1.85
+            ],
+            "spread": [
+              0.08,
+              0.08,
+              0.08
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 9,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.38,
+              1.0,
+              -1.47
+            ],
+            "spread": [
+              0.08,
+              0.08,
+              0.08
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 9,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.35,
+              1.04,
+              -1.13
+            ],
+            "spread": [
+              0.08,
+              0.08,
+              0.08
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 13,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.24,
+              0.99,
+              -1.85
+            ],
+            "spread": [
+              0.08,
+              0.08,
+              0.08
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 13,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.38,
+              1.0,
+              -1.47
+            ],
+            "spread": [
+              0.08,
+              0.08,
+              0.08
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 13,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.35,
+              1.04,
+              -1.13
+            ],
+            "spread": [
+              0.08,
+              0.08,
+              0.08
+            ],
+            "speed": 0.0
+          },
+          {
+            "tick": 15,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.33,
+              0.99,
+              -1.65
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 15,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.35,
+              1.04,
+              -1.13
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 16,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.27,
+              0.34,
+              1.36
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 16,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.32,
+              0.39,
+              0.84
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 17,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.89,
+              0.55,
+              0.15
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 17,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.74,
+              0.65,
+              -0.34
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 17,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.89,
+              0.55,
+              0.15
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 17,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.74,
+              0.65,
+              -0.33
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 18,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.81,
+              0.49,
+              0.44
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 18,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -2.7,
+              0.57,
+              -0.06
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 27,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -3.09,
+              1.06,
+              0.08
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 27,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              -3.02,
+              1.09,
+              0.59
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 28,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.87,
+              0.72,
+              -0.25
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 28,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              2.86,
+              0.76,
+              -0.77
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.02
+          },
+          {
+            "tick": 29,
+            "particle": {
+              "type": "minecraft:dust",
+              "color": [
+                0.353,
+                0.839,
+                0.784
+              ],
+              "scale": 0.9
+            },
+            "count": 2,
+            "anchor": "mob",
+            "offset": [
+              1.29,
               1.4,
-              1.21,
-              -1.35
+              -3.01
             ],
             "spread": [
-              0.08,
-              0.08,
-              0.08
+              0.1,
+              0.1,
+              0.1
             ],
-            "speed": 0.0
+            "speed": 0.02
           },
           {
-            "tick": 5,
+            "tick": 29,
             "particle": {
               "type": "minecraft:dust",
               "color": [
@@ -868,19 +2236,19 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
+              0.79,
               1.47,
-              1.25,
-              -1.01
+              -3.15
             ],
             "spread": [
-              0.08,
-              0.08,
-              0.08
+              0.1,
+              0.1,
+              0.1
             ],
-            "speed": 0.0
+            "speed": 0.02
           },
           {
-            "tick": 9,
+            "tick": 29,
             "particle": {
               "type": "minecraft:dust",
               "color": [
@@ -893,19 +2261,19 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.42,
-              1.19,
-              -1.37
+              1.31,
+              1.39,
+              -3.0
             ],
             "spread": [
-              0.08,
-              0.08,
-              0.08
+              0.1,
+              0.1,
+              0.1
             ],
-            "speed": 0.0
+            "speed": 0.02
           },
           {
-            "tick": 9,
+            "tick": 29,
             "particle": {
               "type": "minecraft:dust",
               "color": [
@@ -918,19 +2286,19 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.56,
-              1.21,
-              -0.99
+              0.81,
+              1.47,
+              -3.14
             ],
             "spread": [
-              0.08,
-              0.08,
-              0.08
+              0.1,
+              0.1,
+              0.1
             ],
-            "speed": 0.0
+            "speed": 0.02
           },
           {
-            "tick": 9,
+            "tick": 30,
             "particle": {
               "type": "minecraft:dust",
               "color": [
@@ -943,19 +2311,19 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.53,
-              1.25,
-              -0.65
+              1.94,
+              1.2,
+              -2.56
             ],
             "spread": [
-              0.08,
-              0.08,
-              0.08
+              0.1,
+              0.1,
+              0.1
             ],
-            "speed": 0.0
+            "speed": 0.02
           },
           {
-            "tick": 13,
+            "tick": 30,
             "particle": {
               "type": "minecraft:dust",
               "color": [
@@ -968,66 +2336,192 @@
             "count": 2,
             "anchor": "mob",
             "offset": [
-              1.42,
-              1.19,
-              -1.37
+              1.51,
+              1.27,
+              -2.84
             ],
             "spread": [
-              0.08,
-              0.08,
-              0.08
+              0.1,
+              0.1,
+              0.1
             ],
-            "speed": 0.0
+            "speed": 0.02
           },
           {
-            "tick": 13,
+            "tick": 16,
             "particle": {
-              "type": "minecraft:dust",
-              "color": [
-                0.353,
-                0.839,
-                0.784
-              ],
-              "scale": 0.9
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
             },
-            "count": 2,
+            "count": 6,
             "anchor": "mob",
             "offset": [
-              1.56,
-              1.21,
-              -0.99
+              -1.15,
+              0.15,
+              1.95
             ],
             "spread": [
-              0.08,
-              0.08,
-              0.08
+              0.25,
+              0.1,
+              0.25
             ],
-            "speed": 0.0
+            "speed": 0.15
           },
           {
-            "tick": 13,
+            "tick": 17,
             "particle": {
-              "type": "minecraft:dust",
-              "color": [
-                0.353,
-                0.839,
-                0.784
-              ],
-              "scale": 0.9
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
             },
-            "count": 2,
+            "count": 6,
             "anchor": "mob",
             "offset": [
-              1.53,
-              1.25,
-              -0.65
+              -2.81,
+              0.15,
+              -0.16
             ],
             "spread": [
-              0.08,
-              0.08,
-              0.08
+              0.25,
+              0.1,
+              0.25
             ],
-            "speed": 0.0
+            "speed": 0.15
+          },
+          {
+            "tick": 17,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              -2.82,
+              0.15,
+              -0.19
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
+          },
+          {
+            "tick": 18,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              -2.74,
+              0.15,
+              0.18
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
+          },
+          {
+            "tick": 28,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              1.62,
+              0.15,
+              2.14
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
+          },
+          {
+            "tick": 29,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              1.09,
+              0.15,
+              -3.1
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
+          },
+          {
+            "tick": 29,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              1.0,
+              0.15,
+              -3.13
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
+          },
+          {
+            "tick": 30,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 6,
+            "anchor": "mob",
+            "offset": [
+              1.88,
+              0.15,
+              -2.62
+            ],
+            "spread": [
+              0.25,
+              0.1,
+              0.25
+            ],
+            "speed": 0.15
           }
         ],
         "hits": [
@@ -1067,7 +2561,7 @@
                 "particle": {
                   "type": "minecraft:crit"
                 },
-                "count": 10,
+                "count": 14,
                 "anchor": "mob",
                 "offset": [
                   0,
@@ -1079,7 +2573,7 @@
                   0.3,
                   0.9
                 ],
-                "speed": 0.2
+                "speed": 0.25
               }
             ]
           },
@@ -1118,7 +2612,7 @@
                 "particle": {
                   "type": "minecraft:crit"
                 },
-                "count": 10,
+                "count": 14,
                 "anchor": "mob",
                 "offset": [
                   0,
@@ -1130,7 +2624,7 @@
                   0.3,
                   0.9
                 ],
-                "speed": 0.2
+                "speed": 0.25
               }
             ]
           }
@@ -1150,6 +2644,96 @@
           "pitch": 0.7,
           "pitch_jitter": 0.05
         },
+        "effects": [
+          {
+            "tick": 16,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 30,
+            "anchor": "ground",
+            "shape": "ring",
+            "radius": 2.2,
+            "offset": [
+              0,
+              0.2,
+              0
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.2
+          },
+          {
+            "tick": 28,
+            "particle": {
+              "type": "minecraft:block",
+              "block_state": {
+                "Name": "minecraft:hay_block"
+              }
+            },
+            "count": 30,
+            "anchor": "ground",
+            "shape": "ring",
+            "radius": 2.2,
+            "offset": [
+              0,
+              0.2,
+              0
+            ],
+            "spread": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "speed": 0.2
+          },
+          {
+            "tick": 16,
+            "particle": {
+              "type": "minecraft:small_gust"
+            },
+            "count": 6,
+            "anchor": "ground",
+            "shape": "ring",
+            "radius": 2.0,
+            "offset": [
+              0,
+              0.8,
+              0
+            ],
+            "spread": [
+              0.1,
+              0.2,
+              0.1
+            ]
+          },
+          {
+            "tick": 28,
+            "particle": {
+              "type": "minecraft:small_gust"
+            },
+            "count": 6,
+            "anchor": "ground",
+            "shape": "ring",
+            "radius": 2.0,
+            "offset": [
+              0,
+              0.8,
+              0
+            ],
+            "spread": [
+              0.1,
+              0.2,
+              0.1
+            ]
+          }
+        ],
         "hits": [
           {
             "tick": 16,
@@ -1184,6 +2768,32 @@
                   0.2,
                   0.1
                 ]
+              },
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.353,
+                    0.839,
+                    0.784
+                  ],
+                  "scale": 0.9
+                },
+                "count": 24,
+                "anchor": "mob",
+                "shape": "ring",
+                "radius": 2.4,
+                "offset": [
+                  0,
+                  1.0,
+                  0
+                ],
+                "spread": [
+                  0.1,
+                  0.3,
+                  0.1
+                ],
+                "speed": 0.05
               }
             ]
           },
@@ -1220,6 +2830,32 @@
                   0.2,
                   0.1
                 ]
+              },
+              {
+                "particle": {
+                  "type": "minecraft:dust",
+                  "color": [
+                    0.353,
+                    0.839,
+                    0.784
+                  ],
+                  "scale": 0.9
+                },
+                "count": 24,
+                "anchor": "mob",
+                "shape": "ring",
+                "radius": 2.4,
+                "offset": [
+                  0,
+                  1.0,
+                  0
+                ],
+                "spread": [
+                  0.1,
+                  0.3,
+                  0.1
+                ],
+                "speed": 0.05
               }
             ]
           }
@@ -1356,7 +2992,7 @@
       "wake_ticks": 32,
       "rest_ticks": 160,
       "rest_anim": "recover",
-      "rest_anim_ticks": 36,
+      "rest_anim_ticks": 48,
       "leash_range": 22,
       "regen_per_second": 0.05,
       "wake_sounds": [
@@ -1500,12 +3136,12 @@
     "gaits": [
       {
         "anim": "walk",
-        "stride": 1.376,
+        "stride": 1.374,
         "cycle": 1.3
       },
       {
         "anim": "run",
-        "stride": 2.242,
+        "stride": 2.241,
         "cycle": 0.64,
         "enter": 0.106,
         "exit": 0.087

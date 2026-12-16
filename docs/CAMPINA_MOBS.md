@@ -42,6 +42,7 @@ Sem imagem de referência: a forma é proposta na ficha e aprovada na prévia.
 | ⬜ | Vespão do pomar (dupla) | `orchard_hornet` | 2 | não deixar o debuff acumular | a conferir na ficha |
 | ⬜ | Besouro-bigorna | `anvil_beetle` | 3 | contornar: a carapaça segura golpes de frente | defesa por lado |
 | 🟨 instalado, aguarda compilar e testar | Ceifador de Restolho (elite, 2 fases) | `stubble_reaper` | 6 | achar o lugar seguro de cada golpe: atrás dele na fase 1, fora do alcance na fase 2 | — |
+| 🟨 instalado, aguarda compilar e testar | Bocudo do Vau (cardume, no rio) | `ford_pike` | 2 | ler o bote (guelras vermelhas) e revidar no que passou; ou sair da água | nado (`swim`), feito nele e valendo para os próximos mobs de água |
 
 ## 3. Inofensivos
 

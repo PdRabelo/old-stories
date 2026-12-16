@@ -19,8 +19,10 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.oldstories.OldStories;
 import com.oldstories.entity.RpgMob;
+import com.oldstories.entity.control.WaterColumn;
 import com.oldstories.mob.MobDefinition;
 import com.oldstories.mob.MobDefinitions;
+import com.oldstories.mob.MobSwim;
 import com.oldstories.registry.ModEntities;
 
 import net.minecraft.core.BlockPos;
@@ -29,6 +31,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
@@ -287,9 +290,18 @@ public final class SpawnZoneManager {
         if (definition == null) {
             return;
         }
+        MobSwim swim = definition.swim().orElse(null);
+        // Cardume: quem nada nasce perto de um vivo do mesmo mob da zona (metade das tentativas), senão onde der.
+        RpgMob school = swim == null ? null : runtime.alive.entrySet().stream()
+                .filter(e -> e.getValue().equals(entry.mob()) && e.getKey().isAlive() && e.getKey().isInWater())
+                .map(Map.Entry::getKey).findFirst().orElse(null);
         for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
             int x = zone.minX() + random.nextInt(zone.maxX() - zone.minX() + 1);
             int z = zone.minZ() + random.nextInt(zone.maxZ() - zone.minZ() + 1);
+            if (school != null && attempt < SPAWN_ATTEMPTS / 2) {
+                x = Mth.clamp(school.getBlockX() + random.nextInt(7) - 3, zone.minX(), zone.maxX());
+                z = Mth.clamp(school.getBlockZ() + random.nextInt(7) - 3, zone.minZ(), zone.maxZ());
+            }
             // Checa o chunk pela coluna (x, z). Checar por uma posição com y fora do mundo
             // (ex.: zona em mundo superplano descendo abaixo de y = -64) sempre dava "não carregado".
             if (!level.hasChunk(x >> 4, z >> 4)) {
@@ -300,6 +312,19 @@ public final class SpawnZoneManager {
                 continue;
             }
             BlockPos pos = new BlockPos(x, y, z);
+            if (swim != null) {
+                // Quem nada nasce no fundo de uma coluna d'água funda o bastante ("min_depth").
+                BlockPos water = WaterColumn.findBelow(level, x, y, z, 2);
+                if (water == null) {
+                    continue;
+                }
+                double top = WaterColumn.surface(level, water);
+                double bottom = WaterColumn.floor(level, water);
+                if (top - bottom < swim.minDepth() || bottom < zone.minY()) {
+                    continue;
+                }
+                pos = new BlockPos(x, (int) Math.floor(bottom), z);
+            }
             // Cidades (e outras regiões sem mobs) nunca recebem mobs, mesmo se uma zona encostar nelas.
             if (!RegionManager.allowsMobSpawns(level, pos)) {
                 continue;

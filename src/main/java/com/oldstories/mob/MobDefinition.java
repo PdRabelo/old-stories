@@ -87,16 +87,17 @@ public record MobDefinition(
 
     /**
      * Hábitos: "movement" (velocidades por estado), "temperament" (mob neutro, ver {@link Temperament}),
-     * "sounds" (sons próprios, ver {@link MobSounds}) e "spacing" (ritmo da luta no chão, ver {@link Spacing}).
-     * Agrupados só no código, pelo limite de campos do codec.
+     * "sounds" (sons próprios, ver {@link MobSounds}), "spacing" (ritmo da luta no chão, ver {@link Spacing}) e
+     * "swim" (o mob vive dentro d'água, ver {@link MobSwim}). Agrupados só no código, pelo limite de campos do codec.
      */
     public record Habits(Movement movement, Optional<Temperament> temperament, Optional<MobSounds> sounds,
-                         Optional<Spacing> spacing) {
+                         Optional<Spacing> spacing, Optional<MobSwim> swim) {
         public static final MapCodec<Habits> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Movement.CODEC.optionalFieldOf("movement", Movement.DEFAULT).forGetter(Habits::movement),
                 Temperament.CODEC.optionalFieldOf("temperament").forGetter(Habits::temperament),
                 MobSounds.CODEC.optionalFieldOf("sounds").forGetter(Habits::sounds),
-                Spacing.CODEC.optionalFieldOf("spacing").forGetter(Habits::spacing)
+                Spacing.CODEC.optionalFieldOf("spacing").forGetter(Habits::spacing),
+                MobSwim.CODEC.optionalFieldOf("swim").forGetter(Habits::swim)
         ).apply(instance, Habits::new));
     }
 
@@ -363,6 +364,10 @@ public record MobDefinition(
 
     public Optional<Spacing> spacing() {
         return habits.spacing();
+    }
+
+    public Optional<MobSwim> swim() {
+        return habits.swim();
     }
 
     public int xp() {

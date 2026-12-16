@@ -33,8 +33,8 @@ public class FlyerCombatGoal extends Goal {
     private static final double ORBIT_CATCH_UP = 1.8;
     private static final int PATH_RECALC_TICKS = 10;
 
-    private final GeoRpgMob mob;
-    private final MobDefinition.Flight.Combat combat;
+    protected final GeoRpgMob mob;
+    protected final MobDefinition.Flight.Combat combat;
     private Phase phase = Phase.ORBIT;
     private int phaseTicks;
     private int orbitTicksWanted;
@@ -141,7 +141,7 @@ public class FlyerCombatGoal extends Goal {
         double far = radius * ORBIT_CATCH_UP;
         double speed = mob.distanceToSqr(point) > far * far ? combat.engageSpeed() : combat.orbitSpeed() * 1.4;
         flyTo(target, point, speed);
-        if (phaseTicks >= orbitTicksWanted && mob.canStartAttack()) {
+        if (phaseTicks >= orbitTicksWanted && mob.canStartAttack() && mayStrike(target)) {
             planned = mob.planAttack();
             if (planned >= 0 && !takeDiveSlot(target, planned)) {
                 planned = -1;               // sem ficha: segue circulando e tenta de novo no próximo tick
@@ -174,7 +174,8 @@ public class FlyerCombatGoal extends Goal {
     }
 
     private void engage(LivingEntity target) {
-        if (planned < 0) {
+        if (planned < 0 || !mayStrike(target)) {
+            planned = -1;
             enterOrbit(target);
             return;
         }
@@ -218,6 +219,18 @@ public class FlyerCombatGoal extends Goal {
         } else {
             enterOrbit(target);
         }
+    }
+
+    // --- Ganchos (o nado, SwimmerCombatGoal) ---
+
+    /** Pode escolher e começar um golpe contra o alvo agora (o voador sempre pode). */
+    protected boolean mayStrike(LivingEntity target) {
+        return true;
+    }
+
+    /** Circulando o alvo, sem golpe em andamento nem planejado. */
+    protected boolean isOrbiting() {
+        return phase == Phase.ORBIT && planned < 0 && !mob.isAttacking();
     }
 
     // --- Movimento ---

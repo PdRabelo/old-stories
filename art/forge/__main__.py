@@ -216,7 +216,7 @@ def weapon_reach_qa(model, geo, anims):
     até 1,41 vezes mais longe."""
     mj = model.mob_json or {}
     half = mj.get("model", {}).get("width", 0.6) / 2
-    unit = 16.0 * model.k
+    unit = 16.0 * model.k / getattr(model, "render_mul", 1.0)   # no jogo o modelo encolhe por render_mul
     rep = []
     for atk in mj.get("model", {}).get("attacks", []):
         name = atk.get("anim")

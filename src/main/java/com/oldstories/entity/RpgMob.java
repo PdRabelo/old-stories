@@ -138,7 +138,11 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         definition.mainHand().ifPresent(item -> setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item)));
         setDropChance(EquipmentSlot.MAINHAND, 0F);
 
-        goalSelector.addGoal(0, new FloatGoal(this));
+        // Quem nada ("swim") não boia: fica dentro d'água.
+        boolean swimmer = definition.swim().isPresent();
+        if (!swimmer) {
+            goalSelector.addGoal(0, new FloatGoal(this));
+        }
         goalSelector.addGoal(1, new ReturnHomeGoal(this, definition.movement().returnHome()));
         if (!definition.abilities().isEmpty()) {
             goalSelector.addGoal(2, new UseAbilityGoal(this, definition.abilities()));
@@ -168,7 +172,10 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         };
         targetSelector.addGoal(1, neutral ? hurtBy : hurtBy.setAlertOthers());
         if (!neutral) {
-            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+            // Quem nada só caça quem está na água.
+            targetSelector.addGoal(2, swimmer
+                    ? new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, LivingEntity::isInWater)
+                    : new NearestAttackableTargetGoal<>(this, Player.class, true));
         }
     }
 

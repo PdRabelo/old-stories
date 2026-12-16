@@ -24,6 +24,7 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 | Vigia do Sepulcro | `crypt_watcher` | mini-boss | 8 | Catacumbas do Reino central | instalado em 2026-11-29 (2 fases), aguardando compilar e testar |
 | Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 | Ceifador de Restolho | `stubble_reaper` | elite | 6 | Campina (lavouras longe da vila, sítios abandonados) | instalado em 2026-12-14 (2 fases), aguardando compilar e testar |
+| Bocudo do Vau | `ford_pike` | comum | 2 | Campina (rio: vau, ponte, moinho, lagoas ligadas) | instalado em 2026-12-16 (primeiro mob que nada), aguardando compilar e testar |
 
 Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
 pelo `/forge`. As versões de teste antigas foram apagadas (o Golem de Magma saiu por inteiro).
@@ -239,3 +240,33 @@ Arquivos: ficha `art/forge/fichas/stubble_reaper.md`, script `art/forge/mobs/stu
 dormente (`model.dormant`), as fases (`model.phases`, textura `stubble_reaper_bare.png`), o `ground_slam` e o
 `HaloLayer` para a fenda e o núcleo. Falta o efeito V2 `oldstories:reaper_stake` da Estaca (hoje só partículas).
 
+## Bocudo do Vau (`ford_pike`)
+
+![Bocudo do Vau](../art/forge/out/ford_pike/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| comum | 2 | Campina: o rio no vau, embaixo da ponte e do moinho, e as lagoas ligadas a ele; em cardume de 3 a 5 | Bestial | instalado em 2026-12-16 (primeiro mob que nada), aguardando compilar e testar no jogo |
+
+**Conceito.** Um lúcio miúdo, abaixo do joelho do jogador, de boca em pá: o maxilar de baixo é mais largo e comprido
+que o de cima, com agulhas tortas por fora do lábio e duas presas espetando à frente. Os olhos palha saltam no alto da
+cabeça. Os mais velhos trazem anzóis enferrujados no lábio (0, 1 ou 2, com a linha velha arrastando), cicatrizes,
+dorsal rasgada e limo no dorso. Nove texturas sorteadas: três pelagens (oliva malhado, bronze de água barrenta,
+verde barrado) × anzóis.
+
+**Em combate.** Só ataca quem está na água, a até 10 blocos. O cardume circula o alvo a ~2,5 blocos e, no máximo
+dois por vez, um para, recua, dobra o corpo em S e **abre as guelras vermelhas**, com bolhas e um redemoinho no som:
+é o *Bote* (de 1,5 a 4 blocos, investida reta mirada no tick 9, estalo da mandíbula no tick 12). Depois do bote ele
+passa direto, planando torto e lento: a janela para revidar. Colado, dá a *Beliscada* (a cabeça recua e fecha num
+tranco). De vez em quando um salta **por cima** do jogador e cai do outro lado, sem dano, para trocar de lado. Fora
+da luta também salta à toa, com respingo. **Sair da água resolve:** o cardume fica olhando da beira por uns 4 s e
+volta a passear. Jogado na margem, ele se debate e pula de volta para a água; sem água perto, sufoca em ~15 s.
+
+**Drops.** Bacalhau cru (60%, 1). XP 8, sem moedas.
+
+**Lore.** Os pescadores do vau dizem que o bocudo nunca subia o rio tanto assim. Agora vem em cardume até as pedras
+da travessia, como se alguma coisa rio acima o espantasse (o rio desce da Fenda).
+
+Arquivos: ficha `art/forge/fichas/ford_pike.md`, script `art/forge/mobs/ford_pike.py`. Usa o nado (`swim` no JSON:
+`MobSwim`, `SwimMoveControl`, `SwimStrollGoal`, `SwimmerCombatGoal`, spawn no fundo d'água em cardume) e o balanço
+no cliente (`model.dangle`) para inclinar o corpo no salto e arrastar as linhas dos anzóis.

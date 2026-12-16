@@ -251,3 +251,19 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   menos que o vanilla) e uma investida mirada entre os acertos; o empurrão forte vai no último. A linha `combo`
   do `qa.txt` simula isso.
 
+- **Mob que nada: `swim` no nível de cima do JSON** (`MobSwim`, em `Habits`; o `Model` está no limite de 16 campos).
+  Ele reaproveita o voo novo: o mob ganha um `Flight` equivalente (`asFlight`), então a investida mirada, o freio
+  depois do golpe e a luta em órbita com fichas (`max_divers`) são os do voo. O controle de nado prende todo destino
+  na coluna d'água (Y entre o fundo e a lâmina menos `surface_gap`; ponto em terra vira o último ponto com água na
+  reta). Sem `FloatGoal`, alvo só na água, salto e debater no seco vêm do JSON (`leap`, `stranded`).
+- **A inclinação do corpo no salto não precisa de animação nem de renderer:** um osso vazio entre `root` e `body`
+  (`swim_pitch`) com `model.dangle` `dir [0,0,1]` e ganho positivo: o focinho sobe quando o mob sobe e desce quando
+  ele cai. O mesmo serve para o voador que mergulha.
+- **Deitado de lado (flop), a dobra lateral vira vertical:** a onda da cauda em seno entra no chão metade do tempo.
+  Use só o lado que sobe (`0,5·(1−cos)`) e apoie pela parte mais larga (a pá da cabeça), não pelo flanco.
+- **`render_mul` encolhe o modelo no jogo; as medidas em blocos do QA precisam dividir por ele.** A linha `alcance`
+  media o peixe 1,7× maior. Corrigido em `weapon_reach_qa`. Mob abaixo de ~0,6 bloco fica com o aviso "caixa maior
+  que o golpe" mesmo com `reach` 0: a caixa vanilla já passa 0,83 bloco da hitbox. Aceite e conte com a investida
+  para encostar.
+- **Marcha de quem anda por velocidade direta** (nado, voo com `cruise_speed`): a estimativa de taxa usa
+  `cruise_speed × movement`, não o atributo `speed` do chão (`gait_states`).

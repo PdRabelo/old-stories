@@ -7,14 +7,19 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.oldstories.entity.control.FlyerMoveControl;
+import com.oldstories.entity.control.SwimMoveControl;
+import com.oldstories.entity.control.WaterColumn;
 import com.oldstories.entity.goal.FlyerCombatGoal;
 import com.oldstories.entity.goal.FlyingStrollGoal;
 import com.oldstories.entity.goal.GazerCombatGoal;
+import com.oldstories.entity.goal.SwimStrollGoal;
+import com.oldstories.entity.goal.SwimmerCombatGoal;
 import com.oldstories.entity.goal.TimedMeleeAttackGoal;
 import com.oldstories.fx.FxNet;
 import com.oldstories.mob.MobAttack;
 import com.oldstories.mob.MobDangle;
 import com.oldstories.mob.MobDefinition;
+import com.oldstories.mob.MobSwim;
 import com.oldstories.entity.goal.NeutralWarnGoal;
 import com.oldstories.mob.Temperament;
 import com.oldstories.mob.MobPhases;
@@ -40,16 +45,19 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -113,6 +121,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_PHASE =
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.INT);
     /** Física de balanço do cliente (model.dangle), codificada por {@link MobDangle#encode}. */
+    /** Animação de peixe fora d'água ("swim.stranded.anim") enquanto ele está jogado no seco; "" = não está. */
+    private static final EntityDataAccessor<String> DATA_STRANDED =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_DANGLE =
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
     private static final int PHASE_NONE = 0;
@@ -173,6 +184,21 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Voo do mob (model.flight do JSON); null = mob de chão. Só no servidor (o cliente só vê o efeito). */
     private MobDefinition.Flight flight;
+
+    /**
+     * Nado ("swim" do JSON); null = não nada. Quem nada também tem {@link #flight} (o voo equivalente,
+     * {@link MobSwim#asFlight}): a investida mirada, o freio depois do golpe e a luta em órbita são os do voo.
+     */
+    private MobSwim swim;
+    /** No ar, num salto para fora d'água (a física manda; o controle de nado não mexe). */
+    private boolean leaping;
+    private int leapTicks;
+    /** Ticks seguidos fora d'água (sem contar o salto). */
+    private int dryTicks;
+    private int hopCooldown;
+    /** Ticks seguidos com o alvo fora d'água. */
+    private int targetDryTicks;
+    private boolean wasInWater = true;
 
     /** Uma habilidade (o mergulho do ground_slam) comanda o movimento: o pairo automático não mexe na altura. */
     private boolean flightControlled;
@@ -292,12 +318,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         builder.define(DATA_BEAMS, new CompoundTag());
         builder.define(DATA_PHASE, PHASE_NONE);
         builder.define(DATA_DANGLE, "");
+        builder.define(DATA_STRANDED, "");
     }
 
     @Override
     public void applyDefinition(ResourceLocation mobId, MobDefinition definition) {
         // Antes do super: os objetivos de IA criados lá já dependem de o mob voar ou não.
         definition.model().flatMap(MobDefinition.Model::flight).ifPresent(this::enableFlight);
+        definition.swim().ifPresent(this::enableSwim);
         super.applyDefinition(mobId, definition);
         definition.model().ifPresent(model -> {
             attacks = model.attacks();
@@ -900,11 +928,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     public boolean isFlyer() {
-        return flight != null;
+        return flight != null && swim == null;
     }
 
     @Override
     protected Goal createStrollGoal() {
+        if (swim != null) {
+            return new SwimStrollGoal(this, swim, getDefinition().movement().stroll(), 60);
+        }
         if (flight != null) {
             return new FlyingStrollGoal(this, getDefinition().movement().stroll(), flight, 120);
         }
@@ -946,6 +977,247 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 o -> o != this && o.isAlive() && family.equals(o.getFamily()) && !o.isFamilyLeader())) {
             other.extinguish(creditId);
         }
+    }
+
+    // --- Nado ---
+
+    /** Liga o nado: controle e navegação de água, o voo equivalente para a luta (ver {@link MobSwim}). */
+    private void enableSwim(MobSwim config) {
+        swim = config;
+        flight = config.asFlight();
+        moveControl = new SwimMoveControl(this, config);
+        navigation = new WaterBoundPathNavigation(this, level());
+        setPathfindingMalus(PathType.WATER, 0F);
+    }
+
+    public boolean isSwimmer() {
+        return swim != null;
+    }
+
+    public MobSwim getSwim() {
+        return swim;
+    }
+
+    public boolean isLeaping() {
+        return leaping;
+    }
+
+    /** Animação de peixe no seco, ou "" (cliente e servidor). */
+    public String getStrandedAnim() {
+        return entityData.get(DATA_STRANDED);
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return swim != null || super.canBreatheUnderwater();
+    }
+
+    /** A correnteza não arrasta quem nada (ele nada contra ela). */
+    @Override
+    public boolean isPushedByFluid() {
+        return swim == null && super.isPushedByFluid();
+    }
+
+    /**
+     * Na água, quem nada se move só pela velocidade que o controle de nado deixou, com o atrito da água: sem a
+     * entrada de movimento do vanilla e sem o pulo para fora d'água ao encostar na margem.
+     */
+    @Override
+    public void travel(Vec3 input) {
+        if (swim != null && isInWater() && isControlledByLocalInstance()) {
+            move(MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(SwimMoveControl.WATER_DRAG));
+            calculateEntityAnimation(true);
+            return;
+        }
+        super.travel(input);
+    }
+
+    /** A reta do mob até o ponto (pelo meio do corpo) passa só por água. */
+    public boolean canSwimStraightTo(Vec3 point) {
+        double lift = getBbHeight() * 0.5;
+        Vec3 from = position().add(0, lift, 0);
+        Vec3 line = point.add(0, lift, 0).subtract(from);
+        int steps = Math.max(1, Mth.ceil(line.length() / 0.5));
+        for (int i = 1; i <= steps; i++) {
+            if (!WaterColumn.isWater(level(), BlockPos.containing(from.add(line.scale(i / (double) steps))))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Um tick do nado no servidor: espirro ao furar a lâmina, o fim do salto, o salto à toa (sem alvo), a
+     * desistência do alvo que saiu da água e, no seco, o debater (pulos até a água) e o fôlego.
+     */
+    private void swimStep() {
+        boolean wet = isInWater();
+        if (wet != wasInWater) {
+            wasInWater = wet;
+            splash();
+        }
+        if (leaping) {
+            leapTicks++;
+            boolean landed = (wet && leapTicks > 3 && getDeltaMovement().y <= 0) || (onGround() && !wet);
+            if (landed || leapTicks > LEAP_MAX_TICKS) {
+                leaping = false;
+            } else {
+                faceMotion();
+                return;
+            }
+        }
+        if (wet) {
+            dryTicks = 0;
+            hopCooldown = 0;
+            entityData.set(DATA_STRANDED, "");
+            LivingEntity target = getTarget();
+            if (target != null && !target.isInWater() && !isAttacking()) {
+                if (++targetDryTicks > swim.giveUpTicks()) {
+                    targetDryTicks = 0;
+                    setTarget(null);
+                    clearThreat();
+                    getNavigation().stop();
+                }
+            } else {
+                targetDryTicks = 0;
+            }
+            MobSwim.Leap leap = swim.leap().orElse(null);
+            if (target == null && leap != null && !isAttacking() && actionTicksLeft <= 0
+                    && getRandom().nextFloat() < leap.perMinute() / 1200F) {
+                float yaw = getYRot() * Mth.DEG_TO_RAD + (getRandom().nextFloat() - 0.5F) * 1.2F;
+                tryLeap(new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), leap.distance(), leap.height());
+            }
+            return;
+        }
+        MobSwim.Stranded stranded = swim.stranded();
+        entityData.set(DATA_STRANDED, stranded.anim());
+        dryTicks++;
+        if (stranded.airTicks() > 0 && dryTicks > stranded.airTicks() && dryTicks % 20 == 0) {
+            hurt(damageSources().dryOut(), 1F);
+        }
+        if (onGround() && --hopCooldown <= 0) {
+            hopCooldown = stranded.hopTicks();
+            Vec3 toward = nearestWater(stranded.search());
+            if (toward == null) {
+                float yaw = getRandom().nextFloat() * Mth.TWO_PI;
+                toward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
+            }
+            setDeltaMovement(toward.x * stranded.hopSpeed(), stranded.hopUp(), toward.z * stranded.hopSpeed());
+            hasImpulse = true;
+            faceMotion();
+        }
+    }
+
+    /** Teto do salto (ticks): se não voltou para a água até lá, conta como no seco. */
+    private static final int LEAP_MAX_TICKS = 60;
+
+    /** Direção horizontal (unitária) até a água mais perto a até {@code radius} blocos, ou null. */
+    private Vec3 nearestWater(int radius) {
+        BlockPos base = blockPosition();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        Vec3 best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                for (int dy = -2; dy <= 1; dy++) {
+                    cursor.set(base.getX() + dx, base.getY() + dy, base.getZ() + dz);
+                    if (!WaterColumn.isWater(level(), cursor)) {
+                        continue;
+                    }
+                    double distance = dx * dx + dz * dz + dy * dy * 0.25;
+                    if (distance < bestDistance && distance > 0) {
+                        bestDistance = distance;
+                        best = new Vec3(cursor.getX() + 0.5 - getX(), 0, cursor.getZ() + 0.5 - getZ());
+                    }
+                }
+            }
+        }
+        return best == null || best.lengthSqr() < 1.0E-4 ? best : best.normalize();
+    }
+
+    /** Vira o corpo para onde está indo (no salto e nos pulos do seco). */
+    private void faceMotion() {
+        Vec3 motion = getDeltaMovement();
+        if (motion.horizontalDistanceSqr() > 1.0E-4) {
+            float yaw = (float) (Mth.atan2(motion.z, motion.x) * Mth.RAD_TO_DEG) - 90F;
+            setYRot(yaw);
+            yBodyRot = yaw;
+            yHeadRot = yaw;
+        }
+    }
+
+    /** O salto por cima do alvo, na luta: cai do outro lado dele, um pouco mais alto que o salto à toa. */
+    public boolean tryLeapOver(LivingEntity target) {
+        MobSwim.Leap leap = swim == null ? null : swim.leap().orElse(null);
+        if (leap == null) {
+            return false;
+        }
+        Vec3 flat = new Vec3(target.getX() - getX(), 0, target.getZ() - getZ());
+        double reach = flat.length();
+        if (reach < 0.5) {
+            return false;
+        }
+        double distance = Mth.clamp(reach * 2, 2.0, leap.distance() * 2.0);
+        return tryLeap(flat.scale(1 / reach), distance, leap.height() + 0.6);
+    }
+
+    /**
+     * Salta para fora d'água na direção dada (horizontal, unitária), subindo {@code height} acima da lâmina e
+     * caindo a {@code distance} blocos. Só salta perto da superfície ("max_depth"), com o ar livre no caminho e
+     * água no ponto de queda. O impulso é calculado para sair da água com a velocidade certa (a água freia 1/5
+     * por tick; no ar, gravidade de 0,08 e atrito de 0,91 na horizontal).
+     */
+    private boolean tryLeap(Vec3 direction, double distance, double height) {
+        MobSwim.Leap leap = swim.leap().orElse(null);
+        if (leap == null || leaping || isAttacking() || !isInWater()) {
+            return false;
+        }
+        double top = WaterColumn.surface(level(), BlockPos.containing(getX(), getY() + getBbHeight() * 0.5, getZ()));
+        if (Double.isNaN(top) || top - (getY() + getBbHeight()) > leap.maxDepth()) {
+            return false;
+        }
+        Vec3 landing = position().add(direction.scale(distance));
+        BlockPos water = WaterColumn.findBelow(level(), Mth.floor(landing.x), Mth.floor(top) + 1, Mth.floor(landing.z), 2);
+        if (water == null || Math.abs(WaterColumn.surface(level(), water) - top) > 0.6) {
+            return false;
+        }
+        // O arco (parábola de "height" sobre a lâmina) precisa de ar livre.
+        for (int i = 1; i <= 6; i++) {
+            double t = i / 7.0;
+            double arc = 4 * height * t * (1 - t);
+            Vec3 at = position().add(direction.scale(distance * t));
+            AABB box = getBoundingBox().move(at.x - getX(), top + arc - getY(), at.z - getZ());
+            if (!level().noCollision(this, box)) {
+                return false;
+            }
+        }
+        double exitUp = Math.sqrt(2 * 0.08 * height) + 0.04;
+        double depth = Math.max(0, top - getY());
+        double up = exitUp + (1 - SwimMoveControl.WATER_DRAG) * depth;
+        int airTicks = Math.max(4, (int) Math.round(2 * exitUp / 0.08));
+        double inWaterTicks = Math.log(exitUp / up) / Math.log(SwimMoveControl.WATER_DRAG);
+        double airSpeed = distance * 0.8 * (1 - 0.91) / (1 - Math.pow(0.91, airTicks));
+        double forward = airSpeed / Math.pow(SwimMoveControl.WATER_DRAG, Math.max(0, inWaterTicks));
+        forward = Math.min(forward, airSpeed * 2.5);
+        getNavigation().stop();
+        leaping = true;
+        leapTicks = 0;
+        setDeltaMovement(direction.x * forward, up, direction.z * forward);
+        hasImpulse = true;
+        faceMotion();
+        playAction(leap.anim(), leap.animTicks());
+        return true;
+    }
+
+    /** Espirro ao furar a lâmina (saindo ou voltando): o som e as partículas do salto. */
+    private void splash() {
+        MobSwim.Leap leap = swim.leap().orElse(null);
+        if (leap == null || !(level() instanceof ServerLevel server)) {
+            return;
+        }
+        leap.splashSound().ifPresent(sound -> sound.play(level(), this));
+        Burst.emitAt(leap.splashParticles(), 0, server, this, null);
     }
 
     /** Altura (Y) do topo do primeiro bloco sólido abaixo do mob, ou NaN se não há chão perto (vazio). */
@@ -1045,12 +1317,19 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         Vec3 from = position().add(0, getBbHeight() * 0.5, 0);
         int ticks = Math.max(1, attack.firstHitTick() - lunge.tick());
         Vec3 to = predictPosition(attackTarget, ticks).add(0, attackTarget.getBbHeight() * 0.55, 0);
+        double drag = 0.91;
+        if (swim != null && moveControl instanceof SwimMoveControl water) {
+            // O bote de quem nada fica na água (no máximo encosta na lâmina) e freia com o atrito dela.
+            double half = getBbHeight() * 0.5;
+            to = new Vec3(to.x, Math.min(to.y, water.clampY(to.x, to.y - half, to.z) + half + swim.surfaceGap()), to.z);
+            drag = SwimMoveControl.WATER_DRAG;
+        }
         Vec3 line = to.subtract(from);
         double distance = line.length();
         if (distance < 1.0E-4) {
             return Vec3.ZERO;
         }
-        double factor = (1 - Math.pow(0.91, ticks)) / 0.09;
+        double factor = (1 - Math.pow(drag, ticks)) / (1 - drag);
         double impulse = Math.min(lunge.forward(), Math.max(0, distance - 0.6) / factor);
         return line.scale(impulse / distance);
     }
@@ -1063,6 +1342,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     @Override
     protected Goal createMeleeGoal() {
         MobDefinition definition = getDefinition();
+        if (definition != null && definition.swim().isPresent()) {
+            return new SwimmerCombatGoal(this, definition.swim().get());
+        }
         if (definition != null && definition.model().isPresent()) {
             MobDefinition.Flight air = definition.model().flatMap(MobDefinition.Model::flight).orElse(null);
             if (air != null && air.cruiseSpeed() > 0) {
@@ -1558,9 +1840,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (level() instanceof ServerLevel server) {
             tickPhases(server);
         }
-        if (flight != null && isAlive() && !isAttacking() && !isTransitioning() && !flightControlled
+        if (flight != null && swim == null && isAlive() && !isAttacking() && !isTransitioning() && !flightControlled
                 && !returningToPerch && !entityData.get(DATA_DORMANT)) {
             hoverStep();
+        }
+        if (swim != null && isAlive()) {
+            swimStep();
         }
         if (actionTicksLeft > 0 && --actionTicksLeft == 0) {
             clearAction();
@@ -1767,6 +2052,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                     if (entityData.get(DATA_DORMANT)) {
                         walkingAnim = false;
                         return state.setAndContinue(perch);
+                    }
+                    String stranded = entityData.get(DATA_STRANDED);
+                    if (!stranded.isEmpty()) {
+                        walkingAnim = false;
+                        return state.setAndContinue(gaitAnims.computeIfAbsent(stranded,
+                                key -> RawAnimation.begin().thenLoop(prefix + "." + key)));
                     }
                     // Não usa state.isMoving(): ele compara a velocidade do pacote com um limite fixo e,
                     // num mob controlado pelo servidor, fica ligando e desligando, reiniciando a caminhada.

@@ -605,9 +605,12 @@ class Model:
         attr = float(mj.get("speed", 0.25))
         scale = float(mj.get("scale", 1.0))
         mv = {**MOVEMENT_DEFAULTS, **mj.get("movement", {})}
+        # nado e voo novo andam por velocidade direta: cruise_speed (blocos/s) x o modificador do estado
+        cruise = float(mj.get("swim", {}).get("cruise_speed", 3.0) if "swim" in mj
+                       else mj.get("model", {}).get("flight", {}).get("cruise_speed", 0.0))
         out = []
         for state, label in (("stroll", "passeio"), ("chase", "perseguição")):
-            v = ground_speed(attr, mv[state])
+            v = cruise * mv[state] if cruise > 0 else ground_speed(attr, mv[state])
             active = 0
             for i in range(1, len(rows)):
                 if v / 20.0 >= rows[i]["enter"]:

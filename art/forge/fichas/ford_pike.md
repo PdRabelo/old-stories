@@ -1,7 +1,8 @@
 # Ficha: Bocudo do Vau (`ford_pike`)
 
-> Status: rascunho (2026-12-16). Variação escolhida: "o rondador" (1 de 3; as outras eram a Mordiscadeira e o
-> Bagre-de-ferrão).
+> Status: aprovada em 2026-12-16 | forma aprovada em 2026-12-16 (refeita: "boca de pá" + "veterano", ver Forma) |
+> instalado em 2026-12-16 com o Java do nado, aguardando compilar e testar no jogo.
+> Variação escolhida: "o rondador" (1 de 3; as outras eram a Mordiscadeira e o Bagre-de-ferrão).
 
 ## Conceito
 - **Uma frase:** um lúcio miúdo de boca em pá que anda em cardume no rio e não deixa ninguém atravessar em paz: o
@@ -38,6 +39,22 @@
 - **Elementos marcantes:** guelras que abrem e mostram o vermelho (o aviso do bote), a boca de pá e as nadadeiras de
   trás em leque.
 - **Orçamento:** 60 a 90 cubos, cerca de 18 ossos, k=2. Comum de 0,8 bloco: o detalhe vai todo na cabeça.
+
+### Forma aprovada (2026-12-16)
+A primeira versão (lúcio realista) foi recusada: "parece um bacalhau do vanilla, sem sal". A aprovada mistura duas
+direções:
+- **Boca de pá (A):** a cabeça alarga para a frente até passar o corpo (de cima, uma pá com rabo). O maxilar de baixo
+  é mais largo e mais comprido que o de cima, e as agulhas tortas dele ficam **sempre para fora**, por fora do lábio,
+  com duas presas espetando à frente do nariz. Os olhos saltam no alto do crânio, como os de jacaré, com uma tampa de
+  meio pixel.
+- **Veterano (B):** dois anzóis enferrujados em J no lábio de baixo. O principal fica no canto direito, com a linha
+  velha (6 gomos) solta para trás; o velho fica mais atrás, do lado esquerdo, com um toco de linha arrebentada.
+  Há também cicatrizes claras no flanco, dorsal rasgada em V, dentada na cauda e limo no alto do dorso.
+- **9 texturas sorteadas:** 3 pelagens × 0, 1 ou 2 anzóis. O anzol ausente fica com alpha 0. As marcas acompanham a
+  experiência: sem anzol, no máximo uma cicatriz; com 1, as cicatrizes e a dorsal rasgada; com 2, também a dentada na
+  cauda.
+- **Medidas:** autorado com 26 px e reduzido no jogo por `render_mul` 0,58 (~15 px, abaixo do joelho do jogador).
+  87 cubos e 27 ossos.
 
 ## Cor
 - **Rampas:** cor livre.
@@ -101,9 +118,9 @@ O motor hoje não tem nado: todo mob boia (`FloatGoal` em `RpgMob`), a navegaç�
 O nado é feito uma vez e vale para todo mob de água que vier depois (peixes do rio, pato, garça mergulhando, criatura da
 Noite do Rio). Partes:
 
-1. **`model.swim` no JSON** (`MobDefinition.Swim`): `cruise_speed` e `accel` (blocos/s, blocos/s²), `turn_rate`,
+1. **`swim` no JSON, no nível de cima** (`MobSwim`, dentro de `Habits`: o `Model` já está no limite de 16 campos): `cruise_speed` e `accel` (blocos/s, blocos/s²), `turn_rate`,
    `min_depth`, `leap` (chance, altura, distância, animação, som e partículas de respingo), `school_radius`,
-   `out_of_water` (animação `flop`, pulo para a água, tempo até sufocar) e `combat`. O `combat` reaproveita o registro do
+   `stranded` (animação `flop`, pulo para a água, tempo até sufocar) e `combat`. O `combat` reaproveita o registro do
    voo (`orbit_radius`, `orbit_speed`, `engage_speed`, `lead_ticks`, `recover_*`, `max_divers`), com a altura da órbita
    presa dentro d'água.
 2. **`SwimMoveControl`**: movimento por velocidade, como o `FlyerMoveControl`, sem gravidade na água e sem passar da
@@ -131,7 +148,16 @@ boiando de barriga para cima.
 
 ## Spawn
 Sugestão: zonas nos trechos do rio perto do vau, da ponte e do moinho, e nas lagoas ligadas a ele. `max_mobs` 5 (um
-cardume) por zona e recarga de 90 s. Gravar no save só com a autorização do usuário, e depois do Java de spawn na água.
+cardume) por zona e recarga de 90 s. Gravar no save só com a autorização do usuário. A zona agora põe quem nada no
+fundo de uma coluna d'água com `min_depth` e junta o cardume (metade das tentativas a ±3 blocos de um vivo do mesmo
+mob). Entrada sugerida (`<mundo>/oldstories/spawn_zones/vau_bocudo.json`, cantos a ajustar no rio):
+
+```json
+{"name": "Bocudos do vau", "from": [x1, y1, z1], "to": [x2, y2, z2],
+ "mobs": [{"mob": "oldstories:ford_pike", "weight": 1}],
+ "max_mobs": 5, "respawn_seconds": 90, "leash_range": 12}
+```
+A caixa precisa pegar o leito do rio (o `y` de baixo abaixo do fundo d'água).
 
 ## Bestiário
 O bocudo do vau é um lúcio miúdo de boca em pá que anda em cardume. Sozinho não assusta ninguém, mas eles circulam quem

@@ -1185,9 +1185,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         return entityData.get(DATA_STRANDED);
     }
 
+    /** Quem nada não se afoga ({@code canBreatheUnderwater} é final; o NeoForge pergunta por aqui). */
     @Override
-    public boolean canBreatheUnderwater() {
-        return swim != null || super.canBreatheUnderwater();
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+        return swim == null && super.canDrownInFluidType(type);
     }
 
     /** A correnteza não arrasta quem nada (ele nada contra ela). */

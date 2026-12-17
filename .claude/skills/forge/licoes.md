@@ -328,3 +328,14 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   para encostar.
 - **Marcha de quem anda por velocidade direta** (nado, voo com `cruise_speed`): a estimativa de taxa usa
   `cruise_speed × movement`, não o atributo `speed` do chão (`gait_states`).
+
+## Ermitão-roda: concha em espiral e bicho que se fecha (wheel_hermit, 2026-12-17)
+- **Espiral = fórmula, não caixas na mão.** Raio de fora, raio de dentro e largura em função do ângulo enrolado; cada gomo é
+  uma caixa girada no eixo, e a pintura refaz a mesma conta por texel (`spiral`). Uma faixa larga só, da boca ao umbigo, é o
+  que faz o olho ler a espiral; faixas e costelas contrastadas juntas viram xadrez.
+- **Peças iguais em leque incham sozinhas.** Gomos vizinhos no mesmo plano lateral levam `inflate` do separador de z-fighting
+  (chegou a 1,3 px: contorno serrilhado). Se a forma saiu torta sem motivo, olhe o `inflate` no geo.json. Desloque cada gomo
+  1/12 px em ciclo de 3 (um terço do degrau de 0,25 da meia largura) e apoie enfeite na largura REAL, já arredondada.
+- **Parede que olha para o eixo acende filete claro** no meio da espiral: pinte-a no tom do sulco.
+- **Teste as poses extremas junto com a forma** (enterrado, fechado, rolando): o corpo furava a concha e faltava um osso acima
+  da concha e do corpo (`wheel`) para os dois rolarem juntos.

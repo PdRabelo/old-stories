@@ -1,6 +1,6 @@
 # Ficha: Ermitão-roda (`wheel_hermit`)
 
-> Status: rascunho (2026-12-16), com a defesa da concha; aguardando aprovação.
+> Status: ficha aprovada pelo usuário (2026-12-17), com a defesa da concha; forma pronta, aguardando aprovação.
 > Variação escolhida: "concha-roda" (1 de 3; as outras eram o Búzio alto e a Concha de destroços).
 
 ## Conceito

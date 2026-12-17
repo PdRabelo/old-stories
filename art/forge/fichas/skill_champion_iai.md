@@ -1,0 +1,78 @@
+# Ficha: Iai do Vão (`champion_iai`)
+
+> Status: rascunho em 2026-12-17, aguarda aprovação (PARADA 1) | R5 parte 2, efeito 8 de docs/CAMPEAO_REFORMA.md
+
+## Conceito
+- **Uma frase:** o mundo prende a respiração por seis notas, e um único traço branco corta tudo, menos o círculo onde
+  ele está.
+- **Quem:** o Campeão Caído, fase 3 (abre a fase, depois a cada 25 s). Golpe de mob: sem `skill()`; o JSON do mob
+  aponta os ids (`boss.moves.iai.fx`, `hits[].hit_fx`).
+- **Papel em combate:** exame da luta. Duas saídas honestas: entrar no círculo de 2 blocos ou rolar na sexta nota. O
+  efeito tem que dizer **onde** é seguro e **quando** vem, para quem ouve e para quem joga sem som.
+- **Momento-assinatura:** a sexta marca acende, o escuro some e a linha branca atravessa a arena inteira na altura do
+  peito, de parede a parede; um instante de silêncio (0,3 s); só então o baque e a cinza.
+
+### Propostas
+- **A, "silêncio":** escurecer, círculo liso e o traço. Sóbrio, mas o tempo do corte só existe no ouvido.
+- **B, "seis notas" (recomendada):** o mesmo, e o círculo no chão tem **seis marcas**; cada nota da caixinha acende
+  uma. A sexta é o corte. Onde e quando ficam no mesmo desenho, e quem olha para ele já olha para o lugar seguro.
+- **C, "o Vão fecha":** uma parede de escuridão encolhe de 24 até 2 blocos a cada nota e empurra o jogador para ele.
+  Dramático, mas cega a arena, esconde a saída de rolar e faz parecer que a parede é que machuca.
+
+## Jogo
+Dano 2,2, alcance 24, raio seguro 2, corte no tick 62, 100 ticks no total e recarga 500 não mudam. Só o silêncio da
+trilha estica do tick 62 para o 68 (`silence_to_tick`), para o instante entre o corte e o baque ficar vazio.
+
+**Regra a confirmar:** hoje o corte exige linha de visão, então **ficar atrás de um pilar também salva**. A ficha do
+campeão só previa as duas saídas (círculo e rolar).
+- **Manter (recomendado):** o pilar é leitura natural de um corte, e a arena já usa pilares no ricochete e no salto.
+- Tirar: o corte atravessa o pilar, como a ficha original dizia. É uma condição no Java (`GeoRpgMob`, o teste de
+  visão do impacto quando o golpe tem `iai`).
+
+## Linha do tempo
+Ticks do golpe instalado (`IAI` em `fallen_champion.py`). O módulo importa esses tempos; não repete números.
+
+| Tick | Animação | Visual | Som |
+|---|---|---|---|
+| 8-10 | embainha | `champion_iai_circle` nasce: anel fino de luz fria abrindo até **2 blocos** exatos, seis marcas apagadas na borda; a tela começa a escurecer pelas beiradas | clique da bainha (tick 10); a trilha para |
+| 14, 24, 34, 44, 53 | imóvel, mão no punho | a cada nota **uma marca acende** e o anel dá um pulso curto; as beiradas escurecem mais um degrau | notas 1 a 5 (já existem) e o coração entre elas |
+| 54-61 | imóvel | o círculo fica firme, cinco marcas acesas e a sexta vazia; poeira e cinza param de cair perto dele | nada |
+| **62** | o saque | `champion_iai_cut`: a sexta marca acende, o escuro some de uma vez e **um plano branco fino na altura do peito** cobre a arena de 2 a 24 blocos por 3 ticks (visto de dentro dele, é uma linha de parede a parede); na tela, um traço diagonal. O rastro da lâmina da fase 3 sai junto | a sexta nota e o corte seco, juntos |
+| 62, em quem levou | | `champion_iai_hit`: uma linha branca no corpo, que 6 ticks depois se abre em faíscas e Mácula | o estalo do acerto, junto com o visual |
+| 68 | de costas | o peso chega atrasado: tremor curto | baque grave |
+| 68-100 | de costas, imóvel: a janela | cinza caindo devagar na arena toda; o círculo já apagou (a janela é livre) | volta da trilha |
+
+## Visual
+- **`essential`:** o anel, as seis marcas, o plano do corte, a linha no corpo de quem levou.
+- **Enfeite:** escurecimento, traço na tela, cinza, faíscas, rastro.
+- **O escuro não pode comer a leitura:** ele vai só nas beiradas (vinheta), com um véu central leve (no máximo ~15%).
+  O círculo e as marcas são somados (brilham) e o campeão fica no meio do quadro de quem olha para ele.
+- **Cor:** o único momento da luta **sem violeta**. Anel e marcas em azul-acinzentado pálido, corte branco puro: é a
+  técnica do homem, não da Mácula. O violeta volta no acerto e na cinza.
+- **O raio do desenho é o raio do jogo:** 2 blocos, lido do `safe_radius`. O jogo mede pelo centro do corpo; a borda
+  de dentro do anel marca esse limite.
+- **Texturas novas:** anel com seis encaixes, seis marcas acesas, traço diagonal da tela (3 quadros: nasce, inteiro,
+  some), floco de cinza se o atual não servir.
+- **Orçamento:** pico na cinza, ~300 partículas.
+- **Avisos aceitos de propósito:** um clarão fraco (alfa ~0,25) no tick 62, marcado `flash` ("reduzir clarões"
+  corta). O traço e o plano são finos e continuam.
+
+## Som (sai o vanilla: `equip_chain` e `attack.sweep`)
+| Som | Receita | Quando |
+|---|---|---|
+| clique da bainha | receita `blade`, tipo novo `sheath`: aço correndo curto e o encaixe | tick 10 |
+| o corte | receita `blade`, tipo novo `iai`: seco, muito curto, quase sem cauda | tick 62 |
+| baque atrasado | `impact_heavy`, grave | tick 68 |
+| acerto | o acerto do efeito 1, um pouco mais grave | em quem levou, com o visual |
+
+## Lacunas do motor
+Nenhuma para a proposta B: o decalque já aceita passes com curva própria (as marcas), a malha `ring` faz o plano, e a
+camada `screen` estica textura na tela (o traço). Só a regra do pilar, se mudar, pede Java.
+
+## Teste no jogo
+1. Fase 3: o primeiro golpe é o Iai. De longe (20 blocos), as marcas se contam sem esforço?
+2. Dentro do círculo, com os pés na borda de dentro: sem dano. Um passo fora: dano.
+3. Com o som desligado, rolar na sexta marca.
+4. Atrás de um pilar (conforme a regra escolhida).
+5. Matá-lo ou trocar de fase no meio: o círculo e o escuro somem na hora.
+6. `/osfx claroes reduzir`, `/osfx tremor 0`, `/osfx qualidade baixa`: onde e quando continuam claros. Com shaders.

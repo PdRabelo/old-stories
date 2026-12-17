@@ -710,3 +710,9 @@ alvo) e `guard.parry_fx` (um cue como os da linha do tempo). A forja dos dois mo
    da garra e o acerto de fumaça violeta.
 6. De perto, encostado: o leque não pode tapar a tela; `/osfx qualidade baixa`: leque e faísca continuam; com
    shaders, se tiver.
+
+### R5, situação em 2026-12-17
+- **Efeitos 2 a 7 (perigos):** prévia corrigida (05076cc), **nada instalado**; aguarda a aprovação da prévia
+  (`art/forge/out/fx/champion_previas.html`).
+- **Efeito 8 (Iai):** ficha em rascunho, `art/forge/fichas/skill_champion_iai.md` (proposta B recomendada); aguarda
+  aprovação e a regra do pilar (hoje, atrás de um pilar o Iai não pega).

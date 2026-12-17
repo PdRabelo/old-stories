@@ -715,8 +715,8 @@ alvo) e `guard.parry_fx` (um cue como os da linha do tempo). A forja dos dois mo
 - **Efeitos 2 a 7 (perigos):** prévia corrigida (05076cc), **nada instalado**; aguarda a aprovação da prévia
   (`art/forge/out/fx/champion_previas.html`).
 - **Efeito 8 (Iai):** ficha aprovada (B, "seis notas"; atrás de um pilar continua salvando) e efeito em prévia
-  (`champion_iai`: círculo, corte, rastro do saque, acerto, três sons), **nada instalado**; aguarda a aprovação da
-  prévia. Sem Java novo. Aprovado: `python -m forge.fx.v2 install champion_iai` e `python -m forge build
+  (`champion_iai`: círculo, corte, rastro do saque, acerto, cinco sons), **nada instalado**; aguarda a aprovação da
+  segunda prévia (forma em volta, som do golpe e paleta refeitos pelo parecer do usuário). Sem Java novo. Aprovado: `python -m forge.fx.v2 install champion_iai` e `python -m forge build
   fallen_champion --install --no-previews` (este também leva os efeitos 2 a 7: instale `champion_hazards` antes).
 - **Prévias:** `forge.fx.v2.pov` (nova, primeira pessoa no salão) e `onmob` corrigida (a animação saía 2 ticks
   adiantada em relação aos efeitos; os rastros do efeito 1 continuam bons no tempo certo).

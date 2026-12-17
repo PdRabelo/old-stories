@@ -132,3 +132,11 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
 - `column`, `ring` e `disc` repartem o ângulo por igual entre as que nascem no mesmo tick: taxa baixa sai em raios.
   Para cinza espalhada, poucas levas grandes com `yaw` diferente.
 - Tick do JSON = segundo da animação × 20 + 2 (transição do controlador): prévia em cima do mob precisa descontar.
+- **Parecer do usuário (Iai):** golpe de área tem de mostrar a **forma** três vezes: antes (o chão marcado até onde pega),
+  no golpe (o gesto percorre a área; em volta = algo que dá a volta) e depois (a marca no chão). Um lampejo só não diz se
+  é para a frente ou em círculo.
+- **O golpe tem de soar mais que a carga:** medir a trilha do golpe inteiro (`mix.track` + `dsp.loudness` por janela); um
+  arquivo só já sai no teto, então o clímax pede duas camadas tocando juntas (gume e peso), ~5 dB acima da carga.
+- **Cortante sem destoar:** o corte vem do contraste. Fio quase branco de um texel, halo da cor do tema e preto por fora,
+  na própria textura; apagar a tela no impacto em vez de clarear. Branco em tudo destoou do boss corrompido.
+- Arcos concêntricos e parelhos no chão parecem disco ou radar: cada talho com o próprio centro, falhas e lascas.

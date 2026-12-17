@@ -2,7 +2,7 @@
 é ortográfico e visto de cima; o que decide a leitura é o que o jogador vê, do chão e de longe).
 
     python -m forge.fx.v2.pov <mob> <golpe> <skill> [--phase N] [--dist 12] [--side 0] [--tag nome]
-        [--hall 12] [--sheet 12,36,62]
+        [--hall 12] [--eye 1.62] [--sheet 12,36,62]
 
 Câmera em perspectiva (70 graus, olho a 1,62) a `dist` blocos do mob, `side` graus a partir da frente dele, olhando para
 o peito; salão de pedra de 8 de altura, com paredes a `hall` blocos do mob (12, o salão de 24x24 do doc; maior se a
@@ -33,10 +33,10 @@ UNITS = 32.0                 # unidades da geometria por bloco (kit de jogador, 
 
 
 class Pov:
-    def __init__(self, dist, side, size, fov=70.0, hall=12.0):
+    def __init__(self, dist, side, size, fov=70.0, hall=12.0, eye=EYE):
         self.hall_half = hall
         a = math.radians(side)
-        self.eye = np.array([dist * math.cos(a), EYE, dist * math.sin(a)])
+        self.eye = np.array([dist * math.cos(a), eye, dist * math.sin(a)])
         f = np.array([0.0, 1.1, 0.0]) - self.eye
         self.f = f / np.linalg.norm(f)
         r = np.cross(self.f, [0.0, 1.0, 0.0])
@@ -113,7 +113,7 @@ def _mesh(img, pov, painter, L, t, k, R0, scale, depth, near):
         dt, x, z = pov.plane(y0)
         h = (np.hypot(x, z) / rad - L.inner) / (1 - L.inner)
         ok = np.isfinite(dt) & (h >= 0) & (h <= 1) & ((dt < depth) == near)
-        u = np.arctan2(z, x) / math.tau * L.repeat[0] + L.scroll[0] * k
+        u = (np.arctan2(z, x) - L.spin * k) / math.tau * L.repeat[0] + L.scroll[0] * k
         v = -(h * L.repeat[1] + L.scroll[1] * k)
         hh = np.clip(h, 0, 1)
         s = tex[(v % 1.0 * tex.shape[0]).astype(int) % tex.shape[0], (u % 1.0 * tex.shape[1]).astype(int) % tex.shape[1]]
@@ -164,7 +164,7 @@ def _blit(img, spr, a, cx, cy, add, k):
 
 
 def run(mob, attack, skill, phase=1, dist=12.0, side=0.0, tag=None, size=(640, 360), tail=30, hud=True,
-        sheet=(), hall=12.0):
+        sheet=(), hall=12.0, eye=EYE):
     mod = load(skill)
     fxs = {f.ident: f for f in mod.fx()}
     sprites = _sprites(mod)
@@ -173,16 +173,16 @@ def run(mob, attack, skill, phase=1, dist=12.0, side=0.0, tag=None, size=(640, 3
     move = model["boss"]["moves"].get(attack, {})
     L = int(atk["length_ticks"])
     total = L + tail
-    pov = Pov(dist, side, size, hall=max(hall, dist + 1))
+    pov = Pov(dist, side, size, hall=max(hall, dist + 1), eye=eye)
     room, floor = pov.hall(), pov.plane(0.0)
 
     d = OUT.parent / mob
     geo = R.Geo(str(d / f"{mob}.geo.json"))
     anims = R.Animations(str(d / f"{mob}.animation.json"))
     tex = Image.open(d / (f"{mob}_p{phase}.png" if phase > 1 else f"{mob}.png"))
-    ppb = pov.foc / dist
+    ppb = pov.foc / math.hypot(dist, eye - 1.1)
     box = int(math.ceil(5.0 * ppb)) // 2 * 2
-    cam = R.Camera(side, math.degrees(math.atan2(EYE - 1.1, dist)), ppb / UNITS, (0, UNITS, 0), (box, box))
+    cam = R.Camera(side, math.degrees(math.atan2(eye - 1.1, dist)), ppb / UNITS, (0, UNITS, 0), (box, box))
     cx, cy, mob_z = pov.project([0.0, 1.0, 0.0])[0]
 
     def figure(tk):
@@ -285,7 +285,7 @@ def main(argv):
         return 1
     opt = lambda k, d, f=float: f(argv[argv.index(k) + 1]) if k in argv else d
     run(argv[0], argv[1], argv[2], phase=opt("--phase", 1, int), dist=opt("--dist", 12.0), side=opt("--side", 0.0),
-        tag=opt("--tag", None, str), hall=opt("--hall", 12.0),
+        tag=opt("--tag", None, str), hall=opt("--hall", 12.0), eye=opt("--eye", EYE),
         sheet=[int(x) for x in opt("--sheet", "", str).split(",") if x])
     return 0
 

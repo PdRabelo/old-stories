@@ -5,17 +5,22 @@ salvando).
 Golpe de mob, sem `skill()`: `apply_champion` escreve os ids no JSON do mob e confere que os ticks daqui são os dele.
 
 - `champion_iai_circle`: preso a ele do embainhar ao corte. O anel no raio seguro exato, seis encaixes; cada nota da
-  caixinha acende uma marca (no chão e uma chama fina em pé, que se conta de longe); a tela escurece pelas beiradas.
-- `champion_iai_cut`: o corte (arena de 24 blocos): o plano branco na altura do peito, o traço na tela, o baque 6
-  ticks depois, a cinza.
-- `champion_iai_blade`: o rastro do saque (aço claro, sem Mácula: é a técnica do homem).
-- `champion_iai_hit`: em quem levou; a linha branca que se abre 6 ticks depois, com o baque.
+  caixinha acende uma marca (no chão e uma chama fina em pé) e empurra as rachaduras da Mácula mais longe pelo chão,
+  para todos os lados: fora do anel tudo vai ser cortado, dentro o chão fica limpo. A tela fecha em violeta-negro.
+- `champion_iai_cut`: o corte em volta inteira: a tela apaga, uma foice negra de gume claro dá a volta completa na
+  altura do peito em 4 ticks, o horizonte acende, o chão fica riscado em arcos; 6 ticks depois ele levanta em anel.
+- `champion_iai_blade`: o rastro do saque (ferro escuro, gume claro).
+- `champion_iai_hit`: em quem levou; o talho que se abre 6 ticks depois, com o baque.
+
+Paleta (parecer do usuário, 2026-12-17: o branco-azulado da primeira versão parecia cortante, mas destoava da
+corrupção): corpo negro-violeta, e o claro só no fio, com um texel de largura. O corte vem do contraste, não do branco.
 """
 from __future__ import annotations
 
 import math
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
 
 from forge.fx.v2 import Fx, column, cone, disc, ring, smooth, sphere
 from forge.fx.skills import champion_strikes as CS
@@ -34,8 +39,12 @@ CONST = {
 }
 C = CONST["cut_at"] - CONST["circle_at"]                              # o corte no relógio do círculo
 NOTES = [n - CONST["circle_at"] for n in CONST["notes"]]
-COLD, WHITE = "#b9d2f2", "#ffffff"
-SPARK, WISP, ASH, DROP = CS.SPARK, CS.WISP, CS.ASH, CS.DROP
+WHITE = "#ffffff"                        # só onde a cor já está na textura
+EDGE_HOT = "#f3e4ff"                     # o gume: quase branco, puxado para o violeta
+GLOW, DEEP, VOID = "#b86cff", "#4a1d63", "#07020c"
+FIELD = 12.0                             # raio das marcas de chão, em raios seguros (24 blocos: o alcance)
+TURN = 4                                 # ticks da volta da foice
+SPARK, WISP, ASH, DROP, CS_DUST = CS.SPARK, CS.WISP, CS.ASH, CS.DROP, "oldstories:dust_puff"
 RING_TILE = 1.1              # a textura cobre ±1,1 raio: sobra para o brilho do lado de fora do anel
 
 
@@ -58,10 +67,10 @@ def circle():
     local = {"map": "forward", "tile": RING_TILE}
     passes = [
         # o chão de dentro mais escuro: o anel claro se lê também em pedra clara
-        {"texture": "oldstories:iai_floor", **local, "color": "#0b0e16",
+        {"texture": "oldstories:iai_floor", **local, "color": VOID,
          "alpha": _steps(L, [(0, 0), (6, 0.45), (C, 0.5), (C + 3, 0), (L, 0)])},
-        {"texture": "oldstories:iai_ring", **local, "blend": "additive", "color": COLD, "alpha": _steps(L, pulse)},
-        {"texture": "oldstories:iai_sockets", **local, "blend": "additive", "color": COLD,
+        {"texture": "oldstories:iai_ring", **local, "blend": "additive", "color": "#d3a8ff", "alpha": _steps(L, pulse)},
+        {"texture": "oldstories:iai_sockets", **local, "blend": "additive", "color": GLOW,
          "alpha": _steps(L, [(0, 0), (6, 0.35), (C, 0.35), (L, 0)])},
     ]
     for k, t in enumerate(NOTES):
@@ -71,22 +80,40 @@ def circle():
     f.decal("circulo", at=(0, L), essential=True, search=2, lift=0.018, subdiv=4,
             radius=_steps(L, [(0, 0.1), (5, RING_TILE), (L, RING_TILE)]),
             edge={"noise": 0.0, "scale": 1.0, "soft": 0.02}, passes=passes)
+    # as rachaduras: o chão que vai ser cortado. Correm um trecho a cada nota, para todos os lados; o anel é a ilha
+    reach = [(0, 0.2), (4, 1.0)]
+    for i, t in enumerate(NOTES[:-1]):
+        a, b = (1.0, 2.6, 4.2, 6.2, 8.6, FIELD)[i:i + 2]
+        reach += [(t, a), (t + 4, b)]
+    reach += [(L, FIELD)]
+    glow = [(0, 0.0)]
+    for i, t in enumerate(NOTES[:-1]):
+        glow += [(t - 1, 0.22 + 0.08 * i if i else 0.0), (t, 1.0), (t + 7, 0.3 + 0.08 * i)]
+    glow += [(C - 1, 0.75), (C, 1.0), (C + 2, 0.0), (L, 0.0)]
+    crack = {"texture": "oldstories:iai_cracks", "map": "local", "tile": FIELD}
+    f.decal("rachaduras", at=(0, L), essential=True, search=3, lift=0.014, subdiv=1, radius=_steps(L, reach),
+            edge={"noise": 0.12, "scale": 2.5, "soft": 1.2},
+            passes=[{**crack, "texture": "oldstories:iai_cracks_dark", "color": VOID,
+                     "alpha": _steps(L, [(0, 0), (NOTES[0], 0.8), (C, 0.9), (L, 0)])},
+                    {**crack, "blend": "additive", "color": GLOW, "alpha": _steps(L, glow)}])
     # a chama fina em pé sobre cada marca: no chão, a 20 blocos, as marcas viram um risco e não se contam
     for k, t in enumerate(NOTES):
         x, z = mark_pos(k)
         n = L - t
         f.light(f"chama{k + 1}", at=(t, L), essential=True, texture="oldstories:iai_flame", offset=(x, 0.75, z),
                 size=_steps(n, [(0, 0.7), (1.5, 2.1), (5, 1.5), (n, 1.5)]),
-                color=COLD, alpha=_steps(n, [(0, 1.0), (max(1, C + 2 - t), 0.95), (n, 0)]))
+                color=WHITE, alpha=_steps(n, [(0, 1.0), (max(1, C + 2 - t), 0.95), (n, 0)]))
     # o escuro: só nas beiradas, um degrau por nota; o véu do meio é leve (o círculo tem de continuar legível)
     dark = [(0, 0.0), (6, 0.4)]
     for i, t in enumerate(NOTES[:-1]):
         dark += [(t, 0.4 + 0.1 * i), (t + 3, 0.5 + 0.1 * i)]
     dark += [(C - 1, 0.95), (C, 0.0)]
     f.screen("beiradas", at=(0, C), texture="oldstories:iai_dark", vignette=1.0, range=(27, 34),
-             color="#04060b", alpha=_steps(C, dark))
-    f.screen("veu", at=(0, C), range=(27, 34), color="#04060b",
+             color=VOID, alpha=_steps(C, dark))
+    f.screen("veu", at=(0, C), range=(27, 34), color=VOID,
              alpha=_steps(C, [(0, 0), (NOTES[0], 0.05), (C - 6, 0.14), (C - 1, 0.14), (C, 0)]))
+    f.sound("som_puxa", at=C - 9, sound="oldstories:fx.champion_iai_inhale", volume=1.2, pitch_var=0.0,
+            source="hostile")
     f.sound("som_bainha", at=CONST["sheath_at"] - CONST["circle_at"], sound="oldstories:fx.champion_iai_sheath",
             volume=1.4, pitch_var=0.0, source="hostile")
     return f
@@ -107,49 +134,80 @@ def mark_pos(k, r=None):
 
 def cut():
     R, late, y = CONST["reach"], CONST["late"], CONST["cut_height"]
-    f = Fx("champion_iai_cut", name="Iai: o corte", radius=R, length=44)
-    # a linha de parede a parede: um aro fino em pé, visto de dentro é o horizonte que acende. Dois raios: 11,5 para o
-    # salão de ~24x24 (as paredes escondem o de fora) e 23,5 para lugar aberto. Véu no plano cobria o chão de branco e
-    # mais aros viravam um radar (prévia em primeira pessoa, `forge.fx.v2.pov`)
-    for name, r, thick in (("linha", 11.5, 0.15), ("linha_longe", 23.5, 0.28)):
-        f.mesh(name, at=(0, 4), essential=True, form="cylinder", segments=96, rings=1, radius=round(r / R, 4),
-               height=[[0, thick], [0.4, thick * 0.7], [1, 0.01]], offset=(0, y, 0), texture="oldstories:iai_white",
-               blend="additive", color=WHITE, alpha=[[0, 1], [0.6, 0.9], [1, 0]])
-        f.mesh(f"{name}_brilho", at=(0, 4), form="cylinder", segments=96, rings=6, radius=round(r / R, 4),
-               height=[[0, thick * 6], [1, thick * 3]], offset=(0, y - thick * 2.5, 0), texture="oldstories:iai_white",
-               fade=(0.5, 0.5), blend="additive", color=COLD, alpha=[[0, 0.35], [1, 0]])
-    f.light("lampejo", at=(0, 3), size=[[0, 5.0], [1, 1.5]], offset=(0, y, 0), color=WHITE, alpha=[[0, 0.8], [1, 0]])
-    f.screen("clarao", at=(0, 3), flash=True, range=(R, R + 8), color=WHITE, alpha=[[0, 0.25], [1, 0]])
-    for i, (a, b, al) in enumerate(((0, 0, 1.0), (1, 2, 1.0), (4, 5, 0.7))):
+    safe = CONST["safe_radius"] / R
+    L = 74
+    f = Fx("champion_iai_cut", name="Iai: o corte", radius=R, length=L)
+    # o chão riscado em volta inteira, menos dentro do anel: a prova da forma, que fica depois do golpe
+    scar = {"map": "local", "tile": 1.0}
+    f.decal("talhos", at=(0, L - 1), essential=True, search=3, lift=0.016, subdiv=1, radius=1.0,
+            edge={"noise": 0.0, "scale": 2.0, "soft": 0.3},
+            passes=[{**scar, "texture": "oldstories:iai_scar_dark", "color": VOID,
+                     "alpha": _steps(L, [(0, 0.95), (45, 0.8), (L, 0)])},
+                    {**scar, "texture": "oldstories:iai_scar", "blend": "additive", "color": WHITE,
+                     "alpha": _steps(L, [(0, 1.0), (4, 0.9), (late, 1.0), (26, 0.35), (50, 0.0), (L, 0.0)])}])
+    # a foice: dá a volta inteira, de onde a espada sai (a esquerda dele) para a direita. Negra, só o gume aceso
+    sweep = {"at": (0, TURN), "form": "ring", "segments": 72, "rings": 6, "radius": round(11.8 / R, 4),
+             "inner": round(safe / (11.8 / R), 4), "offset": (0, y, 0), "spin": round(math.tau / TURN, 5)}
+    f.mesh("foice", essential=True, texture="oldstories:iai_sweep", blend="translucent", color="#12071c",
+           alpha=[[0, 0.9], [0.75, 0.8], [1, 0]], **sweep)
+    f.mesh("gume", essential=True, texture="oldstories:iai_sweep_edge", blend="additive", color=WHITE,
+           alpha=[[0, 1], [0.8, 1], [1, 0]], **sweep)
+    # o horizonte: um aro fino em pé, visto de dentro. Dois raios: 11,5 para o salão de ~24x24 (as paredes escondem o de
+    # fora) e 23,5 para lugar aberto; a faixa negra por trás é o que faz o fio parecer lâmina
+    for name, r, thick in (("linha", 11.5, 0.09), ("linha_longe", 23.5, 0.17)):
+        ring_ = {"at": (0, 5), "form": "cylinder", "segments": 96, "radius": round(r / R, 4),
+                 "texture": "oldstories:iai_white"}
+        f.mesh(f"{name}_negra", rings=6, height=[[0, thick * 11], [1, thick * 5]], offset=(0, y - thick * 5, 0),
+               fade=(0.45, 0.45), blend="translucent", color=VOID, alpha=[[0, 0.85], [0.6, 0.6], [1, 0]], **ring_)
+        f.mesh(f"{name}_brilho", rings=6, height=[[0, thick * 5], [1, thick * 3]], offset=(0, y - thick * 2, 0),
+               fade=(0.5, 0.5), blend="additive", color=GLOW, alpha=[[0, 0.8], [1, 0]], **ring_)
+        f.mesh(name, essential=True, rings=1, height=[[0, thick], [0.5, thick * 0.7], [1, 0.01]], offset=(0, y, 0),
+               blend="additive", color=EDGE_HOT, alpha=[[0, 1], [0.6, 0.9], [1, 0]], **ring_)
+    # a tela apaga no golpe (não clareia): só sobra o gume. Abre de volta quando o peso chega
+    f.screen("apaga", at=(0, late + 3), range=(R, R + 8), color=VOID,
+             alpha=_steps(late + 3, [(0, 0.6), (2, 0.48), (late - 1, 0.25), (late + 3, 0.0)]))
+    for i, (a, b, al) in enumerate(((0, 0, 1.0), (1, 2, 1.0), (3, 4, 0.8))):
         f.screen(f"traco{i + 1}", at=(a, b), texture=f"oldstories:iai_slash_{i}", vignette=1.0, range=(R, R + 8),
-                 color=WHITE, alpha=[[0, al], [1, al * 0.75]])
-    f.particle("sopro", at=0, burst=30, sprite=WISP, frames="random", shape=ring(2.0), offset=(0, y - 0.2, 0),
-               life=(8, 14), dir="out", speed=(0.5, 0.9), drag=0.84, size=[[0, 0.25], [1, 0.6]], size_var=0.3,
-               color="#e6eefa", alpha=smooth([[0, 0.4], [1, 0]]))
-    # o peso, atrasado
-    f.camera_shake("tremor", at=(late, late + 12), intensity=smooth([[0, 1.8], [0.4, 0.8], [1, 0]]), range=(R, R + 8),
-                   freq=9, roll=0.3)
+                 color=WHITE, alpha=[[0, al], [1, al * 0.8]])
+    f.particle("sopro", at=0, burst=34, sprite=WISP, frames="random", shape=ring(2.0), offset=(0, y - 0.2, 0),
+               life=(8, 14), dir="out", speed=(0.5, 0.9), drag=0.84, size=[[0, 0.3], [1, 0.75]], size_var=0.3,
+               color=[[0, "#5a2c78"], [1, "#160e1c"]], alpha=smooth([[0, 0.7], [1, 0]]))
+    # o peso, atrasado: o chão levanta em anel a partir da borda segura, poeira e Mácula saindo dos talhos
+    f.ground_wave("chao", at=late, essential=True, mode="ring", speed=1.4, start=2.6, length=11.0, search=2, life=5,
+                  rise=smooth([[0, 0], [0.3, 1], [1, 0]]), height=0.7, edge=0.5, jitter=0.6, tilt=0.3)
+    f.camera_shake("tremor", at=(late, late + 16), intensity=smooth([[0, 3.0], [0.35, 1.3], [1, 0]]), range=(R, R + 8),
+                   freq=9, roll=0.4)
+    f.particle("poeira", at=late, burst=70, sprite=CS_DUST, frames="random", shape=disc(11, inner=2.4),
+               offset=(0, 0.15, 0), life=(18, 30), dir="up", speed=(0.06, 0.18), spread=0.3, drag=0.88,
+               size=[[0, 0.35], [1, 0.95]], size_var=0.35, color="#cfc4d6", ground_tint=0.8,
+               alpha=smooth([[0, 0.6], [1, 0]]))
+    f.particle("chama", at=late, burst=60, sprite=WISP, frames="random", blend="additive", shape=disc(11, inner=2.4),
+               offset=(0, 0.1, 0), life=(10, 20), dir="up", speed=(0.12, 0.3), drag=0.87, size=[[0, 0.25], [1, 0.6]],
+               size_var=0.35, color=[[0, CS.VIOLET_HOT], [1, DEEP]], alpha=smooth([[0, 0.8], [1, 0]]))
     # a forma reparte o ângulo por igual entre as que nascem juntas: poucas por tick sairiam em raios; três levas
     for i, t in enumerate((late, late + 9, late + 18)):
         f.particle(f"cinza{i + 1}", at=t, burst=80, sprite=ASH, frames="random", shape=column(22, 5.0, yaw=1.5 * i),
                    offset=(0, 1.6, 0), life=(45, 75), drag=0.97, gravity=0.0016, spin=(-0.1, 0.1), roll=True,
                    collide=True, turbulence={"strength": 0.006, "scale": 1.5, "speed": 0.03},
-                   size=[[0, 0.07], [1, 0.06]], size_var=0.4, color="#8d8793",
+                   size=[[0, 0.07], [1, 0.06]], size_var=0.4, color="#6f6678",
                    alpha=smooth([[0, 0], [0.15, 0.9], [0.8, 0.8], [1, 0]]))
-    f.particle("brasas", at=late + 4, burst=24, sprite=SPARK, frames="random", blend="additive",
-               shape=column(18, 3.5, yaw=4), offset=(0, 1.0, 0), life=(35, 60), drag=0.96, gravity=0.001,
-               turbulence={"strength": 0.006, "scale": 1.2, "speed": 0.04}, size=[[0, 0.06], [1, 0.02]], size_var=0.3,
-               color=[[0, CS.VIOLET_HOT], [1, CS.VIOLET]], alpha=smooth([[0, 0], [0.15, 0.9], [1, 0]]))
+    f.particle("brasas", at=late + 4, burst=60, sprite=SPARK, frames="random", blend="additive",
+               shape=column(14, 3.5, yaw=4), offset=(0, 0.6, 0), life=(35, 60), drag=0.96, gravity=0.001,
+               turbulence={"strength": 0.006, "scale": 1.2, "speed": 0.04}, size=[[0, 0.07], [1, 0.02]], size_var=0.3,
+               color=[[0, CS.VIOLET_HOT], [1, CS.VIOLET]], alpha=smooth([[0, 0], [0.15, 1], [1, 0]]))
     f.sound("som_corte", at=0, sound="oldstories:fx.champion_iai_cut", volume=2.0, pitch_var=0.0, source="hostile")
+    f.sound("som_peso", at=0, sound="oldstories:fx.champion_iai_weight", volume=2.0, pitch_var=0.0, source="hostile")
     f.sound("som_baque", at=late, sound="oldstories:fx.champion_iai_boom", volume=2.0, pitch_var=0.0,
             source="hostile")
     return f
 
 
 def iai_blade():
-    """O rastro do saque (osso `sword`): só o aço claro da fase 1, com o fio branco."""
+    """O rastro do saque (osso `sword`): o ferro escuro da fase 3 com o gume quase branco por cima."""
     f = Fx("champion_iai_blade", name="Iai: o saque", radius=1.0)
-    CS._steel_layers(f, 1, 5)
+    CS._steel_layers(f, 3, 5)
+    f.blade("gume", at=(0, 5), essential=True, age=2.2, inner=0.3, outer=1.0, color=EDGE_HOT,
+            alpha=smooth([[0, 1], [1, 0]]), texture=CS.EDGE, blend="additive", demo=CS.DEMO)
     return f
 
 
@@ -160,7 +218,7 @@ def hit():
             color=WHITE, alpha=[[0, 1], [0.8, 0.9], [1, 0.6]])
     f.particle("abre", at=late, burst=20, essential=True, sprite=SPARK, frames="random", blend="additive",
                shape=ring(0.25), life=(5, 9), dir="out", speed=(0.16, 0.34), spread=0.05, drag=0.86, gravity=0.03,
-               collide=True, size=[[0, 0.08], [1, 0.03]], size_var=0.3, color=[[0, WHITE], [1, COLD]],
+               collide=True, size=[[0, 0.08], [1, 0.03]], size_var=0.3, color=[[0, EDGE_HOT], [1, GLOW]],
                alpha=[[0, 1], [0.7, 0.9], [1, 0]])
     f.particle("gotas", at=late, burst=10, sprite=DROP, frames="random", shape=cone(80, 0.1), life=(8, 14), dir="away",
                speed=(0.1, 0.2), gravity=0.05, collide=True, drag=0.94, size=[[0, 0.06], [1, 0.04]], size_var=0.3,
@@ -168,7 +226,7 @@ def hit():
     f.particle("macula", at=late, burst=8, sprite=WISP, frames="random", blend="additive", shape=sphere(0.2),
                life=(9, 15), dir="away", speed=(0.03, 0.07), drag=0.86, gravity=-0.006, size=[[0, 0.15], [1, 0.4]],
                size_var=0.3, color=[[0, CS.VIOLET_HOT], [1, CS.VIOLET_DEEP]], alpha=smooth([[0, 0.7], [1, 0]]))
-    f.light("luz", at=(late, late + 2), size=[[0, 1.8], [1, 0.8]], color=WHITE, alpha=[[0, 0.5], [1, 0]])
+    f.light("luz", at=(late, late + 2), size=[[0, 1.8], [1, 0.8]], color=GLOW, alpha=[[0, 0.5], [1, 0]])
     f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=0.6, pitch=0.85, pitch_var=0.04,
             source="hostile")
     return f
@@ -178,8 +236,13 @@ def sounds():
     return [
         Sound("champion_iai_sheath", "blade", kind="sheath", variants=1,
               subtitle=("A espada entra na bainha", "A sword is sheathed")),
-        Sound("champion_iai_cut", "blade", kind="iai", variants=1, subtitle=("Um único corte", "A single cut")),
-        Sound("champion_iai_boom", "impact_heavy", kind="hit", variants=1, weight=1.6,
+        Sound("champion_iai_inhale", "iai", kind="inhale", variants=1, gain_db=-3.0,
+              subtitle=("O ar é puxado", "The air draws in")),
+        Sound("champion_iai_cut", "iai", kind="cut", variants=1, gain_db=3.5,
+              subtitle=("Um único corte", "A single cut")),
+        Sound("champion_iai_weight", "iai", kind="weight", variants=1, gain_db=3.5,
+              subtitle=("Um único corte", "A single cut")),
+        Sound("champion_iai_boom", "iai", kind="boom", variants=1, gain_db=3.5,
               subtitle=("O peso do corte chega", "The weight of the cut lands")),
     ]
 
@@ -202,6 +265,18 @@ PREVIEW = {
 
 def _add(v):
     return CS._rgba(np.dstack([v] * 3), np.ones_like(v))
+
+
+def _rgb(hex_):
+    return np.array([int(hex_[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+
+
+def _razor(core, halo, alpha=None):
+    """O fio: gume quase branco e halo violeta na mesma textura (o claro fica só no fio). Aditiva se `alpha` é None."""
+    rgb = np.clip(core[..., None] * _rgb(EDGE_HOT) + (np.clip(halo, 0, 1) * (1 - core))[..., None] * _rgb(GLOW), 0, 1)
+    if alpha is None:
+        return CS._rgba(rgb, np.ones_like(core))
+    return CS._rgba(rgb / np.maximum(rgb.max(-1, keepdims=True), 1e-3), alpha)
 
 
 def _polar(n):
@@ -254,7 +329,7 @@ def sockets_texture():
 def mark_texture(k):
     core = np.clip((1.0 - _diamond(k)) / 0.3, 0, 1)
     halo = 0.35 * np.clip(1 - _diamond(k, 2.4), 0, 1) ** 1.5
-    return _add(np.maximum(core, halo))
+    return _razor(np.clip(core * 1.6 - 0.6, 0, 1), np.maximum(core, halo))
 
 
 def flame_texture(s=32):
@@ -264,8 +339,9 @@ def flame_texture(s=32):
     w = 1.5 * np.clip(1 - h, 0, 1) ** 0.6 * np.clip(h / 0.12, 0, 1) ** 0.5 + 0.35
     d = np.abs(x - s / 2)
     ends = np.clip(h / 0.06, 0, 1) * np.clip((1 - h) / 0.1, 0, 1)
-    v = np.clip(1.25 - d / w, 0, 1) + 0.3 * np.clip(1 - d / 5.5, 0, 1) ** 2 * np.clip(1 - h, 0, 1)
-    return _add(np.clip(v, 0, 1) * ends)
+    core = np.clip(1.1 - d / (w * 0.8), 0, 1) * ends
+    halo = (np.clip(1.4 - d / (w * 1.8), 0, 1) + 0.45 * np.clip(1 - d / 7, 0, 1) ** 2 * np.clip(1 - h, 0, 1)) * ends
+    return _razor(core, halo)
 
 
 def slit_texture(s=32):
@@ -274,7 +350,7 @@ def slit_texture(s=32):
     u = np.abs(x - s / 2) / (s / 2)
     w = 1.1 * np.clip(1 - u, 0, 1) ** 0.7 + 0.01
     d = np.abs(y - s / 2)
-    return _add(np.clip(np.clip(1.3 - d / w, 0, 1) + 0.25 * np.clip(1 - d / 4, 0, 1) ** 2 * (1 - u), 0, 1) * (u < 0.97))
+    return _razor(np.clip(1.3 - d / w, 0, 1) * (u < 0.97), 0.8 * np.clip(1 - d / 4.5, 0, 1) ** 1.5 * (1 - u))
 
 
 def dark_texture(w=128, h=72):
@@ -284,24 +360,134 @@ def dark_texture(w=128, h=72):
     return CS._rgba(np.ones((h, w, 3)), np.clip((d - 0.22) / 0.78, 0, 1) ** 0.9)
 
 
+def _jagged(d, rng, a0, r0, r1, width, px, c, branch=0):
+    """Uma rachadura de r0 a r1 (blocos) saindo no ângulo a0, em ziguezague irregular que afina; alguns ramos."""
+    pts, a, r = [], a0, r0
+    while r < r1:
+        pts.append((c + math.cos(a) * r * px, c + math.sin(a) * r * px))
+        r += rng.uniform(0.5, 1.5)
+        a += rng.normal(0, 0.16) / max(1.0, r * 0.35)
+        if branch < 2 and rng.random() < 0.2 and r < r1 * 0.85:
+            _jagged(d, rng, a + rng.choice([-1, 1]) * rng.uniform(0.15, 0.5) / max(1, r * 0.12), r,
+                    min(r1, r + rng.uniform(1.5, 6)), width * 0.6, px, c, branch + 1)
+    for k in range(len(pts) - 1):
+        w = width * (1 - 0.75 * k / max(1, len(pts) - 1)) * px
+        d.line((pts[k], pts[k + 1]), fill=255, width=max(1, int(round(w))))
+
+
+def _field_map(n, draw):
+    """Máscara do chão inteiro (±24 blocos, mapa "local"), desenhada em dobro e reduzida; nada dentro do anel seguro."""
+    s = n * 2
+    img = Image.new("L", (s, s), 0)
+    px = s / (2 * CONST["reach"])
+    draw(ImageDraw.Draw(img), px, s / 2)
+    v = np.asarray(img.resize((n, n), Image.LANCZOS), np.float32) / 255
+    ax = ((np.arange(n) + 0.5) / n - 0.5) * 2 * CONST["reach"]
+    r = np.hypot(*np.meshgrid(ax, ax))
+    return np.where((r > CONST["safe_radius"] + 0.12) & (r < CONST["reach"]), v, 0), r
+
+
+FIELD_PX = 384                                                        # 8 texels por bloco
+
+
+def cracks_map():
+    rng = np.random.default_rng(61)
+
+    def draw(d, px, c):
+        a = 0.0
+        while a < math.tau:
+            _jagged(d, rng, a, CONST["safe_radius"] + rng.uniform(0.1, 0.9), rng.uniform(9, 24), rng.uniform(0.12, 0.26), px, c)
+            a += rng.uniform(0.12, 0.42)
+    return _field_map(FIELD_PX, draw)[0]
+
+
+def scar_map():
+    """Os talhos: golpes de lâmina curvos em volta dele, finos, quebrados, cada um com o próprio centro e abertura
+    (concêntricos e parelhos pareciam sulcos de disco); mais juntos perto do anel, com falhas e lascas."""
+    rng = np.random.default_rng(73)
+
+    def stroke(d, px, c, r, a0, span, w):
+        ox, oy = rng.normal(0, 0.06 * r, 2)                           # o centro do arco foge do dele
+        drift, n = rng.uniform(-0.16, 0.22) * r, int(26 * span) + 4
+        gap = rng.uniform(0, 1, 3)
+        pts = []
+        for t in np.linspace(0, 1, n):
+            q = r + drift * t + rng.normal(0, 0.025)
+            pts.append((c + (ox + math.cos(a0 + span * t) * q) * px, c + (oy + math.sin(a0 + span * t) * q) * px))
+        for k in range(n - 1):
+            u = k / (n - 1)
+            if np.min(np.abs(gap - u)) < 0.018:
+                continue
+            d.line((pts[k], pts[k + 1]), fill=255, width=max(1, int(round(w * px * (4 * u * (1 - u)) ** 0.6))))
+        for _ in range(int(span * 2)):                                # lascas: riscos curtos saindo do talho
+            k = int(rng.integers(2, n - 2))
+            x, y = pts[k]
+            a = a0 + span * k / n + math.pi / 2 + rng.normal(0, 0.5)
+            q = rng.uniform(0.3, 1.1) * px
+            d.line((x, y, x + math.cos(a) * q, y + math.sin(a) * q), fill=200, width=1)
+
+    def draw(d, px, c):
+        r = CONST["safe_radius"] + 0.7
+        while r < CONST["reach"] * 0.92:
+            a, end = rng.uniform(0, math.tau), 0.0                    # cobre a volta, com falhas: de qualquer lado se vê
+            while end < math.tau * 0.85:
+                span = rng.uniform(0.5, 2.6)
+                stroke(d, px, c, r * rng.uniform(0.88, 1.14), a + end, span, rng.uniform(0.07, 0.24))
+                end += span * rng.uniform(0.75, 1.5)
+            r += rng.uniform(0.9, 1.8) * (0.8 + r / 14)
+    return _field_map(FIELD_PX, draw)[0]
+
+
+def _spread(v, k):
+    """Alarga a máscara em k texels (o escuro em volta do fio)."""
+    img = Image.fromarray((np.clip(v, 0, 1) * 255).astype(np.uint8), "L")
+    return np.asarray(img.filter(ImageFilter.MaxFilter(2 * k + 1)).filter(ImageFilter.GaussianBlur(0.7)), np.float32) / 255
+
+
+def sweep_textures(w=512, h=32):
+    """A foice em volta (u) e do centro para fora (v; v = 0 na borda de fora): a cabeça em u = 0,75 (a esquerda dele no
+    começo da volta) e a cauda para trás, por 40% da volta. Corpo negro; o gume na frente e na borda de fora."""
+    u = (np.arange(w) + 0.5) / w
+    v = ((np.arange(h) + 0.5) / h)[:, None]
+    back = ((0.75 - 0.05 * v[:, 0][:, None] - u[None, :]) % 1.0)      # 0 na cabeça, cresce para trás; leve curva
+    tail = np.clip(1 - back / 0.4, 0, 1)
+    rng = np.random.default_rng(71)
+    streak = np.interp(np.arange(h), np.arange(0, h, 2), rng.uniform(0.55, 1.0, (h + 1) // 2))[:, None]
+    body = np.clip(tail ** 0.7 * streak * np.clip((1 - v) / 0.12, 0, 1), 0, 1)
+    head = np.clip(1.6 - back / 0.004, 0, 1)
+    rim = np.clip(1 - v / 0.05, 0, 1) * tail ** 0.8
+    core = np.clip(np.maximum(head, rim), 0, 1)
+    halo = np.maximum(0.9 * np.clip(1 - back / 0.035, 0, 1) ** 1.8, 0.8 * np.clip(1 - v / 0.22, 0, 1) ** 1.5 * tail)
+    halo = np.maximum(halo, 0.35 * tail ** 2 * (streak > 0.9))
+    return CS._rgba(np.ones((h, w, 3)), body), _razor(core, halo)
+
+
 def slash_frames(w=256, h=144):
-    """O traço na tela: nasce de um canto, atravessa, e se desfaz em pedaços. Alfa no lugar do preto (camada de GUI)."""
+    """O traço na tela: um arco raso (as pontas caem para os lados de quem olha: a volta passando por ele), da direita
+    para a esquerda. Gume, halo violeta e sombra negra por fora (camada de GUI: alfa de verdade)."""
     y, x = np.mgrid[0:h, 0:w] + 0.5
-    ang = math.radians(-6)
-    u = ((x - w / 2) * math.cos(ang) + (y - h * 0.47) * math.sin(ang)) / (w * 0.56)      # -1..1 ao longo
-    d = np.abs(-(x - w / 2) * math.sin(ang) + (y - h * 0.47) * math.cos(ang))
+    u = (x - w / 2) / (w * 0.52)
+    d = np.abs(y - h * (0.47 + 0.13 * u ** 2 + 0.02 * u))
     rng = np.random.default_rng(43)
     out = []
     for k in range(3):
-        taper = np.clip(1 - np.abs(u), 0, 1) ** 0.5
-        width = {0: 1.6, 1: 2.4, 2: 0.9}[k] * taper + 0.01
-        a = np.clip(1.4 - d / width, 0, 1) + (0.22 if k < 2 else 0.0) * np.clip(1 - d / 9, 0, 1) ** 2 * taper
+        taper = np.clip(1.06 - np.abs(u) ** 3, 0, 1)
+        width = {0: 1.3, 1: 1.9, 2: 0.8}[k] * taper + 0.01
+        core = np.clip(1.4 - d / width, 0, 1)
+        halo = (0.85 if k < 2 else 0.5) * np.clip(1 - d / 5.5, 0, 1) ** 1.6 * taper
+        dark = (0.9 if k < 2 else 0.4) * np.clip(1 - d / 13, 0, 1) ** 1.2 * taper
+        gate = np.ones_like(u)
         if k == 0:
-            a = a * np.clip((0.25 - u) / 0.15, 0, 1)                  # ainda não chegou do outro lado
+            gate = np.clip((u + 0.2) / 0.15, 0, 1)                    # ainda não chegou do outro lado
         if k == 2:
             cuts = np.interp(u.ravel(), np.linspace(-1, 1, 40), rng.uniform(0, 1, 40)).reshape(u.shape)
-            a = a * np.clip((cuts - 0.42) / 0.15, 0, 1)
-        out.append(CS._rgba(np.ones((h, w, 3)), np.clip(a, 0, 1)))
+            gate = np.clip((cuts - 0.42) / 0.15, 0, 1)
+        core, halo, dark = core * gate, halo * gate, dark * gate
+        light = np.clip(core + halo * (1 - core), 0, 1)
+        a = light + dark * (1 - light)
+        rgb = core[..., None] * _rgb(EDGE_HOT) + (halo * (1 - core))[..., None] * _rgb(GLOW) \
+            + (dark * (1 - light))[..., None] * _rgb(VOID)
+        out.append(CS._rgba(rgb / np.maximum(a, 1e-3)[..., None], a))
     return out
 
 
@@ -309,6 +495,12 @@ def world_textures():
     out = {"fx/iai_ring": ring_texture(), "fx/iai_floor": floor_texture(), "fx/iai_sockets": sockets_texture(),
            "fx/iai_flame": flame_texture(), "fx/iai_slit": slit_texture(), "fx/iai_dark": dark_texture(),
            "fx/iai_white": _add(np.ones((4, 4)))}
+    cracks, scars = cracks_map(), scar_map()
+    body, edge = sweep_textures()
+    out.update({"fx/iai_cracks": _add(cracks), "fx/iai_scar": _razor(np.clip(scars * 1.5 - 0.5, 0, 1), _spread(scars, 1) * 0.5),
+                "fx/iai_sweep": body, "fx/iai_sweep_edge": edge})
+    for name, v in (("cracks", cracks), ("scar", scars)):
+        out[f"fx/iai_{name}_dark"] = CS._rgba(np.ones((*v.shape, 3)), _spread(v, 1))
     out.update({f"fx/iai_mark_{k}": mark_texture(k) for k in range(6)})
     out.update({f"fx/iai_slash_{i}": im for i, im in enumerate(slash_frames())})
     return out

@@ -1,6 +1,6 @@
 # Ficha: Iai do Vão (`champion_iai`)
 
-> Status: aprovada em 2026-12-17 (B, pilar continua protegendo) | prévia com som em 2026-12-17, aguarda aprovação
+> Status: aprovada em 2026-12-17 (B, pilar continua protegendo) | segunda prévia em 2026-12-17, aguarda aprovação
 > (PARADA 2); nada instalado | R5 parte 2, efeito 8 de docs/CAMPEAO_REFORMA.md
 
 ## Conceito
@@ -89,3 +89,19 @@ quatro coisas que o cartão visto de cima não mostrava:
 - **Rastro próprio do saque** (`champion_iai_blade`), de aço claro sem violeta e sem o som do corte comum.
 - Não foi feito: a poeira parando de cair perto do círculo (não há poeira constante na arena para parar).
 - Aviso aceito: o traço na tela não é `flash`; com "reduzir clarões" o QA mede zero transições fortes.
+
+## Segunda prévia (2026-12-17, parecer do usuário sobre a primeira)
+Parecer: carga aprovada ("muito impactantes"); **não dava para ver se o golpe era para a frente, para o lado ou em
+volta**; o golpe quase não tinha som perto da carga; a paleta clara parecia cortante mas destoava das trevas. Valem no
+lugar do que está acima:
+- **Forma, antes:** a cada nota as rachaduras da Mácula correm mais longe pelo chão para todos os lados, até os 24
+  blocos, e param na borda do anel: o círculo é a única ilha limpa.
+- **Forma, no corte:** uma foice negra de gume claro dá a volta completa em 4 ticks (da esquerda para a direita dele,
+  como a espada), o horizonte acende em volta e o traço na tela é um arco, não uma reta. O dano continua todo no tick 62.
+- **Forma, depois:** talhos em arco riscados no chão em volta dele, que somem em ~3,5 s, e o chão levantando em anel da
+  borda segura até 11 blocos (só visual: não é outro golpe).
+- **Som:** o ar puxado nos 9 ticks antes; no tick 62, dois arquivos somados (gume: estalo, ar dando a volta, aço escuro;
+  peso: queda grave e acorde em Ré, o tom da caixinha, sujo); no 68, baque duplo com pedra caindo. Na mixagem da prévia a
+  carga fica em −16 a −18 LUFS e o corte em −11,6 (antes o corte ficava abaixo da carga).
+- **Paleta:** negro e violeta; o quase branco (`#f3e4ff`) só no fio, com halo violeta e sombra negra dos dois lados. No
+  corte a tela **apaga** em vez de clarear (zero transições fortes de luz no QA).

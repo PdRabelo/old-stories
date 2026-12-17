@@ -520,7 +520,7 @@ def whoosh(ctx, kind="pass", speed=1.0, pitch=1.0):
                   "parry": ("impact", 0.6, False), "macula": ("impact", 0.5, False),
                   "scrape": ("impact", 1.4, False), "tear": ("impact", 0.8, False),
                   "glass_hum": ("impact", 1.0, False), "shatter": ("impact", 0.9, False),
-                  "sheath": ("impact", 0.5, False), "iai": ("impact", 0.45, False)}, speed=1.0, weight=1.0)
+                  "sheath": ("impact", 0.5, False)}, speed=1.0, weight=1.0)
 def blade(ctx, kind="swing", speed=1.0, weight=1.0):
     """Golpes de espada (R5 do Campeão Caído). O corte no ar segue a lição do vento (o uivo vem de ressonâncias
     estreitas que derivam, não de um filtro só varrendo): três faixas estreitas sobem e descem num sino rápido, sobre
@@ -613,20 +613,68 @@ def blade(ctx, kind="swing", speed=1.0, weight=1.0):
         steel = sum(np.sin(2 * np.pi * f * k) * g for f, g in ((1180, 1.0), (2710, 0.4))) * np.exp(-k * 30) * on
         out = run + click * 1.3 + wood * 0.8 + steel * 0.22
         return dsp.highpass(dsp.reverb(dsp.lowpass(out, 6000), "open", 0.14, ctx.seed), 60)
-    if kind == "iai":
-        # um corte só: ataque instantâneo, o ar rasgado caindo de tom em ~0,1 s, sem corpo e quase sem cauda
-        fall = 900 + 2600 * np.exp(-t * 24)
-        air = dsp.bandpass(c.noise("pink"), fall, 2.2) * dsp.perc(ctx.n, 0.001, 0.12, 5) * 2.4
-        snap = dsp.lowpass(c.noise("white"), 5200) * dsp.perc(ctx.n, 0.0004, 0.018, 6)
-        thread = dsp.bandpass(c.noise("pink"), 1900, 22) * dsp.perc(ctx.n, 0.004, 0.3, 3) * 0.7
-        out = air + snap * 0.9 + thread
-        return dsp.highpass(dsp.lowpass(out, 7000), 120)
     # macula: chiado molhado que afunda, com estalinhos raros
     env = dsp.curve(ctx, [(0, 0), (0.03, 1), (T * 0.5, 0.5), (T, 0)])
     hiss = dsp.bandpass(c.noise("pink"), 900 * (1.2 - 0.5 * t / T), 1.4) * env
     low = dsp.lowpass(c.noise("brown"), 150) * env * 0.8
     pops = _crackle(ctx.child("estalos"), env * 0.6, 18, hp=500, tone=1400, boost=2.0, cap=1.5) * 0.25
     return dsp.highpass(dsp.lowpass(hiss + low + pops, 5000), 30)
+
+
+@recipe("iai", {"inhale": ("impact", 0.44, False), "cut": ("impact", 2.4, False),
+                "weight": ("impact", 3.4, False), "boom": ("impact", 3.8, False)})
+def iai(ctx, kind="cut"):
+    """O corte único do Campeão (o clímax da luta: pode ser grande, toca a cada 25 s). `inhale`: o ar puxado para ele,
+    ao contrário, cortado seco. `cut`: estalo, a lâmina dando a volta (o ar passa e volta, abafando) e aço escuro que
+    fica soando. `weight`: toca junto com o corte (em arquivo próprio: somados passam do teto de um só), queda grave e um
+    acorde em Ré, o tom da caixinha, sujo por uma segunda menor. `boom`: o peso que chega
+    depois: dois baques, o chão rachando e caindo, a sala inteira respondendo."""
+    c = ctx.child("iai")
+    T = ctx.seconds
+    t = np.clip(ctx.t, 0, None)
+    drop = lambda f0, f1, k: dsp.sine(c, f1 + (f0 - f1) * np.exp(-t * k))
+    if kind == "inhale":
+        up = np.clip(t / (T - 0.03), 0, 1)
+        env = up ** 2.6 * (t < T - 0.03)
+        air = dsp.bandpass(c.noise("pink"), 260 + 1500 * up ** 2, 2.0) * 2.0
+        low = dsp.sine(c, 40 + 45 * up ** 2) * 0.9
+        metal = sum(dsp.sine(c, f) * g for f, g in ((587, 0.12), (622, 0.10), (1180, 0.05)))
+        return dsp.lowpass((air + low + metal) * env, 5500)
+    if kind == "cut":
+        snap = dsp.lowpass(c.noise("white"), 5200) * dsp.perc(ctx.n, 0.0004, 0.03, 6)
+        tear = dsp.bandpass(c.noise("pink"), 500 + 3200 * np.exp(-t * 16), 1.3) * dsp.perc(ctx.n, 0.001, 0.28, 4) * 3.4
+        # a volta: o ar passa por quem ouve e some atrás, duas vezes, cada vez mais longe e mais abafado
+        turn = np.zeros(ctx.n)
+        for when, f, g in ((0.10, 900, 1.0), (0.30, 620, 0.6), (0.54, 430, 0.35)):
+            bell = np.exp(-((t - when) / 0.055) ** 2)
+            turn += dsp.bandpass(c.noise("pink"), f * (0.8 + 0.5 * bell), 3.0) * bell * g * 2.6
+        # aço escuro: parciais inarmônicas graves, com batimento, apagando devagar; nada de sino agudo
+        steel = np.zeros(ctx.n)
+        for f, g, d in ((293.7, 1.0, 1.9), (296.1, 0.8, 1.7), (702, 0.5, 1.2), (1174, 0.32, 0.8), (1983, 0.14, 0.45)):
+            steel += dsp.sine(c, f) * dsp.perc(ctx.n, 0.002, d, 3) * g
+        out = dsp.soft((snap * 1.6 + tear + turn + steel * 0.36) * 1.1, 1.8)
+        return dsp.highpass(dsp.lowpass(dsp.reverb(out, "cave", 0.16, ctx.seed), 8000), 120)
+    if kind == "weight":
+        sub_ = drop(160, 42, 9) * dsp.perc(ctx.n, 0.001, 0.75, 3) * 1.5
+        hit = dsp.lowpass(c.noise("pink"), 420) * dsp.perc(ctx.n, 0.0008, 0.2, 4) * 2.4
+        # o acorde: Ré, Mi bemol e Lá graves, serra abafada que abre e fecha
+        chord = sum(dsp.saw(c, f * k) * g for f, g in ((73.4, 1.0), (77.8, 0.55), (110.0, 0.6)) for k in (0.997, 1.004))
+        chord = dsp.lowpass(chord, 160 + 1100 * np.exp(-t * 3.2), 0.9) * dsp.perc(ctx.n, 0.006, 1.9, 2.5) * 0.5
+        out = dsp.soft(sub_ + hit + chord * 1.3, 1.6)
+        return dsp.highpass(dsp.lowpass(dsp.reverb(out, "cave", 0.2, ctx.seed), 3500), 28)
+    out = np.zeros(ctx.n)
+    for when, f0, g in ((0.0, 130, 1.0), (0.14, 92, 0.7)):
+        h = sub(c, T - when)
+        ht = np.arange(h.n) / SR
+        thump = np.sin(2 * np.pi * np.cumsum(38 + (f0 - 38) * np.exp(-ht * 13)) / SR) * dsp.perc(h.n, 0.002, 0.6, 4)
+        slam = dsp.bandpass(h.noise("pink"), 260, 0.8) * dsp.perc(h.n, 0.001, 0.22, 4) * 3.0
+        split = dsp.lowpass(h.noise("white"), 2600) * dsp.perc(h.n, 0.0005, 0.045, 5)
+        ctx.place(out, when, thump * 1.5 + slam + split * 1.2, g)
+    crack = _clatter(ctx.child("racha"), 34, 1.0) * dsp.curve(ctx, [(0, 1), (0.35, 0.8), (1.6, 0.0), (T, 0)])
+    fall = _clatter(ctx.child("cai"), 0, 0.8, falling=True)
+    rumble = dsp.lowpass(c.noise("brown"), 140) * dsp.curve(ctx, [(0, 0.3), (0.2, 1), (1.4, 0.15), (T, 0)]) * 0.35
+    out = dsp.soft(out + (crack + fall) * 1.1 + rumble, 1.4)
+    return dsp.highpass(dsp.lowpass(dsp.reverb(out, "cave", 0.16, ctx.seed), 6500), 28)
 
 
 @recipe("ore", {"mine": ("impact", 1.4, False)}, pitch=1.0, ring=0.25, crumble=1.0, partials=(1.0, 2.76, 5.4))

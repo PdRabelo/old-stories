@@ -1,0 +1,29 @@
+{
+  "name": "Iai: acerto",
+  "radius": 0.6,
+  "length": 10,
+  "layers": [
+    {"type": "light", "name": "linha", "from": 0, "to": 6, "essential": true,
+     "texture": "oldstories:iai_slit", "size": [[0, 1.2], [0.2, 2.2], [1, 1.9]], "color": "#ffffff",
+     "alpha": [[0, 1], [0.8, 0.9], [1, 0.6]]},
+    {"type": "particle", "name": "abre", "from": 6, "to": 6, "burst": 20, "essential": true,
+     "sprite": "oldstories:steel_spark", "frames": "random", "blend": "additive",
+     "shape": {"kind": "ring", "radius": 0.25}, "life": [5, 9], "dir": "out", "speed": [0.16, 0.34],
+     "spread": 0.05, "drag": 0.86, "gravity": 0.03, "collide": true, "size": [[0, 0.08], [1, 0.03]],
+     "size_var": 0.3, "color": [[0, "#f3e4ff"], [1, "#b86cff"]], "alpha": [[0, 1], [0.7, 0.9], [1, 0]]},
+    {"type": "particle", "name": "gotas", "from": 6, "to": 6, "burst": 10,
+     "sprite": "oldstories:macula_drop", "frames": "random",
+     "shape": {"kind": "cone", "angle": 80, "length": 0.1}, "life": [8, 14], "dir": "away",
+     "speed": [0.1, 0.2], "gravity": 0.05, "collide": true, "drag": 0.94, "size": [[0, 0.06], [1, 0.04]],
+     "size_var": 0.3, "color": "#1a0f22", "alpha": [[0, 0.95], [0.8, 0.9], [1, 0]]},
+    {"type": "particle", "name": "macula", "from": 6, "to": 6, "burst": 8,
+     "sprite": "oldstories:macula_wisp", "frames": "random", "blend": "additive",
+     "shape": {"kind": "sphere", "radius": 0.2}, "life": [9, 15], "dir": "away", "speed": [0.03, 0.07],
+     "drag": 0.86, "gravity": -0.006, "size": [[0, 0.15], [1, 0.4]], "size_var": 0.3,
+     "color": [[0, "#d08cff"], [1, "#4a1d63"]], "alpha": {"points": [[0, 0.7], [1, 0]], "ease": "smooth"}},
+    {"type": "light", "name": "luz", "from": 6, "to": 8, "size": [[0, 1.8], [1, 0.8]], "color": "#b86cff",
+     "alpha": [[0, 0.5], [1, 0]]},
+    {"type": "sound", "name": "som_acerto", "from": 0, "to": 0, "sound": "oldstories:fx.champion_hit",
+     "volume": 0.6, "pitch": 0.85, "pitch_var": 0.04, "source": "hostile"}
+  ]
+}

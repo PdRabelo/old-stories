@@ -711,12 +711,25 @@ alvo) e `guard.parry_fx` (um cue como os da linha do tempo). A forja dos dois mo
 6. De perto, encostado: o leque não pode tapar a tela; `/osfx qualidade baixa`: leque e faísca continuam; com
    shaders, se tiver.
 
-### R5, situação em 2026-12-17
-- **Efeitos 2 a 7 (perigos):** prévia corrigida (05076cc), **nada instalado**; aguarda a aprovação da prévia
-  (`art/forge/out/fx/champion_previas.html`).
-- **Efeito 8 (Iai):** ficha aprovada (B, "seis notas"; atrás de um pilar continua salvando) e efeito em prévia
-  (`champion_iai`: círculo, corte, rastro do saque, acerto, cinco sons), **nada instalado**; aguarda a aprovação da
-  segunda prévia (forma em volta, som do golpe e paleta refeitos pelo parecer do usuário). Sem Java novo. Aprovado: `python -m forge.fx.v2 install champion_iai` e `python -m forge build
-  fallen_champion --install --no-previews` (este também leva os efeitos 2 a 7: instale `champion_hazards` antes).
-- **Prévias:** `forge.fx.v2.pov` (nova, primeira pessoa no salão) e `onmob` corrigida (a animação saía 2 ticks
-  adiantada em relação aos efeitos; os rastros do efeito 1 continuam bons no tempo certo).
+### R5, efeitos 2 a 8: perigos e Iai (2026-12-17; aprovados e instalados; compileJava limpo, sem teste no jogo ainda)
+Perigos: `champion_hazards` (ficha `skill_champion_hazards.md`). Iai: `champion_iai` (ficha `skill_champion_iai.md`, com a
+segunda prévia pelo parecer do usuário; atrás de um pilar continua salvando). Prévias: `forge.fx.v2.pov` (primeira
+pessoa no salão) e `onmob` corrigida (a animação saía 2 ticks adiantada em relação aos efeitos).
+Falta da R5: 9 (possessão, vão, fim ajoelhado e sombra arrancada) e 10 (golpes da sombra e a marca do Eco). Os sons do
+vanilla que sobram (17, o `mobcheck` lista) são da R6.
+
+**Roteiro de teste** (compilar; F3+T; `/osfx list` mostra os `champion_*`; no salão, `/oldstories spawn fallen_champion`
+e `/oldstories boss debug`):
+1. **Corte atrasado** (fase 1): o risco no chão nasce quando a linha trava e acende até o corte; o rasgo corre sem
+   emendas. No passo, a fita e a poeira atrás dele.
+2. **Meia-lua:** o crescente se lê de frente e de lado; desfaz-se na parede.
+3. **Salto do pilar:** o anel de chão levanta no pouso, com tremor curto.
+4. **Fenda** (fase 2): o chão sobe os 12 blocos inteiros, na velocidade em que machuca.
+5. **Cicatrizes** (fase 2): pulsam cada vez mais rápido e estouram 1 s depois, no lugar onde estavam.
+6. **Cruz** (fase 2): as duas linhas se leem antes de explodir juntas.
+7. **Iai** (abre a fase 3, depois a cada ~25 s): contar as seis notas pelas chamas; as rachaduras correm pelo chão e param
+   no anel; entrar no anel = sem dano; rolar na sexta = sem dano; atrás do pilar = sem dano. O golpe se lê em volta
+   inteira? O corte soa mais forte que a carga? A pedra que levanta depois não dá dano nem empurra.
+8. Matá-lo no meio do Iai: anel, rachaduras e escuro somem na hora.
+9. `/osfx qualidade baixa`, `/osfx claroes reduzir`, `/osfx tremor 0`; com shaders, se tiver. Se o quadro cair no Iai,
+   `/osfx debug` (o chão de 24 blocos é o decalque maior do mod).

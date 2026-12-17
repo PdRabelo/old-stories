@@ -1,0 +1,17 @@
+{
+  "name": "Campeão: meia-lua se desfaz",
+  "radius": 0.8,
+  "length": 2,
+  "layers": [
+    {"type": "particle", "name": "sopro", "from": 0, "to": 0, "burst": 12, "essential": true,
+     "sprite": "oldstories:macula_wisp", "frames": "random",
+     "shape": {"kind": "cone", "angle": 70, "length": 0.2}, "life": [8, 12], "dir": "away",
+     "speed": [0.08, 0.16], "drag": 0.85, "size": [[0, 0.2], [1, 0.5]], "size_var": 0.3,
+     "color": "#ffffff", "alpha": {"points": [[0, 0.5], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "poeira", "from": 0, "to": 0, "burst": 6,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "sphere", "radius": 0.4},
+     "life": [12, 18], "dir": "away", "speed": [0.03, 0.06], "drag": 0.88, "size": [[0, 0.3], [1, 0.6]],
+     "size_var": 0.3, "color": "#ffffff", "ground_tint": 0.8,
+     "alpha": {"points": [[0, 0.4], [1, 0]], "ease": "smooth"}}
+  ]
+}

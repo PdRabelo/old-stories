@@ -1,6 +1,6 @@
 # Ficha: Perigos do Campeão (`champion_hazards`)
 
-> Status: aprovada em 2026-12-10 | prévia enviada em 2026-12-10, aguarda aprovação |, R5 parte 2, efeitos 2 a 7 de docs/CAMPEAO_REFORMA.md (o usuário pediu "próximos":
+> Status: aprovada em 2026-12-10 | prévia aprovada e instalada em 2026-12-17, sem teste no jogo |, R5 parte 2, efeitos 2 a 7 de docs/CAMPEAO_REFORMA.md (o usuário pediu "próximos":
 > uma ficha só para os seis)
 
 ## Conceito

@@ -1,7 +1,7 @@
 # Ficha: Iai do Vão (`champion_iai`)
 
-> Status: aprovada em 2026-12-17 (B, pilar continua protegendo) | segunda prévia em 2026-12-17, aguarda aprovação
-> (PARADA 2); nada instalado | R5 parte 2, efeito 8 de docs/CAMPEAO_REFORMA.md
+> Status: aprovada em 2026-12-17 (B, pilar continua protegendo) | segunda prévia aprovada e
+> instalada em 2026-12-17, sem teste no jogo | R5 parte 2, efeito 8 de docs/CAMPEAO_REFORMA.md
 
 ## Conceito
 - **Uma frase:** o mundo prende a respiração por seis notas, e um único traço branco corta tudo, menos o círculo onde

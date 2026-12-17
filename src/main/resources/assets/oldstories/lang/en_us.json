@@ -684,5 +684,18 @@
   "subtitles.oldstories.fx.shade_swing": "Shade slashes",
   "subtitles.oldstories.fx.champion_hit": "Blade strikes",
   "subtitles.oldstories.fx.champion_parry": "Steel parries",
-  "subtitles.oldstories.fx.champion_macula": "Taint hisses"
+  "subtitles.oldstories.fx.champion_macula": "Taint hisses",
+  "subtitles.oldstories.fx.champion_line_scrape": "Steel scrapes stone",
+  "subtitles.oldstories.fx.champion_line_tear": "A cut tears",
+  "subtitles.oldstories.fx.champion_dash": "Lightning step",
+  "subtitles.oldstories.fx.champion_crescent": "Cutting wind",
+  "subtitles.oldstories.fx.champion_fissure": "The ground splits",
+  "subtitles.oldstories.fx.champion_scar_hum": "Glass hums",
+  "subtitles.oldstories.fx.champion_shatter": "Glass shatters",
+  "subtitles.oldstories.fx.champion_land": "Heavy landing",
+  "subtitles.oldstories.fx.champion_iai_sheath": "A sword is sheathed",
+  "subtitles.oldstories.fx.champion_iai_inhale": "The air draws in",
+  "subtitles.oldstories.fx.champion_iai_cut": "A single cut",
+  "subtitles.oldstories.fx.champion_iai_weight": "A single cut",
+  "subtitles.oldstories.fx.champion_iai_boom": "The weight of the cut lands"
 }

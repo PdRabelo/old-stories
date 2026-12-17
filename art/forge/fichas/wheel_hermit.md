@@ -1,7 +1,7 @@
 # Ficha: Ermitão-roda (`wheel_hermit`)
 
-> Status: ficha aprovada pelo usuário (2026-12-17), com a defesa da concha; forma aprovada (2026-12-17); animações, comportamento e Java prontos, aguardando o
-> parecer da folha de revisão. Nada instalado.
+> Status: ficha aprovada pelo usuário (2026-12-17), com a defesa da concha; forma aprovada (2026-12-17); as 13 animações aprovadas e instalado em 2026-12-17;
+> aguarda teste no jogo e a zona de spawn.
 > Revisão: https://claude.ai/artifact/3hbrnXz6pCWbvVqfaxG5yz (slug 15dd82a6-463f-41e1-af89-295a83cba561)
 > Variação escolhida: "concha-roda" (1 de 3; as outras eram o Búzio alto e a Concha de destroços).
 
@@ -178,6 +178,12 @@ Bloco `guard` no JSON, para servir também ao besouro-bigorna e a outros bichos 
 ## Spawn
 Zona sugerida (`<mundo>/oldstories/spawn_zones/praia_do_naufragio.json`): na prainha do naufrágio, até 4 ermitões,
 recarga de 2 minutos, só em areia. Só gravo em save com você autorizando.
+
+> **A decidir (2026-12-17):** a "prainha do naufrágio" é da Campina antiga (`CAMPINA_PONTOS.md`). Na nova
+> (`CAMPINA_FANTASTICA.md`) o navio está preso na Onda de vidro, em (115, 1100), e só se chega de barco. Falta escolher a praia.
+> O filtro "só em areia" já é do Java: quem tem `burrow` só nasce em cima de um dos `blocks`. Entrada pronta, faltando `from` e `to`:
+> `{"name": "Praia do ermitão", "from": [x, y, z], "to": [x, y, z], "max_mobs": 4, "respawn_seconds": 120, "leash_range": 16,
+> "mobs": [{"mob": "oldstories:wheel_hermit"}]}`
 
 ## Bestiário
 Ermitão do litoral que carrega uma concha em disco, em pé como uma roda. Enterra-se na areia e deixa só o arco da concha

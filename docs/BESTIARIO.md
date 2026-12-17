@@ -26,6 +26,7 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 | Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 | Ceifador de Restolho | `stubble_reaper` | elite | 6 | Campina (lavouras longe da vila, sítios abandonados) | instalado em 2026-12-14 (2 fases), aguardando compilar e testar |
 | Bocudo do Vau | `ford_pike` | comum | 2 | Campina (rio: vau, ponte, moinho, lagoas ligadas) | instalado em 2026-12-16 (primeiro mob que nada), aguardando compilar e testar |
+| Ermitão-roda | `wheel_hermit` | comum | 3 | Campina (areia do litoral oeste) | instalado em 2026-12-17 (primeiro que se enterra), aguardando teste no jogo |
 
 Os mobs acima são anteriores à skill. Ganham entrada completa quando forem refeitos ou revisados
 pelo `/forge`. As versões de teste antigas foram apagadas (o Golem de Magma saiu por inteiro).
@@ -295,3 +296,35 @@ da travessia, como se alguma coisa rio acima o espantasse (o rio desce da Fenda)
 Arquivos: ficha `art/forge/fichas/ford_pike.md`, script `art/forge/mobs/ford_pike.py`. Usa o nado (`swim` no JSON:
 `MobSwim`, `SwimMoveControl`, `SwimStrollGoal`, `SwimmerCombatGoal`, spawn no fundo d'água em cardume) e o balanço
 no cliente (`model.dangle`) para inclinar o corpo no salto e arrastar as linhas dos anzóis.
+
+## Ermitão-roda (`wheel_hermit`)
+
+![Ermitão-roda](../art/forge/out/wheel_hermit/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| comum | 3 | Campina: a areia do litoral oeste, de 2 a 4 por trecho de praia, uns enterrados e outros passeando | Bestial | instalado em 2026-12-17 (primeiro mob que se enterra), aguardando teste no jogo |
+
+**Conceito.** Um caranguejo-ermitão do tamanho de um cachorro, com uma concha enrolada em disco, em pé nas costas como uma
+roda. Enterrado, é só uma concha velha na areia, com dois olhinhos de fora. Enfeita a concha com o que a maré traz: seis
+aparências sorteadas (creme, com corda e moeda, coral, com caco de garrafa, com cracas, com rede e boia).
+
+**Em combate.** Enterrado, acorda quando alguém chega a 4 blocos ou o acerta. *Bote da areia*: os olhos somem, a areia salta
+três vezes e, em 0,75 s, ele rasga para cima e fere (6) em volta, a até ~1,6 bloco. *Pinçada* (colado): recua, a pinça grande
+abre e treme, e fecha à frente (6). Depois costuma abrir espaço para *a roda* (3 a 6,5 blocos, recarga 5 s): recolhe-se
+inteiro, balança duas vezes e rola uns 6 blocos em linha reta (8), jogando para o lado quem estiver na linha. No fim tomba e
+fica **tonto cerca de 1 segundo**: a janela para bater. *Defesa* (recarga 8 s): três golpes seguidos, ou um acerto de 4 blocos
+ou mais, e ele se fecha na concha por 1,5 s. Fechado, passa só 30% do dano; ao abrir, rola contra o último que bateu, de perto ou
+de longe. Lição: sair da linha na balançada em vez de martelar; golpe dado enquanto ele está tonto não o faz se fechar. Sem
+alvo por 20 a 40 s, enterra-se onde estiver, se for areia, com a vida cheia; enterrado e sem ninguém perto, às vezes sai
+sozinho para passear.
+
+**Drops.** Concha de náutilo (12%), pepita de ouro como moeda velha (20%), linha (15%), garrafa de vidro (10%). XP 26, moedas
+1 a 3.
+
+**Lore.** O que a maré traz para a praia vem do casco encalhado: corda, caco de garrafa, moeda velha, rede. Os pescadores da foz
+dizem que, quem quer saber o que o navio levava, olha as conchas.
+
+Arquivos: ficha `art/forge/fichas/wheel_hermit.md`, script `art/forge/mobs/wheel_hermit.py`. Usa o dormente que se enterra
+(`burrow`: `MobBurrow`), a carapaça que se fecha (`guard`: `MobGuard`), sons com tick nos golpes e o empurrão de lado
+(`push`). Falta decidir a zona de spawn: ver a seção Spawn da ficha.

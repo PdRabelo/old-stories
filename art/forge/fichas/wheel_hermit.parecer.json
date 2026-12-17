@@ -1,0 +1,70 @@
+{
+ "data": "2026-12-17",
+ "animacoes": {
+  "perch": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "f0015ae57efc60e0"
+  },
+  "emerge": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "c4c85e81a1294000"
+  },
+  "surface": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "d772e083384e43f7"
+  },
+  "bury": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "17f9ef928b2f5b63"
+  },
+  "idle": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "c0665047316c783f"
+  },
+  "walk": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "5bf597816ae62383"
+  },
+  "run": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "bc5f8ad42b2ba847"
+  },
+  "hurt": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "2ee03808c65db79b"
+  },
+  "pinch": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "14942fc336befff9"
+  },
+  "roll": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "c6fc27b3f5fe7a31"
+  },
+  "guard": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "7218bad09c9a3325"
+  },
+  "guard_hit": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "73fa7347dbd923d2"
+  },
+  "roll_counter": {
+   "veredito": "ok",
+   "nota": "",
+   "hash": "8325e34c809df790"
+  }
+ }
+}

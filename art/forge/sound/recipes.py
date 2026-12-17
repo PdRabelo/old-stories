@@ -519,7 +519,8 @@ def whoosh(ctx, kind="pass", speed=1.0, pitch=1.0):
                   "shade": ("impact", 0.55, False), "hit": ("impact", 0.45, False),
                   "parry": ("impact", 0.6, False), "macula": ("impact", 0.5, False),
                   "scrape": ("impact", 1.4, False), "tear": ("impact", 0.8, False),
-                  "glass_hum": ("impact", 1.0, False), "shatter": ("impact", 0.9, False)}, speed=1.0, weight=1.0)
+                  "glass_hum": ("impact", 1.0, False), "shatter": ("impact", 0.9, False),
+                  "sheath": ("impact", 0.5, False), "iai": ("impact", 0.45, False)}, speed=1.0, weight=1.0)
 def blade(ctx, kind="swing", speed=1.0, weight=1.0):
     """Golpes de espada (R5 do Campeão Caído). O corte no ar segue a lição do vento (o uivo vem de ressonâncias
     estreitas que derivam, não de um filtro só varrendo): três faixas estreitas sobem e descem num sino rápido, sobre
@@ -600,6 +601,26 @@ def blade(ctx, kind="swing", speed=1.0, weight=1.0):
                 shards[k0:k1] += seg[:k1 - k0]
         thud = dsp.sine(c, 90 * (0.6 + 0.4 * np.exp(-t * 15))) * dsp.perc(ctx.n, 0.002, 0.12, 4)
         return dsp.highpass(dsp.reverb(dsp.lowpass(snap + shards * 0.7 + thud, 6000), "open", 0.15, ctx.seed), 30)
+    if kind == "sheath":
+        # a lâmina corre na bainha (couro e aço, grão em faixa que sobe) e encaixa: estalo seco, madeira por baixo
+        at = 0.17
+        slide = dsp.curve(ctx, [(0, 0), (0.03, 0.5), (at - 0.01, 1), (at + 0.01, 0), (T, 0)])
+        run = dsp.bandpass(c.noise("white"), 1500 + 1300 * np.clip(t / at, 0, 1), 3.0) * slide * 0.55
+        k = np.clip(t - at, 0, None)
+        on = (t >= at).astype(float)
+        click = dsp.lowpass(c.noise("white"), 4200) * np.exp(-k * 170) * on
+        wood = np.sin(2 * np.pi * 210 * k) * np.exp(-k * 38) * on
+        steel = sum(np.sin(2 * np.pi * f * k) * g for f, g in ((1180, 1.0), (2710, 0.4))) * np.exp(-k * 30) * on
+        out = run + click * 1.3 + wood * 0.8 + steel * 0.22
+        return dsp.highpass(dsp.reverb(dsp.lowpass(out, 6000), "open", 0.14, ctx.seed), 60)
+    if kind == "iai":
+        # um corte só: ataque instantâneo, o ar rasgado caindo de tom em ~0,1 s, sem corpo e quase sem cauda
+        fall = 900 + 2600 * np.exp(-t * 24)
+        air = dsp.bandpass(c.noise("pink"), fall, 2.2) * dsp.perc(ctx.n, 0.001, 0.12, 5) * 2.4
+        snap = dsp.lowpass(c.noise("white"), 5200) * dsp.perc(ctx.n, 0.0004, 0.018, 6)
+        thread = dsp.bandpass(c.noise("pink"), 1900, 22) * dsp.perc(ctx.n, 0.004, 0.3, 3) * 0.7
+        out = air + snap * 0.9 + thread
+        return dsp.highpass(dsp.lowpass(out, 7000), 120)
     # macula: chiado molhado que afunda, com estalinhos raros
     env = dsp.curve(ctx, [(0, 0), (0.03, 1), (T * 0.5, 0.5), (T, 0)])
     hiss = dsp.bandpass(c.noise("pink"), 900 * (1.2 - 0.5 * t / T), 1.4) * env

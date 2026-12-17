@@ -219,3 +219,10 @@ python -m forge.fx.v2 selftest               # gerador e ruído contra o Java (j
   mentira e a solta no `ticks` (use o mesmo número no `hold` do efeito). A fita sai amostrada como a malha.
 - Exemplo completo: `water_jet.py` (disparo na mão, voo com duas fitas, gotas no caminho, acerto com leque, coroa e
   mancha molhada).
+
+### Prévias de golpe de mob
+
+- `python -m forge.fx.v2.onmob <mob> <golpe> --phase N --skill <skill>`: rastros de osso na animação de verdade.
+- `python -m forge.fx.v2.compose line ...`: efeitos em trechos ao longo de uma linha.
+- `python -m forge.fx.v2.pov <mob> <golpe> <skill> --phase N --dist 10 --side 0 --sheet 15,54,62`: o que o jogador vê,
+  em perspectiva, no salão (`--hall`), com o mob, decalques, luzes, partículas, telas e sons do golpe. ~1 min.

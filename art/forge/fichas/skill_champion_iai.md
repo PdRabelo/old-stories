@@ -1,6 +1,7 @@
 # Ficha: Iai do Vão (`champion_iai`)
 
-> Status: rascunho em 2026-12-17, aguarda aprovação (PARADA 1) | R5 parte 2, efeito 8 de docs/CAMPEAO_REFORMA.md
+> Status: aprovada em 2026-12-17 (B, pilar continua protegendo) | prévia com som em 2026-12-17, aguarda aprovação
+> (PARADA 2); nada instalado | R5 parte 2, efeito 8 de docs/CAMPEAO_REFORMA.md
 
 ## Conceito
 - **Uma frase:** o mundo prende a respiração por seis notas, e um único traço branco corta tudo, menos o círculo onde
@@ -23,7 +24,7 @@
 Dano 2,2, alcance 24, raio seguro 2, corte no tick 62, 100 ticks no total e recarga 500 não mudam. Só o silêncio da
 trilha estica do tick 62 para o 68 (`silence_to_tick`), para o instante entre o corte e o baque ficar vazio.
 
-**Regra a confirmar:** hoje o corte exige linha de visão, então **ficar atrás de um pilar também salva**. A ficha do
+**Regra confirmada (manter):** hoje o corte exige linha de visão, então **ficar atrás de um pilar também salva**. A ficha do
 campeão só previa as duas saídas (círculo e rolar).
 - **Manter (recomendado):** o pilar é leitura natural de um corte, e a arena já usa pilares no ricochete e no salto.
 - Tirar: o corte atravessa o pilar, como a ficha original dizia. É uma condição no Java (`GeoRpgMob`, o teste de
@@ -76,3 +77,15 @@ camada `screen` estica textura na tela (o traço). Só a regra do pilar, se muda
 4. Atrás de um pilar (conforme a regra escolhida).
 5. Matá-lo ou trocar de fase no meio: o círculo e o escuro somem na hora.
 6. `/osfx claroes reduzir`, `/osfx tremor 0`, `/osfx qualidade baixa`: onde e quando continuam claros. Com shaders.
+
+## Desvios da prévia (2026-12-17)
+A prévia em primeira pessoa (`python -m forge.fx.v2.pov fallen_champion iai champion_iai --phase 3 --dist 10`) mudou
+quatro coisas que o cartão visto de cima não mostrava:
+- **O plano branco virou uma linha.** Um véu na altura do peito cobria metade da tela de branco. Agora é um aro fino
+  em pé, visto de dentro: a 11,5 blocos (para o salão de ~24x24, senão a parede esconde) e outro a 23,5 (lugar aberto).
+- **Cada marca ganhou uma chama fina em pé**, e as seis giraram 15 graus: só no chão elas não se contavam de longe, e de
+  frente para ele uma cobria o corpo e outra sumia atrás.
+- **Escuro próprio** (`iai_dark`), mais fechado que a vinheta comum; o véu do meio ficou em 14%.
+- **Rastro próprio do saque** (`champion_iai_blade`), de aço claro sem violeta e sem o som do corte comum.
+- Não foi feito: a poeira parando de cair perto do círculo (não há poeira constante na arena para parar).
+- Aviso aceito: o traço na tela não é `flash`; com "reduzir clarões" o QA mede zero transições fortes.

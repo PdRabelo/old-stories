@@ -32,6 +32,7 @@ ART = Path(__file__).resolve().parents[3]
 OUT = ART / "forge/out"
 ASSETS = ART.parent / "src/main/resources/assets/oldstories"
 SUB = 6                     # amostras por tick (o Java amostra a cada quadro)
+BLEND = 2                   # ticks de transição do controlador: no tick N do JSON a animação está em (N - 2) / 20 s
 BANDS = 10                  # faixas atravessando a lâmina (amostram a textura em u)
 
 
@@ -111,11 +112,11 @@ def run(mob, attack, phase=1, view=(30, 32), skill="champion_strikes", size=(520
         if not rows:
             return np.zeros(3)
         ts = np.array([r[0] for r in rows], float)
-        return np.array([np.interp(tk + 2, ts, [r[2] for r in rows]) * 16 * K, 0.0,
-                         -np.interp(tk + 2, ts, [r[1] for r in rows]) * 16 * K])
+        return np.array([np.interp(tk, ts, [r[2] for r in rows]) * 16 * K, 0.0,
+                         -np.interp(tk, ts, [r[1] for r in rows]) * 16 * K])
 
     def pose(tk):
-        t = min(tk, L - 1) / 20.0
+        t = max(0.0, min(tk, L - 1) - BLEND) / 20.0
         p = anims.pose(attack, t)
         if overlay:
             L2 = anims.length(overlay)

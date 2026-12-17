@@ -119,3 +119,16 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
 - **Habilidade de mob também usa a forja de efeitos:** sem `skill()`, só `fx()`; o JSON do mob aponta o id (`"fx"` do `ground_slam`/`rally_cry`) e o Java toca com `FxNet.play` no impacto. Bufe visível = efeito de status próprio (`ModEffects`, tag `#oldstories:visual`, `status_fx()`, ícone em `world_textures()` `mob_effect/<nome>`, lang): nunca prender o visual ao efeito vanilla (Força), senão todo mundo com Força ganha a aura.
 - **O motor não liga duas entidades** (nenhuma camada lê duas posições). O fio de brasa do líder até cada atendida saiu como poeira e faíscas do servidor (`rally_cry.link`); se virar necessidade geral, a lacuna é uma camada `link` (cliente lê as duas entidades por quadro).
 - **Anel no chão:** `mesh` `form="ring"` com `inner` alto e uma textura de faixa (preto = nada) lê bem como onda; dois anéis (laranja e branco-quente mais fino) dão profundidade. Aura de corpo pequeno precisa de mais brasas e luz maior do que parece (primeira versão sumia no cartão).
+
+## Iai do Campeão (champion_iai, 2026-12-17)
+- **Efeito de arena se julga em primeira pessoa** (`python -m forge.fx.v2.pov <mob> <golpe> <skill> --dist N`): o cartão
+  visto de cima aprovou um plano branco que, do olho do jogador, cobria metade da tela, e marcas no chão que a 12
+  blocos viram um risco. Marca que precisa ser contada de longe fica **em pé** (camada `light` com textura fina).
+- **Linha de parede a parede** = `mesh` `cylinder` fino visto de dentro. O raio tem de caber na sala (a parede esconde
+  o resto); vários aros viram radar.
+- **Contagem presa a um tempo musical:** um passe de decalque por nota, com a curva em ticks (`_steps`), e o
+  `apply_champion` confere os ticks do JSON contra o `CONST`.
+- **Traço na tela:** camada `screen` com `vignette=1.0` e a textura do traço, um quadro por camada.
+- `column`, `ring` e `disc` repartem o ângulo por igual entre as que nascem no mesmo tick: taxa baixa sai em raios.
+  Para cinza espalhada, poucas levas grandes com `yaw` diferente.
+- Tick do JSON = segundo da animação × 20 + 2 (transição do controlador): prévia em cima do mob precisa descontar.

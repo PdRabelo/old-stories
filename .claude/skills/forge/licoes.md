@@ -270,3 +270,61 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   corpo (≤10°); tufos pendendo. Para achar o culpado, renderize a frente tirando um grupo de cartas por vez.
 - **Faixa escura de "boca aberta":** linha de lábio pintada também na face da frente (focinho e queixo) soma com a trufa
   e vira boca escancarada de frente. Linha da boca só nas faces laterais.
+
+## Ceifador de Restolho: boneco travado, foice na mão, 2 fases (stubble_reaper, 2026-12-14)
+- **Movimento "parado e estalo" é um ajudante, não um easing.** `snapkeys`/`jerk` no script: cada pose fica IMÓVEL
+  até o tempo da próxima menos o estalo (0,05 a 0,1 s, `easeOutCubic`) e pode passar do ponto e corrigir (`over`).
+  Poses inteiras num dict por instante; osso ausente volta ao repouso. A palha (e só ela) fica viva: vento em seno e
+  uma mola que reage à VELOCIDADE do corpo (derivada da trilha), não ao ângulo: com o ângulo a palha fica torta
+  enquanto o corpo segura a pose.
+- **Arma longa na mão: mire no mundo, não no braço.** O osso da arma é filho da mão; o valor de animação que dá a
+  direção de mundo desejada (cabo para lá, lâmina para cá) sai da rotação acumulada dos pais na pose (`scythe_value`).
+  Desconte o `root` se ele gira (a Roda gira o `root`), e escolha o caminho curto entre chaves (±180).
+- **O punho que envolve o cabo mora no osso da arma.** Então a arma não desliza na mão (o punho iria junto); para
+  alcançar mais, estique o braço.
+- **Cabo comprido que vai até o chão afunda** sempre que o corpo abaixa (passada, agachada): deixe o pé do cabo um
+  palmo acima do chão no repouso.
+- **Perna reta não acompanha pelve alta.** Com a passada medida (stride × apoio), a pelve tem de descer até
+  √(perna² − (meia passada)²); acima disso o pé sai do chão e o QA mede apoio baixo (23% em vez de 44%).
+- **Golpe duplo:** dois impactos a menos de 10 ticks contam como um. A ficha pedia 0,7 e 1,05 s; ficou 0,7 e 1,3.
+- **Fase 2 que tira roupa:** a variante de textura deixa os materiais de pano e palha transparentes (embrulhe
+  `face_paints[nome]` e devolva `alpha=0` com a variante ligada); o controlador de fase só faz o voo da palha no
+  estouro. A textura troca no `burst_tick`.
+- **Nome de partícula não pode repetir nome de cor da pintura** (`DIRT` era a cor de terra e virou dict de partícula:
+  o build quebra dentro de um material).
+- **"Parado e estalo" só nos golpes.** Na locomoção ele lê como robô (o usuário reclamou do andar e da corrida com
+  braço travado e perna fluida). Andar/correr em seno contínuo no corpo todo; o estalo fica na cabeça e nos ataques.
+- **Arma de cabo longo: mão no pé do cabo.** Segurar no meio deixa a arma curta e o golpe feio. Ao mudar a pega,
+  reângule cada golpe com um script de cinemática direta que imprime a ponta da lâmina e a menor altura por instante
+  (rápido, sem build completo); o build só avisa o pior quadro.
+- **Cintilação em GIF parece z-fighting.** O pontilhado do GIF muda por quadro. Antes de caçar faces coplanares,
+  confira um quadro em PNG; `anim_gif` agora salva sem pontilhado e, para mostrar ao usuário, prefira WebP animado.
+- **`reach` é somado a uma caixa que já é grande.** O golpe acerta quem encosta em
+  `hitbox + sqrt(2,04) - 0,6 + reach`, um quadrado (1,41 vez mais longe na diagonal). Um `reach` "do tamanho da
+  arma" acerta quase 1 bloco além da lâmina. Use a linha `alcance` do `qa.txt` (ponto do modelo mais longe dentro
+  do arco, no quadro do golpe) e ajuste até ficar OK.
+- **Knockback é velocidade, não distância.** `knockback` vira blocos por tick no jogador, que arrasta 0,91 por tick
+  no ar: 1,0 já joga ~10 blocos, 2,4 joga ~24. Para "empurra ~3 blocos", use 0,1 a 0,2; para dar peso, `lift`.
+- **Efeito que ninguém vê não existe.** O usuário julga pelos vídeos; o `--gif` agora desenha as partículas do JSON
+  (`forge/mobfx.py`). Se a prévia não mostra, ele vai achar que o golpe está sem efeito.
+- **Golpe de dois acertos: o 1º não pode empurrar.** O dano vanilla já empurra 0,4 e o `knockback` do 1º acerto
+  soma a isso; com 0,5 o jogador sai do alcance antes do 2º e o golpe vira um só. Use 0,05 no 1º (fica em 0,25,
+  menos que o vanilla) e uma investida mirada entre os acertos; o empurrão forte vai no último. A linha `combo`
+  do `qa.txt` simula isso.
+
+- **Mob que nada: `swim` no nível de cima do JSON** (`MobSwim`, em `Habits`; o `Model` está no limite de 16 campos).
+  Ele reaproveita o voo novo: o mob ganha um `Flight` equivalente (`asFlight`), então a investida mirada, o freio
+  depois do golpe e a luta em órbita com fichas (`max_divers`) são os do voo. O controle de nado prende todo destino
+  na coluna d'água (Y entre o fundo e a lâmina menos `surface_gap`; ponto em terra vira o último ponto com água na
+  reta). Sem `FloatGoal`, alvo só na água, salto e debater no seco vêm do JSON (`leap`, `stranded`).
+- **A inclinação do corpo no salto não precisa de animação nem de renderer:** um osso vazio entre `root` e `body`
+  (`swim_pitch`) com `model.dangle` `dir [0,0,1]` e ganho positivo: o focinho sobe quando o mob sobe e desce quando
+  ele cai. O mesmo serve para o voador que mergulha.
+- **Deitado de lado (flop), a dobra lateral vira vertical:** a onda da cauda em seno entra no chão metade do tempo.
+  Use só o lado que sobe (`0,5·(1−cos)`) e apoie pela parte mais larga (a pá da cabeça), não pelo flanco.
+- **`render_mul` encolhe o modelo no jogo; as medidas em blocos do QA precisam dividir por ele.** A linha `alcance`
+  media o peixe 1,7× maior. Corrigido em `weapon_reach_qa`. Mob abaixo de ~0,6 bloco fica com o aviso "caixa maior
+  que o golpe" mesmo com `reach` 0: a caixa vanilla já passa 0,83 bloco da hitbox. Aceite e conte com a investida
+  para encostar.
+- **Marcha de quem anda por velocidade direta** (nado, voo com `cruise_speed`): a estimativa de taxa usa
+  `cruise_speed × movement`, não o atributo `speed` do chão (`gait_states`).

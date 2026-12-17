@@ -337,5 +337,11 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   (chegou a 1,3 px: contorno serrilhado). Se a forma saiu torta sem motivo, olhe o `inflate` no geo.json. Desloque cada gomo
   1/12 px em ciclo de 3 (um terço do degrau de 0,25 da meia largura) e apoie enfeite na largura REAL, já arredondada.
 - **Parede que olha para o eixo acende filete claro** no meio da espiral: pinte-a no tom do sulco.
+- **Peça que some ao recolher: escala zero, não 0,1.** Encolhida, as folgas entre as caixas somem e o z-fighting incha o modelo
+  inteiro; com zero o verificador ignora. Se um filho precisa continuar visível (a pinça que tampa a boca), o pai fica em 0,3 e o
+  filho compensa no mundo, quadro a quadro (`close`).
+- **Duas peças paralelas numa pose parada** (pinça rente à boca) espalham conflito: torça 4 a 6 graus.
+- **Roda que rola:** meça o ponto mais baixo em cada ângulo (`rest_height`) e apoie ali; no fim, troque -720 por 0 num corte de 1 ms,
+  senão a animação seguinte desenrola a roda.
 - **Teste as poses extremas junto com a forma** (enterrado, fechado, rolando): o corpo furava a concha e faltava um osso acima
   da concha e do corpo (`wheel`) para os dois rolarem juntos.

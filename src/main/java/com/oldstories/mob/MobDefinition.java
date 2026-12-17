@@ -90,17 +90,21 @@ public record MobDefinition(
 
     /**
      * Hábitos: "movement" (velocidades por estado), "temperament" (mob neutro, ver {@link Temperament}),
-     * "sounds" (sons próprios, ver {@link MobSounds}), "spacing" (ritmo da luta no chão, ver {@link Spacing}) e
-     * "swim" (o mob vive dentro d'água, ver {@link MobSwim}). Agrupados só no código, pelo limite de campos do codec.
+     * "sounds" (sons próprios, ver {@link MobSounds}), "spacing" (ritmo da luta no chão, ver {@link Spacing}),
+     * "swim" (o mob vive dentro d'água, ver {@link MobSwim}), "burrow" (o dormente que se enterra onde está, ver
+     * {@link MobBurrow}) e "guard" (a carapaça que se fecha e responde, ver {@link MobGuard}). Agrupados só no código, pelo limite de campos do codec.
      */
     public record Habits(Movement movement, Optional<Temperament> temperament, Optional<MobSounds> sounds,
-                         Optional<Spacing> spacing, Optional<MobSwim> swim) {
+                         Optional<Spacing> spacing, Optional<MobSwim> swim, Optional<MobBurrow> burrow,
+                         Optional<MobGuard> guard) {
         public static final MapCodec<Habits> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Movement.CODEC.optionalFieldOf("movement", Movement.DEFAULT).forGetter(Habits::movement),
                 Temperament.CODEC.optionalFieldOf("temperament").forGetter(Habits::temperament),
                 MobSounds.CODEC.optionalFieldOf("sounds").forGetter(Habits::sounds),
                 Spacing.CODEC.optionalFieldOf("spacing").forGetter(Habits::spacing),
-                MobSwim.CODEC.optionalFieldOf("swim").forGetter(Habits::swim)
+                MobSwim.CODEC.optionalFieldOf("swim").forGetter(Habits::swim),
+                MobBurrow.CODEC.optionalFieldOf("burrow").forGetter(Habits::burrow),
+                MobGuard.CODEC.optionalFieldOf("guard").forGetter(Habits::guard)
         ).apply(instance, Habits::new));
     }
 
@@ -420,6 +424,14 @@ public record MobDefinition(
 
     public Optional<MobSwim> swim() {
         return habits.swim();
+    }
+
+    public Optional<MobBurrow> burrow() {
+        return habits.burrow();
+    }
+
+    public Optional<MobGuard> guard() {
+        return habits.guard();
     }
 
     public int xp() {

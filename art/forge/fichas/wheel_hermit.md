@@ -1,6 +1,8 @@
 # Ficha: Ermitão-roda (`wheel_hermit`)
 
-> Status: ficha aprovada pelo usuário (2026-12-17), com a defesa da concha; forma pronta, aguardando aprovação.
+> Status: ficha aprovada pelo usuário (2026-12-17), com a defesa da concha; forma aprovada (2026-12-17); animações, comportamento e Java prontos, aguardando o
+> parecer da folha de revisão. Nada instalado.
+> Revisão: https://claude.ai/artifact/3hbrnXz6pCWbvVqfaxG5yz (slug 15dd82a6-463f-41e1-af89-295a83cba561)
 > Variação escolhida: "concha-roda" (1 de 3; as outras eram o Búzio alto e a Concha de destroços).
 
 ## Conceito
@@ -127,6 +129,11 @@ Resistência, nunca imunidade (GDD §9.3). Recarga única de 8 s para os dois ga
 
 - **A rolada gira a concha 2 voltas.** A troca de animação depois de um giro de 720° desenrolaria a roda; a animação
   desacelera, tomba e acerta o ângulo na volta do tonto (detalhe da fase 4).
+
+> **Ajustes da fase 4 (2026-12-17), contra a ficha:** `perch` tem 4 s (com 2 s os olhos sumiam toda hora); a corrida tem ciclo de 0,40 s;
+> a roda começa de 3 a 6,5 blocos (de 8 ela parava antes do alvo); `lift` da roda 0 e do bote 0,06 (o dano do vanilla já ergue 0,4, e
+> 0,2 jogava o jogador ~2 blocos para cima). Entraram duas animações: `surface` (sair sozinho, 1,6 s) e `guard_hit` (a concha treme a
+> cada golpe). Golpe levado enquanto ele está tonto não conta para fechar a concha.
 
 ## Java novo: `burrow` (aprovado pelo usuário na entrevista)
 Extensão do mob dormente (`model.dormant`), num bloco novo `burrow` no nível de cima do JSON (como o `swim`), para valer

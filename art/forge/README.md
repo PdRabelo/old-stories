@@ -28,6 +28,8 @@ apoiado escorrega (régua da revisão: ponto fixo da sola enquanto está a até 
 O usuário marca aprovar/refazer com nota e copia o parecer.
 - **Só o que mudou:** um cache por hash (animação + camada + raiz + passada + geo + textura) refaz só os GIFs que
   mudaram; `--todas` força tudo; `--anim a,b` (ou `rotulo:nome` de companheiro) restringe.
+- **Efeitos:** com `"efeitos": true` no roteiro, os GIFs trazem as partículas do JSON, o boneco-alvo, a área de acerto e o avanço das
+  investidas (`mobfx.py`). Use em todo mob novo: foi aí que apareceram um empurrão alto demais e areia tapando o bicho.
 - **Parecer:** `--parecer <arquivo com o texto colado>` grava `fichas/<mob>.parecer.json` com o hash de cada animação
   naquele momento (grave **antes** de mexer nas animações). A página seguinte mostra o veredito anterior, marca
   "refeita" o que mudou e já traz aprovada a que foi aprovada e não mudou.
@@ -180,6 +182,23 @@ Com `cruise_speed` o voador luta pelo `FlyerCombatGoal` (bloco `flight.combat`):
 investida); `"follow_up": "<anim>"` emenda outro golpe sem circular (combo). Investidas (`lunges` com `forward` > 0) miram onde o alvo
 vai estar e o embalo freia depois do golpe. O `qa.txt` avisa (`reach ...`) golpe sem investida com `max_range` maior que o alcance real
 (`reach` + 0,83 da caixa de ataque vanilla): ele armaria no ar e erraria.
+
+### Mob que se enterra: `burrow` (2026-12-17, `wheel_hermit`)
+Bloco no nível de cima do JSON (`mob/MobBurrow.java`), junto com `model.dormant`: enterrado é o dormente (`perch`, `wake_range`, `wake_anim`).
+Nasce enterrado ou andando (`start_buried_chance`), enterra-se **onde está** depois de `rebury_after_ticks` sem alvo, só em `blocks`, e às
+vezes sai sozinho (`surface_after_ticks`, `surface_anim`). O despertar pode ser um golpe em volta (`wake_hits`). A areia voando
+(`dig_particles_every`) e a hitbox baixa (`buried_height`) são do Java. A zona de spawn só o põe em cima de um dos `blocks`.
+Animações: `perch` (loop), a de `wake_anim` e `surface` começam na pose de `perch`; a de `rest_anim` termina nela.
+
+### Carapaça que se fecha e responde: `guard` (2026-12-17, `wheel_hermit`)
+Bloco no nível de cima (`mob/MobGuard.java`; não é o `boss.guard` do duelista): fecha com `melee_hits` golpes seguidos ou um acerto de longe
+(`ranged_min_distance`), passa só `damage_taken` do dano, treme (`hit_anim`) e abre com o golpe `follow_up`, que fica fora do sorteio. Golpe
+levado na recuperação de um ataque dele não conta: é a janela do jogador. A `hit_anim` começa e termina fechada.
+
+### Sons e empurrão dos golpes (2026-12-17)
+- `attacks[].sounds`: lista de sons com `tick` (a areia enquanto rola, a batida do tombo). O `sound` antigo continua tocando no começo.
+- `hits[].push`: `"forward"` (padrão), `"side"` (para o lado da linha: investida que passa) ou `"out"` (para longe do centro).
+- O dano do vanilla já ergue 0,4: `lift` 0,2 com knockback joga o jogador ~2 blocos para cima. Para "de leve", 0 a 0,06.
 
 ### Impacto do `ground_slam`
 `hit_sounds` (lista, toca junto com `hit_sound`) e `fx` (id de um efeito V2, ex.: `"oldstories:gargoyle_slam"`): tocado no ponto do

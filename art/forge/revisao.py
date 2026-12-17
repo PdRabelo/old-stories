@@ -63,8 +63,20 @@ class Subject:
         self.raw = {k.split(".")[-1]: v for k, v in raw.items()}
         self.base_hash = _sha(*(p.read_bytes() for p in (d / f"{mob_id}.geo.json", d / f"{mob_id}.png")))
 
+        # um bloco do jogo em unidades da geometria: o modelo é desenhado a render_scale (1/k vezes o render_mul)
+        self.block = 16.0 / float(self.mob.get("model", {}).get("render_scale") or 1.0 / self.k)
+        self.effects = False                          # "efeitos": true no roteiro
+
     def names(self):
         return list(self.raw)
+
+    def fx(self, name):
+        """Partículas do JSON, boneco-alvo, área de acerto e o avanço das investidas (mobfx), ou None."""
+        if not self.effects:
+            return None
+        from .mobfx import MobFx
+        f = MobFx(self.mob, name, length=self.anims.length(name), lag=2, units=self.block)
+        return f if f.tl["bursts"] or f.tl["hits"] else None
 
     def key(self, name):
         return f"{self.label}:{name}" if self.label else name
@@ -89,7 +101,7 @@ class Subject:
         for g in model.get("gaits", []):
             if g["anim"] == name:
                 d = GAIT_DIRS[g.get("dir", "forward")]
-                v = g["stride"] * 16 / g["cycle"] * K
+                v = g["stride"] * self.block / g["cycle"]
                 return (lambda t: (d[0] * v * t, d[1] * v * t)), "passada"
         return None, None
 
@@ -103,9 +115,11 @@ class Subject:
     def anim_hash(self, name, overlay):
         model = self.mob.get("model", {})
         gait = [g for g in model.get("gaits", []) if g["anim"] == name]
-        return _sha(self.base_hash.encode(), json.dumps([self.raw[name], self.raw.get(overlay),
-                                                         model.get("root_motion", {}).get(name), gait],
-                                                        sort_keys=True).encode())[:16]
+        parts = [self.raw[name], self.raw.get(overlay), model.get("root_motion", {}).get(name), gait]
+        if self.effects:
+            from .mobfx import _bursts
+            parts.append(_bursts(self.mob, name))
+        return _sha(self.base_hash.encode(), json.dumps(parts, sort_keys=True).encode())[:16]
 
 
 def _sha(*parts):
@@ -122,6 +136,10 @@ def frame_cams(subj, name, overlay):
                           for i in range(9)])
     pts = pts[pts[:, 1] >= 0]                            # o que está embaixo do chão não aparece (clip_ground)
     pts = np.r_[pts, [[0, 0, 0]]]                        # o chão sob a entidade entra no quadro
+    fx = subj.fx(name)
+    if fx is not None and fx.has_target:                 # o boneco-alvo, perto; o mob é quem tem de ficar grande no quadro
+        z = -min(fx.target0, 1.3) * subj.block
+        pts = np.r_[pts, [[0, 0, z], [0, 1.2 * subj.block, z]]]
     cams = []
     for yaw, pitch in VIEWS:
         c = R.Camera(yaw, pitch, 1.0, (0, 0, 0), VIEW_SIZE)
@@ -140,13 +158,18 @@ def render_gif(subj, name, overlay, root, path, scale_cap=None):
     if scale_cap:                                         # o corpo no mesmo tamanho em todas as animações
         cams = [(y, p, min(s, scale_cap[i]), c) for i, (y, p, s, c) in enumerate(cams)]
     frames = []
+    fx = subj.fx(name)
     for i in range(n):
         t = L * i / n
         pose = subj.pose(name, overlay, t)
+        under, over = fx.layers(t) if fx else (None, None)
+        shift = None if root is None else root(t)
+        if shift is None and fx and fx.tl["lunges"]:     # a investida empurra a entidade: o chão anda por baixo
+            shift = (0.0, -fx.frame(t)["mob_z"] * subj.block)
         out = Image.new("RGB", (VIEW_SIZE[0] * len(cams), VIEW_SIZE[1]), (236, 233, 240))
         for j, (yaw, pitch, scale, center) in enumerate(cams):
             im = R.render(subj.geo, subj.tex, pose, R.Camera(yaw, pitch, scale, center, VIEW_SIZE), ssaa=1,
-                          ground_shift=None if root is None else root(t), clip_ground=True)
+                          ground_shift=shift, clip_ground=True, under=under, over=over)
             out.paste(im, (VIEW_SIZE[0] * j, 0))
         ImageDraw.Draw(out).text((6, 4), f"{name}  {t:.2f}s" + (f"  (+{overlay})" if overlay else ""),
                                  fill=(40, 40, 50))
@@ -266,6 +289,7 @@ def main(argv):
     parecer = json.loads(pp.read_text(encoding="utf-8")).get("animacoes", {}) if pp.exists() else {}
 
     main_subj = Subject(mob_id)
+    main_subj.effects = bool(spec.get("efeitos"))
     sections = []
     plan = []                                     # (subj, grupo, nome, camada, nota)
     groups = spec.get("grupos") or auto_groups(main_subj)

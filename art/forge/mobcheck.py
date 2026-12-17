@@ -416,8 +416,9 @@ def first_hit_gap(attack: dict, root_motion: dict | None = None) -> float | None
         return None
     h = hits[0]
     travel = 0.0
+    end = h["tick"] + h.get("window", 0)                # com janela o alcance é medido de novo até o fim dela
     for lunge in attack.get("lunges", []):
-        n = h["tick"] - lunge.get("tick", 0)
+        n = end - lunge.get("tick", 0)
         if n > 0 and not lunge.get("aim"):
             f = lunge.get("forward", 0.0)
             travel += f * (1 - GROUND_DRAG ** n) / (1 - GROUND_DRAG)
@@ -643,6 +644,18 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
         if guard and guard.get("riposte", "riposte") not in attacks:
             rep.err("model.boss.guard", f"riposte {guard.get('riposte', 'riposte')!r} não existe em model.attacks")
 
+    # --- enterrar-se e fechar-se na carapaça (MobBurrow, MobGuard)
+    if "burrow" in data:
+        dormant = model.get("dormant")
+        if not dormant:
+            rep.err("burrow", "precisa de model.dormant (o despertar e a pose enterrada são os dele)")
+        for i, h in enumerate(data["burrow"].get("wake_hits", [])):
+            if dormant and h.get("tick", 0) >= dormant.get("wake_ticks", 40):
+                rep.err(f"burrow.wake_hits[{i}]", "tick depois do fim do despertar (wake_ticks): nunca sai")
+    follow = data.get("guard", {}).get("follow_up")
+    if follow and follow not in attacks:
+        rep.err("guard.follow_up", f"golpe {follow!r} não existe em model.attacks")
+
     # --- animações citadas
     anims = _animations(model.get("geo", ""), anim_path) if model.get("geo") else None
     if anims is not None:
@@ -653,6 +666,9 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                 wanted.add(v)
         for g in model.get("gaits", []):
             wanted.add(g.get("anim", ""))
+        if "burrow" in data:
+            wanted.add(data["burrow"].get("surface_anim", "surface"))
+        wanted |= {data.get("guard", {}).get(k, "") for k in ("anim", "hit_anim")}
         for name in sorted(w for w in wanted if w and w not in anims):
             rep.err("model", f"animação {name!r} não existe em {model['geo'].split(':')[-1]}.animation.json")
 

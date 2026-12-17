@@ -20,8 +20,10 @@ import com.oldstories.mob.BossAi;
 import com.oldstories.mob.BossKit;
 import com.oldstories.fx.FxNet;
 import com.oldstories.mob.MobAttack;
+import com.oldstories.mob.MobBurrow;
 import com.oldstories.mob.MobDangle;
 import com.oldstories.mob.MobDefinition;
+import com.oldstories.mob.MobGuard;
 import com.oldstories.mob.MobSwim;
 import com.oldstories.entity.goal.NeutralWarnGoal;
 import com.oldstories.mob.Temperament;
@@ -58,6 +60,7 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -252,6 +255,29 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private int idleTicks;
     private int returnToPerchTicks;
     private UUID wakeTarget;
+
+    // --- Enterrar-se ("burrow" do JSON, ver MobBurrow; só no servidor; null = o dormente volta ao poleiro) ---
+    private static final int CALM_TICKS = 100;
+    private MobBurrow burrow;
+    private float fullHeight = 1.95F;
+    /** Ticks enterrado, e com quantos ele sai sozinho. */
+    private int buriedTicks;
+    private int surfaceAt;
+    /** Saindo sozinho da areia, sem golpe: ticks que faltam. */
+    private int surfaceTicksLeft;
+    /** Com quantos ticks sem alvo ele se enterra de novo. */
+    private int reburyAt;
+    /** Desistiu de quem o puxou longe demais: por tantos ticks não pega alvo. */
+    private int calmTicks;
+
+    // --- Fechar-se na carapaça ("guard" do JSON, ver MobGuard; só no servidor; null = não se defende) ---
+    private MobGuard shellGuard;
+    private int shellTicks;
+    private long shellReadyAt;
+    /** Levou os golpes que fazem fechar, mas estava no meio de um ataque. */
+    private boolean shellPending;
+    private LivingEntity shellAttacker;
+    private final java.util.ArrayDeque<Long> shellHits = new java.util.ArrayDeque<>();
 
     /** Raio da busca de outros da família (grito, alerta, despertar por dano); cada mob limita o seu no JSON. */
     private static final double FAMILY_SEARCH_RANGE = 64.0;
@@ -514,11 +540,20 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                     entityData.set(DATA_PHASE, PHASE_MULTI + 2);
                 }
             });
+            fullHeight = model.height();
             model.dormant().ifPresent(config -> {
                 dormant = config;
-                entityData.set(DATA_DORMANT, true);
-                entityData.set(DATA_STONE, 1F);
+                burrow = definition.burrow().orElse(null);
+                boolean asleep = burrow == null || getRandom().nextFloat() < burrow.startBuriedChance();
+                entityData.set(DATA_DORMANT, asleep);
+                entityData.set(DATA_STONE, asleep ? 1F : 0F);
+                if (burrow != null) {
+                    setBuriedHeight(asleep);
+                    surfaceAt = MobBurrow.roll(burrow.surfaceAfterTicks(), getRandom());
+                    reburyAt = MobBurrow.roll(burrow.reburyAfterTicks(), getRandom());
+                }
             });
+            shellGuard = definition.guard().orElse(null);
             refreshDimensions();
         });
         definition.temperament().ifPresent(config -> {
@@ -529,9 +564,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     // --- Temperamento neutro (ver Temperament) ---
 
-    /** Neutro que ainda não "entrou" na luta, ou uivando: fica parado e não começa golpe. */
+    /** Neutro que ainda não "entrou" na luta, uivando, ou fechado na carapaça: fica parado e não começa golpe. */
     public boolean isHoldingStill() {
-        return temperament != null && (!engaged || howlTicks > 0);
+        return shellTicks > 0 || temperament != null && (!engaged || howlTicks > 0);
     }
 
     /** Encerra a animação de ação em curso, se for esta. */
@@ -637,8 +672,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (perchPos == null) {
             // A estátua é decoração: olha para um ponto cardeal (o mais perto de como nasceu) e volta sempre para ele.
             perchPos = position();
-            perchYaw = Math.round(getYRot() / 90F) * 90F;
+            perchYaw = burrow != null ? getYRot() : Math.round(getYRot() / 90F) * 90F;
             facePerch();
+            if (isBuried() && !canBurrowHere()) {
+                finishWake();                // nasceu fora da areia: já nasce andando
+            }
         }
         if (!isAlive()) {
             return;
@@ -652,8 +690,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 Player called = answerTarget == null ? null : level().getPlayerByUUID(answerTarget);
                 answerTarget = null;
                 startWake(called);
+            } else if (surfaceTicksLeft > 0) {
+                tickSurfacing();
             } else if (wakeTicksLeft > 0) {
                 int elapsed = dormant.wakeTicks() - wakeTicksLeft;
+                if (burrow != null) {
+                    burrowWakeStep(elapsed);
+                }
                 if (elapsed > 0 && level() instanceof ServerLevel server) {
                     Burst.emitAt(dormant.wakeParticles(), elapsed, server, this, null);
                 }
@@ -670,11 +713,20 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 }
             } else if (resting) {
                 setStone(1F - actionTicksLeft / (float) Math.max(1, dormant.restAnimTicks()));
+                digStep(dormant.restAnimTicks() - actionTicksLeft);
                 if (actionTicksLeft > 0 && --actionTicksLeft == 0) {
                     clearAction();
                     resting = false;
                     setStone(1F);
+                    if (burrow != null) {
+                        setBuriedHeight(true);
+                        setHealth(getMaxHealth());
+                    }
                 }
+            } else if (burrow != null && burrow.surfaces() && ++buriedTicks >= surfaceAt
+                    && level().getNearestPlayer(this, dormant.wakeRange() * 2) == null) {
+                surfaceTicksLeft = burrow.surfaceAnimTicks();
+                playAction(burrow.surfaceAnim(), surfaceTicksLeft);
             } else if (tickCount % WAKE_CHECK_TICKS == 0) {
                 Player near = watchedPlayer(position());
                 if (near != null) {
@@ -728,6 +780,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         lines.event("wake");
         entityData.set(DATA_DORMANT, false);
         setStone(0F);
+        if (burrow != null) {
+            setBuriedHeight(false);
+            resting = false;
+            surfaceTicksLeft = 0;
+            buriedTicks = 0;
+            reburyAt = MobBurrow.roll(burrow.reburyAfterTicks(), getRandom());
+        }
         clearAction();
         idleTicks = 0;
         returnToPerchTicks = 0;
@@ -749,6 +808,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
      * de "leash_range" blocos do poleiro.
      */
     private void tickAwake() {
+        if (burrow != null) {
+            tickAwakeBurrower();
+            return;
+        }
         if (returningToPerch) {
             tickReturn();
             return;
@@ -795,6 +858,257 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         setTarget(null);
         clearThreat();
         getNavigation().stop();
+    }
+
+    // --- Enterrar-se (ver MobBurrow) ---
+
+    /** A hitbox de enterrado é só o que aparece na areia. */
+    private void setBuriedHeight(boolean buried) {
+        entityData.set(DATA_HEIGHT, buried ? burrow.buriedHeight() : fullHeight);
+    }
+
+    private BlockState groundState() {
+        return level().getBlockState(BlockPos.containing(getX(), getY() - 0.2, getZ()));
+    }
+
+    private boolean canBurrowHere() {
+        return burrow.accepts(groundState());
+    }
+
+    /** O bloco de baixo quebrando (partículas e som), como a tartaruga do vanilla ao botar ovo. */
+    private void digStep(int elapsed) {
+        if (burrow == null || burrow.digParticlesEvery() <= 0 || elapsed % burrow.digParticlesEvery() != 0) {
+            return;
+        }
+        BlockState ground = groundState();
+        if (!ground.isAir()) {
+            level().levelEvent(2001, blockPosition(), Block.getId(ground));
+        }
+    }
+
+    /** Um tick do despertar que é um golpe: vira para quem o acordou, cava e acerta em volta. */
+    private void burrowWakeStep(int elapsed) {
+        int first = burrow.firstWakeHit(dormant.wakeTicks());
+        Player cause = wakeTarget == null ? null : level().getPlayerByUUID(wakeTarget);
+        if (cause != null && elapsed < first - 2) {
+            turnTowards(cause, 20F);
+        }
+        if (elapsed < first) {
+            digStep(elapsed);
+        }
+        for (MobAttack.Hit hit : burrow.wakeHits()) {
+            if (hit.tick() == elapsed) {
+                setBuriedHeight(false);
+                strikeAround(hit);
+            }
+        }
+    }
+
+    /** Acerta todo jogador no raio (a caixa de ataque mais "reach"), sem arco: o golpe sai do chão para todos os lados. */
+    private void strikeAround(MobAttack.Hit hit) {
+        double vertical = Math.max(hit.reachUp(), MIN_REACH_UP);
+        AABB area = getAttackBoundingBox().inflate(hit.reach(), vertical, hit.reach());
+        double radius = area.getXsize() * 0.5;
+        boolean connected = false;
+        for (Player victim : level().getEntitiesOfClass(Player.class, area,
+                player -> !player.isCreative() && !player.isSpectator())) {
+            double dx = victim.getX() - getX();
+            double dz = victim.getZ() - getZ();
+            double edge = radius + victim.getBbWidth() * 0.5;
+            if (dx * dx + dz * dz > edge * edge) {
+                continue;
+            }
+            float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage();
+            if (victim.hurt(damageSources().mobAttack(this), damage)) {
+                connected = true;
+                setLastHurtMob(victim);
+                applyPush(victim, hit);
+            }
+        }
+        if (connected) {
+            hit.sound().ifPresent(sound -> sound.play(level(), this));
+            if (level() instanceof ServerLevel server) {
+                for (Burst burst : hit.particles()) {
+                    burst.emit(server, this, null);
+                }
+            }
+        }
+    }
+
+    /** Saindo sozinho, sem golpe. Quem apanha no meio termina de sair e revida. */
+    private void tickSurfacing() {
+        digStep(burrow.surfaceAnimTicks() - surfaceTicksLeft);
+        if (--surfaceTicksLeft == 0) {
+            finishWake();
+        }
+    }
+
+    /**
+     * Acordado: passeia até dar o prazo e se enterra onde estiver, se o chão servir. Em luta, a coleira conta de onde
+     * ele estava quando pegou o alvo; puxado além dela, larga e fica um tempo sem pegar ninguém.
+     */
+    private void tickAwakeBurrower() {
+        if (calmTicks > 0) {
+            calmTicks--;
+        }
+        if (isAttacking() || shellTicks > 0 || isReturningHome()) {
+            idleTicks = 0;
+            return;
+        }
+        LivingEntity target = getTarget();
+        if (target != null && target.isAlive()) {
+            idleTicks = 0;
+            if (distanceToSqr(perchPos) > dormant.leashRange() * dormant.leashRange()) {
+                calmTicks = CALM_TICKS;
+                perchPos = position();
+                setTarget(null);
+                clearThreat();
+                getNavigation().stop();
+            }
+            return;
+        }
+        perchPos = position();
+        if (++idleTicks >= reburyAt && idleTicks % WAKE_CHECK_TICKS == 0 && onGround() && actionTicksLeft <= 0
+                && canBurrowHere() && watchedPlayer(position()) == null) {
+            buryHere();
+        }
+    }
+
+    /** Enterra-se onde está: vira dormente já, tocando "rest_anim"; a hitbox encolhe quando ela termina. */
+    private void buryHere() {
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        stopMoveInputs();
+        perchPos = position();
+        perchYaw = getYRot();
+        facePerch();
+        entityData.set(DATA_DORMANT, true);
+        resting = true;
+        idleTicks = 0;
+        buriedTicks = 0;
+        surfaceAt = MobBurrow.roll(burrow.surfaceAfterTicks(), getRandom());
+        playAction(dormant.restAnim(), dormant.restAnimTicks());
+    }
+
+    private boolean isBuried() {
+        return burrow != null && entityData.get(DATA_DORMANT);
+    }
+
+    /** Enterrado, ninguém o empurra do lugar. */
+    @Override
+    public boolean isPushable() {
+        return !isBuried() && super.isPushable();
+    }
+
+    // --- Fechar-se na carapaça (ver MobGuard) ---
+
+    /** Vira para quem bateu nos últimos ticks fechado. */
+    private static final int SHELL_AIM_TICKS = 12;
+
+    /** Golpe que só sai ao abrir a carapaça: fica fora do sorteio e do alcance. */
+    private boolean isShellOnly(int index) {
+        return shellGuard != null && shellGuard.followUp().isPresent()
+                && shellGuard.followUp().get().equals(attacks.get(index).anim());
+    }
+
+    private boolean canCloseShell() {
+        return isAlive() && shellTicks <= 0 && !isAttacking() && !isTransitioning() && stunTicks <= 0
+                && level().getGameTime() >= shellReadyAt;
+    }
+
+    private void closeShell(LivingEntity attacker) {
+        shellPending = false;
+        shellHits.clear();
+        shellAttacker = attacker;
+        shellTicks = shellGuard.ticks();
+        shellReadyAt = level().getGameTime() + shellGuard.cooldownTicks();
+        getNavigation().stop();
+        playAction(shellGuard.anim(), shellTicks);
+        shellGuard.enterSound().ifPresent(sound -> sound.play(level(), this));
+    }
+
+    /** O golpe chegou: quanto dele passa. Fechado, passa uma fração; de longe, faz fechar na hora. */
+    private float shellAbsorb(LivingEntity attacker, float amount) {
+        if (shellTicks > 0) {
+            shellAttacker = attacker;
+            shellGuard.hitSound().ifPresent(sound -> sound.play(level(), this));
+            shellGuard.hitAnim().ifPresent(anim -> playAction(anim, shellTicks));
+            return amount * shellGuard.damageTaken();
+        }
+        if (isFarAttacker(attacker) && canCloseShell()) {
+            closeShell(attacker);
+            return amount * shellGuard.triggerDamageTaken();
+        }
+        return amount;
+    }
+
+    private boolean isFarAttacker(LivingEntity attacker) {
+        float far = shellGuard.rangedMinDistance();
+        return far > 0 && distanceToSqr(attacker) >= far * far;
+    }
+
+    /** Conta o golpe de perto que entrou; com "melee_hits" deles na janela, fecha (ou espera o golpe dele acabar). */
+    private void countShellHit(LivingEntity attacker) {
+        if (shellTicks > 0 || shellGuard.meleeHits() <= 0 || isFarAttacker(attacker) || isRecovering()) {
+            return;
+        }
+        long now = level().getGameTime();
+        shellHits.addLast(now);
+        while (!shellHits.isEmpty() && now - shellHits.peekFirst() > shellGuard.meleeWindowTicks()) {
+            shellHits.removeFirst();
+        }
+        if (shellHits.size() >= shellGuard.meleeHits()) {
+            shellAttacker = attacker;
+            shellPending = true;
+        }
+    }
+
+    /** Depois do último impacto do golpe em curso: a janela do jogador. */
+    private boolean isRecovering() {
+        if (!isAttacking()) {
+            return false;
+        }
+        for (MobAttack.Hit hit : attack.hits()) {
+            if (attackTicks <= hit.tick() + hit.window()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void tickShell() {
+        if (shellGuard == null) {
+            return;
+        }
+        if (shellTicks > 0) {
+            getNavigation().stop();
+            if (shellTicks <= SHELL_AIM_TICKS && shellAttacker != null) {
+                turnTowards(shellAttacker, 18F);
+            }
+            if (--shellTicks == 0) {
+                openShell();
+            }
+        } else if (shellPending) {
+            if (level().getGameTime() < shellReadyAt) {
+                shellPending = false;                // ainda na recarga: aqueles golpes passam
+                shellHits.clear();
+            } else if (canCloseShell()) {
+                closeShell(shellAttacker);
+            }
+        }
+    }
+
+    /** Abre respondendo: o "follow_up" contra o último que bateu, se ele ainda está por perto. */
+    private void openShell() {
+        LivingEntity foe = shellAttacker;
+        shellAttacker = null;
+        int index = shellGuard.followUp().map(this::attackIndex).orElse(-1);
+        double range = getAttributeValue(Attributes.FOLLOW_RANGE) * 2;
+        boolean answer = index >= 0 && foe != null && foe.isAlive() && foe.level() == level()
+                && distanceToSqr(foe) <= range * range && canAttack(foe) && forceAttack(foe, index);
+        if (!answer) {
+            clearAction();
+        }
     }
 
     // --- Alerta do grito (rally_cry) ---
@@ -1016,13 +1330,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Voltando ao poleiro: os objetivos de alvo não pegam ninguém (o poleiro decide quando voltar a lutar). */
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !returningToPerch && super.canAttack(target);
+        return !returningToPerch && calmTicks <= 0 && super.canAttack(target);
     }
 
-    /** Com poleiro, a volta é a do poleiro (com regeneração), não a coleira da zona. */
+    /** Com poleiro, a volta é a do poleiro (com regeneração), não a coleira da zona. Quem se enterra não tem poleiro. */
     @Override
     protected boolean usesZoneLeash() {
-        return dormant == null;
+        return dormant == null || burrow != null;
     }
 
     public boolean isReturningToPerch() {
@@ -1694,7 +2008,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     public boolean canStartAttack() {
         return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch
                 && !isTransitioning() && !isHoldingStill() && guardTicks <= 0 && guardBrokenTicks <= 0 && !isArcing()
-                && !isDefeated() && stunTicks <= 0 && !partnerAttacking();
+                && !isDefeated() && stunTicks <= 0 && !partnerAttacking() && shellTicks <= 0 && !shellPending;
     }
 
     /** Armando o golpe (antes do primeiro impacto): ainda pode girar para o alvo. */
@@ -1715,7 +2029,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     public boolean hasAttackInRange(LivingEntity target) {
         double gap = attackGap(target);
         for (int i = 0; i < attacks.size(); i++) {
-            if (isAttackAvailable(i) && attacks.get(i).inRange(gap)) {
+            if (isAttackAvailable(i) && attacks.get(i).inRange(gap) && !isShellOnly(i)) {
                 return true;
             }
         }
@@ -2787,6 +3101,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (isDefeated() || extras != null && extras.iai().map(BossKit.Iai::uninterruptible).orElse(false)) {
             return;
         }
+        if (isBuried() || shellTicks > 0 && shellGuard.knockbackImmune()) {
+            return;
+        }
         super.knockback(strength, x, z);
     }
 
@@ -2796,7 +3113,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Golpe que só sai como reação (a resposta da guarda): fica fora do sorteio. */
     private boolean isReactionOnly(int index) {
-        return boss != null && boss.guard().isPresent() && boss.guard().get().riposte().equals(attacks.get(index).anim());
+        return isShellOnly(index) || boss != null && boss.guard().isPresent() && boss.guard().get().riposte().equals(attacks.get(index).anim());
     }
 
     /** Começa o golpe {@code index} sem olhar o alcance (golpe de pilar, resposta da guarda). */
@@ -3180,6 +3497,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         tickArc();
         tickGuard();
+        tickShell();
         tickMinion();
         if (level() instanceof ServerLevel server) {
             if (isTracked()) {
@@ -3265,6 +3583,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         if (level() instanceof ServerLevel server) {
             Burst.emitAt(attack.effects(), attackTicks, server, this, attackTarget);
+        }
+        for (var timed : attack.sounds()) {
+            if (timed.tick() == attackTicks) {
+                timed.sound().play(level(), this);
+            }
         }
         for (MobAttack.Lunge lunge : attack.lunges()) {
             if (lunge.tick() == attackTicks) {
@@ -3697,7 +4020,19 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private void applyPush(LivingEntity victim, MobAttack.Hit hit) {
         if (hit.knockback() > 0) {
             float yaw = getYRot() * Mth.DEG_TO_RAD;
-            victim.knockback(hit.knockback(), Mth.sin(yaw), -Mth.cos(yaw));
+            double dx = victim.getX() - getX();
+            double dz = victim.getZ() - getZ();
+            switch (hit.push()) {
+                case "out" -> victim.knockback(hit.knockback(), -dx, -dz);
+                case "side" -> {
+                    // a direita do mob; a vítima sai para o lado da linha em que ela já está
+                    double rx = -Mth.cos(yaw);
+                    double rz = -Mth.sin(yaw);
+                    double side = dx * rx + dz * rz >= 0 ? 1 : -1;
+                    victim.knockback(hit.knockback(), -rx * side, -rz * side);
+                }
+                default -> victim.knockback(hit.knockback(), Mth.sin(yaw), -Mth.cos(yaw));
+            }
         }
         if (hit.lift() > 0) {
             victim.setDeltaMovement(victim.getDeltaMovement().add(0, hit.lift(), 0));
@@ -3742,8 +4077,21 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         // Estátua que apanha acorda (antes do dano, para a animação de despertar vir no lugar da "hurt").
         if (!level().isClientSide && dormant != null && dormant.wakeOnDamage() && amount > 0
-                && entityData.get(DATA_DORMANT) && wakeTicksLeft == 0) {
-            startWake(source.getEntity() instanceof Player player ? player : null);
+                && entityData.get(DATA_DORMANT) && wakeTicksLeft == 0 && surfaceTicksLeft == 0) {
+            Player cause = source.getEntity() instanceof Player player ? player : null;
+            if (burrow != null && resting && actionTicksLeft > dormant.restAnimTicks() / 2) {
+                // mal começou a se enterrar: larga e revida, sem o bote de quem está fundo
+                wakeTarget = cause == null ? null : cause.getUUID();
+                finishWake();
+            } else {
+                startWake(cause);
+            }
+        }
+        LivingEntity shellFoe = !level().isClientSide && shellGuard != null && amount > 0 && !isBuried()
+                && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && source.getEntity() instanceof LivingEntity living && living != this ? living : null;
+        if (shellFoe != null) {
+            amount = shellAbsorb(shellFoe, amount);
         }
         // Atacada enquanto volta ao poleiro: volta a lutar (antes do dano, para o agro e o HurtByTarget valerem).
         if (!level().isClientSide && returningToPerch && amount > 0 && source.getEntity() instanceof Player player
@@ -3755,6 +4103,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             wakeFamily(player);
         }
         boolean hurt = super.hurt(source, amount);
+        if (hurt && shellFoe != null && isAlive()) {
+            countShellHit(shellFoe);
+        }
         if (hurt && !level().isClientSide && boss != null && source.getEntity() instanceof Player) {
             telemetry().damageTaken(amount);
         }

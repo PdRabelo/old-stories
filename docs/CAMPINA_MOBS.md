@@ -43,7 +43,7 @@ Sem imagem de referência: a forma é proposta na ficha e aprovada na prévia.
 | ⬜ | Besouro-bigorna | `anvil_beetle` | 3 | contornar: a carapaça segura golpes de frente | defesa por lado |
 | 🟨 instalado, aguarda compilar e testar | Ceifador de Restolho (elite, 2 fases) | `stubble_reaper` | 6 | achar o lugar seguro de cada golpe: atrás dele na fase 1, fora do alcance na fase 2 | — |
 | 🟨 instalado, aguarda compilar e testar | Bocudo do Vau (cardume, no rio) | `ford_pike` | 2 | ler o bote (guelras vermelhas) e revidar no que passou; ou sair da água | nado (`swim`), feito nele e valendo para os próximos mobs de água |
-| 🟨 ficha aprovada, forma aguardando aprovação | Ermitão-roda (enterrado na praia) | `wheel_hermit` | 3 | desconfiar do chão (bote da areia) e sair de lado da roda | enterrar-se (`burrow`) e defesa ativa (`guard`) |
+| 🟨 forma aprovada, animações aguardando o parecer | Ermitão-roda (enterrado na praia) | `wheel_hermit` | 3 | desconfiar do chão (bote da areia) e sair de lado da roda | enterrar-se (`burrow`) e defesa ativa (`guard`) |
 
 ## 3. Inofensivos
 

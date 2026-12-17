@@ -1,0 +1,64 @@
+{
+ "titulo": "Ermitão-roda",
+ "intro": "Na ordem em que o jogador encontra: a concha na areia, o bote, a luta, a defesa. O boneco azul é um jogador; o chão fica vermelho onde o golpe acerta. As partículas são aproximadas; a areia de cavar está mais rala que no jogo, para o bicho aparecer.",
+ "efeitos": true,
+ "camada": {},
+ "grupos": [
+  {
+   "id": "areia",
+   "titulo": "Na areia",
+   "texto": "Uns nascem enterrados, outros passeando. Sem ninguém por perto ele sai sozinho e depois se enterra de novo onde estiver.",
+   "anims": [
+    "perch",
+    "emerge",
+    "surface",
+    "bury"
+   ]
+  },
+  {
+   "id": "movimento",
+   "titulo": "Movimento",
+   "texto": "O chão anda na velocidade medida do passo.",
+   "anims": [
+    "idle",
+    "walk",
+    "run",
+    "hurt"
+   ]
+  },
+  {
+   "id": "luta",
+   "titulo": "Golpes",
+   "texto": "De perto, a pinçada; depois ele abre espaço e vem a roda.",
+   "anims": [
+    "pinch",
+    "roll"
+   ]
+  },
+  {
+   "id": "defesa",
+   "titulo": "Defesa",
+   "texto": "Três golpes seguidos, ou um tiro de longe, e ele se fecha. Fechado passa 30% do dano, e ao abrir ele responde rolando.",
+   "anims": [
+    "guard",
+    "guard_hit",
+    "roll_counter"
+   ]
+  }
+ ],
+ "notas": {
+  "perch": "Enterrado: só o arco da concha e os olhos. De vez em quando eles somem na areia e voltam.",
+  "emerge": "O bote: os olhos somem, a areia salta três vezes e ele rasga para cima. Acerta em volta, a até 1,6 bloco.",
+  "surface": "Sai sozinho, sem golpe, e sacode a areia. (As patas escorregam de propósito: estão cavando.)",
+  "bury": "Enterra cavando para os lados; os olhos descem por último. (As patas escorregam de propósito: estão cavando.)",
+  "idle": "Cada olho para um lado, e às vezes se cruzam. A pinça pequena belisca a areia e leva à boca.",
+  "walk": "Passeio: a roda balança e dá um tranco a cada passo.",
+  "run": "Perseguição: corpo baixo, olhos para a frente.",
+  "hurt": "Recolhe num tranco e volta.",
+  "pinch": "Recua, abre a pinça e treme armada; fecha à frente.",
+  "roll": "Recolhe, balança duas vezes e rola uns 6 blocos em linha reta. No fim tomba e fica tonto por cerca de 1 segundo: é a hora de bater.",
+  "guard": "Recolhe, cai no chão e a pinça tampa a boca da concha.",
+  "guard_hit": "A cada golpe que leva fechado, a concha treme.",
+  "roll_counter": "Já fechado: uma balançada só e rola contra quem o fez fechar."
+ }
+}

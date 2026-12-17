@@ -69,6 +69,18 @@ def _bursts(mob, anim):
     dm = m.get("dormant") or {}
     if dm.get("wake_anim") == anim:
         out["bursts"] += [(b.get("tick", 0), b, False) for b in dm.get("wake_particles", [])]
+    bw = mob.get("burrow")
+    if bw:                                               # MobBurrow: o bloco de baixo quebrando e o golpe do despertar
+        every = bw.get("dig_particles_every", 5)        # no jogo são 64 por vez; aqui menos, para ver o bicho
+        hits = bw.get("wake_hits", []) if dm.get("wake_anim") == anim else []
+        until = {dm.get("wake_anim"): min([h["tick"] for h in hits] or [dm.get("wake_ticks", 40)]),
+                 dm.get("rest_anim"): dm.get("rest_anim_ticks", 40),
+                 bw.get("surface_anim", "surface"): bw.get("surface_anim_ticks", 30)}.get(anim, 0)
+        dig = dict(particle={"type": "minecraft:block", "block_state": "minecraft:sand"}, count=9, offset=[0, 0.3, 0],
+                   spread=[0.3, 0.25, 0.3], speed=0.05)
+        if every > 0:
+            out["bursts"] += [(t, dig, False) for t in range(0, until, every)]
+        out["hits"] += [dict(h, arc=360, round=True) for h in hits]
     return out
 
 
@@ -97,6 +109,8 @@ class MobFx:
             elif atk:
                 gap = atk.get("max_range", 2.0) * (0.75 if tl["lunges"] else 0.8)
                 target = self.half + PLAYER_W / 2 + gap
+            elif tl["hits"]:                             # golpe do despertar: alguém dentro do raio
+                target = self.half + PLAYER_W / 2 + 0.6
             else:
                 target = 2.0
         self.target0 = target
@@ -109,10 +123,14 @@ class MobFx:
     def _simulate(self):
         rng = self.rng
         tl = self.tl
-        hits_at = {h["tick"]: h for h in tl["hits"]}
+        # golpe com janela: o alcance é medido de novo a cada tick dela e acerta uma vez só
+        hits_at = {h["tick"] + k: h for h in tl["hits"] for k in range(h.get("window", 0) + 1)}
+        struck = set()
+        aimed = any(l.get("aim") for l in tl["lunges"])
         lunges_at = {l["tick"]: l for l in tl["lunges"]}
         mob_z, mob_v = 0.0, 0.0
         tz, ty, tvz, tvy = self.target0, 0.0, 0.0, 0.0
+        tx, tvx = 0.0, 0.0                               # push "side": sai de lado da linha
         flash = 0
         parts = []
         self.frames = []
@@ -125,23 +143,28 @@ class MobFx:
                     ticks = max(1, (min(later) if later else tick + 1) - tick)
                     travel = (tz - mob_z) - (self.half * 2 + PLAYER_W) * 0.5 - 0.2
                     f = min(f, max(0.0, travel) / _ground_travel(ticks))
-                mob_v = f
+                mob_v += f                            # o jogo soma o empurrão à velocidade
             area = None
             if tick in hits_at:
                 h = hits_at[tick]
-                mob_v *= LUNGE_BRAKE
+                if aimed:                             # só o bote mirado freia no golpe
+                    mob_v *= LUNGE_BRAKE
                 box = self.half + ATTACK_BOX_REACH + h.get("reach", 0.6)
                 arc = h.get("arc", 180)
                 dz = tz - mob_z
-                hit = self.has_target and abs(dz) <= box + PLAYER_W / 2 and (arc >= 360 or dz > 0) and ty < 3.0
-                area = (box, arc, hit)
+                hit = self.has_target and abs(dz) <= box + PLAYER_W / 2 and (arc >= 360 or dz > 0) and ty < 3.0 \
+                    and id(h) not in struck
+                area = (box, -1 if h.get("round") else arc, hit)
                 if hit:
+                    struck.add(id(h))
                     flash = 4
                     k = h.get("knockback", 0.0)
                     # hurt() dá o knockback(0,4) vanilla; o push do golpe chama knockback(k) de novo, que divide
                     # o anterior por 2: horizontal 0,2 + k e vertical min(0,4; 0,2 + k) (k < 0,2 empurra MENOS)
                     tvz, tvy = (0.2 + k, min(0.4, 0.2 + k)) if k > 0 else (0.4, 0.4)
                     tvy += h.get("lift", 0.0)
+                    if h.get("push") == "side":
+                        tvx, tvz = -k, 0.2               # para a esquerda: do outro lado da câmera de perfil
                     for b in h.get("particles", []):
                         parts += self._emit(b, mob_z, (tz, ty))
             if tl["slam"] and tick == tl["slam"]["windup_ticks"]:
@@ -160,13 +183,16 @@ class MobFx:
             mob_z += mob_v
             mob_v *= 0.546
             tz += tvz
+            tx += tvx
             ty += tvy
             if ty <= 0:
                 ty, tvy = 0.0, 0.0
                 tvz *= 0.546
+                tvx *= 0.546
             else:
                 tvy = (tvy - 0.08) * 0.98
                 tvz *= 0.91
+                tvx *= 0.91
             alive = []
             for p in parts:
                 p["age"] += 1
@@ -181,7 +207,7 @@ class MobFx:
                 p["vel"][1] += p.get("rise", 0.0)
                 alive.append(p)
             parts = alive
-            self.frames.append(dict(mob_z=mob_z, target=(tz, ty), flash=flash > 0, area=area,
+            self.frames.append(dict(mob_z=mob_z, target=(tz, ty), target_x=tx, flash=flash > 0, area=area,
                                     parts=[dict(p) for p in parts]))
             flash = max(0, flash - 1)
         # a área de acerto fica mais 3 ticks no chão (só para ler a prévia), onde o mob estava no golpe
@@ -338,7 +364,7 @@ class MobFx:
                 img[:] = img * (1 - M) + col * M
             if dummy and self.has_target:
                 tz, ty = f["target"]
-                x0, x1 = -PLAYER_W / 2, PLAYER_W / 2
+                x0, x1 = f["target_x"] - PLAYER_W / 2, f["target_x"] + PLAYER_W / 2
                 z0, z1 = tz - PLAYER_W / 2, tz + PLAYER_W / 2
                 y0, y1 = ty, ty + PLAYER_H
                 V = lambda x, y, z: to_model((x, y, z))

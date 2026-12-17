@@ -5,9 +5,11 @@ import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.mob.fx.Burst;
 import com.oldstories.mob.fx.SoundSpec;
+import com.oldstories.mob.fx.TimedSound;
 
 /**
  * Um golpe corpo a corpo do mob, com telegrafia. O mob tem uma <b>lista</b> deles (campo "attacks"
@@ -37,7 +39,7 @@ public record MobAttack(
         List<Hit> hits,
         List<Burst> effects,
         List<Lunge> lunges,
-        Optional<SoundSpec> sound,
+        AttackSounds voice,
         boolean track,
         Optional<String> followUp,
         List<MobRay> rays,
@@ -55,13 +57,34 @@ public record MobAttack(
             Hit.CODEC.listOf().optionalFieldOf("hits", List.of()).forGetter(MobAttack::hits),
             Burst.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(MobAttack::effects),
             Lunge.CODEC.listOf().optionalFieldOf("lunges", List.of()).forGetter(MobAttack::lunges),
-            SoundSpec.CODEC.optionalFieldOf("sound").forGetter(MobAttack::sound),
+            AttackSounds.CODEC.forGetter(MobAttack::voice),
             Codec.BOOL.optionalFieldOf("track", false).forGetter(MobAttack::track),
             Codec.STRING.optionalFieldOf("follow_up").forGetter(MobAttack::followUp),
             MobRay.CODEC.listOf().optionalFieldOf("rays", List.of()).forGetter(MobAttack::rays),
             MobBeam.CODEC.optionalFieldOf("beam").forGetter(MobAttack::beam),
             Codec.intRange(0, 72000).optionalFieldOf("recharge_ticks", 0).forGetter(MobAttack::rechargeTicks)
     ).apply(instance, MobAttack::new)).validate(MobAttack::validate);
+
+    /**
+     * Os sons do golpe, no mesmo nível do JSON dele (juntos num campo só pelo limite de 16 do codec): "sound" toca no
+     * começo e cada um de "sounds" no "tick" dele (a areia enquanto rola, a batida do tombo), acertando ou não.
+     */
+    public record AttackSounds(Optional<SoundSpec> sound, List<TimedSound> sounds) {
+        public static final MapCodec<AttackSounds> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(AttackSounds::sound),
+                TimedSound.CODEC.listOf().optionalFieldOf("sounds", List.of()).forGetter(AttackSounds::sounds)
+        ).apply(instance, AttackSounds::new));
+    }
+
+    /** Som do começo do golpe. */
+    public Optional<SoundSpec> sound() {
+        return voice.sound();
+    }
+
+    /** Sons com "tick" próprio. */
+    public List<TimedSound> sounds() {
+        return voice.sounds();
+    }
 
     private DataResult<MobAttack> validate() {
         if (hits.isEmpty() && rays.isEmpty() && beam.isEmpty()) {
@@ -181,10 +204,15 @@ public record MobAttack(
      *   (a cada tick vale só a fatia por onde ela passou); 0 = o arco inteiro em todo tick da janela (estocada).
      * - hit_fx: efeito V2 no peito de quem levou, quando o dano entrou (não no escudo nem na esquiva), virado do mob
      *   para ele; "{phase}" vira o número da fase do chefe (R5 da reforma do Campeão Caído).
+     * - push: para onde o knockback joga: "forward" (para onde o mob olha, padrão), "side" (para o lado da linha dele em
+     *   que a vítima está: a investida que passa) ou "out" (para longe do centro dele: golpe em volta).
+     * O record está no limite de 16 campos do codec: o próximo campo pede um bloco aninhado.
      */
     public record Hit(int tick, float damage, float reach, float arc, float knockback, float lift,
                       boolean aoe, List<Burst> particles, Optional<SoundSpec> sound, int lockTicks, float reachUp,
-                      boolean once, int window, int sweep, Optional<String> hitFx) {
+                      boolean once, int window, int sweep, Optional<String> hitFx, String push) {
+
+        public static final List<String> PUSHES = List.of("forward", "side", "out");
 
         public static final Codec<Hit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Hit::tick),
@@ -202,7 +230,10 @@ public record MobAttack(
                 Codec.BOOL.optionalFieldOf("once", false).forGetter(Hit::once),
                 Codec.intRange(0, 40).optionalFieldOf("window", 0).forGetter(Hit::window),
                 Codec.intRange(-1, 1).optionalFieldOf("sweep", 0).forGetter(Hit::sweep),
-                Codec.STRING.optionalFieldOf("hit_fx").forGetter(Hit::hitFx)
+                Codec.STRING.optionalFieldOf("hit_fx").forGetter(Hit::hitFx),
+                Codec.STRING.validate(p -> PUSHES.contains(p) ? DataResult.success(p)
+                                : DataResult.error(() -> "push: \"" + p + "\" (use forward, side ou out)"))
+                        .optionalFieldOf("push", "forward").forGetter(Hit::push)
         ).apply(instance, Hit::new));
     }
 

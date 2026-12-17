@@ -325,6 +325,11 @@ public final class SpawnZoneManager {
                 }
                 pos = new BlockPos(x, (int) Math.floor(bottom), z);
             }
+            // Quem se enterra só nasce onde pode se enterrar (na praia, a areia; nunca a lâmina do mar ao lado).
+            if (definition.burrow().isPresent()
+                    && !definition.burrow().get().accepts(level.getBlockState(pos.below()))) {
+                continue;
+            }
             // Cidades (e outras regiões sem mobs) nunca recebem mobs, mesmo se uma zona encostar nelas.
             if (!RegionManager.allowsMobSpawns(level, pos)) {
                 continue;

@@ -18,7 +18,7 @@ import math
 import numpy as np
 
 from forge.core import (Model, Paint, edge_ao, face_shade, grain, fbm3, noise3, worley3, cell_rand, smoothstep,
-                        mix, shade, tint, lab_of, to_rgb, rot3)
+                        mix, shade, tint, lab_of, to_rgb, rot3, TAU, leg_ik, step_cycle, follow_through)
 
 MOB_NAME = "Ermitão-roda"
 RENDER_MUL = 0.92              # autorado com ~17 px de altura -> ~1 bloco no jogo
@@ -304,7 +304,7 @@ def crab(m):
         B(st, f"stalk_low_{s}", (px - 0.5, 5.25, -6.0), (px + 0.5, 7.25, -5.0), "stalk")
         B(st, f"stalk_high_{s}", (px - 0.25, 7.25, -5.75), (px + 0.25, 10.25, -5.25), "stalk")
         ey = m.bone(f"eye_{s}", st, (px, 10.0, -5.5), (14, 0, sg * 17))
-        B(ey, f"eye_ring_{s}", (px - 0.5, 9.75, -6.0), (px + 0.5, 10.25, -5.0), "stalk_ring")
+        B(ey, f"eye_ring_{s}", (px - 0.42, 9.68, -5.92), (px + 0.58, 10.18, -4.92), "stalk_ring")
         B(ey, f"eye_core_{s}", (px - 0.5, 10.25, -6.0), (px + 0.5, 12.25, -5.0), "eye_cap")
         B(ey, f"eye_ball_{s}", (px - 0.75, 10.75, -6.25), (px + 0.75, 11.75, -4.75), "eye")
         # antena longa: pedúnculo em dois blocos e o fio em quatro gomos, abrindo e caindo para trás
@@ -374,7 +374,7 @@ def claws(m):
         else:
             B(pa, "palm_core_l", (sx - 1.0, sy - 1.0, pz - 2.5), (sx + 1.0, sy + 1.0, pz + 0.25), "claw")
             B(pa, "palm_tall_l", (sx - 0.75, sy - 1.25, pz - 2.25), (sx + 0.75, sy + 1.25, pz - 0.25), "claw")
-            B(pa, "fixed_base_l", (sx - 0.5, sy - 1.0, pz - 4.0), (sx + 0.5, sy - 0.25, pz - 2.25), "claw")
+            B(pa, "fixed_base_l", (sx - 0.4, sy - 0.85, pz - 4.0), (sx + 0.6, sy - 0.1, pz - 2.25), "claw")
             B(pa, "fixed_tip_l", (sx - 0.25, sy - 0.75, pz - 5.0), (sx + 0.25, sy - 0.25, pz - 4.0), "claw")
             fi = m.bone("finger_l", pa, (sx, sy + 0.5, pz - 2.25), (18, 0, 0))
             B(fi, "finger_base_l", (sx - 0.5, sy + 0.25, pz - 4.0), (sx + 0.5, sy + 1.0, pz - 2.0), "claw")
@@ -432,29 +432,32 @@ def _world(m, bone, pose):
     return Rw, t
 
 
+ARM_TINY = 0.3                # o braço encolhe ao recolher; a palma compensa e fica do tamanho dela
+
+
 def closed_pose(m):
     """Fechado na concha: o corpo recolhe inteiro, as patas dobram lá dentro e a pinça grande tampa a boca de lado, com
     os dedos para a esquerda. Usada pelo `guard` e pela rolada."""
-    tiny = 0.15
-    pose = {("body", "position"): (0.0, 1.0, 4.5), ("head", "scale"): (0.45, 0.45, 0.45)}
+    tiny = ARM_TINY          # escala zero some com a peça (e o verificador de z-fighting a ignora)
+    # uns graus de torção: com o corpo e a pinça paralelos às paredes da concha, dezenas de faces dividiriam plano
+    pose = {("body", "position"): (0.0, 1.0, 3.6), ("body", "rotation"): (-8.0, 4.0, 4.0), ("body", "scale"): (0.82, 0.82, 0.82),
+            ("head", "scale"): (0.0, 0.0, 0.0)}
     for s, sg in SIDE.items():
         for n in LEGS:
-            pose[(f"leg_{n}{s}", "scale")] = (tiny,) * 3
-        pose[(f"arm_{s}", "scale")] = (tiny,) * 3
+            pose[(f"leg_{n}{s}", "scale")] = (0.0,) * 3
+        pose[(f"arm_{s}", "scale")] = ((tiny if s == "r" else 0.0),) * 3
         pose[(f"stalk_{s}", "rotation")] = (-50.0, 0.0, sg * 24.0)
-        pose[(f"stalk_{s}", "scale")] = (0.3, 0.3, 0.3)
         pose[(f"ant_{s}_1", "rotation")] = (-60.0, 0.0, sg * 30.0)
-        pose[(f"ant_{s}_1", "scale")] = (0.3, 0.3, 0.3)
-    pose[("palm_r", "scale")] = (1 / tiny,) * 3             # o braço some lá dentro; a palma volta ao tamanho dela
+    pose[("palm_r", "scale")] = (1 / (tiny * 0.82),) * 3             # o braço some lá dentro; a palma volta ao tamanho dela
     # a palma: lado de fora (+X dela) virado para onde a boca olha, dedos (−Z dela) para a esquerda do bicho
     a = math.radians(90.0 - PHI_MOUTH)
     face = np.array([0.0, math.sin(a), -math.cos(a)])
-    Rt = np.stack([face, np.cross([1.0, 0.0, 0.0], face), [1.0, 0.0, 0.0]], axis=1)
+    Rt = np.stack([face, np.cross([1.0, 0.0, 0.0], face), [1.0, 0.0, 0.0]], axis=1) @ rot3((6.0, 5.0, 4.0))
     mz, my = _at(PHI_MOUTH, 5.1)
     goal = np.array([2.75, my, mz]) + 0.1 * face
     Rp, _ = _world(m, "wrist_r", pose)
     rest = np.asarray(m.bones["palm_r"].rot, float)
-    pose[("palm_r", "rotation")] = tuple(np.round(np.asarray(euler_zyx((Rp / tiny).T @ Rt)) - rest, 2))
+    pose[("palm_r", "rotation")] = tuple(np.round(np.asarray(euler_zyx((Rp / (tiny * 0.82)).T @ Rt)) - rest, 2))
     Rw, t = _world(m, "palm_r", pose)
     now = Rw @ np.asarray(m.bones["palm_r"].pivot, float) + t
     pose[("palm_r", "position")] = tuple(np.round(np.linalg.inv(Rp) @ (goal - now), 3))
@@ -469,6 +472,484 @@ def buried_pose(m):
         pose[(f"stalk_{s}", "rotation")] = (10.0, 0.0, sg * 8.0)
         pose[(f"ant_{s}_1", "rotation")] = (-50.0, 0.0, 0.0)
     return pose
+
+
+# ======================================================================================== tempos (uma fonte só)
+# Os ticks da ficha contam no JSON; a transição do controlador atrasa a animação LAG ticks na tela.
+LAG = 2
+TICKS = lambda sec: int(round(sec * 20))
+AT = lambda sec: TICKS(sec) + LAG
+
+EMERGE_LEN, EMERGE_HIT = 1.40, 0.65                  # tick 15
+PINCH_LEN, PINCH_HIT = 1.00, 0.50                    # tick 12
+ROLL_LEN, ROLL_GO, ROLL_STOP = 2.60, 0.70, 1.50      # ticks 16 a 32
+COUNTER_LEN, COUNTER_GO, COUNTER_STOP = 2.10, 0.40, 1.20   # ticks 10 a 26
+GUARD_LEN = 1.50
+BURY_LEN, SURFACE_LEN, HURT_LEN = 1.80, 1.60, 0.45
+BURIED_Y = -11.0
+
+WALK = dict(L=0.90, stride=13.0, lift=1.7, stance=0.62)
+RUN = dict(L=0.40, stride=17.0, lift=2.0, stance=0.50)
+PHASE = {"leg_1r": 0.0, "leg_2l": 0.0, "leg_1l": 0.5, "leg_2r": 0.5}
+
+
+# ======================================================================================== ajudantes de animação
+def env(t, *pts):
+    """Curva 0..1 suave por pontos (t, valor)."""
+    if t <= pts[0][0]:
+        return pts[0][1]
+    for (t0, a), (t1, b) in zip(pts, pts[1:]):
+        if t <= t1:
+            u = (t - t0) / max(t1 - t0, 1e-6)
+            return a + (b - a) * u * u * (3 - 2 * u)
+    return pts[-1][1]
+
+
+def leg_spec(m, leg):
+    names, ld = LEG_BONES[leg]
+    a, b, c, tip = names
+    px, py, pz = m.bones[tip].pivot
+    # a pata abre para o lado: dobra em Z no referencial dela, e gira em Y no quadril para a passada
+    return dict(chain=names, end=(px, py - ld, pz),
+                dofs=[(a, "rot", 0), (a, "rot", 1), (a, "rot", 2), (b, "rot", 2), (c, "rot", 2), (tip, "rot", 2)])
+
+
+def plant(a, m, weight=None, paths=None):
+    """Patas no chão enquanto o corpo mexe. weight(t): 0 solta (no ar, enterrado, fechado)."""
+    specs = []
+    for leg in LEG_BONES:
+        fn = (paths or {}).get(leg)
+        specs.append(dict(leg_spec(m, leg), target=lambda t, fn=fn: (
+            fn(t) if fn else (0, 0, 0), None, 1.0 if weight is None else weight(t))))
+    leg_ik(a, specs, reg=0.05)
+
+
+def _cloud(m):
+    """Cantos da concha (sem enfeites) em volta do centro da roda: para saber onde ela apoia em cada ângulo."""
+    P = []
+    for c in m.cubes:
+        if c.bone != "shell":
+            continue
+        R = rot3(c.rot)
+        piv = np.array(c.pivot or HUB, float)
+        for x in (c.frm[0], c.to[0]):
+            for y in (c.frm[1], c.to[1]):
+                for z in (c.frm[2], c.to[2]):
+                    P.append(R @ (np.array([x, y, z]) - piv) + piv - np.array(HUB))
+    return np.array(P)
+
+
+_CLOUD = {}
+
+
+def rest_height(m, ax, az=0.0):
+    """Quanto subir ou descer a roda para ela tocar o chão girada de ax (rolar) e az (tombar)."""
+    if id(m) not in _CLOUD:
+        _CLOUD.clear()
+        _CLOUD[id(m)] = _cloud(m)
+    return -(HUB[1] + float((_CLOUD[id(m)] @ rot3((ax, 0.0, az)).T)[:, 1].min()))
+
+
+def wheel_track(a, m, roll, tilt, closed, y=None, z=None):
+    """Roda apoiada: `roll(t)`, `tilt(t)` em graus e `closed(t)` 0..1 (de pé nas patas -> no chão)."""
+    def rot(t):
+        return np.array([roll(t), 0.0, tilt(t)])
+    a.add("wheel", "rot", rot)
+    a.add("root", "pos", lambda t: np.array([0.0, closed(t) * rest_height(m, roll(t), tilt(t)) + (y(t) if y else 0.0),
+                                             z(t) if z else 0.0]))
+
+
+def _ang(R):
+    c = np.clip((np.trace(R) - 1) / 2, -1, 1)
+    th = math.acos(c)
+    if th < 1e-6:
+        return np.zeros(3)
+    if th > math.pi - 1e-3:
+        w = np.sqrt(np.maximum((np.diag(R) + 1) / 2, 0))
+        i = int(np.argmax(w))
+        w = R[:, i] + np.eye(3)[i]
+        return w / np.linalg.norm(w) * th
+    w = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) / (2 * math.sin(th))
+    return w * th
+
+
+def _rod(v):
+    th = float(np.linalg.norm(v))
+    if th < 1e-9:
+        return np.eye(3)
+    k = v / th
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + math.sin(th) * K + (1 - math.cos(th)) * K @ K
+
+
+def close(a, m, w):
+    """Recolhe o bicho na concha com peso w(t). O corpo, a cabeça, as patas e o braço misturam por canal; a pinça grande
+    vai no referencial da roda, do lugar dela até a boca da concha (pelo braço encolhido ela incharia no caminho)."""
+    C = closed_pose(m)
+    skip = {("palm_r", "rotation"), ("palm_r", "position"), ("palm_r", "scale")}
+    _, t0 = _world(m, "wrist_r", {})
+    piv = np.asarray(m.bones["palm_r"].pivot, float)
+    rest = np.asarray(m.bones["palm_r"].rot, float)
+    Rc, tc = _world(m, "palm_r", C)
+    goal_p = Rc @ piv + tc
+
+    def post(an, ts, data):
+        for k in C:
+            data.setdefault(k, [(t, np.ones(3) if k[1] == "scale" else np.zeros(3)) for t in ts])
+        for k in (("palm_r", "rotation"), ("palm_r", "position"), ("palm_r", "scale")):
+            data.setdefault(k, [(t, np.ones(3) if k[1] == "scale" else np.zeros(3)) for t in ts])
+        last = None
+        for i, t in enumerate(ts):
+            u = float(np.clip(w(t), 0, 1))
+            pose = {k: v[i][1] for k, v in data.items() if k[0] not in ("root", "wheel")}
+            Rn, tn = _world(m, "palm_r", pose)                      # onde a pinça estaria solta
+            p0 = Rn @ piv + tn
+            for k, v in C.items():
+                if k in skip:
+                    continue
+                cur = data[k][i][1]
+                data[k][i] = (t, cur + (np.asarray(v, float) - cur) * u)
+            if u <= 0:
+                last = None
+                continue
+            pose = {k: v[i][1] for k, v in data.items() if k[0] not in ("root", "wheel")}
+            Rp, tp = _world(m, "wrist_r", pose)
+            sc = float(np.cbrt(abs(np.linalg.det(Rp))))
+            Rgoal = Rc / float(np.cbrt(abs(np.linalg.det(Rc))))
+            Rm = Rn @ _rod(_ang(Rn.T @ Rgoal) * u)
+            e = np.asarray(euler_zyx((Rp / sc).T @ Rm)) - rest
+            prev = last if last is not None else data[("palm_r", "rotation")][i][1]
+            alt = np.array([e[0] + 180.0, 180.0 - (e[1] + rest[1]) - rest[1], e[2] + 180.0])      # o outro Euler do mesmo giro
+            best = min((q + 360.0 * np.round((prev - q) / 360.0) for q in (e, alt)), key=lambda q: np.abs(q - prev).sum())
+            last = best
+            data[("palm_r", "rotation")][i] = (t, best)
+            data[("palm_r", "scale")][i] = (t, np.ones(3) / sc)
+            pw = p0 + (goal_p - p0) * u
+            # posição no referencial do pai: M = T(pos) T(piv) R S T(-piv); o pivô cai em pai*(piv + pos)
+            data[("palm_r", "position")][i] = (t, np.linalg.inv(Rp) @ (pw - tp) - piv)
+        return data
+    a.post.append(post)
+
+
+def antennae(a, drive, amp=1.0, period=1.5):
+    """Antenas: varrem sozinhas e chicoteiam com o corpo (drive(t) = giro do corpo em graus)."""
+    n = max(1, round(a.length / period)) if a.loop else a.length / period
+    per = a.length / n
+    for s, sg in SIDE.items():
+        chain = [f"ant_{s}_{i}" for i in range(1, 5)]
+        ph = 0.0 if s == "r" else 1.9
+        for i, b in enumerate(chain):
+            a.add(b, "rot", lambda t, i=i, ph=ph, sg=sg: amp * np.array(
+                [(2.5 + 1.5 * i) * math.sin(TAU * t / per - 0.7 * i + ph), 0.0, sg * (3.0 + i) * math.sin(TAU * t / per - 0.6 * i + ph + 0.8)]))
+        follow_through(a, chain, lambda t: -np.asarray(drive(t), float), stiffness=90, damping=8, gain=0.5, lag=0.04, axis=(1, 1, 1))
+        a.add(f"antule_{s}", "rot", lambda t, ph=ph: np.array([7.0 * amp * math.sin(TAU * 2 * t / per + ph), 0.0, 0.0]))
+
+
+def palps(a, period=0.5, amp=1.0):
+    n = max(1, round(a.length / period))
+    per = a.length / n if a.loop else period
+    for s, sg in SIDE.items():
+        a.add(f"mouth_{s}", "rot", lambda t, sg=sg: amp * np.array([7.0 * math.sin(TAU * t / per + (sg > 0) * 2.4), 0.0,
+                                                                   sg * 5.0 * math.sin(TAU * t / per + (sg > 0) * 2.4 + 1.0)]))
+
+
+def coin(a, drive, gain=0.8):
+    """Moeda e boia penduradas: ficam para trás do balanço da roda."""
+    for b in ("trinket_coin", "trinket_float"):
+        follow_through(a, [b], lambda t: -np.asarray(drive(t), float), stiffness=70, damping=5, gain=gain, axis=(1, 0, 1))
+
+
+# ======================================================================================== animações
+def idle(m):
+    a = m.anim("idle", 3.0, loop=True)
+    # cada olho para o seu lado; em 1,9 s os dois se cruzam
+    a.keys("stalk_r", "rot", {0.0: (0, 0, 0), 0.35: ((2, -16, -12), "snap"), 0.95: (2, -18, -10), 1.15: ((-12, 10, 4), "snap"),
+                              1.75: (-10, 8, 4), 1.95: ((-6, 22, 20), "snap"), 2.45: (-6, 22, 18), 2.65: ((0, 0, 0), "snap"), 3.0: (0, 0, 0)})
+    a.keys("stalk_l", "rot", {0.0: (0, 0, 0), 0.60: (0, 0, 0), 0.78: ((-14, -8, 2), "snap"), 1.30: (-12, -10, 2),
+                              1.50: ((4, 20, 12), "snap"), 1.80: (4, 18, 12), 1.98: ((-6, -22, -20), "snap"), 2.45: (-6, -22, -18),
+                              2.70: ((0, 0, 0), "snap"), 3.0: (0, 0, 0)})
+    # a pinça pequena belisca a areia e leva à boca
+    a.keys("arm_l", "rot", {0.0: (0, 0, 0), 0.30: ((8, 0, 0), "inout"), 0.60: ((-9, 6, 0), "in"), 0.85: (-9, 6, 0),
+                            1.25: ((14, -24, 0), "inout"), 1.75: (12, -26, 0), 2.30: ((0, 0, 0), "inout"), 3.0: (0, 0, 0)})
+    a.keys("wrist_l", "rot", {0.0: (0, 0, 0), 0.60: ((-8, 0, 0), "inout"), 0.85: (-8, 0, 0), 1.25: ((6, -34, 0), "inout"),
+                              1.75: (4, -36, 0), 2.30: ((0, 0, 0), "inout"), 3.0: (0, 0, 0)})
+    a.keys("finger_l", "rot", {0.0: (0, 0, 0), 0.50: ((22, 0, 0), "out"), 0.68: ((-14, 0, 0), "snap"), 1.35: (-14, 0, 0),
+                               1.45: ((10, 0, 0), "snap"), 1.60: ((-10, 0, 0), "snap"), 1.72: ((8, 0, 0), "snap"), 2.2: (0, 0, 0), 3.0: (0, 0, 0)})
+    a.keys("arm_r", "rot", {0.0: (0, 0, 0), 1.5: ((3, 3, 0), "inout"), 3.0: ((0, 0, 0), "inout")})
+    a.keys("finger_r", "rot", {0.0: (0, 0, 0), 2.1: (0, 0, 0), 2.25: ((14, 0, 0), "out"), 2.36: ((-8, 0, 0), "snap"), 2.6: (0, 0, 0), 3.0: (0, 0, 0)})
+    # a concha assenta: um balanço lento e um ajuste curto do corpo embaixo dela
+    sway = lambda t: np.array([1.2 * math.sin(TAU * t / 3 + 0.6), 0, 2.2 * math.sin(TAU * t / 3)])
+    a.add("shell", "rot", sway)
+    a.add("body", "pos", lambda t: np.array([0, 0.22 * math.sin(TAU * t / 1.5), 0.15 * math.sin(TAU * t / 3)]))
+    a.add("shell", "pos", lambda t: np.array([0, 0.18 * math.sin(TAU * t / 1.5 - 0.5), 0]))
+    a.add("head", "rot", lambda t: np.array([1.5 * math.sin(TAU * t / 1.5 + 0.4), 2.0 * math.sin(TAU * t / 3), 0]))
+    antennae(a, sway)
+    palps(a)
+    coin(a, sway)
+    plant(a, m)
+
+
+def gait_anim(m, name, spec, sway, bob, low, claws, eyes):
+    L = spec["L"]
+    a = m.anim(name, L, loop=True)
+    # a roda pende para o lado das patas no ar e dá um tranco a cada passo (dois por ciclo)
+    def roll(t):
+        jolt = math.exp(-9.0 * ((2 * t / L) % 1.0)) * math.sin(TAU * 1.5 * ((2 * t / L) % 1.0))
+        return np.array([1.5 * math.sin(2 * TAU * t / L + 0.5) + 1.8 * jolt, 0.0, sway * math.sin(TAU * t / L - 0.4)])
+    a.add("shell", "rot", roll)
+    a.add("shell", "pos", lambda t: np.array([0, -low * 0.5 + bob * 0.8 * math.sin(2 * TAU * t / L - 0.9), 0]))
+    a.add("body", "pos", lambda t: np.array([0.25 * math.sin(TAU * t / L), -low + bob * math.sin(2 * TAU * t / L), 0]))
+    a.add("body", "rot", lambda t: np.array([-2.0 * low, 2.5 * math.sin(TAU * t / L), 1.5 * math.sin(TAU * t / L + 0.6)]))
+    for s, sg in SIDE.items():
+        ph = 0.0 if s == "r" else math.pi
+        a.add(f"arm_{s}", "rot", lambda t, ph=ph, sg=sg: np.array([claws + 4.0 * math.sin(TAU * t / L + ph), sg * 3.0 * math.sin(TAU * t / L + ph), 0]))
+        a.add(f"palm_{s}", "rot", lambda t, ph=ph: np.array([-0.4 * claws + 3.0 * math.sin(2 * TAU * t / L + ph), 0, 0]))
+        a.add(f"finger_{s}", "rot", lambda t, ph=ph: np.array([4.0 + 5.0 * math.sin(TAU * t / L + ph), 0, 0]))
+        a.add(f"stalk_{s}", "rot", lambda t, ph=ph, sg=sg: np.array([eyes + 3.0 * math.sin(2 * TAU * t / L + 0.7), 0, sg * 3.0 * math.sin(TAU * t / L + ph)]))
+    antennae(a, roll, 1.0, period=L)
+    palps(a, L / 2 if L > 0.6 else L)
+    coin(a, roll)
+    step_cycle(a, [dict(leg_spec(m, leg), phase=PHASE[leg], pitch=None) for leg in LEG_BONES], stride=spec["stride"],
+               lift=spec["lift"], stance=spec["stance"])
+    return a
+
+
+def walk(m):
+    gait_anim(m, "walk", WALK, sway=6.0, bob=0.30, low=0.0, claws=20.0, eyes=0.0)
+
+
+def run(m):
+    gait_anim(m, "run", RUN, sway=8.0, bob=0.35, low=0.8, claws=30.0, eyes=-26.0)
+
+
+def buried(a, m, depth, fold=None):
+    """Pose de enterrado: a raiz desce e, embaixo da areia, as patas, pinças e antenas encostam no corpo. depth(t) 0..1."""
+    fold = fold or depth
+    B = buried_pose(m)
+    a.add("root", "pos", lambda t: np.array([0, BURIED_Y * depth(t), 0]))
+    for (b, ch), v in B.items():
+        if b != "root":
+            a.add(b, ch, lambda t, v=np.asarray(v, float): v * fold(t))
+
+
+def perch(m):
+    a = m.anim("perch", 4.0, loop=True)
+    buried(a, m, lambda t: 1.0)
+    # os olhos: viram devagar, somem na areia e voltam, um antes do outro
+    for s, sg, d in (("r", 1, 0.0), ("l", -1, 0.12)):
+        a.keys(f"eye_{s}", "rot", {0.0: (0, 0, 0), 0.5 + d: ((0, -35 * sg, 0), "inout"), 1.2: (0, -35 * sg, 0), 1.6 + d: ((0, 30, 0), "inout"),
+                                   2.2: (0, 30, 0), 3.2: (0, -20, 0), 3.7: (0, -20, 0), 4.0: ((0, 0, 0), "inout")})
+        a.keys(f"stalk_{s}", "pos", {0.0: (0, 0, 0), 2.35 + d: (0, 0, 0), 2.50 + d: ((0, -2.4, 0), "in"), 2.95 + d: (0, -2.4, 0),
+                                     3.25 + 2 * d: ((0, 0.3, 0), "out"), 3.45 + 2 * d: (0, 0, 0), 4.0: (0, 0, 0)})
+
+
+def emerge(m):
+    a = m.anim("emerge", EMERGE_LEN)
+    H = EMERGE_HIT
+    out = lambda t: env(t, (0.0, 1.0), (0.10, 1.02), (H - 0.16, 0.95), (H, -0.36), (H + 0.12, -0.20), (H + 0.26, 0.06), (H + 0.40, 0.0))
+    buried(a, m, out, fold=lambda t: env(t, (0.0, 1.0), (H - 0.16, 1.0), (H - 0.02, 0.0)))
+    # preparação: os olhos somem de uma vez e o arco treme cada vez mais forte
+    a.keys(["stalk_r", "stalk_l"], "pos", {0.0: (0, 0, 0), 0.10: ((0, -3.0, 0), "in"), H - 0.12: (0, -3.0, 0), H: ((0, 0.6, 0), "snap"), H + 0.15: (0, 0, 0)})
+    tremble = lambda t: env(t, (0.10, 0.0), (0.30, 0.5), (H - 0.14, 1.0), (H - 0.05, 0.0))
+    a.add("shell", "rot", lambda t: tremble(t) * np.array([2.2 * math.sin(61 * t), 0, 4.0 * math.sin(47 * t + 1)]))
+    a.add("root", "pos", lambda t: tremble(t) * np.array([0.25 * math.sin(53 * t), 0.35 * math.sin(71 * t), 0]))
+    # impacto: as duas pinças rasgam para o alto, o corpo empina
+    up = lambda t: env(t, (H - 0.16, 0.0), (H, 1.0), (H + 0.16, 0.9), (H + 0.45, 0.0))
+    snap = lambda t: env(t, (H - 0.12, 0.0), (H - 0.03, 1.0), (H + 0.03, -0.45), (H + 0.16, -0.45), (H + 0.4, 0.0))
+    a.add("body", "rot", lambda t: np.array([24.0 * up(t), 0, 0]))
+    a.add("shell", "rot", lambda t: np.array([-10.0 * up(t) + 7.0 * env(t, (H + 0.12, 0), (H + 0.28, 1), (H + 0.55, 0)), 0, 0]))
+    for s, sg in SIDE.items():
+        a.add(f"arm_{s}", "rot", lambda t, sg=sg: up(t) * np.array([62.0, sg * 18.0, 0]))
+        a.add(f"wrist_{s}", "rot", lambda t: np.array([12.0 * up(t), 0, 0]))
+        a.add(f"finger_{s}", "rot", lambda t: np.array([46.0 * snap(t), 0, 0]))
+        a.add(f"stalk_{s}", "rot", lambda t, sg=sg: np.array([-16.0 * up(t), 0, -sg * 10.0 * up(t)]))
+    drive = lambda t: np.array([-40.0 * up(t), 0, 4.0 * tremble(t) * math.sin(47 * t)])
+    antennae(a, drive, 0.6)
+    coin(a, drive)
+    # no ar as patas pendem abertas; firmam na queda
+    for leg, (names, _) in LEG_BONES.items():
+        sg = 1 if leg.endswith("r") else -1
+        a.add(names[0], "rot", lambda t, sg=sg: np.array([0, 0, -sg * 26.0 * up(t)]))
+    plant(a, m, lambda t: env(t, (H + 0.10, 0.0), (H + 0.24, 1.0)))
+
+
+def surface(m):
+    """Sai sozinho, sem golpe: primeiro os olhos conferem, depois sobe cavando em três trancos."""
+    a = m.anim("surface", SURFACE_LEN)
+    d = lambda t: env(t, (0.0, 1.0), (0.35, 1.0), (0.55, 0.70), (0.68, 0.74), (0.90, 0.36), (1.02, 0.40), (1.26, -0.04), (1.40, 0.0))
+    buried(a, m, d)
+    a.keys("eye_r", "rot", {0.0: (0, 0, 0), 0.12: ((0, -40, 0), "snap"), 0.35: (0, -40, 0), 0.5: (0, 0, 0)})
+    a.keys("eye_l", "rot", {0.0: (0, 0, 0), 0.18: ((0, 40, 0), "snap"), 0.35: (0, 40, 0), 0.5: (0, 0, 0)})
+    rock = lambda t: env(t, (0.35, 0), (0.5, 1), (1.25, 1), (1.5, 0)) * np.array([5 * math.sin(TAU * t / 0.36), 0, 8 * math.sin(TAU * t / 0.44)])
+    a.add("shell", "rot", rock)
+    shake = lambda t: env(t, (1.22, 0), (1.30, 1), (1.56, 0)) * np.array([0, 0, 9 * math.sin(TAU * t / 0.11)])     # sacode a areia
+    a.add("shell", "rot", shake)
+    dig(a, lambda t: env(t, (0.3, 0), (0.45, 1), (1.1, 1), (1.28, 0)))
+    antennae(a, rock, 0.6)
+    coin(a, rock)
+    plant(a, m, lambda t: env(t, (1.16, 0.0), (1.30, 1.0)))
+
+
+def dig(a, w):
+    """Patas e pinças jogando areia para os lados."""
+    for leg, (names, _) in LEG_BONES.items():
+        sg = 1 if leg.endswith("r") else -1
+        ph = TAU * PHASE[leg]
+        a.add(names[0], "rot", lambda t, sg=sg, ph=ph: w(t) * np.array([10 * math.cos(TAU * t / 0.24 + ph), 24 * math.sin(TAU * t / 0.24 + ph), sg * 16 * math.cos(TAU * t / 0.24 + ph)]))
+    for s, sg in SIDE.items():
+        ph = 0.0 if s == "r" else math.pi
+        a.add(f"arm_{s}", "rot", lambda t, sg=sg, ph=ph: w(t) * np.array([-10.0 + 12 * math.sin(TAU * t / 0.3 + ph), -sg * 18 * math.cos(TAU * t / 0.3 + ph), 0]))
+
+
+def bury(m):
+    a = m.anim("bury", BURY_LEN)
+    d = lambda t: env(t, (0.0, 0.0), (0.22, -0.03), (0.50, 0.24), (0.62, 0.22), (0.90, 0.52), (1.02, 0.49), (1.34, 0.86), (1.44, 0.84), (1.66, 1.0), (1.8, 1.0))
+    buried(a, m, d)
+    rock = lambda t: env(t, (0.1, 0), (0.3, 1), (1.5, 1), (1.7, 0)) * np.array([4 * math.sin(TAU * t / 0.4), 0, 10 * math.sin(TAU * t / 0.46)])
+    a.add("shell", "rot", rock)
+    dig(a, lambda t: env(t, (0.05, 0), (0.2, 1), (1.3, 1), (1.6, 0)))
+    # os olhos esperam no alto e descem por último, um de cada vez
+    for s, sg, dl in (("r", 1, 0.0), ("l", -1, 0.10)):
+        a.add(f"stalk_{s}", "pos", lambda t, dl=dl: np.array([0, env(t, (0.8, 0), (1.3, 1.3), (1.46 + dl, 1.3), (1.64 + dl, 0)), 0]))
+        a.add(f"eye_{s}", "rot", lambda t, sg=sg: np.array([0, sg * 30 * env(t, (1.0, 0), (1.2, 1), (1.45, 1), (1.7, 0)), 0]))
+    antennae(a, rock, 0.6)
+    coin(a, rock)
+    plant(a, m, lambda t: env(t, (0.0, 1.0), (0.12, 0.0)))
+
+
+def pinch(m):
+    a = m.anim("pinch", PINCH_LEN)
+    H = PINCH_HIT
+    back = lambda t: env(t, (0.0, 0), (0.26, 1), (H - 0.08, 1.12), (H, 0))
+    go = lambda t: env(t, (H - 0.08, 0), (H, 1), (H + 0.10, 0.92), (H + 0.42, 0))
+    body_z = lambda t: 2.0 * back(t) - 2.6 * go(t)
+    a.add("body", "pos", lambda t: np.array([0.5 * back(t), -0.5 * back(t) - 0.3 * go(t), body_z(t)]))
+    a.add("body", "rot", lambda t: np.array([7.0 * back(t) - 2.0 * go(t), -12.0 * back(t) + 14.0 * go(t), 4.0 * back(t)]))
+    a.add("shell", "pos", lambda t: np.array([0, 0, 0.75 * 2.2 * back(t) - 0.7 * 3.4 * go(max(0.0, t - 0.03))]))
+    a.add("shell", "rot", lambda t: np.array([6.0 * back(t) - 9.0 * go(max(0.0, t - 0.04)) + 4.0 * env(t, (H + 0.2, 0), (H + 0.32, 1), (H + 0.5, 0)), 0, 3.0 * back(t)]))
+    # a pinça grande abre e sobe, treme armada e fecha num tranco à frente
+    hum = lambda t: env(t, (0.22, 0), (0.30, 1), (H - 0.1, 1), (H - 0.06, 0)) * 2.0 * math.sin(70 * t)
+    a.add("arm_r", "rot", lambda t: np.array([34.0 * back(t) + 16.0 * go(t) + hum(t), -8.0 * back(t) + 46.0 * go(t), 0]))
+    a.add("wrist_r", "rot", lambda t: np.array([16.0 * back(t), 10.0 * back(t) - 30.0 * go(t), 0]))
+    a.add("palm_r", "rot", lambda t: np.array([4.0 * back(t), 8.0 * back(t) - 18.0 * go(t), 0]))
+    a.add("finger_r", "rot", lambda t: np.array([env(t, (0.0, 0), (0.22, 44), (H - 0.03, 50), (H + 0.02, -20), (H + 0.16, -20), (H + 0.24, 2), (H + 0.5, 0)), 0, 0]))
+    # a pequena recolhe para o lado, de contrapeso
+    a.add("arm_l", "rot", lambda t: np.array([10.0 * back(t) + 14.0 * go(t), 12.0 * back(t) + 22.0 * go(t), 0]))
+    for s, sg in SIDE.items():
+        a.add(f"stalk_{s}", "rot", lambda t, sg=sg: np.array([-10.0 * back(t) + 20.0 * go(t), 0, sg * 8.0 * back(t)]))
+    drive = lambda t: np.array([14.0 * back(t) - 24.0 * go(t), 0, 0])
+    antennae(a, drive, 0.5)
+    palps(a, 0.25, 0.8)
+    coin(a, drive)
+    plant(a, m)
+
+
+def _roll_anim(m, name, L, go, stop, opening):
+    """A rolada. opening=True: recolhe e balança duas vezes; False (contra-ataque): já fechado, uma balançada."""
+    a = m.anim(name, L)
+    END = stop + 0.18                                   # para de girar; daqui em diante 720 graus = 0
+    if opening:
+        shut = lambda t: env(t, (0.0, 0), (0.05, 0), (0.17, 1), (END + 0.10, 1), (END + 0.28, 0))
+        sway = lambda t: env(t, (0.16, 0), (0.30, 20), (0.42, -4), (go - 0.08, 34), (go, 14))
+    else:
+        shut = lambda t: env(t, (0.0, 1), (END + 0.10, 1), (END + 0.28, 0))
+        sway = lambda t: env(t, (0.0, 0), (0.08, -3), (go - 0.08, 36), (go, 14))
+
+    def spin(t):
+        if t <= go:
+            return sway(t)
+        if t >= END:
+            return 0.0
+        u = (t - go) / (END - go)
+        v = u * (1.0 + 0.45 * u * (1 - u) * 2 + 0.18 * (1 - u) ** 2 * u)           # arranca, corre e freia no fim
+        v = min(1.0, v)
+        return 14.0 - (734.0 * v)
+    a.cuts |= {round(END - 0.001, 4), round(END, 4), round(go, 4)}                  # -720 vira 0 num corte: a mesma pose
+    # no fim tomba para a direita, quase cai, e volta
+    tilt = lambda t: env(t, (go + 0.1, 0), (stop, -4), (END + 0.02, 10), (END + 0.16, 24), (END + 0.30, 17), (END + 0.44, 20), (L - 0.22, -3), (L - 0.06, 0))
+    ground = lambda t: shut(t)
+    wheel_track(a, m, spin, tilt, ground,
+                z=lambda t: 0.125 * env(t, (0, 1), (go - 0.02, 1), (go + 0.05, 0)) * max(0.0, sway(min(t, go))) * (1 if t < go + 0.05 else 0),
+                y=lambda t: 0.8 * abs(math.sin(TAU * (t - go) / 0.4)) * env(t, (go, 0), (go + 0.1, 1), (stop - 0.1, 1), (stop + 0.05, 0)))
+    # tonto: o corpo pende e os olhos rodam cada um para um lado
+    dizzy = lambda t: env(t, (END + 0.16, 0), (END + 0.32, 1), (L - 0.35, 0.8), (L - 0.05, 0))
+    a.add("body", "rot", lambda t: dizzy(t) * np.array([-6 + 3 * math.sin(TAU * t / 0.5), 7 * math.sin(TAU * t / 0.6), 5 * math.cos(TAU * t / 0.6)]))
+    a.add("body", "pos", lambda t: dizzy(t) * np.array([0, -0.9, 0]))
+    for s, sg in SIDE.items():
+        a.add(f"stalk_{s}", "rot", lambda t, sg=sg: dizzy(t) * np.array([-12 + 22 * math.cos(TAU * t / 0.42), 0, sg * 22 * math.sin(TAU * t / 0.42 + (sg > 0))]))
+        a.add(f"arm_{s}", "rot", lambda t, sg=sg: dizzy(t) * np.array([16 + 6 * math.sin(TAU * t / 0.5 + sg), -sg * 10, 0]))
+        a.add(f"finger_{s}", "rot", lambda t: np.array([dizzy(t) * 16, 0, 0]))
+    drive = lambda t: np.array([0, 0, 1.5 * tilt(t)]) + dizzy(t) * np.array([18 * math.sin(TAU * t / 0.5), 0, 0])
+    antennae(a, drive, 0.4)
+    if opening:                                         # recolhe num tranco: um bote curto para trás antes
+        a.add("body", "pos", lambda t: np.array([0, 0.4, -0.8]) * env(t, (0, 0), (0.05, 1), (0.10, 0)))
+    for leg, (names, _) in LEG_BONES.items():           # patas bambas no tombo
+        sg = 1 if leg.endswith("r") else -1
+        a.add(names[0], "rot", lambda t, sg=sg: np.array([0, 0, sg * 7 * dizzy(t) * math.sin(TAU * t / 0.3 + sg)]))
+    close(a, m, shut)
+    up = lambda t: env(t, (END + 0.20, 0), (END + 0.31, 1))
+    start = (lambda t: env(t, (0.03, 1), (0.08, 0))) if opening else (lambda t: 0.0)
+    plant_tilted(a, m, lambda t: max(up(t), start(t)))
+    return a
+
+
+def plant_tilted(a, m, w):
+    """Patas no chão com a roda (pai do corpo) tombada: o leg_ik parte da pose inteira, então só o peso muda."""
+    plant(a, m, w)
+
+
+def roll(m):
+    _roll_anim(m, "roll", ROLL_LEN, ROLL_GO, ROLL_STOP, True)
+
+
+def roll_counter(m):
+    _roll_anim(m, "roll_counter", COUNTER_LEN, COUNTER_GO, COUNTER_STOP, False)
+
+
+def guard(m):
+    a = m.anim("guard", GUARD_LEN)
+    shut = lambda t: env(t, (0.0, 0), (0.03, 0), (0.15, 1))
+    # cai no chão com um quique, balança e assenta; às vezes estremece
+    spin = lambda t: 9.0 * math.exp(-4.5 * max(0.0, t - 0.15)) * math.sin(TAU * (t - 0.15) / 0.42) * (t > 0.15) + \
+        1.2 * env(t, (0.95, 0), (1.0, 1), (1.12, 0)) * math.sin(80 * t)
+    tilt = lambda t: 5.0 * math.exp(-4.0 * max(0.0, t - 0.15)) * math.sin(TAU * (t - 0.15) / 0.5 + 0.8) * shut(t) * (t > 0.15)
+    wheel_track(a, m, spin, tilt, shut, y=lambda t: env(t, (0.13, 0), (0.18, 0), (0.23, 0.7), (0.28, 0)))
+    coin(a, lambda t: np.array([2 * spin(t), 0, 2 * tilt(t)]))
+    close(a, m, shut)
+    plant(a, m, lambda t: env(t, (0.02, 1), (0.07, 0)))
+
+
+def guard_hit(m):
+    """Fechado e levando: a concha treme e volta a assentar. Toca por cima da guarda a cada golpe."""
+    a = m.anim("guard_hit", GUARD_LEN)
+    dec = lambda t: math.exp(-7.0 * t)
+    spin = lambda t: dec(t) * 8.0 * math.sin(TAU * t / 0.13)
+    tilt = lambda t: dec(t) * 7.0 * math.sin(TAU * t / 0.17)
+    wheel_track(a, m, spin, tilt, lambda t: 1.0)
+    coin(a, lambda t: np.array([2 * spin(t), 0, 3 * tilt(t)]))
+    close(a, m, lambda t: 1.0)
+
+
+def hurt(m):
+    a = m.anim("hurt", HURT_LEN)
+    w = lambda t: env(t, (0.0, 0), (0.07, 1), (0.16, 0.9), (0.30, -0.08), (0.45, 0))
+    a.add("body", "pos", lambda t: np.array([0, 0.3, 2.6]) * w(t))
+    a.add("body", "rot", lambda t: np.array([8.0, 5.0, 0]) * w(t))
+    a.add("shell", "rot", lambda t: np.array([5.0, 0, 6.0 * math.sin(TAU * t / 0.15)]) * w(t))
+    for s, sg in SIDE.items():
+        a.add(f"stalk_{s}", "rot", lambda t, sg=sg: np.array([34.0, 0, sg * 12.0]) * w(t))
+        a.add(f"stalk_{s}", "pos", lambda t: np.array([0, -1.6, 0]) * w(t))
+        a.add(f"arm_{s}", "rot", lambda t, sg=sg: np.array([20.0, sg * 24.0, 0]) * w(t))
+        a.add(f"finger_{s}", "rot", lambda t: np.array([-16.0, 0, 0]) * w(t))
+    drive = lambda t: np.array([20.0, 0, 0]) * w(t)
+    antennae(a, drive, 0.4)
+    coin(a, drive)
+    plant(a, m)
+
+
+def animate(m):
+    for fn in (idle, walk, run, perch, emerge, surface, bury, pinch, roll, guard, guard_hit, roll_counter, hurt):
+        fn(m)
 
 
 # ======================================================================================== pintura
@@ -800,6 +1281,105 @@ def paint(m):
         return Paint(rgb=to_rgb(shade(col, _shape(c, 0.10))))
 
 
+# ======================================================================================== comportamento (JSON)
+SAND = {"type": "minecraft:block", "block_state": "minecraft:sand"}
+POOF, CRIT = {"type": "minecraft:poof"}, {"type": "minecraft:crit"}
+ROLL_PUSH = 0.19                                     # empurrão por tick: ~6 blocos na rolada inteira
+
+
+def snd(e, v, p, j=0.08):
+    return {"sound": f"minecraft:{e}", "volume": v, "pitch": p, "pitch_jitter": j}
+
+
+def burst(tick, particle, count, offset, spread, speed=0.0, **kw):
+    return {"tick": tick, "particle": particle, "count": count, "anchor": "mob", "offset": offset, "spread": spread,
+            "speed": speed, **kw}
+
+
+def _rolling(anim, go, stop, length, rocks):
+    """A roda e o contra-ataque dividem tudo: só mudam os instantes. rocks: quando a balançada espirra areia."""
+    t0, t1 = AT(go), AT(stop)
+    fall = AT(stop + 0.34)                           # o flanco da concha bate no chão
+    spray = [burst(AT(t), SAND, 14, [0.0, 0.1, -0.3], [0.2, 0.05, 0.2], 0.12) for t in rocks]
+    spray += [burst(t, SAND, 9, [0.0, 0.1, -0.35], [0.15, 0.05, 0.2], 0.14) for t in range(t0, t1 + 1)]
+    spray += [burst(t1 + 1, SAND, 20, [0.0, 0.1, 0.3], [0.3, 0.05, 0.3], 0.12),
+              burst(fall, SAND, 24, [0.35, 0.1, 0.0], [0.3, 0.05, 0.35], 0.12),
+              burst(fall, POOF, 5, [0.4, 0.15, 0.0], [0.25, 0.05, 0.3], 0.02)]
+    return {
+        "anim": anim, "length_ticks": AT(length), "turn_speed": 16, "effects": spray,
+        "sounds": [dict(snd("block.sand.step", 1.1, 0.75), tick=t) for t in range(t0, t1 + 1, 3)]
+                  + [dict(snd("block.stone.hit", 1.0, 0.6), tick=fall), dict(snd("entity.armadillo.unroll_finish", 1.0, 0.8), tick=fall + 4)],
+        "lunges": [{"tick": t, "forward": ROLL_PUSH} for t in range(t0, t1)],
+        # um acerto só: a janela mede o alcance de novo a cada tick, com a roda já mais à frente
+        "hits": [{"tick": t0, "window": t1 - t0, "damage": 1.33, "reach": 0.0, "arc": 360, "aoe": True,
+                  "knockback": 0.25, "push": "side", "lock_ticks": 1,
+                  "sound": snd("entity.armadillo.land", 1.3, 0.7),
+                  "particles": [burst(0, CRIT, 14, [0, 0.8, 0], [0.3, 0.3, 0.3], 0.3, anchor="target"),
+                                burst(0, SAND, 16, [0, 0.4, 0], [0.3, 0.2, 0.3], 0.15, anchor="target")]}],
+    }
+
+
+def mob_json(ident, name):
+    roll_attack = dict(_rolling("roll", ROLL_GO, ROLL_STOP, ROLL_LEN, (0.28, 0.60)), weight=4, min_range=3.0,
+                       max_range=6.5, cooldown_ticks=20, recharge_ticks=100, sound=snd("entity.armadillo.roll", 1.2, 0.8))
+    # só sai ao abrir a concha ("guard.follow_up"): de perto ou de longe, contra quem o fez fechar
+    counter = dict(_rolling("roll_counter", COUNTER_GO, COUNTER_STOP, COUNTER_LEN, (0.30,)), weight=1, min_range=0.0,
+                   max_range=12.0, cooldown_ticks=20, sound=snd("entity.armadillo.unroll_start", 1.2, 0.7))
+    pinch_attack = {
+        "anim": "pinch", "weight": 3, "min_range": 0.0, "max_range": 0.8, "length_ticks": AT(PINCH_LEN),
+        "cooldown_ticks": 16, "turn_speed": 22, "sound": snd("block.bamboo.hit", 1.2, 1.5),
+        "sounds": [dict(snd("block.bamboo.place", 0.9, 1.8), tick=AT(0.26)), dict(snd("block.bamboo_wood.break", 1.2, 1.5), tick=AT(PINCH_HIT))],
+        "effects": [burst(AT(PINCH_HIT - 0.06), SAND, 8, [0.0, 0.1, -0.3], [0.3, 0.05, 0.2], 0.08)],
+        "hits": [{"tick": AT(PINCH_HIT), "damage": 1.0, "reach": 0.0, "arc": 70, "knockback": 0.15, "lock_ticks": 2,
+                  "sound": snd("entity.player.attack.crit", 0.8, 1.2),
+                  "particles": [burst(0, CRIT, 10, [0, 0.8, 0], [0.2, 0.2, 0.2], 0.25, anchor="target")]}],
+    }
+    return {
+        "name": name, "level": 3, "behavior": "melee", "scale": 1.0,
+        "texture": f"oldstories:textures/entity/{ident}.png",
+        "health": 44, "damage": 6, "defense": 4, "speed": 0.24, "follow_range": 10, "xp": 26, "coins_min": 1, "coins_max": 3,
+        "drops": [{"item": "minecraft:nautilus_shell", "chance": 0.12, "min": 1, "max": 1},
+                  {"item": "minecraft:gold_nugget", "chance": 0.20, "min": 1, "max": 1},
+                  {"item": "minecraft:string", "chance": 0.15, "min": 1, "max": 1},
+                  {"item": "minecraft:glass_bottle", "chance": 0.10, "min": 1, "max": 1}],
+        "sounds": {"ambient": snd("entity.armadillo.peek", 0.8, 1.5), "ambient_interval_ticks": 200,
+                   "hurt": snd("entity.armadillo.hurt_reduced", 1.0, 1.1), "death": snd("entity.turtle.egg_break", 1.2, 0.6)},
+        "movement": {"stroll": 0.6, "chase": 1.15, "return_home": 1.1},
+        # depois da pinçada abre espaço para a roda, em vez de ficar beliscando
+        "spacing": {"after": ["pinch"], "chance": 0.85, "distance": 3.8, "min_ticks": 14, "max_ticks": 40,
+                    "circle_degrees": 25, "speed": 1.2, "next": "roll", "needs_next": True},
+        "burrow": {
+            "start_buried_chance": 0.6, "blocks": ["#minecraft:sand", "oldstories:white_sand"],
+            "rebury_after_ticks": [400, 800], "surface_after_ticks": [1200, 3600],
+            "surface_anim": "surface", "surface_anim_ticks": AT(SURFACE_LEN), "dig_particles_every": 5, "buried_height": 0.3,
+            "wake_hits": [{"tick": AT(EMERGE_HIT), "damage": 1.0, "reach": 0.05, "knockback": 0.15, "lift": 0.06, "push": "out",
+                           "sound": snd("entity.player.attack.crit", 0.9, 1.0)}],
+        },
+        "guard": {
+            "anim": "guard", "ticks": TICKS(GUARD_LEN), "hit_anim": "guard_hit", "melee_hits": 3, "melee_window_ticks": 60,
+            "ranged_min_distance": 4.0, "damage_taken": 0.3, "trigger_damage_taken": 0.5, "knockback_immune": True,
+            "cooldown_ticks": 160, "enter_sound": snd("entity.armadillo.roll", 1.2, 0.9),
+            "hit_sound": snd("block.decorated_pot.hit", 1.2, 0.6), "follow_up": "roll_counter",
+        },
+        "model": {
+            "geo": f"oldstories:{ident}", "width": 0.9, "height": 0.95, "hurt_ticks": AT(HURT_LEN),
+            "texture_variants": [f"oldstories:textures/entity/{ident}_{look}.png" for look in LOOKS if look != BASE_LOOK],
+            "attacks": [pinch_attack, roll_attack, counter],
+            "dormant": {
+                "wake_range": 4.0, "wake_height": 3.0, "wake_on_damage": True, "wake_anim": "emerge", "wake_ticks": AT(EMERGE_LEN),
+                "rest_anim": "bury", "rest_anim_ticks": AT(BURY_LEN), "leash_range": 20.0,
+                "wake_sound": snd("entity.armadillo.peek", 1.2, 0.8),
+                "wake_timed_sounds": [dict(snd("block.bamboo_wood.break", 1.3, 1.3), tick=AT(EMERGE_HIT)),
+                                      dict(snd("block.sand.break", 1.4, 0.7), tick=AT(EMERGE_HIT))],
+                "wake_particles": [burst(AT(t), SAND, 10, [0, 0.1, 0], [0.1, 0.03, 0.1], 0.08, shape="ring", radius=1.25, anchor="ground")
+                                   for t in (0.15, 0.35, 0.50)]
+                                  + [burst(AT(EMERGE_HIT), SAND, 44, [0, 0.15, 0], [0.1, 0.1, 0.1], 0.25, shape="ring", radius=1.15, anchor="ground"),
+                                     burst(AT(EMERGE_HIT), POOF, 12, [0, 0.2, 0], [0.05, 0.05, 0.05], 0.06, shape="ring", radius=0.9, anchor="ground")],
+            },
+        },
+    }
+
+
 def build(ident="wheel_hermit", name=MOB_NAME):
     m = Model(ident, texture=256, nature="bestial", k=2, color="free", body="multileg", head="head",
               waive={"focal_point": "sem brilho por decisão da ficha: o foco são os olhos pretos em haste contra o nácar e a "
@@ -811,4 +1391,10 @@ def build(ident="wheel_hermit", name=MOB_NAME):
     m.render_mul = RENDER_MUL
     m.tex_variants = [(look, use_look(look)) for look in LOOKS if look != BASE_LOOK]
     m.tex_base_setup = use_look(BASE_LOOK)
+    animate(m)
+    m.mob_json = mob_json(ident, name)
+    feet = [names[-1] for names, _ in LEG_BONES.values()]
+    # a passada medida é do modelo autorado; no jogo ele encolhe por RENDER_MUL e o passo encolhe junto
+    m.gait("walk", feet=feet, stride=round(WALK["stride"] / 16 * 0.985 * RENDER_MUL, 3))
+    m.gait("run", feet=feet, stride=round(RUN["stride"] / 16 * 0.98 * RENDER_MUL, 3))
     return m

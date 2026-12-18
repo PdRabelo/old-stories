@@ -57,6 +57,8 @@ public record CharacterStats(Map<String, Float> values) {
 
     /** Redução de dano por defesa ou resistência: dano × 100 / (100 + valor). */
     public static float reduce(float amount, float value) {
-        return value <= 0 ? amount : amount * 100F / (100F + value);
+        // amount * (100 / (100 + valor)): o /kill dá Float.MAX_VALUE, e multiplicar por 100 antes estourava para
+        // infinito (o vanilla então fazia inf - inf e a vida do jogador virava NaN).
+        return value <= 0 ? amount : amount * (100F / (100F + value));
     }
 }

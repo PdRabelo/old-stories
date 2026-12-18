@@ -13,6 +13,7 @@ import com.oldstories.skill.SkillManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -61,6 +62,12 @@ public final class DamagePipeline {
         LivingEntity victim = event.getEntity();
         DamageSource source = event.getSource();
         Entity attacker = source.getEntity();
+
+        // 0. Dano absoluto (/kill, vazio): passa direto, sem escudo nem defesa. O /kill vem como Float.MAX_VALUE
+        // e qualquer conta em cima disso vira infinito e depois NaN na vida do jogador.
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return;
+        }
 
         // 1. Fogo amigo
         if (victim instanceof RpgMob && attacker instanceof RpgMob) {

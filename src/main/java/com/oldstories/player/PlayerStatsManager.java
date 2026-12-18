@@ -45,6 +45,13 @@ public final class PlayerStatsManager {
     public static void onLogin(ServerPlayer player) {
         PlayerStats stats = get(player);
         refresh(player);
+        // Conserto de save: um /kill antigo deixou vida e absorção NaN gravadas (tela torta, flicker e travada).
+        if (Float.isNaN(player.getHealth())) {
+            player.setHealth(player.getMaxHealth());
+        }
+        if (Float.isNaN(player.getAbsorptionAmount())) {
+            player.setAbsorptionAmount(0F);
+        }
         if (!stats.isInitialized()) {
             player.setHealth(player.getMaxHealth());
             stats.setMana(stats.getMaxMana());

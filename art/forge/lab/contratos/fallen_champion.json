@@ -1,0 +1,15 @@
+{
+  "_doc": "Contrato do Campeão Caído: a decisão D4 de docs/CAMPEAO_REFORMA.md (2 ou 3 mortes aprendendo, 4 a 6 minutos, fase 3 a mais perigosa). Os números finais ficam para a R9 da reforma.",
+  "patamar": "boss",
+  "licao": "aprender os golpes em 2 ou 3 mortes; a fase 3 é a mais perigosa",
+  "hipoteses": [
+    {"tipo": "fase_mais_perigosa", "fase": 3}
+  ],
+  "assinatura": [],
+  "assinatura_confirmada": false,
+  "encontro": "sozinho (a sombra nasce na fase 3)",
+  "numeros": {
+    "mortes_ate_vencer": [2, 3],
+    "duracao_s": [240, 360]
+  }
+}

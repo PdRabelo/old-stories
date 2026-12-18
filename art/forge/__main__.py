@@ -10,6 +10,8 @@
   revisao <mob> [--todas] [--anim a,b] [--parecer <arquivo>]
                          folha de revisão das animações (HTML + GIFs) em art/forge/out/<mob>/revisao/ (ver revisao.py)
   ref <geo> <anim> <png> renders previews of an existing GeckoLib model (e.g. the Blockbench reference)
+  lab <comando> ...      laboratório de combate (docs/LAB_COMBATE.md): "lab conta [<mob> ...] [--abrir]" checa a
+                         coerência dos golpes e escreve art/forge/out/lab/conta/index.html; "lab ficha <mob>"
 """
 import importlib.util
 import json
@@ -494,6 +496,9 @@ def main(argv):
     elif cmd == "check":
         from . import mobcheck
         sys.exit(mobcheck.main(argv[1:]))
+    elif cmd == "lab":
+        from .lab import cli as lab_cli
+        sys.exit(lab_cli.main(argv[1:]))
     elif cmd == "ref":
         geo, anims, tex = R.Geo(argv[1]), R.Animations(argv[2]), Image.open(argv[3])
         out = ART / "forge/out/ref"

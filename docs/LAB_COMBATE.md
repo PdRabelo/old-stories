@@ -892,4 +892,87 @@ Depois do piloto entra o Campeão, quando a reforma dele chegar no balanço (R9)
 
 ## Feito
 
-(vazio: a F0 é este documento; a F1 começa depois da aprovação)
+### F0 (2026-12-18)
+
+Esta spec, aprovada pelo usuário e commitada (`ebffd45`).
+
+### F1, a conta (2026-12-18; portão passou, aguarda a leitura opcional do usuário)
+
+**O que existe agora:**
+- **Código** em `art/forge/lab/`:
+  - `fisica.py`: o motor em conta;
+  - `quadros.py`: a ficha técnica de cada golpe;
+  - `conta.py`: as checagens e o simulador de golpe tick a tick;
+  - `contrato.py`, com os contratos em `contratos/` (padrões por patamar, piloto do Ceifador, D4 do Campeão,
+    Sombra = patamar do chefe);
+  - `relatorio.py`: a página e o resumo;
+  - `cli.py`: `python -m forge lab conta [<mob> ...] [--abrir]` e `python -m forge lab ficha <mob>`.
+- **Testes:** `art/forge/lab/tests/` com 24 testes (`python -m pytest forge/lab/tests`, da pasta art/).
+- **`forge check`** mostra os avisos da conta ("aviso lab ..."), sem mudar o resultado do check.
+- **Desempenho:** os 19 mobs rodam em ~1,3 s.
+- **Saídas:** página em `art/forge/out/lab/conta/index.html`, resumo em `resumo.txt` e todos os achados em
+  `achados.json`.
+
+**Portão:**
+- **Conta contra comportamentos conhecidos do motor:** andar 4,317 b/s, correr 5,612, pulo de 1,2522 bloco em 12
+  ticks, mob a ~43,2 × speed², knockback (metade + força), empurrão do dano 0,2 + k, atrito do primeiro tick, bote
+  igual ao `groundTravel`, custo de esquivas em cadeia. Passa.
+- **Achados do Ceifador** (seção 0.3) reaparecem e viraram testes.
+- **19 mobs** passam sem erro do programa.
+- **Avisos** aparecem no check.
+
+**Conferido no código e somado à spec:**
+- A invulnerabilidade do motor (`LivingEntity.hurt`): um dano até 10 ticks depois do anterior só entra no que
+  passa dele. Se não passar, `hurt` devolve falso: sem dano e sem empurrão nenhum. Se passar, vem o empurrão do mod,
+  mas não o do dano.
+- As faixas (`min_range`, `max_range`) medem a distância entre as bordas das caixas (`attackGap`).
+- O `cooldown_ticks` é uma pausa global depois do golpe. O `recharge_ticks` é a recarga própria do golpe.
+- O mob gira para o alvo a `turn_speed` até o primeiro impacto menos o `lock_ticks`. Daí em diante a direção fica
+  travada no golpe inteiro.
+
+**Desvios e o porquê:**
+- **C0 (novo):** o motor por baixo do golpe. É o empurrão do dano (info) e a invulnerabilidade do motor entre
+  impactos (aviso). Ignora os impactos `once`, que são tentativas do mesmo impacto numa corrida.
+- **C7 estendido:** a faixa contra o alcance real, com os botes mirados andando de verdade (o `mobcheck` pula os
+  botes). Conta também os golpes que saem e erram na luta contra o alvo parado.
+- **Simulação de bolso (C6/C7):** o mob luta contra um alvo parado em chão plano (persegue, sorteia por peso, respeita
+  recargas, spacing e slam). Dá o tempo para matar, o uso do kit, os golpes que erram e o tempo pronto sem alcance.
+- **Fora da geometria da conta (ficam para a arena):**
+  - voadores e nadadores;
+  - golpes de chefe com `dash`, `dashes`, `leap`, `pillar`, `projectiles`, `fissures`, `iai` ou `line_hits`;
+  - respostas da guarda: a faixa não vale para elas.
+- **Root motion (`model.root_motion`)** entra no simulador, só a componente para a frente.
+- **C10 (golpe × lâmina):** ficou para depois, era opcional.
+- **Personagem de referência provisório:** vida base mais por nível, sem VIT nem defesa. O de verdade é da F3.
+- **Atraso da tela:** 2 ticks, hipótese até a F2 medir.
+
+**O que a conta achou no bestiário** (54 avisos; a página tem tudo):
+- **Invulnerabilidade do motor comendo o segundo impacto** (dano zero e sem o empurrão do dano):
+  - mordida dupla do Lobo Corrompido;
+  - garra das duas gárgulas;
+  - ferrão do Sino-do-Céu;
+  - combos do Campeão (`combo_thrust`, `combo_sweep` e os ecos, até 4 impactos seguidos dentro da janela).
+- **Golpes que jogam o alvo para fora de todas as faixas do mob:**
+  - reap e estaca do Ceifador;
+  - `gore` e `rake_ground` do Wendigo;
+  - coaxo do Sapo-boi (8,7 blocos, 1,8 s andando de volta);
+  - investida do Javali;
+  - bote do Lobo Corrompido.
+- **Emendas que não fecham:**
+  - chute → reap do Ceifador (60%);
+  - segundo impacto do `double_rake` do Wendigo (20%);
+  - `rising_cut` → combos do Campeão (40%);
+  - primeiros impactos dos combos do Campeão (60%).
+- **Golpe que sai de longe demais:** o gancho do Ceifador sai até 7 blocos e só acerta até 5,5. Contra o alvo parado,
+  metade dos ganchos erra.
+- **Persegue abaixo do andar do jogador, sem golpe que feche distância:** Escorpião (3,86 b/s), Espírito de Cristal
+  (2,76), Saqueador (4,16) e Arqueiro (3,86). Fugir andando não custa nada.
+- **Lição do Ceifador:** "atrás dele na fase 1" esbarra na estaca (360°), e ele gira para o alvo na armação.
+- **Riposte do Campeão:** 300 ms de preparo com 14% da vida de referência.
+- **Caixa contra vão:** Ceifador (2,7 de altura), Wendigo, Vigia, Espírito e Sombra não passam por porta nem por baixo
+  de copa de 2 blocos.
+- **Vigia do cliente (D10):** só o impulso da esquiva (`ClientKeys.java:89`), como esperado. A F2 move para código
+  comum.
+
+**Próximo:** F2, o corpo (seção 4). Nada do mod foi alterado na F1: o Ceifador continua como piloto (D13), e os
+outros achados esperam o laço (F5) ou a decisão do usuário.

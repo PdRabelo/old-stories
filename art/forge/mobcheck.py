@@ -749,8 +749,21 @@ def main(args: list[str]) -> int:
         except json.JSONDecodeError as e:
             rep.err(str(path), f"JSON quebrado: {e}")
         print_report(path.stem, rep)
+        if not rep.fatal and path.parent == DATA / "mob":
+            _avisos_da_conta(path.stem)
         bad += bool(rep.errors)
     return 1 if bad else 0
+
+
+def _avisos_da_conta(mob: str) -> None:
+    """Os avisos da conta do laboratório de combate (docs/LAB_COMBATE.md, F1). Só aviso: nunca muda o resultado do
+    check, e um erro da conta não derruba o check."""
+    try:
+        from .lab import conta
+        for a in conta.contar(mob).avisos:
+            print(f"  aviso lab {a.checagem} {a.texto}")
+    except Exception as e:      # a conta é ajuda, não portão
+        print(f"  (lab: a conta falhou neste mob: {e!r})")
 
 
 if __name__ == "__main__":

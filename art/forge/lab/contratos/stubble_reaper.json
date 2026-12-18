@@ -1,0 +1,13 @@
+{
+  "_doc": "Contrato do piloto do laço (docs/LAB_COMBATE.md seções 8.6 e D13). A assinatura é proposta e o usuário confirma no começo da F5.",
+  "patamar": "elite",
+  "licao": "achar o lugar seguro de cada golpe: atrás dele na fase 1, fora do alcance na fase 2",
+  "hipoteses": [
+    {"tipo": "lugar_seguro", "onde": "atras", "fase": 1},
+    {"tipo": "lugar_seguro", "onde": "fora_do_alcance", "fase": 2}
+  ],
+  "assinatura": ["reap", "hook"],
+  "assinatura_confirmada": false,
+  "encontro": "sozinho",
+  "numeros": {}
+}

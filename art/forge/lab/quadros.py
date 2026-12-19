@@ -41,7 +41,7 @@ class Impacto:
     push: str
     aoe: bool
     lock: int
-    v0: tuple[float, float, float]  # velocidade do alvo logo depois (parado no chão antes)
+    v0: tuple[float, float, float]  # velocidade que o corpo recebe (2 ticks depois), parado no chão antes
     voo: F.Trajetoria               # o alvo sem apertar tecla
     empurrao_do_dano: bool = True   # falso quando cai na janela de invulnerabilidade do motor (ver Golpe.impactos)
     once: bool = False              # "once": não sai se o golpe já acertou (corrida com vários impactos que fere uma vez)
@@ -191,7 +191,9 @@ def _impactos(golpe: dict, dano_mob: float) -> list[Impacto]:
         # com folga de 1 tick pela ordem das entidades no tick)
         na_janela = (ultimo_dano_tick is not None and tick - ultimo_dano_tick < F.JANELA_INVULNERAVEL
                      and not h.get("once", False))
-        v0 = F.impacto(knock, lift, h.get("push", "forward"), empurrao_do_dano=not na_janela)
+        # o corpo recebe um passo do fantasma, 2 ticks depois (F.recebido; conferido no jogo na F2)
+        v0 = F.recebido(F.impacto(knock, lift, h.get("push", "forward"), resistencia=F.RESISTENCIA_REF,
+                                  empurrao_do_dano=not na_janela))
         out.append(Impacto(
             indice=i + 1, tick=tick, janela=h.get("window", 0), dano=dano_mob * h.get("damage", 1.0),
             alcance=F.alcance_impacto(h.get("reach", REACH_PADRAO), _avanco_ate(golpe, tick + h.get("window", 0))),
@@ -208,7 +210,7 @@ def _slam(ab: dict, mob: dict) -> Golpe:
     radius = ab.get("radius", 4.0)
     knock = ab.get("knockback", 1.2)
     # hurt() empurra 0,4 a partir do mob; depois player.knockback(k) a partir do ponto do golpe (o mesmo, no chão)
-    v0 = F.impacto(knock, 0.0)
+    v0 = F.recebido(F.impacto(knock, 0.0, resistencia=F.RESISTENCIA_REF))
     imp = Impacto(indice=1, tick=windup, janela=0, dano=ab.get("damage", 10.0), alcance=radius,
                   arco=360.0, knock=knock, lift=0.0, push="out", aoe=True, lock=windup, v0=v0, voo=F.voo(v0))
     anim = ab.get("anim_ticks", 0) or windup + 12
@@ -224,7 +226,13 @@ def _slam(ab: dict, mob: dict) -> Golpe:
 def ficha(mob_id: str, dados: dict | None = None) -> Ficha:
     """A ficha técnica de um mob pelo JSON instalado (ou `dados`, o JSON já lido)."""
     if dados is None:
-        dados = json.loads((DATA / "mob" / f"{mob_id}.json").read_text(encoding="utf-8"))
+        arq = DATA / "mob" / f"{mob_id}.json"
+        if not arq.exists():
+            from . import mobs_teste    # os mobs de teste do laboratório (só no mundo dele)
+            if mob_id in mobs_teste.definicoes():
+                dados = mobs_teste.definicoes()[mob_id]
+        if dados is None:
+            dados = json.loads(arq.read_text(encoding="utf-8"))
     model = dados.get("model") or {}
     phases = model.get("phases")
     boss = model.get("boss") or {}

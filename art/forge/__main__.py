@@ -254,11 +254,13 @@ def weapon_reach_qa(model, geo, anims):
     return rep
 
 
-def _push(k, lift):
-    """Velocidade do jogador depois do golpe: hurt() dá knockback(0,4) vanilla e o applyPush do mod chama
-    knockback(k) de novo, que divide o anterior por 2 (k < 0,2 empurra MENOS que nenhum knockback)."""
-    v, vy = (0.2 + k, min(0.4, 0.2 + k)) if k > 0 else (0.4, 0.4)
-    return v, vy + lift
+def _push(k, lift, no_chao=True):
+    """Velocidade que o corpo do jogador recebe depois do golpe (2 ticks depois; ver lab.fisica.recebido): no servidor
+    o hurt() dá knockback(0,4) e o applyPush chama knockback(k), que divide o anterior por 2; o fantasma do servidor
+    anda um passo de atrito antes de mandar (conferido no jogo, docs/LAB_COMBATE.md F2)."""
+    from .lab import fisica as LF
+    h, _, vy = LF.recebido(LF.impacto(k, lift, "out", resistencia=LF.RESISTENCIA_REF), no_chao)
+    return h, vy
 
 
 def combo_qa(model):
@@ -280,6 +282,7 @@ def combo_qa(model):
             mz, mv = 0.0, 0.0
             lunges = {l["tick"]: l for l in atk.get("lunges", [])}
             got = []
+            chega = {}                       # o empurrão chega ao corpo no movimento de 1 tick depois do acerto
             for tick in range(hits[-1]["tick"] + 1):
                 if tick in lunges:
                     ln = lunges[tick]
@@ -297,7 +300,9 @@ def combo_qa(model):
                     ok = abs(z - mz) < box and y < 3.0 and (h.get("arc", 180) >= 360 or z > mz)
                     got.append(ok)
                     if ok:
-                        vz, vy = _push(h.get("knockback", 0.0), h.get("lift", 0.0))
+                        chega[tick + 1] = _push(h.get("knockback", 0.0), h.get("lift", 0.0), y <= 0)
+                if tick in chega:
+                    vz, vy = chega.pop(tick)
                 z += vz; y += vy; mz += mv; mv *= 0.546
                 if y <= 0:
                     y, vy = 0.0, 0.0

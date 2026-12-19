@@ -1,0 +1,680 @@
+package com.oldstories.lab.cerebro;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+import javax.annotation.Nullable;
+
+import com.google.gson.JsonObject;
+import com.oldstories.lab.InputFrame;
+import com.oldstories.lab.corpo.BotPlayer;
+import com.oldstories.lab.luta.Cerebros;
+import com.oldstories.lab.luta.FightRun;
+import com.oldstories.player.ClassDefinition;
+import com.oldstories.player.PlayerStats;
+import com.oldstories.player.PlayerStatsManager;
+import com.oldstories.player.RpgAttribute;
+import com.oldstories.skill.Skill;
+import com.oldstories.skill.SkillManager;
+import com.oldstories.skill.SkillState;
+import com.oldstories.skill.Skills;
+
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * O cérebro da F4 (docs/LAB_COMBATE.md seção 6): percepção ({@link Percepcao}) → memória ({@link Conhecimento}) →
+ * decisão por utilidade (aqui) → motor com limites humanos ({@link Motor}) → {@link InputFrame}.
+ *
+ * <p><b>Decisão.</b> A cada 2 a 4 ticks, ou quando uma reação termina, o cérebro escolhe:
+ * <ul>
+ *   <li><b>resposta a ameaça</b> (um golpe percebido, com o bot dentro do alcance que ele conhece): esquivar com a
+ *       janela de invulnerabilidade cobrindo o impacto, sair do alcance a pé, levantar a barreira ou trocar (aceitar
+ *       o golpe e seguir conjurando). Cada estilo dá a sua ordem de preferência; o que não dá tempo sai da lista;</li>
+ *   <li><b>ataque</b>: a skill do kit que está pronta, no alcance, com mana e linha de visão, com o peso do estilo;
+ *       área em volta de si só sem impacto conhecido durante a conjuração (o trocador ignora isso);</li>
+ *   <li><b>posição</b>: a distância preferida do estilo, rodeando dentro da faixa, longe da parede.</li>
+ * </ul>
+ * Quem não conhece o golpe (novato, ou o que ainda não viu) reage ao começo dele, sem saber quando o impacto vem:
+ * esquiva assim que a reação termina, ou sai de perto.
+ *
+ * <p><b>Limites conhecidos</b> (registrados na spec): o oráculo não lê o sorteio do próximo golpe (só não tem atraso,
+ * reação nem erro, e sabe o frame data); a saliência por golpe ainda é um número só por luta (a forja não mede a
+ * silhueta); o estilo "terreno" só procura o ponto mais alto da arena.
+ */
+public final class CerebroBot implements Cerebros.Cerebro {
+    private static final double ALCANCE_GENERICO = 3.6;   // "perto demais" de quem não conhece o golpe (+ meia largura)
+    private static final double ANDAR = 0.2;               // blocos por tick andando de costas (4,3 b/s, com folga)
+    private static final int ESQUIVA_RECARGA = 12;
+    private static final float ESQUIVA_CUSTO = 30F;
+
+    private final Params p;
+    private final List<Kit> kit;
+    private final Conhecimento sabe;
+    private final Random rnd;
+    private final Percepcao vista;
+    private Motor motor;
+
+    private String intent = "espera";
+    private int proximaDecisao;
+    private final List<Ameaca> ameacas = new ArrayList<>();
+    private final Map<String, Integer> inicioReal = new HashMap<>();   // mob|golpe -> tick do começo (para aprender)
+    private int ultimaEsquiva = -100;
+    private int sairAte = -1;
+    @Nullable private LivingEntity sairDe;
+    private int lado = 1;
+    private int ladoAte;
+    private double preferida = 5.0;
+    private int preferidaAte;
+    private int skillTentando = -1;
+    private static final int SEGURA = 4;
+    private int teclaF;
+    private int teclaE;
+    private int teclaDesde = -100;
+    private int skillDesde;
+    private int estatisticaReacoes;
+    private final List<JsonObject> eventos = new ArrayList<>();
+    private int tickAtual;
+
+    /** Um golpe percebido que pode virar ameaça. */
+    private static final class Ameaca {
+        final Percepcao.Golpe g;
+        final int efetivo;              // quando a reação termina (o cérebro pode agir)
+        final int n;
+        final Set<Integer> respondidos = new HashSet<>();
+        boolean desconhecidoRespondido;
+
+        Ameaca(Percepcao.Golpe g, int efetivo, int n) {
+            this.g = g;
+            this.efetivo = efetivo;
+            this.n = n;
+        }
+    }
+
+    public CerebroBot(JsonObject cerebro, List<Kit> kit, long semente) {
+        this.p = Params.parse(cerebro);
+        this.kit = kit;
+        this.rnd = new Random(semente * 7919L + 17L);
+        boolean decorou = "decorou".equals(p.memoria()) || "oraculo".equals(p.memoria());
+        this.sabe = new Conhecimento("aprende".equals(p.memoria()));
+        if (cerebro.has("conhecimento")) {
+            sabe.carregar(cerebro.getAsJsonObject("conhecimento"), decorou);
+        }
+        if (!decorou && cerebro.has("previo")) {
+            sabe.carregar(cerebro.getAsJsonObject("previo"), false);
+        }
+        this.vista = new Percepcao(p, rnd);
+    }
+
+    public Params params() {
+        return p;
+    }
+
+    @Override
+    public String intent() {
+        return p.estilo() + ":" + intent;
+    }
+
+    // --- os ganchos da luta ---------------------------------------------------------------------------------------
+
+    @Override
+    public void golpeComecou(FightRun f, LivingEntity mob, String golpe, int k) {
+        vista.golpeComecou(mob, golpe, k);
+        inicioReal.put(mob.getId() + "|" + Conhecimento.chave(golpe), k);
+    }
+
+    @Override
+    public void impacto(FightRun f, LivingEntity mob, String chave, String desfecho, int k) {
+        Integer inicio = inicioReal.get(mob.getId() + "|" + Conhecimento.chave(chave));
+        if (inicio == null || f.bot() == null) return;
+        BotPlayer bot = f.bot();
+        double dist = Math.hypot(mob.getX() - bot.getX(), mob.getZ() - bot.getZ());
+        if ("acertou".equals(desfecho) || "alcance".equals(desfecho) || "bloqueado".equals(desfecho)) {
+            // bloqueado = esquivou ou invulnerável: estava no alcance, então conta como acerto para o alcance
+            sabe.aprender(chave, k - inicio, dist, !"alcance".equals(desfecho));
+        }
+    }
+
+    @Override
+    public List<JsonObject> eventos() {
+        return eventos;
+    }
+
+    @Override
+    public void fim(JsonObject out) {
+        out.add("aprendido", sabe.json());
+        out.addProperty("maior_giro_gps", Math.round(motor == null ? 0 : motor.maiorGiro * 20.0));
+    }
+
+    // --- o tick ---------------------------------------------------------------------------------------------------
+
+    @Override
+    public InputFrame next(FightRun f, int k) {
+        BotPlayer bot = f.bot();
+        tickAtual = k;
+        if (motor == null) {
+            motor = new Motor(p, rnd, bot.bodyYaw());
+            bot.setPingTicks(p.meiaRede());
+        }
+        List<LivingEntity> todos = f.vivos();
+        vista.fotografar(k - 1, bot, todos, motor.yaw, motor.pitch);
+        Vec3 olho = bot.bodyPos().add(0, bot.getEyeHeight(), 0);
+
+        // percebeu golpes novos: a reação começa a contar
+        List<Percepcao.Golpe> novos = vista.percebidos(k, bot);
+        if (!novos.isEmpty()) {
+            int n = ativas(k) + novos.size();
+            for (Percepcao.Golpe g : novos) {
+                int rt = motor.reacao(n);
+                ameacas.add(new Ameaca(g, g.percebidoEm + rt, n));
+            }
+        }
+        ameacas.removeIf(a -> expirou(a, k));
+
+        // o alvo: o mob vivo que o bot acha mais perto
+        LivingEntity alvo = null;
+        Vec3 alvoPos = null;
+        double melhor = Double.MAX_VALUE;
+        for (LivingEntity e : todos) {
+            if (!e.isAlive()) continue;
+            Vec3 q = vista.posicao(e, k, olho);
+            if (q == null) continue;
+            double d = Math.hypot(q.x - olho.x, q.z - olho.z);
+            if (d < melhor) {
+                melhor = d;
+                alvo = e;
+                alvoPos = q;
+            }
+        }
+        double dist = alvoPos == null ? 99 : melhor;
+
+        boolean reacaoTerminou = false;
+        for (Ameaca a : ameacas) if (a.efetivo == k) reacaoTerminou = true;
+        if (k >= proximaDecisao || reacaoTerminou) {
+            decidir(f, bot, k, alvo, alvoPos, dist, olho);
+            proximaDecisao = k + p.decisaoMin() + rnd.nextInt(Math.max(1, p.decisaoMax() - p.decisaoMin() + 1));
+        }
+
+        // a câmera: no alvo (com antecipação, se um projétil vai sair)
+        if (alvo != null && alvoPos != null) {
+            Vec3 mira = alvoPos.add(0, alvo.getBbHeight() * 0.5, 0);
+            Kit proj = kitDo("projetil");
+            if (proj != null && proj.velocidade() > 0 && (skillTentando == proj.slot() || motor.temSkillAgendada())) {
+                double voo = Math.min(10.0, dist / proj.velocidade());
+                Vec3 v = vista.velocidade(alvo, k);
+                mira = mira.add(v.x * voo, 0, v.z * voo);
+            }
+            float yawAlvo = Cerebros.yawTo(olho, mira);
+            float pitchAlvo = Cerebros.pitchTo(olho, mira);
+            double largura = Math.toDegrees(2 * Math.atan(alvo.getBbWidth() * 0.5 / Math.max(0.5, dist)));
+            Vec3 v = vista.velocidade(alvo, k);
+            double velAng = dist < 0.5 ? 0 : Math.toDegrees(Math.hypot(v.x, v.z) / dist);
+            motor.mirar(yawAlvo, pitchAlvo, largura, velAng, k);
+        } else {
+            motor.mirar(motor.yaw, 0F, 10, 0, k);
+        }
+
+        // o movimento
+        int[] teclas = mover(f, bot, k, alvo, alvoPos, dist);
+        boolean pular = false;
+        boolean correr = teclas[2] == 1;
+
+        // as ações deste tick
+        boolean esquiva = false;
+        int skill = -1;
+        Motor.Acao proximaEsquiva = motor.esquivaEm(k + 1);
+        if (proximaEsquiva != null) {
+            // a esquiva vai na direção das teclas do tick anterior: segura a direção um tick antes
+            teclas[0] = proximaEsquiva.frente;
+            teclas[1] = proximaEsquiva.esquerda;
+            correr = false;
+        }
+        for (Motor.Acao a : motor.agora(k)) {
+            if (a.tipo == Motor.Tipo.ESQUIVA) {
+                esquiva = true;
+                teclas[0] = a.frente;
+                teclas[1] = a.esquerda;
+                correr = false;
+                ultimaEsquiva = k;
+                intent = "esquiva";
+                evento("esquivou", o -> {
+                    o.addProperty("motivo", a.motivo);
+                    o.addProperty("frente", a.frente);
+                    o.addProperty("esquerda", a.esquerda);
+                });
+            } else if (a.tipo == Motor.Tipo.SKILL) {
+                skillTentando = a.slot;
+                skillDesde = k;
+            }
+        }
+        // a skill sai com a mira do tick anterior: só aperta com a câmera assentada (ou desiste depois de 8 ticks)
+        if (skillTentando >= 0) {
+            if (motor.foraDoAlvo() <= 4F || p.perfeito() || kitSlot(skillTentando) != null
+                    && !"projetil".equals(kitSlot(skillTentando).tipo())) {
+                skill = skillTentando;
+                skillTentando = -1;
+                int s = skill;
+                evento("conjurou", o -> o.addProperty("slot", s));
+            } else if (k - skillDesde > 8) {
+                skillTentando = -1;
+            }
+        }
+        pular = Cerebros.wantsJump(bot);
+        return new InputFrame(k, teclas[0] > 0, teclas[0] < 0, teclas[1] > 0, teclas[1] < 0, pular, false,
+                correr, motor.yaw, motor.pitch, skill, esquiva, 1);
+    }
+
+    private int ativas(int k) {
+        int n = 0;
+        for (Ameaca a : ameacas) if (a.efetivo >= k) n++;
+        return n;
+    }
+
+    private boolean expirou(Ameaca a, int k) {
+        if (!a.g.mob.isAlive()) return true;
+        Conhecimento.Golpe c = sabe.get(a.g.nome);
+        if (c != null && !c.impactos().isEmpty()) {
+            int ultimo = c.impactos().get(c.impactos().size() - 1).t();
+            return k > a.g.inicio + ultimo + 3 && k > a.efetivo;
+        }
+        return k > a.efetivo + 30;
+    }
+
+    // --- decidir --------------------------------------------------------------------------------------------------
+
+    private void decidir(FightRun f, BotPlayer bot, int k, @Nullable LivingEntity alvo, @Nullable Vec3 alvoPos,
+                         double dist, Vec3 olho) {
+        PlayerStats stats = PlayerStatsManager.get(bot);
+        float vidaFrac = bot.getHealth() / bot.getMaxHealth();
+        boolean respondeu = false;
+
+        // 1) ameaças cuja reação já terminou
+        for (Ameaca a : ameacas) {
+            if (a.efetivo > k) continue;
+            if (responder(f, bot, stats, k, a, olho, vidaFrac)) respondeu = true;
+        }
+
+        // 2) o estilo caótico troca de distância de tempos em tempos
+        if (k >= preferidaAte) {
+            preferida = distanciaPreferida();
+            preferidaAte = k + ("caotico".equals(p.estilo()) ? 40 + rnd.nextInt(60) : 200);
+        }
+        if (k >= ladoAte) {
+            lado = rnd.nextBoolean() ? 1 : -1;
+            ladoAte = k + 60 + rnd.nextInt(80);
+        }
+
+        // 3) atacar
+        if (alvo == null || motor.temEsquivaAgendada() || motor.temSkillAgendada() || skillTentando >= 0) {
+            intent = respondeu ? intent : (alvo == null ? "procura" : intent);
+            return;
+        }
+        SkillState st = SkillManager.state(bot);
+        if (st.isCasting()) {
+            intent = "conjurando";
+            return;
+        }
+        long agora = bot.serverLevel().getGameTime();
+        if (agora < st.globalCooldownUntil()) return;
+        boolean visivel = vista.visivel(alvo, k);
+        double gap = dist - alvo.getBbWidth() * 0.5 - 0.3;
+        int inteligencia = stats.getAttribute(RpgAttribute.INTELLIGENCE);
+        Kit escolhido = null;
+        double melhor = 0;
+        int perigoEm = proximoImpacto(k, bot, olho);     // ticks até o próximo impacto conhecido que pega o bot
+        for (Kit s : kit) {
+            Skill skill = skill(bot, s.slot());
+            if (skill == null || agora < st.cooldownUntil(skill) || stats.getMana() < s.mana()) continue;
+            double valor;
+            switch (s.tipo()) {
+                case "defesa" -> {
+                    boolean precisa = vidaFrac < 0.5F || perigoEm >= 0 && perigoEm <= 6 && !podeEsquivar(k, stats)
+                            || "trocador".equals(p.estilo()) && perigoEm >= 0 && perigoEm <= 10;
+                    valor = precisa ? 100 : 0;
+                }
+                case "area_propria" -> {
+                    boolean perto = gap <= s.alcance() - 0.6;
+                    boolean seguro = perigoEm < 0 || perigoEm > s.conjuracao() + 2 || "trocador".equals(p.estilo());
+                    valor = perto && seguro ? s.danoCom(inteligencia) * pesoArea() : 0;
+                }
+                case "projetil" -> {
+                    boolean noAlcance = gap <= s.alcance() - 0.3 && visivel;
+                    valor = noAlcance ? s.danoCom(inteligencia) : 0;
+                }
+                default -> valor = gap <= s.alcance() && visivel ? s.danoCom(inteligencia) * 0.5 : 0;
+            }
+            if ("punidor".equals(p.estilo()) && !"defesa".equals(s.tipo()) && perigoEm >= 0 && perigoEm < 14) {
+                valor = 0;   // o punidor espera a janela
+            }
+            if ("caotico".equals(p.estilo()) && valor > 0) valor *= 0.5 + rnd.nextDouble();
+            if (valor > melhor) {
+                melhor = valor;
+                escolhido = s;
+            }
+        }
+        if (escolhido != null) {
+            Kit s = escolhido;
+            motor.conjurar(k + 1, s.slot(), s.tipo());
+            intent = "conjura:" + s.tipo();
+        } else if (!respondeu) {
+            intent = dist > preferida + 0.6 ? "aproxima" : dist < preferida - 0.6 ? "recua" : "rodeia";
+        }
+    }
+
+    private double pesoArea() {
+        return switch (p.estilo()) {
+            case "colado", "trocador" -> 1.5;
+            case "kiter", "terreno" -> 0.6;
+            default -> 1.0;
+        };
+    }
+
+    private double distanciaPreferida() {
+        Kit proj = kitDo("projetil");
+        Kit area = kitDo("area_propria");
+        double longe = proj == null ? 5.0 : proj.alcance() * 0.85;
+        double perto = area == null ? 2.2 : Math.max(1.6, area.alcance() - 1.6);
+        return switch (p.estilo()) {
+            case "colado" -> perto;
+            case "esquivador" -> Math.max(perto + 1.0, longe - 1.0);
+            case "trocador" -> longe - 0.5;
+            case "punidor" -> longe;
+            case "caotico" -> perto + rnd.nextDouble() * (longe - perto);
+            default -> longe;
+        };
+    }
+
+    /**
+     * Ticks até o próximo impacto conhecido que pegaria o bot onde ele está (−1 se nenhum). Golpe desconhecido em
+     * curso, perto, conta como "agora mesmo" (0).
+     */
+    private int proximoImpacto(int k, BotPlayer bot, Vec3 olho) {
+        int menor = -1;
+        for (Ameaca a : ameacas) {
+            if (a.efetivo > k) continue;
+            Vec3 q = vista.posicao(a.g.mob, k, olho);
+            double d = q == null ? 3.0 : Math.hypot(q.x - olho.x, q.z - olho.z);
+            Conhecimento.Golpe c = sabe.get(a.g.nome);
+            if (c == null || c.impactos().isEmpty()) {
+                if (d <= ALCANCE_GENERICO + a.g.mob.getBbWidth() * 0.5 && k <= a.efetivo + 20) menor = 0;
+                continue;
+            }
+            for (Conhecimento.Impacto i : c.impactos()) {
+                int t = a.g.inicio + i.t() - k;
+                double alcance = i.alcance() > 0 ? i.alcance() : ALCANCE_GENERICO + a.g.mob.getBbWidth() * 0.5;
+                if (t >= 0 && d <= alcance + 0.6 && (menor < 0 || t < menor)) menor = t;
+            }
+        }
+        return menor;
+    }
+
+    private boolean podeEsquivar(int k, PlayerStats stats) {
+        return k >= ultimaEsquiva + ESQUIVA_RECARGA && stats.getStamina() >= ESQUIVA_CUSTO;
+    }
+
+    /** Planeja a resposta a uma ameaça (uma vez por impacto conhecido, ou uma vez se o golpe é desconhecido). */
+    private boolean responder(FightRun f, BotPlayer bot, PlayerStats stats, int k, Ameaca a, Vec3 olho,
+                              float vidaFrac) {
+        Vec3 q = vista.posicao(a.g.mob, k, olho);
+        if (q == null && a.g.direcaoOuvida != null) {
+            q = olho.add(a.g.direcaoOuvida.scale(3.0));
+        }
+        if (q == null) return false;
+        double d = Math.hypot(q.x - olho.x, q.z - olho.z);
+        double meia = a.g.mob.getBbWidth() * 0.5;
+        Conhecimento.Golpe c = sabe.get(a.g.nome);
+        int rede = p.meiaRede();
+        String estilo = "caotico".equals(p.estilo())
+                ? new String[]{"kiter", "esquivador", "trocador", "colado"}[rnd.nextInt(4)] : p.estilo();
+
+        if (c == null || c.impactos().isEmpty()) {
+            // não conhece: reage ao começo do golpe, se estiver perto
+            if (a.desconhecidoRespondido) return false;
+            a.desconhecidoRespondido = true;
+            if (d > ALCANCE_GENERICO + meia) {
+                registrar(a, k, "longe", -1, -1, d);
+                return false;
+            }
+            String acao;
+            if ("trocador".equals(estilo) && vidaFrac > 0.5F) {
+                acao = "troca";
+            } else if (("kiter".equals(estilo) || "punidor".equals(estilo) || "terreno".equals(estilo))
+                    || !podeEsquivar(k, stats)) {
+                acao = "sair";
+                sairDe = a.g.mob;
+                sairAte = k + 16;
+            } else {
+                acao = "esquiva";
+                motor.esquivar(Math.max(k, a.efetivo), -1, 0, "desconhecido " + a.g.nome + "@" + a.g.inicio);
+            }
+            registrar(a, k, acao, -1, Math.max(k, a.efetivo), d);
+            return true;
+        }
+
+        boolean fez = false;
+        List<Conhecimento.Impacto> imps = c.impactos();
+        for (int idx = 0; idx < imps.size(); idx++) {
+            Conhecimento.Impacto i = imps.get(idx);
+            int T = a.g.inicio + i.t();          // o tick do impacto no servidor
+            if (T < k || a.respondidos.contains(idx)) continue;
+            double alcance = i.alcance() > 0 ? i.alcance() : ALCANCE_GENERICO + meia;
+            if (d > alcance + 0.6) {
+                // fora do alcance agora; reavalia na próxima decisão (o mob pode chegar)
+                continue;
+            }
+            a.respondidos.add(idx);
+            int falta = (int) Math.ceil((alcance + 0.6 - d) / ANDAR) + 2;
+            boolean daParaSair = k + falta <= T - 1;
+            int aperto = Math.max(k, T - rede - 2);
+            boolean daParaEsquivar = stats.getStamina() >= ESQUIVA_CUSTO && aperto >= ultimaEsquiva + ESQUIVA_RECARGA
+                    && aperto <= T - rede && !motor.temEsquivaAgendada();
+            String acao;
+            if ("trocador".equals(estilo) && vidaFrac > 0.5F) {
+                acao = "troca";
+            } else if (("kiter".equals(estilo) || "punidor".equals(estilo) || "terreno".equals(estilo))
+                    && daParaSair) {
+                acao = "sair";
+            } else if (daParaEsquivar) {
+                acao = "esquiva";
+            } else if (daParaSair) {
+                acao = "sair";
+            } else {
+                acao = "sem_saida";   // a barreira (se pronta) entra pela decisão de ataque
+            }
+            switch (acao) {
+                case "sair" -> {
+                    sairDe = a.g.mob;
+                    sairAte = Math.max(sairAte, T + 1);
+                }
+                case "esquiva" -> {
+                    // para trás, ou para o lado se o golpe vem de frente com alcance grande (sair de lado é mais curto)
+                    int esquerda = alcance > 4.0 && rnd.nextBoolean() ? lado : 0;
+                    int frente = esquerda == 0 ? -1 : 0;
+                    motor.esquivar(aperto, frente, esquerda, a.g.nome + "#" + (idx + 1) + "@" + a.g.inicio);
+                    ultimaEsquiva = aperto;   // reserva a recarga (a fila conta)
+                }
+                default -> {}
+            }
+            registrar(a, k, acao, T, "esquiva".equals(acao) ? aperto : k, d);
+            fez = true;
+        }
+        return fez;
+    }
+
+    private void registrar(Ameaca a, int k, String acao, int previsto, int tickAcao, double d) {
+        estatisticaReacoes++;
+        evento("resposta", o -> {
+            o.addProperty("golpe", a.g.nome);
+            o.addProperty("inicio", a.g.inicio);
+            o.addProperty("estimulo", a.g.percebidoEm);
+            o.addProperty("rt", a.efetivo - a.g.percebidoEm);
+            o.addProperty("n", a.n);
+            o.addProperty("visto", a.g.visto);
+            o.addProperty("acao", acao);
+            o.addProperty("decidiu", k);
+            if (previsto >= 0) o.addProperty("previsto", previsto);
+            if (tickAcao >= 0) o.addProperty("tick_acao", tickAcao);
+            o.addProperty("dist", Math.round(d * 100) / 100.0);
+        });
+    }
+
+    // --- mover ----------------------------------------------------------------------------------------------------
+
+    /** As teclas de movimento: {frente (−1, 0, 1), esquerda (−1, 0, 1), correr (0, 1)}. */
+    private int[] mover(FightRun f, BotPlayer bot, int k, @Nullable LivingEntity alvo, @Nullable Vec3 alvoPos,
+                        double dist) {
+        Vec3 pos = bot.bodyPos();
+        Vec3 centro = f.worldCenter();
+        double raio = f.arena().radius();
+        double wx = 0;
+        double wz = 0;
+        boolean aproximando = false;
+        if (k <= sairAte && sairDe != null && sairDe.isAlive()) {
+            Vec3 q = vista.posicao(sairDe, k, pos);
+            if (q != null) {
+                double dx = pos.x - q.x;
+                double dz = pos.z - q.z;
+                double l = Math.max(1.0E-6, Math.hypot(dx, dz));
+                wx = dx / l;
+                wz = dz / l;
+                intent = "sai";
+            }
+        } else if (alvoPos != null) {
+            double dx = pos.x - alvoPos.x;
+            double dz = pos.z - alvoPos.z;
+            double l = Math.max(1.0E-6, Math.hypot(dx, dz));
+            double rx = dx / l;
+            double rz = dz / l;
+            Vec3 alto = "terreno".equals(p.estilo()) ? pontoAlto(f, alvoPos) : null;
+            if (alto != null && Math.hypot(alto.x - pos.x, alto.z - pos.z) > 1.0) {
+                double ax = alto.x - pos.x;
+                double az = alto.z - pos.z;
+                double al = Math.hypot(ax, az);
+                wx = ax / al;
+                wz = az / al;
+            } else {
+                // a componente radial é contínua (afasta ou aproxima conforme a distância preferida) e a tangente
+                // faz rodear: a direção muda devagar, e a mão troca de tecla pouco (como gente)
+                double radial = Math.max(-1.0, Math.min(1.0, (preferida - dist) / 1.5));
+                boolean roda = !"trocador".equals(p.estilo()) && !"colado".equals(p.estilo());
+                double tang = roda ? 0.8 : 0.0;
+                if (!roda && Math.abs(radial) < 0.4) radial = 0;     // parado dentro da faixa
+                wx = rx * radial - rz * lado * tang;
+                wz = rz * radial + rx * lado * tang;
+                aproximando = radial < -0.6;
+            }
+        }
+        // longe da parede: puxa para o centro e faz a volta
+        double cx = centro.x - pos.x;
+        double cz = centro.z - pos.z;
+        double dc = Math.hypot(cx, cz);
+        if (dc > raio - 3.0 && (wx != 0 || wz != 0)) {
+            double peso = Math.min(1.5, (dc - (raio - 3.0)) / 2.0);
+            wx += cx / dc * peso;
+            wz += cz / dc * peso;
+        }
+        double wl = Math.hypot(wx, wz);
+        double frente = 0;
+        double esquerda = 0;
+        if (wl >= 1.0E-3) {
+            wx /= wl;
+            wz /= wl;
+            double rad = motor.yaw * Mth.DEG_TO_RAD;
+            frente = wx * -Math.sin(rad) + wz * Math.cos(rad);
+            esquerda = wx * Math.cos(rad) + wz * Math.sin(rad);
+        }
+        int[] t = teclas(k, frente, esquerda);
+        boolean correr = aproximando && t[0] == 1 && t[1] == 0 && dist > preferida + 3.0;
+        return new int[]{t[0], t[1], correr ? 1 : 0};
+    }
+
+    /**
+     * As teclas de direção com a mão de gente: a combinação (das 8, ou nenhuma) que mais se aproxima da direção
+     * desejada, mas só troca a que está apertada depois de segurá-la {@link #SEGURA} ticks (~200 ms) e se a nova for
+     * claramente melhor (histerese). Sem isso, rodear um mob troca de tecla quase todo tick (mais de 900 ações por
+     * minuto: nenhuma pessoa faz isso).
+     */
+    private int[] teclas(int k, double frente, double esquerda) {
+        int segura = p.perfeito() ? 1 : SEGURA;
+        double l = Math.hypot(frente, esquerda);
+        int[] melhor = {0, 0};
+        double nota = l < 1.0E-3 ? 1.0 : 0.0;     // parado vale 1 quando não há para onde ir
+        double notaAtual = nota(teclaF, teclaE, frente, esquerda, l);
+        if (l >= 1.0E-3) {
+            for (int f = -1; f <= 1; f++) {
+                for (int e = -1; e <= 1; e++) {
+                    if (f == 0 && e == 0) continue;
+                    double n = nota(f, e, frente, esquerda, l);
+                    if (n > nota) {
+                        nota = n;
+                        melhor = new int[]{f, e};
+                    }
+                }
+            }
+        }
+        boolean diferente = melhor[0] != teclaF || melhor[1] != teclaE;
+        if (diferente && k - teclaDesde >= segura && (nota - notaAtual > 0.15 || teclaF == 0 && teclaE == 0)) {
+            teclaF = melhor[0];
+            teclaE = melhor[1];
+            teclaDesde = k;
+        }
+        return new int[]{teclaF, teclaE};
+    }
+
+    private static double nota(int f, int e, double frente, double esquerda, double l) {
+        if (f == 0 && e == 0) return l < 1.0E-3 ? 1.0 : 0.0;
+        if (l < 1.0E-3) return 0.0;
+        return (f * frente + e * esquerda) / (Math.hypot(f, e) * l);
+    }
+
+    @Nullable
+    private Vec3 pontoAlto(FightRun f, Vec3 mob) {
+        Vec3 melhor = null;
+        for (Vec3 q : f.worldPoints()) {
+            if (q.y < f.origin().getY() + 0.9) continue;
+            if (Math.hypot(q.x - mob.x, q.z - mob.z) < preferida) continue;
+            if (melhor == null || q.y > melhor.y) melhor = q;
+        }
+        return melhor;
+    }
+
+    // --- o kit ----------------------------------------------------------------------------------------------------
+
+    @Nullable
+    private Kit kitDo(String tipo) {
+        for (Kit s : kit) if (s.tipo().equals(tipo)) return s;
+        return null;
+    }
+
+    @Nullable
+    private Kit kitSlot(int slot) {
+        for (Kit s : kit) if (s.slot() == slot) return s;
+        return null;
+    }
+
+    @Nullable
+    public static Skill skill(BotPlayer bot, int slot) {
+        ClassDefinition c = PlayerStatsManager.get(bot).getClassDefinition();
+        return c == null ? null : Skills.get(c.skillInSlot(slot));
+    }
+
+    private void evento(String tipo, java.util.function.Consumer<JsonObject> f) {
+        JsonObject o = new JsonObject();
+        o.addProperty("t", tickAtual);
+        o.addProperty("tipo", tipo);
+        f.accept(o);
+        eventos.add(o);
+    }
+
+    /** Para os testes: quantas respostas o cérebro registrou. */
+    int reacoes() {
+        return estatisticaReacoes;
+    }
+
+}

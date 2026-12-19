@@ -15,6 +15,9 @@ python -m forge revisao <mob>           # folha de revisão das animações (HTM
 python -m forge ref <geo> <anim> <png>  # renderiza um modelo já existente (ex.: a referência do Blockbench)
 python -m forge lab conta [<mob> ...]   # laboratório de combate, a conta: coerência dos golpes (docs/LAB_COMBATE.md);
                                         # página em out/lab/conta/index.html; os avisos também saem no "check"
+python -m forge lab corpo [--cliente]   # o corpo: jogador falso × cliente real na suíte de conformidade (liga o
+                                        # servidor de laboratório; --cliente abre a janela do jogo uns minutos)
+python -m forge lab velocidade [<mob>]  # ticks por segundo do servidor de laboratório com 1, 8 e 32 lutas
 ```
 Velocidade: `baked()`/`export()` ficam em cache por animação; o z-fight fica em cache em `out/_cache/` (refeito só quando a
 geometria ou as poses mudam); o chão das prévias é desenhado uma vez por câmera. Ao iterar, use `--anim` ou `--no-previews` e deixe o
@@ -200,11 +203,14 @@ levado na recuperação de um ataque dele não conta: é a janela do jogador. A 
 ### Sons e empurrão dos golpes (2026-12-17)
 - `attacks[].sounds`: lista de sons com `tick` (a areia enquanto rola, a batida do tombo). O `sound` antigo continua tocando no começo.
 - `hits[].push`: `"forward"` (padrão), `"side"` (para o lado da linha: investida que passa) ou `"out"` (para longe do centro).
-- O dano do vanilla já ergue 0,4: `lift` 0,2 com knockback joga o jogador ~2 blocos para cima. Para "de leve", 0 a 0,06.
-- E empurra 0,4 na horizontal antes do `knockback` do JSON, que corta isso pela metade e soma: o empurrão real é
-  **0,2 + knockback** (0,05 ainda joga ~1 bloco). Dois impactos a menos de 10 ticks no mesmo alvo: o segundo cai na
-  invulnerabilidade do motor (só entra o dano acima do primeiro, sem o empurrão do dano). A conta do laboratório
-  (`python -m forge lab conta <mob>`) mostra onde cada golpe deixa o alvo e avisa as emendas que não fecham.
+- O dano do motor já ergue 0,4 e empurra 0,4 na horizontal antes do `knockback` do JSON, que corta isso pela metade e
+  soma: no servidor, a velocidade vira **0,2 + knockback**.
+- Mas o jogador só recebe essa velocidade 2 ticks depois, já com um passo de atrito do "fantasma" do servidor (0,546 no
+  chão). Medido no jogo real (laboratório, F2), jogador parado: knockback 0,05 voa 0,5 bloco; 0,35 voa 1,4; 0,8 voa
+  2,6; 0,8 com `lift` 0,2 voa 3,0 e sobe 1,8. Para "de leve", `lift` 0 a 0,06.
+- Dois impactos a menos de 10 ticks no mesmo alvo: o segundo cai na invulnerabilidade do motor (só entra o dano acima
+  do primeiro, sem o empurrão do dano). A conta do laboratório (`python -m forge lab conta <mob>`) mostra onde cada
+  golpe deixa o alvo e avisa as emendas que não fecham.
 
 ### Impacto do `ground_slam`
 `hit_sounds` (lista, toca junto com `hit_sound`) e `fx` (id de um efeito V2, ex.: `"oldstories:gargoyle_slam"`): tocado no ponto do

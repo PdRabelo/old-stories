@@ -46,6 +46,7 @@ public final class SkillManager {
     // --- Uso ---
 
     public static void tryUse(ServerPlayer player, int slot) {
+        com.oldstories.lab.LabHooks.skillRequested(player, slot);   // laboratório de combate: mira vista pelo servidor
         if (player.isDeadOrDying() || player.isSpectator()) {
             return;
         }
@@ -237,6 +238,27 @@ public final class SkillManager {
         int chain = now - state.lastDodge <= dodge.fatigueWindowTicks() ? state.dodgeChain + 1 : 0;
         float extra = chain * dodge.fatigueStep() / 100F * (1F - stats.stats().get("dodge_fatigue_reduction") / 100F);
         return dodge.cost() * (1F + Math.max(0F, extra));
+    }
+
+    /**
+     * Laboratório de combate (docs/LAB_COMBATE.md): zera conjuração, recargas, escudo e a fadiga da esquiva, para
+     * todo roteiro começar com o personagem descansado.
+     */
+    public static void resetForLab(ServerPlayer player) {
+        SkillState state = state(player);
+        state.cancelRun();
+        state.clearCast();
+        state.cooldownUntil.clear();
+        state.globalCooldownUntil = 0;
+        state.dodgeInvulnerableUntil = 0;
+        state.dodgeCooldownUntil = 0;
+        state.lastDodge = Long.MIN_VALUE / 2;
+        state.dodgeChain = 0;
+        state.shield = 0;
+        state.shieldMax = 0;
+        state.shieldUntil = 0;
+        setCastingSlowdown(player, false);
+        sync(player);
     }
 
     /** Durante a janela da esquiva, o jogador não leva dano. */

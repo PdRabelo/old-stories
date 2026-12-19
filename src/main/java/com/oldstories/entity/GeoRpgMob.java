@@ -850,6 +850,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Larga o alvo e o agro e começa a voltar ao poleiro (sem alvo novo até chegar; ver {@link #canAttack}). */
     private void giveUp() {
+        com.oldstories.lab.LabTap.note(this, "desistiu");
         clearAlert();
         standDownFamily();
         returningToPerch = true;
@@ -2203,6 +2204,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (isTracked()) {
             telemetry().started(telemetryPrefix() + attack.anim());
         }
+        com.oldstories.lab.LabTap.attackStarted(this, telemetryPrefix() + attack.anim(), index, target);
         bossRunner.begin(boss == null ? null : boss.moves().get(attack.anim()));
         if (bossRunner.current() != null && bossRunner.current().iai().isPresent()) {
             lines.event(firstIaiDone ? "iai" : "iai_first");
@@ -2602,6 +2604,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     private void resetPhase() {
+        com.oldstories.lab.LabTap.note(this, "voltou ao começo");
         if (boss != null && ownerUuid == null && level() instanceof ServerLevel server) {
             telemetry.report(server, "desistiu e voltou ao começo", true);
         }
@@ -3751,15 +3754,23 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Os impactos com janela que acabaram sem fechar (o golpe terminou ou foi fintado): grava o melhor desfecho. */
     private void reportOpenSweeps() {
-        if (!isTracked()) {
+        if (!isTracked() && !com.oldstories.lab.LabTap.active()) {
             return;
         }
         for (Sweep sw : sweeps.values()) {
             if (!sw.reported && sw.best != null) {
-                telemetry().strike(sw.key, sw.best, sw.bestExcess);
+                recordStrike(sw.key, sw.best, sw.bestExcess);
                 sw.reported = true;
             }
         }
+    }
+
+    /** O desfecho de um impacto: na telemetria de chefe e na escuta do laboratório (docs/LAB_COMBATE.md 5.5). */
+    private void recordStrike(String key, BossTelemetry.Outcome outcome, double excess) {
+        if (isTracked()) {
+            telemetry().strike(key, outcome, excess);
+        }
+        com.oldstories.lab.LabTap.impact(this, key, outcome, excess, attackTarget);
     }
 
     /**
@@ -3806,6 +3817,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (sweep != null) {
             final Sweep sw = sweep;
             hurt.removeIf(v -> sw.struck.contains(v.getUUID()));
+        }
+        if (com.oldstories.lab.LabTap.active()) {
+            com.oldstories.lab.LabTap.impactTick(this, telemetryPrefix() + attack.anim() + "#"
+                    + (attack.hits().indexOf(hit) + 1), new com.oldstories.lab.LabTap.Geometry(reach, lo, hi, baseYaw,
+                    arc >= 360F), attackTarget);
         }
         boolean connected = false;
         BossKit.Move extras = bossRunner.current();
@@ -3864,7 +3880,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 targetExcess = excess;
             }
         }
-        if (isTracked()) {
+        if (isTracked() || com.oldstories.lab.LabTap.active()) {
             if (targetOutcome == null) {
                 if (attackTarget == null || !attackTarget.isAlive()) {
                     targetOutcome = BossTelemetry.Outcome.NO_TARGET;
@@ -3877,12 +3893,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
             String key = telemetryPrefix() + attack.anim() + "#" + (attack.hits().indexOf(hit) + 1);
             if (sweep == null) {
-                telemetry().strike(key, targetOutcome, targetExcess);
+                recordStrike(key, targetOutcome, targetExcess);
             } else if (!sweep.reported) {
                 // com janela: grava uma vez, ao acertar ou no fim dela, com o desfecho mais perto de acertar
                 sweep.consider(targetOutcome, targetExcess);
                 if (targetOutcome == BossTelemetry.Outcome.HIT || k >= hit.window()) {
-                    telemetry().strike(key, sweep.best, sweep.bestExcess);
+                    recordStrike(key, sweep.best, sweep.bestExcess);
                     sweep.reported = true;
                 }
             }
@@ -4018,26 +4034,36 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     private void applyPush(LivingEntity victim, MobAttack.Hit hit) {
-        if (hit.knockback() > 0) {
-            float yaw = getYRot() * Mth.DEG_TO_RAD;
-            double dx = victim.getX() - getX();
-            double dz = victim.getZ() - getZ();
-            switch (hit.push()) {
-                case "out" -> victim.knockback(hit.knockback(), -dx, -dz);
+        applyPush(getX(), getZ(), getYRot(), victim, hit.knockback(), hit.lift(), hit.push());
+    }
+
+    /**
+     * O empurrão de um impacto ({@code knockback}, {@code lift}, {@code push}), a partir de um atacante na posição
+     * (x, z) olhando para {@code yawDeg}. Estático para o laboratório de combate aplicar o mesmo empurrão nos
+     * roteiros do corpo (docs/LAB_COMBATE.md 4.8).
+     */
+    public static void applyPush(double x, double z, float yawDeg, LivingEntity victim, float knockback, float lift,
+                                 String push) {
+        if (knockback > 0) {
+            float yaw = yawDeg * Mth.DEG_TO_RAD;
+            double dx = victim.getX() - x;
+            double dz = victim.getZ() - z;
+            switch (push) {
+                case "out" -> victim.knockback(knockback, -dx, -dz);
                 case "side" -> {
                     // a direita do mob; a vítima sai para o lado da linha em que ela já está
                     double rx = -Mth.cos(yaw);
                     double rz = -Mth.sin(yaw);
                     double side = dx * rx + dz * rz >= 0 ? 1 : -1;
-                    victim.knockback(hit.knockback(), -rx * side, -rz * side);
+                    victim.knockback(knockback, -rx * side, -rz * side);
                 }
-                default -> victim.knockback(hit.knockback(), Mth.sin(yaw), -Mth.cos(yaw));
+                default -> victim.knockback(knockback, Mth.sin(yaw), -Mth.cos(yaw));
             }
         }
-        if (hit.lift() > 0) {
-            victim.setDeltaMovement(victim.getDeltaMovement().add(0, hit.lift(), 0));
+        if (lift > 0) {
+            victim.setDeltaMovement(victim.getDeltaMovement().add(0, lift, 0));
         }
-        if (hit.knockback() > 0 || hit.lift() > 0) {
+        if (knockback > 0 || lift > 0) {
             victim.hurtMarked = true;
         }
     }

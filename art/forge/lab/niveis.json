@@ -1,0 +1,58 @@
+{
+  "_doc": "Faixas dos níveis do cérebro (docs/LAB_COMBATE.md 6.5 e 6.7). Cada número é uma faixa [lado bom, lado ruim]: o lote sorteia dentro dela (ou usa os extremos e o meio, para a sensibilidade da seção 6.8). As gravações do usuário, quando vierem, só estreitam estas faixas (D7). Tempos em ms, ângulos em graus, giro em graus/s.",
+  "_fontes": {
+    "reacao": "Reação simples a estímulo visual: ~180-250 ms em adultos jovens (Welford 1980, 'Reaction Times'; Kosinski 2008, revisão 'A literature review on reaction time'). Novato e médio estão acima disso porque o estímulo de jogo é complexo (reconhecer qual golpe, em movimento, entre outros elementos na tela), e a faixa do médio (280-360) fica no meio dos tempos de escolha de 2 alternativas.",
+    "dispersao": "A distribuição do tempo de reação é assimétrica à direita (ex-gaussiana ou lognormal; Luce 1986, 'Response Times'); o desvio do logaritmo fica em torno de 0,15 a 0,35.",
+    "hick": "Lei de Hick-Hyman: RT = a + b log2(n + 1), com b de ~120 a 200 ms por bit em tarefas de laboratório (Hick 1952; Hyman 1953). Treino reduz b (por isso o bom tem o menor).",
+    "fitts": "Lei de Fitts para apontar com mouse: MT = a + b log2(D/W + 1), com b de ~100 a 200 ms por bit (Fitts 1954; MacKenzie 1992, 'Fitts' law as a research and design tool in HCI').",
+    "giro": "Velocidade de câmera com mouse: sem fonte forte publicada; estimativa conservadora a partir do 'flick' de jogadores de tiro (centenas de graus por segundo). É a faixa mais frágil; a plausibilidade (6.10) só exige que o bot fique dentro dela.",
+    "mira": "Erro angular de mira: estimativa (alvo de ~1 bloco a 5 blocos tem ~11 graus de largura). A faixa só decide se o projétil pega na borda do mob.",
+    "erro": "Erro de execução (direção errada, atraso, tecla dupla): estimativa; taxas de erro de ação em tarefas rápidas de escolha ficam de 2 a 10% (Rabbitt 1966, erros em tarefas de escolha seriais).",
+    "ping": "Ida e volta de 20 a 100 ms: conexão doméstica comum. A suíte de conformidade mediu 0 tick no cliente local."
+  },
+  "novato": {
+    "memoria": "novato",
+    "reacao_ms": [400, 500],
+    "reacao_disp": [0.25, 0.35],
+    "hick_ms": [150, 200],
+    "mira_sigma": [5, 8],
+    "giro_gps": [350, 250],
+    "giro_acel": [3500, 2500],
+    "fitts_ms": [150, 200],
+    "erro": [0.10, 0.20],
+    "ping_ms": [20, 100],
+    "dist_erro": [0.06, 0.10]
+  },
+  "medio": {
+    "memoria": "aprende",
+    "reacao_ms": [280, 360],
+    "reacao_disp": [0.20, 0.30],
+    "hick_ms": [120, 160],
+    "mira_sigma": [2, 4],
+    "giro_gps": [600, 400],
+    "giro_acel": [6000, 4000],
+    "fitts_ms": [110, 150],
+    "erro": [0.05, 0.10],
+    "ping_ms": [20, 100],
+    "dist_erro": [0.04, 0.07]
+  },
+  "bom": {
+    "memoria": "decorou",
+    "reacao_ms": [200, 260],
+    "reacao_disp": [0.15, 0.25],
+    "hick_ms": [100, 130],
+    "mira_sigma": [1, 2],
+    "giro_gps": [900, 600],
+    "giro_acel": [9000, 6000],
+    "fitts_ms": [90, 120],
+    "erro": [0.02, 0.04],
+    "ping_ms": [20, 100],
+    "dist_erro": [0.02, 0.05]
+  },
+  "oraculo": {
+    "memoria": "oraculo",
+    "giro_gps": [1800, 1800],
+    "giro_acel": [36000, 36000],
+    "ping_ms": [0, 0]
+  }
+}

@@ -606,8 +606,10 @@ public class BossMoveRunner {
             }
         }
         if (mob.isTracked() && mob.currentAttack() != null) {
-            mob.telemetry().strike(mob.telemetryPrefix() + mob.currentAttack().anim() + "/linha" + (i + 1), outcome,
-                    target == null ? 0 : Math.max(0, distanceToSegment(target.position(), a, b) - half));
+            String key = mob.telemetryPrefix() + mob.currentAttack().anim() + "/linha" + (i + 1);
+            double miss = target == null ? 0 : Math.max(0, distanceToSegment(target.position(), a, b) - half);
+            mob.telemetry().strike(key, outcome, miss);
+            com.oldstories.lab.LabTap.impact(mob, key, outcome, miss, target);
         }
         hit.sound().ifPresent(sound -> level.playSound(null, (a.x + b.x) / 2, a.y, (a.z + b.z) / 2,
                 sound.sound(), net.minecraft.sounds.SoundSource.HOSTILE, sound.volume(), sound.pitch()));

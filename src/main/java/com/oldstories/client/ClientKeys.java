@@ -4,12 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.oldstories.client.screen.CharacterScreen;
 import com.oldstories.client.screen.QuestJournalScreen;
 import com.oldstories.combat.CombatMode;
+import com.oldstories.combat.DodgeImpulse;
 import com.oldstories.network.DodgePayload;
 import com.oldstories.network.SetCombatModePayload;
 import com.oldstories.network.ToggleWorkshopPayload;
 import com.oldstories.network.UseSkillPayload;
 import com.oldstories.player.ClassDefinition;
-import com.oldstories.player.CombatRules;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -39,7 +39,7 @@ public final class ClientKeys {
             new KeyMapping("key.oldstories.workshop", InputConstants.KEY_G, CATEGORY);
 
     /** Último tick de jogo em que o jogador esquivou (para respeitar a recarga sem esperar o servidor). */
-    private static long lastDodgeGameTime = Long.MIN_VALUE / 2;
+    private static final DodgeImpulse.Gate DODGE_GATE = new DodgeImpulse.Gate();
 
     /** Modo de combate do jogador local (estado guardado em {@link CombatMode}). */
     public static boolean isCombatMode() {
@@ -56,38 +56,19 @@ public final class ClientKeys {
 
     /**
      * Esquiva: impulso na direção em que o jogador está andando (para trás, se estiver parado).
-     * O movimento do jogador é controlado pelo cliente, então o impulso é aplicado aqui;
-     * o servidor cobra a stamina e dá a invulnerabilidade.
+     * O movimento do jogador é controlado pelo cliente, então o impulso é aplicado aqui (código comum em
+     * {@link DodgeImpulse}, o mesmo do jogador falso do laboratório); o servidor cobra a stamina e dá a
+     * invulnerabilidade.
      */
     private static void tryDodge(Minecraft mc) {
         LocalPlayer player = mc.player;
-        if (player == null || player.isSpectator() || player.getAbilities().flying) {
+        if (player == null) {
             return;
         }
-        long now = player.level().getGameTime();
-        CombatRules.Dodge dodge = CombatRules.rules().dodge();      // no cliente dedicado, os valores padrão
-        if (now - lastDodgeGameTime < dodge.cooldownTicks() || ClientStatsCache.stamina() < dodge.cost()) {
-            return;
+        if (DodgeImpulse.tryApply(player, DODGE_GATE, player.input.forwardImpulse, player.input.leftImpulse,
+                ClientStatsCache.stamina(), ClientStatsCache.stat("dodge_distance"))) {
+            PacketDistributor.sendToServer(DodgePayload.INSTANCE);
         }
-        lastDodgeGameTime = now;
-
-        float forward = player.input.forwardImpulse;
-        float strafe = player.input.leftImpulse;
-        if (Math.abs(forward) < 0.01F && Math.abs(strafe) < 0.01F) {
-            forward = -1F;
-        }
-        double length = Math.sqrt(forward * forward + strafe * strafe);
-        double localX = strafe / length;
-        double localZ = forward / length;
-        double yaw = Math.toRadians(player.getYRot());
-        double sin = Math.sin(yaw);
-        double cos = Math.cos(yaw);
-        double worldX = localX * cos - localZ * sin;
-        double worldZ = localZ * cos + localX * sin;
-        double up = player.onGround() ? 0.15 : player.getDeltaMovement().y;
-        double speed = dodge.speed() * (1.0 + ClientStatsCache.stat("dodge_distance") / 100.0);   // AGI: mais longe
-        player.setDeltaMovement(worldX * speed, up, worldZ * speed);
-        PacketDistributor.sendToServer(DodgePayload.INSTANCE);
     }
 
     /**

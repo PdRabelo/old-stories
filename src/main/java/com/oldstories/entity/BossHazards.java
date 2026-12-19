@@ -155,6 +155,7 @@ public class BossHazards {
             o = BossTelemetry.Outcome.LINE;
         }
         mob.telemetry().strike(key, o, miss);
+        com.oldstories.lab.LabTap.impact(mob, key, o, miss, target);
     }
 
     private float damage(float mul) {

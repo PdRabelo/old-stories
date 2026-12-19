@@ -180,6 +180,7 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(ClientSmithing::onFrame);
         NeoForge.EVENT_BUS.addListener(ClientSmithing::onFov);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderHand);
+        com.oldstories.client.lab.ConformanceRunner.init();   // só no cliente de laboratório (LAB_COMBATE 4.8)
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CombatModeHandRenderer::onRenderPlayerPre);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderFrame);

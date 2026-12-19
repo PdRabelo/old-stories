@@ -91,6 +91,11 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(com.oldstories.data.DataErrorEvents.class);
         NeoForge.EVENT_BUS.register(WorldgenEvents.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
+        // Laboratório de combate (docs/LAB_COMBATE.md): bots, roteiros do corpo e /lab. Parado sem comando (D12).
+        NeoForge.EVENT_BUS.register(com.oldstories.lab.LabRunner.class);
+        NeoForge.EVENT_BUS.register(com.oldstories.lab.SpeedTest.class);
+        NeoForge.EVENT_BUS.register(com.oldstories.lab.luta.LoteRunner.class);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.lab.LabCommands::register);
 
         LOGGER.info("Old Stories carregado");
     }

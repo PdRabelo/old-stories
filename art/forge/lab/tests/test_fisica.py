@@ -49,6 +49,20 @@ def test_voo_do_reap_do_ceifador():
     assert t.chao[0] and not t.chao[1]                                  # 1º tick com o atrito do chão, depois no ar
 
 
+def test_o_corpo_recebe_um_passo_do_fantasma():
+    # conferido no jogo real (F2, suíte de conformidade: cliente de verdade × bot com erro zero, empurrao_parado e
+    # empurrao_fraco): o servidor monta (-0,99; 0,60), o fantasma anda um passo (-0,5405; 0,5096) e o pacote leva
+    # 1/8000: o corpo recebe (-0,5405; 0,5095)
+    v = F.recebido(F.impacto(0.8, 0.2, "out", resistencia=F.RESISTENCIA_REF))
+    assert v[0] == pytest.approx(0.5405, abs=1e-9) and v[2] == pytest.approx(0.5095, abs=1e-9)
+    t = F.voo(v)
+    assert t.final == pytest.approx(3.0430, abs=2e-4)
+    assert t.pouso == 14
+    assert F.voo(F.recebido(F.impacto(0.35, 0.0, "out", resistencia=F.RESISTENCIA_REF))).final == pytest.approx(
+        1.4162, abs=2e-4)
+    assert F.ATRASO_EMPURRAO == 2
+
+
 def test_atrito_do_primeiro_tick_e_o_do_chao():
     # o atrito do tick é o do estado de ANTES do passo: saindo do chão, o primeiro fator é 0,546
     t = F.voo((1.0, 0.0, 0.42))

@@ -90,6 +90,37 @@ def impacto(knock: float = 0.0, lift: float = 0.0, push: str = "forward", resist
     return v
 
 
+# --- o fantasma do servidor (conferido no jogo na F2, docs/LAB_COMBATE.md 4.1) ---------------------------------------
+ATRASO_EMPURRAO = 2     # o golpe na fase dos mobs do tick t chega ao corpo do cliente no tick t + 2
+RESISTENCIA_REF = 0.01  # personagem base: VIT 1 x 1% de resistência a empurrão (attribute/vitality.json)
+
+
+def passo_fantasma(v: tuple[float, float, float], no_chao: bool = True) -> tuple[float, float, float]:
+    """Um passo do fantasma: o ServerPlayer.doTick com entrada zero (o servidor não tem as teclas). Zera o que é
+    menor que 0,003, aplica o atrito pelo estado de antes (chão 0,546, ar 0,91) e a gravidade; no chão, quem desce
+    bate no chão e fica com o y de parado."""
+    vh, vl, vy = (0.0 if abs(c) < VELOCIDADE_MINIMA else c for c in v)
+    f = atrito_chao() if no_chao else ARRASTO_AR
+    if no_chao and vy <= 0.0:
+        vy = 0.0
+    return (vh * f, vl * f, (vy - GRAVIDADE) * ARRASTO_VERTICAL)
+
+
+def recebido(v_fantasma: tuple[float, float, float], no_chao: bool = True) -> tuple[float, float, float]:
+    """A velocidade que o corpo do cliente recebe depois de um golpe.
+
+    O golpe mexe na velocidade do fantasma (a do servidor, ~0 na horizontal, porque o fantasma não anda); o fantasma
+    roda um passo de física no fim do tick; o ServerEntity manda essa velocidade no tick seguinte e ela SUBSTITUI a
+    do corpo, que a usa a partir do tick t + 2. Na horizontal, o corpo recebe 0,546 do empurrão (no chão) e perde o
+    primeiro tick de voo que a conta antiga dava. O pacote leva a velocidade em 1/8000 (truncada, até ±3,9)."""
+    return quantiza(passo_fantasma(v_fantasma, no_chao))
+
+
+def quantiza(v: tuple[float, float, float]) -> tuple[float, float, float]:
+    """ClientboundSetEntityMotionPacket: (int)(v * 8000), com v limitado a ±3,9."""
+    return tuple(int(max(-3.9, min(3.9, c)) * 8000.0) / 8000.0 for c in v)
+
+
 # --- passo de física -----------------------------------------------------------------------------------------------
 @dataclass
 class Trajetoria:

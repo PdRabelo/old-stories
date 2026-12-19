@@ -165,6 +165,10 @@ def simular_golpe(f: Q.Ficha, golpe: Q.Golpe, gap: float, resposta: Resposta | N
     resposta = resposta or Resposta()
     # o alvo: posição do centro no plano (x para a frente do mob, y para o lado), velocidade e chão
     alvo = {"x": meia_mob + MEIA_LARGURA_ALVO + gap, "y": 0.0, "alt": 0.0, "v": alvo_v, "chao": alvo_chao}
+    # o fantasma do servidor (F.recebido): o golpe mexe na velocidade dele; o corpo a recebe 2 ticks depois
+    fantasma = (0.0, 0.0, F.Y_PARADO if alvo_chao else alvo_v[2])
+    entregas: dict[int, tuple[float, float, float]] = {}
+    marcado = False
     mob_x, mob_v, mob_alt, mob_sobe, mob_chao = 0.0, 0.0, 0.0, 0.0, True
     yaw = 0.0
     trava = golpe.preparo - max((i.lock for i in golpe.impactos if i.tick == golpe.preparo), default=0)
@@ -180,7 +184,12 @@ def simular_golpe(f: Q.Ficha, golpe: Q.Golpe, gap: float, resposta: Resposta | N
     freios = {min((i.tick for i in golpe.impactos if i.tick >= lg.get("tick", 0)), default=-1)
               for lg in golpe.avancos if lg.get("aim")}
     origem_slam = 0.0
-    for t in range(golpe.duracao + extra_ticks):
+    t = -1
+    while t + 1 < golpe.duracao + extra_ticks or entregas:
+        t += 1
+        # 0. o pacote de velocidade de um golpe chega ao cliente e substitui a velocidade do corpo
+        if t in entregas:
+            alvo["v"] = entregas.pop(t)
         # 1. o jogador: a resposta começa neste tick, depois ele anda
         if resposta.tipo == "esquiva" and t in (resposta.tick, resposta.segunda):
             n = math.hypot(*resposta.direcao) or 1.0
@@ -188,7 +197,10 @@ def simular_golpe(f: Q.Ficha, golpe: Q.Golpe, gap: float, resposta: Resposta | N
             s = regras.velocidade
             alvo["v"] = (dx * s, dy * s, 0.15 if alvo["chao"] else alvo["v"][2])
             entrada = (dx, dy)
-            invulneravel_ate = t + regras.invulneravel - 1
+            # o pedido da esquiva entra na fase de rede, antes de o relógio do mundo avançar: com
+            # invulnerable_ticks = 6, o servidor guarda "agora + 6" e os impactos dos ticks de mundo t a t + 4 é que
+            # caem dentro (5, não 6; medido na F4 com o lab_golpe, docs/LAB_COMBATE.md "Feito")
+            invulneravel_ate = t + regras.invulneravel - 2
         elif resposta.tipo == "anda" and t == resposta.tick:
             entrada = resposta.direcao
         e = {"h": alvo["x"], "l": alvo["y"], "y": alvo["alt"], "v": alvo["v"], "chao": alvo["chao"]}
@@ -245,11 +257,12 @@ def simular_golpe(f: Q.Ficha, golpe: Q.Golpe, gap: float, resposta: Resposta | N
                 ja_acertou.add(imp.indice)
                 continue
             dano = imp.dano - ultimo_dano if na_janela_motor else imp.dano
-            # empurrão: o do dano (do centro do mob para fora) e o do mod (para onde o mob olha, para fora ou de lado)
-            v = alvo["v"]
+            # empurrão: o do dano (do centro do mob para fora) e o do mod (para onde o mob olha, para fora ou de lado),
+            # na velocidade do fantasma (a que o servidor vê)
+            v = fantasma
             fora = (alvo["x"] - mob_x, alvo["y"])
             if not na_janela_motor:
-                v = F.knockback(v, F.EMPURRAO_DO_DANO, fora, alvo["chao"])
+                v = F.knockback(v, F.EMPURRAO_DO_DANO, fora, alvo["chao"], F.RESISTENCIA_REF)
             if imp.knock > 0:
                 if golpe.origem == "ground_slam" or imp.push == "out":
                     d = fora
@@ -258,13 +271,20 @@ def simular_golpe(f: Q.Ficha, golpe: Q.Golpe, gap: float, resposta: Resposta | N
                     d = (-math.sin(math.radians(yaw)) * lado, math.cos(math.radians(yaw)) * lado)
                 else:
                     d = (math.cos(math.radians(yaw)), math.sin(math.radians(yaw)))
-                v = F.knockback(v, imp.knock, d, alvo["chao"])
+                v = F.knockback(v, imp.knock, d, alvo["chao"], F.RESISTENCIA_REF)
             if imp.lift > 0:
                 v = (v[0], v[1], v[2] + imp.lift)
-            alvo["v"] = v
+            fantasma = v
+            marcado = True
             eventos.append(EventoImpacto(imp, t, True, "acertou", gap_agora, dano))
             ja_acertou.add(imp.indice)
             ultimo_dano_tick, ultimo_dano = (t, imp.dano) if not na_janela_motor else (ultimo_dano_tick, imp.dano)
+        # 4b. a rede do servidor: o fantasma anda um passo sem teclas; se levou golpe, a velocidade sai para o cliente
+        passo = F.passo_fantasma(fantasma, alvo["chao"])
+        if marcado:
+            entregas[t + F.ATRASO_EMPURRAO] = F.quantiza(passo)
+            marcado = False
+        fantasma = passo
         # 5. root motion da animação, freio do bote mirado e o andar do mob
         if golpe.raiz:
             mob_x += (golpe.raiz_ate(t) - golpe.raiz_ate(t - 1)) * math.cos(math.radians(yaw))
@@ -835,8 +855,11 @@ def contar(mob: str) -> Resultado:
                                       f"anterior ({max(0.0, b.dano - a.dano):.1f} de {b.dano:.1f}) e o empurrão do dano "
                                       f"não vem", {}))
     if any(g.impactos for g in f.golpes if g.origem == "ataque"):
-        achados.append(Achado("C0", "info", "mob", "todo impacto leva o empurrão do dano do motor (0,4, no hurt()): o "
-                                                    "empurrão real é 0,2 + o knockback do JSON", {}))
+        achados.append(Achado("C0", "info", "mob", "todo impacto leva o empurrão do dano do motor (0,4, no hurt()): no "
+                                                    "servidor a velocidade vira 0,2 + o knockback do JSON, mas o corpo "
+                                                    "do jogador só a recebe 2 ticks depois, já com um passo de atrito "
+                                                    "(0,546 no chão): voa cerca de metade do que a conta crua dava "
+                                                    "(conferido no jogo, F2)", {}))
     # voador e nadador: a geometria de chão não vale (mergulho, voo, água); fica para a arena
     geometria = not (f.voa or f.nada)
     em_a, em_l = emendas(f, regras, c) if geometria else ([], [])

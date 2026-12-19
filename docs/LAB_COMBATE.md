@@ -97,6 +97,12 @@ jogador sem apertar tecla. A distância de partida é a do alcance de cada golpe
 - **O efeito somado:** depois de cada reap, há uns 2 s em que nada acontece. Quem anda de costas só é alcançado pelo
   gancho.
 
+> **Correção da F2 (2026-12-18, conferida no jogo):** a sonda acima e a conta da F1 aplicavam o golpe direto na
+> velocidade do jogador. No jogo, o golpe mexe na velocidade do "fantasma" do servidor, e o corpo do cliente só a
+> recebe 2 ticks depois, já com um passo de atrito (seção 4.1). O reap joga o jogador parado a **3,04 blocos**, não
+> 6; o chute a 1,42. Com isso, a emenda chute → reap fecha em 100% e o reap deixa o alvo no alcance do gancho. Os
+> números da tabela ficam como registro do erro; a conta atual (F1 corrigida) é a da seção "Feito".
+
 **Decisão D13:** o Ceifador não é consertado à mão. Ele é o caso-piloto do laço (F5).
 
 ---
@@ -190,6 +196,11 @@ Tudo conferido no código do NeoForge 21.1 (MC 1.21.1). Cada regra vira uma fun�
   velocidade fica `(v.x/2 − dir.x·s, noChão ? min(0,4; v.y/2 + s) : v.y, v.z/2 − dir.z·s)`.
 - **O empurrão do dano:** o `hurt()` aplica `knockback(0.4)` a partir do atacante, salvo com `no_knockback`. Depois
   vem o `applyPush` do mod (`push`: frente, para fora ou de lado) e o `lift` somado ao `v.y`.
+- **O fantasma (conferido no jogo na F2):** tudo isso acontece na velocidade que o *servidor* tem do jogador, a de um
+  fantasma sem teclas (~0 na horizontal, `-0,0784` em pé). No fim do tick, o fantasma anda um passo de física
+  (atrito pelo estado de antes, gravidade). No tick seguinte, o `ServerEntity` manda essa velocidade ao cliente
+  (quantizada em 1/8000), e ela **substitui** a do corpo a partir do tick t + 2. Na conta: `fisica.recebido()`,
+  `ATRASO_EMPURRAO = 2`; a resistência do personagem base é 1% (VIT 1).
 - **Passo de física** (`travel`, por tick):
   - O atrito é `f = noChão ? atrito_do_bloco × 0,91 : 0,91`, decidido com o estado de antes do passo. Na grama,
     `0,6 × 0,91 = 0,546`.
@@ -260,6 +271,11 @@ A régua é o próprio mod (D3). Toda checagem é **aviso**. Só continua erro o
   que é verdadeiro.
 - **O que torna o cliente dono do movimento** é o `ServerGamePacketListenerImpl.tick()`: depois do `doTick()`, ele faz
   `absMoveTo(firstGoodX, firstGoodY, firstGoodZ)`, a posição do último pacote do cliente.
+- **Por isso o servidor tem um "fantasma"** (conferido na F2): o `doTick()` roda com `xxa = zza = 0` (o servidor não
+  recebe as teclas) e a posição volta à do cliente. A velocidade do fantasma é a que os golpes leem e mudam
+  (`knockback` corta a velocidade *dele* pela metade). O cliente só recebe velocidade quando `hurtMarked` (no
+  `ServerEntity.sendChanges` do tick seguinte, depois de um passo do fantasma). Consequência: rodar o `doTick()` com as
+  teclas, como esta seção previa, dava um corpo errado no primeiro empurrão. O desenho da 4.3 mudou.
 - **A ordem do tick** (`MinecraftServer.tickChildren`):
   1. os mundos (mobs e o `ServerPlayer.tick()` leve);
   2. a rede (`doTick` dos jogadores);
@@ -298,19 +314,26 @@ A régua é o próprio mod (D3). Toda checagem é **aviso**. Só continua erro o
 
 ### 4.3 O passo do corpo, a cada tick
 
-Roda em `ServerTickEvent.Pre`, antes dos mundos, que é onde os pacotes de um cliente real teriam chegado.
+O bot refaz as três partes do jogo real, cada uma na fase em que ela acontece (desenho trocado na F2, ver 4.1):
 
-1. O cérebro e o motor (seção 6) entregam o `InputFrame` deste tick.
-2. Rotação: `setYRot`, `setXRot` e `yHeadRot`.
-3. O `ClientInputPort` faz a porta da parte de entrada do `LocalPlayer.aiStep` (lista da seção 4.1), com as mesmas
-   regras de corrida e agachamento. O pulo automático é uma opção do bot, desligada por padrão.
-4. As ações do mod passam pelos mesmos pontos que os pacotes chamam:
-   - `SkillManager.tryUse(bot, slot)`;
-   - a esquiva: `DodgeImpulse.apply(...)` (código comum, usado também pelo `ClientKeys`) e depois
-     `SkillManager.tryDodge(bot)`;
-   - o modo de combate ligado pelo mesmo caminho do `SetCombatModePayload`.
-5. `xxa`, `zza` e `jumping` recebem os impulsos.
-6. `doTick()`: a física do motor do jogo e toda a lógica de jogador do servidor.
+1. **A, a rede do servidor** (`ServerTickEvent.Post`, onde o `ServerConnectionListener` tica as conexões): o
+   `ServerGamePacketListenerImpl.tick()` real do bot. Fantasma (o `doTick()` sem teclas, com toda a lógica de jogador
+   do servidor), volta à posição do cliente, keep-alive.
+2. **B, o tick do cliente** (`ServerTickEvent.Pre`, antes dos mundos):
+   - recebe os pacotes que o cliente teria recebido (velocidade, teleporte, explosão, atributos, keep-alive,
+     `SyncStatsPayload`), guardados pela `BotConnection`;
+   - troca para o estado do corpo (velocidade, chão, colisões, pose, olho na água) e de volta no fim;
+   - o `ClientTickEvent.Pre` do mod: rotação, modo de combate, esquiva (`DodgeImpulse`, com a stamina e o
+     `dodge_distance` que o cliente conhece), skill;
+   - a entrada (`ClientInputPort`: porta de `KeyboardInput.tick` e do começo de `LocalPlayer.aiStep`) e a física do
+     corpo: estado de fluido, olho na água, nado, bloco de pulo, `travel`, pose e o empurrão de contato dos mobs (o
+     ramo de cliente do `pushEntities`);
+   - lê os atributos como o cliente os conhece (os pacotes de atributo e a corrida local) e as regras que só o
+     `LocalPlayer` tem (`isHorizontalCollisionMinor`, `isUnderWater`, `isCrouching`).
+3. **C, os pacotes do cliente** (logo depois do B): o que o cliente mandou entra pelos handlers reais do servidor
+   (`handleMovePlayer`, `handlePlayerCommand`, `handleAcceptTeleportPacket`, `handleKeepAlive`) ou pelos mesmos pontos
+   que os payloads do mod chamam (`SkillManager.tryUse`, `tryDodge`, `CombatMode.setActive`), na ordem em que o cliente
+   os mandaria. O `tryUse` vê a rotação do pacote anterior, como no jogo.
 
 ### 4.4 Atrasos de rede
 
@@ -319,7 +342,9 @@ O parâmetro `ping_ms` controla duas filas:
 - a da mudança de velocidade feita pelo servidor (empurrão, puxão, marcada por `hurtMarked`): ela chega ao corpo com
   atraso, e enquanto isso o corpo segue com a velocidade anterior, como o cliente real.
 
-O padrão é o atraso do cliente local, medido na suíte de conformidade. Ping de internet é um parâmetro de cenário.
+O padrão é o atraso do cliente local, medido na suíte de conformidade: **0 tick** (1794 de 1842 quadros chegaram ao
+servidor no mesmo tick; 48, todos numa passada, chegaram 1 tick depois, por deriva de fase entre os relógios). Ping de
+internet é um parâmetro de cenário (`/lab corpo bot <roteiro> ping=N`).
 
 ### 4.5 `InputFrame`
 
@@ -344,6 +369,15 @@ fidelidade.
 - A F2 mede quantos ticks por segundo o servidor de laboratório roda com 1, 8 e 32 lutas ao mesmo tempo, e registra
   na seção "Feito".
 - Se for lento, as alavancas, nesta ordem: menos sementes por célula, lutas mais curtas, vários processos.
+- **Medido na F2** (`python -m forge lab velocidade`; arena plana murada, bot parado e curado a cada tick, 2400 ticks):
+
+  | Mob | 1 luta | 8 lutas | 32 lutas |
+  |---|---|---|---|
+  | Ceifador | 2350 tps (117× o tempo real) | 1117 tps (56×) | 529 tps (26×) |
+  | Lobo | 4717 tps (236×) | 1431 tps (72×) | 533 tps (27×) |
+
+  Em segundos de luta por segundo de relógio: 117 → 447 → 847 (Ceifador) e 236 → 572 → 853 (Lobo). Um processo
+  satura perto de 850; para mais, vários processos. Com a ressalva da interferência entre lutas (seção 12).
 
 ### 4.8 A suíte de conformidade
 
@@ -360,8 +394,10 @@ fidelidade.
   - água rasa e funda;
   - encontrão com mob;
   - mira de skill (yaw e pitch → direção).
-- **Lado real** (run `labClient`):
-  1. abre o mundo de laboratório integrado e monta a arena;
+- **Lado real** (run `labClient`; desvio da F2: o cliente entra no **servidor** de laboratório, o mesmo em que o bot
+  roda, em vez de um mundo integrado; o servidor é o mesmo código nos dois casos, e assim a arena e a origem são as
+  mesmas):
+  1. pede a arena ao servidor (`/lab corpo preparar`) e começa com `/lab corpo comecar`;
   2. troca o `player.input` por um `Input` que lê o roteiro e chama o mesmo caminho da tecla de esquiva e do
      `UseSkillPayload`;
   3. grava, a cada tick, a posição, a velocidade e o `onGround` do `LocalPlayer`, mais os eventos do servidor
@@ -396,6 +432,20 @@ O run `labServer` usa um mundo vazio em `run-lab/`. **Verificar** o melhor jeito
 
 O mesmo motor responde ao comando `/lab` no cliente do usuário, para ele assistir a uma luta quando quiser.
 
+**Como assistir (feito na F3):** o atalho `lab` (`tools\lab.cmd`, com `tools\` no PATH do usuário) faz tudo:
+`lab tudo` liga o servidor, abre o jogo já entrando nele (run `labWatch`, a pasta `run/` de sempre) e abre a página;
+`lab` sozinho lista os comandos. A página (`lab pagina`) é um arquivo local e não precisa de jogo nem de servidor.
+Por partes:
+1. `cd art` e `python -m forge lab servidor`: liga o servidor de laboratório e fica ligado (Ctrl+C desliga).
+2. Abrir o jogo de desenvolvimento (o run `client` de sempre) e entrar em Multijogador → Conexão direta →
+   `127.0.0.1:25599`.
+3. Quem entra vira espectador (os mobs não o veem) e operador. **Enquanto houver gente no servidor, o relógio fica
+   normal** (20 ticks por segundo); sem ninguém, o lote volta a acelerar.
+4. Comandos: `/lab luta <mob> [arena] [bot] [semente]` começa uma luta (bots: `inerte`, `parado`, `fujao`,
+   `andarilho`); `/lab assistir [n]` leva até ela; `/lab rever <lote> <luta>` roda de novo, igual, uma luta gravada
+   (todo defeito da página traz esse comando); `/tick rate 10` deixa em câmera lenta. A barra de ação mostra o
+   desfecho de cada impacto ("reap#1: acertou (ameaça)").
+
 ### 5.2 Lote
 
 Uma lista de lutas. Cada luta tem:
@@ -421,6 +471,17 @@ Uma lista de lutas. Cada luta tem:
 Um JSON por classe e nível, com os atributos distribuídos e o equipamento por faixa. O bot recebe esse personagem
 pelo caminho normal do jogo: pontos de atributo e equipamento nos slots. O agente propõe na F3, a partir do GDD e do
 `EQUIPAMENTO.md`, e o usuário corrige.
+
+**Proposta da F3 (2026-12-18). Em uso desde a F4 nos lotes com cérebro, até o usuário corrigir
+(`art/forge/lab/personagens/mage.json`; os lotes da F3 usaram o provisório da conta: nível do mob, pontos sem gastar,
+sem equipamento):**
+- **Nível:** o do mob (`level` do JSON). O personagem de referência luta com quem é do nível dele.
+- **Pontos:** 3 por nível depois do 1 (`StatFormulas.POINTS_PER_LEVEL`), ⅔ em INT e ⅓ em VIT, arredondando para a
+  INT. O mago de nível 6 (Ceifador) fica com INT 10 e VIT 5; o de nível 15 (Campeão), INT 28 e VIT 14.
+- **Equipamento:** o Cajado do Véu (`veil_staff`, foco de tier 2, pede INT 3) a partir de quando a INT passar de 3.
+  Não há armadura de mago hoje; entra quando existir.
+- **Variações para a sensibilidade (6.8):** "canhão de vidro" (tudo em INT) e "resistente" (metade em VIT). O
+  veredito que muda entre as três sai "depende do personagem".
 
 ### 5.5 Telemetria (`CombatRecorder`)
 
@@ -608,7 +669,11 @@ O laço só age sozinho em cima de veredito robusto.
   - **troca:** as duas altas;
   - **ar morto:** as duas baixas.
 
-  Os limiares se definem na F4 e ficam registrados.
+  Os limiares se definem na F4 e ficam registrados. **Definidos na F4** (`art/forge/lab/jogador.py`): pressão alta
+  quando os impactos que ameaçam o bot nos próximos 20 ticks somam pelo menos 2% da vida dele; oportunidade alta quando
+  o kit pode causar algum dano nos próximos 20 ticks (a coluna `oportunidade` da telemetria, calculada no servidor:
+  skill pronta a tempo, mana, alcance, linha de visão para projétil, até duas skills na janela, dano nominal). As
+  transições de fase do chefe ficam fora da conta.
 - **O que se mede:**
   - % do tempo em cada estado;
   - duração média de cada um;
@@ -875,6 +940,17 @@ Depois do piloto entra o Campeão, quando a reforma dele chegar no balanço (R9)
 - **Fontes de sorteio fora da entidade.** Auditoria na F3. O modo estatístico protege os números.
 - **Cérebro irreal.** Protegido pelas faixas, pela sensibilidade, pela plausibilidade e pela ordem dos níveis. O
   desfecho é comparado com as gravações quando existirem.
+- **Lutas em paralelo interferem (achado da F2, resolvido na F3).** Causa: chunks que não ticavam entidades. Com o
+  relógio acelerado, o carregamento de chunks (outras threads, relógio de parede) fica para trás, e o mob que chega
+  num chunk ainda não pronto congela. Os pacotes dos bots ociosos eram o gatilho: só ao confirmar o teleporte o bot
+  pede os chunks em volta dele, e a fila cresce. Conserto: as **vagas** de arena seguram os próprios chunks com um
+  ticket (`LabArena`), a luta só começa com a vaga pronta, e todo tick confere se o bot e cada mob ticaram (senão a
+  luta sai inválida). Depois do conserto, 8 lutas com 24 extras e 32 lutas juntas dão o mesmo que as sozinhas, sem tick
+  congelado. Detalhes em "Feito", F3. O interruptor `sem_segurar` de `/lab velocidade` reproduz o problema antigo.
+- **Aproximações do corpo ainda não medidas:** o empurrão de contato usa a posição do mob no servidor (o cliente vê o
+  mob interpolado, até ~3 ticks atrás); o cliente aplica os dados de entidade que o servidor ecoa (bandeiras de correr,
+  nadar, pose) e o bot não; os efeitos (lentidão, pulo) chegam ao cliente por pacote e o bot os vê na hora. Nenhum
+  roteiro da suíte mostrou diferença, mas nenhum os isolou. Roteiro de mob andando entra na F3.
 - **Custo em tokens.** Quem luta é a CPU; o agente lê só o resumo.
 - **Mobs viciados contra o mago.** O laço não otimiza o que depende de classe (D6).
 - **Maquiagem.** D9 e a seção 8.4.
@@ -976,3 +1052,266 @@ Esta spec, aprovada pelo usuário e commitada (`ebffd45`).
 
 **Próximo:** F2, o corpo (seção 4). Nada do mod foi alterado na F1: o Ceifador continua como piloto (D13), e os
 outros achados esperam o laço (F5) ou a decisão do usuário.
+
+> **Corrigido na F2:** os achados de empurrão acima (ejeções, emendas, o voo de 5,88 do reap) vieram de uma conta sem
+> o fantasma do servidor. A lista atual está na F2.
+
+### F2, o corpo (2026-12-18; portão passou, com um achado aberto para a F3)
+
+**O que existe agora:**
+- **Java** (`com.oldstories.lab`):
+  - `corpo/BotPlayer` (o jogador falso: partes A, B e C da seção 4.3), `corpo/BotConnection`,
+    `corpo/ClientInputPort`, `corpo/Roteiro`, `corpo/CorpoRun` (arena, personagem, eventos, rastro);
+  - `InputFrame`, `LabRunner` (o relógio), `LabCommands` (`/lab`), `LabHooks` (a mira da skill, no
+    `SkillManager.tryUse`), `LabMobs`, `SpeedTest`, `Lab`;
+  - `combat/DodgeImpulse` (D10): o impulso da esquiva em código comum, chamado pelo `ClientKeys` e pelo bot;
+  - `client/lab/ConformanceRunner`: o lado real da suíte;
+  - `GeoRpgMob.applyPush` virou estático (o mesmo empurrão nos eventos de golpe dos roteiros);
+  - `SkillManager.resetForLab`.
+- **Gradle:** runs `labServer` (`run-lab/`, porta 25599, RCON 25598) e `labClient` (`run-lab-cliente/`).
+- **Python** (`art/forge/lab/`): `corpo.py` (os 30 roteiros), `servidor.py` (servidor e cliente de laboratório),
+  `rcon.py`, `conformidade.py` (comparação e página); `python -m forge lab corpo [--cliente]` e
+  `python -m forge lab velocidade`.
+- **Saídas:** página `art/forge/out/lab/corpo/index.html` (trajetórias sobrepostas, erro por tick, eventos), rastros
+  em `art/forge/out/lab/corpo/rastros/`, `velocidade.jsonl`.
+- **O mundo do laboratório é descartável:** o Python apaga `run-lab/lab` a cada vez que liga o servidor. Os bots entram
+  sem arquivo de jogador e saem sem deixar.
+
+**Portão:**
+- **Suíte de conformidade: 30 de 30 roteiros com erro zero** (cliente real × bot, tick a tick):
+  - andar (8 direções, fora dos eixos, girando), pulo, correr, correr pulando, correr contra a parede e raspando a
+    parede, agachar até a borda;
+  - degrau de 1, escada, laje, quedas de 3 e 5 (com o mesmo dano);
+  - esquiva nas 8 direções, no ar e em cadeia (a stamina que o cliente conhece recusa a mesma esquiva nos dois);
+  - empurrão parado, fraco, andando contra, correndo, no ar, duplo (o segundo cai na invulnerabilidade nos dois), na
+    rampa e dentro da janela da esquiva;
+  - conjurar andando (a lentidão chega no mesmo tick), mira em 5 ângulos e girando;
+  - água rasa e funda (pose de nado no mesmo tick); encontrão com mob parado.
+- **A conta prevê o motor:** o empurrão de 0,8 com lift 0,2 voa 3,0430 no jogo e 3,0432 na conta; o de 0,35, 1,4162
+  e 1,4164 (a sobra é a quantização de 1/8000, que a conta agora também faz). Viraram testes (26 testes).
+- **Velocidade medida** (4.7).
+- **Esquiva em código comum** (`DodgeImpulse`). O cliente continua igual para o jogador: os roteiros de esquiva passam
+  pela tecla de verdade do cliente e batem com o bot.
+
+**Conferido no código e no jogo, e somado à spec:**
+- **O fantasma do servidor** (4.1, 3.1): o golpe mexe na velocidade dele; o corpo recebe 2 ticks depois, com um passo de
+  atrito. Corrige a conta da F1 e a sonda do Ceifador (0.3).
+- **O pacote de atributos** sai no intervalo do jogador (a cada 2 ticks): a lentidão de conjurar chega ao cliente um
+  tick depois. O bot lê os atributos que o cliente conhece.
+- **Regras só do `LocalPlayer`:** a batida "leve" (`isHorizontalCollisionMinor`, até 8° da direção das teclas, não para
+  a corrida); `isUnderWater` pelo estado do tick anterior; `isCrouching`.
+- **A mira da skill é a do tick anterior:** o pedido de skill chega antes do pacote de movimento do mesmo tick.
+  Girando 6° por tick, o Raio Arcano sai a 54° com o mouse em 60°. Vale para o jogador real.
+- **Proteção de entrada:** um jogador que acabou de entrar fica 60 ticks sem levar dano
+  (`ServerPlayer.spawnInvulnerableTime`); o bot espera esse tempo antes do roteiro.
+- **O Ceifador é um espantalho adormecido** (acorda a 7 blocos): a medição de velocidade o põe a 4.
+
+**Desvios e o porquê:**
+- **4.3 trocado** (fantasma): o desenho antigo dava um corpo errado no primeiro empurrão.
+- **Lado real no servidor de laboratório** (não num mundo integrado): mesma arena, mesma origem, o servidor é o mesmo
+  código.
+- **`/lab` no mundo do usuário:** a arena vai para o céu (y = 300) e só se lá for tudo ar; a medição de velocidade só
+  roda no servidor de laboratório.
+- **HeadlessMC:** não foi preciso. O cliente abre a janela uns minutos e fecha sozinho (`--cliente`).
+
+**A conta corrigida no bestiário** (42 avisos, eram 54):
+- **Sumiram** (eram do empurrão sem o fantasma): emenda chute → reap (fecha em 100%); reap e estaca do Ceifador
+  jogando para fora de tudo (o reap deixa o alvo a 4,9, no alcance do gancho); `gore` e `rake_ground` do Wendigo;
+  investida do Javali; bote do Lobo Corrompido.
+- **Mudaram:** coaxo do Sapo-boi, 8,7 → 4,8 blocos (ainda fora de tudo); `double_rake` do Wendigo, 20% → 60%.
+- **Ficam:** a invulnerabilidade do motor comendo o segundo impacto (Lobo Corrompido, gárgulas, Sino-do-Céu, combos
+  do Campeão); perseguição abaixo do andar (Escorpião, Espírito, Saqueador, Arqueiro); o gancho do Ceifador que sai de
+  7 e acerta até 5,5; a lição "atrás dele"; caixa contra vão; e, na fase 2 do Ceifador, `reap_double` e `whirl` deixando
+  o alvo a ~3,2 sem golpe que alcance.
+- **Do servidor de verdade, de graça:** na medição de velocidade, o Ceifador acorda, bate e termina a ~24 blocos do bot
+  parado, no limite do `follow_range`. É o ar morto que a F3 vai medir.
+
+**Aberto para a F3:** a interferência entre lutas em paralelo (seção 12). Ela vem antes do modo estatístico.
+
+> **Resolvido na F3:** a interferência eram chunks que não ticavam (seção 12 e F3 abaixo).
+
+### F3, a arena (2026-12-18; portão: ver abaixo)
+
+**O que existe agora:**
+- **Java** (`com.oldstories.lab`):
+  - `LabArena`: o ticket que segura os chunks de uma arena e as **vagas** de luta (origens fixas, seguras desde que
+    a vaga nasce, todas na mesma faixa de expoente do ponto flutuante);
+  - `LabTap`: a escuta dentro dos golpes dos mobs (começo de golpe, geometria de cada tick de impacto, desfecho,
+    notas "desistiu" e "voltou ao começo"). Ganchos em `GeoRpgMob` (`beginAttack`, `strike`, `reportOpenSweeps`,
+    `giveUp`, `resetPhase`), `BossHazards` e `BossMoveRunner`; sem luta ativa, o ouvinte é nulo (D12);
+  - `luta/Arena`, `luta/Luta`, `luta/Cerebros` (inerte, parado, fujão, andarilho), `luta/FightRun` (a luta e a
+    telemetria), `luta/LoteRunner` (fila, vagas, relógio acelerado, quem assiste);
+  - comandos: `/lab lote <nome>`, `/lab luta <mob> [arena] [bot] [semente]`, `/lab rever <lote> <luta>`,
+    `/lab assistir [n]`, `/lab cancelar`; `/lab estado` mostra o lote e as vagas.
+- **Python** (`art/forge/lab/`): `arenas.py` (as 12 sintéticas), `lote.py` (montar, rodar, `determinismo`,
+  `paralelo_igual`), `metricas.py` (7.2, a parte do mob), `relatorio_arena.py` (página, resumo, métricas por luta);
+  `python -m forge lab arena`, `python -m forge lab determinismo`, `python -m forge lab servidor`.
+- **Testes:** 36 (`python -m pytest forge/lab/tests`, da pasta art/), 10 novos das métricas com resposta conhecida.
+- **Saídas:** `out/lab/lutas/<lote>/<luta>.json.gz` (telemetria colunar), `out/lab/arena/<lote>/index.html` (veredito
+  por mob, tabela por golpe, defeitos com o comando de rever e o replay visto de cima), `resumo.txt`, `metricas.json`.
+
+**A interferência (o aberto da F2), achada e consertada:**
+- **Causa:** chunk que não tica entidades congela quem está nele. Com o relógio acelerado, o servidor roda centenas
+  de ticks por segundo, e o carregamento de chunks (outras threads) anda no relógio de parede. Os pacotes dos bots
+  ociosos eram o gatilho: só ao confirmar o teleporte o bot leva o "ingresso" de chunks dele para a arena e pede
+  ~170 chunks. Nos casos "sem efeito" da bisseção (só rede, passivos, sem pacotes), o teleporte nunca era confirmado.
+- **Prova:** contando os ticks em que o lobo não ticou, 8 lutas + 24 extras davam 500 a 1000 de 2400 ticks
+  congelados (golpes 30 a 42); as mesmas lutas sozinhas, 0.
+- **Conserto:** cada arena segura os próprios chunks (`LabArena`), a luta só começa com a vaga pronta, e todo tick
+  confere se o bot e cada mob ticaram (senão, luta inválida). Depois: 8 + 24 extras dão 53 a 56 golpes, 32 lutas
+  juntas dão 52 a 56, nenhum tick congelado. O interruptor `sem_segurar` reproduz o problema antigo.
+
+**Determinismo (5.7), conferido no jogo:**
+- **Replay:** a mesma luta 3 vezes na mesma vaga dá telemetria idêntica (Ceifador: 1025 ticks, 179 eventos; Campeão:
+  1233 ticks, 301 eventos).
+- **Paralelo:** 6 cópias da mesma luta ao mesmo tempo, em vagas diferentes, saem idênticas (Ceifador × parado,
+  Lobo × andarilho nos pilares). **O modo estatístico vale o mesmo que a luta sozinha, e toda luta do lote pode ser
+  revista igual no jogo.**
+- **O que foi preciso** (cada um achado por uma divergência):
+  1. ticks aleatórios de bloco desligados no laboratório (`randomTickSpeed 0`): eles gastam o sorteio do mundo;
+  2. **paridade do id do mob fixa** (par): o motor só roda a escolha completa de objetivos nos ticks em que
+     `tickCount + id` é par (`Mob.serverAiStep`), então a paridade muda o ritmo das decisões;
+  3. vagas com x e z entre 16384 e 32768: em expoentes diferentes, somar velocidade à posição arredonda diferente;
+  4. a luta só entra em ticks múltiplos de 20 (o bot fica na mesma fase do relógio: a sincronia de atributos vai
+     pelo `tickCount` dele);
+  5. sementes na entidade, no bot e no sorteio do mundo logo antes do nascimento;
+  6. UUID do bot único por luta (o motor recusa a segunda entidade com UUID repetido). O UUID não muda a luta.
+- **Auditoria de `Math.random`/`new Random`/`ThreadLocalRandom`:** nenhum no combate (só `ContractBoards`, que usa
+  semente própria).
+
+**Bots sem cérebro (5.8):** `inerte`; `parado` (gira para o mob e conjura por prioridade fixa: barreira com meia
+vida, explosão a até 3,5, projétil a até 6,5); `fujao` (semente par: corre em círculo em volta do centro; ímpar: olha o
+mob e anda na mesma volta com as teclas mais próximas, sem se encurralar); `andarilho` (os pontos da arena em ordem;
+pula o que bater; preso 40 ticks, vai para o próximo ponto). O `roteiro` (quadros gravados) fica para quando houver
+gravação.
+
+**Encontro:** o jogador chegando no mob. Mob dormente nasce dentro do alcance de acordar, neutro (com temperamento)
+dentro do alcance do aviso; os outros a 14 blocos. Se o mob não cabe na distância pedida (Sombra sob o teto baixo),
+nasce no ponto da arena e a luta registra.
+
+**Desvios e o porquê:**
+- **Ameaça e erro contados por golpe, não por impacto:** uma investida testa o mesmo impacto a cada tick até encostar
+  (o Javali dava 979 "erros" que eram tentativas de golpes que acertaram). O dano de mob que não vem de impacto da
+  forja (golpe do motor, flecha) conta como ameaça (os bandidos davam 0 ameaças por minuto).
+- **"Erra parado" × "emenda voando":** se o bot ainda voava do golpe anterior, o erro é de emenda (contrato: emendas
+  ≥ 90%), não de golpe que erra quem está parado.
+- **Kit e repetição medidos com inerte e parado:** contra quem foge só o golpe que fecha distância serve.
+- **Alvo perdido:** só conta com o bot dentro do `follow_range` e sem "desistiu" (a guia do poleiro é de propósito).
+- **Oscilação:** em pernadas de 5 ticks de 0,25 bloco ou mais, fora de golpe e de empurrão.
+- **Ar morto:** a F3 mede só a metade do mob (o maior trecho sem ameaça); a oportunidade do jogador é da F4.
+- **Fome:** o bot fica de barriga cheia (o jogador come; correr gastava a fome em 2 min).
+- **Arenas reais (recortes do relevo):** não feitas; ficam para quando o laço (F5) pedir o chão de um mob.
+- **Telemetria por tick:** sem a "intenção" detalhada do cérebro (só o rótulo do bot); vem com o cérebro (F4).
+
+**Portão:**
+- **Determinismo:** passa (replay idêntico; cópias em paralelo idênticas).
+- **Lote completo:** 19 mobs × 12 arenas × 4 bots × 5 sementes = 4560 lutas em 27 min, **4560 válidas**, nenhum tick
+  congelado, nenhum erro do programa.
+- **Todo defeito com semente e replay:** sim (página e `/lab rever f3 <luta>`). Amostras de cada tipo conferidas
+  pela telemetria tick a tick (posições, estado da IA, eventos); três tipos se mostraram medição errada e foram
+  consertados (investida contada por tentativa, dano do golpe do motor fora das ameaças, tremido na água como
+  oscilação), e o bot andarilho que se prendia na quina da piscina ganhou o "preso, próximo ponto".
+- **Ceifador confirma a F1:** o empurrão do reap no servidor é 0,99 (a conta dá 0,2 + 0,8 = 1,0, menos 1% da VIT);
+  depois do reap a próxima ameaça vem em 2,8 s (mediana; até 6,7 s), com o bot a ~4,5 blocos 1 s depois.
+- **Personagem de referência:** proposto (seção 5.4), aguarda o usuário.
+- **Não feito:** o agente não entrou com um cliente para ver a página de quem assiste (o login de espectador e o
+  `/lab luta` ao vivo); o usuário confere quando entrar.
+
+**O que a arena achou (lote `f3`; a página tem tudo; amostras conferidas):**
+- **Escorpião preso pelo empurrão do Projétil Arcano:** contra o mago parado que só atira, não chega a menos de ~5
+  blocos; morre em ~15 s sem encostar (impasse em todas as arenas com o bot que conjura). Há impasses também no
+  Espírito, no Sino-do-Céu e no Capitão (causa a conferir em cada um).
+- **Gárgula da torre:** o rasante (`swoop`) contra o alvo parado **sobe** (de 3 para 5,5 de altura) e erra por ~2,7.
+- **Sombra do Campeão:** o `dive_cut` sai andando para o lado/para trás e erra o alvo parado por ~1,8.
+- **Sapo-boi:** a língua alterna acerto e erro: o empurrão do acerto tira o alvo, e a próxima língua sai antes de
+  ele voltar (emenda que não fecha, 80 vezes).
+- **Ceifador larga o alvo a ~14 blocos**, dentro do `follow_range` 24 e da guia 22, sem "desistir".
+- **Água:** o Lobo na beira da piscina funda dá bote que não sai do lugar (erra por 1,8, para sempre); o
+  Escorpião trava dentro dela; o Bandido cai no poço de 3 e não sai (e larga o alvo).
+- **Ameaças por minuto acima do patamar** contra o inerte: Bandido 37,6, Sino-do-Céu 26, Lobo Corrompido 24,6,
+  Gárgula do beiral 22,7 (comum: 6–20); Capitão 26 (elite: 8–24). O Sapo-boi e o Sino-do-Céu não matam o bot parado
+  em 90 s; o Arqueiro leva 81 s. O Campeão leva 33 s (chefe: ≤ 20) e a Sombra 107 s.
+- **Ainda ambíguo (olhar no jogo):** a oscilação da Sombra (345, quase toda no "investindo"), o Capitão que larga o
+  alvo a 2,4 blocos entre as árvores.
+
+**Próximo:** F4, o cérebro (seção 6). Antes, o usuário: o personagem de referência (5.4) e, se quiser, assistir
+(`python -m forge lab servidor` e `/lab rever f3 <luta>`).
+
+### F4, o cérebro (2026-12-18; portão passou)
+
+**O que existe agora:**
+- **Java** (`com.oldstories.lab.cerebro`): `Params` (os parâmetros já sorteados), `Kit`, `Conhecimento` (o que o
+  cérebro sabe de cada golpe: tick de cada impacto e alcance), `Percepcao` (6.2), `Motor` (6.5) e `CerebroBot` (a
+  decisão, 6.4). Bot novo `cerebro` no lote; os outros continuam. `FightRun` ganhou o personagem de referência (pontos
+  pelo `spendPoint` e o cajado na mão), as colunas `oportunidade`, `teclas` e `pitch` no bot, o dano nominal e a
+  distância em cada impacto, o evento `esquiva_corpo` (o corpo esquivou de fato) e os eventos do cérebro (`resposta`,
+  `esquivou`, `conjurou`).
+- **Python** (`art/forge/lab/`): `niveis.json` (as faixas, com as fontes), `cerebro.py` (sorteio dos parâmetros, kit
+  derivado do JSON das skills, personagem, conhecimento de quem decorou), `personagens/mage.json`, `mobs_teste.py`
+  (`lab_parado`, `lab_inescapavel`, `lab_golpe`, num pacote de dados só do mundo do laboratório), `jogador.py`
+  (métricas do jogador e testes do cérebro), `relatorio_cerebro.py`; `python -m forge lab cerebro`.
+- **Testes:** 47 (`python -m pytest forge/lab/tests`), 11 novos.
+- **Saídas:** `out/lab/cerebro/<lote>/index.html` (testes do cérebro, veredito por mob com o selo, placar por nível,
+  estados do ritmo, curva de pressão × oportunidade), `resumo.txt`, `jogos.json`.
+
+**Como o cérebro foi feito (e os desvios):**
+- **As faixas ficam no Python.** O lote sorteia os parâmetros de cada luta (`favoravel`, `meio`, `desfavoravel` ou
+  Monte Carlo) e o Java recebe valores: cada luta continua determinística pela semente, e a sensibilidade (6.8) é o
+  mesmo mob nos três pontos. O oráculo não tem faixa (roda no meio).
+- **Memória:** quem decorou recebe o frame data da conta (o alcance em centro a centro, com o avanço da investida);
+  o que aprende começa sem nada e aprende tempo e alcance de cada impacto que vê (o que aprendeu sai no fim da
+  luta, em `cerebro_fim.aprendido`, para encadear lutas depois); o novato reage ao começo do golpe sem saber quando
+  o impacto vem. O oráculo não lê o sorteio do próximo golpe: só não tem atraso, reação nem erro, e sabe o frame data.
+- **Compensação de atraso:** quem conhece o golpe compensa o próprio atraso (aprende o tempo pelo relógio do servidor).
+  É o jogador que já se acostumou com o ping dele.
+- **Teclas com mão de gente:** a combinação de teclas só troca depois de segurada 4 ticks e se a nova for claramente
+  melhor (histerese); o movimento é radial contínuo mais a tangente de rodear. Sem isso, rodear um mob dava mais de
+  900 ações por minuto.
+- **Saliência:** um número só por luta (0); a forja ainda não mede a silhueta de cada golpe. **Terreno:** o estilo só
+  procura o ponto mais alto da arena.
+- **Limiares do ritmo (7.1):** pressão alta com 2% da vida em ameaças nos próximos 20 ticks; oportunidade alta com
+  qualquer dano possível do kit nos próximos 20 ticks (calculada no servidor). O placar que ordena os níveis é
+  vitória (1) + a parte da vida que não levou de dano (a vida no fim engana: a regeneração enche a barra de quem
+  demorou).
+- **Personagem de referência:** a proposta da 5.4, em uso até o usuário corrigir.
+- **Não feito:** "lutas até a primeira vitória do médio que aprende" (chefe: precisa encadear lutas; a peça existe),
+  a lição (a política que segue a lição) e a sonda corpo a corpo (6.9). Ficam para a F5, quando o piloto pedir.
+
+**Achados do motor do jogo (conferidos no jogo):**
+- **A esquiva protege 5 ticks, não 6.** O pedido entra na fase de rede, antes de o relógio do mundo avançar: o servidor
+  guarda `agora + 6` e só os impactos dos 5 ticks de mundo seguintes caem dentro. Vale para o jogador real. A conta
+  (F1) foi corrigida; os 42 avisos não mudaram. O número no JSON (`invulnerable_ticks: 6`) é decisão de design: fica
+  com o usuário se quer 6 de fato.
+- **O Campeão derrotado não morre:** fica de pé em "derrotado" e volta à vida cheia (o fim da luta ainda é da
+  reforma). O laboratório conta "derrotado" como vitória.
+- **Conserto do laboratório:** quem entra no meio da luta (a Sombra) contava como congelado no primeiro registro;
+  o servidor que não desligava em 120 s ficava vivo (o Python matava só o Gradle) e o lote seguinte esperava para
+  sempre: agora mata a árvore inteira, e o lote para com erro se nada andar em 5 minutos.
+
+**Portão (lote `f4`: 19 mobs + 2 de teste × inerte, novato, médio, bom e oráculo × kiter e esquivador × 3 pontos da
+faixa × 5 sementes, mais 24 lutas da autoconsistência = 2229 lutas em 10 min, todas válidas):**
+- **Ordem dos níveis:** vale em todos os mobs (inversão só conta se passar de 2 erros-padrão + 0,05).
+- **Plausibilidade:** todos dentro da faixa humana (giro até o do parâmetro, até 400 ações por minuto, mediana da
+  reação dentro de 1 tick + 2 erros-padrão da pedida).
+- **Autoconsistência da esquiva:** o novato contra um golpe de 13 ticks esquiva em 58% (IC95 51–66%, 161
+  esquivas); a distribuição de reação dele prevê 56%. Cada esquiva confere com a conta da janela (161/161).
+- **Respostas conhecidas:** o mob que nunca ataca dá 100% de ar morto contra o inerte; o combo inescapável plantado
+  acerta o oráculo 162 de 162 vezes.
+- **Selo:** todo item sai robusto ou "depende do jogador" (13 itens dependem).
+
+**O que o cérebro achou (lote `f4`; achados, não consertos: o laço é a F5):**
+- **O mago de referência é forte demais para o bestiário:** o Projétil Arcano dá ~17 de dano (INT + cajado) a cada
+  0,6 s, por 4 de mana, sem recarga própria. Duração abaixo do contrato em quase todos (Lobo 5–8 s, Ceifador 12–15 s,
+  Gárgula da torre 15–23 s, Campeão 47–55 s contra 4–6 min). Medido só com o mago, fora do laço; é balanço de classe ou
+  de contrato, decisão do usuário.
+- **Ar morto alto em quem fica longe:** Arqueiro 55%, Sino-do-Céu 53%, Sombra 56%, Vigia da Cripta 40%, Espírito
+  31%, Wendigo 27%, Escorpião 20%, Lobo Corrompido 18% (robustos). É o mob fora do alcance do projétil (6) sem
+  ameaçar.
+- **Inescapáveis (acertam o oráculo):** `wind_fan_echo` do Campeão (3/3), `buffet` da Gárgula da torre (5/7),
+  `dive_cut` da Sombra (9/9). Amostras pequenas: conferir no replay.
+- **Habilidade importa abaixo do contrato:** Vigia da Cripta 0,9–1,2× (robusto: o novato apanha igual ao bom); vários
+  comuns dependem do jogador.
+- **A Sombra sozinha não morre nem é derrotada em 300 s** (o bot não chega nela): é lacaia, o lote a trata como mob.
+
+**Próximo:** F5, o laço, com o piloto no Ceifador. Antes, o usuário: o personagem de referência (5.4) e o que fazer com
+o mago forte demais (sem isso, a duração reprova em quase todos os mobs).

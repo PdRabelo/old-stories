@@ -42,6 +42,9 @@ repo/
 ### Old Stories ###
 run-server/
 run-data/
+# laboratório de combate (docs/LAB_COMBATE.md)
+run-lab/
+run-lab-cliente/
 
 ### Art (gerado) ###
 art/export/sprites/

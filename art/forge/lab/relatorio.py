@@ -52,8 +52,18 @@ def selo() -> list[tuple[str, str, str, bool]]:
          abs(F.impacto()[0] - 0.4) < 1e-9 and abs(F.impacto()[2] - 0.3608) < 1e-3),
         ("empurrão do dano + knockback 0,8", "horizontal 0,2 + 0,8 = 1,0", _num(F.impacto(0.8)[0], 3),
          abs(F.impacto(0.8)[0] - 1.0) < 1e-9),
+        # conferidos no jogo real pela suíte de conformidade da F2 (cliente de verdade × bot, erro zero)
+        ("golpe 0,8 + lift 0,2, parado (jogo, F2)", "voa 3,043 blocos, pousa 14 ticks depois de receber",
+         f"{_num(_voo_recebido(0.8, 0.2).final, 3)} blocos, {_voo_recebido(0.8, 0.2).pouso} ticks",
+         abs(_voo_recebido(0.8, 0.2).final - 3.043) < 0.001 and _voo_recebido(0.8, 0.2).pouso == 14),
+        ("golpe 0,35, parado (jogo, F2)", "voa 1,416 blocos", f"{_num(_voo_recebido(0.35, 0.0).final, 3)} blocos",
+         abs(_voo_recebido(0.35, 0.0).final - 1.416) < 0.001),
     ]
     return [(a, b, c, ok) for a, b, c, ok in linhas]
+
+
+def _voo_recebido(knock: float, lift: float) -> F.Trajetoria:
+    return F.voo(F.recebido(F.impacto(knock, lift, "out", resistencia=F.RESISTENCIA_REF)))
 
 
 # --- o gráfico: onde cada golpe deixa o alvo ----------------------------------------------------------------------

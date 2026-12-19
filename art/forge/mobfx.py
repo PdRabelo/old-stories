@@ -22,6 +22,14 @@ from PIL import Image, ImageDraw
 
 from . import render as R
 
+
+def _push(k, lift, no_chao=True):
+    """(horizontal, vertical) que o corpo do jogador recebe depois do golpe: lab.fisica.recebido (o servidor monta
+    0,2 + k, o fantasma anda um passo de atrito e o corpo recebe 2 ticks depois; conferido no jogo na F2)."""
+    from .lab import fisica as LF
+    h, _, vy = LF.recebido(LF.impacto(k, lift, "out", resistencia=LF.RESISTENCIA_REF), no_chao)
+    return h, vy
+
 ATTACK_BOX_REACH = math.sqrt(2.04) - 0.6
 PLAYER_W, PLAYER_H = 0.6, 1.8
 LUNGE_BRAKE = 0.35
@@ -131,6 +139,7 @@ class MobFx:
         mob_z, mob_v = 0.0, 0.0
         tz, ty, tvz, tvy = self.target0, 0.0, 0.0, 0.0
         tx, tvx = 0.0, 0.0                               # push "side": sai de lado da linha
+        chega = {}                                       # empurrões a caminho do corpo (tick -> vx, vz, vy)
         flash = 0
         parts = []
         self.frames = []
@@ -159,12 +168,14 @@ class MobFx:
                     struck.add(id(h))
                     flash = 4
                     k = h.get("knockback", 0.0)
-                    # hurt() dá o knockback(0,4) vanilla; o push do golpe chama knockback(k) de novo, que divide
-                    # o anterior por 2: horizontal 0,2 + k e vertical min(0,4; 0,2 + k) (k < 0,2 empurra MENOS)
-                    tvz, tvy = (0.2 + k, min(0.4, 0.2 + k)) if k > 0 else (0.4, 0.4)
-                    tvy += h.get("lift", 0.0)
+                    # o corpo recebe o empurrão 2 ticks depois, com um passo de atrito do fantasma do servidor
+                    # (lab.fisica.recebido, conferido no jogo na F2): chega no movimento do tick seguinte
+                    vz_, vy_ = _push(k, h.get("lift", 0.0), ty <= 0)
                     if h.get("push") == "side":
-                        tvx, tvz = -k, 0.2               # para a esquerda: do outro lado da câmera de perfil
+                        side = _push(0.0, 0.0, ty <= 0)[0] / 0.4           # o fator do passo do fantasma
+                        chega[tick + 1] = (-k * side, 0.2 * side, vy_)     # para a esquerda (câmera de perfil)
+                    else:
+                        chega[tick + 1] = (0.0, vz_, vy_)
                     for b in h.get("particles", []):
                         parts += self._emit(b, mob_z, (tz, ty))
             if tl["slam"] and tick == tl["slam"]["windup_ticks"]:
@@ -174,12 +185,14 @@ class MobFx:
                 area = (r, -1, hit)
                 if hit:
                     flash = 4
-                    k = tl["slam"].get("knockback", 0.0)
-                    tvz, tvy = (0.2 + k, min(0.4, 0.2 + k)) if k > 0 else (0.4, 0.4)
+                    vz_, vy_ = _push(tl["slam"].get("knockback", 0.0), 0.0, ty <= 0)
+                    chega[tick + 1] = (0.0, vz_, vy_)
             for t0, b, _ in tl["bursts"]:
                 if t0 == tick:
                     parts += self._emit(b, mob_z, (tz, ty))
             # física dos jogadores/mob (blocos por tick), na ordem do jogo: anda, depois atrito
+            if tick in chega:
+                tvx, tvz, tvy = chega.pop(tick)
             mob_z += mob_v
             mob_v *= 0.546
             tz += tvz

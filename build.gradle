@@ -86,6 +86,36 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Laboratório de combate (docs/LAB_COMBATE.md): servidor sem tela, mundo vazio em run-lab/, porta 25599 e
+        // RCON 25598 (o Python conduz por lá). As pastas do usuário (run/ e run-server/) não são tocadas.
+        labServer {
+            server()
+            gameDirectory = project.file('run-lab')
+            programArgument '--nogui'
+            systemProperty 'oldstories.lab', 'true'
+            systemProperty 'oldstories.lab.dir', project.file('art/forge/out/lab').absolutePath
+        }
+
+        // Cliente de laboratório: só para a suíte de conformidade do corpo (LAB_COMBATE 4.8). Entra sozinho no
+        // servidor de laboratório, roda os roteiros do pedido e fecha.
+        labClient {
+            client()
+            gameDirectory = project.file('run-lab-cliente')
+            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25599'
+            systemProperty 'oldstories.lab', 'true'
+            systemProperty 'oldstories.lab.conformidade', 'true'
+            systemProperty 'oldstories.lab.dir', project.file('art/forge/out/lab').absolutePath
+        }
+
+        // Cliente para assistir às lutas do laboratório (LAB_COMBATE 5.1): a pasta run/ de sempre (opções e teclas do
+        // usuário), entrando direto no servidor de laboratório. Sem a suíte de conformidade.
+        labWatch {
+            client()
+            gameDirectory = project.file('run')
+            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25599'
+            systemProperty 'oldstories.lab.dir', project.file('art/forge/out/lab').absolutePath
+        }
+
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
@@ -115,7 +145,8 @@ neoForge {
             // Recommended logging level for the console
             // You can set various levels here.
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
-            logLevel = org.slf4j.event.Level.DEBUG
+            // o laboratório roda muitos ticks: log de depuração pesaria
+            logLevel = name.startsWith('lab') ? org.slf4j.event.Level.INFO : org.slf4j.event.Level.DEBUG
         }
     }
 

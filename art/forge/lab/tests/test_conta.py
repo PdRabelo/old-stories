@@ -21,16 +21,25 @@ def test_todos_os_mobs_passam_pela_conta():
         assert r.ficha.id == mob
 
 
-def test_ceifador_emenda_chute_reap_nao_fecha(ceifador):
+def test_ceifador_emenda_chute_reap_fecha(ceifador):
+    # a F1 dizia que não fechava (60%): era a conta sem o fantasma do servidor. Com o empurrão que o corpo recebe de
+    # verdade (conferido no jogo na F2), o chute deixa o alvo a 2,2 e o reap alcança
     linha = next(e for e in ceifador.emendas if e["tipo"] == "spacing")
-    assert linha["taxa"] < 0.9
-    assert any("kick → reap" in a.alvo for a in _avisos(ceifador, "C1"))
+    assert linha["taxa"] == pytest.approx(1.0)
+    assert not any("kick → reap" in a.alvo for a in _avisos(ceifador, "C1"))
 
 
-def test_ceifador_reap_joga_para_fora_de_tudo(ceifador):
+def test_ceifador_reap_deixa_o_alvo_no_alcance_do_gancho(ceifador):
+    # a F1 dizia "fora de tudo" (mais de 7 blocos); o jogo deixa o alvo a ~4,9, no alcance do gancho
     e = next(e for e in ceifador.ejecoes if e["golpe"] == "reap" and e["fase"] == 1)
-    assert e["gap_repouso"] > 7.0
-    assert not e["alcancam"]
+    assert 4.5 < e["gap_repouso"] < 5.5
+    assert "hook" in e["alcancam"]
+
+
+def test_ceifador_fase_2_ainda_ejeta(ceifador):
+    for golpe in ("reap_double", "whirl"):
+        e = next(e for e in ceifador.ejecoes if e["golpe"] == golpe and e["fase"] == 2)
+        assert not e["alcancam"]
 
 
 def test_ceifador_gancho_sai_de_longe_demais(ceifador):
@@ -87,6 +96,7 @@ def test_reacao_lognormal():
     assert C.p_janelas("bom", [(0, 40)], True) == pytest.approx(1.0, abs=1e-3)
 
 
-def test_vigia_acha_a_esquiva_no_cliente():
-    pontos = C.vigia_cliente()
-    assert any("ClientKeys.java" in a.alvo for a in pontos)
+def test_vigia_d10_cliente_limpo():
+    # a F2 levou o impulso da esquiva para código comum (combat/DodgeImpulse): o pacote client não mexe mais no
+    # movimento do jogador
+    assert not C.vigia_cliente()

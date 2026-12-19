@@ -3,6 +3,25 @@
   conta [<mob> ...] [--abrir]   a conta (F1): checagens de coerência de cada mob (todos se nenhum), a página
                                 art/forge/out/lab/conta/index.html e o resumo para o agente (resumo.txt)
   ficha <mob>                   os quadros e os achados de um mob no terminal
+  corpo [--cliente] [--so a,b] [--abrir]
+                                o corpo (F2): escreve os roteiros, liga o servidor de laboratório, roda cada roteiro
+                                com um bot e compara com o cliente real (página em out/lab/corpo/index.html). Com
+                                --cliente, abre antes o cliente de laboratório e grava o lado real (a janela do jogo
+                                abre sozinha uns minutos); sem ele, usa os rastros do cliente já gravados
+  velocidade [<mob>] [--lutas 1,8,32]
+                                ticks por segundo do servidor de laboratório com N lutas ao mesmo tempo
+  arena [<mob> ...] [--arenas a,b] [--bots inerte,parado] [--sementes 5] [--lote nome] [--so-relatorio] [--abrir]
+                                a arena (F3): monta o lote (mob × arena × bot × semente), roda no servidor de
+                                laboratório e escreve a página out/lab/arena/<lote>/index.html e o resumo.txt
+  determinismo [<mob>] [--arena plano] [--bot parado]
+                                portão da F3: a mesma luta em replay 3 vezes e em 6 cópias paralelas, idênticas?
+  cerebro [<mob> ...] [--niveis novato,medio,bom,oraculo] [--estilos kiter,esquivador]
+          [--pontos favoravel,meio,desfavoravel] [--sementes 5] [--lote nome] [--so-relatorio] [--abrir]
+                                o cérebro (F4): mob × nível × estilo × ponto da faixa × semente, mais o inerte; sem
+                                mob, todos os do bestiário, os mobs de teste e a autoconsistência da esquiva. Página
+                                out/lab/cerebro/<lote>/index.html (testes do cérebro, veredito com selo) e resumo.txt
+  servidor                      liga o servidor de laboratório e fica ligado para você entrar e assistir
+                                (Multijogador > Conexão direta > 127.0.0.1:25599); Ctrl+C desliga
 """
 from __future__ import annotations
 
@@ -52,8 +71,158 @@ def main(argv: list[str]) -> int:
         for a in r.achados:
             print(f"  {a.nivel:5s} {a.checagem} {a.texto}")
         return 0
+    if cmd == "corpo":
+        return _corpo(args)
+    if cmd == "velocidade":
+        return _velocidade(args)
+    if cmd == "arena":
+        return _arena(args)
+    if cmd == "determinismo":
+        return _determinismo(args)
+    if cmd == "cerebro":
+        return _cerebro(args)
+    if cmd == "servidor":
+        return _servidor()
     print(__doc__)
     return 2
+
+
+def _opcao(args: list[str], nome: str) -> str | None:
+    return args[args.index(nome) + 1] if nome in args and args.index(nome) + 1 < len(args) else None
+
+
+def _corpo(args: list[str]) -> int:
+    from . import conformidade as K
+    from . import corpo as RC
+    from . import servidor as S
+    so = _opcao(args, "--so")
+    ids = so.split(",") if so else None
+    feitos = [r.id for r in RC.escrever(so=ids)]
+    servidor = S.ServidorLab()
+    servidor.ligar()
+    try:
+        if "--cliente" in args:
+            codigo = S.rodar_cliente(feitos)
+            print(f"cliente de laboratório: saiu com {codigo}")
+        for rid in feitos:
+            alvo = K.RASTROS / f"{rid}.bot.jsonl"
+            if alvo.exists():
+                alvo.unlink()
+        print(servidor.cmd("lab corpo bot " + " ".join(feitos)).strip())
+        servidor.esperar_passadas()
+    finally:
+        servidor.desligar()
+    _, texto, pagina = K.rodar(feitos)
+    print(texto)
+    print(f"página: {pagina}")
+    if "--abrir" in args and hasattr(os, "startfile"):
+        os.startfile(pagina)
+    return 0
+
+
+def _velocidade(args: list[str]) -> int:
+    import json
+    import time
+    from . import servidor as S
+    nomes = [a for a in args if not a.startswith("--") and a != _opcao(args, "--lutas")]
+    mob = nomes[0] if nomes else "oldstories:wolf"
+    lutas = [int(n) for n in (_opcao(args, "--lutas") or "1,8,32").split(",")]
+    arquivo = S.LAB / "velocidade.jsonl"
+    antes = len(arquivo.read_text(encoding="utf-8").splitlines()) if arquivo.exists() else 0
+    servidor = S.ServidorLab()
+    servidor.ligar()
+    try:
+        for n in lutas:
+            servidor.cmd(f"lab velocidade {n} 2400 {mob}")
+            while "parada" not in servidor.cmd("lab estado"):
+                time.sleep(1.0)
+    finally:
+        servidor.desligar()
+    for linha in arquivo.read_text(encoding="utf-8").splitlines()[antes:]:
+        r = json.loads(linha)
+        print(f"{r['mob']} · {r['lutas']} luta(s): {r['tps']:.0f} ticks/s ({r['vezes_tempo_real']:.0f}x o tempo real)")
+    return 0
+
+
+def _arena(args: list[str]) -> int:
+    from . import lote as L
+    from . import relatorio_arena as RA
+    valores = {_opcao(args, o) for o in ("--arenas", "--bots", "--sementes", "--lote")}
+    mobs = [a for a in args if not a.startswith("--") and a not in valores] or None
+    nome = _opcao(args, "--lote") or ("f3" if not mobs else "arena-" + "-".join(mobs))
+    if "--so-relatorio" not in args:
+        arenas = (_opcao(args, "--arenas") or "").split(",") if _opcao(args, "--arenas") else None
+        bots = (_opcao(args, "--bots") or "").split(",") if _opcao(args, "--bots") else None
+        L.montar(nome, mobs=mobs, arenas=arenas, bots=bots, sementes=int(_opcao(args, "--sementes") or 5))
+        print(L.rodar(nome))
+    pagina, texto = RA.gerar(nome)
+    print(texto)
+    print(f"página: {pagina}")
+    if "--abrir" in args and hasattr(os, "startfile"):
+        os.startfile(pagina)
+    return 0
+
+
+def _cerebro(args: list[str]) -> int:
+    from . import lote as L
+    from . import mobs_teste as T
+    from . import quadros as Q
+    from . import relatorio_cerebro as RC
+    opcoes = ("--niveis", "--estilos", "--pontos", "--sementes", "--lote", "--arenas")
+    valores = {_opcao(args, o) for o in opcoes}
+    mobs = [a for a in args if not a.startswith("--") and a not in valores] or None
+    nome = _opcao(args, "--lote") or ("f4" if not mobs else "cerebro-" + "-".join(mobs))
+    if "--so-relatorio" not in args:
+        lista = lambda o: _opcao(args, o).split(",") if _opcao(args, o) else None
+        todos = mobs is None
+        L.montar_f4(nome, mobs=mobs or (Q.todos() + ["lab_parado", "lab_inescapavel"]), arenas=lista("--arenas"),
+                    niveis=lista("--niveis"), estilos=lista("--estilos") or ["kiter", "esquivador"],
+                    pontos=lista("--pontos") or ["favoravel", "meio", "desfavoravel"],
+                    sementes=int(_opcao(args, "--sementes") or 5), autoconsistencia=8 if todos else 0)
+        print(L.rodar(nome))
+    pagina, texto = RC.gerar(nome)
+    print(texto)
+    print(f"página: {pagina}")
+    if "--abrir" in args and hasattr(os, "startfile"):
+        os.startfile(pagina)
+    return 0
+
+
+def _determinismo(args: list[str]) -> int:
+    from . import lote as L
+    nomes = [a for a in args if not a.startswith("--") and a not in (_opcao(args, "--arena"), _opcao(args, "--bot"))]
+    mob = nomes[0] if nomes else "stubble_reaper"
+    arena = _opcao(args, "--arena") or "plano"
+    bot = _opcao(args, "--bot") or "parado"
+    ok1, t1 = L.determinismo(mob, arena, bot, 1, vezes=3)
+    ok2, t2 = L.paralelo_igual(mob, arena, bot, 1)
+    print(f"replay: {'ok' if ok1 else 'FALHOU'} ({t1})")
+    print(f"paralelo: {'ok' if ok2 else 'FALHOU'} ({t2})")
+    return 0 if ok1 and ok2 else 1
+
+
+def _servidor() -> int:
+    import time
+    from . import arenas as A
+    from . import servidor as S
+    A.escrever()
+    sv = S.ServidorLab()
+    sv.ligar()
+    print("servidor de laboratório ligado. No jogo: Multijogador > Conexão direta > 127.0.0.1:25599")
+    print("  você entra como espectador e o relógio fica normal enquanto estiver lá")
+    print("  /lab luta <mob> [arena] [bot] [semente]   começa uma luta (bots: inerte, parado, fujao, andarilho)")
+    print("  /lab assistir                             vai até a luta que está rodando")
+    print("  /lab rever <lote> <luta>                  roda de novo, igual, uma luta gravada (ex.: /lab rever f3 ...)")
+    print("  /tick rate 10                             câmera lenta (20 = normal)")
+    print("Ctrl+C aqui desliga o servidor.")
+    try:
+        while S.rcon_pronto():      # sai sozinho se alguém desligar o servidor (lab parar, /stop)
+            time.sleep(2.0)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        sv.desligar()
+    return 0
 
 
 if __name__ == "__main__":

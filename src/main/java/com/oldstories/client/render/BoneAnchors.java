@@ -75,6 +75,11 @@ public final class BoneAnchors {
      */
     @Nullable
     public static Vec3 world(Entity entity, String bone, Vec3 offsetPx, float partialTick) {
+        // a arma do jogador no golpe de corpo a corpo: a conta sai da pose do golpe, não de um modelo GeckoLib
+        if (entity instanceof net.minecraft.world.entity.player.Player player
+                && com.oldstories.client.melee.MeleeHandFrames.isPlayerBone(bone)) {
+            return com.oldstories.client.melee.MeleeHandFrames.world(player, bone, offsetPx, partialTick);
+        }
         Map<String, Entry> bones = WANTED.get(entity.getId());
         Entry e = bones == null ? null : bones.get(bone);
         if (e == null) {

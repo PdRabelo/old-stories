@@ -1,0 +1,26 @@
+{
+  "name": "Mago",
+  "nodes": [
+    {"skill": "oldstories:mana_flow", "pos": [0, 0], "name": "Fluxo de Mana"},
+    {"skill": "oldstories:arcane_bolt", "pos": [3, 0]},
+    {"skill": "oldstories:concentration", "pos": [6, 0], "name": "Concentração"},
+
+    {"skill": "oldstories:arcane_barrier", "pos": [0, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}]},
+    {"skill": "oldstories:arcane_blast", "pos": [1, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 2}]},
+    {"skill": "oldstories:stone_lance", "pos": [2, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}],
+     "combos": ["Molhado + terra: Lamaçal", "No ar + terra: Esmagar"]},
+    {"skill": "oldstories:fireball", "pos": [3, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}],
+     "name": "Bola de Fogo", "combos": ["Deixa Queimando: o ar faz o Incêndio"]},
+    {"skill": "oldstories:water_bubble", "pos": [4, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}],
+     "name": "Bolha d'Água", "combos": ["Deixa Molhado: a terra faz o Lamaçal", "Deixa No ar: a terra faz o Esmagar"]},
+    {"skill": "oldstories:wind_blade", "pos": [5, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}],
+     "name": "Lâmina de Vento", "combos": ["Queimando + ar: Incêndio"]},
+
+    {"skill": "oldstories:arcane_blink", "pos": [0, 2], "name": "Piscar",
+     "requires": [{"skill": "oldstories:arcane_blast", "rank": 3}, {"skill": "oldstories:arcane_barrier", "rank": 1}]},
+    {"skill": "oldstories:tremor", "pos": [2, 2], "requires": [{"skill": "oldstories:stone_lance", "rank": 5}],
+     "combos": ["Deixa No ar", "Molhado + terra: Lamaçal", "No ar + terra: Esmagar"]},
+    {"skill": "oldstories:whirlwind", "pos": [5, 2], "requires": [{"skill": "oldstories:wind_blade", "rank": 5}],
+     "name": "Redemoinho", "combos": ["Deixa No ar", "Queimando + ar: Incêndio (redemoinho de fogo)"]}
+  ]
+}

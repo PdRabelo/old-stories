@@ -225,7 +225,7 @@ def run(mob, attack, skill, phase=1, dist=12.0, side=0.0, tag=None, size=(640, 3
                 for M, t in pick(res.meshes):
                     _mesh(img, pov, pt, M, t, k, f.radius, res.scale, mob_z, near)
                 todo = [(p[0:3], 2 * p[3], p[4], p[5], p[7], ("p", p[6], p[8])) for p in pick(res.frames)]
-                for Li, t, a, _s in pick(res.lights):
+                for Li, t, a, _s, *_ in pick(res.lights):
                     todo.append((Li.offset, Li.size.at(t), Li.color.at(t), a, True, ("l", Li.texture)))
                 if not todo:
                     continue

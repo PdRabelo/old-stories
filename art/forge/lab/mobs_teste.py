@@ -69,4 +69,6 @@ def escrever(mundo: Path) -> Path:
         encoding="utf-8")
     for nome, d in definicoes().items():
         (pasta / f"{nome}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    from . import variantes      # as classes de variante (balanço de classe) moram no mesmo pacote
+    variantes.escrever(pack)
     return pack

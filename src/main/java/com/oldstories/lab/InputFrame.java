@@ -11,9 +11,24 @@ import com.google.gson.JsonObject;
  *
  * @param skill slot da barra de skills apertado neste tick, ou -1
  * @param combat liga ({@code 1}) ou desliga ({@code 0}) o modo de combate neste tick; -1 não mexe
+ * @param attack o botão de ataque está apertado (corpo a corpo: clique = golpe, segurar = pesado)
+ * @param block o botão de usar está apertado (o escudo da mão secundária levantado)
  */
 public record InputFrame(int tick, boolean up, boolean down, boolean left, boolean right, boolean jump,
-                         boolean sneak, boolean sprint, float yaw, float pitch, int skill, boolean dodge, int combat) {
+                         boolean sneak, boolean sprint, float yaw, float pitch, int skill, boolean dodge, int combat,
+                         boolean attack, boolean block) {
+
+    /** Sem os botões do corpo a corpo (o mago e os roteiros de antes). */
+    public InputFrame(int tick, boolean up, boolean down, boolean left, boolean right, boolean jump, boolean sneak,
+                      boolean sprint, float yaw, float pitch, int skill, boolean dodge, int combat) {
+        this(tick, up, down, left, right, jump, sneak, sprint, yaw, pitch, skill, dodge, combat, false, false);
+    }
+
+    /** O mesmo quadro com os botões do corpo a corpo. */
+    public InputFrame withMelee(boolean attack, boolean block) {
+        return new InputFrame(tick, up, down, left, right, jump, sneak, sprint, yaw, pitch, skill, dodge, combat,
+                attack, block);
+    }
 
     public static InputFrame idle(int tick, float yaw, float pitch) {
         return new InputFrame(tick, false, false, false, false, false, false, false, yaw, pitch, -1, false, -1);
@@ -26,7 +41,8 @@ public record InputFrame(int tick, boolean up, boolean down, boolean left, boole
         return new InputFrame(tick, flag(o, "up"), flag(o, "down"), flag(o, "left"), flag(o, "right"),
                 flag(o, "jump"), flag(o, "sneak"), flag(o, "sprint"), yaw, pitch,
                 o.has("skill") ? o.get("skill").getAsInt() : -1, flag(o, "dodge"),
-                o.has("combat") ? (o.get("combat").getAsBoolean() ? 1 : 0) : -1);
+                o.has("combat") ? (o.get("combat").getAsBoolean() ? 1 : 0) : -1, flag(o, "attack"),
+                flag(o, "block"));
     }
 
     private static boolean flag(JsonObject o, String key) {
@@ -48,6 +64,8 @@ public record InputFrame(int tick, boolean up, boolean down, boolean left, boole
         if (skill >= 0) o.addProperty("skill", skill);
         if (dodge) o.addProperty("dodge", true);
         if (combat >= 0) o.addProperty("combat", combat == 1);
+        if (attack) o.addProperty("attack", true);
+        if (block) o.addProperty("block", true);
         return o;
     }
 }

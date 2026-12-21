@@ -1,8 +1,9 @@
 package com.oldstories.player;
 
 /**
- * Fórmulas de progressão do personagem que ainda não foram para o JSON (nível, XP, regeneração, recarga global). Vida,
- * mana, stamina, dano físico, crítico, esquiva e o resto estão em {@link CombatRules} e {@link CharacterStats}.
+ * Fórmulas de progressão do personagem que ainda não foram para o JSON (nível, XP, regeneração de vida, recarga
+ * global). Vida, mana e sua regeneração, stamina, dano físico, crítico, esquiva e o resto estão em
+ * {@link CombatRules} e {@link CharacterStats}.
  */
 public final class StatFormulas {
     private StatFormulas() {}
@@ -15,8 +16,6 @@ public final class StatFormulas {
     public static final int HEALTH_REGEN_DELAY_TICKS = 100;
     /** Fração da vida máxima regenerada por segundo, fora de combate. */
     public static final float HEALTH_REGEN_PER_SECOND = 0.02F;
-    /** Fração da mana máxima regenerada por segundo. */
-    public static final float MANA_REGEN_PER_SECOND = 0.03F;
     /**
      * Versão das regras de combate (sobe a cada /reload): os números guardados no {@link PlayerStats} são recalculados
      * quando ela muda. Vida, mana, stamina e o resto vêm de {@link CharacterStats} (JSON), não mais daqui.

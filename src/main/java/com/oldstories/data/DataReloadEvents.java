@@ -42,6 +42,7 @@ public final class DataReloadEvents {
         event.addListener(QuestManager.QUESTS.loader());
         event.addListener(ContractBoard.BOARDS.loader());
         event.addListener(Skills.SKILLS.loader());
+        event.addListener(com.oldstories.skill.SkillTree.TREES.loader());   // árvores de skill (docs/CLASSES_MAGO.md)
         event.addListener(ClassDefinition.CLASSES.loader());
         event.addListener(Reaction.REACTIONS.loader());
         event.addListener(AffectRule.RULES.loader());
@@ -52,6 +53,8 @@ public final class DataReloadEvents {
         event.addListener(com.oldstories.player.CombatRules.RULES.loader());          // números do personagem
         event.addListener(com.oldstories.player.CombatRules.ATTRIBUTES.loader());
         event.addListener(com.oldstories.equipment.EquipmentDefinition.DEFINITIONS.loader());
+        event.addListener(com.oldstories.combat.melee.WeaponFamily.DEFINITIONS.loader());   // famílias de arma
+        event.addListener(com.oldstories.combat.melee.MeleeRules.RULES.loader());           // regras do corpo a corpo
         event.addListener(com.oldstories.smithing.WorkshopConfig.CONFIGS.loader());
         event.addListener(com.oldstories.smithing.SmithMaterial.MATERIALS.loader());
         event.addListener(com.oldstories.smithing.SmithAlloy.ALLOYS.loader());           // liga de receita fixa (O8-3)

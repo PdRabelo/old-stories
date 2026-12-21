@@ -1,0 +1,91 @@
+{
+ "name": "Corpo a corpo: pancada",
+ "radius": 0.6,
+ "length": 8,
+ "layers": [
+  {
+   "type": "particle",
+   "name": "poeira",
+   "from": 0,
+   "to": 0,
+   "burst": 6,
+   "sprite": "oldstories:dust_puff",
+   "frames": "random",
+   "shape": {
+    "kind": "sphere",
+    "radius": 0.25
+   },
+   "life": [
+    8,
+    14
+   ],
+   "dir": "away",
+   "speed": [
+    0.03,
+    0.08
+   ],
+   "drag": 0.9,
+   "gravity": -0.002,
+   "size": [
+    [
+     0,
+     0.18
+    ],
+    [
+     1,
+     0.32
+    ]
+   ],
+   "size_var": 0.3,
+   "color": "#cfc6b8",
+   "alpha": [
+    [
+     0,
+     0.55
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "light",
+   "name": "luz",
+   "from": 0,
+   "to": 1,
+   "size": [
+    [
+     0,
+     1.0
+    ],
+    [
+     1,
+     0.5
+    ]
+   ],
+   "color": "#fff1d6",
+   "alpha": [
+    [
+     0,
+     0.4
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "sound",
+   "name": "acerto",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:entity.player.attack.knockback",
+   "volume": 0.7,
+   "pitch": 0.85,
+   "pitch_var": 0.08,
+   "source": "player"
+  }
+ ]
+}

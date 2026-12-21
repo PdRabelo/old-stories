@@ -69,13 +69,23 @@ public record MobDefinition(
      * Defesas (docs/EQUIPAMENTO.md 3.3), no mesmo nível do JSON: {@code defense} reduz o dano físico,
      * {@code resistance} o mágico (sem ela, vale a defesa: os mobs de antes continuam iguais contra magia) e
      * {@code evasion} faz o golpe físico do jogador errar (contra a precisão dele).
+     * Com elas, como o corpo recebe os efeitos de arma (docs/COMBATE_CORPO_A_CORPO.md 6): {@code size}, o porte
+     * ({@code small}, {@code medium}, {@code large}, {@code boss}: derrubar só até o médio, o atordoamento dura a
+     * metade no grande e no chefe) e {@code nature} (GDD 9.4: {@code construct} resiste a sangramento...).
      */
-    public record Defenses(float defense, float resistance, float evasion) {
+    public record Defenses(float defense, float resistance, float evasion, String size, String nature) {
+        public static final List<String> SIZES = List.of("small", "medium", "large", "boss");
         public static final MapCodec<Defenses> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.FLOAT.optionalFieldOf("defense", 0F).forGetter(Defenses::defense),
                 Codec.FLOAT.optionalFieldOf("resistance", -1F).forGetter(Defenses::resistance),
-                Codec.FLOAT.optionalFieldOf("evasion", 0F).forGetter(Defenses::evasion)
-        ).apply(instance, Defenses::new));
+                Codec.FLOAT.optionalFieldOf("evasion", 0F).forGetter(Defenses::evasion),
+                Codec.STRING.optionalFieldOf("nature", "").forGetter(Defenses::nature),
+                // por último: o leitor de codecs da forja (mobcheck) não separa campos depois de uma lambda
+                Codec.STRING.validate(s -> SIZES.contains(s) ? DataResult.success(s)
+                                : DataResult.error(() -> "size: '" + s + "' (use small/medium/large/boss)"))
+                        .optionalFieldOf("size", "medium").forGetter(Defenses::size)
+        ).apply(instance, (defense, resistance, evasion, nature, size) -> new Defenses(defense, resistance, evasion,
+                size, nature)));
 
         /** A resistência mágica: a do JSON, ou a defesa quando o JSON não diz. */
         public float magicResistance() {

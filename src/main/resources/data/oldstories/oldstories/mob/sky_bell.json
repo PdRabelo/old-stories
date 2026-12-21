@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 0.85,
   "texture": "oldstories:textures/entity/sky_bell.png",
-  "health": 38,
+  "size": "small", "health": 38,
   "damage": 8,
   "defense": 1,
   "speed": 0.2,

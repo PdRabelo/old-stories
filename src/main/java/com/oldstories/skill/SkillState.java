@@ -12,7 +12,13 @@ import com.oldstories.spell.SkillRun;
  * Os tempos são em "game time" do mundo (ticks).
  */
 public class SkillState {
+    /**
+     * Por skill, o tick em que a recarga acaba de vez (com cargas: em que todas estarão cheias; cada carga enche
+     * depois da outra). Com 1 carga é a recarga de sempre. Ver {@link #cooldownUntil}, {@link #charges}.
+     */
     final Map<String, Long> cooldownUntil = new HashMap<>();
+    /** Skills com o efeito de carga cheia ({@code charge_fx}) tocando agora no jogador. */
+    final java.util.Set<String> chargeFxOn = new java.util.HashSet<>();
     long globalCooldownUntil;
 
     Skill castingSkill;
@@ -67,7 +73,45 @@ public class SkillState {
         castEnd = 0;
     }
 
+    /** O tick em que dá para usar a skill de novo (com cargas: em que volta a haver pelo menos uma). */
     public long cooldownUntil(Skill skill) {
+        long end = rechargeEnd(skill);
+        int cd = skill.cooldownTicks();
+        int n = skill.charges();
+        return n <= 1 || cd <= 0 ? end : end - (long) (n - 1) * cd;
+    }
+
+    /** Cargas disponíveis agora (sem cargas: 1 pronta ou 0 na recarga). */
+    public int charges(Skill skill, long now) {
+        int n = skill.charges();
+        int cd = skill.cooldownTicks();
+        long left = rechargeEnd(skill) - now;
+        if (cd <= 0 || left <= 0) {
+            return n;
+        }
+        return Math.max(0, n - (int) Math.ceil(left / (double) cd));
+    }
+
+    /** Ticks até a próxima carga encher (sem cargas: o que falta da recarga); 0 = cheio. */
+    public int nextChargeIn(Skill skill, long now) {
+        int cd = skill.cooldownTicks();
+        long left = rechargeEnd(skill) - now;
+        if (cd <= 0 || left <= 0) {
+            return 0;
+        }
+        long r = left % cd;
+        return (int) (r == 0 ? cd : r);
+    }
+
+    /** A skill saiu: gasta uma carga (a recarga dela entra na fila, depois das que já estão enchendo). */
+    void spendCharge(Skill skill, long now) {
+        int cd = skill.cooldownTicks();
+        if (cd > 0) {
+            cooldownUntil.put(skill.id().toString(), Math.max(rechargeEnd(skill), now) + cd);
+        }
+    }
+
+    private long rechargeEnd(Skill skill) {
         return cooldownUntil.getOrDefault(skill.id().toString(), 0L);
     }
 

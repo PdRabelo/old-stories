@@ -1,0 +1,12 @@
+{
+  "type": "shield",
+  "slot": "offhand",
+  "family": "shield",
+  "tier": 1,
+  "stats": {
+    "block": 75,
+    "block_cost": 100,
+    "block_arc": 120
+  },
+  "durability": 400
+}

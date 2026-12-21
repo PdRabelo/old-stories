@@ -99,7 +99,7 @@ def test_personagem_de_referencia():
 
 
 def test_kit_do_mago_derivado_do_json():
-    kit = {s["tipo"]: s for s in C.kit("mage")}
+    kit = {s["tipo"]: s for s in C.kit("mage")}  # o mago: só três
     assert set(kit) == {"projetil", "area_propria", "defesa"}
     assert kit["projetil"]["alcance"] == 6.0 and kit["projetil"]["velocidade"] == 1.4
     assert kit["area_propria"]["conjuracao"] == 10 and kit["area_propria"]["recarga"] == 140

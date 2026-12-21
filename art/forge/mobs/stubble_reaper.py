@@ -1499,7 +1499,7 @@ def mob_json(m, ident, name):
     return {
         "name": name, "level": 6, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 210, "damage": 14, "defense": 12, "resistance": 8, "speed": 0.24, "follow_range": 24, "xp": 120,
+        "size": "large", "health": 210, "damage": 14, "defense": 12, "resistance": 8, "speed": 0.24, "follow_range": 24, "xp": 120,
         "coins_min": 8, "coins_max": 18,
         "drops": [{"item": "minecraft:wheat", "chance": 0.6, "min": 1, "max": 3},
                   {"item": "oldstories:metal_scrap", "chance": 0.4, "min": 1, "max": 2},

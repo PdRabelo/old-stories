@@ -8,8 +8,8 @@
 Item novo usa o modo **V3** (32×32, cor livre). O motor de rampa 16×16 de antes continua no fim deste arquivo, só para os
 sprites que ainda não foram refeitos; as fontes 16×16 substituídas estão em `items/_legacy/` (não entram no build).
 
-**Referências aprovadas no jogo:** `guild_sword` e `veil_staff` (3D na mão), `veil_staff_pulse` (pulso na textura),
-`potion_life` (anima só andando), `travel_bread`. Lote D (`skill_tremor`, `skill_arcane_bolt`, `effect_wet`) aguarda o
+**Aprovados no jogo:** `veil_staff_pulse` (pulso na textura),
+`potion_life` (anima só andando), `travel_bread`. A `guild_sword` e o `veil_staff` NÃO são referência de qualidade (usuário, 2026-12-21). Lote D (`skill_tremor`, `skill_arcane_bolt`, `effect_wet`) aguarda o
 veredito.
 
 ```

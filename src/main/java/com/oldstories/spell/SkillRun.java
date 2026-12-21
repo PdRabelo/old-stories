@@ -185,7 +185,7 @@ public final class SkillRun {
                 : SkillTimeline.Anchor.TARGET;
         def.fx().ifPresent(fx -> {
             SkillTimeline.Anchor on = def.on().orElse(defaultAnchor);
-            playFx(fx, on, on == SkillTimeline.Anchor.CASTER, -1F);
+            playFx(fx, on, on == SkillTimeline.Anchor.CASTER, def.radius());
             if (next == SpellPhase.CAST && on == SkillTimeline.Anchor.CASTER) {
                 castFx = fx;
             }

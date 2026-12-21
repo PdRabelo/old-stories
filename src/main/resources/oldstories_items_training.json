@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "id": "training_greatsword",
+      "stack": 1,
+      "kind": "handheld"
+    },
+    {
+      "id": "training_axe",
+      "stack": 1,
+      "kind": "handheld"
+    },
+    {
+      "id": "training_mace",
+      "stack": 1,
+      "kind": "handheld"
+    },
+    {
+      "id": "training_spear",
+      "stack": 1,
+      "kind": "handheld"
+    },
+    {
+      "id": "training_dagger",
+      "stack": 1,
+      "kind": "handheld"
+    },
+    {
+      "id": "training_katar",
+      "stack": 1,
+      "kind": "handheld"
+    }
+  ]
+}

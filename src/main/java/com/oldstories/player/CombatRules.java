@@ -60,11 +60,26 @@ public final class CombatRules {
     }
 
     /**
-     * As regras gerais: valores de base, quanto cada nível acima do 1 soma, os tetos, o acerto, a esquiva e a fração
-     * do golpe que o ataque em arco (vanilla) passa aos vizinhos.
+     * Fora de combate (docs/CLASSES_MAGO.md seção 4): depois de {@code delay_ticks} sem levar dano, causar dano ou
+     * conjurar, a regeneração de mana ({@code mana_regen}) é multiplicada por {@code mana_regen_multiplier}.
+     */
+    public record OutOfCombat(int delayTicks, float manaRegenMultiplier) {
+        static final OutOfCombat DEFAULT = new OutOfCombat(100, 3F);
+        static final Codec<OutOfCombat> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 72_000).optionalFieldOf("delay_ticks", DEFAULT.delayTicks)
+                        .forGetter(OutOfCombat::delayTicks),
+                Codec.floatRange(0F, 100F).optionalFieldOf("mana_regen_multiplier", DEFAULT.manaRegenMultiplier)
+                        .forGetter(OutOfCombat::manaRegenMultiplier)
+        ).apply(i, OutOfCombat::new));
+    }
+
+    /**
+     * As regras gerais: valores de base, quanto cada nível acima do 1 soma, os tetos, o acerto, a esquiva, a fração
+     * do golpe que o ataque em arco (vanilla) passa aos vizinhos, os pontos de skill por nível (a partir da classe
+     * base, docs/CLASSES_MAGO.md seção 2) e o que muda fora de combate.
      */
     public record Rules(Map<String, Float> base, Map<String, Float> perLevel, Map<String, Float> caps, Hit hit,
-                        Dodge dodge, float sweepFraction) {
+                        Dodge dodge, float sweepFraction, int skillPointsPerLevel, OutOfCombat outOfCombat) {
         public static final Codec<Rules> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("base", Map.of()).forGetter(Rules::base),
                 Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("per_level", Map.of())
@@ -72,17 +87,19 @@ public final class CombatRules {
                 Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("caps", Map.of()).forGetter(Rules::caps),
                 Hit.CODEC.optionalFieldOf("hit", Hit.DEFAULT).forGetter(Rules::hit),
                 Dodge.CODEC.optionalFieldOf("dodge", Dodge.DEFAULT).forGetter(Rules::dodge),
-                Codec.floatRange(0F, 1F).optionalFieldOf("sweep_fraction", 0.25F).forGetter(Rules::sweepFraction)
+                Codec.floatRange(0F, 1F).optionalFieldOf("sweep_fraction", 0.25F).forGetter(Rules::sweepFraction),
+                Codec.intRange(0, 100).optionalFieldOf("skill_points_per_level", 3).forGetter(Rules::skillPointsPerLevel),
+                OutOfCombat.CODEC.optionalFieldOf("out_of_combat", OutOfCombat.DEFAULT).forGetter(Rules::outOfCombat)
         ).apply(i, Rules::new));
 
         /** Sem o JSON: os números de antes da revisão (vida 100 + 10/VIT, mana 50 + 8/INT, stamina 100 + 2/AGI). */
         static final Rules DEFAULT = new Rules(
                 Map.of("max_health", 100F, "max_mana", 50F, "max_stamina", 100F, "stamina_regen", 25F,
-                        "physical_max", 2F, "physical_floor", 40F, "crit_bonus", 40F),
+                        "physical_max", 2F, "physical_floor", 40F, "crit_bonus", 40F, "mana_regen", 1F),
                 Map.of("max_health", 5F, "max_mana", 3F),
                 Map.of("physical_floor", 95F, "crit_chance", 75F, "cc_reduction", 60F, "magic_effect_resistance", 60F,
                         "knockback_resistance", 80F, "dodge_fatigue_reduction", 90F),
-                Hit.DEFAULT, Dodge.DEFAULT, 0.25F);
+                Hit.DEFAULT, Dodge.DEFAULT, 0.25F, 3, OutOfCombat.DEFAULT);
     }
 
     public static final DataDefinitions<Rules> RULES = new DataDefinitions<>("oldstories/combat", Rules.CODEC, "regra de combate");

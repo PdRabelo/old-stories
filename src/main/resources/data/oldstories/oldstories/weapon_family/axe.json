@@ -1,0 +1,78 @@
+{
+  "name": "Machado",
+  "hands": 1,
+  "charge_ticks": 14,
+  "effect": {
+    "type": "bleed",
+    "chance": 35,
+    "percent": 30,
+    "ticks": 80,
+    "max_stacks": 3
+  },
+  "trail": {
+    "fx": "oldstories:melee_trail_axe",
+    "length": 0.9
+  },
+  "hit_fx": "oldstories:melee_hit_axe",
+  "heavy_hit_fx": "oldstories:melee_hit_heavy",
+  "dps_ratio": 1.05,
+  "combo": [
+    {
+      "name": "diagonal",
+      "windup": 5,
+      "active": 3,
+      "recover": 7,
+      "power": 110,
+      "shape": {
+        "type": "arc",
+        "angle": 90,
+        "range": 4.2
+      }
+    },
+    {
+      "name": "diagonal de volta",
+      "windup": 5,
+      "active": 3,
+      "recover": 7,
+      "power": 110,
+      "shape": {
+        "type": "arc",
+        "angle": 90,
+        "range": 4.2
+      }
+    },
+    {
+      "name": "por cima",
+      "windup": 6,
+      "active": 2,
+      "recover": 11,
+      "power": 150,
+      "shape": {
+        "type": "arc",
+        "angle": 45,
+        "range": 4.2
+      },
+      "effect": {
+        "bonus": 10
+      }
+    }
+  ],
+  "heavy": {
+    "name": "golpe que crava",
+    "windup": 4,
+    "active": 2,
+    "recover": 14,
+    "power": 280,
+    "shape": {
+      "type": "arc",
+      "angle": 30,
+      "range": 4.2
+    },
+    "max_targets": 1,
+    "interrupt": true,
+    "effect": {
+      "sure": true,
+      "stacks": 2
+    }
+  }
+}

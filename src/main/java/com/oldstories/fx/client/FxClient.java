@@ -88,6 +88,20 @@ public final class FxClient {
         }
     }
 
+    /**
+     * Toca só neste cliente, preso a um osso de uma entidade (o rastro do golpe do próprio jogador, no tempo da
+     * animação dele). O dono é a entidade (efeito "meu", sem a redução dos efeitos dos outros).
+     */
+    public static void playOnBoneLocal(ResourceLocation id, Entity entity, String bone, Vec3 boneOffset,
+                                       Vec3 forward) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || FxDefinitions.get(id) == null) {
+            return;
+        }
+        add(id, mc.level, entity.position(), forward, mc.level.getRandom().nextLong(), mc.level.getGameTime(), 0F,
+                entity, entity.getId(), List.of(), false, 1F, bone, boneOffset);
+    }
+
     /** Toca só neste cliente (comando de depuração). Devolve false se o efeito não existe. */
     public static boolean playLocal(ResourceLocation id, Vec3 origin, Vec3 forward, float radius, boolean loop,
                                     float slow, long seed) {

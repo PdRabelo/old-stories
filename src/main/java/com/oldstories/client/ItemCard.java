@@ -37,7 +37,7 @@ public final class ItemCard {
             "defense", "resistance", "max_health", "max_mana", "max_stamina", "crit_chance", "crit_bonus", "accuracy",
             "cast_speed");
     /** Números que se leem em %. */
-    private static final Set<String> PERCENT = Set.of("magic_power", "attack_speed", "crit_chance", "crit_bonus",
+    private static final Set<String> PERCENT = Set.of("attack_speed", "crit_chance", "crit_bonus",
             "physical_floor", "cc_reduction", "magic_effect_resistance", "knockback_resistance", "effect_chance",
             "dodge_fatigue_reduction", "dodge_distance");
 

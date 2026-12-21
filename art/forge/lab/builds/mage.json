@@ -1,0 +1,26 @@
+{
+  "_doc": "Build de referência do Mago para a calculadora (docs/CLASSES_MAGO.md 10.1) e, na C6, para o laboratório. Os pontos de skill (3 por nível desde a troca de classe, no nível 5) são gastos nesta ordem; a entrada que não dá (skill em construção, rank máximo, pré-requisito) é pulada e o ponto vai para a próxima. É uma proposta: um Mago que equilibra arcano e elemental, chega ao Tremor no nível 10 e fecha a árvore elemental até o 20. Trocar aqui muda a calculadora.",
+  "classe": "oldstories:mage",
+  "desde": 5,
+  "ordem": [
+    "oldstories:arcane_bolt", "oldstories:stone_lance", "oldstories:arcane_barrier",
+    "oldstories:arcane_bolt", "oldstories:arcane_blast", "oldstories:stone_lance",
+    "oldstories:water_bubble", "oldstories:fireball", "oldstories:stone_lance",
+    "oldstories:mana_flow", "oldstories:arcane_bolt", "oldstories:stone_lance",
+    "oldstories:fireball", "oldstories:water_bubble", "oldstories:stone_lance",
+    "oldstories:tremor", "oldstories:mana_flow", "oldstories:fireball",
+    "oldstories:wind_blade", "oldstories:tremor", "oldstories:arcane_blast",
+    "oldstories:concentration", "oldstories:water_bubble", "oldstories:tremor",
+    "oldstories:fireball", "oldstories:mana_flow", "oldstories:arcane_bolt",
+    "oldstories:tremor", "oldstories:water_bubble", "oldstories:fireball",
+    "oldstories:tremor", "oldstories:mana_flow", "oldstories:wind_blade",
+    "oldstories:arcane_blast", "oldstories:concentration", "oldstories:water_bubble",
+    "oldstories:arcane_bolt", "oldstories:wind_blade", "oldstories:mana_flow",
+    "oldstories:wind_blade", "oldstories:arcane_barrier", "oldstories:concentration",
+    "oldstories:wind_blade", "oldstories:whirlwind", "oldstories:arcane_blast",
+    "oldstories:whirlwind", "oldstories:concentration", "oldstories:arcane_barrier",
+    "oldstories:whirlwind", "oldstories:arcane_blast", "oldstories:concentration",
+    "oldstories:arcane_barrier", "oldstories:arcane_barrier", "oldstories:whirlwind",
+    "oldstories:whirlwind", "oldstories:arcane_blink"
+  ]
+}

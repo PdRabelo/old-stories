@@ -1,16 +1,18 @@
 {
   "name": "Explosão Arcana",
+  "description": "Um selo rúnico aos pés que estoura em dois tempos: empurra quem encostou e o eco puxa de volta.",
   "icon": "oldstories:skill_arcane_blast",
   "cost": {"mana": 14},
   "cooldown_ticks": 140,
   "target": {"type": "self", "radius": 4.0, "height": 3.0},
-  "phases": {"cast": {"ticks": 10, "interruptible": true, "fx": "oldstories:arcane_blast_cast", "on": "caster"}, "active": {"ticks": 16}, "recover": {"ticks": 8}},
+  "phases": {"cast": {"ticks": 10, "interruptible": true, "fx": "oldstories:arcane_blast_cast", "on": "caster", "radius": 4.0}, "active": {"ticks": 16}, "recover": {"ticks": 8}},
+  "ranks": {"max": 5, "values": {"events.pulse_hit.amount.power": [35, 38, 41, 42, 44], "events.echo_hit.amount.power": [35, 38, 41, 42, 44], "cost.mana": [14, 14, 15, 15, 16], "cooldown_ticks": [140, 130, 120, 120, 120], "target.radius": [4.0, 4.0, 4.0, 4.5, 5.0], "phases.cast.radius": [4.0, 4.0, 4.0, 4.5, 5.0], "events.pulse_fx.radius": [4.0, 4.0, 4.0, 4.5, 5.0], "events.echo_fx.radius": [4.0, 4.0, 4.0, 4.5, 5.0]}, "milestones": {"3": {"events.pulse_push.strength": [[0, 0.75], [1, 0.35]], "events.pulse_push.lift": [[0, 0.15], [1, 0.08]], "events.pulse_push.max_speed": 0.8, "events.echo_pull.strength": [[0, 0.0], [0.4, 0.04], [1, 0.08]]}, "5": {"events.pulse_hit.status": {"id": "minecraft:slowness", "ticks": 30, "amplifier": 1}}}, "notes": {"3": "O pulso empurra mais longe e o eco quase não puxa de volta: afasta de verdade.", "5": "Quem o pulso empurra fica com Lento II por 1,5 s."}},
   "events": [
-    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:arcane_blast_pulse", "at": "caster"},
-    {"phase": "active", "tick": 0, "type": "damage", "shape": "area", "height": 3.0, "amount": {"base": 3, "per": {"int": 0.6}}, "element": "arcane", "damage_type": "oldstories:spell", "hit_interval": 200},
-    {"phase": "active", "tick": 0, "type": "push", "shape": "area", "height": 3.0, "strength": [[0, 0.5], [1, 0.2]], "lift": [[0, 0.12], [1, 0.05]], "max_speed": 0.55, "hit_interval": 200},
-    {"phase": "active", "tick": 12, "type": "fx", "fx": "oldstories:arcane_blast_echo", "at": "caster"},
-    {"phase": "active", "tick": 12, "type": "damage", "shape": "area", "height": 3.0, "amount": {"base": 3, "per": {"int": 0.6}}, "element": "arcane", "damage_type": "oldstories:spell", "hit_interval": 200},
-    {"phase": "active", "tick": 12, "type": "pull", "shape": "area", "height": 3.0, "strength": [[0, 0.0], [0.4, 0.1], [1, 0.2]], "max_speed": 0.35, "hit_interval": 200}
+    {"id": "pulse_fx", "phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:arcane_blast_pulse", "at": "caster", "radius": 4.0},
+    {"id": "pulse_hit", "phase": "active", "tick": 0, "type": "damage", "shape": "area", "height": 3.0, "amount": {"power": 35}, "element": "arcane", "damage_type": "oldstories:spell", "hit_interval": 200},
+    {"id": "pulse_push", "phase": "active", "tick": 0, "type": "push", "shape": "area", "height": 3.0, "strength": [[0, 0.5], [1, 0.2]], "lift": [[0, 0.12], [1, 0.05]], "max_speed": 0.55, "hit_interval": 200},
+    {"id": "echo_fx", "phase": "active", "tick": 12, "type": "fx", "fx": "oldstories:arcane_blast_echo", "at": "caster", "radius": 4.0},
+    {"id": "echo_hit", "phase": "active", "tick": 12, "type": "damage", "shape": "area", "height": 3.0, "amount": {"power": 35}, "element": "arcane", "damage_type": "oldstories:spell", "hit_interval": 200},
+    {"id": "echo_pull", "phase": "active", "tick": 12, "type": "pull", "shape": "area", "height": 3.0, "strength": [[0, 0.0], [0.4, 0.1], [1, 0.2]], "max_speed": 0.35, "hit_interval": 200}
   ]
 }

@@ -1024,7 +1024,7 @@ def mob_json(ident, name):
     return {
         "name": name, "level": 2, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 60, "damage": 7, "defense": 2, "speed": 0.27, "follow_range": 10, "xp": 24,
+        "size": "medium", "health": 60, "damage": 7, "defense": 2, "speed": 0.27, "follow_range": 10, "xp": 24,
         "drops": [{"item": "minecraft:porkchop", "chance": 0.8, "min": 1, "max": 2},
                   {"item": "minecraft:leather", "chance": 0.4, "min": 1, "max": 1}],
         # sons próprios (bloco "sounds", ver mob/MobSounds.java): porco em tom grave no parado, hoglin na dor e na morte

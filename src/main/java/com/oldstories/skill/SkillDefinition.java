@@ -1,33 +1,62 @@
 package com.oldstories.skill;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.oldstories.spell.SkillCost;
 import com.oldstories.spell.SkillTimeline;
 import com.oldstories.spell.TimelineEvent;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 /**
  * Uma skill, lida de data/&lt;namespace&gt;/oldstories/skill/&lt;id&gt;.json, no formato de linha do tempo (escrito pela
  * forja, art/forge/fx/skills/&lt;id&gt;.py):
  *   {
- *     "name": "Ira de Thor", "icon": "...", "cost": { "mana": 90 }, "cooldown_ticks": 200,
- *     "target": {...}, "telegraph": {...}, "phases": {...}, "events": [...]     (ver spell.SkillTimeline)
+ *     "name": "Ira de Thor", "description": "...", "icon": "...", "cost": { "mana": 90 }, "cooldown_ticks": 200,
+ *     "target": {...}, "telegraph": {...}, "phases": {...}, "events": [...],     (ver spell.SkillTimeline)
+ *     "ranks": {...}                                                               (opcional, ver SkillRanks)
  *   }
  * O tempo de conjuração é o "phases.cast.ticks" (AGI encurta). O formato antigo de um efeito só ("effect") foi
  * apagado depois que a última skill migrou para a V2.
+ *
+ * <p>Skill passiva (docs/CLASSES_MAGO.md 6.1: Fluxo de Mana, Concentração): sem "phases", com
+ * {@code "passive": { "stats": { "mana_regen": 1.5 } }}. Os números somam nos do personagem enquanto a skill estiver
+ * aprendida; não vai para a barra.
+ *
+ * <p>Com "ranks", cada rank é uma definição completa ({@link #atRank}); a definição guardada é a do rank 1.
+ *
+ * <p>Cargas (docs/CLASSES_MAGO.md 6.1: Projétil rank 3, Piscar rank 5): {@code "charges": 2} guarda até 2 usos; a
+ * recarga ({@code cooldown_ticks}) enche uma carga por vez. {@code "charge_fx"}: efeito preso ao conjurador enquanto
+ * as cargas estão cheias, no modo de combate (a runa do Projétil); solto quando uma é gasta.
  */
-public record SkillDefinition(String name, Item icon, SkillCost cost, int cooldownTicks, int castTicks,
-                              Optional<SkillTimeline.Spec> timeline) {
+public record SkillDefinition(String name, String description, Item icon, SkillCost cost, int cooldownTicks,
+                              int castTicks, int charges, Optional<ResourceLocation> chargeFx,
+                              Optional<SkillTimeline.Spec> timeline, Optional<Passive> passive,
+                              Optional<SkillRanks> ranks, List<SkillDefinition> ranked) {
+
+    /** O que uma passiva soma nos números do personagem (as chaves de {@code CharacterStats}). */
+    public record Passive(Map<String, Float> stats) {
+        public static final Codec<Passive> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("stats", Map.of()).forGetter(Passive::stats)
+        ).apply(instance, Passive::new));
+    }
 
     private static final Codec<SkillDefinition> RAW = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(SkillDefinition::name),
+            Codec.STRING.optionalFieldOf("description", "").forGetter(SkillDefinition::description),
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("icon").forGetter(SkillDefinition::icon),
             Codec.floatRange(0, 100_000).optionalFieldOf("mana", 0F).forGetter(d -> d.cost.mana()),
             SkillCost.CODEC.optionalFieldOf("cost").forGetter(d -> Optional.of(d.cost)),
@@ -38,23 +67,96 @@ public record SkillDefinition(String name, Item icon, SkillCost cost, int cooldo
                     .forGetter(d -> d.timeline.flatMap(SkillTimeline.Spec::telegraph)),
             SkillTimeline.Phases.CODEC.optionalFieldOf("phases").forGetter(d -> d.timeline.map(SkillTimeline.Spec::phases)),
             TimelineEvent.CODEC.listOf().optionalFieldOf("events", List.of())
-                    .forGetter(d -> d.timeline.map(SkillTimeline.Spec::events).orElse(List.of()))
+                    .forGetter(d -> d.timeline.map(SkillTimeline.Spec::events).orElse(List.of())),
+            Passive.CODEC.optionalFieldOf("passive").forGetter(SkillDefinition::passive),
+            Codec.intRange(1, 9).optionalFieldOf("charges", 1).forGetter(SkillDefinition::charges),
+            ResourceLocation.CODEC.optionalFieldOf("charge_fx").forGetter(SkillDefinition::chargeFx)
     ).apply(instance, SkillDefinition::create));
 
-    public static final Codec<SkillDefinition> CODEC = RAW.validate(def -> def.timeline.isEmpty()
-            ? DataResult.error(() -> "skill precisa de \"phases\" (linha do tempo V2)")
-            : DataResult.success(def));
+    private static final Codec<SkillDefinition> VALIDATED = RAW.validate(def -> {
+        if (def.timeline.isEmpty() && def.passive.isEmpty()) {
+            return DataResult.error(() -> "skill precisa de \"phases\" (linha do tempo V2) ou de \"passive\"");
+        }
+        if (def.timeline.isPresent() && def.passive.isPresent()) {
+            return DataResult.error(() -> "skill não pode ter \"phases\" e \"passive\" ao mesmo tempo");
+        }
+        return DataResult.success(def);
+    });
 
-    private static SkillDefinition create(String name, Item icon, float mana, Optional<SkillCost> cost, int cooldown,
-                                          int castTicks,
+    /** Lê o JSON inteiro: sem "ranks", como sempre; com "ranks", uma definição por rank (ver {@link SkillRanks}). */
+    public static final Codec<SkillDefinition> CODEC = Codec.PASSTHROUGH.comapFlatMap(SkillDefinition::decode,
+            def -> new Dynamic<>(JsonOps.INSTANCE, JsonNull.INSTANCE));
+
+    private static SkillDefinition create(String name, String description, Item icon, float mana,
+                                          Optional<SkillCost> cost, int cooldown, int castTicks,
                                           Optional<SkillTimeline.Target> target,
                                           Optional<SkillTimeline.Telegraph> telegraph,
-                                          Optional<SkillTimeline.Phases> phases, List<TimelineEvent> events) {
+                                          Optional<SkillTimeline.Phases> phases, List<TimelineEvent> events,
+                                          Optional<Passive> passive, int charges,
+                                          Optional<ResourceLocation> chargeFx) {
         SkillCost finalCost = cost.orElse(new SkillCost(mana, 0F));
         Optional<SkillTimeline.Spec> spec = phases.map(p -> new SkillTimeline.Spec(
                 target.orElse(SkillTimeline.Target.SELF), telegraph, p, List.copyOf(events)));
         int cast = spec.map(s -> s.phases().cast().ticks()).orElse(castTicks);
-        return new SkillDefinition(name, icon, finalCost, cooldown, cast, spec);
+        return new SkillDefinition(name, description, icon, finalCost, cooldown, cast, charges, chargeFx, spec,
+                passive, Optional.empty(), List.of());
+    }
+
+    private static DataResult<SkillDefinition> decode(Dynamic<?> input) {
+        JsonElement json = input.convert(JsonOps.INSTANCE).getValue();
+        if (!(json instanceof JsonObject object)) {
+            return DataResult.error(() -> "skill tem de ser um objeto JSON");
+        }
+        JsonObject base = object.deepCopy();
+        JsonElement ranksJson = base.remove("ranks");
+        if (ranksJson == null) {
+            return VALIDATED.parse(JsonOps.INSTANCE, base);
+        }
+        DataResult<SkillRanks> parsedRanks = SkillRanks.CODEC.parse(JsonOps.INSTANCE, ranksJson);
+        if (parsedRanks.error().isPresent() || parsedRanks.result().isEmpty()) {
+            String message = parsedRanks.error().map(e -> e.message()).orElse("?");
+            return DataResult.error(() -> "ranks: " + message);
+        }
+        SkillRanks ranks = parsedRanks.result().get();
+        List<SkillDefinition> byRank = new ArrayList<>(ranks.max());
+        for (int r = 1; r <= ranks.max(); r++) {
+            final int rank = r;
+            JsonObject variant;
+            try {
+                variant = ranks.apply(base, rank);
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                return DataResult.error(() -> "rank " + rank + ": " + e.getMessage());
+            }
+            DataResult<SkillDefinition> parsed = VALIDATED.parse(JsonOps.INSTANCE, variant);
+            if (parsed.error().isPresent() || parsed.result().isEmpty()) {
+                String message = parsed.error().map(e -> e.message()).orElse("?");
+                return DataResult.error(() -> "rank " + rank + ": " + message);
+            }
+            byRank.add(parsed.result().get().withRanks(Optional.of(ranks), List.of()));
+        }
+        return DataResult.success(byRank.get(0).withRanks(Optional.of(ranks), List.copyOf(byRank)));
+    }
+
+    private SkillDefinition withRanks(Optional<SkillRanks> ranks, List<SkillDefinition> ranked) {
+        return new SkillDefinition(name, description, icon, cost, cooldownTicks, castTicks, charges, chargeFx, timeline,
+                passive, ranks, ranked);
+    }
+
+    /** Rank máximo (1 se a skill não tem "ranks"). */
+    public int maxRank() {
+        return ranks.map(SkillRanks::max).orElse(1);
+    }
+
+    /** A definição naquele rank (o rank fica entre 1 e o máximo). Skill sem "ranks" é igual em todo rank. */
+    public SkillDefinition atRank(int rank) {
+        if (ranked.isEmpty()) {
+            return this;
+        }
+        return ranked.get(Math.max(1, Math.min(rank, ranked.size())) - 1);
+    }
+
+    public boolean isPassive() {
+        return passive.isPresent();
     }
 
     /** Mana do custo (a barra de skills mostra só isto). */

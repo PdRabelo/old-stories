@@ -77,10 +77,30 @@ public final class CerebroBot implements Cerebros.Cerebro {
     private int teclaF;
     private int teclaE;
     private int teclaDesde = -100;
+    private final List<Vec3> rota = new ArrayList<>();
+    @Nullable private Vec3 rotaPara;
+    private int replanejar;
+    private int presoAte = -1;
+    @Nullable private Vec3 presoDe;
+    private int querAndarTicks;
+    private int usouCaminho;
+    @Nullable private Vec3 vistaPara;
+    private int vistaAte;
+    @Nullable private LivingEntity vistaDe;
     private int skillDesde;
     private int estatisticaReacoes;
     private final List<JsonObject> eventos = new ArrayList<>();
     private int tickAtual;
+
+    // O corpo a corpo (docs/COMBATE_CORPO_A_CORPO.md 11): o golpe básico da arma, se o personagem leva uma
+    /** Cadência dos cliques: apertado 2 ticks, solto 2 (5 cliques por segundo, mão de gente). */
+    private static final int CADENCIA = 4;
+    @Nullable private final Kit golpe;
+    private int atacarAte = -1;
+    private int cliqueBase;
+    private int pesadoAte = -1;
+    private int bloquearDe = -1;
+    private int bloquearAte = -1;
 
     /** Um golpe percebido que pode virar ameaça. */
     private static final class Ameaca {
@@ -110,6 +130,11 @@ public final class CerebroBot implements Cerebros.Cerebro {
             sabe.carregar(cerebro.getAsJsonObject("previo"), false);
         }
         this.vista = new Percepcao(p, rnd);
+        Kit g = null;
+        for (Kit s : kit) {
+            if ("golpe".equals(s.tipo())) g = s;
+        }
+        this.golpe = g;
     }
 
     public Params params() {
@@ -150,6 +175,7 @@ public final class CerebroBot implements Cerebros.Cerebro {
     public void fim(JsonObject out) {
         out.add("aprendido", sabe.json());
         out.addProperty("maior_giro_gps", Math.round(motor == null ? 0 : motor.maiorGiro * 20.0));
+        out.addProperty("ticks_no_caminho", usouCaminho);
     }
 
     // --- o tick ---------------------------------------------------------------------------------------------------
@@ -204,8 +230,9 @@ public final class CerebroBot implements Cerebros.Cerebro {
         // a câmera: no alvo (com antecipação, se um projétil vai sair)
         if (alvo != null && alvoPos != null) {
             Vec3 mira = alvoPos.add(0, alvo.getBbHeight() * 0.5, 0);
-            Kit proj = kitDo("projetil");
-            if (proj != null && proj.velocidade() > 0 && (skillTentando == proj.slot() || motor.temSkillAgendada())) {
+            Kit proj = skillTentando >= 0 && kitSlot(skillTentando) != null ? kitSlot(skillTentando) : enchimento();
+            if (proj != null && "projetil".equals(proj.tipo()) && proj.velocidade() > 0
+                    && (skillTentando == proj.slot() || motor.temSkillAgendada())) {
                 double voo = Math.min(10.0, dist / proj.velocidade());
                 Vec3 v = vista.velocidade(alvo, k);
                 mira = mira.add(v.x * voo, 0, v.z * voo);
@@ -255,8 +282,9 @@ public final class CerebroBot implements Cerebros.Cerebro {
         }
         // a skill sai com a mira do tick anterior: só aperta com a câmera assentada (ou desiste depois de 8 ticks)
         if (skillTentando >= 0) {
-            if (motor.foraDoAlvo() <= 4F || p.perfeito() || kitSlot(skillTentando) != null
-                    && !"projetil".equals(kitSlot(skillTentando).tipo())) {
+            Kit tentando = kitSlot(skillTentando);
+            boolean mirada = tentando != null && ("projetil".equals(tentando.tipo()) || "onda".equals(tentando.tipo()));
+            if (motor.foraDoAlvo() <= 4F || p.perfeito() || !mirada) {
                 skill = skillTentando;
                 skillTentando = -1;
                 int s = skill;
@@ -265,9 +293,30 @@ public final class CerebroBot implements Cerebros.Cerebro {
                 skillTentando = -1;
             }
         }
-        pular = Cerebros.wantsJump(bot);
+        pular = Cerebros.wantsJump(bot) || teclas[3] == 1;
+        boolean[] botoes = botoesCorpoACorpo(k, esquiva);
         return new InputFrame(k, teclas[0] > 0, teclas[0] < 0, teclas[1] > 0, teclas[1] < 0, pular, false,
-                correr, motor.yaw, motor.pitch, skill, esquiva, 1);
+                correr, motor.yaw, motor.pitch, skill, esquiva, 1).withMelee(botoes[0], botoes[1]);
+    }
+
+    /**
+     * Os botões do corpo a corpo neste tick: {ataque, escudo}. O pesado segura o ataque até a carga encher; a
+     * sequência clica na {@link #CADENCIA} (a fila da máquina emenda os golpes). A esquiva e o escudo soltam o ataque.
+     */
+    private boolean[] botoesCorpoACorpo(int k, boolean esquiva) {
+        if (golpe == null) {
+            return new boolean[] {false, false};
+        }
+        boolean escudo = golpe.escudo() && k >= bloquearDe && k <= bloquearAte && !esquiva;
+        boolean ataque = false;
+        if (!escudo && !esquiva && !motor.temEsquivaAgendada()) {
+            if (k < pesadoAte) {
+                ataque = true;
+            } else if (k <= atacarAte) {
+                ataque = Math.floorMod(k - cliqueBase, CADENCIA) < 2;
+            }
+        }
+        return new boolean[] {ataque, escudo};
     }
 
     private int ativas(int k) {
@@ -310,7 +359,20 @@ public final class CerebroBot implements Cerebros.Cerebro {
             ladoAte = k + 60 + rnd.nextInt(80);
         }
 
+        // 2b) corpo a corpo: a distância é a do alcance da arma (da borda do mob), com a folga do estilo
+        if (golpe != null && alvo != null) {
+            double folga = switch (p.estilo()) {
+                case "kiter", "punidor", "esquivador" -> 0.4;
+                case "caotico" -> 0.2 + rnd.nextDouble() * 0.8;
+                default -> 0.9;
+            };
+            preferida = golpe.alcance() + alvo.getBbWidth() * 0.5 - folga;
+        }
+
         // 3) atacar
+        if (golpe != null && alvo != null && !motor.temEsquivaAgendada() && k > bloquearAte) {
+            golpear(bot, k, alvo, dist, olho, stats);
+        }
         if (alvo == null || motor.temEsquivaAgendada() || motor.temSkillAgendada() || skillTentando >= 0) {
             intent = respondeu ? intent : (alvo == null ? "procura" : intent);
             return;
@@ -325,10 +387,12 @@ public final class CerebroBot implements Cerebros.Cerebro {
         boolean visivel = vista.visivel(alvo, k);
         double gap = dist - alvo.getBbWidth() * 0.5 - 0.3;
         int inteligencia = stats.getAttribute(RpgAttribute.INTELLIGENCE);
+        double poder = stats.stats().get("magic_power");
         Kit escolhido = null;
         double melhor = 0;
         int perigoEm = proximoImpacto(k, bot, olho);     // ticks até o próximo impacto conhecido que pega o bot
         for (Kit s : kit) {
+            if ("golpe".equals(s.tipo())) continue;            // o golpe básico é do golpear()
             Skill skill = skill(bot, s.slot());
             if (skill == null || agora < st.cooldownUntil(skill) || stats.getMana() < s.mana()) continue;
             double valor;
@@ -341,13 +405,21 @@ public final class CerebroBot implements Cerebros.Cerebro {
                 case "area_propria" -> {
                     boolean perto = gap <= s.alcance() - 0.6;
                     boolean seguro = perigoEm < 0 || perigoEm > s.conjuracao() + 2 || "trocador".equals(p.estilo());
-                    valor = perto && seguro ? s.danoCom(inteligencia) * pesoArea() : 0;
+                    // quem encostou: a área (que empurra) vira a ferramenta de afastar, para todo estilo
+                    double peso = gap < 2.0 ? Math.max(1.5, pesoArea()) : pesoArea();
+                    valor = perto && seguro ? s.danoCom(inteligencia, poder) * peso : 0;
+                }
+                case "onda" -> {
+                    // a onda no chão anda reto para a frente: precisa de linha de visão e de tempo para conjurar
+                    boolean noAlcance = gap <= s.alcance() - 1.0 && visivel;
+                    boolean seguro = perigoEm < 0 || perigoEm > s.conjuracao() + 2 || "trocador".equals(p.estilo());
+                    valor = noAlcance && seguro ? s.danoCom(inteligencia, poder) : 0;
                 }
                 case "projetil" -> {
                     boolean noAlcance = gap <= s.alcance() - 0.3 && visivel;
-                    valor = noAlcance ? s.danoCom(inteligencia) : 0;
+                    valor = noAlcance ? s.danoCom(inteligencia, poder) : 0;
                 }
-                default -> valor = gap <= s.alcance() && visivel ? s.danoCom(inteligencia) * 0.5 : 0;
+                default -> valor = gap <= s.alcance() && visivel ? s.danoCom(inteligencia, poder) * 0.5 : 0;
             }
             if ("punidor".equals(p.estilo()) && !"defesa".equals(s.tipo()) && perigoEm >= 0 && perigoEm < 14) {
                 valor = 0;   // o punidor espera a janela
@@ -375,8 +447,18 @@ public final class CerebroBot implements Cerebros.Cerebro {
         };
     }
 
+    /** O projétil de encher (o de menor recarga): é por ele que o bot mede a distância e mira por padrão. */
+    @Nullable
+    private Kit enchimento() {
+        Kit melhor = null;
+        for (Kit s : kit) {
+            if ("projetil".equals(s.tipo()) && (melhor == null || s.recarga() < melhor.recarga())) melhor = s;
+        }
+        return melhor;
+    }
+
     private double distanciaPreferida() {
-        Kit proj = kitDo("projetil");
+        Kit proj = enchimento();
         Kit area = kitDo("area_propria");
         double longe = proj == null ? 5.0 : proj.alcance() * 0.85;
         double perto = area == null ? 2.2 : Math.max(1.6, area.alcance() - 1.6);
@@ -442,7 +524,14 @@ public final class CerebroBot implements Cerebros.Cerebro {
                 return false;
             }
             String acao;
-            if ("trocador".equals(estilo) && vidaFrac > 0.5F) {
+            if (golpe != null && golpe.escudo() && stats.getStamina() >= 20F && !"esquivador".equals(estilo)) {
+                // não sabe quando o impacto vem: levanta o escudo já e segura um tempo
+                acao = "bloqueio";
+                bloquearDe = k > bloquearAte ? Math.max(k, a.efetivo) : bloquearDe;
+                bloquearAte = Math.max(bloquearAte, a.efetivo + 20);
+                atacarAte = -1;
+                pesadoAte = -1;
+            } else if ("trocador".equals(estilo) && vidaFrac > 0.5F) {
                 acao = "troca";
             } else if (("kiter".equals(estilo) || "punidor".equals(estilo) || "terreno".equals(estilo))
                     || !podeEsquivar(k, stats)) {
@@ -480,6 +569,9 @@ public final class CerebroBot implements Cerebros.Cerebro {
             } else if (("kiter".equals(estilo) || "punidor".equals(estilo) || "terreno".equals(estilo))
                     && daParaSair) {
                 acao = "sair";
+            } else if (podeBloquear(stats, estilo, a.g.mob.getAttributeValue(
+                    net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE), daParaEsquivar)) {
+                acao = "bloqueio";
             } else if (daParaEsquivar) {
                 acao = "esquiva";
             } else if (daParaSair) {
@@ -492,7 +584,17 @@ public final class CerebroBot implements Cerebros.Cerebro {
                     sairDe = a.g.mob;
                     sairAte = Math.max(sairAte, T + 1);
                 }
+                case "bloqueio" -> {
+                    // o escudo sobe um pouco antes do impacto (a rede e a mão) e desce logo depois
+                    int sobe = Math.max(k, T - rede - 4);
+                    bloquearDe = k > bloquearAte ? sobe : Math.min(bloquearDe, sobe);
+                    bloquearAte = Math.max(bloquearAte, T + 2);
+                    atacarAte = -1;
+                    pesadoAte = -1;
+                }
                 case "esquiva" -> {
+                    atacarAte = -1;
+                    pesadoAte = -1;
                     // para trás, ou para o lado se o golpe vem de frente com alcance grande (sair de lado é mais curto)
                     int esquerda = alcance > 4.0 && rnd.nextBoolean() ? lado : 0;
                     int frente = esquerda == 0 ? -1 : 0;
@@ -505,6 +607,61 @@ public final class CerebroBot implements Cerebros.Cerebro {
             fez = true;
         }
         return fez;
+    }
+
+    /**
+     * O escudo responde a este impacto? Só com escudo e stamina para pagar o bloqueio (5 + metade do dano, com folga);
+     * quem gosta de ficar colado (colado, trocador, punidor) prefere bloquear e seguir no alcance; os outros só quando
+     * a esquiva não dá.
+     */
+    private boolean podeBloquear(PlayerStats stats, String estilo, double dano, boolean daParaEsquivar) {
+        if (golpe == null || !golpe.escudo()) {
+            return false;
+        }
+        double custo = 5.0 + 0.5 * dano;
+        if (stats.getStamina() < custo + 5.0) {
+            return false;
+        }
+        boolean prefere = "colado".equals(estilo) || "trocador".equals(estilo) || "punidor".equals(estilo);
+        return prefere || !daParaEsquivar;
+    }
+
+    /**
+     * O golpe básico: no alcance da arma e à vista, clica a sequência (ou segura o pesado) se dá tempo antes do próximo
+     * impacto conhecido: o compromisso do golpe ({@code conjuracao} do kit: preparo + ativo + cancel_at) mais a folga
+     * da rede tem de caber. O trocador bate mesmo assim; o punidor só bate sem ameaça à vista (a janela). O pesado sai
+     * quando não há ameaça e o mob está parado (atordoado ou longe de golpear).
+     */
+    private void golpear(BotPlayer bot, int k, LivingEntity alvo, double dist, Vec3 olho, PlayerStats stats) {
+        double gap = dist - alvo.getBbWidth() * 0.5;
+        if (gap > golpe.alcance() - 0.2 || !vista.visivel(alvo, k)) {
+            return;
+        }
+        int perigoEm = proximoImpacto(k, bot, olho);
+        int compromisso = golpe.conjuracao() + p.meiaRede() * 2 + 2;
+        boolean seguro = perigoEm < 0 || perigoEm > compromisso;
+        String estilo = p.estilo();
+        if ("punidor".equals(estilo) && perigoEm >= 0) {
+            return;
+        }
+        if (!seguro && !"trocador".equals(estilo) && !"colado".equals(estilo)) {
+            return;
+        }
+        if (k < pesadoAte || k <= atacarAte) {
+            return;                                    // já está batendo
+        }
+        boolean parado = alvo.hasEffect(com.oldstories.registry.ModEffects.STUNNED);
+        double chancePesado = "punidor".equals(estilo) ? 0.5 : "caotico".equals(estilo) ? 0.35 : 0.2;
+        if (perigoEm < 0 && (parado || rnd.nextDouble() < chancePesado)) {
+            pesadoAte = k + golpe.recarga() + 2;
+            intent = "pesado";
+            evento("golpe", o -> o.addProperty("tipo", "pesado"));
+        } else {
+            atacarAte = k + 2 * CADENCIA + rnd.nextInt(CADENCIA * 2);
+            cliqueBase = k;
+            intent = "golpe";
+            evento("golpe", o -> o.addProperty("tipo", "sequencia"));
+        }
     }
 
     private void registrar(Ameaca a, int k, String acao, int previsto, int tickAcao, double d) {
@@ -579,6 +736,70 @@ public final class CerebroBot implements Cerebros.Cerebro {
             wx += cx / dc * peso;
             wz += cz / dc * peso;
         }
+        // o caminho: atrás de uma quina, ou com o reto bloqueado (parede, degrau de 2, buraco), vai pelo A*
+        boolean pular = false;
+        boolean semVer = alvo != null && alvoPos != null && k > sairAte
+                && !Percepcao.semBloco(bot, pos.add(0, bot.getEyeHeight(), 0), alvo);
+        Vec3 destino = null;
+        if (semVer) {
+            // procura o ponto mais perto de onde dá para ver o mob (não o mob: ele pode estar no ar, além da parede)
+            if (vistaPara == null || k >= vistaAte || vistaDe != alvo) {
+                vistaPara = pontoComVisao(bot, pos, alvo, centro, raio);
+                vistaAte = k + 20;
+                vistaDe = alvo;
+            }
+            destino = vistaPara;
+            intent = "contorna";
+        } else if (Math.hypot(wx, wz) >= 1.0E-3) {
+            double l = Math.hypot(wx, wz);
+            destino = new Vec3(pos.x + wx / l * 3.0, pos.y, pos.z + wz / l * 3.0);
+        }
+        if (k < presoAte && alvoPos != null && !semVer) {
+            destino = alvoPos;                 // preso: vai até o mob pelo caminho por um tempo
+        }
+        if (destino != null && (semVer || k < presoAte || !Caminho.reto(bot.serverLevel(), pos, destino))) {
+            if (rota.isEmpty() || k >= replanejar || rotaPara == null || rotaPara.distanceTo(destino) > 2.0) {
+                rota.clear();
+                rota.addAll(Caminho.achar(bot.serverLevel(), pos, destino, centro, raio, 3000));
+                rotaPara = destino;
+                replanejar = k + 10;
+            }
+            while (!rota.isEmpty() && Math.hypot(rota.get(0).x - pos.x, rota.get(0).z - pos.z) < 0.6) {
+                rota.remove(0);
+            }
+            if (!rota.isEmpty()) {
+                Vec3 w = rota.get(0);
+                double ax = w.x - pos.x;
+                double az = w.z - pos.z;
+                double al = Math.max(1.0E-6, Math.hypot(ax, az));
+                wx = ax / al;
+                wz = az / al;
+                pular = w.y > pos.y + 0.5 && al < 1.6;
+                usouCaminho++;
+            }
+        } else {
+            rota.clear();
+        }
+        if (semVer && destino == null) {
+            wx = 0;                            // não há de onde ver: fica (não é estar preso)
+            wz = 0;
+        } else if (semVer && Math.hypot(destino.x - pos.x, destino.z - pos.z) < 0.7) {
+            wx = 0;                            // chegou ao ponto de onde a visão deveria abrir: espera
+            wz = 0;
+        }
+        // preso: querendo andar e quase parado por 30 ticks (a luta registra; o cérebro tenta o caminho até o mob)
+        boolean querAndar = Math.hypot(wx, wz) >= 1.0E-3;
+        if (k % 30 == 0) {
+            if (presoDe != null && querAndarTicks >= 24 && Math.hypot(pos.x - presoDe.x, pos.z - presoDe.z) < 0.5
+                    && k >= presoAte) {
+                presoAte = k + 40;
+                rota.clear();
+                evento("bot_preso", o -> o.addProperty("onde", Math.round(pos.x) + "," + Math.round(pos.z)));
+            }
+            presoDe = pos;
+            querAndarTicks = 0;
+        }
+        if (querAndar) querAndarTicks++;
         double wl = Math.hypot(wx, wz);
         double frente = 0;
         double esquerda = 0;
@@ -591,7 +812,7 @@ public final class CerebroBot implements Cerebros.Cerebro {
         }
         int[] t = teclas(k, frente, esquerda);
         boolean correr = aproximando && t[0] == 1 && t[1] == 0 && dist > preferida + 3.0;
-        return new int[]{t[0], t[1], correr ? 1 : 0};
+        return new int[]{t[0], t[1], correr ? 1 : 0, pular ? 1 : 0};
     }
 
     /**
@@ -633,6 +854,42 @@ public final class CerebroBot implements Cerebros.Cerebro {
         return (f * frente + e * esquerda) / (Math.hypot(f, e) * l);
     }
 
+    /**
+     * O ponto mais perto do bot (anéis de 1 a 14 blocos) em que dá para ficar de pé e de onde os olhos veem o centro
+     * do mob, sem sair da arena. Nulo se não há.
+     */
+    @Nullable
+    private static Vec3 pontoComVisao(BotPlayer bot, Vec3 pos, LivingEntity mob, Vec3 centro, double raio) {
+        net.minecraft.server.level.ServerLevel level = bot.serverLevel();
+        int y0 = (int) Math.floor(pos.y + 0.01);
+        double olhos = bot.getEyeHeight();
+        for (int r = 1; r <= 14; r++) {
+            int passos = Math.max(8, r * 6);
+            Vec3 melhor = null;
+            double melhorD = Double.MAX_VALUE;
+            for (int i = 0; i < passos; i++) {
+                double a = i * Math.PI * 2 / passos;
+                int x = (int) Math.floor(pos.x + r * Math.cos(a));
+                int z = (int) Math.floor(pos.z + r * Math.sin(a));
+                if (Math.abs(x + 0.5 - centro.x) > raio - 1 || Math.abs(z + 0.5 - centro.z) > raio - 1) continue;
+                Integer y = null;
+                for (int dy = 3; dy >= -4 && y == null; dy--) {
+                    if (Caminho.dePe(level, x, y0 + dy, z)) y = y0 + dy;
+                }
+                if (y == null) continue;
+                Vec3 p = new Vec3(x + 0.5, y, z + 0.5);
+                if (!Percepcao.semBloco(bot, p.add(0, olhos, 0), mob)) continue;
+                double d = p.distanceTo(mob.position());
+                if (d < melhorD) {
+                    melhorD = d;
+                    melhor = p;
+                }
+            }
+            if (melhor != null) return melhor;
+        }
+        return null;
+    }
+
     @Nullable
     private Vec3 pontoAlto(FightRun f, Vec3 mob) {
         Vec3 melhor = null;
@@ -660,8 +917,7 @@ public final class CerebroBot implements Cerebros.Cerebro {
 
     @Nullable
     public static Skill skill(BotPlayer bot, int slot) {
-        ClassDefinition c = PlayerStatsManager.get(bot).getClassDefinition();
-        return c == null ? null : Skills.get(c.skillInSlot(slot));
+        return com.oldstories.skill.SkillTrees.skillInSlot(PlayerStatsManager.get(bot), slot);
     }
 
     private void evento(String tipo, java.util.function.Consumer<JsonObject> f) {

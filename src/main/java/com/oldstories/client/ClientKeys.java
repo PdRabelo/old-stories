@@ -1,7 +1,7 @@
 package com.oldstories.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.oldstories.client.screen.CharacterScreen;
+import com.oldstories.client.screen.CharacterTabs;
 import com.oldstories.client.screen.QuestJournalScreen;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.DodgeImpulse;
@@ -28,6 +28,9 @@ public final class ClientKeys {
 
     public static final KeyMapping CHARACTER_SCREEN =
             new KeyMapping("key.oldstories.character", InputConstants.KEY_K, CATEGORY);
+    /** A aba de skills direto (sem tecla de fábrica: o K abre a janela na última aba usada). */
+    public static final KeyMapping SKILL_TREE =
+            new KeyMapping("key.oldstories.skill_tree", InputConstants.UNKNOWN.getValue(), CATEGORY);
     public static final KeyMapping TOGGLE_COMBAT =
             new KeyMapping("key.oldstories.combat_mode", InputConstants.KEY_R, CATEGORY);
     public static final KeyMapping DODGE =
@@ -48,6 +51,7 @@ public final class ClientKeys {
 
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(CHARACTER_SCREEN);
+        event.register(SKILL_TREE);
         event.register(TOGGLE_COMBAT);
         event.register(DODGE);
         event.register(QUEST_JOURNAL);
@@ -62,11 +66,13 @@ public final class ClientKeys {
      */
     private static void tryDodge(Minecraft mc) {
         LocalPlayer player = mc.player;
-        if (player == null) {
+        // corpo a corpo: a esquiva cancela o golpe no preparo e na recuperação, não no ativo (melee_rules → cancel)
+        if (player == null || !com.oldstories.client.melee.ClientMelee.canDodge()) {
             return;
         }
         if (DodgeImpulse.tryApply(player, DODGE_GATE, player.input.forwardImpulse, player.input.leftImpulse,
                 ClientStatsCache.stamina(), ClientStatsCache.stat("dodge_distance"))) {
+            com.oldstories.client.melee.ClientMelee.dodged();
             PacketDistributor.sendToServer(DodgePayload.INSTANCE);
         }
     }
@@ -109,7 +115,12 @@ public final class ClientKeys {
         ClientDamageNumbers.tick();
         while (CHARACTER_SCREEN.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
-                mc.setScreen(new CharacterScreen());
+                mc.setScreen(CharacterTabs.openLast());
+            }
+        }
+        while (SKILL_TREE.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+                mc.setScreen(CharacterTabs.create(CharacterTabs.Tab.SKILLS));
             }
         }
         while (QUEST_JOURNAL.consumeClick()) {

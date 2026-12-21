@@ -2113,7 +2113,7 @@ def _mob_json(ident):
     return {
         "name": MOB_NAME, "level": 15, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 1500, "damage": 20, "defense": 14, "resistance": 8, "evasion": 0.05,
+        "size": "boss", "health": 1500, "damage": 20, "defense": 14, "resistance": 8, "evasion": 0.05,
         "speed": SPEED, "follow_range": 40, "xp": 1500, "coins_min": 80, "coins_max": 140,
         "sounds": {"hurt": snd("entity.player.hurt", 1.0, 0.8, 0.08), "death": snd("entity.player.death", 1.0, 0.7)},
         "movement": {"stroll": 0.75, "chase": 1.2, "return_home": 1.0},

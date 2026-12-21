@@ -1244,7 +1244,7 @@ def mob_json(ident, name):
     return {
         "name": name, "level": 7, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 240, "damage": 15, "defense": 14, "speed": 0.25, "follow_range": 36, "xp": 140,
+        "size": "large", "nature": "construct", "health": 240, "damage": 15, "defense": 14, "speed": 0.25, "follow_range": 36, "xp": 140,
         "coins_min": 10, "coins_max": 22,
         "abilities": abilities,
         "model": {

@@ -1,8 +1,10 @@
 package com.oldstories.player;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,7 +12,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Dados de RPG de um jogador: nível, XP, atributos, mana, stamina e moedas.
+ * Dados de RPG de um jogador: nível, XP, atributos, mana, stamina, moedas, classe e árvore de skills
+ * ({@link SkillProgress}, docs/CLASSES_MAGO.md).
  * Salvo junto com o jogador (attachment) e mantido após a morte.
  * A vida usa a vida do próprio Minecraft, com o máximo ajustado por atributo.
  */
@@ -23,8 +26,11 @@ public class PlayerStats {
             Codec.FLOAT.optionalFieldOf("mana", 0F).forGetter(PlayerStats::getMana),
             Codec.FLOAT.optionalFieldOf("stamina", 0F).forGetter(PlayerStats::getStamina),
             Codec.BOOL.optionalFieldOf("initialized", false).forGetter(PlayerStats::isInitialized),
-            Codec.STRING.optionalFieldOf("class", ClassDefinition.DEFAULT.toString()).forGetter(stats -> stats.getClassId().toString()),
-            Codec.INT.optionalFieldOf("coins", 0).forGetter(PlayerStats::getCoins)
+            // Save sem "class" é de antes do Aprendiz: era Mago (o padrão de então) e continua Mago.
+            Codec.STRING.optionalFieldOf("class", ClassDefinition.LEGACY_DEFAULT.toString())
+                    .forGetter(stats -> stats.getClassId().toString()),
+            Codec.INT.optionalFieldOf("coins", 0).forGetter(PlayerStats::getCoins),
+            SkillProgress.CODEC.optionalFieldOf("skills").forGetter(stats -> Optional.of(stats.skills))
     ).apply(instance, PlayerStats::new));
 
     private ResourceLocation classId;
@@ -36,23 +42,30 @@ public class PlayerStats {
     private float stamina;
     private boolean initialized;
     private int coins;
+    private final SkillProgress skills;
 
     // Estado temporário, não salvo.
     private long lastHurtGameTime = Long.MIN_VALUE / 2;
+    /** Último momento de combate: levou dano, causou dano ou conjurou (regeneração de mana fora de combate). */
+    private long lastCombatGameTime = Long.MIN_VALUE / 2;
     private boolean dirty = true;
     /** O que o equipamento ativo soma (docs/EQUIPAMENTO.md), posto pelo PlayerStatsManager.refresh. */
     private Map<String, Float> equipment = Map.of();
+    /** O que as passivas aprendidas somam (docs/CLASSES_MAGO.md 6.1), posto pelo PlayerStatsManager.refresh. */
+    private Map<String, Float> passives = Map.of();
     /** Os números calculados; null = recalcular (mudou nível, atributo, equipamento ou as regras). */
     private CharacterStats cached;
     private int cachedVersion = -1;
 
     public PlayerStats() {
-        this(1, 0, 0, Map.of(), 0F, 0F, false, ClassDefinition.DEFAULT.toString(), 0);
+        this(1, 0, 0, Map.of(), 0F, 0F, false, ClassDefinition.DEFAULT.toString(), 0, Optional.empty());
     }
 
     private PlayerStats(int level, int xp, int unspentPoints, Map<String, Integer> attributesById,
-                        float mana, float stamina, boolean initialized, String classId, int coins) {
+                        float mana, float stamina, boolean initialized, String classId, int coins,
+                        Optional<SkillProgress> skills) {
         this.coins = Math.max(0, coins);
+        this.skills = skills.orElseGet(SkillProgress::new);
         this.classId = ClassDefinition.normalizeId(classId);
         this.level = Math.max(1, Math.min(level, StatFormulas.MAX_LEVEL));
         this.xp = Math.max(0, xp);
@@ -77,7 +90,13 @@ public class PlayerStats {
     /** Os números do personagem (base + nível + atributos + equipamento), recalculados só quando algo muda. */
     public CharacterStats stats() {
         if (cached == null || cachedVersion != StatFormulas.rulesVersion()) {
-            cached = CharacterStats.compute(level, attributes, equipment);
+            Map<String, Float> extra = equipment;
+            if (!passives.isEmpty()) {
+                Map<String, Float> merged = new HashMap<>(equipment);
+                passives.forEach((k, v) -> merged.merge(k, v, Float::sum));
+                extra = merged;
+            }
+            cached = CharacterStats.compute(level, attributes, extra);
             cachedVersion = StatFormulas.rulesVersion();
         }
         return cached;
@@ -87,6 +106,14 @@ public class PlayerStats {
         this.equipment = Map.copyOf(equipment);
         this.cached = null;
         markDirty();
+    }
+
+    public void setPassives(Map<String, Float> passives) {
+        if (!passives.equals(this.passives)) {
+            this.passives = Map.copyOf(passives);
+            this.cached = null;
+            markDirty();
+        }
     }
 
     public float getMaxHealth() {
@@ -153,6 +180,15 @@ public class PlayerStats {
         return lastHurtGameTime;
     }
 
+    public long getLastCombatGameTime() {
+        return lastCombatGameTime;
+    }
+
+    /** A árvore de skills do jogador: pontos, ranks e barra. Quem muda avisa com {@link #markDirty()}. */
+    public SkillProgress skills() {
+        return skills;
+    }
+
     public boolean isDirty() {
         return dirty;
     }
@@ -213,6 +249,11 @@ public class PlayerStats {
 
     public void setLastHurtGameTime(long gameTime) {
         this.lastHurtGameTime = gameTime;
+        this.lastCombatGameTime = Math.max(lastCombatGameTime, gameTime);
+    }
+
+    public void setLastCombatGameTime(long gameTime) {
+        this.lastCombatGameTime = Math.max(lastCombatGameTime, gameTime);
     }
 
     public void markDirty() {
@@ -231,6 +272,13 @@ public class PlayerStats {
         for (RpgAttribute attribute : RpgAttribute.values()) {
             attributes.put(attribute, StatFormulas.BASE_ATTRIBUTE);
         }
+        // A árvore volta junto: sem ranks nem extras; quem já tinha classe base ganha os pontos desde o nível 1.
+        skills.clearRanks();
+        skills.setBonusPoints(0);
+        if (skills.fromLevel() > 0) {
+            skills.setFromLevel(1);
+        }
+        passives = Map.of();
         cached = null;
         mana = getMaxMana();
         stamina = getMaxStamina();

@@ -1,0 +1,25 @@
+{
+  "_doc": "Personagem de referência do Elementalista (a classe padrão do laboratório: o kit básico inteiro) (docs/LAB_COMBATE.md 5.4). Proposta da F3, em uso desde a F4 enquanto o usuário não corrige: nível do mob, 3 pontos por nível depois do 1 (StatFormulas.POINTS_PER_LEVEL), frações abaixo (exatas, em texto; arredondando para a INT), e o equipamento quando a INT passa do pedido. Trocar aqui muda todos os lotes novos.",
+  "classe": "oldstories:elementalist",
+  "variantes": {
+    "referencia": {
+      "intelligence": "2/3",
+      "vitality": "1/3"
+    },
+    "vidro": {
+      "intelligence": "1",
+      "vitality": "0"
+    },
+    "resistente": {
+      "intelligence": "1/2",
+      "vitality": "1/2"
+    }
+  },
+  "equipamento": [
+    {
+      "slot": "mainhand",
+      "item": "oldstories:veil_staff",
+      "intelligence_min": 3
+    }
+  ]
+}

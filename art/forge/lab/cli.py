@@ -17,9 +17,20 @@
                                 portão da F3: a mesma luta em replay 3 vezes e em 6 cópias paralelas, idênticas?
   cerebro [<mob> ...] [--niveis novato,medio,bom,oraculo] [--estilos kiter,esquivador]
           [--pontos favoravel,meio,desfavoravel] [--sementes 5] [--lote nome] [--so-relatorio] [--abrir]
+          [--classe lab_guerreiro] [--variante referencia|vidro|resistente]
                                 o cérebro (F4): mob × nível × estilo × ponto da faixa × semente, mais o inerte; sem
                                 mob, todos os do bestiário, os mobs de teste e a autoconsistência da esquiva. Página
                                 out/lab/cerebro/<lote>/index.html (testes do cérebro, veredito com selo) e resumo.txt
+  variantes [<mob> ...] [--lote var] [--sementes 3] [--so-relatorio] [--abrir]
+                                balanço de classe: as variantes do Projétil Arcano (variantes.py), só do laboratório,
+                                contra o bestiário, com e sem empurrão; página out/lab/variantes/<lote>/index.html
+  golpes [<mob> ...]            o corpo a corpo (COMBATE_CORPO_A_CORPO 11): os quadros dos golpes de cada família, as
+                                razões de DPS contra a espada (aviso fora de ±10%) e, para cada mob pedido, quantos
+                                golpes de cada família cabem na janela depois de cada golpe dele
+  calc [--build mage] [--proposta mage] [--niveis 5,10,15,20] [--alvos 1] [--variante referencia] [--abrir]
+                                a calculadora de balanço (docs/CLASSES_MAGO.md 10.1): rotação ideal sem mob, por nível
+                                da build (builds/<nome>.json), com os números do JSON ou da proposta
+                                (propostas/<nome>.json); página out/lab/calc/<nome>/index.html e resumo.txt. Segundos
   servidor                      liga o servidor de laboratório e fica ligado para você entrar e assistir
                                 (Multijogador > Conexão direta > 127.0.0.1:25599); Ctrl+C desliga
 """
@@ -81,10 +92,37 @@ def main(argv: list[str]) -> int:
         return _determinismo(args)
     if cmd == "cerebro":
         return _cerebro(args)
+    if cmd == "variantes":
+        return _variantes(args)
+    if cmd == "golpes":
+        return _golpes(args[1:])
     if cmd == "servidor":
         return _servidor()
+    if cmd == "calc":
+        return _calc(args)
     print(__doc__)
     return 2
+
+
+def _calc(args: list[str]) -> int:
+    from . import calc as K
+    build = _opcao(args, "--build") or "mage"
+    proposta = _opcao(args, "--proposta")
+    niveis = [int(n) for n in (_opcao(args, "--niveis") or "5,10,15,20").split(",")]
+    alvos = int(_opcao(args, "--alvos") or 1)
+    variante = _opcao(args, "--variante") or "referencia"
+    rs = K.calcular(build, proposta, niveis, alvos, variante)
+    nome = f"{build}" + (f"-{proposta}" if proposta else "") + (f"-{alvos}alvos" if alvos > 1 else "")
+    titulo = (f"Calculadora: build {build}, " + (f"proposta {proposta}" if proposta else "números do JSON")
+              + (f", {alvos} alvos" if alvos > 1 else ""))
+    texto = K.resumo(rs, titulo)
+    p = K.pagina(rs, titulo, nome)
+    (p.parent / "resumo.txt").write_text(texto, encoding="utf-8")
+    print(texto)
+    print(f"página: {p}")
+    if "--abrir" in args and hasattr(os, "startfile"):
+        os.startfile(p)
+    return 0
 
 
 def _opcao(args: list[str], nome: str) -> str | None:
@@ -168,7 +206,7 @@ def _cerebro(args: list[str]) -> int:
     from . import mobs_teste as T
     from . import quadros as Q
     from . import relatorio_cerebro as RC
-    opcoes = ("--niveis", "--estilos", "--pontos", "--sementes", "--lote", "--arenas")
+    opcoes = ("--niveis", "--estilos", "--pontos", "--sementes", "--lote", "--arenas", "--classe", "--variante")
     valores = {_opcao(args, o) for o in opcoes}
     mobs = [a for a in args if not a.startswith("--") and a not in valores] or None
     nome = _opcao(args, "--lote") or ("f4" if not mobs else "cerebro-" + "-".join(mobs))
@@ -178,9 +216,42 @@ def _cerebro(args: list[str]) -> int:
         L.montar_f4(nome, mobs=mobs or (Q.todos() + ["lab_parado", "lab_inescapavel"]), arenas=lista("--arenas"),
                     niveis=lista("--niveis"), estilos=lista("--estilos") or ["kiter", "esquivador"],
                     pontos=lista("--pontos") or ["favoravel", "meio", "desfavoravel"],
-                    sementes=int(_opcao(args, "--sementes") or 5), autoconsistencia=8 if todos else 0)
+                    sementes=int(_opcao(args, "--sementes") or 5), autoconsistencia=8 if todos else 0,
+                    classe=_opcao(args, "--classe") or "elementalist",
+                    variante=_opcao(args, "--variante") or "referencia")
         print(L.rodar(nome))
     pagina, texto = RC.gerar(nome)
+    print(texto)
+    print(f"página: {pagina}")
+    if "--abrir" in args and hasattr(os, "startfile"):
+        os.startfile(pagina)
+    return 0
+
+
+def _golpes(args: list[str]) -> int:
+    """Os golpes do jogador (corpo a corpo): quadros, razões de DPS e a janela de cada mob pedido."""
+    from . import golpes as G
+    print(G.texto())
+    for aviso in G.avisos():
+        print("aviso lab:", aviso)
+    for mob in [a for a in args if not a.startswith("--")]:
+        print(f"\nJanela do corpo a corpo contra {mob} (ticks parado depois do golpe; golpes de cada família que cabem):")
+        for j in G.janela(mob):
+            cabe = ", ".join(f"{k} {v}" for k, v in sorted(j["cabe"].items()))
+            print(f"  {j['golpe']:14s} {j['parado']:3d} ticks, do alcance {j['gap']:.1f}: {cabe}")
+    return 0
+
+
+def _variantes(args: list[str]) -> int:
+    from . import relatorio_variantes as RV
+    from . import variantes as V
+    valores = {_opcao(args, o) for o in ("--lote", "--sementes")}
+    mobs = [a for a in args if not a.startswith("--") and a not in valores] or None
+    nome = _opcao(args, "--lote") or "var"
+    a, b = nome, f"{nome}-sem-empurrao"
+    if "--so-relatorio" not in args:
+        a, b = V.rodar(nome, mobs=mobs, sementes=int(_opcao(args, "--sementes") or 3))
+    pagina, texto = RV.gerar(a, b)
     print(texto)
     print(f"página: {pagina}")
     if "--abrir" in args and hasattr(os, "startfile"):

@@ -18,7 +18,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Barra de skills: no modo de combate, ocupa o lugar da hotbar.
- * Mostra ícone, tecla, recarga (escurece de cima para baixo) e falta de mana (tom azul).
+ * Mostra ícone, tecla, recarga (escurece de cima para baixo), falta de mana (tom azul) e, na skill com cargas, o
+ * número de cargas e um filete com a próxima enchendo.
  */
 public final class SkillBarHud {
     private SkillBarHud() {}
@@ -35,6 +36,7 @@ public final class SkillBarHud {
     private static final int COLOR_NO_MANA = 0x703050FF;
     private static final int COLOR_KEY = 0xFFE8D5A3;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
+    private static final int COLOR_CHARGE = 0xFFCBB8F0;
 
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -82,6 +84,17 @@ public final class SkillBarHud {
                 graphics.drawCenteredString(font, seconds, x + SLOT_SIZE / 2, y + 6, COLOR_TEXT);
             }
             graphics.drawString(font, String.valueOf(slot + 1), x + 2, y + 1, COLOR_KEY, true);
+            // cargas (docs/CLASSES_MAGO.md 6.1): o número no canto e a carga que está enchendo como um filete
+            if (skill.maxCharges() > 1) {
+                String count = String.valueOf(ClientSkillState.charges(slot));
+                graphics.drawString(font, count, x + SLOT_SIZE - 2 - font.width(count), y + SLOT_SIZE - 9,
+                        ClientSkillState.charges(slot) > 0 ? COLOR_TEXT : 0xFFE07060, true);
+                float refill = ClientSkillState.chargeRefill(slot);
+                if (refill > 0) {
+                    graphics.fill(x + 2, y + SLOT_SIZE - 3, x + 2 + Math.round((SLOT_SIZE - 4) * refill),
+                            y + SLOT_SIZE - 2, COLOR_CHARGE);
+                }
+            }
 
             graphics.pose().popPose();
         }

@@ -4,7 +4,7 @@
   "behavior": "ranged",
   "texture": "minecraft:textures/entity/player/wide/kai.png",
   "main_hand": "minecraft:bow",
-  "health": 40,
+  "size": "medium", "health": 40,
   "damage": 7,
   "defense": 2,
   "speed": 0.26,

@@ -37,7 +37,8 @@ public interface Caster {
     }
 
     /**
-     * Um número do conjurador pelo nome usado no JSON ("int", "str", "agi", "vit", "dex", "luk", "level").
+     * Um número do conjurador pelo nome usado no JSON ("int", "str", "agi", "vit", "dex", "luk", "level", e no
+     * jogador qualquer número do personagem, como "magic_power").
      * Nome desconhecido vale 0 (quem confere o JSON de skill é a forja).
      */
     float stat(String name);

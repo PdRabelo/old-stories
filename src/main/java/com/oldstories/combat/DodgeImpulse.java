@@ -27,8 +27,9 @@ public final class DodgeImpulse {
      */
     public static boolean tryApply(Player player, Gate gate, float forward, float strafe, float stamina,
                                    float dodgeDistance) {
-        if (player.isSpectator() || player.getAbilities().flying) {
-            return false;
+        if (player.isSpectator() || player.getAbilities().flying
+                || com.oldstories.combat.melee.WeaponEffects.isStunned(player)) {
+            return false;                     // atordoado (guarda quebrada) não esquiva
         }
         long now = player.level().getGameTime();
         CombatRules.Dodge dodge = CombatRules.rules().dodge();      // no cliente dedicado, os valores padrão

@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 /**
- * No modo de combate, as mãos ficam vazias na tela.
+ * No modo de combate, as mãos ficam vazias na tela (menos a arma de corpo a corpo e o escudo).
  * Primeira pessoa: a mão não é desenhada.
  * Terceira pessoa (você ou outros jogadores): os itens da mão são tirados só durante o desenho
  * do jogador e devolvidos logo em seguida. Nada muda no inventário de verdade (que fica no servidor).
@@ -32,9 +32,18 @@ public final class CombatModeHandRenderer {
     private static final Map<Player, HeldItems> HIDDEN = new WeakHashMap<>();
 
     public static void onRenderHand(RenderHandEvent event) {
-        if (CombatMode.isLocalActive()) {
+        if (CombatMode.isLocalActive() && !staysVisible(event.getItemStack())) {
             event.setCanceled(true);
         }
+    }
+
+    /**
+     * Arma de corpo a corpo e escudo continuam na mão no modo de combate: são com eles que se luta
+     * (docs/COMBATE_CORPO_A_CORPO.md).
+     */
+    public static boolean staysVisible(ItemStack stack) {
+        return !stack.isEmpty() && (com.oldstories.combat.melee.WeaponFamilies.familyOf(stack) != null
+                || com.oldstories.combat.melee.ShieldBlock.shieldOf(stack) != null);
     }
 
     /** Registrar com EventPriority.LOWEST. */
@@ -48,9 +57,18 @@ public final class CombatModeHandRenderer {
         if (!Inventory.isHotbarSlot(slot)) {
             return;
         }
-        HIDDEN.put(player, new HeldItems(slot, inventory.items.get(slot), inventory.offhand.get(0)));
-        inventory.items.set(slot, ItemStack.EMPTY);
-        inventory.offhand.set(0, ItemStack.EMPTY);
+        ItemStack main = inventory.items.get(slot);
+        ItemStack off = inventory.offhand.get(0);
+        if (staysVisible(main) && (off.isEmpty() || staysVisible(off))) {
+            return;                                   // arma e escudo ficam à vista
+        }
+        HIDDEN.put(player, new HeldItems(slot, main, off));
+        if (!staysVisible(main)) {
+            inventory.items.set(slot, ItemStack.EMPTY);
+        }
+        if (!staysVisible(off)) {
+            inventory.offhand.set(0, ItemStack.EMPTY);
+        }
     }
 
     public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {

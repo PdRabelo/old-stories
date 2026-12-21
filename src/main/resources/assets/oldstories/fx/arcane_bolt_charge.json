@@ -1,0 +1,21 @@
+{
+  "name": "Projétil Arcano: carga guardada",
+  "radius": 0.6,
+  "length": 48,
+  "sustain": [0, 40],
+  "hold": 80,
+  "layers": [
+    {"type": "mesh", "name": "runa", "from": 0, "to": 39, "essential": true, "form": "cylinder",
+     "segments": 24, "radius": 0.5, "height": 0.2, "offset": [0, 0.9, 0],
+     "texture": "oldstories:rune_band", "repeat": [1, 1], "spin": 0.157, "blend": "additive",
+     "bright": true, "color": "#f6f3ff",
+     "alpha": {"points": [[0, 0], [0.1, 0.85], [1, 0.85]], "ease": "smooth"}},
+    {"type": "particle", "name": "poeira", "from": 0, "to": 39, "rate": 0.4,
+     "sprite": "oldstories:arcane_spark", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "ring", "radius": 0.5}, "offset": [0, 1.0, 0], "life": [6, 9],
+     "vortex": {"spin": 0.12, "pull": 0.0, "lift": 0.0}, "size": [[0, 0.025], [1, 0.01]],
+     "color": "#cbb8f0", "alpha": [[0, 0.6], [1, 0]]},
+    {"type": "sound", "name": "som_carga", "from": 0, "to": 0,
+     "sound": "oldstories:fx.arcane_bolt_charge", "volume": 0.16, "pitch_var": 0.04}
+  ]
+}

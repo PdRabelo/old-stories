@@ -55,16 +55,21 @@ public final class SkillTimeline {
      * some quando ela acaba (atalho para o evento {@code spawn_zone} no tick 0).
      * {@code interruptible} só vale na conjuração (dano acima do limite interrompe).
      */
+    /**
+     * Uma fase. {@code radius}: o raio com que o efeito da fase toca (-1 = o raio de projeto do efeito); a Explosão
+     * Arcana o sobe por rank para o selo da telegrafia acompanhar a área.
+     */
     public record Phase(int ticks, boolean interruptible, Optional<ResourceLocation> fx, Optional<Anchor> on,
-                        Optional<ResourceLocation> zone) {
-        public static final Phase NONE = new Phase(0, true, Optional.empty(), Optional.empty(), Optional.empty());
+                        Optional<ResourceLocation> zone, float radius) {
+        public static final Phase NONE = new Phase(0, true, Optional.empty(), Optional.empty(), Optional.empty(), -1F);
 
         public static final Codec<Phase> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 72_000).optionalFieldOf("ticks", 0).forGetter(Phase::ticks),
                 Codec.BOOL.optionalFieldOf("interruptible", true).forGetter(Phase::interruptible),
                 ResourceLocation.CODEC.optionalFieldOf("fx").forGetter(Phase::fx),
                 Anchor.CODEC.optionalFieldOf("on").forGetter(Phase::on),
-                ResourceLocation.CODEC.optionalFieldOf("zone").forGetter(Phase::zone)
+                ResourceLocation.CODEC.optionalFieldOf("zone").forGetter(Phase::zone),
+                Codec.floatRange(-1F, 64F).optionalFieldOf("radius", -1F).forGetter(Phase::radius)
         ).apply(instance, Phase::new));
     }
 

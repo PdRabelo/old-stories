@@ -30,7 +30,8 @@ import org.joml.Vector3f;
  *  "flicker": 0.3,                         intensidade sorteada a cada tick (1 - flicker × sorteio)
  *  "offset": [0, 1, 0], "anchor": "origin",   "strikes": uma luz em cada ponto onde um raio tocou neste tick;
  *                                          "roots": uma em cada ponto de onde um raio saiu (base da nuvem)
- *  "depth": true}                          false: sem teste de profundidade (o chão não corta o quadrado)
+ *  "depth": true,                          false: sem teste de profundidade (o chão não corta o quadrado)
+ *  "spin": 0.5}                           giro no plano da tela, radianos por tick (a runa do Projétil Arcano)
  * </pre>
  *
  * <p>Opção "reduzir clarões" ({@link FxSettings#reduceFlashes}): alfa limitado a 50% e sem piscar.
@@ -45,6 +46,7 @@ final class FxLightLayer extends FxLayer {
     final boolean atStrikes;
     final boolean atRoots;
     final boolean depth;
+    final float spin;
 
     FxLightLayer(JsonObject json, int index) {
         super(json, index);
@@ -62,6 +64,7 @@ final class FxLightLayer extends FxLayer {
         this.atStrikes = anchor.equals("strikes");
         this.atRoots = anchor.equals("roots");
         this.depth = FxJson.bool(json, "depth", true);
+        this.spin = FxJson.number(json, "spin", 0);
     }
 
     @Override
@@ -115,6 +118,15 @@ final class FxLightLayer extends FxLayer {
         Vector3f up = camera.getUpVector();
         Vec3 l = new Vec3(left.x(), left.y(), left.z()).scale(half);
         Vec3 u = new Vec3(up.x(), up.y(), up.z()).scale(half);
+        if (spin != 0) {
+            //  gira o quadrado no plano da tela (o mesmo giro da prévia: spin × tick)
+            double angle = spin * tick;
+            double c = Math.cos(angle);
+            double s = Math.sin(angle);
+            Vec3 l2 = l.scale(c).add(u.scale(s));
+            u = u.scale(c).subtract(l.scale(s));
+            l = l2;
+        }
         VertexConsumer vc = ctx.buffer(depth ? FxRenderTypes.meshAdditive(texture) : FxRenderTypes.lightNoDepth(texture));
         PoseStack.Pose pose = ctx.pose().last();
         Vec3 o = instance.renderOrigin(ctx.partialTick());

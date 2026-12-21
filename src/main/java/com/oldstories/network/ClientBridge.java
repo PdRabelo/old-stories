@@ -29,4 +29,8 @@ public final class ClientBridge {
     public static volatile Consumer<SpellZone> zoneTick = zone -> {};
     /** Tick de um projétil de skill no cliente: o cliente cria e mantém o visual de voo dele. */
     public static volatile Consumer<SpellProjectile> projectileTick = projectile -> {};
+    /** Corpo a corpo: o golpe ou a carga de outro jogador começou ou parou (o cliente anima). */
+    public static volatile Consumer<MeleeAnimPayload> meleeAnim = payload -> {};
+    /** Corpo a corpo: o seu golpe acertou (pausa no impacto). */
+    public static volatile Consumer<MeleeHitPayload> meleeHit = payload -> {};
 }

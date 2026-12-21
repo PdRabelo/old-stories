@@ -4,7 +4,7 @@
   "behavior": "melee",
   "texture": "minecraft:textures/entity/player/wide/steve.png",
   "main_hand": "minecraft:iron_sword",
-  "health": 60,
+  "size": "medium", "health": 60,
   "damage": 9,
   "defense": 5,
   "speed": 0.27,

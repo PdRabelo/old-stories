@@ -99,11 +99,15 @@ public final class CorpoRun {
         if (stats.getLevel() != roteiro.level()) {
             PlayerStatsManager.setLevel(subject, roteiro.level());
         }
+        // Classe com árvore de skills: aprende a barra sugerida no rank 1, como a barra fixa de antes
+        // (docs/CLASSES_MAGO.md 10.3; a build de referência por nível vem na C6).
+        com.oldstories.skill.SkillTrees.labLoadout(subject);
         subject.removeAllEffects();
         subject.setHealth(subject.getMaxHealth());
         stats.setMana(stats.getMaxMana());
         stats.setStamina(stats.getMaxStamina());
         SkillManager.resetForLab(subject);
+        com.oldstories.combat.melee.MeleeServer.resetForLab(subject);   // sem golpe nem carga
         PlayerStatsManager.sync(subject);
         subject.setSprinting(false);
         subject.setDeltaMovement(Vec3.ZERO);

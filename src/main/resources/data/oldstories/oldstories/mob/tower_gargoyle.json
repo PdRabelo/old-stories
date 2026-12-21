@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/tower_gargoyle.png",
-  "health": 240,
+  "size": "large", "nature": "construct", "health": 240,
   "damage": 15,
   "defense": 14,
   "speed": 0.25,

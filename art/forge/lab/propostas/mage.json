@@ -1,0 +1,205 @@
+{
+  "_doc": "Proposta de números do Mago para a calculadora (docs/CLASSES_MAGO.md 6.1 e 10.1): troca os do JSON só na conta, para calibrar a C4 e a C5 antes de os ranks irem para a forja. Cada número é fixo ou uma lista com um valor por rank. Tempos em segundos; power = % do Poder Mágico. Estados: oldstories:wet (Molhado), oldstories:burning (Queimando), oldstories:airborne (No ar). Fim baixado em 2026-12-21 (pedido do usuário): nos ranks 4 e 5 o dano sobe pouco e a recarga para no rank 3 (esses ranks dão mais marco, alcance e duração); combos a 60%.",
+  "skills": {
+    "oldstories:arcane_bolt": {
+      "nome": "Projétil Arcano",
+      "max": 5,
+      "mana": [7, 7, 8, 8, 9],
+      "recarga_s": [2.0, 1.9, 1.8, 1.8, 1.8],
+      "acertos": [
+        {
+          "power": [40, 44, 48, 49, 52],
+          "elemento": "arcane"
+        }
+      ]
+    },
+    "oldstories:arcane_barrier": {
+      "nome": "Barreira Arcana",
+      "max": 5,
+      "escudo": true,
+      "mana": [25, 25, 24, 23, 22],
+      "recarga_s": [15, 14, 13, 12, 12]
+    },
+    "oldstories:arcane_blast": {
+      "nome": "Explosão Arcana",
+      "max": 5,
+      "conjuracao_s": 0.5,
+      "mana": [14, 14, 15, 15, 16],
+      "recarga_s": [7, 6.5, 6, 6, 6],
+      "acertos": [
+        {
+          "power": [35, 38, 41, 42, 44],
+          "area": true,
+          "elemento": "arcane"
+        },
+        {
+          "power": [35, 38, 41, 42, 44],
+          "area": true,
+          "elemento": "arcane",
+          "atraso_s": 0.6
+        }
+      ]
+    },
+    "oldstories:arcane_blink": {
+      "nome": "Piscar",
+      "max": 5,
+      "mana": [40, 36, 32, 28, 25],
+      "recarga_s": [20, 18, 16, 14, 12]
+    },
+    "oldstories:stone_lance": {
+      "nome": "Lança de Pedra",
+      "max": 5,
+      "conjuracao_s": 1.0,
+      "mana": [14, 15, 16, 17, 18],
+      "recarga_s": [4, 4, 3.5, 3.5, 3.5],
+      "acertos": [
+        {
+          "power": [110, 120, 130, 133, 140],
+          "elemento": "earth"
+        }
+      ]
+    },
+    "oldstories:tremor": {
+      "nome": "Tremor",
+      "max": 5,
+      "conjuracao_s": 1.0,
+      "mana": [32, 34, 36, 38, 40],
+      "recarga_s": [12, 12, 11, 11, 11],
+      "acertos": [
+        {
+          "power": [170, 190, 210, 216, 230],
+          "area": true,
+          "elemento": "earth",
+          "status": {
+            "oldstories:airborne": 1.0
+          }
+        }
+      ]
+    },
+    "oldstories:fireball": {
+      "nome": "Bola de Fogo",
+      "max": 5,
+      "conjuracao_s": 0.75,
+      "mana": [16, 17, 19, 20, 22],
+      "recarga_s": 5,
+      "acertos": [
+        {
+          "power": [90, 97, 104, 106, 111],
+          "area": true,
+          "elemento": "fire",
+          "atraso_s": 0.5,
+          "status": {
+            "oldstories:burning": 4
+          }
+        },
+        {
+          "power": [8, 9, 10, 10, 11],
+          "area": true,
+          "vezes": 4,
+          "a_cada_s": 1,
+          "atraso_s": 1.5
+        }
+      ]
+    },
+    "oldstories:water_bubble": {
+      "nome": "Bolha d'Água",
+      "max": 5,
+      "mana": 18,
+      "recarga_s": [10, 9.5, 9, 9, 9],
+      "acertos": [
+        {
+          "power": 0,
+          "elemento": "water",
+          "status": {
+            "oldstories:airborne": [1, 1.25, 1.5, 1.75, 2]
+          }
+        },
+        {
+          "power": [40, 45, 50, 52, 55],
+          "area": true,
+          "elemento": "water",
+          "atraso_s": [1, 1.25, 1.5, 1.75, 2],
+          "status": {
+            "oldstories:wet": 8
+          }
+        }
+      ]
+    },
+    "oldstories:wind_blade": {
+      "nome": "Lâmina de Vento",
+      "max": 5,
+      "mana": [7, 7, 8, 8, 8],
+      "recarga_s": 1.5,
+      "acertos": [
+        {
+          "power": [40, 44, 48, 49, 52],
+          "elemento": "wind"
+        }
+      ]
+    },
+    "oldstories:whirlwind": {
+      "nome": "Redemoinho",
+      "max": 5,
+      "conjuracao_s": 0.5,
+      "mana": [35, 36, 37, 38, 40],
+      "recarga_s": [18, 17, 16, 16, 16],
+      "acertos": [
+        {
+          "power": [12, 13, 14, 14, 15],
+          "area": true,
+          "elemento": "wind",
+          "vezes": [8, 9, 10, 11, 12],
+          "a_cada_s": 0.5,
+          "status": {
+            "oldstories:airborne": 4
+          }
+        }
+      ]
+    },
+    "oldstories:mana_flow": {
+      "nome": "Fluxo de Mana",
+      "max": 5,
+      "passiva": {
+        "mana_regen": [0.4, 0.8, 1.2, 1.6, 2.0]
+      }
+    },
+    "oldstories:concentration": {
+      "nome": "Concentração",
+      "max": 5,
+      "passiva": {
+        "cast_interrupt_threshold": [3, 6, 9, 12, 15],
+        "cast_speed": [2, 4, 6, 8, 10]
+      }
+    }
+  },
+  "reacoes": {
+    "incendio": {
+      "status": "oldstories:burning",
+      "elemento": "wind",
+      "consome": true,
+      "skill": {
+        "nome": "Incêndio",
+        "acertos": [
+          {
+            "power": 36,
+            "area": true,
+            "elemento": "fire"
+          }
+        ]
+      }
+    },
+    "esmagar": {
+      "status": "oldstories:airborne",
+      "elemento": "earth",
+      "consome": true,
+      "skill": {
+        "nome": "Esmagar",
+        "acertos": [
+          {
+            "power": 60
+          }
+        ]
+      }
+    }
+  }
+}

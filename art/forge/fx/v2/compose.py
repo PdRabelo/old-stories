@@ -8,6 +8,13 @@ linha inteira e o tempo se leem.
 
 <risco> nasce em todos os trechos já "adiantado" (risk_len - wait ticks, como o Java faz com `fx_ticks`); <rasgo>
 começa no tick `wait`, um trecho a cada `delay` ticks. Grava art/forge/out/fx/<skill>/compose/<rasgo>_linha.gif.
+
+    python -m forge.fx.v2.compose seq <skill> <efeito>@<tick>[:<corte>] ... [--ppb 52] [--name sequencia]
+
+A skill inteira como o jogo toca (Explosão Arcana: conjuração, pulso e o eco por cima): cada efeito começa no tick
+dado, todos no mesmo lugar e na mesma câmera (a `view` do PREVIEW do primeiro), e `:corte` para o efeito naquele
+tick dele (o da conjuração, que o servidor solta no fim da fase). Laços de som cortados junto. Grava
+art/forge/out/fx/<skill>/<skill>_<name>.mp4 (com som), .gif e .png (8 quadros-chave).
 """
 from __future__ import annotations
 
@@ -94,7 +101,71 @@ def line(skill, risk, cut, wait=18, n=9, delay=1.0, risk_len=36, ground="#5f8f3a
     return path
 
 
+def seq(skill, parts, ppb=None, name="sequencia", size=(720, 520), extra=6):
+    from forge.sound import bank as sound_bank, mix as sound_mix
+    mod = load(skill)
+    fxs = {f.ident: f for f in mod.fx()}
+    sprites = _sprites(mod)
+    pv = getattr(mod, "PREVIEW", {})
+    view = dict(pv.get(parts[0][0], {}).get("view") or {})
+    if ppb:
+        view["ppb"] = ppb
+    runs = []
+    for ident, start, cut in parts:
+        opts = pv.get(ident, {})
+        res = sim.simulate(fxs[ident], sprites.frames, seed=opts.get("seed", 7), ground=opts.get("ground"))
+        ims, _ = preview.frames(res, sprites, view or None, size=size, seed=opts.get("seed", 7),
+                                radius=fxs[ident].radius)
+        ims = [np.asarray(i.convert("RGB"), np.float32) / 255 for i in ims]
+        runs.append((ident, start, ims[:cut] if cut else ims, res, cut))
+    bg = runs[0][2][0]
+    total = max(st + len(ims) for _, st, ims, _, _ in runs) + extra
+    frames = []
+    for t in range(total):
+        acc = bg.copy()
+        for _, st, ims, _, _ in runs:
+            if 0 <= t - st < len(ims):
+                acc += ims[t - st] - bg
+        im = Image.fromarray((np.clip(acc, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+        now = [i for i, st, ims, _, _ in runs if st <= t < st + len(ims)]
+        ImageDraw.Draw(im).text((8, size[1] - 18), f"{skill}  tick {t}  {' + '.join(now)}", fill=(235, 230, 245))
+        frames.append(im)
+    ours = {r.sound.id: r.audio for r in (sound_bank.render(s) for s in getattr(mod, "sounds", list)())}
+    hits = []
+    for _, st, _, res, cut in runs:
+        for s in res.sounds:
+            if cut and s.tick >= cut:
+                continue
+            until = s.until if s.until is None or not cut else min(s.until, cut - 1)
+            hits.append((s.tick + st, s.sound, s.volume, s.pitch, None if until is None else until + st))
+    audio, missing = sound_mix.track(hits, len(frames), ours)
+    out = OUT / skill / f"{skill}_{name}.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sound_mix.video(frames, audio, out)
+    frames[0].save(out.with_suffix(".gif"), save_all=True, append_images=frames[1:], duration=50, loop=0)
+    picks = np.linspace(2, len(frames) - extra - 1, 8).round().astype(int)
+    W, H = size[0] // 2, size[1] // 2
+    sheet = Image.new("RGB", (W * 4, H * 2), (20, 20, 28))
+    for i, t in enumerate(picks):
+        sheet.paste(frames[t].resize((W, H)), ((i % 4) * W, (i // 4) * H))
+    sheet.save(out.with_suffix(".png"))
+    print("ok", out, "(sem som: " + ", ".join(missing) + ")" if missing else "")
+    return out
+
+
+def _part(arg):
+    ident, _, rest = arg.partition("@")
+    start, _, cut = rest.partition(":")
+    return ident, int(start or 0), int(cut) if cut else None
+
+
 def main(argv):
+    if len(argv) >= 3 and argv[0] == "seq":
+        opt = lambda k, d, f=float: f(argv[argv.index(k) + 1]) if k in argv else d
+        flags = {"--ppb", "--name"}
+        parts = [_part(a) for i, a in enumerate(argv[2:], 2) if not a.startswith("--") and argv[i - 1] not in flags]
+        seq(argv[1], parts, ppb=opt("--ppb", None), name=opt("--name", "sequencia", str))
+        return 0
     if len(argv) < 4 or argv[0] != "line":
         print(__doc__)
         return 1

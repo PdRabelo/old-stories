@@ -160,7 +160,8 @@ A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quand
   - **Golpe físico do jogador** (enquanto o combate físico novo não existe, o ataque de arma do jogo passa por
     `PhysicalAttack`): arma sem requisito não ataca; erro contra a evasão ("Errou"); dano sorteado entre piso e
     teto; crítico = teto + 40%, ignora a defesa, nunca erra, número com "!"; clique sem carga vale menos; o arco do
-    golpe passa 25% aos vizinhos. O foco mágico soma `magic_power`% ao dano das magias.
+    golpe passa 25% aos vizinhos. O foco mágico soma `magic_power`% ao dano das magias (trocado em 2026-12-20:
+    `magic_power` virou o Poder Mágico em pontos, e as skills dão uma porcentagem dele; docs/CLASSES_MAGO.md seção 3).
   - **Status:** tags `oldstories:crowd_control` (lentidão, lama) e `oldstories:magic_affliction` (cegueira,
     escuridão, náusea) duram menos com a VIT e a INT. A SOR sobe a chance de efeito secundário das magias.
   - **Equipamento:** `equipment/<item>.json` (tipo, lugar, família, tier, números, requisitos, durabilidade, slots

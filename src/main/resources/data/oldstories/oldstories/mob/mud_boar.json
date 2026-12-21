@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/mud_boar.png",
-  "health": 60,
+  "size": "medium", "health": 60,
   "damage": 7,
   "defense": 2,
   "speed": 0.27,

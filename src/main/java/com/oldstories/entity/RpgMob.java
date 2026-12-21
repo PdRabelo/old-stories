@@ -482,6 +482,16 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         return definition == null ? 0 : definition.defenses().evasion();
     }
 
+    /** O porte ({@code small}, {@code medium}, {@code large}, {@code boss}): quem cai e quanto dura o atordoamento. */
+    public String getSize() {
+        return definition == null ? "medium" : definition.defenses().size();
+    }
+
+    /** A natureza (GDD 9.4), ou "" (nenhuma): resiste a certos efeitos de arma. */
+    public String getNature() {
+        return definition == null ? "" : definition.defenses().nature();
+    }
+
     // --- Cliente ---
 
     @Override

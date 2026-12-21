@@ -1315,3 +1315,34 @@ faixa × 5 sementes, mais 24 lutas da autoconsistência = 2229 lutas em 10 min, 
 
 **Próximo:** F5, o laço, com o piloto no Ceifador. Antes, o usuário: o personagem de referência (5.4) e o que fazer com
 o mago forte demais (sem isso, a duração reprova em quase todos os mobs).
+
+### Depois da F4: pathing do bot, kit completo e variantes de skill (2026-12-19)
+
+Pedidos do usuário depois de rever lutas no jogo, antes da F5 (que fica para depois do balanço do mago).
+
+- **Pathing** (`lab/cerebro/Caminho.java`): A* na grade de blocos da arena (8 direções, sobe 1 com o teto livre, cai
+  até 3 com custo alto a partir de 2, nada na água, sem cortar quina). O cérebro vai reto quando a linha reta é
+  andável e pelo caminho quando não é. Sem linha de visão, procura o ponto mais perto **de onde dá para ver** o mob
+  (não o mob: o Vigia da Cripta voa por cima das paredes). Detector `bot_preso` (querendo andar e parado 30 ticks),
+  contado por luta. Fumaça em 5 arenas: o Lobo e o Ceifador sem prender; o Vigia ainda prende no poço de 3 (de onde
+  nem um jogador sai pulando: achado da arena) e por 1 a 2 s atrás de pilares com ele voando a até 15 de altura.
+- **Kit completo:** a classe padrão do laboratório passou a ser o **Elementalista**, que tem o kit básico inteiro na
+  barra (Projétil, Jato, Lança, Tremor, Explosão, Barreira; as avançadas ficam fora). O Tremor entra como "onda"
+  (zona que anda reto 10 blocos, 20 ticks de conjuração). A Explosão vira a ferramenta de afastar quem encostou, em
+  todo estilo. O bot usa as seis.
+- **Variantes de skill só do laboratório** (`variantes.py`, `relatorio_variantes.py`, `python -m forge lab
+  variantes`): cada variante é uma classe `lab_<v>` no pacote de dados do mundo do laboratório; o "sem empurrão" é
+  outro pacote, ligado por `/reload` entre dois lotes (põe `minecraft:indirect_magic` em `no_knockback`: vale para os
+  três projéteis).
+
+**Resultado das variantes do Projétil** (lote `var`, 2736 lutas, todas válidas; 19 mobs × novato e médio × kiter,
+colado, esquivador × 3 sementes):
+- **Mexer só no Projétil quase não muda nada com o kit inteiro.** Ele é só ~20–25% das conjurações; Jato e Lança
+  fazem o grosso. De mana 4 sem recarga até mana 10 com 40 ticks de recarga, o tempo para matar do médio fica em
+  ~8 s (mediana) e só 5 ou 6 dos 19 mobs ficam na duração do contrato.
+- **A mana não pesa:** o bot nunca fica sem mana para o projétil (0 a 1% da luta), em nenhuma variante. Com lutas de
+  8 s, a reserva (173 + 20 do cajado) cobre tudo; a regeneração (3%/s) nem chega a contar.
+- **O empurrão:** sem ele, o ar morto do médio cai de 19% para 15% e as ameaças do mob sobem de 6,3 para 7,4 por
+  minuto. Efeito real, mas pequeno perto do dano.
+- **Conclusão:** o problema é o orçamento de dano do kit inteiro (e a mana só morde em luta longa), não o Projétil
+  sozinho. No Mago (3 skills) o Projétil é quase tudo, e aí ele pesa; no Elementalista, não.

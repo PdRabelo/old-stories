@@ -35,15 +35,16 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * Antes do dano ({@link #onIncoming}), cada etapa pode cancelar ou alterar o valor:
  *   1. Fogo amigo     mobs do mod não ferem uns aos outros
  *   2. Golpe físico   o ataque de arma do jogador: requisito, acerto, faixa e crítico ({@link PhysicalAttack})
- *   3. Poder mágico   o foco do jogador soma {@code magic_power}% ao dano mágico dele
+ *   3. (vago)         o Poder Mágico ({@code magic_power}) deixou de ser % aqui: virou o valor de que as skills
+ *                     dão uma porcentagem ({@code "power"}, docs/CLASSES_MAGO.md seção 3)
  *   4. Esquiva        jogador na janela de esquiva não leva dano
  *   5. Escudo         a Barreira absorve antes de chegar na vida
  *   6. Defesas        físico × 100 / (100 + defesa), mágico × 100 / (100 + resistência), no mob e no jogador; o
  *                     crítico ignora a defesa
  *
  * Depois do dano ({@link #onApplied}), com o valor final que saiu da vida:
- *   1. Jogador ferido marca o momento (regeneração), interrompe conjuração e gasta a armadura
- *   2. Mob ferido     soma agro para quem bateu
+ *   1. Jogador ferido marca o momento (regeneração, combate), interrompe conjuração e gasta a armadura
+ *   2. Mob ferido     soma agro para quem bateu; o jogador que bateu fica "em combate" (regeneração de mana)
  *   3. Números de dano (o crítico aparece diferente)
  */
 public final class DamagePipeline {
@@ -78,8 +79,13 @@ public final class DamagePipeline {
         boolean magic = source.is(MAGIC);
         boolean crit = false;
 
-        // 2. Golpe físico do jogador
-        if (attacker instanceof ServerPlayer player && !magic && source.getDirectEntity() == player
+        // 2. Golpe físico do jogador. O corpo a corpo já chega com o número feito (MeleeStrike): só o crítico vem dele.
+        if (com.oldstories.combat.melee.MeleeStrike.isMelee(source)) {
+            crit = com.oldstories.combat.melee.MeleeStrike.pendingCrit();
+            if (crit) {
+                CRITS.put(victim.getId(), victim.level().getGameTime());
+            }
+        } else if (attacker instanceof ServerPlayer player && !magic && source.getDirectEntity() == player
                 && victim != player) {
             PhysicalAttack.Strike strike = PhysicalAttack.resolve(player, victim);
             if (strike.cancel()) {
@@ -93,14 +99,6 @@ public final class DamagePipeline {
             }
         }
 
-        // 3. Poder mágico
-        if (attacker instanceof ServerPlayer player && magic) {
-            float power = PlayerStatsManager.get(player).stats().get("magic_power");
-            if (power != 0) {
-                event.setAmount(event.getAmount() * (1F + power / 100F));
-            }
-        }
-
         if (victim instanceof ServerPlayer player) {
             // 4. Esquiva
             if (SkillManager.isDodging(player)) {
@@ -108,6 +106,8 @@ public final class DamagePipeline {
                 DamageNumbers.send(player, player, 0, DamageNumbers.Kind.DODGED);
                 return;
             }
+            // 4b. Bloqueio com escudo de mão (COMBATE_CORPO_A_CORPO 7.2): pela frente, gastando stamina
+            event.setAmount(com.oldstories.combat.melee.ShieldBlock.onIncoming(player, source, event.getAmount()));
             // 5. Escudo
             float remaining = SkillManager.absorbWithShield(player, event.getAmount());
             if (remaining <= 0) {
@@ -123,7 +123,10 @@ public final class DamagePipeline {
 
         // 6. Defesas do mob
         if (victim instanceof RpgMob mob) {
-            float value = magic ? mob.getResistance() : crit ? 0F : mob.getDefense();
+            // físico: a armadura rachada (katar) tira um tanto, e a lança perfura (COMBATE_CORPO_A_CORPO 6)
+            float value = magic ? mob.getResistance() : crit ? 0F : mob.getDefense()
+                    * com.oldstories.combat.melee.WeaponEffects.defenseFactor(mob)
+                    * (1F - com.oldstories.combat.melee.MeleeStrike.pendingPierce());
             event.setAmount(CharacterStats.reduce(event.getAmount(), value));
         }
     }
@@ -152,6 +155,9 @@ public final class DamagePipeline {
         // 2. Mob ferido
         if (victim instanceof RpgMob mob && attacker instanceof Player player) {
             mob.addThreat(player, damage);
+        }
+        if (attacker instanceof ServerPlayer player && attacker != victim) {
+            PlayerStatsManager.markCombat(player);
         }
 
         // 3. Números de dano

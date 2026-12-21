@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * HUD do personagem, no lugar dos corações, da fome e da XP vanilla.
  *
- *   Nv. 5  +3 pontos (K)
+ *   Nv. 5  +3 pontos (K)  +3 de skill (K)
  *   [ vida 120/150 ]  [ mana  80/90 ]
  *   ------------- stamina -------------
  *   ================ XP ================
@@ -41,6 +41,7 @@ public final class StatsHud {
     private static final int COLOR_CAST = 0xFFB57BFF;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
     private static final int COLOR_POINTS = 0xFFFFE066;
+    private static final int COLOR_SKILL_POINTS = 0xFF7FE0F0;
 
     /** Altura ocupada acima do fundo da tela, para outros elementos (ex.: bolhas de ar) desenharem acima. */
     private static final int RESERVED_HEIGHT = 56;
@@ -97,11 +98,20 @@ public final class StatsHud {
         Component levelText = Component.translatable("hud.oldstories.level", ClientStatsCache.level());
         graphics.drawString(font, levelText, left, textY, COLOR_TEXT, true);
 
+        int x = left + font.width(levelText) + 6;
         int points = ClientStatsCache.unspentPoints();
         if (points > 0) {
             Component pointsText = Component.translatable("hud.oldstories.points", points,
                     ClientKeys.CHARACTER_SCREEN.getTranslatedKeyMessage());
-            graphics.drawString(font, pointsText, left + font.width(levelText) + 6, textY, COLOR_POINTS, true);
+            graphics.drawString(font, pointsText, x, textY, COLOR_POINTS, true);
+            x += font.width(pointsText) + 6;
+        }
+        // pontos de skill livres (docs/CLASSES_MAGO.md seção 8)
+        int skillPoints = com.oldstories.client.ClientSkillTree.freePoints();
+        if (skillPoints > 0) {
+            Component skillText = Component.translatable("hud.oldstories.skill_points", skillPoints,
+                    ClientKeys.CHARACTER_SCREEN.getTranslatedKeyMessage());
+            graphics.drawString(font, skillText, x, textY, COLOR_SKILL_POINTS, true);
         }
     }
 

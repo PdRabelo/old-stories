@@ -44,7 +44,7 @@ public record MobAttack(
         Optional<String> followUp,
         List<MobRay> rays,
         Optional<MobBeam> beam,
-        int rechargeTicks) {
+        Rules rules) {
 
     public static final Codec<MobAttack> CODEC = RecordCodecBuilder.<MobAttack>create(instance -> instance.group(
             Codec.STRING.optionalFieldOf("anim", "attack").forGetter(MobAttack::anim),
@@ -62,8 +62,33 @@ public record MobAttack(
             Codec.STRING.optionalFieldOf("follow_up").forGetter(MobAttack::followUp),
             MobRay.CODEC.listOf().optionalFieldOf("rays", List.of()).forGetter(MobAttack::rays),
             MobBeam.CODEC.optionalFieldOf("beam").forGetter(MobAttack::beam),
-            Codec.intRange(0, 72000).optionalFieldOf("recharge_ticks", 0).forGetter(MobAttack::rechargeTicks)
+            Rules.CODEC.forGetter(MobAttack::rules)
     ).apply(instance, MobAttack::new)).validate(MobAttack::validate);
+
+    /**
+     * Regras do golpe, no mesmo nível do JSON dele (juntas num campo só pelo limite de 16 do codec):
+     * "recharge_ticks" (o golpe não volta antes disso) e "block": "unblockable" (o escudo não segura; o golpe
+     * telegrafado fica vermelho; docs/COMBATE_CORPO_A_CORPO.md C9 e 7.2). Padrão: bloqueável.
+     */
+    public record Rules(int rechargeTicks, String block) {
+        public static final List<String> BLOCKS = List.of("blockable", "unblockable");
+        public static final MapCodec<Rules> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.intRange(0, 72000).optionalFieldOf("recharge_ticks", 0).forGetter(Rules::rechargeTicks),
+                Codec.STRING.validate(b -> BLOCKS.contains(b) ? DataResult.success(b)
+                                : DataResult.error(() -> "block: '" + b + "' (use blockable ou unblockable)"))
+                        .optionalFieldOf("block", "blockable").forGetter(Rules::block)
+        ).apply(instance, Rules::new));
+    }
+
+    /** O golpe não volta antes de tantos ticks. */
+    public int rechargeTicks() {
+        return rules.rechargeTicks();
+    }
+
+    /** O escudo não segura este golpe. */
+    public boolean unblockable() {
+        return "unblockable".equals(rules.block());
+    }
 
     /**
      * Os sons do golpe, no mesmo nível do JSON dele (juntos num campo só pelo limite de 16 do codec): "sound" toca no

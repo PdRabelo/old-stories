@@ -218,7 +218,7 @@ def gerar(nome: str) -> tuple[Path, str]:
         if amostra:
             curvas[m] = (amostra.id, _curva(M.ler(LAB / "lutas" / nome / f"{amostra.id}.json.gz")))
     (pasta / "index.html").write_text(_html(nome, js, mobs, vereditos, testes, curvas), encoding="utf-8")
-    (pasta / "jogos.json").write_text(json.dumps([dict(asdict(j), acoes=dict(j.acoes)) for j in js + ja],
+    (pasta / "jogos.json").write_text(json.dumps([dict(asdict(j), acoes=dict(j.acoes), skills=dict(j.skills)) for j in js + ja],
                                                  ensure_ascii=False, default=str), encoding="utf-8")
     texto = resumo(nome, js, mobs, vereditos, testes)
     (pasta / "resumo.txt").write_text(texto, encoding="utf-8")

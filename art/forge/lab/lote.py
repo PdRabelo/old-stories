@@ -39,10 +39,11 @@ class Luta:
     mobs: int = 1
     modo: str = "estatistico"
     extra: dict | None = None       # F4: cerebro, kit, personagem
+    classe: str = "mage"
 
     def json(self) -> dict:
         d = {"id": self.id, "mob": f"oldstories:{self.mob}", "arena": self.arena, "bot": self.bot,
-             "semente": self.semente, "max_ticks": self.max_ticks, "classe": "oldstories:mage",
+             "semente": self.semente, "max_ticks": self.max_ticks, "classe": f"oldstories:{self.classe}",
              "nivel": self.nivel, "mobs": self.mobs, "dist": self.dist, "modo": self.modo}
         if self.extra:
             d.update(self.extra)
@@ -84,10 +85,41 @@ def montar(nome: str, mobs: list[str] | None = None, arenas: list[str] | None = 
     return arq
 
 
+def _lutas_f4(mobs, arenas, niveis, estilos, pontos, sementes, inerte, variante, max_s, dist, classe,
+              com_classe: bool) -> list[Luta]:
+    """As lutas de uma classe. Com várias classes no lote, a classe entra no id (<mob>.<arena>.<classe>.<bot>)."""
+    from . import cerebro as C
+    kit = C.kit(classe)
+    lutas: list[Luta] = []
+    pre = f"{classe}." if com_classe else ""
+    for m in mobs:
+        f = Q.ficha(m)
+        patamar = K.carregar(m).patamar
+        segundos = max_s or MAX_S.get(patamar, 120)
+        nivel_mob = max(1, f.nivel)
+        base = {"kit": C.kit_completo(classe, nivel_mob, variante), "personagem": C.personagem(nivel_mob, classe,
+                                                                                         variante=variante)}
+        d = _dist(f) if dist is None else dist
+        for ar in arenas:
+            for s in range(1, sementes + 1):
+                if inerte:
+                    lutas.append(Luta(f"{m}.{ar}.{pre}inerte.s{s}", m, ar, "inerte", s, int(segundos * 20),
+                                      nivel_mob, d, extra=base, classe=classe))
+                for nv in niveis:
+                    for es in estilos:
+                        for pt in (["meio"] if nv == "oraculo" else pontos):
+                            c = C.bloco(m, nv, pt, es, s)
+                            lutas.append(Luta(f"{m}.{ar}.{pre}{nv}-{es}-{pt}.s{s}", m, ar, "cerebro", s,
+                                              int(segundos * 20), nivel_mob, d, extra=dict(base, cerebro=c),
+                                              classe=classe))
+    return lutas
+
+
 def montar_f4(nome: str, mobs: list[str] | None = None, arenas: list[str] | None = None,
               niveis: list[str] | None = None, estilos: list[str] | None = None, pontos: list[str] | None = None,
               sementes: int = 5, inerte: bool = True, variante: str = "referencia", paralelo: int = 32,
-              max_s: float | None = None, dist: float | None = None, autoconsistencia: int = 0) -> Path:
+              max_s: float | None = None, dist: float | None = None, autoconsistencia: int = 0,
+              classe: str = "elementalist", classes: list[str] | None = None) -> Path:
     """O lote da F4: mob × arena × (nível, estilo, ponto da faixa) × semente, mais o bot inerte (a base da ordem dos
     níveis). Toda luta leva o kit e o personagem de referência; o bot com cérebro leva os parâmetros já sorteados.
     O oráculo não tem faixa: roda só no "meio". Id: <mob>.<arena>.<nivel>-<estilo>-<ponto>.s<n>."""
@@ -97,36 +129,23 @@ def montar_f4(nome: str, mobs: list[str] | None = None, arenas: list[str] | None
     niveis = niveis or ["novato", "medio", "bom", "oraculo"]
     estilos = estilos or ["kiter"]
     pontos = pontos or ["meio"]
-    kit = C.kit()
     lutas: list[Luta] = []
-    for m in mobs:
-        f = Q.ficha(m)
-        patamar = K.carregar(m).patamar
-        segundos = max_s or MAX_S.get(patamar, 120)
-        nivel_mob = max(1, f.nivel)
-        base = {"kit": kit, "personagem": C.personagem(nivel_mob, variante=variante)}
-        d = _dist(f) if dist is None else dist
-        for ar in arenas:
-            for s in range(1, sementes + 1):
-                if inerte:
-                    lutas.append(Luta(f"{m}.{ar}.inerte.s{s}", m, ar, "inerte", s, int(segundos * 20), nivel_mob, d,
-                                      extra=base))
-                for nv in niveis:
-                    for es in estilos:
-                        for pt in (["meio"] if nv == "oraculo" else pontos):
-                            c = C.bloco(m, nv, pt, es, s)
-                            lutas.append(Luta(f"{m}.{ar}.{nv}-{es}-{pt}.s{s}", m, ar, "cerebro", s,
-                                              int(segundos * 20), nivel_mob, d, extra=dict(base, cerebro=c)))
+    for classe in classes or [classe]:
+        lutas += _lutas_f4(mobs, arenas, niveis, estilos, pontos, sementes, inerte, variante, max_s, dist, classe,
+                           com_classe=bool(classes))
     if autoconsistencia:
+        classe = (classes or [classe])[0]
+        kit = C.kit(classe)
         # o lab_golpe: o novato colado (esquiva assim que reage) contra um golpe em área de preparo fixo, nos três
         # pontos da faixa, com muitas sementes (cada luta dá ~15 esquivas)
         f = Q.ficha("lab_golpe")
-        base = {"kit": kit, "personagem": C.personagem(max(1, f.nivel), variante=variante)}
+        base = {"kit": C.kit_completo(classe, max(1, f.nivel), variante),
+                "personagem": C.personagem(max(1, f.nivel), classe, variante=variante)}
         for pt in ("favoravel", "meio", "desfavoravel"):
             for s in range(1, autoconsistencia + 1):
                 c = C.bloco("lab_golpe", "novato", pt, "colado", s)
                 lutas.append(Luta(f"lab_golpe.plano.novato-colado-{pt}.s{s}", "lab_golpe", "plano", "cerebro", s,
-                                  60 * 20, max(1, f.nivel), 2.5, extra=dict(base, cerebro=c)))
+                                  60 * 20, max(1, f.nivel), 2.5, extra=dict(base, cerebro=c), classe=classe))
     LOTES.mkdir(parents=True, exist_ok=True)
     arq = LOTES / f"{nome}.json"
     arq.write_text(json.dumps({"nome": nome, "paralelo": paralelo, "lutas": [l.json() for l in lutas]},
@@ -134,7 +153,24 @@ def montar_f4(nome: str, mobs: list[str] | None = None, arenas: list[str] | None
     return arq
 
 
-def rodar(nome: str, espera_s: float = 4 * 3600, progresso: bool = True) -> dict:
+def montar_armas(nome: str, mobs: list[str], variantes: list[str], niveis: list[str], estilos: list[str],
+                 sementes: int = 2, paralelo: int = 32, classe: str = "lab_guerreiro") -> Path:
+    """O lote das armas (COMBATE_CORPO_A_CORPO 15.7): o guerreiro de referência com cada arma (as variantes do
+    personagem) × mob × nível × estilo × semente, só o golpe básico. Id: <variante>.<mob>.<arena>.<nivel>-<estilo>-meio.s<n>."""
+    lutas: list[Luta] = []
+    for v in variantes:
+        for l in _lutas_f4(mobs, ["plano"], niveis, estilos, ["meio"], sementes, False, v, None, None, classe,
+                           com_classe=False):
+            l.id = f"{v}.{l.id}"
+            lutas.append(l)
+    LOTES.mkdir(parents=True, exist_ok=True)
+    arq = LOTES / f"{nome}.json"
+    arq.write_text(json.dumps({"nome": nome, "paralelo": paralelo, "lutas": [l.json() for l in lutas]},
+                              ensure_ascii=False), encoding="utf-8")
+    return arq
+
+
+def rodar(nome: str, espera_s: float = 4 * 3600, progresso: bool = True, desligar: bool = True) -> dict:
     """Liga o servidor (ou usa um já ligado), roda o lote e espera acabar. Devolve o tempo e a contagem."""
     from . import servidor as S
     A.escrever()
@@ -168,7 +204,8 @@ def rodar(nome: str, espera_s: float = 4 * 3600, progresso: bool = True) -> dict
         else:
             raise TimeoutError("o lote não terminou a tempo")
     finally:
-        sv.desligar()
+        if desligar:
+            sv.desligar()
     return {"segundos_ligar": t_ligou - t0, "segundos_lote": time.time() - t_ligou, "lutas": total}
 
 

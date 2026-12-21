@@ -14,7 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Tela de personagem: nível, XP, recursos e distribuição de pontos de atributo. */
+/** Tela de personagem: nível, XP, recursos e distribuição de pontos de atributo. Aba ao lado: {@link SkillTreeScreen}. */
 public class CharacterScreen extends Screen {
     private static final int PANEL_WIDTH = 230;
     private static final int PANEL_HEIGHT = 244;
@@ -40,8 +40,9 @@ public class CharacterScreen extends Screen {
     @Override
     protected void init() {
         left = (width - PANEL_WIDTH) / 2;
-        top = (height - PANEL_HEIGHT) / 2;
+        top = (height - PANEL_HEIGHT) / 2 + 9;     // espaço para as abas em cima
         plusButtons.clear();
+        CharacterTabs.addButtons(CharacterTabs.Tab.CHARACTER, left, top, PANEL_WIDTH, this::addRenderableWidget);
 
         int y = top + ATTRIBUTES_Y;
         for (RpgAttribute attribute : RpgAttribute.values()) {

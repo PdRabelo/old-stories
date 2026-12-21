@@ -1,0 +1,83 @@
+{
+  "name": "Adagas duplas",
+  "hands": 1,
+  "charge_ticks": 10,
+  "effect": {
+    "type": "crit",
+    "percent": 10
+  },
+  "trail": {
+    "fx": "oldstories:melee_trail_dagger",
+    "length": 0.55
+  },
+  "hit_fx": "oldstories:melee_hit_blade",
+  "heavy_hit_fx": "oldstories:melee_hit_heavy",
+  "dps_ratio": 1.15,
+  "combo": [
+    {
+      "name": "pá-pá",
+      "windup": 3,
+      "active": 2,
+      "recover": 5,
+      "power": 65,
+      "shape": {
+        "type": "arc",
+        "angle": 80,
+        "range": 3.4
+      },
+      "offhand": {
+        "delay": 3,
+        "power": 35
+      }
+    },
+    {
+      "name": "pá-pá",
+      "windup": 3,
+      "active": 2,
+      "recover": 5,
+      "power": 65,
+      "shape": {
+        "type": "arc",
+        "angle": 80,
+        "range": 3.4
+      },
+      "offhand": {
+        "delay": 3,
+        "power": 35
+      }
+    },
+    {
+      "name": "pá-pá final",
+      "windup": 3,
+      "active": 2,
+      "recover": 8,
+      "power": 65,
+      "shape": {
+        "type": "arc",
+        "angle": 80,
+        "range": 3.4
+      },
+      "offhand": {
+        "delay": 3,
+        "power": 35
+      }
+    }
+  ],
+  "heavy": {
+    "name": "corte em X",
+    "windup": 3,
+    "active": 2,
+    "recover": 12,
+    "power": 180,
+    "shape": {
+      "type": "arc",
+      "angle": 90,
+      "range": 3.4
+    },
+    "offhand": {
+      "delay": 3,
+      "power": 35
+    },
+    "interrupt": true
+  }
+}

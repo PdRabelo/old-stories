@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/ford_pike.png",
-  "health": 12,
+  "size": "small", "health": 12,
   "damage": 3,
   "defense": 0,
   "speed": 0.25,

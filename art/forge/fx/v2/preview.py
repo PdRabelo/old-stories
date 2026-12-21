@@ -394,20 +394,28 @@ class Painter:
     def lights(self, img, frame_lights):
         """Luzes do tick (`FxLightLayer`): a textura de verdade (soma `ONE, ONE`: o RGB conta, o alfa não)."""
         h, w = img.shape[:2]
-        for L, t, a, strikes in frame_lights:
+        for item in frame_lights:
+            L, t, a, strikes = item[:4]
+            origin = item[4] if len(item) > 4 else (0.0, 0.0, 0.0)
+            ang = item[5] if len(item) > 5 else 0.0
             d = max(2, int(round(L.size.at(t) * self.scale * self.cam.ppb)))
-            key = ("light", L.texture, d)
+            step = round(math.degrees(ang) / 5) * 5 % 360 if ang else 0      # giro (spin) em degraus de 5 graus
+            key = ("light", L.texture, d, step)
             if key not in self.cache:
                 tex = self.sprites.texture(L.texture)
                 if tex is None:
                     tex = Image.new("RGBA", (2, 2), (255, 0, 255, 255))
-                self.cache[key] = np.asarray(tex.convert("RGB").resize((d, d), Image.BILINEAR), np.float32) / 255.0
+                tex = tex.convert("RGB").resize((d, d), Image.BILINEAR)
+                if step:
+                    tex = tex.rotate(-step, resample=Image.BILINEAR)     # o jogo gira no sentido horário
+                self.cache[key] = np.asarray(tex, np.float32) / 255.0
             spr = self.cache[key]
             col = np.asarray(L.color.at(t), np.float32) * a
             o = L.offset
             centers = [(s[0] + o[0] * self.scale, s[1] + o[1] * self.scale, s[2] + o[2] * self.scale)
-                       for s in strikes] if L.at_strikes else [(o[0] * self.scale, o[1] * self.scale,
-                                                                  o[2] * self.scale)]
+                       for s in strikes] if L.at_strikes else [(origin[0] + o[0] * self.scale,
+                                                                  origin[1] + o[1] * self.scale,
+                                                                  origin[2] + o[2] * self.scale)]
             if not centers:
                 continue
             pts = self.cam.project(centers)

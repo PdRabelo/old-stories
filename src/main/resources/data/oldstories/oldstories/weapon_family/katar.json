@@ -1,0 +1,75 @@
+{
+  "name": "Katar",
+  "hands": 2,
+  "charge_ticks": 12,
+  "effect": {
+    "type": "armor_crack",
+    "chance": 50,
+    "percent": 3,
+    "ticks": 100,
+    "max_stacks": 5
+  },
+  "trail": {
+    "fx": "oldstories:melee_trail_katar",
+    "length": 0.4
+  },
+  "hit_fx": "oldstories:melee_hit_blade",
+  "heavy_hit_fx": "oldstories:melee_hit_heavy",
+  "dps_ratio": 1.0,
+  "combo": [
+    {
+      "name": "estocada-soco",
+      "windup": 3,
+      "active": 2,
+      "recover": 4,
+      "power": 75,
+      "shape": {
+        "type": "line",
+        "width": 0.8,
+        "range": 3.6
+      }
+    },
+    {
+      "name": "estocada-soco",
+      "windup": 3,
+      "active": 2,
+      "recover": 4,
+      "power": 75,
+      "shape": {
+        "type": "line",
+        "width": 0.8,
+        "range": 3.6
+      }
+    },
+    {
+      "name": "estocada dupla",
+      "windup": 3,
+      "active": 2,
+      "recover": 9,
+      "power": 100,
+      "shape": {
+        "type": "line",
+        "width": 0.8,
+        "range": 3.6
+      }
+    }
+  ],
+  "heavy": {
+    "name": "três estocadas",
+    "windup": 3,
+    "active": 9,
+    "recover": 10,
+    "power": 90,
+    "shape": {
+      "type": "line",
+      "width": 0.8,
+      "range": 3.6
+    },
+    "strikes": 3,
+    "interrupt": true,
+    "effect": {
+      "sure": true,
+      "stacks": 3
+    }
+  }
+}

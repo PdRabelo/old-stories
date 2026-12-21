@@ -140,3 +140,30 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
 - **Cortante sem destoar:** o corte vem do contraste. Fio quase branco de um texel, halo da cor do tema e preto por fora,
   na própria textura; apagar a tela no impacto em vez de clarear. Branco em tudo destoou do boss corrompido.
 - Arcos concêntricos e parelhos no chão parecem disco ou radar: cada talho com o próprio centro, falhas e lascas.
+
+## Projétil Arcano, C4 (arcane_bolt, 2026-12-21)
+- **Coisa que gira presa a um projétil:** partícula renasce a cada tick (o ângulo e o quadro são pela idade dela), então
+  não gira contínuo. Um quadro só que acompanha e gira = `light` com textura e `spin` (rad/tick). Sem luz grande: a
+  `light` aqui é a própria runa, pequena, com `depth`.
+- **Uma coisa só dando a volta no corpo:** `mesh` `cylinder` (faixa baixa) com a textura preta e a runa num trecho, e
+  `spin`. Partículas num anel com `vortex` viram um punhado no arco, não "uma runa orbitando".
+- **Repintar um membro de família que divide textura:** os outros importam do módulo (cores, sprites, funções). Mova
+  a parte antiga para um módulo `<familia>_legacy.py` e aponte os outros para ele, até a vez deles.
+- **Som:** o usuário achou o cristal arcano estridente (centro em ~3 kHz, metade da energia acima de 2 kHz). Para jab,
+  mire o centro em ~1 kHz e quase nada acima de 2 kHz (`arcane` com `soft=1`). Meça com o centroide antes de mandar.
+- **Velocidade de projétil:** 1,4 bloco/tick some do olho; 0,9 (18 blocos/s) se lê na prévia em vários quadros. Ao
+  baixar a velocidade, aumente o `age` do `ribbon` para o fio continuar do mesmo tamanho em blocos.
+
+## Explosão Arcana, C4 (arcane_blast, 2026-12-21)
+- **Partícula que freia e para num raio:** no simulador (e no Java) o arrasto vem antes do passo, então a distância
+  total é `v·d/(1-d)`, não `v/(1-d)`. Para parar em `D`: `v = D·(1-d)/d`. A primeira prévia parou as lascas a meio raio.
+- **Área que cresce por rank:** os efeitos de evento já aceitam `radius`; o da fase (telegrafia) ganhou
+  `phases.<fase>.radius`. Ponha `radius` explícito no JSON base (o `values` dos ranks só troca campo que existe) e
+  escale todos juntos (`target.radius`, fase, cada `fx`). Curvas de puxão e empurrão são por distância/raio: valem igual.
+- **Selo grande em textura aditiva:** traço branco com halo lilás **na textura** (como a runa) e cor de passe no lilás e
+  violeta; branco puro com cor de passe clara sai tudo branco por cima do chão. Branco só nos clarões.
+- **Prévia de uma skill em vários efeitos** (conjuração, pulso, eco por cima): monte a sequência somando as
+  diferenças de cada efeito sobre o fundo, na mesma câmera, com os sons nos ticks da skill:
+  `python -m forge.fx.v2.compose seq arcane_blast arcane_blast_cast@0:12 arcane_blast_pulse@10 arcane_blast_echo@22`
+  (`:12` corta a conjuração onde o servidor a solta). O cartão de um efeito só não mostra o eco por cima do pulso.
+

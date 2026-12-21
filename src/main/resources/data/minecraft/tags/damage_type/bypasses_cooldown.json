@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "oldstories:storm",
-    "oldstories:vortex"
+    "oldstories:vortex",
+    "oldstories:melee",
+    "oldstories:bleed"
   ]
 }

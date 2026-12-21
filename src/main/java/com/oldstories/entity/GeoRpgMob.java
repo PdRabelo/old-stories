@@ -1368,7 +1368,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Golpe em andamento ou habilidade comandando o corpo: o controle de voo não mexe na velocidade. */
     public boolean isMovementScripted() {
-        return flightControlled || isTransitioning() || stunTicks > 0 || (isAttacking() && !isTrackingWindup());
+        return flightControlled || isTransitioning() || isStunned() || (isAttacking() && !isTrackingWindup());
     }
 
     /**
@@ -2009,7 +2009,23 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     public boolean canStartAttack() {
         return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch
                 && !isTransitioning() && !isHoldingStill() && guardTicks <= 0 && guardBrokenTicks <= 0 && !isArcing()
-                && !isDefeated() && stunTicks <= 0 && !partnerAttacking() && shellTicks <= 0 && !shellPending;
+                && !isDefeated() && !isStunned() && !partnerAttacking() && shellTicks <= 0 && !shellPending;
+    }
+
+    /**
+     * O golpe pesado do jogador interrompe o preparo de mob pequeno (docs/COMBATE_CORPO_A_CORPO.md 10): o golpe que
+     * ainda não bateu é largado e a animação de dor toca. Devolve se interrompeu.
+     */
+    public boolean interruptWindup() {
+        if (!isWindingUp() || isDefeated() || isTransitioning()) {
+            return false;
+        }
+        endAttack(false);
+        playAction(ANIM_HURT, hurtTicks);
+        if (isTracked()) {
+            telemetry().note("preparo interrompido pelo golpe pesado");
+        }
+        return true;
     }
 
     /** Armando o golpe (antes do primeiro impacto): ainda pode girar para o alvo. */
@@ -2213,6 +2229,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         entityData.set(DATA_ATTACKING, true);
         playAction(attack.anim(), attack.lengthTicks());
         attack.sound().ifPresent(sound -> sound.play(level(), this));
+        if (attack.unblockable() && level() instanceof ServerLevel server) {
+            // imbloqueável: o aviso fica vermelho (COMBATE_CORPO_A_CORPO C9)
+            server.sendParticles(new net.minecraft.core.particles.DustParticleOptions(
+                            new org.joml.Vector3f(0.95F, 0.08F, 0.05F), 1.6F),
+                    getX(), getY() + getBbHeight() * 0.7, getZ(), 18, getBbWidth() * 0.6, getBbHeight() * 0.35,
+                    getBbWidth() * 0.6, 0.0);
+        }
         return true;
     }
 
@@ -2915,9 +2938,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
      * atordoamento passou; senão empurra menos. Todo golpe soma lentidão. Nunca tira vida.
      */
     private void stagger(DamageSource source, Player player, float amount, BossKit.Stagger s) {
-        boolean skill = !(source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
+        boolean melee = com.oldstories.combat.melee.MeleeStrike.isMelee(source);
+        boolean skill = !melee && !(source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
                 && source.getDirectEntity() == player);
-        boolean critical = player.fallDistance > 0F && !player.onGround() && !player.isInWater();
+        // o pesado e o crítico do corpo a corpo contam como golpe forte
+        boolean critical = melee ? !com.oldstories.combat.melee.MeleeStrike.isPlainHit(source, player)
+                : player.fallDistance > 0F && !player.onGround() && !player.isInWater();
         boolean strong = amount >= s.strong() || skill || critical;
         long now = level().getGameTime();
         Vec3 from = source.getSourcePosition() != null ? source.getSourcePosition() : player.position();
@@ -2952,7 +2978,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** Atordoada agora (lacaio com "stagger"). */
     public boolean isStunned() {
-        return stunTicks > 0;
+        return stunTicks > 0 || hasEffect(com.oldstories.registry.ModEffects.STUNNED);
     }
 
     /** O quanto da velocidade sobra com a lentidão (1 = normal). */
@@ -3233,8 +3259,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             return false;
         }
         BossKit.Guard g = boss.guard().get();
-        boolean plainHit = source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
-                && source.getDirectEntity() == player;
+        // golpe comum: o clique do jogo, ou o golpe leve do corpo a corpo sem crítico (o pesado quebra a guarda)
+        boolean plainHit = com.oldstories.combat.melee.MeleeStrike.isPlainHit(source, player);
         boolean critical = player.fallDistance > 0F && !player.onGround() && !player.isInWater();
         if (!plainHit || critical) {
             telemetry.note(critical ? "guarda quebrada por crítico" : "guarda quebrada por skill");
@@ -3535,6 +3561,11 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
         }
         tickTemperament();
+        if (isAttacking() && hasEffect(com.oldstories.registry.ModEffects.STUNNED) && !isDefeated()) {
+            // atordoado pelo jogador (maça, queda do espadão; docs/COMBATE_CORPO_A_CORPO.md 6): larga o golpe
+            endAttack(false);
+            clearAction();
+        }
         if (isAttacking()) {
             if (isReturningHome() || returningToPerch) {
                 // Desistiu da luta (coleira ou volta ao poleiro): cancela o golpe.
@@ -3844,7 +3875,15 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
             if (miss == null) {
                 float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage() * phaseDamageMul();
-                if (victim.hurt(damageSources().mobAttack(this), damage)) {
+                // "block": "unblockable" no golpe: o escudo do jogador não segura (COMBATE_CORPO_A_CORPO C9)
+                com.oldstories.combat.melee.ShieldBlock.setUnblockable(attack.unblockable());
+                boolean landed;
+                try {
+                    landed = victim.hurt(damageSources().mobAttack(this), damage);
+                } finally {
+                    com.oldstories.combat.melee.ShieldBlock.setUnblockable(false);
+                }
+                if (landed) {
                     connected = true;
                     attackConnected = true;
                     setLastHurtMob(victim);

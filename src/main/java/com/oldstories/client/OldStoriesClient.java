@@ -91,6 +91,8 @@ public class OldStoriesClient {
      * anterior, então funciona também para outros jogadores e mobs, não só para o jogador local.
      */
     private static void registerItemProperties(FMLClientSetupEvent event) {
+        // a camada de animação do corpo a corpo (Player Animation Library: registro dentro do enqueueWork)
+        event.enqueueWork(com.oldstories.client.melee.MeleeAnimator::register);
         // oldstories:holding (docs/OFICIOS_FERRARIA.md 7): 0 tenaz vazia, 1 segurando peça fria, 2 peça quente.
         // Genérica como a de baixo; só pesa nos modelos que a citam (a arte da tenaz cheia ainda não existe).
         event.enqueueWork(() -> ItemProperties.registerGeneric(
@@ -185,11 +187,20 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(DamageNumberRenderer::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.StatusIconRenderer::onRenderLevel);   // estados em cima do mob
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.BossDebugRenderer::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(InventoryCoinsOverlay::onRender);
+        // corpo a corpo (docs/COMBATE_CORPO_A_CORPO.md): o botão de ataque, a máquina local, a lentidão, as poses
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.melee.ClientMelee::onClientTickPre);   // depois do ClientKeys
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.melee.ClientMelee::onInteractionKey);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.melee.ClientMelee::onMovementInput);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.melee.MeleeAnimator::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.melee.MeleeReachHud::onClientTick);
 
         // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
         ClientBridge.playFx = FxClient::play;
+        ClientBridge.meleeAnim = com.oldstories.client.melee.ClientMelee::onRemote;
+        ClientBridge.meleeHit = com.oldstories.client.melee.ClientMelee::onHit;
         ClientBridge.bossDebug = com.oldstories.client.render.BossDebugRenderer::receive;
         ClientBridge.releaseFx = FxClient::release;
         ClientBridge.zoneTick = FxClient::zoneTick;
@@ -225,6 +236,8 @@ public class OldStoriesClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.RentalHud.ID,
                 com.oldstories.client.hud.RentalHud::render);                              // cronômetro do aluguel
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ClientSmithing.HUD, ClientSmithing::render);  // mini-jogos
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.melee.MeleeReachHud.ID,
+                com.oldstories.client.melee.MeleeReachHud::render);                       // alcance do golpe
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, FxClient.SCREEN_LAYER, FxClient::renderScreen);   // clarão V2
         event.registerAboveAll(FxDebug.LAYER, FxDebug::render);                                                   // /osfx debug
     }
@@ -271,6 +284,7 @@ public class OldStoriesClient {
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientStatsCache.reset();
         ClientSkillState.reset();
+        ClientSkillTree.reset();
         CombatMode.resetClient();
         ClientDamageNumbers.reset();
         ClientQuestLog.reset();
@@ -280,5 +294,8 @@ public class OldStoriesClient {
         ClientSmithing.reset();
         ClientSmithKnowledge.clear();
         FxClient.reset();
+        com.oldstories.client.melee.ClientMelee.reset();
+        com.oldstories.client.melee.MeleeAnimator.reset();
+        com.oldstories.client.melee.MeleeHandFrames.reset();
     }
 }

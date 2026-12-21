@@ -62,6 +62,10 @@ class Jogo:
     giro_max: float = 0.0
     esquivas: list = field(default_factory=list)         # (tick, golpe, deu certo)
     golpes_oraculo: dict = field(default_factory=dict)   # golpe -> [instâncias com ameaça, instâncias que acertaram]
+    classe: str = ""
+    presos: int = 0                 # vezes que o bot ficou preso (querendo andar, parado 30 ticks)
+    skills: Counter = field(default_factory=Counter)     # slot -> vezes que a skill saiu
+    sem_mana: float = 0.0           # fração da luta com mana abaixo do custo do projétil de encher
 
     @property
     def grupo(self) -> tuple:
@@ -81,7 +85,7 @@ def analisar(d: dict) -> Jogo:
     nivel, estilo, ponto = _rotulo(h)
     j = Jogo(id=h["id"], mob=h["mob"].split(":")[-1], arena=h["arena"], bot=h["bot"], nivel=nivel, estilo=estilo,
              ponto=ponto, semente=h["semente"], motivo=fim["motivo"], invalida=fim.get("invalida"),
-             ticks=fim["ticks"], params=h.get("cerebro") or {})
+             ticks=fim["ticks"], params=h.get("cerebro") or {}, classe=h.get("classe", "").split(":")[-1])
     if j.invalida:
         return j
     bot = d["bot"]
@@ -181,6 +185,12 @@ def _ritmo(j: Jogo, d: dict, vida_max: float) -> None:
 def _cerebro(j: Jogo, d: dict) -> None:
     ev = d["eventos"]
     bot = d["bot"]
+    j.presos = sum(1 for e in ev if e["tipo"] == "bot_preso")
+    j.skills = Counter(e["slot"] for e in ev if e["tipo"] == "skill")
+    kit = d["cabecalho"].get("kit") or []
+    enche = min((s["mana"] for s in kit if s.get("tipo") == "projetil"), default=None)
+    if enche is not None and bot:
+        j.sem_mana = sum(1 for b in bot if b[5] < enche) / len(bot)
     for e in ev:
         if e["tipo"] == "resposta":
             j.acoes[e["acao"]] += 1

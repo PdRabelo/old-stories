@@ -1,69 +1,90 @@
-# Ficha: Projétil Arcano (`arcane_bolt`)
+# Ficha: Projétil Arcano (`arcane_bolt`), C4 da reforma do Mago
 
-> Status: aprovada e prévia aprovada em 2026-11-27 | instalada em 2026-11-27 (migração V2) | aguardando teste no jogo
+> Status: aprovada 2026-12-21 (C4) | prévia aprovada 2026-12-21 (depois de som menos estridente e tiro mais lento) |
+> instalada 2026-12-21 (Java das cargas e do atravessar sem compilar) | aguardando teste no jogo | a ficha da migração V2 (2026-11-27) está em
+> `art/forge/out/fx/_installed_before_v2/skill_arcane_bolt_ficha_migracao.md`
 
 ## Conceito
-- **Uma frase:** o Elementalista solta uma centelha arcana instável: uma esfera de luz fria, rápida e nervosa, que risca
-  o ar com um fio de luz e se desfaz num estalo geométrico no alvo.
-- **Quem conjura:** Elementalista. **Barra:** sim, 1ª posição (já está lá; id mantido, decisão 14).
-- **Elemento e fantasia:** arcano; "poder bruto, frágil" (GDD): energia que mal se contém. Luz **somada** (brilha), azul-
-  esverdeada, com arestas duras. É o oposto do Jato: o Jato é água translúcida e pesada; a centelha é luz, fina e
-  tremida, sem gravidade, sem gota.
-- **Papel em combate:** o "jab" sem recarga e sem conjuração, o mais barato e o mais rápido da barra; gasta mana, não
-  tempo. Não prepara reação nenhuma (arcano é neutro).
-- **Momento-assinatura:** o fio de luz fino e tremido atrás da esfera, e o estalo no alvo: um anel e uma runa de luz
-  que abrem e somem em meio segundo.
-- **Referências:** o projétil de hoje (rastro do vanilla por elemento + `fx/arcane_burst` V1, anel de poeira ciano).
-  Paleta herdada do V1: `#9be3d6` (claro), `#4fb0b3` (corpo), `#2a6f7f` (fundo).
+- **Uma frase:** uma **seta rúnica**: a própria runa, branca com sombra lilás, gira no ar puxando um fio fino de luz,
+  e no alvo se parte em lascas e carimba um círculo rúnico no plano atingido.
+- **Quem conjura:** Mago (raiz da árvore, `skill_tree/mage.json`); é o tiro de base do Arcanista. **Barra:** a do
+  jogador (árvore de skills, C1/C2); continua na barra sugerida da classe.
+- **Elemento e fantasia:** arcano, magia pura e escrita, sem elemento. Paleta da família arcana (decidida em
+  2026-12-21): **branco com violeta pálido**, nada de azul (água e gelo). Luz somada, contida (é o jab).
+- **Papel em combate:** o tiro de base, barato e instantâneo, **sem spam**: recarga própria e mana de verdade
+  (C3). Tapa-buraco da rotação no começo; no fim é a raiz do Arcanista.
+- **Momento-assinatura:** a runa girando no voo e o carimbo rúnico que abre e some no plano atingido.
+- **Marcos no visual (discretos):** rank 3, uma runa pequena orbita a mão enquanto há carga guardada; rank 5, o tiro
+  atravessa o primeiro alvo soltando lascas e segue.
 
-## Jogo (o `skill()`): igual ao de hoje, no formato V2
-- **Custo e recarga:** 4 de mana, **sem recarga**, instantâneo (como hoje).
-- **Alvo:** projétil na direção da mira, sem gravidade, velocidade **2,0** bloco/tick (a de hoje), vida 40 ticks;
-  acerta um alvo (raio 0).
-- **Dano:** 5 + 1,0 por INT, elemento arcano, `indirectMagic` (como hoje). Sem status.
-- **Afeta:** regra padrão.
-- **Saída da mão:** `muzzle` (0,5 / 0,32 / 0,32) como o Jato (a fita colada na câmera já deu problema lá).
+## Jogo (o `skill()`), por rank (proposta calibrada na C3, `art/forge/lab/propostas/mage.json`)
+
+| Rank | Dano (% do Poder Mágico) | Mana | Recarga | Alcance | Marco |
+|---|---|---|---|---|---|
+| 1 | 40 | 7 | 2,0 s (40 ticks) | 6 | — |
+| 2 | 44 | 7 | 1,9 s (38) | 8 | — |
+| 3 | 48 | 8 | 1,8 s (36) | 10 | **2 cargas** (a recarga enche uma por vez) |
+| 4 | 49 | 8 | 1,8 s | 12 | — |
+| 5 | 52 | 9 | 1,8 s | 14 | **atravessa 1 alvo** |
+
+- **Alvo:** projétil reto na mira, velocidade **0,9 bloco/tick** (18 blocos/s; era 1,4, rápido demais para o olho,
+  pedido do usuário na prévia), sai da mão (`muzzle`), acerta um alvo
+  (dois no rank 5, nunca o mesmo duas vezes). Instantâneo.
+- **Dano:** `{"power": n}` (sai o `base` + `per_int`), elemento arcano, tipo `indirectMagic` como hoje. Sem estado.
+- **Ranks no JSON:** `values` para `events.bolt.damage.power`, `cost.mana`, `cooldown_ticks`, `events.bolt.range`;
+  `milestones` `"3": {"charges": 2}`, `"5": {"events.bolt.pierce": 1}`; `notes` dos dois marcos.
+- **Alcance e atenção (seção 6.3):** 14 no rank 5, abaixo do 1,5 × `follow_range` de todo mob menos os quatro de 9–10
+  (pendência 4 da spec, antes da C5).
 
 ## Linha do tempo
 | Fase | Ticks | Jogo | Visual | Som |
 |---|---|---|---|---|
-| disparo | 0 | projétil nasce | `arcane_bolt_cast`: faísca curta na mão (estrelinhas somadas + um anel pequeno virado para a frente) | estalo cristalino curto, agudo |
-| voo | 0 até acertar (≤ 40) | — | `arcane_bolt_flight`, preso ao projétil: **núcleo** somado (esfera de luz pulsante, `essential`), **fio de luz** (`ribbon` somada, ~4 blocos = 2 ticks de caminho, fina, que **treme** de lado), 2 runas pequenas girando em volta do núcleo, **faíscas** que soltam e somem sem cair (`along_path`), luz pontual que acompanha (enfeite) | zumbido agudo em laço, baixo |
-| impacto | tick do acerto | dano | `arcane_bolt_impact` virado pela face: **clarão** somado curto, **anel** que abre, **runa** (decalque somado, gira e some em ~10 ticks) no chão/parede, estilhaços de luz em leque, poeira ciano | estalo cristalino + `entity.experience_orb.pickup` grave baixo |
-| cauda | ~6 ticks após o fim | — | o fio encolhe até o ponto final | — |
+| disparo | 0 | projétil nasce; gasta 1 carga | `arcane_bolt_cast`: lascas brancas para a frente e um anel lilás pequeno na mão | `arcane_bolt_shot` (o de hoje, mais baixo) |
+| voo | 0 até acertar (≤ alcance / 1,4) | — | `arcane_bolt_flight`: **runa** branca girando (sprite, `essential`), **fio** fino branco → lilás (`ribbon`, `essential`), 2–3 glifos minúsculos soltos no caminho que somem em ~6 ticks | `arcane_bolt_hum` |
+| acerto | tick do acerto | dano | `arcane_bolt_impact` virado pela face: clarão curto pequeno, **carimbo rúnico** (decalque somado: círculo com runas, abre e gira, some em ~12 ticks, `essential`), **lascas** da runa em leque | `arcane_bolt_hit` |
+| atravessa (rank 5) | tick do 1º acerto | dano no 1º, o tiro segue | `arcane_bolt_pierce`: lascas passando pelo alvo na direção do voo, sem carimbo | `arcane_bolt_hit` baixo |
+| carga guardada (rank 3+) | enquanto as cargas estão cheias | — | `arcane_bolt_charge`, preso ao conjurador: uma runa pequena orbitando a mão, devagar; solta quando a carga é gasta | `arcane_bolt_charge` (tinido curto e baixo ao encher) |
 
 ## Visual
-- **Essential:** o núcleo e o fio (a leitura do projétil em voo, rápido a 2 blocos/tick), e o anel do impacto.
-- **Enfeite:** runas em volta, faíscas, luz pontual, runa no chão, estilhaços, o disparo na mão.
-- **Cor e luz:** tudo **somado** (arcano brilha): claro `#9be3d6`, corpo `#4fb0b3`, fundo `#2a6f7f`; miolo quase branco
-  `#eafffb`. Poeira do impacto translúcida (não soma). Com shaders, o pacote faz o brilho; sem, a soma própria.
-- **Texturas e sprites novos:** `arcane_core` (núcleo: disco com borda dura e miolo), `arcane_rune` (4 runas
-  angulosas), `arcane_spark` (estrela de 4 pontas), `fx/arcane_bolt_trail` (fio com pulso correndo), `fx/arcane_glyph`
-  (círculo com cortes, para o decalque).
-- **Orçamento:** baixo (< 150 partículas vivas por tiro; o jab é usado muito).
-- **Avisos aceitos de propósito:** clarão curto no impacto (1 transição, pequeno); sem tremor de tela (jab).
+- **Essential:** a runa e o fio no voo; o carimbo no acerto.
+- **Enfeite:** glifos no caminho, lascas, clarão, anel do disparo, runa da carga.
+- **Cor:** branco `#f6f3ff` (miolo), lilás `#cbb8f0` (corpo), violeta `#8a74c9` (sombra), fundo `#4b3d7a`. Tudo somado,
+  sem `light` no voo (lição do jab: luz presa ao tiro enche a tela).
+- **Texturas novas:** `arcane_rune` (redesenho: 4 runas brancas de traço grosso, legíveis a 0,3 bloco),
+  `arcane_shard` (lascas), `fx/arcane_glyph` (carimbo: círculo duplo com runas na borda), `fx/arcane_bolt_trail`
+  (fio liso, sem zigue-zague: a runa já é o "nervoso").
+- **Orçamento:** < 120 vivas por tiro.
+- **Avisos aceitos:** clarão curto no acerto (pequeno, 1 transição).
 
 ## Som
 | Som | Receita / estilo | Categoria | Quando | Variantes |
 |---|---|---|---|---|
-| `arcane_bolt_shot` | receita nova `arcane` kind `shot` (estalo cristalino) | impact | disparo | 4 |
-| `arcane_bolt_hum` | `arcane` kind `loop` | sustain | voo (laço, baixo) | 1 |
-| `arcane_bolt_hit` | `arcane` kind `hit` | impact | impacto | 4 |
-Receita `arcane` é nova: vai para audição antes (é a primeira vez do arcano; o Arcano precisa ser reconhecível de
-olhos fechados e diferente de elétrico, que foi reprovado: nada de chiado). Se o usuário não quiser a receita nova,
-o fallback é vanilla em camada (`entity.experience_orb.pickup`, `block.amethyst_block.chime`).
+| `arcane_bolt_shot` | `arcane` kind `shot` (aprovado) | impact | disparo | 4 |
+| `arcane_bolt_hum` | `arcane` kind `loop` (aprovado) | sustain | voo | 1 |
+| `arcane_bolt_hit` | `arcane` kind `hit` (aprovado) | impact | acerto e atravessa | 4 |
+| `arcane_bolt_charge` | `arcane` kind `shot`, mais agudo e curto | ui | a carga enche | 2 |
+Volumes do jab: ~0,4 (lição). Sem receita nova, mas a `arcane` ganhou `soft` (0 a 1): na primeira prévia o usuário
+achou o cristal estridente (centro do som em 2,8–3,5 kHz); com `soft=1` o centro vai a 0,8–1,1 kHz, quase nada
+acima de 2 kHz. A Explosão e a Barreira seguem com `soft=0` (o som de antes) até a vez delas.
 
-## Lacunas do motor
-Nenhuma esperada: encanamento de projétil, `ribbon`, `along_path` e luz já existem. Dúvida a testar na prévia:
-**tremido do fio** (deslocamento lateral por noise no `ribbon`). Se a camada não tiver, aproximo por faíscas e
-largura variável; só peço Java novo se ficar visivelmente reto.
+## Lacunas do motor (feitas em 2026-12-21, Java sem compilar; previstas na spec, seção 6.1)
+1. **Cargas** (genérico): `"charges": n` na skill; a recarga enche uma por vez; `SkillState` guarda cargas e o tick
+   da próxima; a barra mostra o número no ícone e escurece só sem carga. `"charge_fx"`: efeito preso ao conjurador
+   enquanto as cargas estão cheias, solto quando uma é gasta (`FxReleasePayload`). Serve também ao Piscar (rank 5).
+2. **Atravessar** (genérico): `"pierce": n` no projétil; o tiro segue depois de acertar até n alvos a mais, nunca o
+   mesmo duas vezes; `"fx_pierce"` no acerto que atravessa. Serve à Lança (rank 3) e à Lâmina (rank 5).
+3. `"power"` no dano do projétil: já existe (C1).
+4. **Giro na `light`** (`spin`, radianos por tick no plano da tela): a runa do voo é um quadro só que acompanha o
+   tiro; partícula renasce a cada tick e não giraria contínuo. Java (`FxLightLayer`), simulador e prévia.
+5. **Bot do laboratório lê `power`** (`cerebro.kit`, `Kit.java`): sem isso ele daria dano zero ao Projétil.
 
 ## Teste no jogo
-1. `/oldstories skill list` mostra `oldstories:arcane_bolt (V2)`; `/osfx list` mostra os três efeitos.
-2. Disparar contra zumbis a 10–30 blocos: faísca na mão; esfera clara com fio tremido ~4 blocos; runas girando; faíscas
-   no caminho que somem no ar.
-3. No mob: dano no quadro do impacto, clarão, anel, estilhaços; no chão e na parede, a runa de luz no plano atingido.
-4. Sem recarga: segurar o botão dá uma centelha a cada clique, mana cai 4 por vez.
-5. `/osfx qualidade baixa`: núcleo, fio e anel ficam. `/osfx claroes reduzir`: o clarão some, o anel fica. Noite: o
-   brilho se destaca. Com shaders: o brilho vira bloom do pacote.
-6. Os outros projéteis (Explosão Arcana, Lança de Pedra) seguem com o visual antigo, sem erro.
+1. `/reload` sem erro; Mago com `/oldstories skill learn oldstories:arcane_bolt`: rank 1, 7 de mana, 2 s de recarga,
+   alcance 6.
+2. No ar: a runa gira e o fio é branco com fim lilás, sem luz grande perto da câmera; no zumbi, o carimbo abre no plano
+   atingido e as lascas saem; dano ~40% do Poder Mágico (com o cajado e INT 9: ~13).
+3. Subir para o rank 3 (`skill points add`, `learn` mais duas vezes): o ícone mostra **2**; dois tiros seguidos, o ícone
+   vai a 0 e escurece; a primeira carga volta em 1,8 s. Com as duas cheias, a runa pequena orbita a mão (terceira
+   pessoa) e some no tiro.
+4. Rank 5: dois zumbis em fila: o primeiro solta lascas, o tiro segue e acerta o segundo; alcance 14.
+5. `/osfx qualidade baixa`: runa, fio e carimbo ficam. Noite: brilha sem estourar.

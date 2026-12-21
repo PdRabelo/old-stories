@@ -10,6 +10,12 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.DodgeImpulse;
+import com.oldstories.combat.melee.MeleeLunge;
+import com.oldstories.combat.melee.MeleeMachine;
+import com.oldstories.combat.melee.MeleeRules;
+import com.oldstories.combat.melee.MeleeServer;
+import com.oldstories.combat.melee.ShieldBlock;
+import com.oldstories.combat.melee.WeaponFamilies;
 import com.oldstories.lab.InputFrame;
 import com.oldstories.network.SyncStatsPayload;
 import com.oldstories.skill.SkillManager;
@@ -27,7 +33,12 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
@@ -100,6 +111,27 @@ public class BotPlayer extends ServerPlayer {
             ResourceLocation.withDefaultNamespace("sprinting"), 0.3F, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private float viewStamina;
     private float viewDodgeDistance;
+    /** Os números do personagem como o cliente os conhece (velocidade de ataque do corpo a corpo). */
+    private Map<String, Float> viewStats = Map.of();
+
+    // O corpo a corpo do lado do cliente (ClientMelee): a mesma máquina, as mesmas entradas
+    private final MeleeMachine melee = new MeleeMachine();
+    private boolean attackHeld;
+    private boolean blockHeld;
+    private int useSequence;
+    private final MeleeMachine.Listener meleeListener = new MeleeMachine.Listener() {
+        @Override
+        public void activeTick(MeleeMachine.Swing swing, int group, int tick) {
+            if (group == 0 && tick == 0) {
+                MeleeMachine.applyStep(BotPlayer.this, swing.move().step());     // o passo é do corpo
+            }
+        }
+
+        @Override
+        public void started(MeleeMachine.Swing swing) {
+            MeleeLunge.apply(BotPlayer.this, swing.move());                       // o puxão também
+        }
+    };
     private boolean viewCombatMode;
 
     // O corpo (lado do cliente)
@@ -271,15 +303,17 @@ public class BotPlayer extends ServerPlayer {
             boolean active = viewCombatMode;
             send(() -> CombatMode.setActive(this, active));
         }
-        if (frame.dodge() && DodgeImpulse.tryApply(this, dodgeGate, input.forwardImpulse, input.leftImpulse,
-                viewStamina, viewDodgeDistance)) {
+        if (frame.dodge() && melee.canDodge(0) && DodgeImpulse.tryApply(this, dodgeGate, input.forwardImpulse,
+                input.leftImpulse, viewStamina, viewDodgeDistance)) {
             tickEvents.add("esquiva");
-            send(() -> SkillManager.tryDodge(this));
+            melee.dodged(meleeListener);
+            send(() -> MeleeServer.handleDodge(this));
         }
         if (frame.skill() >= 0 && viewCombatMode) {
             int slot = frame.skill();
             send(() -> SkillManager.tryUse(this, slot));
         }
+        meleeClientTick(frame);
 
         if (!skipPhysicsForExperiment) {
             bodyPhysics(frame);
@@ -521,7 +555,69 @@ public class BotPlayer extends ServerPlayer {
                 && custom.payload() instanceof SyncStatsPayload stats) {
             viewStamina = stats.stamina();
             viewDodgeDistance = stats.stats().getOrDefault("dodge_distance", 0F);
+            viewStats = Map.copyOf(stats.stats());
         }
+    }
+
+    /**
+     * O corpo a corpo do cliente (ClientMelee.onClientTickPre, depois das teclas do mod): as bordas do botão de ataque
+     * viram "apertou" e "soltou" para as duas máquinas, a máquina do corpo anda (o passo do golpe) e o botão de usar
+     * levanta ou abaixa o escudo pelo pacote de usar item, como o cliente.
+     */
+    private void meleeClientTick(InputFrame frame) {
+        boolean holds = WeaponFamilies.holdsMelee(this);
+        boolean down = holds && frame.attack();
+        if (down != attackHeld) {
+            attackHeld = down;
+            if (down) {
+                melee.press();
+            } else {
+                melee.release();
+            }
+            send(() -> MeleeServer.input(this, down));
+        }
+        melee.tick(new MeleeMachine.Context() {
+            @Override
+            public ResourceLocation familyId() {
+                return WeaponFamilies.current(BotPlayer.this);
+            }
+
+            @Override
+            public float attackSpeed() {
+                ResourceLocation family = familyId();
+                return viewStats.getOrDefault("attack_speed", 0F)
+                        + (family == null ? 0F : viewStats.getOrDefault("attack_speed_" + family.getPath(), 0F));
+            }
+
+            @Override
+            public boolean canAct() {
+                return MeleeServer.canAct(BotPlayer.this);
+            }
+        }, meleeListener);
+        boolean raise = frame.block() && ShieldBlock.canRaise(this);
+        if (raise != blockHeld) {
+            blockHeld = raise;
+            if (raise) {
+                int seq = ++useSequence;
+                float yaw = bodyYaw;
+                float pitch = bodyPitch;
+                send(() -> connection.handleUseItem(new ServerboundUseItemPacket(InteractionHand.OFF_HAND, seq, yaw,
+                        pitch)));
+            } else {
+                send(() -> connection.handlePlayerAction(new ServerboundPlayerActionPacket(
+                        ServerboundPlayerActionPacket.Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.DOWN)));
+            }
+        }
+        float factor = melee.moveFactor();
+        if (ShieldBlock.isBlocking(this)) {
+            factor *= MeleeRules.get().blockMove() / 0.2F;
+        }
+        input.meleeFactor = factor;
+    }
+
+    /** A máquina do corpo a corpo do lado do cliente (para o cérebro ler o golpe em andamento). */
+    public MeleeMachine melee() {
+        return melee;
     }
 
     // --- C: os pacotes do cliente chegam ao servidor ----------------------------------------------------------

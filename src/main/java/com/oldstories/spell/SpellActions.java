@@ -50,6 +50,8 @@ import net.minecraft.world.phys.Vec3;
  *               mira no ponto da mira (SpellProjectile.shoot).
  *               "range": alcance em blocos (0 = o padrão de 40 ticks de voo); a vida do projétil é range / speed. É o
  *               número que a árvore de skills vai subir por nível.
+ *               "pierce": quantos alvos a mais atravessa (0 = para no primeiro); nunca acerta o mesmo duas vezes.
+ *               "fx_pierce": efeito V2 no acerto que atravessa (sem ele, o "fx_impact").
  * shield      { "type": "shield", "amount": { "base": 20, "per": { "int": 4 } }, "duration_ticks": 160,
  *               "fx": "oldstories:x_shell", "fx_hit": "oldstories:x_hit", "fx_break": "oldstories:x_break",
  *               "break_push": { "radius": 3, "strength": [[0, 0.5], [1, 0.15]], "lift": 0.1, "max_speed": 0.5 } }
@@ -376,7 +378,8 @@ public final class SpellActions {
 
     /** O projétil de hoje (só partículas; o rastro V2 vem com a migração das skills). Sai na direção da mira. */
     public record Projectile(Element element, Amount damage, float speed, float radius, int wetTicks,
-                             Optional<ResourceLocation> fxImpact, Optional<ResourceLocation> fx, Vec3 muzzle, float range)
+                             Optional<ResourceLocation> fxImpact, Optional<ResourceLocation> fx, Vec3 muzzle, float range,
+                             int pierce, Optional<ResourceLocation> fxPierce)
             implements SpellAction {
         static final MapCodec<Projectile> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Element.CODEC.optionalFieldOf("element", Element.ARCANE).forGetter(Projectile::element),
@@ -387,7 +390,9 @@ public final class SpellActions {
                 ResourceLocation.CODEC.optionalFieldOf("fx_impact").forGetter(Projectile::fxImpact),
                 ResourceLocation.CODEC.optionalFieldOf("fx").forGetter(Projectile::fx),
                 Vec3.CODEC.optionalFieldOf("muzzle", Vec3.ZERO).forGetter(Projectile::muzzle),
-                Codec.floatRange(0F, 256F).optionalFieldOf("range", 0F).forGetter(Projectile::range)
+                Codec.floatRange(0F, 256F).optionalFieldOf("range", 0F).forGetter(Projectile::range),
+                Codec.intRange(0, 16).optionalFieldOf("pierce", 0).forGetter(Projectile::pierce),
+                ResourceLocation.CODEC.optionalFieldOf("fx_pierce").forGetter(Projectile::fxPierce)
         ).apply(instance, Projectile::new));
 
         @Override
@@ -398,7 +403,8 @@ public final class SpellActions {
         @Override
         public void run(SkillRun run, int index) {
             SpellProjectile.shoot(run.caster().entity(), damage.value(run.caster()), radius, speed, element, wetTicks,
-                    fxImpact.orElse(null), fx.orElse(null), run.projectileSeed(), muzzle, range);
+                    fxImpact.orElse(null), fx.orElse(null), run.projectileSeed(), muzzle, range, pierce,
+                    fxPierce.orElse(null));
         }
     }
 

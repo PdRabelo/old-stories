@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/fallen_champion.png",
-  "health": 1500,
+  "size": "boss", "health": 1500,
   "damage": 20,
   "defense": 14,
   "resistance": 8,

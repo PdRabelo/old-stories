@@ -109,10 +109,14 @@ public final class CombatMode {
     // Bloqueado: usar o item da mão (no ar ou em um bloco) e quebrar blocos.
     // Liberado: interagir com blocos (portas, baús, alavancas) e com entidades (NPCs).
 
-    /** Usar o item da mão no ar (comer, beber, atirar com arco...). */
+    /**
+     * Usar o item da mão no ar (comer, beber, atirar com arco...). O escudo da mão secundária é a exceção: levantar o
+     * escudo é bloquear (docs/COMBATE_CORPO_A_CORPO.md 7.2).
+     */
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (isActive(event.getEntity())) {
+        if (isActive(event.getEntity()) && !(event.getHand() == net.minecraft.world.InteractionHand.OFF_HAND
+                && com.oldstories.combat.melee.ShieldBlock.shieldOf(event.getItemStack()) != null)) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
         }

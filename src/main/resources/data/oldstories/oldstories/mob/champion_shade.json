@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/champion_shade.png",
-  "health": 200,
+  "size": "boss", "health": 200,
   "damage": 20,
   "defense": 0,
   "speed": 0.3,

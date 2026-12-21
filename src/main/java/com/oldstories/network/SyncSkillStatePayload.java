@@ -5,9 +5,10 @@ import java.util.List;
 
 import com.oldstories.OldStories;
 import com.oldstories.player.ClassDefinition;
+import com.oldstories.player.PlayerStats;
 import com.oldstories.skill.Skill;
 import com.oldstories.skill.SkillState;
-import com.oldstories.skill.Skills;
+import com.oldstories.skill.SkillTrees;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -20,13 +21,16 @@ import net.minecraft.resources.ResourceLocation;
  * recargas restantes, conjuração e escudo. O cliente não lê os JSONs de skill: tudo vem daqui.
  * Os tempos vão como "ticks restantes"; o cliente conta para baixo sozinho até o próximo envio.
  */
-public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, int globalCooldownRemaining,
-                                    String castingName, int castTotal, int castRemaining,
+public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, int[] charges,
+                                    int globalCooldownRemaining, String castingName, int castTotal, int castRemaining,
                                     float shield, float shieldMax) implements CustomPacketPayload {
 
-    /** O que a barra mostra de uma skill. {@link #EMPTY} = slot vazio. */
-    public record Slot(String name, ResourceLocation icon, float manaCost, int cooldownTicks) {
-        public static final Slot EMPTY = new Slot("", BuiltInRegistries.ITEM.getDefaultKey(), 0, 0);
+    /**
+     * O que a barra mostra de uma skill. {@link #EMPTY} = slot vazio. {@code maxCharges} > 1: a skill guarda cargas
+     * (o número aparece no ícone; {@code cooldownRemaining} é o tempo até a próxima carga).
+     */
+    public record Slot(String name, ResourceLocation icon, float manaCost, int cooldownTicks, int maxCharges) {
+        public static final Slot EMPTY = new Slot("", BuiltInRegistries.ITEM.getDefaultKey(), 0, 0, 1);
 
         public boolean isEmpty() {
             return name.isEmpty();
@@ -38,18 +42,20 @@ public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, i
     public static final StreamCodec<FriendlyByteBuf, SyncSkillStatePayload> STREAM_CODEC =
             StreamCodec.ofMember(SyncSkillStatePayload::write, SyncSkillStatePayload::read);
 
-    public static SyncSkillStatePayload from(ClassDefinition playerClass, SkillState state, long now) {
+    public static SyncSkillStatePayload from(PlayerStats stats, SkillState state, long now) {
         List<Slot> slots = new ArrayList<>();
         int[] cooldowns = new int[ClassDefinition.SKILL_BAR_SIZE];
+        int[] charges = new int[ClassDefinition.SKILL_BAR_SIZE];
         for (int i = 0; i < ClassDefinition.SKILL_BAR_SIZE; i++) {
-            Skill skill = playerClass == null ? null : Skills.get(playerClass.skillInSlot(i));
+            Skill skill = SkillTrees.skillInSlot(stats, i);
             if (skill == null) {
                 slots.add(Slot.EMPTY);
                 continue;
             }
             slots.add(new Slot(skill.definition().name(), BuiltInRegistries.ITEM.getKey(skill.definition().icon()),
-                    skill.manaCost(), skill.cooldownTicks()));
-            cooldowns[i] = (int) Math.max(0, state.cooldownUntil(skill) - now);
+                    skill.manaCost(), skill.cooldownTicks(), skill.charges()));
+            cooldowns[i] = state.nextChargeIn(skill, now);     // sem cargas: o que falta da recarga
+            charges[i] = state.charges(skill, now);
         }
         int gcd = (int) Math.max(0, state.globalCooldownUntil() - now);
         String casting = "";
@@ -60,7 +66,7 @@ public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, i
             castTotal = (int) (state.castEnd() - state.castStart());
             castRemaining = (int) Math.max(0, state.castEnd() - now);
         }
-        return new SyncSkillStatePayload(slots, cooldowns, gcd, casting, castTotal, castRemaining,
+        return new SyncSkillStatePayload(slots, cooldowns, charges, gcd, casting, castTotal, castRemaining,
                 state.shield(), state.shieldMax());
     }
 
@@ -71,8 +77,10 @@ public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, i
             buf.writeResourceLocation(slot.icon());
             buf.writeFloat(slot.manaCost());
             buf.writeVarInt(slot.cooldownTicks());
+            buf.writeVarInt(slot.maxCharges());
         }
         buf.writeVarIntArray(cooldownRemaining);
+        buf.writeVarIntArray(charges);
         buf.writeVarInt(globalCooldownRemaining);
         buf.writeUtf(castingName);
         buf.writeVarInt(castTotal);
@@ -85,10 +93,11 @@ public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, i
         int size = Math.min(buf.readVarInt(), ClassDefinition.SKILL_BAR_SIZE);
         List<Slot> slots = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            slots.add(new Slot(buf.readUtf(), buf.readResourceLocation(), buf.readFloat(), buf.readVarInt()));
+            slots.add(new Slot(buf.readUtf(), buf.readResourceLocation(), buf.readFloat(), buf.readVarInt(),
+                    buf.readVarInt()));
         }
-        return new SyncSkillStatePayload(slots, buf.readVarIntArray(), buf.readVarInt(), buf.readUtf(),
-                buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat());
+        return new SyncSkillStatePayload(slots, buf.readVarIntArray(), buf.readVarIntArray(), buf.readVarInt(),
+                buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat());
     }
 
     @Override

@@ -60,6 +60,9 @@ public class SpellProjectile extends ThrowableProjectile {
             SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> DATA_START =
             SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.LONG);
+    /** Quantos alvos ainda atravessa (o cliente também precisa: senão "pousa" o visual no primeiro). */
+    private static final EntityDataAccessor<Integer> DATA_PIERCE =
+            SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.INT);
     private static final ParticleOptions EARTH_DUST =
             new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
 
@@ -71,6 +74,10 @@ public class SpellProjectile extends ThrowableProjectile {
     private ResourceLocation impactFx;
     /** Já acertou (cliente): fica parado no ponto até o servidor tirá-lo. */
     private boolean landed;
+    /** Efeito V2 do acerto que atravessa (null: o de impacto). */
+    @Nullable private ResourceLocation pierceFx;
+    /** Quem já foi atravessado (nos dois lados): não acerta de novo enquanto passa por dentro dele. */
+    private final java.util.Set<Integer> pierced = new java.util.HashSet<>();
 
     /** Visual de voo no cliente (guardado pelo {@code FxClient}; Object para a classe comum não citar o cliente). */
     @Nullable public Object clientFx;
@@ -85,7 +92,7 @@ public class SpellProjectile extends ThrowableProjectile {
 
     public static void shoot(LivingEntity shooter, float damage, float areaRadius, float speed, Element element,
                              int wetTicks, ResourceLocation impactFx) {
-        shoot(shooter, damage, areaRadius, speed, element, wetTicks, impactFx, null, 0L, Vec3.ZERO, 0F);
+        shoot(shooter, damage, areaRadius, speed, element, wetTicks, impactFx, null, 0L, Vec3.ZERO, 0F, 0, null);
     }
 
     /**
@@ -95,10 +102,12 @@ public class SpellProjectile extends ThrowableProjectile {
      *                 Fora do olho, o voo mira no ponto da mira (bloco ou entidade que o olho vê até o alcance), então
      *                 o tiro continua indo para onde o jogador aponta; sair do olho deixava a fita colada na câmera.
      * @param range    alcance em blocos (vida = range / speed ticks); 0 = o padrão ({@link #MAX_LIFETIME_TICKS})
+     * @param pierce   quantos alvos a mais atravessa (0 = para no primeiro; só sem raio de explosão)
+     * @param pierceFx efeito V2 no acerto que atravessa (null: o de impacto)
      */
     public static void shoot(LivingEntity shooter, float damage, float areaRadius, float speed, Element element,
                              int wetTicks, @Nullable ResourceLocation impactFx, @Nullable ResourceLocation flightFx,
-                             long seed, Vec3 muzzle, float range) {
+                             long seed, Vec3 muzzle, float range, int pierce, @Nullable ResourceLocation pierceFx) {
         SpellProjectile projectile = new SpellProjectile(shooter, shooter.level());
         if (range > 0F) {
             projectile.lifetimeTicks = Math.max(1, (int) Math.ceil(range / speed));
@@ -113,6 +122,8 @@ public class SpellProjectile extends ThrowableProjectile {
         projectile.element = element;
         projectile.wetTicks = wetTicks;
         projectile.impactFx = impactFx;
+        projectile.pierceFx = pierceFx;
+        projectile.entityData.set(DATA_PIERCE, areaRadius > 0 ? 0 : Math.max(0, pierce));
         Vec3 look = shooter.getLookAngle();
         if (muzzle.lengthSqr() > 1.0E-6) {
             Vec3 eye = shooter.getEyePosition();
@@ -157,6 +168,7 @@ public class SpellProjectile extends ThrowableProjectile {
         builder.define(DATA_FX, "");
         builder.define(DATA_SEED, 0L);
         builder.define(DATA_START, 0L);
+        builder.define(DATA_PIERCE, 0);
     }
 
     /** Efeito V2 de voo, ou null (visual antigo). */
@@ -219,7 +231,8 @@ public class SpellProjectile extends ThrowableProjectile {
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        return super.canHitEntity(target) && (!(target instanceof LivingEntity living) || affects(living));
+        return super.canHitEntity(target) && !pierced.contains(target.getId())
+                && (!(target instanceof LivingEntity living) || affects(living));
     }
 
     private boolean affects(LivingEntity target) {
@@ -231,6 +244,22 @@ public class SpellProjectile extends ThrowableProjectile {
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
+        //  atravessa (docs/CLASSES_MAGO.md 6.1, Projétil rank 5): acerta, segue, e nunca acerta o mesmo de novo
+        if (result instanceof EntityHitResult through && entityData.get(DATA_PIERCE) > 0) {
+            pierced.add(through.getEntity().getId());
+            if (!level().isClientSide()) {
+                entityData.set(DATA_PIERCE, entityData.get(DATA_PIERCE) - 1);
+                hit(through.getEntity());
+                if (level() instanceof ServerLevel serverLevel) {
+                    ResourceLocation fx = pierceFx != null ? pierceFx : impactFx;
+                    if (fx != null) {
+                        FxNet.play(serverLevel, fx, result.getLocation(), getDeltaMovement(), 0F, null, getOwner(),
+                                List.of());
+                    }
+                }
+            }
+            return;
+        }
         if (level().isClientSide()) {
             if (getFlightFx() != null) {
                 landed = true;

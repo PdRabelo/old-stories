@@ -11,9 +11,18 @@ public final class Skills {
     public static final DataDefinitions<SkillDefinition> SKILLS =
             new DataDefinitions<>("oldstories/skill", SkillDefinition.CODEC, "skill");
 
-    /** A skill com esse id, ou null. */
+    /** A skill com esse id no rank 1, ou null (skills de teste, reações, laboratório com barra fixa). */
     public static Skill get(ResourceLocation id) {
+        return get(id, 1);
+    }
+
+    /** A skill com esse id naquele rank (entre 1 e o máximo dela), ou null. */
+    public static Skill get(ResourceLocation id, int rank) {
         SkillDefinition definition = SKILLS.get(id);
-        return definition == null ? null : new Skill(id, definition);
+        if (definition == null) {
+            return null;
+        }
+        int clamped = Math.max(1, Math.min(rank, definition.maxRank()));
+        return new Skill(id, definition.atRank(clamped), clamped);
     }
 }

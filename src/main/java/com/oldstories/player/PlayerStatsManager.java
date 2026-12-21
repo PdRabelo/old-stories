@@ -4,6 +4,7 @@ import com.oldstories.OldStories;
 import com.oldstories.network.SyncStatsPayload;
 import com.oldstories.registry.ModAttachments;
 import com.oldstories.skill.SkillManager;
+import com.oldstories.skill.SkillTrees;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -44,6 +45,7 @@ public final class PlayerStatsManager {
 
     public static void onLogin(ServerPlayer player) {
         PlayerStats stats = get(player);
+        SkillTrees.onLogin(stats);
         refresh(player);
         // Conserto de save: um /kill antigo deixou vida e absorção NaN gravadas (tela torta, flicker e travada).
         if (Float.isNaN(player.getHealth())) {
@@ -81,8 +83,17 @@ public final class PlayerStatsManager {
         if (outOfCombat && player.getHealth() < player.getMaxHealth()) {
             player.heal(player.getMaxHealth() * StatFormulas.HEALTH_REGEN_PER_SECOND / 20F);
         }
-        stats.setMana(stats.getMana() + stats.getMaxMana() * StatFormulas.MANA_REGEN_PER_SECOND / 20F);
-        stats.setStamina(stats.getStamina() + stats.stats().get("stamina_regen") / 20F);
+        // Mana: "mana_regen" por segundo em combate; fora de combate, vezes o multiplicador (docs/CLASSES_MAGO.md 4).
+        CombatRules.OutOfCombat calm = CombatRules.rules().outOfCombat();
+        float manaRegen = stats.stats().get("mana_regen");
+        if (gameTime - stats.getLastCombatGameTime() >= calm.delayTicks()) {
+            manaRegen *= calm.manaRegenMultiplier();
+        }
+        stats.setMana(stats.getMana() + manaRegen / 20F);
+        // a stamina pausa depois de esquivar, bloquear ou usar skill, e com o escudo levantado (COMBATE_CORPO_A_CORPO 7.3)
+        if (!com.oldstories.combat.melee.ShieldBlock.Stamina.paused(player)) {
+            stats.setStamina(stats.getStamina() + stats.stats().get("stamina_regen") / 20F);
+        }
 
         if (stats.isDirty() && player.tickCount % SYNC_INTERVAL_TICKS == 0) {
             sync(player);
@@ -91,6 +102,11 @@ public final class PlayerStatsManager {
 
     public static void onHurt(ServerPlayer player) {
         get(player).setLastHurtGameTime(player.serverLevel().getGameTime());
+    }
+
+    /** Causou dano ou conjurou: está em combate (a mana regenera no ritmo de combate). */
+    public static void markCombat(ServerPlayer player) {
+        get(player).setLastCombatGameTime(player.serverLevel().getGameTime());
     }
 
     // --- Progressão ---
@@ -143,15 +159,21 @@ public final class PlayerStatsManager {
         return true;
     }
 
-    /** Troca a classe (evolução). A barra de skills muda junto. Retorna false se a classe não existir. */
+    /**
+     * Troca a classe (classe base ou evolução). Na primeira classe com árvore, os pontos de skill começam a contar.
+     * Não confere os pré-requisitos da evolução: quem chama (quest, comando) confere com
+     * {@link SkillTrees#evolutionBlocker}. Retorna false se a classe não existir.
+     */
     public static boolean setClass(ServerPlayer player, ResourceLocation classId) {
         ClassDefinition definition = ClassDefinition.get(classId);
         if (definition == null) {
             OldStories.LOGGER.warn("Classe {} não existe", classId);
             return false;
         }
-        get(player).setClassId(classId);
-        sync(player);
+        PlayerStats stats = get(player);
+        stats.setClassId(classId);
+        SkillTrees.onClassChanged(stats, definition);
+        refresh(player);
         SkillManager.sync(player);
         player.sendSystemMessage(Component.translatable("message.oldstories.class_changed", definition.name())
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -202,6 +224,11 @@ public final class PlayerStatsManager {
         stats.setStamina(stats.getMaxStamina());
         player.sendSystemMessage(Component.translatable("message.oldstories.level_up", stats.getLevel())
                 .withStyle(ChatFormatting.GOLD));
+        int freeSkillPoints = SkillTrees.freePoints(stats);
+        if (stats.skills().fromLevel() > 0 && freeSkillPoints > 0) {
+            player.sendSystemMessage(Component.translatable("message.oldstories.skill_points", freeSkillPoints)
+                    .withStyle(ChatFormatting.AQUA));
+        }
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
                 SoundSource.PLAYERS, 0.8F, 1.0F);
     }
@@ -215,6 +242,7 @@ public final class PlayerStatsManager {
      */
     public static void refresh(ServerPlayer player) {
         PlayerStats stats = get(player);
+        stats.setPassives(SkillTrees.passiveStats(stats));
         stats.setEquipment(com.oldstories.equipment.Equipment.collect(player));
         applyMaxHealth(player, stats);
         CharacterStats c = stats.stats();
@@ -225,6 +253,7 @@ public final class PlayerStatsManager {
         setModifier(player, Attributes.ENTITY_INTERACTION_RANGE, REACH_MODIFIER, c.get("reach"),
                 AttributeModifier.Operation.ADD_VALUE);
         sync(player);
+        SkillTrees.syncTree(player);     // nível, classe e ranks mudam os pontos livres e o que dá para subir
     }
 
     private static void setModifier(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,

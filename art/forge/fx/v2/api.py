@@ -151,7 +151,7 @@ SCHEMA = {
     },
     "light": {
         "texture": "str", "size": "curve", "color": "color", "alpha": "curve", "flicker": "num", "offset": "vec",
-        "anchor": {"origin", "strikes", "roots"}, "depth": "bool",
+        "anchor": {"origin", "strikes", "roots"}, "depth": "bool", "spin": "num",
     },
     "screen": {
         "color": "color", "alpha": "curve", "vignette": "num", "texture": "str", "range": "vec2", "flash": "bool",

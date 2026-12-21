@@ -70,6 +70,18 @@ public final class FxNet {
     }
 
     /**
+     * Como {@link #playOnBone}, mas para quem acompanha a entidade, sem ela mesma: o rastro do golpe, que o próprio
+     * jogador toca no cliente no tempo da animação dele (sem o atraso da rede).
+     */
+    public static void playOnBoneToOthers(ServerLevel level, ResourceLocation fx, Entity entity, String bone,
+                                          Vec3 boneOffset, Vec3 forward, float radius) {
+        long seed = level.getRandom().nextLong();
+        FxPlayPayload payload = new FxPlayPayload(fx, entity.position(), forward, seed, level.getGameTime(), radius,
+                entity.getId(), entity.getId(), List.of(), bone, boneOffset);
+        PacketDistributor.sendToPlayersTrackingEntity(entity, payload);
+    }
+
+    /**
      * Solta ({@code stop} false: a sustentação acaba, o efeito toca a saída) ou para ({@code stop} true) o efeito
      * {@code fx} preso a {@code entity}, para quem acompanha a entidade (e ela mesma, se for jogador).
      */

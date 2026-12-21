@@ -1,4 +1,11 @@
 {
   "name": "Mago",
+  "trees": ["oldstories:mage"],
+  "evolutions": [
+    {"class": "oldstories:elementalist", "level": 20,
+     "any_of": [[{"skill": "oldstories:tremor"}], [{"skill": "oldstories:whirlwind"}]]},
+    {"class": "oldstories:arcanist", "level": 20,
+     "any_of": [[{"skill": "oldstories:arcane_bolt", "rank": 5}, {"skill": "oldstories:arcane_blink"}]]}
+  ],
   "skill_bar": ["oldstories:arcane_bolt", "oldstories:arcane_blast", "oldstories:arcane_barrier"]
 }

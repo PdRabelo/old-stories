@@ -196,12 +196,16 @@ public final class FightRun {
         if (stats.getLevel() != luta.level()) {
             PlayerStatsManager.setLevel(bot, luta.level());
         }
+        // Classe com árvore de skills: aprende a barra sugerida no rank 1, como a barra fixa de antes
+        // (docs/CLASSES_MAGO.md 10.3; a build de referência por nível vem na C6).
+        com.oldstories.skill.SkillTrees.labLoadout(bot);
         applyCharacter(luta.personagem());
         bot.removeAllEffects();
         bot.setHealth(bot.getMaxHealth());
         stats.setMana(stats.getMaxMana());
         stats.setStamina(stats.getMaxStamina());
         SkillManager.resetForLab(bot);
+        com.oldstories.combat.melee.MeleeServer.resetForLab(bot);   // sem golpe nem carga
         PlayerStatsManager.sync(bot);
         Vec3 p = Vec3.atLowerCornerOf(slot.origin).add(arena.bot());
         float yaw = Cerebros.yawTo(p, Vec3.atLowerCornerOf(slot.origin).add(mobStart(0)));
@@ -482,7 +486,7 @@ public final class FightRun {
             if (sk == null) continue;
             long ready = Math.max(0, Math.max(busy, ss.cooldownUntil(sk) - now));
             if (ready + s.conjuracao() > 20) continue;
-            double d = s.danoCom(intel);
+            double d = s.danoCom(intel, stats.stats().get("magic_power"));
             best = Math.max(best, d);
             if (s.recarga() <= 12 && ready + 12 + s.conjuracao() <= 20) again = Math.max(again, d);
         }

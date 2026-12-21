@@ -220,9 +220,30 @@ python -m forge.fx.v2 selftest               # gerador e ruído contra o Java (j
 - Exemplo completo: `water_jet.py` (disparo na mão, voo com duas fitas, gotas no caminho, acerto com leque, coroa e
   mancha molhada).
 
+### Árvore de skills: ranks, passivas e Poder Mágico (docs/CLASSES_MAGO.md)
+
+- **Ranks:** o `skill()` pode ter `"ranks": {"max": 5, "values": {...}, "milestones": {...}}`. `values` dá um número
+  por rank para um campo que já existe (`"events.bolt.range": [6, 8, 10, 12, 14]`); `milestones` muda ou cria campos
+  a partir de um rank (`"3": {"events.bolt.charges": 2}`, `"5": {"events.+": {...}}` acrescenta um evento). Nas
+  listas, o caminho usa o índice ou o `"id"` do elemento: dê `"id"` aos eventos que os ranks mexem. A conta está em
+  `v2/ranks.py` (igual ao `SkillRanks.java`); a QA confere cada rank inteiro e diz em quais ranks está o problema.
+- **Notas dos marcos:** `"notes": {"3": "Duas cargas: guarda um segundo disparo."}` é o texto que a dica da árvore
+  mostra para o próximo marco (o jogador não lê o remendo de JSON). Marco sem nota é aviso na QA. Os números de
+  `values` aparecem na dica como "atual → próximo", com o rótulo pelo último pedaço do caminho (`range` → "Alcance
+  (blocos)"; as chaves `skill.oldstories.value.*` do lang; campo terminado em `_ticks` sai em segundos).
+- **Poder Mágico:** dano e escudo de skill de jogador usam `{"power": 60}` (60% do `magic_power` do personagem) no
+  lugar de `base` + `per_int`.
+- **Passiva:** `skill()` sem `phases`/`events`, com `"passive": {"stats": {"mana_regen": 1.5}}` (números do
+  personagem, os de `CharacterStats`). Também aceita `ranks`.
+- **Descrição:** `"description"` aparece na dica da árvore.
+
 ### Prévias de golpe de mob
 
 - `python -m forge.fx.v2.onmob <mob> <golpe> --phase N --skill <skill>`: rastros de osso na animação de verdade.
 - `python -m forge.fx.v2.compose line ...`: efeitos em trechos ao longo de uma linha.
+- `python -m forge.fx.v2.compose seq <skill> <efeito>@<tick>[:<corte>] ...`: a skill inteira como o jogo toca
+  (vários efeitos no mesmo lugar, cada um no seu tick, com som); vídeo, GIF e quadros-chave em `out/fx/<skill>/`.
+- **Raio por rank:** `phases.<fase>.radius` (efeito da fase, ex.: a telegrafia da conjuração) e `radius` nos eventos
+  `fx`; -1 (padrão) = o raio de projeto. A Explosão Arcana sobe os dois junto com `target.radius` nos ranks 4 e 5.
 - `python -m forge.fx.v2.pov <mob> <golpe> <skill> --phase N --dist 10 --side 0 --sheet 15,54,62`: o que o jogador vê,
   em perspectiva, no salão (`--hall`), com o mob, decalques, luzes, partículas, telas e sons do golpe. ~1 min.

@@ -1,0 +1,134 @@
+{
+ "name": "Corpo a corpo: acerto de machado",
+ "radius": 0.6,
+ "length": 6,
+ "layers": [
+  {
+   "type": "particle",
+   "name": "faiscas",
+   "from": 0,
+   "to": 0,
+   "burst": 6,
+   "essential": true,
+   "sprite": "oldstories:steel_spark",
+   "frames": "random",
+   "blend": "additive",
+   "shape": {
+    "kind": "cone",
+    "angle": 55,
+    "length": 0.1
+   },
+   "life": [
+    4,
+    7
+   ],
+   "dir": "away",
+   "speed": [
+    0.14,
+    0.3
+   ],
+   "spread": 0.05,
+   "drag": 0.86,
+   "gravity": 0.04,
+   "collide": true,
+   "size": [
+    [
+     0,
+     0.07
+    ],
+    [
+     1,
+     0.03
+    ]
+   ],
+   "size_var": 0.3,
+   "color": [
+    [
+     0,
+     "#fff1d6"
+    ],
+    [
+     0.5,
+     "#ffb35a"
+    ],
+    [
+     1,
+     "#b0502a"
+    ]
+   ],
+   "alpha": [
+    [
+     0,
+     1
+    ],
+    [
+     0.7,
+     0.9
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "particle",
+   "name": "gotas",
+   "from": 0,
+   "to": 0,
+   "burst": 8,
+   "sprite": "oldstories:macula_drop",
+   "frames": "random",
+   "shape": {
+    "kind": "cone",
+    "angle": 50,
+    "length": 0.1
+   },
+   "life": [
+    6,
+    10
+   ],
+   "dir": "away",
+   "speed": [
+    0.08,
+    0.18
+   ],
+   "drag": 0.9,
+   "gravity": 0.05,
+   "collide": true,
+   "size": [
+    [
+     0,
+     0.06
+    ],
+    [
+     1,
+     0.04
+    ]
+   ],
+   "size_var": 0.3,
+   "color": "#7a1414",
+   "alpha": [
+    [
+     0,
+     0.95
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "sound",
+   "name": "acerto",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:entity.player.attack.strong",
+   "volume": 0.6,
+   "pitch": 0.9,
+   "pitch_var": 0.08,
+   "source": "player"
+  }
+ ]
+}

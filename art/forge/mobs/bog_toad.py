@@ -1031,7 +1031,7 @@ def mob_json(ident):
         "behavior": "melee",
         "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 50,
+        "size": "small", "health": 50,
         "damage": 6,
         "defense": 1,
         "speed": 0.23,

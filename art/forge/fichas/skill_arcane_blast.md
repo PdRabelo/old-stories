@@ -1,82 +1,123 @@
-# Ficha: Explosão Arcana (`arcane_blast`)
+# Ficha: Explosão Arcana (`arcane_blast`), C4 da reforma do Mago
 
-> Status: aprovada em 2026-11-27 | prévia aprovada em 2026-11-27 | instalada em 2026-11-27 (migração V2) | aguardando teste no jogo | refeita do zero na V2: **muda de projétil para pulso em volta do conjurador** (id mantido, decisão 14)
+> Status: aprovada 2026-12-21 (C4) | prévia aprovada 2026-12-21 | instalada 2026-12-21 (Java do raio da conjuração
+> sem compilar) | aguardando teste no jogo | a ficha da migração V2 (2026-11-27) está em
+> `art/forge/out/fx/_installed_before_v2/skill_arcane_blast_ficha_migracao.md`; o JSON de antes, em `arcane_blast_c1.json`
 
-> Desvios da prévia: o eco vem no tick **12** (não 10): a janela de invulnerabilidade do jogo é de 10 ticks e o `spell`
-> comum só acerta de novo depois dela. Visual em três efeitos (`cast`, `pulse`, `echo`): o QA exige um efeito no
-> tick de cada dano, então o eco é um evento `fx` próprio. Anéis são a borda do decalque (`rim`), não textura que escala.
+> Desvios da ficha: o fechamento do eco é o **próprio selo** acendendo branco (o carimbo do Projétil não cabe: o
+> decalque fixa a textura no raio da instância, então um carimbo pequeno dentro de um efeito de raio 4 mostraria só o
+> miolo da textura). As rachaduras e o fechamento moram no efeito do pulso (é o mesmo selo); o eco só traz as lascas
+> e o anel. Prévia da sequência inteira: `art/forge/out/fx/arcane_blast/previa.html`.
 
 ## Conceito
-- **Uma frase:** o Mago desenha um círculo arcano aos pés e o detona em dois tempos: um **pulso** de luz afasta o
-  enxame, e um **eco** volta e o junta de novo no centro.
-- **Quem conjura:** Mago (e Elementalista, que herda a barra) — **barra:** sim, 2ª posição do Mago (já está lá).
-- **Elemento e fantasia:** arcano, "poder bruto, frágil": luz e geometria somadas (círculo, anéis, runas), nada de
-  terra nem água. Mesma paleta do Projétil Arcano (`#9be3d6` claro, `#4fb0b3` corpo, `#2a6f7f` fundo, miolo `#eafffb`).
-- **Papel em combate:** primeira skill de área do jogo, de early game, para lidar com enxame. Dano baixo, empurrão
-  leve, **não é arma de matar, é de respirar**. Decisão que ela cria: recuar na janela entre pulso e eco, ou ficar e
-  acertar o aglomerado que o eco junta. Arcano é neutro: não prepara reação.
-- **Momento-assinatura:** o anel que abre até a borda e **volta**, com o círculo arcano no chão fechando e
-  acendendo no meio.
-- **Referências:** a Explosão de hoje (projétil com explosão de raio 3, poeira ciano V1). Mesma família visual do
-  Projétil Arcano, mas pesada e larga em vez de nervosa e fina.
+- **Uma frase:** um **selo rúnico**: o Mago carimba no chão um selo grande, com o mesmo traço do carimbo do Projétil,
+  e o detona em dois tempos. No **pulso**, o selo se parte em lascas rúnicas que voam para fora empurrando o enxame.
+  No **eco**, as lascas voltam ao centro, puxam de leve e o selo se fecha num clarão.
+- **Quem conjura:** Mago (árvore, pede Projétil 2). **Barra:** a do jogador; continua na barra sugerida da classe.
+- **Elemento e fantasia:** arcano, magia escrita. Paleta da família: branco `#f6f3ff`, lilás `#cbb8f0`, violeta
+  `#8a74c9`, fundo `#4b3d7a`. Tudo somado. É a mesma linguagem do Projétil (runa, lasca, carimbo) em escala de área.
+- **Papel em combate:** "sai de perto": a ferramenta de afastar quem encostou. Dano em área médio, controle de
+  posição. A decisão que ela cria é a mesma de hoje: recuar na janela entre pulso e eco, ou ficar e acertar o
+  aglomerado que o eco junta. No rank 3 o eco quase não puxa mais, e ela vira afastar de verdade.
+- **Momento-assinatura:** o selo aceso no chão **estilhaçando** em lascas que correm até a borda, e as lascas
+  **voltando** e fechando o selo num clarão.
+- **Marcos no visual:** nenhum próprio (discreto, como no Projétil). O raio maior dos ranks 4 e 5 aparece sozinho,
+  porque o efeito escala com o raio. O lento do rank 5 usa as partículas do próprio jogo.
 
-## Jogo (o `skill()`)
-- **Custo e recarga:** 14 de mana (era 20), 140 ticks (7 s; era 120). Conjuração **10 ticks**, interrompível (era 30).
-- **Alvo:** `self`, raio **4** blocos, cilindro de altura 3 centrado nos pés. Não é projétil (o evento `projectile`
-  sai da skill).
-- **Pulso** (tick 0 da fase ativa): dano 3 + 0,6 por INT, elemento arcano, `indirectMagic`; empurrão para fora
-  (`push`, força 0,45 mais forte perto do centro e decaindo até a borda, `lift` 0,1, `max_speed` 0,55), uma vez por alvo.
-- **Eco** (tick 10): dano 3 + 0,6 por INT (de novo, uma vez por alvo); puxão para o centro (`pull`, força 0,2 mais
-  forte na borda, `max_speed` 0,35, sem `lift`), **sem arremessar ninguém para dentro do conjurador** (a força vai a
-  0 perto do centro).
-- **Soma:** 6 + 1,2 por INT contra um alvo que fica na área (menos que o Projétil + recarga). O Projétil Arcano dá
-  5 + 1,0 por INT por 4 de mana, então a skill vale pela área e pelo controle, não pelo dano por alvo.
-- **Afeta:** regra padrão (não fere jogador nem NPC; criativo nunca). O conjurador nunca é empurrado.
-- **Status:** nenhum.
+## Jogo (o `skill()`), por rank (proposta calibrada na C3, `art/forge/lab/propostas/mage.json`)
+
+| Rank | Dano por golpe (% do Poder Mágico) | Mana | Recarga | Raio | Marco |
+|---|---|---|---|---|---|
+| 1 | 35 + 35 | 14 | 7 s (140 ticks) | 4 | — |
+| 2 | 38 + 38 | 14 | 6,5 s (130) | 4 | — |
+| 3 | 41 + 41 | 15 | 6 s (120) | 4 | **empurra mais, o eco puxa menos** |
+| 4 | 42 + 42 | 15 | 6 s | **4,5** | — |
+| 5 | 44 + 44 | 16 | 6 s | **5** | **Lento II por 1,5 s** em quem o pulso pegou |
+
+- **Conjuração:** 10 ticks (0,5 s), interrompível, como hoje.
+- **Alvo:** `self`, cilindro de altura 3 nos pés, raio por rank (`target.radius`). O conjurador nunca é empurrado;
+  regra de afetar padrão.
+- **Pulso** (ativa 0, `id: pulse_hit` e `pulse_push`): dano `{"power": n}`, arcano, `oldstories:spell`, uma vez por
+  alvo. Empurrão para fora, mais forte perto do centro: força `[[0, 0.5], [1, 0.2]]`, `lift` `[[0, 0.12], [1, 0.05]]`,
+  `max_speed` 0,55 (os de hoje).
+- **Eco** (ativa 12 = 0,6 s, `id: echo_hit` e `echo_pull`): o mesmo dano, de novo, uma vez por alvo (12 passa da
+  invulnerabilidade de 10). Puxão para o centro, zero junto do conjurador: `[[0, 0], [0.4, 0.1], [1, 0.2]]`,
+  `max_speed` 0,35.
+- **Rank 3 (marco):**
+  - **Pulso:** força `[[0, 0.75], [1, 0.35]]`, `lift` `[[0, 0.15], [1, 0.08]]`, `max_speed` 0,8.
+  - **Eco:** `[[0, 0], [0.4, 0.04], [1, 0.08]]`, que quase não traz ninguém de volta.
+
+  As curvas são pela distância dividida pelo raio, então valem igual com raio 5.
+- **Rank 5 (marco):** `status` no dano do pulso: `minecraft:slowness`, amplificador 1, 30 ticks. Só quem o pulso
+  pegou, que é quem foi empurrado.
+- **Ranks no JSON:**
+  - **`values`:** `events.pulse_hit.amount.power`, `events.echo_hit.amount.power`, `cost.mana`, `cooldown_ticks`,
+    `target.radius`, `phases.cast.radius`, `events.pulse_fx.radius` e `events.echo_fx.radius`.
+  - **`milestones`:** `"3"` (as três curvas e o `max_speed`) e `"5"` (`events.pulse_hit.status`).
+  - **`notes`:** uma para cada um dos dois marcos.
+- **Calculadora:** a C3 já conta os dois golpes em área com estes números; o laboratório lê `power`.
 
 ## Linha do tempo
-Todos os ticks são constantes do `CONST`.
+Todos os ticks são constantes do `CONST`, lidas pelo `fx()`, pelo `skill()` e pelos sons.
 
 | Fase | Ticks | Jogo | Visual | Som |
 |---|---|---|---|---|
-| conjuração | 0–9 | — | **telegrafia** (visível a todos): círculo arcano no chão com o raio exato (4), traçando-se em sentido horário e acendendo; runas subindo pelas pernas do conjurador; anel fino na borda que pulsa | zumbido agudo crescendo, curto |
-| pulso | ativa 0 | dano 1, empurrão para fora | clarão no centro, **anel de luz** abrindo do centro à borda em ~5 ticks (essential), estilhaços e runas em leque raso, decalque do círculo que acende e gira | estalo cristalino grave + onda |
-| entre | ativa 1–9 | — | o círculo no chão continua aceso, pulsando mais rápido; faíscas puxadas para dentro | zumbido que sobe |
-| eco | ativa 10 | dano 2, puxão para o centro | **anel de luz** correndo da borda ao centro em ~4 ticks (essential), fecha num clarão menor no centro, estilhaços para dentro | estalo mais agudo, "sucção" curta |
-| cauda | recuperação ~8 ticks | — | círculo apaga girando, runas caem, poeira ciano baixa | — |
+| conjuração | 0–9 | — | `arcane_blast_cast`, preso ao conjurador, **telegrafia vista por todos**. O **selo rúnico** no chão com o raio exato abre em 6 ticks e acende de lilás a branco (decalque, `essential`). Uma faixa de runas na borda gira devagar (`essential`). Poeira rúnica (`rune_mote`) sobe da borda; lascas pequenas sobem pelas pernas. | `arcane_blast_charge`, zumbido grave crescendo (`soft`) |
+| pulso | ativa 0 | dano 1, empurrão, Lento no rank 5 | `arcane_blast_pulse`: o selo dá um **clarão** e se **parte**. O traço some e uma passada de rachaduras aparece por 3 ticks. **Anel** branco abre do centro à borda em 5 ticks (borda do decalque, `essential`). **Lascas rúnicas** (`rune_shard`) correm junto com o anel até a borda (`essential`), mais um leque de lascas soltas e uma batida leve de câmera. | `arcane_blast_pulse`, batida grave de cristal abafado; `amethyst_block.chime` tom 0,5, baixo |
+| entre | ativa 1–11 | — | As lascas **pairam na borda**, girando devagar (as mesmas do pulso, que freiam na borda). O selo, apagado, volta a acender aos poucos, em lilás. Poeira rúnica puxada para dentro. | — |
+| eco | ativa 12–15 | dano 2, puxão | `arcane_blast_echo`: as lascas **voltam** da borda ao centro em 4 ticks (`essential`), com um anel lilás fechando junto (`essential`). No tick 4 do eco, o **selo se fecha**: clarão pequeno no centro e o carimbo do Projétil (`rune_stamp`) abrindo pequeno no chão. | `arcane_blast_echo`, sucção curta com queda de tom (`soft`) |
+| cauda | ativa 16 + recuperação 8 | — | O selo apaga girando; ficam umas runas subindo. | — |
 
 ## Visual
-- **Essential:** o círculo de telegrafia (a leitura da área), os dois anéis (pulso e eco) e o decalque no chão.
-- **Enfeite:** estilhaços, runas em leque, faíscas puxadas, clarões, poeira.
-- **Cor e luz:** tudo **somado** (arcano brilha), poeira translúcida. Sem luz pontual nova além do clarão central.
-- **Texturas e sprites novos:** reaproveitar `arcane_core`, `arcane_rune`, `arcane_spark`, `arcane_glyph`; um
-  **anel largo** novo (`fx/arcane_ring`, aro fino com marcas) para o decalque dos anéis, e uma variante do círculo
-  com raio marcado para a telegrafia (`fx/arcane_circle`).
-- **Orçamento:** baixo (< 400 partículas vivas no pico).
-- **Avisos aceitos de propósito:** clarão no pulso e no eco (duas transições curtas); sem tremor de tela (skill
-  de early game; no máximo uma batida leve a decidir na prévia).
+- **Essential:** o selo da telegrafia, a faixa de runas da borda, o anel do pulso e as lascas que vão, o anel do eco e
+  as lascas que voltam.
+- **Enfeite:**
+  - clarões e o carimbo do fechamento;
+  - o leque de lascas soltas e a poeira rúnica;
+  - as rachaduras e a batida de câmera.
+- **Cor:** a paleta do Projétil. Tudo somado; sem `light` pontual (o clarão é partícula curta).
+- **Texturas:**
+  - **Nova:** `fx/rune_seal`, o selo grande. Aro duplo na borda exata do raio, faixa de runas entre os aros, estrela
+    de seis pontas, círculo interno com 3 runas grandes. É o mesmo traço do `rune_stamp`, com mais detalhe porque cobre
+    8–10 blocos.
+  - **Nova:** `fx/rune_seal_cracks`, as rachaduras do pulso.
+  - **Reaproveitadas do Projétil:** `rune_shard`, `rune_mote` e `fx/rune_stamp`.
+  - **Barreira:** `arcane_circle`, `arcane_wash` e `arcane_glyph` continuam para ela até a vez dela. As funções vão
+    para o `arcane_legacy.py`.
+- **Orçamento:** < 400 vivas no pico (pulso).
+- **Avisos aceitos:** dois clarões curtos (pulso e fechamento do eco); batida leve de câmera no pulso, a de hoje.
 
 ## Som
+Tudo pela receita `arcane` com `soft=1` (a lição do Projétil: centro do som perto de 1 kHz, quase nada acima de 2 kHz).
+
 | Som | Receita / estilo | Categoria | Quando | Variantes |
 |---|---|---|---|---|
-| `arcane_blast_charge` | receita `arcane`, kind `loop` (mais grave/longo que o do projétil) | sustain | conjuração | 1 |
-| `arcane_blast_pulse` | `arcane`, kind `hit` pesado | impact | pulso | 4 |
-| `arcane_blast_echo` | `arcane`, kind `shot` com queda de tom | impact | eco | 4 |
-Vanilla por cima: `block.amethyst_block.chime` (tom 0,6) no pulso; `entity.experience_orb.pickup` (tom 0,7, baixo) no eco.
-A receita `arcane` já existe (usada no Projétil Arcano).
+| `arcane_blast_charge` | `arcane` kind `loop`, `soft=1`, mais grave e mais longo que o do Projétil | sustain | conjuração | 1 |
+| `arcane_blast_pulse` | `arcane` kind `hit`, `soft=1`, pesado | impact | pulso | 4 |
+| `arcane_blast_echo` | `arcane` kind `shot`, `soft=1`, com queda de tom | impact | eco | 4 |
+
+Vanilla por cima: `block.amethyst_block.chime` no pulso com tom 0,5 e volume 0,25. Sai o `experience_orb.pickup` do
+eco, que é agudo e brigava com o pedido de som menos estridente.
 
 ## Lacunas do motor
-Nenhuma esperada: `damage`, `push`, `pull`, `fx` em `caster` e telegrafia na conjuração já existem (Tremor).
-Dúvida a testar: se o `pull` perto do centro some sem jogar o alvo no conjurador (curva `[[0,0],[0.4,0.1],[1,0.2]]`).
-Não precisa de zona viva: o raio vem de `target.radius`, em `shape: "area"`.
-Bug conhecido fora desta skill: o Tremor funciona no ar; a Explosão Arcana também deve valer no ar (cilindro de
-altura 3 ao redor do conjurador).
+1. **Raio no efeito da conjuração** (Java pequeno, aprovado na escolha do raio por rank):
+   - **Java:** `phases.<fase>.radius` (opcional, -1 = o raio de projeto, como hoje) em `SkillTimeline.Phase`;
+     `SkillRun` o passa ao `playFx`.
+   - **QA:** o `qa.py` aceita o campo.
+
+   Sem isso, o selo da telegrafia ficaria com raio 4 enquanto o golpe pega 5. Os efeitos do pulso e do eco já aceitam
+   `radius` no evento `fx`.
+2. Nada mais: `damage` com `status`, `push`, `pull` e ids de evento para os ranks já existem.
 
 ## Teste no jogo
-1. `/reload`; `/oldstories skill list` mostra `oldstories:arcane_blast (V2)`; `/osfx list` mostra os efeitos.
-2. Rodear-se de zumbis/porcos e rodar `/oldstories skill test oldstories:arcane_blast`: 0,5 s de círculo aceso no
-   raio 4; pulso: anel sai, mobs afastados e levemente machucados; ~0,5 s depois o eco os junta de novo.
-3. Mob a 5 blocos não é afetado; a 3,9, sim. O conjurador não se move.
-4. `/osfx play oldstories:arcane_blast_pulse 4 loop 4` para olhar em câmera lenta; `/osfx debug` para o custo.
-5. `/osfx qualidade baixa`, `/osfx claroes reduzir`, `/osfx tremor 0`: círculo e anéis continuam legíveis.
-6. Na barra do Mago: 14 de mana, 7 s, conjuração interrompida ao levar dano. Dois clientes: mesma leitura.
+1. **Rank 1:** `/reload` sem erro. Mago com Projétil 2 aprende a Explosão: 14 de mana, 7 s de recarga, raio 4.
+2. **A skill inteira:** zumbis e porcos em volta, usar a skill.
+   - **Conjuração:** 0,5 s de selo abrindo no chão, que se vê de fora.
+   - **Pulso:** o selo estala, lascas correm até a borda e os mobs são empurrados com ~35% do Poder Mágico de dano.
+   - **Eco:** 0,6 s depois as lascas voltam, os mobs são puxados de leve e levam o segundo golpe.
+3. **Borda da área:** um mob a 4,5 blocos não é afetado; um a 3,9, sim. O conjurador não se move.
+4. **Rank 3:** o empurrão joga mais longe e o eco quase não traz de volta.
+5. **Rank 4:** o selo abre maior (4,5) e pega quem está a 4,4.
+6. **Rank 5:** raio 5. Os empurrados ficam lentos ~1,5 s (partículas de lentidão), e o selo bate com a área.
+7. **Leitura em baixa e de noite:** `/osfx qualidade baixa` mantém o selo, as lascas e os anéis. De noite, brilha sem
+   estourar.

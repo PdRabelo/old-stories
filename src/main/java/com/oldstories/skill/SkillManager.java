@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import com.oldstories.OldStories;
 import com.oldstories.combat.DamageNumbers;
 import com.oldstories.network.SyncSkillStatePayload;
-import com.oldstories.player.ClassDefinition;
 import com.oldstories.player.CombatRules;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
@@ -27,6 +26,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -51,8 +51,7 @@ public final class SkillManager {
             return;
         }
         PlayerStats stats = PlayerStatsManager.get(player);
-        ClassDefinition playerClass = stats.getClassDefinition();
-        Skill skill = playerClass == null ? null : Skills.get(playerClass.skillInSlot(slot));
+        Skill skill = SkillTrees.skillInSlot(stats, slot);
         if (skill == null) {
             return;
         }
@@ -95,9 +94,8 @@ public final class SkillManager {
             return;
         }
         state.globalCooldownUntil = now + StatFormulas.GLOBAL_COOLDOWN_TICKS;
-        if (skill.cooldownTicks() > 0) {
-            state.cooldownUntil.put(skill.id().toString(), now + skill.cooldownTicks());
-        }
+        PlayerStatsManager.markCombat(player);
+        state.spendCharge(skill, now);
         if (state.run != null) {
             state.run.release();
             state.run = null;
@@ -115,8 +113,8 @@ public final class SkillManager {
                 return;
             }
             if (now >= state.castEnd) {
-                // Relê a skill (pode ter mudado num /reload durante o cast).
-                Skill skill = Skills.get(state.castingSkill.id());
+                // Relê a skill no mesmo rank (pode ter mudado num /reload durante o cast).
+                Skill skill = Skills.get(state.castingSkill.id(), state.castingSkill.rank());
                 if (skill == null) {
                     state.clearCast();
                     state.cancelRun();
@@ -135,6 +133,9 @@ public final class SkillManager {
         }
 
         HandEffects.tick(player, state);
+        if (player.tickCount % 4 == 0) {
+            chargeFxTick(player, state, now);
+        }
 
         if (state.shield > 0) {
             if (now >= state.shieldUntil) {
@@ -143,6 +144,45 @@ public final class SkillManager {
                 // Escudo V2 tem casca própria; estas faíscas vanilla só valem para o escudo legado.
                 player.serverLevel().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0,
                         player.getZ(), 2, 0.5, 0.7, 0.5, 0.0);
+            }
+        }
+    }
+
+    /**
+     * Efeito de carga cheia ({@code charge_fx}, a runa do Projétil Arcano no rank 3): toca preso ao jogador enquanto a
+     * skill da barra tem todas as cargas, no modo de combate; some quando uma carga é gasta ou o modo sai.
+     */
+    private static void chargeFxTick(ServerPlayer player, SkillState state, long now) {
+        PlayerStats stats = PlayerStatsManager.get(player);
+        java.util.Set<String> want = new java.util.HashSet<>();
+        java.util.Map<String, ResourceLocation> fxOf = new java.util.HashMap<>();
+        for (int slot = 0; slot < com.oldstories.player.ClassDefinition.SKILL_BAR_SIZE; slot++) {
+            Skill skill = SkillTrees.skillInSlot(stats, slot);
+            if (skill == null || skill.charges() <= 1 || skill.definition().chargeFx().isEmpty()) {
+                continue;
+            }
+            String id = skill.id().toString();
+            fxOf.put(id, skill.definition().chargeFx().get());
+            if (state.isCombatMode() && !player.isInvisible() && state.charges(skill, now) >= skill.charges()) {
+                want.add(id);
+            }
+        }
+        for (String id : want) {
+            if (state.chargeFxOn.add(id)) {
+                Vec3 look = player.getLookAngle();
+                com.oldstories.fx.FxNet.play(player.serverLevel(), fxOf.get(id), player.position(),
+                        new Vec3(look.x, 0, look.z), 0F, player, player, java.util.List.of());
+            }
+        }
+        java.util.Iterator<String> it = state.chargeFxOn.iterator();
+        while (it.hasNext()) {
+            String id = it.next();
+            if (!want.contains(id)) {
+                ResourceLocation fx = fxOf.get(id);
+                if (fx != null) {
+                    com.oldstories.fx.FxNet.release(player, fx, true);
+                }
+                it.remove();
             }
         }
     }
@@ -165,7 +205,11 @@ public final class SkillManager {
         if (run != null && !run.interruptible()) {
             return;
         }
-        if (damage > 0 && damage >= StatFormulas.CAST_INTERRUPT_MIN_DAMAGE) {
+        // Concentração (docs/CLASSES_MAGO.md 6.1): golpe abaixo de cast_interrupt_threshold% da vida máxima não
+        // interrompe.
+        float threshold = PlayerStatsManager.get(player).stats().get("cast_interrupt_threshold") / 100F
+                * player.getMaxHealth();
+        if (damage > 0 && damage >= Math.max(StatFormulas.CAST_INTERRUPT_MIN_DAMAGE, threshold)) {
             interrupt(player, state);
         }
     }
@@ -330,7 +374,7 @@ public final class SkillManager {
 
     public static void sync(ServerPlayer player) {
         PlayerStats stats = PlayerStatsManager.get(player);
-        PacketDistributor.sendToPlayer(player, SyncSkillStatePayload.from(stats.getClassDefinition(), state(player),
+        PacketDistributor.sendToPlayer(player, SyncSkillStatePayload.from(stats, state(player),
                 player.serverLevel().getGameTime()));
     }
 

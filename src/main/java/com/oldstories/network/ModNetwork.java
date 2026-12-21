@@ -27,7 +27,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "19";
+    private static final String PROTOCOL_VERSION = "21";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -43,6 +43,16 @@ public final class ModNetwork {
 
         registrar.playToClient(SyncSkillStatePayload.TYPE, SyncSkillStatePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientSkillState.update(payload)));
+
+        // árvore de skills (docs/CLASSES_MAGO.md seção 8)
+        registrar.playToClient(SyncSkillTreePayload.TYPE, SyncSkillTreePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.oldstories.client.ClientSkillTree.update(payload)));
+        registrar.playToServer(SkillTreeActionPayload.TYPE, SkillTreeActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        com.oldstories.skill.SkillTrees.handle(player, payload);
+                    }
+                }));
 
         registrar.playToServer(UseSkillPayload.TYPE, UseSkillPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
@@ -75,9 +85,27 @@ public final class ModNetwork {
 
         registrar.playToServer(DodgePayload.TYPE, DodgePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
+                    // corpo a corpo: a esquiva só sai do cancel_at do golpe em diante, e nunca atordoado
                     if (context.player() instanceof ServerPlayer player) {
-                        SkillManager.tryDodge(player);
+                        com.oldstories.combat.melee.MeleeServer.handleDodge(player);
                     }
+                }));
+
+        // corpo a corpo (docs/COMBATE_CORPO_A_CORPO.md)
+        registrar.playToServer(MeleeInputPayload.TYPE, MeleeInputPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        com.oldstories.combat.melee.MeleeServer.input(player, payload.down());
+                    }
+                }));
+        registrar.playToClient(MeleeAnimPayload.TYPE, MeleeAnimPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.meleeAnim.accept(payload)));
+        registrar.playToClient(MeleeHitPayload.TYPE, MeleeHitPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.meleeHit.accept(payload)));
+        registrar.playToClient(SyncMeleePayload.TYPE, SyncMeleePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    com.oldstories.combat.melee.WeaponFamilies.setClient(payload.families());
+                    com.oldstories.combat.melee.MeleeRules.setClient(payload.rules());
                 }));
 
         registrar.playToClient(OpenDialoguePayload.TYPE, OpenDialoguePayload.STREAM_CODEC,

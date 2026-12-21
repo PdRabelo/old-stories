@@ -1,0 +1,82 @@
+{
+  "name": "Adaga",
+  "hands": 1,
+  "charge_ticks": 10,
+  "dual": "oldstories:dual_daggers",
+  "effect": {
+    "type": "crit",
+    "percent": 10
+  },
+  "trail": {
+    "fx": "oldstories:melee_trail_dagger",
+    "length": 0.55
+  },
+  "hit_fx": "oldstories:melee_hit_blade",
+  "heavy_hit_fx": "oldstories:melee_hit_heavy",
+  "dps_ratio": 0.9,
+  "combo": [
+    {
+      "name": "corte",
+      "windup": 3,
+      "active": 2,
+      "recover": 4,
+      "power": 65,
+      "shape": {
+        "type": "arc",
+        "angle": 80,
+        "range": 3.4
+      }
+    },
+    {
+      "name": "corte",
+      "windup": 3,
+      "active": 2,
+      "recover": 4,
+      "power": 65,
+      "shape": {
+        "type": "arc",
+        "angle": 80,
+        "range": 3.4
+      }
+    },
+    {
+      "name": "corte",
+      "windup": 3,
+      "active": 2,
+      "recover": 4,
+      "power": 65,
+      "shape": {
+        "type": "arc",
+        "angle": 80,
+        "range": 3.4
+      }
+    },
+    {
+      "name": "corte final",
+      "windup": 3,
+      "active": 2,
+      "recover": 8,
+      "power": 100,
+      "shape": {
+        "type": "arc",
+        "angle": 80,
+        "range": 3.4
+      }
+    }
+  ],
+  "heavy": {
+    "name": "estocada",
+    "windup": 2,
+    "active": 2,
+    "recover": 10,
+    "power": 200,
+    "shape": {
+      "type": "line",
+      "width": 0.8,
+      "range": 3.6
+    },
+    "max_targets": 1,
+    "backstab": 2.0,
+    "interrupt": true
+  }
+}

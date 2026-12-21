@@ -1,0 +1,69 @@
+{
+  "name": "Lança",
+  "hands": 1,
+  "charge_ticks": 12,
+  "effect": {
+    "type": "pierce",
+    "percent": 30
+  },
+  "trail": {
+    "fx": "oldstories:melee_trail_spear",
+    "length": 2.0
+  },
+  "hit_fx": "oldstories:melee_hit_blade",
+  "heavy_hit_fx": "oldstories:melee_hit_heavy",
+  "dps_ratio": 0.95,
+  "combo": [
+    {
+      "name": "estocada",
+      "windup": 4,
+      "active": 2,
+      "recover": 7,
+      "power": 100,
+      "shape": {
+        "type": "line",
+        "width": 0.8,
+        "range": 5.8
+      }
+    },
+    {
+      "name": "estocada",
+      "windup": 4,
+      "active": 2,
+      "recover": 7,
+      "power": 100,
+      "shape": {
+        "type": "line",
+        "width": 0.8,
+        "range": 5.8
+      }
+    },
+    {
+      "name": "estocada longa",
+      "windup": 5,
+      "active": 2,
+      "recover": 10,
+      "power": 130,
+      "shape": {
+        "type": "line",
+        "width": 0.8,
+        "range": 6.3
+      }
+    }
+  ],
+  "heavy": {
+    "name": "estocada com avanço",
+    "windup": 4,
+    "active": 4,
+    "recover": 12,
+    "power": 200,
+    "shape": {
+      "type": "line",
+      "width": 1.0,
+      "range": 6.3
+    },
+    "step": 3.0,
+    "max_targets": 4,
+    "interrupt": true
+  }
+}

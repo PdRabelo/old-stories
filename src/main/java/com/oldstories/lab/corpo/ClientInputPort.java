@@ -22,6 +22,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ClientInputPort {
     // Campos do Input do cliente
+    /** Multiplica a entrada de movimento antes do 0,2 do item (corpo a corpo; o {@code BotPlayer} põe). */
+    public float meleeFactor = 1F;
     public float leftImpulse;
     public float forwardImpulse;
     public boolean up;
@@ -59,6 +61,11 @@ public final class ClientInputPort {
                 && (this.shiftKeyDown || !p.isSleeping() && !p.canFitWhen(Pose.STANDING));
         float sneak = (float) p.getAttributeValue(Attributes.SNEAKING_SPEED);
         keyboardTick(f, isMovingSlowly(p), sneak);
+        // o MovementInputUpdateEvent do cliente (ClientMelee.onMovementInput): golpe, carga e escudo
+        if (meleeFactor != 1F) {
+            this.leftImpulse *= meleeFactor;
+            this.forwardImpulse *= meleeFactor;
+        }
         if (p.isUsingItem() && !p.isPassenger()) {
             this.leftImpulse *= 0.2F;
             this.forwardImpulse *= 0.2F;

@@ -662,7 +662,7 @@ def mob_json(m, ident, name):
     return {
         "name": name, "level": 2, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 12, "damage": 3, "defense": 0, "speed": 0.25, "follow_range": 10, "xp": 8,
+        "size": "small", "health": 12, "damage": 3, "defense": 0, "speed": 0.25, "follow_range": 10, "xp": 8,
         "drops": [{"item": "minecraft:cod", "chance": 0.6, "min": 1, "max": 1}],
         "model": {
             "geo": f"oldstories:{ident}", "width": 0.6, "height": 0.4, "hurt_ticks": TICKS(HURT_LEN),

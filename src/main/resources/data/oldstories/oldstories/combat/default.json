@@ -6,7 +6,8 @@
     "stamina_regen": 25,
     "physical_max": 2,
     "physical_floor": 40,
-    "crit_bonus": 40
+    "crit_bonus": 40,
+    "mana_regen": 1.0
   },
   "per_level": {
     "max_health": 5,
@@ -34,5 +35,10 @@
     "fatigue_window_ticks": 30,
     "fatigue_step": 50
   },
-  "sweep_fraction": 0.25
+  "sweep_fraction": 0.25,
+  "skill_points_per_level": 3,
+  "out_of_combat": {
+    "delay_ticks": 100,
+    "mana_regen_multiplier": 3
+  }
 }

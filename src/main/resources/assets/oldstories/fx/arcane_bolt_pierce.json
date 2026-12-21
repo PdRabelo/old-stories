@@ -1,0 +1,17 @@
+{
+  "name": "Projétil Arcano: atravessa",
+  "radius": 0.5,
+  "length": 9,
+  "layers": [
+    {"type": "particle", "name": "lascas", "from": 0, "to": 0, "burst": 8, "essential": true,
+     "sprite": "oldstories:rune_shard", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.15}, "life": [5, 9], "dir": "out", "speed": [0.06, 0.16],
+     "drag": 0.88, "spin": [-0.6, 0.6], "size": [[0, 0.06], [1, 0.02]], "size_var": 0.3,
+     "color": [[0, "#f6f3ff"], [1, "#8a74c9"]], "alpha": [[0, 1], [1, 0]]},
+    {"type": "particle", "name": "clarao", "from": 0, "to": 0, "burst": 1, "sprite": "oldstories:fx_glow",
+     "blend": "additive", "bright": true, "shape": {"kind": "sphere", "radius": 0.01}, "life": [3, 3],
+     "size": [[0, 0.3], [1, 0.12]], "color": "#cbb8f0", "alpha": [[0, 0.6], [1, 0]]},
+    {"type": "sound", "name": "som_estalo", "from": 0, "to": 0, "sound": "oldstories:fx.arcane_bolt_hit",
+     "volume": 0.25, "pitch": 1.15, "pitch_var": 0.05}
+  ]
+}

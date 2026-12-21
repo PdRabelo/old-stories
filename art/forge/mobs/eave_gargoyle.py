@@ -151,7 +151,7 @@ def mob_json(ident, name):
     return {
         "name": name, "level": 4, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 55, "damage": 7, "defense": 5, "speed": 0.27, "follow_range": 24, "xp": 25,
+        "size": "small", "nature": "construct", "health": 55, "damage": 7, "defense": 5, "speed": 0.27, "follow_range": 24, "xp": 25,
         "coins_min": 1, "coins_max": 4,
         "model": {
             "geo": f"oldstories:{ident}", "width": 0.7, "height": 1.1, "hurt_ticks": TICKS(tg.HURT_LEN),

@@ -340,7 +340,7 @@ Duas forças no diretor: algumas regiões ameaçadas pela **corrupção**, outra
 Objetivo: **decisão em vez de número.** O forte vence o fraco no PvE, e isso é desejado, mas entre níveis parecidos o combate exige habilidade.
 
 - **Ataques telegrafados:** mobs fortes e bosses marcam no chão onde vão bater.
-- **Esquiva e stamina:** rolar, correr e bloquear gastam stamina.
+- **Esquiva e stamina:** esquivar, bloquear com escudo e usar skills físicas gastam stamina; o golpe básico nunca gasta. Corpo a corpo de ação (golpe por área, sequência e golpe pesado por arma): `COMBATE_CORPO_A_CORPO.md`.
 - **Conjuração interrompível:** skills fortes têm tempo de cast que mobs podem interromper.
 - **Combos elementais e de controle:** congelar e quebrar, molhar e eletrizar, lamaçal e tremor.
 - **Recursos por classe** (mana, fúria, fé, foco...), com ritmos próprios que freiam o spam.
@@ -400,7 +400,7 @@ Exemplos: lobo corrompido (Bestial / Corrompido), paladino imutável (Sagrado / 
 | Humanoide | — | Ladino, Duelista (controle e medo) |
 | Construto | Veneno e sangramento; medo e ilusão | Guerreiro, Elementalista (trovão) |
 | Espiritual | Dano físico | Clérigo, Xamã |
-| Elemental | Skills do mesmo elemento | Sábio (anti-magia), elemento oposto |
+| Elemental | Skills do mesmo elemento | Arcanista (dano arcano sem elemento), elemento oposto |
 | Corrompido | Necromante (absorve o poder dele) | Inquisidor, Sacerdote |
 | Sagrado | Skills sagradas (Clérigo, Inquisidor) | Feiticeiro, Ocultista, Cavaleiro das Trevas |
 | Abissal | Skills de pacto do Ocultista | Paladino, Inquisidor |
@@ -411,7 +411,8 @@ Exemplos: lobo corrompido (Bestial / Corrompido), paladino imutável (Sagrado / 
 ## 10. Classes
 
 ### 10.1 Princípios
-- **Classe base → evolução** (modelo Ragnarok / MapleStory).
+- **Aprendiz → classe base → evolução** (modelo Ragnarok / MapleStory). Todo personagem começa como **Aprendiz**, sem classe e sem skill: os primeiros níveis são quests que ensinam o mundo e as mecânicas básicas. Por volta do **nível 5**, uma quest de classe abre a classe base escolhida; a evolução vem mais tarde (no Mago, nível 20), depois do fim do Ato 1 (nível 15). Plano do Mago em `docs/CLASSES_MAGO.md`.
+- **Pontos de skill** (3 por nível, a partir da classe base) são separados dos **pontos de atributo**. Cada rank de uma skill melhora alguma coisa; alguns ranks são **marcos** que mudam o comportamento. Árvore com pré-requisitos: as skills da classe base destravam as da evolução.
 - **Skills básicas** chegam com o nível.
 - **Skills-assinatura** vêm de questline, mestre escondido, santuário ou descoberta, criando uma relação da classe com o mundo.
 - Para o primeiro protótipo: **2 ou 3 classes base**.
@@ -421,7 +422,7 @@ Exemplos: lobo corrompido (Bestial / Corrompido), paladino imutável (Sagrado / 
 | Base | Evoluções |
 |---|---|
 | Guerreiro | Paladino / Cavaleiro das Trevas / Berserker |
-| Mago | Elementalista / Sábio |
+| Mago | Elementalista / Arcanista |
 | Feiticeiro | Necromante / Ocultista |
 | Clérigo | Sacerdote / Monge / Inquisidor |
 | Caçador | Arqueiro / Armadilheiro / Batedor |
@@ -433,15 +434,15 @@ Exemplos: lobo corrompido (Bestial / Corrompido), paladino imutável (Sagrado / 
 ### 10.3 Detalhes
 
 #### Guerreiro
-**Ideia:** linha de frente; aguenta e protege. **Mecânica:** postura e bloqueio; **Fúria** acumulada ao receber e causar dano.
+**Ideia:** linha de frente; aguenta e protege. **Mecânica:** stamina (sem recurso próprio), bloqueio com escudo e maestrias de arma; três ramos que dão uma prévia de cada evolução. Spec: `CLASSE_GUERREIRO.md` (2026-12-20). A **Fúria** é só do Berserker.
 - **Paladino:** protetor sagrado; auras que protegem o grupo, golpes que curam aliados. *Introdução:* um **juramento** (proteger os fracos, nunca recuar, nunca mentir...). O voto muda o bônus; quebrá-lo tem consequência.
 - **Cavaleiro das Trevas:** troca vida por poder; ao morrer **vira espectro** e pode renascer. *Introdução:* uma **armadura amaldiçoada que fala**. Você a domina ou ela te domina.
-- **Berserker:** quanto menos vida, mais dano; fica imparável por alguns segundos. *Introdução:* prova de sobrevivência com os clãs do norte.
+- **Berserker:** recurso **Fúria**, acumulada ao receber e causar dano; quanto menos vida, mais dano; fica imparável por alguns segundos. *Introdução:* prova de sobrevivência com os clãs do norte.
 
 #### Mago
-**Ideia:** poder arcano bruto, frágil. **Mecânica:** mana e conjuração interrompível.
-- **Elementalista:** **combina elementos** (água + terra = lamaçal; terra = tremor; gelo + trovão = estilhaçar; fogo + veneno = nuvem tóxica). *Introdução:* cada elemento é aprendido num **santuário espalhado pelo mundo**.
-- **Sábio:** suporte inteligente: **zona anti-magia** (protege o terreno), dissipar buffs, revelar fraquezas, refletir feitiços. *Introdução:* biblioteca antiga, enigmas, livros perdidos.
+**Ideia:** magia frágil e poderosa. **Mecânica:** mana, conjuração interrompível e árvore de skills com pré-requisitos. O Mago tem os dois lados, **skills elementais** de **terra, fogo, ar e água** (cada uma com seu jeito, não só projéteis) e **skills arcanas**, e o que ele investe na primeira classe decide qual evolução fica aberta: os pré-requisitos da segunda classe estão na árvore do Mago. A **Barreira Arcana** é das duas linhas.
+- **Elementalista:** **controle de grupo e dano em área**, o mais forte dos dois nisso. **Combina elementos**: um elemento deixa um estado no alvo (molhado, queimando, congelado...) e outro o aproveita (água + terra = lamaçal; congelado + impacto de terra = estilhaçar). Trocar de elemento é o jeito de dar dano; o spam de um elemento só rende pouco. Aprofunda os quatro elementos do Mago e acrescenta **gelo, trovão e gravidade** (gravidade nas skills de topo). Do antigo Sábio herda a **zona anti-magia** (controle do terreno). *Introdução:* cada elemento é aprendido num **santuário espalhado pelo mundo**; as skills de topo vêm só por quest. *Paleta:* a cor de cada elemento.
+- **Arcanista:** o duelista dos magos: **dano forte num alvo só**, algum dano em grupo (menos que o Elementalista) e **utilidade**. Magia pura, **sem elemento** (passa pela afinidade elemental do alvo). **Ressonância**: as skills arcanas acumulam carga e as grandes a consomem. Runas e selos no chão. Do antigo Sábio herda **dissipar buffs, refletir feitiços e revelar fraquezas**. *Paleta:* branca e rúnica, mágica, distinta das cores dos elementos. *Introdução:* biblioteca antiga, enigmas, livros perdidos.
 
 #### Feiticeiro
 **Ideia:** magia proibida; poder com preço. **Mecânica:** algumas skills custam **vida ou corrupção**; especialista em debuffs, inclusive de visão.

@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/wolf.png",
-  "health": 45,
+  "size": "small", "health": 45,
   "damage": 7,
   "defense": 1,
   "speed": 0.3,

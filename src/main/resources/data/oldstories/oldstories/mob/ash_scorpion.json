@@ -3,7 +3,7 @@
   "level": 4,
   "behavior": "melee",
   "texture": "oldstories:textures/entity/ash_scorpion.png",
-  "health": 85,
+  "size": "medium", "health": 85,
   "damage": 13,
   "defense": 6,
   "speed": 0.26,

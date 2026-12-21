@@ -771,6 +771,7 @@ class LightLayer:
         self.offset = _vec(d.get("offset"))
         self.at_strikes = d.get("anchor", "origin") in ("strikes", "roots")
         self.at_roots = d.get("anchor", "origin") == "roots"
+        self.spin = float(d.get("spin", 0))           # radianos por tick, no plano da tela (a runa do Projétil)
         self.flick = 1.0
 
     def progress(self, tick):
@@ -1344,8 +1345,8 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
         f_bolts.append([(L, min(1.0, max(0.0, L.progress(last))), list(L.current)) for L in bolts
                         if last >= 0 and L.visible(last) and L.current])
         f_lights.append([(L, L.progress(last), L.intensity(last, cap),
-                          list(inst.roots if L.at_roots else inst.strikes)) for L in lights
-                         if last >= 0 and L.intensity(last, cap) > 0.003])
+                          list(inst.roots if L.at_roots else inst.strikes), tuple(inst.origin), L.spin * last)
+                         for L in lights if last >= 0 and L.intensity(last, cap) > 0.003])
         f_screens.append([(L, L.progress(last)) for L in screens if last >= 0 and L.visible(last)])
         f_shake.append(min(MAX_SHAKE, sum(L.amount(last) for L in shakes)) if last >= 0 else 0.0)
         f_ticks.append(last)

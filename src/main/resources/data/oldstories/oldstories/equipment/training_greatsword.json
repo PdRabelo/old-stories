@@ -1,0 +1,10 @@
+{
+  "type": "weapon",
+  "slot": "mainhand",
+  "family": "greatsword",
+  "tier": 1,
+  "stats": {
+    "physical_attack": 5
+  },
+  "durability": 250
+}

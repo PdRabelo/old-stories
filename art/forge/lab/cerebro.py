@@ -1,7 +1,8 @@
 """O cérebro da F4 do lado do Python (docs/LAB_COMBATE.md seção 6): monta o que o Java recebe em cada luta.
 
 - parâmetros do nível, sorteados dentro das faixas de niveis.json (ou nos extremos e no meio, para a sensibilidade);
-- o kit da classe, derivado do class/<classe>.json e dos skill/<id>.json (dicas em kits/<classe>.json);
+- o kit da classe, derivado do class/<classe>.json e dos skill/<id>.json (dicas em kits/<classe>.json); a classe
+  padrão do laboratório é o Elementalista, que tem o kit básico inteiro na barra (as skills avançadas ficam de fora);
 - o personagem de referência (personagens/<classe>.json): pontos gastos e equipamento;
 - o conhecimento de quem decorou o mob: o frame data da conta (quadros.py), com o alcance já em centro a centro.
 
@@ -57,7 +58,12 @@ def parametros(nivel: str, ponto: str | float = "meio", estilo: str = "kiter", s
 
 # --- kit ------------------------------------------------------------------------------------------------------------
 
+# A classe do Guerreiro de referência enquanto a classe de verdade não existe (só do pacote labteste): sem skills, o
+# golpe básico vem da arma do personagem (personagens/lab_guerreiro.json).
+CLASSE_GUERREIRO = {"name": "Guerreiro (laboratório)", "skill_bar": []}
+
 def _soma(eventos: list[dict], tipo: str) -> tuple[float, float]:
+    """Dano base e por INT dos eventos do tipo (o `power` sai em `_power`)."""
     base = por = 0.0
     for e in eventos:
         if e.get("type") != tipo:
@@ -69,15 +75,30 @@ def _soma(eventos: list[dict], tipo: str) -> tuple[float, float]:
     return base, por
 
 
-def kit(classe: str = "mage") -> list[dict]:
+def _power(eventos: list[dict], tipo: str) -> float:
+    """Dano em % do Poder Mágico dos eventos do tipo (as skills da árvore, docs/CLASSES_MAGO.md 3)."""
+    return sum(float((e.get("amount") or e.get("damage") or {}).get("power", 0.0))
+               for e in eventos if e.get("type") == tipo and isinstance(e.get("amount") or e.get("damage"), dict))
+
+
+def _json(pasta: str, nome: str) -> dict:
+    """O JSON de uma classe ou skill: as variantes do laboratório primeiro, depois as do mod."""
+    from . import variantes as V
+    if pasta == "class" and nome == "lab_guerreiro":
+        return CLASSE_GUERREIRO
+    d = V.json_de(pasta, nome)
+    return d if d is not None else json.loads((DADOS / pasta / f"{nome}.json").read_text(encoding="utf-8"))
+
+
+def kit(classe: str = "elementalist") -> list[dict]:
     """O kit derivado do JSON (6.6): o tipo sai dos eventos da skill. Dicas em kits/<classe>.json sobrescrevem."""
-    cls = json.loads((DADOS / "class" / f"{classe}.json").read_text(encoding="utf-8"))
+    cls = _json("class", classe)
     dicas_arq = AQUI / "kits" / f"{classe}.json"
     dicas = json.loads(dicas_arq.read_text(encoding="utf-8")) if dicas_arq.exists() else {}
     out = []
     for slot, sid in enumerate(cls.get("skill_bar", [])):
         nome = sid.split(":")[-1]
-        sk = json.loads((DADOS / "skill" / f"{nome}.json").read_text(encoding="utf-8"))
+        sk = _json("skill", nome)
         ev = sk.get("events", [])
         tipos = {e.get("type") for e in ev}
         alvo = sk.get("target", {})
@@ -89,13 +110,21 @@ def kit(classe: str = "mage") -> list[dict]:
             p = next(e for e in ev if e.get("type") == "projectile")
             dmg = p.get("damage", {})
             s.update(tipo="projetil", alcance=float(p.get("range", 6.0)), dano=float(dmg.get("base", 0.0)),
-                     por_int=float(dmg.get("per_int", 0.0)), velocidade=float(p.get("speed", 1.0)))
+                     por_int=float(dmg.get("per_int", 0.0)), power=float(dmg.get("power", 0.0)),
+                     velocidade=float(p.get("speed", 1.0)))
+        elif "move_zone" in tipos and alvo.get("type") == "self" and "damage" in tipos:
+            # a zona que nasce em quem conjura e anda reto (o Tremor): uma onda no chão, mirada pela direção do olhar
+            mz = next(e for e in ev if e.get("type") == "move_zone")
+            ativa = int((fases.get("active") or {}).get("ticks", 10))
+            base, por = _soma(ev, "damage")
+            s.update(tipo="onda", alcance=round(float(mz.get("speed", 1.0)) * ativa, 2), dano=base, por_int=por,
+                     power=_power(ev, "damage"))
         elif "shield" in tipos:
             s.update(tipo="defesa", alcance=0.0, dano=0.0, por_int=0.0)
         elif "damage" in tipos:
             base, por = _soma(ev, "damage")
             s.update(tipo="area_propria" if alvo.get("type") == "self" else "area",
-                     alcance=float(alvo.get("radius", 3.0)), dano=base, por_int=por)
+                     alcance=float(alvo.get("radius", 3.0)), dano=base, por_int=por, power=_power(ev, "damage"))
         else:
             s.update(tipo="controle", alcance=float(alvo.get("radius", 3.0)), dano=0.0, por_int=0.0)
         s.update(dicas.get(nome, {}))
@@ -105,8 +134,11 @@ def kit(classe: str = "mage") -> list[dict]:
 
 # --- personagem -----------------------------------------------------------------------------------------------------
 
-def personagem(nivel_mob: int, classe: str = "mage", variante: str = "referencia") -> dict:
-    p = json.loads((AQUI / "personagens" / f"{classe}.json").read_text(encoding="utf-8"))
+def personagem(nivel_mob: int, classe: str = "elementalist", variante: str = "referencia") -> dict:
+    arq = AQUI / "personagens" / f"{classe}.json"
+    if not arq.exists():
+        arq = AQUI / "personagens" / "elementalist.json"     # as classes de variante do laboratório
+    p = json.loads(arq.read_text(encoding="utf-8"))
     frac = {k: Fraction(v) for k, v in p["variantes"][variante].items()}
     total = POINTS_PER_LEVEL * max(0, nivel_mob - 1)
     pontos = {}
@@ -119,9 +151,22 @@ def personagem(nivel_mob: int, classe: str = "mage", variante: str = "referencia
     pontos = {k: v for k, v in pontos.items() if v > 0}
     equip = {}
     for e in p.get("equipamento", []):
+        if "variantes" in e and variante not in e["variantes"]:
+            continue
         if 1 + pontos.get("intelligence", 0) >= e.get("intelligence_min", 0):
             equip[e["slot"]] = e["item"]
     return {"variante": variante, "pontos": pontos, "equipamento": equip}
+
+
+def kit_completo(classe: str, nivel_mob: int, variante: str = "referencia") -> list[dict]:
+    """O kit das skills da barra mais, se o personagem leva arma de corpo a corpo, o golpe básico dela
+    (golpes.kit_golpe: a família, o alcance, o compromisso do primeiro golpe, a carga do pesado, o escudo)."""
+    from . import golpes as G
+    out = kit(classe)
+    g = G.kit_golpe(personagem(nivel_mob, classe, variante)["equipamento"])
+    if g:
+        out.append(g)
+    return out
 
 
 # --- conhecimento ---------------------------------------------------------------------------------------------------

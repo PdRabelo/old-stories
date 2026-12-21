@@ -29,6 +29,16 @@ sourceSets.main.resources {
 }
 
 repositories {
+    // Player Animation Library (animações do jogador: corpo a corpo); mochafloats vem do mavenCentral
+    maven {
+        name = 'RedlanceMinecraft'
+        url = 'https://repo.redlance.org/public'
+        content {
+            includeGroup 'com.zigythebird'
+            includeGroup 'com.zigythebird.playeranim'
+        }
+    }
+    mavenCentral()
     // GeckoLib
     maven {
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
@@ -209,6 +219,11 @@ tasks.matching { it.name in ['runClient', 'prepareClientRun'] }.configureEach { 
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    // Player Animation Library: o jogador instala à parte (não vai dentro do nosso jar)
+    // sem transitivos: o jar da Neo já traz o núcleo e, por jar-in-jar, o mochafloats e o javassist; o núcleo pede
+    // gson/netty/fastutil mais novos que os travados do Minecraft 1.21.1
+    implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${pal_version}") { transitive = false }
+    compileOnly("com.zigythebird:mochafloats:4.1.0") { transitive = false }
 
     // Iris 1.8.14-beta.1 pede o Sodium 0.8.13 (dependência declarada no Modrinth)
     shaderMods "maven.modrinth:sodium:${sodium_version}"

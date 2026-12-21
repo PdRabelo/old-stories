@@ -122,6 +122,19 @@
     ],
     "subtitle": "subtitles.oldstories.fx.arcane_blast_pulse"
   },
+  "fx.arcane_bolt_charge": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/arcane_bolt_charge_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/arcane_bolt_charge_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.arcane_bolt_charge"
+  },
   "fx.arcane_bolt_hit": {
     "sounds": [
       {

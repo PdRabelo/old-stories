@@ -1,0 +1,63 @@
+{
+  "name": "Espadão",
+  "hands": 2,
+  "charge_ticks": 18,
+  "effect": {
+    "type": "knockdown",
+    "chance": 0,
+    "distance": 1.5,
+    "ticks": 10
+  },
+  "trail": {
+    "fx": "oldstories:melee_trail_greatsword",
+    "length": 1.6
+  },
+  "hit_fx": "oldstories:melee_hit_blade",
+  "heavy_hit_fx": "oldstories:melee_hit_quake",
+  "dps_ratio": 1.15,
+  "combo": [
+    {
+      "name": "arco largo",
+      "windup": 7,
+      "active": 4,
+      "recover": 9,
+      "power": 190,
+      "shape": {
+        "type": "arc",
+        "angle": 180,
+        "range": 4.8
+      }
+    },
+    {
+      "name": "arco de volta",
+      "windup": 7,
+      "active": 4,
+      "recover": 12,
+      "power": 200,
+      "shape": {
+        "type": "arc",
+        "angle": 180,
+        "range": 4.8
+      },
+      "effect": {
+        "sure": true
+      }
+    }
+  ],
+  "heavy": {
+    "name": "golpe de cima que racha o chão",
+    "windup": 5,
+    "active": 3,
+    "recover": 16,
+    "power": 320,
+    "shape": {
+      "type": "line",
+      "width": 1.5,
+      "range": 6.0
+    },
+    "interrupt": true,
+    "effect": {
+      "sure": true
+    }
+  }
+}

@@ -782,21 +782,37 @@ def water(ctx, kind="splash", pressure=1.0, size=1.0):
     return dsp.reverb(dsp.highpass(out, 40), "open", 0.12, ctx.seed)
 
 
-def _glass(ev, f0, length=0.5):
-    """Um tinido de cristal: FM com índice que cai, ataque duro, sem cauda de sino."""
+def _glass(ev, f0, length=0.5, index=3.0):
+    """Um tinido de cristal: FM com índice que cai, ataque duro, sem cauda de sino. Índice menor = menos parciais
+    agudos (mais vidro grosso que cristal fino)."""
     g = sub(ev, length)
-    return dsp.fm(g, f0, 2.76, 3.0 * np.exp(-g.t * 20)) * dsp.perc(g.n, 0.0008, length * 0.5, 5)
+    return dsp.fm(g, f0, 2.76, index * np.exp(-g.t * 20)) * dsp.perc(g.n, 0.0008, length * 0.5, 5)
 
 
 @recipe("arcane", {"shot": ("impact", 0.6, False), "loop": ("sustain", 2.0, True),
-                   "hit": ("impact", 1.0, False), "hum": ("sustain", 2.0, True)}, brightness=1.0)
-def arcane(ctx, kind="hit", brightness=1.0):
+                   "hit": ("impact", 1.0, False), "hum": ("sustain", 2.0, True)}, brightness=1.0, soft=0.0)
+def arcane(ctx, kind="hit", brightness=1.0, soft=0.0):
     """Arcano (Projétil Arcano): cristal frio e geométrico, nada de chiado (o elétrico foi reprovado). `shot` (a
     centelha saindo: um tinido que sobe rápido e um estalo seco), `loop` (zumbido fino de dois tons em batimento
     lento, quase um cristal ressoando, com brilho raro) e `hit` (o estalo, a runa se abrindo em tinidos de notas
     próximas e uma nota grave curta no corpo); `hum` (zumbido de fundo para o que dura segundos no jogador: dois
-    senos graves em quinta, respiração lenta, nada acima de ~900 Hz e nenhum tinido; é a versão discreta do `loop`)."""
+    senos graves em quinta, respiração lenta, nada acima de ~900 Hz e nenhum tinido; é a versão discreta do `loop`).
+    `soft` (0 a 1; o Projétil repintado da C4 usa 1, depois de o usuário achar o cristal estridente): tinidos mais
+    graves e com menos parciais, estalo virando "toc" abafado, filtro final mais fechado. 0 = o som de antes."""
     c = ctx.child("arcano")
+    k = 1.0 - 0.45 * soft                       # tom dos tinidos
+    idx = 3.0 * (1.0 - 0.65 * soft)             # índice da FM (parciais agudos)
+    top = 8000 - 4800 * soft                    # filtro final
+
+    def snap(lo_hp, dur, decay=5):
+        """O estalo seco: ruído agudo (soft 0) ou um toc abafado (soft 1)."""
+        noise = c.noise("white")
+        if soft > 0:
+            noise = dsp.lowpass(dsp.highpass(noise, 250), 1600 + (lo_hp - 1600) * (1 - soft))
+        else:
+            noise = dsp.highpass(noise, lo_hp)
+        return noise * dsp.perc(ctx.n, 0.0005, dur * (1 + soft), decay)
+
     if kind == "hum":
         sec = ctx.seconds
         snap = lambda f: round(f * sec) / sec           # ciclos inteiros por laço: sem estalo na emenda
@@ -808,12 +824,16 @@ def arcane(ctx, kind="hit", brightness=1.0):
         return dsp.lowpass(out, 900) * 0.5
     if kind == "shot":
         g = sub(c, 0.2)
-        chirp = dsp.sine(g, 1400 * brightness * (1 + 1.8 * np.clip(g.t, 0, 0.09) / 0.09)) * dsp.perc(g.n, 0.001, 0.05, 4)
+        rise = 1.8 * (1 - 0.6 * soft)
+        chirp = dsp.sine(g, 1400 * k * brightness * (1 + rise * np.clip(g.t, 0, 0.09) / 0.09)) * dsp.perc(g.n, 0.001, 0.05, 4)
         out = np.zeros(ctx.n)
         c.place(out, 0.0, chirp, 0.5)
-        c.place(out, 0.0, _glass(c, 2600 * brightness, 0.3), 0.55)
-        tick = dsp.highpass(c.noise("white"), 3000) * dsp.perc(ctx.n, 0.0005, 0.012, 5) * 0.25
-        return dsp.lowpass(dsp.reverb(out + tick, "room", 0.12, ctx.seed), 8000, order=2)
+        c.place(out, 0.0, _glass(c, 2600 * k * brightness, 0.3, idx), 0.55)
+        if soft > 0:                            # corpo: um sopro grave curto por baixo do tinido
+            body = dsp.sine(g, 320 * (1 - 0.3 * np.clip(g.t / 0.08, 0, 1))) * dsp.perc(g.n, 0.002, 0.07, 4)
+            c.place(out, 0.0, body, 0.45 * soft)
+        tick = snap(3000, 0.012) * 0.25
+        return dsp.lowpass(dsp.reverb(out + tick, "room", 0.12, ctx.seed), top, order=2)
     if kind == "loop":
         sec = ctx.seconds
         snap = lambda f: round(f * sec) / sec           # ciclos inteiros por laço: sem estalo na emenda
@@ -823,19 +843,19 @@ def arcane(ctx, kind="hit", brightness=1.0):
                + dsp.fm(ctx, snap(f1 * 2), 1.0, 0.6 * beat) * 0.12)
         out = out * (0.7 + 0.3 * c.wander(3.0, 0.0, 1.0))
         for when, ev in c.scatter(2.0):
-            c.place(out, when, _glass(ev, 3000 * 2 ** (int(ev.rng.integers(0, 5)) / 12), 0.25), 0.1)
-        return dsp.lowpass(out, 6500) * 0.5
+            c.place(out, when, _glass(ev, 3000 * k * 2 ** (int(ev.rng.integers(0, 5)) / 12), 0.25, idx), 0.1)
+        return dsp.lowpass(out, 6500 - 3500 * soft) * 0.5
     #  hit
     out = np.zeros(ctx.n)
-    c.place(out, 0.0, _glass(c, 1900 * brightness, 0.45), 0.9)
-    snap_ = dsp.highpass(c.noise("white"), 2500) * dsp.perc(ctx.n, 0.0005, 0.02, 5)
+    c.place(out, 0.0, _glass(c, 1900 * k * brightness, 0.45, idx), 0.9)
+    snap_ = snap(2500, 0.02)
     thump = dsp.sine(ctx, 150 * (1 - 0.35 * np.clip(ctx.t / 0.1, 0, 1))) * dsp.perc(ctx.n, 0.002, 0.11, 4)
-    out += snap_ * 0.3 + thump * 0.5
+    out += snap_ * 0.3 + thump * (0.5 + 0.3 * soft)
     scale = [0, 3, 7, 10, 12, 15]
     for when, ev in c.scatter(16, start=0.02, end=0.6, rate_curve=lambda q: max(0.0, 1 - q / 0.6)):
-        f = 1400 * brightness * 2 ** (scale[int(ev.rng.integers(len(scale)))] / 12)
-        c.place(out, when, _glass(ev, f, 0.3), ev.rng.uniform(0.1, 0.35))
-    return dsp.lowpass(dsp.reverb(dsp.highpass(out, 60), "room", 0.18, ctx.seed), 8000, order=2)
+        f = 1400 * k * brightness * 2 ** (scale[int(ev.rng.integers(len(scale)))] / 12)
+        c.place(out, when, _glass(ev, f, 0.3, idx), ev.rng.uniform(0.1, 0.35))
+    return dsp.lowpass(dsp.reverb(dsp.highpass(out, 60), "room", 0.18, ctx.seed), top, order=2)
 
 
 # ================================================================================================ chefe: o Campeão Caído

@@ -28,4 +28,18 @@ public final class ModEffects {
 
     /** Esquecimento: some com os ícones da barra de skills (golpe "memory_bite" da sombra do Campeão Caído). */
     public static final DeferredHolder<MobEffect, MobEffect> FORGETTING = EFFECTS.register("forgetting", ForgettingEffect::new);
+
+    // --- Corpo a corpo (docs/COMBATE_CORPO_A_CORPO.md 6) ---
+
+    /** Atordoado: parado, sem atacar (maça, queda do espadão, guarda quebrada). */
+    public static final DeferredHolder<MobEffect, MobEffect> STUNNED = EFFECTS.register("stunned",
+            com.oldstories.effect.StunnedEffect::new);
+
+    /** Sangrando: o dano por tick é do {@code WeaponEffects}; o nível mostra os acúmulos. */
+    public static final DeferredHolder<MobEffect, MobEffect> BLEEDING = EFFECTS.register("bleeding",
+            com.oldstories.effect.BleedingEffect::new);
+
+    /** Armadura rachada (katar): cada acúmulo tira defesa física. */
+    public static final DeferredHolder<MobEffect, MobEffect> ARMOR_CRACK = EFFECTS.register("armor_crack",
+            com.oldstories.effect.ArmorCrackEffect::new);
 }

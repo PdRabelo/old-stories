@@ -26,10 +26,13 @@ public final class SkillEvents {
         }
     }
 
-    /** Ao entrar e a cada /reload: as skills e classes podem ter mudado, então reenvia a barra. */
+    /** Ao entrar e a cada /reload: as skills, classes e árvores podem ter mudado, então reenvia a barra e a árvore. */
     @SubscribeEvent
     public static void onDatapackSync(OnDatapackSyncEvent event) {
-        event.getRelevantPlayers().forEach(SkillManager::sync);
+        event.getRelevantPlayers().forEach(player -> {
+            SkillManager.sync(player);
+            SkillTrees.syncTree(player);
+        });
     }
 
     @SubscribeEvent

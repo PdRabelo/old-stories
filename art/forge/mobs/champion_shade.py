@@ -585,7 +585,7 @@ def _mob_json(ident):
     return {
         "name": MOB_NAME, "level": 15, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 200, "damage": 20, "defense": 0, "speed": 0.3, "follow_range": 40, "xp": 0,
+        "size": "boss", "health": 200, "damage": 20, "defense": 0, "speed": 0.3, "follow_range": 40, "xp": 0,
         "model": {
             "geo": f"oldstories:{ident}", "width": 1.2, "height": 3.4, "hurt_ticks": 10,
             "flight": {"hover_height": 0.3, "max_height": 4.0, "combat_height": 0.5, "cruise_speed": 4.5, "accel": 14,

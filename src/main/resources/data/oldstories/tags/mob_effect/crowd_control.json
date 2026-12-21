@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "minecraft:slowness",
-    "oldstories:muddy"
+    "oldstories:muddy",
+    "oldstories:stunned"
   ]
 }

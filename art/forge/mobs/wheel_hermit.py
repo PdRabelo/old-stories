@@ -1337,7 +1337,7 @@ def mob_json(ident, name):
     return {
         "name": name, "level": 3, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
-        "health": 44, "damage": 6, "defense": 4, "speed": 0.24, "follow_range": 10, "xp": 26, "coins_min": 1, "coins_max": 3,
+        "size": "small", "health": 44, "damage": 6, "defense": 4, "speed": 0.24, "follow_range": 10, "xp": 26, "coins_min": 1, "coins_max": 3,
         "drops": [{"item": "minecraft:nautilus_shell", "chance": 0.12, "min": 1, "max": 1},
                   {"item": "minecraft:gold_nugget", "chance": 0.20, "min": 1, "max": 1},
                   {"item": "minecraft:string", "chance": 0.15, "min": 1, "max": 1},

@@ -7,10 +7,8 @@ do piloto da V3 (2026-11-25 e 26); o detalhe de cada uma está no "Feito" de `do
 ## Referências de qualidade (piso, não teto)
 Peças que o usuário aprovou no jogo. Estude **o que fazem bem**; não copie forma, cor nem script. Se uma peça
 nova ficar melhor, o usuário decide trocar a lista: não troque por conta própria.
-- **Item simples:** `pixel/items/guild_sword.py` (ícone + 3D): poucos materiais bem pintados, contorno da
-  própria cor escurecida, ponto focal onde o contraste cai de fato (a guarda).
-- **Item mágico:** `pixel/items/veil_staff_pulse.py`: silhueta "garra" que lê como cajado, não como lança;
-  o cristal pulsa na textura (luz de dentro, mais no núcleo que nas facetas), igual no ícone e no 3D.
+- **Armas e cajados: sem referência.** O usuário (2026-12-21) disse que a `guild_sword` e o `veil_staff` NÃO são
+  referência de qualidade. Não compare arma nova com eles nem copie o que fazem.
 - **Consumível:** `pixel/items/potion_life.py`: onda de 1 px no líquido, só quando quem segura anda.
 - **Blocos (piso escolhido pelo usuário em 2026-11-26; só estes três):**
   - `block/blocks/stained_glass.py` (vitral, `ctm` translúcido): padrão multibloco com roseta centrada na
@@ -185,13 +183,12 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   cortava o fundo em dois tons e engolia o cabo. Com `quantize="lab"`, cinza raro cai na caixa de uma cor quente
   (marcas de martelo alaranjadas): conte os texels quentes na face lisa somando TODOS os elementos dela.
 - **Arma é sempre k=2 (`short_sword`, "Gládio de forja"):** a versão em k=4 com degradê foi achada excelente sozinha,
-  mas ao lado do cajado parecia de outro jogo. Compare toda arma nova com o `veil_staff` na mesma escala antes de
-  mostrar. "3D de brinquedo" vinha de proporção curta e gorda, listras lisas, guarda em escada e pomo em bloco.
+  mas destoava do resto do mod. "3D de brinquedo" vinha de proporção curta e gorda, listras lisas, guarda em escada e pomo em bloco.
 - **Lâmina curva em k=2:** em vez de caixas em escada, três camadas finas (fio, corpo recuado, crista) recortadas por
   alpha nas faces norte/sul, laterais transparentes, com o perfil numa lista de meia largura por fileira de texels.
   Marca de punção em V espelhado vira carinha: use um talho só, atravessado.
-- **Meça a arma na mão contra a `guild_sword`** (altura do modelo exportado) antes de aprovar: comparar só com o cajado
-  deixou o gládio, que devia ser curto, mais comprido que ela (31,5 contra 20,5 px).
+- **Meça a arma na mão** (altura do modelo exportado) contra o tamanho que a ficha pede antes de aprovar: o
+  gládio, que devia ser curto, saiu com 31,5 px por falta dessa conta.
 - **Estados por propriedade (O5 da ferraria):** a forja faz variantes por UMA propriedade; para dois eixos (estágio e
   trincas da peça em obra) o Java devolve um número combinado (`estágio + 4 × trincas`) e a lista de variantes segue
   essa ordem. Marca escura sobre metal escuro some: trinca precisa de um lume claro de 1 px de um lado. Fio que corre

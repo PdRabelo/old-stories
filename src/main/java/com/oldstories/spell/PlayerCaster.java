@@ -36,7 +36,11 @@ public record PlayerCaster(ServerPlayer player) implements Caster {
         if (attribute != null) {
             return stats.getAttribute(attribute);
         }
-        return "level".equalsIgnoreCase(name) ? stats.getLevel() : 0F;
+        if ("level".equalsIgnoreCase(name)) {
+            return stats.getLevel();
+        }
+        // Qualquer número do personagem pelo nome (magic_power, max_mana...); desconhecido vale 0.
+        return stats.stats().get(name.toLowerCase(Locale.ROOT));
     }
 
     @Override

@@ -1,0 +1,62 @@
+{
+  "name": "Maça",
+  "hands": 1,
+  "charge_ticks": 16,
+  "effect": {
+    "type": "stun",
+    "chance": 15,
+    "ticks": 10
+  },
+  "trail": {
+    "fx": "oldstories:melee_trail_mace",
+    "length": 0.85
+  },
+  "hit_fx": "oldstories:melee_hit_blunt",
+  "heavy_hit_fx": "oldstories:melee_hit_quake",
+  "dps_ratio": 0.95,
+  "combo": [
+    {
+      "name": "pancada",
+      "windup": 6,
+      "active": 3,
+      "recover": 8,
+      "power": 120,
+      "shape": {
+        "type": "arc",
+        "angle": 70,
+        "range": 3.9
+      }
+    },
+    {
+      "name": "pancada de volta",
+      "windup": 6,
+      "active": 3,
+      "recover": 11,
+      "power": 140,
+      "shape": {
+        "type": "arc",
+        "angle": 70,
+        "range": 3.9
+      },
+      "effect": {
+        "bonus": 10
+      }
+    }
+  ],
+  "heavy": {
+    "name": "martelada no chão",
+    "windup": 4,
+    "active": 3,
+    "recover": 14,
+    "power": 240,
+    "shape": {
+      "type": "circle",
+      "radius": 3.0,
+      "offset": 2.6
+    },
+    "interrupt": true,
+    "effect": {
+      "sure": true
+    }
+  }
+}

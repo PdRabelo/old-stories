@@ -20,8 +20,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
-from forge.fx.skills import arcane_blast as blast
-from forge.fx.skills import arcane_bolt as bolt
+from forge.fx.skills import arcane_legacy as bolt     # paleta antiga até a vez dela na C4
 from forge.fx.v2 import Fx, disc, point, ring, smooth, sphere
 from forge.sound import Sound
 
@@ -229,5 +228,5 @@ def textures():
 
 
 def world_textures():
-    return {"fx/arcane_glyph": bolt.glyph_texture(), "fx/arcane_circle": blast.circle_texture(),
-            "fx/arcane_wash": blast.wash_texture(), "fx/arcane_shell": shell_texture()}
+    return {"fx/arcane_glyph": bolt.glyph_texture(), "fx/arcane_circle": bolt.circle_texture(),
+            "fx/arcane_wash": bolt.wash_texture(), "fx/arcane_shell": shell_texture()}

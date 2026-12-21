@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/stubble_reaper.png",
-  "health": 210,
+  "size": "large", "health": 210,
   "damage": 14,
   "defense": 12,
   "resistance": 8,

@@ -89,7 +89,10 @@ public final class OldStoriesCommands {
                         .requires(source -> source.hasPermission(GM_PERMISSION))
                         .then(Commands.literal("set")
                                 .then(Commands.argument("class", ResourceLocationArgument.id()).suggests(CLASS_IDS)
-                                        .executes(ctx -> setClass(ctx.getSource(), ResourceLocationArgument.getId(ctx, "class"))))))
+                                        .executes(ctx -> setClass(ctx.getSource(), ResourceLocationArgument.getId(ctx, "class")))))
+                        .then(Commands.literal("evolve")
+                                .then(Commands.argument("class", ResourceLocationArgument.id()).suggests(CLASS_IDS)
+                                        .executes(ctx -> evolve(ctx.getSource(), ResourceLocationArgument.getId(ctx, "class"))))))
                 .then(zoneCommands())
                 .then(NpcCommands.npc())
                 .then(NpcCommands.flag())
@@ -178,6 +181,18 @@ public final class OldStoriesCommands {
             return 0;
         }
         return 1;
+    }
+
+    /** Evolução como a quest fará (docs/CLASSES_MAGO.md seção 2): confere nível, pontos gastos e pré-requisitos. */
+    private static int evolve(CommandSourceStack source, ResourceLocation classId) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Optional<Component> blocker = com.oldstories.skill.SkillTrees.evolutionBlocker(PlayerStatsManager.get(player),
+                classId);
+        if (blocker.isPresent()) {
+            source.sendFailure(blocker.get());
+            return 0;
+        }
+        return PlayerStatsManager.setClass(player, classId) ? 1 : 0;
     }
 
     // --- Mobs e zonas ---

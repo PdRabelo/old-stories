@@ -346,10 +346,11 @@ def run(res: Result, lum=None, lum_reduced=None):
 # ---------------------------------------------------------------------------------------------- skill
 
 PHASES = ("cast", "active", "recover")
-SKILL_FIELDS = {"name", "icon", "cost", "mana", "cooldown_ticks", "cast_ticks", "effect", "target", "telegraph",
-                "phases", "events", "terrain"}
-PHASE_FIELDS = {"ticks", "interruptible", "fx", "on", "zone"}
-EVENT_COMMON = {"phase", "tick", "every", "until", "type"}
+SKILL_FIELDS = {"name", "description", "icon", "cost", "mana", "cooldown_ticks", "cast_ticks", "effect", "target",
+                "telegraph", "phases", "events", "terrain", "ranks", "passive", "charges", "charge_fx"}
+PASSIVE_FIELDS = {"stats"}
+PHASE_FIELDS = {"ticks", "interruptible", "fx", "on", "zone", "radius"}
+EVENT_COMMON = {"phase", "tick", "every", "until", "type", "id"}
 AREA = {"shape", "radius", "height"}
 EVENT_FIELDS = {
     #  o que cada tipo lê (spell.SpellActions); campo fora daqui o Java ignoraria em silêncio
@@ -360,7 +361,8 @@ EVENT_FIELDS = {
     "status": AREA | {"status"},
     "spawn_zone": {"fx", "at", "radius", "ticks"},
     "move_zone": {"mode", "speed", "turn", "range", "blocked"},
-    "projectile": {"element", "damage", "speed", "radius", "wet_ticks", "fx_impact", "fx", "muzzle", "range"},
+    "projectile": {"element", "damage", "speed", "radius", "wet_ticks", "fx_impact", "fx", "muzzle", "range", "pierce",
+                   "fx_pierce"},
     "shield": {"amount", "duration_ticks", "fx", "fx_hit", "fx_break", "break_push"},
 }
 AREA_TOLERANCE = 0.15
@@ -411,8 +413,24 @@ def area_extent(res: Result, start=0):
 
 
 def skill(sk: dict, fxs: dict, sims: dict):
-    """Conferência do JSON de comportamento. `fxs`: {id: Fx} deste módulo; `sims`: {id: Result}."""
+    """Conferência do JSON de comportamento. `fxs`: {id: Fx} deste módulo; `sims`: {id: Result}.
+
+    Com "ranks" (docs/CLASSES_MAGO.md seção 5), cada rank é conferido inteiro; um problema que aparece só em alguns
+    ranks sai com a lista deles.
+    """
+    if "ranks" in sk:
+        return _ranked(sk, fxs, sims)
     err, warn = [], []
+    if "passive" in sk:
+        if sk.get("phases") or sk.get("events"):
+            err.append("skill passiva não tem 'phases' nem 'events' (só soma números no personagem)")
+        passive = sk["passive"]
+        if not isinstance(passive, dict) or not isinstance(passive.get("stats", {}), dict):
+            err.append("passive: {\"stats\": {\"mana_regen\": 1.5, ...}}")
+        else:
+            err += [f"passive.{k}: campo desconhecido" for k in passive if k not in PASSIVE_FIELDS]
+        err += [f"skill.{k}: campo desconhecido (o jogo ignoraria)" for k in sk if k not in SKILL_FIELDS]
+        return err, warn
     for k in sk:
         if k not in SKILL_FIELDS:
             err.append(f"skill.{k}: campo desconhecido (o jogo ignoraria)")
@@ -457,6 +475,12 @@ def skill(sk: dict, fxs: dict, sims: dict):
             refs.append((f"{where}.fx", ev["fx"]))
             if ev.get("fx_impact"):
                 refs.append((f"{where}.fx_impact", ev["fx_impact"]))
+            if ev.get("fx_pierce"):
+                refs.append((f"{where}.fx_pierce", ev["fx_pierce"]))
+    if sk.get("charge_fx"):
+        refs.append(("skill.charge_fx", sk["charge_fx"]))
+    if "charges" in sk and (not isinstance(sk["charges"], int) or not 1 <= sk["charges"] <= 9):
+        err.append("skill.charges: inteiro de 1 a 9 (cargas guardadas; a recarga enche uma por vez)")
     for where, ref in refs:
         if ref not in known:
             err.append(f"{where}: efeito '{ref}' não existe (nem neste módulo nem em assets/oldstories/fx)")
@@ -503,6 +527,36 @@ def skill(sk: dict, fxs: dict, sims: dict):
         if not fx.sustain:
             warn.append(f"{zid}: visual de zona sem 'sustain' (toca uma vez e some enquanto a zona continua)")
     return err, warn
+
+
+def _ranked(sk: dict, fxs: dict, sims: dict):
+    from . import ranks as R
+    err = R.shape_errors(sk["ranks"])
+    if err:
+        return err, []
+    mx = sk["ranks"]["max"]
+    found_err, found_warn = {}, {}
+    base = {k: v for k, v in sk.items() if k != "ranks"}
+    for r in range(1, mx + 1):
+        try:
+            variant = R.apply(base, sk["ranks"], r)
+        except ValueError as e:
+            found_err.setdefault(f"ranks: {e}", []).append(r)
+            continue
+        e, w = skill(variant, fxs, sims)
+        for m in e:
+            found_err.setdefault(m, []).append(r)
+        for m in w:
+            found_warn.setdefault(m, []).append(r)
+
+    def fmt(found):
+        return [m if len(rs) == mx else f"{m} (rank {', '.join(map(str, rs))})" for m, rs in found.items()]
+    warn = fmt(found_warn)
+    lacking = R.missing_notes(sk["ranks"])
+    if lacking:
+        warn.append(f"ranks: marco sem nota no rank {', '.join(lacking)} (a dica da árvore fica muda; "
+                    f"escreva em ranks.notes)")
+    return fmt(found_err), warn
 
 
 # ---------------------------------------------------------------------------------------------- status no corpo

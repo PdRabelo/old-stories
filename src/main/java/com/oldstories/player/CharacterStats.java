@@ -19,9 +19,14 @@ import java.util.Map;
  * <li>{@code defense} e {@code resistance}: dano físico e mágico × 100 / (100 + valor).
  * <li>{@code cc_reduction} e {@code magic_effect_resistance} (% a menos de duração dos status de controle e dos
  * efeitos mágicos), {@code knockback_resistance} (% do empurrão que some).
- * <li>{@code effect_chance} (% a mais na chance de efeito secundário das magias), {@code magic_power} (% a mais no dano
- * mágico).
+ * <li>{@code effect_chance} (% a mais na chance de efeito secundário das magias).
+ * <li>{@code magic_power}: o Poder Mágico, em pontos (docs/CLASSES_MAGO.md seção 3). O jogador não sobe direto: vem da
+ * INT, da arma e do equipamento. As skills dão uma porcentagem dele ({@code "power"} no JSON da skill).
+ * <li>{@code mana_regen}: mana por segundo, em combate; fora de combate, vezes o multiplicador das regras.
+ * <li>{@code cast_interrupt_threshold}: % da vida máxima que um golpe tem de tirar para interromper a conjuração
+ * (0 = qualquer golpe interrompe; a passiva Concentração sobe).
  * </ul>
+ * Além do equipamento, somam as passivas aprendidas na árvore de skills.
  */
 public record CharacterStats(Map<String, Float> values) {
 
@@ -31,7 +36,7 @@ public record CharacterStats(Map<String, Float> values) {
         return values.getOrDefault(key, 0F);
     }
 
-    /** Os números de um personagem com esse nível, esses atributos e esse equipamento ativo. */
+    /** Os números de um personagem com esse nível, esses atributos e esse equipamento ativo (e passivas). */
     public static CharacterStats compute(int level, Map<RpgAttribute, Integer> attributes, Map<String, Float> equipment) {
         CombatRules.Rules rules = CombatRules.rules();
         Map<String, Float> out = new HashMap<>(rules.base());

@@ -1531,7 +1531,7 @@ def mob_json(m, ident, name):
             },
             "dormant": {"wake_range": 7, "wake_on_damage": True, "wake_anim": "wake", "wake_ticks": TICKS(WAKE_LEN),
                         "rest_ticks": 160, "rest_anim": "recover", "rest_anim_ticks": TICKS(RECOVER_LEN),
-                        "leash_range": 22, "regen_per_second": 0.05,
+                        "leash_range": 32, "regen_per_second": 0.05,
                         # o rangido longo de metal e o farfalhar da palha no começo; estalos quando a cabeça sobe e
                         # quando cada braço cai da cruz
                         "wake_sounds": [snd("block.iron_door.open", 1.4, 0.4, 0.0), snd("block.grass.break", 1.2, 0.7)],

@@ -90,10 +90,21 @@
    "name": "vento",
    "from": 0,
    "to": 0,
-   "sound": "minecraft:entity.player.attack.sweep",
+   "sound": "oldstories:fx.melee_swing_katar",
    "volume": 0.3,
-   "pitch": 1.8,
-   "pitch_var": 0.07,
+   "pitch": 1.0,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "vento_1",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:entity.player.attack.sweep",
+   "volume": 0.35,
+   "pitch": 1.25,
+   "pitch_var": 0.05,
    "source": "player"
   }
  ]

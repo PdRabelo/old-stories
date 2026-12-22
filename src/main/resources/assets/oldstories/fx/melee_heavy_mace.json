@@ -1,0 +1,154 @@
+{
+ "name": "Corpo a corpo: heavy_mace",
+ "radius": 1.0,
+ "length": 12,
+ "layers": [
+  {
+   "type": "ground_wave",
+   "name": "anel",
+   "from": 0,
+   "to": 0,
+   "essential": true,
+   "mode": "ring",
+   "speed": 0.9,
+   "start": 0.0,
+   "length": 2.5,
+   "search": 2,
+   "life": 10,
+   "rise": [
+    [
+     0,
+     0
+    ],
+    [
+     0.25,
+     1
+    ],
+    [
+     0.6667,
+     1
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "height": 0.5,
+   "edge": 0.4,
+   "jitter": 0.15,
+   "tilt": 0.1
+  },
+  {
+   "type": "particle",
+   "name": "poeira",
+   "from": 0,
+   "to": 0,
+   "burst": 10,
+   "sprite": "oldstories:dust_puff",
+   "frames": "random",
+   "shape": {
+    "kind": "sphere",
+    "radius": 0.25
+   },
+   "life": [
+    8,
+    14
+   ],
+   "dir": "away",
+   "speed": [
+    0.03,
+    0.08
+   ],
+   "drag": 0.9,
+   "gravity": -0.002,
+   "size": [
+    [
+     0,
+     0.18
+    ],
+    [
+     1,
+     0.32
+    ]
+   ],
+   "size_var": 0.3,
+   "color": "#cfc6b8",
+   "alpha": [
+    [
+     0,
+     0.55
+    ],
+    [
+     1,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "camera_shake",
+   "name": "tremor",
+   "from": 0,
+   "to": 6,
+   "intensity": [
+    [
+     0,
+     1.8
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "range": [
+    3,
+    7
+   ],
+   "freq": 9,
+   "roll": 0.3
+  },
+  {
+   "type": "sound",
+   "name": "acerto",
+   "from": 0,
+   "to": 0,
+   "sound": "oldstories:fx.melee_heavy_mace",
+   "volume": 0.6,
+   "pitch": 1.0,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_1",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:entity.zombie.attack_iron_door",
+   "volume": 0.35,
+   "pitch": 1.1,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_2",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:item.mace.smash_ground",
+   "volume": 0.6,
+   "pitch": 1.0,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_3",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:block.bone_block.break",
+   "volume": 1.0,
+   "pitch": 0.6,
+   "pitch_var": 0.05,
+   "source": "player"
+  }
+ ]
+}

@@ -14,7 +14,7 @@
     "length": 0.9
   },
   "hit_fx": "oldstories:melee_hit_axe",
-  "heavy_hit_fx": "oldstories:melee_hit_heavy",
+  "heavy_hit_fx": "oldstories:melee_heavy_axe",
   "dps_ratio": 1.05,
   "combo": [
     {

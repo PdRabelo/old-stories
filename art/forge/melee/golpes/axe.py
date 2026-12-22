@@ -8,7 +8,8 @@ from .comum import arco, eixo_por, guia
 from .sword import ESQ_REPOUSO, LAMINA_REPOUSO, MAO_REPOUSO
 
 FAMILIA = "axe"
-ITENS = {"d": ("iron_axe", 1.1)}
+ITENS = {"d": ("iron_axe", 1.1, 180)}      # 180: parado, o gume olha para baixo (display do ford_axe e iron_war_axe)
+GUME = (180,)                              # no golpe a arma roda na mão e o gume vai na frente
 
 DIAG = eixo_por((0, 0, -1), (-1, -0.95, 0))      # de cima à direita para baixo à esquerda
 DIAG_VOLTA = eixo_por((0, 0, -1), (1, -0.95, 0))  # de cima à esquerda para baixo à direita
@@ -21,6 +22,16 @@ def repouso(g, t, ease="easeInOutSine", pernas=False):
     if pernas:
         canais.update(perna_d=(0, 0, 0), perna_e=(0, 0, 0))
     return g.chave(t, ease, **canais)
+
+
+def gume(g, do_descanso=False):
+    """O gume na frente. Do descanso, a arma vira na mão durante o preparo; depois fica virada até o fim do golpe, para
+    a sequência emendar sem o cabo rodopiar. Quem desvira é a saída para o descanso (MeleeAnimator, FADE_OUT)."""
+    if do_descanso:
+        g.chave(0, giro_d=(0,))
+        g.chave(g.p("w", 0.8), "easeInOutSine", giro_d=GUME)
+    else:
+        g.chave(0, giro_d=GUME)
 
 
 def golpe_arco(g, ax, angs, baixo, troncos, quadris, esq, atraso_fim=0.3, pos=None):
@@ -48,6 +59,7 @@ def diagonal():
                ((0, 10, 0), (6, 2, 0), (10, -8, 0), (10, -9, 0)),
                ((-0.35, -0.45, -0.8), (-0.3, -0.75, -0.4), (-0.4, -0.75, 0.45)))
     repouso(g, g.p("r"))
+    gume(g, do_descanso=True)
     return g
 
 
@@ -63,6 +75,7 @@ def diagonal_de_volta():
     g.chave(g.p("a"), "easeOutQuad", perna_d=(-22, 0, 2), perna_e=(14, 0, -2))
     g.chave(g.p("r", 0.5), perna_d=(-20, 0, 2), perna_e=(12, 0, -2))
     repouso(g, g.p("r"), pernas=True)
+    gume(g)
     return g
 
 
@@ -79,6 +92,7 @@ def por_cima():
     g.chave(g.p("a"), "easeOutQuad", perna_d=(-16, 0, 2), perna_e=(10, 0, -2))
     g.chave(g.p("r", 0.5), perna_d=(-16, 0, 2), perna_e=(10, 0, -2))
     repouso(g, g.p("r"), pernas=True)
+    gume(g)
     return g
 
 
@@ -105,6 +119,7 @@ def pesado():
     g.chave(g.p("r", 0.6), "easeInBack", tronco=(6, 4, 0), quadril=(6, 0, 0), quadril_pos=(0, -1.5, -1.5),
             mao_d=m4, lamina_d=guia(m4, VERTICAL, atraso=-0.3), perna_d=(-20, 0, 2), perna_e=(12, 0, -2))
     repouso(g, g.p("r"), pernas=True)
+    gume(g)
     return g
 
 
@@ -119,6 +134,7 @@ def carga():
     m1 = arco(VERTICAL, -165, 0.15)
     g.chave(9, "easeInOutSine", tronco=(-16, 9, 0), mao_d=m1, lamina_d=guia(m1, VERTICAL, atraso=0.15))
     g.chave(13, "easeInOutSine", tronco=(-14, 8, 0), mao_d=m0, lamina_d=guia(m0, VERTICAL, atraso=0.1))
+    g.chave(0, giro_d=(0,)).chave(4, "easeInOutSine", giro_d=GUME)
     return g
 
 

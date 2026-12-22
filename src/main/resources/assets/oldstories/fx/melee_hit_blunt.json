@@ -81,10 +81,43 @@
    "name": "acerto",
    "from": 0,
    "to": 0,
-   "sound": "minecraft:entity.player.attack.knockback",
-   "volume": 0.7,
-   "pitch": 0.85,
-   "pitch_var": 0.08,
+   "sound": "oldstories:fx.melee_hit_mace",
+   "volume": 0.6,
+   "pitch": 1.0,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_1",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:entity.zombie.attack_iron_door",
+   "volume": 0.22,
+   "pitch": 1.5,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_2",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:block.bone_block.break",
+   "volume": 1.0,
+   "pitch": 0.65,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_3",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:block.heavy_core.break",
+   "volume": 0.6,
+   "pitch": 0.9,
+   "pitch_var": 0.05,
    "source": "player"
   }
  ]

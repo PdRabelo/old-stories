@@ -1510,7 +1510,7 @@
       "wake_ticks": 30,
       "rest_anim": "bury",
       "rest_anim_ticks": 38,
-      "leash_range": 20.0,
+      "leash_range": 32.0,
       "wake_sound": {
         "sound": "minecraft:entity.armadillo.peek",
         "volume": 1.2,

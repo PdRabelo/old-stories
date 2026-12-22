@@ -12,7 +12,7 @@
     "length": 0.85
   },
   "hit_fx": "oldstories:melee_hit_blunt",
-  "heavy_hit_fx": "oldstories:melee_hit_quake",
+  "heavy_hit_fx": "oldstories:melee_heavy_mace",
   "dps_ratio": 0.95,
   "combo": [
     {

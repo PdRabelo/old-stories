@@ -12,8 +12,8 @@
     "fx": "oldstories:melee_trail_greatsword",
     "length": 1.6
   },
-  "hit_fx": "oldstories:melee_hit_blade",
-  "heavy_hit_fx": "oldstories:melee_hit_quake",
+  "hit_fx": "oldstories:melee_hit_greatsword",
+  "heavy_hit_fx": "oldstories:melee_heavy_greatsword",
   "dps_ratio": 1.15,
   "combo": [
     {

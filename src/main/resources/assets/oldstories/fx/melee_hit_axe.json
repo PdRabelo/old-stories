@@ -124,10 +124,43 @@
    "name": "acerto",
    "from": 0,
    "to": 0,
-   "sound": "minecraft:entity.player.attack.strong",
+   "sound": "oldstories:fx.melee_hit_axe",
    "volume": 0.6,
-   "pitch": 0.9,
-   "pitch_var": 0.08,
+   "pitch": 1.0,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_1",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:item.axe.strip",
+   "volume": 1.0,
+   "pitch": 0.85,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_2",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:block.bone_block.break",
+   "volume": 1.0,
+   "pitch": 1.0,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "acerto_3",
+   "from": 0,
+   "to": 0,
+   "sound": "minecraft:block.honey_block.break",
+   "volume": 1.0,
+   "pitch": 1.0,
+   "pitch_var": 0.05,
    "source": "player"
   }
  ]

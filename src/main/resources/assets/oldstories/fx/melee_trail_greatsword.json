@@ -90,10 +90,21 @@
    "name": "vento",
    "from": 0,
    "to": 0,
+   "sound": "oldstories:fx.melee_swing_greatsword",
+   "volume": 0.48,
+   "pitch": 1.0,
+   "pitch_var": 0.05,
+   "source": "player"
+  },
+  {
+   "type": "sound",
+   "name": "vento_1",
+   "from": 0,
+   "to": 0,
    "sound": "minecraft:entity.player.attack.sweep",
-   "volume": 0.65,
-   "pitch": 0.75,
-   "pitch_var": 0.07,
+   "volume": 0.5,
+   "pitch": 0.6,
+   "pitch_var": 0.05,
    "source": "player"
   }
  ]

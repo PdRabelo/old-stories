@@ -1,6 +1,7 @@
 {
   "name": "Katar",
   "hands": 2,
+  "paired": true,
   "charge_ticks": 12,
   "effect": {
     "type": "armor_crack",
@@ -13,8 +14,8 @@
     "fx": "oldstories:melee_trail_katar",
     "length": 0.4
   },
-  "hit_fx": "oldstories:melee_hit_blade",
-  "heavy_hit_fx": "oldstories:melee_hit_heavy",
+  "hit_fx": "oldstories:melee_hit_katar",
+  "heavy_hit_fx": "oldstories:melee_heavy_katar",
   "dps_ratio": 1.0,
   "combo": [
     {

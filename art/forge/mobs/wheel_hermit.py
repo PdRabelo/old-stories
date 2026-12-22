@@ -1367,7 +1367,7 @@ def mob_json(ident, name):
             "attacks": [pinch_attack, roll_attack, counter],
             "dormant": {
                 "wake_range": 4.0, "wake_height": 3.0, "wake_on_damage": True, "wake_anim": "emerge", "wake_ticks": AT(EMERGE_LEN),
-                "rest_anim": "bury", "rest_anim_ticks": AT(BURY_LEN), "leash_range": 20.0,
+                "rest_anim": "bury", "rest_anim_ticks": AT(BURY_LEN), "leash_range": 32.0,
                 "wake_sound": snd("entity.armadillo.peek", 1.2, 0.8),
                 "wake_timed_sounds": [dict(snd("block.bamboo_wood.break", 1.3, 1.3), tick=AT(EMERGE_HIT)),
                                       dict(snd("block.sand.break", 1.4, 0.7), tick=AT(EMERGE_HIT))],

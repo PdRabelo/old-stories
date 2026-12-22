@@ -10,8 +10,8 @@
     "fx": "oldstories:melee_trail_spear",
     "length": 2.0
   },
-  "hit_fx": "oldstories:melee_hit_blade",
-  "heavy_hit_fx": "oldstories:melee_hit_heavy",
+  "hit_fx": "oldstories:melee_hit_spear",
+  "heavy_hit_fx": "oldstories:melee_heavy_spear",
   "dps_ratio": 0.95,
   "combo": [
     {

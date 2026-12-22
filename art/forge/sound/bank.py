@@ -98,14 +98,14 @@ def trim(x, floor_db=-60.0):
     return x[a:b]
 
 
-def measure(x, loop, category):
+def measure(x, loop, category, gain_db=0.0):
     """Medidas do QA (8.3) e os avisos/erros que elas dão."""
     warn, err = [], []
     peak = dsp.db(np.abs(x).max())
     lufs = dsp.loudness(x, category == "impact")
     dc = float(np.mean(x))
     hiss = dsp.spectrum_share(x, HISS_HZ)
-    lo, hi = TARGETS[category][1]
+    lo, hi = (v + gain_db for v in TARGETS[category][1])     # `gain_db` é pedido: a faixa anda junto
     st = {"segundos": round(len(x) / SR, 2), "pico_dB": round(peak, 1), "LUFS": round(lufs, 1),
           "acima_12k": round(hiss, 3)}
     if peak > CEILING_DB + 0.05:
@@ -153,7 +153,7 @@ def render(sound: Sound) -> Rendered:
                                               seed=sound.seed * 1000 + v, **sound.params)
         cat = sound.category or cat
         x = finish(work, ctx, cat, loop, sound.gain_db)
-        st, w, e = measure(x, loop, cat)
+        st, w, e = measure(x, loop, cat, sound.gain_db)
         audio.append(x)
         stats.append(st)
         warn += [f"variante {v}: {m}" for m in w]

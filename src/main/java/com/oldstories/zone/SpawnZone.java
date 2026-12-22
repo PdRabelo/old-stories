@@ -29,6 +29,8 @@ public record SpawnZone(
         int activationRange,
         int leashRange,
         List<Entry> mobs) {
+    /** Coleira padrão: blocos além da borda da zona em que o mob desiste, cura e volta. */
+    public static final int DEFAULT_LEASH_RANGE = 32;
 
     public static final Codec<SpawnZone> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(SpawnZone::name),
@@ -40,7 +42,7 @@ public record SpawnZone(
             RespawnMode.CODEC.optionalFieldOf("respawn_mode", RespawnMode.INDIVIDUAL).forGetter(SpawnZone::respawnMode),
             Codec.INT.optionalFieldOf("reset_after_seconds", 60).forGetter(SpawnZone::resetAfterSeconds),
             Codec.INT.optionalFieldOf("activation_range", 48).forGetter(SpawnZone::activationRange),
-            Codec.INT.optionalFieldOf("leash_range", 16).forGetter(SpawnZone::leashRange),
+            Codec.INT.optionalFieldOf("leash_range", DEFAULT_LEASH_RANGE).forGetter(SpawnZone::leashRange),
             Entry.CODEC.listOf().fieldOf("mobs").forGetter(SpawnZone::mobs)
     ).apply(instance, SpawnZone::new));
 

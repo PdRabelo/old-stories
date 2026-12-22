@@ -28,6 +28,8 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <ul>
  * <li>{@code hands}: 2 = a mão secundária não bloqueia (espadão, katar).
+ * <li>{@code paired}: um item só que é um par (katar): ocupa as duas mãos, aparece uma em cada, e o que estiver na mão
+ * secundária não aparece, não é usado e não soma.
  * <li>{@code dual}: a família que vale quando a mão secundária leva uma arma da mesma família (adaga + adaga =
  * {@code oldstories:dual_daggers}).
  * <li>{@code effect}: o efeito ao acertar, que é da arma (C6). {@code crit_chance}: chance de crítico a mais com ela.
@@ -39,7 +41,7 @@ import net.minecraft.resources.ResourceLocation;
 public record WeaponFamily(String name, int hands, int chargeTicks, List<Move> combo, Move heavy,
                            Optional<WeaponEffect> effect, float critChance, Optional<Trail> trail,
                            Optional<ResourceLocation> hitFx, Optional<ResourceLocation> heavyHitFx,
-                           Optional<ResourceLocation> dual, float dpsRatio) {
+                           Optional<ResourceLocation> dual, float dpsRatio, boolean paired) {
 
     /** A forma da área do golpe (4.1): arco na altura do corpo, linha que segue o olhar, círculo à frente. */
     public record Shape(String type, float angle, float range, float width, float radius, float offset) {
@@ -147,7 +149,8 @@ public record WeaponFamily(String name, int hands, int chargeTicks, List<Move> c
             ResourceLocation.CODEC.optionalFieldOf("hit_fx").forGetter(WeaponFamily::hitFx),
             ResourceLocation.CODEC.optionalFieldOf("heavy_hit_fx").forGetter(WeaponFamily::heavyHitFx),
             ResourceLocation.CODEC.optionalFieldOf("dual").forGetter(WeaponFamily::dual),
-            Codec.floatRange(0.1F, 5F).optionalFieldOf("dps_ratio", 1F).forGetter(WeaponFamily::dpsRatio)
+            Codec.floatRange(0.1F, 5F).optionalFieldOf("dps_ratio", 1F).forGetter(WeaponFamily::dpsRatio),
+            Codec.BOOL.optionalFieldOf("paired", false).forGetter(WeaponFamily::paired)
     ).apply(i, WeaponFamily::new)).validate(f -> f.combo.isEmpty()
             ? DataResult.error(() -> "família de arma sem golpes em \"combo\"") : DataResult.success(f));
 

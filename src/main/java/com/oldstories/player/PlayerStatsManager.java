@@ -92,7 +92,9 @@ public final class PlayerStatsManager {
         stats.setMana(stats.getMana() + manaRegen / 20F);
         // a stamina pausa depois de esquivar, bloquear ou usar skill, e com o escudo levantado (COMBATE_CORPO_A_CORPO 7.3)
         if (!com.oldstories.combat.melee.ShieldBlock.Stamina.paused(player)) {
-            stats.setStamina(stats.getStamina() + stats.stats().get("stamina_regen") / 20F);
+            CharacterStats c = stats.stats();
+            float regen = c.get("stamina_regen") * (1F + c.get("stamina_regen_percent") / 100F);
+            stats.setStamina(stats.getStamina() + regen / 20F);
         }
 
         if (stats.isDirty() && player.tickCount % SYNC_INTERVAL_TICKS == 0) {

@@ -41,14 +41,26 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *   | [1][2][3][4][5][6][7][8][9]                |   botão direito tira do slot
  *   +--------------------------------------------+
  * </pre>
- * Tudo vem do servidor ({@link ClientSkillTree}); a tela só pede ({@link SkillTreeActionPayload}).
+ * Uma tela só, sem abas: a árvore fica numa área com zoom (roda do mouse, no ponto do cursor) e arraste (no vazio, ou
+ * com o botão do meio). Abre com a árvore inteira à vista; a que cabe (o Mago) abre no tamanho normal. Classe com mais
+ * de uma árvore (a evolução traz a da classe base) mostra uma embaixo da outra, na mesma área.
+ *
+ * <p>Tudo vem do servidor ({@link ClientSkillTree}); a tela só pede ({@link SkillTreeActionPayload}).
  */
 public class SkillTreeScreen extends Screen {
     private static final int PANEL_WIDTH = 344;
     private static final int PANEL_HEIGHT = 238;     // cabe na escala 4 de uma tela 1080p (270 de altura) com as abas
     private static final int PADDING = 10;
-    private static final int GRID_TOP = 34;
+    /** A área da árvore, dentro do painel. */
+    private static final int VIEW_TOP = 30;
+    private static final int VIEW_WIDTH = PANEL_WIDTH - 2 * PADDING;
+    private static final int VIEW_HEIGHT = 143;
+    /** Folga acima da primeira linha (a moldura do nó escolhido passa 2 da caixa). */
+    private static final int GRID_MARGIN = 4;
+    private static final int CELL_WIDTH = 46;
     private static final int CELL_HEIGHT = 46;
+    private static final float MAX_ZOOM = 1.5F;
+    private static final double ZOOM_STEP = 1.15;
     private static final int BOX = 24;
     private static final int FOOTER_Y = 178;
     private static final int BAR_LABEL_Y = 200;
@@ -77,16 +89,22 @@ public class SkillTreeScreen extends Screen {
     private static final int COLOR_SELECTED = 0xFFFFFFFF;
     private static final int COLOR_DROP = 0x60FFE066;
 
-    /** Aba da árvore (Mago, 2ª classe) escolhida; guardada para a próxima vez que a tela abrir. */
-    private static int tabIndex;
+    /** A vista (zoom e deslocamento) da árvore, guardada para a próxima vez que a tela abrir. */
+    @Nullable
+    private static ResourceLocation viewTree;
+    private static float zoom = 1F;
+    private static double panX;
+    private static double panY;
     @Nullable
     private static ResourceLocation selected;
 
-    private final List<Button> treeTabButtons = new ArrayList<>();
     private Button learnButton;
     private int left;
     private int top;
-    private int treeTabsBuilt = -1;
+    /** As árvores da classe juntas, e a versão dos dados de onde saíram. */
+    @Nullable
+    private SyncSkillTreePayload.Tab merged;
+    private int mergedVersion = -1;
 
     // arrastar para a barra
     @Nullable
@@ -95,6 +113,7 @@ public class SkillTreeScreen extends Screen {
     private double pressX;
     private double pressY;
     private boolean dragging;
+    private boolean panning;
 
     public SkillTreeScreen() {
         super(Component.translatable("screen.oldstories.skills"));
@@ -108,41 +127,13 @@ public class SkillTreeScreen extends Screen {
         learnButton = addRenderableWidget(Button.builder(Component.empty(), b -> learnSelected())
                 .bounds(left + PANEL_WIDTH - PADDING - 120, top + FOOTER_Y, 120, 16)
                 .build());
-        treeTabButtons.clear();
-        treeTabsBuilt = -1;
-        rebuildTreeTabs();
         updateButtons();
         PacketDistributor.sendToServer(SkillTreeActionPayload.REQUEST);
     }
 
     @Override
     public void tick() {
-        rebuildTreeTabs();
         updateButtons();
-    }
-
-    /** Uma aba por árvore da classe, só quando há mais de uma. */
-    private void rebuildTreeTabs() {
-        int count = ClientSkillTree.get().tabs().size();
-        if (count == treeTabsBuilt) {
-            return;
-        }
-        treeTabButtons.forEach(this::removeWidget);
-        treeTabButtons.clear();
-        treeTabsBuilt = count;
-        if (count <= 1) {
-            return;
-        }
-        int x = left + PANEL_WIDTH - PADDING;
-        for (int i = count - 1; i >= 0; i--) {
-            final int index = i;
-            String name = ClientSkillTree.get().tabs().get(i).name();
-            int w = font.width(name) + 10;
-            x -= w;
-            treeTabButtons.add(addRenderableWidget(Button.builder(Component.literal(name), b -> tabIndex = index)
-                    .bounds(x, top + 4, w, 14).build()));
-            x -= 2;
-        }
     }
 
     private void updateButtons() {
@@ -153,10 +144,6 @@ public class SkillTreeScreen extends Screen {
             learnButton.setMessage(node.rank() == 0
                     ? Component.translatable("screen.oldstories.skills.learn")
                     : Component.translatable("screen.oldstories.skills.rank_up", node.rank() + 1));
-        }
-        for (int i = 0; i < treeTabButtons.size(); i++) {
-            // os botões foram criados de trás para frente
-            treeTabButtons.get(i).active = treeTabButtons.size() - 1 - i != currentTabIndex();
         }
     }
 
@@ -169,15 +156,30 @@ public class SkillTreeScreen extends Screen {
 
     // --- Dados ---
 
+    /** A árvore inteira da classe: uma só, ou todas empilhadas numa (a de baixo começa depois da última linha). */
     @Nullable
     private SyncSkillTreePayload.Tab currentTab() {
-        List<SyncSkillTreePayload.Tab> tabs = ClientSkillTree.get().tabs();
-        return tabs.isEmpty() ? null : tabs.get(currentTabIndex());
-    }
-
-    private int currentTabIndex() {
-        int count = ClientSkillTree.get().tabs().size();
-        return count == 0 ? 0 : Math.max(0, Math.min(tabIndex, count - 1));
+        if (mergedVersion == ClientSkillTree.version()) {
+            return merged;
+        }
+        mergedVersion = ClientSkillTree.version();
+        List<SyncSkillTreePayload.Tab> trees = ClientSkillTree.get().tabs();
+        if (trees.size() <= 1) {
+            merged = trees.isEmpty() ? null : trees.get(0);
+            return merged;
+        }
+        List<NodeView> nodes = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        int firstRow = 0;
+        for (SyncSkillTreePayload.Tab tree : trees) {
+            for (NodeView node : tree.nodes()) {
+                nodes.add(node.atRow(node.row() + firstRow));
+            }
+            names.add(tree.name());
+            firstRow += rows(tree);
+        }
+        merged = new SyncSkillTreePayload.Tab(trees.get(trees.size() - 1).id(), String.join(" · ", names), nodes);
+        return merged;
     }
 
     @Nullable
@@ -202,30 +204,86 @@ public class SkillTreeScreen extends Screen {
         return max + 1;
     }
 
-    private int cellWidth(SyncSkillTreePayload.Tab tab) {
-        return (PANEL_WIDTH - 2 * PADDING) / columns(tab);
+    private static int rows(SyncSkillTreePayload.Tab tab) {
+        int max = 0;
+        for (NodeView node : tab.nodes()) {
+            max = Math.max(max, node.row());
+        }
+        return max + 1;
     }
 
-    /** Canto de cima à esquerda da caixa do nó. */
+    // --- Vista: zoom e deslocamento ---
+    // As contas dos nós são em coordenadas da árvore (canto da área = 0,0); tela = canto da área + pan + árvore × zoom.
+
+    private int cellWidth(SyncSkillTreePayload.Tab tab) {
+        return Math.max(CELL_WIDTH, VIEW_WIDTH / columns(tab));     // árvore estreita espalha pela largura
+    }
+
+    private int treeWidth(SyncSkillTreePayload.Tab tab) {
+        return columns(tab) * cellWidth(tab);
+    }
+
+    private int treeHeight(SyncSkillTreePayload.Tab tab) {
+        return GRID_MARGIN + (rows(tab) - 1) * CELL_HEIGHT + BOX + 10;     // a caixa e as bolinhas da última linha
+    }
+
+    /** O zoom que mostra a árvore inteira (nunca maior que o normal). */
+    private float fitZoom(SyncSkillTreePayload.Tab tab) {
+        return Math.min(1F, Math.min((float) VIEW_WIDTH / treeWidth(tab), (float) VIEW_HEIGHT / treeHeight(tab)));
+    }
+
+    /** Árvore nova: mostra tudo. Sempre: o zoom e o deslocamento ficam dentro dos limites. */
+    private void updateView(SyncSkillTreePayload.Tab tab) {
+        float fit = fitZoom(tab);
+        if (!tab.id().equals(viewTree)) {
+            viewTree = tab.id();
+            zoom = fit;
+            panX = 0;
+            panY = 0;
+        }
+        zoom = Math.max(fit, Math.min(zoom, MAX_ZOOM));
+        double spareX = VIEW_WIDTH - treeWidth(tab) * zoom;
+        double spareY = VIEW_HEIGHT - treeHeight(tab) * zoom;
+        panX = spareX >= 0 ? spareX / 2 : Math.max(spareX, Math.min(panX, 0));     // cabe: no meio
+        panY = spareY >= 0 ? 0 : Math.max(spareY, Math.min(panY, 0));              // cabe: no alto
+    }
+
+    private int viewLeft() {
+        return left + PADDING;
+    }
+
+    private int viewTop() {
+        return top + VIEW_TOP;
+    }
+
+    private boolean inView(double mouseX, double mouseY) {
+        return mouseX >= viewLeft() && mouseX < viewLeft() + VIEW_WIDTH
+                && mouseY >= viewTop() && mouseY < viewTop() + VIEW_HEIGHT;
+    }
+
+    /** Canto de cima à esquerda da caixa do nó, em coordenadas da árvore. */
     private int boxX(SyncSkillTreePayload.Tab tab, NodeView node) {
         int cell = cellWidth(tab);
-        return left + PADDING + node.column() * cell + (cell - BOX) / 2;
+        return node.column() * cell + (cell - BOX) / 2;
     }
 
     private int boxY(NodeView node) {
-        return top + GRID_TOP + node.row() * CELL_HEIGHT;
+        return GRID_MARGIN + node.row() * CELL_HEIGHT;
     }
 
     @Nullable
     private NodeView nodeAt(double mouseX, double mouseY) {
         SyncSkillTreePayload.Tab tab = currentTab();
-        if (tab == null) {
+        if (tab == null || !inView(mouseX, mouseY)) {
             return null;
         }
+        updateView(tab);
+        double treeX = (mouseX - viewLeft() - panX) / zoom;
+        double treeY = (mouseY - viewTop() - panY) / zoom;
         for (NodeView node : tab.nodes()) {
             int x = boxX(tab, node);
             int y = boxY(node);
-            if (mouseX >= x && mouseX < x + BOX && mouseY >= y && mouseY < y + BOX) {
+            if (treeX >= x && treeX < x + BOX && treeY >= y && treeY < y + BOX) {
                 return node;
             }
         }
@@ -260,6 +318,10 @@ public class SkillTreeScreen extends Screen {
             PacketDistributor.sendToServer(SkillTreeActionPayload.setBar(slot, null));
             return true;
         }
+        if (button == 2 && inView(mouseX, mouseY)) {
+            panning = true;
+            return true;
+        }
         if (button != 0) {
             return false;
         }
@@ -270,6 +332,9 @@ public class SkillTreeScreen extends Screen {
         } else if (slot >= 0 && ClientSkillTree.barSlot(slot) != null) {
             pressedSkill = ClientSkillTree.barSlot(slot);
             pressedSlot = slot;
+        } else if (currentTab() != null && inView(mouseX, mouseY)) {
+            panning = true;
+            return true;
         } else {
             return false;
         }
@@ -281,15 +346,29 @@ public class SkillTreeScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (panning) {
+            panX += dragX;
+            panY += dragY;     // o limite é conferido ao desenhar
+            return true;
+        }
         if (pressedSkill != null && !dragging && Math.hypot(mouseX - pressX, mouseY - pressY) > DRAG_THRESHOLD) {
             NodeView node = ClientSkillTree.node(pressedSkill);
             dragging = node != null && node.draggable();
+            if (!dragging && pressedSlot < 0) {
+                pressedSkill = null;     // nó que não vai para a barra: arrastar move a árvore
+                panning = true;
+                return true;
+            }
         }
         return pressedSkill != null || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (panning) {
+            panning = false;
+            return true;
+        }
         if (pressedSkill == null) {
             return super.mouseReleased(mouseX, mouseY, button);
         }
@@ -312,6 +391,25 @@ public class SkillTreeScreen extends Screen {
         pressedSkill = null;
         pressedSlot = -1;
         dragging = false;
+        return true;
+    }
+
+    /** Roda do mouse: zoom no ponto do cursor. */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        SyncSkillTreePayload.Tab tab = currentTab();
+        if (tab == null || scrollY == 0 || !inView(mouseX, mouseY)) {
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        updateView(tab);
+        double overX = mouseX - viewLeft();
+        double overY = mouseY - viewTop();
+        double treeX = (overX - panX) / zoom;
+        double treeY = (overY - panY) / zoom;
+        zoom = Math.max(fitZoom(tab), Math.min((float) (zoom * Math.pow(ZOOM_STEP, scrollY)), MAX_ZOOM));
+        panX = overX - treeX * zoom;
+        panY = overY - treeY * zoom;
+        updateView(tab);
         return true;
     }
 
@@ -348,16 +446,21 @@ public class SkillTreeScreen extends Screen {
         graphics.drawString(font, Component.translatable("screen.oldstories.skills.points", points),
                 left + PADDING, top + 20, points > 0 ? COLOR_POINTS : COLOR_MUTED, false);
 
+        Component hint = Component.translatable("screen.oldstories.skills.hint.view");
+        graphics.drawString(font, hint, left + PANEL_WIDTH - PADDING - font.width(hint), top + 20, COLOR_MUTED, false);
+
+        updateView(tab);
+        graphics.enableScissor(viewLeft(), viewTop(), viewLeft() + VIEW_WIDTH, viewTop() + VIEW_HEIGHT);
+        graphics.pose().pushPose();
+        graphics.pose().translate(viewLeft() + panX, viewTop() + panY, 0);
+        graphics.pose().scale(zoom, zoom, 1F);
         renderLines(graphics, tab);
-        NodeView hovered = null;
         for (NodeView node : tab.nodes()) {
             renderNode(graphics, tab, node);
-            int x = boxX(tab, node);
-            int y = boxY(node);
-            if (mouseX >= x && mouseX < x + BOX && mouseY >= y && mouseY < y + BOX) {
-                hovered = node;
-            }
         }
+        graphics.pose().popPose();
+        graphics.disableScissor();
+        NodeView hovered = panning ? null : nodeAt(mouseX, mouseY);
         renderFooter(graphics);
         int hoveredSlot = renderBar(graphics, mouseX, mouseY);
 
@@ -395,8 +498,9 @@ public class SkillTreeScreen extends Screen {
     }
 
     /**
-     * Linhas dos pré-requisitos: desce do pai, anda na horizontal no meio do caminho, desce até o filho. As que faltam
-     * primeiro, as cumpridas por cima (os trechos se sobrepõem quando o pai tem vários filhos).
+     * Linhas dos pré-requisitos: desce pela coluna do pai, anda na horizontal logo acima do filho, desce até ele. As que
+     * faltam primeiro, as cumpridas por cima (os trechos se sobrepõem quando o pai tem vários filhos). Pai na mesma
+     * linha, à esquerda: linha reta de caixa a caixa.
      */
     private void renderLines(GuiGraphics graphics, SyncSkillTreePayload.Tab tab) {
         for (boolean metPass : new boolean[] {false, true}) {
@@ -415,22 +519,33 @@ public class SkillTreeScreen extends Screen {
                         continue;
                     }
                     int color = metPass ? COLOR_LINE_MET : COLOR_LINE_OPEN;
+                    if (parent.row() == child.row() && parent.column() < child.column()) {
+                        int fromX = boxX(tab, parent) + BOX;
+                        int toX = boxX(tab, child);
+                        int lineY = boxY(child) + BOX / 2;
+                        graphics.fill(fromX, lineY, toX, lineY + 1, color);
+                        if (requirement.rank() > 1) {
+                            String text = String.valueOf(requirement.rank());
+                            graphics.drawString(font, text, toX - 3 - font.width(text), lineY - 9, color, false);
+                        }
+                        continue;
+                    }
                     int px = boxX(tab, parent) + BOX / 2;
                     int py = boxY(parent) + BOX + 8;     // abaixo das bolinhas de rank
                     int cx = boxX(tab, child) + BOX / 2;
                     int cy = boxY(child);
                     if (cy <= py) {
-                        continue;     // pai na mesma linha ou abaixo: a dica diz o pré-requisito
+                        continue;     // pai abaixo ou à direita: a dica diz o pré-requisito
                     }
-                    int midY = (py + cy) / 2;
+                    int midY = cy - (CELL_HEIGHT - BOX - 8) / 2;     // no vão acima do filho, mesmo com o pai longe
                     graphics.fill(px, py, px + 1, midY + 1, color);
                     graphics.fill(Math.min(px, cx), midY, Math.max(px, cx) + 1, midY + 1, color);
                     graphics.fill(cx, midY, cx + 1, cy, color);
                     if (requirement.rank() > 1) {
-                        // o rank pedido, do lado de onde a linha não vem
+                        // o rank pedido: ao lado da linha reta, ou em cima da linha, do lado de onde ela vem
                         String text = String.valueOf(requirement.rank());
-                        int tx = px > cx ? cx - 2 - font.width(text) : cx + 3;
-                        graphics.drawString(font, text, tx, cy - 8, color, false);
+                        int tx = px < cx ? cx - 2 - font.width(text) : cx + 3;
+                        graphics.drawString(font, text, tx, px == cx ? cy - 8 : midY - 9, color, false);
                     }
                 }
             }
@@ -450,8 +565,7 @@ public class SkillTreeScreen extends Screen {
         } else if (node.learned()) {
             border = COLOR_BORDER_LEARNED;
         } else {
-            boolean open = node.requires().stream().allMatch(SyncSkillTreePayload.Requirement::met);
-            border = open ? COLOR_BORDER_AVAILABLE : COLOR_BORDER_LOCKED;
+            border = node.open() ? COLOR_BORDER_AVAILABLE : COLOR_BORDER_LOCKED;
         }
         if (node.skill().equals(selected)) {
             graphics.renderOutline(x - 2, y - 2, BOX + 4, BOX + 4, COLOR_SELECTED);
@@ -599,7 +713,9 @@ public class SkillTreeScreen extends Screen {
                         next, true));
             }
             for (SyncSkillTreePayload.ValueRow row : node.values()) {
-                String segment = row.path().substring(row.path().lastIndexOf('.') + 1);
+                // o golpe da arma mede a potência pelo dano dela, não pelo Poder Mágico
+                String segment = row.path().endsWith("strike.power") ? "strike_power"
+                        : row.path().substring(row.path().lastIndexOf('.') + 1);
                 Component label = Component.translatableWithFallback("skill.oldstories.value." + segment, segment);
                 lines.add(valueLine(label, toList(row.perRank()), now, next, segment.endsWith("_ticks")));
             }
@@ -614,9 +730,18 @@ public class SkillTreeScreen extends Screen {
         }
 
         if (!node.requires().isEmpty()) {
+            List<String> anyOf = new ArrayList<>();
             for (SyncSkillTreePayload.Requirement requirement : node.requires()) {
+                if (requirement.any()) {
+                    anyOf.add(requirement.name() + " " + requirement.rank());
+                    continue;
+                }
                 lines.add(Component.translatable("screen.oldstories.skills.requires", requirement.name(), requirement.rank())
                         .withStyle(requirement.met() ? ChatFormatting.GREEN : ChatFormatting.RED));
+            }
+            if (!anyOf.isEmpty()) {
+                lines.add(Component.translatable("screen.oldstories.skills.requires_any", String.join(" / ", anyOf))
+                        .withStyle(node.anyMet() ? ChatFormatting.GREEN : ChatFormatting.RED));
             }
         }
         if (node.flagLocked()) {

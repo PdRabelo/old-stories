@@ -10,6 +10,9 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.DodgeImpulse;
+import com.oldstories.combat.melee.DashMotion;
+import com.oldstories.combat.melee.DashServer;
+import com.oldstories.combat.melee.WindupMotion;
 import com.oldstories.combat.melee.MeleeLunge;
 import com.oldstories.combat.melee.MeleeMachine;
 import com.oldstories.combat.melee.MeleeRules;
@@ -17,6 +20,9 @@ import com.oldstories.combat.melee.MeleeServer;
 import com.oldstories.combat.melee.ShieldBlock;
 import com.oldstories.combat.melee.WeaponFamilies;
 import com.oldstories.lab.InputFrame;
+import com.oldstories.network.DashPayload;
+import com.oldstories.network.SkillAnimPayload;
+import com.oldstories.network.WindupPayload;
 import com.oldstories.network.SyncStatsPayload;
 import com.oldstories.skill.SkillManager;
 
@@ -116,6 +122,10 @@ public class BotPlayer extends ServerPlayer {
 
     // O corpo a corpo do lado do cliente (ClientMelee): a mesma máquina, as mesmas entradas
     private final MeleeMachine melee = new MeleeMachine();
+    /** A corrida de uma skill em andamento (ClientDash), ou null. */
+    private DashMotion dash;
+    /** O golpe carregado em andamento (ClientWindup), ou null. */
+    private WindupMotion windup;
     private boolean attackHeld;
     private boolean blockHeld;
     private int useSequence;
@@ -303,16 +313,21 @@ public class BotPlayer extends ServerPlayer {
             boolean active = viewCombatMode;
             send(() -> CombatMode.setActive(this, active));
         }
-        if (frame.dodge() && melee.canDodge(0) && DodgeImpulse.tryApply(this, dodgeGate, input.forwardImpulse,
-                input.leftImpulse, viewStamina, viewDodgeDistance)) {
+        if (frame.dodge() && melee.canDodge(0) && (dash == null || dash.canDodge())
+                && (windup == null || windup.canDodge()) && DodgeImpulse.tryApply(this, dodgeGate, input.forwardImpulse,
+                input.leftImpulse, viewStamina, viewDodgeDistance,
+                viewStats.getOrDefault("dodge_cost_reduction", 0F))) {
             tickEvents.add("esquiva");
             melee.dodged(meleeListener);
+            dash = null;
+            windup = null;
             send(() -> MeleeServer.handleDodge(this));
         }
         if (frame.skill() >= 0 && viewCombatMode) {
             int slot = frame.skill();
             send(() -> SkillManager.tryUse(this, slot));
         }
+        dashClientTick();
         meleeClientTick(frame);
 
         if (!skipPhysicsForExperiment) {
@@ -556,6 +571,16 @@ public class BotPlayer extends ServerPlayer {
             viewStamina = stats.stamina();
             viewDodgeDistance = stats.stats().getOrDefault("dodge_distance", 0F);
             viewStats = Map.copyOf(stats.stats());
+        } else if (packet instanceof ClientboundCustomPayloadPacket custom && custom.payload() instanceof DashPayload plan) {
+            dash = new DashMotion(plan);
+            tickEvents.add("investida");
+        } else if (packet instanceof ClientboundCustomPayloadPacket custom && custom.payload() instanceof WindupPayload plan
+                && plan.entity() == getId()) {
+            windup = new WindupMotion(plan);
+            tickEvents.add("golpe_carregado");
+        } else if (packet instanceof ClientboundCustomPayloadPacket custom
+                && custom.payload() instanceof SkillAnimPayload anim && anim.entity() == getId() && anim.anim().isEmpty()) {
+            windup = null;
         }
     }
 
@@ -591,7 +616,7 @@ public class BotPlayer extends ServerPlayer {
 
             @Override
             public boolean canAct() {
-                return MeleeServer.canAct(BotPlayer.this);
+                return MeleeServer.canAct(BotPlayer.this) && dash == null && windup == null;
             }
         }, meleeListener);
         boolean raise = frame.block() && ShieldBlock.canRaise(this);
@@ -612,7 +637,30 @@ public class BotPlayer extends ServerPlayer {
         if (ShieldBlock.isBlocking(this)) {
             factor *= MeleeRules.get().blockMove() / 0.2F;
         }
-        input.meleeFactor = factor;
+        factor *= dash == null ? 1F : dash.moveFactor();
+        input.meleeFactor = windup == null ? factor : factor * windup.moveFactor();
+        input.rooted = dash != null && dash.rooted() || windup != null && windup.rooted();
+    }
+
+    /** A corrida de uma skill, do lado do cliente (ClientDash.tick): o mesmo movimento, o mesmo aviso de chegada. */
+    private void dashClientTick() {
+        if (windup != null) {
+            windup.tick(this);
+            if (windup.finished()) {
+                windup = null;
+            }
+        }
+        if (dash == null) {
+            return;
+        }
+        if (dash.tick(this)) {
+            int target = dash.target();
+            tickEvents.add("chegada");
+            send(() -> DashServer.arrived(this, target));
+        }
+        if (dash.finished()) {
+            dash = null;
+        }
     }
 
     /** A máquina do corpo a corpo do lado do cliente (para o cérebro ler o golpe em andamento). */

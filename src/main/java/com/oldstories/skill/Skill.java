@@ -4,6 +4,7 @@ import com.oldstories.player.PlayerStats;
 import com.oldstories.player.StatFormulas;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Uma skill carregada: o id (nome do arquivo), a definição do JSON já no rank em que o jogador a tem, e esse rank
@@ -27,6 +28,12 @@ public record Skill(ResourceLocation id, SkillDefinition definition, int rank) {
     /** Skill no formato V2 (linha do tempo, {@code spell.SkillRun})? */
     public boolean isTimeline() {
         return definition.timeline().isPresent();
+    }
+
+    /** A mesma skill na forma da arma que o jogador tem na mão ({@code "forms"}). */
+    public Skill forWeapon(Player player) {
+        SkillDefinition form = definition.forWeapon(player);
+        return form == definition ? this : new Skill(id, form, rank);
     }
 
     /** Passiva: só soma números no personagem, não vai para a barra. */

@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
+
+import javax.annotation.Nullable;
 
 import com.oldstories.entity.goal.LeashedMeleeAttackGoal;
 import com.oldstories.entity.goal.ReturnHomeGoal;
@@ -14,6 +17,8 @@ import com.oldstories.mob.MobBehavior;
 import com.oldstories.mob.MobDefinition;
 import com.oldstories.mob.MobSounds;
 import com.oldstories.mob.fx.SoundSpec;
+import com.oldstories.registry.ModEffects;
+import com.oldstories.zone.SpawnZone;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -25,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -79,11 +85,16 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
     private BlockPos home;
     /** Área do acampamento. A coleira conta a partir da borda dela. */
     private AABB territory;
-    private int leashRange = 16;
+    private int leashRange = SpawnZone.DEFAULT_LEASH_RANGE;
     private boolean returningHome;
     private int returningTicks;
     /** Agro: dano causado por cada jogador. O mob persegue quem causou mais. */
     private final Map<UUID, Float> threat = new HashMap<>();
+    /** Agro a mais que não é dano (a provocação que acabou): conta para o alvo, nunca para o crédito da morte. */
+    private final Map<UUID, Float> grudge = new HashMap<>();
+    /** Provocado: o alvo fica preso neste jogador até {@link #tauntedUntil} (tick do mundo). */
+    private UUID taunter;
+    private long tauntedUntil;
 
     // Não precisa de setPersistenceRequired(): removeWhenFarAway() retorna false, então o mob nunca some sozinho.
     public RpgMob(EntityType<? extends RpgMob> type, Level level) {
@@ -169,13 +180,33 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
                     super.alertOther(other, target);
                 }
             }
+
+            @Override
+            public boolean canContinueToUse() {
+                return super.canContinueToUse() || keepsChasing(getTarget());
+            }
         };
         targetSelector.addGoal(1, neutral ? hurtBy : hurtBy.setAlertOthers());
         if (!neutral) {
             // Quem nada só caça quem está na água.
             targetSelector.addGoal(2, swimmer
-                    ? new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, LivingEntity::isInWater)
-                    : new NearestAttackableTargetGoal<>(this, Player.class, true));
+                    ? new HuntPlayerGoal(this, LivingEntity::isInWater)
+                    : new HuntPlayerGoal(this, null));
+        }
+    }
+
+    /** Caça quem vê no "follow_range" e, se foi ferido por ele, não larga ao passar dessa distância. */
+    private static final class HuntPlayerGoal extends NearestAttackableTargetGoal<Player> {
+        private final RpgMob rpgMob;
+
+        HuntPlayerGoal(RpgMob mob, @Nullable Predicate<LivingEntity> only) {
+            super(mob, Player.class, 10, true, false, only);
+            this.rpgMob = mob;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return super.canContinueToUse() || rpgMob.keepsChasing(rpgMob.getTarget());
         }
     }
 
@@ -282,6 +313,7 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        tickTaunt();
         if (tickCount % NAMEPLATE_UPDATE_TICKS == 0) {
             updateNameplate();
         }
@@ -296,14 +328,12 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
             return;
         }
         if (!returningHome && distanceSqrOutsideTerritory() > (double) leashRange * leashRange) {
-            returningHome = true;
-            returningTicks = 0;
-            threat.clear();
-            setTarget(null);
-            setHealth(getMaxHealth());
+            startReturningHome();
         }
         if (returningHome) {
             setTarget(null);
+            // Voltando não revida; então também não perde vida: senão morria de longe, de costas.
+            setHealth(getMaxHealth());
             returningTicks++;
             double homeDistanceSqr = distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
             if (homeDistanceSqr < 9) {
@@ -315,6 +345,15 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         } else if (tickCount % THREAT_CHECK_TICKS == 0) {
             updateTargetFromThreat();
         }
+    }
+
+    /** Desiste da luta: esquece quem o feriu, cura e volta para casa. */
+    private void startReturningHome() {
+        returningHome = true;
+        returningTicks = 0;
+        clearThreat();
+        setTarget(null);
+        setHealth(getMaxHealth());
     }
 
     /**
@@ -352,12 +391,30 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         }
     }
 
-    /** Persegue o jogador que causou mais dano e ainda é um alvo válido. */
+    /** Até onde persegue quem o feriu: "chase_range" do JSON, ou 2x o "follow_range" se for maior. */
+    private double chaseRange() {
+        double range = definition == null ? 0 : definition.movement().chaseRange();
+        return Math.max(range, getAttributeValue(Attributes.FOLLOW_RANGE) * 2);
+    }
+
+    /** O alvo é um jogador que o feriu e ainda está dentro do {@link #chaseRange}? Então ele não larga. */
+    protected boolean keepsChasing(@Nullable LivingEntity target) {
+        double range = chaseRange();
+        return target instanceof Player player && threat.containsKey(player.getUUID()) && player.isAlive()
+                && !player.isCreative() && !player.isSpectator() && !returningHome && canAttack(player)
+                && distanceToSqr(player) <= range * range;
+    }
+
+    /**
+     * Persegue o jogador que causou mais dano e ainda é um alvo válido. Se quem ele perseguia passou do
+     * {@link #chaseRange} e não sobrou ninguém, desiste: cura e volta para casa (com poleiro, a volta é a dele).
+     */
     private void updateTargetFromThreat() {
-        if (threat.isEmpty()) {
+        if (threat.isEmpty() || taunter != null) {
             return;
         }
-        double maxDistance = getAttributeValue(Attributes.FOLLOW_RANGE) * 2;
+        double maxDistance = chaseRange();
+        boolean lostTarget = false;
         Player best = null;
         float bestThreat = 0;
         Iterator<Map.Entry<UUID, Float>> it = threat.entrySet().iterator();
@@ -366,16 +423,27 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
             Player player = level().getPlayerByUUID(entry.getKey());
             if (player == null || !player.isAlive() || player.isSpectator() || player.isCreative()
                     || distanceToSqr(player) > maxDistance * maxDistance) {
+                lostTarget |= player != null && player.isAlive() && player == getTarget();
                 it.remove();
+                grudge.remove(entry.getKey());
                 continue;
             }
-            if (entry.getValue() > bestThreat) {
+            float value = aggro(entry);
+            if (value > bestThreat) {
                 best = player;
-                bestThreat = entry.getValue();
+                bestThreat = value;
             }
         }
-        if (best != null && getTarget() != best) {
-            setTarget(best);
+        if (best != null) {
+            if (getTarget() != best) {
+                setTarget(best);
+            }
+        } else if (lostTarget) {
+            if (usesZoneLeash() && home != null) {
+                startReturningHome();
+            } else {
+                setTarget(null);
+            }
         }
     }
 
@@ -411,6 +479,87 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
     /** Esquece a tabela de agro (o mob desistiu da luta). */
     protected void clearThreat() {
         threat.clear();
+        grudge.clear();
+        if (taunter != null) {
+            taunter = null;
+            removeEffect(ModEffects.TAUNTED);
+        }
+    }
+
+    // --- Provocação (Brado do Guerreiro; quem chama é o spell.Taunts) ---
+
+    private float aggro(Map.Entry<UUID, Float> entry) {
+        return entry.getValue() + grudge.getOrDefault(entry.getKey(), 0F);
+    }
+
+    /** Pode ouvir uma provocação agora? Quem dorme, desistiu ou volta para casa não ouve. */
+    protected boolean canHearTaunt(Player player) {
+        return isAlive() && !returningHome && canAttack(player) && !player.isCreative() && !player.isSpectator();
+    }
+
+    /**
+     * Prende o alvo em {@code player} por {@code ticks}, por cima da tabela de agro. As coleiras continuam valendo: puxado
+     * longe demais, o mob desiste e a provocação acaba junto. Devolve falso se ele não ouviu.
+     */
+    public boolean taunt(Player player, int ticks) {
+        if (!canHearTaunt(player)) {
+            return false;
+        }
+        taunter = player.getUUID();
+        tauntedUntil = level().getGameTime() + ticks;
+        threat.putIfAbsent(taunter, 0F);
+        setTarget(player);
+        removeEffect(ModEffects.TAUNTED);               // o de outro provocador pode ser mais longo que este
+        addEffect(new MobEffectInstance(ModEffects.TAUNTED, ticks, 0, false, false, false));
+        return true;
+    }
+
+    /** Responde à provocação com a própria voz (a de parado; em luta ela não toca sozinha). */
+    public void answerTaunt() {
+        Optional<SoundSpec> own = ownSounds().flatMap(MobSounds::ambient);
+        if (own.isPresent()) {
+            own.get().play(level(), this);
+        } else {
+            super.playAmbientSound();
+        }
+    }
+
+    private void tickTaunt() {
+        if (taunter == null) {
+            return;
+        }
+        Player player = level().getPlayerByUUID(taunter);
+        double range = chaseRange();
+        if (player == null || !player.isAlive() || !canHearTaunt(player) || distanceToSqr(player) > range * range
+                || level().getGameTime() >= tauntedUntil) {
+            endTaunt();
+        } else if (getTarget() != player) {
+            setTarget(player);
+        }
+    }
+
+    /** Acabou: quem provocou fica empatado (um fio à frente) com o maior agro; quem bater mais que isso toma o alvo. */
+    private void endTaunt() {
+        UUID who = taunter;
+        taunter = null;
+        removeEffect(ModEffects.TAUNTED);
+        float own = threat.getOrDefault(who, 0F);
+        float top = own;
+        for (Map.Entry<UUID, Float> entry : threat.entrySet()) {
+            if (!entry.getKey().equals(who)) {
+                top = Math.max(top, aggro(entry));
+            }
+        }
+        grudge.merge(who, top - own + 0.01F, Math::max);
+    }
+
+    /** Provocado, só um alvo serve; largar (null) continua podendo, e o {@link #tickTaunt} retoma. */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (taunter != null && target != null && !target.getUUID().equals(taunter)) {
+            return;
+        }
+        super.setTarget(target);
     }
 
     public BlockPos getHome() {

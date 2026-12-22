@@ -29,8 +29,9 @@ public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, i
      * O que a barra mostra de uma skill. {@link #EMPTY} = slot vazio. {@code maxCharges} > 1: a skill guarda cargas
      * (o número aparece no ícone; {@code cooldownRemaining} é o tempo até a próxima carga).
      */
-    public record Slot(String name, ResourceLocation icon, float manaCost, int cooldownTicks, int maxCharges) {
-        public static final Slot EMPTY = new Slot("", BuiltInRegistries.ITEM.getDefaultKey(), 0, 0, 1);
+    public record Slot(String name, ResourceLocation icon, float manaCost, float staminaCost, int cooldownTicks,
+                       int maxCharges) {
+        public static final Slot EMPTY = new Slot("", BuiltInRegistries.ITEM.getDefaultKey(), 0, 0, 0, 1);
 
         public boolean isEmpty() {
             return name.isEmpty();
@@ -53,7 +54,7 @@ public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, i
                 continue;
             }
             slots.add(new Slot(skill.definition().name(), BuiltInRegistries.ITEM.getKey(skill.definition().icon()),
-                    skill.manaCost(), skill.cooldownTicks(), skill.charges()));
+                    skill.manaCost(), skill.definition().cost().stamina(), skill.cooldownTicks(), skill.charges()));
             cooldowns[i] = state.nextChargeIn(skill, now);     // sem cargas: o que falta da recarga
             charges[i] = state.charges(skill, now);
         }
@@ -76,6 +77,7 @@ public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, i
             buf.writeUtf(slot.name());
             buf.writeResourceLocation(slot.icon());
             buf.writeFloat(slot.manaCost());
+            buf.writeFloat(slot.staminaCost());
             buf.writeVarInt(slot.cooldownTicks());
             buf.writeVarInt(slot.maxCharges());
         }
@@ -93,8 +95,8 @@ public record SyncSkillStatePayload(List<Slot> slots, int[] cooldownRemaining, i
         int size = Math.min(buf.readVarInt(), ClassDefinition.SKILL_BAR_SIZE);
         List<Slot> slots = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            slots.add(new Slot(buf.readUtf(), buf.readResourceLocation(), buf.readFloat(), buf.readVarInt(),
-                    buf.readVarInt()));
+            slots.add(new Slot(buf.readUtf(), buf.readResourceLocation(), buf.readFloat(), buf.readFloat(),
+                    buf.readVarInt(), buf.readVarInt()));
         }
         return new SyncSkillStatePayload(slots, buf.readVarIntArray(), buf.readVarIntArray(), buf.readVarInt(),
                 buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat());

@@ -5,6 +5,7 @@ import java.util.List;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.oldstories.player.CharacterStats;
 
 /**
  * O efeito ao acertar de uma família de arma (docs/COMBATE_CORPO_A_CORPO.md seção 6). A chance soma a base daqui, o
@@ -32,6 +33,19 @@ public record WeaponEffect(String type, float chance, int ticks, float percent, 
             Codec.floatRange(0F, 8F).optionalFieldOf("distance", 0F).forGetter(WeaponEffect::distance)
     ).apply(i, WeaponEffect::new)).validate(e -> TYPES.contains(e.type) ? DataResult.success(e)
             : DataResult.error(() -> "efeito de arma \"" + e.type + "\" (use " + String.join(", ", TYPES) + ")"));
+
+    /**
+     * O efeito com o que o personagem soma nele para esta família (o rank 5 das maestrias, docs/CLASSE_GUERREIRO.md 4):
+     * {@code effect_chance_<família>} e {@code effect_percent_<família>} em pontos, {@code effect_ticks_<família>},
+     * {@code effect_stacks_<família>} (acúmulos a mais no teto) e {@code effect_distance_<família>} (% do empurrão).
+     */
+    public WeaponEffect boosted(CharacterStats stats, String family) {
+        return new WeaponEffect(type, chance + stats.get("effect_chance_" + family),
+                ticks + Math.round(stats.get("effect_ticks_" + family)),
+                percent + stats.get("effect_percent_" + family),
+                maxStacks + Math.round(stats.get("effect_stacks_" + family)),
+                distance * (1F + stats.get("effect_distance_" + family) / 100F));
+    }
 
     /** Efeitos que valem em todo golpe, sem sorteio (perfurar, o crítico da adaga). */
     public boolean always() {

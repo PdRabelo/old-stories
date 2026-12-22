@@ -74,6 +74,12 @@ public final class WeaponFamilies {
         return main;
     }
 
+    /** A arma da mão principal é um par num item só (katar): a mão secundária está ocupada por ela. */
+    public static boolean holdsPair(Player player) {
+        WeaponFamily family = get(familyOf(player.getMainHandItem()));
+        return family != null && family.paired();
+    }
+
     /** O jogador está com uma arma de corpo a corpo na mão (o clique é o golpe novo, não o do jogo). */
     public static boolean holdsMelee(Player player) {
         return familyOf(player.getMainHandItem()) != null;

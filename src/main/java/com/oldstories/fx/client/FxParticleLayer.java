@@ -151,6 +151,11 @@ final class FxParticleLayer extends FxLayer {
         return shape.kind().equals("strikes");
     }
 
+    /** Forma {@code body}: nasce na pele da entidade seguida, com tamanho e velocidade na medida do corpo. */
+    boolean usesBody() {
+        return shape.kind().equals("body");
+    }
+
     /**
      * Quantas partículas o tick pede (sem a redução de qualidade). Determinístico. Na forma {@code steps}, a conta
      * é por passo: {@code rate} partículas para cada passo deste tick.
@@ -191,12 +196,28 @@ final class FxParticleLayer extends FxLayer {
             FxShape.Local local = shape.sample(i, n, rnd, instance.scale,
                     usesStrikes() ? instance.localStrikes()
                             : usesSteps() ? instance.localSteps() : instance.localSources());
+            Vec3 pos;
+            float unit = 1F;
+            if (usesBody()) {
+                //  o ponto e a direção vêm do modelo desenhado; mob ainda não desenhado: nada a pôr em cima
+                var skin = instance.bodyPoint(rnd, shape.height());
+                if (skin == null) {
+                    continue;
+                }
+                unit = instance.bodyScale();
+                pos = skin.pos().add(instance.toWorldDir(offset.scale(unit)));
+                local = new FxShape.Local(Vec3.ZERO, instance.toLocalDir(skin.normal()));
+            } else {
+                pos = instance.toWorld(local.pos().add(offset.scale(instance.scale)));
+            }
             Vec3 velocity = velocity(local, rnd);
             if (spread > 0) {
                 velocity = velocity.add(rnd.nextGaussian() * spread, rnd.nextGaussian() * spread,
                         rnd.nextGaussian() * spread);
             }
-            Vec3 pos = instance.toWorld(local.pos().add(offset.scale(instance.scale)));
+            if (unit != 1F) {
+                velocity = velocity.scale(unit);
+            }
             Vec3 vel = instance.toWorldDir(velocity);
             if (alongPath) {
                 //  a partícula i de n nasce no ponto (i + 0,5)/n do caminho do tick (a última, perto da cabeça)

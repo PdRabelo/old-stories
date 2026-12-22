@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  * Tinta de status no corpo (docs/FORJA_EFEITOS_V2.md, seção 7; {@link StatusFxDefinitions}): o modelo da entidade
  * desenhado de novo com a textura dela, multiplicada pela cor do status, em {@code entityTranslucent} e com o alfa
  * por altura (pernas sujas de lama). Entra em todo renderizador de criatura e de jogador
- * ({@code EntityRenderersEvent.AddLayers}).
+ * ({@code EntityRenderersEvent.AddLayers}); mob GeckoLib usa a {@link GeoStatusTintLayer}.
  *
  * <p><b>Altura sem a câmera</b>: os vértices chegam já transformados; a altura de cada um sai da inversa da pose da
  * raiz do modelo (o {@code LivingEntityRenderer} vira o eixo y e põe os pés em y = 1,501), então vale também no
@@ -76,9 +77,12 @@ public final class StatusTintLayer<T extends LivingEntity, M extends EntityModel
             if (def == null || def.tint() == null || !visuals.has(entry.id(), now)) {
                 continue;
             }
-            VertexConsumer base = buffer.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
+            ResourceLocation texture = getTextureLocation(entity);
+            ResourceLocation dirt = def.tint().dirt() > 0 ? DirtTextures.get(texture, def.tint()) : null;
+            VertexConsumer base = buffer.getBuffer(RenderType.entityTranslucent(dirt != null ? dirt : texture));
             Matrix4f inverse = new Matrix4f(poseStack.last().pose()).invert();
-            getParentModel().renderToBuffer(poseStack, new Tinted(base, inverse, height, def.tint()), packedLight,
+            getParentModel().renderToBuffer(poseStack, new Tinted(base, inverse, 1.501F, -1F, height, def.tint(), dirt != null),
+                    packedLight,
                     overlay, -1);
         }
     }
@@ -88,36 +92,49 @@ public final class StatusTintLayer<T extends LivingEntity, M extends EntityModel
      * manda cada vértice pelo caminho padrão do {@link VertexConsumer} (posição, depois cor...), então guardar a
      * altura no {@code addVertex} e usá-la no {@code setColor} seguinte basta.
      */
-    private static final class Tinted implements VertexConsumer {
+    static final class Tinted implements VertexConsumer {
         private final VertexConsumer out;
         private final Matrix4f inverse;
+        /** Altura do vértice acima dos pés = {@code (y do espaço da raiz - feet) * up}. */
+        private final float feet;
+        private final float up;
         private final float height;
         private final StatusFxDefinitions.Tint tint;
+        /** A textura já traz a cor (pele suja): só o alfa muda. */
+        private final boolean painted;
         private final Vector3f tmp = new Vector3f();
         private float weight = 1F;
 
-        Tinted(VertexConsumer out, Matrix4f inverse, float height, StatusFxDefinitions.Tint tint) {
+        Tinted(VertexConsumer out, Matrix4f inverse, float feet, float up, float height,
+               StatusFxDefinitions.Tint tint, boolean painted) {
             this.out = out;
             this.inverse = inverse;
+            this.feet = feet;
+            this.up = up;
             this.height = height;
             this.tint = tint;
+            this.painted = painted;
         }
 
         @Override
         public VertexConsumer addVertex(float x, float y, float z) {
             inverse.transformPosition(x, y, z, tmp);
-            //  espaço do modelo: y para baixo, pés em 1,501
-            float h = (1.501F - tmp.y) / height;
+            float h = (tmp.y - feet) * up / height;
             float f = Math.max(0F, Math.min(1F, (h - tint.below()) / tint.fade()));
-            weight = 1F - f * f * (3 - 2 * f);
+            //  below 1 = corpo todo, mesmo o que passa da hitbox (galhada, asa)
+            weight = tint.below() >= 1F ? 1F : 1F - f * f * (3 - 2 * f);
             out.addVertex(x, y, z);
             return this;
         }
 
         @Override
         public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            if (painted) {
+                out.setColor(red, green, blue, (int) (alpha * tint.alpha() * weight));
+                return this;
+            }
             out.setColor((int) (red * tint.r()), (int) (green * tint.g()), (int) (blue * tint.b()),
-                    (int) (alpha * tint.alpha() * weight));
+                    (int) (alpha * tint.alpha() * weight * (tint.dirt() > 0 ? 0.6F : 1F)));   // sem manchas: só um véu
             return this;
         }
 

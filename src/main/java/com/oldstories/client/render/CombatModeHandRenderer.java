@@ -4,8 +4,13 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import com.oldstories.combat.CombatMode;
+import com.oldstories.combat.melee.WeaponFamilies;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +23,9 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
  * Primeira pessoa: a mão não é desenhada.
  * Terceira pessoa (você ou outros jogadores): os itens da mão são tirados só durante o desenho
  * do jogador e devolvidos logo em seguida. Nada muda no inventário de verdade (que fica no servidor).
+ *
+ * O par num item só (katar) usa a mesma troca, com ou sem modo de combate: durante o desenho a mão secundária mostra a
+ * mesma arma. Na primeira pessoa parada quem faz isso é o {@code ItemInHandRendererMixin}.
  *
  * Para ser robusto:
  * - o "Pre" é registrado com prioridade mínima, então só troca os itens se nenhum outro mod
@@ -49,7 +57,9 @@ public final class CombatModeHandRenderer {
     /** Registrar com EventPriority.LOWEST. */
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
-        if (!isInCombatMode(player) || HIDDEN.containsKey(player)) {
+        boolean combat = isInCombatMode(player);
+        boolean pair = WeaponFamilies.holdsPair(player);
+        if ((!combat && !pair) || HIDDEN.containsKey(player)) {
             return;
         }
         Inventory inventory = player.getInventory();
@@ -59,10 +69,21 @@ public final class CombatModeHandRenderer {
         }
         ItemStack main = inventory.items.get(slot);
         ItemStack off = inventory.offhand.get(0);
-        if (staysVisible(main) && (off.isEmpty() || staysVisible(off))) {
+        if (!pair && staysVisible(main) && (off.isEmpty() || staysVisible(off))) {
             return;                                   // arma e escudo ficam à vista
         }
         HIDDEN.put(player, new HeldItems(slot, main, off));
+        if (pair) {
+            inventory.offhand.set(0, main);
+            // a pose do braço já foi escolhida (mão vazia): o braço da segunda arma segura como o da primeira
+            PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
+            if (player.getMainArm() == HumanoidArm.RIGHT) {
+                model.leftArmPose = HumanoidModel.ArmPose.ITEM;
+            } else {
+                model.rightArmPose = HumanoidModel.ArmPose.ITEM;
+            }
+            return;
+        }
         if (!staysVisible(main)) {
             inventory.items.set(slot, ItemStack.EMPTY);
         }

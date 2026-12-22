@@ -14,6 +14,7 @@ import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.skill.SkillManager;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -21,6 +22,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -70,6 +72,16 @@ public final class MeleeServer {
         }
     }
 
+    /** Skill de arma: precisa de arma de corpo a corpo na mão, com o requisito cumprido (aviso na tela). */
+    public static boolean weaponReady(ServerPlayer player) {
+        if (!WeaponFamilies.holdsMelee(player)) {
+            player.displayClientMessage(Component.translatable("message.oldstories.skill.needs_weapon")
+                    .withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        return !missingRequirement(player);
+    }
+
     /** Sem o requisito da arma, não golpeia (aviso na tela). */
     private static boolean missingRequirement(ServerPlayer player) {
         EquipmentDefinition def = EquipmentDefinition.of(player.getMainHandItem());
@@ -88,7 +100,8 @@ public final class MeleeServer {
 
     /** A esquiva pode sair agora (seção 8: só a partir do {@code cancel_at} da recuperação, nunca atordoado). */
     public static boolean canDodge(ServerPlayer player) {
-        if (WeaponEffects.isStunned(player)) {
+        if (WeaponEffects.isStunned(player) || !DashServer.canDodge(player)
+                || !WindupServer.canDodge(player) || !GestureServer.canDodge(player)) {
             return false;
         }
         Entry e = ENTRIES.get(player.getUUID());
@@ -101,6 +114,9 @@ public final class MeleeServer {
         if (e != null) {
             e.machine.dodged(listener(player, e));
         }
+        DashServer.cancel(player);
+        WindupServer.cancel(player);
+        GestureServer.cancel(player);
         ShieldBlock.Stamina.pause(player);
     }
 
@@ -152,7 +168,8 @@ public final class MeleeServer {
 
             @Override
             public boolean canAct() {
-                return MeleeServer.canAct(player);
+                return MeleeServer.canAct(player) && !DashServer.locked(player) && !WindupServer.locked(player)
+                        && !GestureServer.locked(player);
             }
         }, listener(player, entry));
     }
@@ -226,6 +243,22 @@ public final class MeleeServer {
         }
     }
 
+    /** Com um par num item só (katar) a mão secundária está ocupada: o que houver nela não é usado, no ar ou em bloco. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onUseBusyHand(PlayerInteractEvent.RightClickItem event) {
+        if (event.getHand() == InteractionHand.OFF_HAND && WeaponFamilies.holdsPair(event.getEntity())) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onUseBusyHandOnBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getHand() == InteractionHand.OFF_HAND && WeaponFamilies.holdsPair(event.getEntity())) {
+            event.setUseItem(TriState.FALSE);
+        }
+    }
+
     // --- Sincronia ---
 
     /** Ao entrar e a cada /reload: as famílias e as regras vão para o cliente (a máquina dele usa os mesmos ticks). */
@@ -251,6 +284,9 @@ public final class MeleeServer {
     /** Laboratório de combate: o personagem começa todo roteiro parado, sem golpe nem carga. */
     public static void resetForLab(ServerPlayer player) {
         ENTRIES.remove(player.getUUID());
+        DashServer.cancel(player);
+        WindupServer.cancel(player);
+        GestureServer.cancel(player);
         ShieldBlock.Stamina.forget(player.getUUID());
     }
 }

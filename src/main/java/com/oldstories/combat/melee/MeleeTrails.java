@@ -1,5 +1,7 @@
 package com.oldstories.combat.melee;
 
+import java.util.Optional;
+
 import com.oldstories.fx.FxNet;
 
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +22,9 @@ public final class MeleeTrails {
 
     public static final String MAIN_HAND = "player:main";
     public static final String OFF_HAND = "player:off";
+    /** O ponto que corre pela lâmina no preparo de um golpe carregado (o brilho). */
+    public static final String GLINT_MAIN = "player:glint_main";
+    public static final String GLINT_OFF = "player:glint_off";
 
     /**
      * A direção da lâmina no espaço do modelo do item, a partir do punho (no cliente, {@code MeleeHandFrames}): o
@@ -39,6 +44,19 @@ public final class MeleeTrails {
     /** O ponto do osso que o pacote leva (a ponta do rastro, em pixels no espaço do item). */
     public static Vec3 tip(WeaponFamily family, WeaponFamily.Move move) {
         return BLADE.scale(length(family, move) * 16.0);
+    }
+
+    /**
+     * O golpe de uma skill para o rastro: bate no tick {@code strikeAt} da animação, com a forma da arma (as estocadas
+     * são linha) no alcance e no ângulo da skill.
+     */
+    public static WeaponFamily.Move skillMove(WeaponFamily family, int strikeAt, float range, float angle) {
+        WeaponFamily.Shape heavy = family.heavy().shape();
+        boolean thrust = family.combo().get(0).shape().type().equals("line");
+        WeaponFamily.Shape shape = new WeaponFamily.Shape(thrust ? "line" : "arc", angle, range,
+                thrust ? family.combo().get(0).shape().width() : heavy.width(), 2F, 0F);
+        return new WeaponFamily.Move("", strikeAt, 2, 1, 100F, shape, 1, 0F, -1, WeaponFamily.MoveEffect.NONE, 1,
+                Optional.empty(), 1F, false);
     }
 
     static void play(ServerPlayer player, MeleeMachine.Swing swing, boolean offhand) {

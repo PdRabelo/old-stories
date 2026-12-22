@@ -94,12 +94,18 @@ public final class FxClient {
      */
     public static void playOnBoneLocal(ResourceLocation id, Entity entity, String bone, Vec3 boneOffset,
                                        Vec3 forward) {
+        playOnBoneLocal(id, entity, bone, boneOffset, forward, false);
+    }
+
+    /** @param mute sem as camadas de som */
+    public static void playOnBoneLocal(ResourceLocation id, Entity entity, String bone, Vec3 boneOffset,
+                                       Vec3 forward, boolean mute) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || FxDefinitions.get(id) == null) {
             return;
         }
         add(id, mc.level, entity.position(), forward, mc.level.getRandom().nextLong(), mc.level.getGameTime(), 0F,
-                entity, entity.getId(), List.of(), false, 1F, bone, boneOffset);
+                entity, entity.getId(), List.of(), false, 1F, bone, boneOffset, mute);
     }
 
     /** Toca só neste cliente (comando de depuração). Devolve false se o efeito não existe. */
@@ -185,6 +191,15 @@ public final class FxClient {
     private static FxInstance add(ResourceLocation id, ClientLevel level, Vec3 origin, Vec3 forward, long seed,
                                   long start, float radius, Entity attached, int owner, List<Vec3> sources,
                                   boolean loop, float slow, @javax.annotation.Nullable String bone, Vec3 boneOffset) {
+        return add(id, level, origin, forward, seed, start, radius, attached, owner, sources, loop, slow, bone,
+                boneOffset, false);
+    }
+
+    @javax.annotation.Nullable
+    private static FxInstance add(ResourceLocation id, ClientLevel level, Vec3 origin, Vec3 forward, long seed,
+                                  long start, float radius, Entity attached, int owner, List<Vec3> sources,
+                                  boolean loop, float slow, @javax.annotation.Nullable String bone, Vec3 boneOffset,
+                                  boolean mute) {
         FxDefinition def = FxDefinitions.get(id);
         if (def == null) {
             if (MISSING.add(id)) {
@@ -198,6 +213,7 @@ public final class FxClient {
         }
         FxInstance instance = new FxInstance(def, level, origin, forward, seed, start, radius, attached, owner,
                 sources, loop, slow, null);
+        instance.mute = mute;
         if (bone != null) {
             instance.attachBone(bone, boneOffset);
         }
@@ -213,9 +229,11 @@ public final class FxClient {
             INSTANCES.clear();
             STATUS.clear();
             com.oldstories.client.render.BoneAnchors.clear();
+            com.oldstories.client.render.BodySkin.clear();
         } else if (!mc.isPaused()) {
             ticks++;
             com.oldstories.client.render.BoneAnchors.prune();
+            com.oldstories.client.render.BodySkin.prune();
             statusTick(mc.level);
             Iterator<FxInstance> it = INSTANCES.iterator();
             while (it.hasNext()) {

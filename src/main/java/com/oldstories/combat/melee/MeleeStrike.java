@@ -65,7 +65,7 @@ public final class MeleeStrike {
             ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "melee"));
 
     /** O acerto que está passando pelo pipeline agora (o hurt é síncrono, no fio do servidor). */
-    private record Pending(boolean crit, boolean heavy, float pierce) {}
+    private record Pending(boolean crit, boolean heavy, float pierce, boolean skill) {}
 
     @Nullable
     private static Pending pending;
@@ -97,6 +97,12 @@ public final class MeleeStrike {
     public static boolean pendingCrit() {
         Pending p = pending;
         return p != null && p.crit;
+    }
+
+    /** O acerto em andamento é de uma skill ({@link SkillStrike}), não do golpe comum. */
+    public static boolean pendingSkill() {
+        Pending p = pending;
+        return p != null && p.skill;
     }
 
     /** Fração da defesa do alvo que o acerto em andamento ignora (a lança perfura). */
@@ -142,7 +148,7 @@ public final class MeleeStrike {
         boolean any = false;
         for (LivingEntity target : targets.subList(0, Math.min(room, targets.size()))) {
             already.add(target.getId());
-            if (hitOne(player, swing, target, power, off)) {
+            if (hitOne(player, swing, target, power, off, null)) {
                 any = true;
             }
         }
@@ -153,6 +159,51 @@ public final class MeleeStrike {
             }
             PlayerStatsManager.markCombat(player);
             PacketDistributor.sendToPlayer(player, new MeleeHitPayload(swing.heavy()));
+        }
+    }
+
+    /**
+     * O golpe de uma skill em alvos já escolhidos (quem está em {@code struck} já levou e fica de fora).
+     *
+     * @param wear gasta a arma se acertar alguém (uma vez por skill)
+     * @return acertou alguém
+     */
+    static boolean skillHit(ServerPlayer player, ResourceLocation familyId, WeaponFamily family, SkillStrike strike,
+                            List<LivingEntity> targets, Set<Integer> struck, boolean wear) {
+        MeleeMachine.Swing swing = strike.swing(familyId, family);
+        boolean any = false;
+        for (LivingEntity target : targets) {
+            if (struck.size() >= strike.maxTargets()) {
+                break;
+            }
+            if (struck.add(target.getId()) && hitOne(player, swing, target, swing.move().power(), false, strike)) {
+                any = true;
+            }
+        }
+        if (any) {
+            if (wear) {
+                Equipment.wear(player, player.getMainHandItem(), 1);
+            }
+            PlayerStatsManager.markCombat(player);
+            PacketDistributor.sendToPlayer(player, new MeleeHitPayload(true));
+        }
+        return any;
+    }
+
+    /** Um acerto de skill num alvo só, com o golpe já montado (golpe carregado, {@link WindupServer}). */
+    static boolean skillHitOne(ServerPlayer player, MeleeMachine.Swing swing, SkillStrike strike, LivingEntity target,
+                               boolean off) {
+        float power = off ? swing.move().offhand().map(WeaponFamily.Offhand::power).orElse(0F) : swing.move().power();
+        return hitOne(player, swing, target, power, off, strike);
+    }
+
+    /** O golpe de uma skill agora, na forma dela, virado para {@code yaw} (evento {@code weapon_strike}). */
+    public static void skillStrike(ServerPlayer player, SkillStrike strike, float yaw, float pitch) {
+        ResourceLocation familyId = WeaponFamilies.current(player);
+        WeaponFamily family = WeaponFamilies.get(familyId);
+        if (family != null) {
+            skillHit(player, familyId, family, strike, findTargets(player, strike.shape(), yaw, pitch, Set.of()),
+                    new HashSet<>(), true);
         }
     }
 
@@ -244,7 +295,7 @@ public final class MeleeStrike {
 
     /** Um alvo: requisito, acerto, número, dano pelo pipeline, efeito da arma, interrupção. */
     private static boolean hitOne(ServerPlayer player, MeleeMachine.Swing swing, LivingEntity target, float power,
-                                  boolean off) {
+                                  boolean off, @Nullable SkillStrike skill) {
         WeaponFamily family = swing.family();
         WeaponFamily.Move move = swing.move();
         CharacterStats stats = PlayerStatsManager.get(player).stats();
@@ -255,9 +306,20 @@ public final class MeleeStrike {
         }
         float max = Math.max(1F, stats.get("physical_max") + weaponAttack);
         float min = max * Math.min(100F, stats.get("physical_floor")) / 100F;
-        WeaponEffect effect = family.effect().orElse(null);
-        float critChance = stats.get("crit_chance") + family.critChance()
-                + (effect != null && effect.type().equals("crit") ? effect.percent() : 0F);
+        WeaponEffect base = family.effect().orElse(null);
+        WeaponEffect effect = base == null ? null : base.boosted(stats, swing.familyId().getPath());
+        int stacks = move.effect().stacks();
+        SkillStrike.Effect sure = skill == null || base == null ? null : skill.effect().orElse(null);
+        if (sure != null) {
+            effect = sure.apply(base, effect);
+            stacks = sure.stacks(base, stacks);
+        }
+        boolean critWeapon = effect != null && effect.type().equals("crit");
+        // o efeito garantido da adaga é o próprio crítico; a mão secundária continua no sorteio
+        boolean sureCrit = sure != null && critWeapon && !off;
+        float critChance = sureCrit ? 100F : stats.get("crit_chance") + family.critChance()
+                + (critWeapon ? effect.percent() : 0F);
+        float critBonus = stats.get("crit_bonus") * (sureCrit ? sure.mul() : 1F);
         var random = player.getRandom();
         boolean crit = random.nextFloat() * 100F < critChance;
         if (!crit) {
@@ -269,7 +331,7 @@ public final class MeleeStrike {
                 return false;
             }
         }
-        float amount = crit ? max * (1F + stats.get("crit_bonus") / 100F) : min + random.nextFloat() * (max - min);
+        float amount = crit ? max * (1F + critBonus / 100F) : min + random.nextFloat() * (max - min);
         amount *= power / 100F * (1F + stats.get("damage_" + swing.familyId().getPath()) / 100F);
         if (move.backstab() > 1F && behind(player, target)) {
             amount *= move.backstab();
@@ -281,7 +343,7 @@ public final class MeleeStrike {
                 : player.damageSources().playerAttack(player);
         boolean hurt;
         Pending previous = pending;
-        pending = new Pending(crit, swing.heavy(), pierce);
+        pending = new Pending(crit, swing.heavy(), pierce, skill != null);
         try {
             hurt = target.hurt(source, amount);
         } finally {
@@ -290,11 +352,21 @@ public final class MeleeStrike {
         if (!hurt) {
             return false;
         }
-        WeaponEffects.onHit(player, swing, effect, target, amount, stats.get("effect_chance"));
+        WeaponEffects.onHit(player, swing, effect, target, amount, stats.get("effect_chance"), stacks);
         if (move.interrupt() && target instanceof GeoRpgMob mob && "small".equals(mob.getSize())) {
             mob.interruptWindup();
         }
-        hitFx(player, family, swing.heavy(), target);
+        if (skill == null) {
+            hitFx(player, family, swing.heavy(), target);
+            return true;
+        }
+        WeaponEffects.control(player, target, skill.controls());
+        if (skill.hitFx().isPresent()) {
+            playHit(player, skill.hitFx().get(), target);
+        } else {
+            hitFx(player, family, true, target);
+        }
+        skill.markFx().ifPresent(fx -> playHit(player, fx, target));
         return true;
     }
 
@@ -305,11 +377,13 @@ public final class MeleeStrike {
 
     private static void hitFx(ServerPlayer player, WeaponFamily family, boolean heavy, Entity target) {
         Optional<ResourceLocation> fx = heavy && family.heavyHitFx().isPresent() ? family.heavyHitFx() : family.hitFx();
-        if (fx.isEmpty() || !(player.level() instanceof ServerLevel server)) {
-            return;
-        }
+        fx.ifPresent(id -> playHit(player, id, target));
+    }
+
+    private static void playHit(ServerPlayer player, ResourceLocation fx, Entity target) {
+        ServerLevel server = player.serverLevel();
         Vec3 at = target.position().add(0, target.getBbHeight() * 0.55, 0);
         Vec3 dir = at.subtract(player.getEyePosition()).multiply(1, 0, 1);
-        FxNet.play(server, fx.get(), at, dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize());
+        FxNet.play(server, fx, at, dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize());
     }
 }

@@ -7,9 +7,13 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
 import com.oldstories.OldStories;
 import com.oldstories.combat.melee.MeleeMachine;
 import com.oldstories.combat.melee.MeleeRules;
+import com.oldstories.combat.melee.MeleeTrails;
 import com.oldstories.combat.melee.WeaponFamilies;
 import com.oldstories.combat.melee.WeaponFamily;
 import com.oldstories.network.MeleeAnimPayload;
@@ -69,6 +73,8 @@ public final class MeleeAnimator {
         /** O golpe (null na carga) e a família dele: o rastro lê a forma e o tempo do ativo. */
         @Nullable WeaponFamily.Move move;
         @Nullable WeaponFamily family;
+        /** Animação de skill (corrida, chegada): o relógio é o dela. */
+        @Nullable ClientDash.Playing skill;
 
         Track(String key, ResourceLocation anim, int w0, int a0, int r0, int w, int a, int r, boolean charge,
               long start, boolean fromRest) {
@@ -170,18 +176,14 @@ public final class MeleeAnimator {
             float px0 = bone.positionX, py0 = bone.positionY, pz0 = bone.positionZ;
             super.get3DTransformRaw(bone);
             if (weight < 0.999F) {
-                bone.rotX = turn(rx0, bone.rotX, weight);
-                bone.rotY = turn(ry0, bone.rotY, weight);
-                bone.rotZ = turn(rz0, bone.rotZ, weight);
+                blend(bone, rx0, ry0, rz0, weight);
                 bone.positionX = Mth.lerp(weight, px0, bone.positionX);
                 bone.positionY = Mth.lerp(weight, py0, bone.positionY);
                 bone.positionZ = Mth.lerp(weight, pz0, bone.positionZ);
             }
             float[] f = chain < 0.999F ? from.get(bone.getName()) : null;
             if (f != null) {
-                bone.rotX = turn(f[0], bone.rotX, chain);
-                bone.rotY = turn(f[1], bone.rotY, chain);
-                bone.rotZ = turn(f[2], bone.rotZ, chain);
+                blend(bone, f[0], f[1], f[2], chain);
                 bone.positionX = Mth.lerp(chain, f[3], bone.positionX);
                 bone.positionY = Mth.lerp(chain, f[4], bone.positionY);
                 bone.positionZ = Mth.lerp(chain, f[5], bone.positionZ);
@@ -189,6 +191,24 @@ public final class MeleeAnimator {
             last.put(bone.getName(), new float[] {bone.rotX, bone.rotY, bone.rotZ,
                     bone.positionX, bone.positionY, bone.positionZ});
             return bone;
+        }
+
+        /** Mistura o giro do osso, de (x, y, z) para o que ele tem agora. */
+        private static void blend(PlayerAnimBone bone, float x, float y, float z, float w) {
+            if (!bone.getName().endsWith("_item")) {
+                bone.rotX = turn(x, bone.rotX, w);
+                bone.rotY = turn(y, bone.rotY, w);
+                bone.rotZ = turn(z, bone.rotZ, w);
+                return;
+            }
+            // o item pode ter meia volta a desfazer (o machado vira o gume no golpe): ângulo por ângulo a ponta
+            // sairia do lugar, então vai pelo giro inteiro. A biblioteca gira o item em Rz(-y) Ry(-z) Rx(-x)
+            Quaternionf q = new Quaternionf().rotationZYX(-y, -z, -x)
+                    .slerp(new Quaternionf().rotationZYX(-bone.rotY, -bone.rotZ, -bone.rotX), w);
+            Vector3f e = q.getEulerAnglesZYX(new Vector3f());
+            bone.rotX = -e.x;
+            bone.rotY = -e.z;
+            bone.rotZ = -e.y;
         }
 
         private static float turn(float from, float to, float w) {
@@ -267,6 +287,7 @@ public final class MeleeAnimator {
                     want.start, !playing);
             st.track.move = want.move;
             st.track.family = want.family;
+            st.track.skill = want.skill;
             st.chained = playing;
             st.fadeOutStart = -1;
             st.heldTicks = Float.NaN;
@@ -298,6 +319,10 @@ public final class MeleeAnimator {
     @Nullable
     private static Track wanted(Player player, long now) {
         Minecraft mc = Minecraft.getInstance();
+        ClientDash.Playing skill = ClientDash.playing(player.getId());
+        if (skill != null && !strikesAfter(player, skill)) {
+            return skillTrack(player, skill);
+        }
         if (player == mc.player) {
             MeleeMachine m = ClientMelee.MACHINE;
             MeleeMachine.Swing s = m.swing();
@@ -319,6 +344,28 @@ public final class MeleeAnimator {
         }
         return swingTrack("r" + r.start() + ":" + r.index(), r.family(), r.index(), r.windup(), r.active(),
                 r.recover(), r.start());
+    }
+
+    /** Um golpe comum começou depois da skill: ele manda (a recuperação dela já acabou). */
+    private static boolean strikesAfter(Player player, ClientDash.Playing skill) {
+        if (player == Minecraft.getInstance().player) {
+            return ClientMelee.MACHINE.swing() != null;
+        }
+        ClientMelee.Remote r = ClientMelee.remote(player.getId());
+        return r != null && r.start() > skill.start;
+    }
+
+    private static Track skillTrack(Player player, ClientDash.Playing skill) {
+        // "charge" = o tempo é o da animação, sem fases para esticar
+        Track t = new Track("k" + System.identityHashCode(skill), skill.anim.id(), 0, 0, 0, skill.strikeAt, 2, 1, true,
+                skill.start, false);
+        t.skill = skill;
+        WeaponFamily family = skill.range > 0F ? WeaponFamilies.get(WeaponFamilies.current(player)) : null;
+        if (family != null) {
+            t.family = family;
+            t.move = skill.move != null ? skill.move : MeleeTrails.skillMove(family, skill.strikeAt, skill.range, skill.angle);
+        }
+        return t;
     }
 
     @Nullable
@@ -370,6 +417,9 @@ public final class MeleeAnimator {
     }
 
     private static float elapsed(Player player, Track t, long now, float partial) {
+        if (t.skill != null) {
+            return t.skill.elapsed(now, partial);
+        }
         Minecraft mc = Minecraft.getInstance();
         if (player == mc.player) {
             if (t.charge) {
@@ -393,12 +443,14 @@ public final class MeleeAnimator {
     public static SwingNow swingNow(Player player, float partial) {
         State st = STATES.get(player.getId());
         Minecraft mc = Minecraft.getInstance();
-        if (st == null || mc.level == null || st.track == null || st.track.charge || st.track.move == null
-                || st.track.family == null) {
+        if (st == null || mc.level == null || st.track == null || st.track.charge && st.track.skill == null
+                || st.track.move == null || st.track.family == null) {
             return null;
         }
         Track t = st.track;
-        return new SwingNow(t.family, t.move, elapsed(player, t, mc.level.getGameTime(), partial), t.w, t.a, t.r);
+        int w = t.skill != null ? t.skill.strikeAt : t.w;
+        int a = t.skill != null ? t.move.active() : t.a;
+        return new SwingNow(t.family, t.move, elapsed(player, t, mc.level.getGameTime(), partial), w, a, t.r);
     }
 
     public static void reset() {

@@ -71,7 +71,8 @@ public final class ClientKeys {
             return;
         }
         if (DodgeImpulse.tryApply(player, DODGE_GATE, player.input.forwardImpulse, player.input.leftImpulse,
-                ClientStatsCache.stamina(), ClientStatsCache.stat("dodge_distance"))) {
+                ClientStatsCache.stamina(), ClientStatsCache.stat("dodge_distance"),
+                ClientStatsCache.stat("dodge_cost_reduction"))) {
             com.oldstories.client.melee.ClientMelee.dodged();
             PacketDistributor.sendToServer(DodgePayload.INSTANCE);
         }

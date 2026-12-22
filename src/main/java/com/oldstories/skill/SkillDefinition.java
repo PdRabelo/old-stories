@@ -1,6 +1,7 @@
 package com.oldstories.skill;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,12 +14,15 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.oldstories.combat.melee.ShieldBlock;
+import com.oldstories.combat.melee.WeaponFamilies;
 import com.oldstories.spell.SkillCost;
 import com.oldstories.spell.SkillTimeline;
 import com.oldstories.spell.TimelineEvent;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
 /**
@@ -38,6 +42,10 @@ import net.minecraft.world.item.Item;
  *
  * <p>Com "ranks", cada rank é uma definição completa ({@link #atRank}); a definição guardada é a do rank 1.
  *
+ * <p>Formas por arma (docs/CLASSE_GUERREIRO.md G7): {@code "forms": { "greatsword": { "events.dash.stop": "none" } }}
+ * remenda a skill conforme a arma na mão, com os caminhos dos marcos ({@link SkillRanks}), depois do rank. A chave é a
+ * família da arma, ou {@code shield} (escudo na outra mão, que vale antes da família). Ver {@link #forWeapon}.
+ *
  * <p>Cargas (docs/CLASSES_MAGO.md 6.1: Projétil rank 3, Piscar rank 5): {@code "charges": 2} guarda até 2 usos; a
  * recarga ({@code cooldown_ticks}) enche uma carga por vez. {@code "charge_fx"}: efeito preso ao conjurador enquanto
  * as cargas estão cheias, no modo de combate (a runa do Projétil); solto quando uma é gasta.
@@ -45,7 +53,8 @@ import net.minecraft.world.item.Item;
 public record SkillDefinition(String name, String description, Item icon, SkillCost cost, int cooldownTicks,
                               int castTicks, int charges, Optional<ResourceLocation> chargeFx,
                               Optional<SkillTimeline.Spec> timeline, Optional<Passive> passive,
-                              Optional<SkillRanks> ranks, List<SkillDefinition> ranked) {
+                              Optional<SkillRanks> ranks, List<SkillDefinition> ranked,
+                              Map<String, SkillDefinition> forms) {
 
     /** O que uma passiva soma nos números do personagem (as chaves de {@code CharacterStats}). */
     public record Passive(Map<String, Float> stats) {
@@ -99,7 +108,7 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
                 target.orElse(SkillTimeline.Target.SELF), telegraph, p, List.copyOf(events)));
         int cast = spec.map(s -> s.phases().cast().ticks()).orElse(castTicks);
         return new SkillDefinition(name, description, icon, finalCost, cooldown, cast, charges, chargeFx, spec,
-                passive, Optional.empty(), List.of());
+                passive, Optional.empty(), List.of(), Map.of());
     }
 
     private static DataResult<SkillDefinition> decode(Dynamic<?> input) {
@@ -109,8 +118,13 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
         }
         JsonObject base = object.deepCopy();
         JsonElement ranksJson = base.remove("ranks");
+        JsonElement formsJson = base.remove("forms");
+        if (formsJson != null && !(formsJson instanceof JsonObject)) {
+            return DataResult.error(() -> "forms: tem de ser um objeto {arma: {caminho: valor}}");
+        }
+        JsonObject forms = formsJson == null ? new JsonObject() : (JsonObject) formsJson;
         if (ranksJson == null) {
-            return VALIDATED.parse(JsonOps.INSTANCE, base);
+            return withForms(base, forms);
         }
         DataResult<SkillRanks> parsedRanks = SkillRanks.CODEC.parse(JsonOps.INSTANCE, ranksJson);
         if (parsedRanks.error().isPresent() || parsedRanks.result().isEmpty()) {
@@ -127,7 +141,7 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
             } catch (IllegalArgumentException | IllegalStateException e) {
                 return DataResult.error(() -> "rank " + rank + ": " + e.getMessage());
             }
-            DataResult<SkillDefinition> parsed = VALIDATED.parse(JsonOps.INSTANCE, variant);
+            DataResult<SkillDefinition> parsed = withForms(variant, forms);
             if (parsed.error().isPresent() || parsed.result().isEmpty()) {
                 String message = parsed.error().map(e -> e.message()).orElse("?");
                 return DataResult.error(() -> "rank " + rank + ": " + message);
@@ -137,9 +151,37 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
         return DataResult.success(byRank.get(0).withRanks(Optional.of(ranks), List.copyOf(byRank)));
     }
 
+    /** Lê a skill (já num rank) e cada forma dela por arma. */
+    private static DataResult<SkillDefinition> withForms(JsonObject json, JsonObject forms) {
+        DataResult<SkillDefinition> base = VALIDATED.parse(JsonOps.INSTANCE, json);
+        if (forms.isEmpty() || base.result().isEmpty()) {
+            return base;
+        }
+        Map<String, SkillDefinition> byWeapon = new HashMap<>();
+        for (Map.Entry<String, JsonElement> form : forms.entrySet()) {
+            JsonObject variant = json.deepCopy();
+            try {
+                for (Map.Entry<String, JsonElement> patch : form.getValue().getAsJsonObject().entrySet()) {
+                    SkillRanks.set(variant, patch.getKey(), patch.getValue().deepCopy(), false);
+                }
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                return DataResult.error(() -> "forms." + form.getKey() + ": " + e.getMessage());
+            }
+            DataResult<SkillDefinition> parsed = VALIDATED.parse(JsonOps.INSTANCE, variant);
+            if (parsed.result().isEmpty()) {
+                String message = parsed.error().map(e -> e.message()).orElse("?");
+                return DataResult.error(() -> "forms." + form.getKey() + ": " + message);
+            }
+            byWeapon.put(form.getKey(), parsed.result().get());
+        }
+        SkillDefinition d = base.result().get();
+        return DataResult.success(new SkillDefinition(d.name, d.description, d.icon, d.cost, d.cooldownTicks, d.castTicks,
+                d.charges, d.chargeFx, d.timeline, d.passive, d.ranks, d.ranked, Map.copyOf(byWeapon)));
+    }
+
     private SkillDefinition withRanks(Optional<SkillRanks> ranks, List<SkillDefinition> ranked) {
         return new SkillDefinition(name, description, icon, cost, cooldownTicks, castTicks, charges, chargeFx, timeline,
-                passive, ranks, ranked);
+                passive, ranks, ranked, forms);
     }
 
     /** Rank máximo (1 se a skill não tem "ranks"). */
@@ -153,6 +195,23 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
             return this;
         }
         return ranked.get(Math.max(1, Math.min(rank, ranked.size())) - 1);
+    }
+
+    /** A definição com a arma que o jogador tem na mão (escudo na outra mão antes da família da arma). */
+    public SkillDefinition forWeapon(Player player) {
+        if (forms.isEmpty()) {
+            return this;
+        }
+        if (forms.containsKey("shield") && ShieldBlock.canRaise(player)) {
+            return forms.get("shield");
+        }
+        ResourceLocation family = WeaponFamilies.current(player);
+        return family == null ? this : forms.getOrDefault(family.getPath(), this);
+    }
+
+    /** Só sai com arma de corpo a corpo na mão. */
+    public boolean needsWeapon() {
+        return timeline.map(t -> t.events().stream().anyMatch(e -> e.action().needsWeapon())).orElse(false);
     }
 
     public boolean isPassive() {

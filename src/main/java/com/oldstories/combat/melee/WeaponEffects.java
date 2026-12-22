@@ -45,6 +45,9 @@ public final class WeaponEffects {
     public static final ResourceKey<DamageType> BLEED =
             ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "bleed"));
 
+    /** Os portes, do menor para o maior. */
+    public static final List<String> SIZES = List.of("small", "medium", "large", "boss");
+
     /** De quantos em quantos ticks o sangramento pinga. */
     private static final int BLEED_INTERVAL = 10;
 
@@ -70,7 +73,7 @@ public final class WeaponEffects {
 
     /** O golpe acertou: sorteia e aplica o efeito da arma. */
     static void onHit(ServerPlayer player, MeleeMachine.Swing swing, @Nullable WeaponEffect effect, LivingEntity target,
-                      float damage, float effectChance) {
+                      float damage, float effectChance, int stacks) {
         if (effect == null || effect.always()) {
             return;                                   // perfurar e o crítico da adaga já entraram no número
         }
@@ -81,7 +84,6 @@ public final class WeaponEffects {
         if (chance <= 0F || player.getRandom().nextFloat() * 100F >= chance) {
             return;
         }
-        int stacks = move.stacks();
         switch (effect.type()) {
             case "bleed" -> bleed(player, target, damage * effect.percent() / 100F,
                     Math.max(1, Math.round(effect.ticks() * nature)), effect.maxStacks(), stacks);
@@ -178,18 +180,42 @@ public final class WeaponEffects {
         if (size.equals("large") || size.equals("boss")) {
             return;
         }
+        push(player, target, effect.distance());
+        if (size.equals("small") && effect.ticks() > 0) {
+            stun(target, effect.ticks());
+        }
+    }
+
+    /** O controle do golpe de uma skill: vale o maior empurrão e o maior atordoamento que pegam o porte do alvo. */
+    static void control(ServerPlayer player, LivingEntity target, List<SkillStrike.Control> controls) {
+        int size = SIZES.indexOf(sizeOf(target));
+        float push = 0F;
+        int stun = 0;
+        for (SkillStrike.Control c : controls) {
+            if (size <= SIZES.indexOf(c.maxSize())) {
+                push = Math.max(push, c.push());
+                stun = Math.max(stun, c.stun());
+            }
+        }
+        if (push > 0F) {
+            push(player, target, push);
+        }
+        if (stun > 0) {
+            stun(target, stun);
+        }
+    }
+
+    /** Empurra o alvo para longe do jogador, uns {@code distance} blocos. */
+    private static void push(ServerPlayer player, LivingEntity target, float distance) {
         Vec3 away = new Vec3(target.getX() - player.getX(), 0, target.getZ() - player.getZ());
         away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1, 0, 1) : away;
         away = away.normalize();
         double resist = 1.0 - Math.min(1.0, target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-        double speed = effect.distance() * 0.45 * resist;
+        double speed = distance * 0.45 * resist;
         if (speed > 0) {
             target.setDeltaMovement(away.x * speed, Math.max(target.getDeltaMovement().y, 0.25), away.z * speed);
             target.hasImpulse = true;
             target.hurtMarked = true;
-        }
-        if (size.equals("small") && effect.ticks() > 0) {
-            stun(target, effect.ticks());
         }
     }
 

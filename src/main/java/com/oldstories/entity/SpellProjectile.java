@@ -67,6 +67,10 @@ public class SpellProjectile extends ThrowableProjectile {
             new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
 
     private float damage;
+    /** Fração do dano perdida a cada alvo atravessado (0 = nenhuma). */
+    private float pierceFalloff;
+    /** Empurrão a mais no alvo, no sentido do voo (0 = só o do dano comum). */
+    private float knockback;
     private float areaRadius;
     private Element element = Element.ARCANE;
     private int wetTicks;
@@ -92,7 +96,7 @@ public class SpellProjectile extends ThrowableProjectile {
 
     public static void shoot(LivingEntity shooter, float damage, float areaRadius, float speed, Element element,
                              int wetTicks, ResourceLocation impactFx) {
-        shoot(shooter, damage, areaRadius, speed, element, wetTicks, impactFx, null, 0L, Vec3.ZERO, 0F, 0, null);
+        shoot(shooter, damage, areaRadius, speed, element, wetTicks, impactFx, null, 0L, Vec3.ZERO, 0F, 0, null, 0F, 0F);
     }
 
     /**
@@ -104,10 +108,13 @@ public class SpellProjectile extends ThrowableProjectile {
      * @param range    alcance em blocos (vida = range / speed ticks); 0 = o padrão ({@link #MAX_LIFETIME_TICKS})
      * @param pierce   quantos alvos a mais atravessa (0 = para no primeiro; só sem raio de explosão)
      * @param pierceFx efeito V2 no acerto que atravessa (null: o de impacto)
+     * @param pierceFalloff fração do dano que se perde a cada alvo atravessado (0,2: 100%, 80%, 64%...)
+     * @param knockback empurrão a mais no alvo, no sentido do voo (a resistência a empurrão reduz)
      */
     public static void shoot(LivingEntity shooter, float damage, float areaRadius, float speed, Element element,
                              int wetTicks, @Nullable ResourceLocation impactFx, @Nullable ResourceLocation flightFx,
-                             long seed, Vec3 muzzle, float range, int pierce, @Nullable ResourceLocation pierceFx) {
+                             long seed, Vec3 muzzle, float range, int pierce, @Nullable ResourceLocation pierceFx,
+                             float pierceFalloff, float knockback) {
         SpellProjectile projectile = new SpellProjectile(shooter, shooter.level());
         if (range > 0F) {
             projectile.lifetimeTicks = Math.max(1, (int) Math.ceil(range / speed));
@@ -123,6 +130,8 @@ public class SpellProjectile extends ThrowableProjectile {
         projectile.wetTicks = wetTicks;
         projectile.impactFx = impactFx;
         projectile.pierceFx = pierceFx;
+        projectile.pierceFalloff = pierceFalloff;
+        projectile.knockback = knockback;
         projectile.entityData.set(DATA_PIERCE, areaRadius > 0 ? 0 : Math.max(0, pierce));
         Vec3 look = shooter.getLookAngle();
         if (muzzle.lengthSqr() > 1.0E-6) {
@@ -250,6 +259,7 @@ public class SpellProjectile extends ThrowableProjectile {
             if (!level().isClientSide()) {
                 entityData.set(DATA_PIERCE, entityData.get(DATA_PIERCE) - 1);
                 hit(through.getEntity());
+                damage *= 1F - pierceFalloff;
                 if (level() instanceof ServerLevel serverLevel) {
                     ResourceLocation fx = pierceFx != null ? pierceFx : impactFx;
                     if (fx != null) {
@@ -284,6 +294,10 @@ public class SpellProjectile extends ThrowableProjectile {
         boolean hurt = target.hurt(damageSources().indirectMagic(this, getOwner()), damage);
         // Mesmo se o golpe matou, o combo acontece (o lamaçal fica no chão para os outros).
         if (hurt && target instanceof LivingEntity living) {
+            Vec3 v = getDeltaMovement();
+            if (knockback > 0F && v.horizontalDistanceSqr() > 1.0E-6) {
+                living.knockback(knockback, -v.x, -v.z);
+            }
             Elements.onHit(getOwner() instanceof LivingEntity owner ? owner : null, living, element, wetTicks);
         }
     }

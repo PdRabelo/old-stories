@@ -1,10 +1,14 @@
 package com.oldstories.player;
 
 import com.oldstories.combat.DamageNumbers;
+import com.oldstories.combat.melee.MeleeStrike;
+import com.oldstories.combat.melee.WeaponEffects;
 import com.oldstories.entity.RpgMob;
 import com.oldstories.quest.QuestManager;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -53,6 +57,9 @@ public final class PlayerStatsEvents {
             return;
         }
         ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer player ? player : null;
+        if (killer != null) {
+            staminaOnKill(killer, event.getSource());
+        }
         ServerPlayer recipient = mob.getTopDamageDealer(killer);
         if (recipient != null) {
             PlayerStatsManager.addXp(recipient, mob.getRpgXp());
@@ -62,6 +69,21 @@ public final class PlayerStatsEvents {
                 PlayerStatsManager.addCoins(recipient, coins);
                 DamageNumbers.send(recipient, mob, coins, DamageNumbers.Kind.COINS);
             }
+        }
+    }
+
+    /** Segundo Fôlego: quem deu o último golpe recupera stamina; com uma skill, mais (o rank 5). */
+    private static void staminaOnKill(ServerPlayer killer, DamageSource source) {
+        PlayerStats stats = PlayerStatsManager.get(killer);
+        float gain = stats.stats().get("stamina_on_kill");
+        // golpe comum da arma (não o de skill), sangramento e o clique do jogo não são skill
+        boolean plain = MeleeStrike.isMelee(source) && !MeleeStrike.pendingSkill() || source.is(WeaponEffects.BLEED)
+                || source.is(DamageTypes.PLAYER_ATTACK);
+        if (!plain) {
+            gain += stats.stats().get("stamina_on_skill_kill");
+        }
+        if (gain > 0F) {
+            stats.setStamina(stats.getStamina() + gain);
         }
     }
 }

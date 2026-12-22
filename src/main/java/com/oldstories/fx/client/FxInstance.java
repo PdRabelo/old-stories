@@ -63,6 +63,8 @@ final class FxInstance {
     final boolean loop;
     final float timeScale;
     float scale;
+    /** As camadas de som não tocam. */
+    boolean mute;
 
     private Vec3 origin;
     private final Vec3 forward;
@@ -313,6 +315,22 @@ final class FxInstance {
         return tickSeed;
     }
 
+    /** Um ponto da pele da entidade seguida (forma {@code body}); sem entidade, a caixa de um jogador na origem. */
+    @Nullable
+    com.oldstories.client.render.BodySkin.Skin bodyPoint(FxRandom rnd, float top) {
+        if (attached != null && !attached.isRemoved()) {
+            return com.oldstories.client.render.BodySkin.point(attached, rnd, top);
+        }
+        var skin = com.oldstories.client.render.BodySkin.box(0.6, 1.8, rnd.nextDouble(), rnd.nextDouble(),
+                rnd.nextDouble(), top);
+        return new com.oldstories.client.render.BodySkin.Skin(origin.add(skin.pos()), skin.normal());
+    }
+
+    /** Tamanho do corpo seguido, 1 = jogador. */
+    float bodyScale() {
+        return attached == null || attached.isRemoved() ? 1F : com.oldstories.client.render.BodySkin.scale(attached);
+    }
+
     /** (frente, cima, lado) local para o mundo, a partir da origem. */
     Vec3 toWorld(Vec3 local) {
         return origin.add(toWorldDir(local));
@@ -323,7 +341,10 @@ final class FxInstance {
     }
 
     private Vec3 toLocal(Vec3 world) {
-        Vec3 d = world.subtract(origin);
+        return toLocalDir(world.subtract(origin));
+    }
+
+    Vec3 toLocalDir(Vec3 d) {
         return new Vec3(d.x * forward.x + d.z * forward.z, d.y, d.x * side.x + d.z * side.z);
     }
 

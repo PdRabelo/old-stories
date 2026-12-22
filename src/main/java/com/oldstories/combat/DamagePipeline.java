@@ -41,6 +41,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  *   5. Escudo         a Barreira absorve antes de chegar na vida
  *   6. Defesas        físico × 100 / (100 + defesa), mágico × 100 / (100 + resistência), no mob e no jogador; o
  *                     crítico ignora a defesa
+ *   7. Firme          o Brado tira uma parte do que sobrou ({@link com.oldstories.spell.Taunts}), físico ou mágico
  *
  * Depois do dano ({@link #onApplied}), com o valor final que saiu da vida:
  *   1. Jogador ferido marca o momento (regeneração, combate), interrompe conjuração e gasta a armadura
@@ -119,6 +120,8 @@ public final class DamagePipeline {
             CharacterStats stats = PlayerStatsManager.get(player).stats();
             event.setAmount(CharacterStats.reduce(event.getAmount(),
                     magic ? stats.get("resistance") : stats.get("defense")));
+            // 7. Firme
+            event.setAmount(event.getAmount() * com.oldstories.spell.Taunts.damageFactor(player));
         }
 
         // 6. Defesas do mob

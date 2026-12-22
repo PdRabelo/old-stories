@@ -6,14 +6,20 @@ import java.util.Locale;
 import com.google.gson.JsonObject;
 import com.oldstories.fx.FxRandom;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -38,6 +44,9 @@ import net.minecraft.world.phys.Vec3;
  *       false}).</li>
  *   <li>{@code "trigger": "steps"}: toca um som em cada passo de quem anda dentro do efeito
  *       ({@link FxInstance#steps()}; até 4 por tick), no pé, com tom sorteado por passo.</li>
+ *   <li>{@code "surface": "step"} (ou {@code "break"}): toca o som do bloco pisado (passo ou quebra: grama, pedra,
+ *       areia), com o tom do próprio bloco vezes o da camada. {@code sound} fica para a prévia da forja e para quando
+ *       não há chão até 2 blocos abaixo. Não vale em laço.</li>
  * </ul>
  */
 final class FxSoundLayer extends FxLayer {
@@ -54,6 +63,8 @@ final class FxSoundLayer extends FxLayer {
     final Vec3 offset;
     final boolean loop;
     final boolean onSteps;
+    /** "" = o {@code sound} da camada; "step" ou "break" = o som do bloco pisado. */
+    final String surface;
 
     FxSoundLayer(JsonObject json, int index) {
         super(json, index);
@@ -72,6 +83,13 @@ final class FxSoundLayer extends FxLayer {
         this.onSteps = trigger.equals("steps");
         if (loop && onSteps) {
             throw new IllegalArgumentException("som em laço não toca por passo");
+        }
+        this.surface = FxJson.string(json, "surface", "");
+        if (!List.of("", "step", "break").contains(surface)) {
+            throw new IllegalArgumentException("surface desconhecida: " + surface);
+        }
+        if (loop && !surface.isEmpty()) {
+            throw new IllegalArgumentException("som em laço não usa o som do bloco");
         }
     }
 
@@ -96,7 +114,7 @@ final class FxSoundLayer extends FxLayer {
 
     @Override
     void tick(FxInstance instance, int tick, int late) {
-        if (!active(tick)) {
+        if (instance.mute || !active(tick)) {
             return;
         }
         if (loop) {
@@ -124,8 +142,32 @@ final class FxSoundLayer extends FxLayer {
     }
 
     private void play(Vec3 pos, float p, long seed) {
-        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(sound, source, volume, p,
+        ResourceLocation id = sound;
+        SoundType ground = surface.isEmpty() ? null : ground(pos);
+        if (ground != null) {
+            id = (surface.equals("step") ? ground.getStepSound() : ground.getBreakSound()).getLocation();
+            p = Math.max(0.5F, Math.min(2F, p * ground.getPitch()));
+        }
+        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(id, source, volume, p,
                 RandomSource.create(seed), false, 0, SoundInstance.Attenuation.LINEAR, pos.x, pos.y, pos.z, false));
+    }
+
+    /** O som do bloco pisado: o primeiro não vazio, de um pouco acima do ponto até 2 blocos abaixo. */
+    @Nullable
+    private static SoundType ground(Vec3 pos) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return null;
+        }
+        BlockPos at = BlockPos.containing(pos.x, pos.y - 0.05, pos.z);
+        for (int i = 0; i < 3; i++) {
+            BlockPos below = at.below(i);
+            BlockState state = level.getBlockState(below);
+            if (!state.getCollisionShape(level, below).isEmpty()) {
+                return state.getSoundType(level, below, null);
+            }
+        }
+        return null;
     }
 
     // --------------------------------------------------------------------------------------------- laço

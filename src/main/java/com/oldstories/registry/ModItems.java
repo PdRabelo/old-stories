@@ -21,6 +21,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ShieldItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -40,13 +41,6 @@ public final class ModItems {
     /** Arquivo de definições, na raiz dos recursos do mod. */
     private static final String DEFINITIONS = "/oldstories_items.json";
 
-    /**
-     * As armas de treino do corpo a corpo (docs/COMBATE_CORPO_A_CORPO.md 5.3): uma por família que ainda não tem item
-     * da forja, com a textura do jogo e escala própria. Arquivo à parte porque a forja de pixel reescreve o
-     * {@link #DEFINITIONS} inteiro; cada uma sai daqui quando a {@code /forja-item} fizer a arma de verdade.
-     */
-    private static final String TRAINING = "/oldstories_items_training.json";
-
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(OldStories.MODID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, OldStories.MODID);
 
@@ -56,7 +50,6 @@ public final class ModItems {
 
     static {
         load();
-        loadTraining();
     }
 
     /** Itens lidos do arquivo, na ordem dele (sem os itens de bloco). */
@@ -94,20 +87,6 @@ public final class ModItems {
         }
     }
 
-    private static void loadTraining() {
-        try (InputStream in = ModItems.class.getResourceAsStream(TRAINING)) {
-            if (in == null) {
-                return;
-            }
-            JsonObject root = new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), JsonObject.class);
-            for (JsonElement element : root.getAsJsonArray("items")) {
-                register(element.getAsJsonObject());
-            }
-        } catch (Exception e) {
-            OldStories.LOGGER.error("Falha lendo {}: {}", TRAINING, e.toString());
-        }
-    }
-
     private static void register(JsonObject definition) {
         String id = definition.get("id").getAsString();
         int stack = definition.has("stack") ? definition.get("stack").getAsInt() : 64;
@@ -119,13 +98,16 @@ public final class ModItems {
     /**
      * Itens com comportamento próprio declaram {@code "class"} no arquivo:
      * {@code harvest_tool} = ferramenta de coleta ({@link HarvestToolItem});
-     * {@code smith_sketch} = esboço de ferreiro, lido com clique direito ({@link SmithSketchItem}).
+     * {@code smith_sketch} = esboço de ferreiro, lido com clique direito ({@link SmithSketchItem});
+     * {@code shield} = escudo: levanta com o botão direito, como o do jogo; a conta do bloqueio é a do
+     * {@code ShieldBlock}, com os números do JSON de equipamento. A pose erguida é a propriedade {@code blocking}.
      */
     private static Item create(String id, String itemClass, Item.Properties properties) {
         return switch (itemClass) {
             case "" -> new Item(properties);
             case "harvest_tool" -> new HarvestToolItem(properties);
             case "smith_sketch" -> new SmithSketchItem(properties);
+            case "shield" -> new ShieldItem(properties);
             default -> {
                 OldStories.LOGGER.warn("Item {}: classe '{}' desconhecida, registrado como item comum", id, itemClass);
                 yield new Item(properties);

@@ -31,6 +31,12 @@ public final class ClientBridge {
     public static volatile Consumer<SpellProjectile> projectileTick = projectile -> {};
     /** Corpo a corpo: o golpe ou a carga de outro jogador começou ou parou (o cliente anima). */
     public static volatile Consumer<MeleeAnimPayload> meleeAnim = payload -> {};
+    /** Skill corporal: a corrida do próprio jogador começa (o movimento é do cliente). */
+    public static volatile Consumer<DashPayload> dash = payload -> {};
+    /** Skill corporal: a animação de outro jogador começou ou parou. */
+    public static volatile Consumer<SkillAnimPayload> skillAnim = payload -> {};
+    /** Skill corporal: um golpe carregado começou, seu ou de outro jogador. */
+    public static volatile Consumer<WindupPayload> windup = payload -> {};
     /** Corpo a corpo: o seu golpe acertou (pausa no impacto). */
     public static volatile Consumer<MeleeHitPayload> meleeHit = payload -> {};
 }

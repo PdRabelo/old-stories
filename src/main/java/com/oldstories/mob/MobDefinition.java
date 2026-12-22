@@ -123,13 +123,18 @@ public record MobDefinition(
      * perseguição 1,15, volta para casa 1,2. No chão do vanilla a velocidade cresce com o QUADRADO de
      * atributo × modificador, então perseguir a 1,15 é ~2× passear a 0,8 (a forja usa isso para estimar a
      * taxa das marchas).
+     *
+     * <p>"chase_range": até quantos blocos o mob persegue um jogador <b>que o feriu</b> (padrão 32). Só aumenta: vale o
+     * maior entre isto e o múltiplo do "follow_range" de sempre. O "follow_range" continua sendo a distância em que ele
+     * repara em alguém, e a coleira (zona ou poleiro) continua sendo até onde ele se afasta de casa.
      */
-    public record Movement(float stroll, float chase, float returnHome) {
-        public static final Movement DEFAULT = new Movement(0.8F, 1.15F, 1.2F);
+    public record Movement(float stroll, float chase, float returnHome, float chaseRange) {
+        public static final Movement DEFAULT = new Movement(0.8F, 1.15F, 1.2F, 32F);
         public static final Codec<Movement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.floatRange(0.05F, 5F).optionalFieldOf("stroll", DEFAULT.stroll()).forGetter(Movement::stroll),
                 Codec.floatRange(0.05F, 5F).optionalFieldOf("chase", DEFAULT.chase()).forGetter(Movement::chase),
-                Codec.floatRange(0.05F, 5F).optionalFieldOf("return_home", DEFAULT.returnHome()).forGetter(Movement::returnHome)
+                Codec.floatRange(0.05F, 5F).optionalFieldOf("return_home", DEFAULT.returnHome()).forGetter(Movement::returnHome),
+                Codec.floatRange(0F, 128F).optionalFieldOf("chase_range", DEFAULT.chaseRange()).forGetter(Movement::chaseRange)
         ).apply(instance, Movement::new));
     }
 

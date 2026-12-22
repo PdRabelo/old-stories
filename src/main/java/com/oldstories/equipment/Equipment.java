@@ -67,7 +67,11 @@ public final class Equipment {
     /** O que todo equipamento ativo soma (no lugar certo, com requisito e não danificado). */
     public static Map<String, Float> collect(ServerPlayer player) {
         Map<String, Float> out = new HashMap<>();
+        boolean pair = com.oldstories.combat.melee.WeaponFamilies.holdsPair(player);
         for (EquipmentSlot slot : SLOTS) {
+            if (pair && slot == EquipmentSlot.OFFHAND) {
+                continue;                             // a katar ocupa as duas mãos: o escudo de baixo dela não conta
+            }
             ItemStack stack = player.getItemBySlot(slot);
             EquipmentDefinition def = EquipmentDefinition.of(stack);
             if (def == null || def.equipmentSlot() != slot || isDamaged(stack, def) || !missing(player, def).isEmpty()) {

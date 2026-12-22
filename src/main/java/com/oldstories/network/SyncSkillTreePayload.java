@@ -29,7 +29,7 @@ public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, L
 
     public static final SyncSkillTreePayload EMPTY = new SyncSkillTreePayload(Optional.empty(), 0, List.of(), List.of());
 
-    /** Uma árvore da classe (o Mago tem uma; a 2ª classe terá a sua aba). */
+    /** Uma árvore da classe (o Mago tem uma; a 2ª classe junta a dela, na mesma tela). */
     public record Tab(ResourceLocation id, String name, List<NodeView> nodes) {}
 
     /**
@@ -49,12 +49,29 @@ public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, L
                            List<String> combos, float[] mana, int[] cooldown, List<ValueRow> values,
                            List<Milestone> notes) {
 
+        /** O mesmo nó noutra linha (a tela empilha as árvores da classe numa só). */
+        public NodeView atRow(int newRow) {
+            return new NodeView(skill, column, newRow, name, description, icon, exists, passive, rank, maxRank,
+                    flagLocked, blocker, requires, combos, mana, cooldown, values, notes);
+        }
+
         public boolean learned() {
             return rank > 0;
         }
 
         public boolean maxed() {
             return exists && rank >= maxRank;
+        }
+
+        /** O "um destes" está cumprido (ou o nó não tem um). */
+        public boolean anyMet() {
+            return requires.stream().noneMatch(Requirement::any)
+                    || requires.stream().anyMatch(r -> r.any() && r.met());
+        }
+
+        /** Todos os pré-requisitos cumpridos. */
+        public boolean open() {
+            return anyMet() && requires.stream().allMatch(r -> r.any() || r.met());
         }
 
         /** Pode gastar um ponto agora. */
@@ -78,7 +95,8 @@ public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, L
         }
     }
 
-    public record Requirement(ResourceLocation skill, String name, int rank, boolean met) {}
+    /** @param any faz parte do "um destes" do nó: basta um dos marcados assim */
+    public record Requirement(ResourceLocation skill, String name, int rank, boolean met, boolean any) {}
 
     /** Um número que muda por rank. {@code path} é o caminho no JSON ({@code events.bolt.range}). */
     public record ValueRow(String path, float[] perRank) {}
@@ -127,6 +145,7 @@ public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, L
             buf.writeUtf(requirement.name());
             buf.writeVarInt(requirement.rank());
             buf.writeBoolean(requirement.met());
+            buf.writeBoolean(requirement.any());
         }
         buf.writeVarInt(node.combos().size());
         node.combos().forEach(buf::writeUtf);
@@ -184,7 +203,8 @@ public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, L
         int reqCount = buf.readVarInt();
         List<Requirement> requires = new ArrayList<>(reqCount);
         for (int i = 0; i < reqCount; i++) {
-            requires.add(new Requirement(buf.readResourceLocation(), buf.readUtf(), buf.readVarInt(), buf.readBoolean()));
+            requires.add(new Requirement(buf.readResourceLocation(), buf.readUtf(), buf.readVarInt(), buf.readBoolean(),
+                    buf.readBoolean()));
         }
         int comboCount = buf.readVarInt();
         List<String> combos = new ArrayList<>(comboCount);

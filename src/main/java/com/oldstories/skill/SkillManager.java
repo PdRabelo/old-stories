@@ -4,6 +4,11 @@ import javax.annotation.Nullable;
 
 import com.oldstories.OldStories;
 import com.oldstories.combat.DamageNumbers;
+import com.oldstories.combat.melee.DashServer;
+import com.oldstories.combat.melee.GestureServer;
+import com.oldstories.combat.melee.MeleeServer;
+import com.oldstories.combat.melee.WeaponEffects;
+import com.oldstories.combat.melee.WindupServer;
 import com.oldstories.network.SyncSkillStatePayload;
 import com.oldstories.player.CombatRules;
 import com.oldstories.player.PlayerStats;
@@ -55,10 +60,12 @@ public final class SkillManager {
         if (skill == null) {
             return;
         }
+        skill = skill.forWeapon(player);
         SkillState state = state(player);
         long now = player.serverLevel().getGameTime();
 
-        if (state.isCasting() || now < state.globalCooldownUntil) {
+        if (state.isCasting() || now < state.globalCooldownUntil || DashServer.locked(player)
+                || WindupServer.locked(player) || GestureServer.locked(player)) {
             return;
         }
         long cooldownUntil = state.cooldownUntil(skill);
@@ -69,7 +76,11 @@ public final class SkillManager {
         }
         PlayerCaster caster = new PlayerCaster(player);
         if (!caster.canPay(skill.definition().cost())) {
-            feedback(player, Component.translatable("message.oldstories.skill.no_mana"));
+            feedback(player, cannotPay(stats, skill));
+            return;
+        }
+        if (skill.definition().needsWeapon() && (player.isPassenger() || WeaponEffects.isStunned(player)
+                || !MeleeServer.weaponReady(player))) {
             return;
         }
 
@@ -86,11 +97,17 @@ public final class SkillManager {
         sync(player);
     }
 
+    /** O que falta para pagar a skill: stamina ou mana. */
+    private static Component cannotPay(PlayerStats stats, Skill skill) {
+        return Component.translatable(stats.getStamina() < skill.definition().cost().stamina()
+                ? "message.oldstories.skill.no_stamina" : "message.oldstories.skill.no_mana");
+    }
+
     /** A skill sai: paga o custo, inicia recargas e aplica o efeito (ou solta a linha do tempo V2). */
     private static void release(ServerPlayer player, PlayerStats stats, SkillState state, Skill skill, long now) {
         if (!new PlayerCaster(player).spend(skill.definition().cost())) {
             state.cancelRun();
-            feedback(player, Component.translatable("message.oldstories.skill.no_mana"));
+            feedback(player, cannotPay(stats, skill));
             return;
         }
         state.globalCooldownUntil = now + StatFormulas.GLOBAL_COOLDOWN_TICKS;
@@ -214,6 +231,16 @@ public final class SkillManager {
         }
     }
 
+    /** Corta a conjuração {@code run} qualquer que seja o dano (o golpe carregado de quem foi atordoado ou empurrado). */
+    public static void breakCast(ServerPlayer player, SkillRun run) {
+        SkillState state = state(player);
+        if (state.isCasting() && state.run == run) {
+            interrupt(player, state);
+        } else {
+            run.cancel();                               // solta sem controlador (/oldstories skill test)
+        }
+    }
+
     private static void interrupt(ServerPlayer player, SkillState state) {
         state.clearCast();
         state.cancelRun();
@@ -281,7 +308,7 @@ public final class SkillManager {
         CombatRules.Dodge dodge = CombatRules.rules().dodge();
         int chain = now - state.lastDodge <= dodge.fatigueWindowTicks() ? state.dodgeChain + 1 : 0;
         float extra = chain * dodge.fatigueStep() / 100F * (1F - stats.stats().get("dodge_fatigue_reduction") / 100F);
-        return dodge.cost() * (1F + Math.max(0F, extra));
+        return dodge.costFor(stats.stats().get("dodge_cost_reduction")) * (1F + Math.max(0F, extra));
     }
 
     /**

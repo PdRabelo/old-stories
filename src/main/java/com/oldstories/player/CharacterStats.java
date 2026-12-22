@@ -10,12 +10,17 @@ import java.util.Map;
  * <p>As chaves e as unidades (quem lê cada uma):
  * <ul>
  * <li>{@code max_health}, {@code max_mana}, {@code max_stamina}: pontos. {@code stamina_regen}: por segundo.
+ * {@code stamina_regen_percent}: % a mais na regeneração (Fôlego). {@code stamina_on_kill}: stamina ao matar um mob, e
+ * {@code stamina_on_skill_kill}: a mais quando a morte foi com uma skill (Segundo Fôlego).
  * <li>{@code physical_max}: teto do dano físico sem arma (a arma soma {@code physical_attack}). {@code physical_floor}:
  * o piso do golpe, em % do teto. {@code accuracy}: precisão contra a {@code evasion} do mob.
  * <li>{@code crit_chance} (%), {@code crit_bonus} (% a mais sobre o dano máximo).
  * <li>{@code attack_speed} (% sobre a velocidade de ataque), {@code reach} (blocos a mais de alcance).
  * <li>{@code cast_speed}: conjuração = tempo × 100 / (100 + cast_speed).
- * <li>{@code dodge_fatigue_reduction} (% do acréscimo das esquivas seguidas que some), {@code dodge_distance} (%).
+ * <li>{@code dodge_fatigue_reduction} (% do acréscimo das esquivas seguidas que some), {@code dodge_distance} (%),
+ * {@code dodge_cost_reduction} (stamina a menos no custo base da esquiva).
+ * <li>{@code damage_<família>} e {@code attack_speed_<família>} (%) e {@code effect_*_<família>}
+ * ({@code WeaponEffect.boosted}): só com aquela família de arma (maestrias).
  * <li>{@code defense} e {@code resistance}: dano físico e mágico × 100 / (100 + valor).
  * <li>{@code cc_reduction} e {@code magic_effect_resistance} (% a menos de duração dos status de controle e dos
  * efeitos mágicos), {@code knockback_resistance} (% do empurrão que some).

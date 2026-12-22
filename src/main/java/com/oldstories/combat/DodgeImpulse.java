@@ -19,21 +19,22 @@ public final class DodgeImpulse {
     }
 
     /**
-     * Tenta esquivar com a visão que o cliente tem (stamina e {@code dodge_distance} da última sincronia).
+     * Tenta esquivar com a visão que o cliente tem (stamina, {@code dodge_distance} e {@code dodge_cost_reduction} da
+     * última sincronia).
      *
      * @param forward impulso para a frente do tick anterior ({@code input.forwardImpulse})
      * @param strafe  impulso para a esquerda do tick anterior ({@code input.leftImpulse})
      * @return verdadeiro se o impulso saiu (aí o cliente manda o pedido ao servidor)
      */
     public static boolean tryApply(Player player, Gate gate, float forward, float strafe, float stamina,
-                                   float dodgeDistance) {
+                                   float dodgeDistance, float costReduction) {
         if (player.isSpectator() || player.getAbilities().flying
                 || com.oldstories.combat.melee.WeaponEffects.isStunned(player)) {
             return false;                     // atordoado (guarda quebrada) não esquiva
         }
         long now = player.level().getGameTime();
         CombatRules.Dodge dodge = CombatRules.rules().dodge();      // no cliente dedicado, os valores padrão
-        if (now - gate.lastDodgeGameTime < dodge.cooldownTicks() || stamina < dodge.cost()) {
+        if (now - gate.lastDodgeGameTime < dodge.cooldownTicks() || stamina < dodge.costFor(costReduction)) {
             return false;
         }
         gate.lastDodgeGameTime = now;

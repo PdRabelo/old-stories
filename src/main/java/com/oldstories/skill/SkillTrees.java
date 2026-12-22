@@ -90,6 +90,11 @@ public final class SkillTrees {
         return requires.stream().filter(r -> progress.rank(r.skill()) < r.rank()).findFirst();
     }
 
+    /** O "um destes" do nó ({@code requires_any}) está cumprido: lista vazia, ou pelo menos um. */
+    public static boolean anyMet(SkillProgress progress, List<SkillRequirement> requiresAny) {
+        return requiresAny.isEmpty() || requiresAny.stream().anyMatch(r -> progress.rank(r.skill()) >= r.rank());
+    }
+
     /** Por que não dá para subir essa skill agora, ou vazio se dá. */
     public static Optional<Component> learnBlocker(ServerPlayer player, ResourceLocation skillId) {
         PlayerStats stats = PlayerStatsManager.get(player);
@@ -117,7 +122,13 @@ public final class SkillTrees {
         Optional<SkillRequirement> lacking = missing(stats.skills(), found.get().node().requires());
         if (lacking.isPresent()) {
             return Optional.of(Component.translatable("message.oldstories.skill_tree.requires",
-                    skillName(lacking.get().skill()), lacking.get().rank()));
+                    displayName(definition, lacking.get().skill()), lacking.get().rank()));
+        }
+        List<SkillRequirement> anyOf = found.get().node().requiresAny();
+        if (!anyMet(stats.skills(), anyOf)) {
+            return Optional.of(Component.translatable("message.oldstories.skill_tree.requires_any",
+                    String.join(" / ", anyOf.stream()
+                            .map(r -> displayName(definition, r.skill()) + " " + r.rank()).toList())));
         }
         if (freePoints(stats) <= 0) {
             return Optional.of(Component.translatable("message.oldstories.skill_tree.no_points"));
@@ -236,7 +247,7 @@ public final class SkillTrees {
             }
             List<SyncSkillTreePayload.NodeView> nodes = new ArrayList<>(tree.nodes().size());
             for (SkillTree.Node node : tree.nodes()) {
-                nodes.add(nodeView(player, stats, tree, node));
+                nodes.add(nodeView(player, stats, definition, node));
             }
             tabs.add(new SyncSkillTreePayload.Tab(treeId, tree.name(), nodes));
         }
@@ -252,8 +263,8 @@ public final class SkillTrees {
         return Component.translatable("message.oldstories.skill_tree.no_tree");
     }
 
-    private static SyncSkillTreePayload.NodeView nodeView(ServerPlayer player, PlayerStats stats, SkillTree tree,
-                                                          SkillTree.Node node) {
+    private static SyncSkillTreePayload.NodeView nodeView(ServerPlayer player, PlayerStats stats,
+                                                          ClassDefinition definition, SkillTree.Node node) {
         ResourceLocation id = node.skill();
         SkillDefinition skill = Skills.SKILLS.get(id);
         boolean exists = skill != null;
@@ -264,8 +275,10 @@ public final class SkillTrees {
 
         List<SyncSkillTreePayload.Requirement> requires = new ArrayList<>();
         for (SkillRequirement requirement : node.requires()) {
-            requires.add(new SyncSkillTreePayload.Requirement(requirement.skill(), displayName(tree, requirement.skill()),
-                    requirement.rank(), stats.skills().rank(requirement.skill()) >= requirement.rank()));
+            requires.add(requirementView(stats, definition, requirement, false));
+        }
+        for (SkillRequirement requirement : node.requiresAny()) {
+            requires.add(requirementView(stats, definition, requirement, true));
         }
 
         float[] mana = new float[max];
@@ -299,20 +312,29 @@ public final class SkillTrees {
             });
         }
 
-        return new SyncSkillTreePayload.NodeView(id, node.column(), node.row(), displayName(tree, id),
+        return new SyncSkillTreePayload.NodeView(id, node.column(), node.row(), displayName(definition, id),
                 exists ? skill.description() : "",
                 exists ? BuiltInRegistries.ITEM.getKey(skill.icon()) : BuiltInRegistries.ITEM.getDefaultKey(),
                 exists, exists && skill.isPassive(), rank, max, flagLocked, learnBlocker(player, id), requires,
                 node.combos(), mana, cooldown, values, notes);
     }
 
-    /** O nome da skill; se ela ainda não existe, o {@code name} do nó na árvore; senão, o id. */
-    private static String displayName(SkillTree tree, ResourceLocation id) {
+    private static SyncSkillTreePayload.Requirement requirementView(PlayerStats stats, ClassDefinition definition,
+                                                                    SkillRequirement requirement, boolean any) {
+        return new SyncSkillTreePayload.Requirement(requirement.skill(), displayName(definition, requirement.skill()),
+                requirement.rank(), stats.skills().rank(requirement.skill()) >= requirement.rank(), any);
+    }
+
+    /**
+     * O nome da skill; se ela ainda não existe, o {@code name} do nó em qualquer árvore da classe (o pré-requisito pode
+     * estar em outra árvore); senão, o id.
+     */
+    private static String displayName(ClassDefinition definition, ResourceLocation id) {
         SkillDefinition skill = Skills.SKILLS.get(id);
         if (skill != null) {
             return skill.name();
         }
-        return tree.node(id).flatMap(SkillTree.Node::name).orElse(id.getPath());
+        return find(definition, id).flatMap(found -> found.node().name()).orElse(id.getPath());
     }
 
     // --- Passivas ---
@@ -382,7 +404,8 @@ public final class SkillTrees {
             if (missing(stats.skills(), group).isEmpty()) {
                 return Optional.empty();
             }
-            options.add(String.join(" + ", group.stream().map(r -> skillName(r.skill()) + " " + r.rank()).toList()));
+            options.add(String.join(" + ", group.stream()
+                    .map(r -> displayName(current, r.skill()) + " " + r.rank()).toList()));
         }
         return Optional.of(Component.translatable("message.oldstories.evolve.requires", String.join(" ou ", options)));
     }

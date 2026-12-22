@@ -5,6 +5,14 @@ import java.util.Optional;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.oldstories.combat.melee.DashServer;
+import com.oldstories.combat.melee.DashSpec;
+import com.oldstories.combat.melee.MeleeStrike;
+import com.oldstories.combat.melee.GestureServer;
+import com.oldstories.combat.melee.GestureSpec;
+import com.oldstories.combat.melee.WindupServer;
+import com.oldstories.combat.melee.WindupSpec;
+import com.oldstories.combat.melee.SkillStrike;
 import com.oldstories.data.TypedRegistry;
 import com.oldstories.entity.SpellProjectile;
 import com.oldstories.magic.Elements;
@@ -52,10 +60,21 @@ import net.minecraft.world.phys.Vec3;
  *               número que a árvore de skills vai subir por nível.
  *               "pierce": quantos alvos a mais atravessa (0 = para no primeiro); nunca acerta o mesmo duas vezes.
  *               "fx_pierce": efeito V2 no acerto que atravessa (sem ele, o "fx_impact").
+ *               "pierce_falloff": fração do dano perdida a cada alvo atravessado (0 a 1; padrão 0).
+ *               "knockback": empurrão a mais no alvo, no sentido do voo (padrão 0; 0,4 é um soco do vanilla).
  * shield      { "type": "shield", "amount": { "base": 20, "per": { "int": 4 } }, "duration_ticks": 160,
  *               "fx": "oldstories:x_shell", "fx_hit": "oldstories:x_hit", "fx_break": "oldstories:x_break",
  *               "break_push": { "radius": 3, "strength": [[0, 0.5], [1, 0.15]], "lift": 0.1, "max_speed": 0.5 } }
  *               escudo no conjurador (só jogador); o visual e o empurrão ao quebrar são do {@link ShieldFx}.
+ * weapon_strike { "type": "weapon_strike", "strike": {...} }   golpe com a arma na mão ({@link SkillStrike})
+ * dash        { "type": "dash", "speed": 0.9, "distance": 5, "strike": {...}, ... }   corrida com golpe no fim
+ *               ({@link DashSpec}); os três golpes só com o jogador e com arma de corpo a corpo.
+ * windup_strike { "type": "windup_strike", "heavy": 1.3, "body": {...}, ... }   ergue a arma na conjuração e descarrega
+ *               no impacto ({@link WindupSpec}); fica no tick 0 da fase "active".
+ * gesture     { "type": "gesture", "anim": "oldstories:x", "windup": 20, "beats": [4, 12], ... }   o corpo de uma skill sem
+ *               golpe ({@link GestureSpec}); mesmo lugar e mesmas regras do "windup_strike".
+ * taunt       { "type": "taunt", "radius": 10, "ticks": 60, "travel": 7, "guard": {...}, ... }   prende o alvo dos mobs em
+ *               quem conjurou, conforme a onda chega, e o deixa firme ({@link Taunts}). Só com jogador.
  * </pre>
  *
  * <p>Raio -1 (padrão) = o raio da skill ("target.radius") ou o da zona. Puxão: as curvas são pela distância ao
@@ -379,7 +398,7 @@ public final class SpellActions {
     /** O projétil de hoje (só partículas; o rastro V2 vem com a migração das skills). Sai na direção da mira. */
     public record Projectile(Element element, Amount damage, float speed, float radius, int wetTicks,
                              Optional<ResourceLocation> fxImpact, Optional<ResourceLocation> fx, Vec3 muzzle, float range,
-                             int pierce, Optional<ResourceLocation> fxPierce)
+                             int pierce, Optional<ResourceLocation> fxPierce, float pierceFalloff, float knockback)
             implements SpellAction {
         static final MapCodec<Projectile> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Element.CODEC.optionalFieldOf("element", Element.ARCANE).forGetter(Projectile::element),
@@ -392,7 +411,9 @@ public final class SpellActions {
                 Vec3.CODEC.optionalFieldOf("muzzle", Vec3.ZERO).forGetter(Projectile::muzzle),
                 Codec.floatRange(0F, 256F).optionalFieldOf("range", 0F).forGetter(Projectile::range),
                 Codec.intRange(0, 16).optionalFieldOf("pierce", 0).forGetter(Projectile::pierce),
-                ResourceLocation.CODEC.optionalFieldOf("fx_pierce").forGetter(Projectile::fxPierce)
+                ResourceLocation.CODEC.optionalFieldOf("fx_pierce").forGetter(Projectile::fxPierce),
+                Codec.floatRange(0F, 1F).optionalFieldOf("pierce_falloff", 0F).forGetter(Projectile::pierceFalloff),
+                Codec.floatRange(0F, 4F).optionalFieldOf("knockback", 0F).forGetter(Projectile::knockback)
         ).apply(instance, Projectile::new));
 
         @Override
@@ -404,7 +425,7 @@ public final class SpellActions {
         public void run(SkillRun run, int index) {
             SpellProjectile.shoot(run.caster().entity(), damage.value(run.caster()), radius, speed, element, wetTicks,
                     fxImpact.orElse(null), fx.orElse(null), run.projectileSeed(), muzzle, range, pierce,
-                    fxPierce.orElse(null));
+                    fxPierce.orElse(null), pierceFalloff, knockback);
         }
     }
 
@@ -429,6 +450,140 @@ public final class SpellActions {
         }
     }
 
+    /** O golpe da arma na mão, virado para a mira de agora ({@link SkillStrike}). */
+    public record WeaponStrike(SkillStrike strike) implements SpellAction {
+        static final MapCodec<WeaponStrike> CODEC = SkillStrike.CODEC.fieldOf("strike")
+                .xmap(WeaponStrike::new, WeaponStrike::strike);
+
+        @Override
+        public String type() {
+            return "weapon_strike";
+        }
+
+        @Override
+        public boolean needsWeapon() {
+            return true;
+        }
+
+        @Override
+        public void run(SkillRun run, int index) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                MeleeStrike.skillStrike(player, strike, player.getYRot(), player.getXRot());
+            }
+        }
+    }
+
+    /** Corre em linha reta e golpeia no fim ({@link DashSpec}). */
+    public record Dash(DashSpec spec) implements SpellAction {
+        static final MapCodec<Dash> CODEC = DashSpec.MAP_CODEC.xmap(Dash::new, Dash::spec);
+
+        @Override
+        public String type() {
+            return "dash";
+        }
+
+        @Override
+        public boolean needsWeapon() {
+            return true;
+        }
+
+        @Override
+        public void run(SkillRun run, int index) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                DashServer.start(player, spec, run.forward());
+            }
+        }
+    }
+
+    /** Ergue a arma na conjuração e descarrega no impacto ({@link WindupSpec}); fica no tick 0 da fase ativa. */
+    public record WindupStrike(WindupSpec spec) implements SpellAction {
+        static final MapCodec<WindupStrike> CODEC = WindupSpec.MAP_CODEC.xmap(WindupStrike::new, WindupStrike::spec);
+
+        @Override
+        public String type() {
+            return "windup_strike";
+        }
+
+        @Override
+        public boolean needsWeapon() {
+            return true;
+        }
+
+        @Override
+        public void prepare(SkillRun run, int castTicks) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                WindupServer.prepare(player, spec, run, castTicks);
+            }
+        }
+
+        @Override
+        public void canceled(SkillRun run) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                WindupServer.canceled(player, run);
+            }
+        }
+
+        @Override
+        public void run(SkillRun run, int index) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                WindupServer.release(player, run);
+            }
+        }
+    }
+
+    /** O corpo de uma skill sem golpe ({@link GestureSpec}); fica no tick 0 da fase ativa. */
+    public record Gesture(GestureSpec spec) implements SpellAction {
+        static final MapCodec<Gesture> CODEC = GestureSpec.MAP_CODEC.xmap(Gesture::new, Gesture::spec);
+
+        @Override
+        public String type() {
+            return "gesture";
+        }
+
+        @Override
+        public boolean needsWeapon() {
+            return true;
+        }
+
+        @Override
+        public void prepare(SkillRun run, int castTicks) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                GestureServer.prepare(player, spec, run, castTicks);
+            }
+        }
+
+        @Override
+        public void canceled(SkillRun run) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                GestureServer.canceled(player, run);
+            }
+        }
+
+        @Override
+        public void run(SkillRun run, int index) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                GestureServer.release(player, run);
+            }
+        }
+    }
+
+    /** Provoca os mobs em volta, conforme a onda chega ({@link Taunts}). */
+    public record Taunt(Taunts.Spec spec) implements SpellAction {
+        static final MapCodec<Taunt> CODEC = Taunts.Spec.MAP_CODEC.xmap(Taunt::new, Taunt::spec);
+
+        @Override
+        public String type() {
+            return "taunt";
+        }
+
+        @Override
+        public void run(SkillRun run, int index) {
+            if (run.caster().entity() instanceof ServerPlayer player) {
+                Taunts.start(player, spec, run);
+            }
+        }
+    }
+
     static {
         REGISTRY.register("fx", Fx.CODEC);
         REGISTRY.register("damage", Damage.CODEC);
@@ -439,6 +594,11 @@ public final class SpellActions {
         REGISTRY.register("move_zone", MoveZone.CODEC);
         REGISTRY.register("projectile", Projectile.CODEC);
         REGISTRY.register("shield", Shield.CODEC);
+        REGISTRY.register("weapon_strike", WeaponStrike.CODEC);
+        REGISTRY.register("dash", Dash.CODEC);
+        REGISTRY.register("windup_strike", WindupStrike.CODEC);
+        REGISTRY.register("gesture", Gesture.CODEC);
+        REGISTRY.register("taunt", Taunt.CODEC);
     }
 
     public static final Codec<SpellAction> CODEC = REGISTRY.codec();

@@ -36,6 +36,7 @@ public class GeoRpgMobRenderer extends GeoEntityRenderer<GeoRpgMob> {
         super(context, new GeoRpgMobModel());
         this.shadowRadius = 0.5F;
         addRenderLayer(new StoneSkinLayer(this));
+        addRenderLayer(new com.oldstories.fx.client.GeoStatusTintLayer(this));   // antes do brilho: o olho segue aceso
         addRenderLayer(new OptionalGlowLayer(this));
         addRenderLayer(new HaloLayer(this));
     }
@@ -48,9 +49,29 @@ public class GeoRpgMobRenderer extends GeoEntityRenderer<GeoRpgMob> {
         float renderScale = entity.getRenderScale();
         this.scaleWidth = renderScale;
         this.scaleHeight = renderScale;
-        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        feetPose.set(poseStack.last().pose());
+        skin = BodySkin.begin(entity.getId(), feetPose);
+        try {
+            super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        } finally {
+            if (skin != null) {
+                skin.end();
+                skin = null;
+            }
+        }
         MobBeamRenderer.render(entity, partialTick, poseStack, bufferSource);
     }
+
+    /** A pose no começo do desenho deste mob: origem nos pés, em blocos. */
+    private final Matrix4f feetPose = new Matrix4f();
+
+    public Matrix4f feetPose() {
+        return feetPose;
+    }
+
+    /** Coleta de pontos da pele neste quadro (forma `body` dos efeitos), ou null; só na passada base. */
+    private BodySkin.Pool skin;
+    private boolean skinPass;
 
     /** Dentro da subárvore translúcida (kit de chefe): os filhos herdam o tipo e a cor. */
     private boolean inTranslucent = false;
@@ -68,6 +89,7 @@ public class GeoRpgMobRenderer extends GeoEntityRenderer<GeoRpgMob> {
         if (anchor && !bone.isTrackingMatrices()) {
             bone.setTrackingMatrices(true);
         }
+        skinPass = !isReRender;
         try {
             renderBone(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
                     packedLight, packedOverlay, colour);
@@ -141,6 +163,9 @@ public class GeoRpgMobRenderer extends GeoEntityRenderer<GeoRpgMob> {
 
             Vector3f normal = normalisedPoseState.transform(new Vector3f(quad.normal()));
 
+            if (skin != null && skinPass) {
+                skin.quad(quad, poseState);
+            }
             RenderUtil.fixInvertedFlatCube(cube, normal);
             createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, colour);
         }

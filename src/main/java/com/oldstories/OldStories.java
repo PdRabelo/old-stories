@@ -72,6 +72,10 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(DamagePipeline.class);
         NeoForge.EVENT_BUS.register(com.oldstories.combat.PhysicalAttack.class);          // golpe físico do jogador
         NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.MeleeServer.class);     // corpo a corpo (COMBATE_CORPO_A_CORPO)
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.DashServer.class);      // corrida das skills (Investida)
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.WindupServer.class);      // golpe carregado (Golpe Esmagador)
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.GestureServer.class);     // gesto sem golpe (Brado)
+        NeoForge.EVENT_BUS.register(com.oldstories.spell.Taunts.class);                   // provocação (Brado)
         NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.WeaponEffects.class);   // sangramento
         NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.ShieldBlock.class);     // escudo: o bloqueio do jogo desligado
         NeoForge.EVENT_BUS.register(com.oldstories.equipment.EquipmentEvents.class);      // equipamento e status

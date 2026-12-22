@@ -46,7 +46,7 @@ record FxShape(String kind, float radius, float inner, float height, float arc, 
                 FxJson.number(obj, "yaw", 0));
         switch (shape.kind) {
             case "point", "ring", "disc", "column", "sphere", "cone", "line", "spiral", "sources", "steps",
-                 "strikes" -> { }
+                 "strikes", "body" -> { }
             default -> throw new IllegalArgumentException("forma desconhecida: " + shape.kind);
         }
         if (shape.inner > shape.radius) {

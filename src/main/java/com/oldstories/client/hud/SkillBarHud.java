@@ -70,7 +70,7 @@ public final class SkillBarHud {
             graphics.pose().pushPose();
             graphics.pose().translate(0, 0, 200);
 
-            if (ClientStatsCache.mana() < skill.manaCost()) {
+            if (ClientStatsCache.mana() < skill.manaCost() || ClientStatsCache.stamina() < skill.staminaCost()) {
                 graphics.fill(x + 1, y + 1, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, COLOR_NO_MANA);
             }
             float cooldown = ClientSkillState.cooldownFraction(slot);

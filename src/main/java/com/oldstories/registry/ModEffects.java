@@ -20,6 +20,10 @@ public final class ModEffects {
     /** Molhado: aplicado por skills de água; terra num alvo molhado vira lamaçal. */
     public static final DeferredHolder<MobEffect, MobEffect> WET = EFFECTS.register("wet", WetEffect::new);
 
+    /** Queimando: dano por segundo do Poder Mágico de quem pôs; ar num alvo queimando faz o Incêndio. */
+    public static final DeferredHolder<MobEffect, MobEffect> BURNING = EFFECTS.register("burning",
+            com.oldstories.effect.BurningEffect::new);
+
     /** Enlameado: pula menos; aplicado pelo Lamaçal (skill mud_pool). */
     public static final DeferredHolder<MobEffect, MobEffect> MUDDY = EFFECTS.register("muddy", MuddyEffect::new);
 
@@ -42,4 +46,12 @@ public final class ModEffects {
     /** Armadura rachada (katar): cada acúmulo tira defesa física. */
     public static final DeferredHolder<MobEffect, MobEffect> ARMOR_CRACK = EFFECTS.register("armor_crack",
             com.oldstories.effect.ArmorCrackEffect::new);
+
+    /** Provocado: o alvo do mob preso em quem bradou ({@code RpgMob.taunt}). */
+    public static final DeferredHolder<MobEffect, MobEffect> TAUNTED = EFFECTS.register("taunted",
+            com.oldstories.effect.TauntedEffect::new);
+
+    /** Firme: toma menos dano depois do Brado ({@code spell.Taunts}). */
+    public static final DeferredHolder<MobEffect, MobEffect> BRACED = EFFECTS.register("braced",
+            com.oldstories.effect.BracedEffect::new);
 }

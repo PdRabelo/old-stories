@@ -3,11 +3,14 @@ package com.oldstories.mixin.client;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.oldstories.client.melee.MeleeHandFrames;
+import com.oldstories.combat.melee.WeaponFamilies;
 
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,7 +19,9 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Guarda onde a arma foi desenhada na mão (terceira pessoa), para o rastro do golpe de corpo a corpo
- * ({@link MeleeHandFrames}). Só lê a matriz; não muda o desenho.
+ * ({@link MeleeHandFrames}): aí só lê a matriz.
+ *
+ * <p>Primeira pessoa: com um par num item só (katar), a mão secundária mostra a mesma arma.
  */
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
@@ -26,5 +31,11 @@ public abstract class ItemInHandRendererMixin {
     private void oldstories$captureHand(LivingEntity entity, ItemStack stack, ItemDisplayContext ctx, boolean leftHand,
                                         PoseStack pose, MultiBufferSource buffer, int light, CallbackInfo ci) {
         MeleeHandFrames.capture(entity, stack, ctx, leftHand, pose);
+    }
+
+    @Redirect(method = "tick()V", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/player/LocalPlayer;getOffhandItem()Lnet/minecraft/world/item/ItemStack;"))
+    private ItemStack oldstories$pairInOffhand(LocalPlayer player) {
+        return WeaponFamilies.holdsPair(player) ? player.getMainHandItem() : player.getOffhandItem();
     }
 }

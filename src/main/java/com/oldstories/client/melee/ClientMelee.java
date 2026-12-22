@@ -88,6 +88,8 @@ public final class ClientMelee {
             wasDown = false;
             return;
         }
+        ClientDash.tick(player);
+        ClientWindup.tick(player);
         boolean holds = WeaponFamilies.holdsMelee(player);
         if (mc.screen == null && holds) {
             int clicks = 0;
@@ -123,7 +125,7 @@ public final class ClientMelee {
 
             @Override
             public boolean canAct() {
-                return MeleeServer.canAct(player);
+                return MeleeServer.canAct(player) && !ClientDash.locked() && !ClientWindup.locked();
             }
         }, LISTENER);
         if (hitstopLeft > 0) {
@@ -163,6 +165,8 @@ public final class ClientMelee {
         if (player != Minecraft.getInstance().player) {
             return;
         }
+        ClientDash.onInput(event.getInput());
+        ClientWindup.onInput(event.getInput());
         float factor = MACHINE.moveFactor();
         if (player.isUsingItem() && !player.isPassenger() && ShieldBlock.isBlocking(player)) {
             factor *= MeleeRules.get().blockMove() / 0.2F;
@@ -177,12 +181,17 @@ public final class ClientMelee {
 
     /** A esquiva pode sair (no preparo e na recuperação, como dizem as regras {@code cancel}; parado ou carregando). */
     public static boolean canDodge() {
-        return MACHINE.canDodge(0);
+        return MACHINE.canDodge(0) && ClientDash.canDodge() && ClientWindup.canDodge();
     }
 
     /** A esquiva saiu: cancela a recuperação, ou perde a carga. */
     public static void dodged() {
         MACHINE.dodged(LISTENER);
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) {
+            ClientDash.dodged(player);
+            ClientWindup.dodged(player);
+        }
     }
 
     // --- Do servidor ---
@@ -206,12 +215,16 @@ public final class ClientMelee {
         if (ticks > 0 && MACHINE.swing() != null) {
             hitstopLeft = ticks;
             frozenElapsed = MACHINE.swingElapsed();
+        } else {
+            ClientDash.hitstop(ticks);
         }
     }
 
     public static void reset() {
         MACHINE.cancel(MeleeMachine.NONE);
         REMOTE.clear();
+        ClientDash.reset();
+        ClientWindup.reset();
         wasDown = false;
         hitstopLeft = 0;
     }

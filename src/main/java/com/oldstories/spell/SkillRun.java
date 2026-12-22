@@ -141,6 +141,9 @@ public final class SkillRun {
         spec.telegraph().ifPresent(t -> telegraph = SpellZone.spawn(level, target, forward, t.fx(), radius,
                 FxRandom.of(seed, FxRandom.hash("telegraph")).nextLong(), caster.entity()));
         enterPhase(SpellPhase.CAST);
+        for (TimelineEvent event : spec.events()) {
+            event.action().prepare(this, castLength);
+        }
     }
 
     /** O brilho da conjuração no conjurador: solta (saída) quando ela acaba, para quando é interrompida. */
@@ -172,6 +175,11 @@ public final class SkillRun {
         discardZone();
         phase = null;
         finished = true;
+        if (!released) {
+            for (TimelineEvent event : spec.events()) {
+                event.action().canceled(this);
+            }
+        }
     }
 
     private void enterPhase(SpellPhase next) {

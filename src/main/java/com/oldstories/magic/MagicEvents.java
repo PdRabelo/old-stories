@@ -1,9 +1,12 @@
 package com.oldstories.magic;
 
+import com.oldstories.effect.BurningEffect;
+import com.oldstories.registry.ModEffects;
 import com.oldstories.spell.SkillRuns;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -26,6 +29,14 @@ public final class MagicEvents {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         SkillRuns.clear();
+    }
+
+    /** Queimando: guarda quem pôs o fogo (o dano por segundo e o agro são dele). */
+    @SubscribeEvent
+    public static void onEffectAdded(MobEffectEvent.Added event) {
+        if (!event.getEntity().level().isClientSide() && event.getEffectInstance().is(ModEffects.BURNING)) {
+            BurningEffect.setOwner(event.getEntity(), event.getEffectSource());
+        }
     }
 
     /** Bloco falso antigo salvo no mundo: some ao carregar. */

@@ -102,10 +102,20 @@ public final class MeleeHandFrames {
         if (frames == null || mc.level == null) {
             return null;
         }
-        boolean off = MeleeTrails.OFF_HAND.equals(bone);
+        boolean off = MeleeTrails.OFF_HAND.equals(bone) || MeleeTrails.GLINT_OFF.equals(bone);
         Frame f = frames[off ? 1 : 0];
         if (f == null || mc.level.getGameTime() - f.tick > 2) {
             return null;
+        }
+        if (MeleeTrails.GLINT_MAIN.equals(bone) || MeleeTrails.GLINT_OFF.equals(bone)) {
+            // o brilho do golpe carregado anda na própria lâmina, do punho à ponta
+            float k = ClientWindup.glint(player, partial);
+            if (k < 0F) {
+                return null;
+            }
+            Vector3f at = f.world.transformPosition(new Vector3f((float) offsetPx.x, (float) offsetPx.y,
+                    (float) offsetPx.z).mul(k / 16F));
+            return new Vec3(at.x, at.y, at.z);
         }
         MeleeAnimator.SwingNow s = MeleeAnimator.swingNow(player, partial);
         if (s == null) {

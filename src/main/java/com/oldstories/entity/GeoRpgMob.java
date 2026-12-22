@@ -603,7 +603,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         LivingEntity target = getTarget();
         // Sem o objetivo de caça do vanilla, ninguém larga o alvo por nós: o temperamento desiste.
         double giveUp = getAttributeValue(Attributes.FOLLOW_RANGE) * 1.5;
-        if (target != null && (!target.isAlive() || distanceToSqr(target) > giveUp * giveUp
+        // Quem o feriu ele persegue além disso ("chase_range"): senão morreria de longe, voltando para casa.
+        if (target != null && (!target.isAlive() || distanceToSqr(target) > giveUp * giveUp && !keepsChasing(target)
                 || target instanceof Player player && (player.isCreative() || player.isSpectator()))) {
             setTarget(null);
             clearThreat();
@@ -1342,6 +1343,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     public boolean isReturningToPerch() {
         return returningToPerch;
+    }
+
+    /** Estátua e enterrado continuam dormindo; quem está virando pedra já não ouve. */
+    @Override
+    protected boolean canHearTaunt(Player player) {
+        return !isDormant() && extinguishTicks <= 0 && !isDefeated() && super.canHearTaunt(player);
     }
 
     // --- Voo ---

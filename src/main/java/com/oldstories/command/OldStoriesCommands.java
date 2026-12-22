@@ -233,7 +233,7 @@ public final class OldStoriesCommands {
                 player.level().dimension(),
                 new BlockPos(center.getX() - radius, minY, center.getZ() - radius),
                 new BlockPos(center.getX() + radius, maxY, center.getZ() + radius),
-                max, 30, SpawnZone.RespawnMode.INDIVIDUAL, 60, 48, 16,
+                max, 30, SpawnZone.RespawnMode.INDIVIDUAL, 60, 48, SpawnZone.DEFAULT_LEASH_RANGE,
                 List.of(new SpawnZone.Entry(mobId, 1, Optional.empty())));
         try {
             SpawnZoneManager.save(source.getServer(), id, zone);

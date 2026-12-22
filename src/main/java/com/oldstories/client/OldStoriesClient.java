@@ -93,6 +93,14 @@ public class OldStoriesClient {
     private static void registerItemProperties(FMLClientSetupEvent event) {
         // a camada de animação do corpo a corpo (Player Animation Library: registro dentro do enqueueWork)
         event.enqueueWork(com.oldstories.client.melee.MeleeAnimator::register);
+        // minecraft:blocking nos escudos do mod (o jogo só a registra no dele): 1 = erguido, troca para a pose de bloqueio
+        event.enqueueWork(() -> com.oldstories.registry.ModItems.all().forEach(item -> {
+            if (item.get() instanceof net.minecraft.world.item.ShieldItem shield) {
+                ItemProperties.register(shield, ResourceLocation.withDefaultNamespace("blocking"),
+                        (stack, level, entity, seed) -> entity != null && entity.isUsingItem()
+                                && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            }
+        }));
         // oldstories:holding (docs/OFICIOS_FERRARIA.md 7): 0 tenaz vazia, 1 segurando peça fria, 2 peça quente.
         // Genérica como a de baixo; só pesa nos modelos que a citam (a arte da tenaz cheia ainda não existe).
         event.enqueueWork(() -> ItemProperties.registerGeneric(
@@ -200,6 +208,9 @@ public class OldStoriesClient {
         // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
         ClientBridge.playFx = FxClient::play;
         ClientBridge.meleeAnim = com.oldstories.client.melee.ClientMelee::onRemote;
+        ClientBridge.dash = com.oldstories.client.melee.ClientDash::onDash;
+        ClientBridge.skillAnim = com.oldstories.client.melee.ClientDash::onAnim;
+        ClientBridge.windup = com.oldstories.client.melee.ClientWindup::onWindup;
         ClientBridge.meleeHit = com.oldstories.client.melee.ClientMelee::onHit;
         ClientBridge.bossDebug = com.oldstories.client.render.BossDebugRenderer::receive;
         ClientBridge.releaseFx = FxClient::release;

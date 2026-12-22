@@ -27,7 +27,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "21";
+    private static final String PROTOCOL_VERSION = "23";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -102,6 +102,19 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> ClientBridge.meleeAnim.accept(payload)));
         registrar.playToClient(MeleeHitPayload.TYPE, MeleeHitPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientBridge.meleeHit.accept(payload)));
+        // corrida das skills (evento dash) e animação de skill dos outros jogadores
+        registrar.playToClient(DashPayload.TYPE, DashPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.dash.accept(payload)));
+        registrar.playToClient(SkillAnimPayload.TYPE, SkillAnimPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.skillAnim.accept(payload)));
+        registrar.playToClient(WindupPayload.TYPE, WindupPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.windup.accept(payload)));
+        registrar.playToServer(DashArrivePayload.TYPE, DashArrivePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        com.oldstories.combat.melee.DashServer.arrived(player, payload.target());
+                    }
+                }));
         registrar.playToClient(SyncMeleePayload.TYPE, SyncMeleePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     com.oldstories.combat.melee.WeaponFamilies.setClient(payload.families());

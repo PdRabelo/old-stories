@@ -52,7 +52,7 @@ final class FxParticle extends TextureSheetParticle {
         this.layer = layer;
         this.frames = FxSprites.get(layer.sprites);
         this.life = (float) rnd.range(layer.life[0], layer.life[1] + 1.0E-3);
-        this.sizeScale = 1F + layer.sizeVar * (float) (rnd.nextDouble() * 2 - 1);
+        this.sizeScale = (1F + layer.sizeVar * (float) (rnd.nextDouble() * 2 - 1)) * (layer.usesBody() ? instance.bodyScale() : 1F);
         this.spinSpeed = (float) rnd.range(layer.spin[0], layer.spin[1]);
         this.randomFrame = rnd.nextInt(frames.length);
         this.noiseSeed = rnd.nextLong();

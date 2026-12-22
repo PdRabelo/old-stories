@@ -92,6 +92,8 @@ def main(argv: list[str]) -> int:
         return _determinismo(args)
     if cmd == "cerebro":
         return _cerebro(args)
+    if cmd == "armas":
+        return _armas(args)
     if cmd == "variantes":
         return _variantes(args)
     if cmd == "golpes":
@@ -225,6 +227,28 @@ def _cerebro(args: list[str]) -> int:
     print(f"página: {pagina}")
     if "--abrir" in args and hasattr(os, "startfile"):
         os.startfile(pagina)
+    return 0
+
+
+ARMAS = ["espada", "espadao", "machado", "maca", "lanca", "adaga", "adagas", "katar"]
+MOBS_ARMAS = ["bandit", "wolf", "mud_boar", "corrupted_wolf", "stubble_reaper", "bandit_captain"]
+
+
+def _armas(args: list[str]) -> int:
+    """O golpe básico de cada arma (COMBATE_CORPO_A_CORPO 15.7): o guerreiro de referência com cada variante de arma
+    contra cada mob, só o golpe básico; a tabela compara tempo, vitória e vida perdida por arma e estilo."""
+    from . import lote as L
+    from . import relatorio_armas as RA
+    opcoes = ("--armas", "--niveis", "--estilos", "--sementes", "--lote")
+    valores = {_opcao(args, o) for o in opcoes}
+    mobs = [a for a in args if not a.startswith("--") and a not in valores] or MOBS_ARMAS
+    nome = _opcao(args, "--lote") or "armas"
+    lista = lambda o, d: _opcao(args, o).split(",") if _opcao(args, o) else d
+    if "--so-relatorio" not in args:
+        L.montar_armas(nome, mobs, lista("--armas", ARMAS), lista("--niveis", ["medio"]),
+                       lista("--estilos", ["kiter", "colado"]), sementes=int(_opcao(args, "--sementes") or 3))
+        print(L.rodar(nome))
+    print(RA.gerar(nome))
     return 0
 
 

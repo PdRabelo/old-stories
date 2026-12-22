@@ -9,7 +9,8 @@ import com.google.gson.JsonObject;
  *
  * @param nivel        rótulo do nível (novato, medio, bom, oraculo), só para a telemetria
  * @param memoria      novato, aprende, decorou ou oraculo (6.3)
- * @param estilo       kiter, colado, esquivador, trocador, punidor, terreno ou caotico (6.4)
+ * @param estilo       kiter, kite (só o corpo a corpo: abusa do alcance), colado, esquivador, trocador, punidor,
+ *                     terreno ou caotico (6.4)
  * @param reacaoMs     mediana da reação simples a um estímulo (lognormal)
  * @param reacaoDisp   dispersão da lognormal (desvio do logaritmo)
  * @param hickMs       custo de cada bit de escolha (lei de Hick): RT = reação + hick·(log2(n + 1) − 1)

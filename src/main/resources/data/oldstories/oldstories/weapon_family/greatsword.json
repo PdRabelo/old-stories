@@ -25,7 +25,7 @@
       "shape": {
         "type": "arc",
         "angle": 180,
-        "range": 4.8
+        "range": 4.5
       }
     },
     {
@@ -37,7 +37,7 @@
       "shape": {
         "type": "arc",
         "angle": 180,
-        "range": 4.8
+        "range": 4.5
       },
       "effect": {
         "sure": true
@@ -53,7 +53,7 @@
     "shape": {
       "type": "line",
       "width": 1.5,
-      "range": 6.0
+      "range": 5.3
     },
     "interrupt": true,
     "effect": {

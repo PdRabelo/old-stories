@@ -133,9 +133,9 @@ o alcance do Minecraft (3 blocos) é curto para um RPG de ação; tudo subiu ~1,
 **Espadão.** Rastro largo, poeira em linha, tremor leve no pesado.
 | Golpe | Ticks | Potência | Forma |
 |---|---|---|---|
-| L1 arco largo | 7/4/9 | 190% | arco 180°, 4,8 |
-| L2 arco de volta | 7/4/12 | 200% | arco 180°, 4,8 |
-| Pesado (carga 18): golpe de cima que racha o chão | 5/3/16 | 320% | linha 1,5 × 6,0 |
+| L1 arco largo | 7/4/9 | 190% | arco 180°, 4,5 |
+| L2 arco de volta | 7/4/12 | 200% | arco 180°, 4,5 |
+| Pesado (carga 18): golpe de cima que racha o chão | 5/3/16 | 320% | linha 1,5 × 5,3 |
 
 **Machado.** Lasca de sangue, som seco.
 | Golpe | Ticks | Potência | Forma |
@@ -155,10 +155,10 @@ o alcance do Minecraft (3 blocos) é curto para um RPG de ação; tudo subiu ~1,
 **Lança.** Rastro reto, vento.
 | Golpe | Ticks | Potência | Forma |
 |---|---|---|---|
-| L1 estocada | 4/2/7 | 100% | linha 0,8 × 5,8 |
-| L2 estocada | 4/2/7 | 100% | linha 0,8 × 5,8 |
-| L3 estocada longa | 5/2/10 | 130% | linha 0,8 × 6,3 |
-| Pesado (carga 12): estocada com avanço | 4/4/12 | 200% | linha 1,0 × 6,3, avança 3, atravessa até 4 alvos |
+| L1 estocada | 4/2/7 | 100% | linha 0,8 × 5,0 |
+| L2 estocada | 4/2/7 | 100% | linha 0,8 × 5,0 |
+| L3 estocada longa | 5/2/10 | 130% | linha 0,8 × 5,5 |
+| Pesado (carga 12): estocada com avanço | 4/4/12 | 200% | linha 1,0 × 5,5, avança 3, atravessa até 4 alvos |
 
 **Adaga.** Rastros curtinhos e rápidos.
 | Golpe | Ticks | Potência | Forma |
@@ -445,6 +445,31 @@ As animações de corpo e golpe foram aprovadas. Dois problemas de uso:
 - Laboratório, lote `cc7-cancelar` (mesmo desenho do `cc6-alcance`): 27/27 vitórias, tempo para matar igual (~20 s),
   vida perdida menor (novato 0,30 → 0,21; bom 0,14 → 0,10), o dobro de esquivas aproveitadas.
 
+### 15.6 Teste no jogo das sete famílias (2026-12-21): rastro torto
+O usuário testou as famílias da A4: os rastros saíam tortos, e no espadão saíam **para trás**. O puxão de alcance
+(4.2) foi aprovado como função. Conserto (compila, falta ver no jogo):
+- O rastro **só grava no ativo** do golpe (com folga de 0,25 tick antes e 0,6 depois), não no preparo nem na volta,
+  que eram o que desenhava o risco para trás nos golpes largos.
+- O ponto do rastro (`MeleeHandFrames.world`) sai **do peito na direção da ponta da arma**, até o alcance. O desvio
+  para os lados fica preso ao ângulo da forma, e a inclinação fica entre −30° e +40° (o golpe acerta na altura do
+  corpo). Estocada: uma faixa atravessada, da largura da linha, que avança do punho até o alcance.
+- O próprio jogador toca o rastro **no cliente**, no tempo da animação dele (`FxClient.playOnBoneLocal`); o servidor
+  manda só para quem está vendo (`FxNet.playOnBoneToOthers`). Antes o atraso da rede deslocava o rastro.
+
+### 15.7 Alcance por arma (2026-12-21): a lança kitava
+O usuário achou que dava para kitar com a lança como com magia. Laboratório: `python -m forge lab armas` (o guerreiro
+de referência com a arma de treino de cada família, só o golpe básico, contra bandido, lobo, javali, lobo corrompido,
+Ceifador e capitão bandido; relatório em `out/lab/armas/<lote>.txt`). Estilo novo no bot, **`kite`**: fica na ponta
+do alcance, um clique por vez, sem o pesado (que avança), e recua reto quando o mob encurta.
+- Antes (lote `armas-kite`): lança e espadão eram os melhores em tudo (11,2 s e 8% da vida perdida, contra 11,9 s e
+  9% da espada; adagas e maça entre 15 e 16 s e entre 10 e 17%).
+- Corte: **lança** 5,8 → 5,0 (estocada longa e pesado 6,3 → 5,5); **espadão** 4,8 → 4,5 (pesado 6,0 → 5,3). A lança
+  continua a de maior alcance.
+- Depois (lote `armas-b`, kite e colado, níveis médio e bom, 576 lutas): no kite a lança fica igual à espada (12,0 s
+  e 9%); colado fica com machado e espada. O espadão segue um pouco à frente (duas mãos, sem escudo).
+- Fica para depois: o capitão bandido vence adaga, katar e maça colados (é o mob, não o alcance). O alcance das magias
+  pode subir um pouco (ideia do usuário, depois).
+
 ### 15.4 Ordem
 1. **A1 ligar a biblioteca:** camada por jogador, estados da máquina → animação, velocidade casada com a velocidade
    de ataque, primeira pessoa; sai o mixin de poses e o `PlayerAnim`.
@@ -452,5 +477,5 @@ As animações de corpo e golpe foram aprovadas. Dois problemas de uso:
    formato que a biblioteca lê (`assets/oldstories/player_animations/`), prévia offline e folha de revisão.
 3. **A3 espada:** três golpes, pesado e carga; aprovação na folha; depois teste no jogo.
 4. **A4 as outras famílias**, uma por vez, com a mesma aprovação. *(Escritas 2026-12-21; aguardam a folha e o jogo.)*
-5. **Armas** de cada família e **escudo** do mod pela `/forja-item` (uma ficha aprovada por arma).
+5. **Armas** de cada família e **escudo** do mod pela `/forja-item` (uma ficha aprovada por arma). *(2026-12-22: as seis que faltavam feitas numa linha só, `art/forge/fichas/item_armas_oficio.md`: `iron_greatsword`, `iron_war_axe`, `iron_mace`, `iron_spear`, `iron_dagger`, `iron_katar`; a espada é a `short_sword`. Falta o escudo.)*
 6. **Sons** de golpe e impacto pela forja de som.

@@ -362,6 +362,7 @@ public final class CerebroBot implements Cerebros.Cerebro {
         // 2b) corpo a corpo: a distância é a do alcance da arma (da borda do mob), com a folga do estilo
         if (golpe != null && alvo != null) {
             double folga = switch (p.estilo()) {
+                case "kite" -> 0.15;
                 case "kiter", "punidor", "esquivador" -> 0.4;
                 case "caotico" -> 0.2 + rnd.nextDouble() * 0.8;
                 default -> 0.9;
@@ -533,8 +534,8 @@ public final class CerebroBot implements Cerebros.Cerebro {
                 pesadoAte = -1;
             } else if ("trocador".equals(estilo) && vidaFrac > 0.5F) {
                 acao = "troca";
-            } else if (("kiter".equals(estilo) || "punidor".equals(estilo) || "terreno".equals(estilo))
-                    || !podeEsquivar(k, stats)) {
+            } else if (("kiter".equals(estilo) || "kite".equals(estilo) || "punidor".equals(estilo)
+                    || "terreno".equals(estilo)) || !podeEsquivar(k, stats)) {
                 acao = "sair";
                 sairDe = a.g.mob;
                 sairAte = k + 16;
@@ -566,8 +567,8 @@ public final class CerebroBot implements Cerebros.Cerebro {
             String acao;
             if ("trocador".equals(estilo) && vidaFrac > 0.5F) {
                 acao = "troca";
-            } else if (("kiter".equals(estilo) || "punidor".equals(estilo) || "terreno".equals(estilo))
-                    && daParaSair) {
+            } else if (("kiter".equals(estilo) || "kite".equals(estilo) || "punidor".equals(estilo)
+                    || "terreno".equals(estilo)) && daParaSair) {
                 acao = "sair";
             } else if (podeBloquear(stats, estilo, a.g.mob.getAttributeValue(
                     net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE), daParaEsquivar)) {
@@ -650,6 +651,14 @@ public final class CerebroBot implements Cerebros.Cerebro {
         if (k < pesadoAte || k <= atacarAte) {
             return;                                    // já está batendo
         }
+        if ("kite".equals(estilo)) {
+            // o kite (COMBATE_CORPO_A_CORPO 15.7): um clique por vez, da ponta do alcance, e recua na recuperação
+            atacarAte = k + 1;
+            cliqueBase = k;
+            intent = "golpe";
+            evento("golpe", o -> o.addProperty("tipo", "sequencia"));
+            return;
+        }
         boolean parado = alvo.hasEffect(com.oldstories.registry.ModEffects.STUNNED);
         double chancePesado = "punidor".equals(estilo) ? 0.5 : "caotico".equals(estilo) ? 0.35 : 0.2;
         if (perigoEm < 0 && (parado || rnd.nextDouble() < chancePesado)) {
@@ -719,7 +728,11 @@ public final class CerebroBot implements Cerebros.Cerebro {
                 // a componente radial é contínua (afasta ou aproxima conforme a distância preferida) e a tangente
                 // faz rodear: a direção muda devagar, e a mão troca de tecla pouco (como gente)
                 double radial = Math.max(-1.0, Math.min(1.0, (preferida - dist) / 1.5));
-                boolean roda = !"trocador".equals(p.estilo()) && !"colado".equals(p.estilo());
+                if ("kite".equals(p.estilo()) && dist < preferida - 0.3) {
+                    radial = 1.0;                                    // o kite recua reto assim que o mob encurta
+                }
+                boolean roda = !"trocador".equals(p.estilo()) && !"colado".equals(p.estilo())
+                        && !"kite".equals(p.estilo());
                 double tang = roda ? 0.8 : 0.0;
                 if (!roda && Math.abs(radial) < 0.4) radial = 0;     // parado dentro da faixa
                 wx = rx * radial - rz * lado * tang;

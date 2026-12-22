@@ -1,0 +1,7 @@
+{
+  "name": "Fôlego",
+  "description": "Mais stamina, e ela volta mais rápido.",
+  "icon": "oldstories:skill_endurance",
+  "passive": {"stats": {"max_stamina": 8, "stamina_regen_percent": 5}},
+  "ranks": {"max": 5, "values": {"passive.stats.max_stamina": [8, 16, 24, 32, 40], "passive.stats.stamina_regen_percent": [5, 10, 15, 20, 25]}, "milestones": {"5": {"passive.stats.dodge_cost_reduction": 5}}, "notes": {"5": "A esquiva custa 5 de stamina a menos."}}
+}

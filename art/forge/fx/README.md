@@ -121,6 +121,8 @@ python -m forge.fx.v2 selftest               # gerador e ruído contra o Java (j
 - **Laço de som:** `sound(..., loop=True)` toca sem intervalo enquanto a camada estiver ativa (o trecho de
   sustentação de uma zona viva) e some em 6 ticks quando ela sai. Na prévia e no vídeo, o laço aparece como
   `tN..M (laço)`.
+- **Som do bloco pisado:** `sound(..., surface="step")` (ou `"break"`) toca o passo do bloco que está embaixo; o `sound`
+  da camada é o que a prévia toca (e a reserva sem chão).
 - **Status no corpo:** `status_fx()` -> `{id do efeito: {"tint": {...}, "fx": "oldstories:<efeito>"}}`, instalado
   em `assets/oldstories/status_fx/`. O status precisa estar na tag `#oldstories:visual`
   (`data/oldstories/tags/mob_effect/visual.json`), senão o servidor não o manda a ninguém (o QA confere). O
@@ -243,6 +245,9 @@ python -m forge.fx.v2 selftest               # gerador e ruído contra o Java (j
 - `python -m forge.fx.v2.compose line ...`: efeitos em trechos ao longo de uma linha.
 - `python -m forge.fx.v2.compose seq <skill> <efeito>@<tick>[:<corte>] ...`: a skill inteira como o jogo toca
   (vários efeitos no mesmo lugar, cada um no seu tick, com som); vídeo, GIF e quadros-chave em `out/fx/<skill>/`.
+- `python -m forge.fx.v2.compose shot <skill> <disparo> <voo> <atravessa> <acerto> --hits 4,7,10 [--behind]`: o projétil
+  inteiro contra uma fila de mobs, com som; `--behind` põe a câmera atrás do conjurador. A malha presa a um projétil
+  agora acompanha o `motion` na prévia (antes ficava parada na origem).
 - **Raio por rank:** `phases.<fase>.radius` (efeito da fase, ex.: a telegrafia da conjuração) e `radius` nos eventos
   `fx`; -1 (padrão) = o raio de projeto. A Explosão Arcana sobe os dois junto com `target.radius` nos ranks 4 e 5.
 - `python -m forge.fx.v2.pov <mob> <golpe> <skill> --phase N --dist 10 --side 0 --sheet 15,54,62`: o que o jogador vê,

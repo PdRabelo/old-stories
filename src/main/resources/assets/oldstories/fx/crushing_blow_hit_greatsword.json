@@ -1,0 +1,28 @@
+{
+  "name": "Golpe Esmagador: acerto do espadão",
+  "radius": 0.8,
+  "length": 6,
+  "layers": [
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 0, "burst": 20, "essential": true,
+     "shape": {"kind": "cone", "angle": 65, "length": 0.12}, "life": [5, 9], "dir": "away",
+     "speed": [0.14, 0.32], "spread": 0.05, "drag": 0.87, "sprite": "oldstories:steel_spark",
+     "frames": "random", "blend": "additive", "gravity": 0.04, "collide": true, "size_var": 0.3,
+     "size": [[0, 0.07], [1, 0.03]], "color": [[0, "#fff1d6"], [0.5, "#ffb35a"], [1, "#b0502a"]],
+     "alpha": [[0, 1], [0.7, 0.9], [1, 0]]},
+    {"type": "particle", "name": "ar", "from": 0, "to": 0, "burst": 10,
+     "shape": {"kind": "sphere", "radius": 0.2}, "life": [5, 8], "dir": "away", "speed": [0.1, 0.18],
+     "drag": 0.8, "size": [[0, 0.1], [1, 0.28]], "sprite": "oldstories:dust_puff", "frames": "random",
+     "gravity": -0.002, "collide": true, "size_var": 0.35, "color": "#efe9de", "ground_tint": 0.0,
+     "alpha": {"points": [[0, 0.5], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_acerto", "from": 0, "to": 0,
+     "sound": "oldstories:fx.melee_hit_greatsword", "volume": 0.48, "pitch": 0.92, "pitch_var": 0.05,
+     "source": "player"},
+    {"type": "sound", "name": "som_acerto_1", "from": 0, "to": 0, "sound": "minecraft:item.trident.hit",
+     "volume": 0.64, "pitch": 0.64, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_acerto_2", "from": 0, "to": 0,
+     "sound": "minecraft:block.bone_block.break", "volume": 0.8, "pitch": 0.64, "pitch_var": 0.05,
+     "source": "player"},
+    {"type": "sound", "name": "som_acerto_3", "from": 0, "to": 0, "sound": "minecraft:block.anvil.land",
+     "volume": 0.05, "pitch": 0.55, "pitch_var": 0.05, "source": "player"}
+  ]
+}

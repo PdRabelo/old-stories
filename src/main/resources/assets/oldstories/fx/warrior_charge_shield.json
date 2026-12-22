@@ -1,0 +1,25 @@
+{
+  "name": "Investida: escudada",
+  "radius": 0.8,
+  "length": 4,
+  "layers": [
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 0, "burst": 22, "essential": true,
+     "sprite": "oldstories:steel_spark", "frames": "random", "blend": "additive",
+     "shape": {"kind": "cone", "angle": 75, "length": 0.15}, "life": [5, 9], "dir": "away",
+     "speed": [0.14, 0.32], "spread": 0.04, "drag": 0.87, "gravity": 0.04, "collide": true,
+     "size": [[0, 0.07], [1, 0.03]], "size_var": 0.3,
+     "color": [[0, "#fff1d6"], [0.5, "#ffb35a"], [1, "#b0502a"]], "alpha": [[0, 1], [0.7, 0.9], [1, 0]]},
+    {"type": "particle", "name": "ar", "from": 0, "to": 0, "burst": 16, "essential": true,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "sphere", "radius": 0.25},
+     "life": [5, 9], "dir": "away", "speed": [0.12, 0.2], "drag": 0.8, "size": [[0, 0.1], [1, 0.3]],
+     "size_var": 0.3, "color": "#efe9de", "alpha": {"points": [[0, 0.6], [1, 0]], "ease": "smooth"}},
+    {"type": "light", "name": "luz", "from": 0, "to": 1, "size": [[0, 1.6], [1, 0.8]], "color": "#fff1d6",
+     "alpha": [[0, 0.4], [1, 0]]},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 5, "intensity": [[0, 1.4], [1, 0]],
+     "range": [3, 8], "freq": 8, "roll": 0.4},
+    {"type": "sound", "name": "som_escudo", "from": 0, "to": 0,
+     "sound": "oldstories:fx.warrior_charge_shield", "volume": 1.0, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_aro", "from": 0, "to": 0, "sound": "minecraft:item.shield.block",
+     "volume": 0.6, "pitch": 0.8, "pitch_var": 0.05, "source": "player"}
+  ]
+}

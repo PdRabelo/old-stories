@@ -1,0 +1,23 @@
+{
+  "name": "Provocado",
+  "radius": 1.0,
+  "length": 34,
+  "sustain": [4, 24],
+  "layers": [
+    {"type": "mesh", "name": "entra", "from": 0, "to": 3, "essential": true,
+     "radius": {"points": [[0, 0.75], [1, 0.36]], "ease": "smooth"}, "height": 0.42,
+     "offset": [0, 2.05, 0], "color": "#e0352b",
+     "alpha": {"points": [[0, 0], [0.4, 1], [1, 1]], "ease": "smooth"}, "form": "funnel", "segments": 24,
+     "rings": 1, "profile": [[0, 0.45], [1, 1.0]], "texture": "oldstories:cry_mark", "repeat": [3, 1],
+     "spin": 0.035, "blend": "emissive"},
+    {"type": "mesh", "name": "fica", "from": 4, "to": 23, "essential": true, "radius": 0.36,
+     "height": 0.42, "offset": [0, 2.05, 0], "color": "#c9241d", "alpha": 1.0, "form": "funnel",
+     "segments": 24, "rings": 1, "profile": [[0, 0.45], [1, 1.0]], "texture": "oldstories:cry_mark",
+     "repeat": [3, 1], "spin": 0.035, "blend": "emissive"},
+    {"type": "mesh", "name": "some", "from": 24, "to": 33, "essential": true,
+     "radius": [[0, 0.36], [1, 0.3]], "height": 0.42, "offset": [0, 2.05, 0], "color": "#a51a16",
+     "alpha": {"points": [[0, 1], [1, 0]], "ease": "smooth"}, "form": "funnel", "segments": 24,
+     "rings": 1, "profile": [[0, 0.45], [1, 1.0]], "texture": "oldstories:cry_mark", "repeat": [3, 1],
+     "spin": 0.035, "blend": "emissive"}
+  ]
+}

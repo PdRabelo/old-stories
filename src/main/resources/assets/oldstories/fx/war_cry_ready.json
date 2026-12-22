@@ -1,0 +1,13 @@
+{
+  "name": "Brado: preparo",
+  "radius": 1.0,
+  "length": 20,
+  "layers": [
+    {"type": "particle", "name": "puxa", "from": 13, "to": 19, "rate": [[0, 3], [1, 10]],
+     "essential": true, "shape": {"kind": "ring", "radius": 1.7}, "offset": [0, 0.1, 0], "life": [5, 8],
+     "dir": "in", "speed": [0.14, 0.22], "size": [[0, 0.12], [1, 0.26]], "drag": 0.95,
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": true,
+     "size_var": 0.35, "color": [[0, "#c8402f"], [0.5, "#a8382b"], [1, "#7d3a2c"]], "ground_tint": 0.12,
+     "alpha": {"points": [[0, 0], [0.4, 0.65], [1, 0]], "ease": "smooth"}}
+  ]
+}

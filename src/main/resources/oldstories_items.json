@@ -7,6 +7,47 @@
       "kind": "held3d"
     },
     {
+      "id": "ford_axe",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "ford_dagger",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "ford_greatsword",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "ford_katar",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "ford_mace",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "ford_shield",
+      "stack": 1,
+      "kind": "held3d",
+      "class": "shield"
+    },
+    {
+      "id": "ford_spear",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "ford_sword",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
       "id": "guild_sword",
       "stack": 1,
       "kind": "held3d"
@@ -93,6 +134,26 @@
       "kind": "skill"
     },
     {
+      "id": "skill_crushing_blow",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_endurance",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_fireball",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_second_wind",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
       "id": "skill_stone_lance",
       "stack": 1,
       "kind": "skill"
@@ -103,7 +164,22 @@
       "kind": "skill"
     },
     {
+      "id": "skill_war_cry",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_warrior_charge",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
       "id": "skill_water_jet",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_wind_blade",
       "stack": 1,
       "kind": "skill"
     },

@@ -621,6 +621,76 @@ def blade(ctx, kind="swing", speed=1.0, weight=1.0):
     return dsp.highpass(dsp.lowpass(hiss + low + pops, 5000), 30)
 
 
+@recipe("weapon", {"swing": ("impact", 0.4, False), "thrust": ("impact", 0.28, False),
+                   "slash": ("impact", 0.4, False), "chop": ("impact", 0.45, False),
+                   "blunt": ("impact", 0.5, False), "pierce": ("impact", 0.35, False),
+                   "heavy": ("impact", 0.8, False), "quake": ("impact", 1.2, False)}, pitch=1.0, weight=1.0, edge=1.0)
+def weapon(ctx, kind="swing", pitch=1.0, weight=1.0, edge=1.0):
+    """Armas do jogador (docs/COMBATE_CORPO_A_CORPO.md 15.8). Tocam a cada golpe: curtas, graves, agudo contido.
+    No ar: `swing` (arco) e `thrust` (estocada); `pitch` sobe na arma leve, `edge` é o fio (0 = cabeça de maça, só
+    sopro). No alvo: `slash` (o fio abre e corre), `chop` (crava: estalo seco e madeira), `blunt` (surdo, sem fio),
+    `pierce` (furo curto e a volta da ponta), `heavy` (corte pesado), `quake` (o chão cede)."""
+    c = ctx.child("arma")
+    T = ctx.seconds
+    t = np.clip(ctx.t, 0, None)
+    if kind in ("swing", "thrust"):
+        at = T * (0.36 if kind == "swing" else 0.22)
+        bell = dsp.curve(ctx, [(0, 0.05), (at, 1), (T, 0)]) ** (1.5 if kind == "swing" else 2.2)
+        pink = c.noise("pink")
+        base = 430 * pitch
+        out = dsp.lowpass(pink, base * 1.2, 0.8) * bell * (0.6 + 0.5 * weight)
+        for k, (mult, q, g) in enumerate(((1.0, 6, 1.0), (1.6, 9, 0.55), (2.5, 12, 0.25))):
+            f = base * mult * c.wander(1.0 + 0.3 * k, 0.94, 1.06) * (0.6 + 0.6 * bell)
+            out += dsp.bandpass(pink, f, q) * bell * g * 1.7 * edge
+        return dsp.lowpass(dsp.highpass(out, 60), 5500)
+
+    def thump(f0, decay, drop=14.0):
+        f = f0 * pitch * c.rng.uniform(0.95, 1.05)
+        return dsp.sine(c, f * (0.55 + 0.45 * np.exp(-t * drop))) * dsp.perc(ctx.n, 0.002, decay, 5)
+
+    def body(cut, decay):
+        return dsp.lowpass(c.noise("pink"), cut * pitch) * dsp.perc(ctx.n, 0.001, decay, 4)
+
+    def rip(f0, f1, length, rough=0.5):
+        # pano e couro abrindo: ruído em faixa que desce, com micro-trancos (não é chiado liso)
+        env = dsp.curve(ctx, [(0, 0.3), (0.012, 1), (length, 0)]) ** 1.6
+        f = (f1 + (f0 - f1) * np.exp(-t * 3.5 / length)) * pitch
+        grain = 1 - rough + rough * c.wander(70.0, 0.0, 1.6)
+        return dsp.bandpass(c.noise("white"), f, 1.8) * env * grain
+
+    def blend(wet, *parts):
+        # cada camada entra com a energia pedida: ruído filtrado sai fraco, e somado cru o grave comia o golpe inteiro
+        # (na caixa pequena não sobrava nada). O jogo põe ~40% da energia do acerto abaixo de 120 Hz.
+        x = sum(p / (np.sqrt(np.sum(p ** 2)) + 1e-9) * g ** 0.5 for p, g in parts)
+        x = dsp.soft(x / (np.abs(x).max() + 1e-9), 2.2)
+        return dsp.highpass(dsp.reverb(dsp.lowpass(x, 6000), "open", wet, ctx.seed), 40)
+
+    if kind == "slash":
+        return blend(0.07, (thump(105, 0.13), 0.35 * weight), (body(650, 0.08), 0.3), (rip(1900, 750, 0.15), 0.35 * edge))
+    if kind == "chop":
+        knock = dsp.bandpass(c.noise("white"), 290 * pitch, 3) * dsp.perc(ctx.n, 0.0006, 0.09, 5)
+        snap = dsp.lowpass(c.noise("white"), 2600) * dsp.perc(ctx.n, 0.0005, 0.022, 6)
+        return blend(0.07, (thump(82, 0.18), 0.35 * weight), (knock, 0.38), (snap, 0.12),
+                     (rip(1100, 500, 0.09), 0.15 * edge))
+    if kind == "blunt":
+        bone = dsp.bandpass(c.noise("white"), 360 * pitch, 4) * dsp.perc(ctx.n, 0.001, 0.07, 5)
+        return blend(0.09, (thump(72, 0.24, 11), 0.45 * weight), (body(420, 0.11), 0.3), (bone, 0.25))
+    if kind == "pierce":
+        snap = dsp.lowpass(c.noise("white"), 3000) * dsp.perc(ctx.n, 0.0005, 0.016, 6)
+        # a ponta saindo: sucção curta que abre, longe do "plim"
+        back = dsp.curve(ctx, [(0, 0), (0.07, 0), (0.12, 1), (0.2, 0)])
+        pull = dsp.bandpass(c.noise("pink"), (420 + 350 * back) * pitch, 3) * back
+        return blend(0.07, (thump(125, 0.09, 20), 0.3 * weight), (snap, 0.25), (body(800, 0.05), 0.3), (pull, 0.15))
+    if kind == "heavy":
+        tail = dsp.lowpass(c.noise("brown"), 170) * dsp.perc(ctx.n, 0.004, 0.4, 4)
+        return blend(0.14, (thump(66, 0.36, 9), 0.42 * weight), (body(600, 0.13), 0.28),
+                     (rip(1700, 520, 0.24), 0.25 * edge), (tail, 0.08))
+    # quake: a pancada, o chão cedendo e torrões que assentam
+    crack = dsp.bandpass(c.noise("white"), 480 * pitch, 1.6) * dsp.perc(ctx.n, 0.001, 0.14, 5)
+    stones = dsp.lowpass(_clatter(ctx.child("torroes"), 0, 1.0, falling=True), 1800)
+    return blend(0.16, (thump(52, 0.6, 7), 0.5 * weight), (body(380, 0.2), 0.25), (crack, 0.17), (stones, 0.0008))
+
+
 @recipe("iai", {"inhale": ("impact", 0.44, False), "cut": ("impact", 2.4, False),
                 "weight": ("impact", 3.4, False), "boom": ("impact", 3.8, False)})
 def iai(ctx, kind="cut"):

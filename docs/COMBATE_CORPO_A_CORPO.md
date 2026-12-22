@@ -225,6 +225,10 @@ Item de mão secundária, família `shield`. Números do item:
 | `block_cost` | multiplica o custo de stamina do bloqueio (%) | 70 a 130 |
 | `block_arc` | ângulo coberto à frente | 120° (padrão) |
 
+Primeiro escudo do mod: `ford_shield` (Costado de bote, 60 / 100 / 120°, tier 0; ficha `art/forge/fichas/item_ford_shield.md`,
+2026-12-22, aguarda teste no jogo). Item da forja com `"class": "shield"` levanta com o botão direito. O escudo do jogo segue
+valendo.
+
 ### 7.2 Bloquear
 - **Segurar o botão direito com escudo na mão secundária.** Enquanto bloqueia: anda a 50%, não ataca, a stamina não
   regenera.
@@ -334,10 +338,9 @@ cliente ainda.
 - **Porte e natureza** no JSON do mob (`"size"`, `"nature"`, junto das defesas); todos os mobs ganharam porte (o
   Campeão e a Sombra são `boss`; gárgulas são `construct`). Golpe de mob com `"block": "unblockable"` passa pelo
   escudo e solta faíscas vermelhas no começo (C9).
-- **Armas de treino:** até a `/forja-item` fazer as armas de verdade, cada família sem item tem uma arma de treino com
-  a textura do jogo e escala própria (`oldstories_items_training.json`, à parte porque a forja de pixel reescreve o
-  `oldstories_items.json`): espadão, machado, maça, lança, adaga, katar. A espada é a da Guilda; o escudo é o do jogo
-  (`data/minecraft/oldstories/equipment/shield.json`).
+- **Armas por família:** as de treino (`training_*`) saíram em 2026-12-22. O primeiro patamar são as **armas do vau**,
+  em madeira (`ford_*`: tier 0, ataque 3, sem requisito, durabilidade 120); depois as de ferro (`iron_*`, tier 1). O
+  escudo ainda é o do jogo (`data/minecraft/oldstories/equipment/shield.json`).
 - **Som e rastro:** os rastros usam a camada `blade` da forja de efeitos, presa à mão do jogador
   (`player:main`/`player:off`, conta da pose em `PlayerAnim.handPoint`). Os sons são do jogo, provisórios, até a forja
   de som.
@@ -425,8 +428,9 @@ alcance do Minecraft é curto para um RPG de ação. A espada da Guilda e o caja
   - Espadão: as duas mãos no cabo (`junto`: a mão esquerda vai até onde a reta do braço deixa, logo abaixo da direita).
   - Lança, katar e a estocada da adaga: a lâmina é dada no mundo (`GolpeMundo`), para ficar na linha do alvo enquanto o
     tronco gira.
-  - Katar: hoje o jogo só desenha a katar na mão direita (a esquerda soca de punho fechado); o par na esquerda entra
-    com o item da forja.
+  - Katar (2026-12-22, pedido do usuário): um item só, uma katar em cada mão. `"paired": true` na família: o jogo desenha a
+    mesma arma na secundária, e o que estiver lá não aparece, não é usado e não soma atributo. O 2º golpe da sequência
+    virou gancho de **esquerda**.
 - **Lições da autoria (A4):** arco largo não se acha pelo eixo entre dois pontos (`eixo(de, para)` entorta a mais de
   ~120° e a lâmina sobe); use `eixo_por(frente, para_onde_vai)` e `arco(eixo, ângulo)`, que põe a mão num cone em volta
   do eixo. Estocada com o tronco girando: lâmina no mundo, não no tronco. Curva de aceleração desconhecida agora é
@@ -456,6 +460,14 @@ O usuário testou as famílias da A4: os rastros saíam tortos, e no espadão sa
 - O próprio jogador toca o rastro **no cliente**, no tempo da animação dele (`FxClient.playOnBoneLocal`); o servidor
   manda só para quem está vendo (`FxNet.playOnBoneToOthers`). Antes o atraso da rede deslocava o rastro.
 
+### 15.6b Machado: gume para baixo parado, na frente no golpe (2026-12-22)
+O gume ficava para cima com o jogador parado, mas ia certo na frente nos golpes: virar só o modelo faria bater com as
+costas. Por isso são duas peças que andam juntas:
+- **Modelo:** todo item da família `axe` usa `display=EDGE_DOWN` (`art/forge/elements.py`), a pose girada 180° no cabo.
+- **Animação:** o canal `giro_d` (`melee/golpe.py`) roda a arma na mão em volta do cabo sem mexer em punho nem ponta. Do
+  descanso ela vira no preparo e fica virada até o fim do golpe (o seguinte só começa quando a recuperação acaba); quem
+  desvira é a saída para o descanso, no `MeleeAnimator`, que mistura o osso do item por quaternião.
+
 ### 15.7 Alcance por arma (2026-12-21): a lança kitava
 O usuário achou que dava para kitar com a lança como com magia. Laboratório: `python -m forge lab armas` (o guerreiro
 de referência com a arma de treino de cada família, só o golpe básico, contra bandido, lobo, javali, lobo corrompido,
@@ -467,8 +479,28 @@ do alcance, um clique por vez, sem o pesado (que avança), e recua reto quando o
   continua a de maior alcance.
 - Depois (lote `armas-b`, kite e colado, níveis médio e bom, 576 lutas): no kite a lança fica igual à espada (12,0 s
   e 9%); colado fica com machado e espada. O espadão segue um pouco à frente (duas mãos, sem escudo).
+- **Qualquer arma (2026-12-22):** `lab armas --armas <item, padrão ou conjunto>`, ex.: `--armas ferro,madeira`,
+  `--armas iron_*`, `--armas iron_dagger+iron_dagger`; `--listar` mostra o que há. Os conjuntos moram em
+  `art/forge/lab/conjuntos_armas.json`; arma nova com JSON de equipamento entra sozinha. O personagem é o mesmo; quando
+  a arma pede atributo que o nível não dá, os pontos mudam de lugar (total igual, `*` na tabela), porque sem o
+  requisito ele não golpeia. `lab cerebro --arma <item>` faz o mesmo com um personagem só. As armas de treino deixaram
+  de ser a referência; os lotes de antes continuam legíveis com `--so-relatorio`.
 - Fica para depois: o capitão bandido vence adaga, katar e maça colados (é o mob, não o alcance). O alcance das magias
   pode subir um pouco (ideia do usuário, depois).
+
+### 15.8 Sons por família (2026-12-22): versão B instalada, aguarda o jogo
+- **1ª prévia reprovada** ("muito ruim, blunt e genérico") em espada, espadão, machado e maça; adaga, adagas duplas, katar
+  e em parte a lança "ok mais ou menos". A receita `weapon` ficou só para adaga e katar até 2026-12-22, quando o usuário reprovou as duas ("meio ruim"): agora também são `arms`, sem nota nem baque que desce, com gravações por baixo (`sons.py`, `GRAVADO`).
+- **Causa medida** contra gravações: o limitador esmagava o ataque (crista ~10 dB contra 20 a 25), grave demais e corte
+  em 6 kHz. Era o mesmo ruído com outro tom.
+- **2ª prévia:** receita `arms` (`art/forge/sound/arms.py`), cada golpe uma história curta com o material da arma, e um
+  **pesado próprio por família** (`melee_heavy_<família>`). Duas versões: **A**, só a forja; **B**, a forja com gravações
+  do jogo por baixo, em outro tom, tocadas pelo id.
+- **Veredito da 2ª:** "melhorou muito"; a espada ainda "meio looney tunes". Espada refeita sem tom deslizando, em dois
+  caminhos (`ESPADA` em `melee/sons.py`: `seca` ou `aco`). O usuário escolheu a **versão B** para todas; não escolheu o
+  caminho da espada, então ficou o padrão (`seca`).
+- `python -m forge.melee sons todas` escreve a folha; `... instalar b` reinstala (já feito: 21 sons, 7 rastros, 14
+  acertos). Trocar a espada: `ESPADA = "aco"` e reinstalar.
 
 ### 15.4 Ordem
 1. **A1 ligar a biblioteca:** camada por jogador, estados da máquina → animação, velocidade casada com a velocidade

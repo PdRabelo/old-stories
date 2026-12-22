@@ -28,7 +28,7 @@ _L1 = np.array([0.2, 1.0, -0.7]); _L1 /= np.linalg.norm(_L1)
 
 VIEWS = (("frente 3/4", 35, 18), ("lado", 90, 6), ("de cima", 20, 68))
 
-# a arma de cada mão na prévia: (textura de item do jogo, escala em volta do punho); a família diz no ITENS do módulo
+# a arma de cada mão na prévia: (textura de item do jogo, escala em volta do punho[, giro no cabo]); a família diz no ITENS do módulo
 # dela (o item de verdade sai da /forja-item; aqui é só para ler o tamanho)
 ITENS = {"d": ("iron_sword", 1.0), "e": None}
 COR_RASTRO = {"d": (40, 110, 220), "e": (230, 130, 30)}
@@ -41,9 +41,13 @@ def configurar(itens=None):
         ITENS.update(itens)
 
 
-def _escala(s):
+def _escala(s, giro=0):
+    """A escala em volta do punho e, com ``giro`` (graus), a arma rodada em volta do cabo (display do modelo 3D)."""
     g = rig.GRIP_ITEM
-    return tr(*g) @ sc(s, s, s) @ tr(*(-g))
+    m = tr(*g) @ sc(s, s, s)
+    if giro:
+        m = m @ rig.m4(G._axis_angle(rig.TIP_ITEM - g, math.radians(giro)))
+    return m @ tr(*(-g))
 
 
 @lru_cache(None)
@@ -99,7 +103,7 @@ def matrizes(vals):
         item = vals.get(osso, {})
         mats["item_" + lado] = (mats[braco] @ rig.hand_to_item(lado == "e", item.get("position", (0, 0, 0)),
                                                               item.get("rotation", (0, 0, 0)))
-                                @ _escala(ITENS[lado][1]))
+                                @ _escala(*ITENS[lado][1:]))
     return mats
 
 

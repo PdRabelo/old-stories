@@ -3,6 +3,8 @@
   build <família>     cozinha as animações de golpes/<família>.py e escreve
                       src/main/resources/assets/oldstories/player_animations/<família>.json
   revisao <família>   build + a folha de revisão art/forge/out/melee/<família>/index.html (GIFs)
+  sons todas          a folha dos sons (antes, A e B): art/forge/out/melee/sons/index.html
+  sons todas instalar <a|b>   escreve os sons no mod (sons.py)
 """
 import importlib
 import sys
@@ -11,10 +13,13 @@ from . import golpe, previa
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("build", "revisao"):
+    if len(argv) < 2 or argv[0] not in ("build", "revisao", "sons"):
         print(__doc__)
         return 1
     cmd, familia = argv[0], argv[1]
+    if cmd == "sons":
+        from . import sons
+        return 0 if (sons.instalar(argv[3]) if argv[2:3] == ["instalar"] else sons.folha()) else 1
     mod = importlib.import_module(f"forge.melee.golpes.{familia}")
     gs = mod.golpes()
     path = golpe.escrever(familia, gs)

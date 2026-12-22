@@ -167,7 +167,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 | `oldstories:bandit_captain` | Capitão Saqueador | elite, machado, 1,35× maior | 220 | 16 | 15 | 150 |
 
 - **Defesa:** dano recebido × 100 / (100 + defesa).
-- **IA:** passeia dentro da zona, persegue jogadores, chama aliados próximos quando apanha. **Agro por dano:** persegue quem causou mais dano. **Coleira:** puxado além de `leash_range` blocos da **borda da zona**, desiste, cura tudo e volta para casa. (Jogadores no modo Criativo não são alvo.)
+- **IA:** passeia dentro da zona, persegue jogadores, chama aliados próximos quando apanha. **Agro por dano:** persegue quem causou mais dano, até `movement.chase_range` blocos (padrão 32). **Coleira:** puxado além de `leash_range` blocos da **borda da zona**, desiste, cura tudo e volta para casa. (Jogadores no modo Criativo não são alvo.)
 - **Aparência provisória:** modelo humanoide com skins padrão do Minecraft. Modelos próprios depois.
 - **XP:** só mobs do mod dão XP (a do JSON). A XP provisória do M1 foi removida.
 - **Monstros vanilla não nascem mais sozinhos;** animais continuam.

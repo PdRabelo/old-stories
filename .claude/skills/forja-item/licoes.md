@@ -236,3 +236,26 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
     `ITENS`): o espadão a 1,1 ficou maior que a animação supôs; ficou 0,95.
   - **Katar:** a pose de espada envolve o eixo da lâmina com a mão e a pega da katar é atravessada; barras laterais
     curtas para o H não espetar para fora do punho.
+- **Armas do vau (madeira, 2026-12-22, forma aprovada de primeira menos o machado):**
+  - Madeira é caixa cheia com as seis faces pintadas, não placa: a espessura é o que separa do ferro.
+  - Corda em cabo oitavado vai sem inclinação (`tilt=0`); inclinada vira xadrez.
+  - Remo largo leu pá de pedreiro, estreito leu vara: o que faz o remo é o ombro que afina devagar até a haste.
+  - **Arma de um gume só (machado): confira o gume parado E no golpe**, são coisas separadas. Machado usa
+    `display=EDGE_DOWN` e as animações da família devolvem o giro (`giro_d`); mudar um sem o outro bate com as costas.
+- **Escudo (`ford_shield`, 2026-12-22):** empunhadura `shield` da forja e `shield_preview` (mão esquerda, duas poses).
+  - Peça reta e escura num lado lê como mastro com bandeira; curvada até a ponta, em trechos de 1 a 2 px, fecha a
+    silhueta de escudo.
+  - Remendo com dois pontos ou dois escorridos vira rosto, no ícone e no 3D: um de cada, fora do centro.
+  - Peça assimétrica: veja que lado fica perto da mira na mão esquerda e ajuste só a pose erguida.
+  - Ripa que monta sobre outra: a dobra da beirada é a mais de fora das duas tábuas, senão as frentes coincidem e tremem.
+    O QA de item não pega faces coincidentes: confira por conta (mesmo plano, mesmo sentido, áreas que se cruzam).
+  - O braço passa por lugares diferentes parado e erguido: calcule os dois antes de pôr a alça.
+- **Ícone de fogo (`effect_burning`, 2026-12-22):** o usuário preferiu a versão de três camadas `flat` (fora, meio, núcleo),
+  gráfica e limpa, à refeita com volume e muitas línguas. Ícone pequeno pede forma simples; "fogo muito 2d" falava do
+  efeito no mundo. Sombra de um lado só não serve: dá metade marrom.
+- **Ícone de skill de ar (`skill_wind_blade`, moldura `vento`): "ótimo"** (2026-12-22). Traços soltos e paralelos liam como clipe
+  de papel; ficou bom encostando-os na forma principal e deixando um só se enrolar.
+- **Ícones de skill do Guerreiro (moldura `ferro`): aprovados** (2026-12-22). Cada um é uma peça da armadura (elmo, greva, manopla,
+  couraça); vermelho = ativa, âmbar da barra de stamina = passiva. Espiral no peito leu arroba e couraça estreita leu torre de
+  xadrez; órgão reconhecível (pulmões) com recorte escuro em volta lê. Sopro de grossura igual lê como mangueira: use `fita()` de
+  `_guerreiro.py` (grossura por ponto, pontas finas). Fenda laranja no chão lê como lava: fenda de golpe é escura.

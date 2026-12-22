@@ -98,6 +98,8 @@ def sample_shape(s, index, count, rnd: FxRandom, scale, srcs):
         else:
             b = srcs[index % len(srcs)]
             pos = (b[0] + d[0] * r, b[1], b[2] + d[2] * r)
+    elif kind == "body":
+        pos, d = (0.0, 0.0, 0.0), (0.0, 1.0, 0.0)            # o ponto sai de `Instance.body_point`
     elif kind == "sources":
         if not srcs:
             pos = (0.0, 0.0, 0.0)
@@ -205,6 +207,12 @@ class ParticleLayer:
             rnd = FxRandom.of(inst.tick_seed, self.hash, tick, i)
             keep_u = rnd.next_double()           # o sorteio de "fica" (qualidade): sempre o primeiro
             pos, d = sample_shape(self.shape, i, n, rnd, inst.scale, srcs)
+            on_body = self.shape.get("kind") == "body"
+            if on_body:
+                q = inst.body_point(rnd, float(self.shape.get("height", 0)))
+                if q is None:
+                    continue
+                q, d = q
             vel = self._velocity(d, rnd)
             if self.spread > 0:
                 vel = (vel[0] + rnd.next_gaussian() * self.spread, vel[1] + rnd.next_gaussian() * self.spread,
@@ -212,6 +220,10 @@ class ParticleLayer:
             o, c = self.offset, inst.origin
             p = (c[0] + pos[0] + o[0] * inst.scale, c[1] + pos[1] + o[1] * inst.scale,
                  c[2] + pos[2] + o[2] * inst.scale)
+            if on_body:
+                b = inst.body_scale
+                p = tuple(c[j] + q[j] + o[j] * b for j in range(3))
+                vel = tuple(v * b for v in vel)
             if self.along_path:
                 f = 1 - (i + 0.5) / n
                 p = tuple(p[j] - inst.moved[j] * f for j in range(3))
@@ -222,6 +234,9 @@ class ParticleLayer:
                 k = self.ground_tint
                 tint = tuple(1 + (g - 1) * k for g in inst.ground)
             out.append(Particle(self, rnd, p, vel, keep_u, self.essential, tint))
+            if on_body:
+                out[-1].size_scale *= inst.body_scale
+                out[-1].look()
         return out
 
     def _velocity(self, d, rnd):
@@ -354,6 +369,33 @@ class Instance:
     origin: tuple = (0.0, 0.0, 0.0)              # posição da instância (anda com `PREVIEW["motion"]`)
     moved: tuple = (0.0, 0.0, 0.0)               # quanto andou no último tick (`FxInstance.moved`)
     attached: bool = False                       # segue uma entidade viva (o projétil da prévia)
+    skin: list = field(default_factory=list)     # (ponto, normal) da pele (forma `body`); vazio: a caixa de um jogador
+    body_scale: float = 1.0                      # `BodySkin.scale`: 1 = jogador
+    body_height: float = 1.8                     # altura da hitbox
+
+    def body_point(self, rnd, top=0.0):
+        """(ponto, normal), ou None se não há pele até `top` da altura."""
+        a, b, c = rnd.next_double(), rnd.next_double(), rnd.next_double()
+        n = len(self.skin)
+        for i in range(n):
+            q = self.skin[(min(n - 1, int(a * n)) + i) % n]
+            if top <= 0 or q[0][1] <= top * self.body_height:
+                return q
+        return None if n else body_box(0.6, 1.8, a, b, c, top)
+
+
+def body_box(width, height, a, b, c, top=0.0):
+    """`BodySkin.box`: (ponto, normal) nos lados da caixa do corpo."""
+    upright = height > width * 2.2
+    x, z = width * (0.68 if upright else 0.5) + 0.03, width * (0.24 if upright else 0.5) + 0.03
+    y, s = height * (top * (0.2 + 0.8 * c) if top > 0 else 0.12 + 0.8 * c), b * 2 - 1
+    sign = -1.0 if (a * 1024) % 1 < 0.5 else 1.0
+    return ((s * x, y, sign * z), (0.0, 0.0, sign)) if a * (x + z) < x else ((sign * x, y, s * z), (sign, 0.0, 0.0))
+
+
+def body_scale(width, height):
+    """`BodySkin.scale`."""
+    return min(1.6, max(0.45, (width * width * height / 0.648) ** (1 / 3)))
 
 
 @dataclass
@@ -506,6 +548,7 @@ class MeshLayer:
         self.alpha = Curve(d.get("alpha"), 1.0)
         f = _pair(d.get("fade"), 0, 0)
         self.fade = (min(1.0, max(0.0, f[0])), min(1.0, max(0.0, f[1])))
+        self.origins = {}           # tick absoluto -> origem da instância que anda (`renderOrigin` no Java)
 
     def progress(self, tick):
         return min(1.0, max(0.0, (tick - self.frm) / (self.to - self.frm))) if self.to > self.frm else 0.0
@@ -558,6 +601,8 @@ class MeshLayer:
         c, s_ = np.cos(ang), np.sin(ang)
         o = self.offset
         pos = np.stack([c * r + sx + o[0] * scale, y + o[1] * scale, s_ * r + sz + o[2] * scale], -1)
+        if clock in self.origins:
+            pos = pos + np.asarray(self.origins[clock], float)
         if self.form in self.TUBES or self.form == "sphere":
             nrm = np.stack([c, 0 * c, s_], -1)
         else:
@@ -1213,14 +1258,19 @@ LOOP_FADE = 6      # FxSoundLayer.FADE_TICKS
 
 
 def _motion_at(m, k):
-    """Posição da instância da prévia no tick k (`PREVIEW["motion"]`): anda em linha reta até `ticks` e para."""
+    """Posição da instância da prévia no tick k (`PREVIEW["motion"]`): anda em linha reta até `ticks` e para. Com `to`, vai
+    de `start` a `to` em `ticks`, com o topo do arco `arc` blocos acima da reta (`SpellProjectile.arcAt`)."""
     s, v = m.get("start", (0, 0, 0)), m.get("velocity", (0, 0, 0))
     t = min(k, int(m.get("ticks", 0)))
+    if m.get("to") is not None:
+        u = t / max(1, int(m.get("ticks", 1)))
+        lift = 4 * float(m.get("arc", 0)) * u * (1 - u)
+        return tuple(float(s[j]) + (float(m["to"][j]) - float(s[j])) * u + (lift if j == 1 else 0) for j in range(3))
     return tuple(float(s[j]) + float(v[j]) * t for j in range(3))
 
 
 def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, ground=None, plants=None,
-             reduce_flashes=False, motion=None, blade_ends=None):
+             reduce_flashes=False, motion=None, blade_ends=None, skin=(), body=1.0, body_height=1.8):
     """Roda o efeito do tick 0 até o fim da cauda. `frames_of(sprite)` -> lista de ids de quadro.
     Com sustentação, segura o trecho por `fx.held()` ticks (como o `/osfx play`) e segue para a saída.
     `blade_ends(t, inner, outer)` -> (punho, ponta): o osso de verdade para as camadas `blade` (sem ele, a varrida
@@ -1231,7 +1281,7 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
     `motion` (de `PREVIEW`): {"start": [x, y, z], "velocity": [x, y, z], "ticks": n}, a entidade seguida (projétil):
     anda até `ticks` e some ali (a sustentação solta no `hold` do efeito; use o mesmo número)."""
     inst = Instance(seed=seed, scale=(radius / fx.radius) if radius else 1.0, sources=list(sources),
-                    tick_seed=seed)
+                    tick_seed=seed, skin=list(skin), body_scale=body, body_height=body_height)
     if ground:
         inst.ground = tuple(ColorCurve(ground).at(0))
     if plants:
@@ -1342,6 +1392,8 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
         for L in meshes:
             if last >= 0 and L.visible(last):
                 frame_meshes.append((L, L.progress(last)))
+                if motion:
+                    L.origins[k] = tuple(inst.origin)
         f_bolts.append([(L, min(1.0, max(0.0, L.progress(last))), list(L.current)) for L in bolts
                         if last >= 0 and L.visible(last) and L.current])
         f_lights.append([(L, L.progress(last), L.intensity(last, cap),

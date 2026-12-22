@@ -1,9 +1,12 @@
 # Classe: Guerreiro (Aprendiz → Guerreiro → Paladino / Cavaleiro das Trevas / Berserker)
 
-> Status: spec escrita em 2026-12-20, a partir da conversa com o usuário. Nada implementado. Primeira classe física.
+> Status: spec escrita em 2026-12-20, a partir da conversa com o usuário. Primeira classe física. Classe, árvore e passivas do tronco feitas em 2026-12-22 (seção 12).
 > Base comum (golpe, armas, escudo, stamina, efeitos de arma, maestria): `COMBATE_CORPO_A_CORPO.md`.
 > Sistema de árvore, ranks, marcos, pontos, HUD e calculadora: `CLASSES_MAGO.md` (§2, §5, §8, §9, §10). Esta spec
 > usa o mesmo sistema e só diz o que é do Guerreiro. **Todos os números são chute** até a calculadora e o laboratório.
+
+> **Revisão de 2026-12-22:** o usuário repassou a lista de skills e aprovou como está. Sem quest de classe por enquanto.
+> As maestrias ficam. Os números e os marcos (R3, R5) continuam chute até o laboratório (G5).
 
 ## 0. Em uma frase
 
@@ -111,6 +114,7 @@ Corre até o ponto mirado e bate na chegada. Para no primeiro mob que encostar.
 - **Qualquer outra:** golpe na chegada.
 
 ### Golpe Esmagador (ativa, qualquer arma)
+> Instalado com números novos (2026-12-22): valem os da ficha `art/forge/fichas/skill_crushing_blow.md`.
 Um golpe forte com preparo visível que **aplica o efeito da arma com certeza**. O movimento e a área mudam com a
 arma (abaixo).
 *Visual comum:* a arma brilha no alto no preparo, pausa no impacto maior. *Som:* grunhido, estrondo.
@@ -143,17 +147,19 @@ reto de vento e o alvo da frente erguido um palmo (lança). Rachaduras são deca
 ### Brado (ativa)
 Um grito que puxa a atenção dos mobs em volta e reduz o dano que você toma por alguns segundos. Sozinho, traz o
 bando para o lugar que você escolheu; em grupo, tira o mob de cima do mago.
-*Visual:* anel de som que distorce o ar, poeira subindo, ícone de provocado sobre cada mob. *Som:* grito com eco.
+*Visual:* duas batidas da arma, onda de poeira cor de sangue pelo chão, marca sobre cada provocado. *Som:* batidas do
+material, estouro de ar grave; sem voz humana, quem responde são os mobs. (Números revistos na ficha, 2026-12-22.)
 
 | Rank | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Raio (blocos) | 6 | 7 | 8 | 9 | 10 |
+| Raio (blocos) | 10 | 11 | 12 | 13 | 14 |
 | Provocação (s) | 3 | 3,5 | 4 | 4,5 | 5 |
 | Dano recebido por 6 s | −10% | −12,5% | −15% | −17,5% | −20% |
 | Stamina | 15 | 15 | 15 | 15 | 15 |
 | Recarga (s) | 20 | 19 | 18 | 17 | 16 |
 
-- **R3:** os provocados ficam 20% mais lentos por 2 s.
+- **Bando:** −2% de dano a mais por mob provocado além do primeiro, até 5.
+- **R3:** os provocados ficam 15% mais lentos por 2 s.
 - **R5:** os aliados no raio também recebem a redução de dano.
 
 Chefe provocado fica a metade do tempo.
@@ -423,9 +429,10 @@ No formato de `art/forge/lab/personagens/` (`LAB_COMBATE.md` §5.4; `CLASSES_MAG
 
 ## 11. Dados
 - `class/warrior.json`: nome, `"tree": "oldstories:warrior"`, `"evolutions"` (Paladino, Cavaleiro das Trevas,
-  Berserker, cada um com a skill-chave), barra sugerida (Investida, Golpe Esmagador, Brado) e `"masteries"` (família →
-  skill da maestria).
-- `skill_tree/warrior.json`: os nós e os pré-requisitos da seção 3.
+  Berserker, cada um com a skill-chave) e a barra sugerida (Investida, Golpe Esmagador, Brado). As maestrias não
+  precisam de campo próprio: a passiva soma `damage_<família>` e `attack_speed_<família>`.
+- `skill_tree/warrior.json`: os 23 nós numa árvore só, com os pré-requisitos da seção 3. **Sem abas** (decisão do
+  usuário, 2026-12-22): árvore que não cabe no painel usa zoom e arraste.
 - Skills físicas no formato de linha do tempo com `ranks` (`CLASSES_MAGO.md` §5). Eventos novos (por fase na
   seção 12): `dash`, `weapon_strike` (golpe com a arma: forma, efeito, potência),
   `taunt`, `grab_throw`, `leap`, `shield_push`, `interrupt`, `immune_cc`, cargas do Revide.
@@ -439,13 +446,63 @@ Cada skill passa pela `/forge-skill` (visual, som, JSON), pela calculadora e pel
 
 | Fase | O que entra | Portão |
 |---|---|---|
-| **G1. Classe e tronco** | `class/warrior.json`, quest de classe (pelo `/quest`), maestrias e passivas, Investida e Golpe Esmagador (com as formas por arma), Brado. Eventos `dash`, `weapon_strike`, `taunt`. | O Guerreiro luta só com o tronco contra o Ceifador. |
+| **G1. Classe e tronco** | `class/warrior.json` (sem quest de classe por enquanto), maestrias e passivas, Investida e Golpe Esmagador (com as formas por arma), Brado. Eventos `dash`, `weapon_strike`, `taunt`. | O Guerreiro luta só com o tronco contra o Ceifador. |
 | **G2. Ramo do Ímpeto** | Sangue Quente, Arremesso, Arrastão, Salto Esmagador, Inabalável. Eventos `grab_throw`, `leap`, `immune_cc`. | O Salto Esmagador impressiona. |
 | **G3. Ramo do Escudo** | Maestria de Escudo, Golpe de Escudo, Avanço de Muralha, Revide. Eventos `shield_push`, `interrupt`, cargas. | Prensar um mob na parede. |
 | **G4. Ramo do Sacrifício** | Robustez, Golpe de Sangue (`health_percent`), Lâmina Faminta, Último Suspiro. | Sobreviver com 1 de vida. |
 | **G5. Laboratório e calculadora** | Referência por nível, kit físico no cérebro, metas de dano e de stamina. | Nenhuma skill acima de ~40% do dano (meta do Mago). |
 
 O Ímpeto vem antes do Escudo porque é o ramo de que o usuário mais gostou e porque não depende do item de escudo.
+
+### G1, primeira parte: classe, árvore e passivas (2026-12-22, Java sem compilar)
+
+**Feito:**
+- `class/warrior.json`; o Aprendiz evolui para Mago ou Guerreiro no nível 5 (sem quest, pelo comando).
+- A árvore com os 23 nós: passivas em cima, os três ramos lado a lado embaixo. Os 16 sem skill pronta aparecem "em construção".
+- Motor da árvore: `requires_any` no nó (basta um da lista: o Salto Esmagador), linha reta entre nós da mesma
+  linha. Protocolo 22.
+- Tela da árvore sem abas: roda do mouse dá zoom no cursor, arrastar no vazio (ou botão do meio) move. Abre com a
+  árvore inteira à vista; a do Mago cabe e abre no tamanho normal. Classe evoluída empilha a árvore dela embaixo da
+  base, na mesma área.
+- As cinco maestrias, Fôlego e Segundo Fôlego, pela forja (`art/forge/fx/skills/_warrior_passives.py`).
+- O R5 das maestrias: `effect_chance_`, `effect_ticks_`, `effect_percent_`, `effect_stacks_` e `effect_distance_` +
+  família (`WeaponEffect.boosted`). Fôlego: `stamina_regen_percent` e `dodge_cost_reduction`. Segundo Fôlego:
+  `stamina_on_kill` e `stamina_on_skill_kill`, para quem dá o último golpe. Sangramento não conta como skill. Quando o
+  `weapon_strike` nascer, a morte por skill física tem de contar (`PlayerStatsEvents.staminaOnKill`).
+
+**Ícones:** Fôlego (couraça com os pulmões em âmbar) e Segundo Fôlego (caveira soltando o fôlego) instalados em 2026-12-22. As
+maestrias usam o ícone da própria arma.
+
+**Roteiro de teste no jogo:**
+1. `/reload` sem erro de skill, classe ou árvore no log.
+2. Aprendiz: `/oldstories setlevel 5` e `/oldstories class evolve oldstories:warrior`. Vira Guerreiro com 3 pontos. (De
+   um Mago: `/oldstories class set oldstories:warrior` e depois `/oldstories skill reset`.)
+3. K, aba Skills: a árvore inteira à vista; 7 nós com ícone, 16 com "?". Zoom até o máximo num canto, arrastar até as
+   bordas, clicar e ler a dica com zoom, arrastar uma skill para a barra. No Mago, a tela abre igual a antes.
+4. Segundo Fôlego antes do Fôlego 2: recusa e diz o porquê. Dica do Salto Esmagador: "Precisa de um: Arremesso 3 /
+   Arrastão 3".
+5. `/oldstories skill points add 45`. Maestria de Machado 5: mais dano só com o machado, e o sangramento chega a 5.
+6. Fôlego 5: a barra vai a +40 e a esquiva custa 25. Segundo Fôlego: matar um mob devolve stamina.
+
+### G1, segunda parte: em andamento (2026-12-22)
+Sons de golpe por arma instalados (`COMBATE_CORPO_A_CORPO.md` 15.8). 
+
+**Investida: aprovada em prévia, instalada, aguarda teste no jogo** (ficha e roteiro em
+`art/forge/fichas/skill_warrior_charge.md`). O projeto inteiro compila com `javac` direto, e o JSON é lido pelo codec do
+jogo nos 5 ranks e em cada forma. Ícone próprio (greva). O Java dela serve às próximas skills do Guerreiro
+(`FORJA_EFEITOS_V2.md`, "Skills corporais"): eventos `dash` e `weapon_strike`, bloco `forms`, animação de skill.
+
+**Golpe Esmagador: aprovado em prévia, instalado, aguarda teste no jogo** (ficha e roteiro em
+`art/forge/fichas/skill_crushing_blow.md`; vale ela onde diferir da seção 4: potência relativa ao pesado, alcances novos,
+sem voz). O projeto inteiro compila com `javac` direto, e os números dos 5 ranks em cada uma das 8 armas foram lidos pelo
+codec do jogo. Ícone próprio (manopla). O Java dela é o evento `windup_strike`.
+
+**Brado: aprovado em prévia, instalado com ícone próprio, aguarda teste no jogo** (ficha e roteiro em
+`art/forge/fichas/skill_war_cry.md`). O projeto inteiro compila com `javac` direto e o codec do jogo lê os 5 ranks em cada
+forma. O Java dele são os eventos `gesture` e `taunt` e os efeitos `taunted` e `braced`.
+
+Com ele o tronco ativo da G1 está todo escrito. Os ícones próprios de Investida, Golpe Esmagador, Fôlego
+e Segundo Fôlego foram aprovados e instalados em 2026-12-22. Falta: o teste no jogo.
 
 ## 13. Em aberto
 1. **Marcos (R3, R5):** todos são proposta desta spec; o usuário ainda não viu nenhum.

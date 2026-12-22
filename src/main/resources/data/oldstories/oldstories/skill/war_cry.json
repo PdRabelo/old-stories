@@ -1,0 +1,15 @@
+{
+  "name": "Brado",
+  "description": "Bate a arma duas vezes e brada: os mobs em volta que ouvem passam a mirar só em você por alguns segundos, e você toma menos dano por 6 segundos, menos ainda a cada mob provocado além do primeiro. Esquivar no preparo cancela sem custo.",
+  "icon": "oldstories:skill_war_cry",
+  "cost": {"stamina": 15},
+  "cooldown_ticks": 400,
+  "target": {"type": "self"},
+  "phases": {"cast": {"ticks": 20, "interruptible": false, "fx": "oldstories:war_cry_ready"}, "active": {"ticks": 1}},
+  "ranks": {"max": 5, "values": {"events.taunt.radius": [10, 11, 12, 13, 14], "events.taunt.ticks": [60, 70, 80, 90, 100], "events.taunt.guard.percent": [10, 12.5, 15, 17.5, 20], "cooldown_ticks": [400, 380, 360, 340, 320]}, "milestones": {"3": {"events.taunt.status": {"id": "minecraft:slowness", "ticks": 40}}, "5": {"events.taunt.guard.allies": true}}, "notes": {"3": "Os provocados ficam 15% mais lentos por 2 segundos.", "5": "Os aliados no raio também tomam menos dano."}},
+  "forms": {"shield": {"events.body.anim": "oldstories:cry_shield", "events.body.beat_fx": "oldstories:war_cry_beat_shield"}, "sword": {"events.body.anim": "oldstories:cry_chest", "events.body.beat_fx": "oldstories:war_cry_beat_chest"}, "axe": {"events.body.anim": "oldstories:cry_chest", "events.body.beat_fx": "oldstories:war_cry_beat_chest"}, "dagger": {"events.body.anim": "oldstories:cry_chest", "events.body.beat_fx": "oldstories:war_cry_beat_chest"}, "mace": {"events.body.anim": "oldstories:cry_mace", "events.body.beat_fx": "oldstories:war_cry_beat_mace"}, "greatsword": {"events.body.anim": "oldstories:cry_greatsword", "events.body.beat_fx": "oldstories:war_cry_beat_greatsword"}, "spear": {"events.body.anim": "oldstories:cry_spear", "events.body.beat_fx": "oldstories:war_cry_beat_spear"}, "dual_daggers": {"events.body.anim": "oldstories:cry_blade", "events.body.beat_fx": "oldstories:war_cry_beat_blade"}, "katar": {"events.body.anim": "oldstories:cry_blade", "events.body.beat_fx": "oldstories:war_cry_beat_blade"}},
+  "events": [
+    {"id": "body", "phase": "active", "tick": 0, "type": "gesture", "anim": "oldstories:cry_chest", "windup": 20, "freeze": 4, "recover": 9, "beats": [4, 12], "beat_fx": "oldstories:war_cry_beat_chest", "break_push": 0.7},
+    {"id": "taunt", "phase": "active", "tick": 0, "type": "taunt", "radius": 10, "height": 6, "ticks": 60, "travel": 7, "boss": 0.5, "voices": 5, "fx": "oldstories:war_cry_wave", "guard": {"ticks": 120, "percent": 10, "per_mob": 2, "per_mob_max": 5, "allies": false}}
+  ]
+}

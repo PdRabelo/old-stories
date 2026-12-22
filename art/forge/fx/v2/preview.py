@@ -217,7 +217,7 @@ class Painter:
                 continue
             R = R0 * self.scale * L.radius.at(t) * max(1.0, L.profile.max())
             H = L.height.at(t) * self.scale
-            seg = int(min(480, max(L.segments * 3, math.ceil(2 * math.pi * max(R, 0.1) * cam.ppb * 1.2))))
+            seg = int(min(4096, max(L.segments * 3, math.ceil(2 * math.pi * max(R, 0.1) * cam.ppb * 1.2))))
             rings = int(min(240, max(L.rings * 3, math.ceil(max(H, R) * cam.ppb * 1.2))))
             pos, nrm, u, v, alpha = L.surface(t, k, self.seed, R0, self.scale, seg, rings)
             tex = self._texture(L.texture)

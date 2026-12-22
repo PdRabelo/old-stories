@@ -186,6 +186,15 @@
     ],
     "subtitle": "subtitles.oldstories.fx.arcane_bolt_shot"
   },
+  "fx.burning_loop": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/burning_loop_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.burning_loop"
+  },
   "fx.champion_crescent": {
     "sounds": [
       {
@@ -589,6 +598,111 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_whispers"
   },
+  "fx.crushing_blow_cleave": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/crushing_blow_cleave_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_cleave_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_cleave_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_cleave_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.crushing_blow_cleave"
+  },
+  "fx.crushing_blow_ready": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/crushing_blow_ready_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_ready_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_ready_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_ready_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.crushing_blow_ready"
+  },
+  "fx.crushing_blow_rift": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/crushing_blow_rift_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_rift_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_rift_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_rift_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.crushing_blow_rift"
+  },
+  "fx.crushing_blow_ring": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/crushing_blow_ring_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_ring_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_ring_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_ring_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.crushing_blow_ring"
+  },
+  "fx.crushing_blow_rip": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/crushing_blow_rip_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_rip_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_rip_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/crushing_blow_rip_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.crushing_blow_rip"
+  },
   "fx.iron_harvest": {
     "sounds": [
       {
@@ -609,6 +723,531 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.iron_harvest"
+  },
+  "fx.melee_heavy_axe": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_heavy_axe_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_axe_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_axe_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_axe_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_axe_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_heavy_axe"
+  },
+  "fx.melee_heavy_dagger": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_heavy_dagger_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_dagger_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_dagger_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_dagger_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_dagger_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_heavy_dagger"
+  },
+  "fx.melee_heavy_greatsword": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_heavy_greatsword_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_greatsword_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_greatsword_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_greatsword_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_greatsword_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_heavy_greatsword"
+  },
+  "fx.melee_heavy_katar": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_heavy_katar_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_katar_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_katar_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_katar_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_katar_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_heavy_katar"
+  },
+  "fx.melee_heavy_mace": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_heavy_mace_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_mace_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_mace_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_mace_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_mace_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_heavy_mace"
+  },
+  "fx.melee_heavy_spear": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_heavy_spear_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_spear_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_spear_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_spear_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_spear_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_heavy_spear"
+  },
+  "fx.melee_heavy_sword": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_heavy_sword_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_sword_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_sword_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_sword_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_heavy_sword_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_heavy_sword"
+  },
+  "fx.melee_hit_axe": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_hit_axe_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_axe_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_axe_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_axe_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_axe_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_hit_axe"
+  },
+  "fx.melee_hit_dagger": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_hit_dagger_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_dagger_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_dagger_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_dagger_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_dagger_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_hit_dagger"
+  },
+  "fx.melee_hit_greatsword": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_hit_greatsword_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_greatsword_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_greatsword_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_greatsword_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_greatsword_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_hit_greatsword"
+  },
+  "fx.melee_hit_katar": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_hit_katar_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_katar_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_katar_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_katar_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_katar_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_hit_katar"
+  },
+  "fx.melee_hit_mace": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_hit_mace_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_mace_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_mace_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_mace_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_mace_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_hit_mace"
+  },
+  "fx.melee_hit_spear": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_hit_spear_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_spear_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_spear_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_spear_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_spear_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_hit_spear"
+  },
+  "fx.melee_hit_sword": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_hit_sword_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_sword_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_sword_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_sword_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_hit_sword_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_hit_sword"
+  },
+  "fx.melee_swing_axe": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_swing_axe_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_axe_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_axe_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_axe_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_axe_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_swing_axe"
+  },
+  "fx.melee_swing_dagger": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_swing_dagger_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_dagger_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_dagger_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_dagger_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_dagger_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_swing_dagger"
+  },
+  "fx.melee_swing_greatsword": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_swing_greatsword_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_greatsword_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_greatsword_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_greatsword_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_greatsword_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_swing_greatsword"
+  },
+  "fx.melee_swing_katar": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_swing_katar_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_katar_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_katar_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_katar_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_katar_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_swing_katar"
+  },
+  "fx.melee_swing_mace": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_swing_mace_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_mace_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_mace_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_mace_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_mace_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_swing_mace"
+  },
+  "fx.melee_swing_spear": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_swing_spear_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_spear_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_spear_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_spear_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_spear_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_swing_spear"
+  },
+  "fx.melee_swing_sword": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/melee_swing_sword_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_sword_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_sword_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_sword_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/melee_swing_sword_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.melee_swing_sword"
   },
   "fx.mud_emerge": {
     "sounds": [
@@ -982,6 +1621,195 @@
     ],
     "subtitle": "subtitles.oldstories.fx.veil_druse_harvest"
   },
+  "fx.war_cry_beat_blade": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/war_cry_beat_blade_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_blade_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_blade_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_blade_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.war_cry_beat_blade"
+  },
+  "fx.war_cry_beat_chest": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/war_cry_beat_chest_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_chest_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_chest_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_chest_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.war_cry_beat_chest"
+  },
+  "fx.war_cry_beat_ground": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/war_cry_beat_ground_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_ground_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_ground_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_ground_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.war_cry_beat_ground"
+  },
+  "fx.war_cry_beat_shield": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/war_cry_beat_shield_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_shield_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_shield_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_beat_shield_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.war_cry_beat_shield"
+  },
+  "fx.war_cry_blast": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/war_cry_blast_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_blast_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_blast_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_blast_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.war_cry_blast"
+  },
+  "fx.war_cry_weight": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/war_cry_weight_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_weight_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_weight_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/war_cry_weight_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.war_cry_weight"
+  },
+  "fx.warrior_charge_drag": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/warrior_charge_drag_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_drag_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_drag_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_drag_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.warrior_charge_drag"
+  },
+  "fx.warrior_charge_shield": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/warrior_charge_shield_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_shield_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_shield_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_shield_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.warrior_charge_shield"
+  },
+  "fx.warrior_charge_stop": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/warrior_charge_stop_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_stop_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_stop_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/warrior_charge_stop_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.warrior_charge_stop"
+  },
   "fx.water_jet_rush": {
     "sounds": [
       {
@@ -1032,6 +1860,98 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.water_jet_splash"
+  },
+  "fx.wildfire_burst": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/wildfire_burst_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wildfire_burst_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wildfire_burst_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.wildfire_burst"
+  },
+  "fx.wind_blade_burst": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/wind_blade_burst_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_burst_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_burst_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_burst_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_burst_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.wind_blade_burst"
+  },
+  "fx.wind_blade_pierce": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/wind_blade_pierce_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_pierce_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_pierce_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_pierce_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_pierce_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.wind_blade_pierce"
+  },
+  "fx.wind_blade_shot": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/wind_blade_shot_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_shot_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_shot_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_shot_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/wind_blade_shot_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.wind_blade_shot"
   },
   "fx.wind_field_gust": {
     "sounds": [

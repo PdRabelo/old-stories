@@ -1,0 +1,33 @@
+{
+  "name": "Golpe Esmagador: machado arranca",
+  "radius": 0.8,
+  "length": 10,
+  "layers": [
+    {"type": "particle", "name": "jorro_0", "from": 0, "to": 0, "burst": 26, "essential": true,
+     "sprite": "oldstories:macula_drop", "frames": "random",
+     "shape": {"kind": "cone", "angle": 34, "length": 0.12, "yaw": 180}, "life": [8, 15], "dir": "away",
+     "speed": [0.16, 0.36], "spread": 0.04, "drag": 0.93, "gravity": 0.05, "collide": true,
+     "size": [[0, 0.1], [1, 0.07]], "size_var": 0.45, "color": [[0, "#a51a16"], [1, "#5e0d0d"]],
+     "alpha": [[0, 1], [0.8, 0.95], [1, 0]]},
+    {"type": "particle", "name": "jorro_1", "from": 1, "to": 1, "burst": 14, "essential": true,
+     "sprite": "oldstories:macula_drop", "frames": "random",
+     "shape": {"kind": "cone", "angle": 34, "length": 0.12, "yaw": 180}, "life": [8, 15], "dir": "away",
+     "speed": [0.1, 0.26], "spread": 0.04, "drag": 0.93, "gravity": 0.05, "collide": true,
+     "size": [[0, 0.1], [1, 0.07]], "size_var": 0.45, "color": [[0, "#a51a16"], [1, "#5e0d0d"]],
+     "alpha": [[0, 1], [0.8, 0.95], [1, 0]]},
+    {"type": "particle", "name": "nevoa", "from": 0, "to": 0, "burst": 12,
+     "sprite": "oldstories:dust_puff", "frames": "random",
+     "shape": {"kind": "cone", "angle": 40, "length": 0.15, "yaw": 180}, "life": [5, 9], "dir": "away",
+     "speed": [0.08, 0.2], "drag": 0.84, "size": [[0, 0.1], [1, 0.32]], "size_var": 0.3,
+     "color": "#7a1512", "alpha": {"points": [[0, 0.6], [1, 0]], "ease": "smooth"}},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 4, "intensity": [[0, 1.5], [1, 0]],
+     "range": [3, 7], "freq": 9, "roll": 0.5},
+    {"type": "sound", "name": "som_rasgo", "from": 0, "to": 0, "sound": "oldstories:fx.crushing_blow_rip",
+     "volume": 1.0, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_lasca", "from": 0, "to": 0, "sound": "minecraft:item.axe.strip",
+     "volume": 1.0, "pitch": 0.75, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_carne", "from": 0, "to": 0,
+     "sound": "minecraft:block.honey_block.break", "volume": 1.0, "pitch": 0.8, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

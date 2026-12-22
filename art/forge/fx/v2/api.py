@@ -36,6 +36,7 @@ SHAPE_FIELDS = {
     "sources": {"radius"},
     "steps": {"radius"},
     "strikes": {"radius"},
+    "body": {"height"},
 }
 SHAPE_DEFAULTS = {"radius": 1, "inner": 0, "height": 0, "arc": 360, "angle": 20, "length": 2, "turns": 1,
                   "yaw": 0}
@@ -43,6 +44,13 @@ SHAPE_DEFAULTS = {"radius": 1, "inner": 0, "height": 0, "arc": 360, "angle": 20,
 
 def shape(kind, **kw):
     return {"kind": kind, **kw}
+
+
+def body_skin(top=0):
+    """A pele da entidade seguida (`BodySkin`): o modelo de verdade, na pose do quadro. Tamanho, velocidade e `offset`
+    da camada crescem com o corpo (1 = jogador). `top`: só até essa fração da altura da hitbox
+    (0 = o corpo todo). `dir="away"` sai pela normal da pele. Confira em `python -m forge.fx.v2.onbody`."""
+    return shape("body", height=top) if top else shape("body")
 
 
 def point():
@@ -117,6 +125,7 @@ SCHEMA = {
         "source": {"master", "music", "record", "weather", "block", "hostile", "neutral", "player",
                    "ambient", "voice"},
         "offset": "vec", "loop": "bool", "trigger": {"time", "steps"},
+        "surface": {"step", "break"},
     },
     "decal": {
         "radius": "curve", "edge": "obj:noise,scale,soft", "rim": "obj:width,color",

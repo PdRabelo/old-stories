@@ -106,6 +106,10 @@ def model3d():
     return dict(model=m, hold="blade", grip=(0, -3, 0), display=None)   # display={perspectiva: {...}} ajusta
 ```
 
+- **Escudo** (`hold="shield"`, desde 2026-12-22): autore em coordenadas do item, com a frente em +Z e a mão em (0, 0, -2),
+  `grip=(0, 0, 0)`. A pose erguida é a variante 1 com `hold="shield_raised"` (`META["variants"] = dict(property=
+  "minecraft:blocking", names=["rest", "raised"])`) e `META["class"] = "shield"` dá o item que levanta. Julgue por
+  `python -m forge.pixel.shield_preview <id>`: o cartão comum só mostra a mão direita. Exemplo: `items/ford_shield.py`.
 - `hold`: `blade` (pose da espada vanilla), `staff` (haste quase vertical), `held` (na palma). `grip`: o ponto da mão; sem
   `translation` na pose, `display_for` calcula a translação que leva a empunhadura à mão.
 - Regras do formato (erro no QA): rotação de cada cubo, somada à dos ossos, num eixo só e em ±22,5 ou ±45; coordenadas
@@ -160,8 +164,9 @@ ring=Sprite)`; `frames.side_facets(c)` chanfra um aro fino. O modelo instalado �
 `layer1` conteúdo e `layer2` aro (família sem placa: duas camadas). O build avisa conteúdo sob o aro ou fora da janela e
 grava `<id>_composed.png` e o cartão (com as outras skills instaladas ao lado). Moldura editada chega a todas as skills
 dela no próximo install. Efeito: `kind="effect"`, 36×36, cartão com a caixa do HUD ao lado de efeitos vanilla.
+Vários ícones lado a lado, grandes e no tamanho da barra: `python -m forge.pixel.bar_preview <saida.png> <id> ...`.
 Exemplos: `items/skill_tremor.py` (terra), `items/skill_arcane_bolt.py` (arcano), `items/effect_wet.py`; famílias em
-`frames/arcano.py` e `frames/terra.py` (prévia em `out/pixel/frames/<família>_card.png`).
+`frames/arcano.py` (mago), `frames/terra.py` e `frames/ferro.py` (Guerreiro: ferro escuro, rebites, couro cor de sangue seco) (prévia em `out/pixel/frames/<família>_card.png`).
 
 ## QA e cartão
 
@@ -187,7 +192,7 @@ Saída em `art/forge/out/pixel/` (fora do git): `<nome>.png`, `<nome>.txt` (grad
 - O id do item é o nome do arquivo em `items/`. O `install` regenera `src/main/resources/oldstories_items.json` com
   **todos** os itens (`id`, `stack`, `kind` e, se houver, `class`) e o ícone da aba criativa (`TAB_ICON` em
   `__main__.py`); `registry/ModItems.java` registra exatamente o que estiver nele: item novo não mexe no Java.
-- `META["class"]` pede uma classe Java com comportamento (o `switch` de `ModItems.create`; hoje `harvest_tool`). Classe
+- `META["class"]` pede uma classe Java com comportamento (o `switch` de `ModItems.create`; hoje `harvest_tool`, `smith_sketch` e `shield`). Classe
   desconhecida vira item comum com aviso no log.
 - **Ferramenta de coleta:** `META["harvest"] = dict(tool="pickaxe", tier=1)` (+ `class="harvest_tool"`, ex.:
   `harvest_pick`): o install escreve as tags `harvest_tools/<tool>`, `harvest_tools` e `harvest_tier/<n>`.

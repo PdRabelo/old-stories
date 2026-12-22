@@ -1,6 +1,6 @@
 ---
 name: forge-skill
-description: Cria uma skill (magia, golpe especial, habilidade de classe) completa do Old Stories pela forja de efeitos V2 (art/forge/fx) — entrevista sobre a fantasia e o papel em combate, ficha aprovada com fases e ticks, visual desenhado no cliente (partícula, malha, decalque, raio, luz, tela, tremor), som sintetizado, comportamento em JSON (dano, puxão, status, zona, reação), instalação e roteiro de teste no jogo. Use quando o usuário digitar /forge-skill ou pedir para criar, forjar, desenhar ou refazer uma skill, magia, feitiço, golpe especial ou efeito de skill. Não serve para mob (use /forge) nem para item, bloco ou ícone (use /forja-item; o ícone da skill sai de lá).
+description: Cria uma skill (magia, golpe especial, habilidade de classe) completa do Old Stories pela forja de efeitos V2 (art/forge/fx) — entrevista sobre a fantasia e o papel em combate, ficha aprovada com fases e ticks, visual desenhado no cliente (partícula, malha, decalque, raio, luz, tela, tremor), som sintetizado, comportamento em JSON (dano, puxão, status, zona, reação), instalação e roteiro de teste no jogo. Use quando o usuário digitar /forge-skill ou pedir para criar, forjar, desenhar ou refazer uma skill, magia, feitiço, golpe especial ou efeito de skill. Não serve para mob (use /forge) nem para item, bloco ou ícone (use /forja-item). O ícone da própria skill faz parte desta entrega.
 ---
 
 # /forge-skill — criar uma skill do começo ao fim
@@ -26,6 +26,12 @@ Regras do projeto que valem o tempo todo:
   tick.
 - Guardrails enxutos: o QA reprova só o que você não enxerga; aviso é para julgar olhando a prévia, e o que não se
   aplica se dispensa com justificativa.
+- **Toda skill nasce com o próprio ícone** (regra do usuário, 2026-12-22): ele é feito nesta mesma sessão, pela forja de
+  pixel (regras e comandos em `/forja-item`), entra na ficha, na prévia da parada 2 e na instalação. Item do vanilla como
+  ícone provisório não é entrega; skill sem ícone próprio não está pronta.
+- **Skill com arma na mão: a prévia mostra todas as armas** (regra do usuário, 2026-12-22): espada, espadão, machado,
+  maça, lança, adaga, adagas duplas, katar, e arma com escudo quando ele muda o gesto. Cada uma com o modelo de verdade na
+  mão e o próprio vídeo, mesmo que duas usem o mesmo gesto. Nunca agrupar ("uma mão") nem mostrar só uma de exemplo.
 - Textos do jogo e das fichas em pt-br primeiro; ids, arquivos e código em inglês.
 - Comandos da forja rodam a partir de `art/` (`cd art; python -m forge.fx.v2 ...`).
 
@@ -96,7 +102,9 @@ Leia `licoes.md` antes de começar.
    de jogo, gráfico de vivas nas três qualidades, avisos do `qa.txt`. Escreva a crítica em 3 linhas: *a área se lê?
    qual é o momento-assinatura e ele aparece no cartão? o que está mais genérico (parece partícula do vanilla)?* —
    e faça essa passada antes de mostrar.
-4. Mande ao usuário o cartão, o `<ident>.mp4` (prévia com som) e a vista de cima, e **pare até ele aprovar**. Diga
+4. **Ícone da skill:** desenhe pela forja de pixel, no estilo dos ícones de skill que já existem, e olhe em tamanho de
+   barra ao lado dos outros da classe.
+5. Mande ao usuário o ícone, o cartão, o `<ident>.mp4` (prévia com som) e a vista de cima, e **pare até ele aprovar**. Diga
    o que a prévia não mostra (brilho somado real, shaders, tremor, luz do mundo: só no jogo).
 
 ## Fase 4 — Comportamento e QA (sem parada)
@@ -118,7 +126,7 @@ Leia `licoes.md` antes de começar.
    `water_jet`, `arcane_*`, `stone_lance` refeitas na V2 mantêm o id, decisão 14): copie antes o JSON instalado para
    `art/forge/out/fx/_installed_before_v2/` e diga ao usuário.
 2. Barra de classe (`class/<classe>.json`, `skill_bar`): **pergunte** antes de pôr ou trocar uma skill numa barra.
-   Ícone: um item do vanilla até ter ícone próprio (ícone de skill é `/forja-item`).
+   Ícone: instale o próprio, aprovado na parada 2, e aponte o `icon` do JSON para ele.
 3. Lang: o install junta legendas de som; confira nome da skill e mensagens de morte do tipo de dano novo em
    `pt_br.json` e `en_us.json`.
 4. Marque a ficha como instalada e acrescente em `licoes.md` o que deu errado e como resolveu (só o que serve a

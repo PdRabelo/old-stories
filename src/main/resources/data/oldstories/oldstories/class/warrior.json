@@ -1,0 +1,10 @@
+{
+  "name": "Guerreiro",
+  "trees": ["oldstories:warrior"],
+  "evolutions": [
+    {"class": "oldstories:paladin", "level": 20, "any_of": [[{"skill": "oldstories:riposte"}]]},
+    {"class": "oldstories:dark_knight", "level": 20, "any_of": [[{"skill": "oldstories:last_breath"}]]},
+    {"class": "oldstories:berserker", "level": 20, "any_of": [[{"skill": "oldstories:unshakable"}]]}
+  ],
+  "skill_bar": ["oldstories:warrior_charge", "oldstories:crushing_blow", "oldstories:war_cry"]
+}

@@ -82,3 +82,17 @@ padrão da receita; `anterior` guarda a versão reprovada para comparar.
   (serra em 110 Hz realçada em 1,7 kHz) é a mosca, e estalos realçados em 3,5 kHz cansam. Elétrico incomoda por
   natureza; para não irritar: sem tom periódico no médio, agudos contidos (até ~8 kHz, realce leve), silêncio
   entre as rajadas, descarga com corpo no médio e no grave em vez de só clique. Estilos `estalo` e `chiado`.
+- **Armas** (`weapon`, 2026-12-22: "muito ruim, tudo blunt e genérico"): mudar tom e peso do mesmo ruído não faz arma
+  diferente. Antes de escrever, medir gravações do material: num golpe real o ataque fica 20 a 25 dB acima do corpo, o
+  subgrave é pouco e 20 a 50% da energia passa de 2 kHz. O alvo de −11 LUFS esmaga o ataque no limitador: som
+  percussivo usa `gain_db` negativo e compensa no volume da camada. A segunda receita (`arms`): "melhorou muito".
+- **Espada de desenho animado** (`arms`, 2026-12-22: "meio looney tunes"): tom que desliza (o sopro subindo e descendo, o
+  rasgo caindo, o baque com queda de tom), aço em senos puros e gravação acelerada. Correção em prova: o movimento vem do
+  volume e do grão, com o tom parado; metal é ruído em ressonância; gravação do jogo nunca acima do tom original.
+- **Passos** (2026-12-22: "não parecem com passos"): baque grave com fivela não lê como passo. Não sintetizar: usar o passo
+  do bloco pisado, como o jogo (`surface="step"`), mais alto e um pouco mais grave, no tick em que o pé da animação toca.
+- **Lâmina de ar** (`wind`, gestos `slice`/`cut`, 2026-12-22: "péssimo"; apagados): ruído inchando não é golpe. O pico vinha
+  em 150 ms e levava 290 ms para apagar, com 12 dB de crista. Gravações de golpe de ar: pico em 40 a 80 ms, queda em 50 a
+  70 ms, ~20 dB. Medir **ataque, queda e crista** antes de mostrar; o centro do espectro sozinho não acusa nada. A
+  segunda (estalo, baque, queda em 130 ms) soou "chicote ou tapa", e o tridente do jogo por baixo, "metálico" (52% acima de
+  2 kHz). Vento **enche e fica passando** (queda de 250 a 500 ms) e não tem transiente. A terceira (`airblade`) foi aprovada.

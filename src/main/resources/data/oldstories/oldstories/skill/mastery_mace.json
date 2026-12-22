@@ -1,0 +1,7 @@
+{
+  "name": "Maestria de Maça",
+  "description": "Maça na mão: mais dano e golpes mais rápidos.",
+  "icon": "oldstories:iron_mace",
+  "passive": {"stats": {"damage_mace": 4, "attack_speed_mace": 2}},
+  "ranks": {"max": 5, "values": {"passive.stats.damage_mace": [4, 8, 12, 16, 20], "passive.stats.attack_speed_mace": [2, 4, 6, 8, 10]}, "milestones": {"5": {"passive.stats.effect_ticks_mace": 5}}, "notes": {"5": "O atordoamento dura mais."}}
+}

@@ -345,9 +345,11 @@ def run(res: Result, lum=None, lum_reduced=None):
 
 # ---------------------------------------------------------------------------------------------- skill
 
-PHASES = ("cast", "active", "recover")
+PHASES = ("cast", "active", "land", "recover")
+TARGET_FIELDS = {"type", "range", "radius", "height", "lock"}
+ARC_FIELDS = {"ticks", "height"}
 SKILL_FIELDS = {"name", "description", "icon", "cost", "mana", "cooldown_ticks", "cast_ticks", "effect", "target",
-                "telegraph", "phases", "events", "terrain", "ranks", "passive", "charges", "charge_fx"}
+                "telegraph", "phases", "events", "terrain", "ranks", "passive", "charges", "charge_fx", "forms"}
 PASSIVE_FIELDS = {"stats"}
 PHASE_FIELDS = {"ticks", "interruptible", "fx", "on", "zone", "radius"}
 EVENT_COMMON = {"phase", "tick", "every", "until", "type", "id"}
@@ -362,15 +364,127 @@ EVENT_FIELDS = {
     "spawn_zone": {"fx", "at", "radius", "ticks"},
     "move_zone": {"mode", "speed", "turn", "range", "blocked"},
     "projectile": {"element", "damage", "speed", "radius", "wet_ticks", "fx_impact", "fx", "muzzle", "range", "pierce",
-                   "fx_pierce"},
+                   "fx_pierce", "pierce_falloff", "knockback", "arc"},
     "shield": {"amount", "duration_ticks", "fx", "fx_hit", "fx_break", "break_push"},
+    "weapon_strike": {"strike"},
+    "dash": {"delay", "speed", "distance", "stop", "gap", "behind", "pass_width", "fx_run", "fx_stop", "run_anim",
+             "strike_anim", "strike_delay", "recover", "trail", "strike"},
+    "windup_strike": {"heavy", "power_mul", "shape", "max_targets", "area", "active", "speed", "effect", "controls", "fx",
+                      "wide_fx", "hit_fx", "mark_fx", "again", "body"},
+    "gesture": {"anim", "windup", "freeze", "recover", "beats", "beat_fx", "break_push"},
+    "taunt": {"radius", "height", "ticks", "travel", "boss", "voices", "fx", "status", "guard"},
 }
+#: a redução de dano da provocação (spell.Taunts.Guard)
+GUARD_FIELDS = {"ticks", "percent", "per_mob", "per_mob_max", "allies"}
+#: os blocos de dentro do golpe carregado (combat.melee.WindupSpec)
+WINDUP_BODY = {"anim", "windup", "freeze", "recover", "step", "glint_fx", "glint_at", "break_push"}
+WINDUP_AGAIN = {"delay", "range", "fx", "ground_fx"}
+EFFECT_FIELDS = {"mul", "ticks", "percent", "distance"}
+#: o golpe com a arma na mão (combat.melee.SkillStrike) e a animação do jogador (SkillAnim)
+STRIKE_FIELDS = {"power", "power_mul", "shape", "max_targets", "controls", "hit_fx", "mark_fx", "effect"}
+CONTROL_FIELDS = {"push", "stun", "max_size"}
+DASH_STOPS, DASH_TRAILS = ("target", "behind", "none"), ("blade", "sound", "none")
+SIZES = ("small", "medium", "large", "boss")
 AREA_TOLERANCE = 0.15
 
 
 def installed_fx() -> set[str]:
     base = ASSETS / "oldstories" / "fx"
     return {f"oldstories:{p.stem}" for p in base.glob("*.json")} if base.exists() else set()
+
+
+def installed_anims() -> dict:
+    """{id: a animação} das animações do jogador instaladas (forja melee)."""
+    out = {}
+    for p in (ASSETS / "oldstories" / "player_animations").glob("*.json"):
+        for nome, anim in json.loads(p.read_text(encoding="utf-8")).get("animations", {}).items():
+            out[f"oldstories:{nome}"] = anim
+    return out
+
+
+def _strike(where, st, refs, err):
+    if not isinstance(st, dict) or "shape" not in st:
+        err.append(f"{where}.strike: precisa de pelo menos 'shape'")
+        return
+    err += [f"{where}.strike.{k}: campo desconhecido (o jogo ignoraria)" for k in st if k not in STRIKE_FIELDS]
+    for i, c in enumerate(st.get("controls", [])):
+        err += [f"{where}.strike.controls[{i}].{k}: campo desconhecido" for k in c if k not in CONTROL_FIELDS]
+        if c.get("max_size", "medium") not in SIZES:
+            err.append(f"{where}.strike.controls[{i}].max_size: use {SIZES}")
+    refs += [(f"{where}.strike.{k}", st[k]) for k in ("hit_fx", "mark_fx") if st.get(k)]
+
+
+def _dash(where, ev, refs, err):
+    for k in ("speed", "distance", "run_anim", "strike_anim", "strike"):
+        if k not in ev:
+            err.append(f"{where}.{k}: falta")
+    if ev.get("stop", "target") not in DASH_STOPS:
+        err.append(f"{where}.stop: use {DASH_STOPS}")
+    if ev.get("trail", "blade") not in DASH_TRAILS:
+        err.append(f"{where}.trail: use {DASH_TRAILS}")
+    refs += [(f"{where}.{k}", ev[k]) for k in ("fx_run", "fx_stop") if ev.get(k)]
+    anims = installed_anims()
+    for k in ("run_anim", "strike_anim"):
+        a = ev.get(k) or {}
+        achada = anims.get(a.get("id"))
+        if achada is None:
+            err.append(f"{where}.{k}: animação '{a.get('id')}' não está em player_animations "
+                       f"(python -m forge.melee build <arquivo>)")
+        elif abs(achada["animation_length"] * 20 - a.get("length", 0)) > 0.01:
+            err.append(f"{where}.{k}: length {a.get('length')} mas a animação tem {achada['animation_length'] * 20:g} ticks")
+
+
+def _windup(where, ev, sk, refs, err):
+    corpo = ev.get("body") or {}
+    for nome, bloco, campos in (("body", corpo, WINDUP_BODY), ("again", ev.get("again") or {}, WINDUP_AGAIN),
+                                ("effect", ev.get("effect") or {}, EFFECT_FIELDS)):
+        err += [f"{where}.{nome}.{k}: campo desconhecido (o jogo ignoraria)" for k in bloco if k not in campos]
+    for i, c in enumerate(ev.get("controls", [])):
+        err += [f"{where}.controls[{i}].{k}: campo desconhecido" for k in c if k not in CONTROL_FIELDS]
+    refs += [(f"{where}.{k}", ev[k]) for k in ("fx", "wide_fx", "hit_fx", "mark_fx") if ev.get(k)]
+    refs += [(f"{where}.again.{k}", ev["again"][k]) for k in ("fx", "ground_fx") if (ev.get("again") or {}).get(k)]
+    if corpo.get("glint_fx"):
+        refs.append((f"{where}.body.glint_fx", corpo["glint_fx"]))
+    if ev.get("phase", "active") != "active" or int(ev.get("tick", 0)) != 0:
+        err.append(f"{where}: fica no tick 0 da fase 'active' (o preparo é a conjuração)")
+    if not int((sk.get("phases") or {}).get("cast", {}).get("ticks", 0)):
+        err.append(f"{where}: phases.cast.ticks é o preparo; sem ele a arma não sobe")
+    anim = installed_anims().get(corpo.get("anim"))
+    if anim is None:
+        err.append(f"{where}.body.anim: animação '{corpo.get('anim')}' não está em player_animations "
+                   f"(python -m forge.melee build <arquivo>)")
+    elif ev.get("shape"):                               # sem forma, a recuperação é a do pesado da arma
+        fim = corpo.get("windup", 0) + corpo.get("recover", 12)
+        if abs(anim["animation_length"] * 20 - fim) > 0.01:
+            err.append(f"{where}.body: windup + recover = {fim} mas a animação tem {anim['animation_length'] * 20:g} ticks")
+
+
+def _gesture(where, ev, sk, refs, err):
+    if ev.get("phase", "active") != "active" or int(ev.get("tick", 0)) != 0:
+        err.append(f"{where}: fica no tick 0 da fase 'active' (o preparo é a conjuração)")
+    if not int((sk.get("phases") or {}).get("cast", {}).get("ticks", 0)):
+        err.append(f"{where}: phases.cast.ticks é o preparo; sem ele o gesto não toca")
+    err += [f"{where}.beats: {b} cai fora do preparo ({ev.get('windup')} ticks)" for b in ev.get("beats", [])
+            if not 0 < b < ev.get("windup", 0)]
+    anims, known = installed_anims(), []
+    known.append((f"{where}.anim", ev.get("anim")))
+    known += [(f"forms.{f}.anim", v[f"events.{ev.get('id')}.anim"]) for f, v in (sk.get("forms") or {}).items()
+              if f"events.{ev.get('id')}.anim" in v]
+    refs += [(f"{where}.beat_fx", ev["beat_fx"])] if ev.get("beat_fx") else []
+    refs += [(f"forms.{f}.beat_fx", v[f"events.{ev.get('id')}.beat_fx"]) for f, v in (sk.get("forms") or {}).items()
+             if f"events.{ev.get('id')}.beat_fx" in v]
+    fim = ev.get("windup", 0) + ev.get("recover", 12)
+    for onde, nome in known:
+        if nome not in anims:
+            err.append(f"{onde}: animação '{nome}' não está em player_animations (python -m forge.melee build <arquivo>)")
+        elif abs(anims[nome]["animation_length"] * 20 - fim) > 0.01:
+            err.append(f"{onde}: windup + recover = {fim} mas a animação tem {anims[nome]['animation_length'] * 20:g} ticks")
+
+
+def _taunt(where, ev, refs, err):
+    err += [f"{where}.guard.{k}: campo desconhecido (o jogo ignoraria)" for k in ev.get("guard") or {} if k not in GUARD_FIELDS]
+    if ev.get("fx"):
+        refs.append((f"{where}.fx", ev["fx"]))
 
 
 def event_ticks(ev, phase_len):
@@ -420,6 +534,8 @@ def skill(sk: dict, fxs: dict, sims: dict):
     """
     if "ranks" in sk:
         return _ranked(sk, fxs, sims)
+    if "forms" in sk:
+        return _formed(sk, fxs, sims)
     err, warn = [], []
     if "passive" in sk:
         if sk.get("phases") or sk.get("events"):
@@ -448,6 +564,13 @@ def skill(sk: dict, fxs: dict, sims: dict):
         for k in ph:
             if k not in PHASE_FIELDS:
                 err.append(f"phases.{name}.{k}: campo desconhecido")
+    err += [f"target.{k}: campo desconhecido" for k in sk.get("target") or {} if k not in TARGET_FIELDS]
+    if (sk.get("target") or {}).get("lock", "start") not in ("start", "release"):
+        err.append("target.lock: use start (começo da conjuração) ou release (ao soltar)")
+    #  a fase "land" começa onde o projétil cai: sem um projétil na fase ativa ela nunca começaria
+    shots = [ev for ev in sk.get("events", []) if ev.get("type") == "projectile" and ev.get("phase", "active") == "active"]
+    if phases.get("land") and len(shots) != 1:
+        err.append(f"phases.land: precisa de exatamente um 'projectile' na fase active (tem {len(shots)})")
     known = set(fxs) | installed_fx()
     refs = []
     for name, ph in phases.items():
@@ -471,6 +594,20 @@ def skill(sk: dict, fxs: dict, sims: dict):
             for k in ("fx", "fx_hit", "fx_break"):
                 if ev.get(k):
                     refs.append((f"{where}.{k}", ev[k]))
+        if t in ("dash", "weapon_strike"):
+            _strike(where, ev.get("strike"), refs, err)
+        if t == "dash":
+            _dash(where, ev, refs, err)
+        if t == "windup_strike":
+            _windup(where, ev, sk, refs, err)
+        if t == "gesture":
+            _gesture(where, ev, sk, refs, err)
+        if t == "taunt":
+            _taunt(where, ev, refs, err)
+        if t == "projectile" and ev.get("arc") is not None:
+            err += [f"{where}.arc.{k}: campo desconhecido" for k in ev["arc"] if k not in ARC_FIELDS]
+            if (sk.get("target") or {}).get("type") != "ground":
+                err.append(f"{where}.arc: o arco cai no ponto-alvo; use target.type 'ground'")
         if t == "projectile" and ev.get("fx"):
             refs.append((f"{where}.fx", ev["fx"]))
             if ev.get("fx_impact"):
@@ -529,6 +666,31 @@ def skill(sk: dict, fxs: dict, sims: dict):
     return err, warn
 
 
+def _formed(sk: dict, fxs: dict, sims: dict):
+    """A skill e cada forma dela por arma ("forms": {família ou "shield": {caminho: valor}}, SkillDefinition.withForms)."""
+    import copy
+
+    from . import ranks as R
+    base = {k: v for k, v in sk.items() if k != "forms"}
+    err, warn = skill(base, fxs, sims)
+    familias = {p.stem for p in (ROOT / "src/main/resources/data/oldstories/oldstories/weapon_family").glob("*.json")}
+    for arma, patch in sk["forms"].items():
+        if arma != "shield" and arma not in familias:
+            err.append(f"forms.{arma}: não é família de arma nem 'shield'")
+            continue
+        variante = copy.deepcopy(base)
+        try:
+            for path, valor in patch.items():
+                R._set(variante, path, copy.deepcopy(valor), must_exist=False)
+        except ValueError as e:
+            err.append(f"forms.{arma}: {e}")
+            continue
+        e, w = skill(variante, fxs, sims)
+        err += [f"forms.{arma}: {m}" for m in e if m not in err]
+        warn += [f"forms.{arma}: {m}" for m in w if m not in warn]
+    return err, warn
+
+
 def _ranked(sk: dict, fxs: dict, sims: dict):
     from . import ranks as R
     err = R.shape_errors(sk["ranks"])
@@ -562,7 +724,7 @@ def _ranked(sk: dict, fxs: dict, sims: dict):
 # ---------------------------------------------------------------------------------------------- status no corpo
 
 STATUS_FIELDS = {"tint", "fx"}
-TINT_FIELDS = {"color", "alpha", "below", "fade"}
+TINT_FIELDS = {"color", "alpha", "below", "fade", "dirt"}
 
 
 def status_fx(sid: str, sfx: dict, local: set) -> list:

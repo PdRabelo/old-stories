@@ -1,0 +1,10 @@
+{
+  "name": "Golpe Esmagador: respingo",
+  "radius": 1.1,
+  "length": 60,
+  "layers": [
+    {"type": "decal", "name": "respingo", "from": 0, "to": 59, "search": 2, "lift": 0.013, "subdiv": 4,
+     "radius": [[0, 0.4], [0.06, 1], [1, 1]], "edge": {"noise": 0.0, "soft": 0.15},
+     "passes": [{"texture": "oldstories:blood_splat", "map": "forward", "tile": 1.0, "color": "#ffffff", "alpha": {"points": [[0, 0.85], [0.65, 0.75], [1, 0]], "ease": "smooth"}}]}
+  ]
+}

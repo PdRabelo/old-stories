@@ -1,0 +1,7 @@
+{
+  "name": "Maestria de Lança",
+  "description": "Lança na mão: mais dano e golpes mais rápidos.",
+  "icon": "oldstories:iron_spear",
+  "passive": {"stats": {"damage_spear": 4, "attack_speed_spear": 2}},
+  "ranks": {"max": 5, "values": {"passive.stats.damage_spear": [4, 8, 12, 16, 20], "passive.stats.attack_speed_spear": [2, 4, 6, 8, 10]}, "milestones": {"5": {"passive.stats.effect_percent_spear": 15}}, "notes": {"5": "A lança ignora 45% da defesa."}}
+}

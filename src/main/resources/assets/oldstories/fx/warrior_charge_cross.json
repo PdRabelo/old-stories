@@ -1,0 +1,20 @@
+{
+  "name": "Investida: corte cruzado",
+  "radius": 0.8,
+  "length": 12,
+  "layers": [
+    {"type": "light", "name": "risco_0", "from": 0, "to": 9, "texture": "oldstories:cross_slash_0",
+     "size": [[0, 0.9], [0.15, 1.25], [1, 1.35]],
+     "color": [[0, "#ffffff"], [0.3, "#fff1d6"], [1, "#8f8a86"]],
+     "alpha": {"points": [[0, 1], [0.35, 0.75], [1, 0]], "ease": "smooth"}},
+    {"type": "light", "name": "risco_1", "from": 1, "to": 10, "texture": "oldstories:cross_slash_1",
+     "size": [[0, 0.9], [0.15, 1.25], [1, 1.35]],
+     "color": [[0, "#ffffff"], [0.3, "#fff1d6"], [1, "#8f8a86"]],
+     "alpha": {"points": [[0, 1], [0.35, 0.75], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 1, "rate": 9, "essential": true,
+     "sprite": "oldstories:steel_spark", "frames": "random", "blend": "additive",
+     "shape": {"kind": "sphere", "radius": 0.15}, "life": [5, 9], "dir": "away", "speed": [0.12, 0.26],
+     "drag": 0.87, "gravity": 0.035, "collide": true, "size": [[0, 0.06], [1, 0.025]], "size_var": 0.3,
+     "color": [[0, "#fff1d6"], [0.5, "#ffb35a"], [1, "#b0502a"]], "alpha": [[0, 1], [0.7, 0.9], [1, 0]]}
+  ]
+}

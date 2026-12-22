@@ -1,0 +1,7 @@
+{
+  "name": "Segundo Fôlego",
+  "description": "Matar um inimigo devolve stamina.",
+  "icon": "oldstories:skill_second_wind",
+  "passive": {"stats": {"stamina_on_kill": 6}},
+  "ranks": {"max": 5, "values": {"passive.stats.stamina_on_kill": [6, 9, 12, 15, 18]}, "milestones": {"5": {"passive.stats.stamina_on_skill_kill": 18}}, "notes": {"5": "Matar com uma skill devolve o dobro."}}
+}

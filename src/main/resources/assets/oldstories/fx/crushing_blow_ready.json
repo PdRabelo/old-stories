@@ -1,0 +1,25 @@
+{
+  "name": "Golpe Esmagador: preparo",
+  "radius": 1.0,
+  "length": 10,
+  "layers": [
+    {"type": "particle", "name": "junta", "from": 0, "to": 7, "rate": [[0, 3], [1, 7]], "essential": true,
+     "shape": {"kind": "ring", "radius": 1.15}, "offset": [0, 0.08, 0], "life": [7, 11], "dir": "in",
+     "speed": [0.08, 0.13], "size": [[0, 0.1], [1, 0.24]], "drag": 0.95, "sprite": "oldstories:dust_puff",
+     "frames": "random", "gravity": -0.002, "collide": true, "size_var": 0.35, "color": "#ffffff",
+     "ground_tint": 0.85, "alpha": {"points": [[0, 0], [0.4, 0.6], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "pedrinhas", "from": 4, "to": 9, "rate": 1.6,
+     "shape": {"kind": "disc", "radius": 0.7}, "offset": [0, 0.05, 0], "life": [5, 8], "dir": "up",
+     "speed": [0.05, 0.1], "sprite": "oldstories:stone_chip", "frames": "random", "gravity": 0.045,
+     "drag": 0.96, "collide": true, "size": [[0, 0.05], [1, 0.045]], "size_var": 0.45, "color": "#ffffff",
+     "ground_tint": 1.0, "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "sound", "name": "som_preparo", "from": 0, "to": 0,
+     "sound": "oldstories:fx.crushing_blow_ready", "volume": 0.7, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_couro", "from": 0, "to": 0,
+     "sound": "minecraft:item.armor.equip_leather", "volume": 0.8, "pitch": 0.8, "pitch_var": 0.05,
+     "source": "player"},
+    {"type": "sound", "name": "som_metal", "from": 5, "to": 5,
+     "sound": "minecraft:item.armor.equip_chain", "volume": 0.4, "pitch": 0.8, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

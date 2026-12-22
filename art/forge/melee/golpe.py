@@ -20,6 +20,8 @@ Canais de uma chave:
   perna_d / perna_e=(pitch, yaw, roll)  sem chave nenhuma, as pernas andam como no jogo
   item_d=(x, y, z)              o pulso à mão: valores crus do osso right_item (graus); sem isso, o pulso dobra
                                 sozinho (até 80°) para a lâmina chegar aonde a chave pede
+  giro_d=(graus,)               a arma roda na mão em volta do próprio cabo, por cima do pulso (0 = como fica parada;
+                                180 = o outro lado na frente). Punho e ponta não saem do lugar.
 """
 from __future__ import annotations
 
@@ -37,6 +39,7 @@ from . import rig
 FAMILIAS = ROOT.parent / "src" / "main" / "resources" / "data" / "oldstories" / "oldstories" / "weapon_family"
 SAIDA = ROOT.parent / "src" / "main" / "resources" / "assets" / "oldstories" / "player_animations"
 FPS = 40
+SUB_GIRO = 4        # a arma rodando no cabo passa perto da trava dos ângulos: 4x mais quadros no osso do item
 
 HIP = np.array([0.0, 12.0, 0.0])            # a cintura (giro do tronco), espaço A
 ROOT_PIVOT = np.array([0.0, 0.75 / (rig.MODEL_SCALE / 16.0), 0.0])   # o pivô do osso body (0,75 bloco)
@@ -47,7 +50,7 @@ LEG = {"d": rig.part_to_a(rig.PARTS["right_leg"][0]), "e": rig.part_to_a(rig.PAR
 AVISOS: set = set()
 
 ROT_CANAIS = ("quadril", "tronco", "cabeca", "braco_d", "braco_e", "perna_d", "perna_e")
-VEC_CANAIS = ("quadril_pos", "mao_d", "mao_e", "lamina_d", "lamina_e", "item_d")
+VEC_CANAIS = ("quadril_pos", "mao_d", "mao_e", "lamina_d", "lamina_e", "item_d", "giro_d")
 
 
 def rot_a(pitch=0.0, yaw=0.0, roll=0.0):
@@ -142,9 +145,23 @@ def pulso(R_arm_a, blade, side="d"):
     return _axis_angle(eixo, min(ang, PULSO_MAX))
 
 
-def item_pal(Rw):
-    """O pulso → valores do osso right_item/left_item (graus): a biblioteca gira Rz(−y)·Ry(−z)·Rx(−x)."""
-    e = rig.euler_zyx(Rw)
+def giro_no_cabo(Rw, graus):
+    """A arma roda ``graus`` em volta do próprio cabo: o pulso novo e a posição do osso (pixels). O osso gira em volta
+    da origem da mão, e o cabo passa ao lado dela: a posição desfaz esse desvio."""
+    disp = rig.item_display()
+    eixo = _unit(disp[:3, :3] @ (rig.TIP_ITEM - rig.GRIP_ITEM))
+    centro = disp[:3, 3] / rig.PX                       # o centro do item, um ponto da linha do cabo
+    S = _axis_angle(eixo, math.radians(graus))
+    p = Q_HAND @ Rw @ (centro - S @ centro)
+    return Rw @ S, [p[0], -p[1], p[2]]
+
+
+def item_pal(Rw, prev=None):
+    """O pulso → valores do osso right_item/left_item (graus): a biblioteca gira Rz(−y)·Ry(−z)·Rx(−x).
+    prev = os valores do quadro anterior: escolhe a solução mais perto deles (giros grandes)."""
+    if prev is not None:
+        prev = np.radians([-prev[0], -prev[2], -prev[1]])
+    e = rig.euler_zyx(Rw, prev)
     return [-math.degrees(e[0]), -math.degrees(e[2]), -math.degrees(e[1])]
 
 
@@ -332,18 +349,27 @@ class Golpe:
             out["right_item"] = np.asarray(Ri, float)
         return out
 
+    def _rodando(self, t):
+        s = self._canal("giro_d", t)
+        return s is not None and float(s[0][0]) != float(s[1][0])
+
     # --- cozimento ---
 
     def cozinhar(self):
         """{osso: {"rotation": {t: [x, y, z]}, "position": {...}}} nos valores do arquivo da biblioteca."""
-        n = int(round(self.fim * FPS / 20.0))
+        n = int(round(self.fim * FPS / 20.0)) * SUB_GIRO
         bones: dict = {}
         prev: dict = {}
         for i in range(n + 1):
-            t = i * 20.0 / FPS
+            t = i * 20.0 / (FPS * SUB_GIRO)
+            entre = i % SUB_GIRO != 0           # quadro a mais: só o item, e só enquanto a arma roda na mão
+            if entre and not self._rodando(t):
+                continue
             key = f"{t / 20.0:.4f}".rstrip("0").rstrip(".") if t else "0.0"
             pose = self.amostra(t)
             for nome, valor in pose.items():
+                if entre and nome != "right_item":
+                    continue
                 if nome == "root":
                     R, p = valor
                     e = rig.euler_zyx(R, prev.get("body"))
@@ -353,11 +379,16 @@ class Golpe:
                     _put(bones, "body", key, rot, pos)
                     continue
                 if nome in ("right_item", "left_item"):
-                    vals = list(valor) if np.ndim(valor) == 1 else item_pal(valor)
+                    giro = self._vec("giro_d", t) if nome == "right_item" and np.ndim(valor) == 2 else None
+                    pos = None
+                    if giro is not None:
+                        valor, pos = giro_no_cabo(valor, float(giro[0]))
+                    vals = (list(valor) if np.ndim(valor) == 1
+                            else item_pal(valor, prev.get(nome) if giro is not None else None))
                     if nome in prev:
                         vals = [prev[nome][i] + ((vals[i] - prev[nome][i] + 180) % 360 - 180) for i in range(3)]
                     prev[nome] = vals
-                    _put(bones, nome, key, vals, None)
+                    _put(bones, nome, key, vals, pos)
                     continue
                 R, origin = valor
                 x0, y0, z0 = rig.PARTS[nome][0]

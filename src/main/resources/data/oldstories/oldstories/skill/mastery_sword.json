@@ -1,0 +1,7 @@
+{
+  "name": "Maestria de Espada",
+  "description": "Espada na mão: mais dano e golpes mais rápidos.",
+  "icon": "oldstories:short_sword",
+  "passive": {"stats": {"damage_sword": 4, "attack_speed_sword": 2}},
+  "ranks": {"max": 5, "values": {"passive.stats.damage_sword": [4, 8, 12, 16, 20], "passive.stats.attack_speed_sword": [2, 4, 6, 8, 10]}, "milestones": {"5": {"passive.stats.effect_chance_sword": 15}}, "notes": {"5": "A espada faz sangrar com mais frequência."}}
+}

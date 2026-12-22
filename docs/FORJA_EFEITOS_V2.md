@@ -1369,3 +1369,56 @@ coluna), os outros blocos saíam sempre na mesma variante, e caminho, terra arad
 - **Migração `stone_lance` (2026-11-27):** feita na forja V2 sem Java novo (ficha `art/forge/fichas/skill_stone_lance.md`): `stone_lance_cast`, `stone_lance_flight` (lança em `ribbon` + poeira `along_path`) e `stone_lance_impact` (cone cravado, rachadura radial, tremor). JSON antigo em `art/forge/out/fx/_installed_before_v2/stone_lance.json`. Aguarda teste no jogo. Com ela, as seis skills do Elementalista estão migradas; resta a limpeza da 11.3 (avisar antes de apagar).
 
 - **Limpeza da seção 11.3 (2026-11-27), javac sem Gradle passou:** `wind_field`/`wind_sea`, `iron_outcrop_harvest` e `veil_druse_harvest` migrados para V2 (módulos `art/forge/fx/skills/wind.py` e `harvest.py`; receita de som nova `ore`; sprite `wind_straw`); `AmbientEffect` e `HarvestNodeBlock` tocam por `FxNet`. Apagados: `FxRuntime`, `FxEmitter`, `FxParticles`, `FxScript` (e o registro `data/.../fx`), o formato antigo de skill (`SkillEffects`, `SkillEffect`, campo `effect` do `SkillDefinition`, ramos legados do `SkillManager`/`SkillCommands`), `/oldstories fx list` e `fx play` (ficam `fx send` e `fx ambient`), e a forja V1 (`art/forge/fx/core.py`, `qa.py`, `__main__.py`, `scripts/`). `art/forge/fx/preview.py` foi apagado por engano e **recriado** só com o que o V2 usa (câmera, chão e caixas de referência); a prévia pode ter diferenças visuais pequenas de fundo. Aguardando teste no jogo.
+
+### Skills corporais — `dash`, `weapon_strike`, `forms` (2026-12-22; `javac` direto passou, aguardando teste no jogo)
+
+Feito para a Investida (`warrior_charge`); serve às skills que batem com a arma na mão. O modelo é o JSON dela.
+
+- **`weapon_strike`** `{"type": "weapon_strike", "strike": {...}}`: o golpe da arma na mão, pela conta do golpe comum
+  (`MeleeStrike`). `strike`: `power`, `power_mul`, `shape`, `max_targets`, `controls` (lista de `{push, stun, max_size}`),
+  `hit_fx` (troca o acerto pesado da arma), `mark_fx` (efeito a mais no alvo). Vira para a mira do tick do evento. Não
+  tem animação nem trava próprias: para isso, `windup_strike` ou `dash`.
+- **`dash`** (`DashSpec`): corre em linha reta e golpeia no fim. `delay`, `speed`, `distance`, `stop`
+  (`target`/`behind`/`none`), `gap`, `behind`, `pass_width`, `fx_run`, `fx_stop`, `run_anim`, `strike_anim`,
+  `strike_delay`, `recover`, `trail` (`blade`/`sound`/`none`), `strike`. O movimento é do cliente (`DashMotion`, o mesmo no
+  robô do laboratório); o servidor (`DashServer`) acompanha, acerta e trava as outras ações.
+- **`windup_strike`** (`WindupSpec`, feito para o Golpe Esmagador): ergue a arma na conjuração e descarrega no fim dela. O
+  evento fica no tick 0 da fase `active`; o preparo é `phases.cast` e começa sozinho.
+  - `heavy`: potência em vezes o pesado da arma na mão (com `power_mul` por forma). Sem `shape`, o golpe **é** o pesado
+    dela (acertos, outra mão, costas).
+  - `shape`, `max_targets`, `active`, `area` (multiplica a área: marco de rank), `controls`, `hit_fx`, `mark_fx`.
+  - `speed`: a linha corre pelo chão a tantos blocos por tick e fere quem alcança; de `range` para cima, sai inteira num
+    tick. Segue degrau, para em parede e buraco, e não depende mais do corpo (o Arrastão pode usar).
+  - `effect` `{mul, ticks, percent, distance}`: o efeito da arma garantido. Vale também dentro de qualquer `strike`.
+  - `fx` nos pés com o raio do alcance; `wide_fx` no lugar dele quando `area` passa de 1 (o `ground_wave` não cresce
+    com o raio).
+  - `again` `{delay, range, fx, ground_fx}`: segundo impacto no mesmo alvo; a esquiva o cancela.
+  - `body` `{anim, windup, freeze, recover, step, glint_fx, glint_at, break_push}`: `windup` é o preparo com que a animação
+    foi escrita; o de verdade estica ou encurta essa parte. `windup + recover` = duração da animação.
+  - Servidor: `WindupServer`. Corpo (cliente e robô do laboratório): `WindupMotion`. Desenho: `ClientWindup`.
+- **`gesture`** (`GestureSpec`, feito para o Brado): gesto com a arma, sem golpe. Fica no tick 0 da fase `active`; o preparo é
+  `phases.cast`. `anim`, `windup`, `freeze`, `recover` como no `body` do `windup_strike` (`windup + recover` = duração da
+  animação), `break_push`, `beats` (ticks do preparo em que toca `beat_fx`; esticam com o preparo de verdade). A esquiva
+  cancela no preparo e corta a recuperação. Servidor: `GestureServer`; corpo e pacote são os do `windup_strike`.
+- **`taunt`** (`Taunts`): `radius`, `height`, `ticks`, `travel` (ticks da onda até a borda; cada mob é provocado quando ela
+  chega), `boss` (fração do tempo), `voices` (quantos respondem com a própria voz), `fx` (recebe o raio), `status`
+  (efeito a mais nos provocados) e `guard` `{ticks, percent, per_mob, per_mob_max, allies}`, a redução de dano. Pede linha
+  de visão. O alvo fica preso em `RpgMob.taunt`, por cima da ameaça; no fim a ameaça iguala a maior. Estados: `taunted`
+  (Provocado, com marca) e `braced` (Firme, passo 7 do `DamagePipeline`).
+- **`forms`**: `{"shield": {"caminho.do.campo": valor}, ...}`, com os caminhos dos marcos. Chave = `shield` (vale antes)
+  ou o caminho da família da arma. É aplicado por cima de cada rank, então **não ponha numa forma um campo que cresce por
+  rank**: para isso existe `power_mul`.
+- **Animação de skill**: `{"id", "length", "loop_from"}`, em `player_animations/`, feita na forja `melee`.
+- Skill com um desses eventos só sai com arma de corpo a corpo na mão. O `qa.py` confere campos, efeitos e animações.
+
+**Forma `body` (2026-12-22):** partícula na pele da entidade seguida (`client/render/BodySkin.java`). O `GeoRpgMobRenderer`
+sorteia 24 pontos por tick nas faces desenhadas, na pose do quadro; quem não é GeckoLib usa a caixa do corpo. Tamanho,
+velocidade e `offset` da camada seguem o volume da hitbox (1 = jogador, de 0,45 a 1,6). `height` = só até essa fração da altura (lama: 0,4); `dir: away` sai pela
+normal da pele. Usam: Queimando e Molhado. Prévia: `python -m forge.fx.v2.onbody`.
+
+**Tinta de status nos mobs GeckoLib (2026-12-22):** `GeoStatusTintLayer`, porque a `StatusTintLayer` só entra em
+`LivingEntityRenderer`. Mesma conta de altura; `below` 1 pinta o corpo todo, mesmo o que passa da hitbox.
+
+**Pele suja (`tint.dirt`, 2026-12-22):** manchas da cor na fração `dirt` da pele, texel a texel, mais fortes embaixo
+(`DirtTextures.java`; prévia: 5º número do `--tint` do `onbody`). É o Enlameado, que perdeu a partícula `muddy_body`.
+Pele de jogador vinda da rede não dá para ler: recebe um véu liso da cor.

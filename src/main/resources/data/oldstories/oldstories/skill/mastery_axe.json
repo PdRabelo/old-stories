@@ -1,0 +1,7 @@
+{
+  "name": "Maestria de Machado",
+  "description": "Machado na mão: mais dano e golpes mais rápidos.",
+  "icon": "oldstories:iron_war_axe",
+  "passive": {"stats": {"damage_axe": 4, "attack_speed_axe": 2}},
+  "ranks": {"max": 5, "values": {"passive.stats.damage_axe": [4, 8, 12, 16, 20], "passive.stats.attack_speed_axe": [2, 4, 6, 8, 10]}, "milestones": {"5": {"passive.stats.effect_stacks_axe": 2}}, "notes": {"5": "O sangramento acumula até 5 vezes."}}
+}

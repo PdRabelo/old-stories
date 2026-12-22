@@ -167,3 +167,72 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
   `python -m forge.fx.v2.compose seq arcane_blast arcane_blast_cast@0:12 arcane_blast_pulse@10 arcane_blast_echo@22`
   (`:12` corta a conjuração onde o servidor a solta). O cartão de um efeito só não mostra o eco por cima do pulso.
 
+## Lâmina de Vento, C5 (wind_blade, 2026-12-22; prévia ainda sem o parecer do usuário)
+- **Forma que voa deitada** (lâmina, disco): uma folha chapada some em primeira pessoa, porque a câmera está no plano do
+  voo. Faça uma cunha: `mesh` `funnel` baixo, `profile` com o raio maior no meio, textura só no arco da frente (a
+  frente é `u = 0`, na emenda da textura). A malha gira com o rumo, mas não inclina quando o tiro sobe ou desce.
+- **Lâmina que lê como prato:** o problema é o miolo cheio. Lua crescente com borda de dentro nítida e chifres afiados
+  resolve, mesmo com arco aberto.
+- **Fiapo de ar:** um traço só por quadro, quase reto, com `roll=False`. O padrão gira cada partícula ao acaso: o leque
+  de um corte horizontal virava asterisco. Arco de `ring` já é centrado na frente (não precisa de `yaw`).
+- **Skill de vento precisa de vento em volta, não só da forma:** a lâmina limpa foi "faltou vento". Correntes (fitas compridas de
+  idades diferentes), volutas (traço que se enrola, `frames="life"`), pó do chão.
+- **Ar correndo sobre uma forma:** máscara só em `u` na textura e riscos repetindo em `v`, com `scroll`; `fade` cuida das bordas.
+- **Projétil se julga contra uma fila de mobs e por trás:** `compose shot ... --behind`.
+
+## Investida, G1 do Guerreiro (warrior_charge, 2026-12-22)
+- **Passo é som gravado, nunca sintetizado:** os passos feitos em código foram reprovados ("não parecem passos"). Use o
+  som do bloco pisado e cale o passo automático do jogo durante a corrida, para não dobrar.
+- **Skill com a arma na mão:** use `dash`, `weapon_strike` e `forms` (`FORJA_EFEITOS_V2.md`, "Skills corporais"); não
+  escreva Java novo. O que muda por arma vai em `forms`; o que cresce por rank fica no `values`.
+- **O golpe sai um tick depois da parada:** no mesmo tick não dá para ver o golpe sair.
+- **Nunca gire a câmera do jogador:** quem atravessa o alvo gira só o corpo, na animação (volta completa, de frente
+  para o alvo no meio dela).
+- **Antes de entregar, sem Gradle:** `javac` do projeto inteiro para uma pasta temporária (menos de um minuto) e o JSON
+  lido por `SkillDefinition.CODEC`, imprimindo cada rank e forma. Pega erro de API e de caminho sem abrir o jogo.
+
+## Incêndio, C5 (2026-12-22)
+- **Raio de malha é fração do raio do efeito**; posição e tamanho de partícula são em blocos. Num efeito de raio 3, `radius` 3 na
+  malha desenhou um anel de 9.
+- **Dano atrasado pede um efeito no tick dele** (o QA cobra): separar em dois, o que corre (`burst`) e o que pega (`catch`).
+- **Reação que renova o próprio estado vira laço infinito:** o estado que ela deixa tem de durar menos que a recarga de quem
+  a dispara.
+
+## Brado, G1 do Guerreiro (war_cry, 2026-12-22)
+- **Gesto sem golpe é `gesture`, provocação e redução de dano é `taunt`**; não escreva Java novo.
+- **Cadência:** duas batidas a 3 ticks uma da outra viram um borrão. Recuo grande, queda em pouco mais de 1 tick, trava de 2 e
+  8 ticks entre elas.
+- **Espadão não bate no chão de gume:** ninguém entende. Ponta para baixo, duas mãos, cravado e arrancado. A prévia esconde o
+  que está sob o chão (`_corpos(..., chao=True)`), senão a lâmina enterrada parece torta.
+- **Agrupar armas esconde defeito:** com um vídeo por arma apareceu que a câmera olhava a lâmina de ponta no brado e a arma
+  sumia. Confira o momento-chave de cada arma lado a lado; se sumir, compare a direção da lâmina com a da câmera antes de
+  mexer no gesto.
+- **Vermelho translúcido sobre grama vira laranja ou marrom:** tinta leve no chão, vermelho forte só na parede e nas
+  partículas.
+- **Malha grande em pente na prévia** era o limite de amostras do `preview.py` (já subiu para 4096), não o efeito.
+
+## Golpe Esmagador, G1 do Guerreiro (crushing_blow, 2026-12-22)
+- **Golpe com preparo é `windup_strike`**; não escreva Java novo. O que muda por arma vai em `forms`, o que cresce por
+  rank em `heavy`, `area` e `effect.mul`.
+- **Potência relativa ao pesado da arma**, nunca um número só para todas: em três armas o número único da spec batia
+  menos que o pesado, que é grátis. Confira também os alcances contra as armas de hoje.
+- **A animação tem o preparo fixo; o jogo estica essa parte.** Escreva uma só, com o preparo do rank 1.
+- **Pose de pancada em graus do mundo:** copiar as chaves do pesado e exagerar jogava a arma para trás do corpo.
+- **`ground_wave` não cresce com o raio:** a área maior de um rank pede um segundo efeito (`_wide`).
+- **Prévia com o modelo de verdade na mão** (`forge/melee/esmagador.py`): foi o que mostrou a lança apontando para baixo e o
+  brilho solto da adaga.
+- **Confira os números pelo codec**, imprimindo cada rank e arma ao lado da tabela da ficha: pega forma que esqueceu um
+  campo.
+- **Fogo "muito 2d":** língua de uma cor só, virada para a câmera, é recorte de papel. Volume = malha em pé (`funnel` com a
+  textura de línguas, duas paredes de raios diferentes girando ao contrário), partícula com o calor pintado dentro do desenho
+  em duas camadas (escura atrás, clara na frente), luz no chão e fumaça. Pé da língua redondo: reto, lê como cartão.
+- **Estado ruim não cerca o corpo:** a gola de fogo em volta de quem estava Queimando "parece um buff". Anel ou parede em volta
+  = proteção; dano sai de dentro do corpo (línguas na pele e um fio de fumaça).
+- **Efeito preso ao corpo: ver em cima dos mobs antes de entregar.** `python -m forge.fx.v2.onbody <skill> <efeito> --gif` põe o
+  efeito em 12 corpos (peixe, lobo, sapo, gigante...) com o modelo escondendo a partícula. O Queimando em `column` tinha
+  ficado enterrado (89% no olho da cripta). Use a forma `body` (`body_skin()`): nasce na pele do modelo e cresce com ele.
+- **`column`, `ring` e `disc` com menos de 2 partículas por tick nascem sempre no mesmo lado:** o ângulo é repartido entre as
+  do tick, não sorteado. Para gotejar em volta, `sphere` ou `body`.
+- **Estado que dura é aspecto, não chuva de partícula:** gotas do Molhado a 1,6 por tick ficaram "muito freneticas" (agora 0,12,
+  lentas) e pingo de barro lia como pedra. Lama virou mancha na pele (`dirt` no `status_fx`). Conte as gotas visíveis por vez:
+  uma ou duas bastam.

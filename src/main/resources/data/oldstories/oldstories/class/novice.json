@@ -1,6 +1,7 @@
 {
   "name": "Aprendiz",
   "evolutions": [
-    {"class": "oldstories:mage", "level": 5}
+    {"class": "oldstories:mage", "level": 5},
+    {"class": "oldstories:warrior", "level": 5}
   ]
 }

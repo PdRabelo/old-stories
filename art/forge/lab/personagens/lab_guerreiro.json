@@ -1,5 +1,5 @@
 {
-  "_doc": "Guerreiro de referência do laboratório (docs/CLASSE_GUERREIRO.md 9, docs/COMBATE_CORPO_A_CORPO.md 11). A classe Guerreiro ainda não existe no mod: o laboratório usa a classe lab_guerreiro (sem skills, só do pacote labteste) e o golpe básico da arma. Nível do mob, 3 pontos por nível depois do 1: metade em FOR, um quarto em VIT e um quarto em AGI. Espada de treino da Guilda e escudo; a variante vidro vai de espadão (tudo em FOR) e a resistente de meia VIT. Trocar aqui muda todos os lotes novos. Variantes por arma (espada, espadao, machado, maca, lanca, adaga, adagas, katar): os mesmos pontos da referência, com a arma de treino da família (escudo nas de uma mão); o lote 'armas' compara o golpe básico de cada uma.",
+  "_doc": "Guerreiro de referência do laboratório (docs/CLASSE_GUERREIRO.md 9, docs/COMBATE_CORPO_A_CORPO.md 11). A classe Guerreiro ainda não existe no mod: o laboratório usa a classe lab_guerreiro (sem skills, só do pacote labteste) e o golpe básico da arma. Nível do mob, 3 pontos por nível depois do 1: metade em FOR, um quarto em VIT e um quarto em AGI. Espada de treino da Guilda e escudo; a variante vidro vai de espadão (tudo em FOR) e a resistente de meia VIT. Trocar aqui muda todos os lotes novos. As variantes são a repartição dos pontos; a arma é outra coisa: `lab armas --armas <item, padrão ou conjunto>` e `lab cerebro --arma <item>` põem qualquer arma na mão de qualquer variante (armas.py).",
   "classe": "oldstories:lab_guerreiro",
   "variantes": {
     "referencia": {
@@ -13,46 +13,6 @@
     "resistente": {
       "strength": "1/2",
       "vitality": "1/2"
-    },
-    "espada": {
-      "strength": "1/2",
-      "vitality": "1/4",
-      "agility": "1/4"
-    },
-    "espadao": {
-      "strength": "1/2",
-      "vitality": "1/4",
-      "agility": "1/4"
-    },
-    "machado": {
-      "strength": "1/2",
-      "vitality": "1/4",
-      "agility": "1/4"
-    },
-    "maca": {
-      "strength": "1/2",
-      "vitality": "1/4",
-      "agility": "1/4"
-    },
-    "lanca": {
-      "strength": "1/2",
-      "vitality": "1/4",
-      "agility": "1/4"
-    },
-    "adaga": {
-      "strength": "1/2",
-      "vitality": "1/4",
-      "agility": "1/4"
-    },
-    "adagas": {
-      "strength": "1/2",
-      "vitality": "1/4",
-      "agility": "1/4"
-    },
-    "katar": {
-      "strength": "1/2",
-      "vitality": "1/4",
-      "agility": "1/4"
     }
   },
   "equipamento": [
@@ -74,107 +34,9 @@
     },
     {
       "slot": "mainhand",
-      "item": "oldstories:training_greatsword",
+      "item": "oldstories:iron_greatsword",
       "variantes": [
         "vidro"
-      ]
-    },
-    {
-      "slot": "mainhand",
-      "item": "oldstories:guild_sword",
-      "variantes": [
-        "espada"
-      ]
-    },
-    {
-      "slot": "offhand",
-      "item": "minecraft:shield",
-      "variantes": [
-        "espada"
-      ]
-    },
-    {
-      "slot": "mainhand",
-      "item": "oldstories:training_greatsword",
-      "variantes": [
-        "espadao"
-      ]
-    },
-    {
-      "slot": "mainhand",
-      "item": "oldstories:training_axe",
-      "variantes": [
-        "machado"
-      ]
-    },
-    {
-      "slot": "offhand",
-      "item": "minecraft:shield",
-      "variantes": [
-        "machado"
-      ]
-    },
-    {
-      "slot": "mainhand",
-      "item": "oldstories:training_mace",
-      "variantes": [
-        "maca"
-      ]
-    },
-    {
-      "slot": "offhand",
-      "item": "minecraft:shield",
-      "variantes": [
-        "maca"
-      ]
-    },
-    {
-      "slot": "mainhand",
-      "item": "oldstories:training_spear",
-      "variantes": [
-        "lanca"
-      ]
-    },
-    {
-      "slot": "offhand",
-      "item": "minecraft:shield",
-      "variantes": [
-        "lanca"
-      ]
-    },
-    {
-      "slot": "mainhand",
-      "item": "oldstories:training_dagger",
-      "variantes": [
-        "adaga"
-      ]
-    },
-    {
-      "slot": "offhand",
-      "item": "minecraft:shield",
-      "variantes": [
-        "adaga"
-      ]
-    },
-    {
-      "slot": "mainhand",
-      "item": "oldstories:training_dagger",
-      "variantes": [
-        "adagas"
-      ]
-    },
-    {
-      "slot": "mainhand",
-      "item": "oldstories:training_katar",
-      "variantes": [
-        "katar"
-      ]
-    },
-    {
-      "slot": "offhand",
-      "item": "oldstories:training_dagger",
-      "variantes": [
-        "adagas"
       ]
     }
   ]

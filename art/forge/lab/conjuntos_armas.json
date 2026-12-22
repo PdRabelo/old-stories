@@ -1,0 +1,5 @@
+{
+  "_doc": "Conjuntos de armas com nome para `python -m forge lab armas --armas <conjunto>`. Cada entrada é um item, um padrão (iron_*) ou item+mão esquerda. Uma linha nova por conjunto; não precisa mexer no Python.",
+  "ferro": ["short_sword", "iron_*", "iron_dagger+iron_dagger"],
+  "madeira": ["ford_*", "ford_dagger+ford_dagger"]
+}

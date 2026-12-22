@@ -324,18 +324,31 @@ class Build:
                 out[no["skill"]] = [(r["skill"], int(r.get("rank", 1))) for r in no.get("requires", [])]
         return out
 
+    def alternativas(self) -> dict[str, list[tuple[str, int]]]:
+        """O `requires_any` de cada nó: basta um da lista."""
+        cls = _json(DADOS / "class" / f"{self.classe.split(':')[-1]}.json")
+        out: dict[str, list[tuple[str, int]]] = {}
+        for tid in cls.get("trees", []):
+            arvore = _json(DADOS / "skill_tree" / f"{tid.split(':')[-1]}.json")
+            for no in arvore.get("nodes", []):
+                if no.get("requires_any"):
+                    out[no["skill"]] = [(r["skill"], int(r.get("rank", 1))) for r in no["requires_any"]]
+        return out
+
     def ranks(self, nivel: int, fonte: Fonte) -> tuple[dict[str, int], int, list[str]]:
         """Os ranks no nível: os pontos ganhos gastos na ordem da build, pulando o que não dá (em construção, rank
         máximo, pré-requisito). Devolve os ranks, os pontos que sobraram e as entradas puladas."""
         pontos = self.por_nivel * (nivel - self.desde + 1) if nivel >= self.desde else 0
         req = self.requisitos()
+        um_de = self.alternativas()
         ranks: dict[str, int] = {}
         pulados: list[str] = []
         for sid in self.ordem:
             if pontos <= 0:
                 break
             ok = (fonte.existe(sid) and ranks.get(sid, 0) < fonte.max_rank(sid)
-                  and all(ranks.get(s, 0) >= r for s, r in req.get(sid, [])))
+                  and all(ranks.get(s, 0) >= r for s, r in req.get(sid, []))
+                  and (sid not in um_de or any(ranks.get(s, 0) >= r for s, r in um_de[sid])))
             if not ok:
                 pulados.append(sid)
                 continue

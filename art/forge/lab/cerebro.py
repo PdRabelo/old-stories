@@ -134,12 +134,16 @@ def kit(classe: str = "elementalist") -> list[dict]:
 
 # --- personagem -----------------------------------------------------------------------------------------------------
 
-def personagem(nivel_mob: int, classe: str = "elementalist", variante: str = "referencia") -> dict:
+def _referencia(classe: str) -> dict:
     arq = AQUI / "personagens" / f"{classe}.json"
     if not arq.exists():
         arq = AQUI / "personagens" / "elementalist.json"     # as classes de variante do laboratório
-    p = json.loads(arq.read_text(encoding="utf-8"))
-    frac = {k: Fraction(v) for k, v in p["variantes"][variante].items()}
+    return json.loads(arq.read_text(encoding="utf-8"))
+
+
+def pontos_de(nivel_mob: int, classe: str = "elementalist", variante: str = "referencia") -> dict[str, int]:
+    """Os pontos do nível repartidos pelas frações da variante, sem olhar o equipamento."""
+    frac = {k: Fraction(v) for k, v in _referencia(classe)["variantes"][variante].items()}
     total = POINTS_PER_LEVEL * max(0, nivel_mob - 1)
     pontos = {}
     resto = total
@@ -148,22 +152,31 @@ def personagem(nivel_mob: int, classe: str = "elementalist", variante: str = "re
         n = resto if i == len(chaves) - 1 else min(resto, math.ceil(total * frac[k]))
         pontos[k] = n
         resto -= n
-    pontos = {k: v for k, v in pontos.items() if v > 0}
+    return {k: v for k, v in pontos.items() if v > 0}
+
+
+def personagem(nivel_mob: int, classe: str = "elementalist", variante: str = "referencia", arma=None) -> dict:
+    """O personagem de referência. `arma` (armas.Arma) troca as duas mãos pelas dela e mantém o resto. Os pontos já
+    saem com os requisitos do equipamento pagos (armas.cumprir)."""
+    from . import armas as AR
+    pontos = pontos_de(nivel_mob, classe, variante)
     equip = {}
-    for e in p.get("equipamento", []):
+    for e in _referencia(classe).get("equipamento", []):
         if "variantes" in e and variante not in e["variantes"]:
             continue
         if 1 + pontos.get("intelligence", 0) >= e.get("intelligence_min", 0):
             equip[e["slot"]] = e["item"]
-    return {"variante": variante, "pontos": pontos, "equipamento": equip}
+    if arma is not None:
+        equip = {k: v for k, v in equip.items() if k not in ("mainhand", "offhand")} | arma.equipamento()
+    return {"variante": variante, "pontos": AR.cumprir(pontos, equip, classe), "equipamento": equip}
 
 
-def kit_completo(classe: str, nivel_mob: int, variante: str = "referencia") -> list[dict]:
+def kit_completo(classe: str, nivel_mob: int, variante: str = "referencia", arma=None) -> list[dict]:
     """O kit das skills da barra mais, se o personagem leva arma de corpo a corpo, o golpe básico dela
     (golpes.kit_golpe: a família, o alcance, o compromisso do primeiro golpe, a carga do pesado, o escudo)."""
     from . import golpes as G
     out = kit(classe)
-    g = G.kit_golpe(personagem(nivel_mob, classe, variante)["equipamento"])
+    g = G.kit_golpe(personagem(nivel_mob, classe, variante, arma)["equipamento"])
     if g:
         out.append(g)
     return out

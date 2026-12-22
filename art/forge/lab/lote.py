@@ -86,7 +86,7 @@ def montar(nome: str, mobs: list[str] | None = None, arenas: list[str] | None = 
 
 
 def _lutas_f4(mobs, arenas, niveis, estilos, pontos, sementes, inerte, variante, max_s, dist, classe,
-              com_classe: bool) -> list[Luta]:
+              com_classe: bool, arma=None) -> list[Luta]:
     """As lutas de uma classe. Com várias classes no lote, a classe entra no id (<mob>.<arena>.<classe>.<bot>)."""
     from . import cerebro as C
     kit = C.kit(classe)
@@ -97,8 +97,8 @@ def _lutas_f4(mobs, arenas, niveis, estilos, pontos, sementes, inerte, variante,
         patamar = K.carregar(m).patamar
         segundos = max_s or MAX_S.get(patamar, 120)
         nivel_mob = max(1, f.nivel)
-        base = {"kit": C.kit_completo(classe, nivel_mob, variante), "personagem": C.personagem(nivel_mob, classe,
-                                                                                         variante=variante)}
+        base = {"kit": C.kit_completo(classe, nivel_mob, variante, arma),
+                "personagem": C.personagem(nivel_mob, classe, variante, arma)}
         d = _dist(f) if dist is None else dist
         for ar in arenas:
             for s in range(1, sementes + 1):
@@ -119,7 +119,7 @@ def montar_f4(nome: str, mobs: list[str] | None = None, arenas: list[str] | None
               niveis: list[str] | None = None, estilos: list[str] | None = None, pontos: list[str] | None = None,
               sementes: int = 5, inerte: bool = True, variante: str = "referencia", paralelo: int = 32,
               max_s: float | None = None, dist: float | None = None, autoconsistencia: int = 0,
-              classe: str = "elementalist", classes: list[str] | None = None) -> Path:
+              classe: str = "elementalist", classes: list[str] | None = None, arma=None) -> Path:
     """O lote da F4: mob × arena × (nível, estilo, ponto da faixa) × semente, mais o bot inerte (a base da ordem dos
     níveis). Toda luta leva o kit e o personagem de referência; o bot com cérebro leva os parâmetros já sorteados.
     O oráculo não tem faixa: roda só no "meio". Id: <mob>.<arena>.<nivel>-<estilo>-<ponto>.s<n>."""
@@ -132,15 +132,15 @@ def montar_f4(nome: str, mobs: list[str] | None = None, arenas: list[str] | None
     lutas: list[Luta] = []
     for classe in classes or [classe]:
         lutas += _lutas_f4(mobs, arenas, niveis, estilos, pontos, sementes, inerte, variante, max_s, dist, classe,
-                           com_classe=bool(classes))
+                           com_classe=bool(classes), arma=arma)
     if autoconsistencia:
         classe = (classes or [classe])[0]
         kit = C.kit(classe)
         # o lab_golpe: o novato colado (esquiva assim que reage) contra um golpe em área de preparo fixo, nos três
         # pontos da faixa, com muitas sementes (cada luta dá ~15 esquivas)
         f = Q.ficha("lab_golpe")
-        base = {"kit": C.kit_completo(classe, max(1, f.nivel), variante),
-                "personagem": C.personagem(max(1, f.nivel), classe, variante=variante)}
+        base = {"kit": C.kit_completo(classe, max(1, f.nivel), variante, arma),
+                "personagem": C.personagem(max(1, f.nivel), classe, variante, arma)}
         for pt in ("favoravel", "meio", "desfavoravel"):
             for s in range(1, autoconsistencia + 1):
                 c = C.bloco("lab_golpe", "novato", pt, "colado", s)
@@ -153,20 +153,41 @@ def montar_f4(nome: str, mobs: list[str] | None = None, arenas: list[str] | None
     return arq
 
 
-def montar_armas(nome: str, mobs: list[str], variantes: list[str], niveis: list[str], estilos: list[str],
-                 sementes: int = 2, paralelo: int = 32, classe: str = "lab_guerreiro") -> Path:
-    """O lote das armas (COMBATE_CORPO_A_CORPO 15.7): o guerreiro de referência com cada arma (as variantes do
-    personagem) × mob × nível × estilo × semente, só o golpe básico. Id: <variante>.<mob>.<arena>.<nivel>-<estilo>-meio.s<n>."""
+def montar_armas(nome: str, mobs: list[str], armas: list, niveis: list[str], estilos: list[str],
+                 sementes: int = 2, paralelo: int = 32, classe: str = "lab_guerreiro",
+                 variante: str = "referencia") -> Path:
+    """O lote das armas (COMBATE_CORPO_A_CORPO 15.7): o mesmo personagem com cada arma (armas.Arma) × mob × nível ×
+    estilo × semente, só o golpe básico. Id: <arma>.<mob>.<arena>.<nivel>-<estilo>-meio.s<n>. Mob de nível baixo demais
+    para o requisito da arma fica fora, com aviso. Os números de cada arma no dia do lote vão para
+    out/lab/armas/<lote>.json, que o relatório lê (o JSON do item pode mudar depois)."""
+    from . import armas as AR
+    from . import cerebro as C
     lutas: list[Luta] = []
-    for v in variantes:
-        for l in _lutas_f4(mobs, ["plano"], niveis, estilos, ["meio"], sementes, False, v, None, None, classe,
-                           com_classe=False):
-            l.id = f"{v}.{l.id}"
-            lutas.append(l)
+    fichas: dict = {}
+    for a in armas:
+        fichas[a.rotulo] = dict(a.json(), pontos_movidos={}, fora={})
+        for m in mobs:
+            nivel_mob = max(1, Q.ficha(m).nivel)
+            try:
+                pontos = C.personagem(nivel_mob, classe, variante, a)["pontos"]
+            except AR.ArmaInvalida as e:
+                fichas[a.rotulo]["fora"][m] = str(e)
+                print(f"  aviso lab: {a.rotulo} fica sem {m} (nível {nivel_mob}): {e}")
+                continue
+            if pontos != C.pontos_de(nivel_mob, classe, variante):
+                fichas[a.rotulo]["pontos_movidos"][m] = pontos
+            for l in _lutas_f4([m], ["plano"], niveis, estilos, ["meio"], sementes, False, variante, None, None,
+                               classe, com_classe=False, arma=a):
+                l.id = f"{a.rotulo}.{l.id}"
+                lutas.append(l)
+    if not lutas:
+        raise AR.ArmaInvalida("nenhuma luta sobrou para o lote")
     LOTES.mkdir(parents=True, exist_ok=True)
     arq = LOTES / f"{nome}.json"
     arq.write_text(json.dumps({"nome": nome, "paralelo": paralelo, "lutas": [l.json() for l in lutas]},
                               ensure_ascii=False), encoding="utf-8")
+    (LAB / "armas").mkdir(parents=True, exist_ok=True)
+    (LAB / "armas" / f"{nome}.json").write_text(json.dumps(fichas, ensure_ascii=False, indent=1), encoding="utf-8")
     return arq
 
 

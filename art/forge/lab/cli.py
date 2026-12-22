@@ -17,10 +17,16 @@
                                 portão da F3: a mesma luta em replay 3 vezes e em 6 cópias paralelas, idênticas?
   cerebro [<mob> ...] [--niveis novato,medio,bom,oraculo] [--estilos kiter,esquivador]
           [--pontos favoravel,meio,desfavoravel] [--sementes 5] [--lote nome] [--so-relatorio] [--abrir]
-          [--classe lab_guerreiro] [--variante referencia|vidro|resistente]
+          [--classe lab_guerreiro] [--variante referencia|vidro|resistente] [--arma iron_mace]
                                 o cérebro (F4): mob × nível × estilo × ponto da faixa × semente, mais o inerte; sem
                                 mob, todos os do bestiário, os mobs de teste e a autoconsistência da esquiva. Página
                                 out/lab/cerebro/<lote>/index.html (testes do cérebro, veredito com selo) e resumo.txt
+  armas [<mob> ...] [--armas ferro,madeira] [--niveis medio] [--estilos kiter,colado] [--sementes 3]
+        [--variante referencia] [--lote armas] [--so-relatorio] [--listar]
+                                o golpe básico de qualquer arma, com o mesmo personagem (COMBATE_CORPO_A_CORPO 15.7).
+                                --armas aceita, separados por vírgula: item (iron_mace), padrão (iron_*), conjunto de
+                                conjuntos_armas.json (ferro, madeira) e a mão esquerda com "+" (iron_dagger+iron_dagger,
+                                short_sword+nada). --listar mostra o que existe. Tabela em out/lab/armas/<lote>.txt
   variantes [<mob> ...] [--lote var] [--sementes 3] [--so-relatorio] [--abrir]
                                 balanço de classe: as variantes do Projétil Arcano (variantes.py), só do laboratório,
                                 contra o bestiário, com e sem empurrão; página out/lab/variantes/<lote>/index.html
@@ -207,8 +213,10 @@ def _cerebro(args: list[str]) -> int:
     from . import lote as L
     from . import mobs_teste as T
     from . import quadros as Q
+    from . import armas as AR
     from . import relatorio_cerebro as RC
-    opcoes = ("--niveis", "--estilos", "--pontos", "--sementes", "--lote", "--arenas", "--classe", "--variante")
+    opcoes = ("--niveis", "--estilos", "--pontos", "--sementes", "--lote", "--arenas", "--classe", "--variante",
+              "--arma")
     valores = {_opcao(args, o) for o in opcoes}
     mobs = [a for a in args if not a.startswith("--") and a not in valores] or None
     nome = _opcao(args, "--lote") or ("f4" if not mobs else "cerebro-" + "-".join(mobs))
@@ -220,7 +228,8 @@ def _cerebro(args: list[str]) -> int:
                     pontos=lista("--pontos") or ["favoravel", "meio", "desfavoravel"],
                     sementes=int(_opcao(args, "--sementes") or 5), autoconsistencia=8 if todos else 0,
                     classe=_opcao(args, "--classe") or "elementalist",
-                    variante=_opcao(args, "--variante") or "referencia")
+                    variante=_opcao(args, "--variante") or "referencia",
+                    arma=AR.uma(_opcao(args, "--arma")) if _opcao(args, "--arma") else None)
         print(L.rodar(nome))
     pagina, texto = RC.gerar(nome)
     print(texto)
@@ -230,23 +239,35 @@ def _cerebro(args: list[str]) -> int:
     return 0
 
 
-ARMAS = ["espada", "espadao", "machado", "maca", "lanca", "adaga", "adagas", "katar"]
+ARMAS = ["ferro"]                        # conjunto de conjuntos_armas.json
 MOBS_ARMAS = ["bandit", "wolf", "mud_boar", "corrupted_wolf", "stubble_reaper", "bandit_captain"]
 
 
 def _armas(args: list[str]) -> int:
-    """O golpe básico de cada arma (COMBATE_CORPO_A_CORPO 15.7): o guerreiro de referência com cada variante de arma
+    """O golpe básico de cada arma (COMBATE_CORPO_A_CORPO 15.7): o guerreiro de referência com qualquer arma (armas.py)
     contra cada mob, só o golpe básico; a tabela compara tempo, vitória e vida perdida por arma e estilo."""
+    from . import armas as AR
     from . import lote as L
     from . import relatorio_armas as RA
-    opcoes = ("--armas", "--niveis", "--estilos", "--sementes", "--lote")
+    opcoes = ("--armas", "--niveis", "--estilos", "--sementes", "--lote", "--variante")
     valores = {_opcao(args, o) for o in opcoes}
     mobs = [a for a in args if not a.startswith("--") and a not in valores] or MOBS_ARMAS
     nome = _opcao(args, "--lote") or "armas"
     lista = lambda o, d: _opcao(args, o).split(",") if _opcao(args, o) else d
+    if "--listar" in args:
+        for item, fam in AR.disponiveis().items():
+            print(f"  {item.removeprefix('oldstories:'):24s} {fam}")
+        print("conjuntos: " + "; ".join(f"{k} = {', '.join(v)}" for k, v in AR.conjuntos().items()))
+        return 0
     if "--so-relatorio" not in args:
-        L.montar_armas(nome, mobs, lista("--armas", ARMAS), lista("--niveis", ["medio"]),
-                       lista("--estilos", ["kiter", "colado"]), sementes=int(_opcao(args, "--sementes") or 3))
+        try:
+            armas = AR.resolver(lista("--armas", ARMAS))
+            L.montar_armas(nome, mobs, armas, lista("--niveis", ["medio"]), lista("--estilos", ["kiter", "colado"]),
+                           sementes=int(_opcao(args, "--sementes") or 3),
+                           variante=_opcao(args, "--variante") or "referencia")
+        except AR.ArmaInvalida as e:
+            print(f"erro: {e}")
+            return 2
         print(L.rodar(nome))
     print(RA.gerar(nome))
     return 0

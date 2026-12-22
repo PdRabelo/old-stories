@@ -2,9 +2,9 @@
   "type": "weapon",
   "slot": "mainhand",
   "family": "spear",
-  "tier": 1,
+  "tier": 0,
   "stats": {
-    "physical_attack": 5
+    "physical_attack": 3
   },
-  "durability": 250
+  "durability": 120
 }

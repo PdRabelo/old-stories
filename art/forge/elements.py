@@ -323,6 +323,31 @@ HOLDS = {
         **GENERATED,
     },}
 
+# Shield (vanilla models/item/shield.json and shield_blocking.json, both hands written out: the game's left hand is NOT
+# the mirror here). Author the shield in ITEM space, centred on (0, 0): front (+Z) at z ~2, back at z ~0, the hand at
+# (0, 0, -2), top at +Y. grip=(0, 0, 0). "shield_raised" is the same model in the blocking pose.
+GRIP_AT["shield"] = GRIP_AT["shield_raised"] = (0.0, 0.0, 0.0)
+_SHIELD_REST = {"ground": dict(rotation=[0, 0, 0], translation=[3.2, 6.0, 2.6], scale=0.4),
+                "fixed": dict(rotation=[0, 180, 0], translation=[-4.5, 4.5, -5], scale=0.55)}
+HOLDS["shield"] = {
+    "thirdperson_righthand": dict(rotation=[0, 90, 0], translation=[10, 6, -4], scale=1.0),
+    "thirdperson_lefthand": dict(rotation=[0, 90, 0], translation=[10, 6, 12], scale=1.0),
+    "firstperson_righthand": dict(rotation=[0, 180, 5], translation=[-10, 2, -10], scale=1.25),
+    "firstperson_lefthand": dict(rotation=[0, 180, 5], translation=[10, 0, -10], scale=1.25),
+    **_SHIELD_REST}
+HOLDS["shield_raised"] = {
+    "thirdperson_righthand": dict(rotation=[45, 155, 0], translation=[-3.49, 11, -2], scale=1.0),
+    "thirdperson_lefthand": dict(rotation=[45, 155, 0], translation=[11.51, 7, 2.5], scale=1.0),
+    "firstperson_righthand": dict(rotation=[0, 180, -5], translation=[-15, 5, -11], scale=1.25),
+    "firstperson_lefthand": dict(rotation=[0, 180, -5], translation=[5, 5, -11], scale=1.25),
+    **_SHIELD_REST}
+
+# Display override of an axe (one edge, authored on +X): the base "blade" pose turned 180 deg around the shaft, so
+# the edge looks DOWN at rest. The axe animations (melee/golpes/axe.py, giro_d) turn it back for the swing: every
+# item of the axe family must use this.
+EDGE_DOWN = {"thirdperson_righthand": dict(rotation=[0, 90, -10]),
+             "firstperson_righthand": dict(rotation=[0, 90, 20])}
+
 
 def _rot_xyz(r):
     return (R.rx(math.radians(r[0])) @ R.ry(math.radians(r[1])) @ R.rz(math.radians(r[2])))[:3, :3]
@@ -362,6 +387,8 @@ def display_for(hold, override=None):
     for side in ("thirdperson", "firstperson"):
         r = out[f"{side}_righthand"]
         left = f"{side}_lefthand"
+        if left in HOLDS[hold]:                       # the hold brings its own left hand (shield)
+            continue
         if left not in (override or {}):
             out[left] = {"rotation": [r["rotation"][0], -r["rotation"][1], -r["rotation"][2]],
                          "translation": list(r["translation"]), "scale": list(r["scale"])}

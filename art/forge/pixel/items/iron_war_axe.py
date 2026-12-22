@@ -6,6 +6,7 @@ do gládio), com o pescoço maciço junto do cabo. O fio fica em +X (o lado da l
 import numpy as np
 
 from forge.core import Model
+from forge.elements import EDGE_DOWN
 from forge.pixel.core import Sprite
 from forge.pixel.items import _oficio as O
 from forge.pixel.items._oficio import ASH, IRON, SCALE, STEEL
@@ -87,7 +88,7 @@ def model3d():
     O.octo(m, "grip", 1.0, (-10.0, -3.0), O.leather, inflate=-0.01)
     O.octo(m, "butt", 1.0, (-11.0, -10.0), light, inflate=-0.02)
     O.sym(m, "butt_peen", 0.5, (-11.5, -11.0), 0.5, dark)
-    return dict(model=m, hold="blade", grip=(0, -6.0, 0), display=None)
+    return dict(model=m, hold="blade", grip=(0, -6.0, 0), display=EDGE_DOWN)
 
 
 # ---------------------------------------------------------------- ícone

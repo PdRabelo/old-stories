@@ -2,8 +2,8 @@
 adaga de soco: lâmina larga triangular com a **crista grossa** que vai até a ponta reforçada (fura cota), carepa e
 talho na base, presa numa barra de ferro com botões; atrás dela o **H**: duas barras laterais e duas pegas
 atravessadas de couro, onde o punho fecha. As barras laterais são curtas porque a pose de espada do jogo envolve
-o eixo da lâmina com a mão (a pega da katar é atravessada); a lâmina sai ~0,65 bloco da mão. O jogo hoje só
-desenha a katar na mão direita."""
+o eixo da lâmina com a mão (a pega da katar é atravessada); a lâmina sai ~0,65 bloco da mão. O item é o
+par: o jogo desenha uma em cada mão (`paired` na família)."""
 import numpy as np
 
 from forge.core import Model

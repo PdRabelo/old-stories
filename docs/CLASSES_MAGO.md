@@ -238,17 +238,20 @@ O combo água + fogo (vapor) foi descartado: visualmente atrapalha e não acresc
 
 O alcance do Projétil sobe com o rank, mas **nenhuma skill pode matar um mob de fora da atenção dele**.
 
-- O `RpgMob` persegue quem causou dano até 2× o `follow_range` (`updateTargetFromThreat`).
-- O `GeoRpgMob` **desiste** do alvo além de 1,5× o `follow_range` (`giveUp`).
-- Hoje o `follow_range` vai de 9 a 40. Quatro mobs têm 9–10 (`bog_toad`, `ford_pike`, `mud_boar`, `wheel_hermit`):
-  desistem a ~14–15 blocos.
+Três distâncias, cada uma com o seu papel (2026-12-22, a pedido do usuário; Java escrito, sem teste no jogo):
 
-Regra:
-- **Maior alcance do kit do Mago: 16** (Lâmina de Vento R5). Projétil: 14.
-- **Aviso no QA dos mobs e no laboratório:** mob com 1,5× `follow_range` abaixo do maior alcance do kit da classe.
-- Os quatro mobs acima: recomendação (a confirmar com o usuário quando chegar a C5/C6) é mudar a regra, não os
-  números: **o mob não desiste de quem acabou de feri-lo** enquanto a ameaça for recente, mesmo além de 1,5×
-  `follow_range`. Sem isso, o Mago mata esses mobs de um ponto onde eles voltam para casa enquanto apanham.
+| Distância | Campo | Valor | O que faz |
+|---|---|---|---|
+| Reparar | `follow_range` do mob | 9 a 40, como era | a que distância ele nota alguém |
+| Perseguir | `movement.chase_range` do mob | **32** (ou 2× o `follow_range`, se maior) | até quantos blocos de distância não larga **quem o feriu** |
+| Coleira | `leash_range` da zona ou do poleiro | **32** (zona: era 16; ermitão era 20, ceifador era 22) | até onde se afasta de casa |
+
+- Passou de qualquer uma das duas últimas: desiste, cura e volta para casa. Voltando ele não revida, então também não perde
+  vida (cura a cada tick). Mob de poleiro volta do jeito dele, com a regeneração própria.
+- Quem nunca o feriu ele larga como antes: fugir de um mob que só te viu continua igual.
+- **Maior alcance do kit do Mago: 16** (Lâmina de Vento R5). Projétil: 14. Metade da perseguição: nenhuma skill mata de fora.
+- **Exceção que ficou:** o `ford_pike` só luta na água e desiste de alvo no seco (`give_up_ticks`); da margem ainda dá para
+  matá-lo sem risco.
 
 ## 7. A 2ª classe (esboço; cada uma terá a sua seção quando chegar a vez)
 
@@ -355,8 +358,7 @@ Decidido em 2026-12-20 (respostas do usuário à C0):
 3. Queimando é estado próprio.
 
 Pendente:
-4. Os quatro mobs com `follow_range` 9–10 (seção 6.3): a recomendação é a regra "não desiste de quem acabou de
-   ferir"; confirmar com o usuário antes da C5.
+4. ~~Os quatro mobs com `follow_range` 9–10~~: decidido em 2026-12-22, regra na seção 6.3.
 
 ## 13. Registro das fases
 
@@ -433,7 +435,7 @@ Pendente:
 - **Nós:** caixa com o ícone (apagado enquanto não aprendida), bolinhas de rank embaixo, moldura dupla para passiva,
   "?" para skill em construção, cadeado para trava de quest. Cor da borda: dourada no rank máximo, amarela quando dá
   para subir agora, verde-água aprendida, cinza escuro trancada. Linhas dos pré-requisitos (douradas quando
-  cumpridas), com o rank pedido escrito quando passa de 1. Mais de uma árvore na classe: botões de aba no topo.
+  cumpridas), com o rank pedido escrito quando passa de 1. Sem abas (2026-12-22): zoom e arraste; mais de uma árvore, empilhadas.
 - **Gastar ponto:** clique escolhe o nó; o botão "Aprender (1 ponto)" / "Subir ao rank N" gasta. Essa é a
   confirmação. Quando não dá, o rodapé diz o porquê (o mesmo texto do servidor).
 - **Dica do nó:** descrição; mana e recarga (atual → próximo rank); os números do `ranks.values` com rótulo (o último
@@ -619,3 +621,37 @@ Explosão crescem; Projétil e Lança não).
    No rank 5, os empurrados ficam lentos por ~1,5 s.
 6. **Leitura e som:** `/osfx qualidade baixa` mantém o selo, as lascas e os anéis. De noite brilha sem estourar.
    O som é grave, sem tinido.
+
+### C5: as skills novas (começou em 2026-12-22; uma por vez, pela `/forge-skill`)
+
+**Lâmina de Vento** (instalada 2026-12-22, visual e som aprovados na 3ª prévia; o Java passa no `javac`, sem teste no jogo;
+ficha `art/forge/fichas/skill_wind_blade.md`):
+- **Motor:** `pierce_falloff` e `knockback` no projétil (padrão 0: as outras skills não mudam).
+- **Mobs:** a perseguição e a coleira novas da seção 6.3, para todos.
+- **Ícone:** `skill_wind_blade`, com a moldura nova `vento` (para as skills de ar).
+
+**Roteiro de teste:**
+1. **Carregar:** jogo reiniciado (Java e sons novos), log sem erro de skill ou de mob.
+2. **Aprender:** Mago com Projétil 1; `/oldstories skill points add 10` e `/oldstories skill learn oldstories:wind_blade`.
+3. **Fila:** quatro mobs em linha: um tiro corta os quatro, com o dano caindo (100, 80, 64, 51%); em paredes, para e se abre.
+4. **Primeira pessoa e som:** a lâmina se lê saindo da mão, sem tapar a mira; som de rajada, sem metal nem tapa.
+5. **Rank 3:** empurra. **Rank 5:** o dano é igual em toda a fila e chega a 16 blocos.
+6. **Perseguição:** `mud_boar` ferido a 16 blocos vem até você. Afastar-se mais de 32 dele, ou puxá-lo mais de 32 além da
+   zona: desiste, cura e volta, sem perder vida no caminho.
+7. **Sem ferir:** um bandido que só viu você ainda larga ao passar do `follow_range` dele.
+
+**Queimando e Incêndio** (instalados 2026-12-22, a pedido do usuário, antes da Bola de Fogo; ícone = a 1ª versão, preferida pelo usuário; no corpo só línguas e fumaça na pele do modelo (forma `body`), sem anel ("parece um buff"); aguarda teste no jogo; módulo
+`art/forge/fx/skills/wildfire.py`):
+- **Queimando** (`oldstories:burning`, `effect/BurningEffect.java`): dano mágico a cada segundo. O nível n vale n% do Poder
+  Mágico de quem pôs: a Bola de Fogo escolhe o seu pelo `amplifier` (8 a 11% = 7 a 10) por 80 ticks. Molhado ou mergulho
+  apaga; chuva não. Chamas no corpo, tinta laranja e ícone em cima do mob.
+- **Incêndio** (`reaction/wildfire.json` → skill `wildfire`): qualquer golpe de ar em quem está Queimando consome o estado e, 3
+  ticks depois, dá 36% do Poder Mágico em 3 blocos e deixa Queimando por 1,2 s. É menos que a recarga da Lâmina (1,5 s) de
+  propósito: sem isso a Lâmina sozinha mantinha o fogo para sempre.
+- **Tipo de dano** `oldstories:burn`: mágico, sem empurrão e fora da janela de invulnerabilidade (o Incêndio vem 3 ticks depois
+  do golpe da Lâmina e o jogo o ignoraria).
+- **Falta:** a Bola de Fogo, que é quem põe fogo no jogo normal; o redemoinho de fogo, com o Redemoinho.
+
+**Roteiro de teste:** quatro mobs juntos; `/effect give @e[type=!player,distance=..12] oldstories:burning 10 7`. Ver chamas, ícone e
+o dano por segundo. Lâmina de Vento em um: o fogo salta para os vizinhos num raio de 3 blocos. De novo, sem pôr mais fogo: não
+se repete para sempre. Jato d'Água num que queima: apaga.

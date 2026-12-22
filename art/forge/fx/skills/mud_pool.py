@@ -11,9 +11,8 @@ Visual (`fx()`), tudo das mesmas constantes:
   e mais clara (lama mais seca), brilho molhado que corre devagar, bolhas grandes, raras e lentas que estouram,
   respingos e pegadas em quem anda dentro; na saída a cor clareia, racha e some. Som: brotar (sucção grave), laço
   de borbulhar espesso e passos de sucção.
-- `muddy_body` (status Enlameado, preso ao corpo): lama pingando das pernas e torrões caindo a cada passo; a tinta
-  marrom nas pernas é do `status_fx()`.
-- `wet_body` (status Molhado): gotas pingando do corpo todo e tinta azulada leve; substitui as partículas que o
+- status Enlameado: sem partícula; a pele fica suja de barro, mais nas pernas (`dirt` do `status_fx()`).
+- `wet_body` (status Molhado): uma gota de vez em quando na pele e tinta azulada leve; substitui as partículas que o
   servidor mandava.
 """
 from __future__ import annotations
@@ -23,7 +22,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from forge.fx.v2 import Fx, column, disc, smooth, steps
+from forge.fx.v2 import Fx, body_skin, disc, smooth, steps
 from forge.sound import Sound
 
 CONST = {
@@ -107,35 +106,21 @@ def fx():
     z.sound("som_racha", at=b + 8, sound="minecraft:block.mud.break", volume=0.45, pitch=0.8, pitch_var=0.05,
             source="block")
 
-    #  status Enlameado no corpo: lama pingando das pernas, torrões a cada passo
-    m = Fx("muddy_body", name="Enlameado (corpo)", radius=1.0, length=30, sustain=(0, 20),
-           steps={"stride": 0.8, "reach": 0.2})
-    m.particle("pinga", at=(0, 19), rate=0.45, sprite=DROP, frames="random",
-               shape=column(0.22, 0.4), offset=(0, 0.08, 0), life=(10, 16), gravity=0.035, collide=True,
-               size=[[0, 0.045], [1, 0.035]], size_var=0.3, color="#ffffff", alpha=[[0, 1], [0.8, 1], [1, 0]])
-    m.particle("torrao", at=(0, 19), rate=2, sprite=DROP, frames="random",
-               shape=steps(0.1), offset=(0, 0.12, 0), life=(8, 12), dir="up", speed=(0.03, 0.06),
-               spread=0.03, gravity=0.04, collide=True,
-               size=[[0, 0.06], [1, 0.045]], size_var=0.3, color="#ffffff", alpha=[[0, 1], [1, 0]])
-    m.particle("ultimas", at=(20, 29), rate=[[0, 0.4], [1, 0]], sprite=DROP, frames="random",
-               shape=column(0.22, 0.3), offset=(0, 0.06, 0), life=(10, 14), gravity=0.035, collide=True,
-               size=0.04, color="#ffffff", alpha=[[0, 1], [1, 0]])
+    #  status Enlameado: sem partícula, só a pele suja (`status_fx`, `dirt`). Pingos de barro liam como pedra caindo.
 
-    #  status Molhado no corpo: gotas pingando do corpo todo
+    #  status Molhado no corpo: gotas pingando da pele do corpo todo (no meio do corpo, o modelo as escondia)
     w = Fx("wet_body", name="Molhado (corpo)", radius=1.0, length=24, sustain=(0, 20))
-    w.particle("gotas", at=(0, 19), rate=0.7, sprite=WATER, frames="random",
-               shape=column(0.28, 1.4), offset=(0, 0.25, 0), life=(10, 16), gravity=0.045, collide=True,
-               size=[[0, 0.035], [1, 0.03]], size_var=0.25, color="#ffffff", alpha=[[0, 0.9], [0.8, 0.9], [1, 0]])
-    w.particle("ultimas", at=(20, 23), rate=0.5, sprite=WATER, frames="random",
-               shape=column(0.28, 1.0), offset=(0, 0.25, 0), life=(10, 14), gravity=0.045, collide=True,
-               size=0.03, color="#ffffff", alpha=[[0, 0.9], [1, 0]])
-    return [z, m, w]
+    #  uma gota de vez em quando, que escorre antes de cair: muitas e rápidas ficou "frenético"
+    w.particle("gotas", at=(0, 19), rate=0.12, sprite=WATER, frames="random",
+               shape=body_skin(), dir="away", speed=(0.004, 0.01), life=(20, 28), gravity=0.007, collide=True,
+               size=[[0, 0.03], [0.3, 0.05], [1, 0.045]], size_var=0.2, color="#ffffff",
+               alpha=[[0, 0], [0.15, 0.85], [0.85, 0.85], [1, 0]])
+    return [z, w]
 
 
 def status_fx():
     return {
-        "muddy": {"tint": {"color": "#4a3424", "alpha": 0.82, "below": 0.27, "fade": 0.14},
-                  "fx": "oldstories:muddy_body"},
+        "muddy": {"tint": {"color": "#4e3320", "alpha": 0.95, "below": 0.38, "fade": 0.6, "dirt": 0.56}},
         "wet": {"tint": {"color": "#7d9ccf", "alpha": 0.22, "below": 1.0, "fade": 0.05},
                 "fx": "oldstories:wet_body"},
     }
@@ -179,7 +164,6 @@ def sounds():
 PREVIEW = {
     "mud_pool_zone": {"seed": 5, "view": {"height": 0.6, "pitch": 34}, "area": CONST["radius"],
                       "walker": {"path": [[-2.4, -1.2], [2.2, 1.4]], "speed": 0.1, "from": 14, "width": 0.6}},
-    "muddy_body": {"seed": 5, "view": {"height": 0.5}, "radius": 1.0},
     "wet_body": {"seed": 5, "view": {"height": 0.9}, "radius": 1.0},
 }
 

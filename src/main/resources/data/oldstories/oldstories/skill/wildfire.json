@@ -1,0 +1,14 @@
+{
+  "name": "Incêndio",
+  "description": "O ar leva o fogo de quem está Queimando para todos em volta.",
+  "icon": "minecraft:blaze_powder",
+  "cost": {"mana": 0},
+  "cooldown_ticks": 20,
+  "target": {"type": "ground", "range": 16, "radius": 3.0},
+  "phases": {"active": {"ticks": 10}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:wildfire_burst", "at": "target"},
+    {"phase": "active", "tick": 3, "type": "fx", "fx": "oldstories:wildfire_catch", "at": "target"},
+    {"phase": "active", "tick": 3, "type": "damage", "shape": "area", "height": 3.0, "amount": {"power": 36}, "element": "fire", "damage_type": "oldstories:burn", "status": {"id": "oldstories:burning", "ticks": 24, "amplifier": 7}}
+  ]
+}

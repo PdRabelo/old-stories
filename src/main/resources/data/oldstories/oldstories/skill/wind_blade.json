@@ -1,0 +1,14 @@
+{
+  "name": "Lâmina de Vento",
+  "description": "Uma meia-lua de ar que corta a fila: o maior alcance do Mago, com dano baixo. Perde um pouco de força a cada alvo.",
+  "icon": "oldstories:skill_wind_blade",
+  "cost": {"mana": 7},
+  "cooldown_ticks": 30,
+  "target": {"type": "self"},
+  "phases": {"active": {"ticks": 1}},
+  "ranks": {"max": 5, "values": {"events.blade.damage.power": [40, 44, 48, 49, 52], "cost.mana": [7, 7, 8, 8, 8], "events.blade.range": [12, 13, 14, 15, 16]}, "milestones": {"3": {"events.blade.knockback": 0.5}, "5": {"events.blade.pierce_falloff": 0.0}}, "notes": {"3": "A lâmina empurra quem ela corta.", "5": "Não perde força ao atravessar: o último da fila leva o mesmo dano que o primeiro."}},
+  "events": [
+    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:wind_blade_cast", "at": "caster"},
+    {"id": "blade", "phase": "active", "tick": 0, "type": "projectile", "element": "wind", "damage": {"power": 40}, "speed": 1.1, "muzzle": [0.6, 0.38, 0.2], "range": 12, "pierce": 3, "pierce_falloff": 0.2, "fx": "oldstories:wind_blade_flight", "fx_impact": "oldstories:wind_blade_impact", "fx_pierce": "oldstories:wind_blade_pierce"}
+  ]
+}

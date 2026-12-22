@@ -1,0 +1,9 @@
+{
+  "tint": {
+    "color": "#ff7a2a",
+    "alpha": 0.24,
+    "below": 1.0,
+    "fade": 0.05
+  },
+  "fx": "oldstories:burning_body"
+}

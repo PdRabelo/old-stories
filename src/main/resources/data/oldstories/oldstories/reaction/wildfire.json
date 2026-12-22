@@ -1,0 +1,9 @@
+{
+  "when": {
+    "status": "oldstories:burning",
+    "element": "wind"
+  },
+  "consume": true,
+  "cast": "oldstories:wildfire",
+  "merge_distance": 3.0
+}

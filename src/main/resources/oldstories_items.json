@@ -18,8 +18,38 @@
       "class": "harvest_tool"
     },
     {
+      "id": "iron_dagger",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "iron_greatsword",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
       "id": "iron_ingot",
       "stack": 64,
+      "kind": "held3d"
+    },
+    {
+      "id": "iron_katar",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "iron_mace",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "iron_spear",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "iron_war_axe",
+      "stack": 1,
       "kind": "held3d"
     },
     {

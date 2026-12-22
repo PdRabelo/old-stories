@@ -214,3 +214,25 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   azul) em 6 a 9 texels de ícone viraram confete; três bastam. A faixa segue a borda irregular que já existia (a da
   carepa) em vez de uma reta. Variante de arma por material: troque só a região que carrega a identidade, reaproveite
   forma e cabo do original (`short_sword` exporta `icon_pixels`, `blade_rgb`, `layer`, `hilt_boxes`).
+- **Armas de ofício (2026-12-22, seis de uma vez, sem parada, a pedido do usuário):** o comum da linha mora em
+  `pixel/items/_oficio.py` (rampas do gládio copiadas, placa recortada `plate`/`plate_local`, ícone em (a, b), pomo em
+  roda, `display_scaled`), não importado de outro item. O que se aprendeu:
+  - **Degraus das camadas alinhados viram antena de encaixe:** a lâmina de folha + corpo recuado com o MESMO perfil
+    menos 1 soma os degraus nas mesmas fileiras. Dê ao corpo o perfil deslocado 2 a 4 fileiras (`BODY[j] = HALF[j-k]-1`):
+    os contornos se desencontram e a lâmina afina em chanfro.
+  - **Lâmina triangular curta em degraus iguais vira pagode** (adaga, katar). Ou degraus longos (4 px ou mais), ou o
+    perfil da peça real: base larga que estreita rápido e ponta longa e fina.
+  - **Detalhe fino como recorte da placa some** (ganchos do espadão, de 0,5 px de espessura): vira caixa própria, de
+    ferro claro, encostada na lâmina; confira na silhueta que nada ficou solto (o botão do gancho flutuou na 1ª vez).
+  - **Cabeça de machado:** o que faz ler "barbado" é o pescoço estreito (a cabeça só encosta no alvado num trecho) e a
+    barba que desce em gancho bem abaixo dele (`x_inner` com raiz quadrada); com o pescoço do tamanho do fio, leu cutelo.
+  - **Maça de aletas:** oito aletas = quatro placas que se cruzam no eixo (0, 45, 90, -45; a de 90 é a placa larga em Z,
+    pintada em leste/oeste); placa girada pinta na coordenada local (`plate_local`). Cabeça pequena para a haste leu
+    osso; a cabeça manda na silhueta. No ícone, um vão escuro entre as aletas separa as lâminas.
+  - **Folha de lança no ícone:** em (a, b), meia largura 4 para 15 de comprimento leu colher; ficou meia largura 3 para
+    17. A largura em b conta meio pixel: meça a razão largura/comprimento em pixels, não em passos.
+  - **Arma maior que o formato (espadão, lança):** autore dentro de -16..32 a partir do punho e suba a escala na pose
+    (`display_scaled`, mantém o punho no lugar). Meça contra a escala da animação da família (`golpes/<família>.py`,
+    `ITENS`): o espadão a 1,1 ficou maior que a animação supôs; ficou 0,95.
+  - **Katar:** a pose de espada envolve o eixo da lâmina com a mão e a pega da katar é atravessada; barras laterais
+    curtas para o H não espetar para fora do punho.

@@ -1,0 +1,15 @@
+{
+  "type": "weapon",
+  "slot": "mainhand",
+  "family": "dagger",
+  "tier": 1,
+  "stats": {
+    "physical_attack": 5
+  },
+  "requires": {
+    "attributes": {
+      "agility": 3
+    }
+  },
+  "durability": 250
+}

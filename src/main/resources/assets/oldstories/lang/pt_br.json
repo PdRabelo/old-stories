@@ -772,5 +772,11 @@
   "stat.oldstories.block": "bloqueio",
   "stat.oldstories.block_cost": "custo do bloqueio",
   "stat.oldstories.block_arc": "ângulo do bloqueio",
-  "subtitles.oldstories.fx.arcane_bolt_charge": "Carga arcana guardada"
+  "subtitles.oldstories.fx.arcane_bolt_charge": "Carga arcana guardada",
+  "item.oldstories.iron_dagger": "Adaga de rondel",
+  "item.oldstories.iron_greatsword": "Espadão de forja",
+  "item.oldstories.iron_war_axe": "Machado barbado",
+  "item.oldstories.iron_mace": "Maça de aletas",
+  "item.oldstories.iron_spear": "Lança de folha",
+  "item.oldstories.iron_katar": "Katar de forja"
 }

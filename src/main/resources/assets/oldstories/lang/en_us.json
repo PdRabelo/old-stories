@@ -772,5 +772,11 @@
   "stat.oldstories.block": "block",
   "stat.oldstories.block_cost": "block cost",
   "stat.oldstories.block_arc": "block angle",
-  "subtitles.oldstories.fx.arcane_bolt_charge": "Arcane charge stored"
+  "subtitles.oldstories.fx.arcane_bolt_charge": "Arcane charge stored",
+  "item.oldstories.iron_dagger": "Rondel Dagger",
+  "item.oldstories.iron_greatsword": "Forged Greatsword",
+  "item.oldstories.iron_war_axe": "Bearded War Axe",
+  "item.oldstories.iron_mace": "Flanged Mace",
+  "item.oldstories.iron_spear": "Leaf Spear",
+  "item.oldstories.iron_katar": "Forged Katar"
 }

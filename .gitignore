@@ -54,3 +54,6 @@ art/forge/out/
 __pycache__/
 .pytest_cache/
 logs/
+
+### Som: a biblioteca bruta (refeita por `python -m forge.sound.acervo baixar`) ###
+art/forge/sound/biblioteca/

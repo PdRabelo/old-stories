@@ -379,7 +379,10 @@ def soft(x, drive=1.0):
     """Saturação suave (tanh) com o mesmo pico de saída para entrada ±1."""
     if drive <= 0:
         return x
-    return np.tanh(drive * x) / np.tanh(drive)
+    y = np.tanh(drive * oversample(np.asarray(x, float))) / np.tanh(drive)        # 4x: a saturação não devolve agudo falso
+    Y = np.fft.rfft(y)
+    n = len(x)
+    return np.fft.irfft(Y[:n // 2 + 1], n) / 4
 
 
 def follow(x, attack=0.005, release=0.08, block=64):
@@ -409,25 +412,54 @@ def compress(x, threshold_db=-18.0, ratio=3.0, attack=0.005, release=0.12, makeu
     return x * 10 ** (gain / 20)
 
 
-def limit(x, ceiling_db=-1.0, block=32, look=3):
-    """Limitador com antecipação por blocos: nenhuma amostra passa do teto, sem distorcer o que está abaixo."""
+def _slide(x, w, op):
+    """Mínimo ou máximo numa janela de `w` amostras centrada."""
+    r = w // 2
+    p = np.pad(x, (r, w - 1 - r), mode="edge")
+    n, k = 1, p
+    while n * 2 <= w:                                       # dobra a janela: log2(w) passos em vez de w
+        k = op(k[:-n], k[n:])
+        n *= 2
+    if w > n:
+        k = op(k[:-(w - n)], k[w - n:])
+    return k
+
+
+def oversample(x, k=4):
+    """`k` vezes mais amostras, pela FFT (banda limitada): para medir o pico entre amostras e saturar sem serrilhado."""
+    n = len(x)
+    X = np.fft.rfft(np.concatenate([x, np.zeros(n % 2)]))
+    m = (n + n % 2) * k
+    Y = np.zeros(m // 2 + 1, complex)
+    Y[:len(X)] = X * k
+    return np.fft.irfft(Y, m)[:n * k]
+
+
+def limit(x, ceiling_db=-1.0, look=0.004, release=0.05):
+    """Limitador de pico verdadeiro com antecipação. O ganho desce **antes** do pico numa rampa suave e sobe devagar: nada é cortado.
+
+    O anterior terminava num `clip` (onda decepada: o "estourado") e mexia no ganho a cada 0,7 ms, o que também distorce."""
     thr = 10 ** (ceiling_db / 20)
     n = len(x)
-    nb = int(math.ceil(n / block))
-    pad = np.zeros(nb * block)
-    pad[:n] = np.abs(x)
-    need = np.minimum(1.0, thr / np.maximum(pad.reshape(nb, block).max(axis=1), 1e-12))
-    er = need.copy()
-    for k in range(1, look + 1):
-        er[k:] = np.minimum(er[k:], need[:-k])
-        er[:-k] = np.minimum(er[:-k], need[k:])
-    cs = np.concatenate([[0], np.cumsum(er)])
-    w = look // 2 + 1
-    sm = np.array([(cs[min(nb, i + w)] - cs[max(0, i - w + 1)]) / (min(nb, i + w) - max(0, i - w + 1))
-                   for i in range(nb)])
-    g = np.interp(np.arange(n), np.arange(nb) * block + block / 2, sm)
-    y = x * g
-    return np.clip(y, -thr, thr)
+    peak = np.abs(oversample(x)).reshape(n, 4).max(axis=1)
+    if peak.max(initial=0) <= thr:
+        return x
+    w = max(3, int(look * SR)) | 1
+    need = _slide(np.minimum(1.0, thr / np.maximum(peak, 1e-12)), 2 * w + 1, np.minimum)      # o ganho pedido, seguro em volta do pico
+    red = -np.log(np.maximum(need, 1e-6))
+    blk = 32                                                 # soltura exponencial, por blocos
+    nb = -(-n // blk)
+    pk = np.pad(red, (0, nb * blk - n)).reshape(nb, blk).max(axis=1)
+    k, s = np.exp(-blk / (release * SR)), 0.0
+    for i in range(nb):
+        s = max(pk[i], s * k)
+        pk[i] = s
+    held = np.maximum(red, np.interp(np.arange(n), np.arange(nb) * blk + blk, pk))
+    win = np.hanning(w + 2)[1:-1]
+    smooth_ = np.convolve(np.pad(held, w // 2, mode="edge"), win / win.sum(), "valid")
+    y = x * np.exp(-smooth_)
+    top = np.abs(oversample(y)).max()
+    return y * min(1.0, thr / top)
 
 
 def db(v):

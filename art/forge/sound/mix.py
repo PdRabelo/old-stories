@@ -115,5 +115,5 @@ def video(frames, audio, path: Path, fps=20):
         dur = max(len(frames) / fps, len(audio) / SR)
         subprocess.run([bank.ffmpeg(), "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(tmp / "f%05d.png"),
                         "-i", str(wav), "-vf", f"tpad=stop_mode=clone:stop_duration={dur}", "-t", f"{dur:.2f}",
-                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", str(path)],
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(path)],
                        check=True)

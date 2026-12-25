@@ -157,11 +157,11 @@ class ServidorLab:
             self.rcon = None
         if self.proc is not None:
             try:
-                self.proc.wait(timeout=120)
+                self.proc.wait(timeout=40)
             except subprocess.TimeoutExpired:
                 # o processo é o gradlew: matar só ele deixa o servidor (filho) vivo, com o RCON aberto, e o próximo
                 # lote acha que há servidor ligado e espera para sempre (aconteceu na F4). Mata a árvore inteira.
-                print("  o servidor não desligou em 120 s; matando a árvore do processo", flush=True)
+                print("  o servidor não desligou em 40 s; matando a árvore do processo", flush=True)
                 if os.name == "nt":
                     subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.proc.pid)], capture_output=True)
                 else:

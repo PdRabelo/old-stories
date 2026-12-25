@@ -36,10 +36,10 @@ def test_ceifador_reap_deixa_o_alvo_no_alcance_do_gancho(ceifador):
     assert "hook" in e["alcancam"]
 
 
-def test_ceifador_fase_2_ainda_ejeta(ceifador):
-    for golpe in ("reap_double", "whirl"):
-        e = next(e for e in ceifador.ejecoes if e["golpe"] == golpe and e["fase"] == 2)
-        assert not e["alcancam"]
+def test_ceifador_nenhum_golpe_joga_o_alvo_para_fora_de_tudo(ceifador):
+    # a F1 acusava: o ceifo duplo e o giro da fase 2 jogavam o alvo para onde nada alcançava, e a luta parava. No balanço
+    # (BALANCO_COMBATE 7) todo golpe deixa o alvo ao alcance de algum outro
+    assert [(e["golpe"], e["fase"]) for e in ceifador.ejecoes if not e["alcancam"]] == []
 
 
 def test_ceifador_gancho_sai_de_longe_demais(ceifador):
@@ -48,8 +48,9 @@ def test_ceifador_gancho_sai_de_longe_demais(ceifador):
     assert any(a.alvo == "hook" for a in _avisos(ceifador, "C7"))
 
 
-def test_ceifador_persegue_mais_devagar_que_quem_anda(ceifador):
-    assert ceifador.ficha.perseguicao * 20 == pytest.approx(3.58, abs=0.01)
+def test_ceifador_alcanca_quem_foge(ceifador):
+    # perseguia a 3,58 b/s, mais devagar do que o jogador andando (4,32): bastava andar para trás e atirar
+    assert ceifador.ficha.perseguicao * 20 > 5.61        # a corrida do jogador
 
 
 def test_ceifador_licao_atras_esbarra_na_estaca(ceifador):

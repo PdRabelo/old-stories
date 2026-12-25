@@ -207,8 +207,11 @@ def de_json(sid: str, d: dict, rank: int) -> SkillCalc:
     fases = sk.get("phases") or {}
     ativa = int((fases.get("active") or {}).get("ticks", 1))
     recupera = int((fases.get("recover") or {}).get("ticks", 0))
-    inicio = {"active": 0, "recover": ativa}
-    duracao = {"active": ativa, "recover": recupera}
+    #  a queda (fase "land") começa quando o projétil em arco chega: conta o voo no alcance máximo
+    queda = int((fases.get("land") or {}).get("ticks", 0))
+    voo = max([int(e["arc"]["ticks"][1]) for e in sk.get("events", []) if e.get("arc")], default=0) if queda else 0
+    inicio = {"active": 0, "land": ativa + voo, "recover": ativa + voo + queda}
+    duracao = {"active": ativa, "land": queda, "recover": recupera}
     acertos: list[Acerto] = []
     escudo = False
     for ev in sk.get("events", []):
@@ -217,6 +220,8 @@ def de_json(sid: str, d: dict, rank: int) -> SkillCalc:
             continue
         tipo = ev.get("type")
         if tipo == "projectile":
+            if queda and not ev.get("damage"):
+                continue                                    # só carrega a queda: quem fere é a fase "land"
             st = {"oldstories:wet": int(ev["wet_ticks"])} if ev.get("wet_ticks") else {}
             acertos.append(Acerto(ev.get("damage", 0), [inicio[fase] + int(ev.get("tick", 0))],
                                   float(ev.get("radius", 0)) > 0, ev.get("element", "none"), st))
@@ -226,6 +231,23 @@ def de_json(sid: str, d: dict, rank: int) -> SkillCalc:
             st = {s["id"]: int(s.get("ticks", 0))} if s.get("id") and float(s.get("chance", 1)) >= 1 else {}
             acertos.append(Acerto(ev.get("amount", 0), [inicio[fase] + t for t in ticks],
                                   ev.get("shape", "area") != "self", ev.get("element", "none"), st))
+        elif tipo == "draw_line":
+            corte = inicio[fase] + int(ev.get("cut", 3))
+            s = ev.get("status") or {}
+            st = {s["id"]: int(s.get("ticks", 0))} if s.get("id") and float(s.get("chance", 1)) >= 1 else {}
+            acertos.append(Acerto(ev.get("amount", 0), [corte], True, ev.get("element", "none"), st))
+            eco = ev.get("echo")
+            if eco:
+                q = {k: v * float(eco["power"]) for k, v in ev["amount"].items()}
+                acertos.append(Acerto(q, [inicio[fase] + int(eco["delay"])], True, ev.get("element", "none"), st))
+        elif tipo == "swarm":                               # as setas se repartem: o total não cresce com os alvos
+            n, m = int(ev["count"]), ev.get("master")
+            voo, passo = 12, int(ev.get("gap", 2))
+            acertos.append(Acerto(ev.get("amount", 0), [inicio[fase] + voo + i * passo for i in range(n - bool(m))], False,
+                                  ev.get("element", "none"), {}))
+            if m:
+                q = {k: v * float(m["power"]) for k, v in ev["amount"].items()}
+                acertos.append(Acerto(q, [inicio[fase] + voo + (n - 1) * passo], False, ev.get("element", "none"), {}))
         elif tipo == "status":
             ticks = disparos(ev, duracao[fase])
             s = ev.get("status") or {}

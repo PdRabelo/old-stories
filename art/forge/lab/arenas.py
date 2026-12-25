@@ -1,6 +1,6 @@
 """As arenas sintéticas da F3 (docs/LAB_COMBATE.md 5.3).
 
-Cada arena é um terreno de 49 × 49 (de -24 a 24 em x e z, relativo à origem da vaga) cercado por uma parede de 7 de
+Cada arena é um terreno de 49 × 49 (de -24 a 24 em x e z, relativo à origem da vaga) cercado por uma parede de 14 de
 altura, para o empurrão não jogar ninguém para fora. O chão padrão é a camada y = -1 (o pé fica em y = 0). Cada uma
 testa uma coisa do mob: subir degrau, achar caminho em volta, passar em vão baixo, água, linha de visão.
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 PASTA = Path(__file__).resolve().parents[1] / "out" / "lab" / "arenas"
 R = 24                      # meio lado do terreno
-PAREDE = 7                  # altura da parede
+PAREDE = 14                 # altura da parede (com 7, o Vigia passava voando por cima e a luta parava)
 GRAMA = "minecraft:grass_block"
 PEDRA = "minecraft:stone"
 TIJOLO = "minecraft:stone_bricks"
@@ -50,11 +50,12 @@ class Arena:
     pontos: list[tuple[float, float, float]] = field(default_factory=lambda: [
         (-12.5, 0, -12.5), (12.5, 0, -12.5), (12.5, 0, 12.5), (-12.5, 0, 12.5)])
     centro: tuple[float, float, float] = (0.5, 0.0, 0.5)
+    raio: int = R                                          # meio lado do chão em que se luta (o salão é menor que a vaga)
 
     def json(self) -> dict:
         return {"id": self.id, "descricao": self.descricao, "testa": self.testa,
                 "blocos": paredes() + self.blocos, "bot": list(self.bot), "mobs": [list(m) for m in self.mobs],
-                "pontos": [list(p) for p in self.pontos], "centro": list(self.centro), "raio": R}
+                "pontos": [list(p) for p in self.pontos], "centro": list(self.centro), "raio": self.raio}
 
 
 def _mobs_em(y: float) -> list[tuple[float, float, float]]:
@@ -152,7 +153,87 @@ def todas() -> list[Arena]:
     a.append(Arena("arvores", "bosque: troncos com copa baixa (2 blocos de vão sob as folhas)",
                    "caminho entre troncos; mob alto sob copa; perder o alvo atrás de árvore", arv,
                    pontos=[(-12.5, 0, -12.5), (12.5, 0, -12.5), (12.5, 0, 12.5), (-12.5, 0, 12.5)]))
+    # vau: água de 1 de fundo na arena toda, com poços de 3 (o bocudo só briga com quem está na água)
+    vau = [caixa(-R, -2, -R, R, -2, R, GRAMA), caixa(-R, -1, -R, R, -1, R, AGUA)]
+    for (x, z) in [(-12, -10), (10, -8), (-9, 9), (12, 11), (0, 14)]:
+        vau.append(caixa(x - 3, -4, z - 3, x + 3, -2, z + 3, AGUA))
+    a.append(Arena("vau", "travessia de água rasa (1 bloco) com poços de 3 de fundo", "o cardume no raso", vau,
+                   bot=(0.5, -1.0, -7.5), mobs=[(0.5, -1.0, 6.5), (3.5, -1.0, 7.5), (-2.5, -1.0, 7.5), (0.5, -1.0, 9.5)],
+                   pontos=[(-12.5, -1, -12.5), (12.5, -1, -12.5), (12.5, -1, 12.5), (-12.5, -1, 12.5)],
+                   centro=(0.5, -1.0, 0.5)))
+    a.append(Arena("salao_campeao", "o salão do Campeão: 25 × 25, pé-direito 8, quatro pilares até o teto, degrau de 1, degrau "
+                   "de 2 e o patamar do fundo", "a luta do Campeão Caído no lugar dela (R9); a mesma obra que "
+                   "`python -m forge lab salao` põe no jogo", [chao()] + salao(), bot=(0.5, 0.0, -9.5),
+                   mobs=[(0.5, 1.0, 10.5), (3.5, 0.0, 6.5), (-2.5, 0.0, 6.5), (0.5, 0.0, 4.5)],
+                   pontos=[(-7.5, 0, -7.5), (7.5, 0, -7.5), (7.5, 0, 6.5), (-7.5, 0, 6.5)], raio=SALAO))
     return a
+
+
+# --- o salão do Campeão (docs/CAMPEAO_REFORMA.md R9) -------------------------------------------------------------
+SALAO = 12                  # meio lado de dentro: 25 × 25
+SALAO_ALTO = 8              # pé-direito livre
+
+
+def salao() -> list[list]:
+    """O salão, relativo ao centro do chão dele (o pé em y = 0). O fundo, onde o Campeão espera, é +z.
+
+    Cada peça testa uma coisa: os pilares vão até o teto (ele tem de subir neles sem topo livre), o degrau de 1 a oeste
+    e o de 2 a leste (quem sobe não pode ficar a salvo), o patamar do fundo (a estátua espera em cima)."""
+    n, t = SALAO, SALAO_ALTO
+    m = n + 1
+    casco = "minecraft:deepslate_bricks"
+    return [
+        caixa(-m, -1, -m, m, -1, m, "minecraft:stone_bricks"),
+        caixa(-1, -1, -n, 1, -1, n, "minecraft:polished_andesite"),          # a passadeira, da porta ao patamar
+        caixa(-m, 0, -m, m, t, -m, casco), caixa(-m, 0, m, m, t, m, casco),
+        caixa(-m, 0, -m, -m, t, m, casco), caixa(m, 0, -m, m, t, m, casco),
+        caixa(-m, t, -m, m, t, m, "minecraft:dark_oak_planks"),
+        *[caixa(x, 0, z, x + 1, t - 1, z + 1, "minecraft:polished_deepslate") for x in (-7, 6) for z in (-6, 4)],
+        caixa(-n, 0, -7, -n + 2, 0, 2, "minecraft:stone_bricks"),            # oeste: degrau de 1
+        caixa(n - 2, 0, -7, n, 1, 2, "minecraft:stone_bricks"),              # leste: degrau de 2
+        caixa(n - 2, 0, 3, n, 0, 3, "minecraft:stone_bricks"),               # e a subida dele
+        caixa(-4, 0, n - 3, 4, 0, n, "minecraft:polished_andesite"),         # o patamar
+        *[caixa(x, t - 1, z, x, t - 1, z, "minecraft:light[level=13]") for x in (-9, -3, 3, 9) for z in (-9, -3, 3, 9)],
+    ]
+
+
+FUNCOES = Path(__file__).resolve().parents[3] / "src/main/resources/data/oldstories/function/teste"
+CHEFE = "@e[type=oldstories:geo_rpg_mob,distance=..60]"
+
+
+def funcoes() -> dict[str, list[str]]:
+    """O salão e os atalhos da luta como funções do jogo (`/function oldstories:teste/<nome>`)."""
+    mob = json.loads((FUNCOES.parents[1] / "oldstories/mob/fallen_champion.json").read_text(encoding="utf-8"))
+    vida = mob["health"]
+    fases = [f["health_fraction"] for f in mob["model"]["boss"]["phases"]]
+    n, t = SALAO + 1, SALAO_ALTO
+    rel = lambda v: f"~{v}" if v else "~"
+    fill = lambda c: "fill " + " ".join(rel(v) for v in c[:6]) + f" {c[6]}"
+    diga = lambda txt: "tellraw @s " + json.dumps({"text": txt, "color": "gray"}, ensure_ascii=False)
+    aqui = "# Gerado por `python -m forge lab salao` (art/forge/lab/arenas.py). Não edite à mão."
+    vidas = lambda x: [f"execute as {CHEFE} run data merge entity @s {{Health:{x}f}}"]
+    return {
+        "salao_campeao": [aqui, "# Ergue o salão em volta de quem chama, com o chão embaixo dos pés: chame no ar, longe de tudo.",
+                          f"fill ~-{n} ~-1 ~-{n} ~{n} ~{t} ~{n} minecraft:air", *[fill(c) for c in salao()],
+                          "tp @s ~ ~ ~-9 0 0",
+                          diga("Salão pronto. Suba no patamar do fundo, /oldstories spawn oldstories:fallen_champion, e volte à porta.")],
+        "salao_campeao_apagar": [aqui, "# Chame do centro do salão (o mesmo ponto em que ele foi erguido).",
+                                 f"fill ~-{n} ~-1 ~-{n} ~{n} ~{t} ~{n} minecraft:air"],
+        "campeao_fase2": [aqui, "# Deixa o Campeão logo abaixo da vida da fase 2 (a sombra e os soldados voltam à vida cheia).",
+                          *vidas(int(vida * fases[0]) - 1)],
+        "campeao_fase3": [aqui, "# Logo abaixo da vida da fase 3. Da fase 1, ele passa pela 2 antes.", *vidas(int(vida * fases[1]) - 1)],
+        "campeao_fim": [aqui, "# Um de vida: o próximo golpe que passar pela guarda leva ao fim ajoelhado.", *vidas(1)],
+    }
+
+
+def escrever_funcoes() -> list[Path]:
+    FUNCOES.mkdir(parents=True, exist_ok=True)
+    out = []
+    for nome, linhas in funcoes().items():
+        arq = FUNCOES / f"{nome}.mcfunction"
+        arq.write_text("\n".join(linhas) + "\n", encoding="utf-8", newline="\n")
+        out.append(arq)
+    return out
 
 
 def escrever() -> list[Arena]:

@@ -1,0 +1,23 @@
+{
+  "_doc": "Guerreiro de espada e escudo: ramo do escudo (Golpe de Escudo, Avanço de Muralha, Revide). Começa pela Investida e pelo Golpe Esmagador: uma abre, a outra arremata. Três pontos por linha = um nível.",
+  "classe": "oldstories:warrior",
+  "desde": 5,
+  "ordem": [
+    "oldstories:warrior_charge", "oldstories:crushing_blow", "oldstories:war_cry",
+    "oldstories:mastery_shield", "oldstories:shield_bash", "oldstories:mastery_sword",
+    "oldstories:endurance", "oldstories:shield_bash", "oldstories:shield_bash",
+    "oldstories:bulwark_advance", "oldstories:mastery_shield", "oldstories:mastery_sword",
+    "oldstories:warrior_charge", "oldstories:bulwark_advance", "oldstories:endurance",
+    "oldstories:shield_bash", "oldstories:shield_bash", "oldstories:mastery_sword",
+    "oldstories:bulwark_advance", "oldstories:mastery_shield", "oldstories:mastery_shield",
+    "oldstories:mastery_shield", "oldstories:riposte", "oldstories:bulwark_advance",
+    "oldstories:riposte", "oldstories:bulwark_advance", "oldstories:mastery_sword",
+    "oldstories:riposte", "oldstories:warrior_charge", "oldstories:mastery_sword",
+    "oldstories:riposte", "oldstories:riposte", "oldstories:endurance",
+    "oldstories:crushing_blow", "oldstories:warrior_charge", "oldstories:crushing_blow",
+    "oldstories:warrior_charge", "oldstories:endurance", "oldstories:endurance",
+    "oldstories:crushing_blow", "oldstories:crushing_blow", "oldstories:sturdiness",
+    "oldstories:sturdiness", "oldstories:sturdiness", "oldstories:sturdiness",
+    "oldstories:war_cry", "oldstories:war_cry", "oldstories:war_cry"
+  ]
+}

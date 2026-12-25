@@ -1,0 +1,23 @@
+{
+  "_doc": "Guerreiro de machado: ramo do Ímpeto (Arrastão, Arremesso, Salto Esmagador, Sangue Quente). Começa pela Investida e pelo Golpe Esmagador: uma abre, a outra arremata. Três pontos por linha = um nível.",
+  "classe": "oldstories:warrior",
+  "desde": 5,
+  "ordem": [
+    "oldstories:warrior_charge", "oldstories:crushing_blow", "oldstories:plow",
+    "oldstories:hurl", "oldstories:mastery_axe", "oldstories:mastery_axe",
+    "oldstories:warrior_charge", "oldstories:plow", "oldstories:plow",
+    "oldstories:crushing_blow", "oldstories:crushing_leap", "oldstories:hot_blood",
+    "oldstories:warrior_charge", "oldstories:crushing_leap", "oldstories:crushing_leap",
+    "oldstories:hot_blood", "oldstories:hot_blood", "oldstories:hot_blood",
+    "oldstories:hot_blood", "oldstories:unshakable", "oldstories:mastery_axe",
+    "oldstories:crushing_leap", "oldstories:mastery_axe", "oldstories:endurance",
+    "oldstories:crushing_leap", "oldstories:mastery_axe", "oldstories:crushing_blow",
+    "oldstories:plow", "oldstories:plow", "oldstories:unshakable",
+    "oldstories:unshakable", "oldstories:warrior_charge", "oldstories:warrior_charge",
+    "oldstories:unshakable", "oldstories:unshakable", "oldstories:crushing_blow",
+    "oldstories:crushing_blow", "oldstories:endurance", "oldstories:endurance",
+    "oldstories:endurance", "oldstories:endurance", "oldstories:hurl",
+    "oldstories:hurl", "oldstories:hurl", "oldstories:hurl",
+    "oldstories:war_cry", "oldstories:war_cry", "oldstories:war_cry"
+  ]
+}

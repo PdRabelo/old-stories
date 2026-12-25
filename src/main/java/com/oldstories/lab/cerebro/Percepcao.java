@@ -48,9 +48,15 @@ public final class Percepcao {
         final String nome;
         final int inicio;
         final int percebidoEm;
+        int atraso;                     // o quanto o jogador já viu o golpe travar (os impactos vêm depois)
         boolean visto;
         boolean ouvido;
         @Nullable Vec3 direcaoOuvida;
+        @Nullable Vec3 centro;          // o ponto da área no chão (habilidade); nulo = o golpe sai do mob
+
+        @Nullable Vec3 linhaA;          // o risco no chão: o golpe pega perto do segmento, e o escudo não segura
+        @Nullable Vec3 linhaB;
+        boolean onda;                   // vem voando (ou rachando o chão) do mob: o escudo segura
 
         Golpe(LivingEntity mob, String nome, int inicio, int percebidoEm) {
             this.mob = mob;
@@ -171,6 +177,20 @@ public final class Percepcao {
     /** O começo de um golpe no servidor, no tick {@code k} da luta. */
     void golpeComecou(LivingEntity mob, String nome, int k) {
         pendentes.add(new Golpe(mob, nome, k, k + atrasoGolpe()));
+    }
+
+    void areaComecou(LivingEntity mob, String nome, Vec3 centro, int k) {
+        Golpe g = new Golpe(mob, nome, k, k + atrasoGolpe());
+        g.centro = centro;
+        pendentes.add(g);
+    }
+
+    void linhaRiscada(LivingEntity mob, String nome, Vec3 a, Vec3 b, boolean onda, int k) {
+        Golpe g = new Golpe(mob, nome, k, k + atrasoGolpe());
+        g.onda = onda;
+        g.linhaA = a;
+        g.linhaB = b;
+        pendentes.add(g);
     }
 
     /** Os golpes que o bot percebe neste tick (viu ou ouviu). */

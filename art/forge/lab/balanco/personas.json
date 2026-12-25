@@ -1,0 +1,66 @@
+{
+  "_doc": "Os jogadores falsos do balanço (docs/BALANCO_COMBATE.md 3). Cada um é uma classe, uma build que o jogo aceita, o jeito de gastar os atributos, a arma do nível e o jeito de jogar. 'cerebro' entra por cima dos parâmetros do nível de habilidade (niveis.json). A build é a ordem de compra (builds/<nome>.json); o servidor gasta ponto por ponto pela regra da tela.",
+  "aprendiz_escudo": {
+    "rotulo": "Aprendiz de escudo", "classe": "novice", "niveis": [1, 4],
+    "atributos": {"strength": "1/2", "vitality": "1/2"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:ford_sword", "offhand": "oldstories:ford_shield"}],
+    "cerebro": {"estilo": "colado", "reserva": 0.2}
+  },
+  "aprendiz_lanca": {
+    "rotulo": "Aprendiz de lança", "classe": "novice", "niveis": [1, 4],
+    "atributos": {"strength": "1/2", "agility": "1/4", "vitality": "1/4"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:ford_spear"}],
+    "cerebro": {"estilo": "kite", "recuo": 0.35}
+  },
+  "aprendiz_afoito": {
+    "rotulo": "Aprendiz afoito (machado)", "classe": "novice", "niveis": [1, 4],
+    "atributos": {"strength": "1"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:ford_axe"}],
+    "cerebro": {"estilo": "colado", "ousadia": 0.6}
+  },
+  "elementalista": {
+    "rotulo": "Elementalista (combo e distância)", "classe": "mage", "niveis": [5, 20], "build": "mago_elemental",
+    "atributos": {"intelligence": "2/3", "vitality": "1/3"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:veil_staff"}],
+    "cerebro": {"estilo": "kiter", "combo": true, "reserva": 0.2, "recuo": 0.35}
+  },
+  "arcanista": {
+    "rotulo": "Arcanista (média distância)", "classe": "mage", "niveis": [5, 20], "build": "mage_arcano",
+    "atributos": {"intelligence": "2/3", "vitality": "1/3"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:veil_staff"}],
+    "cerebro": {"estilo": "esquivador", "combo": true, "reserva": 0.15, "recuo": 0.3}
+  },
+  "mago_afoito": {
+    "rotulo": "Mago porra-louca", "classe": "mage", "niveis": [5, 20], "build": "mage",
+    "atributos": {"intelligence": "1/2", "vitality": "1/2"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:veil_staff"}],
+    "cerebro": {"estilo": "trocador", "ousadia": 0.7}
+  },
+  "guardiao": {
+    "rotulo": "Guardião (espada e escudo)", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_escudo",
+    "atributos": {"strength": "1/2", "vitality": "1/2"},
+    "armas": [
+      {"desde": 1, "mainhand": "oldstories:short_sword", "offhand": "minecraft:shield"},
+      {"desde": 8, "mainhand": "oldstories:steel_short_sword", "offhand": "minecraft:shield"}
+    ],
+    "cerebro": {"estilo": "colado", "combo": true, "reserva": 0.3}
+  },
+  "sangue": {
+    "rotulo": "Sacrifício (espadão)", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_sangue",
+    "atributos": {"strength": "3/5", "vitality": "2/5"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:iron_greatsword"}],
+    "cerebro": {"estilo": "punidor", "combo": true, "reserva": 0.3}
+  },
+  "berserker": {
+    "rotulo": "Ímpeto porra-louca (machado)", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_impeto",
+    "atributos": {"strength": "3/5", "agility": "1/5", "vitality": "1/5"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:iron_war_axe"}],
+    "cerebro": {"estilo": "colado", "ousadia": 0.65}
+  },
+  "impeto": {
+    "rotulo": "Ímpeto técnico (machado)", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_impeto",
+    "atributos": {"strength": "1/2", "vitality": "1/2"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:iron_war_axe"}],
+    "cerebro": {"estilo": "punidor", "combo": true, "reserva": 0.3}
+  }
+}

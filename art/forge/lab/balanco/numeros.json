@@ -1,0 +1,774 @@
+{
+  "combat/default": {
+    "porque": "A vida só volta fora de combate (antes: 5 s sem apanhar bastavam, e quem batia de longe se curava lutando). A poção de cura devolve uma parte grande da vida máxima aos poucos, não na hora: não salva de um golpe que já vem, bebe-se antes de precisar. A skill apertada cedo demais fica guardada 0,4 s.",
+    "valores": {
+      "out_of_combat.health_regen_percent": 2,
+      "potion.heal_percent": [
+        35,
+        50
+      ],
+      "potion.heal_ticks": 200,
+      "potion.cooldown_ticks": 400,
+      "skill_use": {
+        "queue_ticks": 8,
+        "weapon_global_ticks": 4
+      }
+    }
+  },
+  "mob/fallen_champion": {
+    "porque": "R9 (2026-12-25), medido no salão de teste com os soldados em campo (lote cr9j, 10 sementes): 249 s; vitória 34 / 58 / 72% (novato / médio / bom); tempo morto de 16% na fase 3, abaixo de 15% nas outras. Vida de 8400 para 7600: os soldados da fase 2 tomam golpes do jogador e a luta esticava. Dano de 25 para 28,5, com a fase 2 em 1,0 e a 3 em 1,2: a última tem de ser a mais perigosa (D4). Salto do pilar com borda de 2,4 (era 3,0): quem não tem esquiva não saía a tempo. Soldados aparecem uma vez só: fazê-los voltar não mudou nada na medição. Fase 3 emenda mais e recupera antes, para o tempo morto cair. De antes: paciência curta, contra-ataque ao recuar e recargas menores para todos os golpes entrarem na roda.",
+    "valores": {
+      "health": 7600,
+      "damage": 28.5,
+      "model.boss.ai.phases[0].patience_min": 6,
+      "model.boss.ai.phases[0].patience_max": 18,
+      "model.boss.ai.phases[0].chain": 0.45,
+      "model.boss.ai.phases[0].punish": 0.8,
+      "model.boss.ai.phases[0].backstep_counter": 0.6,
+      "model.boss.ai.phases[0].hitch": 0.1,
+      "model.boss.ai.phases[1].patience_min": 0,
+      "model.boss.ai.phases[1].patience_max": 8,
+      "model.boss.ai.phases[1].chain": 0.8,
+      "model.boss.ai.phases[1].backstep_counter": 0.8,
+      "model.boss.ai.phases[2].patience_min": 0,
+      "model.boss.ai.phases[2].patience_max": 4,
+      "model.boss.ai.phases[2].backstep_counter": 0.5,
+      "model.attacks[combo_thrust].cooldown_ticks": 12,
+      "model.attacks[combo_sweep].cooldown_ticks": 12,
+      "model.attacks[combo_thrust_echo].cooldown_ticks": 12,
+      "model.attacks[combo_sweep_echo].cooldown_ticks": 12,
+      "model.attacks[delayed_cut].cooldown_ticks": 18,
+      "model.attacks[wind_fan].cooldown_ticks": 20,
+      "model.attacks[wind_fan_echo].cooldown_ticks": 20,
+      "model.attacks[pillar_leap].cooldown_ticks": 20,
+      "model.attacks[pillar_ricochet].cooldown_ticks": 18,
+      "model.attacks[cross_cut].cooldown_ticks": 20,
+      "model.attacks[fissure].cooldown_ticks": 20,
+      "model.boss.ai.tactics.pillar_leap.lead": 0.0,
+      "model.attacks[pillar_leap].hits[0].reach": 1.172,
+      "model.attacks[pillar_leap].recharge_ticks": 120,
+      "model.attacks[wind_fan].recharge_ticks": 90,
+      "model.attacks[wind_fan_echo].recharge_ticks": 90,
+      "model.attacks[combo_thrust_echo].hits[3].damage": 0.6,
+      "model.attacks[combo_thrust_echo].hits[4].damage": 0.6,
+      "model.attacks[combo_thrust_echo].hits[5].damage": 0.6,
+      "model.attacks[combo_sweep_echo].hits[3].damage": 0.6,
+      "model.attacks[combo_sweep_echo].hits[4].damage": 0.6,
+      "model.attacks[combo_sweep_echo].hits[5].damage": 0.6,
+      "model.boss.ai.tactics.wind_fan.lead": 0.4,
+      "model.boss.ai.tactics.wind_fan_echo.lead": 0.4,
+      "model.boss.ai.phases[2].chain": 1.0,
+      "model.boss.phases[0].damage_mul": 1.0,
+      "model.boss.phases[1].damage_mul": 1.2,
+      "model.boss.phases[0].summon.every_ticks": {
+        "$tira": true
+      },
+      "model.boss.ai.phases[2].recovery": 0.65
+    }
+  },
+  "mob/stubble_reaper": {
+    "porque": "Chato porque andava muito e batia pouco: na fase 1 quase só a Ceifa cabia, com 2,5 s de vazio entre golpes. Agora persegue de verdade, a Passada da foice puxa e emenda Chute e Ceifa, a Ceifa congela por um tempo sorteado e a Roda entra na luta. Lições iguais: atrás dele na fase 1, fora do alcance na fase 2.",
+    "valores": {
+      "health": 400,
+      "damage": 21,
+      "movement.chase": 1.55,
+      "abilities[0].damage": 27,
+      "abilities[0].cooldown_seconds": 10,
+      "model.attacks[kick].max_range": 1.5,
+      "model.attacks[kick].cooldown_ticks": 10,
+      "model.attacks[kick].next": [
+        {
+          "anim": "reap",
+          "on": "hit",
+          "chance": 0.8,
+          "delay_ticks": 2,
+          "window_ticks": 20
+        }
+      ],
+      "model.attacks[reap].cooldown_ticks": 12,
+      "model.attacks[reap].hold": {
+        "tick": 12,
+        "min_ticks": 2,
+        "max_ticks": 14,
+        "chance": 0.5
+      },
+      "model.attacks[reap].next": [
+        {
+          "anim": "hook",
+          "on": "miss",
+          "chance": 0.6,
+          "delay_ticks": 4,
+          "window_ticks": 10
+        },
+        {
+          "anim": "hook",
+          "on": "hit",
+          "chance": 0.35,
+          "delay_ticks": 4,
+          "window_ticks": 10
+        }
+      ],
+      "model.attacks[hook].min_range": 2.8,
+      "model.attacks[hook].max_range": 8.5,
+      "model.attacks[hook].cooldown_ticks": 14,
+      "model.attacks[hook].recharge_ticks": 120,
+      "model.attacks[hook].lunges[0].forward": 1.35,
+      "model.attacks[hook].hits[0].push": "pull",
+      "model.attacks[hook].hits[0].knockback": 0.5,
+      "model.attacks[hook].next": [
+        {
+          "anim": "kick",
+          "on": "hit",
+          "chance": 0.6,
+          "delay_ticks": 1,
+          "window_ticks": 8
+        },
+        {
+          "anim": "reap",
+          "chance": 0.7,
+          "delay_ticks": 3,
+          "window_ticks": 16
+        }
+      ],
+      "model.attacks[reap_double].cooldown_ticks": 12,
+      "model.attacks[reap_double].hold": {
+        "tick": 9,
+        "min_ticks": 2,
+        "max_ticks": 10,
+        "chance": 0.4
+      },
+      "model.attacks[reap_double].next": [
+        {
+          "anim": "whirl",
+          "chance": 0.35,
+          "delay_ticks": 2,
+          "window_ticks": 8
+        },
+        {
+          "anim": "hook",
+          "on": "miss",
+          "chance": 0.6,
+          "delay_ticks": 4,
+          "window_ticks": 10
+        }
+      ],
+      "model.attacks[whirl].max_range": 2.6,
+      "model.attacks[whirl].cooldown_ticks": 16,
+      "model.attacks[whirl].next": [
+        {
+          "anim": "reap_double",
+          "on": "miss",
+          "chance": 0.5,
+          "delay_ticks": 6,
+          "window_ticks": 14
+        }
+      ]
+    }
+  },
+  "skill/blood_strike": {
+    "porque": "O Sacrifício matava em 0,69 do tempo das outras builds, com 40% do dano nesta skill. O golpe usa o pesado da arma num gesto de duração fixa, então o espadão ganhava a força do pesado sem pagar a lentidão dele: a forma do espadão desconta isso, a da espada repõe.",
+    "valores": {
+      "ranks.values.'events.strike.heavy'": [
+        1.5,
+        1.65,
+        1.8,
+        1.95,
+        2.1
+      ],
+      "ranks.values.cooldown_ticks": [
+        140,
+        135,
+        130,
+        125,
+        120
+      ],
+      "cooldown_ticks": 140,
+      "events[strike].heavy": 1.5,
+      "forms.greatsword.'events.strike.power_mul'": 0.85,
+      "forms.sword.'events.strike.power_mul'": 1.1,
+      "events[strike].combo": {
+        "finisher": 1.5
+      },
+      "description": "Paga 6% da sua vida máxima, não stamina, e descarrega um golpe mais forte que o pesado da arma. Dói 50% mais em quem está desequilibrado, atordoado ou no ar. A vida sai no começo: cancelar não devolve. Não sai se a vida não der."
+    }
+  },
+  "skill/crushing_blow": {
+    "porque": "Mesma conta do Golpe de Sangue: gesto fixo com o pesado da arma dava ao espadão 1,45x o dano da espada pelo mesmo tempo. Machado: metade dos usos erra (o alvo sai na armação) e o acerto pagava um pesado.",
+    "valores": {
+      "forms.greatsword.'events.strike.power_mul'": 0.85,
+      "forms.sword.'events.strike.power_mul'": 1.3,
+      "forms.axe.'events.strike.power_mul'": 0.62,
+      "ranks.values.cooldown_ticks": [
+        140,
+        135,
+        130,
+        125,
+        120
+      ],
+      "cooldown_ticks": 140,
+      "events[strike].combo": {
+        "finisher": 1.5
+      },
+      "description": "Ergue a arma e descarrega tudo num golpe, com o efeito dela garantido. O jeito muda com a arma: o espadão racha o chão, a maça atordoa em volta, o machado crava e arranca. Dói 50% mais em quem está desequilibrado, atordoado ou no ar. Esquivar no preparo cancela sem custo.",
+      "forms.spear.'events.strike.power_mul'": 1.25
+    }
+  },
+  "skill/sturdiness": {
+    "porque": "A vida em combate a 50% do ritmo rendia mais de duas vidas inteiras numa luta de chefe; a 25%, ainda 30% da vida por minuto, e o Sacrifício vencia o Campeão em 15 de 15 lutas, até no nível novato. A 10% são 12% por minuto.",
+    "valores": {
+      "ranks.milestones.5.'passive.stats.combat_health_regen'": 10,
+      "ranks.notes.5": "A vida também volta em combate, a um décimo do ritmo."
+    }
+  },
+  "skill/shield_bash": {
+    "porque": "O Guardião levava 1,3x o tempo dos outros e era o que mais apanhava: o Golpe de Escudo batia menos que uma estocada de espada.",
+    "valores": {
+      "ranks.values.'events.bash.shield.power'": [
+        130,
+        160,
+        190,
+        220,
+        250
+      ],
+      "events[bash].shield.power": 130,
+      "ranks.values.cooldown_ticks": [
+        100,
+        95,
+        90,
+        85,
+        80
+      ],
+      "cooldown_ticks": 100,
+      "events[bash].combo": {
+        "opens": 60
+      },
+      "description": "Um passo curto e o escudo na cara do mob: empurra, atordoa, desequilibra e corta o golpe que ele estiver armando. Pede escudo."
+    }
+  },
+  "skill/riposte": {
+    "porque": "Bloquear tem de virar dano: é o jeito do Guardião de atacar.",
+    "valores": {
+      "ranks.values.'passive.riposte.charge_power'": [
+        28,
+        35,
+        42,
+        49,
+        56
+      ],
+      "passive.riposte.charge_power": 28
+    }
+  },
+  "skill/warrior_charge": {
+    "porque": "A Investida de escudo já troca o corte pelo empurrão; não precisa bater menos também. Machado: a investida dava 1,5 de dano por tick preso contra 2,0 do golpe básico. Recarga menor e abertura: a luta passa a ser de skills, não de clique.",
+    "valores": {
+      "forms.shield.'events.dash.strike.power_mul'": 1.0,
+      "forms.axe": {
+        "events.dash.strike.power_mul": 1.3
+      },
+      "ranks.values.cooldown_ticks": [
+        120,
+        115,
+        110,
+        105,
+        100
+      ],
+      "cooldown_ticks": 120,
+      "events[dash].strike.combo": {
+        "opens": 60
+      },
+      "description": "Dispara em linha reta e descarrega a arma no primeiro inimigo, que fica desequilibrado. O jeito muda com a arma: o escudo empurra e atordoa, o espadão corta todos no caminho, as adagas duplas atravessam o alvo.",
+      "ranks.values.'events.dash.strike.power'": [
+        170,
+        185,
+        200,
+        215,
+        230
+      ],
+      "events[dash].strike.power": 170
+    }
+  },
+  "skill/ley_line": {
+    "porque": "Era a skill mais forte do nível 5 por mana e por tempo. Cobra a abertura da Explosão ou do Enxame e abre para a próxima. Depois, uns 10% a mais: o Arcanista era a build mais lenta (1,27 a 1,34 da mediana).",
+    "valores": {
+      "ranks.values.'events.line.amount.power'": [
+        115,
+        123,
+        131,
+        138,
+        145
+      ],
+      "events[line].amount.power": 105,
+      "events[line].combo": {
+        "opens": 60,
+        "finisher": 1.35
+      },
+      "description": "Risca o ar com o olhar por um instante; o risco vira um corte que atravessa tudo por onde passou. Dói 35% mais em quem está desequilibrado, atordoado ou no ar, e deixa desequilibrado."
+    }
+  },
+  "skill/rune_swarm": {
+    "porque": "Igual à Linha de Ley: as duas cobram e abrem, então a ordem é de quem joga. Só a última seta abre, para o enxame não se aproveitar da própria abertura.",
+    "valores": {
+      "ranks.values.'events.darts.amount.power'": [
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "events[darts].amount.power": 20,
+      "events[darts].combo": {
+        "opens": 60,
+        "finisher": 1.35
+      },
+      "description": "Setas de runa se abrem em leque às suas costas e voam sozinhas, em curva, para quem está perto da mira. Doem 35% mais em quem está desequilibrado, atordoado ou no ar, e a última a chegar deixa desequilibrado."
+    }
+  },
+  "mob/crypt_watcher": {
+    "porque": "86% dos raios se resolviam só andando em círculo. Agora parte deles mira onde o jogador vai estar (o fio corre na frente dele): quem escapa é quem muda o passo na trava, que é a lição do mob. Vida para 40 a 100 s de luta no nível 8. O feixe gira 24 graus por segundo: a 8 blocos, andando, dá para ficar na frente dele (a 30 só quem esquiva escapava).",
+    "valores": {
+      "health": 950,
+      "damage": 18,
+      "model.attacks[ray_wound].rays[0].lead": 1.0,
+      "model.attacks[ray_wither].rays[0].lead": 1.0,
+      "model.attacks[volley].rays[0].lead": 1.0,
+      "model.attacks[twin_a].rays[0].lead": 1.0,
+      "model.attacks[twin_b].rays[0].lead": 1.0,
+      "model.attacks[twin_c].rays[0].lead": 1.0,
+      "model.attacks[ray_fan].rays[1].lead": 1.0,
+      "model.attacks[ray_fan].rays[3].lead": 1.0,
+      "model.attacks[ray_fan].rays[5].lead": 1.0,
+      "model.phases.cooldown_mul": 0.3,
+      "model.attacks[ray_fan].cooldown_ticks": 30,
+      "model.attacks[gaze_beam].cooldown_ticks": 30,
+      "model.attacks[gaze_beam].beam.turn_speed": 24,
+      "model.attacks[gaze_beam].beam.damage": 0.4,
+      "model.attacks[ray_wound].cooldown_ticks": 18,
+      "model.attacks[ray_weight].cooldown_ticks": 18,
+      "model.attacks[ray_wither].cooldown_ticks": 18,
+      "model.attacks[ray_repel].cooldown_ticks": 18,
+      "model.attacks[volley].cooldown_ticks": 26,
+      "model.attacks[twin_a].cooldown_ticks": 18,
+      "model.attacks[twin_b].cooldown_ticks": 18,
+      "model.attacks[twin_c].cooldown_ticks": 18
+    }
+  },
+  "mob/sky_bell": {
+    "porque": "Bando de três no nível 12 caía em 5 s sem ferir ninguém. Voava mais devagar do que um mago andando para trás: contra quem bate de longe, as três morriam sem dar um golpe. Agora chegam.",
+    "valores": {
+      "health": 105,
+      "damage": 13,
+      "model.attacks[dive].cooldown_ticks": 22,
+      "model.attacks[sting].cooldown_ticks": 12,
+      "model.flight.flying_speed": 0.42,
+      "movement.chase": 1.4
+    }
+  },
+  "mob/wheel_hermit": {
+    "porque": "Quase não feria. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "valores": {
+      "health": 35,
+      "damage": 9
+    }
+  },
+  "mob/bog_toad": {
+    "porque": "Quem não reagia aguentava 54 s. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "valores": {
+      "damage": 8,
+      "abilities[0].damage": 12,
+      "model.attacks[tongue].cooldown_ticks": 30,
+      "health": 30
+    }
+  },
+  "mob/ford_pike": {
+    "porque": "O cardume de quatro levava 66 s para matar quem não reage. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "valores": {
+      "damage": 5,
+      "health": 7
+    }
+  },
+  "mob/wolf": {
+    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "valores": {
+      "health": 32
+    }
+  },
+  "mob/tower_gargoyle": {
+    "porque": "Elite de nível 7 pelo DPS real do nível (uns 15 por segundo).",
+    "valores": {
+      "health": 310
+    }
+  },
+  "spell_rules/default": {
+    "porque": "Esmagar nunca saía: a Lança mais rápida depois do Tremor cai 29 ticks depois (medido em 19 Tremores), e No ar durava 30 no pequeno e 15 no grande.",
+    "valores": {
+      "airborne.size.large": 0.75,
+      "openings": {
+        "heavy_ticks": 50,
+        "spent_ticks": 8,
+        "finish_fx": "oldstories:finisher_hit"
+      }
+    }
+  },
+  "skill/tremor": {
+    "porque": "Tempo para a Lança chegar com o alvo ainda No ar (29 a 36 ticks medidos): é o Esmagar, que não acontecia em luta nenhuma.",
+    "valores": {
+      "events[air].status.ticks": 40,
+      "ranks.milestones.5.'events.air.status.ticks'": 50,
+      "ranks.notes.5": "Quem a onda levanta fica 2,5 segundos No ar."
+    }
+  },
+  "skill/wildfire": {
+    "porque": "O combo é o centro do Elementalista e não pagava: jogar sem ele dava o mesmo resultado.",
+    "valores": {
+      "events[2].amount.power": 75
+    }
+  },
+  "skill/crush": {
+    "porque": "O combo é o centro do Elementalista e não pagava: jogar sem ele dava o mesmo resultado.",
+    "valores": {
+      "events[3].amount.power": 130
+    }
+  },
+  "skill/stone_lance": {
+    "porque": "Sozinha fazia 83% do kit inteiro nos chefes; parte do dano dela passa para o Esmagar. Ainda fazia 60 a 69% depois do corte do golpe básico: a recarga sobe, e a Bola de Fogo e a Lâmina de Vento levam o que saiu.",
+    "valores": {
+      "ranks.values.'events.lance.damage.power'": [
+        105,
+        114,
+        123,
+        128,
+        134
+      ],
+      "cooldown_ticks": 100,
+      "ranks.values.cooldown_ticks": [
+        100,
+        95,
+        90,
+        85,
+        80
+      ]
+    }
+  },
+  "skill/arcane_blast": {
+    "porque": "Chegar perto não pagava: tirar a Explosão da build deixava a Arcanista mais forte. Agora ela abre a sequência Explosão, Linha, Enxame.",
+    "valores": {
+      "ranks.values.'events.pulse_hit.amount.power'": [
+        52,
+        55,
+        59,
+        62,
+        65
+      ],
+      "ranks.values.'events.echo_hit.amount.power'": [
+        52,
+        55,
+        59,
+        62,
+        65
+      ],
+      "events[echo_hit].status": {
+        "id": "oldstories:unbalanced",
+        "ticks": 60
+      },
+      "description": "Um selo rúnico aos pés que estoura em dois tempos: empurra quem encostou e o eco puxa de volta, desequilibrado."
+    }
+  },
+  "weapon_family/axe": {
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado). Skill_power menor que o pesado antigo (280), pelo mesmo motivo do espadão.",
+    "valores": {
+      "combo[0].power": 49,
+      "combo[1].power": 49,
+      "combo[2].power": 68,
+      "heavy.power": 174,
+      "skill_power": 250
+    }
+  },
+  "skill/plow": {
+    "porque": "Dano por tick preso: o Arado dava 1,3 e o golpe básico do machado 2,0; tirar o Arado melhorava a luta (1,21). Skill com recarga e custo tem de pagar mais que o golpe básico no mesmo tempo.",
+    "valores": {
+      "ranks.values.'events.plow.strike.heavy'": [
+        1.3,
+        1.4,
+        1.5,
+        1.6,
+        1.7
+      ],
+      "ranks.values.'events.plow.carry.pass.power'": [
+        120,
+        130,
+        140,
+        150,
+        160
+      ],
+      "ranks.values.cooldown_ticks": [
+        160,
+        155,
+        150,
+        145,
+        140
+      ],
+      "cooldown_ticks": 160,
+      "events[plow].strike.combo": {
+        "opens": 60
+      },
+      "description": "Crava a arma no chão e avança rasgando a terra, levando quem estiver no caminho. No fim, arranca para cima: o da frente voa e cai desequilibrado. Mob grande leva o dano e não sai do lugar."
+    }
+  },
+  "skill/crushing_leap": {
+    "porque": "Nos primeiros ranks valia menos que o pesado no mesmo tempo.",
+    "valores": {
+      "ranks.values.'events.leap.strike.heavy'": [
+        1.8,
+        1.95,
+        2.1,
+        2.25,
+        2.4
+      ],
+      "ranks.values.cooldown_ticks": [
+        240,
+        230,
+        220,
+        210,
+        200
+      ],
+      "cooldown_ticks": 240,
+      "events[leap].strike.combo": {
+        "finisher": 1.5
+      },
+      "description": "Salta até o ponto marcado e cai com a arma: quem está em volta é derrubado e jogado para fora. Dói 50% mais em quem está desequilibrado, atordoado ou no ar. No ar você ainda leva dano, mas não há dano de queda."
+    }
+  },
+  "skill/hurl": {
+    "porque": "Contra porte grande (o ombro) valia um golpe básico por 26 ticks preso.",
+    "valores": {
+      "ranks.values.'events.hurl.shoulder.strike.power'": [
+        150,
+        170,
+        190,
+        205,
+        220
+      ],
+      "ranks.values.cooldown_ticks": [
+        180,
+        170,
+        160,
+        150,
+        140
+      ],
+      "cooldown_ticks": 180,
+      "events[hurl].thrown.combo": {
+        "opens": 60
+      },
+      "events[hurl].struck.combo": {
+        "opens": 60
+      },
+      "events[hurl].shoulder.strike.combo": {
+        "opens": 60
+      },
+      "description": "Agarra o mob da frente, ergue e joga onde a mira estiver; ele e quem ele atinge ficam desequilibrados. Mob grande demais leva uma ombrada. Sem ninguém para agarrar, não sai e não cobra."
+    }
+  },
+  "skill_tree/mage": {
+    "porque": "No nível 5 o Arcanista só cabia Projétil e Explosão (3 pontos) e a luta era 84 a 100% Projétil. Com a Explosão no Projétil 1, os 3 pontos dão Projétil, Explosão e Enxame, como o Elementalista, que já tinha 3 skills.",
+    "valores": {
+      "nodes[oldstories:arcane_blast].requires[0].rank": 1
+    }
+  },
+  "weapon_family/sword": {
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado).",
+    "valores": {
+      "combo[0].power": 52,
+      "combo[1].power": 52,
+      "combo[2].power": 74,
+      "heavy.power": 136,
+      "skill_power": 220
+    }
+  },
+  "skill/hungry_blade": {
+    "porque": "Com a Robustez, dava ao Sacrifício o dobro da cura de qualquer outra build no Campeão (0,71 vida por minuto contra 0,33).",
+    "valores": {
+      "ranks.values.'events.state.heal'": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    }
+  },
+  "skill/mastery_shield": {
+    "porque": "Bloquear não valia nada para o Guardião: sem bloquear ele perdia a mesma vida (jogo restrito, 1,01), e por minuto apanhava igual a quem não tem escudo, batendo menos. Com a maestria cheia o escudo do jogo segura 90% em vez de 75%.",
+    "valores": {
+      "description": "Bloquear com o escudo custa menos stamina e deixa passar menos dano.",
+      "passive.stats.block_bonus": 3,
+      "ranks.values.'passive.stats.block_bonus'": [
+        3,
+        6,
+        9,
+        12,
+        15
+      ]
+    }
+  },
+  "weapon_family/dagger": {
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado).",
+    "valores": {
+      "combo[0].power": 32,
+      "combo[1].power": 32,
+      "combo[2].power": 32,
+      "combo[3].power": 50,
+      "heavy.power": 124,
+      "skill_power": 200
+    }
+  },
+  "weapon_family/dual_daggers": {
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado).",
+    "valores": {
+      "combo[0].power": 32,
+      "combo[1].power": 32,
+      "combo[2].power": 32,
+      "combo[0].offhand.power": 17,
+      "combo[1].offhand.power": 17,
+      "combo[2].offhand.power": 17,
+      "heavy.power": 112,
+      "heavy.offhand.power": 22,
+      "skill_power": 215
+    }
+  },
+  "weapon_family/greatsword": {
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado). Skill_power menor que o pesado antigo (320): as skills do espadão matavam em dois terços do tempo das outras armas.",
+    "valores": {
+      "combo[0].power": 95,
+      "combo[1].power": 100,
+      "heavy.power": 198,
+      "skill_power": 270
+    }
+  },
+  "weapon_family/katar": {
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado).",
+    "valores": {
+      "combo[0].power": 38,
+      "combo[1].power": 38,
+      "combo[2].power": 50,
+      "heavy.power": 56,
+      "skill_power": 270
+    }
+  },
+  "weapon_family/mace": {
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado).",
+    "valores": {
+      "combo[0].power": 60,
+      "combo[1].power": 70,
+      "heavy.power": 149,
+      "skill_power": 240
+    }
+  },
+  "weapon_family/spear": {
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado). Skill_power maior que o pesado antigo (200): a lança era a mais lenta para matar.",
+    "valores": {
+      "combo[0].power": 50,
+      "combo[1].power": 50,
+      "combo[2].power": 65,
+      "heavy.power": 124,
+      "skill_power": 215
+    }
+  },
+  "skill/bulwark_advance": {
+    "porque": "Recarga menor (era 14 s no rank 1) e abertura para o bando inteiro: o Guardião junta o grupo e cobra.",
+    "valores": {
+      "ranks.values.cooldown_ticks": [
+        200,
+        190,
+        180,
+        170,
+        160
+      ],
+      "cooldown_ticks": 200,
+      "events[advance].carry.pass.combo": {
+        "opens": 60
+      },
+      "events[advance].carry.press.strike.combo": {
+        "opens": 60
+      },
+      "description": "Avança com o escudo erguido, bloqueando de graça, e leva o bando junto, desequilibrado. Quem fica entre o escudo e uma parede é esmagado e atordoado. Pede escudo."
+    }
+  },
+  "melee_rules/default": {
+    "porque": "Três ticks depois de descravar do impacto, outra skill corta a recuperação: as skills emendam, o golpe básico não.",
+    "valores": {
+      "cancel.skill_from": 3
+    }
+  },
+  "mob/mud_boar": {
+    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "valores": {
+      "health": 32
+    }
+  },
+  "mob/corrupted_wolf": {
+    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "valores": {
+      "health": 41
+    }
+  },
+  "skill/fireball": {
+    "porque": "Recebe parte do que saiu da Lança de Pedra: o elementalista ganha rodando os elementos, não esperando a Lança.",
+    "valores": {
+      "events[blast].amount.power": 97,
+      "ranks.values.'events.blast.amount.power'": [
+        97,
+        105,
+        112,
+        114,
+        120
+      ]
+    }
+  },
+  "skill/wind_blade": {
+    "porque": "Igual à Bola de Fogo.",
+    "valores": {
+      "events[blade].damage.power": 43,
+      "ranks.values.'events.blade.damage.power'": [
+        43,
+        47,
+        52,
+        53,
+        56
+      ]
+    }
+  },
+  "mob/eave_gargoyle": {
+    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "valores": {
+      "health": 25
+    }
+  },
+  "skill/arcane_bolt": {
+    "porque": "Uns 5% a mais, no reforço do Arcanista. Mais que isso ela volta a bastar sozinha.",
+    "valores": {
+      "events[bolt].damage.power": 42,
+      "ranks.values.'events.bolt.damage.power'": [
+        42,
+        46,
+        50,
+        51,
+        54
+      ]
+    }
+  },
+  "mob/champion_shade": {
+    "porque": "Na fase 3 a sombra solta quase não pesava (0,05 vida por minuto) e esperava até 2 s entre golpes. Paciência curta e dano 26 (era 20): 0,1 vida por minuto, sempre com a mancha no chão antes.",
+    "valores": {
+      "model.boss.ai.phases[0].patience_min": 4,
+      "model.boss.ai.phases[0].patience_max": 14,
+      "model.boss.ai.phases[0].recovery": 0.85,
+      "damage": 26
+    }
+  },
+  "mob/faceless_soldier": {
+    "porque": "Voltam de tempos em tempos na fase 2; com 90 cada um pedia duas skills e a fase dobrava de tempo.",
+    "valores": {
+      "health": 70
+    }
+  }
+}

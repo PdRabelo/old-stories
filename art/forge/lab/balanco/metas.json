@@ -1,0 +1,48 @@
+{
+  "_doc": "O contrato de desfecho do balanço (docs/BALANCO_COMBATE.md 5). É decisão de projeto, não medida: duração em segundos (mediana do jogador médio), quanto o jogador parado aguenta, quantas poções de cura ele leva, e a vitória por nível de habilidade (0 a 1). Trocar aqui muda o que o diagnóstico acusa.",
+  "papeis": {
+    "bando": {"duracao_s": [6, 20], "parado_s": [15, 45], "vitoria": {"novato": [0.8, 1], "medio": [0.95, 1], "bom": [1, 1]}},
+    "comum": {"duracao_s": [5, 16], "parado_s": [15, 45], "vitoria": {"novato": [0.85, 1], "medio": [0.97, 1], "bom": [1, 1]}},
+    "elite": {"duracao_s": [18, 45], "parado_s": [12, 30], "vitoria": {"novato": [0.4, 0.95], "medio": [0.85, 1], "bom": [0.97, 1]}},
+    "mini-boss": {"pocoes": 2, "duracao_s": [40, 100], "parado_s": [10, 25], "vitoria": {"novato": [0.15, 0.75], "medio": [0.55, 0.95], "bom": [0.85, 1]}},
+    "boss": {"pocoes": 4, "duracao_s": [200, 360], "parado_s": [20, 40], "vitoria": {"novato": [0, 0.35], "medio": [0.2, 0.7], "bom": [0.6, 1]}}
+  },
+  "papel_do_mob": {
+    "_doc": "Só onde o papel do balanço difere do patamar do contrato (contrato.py): o bando não existe lá (a luta é contra o grupo inteiro), e a Sombra é parte da luta do Campeão.",
+    "ford_pike": "bando",
+    "eave_gargoyle": "bando",
+    "sky_bell": "bando",
+    "wheel_hermit": "comum",
+    "champion_shade": "elite"
+  },
+  "limites": {
+    "_doc": "Limiares das acusações (4). 'so_uma' é o resultado de jogar com uma skill só (ou só com o golpe básico) sobre o do kit inteiro.",
+    "ar_morto": {"bando": 0.25, "comum": 0.25, "elite": 0.15, "mini-boss": 0.15, "boss": 0.15},
+    "fatia_max": 0.6,
+    "so_uma": 0.6,
+    "persona_mob": 2.2,
+    "persona_media": [0.75, 1.33],
+    "novidade_s": 12,
+    "golpe_dominante": 0.55,
+    "perseguicao_vao": 0.2,
+    "mob_parado": 0.4,
+    "ameacas_min": {"bando": 12, "comum": 8, "elite": 10, "mini-boss": 10, "boss": 12},
+    "so_andando": 0.8
+  },
+  "variedade": {
+    "_doc": "O que se cobra de cada classe (docs/BALANCO_COMBATE.md 8): a luta é de skills que se emendam, e o golpe básico é o elo. 'basico' = fração do dano; 'skill_s' = segundos entre uma skill e a outra; 'so_clique_s' = o maior trecho só clicando (mediana); 'premio' = a fração do dano que só existe por emendar uma skill na outra (o a mais do arremate, a reação): abaixo do piso o combo é enfeite, acima do teto ele é obrigação, e quem não decora a ordem fica sem classe; 'sem_combo' = o resultado de quem aperta o que está pronto sobre o de quem planeja a ordem: planejar não pode custar (a folga acima de 1 é o ruído de 12 lutas). Vale para as builds que jogam com técnica. O Aprendiz não entra: ele só tem o golpe básico (decisão do usuário, 2026-12-25).",
+    "basico": {"warrior": 0.35, "mage": 0.2},
+    "skill_s": {"warrior": 2.5, "mage": 2.5},
+    "so_clique_s": 5,
+    "premio": [0.06, 0.25],
+    "sem_combo": 1.05
+  },
+  "encontro": {
+    "_doc": "Como o mob aparece no jogo (docs/BESTIARIO.md): quantos de uma vez e em que chão. O que falta é um só, no plano.",
+    "ford_pike": {"bando": 4, "arena": "vau"},
+    "eave_gargoyle": {"bando": 2},
+    "sky_bell": {"bando": 3},
+    "crypt_watcher": {"arena": "pilares", "contrato": {"parado_s": [25, 65]}, "_doc_contrato": "Quem não reage fica parado longe dele e só leva raio; a Mordida e a Varrida, que machucam mais, só pegam quem se aproxima. Por isso o parado dura mais que num mini-boss corpo a corpo."},
+    "fallen_champion": {"arena": "pilares"}
+  }
+}

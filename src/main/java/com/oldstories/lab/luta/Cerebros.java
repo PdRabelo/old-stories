@@ -32,6 +32,40 @@ public final class Cerebros {
         /** Um golpe começou no servidor (tick {@code k} da luta). Só o cérebro da F4 usa: ele percebe com atraso. */
         default void golpeComecou(FightRun fight, LivingEntity mob, String golpe, int k) {}
 
+        /**
+         * Uma habilidade com círculo no chão começou: bate daqui a {@code windup} ticks a até {@code raio} de
+         * {@code centro}. O círculo é desenhado no mundo, então todo jogador sabe até onde vai.
+         */
+        default void habilidadeComecou(FightRun fight, LivingEntity mob, String nome, net.minecraft.world.phys.Vec3 centro,
+                                       double raio, int windup, int k) {}
+
+        /**
+         * O fio de um raio está no bot: trava em {@code travaEm} ticks (0 = travou agora) e dispara em
+         * {@code disparaEm}. {@code adianta} &gt; 0: o fio corre na frente de quem anda.
+         */
+        default void raioMira(FightRun fight, LivingEntity mob, float adianta, int travaEm, int disparaEm, int k) {}
+
+        /** Uma onda no ar ou no chão vem para perto do bot e passa por ele em {@code ticks}. */
+        default void ondaSaiu(FightRun fight, LivingEntity mob, String nome, net.minecraft.world.phys.Vec3 de,
+                              net.minecraft.world.phys.Vec3 dir, double alcance, double meia, int ticks, int k) {}
+
+        /** O salto travou: cai em {@code onde} daqui a {@code ticks} e pega a até {@code raio} dali. */
+        default void saltoMirou(FightRun fight, LivingEntity mob, String nome, net.minecraft.world.phys.Vec3 onde,
+                                double raio, int ticks, int k) {}
+
+        /** O golpe de arena: em {@code ticks} pega todos, menos quem estiver a até {@code seguro} blocos do mob. */
+        default void golpeDeArena(FightRun fight, LivingEntity mob, String nome, double seguro, int ticks, int k) {}
+
+        /** O feixe no bot: liga em {@code ligaEm}, apaga em {@code apagaEm}, gira a {@code giro} graus por segundo. */
+        default void feixe(FightRun fight, LivingEntity mob, float giro, int ligaEm, int apagaEm, int k) {}
+
+        /** O golpe em curso congelou por {@code ticks} no meio da armação: os impactos que faltam atrasam isso. */
+        default void golpeTravou(FightRun fight, LivingEntity mob, String golpe, int ticks, int k) {}
+
+        /** Um risco no chão, de {@code a} a {@code b}: fere a até {@code meia} blocos dele daqui a {@code ticks}. */
+        default void linhaRiscada(FightRun fight, LivingEntity mob, String nome, net.minecraft.world.phys.Vec3 a,
+                                  net.minecraft.world.phys.Vec3 b, double meia, int ticks, int k) {}
+
         /** O desfecho de um impacto no bot (para o cérebro que aprende). */
         default void impacto(FightRun fight, LivingEntity mob, String chave, String desfecho, int k) {}
 

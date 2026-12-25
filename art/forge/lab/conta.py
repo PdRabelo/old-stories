@@ -793,7 +793,8 @@ def licao(f: Q.Ficha, contrato: K.Contrato) -> list[Achado]:
 
 def vigia_cliente(raiz=None) -> list[Achado]:
     """D10: código do pacote client que mexe no movimento ou no combate do jogador fora do código comum (o bot do
-    laboratório não roda o cliente e ficaria cego para isso)."""
+    laboratório não roda o cliente e ficaria cego para isso). Aplicar o `moveFactor()` ou o `rooted()` de um movimento
+    comum (DashMotion, LeapMotion, WindupMotion) pode: a regra é a do código comum, e o BotPlayer aplica a mesma."""
     raiz = raiz or (Q.REPO / "src/main/java/com/oldstories/client")
     out = []
     padroes = [(re.compile(r"\bsetDeltaMovement\s*\("), "muda a velocidade do jogador no cliente"),
@@ -804,6 +805,8 @@ def vigia_cliente(raiz=None) -> list[Achado]:
         for n, linha in enumerate(linhas, 1):
             s = linha.strip()
             if s.startswith("//") or s.startswith("*"):
+                continue
+            if "moveFactor()" in linha or any("if (m.rooted())" in x for x in linhas[max(0, n - 4):n - 1]):
                 continue
             for rx, oque in padroes:
                 if rx.search(linha):

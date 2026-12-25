@@ -60,7 +60,7 @@ def parametros(nivel: str, ponto: str | float = "meio", estilo: str = "kiter", s
 
 # A classe do Guerreiro de referência enquanto a classe de verdade não existe (só do pacote labteste): sem skills, o
 # golpe básico vem da arma do personagem (personagens/lab_guerreiro.json).
-CLASSE_GUERREIRO = {"name": "Guerreiro (laboratório)", "skill_bar": []}
+CLASSE_GUERREIRO = {"name": "Guerreiro (laboratório)", "skill_bar": [], "stats": {"can_dodge": 1}}
 
 def _soma(eventos: list[dict], tipo: str) -> tuple[float, float]:
     """Dano base e por INT dos eventos do tipo (o `power` sai em `_power`)."""
@@ -109,9 +109,13 @@ def kit(classe: str = "elementalist") -> list[dict]:
         if "projectile" in tipos:
             p = next(e for e in ev if e.get("type") == "projectile")
             dmg = p.get("damage", {})
+            voo = float(p.get("speed", 1.0))
+            if fases.get("land") and p.get("arc"):          # em arco: o dano é o estouro da queda
+                dmg = next((e.get("amount", {}) for e in ev if e.get("type") == "damage" and e.get("phase") == "land"), dmg)
+                voo = round(float(p.get("range", 6.0)) / int(p["arc"]["ticks"][1]), 2)
             s.update(tipo="projetil", alcance=float(p.get("range", 6.0)), dano=float(dmg.get("base", 0.0)),
                      por_int=float(dmg.get("per_int", 0.0)), power=float(dmg.get("power", 0.0)),
-                     velocidade=float(p.get("speed", 1.0)))
+                     velocidade=voo)
         elif "move_zone" in tipos and alvo.get("type") == "self" and "damage" in tipos:
             # a zona que nasce em quem conjura e anda reto (o Tremor): uma onda no chão, mirada pela direção do olhar
             mz = next(e for e in ev if e.get("type") == "move_zone")

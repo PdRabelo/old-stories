@@ -2,10 +2,17 @@ package com.oldstories.lab.corpo;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import com.oldstories.network.DashPayload;
+import com.oldstories.network.DashStopPayload;
+import com.oldstories.network.LeapPayload;
+import com.oldstories.network.LeyLinePayload;
+import com.oldstories.network.SkillAnimPayload;
 import com.oldstories.network.SyncStatsPayload;
+import com.oldstories.network.WindupPayload;
 
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
@@ -14,6 +21,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -51,14 +59,17 @@ public final class BotConnection extends Connection {
         }
     }
 
+    /** Os avisos do mod que mudam o corpo do jogador: a skill de corpo é movida pelo cliente, e o bot é o cliente. */
+    private static final Set<CustomPacketPayload.Type<?>> MOVES = Set.of(SyncStatsPayload.TYPE, DashPayload.TYPE,
+            DashStopPayload.TYPE, WindupPayload.TYPE, SkillAnimPayload.TYPE, LeapPayload.TYPE, LeyLinePayload.TYPE);
+
     private void keep(Packet<?> packet) {
         if (packet instanceof ClientboundSetEntityMotionPacket
                 || packet instanceof ClientboundPlayerPositionPacket
                 || packet instanceof ClientboundExplodePacket
                 || packet instanceof ClientboundKeepAlivePacket
                 || packet instanceof ClientboundUpdateAttributesPacket
-                || packet instanceof ClientboundCustomPayloadPacket custom
-                        && custom.payload() instanceof SyncStatsPayload) {
+                || packet instanceof ClientboundCustomPayloadPacket custom && MOVES.contains(custom.payload().type())) {
             inbox.add(packet);
         }
     }

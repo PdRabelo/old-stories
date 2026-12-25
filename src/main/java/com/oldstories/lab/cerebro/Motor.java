@@ -41,6 +41,11 @@ final class Motor {
             this.esquerda = esquerda;
             this.motivo = motivo;
         }
+
+        /** Skill que sai na direção das teclas (o Piscar). */
+        boolean comDirecao() {
+            return tipo == Tipo.SKILL && (frente != 0 || esquerda != 0);
+        }
     }
 
     private final Params p;
@@ -85,6 +90,11 @@ final class Motor {
     }
 
     /** Agenda uma esquiva para o tick {@code t} (com tremor e o erro de execução). */
+    /** Segura a esquiva que estava na fila para este golpe (ele travou). Verdadeiro se havia uma. */
+    boolean cancelarEsquiva(String golpe) {
+        return fila.removeIf(a -> a.tipo == Tipo.ESQUIVA && a.motivo != null && a.motivo.startsWith(golpe));
+    }
+
     Acao esquivar(int t, int frente, int esquerda, String motivo) {
         int quando = t + tremor();
         if (erra()) {
@@ -115,6 +125,11 @@ final class Motor {
         fila.add(new Acao(Tipo.SKILL, quando, slot, 0, 0, motivo));
     }
 
+    /** Agenda uma skill que sai na direção das teclas (o Piscar): elas valem um tick antes, como na esquiva. */
+    void fugir(int t, int slot, int frente, int esquerda, String motivo) {
+        fila.add(new Acao(Tipo.SKILL, t + Math.max(0, tremor()), slot, frente, esquerda, motivo));
+    }
+
     boolean temEsquivaAgendada() {
         for (Acao a : fila) if (a.tipo == Tipo.ESQUIVA) return true;
         return false;
@@ -138,9 +153,9 @@ final class Motor {
         return out;
     }
 
-    /** A próxima esquiva da fila, se for no tick {@code k} + 1 (as teclas de direção valem um tick antes). */
+    /** A próxima ação com direção da fila, se for no tick {@code k} + 1 (as teclas valem um tick antes). */
     Acao esquivaEm(int k) {
-        for (Acao a : fila) if (a.tipo == Tipo.ESQUIVA && a.tick <= k) return a;
+        for (Acao a : fila) if ((a.tipo == Tipo.ESQUIVA || a.comDirecao()) && a.tick <= k) return a;
         return null;
     }
 

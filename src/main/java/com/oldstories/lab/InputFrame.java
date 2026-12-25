@@ -16,18 +16,24 @@ import com.google.gson.JsonObject;
  */
 public record InputFrame(int tick, boolean up, boolean down, boolean left, boolean right, boolean jump,
                          boolean sneak, boolean sprint, float yaw, float pitch, int skill, boolean dodge, int combat,
-                         boolean attack, boolean block) {
+                         boolean attack, boolean block, int item) {
 
     /** Sem os botões do corpo a corpo (o mago e os roteiros de antes). */
     public InputFrame(int tick, boolean up, boolean down, boolean left, boolean right, boolean jump, boolean sneak,
                       boolean sprint, float yaw, float pitch, int skill, boolean dodge, int combat) {
-        this(tick, up, down, left, right, jump, sneak, sprint, yaw, pitch, skill, dodge, combat, false, false);
+        this(tick, up, down, left, right, jump, sneak, sprint, yaw, pitch, skill, dodge, combat, false, false, -1);
     }
 
     /** O mesmo quadro com os botões do corpo a corpo. */
     public InputFrame withMelee(boolean attack, boolean block) {
         return new InputFrame(tick, up, down, left, right, jump, sneak, sprint, yaw, pitch, skill, dodge, combat,
-                attack, block);
+                attack, block, item);
+    }
+
+    /** O mesmo quadro usando o item da barra {@code slot} (0 a 8; seleciona e segura o botão direito; -1 = nada). */
+    public InputFrame withItem(int slot) {
+        return new InputFrame(tick, up, down, left, right, jump, sneak, sprint, yaw, pitch, skill, dodge, combat,
+                attack, block, slot);
     }
 
     public static InputFrame idle(int tick, float yaw, float pitch) {
@@ -42,7 +48,7 @@ public record InputFrame(int tick, boolean up, boolean down, boolean left, boole
                 flag(o, "jump"), flag(o, "sneak"), flag(o, "sprint"), yaw, pitch,
                 o.has("skill") ? o.get("skill").getAsInt() : -1, flag(o, "dodge"),
                 o.has("combat") ? (o.get("combat").getAsBoolean() ? 1 : 0) : -1, flag(o, "attack"),
-                flag(o, "block"));
+                flag(o, "block"), o.has("item") ? o.get("item").getAsInt() : -1);
     }
 
     private static boolean flag(JsonObject o, String key) {
@@ -52,6 +58,7 @@ public record InputFrame(int tick, boolean up, boolean down, boolean left, boole
     public JsonObject toJson() {
         JsonObject o = new JsonObject();
         o.addProperty("t", tick);
+        if (item >= 0) o.addProperty("item", item);
         if (up) o.addProperty("up", true);
         if (down) o.addProperty("down", true);
         if (left) o.addProperty("left", true);

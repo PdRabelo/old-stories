@@ -22,6 +22,7 @@ import com.google.gson.JsonParser;
 import com.oldstories.OldStories;
 import com.oldstories.entity.BossTelemetry;
 import com.oldstories.entity.GeoRpgMob;
+import com.oldstories.entity.RpgMob;
 import com.oldstories.lab.Lab;
 import com.oldstories.lab.LabArena;
 import com.oldstories.lab.LabTap;
@@ -371,12 +372,102 @@ public final class LoteRunner {
             FightRun f = fightOf(mob);
             if (f != null) f.onNote(mob, text);
         }
+
+        @Override
+        public void abilityStarted(RpgMob mob, String name, Vec3 origin, float radius, int windup,
+                                   @Nullable LivingEntity target) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onAbilityStarted(mob, name, origin, radius, windup, target);
+        }
+
+        @Override
+        public void abilityLanded(RpgMob mob, String name, Vec3 origin, float radius, @Nullable LivingEntity target) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onAbilityLanded(mob, name, origin, radius, target);
+        }
+
+        @Override
+        public void rayAimed(com.oldstories.entity.GeoRpgMob mob, float lead, int lockIn, int fireIn) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onRayAimed(mob, lead, lockIn, fireIn);
+        }
+
+        @Override
+        public void rayFired(com.oldstories.entity.GeoRpgMob mob, Vec3 from, Vec3 to, boolean struck,
+                             @Nullable LivingEntity target) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onRayFired(mob, from, to, struck, target);
+        }
+
+        @Override
+        public void beamTick(com.oldstories.entity.GeoRpgMob mob, Vec3 from, Vec3 to, boolean struck,
+                             @Nullable LivingEntity target) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onBeamTick(mob, from, to, struck, target);
+        }
+
+        @Override
+        public void beamAimed(com.oldstories.entity.GeoRpgMob mob, float turn, int startIn, int endIn) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onBeamAimed(mob, turn, startIn, endIn);
+        }
+
+        @Override
+        public void reaction(LivingEntity attacker, LivingEntity target, Object cast) {
+            FightRun f = target instanceof com.oldstories.entity.RpgMob mob ? fightOf(mob) : null;
+            if (f != null) f.onReaction(String.valueOf(cast));
+        }
+
+        @Override
+        public void held(com.oldstories.entity.GeoRpgMob mob, String anim, int ticks) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onHeld(mob, anim, ticks);
+        }
+
+        @Override
+        public void waveLaunched(com.oldstories.entity.GeoRpgMob mob, String name, Vec3 from, Vec3 dir, double step,
+                                 double range, double half) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onWave(mob, name, from, dir, step, range, half);
+        }
+
+        @Override
+        public void leapAimed(com.oldstories.entity.GeoRpgMob mob, String name, Vec3 at, int ticks) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onLeapAimed(mob, name, at, ticks);
+        }
+
+        @Override
+        public void arenaBlow(com.oldstories.entity.GeoRpgMob mob, String name, double safe, int ticks) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onArenaBlow(mob, name, safe, ticks);
+        }
+
+        @Override
+        public void lineMarked(com.oldstories.entity.GeoRpgMob mob, String name, Vec3 a, Vec3 b, double half, int ticks) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onLineMarked(mob, name, a, b, half, ticks);
+        }
+
+        @Override
+        public void swing(RpgMob mob, LivingEntity target, boolean landed, boolean ranged) {
+            FightRun f = fightOf(mob);
+            if (f != null) f.onSwing(mob, target, landed, ranged);
+        }
     };
 
     public static void onSkillRequested(ServerPlayer player, int slot) {
         if (player instanceof BotPlayer) {
             FightRun f = fightOf(player);
             if (f != null) f.onSkill(slot);
+        }
+    }
+
+    /** A skill saiu (custo pago): conta como uso ({@code LabHooks.skillReleased}). */
+    public static void onSkillReleased(ServerPlayer player, net.minecraft.resources.ResourceLocation id) {
+        if (player instanceof BotPlayer) {
+            FightRun f = fightOf(player);
+            if (f != null) f.onSkillReleased(id);
         }
     }
 

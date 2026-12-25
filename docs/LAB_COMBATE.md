@@ -968,6 +968,13 @@ Depois do piloto entra o Campeão, quando a reforma dele chegar no balanço (R9)
 
 ## Feito
 
+### Balanço de combate (2026-12-25)
+
+O laço da F5 virou `python -m forge lab balanco` ([BALANCO_COMBATE.md](BALANCO_COMBATE.md)): builds compráveis na árvore,
+as skills do Mago e do Guerreiro, jogo restrito, contrato de desfecho e a página de antes e depois. No bot e na arena
+mudou, entre outras coisas: vê raio, feixe, onda e linha no chão como perigo; dobra quina para ver o mob; a parede da
+arena tem 14 blocos (o Vigia voava por cima da de 7).
+
 ### F0 (2026-12-18)
 
 Esta spec, aprovada pelo usuário e commitada (`ebffd45`).
@@ -1143,7 +1150,8 @@ outros achados esperam o laço (F5) ou a decisão do usuário.
     telemetria), `luta/LoteRunner` (fila, vagas, relógio acelerado, quem assiste);
   - comandos: `/lab lote <nome>`, `/lab luta <mob> [arena] [bot] [semente]`, `/lab rever <lote> <luta>`,
     `/lab assistir [n]`, `/lab cancelar`; `/lab estado` mostra o lote e as vagas.
-- **Python** (`art/forge/lab/`): `arenas.py` (as 12 sintéticas), `lote.py` (montar, rodar, `determinismo`,
+- **Python** (`art/forge/lab/`): `arenas.py` (as 12 sintéticas; desde 2026-12-25 também `salao_campeao`, a planta do salão do Campeão, que
+  `python -m forge lab salao` grava como função do jogo em `data/oldstories/function/teste/`), `lote.py` (montar, rodar, `determinismo`,
   `paralelo_igual`), `metricas.py` (7.2, a parte do mob), `relatorio_arena.py` (página, resumo, métricas por luta);
   `python -m forge lab arena`, `python -m forge lab determinismo`, `python -m forge lab servidor`.
 - **Testes:** 36 (`python -m pytest forge/lab/tests`, da pasta art/), 10 novos das métricas com resposta conhecida.

@@ -1,0 +1,23 @@
+{
+  "_doc": "Guerreiro de espadão: ramo do Sacrifício (Golpe de Sangue, Lâmina Faminta, Último Suspiro), com o Arrastão para abrir a guarda. Três pontos por linha = um nível.",
+  "classe": "oldstories:warrior",
+  "desde": 5,
+  "ordem": [
+    "oldstories:crushing_blow", "oldstories:blood_strike", "oldstories:warrior_charge",
+    "oldstories:plow", "oldstories:mastery_greatsword", "oldstories:blood_strike",
+    "oldstories:blood_strike", "oldstories:hungry_blade", "oldstories:sturdiness",
+    "oldstories:mastery_greatsword", "oldstories:crushing_blow", "oldstories:hungry_blade",
+    "oldstories:mastery_greatsword", "oldstories:sturdiness", "oldstories:hungry_blade",
+    "oldstories:endurance", "oldstories:warrior_charge", "oldstories:sturdiness",
+    "oldstories:blood_strike", "oldstories:sturdiness", "oldstories:sturdiness",
+    "oldstories:last_breath", "oldstories:blood_strike", "oldstories:hungry_blade",
+    "oldstories:mastery_greatsword", "oldstories:hungry_blade", "oldstories:mastery_greatsword",
+    "oldstories:crushing_blow", "oldstories:last_breath", "oldstories:warrior_charge",
+    "oldstories:endurance", "oldstories:last_breath", "oldstories:crushing_blow",
+    "oldstories:crushing_blow", "oldstories:last_breath", "oldstories:last_breath",
+    "oldstories:warrior_charge", "oldstories:warrior_charge", "oldstories:endurance",
+    "oldstories:endurance", "oldstories:endurance", "oldstories:war_cry",
+    "oldstories:war_cry", "oldstories:war_cry", "oldstories:war_cry",
+    "oldstories:war_cry", "oldstories:plow", "oldstories:plow"
+  ]
+}

@@ -12,6 +12,8 @@ import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.DodgeImpulse;
 import com.oldstories.combat.melee.DashMotion;
 import com.oldstories.combat.melee.DashServer;
+import com.oldstories.combat.melee.LeapMotion;
+import com.oldstories.combat.melee.LeapServer;
 import com.oldstories.combat.melee.WindupMotion;
 import com.oldstories.combat.melee.MeleeLunge;
 import com.oldstories.combat.melee.MeleeMachine;
@@ -21,7 +23,9 @@ import com.oldstories.combat.melee.ShieldBlock;
 import com.oldstories.combat.melee.WeaponFamilies;
 import com.oldstories.lab.InputFrame;
 import com.oldstories.network.DashPayload;
+import com.oldstories.network.DashStopPayload;
 import com.oldstories.network.SkillAnimPayload;
+import com.oldstories.network.LeapPayload;
 import com.oldstories.network.WindupPayload;
 import com.oldstories.network.SyncStatsPayload;
 import com.oldstories.skill.SkillManager;
@@ -126,6 +130,7 @@ public class BotPlayer extends ServerPlayer {
     private DashMotion dash;
     /** O golpe carregado em andamento (ClientWindup), ou null. */
     private WindupMotion windup;
+    private LeapMotion leap;
     private boolean attackHeld;
     private boolean blockHeld;
     private int useSequence;
@@ -313,19 +318,33 @@ public class BotPlayer extends ServerPlayer {
             boolean active = viewCombatMode;
             send(() -> CombatMode.setActive(this, active));
         }
-        if (frame.dodge() && melee.canDodge(0) && (dash == null || dash.canDodge())
-                && (windup == null || windup.canDodge()) && DodgeImpulse.tryApply(this, dodgeGate, input.forwardImpulse,
+        if (frame.dodge() && viewStats.getOrDefault("can_dodge", 0F) > 0F && melee.canDodge(0) && (dash == null || dash.canDodge())
+                && (windup == null || windup.canDodge()) && (leap == null || leap.canDodge()) && DodgeImpulse.tryApply(this, dodgeGate, input.forwardImpulse,
                 input.leftImpulse, viewStamina, viewDodgeDistance,
                 viewStats.getOrDefault("dodge_cost_reduction", 0F))) {
             tickEvents.add("esquiva");
             melee.dodged(meleeListener);
             dash = null;
             windup = null;
+            leap = null;
             send(() -> MeleeServer.handleDodge(this));
+        }
+        if (frame.item() >= 0) {
+            // a tecla do número e o botão direito: fora do modo de combate usa o item; no modo, só troca o item da mão
+            int slot = frame.item();
+            boolean use = !viewCombatMode;
+            send(() -> {
+                getInventory().selected = slot;
+                if (use && !isUsingItem()) {
+                    gameMode.useItem(this, level(), getInventory().getSelected(), net.minecraft.world.InteractionHand.MAIN_HAND);
+                }
+            });
         }
         if (frame.skill() >= 0 && viewCombatMode) {
             int slot = frame.skill();
-            send(() -> SkillManager.tryUse(this, slot));
+            int ahead = (int) Math.signum(input.forwardImpulse);
+            int left = (int) Math.signum(input.leftImpulse);
+            send(() -> SkillManager.tryUse(this, slot, ahead, left, false));       // a de segurar solta cheia sozinha
         }
         dashClientTick();
         meleeClientTick(frame);
@@ -333,6 +352,7 @@ public class BotPlayer extends ServerPlayer {
         if (!skipPhysicsForExperiment) {
             bodyPhysics(frame);
         }
+        leyClientTick();
 
         // guarda o corpo
         bodyPos = position();
@@ -574,13 +594,26 @@ public class BotPlayer extends ServerPlayer {
         } else if (packet instanceof ClientboundCustomPayloadPacket custom && custom.payload() instanceof DashPayload plan) {
             dash = new DashMotion(plan);
             tickEvents.add("investida");
+        } else if (packet instanceof ClientboundCustomPayloadPacket custom
+                && custom.payload() instanceof DashStopPayload stop && dash != null) {
+            dash.stop(this, stop.freeze());
         } else if (packet instanceof ClientboundCustomPayloadPacket custom && custom.payload() instanceof WindupPayload plan
                 && plan.entity() == getId()) {
             windup = new WindupMotion(plan);
+            dash = null;
             tickEvents.add("golpe_carregado");
         } else if (packet instanceof ClientboundCustomPayloadPacket custom
                 && custom.payload() instanceof SkillAnimPayload anim && anim.entity() == getId() && anim.anim().isEmpty()) {
             windup = null;
+            leap = null;
+        } else if (packet instanceof ClientboundCustomPayloadPacket custom
+                && custom.payload() instanceof com.oldstories.network.LeyLinePayload plan) {
+            ley = plan.spec().isPresent() ? new LeyDrawing(plan, clientTicks) : null;
+        } else if (packet instanceof ClientboundCustomPayloadPacket custom && custom.payload() instanceof LeapPayload plan
+                && plan.entity() == getId()) {
+            leap = new LeapMotion(plan, position());
+            dash = null;
+            tickEvents.add("salto");
         }
     }
 
@@ -616,7 +649,7 @@ public class BotPlayer extends ServerPlayer {
 
             @Override
             public boolean canAct() {
-                return MeleeServer.canAct(BotPlayer.this) && dash == null && windup == null;
+                return MeleeServer.canAct(BotPlayer.this) && dash == null && windup == null && leap == null;
             }
         }, meleeListener);
         boolean raise = frame.block() && ShieldBlock.canRaise(this);
@@ -639,7 +672,74 @@ public class BotPlayer extends ServerPlayer {
         }
         factor *= dash == null ? 1F : dash.moveFactor();
         input.meleeFactor = windup == null ? factor : factor * windup.moveFactor();
-        input.rooted = dash != null && dash.rooted() || windup != null && windup.rooted();
+        input.meleeFactor *= leap == null ? 1F : leap.moveFactor();
+        input.rooted = leap != null && leap.rooted() || dash != null && dash.rooted() || windup != null && windup.rooted();
+    }
+
+    // --- A Linha de Ley do lado do cliente (ClientLeyLine): a câmera risca, o corpo manda a linha pronta ---
+
+    @javax.annotation.Nullable private LeyDrawing ley;
+
+    private static final class LeyDrawing {
+        final com.oldstories.network.LeyLinePayload start;
+        final com.oldstories.spell.LeyTrace.Spec spec;
+        final long born;
+        final List<com.oldstories.spell.LeyTrace.Sample> samples = new ArrayList<>();
+        double lastTime = -1;
+        Vec3 lastEye = Vec3.ZERO;
+        Vec3 lastLook = Vec3.ZERO;
+
+        LeyDrawing(com.oldstories.network.LeyLinePayload start, long born) {
+            this.start = start;
+            this.spec = start.spec().orElseThrow();
+            this.born = born;
+        }
+    }
+
+    /** O bot está riscando? (o cérebro varre a câmera) */
+    public boolean drawingLey() {
+        return ley != null;
+    }
+
+    /** O {@code ClientLeyLine.onRenderFrame} com um quadro por tick (as amostras no meio saem da mesma interpolação). */
+    private void leyClientTick() {
+        LeyDrawing d = ley;
+        if (d == null) {
+            return;
+        }
+        double time = clientTicks - d.born - d.spec.mark();
+        if (time < 0) {
+            return;
+        }
+        Vec3 eye = getEyePosition();
+        Vec3 look = getViewVector(1F);
+        List<LivingEntity> mobs = com.oldstories.spell.LeyTrace.targets(this, d.spec.range());
+        int drawTicks = Math.max(1, d.start.ticks() - d.spec.mark());
+        if (d.lastTime < 0) {
+            d.samples.add(com.oldstories.spell.LeyTrace.look(this, eye, look, mobs, d.spec, 1F));
+        } else {
+            double end = Math.min(time, drawTicks);
+            double step = Math.max(1.0E-6, time - d.lastTime);
+            int rate = com.oldstories.spell.LeyTrace.RATE;
+            while (d.samples.size() / (double) rate <= end) {
+                double f = Mth.clamp((d.samples.size() / (double) rate - d.lastTime) / step, 0, 1);
+                Vec3 dir = d.lastLook.lerp(look, f);
+                d.samples.add(com.oldstories.spell.LeyTrace.look(this, d.lastEye.lerp(eye, f),
+                        dir.lengthSqr() < 1.0E-6 ? look : dir.normalize(), mobs, d.spec, 1F));
+            }
+        }
+        d.lastTime = time;
+        d.lastEye = eye;
+        d.lastLook = look;
+        if (time >= drawTicks) {
+            var line = com.oldstories.spell.LeyTrace.finish(this, d.samples, d.spec, 1F);
+            var drawn = new com.oldstories.network.LeyDrawnPayload(d.start.id(),
+                    line.resampled(com.oldstories.network.LeyDrawnPayload.MAX_POINTS), line.crossed().subList(0,
+                    Math.min(com.oldstories.network.LeyDrawnPayload.MAX_CROSSED, line.crossed().size())));
+            ley = null;
+            tickEvents.add("risco");
+            send(() -> com.oldstories.spell.LeyLine.receive(this, drawn));
+        }
     }
 
     /** A corrida de uma skill, do lado do cliente (ClientDash.tick): o mesmo movimento, o mesmo aviso de chegada. */
@@ -648,6 +748,15 @@ public class BotPlayer extends ServerPlayer {
             windup.tick(this);
             if (windup.finished()) {
                 windup = null;
+            }
+        }
+        if (leap != null) {
+            if (leap.tick(this)) {
+                tickEvents.add("queda");
+                send(() -> LeapServer.landed(this));
+            }
+            if (leap.finished()) {
+                leap = null;
             }
         }
         if (dash == null) {

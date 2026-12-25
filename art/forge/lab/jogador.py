@@ -25,6 +25,8 @@ from . import metricas as M
 JANELA = 20
 LIM_PRESSAO = 0.02
 LIM_OPORTUNIDADE = 0.001
+PERTO_DA_LINHA = 2.5            # blocos: o corte em linha que passa a menos disto obrigou a sair
+PESO_DA_LINHA = 0.05            # vida: quanto pesa a linha que não diz o dano dela
 ESTADOS = ("perigo", "janela", "troca", "ar_morto")
 JANELA_ESQUIVA = 5              # ticks de mundo que a esquiva protege de fato (invulnerable_ticks 6 menos 1)
 APM_MAX = 400.0                 # plausibilidade: ações por minuto acima disso não são de gente
@@ -115,6 +117,13 @@ def _aggro(d: dict) -> int:
     return 0
 
 
+def passou_perto(e: dict) -> bool:
+    """A linha, o raio, o feixe e a onda não têm projeção (não é um golpe com alcance): obrigaram a sair se passaram a
+    menos de PERTO_DA_LINHA do jogador."""
+    return "ameaca" not in e and e["desfecho"] in ("linha", "zona_segura", "altura") \
+        and e.get("falta", 0.0) <= PERTO_DA_LINHA
+
+
 def pressao(d: dict, vida_max: float) -> list[float]:
     """Pressão(t): soma dos impactos que ameaçam o bot em (t, t + 20], em fração da vida dele. Ameaça = impacto da
     forja que acertaria a projeção (5.6) ou que acertou; mais o dano de mob que não veio de um impacto da forja."""
@@ -130,6 +139,8 @@ def pressao(d: dict, vida_max: float) -> list[float]:
         peso = 0.0
         if e["tipo"] == "impacto" and e.get("no_bot") and (e.get("ameaca") or e["desfecho"] == "acertou"):
             peso = e.get("dano_nominal") or dano_em.get(e["t"], 0.0)
+        elif e["tipo"] == "impacto" and e.get("no_bot") and passou_perto(e):
+            peso = e.get("dano_nominal") or PESO_DA_LINHA * vida_max
         elif e["tipo"] == "dano_bot" and "de_mob" in e and not ({e["t"], e["t"] - 1} & impacto_t):
             peso = e["valor"]
         if peso > 0 and 0 <= e["t"] < len(marcas):

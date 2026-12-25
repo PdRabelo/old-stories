@@ -1,0 +1,23 @@
+{
+  "_doc": "Mago a caminho do Elementalista: as reações primeiro (Molhado ou no ar + terra, fogo + vento). Sem Piscar, que é do ramo arcano. Três pontos por linha = um nível, do 5 ao 20.",
+  "classe": "oldstories:mage",
+  "desde": 5,
+  "ordem": [
+    "oldstories:arcane_bolt", "oldstories:fireball", "oldstories:wind_blade",
+    "oldstories:stone_lance", "oldstories:water_bubble", "oldstories:mana_flow",
+    "oldstories:stone_lance", "oldstories:stone_lance", "oldstories:fireball",
+    "oldstories:stone_lance", "oldstories:stone_lance", "oldstories:tremor",
+    "oldstories:arcane_barrier", "oldstories:mana_flow", "oldstories:wind_blade",
+    "oldstories:tremor", "oldstories:fireball", "oldstories:concentration",
+    "oldstories:tremor", "oldstories:wind_blade", "oldstories:mana_flow",
+    "oldstories:wind_blade", "oldstories:wind_blade", "oldstories:whirlwind",
+    "oldstories:tremor", "oldstories:fireball", "oldstories:water_bubble",
+    "oldstories:tremor", "oldstories:whirlwind", "oldstories:mana_flow",
+    "oldstories:fireball", "oldstories:water_bubble", "oldstories:mana_flow",
+    "oldstories:arcane_barrier", "oldstories:concentration", "oldstories:whirlwind",
+    "oldstories:arcane_barrier", "oldstories:concentration", "oldstories:whirlwind",
+    "oldstories:arcane_barrier", "oldstories:concentration", "oldstories:whirlwind",
+    "oldstories:arcane_barrier", "oldstories:concentration", "oldstories:water_bubble",
+    "oldstories:water_bubble", "oldstories:arcane_bolt", "oldstories:arcane_bolt"
+  ]
+}

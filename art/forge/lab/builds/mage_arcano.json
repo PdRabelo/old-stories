@@ -1,0 +1,21 @@
+{
+  "_doc": "Build de referência do Mago que fica no ramo arcano (a caminho do Arcanista): Projétil, Explosão, Enxame Rúnico e Linha de Ley primeiro. Mesma regra do mage.json: a entrada que não dá é pulada.",
+  "classe": "oldstories:mage",
+  "desde": 5,
+  "ordem": [
+    "oldstories:arcane_bolt", "oldstories:arcane_blast", "oldstories:rune_swarm",
+    "oldstories:arcane_bolt", "oldstories:arcane_bolt", "oldstories:ley_line",
+    "oldstories:mana_flow", "oldstories:ley_line", "oldstories:rune_swarm",
+    "oldstories:ley_line", "oldstories:rune_swarm", "oldstories:arcane_barrier",
+    "oldstories:mana_flow", "oldstories:arcane_bolt", "oldstories:concentration",
+    "oldstories:ley_line", "oldstories:rune_swarm", "oldstories:arcane_blast",
+    "oldstories:ley_line", "oldstories:rune_swarm", "oldstories:arcane_blast",
+    "oldstories:mana_flow", "oldstories:arcane_blink", "oldstories:arcane_bolt",
+    "oldstories:arcane_blast", "oldstories:mana_flow", "oldstories:concentration",
+    "oldstories:arcane_blast", "oldstories:mana_flow", "oldstories:arcane_barrier",
+    "oldstories:arcane_blink", "oldstories:arcane_barrier", "oldstories:concentration",
+    "oldstories:arcane_blink", "oldstories:arcane_barrier", "oldstories:concentration",
+    "oldstories:arcane_blink", "oldstories:arcane_barrier", "oldstories:concentration",
+    "oldstories:arcane_blink"
+  ]
+}

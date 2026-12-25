@@ -12,4 +12,11 @@ public final class LabHooks {
     public static void skillRequested(ServerPlayer player, int slot) {
         LabRunner.onSkillRequested(player, slot);
     }
+
+    /** A skill saiu de fato (custo pago): o laboratório conta os usos por aqui, não pelos pedidos. */
+    public static void skillReleased(ServerPlayer player, net.minecraft.resources.ResourceLocation id) {
+        if (LabTap.active()) {
+            com.oldstories.lab.luta.LoteRunner.onSkillReleased(player, id);
+        }
+    }
 }

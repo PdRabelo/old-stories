@@ -62,6 +62,8 @@ public final class FightRun {
 
     /** Ticks de "reação" da ameaça contrafactual (5.6): ~300 ms, o meio da faixa do nível médio. Fixo na F3. */
     public static final int THREAT_REACTION_TICKS = 6;
+    /** A folga da caixa de ataque de todo mob do jogo (sqrt(2,04) - 0,6), somada ao "reach" do golpe. */
+    private static final double ATTACK_BOX_SLACK = Math.sqrt(2.04) - 0.6;
     private static final int JOIN_PROTECTION_TICKS = 61;
 
     private final Luta luta;
@@ -198,7 +200,12 @@ public final class FightRun {
         }
         // Classe com árvore de skills: aprende a barra sugerida no rank 1, como a barra fixa de antes
         // (docs/CLASSES_MAGO.md 10.3; a build de referência por nível vem na C6).
-        com.oldstories.skill.SkillTrees.labLoadout(bot);
+        // Com "skills" no personagem, a build de verdade: os pontos do nível gastos pelas regras da árvore.
+        if (luta.personagem() != null && luta.personagem().has("skills")) {
+            applyBuild(luta.personagem());
+        } else {
+            com.oldstories.skill.SkillTrees.labLoadout(bot);
+        }
         applyCharacter(luta.personagem());
         bot.removeAllEffects();
         bot.setHealth(bot.getMaxHealth());
@@ -211,6 +218,28 @@ public final class FightRun {
         float yaw = Cerebros.yawTo(p, Vec3.atLowerCornerOf(slot.origin).add(mobStart(0)));
         bot.teleportTo(level, p.x, p.y, p.z, yaw, 0F);
         bot.setYHeadRot(yaw);
+    }
+
+    /**
+     * A build do personagem (docs/BALANCO_COMBATE.md): {@code {"desde": 5, "skills": ["oldstories:arcane_bolt", ...],
+     * "barra": [...]}}, um ponto por entrada, na ordem em que o jogador os gastou. O que o jogo recusa vira evento.
+     */
+    private void applyBuild(JsonObject p) {
+        List<net.minecraft.resources.ResourceLocation> order = ids(p, "skills");
+        List<String> refused = com.oldstories.skill.SkillTrees.labBuild(bot,
+                p.has("desde") ? p.get("desde").getAsInt() : 1, order, ids(p, "barra"));
+        for (String r : refused) {
+            OldStories.LOGGER.warn("lab: luta {}: a build pede o que o jogo não deixa: {}", luta.id(), r);
+            events.add(event("build_recusada").tap(o -> o.addProperty("texto", r)).o);
+        }
+    }
+
+    private static List<net.minecraft.resources.ResourceLocation> ids(JsonObject p, String key) {
+        List<net.minecraft.resources.ResourceLocation> out = new ArrayList<>();
+        if (p.has(key)) {
+            p.getAsJsonArray(key).forEach(e -> out.add(net.minecraft.resources.ResourceLocation.parse(e.getAsString())));
+        }
+        return out;
     }
 
     /**
@@ -247,6 +276,11 @@ public final class FightRun {
                 }
                 bot.setItemSlot(slot, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(id)));
             }
+        }
+        // as poções de cura ficam na barra, depois da arma
+        for (int i = 0; p.has("pocoes") && i < Math.min(8, p.get("pocoes").getAsInt()); i++) {
+            bot.getInventory().setItem(i + 1, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                    net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.HEALING));
         }
         PlayerStatsManager.refresh(bot);
     }
@@ -298,7 +332,7 @@ public final class FightRun {
     /** Depois do tick de cliente do bot (B e C), antes do mundo. */
     void onTickPre(MinecraftServer server) {
         if (state == State.SETTLING) {
-            bot.getFoodData().setFoodLevel(20);
+            bot.getFoodData().setFoodLevel(17);
             if (settleLeft > 0) {
                 settleLeft--;
                 return;
@@ -314,12 +348,19 @@ public final class FightRun {
             return;
         }
         k++;
-        bot.getFoodData().setFoodLevel(20);   // fome fora da luta (o jogador come; o bot não sabe)
+        bot.getFoodData().setFoodLevel(17);   // como no jogo (VanillaOverrides): de 18 para cima o vanilla cura sozinho
         if (bot.tickEvents().contains("esquiva")) {
             // o corpo esquivou de fato neste tick (o pedido do cérebro pode ser recusado por stamina ou recarga)
             events.add(event("esquiva_corpo").o);
         }
+        for (String what : bot.tickEvents()) {
+            // o corpo numa skill: a corrida, o golpe carregado e o salto começando e chegando
+            if (BODY_EVENTS.contains(what)) events.add(event("corpo").tap(o -> o.addProperty("que", what)).o);
+        }
     }
+
+    private static final java.util.Set<String> BODY_EVENTS = java.util.Set.of("investida", "chegada",
+            "golpe_carregado", "salto", "queda", "risco", "teleporte");
 
     private void begin(ServerLevel level) {
         long seed = luta.seed();
@@ -413,6 +454,14 @@ public final class FightRun {
                         ? rpg.getMobId().toString() : BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString());
             }).o);
         }
+        // quem não reage mede quanto o mob dói: o mob que só briga provocado (sapo, javali) entra provocado
+        if ("inerte".equals(luta.bot()) && k >= 20 && k % 20 == 0) {
+            for (Mob m : primary) {
+                if (m.isAlive() && m.getTarget() == null) {
+                    m.setTarget(bot);
+                }
+            }
+        }
         recordBot();
         for (Track t : tracks.values()) {
             recordTrack(t);
@@ -447,7 +496,14 @@ public final class FightRun {
         PlayerStats stats = PlayerStatsManager.get(bot);
         int flags = (bot.bodyOnGround() ? 1 : 0) | (SkillManager.isDodging(bot) ? 2 : 0)
                 | (SkillManager.state(bot).isCasting() ? 4 : 0) | (bot.bodySprinting() ? 8 : 0)
-                | (com.oldstories.combat.CombatMode.isActive(bot) ? 16 : 0);
+                | (com.oldstories.combat.CombatMode.isActive(bot) ? 16 : 0)
+                | (com.oldstories.combat.melee.ShieldBlock.isBlocking(bot) ? 32 : 0)
+                | (bot.melee().swing() != null ? 64 : 0)                              // golpe da arma em curso
+                | (com.oldstories.combat.melee.MeleeServer.locked(bot) ? 128 : 0)     // o corpo está numa skill
+                | (com.oldstories.combat.melee.WeaponEffects.isStunned(bot) ? 256 : 0)
+                | (SkillManager.state(bot).shield() > 0 ? 512 : 0)                    // Barreira de pé
+                | (bot.isUsingItem() && bot.getUsedItemHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                        ? 1024 : 0);                                                  // bebendo
         InputFrame in = lastFrame;
         int keys = in == null ? 0 : (in.up() ? 1 : 0) | (in.down() ? 2 : 0) | (in.left() ? 4 : 0)
                 | (in.right() ? 8 : 0) | (in.jump() ? 16 : 0) | (in.sprint() ? 32 : 0) | (in.skill() >= 0 ? 64 : 0)
@@ -480,8 +536,14 @@ public final class FightRun {
         double best = 0;
         double again = 0;
         for (com.oldstories.lab.cerebro.Kit s : kit) {
-            if (!s.ofensiva() || stats.getMana() < s.mana() || gap > s.alcance()) continue;
-            if ("projetil".equals(s.tipo()) && !los) continue;
+            if (!s.ofensiva() || stats.getMana() < s.mana() || stats.getStamina() < s.stamina()
+                    || gap > s.alcance() || gap < s.alcanceMin()) continue;
+            if (s.mirada() && !los) continue;
+            if ("golpe".equals(s.tipo())) {
+                // o golpe básico: "dano" é o que a sequência dá em 20 ticks (o Python calcula com o personagem)
+                if (gap <= s.alcance() - 0.2) best = Math.max(best, s.dano());
+                continue;
+            }
             com.oldstories.skill.Skill sk = com.oldstories.lab.cerebro.CerebroBot.skill(bot, s.slot());
             if (sk == null) continue;
             long ready = Math.max(0, Math.max(busy, ss.cooldownUntil(sk) - now));
@@ -570,6 +632,147 @@ public final class FightRun {
         }).o);
     }
 
+    // as habilidades telegrafadas e o golpe do humanoide entram como golpe e impacto, com os mesmos desfechos
+
+    void onAbilityStarted(com.oldstories.entity.RpgMob mob, String name, Vec3 origin, float radius, int windup,
+                          @Nullable LivingEntity target) {
+        Track t = trackOf(mob);
+        if (state == State.RUNNING) {
+            brain.habilidadeComecou(this, mob, name, origin, radius, windup, k);
+        }
+        events.add(event("golpe").tap(o -> {
+            o.addProperty("mob", t == null ? -1 : t.index);
+            o.addProperty("golpe", name);
+            o.addProperty("no_bot", target == bot);
+            if (target != null) o.addProperty("dist", Math.round(mob.distanceTo(target) * 100) / 100.0);
+        }).o);
+    }
+
+    void onRayAimed(GeoRpgMob mob, float lead, int lockIn, int fireIn) {
+        if (state == State.RUNNING && mob.getTarget() == bot) {
+            brain.raioMira(this, mob, lead, lockIn, fireIn, k);
+        }
+    }
+
+    /** O raio: "acertou", ou "linha" com o quanto faltou (a menos de 2,5 blocos ele obrigou a sair). */
+    void onRayFired(GeoRpgMob mob, Vec3 from, Vec3 to, boolean struck, @Nullable LivingEntity target) {
+        onLight(mob, "/raio", from, to, struck, target);
+    }
+
+    void onBeamTick(GeoRpgMob mob, Vec3 from, Vec3 to, boolean struck, @Nullable LivingEntity target) {
+        onLight(mob, "/feixe", from, to, struck, target);
+    }
+
+    private void onLight(GeoRpgMob mob, String suffix, Vec3 from, Vec3 to, boolean struck,
+                         @Nullable LivingEntity target) {
+        if (mob.currentAttack() == null) return;
+        double miss = 0;
+        if (target != null && !struck) {
+            double dx = to.x - from.x;
+            double dz = to.z - from.z;
+            double u = net.minecraft.util.Mth.clamp(((target.getX() - from.x) * dx + (target.getZ() - from.z) * dz)
+                    / Math.max(1.0E-6, dx * dx + dz * dz), 0, 1);
+            miss = Math.max(0.01, Math.hypot(target.getX() - from.x - dx * u, target.getZ() - from.z - dz * u) - 0.4);
+        }
+        onImpact(mob, mob.telemetryPrefix() + mob.currentAttack().anim() + suffix,
+                target == null ? BossTelemetry.Outcome.NO_TARGET
+                        : struck ? BossTelemetry.Outcome.HIT : BossTelemetry.Outcome.LINE, miss, target);
+    }
+
+    void onWave(GeoRpgMob mob, String name, Vec3 from, Vec3 dir, double step, double range, double half) {
+        if (state != State.RUNNING || bot == null) return;
+        double along = (bot.getX() - from.x) * dir.x + (bot.getZ() - from.z) * dir.z;
+        double off = Math.abs((bot.getX() - from.x) * dir.z - (bot.getZ() - from.z) * dir.x);
+        if (along > 0 && along < range + 1 && off < 2.0) {      // as que passam longe ninguém responde
+            brain.ondaSaiu(this, mob, name, from, dir, range, half, Math.max(1, (int) (along / step)), k);
+        }
+    }
+
+    void onLeapAimed(GeoRpgMob mob, String name, Vec3 at, int ticks) {
+        if (state == State.RUNNING) {
+            double reach = mob.currentAttack().hits().stream().mapToDouble(h -> h.reach()).max().orElse(2.0);
+            // a borda de verdade: meia largura do mob + a folga que a caixa de ataque do jogo já traz + o alcance
+            // do golpe, mais meia largura de quem foge. Sem a folga o bot parava dentro do anel desenhado no chão.
+            brain.saltoMirou(this, mob, name, at, mob.getBbWidth() * 0.5 + ATTACK_BOX_SLACK + reach + 0.3, ticks, k);
+        }
+    }
+
+    void onArenaBlow(GeoRpgMob mob, String name, double safe, int ticks) {
+        if (state == State.RUNNING) {
+            brain.golpeDeArena(this, mob, name, safe, ticks, k);
+        }
+    }
+
+    void onBeamAimed(GeoRpgMob mob, float turn, int startIn, int endIn) {
+        if (state == State.RUNNING && mob.getTarget() == bot) {
+            brain.feixe(this, mob, turn, startIn, endIn, k);
+        }
+    }
+
+    void onHeld(com.oldstories.entity.RpgMob mob, String anim, int ticks) {
+        if (state == State.RUNNING) {
+            brain.golpeTravou(this, mob, anim, ticks, k);
+        }
+    }
+
+    void onLineMarked(com.oldstories.entity.RpgMob mob, String name, Vec3 a, Vec3 b, double half, int ticks) {
+        if (state == State.RUNNING) {
+            brain.linhaRiscada(this, mob, name, a, b, half, ticks, k);
+        }
+    }
+
+    void onAbilityLanded(com.oldstories.entity.RpgMob mob, String name, Vec3 origin, float radius,
+                         @Nullable LivingEntity target) {
+        if (target != bot || bot == null) return;
+        Track t = trackOf(mob);
+        double dist = Math.hypot(origin.x - bot.getX(), origin.z - bot.getZ());
+        boolean threat = wouldHitProjected(mob, new LabTap.Geometry(
+                new AABB(origin, origin).inflate(radius, 2.5, radius), 0F, 0F, 0F, true));
+        boolean hurt = false;
+        for (int i = events.size() - 1; i >= 0 && events.get(i).get("t").getAsInt() >= k; i--) {
+            JsonObject e = events.get(i);
+            hurt |= "dano_bot".equals(e.get("tipo").getAsString()) && e.has("de_mob") && t != null
+                    && e.get("de_mob").getAsInt() == t.index;
+        }
+        String outcome = hurt ? "acertou" : dist > radius ? "alcance" : "bloqueado";
+        JsonObject o = event("impacto").tap(e -> {
+            e.addProperty("mob", t == null ? -1 : t.index);
+            e.addProperty("golpe", name + "#1");
+            e.addProperty("desfecho", outcome);
+            if (dist > radius) e.addProperty("falta", Math.round((dist - radius) * 1000) / 1000.0);
+            e.addProperty("no_bot", true);
+            e.addProperty("ameaca", threat);
+            if ("bloqueado".equals(outcome)) e.addProperty("esquivando", SkillManager.isDodging(bot));
+            e.addProperty("dist", Math.round(dist * 100) / 100.0);
+        }).o;
+        if (state == State.RUNNING) {
+            brain.impacto(this, mob, name + "#1", outcome, k);
+        }
+        events.add(o);
+        tickImpacts.add(o);
+    }
+
+    void onSwing(com.oldstories.entity.RpgMob mob, LivingEntity target, boolean landed, boolean ranged) {
+        if (target != bot) return;
+        Track t = trackOf(mob);
+        String name = ranged ? "disparo" : "soco";
+        events.add(event("golpe").tap(o -> {
+            o.addProperty("mob", t == null ? -1 : t.index);
+            o.addProperty("golpe", name);
+            o.addProperty("no_bot", true);
+            o.addProperty("dist", Math.round(mob.distanceTo(target) * 100) / 100.0);
+        }).o);
+        // o soco bate no mesmo tick; o disparo é uma ameaça ao sair (se acerta, o dano vem depois, da flecha)
+        events.add(event("impacto").tap(o -> {
+            o.addProperty("mob", t == null ? -1 : t.index);
+            o.addProperty("golpe", name + "#1");
+            o.addProperty("desfecho", ranged ? "disparo" : landed ? "acertou" : "bloqueado");
+            o.addProperty("no_bot", true);
+            o.addProperty("ameaca", true);
+            if (!ranged && !landed) o.addProperty("esquivando", SkillManager.isDodging(bot));
+        }).o);
+    }
+
     void onImpactTick(GeoRpgMob mob, String key, LabTap.Geometry g, @Nullable LivingEntity target) {
         if (target != bot) {
             return;
@@ -628,6 +831,39 @@ public final class FightRun {
         }).o);
     }
 
+    /** A última skill que saiu: o golpe de corpo (investida, golpe carregado, salto) é dela. */
+    private String lastSkill = "";
+
+    void onSkillReleased(net.minecraft.resources.ResourceLocation id) {
+        if (state != State.RUNNING) return;
+        lastSkill = id.toString();
+        events.add(event("usou").tap(o -> {
+            o.addProperty("skill", id.getPath());
+            o.addProperty("mana", PlayerStatsManager.get(bot).getMana());
+            o.addProperty("stamina", PlayerStatsManager.get(bot).getStamina());
+        }).o);
+    }
+
+    /** De que ação do bot veio este dano: o id da skill, "golpe", "pesado", ou o estado que corrói. */
+    private String cause(DamageSource source) {
+        String skill = LabTap.skill();
+        if (skill != null) return path(skill);
+        if (com.oldstories.combat.melee.MeleeStrike.isMelee(source)) {
+            if (com.oldstories.combat.melee.MeleeStrike.pendingSkill()) return path(lastSkill);
+            return com.oldstories.combat.melee.MeleeStrike.pendingHeavy() ? "pesado" : "golpe";
+        }
+        return source.typeHolder().unwrapKey().map(key -> key.location().getPath()).orElse(source.getMsgId());
+    }
+
+    private static String path(String id) {
+        return id.substring(id.indexOf(':') + 1);
+    }
+
+    void onReaction(String cast) {
+        if (state != State.RUNNING) return;
+        events.add(event("reacao").tap(o -> o.addProperty("skill", path(cast))).o);
+    }
+
     void onDamage(LivingEntity victim, DamageSource source, float amount) {
         if (state != State.RUNNING) return;
         Track t = trackOf(victim);
@@ -638,7 +874,13 @@ public final class FightRun {
             o.addProperty("valor", Math.round(amount * 100) / 100.0);
             o.addProperty("fonte", source.getMsgId());
             if (from != null) o.addProperty("de_mob", from.index);
-            if (by == bot) o.addProperty("do_bot", true);
+            if (by == bot) {
+                o.addProperty("do_bot", true);
+                o.addProperty("causa", cause(source));
+                if (com.oldstories.combat.melee.Openings.finishing()) {
+                    o.addProperty("arremate", true);
+                }
+            }
         }).o);
     }
 
@@ -675,7 +917,7 @@ public final class FightRun {
      * A ameaça contrafactual (5.6): o golpe acertaria o bot se ele tivesse continuado fazendo o que fazia
      * {@link #THREAT_REACTION_TICKS} ticks antes? Projeta a posição daquele tick pela velocidade daquele tick.
      */
-    private boolean wouldHitProjected(GeoRpgMob mob, LabTap.Geometry g) {
+    private boolean wouldHitProjected(LivingEntity mob, LabTap.Geometry g) {
         int n = THREAT_REACTION_TICKS;
         Vec3 now = bot.bodyPos();
         Vec3 proj = now;
@@ -760,7 +1002,9 @@ public final class FightRun {
         head.add("origem", vec(Vec3.atLowerCornerOf(slot.origin)));
         head.addProperty("t0", t0);
         head.addProperty("reacao_ameaca", THREAT_REACTION_TICKS);
-        head.addProperty("versao", 2);   // 2: colunas oportunidade, teclas e pitch no bot (F4)
+        head.addProperty("versao", 3);   // 3: bandeiras de escudo, golpe, corpo, atordoado e Barreira; "causa" e "usou"
+        head.addProperty("bot_stamina_max", PlayerStatsManager.get(bot).getMaxStamina());
+        // 2: colunas oportunidade, teclas e pitch no bot (F4)
         head.addProperty("bot_vida_max", bot.getMaxHealth());
         head.addProperty("bot_mana_max", PlayerStatsManager.get(bot).getMaxMana());
         root.add("cabecalho", head);

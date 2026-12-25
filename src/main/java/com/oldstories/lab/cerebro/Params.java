@@ -24,11 +24,18 @@ import com.google.gson.JsonObject;
  * @param saliencia    ticks a mais para perceber o começo de um golpe (golpe pouco saliente); 0 = o padrão
  * @param decisaoMin   menor intervalo entre decisões (ticks)
  * @param decisaoMax   maior intervalo entre decisões (ticks)
+ * @param combo        monta e colhe as reações entre skills (deixar Molhado para a Lança, no ar para o Esmagar)
+ * @param reserva      fração da mana (ou stamina) que guarda para a defesa ou a fuga
+ * @param ousadia      chance de ignorar a ameaça e seguir batendo (o "porra-louca" é ~0,7)
+ * @param recuo        abaixo desta fração de vida, abre distância
+ * @param beber        abaixo desta fração de vida, procura um momento para beber a poção de cura
+ * @param sem          o que este jogador não faz (jogo restrito): esquiva, bloqueio, andar, defesa
  * @param perfeito     oráculo: sem atraso de percepção, sem reação, sem erro de mira nem de execução
  */
 public record Params(String nivel, String memoria, String estilo, double reacaoMs, double reacaoDisp, double hickMs,
                      double giroGps, double giroAcel, double fittsMs, double miraSigma, double erro, double pingMs,
-                     double distErro, int saliencia, int decisaoMin, int decisaoMax, boolean perfeito) {
+                     double distErro, int saliencia, int decisaoMin, int decisaoMax, boolean perfeito, boolean combo,
+                     double reserva, double ousadia, double recuo, double beber, java.util.Set<String> sem) {
 
     public static Params parse(JsonObject o) {
         String memoria = str(o, "memoria", "aprende");
@@ -38,7 +45,19 @@ public record Params(String nivel, String memoria, String estilo, double reacaoM
                 num(o, "giro_gps", 500), num(o, "giro_acel", 5000), num(o, "fitts_ms", 120),
                 num(o, "mira_sigma", 3), num(o, "erro", 0.07), num(o, "ping_ms", 40), num(o, "dist_erro", 0.05),
                 (int) num(o, "saliencia", 0), (int) num(o, "decisao_min", 2), (int) num(o, "decisao_max", 4),
-                perfeito);
+                perfeito, o.has("combo") && o.get("combo").getAsBoolean(), num(o, "reserva", 0),
+                num(o, "ousadia", 0), num(o, "recuo", 0), num(o, "beber", 0.45), nomes(o, "sem"));
+    }
+
+    private static java.util.Set<String> nomes(JsonObject o, String k) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        if (o.has(k)) o.getAsJsonArray(k).forEach(e -> out.add(e.getAsString()));
+        return out;
+    }
+
+    /** Este jogador faz isto? (falso = o lote proibiu, para medir quanto a ferramenta vale) */
+    public boolean faz(String coisa) {
+        return !sem.contains(coisa);
     }
 
     /** Ticks de rede num sentido (metade do ping, arredondada para baixo). */

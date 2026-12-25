@@ -66,6 +66,14 @@ public final class Conhecimento {
         }
     }
 
+    /** O círculo desenhado no chão: quando bate e até onde, à vista de todos (até de quem não conhece o mob). */
+    public void circulo(String nome, int t, double raio) {
+        Golpe g = golpes.computeIfAbsent(chave(nome), k -> new Golpe());
+        g.impactos.clear();
+        g.impactos.add(new Impacto(t, raio));
+        g.doJson = true;
+    }
+
     public Golpe get(String golpe) {
         return golpes.get(chave(golpe));
     }

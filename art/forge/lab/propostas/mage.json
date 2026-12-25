@@ -71,7 +71,7 @@
           "area": true,
           "elemento": "earth",
           "status": {
-            "oldstories:airborne": 1.0
+            "oldstories:airborne": [1.5, 1.5, 1.5, 1.5, 2]
           }
         }
       ]
@@ -111,7 +111,7 @@
           "power": 0,
           "elemento": "water",
           "status": {
-            "oldstories:airborne": [1, 1.25, 1.5, 1.75, 2]
+            "oldstories:airborne": [2, 2.25, 2.5, 2.75, 3]
           }
         },
         {

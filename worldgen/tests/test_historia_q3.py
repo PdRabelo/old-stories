@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from conftest import HISTORIA_CONGELADA, catalogo_congelado
 from historia.carregar import carregar
-from historia.catalogo import carregar_catalogo
 from historia.gerar import compilar
 from historia.mapa import mapa
 from historia.problemas import Problema
@@ -25,13 +25,13 @@ CAMPINA = REPO / "worldgen" / "vitrines" / "ensaio"
 
 @pytest.fixture(scope="session")
 def cat():
-    return carregar_catalogo(REPO)
+    return catalogo_congelado()
 
 
 @pytest.fixture
 def hist(tmp_path):
     d = tmp_path / "historia"
-    shutil.copytree(REPO / "historia", d)
+    shutil.copytree(HISTORIA_CONGELADA, d)
     return d
 
 
@@ -114,7 +114,7 @@ def test_postos_json_em_dia_com_as_obras():
 # --------------------------------------------------------------------------------------------- catálogo e H18
 
 def test_campina_limpa_e_com_lugar(cat):
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     assert verificar(h, cat) == []
     for nid in ("taverneiro", "pescador", "fazendeiro_das_ervas", "herbalista_da_granja"):
         pos, motivo = cat.lugar_do_ocupante(h.npcs[nid].ocupante)
@@ -122,7 +122,7 @@ def test_campina_limpa_e_com_lugar(cat):
 
 
 def test_gerar_escreve_a_posicao_do_posto(cat):
-    comp = compilar(carregar(REPO / "historia"), cat)
+    comp = compilar(carregar(HISTORIA_CONGELADA), cat)
     j = next(v for k, v in comp.arquivos.items() if k.endswith("npc/taverneiro.json"))
     pos, _ = cat.lugar_do_ocupante("ensaio/taverneiro")
     assert j["position"] == {"x": pos["x"], "y": pos["y"], "z": pos["z"], "yaw": pos["olhar"],

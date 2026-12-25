@@ -55,7 +55,7 @@ Poucas perguntas por vez, sempre com a sua proposta já escrita para o usuário 
 frases, quem pede e por quê (o que o NPC ganha ou perde), o tom, onde acontece, quantas quests (um arco bom tem 2
 a 4), se há escolha e o que cada lado custa, o que o mundo lembra depois (os marcos que outros arcos poderão ler),
 o nível e a classe. Confira o pedido **contra o contexto**: "o pescador ainda não tem nome nem falas; dou nome e
-voz a ele neste arco?", "o lago tem mob? só há `bandit` nível 2 perto; uso esse ou pedimos um mob novo?".
+voz a ele neste arco?", "o lago tem mob? só há `wolf` nível 2 perto; uso esse ou pedimos um mob novo?".
 
 Escreva a ficha em `historia/<regiao>/arcos/<arco>/ficha.md` (modelo em `ficha_modelo.md`) e o `arco.yaml`
 com `estado: ficha`, `gancho: marca:<id>` se veio de um, `npcs`, `consome` e `produz` (a interface). Mostre a

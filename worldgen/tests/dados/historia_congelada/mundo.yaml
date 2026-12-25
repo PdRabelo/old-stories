@@ -1,0 +1,29 @@
+# O mundo da história (docs/HISTORIA_MODELO.md). Uma pasta por região ao lado deste arquivo.
+nivel_max: 50
+
+# Classe com que um jogador novo começa (o verificador roda o alcance para cada uma).
+classes_iniciais: [mage]
+
+# Evoluções de cada classe: "classe mage+" na condição vale para a classe e qualquer evolução dela.
+evolucoes:
+  mage: [elementalist]
+
+# Facções: id -> nome e as faixas em palavras que o diário mostra (nunca o número).
+# Exemplo:
+#   guarda_da_capital:
+#     nome: Guarda da Capital
+#     faixas: {-50: "te querem longe", 0: "não te conhecem", 20: "te respeitam", 60: "te consideram um aliado"}
+faccoes:
+  guarda_da_vila:            # protótipo: ainda nenhuma quest dá reputação; serve para testar o diário
+    nome: Guarda da Vila
+    faixas: {-50: "te querem longe", -10: "desconfiam de você", 0: "não te conhecem", 10: "te conhecem", 25: "te respeitam", 60: "te consideram um aliado"}
+  guilda_dos_aventureiros:   # Q5: os contratos do quadro dão reputação aqui (GDD §5, porta de entrada de todo jogador)
+    nome: Guilda dos Aventureiros
+    faixas: {0: "não te conhecem", 10: "sabem seu nome", 30: "confiam no seu trabalho", 80: "te chamam primeiro"}
+
+# Regiões: a pasta historia/<id>/ e a vitrine da mesa de onde vêm lugares e ocupantes.
+regioes:
+  prototipo:
+    vitrine: null        # a vila do protótipo (M9) foi feita à mão, sem mesa
+  campina:
+    vitrine: ensaio      # worldgen/vitrines/ensaio (a Campina arquivada, até a nova ter vilas): lugares, marcas, ocupantes e o postos.json (onde o NPC fica)

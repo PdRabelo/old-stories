@@ -1,4 +1,4 @@
-# Covil da Mesa (W6): esconderijo de saqueadores cavado no pé leste da Mesa Vermelha, a ~250 blocos do
+# Covil da Mesa (W6): covil cavado no pé leste da Mesa Vermelha, a ~250 blocos do
 # portão oeste de Areia Rubra. A escada desce para oeste, para dentro do platô (y 118 em cima).
 #
 # entrance: [x, z] da boca (o y é o chão); direction: para onde a escada desce (para o terreno mais alto);
@@ -31,8 +31,8 @@ blocks:
   dais: minecraft:orange_terracotta
   decor: [[minecraft:barrel, 3], [minecraft:sandstone_wall, 1]]
   web: minecraft:cobweb
-mobs: [{mob: oldstories:bandit, weight: 3}, {mob: oldstories:bandit_archer, weight: 2}, {mob: oldstories:ash_scorpion, weight: 1}]
+mobs: [{mob: oldstories:corrupted_wolf, weight: 1}]
 room_mobs: 2
 respawn_seconds: 120
-boss: {mob: oldstories:bandit_captain, respawn_seconds: 900}
+boss: {mob: oldstories:stubble_reaper, respawn_seconds: 900}
 region_type: oldstories:wild

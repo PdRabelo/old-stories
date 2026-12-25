@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from conftest import HISTORIA_CONGELADA, catalogo_congelado
 from historia.carregar import carregar
-from historia.catalogo import carregar_catalogo
 from historia.contratos import JavaRandom, java_hash, janela, misturar, semente, sortear
 from historia.gerar import compilar
 from historia.motor import Dados, Estado, Motor
@@ -20,13 +20,13 @@ QUADRO = "oldstories:guilda_campina"
 
 @pytest.fixture(scope="session")
 def cat():
-    return carregar_catalogo(REPO)
+    return catalogo_congelado()
 
 
 @pytest.fixture
 def hist(tmp_path):
     d = tmp_path / "historia"
-    shutil.copytree(REPO / "historia", d)
+    shutil.copytree(HISTORIA_CONGELADA, d)
     return d
 
 
@@ -117,7 +117,7 @@ def test_sorteio_respeita_o_peso():
 # --------------------------------------------------------------------------------------------- carregar e gerar
 
 def test_campina_tem_quadro_e_contratos_limpos(cat):
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     assert "guilda_campina" in h.quadros and len(h.contratos) >= 8
     ps = verificar(h, cat, roteiros=False)
     assert not any(p.severidade == "erro" for p in ps), ps
@@ -125,7 +125,7 @@ def test_campina_tem_quadro_e_contratos_limpos(cat):
 
 
 def test_gerar_contrato_e_quadro(cat):
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     arq = compilar(h, cat).arquivos
     q = arq["quest/lobos_corrompidos.json"]
     assert q["contract"]["weight"] == 3
@@ -209,7 +209,7 @@ def test_h13_contrato_apagado(hist, cat):
 
 @pytest.fixture(scope="module")
 def dados(cat):
-    return Dados.de_arquivos(compilar(carregar(REPO / "historia"), cat).arquivos)
+    return Dados.de_arquivos(compilar(carregar(HISTORIA_CONGELADA), cat).arquivos)
 
 
 def test_motor_contrato_repetivel_entregue_no_balcao(dados):

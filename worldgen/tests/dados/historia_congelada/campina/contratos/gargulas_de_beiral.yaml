@@ -1,0 +1,7 @@
+titulo: "Gárgulas do beiral"
+diario: "Os beirais da torre velha estão tomados de gárgulas pequenas. Limpe o telhado."
+requer: [nivel >= 4]
+objetivos:
+  - matar: oldstories:eave_gargoyle x8
+recompensas: [xp 80, moedas 22, faccao guilda_dos_aventureiros +2]
+peso: 2

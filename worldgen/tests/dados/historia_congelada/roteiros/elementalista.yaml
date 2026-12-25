@@ -1,0 +1,9 @@
+nota: A evolução para Elementalista no nível 5.
+classe: mage
+passos:
+  - nivel 5
+  - concluir elemental_trial
+esperado:
+  - classe elementalist
+  - npc water_spirit diz "Sinto minha água"
+  - npc arcane_master diz "Seus elementos ainda são crus"

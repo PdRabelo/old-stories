@@ -12,9 +12,3 @@ walls: adobe
 street_style: areia
 must_have: [guild, smithy, tavern]
 region_type: oldstories:city
-spawn_zones:
-  - name: escorpiões das dunas
-    mobs: [{mob: oldstories:ash_scorpion, weight: 2}, {mob: oldstories:bandit, weight: 1}]
-    ring: [170, 250]
-    count: 3
-    max_mobs: 3

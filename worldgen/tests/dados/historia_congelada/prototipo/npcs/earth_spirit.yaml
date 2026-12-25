@@ -1,0 +1,15 @@
+# A fala da prova (objetivo "falar") está na quest elemental_trial.
+nome: Gorm
+titulo: Espírito da Terra
+aparencia: oldstories:textures/entity/npc/gorm_earth_spirit.png
+inicio: ocioso
+entradas:
+  - quando: [classe elementalist]
+    ir: vinculo
+nos:
+  ocioso:
+    fala: "O chão sob seus pés vibra de leve, grave e lento. Depois, silêncio."
+    resposta: "Me afastar."
+  vinculo:
+    fala: "Pés firmes. Bom. Faça tremer."
+    resposta: "Até logo, Gorm."

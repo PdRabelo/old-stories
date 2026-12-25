@@ -24,7 +24,7 @@ Uma linha por NPC (como fala, o que quer). Para NPC existente, o tom das falas q
 ### 1. <Título> — `<id>` (tipo lateral | arco | principal | rumor)
 - oferece / entrega: <npc> / <npc ou "sozinha">
 - requer: nivel >= N, quest X concluida, marco Y ...
-- objetivos: matar oldstories:bandit x3 em marca:u0010; falar pescador ("o que ele diz")
+- objetivos: matar oldstories:wolf x3 em marca:u0010; falar pescador ("o que ele diz")
 - recompensas: xp N, moedas N, item ..., faccao F +N
 - produz: marco ...
 - escolha (se houver): `<id>` — "<pergunta>": <opção> → <efeito/custo>; <opção> → <efeito/custo>

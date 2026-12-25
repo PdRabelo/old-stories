@@ -7,9 +7,9 @@ import pytest
 import yaml
 
 from historia import condicoes as C
+from conftest import HISTORIA_CONGELADA, catalogo_congelado
 from historia.arco import caminhos, ficha, interface, ordem
 from historia.carregar import Roteiro, carregar
-from historia.catalogo import carregar_catalogo
 from historia.contexto import contexto
 from historia.gerar import compilar
 from historia.motor import Dados
@@ -21,13 +21,13 @@ REPO = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="session")
 def cat():
-    return carregar_catalogo(REPO)
+    return catalogo_congelado()
 
 
 @pytest.fixture
 def hist(tmp_path):
     d = tmp_path / "historia"
-    shutil.copytree(REPO / "historia", d)
+    shutil.copytree(HISTORIA_CONGELADA, d)
     return d
 
 
@@ -89,7 +89,7 @@ def test_chave_de_fato():
 
 
 def test_prototipo_sem_h19(cat):
-    ps = verificar(carregar(REPO / "historia"), cat)
+    ps = verificar(carregar(HISTORIA_CONGELADA), cat)
     assert not [p for p in ps if p.codigo == "H19"], ps
 
 
@@ -157,7 +157,7 @@ def test_gancho_inexistente_e_marca_que_nao_e_gancho(hist, cat):
 # --------------------------------------------------------------------------------------------- ordem e caminhos
 
 def test_ordem_puxa_dependencias_de_fora(hist):
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     assert ordem(h, ["bandit_captain"]) == ["road_threat", "stolen_goods", "bandit_captain"]
 
 
@@ -168,7 +168,7 @@ def _roda(h, cat, c):
 
 
 def test_caminhos_do_prototipo_passam(cat):
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     for arco in ("prototipo/aldric", "prototipo/elementalista"):
         for c in caminhos(h, cat, arco):
             assert not c.pulou, c.pulou
@@ -198,8 +198,10 @@ def test_ficha_derivada(hist, cat):
     assert "escolha `barril`" in texto
 
 
-def test_cli_arco_escreve_roteiros(hist, cat, capsys):
+def test_cli_arco_escreve_roteiros(hist, cat, capsys, monkeypatch):
+    from historia import __main__ as cli
     from historia.__main__ import main
+    monkeypatch.setattr(cli, "carregar_catalogo", lambda repo: cat)
     _arco_da_taverna(hist)
     with pytest.raises(SystemExit) as e:
         main(["--historia", str(hist), "arco", "campina/peixe", "--roteiros"])
@@ -213,7 +215,7 @@ def test_cli_arco_escreve_roteiros(hist, cat, capsys):
 # --------------------------------------------------------------------------------------------- contexto
 
 def test_contexto(cat):
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     texto = contexto(h, cat)
     for trecho in ("## Região campina", "`taverneiro`", "ensaio/ferreiro", "`marca:u0004`",
                    "`construcao:taverna`", "`oldstories:bandit`", "`marco:camp_cleared`"):
@@ -221,7 +223,7 @@ def test_contexto(cat):
 
 
 def test_contexto_do_gancho(cat):
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     texto = contexto(h, cat, "campina", "marca:u0005")
     assert "## Gancho marca:u0005" in texto
     perto = texto.split("Perto", 1)[1]

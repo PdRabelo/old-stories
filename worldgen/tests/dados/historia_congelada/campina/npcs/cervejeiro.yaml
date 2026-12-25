@@ -1,0 +1,10 @@
+# Aposentado (barril_novo, 2026-11-28): saiu do jogo. O id fica (o save guarda), por isso o arquivo não some.
+nome: Hagen
+titulo: Mestre cervejeiro
+aparencia: minecraft:textures/entity/player/wide/kai.png   # provisória (pele vanilla)
+aposentado: true
+inicio: saudacao
+nos:
+  saudacao:
+    fala: "Cuidado onde pisa, %player%. Aqui a cerveja fermenta e o fogo não dorme."
+    resposta: "Vou tomar cuidado."

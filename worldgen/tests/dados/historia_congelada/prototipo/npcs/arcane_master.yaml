@@ -1,0 +1,28 @@
+nome: Thalion
+titulo: Mestre Arcano
+aparencia: oldstories:textures/entity/npc/thalion_arcane.png
+inicio: saudacao
+entradas:
+  - quando: [classe elementalist]
+    ir: elementalista
+nos:
+  saudacao:
+    fala: "Ah, um aprendiz das artes arcanas. Sinto a mana inquieta em você, %player%."
+    opcoes:
+      - {texto: "Pode me ensinar algo?", ir: ensinar}
+      - texto: "Quero me tornar um Elementalista."
+        ir: oferta elemental_trial
+        quando: [quest elemental_trial disponivel]
+      - texto: "Quero me tornar um Elementalista."
+        ir: nao_pronto
+        quando: [classe mage, nivel < 5]
+      - {texto: "Até mais."}
+  ensinar:
+    fala: "Domine o básico primeiro: o projétil, a explosão e a barreira. Quando alcançar o nível 5, volte e conversaremos sobre os elementos."
+    resposta: "Entendido."
+  nao_pronto:
+    fala: "Ainda não. Sua mana mal se aguenta sozinha; os elementos a despedaçariam. Volte no nível 5."
+    resposta: "Voltarei."
+  elementalista:
+    fala: "%player%, Elementalista. Seus elementos ainda são crus, mas obedecem. Molhe o inimigo antes de golpear com a terra: o lamaçal faz o resto."
+    resposta: "Até mais, mestre."

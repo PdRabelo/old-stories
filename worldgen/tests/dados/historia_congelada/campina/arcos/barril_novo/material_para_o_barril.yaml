@@ -1,0 +1,25 @@
+tipo: lateral
+aposentada: true             # saiu do jogo (barril_novo, 2026-11-28); o id fica, o save guarda o estado
+titulo: Aros de ferro
+diario: "O barril da cervejaria rachou. Hagen precisa de três pedaços de ferro bruto para refazer os aros."
+oferece: cervejeiro
+entrega: cervejeiro
+objetivos:
+  - coletar: minecraft:raw_iron x3
+recompensas: [xp 40, moedas 10]
+produz: [barril_refeito]
+terminais: [barril_refeito]          # ninguém lê ainda: é o gancho do barril para uma próxima história da taverna (H04)
+falas:
+  oferta:
+    fala: "O barril rachou na última fermentação. Sem aro novo, não sai cerveja nova. Traga três pedaços de ferro bruto e eu refaço o aro."
+    aceitar: "Vou buscar o ferro."
+    recusar: "Agora não."
+  aceito:
+    fala: "Três pedaços de ferro bruto. Procure nos afloramentos de ferro da estrada."
+    resposta: "Entendido."
+  lembrete:
+    fala: "Ainda falta ferro. O barril não se conserta sozinho."
+    resposta: "Já vou."
+  entrega:
+    fala: "Pronto. Com esse ferro o aro aguenta mais uma safra. Amanhã tem cerveja nova."
+    entregar: "Aqui está o ferro."

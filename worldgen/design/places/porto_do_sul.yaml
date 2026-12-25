@@ -13,10 +13,3 @@ pier_length: 30
 street_style: rua
 must_have: [guild, smithy, tavern]
 region_type: oldstories:city
-spawn_zones:
-  - name: saqueadores
-    mobs: [{mob: oldstories:bandit, weight: 3}, {mob: oldstories:bandit_archer, weight: 1}]
-    ring: [230, 320]
-    count: 3
-    max_mobs: 4
-    respawn_mode: synchronized

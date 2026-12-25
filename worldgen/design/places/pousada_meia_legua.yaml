@@ -12,5 +12,3 @@ street_style: rua
 quota: {house: 3, tavern: 1}
 must_have: [tavern]
 region_type: oldstories:city
-spawn_zones:
-  - {name: saqueadores da estrada, mobs: [{mob: oldstories:bandit, weight: 3}, {mob: oldstories:bandit_archer, weight: 1}], ring: [120, 190], count: 2, max_mobs: 3}

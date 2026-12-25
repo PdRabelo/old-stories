@@ -28,13 +28,8 @@ SIZE_LARGE = (64, 58)       # caixa da imagem no 1x2
 SIZE_SMALL = (64, 52)       # área da imagem no 1x1
 
 MOBS = {
-    "ash_scorpion": dict(whole=True, yaw=0, pitch=40),
     "eave_gargoyle": dict(yaw=38, pitch=8),                  # de três quartos para não repetir a de torre
     "corrupted_wolf": dict(whole=True, yaw=35, pitch=18, weak="textura picada: o lobo não se reconhece"),
-    "espirito_cristal": dict(whole=True, yaw=20, pitch=30, weak="corpo quase plano no modelo"),
-    "bandit": dict(yaw=14, weak="usa a pele de jogador vanilla: não parece bandido"),
-    "bandit_archer": dict(yaw=14, weak="usa a pele de jogador vanilla: não parece bandido"),
-    "bandit_captain": dict(yaw=14, weak="usa a pele de jogador vanilla: não parece bandido"),
 }
 
 _SKY = (255, 0, 255)

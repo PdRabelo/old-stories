@@ -9,9 +9,10 @@ from pathlib import Path
 import pytest
 import yaml
 
+from conftest import HISTORIA_CONGELADA, catalogo_congelado
 from historia.canone import canonizar
 from historia.carregar import carregar
-from historia.catalogo import DATA, carregar_catalogo
+from historia.catalogo import DATA
 from historia.comparar import comparar
 from historia.gerar import compilar
 from historia.motor import Dados
@@ -23,13 +24,13 @@ REPO = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="session")
 def cat():
-    return carregar_catalogo(REPO)
+    return catalogo_congelado()
 
 
 @pytest.fixture
 def hist(tmp_path):
     d = tmp_path / "historia"
-    shutil.copytree(REPO / "historia", d)
+    shutil.copytree(HISTORIA_CONGELADA, d)
     return d
 
 
@@ -67,7 +68,7 @@ def tem(ps, cod, sev="erro"):
 # --------------------------------------------------------------------------------------------- o protótipo
 
 def test_prototipo_limpo(cat):
-    ps = verificar(carregar(REPO / "historia"), cat)
+    ps = verificar(carregar(HISTORIA_CONGELADA), cat)
     assert ps == [], "\n".join(map(str, ps))
 
 
@@ -81,21 +82,21 @@ def so_prototipo(h, arquivos: dict) -> dict:
 
 
 def test_prototipo_equivale_ao_escrito_a_mao(cat):
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     arqs = so_prototipo(h, compilar(h).arquivos)
     ref = Dados.de_pasta(ESCRITO_A_MAO, so=set(arqs))
     assert comparar(ref, Dados.de_arquivos(arqs)) == []
 
 
 def test_prototipo_nao_precisa_do_q2():
-    h = carregar(REPO / "historia")
+    h = carregar(HISTORIA_CONGELADA)
     q2 = compilar(h).q2
     campina = {i for t in (h.npcs, h.quests, h.contratos) for i, x in t.items() if x.regiao == "campina"}
     assert all(onde.split(":", 1)[1] in campina for lista in q2.values() for onde in lista), q2   # só a campina
 
 
 def test_escada_do_aldric_gerada():
-    d = compilar(carregar(REPO / "historia")).arquivos["dialogue/guard_captain.json"]
+    d = compilar(carregar(HISTORIA_CONGELADA)).arquivos["dialogue/guard_captain.json"]
     nos = [e["node"] for e in d["entry_points"]]
     assert nos[:3] == ["bandit_captain.entrega", "stolen_goods.entrega", "road_threat.entrega"]
     assert nos[-1] == "hub"

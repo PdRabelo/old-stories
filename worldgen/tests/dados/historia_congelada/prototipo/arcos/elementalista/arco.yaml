@@ -1,0 +1,7 @@
+titulo: A prova dos elementos
+premissa: >-
+  A evolução do Mago para Elementalista: Thalion manda o aprendiz aos santuários de Nerea (Água) e Gorm (Terra);
+  com a bênção dos dois, ele junta os elementos nas mãos do jogador.
+npcs: [arcane_master, water_spirit, earth_spirit]
+consome: [classe mage]
+produz: [classe elementalist]

@@ -234,7 +234,7 @@ def test_dungeon_zones_one_per_room_and_boss(world, covil):
     zones = {k: v for k, v in world.mod_zones.items() if k.startswith("wg_covil_da_mesa_")}
     assert "wg_covil_da_mesa_chefe" in zones
     boss = zones["wg_covil_da_mesa_chefe"]
-    assert boss["max_mobs"] == 1 and boss["mobs"][0]["mob"] == "oldstories:bandit_captain"
+    assert boss["max_mobs"] == 1 and boss["mobs"][0]["mob"] == "oldstories:stubble_reaper"
     assert len(zones) == covil["rooms"] - 1                    # todas menos a primeira (a do chefe é a dele)
     for z in zones.values():
         assert z["from"][1] == covil["floor"] + 1

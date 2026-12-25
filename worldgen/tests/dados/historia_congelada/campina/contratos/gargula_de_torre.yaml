@@ -1,0 +1,7 @@
+titulo: "Procurado: a Gárgula de Torre"
+diario: "A gárgula grande desceu da torre. Ninguém dorme na estrada do norte enquanto ela voar."
+requer: [nivel >= 7]
+objetivos:
+  - matar: oldstories:tower_gargoyle x1
+recompensas: [xp 200, moedas 60, faccao guilda_dos_aventureiros +5]
+peso: 1

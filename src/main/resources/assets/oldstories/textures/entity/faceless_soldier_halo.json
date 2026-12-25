@@ -1,0 +1,58 @@
+{
+  "halos": [
+    {
+      "bone": "chest",
+      "offset": [
+        4.0,
+        3.0,
+        -6.0
+      ],
+      "radius": 9.0,
+      "color": [
+        184,
+        108,
+        255
+      ],
+      "alpha": 0.2,
+      "pulse": 0.35,
+      "period": 2.6,
+      "toward_camera": 3.0
+    },
+    {
+      "bone": "wound",
+      "offset": [
+        -4.0,
+        -3.0,
+        -6.0
+      ],
+      "radius": 9.0,
+      "color": [
+        184,
+        108,
+        255
+      ],
+      "alpha": 0.2,
+      "pulse": 0.35,
+      "period": 2.6,
+      "toward_camera": 3.0
+    },
+    {
+      "bone": "head",
+      "offset": [
+        -0.0,
+        7.2,
+        -6.0
+      ],
+      "radius": 6.8,
+      "color": [
+        214,
+        206,
+        222
+      ],
+      "alpha": 0.16,
+      "pulse": 0.15,
+      "period": 3.4,
+      "toward_camera": 2.0
+    }
+  ]
+}

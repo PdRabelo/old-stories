@@ -4,8 +4,9 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/fallen_champion.png",
-  "size": "boss", "health": 1500,
-  "damage": 20,
+  "size": "boss",
+  "health": 7600,
+  "damage": 28.5,
   "defense": 14,
   "resistance": 8,
   "evasion": 0.05,
@@ -45,7 +46,7 @@
         "min_range": 0.0,
         "max_range": 2.5,
         "length_ticks": 40,
-        "cooldown_ticks": 16,
+        "cooldown_ticks": 12,
         "turn_speed": 22,
         "hits": [
           {
@@ -86,7 +87,7 @@
         "min_range": 0.0,
         "max_range": 2.5,
         "length_ticks": 40,
-        "cooldown_ticks": 16,
+        "cooldown_ticks": 12,
         "turn_speed": 22,
         "hits": [
           {
@@ -129,7 +130,7 @@
         "min_range": 0.0,
         "max_range": 2.5,
         "length_ticks": 52,
-        "cooldown_ticks": 16,
+        "cooldown_ticks": 12,
         "turn_speed": 22,
         "hits": [
           {
@@ -164,7 +165,7 @@
           },
           {
             "tick": 23,
-            "damage": 0.9199999999999999,
+            "damage": 0.6,
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
@@ -174,7 +175,7 @@
           },
           {
             "tick": 31,
-            "damage": 0.9199999999999999,
+            "damage": 0.6,
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
@@ -184,7 +185,7 @@
           },
           {
             "tick": 41,
-            "damage": 0.9199999999999999,
+            "damage": 0.6,
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
@@ -200,7 +201,7 @@
         "min_range": 0.0,
         "max_range": 2.5,
         "length_ticks": 52,
-        "cooldown_ticks": 16,
+        "cooldown_ticks": 12,
         "turn_speed": 22,
         "hits": [
           {
@@ -237,7 +238,7 @@
           },
           {
             "tick": 23,
-            "damage": 0.9199999999999999,
+            "damage": 0.6,
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
@@ -247,7 +248,7 @@
           },
           {
             "tick": 31,
-            "damage": 0.9199999999999999,
+            "damage": 0.6,
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
@@ -257,7 +258,7 @@
           },
           {
             "tick": 42,
-            "damage": 0.9199999999999999,
+            "damage": 0.6,
             "reach": 3.6,
             "arc": 80,
             "knockback": 0.35,
@@ -273,7 +274,7 @@
         "min_range": 1.5,
         "max_range": 9.0,
         "length_ticks": 46,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "turn_speed": 30,
         "hits": [
           {
@@ -293,8 +294,8 @@
         "min_range": 3.0,
         "max_range": 12.0,
         "length_ticks": 46,
-        "cooldown_ticks": 30,
-        "recharge_ticks": 120,
+        "cooldown_ticks": 20,
+        "recharge_ticks": 90,
         "turn_speed": 24,
         "sound": {
           "sound": "minecraft:entity.breeze.charge",
@@ -320,8 +321,8 @@
         "min_range": 3.0,
         "max_range": 12.0,
         "length_ticks": 46,
-        "cooldown_ticks": 30,
-        "recharge_ticks": 120,
+        "cooldown_ticks": 20,
+        "recharge_ticks": 90,
         "turn_speed": 24,
         "sound": {
           "sound": "minecraft:entity.breeze.charge",
@@ -391,14 +392,14 @@
         "min_range": 3.0,
         "max_range": 12.0,
         "length_ticks": 38,
-        "cooldown_ticks": 30,
-        "recharge_ticks": 160,
+        "cooldown_ticks": 20,
+        "recharge_ticks": 120,
         "turn_speed": 30,
         "hits": [
           {
             "tick": 22,
             "damage": 1.4,
-            "reach": 3.0,
+            "reach": 1.172,
             "arc": 360,
             "knockback": 1.0,
             "aoe": true,
@@ -413,7 +414,7 @@
         "min_range": 3.0,
         "max_range": 12.0,
         "length_ticks": 28,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "recharge_ticks": 140,
         "turn_speed": 30,
         "hits": [
@@ -434,7 +435,7 @@
         "min_range": 2.0,
         "max_range": 9.0,
         "length_ticks": 60,
-        "cooldown_ticks": 26,
+        "cooldown_ticks": 20,
         "recharge_ticks": 100,
         "turn_speed": 30,
         "hits": [
@@ -455,7 +456,7 @@
         "min_range": 2.0,
         "max_range": 12.0,
         "length_ticks": 36,
-        "cooldown_ticks": 26,
+        "cooldown_ticks": 20,
         "recharge_ticks": 120,
         "turn_speed": 26,
         "sound": {
@@ -566,12 +567,6 @@
           "pitch": 2.0,
           "pitch_jitter": 0.05
         },
-        "parry_sound": {
-          "sound": "minecraft:block.anvil.land",
-          "volume": 0.8,
-          "pitch": 1.8,
-          "pitch_jitter": 0.05
-        },
         "break_sound": {
           "sound": "minecraft:item.shield.break",
           "volume": 1.2,
@@ -587,6 +582,12 @@
             -26,
             0
           ]
+        },
+        "parry_sound": {
+          "sound": "minecraft:block.anvil.land",
+          "volume": 0.8,
+          "pitch": 1.8,
+          "pitch_jitter": 0.05
         }
       },
       "duel": {
@@ -626,7 +627,7 @@
             "combo_sweep",
             "wind_fan"
           ],
-          "damage_mul": 1.15,
+          "damage_mul": 1.0,
           "opener": "cross_cut",
           "start_sounds": [
             {
@@ -634,12 +635,6 @@
               "volume": 2.0,
               "pitch": 1.0,
               "pitch_jitter": 0.0
-            },
-            {
-              "sound": "minecraft:ambient.soul_sand_valley.mood",
-              "volume": 2.0,
-              "pitch": 0.8,
-              "pitch_jitter": 0.05
             }
           ],
           "summon": {
@@ -649,47 +644,57 @@
             "delay_ticks": 10
           },
           "burst_tick": 50,
-          "burst_sounds": [
+          "burst_sounds": [],
+          "push_radius": 4.0,
+          "push_strength": 1.0,
+          "fx": [
             {
-              "sound": "minecraft:entity.warden.roar",
-              "volume": 2.0,
-              "pitch": 1.4,
-              "pitch_jitter": 0.05
+              "tick": 5,
+              "id": "champion_possess_rise",
+              "offset": [
+                -0.875,
+                0,
+                0
+              ]
             },
             {
-              "sound": "minecraft:entity.wither.spawn",
-              "volume": 0.8,
-              "pitch": 1.6,
-              "pitch_jitter": 0.05
-            }
-          ],
-          "burst_particles": [
-            {
-              "particle": {
-                "type": "minecraft:dust",
-                "color": [
-                  0.6666666666666666,
-                  0.47058823529411764,
-                  0.6666666666666666
-                ],
-                "scale": 2.0
-              },
-              "count": 60,
+              "tick": 13,
+              "id": "champion_shade_trail",
+              "anchor": "bone",
+              "bone": "shade_claw_l2_1",
               "offset": [
                 0,
-                2.5,
-                0.4
-              ],
-              "spread": [
-                1.2,
-                1.4,
-                1.2
-              ],
-              "speed": 0.1
+                15,
+                0
+              ]
+            },
+            {
+              "tick": 29,
+              "id": "champion_shade_trail",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            },
+            {
+              "tick": 29,
+              "id": "champion_shade_trail",
+              "anchor": "bone",
+              "bone": "shade_head",
+              "offset": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "tick": 47,
+              "id": "champion_possess_snap"
             }
-          ],
-          "push_radius": 4.0,
-          "push_strength": 1.0
+          ]
         },
         {
           "health_fraction": 0.25,
@@ -711,7 +716,7 @@
             "combo_thrust",
             "combo_sweep"
           ],
-          "damage_mul": 1.0,
+          "damage_mul": 1.2,
           "opener": "iai",
           "start_sounds": [
             {
@@ -728,45 +733,7 @@
             }
           ],
           "burst_tick": 34,
-          "burst_sounds": [
-            {
-              "sound": "minecraft:entity.warden.sonic_boom",
-              "volume": 1.0,
-              "pitch": 0.6,
-              "pitch_jitter": 0.05
-            },
-            {
-              "sound": "minecraft:entity.player.hurt",
-              "volume": 1.0,
-              "pitch": 0.6,
-              "pitch_jitter": 0.05
-            }
-          ],
-          "burst_particles": [
-            {
-              "particle": {
-                "type": "minecraft:dust",
-                "color": [
-                  0.35294117647058826,
-                  0.1568627450980392,
-                  0.35294117647058826
-                ],
-                "scale": 2.2
-              },
-              "count": 80,
-              "offset": [
-                0,
-                3.0,
-                0.4
-              ],
-              "spread": [
-                1.0,
-                2.0,
-                1.0
-              ],
-              "speed": 0.15
-            }
-          ],
+          "burst_sounds": [],
           "shade_entity": "oldstories:champion_shade",
           "shade_spawn": {
             "tick": 69,
@@ -775,7 +742,50 @@
             "back": 0.625
           },
           "push_radius": 4.0,
-          "push_strength": 1.0
+          "push_strength": 1.0,
+          "fx": [
+            {
+              "tick": 2,
+              "id": "champion_void_strain"
+            },
+            {
+              "tick": 34,
+              "id": "champion_void_rip"
+            },
+            {
+              "tick": 34,
+              "id": "champion_shade_trail",
+              "anchor": "bone",
+              "bone": "shade_claw_l2_1",
+              "offset": [
+                0,
+                15,
+                0
+              ]
+            },
+            {
+              "tick": 34,
+              "id": "champion_shade_trail",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            },
+            {
+              "tick": 34,
+              "id": "champion_shade_trail",
+              "anchor": "bone",
+              "bone": "shade_head",
+              "offset": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
         }
       ],
       "moves": {
@@ -841,15 +851,7 @@
               3
             ],
             "lead": 1.0,
-            "marker": {
-              "type": "minecraft:dust",
-              "color": [
-                0.5882352941176471,
-                0.35294117647058826,
-                0.5882352941176471
-              ],
-              "scale": 1.0
-            }
+            "marker_fx": "shade_echo_mark"
           },
           "fx": [
             {
@@ -982,15 +984,7 @@
               3
             ],
             "lead": 1.0,
-            "marker": {
-              "type": "minecraft:dust",
-              "color": [
-                0.5882352941176471,
-                0.35294117647058826,
-                0.5882352941176471
-              ],
-              "scale": 1.0
-            }
+            "marker_fx": "shade_echo_mark"
           },
           "fx": [
             {
@@ -1085,15 +1079,15 @@
               "width": 0.8,
               "damage": 1.6,
               "knockback": 0.3,
+              "fx": "champion_line_cut_{phase}",
+              "fx_spacing": 1.0,
+              "fx_delay": 1.0,
               "sound": {
                 "sound": "oldstories:fx.champion_line_tear",
                 "volume": 1.0,
                 "pitch": 0.95,
                 "pitch_jitter": 0.05
-              },
-              "fx": "champion_line_cut_{phase}",
-              "fx_spacing": 1.0,
-              "fx_delay": 1.0
+              }
             }
           ],
           "sounds": [
@@ -1277,7 +1271,7 @@
         },
         "pillar_leap": {
           "leap": {
-            "lock_tick": 6,
+            "lock_tick": 2,
             "start_tick": 7,
             "land_tick": 22,
             "height": 3.0,
@@ -1312,6 +1306,13 @@
               "pitch": 0.6,
               "pitch_jitter": 0.05
             }
+          ],
+          "fx": [
+            {
+              "tick": 2,
+              "id": "champion_leap_mark_{phase}",
+              "anchor": "landing"
+            }
           ]
         },
         "pillar_ricochet": {
@@ -1338,15 +1339,15 @@
               "width": 0.8,
               "damage": 1.4,
               "knockback": 0.3,
+              "fx": "champion_line_cut_{phase}",
+              "fx_spacing": 1.0,
+              "fx_delay": 1.0,
               "sound": {
                 "sound": "oldstories:fx.champion_line_tear",
                 "volume": 1.0,
                 "pitch": 0.95,
                 "pitch_jitter": 0.05
-              },
-              "fx": "champion_line_cut_{phase}",
-              "fx_spacing": 1.0,
-              "fx_delay": 1.0
+              }
             }
           ],
           "sounds": [
@@ -1406,15 +1407,15 @@
               "width": 0.9,
               "damage": 1.0,
               "knockback": 0.4,
+              "fx": "champion_cross_burst",
+              "fx_spacing": 1.0,
+              "fx_delay": 0.0,
               "sound": {
                 "sound": "oldstories:fx.champion_line_tear",
                 "volume": 1.0,
                 "pitch": 0.8,
                 "pitch_jitter": 0.05
-              },
-              "fx": "champion_cross_burst",
-              "fx_spacing": 1.0,
-              "fx_delay": 0.0
+              }
             },
             {
               "tick": 46,
@@ -1422,15 +1423,15 @@
               "width": 0.9,
               "damage": 1.0,
               "knockback": 0.4,
+              "fx": "champion_cross_burst",
+              "fx_spacing": 1.0,
+              "fx_delay": 0.0,
               "sound": {
                 "sound": "oldstories:fx.champion_line_tear",
                 "volume": 1.0,
                 "pitch": 0.8,
                 "pitch_jitter": 0.05
-              },
-              "fx": "champion_cross_burst",
-              "fx_spacing": 1.0,
-              "fx_delay": 0.0
+              }
             }
           ],
           "sounds": [
@@ -1739,40 +1740,43 @@
             "anticipation": 0.0,
             "windup_rate": 1.0,
             "recovery": 1.0,
-            "patience_min": 20,
-            "patience_max": 50,
-            "chain": 0.25,
+            "patience_min": 6,
+            "patience_max": 18,
+            "chain": 0.45,
             "feint": 0.0,
-            "hitch": 0.0,
-            "punish": 0.6,
+            "hitch": 0.1,
+            "punish": 0.8,
             "ricochet_hops": 0,
-            "arc_mul": 1.0
+            "arc_mul": 1.0,
+            "backstep_counter": 0.6
           },
           {
             "anticipation": 0.5,
             "windup_rate": 1.2,
             "recovery": 0.75,
-            "patience_min": 4,
-            "patience_max": 20,
-            "chain": 0.55,
+            "patience_min": 0,
+            "patience_max": 8,
+            "chain": 0.8,
             "feint": 0.35,
             "hitch": 0.3,
             "punish": 1.0,
             "ricochet_hops": 2,
-            "arc_mul": 1.0
+            "arc_mul": 1.0,
+            "backstep_counter": 0.8
           },
           {
             "anticipation": 0.8,
             "windup_rate": 1.1,
-            "recovery": 0.85,
-            "patience_min": 10,
-            "patience_max": 30,
-            "chain": 0.4,
+            "recovery": 0.65,
+            "patience_min": 0,
+            "patience_max": 4,
+            "chain": 1.0,
             "feint": 0.15,
             "hitch": 0.1,
             "punish": 1.0,
             "ricochet_hops": 1,
-            "arc_mul": 1.25
+            "arc_mul": 1.25,
+            "backstep_counter": 0.5
           }
         ],
         "tactics": {
@@ -1817,14 +1821,14 @@
               "strafe",
               "flee"
             ],
-            "lead": 0.6
+            "lead": 0.4
           },
           "wind_fan_echo": {
             "punish": [
               "strafe",
               "flee"
             ],
-            "lead": 0.6
+            "lead": 0.4
           },
           "fissure": {
             "punish": [
@@ -1837,7 +1841,7 @@
               "flee",
               "heal"
             ],
-            "lead": 0.6,
+            "lead": 0.0,
             "closer": true,
             "height": true
           },
@@ -1937,40 +1941,33 @@
         "sounds": [
           {
             "sound": "oldstories:fx.champion_whispers",
-            "volume": 2.0,
+            "volume": 0.5,
             "pitch": 1.0,
             "pitch_jitter": 0.0
-          },
-          {
-            "sound": "minecraft:entity.warden.sonic_boom",
-            "volume": 0.7,
-            "pitch": 0.5,
-            "pitch_jitter": 0.05
           }
         ],
-        "particles": [
+        "fx": [
           {
-            "particle": {
-              "type": "minecraft:dust",
-              "color": [
-                0.35294117647058826,
-                0.1568627450980392,
-                0.35294117647058826
-              ],
-              "scale": 2.2
-            },
-            "count": 80,
+            "tick": 30,
+            "id": "champion_kneel_plant",
+            "anchor": "bone",
+            "bone": "sword",
             "offset": [
               0,
-              3.0,
-              0.4
+              -42,
+              0
             ],
-            "spread": [
-              1.0,
-              2.0,
-              1.0
-            ],
-            "speed": 0.2
+            "cancel": false
+          },
+          {
+            "tick": 46,
+            "id": "champion_kneel_fall"
+          },
+          {
+            "tick": 56,
+            "id": "champion_kneel_rest",
+            "follow": true,
+            "cancel": false
           }
         ]
       },
@@ -1987,44 +1984,82 @@
         {
           "event": "wake",
           "delay_ticks": 8,
-          "ticks": 70,
+          "ticks": 39,
           "voice": "champion",
-          "key": "oldstories.boss.fallen_champion.wake_1"
+          "key": "oldstories.boss.fallen_champion.wake_1",
+          "word_ticks": 4.0,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "wake",
-          "delay_ticks": 38,
-          "ticks": 70,
+          "delay_ticks": 42,
+          "ticks": 63,
           "voice": "champion",
-          "key": "oldstories.boss.fallen_champion.wake_2"
+          "key": "oldstories.boss.fallen_champion.wake_2",
+          "word_ticks": 3.5,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "first_parry",
           "delay_ticks": 6,
           "ticks": 70,
           "voice": "champion",
-          "key": "oldstories.boss.fallen_champion.parry"
+          "key": "oldstories.boss.fallen_champion.parry",
+          "word_ticks": 3.0,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "first_big_hit",
           "delay_ticks": 10,
           "ticks": 70,
           "voice": "champion",
-          "key": "oldstories.boss.fallen_champion.big_hit"
+          "key": "oldstories.boss.fallen_champion.big_hit",
+          "word_ticks": 3.0,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "phase2",
-          "delay_ticks": 10,
-          "ticks": 70,
+          "delay_ticks": 5,
+          "ticks": 67,
           "voice": "champion",
-          "key": "oldstories.boss.fallen_champion.p2_1"
+          "key": "oldstories.boss.fallen_champion.p2_1",
+          "word_ticks": 2.6,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "phase2",
           "delay_ticks": 36,
-          "ticks": 70,
+          "ticks": 96,
           "voice": "entity",
           "key": "oldstories.boss.fallen_champion.p2_2",
+          "word_ticks": 2.4,
+          "cut": true,
+          "bone": "shade_head",
           "sound": {
             "sound": "oldstories:fx.champion_whisper",
             "volume": 1.6,
@@ -2034,10 +2069,12 @@
         },
         {
           "event": "phase2",
-          "delay_ticks": 64,
-          "ticks": 70,
+          "delay_ticks": 320,
+          "ticks": 79,
           "voice": "entity",
           "key": "oldstories.boss.fallen_champion.p2_3",
+          "word_ticks": 2.8,
+          "bone": "shade_head",
           "sound": {
             "sound": "oldstories:fx.champion_whisper",
             "volume": 1.6,
@@ -2047,10 +2084,13 @@
         },
         {
           "event": "summon",
-          "delay_ticks": 4,
-          "ticks": 70,
+          "delay_ticks": 32,
+          "ticks": 61,
           "voice": "entity",
           "key": "oldstories.boss.fallen_champion.summon_1",
+          "word_ticks": 2.8,
+          "cut": true,
+          "bone": "shade_head",
           "sound": {
             "sound": "oldstories:fx.champion_whisper",
             "volume": 1.6,
@@ -2060,17 +2100,27 @@
         },
         {
           "event": "summon",
-          "delay_ticks": 44,
-          "ticks": 70,
+          "delay_ticks": 92,
+          "ticks": 36,
           "voice": "champion",
-          "key": "oldstories.boss.fallen_champion.summon_2"
+          "key": "oldstories.boss.fallen_champion.summon_2",
+          "word_ticks": 7.0,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "phase3",
           "delay_ticks": 12,
-          "ticks": 70,
+          "ticks": 95,
           "voice": "entity",
           "key": "oldstories.boss.fallen_champion.p3",
+          "word_ticks": 3.0,
+          "cut": true,
+          "bone": "shade_head",
           "sound": {
             "sound": "oldstories:fx.champion_whisper",
             "volume": 1.6,
@@ -2083,14 +2133,25 @@
           "delay_ticks": 20,
           "ticks": 70,
           "voice": "champion",
-          "key": "oldstories.boss.fallen_champion.iai_q"
+          "key": "oldstories.boss.fallen_champion.iai_q",
+          "word_ticks": 3.0,
+          "cut": true,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "iai_first",
-          "delay_ticks": 52,
-          "ticks": 70,
+          "delay_ticks": 55,
+          "ticks": 65,
           "voice": "entity",
           "key": "oldstories.boss.fallen_champion.iai_a",
+          "word_ticks": 3.0,
+          "cut": true,
+          "bone": "shade_head",
           "sound": {
             "sound": "oldstories:fx.champion_whisper",
             "volume": 1.6,
@@ -2101,34 +2162,54 @@
         {
           "event": "iai",
           "delay_ticks": 16,
-          "ticks": 70,
+          "ticks": 57,
           "voice": "champion",
           "key": "oldstories.boss.fallen_champion.iai_1",
+          "word_ticks": 3.5,
+          "cut": true,
           "group": 1,
-          "once": false
+          "once": false,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "iai",
           "delay_ticks": 16,
-          "ticks": 70,
+          "ticks": 50,
           "voice": "champion",
           "key": "oldstories.boss.fallen_champion.iai_2",
+          "word_ticks": 3.5,
+          "cut": true,
           "group": 1,
-          "once": false
+          "once": false,
+          "sound": {
+            "sound": "oldstories:fx.champion_say",
+            "volume": 1.0,
+            "pitch": 1.0,
+            "pitch_jitter": 0.03
+          }
         },
         {
           "event": "defeat",
-          "delay_ticks": 48,
-          "ticks": 70,
-          "voice": "champion",
-          "key": "oldstories.boss.fallen_champion.defeat"
-        },
-        {
-          "event": "defeat",
-          "delay_ticks": 72,
-          "ticks": 70,
+          "delay_ticks": 24,
+          "ticks": 36,
           "voice": "entity",
           "key": "oldstories.boss.fallen_champion.defeat_scream",
+          "word_ticks": 1.0,
+          "cut": true,
+          "bone": "shade_head"
+        },
+        {
+          "event": "defeat",
+          "delay_ticks": 59,
+          "ticks": 113,
+          "voice": "champion",
+          "key": "oldstories.boss.fallen_champion.defeat",
+          "word_ticks": 8.0,
           "sound": {
             "sound": "oldstories:fx.champion_whisper",
             "volume": 1.6,
@@ -2136,7 +2217,15 @@
             "pitch_jitter": 0.05
           }
         }
-      ]
+      ],
+      "bar": {
+        "titles": [
+          "oldstories.boss.fallen_champion.phase_1",
+          "oldstories.boss.fallen_champion.phase_2",
+          "oldstories.boss.fallen_champion.phase_3"
+        ],
+        "range": 40
+      }
     },
     "root_motion": {
       "backstep": [

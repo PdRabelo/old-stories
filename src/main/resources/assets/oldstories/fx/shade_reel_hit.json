@@ -1,0 +1,27 @@
+{
+  "name": "Sombra: o contorno racha",
+  "radius": 1.0,
+  "length": 26,
+  "layers": [
+    {"type": "particle", "name": "racha", "from": 0, "to": 0, "burst": 1, "essential": true,
+     "sprite": "oldstories:rite_slit", "frames": "life", "roll": false,
+     "shape": {"kind": "sphere", "radius": 0.0}, "offset": [0.3, 0.2, 0], "life": [6, 6],
+     "size": [[0, 1.0], [1, 1.5]], "color": "#ffffff", "alpha": [[0, 1], [1, 0.4]]},
+    {"type": "particle", "name": "vidro", "from": 0, "to": 0, "sprite": "oldstories:glass_shard",
+     "frames": "random", "shape": {"kind": "sphere", "radius": 0.4}, "offset": [0.2, 0.1, 0],
+     "life": [12, 24], "dir": "away", "speed": [0.12, 0.36], "roll": true, "spin": [-0.35, 0.35],
+     "size": [[0, 0.2], [1, 0.1]], "size_var": 0.5,
+     "color": [[0, "#f3e4ff"], [0.3, "#b18fd0"], [1, "#5c4d6b"]], "alpha": [[0, 1], [0.75, 1], [1, 0]],
+     "burst": 26, "gravity": 0.025, "drag": 0.94, "collide": true, "essential": true},
+    {"type": "particle", "name": "negro", "from": 0, "to": 0, "sprite": "oldstories:macula_wisp",
+     "frames": "random", "shape": {"kind": "column", "radius": 0.4, "height": 1.6},
+     "offset": [-0.2, -0.8, 0], "life": [10, 18], "dir": "back", "speed": [0.14, 0.36], "drag": 0.86,
+     "size": [[0, 0.35], [1, 0.95]], "size_var": 0.3, "color": [[0, "#3d1c53"], [1, "#0f0815"]],
+     "alpha": {"points": [[0, 0.75], [1, 0]], "ease": "smooth"}, "burst": 18, "essential": true,
+     "spread": 0.3},
+    {"type": "camera_shake", "name": "racha_seco", "from": 0, "to": 6, "range": [3, 9], "freq": 12,
+     "intensity": [[0, 1.1], [1, 0]]},
+    {"type": "sound", "name": "som_crack", "from": 0, "to": 0, "sound": "oldstories:fx.shade_crack",
+     "volume": 1.1, "pitch": 1.0, "pitch_var": 0.05, "source": "hostile"}
+  ]
+}

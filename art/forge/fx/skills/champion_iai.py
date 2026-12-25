@@ -227,23 +227,20 @@ def hit():
                life=(9, 15), dir="away", speed=(0.03, 0.07), drag=0.86, gravity=-0.006, size=[[0, 0.15], [1, 0.4]],
                size_var=0.3, color=[[0, CS.VIOLET_HOT], [1, CS.VIOLET_DEEP]], alpha=smooth([[0, 0.7], [1, 0]]))
     f.light("luz", at=(late, late + 2), size=[[0, 1.8], [1, 0.8]], color=GLOW, alpha=[[0, 0.5], [1, 0]])
-    f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=0.6, pitch=0.85, pitch_var=0.04,
+    f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=0.5, pitch=0.85, pitch_var=0.04,
             source="hostile")
     return f
 
 
 def sounds():
+    def s(name, kind, gain, pt, en):
+        return Sound(name, "champion_iai", kind=kind, variants=1, gain_db=gain, subtitle=(pt, en))
     return [
-        Sound("champion_iai_sheath", "blade", kind="sheath", variants=1,
-              subtitle=("A espada entra na bainha", "A sword is sheathed")),
-        Sound("champion_iai_inhale", "iai", kind="inhale", variants=1, gain_db=-3.0,
-              subtitle=("O ar é puxado", "The air draws in")),
-        Sound("champion_iai_cut", "iai", kind="cut", variants=1, gain_db=3.5,
-              subtitle=("Um único corte", "A single cut")),
-        Sound("champion_iai_weight", "iai", kind="weight", variants=1, gain_db=3.5,
-              subtitle=("Um único corte", "A single cut")),
-        Sound("champion_iai_boom", "iai", kind="boom", variants=1, gain_db=3.5,
-              subtitle=("O peso do corte chega", "The weight of the cut lands")),
+        s("champion_iai_sheath", "sheath", -9.0, "A espada entra na bainha", "A sword is sheathed"),
+        s("champion_iai_inhale", "inhale", -7.0, "O ar é puxado", "The air draws in"),
+        s("champion_iai_cut", "cut", 0.0, "Um único corte", "A single cut"),
+        s("champion_iai_weight", "weight", -4.5, "Um único corte", "A single cut"),
+        s("champion_iai_boom", "boom", -3.5, "O peso do corte chega", "The weight of the cut lands"),
     ]
 
 

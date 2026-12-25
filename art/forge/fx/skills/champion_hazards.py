@@ -150,7 +150,7 @@ def dash(n):
                    shape=sphere(0.3), offset=(0, 1.0, 0), life=(8, 14), drag=0.9, gravity=-0.004,
                    size=[[0, 0.12], [1, 0.3]], size_var=0.3, color=[[0, VIOLET_HOT], [1, VIOLET_DEEP]],
                    alpha=smooth([[0, 0.6], [1, 0]]))
-    f.sound("som_passo", at=0, sound="oldstories:fx.champion_dash", volume=0.6, pitch_var=0.06, source="hostile")
+    f.sound("som_passo", at=0, sound="oldstories:fx.champion_dash", volume=0.72, pitch_var=0.06, source="hostile")
     return f
 
 
@@ -241,7 +241,7 @@ def scar():
                life=(8, 12), drag=0.9, turbulence={"strength": 0.01, "scale": 0.6, "speed": 0.05},
                size=[[0, 0.06], [1, 0.14]], size_var=0.3, color=[[0, VIOLET_HOT], [1, VIOLET_DEEP]],
                alpha=smooth([[0, 0.6], [1, 0]]))
-    f.sound("som_vidro", at=0, sound="oldstories:fx.champion_scar_hum", volume=0.35, pitch_var=0.08,
+    f.sound("som_vidro", at=0, sound="oldstories:fx.champion_scar_hum", volume=0.3, pitch_var=0.14,
             source="hostile")
     return f
 
@@ -259,7 +259,7 @@ def scar_blast():
                dir="away", speed=(0.03, 0.07), drag=0.86, gravity=-0.004, size=[[0, 0.3], [1, 0.8]], size_var=0.3,
                color=[[0, "#3a2350"], [1, "#160e1c"]], alpha=smooth([[0, 0.6], [1, 0]]))
     f.light("luz", at=(0, 2), size=[[0, 3.0], [1, 1.0]], color=VIOLET_HOT, alpha=[[0, 0.6], [1, 0]])
-    f.sound("som_estilhaco", at=0, sound="oldstories:fx.champion_shatter", volume=0.55, pitch_var=0.08,
+    f.sound("som_estilhaco", at=0, sound="oldstories:fx.champion_shatter", volume=0.65, pitch_var=0.14,
             source="hostile")
     return f
 
@@ -320,25 +320,24 @@ def land(n):
                    size=[[0, 0.15], [1, 0.4]], size_var=0.3, color=[[0, VIOLET_HOT], [1, VIOLET_DEEP]],
                    alpha=smooth([[0, 0.6], [1, 0]]))
     f.camera_shake("tremor", at=(0, 6), intensity=[[0, 1.4], [1, 0]], range=[4, 12])
-    f.sound("som_pouso", at=0, sound="oldstories:fx.champion_land", volume=0.9, pitch_var=0.06, source="hostile")
+    f.sound("som_pouso", at=0, sound="oldstories:fx.champion_land", volume=1.0, pitch_var=0.06, source="hostile")
     return f
 
 
 def sounds():
+    def s(name, kind, gain, pt, en):
+        return Sound(name, "champion_hazards", kind=kind, variants=3, gain_db=gain, subtitle=(pt, en))
     return [
-        Sound("champion_line_scrape", "blade", kind="scrape", variants=3,
-              subtitle=("Aço risca a pedra", "Steel scrapes stone")),
-        Sound("champion_line_tear", "blade", kind="tear", variants=3, subtitle=("O corte rasga", "A cut tears")),
-        Sound("champion_dash", "whoosh", kind="pass", variants=3, seconds=0.35, speed=1.6, pitch=0.7,
-              subtitle=("Passo-relâmpago", "Lightning step")),
-        Sound("champion_crescent", "wind", kind="gust", variants=3, seconds=0.9, speed=1.8,
-              subtitle=("Vento cortante", "Cutting wind")),
-        Sound("champion_fissure", "debris", kind="clatter", variants=3, seconds=1.2,
-              subtitle=("O chão racha", "The ground splits")),
-        Sound("champion_scar_hum", "blade", kind="glass_hum", variants=3,
-              subtitle=("Vidro vibra no ar", "Glass hums")),
-        Sound("champion_shatter", "blade", kind="shatter", variants=3, subtitle=("Vidro estilhaça", "Glass shatters")),
-        Sound("champion_land", "impact_heavy", kind="hit", variants=3, subtitle=("Pouso pesado", "Heavy landing")),
+        s("champion_line_scrape", "scrape", -8.0, "Aço risca a pedra", "Steel scrapes stone"),
+        s("champion_line_scrape_short", "scrape_short", -8.0, "Aço risca a pedra", "Steel scrapes stone"),
+        s("champion_line_tear", "tear", -3.0, "O corte rasga", "A cut tears"),
+        s("champion_dash", "dash", -5.5, "Passo-relâmpago", "Lightning step"),
+        s("champion_crescent", "crescent", -7.0, "Vento cortante", "Cutting wind"),
+        s("champion_fissure", "fissure", -4.0, "O chão racha", "The ground splits"),
+        s("champion_scar_hum", "scar_hum", -5.0, "Vidro vibra no ar", "Glass hums"),
+        s("champion_shade_crescent", "shade_crescent", -7.0, "Onda de sombra", "Shade wave"),
+        s("champion_shatter", "shatter", -7.0, "Vidro estilhaça", "Glass shatters"),
+        s("champion_land", "land", -3.5, "Pouso pesado", "Heavy landing"),
     ]
 
 
@@ -475,12 +474,16 @@ def _lines(move, risk, cut, burst=None, with_dash=True, dash_id=None):
         marker["fx"] = risk
         marker["fx_spacing"] = CONST["segment"]
         marker["fx_ticks"] = CONST["risk_len"]
+    heard = set()
     for lh in move.get("line_hits", []):
         lh.pop("particles", None)
         lh["fx"] = burst or cut
         lh["fx_spacing"] = CONST["segment"]
         lh["fx_delay"] = 0.0 if burst else CONST["cut_delay"]
-        lh["sound"] = _snd("champion_line_tear", 1.0, 0.95 if burst is None else 0.8)
+        lh.pop("sound", None)
+        if lh["tick"] not in heard:
+            lh["sound"] = _snd("champion_line_tear", 1.0, 0.95 if burst is None else 0.8)
+        heard.add(lh["tick"])
     dashes = ([move["dash"]] if "dash" in move else []) + move.get("dashes", [])
     sounds = [s for s in move.get("sounds", []) if str(s.get("sound", "")).startswith("oldstories:")]
     for d in dashes:
@@ -502,11 +505,13 @@ def apply_champion(data):
     if "cross_cut" in moves:
         _lines(moves["cross_cut"], "champion_line_risk_{phase}", None, burst="champion_cross_burst")
     for name, m in moves.items():
-        for w in m.get("projectiles", []):
+        #  no leque do Eco a segunda metade é a da sombra
+        own = len(m.get("projectiles", [])) // 2 if name.endswith("_echo") else len(m.get("projectiles", []))
+        for i, w in enumerate(m.get("projectiles", [])):
             w.pop("particles", None)
             w["fx"] = "champion_crescent_{phase}"
             w["end_fx"] = "champion_crescent_end"
-            w["sound"] = _snd("champion_crescent", 1.0)
+            w["sound"] = _snd("champion_crescent" if i < own else "champion_shade_crescent", 1.0)
         for w in m.get("fissures", []):
             w.pop("particles", None)
             w["launch_fx"] = "champion_fissure"
@@ -526,4 +531,7 @@ def apply_shade(data):
     moves = data["model"]["boss"]["moves"]
     if "dive_cut" in moves:
         _lines(moves["dive_cut"], "champion_line_risk_3", "champion_line_cut_3", with_dash=False)
+        for c in moves["dive_cut"].get("sounds", []):     # trava no tick 11, corte no 18: o risco curto cala antes
+            if c["sound"].endswith(".champion_line_scrape"):
+                c["sound"] += "_short"
     return data

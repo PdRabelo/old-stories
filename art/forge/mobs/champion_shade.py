@@ -20,7 +20,7 @@ from forge.mobs import fallen_champion as fc
 from forge.mobs import fallen_macula as MAC
 from forge.mobs import fallen_shade as FS
 from forge.mobs import fallen_swords as SW
-from forge.mobs.fallen_champion import V, pulse, posekeys, hit_tick, ticks, snd, dust, hit, swept, smooth
+from forge.mobs.fallen_champion import V, pulse, posekeys, hit_tick, ticks, snd, hit, swept, smooth
 from forge.mobs.fallen_shade import shade_wave
 
 MOB_NAME = "Sombra do Campeão"
@@ -33,6 +33,8 @@ CLAW = dict(L=1.4, hit=0.60)
 SCREAM = dict(L=1.5, hit=0.75)
 RAG = dict(L=1.6, hit=0.80)
 REEL_LEN = 1.5
+# a saída no fim da luta (R5, efeito 9): o gancho pega, ela se agarra ao mundo, três puxões, e o rasgo para cima
+TORN = dict(L=1.9, hook=0.12, cling=0.55, pulls=(0.8, 1.0, 1.16), rip=1.3, gone=1.6)
 EMERGE_LEN = 1.5
 IDLE_LEN = 2.8
 FLY_LEN = 1.4
@@ -495,10 +497,49 @@ def reel(m):
     fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("off", 0.05, 1.0, None), ("strobe", 1.0, 1.35, None)])
 
 
-# ---- R4: o JSON de parceira (boss.partner, boss.ai, golpes novos)
+def torn(m):
+    """Arrancada (o fim da luta): sem ele de pé, o que a prendia ao mundo a puxa para cima pelas costas. O gancho a
+    arqueia de estalo; ela briga: dobra-se para a frente e para baixo, a garra esquerda esticada para ele, a espada
+    arrastando; três puxões curtos a levantam, cada um mais alto, e ela volta um pouco entre eles; no grito o corpo
+    estica, fino e comprido, braços e farrapos ficando para baixo, e some para o teto."""
+    T = TORN
+    L = T["L"]
+    a = m.anim("torn", L)
+    P = lambda root, pos, body, neck, ar, al, fr=0, fl=0: {                      # noqa: E731
+        "shade_root": {"rot": V(*root), "pos": V(*pos)}, "shade_body": {"rot": V(*body)}, "shade_neck": {"rot": V(*neck)},
+        "shade_arm_r": {"rot": V(*ar)}, "shade_arm_l": {"rot": V(*al)}, "shade_forearm_r": {"rot": V(fr, 0, 0)},
+        "shade_forearm_l": {"rot": V(fl, 0, 0)}}
+    O = (0, 0, 0)
+    rest = P(O, O, O, O, O, O)
+    hook = P((22, 0, 5), (0, 5, 3), (20, 0, 0), (34, 10, 8), (-30, 0, 62), (-34, 0, -70), -15, -15)
+    held = deeper(hook, 1.1, {"shade_root": {"pos": V(0, 0.8, 0.4)}})
+    cling = P((-34, -8, -6), (0, -5, -4), (-22, -10, 0), (26, 6, -8), (-8, 0, 26), (96, 0, -10), 10, 6)
+    grip = deeper(cling, 1.06, {"shade_root": {"pos": V(0, -1, -1.5)}})
+    p1 = P((10, 4, 8), (0, 9, 1), (10, 6, 0), (30, -12, 14), (-22, 0, 30), (70, 0, -22), -10, 14)
+    b1 = P((-6, 2, 2), (0, 5, -1), (-6, 0, 0), (18, -4, 4), (-26, 0, 16), (78, 0, -14), 6, 8)
+    p2 = P((14, -8, -10), (0, 19, 2), (12, -8, 0), (22, 14, -14), (-36, 0, 20), (40, 0, -30), -10, 10)
+    b2 = P((0, -4, -2), (0, 15, 0), (0, 0, 0), (26, 4, -4), (-38, 0, 10), (34, 0, -16), 4, 4)
+    p3 = P((8, 6, 6), (0, 30, 1), (4, 4, 0), (6, 8, 10), (-44, 0, 10), (-30, 0, -14), 0, 0)
+    up = P((0, 0, 0), (0, 58, 0), (4, 0, 0), (16, 0, 0), (-52, 0, 4), (-52, 0, -4), 4, 4)
+    q1, q2, q3 = T["pulls"]
+    posekeys(a, {0.0: rest, T["hook"]: (hook, "snap"), 0.26: (held, "out"), T["cling"]: (cling, "inout"),
+                 q1 - 0.07: (grip, "inout"), q1: (p1, "snap"), q1 + 0.13: (b1, "inout"), q2: (p2, "snap"),
+                 q2 + 0.1: (b2, "inout"), q3: (p3, "snap"), T["rip"]: (deeper(p3, 1.05), "out"), T["gone"]: (up, "in"),
+                 L: (up, "linear")}, lead={"shade_root": 0.03, "shade_body": 0.02})
+    a.keys("shade_root", "scale", {0.0: V(1, 1, 1), T["rip"]: V(1, 1, 1), T["rip"] + 0.12: (V(0.8, 1.35, 0.8), "in"),
+                                   T["gone"] - 0.03: (V(0.22, 2.6, 0.22), "in"), T["gone"]: (V(0, 0, 0), "step"),
+                                   L: (V(0, 0, 0), "step")})
+    shiver(a, 4.5, lambda t: pulse(t, 0.02, 0.1, 0.2, 0.35) + 0.7 * pulse(t, 0.4, 0.6, 1.1, 1.3), hz=(11.0, 8.0))
+    a.add("shade_jaw", "rot", lambda t: V(34 * pulse(t, 0.02, 0.1, 0.25, 0.45) + 50 * pulse(t, 1.05, 1.18, 1.9, 2.0), 0, 0))
+    a.add(CLAWS["l"], "rot", lambda t, i: V(-34 * pulse(t, 0.0, 0.1, 0.2, 0.4) + 26 * pulse(t, 0.4, 0.55, 0.75, 0.85)
+                                             - 30 * pulse(t, 0.8, 0.9, 1.9, 2.0), 0, 0))
+    a.add(CLAWS["r"], "rot", lambda t, i: V(-30 * pulse(t, 0.0, 0.1, 0.25, 0.5), 0, 0))
+    alive(a, L, 1.05, 0.9)
+    quiet_jaw(a, lambda t: 1.0)
+    fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("strobe", 0.05, 1.25, None), ("off", 1.25, L, None)])
 
-SMOKE = lambda n=14, y=1.2: [{"particle": dust((120, 70, 130), 1.4), "count": n, "offset": [0, y, -1.0],
-                              "spread": [1.0, 0.5, 1.0]}]
+
+# ---- R4: o JSON de parceira (boss.partner, boss.ai, golpes novos)
 
 # a regra de justiça e os papéis (o Java: GeoRpgMob.partnerConflict, ShadeCombatGoal)
 PARTNER = {
@@ -532,25 +573,37 @@ AI = {
 }
 
 
-def partner_attacks(whisper):
+def OWN(kind, volume=1.0, jitter=0.03):
+    """Os sons dela (art/forge/sound/mobs/champion_shade.py)."""
+    return snd(f"oldstories:fx.mob_champion_shade_{kind}", volume, 1.0, jitter)
+
+
+WIDTH = 1.2
+
+
+def edge(blocks):
+    """Borda da área que se desenha no chão (blocos do meio do corpo) -> "reach" do JSON (fx.skills.shade_blows.area). Antes o
+    "reach" era o número do desenho, e o golpe pegava 1,4 bloco além da marca."""
+    return round(blocks - WIDTH / 2 - 0.828, 3)
+
+
+def partner_attacks():
     D = DIVE
     return [
         # o mergulho: o esbarrão do passo é pouco; o dano é o corte da linha (boss.moves)
         {"anim": "dive_cut", "weight": 1.6, "min_range": 2.0, "max_range": 9.0, "length_ticks": ticks(D["L"]),
-         "cooldown_ticks": 60, "recharge_ticks": 120, "turn_speed": 30, "sound": whisper,
+         "cooldown_ticks": 60, "recharge_ticks": 120, "turn_speed": 30, "sound": OWN("dive_warn", 1.5),
          "hits": [hit(D["dash0"] + 0.05, 0.3, 0.6, 360, 0.3, once=True)]},
-        {"anim": "claw_pull", "weight": 1.2, "min_range": 0.0, "max_range": 4.0, "length_ticks": ticks(CLAW["L"]),
-         "cooldown_ticks": 60, "recharge_ticks": 160, "turn_speed": 26, "track": True, "sound": whisper,
-         "hits": [hit(CLAW["hit"], 0.3, 4.0, 60, 0.0, snd("oldstories:fx.champion_whisper", 1.4, 0.7),
-                      SMOKE(10, 1.4))]},
+        {"anim": "claw_pull", "weight": 1.2, "min_range": 0.0, "max_range": 3.7, "length_ticks": ticks(CLAW["L"]),
+         "cooldown_ticks": 60, "recharge_ticks": 160, "turn_speed": 26, "track": True, "sound": OWN("claw_warn", 1.5),
+         "hits": [hit(CLAW["hit"], 0.3, edge(4.6), 60, 0.0, OWN("claw_hit"))]},
         {"anim": "shade_scream", "weight": 1.0, "min_range": 0.0, "max_range": 3.0,
          "length_ticks": ticks(SCREAM["L"]), "cooldown_ticks": 40, "recharge_ticks": 100, "turn_speed": 20,
-         "sound": snd("oldstories:fx.champion_whispers", 2.0, 1.2),
-         "hits": [hit(SCREAM["hit"], 0.25, 3.5, 360, 0.0, None, SMOKE(30, 1.8), aoe=True)]},
+         "sound": OWN("scream_warn", 1.5), "sounds": [{"tick": hit_tick(SCREAM["hit"]), **OWN("scream", 2.0)}],
+         "hits": [hit(SCREAM["hit"], 0.25, edge(4.2), 360, 0.0, None, aoe=True)]},
         {"anim": "rag_sweep", "weight": 1.4, "min_range": 0.0, "max_range": 2.6, "length_ticks": ticks(RAG["L"]),
-         "cooldown_ticks": 50, "turn_speed": 24, "track": True, "sound": whisper,
-         "hits": [swept(RAG["hit"], 0.8, 3.0, 300, 0.4, snd("oldstories:fx.champion_whisper", 1.4, 1.3),
-                        SMOKE(16, 0.6), 4, 1, aoe=True)]},
+         "cooldown_ticks": 50, "turn_speed": 24, "track": True, "sound": OWN("rag_warn", 1.5),
+         "hits": [swept(RAG["hit"], 0.8, edge(4.0), 300, 0.4, OWN("rag_hit"), 4, 1, aoe=True)]},
     ]
 
 
@@ -561,12 +614,11 @@ def partner_moves():
         "dive_cut": {"dash": {"lock_tick": hit_tick(D["lock"]), "start_tick": hit_tick(D["dash0"]),
                               "end_tick": hit_tick(D["dash1"]), "distance": 10.0, "overshoot": 2.5},
                      "line_marker": {"from_tick": hit_tick(D["line"]), "to_tick": hit_tick(D["cut"]),
-                                     "particle": dust((150, 90, 150), 0.8), "spacing": 0.5, "every_ticks": 2},
+                                     "spacing": 0.5, "every_ticks": 2},
                      "line_hits": [{"tick": hit_tick(D["cut"]), "dash": 0, "width": 1.0, "damage": 1.3,
                                     "knockback": 0.4,
-                                    "sound": snd("oldstories:fx.champion_whisper", 1.6, 1.4),
-                                    "particles": SMOKE(8, 0.8)}],
-                     "sounds": [{"tick": hit_tick(D["line"]), **snd("oldstories:fx.champion_whispers", 1.6, 1.3)}]},
+                                    "sound": snd("oldstories:fx.champion_whisper", 1.6, 1.4)}],
+                     "sounds": []},                                         # o raspado entra pelo champion_hazards
         # a garra traz o jogador para ELE (até 2 blocos dele); acertou, ele emenda (partner.after_pull)
         "claw_pull": {"pull": {"toward": "owner", "strength": 1.2, "up": 0.35, "stop": 2.0}},
         # o grito empurra para longe dela (ela está atrás do jogador: de volta para ele)
@@ -576,53 +628,50 @@ def partner_moves():
 
 def mob_json(ident):
     """O JSON do mob com os efeitos V2 dos golpes dela (R5; fx/skills/champion_strikes.py)."""
-    from forge.fx.skills import champion_hazards as CH, champion_strikes as CS
-    return CH.apply_shade(CS.apply_shade(_mob_json(ident)))
+    from forge.fx.skills import champion_hazards as CH, champion_rites as CR, champion_strikes as CS, shade_blows as SB
+    return SB.apply_shade(CR.apply_shade(CH.apply_shade(CS.apply_shade(_mob_json(ident)))))
 
 
 def _mob_json(ident):
-    whisper = snd("oldstories:fx.champion_whisper", 1.4, 1.0, 0.05)
     return {
         "name": MOB_NAME, "level": 15, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "boss", "health": 200, "damage": 20, "defense": 0, "speed": 0.3, "follow_range": 40, "xp": 0,
+        "sounds": {"hurt": OWN("hurt", 1.0, 0.06), "death": OWN("vanish", 1.5, 0.0)},
         "model": {
-            "geo": f"oldstories:{ident}", "width": 1.2, "height": 3.4, "hurt_ticks": 10,
+            "geo": f"oldstories:{ident}", "width": WIDTH, "height": 3.4, "hurt_ticks": 10,
             "flight": {"hover_height": 0.3, "max_height": 4.0, "combat_height": 0.5, "cruise_speed": 4.5, "accel": 14,
                        "turn_rate": 12,
                        "combat": {"orbit_radius": 5.0, "orbit_height": 1.0, "orbit_min_ticks": 60,
                                   "orbit_max_ticks": 100, "engage_speed": 1.2, "recover_ticks": 30,
                                   "recover_distance": 4.0}},
             "attacks": [
-                {"anim": "shade_cleave", "weight": 2.0, "min_range": 0.0, "max_range": 3.5,
+                {"anim": "shade_cleave", "weight": 2.0, "min_range": 0.0, "max_range": 2.8,
                  "length_ticks": ticks(CLEAVE["L"]), "cooldown_ticks": 80, "turn_speed": 20, "track": True,
-                 "sound": whisper,
-                 "hits": [hit(CLEAVE["hit"], 1.0, 3.0, 150, 0.6, snd("entity.warden.attack_impact", 1.2, 1.2),
-                              [{"particle": dust((150, 90, 150), 1.6), "count": 20, "offset": [0, 1.5, -1.5],
-                                "spread": [1.2, 0.8, 1.2]}], aoe=True)]},
-                {"anim": "memory_bite", "weight": 1.0, "min_range": 0.0, "max_range": 2.5,
+                 "sound": OWN("cleave_warn", 1.5),
+                 "hits": [hit(CLEAVE["hit"], 1.0, edge(3.6), 150, 0.6, None, aoe=True)]},
+                {"anim": "memory_bite", "weight": 1.0, "min_range": 0.0, "max_range": 1.8,
                  "length_ticks": ticks(BITE["L"]), "cooldown_ticks": 80, "recharge_ticks": 300, "turn_speed": 24,
-                 "track": True, "sound": whisper,
-                 "hits": [hit(BITE["hit"], 0.4, 2.0, 90, 0.2, snd("entity.vex.charge", 1.2, 0.5),
-                              [{"particle": dust((200, 90, 170), 1.2), "count": 16, "anchor": "target",
-                                "offset": [0, 1.6, 0], "spread": [0.3, 0.3, 0.3]}])]},
-                *partner_attacks(whisper),
+                 "track": True, "sound": OWN("bite_warn", 1.5),
+                 "sounds": [{"tick": hit_tick(BITE["hit"]) - 1, **OWN("bite", 1.2)}],
+                 "hits": [hit(BITE["hit"], 0.4, edge(2.6), 90, 0.2)]},
+                *partner_attacks(),
             ],
             "boss": {
                 "minion": {"invulnerable": True,
-                           "vanish_particles": [{"particle": dust((90, 40, 90), 2.2), "count": 60,
-                                                 "offset": [0, 2.5, 0], "spread": [1.0, 1.6, 1.0], "speed": 0.15}],
-                           "vanish_sound": snd("oldstories:fx.champion_whispers", 2.0, 0.8),
+                           "vanish_anim": "torn", "vanish_ticks": ticks(TORN["L"]),
+                           "vanish_sound": OWN("vanish", 2.0, 0.0),
                            # D2: nunca morre; golpe forte, crítico ou skill empurra e atordoa, golpe comum deixa lenta
                            "stagger": {"strong": 6.0, "push": 0.9, "stun_ticks": ticks(REEL_LEN), "anim": "shade_reel",
                                        "stun_cooldown": 80, "slow_per_hit": 0.12, "slow_max": 0.6, "slow_ticks": 60,
-                                       "sound": snd("oldstories:fx.champion_whisper", 1.6, 0.6)}},
+                                       "sound": OWN("hurt", 1.5, 0.06)}},
                 "moves": partner_moves(),
                 "partner": PARTNER,
                 "ai": AI,
             },
             "dormant": {"wake_range": 64, "wake_on_damage": False, "wake_anim": "emerge",
-                        "wake_ticks": ticks(EMERGE_LEN), "leash_range": 64},
+                        "wake_ticks": ticks(EMERGE_LEN), "leash_range": 64,
+                        "wake_sound": OWN("emerge", 1.5, 0.0)},
         },
     }
 
@@ -647,9 +696,11 @@ def build(ident="champion_shade"):
     scream(m)
     rag_sweep(m)
     reel(m)
+    torn(m)
     # parada antes de acordar (o tick em que nasce): a pose de repouso, igual ao fim do phase_break3 do campeão
     m.anim("perch", 1.0, loop=True).keys("shade_root", "scale", {0.0: 1.0, 1.0: 1.0})
     m.gait("walk", stride=6.0)
+    m.zfight_until = {"torn": TORN["rip"]}
     m.mob_json = mob_json(ident)
     m.preview = {"center": (0, 40, 6), "scale": 2.4}
     return m

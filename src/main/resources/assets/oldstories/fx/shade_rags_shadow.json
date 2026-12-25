@@ -1,0 +1,18 @@
+{
+  "name": "Sombra: os farrapos no chão",
+  "radius": 1.0,
+  "length": 23,
+  "turn": true,
+  "layers": [
+    {"type": "decal", "name": "limite", "from": 0, "to": 16, "essential": true, "search": 2,
+     "lift": 0.012, "subdiv": 2, "radius": 4.24, "edge": {"noise": 0, "scale": 1, "soft": 0.02},
+     "passes": [{"map": "forward", "tile": 4.24, "texture": "oldstories:shade_sweep_limit", "blend": "additive", "color": "#ffffff", "alpha": [[0.0, 0], [0.1875, 0.42], [0.625, 0.6], [0.8125, 1], [1.0, 0]]}]},
+    {"type": "decal", "name": "sombra", "from": 0, "to": 22, "essential": true, "search": 2, "lift": 0.02,
+     "subdiv": 2,
+     "radius": [[0.0, 0.7632], [0.2273, 2.12], [0.4545, 3.4768], [0.5909, 4.1976], [1.0, 4.24]],
+     "edge": {"noise": 0.06, "scale": 0.7, "soft": 0.18},
+     "passes": [{"map": "forward", "tile": 4.24, "texture": "oldstories:shade_sweep", "color": "#07020c", "alpha": [[0.0, 0.5], [0.1364, 0.94], [0.6818, 0.94], [1.0, 0]]}, {"map": "forward", "tile": 4.24, "texture": "oldstories:shade_sweep_edge", "blend": "additive", "color": "#ffffff", "alpha": [[0.0, 0.15], [0.1364, 0.4], [0.5, 0.55], [0.5909, 1], [0.6818, 1], [1.0, 0]]}]},
+    {"type": "sound", "name": "som_creep", "from": 0, "to": 0, "sound": "oldstories:fx.shade_creep",
+     "volume": 0.9, "pitch": 1.0, "pitch_var": 0.05, "source": "hostile"}
+  ]
+}

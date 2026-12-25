@@ -32,6 +32,7 @@ existem. Sons e partículas vanilla desses perigos saem (regra 2 da reforma).
 | **5. cicatrizes no ar** | Eco da fase 2: 23 (2), 41-42 (3); estouram 20 ticks depois | `champion_scar`: um risco de vidro suspenso no ar, violeta, que pulsa cada vez mais rápido e treme | `champion_scar_blast`: estilhaços de vidro violeta caindo, lampejo, fumaça (raio = o do estouro) | — |
 | **6. cruz** | `cross_cut`: travas 13 e 25, passos 16-20 e 28-32, as duas linhas cortam em 46 | `champion_line_risk_N` nas duas linhas (violeta na fase 2) | `champion_cross_burst`: em cada trecho das duas linhas, ao mesmo tempo, uma coluna de fumaça violeta, estilhaços e brasas; o X inteiro acende | o X queimado no chão some em ~3 s |
 | **7. salto do pilar** | `pillar_leap`: pouso em 22 (+ a corrida e os saltos de pilar) | o salto em arco | `champion_land_N` no ponto de queda: anel de chão de verdade levantando (`ground_wave` em anel, 4 blocos), poeira, tremor de câmera curto, faíscas da lâmina no chão | — |
+| **7b. sombra do salto** (R9) | `pillar_leap`: ponto travado em 2, pouso em 22 | `champion_leap_mark_N` no ponto de queda: a sombra dele, larga e difusa no começo, pequena e dura no fim; linha clara na borda exata do dano (2,4 blocos); riscos tortos fechando da borda para o meio; capa batendo no ar (`champion_fall`) | o `champion_land_N` | — |
 
 ## Visual
 - **`essential`:** o risco da linha, a meia-lua, as colunas da fenda, o risco da cicatriz, a coluna da cruz, o anel do
@@ -76,3 +77,13 @@ No roteiro do doc depois de instalado: cada perigo visto de perto e de longe, de
 - Prévia composta da linha inteira: `python -m forge.fx.v2.compose line champion_hazards <risco> <rasgo> --wait N`
   (a cruz: `champion_cross_burst --wait 21 --delay 0`, uma das duas linhas).
 - O mergulho da Sombra usa o risco e o rasgo da fase 3 (escuros e violeta).
+
+## 7b. A sombra do salto (R9, 2026-12-25; instalado, sem teste no jogo)
+Módulo `fx/skills/champion_leap.py`, som `sound/receitas/champion_leap.py`. Entrou porque o laboratório mostrou que o salto era o golpe
+que mais machucava e o único sem marca no chão.
+- **O que se lê:** onde (a sombra), quanto (a linha clara), quando (os riscos fecham em três passos; no último ela está preta e dura).
+- **Cor por fase** na linha e nos riscos: aço, aço com a Mácula, Mácula. A sombra é sempre escura.
+- **Saída:** sair do círculo. 20 ticks de aviso e borda de 2,4 blocos: dá para sair andando, sem esquiva. Com 3,0 não dava.
+- **Refeito na prévia:** os riscos em intervalos iguais pareciam mostrador de relógio; agora são tortos e irregulares. A textura do
+  decalque se repete, e a borda vizinha aparecia do lado de fora: a folga da textura passou a 25%.
+- `CL.apply_champion` confere os ticks e a borda contra o JSON e para a geração se divergirem.

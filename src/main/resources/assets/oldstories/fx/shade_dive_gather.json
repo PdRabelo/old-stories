@@ -1,0 +1,26 @@
+{
+  "name": "Sombra: o mergulho arma",
+  "radius": 1.0,
+  "length": 17,
+  "layers": [
+    {"type": "particle", "name": "junta", "from": 0, "to": 8, "rate": [[0, 4], [1, 12]],
+     "essential": true, "sprite": "oldstories:macula_wisp", "frames": "random",
+     "shape": {"kind": "sphere", "radius": 1.5, "inner": 1.0}, "life": [6, 9], "dir": "in",
+     "speed": [0.12, 0.2], "drag": 1.0, "size": [[0, 0.5], [1, 0.12]], "size_var": 0.3,
+     "color": [[0, "#1c0e27"], [1, "#54286f"]],
+     "alpha": {"points": [[0, 0], [0.4, 0.6], [1, 0.9]], "ease": "smooth"}},
+    {"type": "blade", "name": "fio_negro", "from": 0, "to": 11, "line": 0.5, "inner": 0.15, "outer": 1.06,
+     "lift": 0.06, "grow": [[0.0, 0.0], [0.7273, 1.0], [1.0, 1.0]], "color": "#07020c",
+     "alpha": [[0.0, 0.3], [0.7273, 0.75], [1.0, 0]], "texture": "oldstories:shade_wire_dark"},
+    {"type": "blade", "name": "fio", "from": 0, "to": 11, "essential": true, "line": 0.16, "inner": 0.2,
+     "outer": 1.04, "lift": 0.12, "grow": [[0.0, 0.0], [0.7273, 1.0], [1.0, 1.0]], "color": "#f3e4ff",
+     "alpha": [[0.0, 0.4], [0.6364, 0.7], [0.7273, 1], [0.9091, 0.8], [1.0, 0]],
+     "texture": "oldstories:shade_wire", "blend": "additive"},
+    {"type": "particle", "name": "estala", "from": 8, "to": 8, "sprite": "oldstories:steel_spark",
+     "frames": "random", "blend": "additive", "shape": {"kind": "sphere", "radius": 0.15},
+     "offset": [0, 0, 0], "life": [5, 9], "dir": "away", "speed": [0.08, 0.2],
+     "size": [[0, 0.13], [1, 0.03]], "size_var": 0.35,
+     "color": [[0, "#ffffff"], [0.35, "#f3e4ff"], [1, "#b86cff"]], "alpha": [[0, 1], [0.6, 0.9], [1, 0]],
+     "burst": 9, "drag": 0.88}
+  ]
+}

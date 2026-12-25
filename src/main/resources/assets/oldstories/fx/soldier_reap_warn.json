@@ -1,0 +1,22 @@
+{
+  "name": "Soldado: aviso da ceifa",
+  "radius": 1.0,
+  "length": 22,
+  "turn": true,
+  "layers": [
+    {"type": "decal", "name": "limite", "from": 0, "to": 18, "essential": true, "search": 2,
+     "lift": 0.012, "subdiv": 2, "radius": 2.65, "edge": {"noise": 0, "scale": 1, "soft": 0.02},
+     "passes": [{"map": "forward", "tile": 2.65, "texture": "oldstories:soldier_reap_limit", "blend": "additive", "color": "#ffffff", "alpha": [[0.0, 0], [0.1667, 0.45], [0.6667, 0.65], [0.8333, 1], [1.0, 0]]}]},
+    {"type": "decal", "name": "riscos", "from": 0, "to": 21, "essential": true, "search": 2, "lift": 0.02,
+     "subdiv": 2, "radius": [[0.0, 0.53], [0.2381, 1.4575], [0.619, 2.6235], [0.7143, 2.65], [1.0, 2.65]],
+     "edge": {"noise": 0.03, "scale": 1.5, "soft": 0.1},
+     "passes": [{"map": "forward", "tile": 2.65, "texture": "oldstories:soldier_reap", "color": "#120d14", "alpha": [[0.0, 0.4], [0.1429, 0.92], [0.8095, 0.92], [1.0, 0]]}, {"map": "forward", "tile": 2.65, "texture": "oldstories:soldier_reap_lit", "blend": "additive", "color": "#ffffff", "alpha": [[0.0, 0.1], [0.1905, 0.35], [0.619, 0.55], [0.7143, 1], [0.8095, 0.9], [1.0, 0]]}]},
+    {"type": "particle", "name": "levanta", "from": 2, "to": 15, "sprite": "oldstories:ash_flake",
+     "frames": "random", "shape": {"kind": "disc", "radius": 2.3, "inner": 0.5, "arc": 170},
+     "offset": [0, 0.04, 0], "life": [10, 18], "dir": "up", "speed": [0.01, 0.035], "gravity": -0.0022,
+     "roll": true, "spin": [-0.12, 0.12], "size": [[0, 0.05], [1, 0.0375]], "size_var": 0.45,
+     "color": [[0, "#cfc6cb"], [1, "#9d939c"]],
+     "alpha": {"points": [[0, 0], [0.12, 0.95], [0.75, 0.8], [1, 0]], "ease": "smooth"}, "rate": 3.0,
+     "drag": 0.965, "turbulence": {"strength": 0.007, "scale": 1.2, "speed": 0.04}}
+  ]
+}

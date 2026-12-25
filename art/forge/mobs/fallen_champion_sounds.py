@@ -1,5 +1,6 @@
 """Sons sintetizados do Campeão Caído: a caixinha de música (trilha por fase, as 6 notas do Iai, o fim), o sussurro
-invertido da sombra e o coração. Receitas em `forge/sound/recipes.py` (music_box, whisper_rev, heartbeat).
+invertido da sombra e o coração. A música é da receita `music_box` (`forge/sound/recipes.py`); o sussurro e o coração,
+da receita `campeao` (`forge/sound/receitas/campeao.py`).
 
     cd art
     python -m forge.mobs.fallen_champion_sounds            # gera e instala (OGG, sounds.json, legendas)
@@ -29,11 +30,11 @@ SOUNDS = [
           subtitle=("Caixinha de música termina a canção", "Music box finishes the song")),
     *[Sound(f"champion_iai_{i + 1}", "music_box", kind="note", variants=1, degree=d,
             subtitle=("Nota da caixinha de música", "Music box note")) for i, d in enumerate(IAI_NOTES)],
-    Sound("champion_whisper", "whisper_rev", kind="swell", variants=3,
+    Sound("champion_whisper", "campeao", kind="whisper", variants=3, gain_db=-8.0,
           subtitle=("Sussurro ao contrário", "Reversed whisper")),
-    Sound("champion_whispers", "whisper_rev", kind="layers", variants=2,
+    Sound("champion_whispers", "campeao", kind="whispers", variants=2,
           subtitle=("Sussurros", "Whispers")),
-    Sound("champion_heartbeat", "heartbeat", kind="beat", variants=1,
+    Sound("champion_heartbeat", "campeao", kind="heartbeat", variants=2, gain_db=-12.0,
           subtitle=("Coração bate", "Heartbeat")),
 ]
 

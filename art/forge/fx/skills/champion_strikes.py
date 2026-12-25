@@ -74,7 +74,7 @@ def fx():
     out = []
     for n in PHASES:
         out += [blade(n), thrust(n), hit(n)]
-    out += [parry(), shade_blade(), shade_claws(), shade_hit()]
+    out += [parry(), shade_blade(), shade_claws(), shade_hit(), shade_hit_mute()]
     return out
 
 
@@ -125,7 +125,7 @@ def blade(n):
     f = Fx(f"champion_blade_{n}", name=f"Campeão: corte (fase {n})", radius=1.0)
     _steel_layers(f, n, to)
     _phase_bits(f, n, to)
-    f.sound("som_corte", at=1, sound="oldstories:fx.champion_swing", volume=0.45, pitch=0.95 if n < 3 else 0.85,
+    f.sound("som_corte", at=1, sound="oldstories:fx.champion_swing", volume=0.9, pitch=0.95 if n < 3 else 0.85,
             pitch_var=0.06, source="hostile")
     return f
 
@@ -156,7 +156,7 @@ def thrust(n):
                shape=sphere(0.05), life=(3, 5), dir="away", speed=(0.12, 0.22), drag=0.7,
                size=[[0, 0.05], [1, 0.02]], color=SPARK_HOT, alpha=[[0, 1], [1, 0]])
     _phase_bits(f, n, to)
-    f.sound("som_estocada", at=1, sound="oldstories:fx.champion_thrust", volume=0.45, pitch_var=0.06,
+    f.sound("som_estocada", at=1, sound="oldstories:fx.champion_thrust", volume=0.55, pitch_var=0.06,
             source="hostile")
     return f
 
@@ -180,7 +180,7 @@ def hit(n):
                    life=(8, 12), dir="away", speed=(0.02, 0.05), drag=0.85, gravity=-0.006,
                    size=[[0, 0.15], [1, 0.35]], size_var=0.3, color=[[0, VIOLET], [1, VIOLET_DEEP]],
                    alpha=smooth([[0, 0.5], [1, 0]]))
-    f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=0.6, pitch_var=0.08, source="hostile")
+    f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=1.0, pitch_var=0.08, source="hostile")
     if n >= 2:
         f.sound("som_macula", at=0, sound="oldstories:fx.champion_macula", volume=0.35 if n == 2 else 0.5,
                 pitch_var=0.08, source="hostile")
@@ -197,7 +197,7 @@ def parry():
                collide=True, size=[[0, 0.045], [1, 0.02]], size_var=0.3,
                color=[[0, SPARK_HOT], [0.6, SPARK_WARM], [1, "#a04a26"]], alpha=[[0, 1], [0.7, 0.9], [1, 0]])
     f.light("luz", at=(0, 1), size=[[0, 1.4], [1, 0.6]], color="#fff4e0", alpha=[[0, 0.45], [1, 0]])
-    f.sound("som_aparo", at=0, sound="oldstories:fx.champion_parry", volume=0.55, pitch_var=0.05, source="hostile")
+    f.sound("som_aparo", at=0, sound="oldstories:fx.champion_parry", volume=0.75, pitch_var=0.05, source="hostile")
     return f
 
 
@@ -244,22 +244,32 @@ def shade_hit():
                alpha=smooth([[0, 0.85], [1, 0]]))
     f.particle("lampejo", at=0, burst=1, sprite=SPARK, blend="additive", shape=sphere(0.0), life=(2, 2),
                size=[[0, 0.45], [1, 0.2]], color=VIOLET_HOT, alpha=[[0, 0.8], [1, 0]])
-    f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=0.5, pitch=0.85, pitch_var=0.08,
+    f.sound("som_acerto", at=0, sound="oldstories:fx.shade_hit", volume=0.85, pitch_var=0.08,
             source="hostile")
     f.sound("som_macula", at=0, sound="oldstories:fx.champion_macula", volume=0.45, pitch=0.8, pitch_var=0.08,
             source="hostile")
     return f
 
 
+def shade_hit_mute():
+    """O mesmo acerto sem som: garra e trapo já tocam o som próprio do mob (um toque, um som)."""
+    f = shade_hit()
+    f.layers = [l for l in f.layers if l["type"] != "sound"]
+    f.ident, f.name = "shade_hit_mute", "Sombra: acerto (mudo)"
+    return f
+
+
 def sounds():
+    def s(name, kind, n, gain, pt, en):
+        return Sound(name, "champion_strikes", kind=kind, variants=n, gain_db=gain, subtitle=(pt, en))
     return [
-        Sound("champion_swing", "blade", kind="swing", variants=4,
-              subtitle=("Lâmina corta o ar", "Blade cuts the air")),
-        Sound("champion_thrust", "blade", kind="thrust", variants=3, subtitle=("Estocada", "Blade thrusts")),
-        Sound("shade_swing", "blade", kind="shade", variants=3, subtitle=("Sombra corta o ar", "Shade slashes")),
-        Sound("champion_hit", "blade", kind="hit", variants=4, subtitle=("Lâmina acerta", "Blade strikes")),
-        Sound("champion_parry", "blade", kind="parry", variants=3, subtitle=("Aço apara", "Steel parries")),
-        Sound("champion_macula", "blade", kind="macula", variants=3, subtitle=("Mácula chia", "Taint hisses")),
+        s("champion_swing", "swing", 4, -6.0, "Lâmina corta o ar", "Blade cuts the air"),
+        s("champion_thrust", "thrust", 3, -1.0, "Estocada", "Blade thrusts"),
+        s("shade_hit", "shade_hit", 3, -3.0, "A sombra acerta", "Shade strikes"),
+        s("shade_swing", "shade", 3, -1.0, "Sombra corta o ar", "Shade slashes"),
+        s("champion_hit", "hit", 4, -3.0, "Lâmina acerta", "Blade strikes"),
+        s("champion_parry", "parry", 3, 0.0, "Aço apara", "Steel parries"),
+        s("champion_macula", "macula", 3, -6.0, "Mácula chia", "Taint hisses"),
     ]
 
 
@@ -522,4 +532,5 @@ def apply_champion(data):
 
 def apply_shade(data):
     """O JSON da sombra solta: rastros dela e o acerto dela."""
-    return _apply(data, SHADE_TRAILS, lambda name: "shade_hit", "shade")
+    return _apply(data, SHADE_TRAILS, lambda name: "shade_hit_mute" if name in ("claw_pull", "rag_sweep") else "shade_hit",
+                  "shade")

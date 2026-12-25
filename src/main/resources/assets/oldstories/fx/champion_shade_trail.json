@@ -1,0 +1,23 @@
+{
+  "name": "Rastro da sombra",
+  "radius": 1.0,
+  "length": 39,
+  "layers": [
+    {"type": "ribbon", "name": "negra", "from": 0, "to": 38, "essential": true, "age": 9.0,
+     "max_length": 3.4, "min_step": 0.06,
+     "width": {"points": [[0, 0.03], [0.15, 0.13], [0.5, 0.1], [1, 0.01]], "ease": "smooth"},
+     "color": [[0, "#120919"], [1, "#050208"]],
+     "alpha": {"points": [[0, 0.9], [0.5, 0.65], [1, 0]], "ease": "smooth"},
+     "texture": "oldstories:rite_rag", "uv_length": 1.6},
+    {"type": "ribbon", "name": "beira", "from": 0, "to": 38, "age": 6.0, "max_length": 2.4,
+     "min_step": 0.06, "width": {"points": [[0, 0.05], [0.3, 0.1], [1, 0.02]], "ease": "smooth"},
+     "color": [[0, "#b86cff"], [1, "#4a1d63"]],
+     "alpha": {"points": [[0, 0.55], [1, 0]], "ease": "smooth"}, "texture": "oldstories:thrust_streak",
+     "uv_length": 1.2, "blend": "additive"},
+    {"type": "particle", "name": "fiapos", "from": 0, "to": 38, "rate": 1.6,
+     "sprite": "oldstories:macula_wisp", "frames": "random", "shape": {"kind": "sphere", "radius": 0.12},
+     "life": [10, 18], "drag": 0.9, "inherit": 0.15, "gravity": -0.002, "size": [[0, 0.12], [1, 0.42]],
+     "size_var": 0.3, "color": [[0, "#4a2363"], [1, "#100816"]],
+     "alpha": {"points": [[0, 0.6], [1, 0]], "ease": "smooth"}}
+  ]
+}

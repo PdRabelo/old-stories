@@ -4,12 +4,14 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/champion_shade.png",
-  "size": "boss", "health": 200,
-  "damage": 20,
+  "size": "boss",
+  "health": 200,
+  "damage": 26,
   "defense": 0,
   "speed": 0.3,
   "follow_range": 40,
   "xp": 0,
+  "sounds": {},
   "model": {
     "geo": "oldstories:champion_shade",
     "width": 1.2,
@@ -37,7 +39,7 @@
         "anim": "shade_cleave",
         "weight": 2.0,
         "min_range": 0.0,
-        "max_range": 3.5,
+        "max_range": 2.8,
         "length_ticks": 36,
         "cooldown_ticks": 80,
         "turn_speed": 20,
@@ -52,7 +54,7 @@
           {
             "tick": 22,
             "damage": 1.0,
-            "reach": 3.0,
+            "reach": 2.172,
             "arc": 150,
             "knockback": 0.6,
             "aoe": true,
@@ -64,7 +66,7 @@
         "anim": "memory_bite",
         "weight": 1.0,
         "min_range": 0.0,
-        "max_range": 2.5,
+        "max_range": 1.8,
         "length_ticks": 30,
         "cooldown_ticks": 80,
         "recharge_ticks": 300,
@@ -80,10 +82,10 @@
           {
             "tick": 20,
             "damage": 0.4,
-            "reach": 2.0,
+            "reach": 1.172,
             "arc": 90,
             "knockback": 0.2,
-            "hit_fx": "shade_hit"
+            "hit_fx": "shade_bite_take"
           }
         ]
       },
@@ -118,7 +120,7 @@
         "anim": "claw_pull",
         "weight": 1.2,
         "min_range": 0.0,
-        "max_range": 4.0,
+        "max_range": 3.7,
         "length_ticks": 28,
         "cooldown_ticks": 60,
         "recharge_ticks": 160,
@@ -134,7 +136,7 @@
           {
             "tick": 14,
             "damage": 0.3,
-            "reach": 4.0,
+            "reach": 3.172,
             "arc": 60,
             "knockback": 0.0,
             "sound": {
@@ -143,7 +145,7 @@
               "pitch": 0.7,
               "pitch_jitter": 0.05
             },
-            "hit_fx": "shade_hit"
+            "hit_fx": "shade_claw_grab"
           }
         ]
       },
@@ -166,33 +168,9 @@
           {
             "tick": 17,
             "damage": 0.25,
-            "reach": 3.5,
+            "reach": 2.772,
             "arc": 360,
             "knockback": 0.0,
-            "particles": [
-              {
-                "particle": {
-                  "type": "minecraft:dust",
-                  "color": [
-                    0.47058823529411764,
-                    0.27450980392156865,
-                    0.5098039215686274
-                  ],
-                  "scale": 1.4
-                },
-                "count": 30,
-                "offset": [
-                  0,
-                  1.8,
-                  -1.0
-                ],
-                "spread": [
-                  1.0,
-                  0.5,
-                  1.0
-                ]
-              }
-            ],
             "aoe": true
           }
         ]
@@ -216,7 +194,7 @@
           {
             "tick": 17,
             "damage": 0.8,
-            "reach": 3.0,
+            "reach": 2.572,
             "arc": 300,
             "knockback": 0.4,
             "sound": {
@@ -236,31 +214,8 @@
     "boss": {
       "minion": {
         "invulnerable": true,
-        "vanish_particles": [
-          {
-            "particle": {
-              "type": "minecraft:dust",
-              "color": [
-                0.35294117647058826,
-                0.1568627450980392,
-                0.35294117647058826
-              ],
-              "scale": 2.2
-            },
-            "count": 60,
-            "offset": [
-              0,
-              2.5,
-              0
-            ],
-            "spread": [
-              1.0,
-              1.6,
-              1.0
-            ],
-            "speed": 0.15
-          }
-        ],
+        "vanish_anim": "torn",
+        "vanish_ticks": 38,
         "vanish_sound": {
           "sound": "oldstories:fx.champion_whispers",
           "volume": 2.0,
@@ -281,8 +236,48 @@
             "volume": 1.6,
             "pitch": 0.6,
             "pitch_jitter": 0.05
+          },
+          "hit_fx": "shade_reel_hit",
+          "stun_fx": "shade_reel_stun"
+        },
+        "vanish_fx": [
+          {
+            "tick": 2,
+            "id": "champion_torn_pull"
+          },
+          {
+            "tick": 18,
+            "id": "champion_shade_trail",
+            "anchor": "bone",
+            "bone": "shade_claw_l2_1",
+            "offset": [
+              0,
+              15,
+              0
+            ]
+          },
+          {
+            "tick": 18,
+            "id": "champion_shade_trail",
+            "anchor": "bone",
+            "bone": "shade_sword",
+            "offset": [
+              0,
+              -53,
+              0
+            ]
+          },
+          {
+            "tick": 28,
+            "id": "champion_torn_rip"
           }
-        }
+        ],
+        "wake_fx": [
+          {
+            "tick": 1,
+            "id": "shade_emerge"
+          }
+        ]
       },
       "moves": {
         "memory_bite": {
@@ -290,7 +285,14 @@
             "effect": "oldstories:forgetting",
             "duration": 100,
             "repeat_ticks": 300
-          }
+          },
+          "fx": [
+            {
+              "tick": 5,
+              "id": "shade_bite_shadow",
+              "follow": true
+            }
+          ]
         },
         "dive_cut": {
           "dash": {
@@ -316,15 +318,15 @@
               "width": 1.0,
               "damage": 1.3,
               "knockback": 0.4,
+              "fx": "champion_line_cut_3",
+              "fx_spacing": 1.0,
+              "fx_delay": 1.0,
               "sound": {
                 "sound": "oldstories:fx.champion_line_tear",
                 "volume": 1.0,
                 "pitch": 0.95,
                 "pitch_jitter": 0.05
-              },
-              "fx": "champion_line_cut_3",
-              "fx_spacing": 1.0,
-              "fx_delay": 1.0
+              }
             }
           ],
           "sounds": [
@@ -342,6 +344,28 @@
               "pitch": 1.0,
               "pitch_jitter": 0.05
             }
+          ],
+          "fx": [
+            {
+              "tick": 3,
+              "id": "shade_dive_gather",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            },
+            {
+              "tick": 13,
+              "id": "shade_dive_body",
+              "follow": true
+            },
+            {
+              "tick": 18,
+              "id": "shade_dive_land"
+            }
           ]
         },
         "claw_pull": {
@@ -353,8 +377,25 @@
           },
           "fx": [
             {
+              "tick": 2,
+              "id": "shade_claw_shadow",
+              "follow": true
+            },
+            {
               "tick": 11,
               "id": "shade_claws",
+              "anchor": "bone",
+              "bone": "shade_claw_l2_1",
+              "offset": [
+                0,
+                15,
+                0
+              ]
+            },
+            {
+              "tick": 12,
+              "id": "shade_claw_snatch",
+              "dir": "target",
               "anchor": "bone",
               "bone": "shade_claw_l2_1",
               "offset": [
@@ -370,10 +411,26 @@
             "toward": "self",
             "strength": -1.1,
             "up": 0.3
-          }
+          },
+          "fx": [
+            {
+              "tick": 2,
+              "id": "shade_scream_draw",
+              "follow": true
+            },
+            {
+              "tick": 17,
+              "id": "shade_scream_burst"
+            }
+          ]
         },
         "shade_cleave": {
           "fx": [
+            {
+              "tick": 4,
+              "id": "shade_cleave_shadow",
+              "follow": true
+            },
             {
               "tick": 19,
               "id": "shade_blade",
@@ -384,11 +441,20 @@
                 -53,
                 0
               ]
+            },
+            {
+              "tick": 22,
+              "id": "shade_cleave_fall"
             }
           ]
         },
         "rag_sweep": {
           "fx": [
+            {
+              "tick": 3,
+              "id": "shade_rags_shadow",
+              "follow": true
+            },
             {
               "tick": 14,
               "id": "shade_blade",
@@ -399,6 +465,10 @@
                 -53,
                 0
               ]
+            },
+            {
+              "tick": 16,
+              "id": "shade_rags_lash"
             }
           ]
         }
@@ -451,9 +521,9 @@
           {
             "anticipation": 0.6,
             "windup_rate": 1.0,
-            "recovery": 1.0,
-            "patience_min": 15,
-            "patience_max": 40,
+            "recovery": 0.85,
+            "patience_min": 4,
+            "patience_max": 14,
             "punish": 1.0
           }
         ],

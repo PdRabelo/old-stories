@@ -184,7 +184,7 @@ que explodem 1,0 s depois (raio 1,5, dano 0,6). Brilho violeta e som de vidro ra
 se repetissem a própria morte (sobem de joelho, cambaleiam). Cada um anda até o jogador mais perto, dá **um** golpe
 telegrafado (0,8 s de preparação, dano 0,7) e desaba em cinza. Se ninguém for atingido, desabam depois de 10 s.
 Elmo de soldado com a viseira aberta e, dentro, pele lisa sem feição. **Mob à parte (`faceless_soldier`), forjado
-depois do campeão com o mesmo cuidado (piso das gárgulas); se não chegar nesse nível, sai da luta.**
+na R8 (2026-12-25); ficha `faceless_soldier.md`.**
 
 ### Transição 2→3, "the_void" (aos 25%)
 3,5 s sem levar dano. A sombra se solta das costas e vira o `champion_shade`. Falas. A trilha cai para a versão
@@ -226,7 +226,7 @@ quest resolver a escolha (diálogo com o item recebido antes da luta, fora desta
 Habilidades de `MobAbilities`: nenhuma das existentes; os soldados viram uma habilidade nova `summon`.
 
 ## Falas
-Texto flutuante acima dele (`text_display`), ~3 s cada. **Duas vozes:**
+Desenhadas no cliente, presas a quem fala, palavra por palavra (R7; antes eram um `text_display`), ~3 s cada. **Duas vozes:**
 - **o campeão:** branco-osso, letra normal, sem som de voz (a fala é a respiração e o queixo);
 - **a entidade:** violeta, letra que treme (caracteres com leve deslocamento), sempre com o **sussurro invertido** tocando junto.
 
@@ -290,8 +290,8 @@ uma criança cantaria). É o tema da luta e o mesmo material nas três fases:
 | silêncio | início do Iai: tudo para |
 
 ## Atributos e drops
-- Vida 1500, dano 20, defesa 14, resistência mágica 8, evasão 0,05, `follow_range` 40, XP 1500, moedas 80–140.
-  Números para o primeiro teste; o usuário ajusta depois.
+- Vida 7600, dano 28,5 (fase 2 ×1,0; fase 3 ×1,2), defesa 14, resistência mágica 8, evasão 0,05, `follow_range` 40, XP 1500, moedas 80–140.
+  Números da R9, medidos no laboratório; moram em `art/forge/lab/balanco/numeros.json`, com o porquê.
 - Velocidade: andar ~ o jogador andando; `run` ~ o jogador correndo; passos-relâmpago 9 blocos em 0,2 s.
 - Hitbox 0,8 × 2,0. Não leva knockback. `render_scale` 0,5 (k=2).
 - Sombra (`champion_shade`): sem vida própria (não leva dano), some no `kneel` ou se o campeão sumir.
@@ -379,9 +379,8 @@ alguma coisa alta e vazia luta com ele.
 - **Sombra solta** (`champion_shade`, `art/forge/mobs/champion_shade.py`): voa, não leva dano, alterna a vez com o
   campeão, corte de cima com a espada da estátua e **Esquecimento** (efeito `oldstories:forgetting`: os ícones da
   barra de skills viram "?" por 5 s; não reaplica em 15 s).
-- **Soldados sem rosto**: a invocação está pronta (`summon` na fase 2), mas o mob `faceless_soldier` ainda não foi
-  forjado; até lá a fase 2 avisa no log e segue sem eles.
-- Fora: o shader de tela do Esquecimento (só os ícones somem).
+- **Soldados sem rosto**: forjados na R8 (2026-12-25).
+- O efeito de tela do Esquecimento entrou na R7.
 
 ## Sombra macabra (2026-12-04, pedido do usuário: "parece skill, não possessão")
 - Contorno aceso removido (no jogo virava aramado). Brilho só na fresta, na fenda do elmo, no núcleo, nas rachaduras

@@ -1,0 +1,27 @@
+{
+  "name": "Soldado: a alabarda acende",
+  "radius": 1.0,
+  "length": 18,
+  "layers": [
+    {"type": "blade", "name": "fio_escuro", "from": 0, "to": 17, "line": 0.24, "inner": 0.5,
+     "outer": 1.04, "lift": 0.05, "grow": [[0.0, 0.0], [0.3529, 0.6], [0.7647, 1.0], [1.0, 1.0]],
+     "color": "#07020c", "alpha": [[0.0, 0], [0.2353, 0.5], [0.8824, 0.6], [1.0, 0]],
+     "texture": "oldstories:shade_wire_dark"},
+    {"type": "blade", "name": "fio", "from": 0, "to": 17, "essential": true, "line": 0.08, "inner": 0.52,
+     "outer": 1.03, "lift": 0.1, "grow": [[0.0, 0.0], [0.3529, 0.6], [0.7647, 1.0], [1.0, 1.0]],
+     "color": "#efe6dc", "alpha": [[0.0, 0.2], [0.6471, 0.6], [0.7647, 1], [1.0, 0.2]],
+     "texture": "oldstories:shade_wire", "blend": "additive"},
+    {"type": "particle", "name": "solta", "from": 3, "to": 17, "sprite": "oldstories:ash_flake",
+     "frames": "random", "shape": {"kind": "sphere", "radius": 0.1}, "offset": [0, 0, 0], "life": [9, 16],
+     "dir": "up", "speed": [0.01, 0.03], "gravity": -0.0022, "roll": true, "spin": [-0.12, 0.12],
+     "size": [[0, 0.05], [1, 0.0375]], "size_var": 0.45, "color": [[0, "#cfc6cb"], [1, "#9d939c"]],
+     "alpha": {"points": [[0, 0], [0.12, 0.95], [0.75, 0.8], [1, 0]], "ease": "smooth"}, "rate": 1.5,
+     "drag": 0.965, "turbulence": {"strength": 0.007, "scale": 1.2, "speed": 0.04}},
+    {"type": "particle", "name": "ponta", "from": 13, "to": 13, "sprite": "oldstories:steel_spark",
+     "frames": "random", "blend": "additive", "shape": {"kind": "sphere", "radius": 0.05},
+     "offset": [0, 0, 0], "life": [4, 7], "dir": "away", "speed": [0.04, 0.1],
+     "size": [[0, 0.12], [1, 0.02]], "size_var": 0.35,
+     "color": [[0, "#fff6e8"], [0.5, "#efe6dc"], [1, "#b86cff"]], "alpha": [[0, 1], [0.6, 0.9], [1, 0]],
+     "burst": 4, "drag": 0.88}
+  ]
+}

@@ -1,54 +1,42 @@
 package com.oldstories.entity;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import com.oldstories.mob.BossKit;
+import com.oldstories.network.BossLinePayload;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * As falas flutuantes do chefe ({@link BossKit.Line}): um text_display do próprio jogo acima da cabeça dele, que o
- * acompanha. Duas vozes: a dele ("champion", branco-osso, parada) e a da entidade ("entity", violeta e itálica, que
- * treme e toca o som dela). Só no servidor; o mob avisa os eventos e chama {@link #tick}.
+ * As falas do chefe ({@link BossKit.Line}) no servidor: que evento diz o quê, e quando. O desenho é do cliente
+ * ({@code client.render.BossSpeech}): preso ao mob, palavra por palavra. Uma fala por vez: a próxima espera a que está no
+ * ar, a não ser que seja "cut" (interrompe). A voz da entidade ("entity") sai da sombra solta quando ela existe; presa,
+ * sai do osso "bone" do próprio chefe.
  */
 public class BossLines {
-    private static final double HEIGHT = 0.45;
-    private static final int CHAMPION_COLOR = 0xE8E0D0;
-    private static final int ENTITY_COLOR = 0xC060B0;
+    /** Quanto uma fala pode esperar a vez antes de ser engolida (a luta já passou do assunto). */
+    private static final int MAX_WAIT_TICKS = 160;
+    /** A próxima entra um pouco antes de a anterior sumir de todo. */
+    private static final int OVERLAP_TICKS = 8;
 
     private record Pending(long at, BossKit.Line line) {}
-
-    private static final class Shown {
-        final Display.TextDisplay display;
-        final BossKit.Line line;
-        int left;
-
-        Shown(Display.TextDisplay display, BossKit.Line line, int left) {
-            this.display = display;
-            this.line = line;
-            this.left = left;
-        }
-    }
 
     private final GeoRpgMob mob;
     private List<BossKit.Line> lines = List.of();
     private final List<Pending> pending = new ArrayList<>();
-    private final List<Shown> shown = new ArrayList<>();
     private final Set<BossKit.Line> used = new HashSet<>();
     private final Map<String, Integer> rotation = new HashMap<>();
+    private long busyUntil;
+    /** A sombra solta, pelo id da rede: no fim ela ainda grita depois de o chefe já ter largado o vínculo. */
+    private int shadeId = -1;
 
     public BossLines(GeoRpgMob mob) {
         this.mob = mob;
@@ -92,71 +80,53 @@ public class BossLines {
             rotation.put(key, i + 1);
             pending.add(new Pending(now + line.delayTicks(), line));
         }
+        if (event.equals("defeat")) {
+            pending.removeIf(p -> !p.line().event().equals("defeat"));   // de joelhos, só o que é do fim
+            busyUntil = 0;
+        }
+        pending.sort(Comparator.comparingLong(Pending::at));
     }
 
     public void tick(ServerLevel level) {
-        long now = level.getGameTime();
-        for (Iterator<Pending> it = pending.iterator(); it.hasNext(); ) {
-            Pending p = it.next();
-            if (now >= p.at()) {
-                it.remove();
-                show(level, p.line());
-            }
+        Entity shade = mob.looseShade(level);
+        if (shade != null) {
+            shadeId = shade.getId();
         }
-        for (Iterator<Shown> it = shown.iterator(); it.hasNext(); ) {
-            Shown s = it.next();
-            if (--s.left <= 0 || !mob.isAlive() || s.display.isRemoved()) {
-                s.display.discard();
-                it.remove();
-                continue;
-            }
-            follow(s);
-        }
-    }
-
-    public void clearShown() {
-        for (Shown s : shown) {
-            s.display.discard();
-        }
-        shown.clear();
-    }
-
-    private void show(ServerLevel level, BossKit.Line line) {
-        Display.TextDisplay display = EntityType.TEXT_DISPLAY.create(level);
-        if (display == null) {
+        if (pending.isEmpty() || !mob.isAlive()) {
             return;
         }
-        boolean entity = "entity".equals(line.voice());
-        // uma fala por vez em cada voz: a nova empurra a velha para cima
-        for (Shown s : shown) {
-            s.left = Math.min(s.left, 25);
+        long now = level.getGameTime();
+        Pending next = pending.getFirst();
+        if (now < next.at() || now < busyUntil && !next.line().cut()) {
+            return;
         }
-        Style style = Style.EMPTY.withColor(TextColor.fromRgb(entity ? ENTITY_COLOR : CHAMPION_COLOR))
-                .withItalic(entity);
-        Component text = Component.translatable(line.key()).withStyle(style);
-        if (entity) {
-            text = Component.literal("").append(text).withStyle(ChatFormatting.ITALIC);
+        pending.removeFirst();
+        if (now - next.at() <= MAX_WAIT_TICKS) {
+            say(level, next.line(), now);
         }
-        CompoundTag tag = new CompoundTag();
-        tag.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
-        tag.putString("billboard", "center");
-        tag.putInt("background", 0x40000000);
-        tag.putBoolean("shadow", true);
-        tag.putInt("line_width", 200);
-        display.load(tag);
-        Shown s = new Shown(display, line, line.ticks());
-        follow(s);
-        level.addFreshEntity(display);
-        shown.add(s);
-        line.sound().ifPresent(sound -> sound.play(level, mob));
     }
 
-    private void follow(Shown s) {
-        double jitter = "entity".equals(s.line.voice()) ? 0.035 : 0.0;
-        double up = 0.32 * (shown.size() - 1 - shown.indexOf(s));
-        double x = mob.getX() + (jitter > 0 ? (mob.getRandom().nextDouble() * 2 - 1) * jitter : 0);
-        double y = mob.getY() + mob.getBbHeight() + HEIGHT + Math.max(0, up)
-                + (jitter > 0 ? (mob.getRandom().nextDouble() * 2 - 1) * jitter : 0);
-        s.display.setPos(x, y, mob.getZ());
+    /** Cala na hora (morreu, ou a luta voltou ao começo). */
+    public void clearShown() {
+        busyUntil = 0;
+        if (!lines.isEmpty() && mob.level() instanceof ServerLevel) {
+            PacketDistributor.sendToPlayersTrackingEntity(mob, BossLinePayload.hush(mob.getId()));
+        }
+    }
+
+    private void say(ServerLevel level, BossKit.Line line, long now) {
+        boolean entity = "entity".equals(line.voice());
+        Entity speaker = mob;
+        if (entity && shadeId >= 0) {
+            Entity shade = level.getEntity(shadeId);
+            if (shade != null && !shade.isRemoved()) {
+                speaker = shade;
+            }
+        }
+        busyUntil = now + line.ticks() - OVERLAP_TICKS;
+        PacketDistributor.sendToPlayersTrackingEntity(speaker, new BossLinePayload(speaker.getId(), line.key(), entity,
+                line.ticks(), line.wordTicks(), line.bone(), line.cut()));
+        Entity from = speaker;
+        line.sound().ifPresent(sound -> sound.play(level, from));
     }
 }

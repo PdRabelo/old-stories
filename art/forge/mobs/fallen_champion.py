@@ -857,7 +857,7 @@ WFAN = dict(L=2.3, jump=0.50, cuts=(0.75, 1.05, 1.35), land=1.70)
 GUARD_LEN = 1.0
 RIPOSTE = dict(L=0.8, hit=0.25)
 GBROKEN_LEN = 1.2
-PLEAP = dict(L=1.9, jump=0.25, lock=0.20, apex=0.60, hit=1.00)    # o salto sai de onde ele está (chão ou alto do pilar)
+PLEAP = dict(L=1.9, jump=0.25, lock=0.0, apex=0.60, hit=1.00)    # o salto sai de onde ele está (chão ou alto do pilar)
 HOP = dict(L=0.6, up=0.12, land=0.55)                              # pulo para o alto de um pilar (o servidor faz o arco)
 PRICO = dict(L=1.4, wall=0.0, push=0.35, dash1=0.55, cut=1.05)
 WAKE = dict(L=3.0, lift=0.6, salute=1.5, bow=2.1)
@@ -1794,10 +1794,6 @@ def snd(name, volume=1.0, pitch=1.0, jitter=0.05):
             "pitch_jitter": jitter}
 
 
-def dust(rgb, size=1.0):
-    return {"type": "minecraft:dust", "color": [c / 255 for c in rgb], "scale": size}
-
-
 SWING = lambda p=1.0: snd("entity.player.attack.sweep", 1.2, p, 0.08)
 CLANG = lambda p=1.0: snd("entity.player.attack.strong", 1.0, p, 0.06)
 SCRAPE = snd("block.grindstone.use", 1.4, 0.7, 0.05)
@@ -1808,25 +1804,21 @@ WHISPER = snd("oldstories:fx.champion_whisper", 1.6, 1.0, 0.05)
 WHISPERS = snd("oldstories:fx.champion_whispers", 2.0, 1.0, 0.0)
 HEART = snd("oldstories:fx.champion_heartbeat", 1.8, 1.0, 0.0)
 NOTE = lambda i: snd(f"oldstories:fx.champion_iai_{i}", 2.2, 1.0, 0.0)
-SPARK = [{"particle": {"type": "minecraft:crit"}, "count": 10, "offset": [0, 1.1, -0.9], "spread": [0.5, 0.4, 0.5],
-          "speed": 0.3}]
-SWEEP_FX = [{"particle": {"type": "minecraft:sweep_attack"}, "count": 1, "offset": [0, 1.1, -1.3]}]
-SHADE_FX = [{"particle": dust((150, 110, 150), 1.6), "count": 18, "offset": [0, 2.2, -1.8], "spread": [1.4, 0.8, 1.4]}]
+# a voz, a armadura e os gestos dele (art/forge/sound/mobs/fallen_champion.py). Volume acima de 1 só aumenta o alcance
+OWN = lambda kind, volume=1.0, jitter=0.03: snd(f"oldstories:fx.mob_fallen_champion_{kind}", volume, 1.0, jitter)
 
 
-def hit(t, dmg, reach, arc, kb=0.2, sound=None, fx=None, **kw):
+def hit(t, dmg, reach, arc, kb=0.2, sound=None, **kw):
     h = {"tick": hit_tick(t), "damage": dmg, "reach": reach, "arc": arc, "knockback": kb}
     if sound:
         h["sound"] = sound
-    if fx:
-        h["particles"] = fx
     h.update(kw)
     return h
 
 
-def swept(t, dmg, reach, arc, kb, sound, fx, window, sweep, **kw):
+def swept(t, dmg, reach, arc, kb, sound, window, sweep, **kw):
     """Golpe varrido (R3): a janela começa um tick antes do impacto marcado, a lâmina cruza o meio do arco nele."""
-    h = hit(t, dmg, reach, arc, kb, sound, fx, window=window, sweep=sweep, **kw)
+    h = hit(t, dmg, reach, arc, kb, sound, window=window, sweep=sweep, **kw)
     h["tick"] -= 1
     return h
 
@@ -1836,19 +1828,18 @@ def combo_attack(name, final, echo, mul=1.0):
     h3 = COMBO_HITS[2] if final == "thrust" else SWEEP_HIT
     # 1: diagonal do ombro direito para baixo e para a esquerda (varre da direita para a esquerda); 2: o revés, da
     # esquerda para a direita; a estocada vale numa janela curta (o passo ainda avança); a varrida de meia volta, 360°
-    hits = [swept(h1, 0.6 * mul, 1.6, 110, 0.15, SWING(1.15), SWEEP_FX, 3, 1, lock_ticks=4),
-            swept(h2, 0.6 * mul, 1.6, 110, 0.15, SWING(1.0), SWEEP_FX, 3, -1)]
+    hits = [swept(h1, 0.6 * mul, 1.6, 110, 0.15, SWING(1.15), 3, 1, lock_ticks=4),
+            swept(h2, 0.6 * mul, 1.6, 110, 0.15, SWING(1.0), 3, -1)]
     if final == "thrust":
-        hits.append(hit(h3, 1.1 * mul, 3.2, 40, 0.5, CLANG(0.9), SPARK, window=2))
+        hits.append(hit(h3, 1.1 * mul, 3.2, 40, 0.5, CLANG(0.9), window=2))
     else:
-        hits.append(swept(h3, 1.0 * mul, 2.4, 360, 0.6, SWING(0.8), SWEEP_FX, 3, 0, aoe=True))
+        hits.append(swept(h3, 1.0 * mul, 2.4, 360, 0.6, SWING(0.8), 3, 0, aoe=True))
     # sem "lunges": o corpo anda pela animação (model.root_motion), os pés não patinam
     if echo:
         # a sombra repete os três golpes ECHO depois, com o alcance dela; R4: cada um mira sozinho (boss.moves.echo),
         # onde o jogador vai estar quando ele cair, então o arco é estreito (a mira é que acompanha a esquiva)
         for t0, base in ((h1, 0.8), (h2, 0.8), (h3, 0.8)):
-            hits.append(hit(t0 + ECHO, base * mul, 3.6, ECHO_ARC, 0.35, snd("entity.warden.attack_impact", 1.2, 1.3),
-                            SHADE_FX, aoe=True, window=2))
+            hits.append(hit(t0 + ECHO, base * mul, 3.6, ECHO_ARC, 0.35, snd("entity.warden.attack_impact", 1.2, 1.3), aoe=True, window=2))
     return {"anim": name, "weight": 3.0, "min_range": 0.0, "max_range": 2.5,
             "length_ticks": ticks(COMBO_LEN + (ECHO if echo else 0.0)),
             "cooldown_ticks": 16, "turn_speed": 22, "hits": hits}
@@ -1857,64 +1848,81 @@ def combo_attack(name, final, echo, mul=1.0):
 def dash_move(lock, t0, t1, cut, dist=9.0, width=0.8, dmg=1.6, extra_sounds=()):
     return {"dash": {"lock_tick": hit_tick(lock), "start_tick": hit_tick(t0), "end_tick": hit_tick(t1),
                      "distance": dist, "overshoot": 2.0},
-            "line_marker": {"from_tick": hit_tick(DCUT["line"]), "to_tick": hit_tick(cut),
-                            "particle": dust((235, 225, 210), 0.7), "spacing": 0.5, "every_ticks": 2},
+            "line_marker": {"from_tick": hit_tick(DCUT["line"]), "to_tick": hit_tick(cut), "spacing": 0.5, "every_ticks": 2},
             "line_hits": [{"tick": hit_tick(cut), "dash": 0, "width": width, "damage": dmg, "knockback": 0.3,
-                           "sound": CUT_LINE,
-                           "particles": [{"particle": {"type": "minecraft:sweep_attack"}, "count": 1}]}],
+                           "sound": CUT_LINE}],
             "sounds": [{"tick": hit_tick(DCUT["line"]), **SCRAPE}, {"tick": hit_tick(t0) - 2, **SHEATH},
                        *extra_sounds]}
 
 
+# As falas (R7): o Java põe uma por vez no ar; a próxima espera, a não ser que corte ("!"). Ritmo em ticks por palavra; a
+# pontuação segura mais (BossSpeech.layout, a mesma conta de `line_ticks`).
 LINES = [
-    # (evento, atraso em s, voz, chave, texto pt, texto en, grupo)
-    ("wake", 0.4, "champion", "wake_1", "Chegaste tarde.", "You came late.", 0),
-    ("wake", 1.9, "champion", "wake_2", "Chegamos todos tarde. Em guarda.", "We all came late. En garde.", 0),
+    # (evento, atraso em s, voz, chave, texto pt, texto en, grupo, ritmo, corta)
+    ("wake", 0.4, "champion", "wake_1", "Chegaste tarde.", "You came late.", 0, 4.0, False),
+    ("wake", 2.1, "champion", "wake_2", "Chegamos todos tarde. Em guarda.", "We all came late. En garde.", 0, 3.5, False),
     ("first_parry", 0.3, "champion", "parry", "A mão cai antes do golpe. Corrige.",
-     "Your hand drops before the blow. Fix it.", 0),
+     "Your hand drops before the blow. Fix it.", 0, 3.0, False),
     ("first_big_hit", 0.5, "champion", "big_hit", "Bom. Ela teria gostado de ver isto.",
-     "Good. She would have liked to see this.", 0),
-    ("phase2", 0.5, "champion", "p2_1", "Não... agora não. Ainda não terminei.", "No... not now. I'm not done yet.", 0),
+     "Good. She would have liked to see this.", 0, 3.0, False),
+    # a possessão: ele é cortado no meio da frase, e quem termina é ela
+    ("phase2", 0.25, "champion", "p2_1", "Não... agora não. Ainda não terminei...", "No... not now. I'm not done yet...", 0, 2.6, False),
     ("phase2", 1.8, "entity", "p2_2", "Terminaste há muito, campeão. Eu só seguro a dor longe de ti.",
-     "You were done long ago, champion. I only keep the pain away from you.", 0),
-    ("phase2", 3.2, "entity", "p2_3", "Ele não lembra por que luta. Eu lembro por ele.",
-     "He doesn't remember why he fights. I remember for him.", 0),
-    ("summon", 0.2, "entity", "summon_1", "Olha, campeão. Eles também voltaram.", "Look, champion. They came back too.", 0),
-    ("summon", 2.2, "champion", "summon_2", "...perdoem-me.", "...forgive me.", 0),
+     "You were done long ago, champion. I only keep the pain away from you.", 0, 2.4, True),
+    ("phase2", 16.0, "entity", "p2_3", "Ele não lembra por que luta. Eu lembro por ele.",
+     "He doesn't remember why he fights. I remember for him.", 0, 2.8, False),
+    ("summon", 1.6, "entity", "summon_1", "Olha, campeão. Eles também voltaram.", "Look, champion. They came back too.", 0, 2.8, True),
+    ("summon", 4.6, "champion", "summon_2", "...perdoem-me.", "...forgive me.", 0, 7.0, False),
     ("phase3", 0.6, "entity", "p3", "Tu também tens um vão, tocado. Que gosto terá?",
-     "You have a hollow too, touched one. What will it taste like?", 0),
+     "You have a hollow too, touched one. What will it taste like?", 0, 3.0, True),
     ("iai_first", 1.0, "champion", "iai_q", "Essa canção... quem cantava essa canção?",
-     "That song... who used to sing that song?", 0),
-    ("iai_first", 2.6, "entity", "iai_a", "Ninguém. Nunca houve canção.", "No one. There never was a song.", 0),
-    ("iai", 0.8, "champion", "iai_1", "Um corte. Só mais um.", "One cut. Just one more.", 1),
-    ("iai", 0.8, "champion", "iai_2", "Mais um e paro.", "One more and I stop.", 1),
-    ("defeat", 2.4, "champion", "defeat", "...ela tinha uma fita azul.", "...she had a blue ribbon.", 0),
-    ("defeat", 3.6, "entity", "defeat_scream", "§k~~~~~~~~~~~~", "§k~~~~~~~~~~~~", 0),
+     "That song... who used to sing that song?", 0, 3.0, True),
+    ("iai_first", 2.75, "entity", "iai_a", "Ninguém. Nunca houve canção.", "No one. There never was a song.", 0, 3.0, True),
+    ("iai", 0.8, "champion", "iai_1", "Um corte. Só mais um.", "One cut. Just one more.", 1, 3.5, True),
+    ("iai", 0.8, "champion", "iai_2", "Mais um e paro.", "One more and I stop.", 1, 3.5, True),
+    # o fim: ela é arrancada gritando (o primeiro tranco dos fios); quando a fita pousa, ele se lembra
+    ("defeat", 1.2, "entity", "defeat_scream", "§k~~~~~~~~~~~~", "§k~~~~~~~~~~~~", 0, 1.0, True),
+    ("defeat", 2.95, "champion", "defeat", "...ela tinha uma fita azul.", "...she had a blue ribbon.", 0, 8.0, False),
 ]
+PHASE_NAMES = (("O Campeão", "The Champion"), ("A Noite", "The Night"), ("O Vão", "The Hollow"))
+
+
+def line_ticks(texts, pace):
+    """Quanto a fala fica no ar: até a última palavra chegar na língua mais comprida, mais o tempo de reler."""
+    longest = 0
+    for text in texts:
+        words = text.split(" ")
+        spoken = sum(pace * (3 if w[-1] in ".?!" else 2 if w[-1] == "," else 1) for w in words[:-1])
+        longest = max(longest, spoken + 24 + 2.4 * len(words))
+    return round(longest) + (45 if pace >= 8 else 0)                     # a última fala da luta fica
 
 
 def lines_json():
     out = []
-    for ev, delay, voice, key, pt, en, group in LINES:
-        e = {"event": ev, "delay_ticks": round(delay * 20), "ticks": 70, "voice": voice,
-             "key": f"oldstories.boss.fallen_champion.{key}"}
+    for ev, delay, voice, key, pt, en, group, pace, cut in LINES:
+        scream = pt.startswith("§k")
+        e = {"event": ev, "delay_ticks": round(delay * 20), "ticks": 36 if scream else line_ticks((pt, en), pace),
+             "voice": voice, "key": f"oldstories.boss.fallen_champion.{key}", "word_ticks": pace}
+        if cut:
+            e["cut"] = True
         if group:
             e["group"] = group
             e["once"] = False
-        if ev == "iai_first":
-            # a pergunta só vem no primeiro Iai; nos seguintes, a fala que alterna
-            pass
         if voice == "entity":
-            e["sound"] = WHISPER
+            e["bone"] = "shade_head"
+        if not scream:                                      # o grito é da garganta dela (reforma dos sons)
+            e["sound"] = snd("oldstories:fx.shade_say", 1.5, 1.0, 0.03) if voice == "entity" else snd("oldstories:fx.champion_say", 1.0, 1.0, 0.03)
         out.append(e)
     return out
 
 
 def lang_entries():
     pt, en = {}, {}
-    for ev, delay, voice, key, tpt, ten, group in LINES:
+    for _, _, _, key, tpt, ten, *_ in LINES:
         pt[f"oldstories.boss.fallen_champion.{key}"] = tpt
         en[f"oldstories.boss.fallen_champion.{key}"] = ten
+    for i, (npt, nen) in enumerate(PHASE_NAMES, 1):
+        pt[f"oldstories.boss.fallen_champion.phase_{i}"], en[f"oldstories.boss.fallen_champion.phase_{i}"] = npt, nen
     pt["effect.oldstories.forgetting"] = "Esquecimento"
     en["effect.oldstories.forgetting"] = "Forgetting"
     return {"pt_br": pt, "en_us": en}
@@ -1990,9 +1998,11 @@ def ai_json():
 
 def mob_json(ident):
     """O JSON do mob com os efeitos V2 (R5: golpes em fx/skills/champion_strikes.py, perigos em champion_hazards.py, o
-    Iai em champion_iai.py)."""
-    from forge.fx.skills import champion_hazards as CH, champion_iai as CI, champion_strikes as CS
-    return CI.apply_champion(CH.apply_champion(CS.apply_champion(_mob_json(ident))))
+    Iai em champion_iai.py, as trocas de fase e o fim em champion_rites.py, a marca do Eco em shade_blows.py, a sombra do
+    salto em champion_leap.py)."""
+    from forge.fx.skills import champion_hazards as CH, champion_iai as CI, champion_leap as CL, champion_rites as CR, \
+        champion_strikes as CS, shade_blows as SB
+    return CL.apply_champion(SB.apply_champion(CR.apply_champion(CI.apply_champion(CH.apply_champion(CS.apply_champion(_mob_json(ident)))))))
 
 
 def _mob_json(ident):
@@ -2010,10 +2020,10 @@ def _mob_json(ident):
                      "height": 1.4, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6},
                     {"tick": hit_tick(h3 + ECHO), "count": 3, "radius": 3.5, "spread_deg": 90,
                      "height": 1.2, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6}],
-                    "sounds": [{"tick": hit_tick(t + ECHO) - 10, **WHISPER} for t in (COMBO_HITS[0], COMBO_HITS[1], h3)],
+                    "sounds": [{"tick": hit_tick(t + ECHO) - 12, **WHISPER} for t in (COMBO_HITS[0], COMBO_HITS[1], h3)],
                     # R4: no impacto dele (1, 2, 3) ela trava a mira onde o jogador vai estar quando o dela (4, 5, 6)
                     # cair: quem esquiva e segue para o mesmo lado leva; quem para ou volta, escapa
-                    "echo": {"hits": [4, 5, 6], "from": [1, 2, 3], "lead": 1.0, "marker": dust((150, 90, 150), 1.0)}}
+                    "echo": {"hits": [4, 5, 6], "from": [1, 2, 3], "lead": 1.0}}
     # corte atrasado: o hit comum é só o esbarrão do passo; o dano de verdade é a linha (boss.moves)
     atk.append({"anim": "delayed_cut", "weight": 2.2, "min_range": 1.5, "max_range": 9.0,
                 "length_ticks": ticks(DCUT["L"]), "cooldown_ticks": 24, "turn_speed": 30,
@@ -2024,7 +2034,7 @@ def _mob_json(ident):
         name = "wind_fan_echo" if echo else "wind_fan"
         atk.append({"anim": name, "weight": 1.6, "min_range": 3.0, "max_range": 12.0,
                     "length_ticks": ticks(WFAN["L"]), "cooldown_ticks": 30, "recharge_ticks": 120, "turn_speed": 24,
-                    "sound": snd("entity.breeze.charge", 1.6, 0.9),
+                    "sound": OWN("wind_warn", 1.5),
                     "hits": [hit(WFAN["land"], 0.6, 1.4, 360, 0.5, snd("entity.generic.small_fall", 1.4, 0.6),
                                  aoe=True)]})
         fans = [(WFAN["cuts"][0], 3, 40, 14.0), (WFAN["cuts"][1], 5, 70, 14.0), (WFAN["cuts"][2], 1, 0, 22.0)]
@@ -2034,33 +2044,30 @@ def _mob_json(ident):
         if echo:
             # as da sombra: leque mais aberto, de fumaça violeta
             proj += [dict(p, tick=p["tick"] + ticks(ECHO), spread_deg=p["spread_deg"] * 1.4 + 10,
-                          sound=snd("entity.warden.attack_impact", 1.0, 1.5),
-                          particles=[{"particle": dust((150, 90, 150), 1.4), "count": 3, "spread": [0.4, 0.15, 0.4]},
-                                     {"particle": {"type": "minecraft:sweep_attack"}, "count": 1}])
+                          sound=snd("entity.warden.attack_impact", 1.0, 1.5))
                      for p in list(proj)]
         moves[name] = {"projectiles": proj}
     # guarda e resposta: bloco 2 (o Java entra na guarda sozinho; "riposte" não é sorteado como golpe)
     # guarda e resposta: a guarda não é sorteada (o duelista entra nela sozinho); a resposta só sai depois de aparar
     atk.append({"anim": "riposte", "weight": 0.01, "min_range": 0.0, "max_range": 2.4,
                 "length_ticks": ticks(RIPOSTE["L"]), "cooldown_ticks": 10, "turn_speed": 40,
-                "hits": [swept(RIPOSTE["hit"], 1.2, 1.6, 90, 0.4, CLANG(1.1), SPARK, 2, 1)]})
+                "hits": [swept(RIPOSTE["hit"], 1.2, 1.6, 90, 0.4, CLANG(1.1), 2, 1)]})
     # corte ascendente (R3): só sai como punição de quem pula ou contra alvo mais alto (boss.ai.tactics: reactive)
     atk.append({"anim": "rising_cut", "weight": 1.0, "min_range": 0.0, "max_range": 2.6,
                 "length_ticks": ticks(RISING["L"]), "cooldown_ticks": 14, "turn_speed": 28,
-                "hits": [swept(RISING["hit"], 1.0, 1.8, 100, 0.2, SWING(1.3), SWEEP_FX, 3, 1, lift=0.5, reach_up=2.6)]})
+                "hits": [swept(RISING["hit"], 1.0, 1.8, 100, 0.2, SWING(1.3), 3, 1, lift=0.5, reach_up=2.6)]})
     # pilares: com pilar por perto ele corre até lá (e sobe, e pula de pilar em pilar); sem pilar, sai do chão
     atk.append({"anim": "pillar_leap", "weight": 1.4, "min_range": 3.0, "max_range": 12.0,
                 "length_ticks": ticks(PLEAP["L"]), "cooldown_ticks": 30, "recharge_ticks": 160, "turn_speed": 30,
-                "hits": [hit(PLEAP["hit"], 1.4, 3.0, 360, 1.0, snd("entity.generic.explode", 1.2, 0.7), aoe=True,
+                "hits": [hit(PLEAP["hit"], 1.4, 1.172, 360, 1.0, snd("entity.generic.explode", 1.2, 0.7), aoe=True,
                              lift=0.35)]})
     moves["pillar_leap"] = {
         "leap": {"lock_tick": hit_tick(PLEAP["lock"]), "start_tick": hit_tick(PLEAP["jump"]),
                  "land_tick": hit_tick(PLEAP["hit"]), "height": 3.0, "land_fx": "oldstories:gargoyle_slam"},
         "pillar": {"mode": "leap", "search_radius": 10.0, "min_height": 3, "max_hops": 2,
                    "hop_ticks": ticks(HOP["land"]), "hop_anim": "pillar_hop",
-                   "hop_sound": snd("block.stone.step", 1.6, 0.75)},
-        "sounds": [{"tick": hit_tick(PLEAP["jump"]), **snd("entity.player.attack.sweep", 1.0, 0.6)},
-                   {"tick": hit_tick(PLEAP["hit"]), **snd("block.stone.break", 2.0, 0.6)}]}
+                   "hop_sound": OWN("hop", 1.5, 0.06)},
+        "sounds": [{"tick": hit_tick(PLEAP["jump"]), **OWN("leap", 1.5)}]}      # o pouso soa pelo `champion_land`
     atk.append({"anim": "pillar_ricochet", "weight": 1.2, "min_range": 3.0, "max_range": 12.0,
                 "length_ticks": ticks(PRICO["L"]), "cooldown_ticks": 24, "recharge_ticks": 140, "turn_speed": 30,
                 "hits": [hit(PRICO["dash1"], 0.4, 0.6, 360, 0.4, once=True)]})
@@ -2078,16 +2085,14 @@ def _mob_json(ident):
                    # o segundo cruza o primeiro: mira de novo no alvo, de lado
                    {"lock_tick": hit_tick(b0 - 0.15), "start_tick": hit_tick(b0), "end_tick": hit_tick(b1),
                     "distance": 9.0, "overshoot": 2.0, "cross": True}],
-        "line_marker": {"from_tick": hit_tick(0.45), "to_tick": hit_tick(CROSS["boom"]),
-                        "particle": dust((200, 120, 190), 0.8), "spacing": 0.5, "every_ticks": 2},
+        "line_marker": {"from_tick": hit_tick(0.45), "to_tick": hit_tick(CROSS["boom"]), "spacing": 0.5, "every_ticks": 2},
         "line_hits": [{"tick": hit_tick(CROSS["boom"]), "dash": i, "width": 0.9, "damage": 1.0, "knockback": 0.4,
-                       "sound": snd("entity.warden.sonic_boom", 0.8, 1.6),
-                       "particles": [{"particle": dust((200, 90, 180), 1.4), "count": 2}]} for i in (0, 1)],
+                       "sound": snd("entity.warden.sonic_boom", 0.8, 1.6)} for i in (0, 1)],
         "sounds": [{"tick": hit_tick(0.45), **SCRAPE}, {"tick": hit_tick(a0) - 2, **SHEATH},
-                   {"tick": hit_tick(b0) - 2, **SHEATH}, {"tick": hit_tick(CROSS["boom"]) - 10, **WHISPER}]}
+                   {"tick": hit_tick(b0) - 2, **SHEATH}, {"tick": hit_tick(CROSS["boom"]) - 12, **WHISPER}]}
     atk.append({"anim": "fissure", "weight": 1.8, "min_range": 2.0, "max_range": 12.0,
                 "length_ticks": ticks(FISSURE["L"]), "cooldown_ticks": 26, "recharge_ticks": 120, "turn_speed": 26,
-                "sound": snd("block.deepslate.break", 1.6, 0.5),
+                "sound": OWN("fissure_warn", 1.5),
                 "hits": [hit(FISSURE["hit"], 0.8, 1.6, 120, 0.6, snd("block.deepslate.break", 2.0, 0.6), aoe=True)]})
     moves["fissure"] = {"fissures": [
         {"tick": hit_tick(FISSURE["hit"]), "count": 3, "spread_deg": 60, "offset_deg": 0, "range": 12.0,
@@ -2100,13 +2105,13 @@ def _mob_json(ident):
     notes = [(0.6, 1), (1.1, 2), (1.6, 3), (2.1, 4), (2.55, 5), (IAI["cut"], 6)]       # 6 notas, cada vez mais espaçadas
     atk.append({"anim": "iai", "weight": 3.0, "min_range": 0.0, "max_range": 24.0,
                 "length_ticks": ticks(IAI["L"]), "cooldown_ticks": 20, "recharge_ticks": 500, "turn_speed": 10,
-                "hits": [hit(IAI["cut"], 2.2, 24.0, 360, 1.2, snd("entity.player.attack.sweep", 2.0, 0.5),
-                             SWEEP_FX, aoe=True)]})
+                "hits": [hit(IAI["cut"], 2.2, 24.0, 360, 1.2, snd("entity.player.attack.sweep", 2.0, 0.5), aoe=True)]})
     moves["iai"] = {"iai": {"safe_radius": 2.0, "silence_from_tick": hit_tick(IAI["sheath"]),
                             "silence_to_tick": hit_tick(IAI["cut"]), "uninterruptible": True},
                     "sounds": [{"tick": hit_tick(IAI["sheath"]), **SHEATH},
                                *[{"tick": hit_tick(t), **NOTE(p)} for t, p in notes],
-                               *[{"tick": hit_tick(t + 0.25), **HEART} for t, _ in notes[:-1]]]}
+                               # o coração para antes do 5º intervalo: a segunda batida cairia no silêncio do corte
+                               *[{"tick": hit_tick(t + 0.25), **HEART} for t, _ in notes[:-2]]]}
 
     phase2 = [f"{n}_echo" for n in ("combo_thrust", "combo_sweep")] + ["wind_fan_echo", "cross_cut", "fissure"]
     phase_common = lambda: {"push_radius": 4.0, "push_strength": 1.0}
@@ -2115,7 +2120,7 @@ def _mob_json(ident):
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "boss", "health": 1500, "damage": 20, "defense": 14, "resistance": 8, "evasion": 0.05,
         "speed": SPEED, "follow_range": 40, "xp": 1500, "coins_min": 80, "coins_max": 140,
-        "sounds": {"hurt": snd("entity.player.hurt", 1.0, 0.8, 0.08), "death": snd("entity.player.death", 1.0, 0.7)},
+        "sounds": {"hurt": OWN("hurt", 1.0, 0.06), "death": OWN("death", 1.5)},
         "movement": {"stroll": 0.75, "chase": 1.2, "return_home": 1.0},
         "model": {
             "geo": f"oldstories:{ident}", "width": 0.8, "height": 2.0, "hurt_ticks": ticks(HURT_LEN),
@@ -2123,22 +2128,17 @@ def _mob_json(ident):
             "dormant": {"wake_range": 10, "wake_height": 6, "wake_on_damage": True, "wake_anim": "wake",
                         "wake_ticks": ticks(WAKE["L"]), "rest_ticks": 400, "rest_anim": "wake",
                         "rest_anim_ticks": 20, "leash_range": 40, "regen_per_second": 0.05,
-                        "wake_sound": snd("block.grindstone.use", 1.2, 0.6),
-                        "wake_timed_sounds": [{"tick": hit_tick(1.0), **snd("item.armor.equip_iron", 1.5, 0.8)},
-                                              {"tick": hit_tick(WAKE["salute"]), **CLANG(1.6)}]},
+                        "wake_sound": OWN("wake"),
+                        "wake_timed_sounds": [{"tick": hit_tick(1.0), **OWN("draw")},
+                                              {"tick": hit_tick(WAKE["salute"]), **OWN("salute")}]},
             "dangle": [{"bones": ["ribbon"], "dir": [0, -1, 0], "gain": 10.0, "max_deg": 70, "stiffness": 30,
                         "damping": 3.5}],
             "boss": {
                 "guard": {"anim": "guard", "riposte": "riposte", "broken_anim": "guard_broken",
                           "max_ticks": 40, "cooldown_ticks": 200, "chance": 0.35, "range": 4.0,
                           "broken_ticks": ticks(GBROKEN_LEN), "broken_damage_mul": 1.25, "riposte_delay": 5,
-                          "enter_sound": snd("block.anvil.place", 0.6, 2.0),
-                          "parry_sound": snd("block.anvil.land", 0.8, 1.8),
-                          "break_sound": snd("item.shield.break", 1.2, 0.7),
-                          "parry_particles": [{"particle": {"type": "minecraft:crit"}, "count": 14,
-                                               "offset": [0, 1.4, -0.8], "spread": [0.3, 0.3, 0.3], "speed": 0.4},
-                                              {"particle": {"type": "minecraft:electric_spark"}, "count": 6,
-                                               "offset": [0, 1.4, -0.8], "spread": [0.2, 0.2, 0.2], "speed": 0.2}]},
+                          "enter_sound": OWN("guard"),                      # o aparo soa pelo `champion_parry`
+                          "break_sound": OWN("guard_break", 1.5)},
                 "duel": {"min_distance": 3.0, "max_distance": 5.0, "strafe_speed": strafe_speed(),
                          "step_height": 1.0, "hop_anim": "pillar_hop", "hop_ticks": ticks(HOP["L"]),
                          "strafe_ticks_min": 25, "strafe_ticks_max": 60,
@@ -2152,12 +2152,10 @@ def _mob_json(ident):
                      "idle_anim": "idle", "locked_attacks": phase2,
                      "retired_attacks": ["combo_thrust", "combo_sweep", "wind_fan"],
                      "damage_mul": 1.15, "opener": "cross_cut",
-                     "start_sounds": [WHISPERS, snd("ambient.soul_sand_valley.mood", 2.0, 0.8)],
+                     "start_sounds": [WHISPERS, OWN("possession", 2.0, 0.0)],
                      "summon": {"mob": "oldstories:faceless_soldier", "count": 4, "radius": 6.0, "delay_ticks": 10},
                      "burst_tick": hit_tick(POSSESSION["snap"]),
-                     "burst_sounds": [snd("entity.warden.roar", 2.0, 1.4), snd("entity.wither.spawn", 0.8, 1.6)],
-                     "burst_particles": [{"particle": dust((170, 120, 170), 2.0), "count": 60, "offset": [0, 2.5, 0.4],
-                                          "spread": [1.2, 1.4, 1.2], "speed": 0.1}],
+                     "burst_sounds": [OWN("possess_snap", 2.0, 0.0)],
                      **phase_common()},
                     {"health_fraction": 0.25, "transition_anim": "the_void", "transition_ticks": ticks(VOID["L"]),
                      "texture": f"oldstories:textures/entity/{ident}_p3.png",
@@ -2167,9 +2165,7 @@ def _mob_json(ident):
                      "damage_mul": 1.0, "opener": "iai",
                      "start_sounds": [HEART, WHISPERS],
                      "burst_tick": hit_tick(VOID["drop"]),
-                     "burst_sounds": [snd("entity.warden.sonic_boom", 1.0, 0.6), snd("entity.player.hurt", 1.0, 0.6)],
-                     "burst_particles": [{"particle": dust((90, 40, 90), 2.2), "count": 80, "offset": [0, 3.0, 0.4],
-                                          "spread": [1.0, 2.0, 1.0], "speed": 0.15}],
+                     "burst_sounds": [OWN("void_fall", 2.0, 0.0), OWN("void_cry", 2.0, 0.0)],
                      "shade_entity": "oldstories:champion_shade",
                      # a sombra do modelo some em `split` e a entidade nasce ali, na mesma pose (phase_break3)
                      "shade_spawn": {"tick": hit_tick(VOID["split"]), "right": SHADE_SPLIT_POS[0] / 16,
@@ -2180,12 +2176,11 @@ def _mob_json(ident):
                 "ai": ai_json(),
                 "defeat": {"anim": "kneel", "anim_ticks": ticks(KNEEL_LEN), "loop_anim": "defeated",
                            "fact": "fallen_champion_defeated", "credit_range": 40,
-                           "sounds": [WHISPERS, snd("entity.warden.sonic_boom", 0.7, 0.5)],
-                           "particles": [{"particle": dust((90, 40, 90), 2.2), "count": 80, "offset": [0, 3.0, 0.4],
-                                          "spread": [1.0, 2.0, 1.0], "speed": 0.2}]},
+                           "sounds": [{**WHISPERS, "volume": 0.5}, OWN("shade_torn", 0.7, 0.0), OWN("kneel", 1.5, 0.0)]},
                 "music": {"tracks": [f"oldstories:fx.champion_music_{i}" for i in (1, 2, 3)], "range": 40,
                           "finale": "oldstories:fx.champion_finale"},
                 "lines": lines_json(),
+                "bar": {"titles": [f"oldstories.boss.fallen_champion.phase_{i}" for i in (1, 2, 3)], "range": 40},
             },
         },
     }

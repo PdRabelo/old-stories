@@ -281,6 +281,11 @@ a prévia antes do Java.
 - Arte: campeão e sombra refeitos, ~12 efeitos V2, ~30 sons, 3 trilhas, um ícone.
 
 ## Feito
+
+### Balanço (2026-12-25; medido no laboratório, sem teste no jogo)
+Vida, dano, paciência e recargas mudaram ([BALANCO_COMBATE.md](BALANCO_COMBATE.md), 7.2). O que mais pesou nas fases 1 e 2
+paradas: ele planejava golpes com distância mínima de 3 blocos enquanto rodeava a 2, e ficava até 4 s sem fazer nada. A
+vida de 1500 do JSON também nunca valeu: o jogo corta em 1024 sem avisar (corrigido).
 (cada etapa registra aqui o que foi feito, desvios e o roteiro de teste)
 
 ### R0 (2026-12-05, javac limpo, sem teste no jogo ainda)
@@ -733,3 +738,203 @@ e `/oldstories boss debug`):
 8. Matá-lo no meio do Iai: anel, rachaduras e escuro somem na hora.
 9. `/osfx qualidade baixa`, `/osfx claroes reduzir`, `/osfx tremor 0`; com shaders, se tiver. Se o quadro cair no Iai,
    `/osfx debug` (o chão de 24 blocos é o decalque maior do mod).
+
+### R5, efeito 9: os ritos (2026-12-25; Java compileJava limpo; instalado, sem teste no jogo ainda)
+Ficha `art/forge/fichas/skill_champion_rites.md` (proposta B, "de baixo para cima"), módulo
+`art/forge/fx/skills/champion_rites.py`, dez efeitos e nove sons próprios. Possessão, vão, fim ajoelhado (com a fita azul que
+cai na última fala) e a sombra arrancada, que agora tem **animação de saída** (`torn`, 1,9 s) em vez de sumir.
+
+**Java novo:** linhas do tempo de efeito fora de golpe (`phases[].fx`, `defeat.fx`, `minion.vanish_fx`, `minion.wake_fx`),
+saída animada do lacaio (`minion.vanish_anim`/`vanish_ticks`) e `stagger.hit_fx`/`stun_fx`. O `mobcheck` confere os ticks
+e os ids.
+
+**Ferramentas novas:**
+- `python -m forge.fx.v2.cena <mob> <golpe|fase2|fase3|fim|sumir|atordoar|acordar> <skill>`: a cena em perspectiva, com o mob
+  animado, o efeito, o salão e o som, em mp4 e folha de quadros.
+- `art/forge/pendente.py`: enquanto a reforma dos sons espera parecer, a exportação do campeão e da sombra mantém os sons já
+  instalados (id, volume e tick) e anota em `out/<mob>/pendente.json` o que falta. Quando os sons entrarem no jogo, o
+  enxerto se desliga sozinho.
+
+**Desvio do plano:** as partículas `minecraft:` das trocas de fase e do fim saíram já aqui (eram da R6).
+
+**Roteiro de teste** (compilar, F3+T, `/osfx list` mostra `champion_possess_*`, `champion_void_*`, `champion_kneel_*`,
+`champion_torn_*`; no salão, `/oldstories spawn fallen_champion`):
+1. `/osfx play oldstories:champion_void_rip` e `/osfx play oldstories:champion_possess_snap`: a fenda e a coroa isoladas.
+2. **Possessão** (60% de vida): o buraco abre atrás dele antes do barulho; o chão levanta três vezes; a coroa chega até
+   onde o empurrão pega (4 blocos).
+3. **Vão** (25%): a íris fecha, a fenda abre em pé, o vidro estoura. Dá para ver que são dois agora? O branco do Iai logo
+   depois ainda impressiona?
+4. **Fim:** espada, joelhos, cinza, a fita azul pousa ao lado dele. A sombra leva três trancos e sobe esticada.
+5. Matá-lo no meio da fase 2 e no meio da 3 (`/kill` não vale: use dano): nada de efeito preso no ar.
+6. `/osfx qualidade baixa` e `/osfx claroes reduzir`: a coroa, a fenda e os fios continuam.
+
+### R5, efeito 10: os golpes da sombra e a marca do Eco (2026-12-25; Java não mudou; instalado, sem teste no jogo ainda)
+Ficha `art/forge/fichas/skill_shade_blows.md` (proposta B, "a sombra chega antes dela"), módulo
+`art/forge/fx/skills/shade_blows.py`, dezoito efeitos e treze sons próprios. Todo golpe dela começa por uma sombra no chão,
+no alcance e no arco **de verdade** do acerto, com uma linha clara fina onde ele acaba: línguas (talho), boca (mordida), dedos
+(garra), sol negro (grito), farrapos em 300° com a saída nas costas (varrida). O aviso gira com ela enquanto ela mira e some
+se o golpe for cancelado. O exportador confere tick, alcance e arco contra o JSON: se o golpe mudar, a forja reclama.
+
+- **Marca do Eco:** sai o `minecraft:dust`; entra um talho deitado no chão com lâminas que fecham em 12 ticks e quatro
+  pontas negras que crescem em volta, para quem está em cima da marca também ver.
+- **Atordoada:** vidro racha para longe de quem bateu, e os fios de marionete aparecem frouxos até ela voltar.
+- **Desperta:** ela se desdobra do pano na separação da fase 3.
+
+Com isto a **R5 está fechada** e não sobra partícula `minecraft:` no JSON do campeão nem no da sombra.
+
+**Roteiro de teste** (F3+T; `/osfx list` mostra `shade_*`):
+1. `/osfx play oldstories:shade_scream_draw`, `shade_rags_lash`, `shade_echo_mark`: isolados, em primeira pessoa.
+2. **Fase 2:** levar um Eco de propósito: as pontas negras aparecem nos cantos da vista? Dá tempo de sair (0,6 s)?
+3. **Fase 3:** cada golpe dela pela mancha no chão, sem olhar para cima. Ficar um passo fora da linha clara = sem dano.
+4. **Varrida:** o vão nas costas dela salva? **Garra:** os dedos vêm até o seu peito e o puxão vai para o lado dela?
+5. Bater nela até atordoar: vidro, fios frouxos por 1,5 s, fios retos, ela volta.
+6. Empurrá-la no meio de um aviso: a mancha some junto.
+7. `/osfx qualidade baixa`: manchas, linhas e a marca continuam.
+
+### R6, o que cabe a esta sessão (2026-12-25)
+A R6 foi dividida. **Voz, corpo, armadura e lâmina** do campeão e da sombra são da sessão de reforma dos sons
+(`docs/PROMPT_SONS.md`), prontos e à espera do parecer do usuário. **Matéria dos efeitos** (pedra, ar, vidro, aço, pano)
+é daqui: 9 eventos nos ritos e 13 nos golpes da sombra, instalados. A trilha fica como está, por decisão escrita naquele prompt.
+
+- Partículas: o gerador não cita mais nenhuma `minecraft:` (antes eram criadas e depois apagadas; o JSON final saiu idêntico
+  byte a byte depois da limpeza).
+- Sons do Minecraft que ainda tocam no campeão, e só somem quando aquela sessão for aprovada e instalada (a lista viva
+  está em `art/forge/out/fallen_champion/pendente.json`): ferimento e morte (`entity.player.hurt/death`), despertar,
+  saque e saudação (`block.grindstone.use`, `item.armor.equip_iron`, `entity.player.attack.strong`), guarda, aparo e quebra
+  (`block.anvil.place`, `block.anvil.land`, `item.shield.break`), aviso do leque de vento (`entity.breeze.charge`), aviso da
+  fenda (`block.deepslate.break`) e o salto do pilar (`block.stone.step/break`, `entity.player.attack.sweep`). A sombra não tem mais nenhum.
+- Quando aprovar: instalar os sons e rodar `python -m forge build fallen_champion --install` e
+  `python -m forge build champion_shade --install`; o enxerto sai sozinho.
+
+**Roteiro de teste:** depois da aprovação, a luta inteira de olho fechado: nenhum som conhecido do Minecraft.
+
+### R7. Falas e interface (2026-12-25; Java novo, compileJava limpo; instalado, sem teste no jogo ainda)
+**Falas** (`client/render/BossSpeech.java`, `entity/BossLines.java`, pacote `BossLinePayload`): sai o `text_display`. O
+servidor só decide o que se diz e quando; o cliente desenha, preso a quem fala e interpolado com ele, uma palavra por vez.
+- Ele: branco-osso com contorno, cada palavra assenta e fica. O som é só o fôlego (`champion_say`), como a ficha pedia.
+- A entidade: violeta, sai da cabeça **da sombra** (presa ou solta), cada letra treme sozinha e chega embaralhada; no fim as
+  letras se soltam e sobem. Som: um cochicho ao contrário (`shade_say`). O grito do fim nunca vira letra e se abre.
+- Uma fala por vez: a próxima espera, menos as marcadas `cut`. É assim que ela corta o "Ainda não terminei..." dele. A fala sobre
+  "lembrar por ele" foi para 16 s depois da troca, porque antes três falas se atropelavam em 3 s.
+- O fim foi reordenado: ela grita no primeiro tranco dos fios (1,2 s), e a frase dele chega quando a fita azul começa a cair (3 s).
+- Perto dele a fala não sobe além de 22° dos olhos, para não sair da tela nem bater na barra; longe, ela cresce.
+- Ritmo, tempo, osso, corte e som de cada fala no JSON (`boss.lines[]`: `word_ticks`, `cut`, `bone`).
+
+**Barra do chefe** (`client/hud/BossBarHud.java`, textura de `art/forge/gui/boss_bar.py`): a espada dele deitada no alto da
+tela; a lâmina é a vida e encolhe da ponta para o cabo. Dois dentes no gume marcam onde a luta muda. Fase 1, aço limpo ("O
+Campeão"); fase 2, veios da Mácula sobem pela lâmina ("A Noite"); fase 3, a lâmina está partida e os cacos flutuam no lugar ("O
+Vão"). O nome da fase chega grande e assenta. O dano recente fica claro meio segundo e escorre. JSON: `boss.bar`.
+
+**Esquecimento:** ícone próprio (`effect_forgetting`, uma cabeça de perfil que se desfaz pela nuca) e efeito leve
+(`champion_words.py`, `forgetting_body`): metade da cor do mundo escorre, só o violeta fica, e mechas claras se soltam pelos
+cantos da tela. Quem olha de fora vê os fios saindo da cabeça da vítima. A cor volta quando passa. Dois sons próprios.
+
+**Ferramentas:** `python -m forge.gui.falas fallen_champion fase2|fase3|fim|acordar champion_words` (falas e barra por cima da
+cena, com a fonte do jogo) e `python -m forge build <mob> --install`, que agora também instala os textos do mob
+(`lang_entries`).
+
+**Roteiro de teste** (compilar; o protocolo de rede mudou: cliente e servidor juntos):
+1. Acordá-lo e ler as duas falas. Andar em volta: o texto acompanha sem tremer nem atrasar?
+2. Colado nele e a 15 blocos: dá para ler nos dois casos? Alguma fala bate na barra?
+3. Fase 2: ela corta a frase dele; as falas vêm uma de cada vez. Fase 3: a fala sai da sombra solta.
+4. A barra: a lâmina troca nas marcas, o nome da fase aparece grande e assenta, o rastro do dano se lê.
+5. Levar a mordida: ícone, cor escorrendo, mechas nos cantos, tudo volta em 5 s. Dá para lutar assim?
+6. O fim: a frase da fita com a fita caindo; a barra apaga.
+7. `/osfx claroes reduzir`: o Esquecimento continua legível.
+
+### R8. Soldados sem rosto (2026-12-25; Java novo, compileJava limpo; instalado, sem teste no jogo ainda)
+Ficha `art/forge/fichas/faceless_soldier.md` (proposta "o Cortado"), mob `art/forge/mobs/faceless_soldier.py` (240 cubos, 60
+ossos, 8 animações), nove efeitos (`fx/skills/faceless_soldier.py`) e dez sons (`sound/receitas/faceless_soldier.py`), sem nada
+do Minecraft. Quatro guardas se levantam em volta no fim da possessão; cada um dá **um** golpe (reto ou ceifa) e desaba em
+cinza pelo mesmo corte que o matou. Aparecem uma vez por luta; os que sobram caem quando a fase 3 começa.
+
+**Java novo, tudo ligado pelo JSON:**
+- `minion.fair_gap`: o perigo de um lacaio não cai a menos de N ticks de um perigo do dono, da sombra ou de outro lacaio. Quem não
+  pode bater espera andando. Antes a regra só existia entre o campeão e a sombra.
+- O lacaio nasce em chão livre (2 blocos para cima ou para baixo), à vista do campeão e nunca em cima de um jogador, e já virado para
+  ele. Com `wake_fx`, sem a fumaça do Minecraft.
+- Morto antes da hora, ele sai pelo mesmo `vanish_anim`; nada de tombar de lado.
+- Som de passo próprio (`sounds.step`), para qualquer mob.
+
+**Erro antigo achado aqui, também na sombra do efeito 10:** o `reach` do JSON não é a distância do acerto. O motor soma meia
+largura do mob e a folga da caixa de ataque do Minecraft (0,83 bloco), então o jogador levava dano 1 a 1,4 bloco **fora** da
+linha desenhada. Agora o desenho dita a área e o JSON sai da conta. Os cinco golpes dela ficaram com área de 3,6 / 2,6 /
+4,6 / 4,2 / 4,0 blocos do centro. Nos chefes e lacaios a área também virou redonda: a caixa do Minecraft alcança 41% a mais na
+diagonal.
+De quebra: a sombra girava até 45° ao se soltar na fase 3 (arredondamento de poleiro); não gira mais.
+
+**Desvios:** nenhum soldado tem voz (não têm boca). Andam a 2,5 blocos por segundo, mais devagar que o jogador: fugir é uma saída
+de verdade, e a pressão vem de serem quatro.
+
+**Roteiro de teste** (compilar; F3+T; `/osfx list` mostra `soldier_*`):
+1. `/oldstories spawn faceless_soldier` longe do Campeão: levanta, anda, dá um golpe e desaba. O corte no peito se lê?
+2. Os dois golpes pela mancha no chão: ficar um passo fora da linha clara = sem dano. Lado no reto, trás na ceifa.
+3. **Luta, 60% de vida:** os quatro se levantam depois da coroa da possessão. Dá para ver de onde vem cada um?
+4. Matar um no meio da armação: ele desaba, a mancha some, nada fica no ar.
+5. Fugir de todos por 12 s: desabam sozinhos.
+6. Lutar perto de um pilar e em cima do patamar: nenhum nasce dentro da parede ou no ar.
+7. Reparar se um golpe dele e um do Campeão caem no mesmo instante (não pode).
+
+### R9. Arena de teste e balanço (2026-12-25; Java novo, compileJava limpo; medido no laboratório, sem teste no jogo ainda)
+**A arena.** O salão da R9 virou função do jogo, gerada por `python -m forge lab salao` da mesma planta da arena `salao_campeao` do
+laboratório: 25 × 25 por dentro, pé-direito 8, quatro pilares até o teto, degrau de 1 a oeste, de 2 a leste, patamar no fundo. O que o
+laboratório mede é o que o usuário testa. Nada toca no save: as funções só rodam quando chamadas. Conferidas no servidor do laboratório.
+
+| Comando | O que faz |
+|---|---|
+| `/function oldstories:teste/salao_campeao` | ergue o salão em volta de quem chama e põe a pessoa na porta. **Chame voando, longe de tudo**: apaga os blocos daquele espaço |
+| `/function oldstories:teste/campeao_fase2` | põe a vida dele logo abaixo dos 60% |
+| `/function oldstories:teste/campeao_fase3` | logo abaixo dos 25% |
+| `/function oldstories:teste/campeao_fim` | um de vida: o próximo golpe leva ao fim ajoelhado |
+| `/function oldstories:teste/salao_campeao_apagar` | apaga o salão, chamado do centro dele |
+
+`/oldstories spawn` agora aceita a posição do comando (`execute positioned ...`), não só a do jogador.
+
+**Dois erros graves que só apareceram medindo:**
+1. **Quem ficava imóvel nunca terminava de sair.** Mob imóvel não roda o passo de IA do Minecraft, e era lá que moravam o relógio do soldado
+   que desaba e o do fim ajoelhado. O soldado caído ficava no mundo para sempre, sem levar dano e **ainda servindo de alvo**
+   (no laboratório, o dano no Campeão caía de 39 por segundo na fase 1 para 15 na 2, e continuava baixo na 3; com o conserto, 27 e 24). No fim, a sombra arrancada não ia embora, e os
+   efeitos e a fala da fita azul não saíam. Agora esse relógio é próprio (`GeoRpgMob.tickStill`). Conferido no servidor: os soldados somem
+   em 2 s, a sombra some no fim, ele fica de joelhos com 1 de vida.
+2. **O salto do pilar não avisava onde ia cair**, e era o golpe que mais machucava. Ganhou a sombra dele no chão
+   (`champion_leap_mark_1/2/3`, ficha `skill_champion_hazards.md`, "7b") e o som da capa no ar. O ponto trava 20 ticks antes do pouso, e
+   a borda do dano desceu de 3,0 para 2,4 blocos: quem não tem esquiva (o Mago) via a marca, corria e ainda levava.
+
+**Os soldados aparecem uma vez só, como na ficha.** Testei fazê-los voltar, dois a cada 30 s: com o erro 1 consertado, a luta mede igual
+(`cr9i`, 300 lutas: 271 s, 24 / 57 / 69%). Fica o mais simples. Quem quiser que voltem põe `"every_ticks": 600, "again": 2` no `summon` da fase
+2. Os que ainda estiverem de pé caem quando a fase 3 começa.
+
+**Os números** (camada `art/forge/lab/balanco/numeros.json`, com o porquê):
+
+| | Antes (lote `r3a`, sem soldados) | Agora (`cr9j`, no salão, 10 sementes) | Arena `pilares`, com dano 27 e soldados voltando (`cr9g_p`) | Meta |
+|---|---|---|---|---|
+| Vitória novato / médio / bom | 20 / 80 / 100% | **34 / 58 / 72%** | 34 / 68 / 92% | 0–35 / 20–70 / 60 ou mais |
+| Duração (médio) | 263 s | **249 s** | 255 s | 200–360 s |
+| Tempo morto, fases 2 e 3 | 18 a 22% | **abaixo de 15% na 2, 16% na 3** | 19 e 18% | até 15% |
+| Golpe novo na fase 1 | a cada 12 a 13 s | **menos de 12 s** | menos de 12 s | até 12 s |
+| Quem fica parado aguenta | 50 s | 47 s | 44 s | 20–40 s |
+
+- Vida 8400 → 7600; dano 25 → 28,5; multiplicador de dano da fase 2 de 1,15 para 1,0 e da 3 de 1,0 para 1,2 (D4: a última é a mais perigosa).
+- Fase 3: ele emenda sempre e recupera mais rápido. Sombra: dano 20 → 26 e paciência curta. Soldado: 70 de vida.
+- As porcentagens são das cinco builds técnicas. As duas "porra-louca", que quase não se defendem, perdem quase sempre, como deve ser.
+
+**Desvios e limites:**
+- **A luta oscila de bateria para bateria** (os soldados nascem em pontos sorteados): com dano 27, o médio venceu 34 de 50 numa e 10 de 10 na
+  seguinte. Por isso o dano final é 28,5, medido em duas baterias grandes (500 lutas).
+- **Quem fica parado aguenta 47 s, não 40.** Subir o dano para isso derrubaria quem luta. Só duas lutas medem esse número.
+- **No corpo a corpo é bem mais difícil** que de longe: no nível médio os magos vencem de 70 a 100%, o Guardião 50%, o Ímpeto 40% e o
+  Sacrifício 30%. É a diferença entre as classes, não um golpe do Campeão; mexer nele não resolve.
+- A arena `pilares` (aberta, cheia de pilares) tem mais tempo morto; o número que vale é o do salão. Ele também pode cair da borda dela num
+  salto: 1 luta em 210. No salão não acontece.
+- `lab balanco` usa `pilares` por padrão (`metas.json`); para medir de novo no lugar certo, `--arena salao_campeao`.
+- O laboratório também achava que a borda de todo salto era 0,8 bloco menor do que é (`FightRun.onLeapAimed`); corrigido, vale para todo mob que salta.
+
+**Roteiro de teste** (compilar; F3+T; servidor e cliente juntos, o protocolo mudou na R7):
+1. Voe alto, longe da base: `/function oldstories:teste/salao_campeao`. `/oldstories setlevel 15`. No patamar do fundo,
+   `/oldstories spawn oldstories:fallen_champion`; volte à porta e ande até ele.
+2. **Fase 1:** dá para fugir do salto olhando só para o chão? A sombra diz onde e quando?
+3. `campeao_fase2`: a possessão e os quatro soldados. É pressão ou é bagunça?
+4. `campeao_fase3`: a sombra solta aperta mais do que antes? Continua dando para saber de quem é cada golpe?
+5. `campeao_fim` e um golpe: a sombra é arrancada, some, ele fala da fita azul e fica de joelhos.
+6. **Uma luta inteira, sem atalho:** quantas mortes até vencer? A meta é 2 ou 3, em 4 a 6 minutos.
+7. Mande o arquivo de `run-server/oldstories/boss_reports/`: ele diz de que golpe você morreu e onde ele ficou parado.

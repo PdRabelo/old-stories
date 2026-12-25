@@ -1,0 +1,21 @@
+{
+  "name": "Golpe de Sangue: o fio escuro desce o braço",
+  "radius": 1.0,
+  "length": 8,
+  "layers": [
+    {"type": "blade", "name": "desce", "from": 0, "to": 3, "line": 0.17, "inner": 0.0, "outer": 1.08,
+     "grow": [[0, 0.25], [1, 1.0]], "texture": "oldstories:blood_thread", "alpha": 1.0,
+     "blend": "translucent", "bright": true, "essential": true, "color": "#ffffff", "lift": 0.2},
+    {"type": "blade", "name": "fica", "from": 4, "to": 5, "line": 0.17, "inner": 0.0, "outer": 1.08,
+     "grow": 1.0, "texture": "oldstories:blood_thread", "alpha": 1.0, "blend": "translucent",
+     "bright": true, "essential": true, "color": "#ffffff", "lift": 0.2},
+    {"type": "blade", "name": "entra", "from": 6, "to": 7, "line": 0.17, "inner": 0.6, "outer": 1.08,
+     "grow": 1.0, "texture": "oldstories:blood_thread", "alpha": 1.0, "blend": "translucent",
+     "bright": true, "essential": true, "color": "#ffffff", "lift": 0.2},
+    {"type": "sound", "name": "som_preparo", "from": 0, "to": 0,
+     "sound": "oldstories:fx.blood_strike_brace", "volume": 0.6, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_couro", "from": 0, "to": 0,
+     "sound": "minecraft:item.armor.equip_leather", "volume": 0.8, "pitch": 0.7, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

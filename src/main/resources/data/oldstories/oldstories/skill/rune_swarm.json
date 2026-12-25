@@ -1,0 +1,13 @@
+{
+  "name": "Enxame Rúnico",
+  "description": "Setas de runa se abrem em leque às suas costas e voam sozinhas, em curva, para quem está perto da mira. Doem 35% mais em quem está desequilibrado, atordoado ou no ar, e a última a chegar deixa desequilibrado.",
+  "icon": "oldstories:skill_rune_swarm",
+  "cost": {"mana": 16},
+  "cooldown_ticks": 160,
+  "target": {"type": "self"},
+  "phases": {"cast": {"ticks": 8, "interruptible": true, "free_walk": true, "fx": "oldstories:rune_swarm_open", "on": "caster"}, "active": {"ticks": 1}},
+  "ranks": {"max": 5, "values": {"events.darts.amount.power": [22, 22, 22, 22, 22], "events.darts.count": [5, 5, 6, 7, 8], "events.darts.range": [10, 11, 12, 13, 14], "cost.mana": [16, 17, 18, 19, 20], "cooldown_ticks": [160, 160, 150, 150, 140]}, "milestones": {"3": {"events.darts.retarget": true}, "5": {"events.darts.master": {"power": 2, "fx": "oldstories:rune_swarm_master", "fx_hit": "oldstories:rune_swarm_hit_master"}}}, "notes": {"3": "Seta cujo alvo morreu no caminho procura outro.", "5": "A última seta é a runa mestra: bate em dobro."}},
+  "events": [
+    {"combo": {"opens": 60, "finisher": 1.35}, "id": "darts", "phase": "active", "tick": 0, "type": "swarm", "count": 5, "amount": {"power": 20}, "range": 10, "cone": 35, "open": 6, "gap": 2, "speed": [0.45, 1.0], "speed_ticks": 7, "turn": [0.08, 0.045], "fan": [0.5, 1.45, 0.95], "element": "arcane", "damage_type": "oldstories:swarm", "fx": "oldstories:rune_swarm_dart", "fx_go": "oldstories:rune_swarm_go", "fx_hit": "oldstories:rune_swarm_hit"}
+  ]
+}

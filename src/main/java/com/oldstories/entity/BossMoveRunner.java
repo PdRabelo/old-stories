@@ -59,6 +59,8 @@ public class BossMoveRunner {
     private final List<net.minecraft.resources.ResourceLocation> heldFx = new ArrayList<>();
     /** A linha de cada passo já ganhou o efeito V2 do "line_marker" (uma vez por passo). */
     private boolean[] markedFx = new boolean[0];
+    /** A linha de cada passo já foi contada ao laboratório. */
+    private boolean[] labMarked = new boolean[0];
 
     /** Extras do golpe em curso (null fora de golpe ou sem extras). */
     public BossKit.Move current() {
@@ -77,6 +79,7 @@ public class BossMoveRunner {
         startedAt = new Vec3[n];
         endedAt = new Vec3[n];
         markedFx = new boolean[n];
+        labMarked = new boolean[n];
         paths = new ArrayList<>(java.util.Collections.nCopies(n, (List<Vec3>) null));
         heldBy.clear();
         heldFx.clear();
@@ -313,6 +316,10 @@ public class BossMoveRunner {
     private void tickLeap(ServerLevel level, BossKit.Leap leap, int tick, LivingEntity target) {
         if (tick == leap.lockTick() || (tick == leap.startTick() && leapLanding == null)) {
             leapLanding = landingNear(level, target, leap.landTick() - tick);
+            if (mob.currentAttack() != null) {
+                com.oldstories.lab.LabTap.leapAimed(mob, mob.telemetryPrefix() + mob.currentAttack().anim(), leapLanding,
+                        leap.landTick() - tick);
+            }
         }
         if (tick == leap.startTick() && leapLanding != null) {
             mob.startArc(leapLanding, Math.max(1, leap.landTick() - leap.startTick()), leap.height());
@@ -527,6 +534,10 @@ public class BossMoveRunner {
             Vec3 a = startedAt[i] != null ? startedAt[i] : (i == 0 ? mob.position() : lockedEnd[i - 1]);
             Vec3 b = endedAt[i] != null ? endedAt[i] : lockedEnd[i];
             if (a != null && b != null) {
+                if (com.oldstories.lab.LabTap.active() && !labMarked[i] && mob.currentAttack() != null) {
+                    labMarked[i] = true;
+                    tellLab(i, a, b, tick);
+                }
                 if (marker.fx().isPresent()) {
                     // V2: o risco nasce uma vez, quando a linha trava; o próprio efeito dura até o corte
                     if (!markedFx[i]) {
@@ -544,6 +555,16 @@ public class BossMoveRunner {
         // O primeiro passo ainda não travou: a linha segue o alvo (aviso de que vem um passo, sem dizer onde termina)
         if (!drewLocked && target != null) {
             drawLine(level, marker, mob.position(), aim(level, 0, dashes.get(0), target, tick));
+        }
+    }
+
+    /** O laboratório: o bot vê o risco no chão como o jogador vê. */
+    private void tellLab(int i, Vec3 a, Vec3 b, int tick) {
+        for (BossKit.LineHit hit : move.lineHits()) {
+            if (hit.dash() == i && hit.tick() > tick) {
+                com.oldstories.lab.LabTap.lineMarked(mob, mob.telemetryPrefix() + mob.currentAttack().anim() + "~linha"
+                        + (i + 1), a, b, hit.width() * 0.5, hit.tick() - tick);
+            }
         }
     }
 
@@ -591,7 +612,7 @@ public class BossMoveRunner {
             outcome = dist <= half + target.getBbWidth() * 0.5 ? BossTelemetry.Outcome.HEIGHT : BossTelemetry.Outcome.LINE;
         }
         for (Player player : victims) {
-            boolean landed = player.hurt(source, damage);
+            boolean landed = mob.hurtVictim(player, source, damage);
             if (player == target) {
                 outcome = landed ? BossTelemetry.Outcome.HIT : BossTelemetry.Outcome.BLOCKED;
             }

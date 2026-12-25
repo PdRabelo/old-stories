@@ -23,12 +23,14 @@ import net.minecraft.world.phys.Vec3;
  * - width: espessura do raio em blocos (também vale como folga do acerto).
  * - damage: multiplicador do dano do mob.
  * - knockback / lift: empurrão na direção do raio e para cima.
+ * - lead: quanto a mira se adianta ao passo do alvo (0 = nele; 1 = onde ele vai estar no disparo). O fio mostra: ele
+ *   corre na frente de quem anda em linha, e quem escapa é quem muda o passo na trava, não quem só anda de lado.
  * - particles: saem no ponto onde o raio termina.
  */
 public record MobRay(int aimTick, int lockTick, int tick, Vec3 origin, List<Integer> color, float range, float width,
                      float damage, float knockback, float lift, List<MobEffectInstance> effects,
                      Optional<SoundSpec> aimSound, Optional<SoundSpec> lockSound, Optional<SoundSpec> fireSound,
-                     List<Burst> particles) {
+                     List<Burst> particles, float lead) {
 
     public static final Codec<MobRay> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(0, 400).optionalFieldOf("aim_tick", 0).forGetter(MobRay::aimTick),
@@ -45,7 +47,8 @@ public record MobRay(int aimTick, int lockTick, int tick, Vec3 origin, List<Inte
             SoundSpec.CODEC.optionalFieldOf("aim_sound").forGetter(MobRay::aimSound),
             SoundSpec.CODEC.optionalFieldOf("lock_sound").forGetter(MobRay::lockSound),
             SoundSpec.CODEC.optionalFieldOf("fire_sound").forGetter(MobRay::fireSound),
-            Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(MobRay::particles)
+            Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(MobRay::particles),
+            Codec.floatRange(0F, 1.5F).optionalFieldOf("lead", 0F).forGetter(MobRay::lead)
     ).apply(instance, MobRay::new));
 
     public int rgb() {

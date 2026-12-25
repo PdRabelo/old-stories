@@ -24,11 +24,14 @@ import net.minecraft.resources.ResourceLocation;
  * <li>{@code strike_delay}: ticks da parada ao golpe. {@code recover}: ticks depois dele em que só a esquiva sai.
  * <li>{@code trail}: {@code blade} (o rastro da arma no golpe), {@code sound} (só o som dele, na corrida) ou
  * {@code none}.
+ * <li>{@code carry}: leva os mobs na frente do corpo ({@link DashCarry.Spec}): largura, porte, golpe na passagem, prensa na
+ * parede, bloqueio, sulco. Com ele, a mira no chão não encurta a corrida; use {@code stop: none}.
  * </ul>
  */
 public record DashSpec(int delay, float speed, float distance, String stop, float gap, float behind, float passWidth,
                        Optional<ResourceLocation> fxRun, Optional<ResourceLocation> fxStop, SkillAnim runAnim,
-                       SkillAnim strikeAnim, int strikeDelay, int recover, String trail, SkillStrike strike) {
+                       SkillAnim strikeAnim, int strikeDelay, int recover, String trail, SkillStrike strike,
+                       Optional<DashCarry.Spec> carry) {
 
     public static final List<String> STOPS = List.of("target", "behind", "none");
     public static final List<String> TRAILS = List.of("blade", "sound", "none");
@@ -48,8 +51,19 @@ public record DashSpec(int delay, float speed, float distance, String stop, floa
             Codec.intRange(1, 40).optionalFieldOf("strike_delay", 1).forGetter(DashSpec::strikeDelay),
             Codec.intRange(0, 100).optionalFieldOf("recover", 0).forGetter(DashSpec::recover),
             Codec.STRING.optionalFieldOf("trail", "blade").forGetter(DashSpec::trail),
-            SkillStrike.CODEC.fieldOf("strike").forGetter(DashSpec::strike)
+            SkillStrike.CODEC.fieldOf("strike").forGetter(DashSpec::strike),
+            DashCarry.Spec.CODEC.optionalFieldOf("carry").forGetter(DashSpec::carry)
     ).apply(i, DashSpec::new)).validate(DashSpec::check);
+
+    /** O bloqueio frontal da corrida usa o escudo da outra mão. */
+    public boolean needsShield() {
+        return carry.map(DashCarry.Spec::guard).orElse(false);
+    }
+
+    /** Segue o chão: buraco ou parede encerra. */
+    public boolean grounded() {
+        return carry.map(DashCarry.Spec::ground).orElse(false);
+    }
 
     private static DataResult<DashSpec> check(DashSpec d) {
         if (!STOPS.contains(d.stop)) {

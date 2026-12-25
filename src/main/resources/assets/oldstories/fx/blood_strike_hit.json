@@ -1,0 +1,18 @@
+{
+  "name": "Golpe de Sangue: respingo",
+  "radius": 0.8,
+  "length": 8,
+  "layers": [
+    {"type": "particle", "name": "lasca", "from": 0, "to": 0, "burst": 1, "essential": true,
+     "shape": {"kind": "sphere", "radius": 0.02}, "life": 2, "dir": "none", "speed": 0,
+     "size": [[0, 0.24], [1, 0.34]], "sprite": "oldstories:shadow_cut", "frames": "random",
+     "blend": "translucent", "bright": true, "color": "#ffffff", "size_var": 0.1,
+     "alpha": [[0, 1], [0.6, 1], [1, 0]]},
+    {"type": "particle", "name": "pingos", "from": 0, "to": 0, "burst": 7, "essential": true,
+     "shape": {"kind": "cone", "angle": 60, "length": 0.22}, "life": [5, 9], "dir": "away",
+     "speed": [0.12, 0.26], "drag": 0.88, "gravity": 0.03, "spin": [-0.2, 0.2],
+     "size": [[0, 0.11], [1, 0.05]], "sprite": "oldstories:shadow_tatter", "frames": "random",
+     "blend": "translucent", "bright": true, "color": "#ffffff", "size_var": 0.4,
+     "alpha": [[0, 1], [0.88, 1], [1, 0]]}
+  ]
+}

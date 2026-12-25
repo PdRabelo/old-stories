@@ -22,7 +22,7 @@ public final class WindupMotion {
     /** Um tick, antes da física do jogador. */
     public void tick(Player player) {
         ticks++;
-        if (ticks == Math.max(1, plan.windup() - STEP_LEAD)) {
+        if (ticks == (plan.stepAt() >= 0 ? Math.max(1, plan.stepAt()) : Math.max(1, plan.windup() - STEP_LEAD))) {
             MeleeMachine.applyStep(player, plan.step());
         }
     }
@@ -33,14 +33,14 @@ public final class WindupMotion {
 
     /** No preparo ela sai de graça (nada foi pago); depois do impacto corta a recuperação. Só o impacto segura. */
     public boolean canDodge() {
-        return ticks != plan.windup();
+        return ticks != plan.windup() && !(plan.rootAt() >= 0 && ticks < plan.windup());
     }
 
     public boolean rooted() {
-        return ticks >= plan.windup() && ticks < plan.windup() + plan.freeze();
+        return ticks >= (plan.rootAt() >= 0 ? plan.rootAt() : plan.windup()) && ticks < plan.windup() + plan.freeze();
     }
 
     public float moveFactor() {
-        return ticks < plan.windup() ? 1F : rooted() ? 0F : MeleeRules.get().cancel().recoverMove();
+        return rooted() ? 0F : ticks < plan.windup() ? 1F : MeleeRules.get().cancel().recoverMove();
     }
 }

@@ -1,0 +1,7 @@
+{
+  "name": "Maestria de Escudo",
+  "description": "Bloquear com o escudo custa menos stamina e deixa passar menos dano.",
+  "icon": "oldstories:ford_shield",
+  "passive": {"stats": {"block_bonus": 3, "block_cost_reduction": 6}},
+  "ranks": {"max": 5, "values": {"passive.stats.block_bonus": [3, 6, 9, 12, 15], "passive.stats.block_cost_reduction": [6, 12, 18, 24, 30]}, "milestones": {"3": {"passive.stats.guard_break_reduction": 50}, "5": {"passive.stats.block_arc_bonus": 30}}, "notes": {"3": "A guarda quebrada dura a metade do tempo.", "5": "O bloqueio cobre 30° a mais."}}
+}

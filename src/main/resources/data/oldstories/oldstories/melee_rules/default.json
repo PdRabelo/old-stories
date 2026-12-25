@@ -23,6 +23,16 @@
       1.0,
       0.5,
       0.25
+    ],
+    "boss_immunity_ticks": 200,
+    "boss_mobs": [
+      "oldstories:crypt_watcher",
+      "oldstories:stubble_reaper",
+      "oldstories:tower_gargoyle",
+      "oldstories:wendigo"
+    ],
+    "unmovable_mobs": [
+      "oldstories:crypt_watcher"
     ]
   },
   "size_stun": {
@@ -41,6 +51,7 @@
     "margin": 0.8
   },
   "cancel": {
+    "skill_from": 3,
     "windup": true,
     "active": false,
     "recover_from": 0,

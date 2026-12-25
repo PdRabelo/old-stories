@@ -1,0 +1,14 @@
+{
+  "name": "Enxame Rúnico: sai",
+  "radius": 0.3,
+  "length": 6,
+  "layers": [
+    {"type": "particle", "name": "sopro", "from": 0, "to": 0, "burst": 4,
+     "sprite": "oldstories:arcane_spark", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "point"}, "life": [4, 6], "dir": "back", "speed": [0.03, 0.09], "spread": 0.03,
+     "drag": 0.85, "size": [[0, 0.045], [1, 0.01]], "color": [[0, "#cbb8f0"], [1, "#8a74c9"]],
+     "alpha": [[0, 0.9], [1, 0]]},
+    {"type": "sound", "name": "som_seta", "from": 0, "to": 0, "sound": "oldstories:fx.rune_swarm_dart",
+     "volume": 0.3, "pitch_var": 0.08}
+  ]
+}

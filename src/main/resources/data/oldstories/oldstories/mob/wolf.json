@@ -4,7 +4,8 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/wolf.png",
-  "size": "small", "health": 45,
+  "size": "small",
+  "health": 32,
   "damage": 7,
   "defense": 1,
   "speed": 0.3,
@@ -27,10 +28,10 @@
     "calm_ticks": 30,
     "warn_anim": "growl",
     "warn_sound": {
-      "sound": "minecraft:entity.wolf.growl",
-      "volume": 1.0,
-      "pitch": 0.85,
-      "pitch_jitter": 0.08
+      "sound": "oldstories:fx.mob_wolf_growl",
+      "volume": 0.8,
+      "pitch": 1.0,
+      "pitch_jitter": 0.03
     },
     "warn_sound_ticks": 28,
     "alert_range": 10.0,
@@ -38,31 +39,31 @@
     "alert_anim_ticks": 28,
     "alert_delay_ticks": 25,
     "alert_sound": {
-      "sound": "minecraft:entity.wolf.howl",
+      "sound": "oldstories:fx.mob_wolf_howl",
       "volume": 2.0,
-      "pitch": 0.95,
-      "pitch_jitter": 0.05
+      "pitch": 1.0,
+      "pitch_jitter": 0.02
     }
   },
   "sounds": {
     "ambient": {
-      "sound": "minecraft:entity.wolf.ambient",
-      "volume": 0.6,
-      "pitch": 0.85,
-      "pitch_jitter": 0.08
+      "sound": "oldstories:fx.mob_wolf_ambient",
+      "volume": 0.5,
+      "pitch": 1.0,
+      "pitch_jitter": 0.06
     },
     "ambient_interval_ticks": 220,
     "hurt": {
-      "sound": "minecraft:entity.wolf.hurt",
-      "volume": 0.9,
-      "pitch": 0.9,
-      "pitch_jitter": 0.08
+      "sound": "oldstories:fx.mob_wolf_hurt",
+      "volume": 0.8,
+      "pitch": 1.0,
+      "pitch_jitter": 0.05
     },
     "death": {
-      "sound": "minecraft:entity.wolf.death",
-      "volume": 0.9,
-      "pitch": 0.9,
-      "pitch_jitter": 0.08
+      "sound": "oldstories:fx.mob_wolf_death",
+      "volume": 0.8,
+      "pitch": 1.0,
+      "pitch_jitter": 0.03
     }
   },
   "spacing": {
@@ -97,10 +98,10 @@
         "cooldown_ticks": 18,
         "turn_speed": 30,
         "sound": {
-          "sound": "minecraft:entity.wolf.growl",
-          "volume": 0.6,
-          "pitch": 1.25,
-          "pitch_jitter": 0.08
+          "sound": "oldstories:fx.mob_wolf_bite_warn",
+          "volume": 0.8,
+          "pitch": 1.0,
+          "pitch_jitter": 0.04
         },
         "hits": [
           {
@@ -110,10 +111,10 @@
             "arc": 90,
             "knockback": 0.15,
             "sound": {
-              "sound": "minecraft:entity.fox.bite",
+              "sound": "oldstories:fx.mob_wolf_bite",
               "volume": 1.0,
-              "pitch": 0.75,
-              "pitch_jitter": 0.08
+              "pitch": 1.0,
+              "pitch_jitter": 0.05
             }
           }
         ],
@@ -138,10 +139,10 @@
         "cooldown_ticks": 24,
         "turn_speed": 24,
         "sound": {
-          "sound": "minecraft:entity.wolf.ambient",
-          "volume": 1.1,
-          "pitch": 1.15,
-          "pitch_jitter": 0.05
+          "sound": "oldstories:fx.mob_wolf_leap_warn",
+          "volume": 0.95,
+          "pitch": 1.0,
+          "pitch_jitter": 0.03
         },
         "lunges": [
           {
@@ -160,10 +161,10 @@
             "lock_ticks": 4,
             "knockback": 0.35,
             "sound": {
-              "sound": "minecraft:entity.fox.bite",
+              "sound": "oldstories:fx.mob_wolf_leap_bite",
               "volume": 1.0,
-              "pitch": 0.65,
-              "pitch_jitter": 0.08
+              "pitch": 1.0,
+              "pitch_jitter": 0.05
             }
           }
         ]

@@ -1159,25 +1159,25 @@ def petrify(img):
 
 
 def mob_json(ident, name):
-    stone = lambda vol, pitch: {"sound": "minecraft:block.deepslate_bricks.break", "volume": vol, "pitch": pitch,
-                                "pitch_jitter": 0.1}
-    swing = lambda vol, pitch: {"sound": "minecraft:entity.ravager.attack", "volume": vol, "pitch": pitch, "pitch_jitter": 0.08}
+    # sons próprios (art/forge/sound/receitas/tower_gargoyle.py): `oldstories:fx.mob_tower_gargoyle_<gesto>`; tom 1.0, o volume acerta o conjunto
+    snd = lambda name, volume=1.0, pitch=1.0, jitter=0.04: {"sound": f"oldstories:fx.mob_tower_gargoyle_{name}", "volume": volume,
+                                                           "pitch": pitch, "pitch_jitter": jitter}
     attacks = [
         {   # patada dupla rápida: arma em 5 ticks seguindo o alvo, duas garradas cruzadas, quase sem empurrão (pressão colada)
             "anim": "claw", "weight": 3, "min_range": 0, "max_range": 1.4, "length_ticks": TICKS(CLAW_LEN),
             "cooldown_ticks": 8, "turn_speed": 30, "track": True,
-            "sound": {"sound": "minecraft:block.grindstone.use", "volume": 0.35, "pitch": 0.8},
+            "sound": snd("claw_warn", 0.8),
             "effects": [{"tick": TICKS(CLAW_H1 - 0.12), "particle": DUST, "count": 6, "offset": [-0.9, 1.0, 0.2],
                          "spread": [0.2, 0.3, 0.2], "speed": 0.02},
                         {"tick": TICKS(CLAW_H2 - 0.12), "particle": DUST, "count": 6, "offset": [0.9, 1.0, 0.2],
                          "spread": [0.2, 0.3, 0.2], "speed": 0.02}],
             "hits": [
                 {"tick": TICKS(CLAW_H1), "damage": 0.6, "reach": 1.0, "arc": 120, "knockback": 0.12, "aoe": True,
-                 "sound": swing(0.9, 0.75),
+                 "sound": snd("claw_hit", 1.0),
                  "particles": [{"particle": SWEEP, "count": 2, "offset": [0.3, 1.0, 1.2], "spread": [0.5, 0.3, 0.3]},
                                {"particle": CRIT, "count": 8, "offset": [0, 1.0, 1.3], "spread": [0.5, 0.4, 0.4], "speed": 0.15}]},
                 {"tick": TICKS(CLAW_H2), "damage": 0.7, "reach": 1.0, "arc": 120, "knockback": 0.15, "aoe": True,
-                 "sound": swing(1.0, 0.65),
+                 "sound": snd("claw_hit", 1.0),
                  "particles": [{"particle": SWEEP, "count": 2, "offset": [-0.3, 1.0, 1.2], "spread": [0.5, 0.3, 0.3]},
                                {"particle": CRIT, "count": 10, "offset": [0, 1.0, 1.3], "spread": [0.5, 0.4, 0.4], "speed": 0.18}]},
             ],
@@ -1185,23 +1185,25 @@ def mob_json(ident, name):
         {   # rasante: sobe armando (asas ao alto), fecha as asas e mergulha mirando onde o alvo vai estar; garras no meio
             "anim": "swoop", "weight": 3, "min_range": 2.5, "max_range": 9.0, "length_ticks": TICKS(SWOOP_LEN),
             "cooldown_ticks": 30, "turn_speed": 30, "track": True,
-            "sound": {"sound": "minecraft:entity.phantom.swoop", "volume": 0.9, "pitch": 0.6},
+            "sound": snd("swoop_warn", 1.0),
+            "sounds": [dict(snd("swoop_air", 1.0), tick=TICKS(SWOOP_H) - 2)],         # o ar da passada toca sempre, mesmo esquivado; a pedra só no acerto
             "effects": [{"tick": TICKS(SWOOP_LUNGE), "particle": POOF, "count": 8, "offset": [0, 1.2, -0.4],
                          "spread": [0.8, 0.3, 0.4], "speed": 0.04}],
             "lunges": [{"tick": TICKS(SWOOP_LUNGE), "forward": 1.6, "up": 0.0}],
             "hits": [{"tick": TICKS(SWOOP_H), "damage": 1.2, "reach": 1.2, "arc": 160, "knockback": 0.6, "lift": 0.15,
-                      "aoe": True, "sound": swing(1.1, 0.6),
+                      "aoe": True, "sound": snd("swoop_hit", 1.1),
                       "particles": [{"particle": SWEEP, "count": 3, "offset": [0, 1.0, 1.0], "spread": [0.7, 0.3, 0.4]},
                                     {"particle": CRIT, "count": 12, "offset": [0, 1.0, 1.0], "spread": [0.6, 0.4, 0.6], "speed": 0.2}]}],
         },
         {   # lufada de asa: a pedra range ao armar, o ar varre o arco e afasta um pouco; emenda no rasante
             "anim": "buffet", "weight": 2, "min_range": 0.5, "max_range": 2.0, "length_ticks": TICKS(BUFFET_LEN),
             "cooldown_ticks": 10, "turn_speed": 20, "track": True, "follow_up": "swoop",
-            "sound": {"sound": "minecraft:block.grindstone.use", "volume": 0.45, "pitch": 0.65},
+            "sound": snd("buffet_warn", 1.0),
+            "sounds": [dict(snd("buffet_air", 1.0), tick=TICKS(BUFFET_H) - 2)],
             "effects": [{"tick": TICKS(BUFFET_H - 0.3), "particle": POOF, "count": 6, "offset": [0, 1.3, -0.6],
                          "spread": [0.9, 0.3, 0.3], "speed": 0.03}],
             "hits": [{"tick": TICKS(BUFFET_H), "damage": 0.9, "reach": 1.6, "arc": 170, "knockback": 0.5,
-                      "aoe": True, "sound": stone(1.0, 0.7),
+                      "aoe": True, "sound": snd("buffet_hit", 1.1),
                       "particles": [{"particle": PLUME, "count": 14, "offset": [0, 0.8, 1.4], "spread": [1.2, 0.4, 0.6], "speed": 0.1},
                                     {"particle": SWEEP, "count": 3, "offset": [0, 1.2, 1.4], "spread": [1.0, 0.3, 0.4]}]}],
         },
@@ -1211,12 +1213,10 @@ def mob_json(ident, name):
             "type": "ground_slam", "anim": "tower_fall", "windup_ticks": TICKS(FALL_H), "anim_ticks": TICKS(FALL_LEN),
             "cooldown_seconds": 12, "radius": 4.0, "damage": 22, "knockback": 1.6, "trigger_range": 7,
             "edge_color": [0.94, 0.51, 0.20], "fill_color": [0.36, 0.38, 0.46],
-            "sound": {"sound": "minecraft:block.grindstone.use", "volume": 0.55, "pitch": 0.6},
-            "hit_sound": {"sound": "minecraft:entity.generic.big_fall", "volume": 1.5, "pitch": 0.55},
-            # impacto em camadas: estrondo grave, pedra rachando e o baque metálico das garras no chão
-            "hit_sounds": [{"sound": "minecraft:entity.generic.explode", "volume": 0.8, "pitch": 0.55},
-                           {"sound": "minecraft:block.deepslate.break", "volume": 1.4, "pitch": 0.5},
-                           {"sound": "minecraft:block.anvil.land", "volume": 0.35, "pitch": 0.5}],
+            "sound": snd("slam_warn", 1.2),
+            "hit_sound": snd("slam_hit", 1.6, 1.0, 0.03),
+            # a cauda do impacto: o entulho que chove no círculo (toca junto com o `hit_sound`)
+            "hit_sounds": [snd("slam_debris", 1.3, 1.0, 0.04)],
             # o chão levanta em anéis do ponto do impacto: efeito V2 (art/forge/fx/skills/gargoyle_slam.py), só visual
             "fx": "oldstories:gargoyle_slam",
             "hit_particles": [
@@ -1235,7 +1235,7 @@ def mob_json(ident, name):
             "type": "rally_cry", "anim": "roar", "windup_ticks": TICKS(ROAR_H), "anim_ticks": TICKS(ROAR_LEN),
             "cooldown_seconds": 25, "radius": 28, "vertical": 24, "max_answers": 6, "alert_seconds": 20,
             "wake_dormant": True, "answer_delay_ticks": 20, "duration_seconds": 8, "amplifier": 0,
-            "sound": {"sound": "minecraft:entity.ravager.roar", "volume": 1.6, "pitch": 0.7},
+            "sound": snd("roar", 2.0, 1.0, 0.02),            # volume acima de 1 só alcança as pequenas (raio de 28 blocos)
             # visual (art/forge/fx/skills/gargoyle_rally.py): anel de brasa no impacto, bufe "Brasa chamada" com brasas
             # no corpo, e o fio de brasa até cada atendida (partículas do servidor)
             "effect": "oldstories:ember_call", "fx": "oldstories:gargoyle_rally", "link": {},
@@ -1247,6 +1247,8 @@ def mob_json(ident, name):
         "size": "large", "nature": "construct", "health": 240, "damage": 15, "defense": 14, "speed": 0.25, "follow_range": 36, "xp": 140,
         "coins_min": 10, "coins_max": 22,
         "abilities": abilities,
+        "sounds": {"ambient": snd("ambient", 0.6, 1.0, 0.05), "ambient_interval_ticks": 320,
+                   "hurt": snd("hurt", 1.0, 1.0, 0.05), "death": snd("death", 1.5, 1.0, 0.03)},
         "model": {
             "geo": f"oldstories:{ident}", "width": 1.3, "height": 2.0, "hurt_ticks": TICKS(HURT_LEN),
             "family": "gargoyle", "family_death_range": 48,     # líder: quando morre, a brasa das menores apaga
@@ -1260,10 +1262,8 @@ def mob_json(ident, name):
                         "rest_ticks": 80, "leash_range": 40, "regen_per_second": 0.08,
                         "family_wake_range": 24,        # acorda se uma menor apanha a menos de 24 blocos
                         "rest_anim": "recover", "rest_anim_ticks": TICKS(REST_LEN),
-                        "wake_sound": {"sound": "minecraft:block.deepslate_bricks.break", "volume": 1.4, "pitch": 0.5},
-                        # o grito: rugido grave + guincho agudo por cima da pedra rachando (vanilla; versão sintetizada depois)
-                        "wake_sounds": [{"sound": "minecraft:entity.ravager.roar", "volume": 1.3, "pitch": 0.8},
-                                        {"sound": "minecraft:entity.ghast.hurt", "volume": 0.8, "pitch": 0.55}],
+                        # um som só, de 2 s: a casca rachando até o grito, que cai aos 1,0 s (a boca abre, as asas estalam)
+                        "wake_sound": snd("wake", 1.8, 1.0, 0.02),
                         "wake_particles": [
                             {"particle": PLUME, "count": 30, "anchor": "ground", "shape": "disc", "radius": 1.8,
                              "offset": [0, 0.15, 0], "spread": [0.1, 0.3, 0.1], "speed": 0.08},

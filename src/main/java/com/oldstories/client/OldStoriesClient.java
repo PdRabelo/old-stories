@@ -172,6 +172,7 @@ public class OldStoriesClient {
         modEventBus.addListener(com.oldstories.client.render.AnimatedPieceRenderer::registerModels);
         modEventBus.addListener(com.oldstories.client.render.SpinPieceRenderer::registerModels);
         modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> StatusTintLayer.register(e));   // lama nas pernas
+        modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> com.oldstories.client.melee.BodyAnchorLayer.register(e));
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
@@ -182,6 +183,8 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ItemCard::onTooltip);   // a ficha do item (depois das outras)
         NeoForge.EVENT_BUS.addListener(ItemCard::onColor);                // a moldura da ficha
         NeoForge.EVENT_BUS.addListener(FxClient::onClientTick);          // efeitos V2
+        NeoForge.EVENT_BUS.addListener(ClientLeyLine::onClientTick);     // Linha de Ley: a câmera risca
+        NeoForge.EVENT_BUS.addListener(ClientLeyLine::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(FxClient::onRenderLevel);         // camadas desenhadas (decalque)
         NeoForge.EVENT_BUS.addListener(FxClient::onCameraAngles);        // tremor de câmera V2
         NeoForge.EVENT_BUS.addListener(FxClientCommands::register);     // /osfx (depuração dos efeitos V2)
@@ -195,6 +198,8 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderPlayerPost);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(DamageNumberRenderer::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.BossSpeech::onRenderLevel);   // falas do chefe
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.BossSpeech::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.StatusIconRenderer::onRenderLevel);   // estados em cima do mob
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.BossDebugRenderer::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(InventoryCoinsOverlay::onRender);
@@ -207,12 +212,18 @@ public class OldStoriesClient {
 
         // Ganchos que o registro de pacotes (lado comum) usa para abrir e fechar telas.
         ClientBridge.playFx = FxClient::play;
+        ClientBridge.leyLine = ClientLeyLine::onPayload;
         ClientBridge.meleeAnim = com.oldstories.client.melee.ClientMelee::onRemote;
         ClientBridge.dash = com.oldstories.client.melee.ClientDash::onDash;
         ClientBridge.skillAnim = com.oldstories.client.melee.ClientDash::onAnim;
+        ClientBridge.dashStop = com.oldstories.client.melee.ClientDash::onStop;
+        ClientBridge.heldFx = com.oldstories.client.melee.ClientHeldFx::onHeld;
+        ClientBridge.leap = com.oldstories.client.melee.ClientLeap::onLeap;
+        ClientBridge.grip = com.oldstories.client.melee.ClientGrip::onGrip;
         ClientBridge.windup = com.oldstories.client.melee.ClientWindup::onWindup;
         ClientBridge.meleeHit = com.oldstories.client.melee.ClientMelee::onHit;
         ClientBridge.bossDebug = com.oldstories.client.render.BossDebugRenderer::receive;
+        ClientBridge.bossLine = com.oldstories.client.render.BossSpeech::receive;
         ClientBridge.releaseFx = FxClient::release;
         ClientBridge.zoneTick = FxClient::zoneTick;
         ClientBridge.projectileTick = FxClient::projectileTick;
@@ -241,6 +252,8 @@ public class OldStoriesClient {
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, StatsHud.ID, StatsHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, SkillBarHud.ID, SkillBarHud::render);
+        event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, com.oldstories.client.hud.BossBarHud.ID,
+                com.oldstories.client.hud.BossBarHud::render);                                    // a espada do chefe
         event.registerAbove(VanillaGuiLayers.HOTBAR, QuestTrackerHud.ID, QuestTrackerHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.WorkshopHud.ID,
                 com.oldstories.client.hud.WorkshopHud::render);                            // modo oficina
@@ -249,6 +262,8 @@ public class OldStoriesClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ClientSmithing.HUD, ClientSmithing::render);  // mini-jogos
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.melee.MeleeReachHud.ID,
                 com.oldstories.client.melee.MeleeReachHud::render);                       // alcance do golpe
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.hud.ChargeHud.ID,
+                com.oldstories.client.hud.ChargeHud::render);                             // carga da Lança de Pedra
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, FxClient.SCREEN_LAYER, FxClient::renderScreen);   // clarão V2
         event.registerAboveAll(FxDebug.LAYER, FxDebug::render);                                                   // /osfx debug
     }
@@ -256,6 +271,7 @@ public class OldStoriesClient {
     /** Projéteis mágicos não têm modelo; o visual vem das partículas. */
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.SWARM_DART.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.RPG_MOB.get(), TexturedHumanoidRenderer::new);
         event.registerEntityRenderer(ModEntities.GEO_RPG_MOB.get(), GeoRpgMobRenderer::new);
         event.registerEntityRenderer(ModEntities.NPC.get(), TexturedHumanoidRenderer::new);
@@ -281,6 +297,8 @@ public class OldStoriesClient {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                 com.oldstories.client.render.PosterLayout::reload);
         event.registerReloadListener(FxDefinitions.INSTANCE);   // efeitos V2: assets/<ns>/fx/*.json
+        event.registerReloadListener(com.oldstories.client.melee.WeaponPoints.INSTANCE);   // assets/<ns>/weapon_points/
+        event.registerReloadListener(com.oldstories.client.melee.ShieldPoints.INSTANCE);   // assets/<ns>/shield_points/
         event.registerReloadListener(StatusFxDefinitions.INSTANCE);   // visual de status: assets/<ns>/status_fx/
     }
 
@@ -298,6 +316,8 @@ public class OldStoriesClient {
         ClientSkillTree.reset();
         CombatMode.resetClient();
         ClientDamageNumbers.reset();
+        com.oldstories.client.render.BossSpeech.reset();
+        com.oldstories.client.hud.BossBarHud.reset();
         ClientQuestLog.reset();
         ClientProfessions.reset();
         ClientWorkshop.reset();

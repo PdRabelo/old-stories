@@ -636,6 +636,10 @@ def _snd(sound, volume, pitch):
     return {"sound": sound, "volume": volume, "pitch": pitch}
 
 
+def _own(name, volume, jitter=0.03):
+    return {"sound": f"oldstories:fx.mob_ford_pike_{name}", "volume": volume, "pitch": 1.0, "pitch_jitter": jitter}
+
+
 def _dangle(m):
     """Balanço no cliente: a inclinação do corpo pela subida e descida (só o salto e o mergulho de verdade movem
     isso: no nado plano fica quieto) e as linhas dos anzóis arrastando na água."""
@@ -651,7 +655,7 @@ def _dangle(m):
 
 
 def mob_json(m, ident, name):
-    snap = _snd("minecraft:entity.evoker_fangs.attack", 0.55, 1.9)            # estalo de mandíbula
+    snap = _own("bite", 1.0)                                                  # estalo de mandíbula
     bubble = lambda tick, n, spread, speed=0.05, offset=(0, 0.25, 0): {
         "tick": tick, "particle": {"type": "minecraft:bubble"}, "count": n, "anchor": "mob",
         "offset": list(offset), "spread": spread, "speed": speed}
@@ -672,7 +676,7 @@ def mob_json(m, ident, name):
                 # mirando onde o alvo vai estar (o "forward" é o teto); a direção trava ali.
                 {"anim": "bite", "weight": 3, "min_range": 1.5, "max_range": 4.0, "length_ticks": TICKS(BITE_LEN),
                  "cooldown_ticks": 40, "turn_speed": 16,
-                 "sound": _snd("minecraft:block.bubble_column.whirlpool_inside", 0.7, 1.7),
+                 "sound": _own("bite_warn", 0.8, 0.02),
                  "effects": [bubble(2, 4, [0.15, 0.1, 0.15], 0.06), bubble(6, 5, [0.2, 0.15, 0.2], 0.08)],
                  "lunges": [{"tick": 2, "forward": -0.12},
                             {"tick": TICKS(BITE_LUNGE), "forward": 1.4}],
@@ -682,7 +686,7 @@ def mob_json(m, ident, name):
                 {"anim": "nip", "weight": 1, "min_range": 0, "max_range": 0.8, "length_ticks": TICKS(NIP_LEN),
                  "cooldown_ticks": 20, "turn_speed": 22,
                  "hits": [{"tick": TICKS(NIP_HIT), "damage": 0.67, "reach": 0.0, "arc": 90, "reach_up": 0.6,
-                           "sound": _snd("minecraft:entity.evoker_fangs.attack", 0.4, 2.0)}]},
+                           "sound": _own("nip", 0.7)}]},
             ],
             "ambient": [
                 {"particle": {"type": "minecraft:bubble"}, "count": 1, "anchor": "mob", "offset": [0, 0.3, 0],
@@ -691,15 +695,15 @@ def mob_json(m, ident, name):
             "dangle": _dangle(m),
         },
         "movement": {"stroll": 0.8, "chase": 1.2, "return_home": 1.0},
-        "sounds": {"ambient": _snd("minecraft:entity.fish.swim", 0.25, 1.3), "ambient_interval_ticks": 220,
-                   "hurt": _snd("minecraft:entity.cod.hurt", 0.9, 0.9),
-                   "death": _snd("minecraft:entity.cod.death", 0.9, 0.9)},
+        "sounds": {"ambient": _own("ambient", 0.35, 0.05), "ambient_interval_ticks": 220,
+                   "hurt": _own("hurt", 0.8, 0.04),
+                   "death": _own("death", 0.8, 0.02)},
         "swim": {
             "cruise_speed": 3.75, "accel": 24, "turn_rate": 18, "surface_gap": 0.1, "min_depth": 1.0,
             "school_radius": 4.0, "give_up_ticks": 80,
             "leap": {"per_minute": 2.0, "combat_chance": 0.2, "height": 1.2, "distance": 2.5, "max_depth": 1.5,
                      "anim": "leap", "anim_ticks": TICKS(LEAP_LEN),
-                     "splash_sound": _snd("minecraft:entity.generic.splash", 0.45, 1.5),
+                     "splash_sound": _own("splash", 0.6, 0.05),
                      "splash_particles": splash},
             "stranded": {"anim": "flop", "hop_ticks": 14, "hop_speed": 0.2, "hop_up": 0.38, "search": 4,
                          "air_ticks": 60},

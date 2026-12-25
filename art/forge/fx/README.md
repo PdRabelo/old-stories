@@ -211,6 +211,10 @@ python -m forge.fx.v2 selftest               # gerador e ruído contra o Java (j
   ponto do acerto. Sem `fx`, o visual antigo por elemento (V1). `"muzzle": [frente, baixo, direita]` (blocos, a partir do olho) faz o
   projétil sair da mão e mirar no ponto da mira; do olho, a fita fica colada na câmera. A fita some perto da câmera e
   vista de ponta (só no jogo; a prévia não tem câmera perto).
+- **Projétil em arco** (Bola de Fogo): `"arc": {"ticks": [perto, longe], "height": [perto, longe]}` no evento `projectile` leva
+  até o ponto-alvo por cima de obstáculos; sob teto baixo o arco se achata. Com a fase `"land": {"ticks": n}`, a skill espera a
+  queda e os eventos dessa fase acontecem onde o projétil caiu (chão, parede ou mob). `"target": {..., "lock": "release"}` trava a
+  mira ao soltar, e a telegrafia aparece aí e fica até a queda.
 - `fx.ribbon(...)`: fita virada para a câmera pelo caminho que a instância andou (`FxRibbonLayer`), da posição de agora
   para trás até `age` ticks e `max_length` blocos; `width`, `color`, `alpha` ao longo dela (0 cabeça, 1 cauda);
   textura em `textures/fx/` com `u` atravessando e `v` correndo (`uv_length`, `scroll`); `translucent` ou `additive`.
@@ -248,7 +252,16 @@ python -m forge.fx.v2 selftest               # gerador e ruído contra o Java (j
 - `python -m forge.fx.v2.compose shot <skill> <disparo> <voo> <atravessa> <acerto> --hits 4,7,10 [--behind]`: o projétil
   inteiro contra uma fila de mobs, com som; `--behind` põe a câmera atrás do conjurador. A malha presa a um projétil
   agora acompanha o `motion` na prévia (antes ficava parada na origem).
+- `python -m forge.fx.v2.compose lob <skill> [--rank 5] [--behind] [--name arco]`: a skill de projétil em arco inteira (conjuração,
+  voo, telegrafia, queda e zona), lida do `skill()`, por cima de um muro e contra três mobs.
 - **Raio por rank:** `phases.<fase>.radius` (efeito da fase, ex.: a telegrafia da conjuração) e `radius` nos eventos
   `fx`; -1 (padrão) = o raio de projeto. A Explosão Arcana sobe os dois junto com `target.radius` nos ranks 4 e 5.
 - `python -m forge.fx.v2.pov <mob> <golpe> <skill> --phase N --dist 10 --side 0 --sheet 15,54,62`: o que o jogador vê,
   em perspectiva, no salão (`--hall`), com o mob, decalques, luzes, partículas, telas e sons do golpe. ~1 min.
+- `python -m forge.fx.v2.cena <mob> <momento> <skill> [--terceira] [--dist 3] [--side 0] [--sheet 12,18] [--tag x]`: a cena
+  inteira, em primeira ou terceira pessoa, com o mob animado e as linhas do tempo do JSON dele. `momento` é um golpe ou `fase2`,
+  `fase3`, `fim`, `sumir`, `atordoar`, `acordar` (as deixas fora de golpe: `phases[].fx`, `defeat.fx`, `minion.wake_fx`/`vanish_fx`).
+- `python -m forge.gui.falas <mob> <momento> <skill>`: a mesma cena com as falas e a barra do chefe por cima, na fonte do jogo.
+- **Deixa num osso** (`anchor: "bone"`): o `offset` é em unidades do geo (32 por bloco com k=2), não em pixels do modelo.
+- **O alcance de um golpe de mob** medido do centro dele é `largura/2 + 0,83 + reach`: é esse o raio que se desenha no chão
+  (`fx/skills/shade_blows.py`, `area`). Em chefe e lacaio a área é redonda; nos outros, é a caixa do Minecraft.

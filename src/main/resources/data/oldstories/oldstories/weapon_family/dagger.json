@@ -1,4 +1,5 @@
 {
+  "skill_power": 200,
   "name": "Adaga",
   "hands": 1,
   "charge_ticks": 10,
@@ -20,7 +21,7 @@
       "windup": 3,
       "active": 2,
       "recover": 4,
-      "power": 65,
+      "power": 32,
       "shape": {
         "type": "arc",
         "angle": 80,
@@ -32,7 +33,7 @@
       "windup": 3,
       "active": 2,
       "recover": 4,
-      "power": 65,
+      "power": 32,
       "shape": {
         "type": "arc",
         "angle": 80,
@@ -44,7 +45,7 @@
       "windup": 3,
       "active": 2,
       "recover": 4,
-      "power": 65,
+      "power": 32,
       "shape": {
         "type": "arc",
         "angle": 80,
@@ -56,7 +57,7 @@
       "windup": 3,
       "active": 2,
       "recover": 8,
-      "power": 100,
+      "power": 50,
       "shape": {
         "type": "arc",
         "angle": 80,
@@ -69,7 +70,7 @@
     "windup": 2,
     "active": 2,
     "recover": 10,
-    "power": 200,
+    "power": 124,
     "shape": {
       "type": "line",
       "width": 0.8,

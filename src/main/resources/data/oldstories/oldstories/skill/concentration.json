@@ -1,0 +1,7 @@
+{
+  "name": "Concentração",
+  "description": "Golpe fraco não interrompe você, e a conjuração fica mais rápida.",
+  "icon": "oldstories:skill_concentration",
+  "passive": {"stats": {"cast_interrupt_threshold": 3, "cast_speed": 2}},
+  "ranks": {"max": 5, "values": {"passive.stats.cast_interrupt_threshold": [3, 6, 9, 12, 15], "passive.stats.cast_speed": [2, 4, 6, 8, 10]}, "milestones": {"5": {"passive.stats.cast_forgive": 1}}, "notes": {"5": "Em cada conjuração, o primeiro golpe que interromperia não interrompe."}}
+}

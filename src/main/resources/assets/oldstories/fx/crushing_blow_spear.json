@@ -26,10 +26,12 @@
      "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
     {"type": "camera_shake", "name": "tremor", "from": 0, "to": 4, "intensity": [[0, 1.0], [1, 0]],
      "range": [3, 8], "freq": 11, "roll": 0.2},
+    {"type": "sound", "name": "som_ponta", "from": 0, "to": 0,
+     "sound": "oldstories:fx.crushing_blow_pierce", "volume": 1.0, "pitch_var": 0.05, "source": "player"},
     {"type": "sound", "name": "som_vento", "from": 0, "to": 0, "sound": "minecraft:item.trident.throw",
-     "volume": 0.8, "pitch": 0.75, "pitch_var": 0.05, "source": "player"},
-    {"type": "sound", "name": "som_pes", "from": 0, "to": 0, "sound": "minecraft:block.rooted_dirt.break",
-     "volume": 0.6, "pitch": 0.9, "pitch_var": 0.05, "source": "player", "surface": "break",
+     "volume": 0.6, "pitch": 0.95, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_pes", "from": 1, "to": 1, "sound": "minecraft:block.rooted_dirt.break",
+     "volume": 0.5, "pitch": 0.9, "pitch_var": 0.05, "source": "player", "surface": "break",
      "offset": [0.0, 0.1, 0]}
   ]
 }

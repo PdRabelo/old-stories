@@ -1,4 +1,5 @@
 {
+  "skill_power": 215,
   "name": "Lança",
   "hands": 1,
   "charge_ticks": 12,
@@ -19,7 +20,7 @@
       "windup": 4,
       "active": 2,
       "recover": 7,
-      "power": 100,
+      "power": 50,
       "shape": {
         "type": "line",
         "width": 0.8,
@@ -31,7 +32,7 @@
       "windup": 4,
       "active": 2,
       "recover": 7,
-      "power": 100,
+      "power": 50,
       "shape": {
         "type": "line",
         "width": 0.8,
@@ -43,7 +44,7 @@
       "windup": 5,
       "active": 2,
       "recover": 10,
-      "power": 130,
+      "power": 65,
       "shape": {
         "type": "line",
         "width": 0.8,
@@ -56,7 +57,7 @@
     "windup": 4,
     "active": 4,
     "recover": 12,
-    "power": 200,
+    "power": 124,
     "shape": {
       "type": "line",
       "width": 1.0,

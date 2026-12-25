@@ -1,0 +1,13 @@
+{
+  "name": "Lâmina Faminta: o risco nasce",
+  "radius": 1.0,
+  "length": 12,
+  "layers": [
+    {"type": "blade", "name": "nasce", "from": 3, "to": 8, "grow": [[0, 0.05], [1, 1.0]], "line": 0.08,
+     "inner": 0.0, "outer": 1.0, "texture": "oldstories:shadow_line_live", "alpha": 1.0,
+     "blend": "translucent", "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1},
+    {"type": "blade", "name": "fica", "from": 9, "to": 11, "grow": 1.0, "line": 0.08, "inner": 0.0,
+     "outer": 1.0, "texture": "oldstories:shadow_line_live", "alpha": 1.0, "blend": "translucent",
+     "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1}
+  ]
+}

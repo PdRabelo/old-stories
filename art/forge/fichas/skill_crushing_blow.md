@@ -1,5 +1,8 @@
 # Ficha: Golpe Esmagador (`crushing_blow`), G1 do Guerreiro
 
+> **Sons, versão 2 (2026-12-24): em prévia, não instalados.** O usuário achou os da primeira "meio paias" no jogo: saíam iguais ao golpe pesado
+> e abafados. Receita `crushing`, um som por arma (o machado, a lança e as armas curtas não tinham o seu); `crushing_blow_stab` é novo.
+>
 > Status: **visual, animação e sons aprovados; instalada em 2026-12-22; o Java compila, aguarda teste no jogo** | regras de `docs/CLASSE_GUERREIRO.md` §4 (aprovadas); aqui se
 > decide o tempo, a leitura, o visual, o som, o Java que falta e três correções à spec (seção "Decidido")
 

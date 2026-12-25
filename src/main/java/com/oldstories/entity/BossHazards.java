@@ -57,6 +57,7 @@ public class BossHazards {
         moving.clear();
         waiting.clear();
         later.clear();
+        lastWave.clear();
     }
 
     /** Toca um efeito V2 daqui a {@code ticks} ticks (continua mesmo que o golpe acabe). */
@@ -68,6 +69,13 @@ public class BossHazards {
     private SpellZone zone(ServerLevel level, String fx, Vec3 at, Vec3 dir) {
         return SpellZone.spawn(level, at, dir, BossKit.fxId(fx, mob.bossPhaseNumber()), 0F, level.getRandom().nextLong(), mob);
     }
+
+    /**
+     * Ondas do mesmo leque a menos disto uma da outra ferem a mesma pessoa uma vez só: de perto, cinco meias-luas saíam
+     * do corpo do chefe quase juntas e davam cinco golpes em um segundo, sem resposta possível entre eles.
+     */
+    private static final int WAVE_GAP = 10;
+    private final java.util.Map<UUID, Long> lastWave = new java.util.HashMap<>();
 
     /** Solta as ondas de um golpe, em leque, a partir de onde o mob está virado. */
     public void launch(ServerLevel level, BossKit.Wave wave, boolean ground, float damageMul) {
@@ -87,6 +95,8 @@ public class BossHazards {
                 m.zone = zone(level, wave.fx().get(), start, dir);
             }
             moving.add(m);
+            com.oldstories.lab.LabTap.waveLaunched(mob, key("~onda" + i), start, dir, wave.speed() / 20.0, wave.range(),
+                    wave.width() * 0.5);
         }
         wave.sound().ifPresent(sound -> sound.play(level, mob));
     }
@@ -285,7 +295,14 @@ public class BossHazards {
                 if (!hit.add(p.getUUID())) {
                     continue;
                 }
-                boolean landed = p.hurt(mob.damageSources().mobAttack(mob), damage(wave.damage() * damageMul));
+                long now = level.getGameTime();
+                Long last = lastWave.get(p.getUUID());
+                if (last != null && now - last < WAVE_GAP) {
+                    continue;
+                }
+                lastWave.put(p.getUUID(), now);
+                boolean landed = mob.hurtVictim(p, mob.damageSources().mobAttack(mob),
+                        damage(wave.damage() * damageMul));
                 if (target == p) {
                     targetTouched = p.getUUID();
                     targetLanded = landed;
@@ -373,7 +390,8 @@ public class BossHazards {
             boolean landedOnTarget = false;
             for (Player p : level.getEntitiesOfClass(Player.class, new AABB(at, at).inflate(r), BossHazards::valid)) {
                 if (p.getBoundingBox().getCenter().distanceTo(at) <= r + 0.5) {
-                    boolean landed = p.hurt(mob.damageSources().mobAttack(mob), damage(scar.damage() * damageMul));
+                    boolean landed = mob.hurtVictim(p, mob.damageSources().mobAttack(mob),
+                            damage(scar.damage() * damageMul));
                     if (p == target) {
                         touched = p.getUUID();
                         landedOnTarget = landed;

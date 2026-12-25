@@ -1,0 +1,27 @@
+{
+  "name": "Bolha d'Água: treme",
+  "radius": 1.0,
+  "length": 10,
+  "layers": [
+    {"type": "mesh", "name": "frouxa", "from": 0, "to": 9, "essential": true, "form": "sphere",
+     "segments": 36, "rings": 16,
+     "radius": [[0, 1.12], [0.18, 1.1984], [0.34, 1.1088], [0.52, 1.2432], [0.68, 1.12], [0.86, 1.2992], [1, 1.232]],
+     "offset": [0, -0.2672, 0], "ripple": {"amp": 0.1, "lobes": 5, "speed": 1.7},
+     "sway": {"amp": 0.16, "freq": 0.6, "speed": 1.1}, "texture": "oldstories:water_bubble_skin",
+     "repeat": [1, 1], "scroll": [0.03, 0], "blend": "translucent", "color": "#ffffff",
+     "alpha": {"points": [[0, 0], [0.2, 0.12], [1, 0.2]], "ease": "smooth"}},
+    {"type": "particle", "name": "solta", "from": 0, "to": 9, "essential": true,
+     "sprite": "oldstories:water_bubble_drop", "frames": "random",
+     "shape": {"kind": "sphere", "radius": 1.12}, "offset": [0, 0.92, 0], "life": [9, 15],
+     "gravity": 0.045, "drag": 0.95, "collide": true, "size": [[0, 0.055], [1, 0.0385]], "size_var": 0.45,
+     "color": "#ffffff", "alpha": [[0, 1], [0.8, 0.9], [1, 0]], "rate": [[0, 2], [1, 7]], "dir": "away",
+     "speed": [0.03, 0.09]},
+    {"type": "particle", "name": "ferve", "from": 0, "to": 9, "rate": [[0, 2], [1, 5]],
+     "sprite": "oldstories:water_bubble_air", "frames": "random", "roll": false,
+     "shape": {"kind": "sphere", "radius": 0.784}, "offset": [0, 0.72, 0], "life": [5, 8], "dir": "up",
+     "speed": [0.06, 0.12], "size": [[0, 0.03], [1, 0.07]], "size_var": 0.5, "color": "#e6fbf2",
+     "alpha": [[0, 0.9], [0.8, 0.8], [1, 0]]},
+    {"type": "sound", "name": "som_treme", "from": 0, "to": 0,
+     "sound": "oldstories:fx.water_bubble_tremble", "volume": 0.6, "pitch_var": 0.04, "source": "player"}
+  ]
+}

@@ -5,6 +5,9 @@ novos entram aqui pela skill `/forge` (modelo em `.claude/skills/forge/bestiario
 opcional: mob que é "só um monstro" tem entrada curta. O andamento dos mobs da Campina (o que falta
 fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 
+> Vida e dano de hoje: o JSON de cada mob, com o porquê em `art/forge/lab/balanco/numeros.json` (balanço de 2026-12-25,
+> [BALANCO_COMBATE.md](BALANCO_COMBATE.md)). Os números citados nas seções abaixo podem ser os de antes.
+
 ## Índice
 
 | Mob | id | Papel | Nível | Região | Status |
@@ -12,17 +15,13 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 | Lobo | `wolf` | comum | 2 | Campina (bordas de mata, pastos) | instalado em 2026-11-29, aguardando compilar e testar |
 | Javali-de-barro | `mud_boar` | comum | 2 | Campina (margens de rio, lagoas e brejo) | instalado em 2026-11-29, aguardando teste no jogo |
 | Sapo-boi do Brejo | `bog_toad` | comum | 2 | Campina (brejos e margens de lagoa) | instalado em 2026-11-29, aguardando teste no jogo |
-| Saqueador | `bandit` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
-| Arqueiro Saqueador | `bandit_archer` | comum | 2 | — | instalado (modelo humanoide, sem entrada detalhada) |
-| Capitão Saqueador | `bandit_captain` | elite | 5 | — | instalado (modelo humanoide, sem entrada detalhada) |
 | Lobo Corrompido | `corrupted_wolf` | comum | 3 | Campina (cercas, matas e passos) | refeito do zero e instalado em 2026-11-29, aguardando teste no jogo |
-| Escorpião de Cinzas | `ash_scorpion` | comum | 4 | — | instalado (forja V3, sem entrada detalhada) |
-| Espírito de Cristal | `espirito_cristal` | — | 5 | Cavernas de cristal | instalado (forja V3, sem entrada detalhada) |
 | Wendigo | `wendigo` | — | 9 | — | instalado (forja V3, referência de qualidade, sem entrada detalhada) |
 | Sino-do-Céu | `sky_bell` | comum | 12 | Ilhas suspensas | instalado (forja V3, referência de qualidade, aguardando teste no jogo) |
 | Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 | Vigia do Sepulcro | `crypt_watcher` | mini-boss | 8 | Catacumbas do Reino central | instalado em 2026-11-29 (2 fases), aguardando compilar e testar |
-| Campeão Caído | `fallen_champion` | boss | 15 | Eco do campeão (instância do fim do Ato 1) | instalado em 2026-12-04 (3 fases, blocos 1 a 3 de Java), aguardando compilar e testar |
+| Campeão Caído | `fallen_champion` | boss | 15 | Eco do campeão (instância do fim do Ato 1) | reforma R0 a R8 instalada (3 fases, sombra, soldados, falas e barra próprias) em 2026-12-25; compila, aguardando teste no jogo |
+| Soldado sem Rosto | `faceless_soldier` | lacaio de chefe | 15 | Eco do campeão (só na fase 2 dele) | instalado em 2026-12-25, aguardando teste no jogo |
 | Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 | Ceifador de Restolho | `stubble_reaper` | elite | 6 | Campina (lavouras longe da vila, sítios abandonados) | instalado em 2026-12-14 (2 fases), aguardando compilar e testar |
 | Bocudo do Vau | `ford_pike` | comum | 2 | Campina (rio: vau, ponte, moinho, lagoas ligadas) | instalado em 2026-12-16 (primeiro mob que nada), aguardando compilar e testar |
@@ -210,13 +209,13 @@ o lobo muda o corrompido junto).
 
 | Papel | Nível | Região | Natureza | Status |
 |---|---|---|---|---|
-| boss | 15 | Eco do campeão: o castelo como ele lembra da noite da queda (instância do fim do Ato 1) | Corrompido (humanoide) / Abissal | instalado em 2026-12-04; bloco 1 de Java escrito, aguardando compilar e testar |
+| boss | 15 | Eco do campeão: o castelo como ele lembra da noite da queda (instância do fim do Ato 1) | Corrompido (humanoide) / Abissal | reforma R0 a R9 instalada em 2026-12-25 (`docs/CAMPEAO_REFORMA.md`); compila, medido no laboratório (249 s; vitória 34 / 58 / 72%), aguardando teste no jogo |
 
 **Conceito.** O campeão de torneio da casa caída, um homem do tamanho do jogador, de capa vinho rasgada e espada com uma fita azul no punho. Ele chegou tarde. Atrás dele se levanta a sombra do herói que a Igreja fez dele: a estátua da catedral, alta, vazia e translúcida, com a espada da estátua.
 
-**Em combate.** Espera de pé, com a espada cravada; quando alguém chega, saúda e entra em guarda. Luta como duelista: anda de lado mantendo distância, recua se apanha seguido e escolhe o golpe antes de vir. *Combos* de três golpes cujo final se lê pela pose (ponta na cintura: estocada; espada acima do ombro: varrida). **Corte Atrasado**: uma linha risca o chão, ele cruza a arena num passo-relâmpago e o corte só acende na linha meio segundo depois. *Leque de vento*, *salto no pilar* e *ricochete no pilar*.
+**Em combate.** Espera de pé, com a espada cravada; quando alguém chega, saúda e entra em guarda. Luta como duelista: anda de lado mantendo distância, recua se apanha seguido e escolhe o golpe antes de vir. *Combos* de três golpes cujo final se lê pela pose (ponta na cintura: estocada; espada acima do ombro: varrida). **Corte Atrasado**: uma linha risca o chão, ele cruza a arena num passo-relâmpago e o corte só acende na linha meio segundo depois. *Leque de vento*, *salto no pilar* (a sombra dele aparece no chão onde vai cair, 1 s antes) e *ricochete no pilar*.
 
-**Fases.** Aos 60% ele trava no meio do golpe, a cabeça cai de lado e a sombra sobe das costas (**A Noite**): a técnica continua, com trancos, e a sombra repete cada golpe 0,6 s depois, maior (**Eco da Sombra**). Entram a **Cruz** (dois passos em X que explodem) e as fendas. Aos 25% a sombra o ergue, joga de joelhos e se solta (**O Vão**): ele luta cansado, e o **Iai do Vão** apaga a arena inteira na sexta nota da caixinha de música. Para escapar, role nessa nota ou fique colado nele. O rosto vai sendo tomado a cada fase.
+**Fases.** Aos 60% ele trava no meio do golpe, a cabeça cai de lado e a sombra sobe das costas (**A Noite**): a técnica continua, com trancos, e a sombra repete cada golpe 0,6 s depois, maior (**Eco da Sombra**). Entram a **Cruz** (dois passos em X que explodem) e as fendas. No fim da troca de fase, quatro **soldados sem rosto** se levantam em volta e cada um dá um golpe. Aos 25% a sombra o ergue, joga de joelhos e se solta (**O Vão**): ele luta cansado, e o **Iai do Vão** apaga a arena inteira na sexta nota da caixinha de música. Para escapar, role nessa nota ou fique colado nele. O rosto vai sendo tomado a cada fase. A **sombra** solta voa em volta dele e tem golpes próprios (talho, mordida que traz o *Esquecimento*, garra que puxa, grito, varrida, mergulho); todos começam por uma mancha no chão, no tamanho exato do golpe. Ela não morre: golpe pesado ou skill a empurra e a atordoa.
 
 **Fim.** No zero de vida ele cai de joelhos, a sombra é arrancada com um grito e a caixinha termina a canção; a escolha fica com a quest.
 
@@ -225,6 +224,26 @@ o lobo muda o corrompido junto).
 **Lore.** ATO_1 §5. Na noite em que a filha da casa morreu de febre, ele ganhava um torneio na capital. A Igreja diz que ele morreu lutando contra uma horda.
 
 Arquivos: ficha `art/forge/fichas/fallen_champion.md`, script `art/forge/mobs/fallen_champion.py`, Java do kit de chefe `mob/BossKit.java`, `entity/BossMoveRunner.java`, `entity/goal/DuelistCombatGoal.java`.
+
+---
+
+## Soldado sem Rosto (`faceless_soldier`)
+
+![Soldado sem Rosto](../art/forge/out/faceless_soldier/01_contact.png)
+
+| Papel | Nível | Região | Natureza | Status |
+|---|---|---|---|---|
+| lacaio de chefe | 15 | Eco do campeão: quatro deles, na troca para a fase 2 do Campeão Caído; não nasce em nenhum outro lugar | Corrompido (humanoide) | instalado em 2026-12-25, aguardando teste no jogo |
+
+**Conceito.** Um guarda do castelo que o campeão matou naquela noite, de pé de novo dentro da lembrança dele: ainda com o corte reto que o partiu ao meio, e sem rosto, porque o campeão não lembra o rosto de ninguém que matou.
+
+**Em combate.** Levanta do chão em 2,2 s, puxando-se pela alabarda, e anda devagar até o jogador. Dá **um golpe só** e desaba em cinza. *Golpe reto*: a alabarda sobe acima da cabeça e desce em linha (2,6 blocos, 50°); um passo para o lado. *Ceifa*: o corpo inteiro torce e a lâmina varre baixo (2,5 blocos, meio círculo); um passo para trás. Nos dois, a sombra do golpe aparece no chão no tamanho exato, e o golpe dele nunca cai junto com um do Campeão nem de outro soldado. Quem não quiser esperar pode matá-lo (vida baixa) ou só fugir: em 12 s ele desaba sozinho.
+
+**Drops.** Nenhum, nem XP: é lembrança.
+
+**Lore.** ATO_1 §5.1 e §5.3. O corte é o do Iai do próprio campeão.
+
+Arquivos: ficha `art/forge/fichas/faceless_soldier.md`, script `art/forge/mobs/faceless_soldier.py`, efeitos `art/forge/fx/skills/faceless_soldier.py`, sons `art/forge/sound/receitas/faceless_soldier.py`.
 
 ---
 

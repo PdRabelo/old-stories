@@ -1,0 +1,7 @@
+{
+  "name": "Revide",
+  "description": "Cada golpe que você bloqueia acende uma marca no escudo, até 3, por 10 segundos. O próximo Golpe de Escudo gasta todas e bate mais forte. Com as 3, solta um clarão que fere quem estiver à frente.",
+  "icon": "oldstories:skill_riposte",
+  "passive": {"riposte": {"charge_power": 28, "max": 3, "ticks": 200, "marks": [[{"fx": "oldstories:riposte_charge_1", "bone": "player:rivet_1"}], [{"fx": "oldstories:riposte_charge_2", "bone": "player:rivet_2"}], [{"fx": "oldstories:riposte_charge_3", "bone": "player:rivet_3"}]], "spend_fx": ["oldstories:riposte_spend_1", "oldstories:riposte_spend_2"], "flash": {"strike": {"power": 50, "body": true, "max_targets": 16, "shape": {"type": "arc", "angle": 60, "range": 5.0}}, "fx": "oldstories:riposte_flash"}}},
+  "ranks": {"max": 5, "values": {"passive.riposte.charge_power": [28, 35, 42, 49, 56], "passive.riposte.flash.strike.power": [50, 60, 75, 85, 100]}, "milestones": {"3": {"passive.riposte.ticks": 400}, "5": {"passive.riposte.flash.strike.controls": [{"stun": 10, "max_size": "boss"}]}}, "notes": {"3": "As marcas duram 20 segundos.", "5": "O clarão atordoa por meio segundo."}}
+}

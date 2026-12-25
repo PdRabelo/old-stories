@@ -1,6 +1,7 @@
 package com.oldstories.entity;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
@@ -11,6 +12,7 @@ import com.oldstories.registry.ModEntities;
 import com.oldstories.skill.Element;
 import com.oldstories.spell.AffectKind;
 import com.oldstories.spell.AffectRule;
+import com.oldstories.spell.SpellActions;
 
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -22,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,6 +41,8 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import org.joml.Vector3f;
+
 /**
  * Projétil mágico sem gravidade. Com raio zero acerta um alvo; com raio maior que zero explode em área.
  * O elemento decide os combos (água molha; terra em alvo molhado vira lamaçal).
@@ -48,7 +53,13 @@ import net.minecraft.world.phys.Vec3;
  * contrário do voo). No cliente, o projétil para no ponto do acerto até o servidor tirá-lo (o rastro não passa da
  * parede pelo ping). Sem {@code flightFx}: partículas e sons fixos por elemento, mandados pelo servidor (o impacto,
  * se houver {@code impactFx}, ainda é efeito V2 pelo {@code FxNet}).
- * Quem pode ser acertado decide a {@link AffectRule} (hoje: jogador não acerta jogador nem NPC; decoração só onde
+ *
+ * <p><b>Arco</b> ({@link #lob}): início, fim, duração e altura são sincronizados e os dois lados andam pela mesma conta
+ * ({@link #arcAt}, a mesma do {@code sim.py} da forja), sem depender de pacote de posição.
+ *
+ * <p><b>Queda.</b> Com {@code landing}, o acerto final avisa a skill, que cuida do estouro (fase {@code land}).
+ *
+ * <p>Quem pode ser acertado decide a {@link AffectRule} (hoje: jogador não acerta jogador nem NPC; decoração só onde
  * o dono poderia quebrá-la).
  */
 public class SpellProjectile extends ThrowableProjectile {
@@ -63,6 +74,19 @@ public class SpellProjectile extends ThrowableProjectile {
     /** Quantos alvos ainda atravessa (o cliente também precisa: senão "pousa" o visual no primeiro). */
     private static final EntityDataAccessor<Integer> DATA_PIERCE =
             SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.INT);
+    /** Arco: duração em ticks (0 = voo reto), de onde sai, até onde vai e a altura do topo acima da reta. */
+    private static final EntityDataAccessor<Integer> DATA_ARC_TICKS =
+            SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Vector3f> DATA_ARC_FROM =
+            SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3f> DATA_ARC_TO =
+            SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Float> DATA_ARC_HEIGHT =
+            SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.FLOAT);
+    /** O arco mira um pouco abaixo do ponto, para acertar o chão em vez de parar rente a ele. */
+    private static final double ARC_SINK = 0.15;
+    /** Ticks a mais que o arco segue caindo se o chão não estiver onde se mirou. */
+    private static final int ARC_EXTRA_TICKS = 40;
     private static final ParticleOptions EARTH_DUST =
             new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
 
@@ -83,6 +107,34 @@ public class SpellProjectile extends ThrowableProjectile {
     /** Quem já foi atravessado (nos dois lados): não acerta de novo enquanto passa por dentro dele. */
     private final java.util.Set<Integer> pierced = new java.util.HashSet<>();
 
+    /** Passo do arco já andado (cada lado conta o seu). */
+    private int arcStep = -1;
+    /** Quem quer saber onde caiu (servidor); com ele, o estouro é da skill. */
+    @Nullable private Consumer<Vec3> landing;
+
+    /** Quem fica com o acerto final no lugar do dano e do estouro (prender, {@code spell.Captures}). */
+    @FunctionalInterface
+    public interface Catcher {
+        /** @param target quem foi acertado, ou null (bloco, fim do alcance); {@code at}: onde encostou (não os pés do mob) */
+        void caught(@Nullable LivingEntity target, Vec3 at);
+    }
+
+    /**
+     * O que só algumas skills usam. {@code fxScale}: raio dos efeitos do projétil (0 = o de projeto); {@code stickFx}: efeito
+     * preso ao mob em que ele para, no lugar do de impacto; {@code struck}: chamado para cada mob ferido.
+     */
+    public record Extras(float fxScale, @Nullable ResourceLocation stickFx, @Nullable Catcher catcher,
+                         Consumer<LivingEntity> struck) {
+        static final Extras NONE = new Extras(0F, null, null, target -> {});
+    }
+
+    private static final EntityDataAccessor<Float> DATA_FX_SCALE =
+            SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.FLOAT);
+    /** Prende em vez de ferir ({@link Catcher}): no cliente, a bolha para onde encosta, e não nos pés do mob. */
+    private static final EntityDataAccessor<Boolean> DATA_CATCHES =
+            SynchedEntityData.defineId(SpellProjectile.class, EntityDataSerializers.BOOLEAN);
+    private Extras extras = Extras.NONE;
+
     /** Visual de voo no cliente (guardado pelo {@code FxClient}; Object para a classe comum não citar o cliente). */
     @Nullable public Object clientFx;
 
@@ -96,7 +148,7 @@ public class SpellProjectile extends ThrowableProjectile {
 
     public static void shoot(LivingEntity shooter, float damage, float areaRadius, float speed, Element element,
                              int wetTicks, ResourceLocation impactFx) {
-        shoot(shooter, damage, areaRadius, speed, element, wetTicks, impactFx, null, 0L, Vec3.ZERO, 0F, 0, null, 0F, 0F);
+        shoot(shooter, damage, areaRadius, speed, element, wetTicks, impactFx, null, 0L, Vec3.ZERO, 0F, 0, null, 0F, 0F, null, Extras.NONE);
     }
 
     /**
@@ -110,12 +162,17 @@ public class SpellProjectile extends ThrowableProjectile {
      * @param pierceFx efeito V2 no acerto que atravessa (null: o de impacto)
      * @param pierceFalloff fração do dano que se perde a cada alvo atravessado (0,2: 100%, 80%, 64%...)
      * @param knockback empurrão a mais no alvo, no sentido do voo (a resistência a empurrão reduz)
+     * @param landing recebe o ponto do acerto final (a skill cuida do estouro); null = o projétil resolve sozinho
      */
     public static void shoot(LivingEntity shooter, float damage, float areaRadius, float speed, Element element,
                              int wetTicks, @Nullable ResourceLocation impactFx, @Nullable ResourceLocation flightFx,
                              long seed, Vec3 muzzle, float range, int pierce, @Nullable ResourceLocation pierceFx,
-                             float pierceFalloff, float knockback) {
+                             float pierceFalloff, float knockback, @Nullable Consumer<Vec3> landing, Extras extras) {
         SpellProjectile projectile = new SpellProjectile(shooter, shooter.level());
+        projectile.landing = landing;
+        projectile.extras = extras;
+        projectile.entityData.set(DATA_FX_SCALE, extras.fxScale());
+        projectile.entityData.set(DATA_CATCHES, extras.catcher() != null);
         if (range > 0F) {
             projectile.lifetimeTicks = Math.max(1, (int) Math.ceil(range / speed));
         }
@@ -145,6 +202,108 @@ public class SpellProjectile extends ThrowableProjectile {
         }
         projectile.shoot(look.x, look.y, look.z, speed, 0F);
         shooter.level().addFreshEntity(projectile);
+    }
+
+    /**
+     * Lança em arco até {@code target} (o ponto-alvo da skill). A duração e a altura crescem com a distância até
+     * {@code range}. Se o arco inteiro bate num teto ou numa parede, tenta um mais baixo e fica com o que vai mais longe.
+     */
+    public static void lob(LivingEntity shooter, Vec3 target, float damage, float areaRadius, Element element, int wetTicks,
+                           @Nullable ResourceLocation impactFx, @Nullable ResourceLocation flightFx, long seed, Vec3 muzzle,
+                           float range, SpellActions.Arc arc, @Nullable Consumer<Vec3> landing, Extras extras) {
+        SpellProjectile projectile = new SpellProjectile(shooter, shooter.level());
+        projectile.extras = extras;
+        projectile.entityData.set(DATA_FX_SCALE, extras.fxScale());
+        projectile.entityData.set(DATA_CATCHES, extras.catcher() != null);
+        Vec3 eye = shooter.getEyePosition();
+        Vec3 start = muzzle.lengthSqr() > 1.0E-6 ? muzzle(shooter, eye, shooter.getLookAngle(), muzzle) : null;
+        if (start == null) {
+            start = eye;
+        }
+        Vec3 end = target.add(0, -ARC_SINK, 0);
+        float far = range > 0F ? (float) Mth.clamp(end.subtract(start).horizontalDistance() / range, 0, 1) : 1F;
+        int ticks = Math.max(1, Math.round(Mth.lerp(far, arc.ticks().get(0), arc.ticks().get(1))));
+        float height = clearHeight(shooter, start, end, Mth.lerp(far, arc.height().get(0), arc.height().get(1)));
+        projectile.lifetimeTicks = ticks + ARC_EXTRA_TICKS;
+        projectile.damage = damage;
+        projectile.areaRadius = areaRadius;
+        projectile.element = element;
+        projectile.wetTicks = wetTicks;
+        projectile.impactFx = impactFx;
+        projectile.landing = landing;
+        if (flightFx != null) {
+            projectile.entityData.set(DATA_FX, flightFx.toString());
+            projectile.entityData.set(DATA_SEED, seed);
+        }
+        projectile.entityData.set(DATA_START, shooter.level().getGameTime());
+        projectile.entityData.set(DATA_ARC_FROM, start.toVector3f());
+        projectile.entityData.set(DATA_ARC_TO, end.toVector3f());
+        projectile.entityData.set(DATA_ARC_HEIGHT, height);
+        projectile.entityData.set(DATA_ARC_TICKS, ticks);
+        projectile.setPos(start);
+        projectile.setDeltaMovement(arcAt(start, end, height, 1.0 / ticks).subtract(start));
+        shooter.level().addFreshEntity(projectile);
+    }
+
+    /** Ponto do arco em {@code u} (0 = saída, 1 = queda; passa de 1 seguindo a mesma parábola). */
+    private static Vec3 arcAt(Vec3 from, Vec3 to, double height, double u) {
+        return from.add(to.subtract(from).scale(u)).add(0, 4 * height * u * (1 - u), 0);
+    }
+
+    /** A altura pedida ou, se o caminho não está livre, a mais alta das menores que chega mais longe. */
+    private static float clearHeight(LivingEntity shooter, Vec3 from, Vec3 to, float height) {
+        final int steps = 12;
+        float best = height;
+        int reached = -1;
+        for (float h = height; h > 0.15F; h *= 0.6F) {
+            int free = 0;
+            Vec3 a = from;
+            //  o último trecho é a própria queda: bater ali é chegar
+            while (free < steps - 1) {
+                Vec3 b = arcAt(from, to, h, (free + 1) / (double) steps);
+                if (shooter.level().clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                        shooter)).getType() != HitResult.Type.MISS) {
+                    break;
+                }
+                a = b;
+                free++;
+            }
+            if (free > reached) {
+                reached = free;
+                best = h;
+            }
+            if (free == steps - 1) {
+                break;
+            }
+        }
+        return best;
+    }
+
+    private boolean arcing() {
+        return entityData.get(DATA_ARC_TICKS) > 0;
+    }
+
+    /** Aponta o movimento deste tick para o próximo ponto do arco (o {@code super.tick()} anda e procura o que acertar). */
+    private void followArc() {
+        int ticks = entityData.get(DATA_ARC_TICKS);
+        Vec3 from = new Vec3(entityData.get(DATA_ARC_FROM));
+        if (arcStep < 0) {
+            //  quem começa a ver no meio do voo entra no passo certo; o normal é começar do zero
+            arcStep = position().distanceToSqr(from) < 1.0 ? 0
+                    : (int) Mth.clamp(level().getGameTime() - getStart(), 0, ticks + ARC_EXTRA_TICKS);
+        }
+        arcStep++;
+        Vec3 next = arcAt(from, new Vec3(entityData.get(DATA_ARC_TO)), entityData.get(DATA_ARC_HEIGHT),
+                arcStep / (double) ticks);
+        setDeltaMovement(next.subtract(position()));
+    }
+
+    /** Em arco, o cliente calcula o próprio caminho: a posição do servidor chega atrasada e puxaria a bola para trás. */
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        if (!arcing()) {
+            super.lerpTo(x, y, z, yRot, xRot, steps);
+        }
     }
 
     /** Ponto de saída fora do olho, ou null se o caminho do olho até ele bate num bloco (parede colada: sai do olho). */
@@ -178,6 +337,30 @@ public class SpellProjectile extends ThrowableProjectile {
         builder.define(DATA_SEED, 0L);
         builder.define(DATA_START, 0L);
         builder.define(DATA_PIERCE, 0);
+        builder.define(DATA_ARC_TICKS, 0);
+        builder.define(DATA_ARC_FROM, new Vector3f());
+        builder.define(DATA_ARC_TO, new Vector3f());
+        builder.define(DATA_ARC_HEIGHT, 0F);
+        builder.define(DATA_FX_SCALE, 0F);
+        builder.define(DATA_CATCHES, false);
+    }
+
+    /** O efeito V2 de voo, a contar de agora. */
+    protected void setFlight(ResourceLocation fx, long seed) {
+        entityData.set(DATA_FX, fx.toString());
+        entityData.set(DATA_SEED, seed);
+        entityData.set(DATA_START, level().getGameTime());
+    }
+
+    /** Raio do efeito de voo (0 = o de projeto). */
+    public float getFxScale() {
+        return entityData.get(DATA_FX_SCALE);
+    }
+
+    /** Um efeito V2 deste projétil: {@code facing} é a frente; o voo vai junto, para a malha que aponta ({@code aim}). */
+    private void playHit(ServerLevel level, ResourceLocation fx, Vec3 at, Vec3 facing, float radius, @Nullable Entity attach) {
+        FxNet.play(level, fx, at, facing, radius > 0F ? radius : extras.fxScale(), attach, getOwner(), List.of(), 0,
+                getDeltaMovement(), 1F);
     }
 
     /** Efeito V2 de voo, ou null (visual antigo). */
@@ -210,6 +393,9 @@ public class SpellProjectile extends ThrowableProjectile {
             ClientBridge.projectileTick.accept(this);
             return;
         }
+        if (arcing()) {
+            followArc();
+        }
         super.tick();
         if (level().isClientSide()) {
             ClientBridge.projectileTick.accept(this);
@@ -218,7 +404,11 @@ public class SpellProjectile extends ThrowableProjectile {
                 trail(serverLevel);
             }
             if (tickCount > lifetimeTicks) {
-                if (areaRadius > 0) {
+                if (extras.catcher() != null) {
+                    extras.catcher().caught(null, position());
+                } else if (landing != null) {
+                    landing.accept(position());
+                } else if (areaRadius > 0) {
                     explode(position(), getDeltaMovement().scale(-1));
                 }
                 discard();
@@ -263,8 +453,7 @@ public class SpellProjectile extends ThrowableProjectile {
                 if (level() instanceof ServerLevel serverLevel) {
                     ResourceLocation fx = pierceFx != null ? pierceFx : impactFx;
                     if (fx != null) {
-                        FxNet.play(serverLevel, fx, result.getLocation(), getDeltaMovement(), 0F, null, getOwner(),
-                                List.of());
+                        playHit(serverLevel, fx, result.getLocation(), getDeltaMovement(), 0F, null);
                     }
                 }
             }
@@ -273,25 +462,61 @@ public class SpellProjectile extends ThrowableProjectile {
         if (level().isClientSide()) {
             if (getFlightFx() != null) {
                 landed = true;
-                setPos(result.getLocation());
+                setPos(entityData.get(DATA_CATCHES) ? contact(result) : result.getLocation());
                 setDeltaMovement(Vec3.ZERO);
             }
             return;
         }
+        if (extras.catcher() != null) {
+            LivingEntity target = result instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity living
+                    ? living : null;
+            Vec3 out = result instanceof BlockHitResult block
+                    ? Vec3.atLowerCornerOf(block.getDirection().getNormal()).scale(0.15) : Vec3.ZERO;
+            extras.catcher().caught(target, contact(result).add(out));
+            discard();
+            return;
+        }
         Vec3 bounce = bounce(result);
-        if (areaRadius > 0) {
+        if (landing != null) {
+            if (damage > 0F && result instanceof EntityHitResult entityHit) {
+                hit(entityHit.getEntity());
+            }
+            impact(result.getLocation(), bounce);
+            //  um pouco para fora da face atingida: de dentro da parede, a skill não acharia o chão
+            Vec3 out = result instanceof BlockHitResult block
+                    ? Vec3.atLowerCornerOf(block.getDirection().getNormal()).scale(0.15) : Vec3.ZERO;
+            landing.accept(result.getLocation().add(out));
+        } else if (areaRadius > 0) {
             explode(result.getLocation(), bounce);
         } else {
             if (result instanceof EntityHitResult entityHit) {
                 hit(entityHit.getEntity());
+                if (extras.stickFx() != null && entityHit.getEntity() instanceof LivingEntity living && living.isAlive()
+                        && level() instanceof ServerLevel serverLevel) {
+                    playHit(serverLevel, extras.stickFx(), result.getLocation(), getDeltaMovement(), 0F, living);
+                    discard();
+                    return;
+                }
             }
             impact(result.getLocation(), bounce);
         }
         discard();
     }
 
+    /** A skill que soltou este projétil, para o laboratório (null no jogo normal). */
+    @Nullable
+    private final String labSkill = com.oldstories.lab.LabTap.skill();
+
     private void hit(Entity target) {
-        boolean hurt = target.hurt(damageSources().indirectMagic(this, getOwner()), damage);
+        String before = com.oldstories.lab.LabTap.enter(labSkill);
+        boolean hurt;
+        try {
+            hurt = target.hurt(level() instanceof ServerLevel server && getOwner() instanceof LivingEntity caster
+                    ? com.oldstories.spell.SpellDamage.by(server, com.oldstories.spell.SpellDamage.SPELL, this, caster)
+                    : damageSources().indirectMagic(this, getOwner()), damage);
+        } finally {
+            com.oldstories.lab.LabTap.leave(before);
+        }
         // Mesmo se o golpe matou, o combo acontece (o lamaçal fica no chão para os outros).
         if (hurt && target instanceof LivingEntity living) {
             Vec3 v = getDeltaMovement();
@@ -299,7 +524,16 @@ public class SpellProjectile extends ThrowableProjectile {
                 living.knockback(knockback, -v.x, -v.z);
             }
             Elements.onHit(getOwner() instanceof LivingEntity owner ? owner : null, living, element, wetTicks);
+            extras.struck().accept(living);
         }
+    }
+
+    /** Onde o projétil encostou. O acerto do vanilla em entidade dá os pés dela; aqui, a face da caixa que o passo cruzou. */
+    private Vec3 contact(HitResult result) {
+        if (!(result instanceof EntityHitResult hit)) {
+            return result.getLocation();
+        }
+        return hit.getEntity().getBoundingBox().inflate(0.3).clip(position(), position().add(getDeltaMovement())).orElse(position());
     }
 
     /** Direção do impacto: bloco = o voo refletido na face; mob (ou nada) = o contrário do voo. */
@@ -320,7 +554,7 @@ public class SpellProjectile extends ThrowableProjectile {
         if (getFlightFx() != null) {
             //  V2: o efeito traz o som; nada fixo aqui
             if (impactFx != null) {
-                FxNet.play(serverLevel, impactFx, at, bounce, 0F, null, getOwner(), List.of());
+                playHit(serverLevel, impactFx, at, bounce, 0F, null);
             }
             return;
         }
@@ -358,7 +592,7 @@ public class SpellProjectile extends ThrowableProjectile {
         if (getFlightFx() != null) {
             //  V2: o efeito (com o raio da explosão) traz o som
             if (impactFx != null) {
-                FxNet.play(serverLevel, impactFx, center, bounce, areaRadius, null, getOwner(), List.of());
+                playHit(serverLevel, impactFx, center, bounce, areaRadius, null);
             }
             return;
         }

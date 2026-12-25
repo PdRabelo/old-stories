@@ -1,0 +1,27 @@
+{
+  "name": "Arrastão: ponta da arma",
+  "radius": 0.75,
+  "length": 9,
+  "sustain": [0, 3],
+  "hold": 15,
+  "layers": [
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 2, "rate": 4, "essential": true,
+     "along_path": true, "shape": {"kind": "cone", "angle": 40, "length": 0.08, "yaw": 180},
+     "offset": [0, 0.07, 0], "life": [4, 8], "dir": "away", "speed": [0.06, 0.2], "spread": 0.06,
+     "sprite": "oldstories:steel_spark", "frames": "random", "blend": "additive", "gravity": 0.035,
+     "drag": 0.9, "collide": true, "size_var": 0.35, "size": [[0, 0.065], [1, 0.025]],
+     "color": [[0, "#fff1d6"], [0.5, "#ffb35a"], [1, "#b0502a"]], "alpha": [[0, 1], [0.7, 0.9], [1, 0]]},
+    {"type": "particle", "name": "proa", "from": 0, "to": 2, "rate": 2.5, "essential": true,
+     "along_path": true, "shape": {"kind": "cone", "angle": 75, "length": 0.3}, "offset": [0.08, 0.1, 0],
+     "life": [7, 12], "dir": "away", "speed": [0.05, 0.12], "inherit": 0.5, "size": [[0, 0.1], [1, 0.28]],
+     "drag": 0.88, "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002,
+     "collide": true, "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.8,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "torroes", "from": 0, "to": 2, "rate": 2.5, "essential": true,
+     "along_path": true, "shape": {"kind": "sphere", "radius": 0.12}, "offset": [0.05, 0.12, 0],
+     "life": [7, 12], "dir": "up", "speed": [0.09, 0.2], "spread": 0.09, "inherit": 0.5,
+     "size": [[0, 0.1], [1, 0.08]], "sprite": "oldstories:stone_chip", "frames": "random",
+     "gravity": 0.045, "drag": 0.97, "collide": true, "size_var": 0.5, "color": "#ffffff",
+     "ground_tint": 1.0, "alpha": [[0, 1], [0.85, 1], [1, 0]]}
+  ]
+}

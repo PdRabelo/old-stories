@@ -1,0 +1,24 @@
+{
+  "name": "Lâmina Faminta: o risco no fio (armas finas)",
+  "radius": 1.0,
+  "length": 26,
+  "sustain": [0, 20],
+  "hold": 40,
+  "bone_at": 0.65,
+  "layers": [
+    {"type": "blade", "name": "risco_0", "from": 0, "to": 9, "grow": 1.0, "line": 0.042, "inner": 0.0,
+     "outer": 1.0, "texture": "oldstories:shadow_line_0", "alpha": 1.0, "blend": "translucent",
+     "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1},
+    {"type": "blade", "name": "risco_1", "from": 10, "to": 19, "grow": 1.0, "line": 0.042, "inner": 0.0,
+     "outer": 1.0, "texture": "oldstories:shadow_line_1", "alpha": 1.0, "blend": "translucent",
+     "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1},
+    {"type": "blade", "name": "apaga", "from": 20, "to": 25, "grow": [[0, 1.0], [1, 0.05]], "line": 0.042,
+     "inner": 0.0, "outer": 1.0, "texture": "oldstories:shadow_line_0", "alpha": 1.0,
+     "blend": "translucent", "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1},
+    {"type": "particle", "name": "fiapo", "from": 0, "to": 19, "rate": 0.16,
+     "shape": {"kind": "sphere", "radius": 0.12}, "life": [8, 13], "dir": "up", "speed": [0.015, 0.04],
+     "drag": 0.96, "spin": [-0.1, 0.1], "size": [[0, 0.08], [1, 0.04]], "own_view": false,
+     "sprite": "oldstories:shadow_tatter", "frames": "random", "blend": "translucent", "bright": true,
+     "color": "#ffffff", "size_var": 0.3, "alpha": [[0, 1], [0.88, 1], [1, 0]]}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Piscar: a chegada",
+  "radius": 0.85,
+  "length": 10,
+  "layers": [
+    {"type": "decal", "name": "selo", "from": 0, "to": 9, "essential": true,
+     "radius": {"points": [[0, 0.3], [0.25, 1.0], [0.6, 1.0], [1, 0.05]], "ease": "smooth"},
+     "edge": {"noise": 0.0, "soft": 0.05}, "rim": {"width": 0.1, "color": "#8a42f2"}, "subdiv": 6,
+     "passes": [{"texture": "oldstories:blink_seal", "map": "local", "tile": 1.0, "spin": 0.12, "blend": "additive", "color": [[0, "#f6f3ff"], [0.15, "#dcc6ff"], [1, "#dcc6ff"]], "rim": "tint", "alpha": {"points": [[0, 1], [0.7, 0.95], [1, 0.4]], "ease": "smooth"}}]},
+    {"type": "particle", "name": "juntam", "from": 0, "to": 0, "burst": 22,
+     "sprite": "oldstories:rune_mote", "frames": "random", "bright": true,
+     "shape": {"kind": "column", "radius": 0.75, "height": 1.6, "inner": 0.6}, "offset": [0, 0.15, 0],
+     "life": [4, 5], "dir": "in", "speed": [0.09, 0.12], "roll": false, "own_view": false,
+     "size": [[0, 0.1], [1, 0.05]], "color": [[0, "#f6f3ff"], [0.1, "#c4a0ff"], [1, "#a47cf0"]],
+     "alpha": {"points": [[0, 0.5], [0.5, 1], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "pele", "from": 1, "to": 3, "rate": 7, "sprite": "oldstories:rune_mote",
+     "frames": "random", "bright": true, "shape": {"kind": "body"}, "life": [3, 5], "roll": false,
+     "own_view": false, "size": [[0, 0.1], [1, 0.05]],
+     "color": [[0, "#f6f3ff"], [0.1, "#c4a0ff"], [1, "#a47cf0"]], "alpha": [[0, 0.95], [1, 0]]},
+    {"type": "particle", "name": "lascas_pes", "from": 6, "to": 6, "burst": 9,
+     "sprite": "oldstories:rune_shard", "frames": "random", "bright": true,
+     "shape": {"kind": "ring", "radius": 0.3}, "offset": [0, 0.05, 0], "life": [6, 9], "dir": "up",
+     "speed": [0.05, 0.12], "drag": 0.92, "spin": [-0.3, 0.3], "size": [[0, 0.06], [1, 0.02]],
+     "color": [[0, "#f6f3ff"], [0.1, "#c4a0ff"], [1, "#a47cf0"]], "alpha": [[0, 0.9], [1, 0]]},
+    {"type": "screen", "name": "borda", "from": 0, "to": 2, "own_only": true, "color": "#cbb8f0",
+     "vignette": 1.0, "texture": "oldstories:screen_vignette", "alpha": [[0, 0.5], [1, 0.2]]},
+    {"type": "sound", "name": "som_chegada", "from": 2, "to": 2, "sound": "oldstories:fx.arcane_blink_in",
+     "volume": 0.55, "pitch_var": 0.04}
+  ]
+}

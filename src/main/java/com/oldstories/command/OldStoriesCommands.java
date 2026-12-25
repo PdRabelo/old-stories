@@ -197,8 +197,8 @@ public final class OldStoriesCommands {
 
     // --- Mobs e zonas ---
 
-    private static int spawnMob(CommandSourceStack source, ResourceLocation mobId) throws CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
+    /** Onde o comando roda: do jogador, aos pés dele; numa função ({@code execute positioned}), no lugar dela. */
+    private static int spawnMob(CommandSourceStack source, ResourceLocation mobId) {
         MobDefinition definition = MobDefinitions.get(mobId);
         if (definition == null) {
             String error = MobDefinitions.DEFINITIONS.errors().get(mobId);
@@ -207,8 +207,8 @@ public final class OldStoriesCommands {
                     : Component.translatable("command.oldstories.unknown_mob", mobId.toString()));
             return 0;
         }
-        BlockPos pos = player.blockPosition();
-        if (SpawnZoneManager.spawn(player.serverLevel(), mobId, definition, pos, new AABB(pos), 16) == null) {
+        BlockPos pos = BlockPos.containing(source.getPosition());
+        if (SpawnZoneManager.spawn(source.getLevel(), mobId, definition, pos, new AABB(pos), 16) == null) {
             source.sendFailure(Component.translatable("command.oldstories.spawn.no_space"));
             return 0;
         }

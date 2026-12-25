@@ -9,6 +9,6 @@
   "events": [
     {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:wildfire_burst", "at": "target"},
     {"phase": "active", "tick": 3, "type": "fx", "fx": "oldstories:wildfire_catch", "at": "target"},
-    {"phase": "active", "tick": 3, "type": "damage", "shape": "area", "height": 3.0, "amount": {"power": 36}, "element": "fire", "damage_type": "oldstories:burn", "status": {"id": "oldstories:burning", "ticks": 24, "amplifier": 7}}
+    {"phase": "active", "tick": 3, "type": "damage", "shape": "area", "height": 3.0, "amount": {"power": 75}, "element": "fire", "damage_type": "oldstories:burn", "status": {"id": "oldstories:burning", "ticks": 24, "amplifier": 7}}
   ]
 }

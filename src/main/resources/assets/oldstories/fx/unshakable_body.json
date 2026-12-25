@@ -1,0 +1,26 @@
+{
+  "name": "Inabalável",
+  "radius": 1.0,
+  "length": 44,
+  "sustain": [6, 30],
+  "layers": [
+    {"type": "particle", "name": "vapor", "from": 0, "to": 32, "rate": 1.5, "essential": true,
+     "shape": {"kind": "sphere", "radius": 0.44}, "offset": [0, 1.32, 0], "life": [14, 24], "dir": "up",
+     "speed": [0.022, 0.05], "spread": 0.012, "drag": 0.985,
+     "turbulence": {"strength": 0.004, "scale": 0.8, "speed": 0.05},
+     "size": [[0, 0.1], [0.5, 0.24], [1, 0.4]],
+     "alpha": {"points": [[0, 0], [0.2, 0.5], [0.6, 0.28], [1, 0]], "ease": "smooth"}, "own_view": false,
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": 0.0, "collide": false,
+     "size_var": 0.35, "color": [[0, "#e4deda"], [1, "#b9b4b4"]]},
+    {"type": "screen", "name": "borda_entra", "from": 0, "to": 5, "texture": "oldstories:unshaken_steam",
+     "vignette": 1.0, "range": [1.7, 2.1], "color": "#d8d2cf",
+     "alpha": {"points": [[0, 0], [1, 0.4]], "ease": "smooth"}},
+    {"type": "screen", "name": "borda", "from": 6, "to": 29, "texture": "oldstories:unshaken_steam",
+     "vignette": 1.0, "range": [1.7, 2.1], "color": "#d8d2cf", "alpha": 0.4},
+    {"type": "screen", "name": "borda_sai", "from": 30, "to": 43, "texture": "oldstories:unshaken_steam",
+     "vignette": 1.0, "range": [1.7, 2.1], "color": "#d8d2cf",
+     "alpha": {"points": [[0, 0.4], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_vapor", "from": 0, "to": 36, "sound": "oldstories:fx.unshakable_steam",
+     "volume": 0.55, "loop": true, "source": "player"}
+  ]
+}

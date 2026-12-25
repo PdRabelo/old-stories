@@ -191,7 +191,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Mobs não se atacam:** mobs do mod não se ferem (flechas atravessam aliados) e nunca viram alvo um do outro. No futuro, a hostilidade entre mobs vem das naturezas, como exceção (ex.: Corrompidos atacam tudo o que vive).
 
 ### M4: Combate
-- **Esquiva** (tecla **Alt esquerdo**): impulso na direção em que você anda (para trás, se parado). Custa 30 de stamina, recarga de 0,6 s e **0,3 s de invulnerabilidade**. Esquivar cancela a conjuração em andamento. Agora a **AGI** importa de verdade: mais stamina = mais esquivas.
+- **Esquiva** (tecla **Alt esquerdo**; desde 2026-12-24 só das classes com `can_dodge`, hoje o Guerreiro): impulso na direção em que você anda (para trás, se parado). Custa 30 de stamina, recarga de 0,6 s e **0,3 s de invulnerabilidade**. Esquivar cancela a conjuração em andamento. Agora a **AGI** importa de verdade: mais stamina = mais esquivas.
 - **Números de dano** flutuantes no mundo. Cada jogador vê só o que importa para ele: dano causado (branco), dano levado (vermelho), absorvido pelo escudo (azul, entre parênteses) e "Esquiva!".
 - **Vida dos mobs na placa de nome** (`Saqueador · Nv. 2 ❤ 45/60`), sempre visível em combate ou quando ferido.
 - **Habilidades de mob no JSON** (campo `abilities`). Tipos disponíveis:

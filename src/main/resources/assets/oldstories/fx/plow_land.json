@@ -1,0 +1,26 @@
+{
+  "name": "Arrastão: queda",
+  "radius": 1.0,
+  "length": 6,
+  "layers": [
+    {"type": "particle", "name": "anel", "from": 0, "to": 0, "burst": 30, "essential": true,
+     "shape": {"kind": "ring", "radius": 0.45}, "offset": [0, 0.1, 0], "life": [9, 15], "dir": "out",
+     "speed": [0.07, 0.17], "drag": 0.83, "size": [[0, 0.16], [1, 0.5]], "sprite": "oldstories:dust_puff",
+     "frames": "random", "gravity": -0.002, "collide": true, "size_var": 0.35, "color": "#ffffff",
+     "ground_tint": 0.8,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "torroes", "from": 0, "to": 0, "burst": 12,
+     "shape": {"kind": "disc", "radius": 0.6}, "offset": [0, 0.08, 0], "life": [8, 13], "dir": "up",
+     "speed": [0.09, 0.2], "spread": 0.2, "size": [[0, 0.1], [1, 0.08]],
+     "sprite": "oldstories:stone_chip", "frames": "random", "gravity": 0.045, "drag": 0.97,
+     "collide": true, "size_var": 0.5, "color": "#ffffff", "ground_tint": 1.0,
+     "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 4, "intensity": [[0, 0.9], [1, 0]],
+     "range": [3, 8], "freq": 8, "roll": 0.3},
+    {"type": "sound", "name": "som_body", "from": 0, "to": 0, "sound": "oldstories:fx.plow_body",
+     "volume": 0.9, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_chao", "from": 0, "to": 0,
+     "sound": "minecraft:block.rooted_dirt.break", "volume": 0.9, "pitch": 0.65, "pitch_var": 0.05,
+     "source": "player", "surface": "break"}
+  ]
+}

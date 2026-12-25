@@ -1,12 +1,14 @@
 {
   "name": "Lança de Pedra",
+  "description": "Segure para arrancar pedras do chão e montar a lança; solte para atirar. Cheia, ela bate mais e vai mais longe.",
   "icon": "oldstories:skill_stone_lance",
   "cost": {"mana": 14},
-  "cooldown_ticks": 80,
-  "target": {"type": "self"},
-  "phases": {"active": {"ticks": 1}},
+  "cooldown_ticks": 100,
+  "target": {"type": "self", "lock": "release"},
+  "phases": {"cast": {"ticks": 20, "interruptible": true, "fx": "oldstories:stone_lance_charge", "on": "caster", "charge": {"min_ticks": 5, "hold_ticks": 60, "power": 0.4, "range": 0.6, "scale": 0.55, "fx_full": "oldstories:stone_lance_hold", "fx_ticks": 20}}, "active": {"ticks": 1}},
+  "ranks": {"max": 5, "values": {"cost.mana": [14, 15, 16, 17, 18], "cooldown_ticks": [100, 95, 90, 85, 80], "events.lance.damage.power": [105, 114, 123, 128, 134], "phases.cast.ticks": [20, 19, 18, 17, 16]}, "milestones": {"3": {"events.lance.pierce": 2}, "5": {"events.lance.status_full": {"id": "oldstories:cracked", "ticks": 100, "amplifier": 14}}}, "notes": {"3": "Atravessa 2 alvos.", "5": "Cheia, deixa o alvo Rachado: 15% menos defesa por 5 s."}},
   "events": [
-    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:stone_lance_cast", "at": "caster"},
-    {"phase": "active", "tick": 0, "type": "projectile", "element": "earth", "damage": {"base": 12, "per_int": 2.0}, "speed": 1.3, "muzzle": [0.5, 0.32, 0.32], "range": 8.0, "fx": "oldstories:stone_lance_flight", "fx_impact": "oldstories:stone_lance_impact"}
+    {"id": "throw", "phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:stone_lance_throw", "at": "caster"},
+    {"id": "lance", "phase": "active", "tick": 0, "type": "projectile", "element": "earth", "damage": {"power": 110}, "speed": 1.3, "range": 10.0, "muzzle": [0.7, -0.5, 0.62], "pierce": 1, "fx": "oldstories:stone_lance_flight", "fx_pierce": "oldstories:stone_lance_pierce", "fx_impact": "oldstories:stone_lance_impact", "fx_stick": "oldstories:stone_lance_body"}
   ]
 }

@@ -60,6 +60,11 @@ public record FrostHowlAbility(int cooldownSeconds, int windupTicks, Optional<St
     private static final double MAX_HEIGHT_DIFFERENCE = 3.0;
 
     @Override
+    public boolean hurts() {
+        return true;
+    }
+
+    @Override
     public String type() {
         return TYPE;
     }

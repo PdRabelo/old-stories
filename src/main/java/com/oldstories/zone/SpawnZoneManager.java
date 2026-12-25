@@ -348,6 +348,16 @@ public final class SpawnZoneManager {
      */
     public static RpgMob spawn(ServerLevel level, ResourceLocation mobId, MobDefinition definition, BlockPos pos,
                                AABB territory, int leashRange) {
+        RpgMob mob = spawnQuiet(level, mobId, definition, pos, territory, leashRange);
+        if (mob != null) {
+            level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY() + 0.5, mob.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
+        }
+        return mob;
+    }
+
+    /** Como {@link #spawn}, sem a fumaça: o lacaio de chefe tem a própria entrada (animação e efeito). */
+    public static RpgMob spawnQuiet(ServerLevel level, ResourceLocation mobId, MobDefinition definition, BlockPos pos,
+                                    AABB territory, int leashRange) {
         RpgMob mob = definition.model().isPresent()
                 ? ModEntities.GEO_RPG_MOB.get().create(level)
                 : ModEntities.RPG_MOB.get().create(level);
@@ -362,7 +372,6 @@ public final class SpawnZoneManager {
         }
         mob.setHome(pos, territory, leashRange);
         level.addFreshEntity(mob);
-        level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY() + 0.5, mob.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
         return mob;
     }
 

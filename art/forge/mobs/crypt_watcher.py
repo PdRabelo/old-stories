@@ -1361,29 +1361,32 @@ def _snd(sound, volume=1.0, pitch=1.0):
     return {"sound": sound, "volume": volume, "pitch": pitch}
 
 
+def _ours(name, volume=1.0, pitch=1.0, jitter=0.0):
+    """Som próprio da forja de som (`forge/sound/mobs/crypt_watcher.py`); o volume acima de 1 só aumenta o alcance."""
+    return {"sound": f"oldstories:fx.mob_crypt_watcher_{name}", "volume": volume, "pitch": pitch, "pitch_jitter": jitter}
+
+
 def _dust(color, scale=1.2):
     return {"type": "minecraft:dust", "color": [round(c / 255, 3) for c in color], "scale": scale}
 
 
 # o aviso de cada raio é um som diferente: dá para reagir sem olhar
 RAY_DATA = {
-    "wound": dict(damage=1.0, warn=_snd("minecraft:block.respawn_anchor.charge", 1.4, 1.35)),
-    "weight": dict(damage=0.4, warn=_snd("minecraft:block.beacon.deactivate", 1.6, 0.6),
+    "wound": dict(damage=1.0, warn=_ours("aim_wound", 1.3, 1.0, 0.03)),
+    "weight": dict(damage=0.4, warn=_ours("aim_weight", 1.3, 1.0, 0.03),
                    effects=[{"id": "minecraft:slowness", "duration": 80, "amplifier": 2}]),
-    "wither": dict(damage=0.4, warn=_snd("minecraft:entity.evoker.prepare_attack", 1.4, 0.65),
+    "wither": dict(damage=0.4, warn=_ours("aim_wither", 1.3, 1.0, 0.03),
                    effects=[{"id": "minecraft:weakness", "duration": 120, "amplifier": 1}]),
-    "repel": dict(damage=0.3, warn=_snd("minecraft:block.amethyst_block.resonate", 1.8, 1.7), knockback=1.7, lift=0.4),
+    "repel": dict(damage=0.3, warn=_ours("aim_repel", 1.3, 1.0, 0.03), knockback=1.7, lift=0.4),
 }
 
 
 def _wake_sounds():
-    """Um estalo por olho que abre (cada um um pouco mais agudo) e o grito quando a boca escancara."""
+    """Uma pálpebra molhada por olho que abre (cada uma um pouco mais aguda) e o rugido de quem acorda quando a boca escancara."""
     out = [{"tick": HIT_TICK(_wake_stalk_start(i) + WAKE_EYE_OPEN),
-            "sound": _snd("minecraft:block.sculk_sensor.clicking", 1.6, round(0.7 + 0.09 * i, 2))}
+            "sound": _ours("wake_eye", 1.0, round(0.94 + 0.032 * i, 3), 0.02)}
            for i in range(len(WAKE_STALKS))]
-    for cry in (_snd("minecraft:entity.warden.roar", 4.0, 1.15),
-                _snd("minecraft:entity.ender_dragon.growl", 2.5, 1.15)):
-        out.append({"tick": HIT_TICK(WAKE_ROAR), "sound": cry})
+    out.append({"tick": HIT_TICK(WAKE_ROAR), "sound": _ours("wake_roar", 2.0, 1.0, 0.02)})
     return out
 
 
@@ -1395,9 +1398,8 @@ def _ray(m, anim, stalk, kind, fire, aim_from):
         "origin": _front_of(m, anim, fire - 0.06, f"{stalk}_eye", (0, 0, -3.0)),
         "color": list(RAYS[kind]), "range": 20.0, "width": 0.14, "damage": d["damage"],
         "knockback": d.get("knockback", 0.0), "lift": d.get("lift", 0.0), "effects": d.get("effects", []),
-        "aim_sound": d["warn"], "lock_sound": _snd("minecraft:block.note_block.hat", 1.4, 0.7),
-        "fire_sound": _snd("minecraft:entity.shulker.shoot", 1.2, {"wound": 1.5, "weight": 0.7, "wither": 0.9,
-                                                                   "repel": 1.9}[kind]),
+        "aim_sound": d["warn"], "lock_sound": _ours("lock", 1.1, 1.0, 0.04),
+        "fire_sound": _ours("fire", 1.1, 1.0, 0.05),
         "particles": [{"particle": _dust(RAYS[kind], 1.4), "count": 18, "spread": [0.25, 0.35, 0.25], "speed": 0.05}],
     }
     return ray
@@ -1418,33 +1420,34 @@ def mob_json(m, ident, name):
                      "rays": [_ray(m, anim, st, ray_of(st), fire, aim)
                               for st, fire, aim in zip(stalks, TWIN_FIRES, (0.05, 0.40))]})
     atks.append({"anim": "bite", "weight": 2.0, "min_range": 0, "max_range": 2.2, "length_ticks": TICKS(BITE_LEN),
-                 "cooldown_ticks": 30, "turn_speed": 22, "sound": _snd("minecraft:entity.hoglin.angry", 1.4, 0.65),
+                 "cooldown_ticks": 30, "turn_speed": 22, "sound": _ours("bite_warn", 1.2, 1.0, 0.03),
                  "lunges": [{"tick": HIT_TICK(0.56), "forward": 0.55}],
                  "hits": [{"tick": HIT_TICK(BITE_HIT), "damage": 1.3, "reach": 1.1, "arc": 110, "knockback": 0.5,
-                           "sound": _snd("minecraft:entity.evoker_fangs.attack", 1.4, 0.8)}]})
+                           "sound": _ours("bite", 1.2, 1.0, 0.04)}]})
     atks.append({"anim": "chain_lash", "weight": 1.6, "min_range": 0, "max_range": 2.7,
                  "length_ticks": TICKS(LASH_LEN), "cooldown_ticks": 36, "turn_speed": 12,
-                 "sound": _snd("minecraft:block.chain.place", 1.8, 0.55),
+                 "sound": _ours("lash_warn", 1.4, 1.0, 0.03),
+                 "sounds": [dict(_ours("lash_swing", 1.4, 1.0, 0.04), tick=HIT_TICK(LASH_HIT))],      # toca sempre, acertando ou não
                  "hits": [{"tick": HIT_TICK(LASH_HIT), "damage": 0.8, "reach": 1.9, "arc": 360, "knockback": 1.5,
-                           "lift": 0.35, "aoe": True, "sound": _snd("minecraft:block.anvil.land", 0.6, 1.5),
+                           "lift": 0.35, "aoe": True, "sound": _ours("lash_hit", 1.2, 1.0, 0.04),
                            "particles": [{"particle": {"type": "minecraft:sweep_attack"}, "count": 8,
                                           "offset": [0, 1.2, 0], "spread": [1.8, 0.3, 1.8]}]}]})
     atks.append({"anim": "ray_fan", "weight": 2.6, "min_range": 3, "max_range": 18, "length_ticks": TICKS(FAN_LEN),
                  "cooldown_ticks": 40, "recharge_ticks": 200, "turn_speed": 16,
-                 "sound": _snd("minecraft:entity.evoker.prepare_summon", 1.6, 0.7),
+                 "sound": _ours("fan_warn", 1.3, 1.0, 0.03),
                  "rays": [_ray(m, "ray_fan", st, ray_of(st), fire, max(0.15, fire - 0.75))
                           for st, fire in zip(FAN_ORDER, FAN_FIRES)]})
     atks.append({"anim": "gaze_beam", "weight": 3.5, "min_range": 2.5, "max_range": 22,
                  "length_ticks": TICKS(BEAM_LEN), "cooldown_ticks": 40, "recharge_ticks": 360, "turn_speed": 14,
-                 "sound": _snd("minecraft:entity.warden.sonic_charge", 3.0, 0.75),
+                 "sound": _ours("beam_charge", 2.0, 1.0, 0.02),
                  "beam": {"aim_tick": HIT_TICK(0.3), "start_tick": HIT_TICK(BEAM_START), "end_tick": HIT_TICK(BEAM_END),
                           "origin": _front_of(m, "gaze_beam", BEAM_START + 0.3, "pupil", (0, 0, -0.5)),
                           "color": [232, 84, 200], "range": 26.0, "width": 0.5, "turn_speed": 30.0,
                           "interval_ticks": 10, "damage": 0.5,
                           "effects": [{"id": "minecraft:slowness", "duration": 30, "amplifier": 1}],
-                          "start_sound": _snd("minecraft:entity.warden.sonic_boom", 3.0, 0.8),
-                          "loop_sound": _snd("minecraft:block.beacon.ambient", 3.0, 0.5),
-                          "end_sound": _snd("minecraft:block.beacon.deactivate", 2.0, 0.8),
+                          "start_sound": _ours("beam_start", 2.2, 1.0, 0.02),
+                          "loop_sound": _ours("beam_loop", 2.0, 1.0, 0.02),
+                          "end_sound": _ours("beam_end", 1.6, 1.0, 0.02),
                           "particles": [{"particle": _dust((255, 150, 225), 1.6), "count": 6,
                                          "spread": [0.2, 0.2, 0.2], "speed": 0.05},
                                         {"particle": {"type": "minecraft:witch"}, "count": 3,
@@ -1485,13 +1488,9 @@ def mob_json(m, ident, name):
                 "locked_attacks": ["ray_fan", "gaze_beam", *TWINS], "opener": "gaze_beam",
                 # na fase 2 os golpes de um raio só (e a salva lenta) dão lugar aos de dois
                 "retired_attacks": [*RAY_STALKS, "volley"], "cooldown_mul": PHASE2_COOLDOWN,
-                "start_sounds": [_snd("minecraft:entity.warden.heartbeat", 3.0, 0.6),
-                                 _snd("minecraft:block.chain.break", 2.0, 0.5)],
+                "start_sounds": [_ours("stir", 2.0, 1.0, 0.02)],
                 "burst_tick": HIT_TICK(BREAK_BURST),
-                "burst_sounds": [_snd("minecraft:entity.warden.roar", 4.0, 1.25),
-                                 _snd("minecraft:entity.ender_dragon.growl", 2.5, 1.35),
-                                 _snd("minecraft:block.chain.break", 3.0, 0.6),
-                                 _snd("minecraft:block.anvil.destroy", 2.0, 0.6)],
+                "burst_sounds": [_ours("break_burst", 3.0, 1.0, 0.02)],
                 "burst_particles": [
                     {"particle": _dust((255, 90, 190), 2.0), "count": 90, "offset": [0, 1.7, 0],
                      "spread": [1.2, 1.0, 1.2], "speed": 0.2},
@@ -1506,7 +1505,7 @@ def mob_json(m, ident, name):
             "dormant": {"wake_range": 12, "wake_height": 8, "wake_on_damage": True, "wake_anim": "wake",
                         "wake_ticks": TICKS(WAKE_LEN), "rest_ticks": 200, "rest_anim": "recover",
                         "rest_anim_ticks": TICKS(RECOVER_LEN), "leash_range": 32, "regen_per_second": 0.05,
-                        "wake_sound": _snd("minecraft:block.chain.break", 2.0, 0.5),
+                        "wake_sound": _ours("stir", 1.6, 1.0, 0.02),
                         "wake_timed_sounds": _wake_sounds(),
                         "wake_particles": [{"tick": HIT_TICK(2.45), "particle": _dust((220, 80, 170), 1.6),
                                             "count": 30, "offset": [0, 1.8, 0], "spread": [1.0, 0.8, 1.0]}]},
@@ -1514,6 +1513,8 @@ def mob_json(m, ident, name):
                          "spread": [0.7, 0.4, 0.7], "speed": 0.0, "every_ticks": 7}],
         },
         "movement": {"stroll": 0.5, "chase": 1.0, "return_home": 1.1},
+        "sounds": {"ambient": _ours("ambient", 0.8, 1.0, 0.04), "ambient_interval_ticks": 240,
+                   "hurt": _ours("hurt", 1.0, 1.0, 0.04), "death": _ours("death", 1.4, 1.0, 0.02)},
     }
 
 

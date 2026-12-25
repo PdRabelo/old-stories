@@ -33,12 +33,12 @@
     {"type": "sound", "name": "som_anel", "from": 0, "to": 0, "sound": "oldstories:fx.crushing_blow_ring",
      "volume": 1.0, "pitch_var": 0.05, "source": "player"},
     {"type": "sound", "name": "som_peso", "from": 0, "to": 0,
-     "sound": "minecraft:item.mace.smash_ground_heavy", "volume": 0.7, "pitch": 0.8, "pitch_var": 0.05,
+     "sound": "minecraft:item.mace.smash_ground_heavy", "volume": 0.4, "pitch": 1.0, "pitch_var": 0.05,
      "source": "player"},
-    {"type": "sound", "name": "som_chao", "from": 0, "to": 0,
-     "sound": "minecraft:block.rooted_dirt.break", "volume": 1.0, "pitch": 0.6, "pitch_var": 0.05,
+    {"type": "sound", "name": "som_chao", "from": 1, "to": 1,
+     "sound": "minecraft:block.rooted_dirt.break", "volume": 0.8, "pitch": 0.8, "pitch_var": 0.05,
      "source": "player", "surface": "break", "offset": [0.0, 0.1, 0]},
-    {"type": "sound", "name": "som_volta", "from": 5, "to": 5,
+    {"type": "sound", "name": "som_volta", "from": 6, "to": 6,
      "sound": "minecraft:block.rooted_dirt.break", "volume": 0.45, "pitch": 0.95, "pitch_var": 0.05,
      "source": "player", "surface": "break", "offset": [1.5, 0.1, 0]}
   ]

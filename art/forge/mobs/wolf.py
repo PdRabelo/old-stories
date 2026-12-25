@@ -993,7 +993,7 @@ def animate(m):
 
 # =================================================================================== comportamento
 def mob_json(ident):
-    snd = lambda name, volume=1.0, pitch=1.0, jitter=0.08: {"sound": f"minecraft:{name}", "volume": volume,
+    snd = lambda name, volume=1.0, pitch=1.0, jitter=0.08: {"sound": f"oldstories:fx.mob_wolf_{name}", "volume": volume,
                                                            "pitch": pitch, "pitch_jitter": jitter}
     return {
         "name": MOB_NAME,
@@ -1017,19 +1017,19 @@ def mob_json(ident):
             "warn_seconds": 3.0,
             "calm_ticks": 30,
             "warn_anim": "growl",
-            "warn_sound": snd("entity.wolf.growl", 1.0, 0.85),
+            "warn_sound": snd("growl", 0.8, 1.0, 0.03),
             "warn_sound_ticks": 28,
             "alert_range": 10.0,
             "alert_anim": "howl",
             "alert_anim_ticks": round(HOWL_LEN * 20),
             "alert_delay_ticks": tick(1.1),
-            "alert_sound": snd("entity.wolf.howl", 2.0, 0.95, 0.05),
+            "alert_sound": snd("howl", 2.0, 1.0, 0.02),
         },
         "sounds": {
-            "ambient": snd("entity.wolf.ambient", 0.6, 0.85),
+            "ambient": snd("ambient", 0.5, 1.0, 0.06),
             "ambient_interval_ticks": 220,
-            "hurt": snd("entity.wolf.hurt", 0.9, 0.9),
-            "death": snd("entity.wolf.death", 0.9, 0.9),
+            "hurt": snd("hurt", 0.8, 1.0, 0.05),
+            "death": snd("death", 0.8, 1.0, 0.03),
         },
         "spacing": {"after": ["bite"], "chance": 0.75, "distance": 2.6, "min_ticks": 18, "max_ticks": 36, "circle_degrees": 55, "speed": 1.15, "next": "leap"},
         "model": {
@@ -1042,17 +1042,17 @@ def mob_json(ident):
             "attacks": [
                 {"anim": "bite", "weight": 3, "min_range": 0.0, "max_range": 1.0,
                  "length_ticks": round(BITE_LEN * 20), "cooldown_ticks": 18, "turn_speed": 30,
-                 "sound": snd("entity.wolf.growl", 0.6, 1.25),
+                 "sound": snd("bite_warn", 0.8, 1.0, 0.04),
                  "hits": [{"tick": tick(BITE_HIT), "damage": 1.0, "reach": 0.5, "arc": 90, "knockback": 0.15,
-                           "sound": snd("entity.fox.bite", 1.0, 0.75)}],
+                           "sound": snd("bite", 1.0, 1.0, 0.05)}],
                  "lunges": [{"tick": tick(BITE_HIT) - 2, "forward": 0.22},
                             {"tick": tick(BITE_HOP), "forward": -0.42, "up": 0.2}]},
                 {"anim": "leap", "weight": 2, "min_range": 1.5, "max_range": 3.5,
                  "length_ticks": round(LEAP_LEN * 20) + 1, "cooldown_ticks": 24, "turn_speed": 24,
-                 "sound": snd("entity.wolf.ambient", 1.1, 1.15, 0.05),
+                 "sound": snd("leap_warn", 0.95, 1.0, 0.03),
                  "lunges": [{"tick": tick(LEAP_JUMP), "forward": 1.35, "up": 0.34, "aim": True}],
                  "hits": [{"tick": tick(LEAP_HIT), "damage": 1.3, "reach": 0.6, "arc": 70, "lock_ticks": 4, "knockback": 0.35,
-                           "sound": snd("entity.fox.bite", 1.0, 0.65)}]},
+                           "sound": snd("leap_bite", 1.0, 1.0, 0.05)}]},
             ],
         },
     }

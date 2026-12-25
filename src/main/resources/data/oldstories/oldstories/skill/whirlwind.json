@@ -1,0 +1,19 @@
+{
+  "name": "Redemoinho",
+  "description": "Um ciclone baixo puxa e levanta quem está perto. Se pega alguém Queimando, vira fogo.",
+  "icon": "oldstories:skill_whirlwind",
+  "cost": {"mana": 35},
+  "cooldown_ticks": 360,
+  "target": {"type": "ground", "range": 12.0, "radius": 2.5},
+  "phases": {"cast": {"ticks": 10, "interruptible": true, "fx": "oldstories:whirlwind_cast", "on": "caster"}, "active": {"ticks": 80}},
+  "ranks": {"max": 5, "values": {"cost.mana": [35, 36, 37, 38, 40], "cooldown_ticks": [360, 340, 320, 320, 320], "events.hit.amount.power": [12, 13, 14, 14, 15], "phases.active.ticks": [80, 90, 100, 110, 120], "events.pull.strength.2.1": [0.06, 0.07, 0.08, 0.09, 0.1]}, "milestones": {"3": {"events.+": {"id": "walk", "phase": "active", "tick": 0, "type": "move_zone", "mode": "follow", "speed": 0.06, "range": 12.0}}, "5": {"target.radius": 3.5, "events.zone.fx": "oldstories:whirlwind_zone_wide", "events.fire.fx": "oldstories:whirlwind_fire_zone_wide"}}, "notes": {"3": "Anda devagar até o inimigo mais perto.", "5": "Cresce para 3,5 blocos de raio."}},
+  "telegraph": {"fx": "oldstories:whirlwind_mark"},
+  "events": [
+    {"id": "zone", "phase": "active", "tick": 0, "type": "spawn_zone", "fx": "oldstories:whirlwind_zone", "at": "target"},
+    {"id": "fire", "phase": "active", "tick": 0, "type": "transform_zone", "every": 1, "status": "oldstories:burning", "skills": ["oldstories:fireball"], "fx": "oldstories:whirlwind_fire_zone", "mark": "fire", "height": 3.0, "then": [{"type": "fx", "fx": "oldstories:whirlwind_ignite", "at": "zone"}, {"type": "damage", "shape": "zone", "height": 3.0, "amount": {"power": 36}, "element": "fire", "damage_type": "oldstories:burn", "react": false}]},
+    {"id": "air", "phase": "active", "tick": 0, "type": "status", "every": 1, "shape": "zone", "height": 3.0, "status": {"id": "oldstories:airborne", "ticks": 40}, "hit_interval": 400},
+    {"id": "burn", "phase": "active", "tick": 0, "type": "status", "every": 1, "shape": "zone", "height": 3.0, "status": {"id": "oldstories:burning", "ticks": 80, "amplifier": 7}, "hit_interval": 40, "if": "fire"},
+    {"id": "pull", "phase": "active", "tick": 0, "type": "pull", "every": 2, "shape": "zone", "height": 3.0, "strength": [[0, 0.0], [0.35, 0.04], [1, 0.06]], "swirl": [[0, 0.03], [1, 0.05]], "max_speed": 0.45},
+    {"id": "hit", "phase": "active", "tick": 0, "type": "damage", "every": 10, "shape": "zone", "height": 3.0, "amount": {"power": 12}, "element": "wind", "damage_type": "oldstories:vortex", "react": false}
+  ]
+}

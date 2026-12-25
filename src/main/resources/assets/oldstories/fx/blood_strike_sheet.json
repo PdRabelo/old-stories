@@ -1,0 +1,17 @@
+{
+  "name": "Golpe de Sangue: o rastro da arma",
+  "radius": 1.0,
+  "length": 9,
+  "layers": [
+    {"type": "blade", "name": "sombra", "from": 0, "to": 3, "inner": 0.3, "outer": 1.0, "essential": true,
+     "texture": "oldstories:blood_sweep",
+     "alpha": {"points": [[0, 0.95], [0.45, 0.7], [1, 0]], "ease": "smooth"}, "age": 4.0,
+     "blend": "translucent", "bright": true, "color": "#ffffff",
+     "demo": {"height": 1.3, "radius": 1.6, "from_deg": -70, "to_deg": 70}},
+    {"type": "blade", "name": "fio", "from": 0, "to": 3, "inner": 0.86, "outer": 1.02, "essential": true,
+     "texture": "oldstories:blood_sweep_edge",
+     "alpha": {"points": [[0, 1.0], [0.5, 0.8], [1, 0]], "ease": "smooth"}, "age": 4.0,
+     "blend": "translucent", "bright": true, "color": "#ffffff",
+     "demo": {"height": 1.3, "radius": 1.6, "from_deg": -70, "to_deg": 70}}
+  ]
+}

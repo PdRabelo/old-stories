@@ -1,5 +1,6 @@
 package com.oldstories.player;
 
+import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.Codec;
@@ -66,16 +67,51 @@ public final class CombatRules {
 
     /**
      * Fora de combate (docs/CLASSES_MAGO.md seção 4): depois de {@code delay_ticks} sem levar dano, causar dano ou
-     * conjurar, a regeneração de mana ({@code mana_regen}) é multiplicada por {@code mana_regen_multiplier}.
+     * conjurar, a regeneração de mana ({@code mana_regen}) é multiplicada por {@code mana_regen_multiplier} e a vida
+     * volta {@code health_regen_percent}% do máximo por segundo.
      */
-    public record OutOfCombat(int delayTicks, float manaRegenMultiplier) {
-        static final OutOfCombat DEFAULT = new OutOfCombat(100, 3F);
+    public record OutOfCombat(int delayTicks, float manaRegenMultiplier, float healthRegenPercent) {
+        static final OutOfCombat DEFAULT = new OutOfCombat(100, 3F, 2F);
         static final Codec<OutOfCombat> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, 72_000).optionalFieldOf("delay_ticks", DEFAULT.delayTicks)
                         .forGetter(OutOfCombat::delayTicks),
                 Codec.floatRange(0F, 100F).optionalFieldOf("mana_regen_multiplier", DEFAULT.manaRegenMultiplier)
-                        .forGetter(OutOfCombat::manaRegenMultiplier)
+                        .forGetter(OutOfCombat::manaRegenMultiplier),
+                Codec.floatRange(0F, 100F).optionalFieldOf("health_regen_percent", DEFAULT.healthRegenPercent)
+                        .forGetter(OutOfCombat::healthRegenPercent)
         ).apply(i, OutOfCombat::new));
+    }
+
+    /**
+     * A poção de cura ({@link com.oldstories.gameplay.HealingPotions}): {@code heal_percent}, a parte da vida máxima por
+     * força (I, II...; a última vale para as mais fortes), devolvida aos poucos em {@code heal_ticks}, e
+     * {@code cooldown_ticks} entre uma poção e outra. Lista vazia = a cura do vanilla.
+     */
+    public record Potion(List<Float> healPercent, int healTicks, int cooldownTicks) {
+        static final Potion DEFAULT = new Potion(List.of(), 160, 0);
+        static final Codec<Potion> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.floatRange(0F, 100F).listOf().optionalFieldOf("heal_percent", List.of())
+                        .forGetter(Potion::healPercent),
+                Codec.intRange(1, 72_000).optionalFieldOf("heal_ticks", 160).forGetter(Potion::healTicks),
+                Codec.intRange(0, 72_000).optionalFieldOf("cooldown_ticks", 0).forGetter(Potion::cooldownTicks)
+        ).apply(i, Potion::new));
+
+        public float percent(int strength) {
+            return healPercent.isEmpty() ? 0F : healPercent.get(Math.min(strength, healPercent.size() - 1));
+        }
+    }
+
+    /**
+     * Como as skills emendam: {@code queue_ticks}, por quantos ticks a skill apertada cedo demais fica guardada até poder sair;
+     * {@code weapon_global_ticks}, a recarga global das skills de arma (o resto da espera delas é o próprio corpo).
+     */
+    public record SkillUse(int queueTicks, int weaponGlobalTicks) {
+        static final SkillUse DEFAULT = new SkillUse(8, 4);
+        static final Codec<SkillUse> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 100).optionalFieldOf("queue_ticks", DEFAULT.queueTicks).forGetter(SkillUse::queueTicks),
+                Codec.intRange(0, 100).optionalFieldOf("weapon_global_ticks", DEFAULT.weaponGlobalTicks)
+                        .forGetter(SkillUse::weaponGlobalTicks)
+        ).apply(i, SkillUse::new));
     }
 
     /**
@@ -84,7 +120,8 @@ public final class CombatRules {
      * base, docs/CLASSES_MAGO.md seção 2) e o que muda fora de combate.
      */
     public record Rules(Map<String, Float> base, Map<String, Float> perLevel, Map<String, Float> caps, Hit hit,
-                        Dodge dodge, float sweepFraction, int skillPointsPerLevel, OutOfCombat outOfCombat) {
+                        Dodge dodge, float sweepFraction, int skillPointsPerLevel, OutOfCombat outOfCombat,
+                        Potion potion, SkillUse skillUse) {
         public static final Codec<Rules> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("base", Map.of()).forGetter(Rules::base),
                 Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("per_level", Map.of())
@@ -94,7 +131,9 @@ public final class CombatRules {
                 Dodge.CODEC.optionalFieldOf("dodge", Dodge.DEFAULT).forGetter(Rules::dodge),
                 Codec.floatRange(0F, 1F).optionalFieldOf("sweep_fraction", 0.25F).forGetter(Rules::sweepFraction),
                 Codec.intRange(0, 100).optionalFieldOf("skill_points_per_level", 3).forGetter(Rules::skillPointsPerLevel),
-                OutOfCombat.CODEC.optionalFieldOf("out_of_combat", OutOfCombat.DEFAULT).forGetter(Rules::outOfCombat)
+                OutOfCombat.CODEC.optionalFieldOf("out_of_combat", OutOfCombat.DEFAULT).forGetter(Rules::outOfCombat),
+                Potion.CODEC.optionalFieldOf("potion", Potion.DEFAULT).forGetter(Rules::potion),
+                SkillUse.CODEC.optionalFieldOf("skill_use", SkillUse.DEFAULT).forGetter(Rules::skillUse)
         ).apply(i, Rules::new));
 
         /** Sem o JSON: os números de antes da revisão (vida 100 + 10/VIT, mana 50 + 8/INT, stamina 100 + 2/AGI). */
@@ -104,7 +143,7 @@ public final class CombatRules {
                 Map.of("max_health", 5F, "max_mana", 3F),
                 Map.of("physical_floor", 95F, "crit_chance", 75F, "cc_reduction", 60F, "magic_effect_resistance", 60F,
                         "knockback_resistance", 80F, "dodge_fatigue_reduction", 90F),
-                Hit.DEFAULT, Dodge.DEFAULT, 0.25F, 3, OutOfCombat.DEFAULT);
+                Hit.DEFAULT, Dodge.DEFAULT, 0.25F, 3, OutOfCombat.DEFAULT, Potion.DEFAULT, SkillUse.DEFAULT);
     }
 
     public static final DataDefinitions<Rules> RULES = new DataDefinitions<>("oldstories/combat", Rules.CODEC, "regra de combate");

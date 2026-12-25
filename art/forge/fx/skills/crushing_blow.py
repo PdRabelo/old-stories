@@ -6,6 +6,7 @@ animação (`melee/golpes/crushing.py`); aqui mora o que continua se mexendo.
 - `crushing_blow_ready` (nos pés, no preparo): poeira que se junta; couro e metal se retesando.
 - `crushing_blow_glint` (na arma, no preparo): o brilho que corre do punho à ponta. A instância anda pela lâmina.
 - `crushing_blow_sword`, `_greatsword`, `_mace`, `_spear` (nos pés, no impacto): a forma no chão.
+- `crushing_blow_stab` (nos pés): o som e o tranco da adaga, das adagas duplas e do katar.
 - `crushing_blow_axe` e `_axe_rip` (no peito do alvo): a cravada e a arrancada; `_axe_stain` (nos pés dele): o respingo.
 - `crushing_blow_hit_greatsword`, `_hit_mace` (no alvo): o acerto dessas duas (o pesado delas ergue o chão em cada mob).
 - `_greatsword_wide`, `_mace_wide`: a área do rank 3 (o `ground_wave` mede em blocos e não cresce com o raio).
@@ -53,7 +54,7 @@ PUFF = dict(sprite=DUST, frames="random", gravity=-0.002, collide=True, size_var
 
 def fx():
     return [ready(), glint(), sword(), greatsword(), greatsword(True), mace(), mace(True), spear(),
-            axe(), axe_rip(), axe_stain(), hit("greatsword"), hit("mace")]
+            axe(), axe_rip(), axe_stain(), stab(), hit("greatsword"), hit("mace")]
 
 
 def _vanilla(f, name, at, sound, volume, pitch, **kw):
@@ -118,8 +119,8 @@ def sword():
                speed=(0.12, 0.24), spread=0.35, **CHIPS)
     f.camera_shake("tremor", at=(0, 5), intensity=[[0, 1.1], [1, 0]], range=(3, 8), freq=10, roll=0.3)
     f.sound("som_corte", at=0, sound="oldstories:fx.crushing_blow_cleave", volume=1.0, pitch_var=0.05, source="player")
-    _ground(f, "som_chao", 0, 0.9, 0.85, 2.0)
-    _vanilla(f, "som_ponta", 0, "item.trident.hit_ground", 0.7, 0.8)
+    _ground(f, "som_chao", 1, 0.8, 0.95, 2.0)
+    _vanilla(f, "som_ponta", 0, "item.trident.hit_ground", 0.7, 0.9)
     return f
 
 
@@ -145,12 +146,11 @@ def greatsword(wide=False):
                    roll=0.4)
     f.sound("som_racha", at=0, sound="oldstories:fx.crushing_blow_rift", volume=1.0, pitch_var=0.05, source="player",
             offset=(2.0, 0, 0))
-    _vanilla(f, "som_peso", 0, "item.mace.smash_ground", 0.7, 0.75)
-    for k in range(0, n, 2):
+    _vanilla(f, "som_peso", 0, "item.mace.smash_ground", 0.35, 0.95)
+    for k in range(1, n, 2):                            # entre um estalo e outro do nosso, sem somar no impacto
         x = 1.0 + v * k
-        _ground(f, f"som_chao_{k}", k, round(1.0 - 0.1 * k, 2), round(0.6 + 0.04 * k, 2), x)
-        _vanilla(f, f"som_pedra_{k}", k + (k > 0), "block.deepslate.break", round(0.9 - 0.1 * k, 2), round(0.65 + 0.05 * k, 2),
-                 offset=(x, 0, 0))
+        _ground(f, f"som_chao_{k}", k, round(0.8 - 0.08 * k, 2), round(0.8 + 0.04 * k, 2), x)
+        _vanilla(f, f"som_pedra_{k}", k, "block.stone.break", round(1.0 - 0.1 * k, 2), round(0.75 + 0.05 * k, 2), offset=(x, 0, 0))
     return f
 
 
@@ -175,9 +175,9 @@ def mace(wide=False):
                speed=(0.18, 0.36), spread=0.45, **{**CHIPS, "size": [[0, 0.11], [1, 0.09]]})
     f.camera_shake("tremor", at=(0, 9), intensity=smooth([[0, 2.4], [0.35, 1.0], [1, 0]]), range=(4, 12), freq=9, roll=0.4)
     f.sound("som_anel", at=0, sound="oldstories:fx.crushing_blow_ring", volume=1.0, pitch_var=0.05, source="player")
-    _vanilla(f, "som_peso", 0, "item.mace.smash_ground_heavy", 0.7, 0.8)
-    _ground(f, "som_chao", 0, 1.0, 0.6)
-    _ground(f, "som_volta", 5, 0.45, 0.95, 1.5)
+    _vanilla(f, "som_peso", 0, "item.mace.smash_ground_heavy", 0.4, 1.0)
+    _ground(f, "som_chao", 1, 0.8, 0.8)
+    _ground(f, "som_volta", 6, 0.45, 0.95, 1.5)
     return f
 
 
@@ -196,8 +196,9 @@ def spear():
     f.particle("poeira_pes", at=0, burst=20, shape=cone(35, 0.5), offset=(-0.6, 0.2, 0), life=(9, 15), dir="away",
                speed=(0.12, 0.34), drag=0.84, size=[[0, 0.15], [1, 0.5]], **PUFF)
     f.camera_shake("tremor", at=(0, 4), intensity=[[0, 1.0], [1, 0]], range=(3, 8), freq=11, roll=0.2)
-    _vanilla(f, "som_vento", 0, "item.trident.throw", 0.8, 0.75)
-    _ground(f, "som_pes", 0, 0.6, 0.9)
+    f.sound("som_ponta", at=0, sound="oldstories:fx.crushing_blow_pierce", volume=1.0, pitch_var=0.05, source="player")
+    _vanilla(f, "som_vento", 0, "item.trident.throw", 0.6, 0.95)
+    _ground(f, "som_pes", 1, 0.5, 0.9)
     return f
 
 
@@ -216,6 +217,17 @@ def axe():
     f.particle("faiscas", at=0, burst=14, shape=cone(60, 0.1), life=(4, 8), dir="away", speed=(0.14, 0.3), spread=0.05,
                drag=0.87, **SPARKS)
     f.camera_shake("tremor", at=(0, 4), intensity=[[0, 1.3], [1, 0]], range=(3, 7), freq=9, roll=0.3)
+    f.sound("som_crava", at=0, sound="oldstories:fx.crushing_blow_chop", volume=1.0, pitch_var=0.05, source="player")
+    return f
+
+
+def stab():
+    """Adaga, adagas duplas e katar: o corpo é o do pesado; o que diz que foi a skill é o som e um tranco curto."""
+    f = Fx("crushing_blow_stab", name="Golpe Esmagador: armas curtas", radius=2.4, length=10)
+    f.particle("poeira_pes", at=0, burst=12, shape=cone(35, 0.4), offset=(-0.3, 0.12, 0), life=(8, 13), dir="away",
+               speed=(0.08, 0.2), drag=0.84, size=[[0, 0.1], [1, 0.34]], **PUFF)
+    f.camera_shake("tremor", at=(0, 3), intensity=[[0, 0.8], [1, 0]], range=(2, 6), freq=11, roll=0.2)
+    f.sound("som_entra", at=1, sound="oldstories:fx.crushing_blow_stab", volume=1.0, pitch_var=0.05, source="player")
     return f
 
 
@@ -327,20 +339,24 @@ def skill():
                      "events.strike.effect.ticks": 20, **fxs(fx="mace", wide_fx="mace_wide", hit_fx="hit_mace")},
             "spear": {**corpo("spear", step=c["spear_step"]), **area(type="line", width=1, range=c["spear"]),
                       "events.strike.max_targets": 5, "events.strike.effect.percent": 60, **fxs(fx="spear")},
-            #  o pesado da própria arma; a forma só troca a animação
-            "dagger": corpo("dagger"), "dual_daggers": corpo("dual_daggers"), "katar": corpo("katar"),
+            #  o pesado da própria arma; a forma troca a animação e põe o som
+            **{a: {**corpo(a), **fxs(fx="stab")} for a in ("dagger", "dual_daggers", "katar")},
         },
     }
 
 
 def sounds():
-    k = {"variants": 4, "gain_db": -6.0}
+    k = {"variants": 4, "gain_db": -4.0}
+    p = ("Ponta estala o ar", "Point cracks the air")
     return [
-        Sound("crushing_blow_ready", "cleave", kind="ready", subtitle=("Guerreiro retesa", "Warrior braces"), **k),
-        Sound("crushing_blow_cleave", "cleave", kind="line", subtitle=("Lâmina fende o chão", "Blade splits the ground"), **k),
-        Sound("crushing_blow_rift", "cleave", kind="rift", subtitle=("Chão racha", "Ground cracks"), **k),
-        Sound("crushing_blow_ring", "cleave", kind="ring", subtitle=("Chão estremece", "Ground shudders"), **k),
-        Sound("crushing_blow_rip", "cleave", kind="rip", subtitle=("Machado arranca", "Axe tears free"), **k),
+        Sound("crushing_blow_ready", "crushing", kind="ready", subtitle=("Guerreiro retesa", "Warrior braces"), **k),
+        Sound("crushing_blow_cleave", "crushing", kind="sword", subtitle=("Lâmina fende o chão", "Blade splits the ground"), **k),
+        Sound("crushing_blow_rift", "crushing", kind="greatsword", subtitle=("Chão racha", "Ground cracks"), **{**k, "gain_db": -2.0}),
+        Sound("crushing_blow_ring", "crushing", kind="mace", subtitle=("Chão estremece", "Ground shudders"), **{**k, "gain_db": -2.0}),
+        Sound("crushing_blow_chop", "crushing", kind="axe", subtitle=("Machado racha", "Axe splits"), **k),
+        Sound("crushing_blow_rip", "crushing", kind="rip", subtitle=("Machado arranca", "Axe tears free"), **k),
+        Sound("crushing_blow_pierce", "crushing", kind="spear", subtitle=p, **k),
+        Sound("crushing_blow_stab", "crushing", kind="stab", subtitle=("Lâmina entra até o cabo", "Blade sinks to the hilt"), **k),
     ]
 
 
@@ -518,6 +534,7 @@ PREVIEW = {
     "crushing_blow_mace": {"seed": 5, "ground": _G, "view": {"yaw": 24, "pitch": 34, "ppb": 40, "center": (0, 0.3, 0)}},
     "crushing_blow_mace_wide": {"seed": 5, "ground": _G, "view": {"yaw": 24, "pitch": 34, "ppb": 32, "center": (0, 0.3, 0)}},
     "crushing_blow_spear": _long(6.5, 38),
+    "crushing_blow_stab": {"seed": 5, "ground": _G, "view": _TARGET},
     "crushing_blow_axe": {"seed": 5, "view": _TARGET},
     "crushing_blow_axe_rip": {"seed": 5, "view": _TARGET},
     "crushing_blow_axe_stain": {"seed": 5, "ground": _G, "view": {**_TARGET, "pitch": 45}},

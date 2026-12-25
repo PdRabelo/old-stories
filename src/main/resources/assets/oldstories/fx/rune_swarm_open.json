@@ -1,0 +1,15 @@
+{
+  "name": "Enxame Rúnico: leque",
+  "radius": 1.0,
+  "length": 10,
+  "layers": [
+    {"type": "particle", "name": "runas", "from": 0, "to": 7, "rate": 1.2,
+     "sprite": "oldstories:rune_mote", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.7}, "own_view": false, "offset": [-0.2, 1.5, 0],
+     "life": [6, 10], "dir": "up", "speed": [0.01, 0.03], "roll": false, "size": [[0, 0.07], [1, 0.05]],
+     "color": [[0, "#a98be6"], [1, "#8a74c9"]],
+     "alpha": {"points": [[0, 0], [0.3, 0.8], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_leque", "from": 0, "to": 0, "sound": "oldstories:fx.rune_swarm_fan",
+     "volume": 0.5, "pitch_var": 0.04}
+  ]
+}

@@ -95,9 +95,9 @@ Leia `licoes.md` antes de começar.
 1. Crie `art/forge/fx/skills/<id>.py` com `CONST`, `fx()`, `textures()`/`world_textures()`, `PREVIEW`, `sounds()` e
    `skill()` (o README diz o que cada um devolve). Comece pelas **camadas que carregam a leitura** (o que o jogador
    precisa ver para entender a área e o tempo), marque-as `essential`, e só depois o enfeite.
-2. Sons: receitas da forja de som com o estilo aprovado; sons do vanilla pelo nome em camadas por cima, com tom e
-   volume próprios. Receita nova ou estilo novo: `python -m forge.sound audition <receita>` e mande o vídeo ao
-   usuário; o agente mede, **quem julga se soa bem é ele**.
+2. Sons: receita nova em `art/forge/sound/receitas/`, feita de **gravações em camadas** da biblioteca CC0
+   (`python -m forge.sound.acervo buscar ...`; método e lições em `art/forge/sound/README.md`). Nada de som do Minecraft por cima,
+   salvo o do bloco pisado ou quebrado.
 3. `python -m forge.fx.v2 build <id>` e critique você mesmo: cartão (8 instantes), GIF, vista de cima contra a área
    de jogo, gráfico de vivas nas três qualidades, avisos do `qa.txt`. Escreva a crítica em 3 linhas: *a área se lê?
    qual é o momento-assinatura e ele aparece no cartão? o que está mais genérico (parece partícula do vanilla)?* —

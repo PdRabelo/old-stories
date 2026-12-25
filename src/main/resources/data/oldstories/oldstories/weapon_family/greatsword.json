@@ -1,4 +1,5 @@
 {
+  "skill_power": 270,
   "name": "Espadão",
   "hands": 2,
   "charge_ticks": 18,
@@ -21,7 +22,7 @@
       "windup": 7,
       "active": 4,
       "recover": 9,
-      "power": 190,
+      "power": 95,
       "shape": {
         "type": "arc",
         "angle": 180,
@@ -33,7 +34,7 @@
       "windup": 7,
       "active": 4,
       "recover": 12,
-      "power": 200,
+      "power": 100,
       "shape": {
         "type": "arc",
         "angle": 180,
@@ -49,7 +50,7 @@
     "windup": 5,
     "active": 3,
     "recover": 16,
-    "power": 320,
+    "power": 198,
     "shape": {
       "type": "line",
       "width": 1.5,

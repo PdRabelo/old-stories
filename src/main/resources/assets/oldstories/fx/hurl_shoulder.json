@@ -1,0 +1,28 @@
+{
+  "name": "Arremesso: ombrada",
+  "radius": 1.0,
+  "length": 7,
+  "layers": [
+    {"type": "particle", "name": "frente", "from": 0, "to": 0, "burst": 34, "essential": true,
+     "shape": {"kind": "cone", "angle": 42, "length": 0.4}, "offset": [0, 1.15, 0], "life": [7, 12],
+     "dir": "away", "speed": [0.16, 0.42], "drag": 0.8, "size": [[0, 0.14], [1, 0.44]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "size_var": 0.3, "color": "#efe9de",
+     "alpha": {"points": [[0, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "chao", "from": 1, "to": 1, "burst": 26,
+     "shape": {"kind": "cone", "angle": 45, "length": 0.5}, "offset": [0.1, 0.15, 0], "life": [9, 15],
+     "dir": "away", "speed": [0.12, 0.28], "drag": 0.84, "size": [[0, 0.16], [1, 0.5]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": true,
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 5, "intensity": [[0, 1.7], [1, 0]],
+     "range": [3, 8], "freq": 8, "roll": 0.5},
+    {"type": "sound", "name": "som_clash", "from": 0, "to": 0, "sound": "oldstories:fx.hurl_clash",
+     "volume": 1.0, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_ferro", "from": 0, "to": 0,
+     "sound": "minecraft:item.armor.equip_netherite", "volume": 1.0, "pitch": 0.7, "pitch_var": 0.05,
+     "source": "player"},
+    {"type": "sound", "name": "som_corpo", "from": 0, "to": 0,
+     "sound": "minecraft:entity.player.attack.knockback", "volume": 0.9, "pitch": 0.6, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

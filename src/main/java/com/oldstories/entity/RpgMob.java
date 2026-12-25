@@ -80,7 +80,7 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
     private int shownHealth = -1;
 
     private MobDefinition definition;
-    /** Id da definição (ex.: oldstories:bandit), usado pelas quests de matar. */
+    /** Id da definição (ex.: oldstories:wolf), usado pelas quests de matar. */
     private ResourceLocation mobId;
     private BlockPos home;
     /** Área do acampamento. A coleira conta a partir da borda dela. */
@@ -95,6 +95,11 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
     /** Provocado: o alvo fica preso neste jogador até {@link #tauntedUntil} (tick do mundo). */
     private UUID taunter;
     private long tauntedUntil;
+
+    /** Não começa golpe nem habilidade até este tick do mundo (teve o golpe cortado pelo Golpe de Escudo). */
+    private long silencedUntil;
+    /** Nas mãos de um jogador, ou voando do arremesso: sem IA. Quem prende e solta é o {@code combat.melee.HurlServer}. */
+    private boolean held;
 
     // Não precisa de setPersistenceRequired(): removeWhenFarAway() retorna false, então o mob nunca some sozinho.
     public RpgMob(EntityType<? extends RpgMob> type, Level level) {
@@ -243,6 +248,16 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
     }
 
     @Override
+    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        Optional<SoundSpec> own = ownSounds().flatMap(MobSounds::step);
+        if (own.isEmpty()) {
+            super.playStepSound(pos, state);
+        } else {
+            own.get().play(level(), this);
+        }
+    }
+
+    @Override
     protected SoundEvent getDeathSound() {
         return ownSounds().flatMap(MobSounds::death).map(SoundSpec::sound).orElseGet(super::getDeathSound);
     }
@@ -360,7 +375,7 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
      * Placa de nome com nível e vida. Fica sempre visível em combate ou quando o mob está ferido;
      * fora disso, só aparece ao mirar nele.
      */
-    private void updateNameplate() {
+    protected void updateNameplate() {
         if (definition == null) {
             return;
         }
@@ -380,6 +395,41 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         double dy = Math.max(0, Math.max(territory.minY - getY(), getY() - territory.maxY));
         double dz = Math.max(0, Math.max(territory.minZ - getZ(), getZ() - territory.maxZ));
         return dx * dx + dy * dy + dz * dz;
+    }
+
+    // --- Preso e calado (skills corporais do Guerreiro) ---
+
+    /** Não ataca por {@code ticks}. Vale o prazo maior. */
+    public void silence(int ticks) {
+        silencedUntil = Math.max(silencedUntil, level().getGameTime() + ticks);
+    }
+
+    public boolean isSilenced() {
+        return held || level().getGameTime() < silencedUntil;
+    }
+
+    public void setHeld(boolean held) {
+        this.held = held;
+    }
+
+    public boolean isHeld() {
+        return held;
+    }
+
+    /** Agarrado não pensa, não anda e não gira. */
+    @Override
+    protected boolean isImmobile() {
+        return held || super.isImmobile();
+    }
+
+    /** O golpe de quem não tem linha do tempo (humanoide) passa por aqui. */
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
+        boolean landed = !isSilenced() && super.doHurtTarget(target);
+        if (com.oldstories.lab.LabTap.active() && !(this instanceof GeoRpgMob) && target instanceof LivingEntity victim) {
+            com.oldstories.lab.LabTap.swing(this, victim, landed, false);
+        }
+        return landed;
     }
 
     // --- Agro por dano ---
@@ -570,6 +620,9 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
 
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
+        if (isSilenced()) {
+            return;
+        }
         ItemStack weapon = getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item == Items.BOW));
         Arrow arrow = new Arrow(level(), this, new ItemStack(Items.ARROW), weapon);
         double dx = target.getX() - getX();
@@ -581,6 +634,7 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
         level().addFreshEntity(arrow);
+        com.oldstories.lab.LabTap.swing(this, target, false, true);
     }
 
     // --- Drops e XP (vêm da definição) ---

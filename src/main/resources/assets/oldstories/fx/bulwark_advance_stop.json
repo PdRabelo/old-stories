@@ -1,0 +1,27 @@
+{
+  "name": "Avanço de Muralha: fim",
+  "radius": 1.0,
+  "length": 5,
+  "layers": [
+    {"type": "particle", "name": "passa", "from": 0, "to": 0, "burst": 30, "essential": true,
+     "shape": {"kind": "line", "length": 1.8, "yaw": 90}, "offset": [0.95, 0.18, 0], "life": [9, 16],
+     "dir": "forward", "speed": [0.08, 0.34], "drag": 0.84, "size": [[0, 0.16], [1, 0.52]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": true,
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "torroes", "from": 0, "to": 0, "burst": 10,
+     "shape": {"kind": "line", "length": 1.8, "yaw": 90}, "offset": [0.95, 0.12, 0], "life": [9, 15],
+     "dir": "up", "speed": [0.1, 0.2], "spread": 0.2, "sprite": "oldstories:stone_chip",
+     "frames": "random", "gravity": 0.045, "drag": 0.96, "collide": true, "size": [[0, 0.08], [1, 0.07]],
+     "size_var": 0.45, "color": "#ffffff", "ground_tint": 1.0, "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 3, "intensity": [[0, 0.7], [1, 0]],
+     "range": [2, 6], "freq": 8, "roll": 0.3},
+    {"type": "sound", "name": "som_passo_0_0", "from": 0, "to": 0, "sound": "minecraft:block.grass.step",
+     "volume": 1.0, "pitch": 0.7, "pitch_var": 0.05, "source": "player", "surface": "step"},
+    {"type": "sound", "name": "som_passo_0_1", "from": 0, "to": 0, "sound": "minecraft:block.grass.step",
+     "volume": 1.0, "pitch": 0.56, "pitch_var": 0.05, "source": "player", "surface": "step"},
+    {"type": "sound", "name": "som_correia", "from": 1, "to": 1,
+     "sound": "minecraft:item.armor.equip_leather", "volume": 0.7, "pitch": 0.8, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

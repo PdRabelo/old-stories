@@ -53,12 +53,14 @@ public final class GestureServer {
     /** A conjuração começou: anima. */
     public static void prepare(ServerPlayer player, GestureSpec spec, SkillRun run, int castTicks) {
         ResourceLocation family = WeaponFamilies.current(player);
-        if (WeaponFamilies.get(family) == null || player.isPassenger()) {
+        WeaponFamily weapon = WeaponFamilies.get(family);
+        if (weapon == null || player.isPassenger()) {
             return;
         }
         ENTRIES.put(player.getUUID(), new Entry(run, spec, family, castTicks));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new WindupPayload(player.getId(), spec.anim(),
-                castTicks, spec.windup(), spec.freeze(), spec.recover(), 0F, Optional.empty(), 0, 0, false, 0F, 0F));
+                castTicks, spec.windup(), spec.freeze(), spec.recover(), 0F, Optional.empty(), 0, 0, false, 0F, 0F, -1, -1,
+                BoneFx.resolve(spec.prepFx(), weapon, null), List.of()));
     }
 
     /** A conjuração foi cortada (esquiva, atordoamento, falta de stamina). */
@@ -115,7 +117,7 @@ public final class GestureServer {
     }
 
     private static boolean shoved(ServerPlayer player, Entry e) {
-        return player.hurtMarked && player.getDeltaMovement().length() >= e.spec.breakPush();
+        return player.hurtMarked && !WarriorStates.unshakable(player) && player.getDeltaMovement().length() >= e.spec.breakPush();
     }
 
     private static void end(ServerPlayer player, Entry e, boolean canceled) {
@@ -131,6 +133,20 @@ public final class GestureServer {
     public static boolean locked(Player player) {
         Entry e = ENTRIES.get(player.getUUID());
         return e != null && e.after < e.spec.recover() - SLACK;
+    }
+
+    /** O corpo segura outra skill: tudo, menos o fim da recuperação (docs/BALANCO_COMBATE.md 8). */
+    static boolean blocksSkill(Player player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        return e != null && locked(player) && e.after < e.spec.freeze() + MeleeRules.get().cancel().skillFrom();
+    }
+
+    /** Outra skill cortou a recuperação: a animação dela troca a daqui, sem aviso de parar. */
+    static void yield(ServerPlayer player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        if (e != null) {
+            end(player, e, false);
+        }
     }
 
     /** A esquiva cancela o preparo e corta a recuperação; só o tick em que a skill sai a segura. */

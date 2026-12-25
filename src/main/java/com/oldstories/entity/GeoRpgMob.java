@@ -137,6 +137,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_IDLE =
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
+    /** Barra do chefe ("fase;fase|marca;marca|alcance"; vazio = nenhuma), para o {@code BossBarHud}. */
+    private static final EntityDataAccessor<String> DATA_BAR =
+            SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
     /** Trilha do chefe ("faixa;faixa|alcance|final"), silêncio do Iai e o fim ajoelhado, para o cliente. */
     private static final EntityDataAccessor<String> DATA_MUSIC =
             SynchedEntityData.defineId(GeoRpgMob.class, EntityDataSerializers.STRING);
@@ -314,6 +317,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private int cooldownTicks;
     /** Golpe que vem em seguida ("follow_up" do último), ou -1. */
     private int pendingFollowUp = -1;
+    /** A emenda do mob de chão ("next"): até quando ela vale e quando a recarga normal acabaria. */
+    private long linkUntil = -1;
+    private long linkRestAt;
     /** Movimento do alvo medido pela posição (o servidor não tem a velocidade real de um jogador). */
     private LivingEntity trackedTarget;
     private Vec3 lastTargetPos;
@@ -349,6 +355,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private final Map<Integer, Vec3> echoAims = new HashMap<>();
     /** Atordoada (lacaio com "stagger"): ticks que faltam; e quando pode ser atordoada de novo. */
     private int stunTicks;
+    /** Lacaio saindo ("vanish_anim"): ticks que faltam para sumir. */
+    private int vanishLeft;
     private long stunReadyAt;
     /** Lentidão (0..slow_max) e quantos ticks faltam para ela sumir. */
     private float slow;
@@ -419,6 +427,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private final List<UUID> summoned = new ArrayList<>();
     private BossKit.Summon pendingSummon;
     private int summonIn = -1;
+    /** Os soldados desta fase já se levantaram uma vez ("every_ticks": as próximas são menores e sem fala). */
+    private boolean summonedOnce;
     private int minionTicks;
     private int minionAttacksDone;
     private final Map<UUID, Long> hitEffectAt = new HashMap<>();
@@ -477,6 +487,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         builder.define(DATA_TRANSLUCENT, "");
         builder.define(DATA_IDLE, ANIM_IDLE);
         builder.define(DATA_MUSIC, "");
+        builder.define(DATA_BAR, "");
         builder.define(DATA_SILENCE, false);
         builder.define(DATA_DEFEATED, false);
         builder.define(DATA_ACTION_RATE, 1F);
@@ -525,6 +536,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 boss = kit;
                 lines.setLines(kit.lines());
                 kit.music().ifPresent(m -> entityData.set(DATA_MUSIC, m.encode()));
+                kit.bar().ifPresent(b -> entityData.set(DATA_BAR, b.encode(kit.phases())));
                 if (kit.duel().isPresent() && flight == null) {
                     this.moveControl = new com.oldstories.entity.control.DuelMoveControl(this);
                     // sobe o degrau andando, sem pulo (o vanilla é 0,6)
@@ -646,7 +658,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Dormente ou acordando: sem IA (objetivos, alvo e passeio ficam parados). */
     @Override
     protected boolean isImmobile() {
-        return super.isImmobile() || entityData.get(DATA_DORMANT) || extinguishTicks > 0 || isDefeated();
+        return super.isImmobile() || entityData.get(DATA_DORMANT) || extinguishTicks > 0 || isDefeated() || vanishLeft > 0;
     }
 
     public boolean isDormant() {
@@ -673,7 +685,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (perchPos == null) {
             // A estátua é decoração: olha para um ponto cardeal (o mais perto de como nasceu) e volta sempre para ele.
             perchPos = position();
-            perchYaw = burrow != null ? getYRot() : Math.round(getYRot() / 90F) * 90F;
+            // Quem foi invocado não é estátua: olha para onde o dono o pôs (a sombra, para onde o corpo dele olhava).
+            perchYaw = burrow != null || ownerUuid != null ? getYRot() : Math.round(getYRot() / 90F) * 90F;
             facePerch();
             if (isBuried() && !canBurrowHere()) {
                 finishWake();                // nasceu fora da areia: já nasce andando
@@ -700,6 +713,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 }
                 if (elapsed > 0 && level() instanceof ServerLevel server) {
                     Burst.emitAt(dormant.wakeParticles(), elapsed, server, this, null);
+                }
+                if (boss != null && boss.minion().isPresent() && level() instanceof ServerLevel server) {
+                    playCues(server, boss.minion().get().wakeFx(), elapsed + 1);
                 }
                 for (var timed : dormant.wakeTimedSounds()) {
                     if (timed.tick() == elapsed && elapsed > 0) {
@@ -839,7 +855,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (target != null && target.isAlive()) {
             idleTicks = 0;
             double leash = alertTotal > 0 ? dormant.leashRangeAlert() : dormant.leashRange();
-            if (distanceToSqr(perchPos) > leash * leash) {
+            if (pulledBeyond(leash, target)) {
                 giveUp();
             }
             return;
@@ -847,6 +863,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (dormant.restTicks() > 0 && ++idleTicks >= dormant.restTicks()) {
             giveUp();
         }
+    }
+
+    /**
+     * Foi puxado para fora da guia? Só quando o alvo também está fora: o rasante, a órbita ou o salto dele mesmo passam
+     * do limite no meio da luta, e desistir ali curava o mob inteiro com o jogador do lado.
+     */
+    private boolean pulledBeyond(double leash, LivingEntity target) {
+        return distanceToSqr(perchPos) > leash * leash && target.distanceToSqr(perchPos) > leash * leash;
     }
 
     /** Larga o alvo e o agro e começa a voltar ao poleiro (sem alvo novo até chegar; ver {@link #canAttack}). */
@@ -921,7 +945,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 continue;
             }
             float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage();
-            if (victim.hurt(damageSources().mobAttack(this), damage)) {
+            if (hurtVictim(victim, damageSources().mobAttack(this), damage)) {
                 connected = true;
                 setLastHurtMob(victim);
                 applyPush(victim, hit);
@@ -960,7 +984,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         LivingEntity target = getTarget();
         if (target != null && target.isAlive()) {
             idleTicks = 0;
-            if (distanceToSqr(perchPos) > dormant.leashRange() * dormant.leashRange()) {
+            if (pulledBeyond(dormant.leashRange(), target)) {
                 calmTicks = CALM_TICKS;
                 perchPos = position();
                 setTarget(null);
@@ -2014,7 +2038,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     }
 
     public boolean canStartAttack() {
-        return !attacks.isEmpty() && !isAttacking() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch
+        return !attacks.isEmpty() && !isAttacking() && !isSilenced() && cooldownTicks <= 0 && !isReturningHome() && !returningToPerch
                 && !isTransitioning() && !isHoldingStill() && guardTicks <= 0 && guardBrokenTicks <= 0 && !isArcing()
                 && !isDefeated() && !isStunned() && !partnerAttacking() && shellTicks <= 0 && !shellPending;
     }
@@ -2024,7 +2048,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
      * ainda não bateu é largado e a animação de dor toca. Devolve se interrompeu.
      */
     public boolean interruptWindup() {
-        if (!isWindingUp() || isDefeated() || isTransitioning()) {
+        if (!isWindingUp() || isDefeated() || isTransitioning() || isUninterruptible()) {
             return false;
         }
         endAttack(false);
@@ -2033,6 +2057,26 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             telemetry().note("preparo interrompido pelo golpe pesado");
         }
         return true;
+    }
+
+    /** O golpe em curso não se corta (o Iai do Campeão). */
+    public boolean isUninterruptible() {
+        BossKit.Move move = isAttacking() ? bossRunner.current() : null;
+        return move != null && move.iai().map(BossKit.Iai::uninterruptible).orElse(false);
+    }
+
+    /** Dá para o tirar do lugar: não está enterrado, em pedra, fechado na carapaça, trocando de fase nem caído. */
+    public boolean canBeMoved() {
+        return !isDormant() && getStoneFactor() <= 0F && !isTransitioning() && !isDefeated() && !isArcing()
+                && !isUninterruptible() && (shellTicks <= 0 || !shellGuard.knockbackImmune());
+    }
+
+    /** Larga o golpe em curso e a animação dele (agarrado pelo Arremesso). */
+    public void dropAttack() {
+        if (isAttacking() && !isUninterruptible()) {
+            endAttack(false);
+        }
+        clearAction();
     }
 
     /** Armando o golpe (antes do primeiro impacto): ainda pode girar para o alvo. */
@@ -2047,6 +2091,64 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         double dz = Math.max(0, Math.max(getBoundingBox().minZ - target.getBoundingBox().maxZ,
                 target.getBoundingBox().minZ - getBoundingBox().maxZ));
         return Math.sqrt(dx * dx + dz * dz);
+    }
+
+    /** Colado no alvo é a menos disto (blocos entre as caixas), para a quina de {@link #stepIntoSight}. */
+    private static final double CORNER_GAP = 2.0;
+    @javax.annotation.Nullable private Vec3 cornerSpot;
+    private int cornerUntil;
+
+    /**
+     * Colado no alvo com uma quina no meio: a navegação já chegou (ela para a 1 bloco) e, sem ver, golpe nenhum sai. Os
+     * dois ficavam parados para sempre, e o jogador se curava ali. Dá a volta no alvo até um ponto de onde o veja.
+     */
+    public boolean stepIntoSight(LivingEntity target, double speed) {
+        if (attackGap(target) > CORNER_GAP || getSensing().hasLineOfSight(target)) {
+            cornerSpot = null;
+            return false;
+        }
+        if (cornerSpot == null || tickCount >= cornerUntil) {
+            cornerSpot = sightSpot(target);
+            cornerUntil = tickCount + 20;
+            if (cornerSpot != null) {
+                var path = getNavigation().createPath(cornerSpot.x, cornerSpot.y, cornerSpot.z, 0);
+                getNavigation().moveTo(path, speed);
+            }
+        }
+        if (cornerSpot == null) {
+            return false;
+        }
+        if (getNavigation().isDone()) {
+            getMoveControl().setWantedPosition(cornerSpot.x, cornerSpot.y, cornerSpot.z, speed);
+        }
+        return true;
+    }
+
+    /** O ponto em volta do alvo mais perto daqui (pelo giro) onde o mob cabe, tem chão e vê o alvo. */
+    @javax.annotation.Nullable
+    private Vec3 sightSpot(LivingEntity target) {
+        double base = Math.atan2(getZ() - target.getZ(), getX() - target.getX());
+        double touch = (getBbWidth() + target.getBbWidth()) * 0.5;
+        Vec3 eyes = target.getEyePosition();
+        for (int step = 1; step <= 6; step++) {
+            for (int side = -1; side <= 1; side += 2) {
+                for (double out = 0.3; out < 1.5; out += 0.6) {
+                    double angle = base + side * step * Math.PI / 6;
+                    Vec3 spot = new Vec3(target.getX() + Math.cos(angle) * (touch + out), getY(),
+                            target.getZ() + Math.sin(angle) * (touch + out));
+                    BlockPos below = BlockPos.containing(spot.x, spot.y - 0.5, spot.z);
+                    if (level().noCollision(this, getBoundingBox().move(spot.subtract(position())))
+                            && !level().getBlockState(below).getCollisionShape(level(), below).isEmpty()
+                            && level().clip(new net.minecraft.world.level.ClipContext(spot.add(0, getEyeHeight(), 0), eyes,
+                                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                                    net.minecraft.world.level.ClipContext.Fluid.NONE, this)).getType()
+                                    == net.minecraft.world.phys.HitResult.Type.MISS) {
+                        return spot;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Tem algum ataque que alcança o alvo daqui? (O objetivo de IA usa isso para parar de andar.) */
@@ -2180,6 +2282,39 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         return pendingFollowUp >= 0;
     }
 
+    /**
+     * A emenda do mob de chão em aberto ("next" do último golpe), ou -1. Passada a janela dela, volta a recarga normal.
+     */
+    public int pendingLink() {
+        if (linkUntil < 0 || pendingFollowUp < 0) {
+            return -1;
+        }
+        long now = level().getGameTime();
+        if (now > linkUntil) {
+            linkUntil = -1;
+            pendingFollowUp = -1;
+            cooldownTicks = Math.max(cooldownTicks, (int) (linkRestAt - now));
+            return -1;
+        }
+        return pendingFollowUp;
+    }
+
+    private void openLink(MobAttack ended) {
+        for (MobAttack.Link link : ended.next()) {
+            int index = attackIndex(link.anim());
+            if (index < 0 || !link.fits(attackConnected) || !isAttackAvailable(index)
+                    || getRandom().nextFloat() >= link.chance()) {
+                continue;
+            }
+            long now = level().getGameTime();
+            pendingFollowUp = index;
+            linkRestAt = now + cooldownTicks;
+            linkUntil = now + link.delayTicks() + link.windowTicks();
+            cooldownTicks = link.delayTicks();
+            return;
+        }
+    }
+
     public MobAttack attackAt(int index) {
         return attacks.get(index);
     }
@@ -2208,6 +2343,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         lastAttackIndex = index;
         pendingFollowUp = -1;
+        linkUntil = -1;
         attack = attacks.get(index);
         attackTarget = target;
         attackTicks = 0;
@@ -2230,11 +2366,18 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         com.oldstories.lab.LabTap.attackStarted(this, telemetryPrefix() + attack.anim(), index, target);
         bossRunner.begin(boss == null ? null : boss.moves().get(attack.anim()));
         if (bossRunner.current() != null && bossRunner.current().iai().isPresent()) {
+            com.oldstories.lab.LabTap.arenaBlow(this, telemetryPrefix() + attack.anim(),
+                    bossRunner.current().iai().get().safeRadius(), attack.firstHitTick());
             lines.event(firstIaiDone ? "iai" : "iai_first");
             firstIaiDone = true;
         }
         entityData.set(DATA_ATTACKING, true);
         playAction(attack.anim(), attack.lengthTicks());
+        attack.hold().ifPresent(h -> {
+            if (getRandom().nextFloat() < h.chance()) {
+                armHitch(h.tick(), h.minTicks() + getRandom().nextInt(h.maxTicks() - h.minTicks() + 1));
+            }
+        });
         attack.sound().ifPresent(sound -> sound.play(level(), this));
         if (attack.unblockable() && level() instanceof ServerLevel server) {
             // imbloqueável: o aviso fica vermelho (COMBATE_CORPO_A_CORPO C9)
@@ -2469,12 +2612,27 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         // a sombra solta nasce no tick da animação de troca em que ela some do modelo dele (shade_spawn)
         BossKit.Phase entering = phaseStage < bossPhases.size() ? bossPhases.get(phaseStage) : null;
+        if (entering != null) {
+            playCues(server, entering.fx(), elapsed + 1);
+        }
         if (entering != null && !shadeSpawnedInTransition && entering.shadeEntity().isPresent()
                 && entering.shadeSpawn().isPresent() && elapsed + 1 >= entering.shadeSpawn().get().tick()) {
             spawnShade(server, entering.shadeEntity().get(), entering.shadeSpawn().get());
         }
         if (--transitionTicks == 0) {
             finishTransition();
+        }
+    }
+
+    /**
+     * Uma linha do tempo de efeitos V2 fora de golpe (troca de fase, fim ajoelhado, despertar e saída do lacaio). O
+     * {@code tick} conta como os "hits": 1 no primeiro tick depois de a animação começar.
+     */
+    private void playCues(ServerLevel server, List<BossKit.FxCue> cues, int tick) {
+        for (BossKit.FxCue cue : cues) {
+            if (Math.max(1, cue.tick()) == tick) {
+                bossRunner.playCue(server, cue, getTarget());
+            }
         }
     }
 
@@ -2569,6 +2727,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         transitionPhase = next;
         transitionTicks = next.transitionTicks();
         shadeSpawnedInTransition = false;
+        if (!summoned.isEmpty() || pendingSummon != null) {
+            pendingSummon = null;                            // os invocados são da fase que acabou: saem com ela
+            summonIn = -1;
+            if (level() instanceof ServerLevel server) {
+                dismissMinions(server);
+            }
+        }
         entityData.set(DATA_PHASE, phaseCode(true));
         playAction(next.transitionAnim(), transitionTicks);
         lines.event("phase" + (phaseStage + 2));
@@ -2608,6 +2773,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (extras != null) {
             entityData.set(DATA_IDLE, extras.idleAnim().orElse(ANIM_IDLE));
             extras.summon().ifPresent(sm -> {
+                summonedOnce = false;
                 pendingSummon = sm;
                 summonIn = sm.delayTicks();
             });
@@ -2664,6 +2830,17 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     /** Trilha ("faixa;faixa|alcance|final"; vazio = nenhuma), para o cliente. */
     public String getMusicSpec() {
         return entityData.get(DATA_MUSIC);
+    }
+
+    /** Barra do chefe ("fase;fase|marca;marca|alcance"; vazio = nenhuma), para o cliente. */
+    public String getBarSpec() {
+        return entityData.get(DATA_BAR);
+    }
+
+    /** A sombra solta deste chefe, se existe agora; null se não (ou ainda presa). Servidor. */
+    public GeoRpgMob looseShade(ServerLevel server) {
+        return shadeUuid != null && server.getEntity(shadeUuid) instanceof GeoRpgMob shade && !shade.isRemoved()
+                ? shade : null;
     }
 
     /** Fase mostrada (1, 2, 3...) no kit de chefe; 0 sem fases. Cliente e servidor. */
@@ -2803,6 +2980,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (!(level() instanceof ServerLevel server) || index < 0 || index >= attacks.size()) {
             return false;
         }
+        if (summonConflict(server, attacks.get(index))) {
+            return true;
+        }
         BossKit.Partner spec = partnerSpec(server);
         GeoRpgMob other = spec == null ? null : partnerMob(server);
         if (other == null || !other.isAttacking() || other.attack == null) {
@@ -2813,11 +2993,50 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 || ownerUuid == null && spec.quiet().contains(mine.anim())) {
             return true;
         }
+        return clashes(mine, other, spec.gapTicks());
+    }
+
+    /**
+     * A mesma justiça com os invocados ("minion.fair_gap", R8): o invocado olha o dono e os irmãos; o dono olha os
+     * invocados. Sem isso, o golpe do chefe e o de um soldado (ou os de dois soldados) cairiam juntos.
+     */
+    private boolean summonConflict(ServerLevel server, MobAttack mine) {
+        if (ownerUuid == null) {
+            for (UUID id : summoned) {
+                if (server.getEntity(id) instanceof GeoRpgMob minion && clashes(mine, minion, minion.fairGap())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        int gap = fairGap();
+        if (gap <= 0 || !(server.getEntity(ownerUuid) instanceof GeoRpgMob owner)) {
+            return false;
+        }
+        if (clashes(mine, owner, gap)) {
+            return true;
+        }
+        for (UUID id : owner.summoned) {
+            if (!id.equals(getUUID()) && server.getEntity(id) instanceof GeoRpgMob sibling && clashes(mine, sibling, gap)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int fairGap() {
+        return boss == null ? 0 : boss.minion().map(BossKit.Minion::fairGap).orElse(0);
+    }
+
+    /** Começar {@code mine} agora poria um perigo dele a menos de {@code gap} ticks de um perigo do golpe em curso do outro? */
+    private boolean clashes(MobAttack mine, GeoRpgMob other, int gap) {
+        if (gap <= 0) {
+            return false;
+        }
         List<int[]> theirs = other.dangerAhead();
         if (theirs.isEmpty()) {
             return false;
         }
-        int gap = spec.gapTicks();
         for (int[] a : dangers(mine, boss == null ? null : boss.moves().get(mine.anim()), 0)) {
             for (int[] b : theirs) {
                 if (a[0] - gap <= b[1] && b[0] - gap <= a[1]) {
@@ -2981,11 +3200,24 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         setDeltaMovement(getDeltaMovement().add(away.x * push, 0.08, away.z * push));
         hasImpulse = true;
         s.sound().ifPresent(sound -> sound.play(level(), this));
+        if (level() instanceof ServerLevel server) {
+            Vec3 fwd = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away;
+            s.hitFx().ifPresent(fx -> FxNet.play(server, fxId(fx),
+                    position().add(-fwd.x * getBbWidth() * 0.4, getBbHeight() * 0.55, -fwd.z * getBbWidth() * 0.4), fwd));
+            if (stunTicks == s.stunTicks()) {                // acabou de entrar no atordoamento
+                s.stunFx().ifPresent(fx -> FxNet.play(server, fxId(fx), position(), fwd, 0F, this, this, List.of()));
+            }
+        }
+    }
+
+    private static net.minecraft.resources.ResourceLocation fxId(String id) {
+        return net.minecraft.resources.ResourceLocation.parse(id.contains(":") ? id : "oldstories:" + id);
     }
 
     /** Atordoada agora (lacaio com "stagger"). */
     public boolean isStunned() {
-        return stunTicks > 0 || hasEffect(com.oldstories.registry.ModEffects.STUNNED);
+        return stunTicks > 0 || vanishLeft > 0 || hasEffect(com.oldstories.registry.ModEffects.STUNNED)
+                || hasEffect(com.oldstories.registry.ModEffects.AIRBORNE);
     }
 
     /** O quanto da velocidade sobra com a lentidão (1 = normal). */
@@ -2998,6 +3230,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         ownerUuid = owner.getUUID();
     }
 
+    /** Alturas tentadas para um invocado, da do chefe para fora (degrau e patamar da arena). */
+    private static final int[] SUMMON_STEPS = {0, 1, -1, 2, -2};
+
     private GeoRpgMob spawnMinion(ServerLevel server, String id, Vec3 at) {
         net.minecraft.resources.ResourceLocation mobId = net.minecraft.resources.ResourceLocation.parse(
                 id.contains(":") ? id : "oldstories:" + id);
@@ -3007,8 +3242,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             return null;
         }
         BlockPos pos = BlockPos.containing(at);
-        RpgMob mob = com.oldstories.zone.SpawnZoneManager.spawn(server, mobId, def, pos, getBoundingBox().inflate(16),
-                32);
+        AABB home = getBoundingBox().inflate(16);
+        // quem tem entrada própria ("wake_fx") não nasce na fumaça do jogo
+        boolean entrance = def.model().flatMap(MobDefinition.Model::boss).flatMap(BossKit::minion)
+                .map(m -> !m.wakeFx().isEmpty()).orElse(false);
+        RpgMob mob = entrance ? com.oldstories.zone.SpawnZoneManager.spawnQuiet(server, mobId, def, pos, home, 32)
+                : com.oldstories.zone.SpawnZoneManager.spawn(server, mobId, def, pos, home, 32);
         if (mob instanceof GeoRpgMob geo) {
             geo.setOwner(this);
             if (getTarget() != null) {
@@ -3019,16 +3258,57 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         return null;
     }
 
-    private void runSummon(ServerLevel server, BossKit.Summon summon) {
-        lines.event("summon");
-        for (int i = 0; i < summon.count(); i++) {
-            double a = Math.PI * 2 * i / summon.count() + getRandom().nextDouble() * 0.5;
-            Vec3 at = position().add(Math.cos(a) * summon.radius(), 0, Math.sin(a) * summon.radius());
-            GeoRpgMob minion = spawnMinion(server, summon.mob(), at);
+    private void runSummon(ServerLevel server, BossKit.Summon summon, boolean first) {
+        if (first) {
+            lines.event("summon");
+        }
+        summoned.removeIf(id -> server.getEntity(id) == null);
+        int count = summon.howMany(first);
+        double turn = first ? 0 : getRandom().nextDouble() * Math.PI * 2;
+        for (int i = 0; i < count; i++) {
+            double a = turn + Math.PI * 2 * i / count + getRandom().nextDouble() * 0.5;
+            Vec3 at = summonSpot(server, a, summon.radius());
+            GeoRpgMob minion = at == null ? null : spawnMinion(server, summon.mob(), at);
             if (minion != null) {
                 summoned.add(minion.getUUID());
+                LivingEntity foe = getTarget();
+                Vec3 look = (foe == null ? position() : foe.position()).subtract(minion.position());
+                float yaw = (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90F;
+                minion.setYRot(yaw);
+                minion.setYBodyRot(yaw);
+                minion.setYHeadRot(yaw);
             }
         }
+    }
+
+    /**
+     * Chão livre para um invocado, o mais perto do ângulo e do raio pedidos: em cima de bloco firme (até 2 acima ou
+     * abaixo), com altura para ficar em pé, à vista do chefe (nada de nascer do outro lado da parede) e longe do corpo
+     * de um jogador. Null se não houver (canto apertado): vem um a menos.
+     */
+    private Vec3 summonSpot(ServerLevel server, double angle, double radius) {
+        Vec3 eyes = getEyePosition();
+        for (double r = radius; r >= radius * 0.5; r -= 1.0) {
+            for (int side = 0; side < 7; side++) {
+                double a = angle + (side % 2 == 0 ? 1 : -1) * ((side + 1) / 2) * 0.22;
+                BlockPos column = BlockPos.containing(getX() + Math.cos(a) * r, getY() + 0.1, getZ() + Math.sin(a) * r);
+                for (int dy : SUMMON_STEPS) {
+                    BlockPos pos = column.above(dy);
+                    Vec3 at = Vec3.atBottomCenterOf(pos);
+                    AABB body = new AABB(at.x - 0.4, at.y + 0.01, at.z - 0.4, at.x + 0.4, at.y + 2.0, at.z + 0.4);
+                    if (server.getBlockState(pos.below()).isFaceSturdy(server, pos.below(), Direction.UP)
+                            && server.noCollision(body)
+                            && server.getEntitiesOfClass(Player.class, body.inflate(1.2)).isEmpty()
+                            && server.clip(new net.minecraft.world.level.ClipContext(eyes, at.add(0, 1.2, 0),
+                                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                                    net.minecraft.world.level.ClipContext.Fluid.NONE, this)).getType()
+                                    == net.minecraft.world.phys.HitResult.Type.MISS) {
+                        return at;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Some com os invocados (fim, volta ao poleiro, morte). */
@@ -3046,15 +3326,28 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         shadeUuid = null;
     }
 
-    /** Lacaio: some em cinza (fim da vida, golpes esgotados, dono caído). */
+    /** Lacaio: some (fim da vida, golpes esgotados, dono caído), na hora ou tocando a saída dele ("vanish_anim"). */
     public void vanish() {
-        if (!(level() instanceof ServerLevel server) || isRemoved()) {
+        if (!(level() instanceof ServerLevel server) || isRemoved() || vanishLeft > 0) {
             return;
         }
         if (boss != null && boss.minion().isPresent()) {
             BossKit.Minion m = boss.minion().get();
             m.vanishParticles().forEach(b -> b.emit(server, this, null));
             m.vanishSound().ifPresent(sound -> sound.play(server, this));
+            if (m.vanishTicks() > 0) {
+                if (isAttacking()) {
+                    endAttack(false);
+                }
+                stunTicks = 0;
+                slow = 0F;                                   // a saída toca no tempo dela, mesmo se estava lenta
+                vanishLeft = m.vanishTicks();
+                setDeltaMovement(Vec3.ZERO);
+                getNavigation().stop();
+                playAction(m.vanishAnim(), vanishLeft);
+                return;
+            }
+            playCues(server, m.vanishFx(), 1);
         } else {
             server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 20, 0.4, 0.6, 0.4, 0.02);
         }
@@ -3067,8 +3360,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         BossKit.Minion m = boss.minion().get();
         minionTicks++;
-        if (stunTicks > 0) {
-            stunTicks--;
+        if (stunTicks > 0 && --stunTicks == 0) {
+            m.stagger().flatMap(BossKit.Stagger::stunFx).ifPresent(fx -> FxNet.release(this, fxId(fx), false));
         }
         if (slowLeft > 0 && --slowLeft == 0) {
             slow = 0F;
@@ -3091,6 +3384,12 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 && isAlive()) {
             super.setHealth(1F);
             defeat();
+            return;
+        }
+        if (health <= 0F && !level().isClientSide && ownerUuid != null && vanishLeft == 0 && isAlive() && !isRemoved()
+                && boss != null && boss.minion().map(m -> m.vanishTicks() > 0).orElse(false)) {
+            super.setHealth(1F);                             // o lacaio morto sai pela saída dele, não pela morte do jogo
+            vanish();
             return;
         }
         super.setHealth(health);
@@ -3363,8 +3662,42 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         }
         if (level().isClientSide) {
             trackGait();
-        } else if (dormant != null) {
-            tickDormant();
+        } else {
+            if (dormant != null) {
+                tickDormant();
+            }
+            tickStill();
+        }
+    }
+
+    /**
+     * O relógio de quem não se mexe mais: o lacaio na saída dele e o chefe de joelhos. Os dois são "imóveis" para o
+     * jogo, e imóvel não roda {@link #customServerAiStep}: sem isto a saída do lacaio nunca acabava (o soldado caído
+     * ficava no mundo, segurando magia e golpe) e o fim ajoelhado perdia os efeitos, o laço da animação e a fala.
+     */
+    private void tickStill() {
+        if (!(level() instanceof ServerLevel server) || isRemoved() || !isAlive() || vanishLeft <= 0 && !isDefeated()) {
+            return;
+        }
+        if (vanishLeft > 0) {
+            BossKit.Minion m = boss.minion().get();
+            setDeltaMovement(Vec3.ZERO);
+            playCues(server, m.vanishFx(), m.vanishTicks() - vanishLeft + 1);
+            if (--vanishLeft == 0) {
+                discard();
+            }
+            return;
+        }
+        rayRunner.age();                                     // o raio que estava no ar se apaga; ninguém mais o apagaria
+        entityData.set(DATA_BEAMS, rayRunner.snapshot());
+        lines.tick(server);
+        updateNameplate();                                   // senão a placa fica com a vida de antes do último golpe
+        if (defeatAnimTicks > 0) {
+            BossKit.Defeat d = boss.defeat().get();
+            playCues(server, d.fx(), d.animTicks() - defeatAnimTicks + 1);
+            if (--defeatAnimTicks == 0) {
+                clearAction();                               // entra o laço de joelhos
+            }
         }
     }
 
@@ -3541,14 +3874,17 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
             lines.tick(server);
             if (summonIn >= 0 && --summonIn < 0 && pendingSummon != null) {
-                runSummon(server, pendingSummon);
-                pendingSummon = null;
+                runSummon(server, pendingSummon, !summonedOnce);
+                summonedOnce = true;
+                if (pendingSummon.everyTicks() > 0) {
+                    summonIn = pendingSummon.everyTicks();
+                } else {
+                    pendingSummon = null;
+                }
             }
         }
-        if (defeatAnimTicks > 0 && --defeatAnimTicks == 0) {
-            clearAction();
-        }
         if (flight != null && swim == null && isAlive() && !isAttacking() && !isTransitioning() && !flightControlled
+                && vanishLeft <= 0
                 && !returningToPerch && !entityData.get(DATA_DORMANT)) {
             hoverStep();
         }
@@ -3568,7 +3904,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
         }
         tickTemperament();
-        if (isAttacking() && hasEffect(com.oldstories.registry.ModEffects.STUNNED) && !isDefeated()) {
+        if (isAttacking() && com.oldstories.combat.melee.WeaponEffects.isStunned(this) && !isDefeated()
+                && !isUninterruptible()) {
             // atordoado pelo jogador (maça, queda do espadão; docs/COMBATE_CORPO_A_CORPO.md 6): larga o golpe
             endAttack(false);
             clearAction();
@@ -3617,6 +3954,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             hitchAt = -1;
             hitchLeft = hitchTicks;
             attackClock = attackTicks;         // o relógio não acumula durante a trava
+            com.oldstories.lab.LabTap.held(this, telemetryPrefix() + attack.anim(), hitchTicks);
             if (isTracked()) {
                 telemetry().note("trava em " + attack.anim());
             }
@@ -3749,6 +4087,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             cooldownTicks = Math.round(cooldownTicks * current.base().cooldownMul());
         }
         cooldownTicks = Math.round(cooldownTicks * aiCurve().recovery());
+        linkUntil = -1;
+        if (counted && !endedEarly && attack != null && pendingFollowUp < 0) {
+            openLink(attack);
+        }
         bossRunner.end(attack != null && endedEarly);
         entityData.set(DATA_SILENCE, false);
         if (counted && boss != null && boss.minion().isPresent()) {
@@ -3811,6 +4153,38 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         com.oldstories.lab.LabTap.impact(this, key, outcome, excess, attackTarget);
     }
 
+    /** Dois impactos do mesmo mob a menos disto são o mesmo movimento: só o primeiro fere. */
+    private static final int SAME_BLOW_TICKS = 4;
+    /** Acima disto o golpe é da arena inteira (o Iai) e continua em caixa. */
+    private static final float ROUND_REACH_MAX = 8F;
+
+    /** Quando cada vítima levou o último impacto deste mob. */
+    private final java.util.Map<UUID, Long> landedAt = new java.util.HashMap<>();
+
+    /**
+     * O dano de um impacto deste mob. A invulnerabilidade do vanilla (10 ticks depois de um dano, só passa o que for
+     * maior) engolia o segundo golpe de toda sequência rápida: a garra dupla, a mordida dupla e os combos do Campeão
+     * saíam na tela e não feriam (docs/BALANCO_COMBATE.md 7). Cada impacto já acerta uma vez só por conta própria, então
+     * a invulnerabilidade que veio DESTE mob não vale contra o golpe seguinte dele; a que veio de outro continua, e um
+     * bando não soma tudo no mesmo instante.
+     */
+    boolean hurtVictim(LivingEntity victim, DamageSource source, float damage) {
+        long now = level().getGameTime();
+        Long last = landedAt.get(victim.getUUID());
+        if (last != null && now - last >= SAME_BLOW_TICKS && now - last <= victim.invulnerableDuration
+                && victim.getLastDamageSource() != null && victim.getLastDamageSource().getEntity() == this) {
+            victim.invulnerableTime = 0;
+        }
+        boolean landed = victim.hurt(source, damage);
+        if (landed) {
+            if (landedAt.size() > 16) {
+                landedAt.values().removeIf(t -> now - t > victim.invulnerableDuration);
+            }
+            landedAt.put(victim.getUUID(), now);
+        }
+        return landed;
+    }
+
     /**
      * Um impacto (ou um tick da janela dele, {@code k} de 0 a "window"): acerta só quem ainda está ao alcance, dentro
      * do arco (ou da fatia que a lâmina varre neste tick) e à vista; cada um uma vez por impacto. Sem "aoe" acerta
@@ -3852,6 +4226,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 && reach.intersects(attackTarget.getHitbox())) {
             hurt.add(attackTarget);
         }
+        if (boss != null && hit.reach() <= ROUND_REACH_MAX) {
+            // Chefe e lacaio avisam a área no chão, em roda: a caixa do jogo pegaria 41% além do desenho nas quinas.
+            double radius = reach.getXsize() * 0.5;
+            hurt.removeIf(v -> {
+                double edge = radius + v.getBbWidth() * 0.5;
+                return v.position().subtract(position()).horizontalDistanceSqr() > edge * edge;
+            });
+        }
         if (sweep != null) {
             final Sweep sw = sweep;
             hurt.removeIf(v -> sw.struck.contains(v.getUUID()));
@@ -3886,7 +4268,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
                 com.oldstories.combat.melee.ShieldBlock.setUnblockable(attack.unblockable());
                 boolean landed;
                 try {
-                    landed = victim.hurt(damageSources().mobAttack(this), damage);
+                    landed = hurtVictim(victim, damageSources().mobAttack(this), damage);
                 } finally {
                     com.oldstories.combat.melee.ShieldBlock.setUnblockable(false);
                 }
@@ -4024,6 +4406,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /** O estado para o modo de depuração: o do corpo (golpe, troca, guarda...) ou o que a IA disse. */
     public String debugState() {
+        if (vanishLeft > 0) {
+            return "saindo";
+        }
         if (stunTicks > 0) {
             return "atordoada";
         }
@@ -4096,6 +4481,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             double dz = victim.getZ() - z;
             switch (push) {
                 case "out" -> victim.knockback(knockback, -dx, -dz);
+                // para o mob, sem passar dele
+                case "pull" -> victim.knockback(Math.min(knockback, Math.sqrt(dx * dx + dz * dz) / 6.0), dx, dz);
                 case "side" -> {
                     // a direita do mob; a vítima sai para o lado da linha em que ela já está
                     double rx = -Mth.cos(yaw);
@@ -4121,6 +4508,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             return false;
         }
         // a sombra solta (R4, D2): invulnerável, mas o golpe a empurra, atordoa ou deixa lenta
+        if (!level().isClientSide && vanishLeft > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;                                    // lacaio saindo: o golpe já não muda nada
+        }
         if (!level().isClientSide && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && boss != null
                 && boss.minion().flatMap(BossKit.Minion::stagger).isPresent()
                 && source.getEntity() instanceof Player player && !player.isCreative() && !player.isSpectator()) {

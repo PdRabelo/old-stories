@@ -1,0 +1,7 @@
+{
+  "name": "Sangue Quente",
+  "description": "Mais dano com menos da metade da vida, e o dobro disso com menos de um quarto.",
+  "icon": "oldstories:skill_hot_blood",
+  "passive": {"stats": {"damage_below_half": 3, "damage_below_quarter": 3}},
+  "ranks": {"max": 5, "values": {"passive.stats.damage_below_half": [3, 6, 9, 12, 15], "passive.stats.damage_below_quarter": [3, 6, 9, 12, 15]}, "milestones": {"5": {"passive.stats.attack_speed_below_quarter": 10}}, "notes": {"5": "Com menos de um quarto da vida, você ataca 10% mais rápido."}}
+}

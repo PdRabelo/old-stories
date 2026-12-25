@@ -1,0 +1,9 @@
+{
+  "when": {
+    "status": "oldstories:airborne",
+    "element": "earth"
+  },
+  "consume": true,
+  "cast": "oldstories:crush",
+  "priority": 10
+}

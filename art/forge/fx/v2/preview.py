@@ -20,6 +20,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from ..preview import FONT, FONT_BIG, Cam, _box, _ground, FIGURE, MOB, SKY
+from . import sim
 from .sim import Result
 
 DECAL_PPB = 16           # pixels por bloco do decalque visto de cima (texturas da forja: 16 por bloco)
@@ -219,6 +220,8 @@ class Painter:
             H = L.height.at(t) * self.scale
             seg = int(min(4096, max(L.segments * 3, math.ceil(2 * math.pi * max(R, 0.1) * cam.ppb * 1.2))))
             rings = int(min(240, max(L.rings * 3, math.ceil(max(H, R) * cam.ppb * 1.2))))
+            if L.form == "sheet":
+                L.look = tuple(cam.R[2])
             pos, nrm, u, v, alpha = L.surface(t, k, self.seed, R0, self.scale, seg, rings)
             tex = self._texture(L.texture)
             th, tw = tex.shape[:2]
@@ -318,11 +321,32 @@ class Painter:
         h, w = img.shape[:2]
         cam = self.cam
         for L, strip in frame_blades:
+            if L.line > 0:                                  # tira virada para a câmera em cima do osso
+                (a, b, u), = strip
+                p, q = cam.project(np.asarray([a, b], np.float64))[:, :2]
+                d, half = q - p, max(0.75, L.line * self.scale * cam.ppb / 2)
+                size = np.hypot(*d)
+                if size < 1:
+                    continue
+                y, x = np.mgrid[0:h, 0:w] + 0.5
+                s = ((x - p[0]) * d[0] + (y - p[1]) * d[1]) / size ** 2
+                v = ((y - p[1]) * d[0] - (x - p[0]) * d[1]) / size / half * 0.5 + 0.5
+                ok = (s >= 0) & (s < 1) & (v >= 0) & (v < 1)
+                tex = self._texture(L.texture)
+                t = tex[(np.clip(v, 0, 0.999) * tex.shape[0]).astype(int), (np.clip(s, 0, 0.999) * tex.shape[1]).astype(int)]
+                rgb = (t[..., :3] * np.asarray(L.color.at(u), np.float32)).astype(np.float32)
+                al = np.where(ok, t[..., 3] * float(np.clip(L.alpha.at(u), 0, 1)), 0).astype(np.float32)
+                if L.blend == "additive":
+                    img += rgb * al[..., None]
+                else:
+                    _over(img, rgb, al)
+                np.clip(img, 0, 1, out=img)
+                continue
             A = np.asarray([s[0] for s in strip], np.float64)
             B = np.asarray([s[1] for s in strip], np.float64)
             age = np.asarray([s[2] for s in strip], np.float64)
             span = max(np.linalg.norm(B - A, axis=1).max(), 1e-3)
-            path = np.linalg.norm(np.diff(B, axis=0), axis=1).sum()
+            path = np.linalg.norm(np.diff(B, axis=0), axis=1).max() * (len(B) - 1)     # o trecho mais rápido não fica pontilhado
             n = max(2, int(math.ceil(path * cam.ppb / 0.6)) + 1)
             m = max(3, int(math.ceil(span * cam.ppb / 0.6)) + 1)
             src = np.linspace(0.0, len(strip) - 1, n)
@@ -434,6 +458,11 @@ class Painter:
         """Sobreposição de tela (`FxScreenLayer`): a parte chapada e a vinheta (textura esticada no quadro)."""
         h, w = img.shape[:2]
         for L, t in frame_screens:
+            if isinstance(L, sim.HueKeepLayer):          # pós-processamento: antes de toda sobreposição, como no jogo
+                img = L.apply(img, t)
+        for L, t in frame_screens:
+            if isinstance(L, sim.HueKeepLayer):
+                continue
             a = min(1.0, max(0.0, L.alpha.at(t)))
             if a <= 0.003:
                 continue

@@ -118,10 +118,17 @@ public record SkillRanks(int max, Map<String, List<Float>> values, Map<String, M
         return out;
     }
 
-    /** Os ranks em que entra um marco, em ordem (para a dica da árvore). */
+    /**
+     * Os ranks em que entra um marco, em ordem (para a dica da árvore). O que só troca o visual ({@code events.<id>.fx} e o que há dentro dele)
+     * não conta: não há o que contar ao jogador.
+     */
     public List<Integer> milestoneRanks() {
         List<Integer> out = new ArrayList<>();
-        milestones.keySet().forEach(key -> out.add(Integer.parseInt(key)));
+        milestones.forEach((key, patch) -> {
+            if (!patch.keySet().stream().allMatch(path -> path.contains(".fx.") || path.endsWith(".fx"))) {
+                out.add(Integer.parseInt(key));
+            }
+        });
         out.sort(Integer::compare);
         return out;
     }

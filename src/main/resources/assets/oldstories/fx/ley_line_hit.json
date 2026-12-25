@@ -1,0 +1,23 @@
+{
+  "name": "Linha de Ley: acerto",
+  "radius": 0.85,
+  "length": 9,
+  "layers": [
+    {"type": "sheet", "name": "talho", "from": 0, "to": 6, "essential": true, "plane": "face",
+     "width": [[0, 0.75], [0.3, 0.45], [1, 0.05]],
+     "taper": {"points": [[0, 0], [0.5, 1], [1, 0]], "ease": "smooth"}, "texture": "oldstories:ley_edge",
+     "blend": "additive", "color": [[0, "#f6f3ff"], [0.5, "#cbb8f0"], [1, "#8a74c9"]],
+     "alpha": [[0, 1], [0.5, 1], [1, 0]]},
+    {"type": "light", "name": "clarao", "from": 0, "to": 3, "texture": "oldstories:ley_glow",
+     "size": [[0, 1.5], [1, 0.8]], "depth": false, "color": [[0, "#f6f3ff"], [1, "#a98be6"]],
+     "alpha": [[0, 0.85], [1, 0]]},
+    {"type": "particle", "name": "lascas", "from": 0, "to": 0, "burst": 16,
+     "sprite": "oldstories:rune_shard", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.12}, "life": [6, 11], "dir": "away", "speed": [0.1, 0.32],
+     "spread": 0.04, "drag": 0.82, "gravity": 0.014, "spin": [-0.7, 0.7], "size": [[0, 0.11], [1, 0.025]],
+     "size_var": 0.4, "color": [[0, "#f6f3ff"], [0.5, "#a98be6"], [1, "#8a74c9"]],
+     "alpha": [[0, 1], [1, 0]]},
+    {"type": "sound", "name": "som_acerto", "from": 0, "to": 0, "sound": "oldstories:fx.ley_line_hit",
+     "volume": 0.45, "pitch_var": 0.08}
+  ]
+}

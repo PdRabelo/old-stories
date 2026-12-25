@@ -1,0 +1,26 @@
+{
+  "name": "Enxame Rúnico: seta",
+  "radius": 0.07,
+  "length": 4,
+  "sustain": [0, 2],
+  "hold": 16,
+  "layers": [
+    {"type": "mesh", "name": "ponta", "from": 0, "to": 3, "form": "cone", "height": 0.36, "along": 0.05,
+     "color": [[0, "#cbb8f0"], [1, "#cbb8f0"]], "alpha": 0.8, "essential": true, "segments": 4,
+     "rings": 1, "aim": true, "texture": "oldstories:swarm_dart", "blend": "additive", "bright": true},
+    {"type": "mesh", "name": "cabo", "from": 0, "to": 3, "form": "cone", "height": -0.24, "along": 0.05,
+     "color": "#8a74c9", "alpha": 0.75, "essential": true, "segments": 4, "rings": 1, "aim": true,
+     "texture": "oldstories:swarm_dart", "blend": "additive", "bright": true},
+    {"type": "ribbon", "name": "fio_longo", "from": 0, "to": 3, "essential": true, "blend": "additive",
+     "bright": true, "age": 7, "max_length": 6, "min_step": 0.1,
+     "width": {"points": [[0, 0.12], [0.3, 0.1], [1, 0.01]], "ease": "smooth"},
+     "color": [[0, "#a98be6"], [0.6, "#8a74c9"], [1, "#4b3d7a"]],
+     "alpha": {"points": [[0, 0.95], [0.6, 0.6], [1, 0]], "ease": "smooth"},
+     "texture": "oldstories:rune_thread", "uv_length": 2.0},
+    {"type": "ribbon", "name": "fio_curto", "from": 0, "to": 3, "blend": "additive", "bright": true,
+     "age": 2, "max_length": 1.6, "min_step": 0.1,
+     "width": {"points": [[0, 0.07], [1, 0.01]], "ease": "smooth"},
+     "color": [[0, "#f6f3ff"], [1, "#cbb8f0"]], "alpha": [[0, 1], [1, 0]],
+     "texture": "oldstories:rune_thread", "uv_length": 1.0}
+  ]
+}

@@ -46,6 +46,7 @@ public final class DataReloadEvents {
         event.addListener(ClassDefinition.CLASSES.loader());
         event.addListener(Reaction.REACTIONS.loader());
         event.addListener(AffectRule.RULES.loader());
+        event.addListener(com.oldstories.spell.SpellRules.RULES.loader());            // No ar
         event.addListener(AmbientEffect.DEFINITIONS.loader());
         event.addListener(RegionType.TYPES.loader());
         event.addListener(HarvestNode.DEFINITIONS.loader());

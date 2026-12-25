@@ -106,20 +106,22 @@ SWEEP, CRIT, POOF, CHIPS = tg.SWEEP, tg.CRIT, tg.POOF, tg.CHIPS
 
 
 def mob_json(ident, name):
-    swing = lambda vol, pitch: {"sound": "minecraft:entity.ravager.attack", "volume": vol, "pitch": pitch, "pitch_jitter": 0.1}
+    # sons próprios (art/forge/sound/receitas/eave_gargoyle.py): `oldstories:fx.mob_eave_gargoyle_<gesto>`; tom 1.0, o volume acerta o conjunto
+    snd = lambda name, volume=1.0, pitch=1.0, jitter=0.05: {"sound": f"oldstories:fx.mob_eave_gargoyle_{name}", "volume": volume,
+                                                           "pitch": pitch, "pitch_jitter": jitter}
     H1, H2 = tg.CLAW_H1, tg.CLAW_H2
     attacks = [
         {   # garra rápida e curta, duas passadas (a animação da grande): pressão colada
             "anim": "claw", "weight": 3, "min_range": 0, "max_range": 1.2, "length_ticks": TICKS(tg.CLAW_LEN),
             "cooldown_ticks": 10, "turn_speed": 30, "track": True,
-            "sound": {"sound": "minecraft:block.grindstone.use", "volume": 0.25, "pitch": 1.1},
+            "sound": snd("claw_warn", 0.8),
             "hits": [
                 {"tick": TICKS(H1), "damage": 0.5, "reach": 0.9, "arc": 120, "knockback": 0.1, "aoe": True,
-                 "sound": swing(0.6, 1.0),
+                 "sound": snd("claw_hit", 1.0),
                  "particles": [{"particle": SWEEP, "count": 1, "offset": [0.2, 0.5, 0.6], "spread": [0.3, 0.2, 0.2]},
                                {"particle": CRIT, "count": 4, "offset": [0, 0.5, 0.7], "spread": [0.3, 0.2, 0.2], "speed": 0.12}]},
                 {"tick": TICKS(H2), "damage": 0.5, "reach": 0.9, "arc": 120, "knockback": 0.12, "aoe": True,
-                 "sound": swing(0.6, 0.9),
+                 "sound": snd("claw_hit", 1.0),
                  "particles": [{"particle": SWEEP, "count": 1, "offset": [-0.2, 0.5, 0.6], "spread": [0.3, 0.2, 0.2]},
                                {"particle": CRIT, "count": 4, "offset": [0, 0.5, 0.7], "spread": [0.3, 0.2, 0.2], "speed": 0.12}]},
             ],
@@ -127,22 +129,22 @@ def mob_json(ident, name):
         {   # o dash: sobe e recua (asas ao alto, olhos acendem), investe mirando onde o alvo vai estar, garras no meio
             "anim": "swoop", "weight": 4, "min_range": 2.5, "max_range": 7.0, "length_ticks": TICKS(SWOOP_LEN),
             "cooldown_ticks": 40, "turn_speed": 30, "track": True,
-            "sound": {"sound": "minecraft:entity.phantom.swoop", "volume": 0.7, "pitch": 1.0},
+            "sound": snd("swoop_warn", 0.9),
+            "sounds": [dict(snd("swoop_air", 1.0), tick=TICKS(SWOOP_H) - 2)],         # o ar da passada toca sempre, mesmo esquivado; a pedra só no acerto
             "effects": [{"tick": TICKS(SWOOP_LUNGE), "particle": POOF, "count": 5, "offset": [0, 0.6, -0.2],
                          "spread": [0.4, 0.2, 0.2], "speed": 0.04}],
             "lunges": [{"tick": TICKS(SWOOP_LUNGE), "forward": 2.0, "up": 0.0}],
             "hits": [{"tick": TICKS(SWOOP_H), "damage": 1.0, "reach": 1.0, "arc": 140, "knockback": 0.5, "lift": 0.1,
-                      "aoe": True, "sound": swing(0.8, 0.85),
+                      "aoe": True, "sound": snd("swoop_hit", 1.0),
                       "particles": [{"particle": SWEEP, "count": 2, "offset": [0, 0.5, 0.6], "spread": [0.4, 0.2, 0.2]},
                                     {"particle": CRIT, "count": 7, "offset": [0, 0.5, 0.6], "spread": [0.4, 0.2, 0.3], "speed": 0.18}]}],
         },
         {   # cabeçada: recua a cabeça, bate com os chifres; empurra bastante e machuca pouco
             "anim": "horn_butt", "weight": 2, "min_range": 0.4, "max_range": 1.6, "length_ticks": TICKS(BUTT_LEN),
             "cooldown_ticks": 24, "turn_speed": 25, "track": True,
-            "sound": {"sound": "minecraft:block.grindstone.use", "volume": 0.3, "pitch": 0.9},
+            "sound": snd("butt_warn", 0.8),
             "hits": [{"tick": TICKS(BUTT_H), "damage": 0.6, "reach": 0.9, "arc": 90, "knockback": 0.9, "lift": 0.12,
-                      "aoe": False, "sound": {"sound": "minecraft:block.deepslate_bricks.break", "volume": 0.7, "pitch": 0.9,
-                                              "pitch_jitter": 0.1},
+                      "aoe": False, "sound": snd("butt_hit", 1.0),
                       "particles": [{"particle": PLUME, "count": 6, "offset": [0, 0.6, 0.8], "spread": [0.3, 0.2, 0.2], "speed": 0.08}]}],
         },
     ]
@@ -153,6 +155,8 @@ def mob_json(ident, name):
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "small", "nature": "construct", "health": 55, "damage": 7, "defense": 5, "speed": 0.27, "follow_range": 24, "xp": 25,
         "coins_min": 1, "coins_max": 4,
+        "sounds": {"ambient": snd("ambient", 0.5, 1.0, 0.06), "ambient_interval_ticks": 260,
+                   "hurt": snd("hurt", 1.0, 1.0, 0.05), "death": snd("death", 1.0, 1.0, 0.03)},
         "model": {
             "geo": f"oldstories:{ident}", "width": 0.7, "height": 1.1, "hurt_ticks": TICKS(tg.HURT_LEN),
             "family": "gargoyle",
@@ -166,8 +170,7 @@ def mob_json(ident, name):
             "dormant": {"wake_range": 14, "wake_height": 16, "wake_on_damage": True, "wake_anim": "wake",
                         "wake_ticks": TICKS(tg.WAKE_LEN), "rest_ticks": 80, "leash_range": 32, "leash_range_alert": 48,
                         "regen_per_second": 0.08, "rest_anim": "recover", "rest_anim_ticks": TICKS(tg.REST_LEN),
-                        "wake_sound": {"sound": "minecraft:block.deepslate_bricks.break", "volume": 0.9, "pitch": 0.8},
-                        "wake_sounds": [{"sound": "minecraft:entity.ghast.hurt", "volume": 0.45, "pitch": 0.9}],
+                        "wake_sound": snd("wake", 1.2, 1.0, 0.03),         # um som só: a casca rachando até o guincho, aos 1,0 s
                         "wake_particles": [
                             {"particle": PLUME, "count": 14, "anchor": "ground", "shape": "disc", "radius": 1.0,
                              "offset": [0, 0.15, 0], "spread": [0.1, 0.2, 0.1], "speed": 0.06},

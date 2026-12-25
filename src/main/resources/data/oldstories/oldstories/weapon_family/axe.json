@@ -1,4 +1,5 @@
 {
+  "skill_power": 250,
   "name": "Machado",
   "hands": 1,
   "charge_ticks": 14,
@@ -22,7 +23,7 @@
       "windup": 5,
       "active": 3,
       "recover": 7,
-      "power": 110,
+      "power": 49,
       "shape": {
         "type": "arc",
         "angle": 90,
@@ -34,7 +35,7 @@
       "windup": 5,
       "active": 3,
       "recover": 7,
-      "power": 110,
+      "power": 49,
       "shape": {
         "type": "arc",
         "angle": 90,
@@ -46,7 +47,7 @@
       "windup": 6,
       "active": 2,
       "recover": 11,
-      "power": 150,
+      "power": 68,
       "shape": {
         "type": "arc",
         "angle": 45,
@@ -62,7 +63,7 @@
     "windup": 4,
     "active": 2,
     "recover": 14,
-    "power": 280,
+    "power": 174,
     "shape": {
       "type": "arc",
       "angle": 30,

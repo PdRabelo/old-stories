@@ -1,0 +1,20 @@
+{
+  "name": "Último Suspiro: prende o ar",
+  "radius": 1.0,
+  "length": 14,
+  "layers": [
+    {"type": "particle", "name": "poeira", "from": 2, "to": 2, "burst": 10,
+     "shape": {"kind": "ring", "radius": 0.3}, "offset": [0.1, 0.08, 0], "life": [7, 12], "dir": "out",
+     "speed": [0.05, 0.14], "drag": 0.84, "size": [[0, 0.13], [1, 0.36]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": true,
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "camera_shake", "name": "tremor", "from": 1, "to": 4, "intensity": [[0, 0.7], [1, 0]],
+     "range": [2, 5], "freq": 5, "roll": 0.4},
+    {"type": "sound", "name": "som_entra", "from": 0, "to": 0, "sound": "oldstories:fx.last_breath_enter",
+     "volume": 0.7, "pitch_var": 0.03, "source": "player"},
+    {"type": "sound", "name": "som_couro", "from": 1, "to": 1,
+     "sound": "minecraft:item.armor.equip_leather", "volume": 0.7, "pitch": 0.65, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

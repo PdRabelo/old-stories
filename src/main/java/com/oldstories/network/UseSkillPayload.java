@@ -9,8 +9,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** Cliente → servidor: "quero usar a skill do slot N". O servidor valida tudo. */
-public record UseSkillPayload(int slot) implements CustomPacketPayload {
+/**
+ * Cliente → servidor: "quero usar a skill do slot N". O servidor valida tudo. {@code forward} e {@code left} (-1, 0 ou 1): as
+ * teclas de andar apertadas agora, só a direção (o Piscar vai para onde se anda).
+ */
+public record UseSkillPayload(int slot, int forward, int left) implements CustomPacketPayload {
 
     public static final Type<UseSkillPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "use_skill"));
@@ -19,6 +22,8 @@ public record UseSkillPayload(int slot) implements CustomPacketPayload {
 
     private void write(FriendlyByteBuf buf) {
         buf.writeVarInt(slot);
+        buf.writeByte(forward);
+        buf.writeByte(left);
     }
 
     private static UseSkillPayload read(FriendlyByteBuf buf) {
@@ -26,7 +31,7 @@ public record UseSkillPayload(int slot) implements CustomPacketPayload {
         if (slot < 0 || slot >= ClassDefinition.SKILL_BAR_SIZE) {
             throw new DecoderException("Slot de skill inválido");
         }
-        return new UseSkillPayload(slot);
+        return new UseSkillPayload(slot, Integer.signum(buf.readByte()), Integer.signum(buf.readByte()));
     }
 
     @Override

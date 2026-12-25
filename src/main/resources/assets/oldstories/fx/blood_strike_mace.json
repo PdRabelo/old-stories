@@ -1,0 +1,24 @@
+{
+  "name": "Golpe de Sangue: mace",
+  "radius": 5.6,
+  "length": 21,
+  "layers": [
+    {"type": "decal", "name": "marca", "from": 0, "to": 20, "essential": true, "search": 2, "lift": 0.014,
+     "subdiv": 2, "radius": [[0, 0.7], [0.1, 1.0], [1, 1.0]], "edge": {"noise": 0.0, "soft": 0.02},
+     "passes": [{"texture": "oldstories:blood_area_mace", "map": "forward", "tile": 1.0, "color": "#ffffff", "alpha": {"points": [[0, 0.9], [0.5, 0.75], [1, 0]], "ease": "smooth"}}]},
+    {"type": "particle", "name": "poeira_0", "from": 0, "to": 0, "burst": 13, "life": [8, 13],
+     "dir": "up", "speed": [0.01, 0.05], "spread": 0.4, "drag": 0.86, "size": [[0, 0.14], [1, 0.38]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": true,
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"},
+     "shape": {"kind": "disc", "radius": 2.4}, "offset": [2.6, 0.08, 0]},
+    {"type": "sound", "name": "som_rasgo_0", "from": 0, "to": 0,
+     "sound": "oldstories:fx.blood_strike_gush", "volume": 0.7, "pitch": 1.0, "pitch_var": 0.05,
+     "source": "player"},
+    {"type": "sound", "name": "som_golpe_0", "from": 0, "to": 0,
+     "sound": "minecraft:entity.player.attack.strong", "volume": 0.7, "pitch": 0.7, "pitch_var": 0.05,
+     "source": "player"},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 4, "intensity": [[0, 1.347219], [1, 0]],
+     "range": [2, 6], "freq": 9, "roll": 0.3}
+  ]
+}

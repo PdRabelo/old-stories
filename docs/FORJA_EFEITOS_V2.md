@@ -1411,6 +1411,61 @@ Feito para a Investida (`warrior_charge`); serve às skills que batem com a arma
 - **Animação de skill**: `{"id", "length", "loop_from"}`, em `player_animations/`, feita na forja `melee`.
 - Skill com um desses eventos só sai com arma de corpo a corpo na mão. O `qa.py` confere campos, efeitos e animações.
 
+**As 13 skills que faltavam do Guerreiro (2026-12-22; `javac` direto e leitura pelo codec passaram, aguardando o jogo).** O modelo
+é `art/forge/fx/skills/_warrior_skills.py`.
+
+- **`state`** (`StateSpec`, `WarriorStates`): um estado do Guerreiro por uns segundos: `state` (`hungry_blade`/`last_breath`/
+  `unshakable`), `ticks`, `icon`, `fx` (nos pés), `attach` (laços presos ao corpo), `proc_fx` (cura; golpe que mataria; recusa),
+  `beat_fx`, `beat_delay`, `end_fx`, `heal`, `bleed`, `on_kill` (`renew`/`forgive`), `debt`, `damage`, `attack_speed`,
+  `push` `{radius, distance, max_size}`. Sai na hora: não prende o corpo nem espera golpe, conjuração ou atordoamento.
+- **`anim`** `{"anim": {id, length}}`: só a animação, sem prender nada (o pisão do Inabalável).
+- **`hurl`** (`HurlSpec`, `HurlServer`): agarra, ergue e joga. `body` `{anim, hold}` (`hold` = uma linha por tick, de `grab` a
+  `throw`: frente, altura, direita, arfagem e, se quiser, guinada), `grab`, `up`, `throw`, `recover`, `reach`, `gap`, `max_size`,
+  `distance`, `speed`, `arc`, `thrown` e `struck` (golpes), `wall_stun`, `shoulder` `{anim, at, recover, strike, fx}` (quem é grande
+  demais), `fx` `{grab, aim, throw, flight, land, wall}`. Sem alvo, não sai e não cobra.
+- **`leap`** (`LeapSpec`, `LeapServer`, `LeapMotion`): salta até o ponto-alvo (`target.type: "ground"`). `height` e `path`: um valor por
+  tick, do 0 ao impacto; `body` `{anim, crouch, freeze, recover}`, `strike`, `again` (ticks em que pode repetir, só pela stamina), `fx`
+  `{mark, jump, air, land}` (`mark` e `land` com o raio do golpe).
+- **`dash.carry`** (`DashCarry`): a corrida que leva mobs. `max_size`, `width`, `gap`, `queue` (distância entre um e o próximo da fila),
+  `stop` (grande demais para a corrida), `guard` (bloqueio de graça; pede escudo), `ground`, `touch_fx`, `pass` (golpe em quem é
+  alcançado), `press` `{strike, reach, freeze, fx, anim}` (contra a parede), `trail` `{every, fx (lista em rodízio), width, ticks, slow,
+  ahead}`, `tip` `{ahead, plant_at, plant_fx, drag, strike_fx, land_fx}` (a arma no chão), `then` (skill que sai de graça no fim). Com
+  `strike.power` 0 não há golpe na chegada.
+- **`windup_strike`**: `shield` `{power, cut_fx, silence, riposte}` = o golpe é do escudo (pede um; corta o golpe armado; gasta as
+  cargas). No `body`: `exact` (bate no fim da conjuração e a recuperação é a daqui, não a do pesado), `prep_fx` e `swing_fx`. `effect.roll`:
+  o sorteio comum no lugar do garantido. **`gesture`** também tem `prep_fx`.
+- **`strike`**: `heavy` (em vezes o pesado da arma, no lugar de `power`), `body` (corpo ou escudo: sem efeito nem crítico da arma);
+  `controls[].lift` (blocos para o alto).
+- **`passive.riposte`** (`Riposte`): `charge_power`, `max`, `ticks`, `flash` `{strike, fx}`, `marks` (uma lista de pontos por carga), `spend_fx` (um efeito, ou
+  uma lista com um por número de cargas gastas).
+- **`cost`**: `health_percent` (da vida máxima, cobrada no começo; sem vida, não sai) e `refund_on_kill`.
+- **Animação de skill**: `from` (o tick em que começa a tocar) e `sweep` `{from, to, up, down}` (janela do rastro da arma, em ticks da
+  animação, e até quantos graus ele sobe e desce; sem isto, −30° a +40° no ativo do golpe).
+- **Ponto do corpo** `{fx, bone, at, early}` (`BoneFx`), nas listas `attach`, `drag`, `prep_fx`, `swing_fx` e `marks`: `player:main`/`off` (o
+  rastro), `blade`/`blade_off` (do punho à ponta), `edge`/`edge_off` (o gume), `arm`/`arm_off`, `shield`, `rivet_N`, `head`, `body`.
+  `early`: solta o laço tantos ticks antes do fim. O gume de cada arma: `assets/oldstories/weapon_points/<item ou família>.json`; os
+  rebites: `shield_points/<item>.json`.
+- **Camadas**: `particle.own_view: false` (some na primeira pessoa de quem carrega o efeito), `screen.own_only: true` (só na tela dele, em
+  qualquer câmera), `blade.line` e `blade.grow` (uma tira parada no fio, no lugar do rastro).
+- **Efeito preso** (campos do efeito, não da camada): `turn: true` = a frente gira com o corpo de quem ele segue (padrão: a de quando
+  nasceu); `bone_at` = a origem a esta fração do pivô à ponta do osso (a camada `blade` não muda). Na malha, `lean` `[x, z]`.
+- **`own_scale`** (partícula e `blade` com `line`): na primeira pessoa de quem carrega o efeito, o tamanho vezes isto; na lâmina, a largura e
+  o que passa da ponta.
+- **Fio na primeira pessoa:** a mão é desenhada depois do mundo e com campo de visão próprio (70), então a `blade` com `line` de quem
+  segura a arma é desenhada junto do item (`WeaponPoints.draw`), e os outros pontos da mão são levados ao lugar do mundo que cai no mesmo
+  ponto da tela (`MeleeHandFrames`). Conferir sempre com o campo de visão do jogo longe de 70.
+- **`state` com cura** (`hungry_blade`): `proc_fx` voa do mob à lâmina que acertou e a persegue (`FxNet.playToBone`); `beat_delay` ticks
+  depois, `land_fx` toca nessa lâmina (`player:blade`) e `beat_fx` no braço dela (`player:arm`), este no máximo um por segundo.
+- **Camada `hue_keep`** (`FxHueKeepLayer`, `FxPost`, `GameRendererMixin`, `assets/oldstories/shaders/`): tira as cores da tela, menos as
+  de uma faixa de matiz, só para quem carrega o efeito, em qualquer câmera. `strength` 0..1 ao longo da camada (a entrada e a saída),
+  `hue` `[de, até]` em graus (240 azul, 280 roxo, 300 magenta; pode cruzar o 360), `soft` (graus de queda fora da faixa), `min_sat`
+  (saturação abaixo da qual a cor sai mesmo dentro dela). Pós-processamento próprio (`PostChain`), depois da mão e do efeito de câmera do
+  jogo e antes da interface: o HUD e as camadas `screen` ficam com cor. Falhou ao carregar: uma linha no log, desligado até o F3+T. A
+  prévia da forja mostra a mesma conta. Testar sozinho: `/osfx play <efeito>`.
+- **Chefe**: atordoado, fica imune por `stun_returns.boss_immunity_ticks` (regras do corpo a corpo) contados do fim (`BossStun`).
+  `boss_mobs` dá só essa imunidade; `unmovable_mobs` = também não é carregado, agarrado nem arrastado.
+- **Marco de rank que só troca o visual** (`events.<id>.fx.*`) não aparece na dica da árvore e não pede nota.
+
 **Forma `body` (2026-12-22):** partícula na pele da entidade seguida (`client/render/BodySkin.java`). O `GeoRpgMobRenderer`
 sorteia 24 pontos por tick nas faces desenhadas, na pose do quadro; quem não é GeckoLib usa a caixa do corpo. Tamanho,
 velocidade e `offset` da camada seguem o volume da hitbox (1 = jogador, de 0,45 a 1,6). `height` = só até essa fração da altura (lama: 0,4); `dir: away` sai pela
@@ -1422,3 +1477,42 @@ normal da pele. Usam: Queimando e Molhado. Prévia: `python -m forge.fx.v2.onbod
 **Pele suja (`tint.dirt`, 2026-12-22):** manchas da cor na fração `dirt` da pele, texel a texel, mais fortes embaixo
 (`DirtTextures.java`; prévia: 5º número do `--tint` do `onbody`). É o Enlameado, que perdeu a partícula `muddy_body`.
 Pele de jogador vinda da rede não dá para ler: recebe um véu liso da cor.
+
+### Lote do Mago — carga, blink, captura, No ar (2026-12-22; `javac` direto e codec passaram, aguardando teste no jogo)
+
+Tudo opcional: skill que não usa os campos não muda. Exemplos: `art/forge/fx/skills/_mage_skills.py`.
+
+- **`phases.cast.charge`** (`CastCharge`): conjuração de segurar. `ticks` da fase = até encher (a velocidade de conjuração encurta);
+  `min_ticks`, `hold_ticks` (cheia, sai sozinha depois disto), `power`/`range`/`scale` = a fração do toque rápido, `fx_full` troca o
+  efeito quando enche, `fx_ticks` = para quantos ticks o efeito da conjuração foi escrito. Paga ao soltar. Use `target.lock: release`.
+- **`blink`** (`Blink`): `distance`, `through_mobs`, `fx_out`, `fx_path` (raio = blocos andados), `fx_in`. Vai para as teclas de andar.
+- **`projectile`**: `status` e `status_full` (só na carga cheia), `fx_stick` (no mob em que para, no lugar do `fx_impact`) e `capture`
+  (`Captures`): `ticks` (desde o contato), `level`, `rise_delay` e `rise_ticks` (a subida; 0 = `spell_rules`), `fx`, `fx_tremble`, `tremble_ticks`, `margin`, `burst`, `refused_status`, `recast`, `extra`,
+  `extra_range`. Com `capture`, quem fere é só o `burst`.
+- **`spawn_zone`** com `fan` (graus) e `fan_fx`: mais zonas na mesma skill, cada uma na sua direção e parando na própria parede;
+  `hit_interval` longo = um acerto por mob. **`fx`** com `yaw` (lista de graus): toca uma vez por ângulo.
+- **`transform_zone`** (com `every: 1`, antes do dano): a zona troca de visual quando há alguém com `status` nela ou quando encosta numa
+  zona viva de `skills`; levanta a marca `mark` e roda `then`, uma vez por conjuração.
+- **`"if": "marca"` / `"!marca"`** em qualquer evento. A skill de reação nasce com o porte do alvo como marca (`large`).
+- **`damage.react: false`** não dispara reação; **`status.hit_interval`**; forma **`subject`** = quem levou a reação.
+- **`slam`**: `delay`, `speed`, `stun`. Crava no chão. **`reaction.priority`**: a maior primeiro; todas olham o estado de antes do golpe.
+- **`shield`**: `fx_stages` `[{below, fx}]` pela fração que resta, `break_mana`; `fx_hit` vira para o atacante.
+- **Passivas** (`CharacterStats`): `mana_calm_ticks`, `mana_calm_bonus` (%), `cast_forgive`.
+- **No ar** (`Airborne`): altura, tempos e porte em `spell_rules/default.json`; retornos decrescentes de `stun_returns`. **Rachado**
+  (`cracked`): amplifier n = −(n + 1)% das duas defesas. Pele: `tint.cracks` (largura da linha) em `status_fx`.
+- **Árvore**: `skill.oldstories.value.<skill>.<campo>` dá nome próprio a um valor; `-` o esconde.
+- Golpe que vem até 10 ticks depois de outro precisa de tipo de dano em `bypasses_cooldown` (Esmagar e o estouro usam `vortex`).
+
+## Linha de Ley e Enxame Rúnico: peças novas (2026-12-25)
+
+Compila com `javac` direto e os JSONs passam no codec; sem teste no jogo. Protocolo de rede 26: cliente e servidor da mesma versão.
+
+- **Camada `sheet`** (`FxSheetLayer`): folha ao longo de um caminho, virada para a câmera. O caminho são os `sources` do pacote (até 32 pontos) ou, num
+  efeito local, o que o cliente dá a cada quadro (`FxClient.Held.path`). No jogo só existe `plane: "face"`; os outros planos dão erro ao carregar.
+- **`lift` na partícula:** altura em blocos que não cresce com o raio.
+- **`phases.cast.fixed_time`:** a velocidade de conjuração não encurta. **`phases.cast.free_walk`:** conjura sem a lentidão.
+- **Evento `draw_line`** (`LeyLine`): tick 0 da fase `active`, com `every: 1`. `range`, `length`, `margin`, `mark`, `tap_under`, `tap_length`, `jump`,
+  `depth_min`, `depth_max`, `cut`, `wait`, `amount`, `element`, `status`, `echo` {`delay`, `power`, `fx`} e os efeitos `fx_mark`, `fx_pen`, `fx_draw`,
+  `fx_lock`, `fx_cut`, `fx_hit`. A fase `active` precisa de `wait` + o segundo corte + 2 ticks.
+- **Evento `swarm`** (`Swarm`): `count`, `amount`, `range`, `cone`, `open`, `gap`, `speed`, `speed_ticks`, `turn`, `fan`, `element`, `damage_type`,
+  `retarget`, `master` {`power`, `fx`, `fx_hit`}, `fx`, `fx_go`, `fx_hit`. O intervalo entre setas é `gap`: `every` é da linha do tempo e repetiria o evento.

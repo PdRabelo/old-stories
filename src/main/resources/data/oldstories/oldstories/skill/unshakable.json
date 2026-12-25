@@ -1,0 +1,16 @@
+{
+  "name": "Inabalável",
+  "description": "Nada te atordoa, empurra, derruba, deixa lento nem corta o seu preparo. O dano continua entrando. Sai na hora, até atordoado, e solta você do que já estiver te prendendo.",
+  "icon": "oldstories:skill_unshakable",
+  "cooldown_ticks": 1200,
+  "target": {"type": "self"},
+  "phases": {"active": {"ticks": 3}},
+  "cost": {"stamina": 20},
+  "ranks": {"max": 5, "values": {"events.state.ticks": [100, 110, 120, 130, 140], "cooldown_ticks": [1200, 1120, 1040, 960, 900]}, "milestones": {"3": {"events.state.attack_speed": 10}, "5": {"events.state.push": {"radius": 4.0, "distance": 2.0, "max_size": "large"}, "events.+": {"id": "wave_fx", "phase": "active", "tick": 2, "type": "fx", "fx": "oldstories:unshakable_wave", "at": "caster"}}}, "notes": {"3": "Você ataca 10% mais rápido enquanto dura.", "5": "Ao ativar, empurra 2 blocos quem estiver a até 4 blocos."}},
+  "forms": {"sword": {"events.stomp.anim.id": "oldstories:stomp_sword"}, "greatsword": {"events.stomp.anim.id": "oldstories:stomp_greatsword"}, "axe": {"events.stomp.anim.id": "oldstories:stomp_axe"}, "mace": {"events.stomp.anim.id": "oldstories:stomp_mace"}, "spear": {"events.stomp.anim.id": "oldstories:stomp_spear"}, "dagger": {"events.stomp.anim.id": "oldstories:stomp_dagger"}, "dual_daggers": {"events.stomp.anim.id": "oldstories:stomp_dual_daggers"}, "katar": {"events.stomp.anim.id": "oldstories:stomp_katar"}, "shield": {"events.stomp.anim.id": "oldstories:stomp_shield"}},
+  "events": [
+    {"id": "state", "phase": "active", "tick": 0, "type": "state", "state": "unshakable", "ticks": 100, "proc_fx": "oldstories:unshakable_refuse", "attach": [{"fx": "oldstories:unshakable_eye", "bone": "player:head", "at": [-2.0, -3.5, -4.25]}, {"fx": "oldstories:unshakable_eye", "bone": "player:head", "at": [2.0, -3.5, -4.25]}]},
+    {"id": "stomp", "phase": "active", "tick": 0, "type": "anim", "anim": {"id": "oldstories:stomp_sword", "length": 11}},
+    {"id": "stomp_fx", "phase": "active", "tick": 2, "type": "fx", "fx": "oldstories:unshakable_stomp", "at": "caster"}
+  ]
+}

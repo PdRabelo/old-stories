@@ -1,0 +1,7 @@
+{
+  "name": "Robustez",
+  "description": "Mais vida máxima.",
+  "icon": "oldstories:skill_sturdiness",
+  "passive": {"stats": {"max_health_percent": 4}},
+  "ranks": {"max": 5, "values": {"passive.stats.max_health_percent": [4, 8, 12, 16, 20]}, "milestones": {"5": {"passive.stats.combat_health_regen": 10}}, "notes": {"5": "A vida também volta em combate, a um décimo do ritmo."}}
+}

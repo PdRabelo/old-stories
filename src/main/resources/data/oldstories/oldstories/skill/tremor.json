@@ -1,15 +1,18 @@
 {
   "name": "Tremor",
+  "description": "Você bate o pé e uma onda de terra corre em linha, ferindo e jogando para o ar quem estiver no caminho.",
   "icon": "oldstories:skill_tremor",
-  "cost": {"mana": 30},
+  "cost": {"mana": 32},
   "cooldown_ticks": 240,
-  "target": {"type": "self", "radius": 1.5},
+  "target": {"type": "self", "range": 10, "radius": 1.5},
   "phases": {"cast": {"ticks": 20, "interruptible": true, "fx": "oldstories:tremor_cast", "on": "caster"}, "active": {"ticks": 10}, "recover": {"ticks": 6}},
+  "ranks": {"max": 5, "values": {"cost.mana": [32, 34, 36, 38, 40], "cooldown_ticks": [240, 240, 220, 220, 220], "events.hit.amount.power": [170, 190, 210, 216, 230], "target.range": [10, 11, 12, 13, 14], "phases.active.ticks": [10, 11, 12, 13, 14]}, "milestones": {"2": {"phases.cast.fx": "oldstories:tremor_cast_r2", "events.wave.fx": "oldstories:tremor_wave_r2"}, "3": {"phases.cast.fx": "oldstories:tremor_cast_r3", "events.wave.fx": "oldstories:tremor_wave_r3", "target.radius": 2.0}, "4": {"phases.cast.fx": "oldstories:tremor_cast_r4", "events.wave.fx": "oldstories:tremor_wave_r4"}, "5": {"phases.cast.fx": "oldstories:tremor_cast_r5", "events.wave.fx": "oldstories:tremor_wave_r5", "events.air.status.ticks": 50}}, "notes": {"3": "A onda fica com 4 blocos de largura.", "5": "Quem a onda levanta fica 2,5 segundos No ar."}},
   "events": [
-    {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:tremor_wave", "at": "caster"},
-    {"phase": "active", "tick": 0, "type": "spawn_zone", "fx": "oldstories:tremor_zone", "at": "caster"},
-    {"phase": "active", "tick": 0, "type": "move_zone", "mode": "straight", "speed": 1.0, "blocked": "end"},
-    {"phase": "active", "tick": 2, "every": 1, "type": "damage", "shape": "zone", "height": 3.0, "amount": {"base": 10, "per": {"int": 2.0}}, "element": "earth", "damage_type": "oldstories:spell", "hit_interval": 200},
-    {"phase": "active", "tick": 2, "every": 1, "type": "push", "shape": "zone", "height": 3.0, "strength": 0.0, "lift": 0.45, "forward": 0.2, "max_speed": 0.6, "hit_interval": 200}
+    {"id": "wave", "phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:tremor_wave", "at": "caster"},
+    {"id": "zone", "phase": "active", "tick": 0, "type": "spawn_zone", "fx": "oldstories:tremor_zone", "at": "caster"},
+    {"id": "run", "phase": "active", "tick": 0, "type": "move_zone", "mode": "straight", "speed": 1.0, "blocked": "end"},
+    {"id": "hit", "phase": "active", "tick": 2, "type": "damage", "amount": {"power": 170}, "element": "earth", "damage_type": "oldstories:spell", "every": 1, "shape": "zone", "height": 3.0, "hit_interval": 400},
+    {"id": "air", "phase": "active", "tick": 2, "type": "status", "status": {"id": "oldstories:airborne", "ticks": 40}, "every": 1, "shape": "zone", "height": 3.0, "hit_interval": 400},
+    {"id": "lift", "phase": "active", "tick": 2, "type": "push", "strength": 0.0, "lift": 0.45, "forward": 0.2, "max_speed": 0.6, "every": 1, "shape": "zone", "height": 3.0, "hit_interval": 400}
   ]
 }

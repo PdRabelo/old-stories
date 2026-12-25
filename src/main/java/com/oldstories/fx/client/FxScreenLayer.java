@@ -19,8 +19,10 @@ import net.minecraft.world.phys.Vec3;
  *  "vignette": 0.4,                        parte do alfa que vai só nas bordas (0 = tela inteira por igual)
  *  "texture": "oldstories:screen_vignette",  textures/fx/&lt;nome&gt;.png esticada na tela (a vinheta); sem ela,
  *                                          a vinheta vira tela inteira
- *  "range": [8, 22]}                       distância da câmera à origem (blocos × escala): cheio até o primeiro,
+ *  "range": [8, 22],                       distância da câmera à origem (blocos × escala): cheio até o primeiro,
  *                                          some no segundo
+ *  "own_only": true}                       só na tela de quem carrega o efeito (preso a ele, ou dele), em primeira ou
+ *                                          terceira pessoa; a distância não conta
  * </pre>
  *
  * <p>{@code flash: true} marca clarão: a opção "reduzir clarões" ({@link FxSettings#reduceFlashes}) corta a camada.
@@ -33,6 +35,7 @@ final class FxScreenLayer extends FxLayer {
     final float near;
     final float far;
     final boolean flash;
+    final boolean ownOnly;
 
     FxScreenLayer(JsonObject json, int index) {
         super(json, index);
@@ -49,6 +52,7 @@ final class FxScreenLayer extends FxLayer {
         this.near = Math.max(0, range[0]);
         this.far = Math.max(near + 0.01F, range[1]);
         this.flash = FxJson.bool(json, "flash", false);
+        this.ownOnly = FxJson.bool(json, "own_only", false);
     }
 
     @Override
@@ -57,7 +61,7 @@ final class FxScreenLayer extends FxLayer {
 
     /** Alfa na tela agora (com a distância e a opção de clarão), e a cor em {@code rgb}. */
     float alpha(FxInstance instance, float partialTick, Vec3 camera, float[] rgb) {
-        if (flash && FxSettings.reduceFlashes) {
+        if (flash && FxSettings.reduceFlashes || ownOnly && !instance.ownBody()) {
             return 0;
         }
         float tick = instance.renderTick(partialTick);
@@ -67,7 +71,7 @@ final class FxScreenLayer extends FxLayer {
         float t = Mth.clamp(to > from ? (tick - from) / (to - from) : 0F, 0F, 1F);
         double d = camera.distanceTo(instance.renderOrigin(partialTick));
         float s = instance.scale;
-        float fall = (float) Mth.clamp((far * s - d) / ((far - near) * s), 0, 1);
+        float fall = ownOnly ? 1F : (float) Mth.clamp((far * s - d) / ((far - near) * s), 0, 1);
         float a = Mth.clamp(alpha.at(t), 0F, 1F) * fall;
         color.at(t, rgb);
         return a;

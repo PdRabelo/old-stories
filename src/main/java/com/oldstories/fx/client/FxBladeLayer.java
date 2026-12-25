@@ -44,6 +44,13 @@ import net.minecraft.world.phys.Vec3;
  *   <li>Sem osso (o {@code /osfx play}, entidade sem modelo): uma varrida de demonstração no plano, em volta da origem,
  *       a {@code demo.height} do chão, do ângulo {@code from_deg} ao {@code to_deg} (0 = a frente, positivo = para a
  *       esquerda) ao longo de {@code from..to}, com a ponta a {@code demo.radius} blocos.</li>
+ *   <li>{@code line} (largura em blocos): em vez do rastro, uma tira virada para a câmera em cima do osso como ele está
+ *       agora, de {@code inner} até {@code inner + (outer - inner) * grow}; {@code grow}, {@code color} e {@code alpha}
+ *       na vida da camada (0..1); {@code v} da textura na largura. É o que fica no fio de uma arma parada.</li>
+ *   <li>{@code own_scale} (só com {@code line}): na primeira pessoa de quem carrega o efeito, a largura e o que passa da
+ *       ponta da arma vezes isto. A arma ali está colada nos olhos, e a tira cheia taparia a mira.</li>
+ *   <li>{@code lift} (só com {@code line}, blocos): puxa a tira para a câmera, sem mudar onde ela aparece na tela. Uma tira
+ *       mais fina que a peça ficaria escondida dentro dela (0,1 na arma, 0,2 no braço).</li>
  * </ul>
  * Espelho em {@code art/forge/fx/v2/sim.py} ({@code BladeLayer}; a prévia lê o osso da animação do mob).
  */
@@ -63,6 +70,10 @@ final class FxBladeLayer extends FxLayer {
     final float demoRadius;
     final float demoFrom;
     final float demoTo;
+    final float line;
+    final FxCurve grow;
+    final float ownScale;
+    final float lift;
 
     FxBladeLayer(JsonObject json, int index) {
         super(json, index);
@@ -87,11 +98,15 @@ final class FxBladeLayer extends FxLayer {
         this.demoRadius = demo == null ? 1.6F : FxJson.number(demo, "radius", 1.6F);
         this.demoFrom = demo == null ? -80F : FxJson.number(demo, "from_deg", -80F);
         this.demoTo = demo == null ? 80F : FxJson.number(demo, "to_deg", 80F);
+        this.line = Math.max(0F, FxJson.number(json, "line", 0F));
+        this.grow = FxCurve.parse(json.get("grow"), FxCurve.ONE);
+        this.ownScale = Mth.clamp(FxJson.number(json, "own_scale", 1F), 0F, 1F);
+        this.lift = Math.max(0F, FxJson.number(json, "lift", 0F));
     }
 
     @Override
     int tail() {
-        return (int) Math.ceil(age) + 1;
+        return line > 0F ? 0 : (int) Math.ceil(age) + 1;
     }
 
     @Override
@@ -110,7 +125,7 @@ final class FxBladeLayer extends FxLayer {
     }
 
     /** Punho e ponta agora (null se o osso ainda não foi desenhado). */
-    private Vec3[] ends(FxInstance instance, float partial, double clock) {
+    private Vec3[] ends(FxInstance instance, float partial, double clock, double outer) {
         Entity e = instance.attached();
         String bone = instance.bone();
         if (e != null && bone != null) {
@@ -134,8 +149,12 @@ final class FxBladeLayer extends FxLayer {
         double now = instance.renderClock(partial);
         ArrayDeque<double[]> pts = samples(instance);
         double tick = instance.renderTick(partial);
+        if (line > 0F) {
+            renderLine(instance, ctx, tick);
+            return;
+        }
         if (tick >= from && tick <= to + 1) {
-            Vec3[] ends = ends(instance, partial, tick);
+            Vec3[] ends = ends(instance, partial, tick, outer);
             if (ends != null) {
                 double[] first = pts.peekFirst();
                 if (first == null || now > first[6] + 1.0E-4) {
@@ -196,6 +215,58 @@ final class FxBladeLayer extends FxLayer {
             ua = ub;
             System.arraycopy(cb, 0, ca, 0, 4);
         }
+    }
+
+    /** A tira parada em cima do osso, virada para a câmera. */
+    private void renderLine(FxInstance instance, FxRender ctx, double tick) {
+        if (instance.attached() instanceof net.minecraft.world.entity.player.Player player && instance.bone() != null
+                && instance.throughOwnEyes() && com.oldstories.client.melee.MeleeHandFrames.inHandPass(player, instance.bone())) {
+            return;                                     // sai junto com a mão (FxClient.renderLinesInHand)
+        }
+        renderLine(instance, ctx, tick, outer -> ends(instance, ctx.partialTick(), tick, outer));
+    }
+
+    /** @param at de onde sai a tira: {começo, fim} para um {@code outer}, no espaço de {@code ctx}, ou null */
+    void renderLine(FxInstance instance, FxRender ctx, double tick, java.util.function.DoubleFunction<Vec3[]> at) {
+        if (tick < from || tick > to + 1) {
+            return;
+        }
+        float u = (float) Mth.clamp((tick - from) / (to - from + 1), 0, 1);
+        float g = Mth.clamp(grow.at(u), 0F, 1F);
+        float[] c = new float[4];
+        color.at(u, c);
+        c[3] = Mth.clamp(alpha.at(u), 0F, 1F);
+        float own = ownScale < 1F && instance.throughOwnEyes() ? ownScale : 1F;
+        Vec3[] ends = g <= 0.01F || c[3] <= 0.004F ? null
+                : at.apply(outer > 1F ? 1F + (outer - 1F) * own : outer);
+        if (ends == null) {
+            return;
+        }
+        Vec3 cam = ctx.camera();
+        Vec3 a = lifted(ends[0], cam);
+        Vec3 b = lifted(ends[0].lerp(ends[1], g), cam);
+        Vec3 wide = b.subtract(a).cross(a.add(b).scale(0.5).subtract(cam));
+        if (wide.lengthSqr() < 1.0E-8) {
+            return;
+        }
+        wide = wide.normalize().scale(line * own * instance.scale / 2.0);
+        int light = bright ? FULL_BRIGHT : LevelRenderer.getLightColor(instance.level, BlockPos.containing(instance.renderOrigin(ctx.partialTick())));
+        VertexConsumer vc = ctx.buffer(additive ? FxRenderTypes.meshAdditive(texture) : FxRenderTypes.meshTranslucent(texture));
+        PoseStack.Pose pose = ctx.pose().last();
+        emit(vc, pose, cam, a.x - wide.x, a.y - wide.y, a.z - wide.z, 0F, 0F, c, light);
+        emit(vc, pose, cam, b.x - wide.x, b.y - wide.y, b.z - wide.z, 1F, 0F, c, light);
+        emit(vc, pose, cam, b.x + wide.x, b.y + wide.y, b.z + wide.z, 1F, 1F, c, light);
+        emit(vc, pose, cam, a.x + wide.x, a.y + wide.y, a.z + wide.z, 0F, 1F, c, light);
+    }
+
+    /** O ponto {@code lift} blocos mais perto da câmera, na mesma linha de visão (nunca mais que um terço do caminho). */
+    private Vec3 lifted(Vec3 p, Vec3 cam) {
+        if (lift <= 0F) {
+            return p;
+        }
+        Vec3 d = cam.subtract(p);
+        double length = d.length();
+        return length < 1.0E-4 ? p : p.add(d.scale(Math.min(lift, length / 3) / length));
     }
 
     /** Cor e alfa na idade da amostra; devolve a idade normalizada (o v da textura). */

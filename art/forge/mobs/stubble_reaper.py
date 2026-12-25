@@ -1310,6 +1310,11 @@ def snd(sound, volume=1.0, pitch=1.0, jitter=0.08):
     return {"sound": f"minecraft:{sound}", "volume": volume, "pitch": pitch, "pitch_jitter": jitter}
 
 
+def sfx(kind, volume=1.0, jitter=0.03):
+    """Som próprio do Ceifador (art/forge/sound/receitas/stubble_reaper.py): tom 1,0; só o volume (alcance) e o sorteio de tom mudam."""
+    return {"sound": f"oldstories:fx.mob_stubble_reaper_{kind}", "volume": volume, "pitch": 1.0, "pitch_jitter": jitter}
+
+
 def dust(rgb, scale=1.0):
     return {"type": "minecraft:dust", "color": [round(c / 255, 3) for c in rgb], "scale": scale}
 
@@ -1381,7 +1386,7 @@ def mob_json(m, ident, name):
         {   # Chute: devolve o jogador colado para a faixa da Ceifa
             "anim": "kick", "weight": 2, "min_range": 0.0, "max_range": 1.2, "length_ticks": AT(KICK_LEN),
             "cooldown_ticks": 14, "turn_speed": 25,
-            "sound": snd("block.iron_trapdoor.open", 1.0, 0.55),
+            "sound": sfx("kick_warn", 0.9),
             "effects": [{"tick": AT(0.12), "particle": CLOD, "count": 10, "anchor": "mob", "offset": [0.15, 0.05, 0],
                          "spread": [0.25, 0.05, 0.25], "speed": 0.08},
                         {"tick": AT(KICK_HIT), "particle": GUST, "count": 1, "anchor": "mob",
@@ -1390,7 +1395,7 @@ def mob_json(m, ident, name):
                          "spread": [0.3, 0.05, 0.3], "speed": 0.12}],
             "lunges": [{"tick": AT(KICK_HIT - 0.05), "forward": 0.35}],
             "hits": [{"tick": AT(KICK_HIT), "damage": 0.6, "reach": 0.4, "arc": 90, "knockback": 0.35, "lift": 0.05,
-                      "lock_ticks": 3, "sound": snd("entity.wind_charge.wind_burst", 1.2, 0.7),
+                      "lock_ticks": 3, "sound": sfx("kick_hit", 1.0),
                       "particles": [{"particle": SMALL_GUST, "count": 3, "anchor": "target", "offset": [0, 1.0, 0],
                                      "spread": [0.3, 0.3, 0.3]},
                                     {"particle": CRIT, "count": 16, "anchor": "target", "offset": [0, 1.0, 0],
@@ -1401,20 +1406,21 @@ def mob_json(m, ident, name):
         {   # Ceifa: trava quase um segundo com a pedra de amolar; 240° à frente; atrás dele é seguro
             "anim": "reap", "weight": 3, "min_range": 1.2, "max_range": 2.6, "length_ticks": AT(REAP_LEN),
             "cooldown_ticks": 24, "turn_speed": 25,
-            "sound": snd("block.grindstone.use", 1.3, 0.7, 0.05),
+            "sound": sfx("reap_warn", 1.1),
+            "sounds": [dict(sfx("reap_air", 1.1), tick=AT(REAP_HIT) - 2)],            # o ar toca sempre; carne e armadura só no acerto
             "effects": blade_glints(m, "reap", 0.2, REAP_FREEZE - 0.05)
                        + blade_trail(m, "reap", REAP_FREEZE + 0.02, REAP_HIT + 0.06, n=5)
                        + blade_trail(m, "reap", REAP_FREEZE + 0.04, REAP_HIT + 0.06, n=4, bones=("blade_4",),
                                      particle=SWEEP, count=1, spread=0.0, speed=0.0)
                        + stubble(m, "reap", REAP_FREEZE + 0.03, REAP_HIT + 0.08),
             "hits": [{"tick": AT(REAP_HIT), "damage": 1.3, "reach": 1.8, "arc": 240, "knockback": 0.8, "lift": 0.2,
-                      "aoe": True, "lock_ticks": 6, "sound": snd("entity.player.attack.sweep", 1.4, 0.55),
+                      "aoe": True, "lock_ticks": 6, "sound": sfx("reap_hit", 1.2),
                       "particles": sweep_fx(0.0)}],
         },
         {   # Passada da foice: fecha a distância de quem fugiu da Ceifa; golpe de cima
             "anim": "hook", "weight": 2, "min_range": 3.5, "max_range": 7.0, "length_ticks": AT(HOOK_LEN),
             "cooldown_ticks": 30, "turn_speed": 25,
-            "sound": snd("block.iron_trapdoor.open", 1.2, 0.45),
+            "sound": sfx("hook_warn", 1.0),
             "effects": [{"tick": AT(0.12), "particle": VEIL_HOT, "count": 4, "anchor": "mob",
                          "offset": point_at(m, "hook", 0.3, "head", (1.5, 3.4, -4.5)), "spread": [0.05, 0.05, 0.05]},
                         {"tick": AT(HOOK_GO), "particle": CLOD, "count": 16, "anchor": "mob", "offset": [0, 0.1, -0.3],
@@ -1426,7 +1432,7 @@ def mob_json(m, ident, name):
                        + blade_trail(m, "hook", HOOK_HIT - 0.06, HOOK_HIT, n=4),
             "lunges": [{"tick": AT(HOOK_GO), "forward": 1.15, "aim": True}],
             "hits": [{"tick": AT(HOOK_HIT), "damage": 1.0, "reach": 2.2, "arc": 70, "knockback": 0.3, "lock_ticks": 2,
-                      "sound": snd("item.trident.hit", 1.2, 0.7),
+                      "sound": sfx("hook_hit", 1.1),
                       "particles": [{"particle": CRIT, "count": 16, "anchor": "target", "offset": [0, 1.0, 0],
                                      "spread": [0.3, 0.4, 0.3], "speed": 0.3},
                                     {"particle": SWEEP, "count": 1, "anchor": "target", "offset": [0, 1.0, 0]}]}],
@@ -1434,7 +1440,8 @@ def mob_json(m, ident, name):
         {   # Fase 2: ceifa de ida e de volta; a volta pega quem foi para trás
             "anim": "reap_double", "weight": 3, "min_range": 1.2, "max_range": 2.6, "length_ticks": AT(REAP2_LEN),
             "cooldown_ticks": 24, "turn_speed": 25,
-            "sound": snd("block.grindstone.use", 1.3, 0.9, 0.05),
+            "sound": sfx("reap2_warn", 1.1),
+            "sounds": [dict(sfx("reap_air", 1.0), tick=AT(REAP2_HITS[0]) - 2), dict(sfx("reap_air_back", 1.2), tick=AT(REAP2_HITS[1]) - 2)],
             "effects": blade_glints(m, "reap_double", 0.15, REAP2_HITS[0] - 0.1, every=0.2)
                        + blade_trail(m, "reap_double", REAP2_HITS[0] - 0.08, REAP2_HITS[0] + 0.05, n=5)
                        + blade_trail(m, "reap_double", REAP2_HITS[1] - 0.08, REAP2_HITS[1] + 0.05, n=5)
@@ -1444,16 +1451,17 @@ def mob_json(m, ident, name):
             # e o passo mirado entre os cortes fecha o que sobrou: o 2º corte pega quem levou o 1º
             "lunges": [{"tick": AT(REAP2_STEP), "forward": 0.7, "aim": True}],
             "hits": [{"tick": AT(REAP2_HITS[0]), "damage": 1.1, "reach": 1.8, "arc": 240, "knockback": 0.05,
-                      "aoe": True, "lock_ticks": 4, "sound": snd("entity.player.attack.sweep", 1.4, 0.6),
+                      "aoe": True, "lock_ticks": 4, "sound": sfx("reap_hit", 1.0),
                       "particles": sweep_fx(-0.6)},
                      {"tick": AT(REAP2_HITS[1]), "damage": 1.1, "reach": 2.1, "arc": 360, "knockback": 0.8,
-                      "aoe": True, "sound": snd("entity.player.attack.sweep", 1.4, 0.5),
+                      "aoe": True, "sound": sfx("reap_back", 1.3),
                       "particles": sweep_fx(0.6)}],
         },
         {   # Fase 2: a Roda, de ida e de volta, em volta de si (abre a fase)
             "anim": "whirl", "weight": 2, "min_range": 0.0, "max_range": 1.4, "length_ticks": AT(WHIRL_LEN),
             "cooldown_ticks": 30, "turn_speed": 25,
-            "sound": snd("item.trident.riptide_1", 1.2, 0.7, 0.05),
+            "sound": sfx("whirl_warn", 1.0),
+            "sounds": [dict(sfx("whirl_air", 1.0 + 0.1 * i), tick=AT(h) - 2) for i, h in enumerate(WHIRL_HITS)],
             "effects": [{"tick": AT(h), "particle": HAY, "count": 30, "anchor": "ground", "shape": "ring",
                          "radius": 2.2, "offset": [0, 0.2, 0], "spread": [0.1, 0.1, 0.1], "speed": 0.2}
                         for h in WHIRL_HITS]
@@ -1463,7 +1471,7 @@ def mob_json(m, ident, name):
             "lunges": [{"tick": AT(WHIRL_HITS[0]) + 3, "forward": 0.6, "aim": True}],
             "hits": [{"tick": AT(h), "damage": 0.9, "reach": 2.0, "arc": 360,
                       **({"knockback": 0.05} if i == 0 else {"knockback": 0.9, "lift": 0.2}),
-                      "aoe": True, "sound": snd("entity.player.attack.sweep", 1.3, 0.8 + 0.15 * i),
+                      "aoe": True, "sound": sfx("whirl_hit", 1.0 + 0.1 * i),
                       "particles": [{"particle": SWEEP, "count": 8, "anchor": "mob", "shape": "ring", "radius": 2.0,
                                      "offset": [0, 0.9, 0], "spread": [0.1, 0.2, 0.1]},
                                     {"particle": VEIL, "count": 24, "anchor": "mob", "shape": "ring", "radius": 2.4,
@@ -1478,10 +1486,9 @@ def mob_json(m, ident, name):
             "type": "ground_slam", "anim": "stake", "windup_ticks": AT(STAKE_HIT), "anim_ticks": AT(STAKE_LEN),
             "cooldown_seconds": 12, "radius": 3.5, "damage": 18, "knockback": 1.2, "trigger_range": 3.0,
             "edge_color": [0.31, 0.69, 0.70], "fill_color": [0.16, 0.44, 0.50],
-            "sound": snd("block.respawn_anchor.charge", 1.2, 0.6, 0.0),
-            "hit_sound": snd("item.trident.hit_ground", 1.6, 0.5),
-            "hit_sounds": [snd("entity.generic.explode", 0.6, 0.7), snd("block.rooted_dirt.break", 1.4, 0.6),
-                           snd("block.anvil.land", 0.4, 0.6)],
+            "sound": sfx("stake_warn", 1.2, 0.0),
+            "hit_sound": sfx("stake_hit", 1.8),
+            "hit_sounds": [sfx("stake_dust", 1.2), sfx("stake_clods", 1.3), sfx("stake_iron", 1.0)],
             "hit_particles": [
                 {"particle": PLUME, "count": 60, "anchor": "ground", "shape": "disc", "radius": 3.3,
                  "offset": [0, 0.15, 0], "spread": [0.1, 0.4, 0.1], "speed": 0.15},
@@ -1504,8 +1511,8 @@ def mob_json(m, ident, name):
         "drops": [{"item": "minecraft:wheat", "chance": 0.6, "min": 1, "max": 3},
                   {"item": "oldstories:metal_scrap", "chance": 0.4, "min": 1, "max": 2},
                   {"item": "oldstories:veil_dust", "chance": 0.2, "min": 1, "max": 1}],
-        "sounds": {"ambient": snd("block.iron_door.open", 0.5, 0.45), "ambient_interval_ticks": 260,
-                   "hurt": snd("entity.iron_golem.hurt", 0.9, 1.25), "death": snd("entity.iron_golem.death", 1.0, 0.8)},
+        "sounds": {"ambient": sfx("ambient", 0.6, 0.05), "ambient_interval_ticks": 260,
+                   "hurt": sfx("hurt", 0.9, 0.05), "death": sfx("death", 1.2)},
         "abilities": abilities,
         "model": {
             "geo": f"oldstories:{ident}", "width": 0.9, "height": 2.7, "hurt_ticks": TICKS(HURT_LEN),
@@ -1515,10 +1522,10 @@ def mob_json(m, ident, name):
                 "texture": f"oldstories:textures/entity/{ident}_bare.png",
                 "locked_attacks": ["reap_double", "whirl"], "retired_attacks": ["reap"], "opener": "whirl",
                 "cooldown_mul": 0.7,
-                "start_sounds": [snd("block.iron_door.open", 1.4, 0.4, 0.0), snd("block.beacon.ambient", 2.0, 0.7, 0.0)],
+                "start_sounds": [sfx("break_creak", 1.4, 0.0), sfx("break_pulse", 1.6, 0.0)],
                 "burst_tick": AT(BREAK_BURST),
-                "burst_sounds": [snd("block.grass.break", 2.0, 0.6), snd("block.chain.break", 2.0, 0.5),
-                                 snd("entity.zombie.break_wooden_door", 1.0, 0.8), snd("block.beacon.deactivate", 1.5, 1.4)],
+                "burst_sounds": [sfx("break_straw", 1.8), sfx("break_metal", 1.8),
+                                 sfx("break_wood", 1.0), sfx("break_release", 1.4)],
                 "burst_particles": [
                     {"particle": HAY, "count": 90, "anchor": "mob", "offset": [0, 1.5, 0], "spread": [0.7, 0.8, 0.7],
                      "speed": 0.35},
@@ -1534,9 +1541,9 @@ def mob_json(m, ident, name):
                         "leash_range": 32, "regen_per_second": 0.05,
                         # o rangido longo de metal e o farfalhar da palha no começo; estalos quando a cabeça sobe e
                         # quando cada braço cai da cruz
-                        "wake_sounds": [snd("block.iron_door.open", 1.4, 0.4, 0.0), snd("block.grass.break", 1.2, 0.7)],
-                        "wake_timed_sounds": [{"tick": AT(WAKE_HEAD), "sound": snd("block.iron_trapdoor.close", 1.2, 0.6)}]
-                                             + [{"tick": AT(t), "sound": snd("block.chain.place", 1.2, 0.55)}
+                        "wake_sounds": [sfx("wake", 1.2, 0.0), sfx("wake_straw", 1.0)],
+                        "wake_timed_sounds": [{"tick": AT(WAKE_HEAD), "sound": sfx("wake_snap", 1.1)}]
+                                             + [{"tick": AT(t), "sound": sfx("wake_arm", 1.1)}
                                                 for t in WAKE_ARMS],
                         "wake_particles": [{"particle": HAY, "count": 20, "anchor": "mob", "offset": [0, 1.6, 0],
                                             "spread": [0.9, 0.4, 0.4], "speed": 0.05, "tick": AT(t)}

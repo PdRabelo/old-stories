@@ -67,8 +67,20 @@ final class FxInstance {
     boolean mute;
 
     private Vec3 origin;
-    private final Vec3 forward;
-    private final Vec3 side;
+    private Vec3 forward;
+    private Vec3 side;
+    /** A direção com que nasceu (ou a última do projétil), sem achatar no plano. */
+    private Vec3 rawForward;
+    @Nullable private Vec3 fixedAim;
+    private float rate = 1F;
+    /** Só inclina num efeito que mira um ponto ({@link #aimAt}). */
+    private Vec3 up = new Vec3(0, 1, 0);
+    /** O ponto mirado: o osso de alguém. */
+    @Nullable private Entity aimEntity;
+    private String aimBone = "";
+    private Vec3 aimOffset = Vec3.ZERO;
+    @Nullable private Vec3 aimPoint;
+    private Vec3 aimMoved = Vec3.ZERO;
     @Nullable private Entity attached;
     /** Zona que segura este efeito (null = efeito pontual ou de status). */
     @Nullable final SpellZone zone;
@@ -84,6 +96,8 @@ final class FxInstance {
     private Vec3 moved = Vec3.ZERO;
     private final Vec3[] sources;
     private Vec3[] localSources;
+    /** O caminho dado quadro a quadro por quem pediu o efeito (camada {@code sheet}), no mundo. */
+    @Nullable private List<Vec3> livePath;
 
     /** Próximo tick absoluto a tocar, e o relógio (em ticks absolutos do efeito). */
     private long next;
@@ -127,6 +141,7 @@ final class FxInstance {
         Vec3 flat = new Vec3(forward.x, 0, forward.z);
         this.forward = flat.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : flat.normalize();
         this.side = new Vec3(-this.forward.z, 0, this.forward.x);
+        this.rawForward = forward.lengthSqr() < 1.0E-8 ? this.forward : forward.normalize();
         this.attached = attached;
         this.zone = attached instanceof SpellZone z ? z : null;
         this.holder = holder != null ? holder : zone != null ? () -> !zone.isRemoved() : null;
@@ -147,6 +162,42 @@ final class FxInstance {
 
     private boolean usesOwnClock() {
         return loop || timeScale < 1F;
+    }
+
+    /** Ticks do efeito por tick de jogo, contados do começo; pedido antes do primeiro tick. */
+    void rate(float rate) {
+        if (rate > 0F && rate != 1F && !usesOwnClock()) {
+            this.rate = rate;
+            this.clock = elapsed();
+            this.next = 0;
+        }
+    }
+
+    /** O relógio do efeito pelo relógio do mundo. */
+    private double elapsed() {
+        return (level.getGameTime() - start) * (double) rate;
+    }
+
+    /** Fixa para onde apontam as malhas com {@code aim}. */
+    void aimAlong(Vec3 direction) {
+        fixedAim = direction.lengthSqr() > 1.0E-8 ? direction.normalize() : null;
+    }
+
+    /**
+     * Para onde apontam as malhas com {@code aim}, no mundo: a direção fixada; senão a velocidade do projétil, o olhar de quem
+     * o efeito segue ou, solto, a direção com que ele nasceu.
+     */
+    Vec3 aim(float partialTick) {
+        if (fixedAim != null) {
+            return fixedAim;
+        }
+        if (attached instanceof LivingEntity living) {
+            return living.getViewVector(partialTick);
+        }
+        if (attached != null && attached.getDeltaMovement().lengthSqr() > 1.0E-6) {
+            rawForward = attached.getDeltaMovement().normalize();       // parado no acerto: fica no último rumo
+        }
+        return rawForward;
     }
 
     Vec3 origin() {
@@ -175,13 +226,34 @@ final class FxInstance {
 
     /** Soltar agora (pacote do servidor): a sustentação acaba e o efeito segue para a saída. */
     void release() {
-        long now = Math.max(0, (long) Math.floor(usesOwnClock() ? clock : level.getGameTime() - start));
+        long now = Math.max(0, (long) Math.floor(usesOwnClock() ? clock : elapsed()));
         releaseAt = Math.min(releaseAt, now);
     }
 
     /** Parar agora: nada mais nasce nem é desenhado (as partículas já soltas terminam a vida). */
     void stop() {
         finished = true;
+    }
+
+    /** Leva um efeito solto (sem entidade) para outro ponto e o vira: o arco da mira do Arremesso. */
+    void moveTo(Vec3 to, Vec3 facing) {
+        Vec3 flat = new Vec3(facing.x, 0, facing.z);
+        if (flat.lengthSqr() >= 1.0E-6) {
+            forward = flat.normalize();
+            side = new Vec3(-forward.z, 0, forward.x);
+        }
+        origin = to;
+    }
+
+    /** Troca o caminho que a camada {@code sheet} segue (o risco crescendo). */
+    void setPath(List<Vec3> path) {
+        livePath = path;
+    }
+
+    /** O caminho da camada {@code sheet}, no mundo: o vivo, ou os pontos do pacote; null = nenhum (a reta pela frente). */
+    @Nullable
+    List<Vec3> path() {
+        return livePath != null ? livePath : sources.length >= 2 ? List.of(sources) : null;
     }
 
     /** Ainda segurado (zona viva, status valendo)? Falso também para efeito pontual. */
@@ -227,17 +299,36 @@ final class FxInstance {
 
     /** Tick do efeito para as camadas desenhadas: o último tocado mais o tick parcial (-1 = nada tocado ainda). */
     float renderTick(float partialTick) {
+        if (rate != 1F && lastTick >= 0) {
+            return (float) (lastTick + clock - Math.floor(clock)) + partialTick * rate;
+        }
         return lastTick < 0 ? -1 : lastTick + (usesOwnClock() ? 0 : partialTick);
     }
 
     /** Relógio contínuo em ticks (rolagem de textura): não volta na sustentação. */
     double renderClock(float partialTick) {
-        return clock + (usesOwnClock() ? 0 : partialTick);
+        return clock + (usesOwnClock() ? 0 : partialTick * rate);
     }
 
     @Nullable
     Entity attached() {
         return attached;
+    }
+
+    /** Preso a um rebite do escudo: as luzes dele saem com o item na mão ({@link FxClient#renderInHand}). */
+    boolean inHand() {
+        return bone != null && bone.startsWith(com.oldstories.combat.melee.BoneFx.RIVET);
+    }
+
+    /** O efeito é do próprio corpo de quem olha (preso a ele, ou dele e solto), em primeira pessoa. */
+    boolean throughOwnEyes() {
+        return ownBody() && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson();
+    }
+
+    /** O efeito é do corpo de quem olha (preso a ele, ou dele e solto), em qualquer câmera. */
+    boolean ownBody() {
+        Entity eyes = net.minecraft.client.Minecraft.getInstance().getCameraEntity();
+        return eyes != null && (attached != null ? attached == eyes : owner == eyes.getId());
     }
 
     /**
@@ -252,6 +343,68 @@ final class FxInstance {
         this.boneOffset = offsetPx;
         com.oldstories.client.render.BoneAnchors.want(attached.getId(), bone);
         followEntity();
+    }
+
+    /**
+     * Um efeito solto que voa até o ponto {@code offsetPx} do osso {@code bone} de {@code target} (a Lâmina Faminta: do mob à
+     * arma): a frente aponta para lá, inclinação inclusive, e a escala é a distância. Sem o osso (arma guardada), vale
+     * {@code fallback}. Durante o voo a base e a escala seguem o ponto, quadro a quadro, e {@link #aimMoved()} diz quanto ele
+     * andou no tick.
+     */
+    void aimAt(Entity target, String bone, Vec3 offsetPx, Vec3 fallback) {
+        this.aimEntity = target;
+        this.aimBone = bone;
+        this.aimOffset = offsetPx;
+        this.aimPoint = com.oldstories.client.render.BoneAnchors.world(target, bone, offsetPx, 1F);
+        pointTo(aimPoint == null ? fallback : aimPoint.subtract(origin), aimPoint != null);
+    }
+
+    private void pointTo(Vec3 to, boolean reach) {
+        if (to.lengthSqr() < 1.0E-6) {
+            return;
+        }
+        if (reach) {
+            scale = (float) Math.max(0.5, to.length()) / def.radius;
+        }
+        forward = to.normalize();
+        Vec3 flat = new Vec3(-forward.z, 0, forward.x);
+        side = flat.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : flat.normalize();
+        up = side.cross(forward);
+    }
+
+    boolean aims() {
+        return aimEntity != null;
+    }
+
+    /** Quanto o ponto mirado andou no último tick do cliente. */
+    Vec3 aimMoved() {
+        return aimMoved;
+    }
+
+    private void followAim() {
+        Vec3 now = aimEntity == null || aimEntity.isRemoved() ? null
+                : com.oldstories.client.render.BoneAnchors.world(aimEntity, aimBone, aimOffset, 1F);
+        aimMoved = now == null || aimPoint == null ? Vec3.ZERO : now.subtract(aimPoint);
+        aimPoint = now;
+        if (now != null) {
+            pointTo(now.subtract(origin), true);
+        }
+    }
+
+    /** Neste instante: o efeito com {@code turn} vira a frente para a do corpo da entidade seguida; o que mira, para o ponto. */
+    void face(float partialTick) {
+        if (aimEntity != null && !aimEntity.isRemoved()) {
+            Vec3 at = com.oldstories.client.render.BoneAnchors.world(aimEntity, aimBone, aimOffset, partialTick);
+            if (at != null) {
+                pointTo(at.subtract(origin), true);
+            }
+        }
+        if (!def.turn || !(attached instanceof LivingEntity body)) {
+            return;
+        }
+        float yaw = net.minecraft.util.Mth.rotLerp(partialTick, body.yBodyRotO, body.yBodyRot);
+        forward = Vec3.directionFromRotation(0F, yaw);
+        side = new Vec3(-forward.z, 0, forward.x);
     }
 
     /** O osso seguido (camada {@code blade}) ou null. */
@@ -271,7 +424,7 @@ final class FxInstance {
             return origin;
         }
         if (bone != null) {
-            Vec3 at = com.oldstories.client.render.BoneAnchors.world(attached, bone, boneOffset, partialTick);
+            Vec3 at = com.oldstories.client.render.BoneAnchors.world(attached, bone, boneOffset.scale(def.boneAt), partialTick);
             if (at != null) {
                 return at;
             }
@@ -337,7 +490,9 @@ final class FxInstance {
     }
 
     Vec3 toWorldDir(Vec3 local) {
-        return new Vec3(forward.x * local.x + side.x * local.z, local.y, forward.z * local.x + side.z * local.z);
+        return new Vec3(forward.x * local.x + up.x * local.y + side.x * local.z,
+                forward.y * local.x + up.y * local.y + side.y * local.z,
+                forward.z * local.x + up.z * local.y + side.z * local.z);
     }
 
     private Vec3 toLocal(Vec3 world) {
@@ -345,7 +500,7 @@ final class FxInstance {
     }
 
     Vec3 toLocalDir(Vec3 d) {
-        return new Vec3(d.x * forward.x + d.z * forward.z, d.y, d.x * side.x + d.z * side.z);
+        return new Vec3(d.dot(forward), d.dot(up), d.dot(side));
     }
 
     private Vec3[] computeLocalSources() {
@@ -388,15 +543,19 @@ final class FxInstance {
         }
         Vec3 before = origin;
         followEntity();
+        face(1F);
+        if (aimEntity != null) {
+            followAim();
+        }
         moved = origin.subtract(before);
         if (releaseAt == HELD && holder != null && !holder.getAsBoolean()) {
-            releaseAt = Math.max(0, (long) Math.floor(usesOwnClock() ? clock : level.getGameTime() - start));
+            releaseAt = Math.max(0, (long) Math.floor(usesOwnClock() ? clock : elapsed()));
         }
         quality = FxSettings.instanceQuality(this);
         if (def.usesSteps) {
             trackSteps();
         }
-        clock = usesOwnClock() ? clock + timeScale : level.getGameTime() - start;
+        clock = usesOwnClock() ? clock + timeScale : elapsed();
         long now = (long) Math.floor(clock);
         while (next <= now) {
             long[] e = effective(next);
@@ -454,12 +613,12 @@ final class FxInstance {
             attached = null;
             if (releaseAt == HELD) {
                 // A zona (ou quem tem o status) sumiu: a saída começa agora.
-                releaseAt = Math.max(0, (long) Math.floor(usesOwnClock() ? clock : level.getGameTime() - start));
+                releaseAt = Math.max(0, (long) Math.floor(usesOwnClock() ? clock : elapsed()));
             }
             return;
         }
         Vec3 onBone = bone == null ? null
-                : com.oldstories.client.render.BoneAnchors.world(attached, bone, boneOffset, 1F);
+                : com.oldstories.client.render.BoneAnchors.world(attached, bone, boneOffset.scale(def.boneAt), 1F);
         origin = onBone != null ? onBone : attached.position().add(attachOffset);
         if (zone != null && zone.getRadius() > 0) {
             scale = zone.getRadius() / def.radius;

@@ -58,6 +58,13 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     private static final double PUNISH_WEIGHT = 4.0;
     /** Depois de um erro sem finta: chance de se reposicionar (troca de lado no rodeio). */
     private static final float REPOSITION_CHANCE = 0.5F;
+    /** O peso de um golpe que pede distância quando o alvo está perto (ele salta para trás antes). */
+    private static final double OPEN_SPACE_WEIGHT = 0.6;
+    /** O peso de um golpe curto cai com a distância que falta: a esta distância chega ao mínimo. */
+    private static final double FAR_WEIGHT_BLOCKS = 4.0;
+    private static final double FAR_WEIGHT_MIN = 0.12;
+    /** Quanto espera para procurar pilar de novo, de perto, depois de não achar nenhum. */
+    private static final int PILLAR_RETRY_TICKS = 100;
 
     private final GeoRpgMob mob;
     private final BossKit.Duel duel;
@@ -86,6 +93,9 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     private boolean feintNext;
     private int counterAfterBackstep = -1;
     private long hugBackstepReadyAt;
+    /** Quando pode abrir distância de novo para um golpe que pede espaço. */
+    private long openSpaceReadyAt;
+    private long pillarTryAt;
     /** O hábito que o golpe planejado pune (null = sorteio comum). */
     private PlayerRead.Habit punishing;
     /** O alvo está num desnível que ele não alcança andando (recalculado a cada escolha e a cada segundo). */
@@ -175,6 +185,11 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         if (backstepTicks > 0) {
             backstepTicks--;
             state("salto para trás");
+            if (backstepTicks == 0 && counterAfterBackstep < 0 && ai != null
+                    && mob.getRandom().nextFloat() < mob.aiCurve().backstepCounter()) {
+                // o salto para trás é o começo de um ataque, não uma pausa
+                counterAfterBackstep = choose(target, ai);
+            }
             if (backstepTicks == 0 && counterAfterBackstep >= 0) {
                 // o contra-ataque de quem estava colado: sai logo depois do salto
                 planned = counterAfterBackstep;
@@ -238,7 +253,19 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
                         stopStrafe();
                         return;
                     }
+                    if (tooClose(planned, target) && canOpenSpace()) {
+                        openSpace(target);
+                        return;
+                    }
                 }
+            }
+            if (planned >= 0 && tooClose(planned, target)) {
+                // o alvo entrou na distância mínima do golpe: troca de golpe já, em vez de rodear à espera de espaço
+                mob.telemetry().note("sem espaço para " + mob.attackAt(planned).anim());
+                pillarTryAt = mob.level().getGameTime() + PILLAR_RETRY_TICKS;
+                planned = -1;
+                punishing = null;
+                patience = 0;
             }
             if (planned >= 0) {
                 if (mob.attackAt(planned).inRange(mob.attackGap(target)) && mob.getSensing().hasLineOfSight(target)) {
@@ -262,6 +289,10 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         }
         if (!uneven && (dist > duel.maxDistance() + CHASE_EXTRA || !mob.getSensing().hasLineOfSight(target))) {
             stopStrafe();
+            if (mob.stepIntoSight(target, chaseSpeed)) {
+                state("dobrando a quina");
+                return;
+            }
             state(mob.getSensing().hasLineOfSight(target) ? "perseguindo" : "perseguindo (sem visão)");
             mob.getNavigation().moveTo(target, chaseSpeed);
             return;
@@ -340,6 +371,7 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             }
         }
         final boolean heightOnly = anyHeight;
+        final boolean mayOpen = canOpenSpace();
         int index = mob.planAttack(i -> {
             BossAi.Tactic t = ai.tactic(mob.attackAt(i).anim());
             boolean punishes = habit != null && t.punish().contains(habit.key);
@@ -350,6 +382,18 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
                 return 0;
             }
             double w = 1;
+            if (tooClose(i, target) && !mayTryPillar(i)) {
+                // golpe de longe com o alvo perto: só vale se ele puder abrir a distância com um salto para trás
+                if (!mayOpen) {
+                    return 0;
+                }
+                w *= OPEN_SPACE_WEIGHT;
+            }
+            double far = mob.attackGap(target) - mob.attackAt(i).maxRange();
+            if (far > 0 && !uneven) {
+                // de longe, o golpe que já alcança (ou que fecha a distância) vale mais que correr atrás para o curto
+                w *= Math.max(FAR_WEIGHT_MIN, 1 - far / FAR_WEIGHT_BLOCKS);
+            }
             if (punishes) {
                 w *= 1 + PUNISH_WEIGHT * curve.punish() * read.score(habit);
             }
@@ -359,6 +403,33 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             punishing = habit;
         }
         return index;
+    }
+
+    /** O alvo está perto demais para o golpe {@code index}? */
+    private boolean tooClose(int index, LivingEntity target) {
+        return mob.attackGap(target) < mob.attackAt(index).minRange();
+    }
+
+    /** O golpe pode sair de um pilar ou parede (a corrida até lá abre a distância)? De tempos em tempos, que a busca custa. */
+    private boolean mayTryPillar(int index) {
+        BossKit.Move move = mob.getBossKit() == null ? null : mob.getBossKit().moves().get(mob.attackAt(index).anim());
+        return move != null && move.pillar().isPresent() && mob.level().getGameTime() >= pillarTryAt;
+    }
+
+    private boolean canOpenSpace() {
+        return !uneven && !duel.backstepAnim().isEmpty() && mob.onGround()
+                && mob.level().getGameTime() >= openSpaceReadyAt;
+    }
+
+    /** Salta para trás e emenda o golpe planejado, que pede distância. */
+    private void openSpace(LivingEntity target) {
+        int next = planned;
+        PlayerRead.Habit why = punishing;
+        openSpaceReadyAt = mob.level().getGameTime() + duel.backstepCooldownTicks();
+        mob.telemetry().note("abre distância para " + mob.attackAt(next).anim());
+        backstep(target);
+        counterAfterBackstep = next;
+        punishing = why;
     }
 
     /** Ticks de rodeio antes de escolher: entre patience_min e max da fase; zero quando há hábito para punir. */

@@ -24,7 +24,11 @@ ramos da árvore, prova um pouco do Paladino, do Cavaleiro das Trevas ou do Bers
 - **G4. A skill da classe base é uma prévia da evolução, nunca o auge.** O modelo é o ramo do Ímpeto: marcante, mas
   não épico. As skills épicas do Paladino (seção 10) ficam para o Paladino.
 - **G5. A cor e o tema da evolução só aparecem na evolução.** O Guerreiro é aço, poeira, faísca e sangue vermelho; no
-  máximo a skill-chave tem uma pitada da cor que vem depois. O Cavaleiro das Trevas é preto e roxo, mas só no job dele.
+  máximo a skill-chave tem uma pitada da cor que vem depois. **Exceção, decidida pelo usuário em 2026-12-22: o ramo do
+  Sacrifício inteiro já é preto e roxo-escuro**, mas só uma palinha do tema, na medida do Escudo e do Ímpeto: a arma e
+  o corpo ficam sempre visíveis. A primeira versão (vermelha, discreta) e a segunda (sombra cobrindo a arma, garras,
+  manto, vulto) foram reprovadas; a segunda está guardada para o Cavaleiro das Trevas em
+  `art/forge/out/melee/_guardado_cavaleiro_trevas/`.
 - **G6. Passivas importam** (todo MMO tem): maestrias de arma (espada, espadão, machado, maça, lança, escudo) e
   passivas de ramo. **Sem maestria de adaga e de katar** para o Guerreiro: ele usa, só não tem bônus.
 - **G7. Algumas skills mudam de forma com a arma** (a Investida com escudo empurra; com adagas, passa por dentro).
@@ -84,13 +88,32 @@ ESCUDO → Paladino       SACRIFÍCIO → Cav. das Trevas   ÍMPETO → Berserke
     M. de Escudo 5)
 ```
 
-### 3.2 Como ler as fichas
+### 3.2 Abertura e arremate (2026-12-25)
+Vale para a árvore inteira, e é a única regra de combo do Guerreiro:
+
+- **Abrem** (deixam o alvo **Desequilibrado** por 3 s): Investida, Golpe de Escudo, Arrastão, Arremesso, Avanço de
+  Muralha. O **golpe pesado de qualquer arma** (segurar o ataque) também abre, por 2,5 s.
+- **Arrematam** (doem 50% mais em quem está Desequilibrado, atordoado ou no ar, e gastam a abertura): Golpe Esmagador,
+  Golpe de Sangue, Salto Esmagador.
+- Qualquer abertura serve para qualquer arremate, e vale em chefe: o estado não prende ninguém.
+- Uma skill corta o fim da anterior (3 ticks depois do impacto), então as duas emendam. O golpe básico não corta.
+- Nenhuma skill vem de graça: com os 3 pontos da troca de classe dá para pegar uma que abre, uma que arremata e mais uma.
+
+Não é a barra de equilíbrio que o G2 recusou: não há o que encher, só um estado que uma skill deixa e outra aproveita.
+O porquê e as medidas: [BALANCO_COMBATE.md](BALANCO_COMBATE.md), seção 8.
+
+### 3.3 Como ler as fichas
 - **Potência:** % de um golpe cheio da arma na mão (`COMBATE_CORPO_A_CORPO.md` §4.4), com a maestria por cima. É o
   equivalente físico do `power` do Mago (% do Poder Mágico): balancear é mexer num número.
-- **Custo** em stamina; **recarga** em segundos; 20 ticks = 1 s. A recarga global de 12 ticks vale para todas.
+- **Custo** em stamina; **recarga** em segundos; 20 ticks = 1 s. A recarga global é de 4 ticks (era 12), e uma skill
+  apertada até 8 ticks cedo demais fica guardada e sai na hora.
 - No JSON, cada tabela vira o bloco `ranks.values` e os marcos viram `ranks.milestones` (`CLASSES_MAGO.md` §5).
 
 ## 4. Tronco
+
+> **Números de hoje (2026-12-25):** depois do balanço no laboratório, valem os JSON instalados e a camada
+> `art/forge/lab/balanco/numeros.json`, que diz o porquê de cada um ([BALANCO_COMBATE.md](BALANCO_COMBATE.md), seção 7).
+> As tabelas daqui são a proposta original.
 
 ### Investida (ativa, qualquer arma)
 Corre até o ponto mirado e bate na chegada. Para no primeiro mob que encostar.
@@ -204,6 +227,7 @@ Matar um inimigo devolve stamina. Recompensa quem fica na briga.
 | Rank | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Custo de stamina do bloqueio | −6% | −12% | −18% | −24% | −30% |
+| Dano que o escudo segura (sobre os 75% do escudo) | +3 | +6 | +9 | +12 | +15 |
 
 - **R3:** a guarda quebrada dura a metade (10 ticks).
 - **R5:** o bloqueio cobre 150° em vez de 120°.
@@ -245,6 +269,9 @@ Arrasta mobs até `medium`; um mob `large` ou chefe para o avanço ao encostar e
 - **R5:** no fim do avanço sai um Golpe de Escudo de graça (sem gastar a recarga dele).
 
 ### ★ Revide (passiva-chave; ← Avanço de Muralha 3 e Maestria de Escudo 5)
+> A contagem é só no escudo, sem nada na tela (decidido 2026-12-24): as brasas ficam no alto da primeira tábua, para aparecerem em
+> primeira pessoa também com ele abaixado. Escudo novo: conferir os `shield_points` nas duas posições.
+
 Cada golpe bloqueado carrega o escudo (até 3 cargas, que duram 10 s). O próximo Golpe de Escudo gasta as cargas e
 sai mais forte. **Com 3 cargas, sai com um clarão quente e fraco**, o primeiro sinal da Chama: acerta todos num cone
 curto à frente.
@@ -261,14 +288,16 @@ coluna de luz. *Som:* o "clang" ganha um zumbido grave por carga.
 
 ## 6. Ramo do Sacrifício → Cavaleiro das Trevas
 
-*Força comprada com a própria vida. É garra, não magia: sangue vermelho, sem névoa e sem roxo (G5).*
+*Força comprada com a própria vida, e o que atende é escuro: um toque de preto com borda roxo-escura (G5, exceção de
+2026-12-22), nunca cobrindo a arma. O visual das três ativas é o da ficha `art/forge/fichas/guerreiro_lote.md`; os números daqui não mudam.*
 
 ### Robustez (passiva)
 | Rank | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Vida máxima | +4% | +8% | +12% | +16% | +20% |
 
-- **R5:** a vida regenera em combate também (metade da regeneração de fora de combate).
+- **R5:** a vida regenera em combate também (um décimo da regeneração de fora de combate; era metade, e o Sacrifício
+  vencia o Campeão até no nível de habilidade novato).
 
 ### Golpe de Sangue (ativa, qualquer arma; ← Golpe Esmagador 1)
 Paga vida em vez de stamina e dá um golpe muito forte. Não sai se a vida atual for menor que o custo.
@@ -291,7 +320,7 @@ Por alguns segundos, seus golpes curam uma parte do dano causado.
 | Rank | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Duração (s) | 6 | 6 | 7 | 7 | 8 |
-| Cura (% do dano causado) | 6% | 8% | 10% | 12% | 14% |
+| Cura (% do dano causado) | 6% | 7% | 8% | 9% | 10% |
 | Stamina | 20 | 20 | 20 | 20 | 20 |
 | Recarga (s) | 25 | 24 | 23 | 22 | 20 |
 
@@ -361,20 +390,21 @@ O golpe final lança 1,5 bloco para cima (mob até `medium`).
 - **R5:** o golpe final lança todos num cone à frente, não só um.
 
 ### Salto Esmagador (ativa; ← Arremesso 3 ou Arrastão 3)
-Pula alto e cai num ponto marcado; todos em volta são atirados para fora. A skill de mais impacto do Guerreiro.
-*Visual:* marcador no chão antes do salto, blocos de terra levantando na queda (block displays, sem mexer no mundo),
-anel de poeira, tremor de tela. *Som:* rugido no salto, estrondo grave na queda.
+Pula alto e cai num ponto marcado; todos em volta são atirados para fora. Um pulo curto e seco: reduzido em
+2026-12-22 a pedido do usuário; não chama mais atenção que o Arrastão.
+*Visual:* círculo discreto no chão antes do salto, a sombra crescendo, rachadura curta debaixo do golpe, poucos torrões,
+poeira baixa, tremor leve. *Som:* arranque, sopro curto de vento, baque seco na queda.
 
 | Rank | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Alcance do salto (blocos) | 6 | 6,5 | 7 | 7,5 | 8 |
-| Raio do impacto | 3 | 3,25 | 3,5 | 3,75 | 4 |
+| Alcance do salto (blocos) | 4 | 4,25 | 4,5 | 4,75 | 5 |
+| Raio do impacto | 2,5 | 2,6 | 2,75 | 2,9 | 3 |
 | Potência | 200% | 240% | 280% | 320% | 360% |
 | Stamina | 35 | 35 | 37 | 37 | 40 |
 | Recarga (s) | 18 | 17 | 16 | 15 | 14 |
 
-Tempo no ar: 20 ticks, sem invulnerabilidade (a única janela de invulnerabilidade é a da esquiva). Derruba e empurra
-2,5 blocos para fora (mob até `medium`).
+Altura de 2 blocos. Agacha 3 ticks, 12 no ar, impacto no 16, livre no 29; sem invulnerabilidade (a única janela de invulnerabilidade é a da esquiva). Derruba e empurra
+1,5 bloco para fora (mob até `medium`).
 - **R3:** derruba também mob `large`.
 - **R5:** um segundo salto em até 3 s, sem gastar a recarga (paga a stamina de novo).
 

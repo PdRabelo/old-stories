@@ -27,11 +27,11 @@
      "range": [3, 8], "freq": 10, "roll": 0.3},
     {"type": "sound", "name": "som_corte", "from": 0, "to": 0,
      "sound": "oldstories:fx.crushing_blow_cleave", "volume": 1.0, "pitch_var": 0.05, "source": "player"},
-    {"type": "sound", "name": "som_chao", "from": 0, "to": 0,
-     "sound": "minecraft:block.rooted_dirt.break", "volume": 0.9, "pitch": 0.85, "pitch_var": 0.05,
+    {"type": "sound", "name": "som_chao", "from": 1, "to": 1,
+     "sound": "minecraft:block.rooted_dirt.break", "volume": 0.8, "pitch": 0.95, "pitch_var": 0.05,
      "source": "player", "surface": "break", "offset": [2.0, 0.1, 0]},
     {"type": "sound", "name": "som_ponta", "from": 0, "to": 0,
-     "sound": "minecraft:item.trident.hit_ground", "volume": 0.7, "pitch": 0.8, "pitch_var": 0.05,
+     "sound": "minecraft:item.trident.hit_ground", "volume": 0.7, "pitch": 0.9, "pitch_var": 0.05,
      "source": "player"}
   ]
 }

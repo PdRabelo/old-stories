@@ -15,10 +15,15 @@ import net.minecraft.resources.ResourceLocation;
  * cliente dele já sabe.
  *
  * @param strikeAt o tick da animação em que o golpe bate, para o rastro
+ * @param age      em que tick a animação já está (a queda do salto que chegou antes ou depois)
  * @param range    o alcance do rastro (0 = sem rastro de lâmina)
  */
-public record SkillAnimPayload(int entity, Optional<SkillAnim> anim, int strikeAt, float range, float angle)
+public record SkillAnimPayload(int entity, Optional<SkillAnim> anim, int strikeAt, float range, float angle, int age)
         implements CustomPacketPayload {
+
+    public SkillAnimPayload(int entity, Optional<SkillAnim> anim, int strikeAt, float range, float angle) {
+        this(entity, anim, strikeAt, range, angle, 0);
+    }
 
     public static SkillAnimPayload stop(int entity) {
         return new SkillAnimPayload(entity, Optional.empty(), 0, 0F, 0F);
@@ -36,12 +41,13 @@ public record SkillAnimPayload(int entity, Optional<SkillAnim> anim, int strikeA
         buf.writeVarInt(strikeAt);
         buf.writeFloat(range);
         buf.writeFloat(angle);
+        buf.writeVarInt(age);
     }
 
     private static SkillAnimPayload read(FriendlyByteBuf buf) {
         int entity = buf.readVarInt();
         Optional<SkillAnim> anim = buf.readBoolean() ? Optional.of(SkillAnim.read(buf)) : Optional.empty();
-        return new SkillAnimPayload(entity, anim, buf.readVarInt(), buf.readFloat(), buf.readFloat());
+        return new SkillAnimPayload(entity, anim, buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readVarInt());
     }
 
     @Override

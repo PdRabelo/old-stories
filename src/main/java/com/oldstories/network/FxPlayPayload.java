@@ -27,10 +27,17 @@ import net.minecraft.world.phys.Vec3;
  * @param bone     osso do modelo GeckoLib de {@code entity} a que o efeito fica preso (R5 do Campeão Caído: rastro da
  *                 espada), ou "" (segue só a posição da entidade)
  * @param boneOffset ponto no espaço do osso, em pixels do modelo
+ * @param aim      para onde apontam as malhas com {@code aim} (o voo do projétil que cravou), ou zero: o que o efeito segue decide
+ * @param rate     ticks do efeito por tick de jogo (a carga que enche antes corre mais depressa)
  */
 public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long seed, long start, float radius,
-                            int entity, int owner, List<Vec3> sources, String bone, Vec3 boneOffset)
+                            int entity, int owner, List<Vec3> sources, String bone, Vec3 boneOffset, Vec3 aim, float rate)
         implements CustomPacketPayload {
+
+    public FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long seed, long start, float radius,
+                         int entity, int owner, List<Vec3> sources, String bone, Vec3 boneOffset) {
+        this(fx, origin, forward, seed, start, radius, entity, owner, sources, bone, boneOffset, Vec3.ZERO, 1F);
+    }
 
     public FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long seed, long start, float radius,
                          int entity, int owner, List<Vec3> sources) {
@@ -73,6 +80,14 @@ public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long
             buf.writeFloat((float) boneOffset.y);
             buf.writeFloat((float) boneOffset.z);
         }
+        boolean more = rate != 1F || aim.lengthSqr() > 1.0E-8;
+        buf.writeBoolean(more);
+        if (more) {
+            buf.writeFloat((float) aim.x);
+            buf.writeFloat((float) aim.y);
+            buf.writeFloat((float) aim.z);
+            buf.writeFloat(rate);
+        }
     }
 
     private static FxPlayPayload read(FriendlyByteBuf buf) {
@@ -91,8 +106,10 @@ public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long
         }
         String bone = buf.readUtf(64);
         Vec3 boneOffset = bone.isEmpty() ? Vec3.ZERO : new Vec3(buf.readFloat(), buf.readFloat(), buf.readFloat());
+        boolean more = buf.readBoolean();
+        Vec3 aim = more ? new Vec3(buf.readFloat(), buf.readFloat(), buf.readFloat()) : Vec3.ZERO;
         return new FxPlayPayload(fx, origin, forward, seed, start, radius, entity, owner, List.copyOf(sources), bone,
-                boneOffset);
+                boneOffset, aim, more ? buf.readFloat() : 1F);
     }
 
     @Override

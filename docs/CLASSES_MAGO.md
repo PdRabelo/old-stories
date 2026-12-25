@@ -43,12 +43,14 @@ comum é longo demais: uma quest de 10 lobos) e se ajusta aos poucos. O alvo des
 
 | Degrau | Níveis | Skills | Pontos de skill |
 |---|---|---|---|
-| **Aprendiz** | 1 a ~5 | nenhuma | nenhum |
+| **Aprendiz** | 1 a ~5 | nenhuma: só o golpe básico | nenhum |
 | **Mago** | ~5 a 20 | árvore do Mago | 3 na troca + 3 por nível do 6 ao 20 = **48** |
 | **Elementalista / Arcanista** | 20 a 50 | árvore da evolução (+ a do Mago) | 3 por nível = **90** |
 
-- **Aprendiz:** classe `oldstories:novice`, sem skill. Os primeiros níveis são quests que ensinam o mundo e as
-  mecânicas (esquiva, stamina, quadro da Guilda, profissões). Pontos de atributo continuam valendo desde o nível 1.
+- **Aprendiz:** classe `oldstories:novice`, sem skill (confirmado em 2026-12-25: só o golpe básico). Os primeiros níveis são quests que ensinam o mundo e as
+  mecânicas (combate, quadro da Guilda, profissões). Pontos de atributo continuam valendo desde o nível 1.
+- **O Mago não esquiva** (decidido 2026-12-24): a esquiva do Alt é da classe (`stats.can_dodge`), e a vantagem do Mago é a distância.
+  A fuga dele é o Piscar. O Aprendiz também não tem, para ninguém perder a esquiva ao virar Mago.
 - **Troca para Mago:** quest de classe por volta do nível 5 (arco de quest pelo `/quest`).
 - **Evolução no nível 20**, depois do fim do Ato 1 (nível 15). O Ato 1 inteiro é jogado como Mago.
 - **Regra do Ragnarok (decidida):** para evoluir, gastar todos os pontos do Mago. Na 2ª classe, os pontos novos
@@ -133,7 +135,7 @@ Barreira 1  Explosão 2  Lança de    Bola de      Bolha d'Água   Lâmina de
 |---|---|---|---|---|
 | **Projétil Arcano** | arcano | tiro reto, sem elemento (passa por qualquer afinidade) | raiz | rebalancear, repintar |
 | **Barreira Arcana** | as duas | escudo | Projétil 1 | rebalancear, repintar |
-| **Explosão Arcana** | arcano | "sai de perto": empurra quem encostou | Projétil 2 | rebalancear, repintar |
+| **Explosão Arcana** | arcano | "sai de perto": empurra quem encostou | Projétil 1 (era 2; mudou no balanço) | rebalancear, repintar |
 | **Piscar** | arcano | teleporte curto | Explosão 3 + Barreira 1 | nova |
 | **Lança de Pedra** | terra | segurar para carregar; perfura em linha | Projétil 1 | refazer |
 | **Tremor** | terra | onda que anda e levanta (topo) | Lança de Pedra 5 | já existe |
@@ -145,6 +147,10 @@ Barreira 1  Explosão 2  Lança de    Bola de      Bolha d'Água   Lâmina de
 | **Concentração** | passiva | dano pequeno não interrompe a conjuração | — | só código |
 
 ### 6.1 Cada nó: o que sobe por rank e os marcos (chute)
+
+> **Números de hoje (2026-12-25):** depois do balanço no laboratório, valem os JSON instalados e a camada
+> `art/forge/lab/balanco/numeros.json`, que diz o porquê de cada um ([BALANCO_COMBATE.md](BALANCO_COMBATE.md), seção 7).
+> As tabelas daqui são a proposta original.
 
 **Projétil Arcano.** Deixa de ser spam: recarga própria e mana de verdade, dano menor que hoje.
 - Sobe: dano (50% → 70% do Poder Mágico), **alcance 6 → 14** (+2 por rank).
@@ -176,7 +182,7 @@ Barreira 1  Explosão 2  Lança de    Bola de      Bolha d'Água   Lâmina de
 - Sobe: dano, distância da onda (10 → 14), custo.
 - R1: já deixa **No ar** em quem levanta.
 - R3: onda mais larga.
-- R5: três ondas em leque.
+- R5: quem a onda levanta fica 2,5 s No ar em vez de 2 s (o leque de três ondas saiu em 2026-12-22: forte demais).
 
 **Bola de Fogo.** O verbo "arco": cai onde você mirou, por cima de obstáculos.
 - Sobe: dano, raio da explosão (2 → 3).
@@ -185,7 +191,7 @@ Barreira 1  Explosão 2  Lança de    Bola de      Bolha d'Água   Lâmina de
 - R5: quem pisa no chão pega Queimando.
 
 **Bolha d'Água.** A defensiva do lado elemental (o arcano tem Piscar e Explosão).
-- Sobe: tempo preso (1 → 2 s), raio do estouro, recarga menor.
+- Sobe: tempo preso (2 → 3 s), raio do estouro, recarga menor.
 - Prende o mob suspenso (**No ar**), estoura molhando em volta (**Molhado**).
 - R3: recast estoura antes da hora.
 - R5: prende até 2 alvos.
@@ -232,6 +238,14 @@ Três combos, pelo sistema de reações (`data/.../reaction/`, hoje só `mud.jso
 | **Incêndio** | Queimando + ar | o fogo pula para quem está a até ~3 blocos e dá dano extra; no Redemoinho, vira redemoinho de fogo |
 | **Esmagar** | No ar + terra | dano extra grande (consome o No ar) e derruba |
 
+**O ramo arcano também combina** (2026-12-25), com o mesmo Desequilibrado do Guerreiro (`CLASSE_GUERREIRO.md` 3.2):
+
+- a **Explosão Arcana** (o eco que puxa), o corte da **Linha de Ley** e a última seta do **Enxame Rúnico** deixam o alvo
+  Desequilibrado por 3 s;
+- a **Linha de Ley** e o **Enxame Rúnico** doem 35% mais em quem está Desequilibrado, atordoado ou no ar.
+
+A ordem é livre: Explosão, Linha, Enxame ou Enxame, Linha dão no mesmo. A abertura do Guerreiro serve para o Mago, e a do Mago para o Guerreiro.
+
 O combo água + fogo (vapor) foi descartado: visualmente atrapalha e não acrescenta.
 
 ### 6.3 Alcance e atenção dos mobs
@@ -276,6 +290,8 @@ Três distâncias, cada uma com o seu papel (2026-12-22, a pedido do usuário; J
 - **Ideias já guardadas:** Orbe Errante (orbe lento que pulsa dano no caminho; recast detona), Raio Arcano
   (canalização que cresce quanto mais você segura), runas e selos no chão, e do Sábio: **dissipar buffs, refletir
   feitiços, revelar fraquezas**.
+- **Eco Rúnico** (guardado para cá pelo usuário em 2026-12-24, "muito foda" para a 1ª classe): uma cópia de runas fica no chão e repete a
+  próxima magia arcana de onde ela está.
 - **Paleta:** branca e rúnica. As skills arcanas do Mago (Projétil, Explosão, Barreira) já são repintadas nela na C4;
   hoje são verde-água com branco (`#4fb0b3`, `#9be3d6`), que briga com água e gelo.
 
@@ -416,8 +432,8 @@ Pendente:
 3. `/oldstories skill tree`: lista os 12 nós, o que falta para cada um e os "em construção".
 4. `/oldstories skill learn oldstories:arcane_bolt`: entra no slot 1 e funciona no modo de combate. Subir até 3 com
    pontos extras (`/oldstories skill points add 10`) e ver o alcance crescer (6, 8, 10 blocos).
-5. `/oldstories skill learn oldstories:arcane_blast` com o Projétil em 1: recusa ("Precisa de Projétil Arcano no rank
-   2"). Com o Projétil em 2: aprende.
+5. `/oldstories skill learn oldstories:arcane_blast` sem o Projétil: recusa. Com o Projétil em 1: aprende (pedia 2 até
+   2026-12-25).
 6. `/oldstories skill bar 5 oldstories:arcane_bolt`: muda de slot. `/oldstories skill reset`: devolve tudo e a barra
    esvazia.
 7. `/oldstories class evolve oldstories:elementalist`: recusa (nível 20, pontos livres, Tremor ou Redemoinho).
@@ -515,7 +531,7 @@ segundos). "Hoje" na tabela abaixo é esse Mago, com a Barreira girando na recar
 | Lança de Pedra | 110 → 120 → 130 → 133 → 140 % | 14 → 15 → 16 → 17 → 18 | 4 → 4 → 3.5 → 3.5 → 3.5 s | 1 s |  |
 | Tremor | 170 → 190 → 210 → 216 → 230 % área | 32 → 34 → 36 → 38 → 40 | 12 → 12 → 11 → 11 → 11 s | 1 s | airborne 1 s |
 | Bola de Fogo | 90 → 97 → 104 → 106 → 111 % área + 8 → 9 → 10 → 10 → 11 % × 4 área | 16 → 17 → 19 → 20 → 22 | 5 s | 0.75 s | burning 4 s |
-| Bolha d'Água | 40 → 45 → 50 → 52 → 55 % área | 18 | 10 → 9.5 → 9 → 9 → 9 s | — | airborne 1 → 1.25 → 1.5 → 1.75 → 2 s, wet 8 s |
+| Bolha d'Água | 40 → 45 → 50 → 52 → 55 % área | 18 | 10 → 9.5 → 9 → 9 → 9 s | — | airborne 2 → 2.25 → 2.5 → 2.75 → 3 s, wet 8 s |
 | Lâmina de Vento | 40 → 44 → 48 → 49 → 52 % | 7 → 7 → 8 → 8 → 8 | 1.5 s | — |  |
 | Redemoinho | 12 → 13 → 14 → 14 → 15 % × 8 → 9 → 10 → 11 → 12 área | 35 → 36 → 37 → 38 → 40 | 18 → 17 → 16 → 16 → 16 s | 0.5 s | airborne 4 s |
 | Fluxo de Mana | — | — | — | — | mana_regen 0.4 → 0.8 → 1.2 → 1.6 → 2 |
@@ -610,7 +626,7 @@ Explosão crescem; Projétil e Lança não).
 **Roteiro de teste da Explosão:**
 1. **Carregar:** `/reload` sem erro de skill (o campo `radius` novo nas fases); `/osfx list` mostra `arcane_blast_cast`,
    `_pulse` e `_echo`.
-2. **Rank 1:** Mago com Projétil 2 aprende a Explosão: 14 de mana e 7 s de recarga.
+2. **Rank 1:** Mago com Projétil 1 aprende a Explosão: 14 de mana e 7 s de recarga.
 3. **A skill inteira:** com zumbis e porcos em volta, a ordem esperada é:
    - **Conjuração:** 0,5 s de selo lilás abrindo no chão, que se vê de fora.
    - **Pulso:** o selo estala, as lascas correm até a borda e os mobs são empurrados com ~35% do Poder Mágico de dano.
@@ -650,8 +666,46 @@ ficha `art/forge/fichas/skill_wind_blade.md`):
   propósito: sem isso a Lâmina sozinha mantinha o fogo para sempre.
 - **Tipo de dano** `oldstories:burn`: mágico, sem empurrão e fora da janela de invulnerabilidade (o Incêndio vem 3 ticks depois
   do golpe da Lâmina e o jogo o ignoraria).
-- **Falta:** a Bola de Fogo, que é quem põe fogo no jogo normal; o redemoinho de fogo, com o Redemoinho.
+- **Falta:** o redemoinho de fogo, com o Redemoinho.
+- **Som do corpo em chamas** (2026-12-22): rugido baixo no lugar dos estalos ("ovo no óleo").
+- **Visual do Incêndio refeito** (2026-12-22): labaredas do mesmo fogo da Bola no lugar das línguas e paredes 2D; o jogo não mudou.
 
 **Roteiro de teste:** quatro mobs juntos; `/effect give @e[type=!player,distance=..12] oldstories:burning 10 7`. Ver chamas, ícone e
 o dano por segundo. Lâmina de Vento em um: o fogo salta para os vizinhos num raio de 3 blocos. De novo, sem pôr mais fogo: não
 se repete para sempre. Jato d'Água num que queima: apaga.
+
+**Bola de Fogo** (instalada 2026-12-22; visual e som aprovados na 2ª prévia, ícone refeito depois; o Java passa no `javac` e o
+JSON no codec, sem teste no jogo; ficha `art/forge/fichas/skill_fireball.md`):
+- **Jogo:** 0,75 s de conjuração, a mira trava **ao soltar**, voo de 0,5 a 0,8 s em arco. Estouro de 90 → 111% do Poder Mágico em
+  2 → 3 blocos, mais Queimando por 4 s. O chão queima 4% por segundo por 3 s (5 s do rank 3 em diante); no rank 5 o chão também
+  põe Queimando.
+- **Motor novo (vale para qualquer skill):** `arc` no projétil, fase `land` (começa onde o projétil cai) e `target.lock:
+  "release"`. Sem esses campos, nada muda nas outras skills.
+- **Decisão:** é fogo puro. Rocha incandescente fica para o Meteoro, skill futura do Elementalista.
+
+**Roteiro de teste:**
+1. **Carregar:** jogo reiniciado (Java, sons e item novos), log sem erro de skill nem de efeito; `/osfx list` mostra os cinco
+   `fireball_*`.
+2. **Aprender:** Mago com Projétil 1; `/oldstories skill points add 10` e `/oldstories skill learn oldstories:fireball`. O ícone
+   aparece na árvore e na barra.
+3. **Mira:** conjure andando com a mira; a bola vai para onde você olha **ao soltar**, e o círculo aparece nesse momento.
+4. **Arco:** por cima de um muro de 2 blocos, acerta quem está atrás. Num corredor de 3 de altura, o arco se achata e não estoura
+   no teto logo à frente.
+5. **Mob no caminho:** a bola estoura nele, e o fogo fica no chão embaixo. Num mob voando alto, estoura no ar, sem fogo no chão.
+6. **Área:** o círculo é a área exata; quem está na borda leva o estouro e fica Queimando.
+7. **Combo:** Lâmina de Vento em quem está Queimando faz o Incêndio.
+8. **Ranks:** no 3, o chão dura 5 s; no 5, quem só pisa no chão depois do estouro também fica Queimando.
+9. **Leitura e som:** primeira pessoa (a bola na mão não tapa a mira), `/osfx qualidade baixa`, `/osfx claroes reduzir`; nenhum estalo.
+
+**Linha de Ley e Enxame Rúnico** (instalados 2026-12-25; fichas `skill_ley_line.md` e `skill_rune_swarm.md`; compila com `javac`, sem teste no jogo):
+- **Árvore:** Linha de Ley exige Projétil 3; Enxame Rúnico exige Explosão Arcana 1. Nenhum entra na barra sozinho.
+- **Calculadora** (`--build mage_arcano`, nível 20): 67/s com um alvo e 133/s com três. O build elemental faz 118/s com um alvo, 92/s sem os combos: o arcano
+  fica atrás no alvo único. Com três alvos a Linha de Ley faz 47% do dano (meta: até 40%). Números da ficha mantidos até o teste no jogo.
+
+**Roteiro de teste:**
+1. Jogo reiniciado, log sem erro de skill nem de efeito. `/oldstories skill points add 20`, aprender as duas e pôr na barra.
+2. **Linha de Ley:** riscar uma fila de zumbis reto, em curva e na vertical; câmera parada (corte de 4 blocos atravessado); mob atrás de outro; perto de
+   parede e do chão; levar dano riscando (corta e não cobra mana). Rank 3: Lento II. Rank 5: segundo corte.
+3. **Enxame:** um, três e cinco mobs; correndo de costas; alvo que morre no caminho (rank 3 procura outro); alvo atrás de parede; sem ninguém na mira;
+   levar dano na conjuração (as setas somem); rank 5, a última maior e com o dobro do dano.
+4. **Com outro jogador:** ele vê a runa e a linha pronta, mas não o risco; vê todas as setas.

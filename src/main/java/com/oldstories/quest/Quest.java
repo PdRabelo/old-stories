@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
  *     "description": "Texto do diário.",
  *     "requires": { "level": 1, "quests": ["oldstories:outra_quest"], "class": "oldstories:mage",
  *                   "conditions": [ { "type": "faction_at_least", "faction": "guarda", "value": 20 } ] },
- *     "objectives": [ { "type": "kill", "mob": "oldstories:bandit", "count": 4 } ],
+ *     "objectives": [ { "type": "kill", "mob": "oldstories:wolf", "count": 4 } ],
  *     "turn_in": "oldstories:guard_captain",
  *     "giver": "oldstories:guard_captain",
  *     "rewards": { "xp": 80, "coins": 20, "items": [ { "item": "minecraft:bread", "count": 3 } ],

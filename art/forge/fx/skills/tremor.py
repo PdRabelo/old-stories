@@ -40,6 +40,13 @@ CONST = {
     "crack_life": 40,       # rachadura: 2 s
     "knockup": 0.45,        # para cima (o mesmo de hoje)
     "shove": 0.2,           # para a frente (o mesmo de hoje)
+    # --- ranks (`docs`/ficha `mago_lote.md`): o visual não muda, só o tamanho
+    "airborne": [30, 30, 30, 30, 40],        # No ar: 1,5 s; 2 s no rank 5
+    "power": [170, 190, 210, 216, 230], "mana": [32, 34, 36, 38, 40], "cooldown": [240, 240, 220, 220, 220],
+    "distance": [10, 11, 12, 13, 14],        # blocos
+    "actives": [10, 11, 12, 13, 14],         # ticks em que a zona anda (1 bloco/tick)
+    "radii": [1.5, 1.5, 2.0, 2.0, 2.0],      # meia largura = raio da zona
+    "suffix": ["", "_r2", "_r3", "_r4", "_r5"],     # `tremor_cast`, `tremor_wave`: um efeito por rank
 }
 
 DUST = "oldstories:dust_puff"
@@ -47,41 +54,48 @@ CHIP = "oldstories:stone_chip"
 CRACK = "oldstories:tremor_crack"
 
 
-def _reach():
+def _reach(rank=1):
     """Até onde a crista vai: onde a zona está no último tick ativo, mais a meia largura dela, menos um pouco."""
     c = CONST
-    return c["speed"] * (c["active"] - 1) + 1.0
+    return c["speed"] * (c["actives"][rank - 1] - 1) + 1.0
+
+
+def _nome(base, rank):
+    """(id, texto) do efeito daquele rank."""
+    return base + CONST["suffix"][rank - 1], "" if rank == 1 else f" (rank {rank})"
 
 
 # ================================================================================================== efeitos
 
 
 def fx():
-    return [cast(), wave(), zone()]
+    return [cast(), wave(), zone()] + [f(r) for r in (2, 3, 4, 5) for f in (cast, wave)]
 
 
-def cast():
+def cast(rank=1):
     """Conjuração (preso ao conjurador): o caminho tremendo no chão e terra subindo pelas pernas."""
     c = CONST
     n = c["cast"]
     k = n + 6
-    reach = _reach()
+    reach, radius = _reach(rank), c["radii"][rank - 1]
     mid = (c["start"] + reach) / 2
     span = reach - c["start"]
+    cheio = round(span / 9, 3)     # a mesma densidade de poeira num caminho maior
     T = lambda tick: round(tick / (k - 1), 4)
     #  segurado até o servidor soltar (fim da conjuração) ou parar (interrompida); "hold" é a reserva se o pacote não
     #  chegar e o que a prévia segura
-    f = Fx("tremor_cast", name="Tremor: conjuração", radius=1.0, length=k, sustain=(10, n), hold=20)
-    for side, name in ((0.0, "caminho"), (-c["radius"] * 0.7, "caminho_e"), (c["radius"] * 0.7, "caminho_d")):
+    ident, extra = _nome("tremor_cast", rank)
+    f = Fx(ident, name="Tremor: conjuração" + extra, radius=1.0, length=k, sustain=(10, n), hold=20)
+    for side, name in ((0.0, "caminho"), (-radius * 0.7, "caminho_e"), (radius * 0.7, "caminho_d")):
         #  a forma "line" reparte as partículas do tick por igual; taxa fracionária que sobe faz a contagem (e os
         #  pontos) mudarem a cada tick, e a linha se enche
-        f.particle(name, at=(0, n - 1), rate=[[0, 2.5], [1, 9.5]] if side == 0 else [[0, 1.5], [1, 6.5]],
+        f.particle(name, at=(0, n - 1), rate=_vezes([[0, 2.5], [1, 9.5]] if side == 0 else [[0, 1.5], [1, 6.5]], cheio),
                    essential=side == 0, sprite=DUST, frames="random", shape=line(span),
                    offset=(mid, 0.08, side), life=(8, 12), dir="up", speed=(0.0, 0.03), drag=0.85,
                    turbulence={"strength": 0.02, "scale": 0.6, "speed": 0.4},
                    size=[[0, 0.2], [1, 0.4]], size_var=0.3, color="#ffffff", ground_tint=0.9,
                    alpha=smooth([[0, 0], [0.3, 0.65], [1, 0]]))
-    f.particle("pedrinhas", at=(4, n - 1), rate=[[0, 1.5], [1, 5.5]], sprite=CHIP, frames="random",
+    f.particle("pedrinhas", at=(4, n - 1), rate=_vezes([[0, 1.5], [1, 5.5]], cheio), sprite=CHIP, frames="random",
                shape=line(span), offset=(mid, 0.05, 0), life=(6, 9), dir="up", speed=(0.08, 0.14), spread=0.25,
                gravity=0.04, collide=True, size=[[0, 0.06], [1, 0.05]], size_var=0.3, color="#ffffff",
                ground_tint=1.0, alpha=[[0, 1], [0.8, 1], [1, 0]])
@@ -94,13 +108,19 @@ def cast():
     return f
 
 
-def wave():
+def _vezes(curva, k):
+    return [[t, round(v * k, 3)] for t, v in curva]
+
+
+def wave(rank=1):
     """A batida nos pés e a onda de chão (pontual, no começo da fase ativa)."""
     c = CONST
     tail = 20
-    f = Fx("tremor_wave", name="Tremor: onda", radius=c["radius"], length=tail)
-    f.ground_wave("onda", at=0, essential=True, speed=c["speed"], start=c["start"], length=_reach(),
-                  width=c["radius"], search=2, lag=0.6, life=c["rise_life"],
+    radius = c["radii"][rank - 1]
+    ident, extra = _nome("tremor_wave", rank)
+    f = Fx(ident, name="Tremor: onda" + extra, radius=radius, length=tail)
+    f.ground_wave("onda", at=0, essential=True, speed=c["speed"], start=c["start"], length=_reach(rank),
+                  width=1.95 if radius > 1.5 else radius, search=2, lag=0.6, life=c["rise_life"],
                   rise=smooth([[0, 0], [0.28, 1], [1, 0]]), height=0.6, jitter=0.3, tilt=0.16,
                   crack={"texture": CRACK, "life": c["crack_life"], "alpha": smooth([[0, 0.9], [0.6, 0.8], [1, 0]])})
     f.particle("batida", at=0, burst=26, essential=True, sprite=DUST, frames="random", shape=ring(0.6),
@@ -119,7 +139,8 @@ def wave():
 
 
 def zone():
-    """Presa à zona que anda: o que acontece na crista (poeira, pedrinhas, tremor perto, estalos)."""
+    """Presa à zona que anda: o que acontece na crista (poeira, pedrinhas, tremor perto, estalos). O raio da zona do rank
+    escala tudo: um efeito só."""
     c = CONST
     a = c["active"]
     r = c["radius"]
@@ -141,30 +162,8 @@ def zone():
 
 
 def skill():
-    c = CONST
-    return {
-        "name": "Tremor",
-        "icon": "oldstories:skill_tremor",
-        "cost": {"mana": 30},
-        "cooldown_ticks": 240,
-        "target": {"type": "self", "radius": c["radius"]},
-        "phases": {
-            "cast": {"ticks": c["cast"], "interruptible": True, "fx": "oldstories:tremor_cast", "on": "caster"},
-            "active": {"ticks": c["active"]},
-            "recover": {"ticks": c["recover"]},
-        },
-        "events": [
-            {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:tremor_wave", "at": "caster"},
-            {"phase": "active", "tick": 0, "type": "spawn_zone", "fx": "oldstories:tremor_zone", "at": "caster"},
-            {"phase": "active", "tick": 0, "type": "move_zone", "mode": "straight", "speed": c["speed"],
-             "blocked": "end"},
-            {"phase": "active", "tick": c["hit_from"], "every": 1, "type": "damage", "shape": "zone", "height": 3.0,
-             "amount": {"base": 10, "per": {"int": 2.0}}, "element": "earth", "damage_type": "oldstories:spell",
-             "hit_interval": 200},
-            {"phase": "active", "tick": c["hit_from"], "every": 1, "type": "push", "shape": "zone", "height": 3.0,
-             "strength": 0.0, "lift": c["knockup"], "forward": c["shove"], "max_speed": 0.6, "hit_interval": 200},
-        ],
-    }
+    from . import _mage_skills
+    return _mage_skills.tremor(CONST)
 
 
 def sounds():
@@ -186,6 +185,8 @@ PREVIEW = {
     "tremor_cast": {"seed": 3, "view": {"yaw": 28, "pitch": 26, "ppb": 26, "center": (4.0, 0.4, 0.0)},
                     "ground": "#8a6a4a"},
 }
+for _r in ("_r2", "_r3", "_r4", "_r5"):
+    PREVIEW["tremor_cast" + _r], PREVIEW["tremor_wave" + _r] = PREVIEW["tremor_cast"], PREVIEW["tremor_wave"]
 
 
 # ================================================================================================== texturas

@@ -166,7 +166,7 @@ grava `<id>_composed.png` e o cartão (com as outras skills instaladas ao lado).
 dela no próximo install. Efeito: `kind="effect"`, 36×36, cartão com a caixa do HUD ao lado de efeitos vanilla.
 Vários ícones lado a lado, grandes e no tamanho da barra: `python -m forge.pixel.bar_preview <saida.png> <id> ...`.
 Exemplos: `items/skill_tremor.py` (terra), `items/skill_arcane_bolt.py` (arcano), `items/effect_wet.py`; famílias em
-`frames/arcano.py` (mago), `frames/terra.py` e `frames/ferro.py` (Guerreiro: ferro escuro, rebites, couro cor de sangue seco) (prévia em `out/pixel/frames/<família>_card.png`).
+`frames/arcano.py` (mago), `frames/terra.py` e `frames/ferro.py` (Guerreiro: ferro escuro, rebites, couro cor de sangue seco), `frames/fogo.py` (ferro queimado com brasa) (prévia em `out/pixel/frames/<família>_card.png`).
 
 ## QA e cartão
 

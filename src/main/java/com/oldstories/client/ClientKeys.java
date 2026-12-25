@@ -70,6 +70,13 @@ public final class ClientKeys {
         if (player == null || !com.oldstories.client.melee.ClientMelee.canDodge()) {
             return;
         }
+        if (ClientStatsCache.stat("can_dodge") <= 0F) {
+            if (ClientStatsCache.hasData()) {
+                player.displayClientMessage(Component.translatable("message.oldstories.no_dodge")
+                        .withStyle(ChatFormatting.GRAY), true);
+            }
+            return;                                   // a esquiva é da classe (class/*.json, "stats")
+        }
         if (DodgeImpulse.tryApply(player, DODGE_GATE, player.input.forwardImpulse, player.input.leftImpulse,
                 ClientStatsCache.stamina(), ClientStatsCache.stat("dodge_distance"),
                 ClientStatsCache.stat("dodge_cost_reduction"))) {
@@ -84,6 +91,7 @@ public final class ClientKeys {
      */
     public static void onClientTickPre(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
+        releaseSkillKeys(mc);
         if (mc.player == null || mc.screen != null) {
             return;
         }
@@ -104,7 +112,42 @@ public final class ClientKeys {
         if (CombatMode.isLocalActive()) {
             for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
                 while (mc.options.keyHotbarSlots[slot].consumeClick()) {
-                    PacketDistributor.sendToServer(new UseSkillPayload(slot));
+                    pressSkill(mc, slot);
+                }
+            }
+        }
+    }
+
+    /** Slots cuja tecla está apertada desde que o pedido saiu. */
+    private static final boolean[] SKILL_KEY_DOWN = new boolean[ClassDefinition.SKILL_BAR_SIZE];
+
+    /**
+     * Pede a skill do slot, com as teclas de andar de agora. A tecla apertada repete o clique sozinha: na skill que se segura e na
+     * que faz outra coisa ao ser usada de novo ({@code Slot.fresh}), só um aperto novo conta.
+     */
+    private static void pressSkill(Minecraft mc, int slot) {
+        com.oldstories.network.SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(slot);
+        boolean fresh = skill != null && skill.fresh();
+        if (fresh && SKILL_KEY_DOWN[slot]) {
+            return;
+        }
+        SKILL_KEY_DOWN[slot] = true;
+        PacketDistributor.sendToServer(new UseSkillPayload(slot, (int) Math.signum(mc.player.input.forwardImpulse),
+                (int) Math.signum(mc.player.input.leftImpulse)));
+        if (fresh && !mc.options.keyHotbarSlots[slot].isDown()) {
+            releaseSkillKeys(mc);                                 // apertou e soltou dentro do mesmo tick
+        }
+    }
+
+    /** Avisa o servidor das teclas de skill que subiram (abrir uma tela ou sair do modo de combate também solta). */
+    private static void releaseSkillKeys(Minecraft mc) {
+        for (int slot = 0; slot < SKILL_KEY_DOWN.length; slot++) {
+            if (SKILL_KEY_DOWN[slot] && (mc.player == null || mc.screen != null || !CombatMode.isLocalActive()
+                    || !mc.options.keyHotbarSlots[slot].isDown())) {
+                SKILL_KEY_DOWN[slot] = false;
+                com.oldstories.network.SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(slot);
+                if (mc.player != null && skill != null && skill.fresh()) {
+                    PacketDistributor.sendToServer(new com.oldstories.network.ReleaseSkillPayload(slot));
                 }
             }
         }

@@ -57,9 +57,10 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
                               Map<String, SkillDefinition> forms) {
 
     /** O que uma passiva soma nos números do personagem (as chaves de {@code CharacterStats}). */
-    public record Passive(Map<String, Float> stats) {
+    public record Passive(Map<String, Float> stats, Optional<com.oldstories.combat.melee.Riposte.Spec> riposte) {
         public static final Codec<Passive> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("stats", Map.of()).forGetter(Passive::stats)
+                Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("stats", Map.of()).forGetter(Passive::stats),
+                com.oldstories.combat.melee.Riposte.Spec.CODEC.optionalFieldOf("riposte").forGetter(Passive::riposte)
         ).apply(instance, Passive::new));
     }
 
@@ -212,6 +213,23 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
     /** Só sai com arma de corpo a corpo na mão. */
     public boolean needsWeapon() {
         return timeline.map(t -> t.events().stream().anyMatch(e -> e.action().needsWeapon())).orElse(false);
+    }
+
+    /** Só sai com o escudo na outra mão. */
+    public boolean needsShield() {
+        return timeline.map(t -> t.events().stream().anyMatch(e -> e.action().needsShield())).orElse(false);
+    }
+
+    /** Sai na hora e não usa o corpo (estado de desespero): não espera golpe, conjuração nem atordoamento. */
+    public boolean loose() {
+        return castTicks <= 0 && timeline.map(t -> t.events().stream().anyMatch(e -> e.action().loose())
+                && t.events().stream().allMatch(e -> e.action().loose() || e.action().type().equals("fx"))).orElse(false);
+    }
+
+    /** Por que não pode sair agora, além de custo e recarga. */
+    public Optional<net.minecraft.network.chat.Component> blocker(net.minecraft.server.level.ServerPlayer player) {
+        return timeline.flatMap(t -> t.events().stream().map(e -> e.action().blocker(player))
+                .flatMap(Optional::stream).findFirst());
     }
 
     public boolean isPassive() {

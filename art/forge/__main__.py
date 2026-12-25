@@ -50,7 +50,9 @@ def load_mob(name):
     spec = importlib.util.spec_from_file_location(f"forge.mobs.{name}", p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.build()
+    model = mod.build()
+    model.lang_entries = getattr(mod, "lang_entries", None)   # falas e nomes que o próprio mob escreve
+    return model
 
 
 def min_y(geo, pose, with_bone=False):
@@ -494,6 +496,9 @@ def main(argv):
                 sys.exit(f"{model.id}: nada instalado; {len(model.zfight_left)} pares de z-fighting sobraram "
                          f"(veja a linha zfight do qa.txt e afaste as peças no script)")
             install(model, files)
+            if model.lang_entries:
+                from . import lang
+                print("lang:", lang.merge(model.lang_entries()) or "sem chave nova")
         print("out:", out)
     elif cmd == "revisao":
         from . import revisao

@@ -1,0 +1,13 @@
+{
+  "name": "Linha de Ley",
+  "description": "Risca o ar com o olhar por um instante; o risco vira um corte que atravessa tudo por onde passou. Dói 35% mais em quem está desequilibrado, atordoado ou no ar, e deixa desequilibrado.",
+  "icon": "oldstories:skill_ley_line",
+  "cost": {"mana": 18},
+  "cooldown_ticks": 140,
+  "target": {"type": "self"},
+  "phases": {"cast": {"ticks": 19, "interruptible": true, "fixed_time": true}, "active": {"ticks": 26}},
+  "ranks": {"max": 5, "values": {"events.line.amount.power": [115, 123, 131, 138, 145], "events.line.length": [6, 7, 8, 9, 10], "cost.mana": [18, 19, 20, 21, 22], "cooldown_ticks": [140, 140, 130, 130, 120]}, "milestones": {"3": {"events.line.status": {"id": "minecraft:slowness", "ticks": 30, "amplifier": 1}}, "5": {"events.line.echo": {"delay": 16, "power": 0.4, "fx": "oldstories:ley_line_echo"}}}, "notes": {"3": "Quem o corte atinge fica com Lento II por 1,5 s.", "5": "A cicatriz corta de novo ao se fechar, com 40% do dano."}},
+  "events": [
+    {"combo": {"opens": 60, "finisher": 1.35}, "id": "line", "phase": "active", "tick": 0, "every": 1, "type": "draw_line", "range": 12, "length": 6, "margin": 0.3, "mark": 3, "tap_under": 1.0, "tap_length": 4, "jump": 2.5, "depth_min": 3.0, "depth_max": 10.0, "cut": 3, "wait": 8, "amount": {"power": 105}, "element": "arcane", "fx_mark": "oldstories:ley_line_mark", "fx_pen": "oldstories:ley_line_pen", "fx_draw": "oldstories:ley_line_draw", "fx_lock": "oldstories:ley_line_lock", "fx_cut": "oldstories:ley_line_cut", "fx_hit": "oldstories:ley_line_hit"}
+  ]
+}

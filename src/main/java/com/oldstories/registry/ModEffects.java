@@ -47,6 +47,14 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> ARMOR_CRACK = EFFECTS.register("armor_crack",
             com.oldstories.effect.ArmorCrackEffect::new);
 
+    /** Desequilibrado: o próximo arremate dói mais ({@code combat.melee.Openings}). */
+    public static final DeferredHolder<MobEffect, MobEffect> UNBALANCED = EFFECTS.register("unbalanced",
+            com.oldstories.effect.UnbalancedEffect::new);
+
+    /** Restauração: a poção de cura devolvendo a vida aos poucos ({@code gameplay.HealingPotions}). */
+    public static final DeferredHolder<MobEffect, MobEffect> MENDING = EFFECTS.register("mending",
+            com.oldstories.effect.MendingEffect::new);
+
     /** Provocado: o alvo do mob preso em quem bradou ({@code RpgMob.taunt}). */
     public static final DeferredHolder<MobEffect, MobEffect> TAUNTED = EFFECTS.register("taunted",
             com.oldstories.effect.TauntedEffect::new);
@@ -54,4 +62,28 @@ public final class ModEffects {
     /** Firme: toma menos dano depois do Brado ({@code spell.Taunts}). */
     public static final DeferredHolder<MobEffect, MobEffect> BRACED = EFFECTS.register("braced",
             com.oldstories.effect.BracedEffect::new);
+
+    // --- Estados do Guerreiro ({@code combat.melee.WarriorStates}) ---
+
+    /** Lâmina Faminta: os golpes devolvem vida. */
+    public static final DeferredHolder<MobEffect, MobEffect> HUNGRY_BLADE = EFFECTS.register("hungry_blade",
+            com.oldstories.effect.HungryBladeEffect::new);
+
+    /** Último Suspiro: a vida não cai abaixo de 1; parte do que curou vai embora no fim. */
+    public static final DeferredHolder<MobEffect, MobEffect> LAST_BREATH = EFFECTS.register("last_breath",
+            com.oldstories.effect.LastBreathEffect::new);
+
+    /** Inabalável: recusa atordoar, empurrão, lentidão e corte de preparo. */
+    public static final DeferredHolder<MobEffect, MobEffect> UNSHAKABLE = EFFECTS.register("unshakable",
+            com.oldstories.effect.UnshakableEffect::new);
+
+    // --- Estados do Mago (docs/CLASSES_MAGO.md 6.2) ---
+
+    /** No ar: erguido, não anda nem ataca; terra faz o Esmagar ({@code spell.Airborne}). */
+    public static final DeferredHolder<MobEffect, MobEffect> AIRBORNE = EFFECTS.register("airborne",
+            com.oldstories.effect.AirborneEffect::new);
+
+    /** Rachado: nível n = n% a menos de defesa física e de resistência mágica. */
+    public static final DeferredHolder<MobEffect, MobEffect> CRACKED = EFFECTS.register("cracked",
+            com.oldstories.effect.CrackedEffect::new);
 }

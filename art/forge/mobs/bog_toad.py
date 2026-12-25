@@ -1022,6 +1022,9 @@ def mob_json(ident):
     def snd(name, volume=1.0, pitch=1.0, jitter=0.08):
         return {"sound": f"minecraft:{name}", "volume": volume, "pitch": pitch, "pitch_jitter": jitter}
 
+    def own(name, volume=1.0, jitter=0.03):
+        return {"sound": f"oldstories:fx.mob_bog_toad_{name}", "volume": volume, "pitch": 1.0, "pitch_jitter": jitter}
+
     def puff(kind, count, offset, spread, speed=0.05, **kw):
         return dict(particle={"type": f"minecraft:{kind}"}, count=count, offset=offset, spread=spread, speed=speed, **kw)
 
@@ -1042,18 +1045,18 @@ def mob_json(ident):
         "coins_max": 0,
         "drops": [{"item": "minecraft:slime_ball", "chance": 0.5, "min": 1, "max": 2}],
         "sounds": {
-            "ambient": snd("entity.frog.ambient", 0.9, 0.6),
+            "ambient": own("ambient", 0.6, 0.05),
             "ambient_interval_ticks": 140,
-            "hurt": snd("entity.frog.hurt", 1.0, 0.6),
-            "death": snd("entity.frog.death", 1.0, 0.55),
+            "hurt": own("hurt", 0.9, 0.04),
+            "death": own("death", 0.9, 0.02),
         },
         "abilities": [
             {"type": "ground_slam", "cooldown_seconds": 7, "windup_ticks": tick(CROAK_BURST), "anim": "croak",
              "anim_ticks": tick(CROAK_LEN), "radius": 3.0, "damage": 9, "knockback": 1.3, "trigger_range": 2.8,
              "edge_color": [0.36, 0.50, 0.12], "fill_color": [0.93, 0.85, 0.55],
-             "sound": snd("entity.frog.long_jump", 1.6, 0.5, 0.03),
-             "hit_sound": snd("entity.frog.ambient", 2.0, 0.5, 0.02),
-             "hit_sounds": [snd("entity.slime.squish", 1.4, 0.6), snd("entity.generic.splash", 0.7, 0.8)],
+             "sound": own("croak_warn", 1.4, 0.01),
+             "hit_sound": own("croak_burst", 1.8, 0.02),
+             "hit_sounds": [own("slam_mud", 1.2, 0.03), own("slam_spray", 0.8, 0.04)],
              "hit_particles": [
                  puff("splash", 90, [0, 0.2, 0], [0.1, 0.1, 0.1], 0.1, shape="ring", radius=2.8, anchor="ground"),
                  puff("item_slime", 40, [0, 0.3, 0], [1.4, 0.2, 1.4], 0.1),
@@ -1073,11 +1076,11 @@ def mob_json(ident):
                 # senão quem cola no sapo enquanto o estouro recarrega nunca é atacado
                 {"anim": "tongue", "weight": 1, "min_range": 0.0, "max_range": 3.5,
                  "length_ticks": tick(TONGUE_LEN), "cooldown_ticks": 40, "turn_speed": 25,
-                 "sound": snd("entity.frog.eat", 1.2, 0.55, 0.04),
+                 "sound": own("tongue_warn", 1.0, 0.03),
                  "effects": [puff("item_slime", 4, [0, 0.45, 0.65], [0.1, 0.05, 0.1], 0.02, tick=tick(TONGUE_OPEN))],
                  "hits": [{"tick": tick(TONGUE_HIT), "damage": 1.0, "reach": 2.75, "arc": 30, "knockback": 0.1,
                            "lock_ticks": 6, "reach_up": 1.25,
-                           "sound": snd("entity.frog.tongue", 1.4, 0.7),
+                           "sound": own("tongue_hit", 1.2, 0.03),
                            "particles": [puff("item_slime", 8, [0, 0.6, 0], [0.2, 0.2, 0.2], 0.05,
                                               anchor="target")]}]},
             ],

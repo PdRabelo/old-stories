@@ -4,8 +4,8 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/crypt_watcher.png",
-  "size": "large", "health": 480,
-  "damage": 16,
+  "size": "large", "health": 950,
+  "damage": 18,
   "defense": 10,
   "speed": 0.25,
   "follow_range": 28,
@@ -43,10 +43,11 @@
         "min_range": 2.5,
         "max_range": 18,
         "length_ticks": 28,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "turn_speed": 20,
         "rays": [
           {
+            "lead": 1.0,
             "aim_tick": 5,
             "lock_tick": 14,
             "tick": 20,
@@ -110,7 +111,7 @@
         "min_range": 2.5,
         "max_range": 18,
         "length_ticks": 28,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "turn_speed": 20,
         "rays": [
           {
@@ -183,10 +184,11 @@
         "min_range": 2.5,
         "max_range": 18,
         "length_ticks": 28,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "turn_speed": 20,
         "rays": [
           {
+            "lead": 1.0,
             "aim_tick": 5,
             "lock_tick": 14,
             "tick": 20,
@@ -256,7 +258,7 @@
         "min_range": 2.5,
         "max_range": 18,
         "length_ticks": 28,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "turn_speed": 20,
         "rays": [
           {
@@ -323,10 +325,11 @@
         "min_range": 4,
         "max_range": 18,
         "length_ticks": 40,
-        "cooldown_ticks": 34,
+        "cooldown_ticks": 26,
         "turn_speed": 20,
         "rays": [
           {
+            "lead": 1.0,
             "aim_tick": 5,
             "lock_tick": 16,
             "tick": 22,
@@ -452,10 +455,11 @@
         "min_range": 2.5,
         "max_range": 18,
         "length_ticks": 30,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "turn_speed": 26,
         "rays": [
           {
+            "lead": 1.0,
             "aim_tick": 3,
             "lock_tick": 10,
             "tick": 16,
@@ -581,10 +585,11 @@
         "min_range": 2.5,
         "max_range": 18,
         "length_ticks": 30,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "turn_speed": 26,
         "rays": [
           {
+            "lead": 1.0,
             "aim_tick": 3,
             "lock_tick": 10,
             "tick": 16,
@@ -710,10 +715,11 @@
         "min_range": 2.5,
         "max_range": 18,
         "length_ticks": 30,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 18,
         "turn_speed": 26,
         "rays": [
           {
+            "lead": 1.0,
             "aim_tick": 3,
             "lock_tick": 10,
             "tick": 16,
@@ -921,7 +927,7 @@
         "min_range": 3,
         "max_range": 18,
         "length_ticks": 84,
-        "cooldown_ticks": 40,
+        "cooldown_ticks": 30,
         "recharge_ticks": 200,
         "turn_speed": 16,
         "sound": {
@@ -993,6 +999,7 @@
             ]
           },
           {
+            "lead": 1.0,
             "aim_tick": 19,
             "lock_tick": 28,
             "tick": 34,
@@ -1105,6 +1112,7 @@
             ]
           },
           {
+            "lead": 1.0,
             "aim_tick": 39,
             "lock_tick": 48,
             "tick": 54,
@@ -1223,6 +1231,7 @@
             ]
           },
           {
+            "lead": 1.0,
             "aim_tick": 59,
             "lock_tick": 68,
             "tick": 74,
@@ -1292,7 +1301,7 @@
         "min_range": 2.5,
         "max_range": 22,
         "length_ticks": 114,
-        "cooldown_ticks": 40,
+        "cooldown_ticks": 30,
         "recharge_ticks": 360,
         "turn_speed": 14,
         "sound": {
@@ -1316,9 +1325,9 @@
           ],
           "range": 26.0,
           "width": 0.5,
-          "turn_speed": 30.0,
+          "turn_speed": 24,
           "interval_ticks": 10,
-          "damage": 0.5,
+          "damage": 0.4,
           "effects": [
             {
               "id": "minecraft:slowness",
@@ -1395,7 +1404,7 @@
         "ray_repel",
         "volley"
       ],
-      "cooldown_mul": 0.45,
+      "cooldown_mul": 0.3,
       "start_sounds": [
         {
           "sound": "minecraft:entity.warden.heartbeat",

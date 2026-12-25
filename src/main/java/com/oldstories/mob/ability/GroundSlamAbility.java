@@ -116,6 +116,11 @@ public record GroundSlamAbility(int cooldownSeconds, int windupTicks, Optional<S
     }
 
     @Override
+    public boolean hurts() {
+        return true;
+    }
+
+    @Override
     public String type() {
         return TYPE;
     }

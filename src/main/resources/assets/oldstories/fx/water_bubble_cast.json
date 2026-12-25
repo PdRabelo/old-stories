@@ -1,0 +1,26 @@
+{
+  "name": "Bolha d'Água: sai da mão",
+  "radius": 0.6,
+  "length": 4,
+  "layers": [
+    {"type": "particle", "name": "anel", "from": 0, "to": 0, "essential": true,
+     "sprite": "oldstories:water_bubble_drop", "frames": "random",
+     "shape": {"kind": "cone", "angle": 55, "length": 0.2}, "offset": [0.7, 1.26, 0.3], "life": [9, 15],
+     "gravity": 0.045, "drag": 0.88, "collide": true, "size": [[0, 0.045], [1, 0.0315]], "size_var": 0.45,
+     "color": "#ffffff", "alpha": [[0, 1], [0.8, 0.9], [1, 0]], "burst": 16, "dir": "away",
+     "speed": [0.08, 0.2]},
+    {"type": "particle", "name": "escorre", "from": 0, "to": 3, "essential": false,
+     "sprite": "oldstories:water_bubble_drop", "frames": "random",
+     "shape": {"kind": "sphere", "radius": 0.14}, "offset": [0.7, 1.26, 0.3], "life": [9, 15],
+     "gravity": 0.045, "drag": 0.95, "collide": true, "size": [[0, 0.04], [1, 0.028]], "size_var": 0.45,
+     "color": "#ffffff", "alpha": [[0, 1], [0.8, 0.9], [1, 0]], "rate": 2.5, "dir": "down",
+     "speed": [0.0, 0.03]},
+    {"type": "particle", "name": "folha", "from": 0, "to": 0, "burst": 6, "essential": true,
+     "sprite": "oldstories:water_bubble_chunk", "frames": "life",
+     "shape": {"kind": "cone", "angle": 40, "length": 0.2}, "offset": [0.7, 1.26, 0.3], "life": [5, 8],
+     "dir": "away", "speed": [0.06, 0.14], "drag": 0.84, "size": [[0, 0.1], [1, 0.2]], "size_var": 0.3,
+     "color": "#ffffff", "alpha": [[0, 0.85], [0.6, 0.6], [1, 0]]},
+    {"type": "sound", "name": "som_sai", "from": 0, "to": 0, "sound": "oldstories:fx.water_bubble_cast",
+     "volume": 0.8, "pitch_var": 0.05, "source": "player"}
+  ]
+}

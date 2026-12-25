@@ -1,0 +1,22 @@
+{
+  "name": "Golpe de Escudo: cortou o golpe",
+  "radius": 1.2,
+  "length": 12,
+  "layers": [
+    {"type": "light", "name": "estrela", "from": 1, "to": 1, "texture": "oldstories:bash_star",
+     "essential": true, "depth": false, "size": [[0, 1.05], [1, 0.8]], "color": "#ffdcee",
+     "alpha": [[0, 1], [1, 0.6]]},
+    {"type": "particle", "name": "lascas", "from": 1, "to": 1, "burst": 18, "essential": true,
+     "shape": {"kind": "sphere", "radius": 0.12}, "life": [6, 11], "dir": "away", "speed": [0.2, 0.42],
+     "spread": 0.03, "sprite": "oldstories:hot_chip", "frames": "random", "blend": "translucent",
+     "gravity": 0.03, "collide": true, "size_var": 0.3, "size": [[0, 0.075], [1, 0.03]],
+     "color": [[0, "#fffaf4"], [0.5, "#ece6e2"], [1, "#8c8683"]], "alpha": [[0, 1], [0.7, 0.9], [1, 0]],
+     "bright": true, "drag": 0.84},
+    {"type": "camera_shake", "name": "tremor", "from": 1, "to": 5, "intensity": [[0, 1.2], [1, 0]],
+     "range": [3, 8], "freq": 12, "roll": 0.2},
+    {"type": "sound", "name": "som_corte", "from": 1, "to": 1, "sound": "oldstories:fx.shield_bash_cut",
+     "volume": 1.0, "pitch_var": 0.03, "source": "player"},
+    {"type": "sound", "name": "som_aco", "from": 1, "to": 1, "sound": "minecraft:item.trident.hit_ground",
+     "volume": 0.8, "pitch": 1.0, "pitch_var": 0.05, "source": "player"}
+  ]
+}

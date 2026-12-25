@@ -1,0 +1,23 @@
+{
+  "name": "Avanço de Muralha: planta",
+  "radius": 1.0,
+  "length": 4,
+  "layers": [
+    {"type": "particle", "name": "pe", "from": 2, "to": 2, "burst": 20, "essential": true,
+     "shape": {"kind": "ring", "radius": 0.35}, "offset": [0.1, 0.08, 0], "life": [8, 13], "dir": "out",
+     "speed": [0.08, 0.2], "drag": 0.84, "size": [[0, 0.13], [1, 0.4]], "sprite": "oldstories:dust_puff",
+     "frames": "random", "gravity": -0.002, "collide": true, "size_var": 0.35, "color": "#ffffff",
+     "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_passo_2_0", "from": 2, "to": 2, "sound": "minecraft:block.grass.step",
+     "volume": 1.0, "pitch": 0.7, "pitch_var": 0.05, "source": "player", "surface": "step"},
+    {"type": "sound", "name": "som_passo_2_1", "from": 2, "to": 2, "sound": "minecraft:block.grass.step",
+     "volume": 1.0, "pitch": 0.56, "pitch_var": 0.05, "source": "player", "surface": "step"},
+    {"type": "sound", "name": "som_correia", "from": 0, "to": 0,
+     "sound": "minecraft:item.armor.equip_leather", "volume": 0.9, "pitch": 0.7, "pitch_var": 0.05,
+     "source": "player"},
+    {"type": "sound", "name": "som_ferro", "from": 1, "to": 1,
+     "sound": "minecraft:item.armor.equip_chain", "volume": 0.5, "pitch": 0.7, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

@@ -33,6 +33,8 @@ import net.minecraft.resources.ResourceLocation;
  * <li>{@code dual}: a família que vale quando a mão secundária leva uma arma da mesma família (adaga + adaga =
  * {@code oldstories:dual_daggers}).
  * <li>{@code effect}: o efeito ao acertar, que é da arma (C6). {@code crit_chance}: chance de crítico a mais com ela.
+ * <li>{@code skill_power}: a força da arma nas skills (o que {@code heavy: 1} vale nelas); sem ele, o golpe pesado inteiro.
+ * O golpe comum e o pesado podem ficar mais fracos sem levar as skills junto (docs/BALANCO_COMBATE.md 8).
  * <li>{@code dps_ratio}: o DPS relativo alvo (a espada é a régua, 1,0); o laboratório confere (seção 11).
  * </ul>
  * Os números de tempo são em ticks (20 = 1 s) e os golpes já saem com a velocidade de ataque aplicada pela
@@ -41,7 +43,7 @@ import net.minecraft.resources.ResourceLocation;
 public record WeaponFamily(String name, int hands, int chargeTicks, List<Move> combo, Move heavy,
                            Optional<WeaponEffect> effect, float critChance, Optional<Trail> trail,
                            Optional<ResourceLocation> hitFx, Optional<ResourceLocation> heavyHitFx,
-                           Optional<ResourceLocation> dual, float dpsRatio, boolean paired) {
+                           Optional<ResourceLocation> dual, float dpsRatio, boolean paired, float skillPower) {
 
     /** A forma da área do golpe (4.1): arco na altura do corpo, linha que segue o olhar, círculo à frente. */
     public record Shape(String type, float angle, float range, float width, float radius, float offset) {
@@ -150,7 +152,8 @@ public record WeaponFamily(String name, int hands, int chargeTicks, List<Move> c
             ResourceLocation.CODEC.optionalFieldOf("heavy_hit_fx").forGetter(WeaponFamily::heavyHitFx),
             ResourceLocation.CODEC.optionalFieldOf("dual").forGetter(WeaponFamily::dual),
             Codec.floatRange(0.1F, 5F).optionalFieldOf("dps_ratio", 1F).forGetter(WeaponFamily::dpsRatio),
-            Codec.BOOL.optionalFieldOf("paired", false).forGetter(WeaponFamily::paired)
+            Codec.BOOL.optionalFieldOf("paired", false).forGetter(WeaponFamily::paired),
+            Codec.floatRange(0F, 2000F).optionalFieldOf("skill_power", 0F).forGetter(WeaponFamily::skillPower)
     ).apply(i, WeaponFamily::new)).validate(f -> f.combo.isEmpty()
             ? DataResult.error(() -> "família de arma sem golpes em \"combo\"") : DataResult.success(f));
 
@@ -159,6 +162,16 @@ public record WeaponFamily(String name, int hands, int chargeTicks, List<Move> c
 
     public static final DataDefinitions<WeaponFamily> DEFINITIONS =
             new DataDefinitions<>("oldstories/weapon_family", CODEC, "família de arma");
+
+    /** O pesado da arma inteiro: as estocadas da katar e a segunda adaga entram na soma. */
+    public float heavyTotal() {
+        return heavy.power() * heavy.strikes() + heavy.offhand().map(Offhand::power).orElse(0F);
+    }
+
+    /** A potência que uma skill de força 1 tira desta arma. */
+    public float skillBase() {
+        return skillPower > 0F ? skillPower : heavyTotal();
+    }
 
     /** O golpe pelo índice da sequência ({@code -1} = o pesado). */
     public Move move(int index) {

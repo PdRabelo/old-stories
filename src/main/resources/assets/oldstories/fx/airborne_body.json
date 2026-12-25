@@ -1,0 +1,26 @@
+{
+  "name": "No ar (corpo)",
+  "radius": 1.0,
+  "length": 30,
+  "sustain": [4, 24],
+  "layers": [
+    {"type": "particle", "name": "fiapo", "from": 0, "to": 23, "rate": 0.32, "essential": true,
+     "sprite": "oldstories:wind_wisp", "frames": "random", "roll": false,
+     "shape": {"kind": "sphere", "radius": 0.36}, "offset": [0, -0.2, 0], "life": [7, 11], "dir": "down",
+     "speed": [0.01, 0.03], "drag": 0.95, "size": [[0, 0.14], [1, 0.27]], "size_var": 0.35,
+     "color": [[0, "#f7fbf4"], [1, "#dbe8d9"]],
+     "alpha": {"points": [[0, 0], [0.3, 0.6], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "voluta_a", "from": 2, "to": 23, "rate": 0.07,
+     "sprite": "oldstories:wind_curl_a", "frames": "life", "roll": false,
+     "shape": {"kind": "sphere", "radius": 0.3}, "offset": [0, -0.22, 0], "life": [9, 13], "dir": "up",
+     "speed": [0.0, 0.012], "size": [[0, 0.18], [1, 0.32]], "size_var": 0.25,
+     "color": [[0, "#f7fbf4"], [1, "#dbe8d9"]],
+     "alpha": {"points": [[0, 0.55], [0.7, 0.45], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "voluta_b", "from": 2, "to": 23, "rate": 0.07,
+     "sprite": "oldstories:wind_curl_b", "frames": "life", "roll": false,
+     "shape": {"kind": "sphere", "radius": 0.3}, "offset": [0, -0.22, 0], "life": [9, 13], "dir": "up",
+     "speed": [0.0, 0.012], "size": [[0, 0.18], [1, 0.32]], "size_var": 0.25,
+     "color": [[0, "#f7fbf4"], [1, "#dbe8d9"]],
+     "alpha": {"points": [[0, 0.55], [0.7, 0.45], [1, 0]], "ease": "smooth"}}
+  ]
+}

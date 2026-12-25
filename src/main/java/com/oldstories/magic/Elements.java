@@ -36,10 +36,11 @@ public final class Elements {
     }
 
     private static void react(@Nullable LivingEntity attacker, LivingEntity target, Element element) {
-        for (Reaction reaction : Reaction.REACTIONS.all()) {
-            if (reaction.when().element() != element || !target.hasEffect(reaction.when().status())) {
-                continue;
-            }
+        // o que casa com o alvo antes de qualquer uma acontecer: No ar e Molhado juntos dão Esmagar e Lamaçal
+        java.util.List<Reaction> matching = Reaction.REACTIONS.all().stream()
+                .filter(r -> r.when().element() == element && target.hasEffect(r.when().status()))
+                .sorted(java.util.Comparator.comparingInt(Reaction::priority).reversed()).toList();
+        for (Reaction reaction : matching) {
             // Conjurador genérico (5.1): hoje só o jogador; mob e NPC entram com a unificação das entidades.
             if (!(attacker instanceof ServerPlayer player)) {
                 continue;
@@ -55,7 +56,9 @@ public final class Elements {
                     && SkillRuns.near(reaction.cast(), target.position(), reaction.mergeDistance())) {
                 continue;
             }
-            SkillRuns.startAt(new PlayerCaster(player), skill, target.position());
+            com.oldstories.lab.LabTap.reaction(player, target, reaction.cast());
+            // no chão embaixo dele: quem está No ar não ergue o Lamaçal junto
+            SkillRuns.startAt(new PlayerCaster(player), skill, com.oldstories.spell.Captures.ground(target), target);
         }
     }
 }

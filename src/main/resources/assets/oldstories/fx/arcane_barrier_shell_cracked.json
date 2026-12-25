@@ -1,0 +1,21 @@
+{
+  "name": "Barreira Arcana: casca rachada",
+  "radius": 0.6,
+  "length": 56,
+  "sustain": [6, 46],
+  "hold": 114,
+  "layers": [
+    {"type": "mesh", "name": "casca", "from": 0, "to": 55, "essential": true, "form": "sphere",
+     "segments": 24, "rings": 14, "radius": 1.0, "height": 0.8, "offset": [0, -0.08, 0],
+     "texture": "oldstories:arcane_shell_cracked", "repeat": [1, 1], "blend": "additive", "bright": true,
+     "fade": [0.05, 0.6], "color": "#f6f3ff",
+     "alpha": {"points": [[0, 0.55], [0.1091, 0.55], [0.4727, 0.7], [0.8364, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "mesh", "name": "faixa", "from": 0, "to": 55, "essential": true, "form": "cylinder",
+     "segments": 24, "radius": 1.14, "height": 0.24, "offset": [0, 0.72, 0],
+     "texture": "oldstories:arcane_shell_belt", "repeat": [1, 1], "spin": 0.045, "blend": "additive",
+     "bright": true, "color": "#f6f3ff",
+     "alpha": {"points": [[0, 0.6], [0.8364, 0.6], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_laco", "from": 0, "to": 46, "loop": true,
+     "sound": "oldstories:fx.arcane_barrier_hum", "volume": 0.1}
+  ]
+}

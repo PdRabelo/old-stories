@@ -1,25 +1,383 @@
 {
   "name": "Lança de Pedra: voo",
-  "radius": 0.3,
-  "length": 4,
-  "sustain": [0, 2],
+  "radius": 1.0,
+  "length": 3,
+  "sustain": [
+    0,
+    2
+  ],
   "hold": 6,
   "layers": [
-    {"type": "ribbon", "name": "lanca", "from": 0, "to": 1, "essential": true, "age": 1.538462,
-     "max_length": 2.0, "min_step": 0.08,
-     "width": [[0, 0.0], [0.04, 0.08], [0.2, 0.3], [0.7, 0.27], [1, 0.225]], "color": "#9a968e",
-     "alpha": 1.0, "texture": "oldstories:stone_lance_shaft", "uv_length": 2.0, "scroll": 0.0},
-    {"type": "particle", "name": "poeira", "from": 0, "to": 1, "rate": 5, "along_path": true,
-     "inherit": 0.1, "sprite": "oldstories:dust_puff", "frames": "random",
-     "shape": {"kind": "sphere", "radius": 0.1}, "life": [10, 16], "dir": "away", "speed": [0.01, 0.04],
-     "drag": 0.88, "size": [[0, 0.14], [1, 0.34]], "size_var": 0.3, "color": "#ffffff",
-     "ground_tint": 0.9, "alpha": {"points": [[0, 0.5], [1, 0]], "ease": "smooth"}},
-    {"type": "particle", "name": "lascas", "from": 0, "to": 1, "rate": 5, "along_path": true,
-     "inherit": 0.12, "sprite": "oldstories:stone_chip", "frames": "random",
-     "shape": {"kind": "sphere", "radius": 0.14}, "life": [10, 16], "dir": "away", "speed": [0.01, 0.05],
-     "gravity": 0.05, "collide": true, "size": [[0, 0.055], [1, 0.045]], "size_var": 0.3,
-     "color": "#ffffff", "ground_tint": 1.0, "alpha": [[0, 1], [0.8, 1], [1, 0]]},
-    {"type": "sound", "name": "som_rolar", "from": 0, "to": 1, "loop": true,
-     "sound": "oldstories:fx.stone_lance_roll", "volume": 0.45}
+    {
+      "type": "mesh",
+      "name": "cabo",
+      "from": 0,
+      "to": 1,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 5,
+      "rings": 6,
+      "height": 0.52,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          0.8
+        ],
+        [
+          0.5,
+          1
+        ],
+        [
+          0.84,
+          0.9
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": 0.5,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        0.833333,
+        0.619
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": -1.75,
+      "radius": 0.105,
+      "spin": 0.42
+    },
+    {
+      "type": "mesh",
+      "name": "cauda",
+      "from": 0,
+      "to": 1,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 5,
+      "rings": 6,
+      "height": 0.64,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          1
+        ],
+        [
+          0.5,
+          0.94
+        ],
+        [
+          0.84,
+          0.76
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": -0.4,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        0.833333,
+        0.762
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": -1.44,
+      "radius": 0.155,
+      "spin": 0.42
+    },
+    {
+      "type": "mesh",
+      "name": "corpo",
+      "from": 0,
+      "to": 1,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 6,
+      "rings": 6,
+      "height": 0.64,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          1
+        ],
+        [
+          0.5,
+          0.96
+        ],
+        [
+          0.84,
+          0.8
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": 0.4,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        1.0,
+        0.762
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": -1.07,
+      "radius": 0.198,
+      "spin": 0.42
+    },
+    {
+      "type": "mesh",
+      "name": "colo",
+      "from": 0,
+      "to": 1,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 6,
+      "rings": 6,
+      "height": 0.58,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          1
+        ],
+        [
+          0.5,
+          0.9
+        ],
+        [
+          0.84,
+          0.68
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": -0.5,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        1.0,
+        0.69
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": -0.69,
+      "radius": 0.235,
+      "spin": 0.42
+    },
+    {
+      "type": "mesh",
+      "name": "ponta",
+      "from": 0,
+      "to": 1,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 5,
+      "rings": 6,
+      "height": 0.84,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          1
+        ],
+        [
+          0.34,
+          0.84
+        ],
+        [
+          0.67,
+          0.44
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": 0.3,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        0.833333,
+        1.0
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": -0.39,
+      "radius": 0.205,
+      "spin": 0.42
+    },
+    {
+      "type": "particle",
+      "name": "esteira",
+      "from": 0,
+      "to": 1,
+      "rate": 12,
+      "essential": true,
+      "along_path": true,
+      "inherit": 0.12,
+      "shape": {
+        "kind": "sphere",
+        "radius": 0.14
+      },
+      "life": [
+        9,
+        16
+      ],
+      "dir": "away",
+      "speed": [
+        0.01,
+        0.05
+      ],
+      "drag": 0.88,
+      "size": [
+        [
+          0,
+          0.15
+        ],
+        [
+          1,
+          0.44
+        ]
+      ],
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.72
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "particle",
+      "name": "lascas",
+      "from": 0,
+      "to": 1,
+      "rate": 3.5,
+      "along_path": true,
+      "inherit": 0.3,
+      "shape": {
+        "kind": "sphere",
+        "radius": 0.18
+      },
+      "life": [
+        10,
+        16
+      ],
+      "dir": "away",
+      "speed": [
+        0.02,
+        0.07
+      ],
+      "size": [
+        [
+          0,
+          0.07
+        ],
+        [
+          1,
+          0.055
+        ]
+      ],
+      "sprite": "oldstories:stone_chip",
+      "frames": "random",
+      "gravity": 0.045,
+      "drag": 0.96,
+      "collide": true,
+      "size_var": 0.45,
+      "color": "#ffffff",
+      "ground_tint": 1.0,
+      "alpha": [
+        [
+          0,
+          1
+        ],
+        [
+          0.85,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "sound",
+      "name": "som_rolar",
+      "from": 0,
+      "to": 1,
+      "loop": true,
+      "sound": "oldstories:fx.stone_lance_roll",
+      "volume": 0.45
+    }
   ]
 }

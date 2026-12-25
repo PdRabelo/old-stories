@@ -18,7 +18,7 @@ import net.minecraft.world.item.Item;
 /**
  * Tipos de objetivo disponíveis no JSON.
  *
- *   { "type": "kill", "mob": "oldstories:bandit", "count": 5 }
+ *   { "type": "kill", "mob": "oldstories:wolf", "count": 5 }
  *   { "type": "collect", "item": "minecraft:leather", "count": 3 }          (tira os itens ao entregar)
  *   { "type": "collect", "item": "minecraft:leather", "count": 3, "consume": false }
  *   { "type": "talk", "npc": "oldstories:merchant" }                        (conta ao abrir a conversa)

@@ -1,5 +1,8 @@
 package com.oldstories.player;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import com.oldstories.OldStories;
 import com.oldstories.network.SyncStatsPayload;
 import com.oldstories.registry.ModAttachments;
@@ -79,15 +82,25 @@ public final class PlayerStatsManager {
         PlayerStats stats = get(player);
         long gameTime = player.serverLevel().getGameTime();
 
-        boolean outOfCombat = gameTime - stats.getLastHurtGameTime() >= StatFormulas.HEALTH_REGEN_DELAY_TICKS;
-        if (outOfCombat && player.getHealth() < player.getMaxHealth()) {
-            player.heal(player.getMaxHealth() * StatFormulas.HEALTH_REGEN_PER_SECOND / 20F);
+        // Em combate a vida não volta: vale a mesma conta da mana (levar dano, causar dano ou conjurar), e não só "5 s sem
+        // apanhar", que curava quem batia de longe no meio da luta (docs/BALANCO_COMBATE.md 7)
+        CombatRules.OutOfCombat calm = CombatRules.rules().outOfCombat();
+        boolean outOfCombat = gameTime - stats.getLastCombatGameTime() >= calm.delayTicks();
+        // Robustez: em combate a vida volta também, numa parte do ritmo (combat_health_regen)
+        float healthRegen = outOfCombat ? 1F : stats.stats().get("combat_health_regen") / 100F;
+        if (healthRegen > 0F && player.getHealth() < player.getMaxHealth()) {
+            player.heal(player.getMaxHealth() * calm.healthRegenPercent() / 100F * healthRegen / 20F);
         }
         // Mana: "mana_regen" por segundo em combate; fora de combate, vezes o multiplicador (docs/CLASSES_MAGO.md 4).
-        CombatRules.OutOfCombat calm = CombatRules.rules().outOfCombat();
         float manaRegen = stats.stats().get("mana_regen");
-        if (gameTime - stats.getLastCombatGameTime() >= calm.delayTicks()) {
+        if (outOfCombat) {
             manaRegen *= calm.manaRegenMultiplier();
+        }
+        // Fluxo de Mana: depois de mana_calm_ticks sem conjurar, mana_calm_bonus% a mais (em combate também)
+        float calmBonus = stats.stats().get("mana_calm_bonus");
+        if (calmBonus > 0F && com.oldstories.skill.SkillManager.state(player).sinceCast(gameTime)
+                >= stats.stats().get("mana_calm_ticks")) {
+            manaRegen *= 1F + calmBonus / 100F;
         }
         stats.setMana(stats.getMana() + manaRegen / 20F);
         // a stamina pausa depois de esquivar, bloquear ou usar skill, e com o escudo levantado (COMBATE_CORPO_A_CORPO 7.3)
@@ -244,7 +257,12 @@ public final class PlayerStatsManager {
      */
     public static void refresh(ServerPlayer player) {
         PlayerStats stats = get(player);
-        stats.setPassives(SkillTrees.passiveStats(stats));
+        Map<String, Float> passives = new HashMap<>(SkillTrees.passiveStats(stats));
+        ClassDefinition definition = stats.getClassDefinition();
+        if (definition != null) {
+            definition.stats().forEach((k, v) -> passives.merge(k, v, Float::sum));
+        }
+        stats.setPassives(passives);
         stats.setEquipment(com.oldstories.equipment.Equipment.collect(player));
         applyMaxHealth(player, stats);
         CharacterStats c = stats.stats();

@@ -1,0 +1,33 @@
+{
+  "name": "Revide: carga 3",
+  "radius": 0.3,
+  "length": 46,
+  "sustain": [6, 38],
+  "hold": 38,
+  "layers": [
+    {"type": "light", "name": "acende", "from": 0, "to": 5,
+     "size": {"points": [[0, 0.4], [0.3, 0.8], [1, 0.32]], "ease": "smooth"},
+     "color": [[0, "#fff4de"], [1, "#ffb469"]],
+     "alpha": {"points": [[0, 1], [1, 0.95]], "ease": "smooth"}, "texture": "oldstories:riposte_ember",
+     "essential": true, "depth": true},
+    {"type": "light", "name": "brasa", "from": 6, "to": 37,
+     "size": {"points": [[0, 0.32], [0.45, 0.28], [0.7, 0.34], [1, 0.32]], "ease": "smooth"},
+     "color": "#ffb469",
+     "alpha": {"points": [[0, 0.95], [0.4, 0.8], [0.72, 1], [1, 0.95]], "ease": "smooth"},
+     "texture": "oldstories:riposte_ember", "essential": true, "depth": true},
+    {"type": "light", "name": "apaga", "from": 38, "to": 45,
+     "size": {"points": [[0, 0.32], [1, 0.16]], "ease": "smooth"},
+     "color": [[0, "#ffb469"], [1, "#b03a1a"]],
+     "alpha": {"points": [[0, 0.95], [1, 0]], "ease": "smooth"}, "texture": "oldstories:riposte_ember",
+     "essential": true, "depth": true},
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 0, "burst": 9, "essential": true,
+     "shape": {"kind": "cone", "angle": 65, "length": 0.02}, "life": [5, 9], "dir": "away",
+     "speed": [0.05, 0.12], "spread": 0.02, "sprite": "oldstories:hot_chip", "frames": "random",
+     "blend": "translucent", "gravity": 0.03, "collide": true, "size_var": 0.3,
+     "size": [[0, 0.05], [1, 0.02]],
+     "color": [[0, "#fff0e4"], [0.1, "#ff8a4c"], [0.45, "#ee4c1e"], [1, "#6e1a0c"]],
+     "alpha": [[0, 1], [0.7, 0.9], [1, 0]], "bright": true, "drag": 0.86},
+    {"type": "sound", "name": "som_carga", "from": 0, "to": 0, "sound": "oldstories:fx.riposte_charge_3",
+     "volume": 0.9, "pitch_var": 0.02, "source": "player"}
+  ]
+}

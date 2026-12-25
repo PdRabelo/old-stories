@@ -1,0 +1,17 @@
+{
+  "name": "Lâmina Faminta: a mão no fio",
+  "radius": 1.0,
+  "length": 12,
+  "layers": [
+    {"type": "particle", "name": "solta", "from": 8, "to": 8, "burst": 3, "essential": true,
+     "shape": {"kind": "cone", "angle": 40, "length": 0.05}, "life": [6, 10], "dir": "away",
+     "speed": [0.06, 0.14], "drag": 0.88, "spin": [-0.2, 0.2], "size": [[0, 0.09], [1, 0.04]],
+     "sprite": "oldstories:shadow_tatter", "frames": "random", "blend": "translucent", "bright": true,
+     "color": "#ffffff", "size_var": 0.3, "alpha": [[0, 1], [0.88, 1], [1, 0]]},
+    {"type": "sound", "name": "som_fio", "from": 3, "to": 3, "sound": "oldstories:fx.hungry_blade_scrape",
+     "volume": 0.65, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_couro", "from": 0, "to": 0,
+     "sound": "minecraft:item.armor.equip_leather", "volume": 0.6, "pitch": 0.85, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

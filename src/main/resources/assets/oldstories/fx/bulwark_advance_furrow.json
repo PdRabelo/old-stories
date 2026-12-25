@@ -1,0 +1,16 @@
+{
+  "name": "Avanço de Muralha: sulco",
+  "radius": 0.75,
+  "length": 60,
+  "layers": [
+    {"type": "decal", "name": "sulco", "from": 0, "to": 59, "essential": true, "search": 2, "lift": 0.012,
+     "subdiv": 4, "radius": 1.0, "edge": {"noise": 0.0, "soft": 0.05},
+     "passes": [{"texture": "oldstories:bulwark_furrow", "map": "forward", "tile": 1.0, "color": "#ffffff", "alpha": {"points": [[0, 0.9], [0.6, 0.75], [1, 0]], "ease": "smooth"}}]},
+    {"type": "particle", "name": "terra", "from": 0, "to": 0, "burst": 5,
+     "shape": {"kind": "disc", "radius": 0.35}, "offset": [0, 0.08, 0], "life": [9, 15], "dir": "up",
+     "speed": [0.02, 0.07], "drag": 0.88, "size": [[0, 0.13], [1, 0.36]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": true,
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}}
+  ]
+}

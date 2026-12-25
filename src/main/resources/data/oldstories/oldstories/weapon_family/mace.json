@@ -1,4 +1,5 @@
 {
+  "skill_power": 240,
   "name": "Maça",
   "hands": 1,
   "charge_ticks": 16,
@@ -20,7 +21,7 @@
       "windup": 6,
       "active": 3,
       "recover": 8,
-      "power": 120,
+      "power": 60,
       "shape": {
         "type": "arc",
         "angle": 70,
@@ -32,7 +33,7 @@
       "windup": 6,
       "active": 3,
       "recover": 11,
-      "power": 140,
+      "power": 70,
       "shape": {
         "type": "arc",
         "angle": 70,
@@ -48,7 +49,7 @@
     "windup": 4,
     "active": 3,
     "recover": 14,
-    "power": 240,
+    "power": 149,
     "shape": {
       "type": "circle",
       "radius": 3.0,

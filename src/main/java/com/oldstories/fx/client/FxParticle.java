@@ -52,7 +52,8 @@ final class FxParticle extends TextureSheetParticle {
         this.layer = layer;
         this.frames = FxSprites.get(layer.sprites);
         this.life = (float) rnd.range(layer.life[0], layer.life[1] + 1.0E-3);
-        this.sizeScale = (1F + layer.sizeVar * (float) (rnd.nextDouble() * 2 - 1)) * (layer.usesBody() ? instance.bodyScale() : 1F);
+        this.sizeScale = (1F + layer.sizeVar * (float) (rnd.nextDouble() * 2 - 1)) * (layer.usesBody() ? instance.bodyScale() : 1F)
+                * (layer.ownScale < 1F && instance.throughOwnEyes() ? layer.ownScale : 1F);
         this.spinSpeed = (float) rnd.range(layer.spin[0], layer.spin[1]);
         this.randomFrame = rnd.nextInt(frames.length);
         this.noiseSeed = rnd.nextLong();
@@ -179,6 +180,13 @@ final class FxParticle extends TextureSheetParticle {
                 mz += nz - rz;
             }
             my += layer.vortexLift * dt;
+        }
+        if (instance.aims() && layer.dir.equals("forward")) {
+            //  o alvo anda durante o voo (a lâmina no fim do golpe): corrige aos poucos, e chega nele
+            Vec3 d = instance.aimMoved().scale(Math.min(1F, ageF / life) * dt);
+            mx += d.x;
+            my += d.y;
+            mz += d.z;
         }
         move(mx, my, mz);
         if (onGround && layer.collide) {

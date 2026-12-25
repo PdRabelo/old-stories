@@ -1,0 +1,25 @@
+{
+  "name": "Redemoinho: onde nasce",
+  "radius": 2.5,
+  "length": 15,
+  "sustain": [8, 10],
+  "hold": 2,
+  "layers": [
+    {"type": "decal", "name": "arcos", "from": 0, "to": 14, "essential": true,
+     "radius": {"points": [[0, 1.0], [1, 1.0]], "ease": "smooth"}, "search": 3, "lift": 0.02, "subdiv": 4,
+     "edge": {"noise": 0.0, "soft": 0.03},
+     "passes": [{"texture": "oldstories:whirl_ring", "map": "local", "tile": 1.0, "spin": 0.16, "color": "#f7fbf4", "alpha": {"points": [[0, 0], [0.2143, 0.75], [0.7143, 0.95], [1, 0]], "ease": "smooth"}}]},
+    {"type": "particle", "name": "po_0", "from": 0, "to": 9, "rate": 4, "essential": true,
+     "sprite": "oldstories:dust_puff", "frames": "random",
+     "shape": {"kind": "ring", "radius": 2.375, "yaw": 0}, "offset": [0, 0.08, 0], "life": [8, 12],
+     "vortex": {"spin": 0.14, "pull": 0.0, "lift": 0.012}, "size": [[0, 0.1], [1, 0.26]],
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.55,
+     "alpha": {"points": [[0, 0], [0.3, 0.45], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "po_1", "from": 0, "to": 9, "rate": 4, "essential": false,
+     "sprite": "oldstories:dust_puff", "frames": "random",
+     "shape": {"kind": "ring", "radius": 1.5, "yaw": 45}, "offset": [0, 0.08, 0], "life": [8, 12],
+     "vortex": {"spin": 0.14, "pull": 0.05, "lift": 0.012}, "size": [[0, 0.1], [1, 0.26]],
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.55,
+     "alpha": {"points": [[0, 0], [0.3, 0.45], [1, 0]], "ease": "smooth"}}
+  ]
+}

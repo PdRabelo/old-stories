@@ -998,7 +998,9 @@ def animate(m):
 # ==================================================================== comportamento
 
 def mob_json(ident, name):
-    snd = lambda e, v, p, j=0.08: {"sound": f"minecraft:{e}", "volume": v, "pitch": p, "pitch_jitter": j}
+    # sons próprios (forja de som, receita `mud_boar`): o volume acima de 1 só aumenta o alcance
+    own = lambda name, volume=1.0, jitter=0.04: {"sound": f"oldstories:fx.mob_mud_boar_{name}", "volume": volume,
+                                                 "pitch": 1.0, "pitch_jitter": jitter}
     mud = {"type": "minecraft:block", "block_state": "minecraft:mud"}
     dirt = {"type": "minecraft:block", "block_state": "minecraft:coarse_dirt"}
 
@@ -1017,7 +1019,7 @@ def mob_json(ident, name):
         effects.append(burst(t, dirt, 16, [0.0, 0.1, 0.4], [0.45, 0.05, 0.35], 0.1))
 
     charge_hit = {"damage": 1.43, "reach": 0.4, "arc": 80, "once": True, "knockback": 1.3, "lift": 0.28,
-                  "sound": snd("entity.hoglin.attack", 1.0, 0.8),
+                  "sound": own("charge_hit", 1.0),
                   "particles": [{"particle": mud, "count": 24, "anchor": "target", "offset": [0, 0.6, 0],
                                  "spread": [0.3, 0.3, 0.3], "speed": 0.15}]}
     lunges = [{"tick": t, "forward": CHARGE_PUSH} for t in range(AT(CHARGE_GO), AT(CHARGE_STOP) + 1)]
@@ -1028,24 +1030,24 @@ def mob_json(ident, name):
         "drops": [{"item": "minecraft:porkchop", "chance": 0.8, "min": 1, "max": 2},
                   {"item": "minecraft:leather", "chance": 0.4, "min": 1, "max": 1}],
         # sons próprios (bloco "sounds", ver mob/MobSounds.java): porco em tom grave no parado, hoglin na dor e na morte
-        "sounds": {"ambient": snd("entity.pig.ambient", 0.7, 0.62), "ambient_interval_ticks": 200,
-                   "hurt": snd("entity.hoglin.hurt", 0.9, 1.1), "death": snd("entity.hoglin.death", 0.9, 1.0)},
+        "sounds": {"ambient": own("ambient", 0.7, 0.06), "ambient_interval_ticks": 200,
+                   "hurt": own("hurt", 0.9), "death": own("death", 0.9, 0.03)},
         "model": {
             "geo": f"oldstories:{ident}", "width": 1.0, "height": 1.1, "hurt_ticks": TICKS(HURT_LEN),
             "texture_variants": [f"oldstories:textures/entity/{ident}_{v}.png" for v in ("red", "dark")],
             "attacks": [
                 {"anim": "charge", "weight": 5, "min_range": 3.0, "max_range": 7.0, "length_ticks": AT(CHARGE_LEN),
                  "cooldown_ticks": 16, "turn_speed": 9, "recharge_ticks": 120,
-                 "sound": snd("entity.hoglin.angry", 1.1, 0.75),
+                 "sound": own("charge", 1.1, 0.02),
                  "effects": effects, "lunges": lunges,
                  "hits": [dict(charge_hit, tick=t) for t in range(AT(CHARGE_GO), AT(CHARGE_STOP) + 3)]},
                 {"anim": "gore", "weight": 2, "min_range": 0.0, "max_range": 1.0, "length_ticks": AT(GORE_LEN),
                  "cooldown_ticks": 18, "turn_speed": 22,
-                 "sound": snd("entity.pig.ambient", 1.0, 0.55),
+                 "sound": own("gore_warn", 1.0, 0.03),
                  "effects": [burst(AT(GORE_DOWN - 0.1), {"type": "minecraft:poof"}, 4, [0.0, 0.3, 1.1],
                                    [0.12, 0.04, 0.06], 0.02)],
                  "hits": [{"tick": AT(GORE_HIT), "damage": 1.0, "reach": 0.4, "arc": 100, "knockback": 0.3,
-                           "lift": 0.45, "sound": snd("entity.hoglin.attack", 0.9, 1.1),
+                           "lift": 0.45, "sound": own("gore_hit", 0.9),
                            "particles": [{"particle": {"type": "minecraft:sweep_attack"}, "count": 1,
                                           "anchor": "mob", "offset": [0, 0.8, 1.2]}]}]},
             ],

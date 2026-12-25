@@ -52,7 +52,11 @@ public class GeoRpgMobRenderer extends GeoEntityRenderer<GeoRpgMob> {
         feetPose.set(poseStack.last().pose());
         skin = BodySkin.begin(entity.getId(), feetPose);
         try {
+            poseStack.pushPose();
+            com.oldstories.client.melee.ClientGrip.tilt(entity,
+                    net.minecraft.util.Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot), partialTick, poseStack);
             super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+            poseStack.popPose();
         } finally {
             if (skin != null) {
                 skin.end();

@@ -35,7 +35,8 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
  *       de {@code alpha} a 0 entre {@code below} e {@code below + fade} da altura (0 = pés, 1 = cabeça):
  *       pernas sujas de lama ({@code below} 0,3), corpo todo azulado ({@code below} 1). {@link StatusTintLayer}.
  *       Com {@code dirt} (0..1), em vez de multiplicar, põe manchas da cor sobre a pele, nessa fração dela
- *       ({@link DirtTextures}): o Enlameado.</li>
+ *       ({@link DirtTextures}): o Enlameado. Com {@code cracks} (largura da linha, ~1) são rachaduras da cor, e
+ *       a pele entre elas fica inteira: o Rachado.</li>
  *   <li>{@code fx}: efeito V2 preso à entidade, segurado enquanto o status valer (o trecho {@code sustain} dele
  *       se repete) e com a saída tocando quando acaba. Escala pela altura da entidade (raio de projeto = o de
  *       quem tem 1,8 de altura).</li>
@@ -46,7 +47,12 @@ public final class StatusFxDefinitions implements ResourceManagerReloadListener 
 
     private static final FileToIdConverter LISTER = FileToIdConverter.json("status_fx");
 
-    record Tint(float r, float g, float b, float alpha, float below, float fade, float dirt) {}
+    record Tint(float r, float g, float b, float alpha, float below, float fade, float dirt, float cracks) {
+        /** A textura é pintada ({@link DirtTextures}), em vez de multiplicada pela cor. */
+        boolean painted() {
+            return dirt > 0 || cracks > 0;
+        }
+    }
 
     record StatusFx(@Nullable Tint tint, @Nullable ResourceLocation fx) {}
 
@@ -82,7 +88,7 @@ public final class StatusFxDefinitions implements ResourceManagerReloadListener 
             float[] rgb = FxColorCurve.hex(FxJson.string(t, "color", "#ffffff"));
             tint = new Tint(rgb[0], rgb[1], rgb[2], Math.max(0, Math.min(1, FxJson.number(t, "alpha", 0.5F))),
                     FxJson.number(t, "below", 1F), Math.max(0.001F, FxJson.number(t, "fade", 0.1F)),
-                    FxJson.number(t, "dirt", 0F));
+                    FxJson.number(t, "dirt", 0F), FxJson.number(t, "cracks", 0F));
         }
         String fx = FxJson.string(json, "fx", "");
         return new StatusFx(tint, fx.isEmpty() ? null : ResourceLocation.parse(fx));

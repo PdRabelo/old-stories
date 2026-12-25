@@ -111,7 +111,7 @@ SCHEMA = {
     "particle": {
         "sprite": "str", "frames": {"life", "loop", "random"}, "frame_ticks": "num",
         "blend": {"additive", "translucent"}, "bright": "bool",
-        "rate": "curve", "burst": "int", "shape": "shape", "offset": "vec",
+        "rate": "curve", "burst": "int", "shape": "shape", "offset": "vec", "lift": "num",
         "life": "range", "speed": "range",
         "dir": {"none", "out", "in", "up", "down", "forward", "back", "away"},
         "spread": "num", "gravity": "num", "drag": "num", "collide": "bool",
@@ -119,6 +119,8 @@ SCHEMA = {
         "turbulence": "obj:strength,scale,speed",
         "size": "curve", "size_var": "num", "color": "color", "alpha": "curve",
         "spin": "range", "roll": "bool", "ground_tint": "num", "along_path": "bool", "inherit": "num",
+        "own_scale": "num",     # tamanho vezes isto na primeira pessoa de quem carrega o efeito
+        "own_view": "bool",     # false: some na primeira pessoa de quem carrega o efeito
     },
     "sound": {
         "sound": "str", "every": "int", "volume": "num", "pitch": "num", "pitch_var": "num",
@@ -135,10 +137,17 @@ SCHEMA = {
     "mesh": {
         "form": {"funnel", "cylinder", "cone", "disc", "ring", "sphere"}, "segments": "int", "rings": "int",
         "radius": "curve", "height": "curve", "profile": "curve", "inner": "num", "offset": "vec",
-        "spin": "num", "twist": "num", "sway": "obj:amp,freq,speed", "ripple": "obj:amp,lobes,speed",
+        "spin": "num", "twist": "num", "lean": "vec2", "sway": "obj:amp,freq,speed", "ripple": "obj:amp,lobes,speed",
         "texture": "str", "repeat": "vec2", "scroll": "vec2",
         "blend": {"translucent", "additive", "emissive"}, "bright": "bool",
         "color": "color", "alpha": "curve", "fade": "vec2", "ground_tint": "num", "depth": "bool",
+        "aim": "bool", "axis": "vec", "along": "curve", "move": "obj:x,y,z",
+    },
+    "sheet": {
+        "plane": {"stand", "lay", "face"}, "radius": "curve", "width": "curve", "taper": "curve", "pivot": "num",
+        "lift": "curve", "side": "curve", "along": "curve", "off": "curve", "offset": "vec", "span": "obj:from,to,soft",
+        "texture": "str", "tile": "num", "scroll": "vec2", "blend": {"translucent", "additive"}, "bright": "bool",
+        "color": "color", "alpha": "curve",
     },
     "block_debris": {
         "rate": "curve", "burst": "int", "pick": "obj:radius,search,plants", "life": "range", "size": "range",
@@ -163,7 +172,10 @@ SCHEMA = {
         "anchor": {"origin", "strikes", "roots"}, "depth": "bool", "spin": "num",
     },
     "screen": {
-        "color": "color", "alpha": "curve", "vignette": "num", "texture": "str", "range": "vec2", "flash": "bool",
+        "color": "color", "alpha": "curve", "vignette": "num", "texture": "str", "range": "vec2", "flash": "bool", "own_only": "bool",
+    },
+    "hue_keep": {
+        "strength": "curve", "hue": "vec2", "soft": "num", "min_sat": "num",
     },
     "ribbon": {
         "age": "num", "max_length": "num", "min_step": "num", "width": "curve", "color": "color", "alpha": "curve",
@@ -173,6 +185,7 @@ SCHEMA = {
     "blade": {
         "age": "num", "inner": "num", "outer": "num", "color": "color", "alpha": "curve", "texture": "str",
         "blend": {"translucent", "additive"}, "bright": "bool", "demo": "obj:height,radius,from_deg,to_deg",
+        "line": "num", "grow": "curve", "own_scale": "num", "lift": "num",
     },
     "camera_shake": {
         "intensity": "curve", "pulse": "obj:every,decay,floor", "range": "vec2", "freq": "num", "roll": "num",
@@ -215,11 +228,13 @@ class Fx:
     """Um efeito V2 (vira `assets/oldstories/fx/<ident>.json`)."""
 
     def __init__(self, ident, name, radius=1.0, length=None, namespace="oldstories", sustain=None, hold=None,
-                 steps=None):
+                 steps=None, turn=False, bone_at=None):
         self.ident, self.name, self.radius, self.length = ident, name, radius, length
         self.namespace = namespace
         self.sustain = tuple(int(x) for x in sustain) if sustain else None
         self.hold = hold
+        self.turn = turn              # preso a alguém: a frente gira com o corpo dele (padrão: a de quando nasceu)
+        self.bone_at = bone_at        # preso a um osso: a origem a esta fração do caminho até a ponta (padrão 1)
         self.steps = steps            # {"stride": 0.8, "reach": 1.0}: passos de quem anda dentro (FxInstance)
         self.layers: list[dict] = []
 
@@ -247,8 +262,19 @@ class Fx:
 
     def mesh(self, name, at=0, **kw):
         """Geometria procedural texturizada (FxMeshLayer): funil, cilindro, cone, disco, anel, esfera, com giro,
-        torção, balanço, ondulação e UV correndo. A textura mora em `textures/fx/<nome>.png` (`world_textures()`)."""
+        torção, balanço, ondulação e UV correndo. A textura mora em `textures/fx/<nome>.png` (`world_textures()`).
+        `lean` [x, z] (tubos e esfera): quantos blocos o topo cai para a frente e para a direita (× altura^1,5: curva
+        de garra, não poste torto).
+        Malha deitada: `axis` [x, y, z] é para onde a altura dela aponta, na base do efeito; `aim=True` faz a altura apontar para a
+        direção 3D viva do efeito (projétil: a velocidade; preso a alguém: o olhar; solto: a direção do pacote), para cima e para
+        baixo também. `along` (curva, blocos) desliza a malha no próprio eixo e `move` {x, y, z} (curvas, blocos) soma ao
+        `offset` no tempo da camada: a peça que voa até o lugar dela. Exemplo: `stone_lance.py`. Na prévia, `motion["aim"]`."""
         return self.layer("mesh", name, at, **kw)
+
+    def sheet(self, name, at=0, **kw):
+        """Folha fina esticada ao longo da linha do efeito (`SheetLayer` em `sim.py`, `FxSheetLayer` no jogo): origem no meio, raio =
+        meio comprimento. Exemplo: `ley_line.py`."""
+        return self.layer("sheet", name, at, **kw)
 
     def block_debris(self, name, at=0, **kw):
         """Pedaços com a textura do chão do lugar (FxDebrisLayer), em órbita em volta do eixo do efeito. Na prévia,
@@ -276,8 +302,16 @@ class Fx:
 
     def screen(self, name, at=0, **kw):
         """Sobreposição na tela de quem está perto (FxScreenLayer): cor, alfa, vinheta (textura esticada) e `range`
-        [cheio, some] em blocos. `flash=True` marca clarão: a opção "reduzir clarões" corta a camada."""
+        [cheio, some] em blocos. `flash=True` marca clarão: a opção "reduzir clarões" corta a camada.
+        `own_only=True`: só na tela de quem carrega o efeito, em qualquer câmera (a distância não conta)."""
         return self.layer("screen", name, at, **kw)
+
+    def hue_keep(self, name, at=0, **kw):
+        """Tira as cores da tela, menos as de uma faixa de matiz (FxHueKeepLayer, pós-processamento), só na tela de quem
+        carrega o efeito, em qualquer câmera. `strength` 0..1 ao longo da camada (a entrada e a saída são dela), `hue`
+        [de, até] em graus (0 vermelho, 120 verde, 240 azul; pode cruzar o 360), `soft` graus de queda fora da faixa,
+        `min_sat` a saturação abaixo da qual a cor sai mesmo dentro dela. As camadas `screen` ficam por cima, com cor."""
+        return self.layer("hue_keep", name, at, **kw)
 
     def camera_shake(self, name, at=0, **kw):
         """Tremor de câmera (FxShakeLayer): `intensity` em graus, `pulse` {every, decay, floor}, `range` [cheio, some]
@@ -295,7 +329,12 @@ class Fx:
         """Rastro de lâmina (FxBladeLayer, R5 do Campeão Caído): a faixa entre o punho e a ponta do osso a que o
         efeito está preso, amostrada a cada quadro, de agora para trás até `age` ticks; `inner`/`outer` = frações do
         pivô até a ponta; `color`/`alpha` na idade (0 agora, 1 `age` atrás); textura com `u` do punho à ponta e `v` na
-        idade. Sem osso (prévia, /osfx play), varre o `demo` {height, radius, from_deg, to_deg}."""
+        idade. Sem osso (prévia, /osfx play), varre o `demo` {height, radius, from_deg, to_deg}.
+
+        `line` (largura em blocos): em vez do rastro, uma tira virada para a câmera em cima do osso como ele está agora,
+        de `inner` até `inner + (outer - inner) * grow`; `grow`, `color` e `alpha` na vida da camada (0..1); textura com
+        `u` do punho à ponta e `v` na largura. É o que fica no fio de uma arma parada. `lift` (blocos) puxa a tira para a
+        câmera: 0,1 na arma e 0,2 no braço, senão ela some dentro da peça."""
         return self.layer("blade", name, at, **kw)
 
     # ------------------------------------------------------------------ medidas (mesma conta do Java)
@@ -379,6 +418,10 @@ class Fx:
                 d["hold"] = int(self.hold)
         if self.steps:
             d["steps"] = _plain(self.steps)
+        if self.turn:
+            d["turn"] = True
+        if self.bone_at is not None:
+            d["bone_at"] = self.bone_at
         d["layers"] = self.layers
         return d
 

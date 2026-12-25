@@ -24,7 +24,6 @@ import net.minecraft.server.packs.resources.Resource;
 final class DirtTextures {
     /** Pó entre as manchas: quanto do alfa delas. */
     private static final float FILM = 0.5F;
-
     private record Key(ResourceLocation base, StatusFxDefinitions.Tint tint) {}
 
     private static final Map<Key, Optional<ResourceLocation>> CACHE = new HashMap<>();
@@ -63,6 +62,13 @@ final class DirtTextures {
                         continue;
                     }
                     float n = noise(x / cell, y / cell, 1) * 0.68F + noise(x / cell * 2.3F, y / cell * 2.3F, 2) * 0.32F;
+                    if (tint.cracks() > 0) {                 // só as linhas: entre elas a pele fica inteira
+                        if (cracked(x, y, w > 64 ? 9F : 4.5F, tint.cracks())) {
+                            out.setPixelRGBA(x, y, 0xFF << 24 | channel(tint.b()) << 16 | channel(tint.g()) << 8
+                                    | channel(tint.r()));
+                        }
+                        continue;
+                    }
                     boolean patch = n < tint.dirt();
                     //  barro: tom que varia em degraus, com um resto do desenho de baixo
                     float lum = ((c & 0xFF) * 0.3F + (c >> 8 & 0xFF) * 0.59F + (c >> 16 & 0xFF) * 0.11F) / 255F;
@@ -82,6 +88,32 @@ final class DirtTextures {
             OldStories.LOGGER.error("pele suja de {}: {}", base, e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * Barro seco: cada casa de {@code cell} texels tem um ponto sorteado, e é rachadura o texel quase tão perto do segundo
+     * ponto quanto do primeiro, menos onde o ruído grande falha a linha. Mesma conta de {@code rachaduras} em
+     * {@code art/forge/melee/skills/stone_lance.py}.
+     */
+    private static boolean cracked(int x, int y, float cell, float width) {
+        int cx = (int) (x / cell);
+        int cy = (int) (y / cell);
+        double first = Double.MAX_VALUE;
+        double second = Double.MAX_VALUE;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                float qx = (cx + i + hash(cx + i + 8, cy + j + 8, 5)) * cell;
+                float qy = (cy + j + hash(cx + i + 8, cy + j + 8, 6)) * cell;
+                double d = Math.hypot(x + 0.5F - qx, y + 0.5F - qy);
+                if (d < first) {
+                    second = first;
+                    first = d;
+                } else if (d < second) {
+                    second = d;
+                }
+            }
+        }
+        return second - first < width * cell / 4.5F && noise(x / cell, y / cell, 7) > 0.27F;
     }
 
     private static int channel(float v) {

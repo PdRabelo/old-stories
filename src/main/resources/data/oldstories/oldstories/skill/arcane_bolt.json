@@ -7,9 +7,9 @@
   "charge_fx": "oldstories:arcane_bolt_charge",
   "target": {"type": "self"},
   "phases": {"active": {"ticks": 1}},
-  "ranks": {"max": 5, "values": {"events.bolt.damage.power": [40, 44, 48, 49, 52], "cost.mana": [7, 7, 8, 8, 9], "cooldown_ticks": [40, 38, 36, 36, 36], "events.bolt.range": [6, 8, 10, 12, 14]}, "milestones": {"3": {"charges": 2}, "5": {"events.bolt.pierce": 1}}, "notes": {"3": "Duas cargas: guarda um segundo disparo (a recarga enche uma por vez).", "5": "Atravessa o primeiro alvo e segue até o próximo."}},
+  "ranks": {"max": 5, "values": {"events.bolt.damage.power": [42, 46, 50, 51, 54], "cost.mana": [7, 7, 8, 8, 9], "cooldown_ticks": [40, 38, 36, 36, 36], "events.bolt.range": [6, 8, 10, 12, 14]}, "milestones": {"3": {"charges": 2}, "5": {"events.bolt.pierce": 1}}, "notes": {"3": "Duas cargas: guarda um segundo disparo (a recarga enche uma por vez).", "5": "Atravessa o primeiro alvo e segue até o próximo."}},
   "events": [
     {"phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:arcane_bolt_cast", "at": "caster"},
-    {"id": "bolt", "phase": "active", "tick": 0, "type": "projectile", "element": "arcane", "damage": {"power": 40}, "speed": 0.9, "muzzle": [0.5, 0.32, 0.32], "range": 6, "fx": "oldstories:arcane_bolt_flight", "fx_impact": "oldstories:arcane_bolt_impact", "fx_pierce": "oldstories:arcane_bolt_pierce"}
+    {"id": "bolt", "phase": "active", "tick": 0, "type": "projectile", "element": "arcane", "damage": {"power": 42}, "speed": 0.9, "muzzle": [0.5, 0.32, 0.32], "range": 6, "fx": "oldstories:arcane_bolt_flight", "fx_impact": "oldstories:arcane_bolt_impact", "fx_pierce": "oldstories:arcane_bolt_pierce"}
   ]
 }

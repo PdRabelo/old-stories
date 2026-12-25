@@ -94,6 +94,9 @@ final class FxLightLayer extends FxLayer {
 
     @Override
     void render(FxInstance instance, FxRender ctx) {
+        if (instance.inHand()) {
+            return;
+        }
         float tick = instance.renderTick(ctx.partialTick());
         float a = intensity(instance, tick);
         if (a <= 0.003F) {
@@ -137,6 +140,29 @@ final class FxLightLayer extends FxLayer {
             }
         } else {
             quad(vc, pose, ctx.camera(), o.add(off), l, u, rgb, a);
+        }
+    }
+
+    /** A luz em {@code centers} (já em relação à câmera, nos eixos do mundo): os rebites do escudo na mão. */
+    void renderAt(FxInstance instance, float partial, List<Vec3> centers, net.minecraft.client.renderer.MultiBufferSource buffers) {
+        float tick = instance.renderTick(partial);
+        float a = intensity(instance, tick);
+        float t = Mth.clamp(to > from ? (tick - from) / (to - from) : 0F, 0F, 1F);
+        float half = size.at(t) * instance.scale / 2;
+        if (a <= 0.003F || half <= 0.01F) {
+            return;
+        }
+        float[] rgb = new float[3];
+        color.at(t, rgb);
+        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vector3f left = camera.getLeftVector();
+        Vector3f up = camera.getUpVector();
+        Vec3 l = new Vec3(left.x(), left.y(), left.z()).scale(half);
+        Vec3 u = new Vec3(up.x(), up.y(), up.z()).scale(half);
+        VertexConsumer vc = buffers.getBuffer(depth ? FxRenderTypes.meshAdditive(texture) : FxRenderTypes.lightNoDepth(texture));
+        PoseStack.Pose pose = new PoseStack().last();
+        for (Vec3 c : centers) {
+            quad(vc, pose, Vec3.ZERO, c, l, u, rgb, a);
         }
     }
 

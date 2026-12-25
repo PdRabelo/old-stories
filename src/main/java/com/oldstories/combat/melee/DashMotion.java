@@ -45,6 +45,8 @@ public final class DashMotion {
     /** Ticks desde a parada (-1 = ainda não parou). */
     private int after = -1;
     private boolean canceled;
+    /** Ticks travado a mais depois do golpe (a prensa; o servidor diz). */
+    private int freeze;
 
     public DashMotion(DashPayload plan) {
         this.plan = plan;
@@ -86,6 +88,9 @@ public final class DashMotion {
             return arrive(player);
         }
         lastStep = Math.min(plan.speed(), go);
+        if (plan.grounded() && player.onGround() && !hasGround(player, lastStep)) {
+            return arrive(player);
+        }
         lastPos = player.position();
         push(player, lastStep);
         return false;
@@ -125,6 +130,20 @@ public final class DashMotion {
             left = firstAlong + first.getBbWidth() / 2.0 + half + plan.behind();
         }
         return left;
+    }
+
+    /** Há chão para o próximo passo, a até um bloco de altura: parede e buraco não. */
+    private boolean hasGround(Player player, double step) {
+        Vec3 at = player.position().add(dir.scale(step + player.getBbWidth() / 2.0));
+        return !Double.isNaN(WindupServer.ground(player.level(), player, at, 1.05, 1.05));
+    }
+
+    /** O servidor parou a corrida (prensa, mob grande demais). */
+    public void stop(Player player, int freeze) {
+        this.freeze = freeze;
+        if (after < 0) {
+            arrive(player);
+        }
     }
 
     private boolean arrive(Player player) {
@@ -179,17 +198,17 @@ public final class DashMotion {
     }
 
     public boolean finished() {
-        return canceled || after > plan.strikeDelay() + plan.recover();
+        return canceled || after > plan.strikeDelay() + freeze + plan.recover();
     }
 
     /** O golpe ainda não saiu: não anda, não pula, não agacha. */
     public boolean rooted() {
-        return !finished() && after <= plan.strikeDelay();
+        return !finished() && after <= plan.strikeDelay() + freeze;
     }
 
     /** A esquiva corta a recuperação, nunca a corrida nem o golpe. */
     public boolean canDodge() {
-        return finished() || after > plan.strikeDelay();
+        return finished() || after > plan.strikeDelay() + freeze;
     }
 
     /** Fração da velocidade de andar agora. */

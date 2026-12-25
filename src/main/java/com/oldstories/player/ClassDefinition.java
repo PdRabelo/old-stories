@@ -1,6 +1,7 @@
 package com.oldstories.player;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
@@ -27,6 +28,8 @@ import net.minecraft.resources.ResourceLocation;
  *     "hand_elements": ["water", "earth"],      (opcional: partículas nas mãos no modo de combate)
  *     "terrain_affinity": true                  (opcional: o terreno muda forma e custo das skills V2; só
  *                                                o Elementalista, docs/FORJA_EFEITOS_V2.md 5.4)
+ *     "stats": {"can_dodge": 1}                 (opcional: o que a classe soma nos números do personagem,
+ *                                                {@link CharacterStats}; sem can_dodge a tecla de esquiva não faz nada)
  *   }
  *
  * <p>Classe <b>com</b> "trees": o jogador aprende as skills com pontos e monta a própria barra; o "skill_bar" é só a
@@ -37,7 +40,8 @@ import net.minecraft.resources.ResourceLocation;
  * recompensa de quest.
  */
 public record ClassDefinition(String name, List<ResourceLocation> skillBar, List<Element> handElements,
-                              boolean terrainAffinity, List<ResourceLocation> trees, List<Evolution> evolutions) {
+                              boolean terrainAffinity, List<ResourceLocation> trees, List<Evolution> evolutions,
+                              Map<String, Float> stats) {
 
     /**
      * Uma evolução: a classe, o nível mínimo e os pré-requisitos (basta um grupo de {@code any_of} estar completo;
@@ -65,7 +69,8 @@ public record ClassDefinition(String name, List<ResourceLocation> skillBar, List
             Element.CODEC.listOf().optionalFieldOf("hand_elements", List.of()).forGetter(ClassDefinition::handElements),
             Codec.BOOL.optionalFieldOf("terrain_affinity", false).forGetter(ClassDefinition::terrainAffinity),
             ResourceLocation.CODEC.listOf().optionalFieldOf("trees", List.of()).forGetter(ClassDefinition::trees),
-            Evolution.CODEC.listOf().optionalFieldOf("evolutions", List.of()).forGetter(ClassDefinition::evolutions)
+            Evolution.CODEC.listOf().optionalFieldOf("evolutions", List.of()).forGetter(ClassDefinition::evolutions),
+            Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("stats", Map.of()).forGetter(ClassDefinition::stats)
     ).apply(instance, ClassDefinition::new));
 
     public static final DataDefinitions<ClassDefinition> CLASSES =

@@ -1,0 +1,16 @@
+{
+  "name": "Golpe de Sangue: o risco no fio (katar)",
+  "radius": 1.0,
+  "length": 19,
+  "layers": [
+    {"type": "blade", "name": "corre", "from": 3, "to": 4, "grow": [[0, 0.35], [1, 1.0]],
+     "texture": "oldstories:shadow_line_live", "inner": 0.0, "outer": 1.0, "line": 0.055, "alpha": 1.0,
+     "blend": "translucent", "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1},
+    {"type": "blade", "name": "fica", "from": 5, "to": 15, "grow": 1.0,
+     "texture": "oldstories:shadow_line_live", "inner": 0.0, "outer": 1.0, "line": 0.055, "alpha": 1.0,
+     "blend": "translucent", "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1},
+    {"type": "blade", "name": "apaga", "from": 16, "to": 18, "grow": [[0, 0.8], [1, 0.2]],
+     "texture": "oldstories:shadow_line_0", "inner": 0.0, "outer": 1.0, "line": 0.055, "alpha": 1.0,
+     "blend": "translucent", "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1}
+  ]
+}

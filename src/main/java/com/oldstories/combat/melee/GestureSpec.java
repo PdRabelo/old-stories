@@ -23,10 +23,11 @@ import net.minecraft.resources.ResourceLocation;
  * @param freeze    ticks parado depois do fim do preparo
  * @param recover   ticks do fim do preparo até ficar livre
  * @param beats     os ticks da animação em que toca o {@code beat_fx}, nos pés e virado para a frente
+ * @param prepFx    presos ao corpo quando o preparo começa ({@link BoneFx})
  * @param breakPush empurrão (blocos por tick) que corta o preparo; atordoar corta sempre
  */
 public record GestureSpec(ResourceLocation anim, int windup, int freeze, int recover, List<Integer> beats,
-                          Optional<ResourceLocation> beatFx, float breakPush) {
+                          Optional<ResourceLocation> beatFx, float breakPush, List<BoneFx> prepFx) {
     public static final MapCodec<GestureSpec> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             ResourceLocation.CODEC.fieldOf("anim").forGetter(GestureSpec::anim),
             Codec.intRange(1, 200).fieldOf("windup").forGetter(GestureSpec::windup),
@@ -34,7 +35,8 @@ public record GestureSpec(ResourceLocation anim, int windup, int freeze, int rec
             Codec.intRange(1, 200).optionalFieldOf("recover", 12).forGetter(GestureSpec::recover),
             Codec.intRange(0, 200).listOf().optionalFieldOf("beats", List.of()).forGetter(GestureSpec::beats),
             ResourceLocation.CODEC.optionalFieldOf("beat_fx").forGetter(GestureSpec::beatFx),
-            Codec.floatRange(0F, 10F).optionalFieldOf("break_push", 0.7F).forGetter(GestureSpec::breakPush)
+            Codec.floatRange(0F, 10F).optionalFieldOf("break_push", 0.7F).forGetter(GestureSpec::breakPush),
+            BoneFx.CODEC.listOf().optionalFieldOf("prep_fx", List.of()).forGetter(GestureSpec::prepFx)
     ).apply(i, GestureSpec::new));
 
     /** O tick de verdade de uma batida, com a conjuração durando {@code cast}. */

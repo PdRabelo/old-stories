@@ -27,7 +27,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "23";
+    private static final String PROTOCOL_VERSION = "27";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -57,7 +57,13 @@ public final class ModNetwork {
         registrar.playToServer(UseSkillPayload.TYPE, UseSkillPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
-                        SkillManager.tryUse(player, payload.slot());
+                        SkillManager.tryUse(player, payload.slot(), payload.forward(), payload.left(), true);
+                    }
+                }));
+        registrar.playToServer(ReleaseSkillPayload.TYPE, ReleaseSkillPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        SkillManager.releaseKey(player, payload.slot());
                     }
                 }));
 
@@ -77,6 +83,9 @@ public final class ModNetwork {
         // modo de depuração dos chefes (R0 da reforma do Campeão Caído)
         registrar.playToClient(BossDebugPayload.TYPE, BossDebugPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientBridge.bossDebug.accept(payload)));
+        // falas do chefe (R7): o cliente desenha, presas a quem fala
+        registrar.playToClient(BossLinePayload.TYPE, BossLinePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.bossLine.accept(payload)));
 
         registrar.playToClient(FxPlayPayload.TYPE, FxPlayPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientBridge.playFx.accept(payload)));
@@ -109,6 +118,29 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> ClientBridge.skillAnim.accept(payload)));
         registrar.playToClient(WindupPayload.TYPE, WindupPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientBridge.windup.accept(payload)));
+        registrar.playToClient(DashStopPayload.TYPE, DashStopPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.dashStop.accept(payload)));
+        registrar.playToClient(HeldFxPayload.TYPE, HeldFxPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.heldFx.accept(payload)));
+        registrar.playToClient(GripPayload.TYPE, GripPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.grip.accept(payload)));
+        // Linha de Ley: o servidor abre o risco, o cliente o devolve pronto
+        registrar.playToClient(LeyLinePayload.TYPE, LeyLinePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.leyLine.accept(payload)));
+        registrar.playToServer(LeyDrawnPayload.TYPE, LeyDrawnPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        com.oldstories.spell.LeyLine.receive(player, payload);
+                    }
+                }));
+        registrar.playToClient(LeapPayload.TYPE, LeapPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.leap.accept(payload)));
+        registrar.playToServer(LeapLandPayload.TYPE, LeapLandPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        com.oldstories.combat.melee.LeapServer.landed(player);
+                    }
+                }));
         registrar.playToServer(DashArrivePayload.TYPE, DashArrivePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {

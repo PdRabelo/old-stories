@@ -1,0 +1,11 @@
+{
+  "name": "Lâmina Faminta: a cura (som)",
+  "radius": 1.0,
+  "length": 5,
+  "layers": [
+    {"type": "sound", "name": "som_engole", "from": 0, "to": 0,
+     "sound": "oldstories:fx.hungry_blade_gulp", "volume": 0.45, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_batida", "from": 3, "to": 3,
+     "sound": "oldstories:fx.hungry_blade_beat", "volume": 0.45, "pitch_var": 0.04, "source": "player"}
+  ]
+}

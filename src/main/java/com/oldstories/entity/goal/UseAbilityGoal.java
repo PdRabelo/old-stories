@@ -39,7 +39,7 @@ public final class UseAbilityGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (mob.isReturningHome()) {
+        if (mob.isReturningHome() || mob.isSilenced() || com.oldstories.combat.melee.WeaponEffects.isStunned(mob)) {
             return false;
         }
         LivingEntity candidate = mob.getTarget();
@@ -75,11 +75,19 @@ public final class UseAbilityGoal extends Goal {
             current.anim().ifPresent(anim -> geo.playAction(anim, current.animTicks()));
         }
         current.onStart(mob, origin);
+        if (current.hurts()) {
+            com.oldstories.lab.LabTap.abilityStarted(mob, labName(current), origin, current.radius(),
+                    current.windupTicks(), target);
+        }
+    }
+
+    private static String labName(MobAbility ability) {
+        return "hab:" + ability.anim().orElse(ability.type());
     }
 
     @Override
     public boolean canContinueToUse() {
-        return current != null && mob.isAlive() && !mob.isReturningHome();
+        return current != null && mob.isAlive() && !mob.isReturningHome() && !com.oldstories.spell.Airborne.is(mob);
     }
 
     @Override
@@ -100,6 +108,9 @@ public final class UseAbilityGoal extends Goal {
         current.tickWindup(mob, ticks, origin);
         if (ticks >= current.windupTicks()) {
             current.execute(mob, target, origin);
+            if (current.hurts()) {
+                com.oldstories.lab.LabTap.abilityLanded(mob, labName(current), origin, current.radius(), target);
+            }
             current = null;
         }
     }

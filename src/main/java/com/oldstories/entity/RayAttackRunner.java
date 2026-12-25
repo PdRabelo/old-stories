@@ -41,6 +41,8 @@ final class RayAttackRunner {
     private static final int BEAM_PARTICLE_TICKS = 2;
     /** Folga do acerto além da espessura, em blocos. */
     private static final double HIT_MARGIN = 0.1;
+    /** Até quantos ticks à frente a mira com "lead" se adianta. */
+    private static final int LEAD_TICKS = 12;
     private static final int BEAM_ID = 100;
     private static final int SHOT_ID = 200;
 
@@ -143,11 +145,18 @@ final class RayAttackRunner {
         }
         Vec3 local = ray.origin().scale(mob.getScale());
         Vec3 from = toWorld(local);
+        if (tick == ray.aimTick() || tick == ray.lockTick()) {
+            com.oldstories.lab.LabTap.rayAimed(mob, ray.lead(), ray.lockTick() - tick, ray.tick() - tick);
+        }
         if (tick == ray.aimTick()) {
             ray.aimSound().ifPresent(sound -> sound.play(level, mob));
         }
         if (tick <= ray.lockTick() || rayAim[index] == null) {
             rayAim[index] = aimPoint(target, from);
+            if (ray.lead() > 0F && target != null) {
+                rayAim[index] = rayAim[index].add(mob.predictPosition(target, Math.min(LEAD_TICKS, ray.tick() - tick))
+                        .subtract(target.position()).scale(ray.lead()));
+            }
         }
         if (tick == ray.lockTick()) {
             ray.lockSound().ifPresent(sound -> sound.play(level, mob));
@@ -164,10 +173,12 @@ final class RayAttackRunner {
         shots.add(new Shot(new Line(SHOT_ID + (shotCounter++ % 1000), local, end, ray.rgb(), ray.width(),
                 STYLE_SHOT)));
         float damage = (float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * ray.damage();
+        boolean struck = false;
         for (Player player : playersOnLine(level, from, end, ray.width() * 0.5 + HIT_MARGIN)) {
             if (!hurt(player, damage)) {
                 continue;
             }
+            struck |= player == target;
             for (MobEffectInstance effect : ray.effects()) {
                 player.addEffect(new MobEffectInstance(effect));
             }
@@ -181,6 +192,7 @@ final class RayAttackRunner {
                 player.hurtMarked = true;
             }
         }
+        com.oldstories.lab.LabTap.rayFired(mob, from, end, struck, target);
         burstAt(level, ray.particles(), end);
     }
 
@@ -189,6 +201,9 @@ final class RayAttackRunner {
     private void tickBeam(ServerLevel level, MobBeam beam, int tick, LivingEntity target) {
         if (tick < beam.aimTick() || tick > beam.endTick()) {
             return;
+        }
+        if (tick == beam.aimTick()) {
+            com.oldstories.lab.LabTap.beamAimed(mob, beam.turnSpeed(), beam.startTick() - tick, beam.endTick() - tick);
         }
         Vec3 local = beam.origin().scale(mob.getScale());
         Vec3 from = toWorld(local);
@@ -225,14 +240,17 @@ final class RayAttackRunner {
         }
         if (elapsed % beam.intervalTicks() == 0) {
             float damage = (float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE) * beam.damage();
+            boolean struck = false;
             for (Player player : playersOnLine(level, from, end, beam.width() * 0.5 + HIT_MARGIN)) {
                 if (!hurt(player, damage)) {
                     continue;
                 }
+                struck |= player == target;
                 for (MobEffectInstance effect : beam.effects()) {
                     player.addEffect(new MobEffectInstance(effect));
                 }
             }
+            com.oldstories.lab.LabTap.beamTick(mob, from, end, struck, target);
         }
         if (elapsed % BEAM_PARTICLE_TICKS == 0) {
             burstAt(level, beam.particles(), end);

@@ -1,0 +1,25 @@
+{
+  "name": "Piscar: o fio",
+  "radius": 4.0,
+  "length": 8,
+  "layers": [
+    {"type": "mesh", "name": "fio", "from": 0, "to": 7, "essential": true, "form": "cylinder",
+     "segments": 6, "rings": 20, "radius": [[0, 0.01], [0.3, 0.007], [1, 0.003]], "height": 0.012,
+     "lean": [4.0, 0], "texture": "oldstories:blink_thread", "repeat": [1, 1], "blend": "additive",
+     "bright": true, "color": [[0, "#f6f3ff"], [0.15, "#c4a0ff"], [1, "#a47cf0"]],
+     "alpha": {"points": [[0, 1], [0.4, 0.85], [1, 0]], "ease": "smooth"}, "fade": [0.05, 0.1]},
+    {"type": "particle", "name": "runas", "from": 0, "to": 0, "burst": 11, "essential": true,
+     "sprite": "oldstories:rune_mote", "frames": "random", "bright": true,
+     "shape": {"kind": "line", "length": 3.44}, "offset": [2.0, 0, 0], "life": [6, 10], "dir": "forward",
+     "speed": [0.02, 0.05], "roll": false, "gravity": -0.002, "size": [[0, 0.09], [1, 0.06]],
+     "size_var": 0.35, "turbulence": {"strength": 0.01, "scale": 0.6, "speed": 0.1},
+     "color": [[0, "#f6f3ff"], [0.1, "#c4a0ff"], [1, "#a47cf0"]],
+     "alpha": {"points": [[0, 1], [0.5, 0.85], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "lascas", "from": 0, "to": 0, "burst": 16,
+     "sprite": "oldstories:rune_shard", "frames": "random", "bright": true,
+     "shape": {"kind": "line", "length": 3.2}, "offset": [2.0, 0, 0], "life": [5, 8], "dir": "forward",
+     "speed": [0.08, 0.2], "drag": 0.9, "spread": 0.015, "spin": [-0.3, 0.3],
+     "size": [[0, 0.055], [1, 0.02]], "color": [[0, "#f6f3ff"], [0.1, "#c4a0ff"], [1, "#a47cf0"]],
+     "alpha": [[0, 0.9], [1, 0]]}
+  ]
+}

@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.1,
   "texture": "oldstories:textures/entity/corrupted_wolf.png",
-  "size": "medium", "health": 75,
+  "size": "medium", "health": 41,
   "damage": 10,
   "defense": 2,
   "speed": 0.3,

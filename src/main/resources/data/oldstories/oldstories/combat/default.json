@@ -1,4 +1,6 @@
 {
+  "skill_use": {"queue_ticks": 8, "weapon_global_ticks": 4},
+  "potion": {"heal_ticks": 200, "heal_percent": [35, 50], "cooldown_ticks": 400},
   "base": {
     "max_health": 100,
     "max_mana": 50,
@@ -38,6 +40,7 @@
   "sweep_fraction": 0.25,
   "skill_points_per_level": 3,
   "out_of_combat": {
+    "health_regen_percent": 2,
     "delay_ticks": 100,
     "mana_regen_multiplier": 3
   }

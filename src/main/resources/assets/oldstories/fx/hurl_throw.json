@@ -1,0 +1,27 @@
+{
+  "name": "Arremesso: joga",
+  "radius": 1.0,
+  "length": 5,
+  "layers": [
+    {"type": "particle", "name": "empurra", "from": 0, "to": 0, "burst": 30, "essential": true,
+     "shape": {"kind": "cone", "angle": 36, "length": 0.4, "yaw": 180}, "offset": [-0.2, 0.18, 0],
+     "life": [9, 15], "dir": "away", "speed": [0.12, 0.32], "drag": 0.84, "size": [[0, 0.15], [1, 0.48]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": true,
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "torroes", "from": 0, "to": 0, "burst": 10,
+     "shape": {"kind": "cone", "angle": 34, "length": 0.2, "yaw": 180}, "offset": [-0.2, 0.2, 0],
+     "life": [9, 15], "dir": "away", "speed": [0.12, 0.26], "size": [[0, 0.075], [1, 0.06]],
+     "sprite": "oldstories:stone_chip", "frames": "random", "gravity": 0.045, "drag": 0.96,
+     "collide": true, "size_var": 0.45, "color": "#ffffff", "ground_tint": 1.0,
+     "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "camera_shake", "name": "tranco", "from": 0, "to": 3, "intensity": [[0, 0.6], [1, 0]],
+     "range": [2, 5], "freq": 8, "roll": 0.4},
+    {"type": "sound", "name": "som_throw", "from": 0, "to": 0, "sound": "oldstories:fx.hurl_throw",
+     "volume": 1.0, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_pe_0", "from": 0, "to": 0, "sound": "minecraft:block.grass.step",
+     "volume": 0.9, "pitch": 0.85, "pitch_var": 0.05, "source": "player", "surface": "step"},
+    {"type": "sound", "name": "som_pe_1", "from": 0, "to": 0, "sound": "minecraft:block.grass.step",
+     "volume": 0.9, "pitch": 0.7, "pitch_var": 0.05, "source": "player", "surface": "step"}
+  ]
+}

@@ -90,6 +90,9 @@ public final class ClientMelee {
         }
         ClientDash.tick(player);
         ClientWindup.tick(player);
+        ClientLeap.tick(player);
+        ClientGrip.tick(player);
+        ClientHeldFx.tick(player.level().getGameTime(), player.clientLevel);
         boolean holds = WeaponFamilies.holdsMelee(player);
         if (mc.screen == null && holds) {
             int clicks = 0;
@@ -125,7 +128,8 @@ public final class ClientMelee {
 
             @Override
             public boolean canAct() {
-                return MeleeServer.canAct(player) && !ClientDash.locked() && !ClientWindup.locked();
+                return MeleeServer.canAct(player) && !ClientDash.locked() && !ClientWindup.locked()
+                        && !ClientLeap.locked();
             }
         }, LISTENER);
         if (hitstopLeft > 0) {
@@ -167,6 +171,7 @@ public final class ClientMelee {
         }
         ClientDash.onInput(event.getInput());
         ClientWindup.onInput(event.getInput());
+        ClientLeap.onInput(event.getInput());
         float factor = MACHINE.moveFactor();
         if (player.isUsingItem() && !player.isPassenger() && ShieldBlock.isBlocking(player)) {
             factor *= MeleeRules.get().blockMove() / 0.2F;
@@ -181,7 +186,8 @@ public final class ClientMelee {
 
     /** A esquiva pode sair (no preparo e na recuperação, como dizem as regras {@code cancel}; parado ou carregando). */
     public static boolean canDodge() {
-        return MACHINE.canDodge(0) && ClientDash.canDodge() && ClientWindup.canDodge();
+        return MACHINE.canDodge(0) && ClientDash.canDodge() && ClientWindup.canDodge()
+                && ClientLeap.canDodge();
     }
 
     /** A esquiva saiu: cancela a recuperação, ou perde a carga. */
@@ -191,6 +197,7 @@ public final class ClientMelee {
         if (player != null) {
             ClientDash.dodged(player);
             ClientWindup.dodged(player);
+            ClientLeap.dodged(player);
         }
     }
 
@@ -225,6 +232,9 @@ public final class ClientMelee {
         REMOTE.clear();
         ClientDash.reset();
         ClientWindup.reset();
+        ClientHeldFx.reset();
+        ClientGrip.reset();
+        ClientLeap.reset();
         wasDown = false;
         hitstopLeft = 0;
     }

@@ -1,0 +1,15 @@
+{
+  "name": "Linha de Ley: silêncio",
+  "radius": 3.5,
+  "length": 4,
+  "layers": [
+    {"type": "sheet", "name": "fio", "from": 0, "to": 3, "essential": true, "plane": "face",
+     "width": [[0, 0.14], [1, 0.03]], "texture": "oldstories:ley_edge", "blend": "additive",
+     "color": "#f6f3ff", "alpha": 1.0},
+    {"type": "sheet", "name": "runas", "from": 0, "to": 3, "essential": true, "plane": "face",
+     "width": 0.5, "texture": "oldstories:ley_runes", "tile": 4.0, "blend": "additive",
+     "color": [[0, "#8a74c9"], [1, "#a98be6"]], "alpha": [[0, 0.5], [1, 1]]},
+    {"type": "screen", "name": "escuro", "from": 0, "to": 3, "color": "#1a1030",
+     "alpha": [[0, 0.12], [1, 0.42]], "range": [8, 18]}
+  ]
+}

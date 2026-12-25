@@ -1,0 +1,7 @@
+{
+  "name": "Fluxo de Mana",
+  "description": "A mana volta mais depressa, em combate também.",
+  "icon": "oldstories:skill_mana_flow",
+  "passive": {"stats": {"mana_regen": 0.4}},
+  "ranks": {"max": 5, "values": {"passive.stats.mana_regen": [0.4, 0.8, 1.2, 1.6, 2.0]}, "milestones": {"5": {"passive.stats.mana_calm_ticks": 40, "passive.stats.mana_calm_bonus": 100}}, "notes": {"5": "Depois de 2 s sem conjurar, a mana volta em dobro."}}
+}

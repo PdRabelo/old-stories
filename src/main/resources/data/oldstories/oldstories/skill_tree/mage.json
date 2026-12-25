@@ -3,10 +3,13 @@
   "nodes": [
     {"skill": "oldstories:mana_flow", "pos": [0, 0], "name": "Fluxo de Mana"},
     {"skill": "oldstories:arcane_bolt", "pos": [3, 0]},
+    {"skill": "oldstories:ley_line", "pos": [4, 0], "name": "Linha de Ley", "requires": [{"skill": "oldstories:arcane_bolt", "rank": 3}],
+     "combos": ["Desequilibrado, Atordoado ou No ar: dói 35% mais", "Deixa Desequilibrado"]},
     {"skill": "oldstories:concentration", "pos": [6, 0], "name": "Concentração"},
 
     {"skill": "oldstories:arcane_barrier", "pos": [0, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}]},
-    {"skill": "oldstories:arcane_blast", "pos": [1, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 2}]},
+    {"skill": "oldstories:arcane_blast", "pos": [1, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}],
+     "combos": ["Deixa Desequilibrado"]},
     {"skill": "oldstories:stone_lance", "pos": [2, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}],
      "combos": ["Molhado + terra: Lamaçal", "No ar + terra: Esmagar"]},
     {"skill": "oldstories:fireball", "pos": [3, 1], "requires": [{"skill": "oldstories:arcane_bolt", "rank": 1}],
@@ -18,6 +21,8 @@
 
     {"skill": "oldstories:arcane_blink", "pos": [0, 2], "name": "Piscar",
      "requires": [{"skill": "oldstories:arcane_blast", "rank": 3}, {"skill": "oldstories:arcane_barrier", "rank": 1}]},
+    {"skill": "oldstories:rune_swarm", "pos": [1, 2], "name": "Enxame Rúnico", "requires": [{"skill": "oldstories:arcane_blast", "rank": 1}],
+     "combos": ["Desequilibrado, Atordoado ou No ar: dói 35% mais", "A última seta deixa Desequilibrado"]},
     {"skill": "oldstories:tremor", "pos": [2, 2], "requires": [{"skill": "oldstories:stone_lance", "rank": 5}],
      "combos": ["Deixa No ar", "Molhado + terra: Lamaçal", "No ar + terra: Esmagar"]},
     {"skill": "oldstories:whirlwind", "pos": [5, 2], "requires": [{"skill": "oldstories:wind_blade", "rank": 5}],

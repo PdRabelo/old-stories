@@ -648,8 +648,9 @@ def animate(m):
 
 # =================================================================================== comportamento
 def mob_json(ident):
-    snd = lambda name, volume=1.0, pitch=1.0, jitter=0.08: {"sound": f"minecraft:{name}", "volume": volume,
-                                                           "pitch": pitch, "pitch_jitter": jitter}
+    # sons próprios (forja de som, receita `corrupted_wolf`): o volume acima de 1 só aumenta o alcance
+    own = lambda name, volume=1.0, jitter=0.04: {"sound": f"oldstories:fx.mob_corrupted_wolf_{name}", "volume": volume,
+                                                 "pitch": 1.0, "pitch_jitter": jitter}
     dust = lambda tick_, count, offset, spread, scale=0.9: {
         "tick": tick_, "particle": {"type": "minecraft:dust", "color": [0.76, 0.35, 0.55], "scale": scale},
         "count": count, "offset": offset, "spread": spread, "speed": 0.02}
@@ -671,10 +672,10 @@ def mob_json(ident):
         "drops": [{"item": "minecraft:rotten_flesh", "chance": 0.6, "min": 1, "max": 2},
                   {"item": "minecraft:leather", "chance": 0.2}],
         "sounds": {
-            "ambient": snd("entity.wolf.whine", 0.6, 0.55, 0.12),
+            "ambient": own("ambient", 0.55, 0.06),
             "ambient_interval_ticks": 180,
-            "hurt": snd("entity.wolf.hurt", 0.9, 0.62),
-            "death": snd("entity.wolf.death", 1.0, 0.6),
+            "hurt": own("hurt", 0.9),
+            "death": own("death", 1.0, 0.03),
         },
         "spacing": {"after": ["bite"], "chance": 0.35, "distance": 3.3, "min_ticks": 18, "max_ticks": 30, "circle_degrees": 25, "speed": 1.2, "next": "pounce", "needs_next": True},
         "model": {
@@ -689,27 +690,29 @@ def mob_json(ident):
             "attacks": [
                 {"anim": "bite", "weight": 3, "min_range": 0.0, "max_range": 1.1,
                  "length_ticks": round(BITE_LEN * 20), "cooldown_ticks": 18, "turn_speed": 26,
-                 "sound": snd("entity.wolf.growl", 0.9, 0.62),
+                 "sound": own("bite_warn", 0.9, 0.03),
                  "lunges": [{"tick": tick(BITE_HIT_1) - 2, "forward": 0.18},
                             {"tick": tick(BITE_HIT_2) - 2, "forward": 0.18}],
                  "hits": [{"tick": tick(BITE_HIT_1), "damage": 0.7, "reach": 0.55, "arc": 100,
-                           "sound": snd("entity.fox.bite", 1.0, 0.6)},
+                           "sound": own("bite", 1.0)},
                           {"tick": tick(BITE_HIT_2), "damage": 0.7, "reach": 0.55, "arc": 100, "knockback": 0.2,
-                           "sound": snd("entity.fox.bite", 1.0, 0.5)}]},
+                           "sound": own("bite_two", 1.0)}]},
                 {"anim": "pounce", "weight": 4, "min_range": 2.5, "max_range": 5.0,
                  "length_ticks": round(POUNCE_LEN * 20) + 1, "cooldown_ticks": 20, "turn_speed": 20,
                  "recharge_ticks": 120,
-                 # o aviso por som: um ganido agudo assim que começa a armar
-                 "sound": snd("entity.wolf.whine", 1.6, 1.35, 0.04),
+                 # o aviso por som: o ganido dobrado, que cala quando ele sai do chão (alcance maior: é o aviso do golpe mais perigoso)
+                 "sound": own("pounce_warn", 1.4, 0.03),
                  "effects": [dust(4, 8, [0.3, 1.2, 0.0], [0.3, 0.2, 0.4]),
                              dust(10, 14, [0.3, 1.2, 0.0], [0.35, 0.25, 0.45], 1.1),
                              dust(16, 22, [0.3, 1.2, 0.0], [0.4, 0.3, 0.5], 1.3),
                              {"tick": end, "particle": {"type": "minecraft:dust_plume"}, "count": 18,
                               "anchor": "ground", "shape": "disc", "radius": 0.8, "speed": 0.05},
                              dust(end + 10, 10, [0.0, 0.5, 0.0], [0.5, 0.2, 0.5], 0.8)],
+                 # toca sempre, acertando ou não: a saída do chão e a queda (o golpe esquivado não fica mudo)
+                 "sounds": [dict(own("pounce_leap", 0.9), tick=tick(POUNCE_JUMP)), dict(own("pounce_land", 1.0), tick=tick(POUNCE_LAND))],
                  "lunges": [{"tick": tick(POUNCE_JUMP), "forward": POUNCE_FORWARD, "up": POUNCE_UP, "aim": True}],
                  "hits": [{"tick": tick(POUNCE_HIT), "damage": 1.5, "reach": 0.9, "arc": 120, "lock_ticks": 4, "knockback": 0.9,
-                           "lift": 0.12, "sound": snd("entity.fox.bite", 1.3, 0.45)}]},
+                           "lift": 0.12, "sound": own("pounce_bite", 1.1)}]},
             ],
         },
     }

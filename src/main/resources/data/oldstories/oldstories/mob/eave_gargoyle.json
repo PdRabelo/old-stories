@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/eave_gargoyle.png",
-  "size": "small", "nature": "construct", "health": 55,
+  "size": "small", "nature": "construct", "health": 25,
   "damage": 7,
   "defense": 5,
   "speed": 0.27,

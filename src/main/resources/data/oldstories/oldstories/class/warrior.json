@@ -1,6 +1,7 @@
 {
   "name": "Guerreiro",
   "trees": ["oldstories:warrior"],
+  "stats": {"can_dodge": 1},
   "evolutions": [
     {"class": "oldstories:paladin", "level": 20, "any_of": [[{"skill": "oldstories:riposte"}]]},
     {"class": "oldstories:dark_knight", "level": 20, "any_of": [[{"skill": "oldstories:last_breath"}]]},

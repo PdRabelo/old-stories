@@ -1,7 +1,7 @@
 package com.oldstories.player;
 
 /**
- * Fórmulas de progressão do personagem que ainda não foram para o JSON (nível, XP, regeneração de vida, recarga
+ * Fórmulas de progressão do personagem que ainda não foram para o JSON (nível, XP, recarga
  * global). Vida, mana e sua regeneração, stamina, dano físico, crítico, esquiva e o resto estão em
  * {@link CombatRules} e {@link CharacterStats}.
  */
@@ -12,10 +12,6 @@ public final class StatFormulas {
     public static final int BASE_ATTRIBUTE = 1;
     public static final int POINTS_PER_LEVEL = 3;
 
-    /** Ticks sem levar dano antes de a vida começar a regenerar (20 ticks = 1 segundo). */
-    public static final int HEALTH_REGEN_DELAY_TICKS = 100;
-    /** Fração da vida máxima regenerada por segundo, fora de combate. */
-    public static final float HEALTH_REGEN_PER_SECOND = 0.02F;
     /**
      * Versão das regras de combate (sobe a cada /reload): os números guardados no {@link PlayerStats} são recalculados
      * quando ela muda. Vida, mana, stamina e o resto vêm de {@link CharacterStats} (JSON), não mais daqui.
@@ -48,13 +44,14 @@ public final class StatFormulas {
 
     /**
      * A velocidade de conjuração ({@code cast_speed}, hoje da DES; docs/EQUIPAMENTO.md 3.4) encurta o tempo de
-     * conjuração. Sem cast continua sem cast.
+     * conjuração, até o mínimo de 5 ticks (ou o próprio tempo da skill, se já é menor: o Golpe de Escudo bate no 4). Sem
+     * cast continua sem cast.
      */
     public static int castTicks(int baseTicks, float castSpeed) {
         if (baseTicks <= 0) {
             return 0;
         }
-        return Math.max(5, Math.round(baseTicks * 100F / (100F + Math.max(0F, castSpeed))));
+        return Math.max(Math.min(5, baseTicks), Math.round(baseTicks * 100F / (100F + Math.max(0F, castSpeed))));
     }
 
     /** XP necessária para sair do nível atual. Zero no nível máximo. */

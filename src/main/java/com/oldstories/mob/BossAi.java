@@ -63,11 +63,13 @@ public record BossAi(List<Curve> phases, Map<String, Tactic> tactics, Map<String
      * <li>punish: o peso da leitura do jogador no sorteio (0 = ignora o hábito).</li>
      * <li>ricochet_hops: quantos pilares a mais o ricochete visita antes do corte.</li>
      * <li>arc_mul: multiplica a abertura dos impactos (golpes "mais abertos").</li>
+     * <li>backstep_counter: chance de o salto para trás (de quem apanhou) já emendar um golpe, sem pausa.</li>
      * </ul>
      */
     public record Curve(float anticipation, float windupRate, float recovery, int patienceMin, int patienceMax,
-                        float chain, float feint, float hitch, float punish, int ricochetHops, float arcMul) {
-        public static final Curve NEUTRAL = new Curve(0F, 1F, 1F, 0, 0, 0F, 0F, 0F, 0F, 0, 1F);
+                        float chain, float feint, float hitch, float punish, int ricochetHops, float arcMul,
+                        float backstepCounter) {
+        public static final Curve NEUTRAL = new Curve(0F, 1F, 1F, 0, 0, 0F, 0F, 0F, 0F, 0, 1F, 0F);
 
         public static final Codec<Curve> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.floatRange(0F, 1.5F).optionalFieldOf("anticipation", 0F).forGetter(Curve::anticipation),
@@ -80,7 +82,8 @@ public record BossAi(List<Curve> phases, Map<String, Tactic> tactics, Map<String
                 Codec.floatRange(0F, 1F).optionalFieldOf("hitch", 0F).forGetter(Curve::hitch),
                 Codec.floatRange(0F, 3F).optionalFieldOf("punish", 0F).forGetter(Curve::punish),
                 Codec.intRange(0, 4).optionalFieldOf("ricochet_hops", 0).forGetter(Curve::ricochetHops),
-                Codec.floatRange(0.5F, 2F).optionalFieldOf("arc_mul", 1F).forGetter(Curve::arcMul)
+                Codec.floatRange(0.5F, 2F).optionalFieldOf("arc_mul", 1F).forGetter(Curve::arcMul),
+                Codec.floatRange(0F, 1F).optionalFieldOf("backstep_counter", 0F).forGetter(Curve::backstepCounter)
         ).apply(instance, Curve::new));
     }
 

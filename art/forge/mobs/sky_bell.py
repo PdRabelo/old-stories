@@ -426,8 +426,9 @@ def hurt(m, ch):
 # ======================================================================================== comportamento
 
 def mob_json(ident, name):
-    chime = {"sound": "minecraft:block.amethyst_block.resonate", "volume": 0.9, "pitch": 1.8}
-    sting_snd = {"sound": "minecraft:entity.bee.sting", "volume": 0.7, "pitch": 1.7}
+    # sons próprios (art/forge/sound/receitas/sky_bell.py): `oldstories:fx.mob_sky_bell_<gesto>`; tom 1.0, o volume acerta o conjunto
+    snd = lambda name, volume=1.0, pitch=1.0, jitter=0.04: {"sound": f"oldstories:fx.mob_sky_bell_{name}", "volume": volume,
+                                                           "pitch": pitch, "pitch_jitter": jitter}
     mote = lambda tick, n, spread: {"tick": tick, "particle": {"type": "minecraft:end_rod"}, "count": n,
                                     "offset": [0, 0.7, 0], "spread": spread, "speed": 0.03}
     return {
@@ -435,27 +436,31 @@ def mob_json(ident, name):
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "small", "health": 38, "damage": 8, "defense": 1, "speed": 0.20, "follow_range": 16, "xp": 30,
         "coins_min": 2, "coins_max": 5,
+        # o canto (raro, só parado) e as vozes de dor e morte; no combate falam os golpes
+        "sounds": {"ambient": snd("ambient", 0.7, 1.0, 0.03), "ambient_interval_ticks": 520,
+                   "hurt": snd("hurt", 0.9, 1.0, 0.04), "death": snd("death", 1.0, 1.0, 0.02)},
         "model": {
             "geo": f"oldstories:{ident}", "width": 0.9, "height": 1.8, "hurt_ticks": 12,
             "flight": {"hover_height": 1.3, "max_height": 4.5, "climb_speed": 0.06, "combat_height": 0.6,
                        "flying_speed": 0.32},
             "attacks": [
                 {"anim": "dive", "weight": 1, "min_range": 2.2, "max_range": 5.5, "length_ticks": TICKS(DIVE_LEN),
-                 "cooldown_ticks": 50, "turn_speed": 14, "sound": chime,
+                 "cooldown_ticks": 50, "turn_speed": 14, "sound": snd("dive_warn", 1.0, 1.0, 0.02),
                  "effects": [mote(2, 6, [0.25, 0.2, 0.25]), mote(8, 8, [0.3, 0.3, 0.3]), mote(11, 10, [0.15, 0.4, 0.15])],
                  "lunges": [{"tick": 3, "up": 0.12}, {"tick": TICKS(DIVE_SWOOP), "forward": 1.0}],
                  "hits": [{"tick": TICKS(DIVE_HIT), "damage": 1.0, "reach": 0.9, "arc": 120, "knockback": 0.6,
-                           "lift": 0.15, "sound": sting_snd,
+                           "lift": 0.15, "sound": snd("dive_hit", 1.0),
                            "particles": [{"particle": {"type": "minecraft:end_rod"}, "count": 14, "anchor": "mob",
                                           "offset": [0, 0.6, 0.5], "spread": [0.35, 0.3, 0.35], "speed": 0.12}]}]},
                 {"anim": "sting", "weight": 1, "min_range": 0, "max_range": 2.4, "length_ticks": TICKS(STING_LEN),
                  "cooldown_ticks": 24, "turn_speed": 20,
-                 "sound": {"sound": "minecraft:block.amethyst_block.chime", "volume": 0.8, "pitch": 1.7},
+                 "sound": snd("sting_warn", 0.9),
+                 "sounds": [dict(snd("sting_lash", 1.0), tick=TICKS(STING_HIT_1)), dict(snd("sting_lash", 1.0), tick=TICKS(STING_HIT_2))],         # o fio corta o ar mesmo esquivado; o contato é do acerto
                  "effects": [mote(3, 4, [0.2, 0.2, 0.2])],
                  "hits": [{"tick": TICKS(STING_HIT_1), "damage": 0.55, "reach": 1.8, "arc": 80, "knockback": 0.1,
-                           "sound": sting_snd},
+                           "sound": snd("sting_hit", 1.0)},
                           {"tick": TICKS(STING_HIT_2), "damage": 0.55, "reach": 1.8, "arc": 80, "knockback": 0.3,
-                           "sound": sting_snd}]},
+                           "sound": snd("sting_hit", 1.0)}]},
             ],
             "ambient": [
                 {"particle": {"type": "minecraft:end_rod"}, "count": 1, "anchor": "mob", "offset": [0, 0.7, 0],

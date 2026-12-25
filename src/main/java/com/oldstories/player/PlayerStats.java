@@ -53,6 +53,8 @@ public class PlayerStats {
     private Map<String, Float> equipment = Map.of();
     /** O que as passivas aprendidas somam (docs/CLASSES_MAGO.md 6.1), posto pelo PlayerStatsManager.refresh. */
     private Map<String, Float> passives = Map.of();
+    /** O que um estado passageiro soma (Inabalável, Sangue Quente); não é salvo. Posto pelo {@code WarriorStates}. */
+    private Map<String, Float> passing = Map.of();
     /** Os números calculados; null = recalcular (mudou nível, atributo, equipamento ou as regras). */
     private CharacterStats cached;
     private int cachedVersion = -1;
@@ -96,6 +98,11 @@ public class PlayerStats {
                 passives.forEach((k, v) -> merged.merge(k, v, Float::sum));
                 extra = merged;
             }
+            if (!passing.isEmpty()) {
+                Map<String, Float> merged = new HashMap<>(extra);
+                passing.forEach((k, v) -> merged.merge(k, v, Float::sum));
+                extra = merged;
+            }
             cached = CharacterStats.compute(level, attributes, extra);
             cachedVersion = StatFormulas.rulesVersion();
         }
@@ -111,6 +118,15 @@ public class PlayerStats {
     public void setPassives(Map<String, Float> passives) {
         if (!passives.equals(this.passives)) {
             this.passives = Map.copyOf(passives);
+            this.cached = null;
+            markDirty();
+        }
+    }
+
+    /** Troca o que os estados passageiros somam; vai para o cliente na próxima sincronia. */
+    public void setPassing(Map<String, Float> passing) {
+        if (!passing.equals(this.passing)) {
+            this.passing = Map.copyOf(passing);
             this.cached = null;
             markDirty();
         }

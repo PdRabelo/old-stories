@@ -33,7 +33,7 @@ import net.minecraft.core.particles.ParticleTypes;
 public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, List<Phase> phases,
                       Map<String, Move> moves, Optional<Guard> guard, List<Line> lines, Optional<Music> music,
                       Optional<Defeat> defeat, Optional<Minion> minion, Optional<BossAi> ai,
-                      Optional<Partner> partner) {
+                      Optional<Partner> partner, Optional<Bar> bar) {
 
     public static final Codec<BossKit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Translucent.CODEC.optionalFieldOf("translucent").forGetter(BossKit::translucent),
@@ -46,17 +46,39 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
             Defeat.CODEC.optionalFieldOf("defeat").forGetter(BossKit::defeat),
             Minion.CODEC.optionalFieldOf("minion").forGetter(BossKit::minion),
             BossAi.CODEC.optionalFieldOf("ai").forGetter(BossKit::ai),
-            Partner.CODEC.optionalFieldOf("partner").forGetter(BossKit::partner)
+            Partner.CODEC.optionalFieldOf("partner").forGetter(BossKit::partner),
+            Bar.CODEC.optionalFieldOf("bar").forGetter(BossKit::bar)
     ).apply(instance, BossKit::new));
 
     /**
-     * Uma fala flutuante (text_display acima do mob): no evento "event" ("wake", "phase2", "phase3", "first_parry",
-     * "first_big_hit", "summon", "iai_first", "iai", "defeat"), depois de "delay_ticks", por "ticks". "voice":
-     * "champion" (branco-osso, parado) ou "entity" (violeta, tremendo, com "sound"). "key": chave de lang. "once": só
-     * na primeira vez. Várias falas do mesmo evento com "group" > 0 alternam (uma por vez).
+     * A barra do chefe, no cliente ({@code client.hud.BossBarHud}): "titles" = o nome de cada fase (chaves de lang), na
+     * ordem; aparece para quem está a até "range" blocos enquanto ele luta. As marcas são os "health_fraction" das fases.
+     */
+    public record Bar(List<String> titles, float range) {
+        public static final Codec<Bar> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.listOf().optionalFieldOf("titles", List.of()).forGetter(Bar::titles),
+                Codec.floatRange(4F, 128F).optionalFieldOf("range", 40F).forGetter(Bar::range)
+        ).apply(instance, Bar::new));
+
+        /** "fase;fase|marca;marca|alcance", para o cliente. */
+        public String encode(List<Phase> phases) {
+            List<String> marks = new ArrayList<>();
+            for (Phase phase : phases) {
+                marks.add(Float.toString(phase.base().healthFraction()));
+            }
+            return String.join(";", titles) + "|" + String.join(";", marks) + "|" + range;
+        }
+    }
+
+    /**
+     * Uma fala flutuante (desenhada no cliente, presa ao mob): no evento "event" ("wake", "phase2", "phase3",
+     * "first_parry", "first_big_hit", "summon", "iai_first", "iai", "defeat"), depois de "delay_ticks", por "ticks".
+     * "voice": "champion" (branco-osso, parado) ou "entity" (violeta, tremendo). "key": chave de lang. "once": só na
+     * primeira vez. Várias falas do mesmo evento com "group" > 0 alternam (uma por vez). "cut": interrompe a que está no
+     * ar (sem ele, espera a vez). "word_ticks": ritmo, em ticks por palavra. "bone": osso de onde a fala sai.
      */
     public record Line(String event, int delayTicks, int ticks, String voice, String key, boolean once, int group,
-                       Optional<SoundSpec> sound) {
+                       Optional<SoundSpec> sound, boolean cut, float wordTicks, String bone) {
         public static final Codec<Line> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("event").forGetter(Line::event),
                 Codec.intRange(0, 400).optionalFieldOf("delay_ticks", 0).forGetter(Line::delayTicks),
@@ -65,7 +87,10 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.STRING.fieldOf("key").forGetter(Line::key),
                 Codec.BOOL.optionalFieldOf("once", true).forGetter(Line::once),
                 Codec.intRange(0, 16).optionalFieldOf("group", 0).forGetter(Line::group),
-                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Line::sound)
+                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Line::sound),
+                Codec.BOOL.optionalFieldOf("cut", false).forGetter(Line::cut),
+                Codec.floatRange(0.5F, 40F).optionalFieldOf("word_ticks", 3F).forGetter(Line::wordTicks),
+                Codec.STRING.optionalFieldOf("bone", "").forGetter(Line::bone)
         ).apply(instance, Line::new));
     }
 
@@ -92,7 +117,7 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * estiver a até "credit_range" blocos). "fact" é o nome do fato para a quest da escolha.
      */
     public record Defeat(String anim, int animTicks, String loopAnim, String fact, float creditRange,
-                         List<SoundSpec> sounds, List<Burst> particles) {
+                         List<SoundSpec> sounds, List<Burst> particles, List<FxCue> fx) {
         public static final Codec<Defeat> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.optionalFieldOf("anim", "kneel").forGetter(Defeat::anim),
                 Codec.intRange(1, 400).optionalFieldOf("anim_ticks", 80).forGetter(Defeat::animTicks),
@@ -100,7 +125,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.STRING.optionalFieldOf("fact", "").forGetter(Defeat::fact),
                 Codec.floatRange(1F, 128F).optionalFieldOf("credit_range", 40F).forGetter(Defeat::creditRange),
                 SoundSpec.CODEC.listOf().optionalFieldOf("sounds", List.of()).forGetter(Defeat::sounds),
-                Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Defeat::particles)
+                Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(Defeat::particles),
+                FxCue.CODEC.listOf().optionalFieldOf("fx", List.of()).forGetter(Defeat::fx)
         ).apply(instance, Defeat::new));
     }
 
@@ -109,9 +135,16 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * limite), em cinza; "invulnerable" não leva dano (a sombra solta); "alternate": não ataca enquanto o dono ataca
      * (e o dono não ataca enquanto ele ataca). Some junto com o dono. "stagger": invulnerável, mas reage ao golpe
      * ({@link Stagger}, decisão D2 da reforma: a sombra nunca morre, só é empurrada, atordoada ou fica lenta).
+     * "vanish_anim" por "vanish_ticks": o corpo ainda fica esse tempo, sem lutar nem levar dano, tocando a animação (a
+     * sombra arrancada, o soldado que desaba); quem não é invulnerável e tem dono sai assim também quando morre, no lugar
+     * da morte do jogo; "vanish_fx" é a linha do tempo de efeitos V2 da saída e "wake_fx" a do despertar ("dormant"), as
+     * duas com os ticks contados como os "hits" ({@link FxCue}).
+     * "fair_gap" (ticks, 0 = desligado; R8): a justiça da sombra para o invocado. Ele não começa um golpe cujo perigo
+     * cairia a menos disso de um perigo do dono ou de outro invocado, nem o dono um golpe assim contra ele.
      */
     public record Minion(int lifetimeTicks, int maxAttacks, boolean invulnerable, boolean alternate,
-                         List<Burst> vanishParticles, Optional<SoundSpec> vanishSound, Optional<Stagger> stagger) {
+                         List<Burst> vanishParticles, Optional<SoundSpec> vanishSound, Optional<Stagger> stagger,
+                         String vanishAnim, int vanishTicks, List<FxCue> vanishFx, List<FxCue> wakeFx, int fairGap) {
         public static final Codec<Minion> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 72000).optionalFieldOf("lifetime_ticks", 0).forGetter(Minion::lifetimeTicks),
                 Codec.intRange(0, 100).optionalFieldOf("max_attacks", 0).forGetter(Minion::maxAttacks),
@@ -119,7 +152,12 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.BOOL.optionalFieldOf("alternate", false).forGetter(Minion::alternate),
                 Burst.CODEC.listOf().optionalFieldOf("vanish_particles", List.of()).forGetter(Minion::vanishParticles),
                 SoundSpec.CODEC.optionalFieldOf("vanish_sound").forGetter(Minion::vanishSound),
-                Stagger.CODEC.optionalFieldOf("stagger").forGetter(Minion::stagger)
+                Stagger.CODEC.optionalFieldOf("stagger").forGetter(Minion::stagger),
+                Codec.STRING.optionalFieldOf("vanish_anim", "").forGetter(Minion::vanishAnim),
+                Codec.intRange(0, 200).optionalFieldOf("vanish_ticks", 0).forGetter(Minion::vanishTicks),
+                FxCue.CODEC.listOf().optionalFieldOf("vanish_fx", List.of()).forGetter(Minion::vanishFx),
+                FxCue.CODEC.listOf().optionalFieldOf("wake_fx", List.of()).forGetter(Minion::wakeFx),
+                Codec.intRange(0, 100).optionalFieldOf("fair_gap", 0).forGetter(Minion::fairGap)
         ).apply(instance, Minion::new));
     }
 
@@ -128,10 +166,12 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * skill): empurrado ("push", blocos/tick, para longe de quem bateu) e atordoado por "stun_ticks" (larga o golpe em
      * curso e toca "anim"); depois disso, "stun_cooldown" ticks em que golpe forte só empurra e deixa lento (nada de
      * atordoar em cadeia). Golpe comum: "slow_per_hit" de lentidão (soma até "slow_max", some em "slow_ticks" sem
-     * apanhar) e um empurrão menor. A lentidão tira velocidade do voo e da armação.
+     * apanhar) e um empurrão menor. A lentidão tira velocidade do voo e da armação. "hit_fx": efeito V2 no ponto em que
+     * o golpe pega (todo golpe); "stun_fx": efeito V2 preso a ela enquanto dura o atordoamento.
      */
     public record Stagger(float strong, float push, int stunTicks, String anim, int stunCooldown, float slowPerHit,
-                          float slowMax, int slowTicks, Optional<SoundSpec> sound) {
+                          float slowMax, int slowTicks, Optional<SoundSpec> sound, Optional<String> hitFx,
+                          Optional<String> stunFx) {
         public static final Codec<Stagger> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.floatRange(0F, 1000F).optionalFieldOf("strong", 6F).forGetter(Stagger::strong),
                 Codec.floatRange(0F, 3F).optionalFieldOf("push", 0.8F).forGetter(Stagger::push),
@@ -141,7 +181,9 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.floatRange(0F, 1F).optionalFieldOf("slow_per_hit", 0.12F).forGetter(Stagger::slowPerHit),
                 Codec.floatRange(0F, 0.9F).optionalFieldOf("slow_max", 0.6F).forGetter(Stagger::slowMax),
                 Codec.intRange(1, 2000).optionalFieldOf("slow_ticks", 60).forGetter(Stagger::slowTicks),
-                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Stagger::sound)
+                SoundSpec.CODEC.optionalFieldOf("sound").forGetter(Stagger::sound),
+                Codec.STRING.optionalFieldOf("hit_fx").forGetter(Stagger::hitFx),
+                Codec.STRING.optionalFieldOf("stun_fx").forGetter(Stagger::stunFx)
         ).apply(instance, Stagger::new));
     }
 
@@ -201,14 +243,24 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
         ).apply(instance, Duo::new));
     }
 
-    /** Invocação na troca de fase: "count" mobs "mob" em volta, a "radius" blocos, "delay_ticks" depois do fim da troca. */
-    public record Summon(String mob, int count, float radius, int delayTicks) {
+    /**
+     * Invocação na troca de fase: "count" mobs "mob" em volta, a "radius" blocos, "delay_ticks" depois do fim da troca. Com
+     * "every_ticks" > 0 eles voltam de tempos em tempos até a fase acabar, "again" de cada vez (sem o campo, "count").
+     */
+    public record Summon(String mob, int count, float radius, int delayTicks, int everyTicks, int again) {
         public static final Codec<Summon> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("mob").forGetter(Summon::mob),
                 Codec.intRange(1, 16).optionalFieldOf("count", 4).forGetter(Summon::count),
                 Codec.floatRange(1F, 32F).optionalFieldOf("radius", 6F).forGetter(Summon::radius),
-                Codec.intRange(0, 400).optionalFieldOf("delay_ticks", 0).forGetter(Summon::delayTicks)
+                Codec.intRange(0, 400).optionalFieldOf("delay_ticks", 0).forGetter(Summon::delayTicks),
+                Codec.intRange(0, 12000).optionalFieldOf("every_ticks", 0).forGetter(Summon::everyTicks),
+                Codec.intRange(0, 16).optionalFieldOf("again", 0).forGetter(Summon::again)
         ).apply(instance, Summon::new));
+
+        /** Quantos vêm nesta vez. */
+        public int howMany(boolean first) {
+            return first || again <= 0 ? count : again;
+        }
     }
 
     /**
@@ -294,10 +346,12 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * e mais: "idle_anim" (a guarda parada desta fase em diante), "damage_mul" (multiplica o dano dos golpes) e
      * "restore_attacks" (golpes aposentados numa fase anterior que voltam nesta). "shade_entity": a sombra se solta e
      * vira esse mob; com "shade_spawn" ela nasce no tick e no ponto em que a animação de troca a deixa (a mesma pose:
-     * a troca não pula), senão no fim da troca, acima e atrás dele.
+     * a troca não pula), senão no fim da troca, acima e atrás dele. "fx": a linha do tempo de efeitos V2 da troca, com os
+     * ticks contados como os "hits" ({@link FxCue}; as âncoras são as mesmas, menos "line").
      */
     public record Phase(MobPhases base, Optional<String> idleAnim, float damageMul, List<String> restoreAttacks,
-                        Optional<Summon> summon, Optional<String> shadeEntity, Optional<ShadeSpawn> shadeSpawn) {
+                        Optional<Summon> summon, Optional<String> shadeEntity, Optional<ShadeSpawn> shadeSpawn,
+                        List<FxCue> fx) {
         public static final Codec<Phase> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 MobPhases.MAP_CODEC.forGetter(Phase::base),
                 Codec.STRING.optionalFieldOf("idle_anim").forGetter(Phase::idleAnim),
@@ -305,7 +359,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.STRING.listOf().optionalFieldOf("restore_attacks", List.of()).forGetter(Phase::restoreAttacks),
                 Summon.CODEC.optionalFieldOf("summon").forGetter(Phase::summon),
                 Codec.STRING.optionalFieldOf("shade_entity").forGetter(Phase::shadeEntity),
-                ShadeSpawn.CODEC.optionalFieldOf("shade_spawn").forGetter(Phase::shadeSpawn)
+                ShadeSpawn.CODEC.optionalFieldOf("shade_spawn").forGetter(Phase::shadeSpawn),
+                FxCue.CODEC.listOf().optionalFieldOf("fx", List.of()).forGetter(Phase::fx)
         ).apply(instance, Phase::new));
     }
 

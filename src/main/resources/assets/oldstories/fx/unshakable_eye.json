@@ -1,0 +1,17 @@
+{
+  "name": "Inabalável: olho",
+  "radius": 0.3,
+  "length": 24,
+  "sustain": [4, 14],
+  "layers": [
+    {"type": "light", "name": "acende", "from": 0, "to": 3, "essential": true,
+     "texture": "oldstories:unshaken_eye", "size": 0.21, "color": "#ffffff",
+     "alpha": {"points": [[0, 0], [1, 1]], "ease": "smooth"}, "flicker": 0.12, "depth": true},
+    {"type": "light", "name": "aceso", "from": 4, "to": 13, "essential": true,
+     "texture": "oldstories:unshaken_eye", "size": 0.21, "color": "#ffffff", "alpha": 1.0,
+     "flicker": 0.12, "depth": true},
+    {"type": "light", "name": "apaga", "from": 14, "to": 23, "essential": true,
+     "texture": "oldstories:unshaken_eye", "size": 0.21, "color": "#ffffff",
+     "alpha": {"points": [[0, 1], [1, 0]], "ease": "smooth"}, "flicker": 0.12, "depth": true}
+  ]
+}

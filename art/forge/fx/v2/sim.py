@@ -143,6 +143,7 @@ class ParticleLayer:
         self.burst = max(0, int(d.get("burst", 0)))
         self.shape = d.get("shape") or {"kind": "point"}
         self.offset = _vec(d.get("offset"))
+        self.lift = float(d.get("lift", 0))          # altura em blocos, que não cresce com o raio (Linha de Ley)
         self.life = _range(d.get("life"), 20)
         self.life[0] = max(1.0, self.life[0])
         self.life[1] = max(self.life[0], self.life[1])
@@ -218,7 +219,7 @@ class ParticleLayer:
                 vel = (vel[0] + rnd.next_gaussian() * self.spread, vel[1] + rnd.next_gaussian() * self.spread,
                        vel[2] + rnd.next_gaussian() * self.spread)
             o, c = self.offset, inst.origin
-            p = (c[0] + pos[0] + o[0] * inst.scale, c[1] + pos[1] + o[1] * inst.scale,
+            p = (c[0] + pos[0] + o[0] * inst.scale, c[1] + pos[1] + o[1] * inst.scale + self.lift,
                  c[2] + pos[2] + o[2] * inst.scale)
             if on_body:
                 b = inst.body_scale
@@ -535,6 +536,7 @@ class MeshLayer:
         self.offset = _vec(d.get("offset"))
         self.spin = float(d.get("spin", 0))
         self.twist = float(d.get("twist", 0))
+        self.lean = _pair(d.get("lean"), 0, 0)
         sw = d.get("sway") or {}
         self.sway = (float(sw.get("amp", 0)), float(sw.get("freq", 0.5)), float(sw.get("speed", 0.05)))
         rp = d.get("ripple") or {}
@@ -549,6 +551,29 @@ class MeshLayer:
         f = _pair(d.get("fade"), 0, 0)
         self.fade = (min(1.0, max(0.0, f[0])), min(1.0, max(0.0, f[1])))
         self.origins = {}           # tick absoluto -> origem da instância que anda (`renderOrigin` no Java)
+        #  o eixo da malha (a altura) deitado: `axis` fixo na base do efeito, ou `aim`, a direção 3D viva dele
+        self.aim = bool(d.get("aim", False))
+        self.axis = _vec(d["axis"]) if d.get("axis") is not None else None
+        self.along = Curve(d["along"]) if d.get("along") is not None else None     # desliza no próprio eixo (blocos)
+        mv = d.get("move") or {}
+        self.move = [Curve(mv.get(k, 0.0)) for k in "xyz"] if mv else None         # soma ao `offset`, no tempo da camada
+        self.aims = {}              # tick absoluto -> direção 3D do efeito (`FxInstance.aim` no Java)
+
+    def _tilt(self, pos, nrm, t, clock, scale):
+        """`FxMeshLayer.tilt`: a altura vira a direção `a`; com `a` para cima nada muda. Vale antes do `offset`."""
+        import numpy as np
+        if self.along is not None:
+            pos = pos + np.array([0.0, self.along.at(t) * scale, 0.0])
+        a = self.aims.get(clock, (1.0, 0.0, 0.0)) if self.aim else self.axis
+        if a is None:
+            return pos, nrm
+        a = np.asarray(a, float)
+        a = a / (np.linalg.norm(a) + 1e-9)
+        flat = math.hypot(a[0], a[2])
+        hx, hz = (a[0] / flat, a[2] / flat) if flat > 1e-4 else (1.0, 0.0)
+        e1 = np.array([hx * a[1], -flat, hz * a[1]])                   # para onde vai o +x da malha
+        M = np.stack([e1, a, np.array([-hz, 0.0, hx])])                # linhas: x, y, z da malha
+        return pos @ M, nrm @ M
 
     def progress(self, tick):
         return min(1.0, max(0.0, (tick - self.frm) / (self.to - self.frm))) if self.to > self.frm else 0.0
@@ -594,11 +619,19 @@ class MeshLayer:
             ringR = R * (self.inner + (1 - self.inner) * Hh)
             y = 0 * Hh
             sx, sz = 0 * Hh, 0 * Hh
+        if any(self.lean) and self.form not in ("disc", "ring"):
+            k15 = np.power(Hh, 1.5) * scale
+            sx, sz = sx + self.lean[0] * k15, sz + self.lean[1] * k15
         ringA = a * self._fade(Hh)
         ang = B + self.spin * clock + self.twist * y
         amp, lobes, rspeed = self.ripple
         r = ringR * (1 + amp * np.sin(lobes * B + rspeed * clock + ph + Hh * math.pi)) if amp else ringR
         c, s_ = np.cos(ang), np.sin(ang)
+        if self.form in self.TUBES and seg > self.segments and self.segments <= 6:      # o jogo desenha as faces retas
+            e = B / (math.pi * 2) * self.segments
+            i = np.minimum(np.floor(e), self.segments - 1)
+            A0, A1 = (ang - B + (i + j) * math.pi * 2 / self.segments for j in (0, 1))
+            c, s_ = (g(A0) * (1 - e + i) + g(A1) * (e - i) for g in (np.cos, np.sin))
         o = self.offset
         pos = np.stack([c * r + sx + o[0] * scale, y + o[1] * scale, s_ * r + sz + o[2] * scale], -1)
         if clock in self.origins:
@@ -607,9 +640,98 @@ class MeshLayer:
             nrm = np.stack([c, 0 * c, s_], -1)
         else:
             nrm = np.stack([0 * c, 1 + 0 * c, 0 * c], -1)
+        if self.aim or self.axis is not None or self.along is not None or self.move:
+            shift = np.asarray(o, float) * scale + np.asarray(self.origins.get(clock, (0, 0, 0)), float)
+            pos, nrm = self._tilt(pos - shift, nrm, t, clock, scale)
+            pos = pos + shift
+            if self.move:
+                pos = pos + np.array([m.at(t) * scale for m in self.move])
         u = B / (math.pi * 2) * self.repeat[0] + (self.scroll[0] * clock) % 1.0
         v = -(Hh * self.repeat[1] + (self.scroll[1] * clock) % 1.0)
         return pos, nrm, u, v, ringA
+
+
+class SheetLayer(MeshLayer):
+    """`sheet`: uma folha fina esticada de ponta a ponta da linha do efeito (a frente dele), a Linha de Ley. A origem é o meio da
+    linha e o raio do efeito é meio comprimento: `radius` maior estica a folha e não a engrossa (largura e altura em blocos).
+
+    `plane`: `stand` (em pé), `lay` (deitada no chão) ou `face` (gira em volta da linha para olhar a câmera: não some de ponta).
+    `width` (curva no tempo, blocos) x `taper` (curva ao longo da linha); `pivot` 0..1: de onde ela afina (0 = base, 0,5 = meio);
+    `lift`, `side`, `along` (curvas no tempo, blocos). `span` {from, to, soft}: o trecho aceso, em fração da linha (o corte que
+    corre de A a B). Textura: x ao longo da linha (esticada uma vez, ou a cada `tile` blocos), y do alto para a base.
+
+    `path` na instância (pontos locais em blocos): a folha segue esse caminho em vez da reta, sempre `face`; o raio não conta, a fração
+    da linha é por comprimento andado e `off` (curva no tempo, blocos) afasta a folha para o lado do risco, como a câmera o vê."""
+
+    def __init__(self, d: dict):
+        super().__init__(dict(d, form="ring", radius=d.get("radius", 1.0), height=0.0))
+        self.form = "sheet"
+        self.d = d
+        self.plane = d.get("plane", "stand")
+        self.width = Curve(d.get("width"), 1.0)
+        self.taper = Curve(d.get("taper"), 1.0)
+        self.pivot = float(d.get("pivot", 0.5))
+        self.lift, self.side, self.slide = (Curve(d.get(k), 0.0) for k in ("lift", "side", "along"))
+        self.off = Curve(d.get("off"), 0.0)
+        self.path = None                  # [(x, y, z)]: o risco livre
+        self.along = None
+        sp = d.get("span") or {}
+        self.s_from, self.s_to = Curve(sp.get("from"), 0.0), Curve(sp.get("to"), 1.0)
+        self.s_soft = max(1e-3, float(sp.get("soft", 0.02)))
+        self.tile = max(0.0, float(d.get("tile", 0)))
+        self.look = None                  # (vetor até a câmera) ou {"eye": ponto}, na base do efeito; a prévia preenche
+
+    def surface(self, t, clock, seed, R0, scale, seg=None, rings=None):
+        import numpy as np
+        seg, rings = seg or 48, rings or 1
+        R = R0 * scale * self.radius.at(t)
+        w = self.width.at(t)
+        U, V = np.meshgrid(np.arange(seg + 1) / seg, np.arange(rings + 1) / rings, indexing="xy")     # V: 0 base, 1 alto
+        tap = np.interp(U[0], np.linspace(0, 1, 65), [self.taper.at(i / 64) for i in range(65)])[None, :]
+        across = w * (self.pivot + (V - self.pivot) * tap)
+        o = np.asarray(self.offset, float) + np.asarray(self.origins.get(clock, (0, 0, 0)), float)
+        if self.path is not None:
+            return self._follow(t, clock, U, V, across - w / 2, o)
+        base = np.stack([R * (2 * U - 1) + self.slide.at(t), 0 * U + self.lift.at(t), 0 * U + self.side.at(t)], -1) + o
+        if self.plane == "stand":
+            d = np.array([0.0, 1.0, 0.0])
+        elif self.plane == "lay":
+            d, across = np.array([0.0, 0.0, 1.0]), across - w / 2
+        else:
+            v = self.look if self.look is not None else (0.0, 0.0, 1.0)
+            v = np.asarray(v["eye"], float) - base if isinstance(v, dict) else np.broadcast_to(np.asarray(v, float), base.shape)
+            d = np.stack([0 * v[..., 0], v[..., 2], -v[..., 1]], -1)         # eixo x (a linha) x vista
+            d = d / np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-6)
+            d = np.where(d[..., 1:2] < 0, -d, d)
+            across = across - w / 2
+        pos = base + d * across[..., None]
+        return self._skin(t, clock, U, V, pos, 2 * R)
+
+    def _follow(self, t, clock, U, V, across, o):
+        import numpy as np
+        P = np.asarray(self.path, float)
+        S = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+        L = max(S[-1], 1e-6)
+        s = np.clip(U[0] * L + self.slide.at(t), -1.0, L + 1.0)
+        c = np.stack([np.interp(s, S, P[:, j]) for j in range(3)], -1)
+        tan = np.gradient(c, axis=0) if len(c) > 1 else np.array([[1.0, 0, 0]])
+        n = max(1, len(c) // 24)                                            # tangente alisada: o risco da mão treme
+        pad = np.pad(tan, ((n, n), (0, 0)), mode="edge")
+        tan = np.stack([np.convolve(pad[:, j], np.ones(2 * n + 1) / (2 * n + 1), "valid") for j in range(3)], -1)
+        eye = self.look["eye"] if isinstance(self.look, dict) else (0.0, 0.0, 10.0)
+        d = np.cross(tan, np.asarray(eye, float) - c)
+        d /= np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-9)
+        c = c + o + np.array([0.0, self.lift.at(t), 0.0]) + d * self.off.at(t)
+        return self._skin(t, clock, U, V, c[None] + d[None] * across[..., None], L)
+
+    def _skin(self, t, clock, U, V, pos, length):
+        import numpy as np
+        a, b, k = self.s_from.at(t), self.s_to.at(t), self.s_soft
+        al = max(0.0, min(1.0, self.alpha.at(t))) * np.clip((U - a) / k + 1, 0, 1) * np.clip((b - U) / k + 1, 0, 1)
+        u = U * (length / self.tile if self.tile else 1 - 1e-6) + (self.scroll[0] * clock) % 1.0
+        v = (1 - V) * (1 - 2e-6) + 1e-6 + (self.scroll[1] * clock) % 1.0
+        return pos, np.broadcast_to(np.array([0.0, 1.0, 0.0]), pos.shape), u, v, al
+
 
 
 # ---------------------------------------------------------------------------------------------- raio
@@ -851,6 +973,51 @@ class ScreenLayer:
 
     def visible(self, tick):
         return self.frm <= tick <= self.to + 1
+
+
+class HueKeepLayer:
+    """`FxHueKeepLayer` e o shader dele (`shaders/program/hue_keep.fsh`)."""
+
+    def __init__(self, d: dict):
+        self.d = d
+        self.name = d["name"]
+        self.frm = max(0, int(d.get("from", 0)))
+        self.to = max(self.frm, int(d.get("to", self.frm)))
+        self.strength = Curve(d.get("strength"), 1.0)
+        a, b = (float(v) for v in d["hue"])
+        self.half = min((b - a) if b >= a else b - a + 360.0, 360.0) / 2
+        self.center = (a + self.half) % 360.0
+        self.soft = max(0.001, float(d.get("soft", 15)))
+        self.min_sat = min(1.0, max(0.0, float(d.get("min_sat", 0))))
+
+    progress = ScreenLayer.progress
+    visible = ScreenLayer.visible
+
+    def apply(self, img, t):
+        """O quadro (0..1, altura × largura × 3) sem as cores de fora da faixa."""
+        import numpy as np
+        s = min(1.0, max(0.0, self.strength.at(t)))
+        if s <= 0.003:
+            return img
+        c = np.clip(img[..., :3], 0, 1)
+        r, g, b = c[..., 0], c[..., 1], c[..., 2]
+        high, low = c.max(-1), c.min(-1)
+        chroma = high - low
+        d = np.maximum(chroma, 1e-4)
+        hue = np.where(high == r, (g - b) / d, np.where(high == g, (b - r) / d + 2, (r - g) / d + 4)) * 60.0
+        hue = np.where(chroma > 1e-4, hue, 0.0)
+
+        def step(lo, hi, v):
+            k = np.clip((v - lo) / (hi - lo), 0, 1)
+            return k * k * (3 - 2 * k)
+        away = np.abs((hue - self.center + 540.0) % 360.0 - 180.0)
+        keep = 1 - step(self.half, self.half + self.soft, away)
+        if self.min_sat > 0:
+            keep = keep * step(self.min_sat * 0.5, self.min_sat, chroma / np.maximum(high, 1e-4))
+        gray = (c @ np.array([0.299, 0.587, 0.114], c.dtype))[..., None]
+        keep = keep[..., None]
+        out = c * (1 - s) + (gray * (1 - keep) + c * keep) * s
+        return out.astype(img.dtype)
 
 
 class ShakeLayer:
@@ -1174,6 +1341,8 @@ class BladeLayer:
         self.d0 = float(demo.get("from_deg", -80))
         self.d1 = float(demo.get("to_deg", 80))
         self.ends = ends
+        self.line = float(d.get("line", 0))
+        self.grow = Curve(d.get("grow"), 1.0)
 
     def _ends(self, inst, t):
         if self.ends is not None:
@@ -1189,6 +1358,13 @@ class BladeLayer:
 
     def strip(self, inst, k):
         """As amostras do quadro no relógio k: [(punho, ponta, idade)], a mais nova primeiro."""
+        if self.line > 0:
+            if not self.frm <= k <= self.to:
+                return []
+            u = (k - self.frm + 0.5) / (self.to - self.frm + 1)
+            a, b = self._ends(inst, k)
+            g = min(1.0, max(0.0, self.grow.at(u)))
+            return [(a, tuple(p + (q - p) * g for p, q in zip(a, b)), u)] if g > 0.01 else []
         head = min(float(k), self.to + 1.0)
         tail = max(float(self.frm), float(k) - self.age)
         if head <= tail:
@@ -1262,11 +1438,26 @@ def _motion_at(m, k):
     de `start` a `to` em `ticks`, com o topo do arco `arc` blocos acima da reta (`SpellProjectile.arcAt`)."""
     s, v = m.get("start", (0, 0, 0)), m.get("velocity", (0, 0, 0))
     t = min(k, int(m.get("ticks", 0)))
+    if m.get("path"):                        # uma posição por tick (salto do jogador: a tabela do CONST)
+        return tuple(float(v) for v in m["path"][min(t, len(m["path"]) - 1)])
     if m.get("to") is not None:
         u = t / max(1, int(m.get("ticks", 1)))
         lift = 4 * float(m.get("arc", 0)) * u * (1 - u)
         return tuple(float(s[j]) + (float(m["to"][j]) - float(s[j])) * u + (lift if j == 1 else 0) for j in range(3))
     return tuple(float(s[j]) + float(v[j]) * t for j in range(3))
+
+
+def _aim_at(m, k):
+    """A direção 3D da instância na prévia (malha com `aim`): `m["aim"]` (vetor ou função do tick), senão o rumo do passo."""
+    if m.get("aim") is not None:
+        return tuple(float(x) for x in (m["aim"](k) if callable(m["aim"]) else m["aim"]))
+    n = int(m.get("ticks", 0))
+    for q in (k, max(0, n - 1)):                       # parado (chegou): fica no último rumo
+        a, b = _motion_at(m, q), _motion_at(m, q + 1)
+        d = tuple(b[j] - a[j] for j in range(3))
+        if any(abs(x) > 1e-6 for x in d):
+            return d
+    return (1.0, 0.0, 0.0)
 
 
 def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, ground=None, plants=None,
@@ -1299,6 +1490,8 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
             decals.append(DecalLayer(d))
         elif d["type"] == "mesh":
             meshes.append(MeshLayer(d))
+        elif d["type"] == "sheet":
+            meshes.append(SheetLayer(d))
         elif d["type"] == "block_debris":
             debris.append(DebrisLayer(d))
         elif d["type"] == "ground_wave":
@@ -1309,6 +1502,8 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
             lights.append(LightLayer(d))
         elif d["type"] == "screen" and not (reduce_flashes and d.get("flash")):
             screens.append(ScreenLayer(d))
+        elif d["type"] == "hue_keep":
+            screens.append(HueKeepLayer(d))
         elif d["type"] == "camera_shake":
             shakes.append(ShakeLayer(d))
         elif d["type"] == "ribbon":
@@ -1394,6 +1589,8 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
                 frame_meshes.append((L, L.progress(last)))
                 if motion:
                     L.origins[k] = tuple(inst.origin)
+                    if L.aim:
+                        L.aims[k] = _aim_at(motion, k)
         f_bolts.append([(L, min(1.0, max(0.0, L.progress(last))), list(L.current)) for L in bolts
                         if last >= 0 and L.visible(last) and L.current])
         f_lights.append([(L, L.progress(last), L.intensity(last, cap),
@@ -1413,7 +1610,7 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
         if last >= 0:
             for L in blade_layers:
                 st_ = L.strip(inst, k)
-                if len(st_) >= 2:
+                if len(st_) >= 2 or (st_ and L.line > 0):
                     fb.append((L, st_))
         f_blades.append(fb)
         snaps = []

@@ -43,6 +43,9 @@ public record Skill(ResourceLocation id, SkillDefinition definition, int rank) {
 
     /** Tempo de conjuração já com a velocidade de conjuração (DES, docs/EQUIPAMENTO.md 3.4). Zero = instantânea. */
     public int castTicks(PlayerStats stats) {
+        if (definition.timeline().map(t -> t.phases().cast().fixedTime()).orElse(false)) {
+            return definition.castTicks();                  // o tempo é do gesto do jogador, não da conjuração
+        }
         return StatFormulas.castTicks(definition.castTicks(), stats.stats().get("cast_speed"));
     }
 }

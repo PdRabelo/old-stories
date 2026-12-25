@@ -4,8 +4,8 @@
   "behavior": "melee",
   "scale": 0.85,
   "texture": "oldstories:textures/entity/sky_bell.png",
-  "size": "small", "health": 38,
-  "damage": 8,
+  "size": "small", "health": 105,
+  "damage": 13,
   "defense": 1,
   "speed": 0.2,
   "follow_range": 16,
@@ -22,7 +22,7 @@
       "max_height": 4.5,
       "climb_speed": 0.06,
       "combat_height": 0.6,
-      "flying_speed": 0.32
+      "flying_speed": 0.42
     },
     "attacks": [
       {
@@ -31,7 +31,7 @@
         "min_range": 2.2,
         "max_range": 5.5,
         "length_ticks": 30,
-        "cooldown_ticks": 50,
+        "cooldown_ticks": 22,
         "turn_speed": 14,
         "sound": {
           "sound": "minecraft:block.amethyst_block.resonate",
@@ -146,7 +146,7 @@
         "min_range": 0,
         "max_range": 2.4,
         "length_ticks": 18,
-        "cooldown_ticks": 24,
+        "cooldown_ticks": 12,
         "turn_speed": 20,
         "sound": {
           "sound": "minecraft:block.amethyst_block.chime",
@@ -265,7 +265,7 @@
   },
   "movement": {
     "stroll": 0.8,
-    "chase": 1.15,
+    "chase": 1.4,
     "return_home": 1.2
   }
 }

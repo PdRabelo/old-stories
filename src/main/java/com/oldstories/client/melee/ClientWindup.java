@@ -1,11 +1,13 @@
 package com.oldstories.client.melee;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
 
+import com.oldstories.combat.melee.BoneFx;
 import com.oldstories.combat.melee.MeleeTrails;
 import com.oldstories.combat.melee.SkillAnim;
 import com.oldstories.combat.melee.WeaponFamilies;
@@ -18,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * O golpe carregado no cliente ({@code combat.melee.WindupSpec}): em todo jogador, o brilho que corre pela arma e o rastro
@@ -38,6 +41,7 @@ public final class ClientWindup {
         final ClientDash.Playing playing;
         final WeaponFamily family;
         final boolean thrust;
+        boolean prep;
         boolean glint;
         boolean trail;
         boolean off;
@@ -79,6 +83,8 @@ public final class ClientWindup {
             CUES.put(p.entity(), new Cues(p, playing, family, thrust));
         }
         if (player == mc.player) {
+            ClientDash.yield(mc.player);
+            ClientLeap.yield();
             motion = new WindupMotion(p);
         }
     }
@@ -121,6 +127,12 @@ public final class ClientWindup {
     private static void cues(Player who, Cues c, float at) {
         WindupPayload p = c.plan;
         Optional<WeaponFamily.Offhand> off = p.asHeavy() ? c.family.heavy().offhand() : Optional.empty();
+        if (!c.prep) {
+            c.prep = true;
+            java.util.Set<net.minecraft.resources.ResourceLocation> heard = new java.util.HashSet<>();
+            p.prepFx().forEach(f -> FxClient.playOnBoneLocal(f.fx(), who, f.bone(), f.at().orElse(Vec3.ZERO),
+                    who.getLookAngle(), !heard.add(f.fx())));       // o mesmo nas duas mãos soa uma vez
+        }
         if (!c.glint && at >= p.glintAt()) {
             c.glint = true;
             p.glintFx().ifPresent(fx -> {
@@ -153,6 +165,14 @@ public final class ClientWindup {
                 : MeleeTrails.skillMove(c.family, c.playing.strikeAt, c.plan.range(), c.plan.angle());
         c.family.trail().ifPresent(t -> FxClient.playOnBoneLocal(t.fx(), who, bone, MeleeTrails.tip(c.family, move),
                 who.getLookAngle(), mute));
+        for (BoneFx f : mute ? List.<BoneFx>of() : c.plan.swingFx()) {
+            boolean off = bone.equals(MeleeTrails.OFF_HAND);
+            FxClient.playOnBoneLocal(f.fx(), who, f.bone().equals(MeleeTrails.MAIN_HAND) ? bone
+                            : off && f.bone().equals(BoneFx.BLADE) ? BoneFx.BLADE_OFF
+                            : off && f.bone().equals(BoneFx.EDGE) ? BoneFx.EDGE_OFF : f.bone(),
+                    f.bone().equals(MeleeTrails.MAIN_HAND) ? MeleeTrails.tip(c.family, move) : f.at().orElse(Vec3.ZERO),
+                    who.getLookAngle());
+        }
     }
 
     /** Onde o brilho está na lâmina: 0 no punho, 1 na ponta; negativo = não há brilho agora. */
@@ -166,6 +186,11 @@ public final class ClientWindup {
     }
 
     // --- O próprio jogador ---
+
+    /** Outra skill do próprio jogador cortou a recuperação desta. */
+    static void yield() {
+        motion = null;
+    }
 
     static boolean locked() {
         return motion != null;

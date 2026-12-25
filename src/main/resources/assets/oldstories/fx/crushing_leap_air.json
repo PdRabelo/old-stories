@@ -1,0 +1,27 @@
+{
+  "name": "Salto Esmagador: no ar",
+  "radius": 1.0,
+  "length": 13,
+  "layers": [
+    {"type": "particle", "name": "rasto", "from": 1, "to": 4, "rate": [[0, 4], [1, 1]],
+     "along_path": true, "essential": true, "shape": {"kind": "sphere", "radius": 0.14},
+     "offset": [0, 0.1, 0], "life": [7, 11], "dir": "down", "speed": [0.005, 0.03], "spread": 0.02,
+     "drag": 0.9, "size": [[0, 0.11], [1, 0.28]], "sprite": "oldstories:dust_puff", "frames": "random",
+     "gravity": -0.002, "collide": true, "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "ribbon", "name": "risco_e", "from": 10, "to": 12, "age": 2.0, "max_length": 1.4,
+     "min_step": 0.05, "offset": [-0.15, 1.0, -0.4],
+     "width": {"points": [[0, 0.02], [0.3, 0.05], [1, 0.0]], "ease": "smooth"}, "color": "#f1ece2",
+     "alpha": {"points": [[0, 0.1], [0.25, 0.4], [1, 0]], "ease": "smooth"},
+     "texture": "oldstories:thrust_streak", "uv_length": 2.0},
+    {"type": "ribbon", "name": "risco_d", "from": 10, "to": 12, "age": 2.0, "max_length": 1.4,
+     "min_step": 0.05, "offset": [-0.15, 1.2, 0.4],
+     "width": {"points": [[0, 0.02], [0.3, 0.05], [1, 0.0]], "ease": "smooth"}, "color": "#f1ece2",
+     "alpha": {"points": [[0, 0.1], [0.25, 0.4], [1, 0]], "ease": "smooth"},
+     "texture": "oldstories:thrust_streak", "uv_length": 2.0},
+    {"type": "sound", "name": "som_vento", "from": 1, "to": 1,
+     "sound": "oldstories:fx.crushing_leap_rise", "volume": 0.4, "pitch_var": 0.03, "source": "player"},
+    {"type": "sound", "name": "som_queda", "from": 9, "to": 9,
+     "sound": "oldstories:fx.crushing_leap_fall", "volume": 0.6, "pitch_var": 0.03, "source": "player"}
+  ]
+}

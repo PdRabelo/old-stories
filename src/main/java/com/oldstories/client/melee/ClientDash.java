@@ -13,6 +13,7 @@ import com.oldstories.combat.melee.WeaponFamily;
 import com.oldstories.fx.client.FxClient;
 import com.oldstories.network.DashArrivePayload;
 import com.oldstories.network.DashPayload;
+import com.oldstories.network.DashStopPayload;
 import com.oldstories.network.SkillAnimPayload;
 
 import net.minecraft.client.Minecraft;
@@ -49,10 +50,10 @@ public final class ClientDash {
 
         Playing(SkillAnim anim, int strikeAt, float range, float angle, long start) {
             this.anim = anim;
-            this.strikeAt = strikeAt;
+            this.strikeAt = strikeAt + anim.from();
             this.range = range;
             this.angle = angle;
-            this.start = start;
+            this.start = start - anim.from();
         }
 
         float elapsed(long now, float partial) {
@@ -82,6 +83,8 @@ public final class ClientDash {
         if (player == null) {
             return;
         }
+        ClientWindup.yield();                          // a corrida cortou a recuperação de outra skill
+        ClientLeap.yield();
         motion = new DashMotion(payload);
         DashMotion.stepUp(player, true);
         play(player, payload.runAnim(), 0, 0F, 0F);
@@ -95,9 +98,32 @@ public final class ClientDash {
         if (payload.anim().isEmpty()) {
             PLAYING.remove(payload.entity());
             ClientWindup.stopped(payload.entity());
+            ClientLeap.stopped(payload.entity());
         } else {
             PLAYING.put(payload.entity(), new Playing(payload.anim().get(), payload.strikeAt(), payload.range(),
-                    payload.angle(), mc.level.getGameTime()));
+                    payload.angle(), mc.level.getGameTime() - payload.age()));
+        }
+    }
+
+    /** O servidor parou a corrida: a prensa na parede, ou um mob grande demais. */
+    public static void onStop(DashStopPayload payload) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        DashMotion m = motion;
+        if (player == null || m == null) {
+            return;
+        }
+        DashPayload plan = m.plan();
+        m.stop(player, payload.freeze());
+        DashMotion.stepUp(player, false);
+        play(player, payload.anim().orElse(plan.strikeAnim()), plan.strikeDelay(),
+                plan.trail().equals("blade") ? plan.range() : 0F, plan.angle());
+    }
+
+    /** Outra skill do próprio jogador começou (o Golpe de Escudo do fim do Avanço): a corrida solta o corpo. */
+    static void yield(LocalPlayer player) {
+        if (motion != null) {
+            motion = null;
+            DashMotion.stepUp(player, false);
         }
     }
 

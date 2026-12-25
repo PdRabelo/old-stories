@@ -1,0 +1,21 @@
+{
+  "name": "Bola de Fogo: onde cai",
+  "radius": 2.0,
+  "length": 16,
+  "sustain": [10, 14],
+  "hold": 2,
+  "layers": [
+    {"type": "decal", "name": "borda", "from": 0, "to": 15, "essential": true,
+     "radius": {"points": [[0, 0.6], [0.2667, 1.0], [1, 1.0]], "ease": "smooth"}, "search": 3,
+     "lift": 0.02, "subdiv": 4, "edge": {"noise": 0.0, "soft": 0.04},
+     "passes": [{"texture": "oldstories:fireball_mark", "map": "local", "tile": 1.0, "blend": "additive", "spin": 0.015, "color": [[0, "#d8401a"], [0.6667, "#ff8f2a"], [1, "#ff8f2a"]], "alpha": {"points": [[0, 0], [0.2, 0.8], [0.6667, 1.0], [0.8667, 1.0], [1, 0]], "ease": "smooth"}}]},
+    {"type": "decal", "name": "calor", "from": 0, "to": 15,
+     "radius": {"points": [[0, 0.05], [0.6667, 0.95], [1, 0.95]], "ease": "smooth"}, "search": 3,
+     "lift": 0.018, "subdiv": 4, "edge": {"noise": 0.12, "scale": 0.7, "soft": 0.5},
+     "passes": [{"texture": "oldstories:arcane_wash", "map": "local", "tile": 1.0, "blend": "additive", "color": [[0, "#5a1a12"], [1, "#d8401a"]], "alpha": {"points": [[0, 0.1], [0.6667, 0.42], [0.8667, 0.42], [1, 0]], "ease": "smooth"}}]},
+    {"type": "particle", "name": "sobe", "from": 2, "to": 13, "rate": 3, "sprite": "oldstories:fx_glow",
+     "bright": true, "shape": {"kind": "ring", "radius": 1.9}, "offset": [0, 0.06, 0], "life": [8, 13],
+     "dir": "up", "speed": [0.02, 0.06], "size": [[0, 0.05], [1, 0.015]], "size_var": 0.4,
+     "color": [[0, "#ffd25a"], [1, "#d8401a"]], "alpha": [[0, 1], [0.6, 0.8], [1, 0]]}
+  ]
+}

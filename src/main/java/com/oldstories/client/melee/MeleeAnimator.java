@@ -437,7 +437,8 @@ public final class MeleeAnimator {
      * ativo e lê a forma dele. {@code elapsed} em ticks desde o começo do preparo; {@code w}, {@code a}, {@code r} as
      * fases reais (com a velocidade de ataque).
      */
-    public record SwingNow(WeaponFamily family, WeaponFamily.Move move, float elapsed, int w, int a, int r) {}
+    public record SwingNow(WeaponFamily family, WeaponFamily.Move move, float elapsed, int w, int a, int r,
+                           @Nullable com.oldstories.combat.melee.SkillAnim.Sweep sweep) {}
 
     @Nullable
     public static SwingNow swingNow(Player player, float partial) {
@@ -450,7 +451,8 @@ public final class MeleeAnimator {
         Track t = st.track;
         int w = t.skill != null ? t.skill.strikeAt : t.w;
         int a = t.skill != null ? t.move.active() : t.a;
-        return new SwingNow(t.family, t.move, elapsed(player, t, mc.level.getGameTime(), partial), w, a, t.r);
+        return new SwingNow(t.family, t.move, elapsed(player, t, mc.level.getGameTime(), partial), w, a, t.r,
+                t.skill == null ? null : t.skill.anim.sweep().orElse(null));
     }
 
     public static void reset() {

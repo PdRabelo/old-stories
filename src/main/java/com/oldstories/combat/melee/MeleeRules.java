@@ -25,7 +25,8 @@ import net.minecraft.resources.ResourceLocation;
  * <li>{@code hitstop_light}, {@code hitstop_heavy}: ticks de animação congelada no cliente de quem bateu (10).
  * <li>{@code stamina_pause_ticks}: a stamina para de regenerar depois de esquivar, bloquear ou usar skill (7.3).
  * <li>{@code block}: o bloqueio de escudo (7.2).
- * <li>{@code stun_returns}: retornos decrescentes do atordoamento (6): a janela e os fatores da 1ª, 2ª, 3ª vez.
+ * <li>{@code stun_returns}: retornos decrescentes do atordoamento (6): a janela e os fatores da 1ª, 2ª, 3ª vez; e o prazo em
+ * que um chefe não atordoa de novo.
  * <li>{@code size_stun}: fração do atordoamento por porte do mob ({@code large}, {@code boss}).
  * <li>{@code nature_resist}: por natureza, contra que efeito e quanto fica (0,5 = metade da chance e da duração).
  * <li>{@code lunge}: o puxão até o alvo (4.2): o golpe que começa com um mob à frente, um pouco além do alcance da
@@ -42,16 +43,18 @@ public record MeleeRules(int bufferTicks, int comboResetTicks, int chargeGraceTi
      * Cancelar o golpe (seção 8, revista em 2026-12-21: preso na animação era ruim): a esquiva sai no preparo
      * ({@code windup}, um golpe que não sai), no ativo só com {@code active}, e na recuperação a partir do tick
      * {@code recover_from} (o {@code cancel_at} do golpe, quando existe, vale por cima). {@code recover_move}: fração
-     * da velocidade de andar na recuperação (no preparo e no ativo vale o {@code swing_move}).
+     * da velocidade de andar na recuperação (no preparo e no ativo vale o {@code swing_move}). {@code skill_from}: quantos
+     * ticks depois de descravar do impacto uma skill pode ser cortada por outra skill (docs/BALANCO_COMBATE.md 8).
      */
-    public record Cancel(boolean windup, boolean active, int recoverFrom, float recoverMove) {
-        public static final Cancel DEFAULT = new Cancel(true, false, 0, 0.85F);
+    public record Cancel(boolean windup, boolean active, int recoverFrom, float recoverMove, int skillFrom) {
+        public static final Cancel DEFAULT = new Cancel(true, false, 0, 0.85F, 3);
         public static final Codec<Cancel> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("windup", DEFAULT.windup).forGetter(Cancel::windup),
                 Codec.BOOL.optionalFieldOf("active", DEFAULT.active).forGetter(Cancel::active),
                 Codec.intRange(0, 100).optionalFieldOf("recover_from", DEFAULT.recoverFrom).forGetter(Cancel::recoverFrom),
                 Codec.floatRange(0F, 1F).optionalFieldOf("recover_move", DEFAULT.recoverMove)
-                        .forGetter(Cancel::recoverMove)
+                        .forGetter(Cancel::recoverMove),
+                Codec.intRange(0, 100).optionalFieldOf("skill_from", DEFAULT.skillFrom).forGetter(Cancel::skillFrom)
         ).apply(i, Cancel::new));
     }
 
@@ -87,14 +90,26 @@ public record MeleeRules(int bufferTicks, int comboResetTicks, int chargeGraceTi
         ).apply(i, Block::new));
     }
 
-    /** O mesmo alvo atordoado de novo dentro de {@code window_ticks}: a duração vezes o próximo fator. */
-    public record StunReturns(int windowTicks, List<Float> factors) {
-        public static final StunReturns DEFAULT = new StunReturns(100, List.of(1F, 0.5F, 0.25F));
+    /**
+     * O mesmo alvo atordoado de novo dentro de {@code window_ticks}: a duração vezes o próximo fator. Chefe
+     * ({@link BossStun}: porte {@code boss}, kit de chefe ou um dos {@code boss_mobs}) fica imune por
+     * {@code boss_immunity_ticks} depois do fim do último. {@code boss_mobs} só dá essa imunidade; os de {@code unmovable_mobs}
+     * também não são carregados, agarrados nem arrastados, como um chefe.
+     */
+    public record StunReturns(int windowTicks, List<Float> factors, int bossImmunityTicks,
+                              List<ResourceLocation> bossMobs, List<ResourceLocation> unmovableMobs) {
+        public static final StunReturns DEFAULT = new StunReturns(100, List.of(1F, 0.5F, 0.25F), 200, List.of(), List.of());
         public static final Codec<StunReturns> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, 2400).optionalFieldOf("window_ticks", DEFAULT.windowTicks)
                         .forGetter(StunReturns::windowTicks),
                 Codec.floatRange(0F, 1F).listOf().optionalFieldOf("factors", DEFAULT.factors)
-                        .forGetter(StunReturns::factors)
+                        .forGetter(StunReturns::factors),
+                Codec.intRange(0, 72_000).optionalFieldOf("boss_immunity_ticks", DEFAULT.bossImmunityTicks)
+                        .forGetter(StunReturns::bossImmunityTicks),
+                ResourceLocation.CODEC.listOf().optionalFieldOf("boss_mobs", DEFAULT.bossMobs)
+                        .forGetter(StunReturns::bossMobs),
+                ResourceLocation.CODEC.listOf().optionalFieldOf("unmovable_mobs", DEFAULT.unmovableMobs)
+                        .forGetter(StunReturns::unmovableMobs)
         ).apply(i, StunReturns::new));
     }
 

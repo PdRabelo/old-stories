@@ -716,8 +716,16 @@ public class SkillTreeScreen extends Screen {
                 // o golpe da arma mede a potência pelo dano dela, não pelo Poder Mágico
                 String segment = row.path().endsWith("strike.power") ? "strike_power"
                         : row.path().substring(row.path().lastIndexOf('.') + 1);
-                Component label = Component.translatableWithFallback("skill.oldstories.value." + segment, segment);
-                lines.add(valueLine(label, toList(row.perRank()), now, next, segment.endsWith("_ticks")));
+                // a skill pode ter o próprio nome para um valor ("skill.oldstories.value.<skill>.<campo>"); "-" o esconde
+                String own = "skill.oldstories.value." + node.skill().getPath() + "." + segment;
+                boolean named = net.minecraft.client.resources.language.I18n.exists(own);
+                if (named && "-".equals(net.minecraft.client.resources.language.I18n.get(own))) {
+                    continue;
+                }
+                Component label = named ? Component.translatable(own)
+                        : Component.translatableWithFallback("skill.oldstories.value." + segment, segment);
+                lines.add(valueLine(label, toList(row.perRank()), now, next,
+                        segment.endsWith("_ticks") || segment.equals("ticks")));
             }
             SyncSkillTreePayload.Milestone milestone = node.nextMilestone();
             if (milestone != null) {

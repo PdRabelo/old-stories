@@ -25,6 +25,10 @@ import net.minecraft.resources.ResourceLocation;
  *   "steps": {"stride": 0.8, "reach": 1.0},
  *                         opcional, para camadas que usam passos (FxInstance): passada em blocos (de quem tem
  *                         0,6 de largura; maior para os largos) e alcance em raios do efeito
+ *   "turn": true,         opcional, preso a uma entidade: a frente é a do corpo dela, quadro a quadro (o manto fica nas
+ *                         costas). Padrão: a frente do momento em que nasceu
+ *   "bone_at": 0.65,      opcional, preso a um osso: onde fica a origem, do pivô (0) ao ponto pedido (1, o padrão). A
+ *                         camada blade não muda: ela vai sempre do pivô ao ponto
  *   "layers": [ {...}, {...} ]
  * }
  * </pre>
@@ -53,6 +57,11 @@ final class FxDefinition {
     final float stepStride;
     final float stepReach;
 
+    /** A frente acompanha o corpo da entidade seguida. */
+    final boolean turn;
+    /** Fração do caminho do pivô ao ponto do osso em que fica a origem. */
+    final float boneAt;
+
     boolean sustains() {
         return sustainFrom >= 0;
     }
@@ -61,6 +70,8 @@ final class FxDefinition {
         this.id = id;
         this.name = FxJson.string(json, "name", id.toString());
         this.radius = Math.max(0.01F, FxJson.number(json, "radius", 1));
+        this.turn = FxJson.bool(json, "turn", false);
+        this.boneAt = Math.max(0F, FxJson.number(json, "bone_at", 1F));
         JsonArray array = json.getAsJsonArray("layers");
         if (array == null || array.isEmpty()) {
             throw new IllegalArgumentException("efeito sem camadas");

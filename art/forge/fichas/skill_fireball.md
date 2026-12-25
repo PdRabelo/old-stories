@@ -1,11 +1,11 @@
 # Ficha: Bola de Fogo (`fireball`), C5 da reforma do Mago
 
-> Status: rascunho 2026-12-22 (conceito "brasa de morteiro", mira ao soltar e dano pequeno no chão escolhidos pelo usuário);
-> **ficha e Java aprovados em 2026-12-22; prévia, som e ícone prontos, aguardam aprovação; Java por escrever**
+> Status: **instalada 2026-12-22**, com ícone, som e Java (compila; JSON lido pelo codec do jogo em todos os ranks); aguarda
+> teste no jogo. Ficha, Java, visual e som aprovados pelo usuário.
 >
 > **Mudança pedida na 1ª prévia (2026-12-22), vale sobre o texto abaixo:** a bola é fogo puro, sem casca, rachadura nem cacos (a
 > rocha incandescente é do Meteoro, skill futura do Elementalista); o fogo é o da Ira de Thor (labareda aditiva em focos), sem
-> línguas 2D; nenhum som com estalos ("ovo no óleo"), inclusive o laço do Queimando.
+> línguas 2D; nenhum som com estalos ("ovo no óleo"), inclusive o laço do Queimando. Ícone: a esfera de fogo de lado, com cauda, sem pedra.
 
 ## Conceito
 - **Uma frase:** uma brasa pesada sobe da mão em arco, pinga fogo no caminho, cai onde você mirou e deixa o chão em chamas.

@@ -74,8 +74,10 @@ abstract class FxLayer {
             case "bolt" -> new FxBoltLayer(json, index);
             case "light" -> new FxLightLayer(json, index);
             case "screen" -> new FxScreenLayer(json, index);
+            case "hue_keep" -> new FxHueKeepLayer(json, index);
             case "camera_shake" -> new FxShakeLayer(json, index);
             case "ribbon" -> new FxRibbonLayer(json, index);
+            case "sheet" -> new FxSheetLayer(json, index);
             case "blade" -> new FxBladeLayer(json, index);
             default -> throw new IllegalArgumentException("tipo de camada desconhecido: '" + type + "'");
         };

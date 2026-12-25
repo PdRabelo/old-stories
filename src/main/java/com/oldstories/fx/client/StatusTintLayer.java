@@ -78,7 +78,7 @@ public final class StatusTintLayer<T extends LivingEntity, M extends EntityModel
                 continue;
             }
             ResourceLocation texture = getTextureLocation(entity);
-            ResourceLocation dirt = def.tint().dirt() > 0 ? DirtTextures.get(texture, def.tint()) : null;
+            ResourceLocation dirt = def.tint().painted() ? DirtTextures.get(texture, def.tint()) : null;
             VertexConsumer base = buffer.getBuffer(RenderType.entityTranslucent(dirt != null ? dirt : texture));
             Matrix4f inverse = new Matrix4f(poseStack.last().pose()).invert();
             getParentModel().renderToBuffer(poseStack, new Tinted(base, inverse, 1.501F, -1F, height, def.tint(), dirt != null),
@@ -134,7 +134,7 @@ public final class StatusTintLayer<T extends LivingEntity, M extends EntityModel
                 return this;
             }
             out.setColor((int) (red * tint.r()), (int) (green * tint.g()), (int) (blue * tint.b()),
-                    (int) (alpha * tint.alpha() * weight * (tint.dirt() > 0 ? 0.6F : 1F)));   // sem manchas: só um véu
+                    (int) (alpha * tint.alpha() * weight * (tint.painted() ? 0.6F : 1F)));   // sem manchas: só um véu
             return this;
         }
 

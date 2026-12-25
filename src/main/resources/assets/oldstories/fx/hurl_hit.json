@@ -1,0 +1,24 @@
+{
+  "name": "Arremesso: corpo contra corpo",
+  "radius": 0.9,
+  "length": 6,
+  "layers": [
+    {"type": "particle", "name": "frente", "from": 0, "to": 0, "burst": 30, "essential": true,
+     "shape": {"kind": "cone", "angle": 34, "length": 0.35}, "offset": [0.1, 0, 0], "life": [6, 11],
+     "dir": "away", "speed": [0.16, 0.42], "drag": 0.8, "size": [[0, 0.1], [1, 0.34]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "size_var": 0.3, "color": "#efe9de",
+     "alpha": {"points": [[0, 0.5], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "terra_do_corpo", "from": 0, "to": 0, "burst": 16, "essential": true,
+     "shape": {"kind": "cone", "angle": 55, "length": 0.3}, "life": [9, 15], "dir": "away",
+     "speed": [0.12, 0.3], "size": [[0, 0.075], [1, 0.06]], "sprite": "oldstories:stone_chip",
+     "frames": "random", "gravity": 0.045, "drag": 0.96, "collide": true, "size_var": 0.45,
+     "color": "#ffffff", "ground_tint": 1.0, "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 4, "intensity": [[0, 1.2], [1, 0]],
+     "range": [4, 10], "freq": 8, "roll": 0.4},
+    {"type": "sound", "name": "som_clash", "from": 0, "to": 0, "sound": "oldstories:fx.hurl_clash",
+     "volume": 1.0, "pitch_var": 0.05, "source": "player"},
+    {"type": "sound", "name": "som_corpo", "from": 0, "to": 0,
+     "sound": "minecraft:entity.player.attack.knockback", "volume": 0.8, "pitch": 0.7, "pitch_var": 0.05,
+     "source": "player"}
+  ]
+}

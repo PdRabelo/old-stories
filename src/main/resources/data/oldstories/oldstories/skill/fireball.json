@@ -1,0 +1,18 @@
+{
+  "name": "Bola de Fogo",
+  "description": "Uma bola de fogo que voa em arco, estoura onde você mirou e deixa o chão em chamas. Quem está no estouro fica Queimando.",
+  "icon": "oldstories:skill_fireball",
+  "cost": {"mana": 16},
+  "cooldown_ticks": 100,
+  "target": {"type": "ground", "range": 12.0, "radius": 2.0, "lock": "release"},
+  "telegraph": {"fx": "oldstories:fireball_mark"},
+  "phases": {"cast": {"ticks": 15, "interruptible": true, "fx": "oldstories:fireball_cast", "on": "caster"}, "active": {"ticks": 1}, "land": {"ticks": 61}},
+  "ranks": {"max": 5, "values": {"events.blast.amount.power": [97, 105, 112, 114, 120], "events.blast.status.amplifier": [7, 8, 9, 9, 10], "cost.mana": [16, 17, 19, 20, 22], "target.radius": [2.0, 2.25, 2.5, 2.75, 3.0]}, "milestones": {"3": {"phases.land.ticks": 101}, "5": {"events.ground.status": {"id": "oldstories:burning", "ticks": 80, "amplifier": 10}}}, "notes": {"3": "O chão queima por 5 s.", "5": "Quem pisa no chão em chamas fica Queimando."}},
+  "events": [
+    {"id": "ball", "phase": "active", "tick": 0, "type": "projectile", "element": "fire", "range": 12.0, "muzzle": [0.9, -0.3, 0.6], "arc": {"ticks": [10, 16], "height": [1.0, 3.0]}, "fx": "oldstories:fireball_flight"},
+    {"id": "blast_fx", "phase": "land", "tick": 0, "type": "fx", "fx": "oldstories:fireball_impact", "at": "target"},
+    {"id": "blast", "phase": "land", "tick": 0, "type": "damage", "shape": "area", "height": 3.0, "amount": {"power": 97}, "element": "fire", "damage_type": "oldstories:spell", "status": {"id": "oldstories:burning", "ticks": 80, "amplifier": 7}},
+    {"id": "fire", "phase": "land", "tick": 0, "type": "spawn_zone", "fx": "oldstories:fireball_ground", "at": "target"},
+    {"id": "ground", "phase": "land", "tick": 20, "every": 20, "type": "damage", "shape": "zone", "height": 1.5, "amount": {"power": 4}, "element": "fire", "damage_type": "oldstories:burn"}
+  ]
+}

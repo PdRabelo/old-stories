@@ -38,6 +38,16 @@ public interface MobAbility {
 
     boolean canStart(RpgMob mob, LivingEntity target);
 
+    /** Fere quem estiver até {@link #radius()} do ponto quando bate? (O laboratório de combate conta como golpe.) */
+    default boolean hurts() {
+        return false;
+    }
+
+    /** O raio da área, em blocos (0 = sem área). */
+    default float radius() {
+        return 0F;
+    }
+
     /**
      * Ponto de referência da habilidade, guardado no começo da preparação e passado a {@link #tickWindup} e
      * {@link #execute}. Por padrão é onde o mob está; habilidades de mobs voadores usam o ponto do chão do alvo.

@@ -1,0 +1,17 @@
+{
+  "name": "Linha de Ley: ponta",
+  "radius": 0.3,
+  "length": 16,
+  "layers": [
+    {"type": "light", "name": "ponta", "from": 0, "to": 15, "essential": true,
+     "texture": "oldstories:ley_glow", "size": [[0, 0.55], [1, 0.4]], "depth": false, "color": "#cbb8f0",
+     "alpha": 0.95},
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 15, "rate": 3,
+     "sprite": "oldstories:arcane_spark", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.05}, "life": [5, 9], "dir": "away", "speed": [0.02, 0.09],
+     "drag": 0.85, "gravity": 0.004, "size": [[0, 0.05], [1, 0.012]],
+     "color": [[0, "#f6f3ff"], [1, "#a98be6"]], "alpha": [[0, 1], [1, 0]]},
+    {"type": "sound", "name": "som_risco", "from": 0, "to": 0, "sound": "oldstories:fx.ley_line_draw",
+     "volume": 0.5, "pitch_var": 0.02}
+  ]
+}

@@ -129,12 +129,42 @@
       "kind": "skill"
     },
     {
+      "id": "skill_arcane_blink",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
       "id": "skill_arcane_bolt",
       "stack": 1,
       "kind": "skill"
     },
     {
+      "id": "skill_blood_strike",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_bulwark_advance",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_concentration",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_crush",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
       "id": "skill_crushing_blow",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_crushing_leap",
       "stack": 1,
       "kind": "skill"
     },
@@ -149,7 +179,57 @@
       "kind": "skill"
     },
     {
+      "id": "skill_hot_blood",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_hungry_blade",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_hurl",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_last_breath",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_ley_line",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_mana_flow",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_plow",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_riposte",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_rune_swarm",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
       "id": "skill_second_wind",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_shield_bash",
       "stack": 1,
       "kind": "skill"
     },
@@ -159,7 +239,17 @@
       "kind": "skill"
     },
     {
+      "id": "skill_sturdiness",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
       "id": "skill_tremor",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_unshakable",
       "stack": 1,
       "kind": "skill"
     },
@@ -174,7 +264,17 @@
       "kind": "skill"
     },
     {
+      "id": "skill_water_bubble",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
       "id": "skill_water_jet",
+      "stack": 1,
+      "kind": "skill"
+    },
+    {
+      "id": "skill_whirlwind",
       "stack": 1,
       "kind": "skill"
     },

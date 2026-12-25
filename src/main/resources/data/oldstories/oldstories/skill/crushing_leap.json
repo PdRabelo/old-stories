@@ -1,0 +1,14 @@
+{
+  "name": "Salto Esmagador",
+  "description": "Salta até o ponto marcado e cai com a arma: quem está em volta é derrubado e jogado para fora. Dói 50% mais em quem está desequilibrado, atordoado ou no ar. No ar você ainda leva dano, mas não há dano de queda.",
+  "icon": "oldstories:skill_crushing_leap",
+  "cooldown_ticks": 240,
+  "target": {"type": "ground", "range": 4, "radius": 2.5},
+  "phases": {"active": {"ticks": 1}},
+  "cost": {"stamina": 35},
+  "ranks": {"max": 5, "values": {"target.range": [4, 4.25, 4.5, 4.75, 5], "target.radius": [2.5, 2.6, 2.75, 2.9, 3], "events.leap.strike.shape.radius": [2.5, 2.6, 2.75, 2.9, 3], "events.leap.strike.heavy": [1.8, 1.95, 2.1, 2.25, 2.4], "cost.stamina": [35, 35, 37, 37, 40], "cooldown_ticks": [240, 230, 220, 210, 200]}, "milestones": {"2": {"events.leap.fx.land": "oldstories:crushing_leap_impact_r2"}, "3": {"events.leap.strike.controls.0.max_size": "large", "events.leap.fx.land": "oldstories:crushing_leap_impact_wide"}, "4": {"events.leap.fx.land": "oldstories:crushing_leap_impact_r4"}, "5": {"events.leap.again": 60, "events.leap.fx.land": "oldstories:crushing_leap_impact_max"}}, "notes": {"3": "Derruba também os mobs grandes.", "5": "Pode saltar de novo em até 3 segundos, pagando só a stamina."}},
+  "forms": {"sword": {"events.leap.body.anim": "oldstories:leap_sword"}, "greatsword": {"events.leap.body.anim": "oldstories:leap_greatsword"}, "axe": {"events.leap.body.anim": "oldstories:leap_axe"}, "mace": {"events.leap.body.anim": "oldstories:leap_mace"}, "spear": {"events.leap.body.anim": "oldstories:leap_spear"}, "dagger": {"events.leap.body.anim": "oldstories:leap_dagger"}, "dual_daggers": {"events.leap.body.anim": "oldstories:leap_dual_daggers"}, "katar": {"events.leap.body.anim": "oldstories:leap_katar"}, "shield": {"events.leap.body.anim": "oldstories:leap_shield"}},
+  "events": [
+    {"id": "leap", "phase": "active", "tick": 0, "type": "leap", "height": [0, 0, 0, 0, 0.62, 1.1, 1.47, 1.73, 1.9, 1.98, 2.0, 1.95, 1.78, 1.47, 1.04, 0.54, 0], "path": [0, 0, 0, 0, 0.09, 0.18, 0.28, 0.38, 0.48, 0.58, 0.67, 0.75, 0.82, 0.885, 0.94, 0.98, 1.0], "again": 0, "body": {"anim": "oldstories:leap_sword", "crouch": 3, "freeze": 4, "recover": 13}, "strike": {"combo": {"finisher": 1.5}, "heavy": 1.5, "shape": {"type": "circle", "radius": 2.5, "offset": 0}, "max_targets": 16, "controls": [{"push": 1.5, "stun": 10, "max_size": "medium"}], "hit_fx": "oldstories:crushing_leap_hit"}, "fx": {"mark": "oldstories:crushing_leap_mark", "jump": "oldstories:crushing_leap_jump", "air": "oldstories:crushing_leap_air", "land": "oldstories:crushing_leap_impact"}}
+  ]
+}

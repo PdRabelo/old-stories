@@ -23,6 +23,8 @@ public final class ClientSkillState {
     private static String castingName = "";
     private static int castTotal;
     private static int castRemaining;
+    /** Conjuração de segurar: ticks até encher (0 = não é). */
+    private static int castFull;
     private static float shield;
     private static float shieldMax;
 
@@ -40,6 +42,7 @@ public final class ClientSkillState {
         castingName = payload.castingName();
         castTotal = payload.castTotal();
         castRemaining = payload.castRemaining();
+        castFull = payload.castFull();
         shield = payload.shield();
         shieldMax = payload.shieldMax();
     }
@@ -74,6 +77,7 @@ public final class ClientSkillState {
         castingName = "";
         castTotal = 0;
         castRemaining = 0;
+        castFull = 0;
         shield = 0;
         shieldMax = 0;
     }
@@ -118,6 +122,22 @@ public final class ClientSkillState {
 
     public static boolean isCasting() {
         return !castingName.isEmpty() && castTotal > 0;
+    }
+
+    /** A conjuração em curso é de segurar a tecla. */
+    public static boolean isCharging() {
+        return isCasting() && castFull > 0;
+    }
+
+    /** Quanto a carga encheu (0 a 1). */
+    public static float charge(float partialTick) {
+        return castFull <= 0 ? 0 : Math.min(1F, (castTotal - castRemaining + partialTick) / castFull);
+    }
+
+    /** Cheia: a fração do tempo que ainda dá para segurar. */
+    public static float holdLeft(float partialTick) {
+        int hold = castTotal - castFull;
+        return hold <= 0 ? 0 : Math.max(0F, Math.min(1F, (castRemaining - partialTick) / hold));
     }
 
     public static String castingName() {

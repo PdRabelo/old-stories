@@ -45,6 +45,16 @@ public class OldStories {
     public static final String MODID = "oldstories";
     public static final Logger LOGGER = LogUtils.getLogger();
 
+    /** Teto da vida máxima no lugar dos 1024 do vanilla: sem isto a vida de um chefe era cortada calada. */
+    private static final double MAX_HEALTH_CAP = 1_000_000;
+
+    private static void raiseHealthCap(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) {
+        if (net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()
+                instanceof com.oldstories.mixin.RangedAttributeAccessor health) {
+            health.oldstories$setMaxValue(MAX_HEALTH_CAP);
+        }
+    }
+
     public OldStories(IEventBus modEventBus, ModContainer modContainer) {
         // Registros (eventos do mod)
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
@@ -62,9 +72,11 @@ public class OldStories {
         modEventBus.addListener(ModNetwork::register);
         modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(StackSizes::onModifyDefaultComponents);
+        modEventBus.addListener(OldStories::raiseHealthCap);
 
         // Eventos do jogo
         NeoForge.EVENT_BUS.register(VanillaOverrides.class);
+        NeoForge.EVENT_BUS.register(com.oldstories.gameplay.HealingPotions.class);
         NeoForge.EVENT_BUS.register(PlayerStatsEvents.class);
         NeoForge.EVENT_BUS.register(SkillEvents.class);
         NeoForge.EVENT_BUS.register(MobEvents.class);
@@ -76,6 +88,15 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.WindupServer.class);      // golpe carregado (Golpe Esmagador)
         NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.GestureServer.class);     // gesto sem golpe (Brado)
         NeoForge.EVENT_BUS.register(com.oldstories.spell.Taunts.class);                   // provocação (Brado)
+        NeoForge.EVENT_BUS.register(com.oldstories.spell.HealthCost.class);               // custo em vida (Golpe de Sangue)
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.BossStun.class);          // chefe não atordoa em seguida
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.Riposte.class);           // cargas do Revide
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.DashCarry.class);         // o sulco que deixa lento
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.WarriorStates.class);     // Lâmina Faminta, Último Suspiro...
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.HurlServer.class);        // Arremesso
+        NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.LeapServer.class);        // Salto Esmagador
+        NeoForge.EVENT_BUS.register(com.oldstories.spell.Airborne.class);                 // No ar e Esmagar
+        NeoForge.EVENT_BUS.register(com.oldstories.spell.Captures.class);                 // Bolha d'Água
         NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.WeaponEffects.class);   // sangramento
         NeoForge.EVENT_BUS.register(com.oldstories.combat.melee.ShieldBlock.class);     // escudo: o bloqueio do jogo desligado
         NeoForge.EVENT_BUS.register(com.oldstories.equipment.EquipmentEvents.class);      // equipamento e status

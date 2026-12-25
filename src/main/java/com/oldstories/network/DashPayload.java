@@ -16,13 +16,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public record DashPayload(int delay, float speed, float distance, String stop, float gap, float behind, float dirX,
                           float dirZ, SkillAnim runAnim, SkillAnim strikeAnim, int strikeDelay, int recover, String trail,
-                          float range, float angle) implements CustomPacketPayload {
+                          float range, float angle, boolean grounded) implements CustomPacketPayload {
 
     /** @param distance a distância já encurtada pela mira no chão */
     public static DashPayload of(DashSpec spec, float distance, Vec3 dir) {
         return new DashPayload(spec.delay(), spec.speed(), distance, spec.stop(), spec.gap(), spec.behind(),
                 (float) dir.x, (float) dir.z, spec.runAnim(), spec.strikeAnim(), spec.strikeDelay(), spec.recover(),
-                spec.trail(), spec.strike().shape().reach(), spec.strike().shape().angle());
+                spec.trail(), spec.strike().shape().reach(), spec.strike().shape().angle(), spec.grounded());
     }
 
     public Vec3 dir() {
@@ -50,12 +50,14 @@ public record DashPayload(int delay, float speed, float distance, String stop, f
         buf.writeUtf(trail);
         buf.writeFloat(range);
         buf.writeFloat(angle);
+        buf.writeBoolean(grounded);
     }
 
     private static DashPayload read(FriendlyByteBuf buf) {
         return new DashPayload(buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readUtf(), buf.readFloat(),
                 buf.readFloat(), buf.readFloat(), buf.readFloat(), SkillAnim.read(buf), SkillAnim.read(buf),
-                buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readFloat(), buf.readFloat());
+                buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readFloat(), buf.readFloat(),
+                buf.readBoolean());
     }
 
     @Override

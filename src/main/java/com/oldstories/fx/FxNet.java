@@ -48,9 +48,19 @@ public final class FxNet {
      */
     public static long play(ServerLevel level, ResourceLocation fx, Vec3 origin, Vec3 forward, float radius,
                             @Nullable Entity attach, @Nullable Entity owner, List<Vec3> sources, int ageTicks) {
+        return play(level, fx, origin, forward, radius, attach, owner, sources, ageTicks, Vec3.ZERO, 1F);
+    }
+
+    /**
+     * Idem, com a direção das malhas que apontam ({@code aim}; zero = a de quem o efeito segue) e a velocidade do relógio
+     * ({@code rate} ticks do efeito por tick de jogo).
+     */
+    public static long play(ServerLevel level, ResourceLocation fx, Vec3 origin, Vec3 forward, float radius,
+                            @Nullable Entity attach, @Nullable Entity owner, List<Vec3> sources, int ageTicks, Vec3 aim,
+                            float rate) {
         long seed = level.getRandom().nextLong();
         FxPlayPayload payload = new FxPlayPayload(fx, origin, forward, seed, level.getGameTime() - Math.max(0, ageTicks), radius,
-                attach == null ? -1 : attach.getId(), owner == null ? -1 : owner.getId(), sources);
+                attach == null ? -1 : attach.getId(), owner == null ? -1 : owner.getId(), sources, "", Vec3.ZERO, aim, rate);
         PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(BlockPos.containing(origin)), payload);
         return seed;
     }
@@ -67,6 +77,17 @@ public final class FxNet {
                 entity.getId(), entity.getId(), List.of(), bone, boneOffset);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, payload);
         return seed;
+    }
+
+    /**
+     * Toca um efeito solto em {@code origin} que voa até o ponto {@code boneOffset} do osso {@code bone} de {@code target}
+     * (o farrapo da Lâmina Faminta, do mob à arma). Quem sabe onde o osso está é o cliente: a mira e a distância são
+     * dele; {@code forward} e {@code radius} valem se ele não souber.
+     */
+    public static void playToBone(ServerLevel level, ResourceLocation fx, Vec3 origin, Entity target, String bone,
+                                  Vec3 boneOffset, Vec3 forward, float radius) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(target, new FxPlayPayload(fx, origin, forward,
+                level.getRandom().nextLong(), level.getGameTime(), radius, -1, target.getId(), List.of(), bone, boneOffset));
     }
 
     /**

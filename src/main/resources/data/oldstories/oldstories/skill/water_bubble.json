@@ -1,0 +1,14 @@
+{
+  "name": "Bolha d'Água",
+  "description": "Uma bolha engole o primeiro monstro e o ergue. No fim ela estoura e molha todos em volta.",
+  "icon": "oldstories:skill_water_bubble",
+  "cost": {"mana": 18},
+  "cooldown_ticks": 200,
+  "target": {"type": "self"},
+  "phases": {"active": {"ticks": 1}},
+  "ranks": {"max": 5, "values": {"cooldown_ticks": [200, 190, 180, 180, 180], "events.bubble.capture.ticks": [55, 60, 65, 70, 75], "events.bubble.capture.burst.amount.power": [40, 45, 50, 52, 55], "events.bubble.capture.burst.radius": [2.0, 2.25, 2.5, 2.75, 3.0]}, "milestones": {"3": {"events.bubble.capture.recast": true, "events.bubble.capture.burst.fx": "oldstories:water_bubble_burst_wide"}, "5": {"events.bubble.capture.extra": 1, "events.bubble.capture.extra_range": 3.0}}, "notes": {"3": "Use de novo para estourar na hora, de graça.", "5": "Prende também o monstro mais perto do primeiro."}},
+  "events": [
+    {"id": "cast", "phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:water_bubble_cast", "at": "caster"},
+    {"id": "bubble", "phase": "active", "tick": 0, "type": "projectile", "element": "water", "speed": 0.7, "range": 10.0, "muzzle": [0.7, 0.36, 0.3], "fx": "oldstories:water_bubble_flight", "capture": {"ticks": 55, "rise_delay": 5, "rise_ticks": 10, "fx": "oldstories:water_bubble_hold", "fx_tremble": "oldstories:water_bubble_tremble", "tremble_ticks": 10, "margin": 0.1, "burst": {"radius": 2.0, "height": 3.0, "amount": {"power": 40}, "element": "water", "damage_type": "oldstories:vortex", "wet_ticks": 160, "fx": "oldstories:water_bubble_burst"}, "refused_status": {"id": "minecraft:slowness", "ticks": 20, "amplifier": 1}}}
+  ]
+}

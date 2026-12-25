@@ -6,6 +6,7 @@ import com.oldstories.OldStories;
 import com.oldstories.entity.GeoRpgMob;
 import com.oldstories.entity.SpellProjectile;
 import com.oldstories.entity.SpellZone;
+import com.oldstories.entity.SwarmDart;
 import com.oldstories.entity.NpcEntity;
 import com.oldstories.entity.RpgMob;
 import com.oldstories.entity.SeatEntity;
@@ -31,6 +32,17 @@ public final class ModEntities {
                     .updateInterval(10)
                     .noSave()
                     .build("spell_projectile"));
+
+    /** Seta do Enxame Rúnico: cada lado calcula o voo; o servidor só decide o acerto. */
+    public static final Supplier<EntityType<SwarmDart>> SWARM_DART = ENTITY_TYPES.register(
+            "swarm_dart",
+            () -> EntityType.Builder.<SwarmDart>of(SwarmDart::new, MobCategory.MISC)
+                    .sized(0.2F, 0.2F)
+                    .clientTrackingRange(4)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("swarm_dart"));
 
     /**
      * Zona de skill V2 (furacão, lamaçal, tempestade, telegrafia): só números sincronizados; o cliente desenha.

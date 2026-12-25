@@ -35,8 +35,8 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * Antes do dano ({@link #onIncoming}), cada etapa pode cancelar ou alterar o valor:
  *   1. Fogo amigo     mobs do mod não ferem uns aos outros
  *   2. Golpe físico   o ataque de arma do jogador: requisito, acerto, faixa e crítico ({@link PhysicalAttack})
- *   3. (vago)         o Poder Mágico ({@code magic_power}) deixou de ser % aqui: virou o valor de que as skills
- *                     dão uma porcentagem ({@code "power"}, docs/CLASSES_MAGO.md seção 3)
+ *   3. Guerreiro     os estados e o Sangue Quente rendem dano físico
+ *                     ({@link com.oldstories.combat.melee.WarriorStates#damageFactor})
  *   4. Esquiva        jogador na janela de esquiva não leva dano
  *   5. Escudo         a Barreira absorve antes de chegar na vida
  *   6. Defesas        físico × 100 / (100 + defesa), mágico × 100 / (100 + resistência), no mob e no jogador; o
@@ -100,6 +100,11 @@ public final class DamagePipeline {
             }
         }
 
+        // 3. Vida baixa e estados do Guerreiro (Sangue Quente, Último Suspiro): o físico dele, sangramento incluído
+        if (attacker instanceof ServerPlayer player && !magic && victim != player) {
+            event.setAmount(event.getAmount() * com.oldstories.combat.melee.WarriorStates.damageFactor(player));
+        }
+
         if (victim instanceof ServerPlayer player) {
             // 4. Esquiva
             if (SkillManager.isDodging(player)) {
@@ -110,7 +115,7 @@ public final class DamagePipeline {
             // 4b. Bloqueio com escudo de mão (COMBATE_CORPO_A_CORPO 7.2): pela frente, gastando stamina
             event.setAmount(com.oldstories.combat.melee.ShieldBlock.onIncoming(player, source, event.getAmount()));
             // 5. Escudo
-            float remaining = SkillManager.absorbWithShield(player, event.getAmount());
+            float remaining = SkillManager.absorbWithShield(player, event.getAmount(), source.getSourcePosition());
             if (remaining <= 0) {
                 event.setCanceled(true);
                 return;
@@ -119,7 +124,8 @@ public final class DamagePipeline {
             // 6. Defesas do jogador
             CharacterStats stats = PlayerStatsManager.get(player).stats();
             event.setAmount(CharacterStats.reduce(event.getAmount(),
-                    magic ? stats.get("resistance") : stats.get("defense")));
+                    (magic ? stats.get("resistance") : stats.get("defense"))
+                            * com.oldstories.effect.CrackedEffect.defenseFactor(player)));
             // 7. Firme
             event.setAmount(event.getAmount() * com.oldstories.spell.Taunts.damageFactor(player));
         }
@@ -130,7 +136,9 @@ public final class DamagePipeline {
             float value = magic ? mob.getResistance() : crit ? 0F : mob.getDefense()
                     * com.oldstories.combat.melee.WeaponEffects.defenseFactor(mob)
                     * (1F - com.oldstories.combat.melee.MeleeStrike.pendingPierce());
-            event.setAmount(CharacterStats.reduce(event.getAmount(), value));
+            // Rachado (Lança de Pedra): as duas defesas
+            event.setAmount(CharacterStats.reduce(event.getAmount(),
+                    value * com.oldstories.effect.CrackedEffect.defenseFactor(mob)));
         }
     }
 
@@ -167,7 +175,9 @@ public final class DamagePipeline {
         if (attacker instanceof ServerPlayer source && source != victim) {
             Long critTick = CRITS.remove(victim.getId());
             boolean crit = critTick != null && victim.level().getGameTime() - critTick <= 1;
-            DamageNumbers.send(source, victim, damage, crit ? DamageNumbers.Kind.CRIT : DamageNumbers.Kind.DEALT);
+            boolean finish = com.oldstories.combat.melee.Openings.finishing();
+            DamageNumbers.send(source, victim, damage, finish ? DamageNumbers.Kind.FINISH
+                    : crit ? DamageNumbers.Kind.CRIT : DamageNumbers.Kind.DEALT);
         }
         if (victim instanceof ServerPlayer player) {
             DamageNumbers.send(player, player, damage, DamageNumbers.Kind.TAKEN);

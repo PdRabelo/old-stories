@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
  *  "offset": [0, 0, 0],
  *  "spin": 0.3, "twist": 0.35,               giro (rad/tick) e torção (rad por bloco de altura: faixas em espiral)
  *  "sway": {"amp": 0.6, "freq": 0.5, "speed": 0.05},     o eixo balança: deslocamento de amp blocos × altura^1,5
+ *  "lean": [-0.5, 0],                        tubos e esfera: o topo cai x blocos para a frente e z para a direita (× altura^1,5)
  *  "ripple": {"amp": 0.08, "lobes": 3, "speed": 0.15},  a parede ondula em volta (lóbulos que andam)
  *  "texture": "oldstories:wind_streaks", "repeat": [2, 1], "scroll": [0, -0.03],
  *  "blend": "translucent", "bright": false,
@@ -55,6 +56,9 @@ import net.minecraft.world.phys.Vec3;
  *       ({@link FxInstance#groundColor()}): o funil puxa a cor da terra ou da areia por onde passa.</li>
  *   <li>Balanço e ondulação têm fase pela semente da instância, iguais em todas as malhas dela (as camadas de um
  *       funil continuam encaixadas) e em todos os clientes.</li>
+ *   <li>Malha deitada: {@code axis} [x, y, z] é para onde a altura dela aponta, na base do efeito; {@code aim: true} usa a
+ *       direção 3D viva dele ({@link FxInstance#aim}). {@code along} (curva, blocos) desliza no próprio eixo e {@code move}
+ *       {x, y, z} (curvas, blocos) soma ao {@code offset}.</li>
  *   <li>Qualidade: camada não {@code essential} perde segmentos em volta (até 6).</li>
  * </ul>
  * Espelho da geometria em {@code art/forge/fx/v2/sim.py} ({@code MeshLayer}).
@@ -72,6 +76,8 @@ final class FxMeshLayer extends FxLayer {
     final Vec3 offset;
     final float spin;
     final float twist;
+    final float leanX;
+    final float leanZ;
     final float swayAmp;
     final float swayFreq;
     final float swaySpeed;
@@ -91,6 +97,11 @@ final class FxMeshLayer extends FxLayer {
     final float fadeTop;
     final float groundTint;
     final boolean depth;
+    final boolean aim;
+    @javax.annotation.Nullable final Vec3 axis;
+    @javax.annotation.Nullable final FxCurve along;
+    /** x, y, z somados ao "offset", no tempo da camada; null = parada. */
+    @javax.annotation.Nullable final FxCurve[] move;
 
     FxMeshLayer(JsonObject json, int index) {
         super(json, index);
@@ -108,6 +119,9 @@ final class FxMeshLayer extends FxLayer {
         this.offset = FxJson.vec(json, "offset", Vec3.ZERO);
         this.spin = FxJson.number(json, "spin", 0);
         this.twist = FxJson.number(json, "twist", 0);
+        float[] lean = pair(json, "lean", 0, 0);
+        this.leanX = lean[0];
+        this.leanZ = lean[1];
         JsonObject sway = FxJson.object(json, "sway");
         this.swayAmp = sway == null ? 0 : FxJson.number(sway, "amp", 0);
         this.swayFreq = sway == null ? 0.5F : FxJson.number(sway, "freq", 0.5F);
@@ -139,6 +153,24 @@ final class FxMeshLayer extends FxLayer {
         this.fadeTop = Mth.clamp(fade[1], 0F, 1F);
         this.groundTint = Mth.clamp(FxJson.number(json, "ground_tint", 0), 0F, 1F);
         this.depth = FxJson.bool(json, "depth", false);
+        this.aim = FxJson.bool(json, "aim", false);
+        this.axis = json.has("axis") ? FxJson.vec(json, "axis", new Vec3(0, 1, 0)).normalize() : null;
+        this.along = json.has("along") ? FxCurve.parse(json.get("along"), FxCurve.constant(0)) : null;
+        JsonObject mv = FxJson.object(json, "move");
+        this.move = mv == null ? null : new FxCurve[] {FxCurve.parse(mv.get("x"), FxCurve.constant(0)),
+                FxCurve.parse(mv.get("y"), FxCurve.constant(0)), FxCurve.parse(mv.get("z"), FxCurve.constant(0))};
+    }
+
+    /**
+     * Deita a malha: a altura dela (y) vira a direção {@code a} (local, unitária); com {@code a} para cima nada muda. Espelho:
+     * {@code MeshLayer._tilt} do {@code sim.py}.
+     */
+    private static Vec3 tilt(Vec3 p, Vec3 a) {
+        double flat = Math.hypot(a.x, a.z);
+        double hx = flat > 1.0E-4 ? a.x / flat : 1;
+        double hz = flat > 1.0E-4 ? a.z / flat : 0;
+        return new Vec3(p.x * hx * a.y + p.y * a.x - p.z * hz, -p.x * flat + p.y * a.y,
+                p.x * hz * a.y + p.y * a.z + p.z * hx);
     }
 
     private static JsonArray lineCurve(float a, float b) {
@@ -220,7 +252,10 @@ final class FxMeshLayer extends FxLayer {
         double clock = instance.renderClock(ctx.partialTick());
         double ph = phase(instance.seed);
         int seg = essential ? segments : Math.max(6, Math.round(segments * Math.min(1F, instance.quality())));
-        Vec3 o = instance.renderOrigin(ctx.partialTick()).add(instance.toWorldDir(offset.scale(instance.scale)));
+        Vec3 place = move == null ? offset : offset.add(move[0].at(t), move[1].at(t), move[2].at(t));
+        Vec3 o = instance.renderOrigin(ctx.partialTick()).add(instance.toWorldDir(place.scale(instance.scale)));
+        Vec3 lay = aim ? instance.toLocalDir(instance.aim(ctx.partialTick())) : axis;
+        double slide = along == null ? 0 : along.at(t) * instance.scale;
         int light = bright || !blend.equals("translucent") ? FULL_BRIGHT
                 : LevelRenderer.getLightColor(instance.level, BlockPos.containing(o.x, o.y + 0.5, o.z));
         RenderType type = switch (blend) {
@@ -266,6 +301,10 @@ final class FxMeshLayer extends FxLayer {
                 sw = new double[] {0, 0};
                 ringA = a * fade(h);
             }
+            if ((leanX != 0 || leanZ != 0) && (tube() || form.equals("sphere"))) {
+                double k = Math.pow(h, 1.5) * instance.scale;
+                sw = new double[] {sw[0] + leanX * k, sw[1] + leanZ * k};
+            }
             for (int i = 0; i < ns; i++) {
                 double base = Math.PI * 2 * i / seg;
                 double ang = base + rot + twist * y;
@@ -276,14 +315,20 @@ final class FxMeshLayer extends FxLayer {
                 double c = Math.cos(ang);
                 double s = Math.sin(ang);
                 int k = j * ns + i;
-                Vec3 w = instance.toWorldDir(new Vec3(c * r + sw[0], y, s * r + sw[1]));
+                Vec3 at = new Vec3(c * r + sw[0], y + slide, s * r + sw[1]);
+                Vec3 w = instance.toWorldDir(lay == null ? at : tilt(at, lay));
                 px[k] = o.x + w.x;
                 py[k] = o.y + w.y;
                 pz[k] = o.z + w.z;
                 if (tube() || form.equals("sphere")) {
-                    Vec3 n = instance.toWorldDir(new Vec3(c, 0, s));
+                    Vec3 n = instance.toWorldDir(lay == null ? new Vec3(c, 0, s) : tilt(new Vec3(c, 0, s), lay));
                     nx[k] = (float) n.x;
-                    ny[k] = 0;
+                    ny[k] = lay == null ? 0 : (float) n.y;
+                    nz[k] = (float) n.z;
+                } else if (lay != null) {
+                    Vec3 n = instance.toWorldDir(lay);
+                    nx[k] = (float) n.x;
+                    ny[k] = (float) n.y;
                     nz[k] = (float) n.z;
                 } else {
                     nx[k] = 0;

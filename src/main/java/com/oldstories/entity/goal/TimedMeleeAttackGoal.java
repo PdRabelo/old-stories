@@ -10,7 +10,8 @@ import net.minecraft.world.phys.Vec3;
  * Persegue o alvo como o {@link LeashedMeleeAttackGoal}, mas em vez de bater na hora começa um ataque com
  * telegrafia ({@link GeoRpgMob#startAttack}). Enquanto o ataque dura, o mob fica parado; até o
  * golpe ele gira o corpo para o alvo. O ritmo (golpe, duração, recarga, giro) vem do JSON. Com "spacing"
- * ({@link Spacing}), depois de certos golpes ele abre distância antes de voltar.
+ * ({@link Spacing}), depois de certos golpes ele abre distância antes de voltar; com "next" no golpe ({@link
+ * com.oldstories.mob.MobAttack.Link}), ele emenda o seguinte sem a recarga.
  */
 public class TimedMeleeAttackGoal extends LeashedMeleeAttackGoal {
     private final GeoRpgMob mob;
@@ -81,7 +82,7 @@ public class TimedMeleeAttackGoal extends LeashedMeleeAttackGoal {
     }
 
     private void beginSpacing() {
-        if (spacing == null || mob.getTarget() == null || !spacing.after().contains(mob.lastAttackAnim())
+        if (spacing == null || mob.getTarget() == null || mob.pendingLink() >= 0 || !spacing.after().contains(mob.lastAttackAnim())
                 || spacing.needsNext() && spacing.next().map(mob::readyAttack).orElse(-1) < 0
                 || mob.getRandom().nextFloat() >= spacing.chance()) {
             return;
@@ -149,7 +150,12 @@ public class TimedMeleeAttackGoal extends LeashedMeleeAttackGoal {
      */
     private void closeLastGap() {
         LivingEntity target = mob.getTarget();
-        boolean needed = target != null && !mob.hasAttackInRange(target) && mob.getNavigation().isDone()
+        if (target != null && mob.getNavigation().isDone() && mob.stepIntoSight(target, speedModifier)) {
+            return;
+        }
+        int link = mob.pendingLink();
+        boolean needed = target != null && mob.getNavigation().isDone()
+                && (link >= 0 ? !mob.attackAt(link).inRange(mob.attackGap(target)) : !mob.hasAttackInRange(target))
                 && mob.getSensing().hasLineOfSight(target);
         if (needed) {
             mob.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), speedModifier);
@@ -167,6 +173,14 @@ public class TimedMeleeAttackGoal extends LeashedMeleeAttackGoal {
      */
     @Override
     protected void checkAndPerformAttack(LivingEntity target) {
+        int link = mob.pendingLink();
+        if (link >= 0) {
+            // a emenda do último golpe: sai assim que o alcance deixar; enquanto a janela dela dura, nada entra na frente
+            if (mob.canStartAttack() && mob.getSensing().hasLineOfSight(target)) {
+                mob.startAttack(target, link);
+            }
+            return;
+        }
         if (mob.canStartAttack() && mob.hasAttackInRange(target) && mob.getSensing().hasLineOfSight(target)) {
             mob.startAttack(target);
         }

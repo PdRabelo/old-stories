@@ -4,8 +4,8 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/bog_toad.png",
-  "size": "small", "health": 50,
-  "damage": 6,
+  "size": "small", "health": 30,
+  "damage": 8,
   "defense": 1,
   "speed": 0.23,
   "follow_range": 9,
@@ -49,7 +49,7 @@
       "anim": "croak",
       "anim_ticks": 55,
       "radius": 3.0,
-      "damage": 9,
+      "damage": 12,
       "knockback": 1.3,
       "trigger_range": 2.8,
       "edge_color": [
@@ -180,7 +180,7 @@
         "min_range": 0.0,
         "max_range": 3.5,
         "length_ticks": 29,
-        "cooldown_ticks": 40,
+        "cooldown_ticks": 30,
         "turn_speed": 25,
         "sound": {
           "sound": "minecraft:entity.frog.eat",

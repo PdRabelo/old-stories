@@ -47,6 +47,9 @@ import net.minecraft.world.phys.Vec3;
  *       instância andou nesse tick ({@link FxInstance#moved()}), não só na posição de agora: atrás de um projétil a
  *       1,8 bloco/tick não ficam buracos. {@code inherit}: fração desse movimento somada à velocidade (gota que
  *       sai do jato ainda vai um pouco para a frente).</li>
+ *   <li>{@code own_view: false}: quem carrega o efeito não a vê em primeira pessoa (o vapor dos próprios ombros
+ *       taparia a tela); os outros veem, e ele também em terceira. {@code own_scale}: ali ela nasce, mas do tamanho
+ *       vezes isto.</li>
  * </ul>
  */
 final class FxParticleLayer extends FxLayer {
@@ -59,6 +62,8 @@ final class FxParticleLayer extends FxLayer {
     final int burst;
     final FxShape shape;
     final Vec3 offset;
+    /** Altura em blocos somada ao "offset", que não cresce com o raio. */
+    final float lift;
     final float[] life;
     final float[] speed;
     final String dir;
@@ -83,6 +88,8 @@ final class FxParticleLayer extends FxLayer {
     final float groundTint;
     final boolean alongPath;
     final float inherit;
+    final boolean ownView;
+    final float ownScale;
 
     FxParticleLayer(JsonObject json, int index, FxSprites.Resolver resolver) {
         super(json, index);
@@ -102,6 +109,7 @@ final class FxParticleLayer extends FxLayer {
         this.burst = Math.max(0, FxJson.integer(json, "burst", 0));
         this.shape = FxShape.parse(FxJson.object(json, "shape"));
         this.offset = FxJson.vec(json, "offset", Vec3.ZERO);
+        this.lift = FxJson.number(json, "lift", 0);
         this.life = FxJson.range(json, "life", 20);
         this.life[0] = Math.max(1, life[0]);
         this.life[1] = Math.max(life[0], life[1]);
@@ -134,6 +142,8 @@ final class FxParticleLayer extends FxLayer {
         this.groundTint = Math.max(0, Math.min(1, FxJson.number(json, "ground_tint", 0)));
         this.alongPath = FxJson.bool(json, "along_path", false);
         this.inherit = FxJson.number(json, "inherit", 0);
+        this.ownView = FxJson.bool(json, "own_view", true);
+        this.ownScale = Math.max(0, Math.min(1, FxJson.number(json, "own_scale", 1)));
     }
 
     @Override
@@ -177,7 +187,7 @@ final class FxParticleLayer extends FxLayer {
 
     @Override
     void tick(FxInstance instance, int tick, int late) {
-        if (!active(tick)) {
+        if (!active(tick) || !ownView && instance.throughOwnEyes()) {
             return;
         }
         int n = count(instance, tick);
@@ -208,7 +218,7 @@ final class FxParticleLayer extends FxLayer {
                 pos = skin.pos().add(instance.toWorldDir(offset.scale(unit)));
                 local = new FxShape.Local(Vec3.ZERO, instance.toLocalDir(skin.normal()));
             } else {
-                pos = instance.toWorld(local.pos().add(offset.scale(instance.scale)));
+                pos = instance.toWorld(local.pos().add(offset.scale(instance.scale)).add(0, lift, 0));
             }
             Vec3 velocity = velocity(local, rnd);
             if (spread > 0) {
@@ -217,6 +227,9 @@ final class FxParticleLayer extends FxLayer {
             }
             if (unit != 1F) {
                 velocity = velocity.scale(unit);
+            }
+            if (instance.aims() && dir.equals("forward")) {
+                velocity = velocity.scale(instance.scale);      // o voo cobre a distância até o alvo no mesmo tempo
             }
             Vec3 vel = instance.toWorldDir(velocity);
             if (alongPath) {

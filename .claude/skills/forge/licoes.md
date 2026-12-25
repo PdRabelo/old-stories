@@ -36,8 +36,8 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   passa no QA; o QA é necessário, não suficiente.
 
 ## Outros exemplos por plano de corpo
-- **Muitas patas, comprido e baixo:** `art/forge/mobs/ash_scorpion.py`.
-- **Espiritual com véu (cards):** `art/forge/mobs/espirito_cristal.py`.
+- **Muitas patas, comprido e baixo:** `art/forge/mobs/exemplos/ash_scorpion.py`.
+- **Espiritual com véu (cards):** `art/forge/mobs/exemplos/espirito_cristal.py`.
 - Referência externa de qualidade (só olhar, não copiar código): `wendigo-kit/wendigo-kit/previews/`
   e o método em `wendigo-kit/wendigo-kit/GUIA_PARA_O_CLAUDE.md` (§3, §5, §6).
 
@@ -345,3 +345,22 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   senão a animação seguinte desenrola a roda.
 - **Teste as poses extremas junto com a forma** (enterrado, fechado, rolando): o corpo furava a concha e faltava um osso acima
   da concha e do corpo (`wheel`) para os dois rolarem juntos.
+
+## Soldado sem Rosto: gente partida ao meio, lacaio de um golpe só (faceless_soldier, 2026-12-25; sem teste no jogo)
+- **Corte limpo num corpo:** tronco em colunas de 1 px cortadas em escada e uma barra reta girada por cima, no ângulo do corte. Só com as
+  colunas lê como ameia; só com a barra, como faixa pintada.
+- **Elmo de fatias vira zigurate** se cada fatia tiver a sua quina clara. Uma luz só para a cúpula inteira, quina só no gume do bico. A
+  viseira levantada a uns 56° é o que dá a silhueta.
+- **Golpe de arma comprida: escreva onde está a mão, para onde aponta o cabo e para onde olha o fio** (`hand`/`aim`), e deixe a cinemática
+  inversa achar ombro e cotovelo. Ângulo de braço à mão não passa de duas poses.
+- **Arma que cai: meça no mundo a altura do cabo e da ponta em cada quadro.** A alabarda afundava 8 px no chão sem o QA acusar.
+- **Rosto pálido no escuro: valor perto de 0,56.** Mais claro, vira lâmpada; e miolo aceso com a face de cima à mostra vira uma placa roxa
+  quando a parte de cima cai (carvão com a beirada acesa resolve).
+- **Pano pendurado numa peça que gira:** calcule a queda no mundo, não no osso.
+- **Lacaio de chefe** (`boss.minion`): `max_attacks`, `lifetime_ticks`, `fair_gap` (o perigo dele não cai junto com o do chefe), `wake_fx`,
+  `vanish_anim`/`vanish_fx`. Morto antes da hora, ele sai pela mesma animação. Zero XP e zero drop.
+- **Mob que bate com a caixa do Minecraft acerta 41% mais longe na diagonal.** Chefe e lacaio com `reach` até 8 usam área redonda.
+- **Mob imóvel não roda o passo de IA** (`customServerAiStep`): relógio de saída, de fim ou de despertar mora no `tick()`. O soldado caído
+  ficou no mundo para sempre, sem erro no log; só o registro do laboratório mostrou.
+- **Balanço com lacaios:** antes de mexer em vida e dano, confira se eles saem do mundo quando deviam (`linhas` de cada mob na luta gravada).
+- **`sounds.step`** dá passo próprio a qualquer mob.

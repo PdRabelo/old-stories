@@ -28,8 +28,8 @@ Aprovado em 2026-11-29. Um é fácil e cada um dos outros ensina uma lição. A 
 skin. Então: proporções do jogador, **menos detalhe** que um monstro (poucas peças a mais: capuz, ombreira, aljava, arma)
 e pintura na densidade de uma skin. A régua de 200+ cubos e membros finos **não** vale para eles. Os três são um kit só.
 
-**Troca sem quebrar:** os remakes mantêm o id. Quests, contratos da Guilda, o `covil_da_mesa` e os lugares do `osw` usam
-`bandit`, `bandit_archer`, `bandit_captain` e `corrupted_wolf`; o modelo antigo sai quando o novo é instalado.
+**Saqueadores apagados (2026-12-25, pedido do usuário):** os antigos eram de teste e saíram do jogo, com as quests de teste
+que os pediam. O remake nasce do zero pela `/forge`, com os mesmos ids. O `corrupted_wolf` já foi refeito.
 
 Sem imagem de referência: a forma é proposta na ficha e aprovada na prévia.
 
@@ -95,6 +95,4 @@ vaca, sapo, peixe), falta decidir se fazemos modelo próprio ou usamos o vanilla
 | 🟨 | Gárgula de Beiral | `eave_gargoyle` | 4 | beirais das torres | confirmar o teste no jogo |
 | 🟨 | Vigia do Sepulcro | `crypt_watcher` | 8 | catacumbas | compilar e testar |
 
-**A decidir:** a Guilda da Campina tem contratos para o Wendigo (9), o Escorpião de Cinzas (4) e o Espírito de Cristal
-(5), que são de outras paisagens (pinheiral, cinzas, grutas). Falta decidir se eles têm lugar na Campina ou se os
-contratos saem do quadro dela.
+O Escorpião de Cinzas e o Espírito de Cristal, de teste, saíram do jogo em 2026-12-25.

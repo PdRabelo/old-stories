@@ -58,14 +58,14 @@ O usuário marca aprovar/refazer com nota e copia o parecer.
 ## Arquivos
 - `render.py`: lê os arquivos **exportados** e desenha como o jogo (rasterizador numpy, luz de entidade do Minecraft, chão quadriculado). Validado contra as capturas do Blockbench do lobo de referência.
 - `core.py`: `Model` (ossos, cubos, espelho, UV automático, `plant()` para apoiar pés no chão), pintura por posição de mundo com paleta travada, `Anim` (keyframes com easing, camadas procedurais, `follow_through` com mola, bake a 24 fps + decimação).
-- `mobs/*.py`: um mob por arquivo. `ash_scorpion.py` é o exemplo completo (o lobo refeito validou o motor e foi apagado por ser idêntico ao original).
+- `mobs/*.py`: um mob por arquivo. `exemplos/ash_scorpion.py` (fora do jogo) é o exemplo completo (o lobo refeito validou o motor e foi apagado por ser idêntico ao original).
 
 ## Forja V3: cor livre, marchas e autoria (2026-11-25)
 
 > Especificação e o que foi feito: [`docs/FORJA_MOBS_V3.md`](../../docs/FORJA_MOBS_V3.md). Exemplos
 > completos: `wendigo.py` (bípede, pelo, osso, sangue, olhos, walk + run de quatro; importa a base
-> `wendigo_a3.py`), `ash_scorpion.py` (quitina, 8 patas; base `ash_scorpion_base.py`),
-> `espirito_cristal.py` (passada informada à mão, brilho dominante; base `espirito_cristal_base.py`) e `sky_bell.py`
+> `wendigo_a3.py`), `exemplos/ash_scorpion.py` (quitina, 8 patas; base `ash_scorpion_base.py`),
+> `exemplos/espirito_cristal.py` (passada informada à mão, brilho dominante; base `espirito_cristal_base.py`) e `sky_bell.py`
 > (flutuante, halo e voo, arquivo único). **Mob novo usa `color="free"` e nasce num arquivo só, sem importar outro mob.**
 
 ### Cor livre (a paleta é espinha, não gaiola)
@@ -238,7 +238,7 @@ Dica de autoria: as animações `wake` e `recover` começam/terminam na pose de 
 ## Pintor contínuo, K e natureza (2026-11-24)
 
 > Plano e decisões: [`docs/FORJA_MOBS_PLANO.md`](../../docs/FORJA_MOBS_PLANO.md). Mob novo usa isto;
-> `ash_scorpion.py` já usa (fase C, exemplo completo: crosta porosa, fissura com espessura em texel,
+> `exemplos/ash_scorpion.py` já usa (fase C, exemplo completo: crosta porosa, fissura com espessura em texel,
 > calor nas juntas). Os A1/A2 antigos (Golem de Magma por inteiro, wendigo e espírito de teste) foram apagados
 > em 2026-11-25; só ficam as bases que os mobs atuais importam (`*_base.py`, `wendigo_a3.py`).
 > Com `k > 1` a textura pode sair não quadrada (altura = próxima potência de 2 que cabe as linhas de UV).

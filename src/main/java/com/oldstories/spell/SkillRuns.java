@@ -41,11 +41,18 @@ public final class SkillRuns {
      * do alvo molhado). Devolve null se a skill não for V2.
      */
     public static SkillRun startAt(Caster caster, Skill skill, Vec3 target) {
+        return startAt(caster, skill, target, null);
+    }
+
+    /** @param subject o alvo que levou a reação (forma {@code subject} dos eventos), ou null */
+    public static SkillRun startAt(Caster caster, Skill skill, Vec3 target,
+                                   @javax.annotation.Nullable net.minecraft.world.entity.LivingEntity subject) {
         SkillTimeline.Spec spec = skill.definition().timeline().orElse(null);
         if (spec == null) {
             return null;
         }
         SkillRun run = new SkillRun(caster, skill.id(), spec, 0, true, target);
+        run.setSubject(subject);
         RUNS.add(run);
         run.begin();
         return run;
@@ -55,6 +62,22 @@ public final class SkillRuns {
     public static boolean near(ResourceLocation id, Vec3 pos, double distance) {
         for (SkillRun run : RUNS) {
             if (!run.finished() && run.skillId().equals(id) && run.target().distanceToSqr(pos) < distance * distance) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Uma zona viva de uma das skills {@code ids} encosta neste círculo? (O Redemoinho no chão da Bola de Fogo.) */
+    public static boolean zoneTouches(java.util.List<ResourceLocation> ids, net.minecraft.server.level.ServerLevel level, Vec3 at,
+                                      float radius) {
+        for (SkillRun run : RUNS) {
+            if (run.zone() == null || run.level() != level || !ids.contains(run.skillId())) {
+                continue;
+            }
+            Vec3 d = run.zone().position().subtract(at);
+            double reach = radius + run.zone().getRadius();
+            if (Math.abs(d.y) <= 3 && d.x * d.x + d.z * d.z <= reach * reach) {
                 return true;
             }
         }

@@ -1,0 +1,17 @@
+{
+  "name": "Golpe Esmagador: armas curtas",
+  "radius": 2.4,
+  "length": 10,
+  "layers": [
+    {"type": "particle", "name": "poeira_pes", "from": 0, "to": 0, "burst": 12,
+     "shape": {"kind": "cone", "angle": 35, "length": 0.4}, "offset": [-0.3, 0.12, 0], "life": [8, 13],
+     "dir": "away", "speed": [0.08, 0.2], "drag": 0.84, "size": [[0, 0.1], [1, 0.34]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": true,
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.0], [0.1, 0.9], [0.5, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "camera_shake", "name": "tremor", "from": 0, "to": 3, "intensity": [[0, 0.8], [1, 0]],
+     "range": [2, 6], "freq": 11, "roll": 0.2},
+    {"type": "sound", "name": "som_entra", "from": 1, "to": 1,
+     "sound": "oldstories:fx.crushing_blow_stab", "volume": 1.0, "pitch_var": 0.05, "source": "player"}
+  ]
+}

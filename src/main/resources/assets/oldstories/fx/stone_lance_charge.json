@@ -1,0 +1,1829 @@
+{
+  "name": "Lança de Pedra: carga",
+  "radius": 1.0,
+  "length": 20,
+  "turn": true,
+  "layers": [
+    {
+      "type": "mesh",
+      "name": "cabo",
+      "from": 14,
+      "to": 19,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 5,
+      "rings": 6,
+      "height": 0.52,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          0.8
+        ],
+        [
+          0.5,
+          1
+        ],
+        [
+          0.84,
+          0.9
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": 0.5,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        0.833333,
+        0.619
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": -1.2,
+      "radius": [
+        [
+          0,
+          0.084
+        ],
+        [
+          0.8,
+          0.1
+        ],
+        [
+          1.0,
+          0.105
+        ]
+      ],
+      "offset": [
+        0.05,
+        2.12,
+        0.62
+      ],
+      "move": {
+        "x": [
+          [
+            0,
+            -0.16
+          ],
+          [
+            0.3,
+            -0.138
+          ],
+          [
+            0.55,
+            -0.096
+          ],
+          [
+            0.8,
+            -0.038
+          ],
+          [
+            1.0,
+            -0.0
+          ]
+        ],
+        "y": [
+          [
+            0,
+            -2.27
+          ],
+          [
+            0.3,
+            -0.953
+          ],
+          [
+            0.55,
+            0.02
+          ],
+          [
+            0.8,
+            0.16
+          ],
+          [
+            1.0,
+            0
+          ]
+        ],
+        "z": [
+          [
+            0,
+            0.33
+          ],
+          [
+            0.3,
+            0.304
+          ],
+          [
+            0.55,
+            0.238
+          ],
+          [
+            0.8,
+            0.099
+          ],
+          [
+            1.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "particle",
+      "name": "arranca_cabo",
+      "from": 14,
+      "to": 14,
+      "burst": 12,
+      "essential": false,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.24
+      },
+      "offset": [
+        -0.95,
+        0.08,
+        0.95
+      ],
+      "life": [
+        9,
+        15
+      ],
+      "dir": "up",
+      "speed": [
+        0.05,
+        0.16
+      ],
+      "spread": 0.08,
+      "drag": 0.88,
+      "size": [
+        [
+          0,
+          0.16
+        ],
+        [
+          1,
+          0.46
+        ]
+      ],
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "particle",
+      "name": "torrao_cabo",
+      "from": 14,
+      "to": 15,
+      "burst": 6,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.2
+      },
+      "offset": [
+        -0.95,
+        0.1,
+        0.95
+      ],
+      "life": [
+        9,
+        14
+      ],
+      "dir": "up",
+      "speed": [
+        0.12,
+        0.26
+      ],
+      "spread": 0.3,
+      "size": [
+        [
+          0,
+          0.12
+        ],
+        [
+          1,
+          0.1
+        ]
+      ],
+      "sprite": "oldstories:stone_chip",
+      "frames": "random",
+      "gravity": 0.045,
+      "drag": 0.96,
+      "collide": true,
+      "size_var": 0.45,
+      "color": "#ffffff",
+      "ground_tint": 1.0,
+      "alpha": [
+        [
+          0,
+          1
+        ],
+        [
+          0.85,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "particle",
+      "name": "encaixa_cabo",
+      "from": 19,
+      "to": 19,
+      "burst": 8,
+      "shape": {
+        "kind": "sphere",
+        "radius": 0.0945
+      },
+      "offset": [
+        -0.79,
+        2.12,
+        0.62
+      ],
+      "life": [
+        6,
+        10
+      ],
+      "dir": "away",
+      "speed": [
+        0.04,
+        0.1
+      ],
+      "drag": 0.84,
+      "size": [
+        [
+          0,
+          0.07
+        ],
+        [
+          1,
+          0.2
+        ]
+      ],
+      "own_scale": 0.6,
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "mesh",
+      "name": "cauda",
+      "from": 11,
+      "to": 19,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 5,
+      "rings": 6,
+      "height": 0.64,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          1
+        ],
+        [
+          0.5,
+          0.94
+        ],
+        [
+          0.84,
+          0.76
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": -0.4,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        0.833333,
+        0.762
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": -0.84,
+      "radius": [
+        [
+          0,
+          0.124
+        ],
+        [
+          0.5,
+          0.147
+        ],
+        [
+          0.625,
+          0.155
+        ],
+        [
+          1,
+          0.155
+        ]
+      ],
+      "offset": [
+        0.05,
+        2.12,
+        0.62
+      ],
+      "move": {
+        "x": [
+          [
+            0,
+            0.17
+          ],
+          [
+            0.1875,
+            0.146
+          ],
+          [
+            0.3438,
+            0.102
+          ],
+          [
+            0.5,
+            0.041
+          ],
+          [
+            0.625,
+            0.0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "y": [
+          [
+            0,
+            -2.27
+          ],
+          [
+            0.1875,
+            -0.953
+          ],
+          [
+            0.3438,
+            0.02
+          ],
+          [
+            0.5,
+            0.16
+          ],
+          [
+            0.625,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "z": [
+          [
+            0,
+            0.88
+          ],
+          [
+            0.1875,
+            0.81
+          ],
+          [
+            0.3438,
+            0.634
+          ],
+          [
+            0.5,
+            0.264
+          ],
+          [
+            0.625,
+            0.0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "particle",
+      "name": "arranca_cauda",
+      "from": 11,
+      "to": 11,
+      "burst": 12,
+      "essential": false,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.24
+      },
+      "offset": [
+        -0.25,
+        0.08,
+        1.5
+      ],
+      "life": [
+        9,
+        15
+      ],
+      "dir": "up",
+      "speed": [
+        0.05,
+        0.16
+      ],
+      "spread": 0.08,
+      "drag": 0.88,
+      "size": [
+        [
+          0,
+          0.16
+        ],
+        [
+          1,
+          0.46
+        ]
+      ],
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "particle",
+      "name": "torrao_cauda",
+      "from": 11,
+      "to": 12,
+      "burst": 6,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.2
+      },
+      "offset": [
+        -0.25,
+        0.1,
+        1.5
+      ],
+      "life": [
+        9,
+        14
+      ],
+      "dir": "up",
+      "speed": [
+        0.12,
+        0.26
+      ],
+      "spread": 0.3,
+      "size": [
+        [
+          0,
+          0.12
+        ],
+        [
+          1,
+          0.1
+        ]
+      ],
+      "sprite": "oldstories:stone_chip",
+      "frames": "random",
+      "gravity": 0.045,
+      "drag": 0.96,
+      "collide": true,
+      "size_var": 0.45,
+      "color": "#ffffff",
+      "ground_tint": 1.0,
+      "alpha": [
+        [
+          0,
+          1
+        ],
+        [
+          0.85,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "particle",
+      "name": "encaixa_cauda",
+      "from": 16,
+      "to": 16,
+      "burst": 8,
+      "shape": {
+        "kind": "sphere",
+        "radius": 0.1395
+      },
+      "offset": [
+        -0.42,
+        2.12,
+        0.62
+      ],
+      "life": [
+        6,
+        10
+      ],
+      "dir": "away",
+      "speed": [
+        0.04,
+        0.1
+      ],
+      "drag": 0.84,
+      "size": [
+        [
+          0,
+          0.07
+        ],
+        [
+          1,
+          0.2
+        ]
+      ],
+      "own_scale": 0.6,
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "mesh",
+      "name": "corpo",
+      "from": 7,
+      "to": 19,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 6,
+      "rings": 6,
+      "height": 0.64,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          1
+        ],
+        [
+          0.5,
+          0.96
+        ],
+        [
+          0.84,
+          0.8
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": 0.4,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        1.0,
+        0.762
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": -0.42,
+      "radius": [
+        [
+          0,
+          0.158
+        ],
+        [
+          0.3333,
+          0.188
+        ],
+        [
+          0.4167,
+          0.198
+        ],
+        [
+          1,
+          0.198
+        ]
+      ],
+      "offset": [
+        0.05,
+        2.12,
+        0.62
+      ],
+      "move": {
+        "x": [
+          [
+            0,
+            0.6
+          ],
+          [
+            0.125,
+            0.516
+          ],
+          [
+            0.2292,
+            0.36
+          ],
+          [
+            0.3333,
+            0.144
+          ],
+          [
+            0.4167,
+            0.0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "y": [
+          [
+            0,
+            -2.27
+          ],
+          [
+            0.125,
+            -0.953
+          ],
+          [
+            0.2292,
+            0.02
+          ],
+          [
+            0.3333,
+            0.16
+          ],
+          [
+            0.4167,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "z": [
+          [
+            0,
+            0.98
+          ],
+          [
+            0.125,
+            0.902
+          ],
+          [
+            0.2292,
+            0.706
+          ],
+          [
+            0.3333,
+            0.294
+          ],
+          [
+            0.4167,
+            0.0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "particle",
+      "name": "arranca_corpo",
+      "from": 7,
+      "to": 7,
+      "burst": 12,
+      "essential": false,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.24
+      },
+      "offset": [
+        0.55,
+        0.08,
+        1.6
+      ],
+      "life": [
+        9,
+        15
+      ],
+      "dir": "up",
+      "speed": [
+        0.05,
+        0.16
+      ],
+      "spread": 0.08,
+      "drag": 0.88,
+      "size": [
+        [
+          0,
+          0.16
+        ],
+        [
+          1,
+          0.46
+        ]
+      ],
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "particle",
+      "name": "torrao_corpo",
+      "from": 7,
+      "to": 8,
+      "burst": 6,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.2
+      },
+      "offset": [
+        0.55,
+        0.1,
+        1.6
+      ],
+      "life": [
+        9,
+        14
+      ],
+      "dir": "up",
+      "speed": [
+        0.12,
+        0.26
+      ],
+      "spread": 0.3,
+      "size": [
+        [
+          0,
+          0.12
+        ],
+        [
+          1,
+          0.1
+        ]
+      ],
+      "sprite": "oldstories:stone_chip",
+      "frames": "random",
+      "gravity": 0.045,
+      "drag": 0.96,
+      "collide": true,
+      "size_var": 0.45,
+      "color": "#ffffff",
+      "ground_tint": 1.0,
+      "alpha": [
+        [
+          0,
+          1
+        ],
+        [
+          0.85,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "particle",
+      "name": "encaixa_corpo",
+      "from": 12,
+      "to": 12,
+      "burst": 8,
+      "shape": {
+        "kind": "sphere",
+        "radius": 0.1782
+      },
+      "offset": [
+        -0.05,
+        2.12,
+        0.62
+      ],
+      "life": [
+        6,
+        10
+      ],
+      "dir": "away",
+      "speed": [
+        0.04,
+        0.1
+      ],
+      "drag": 0.84,
+      "size": [
+        [
+          0,
+          0.07
+        ],
+        [
+          1,
+          0.2
+        ]
+      ],
+      "own_scale": 0.6,
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "mesh",
+      "name": "colo",
+      "from": 4,
+      "to": 19,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 6,
+      "rings": 6,
+      "height": 0.58,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          1
+        ],
+        [
+          0.5,
+          0.9
+        ],
+        [
+          0.84,
+          0.68
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": -0.5,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        1.0,
+        0.69
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": 0.01,
+      "radius": [
+        [
+          0,
+          0.188
+        ],
+        [
+          0.2667,
+          0.223
+        ],
+        [
+          0.3333,
+          0.235
+        ],
+        [
+          1,
+          0.235
+        ]
+      ],
+      "offset": [
+        0.05,
+        2.12,
+        0.62
+      ],
+      "move": {
+        "x": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.1,
+            0.731
+          ],
+          [
+            0.1833,
+            0.51
+          ],
+          [
+            0.2667,
+            0.204
+          ],
+          [
+            0.3333,
+            0.0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "y": [
+          [
+            0,
+            -2.27
+          ],
+          [
+            0.1,
+            -0.953
+          ],
+          [
+            0.1833,
+            0.02
+          ],
+          [
+            0.2667,
+            0.16
+          ],
+          [
+            0.3333,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "z": [
+          [
+            0,
+            0.53
+          ],
+          [
+            0.1,
+            0.488
+          ],
+          [
+            0.1833,
+            0.382
+          ],
+          [
+            0.2667,
+            0.159
+          ],
+          [
+            0.3333,
+            0.0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "particle",
+      "name": "arranca_colo",
+      "from": 4,
+      "to": 4,
+      "burst": 12,
+      "essential": false,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.24
+      },
+      "offset": [
+        1.15,
+        0.08,
+        1.15
+      ],
+      "life": [
+        9,
+        15
+      ],
+      "dir": "up",
+      "speed": [
+        0.05,
+        0.16
+      ],
+      "spread": 0.08,
+      "drag": 0.88,
+      "size": [
+        [
+          0,
+          0.16
+        ],
+        [
+          1,
+          0.46
+        ]
+      ],
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "particle",
+      "name": "torrao_colo",
+      "from": 4,
+      "to": 5,
+      "burst": 6,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.2
+      },
+      "offset": [
+        1.15,
+        0.1,
+        1.15
+      ],
+      "life": [
+        9,
+        14
+      ],
+      "dir": "up",
+      "speed": [
+        0.12,
+        0.26
+      ],
+      "spread": 0.3,
+      "size": [
+        [
+          0,
+          0.12
+        ],
+        [
+          1,
+          0.1
+        ]
+      ],
+      "sprite": "oldstories:stone_chip",
+      "frames": "random",
+      "gravity": 0.045,
+      "drag": 0.96,
+      "collide": true,
+      "size_var": 0.45,
+      "color": "#ffffff",
+      "ground_tint": 1.0,
+      "alpha": [
+        [
+          0,
+          1
+        ],
+        [
+          0.85,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "particle",
+      "name": "encaixa_colo",
+      "from": 9,
+      "to": 9,
+      "burst": 8,
+      "shape": {
+        "kind": "sphere",
+        "radius": 0.2115
+      },
+      "offset": [
+        0.3,
+        2.12,
+        0.62
+      ],
+      "life": [
+        6,
+        10
+      ],
+      "dir": "away",
+      "speed": [
+        0.04,
+        0.1
+      ],
+      "drag": 0.84,
+      "size": [
+        [
+          0,
+          0.07
+        ],
+        [
+          1,
+          0.2
+        ]
+      ],
+      "own_scale": 0.6,
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "mesh",
+      "name": "ponta",
+      "from": 0,
+      "to": 19,
+      "essential": true,
+      "form": "cylinder",
+      "segments": 5,
+      "rings": 6,
+      "height": 0.84,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          0.17,
+          1
+        ],
+        [
+          0.34,
+          0.84
+        ],
+        [
+          0.67,
+          0.44
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "twist": 0.3,
+      "ripple": {
+        "amp": 0.08,
+        "lobes": 2,
+        "speed": 0.0
+      },
+      "texture": "oldstories:stone_lance_rock",
+      "repeat": [
+        0.833333,
+        1.0
+      ],
+      "color": "#fbf4ea",
+      "ground_tint": 0.62,
+      "depth": true,
+      "aim": true,
+      "along": 0.36,
+      "radius": [
+        [
+          0,
+          0.164
+        ],
+        [
+          0.2105,
+          0.195
+        ],
+        [
+          0.2632,
+          0.205
+        ],
+        [
+          1,
+          0.205
+        ]
+      ],
+      "offset": [
+        0.05,
+        2.12,
+        0.62
+      ],
+      "move": {
+        "x": [
+          [
+            0,
+            0.57
+          ],
+          [
+            0.0789,
+            0.49
+          ],
+          [
+            0.1447,
+            0.342
+          ],
+          [
+            0.2105,
+            0.137
+          ],
+          [
+            0.2632,
+            0.0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "y": [
+          [
+            0,
+            -2.27
+          ],
+          [
+            0.0789,
+            -0.953
+          ],
+          [
+            0.1447,
+            0.02
+          ],
+          [
+            0.2105,
+            0.16
+          ],
+          [
+            0.2632,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "z": [
+          [
+            0,
+            -0.02
+          ],
+          [
+            0.0789,
+            -0.018
+          ],
+          [
+            0.1447,
+            -0.014
+          ],
+          [
+            0.2105,
+            -0.006
+          ],
+          [
+            0.2632,
+            -0.0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "particle",
+      "name": "arranca_ponta",
+      "from": 0,
+      "to": 0,
+      "burst": 12,
+      "essential": true,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.24
+      },
+      "offset": [
+        1.3,
+        0.08,
+        0.6
+      ],
+      "life": [
+        9,
+        15
+      ],
+      "dir": "up",
+      "speed": [
+        0.05,
+        0.16
+      ],
+      "spread": 0.08,
+      "drag": 0.88,
+      "size": [
+        [
+          0,
+          0.16
+        ],
+        [
+          1,
+          0.46
+        ]
+      ],
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "particle",
+      "name": "torrao_ponta",
+      "from": 0,
+      "to": 1,
+      "burst": 6,
+      "shape": {
+        "kind": "disc",
+        "radius": 0.2
+      },
+      "offset": [
+        1.3,
+        0.1,
+        0.6
+      ],
+      "life": [
+        9,
+        14
+      ],
+      "dir": "up",
+      "speed": [
+        0.12,
+        0.26
+      ],
+      "spread": 0.3,
+      "size": [
+        [
+          0,
+          0.12
+        ],
+        [
+          1,
+          0.1
+        ]
+      ],
+      "sprite": "oldstories:stone_chip",
+      "frames": "random",
+      "gravity": 0.045,
+      "drag": 0.96,
+      "collide": true,
+      "size_var": 0.45,
+      "color": "#ffffff",
+      "ground_tint": 1.0,
+      "alpha": [
+        [
+          0,
+          1
+        ],
+        [
+          0.85,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "particle",
+      "name": "encaixa_ponta",
+      "from": 5,
+      "to": 5,
+      "burst": 8,
+      "shape": {
+        "kind": "sphere",
+        "radius": 0.1845
+      },
+      "offset": [
+        0.73,
+        2.12,
+        0.62
+      ],
+      "life": [
+        6,
+        10
+      ],
+      "dir": "away",
+      "speed": [
+        0.04,
+        0.1
+      ],
+      "drag": 0.84,
+      "size": [
+        [
+          0,
+          0.07
+        ],
+        [
+          1,
+          0.2
+        ]
+      ],
+      "own_scale": 0.6,
+      "alpha": {
+        "points": [
+          [
+            0,
+            0.85
+          ],
+          [
+            0.45,
+            0.6
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "ease": "smooth"
+      },
+      "sprite": "oldstories:dust_puff",
+      "frames": "random",
+      "collide": true,
+      "size_var": 0.35,
+      "color": "#ffffff",
+      "ground_tint": 0.85
+    },
+    {
+      "type": "particle",
+      "name": "escorre",
+      "from": 6,
+      "to": 19,
+      "rate": [
+        [
+          0,
+          0.3
+        ],
+        [
+          1,
+          1.1
+        ]
+      ],
+      "shape": {
+        "kind": "sphere",
+        "radius": 0.45
+      },
+      "offset": [
+        0.05,
+        2.12,
+        0.62
+      ],
+      "life": [
+        10,
+        16
+      ],
+      "dir": "down",
+      "speed": [
+        0.0,
+        0.03
+      ],
+      "own_scale": 0.7,
+      "size": [
+        [
+          0,
+          0.04
+        ],
+        [
+          1,
+          0.035
+        ]
+      ],
+      "sprite": "oldstories:stone_chip",
+      "frames": "random",
+      "gravity": 0.045,
+      "drag": 0.96,
+      "collide": true,
+      "size_var": 0.45,
+      "color": "#ffffff",
+      "ground_tint": 1.0,
+      "alpha": [
+        [
+          0,
+          1
+        ],
+        [
+          0.85,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "sound",
+      "name": "som_cabo",
+      "from": 19,
+      "to": 19,
+      "sound": "oldstories:fx.stone_lance_fit_heavy",
+      "volume": 0.85,
+      "pitch": 0.92,
+      "pitch_var": 0.03,
+      "source": "player"
+    },
+    {
+      "type": "sound",
+      "name": "som_terra_cabo",
+      "from": 14,
+      "to": 14,
+      "sound": "minecraft:block.rooted_dirt.break",
+      "volume": 0.3,
+      "pitch": 0.76,
+      "pitch_var": 0.05,
+      "source": "player",
+      "surface": "break"
+    },
+    {
+      "type": "sound",
+      "name": "som_cauda",
+      "from": 16,
+      "to": 16,
+      "sound": "oldstories:fx.stone_lance_fit_heavy",
+      "volume": 0.75,
+      "pitch": 1.0,
+      "pitch_var": 0.03,
+      "source": "player"
+    },
+    {
+      "type": "sound",
+      "name": "som_terra_cauda",
+      "from": 11,
+      "to": 11,
+      "sound": "minecraft:block.rooted_dirt.break",
+      "volume": 0.3,
+      "pitch": 0.82,
+      "pitch_var": 0.05,
+      "source": "player",
+      "surface": "break"
+    },
+    {
+      "type": "sound",
+      "name": "som_corpo",
+      "from": 12,
+      "to": 12,
+      "sound": "oldstories:fx.stone_lance_fit_heavy",
+      "volume": 0.62,
+      "pitch": 1.1,
+      "pitch_var": 0.03,
+      "source": "player"
+    },
+    {
+      "type": "sound",
+      "name": "som_terra_corpo",
+      "from": 7,
+      "to": 7,
+      "sound": "minecraft:block.rooted_dirt.break",
+      "volume": 0.3,
+      "pitch": 0.88,
+      "pitch_var": 0.05,
+      "source": "player",
+      "surface": "break"
+    },
+    {
+      "type": "sound",
+      "name": "som_colo",
+      "from": 9,
+      "to": 9,
+      "sound": "oldstories:fx.stone_lance_fit",
+      "volume": 0.7,
+      "pitch": 1.0,
+      "pitch_var": 0.03,
+      "source": "player"
+    },
+    {
+      "type": "sound",
+      "name": "som_terra_colo",
+      "from": 4,
+      "to": 4,
+      "sound": "minecraft:block.rooted_dirt.break",
+      "volume": 0.3,
+      "pitch": 0.94,
+      "pitch_var": 0.05,
+      "source": "player",
+      "surface": "break"
+    },
+    {
+      "type": "sound",
+      "name": "som_ponta",
+      "from": 5,
+      "to": 5,
+      "sound": "oldstories:fx.stone_lance_fit",
+      "volume": 0.62,
+      "pitch": 1.1,
+      "pitch_var": 0.03,
+      "source": "player"
+    },
+    {
+      "type": "sound",
+      "name": "som_terra_ponta",
+      "from": 0,
+      "to": 0,
+      "sound": "minecraft:block.rooted_dirt.break",
+      "volume": 0.3,
+      "pitch": 1.0,
+      "pitch_var": 0.05,
+      "source": "player",
+      "surface": "break"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Piscar",
+  "description": "Você some e aparece alguns blocos adiante, para onde estiver andando. Não atravessa parede.",
+  "icon": "oldstories:skill_arcane_blink",
+  "cost": {"mana": 40},
+  "cooldown_ticks": 400,
+  "target": {"type": "self"},
+  "phases": {"active": {"ticks": 1}},
+  "ranks": {"max": 5, "values": {"cost.mana": [40, 36, 32, 28, 25], "cooldown_ticks": [400, 360, 320, 280, 240], "events.blink.distance": [4, 5, 6, 7, 8]}, "milestones": {"3": {"events.blink.through_mobs": true}, "5": {"charges": 2}}, "notes": {"3": "Atravessa monstros no caminho.", "5": "Guarda 2 usos."}},
+  "events": [
+    {"id": "blink", "phase": "active", "tick": 0, "type": "blink", "distance": 4, "through_mobs": false, "fx_out": "oldstories:arcane_blink_out", "fx_path": "oldstories:arcane_blink_path", "fx_in": "oldstories:arcane_blink_in"}
+  ]
+}

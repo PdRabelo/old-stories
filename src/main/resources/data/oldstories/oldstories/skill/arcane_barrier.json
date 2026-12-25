@@ -1,11 +1,13 @@
 {
   "name": "Barreira Arcana",
+  "description": "Uma casca de vidro rúnico absorve o dano. Quando a quebram, os cacos afastam quem está perto.",
   "icon": "oldstories:skill_arcane_barrier",
   "cost": {"mana": 25},
   "cooldown_ticks": 300,
   "target": {"type": "self", "radius": 3.0},
   "phases": {"active": {"ticks": 1}},
+  "ranks": {"max": 5, "values": {"cost.mana": [25, 25, 24, 23, 22], "cooldown_ticks": [300, 280, 260, 240, 240], "events.shield.amount.power": [130, 145, 160, 170, 180], "events.shield.duration_ticks": [120, 130, 140, 150, 160], "events.shield.break_push.radius": [3.0, 3.0, 4.0, 4.0, 4.0]}, "milestones": {"3": {"events.shield.fx_break": "oldstories:arcane_barrier_break_wide", "events.shield.break_push.strength": [[0, 0.7], [1, 0.3]], "events.shield.break_push.max_speed": 0.7}, "5": {"events.shield.break_mana": 12}}, "notes": {"3": "A quebra empurra a 4 blocos, e mais longe.", "5": "Quando a barreira quebra, você recupera 12 de mana."}},
   "events": [
-    {"phase": "active", "tick": 0, "type": "shield", "amount": {"base": 20, "per": {"int": 4}}, "duration_ticks": 160, "fx": "oldstories:arcane_barrier_shell", "fx_hit": "oldstories:arcane_barrier_hit", "fx_break": "oldstories:arcane_barrier_break", "break_push": {"radius": 3.0, "strength": [[0, 0.5], [1, 0.15]], "lift": 0.1, "max_speed": 0.5}}
+    {"id": "shield", "phase": "active", "tick": 0, "type": "shield", "amount": {"power": 130}, "duration_ticks": 120, "fx": "oldstories:arcane_barrier_shell", "fx_hit": "oldstories:arcane_barrier_hit", "fx_break": "oldstories:arcane_barrier_break", "fx_stages": [{"below": 0.6667, "fx": "oldstories:arcane_barrier_shell_cracked"}, {"below": 0.3333, "fx": "oldstories:arcane_barrier_shell_failing"}], "break_push": {"radius": 3.0, "strength": [[0, 0.5], [1, 0.15]], "lift": 0.1, "max_speed": 0.5}}
   ]
 }

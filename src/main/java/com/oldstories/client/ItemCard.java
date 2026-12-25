@@ -82,6 +82,9 @@ public final class ItemCard {
                 card.add(Component.translatable("oldstories.card.your_hit", Math.round(min), Math.round(max),
                         number(ClientStatsCache.stat("crit_chance"))).withStyle(ChatFormatting.GRAY));
             }
+            if ("weapon".equals(def.type())) {                    // o golpe carregado abre a guarda (BALANCO_COMBATE.md 8)
+                card.add(Component.translatable("oldstories.card.heavy").withStyle(ChatFormatting.GOLD));
+            }
             if (def.runeSlots() > 0) {
                 card.add(Component.translatable("oldstories.card.runes", "◇".repeat(def.runeSlots()))
                         .withStyle(ChatFormatting.DARK_AQUA));

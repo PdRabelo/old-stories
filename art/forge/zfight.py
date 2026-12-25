@@ -151,7 +151,9 @@ def sample_poses(m, per_anim=10):
     """Poses (rest + `per_anim` instantes de cada animação) para procurar conflitos que só aparecem em movimento
     (dedos paralelos depois de girar, uma peça passando rente a outra). Exporta as animações do modelo.
     Guarda em `m.zfight_groups` de qual animação veio cada pose (0 = repouso), para o resolve_poses medir a
-    persistência dentro de uma mesma animação."""
+    persistência dentro de uma mesma animação. `m.zfight_until` ({animação: segundos}) corta o fim de uma animação em que o
+    corpo é esticado ou some por escala (a sombra arrancada): ali as faces se espremem e a malha toda seria dilatada à toa."""
+    until = getattr(m, "zfight_until", {})
     anims = R.Animations.__new__(R.Animations)
     anims.anims = m.anim_json()["animations"]
     poses = [{}]
@@ -160,7 +162,7 @@ def sample_poses(m, per_anim=10):
     for g, name in enumerate(anims.names(), start=1):
         short = name.split(".")[-1]
         m.zfight_group_names.append(short)
-        L = anims.length(short)
+        L = min(anims.length(short), until.get(short, 1e9))
         for i in range(per_anim + 1):
             poses.append(anims.pose(short, L * i / per_anim))
             groups.append(g)

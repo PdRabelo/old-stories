@@ -3,7 +3,7 @@ corpo como no jogo (mesmo z-buffer). O cartão comum desenha o efeito solto e n�
 
     python -m forge.fx.v2.onbody <skill> <efeito> [mob ...] [--tint #ff7a2a,0.24[,below,fade[,dirt]]] [--yaw 40] [--gif] [--name corpos]
 
-Sem mobs: um conjunto de formas diferentes (`FORMAS`). `humano` = caixa do jogador (saqueadores, NPCs). Escala igual à do
+Sem mobs: um conjunto de formas diferentes (`FORMAS`). `humano` = caixa do jogador (NPCs). Escala igual à do
 Java (`FxClient.statusTick`: altura da entidade / 1,8). Imprime, por mob, quanto do efeito o corpo esconde. Grava
 out/fx/<skill>/onbody/<efeito>_<name>.png (3 momentos por mob; o último, por trás) e, com --gif, o .gif de todos juntos.
 Só partículas: malha, luz e decalque não são desenhados.
@@ -23,7 +23,7 @@ from forge.fx.v2.compose import _sprites
 from forge.fx.v2.onmob import ASSETS
 
 DATA = ASSETS.parents[1] / "data/oldstories/oldstories/mob"
-FORMAS = ["humano", "wolf", "mud_boar", "bog_toad", "ash_scorpion", "ford_pike", "wheel_hermit", "eave_gargoyle",
+FORMAS = ["humano", "wolf", "mud_boar", "bog_toad", "ford_pike", "wheel_hermit", "eave_gargoyle",
           "tower_gargoyle", "wendigo", "sky_bell", "crypt_watcher"]
 BG = (96, 128, 74)
 SS = 2

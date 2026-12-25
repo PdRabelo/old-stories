@@ -11,12 +11,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.oldstories.entity.GeoRpgMob;
 import com.oldstories.equipment.Equipment;
 import com.oldstories.fx.FxNet;
 import com.oldstories.network.SkillAnimPayload;
 import com.oldstories.network.WindupPayload;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.skill.SkillManager;
+import com.oldstories.spell.HealthCost;
 import com.oldstories.spell.SkillRun;
 
 import net.minecraft.core.BlockPos;
@@ -60,9 +62,9 @@ public final class WindupServer {
     private static final class Entry {
         final SkillRun run;
         final WindupSpec spec;
-        final WeaponFamily.Move move;
-        final SkillStrike strike;
-        final MeleeMachine.Swing swing;
+        WeaponFamily.Move move;
+        SkillStrike strike;
+        MeleeMachine.Swing swing;
         final int recover;
         /** Ticks desde o impacto (-1 = preparo). */
         int after = -1;
@@ -77,11 +79,15 @@ public final class WindupServer {
         Entry(SkillRun run, WindupSpec spec, ResourceLocation familyId, WeaponFamily family) {
             this.run = run;
             this.spec = spec;
-            this.move = spec.move(family);
-            this.strike = spec.strike(move);
-            this.swing = new MeleeMachine.Swing(familyId, family, -1, move, move.windup(), move.active(),
-                    move.recover(), 0, 0);
             this.recover = spec.recover(family);
+            load(familyId, family, 0F);
+        }
+
+        /** Monta o golpe, com {@code extra} pontos de potência (o Revide só se sabe no impacto). */
+        void load(ResourceLocation familyId, WeaponFamily family, float extra) {
+            move = spec.move(family, extra);
+            strike = spec.strike(move);
+            swing = new MeleeMachine.Swing(familyId, family, -1, move, move.windup(), move.active(), move.recover(), 0, 0);
         }
     }
 
@@ -123,11 +129,12 @@ public final class WindupServer {
         WeaponFamily.Shape shape = e.move.shape();
         // o rastro é o da arma, não o da área: a rachadura vai longe, a lâmina não
         boolean thrust = family.combo().get(0).shape().type().equals("line");
-        float range = spec.asHeavy() || thrust ? shape.reach() : Math.min(shape.reach(), family.heavy().shape().reach());
+        float range = spec.shield().isPresent() ? 0F : spec.asHeavy() || thrust ? shape.reach() : Math.min(shape.reach(), family.heavy().shape().reach());
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new WindupPayload(player.getId(), body.anim(),
                 castTicks, body.windup(), body.freeze(), e.recover, body.step(), body.glintFx(), body.glintAt(),
                 spec.again().map(WindupSpec.Again::delay).orElse(0), spec.asHeavy(), range,
-                shape.type().equals("arc") ? shape.angle() : 40F));
+                shape.type().equals("arc") ? shape.angle() : 40F, -1, -1,
+                BoneFx.resolve(body.prepFx(), family, e.move), BoneFx.resolve(body.swingFx(), family, e.move)));
     }
 
     /** A conjuração foi cortada (esquiva, atordoamento, falta de stamina): nada sai. */
@@ -153,6 +160,7 @@ public final class WindupServer {
         e.after = 0;
         e.yaw = player.getYRot();
         e.pitch = player.getXRot();
+        riposte(player, e);
         Vec3 dir = Vec3.directionFromRotation(0F, e.yaw);
         double reach = e.move.shape().reach();
         if (e.spec.speed() > 0F) {
@@ -167,6 +175,26 @@ public final class WindupServer {
         float radius = (float) reach;
         e.spec.groundFx().ifPresent(fx -> FxNet.play(player.serverLevel(), fx, player.position(), dir, radius, null,
                 player, List.of()));
+    }
+
+    /** O Golpe de Escudo gasta as cargas do Revide: mais potência e, com todas, o clarão à frente. */
+    private static void riposte(ServerPlayer player, Entry e) {
+        Riposte.Spent spent = e.spec.shield().map(WindupSpec.ShieldHit::riposte).orElse(false)
+                ? Riposte.take(player) : null;
+        if (spent == null) {
+            return;
+        }
+        e.load(e.swing.familyId(), e.swing.family(), spent.power());
+        if (!spent.full()) {
+            spent.spec().spendFx(spent.count()).ifPresent(fx -> FxNet.play(player.serverLevel(), fx,
+                    player.position().add(0, player.getBbHeight() * 0.65, 0), Vec3.directionFromRotation(0F, e.yaw), 0F, null,
+                    player, List.of()));
+        }
+        spent.spec().flash().filter(f -> spent.full()).ifPresent(f -> {
+            f.fx().ifPresent(fx -> FxNet.play(player.serverLevel(), fx, player.position(),
+                    Vec3.directionFromRotation(0F, e.yaw), f.strike().shape().reach(), null, player, List.of()));
+            MeleeStrike.skillStrike(player, f.strike(), e.yaw, 0F);
+        });
     }
 
     @SubscribeEvent
@@ -208,12 +236,12 @@ public final class WindupServer {
 
     /** Um empurrão forte neste tick (a pancada de um mob grande, a onda de um chefe). */
     private static boolean shoved(ServerPlayer player, Entry e) {
-        return player.hurtMarked && player.getDeltaMovement().length() >= e.spec.body().breakPush();
+        return player.hurtMarked && !WarriorStates.unshakable(player) && player.getDeltaMovement().length() >= e.spec.body().breakPush();
     }
 
     /** A área parada: os ticks em que ela acerta, com os acertos e a outra mão do pesado quando é ele. */
     private static void strikeTick(ServerPlayer player, Entry e) {
-        int t = e.after - (e.spec.asHeavy() ? HEAVY_DELAY : 0);
+        int t = e.after - (e.spec.asHeavy() && !e.spec.body().exact() ? HEAVY_DELAY : 0);
         if (t < 0) {
             return;
         }
@@ -240,8 +268,16 @@ public final class WindupServer {
     }
 
     private static boolean hit(ServerPlayer player, Entry e, SkillStrike strike, LivingEntity target, boolean off) {
+        WindupSpec.ShieldHit shield = e.spec.shield().orElse(null);
+        boolean armed = shield != null && target instanceof GeoRpgMob mob && mob.isWindingUp() && !mob.isUninterruptible();
         if (!MeleeStrike.skillHitOne(player, e.swing, strike, target, off)) {
             return false;
+        }
+        if (!target.isAlive()) {
+            HealthCost.killed(player, e.run);
+        } else if (armed && cut((GeoRpgMob) target)) {
+            ((GeoRpgMob) target).silence(shield.silence());
+            shield.cutFx().ifPresent(fx -> MeleeStrike.playHit(player, fx, target, true));
         }
         if (e.first < 0) {
             e.first = target.getId();
@@ -252,6 +288,14 @@ public final class WindupServer {
         }
         PlayerStatsManager.markCombat(player);
         return true;
+    }
+
+    /** Corta o golpe que o mob arma. Chefe só larga se o atordoamento pegou ({@link BossStun}). */
+    private static boolean cut(GeoRpgMob mob) {
+        if (BossStun.timed(mob)) {
+            return WeaponEffects.isStunned(mob);
+        }
+        return mob.interruptWindup() || !mob.isWindingUp();
     }
 
     /** O segundo impacto, no alvo em que a arma cravou. */
@@ -302,7 +346,7 @@ public final class WindupServer {
     }
 
     /** O topo do chão embaixo de {@code at}, até {@code up} acima e {@code down} abaixo; NaN = parede ou buraco. */
-    private static double ground(Level level, Player player, Vec3 at, double up, double down) {
+    static double ground(Level level, Player player, Vec3 at, double up, double down) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         double lx = at.x - Math.floor(at.x);
         double lz = at.z - Math.floor(at.z);
@@ -392,6 +436,20 @@ public final class WindupServer {
     public static boolean locked(Player player) {
         Entry e = ENTRIES.get(player.getUUID());
         return e != null && e.after < e.recover - SLACK;
+    }
+
+    /** O corpo segura outra skill: tudo, menos o fim da recuperação (docs/BALANCO_COMBATE.md 8). */
+    static boolean blocksSkill(Player player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        return e != null && locked(player) && e.after < e.spec.chainAt(e.move);
+    }
+
+    /** Outra skill cortou a recuperação: a animação dela troca a daqui, sem aviso de parar. */
+    static void yield(ServerPlayer player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        if (e != null) {
+            end(player, e, false);
+        }
     }
 
     /** A esquiva cancela o preparo e corta a recuperação; só o tick do impacto a segura. */

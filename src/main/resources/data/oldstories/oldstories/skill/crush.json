@@ -1,0 +1,15 @@
+{
+  "name": "Esmagar",
+  "description": "Terra em quem está No ar: punhos de pedra o cravam no chão.",
+  "icon": "oldstories:skill_crush",
+  "cost": {"mana": 0},
+  "cooldown_ticks": 20,
+  "target": {"type": "ground", "range": 16, "radius": 1.0},
+  "phases": {"active": {"ticks": 8}},
+  "events": [
+    {"id": "fists", "phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:crush", "at": "target", "radius": 1.0, "if": "!large"},
+    {"id": "fists_large", "phase": "active", "tick": 0, "type": "fx", "fx": "oldstories:crush_large", "at": "target", "radius": 1.7, "if": "large"},
+    {"id": "slam", "phase": "active", "tick": 0, "type": "slam", "shape": "subject", "delay": 4, "speed": 0.333, "stun": 13},
+    {"id": "hit", "phase": "active", "tick": 7, "type": "damage", "shape": "subject", "amount": {"power": 130}, "element": "earth", "damage_type": "oldstories:vortex", "react": false}
+  ]
+}

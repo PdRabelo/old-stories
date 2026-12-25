@@ -182,6 +182,8 @@ def build(ident, gif=True):
     if hasattr(mod, "skill"):
         skill = mod.skill()
         sid = getattr(mod, "SKILL_ID", ident)
+        from ...lab.balanco import numeros              # os números do balanço vencem os da ficha (BALANCO_COMBATE 6)
+        numeros.por_cima(f"skill/{sid}", skill)
         (out / f"skill_{sid}.json").write_text(skill_text(skill), encoding="utf-8")
         err, warn = qa.skill(skill, {f.id: f for f in fxs}, sims)
         ok = ok and not err

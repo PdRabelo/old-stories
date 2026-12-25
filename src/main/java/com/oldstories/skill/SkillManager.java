@@ -4,17 +4,17 @@ import javax.annotation.Nullable;
 
 import com.oldstories.OldStories;
 import com.oldstories.combat.DamageNumbers;
-import com.oldstories.combat.melee.DashServer;
-import com.oldstories.combat.melee.GestureServer;
 import com.oldstories.combat.melee.MeleeServer;
+import com.oldstories.combat.melee.ShieldBlock;
+import com.oldstories.combat.melee.WarriorStates;
 import com.oldstories.combat.melee.WeaponEffects;
-import com.oldstories.combat.melee.WindupServer;
 import com.oldstories.network.SyncSkillStatePayload;
 import com.oldstories.player.CombatRules;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.StatFormulas;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.spell.HealthCost;
 import com.oldstories.spell.PlayerCaster;
 import com.oldstories.spell.ShieldFx;
 import com.oldstories.spell.SkillRun;
@@ -50,51 +50,228 @@ public final class SkillManager {
 
     // --- Uso ---
 
+    /** Sem tecla para segurar nem para andar: a skill de segurar solta cheia sozinha. */
     public static void tryUse(ServerPlayer player, int slot) {
+        tryUse(player, slot, 0, 0, false);
+    }
+
+    /**
+     * @param forward teclas de andar neste momento (-1, 0 ou 1; só a direção)
+     * @param held    quem pediu segura uma tecla e vai avisar quando soltar ({@link #releaseKey})
+     */
+    public static void tryUse(ServerPlayer player, int slot, int forward, int left, boolean held) {
         com.oldstories.lab.LabHooks.skillRequested(player, slot);   // laboratório de combate: mira vista pelo servidor
-        if (player.isDeadOrDying() || player.isSpectator()) {
+        SkillState state = state(player);
+        state.queued = null;                            // o pedido novo vale no lugar do guardado
+        if (attempt(player, slot, forward, left, held)) {
+            state.queued = new SkillState.Queued(slot, forward, left, held, false,
+                    player.serverLevel().getGameTime() + CombatRules.rules().skillUse().queueTicks());
+        }
+    }
+
+    /** O pedido guardado tenta de novo a cada tick, até sair ou vencer. */
+    private static void retry(ServerPlayer player, SkillState state, long now) {
+        SkillState.Queued q = state.queued;
+        if (q == null) {
             return;
+        }
+        if (now > q.until() || !attempt(player, q.slot(), q.forward(), q.left(), q.held())) {
+            state.queued = null;
+            if (q.released() && state.isCasting() && state.castingSlot == q.slot()) {
+                state.chargeReleased = true;            // a tecla da skill de segurar já tinha soltado
+            }
+        }
+    }
+
+    /** Usa a skill do slot, se der. Verdadeiro = agora não, mas daqui a pouco sim: guarda o pedido. */
+    private static boolean attempt(ServerPlayer player, int slot, int forward, int left, boolean held) {
+        if (player.isDeadOrDying() || player.isSpectator()) {
+            return false;
         }
         PlayerStats stats = PlayerStatsManager.get(player);
         Skill skill = SkillTrees.skillInSlot(stats, slot);
         if (skill == null) {
-            return;
+            return false;
         }
         skill = skill.forWeapon(player);
         SkillState state = state(player);
         long now = player.serverLevel().getGameTime();
-
-        if (state.isCasting() || now < state.globalCooldownUntil || DashServer.locked(player)
-                || WindupServer.locked(player) || GestureServer.locked(player)) {
-            return;
+        if (state.canRecast(skill) && com.oldstories.spell.Captures.recast(player, skill.id())) {
+            sync(player);                               // estoura quem ela prendeu: de graça, sem mexer na recarga
+            return false;
         }
-        long cooldownUntil = state.cooldownUntil(skill);
-        if (now < cooldownUntil) {
-            int seconds = (int) Math.ceil((cooldownUntil - now) / 20.0);
-            feedback(player, Component.translatable("message.oldstories.skill.cooldown", seconds));
-            return;
+        state.setMove(forward, left);
+
+        // a que não usa o corpo (Último Suspiro, Inabalável) sai no meio de qualquer coisa, até atordoado
+        boolean loose = skill.definition().loose();
+        long wait = state.canRepeat(skill, now) ? 0 : Math.max(0, state.cooldownUntil(skill) - now);
+        boolean soon = wait <= CombatRules.rules().skillUse().queueTicks();
+        if (!loose && (state.isCasting() || now < state.globalCooldownUntil || MeleeServer.blocksSkill(player))) {
+            return soon;
+        }
+        if (wait > 0) {
+            if (soon) {
+                return true;
+            }
+            feedback(player, Component.translatable("message.oldstories.skill.cooldown", (int) Math.ceil(wait / 20.0)));
+            return false;
         }
         PlayerCaster caster = new PlayerCaster(player);
         if (!caster.canPay(skill.definition().cost())) {
             feedback(player, cannotPay(stats, skill));
-            return;
+            return false;
+        }
+        if (!HealthCost.canPay(skill.definition().cost(), player.getHealth(), player.getMaxHealth())) {
+            feedback(player, Component.translatable("message.oldstories.skill.no_health"));
+            return false;
         }
         if (skill.definition().needsWeapon() && (player.isPassenger() || WeaponEffects.isStunned(player)
                 || !MeleeServer.weaponReady(player))) {
-            return;
+            return false;
+        }
+        if (skill.definition().needsShield() && !ShieldBlock.canRaise(player)) {
+            feedback(player, Component.translatable("message.oldstories.skill.needs_shield"));
+            return false;
+        }
+        java.util.Optional<Component> blocker = skill.definition().blocker(player);
+        if (blocker.isPresent()) {
+            feedback(player, blocker.get());
+            return false;
+        }
+        if (loose) {
+            releaseLoose(player, caster, state, skill, now);
+            return false;
         }
 
+        if (skill.definition().needsWeapon()) {
+            MeleeServer.yieldBody(player);              // corta o fim da skill anterior
+        }
         int castTicks = skill.castTicks(stats);
         // A linha do tempo começa já na conjuração (alvo fixado, telegrafia, efeito de conjuração).
         state.cancelRun();
         state.run = SkillRuns.start(caster, skill, castTicks, false);
+        HealthCost.pay(player, skill.definition().cost(), state.run);      // na hora: cortar o preparo não devolve
         if (castTicks <= 0) {
-            release(player, stats, state, skill, now);
+            release(player, stats, state, skill, now, false, 1F);
         } else {
-            state.startCast(skill, now, now + castTicks);
-            setCastingSlowdown(player, true);
+            startCast(state, skill, now, castTicks, held ? slot : -1);
+            setCastingSlowdown(player, !walksFree(skill));
         }
         sync(player);
+        return false;
+    }
+
+    /** Começa a conjuração; na de segurar ({@code CastCharge}), ela vai até a tecla de {@code slot} soltar (-1 = solta cheia). */
+    private static void startCast(SkillState state, Skill skill, long now, int castTicks, int slot) {
+        com.oldstories.spell.CastCharge charge = chargeOf(skill);
+        state.startCast(skill, now, now + castTicks + (charge == null ? 0 : charge.holdTicks()));
+        state.lastCast = now;
+        if (charge != null) {
+            state.chargeFull = castTicks;
+            state.chargeMin = Math.min(charge.minTicks(), castTicks);
+            state.chargeAuto = slot < 0;
+            state.castingSlot = slot;
+        }
+    }
+
+    @Nullable
+    private static com.oldstories.spell.CastCharge chargeOf(Skill skill) {
+        return skill.definition().timeline().flatMap(spec -> spec.phases().cast().charge()).orElse(null);
+    }
+
+    /** O jogador soltou a tecla do slot: a skill que ele segurava sai (no mínimo, se ainda não chegou lá). */
+    public static void releaseKey(ServerPlayer player, int slot) {
+        SkillState state = state(player);
+        SkillState.Queued q = state.queued;
+        if (q != null && q.slot() == slot) {
+            state.queued = new SkillState.Queued(slot, q.forward(), q.left(), q.held(), true, q.until());
+        } else if (state.isCasting() && state.chargeFull > 0 && state.castingSlot == slot) {
+            state.chargeReleased = true;
+        }
+    }
+
+    /** Hora de a conjuração acabar? */
+    private static boolean castDone(SkillState state, long now) {
+        long held = now - state.castStart;
+        return now >= state.castEnd || state.chargeFull > 0 && held >= state.chargeMin
+                && (state.chargeReleased || state.chargeAuto && held >= state.chargeFull);
+    }
+
+    /** Alguém ficou preso por {@code id} (ou já não há ninguém): a barra mostra se usar de novo estoura. */
+    public static void setRecast(ServerPlayer player, ResourceLocation id, boolean ready) {
+        SkillState state = state(player);
+        if (ready ? state.recastReady.add(id.toString()) : state.recastReady.remove(id.toString())) {
+            sync(player);
+        }
+    }
+
+    /** A skill que não usa o corpo: paga e sai, sem mexer na conjuração em curso nem na recarga global. */
+    private static void releaseLoose(ServerPlayer player, PlayerCaster caster, SkillState state, Skill skill, long now) {
+        if (!caster.spend(skill.definition().cost())) {
+            return;
+        }
+        com.oldstories.lab.LabHooks.skillReleased(player, skill.id());
+        SkillRun run = SkillRuns.start(caster, skill, 0, true);
+        HealthCost.pay(player, skill.definition().cost(), run);
+        PlayerStatsManager.markCombat(player);
+        state.spendCharge(skill, now);
+        if (skill.definition().cost().stamina() > 0) {
+            ShieldBlock.Stamina.pause(player);
+        }
+        if (run != null) {
+            run.release();
+        }
+        sync(player);
+    }
+
+    /** O jogador aprendeu {@code id}. */
+    public static boolean knows(ServerPlayer player, ResourceLocation id) {
+        return PlayerStatsManager.get(player).skills().rank(id) > 0;
+    }
+
+    /**
+     * Conjura {@code id} de graça, no rank em que o jogador a aprendeu, sem gastar a recarga dela (o Golpe de Escudo do fim
+     * do Avanço de Muralha). Falso se ele não a aprendeu ou não pode usá-la agora.
+     */
+    public static boolean castFree(ServerPlayer player, ResourceLocation id) {
+        PlayerStats stats = PlayerStatsManager.get(player);
+        int rank = stats.skills().rank(id);
+        Skill skill = rank <= 0 ? null : Skills.get(id, rank);
+        SkillState state = state(player);
+        if (skill == null || !skill.isTimeline() || state.isCasting() || MeleeServer.locked(player)
+                || !player.isAlive() || WeaponEffects.isStunned(player)) {
+            return false;
+        }
+        skill = skill.forWeapon(player);
+        if (skill.definition().needsShield() && !ShieldBlock.canRaise(player)
+                || skill.definition().needsWeapon() && !MeleeServer.weaponReady(player)) {
+            return false;
+        }
+        long now = player.serverLevel().getGameTime();
+        int castTicks = skill.castTicks(stats);
+        state.cancelRun();
+        state.run = SkillRuns.start(new PlayerCaster(player), skill, castTicks, false);
+        if (castTicks <= 0) {
+            release(player, stats, state, skill, now, true, 1F);
+        } else {
+            startCast(state, skill, now, castTicks, -1);
+            state.castFree = true;
+            setCastingSlowdown(player, !walksFree(skill));
+        }
+        sync(player);
+        return true;
+    }
+
+    /**
+     * {@code id} pode sair de novo nos próximos {@code ticks}, só pelo custo (o segundo Salto Esmagador). A própria
+     * repetição não abre outra.
+     */
+    public static void openRepeat(ServerPlayer player, ResourceLocation id, int ticks) {
+        SkillState state = state(player);
+        if (ticks > 0 && !id.toString().equals(state.repeated)) {
+            state.repeatUntil.put(id.toString(), player.serverLevel().getGameTime() + ticks);
+            sync(player);
+        }
     }
 
     /** O que falta para pagar a skill: stamina ou mana. */
@@ -103,18 +280,33 @@ public final class SkillManager {
                 ? "message.oldstories.skill.no_stamina" : "message.oldstories.skill.no_mana");
     }
 
-    /** A skill sai: paga o custo, inicia recargas e aplica o efeito (ou solta a linha do tempo V2). */
-    private static void release(ServerPlayer player, PlayerStats stats, SkillState state, Skill skill, long now) {
-        if (!new PlayerCaster(player).spend(skill.definition().cost())) {
+    /**
+     * A skill sai: paga o custo, inicia recargas e aplica o efeito (ou solta a linha do tempo V2). {@code charge}: a carga (1 =
+     * cheia, e sempre 1 na que não se segura).
+     */
+    private static void release(ServerPlayer player, PlayerStats stats, SkillState state, Skill skill, long now,
+                                boolean free, float charge) {
+        if (!free && !new PlayerCaster(player).spend(skill.definition().cost())) {
             state.cancelRun();
             feedback(player, cannotPay(stats, skill));
             return;
         }
-        state.globalCooldownUntil = now + StatFormulas.GLOBAL_COOLDOWN_TICKS;
+        com.oldstories.lab.LabHooks.skillReleased(player, skill.id());
+        // na skill de arma quem segura a próxima é o corpo ({@link MeleeServer#blocksSkill}), não a recarga global
+        state.globalCooldownUntil = now + (skill.definition().needsWeapon()
+                ? CombatRules.rules().skillUse().weaponGlobalTicks() : StatFormulas.GLOBAL_COOLDOWN_TICKS);
+        state.lastCast = now;
         PlayerStatsManager.markCombat(player);
-        state.spendCharge(skill, now);
+        if (!free) {
+            boolean repeat = state.canRepeat(skill, now) && now < state.cooldownUntil(skill);
+            state.repeatUntil.remove(skill.id().toString());
+            state.repeated = repeat ? skill.id().toString() : null;
+            if (!repeat) {
+                state.spendCharge(skill, now);
+            }
+        }
         if (state.run != null) {
-            state.run.release();
+            state.run.release(charge);
             state.run = null;
         }
     }
@@ -129,7 +321,7 @@ public final class SkillManager {
                 state.cancelRun();
                 return;
             }
-            if (now >= state.castEnd) {
+            if (castDone(state, now)) {
                 // Relê a skill no mesmo rank (pode ter mudado num /reload durante o cast).
                 Skill skill = Skills.get(state.castingSkill.id(), state.castingSkill.rank());
                 if (skill == null) {
@@ -139,14 +331,24 @@ public final class SkillManager {
                     sync(player);
                     return;
                 }
+                boolean free = state.castFree;
+                com.oldstories.spell.CastCharge spec = chargeOf(skill);
+                float charge = spec == null || state.chargeFull <= 0 ? 1F
+                        : spec.at((int) (now - state.castStart), state.chargeFull);
                 state.clearCast();
                 setCastingSlowdown(player, false);
-                release(player, PlayerStatsManager.get(player), state, skill, now);
+                release(player, PlayerStatsManager.get(player), state, skill, now, free, charge);
                 sync(player);
             } else if (player.tickCount % 3 == 0 && !hasCastVisual(state.castingSkill)) {
                 player.serverLevel().sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0,
                         player.getZ(), 6, 0.4, 0.6, 0.4, 0.5);
             }
+        }
+
+        retry(player, state, now);
+
+        if (!state.repeatUntil.isEmpty() && state.repeatUntil.values().removeIf(until -> now >= until)) {
+            sync(player);                               // a janela da repetição passou: a barra volta a mostrar a recarga
         }
 
         HandEffects.tick(player, state);
@@ -207,7 +409,7 @@ public final class SkillManager {
     /** Skill V2 com efeito de conjuração próprio: as partículas genéricas de conjuração não aparecem. */
     private static boolean hasCastVisual(Skill skill) {
         return skill.definition().timeline().map(spec -> spec.phases().cast().fx().isPresent()
-                || spec.telegraph().isPresent()).orElse(false);
+                || spec.telegraph().isPresent() || spec.events().stream().anyMatch(e -> e.action().showsCast())).orElse(false);
     }
 
     // --- Interrupção ---
@@ -219,7 +421,7 @@ public final class SkillManager {
             return;
         }
         SkillRun run = state.run;
-        if (run != null && !run.interruptible()) {
+        if (run != null && !run.interruptible() || WarriorStates.unshakable(player)) {
             return;
         }
         // Concentração (docs/CLASSES_MAGO.md 6.1): golpe abaixo de cast_interrupt_threshold% da vida máxima não
@@ -227,6 +429,10 @@ public final class SkillManager {
         float threshold = PlayerStatsManager.get(player).stats().get("cast_interrupt_threshold") / 100F
                 * player.getMaxHealth();
         if (damage > 0 && damage >= Math.max(StatFormulas.CAST_INTERRUPT_MIN_DAMAGE, threshold)) {
+            if (state.castForgiven < PlayerStatsManager.get(player).stats().get("cast_forgive")) {
+                state.castForgiven++;                   // Concentração: o primeiro golpe de cada conjuração não corta
+                return;
+            }
             interrupt(player, state);
         }
     }
@@ -243,12 +449,18 @@ public final class SkillManager {
 
     private static void interrupt(ServerPlayer player, SkillState state) {
         state.clearCast();
+        state.queued = null;
         state.cancelRun();
         setCastingSlowdown(player, false);
         state.globalCooldownUntil = player.serverLevel().getGameTime() + StatFormulas.GLOBAL_COOLDOWN_TICKS;
         feedback(player, Component.translatable("message.oldstories.skill.interrupted"));
         player.level().playSound(null, player.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.6F, 1.5F);
         sync(player);
+    }
+
+    /** Conjura andando na velocidade normal ("free_walk" na fase "cast"). */
+    private static boolean walksFree(Skill skill) {
+        return skill.definition().timeline().map(spec -> spec.phases().cast().freeWalk()).orElse(false);
     }
 
     private static void setCastingSlowdown(ServerPlayer player, boolean active) {
@@ -279,7 +491,7 @@ public final class SkillManager {
         PlayerStats stats = PlayerStatsManager.get(player);
         CombatRules.Dodge dodge = CombatRules.rules().dodge();
         float cost = dodgeCost(state, stats, now);
-        if (now < state.dodgeCooldownUntil || stats.getStamina() < cost) {
+        if (!stats.stats().canDodge() || now < state.dodgeCooldownUntil || stats.getStamina() < cost) {
             return;
         }
         state.dodgeChain = now - state.lastDodge <= dodge.fatigueWindowTicks() ? state.dodgeChain + 1 : 0;
@@ -287,6 +499,7 @@ public final class SkillManager {
         stats.setStamina(stats.getStamina() - cost);
         state.dodgeCooldownUntil = now + dodge.cooldownTicks();
         state.dodgeInvulnerableUntil = now + dodge.invulnerableTicks();    // janela fixa: atributo nenhum mexe
+        state.queued = null;
 
         if (state.isCasting()) {
             state.clearCast();
@@ -319,7 +532,11 @@ public final class SkillManager {
         SkillState state = state(player);
         state.cancelRun();
         state.clearCast();
+        state.queued = null;
         state.cooldownUntil.clear();
+        state.repeatUntil.clear();
+        state.recastReady.clear();
+        state.lastCast = Long.MIN_VALUE / 2;
         state.globalCooldownUntil = 0;
         state.dodgeInvulnerableUntil = 0;
         state.dodgeCooldownUntil = 0;
@@ -347,20 +564,18 @@ public final class SkillManager {
     public static void applyShield(ServerPlayer player, float amount, int durationTicks, @Nullable ShieldFx fx) {
         SkillState state = state(player);
         if (state.shieldFx != null) {
-            state.shieldFx.end(player, true);
+            state.shieldFx.end(player, state.shieldWorn, true);
         }
         state.shield = amount;
         state.shieldMax = amount;
         state.shieldUntil = player.serverLevel().getGameTime() + durationTicks;
         state.shieldFx = fx;
-        if (fx != null) {
-            fx.begin(player);
-        }
+        state.shieldWorn = fx == null ? null : fx.begin(player);
         sync(player);
     }
 
-    /** O escudo absorve o dano antes de chegar na vida. Retorna o dano que sobra. */
-    public static float absorbWithShield(ServerPlayer player, float damage) {
+    /** O escudo absorve o dano antes de chegar na vida. {@code from}: de onde veio, ou null. Retorna o dano que sobra. */
+    public static float absorbWithShield(ServerPlayer player, float damage, @Nullable Vec3 from) {
         SkillState state = state(player);
         if (state.shield <= 0 || damage <= 0) {
             return damage;
@@ -371,14 +586,15 @@ public final class SkillManager {
         if (state.shield <= 0) {
             ShieldFx fx = state.shieldFx;
             clearShield(player, state, true);
-            player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK,
-                    SoundSource.PLAYERS, 0.8F, 1.0F);
             if (fx != null) {
-                fx.onBreak(player);
+                fx.onBreak(player);                     // o efeito da quebra traz o som
+            } else {
+                player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK,
+                        SoundSource.PLAYERS, 0.8F, 1.0F);
             }
         } else {
             if (state.shieldFx != null) {
-                state.shieldFx.onHit(player);
+                state.shieldFx.onHit(player, state.shieldWorn, from, state.shield / Math.max(1.0E-3F, state.shieldMax));
             }
             sync(player);
         }
@@ -388,8 +604,9 @@ public final class SkillManager {
     /** @param broke o dano zerou o escudo (a casca some na hora); falso = expirou (a casca toca a saída) */
     private static void clearShield(ServerPlayer player, SkillState state, boolean broke) {
         if (state.shieldFx != null) {
-            state.shieldFx.end(player, broke);
+            state.shieldFx.end(player, state.shieldWorn, broke);
             state.shieldFx = null;
+            state.shieldWorn = null;
         }
         state.shield = 0;
         state.shieldMax = 0;

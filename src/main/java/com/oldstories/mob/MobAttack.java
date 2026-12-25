@@ -69,15 +69,65 @@ public record MobAttack(
      * Regras do golpe, no mesmo nível do JSON dele (juntas num campo só pelo limite de 16 do codec):
      * "recharge_ticks" (o golpe não volta antes disso) e "block": "unblockable" (o escudo não segura; o golpe
      * telegrafado fica vermelho; docs/COMBATE_CORPO_A_CORPO.md C9 e 7.2). Padrão: bloqueável.
+     * Ritmo do mob de chão (docs/BALANCO_COMBATE.md): "next", as emendas ({@link Link}), e "hold", a trava de tamanho
+     * sorteado no meio da armação ({@link Hold}).
      */
-    public record Rules(int rechargeTicks, String block) {
+    public record Rules(int rechargeTicks, String block, List<Link> next, Optional<Hold> hold) {
         public static final List<String> BLOCKS = List.of("blockable", "unblockable");
         public static final MapCodec<Rules> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.intRange(0, 72000).optionalFieldOf("recharge_ticks", 0).forGetter(Rules::rechargeTicks),
                 Codec.STRING.validate(b -> BLOCKS.contains(b) ? DataResult.success(b)
                                 : DataResult.error(() -> "block: '" + b + "' (use blockable ou unblockable)"))
-                        .optionalFieldOf("block", "blockable").forGetter(Rules::block)
+                        .optionalFieldOf("block", "blockable").forGetter(Rules::block),
+                Link.CODEC.listOf().optionalFieldOf("next", List.of()).forGetter(Rules::next),
+                Hold.CODEC.optionalFieldOf("hold").forGetter(Rules::hold)
         ).apply(instance, Rules::new));
+    }
+
+    /**
+     * Uma emenda: terminado o golpe, sai "anim" depois de "delay_ticks", sem a recarga normal. "on": "hit" (só se
+     * acertou), "miss" (só se errou) ou "any". "chance" de 0 a 1. Se o alvo não estiver ao alcance dela, o mob tem
+     * "window_ticks" para chegar; passou, volta a valer a recarga normal. Vale a primeira da lista que couber.
+     */
+    public record Link(String anim, float chance, String on, int delayTicks, int windowTicks) {
+        public static final List<String> WHEN = List.of("any", "hit", "miss");
+        public static final Codec<Link> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.STRING.fieldOf("anim").forGetter(Link::anim),
+                Codec.floatRange(0F, 1F).optionalFieldOf("chance", 1F).forGetter(Link::chance),
+                Codec.STRING.validate(w -> WHEN.contains(w) ? DataResult.success(w)
+                                : DataResult.error(() -> "on: '" + w + "' (use any, hit ou miss)"))
+                        .optionalFieldOf("on", "any").forGetter(Link::on),
+                Codec.intRange(0, 100).optionalFieldOf("delay_ticks", 2).forGetter(Link::delayTicks),
+                Codec.intRange(0, 200).optionalFieldOf("window_ticks", 14).forGetter(Link::windowTicks)
+        ).apply(instance, Link::new));
+
+        public boolean fits(boolean connected) {
+            return "any".equals(on) || "hit".equals(on) == connected;
+        }
+    }
+
+    /**
+     * A trava da armação: no tick "tick" o gesto congela por um tempo sorteado entre "min_ticks" e "max_ticks" (a
+     * animação para junto), com "chance". Quem decora o tempo do golpe esquiva cedo; quem olha a lâmina, não.
+     */
+    public record Hold(int tick, int minTicks, int maxTicks, float chance) {
+        public static final Codec<Hold> CODEC = RecordCodecBuilder.<Hold>create(instance -> instance.group(
+                Codec.intRange(1, 400).fieldOf("tick").forGetter(Hold::tick),
+                Codec.intRange(1, 100).optionalFieldOf("min_ticks", 1).forGetter(Hold::minTicks),
+                Codec.intRange(1, 100).fieldOf("max_ticks").forGetter(Hold::maxTicks),
+                Codec.floatRange(0F, 1F).optionalFieldOf("chance", 1F).forGetter(Hold::chance)
+        ).apply(instance, Hold::new)).validate(h -> h.minTicks() <= h.maxTicks() ? DataResult.success(h)
+                : DataResult.error(() -> "hold: min_ticks maior que max_ticks"));
+    }
+
+    /** As emendas do golpe. */
+    public List<Link> next() {
+        return rules.next();
+    }
+
+    /** A trava sorteada da armação. */
+    public Optional<Hold> hold() {
+        return rules.hold();
     }
 
     /** O golpe não volta antes de tantos ticks. */
@@ -123,6 +173,9 @@ public record MobAttack(
         }
         if (beam.isPresent() && (beam.get().endTick() > lengthTicks || beam.get().startTick() >= beam.get().endTick())) {
             return DataResult.error(() -> "feixe de '" + anim + "' fora de ordem: start_tick < end_tick <= length_ticks");
+        }
+        if (rules.hold().isPresent() && rules.hold().get().tick() >= firstHitTick()) {
+            return DataResult.error(() -> "hold de '" + anim + "' depois do primeiro impacto (tick " + firstHitTick() + ")");
         }
         for (Hit hit : hits) {
             if (hit.tick() >= lengthTicks) {
@@ -237,7 +290,7 @@ public record MobAttack(
                       boolean aoe, List<Burst> particles, Optional<SoundSpec> sound, int lockTicks, float reachUp,
                       boolean once, int window, int sweep, Optional<String> hitFx, String push) {
 
-        public static final List<String> PUSHES = List.of("forward", "side", "out");
+        public static final List<String> PUSHES = List.of("forward", "side", "out", "pull");
 
         public static final Codec<Hit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(Hit::tick),
@@ -257,7 +310,7 @@ public record MobAttack(
                 Codec.intRange(-1, 1).optionalFieldOf("sweep", 0).forGetter(Hit::sweep),
                 Codec.STRING.optionalFieldOf("hit_fx").forGetter(Hit::hitFx),
                 Codec.STRING.validate(p -> PUSHES.contains(p) ? DataResult.success(p)
-                                : DataResult.error(() -> "push: \"" + p + "\" (use forward, side ou out)"))
+                                : DataResult.error(() -> "push: \"" + p + "\" (use forward, side, out ou pull)"))
                         .optionalFieldOf("push", "forward").forGetter(Hit::push)
         ).apply(instance, Hit::new));
     }

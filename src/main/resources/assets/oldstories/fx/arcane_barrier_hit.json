@@ -1,14 +1,26 @@
 {
   "name": "Barreira Arcana: golpe",
   "radius": 0.6,
-  "length": 8,
+  "length": 9,
   "layers": [
-    {"type": "mesh", "name": "lampejo", "from": 0, "to": 5, "essential": true, "form": "sphere",
-     "segments": 16, "rings": 8, "radius": 1.04, "height": 0.8, "offset": [0, -0.08, 0],
-     "texture": "oldstories:arcane_shell", "repeat": [4, 2], "blend": "additive", "bright": true,
-     "color": [[0, "#eafffb"], [1, "#9be3d6"]],
-     "alpha": {"points": [[0, 0.75], [1, 0]], "ease": "smooth"}, "fade": [0.06, 0.4]},
+    {"type": "mesh", "name": "facetas", "from": 0, "to": 7, "essential": true, "form": "sphere",
+     "segments": 24, "rings": 14,
+     "radius": {"points": [[0, 1.1], [0.4, 1.03], [1, 1.03]], "ease": "smooth"}, "height": 0.8,
+     "offset": [0, -0.08, 0], "texture": "oldstories:arcane_shell_hit", "repeat": [1, 1],
+     "blend": "additive", "bright": true, "fade": [0.03, 0.55],
+     "color": [[0, "#f6f3ff"], [0.4, "#f6f3ff"], [1, "#8a74c9"]],
+     "alpha": {"points": [[0, 0.9], [0.25, 0.8], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "lascas", "from": 0, "to": 0, "burst": 9,
+     "sprite": "oldstories:rune_shard", "frames": "random", "bright": true,
+     "shape": {"kind": "cone", "angle": 65, "length": 0.15}, "offset": [0.62, 1.05, 0], "life": [7, 11],
+     "dir": "away", "speed": [0.06, 0.17], "drag": 0.9, "gravity": 0.02, "spin": [-0.5, 0.5],
+     "size": [[0, 0.08], [1, 0.035]], "size_var": 0.35,
+     "color": [[0, "#f6f3ff"], [0.1, "#c4a0ff"], [1, "#a47cf0"]], "alpha": [[0, 1], [0.6, 0.8], [1, 0]]},
+    {"type": "particle", "name": "clarao", "from": 0, "to": 0, "burst": 1, "sprite": "oldstories:fx_glow",
+     "blend": "additive", "bright": true, "shape": {"kind": "point"}, "offset": [0.6, 1.05, 0],
+     "life": [4, 4], "size": [[0, 0.42], [1, 0.2]], "color": [[0, "#cbb8f0"], [1, "#8a74c9"]],
+     "alpha": [[0, 0.6], [1, 0]], "own_view": false},
     {"type": "sound", "name": "som_golpe", "from": 0, "to": 0,
-     "sound": "oldstories:fx.arcane_barrier_hit", "volume": 0.3, "pitch_var": 0.08}
+     "sound": "oldstories:fx.arcane_barrier_hit", "volume": 0.6, "pitch_var": 0.07}
   ]
 }

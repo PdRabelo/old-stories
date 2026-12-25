@@ -349,7 +349,9 @@ public final class SkillTrees {
         stats.skills().ranks().forEach((id, rank) -> {
             SkillDefinition skill = Skills.SKILLS.get(id);
             if (skill != null && skill.isPassive()) {
-                skill.atRank(rank).passive().ifPresent(p -> p.stats().forEach((k, v) -> out.merge(k, v, Float::sum)));
+                skill.atRank(rank).passive().ifPresent(p -> {
+                    p.stats().forEach((k, v) -> out.merge(k, v, Float::sum));
+                });
             }
         });
         return out;
@@ -438,6 +440,41 @@ public final class SkillTrees {
         progress.setBonusPoints(Math.max(0, lacking));
         stats.markDirty();
         changed(bot);
+    }
+
+    /**
+     * Laboratório de combate (docs/BALANCO_COMBATE.md): a build de verdade. Conta os pontos a partir do nível em que a
+     * classe veio ({@code fromLevel}) e gasta um a um em {@code order} pela mesma regra da tela ({@link #learn}): o que o
+     * jogador não poderia aprender (pré-requisito, pontos, rank máximo) volta na lista de recusas. {@code bar} é a barra
+     * na ordem dos slots; vazia deixa a que o jogo monta (a skill nova entra no primeiro slot livre).
+     */
+    public static List<String> labBuild(ServerPlayer bot, int fromLevel, List<ResourceLocation> order,
+                                        List<ResourceLocation> bar) {
+        List<String> refused = new ArrayList<>();
+        PlayerStats stats = PlayerStatsManager.get(bot);
+        ClassDefinition definition = stats.getClassDefinition();
+        if (definition == null || !definition.hasTree()) {
+            return refused;
+        }
+        SkillProgress progress = stats.skills();
+        progress.clearRanks();
+        progress.setBonusPoints(0);
+        progress.setFromLevel(fromLevel);
+        for (ResourceLocation id : order) {
+            learn(bot, id).ifPresent(why -> refused.add(id + ": " + why.getString()));
+        }
+        if (!bar.isEmpty()) {
+            for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
+                setBarSlot(bot, slot, null);
+            }
+            for (int slot = 0; slot < Math.min(bar.size(), ClassDefinition.SKILL_BAR_SIZE); slot++) {
+                ResourceLocation id = bar.get(slot);
+                setBarSlot(bot, slot, id).ifPresent(why -> refused.add("barra " + id + ": " + why.getString()));
+            }
+        }
+        stats.markDirty();
+        changed(bot);
+        return refused;
     }
 
     private static String skillName(ResourceLocation id) {

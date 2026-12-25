@@ -1,0 +1,13 @@
+{
+  "name": "Linha de Ley: risco",
+  "radius": 3.5,
+  "length": 16,
+  "layers": [
+    {"type": "sheet", "name": "halo", "from": 0, "to": 15, "plane": "face", "width": 0.34,
+     "texture": "oldstories:ley_edge", "blend": "additive", "color": "#8a74c9", "alpha": 0.7,
+     "taper": [[0, 0.3], [1, 1]]},
+    {"type": "sheet", "name": "fio", "from": 0, "to": 15, "essential": true, "plane": "face",
+     "width": 0.1, "texture": "oldstories:ley_edge", "blend": "additive", "color": "#f6f3ff",
+     "alpha": 1.0, "taper": [[0, 0.5], [1, 1]]}
+  ]
+}

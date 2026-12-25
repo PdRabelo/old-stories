@@ -35,6 +35,12 @@ public final class ItemTooltips {
                     ? "oldstories.item.temperature.hot" : "oldstories.item.temperature.warm", Math.round(heat))
                     .withStyle(heat > OldStoriesClient.HOT_GLOW ? ChatFormatting.GOLD : ChatFormatting.YELLOW));
         }
+        int potion = com.oldstories.gameplay.HealingPotions.strength(stack);
+        float heal = potion < 0 ? 0F : ClientStatsCache.stat("potion_heal_" + Math.min(1, potion));
+        if (heal > 0F) {                                         // a cura no tamanho da vida do RPG
+            event.getToolTip().add(1, Component.translatable("oldstories.item.potion.heal", Math.round(heal),
+                    Math.round(ClientStatsCache.stat("potion_seconds")), Math.round(ClientStatsCache.stat("potion_cooldown"))).withStyle(ChatFormatting.RED));
+        }
         Workpiece piece = Workpiece.of(stack);
         if (piece != null) {                                     // a peça em obra (O5)
             event.getToolTip().add(1, Component.translatable("oldstories.item.workpiece.state",

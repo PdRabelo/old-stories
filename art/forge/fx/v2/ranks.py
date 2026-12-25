@@ -63,9 +63,12 @@ def shape_errors(ranks) -> list[str]:
 
 
 def missing_notes(ranks: dict) -> list[str]:
-    """Ranks com marco e sem nota: a dica da árvore não terá o que dizer (aviso, não erro)."""
+    """Ranks com marco e sem nota: a dica da árvore não terá o que dizer (aviso, não erro). Marco que só troca o visual
+    (`events.<id>.fx` e o que há dentro) não aparece na dica e não pede nota."""
     notes = ranks.get("notes") or {}
-    return [k for k in sorted((ranks.get("milestones") or {}), key=int) if not str(notes.get(k, "")).strip()]
+    marks = ranks.get("milestones") or {}
+    return [k for k in sorted(marks, key=int) if not str(notes.get(k, "")).strip()
+            and not all(".fx." in path or path.endswith(".fx") for path in marks[k])]
 
 
 def apply(base: dict, ranks: dict, rank: int) -> dict:

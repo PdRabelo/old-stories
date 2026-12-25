@@ -83,7 +83,7 @@ public final class StatsHud {
                 ratio(ClientStatsCache.xp(), ClientStatsCache.xpToNextLevel()), COLOR_XP);
 
         // Barra de conjuração, no centro, acima de tudo.
-        if (ClientSkillState.isCasting()) {
+        if (ClientSkillState.isCasting() && !ClientSkillState.isCharging()) {
             int castWidth = 120;
             int castX = graphics.guiWidth() / 2 - castWidth / 2;
             int castY = screenHeight - 72;

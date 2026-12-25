@@ -1,0 +1,30 @@
+{
+  "name": "Arremesso: corpo no ar",
+  "radius": 1.0,
+  "length": 6,
+  "sustain": [0, 3],
+  "hold": 40,
+  "layers": [
+    {"type": "particle", "name": "rastro", "from": 0, "to": 2, "rate": 9, "essential": true,
+     "along_path": true, "shape": {"kind": "sphere", "radius": 0.3}, "life": [8, 14], "dir": "away",
+     "speed": [0.005, 0.025], "inherit": 0.06, "drag": 0.9, "size": [[0, 0.16], [1, 0.42]],
+     "sprite": "oldstories:dust_puff", "frames": "random", "gravity": -0.002, "collide": false,
+     "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0], [0.12, 0.7], [0.5, 0.4], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "terra_solta", "from": 0, "to": 2, "rate": 1.2, "along_path": true,
+     "shape": {"kind": "sphere", "radius": 0.35}, "life": [8, 13], "dir": "down", "speed": [0.01, 0.05],
+     "inherit": 0.25, "size": [[0, 0.065], [1, 0.055]], "sprite": "oldstories:stone_chip",
+     "frames": "random", "gravity": 0.045, "drag": 0.96, "collide": true, "size_var": 0.45,
+     "color": "#ffffff", "ground_tint": 1.0, "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "ribbon", "name": "ar_a", "from": 0, "to": 2, "age": 3.2, "max_length": 2.4, "min_step": 0.1,
+     "offset": [-0.2, 0.3, -0.3],
+     "width": {"points": [[0, 0.02], [0.3, 0.07], [1, 0.01]], "ease": "smooth"}, "color": "#ece7dc",
+     "alpha": {"points": [[0, 0.0], [0.2, 0.45], [1, 0]], "ease": "smooth"},
+     "texture": "oldstories:thrust_streak", "uv_length": 1.6},
+    {"type": "ribbon", "name": "ar_b", "from": 0, "to": 2, "age": 3.2, "max_length": 2.4, "min_step": 0.1,
+     "offset": [-0.2, -0.22, 0.34],
+     "width": {"points": [[0, 0.02], [0.3, 0.07], [1, 0.01]], "ease": "smooth"}, "color": "#ece7dc",
+     "alpha": {"points": [[0, 0.0], [0.2, 0.45], [1, 0]], "ease": "smooth"},
+     "texture": "oldstories:thrust_streak", "uv_length": 1.6}
+  ]
+}

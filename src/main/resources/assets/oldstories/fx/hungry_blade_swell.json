@@ -1,0 +1,10 @@
+{
+  "name": "Lâmina Faminta: o risco pulsa",
+  "radius": 1.0,
+  "length": 6,
+  "layers": [
+    {"type": "blade", "name": "pulsa", "from": 0, "to": 4, "grow": 1.0, "line": 0.1, "inner": 0.0,
+     "outer": 1.0, "texture": "oldstories:shadow_line_live", "alpha": 1.0, "blend": "translucent",
+     "bright": true, "essential": true, "color": "#ffffff", "lift": 0.1}
+  ]
+}

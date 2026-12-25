@@ -65,7 +65,8 @@ public final class MeleeStrike {
             ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "melee"));
 
     /** O acerto que está passando pelo pipeline agora (o hurt é síncrono, no fio do servidor). */
-    private record Pending(boolean crit, boolean heavy, float pierce, boolean skill) {}
+    private record Pending(boolean crit, boolean heavy, float pierce, boolean skill, boolean body, boolean off,
+                           boolean finish) {}
 
     @Nullable
     private static Pending pending;
@@ -93,6 +94,12 @@ public final class MeleeStrike {
         return source.is(MELEE);
     }
 
+    /** O golpe que está ferindo agora é o pesado da arma? (o laboratório separa o pesado da sequência) */
+    public static boolean pendingHeavy() {
+        Pending p = pending;
+        return p != null && p.heavy;
+    }
+
     /** O acerto em andamento é crítico (ignora a defesa; o número sai como crítico). */
     public static boolean pendingCrit() {
         Pending p = pending;
@@ -103,6 +110,29 @@ public final class MeleeStrike {
     public static boolean pendingSkill() {
         Pending p = pending;
         return p != null && p.skill;
+    }
+
+    /** O acerto em andamento é um arremate em quem estava aberto ({@link Openings}). */
+    public static boolean pendingFinish() {
+        Pending p = pending;
+        return p != null && p.finish;
+    }
+
+    /** O acerto em andamento é do escudo ou do corpo, não da arma. */
+    public static boolean pendingBody() {
+        Pending p = pending;
+        return p != null && p.body;
+    }
+
+    /** O acerto em andamento é da arma da outra mão. */
+    public static boolean pendingOff() {
+        Pending p = pending;
+        return p != null && p.off;
+    }
+
+    /** O par num item só (katar) soca com uma mão de cada vez: os golpes ímpares da sequência são da outra. */
+    private static boolean leftPunch(MeleeMachine.Swing swing) {
+        return swing.index() % 2 == 1 && swing.family().paired() && swing.family().heavy().offhand().isEmpty();
     }
 
     /** Fração da defesa do alvo que o acerto em andamento ignora (a lança perfura). */
@@ -306,10 +336,11 @@ public final class MeleeStrike {
         }
         float max = Math.max(1F, stats.get("physical_max") + weaponAttack);
         float min = max * Math.min(100F, stats.get("physical_floor")) / 100F;
-        WeaponEffect base = family.effect().orElse(null);
+        boolean body = skill != null && skill.body();
+        WeaponEffect base = body ? null : family.effect().orElse(null);
         WeaponEffect effect = base == null ? null : base.boosted(stats, swing.familyId().getPath());
         int stacks = move.effect().stacks();
-        SkillStrike.Effect sure = skill == null || base == null ? null : skill.effect().orElse(null);
+        SkillStrike.Effect sure = skill == null || base == null ? null : skill.effect().filter(s -> !s.roll()).orElse(null);
         if (sure != null) {
             effect = sure.apply(base, effect);
             stacks = sure.stacks(base, stacks);
@@ -317,7 +348,7 @@ public final class MeleeStrike {
         boolean critWeapon = effect != null && effect.type().equals("crit");
         // o efeito garantido da adaga é o próprio crítico; a mão secundária continua no sorteio
         boolean sureCrit = sure != null && critWeapon && !off;
-        float critChance = sureCrit ? 100F : stats.get("crit_chance") + family.critChance()
+        float critChance = sureCrit ? 100F : stats.get("crit_chance") + (body ? 0F : family.critChance())
                 + (critWeapon ? effect.percent() : 0F);
         float critBonus = stats.get("crit_bonus") * (sureCrit ? sure.mul() : 1F);
         var random = player.getRandom();
@@ -336,6 +367,10 @@ public final class MeleeStrike {
         if (move.backstab() > 1F && behind(player, target)) {
             amount *= move.backstab();
         }
+        boolean finish = skill != null && skill.combo().finisher() > 1F && Openings.isOpen(target);
+        if (finish) {
+            amount *= skill.combo().finisher();
+        }
         float pierce = effect != null && effect.type().equals("pierce") ? effect.percent() / 100F : 0F;
         Optional<Holder.Reference<DamageType>> type = player.level().registryAccess()
                 .registryOrThrow(Registries.DAMAGE_TYPE).getHolder(MELEE);
@@ -343,7 +378,7 @@ public final class MeleeStrike {
                 : player.damageSources().playerAttack(player);
         boolean hurt;
         Pending previous = pending;
-        pending = new Pending(crit, swing.heavy(), pierce, skill != null);
+        pending = new Pending(crit, swing.heavy(), pierce, skill != null, body, off || leftPunch(swing), finish);
         try {
             hurt = target.hurt(source, amount);
         } finally {
@@ -352,7 +387,12 @@ public final class MeleeStrike {
         if (!hurt) {
             return false;
         }
+        if (finish) {
+            Openings.finish(player, target);
+        }
         WeaponEffects.onHit(player, swing, effect, target, amount, stats.get("effect_chance"), stacks);
+        Openings.open(player, target, skill != null ? skill.combo().opens()
+                : swing.heavy() ? com.oldstories.spell.SpellRules.get().openings().heavyTicks() : 0);
         if (move.interrupt() && target instanceof GeoRpgMob mob && "small".equals(mob.getSize())) {
             mob.interruptWindup();
         }
@@ -362,11 +402,11 @@ public final class MeleeStrike {
         }
         WeaponEffects.control(player, target, skill.controls());
         if (skill.hitFx().isPresent()) {
-            playHit(player, skill.hitFx().get(), target);
-        } else {
+            playHit(player, skill.hitFx().get(), target, body);
+        } else if (!body) {
             hitFx(player, family, true, target);
         }
-        skill.markFx().ifPresent(fx -> playHit(player, fx, target));
+        skill.markFx().ifPresent(fx -> playHit(player, fx, target, false));
         return true;
     }
 
@@ -377,13 +417,15 @@ public final class MeleeStrike {
 
     private static void hitFx(ServerPlayer player, WeaponFamily family, boolean heavy, Entity target) {
         Optional<ResourceLocation> fx = heavy && family.heavyHitFx().isPresent() ? family.heavyHitFx() : family.hitFx();
-        fx.ifPresent(id -> playHit(player, id, target));
+        fx.ifPresent(id -> playHit(player, id, target, false));
     }
 
-    private static void playHit(ServerPlayer player, ResourceLocation fx, Entity target) {
+    /** @param contact na face do alvo virada para o jogador (o escudo, o corpo), e não no meio dele */
+    static void playHit(ServerPlayer player, ResourceLocation fx, Entity target, boolean contact) {
         ServerLevel server = player.serverLevel();
         Vec3 at = target.position().add(0, target.getBbHeight() * 0.55, 0);
         Vec3 dir = at.subtract(player.getEyePosition()).multiply(1, 0, 1);
-        FxNet.play(server, fx, at, dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize());
+        dir = dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir.normalize();
+        FxNet.play(server, fx, contact ? at.subtract(dir.scale(target.getBbWidth() / 2.0)) : at, dir);
     }
 }

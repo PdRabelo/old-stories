@@ -510,15 +510,20 @@ def _bones(geo_id: str) -> set[str] | None:
     return {b.get("name") for g in data.get("minecraft:geometry", []) for b in g.get("bones", [])}
 
 
-def _check_fx_cues(name: str, move: dict, model: dict, rep: Report) -> None:
-    """A linha do tempo de efeitos V2 do golpe (R5): âncora, osso que existe, passo ou salto para "line"/"landing"."""
-    cues = move.get("fx", [])
+def _check_fx_cues(name: str, move: dict, model: dict, rep: Report, where: str | None = None, key: str = "fx",
+                   length: int | None = None) -> None:
+    """A linha do tempo de efeitos V2 do golpe (R5): âncora, osso que existe, passo ou salto para "line"/"landing".
+    `where` + `key`: a mesma linha do tempo fora de golpe (troca de fase, fim, despertar e saída do lacaio)."""
+    cues = move.get(key, [])
     if not cues:
         return
+    for i, c in enumerate(cues):
+        if length is not None and c.get("tick", 0) > length:
+            rep.err(f"{where}.{key}[{i}]", f"tick {c['tick']} depois do fim ({length}): nunca toca")
     bones = _bones(model.get("geo", "")) if model.get("geo") else None
     n_dash = (1 if "dash" in move else 0) + len(move.get("dashes", []))
     for i, c in enumerate(cues):
-        p = f"model.boss.moves.{name}.fx[{i}]"
+        p = f"{where or f'model.boss.moves.{name}'}.{key}[{i}]"
         anchor = c.get("anchor", "mob")
         if anchor not in FX_ANCHORS:
             rep.err(p, f"anchor {anchor!r} desconhecida ({', '.join(FX_ANCHORS)})", fatal=True)
@@ -638,6 +643,12 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                         rep.err(p, f"{f}: golpe {n!r} não existe")
             if ph.get("opener") and ph["opener"] not in attacks:
                 rep.err(p, f"opener {ph['opener']!r} não existe")
+            _check_fx_cues("", ph, model, rep, p, length=ph.get("transition_ticks", 60))
+        _check_fx_cues("", boss.get("defeat", {}), model, rep, "model.boss.defeat",
+                       length=boss.get("defeat", {}).get("anim_ticks", 80))
+        minion = boss.get("minion", {})
+        _check_fx_cues("", minion, model, rep, "model.boss.minion", "vanish_fx", max(1, minion.get("vanish_ticks", 0)))
+        _check_fx_cues("", minion, model, rep, "model.boss.minion", "wake_fx", model.get("dormant", {}).get("wake_ticks", 40))
         _check_ai(boss.get("ai"), attacks, rep)
         _check_partner(data, boss.get("partner"), attacks, rep)
         guard = boss.get("guard")
@@ -685,7 +696,8 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                 rep.err(p, f"som {v} não está no sounds.json")
             elif not v.startswith("oldstories:"):
                 vanilla_sounds.add(v)
-        if k in ("land_fx", "burst_fx", "fx", "end_fx", "blast_fx", "marker_fx", "launch_fx") or (k == "id" and "fx" in p):
+        if k in ("land_fx", "burst_fx", "fx", "end_fx", "blast_fx", "marker_fx", "launch_fx", "hit_fx", "stun_fx", "parry_fx") \
+                or (k == "id" and "fx" in p):
             # sem namespace = do mod; "{phase}" vira o número de cada fase do chefe (a cor por fase, R5)
             if ":" in v and not v.startswith("oldstories:"):
                 continue

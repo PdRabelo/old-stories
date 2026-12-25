@@ -1293,6 +1293,10 @@ LUME_BIG = {"type": "minecraft:dust", "color": [0.31, 0.69, 0.70], "scale": 1.6}
 
 
 def mob_json(m, name):
+    def sfx(kind, volume=1.0, jitter=0.03):
+        """Som próprio do Wendigo (art/forge/sound/receitas/wendigo.py): tom 1,0; só o volume (alcance) e o sorteio de tom mudam."""
+        return {"sound": f"oldstories:fx.mob_wendigo_{kind}", "volume": volume, "pitch": 1.0, "pitch_jitter": jitter}
+
     DR, BI, GO, PO, RG, HO = (T[k] for k in ("double_rake", "bite", "gore", "pounce", "rake_ground", "howl"))
     # garras: o impacto sai na frente e no lado do braço que golpeia
     def claw_attack(anim, side, length, hit, weight):
@@ -1300,8 +1304,7 @@ def mob_json(m, name):
         return {
             "anim": anim, "weight": weight, "max_range": 1.5,
             "length_ticks": tick(length), "cooldown_ticks": 14, "turn_speed": 18,
-            "sound": {"sound": "minecraft:entity.wolf.growl", "volume": 1.1, "pitch": 0.5,
-                      "pitch_jitter": 0.08},
+            "sound": sfx("claw_warn", 0.9),
             "effects": [
                 {"tick": tick(hit - 0.26), "particle": ASH, "count": 6,
                  "offset": [sg * 1.4, 2.4, 0.4], "spread": [0.25, 0.3, 0.25], "speed": 0.02},
@@ -1311,8 +1314,7 @@ def mob_json(m, name):
             "hits": [{
                 "tick": tick(hit), "damage": 1.0, "reach": 1.3, "arc": 160,
                 "knockback": 0.4, "aoe": True,
-                "sound": {"sound": "minecraft:entity.ravager.attack", "volume": 1.0, "pitch": 0.75,
-                          "pitch_jitter": 0.1},
+                "sound": sfx("claw_hit", 1.0),
                 "particles": [
                     {"particle": SWEEP, "count": 3, "offset": [sg * 0.5, 1.5, 1.5], "spread": [0.7, 0.4, 0.4]},
                     {"particle": FROST, "count": 14, "offset": [0, 1.4, 1.6], "spread": [0.8, 0.5, 0.5],
@@ -1329,23 +1331,20 @@ def mob_json(m, name):
         {   # as duas garras em X: mais lento, dois impactos, recarga maior
             "anim": "double_rake", "weight": 2, "max_range": 1.6,
             "length_ticks": tick(DR[0]), "cooldown_ticks": 26, "turn_speed": 14,
-            "sound": {"sound": "minecraft:entity.hoglin.angry", "volume": 1.1, "pitch": 0.6,
-                      "pitch_jitter": 0.1},
+            "sound": sfx("rake_warn", 1.0),
             "effects": [{"tick": tick(DR[1] - 0.2), "particle": ASH, "count": 10, "offset": [0, 2.5, 0.3],
                          "spread": [0.9, 0.4, 0.4], "speed": 0.02},
                         {"tick": tick(DR[2] - 0.25), "particle": FROST, "count": 8, "offset": [0, 2.3, 0.5],
                          "spread": [0.9, 0.4, 0.4], "speed": 0.03}],
             "hits": [
                 {"tick": tick(DR[1]), "damage": 0.8, "reach": 1.4, "arc": 200, "knockback": 0.25, "aoe": True,
-                 "sound": {"sound": "minecraft:entity.ravager.attack", "volume": 0.9, "pitch": 0.85,
-                           "pitch_jitter": 0.1},
+                 "sound": sfx("claw_hit", 0.85),
                  "particles": [{"particle": SWEEP, "count": 2, "offset": [-0.6, 1.5, 1.4],
                                 "spread": [0.8, 0.4, 0.4]},
                                {"particle": FROST, "count": 10, "offset": [0, 1.4, 1.5],
                                 "spread": [0.9, 0.5, 0.5], "speed": 0.07}]},
                 {"tick": tick(DR[2]), "damage": 1.1, "reach": 1.4, "arc": 200, "knockback": 0.6, "aoe": True,
-                 "sound": {"sound": "minecraft:entity.ravager.attack", "volume": 1.1, "pitch": 0.65,
-                           "pitch_jitter": 0.1},
+                 "sound": sfx("rake_hit", 1.1),
                  "particles": [{"particle": SWEEP, "count": 2, "offset": [0.6, 1.5, 1.4],
                                 "spread": [0.8, 0.4, 0.4]},
                                {"particle": CRIT, "count": 12, "offset": [0, 1.4, 1.6],
@@ -1357,14 +1356,14 @@ def mob_json(m, name):
         {   # mordida: curta, rápida, com avanço e dano alto
             "anim": "bite", "weight": 2.5, "max_range": 1.7,
             "length_ticks": tick(BI[0]), "cooldown_ticks": 10, "turn_speed": 26,
+            "sound": sfx("bite_warn", 0.9),
             "lunges": [{"tick": tick(BI[1]), "forward": 0.34}],
             "effects": [{"tick": tick(BI[1] - 0.12), "particle": FROST, "count": 10, "anchor": "eye",
                          "offset": [0, -0.2, 0.9], "spread": [0.2, 0.2, 0.2], "speed": 0.04},
                         {"tick": tick(BI[1] + 0.06), "particle": SOUL, "count": 4, "anchor": "eye",
                          "offset": [0, -0.1, 1.1], "spread": [0.2, 0.2, 0.2], "speed": 0.01}],
             "hits": [{"tick": tick(BI[2]), "damage": 1.35, "reach": 1.0, "arc": 100, "knockback": 0.2,
-                      "sound": {"sound": "minecraft:entity.ravager.attack", "volume": 1.2, "pitch": 0.55,
-                                "pitch_jitter": 0.08},
+                      "sound": sfx("bite_hit", 1.1),
                       "particles": [{"particle": CRIT, "count": 10, "anchor": "eye",
                                      "offset": [0, -0.2, 1.1], "spread": [0.3, 0.3, 0.3], "speed": 0.2},
                                     {"particle": LUME, "count": 6, "anchor": "eye",
@@ -1373,16 +1372,14 @@ def mob_json(m, name):
         {   # cabeçada de galhada: joga o alvo para o alto
             "anim": "gore", "weight": 1.5, "max_range": 1.4,
             "length_ticks": tick(GO[0]), "cooldown_ticks": 30, "turn_speed": 12,
-            "sound": {"sound": "minecraft:entity.goat.ram_impact", "volume": 0.8, "pitch": 0.5,
-                      "pitch_jitter": 0.1},
+            "sound": sfx("gore_warn", 1.1),
             "effects": [{"tick": tick(GO[1]), "particle": PLUME, "count": 8, "anchor": "ground",
                          "offset": [0, 0.1, 1.6], "spread": [0.5, 0.05, 0.5], "speed": 0.02},
                         {"tick": tick(GO[2] - 0.07), "particle": ASH, "count": 10, "anchor": "ground",
                          "offset": [0, 0.2, 1.8], "spread": [0.6, 0.1, 0.6], "speed": 0.03}],
             "hits": [{"tick": tick(GO[2]), "damage": 1.5, "reach": 1.2, "arc": 120, "knockback": 0.9,
                       "lift": 0.62, "aoe": True,
-                      "sound": {"sound": "minecraft:block.bone_block.break", "volume": 1.2, "pitch": 0.6,
-                                "pitch_jitter": 0.1},
+                      "sound": sfx("gore_hit", 1.2),
                       "particles": [{"particle": CRIT, "count": 16, "offset": [0, 1.8, 1.4],
                                      "spread": [0.6, 0.6, 0.5], "speed": 0.25},
                                     {"particle": FROST, "count": 18, "offset": [0, 1.6, 1.3],
@@ -1392,8 +1389,8 @@ def mob_json(m, name):
         {   # salto da fome: fecha distância e cai em cima
             "anim": "pounce", "weight": 2.5, "min_range": 2.4, "max_range": 7.0,
             "length_ticks": tick(PO[0]), "cooldown_ticks": 44, "turn_speed": 18,
-            "sound": {"sound": "minecraft:entity.hoglin.angry", "volume": 1.2, "pitch": 0.45,
-                      "pitch_jitter": 0.06},
+            "sound": sfx("pounce_warn", 1.1),
+            "sounds": [dict(sfx("pounce_land", 1.4), tick=tick(PO[2]))],           # a queda toca sempre; carne e armadura só no acerto
             "lunges": [{"tick": tick(PO[1]), "forward": 1.35, "up": 0.44, "aim": True}],
             "effects": [{"tick": tick(PO[1] - 0.12), "particle": FROST, "count": 12, "anchor": "ground",
                          "offset": [0, 0.1, 0], "spread": [0.6, 0.1, 0.6], "speed": 0.02},
@@ -1403,7 +1400,7 @@ def mob_json(m, name):
                          "spread": [0.4, 0.4, 0.4], "speed": 0.02}],
             "hits": [{"tick": tick(PO[2]), "damage": 1.3, "reach": 1.8, "arc": 230, "lock_ticks": tick(PO[2]) - tick(PO[1]), "knockback": 0.7,
                       "lift": 0.18, "aoe": True,
-                      "sound": {"sound": "minecraft:entity.generic.big_fall", "volume": 1.3, "pitch": 0.6},
+                      "sound": sfx("pounce_hit", 1.0),
                       "particles": [{"particle": PLUME, "count": 26, "anchor": "ground", "shape": "disc",
                                      "radius": 2.0, "offset": [0, 0.1, 0], "spread": [0.1, 0.2, 0.1],
                                      "speed": 0.1},
@@ -1420,9 +1417,8 @@ def mob_json(m, name):
             "type": "ground_slam", "anim": "rake_ground", "windup_ticks": tick(RG[1]), "anim_ticks": tick(RG[0]),
             "cooldown_seconds": 15, "radius": 4.5, "damage": 22, "knockback": 1.1, "trigger_range": 4.2,
             "edge_color": [0.61, 0.89, 0.84], "fill_color": [0.16, 0.44, 0.49],
-            "sound": {"sound": "minecraft:entity.warden.angry", "volume": 1.1, "pitch": 0.7},
-            "hit_sound": {"sound": "minecraft:block.glass.break", "volume": 1.4, "pitch": 0.5,
-                          "pitch_jitter": 0.1},
+            "sound": sfx("slam_warn", 1.2),
+            "hit_sound": sfx("slam_hit", 1.6),
             "hit_particles": [
                 {"particle": FROST, "count": 40, "anchor": "ground", "shape": "disc", "radius": 4.2,
                  "offset": [0, 0.15, 0], "spread": [0.1, 0.4, 0.1], "speed": 0.15},
@@ -1442,8 +1438,8 @@ def mob_json(m, name):
                 {"id": "minecraft:hunger", "duration": 320, "amplifier": 1},
                 {"id": "minecraft:weakness", "duration": 140, "amplifier": 0},
             ],
-            "sound": {"sound": "minecraft:entity.wolf.howl", "volume": 1.4, "pitch": 0.45},
-            "hit_sound": {"sound": "minecraft:entity.warden.roar", "volume": 1.2, "pitch": 0.8},
+            "sound": sfx("howl_warn", 1.5),
+            "hit_sound": sfx("howl_burst", 2.0),
             "particles": [
                 {"tick": 8, "particle": ASH, "count": 14, "anchor": "ground", "shape": "ring", "radius": 1.2,
                  "offset": [0, 0.2, 0], "spread": [0.1, 0.6, 0.1], "speed": 0.03},
@@ -1471,6 +1467,8 @@ def mob_json(m, name):
         "texture": f"oldstories:textures/entity/{m.id}.png",
         "size": "large", "health": 260, "damage": 19, "defense": 10, "speed": 0.29, "follow_range": 24, "xp": 160,
         "coins_min": 6, "coins_max": 14,
+        "sounds": {"ambient": sfx("ambient", 0.7, 0.05), "ambient_interval_ticks": 300,
+                   "hurt": sfx("hurt", 1.0, 0.05), "death": sfx("death", 1.3, 0.03)},
         "abilities": abilities,
         "model": {
             "geo": f"oldstories:{m.id}", "width": 1.3, "height": 3.0,

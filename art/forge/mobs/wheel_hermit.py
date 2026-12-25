@@ -1291,6 +1291,11 @@ def snd(e, v, p, j=0.08):
     return {"sound": f"minecraft:{e}", "volume": v, "pitch": p, "pitch_jitter": j}
 
 
+def own(name, v=1.0, p=1.0, j=0.03):
+    """Som próprio do ermitão (receita `wheel_hermit`, sons `mob_wheel_hermit_*`): tom 1.0, o volume se acerta aqui."""
+    return {"sound": f"oldstories:fx.mob_wheel_hermit_{name}", "volume": v, "pitch": p, "pitch_jitter": j}
+
+
 def burst(tick, particle, count, offset, spread, speed=0.0, **kw):
     return {"tick": tick, "particle": particle, "count": count, "anchor": "mob", "offset": offset, "spread": spread,
             "speed": speed, **kw}
@@ -1307,13 +1312,13 @@ def _rolling(anim, go, stop, length, rocks):
               burst(fall, POOF, 5, [0.4, 0.15, 0.0], [0.25, 0.05, 0.3], 0.02)]
     return {
         "anim": anim, "length_ticks": AT(length), "turn_speed": 16, "effects": spray,
-        "sounds": [dict(snd("block.sand.step", 1.1, 0.75), tick=t) for t in range(t0, t1 + 1, 3)]
-                  + [dict(snd("block.stone.hit", 1.0, 0.6), tick=fall), dict(snd("entity.armadillo.unroll_finish", 1.0, 0.8), tick=fall + 4)],
+        # um som só para a rolada inteira (16 ticks) e um para o tombo e a tontura
+        "sounds": [dict(own("roll_run", 1.0), tick=t0), dict(own("roll_end", 1.0), tick=fall)],
         "lunges": [{"tick": t, "forward": ROLL_PUSH} for t in range(t0, t1)],
         # um acerto só: a janela mede o alcance de novo a cada tick, com a roda já mais à frente
         "hits": [{"tick": t0, "window": t1 - t0, "damage": 1.33, "reach": 0.0, "arc": 360, "aoe": True,
                   "knockback": 0.25, "push": "side", "lock_ticks": 1,
-                  "sound": snd("entity.armadillo.land", 1.3, 0.7),
+                  "sound": own("roll_hit", 1.2),
                   "particles": [burst(0, CRIT, 14, [0, 0.8, 0], [0.3, 0.3, 0.3], 0.3, anchor="target"),
                                 burst(0, SAND, 16, [0, 0.4, 0], [0.3, 0.2, 0.3], 0.15, anchor="target")]}],
     }
@@ -1321,17 +1326,17 @@ def _rolling(anim, go, stop, length, rocks):
 
 def mob_json(ident, name):
     roll_attack = dict(_rolling("roll", ROLL_GO, ROLL_STOP, ROLL_LEN, (0.28, 0.60)), weight=4, min_range=3.0,
-                       max_range=6.5, cooldown_ticks=20, recharge_ticks=100, sound=snd("entity.armadillo.roll", 1.2, 0.8))
+                       max_range=6.5, cooldown_ticks=20, recharge_ticks=100, sound=own("roll_warn", 1.0))
     # só sai ao abrir a concha ("guard.follow_up"): de perto ou de longe, contra quem o fez fechar
     counter = dict(_rolling("roll_counter", COUNTER_GO, COUNTER_STOP, COUNTER_LEN, (0.30,)), weight=1, min_range=0.0,
-                   max_range=12.0, cooldown_ticks=20, sound=snd("entity.armadillo.unroll_start", 1.2, 0.7))
+                   max_range=12.0, cooldown_ticks=20, sound=own("counter_warn", 1.0))
     pinch_attack = {
         "anim": "pinch", "weight": 3, "min_range": 0.0, "max_range": 0.8, "length_ticks": AT(PINCH_LEN),
-        "cooldown_ticks": 16, "turn_speed": 22, "sound": snd("block.bamboo.hit", 1.2, 1.5),
-        "sounds": [dict(snd("block.bamboo.place", 0.9, 1.8), tick=AT(0.26)), dict(snd("block.bamboo_wood.break", 1.2, 1.5), tick=AT(PINCH_HIT))],
+        "cooldown_ticks": 16, "turn_speed": 22, "sound": own("pinch_warn", 0.9),
+        "sounds": [dict(own("pinch", 1.0), tick=AT(PINCH_HIT))],
         "effects": [burst(AT(PINCH_HIT - 0.06), SAND, 8, [0.0, 0.1, -0.3], [0.3, 0.05, 0.2], 0.08)],
         "hits": [{"tick": AT(PINCH_HIT), "damage": 1.0, "reach": 0.0, "arc": 70, "knockback": 0.15, "lock_ticks": 2,
-                  "sound": snd("entity.player.attack.crit", 0.8, 1.2),
+                  "sound": own("pinch_hit", 0.9),
                   "particles": [burst(0, CRIT, 10, [0, 0.8, 0], [0.2, 0.2, 0.2], 0.25, anchor="target")]}],
     }
     return {
@@ -1342,8 +1347,8 @@ def mob_json(ident, name):
                   {"item": "minecraft:gold_nugget", "chance": 0.20, "min": 1, "max": 1},
                   {"item": "minecraft:string", "chance": 0.15, "min": 1, "max": 1},
                   {"item": "minecraft:glass_bottle", "chance": 0.10, "min": 1, "max": 1}],
-        "sounds": {"ambient": snd("entity.armadillo.peek", 0.8, 1.5), "ambient_interval_ticks": 200,
-                   "hurt": snd("entity.armadillo.hurt_reduced", 1.0, 1.1), "death": snd("entity.turtle.egg_break", 1.2, 0.6)},
+        "sounds": {"ambient": own("ambient", 0.7), "ambient_interval_ticks": 200,
+                   "hurt": own("hurt", 0.9), "death": own("death", 1.1)},
         "movement": {"stroll": 0.6, "chase": 1.15, "return_home": 1.1},
         # depois da pinçada abre espaço para a roda, em vez de ficar beliscando
         "spacing": {"after": ["pinch"], "chance": 0.85, "distance": 3.8, "min_ticks": 14, "max_ticks": 40,
@@ -1353,13 +1358,13 @@ def mob_json(ident, name):
             "rebury_after_ticks": [400, 800], "surface_after_ticks": [1200, 3600],
             "surface_anim": "surface", "surface_anim_ticks": AT(SURFACE_LEN), "dig_particles_every": 5, "buried_height": 0.3,
             "wake_hits": [{"tick": AT(EMERGE_HIT), "damage": 1.0, "reach": 0.05, "knockback": 0.15, "lift": 0.06, "push": "out",
-                           "sound": snd("entity.player.attack.crit", 0.9, 1.0)}],
+                           "sound": own("emerge_hit", 0.9)}],
         },
         "guard": {
             "anim": "guard", "ticks": TICKS(GUARD_LEN), "hit_anim": "guard_hit", "melee_hits": 3, "melee_window_ticks": 60,
             "ranged_min_distance": 4.0, "damage_taken": 0.3, "trigger_damage_taken": 0.5, "knockback_immune": True,
-            "cooldown_ticks": 160, "enter_sound": snd("entity.armadillo.roll", 1.2, 0.9),
-            "hit_sound": snd("block.decorated_pot.hit", 1.2, 0.6), "follow_up": "roll_counter",
+            "cooldown_ticks": 160, "enter_sound": own("guard_enter", 1.0),
+            "hit_sound": own("guard_hit", 1.0), "follow_up": "roll_counter",
         },
         "model": {
             "geo": f"oldstories:{ident}", "width": 0.9, "height": 0.95, "hurt_ticks": AT(HURT_LEN),
@@ -1368,9 +1373,8 @@ def mob_json(ident, name):
             "dormant": {
                 "wake_range": 4.0, "wake_height": 3.0, "wake_on_damage": True, "wake_anim": "emerge", "wake_ticks": AT(EMERGE_LEN),
                 "rest_anim": "bury", "rest_anim_ticks": AT(BURY_LEN), "leash_range": 32.0,
-                "wake_sound": snd("entity.armadillo.peek", 1.2, 0.8),
-                "wake_timed_sounds": [dict(snd("block.bamboo_wood.break", 1.3, 1.3), tick=AT(EMERGE_HIT)),
-                                      dict(snd("block.sand.break", 1.4, 0.7), tick=AT(EMERGE_HIT))],
+                "wake_sound": own("emerge_warn", 1.0),
+                "wake_timed_sounds": [dict(own("emerge_burst", 1.1), tick=AT(EMERGE_HIT))],
                 "wake_particles": [burst(AT(t), SAND, 10, [0, 0.1, 0], [0.1, 0.03, 0.1], 0.08, shape="ring", radius=1.25, anchor="ground")
                                    for t in (0.15, 0.35, 0.50)]
                                   + [burst(AT(EMERGE_HIT), SAND, 44, [0, 0.15, 0], [0.1, 0.1, 0.1], 0.25, shape="ring", radius=1.15, anchor="ground"),

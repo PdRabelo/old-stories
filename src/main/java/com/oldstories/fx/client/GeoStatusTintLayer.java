@@ -47,7 +47,7 @@ public final class GeoStatusTintLayer extends GeoRenderLayer<GeoRpgMob> {
                 continue;
             }
             ResourceLocation texture = getTextureResource(mob);
-            ResourceLocation dirt = def.tint().dirt() > 0 ? DirtTextures.get(texture, def.tint()) : null;
+            ResourceLocation dirt = def.tint().painted() ? DirtTextures.get(texture, def.tint()) : null;
             RenderType type = RenderType.entityTranslucent(dirt != null ? dirt : texture);
             VertexConsumer tinted = new StatusTintLayer.Tinted(bufferSource.getBuffer(type),
                     new Matrix4f(geo.feetPose()).invert(), 0F, 1F, mob.getBbHeight(), def.tint(),

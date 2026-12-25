@@ -20,6 +20,12 @@ public class SkillState {
     /** Skills com o efeito de carga cheia ({@code charge_fx}) tocando agora no jogador. */
     final java.util.Set<String> chargeFxOn = new java.util.HashSet<>();
     long globalCooldownUntil;
+    /** A skill apertada um pouco cedo demais: sai assim que der ({@code SkillManager}), ou null. */
+    @javax.annotation.Nullable
+    Queued queued;
+
+    /** @param until depois deste tick o pedido se perde; {@code released} = a tecla já foi solta */
+    record Queued(int slot, int forward, int left, boolean held, boolean released, long until) {}
 
     Skill castingSkill;
     long castStart;
@@ -27,11 +33,39 @@ public class SkillState {
     /** Skill V2 em conjuração (a linha do tempo começou: alvo fixado, telegrafia no chão). */
     SkillRun run;
 
+    /** A conjuração em curso é de graça (o Golpe de Escudo do fim do Avanço): não cobra nem gasta recarga. */
+    boolean castFree;
+    /** Skills que podem sair de novo sem recarga, só pelo custo, até este tick (o segundo Salto Esmagador). */
+    final Map<String, Long> repeatUntil = new HashMap<>();
+    /** Skills com alguém preso agora: usar de novo estoura ({@code spell.Captures}). */
+    final java.util.Set<String> recastReady = new java.util.HashSet<>();
+
+    /** Conjuração de segurar ({@code spell.CastCharge}): em quantos ticks enche (0 = não é), o mínimo e a tecla já solta. */
+    int chargeFull;
+    int chargeMin;
+    boolean chargeReleased;
+    /** Quem conjura não segura tecla (laboratório): solta sozinho quando enche. */
+    boolean chargeAuto;
+    /** O slot da conjuração de segurar: só a tecla dele a solta. */
+    int castingSlot = -1;
+    /** Quantas interrupções desta conjuração já foram perdoadas ({@code cast_forgive}). */
+    int castForgiven;
+    /** O tick da última conjuração (começo ou saída). */
+    long lastCast = Long.MIN_VALUE / 2;
+    /** As teclas de andar do último pedido de skill (-1, 0 ou 1). */
+    private int moveForward;
+    private int moveLeft;
+
+    /** A última skill que saiu, se foi repetição (não abre outra janela). */
+    String repeated;
+
     float shield;
     float shieldMax;
     long shieldUntil;
     /** Casca e quebra do escudo V2 (null: escudo antigo, sem casca). */
     ShieldFx shieldFx;
+    /** A casca que está no corpo agora (troca com o que falta do escudo). */
+    ShieldFx.Worn shieldWorn;
 
     private boolean combatMode;
 
@@ -71,6 +105,45 @@ public class SkillState {
         castingSkill = null;
         castStart = 0;
         castEnd = 0;
+        castFree = false;
+        chargeFull = 0;
+        chargeMin = 0;
+        chargeReleased = false;
+        castingSlot = -1;
+        castForgiven = 0;
+    }
+
+    void setMove(int forward, int left) {
+        moveForward = Integer.signum(forward);
+        moveLeft = Integer.signum(left);
+    }
+
+    public int moveForward() {
+        return moveForward;
+    }
+
+    public int moveLeft() {
+        return moveLeft;
+    }
+
+    /** Em quantos ticks a conjuração em curso enche; 0 = não é de segurar. */
+    public int chargeFull() {
+        return chargeFull;
+    }
+
+    /** Ticks desde a última conjuração. */
+    public long sinceCast(long now) {
+        return isCasting() ? 0 : now - lastCast;
+    }
+
+    /** Usar a skill agora estoura quem ela prendeu. */
+    public boolean canRecast(Skill skill) {
+        return recastReady.contains(skill.id().toString());
+    }
+
+    /** A skill pode repetir agora, só pelo custo? */
+    public boolean canRepeat(Skill skill, long now) {
+        return now < repeatUntil.getOrDefault(skill.id().toString(), 0L);
     }
 
     /** O tick em que dá para usar a skill de novo (com cargas: em que volta a haver pelo menos uma). */

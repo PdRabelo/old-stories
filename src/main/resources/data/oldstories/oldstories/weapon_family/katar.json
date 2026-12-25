@@ -1,4 +1,5 @@
 {
+  "skill_power": 270,
   "name": "Katar",
   "hands": 2,
   "paired": true,
@@ -23,7 +24,7 @@
       "windup": 3,
       "active": 2,
       "recover": 4,
-      "power": 75,
+      "power": 38,
       "shape": {
         "type": "line",
         "width": 0.8,
@@ -35,7 +36,7 @@
       "windup": 3,
       "active": 2,
       "recover": 4,
-      "power": 75,
+      "power": 38,
       "shape": {
         "type": "line",
         "width": 0.8,
@@ -47,7 +48,7 @@
       "windup": 3,
       "active": 2,
       "recover": 9,
-      "power": 100,
+      "power": 50,
       "shape": {
         "type": "line",
         "width": 0.8,
@@ -60,7 +61,7 @@
     "windup": 3,
     "active": 9,
     "recover": 10,
-    "power": 90,
+    "power": 56,
     "shape": {
       "type": "line",
       "width": 0.8,

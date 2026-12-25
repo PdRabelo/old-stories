@@ -1,0 +1,14 @@
+{
+  "name": "Golpe de Escudo",
+  "description": "Um passo curto e o escudo na cara do mob: empurra, atordoa, desequilibra e corta o golpe que ele estiver armando. Pede escudo.",
+  "icon": "oldstories:skill_shield_bash",
+  "cooldown_ticks": 100,
+  "target": {"type": "self"},
+  "phases": {"cast": {"ticks": 4, "interruptible": false}, "active": {"ticks": 1}},
+  "cost": {"stamina": 10},
+  "ranks": {"max": 5, "values": {"events.bash.shield.power": [130, 160, 190, 220, 250], "events.bash.controls.1.stun": [6, 8, 10, 12, 15], "cooldown_ticks": [100, 95, 90, 85, 80]}, "milestones": {"3": {"events.bash.shield.silence": 40}, "5": {"events.bash.shape.angle": 180, "events.bash.fx": "oldstories:shield_bash_fan_wide"}}, "notes": {"3": "Quem teve o golpe cortado não ataca por 2 segundos.", "5": "O golpe pega meia volta à sua frente."}},
+  "forms": {"sword": {"events.bash.body.anim": "oldstories:bash_sword"}, "axe": {"events.bash.body.anim": "oldstories:bash_axe"}, "mace": {"events.bash.body.anim": "oldstories:bash_mace"}, "spear": {"events.bash.body.anim": "oldstories:bash_spear"}, "dagger": {"events.bash.body.anim": "oldstories:bash_dagger"}},
+  "events": [
+    {"combo": {"opens": 60}, "id": "bash", "phase": "active", "tick": 0, "type": "windup_strike", "shape": {"type": "arc", "angle": 90, "range": 3.5}, "max_targets": 16, "controls": [{"push": 1.5, "max_size": "medium"}, {"stun": 6, "max_size": "boss"}], "shield": {"power": 130, "cut_fx": "oldstories:shield_bash_cut", "riposte": true}, "fx": "oldstories:shield_bash_fan", "hit_fx": "oldstories:shield_bash_hit", "body": {"anim": "oldstories:bash_sword", "windup": 4, "freeze": 3, "recover": 8, "step": 1.0}}
+  ]
+}

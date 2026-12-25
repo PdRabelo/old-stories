@@ -12,7 +12,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.oldstories.fx.FxNet;
 import com.oldstories.network.DashPayload;
+import com.oldstories.network.DashStopPayload;
 import com.oldstories.network.SkillAnimPayload;
+import com.oldstories.skill.SkillManager;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -60,6 +62,10 @@ public final class DashServer {
         /** Ticks desde a parada (-1 = correndo). */
         int after = -1;
         boolean wore;
+        /** Quem o corpo leva, ou null. */
+        final DashCarry carry;
+        /** Ticks travado a mais depois do golpe (a prensa). */
+        int freeze;
 
         Entry(DashSpec spec, ResourceLocation familyId, WeaponFamily family, Vec3 dir, float distance, Vec3 pos) {
             this.spec = spec;
@@ -68,6 +74,11 @@ public final class DashServer {
             this.dir = dir;
             this.last = pos;
             this.timeout = spec.delay() + Mth.ceil((distance + spec.behind() + 4F) / spec.speed()) + GRACE;
+            this.carry = spec.carry().map(c -> new DashCarry(c, dir, pos)).orElse(null);
+        }
+
+        int recover() {
+            return freeze + spec.recover();
         }
     }
 
@@ -85,7 +96,7 @@ public final class DashServer {
         if (old != null) {
             end(player, old, true);
         }
-        float distance = aimedDistance(player, spec.distance());
+        float distance = spec.carry().isPresent() ? spec.distance() : aimedDistance(player, spec.distance());
         ENTRIES.put(player.getUUID(), new Entry(spec, familyId, family, forward, distance, player.position()));
         DashMotion.stepUp(player, true);
         PacketDistributor.sendToPlayer(player, DashPayload.of(spec, distance, forward));
@@ -140,7 +151,14 @@ public final class DashServer {
         if (e.after == e.spec.strikeDelay()) {
             strike(player, e);
         }
-        if (e.after >= e.spec.strikeDelay() + e.spec.recover()) {
+        ResourceLocation then = e.after == e.spec.strikeDelay() + e.freeze
+                ? e.spec.carry().flatMap(DashCarry.Spec::then).orElse(null) : null;
+        if (then != null && SkillManager.knows(player, then)) {
+            end(player, e, false);                             // solta o corpo para a skill que emenda
+            SkillManager.castFree(player, then);
+            return;
+        }
+        if (e.after >= e.spec.strikeDelay() + e.recover()) {
             end(player, e, false);
         }
     }
@@ -148,7 +166,13 @@ public final class DashServer {
     private static void run(ServerPlayer player, Entry e) {
         DashMotion.muteSteps(player);
         e.ticks++;
+        if (e.carry != null && e.ticks <= Math.max(1, e.spec.delay())) {
+            e.carry.windup(player, e.ticks);
+        }
         if (e.ticks == Math.max(1, e.spec.delay())) {
+            if (e.carry != null) {
+                e.carry.drag(player, e.family, e.timeout);
+            }
             e.spec.fxRun().ifPresent(fx -> FxNet.play(player.serverLevel(), fx, player.position(), e.dir, 0F, player,
                     player, List.of()));
             if (e.spec.trail().equals("sound")) {
@@ -160,6 +184,17 @@ public final class DashServer {
             hit(player, e, onPath(player, e, e.last, now));
         }
         e.last = now;
+        if (e.carry != null && e.ticks > e.spec.delay()) {
+            DashCarry.Outcome out = e.carry.tick(player, (strike, target) -> {
+                if (MeleeStrike.skillHit(player, e.familyId, e.family, strike, List.of(target), new HashSet<>(), !e.wore)) {
+                    e.wore = true;
+                }
+            });
+            if (out.stop()) {
+                carryStopped(player, e, out, now);
+                return;
+            }
+        }
         if (e.arrived && e.ticks >= e.spec.delay()) {
             arrive(player, e, now);
         } else if (e.ticks > e.timeout) {
@@ -167,13 +202,39 @@ public final class DashServer {
         }
     }
 
+    /** A corrida que leva mobs parou por eles: a parede, ou um grande demais. O corpo do cliente não sabe: avisa. */
+    private static void carryStopped(ServerPlayer player, Entry e, DashCarry.Outcome out, Vec3 at) {
+        e.arrived = true;
+        e.target = out.target();
+        DashCarry.Press press = out.pressed().isEmpty() ? null : e.spec.carry().flatMap(DashCarry.Spec::press).orElse(null);
+        Optional<SkillAnim> anim = Optional.empty();
+        if (press != null) {
+            e.freeze = press.freeze();
+            anim = press.anim();
+            e.carry.pressFx(player, out.pressed());
+            if (MeleeStrike.skillHit(player, e.familyId, e.family, press.strike(), out.pressed(), e.struck, !e.wore)) {
+                e.wore = true;
+            }
+        }
+        PacketDistributor.sendToPlayer(player, new DashStopPayload(e.freeze, anim));
+        arrive(player, e, at, press == null, anim.orElse(e.spec.strikeAnim()));
+    }
+
     private static void arrive(ServerPlayer player, Entry e, Vec3 at) {
+        arrive(player, e, at, true, e.spec.strikeAnim());
+    }
+
+    private static void arrive(ServerPlayer player, Entry e, Vec3 at, boolean stopFx, SkillAnim anim) {
         e.after = 0;
         DashMotion.stepUp(player, false);
+        if (e.carry != null) {
+            e.carry.release(player);
+            e.carry.close(player, 1);
+        }
         e.spec.fxRun().ifPresent(fx -> FxNet.release(player, fx, false));
-        e.spec.fxStop().ifPresent(fx -> FxNet.play(player.serverLevel(), fx, at, e.dir, 0F, null, player, List.of()));
+        e.spec.fxStop().filter(fx -> stopFx).ifPresent(fx -> FxNet.play(player.serverLevel(), fx, at, e.dir, 0F, null, player, List.of()));
         WeaponFamily.Shape shape = e.spec.strike().shape();
-        others(player, new SkillAnimPayload(player.getId(), Optional.of(e.spec.strikeAnim()), e.spec.strikeDelay(),
+        others(player, new SkillAnimPayload(player.getId(), Optional.of(anim), e.spec.strikeDelay(),
                 e.spec.trail().equals("blade") ? shape.reach() : 0F, shape.angle()));
         if (e.spec.strikeDelay() == 1) {
             bladeTrail(player, e);
@@ -209,6 +270,10 @@ public final class DashServer {
         if (e.spec.stop().equals("behind") && !e.struck.isEmpty()) {
             return;                                            // o golpe foi na passagem
         }
+        SkillStrike last = e.spec.strike();
+        if (last.power() <= 0F && last.heavy().isEmpty()) {
+            return;                                            // a corrida é o golpe (o Avanço de Muralha)
+        }
         Vec3 aim = e.dir;
         if (player.level().getEntity(e.target) instanceof LivingEntity t && MeleeStrike.isTarget(player, t)) {
             Vec3 to = t.position().subtract(player.position()).multiply(1, 0, 1);
@@ -218,7 +283,12 @@ public final class DashServer {
             }
         }
         float yaw = (float) (Mth.atan2(-aim.x, aim.z) * Mth.RAD_TO_DEG);
-        hit(player, e, MeleeStrike.findTargets(player, e.spec.strike().shape(), yaw, 0F, e.struck));
+        List<LivingEntity> targets = MeleeStrike.findTargets(player, e.spec.strike().shape(), yaw, 0F, e.struck);
+        hit(player, e, targets);
+        if (e.carry != null) {
+            e.carry.close(player, 2);
+            e.carry.struck(player, targets);
+        }
     }
 
     private static void hit(ServerPlayer player, Entry e, List<LivingEntity> targets) {
@@ -246,6 +316,9 @@ public final class DashServer {
     private static void end(ServerPlayer player, Entry e, boolean canceled) {
         ENTRIES.remove(player.getUUID(), e);
         DashMotion.stepUp(player, false);
+        if (e.carry != null) {
+            e.carry.release(player);
+        }
         if (canceled) {
             if (e.after < 0) {
                 e.spec.fxRun().ifPresent(fx -> FxNet.release(player, fx, false));
@@ -263,13 +336,39 @@ public final class DashServer {
     /** Correndo, golpeando ou recuperando: nem golpe comum nem outra skill. */
     public static boolean locked(Player player) {
         Entry e = ENTRIES.get(player.getUUID());
-        return e != null && e.after < e.spec.strikeDelay() + Math.max(0, e.spec.recover() - SLACK);
+        return e != null && e.after < e.spec.strikeDelay() + Math.max(0, e.recover() - SLACK);
+    }
+
+    /** O corpo segura outra skill: tudo, menos o fim da recuperação (docs/BALANCO_COMBATE.md 8). */
+    static boolean blocksSkill(Player player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        return e != null && locked(player) && e.after < e.spec.strikeDelay() + e.freeze + MeleeRules.get().cancel().skillFrom();
+    }
+
+    /** Outra skill cortou a recuperação: a animação dela troca a daqui, sem aviso de parar. */
+    static void yield(ServerPlayer player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        if (e != null) {
+            end(player, e, false);
+        }
+    }
+
+    /** O bloqueio frontal de graça está ligado (Avanço de Muralha: do começo até o golpe do fim). */
+    static boolean guarding(Player player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        return e != null && e.spec.needsShield() && e.after <= e.spec.strikeDelay() + e.freeze;
+    }
+
+    /** Para onde o escudo da corrida está virado. */
+    static float guardYaw(Player player) {
+        Entry e = ENTRIES.get(player.getUUID());
+        return e == null ? player.getYHeadRot() : (float) (Mth.atan2(-e.dir.x, e.dir.z) * Mth.RAD_TO_DEG);
     }
 
     /** A esquiva corta a recuperação, nunca a corrida nem o golpe. */
     public static boolean canDodge(Player player) {
         Entry e = ENTRIES.get(player.getUUID());
-        return e == null || e.after >= e.spec.strikeDelay();
+        return e == null || e.after >= e.spec.strikeDelay() + e.freeze;
     }
 
     /** A esquiva saiu (ou o laboratório recomeçou): acaba tudo. */
@@ -280,14 +379,21 @@ public final class DashServer {
         }
     }
 
+    private static void forget(Player player) {
+        Entry e = ENTRIES.remove(player.getUUID());
+        if (e != null && e.carry != null) {
+            e.carry.release(null);
+        }
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        ENTRIES.remove(event.getEntity().getUUID());
+        forget(event.getEntity());
     }
 
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        ENTRIES.remove(event.getEntity().getUUID());
+        forget(event.getEntity());
     }
 
     @SubscribeEvent

@@ -22,12 +22,15 @@ import net.minecraft.world.effect.MobEffect;
  *   "consume": true,          tira o status do alvo (padrão true)
  *   "cast": "oldstories:mud_pool",
  *   "merge_distance": 1.5     se já houver esta skill acontecendo com o alvo a menos disto, não conjura outra
+ *   "priority": 0             com mais de uma no mesmo golpe, todas acontecem, da maior para a menor
  * }
  * </pre>
+ * Vale o que o alvo tinha antes do golpe: o Tremor deixa No ar e é terra, mas não esmaga quem ele mesmo ergueu. A skill da reação
+ * alcança o alvo dela com a forma {@code subject}.
  *
  * A mecânica de classe do Elementalista (combinar ou reagir) continua em aberto: isto é só o formato.
  */
-public record Reaction(When when, boolean consume, ResourceLocation cast, float mergeDistance) {
+public record Reaction(When when, boolean consume, ResourceLocation cast, float mergeDistance, int priority) {
 
     public record When(Holder<MobEffect> status, Element element) {
         static final Codec<When> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -40,7 +43,8 @@ public record Reaction(When when, boolean consume, ResourceLocation cast, float 
             When.CODEC.fieldOf("when").forGetter(Reaction::when),
             Codec.BOOL.optionalFieldOf("consume", true).forGetter(Reaction::consume),
             ResourceLocation.CODEC.fieldOf("cast").forGetter(Reaction::cast),
-            Codec.floatRange(0F, 64F).optionalFieldOf("merge_distance", 0F).forGetter(Reaction::mergeDistance)
+            Codec.floatRange(0F, 64F).optionalFieldOf("merge_distance", 0F).forGetter(Reaction::mergeDistance),
+            Codec.INT.optionalFieldOf("priority", 0).forGetter(Reaction::priority)
     ).apply(instance, Reaction::new));
 
     public static final DataDefinitions<Reaction> REACTIONS =

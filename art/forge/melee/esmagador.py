@@ -210,6 +210,7 @@ def efeitos(cena):
         out += [(_do_mod("melee_heavy_axe"), HIT, p, {}), (fx["axe"], HIT, p, {}), (fx["axe_rip"], rip, p, {}),
                 (fx["axe_stain"], rip, (x - 0.25, 0, z), {}), _rastro(cena), _rastro(cena, "d", rip - 1, rip + 2, False)]
     else:
+        out.append((fx["stab"], HIT, pe, {}))
         vezes = {"adaga": [1], "adagas": [1, 4], "katar": [1, 4, 7]}[forma]
         out += [(_do_mod(f"melee_heavy_{cena.fam}"), HIT + v, peito[0][0], {}) for v in vezes]
         out.append(_rastro(cena, "d", HIT - 1, HIT + (9 if forma == "katar" else 2)))
@@ -333,6 +334,41 @@ def render(forma):
     print(f"ok {forma}: pico {int(pico.max())} partículas")
 
 
+def _comparar():
+    """Só o impacto, sem normalizar entre um e outro: o pesado comum, o Golpe Esmagador instalado e o novo."""
+    base = ASSETS / "oldstories"
+    todos = json.loads((base / "sounds.json").read_text(encoding="utf-8"))
+    antes = {"oldstories:" + e: [_ogg(base / "sounds" / (_nome(s).split(":")[-1] + ".ogg")) for s in d["sounds"]]
+             for e, d in todos.items() if e.startswith("fx.melee_") or e.startswith("fx.crushing_blow")}
+    novos = {**antes, **_our_sounds("crushing_blow")}
+    fx = {f.ident: f for f in K.fx()}
+
+    def camadas(f):
+        return [(c["from"], c["sound"], c.get("volume", 1), c.get("pitch", 1)) for c in f.layers if c["type"] == "sound"]
+
+    def seq(sons_, banco):
+        partes = [mix.track([(t + 1, sid, 0.4 * min(1.0, v), tom) for t, sid, v, tom in sons_], 24, banco, 0.4)[0] for _ in range(2)]
+        return np.concatenate(partes)
+    linhas = []
+    for forma, (nome, _a, fam, *_r) in FORMAS.items():
+        if forma == "adagas":
+            continue
+        pesado = camadas(_do_mod(f"melee_heavy_{fam}"))
+        proprio = fam in ("greatsword", "mace")
+        q = f"crushing_blow_{fam}" if forma in AREA else None
+        velho = camadas(_do_mod(q)) if q else []
+        velho = velho + (camadas(_do_mod(f"crushing_blow_hit_{fam}")) if proprio else pesado)
+        novo = camadas(fx[q or "crushing_blow_stab"]) + (camadas(fx[f"crushing_blow_hit_{fam}"]) if proprio else pesado)
+        trilhas = {"pesado": seq(pesado, antes), "antes": seq(velho, antes), "novo": seq(novo, novos)}
+        cel = ""
+        for k, x in trilhas.items():
+            bank.write_ogg(OUT / f"cmp_{forma}_{k}.ogg", x)
+            cel += f'<td><audio controls preload="none" src="cmp_{forma}_{k}.ogg"></audio></td>'
+        linhas.append(f"<tr><th>{html.escape(nome)}</th>{cel}</tr>")
+    return ("<h2>Só o impacto, lado a lado</h2><table><tr><th></th><th>Golpe pesado comum</th><th>Esmagador, como está no jogo</th>"
+            f"<th>Esmagador, novo</th></tr>{''.join(linhas)}</table>")
+
+
 def pagina():
     notas = {g.nome: g.nota for g in crushing.golpes()}
     secoes = [f"""<section><h2>{html.escape(nome)}</h2><p>{html.escape(notas['crushing_' + anim])}</p>
@@ -346,11 +382,6 @@ def pagina():
             partes += [x, np.zeros(int(0.4 * mix.SR))]
         bank.write_ogg(OUT / f"{s.name}.ogg", np.concatenate(partes))
         soltos.append(f'<tr><th>{html.escape(s.subtitle[0])}</th><td><audio controls src="{s.name}.ogg"></audio></td></tr>')
-    combos = []
-    for fam, nome in (("dagger", "Adaga"), ("dual_daggers", "Adagas duplas"), ("katar", "Katar")):
-        hits, fim = sons.toques(fam, "b")
-        bank.write_ogg(OUT / f"seq_{fam}.ogg", mix.track(hits, fim, _instalados(), 1.0)[0])
-        combos.append(f'<tr><th>{nome}</th><td><audio controls src="seq_{fam}.ogg"></audio></td></tr>')
     (OUT / "index.html").write_text(f"""<!doctype html><html lang="pt-br"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width"><title>Golpe Esmagador</title>
 <style>:root{{color-scheme:light dark}}body{{font:16px/1.5 system-ui;max-width:1760px;margin:2rem auto;padding:0 16px}}
@@ -358,7 +389,7 @@ def pagina():
 figcaption{{opacity:.7;font-size:14px}}section{{margin:0 0 2.5rem}}th{{text-align:left;padding-right:1rem}}</style>
 <h1>Golpe Esmagador: rank 1</h1>
 <p>As armas são as da forja; os mobs são só para ler o tamanho. Tremor, luz do mundo, primeira pessoa e o bloco de verdade se erguendo só no jogo.</p>
-<h2>Sons refeitos: golpes comuns</h2><p>A sequência inteira duas vezes e depois o golpe pesado.</p><table>{''.join(combos)}</table>
+{_comparar()}
 {''.join(secoes)}<h2>Sons novos, sozinhos</h2><p>No jogo eles tocam junto com gravações, como nos vídeos.</p><table>{''.join(soltos)}</table></html>""",
                                   encoding="utf-8")
     print("folha:", OUT / "index.html")

@@ -29,7 +29,21 @@ public record SyncStatsPayload(int level, int xp, int xpToNextLevel, int unspent
         return new SyncStatsPayload(stats.getLevel(), stats.getXp(), stats.getXpToNextLevel(),
                 stats.getUnspentPoints(), attributes, stats.getMana(), stats.getMaxMana(),
                 stats.getStamina(), stats.getMaxStamina(), stats.getCoins(), stats.getClassId().toString(),
-                stats.stats().values());
+                withPotion(stats.stats().values()));
+    }
+
+    /** Os números do personagem mais a regra da poção de cura, que a dica do item mostra (o cliente não lê datapack). */
+    private static java.util.Map<String, Float> withPotion(java.util.Map<String, Float> values) {
+        com.oldstories.player.CombatRules.Potion potion = com.oldstories.player.CombatRules.rules().potion();
+        if (potion.healPercent().isEmpty()) {
+            return values;
+        }
+        java.util.Map<String, Float> out = new java.util.HashMap<>(values);
+        out.put("potion_heal_0", potion.percent(0));
+        out.put("potion_heal_1", potion.percent(1));
+        out.put("potion_seconds", potion.healTicks() / 20F);
+        out.put("potion_cooldown", potion.cooldownTicks() / 20F);
+        return out;
     }
 
     private void write(FriendlyByteBuf buf) {

@@ -1,0 +1,4 @@
+{
+  "openings": {"heavy_ticks": 50, "spent_ticks": 8, "finish_fx": "oldstories:finisher_hit"},
+  "airborne": {"height": 1.0, "height_per_level": 0.5, "rise_ticks": 7, "fall_ticks": 10, "size": {"large": 0.75}}
+}

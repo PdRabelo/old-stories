@@ -18,7 +18,8 @@ import java.util.Map;
  * <li>{@code attack_speed} (% sobre a velocidade de ataque), {@code reach} (blocos a mais de alcance).
  * <li>{@code cast_speed}: conjuração = tempo × 100 / (100 + cast_speed).
  * <li>{@code dodge_fatigue_reduction} (% do acréscimo das esquivas seguidas que some), {@code dodge_distance} (%),
- * {@code dodge_cost_reduction} (stamina a menos no custo base da esquiva).
+ * {@code dodge_cost_reduction} (stamina a menos no custo base da esquiva), {@code can_dodge} (maior que zero = o personagem
+ * esquiva; vem da classe, {@link ClassDefinition#stats()}).
  * <li>{@code damage_<família>} e {@code attack_speed_<família>} (%) e {@code effect_*_<família>}
  * ({@code WeaponEffect.boosted}): só com aquela família de arma (maestrias).
  * <li>{@code defense} e {@code resistance}: dano físico e mágico × 100 / (100 + valor).
@@ -29,7 +30,15 @@ import java.util.Map;
  * INT, da arma e do equipamento. As skills dão uma porcentagem dele ({@code "power"} no JSON da skill).
  * <li>{@code mana_regen}: mana por segundo, em combate; fora de combate, vezes o multiplicador das regras.
  * <li>{@code cast_interrupt_threshold}: % da vida máxima que um golpe tem de tirar para interromper a conjuração
- * (0 = qualquer golpe interrompe; a passiva Concentração sobe).
+ * (0 = qualquer golpe interrompe; a passiva Concentração sobe). {@code cast_forgive}: quantos golpes que interromperiam são
+ * perdoados em cada conjuração.
+ * <li>{@code mana_calm_bonus} (% a mais na regeneração de mana) depois de {@code mana_calm_ticks} sem conjurar.
+ * <li>Passivas do Guerreiro: {@code max_health_percent} (% da vida máxima, depois de tudo somado),
+ * {@code combat_health_regen} (% da regeneração de vida que vale em combate), {@code damage_below_half} e
+ * {@code damage_below_quarter} (% a mais no dano causado abaixo de metade e, somando, abaixo de um quarto da vida),
+ * {@code attack_speed_below_quarter} (%), {@code block_cost_reduction} (% da stamina do bloqueio),
+ * {@code guard_break_reduction} (% do tempo de guarda quebrada), {@code block_arc_bonus} (graus a mais no bloqueio),
+ * {@code block_bonus} (pontos a mais na % do dano que o escudo segura).
  * </ul>
  * Além do equipamento, somam as passivas aprendidas na árvore de skills.
  */
@@ -39,6 +48,11 @@ public record CharacterStats(Map<String, Float> values) {
 
     public float get(String key) {
         return values.getOrDefault(key, 0F);
+    }
+
+    /** Este personagem tem esquiva? É da classe (o Guerreiro tem, o Mago não). */
+    public boolean canDodge() {
+        return get("can_dodge") > 0F;
     }
 
     /** Os números de um personagem com esse nível, esses atributos e esse equipamento ativo (e passivas). */
@@ -54,6 +68,10 @@ public record CharacterStats(Map<String, Float> values) {
             }
         }
         equipment.forEach((k, v) -> out.merge(k, v, Float::sum));
+        float health = out.getOrDefault("max_health_percent", 0F);
+        if (health != 0F) {
+            out.computeIfPresent("max_health", (k, v) -> v * (1F + health / 100F));
+        }
         rules.caps().forEach((k, cap) -> out.computeIfPresent(k, (key, v) -> Math.min(v, cap)));
         return new CharacterStats(Map.copyOf(out));
     }

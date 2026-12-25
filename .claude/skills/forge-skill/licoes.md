@@ -236,3 +236,76 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
 - **Estado que dura é aspecto, não chuva de partícula:** gotas do Molhado a 1,6 por tick ficaram "muito freneticas" (agora 0,12,
   lentas) e pingo de barro lia como pedra. Lama virou mancha na pele (`dirt` no `status_fx`). Conte as gotas visíveis por vez:
   uma ou duas bastam.
+
+## Bola de Fogo, C5 (fireball, 2026-12-22)
+- **Fogo que o usuário aprova é o da Ira de Thor:** labareda aditiva, girada, somada em focos irregulares. Vale no lugar das
+  línguas e paredes do Incêndio, que ele achou "muito feio, 2D". Peças: `_flames` e `billow_frames` em `fireball.py`.
+- **Aditivo estoura em branco:** cor com pouco azul e verde contido, alfa ~0,6. A labareda de 16 px da Ira de Thor ampliada mostra o
+  recorte; para tamanho grande, use `fire_billow`. Lóbulos a passo igual leem como flor.
+- **Esfera de malha sozinha lê como sol:** malha pequena no miolo e labaredas em volta fazem a silhueta.
+- **Sem estalos no fogo** ("ovo no óleo"): `fire_roar`, não `fire_crackle`, nem o `fire.extinguish` do jogo.
+- **Não gaste a fantasia de outra skill:** pedra rachada em brasa é do Meteoro.
+- **Ícone conta o que a skill é, não o elemento:** a bola de frente, sem cauda, virou "um fogo genérico"; de lado, com cauda, lê.
+- **Projétil em arco:** `arc` + fase `land` + `lock: "release"`; prévia da skill inteira com `compose lob`.
+- **`javac` do projeto:** use `-sourcepath` numa pasta vazia, senão ele recompila as fontes do NeoForge de dentro do jar e dá erros
+  que não são do mod.
+
+## Primeiro teste das classes no jogo (2026-12-24)
+- **Contagem presa ao equipamento, visível nas duas posições.** As brasas do Revide sumiam com o escudo abaixado: y = 8 já é a beira de
+  baixo da tela. O usuário não quis contador na HUD; quis o do escudo, só que visível.
+- **Golpe carregado × comum:** faísca a mais não basta. A diferença tem de estar na altura dos olhos e na beira da tela, porque em
+  primeira pessoa o escudo tapa o chão. Compare as cargas lado a lado (0, 1, 2, 3) antes de entregar.
+- **Efeito preso à arma:** a prévia usa um campo de visão só e não mostra o descolamento; no jogo a mão tem outro. E arma mais curta que a
+  família precisa do próprio `weapon_points`.
+- **Som de skill mede-se contra o golpe pesado da mesma arma:** o Golpe Esmagador saiu igual ao pesado (0 a 4 dB acima) e abafado.
+
+## Linha de Ley e Enxame Rúnico (ley_line, rune_swarm, 2026-12-24; 1ª prévia reprovada, 2ª sem parecer)
+- **Prévia em primeira pessoa com mobs:** `forge/fx/v2/stage.py` (`Stage`, `Play`, `View`); o módulo da skill define `stage()` e
+  `python -m forge.fx.v2.stage <skill>` grava os vídeos com som. Serve para mira que se move, projétil que faz curva e vários alvos.
+- **Efeito esticado entre dois pontos:** camada `sheet` (origem no meio, raio = meio comprimento). `plane="face"` não some de ponta; a folha
+  em pé some. Com a linha apontada para longe do jogador, quem mostra o corte é o talho em cada mob.
+- **`offset` cresce com o raio da instância:** em efeito de tamanho variável, altura fixa vai em `lift` (sheet e particle).
+- **Lilás claro somado vira branco sobre a grama:** para ler violeta, use um tom mais saturado (`#a98be6`).
+- **Contorno aceso numa forma cheia lê como arco ou bolha;** corte é um eixo branco e fibras que somem para as beiras.
+- **Mira em dois passos é travada** (marca, arrasta, solta: "parece o E do Viktor"). O usuário quer o gesto direto: aperta e a câmera desenha.
+- **Impacto de corte:** escurecer 3 ticks antes, sombra translúcida por baixo do branco (aditivo sozinho some no céu), gume largo que afina depressa,
+  farpas abrindo para os lados e tranco de câmera. Clarão de tela acima de 0,2 lava o próprio corte.
+- **Risco livre:** `path` no `Play` do palco e na camada `sheet`. Página num arquivo só para o celular: `python -m forge.fx.v2.celular`.
+- **Som curto precisa das mesmas camadas do longo:** o acerto da seta com um fio, uma nota e cauda cortada ficou abaixo do corte da linha. Encolha a
+  duração, não o número de camadas. Som aprovado é piso para o próximo, não modelo.
+- **Som parte de gravação, não de ruído:** ver "Produção: gravação primeiro" em `art/forge/sound/README.md`.
+- **Comparar estilos de som em vídeo:** `FORGE_SOM=<estilo> python -m forge.fx.v2.stage ...`. Trocar a variável do módulo não adianta (o palco recarrega o módulo);
+  confira que as trilhas saíram diferentes.
+- **Campo de evento não pode se chamar `every`, `tick`, `until`, `phase` ou `if`:** são da linha do tempo e o jogo os lê antes (o `every` do Enxame repetiria o
+  evento; virou `gap`).
+- **Tipo de dano novo entra em quatro lugares:** `data/oldstories/damage_type`, a tag `oldstories:magic` (sem ela conta como físico), as do Minecraft
+  (`bypasses_armor`, `bypasses_cooldown`, `no_knockback`) e a mensagem de morte nos dois idiomas.
+- **Gesto da câmera roda no cliente:** ele amostra por tempo, não por quadro, e manda o resultado; o servidor confere e tem uma saída se nada chegar.
+
+## Ritos, sombra e soldado do Campeão (champion_rites, shade_blows, champion_words, faceless_soldier, 2026-12-25; sem teste no jogo)
+- **Veja a cena inteira, com o mob:** `python -m forge.fx.v2.cena <mob> <golpe|fase2|fase3|fim|sumir|acordar> <skill>`. Primeiro em terceira
+  pessoa, depois sem `--terceira`, `--side 0`, `--dist 2.4` a `3.6`: metade dos defeitos só aparece dos olhos de quem apanha.
+- **A linha no chão tem de ser onde o dano acaba.** O `reach` do JSON não é essa distância: some meia largura do mob e 0,83 da caixa de
+  ataque do Minecraft (`shade_blows.area`). Desenhe a partir do centro do mob e tire o `reach` da conta; assim ninguém apanha fora da marca.
+- **"A sombra chega antes":** aviso = mancha escura no alcance e no arco exatos, com uma linha clara fina na borda. `follow` na deixa e
+  `Fx(turn=True)`: ele gira enquanto o mob mira. O desenho muda por golpe; a gramática, não.
+- **Marca debaixo do pé de quem é o alvo não se vê em primeira pessoa.** Alguma coisa precisa crescer em volta e entrar pelos cantos de baixo.
+- **`hit_fx` nasce no peito da vítima:** um risco de malha ali vira uma lança na cara dela. Traga 0,85 bloco para o lado de quem bateu e afine.
+- **Sprite comprido gira sozinho:** partícula tem rotação sorteada; fio, lasca e tira pedem `roll=False`, senão viram porco-espinho.
+- **`along_path` é onde nasce, não para onde aponta.** `spread` é sorteio somado à velocidade, em blocos por tick: poeira pede 0,05, não 0,35.
+- **`offset` numa deixa de osso conta em unidades do geo** (32 por bloco com k=2), não em pixels do modelo: o rastro saía na metade da lâmina.
+- **Decalque não encolhe com a curva de raio** (`tile` em `local`/`forward` são os raios da instância). Para um desenho que abre ou fecha, use
+  malha chata em disco com textura polar.
+- **Fio aceso somado lê como néon:** alpha de 0,05 a 0,2, e nunca uma malha acesa maior por cima de um corpo preto (ele fica roxo).
+- **Anel fino no ar é bambolê; ponta quadrada em pano é bandeira; linha grossa ondulada na tela é minhoca.** Parede em pé, tiras de ponta
+  desencontradas, feixes de fios que afinam.
+- **Rachadura:** 0,05 a 0,13 bloco de largura. Mais larga, é tinta.
+- **Deixa de `wake_fx`/`vanish_fx` começa no tick 1:** a do tick 0 nunca toca.
+- **A forja corta o silêncio do começo do som:** se a primeira camada entra depois de 0, tudo adianta. Ponha algo em t = 0.
+- **Fala desenhada no mundo:** não passe de 22° acima dos olhos de quem lê, ou ela sai da tela e bate na barra do chefe.
+- **Textura de decalque se repete:** num desenho em anel, 6% de folga deixa a borda vizinha aparecer do lado de fora. Folga de 25% e raio do
+  decalque logo depois do anel (`champion_leap.py`).
+- **Riscos em intervalos iguais viram mostrador de relógio.** Tamanho, ângulo e espaço sorteados.
+- **Área que se escapa andando:** quem não tem esquiva anda uns 2,7 blocos em 20 ticks, já descontada a reação. Marca maior do que isso só
+  avisa que você vai apanhar. O laboratório mostra: resposta `sem_saida` alta no golpe.
+- **Som de outra sessão esperando parecer:** `art/forge/pendente.py` segura os sons já instalados na exportação e se desliga sozinho.

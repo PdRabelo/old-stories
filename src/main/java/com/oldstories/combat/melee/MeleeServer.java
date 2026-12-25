@@ -101,7 +101,8 @@ public final class MeleeServer {
     /** A esquiva pode sair agora (seção 8: só a partir do {@code cancel_at} da recuperação, nunca atordoado). */
     public static boolean canDodge(ServerPlayer player) {
         if (WeaponEffects.isStunned(player) || !DashServer.canDodge(player)
-                || !WindupServer.canDodge(player) || !GestureServer.canDodge(player)) {
+                || !WindupServer.canDodge(player) || !GestureServer.canDodge(player)
+                || !HurlServer.canDodge(player) || !LeapServer.canDodge(player)) {
             return false;
         }
         Entry e = ENTRIES.get(player.getUUID());
@@ -117,6 +118,8 @@ public final class MeleeServer {
         DashServer.cancel(player);
         WindupServer.cancel(player);
         GestureServer.cancel(player);
+        HurlServer.cancel(player);
+        LeapServer.cancel(player);
         ShieldBlock.Stamina.pause(player);
     }
 
@@ -168,10 +171,33 @@ public final class MeleeServer {
 
             @Override
             public boolean canAct() {
-                return MeleeServer.canAct(player) && !DashServer.locked(player) && !WindupServer.locked(player)
-                        && !GestureServer.locked(player);
+                return MeleeServer.canAct(player) && !locked(player);
             }
         }, listener(player, entry));
+    }
+
+    /** O corpo está numa skill (corrida, golpe carregado, gesto): nem golpe comum nem outra skill. */
+    public static boolean locked(Player player) {
+        return DashServer.locked(player) || WindupServer.locked(player) || GestureServer.locked(player)
+                || HurlServer.locked(player) || LeapServer.locked(player);
+    }
+
+    /**
+     * O corpo não aceita outra skill agora. Difere de {@link #locked} no fim da recuperação: depois que o golpe saiu e o corpo
+     * descravou, outra skill corta o resto (o golpe comum não), e uma emenda na outra.
+     */
+    public static boolean blocksSkill(Player player) {
+        return DashServer.blocksSkill(player) || WindupServer.blocksSkill(player) || GestureServer.blocksSkill(player)
+                || HurlServer.blocksSkill(player) || LeapServer.blocksSkill(player);
+    }
+
+    /** Uma skill de corpo vai começar: solta a recuperação da anterior. */
+    public static void yieldBody(ServerPlayer player) {
+        DashServer.yield(player);
+        WindupServer.yield(player);
+        GestureServer.yield(player);
+        HurlServer.yield(player);
+        LeapServer.yield(player);
     }
 
     /** Pode golpear: vivo, não atordoado, sem o escudo levantado. */
@@ -287,6 +313,9 @@ public final class MeleeServer {
         DashServer.cancel(player);
         WindupServer.cancel(player);
         GestureServer.cancel(player);
+        HurlServer.cancel(player);
+        LeapServer.cancel(player);
+        WarriorStates.reset(player);
         ShieldBlock.Stamina.forget(player.getUUID());
     }
 }

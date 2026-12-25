@@ -155,8 +155,11 @@ public final class WeaponEffects {
 
     // --- Atordoar e derrubar ---
 
-    /** Atordoa pelo porte e pelos retornos decrescentes; devolve os ticks aplicados. */
+    /** Atordoa pelo porte e pelos retornos decrescentes; devolve os ticks aplicados (0 = não pegou). */
     public static int stun(LivingEntity target, int ticks) {
+        if (BossStun.refuses(target)) {
+            return 0;                                 // nem conta como tentativa nos retornos decrescentes
+        }
         MeleeRules rules = MeleeRules.get();
         float factor = rules.sizeStun().getOrDefault(sizeOf(target), 1F);
         long now = target.level().getGameTime();
@@ -168,10 +171,8 @@ public final class WeaponEffects {
             factor *= factors.get((int) (last[1] % factors.size()));
         }
         int applied = Math.round(ticks * factor);
-        if (applied > 0) {
-            target.addEffect(new MobEffectInstance(ModEffects.STUNNED, applied, 0, false, true, true));
-        }
-        return applied;
+        return applied > 0 && target.addEffect(new MobEffectInstance(ModEffects.STUNNED, applied, 0, false, true, true))
+                ? applied : 0;
     }
 
     /** O espadão: empurra (até o porte médio) e o mob pequeno cai. */
@@ -190,23 +191,65 @@ public final class WeaponEffects {
     static void control(ServerPlayer player, LivingEntity target, List<SkillStrike.Control> controls) {
         int size = SIZES.indexOf(sizeOf(target));
         float push = 0F;
+        float lift = 0F;
         int stun = 0;
         for (SkillStrike.Control c : controls) {
             if (size <= SIZES.indexOf(c.maxSize())) {
                 push = Math.max(push, c.push());
                 stun = Math.max(stun, c.stun());
+                lift = Math.max(lift, c.lift());
             }
         }
         if (push > 0F) {
             push(player, target, push);
+        }
+        if (lift > 0F && DashCarry.movable(target, "large")) {
+            double up = liftSpeed(lift);
+            Vec3 v = target.getDeltaMovement();
+            target.setDeltaMovement(push > 0F ? v.x : 0.0, up, push > 0F ? v.z : 0.0);
+            target.hasImpulse = true;
+            target.hurtMarked = true;
+            stun += stun > 0 ? airTicks(up) : 0;                   // o atordoamento conta de quando ele cai
         }
         if (stun > 0) {
             stun(target, stun);
         }
     }
 
+    /** A velocidade para cima que ergue {@code blocks} (gravidade 0,08 e arrasto 0,98 por tick, os do jogo). */
+    static double liftSpeed(double blocks) {
+        double low = 0.0;
+        double high = 4.0;
+        for (int i = 0; i < 24; i++) {
+            double mid = (low + high) / 2.0;
+            double y = 0.0;
+            for (double v = mid; v > 0.0; v = (v - 0.08) * 0.98) {
+                y += v;
+            }
+            if (y < blocks) {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+        return high;
+    }
+
+    /** Ticks no ar, saindo do chão a {@code speed} e voltando à mesma altura. */
+    static int airTicks(double speed) {
+        double y = 0.0;
+        double v = speed;
+        int ticks = 0;
+        do {
+            y += v;
+            v = (v - 0.08) * 0.98;
+            ticks++;
+        } while (y > 0.0 && ticks < 200);
+        return ticks;
+    }
+
     /** Empurra o alvo para longe do jogador, uns {@code distance} blocos. */
-    private static void push(ServerPlayer player, LivingEntity target, float distance) {
+    static void push(ServerPlayer player, LivingEntity target, float distance) {
         Vec3 away = new Vec3(target.getX() - player.getX(), 0, target.getZ() - player.getZ());
         away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1, 0, 1) : away;
         away = away.normalize();
@@ -259,8 +302,8 @@ public final class WeaponEffects {
         return target instanceof RpgMob mob ? mob.getNature() : null;
     }
 
-    /** O alvo está atordoado. */
+    /** O alvo não age: atordoado ou No ar. */
     public static boolean isStunned(LivingEntity entity) {
-        return entity.hasEffect(ModEffects.STUNNED);
+        return entity.hasEffect(ModEffects.STUNNED) || entity.hasEffect(ModEffects.AIRBORNE);
     }
 }

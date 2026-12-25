@@ -57,9 +57,12 @@ def _gira(graus):
     return np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]]) @ TO_FX
 
 
-def _escudo(m):
+def _escudo(m, vals=None):
+    """O escudo na mão esquerda; `vals` = a pose do arquivo, quando a animação gira o pulso esquerdo (osso `left_item`)."""
     faces, disp = _modelo("ford_shield")
-    M = m["left_arm"] @ rig.hand_to_item(True, display=disp["thirdperson_lefthand"])
+    v = (vals or {}).get("left_item", {})
+    M = m["left_arm"] @ rig.hand_to_item(True, v.get("position", (0, 0, 0)), v.get("rotation", (0, 0, 0)),
+                                         disp["thirdperson_lefthand"])
     for V, uv, n, t in faces:
         nn = M[:3, :3] @ n
         yield (np.c_[V, np.ones(4)] @ M.T)[:, :3], uv, nn / (np.linalg.norm(nn) or 1), t

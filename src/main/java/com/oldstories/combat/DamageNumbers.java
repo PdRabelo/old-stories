@@ -27,7 +27,9 @@ public final class DamageNumbers {
         /** Golpe físico que errou (o mob desviou). */
         MISS(0xFFB0B0B0),
         /** Crítico: o dano máximo mais o bônus, sem a defesa. */
-        CRIT(0xFFFFB02E);
+        CRIT(0xFFFFB02E),
+        /** Arremate: a skill que cobrou um alvo desequilibrado, atordoado ou no ar. */
+        FINISH(0xFFFF7A3C);
 
         private final int color;
 

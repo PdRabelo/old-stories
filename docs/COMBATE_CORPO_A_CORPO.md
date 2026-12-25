@@ -40,8 +40,10 @@ gastando stamina, e quem faz o jogador parar de bater é o mob, nunca uma barra.
 
 ## 3. As quatro regras que o jogador aprende
 
-1. **Clique = golpe; segurar = golpe forte.** O golpe acerta todo mundo que estiver no arco dele.
-2. **Esquiva** (já existe): tecla, gasta stamina, janela de invulnerabilidade fixa para todos.
+1. **Clique = golpe; segurar = golpe forte.** O golpe acerta todo mundo que estiver no arco dele. O golpe forte deixa o alvo
+   **Desequilibrado** por 2,5 s, e os arremates do Guerreiro doem mais em quem está assim (2026-12-25,
+   `CLASSE_GUERREIRO.md` 3.2).
+2. **Esquiva** (já existe; só das classes que a têm, seção 8): tecla, gasta stamina, janela de invulnerabilidade fixa para todos.
 3. **Escudo na mão secundária: segurar o botão direito bloqueia pela frente,** gastando stamina. Sem escudo, não há
    bloqueio.
 4. **Skills nas teclas 1 a 9 no modo de combate** (já existe): recarga e, nas físicas, um pouco de stamina.
@@ -101,6 +103,14 @@ dano = faixa física (EQUIPAMENTO §3.4: piso..teto, sorteio) × power/100 × (1
 cancelado sempre, o golpe novo chama o mesmo cálculo (requisito, faixa, crítico, desgaste) de código comum.
 
 ## 5. As armas
+
+> **Números de hoje (2026-12-25):** depois do balanço no laboratório, valem os JSON instalados e a camada
+> `art/forge/lab/balanco/numeros.json`, que diz o porquê de cada um ([BALANCO_COMBATE.md](BALANCO_COMBATE.md), seção 7).
+> As tabelas daqui são a proposta original.
+>
+> **O golpe básico é o elo entre as skills, não a fonte do dano** (pedido do usuário, 2026-12-25): a sequência vale metade
+> destas tabelas e o pesado 62%. A força da arma nas skills tem número próprio (`skill_power` na família), então
+> enfraquecer o clique não enfraquece as skills. Ver a seção 8 do mesmo documento.
 
 ### 5.1 As famílias
 | Família | Mãos | Efeito ao acertar (6) | DPS relativo alvo |
@@ -253,7 +263,8 @@ valendo.
   sai e a barra pisca; o golpe básico continua disponível.
 
 ## 8. Esquiva
-Não muda (`DodgeImpulse`, `combat/default.json`). Duas ligações novas: a esquiva cancela a recuperação do golpe a
+**É da classe** (pedido do usuário, 2026-12-24): só esquiva quem tem `"stats": {"can_dodge": 1}` no JSON da classe. Hoje, só o
+Guerreiro; Mago e Aprendiz não. O resto não muda (`DodgeImpulse`, `combat/default.json`). Duas ligações novas: a esquiva cancela a recuperação do golpe a
 partir do `cancel_at` dele, e esquivar durante a carga perde a carga.
 
 ## 9. Maestria (mecanismo; os números são da classe)

@@ -54,7 +54,7 @@ CONST = {
 }
 
 DUST, GLOW = fire.DUST, fire.GLOW
-FLAME = "oldstories:fire_billow"             # labareda aditiva como a da Ira de Thor, redesenhada para tamanho maior
+FLAME, BURN, _flames, billow_frames = fire.FLAME, fire.BURN, fire._flames, fire.billow_frames      # a labareda mora no Incêndio
 BODY = "oldstories:fireball_body"
 VEIL = "oldstories:fireball_veil"
 TRAIL = "oldstories:fireball_trail"
@@ -63,22 +63,11 @@ SCORCH = thor.SCORCH
 LIT = "oldstories:fireball_lit"
 HEAT = "oldstories:arcane_wash"             # branco liso (do mod): a cor é do passe
 HOT, YELLOW, ORANGE, RED, DARK = fire.HOT, fire.YELLOW, fire.ORANGE, fire.RED, fire.DARK
-#  pouco azul e verde contido: três ou quatro somadas dão amarelo, não branco (na 1ª versão a área virou um borrão branco)
-BURN = [[0, "#ffb448"], [0.3, "#fc7a20"], [0.7, "#c83c10"], [1, "#5c1208"]]
 SMOKE = [[0, "#6a4a3c"], [0.3, "#3e3734"], [1, "#2c2928"]]
 
 
 def fx():
     return [cast(), flight(), mark(), impact(), ground()]
-
-
-def _flames(f, name, at, size, shape, offset, life, essential=True, level=0.62, **kw):
-    """Labaredas da Ira de Thor: aditivas e giradas, somam onde se cobrem (miolo claro) e esfriam sozinhas na beirada."""
-    kw = {"dir": "up", "speed": (0.03, 0.06), "drag": 0.93, "gravity": -0.004,
-          "turbulence": {"strength": 0.012, "scale": 1.2, "speed": 0.15}, **kw}
-    f.particle(name, at=at, essential=essential, sprite=FLAME, frames="life", blend="additive", bright=True, shape=shape,
-               offset=offset, life=life, size=[[0, size * 0.55], [0.35, size], [1, size * 0.45]], size_var=0.35, color=BURN,
-               alpha=[[0, level], [0.6, 0.85 * level], [1, 0]], **kw)
 
 
 def _ball(f, at, size, offset=(0, 0, 0), name="bola", radius=None):
@@ -383,28 +372,6 @@ def mark_texture(n=256, seed=41):
     halo = np.exp(-((r - 0.93) / 0.07) ** 2) * 0.28 * (r < 0.99)
     v = np.clip(np.maximum(v, halo), 0, 1) * 255
     return Image.fromarray(np.dstack([v, v, v, np.full((n, n), 255.0)]).round().astype(np.uint8), "RGBA")
-
-
-def billow_frames(n=8, s=32, seed=61):
-    """Labareda que se revira (branca; a cor vem da camada): corpo de lóbulos que o ruído come de fora para dentro, até
-    sobrarem farrapos. Sem ponta nem pé: girada e somada com outras, não mostra o recorte."""
-    rng = np.random.default_rng(seed)
-    y, x = (np.mgrid[0:s, 0:s] + 0.5) / s * 2 - 1
-    #  lóbulos sem ordem: em volta de um miolo e a passo igual, a labareda sozinha lia como flor
-    lobes = [(0.05, 0.12, 0.46), (-0.3, 0.2, 0.36), (0.36, 0.3, 0.27), (0.22, -0.28, 0.36), (-0.2, -0.38, 0.24), (0.0, -0.6, 0.17),
-             (-0.52, -0.08, 0.2)]
-    out = []
-    noise = _periodic(s, s, 4, 4, rng) + 0.6 * _periodic(s, s, 8, 8, rng) + 0.3 * _periodic(s, s, 15, 15, rng)
-    noise = (noise - noise.min()) / (noise.max() - noise.min())
-    for i in range(n):
-        k = i / (n - 1)
-        wide = 0.85 + 0.25 * k
-        depth = np.max([rad - np.hypot(x / wide - cx, y / wide - cy) for cx, cy, rad in lobes], 0)
-        drift = np.roll(noise, -2 * i, axis=0)                          # o ruído sobe por dentro: o fogo se revira
-        a = np.clip((depth + 0.04 - (0.15 + 0.52 * k) * drift) / 0.3, 0, 1) * (np.hypot(x, y) < 0.97)
-        a = _quant(a ** 0.8, 6)
-        out.append(_rgba(np.full((s, s, 3), 255.0), a))
-    return out
 
 
 def textures():

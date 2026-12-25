@@ -1,0 +1,14 @@
+{
+  "name": "Último Suspiro",
+  "description": "Por alguns segundos, nenhum golpe leva sua vida abaixo de 1. No fim, você perde parte do que curou nesse tempo; essa conta nunca mata. Sai na hora, até no meio de outra ação.",
+  "icon": "oldstories:skill_last_breath",
+  "cooldown_ticks": 2400,
+  "target": {"type": "self"},
+  "phases": {"active": {"ticks": 1}},
+  "ranks": {"max": 5, "values": {"events.state.ticks": [80, 90, 100, 110, 120], "events.state.debt": [50, 45, 40, 35, 30], "cooldown_ticks": [2400, 2240, 2100, 1940, 1800]}, "milestones": {"3": {"events.state.damage": 15}, "5": {"events.state.on_kill": "forgive"}}, "notes": {"3": "Você causa 15% mais dano enquanto dura.", "5": "Se matar alguém nesse tempo, não paga nada."}},
+  "forms": {"sword": {"events.jolt.anim.id": "oldstories:breath_sword"}, "greatsword": {"events.jolt.anim.id": "oldstories:breath_greatsword"}, "axe": {"events.jolt.anim.id": "oldstories:breath_axe"}, "mace": {"events.jolt.anim.id": "oldstories:breath_mace"}, "spear": {"events.jolt.anim.id": "oldstories:breath_spear"}, "dagger": {"events.jolt.anim.id": "oldstories:breath_dagger"}, "dual_daggers": {"events.jolt.anim.id": "oldstories:breath_dual_daggers"}, "katar": {"events.jolt.anim.id": "oldstories:breath_katar"}},
+  "events": [
+    {"id": "state", "phase": "active", "tick": 0, "type": "state", "state": "last_breath", "ticks": 80, "debt": 50, "fx": "oldstories:last_breath_enter", "attach": [{"fx": "oldstories:last_breath_rim", "bone": "player:body", "early": 20}], "proc_fx": "oldstories:last_breath_deny", "end_fx": "oldstories:last_breath_toll"},
+    {"id": "jolt", "phase": "active", "tick": 0, "type": "anim", "anim": {"id": "oldstories:breath_sword", "length": 8}}
+  ]
+}

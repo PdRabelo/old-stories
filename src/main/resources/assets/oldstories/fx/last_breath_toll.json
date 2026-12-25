@@ -1,0 +1,30 @@
+{
+  "name": "Último Suspiro: a conta",
+  "radius": 1.0,
+  "length": 18,
+  "layers": [
+    {"type": "particle", "name": "sai_0", "from": 2, "to": 2, "burst": 1, "essential": true,
+     "shape": {"kind": "sphere", "radius": 0.02}, "offset": [0.4, 1.1, 0], "life": [12, 13], "dir": "up",
+     "speed": 0.075, "spread": 0.06, "drag": 0.97, "spin": [-0.06, 0.06], "size": [[0, 0.15], [1, 0.05]],
+     "sprite": "oldstories:shadow_tatter", "frames": "random", "blend": "translucent", "bright": true,
+     "color": "#ffffff", "size_var": 0.35, "alpha": [[0, 1], [0.88, 1], [1, 0]], "own_view": false},
+    {"type": "particle", "name": "sai_1", "from": 4, "to": 4, "burst": 1, "essential": true,
+     "shape": {"kind": "sphere", "radius": 0.02}, "offset": [0.4, 1.1, 0], "life": [12, 13], "dir": "up",
+     "speed": 0.075, "spread": 0.06, "drag": 0.97, "spin": [-0.06, 0.06], "size": [[0, 0.12], [1, 0.05]],
+     "sprite": "oldstories:shadow_tatter", "frames": "random", "blend": "translucent", "bright": true,
+     "color": "#ffffff", "size_var": 0.35, "alpha": [[0, 1], [0.88, 1], [1, 0]], "own_view": false},
+    {"type": "particle", "name": "sai_2", "from": 6, "to": 6, "burst": 1, "essential": true,
+     "shape": {"kind": "sphere", "radius": 0.02}, "offset": [0.4, 1.1, 0], "life": [12, 13], "dir": "up",
+     "speed": 0.075, "spread": 0.06, "drag": 0.97, "spin": [-0.06, 0.06], "size": [[0, 0.09], [1, 0.05]],
+     "sprite": "oldstories:shadow_tatter", "frames": "random", "blend": "translucent", "bright": true,
+     "color": "#ffffff", "size_var": 0.35, "alpha": [[0, 1], [0.88, 1], [1, 0]], "own_view": false},
+    {"type": "screen", "name": "conta", "from": 0, "to": 8,
+     "alpha": {"points": [[0, 0.2], [0.3, 0.75], [1, 0]], "ease": "smooth"},
+     "texture": "oldstories:last_breath_shut", "vignette": 1.0, "own_only": true, "flash": true,
+     "color": "#ffffff"},
+    {"type": "camera_shake", "name": "tremor", "from": 2, "to": 6, "intensity": [[0, 1.2], [1, 0]],
+     "range": [2, 5], "freq": 7, "roll": 0.5},
+    {"type": "sound", "name": "som_conta", "from": 0, "to": 0, "sound": "oldstories:fx.last_breath_toll",
+     "volume": 0.75, "pitch_var": 0.03, "source": "player"}
+  ]
+}

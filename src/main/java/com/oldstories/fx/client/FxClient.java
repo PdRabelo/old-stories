@@ -71,14 +71,18 @@ public final class FxClient {
         Entity attached = payload.entity() >= 0 ? level.getEntity(payload.entity()) : null;
         add(payload.fx(), level, payload.origin(), payload.forward(), payload.seed(),
                 payload.start(), payload.radius(), attached, payload.owner(), payload.sources(), false, 1F,
-                payload.bone().isEmpty() || attached == null ? null : payload.bone(), payload.boneOffset());
+                //  sem entidade e com osso: o efeito nasce solto e mira o osso do dono
+                payload.bone().isEmpty() || attached == null && payload.entity() >= 0 ? null : payload.bone(),
+                payload.boneOffset(), false, payload.aim(), payload.rate());
     }
 
     /** Pacote do servidor: soltar (saída) ou parar o efeito preso à entidade. */
     public static void release(com.oldstories.network.FxReleasePayload payload) {
         for (FxInstance instance : INSTANCES) {
             Entity attached = instance.attached();
-            if (attached != null && attached.getId() == payload.entity() && instance.def.id.equals(payload.fx())) {
+            //  solto no mundo, vale o dono (a marca do salto que foi cortado)
+            if ((attached != null ? attached.getId() : instance.owner) == payload.entity()
+                    && instance.def.id.equals(payload.fx())) {
                 if (payload.stop()) {
                     instance.stop();
                 } else {
@@ -119,6 +123,71 @@ public final class FxClient {
         add(id, mc.level, origin, forward, seed, mc.level.getGameTime(), radius, null, owner, List.of(), loop, slow,
                 null, Vec3.ZERO);
         return true;
+    }
+
+    /** Um efeito em laço só deste cliente, movido e solto por quem o pediu. */
+    public static final class Held {
+        private final FxInstance instance;
+        private boolean on = true;
+
+        private Held(FxInstance instance) {
+            this.instance = instance;
+        }
+
+        public void move(Vec3 origin, Vec3 forward) {
+            instance.moveTo(origin, forward);
+        }
+
+        /** O caminho da camada {@code sheet} neste quadro. */
+        public void path(List<Vec3> path) {
+            instance.setPath(path);
+        }
+
+        public void release() {
+            on = false;
+        }
+
+        /** Some já, sem a saída. */
+        public void stop() {
+            on = false;
+            instance.stop();
+        }
+    }
+
+    /** Toca só neste cliente e segura até {@link Held#release()}. Null = o efeito não existe. */
+    @javax.annotation.Nullable
+    public static Held playHeld(ResourceLocation id, Vec3 origin, Vec3 forward) {
+        Minecraft mc = Minecraft.getInstance();
+        FxDefinition def = FxDefinitions.get(id);
+        if (mc.level == null || mc.player == null || def == null || INSTANCES.size() >= MAX_INSTANCES) {
+            return null;
+        }
+        Held[] held = new Held[1];
+        FxInstance instance = new FxInstance(def, mc.level, origin, forward, mc.level.getRandom().nextLong(),
+                mc.level.getGameTime(), 0F, null, mc.player.getId(), List.of(), false, 1F, () -> held[0] == null || held[0].on);
+        held[0] = new Held(instance);
+        INSTANCES.add(instance);
+        return held[0];
+    }
+
+    /** O mesmo, preso a um osso de {@code entity} (o visual é dela). */
+    @javax.annotation.Nullable
+    public static Held playHeldOnBone(ResourceLocation id, Entity entity, String bone, Vec3 boneOffset) {
+        Minecraft mc = Minecraft.getInstance();
+        FxDefinition def = FxDefinitions.get(id);
+        if (mc.level == null || def == null || INSTANCES.size() >= MAX_INSTANCES) {
+            return null;
+        }
+        Held[] held = new Held[1];
+        FxInstance instance = new FxInstance(def, mc.level, entity.position(), entity.getLookAngle(),
+                mc.level.getRandom().nextLong(), mc.level.getGameTime(), 0F, entity, entity.getId(), List.of(), false, 1F,
+                () -> held[0] == null || held[0].on);
+        if (!bone.equals(com.oldstories.combat.melee.BoneFx.BODY)) {
+            instance.attachBone(bone, boneOffset);
+        }
+        held[0] = new Held(instance);
+        INSTANCES.add(instance);
+        return held[0];
     }
 
     /**
@@ -180,7 +249,7 @@ public final class FxClient {
         }
         Entity owner = projectile.getOwner();
         FxInstance instance = new FxInstance(def, mc.level, projectile.position(), projectile.getDeltaMovement(),
-                projectile.getSeed(), projectile.getStart(), 0F, projectile, owner == null ? -1 : owner.getId(),
+                projectile.getSeed(), projectile.getStart(), projectile.getFxScale(), projectile, owner == null ? -1 : owner.getId(),
                 List.of(), false, 1F, () -> !projectile.isRemoved());
         INSTANCES.add(instance);
         projectile.clientFx = instance;
@@ -200,6 +269,15 @@ public final class FxClient {
                                   long start, float radius, Entity attached, int owner, List<Vec3> sources,
                                   boolean loop, float slow, @javax.annotation.Nullable String bone, Vec3 boneOffset,
                                   boolean mute) {
+        return add(id, level, origin, forward, seed, start, radius, attached, owner, sources, loop, slow, bone, boneOffset,
+                mute, Vec3.ZERO, 1F);
+    }
+
+    @javax.annotation.Nullable
+    private static FxInstance add(ResourceLocation id, ClientLevel level, Vec3 origin, Vec3 forward, long seed,
+                                  long start, float radius, Entity attached, int owner, List<Vec3> sources,
+                                  boolean loop, float slow, @javax.annotation.Nullable String bone, Vec3 boneOffset,
+                                  boolean mute, Vec3 aim, float rate) {
         FxDefinition def = FxDefinitions.get(id);
         if (def == null) {
             if (MISSING.add(id)) {
@@ -214,8 +292,12 @@ public final class FxClient {
         FxInstance instance = new FxInstance(def, level, origin, forward, seed, start, radius, attached, owner,
                 sources, loop, slow, null);
         instance.mute = mute;
-        if (bone != null) {
+        instance.rate(rate);
+        instance.aimAlong(aim);
+        if (bone != null && attached != null) {
             instance.attachBone(bone, boneOffset);
+        } else if (bone != null && level.getEntity(owner) instanceof Entity target) {
+            instance.aimAt(target, bone, boneOffset, forward);
         }
         INSTANCES.add(instance);
         //  o primeiro tick sai já, no mesmo quadro em que o pacote chegou
@@ -308,6 +390,7 @@ public final class FxClient {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
+        com.oldstories.client.melee.MeleeHandFrames.worldProjection(event.getProjectionMatrix());
         if (FxDebug.enabled) {
             FxDebug.frame();
         }
@@ -326,6 +409,7 @@ public final class FxClient {
             if (instance.finished()) {
                 continue;
             }
+            instance.face(ctx.partialTick());
             for (FxLayer layer : instance.def.layers) {
                 if (!layer.drawn()) {
                     continue;
@@ -356,6 +440,109 @@ public final class FxClient {
         }
     }
 
+    /** Há efeito preso a um rebite do escudo desta entidade? */
+    public static boolean hasInHand(Entity entity) {
+        for (FxInstance instance : INSTANCES) {
+            if (instance.inHand() && instance.attached() == entity && !instance.finished()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * As luzes presas aos rebites do escudo, desenhadas junto com ele.
+     *
+     * @param points os pontos de cada osso, em pixels do modelo do item
+     * @param item   a matriz do item na mão (eixos do mundo, a câmera na origem)
+     */
+    public static void renderInHand(Entity entity, java.util.function.Function<String, List<Vec3>> points,
+                                    org.joml.Matrix4f item, MultiBufferSource buffers) {
+        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        for (FxInstance instance : INSTANCES) {
+            if (!instance.inHand() || instance.attached() != entity || instance.finished()) {
+                continue;
+            }
+            List<Vec3> centers = points.apply(instance.bone()).stream().map(p -> {
+                org.joml.Vector3f at = item.transformPosition(new org.joml.Vector3f((float) p.x, (float) p.y, (float) p.z).div(16F));
+                return new Vec3(at.x, at.y, at.z);
+            }).toList();
+            for (FxLayer layer : instance.def.layers) {
+                if (layer instanceof FxLightLayer light) {
+                    light.renderAt(instance, partial, centers, buffers);
+                }
+            }
+        }
+    }
+
+    private static boolean lineInHand(FxInstance instance, Entity entity, boolean off) {
+        String bone = instance.bone();
+        return bone != null && instance.attached() == entity && !instance.finished() && bone.endsWith("_off") == off
+                && (bone.startsWith(com.oldstories.combat.melee.BoneFx.EDGE)
+                || bone.startsWith(com.oldstories.combat.melee.BoneFx.BLADE)) && instance.throughOwnEyes();
+    }
+
+    /** Há tira presa à arma desta mão, vista por quem a segura? */
+    public static boolean hasLineInHand(Entity entity, boolean off) {
+        for (FxInstance instance : INSTANCES) {
+            if (lineInHand(instance, entity, off)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * As tiras ({@code blade} com {@code line}) presas à arma, na mão da primeira pessoa: mesma projeção e mesma matriz dela.
+     *
+     * @param at o ponto a uma fração do osso (0 = começo, 1 = ponta), com a câmera na origem e os eixos do mundo
+     */
+    public static void renderLinesInHand(Entity entity, boolean off,
+                                         java.util.function.BiFunction<String, Double, Vec3> at, MultiBufferSource buffers) {
+        if (!(buffers instanceof MultiBufferSource.BufferSource source)) {
+            return;
+        }
+        source.endBatch();                              // a arma primeiro: a tira não escreve profundidade
+        FxRender ctx = new FxRender(new PoseStack(), source, Vec3.ZERO,
+                Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), new HashSet<>());
+        for (FxInstance instance : INSTANCES) {
+            if (!lineInHand(instance, entity, off)) {
+                continue;
+            }
+            double tip = instance.boneOffset().length() / 16.0;
+            for (FxLayer layer : instance.def.layers) {
+                if (layer instanceof FxBladeLayer blade && blade.line > 0F) {
+                    blade.renderLine(instance, ctx, instance.renderTick(ctx.partialTick()), outer -> new Vec3[] {
+                        at.apply(instance.bone(), tip * blade.inner), at.apply(instance.bone(), tip * outer)});
+                }
+            }
+        }
+        ctx.used().forEach(source::endBatch);
+    }
+
+    /** A camada {@code hue_keep} que manda na tela agora, e a força dela. */
+    record HueKeep(FxHueKeepLayer layer, float strength) {}
+
+    /** A mais forte das camadas {@link FxHueKeepLayer} vivas de quem olha, ou null. */
+    @javax.annotation.Nullable
+    static HueKeep hueKeep(float partial) {
+        HueKeep best = null;
+        for (FxInstance instance : INSTANCES) {
+            if (instance.finished()) {
+                continue;
+            }
+            for (FxLayer layer : instance.def.layers) {
+                if (layer instanceof FxHueKeepLayer keep) {
+                    float s = keep.strength(instance, partial);
+                    if (s > 0.003F && (best == null || s > best.strength())) {
+                        best = new HueKeep(keep, s);
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
     /** Id da camada de GUI das sobreposições de tela ({@link FxScreenLayer}). */
     public static final ResourceLocation SCREEN_LAYER = ResourceLocation.fromNamespaceAndPath("oldstories", "fx_screen");
 
@@ -374,6 +561,7 @@ public final class FxClient {
             return;
         }
         float partial = delta.getGameTimeDeltaPartialTick(false);
+        FxPost.check(partial);
         Vec3 cam = camera.getPosition();
         int w = graphics.guiWidth();
         int h = graphics.guiHeight();
@@ -472,6 +660,7 @@ public final class FxClient {
         Minecraft.getInstance().execute(() -> {
             List<FxInstance> old = new ArrayList<>(INSTANCES);
             INSTANCES.clear();
+            FxPost.reload();
             STATUS.clear();          // os status recriam o visual com a definição nova no próximo tick
             for (FxInstance instance : old) {
                 if (instance.zone != null) {

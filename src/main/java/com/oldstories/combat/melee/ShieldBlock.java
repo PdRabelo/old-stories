@@ -77,7 +77,8 @@ public final class ShieldBlock {
      * Etapa do {@code DamagePipeline} (depois da esquiva, antes da Barreira): o dano que sobra depois do escudo.
      */
     public static float onIncoming(ServerPlayer player, DamageSource source, float amount) {
-        if (amount <= 0F || !isBlocking(player) || unblockable || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+        boolean guard = DashServer.guarding(player);          // o Avanço de Muralha: erguido, de graça, virado para onde vai
+        if (amount <= 0F || !guard && !isBlocking(player) || unblockable || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || source.getDirectEntity() instanceof SpellZone) {
             return amount;
         }
@@ -85,23 +86,30 @@ public final class ShieldBlock {
         if (from == null) {
             return amount;
         }
-        EquipmentDefinition shield = shieldOf(player.getUseItem());
+        EquipmentDefinition shield = shieldOf(guard ? player.getOffhandItem() : player.getUseItem());
+        if (shield == null) {
+            return amount;
+        }
         MeleeRules.Block rules = MeleeRules.get().block();
-        float arc = shield.stats().getOrDefault("block_arc", rules.defaultArc());
+        PlayerStats stats = PlayerStatsManager.get(player);
+        float arc = shield.stats().getOrDefault("block_arc", rules.defaultArc()) + stats.stats().get("block_arc_bonus");
         double dx = from.x - player.getX();
         double dz = from.z - player.getZ();
         if (dx * dx + dz * dz > 1.0E-4) {
             float toSource = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
-            if (Math.abs(Mth.wrapDegrees(toSource - player.getYHeadRot())) > arc / 2F) {
+            if (Math.abs(Mth.wrapDegrees(toSource - (guard ? DashServer.guardYaw(player) : player.getYHeadRot()))) > arc / 2F) {
                 return amount;                        // veio de lado ou de trás
             }
         }
-        float block = Mth.clamp(shield.stats().getOrDefault("block", rules.defaultBlock()), 0F, 100F) / 100F;
-        float costMul = shield.stats().getOrDefault("block_cost", 100F) / 100F;
-        float cost = (rules.baseCost() + rules.perDamage() * amount) * costMul;
-        PlayerStats stats = PlayerStatsManager.get(player);
+        float block = Mth.clamp(shield.stats().getOrDefault("block", rules.defaultBlock())
+                + stats.stats().get("block_bonus"), 0F, 100F) / 100F;
+        float costMul = shield.stats().getOrDefault("block_cost", 100F) / 100F
+                * (1F - Math.min(90F, stats.stats().get("block_cost_reduction")) / 100F);
+        float cost = guard ? 0F : (rules.baseCost() + rules.perDamage() * amount) * costMul;
         float stamina = stats.getStamina();
-        Stamina.pause(player);
+        if (!guard) {
+            Stamina.pause(player);
+        }
         boolean broke = stamina < cost;
         if (broke) {
             block *= cost <= 0F ? 1F : stamina / cost;  // a parte que a stamina pagou
@@ -112,6 +120,7 @@ public final class ShieldBlock {
         float blocked = amount * block;
         if (blocked > 0.05F) {
             DamageNumbers.send(player, player, blocked, DamageNumbers.Kind.ABSORBED);
+            Riposte.blocked(player);
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.9F,
                 0.85F + player.getRandom().nextFloat() * 0.3F);
@@ -125,11 +134,15 @@ public final class ShieldBlock {
     private static void breakGuard(ServerPlayer player, MeleeRules.Block rules) {
         ItemStack shield = player.getUseItem();
         player.stopUsingItem();
+        // Maestria de Escudo: a guarda volta antes
+        float keep = 1F - Math.min(100F, PlayerStatsManager.get(player).stats().get("guard_break_reduction")) / 100F;
+        int broken = Math.round(rules.guardBreakTicks() * keep);
         if (!shield.isEmpty() && rules.raiseCooldownTicks() > 0) {
-            player.getCooldowns().addCooldown(shield.getItem(), rules.raiseCooldownTicks() + rules.guardBreakTicks());
+            player.getCooldowns().addCooldown(shield.getItem(),
+                    Math.round(rules.raiseCooldownTicks() * keep) + broken);
         }
-        if (rules.guardBreakTicks() > 0) {
-            player.addEffect(new MobEffectInstance(ModEffects.STUNNED, rules.guardBreakTicks(), 0, false, true, true));
+        if (broken > 0) {
+            player.addEffect(new MobEffectInstance(ModEffects.STUNNED, broken, 0, false, true, true));
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 1F, 0.9F);
     }

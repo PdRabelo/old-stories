@@ -1028,6 +1028,13 @@ class Model:
         if self.mob_json:
             if self.k != 1 and "model" in self.mob_json:
                 self.mob_json["model"]["render_scale"] = round(self.render_mul / self.k, 4)
+            from .lab.balanco import numeros            # os números do balanço vencem os da ficha (BALANCO_COMBATE 6)
+            numeros.por_cima(f"mob/{self.id}", self.mob_json)
+            from . import pendente                     # ids que esperam parecer: fica o som instalado (pendente.py)
+            fora = pendente.enxertar(self.id, self.mob_json)
+            if fora:
+                (out_dir / "pendente.json").write_text(json.dumps(fora, indent=1, ensure_ascii=False), encoding="utf-8")
+                self.notes.append(f"{len(fora)} sons ou efeitos esperam parecer e não entram no jogo (pendente.json)")
             (out_dir / f"{self.id}.mob.json").write_text(json.dumps(self.mob_json, indent=2, ensure_ascii=False),
                                                           encoding="utf-8")
         return dict(geo=gp, anim=ap, tex=out_dir / f"{self.id}.png", used=used, glow=has_glow)

@@ -50,6 +50,9 @@ public final class DamageNumberRenderer {
             int color = ((int) (alpha * 255) << 24) | (entry.kind.color() & 0xFFFFFF);
             // Golpes maiores aparecem um pouco maiores.
             float scale = BASE_SCALE * (1F + Math.min(1F, entry.amount / 60F) * 0.6F);
+            if (entry.kind == DamageNumbers.Kind.FINISH) {
+                scale *= 1.3F;
+            }
 
             pose.pushPose();
             pose.translate(entry.x - cameraPos.x, entry.y + age * RISE_PER_TICK - cameraPos.y, entry.z - cameraPos.z);
@@ -77,7 +80,7 @@ public final class DamageNumberRenderer {
         if (entry.kind == DamageNumbers.Kind.ABSORBED) {
             return "(" + value + ")";
         }
-        if (entry.kind == DamageNumbers.Kind.CRIT) {
+        if (entry.kind == DamageNumbers.Kind.CRIT || entry.kind == DamageNumbers.Kind.FINISH) {
             return value + "!";
         }
         return value;

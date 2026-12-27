@@ -42,18 +42,15 @@ def construcoes_do_lote(v, lote_id: str) -> list:
 
 def mudar_etapa(v, lote_id: str, etapa: str) -> str:
     """Grava a etapa na marca do lote (relendo o marcas.json, como a página)."""
-    import json
-    from ..pagina import gravar_marcas
+    from ..distritos import gravar_marcas, ler_marcas
     if etapa not in ETAPAS_LOTE:
         raise ValueError(f"etapa '{etapa}' (use {', '.join(ETAPAS_LOTE)})")
-    arq = v.pasta / "marcas.json"
-    raw = json.loads(arq.read_text(encoding="utf-8"))
-    marcas = raw.get("marcas", [])
+    marcas = ler_marcas(v.pasta)
     for m in marcas:
         if m.get("id") == lote_id and m.get("classe") == "lote":
             antes = m.get("etapa", "rabisco")
             m["etapa"] = etapa
-            gravar_marcas(arq, marcas)
+            gravar_marcas(v.pasta, marcas)
             return f"{lote_id}: etapa {antes} -> {etapa}"
     raise KeyError(f"não há lote '{lote_id}'")
 

@@ -23,6 +23,7 @@ import json
 import time
 from pathlib import Path
 
+from . import distritos
 from .obra.kit import DIRS
 from .obra.lugar import girar
 
@@ -128,7 +129,7 @@ def calcular(pasta_vitrine: Path, relatorio: dict) -> dict:
     out = {}
     for item in relatorio.get("obras", []):
         cid = item["id"]
-        arq = pasta_vitrine / "construcoes" / f"{cid}.py"
+        arq = distritos.obra(pasta_vitrine, cid)
         if not arq.exists() or item.get("y0") is None:
             continue
         obra, blocos = ob.construir(arq)

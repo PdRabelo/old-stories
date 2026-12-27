@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+from .. import distritos
 from ..dados import partes_do_lote
 from ..olho import folha as F
 from ..olho.geometria import Montador
@@ -115,7 +116,7 @@ def _obras(v, lote_id: str, c, arv) -> list:
     from . import construcoes_do_lote
     out = []
     for e in construcoes_do_lote(v, lote_id):
-        arq = v.pasta / "construcoes" / f"{e.id}.py"
+        arq = distritos.obra(v.pasta, e.id)
         pos = e.dados.get("posicao")
         if not arq.exists() or not pos:
             out.append((e.id, None, f"sem {'programa (.py)' if not arq.exists() else 'posicao'}"))

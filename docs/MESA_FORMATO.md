@@ -40,7 +40,32 @@ worldgen/vitrines/campina/
   construcoes/<id>.py     o código que constrói (só as "arquivo", a partir da silhueta)
   ocupantes/<id>.yaml     quem mora/trabalha, ofício, quests
   marcas.json             o que se marca na página (E4); escrito pela página e pela IA
+  fotos.yaml              pontos fixos de foto do jogo (`mesa foto`)
+  manual/<nome>.nbt+.yaml o que foi feito à mão no jogo e recolhido (`mesa recolher`)
+  distritos/<d>/          um pedaço da vitrine com a mesma forma de pasta (abaixo)
 ```
+
+## Distritos (`distritos/<d>/`)
+
+Um distrito é uma pasta com a mesma forma da vitrine (`terreno/`, `agua/`, `vegetacao/`, `lugares/`, `construcoes/`,
+`ocupantes/`, `marcas.json`, `fotos.yaml`) mais o `distrito.yaml`. **Um autor por pasta:** dois distritos podem ser
+feitos ao mesmo tempo sem tocar no mesmo arquivo. Código: `worldgen/mesa/distritos.py`.
+
+| Campo do `distrito.yaml` | O quê |
+|---|---|
+| `id`, `nome` | `id` igual ao nome da pasta |
+| `contorno` | 3+ pontos locais da vitrine. Dois distritos não podem se sobrepor |
+| `lei` | a lei impossível, em uma frase ([`MUNDO_METODO.md`](MUNDO_METODO.md), 2.1) |
+| `bioma` | opcional: céu, névoa, cor e som, de `worldgen/design/biomes/`. Troca só a campina: mar, praia e serra ficam |
+| `chao` | opcional: o tipo de chão que cobre o distrito todo, por baixo das áreas pintadas |
+| `borda` | blocos de mistura do `chao` na fronteira (padrão 40) |
+
+- **Ordem:** o terreno da vitrine primeiro, depois os distritos em ordem de nome. `base`, `mar`, `erosao` e os padrões de
+  chão são da região: num distrito dão erro. Rio que atravessa distritos fica no `agua/` da vitrine.
+- **Limite:** item de terreno, água, lugar ou construção de um distrito não passa de 96 blocos do contorno.
+- **Nomes:** ids são únicos na vitrine inteira; tipo de chão e espécie novos levam o nome do distrito.
+- **Marcas:** a página mostra e grava tudo junto; cada marca vai para o `marcas.json` do distrito onde o ponto dela está.
+- Na `vitrine.yaml`, `mundo: {oficial: true}` põe a região no mundo oficial (`worldgen/mundo/mundo.yaml`).
 
 ## `vitrine.yaml`
 

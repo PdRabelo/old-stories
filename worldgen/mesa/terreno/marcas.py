@@ -28,6 +28,7 @@ import numpy as np
 
 from osw.build.template import State
 
+from .. import distritos
 from .campo import Grade, dentro
 
 ATIVAS = ("aceita", "feita")
@@ -84,7 +85,7 @@ def _lotes(v, pl: Plano) -> dict:
         for c in v.construcoes.values():
             if c.dados.get("lugar") != lugar.ref:
                 continue
-            arq = v.pasta / "construcoes" / f"{c.id}.py"
+            arq = distritos.obra(v.pasta, c.id)
             pos = c.dados.get("posicao")
             if not arq.exists() or not pos:
                 pl.notas.append(f"lote {lt['id']}: {c.id} sem {'programa (.py)' if not arq.exists() else 'posicao'}"
@@ -153,7 +154,7 @@ def plano(v, obras: bool = True) -> Plano:
             pl.cercas.append({"id": mid, "pontos": pts, "fechada": False, "material": classe})
         elif tipo == "posicao" and str(m.get("alvo", "")).startswith("construcao:"):
             cid = m["alvo"].split(":", 1)[1]
-            arq = v.pasta / "construcoes" / f"{cid}.py"
+            arq = distritos.obra(v.pasta, cid)
             if not arq.exists():
                 pl.notas.append(f"{mid}: {cid} não tem {cid}.py (construção sem programa)")
                 continue

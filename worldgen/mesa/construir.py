@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 from .dados import carregar, erros_marcas
-from .pagina import gravar_marcas
+from .distritos import gravar_marcas, ler_marcas
 
 
 def _propostas_das_obras(pl) -> list[dict]:
@@ -40,9 +40,7 @@ def registrar(v, pl) -> str:
     """Grava no marcas.json: feitas e propostas. Lê o arquivo de novo (a página pode ter mudado) e só mexe nas
     marcas pelo id."""
     pasta = v.pasta
-    arq = pasta / "marcas.json"
-    raw = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {"marcas": []}
-    marcas = raw.get("marcas", [])
+    marcas = ler_marcas(pasta)
     feitas = 0
     for m in marcas:
         if m["id"] in pl.usadas and m.get("estado") == "aceita":
@@ -63,7 +61,7 @@ def registrar(v, pl) -> str:
     erros = erros_marcas(carregar(pasta), marcas)
     if erros:
         return "marcas NÃO gravadas (a lista nova não passou na checagem):\n  " + "\n  ".join(erros[:10])
-    gravar_marcas(arq, marcas)
+    gravar_marcas(pasta, marcas)
     return f"marcas: {feitas} passaram a 'feita'; {len(novas)} proposta(s) da IA na mesa"
 
 

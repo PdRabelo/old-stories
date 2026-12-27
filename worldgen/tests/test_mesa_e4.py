@@ -78,16 +78,16 @@ def test_api(url, vitrine):
     st, corpo = _req(url + "/api/marcas", "PUT", {"base": v0, "marcas": [ALF]})
     assert st == 200
     v1 = json.loads(corpo)["versao"]
-    assert ler_marcas(vitrine / "marcas.json")["marcas"] == [ALF]
+    assert ler_marcas(vitrine)["marcas"] == [ALF]
     # base velha: 409 com a versão atual (a página junta e grava de novo)
     st, corpo = _req(url + "/api/marcas", "PUT", {"base": v0, "marcas": []})
     assert st == 409 and json.loads(corpo)["versao"] == v1
     # inválida: 400 e o arquivo não muda
     st, corpo = _req(url + "/api/marcas", "PUT", {"base": v1, "marcas": [{**ALF, "tipo": "x"}]})
     assert st == 400 and json.loads(corpo)["erros"]
-    assert ler_marcas(vitrine / "marcas.json")["versao"] == v1
+    assert ler_marcas(vitrine)["versao"] == v1
     # o arquivo segue válido (a checagem cruzada com os lugares acusa o lote u0012 que o teste tirou: é esperado)
-    assert erros_marcas(carregar(vitrine), ler_marcas(vitrine / "marcas.json")["marcas"]) == []
+    assert erros_marcas(carregar(vitrine), ler_marcas(vitrine)["marcas"]) == []
     # a camada História (Q3)
     st, corpo = _req(url + "/api/historia")
     hist = json.loads(corpo)
@@ -108,7 +108,7 @@ def test_planta_e_arquivos(url):
 
 def test_gravar_marcas_legivel(tmp_path):
     p = tmp_path / "marcas.json"
-    gravar_marcas(p, [ALF, {**ALF, "id": "u0002"}])
+    gravar_marcas(tmp_path, [ALF, {**ALF, "id": "u0002"}])
     linhas = p.read_text(encoding="utf-8").splitlines()
     assert len(linhas) == 4 and json.loads(p.read_text(encoding="utf-8"))["formato"] == 1
 

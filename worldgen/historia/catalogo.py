@@ -7,6 +7,8 @@ from pathlib import Path
 
 import yaml
 
+from mesa.distritos import arquivos
+
 DATA = Path("src/main/resources/data/oldstories/oldstories")
 ASSETS = Path("src/main/resources/assets/oldstories")
 LOOT = Path("src/main/resources/data/oldstories/loot_table")
@@ -148,11 +150,10 @@ def carregar_catalogo(repo: Path) -> Catalogo:
     if vit.is_dir():
         for vd in sorted(x for x in vit.iterdir() if x.is_dir()):
             lugares = {}
-            for p in sorted((vd / "lugares").glob("*.yaml")):
+            for p in arquivos(vd, "lugares/*.yaml"):
                 d = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
                 lugares[f"lugar:{d.get('id', p.stem)}"] = d
-            mp = vd / "marcas.json"
-            if mp.exists():
+            for mp in arquivos(vd, "marcas.json"):
                 for m in (_json(mp).get("marcas") or []):
                     if isinstance(m, dict) and m.get("id"):
                         lugares[f"marca:{m['id']}"] = m
@@ -164,6 +165,6 @@ def carregar_catalogo(repo: Path) -> Catalogo:
             pp = vd / "postos.json"
             if pp.exists():
                 c.postos[vd.name] = _json(pp).get("construcoes") or {}
-            for p in sorted((vd / "ocupantes").glob("*.yaml")):
+            for p in arquivos(vd, "ocupantes/*.yaml"):
                 c.ocupantes[f"{vd.name}/{p.stem}"] = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     return c

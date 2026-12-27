@@ -47,6 +47,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import distritos
 from .dados import ErroFormato, Vitrine, carregar
 
 ROOT = Path(__file__).resolve().parent.parent          # worldgen/
@@ -101,7 +102,7 @@ def _obra(a) -> int:
     from . import obra as ob
     from .olho import folha
     from .olho.recursos import ENSAIO, Recursos, SemRecurso
-    arq = pasta_vitrine(a.vitrine) / "construcoes" / f"{a.id}.py"
+    arq = distritos.obra(pasta_vitrine(a.vitrine), a.id)
     if not arq.exists():
         print(f"ERRO: {arq} não existe")
         return 1
@@ -148,7 +149,7 @@ def _inspecionar(a) -> int:
     from . import obra as ob
     from .obra.inspetor import inspecionar
     from .olho.recursos import ENSAIO, Recursos, SemRecurso
-    arq = pasta_vitrine(a.vitrine) / "construcoes" / f"{a.id}.py"
+    arq = distritos.obra(pasta_vitrine(a.vitrine), a.id)
     if not arq.exists():
         print(f"ERRO: {arq} não existe")
         return 1
@@ -430,7 +431,7 @@ def _lote(a, v: Vitrine) -> int:
         print(f"  lugar: {lg.ref + ' (' + str(lg.dados.get('tipo')) + ')' if lg else '— (a entrevista cria)'}")
         for c in L.construcoes_do_lote(v, a.id):
             d = c.dados
-            tem = (v.pasta / "construcoes" / f"{c.id}.py").exists()
+            tem = distritos.obra(v.pasta, c.id).exists()
             print(f"  construção {c.id}: {d.get('funcao')} ({d.get('estado')}); posicao {d.get('posicao')} rot "
                   f"{d.get('rotacao', 0)}; {'tem' if tem else 'sem'} programa")
         print("  partes:")

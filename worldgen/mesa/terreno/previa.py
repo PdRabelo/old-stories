@@ -374,10 +374,8 @@ def caixa_de(v, alvo: str, margem: int = 48):
                 r = max(float(x) for x in it["raio"]) if isinstance(it.get("raio"), list) else float(it.get("raio", 0))
             break
     if pts is None:
-        import json
-        arq = v.pasta / "marcas.json"
-        dados = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
-        for m in dados.get("marcas", dados if isinstance(dados, list) else []):
+        from ..distritos import ler_marcas
+        for m in ler_marcas(v.pasta):
             if m.get("id") == alvo and m.get("pontos"):
                 pts, r = np.asarray(m["pontos"], float), float(m.get("raio", 0))
                 break

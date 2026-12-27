@@ -24,12 +24,12 @@ posições aceitas para os construcoes/<id>.yaml (a obra de lote lê o lugar dal
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
 import yaml
 
+from .. import distritos
 from ..dados import carregar, erros_marcas
 from . import achar
 
@@ -65,13 +65,12 @@ def propostas(v, lote_id: str, spec: dict) -> list[dict]:
 
 def implantar(pasta_vitrine: Path, lote_id: str, arquivo: Path) -> str:
     """Grava a implantação como propostas da IA no marcas.json e põe o lote na etapa `implantacao`."""
-    from ..pagina import gravar_marcas
+    from ..distritos import gravar_marcas, ler_marcas
     v = carregar(pasta_vitrine)
     achar(v, lote_id)
     spec = yaml.safe_load(Path(arquivo).read_text(encoding="utf-8")) or {}
     novas = propostas(v, lote_id, spec)
-    arq = pasta_vitrine / "marcas.json"
-    marcas = json.loads(arq.read_text(encoding="utf-8")).get("marcas", [])
+    marcas = ler_marcas(pasta_vitrine)
     tiradas = [m["id"] for m in marcas if m.get("autor") == "ia" and m.get("estado") == "proposta"
                and m.get("sobre") == lote_id]
     marcas = [m for m in marcas if m["id"] not in tiradas]
@@ -88,7 +87,7 @@ def implantar(pasta_vitrine: Path, lote_id: str, arquivo: Path) -> str:
     erros = erros_marcas(v, marcas)
     if erros:
         raise ValueError("a implantação não passou na checagem das marcas:\n  " + "\n  ".join(erros[:10]))
-    gravar_marcas(arq, marcas)
+    gravar_marcas(pasta_vitrine, marcas)
     return (f"implantação do lote {lote_id}: {len(novas)} proposta(s) na mesa"
             + (f" (trocou {len(tiradas)} antiga(s))" if tiradas else ""))
 
@@ -122,7 +121,7 @@ def posicoes(pasta_vitrine: Path, lote_id: str) -> list[str]:
             ultimas[m["alvo"].split(":", 1)[1]] = m
     out = []
     for cid, m in ultimas.items():
-        arq = pasta_vitrine / "construcoes" / f"{cid}.yaml"
+        arq = distritos.obra(pasta_vitrine, cid, ".yaml")
         if not arq.exists():
             out.append(f"{cid}: sem yaml, ignorada")
             continue

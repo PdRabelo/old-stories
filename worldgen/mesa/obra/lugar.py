@@ -409,8 +409,11 @@ class Sitio:
 def _vitrine_do_yaml(arq) -> str:
     """O id da vitrine dona de construcoes/<id>.yaml (o vitrine.yaml duas pastas acima)."""
     import yaml
-    cfg = yaml.safe_load((Path(arq).parent.parent / "vitrine.yaml").read_text(encoding="utf-8")) or {}
-    return str(cfg.get("id") or Path(arq).parent.parent.name)
+    pasta = Path(arq).parent.parent
+    if (pasta / "distrito.yaml").exists():               # a obra mora num distrito da vitrine
+        pasta = pasta.parent.parent
+    cfg = yaml.safe_load((pasta / "vitrine.yaml").read_text(encoding="utf-8")) or {}
+    return str(cfg.get("id") or pasta.name)
 
 
 def _yaml_da_obra(oid: str):
@@ -421,7 +424,7 @@ def _yaml_da_obra(oid: str):
     if ARQUIVO is not None:
         arqs.append(Path(ARQUIVO).with_suffix(".yaml"))
     raiz = Path(__file__).resolve().parents[2] / "vitrines"
-    arqs += sorted(raiz.glob(f"*/construcoes/{oid}.yaml"))
+    arqs += sorted(raiz.glob(f"*/construcoes/{oid}.yaml")) + sorted(raiz.glob(f"*/distritos/*/construcoes/{oid}.yaml"))
     for a in arqs:
         if a.exists():
             return a, yaml.safe_load(a.read_text(encoding="utf-8")) or {}

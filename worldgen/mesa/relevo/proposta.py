@@ -30,7 +30,6 @@ origem (e ficam comentados no fim do relevo_<id>.yaml, para voltar se for precis
 
 from __future__ import annotations
 
-import json
 import re
 from collections import Counter
 
@@ -40,7 +39,7 @@ from PIL import Image, ImageDraw
 from ..dados import carregar, erros_marcas
 from . import OUT, alvo_de, arquivo_da_vitrine, pasta
 
-CAMPOS_FORA = ("por_que", "estado", "relevo", "_arquivo")
+CAMPOS_FORA = ("por_que", "estado", "relevo", "_arquivo", "_distrito")
 
 
 def ler(rid: str) -> dict:
@@ -186,7 +185,7 @@ def _cabecalho(rid, spec, chave):
 
 def propor(v, rid: str, chave: str | None = None) -> list[str]:
     """A variação escolhida vira terreno/relevo_<id>.yaml (estado: proposta) e os ganchos viram marcas da IA."""
-    from ..pagina import gravar_marcas
+    from ..distritos import gravar_marcas, ler_marcas
     spec = ler(rid)
     chave = chave or spec.get("escolhida")
     if not chave or chave not in (spec.get("variacoes") or {}):
@@ -203,8 +202,7 @@ def propor(v, rid: str, chave: str | None = None) -> list[str]:
     arq.write_text(_cabecalho(rid, spec, chave) + corpo, encoding="utf-8")
     # os ganchos: troca os da IA ainda não aceitos deste relevo
     alvo = _alvo(v, rid, spec)
-    marq = v.pasta / "marcas.json"
-    marcas = json.loads(marq.read_text(encoding="utf-8")).get("marcas", []) if marq.exists() else []
+    marcas = ler_marcas(v.pasta)
     tiradas = [m["id"] for m in marcas if m.get("relevo") == rid and m.get("estado") == "proposta"]
     marcas = [m for m in marcas if m["id"] not in tiradas]
     usados = {m["id"] for m in marcas}
@@ -220,7 +218,7 @@ def propor(v, rid: str, chave: str | None = None) -> list[str]:
         arq.unlink()
         raise ValueError("os ganchos não passam na checagem das marcas:\n  " + "\n  ".join(erros[:10]))
     if novas or tiradas:
-        gravar_marcas(marq, marcas)
+        gravar_marcas(v.pasta, marcas)
     v2 = carregar(v.pasta)
     if v2.erros:
         arq.unlink()
@@ -259,7 +257,7 @@ def _tirar_bloco(texto: str, iid: str) -> tuple[str, str | None]:
 
 
 def aceitar(v, rid: str) -> list[str]:
-    from ..pagina import gravar_marcas
+    from ..distritos import caminho_terreno, gravar_marcas, ler_marcas
     arq = arquivo_da_vitrine(v, rid)
     if not arq.exists():
         raise ValueError(f"{arq.name} não existe (rode `mesa relevo propor {rid}`)")
@@ -271,7 +269,7 @@ def aceitar(v, rid: str) -> list[str]:
         orig = next((it.get("_arquivo") for it in v.terreno if it.get("id") == s), None)
         if orig is None:
             continue
-        p = v.pasta / "terreno" / orig
+        p = caminho_terreno(v.pasta, orig)
         guardados.setdefault(p, p.read_text(encoding="utf-8"))
         novo, bloco = _tirar_bloco(p.read_text(encoding="utf-8"), s)
         if bloco is None:
@@ -284,8 +282,7 @@ def aceitar(v, rid: str) -> list[str]:
         texto += f"\n# substituído (estava em {orig}; volte com ele se desfizer):\n" + "\n".join(
             "# " + ln for ln in bloco.split("\n")) + "\n"
     arq.write_text(texto, encoding="utf-8")
-    marq = v.pasta / "marcas.json"
-    marcas = json.loads(marq.read_text(encoding="utf-8")).get("marcas", []) if marq.exists() else []
+    marcas = ler_marcas(v.pasta)
     n = 0
     for m in marcas:
         if m.get("relevo") == rid and m.get("estado") == "proposta":
@@ -298,7 +295,7 @@ def aceitar(v, rid: str) -> list[str]:
             p.write_text(t, encoding="utf-8")
         raise ValueError("a vitrine não valida depois de aceitar (desfeito):\n  " + "\n  ".join(v2.erros[:10]))
     if n:
-        gravar_marcas(marq, marcas)
+        gravar_marcas(v.pasta, marcas)
     return [f"{arq.name}: {len(props)} pincel(is) valendo"] + \
         [f"tirado de {o}: {b.split(chr(10))[0].strip()}" for o, b in tirados if b] + [f"{n} gancho(s) aceito(s)"] + \
         [f"lote-rascunho {m['id']} (etapa {m.get('etapa', 'rabisco')}): {m.get('texto') or '(sem programa)'} "
@@ -309,7 +306,7 @@ def aceitar(v, rid: str) -> list[str]:
 
 
 def descartar(v, rid: str) -> list[str]:
-    from ..pagina import gravar_marcas
+    from ..distritos import gravar_marcas, ler_marcas
     arq = arquivo_da_vitrine(v, rid)
     out = []
     if arq.exists():
@@ -317,11 +314,10 @@ def descartar(v, rid: str) -> list[str]:
             raise ValueError(f"{arq.name} já foi aceito: desfaça à mão (os substituídos estão comentados no fim)")
         arq.unlink()
         out.append(f"{arq.name} removido")
-    marq = v.pasta / "marcas.json"
-    marcas = json.loads(marq.read_text(encoding="utf-8")).get("marcas", []) if marq.exists() else []
+    marcas = ler_marcas(v.pasta)
     fica = [m for m in marcas if not (m.get("relevo") == rid and m.get("estado") == "proposta")]
     if len(fica) != len(marcas):
-        gravar_marcas(marq, fica)
+        gravar_marcas(v.pasta, fica)
     out.append(f"{len(marcas) - len(fica)} gancho(s) tirado(s)")
     return out
 

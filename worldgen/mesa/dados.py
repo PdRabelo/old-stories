@@ -16,6 +16,8 @@ from pathlib import Path
 
 import yaml
 
+from . import distritos as distritos_
+
 from . import FORMATO
 
 ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -59,6 +61,7 @@ class Entidade:
     dados: dict
     # calculado: quem aponta para esta entidade, "tipo:id" -> campo
     filhos: list[tuple[str, str]] = field(default_factory=list)
+    distrito: str | None = None          # a pasta distritos/<d>/ de onde veio (None = a da vitrine)
 
     @property
     def ref(self) -> str:
@@ -80,6 +83,7 @@ class Vitrine:
     terreno_propostas: list[dict] = field(default_factory=list)
     erros: list[str] = field(default_factory=list)
     avisos: list[str] = field(default_factory=list)
+    distritos: dict[str, dict] = field(default_factory=dict)      # id -> distrito.yaml (mesa/distritos.py)
 
     @property
     def id(self) -> str:
@@ -116,8 +120,8 @@ def _yaml(p: Path):
         raise ErroFormato(f"{p.name}: YAML inválido: {e}") from e
 
 
-def _entidades(pasta: Path, tipo: str, erros: list[str]) -> dict[str, Entidade]:
-    out: dict[str, Entidade] = {}
+def _entidades(pasta: Path, tipo: str, erros: list[str], out: dict | None = None, distrito=None) -> dict[str, Entidade]:
+    out = {} if out is None else out
     if not pasta.is_dir():
         return out
     for p in sorted(pasta.glob("*.yaml")):
@@ -136,11 +140,14 @@ def _entidades(pasta: Path, tipo: str, erros: list[str]) -> dict[str, Entidade]:
         if not ID_RE.match(eid):
             erros.append(f"{tipo}/{p.name}: id inválido (use minúsculas, dígitos e _)")
             continue
-        out[eid] = Entidade(tipo, eid, p, d)
+        if eid in out:
+            erros.append(f"{tipo}:{eid} existe em duas pastas: {out[eid].arquivo.parent} e {p.parent}")
+            continue
+        out[eid] = Entidade(tipo, eid, p, d, distrito=distrito)
     return out
 
 
-def _lista_yaml(pasta: Path, erros: list[str]) -> list[dict]:
+def _lista_yaml(pasta: Path, erros: list[str], distrito: str | None = None) -> list[dict]:
     """Junta as listas `itens:` de todos os .yaml de uma pasta (terreno/, agua/)."""
     out = []
     if not pasta.is_dir():
@@ -152,7 +159,10 @@ def _lista_yaml(pasta: Path, erros: list[str]) -> list[dict]:
             erros.append(str(e))
             continue
         for it in d.get("itens") or []:
-            out.append({**it, "_arquivo": p.name})
+            if distrito:
+                out.append({**it, "_arquivo": f"distritos/{distrito}/{pasta.name}/{p.name}", "_distrito": distrito})
+            else:
+                out.append({**it, "_arquivo": p.name})
     return out
 
 
@@ -163,44 +173,59 @@ def carregar(pasta: Path) -> Vitrine:
     if not cfg_p.exists():
         raise ErroFormato(f"{pasta}: falta vitrine.yaml")
     cfg = _yaml(cfg_p) or {}
-    marcas_p = pasta / "marcas.json"
-    marcas = []
-    if marcas_p.exists():
-        try:
-            raw = json.loads(marcas_p.read_text(encoding="utf-8"))
-            marcas = raw.get("marcas", [])
-            if raw.get("formato") != FORMATO:
-                erros.append(f"marcas.json: formato {raw.get('formato')} (esperado {FORMATO})")
-        except json.JSONDecodeError as e:
-            erros.append(f"marcas.json: JSON inválido: {e}")
-    agua = {}
-    for nome in ("rios", "lagos", "cachoeiras"):
-        p = pasta / "agua" / f"{nome}.yaml"
-        if p.exists():
+    todas = distritos_.pastas(pasta)
+    distritos, marcas, agua, veg = {}, [], {}, {"chao": [], "arvores": []}
+    lugares, construcoes, ocupantes, terreno = {}, {}, {}, []
+    for d, p in todas:
+        prefixo = f"distritos/{d}/" if d else ""
+        if d:
             try:
-                agua[nome] = (_yaml(p) or {}).get("itens") or []
+                distritos[d] = _yaml(p / "distrito.yaml") or {}
             except ErroFormato as e:
-                erros.append(str(e))
-    vegetacao = {}
-    for nome in ("chao", "arvores"):
-        p = pasta / "vegetacao" / f"{nome}.yaml"
-        if p.exists():
+                erros.append(f"{prefixo}{e}")
+                distritos[d] = {}
+        if (p / "marcas.json").exists():
             try:
-                vegetacao[nome] = _yaml(p) or {}
-            except ErroFormato as e:
-                erros.append(str(e))
+                raw = json.loads((p / "marcas.json").read_text(encoding="utf-8"))
+                marcas += raw.get("marcas", [])
+                if raw.get("formato") != FORMATO:
+                    erros.append(f"{prefixo}marcas.json: formato {raw.get('formato')} (esperado {FORMATO})")
+            except json.JSONDecodeError as e:
+                erros.append(f"{prefixo}marcas.json: JSON inválido: {e}")
+        for nome in ("rios", "lagos", "cachoeiras"):
+            if (p / "agua" / f"{nome}.yaml").exists():
+                try:
+                    its = (_yaml(p / "agua" / f"{nome}.yaml") or {}).get("itens") or []
+                    agua[nome] = agua.get(nome, []) + ([{**it, "_distrito": d} for it in its] if d else its)
+                except ErroFormato as e:
+                    erros.append(f"{prefixo}{e}")
+        for nome in veg:
+            if (p / "vegetacao" / f"{nome}.yaml").exists():
+                try:
+                    veg[nome].append((d, _yaml(p / "vegetacao" / f"{nome}.yaml") or {}))
+                except ErroFormato as e:
+                    erros.append(f"{prefixo}{e}")
+        _entidades(p / "lugares", "lugar", erros, lugares, d)
+        _entidades(p / "construcoes", "construcao", erros, construcoes, d)
+        _entidades(p / "ocupantes", "ocupante", erros, ocupantes, d)
+        terreno += _lista_yaml(p / "terreno", erros, d)
+    vegetacao = {nome: distritos_.juntar_vegetacao(nome, partes, erros) for nome, partes in veg.items() if partes}
+    gerais = distritos_.chao_dos_distritos(distritos)
+    if gerais and "chao" in vegetacao:
+        vegetacao["chao"]["areas"] = gerais + (vegetacao["chao"].get("areas") or [])
     v = Vitrine(
         pasta=pasta, config=cfg,
-        lugares=_entidades(pasta / "lugares", "lugar", erros),
-        construcoes=_entidades(pasta / "construcoes", "construcao", erros),
-        ocupantes=_entidades(pasta / "ocupantes", "ocupante", erros),
+        lugares=lugares,
+        construcoes=construcoes,
+        ocupantes=ocupantes,
         marcas=marcas,
         terreno=[],
         agua=agua,
         vegetacao=vegetacao,
         erros=erros,
+        distritos=distritos,
     )
-    for it in _lista_yaml(pasta / "terreno", erros):
+    for it in terreno:
         (v.terreno_propostas if it.get("estado") == "proposta" else v.terreno).append(it)
     _checar(v)
     return v
@@ -332,6 +357,8 @@ def _checar(v: Vitrine):
         elif iid in vistos:
             v.erros.append(f"id '{iid}' repetido em terreno/agua")
         vistos[iid] = ""
+    if v.distritos:
+        distritos_.checar(v)
     for it in v.terreno_propostas:
         for alvo in it.get("substitui") or []:
             if alvo not in {x.get("id") for x in v.terreno}:

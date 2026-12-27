@@ -34,7 +34,6 @@ from __future__ import annotations
 import hashlib
 import json
 import mimetypes
-import os
 import threading
 import time
 from http import HTTPStatus
@@ -42,32 +41,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from .. import distritos
+from ..distritos import gravar_marcas, versao_marcas
 from ..dados import CLASSES_MARCA, ETAPAS_LOTE, carregar, erros_marcas
 
 PAGINA = Path(__file__).resolve().parent
-FORMATO_MARCAS = 1
-
-
-def versao(p: Path) -> str:
-    return hashlib.sha1(p.read_bytes()).hexdigest()[:12] if p.exists() else "vazio"
 
 
 def ler_marcas(p: Path) -> dict:
-    if not p.exists():
-        return {"versao": "vazio", "marcas": []}
-    raw = json.loads(p.read_text(encoding="utf-8"))
-    return {"versao": versao(p), "marcas": raw.get("marcas", [])}
-
-
-def gravar_marcas(p: Path, marcas: list) -> str:
-    """Grava de forma atômica, uma marca por linha (o diff fica legível)."""
-    linhas = ",\n".join("  " + json.dumps(m, ensure_ascii=False) for m in marcas)
-    texto = '{"formato": %d, "marcas": [\n%s\n]}\n' % (FORMATO_MARCAS, linhas) if marcas else \
-        '{"formato": %d, "marcas": []}\n' % FORMATO_MARCAS
-    tmp = p.with_suffix(".json.tmp")
-    tmp.write_text(texto, encoding="utf-8")
-    os.replace(tmp, p)
-    return versao(p)
+    """p: a pasta da vitrine. As marcas da vitrine e dos distritos juntas (mesa/distritos.py)."""
+    return {"versao": versao_marcas(p), "marcas": distritos.ler_marcas(p)}
 
 
 def planta(arq: Path) -> dict:
@@ -94,7 +77,6 @@ class Mesa:
         self.regiao = pasta_regiao
         self.antes = pasta_regiao.parent / "regiao_antes"
         self.relatorio = pasta_regiao.parent / "construir.json"
-        self.marcas = pasta_vitrine / "marcas.json"
         self.lotes = pasta_regiao.parent.parent / "lotes"
         self._lugar = None                              # (mtime do meta.json, lugar guardado)
         self.trava = threading.Lock()
@@ -122,7 +104,7 @@ class Mesa:
             cons.append({"id": c.id, "funcao": d.get("funcao"), "estado": d.get("estado"),
                          "lugar": d.get("lugar"), "assinatura": d.get("assinatura"),
                          "singular": d.get("singular"), "nota_olho": d.get("nota_olho"),
-                         "tem_planta": (self.vitrine / "construcoes" / f"{c.id}.py").exists(),
+                         "tem_planta": distritos.obra(self.vitrine, c.id).exists(),
                          "ocupantes": ocupantes(c)})
         lugares = [{"id": lg.id, "tipo": lg.dados.get("tipo"), "nome": lg.dados.get("nome"),
                     "estado": lg.dados.get("estado"), "posicao": lg.dados.get("posicao")}
@@ -140,14 +122,14 @@ class Mesa:
         if not isinstance(marcas, list):
             return 400, {"erros": ["'marcas' tem de ser uma lista"]}
         with self.trava:
-            atual = ler_marcas(self.marcas)
+            atual = ler_marcas(self.vitrine)
             if corpo.get("base") != atual["versao"]:
                 return 409, atual
             v = carregar(self.vitrine)
             erros = erros_marcas(v, marcas)
             if erros:
                 return 400, {"erros": erros}
-            return 200, {"versao": gravar_marcas(self.marcas, marcas)}
+            return 200, {"versao": gravar_marcas(self.vitrine, marcas)}
 
     def ficha(self, lote_id: str) -> tuple[int, dict]:
         """A ficha do lugar do lote, do lugar guardado (out/terreno/lugar). Sem ele, não monta aqui (minutos):
@@ -216,16 +198,16 @@ class Mesa:
                 linhas = getattr(rp, acao)(carregar(self.vitrine), rid)
             except ValueError as e:
                 return 400, {"erros": [str(e)]}
-        return 200, {"linhas": linhas, "versao": versao(self.marcas)}
+        return 200, {"linhas": linhas, "versao": versao_marcas(self.vitrine)}
 
     def historia(self) -> dict:
         """A camada História da página. Fica guardada até mudar um arquivo de que ela depende."""
         repo = PAGINA.parents[2]
         raiz = repo / "historia"
         arqs = [p for p in raiz.rglob("*") if p.is_file()] if raiz.is_dir() else []
-        arqs += [p for p in (self.vitrine / "ocupantes").glob("*.yaml")]
-        arqs += [p for p in (self.vitrine / "lugares").glob("*.yaml")]
-        arqs += [self.marcas, self.vitrine / "postos.json"]
+        for padrao in ("ocupantes/*.yaml", "lugares/*.yaml", "marcas.json"):
+            arqs += distritos.arquivos(self.vitrine, padrao)
+        arqs += [self.vitrine / "postos.json"]
         ass = tuple(sorted((str(p), p.stat().st_mtime) for p in arqs if p.exists()))
         if self._historia and self._historia[0] == ass:
             return self._historia[1]
@@ -241,7 +223,7 @@ class Mesa:
         return m
 
     def planta(self, cid: str) -> dict | None:
-        arq = self.vitrine / "construcoes" / f"{cid}.py"
+        arq = distritos.obra(self.vitrine, cid)
         if not arq.exists():
             return None
         mt = arq.stat().st_mtime
@@ -315,7 +297,7 @@ def _handler(mesa: Mesa):
                 if caminho == "/api/estado":
                     return self._json(200, mesa.estado())
                 if caminho == "/api/marcas":
-                    return self._json(200, ler_marcas(mesa.marcas))
+                    return self._json(200, ler_marcas(mesa.vitrine))
                 if caminho == "/api/relevo":
                     return self._json(200, mesa.relevos())
                 if caminho == "/api/historia":

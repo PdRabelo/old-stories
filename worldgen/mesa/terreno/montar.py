@@ -191,7 +191,8 @@ def _biomas_dos_distritos(bioma, distritos: dict, biomas: list[str]) -> None:
     g = Grade.pixels(RASTER / 2, RASTER / 2, RASTER, c, r)
     for d in distritos.values():
         if d.get("bioma") and d.get("contorno"):
-            dentro = dist_poligono(g, d["contorno"], 1.0) > 0
+            X, Z = g.malha()                     # a fronteira ondula: um limite de céu e névoa não é uma reta
+            dentro = dist_poligono(g, d["contorno"], 80.0) + 45 * fbm(X, Z, 7919, 300, 3) > 0
             bioma[dentro & (bioma == CAMPINA)] = biomas.index(d["bioma"])
 
 

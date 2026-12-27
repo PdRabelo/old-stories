@@ -88,6 +88,24 @@ def _esperar_porta(porta: int, segundos: int = 30) -> bool:
     return False
 
 
+def apontar_save(save: Path, arq: Path = REPO / "run-server" / "server.properties") -> str | None:
+    """O servidor carrega o `level-name` do server.properties: tem de ser o save da vitrine. Devolve o nome que
+    estava lá se trocou, None se já estava certo (ou se o save não fica em run-server)."""
+    if save.parent.resolve() != arq.parent.resolve() or not arq.exists():
+        return None
+    linhas = arq.read_text(encoding="utf-8").splitlines(keepends=True)
+    for i, linha in enumerate(linhas):
+        chave, _, valor = linha.partition("=")
+        if chave.strip() == "level-name":
+            if valor.strip() == save.name:
+                return None
+            fim = "\n" if linha.endswith("\n") else ""
+            linhas[i] = f"level-name={save.name}{fim}"
+            arq.write_text("".join(linhas), encoding="utf-8")
+            return valor.strip()
+    return None
+
+
 def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
     from . import parar
     from .construir import PENDENTE
@@ -162,6 +180,9 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
     elif mc_ligado:
         passo(f"o servidor do Minecraft já está ligado (save {save.name}, porta {porta_mc})")
     else:
+        antigo = None if a.seco else apontar_save(save)
+        if antigo:
+            passo(f"server.properties: level-name {antigo} -> {save.name} (o save da vitrine)")
         passo(f"subindo o servidor do Minecraft (compila o mod antes; localhost:{porta_mc})")
         if not a.seco:
             _janela("mesa - servidor", [gradlew, "runServer"], REPO)

@@ -274,13 +274,22 @@ def _handler(mesa: Mesa):
                 return
             tipo = mimetypes.guess_type(alvo.name)[0] or "application/octet-stream"
             dados = alvo.read_bytes()
+            st = alvo.stat()
+            etag = f'"{st.st_mtime_ns:x}-{st.st_size:x}"'
+            if self.headers.get("If-None-Match") == etag:        # não mudou: o navegador usa a cópia dele
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                return
             self.send_response(200)
+            self.send_header("ETag", etag)
             self.send_header("Content-Type", tipo + ("; charset=utf-8" if tipo.startswith("text/")
                                                      or tipo.endswith("javascript") else ""))
             self.send_header("Content-Length", str(len(dados)))
-            # ladrilhos: guardados pelo navegador até o olho ser refeito (o info.json muda junto)
-            self.send_header("Cache-Control", "no-cache" if rel.endswith((".json", ".html", ".js", ".css", ".bin"))
-                             or base in (PAGINA, mesa.lotes) else "max-age=600")
+            # tudo é conferido a cada pedido (304 se igual): com max-age, ao trocar de vitrine o navegador mostrava
+            # os ladrilhos da vitrine anterior, que têm as mesmas URLs
+            self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             self.wfile.write(dados)
 

@@ -856,8 +856,8 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
 - 2026-12-05: **O8-2, aço como material, escrita; Java sem compilar, aguarda o teste no jogo.**
   - **Dados:** `smith_material/steel.json` (lingote `steel_ingot`, sem minério: só sai da liga, O8-3; funde a 80;
     janela de trabalho 52 a 86 contra 45 a 85 do ferro; esfria 3,2 por golpe contra 2,5; têmpera 45 a 72, degrau 2 =
-    óleo). A espada curta dá `steel_short_sword` no aço; `equipment/steel_short_sword.json` (tier 2: ataque físico 8,
-    força 6, durabilidade 400, 1 slot de runa: os números que eram do velado). Tags da bigorna, do ninho e do 3D
+    óleo). A espada curta dá `steel_short_sword` no aço; `equipment/steel_short_sword.json` (tier 2: ataque físico 8, que virou 5
+    na escala de 2026-12-27, `docs/BALANCO_COMBATE.md` seção 10; força 6, durabilidade 400, 1 slot de runa: os números que eram do velado). Tags da bigorna, do ninho e do 3D
     deitado com o lingote de aço. `profession/smithing.json`: nível 15 = "Aço (liga de ferro e carvão)".
   - **Ferro velado fora da forja:** saiu `smith_material/veiled_iron.json` e o resultado velado da receita. Os itens
     (`veiled_iron_ingot`, `veiled_short_sword`) e o estado `veiled` da lingoteira continuam no mod, só por `/give` e

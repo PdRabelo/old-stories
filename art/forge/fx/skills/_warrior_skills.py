@@ -165,7 +165,7 @@ def blood_strike(c):
         return out
     base = forma("sword")
     return {
-        **_base("Golpe de Sangue", "Paga 6% da sua vida máxima, não stamina, e descarrega um golpe mais forte que o pesado da arma. A "
+        **_base("Golpe de Sangue", "Paga 4% da sua vida máxima, não stamina, e descarrega um golpe mais forte que o pesado da arma. A "
                 "vida sai no começo: cancelar não devolve. Não sai se a vida não der.", "blood_strike", c["cooldown"],
                 cast=c["windup"]),
         "cost": {"health_percent": c["life_cost"]},

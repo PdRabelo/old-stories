@@ -4,7 +4,7 @@
   "family": "sword",
   "tier": 2,
   "stats": {
-    "physical_attack": 8,
+    "physical_attack": 5,
     "attack_speed": 10
   },
   "requires": {

@@ -1,12 +1,12 @@
 {
   "name": "Sombra do Campeão",
-  "level": 15,
+  "level": 20,
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/champion_shade.png",
   "size": "boss",
-  "health": 200,
-  "damage": 26,
+  "health": 90,
+  "damage": 40,
   "defense": 0,
   "speed": 0.3,
   "follow_range": 40,
@@ -41,7 +41,7 @@
         "min_range": 0.0,
         "max_range": 2.8,
         "length_ticks": 36,
-        "cooldown_ticks": 80,
+        "cooldown_ticks": 55,
         "turn_speed": 20,
         "track": true,
         "sound": {
@@ -68,8 +68,8 @@
         "min_range": 0.0,
         "max_range": 1.8,
         "length_ticks": 30,
-        "cooldown_ticks": 80,
-        "recharge_ticks": 300,
+        "cooldown_ticks": 55,
+        "recharge_ticks": 200,
         "turn_speed": 24,
         "track": true,
         "hits": [
@@ -89,8 +89,8 @@
         "min_range": 2.0,
         "max_range": 9.0,
         "length_ticks": 32,
-        "cooldown_ticks": 60,
-        "recharge_ticks": 120,
+        "cooldown_ticks": 45,
+        "recharge_ticks": 100,
         "turn_speed": 30,
         "sound": {
           "sound": "oldstories:fx.champion_whisper",
@@ -116,7 +116,7 @@
         "min_range": 0.0,
         "max_range": 3.7,
         "length_ticks": 28,
-        "cooldown_ticks": 60,
+        "cooldown_ticks": 45,
         "recharge_ticks": 160,
         "turn_speed": 26,
         "track": true,
@@ -157,7 +157,7 @@
         "min_range": 0.0,
         "max_range": 2.6,
         "length_ticks": 32,
-        "cooldown_ticks": 50,
+        "cooldown_ticks": 40,
         "turn_speed": 24,
         "track": true,
         "sound": {
@@ -199,11 +199,11 @@
           "pitch_jitter": 0.05
         },
         "stagger": {
-          "strong": 6.0,
+          "strong": 2.6,
           "push": 0.9,
-          "stun_ticks": 30,
+          "stun_ticks": 26,
           "anim": "shade_reel",
-          "stun_cooldown": 80,
+          "stun_cooldown": 170,
           "slow_per_hit": 0.12,
           "slow_max": 0.6,
           "slow_ticks": 60,
@@ -541,6 +541,7 @@
         }
       },
       "partner": {
+        "press": true,
         "gap_ticks": 8,
         "cut_distance": 3.5,
         "cut_height": 0.6,
@@ -580,6 +581,7 @@
         "repel_range": 1.5
       },
       "ai": {
+        "memory": [0.0, 0.4],
         "read": {
           "window_ticks": 60,
           "threshold": 0.45

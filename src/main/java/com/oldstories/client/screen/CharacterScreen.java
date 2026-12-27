@@ -119,8 +119,8 @@ public class CharacterScreen extends Screen {
         drawDerived(graphics, "screen.oldstories.character.max_stamina", ClientStatsCache.maxStamina(), x, derivedY + 24);
         float max = Math.max(1F, ClientStatsCache.stat("physical_max"));         // sem arma; a ficha da arma mostra com ela
         float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
-        graphics.drawString(font, Component.translatable("screen.oldstories.character.physical", Math.round(min),
-                Math.round(max)), x, derivedY + 36, COLOR_TEXT, false);
+        graphics.drawString(font, Component.translatable("screen.oldstories.character.physical", oneDecimal(min),
+                oneDecimal(max)), x, derivedY + 36, COLOR_TEXT, false);
         graphics.drawString(font, Component.translatable("screen.oldstories.character.crit",
                 Math.round(ClientStatsCache.stat("crit_chance")), Math.round(ClientStatsCache.stat("accuracy"))),
                 x, derivedY + 48, COLOR_TEXT, false);
@@ -132,6 +132,12 @@ public class CharacterScreen extends Screen {
             graphics.renderTooltip(font, Component.translatable(hovered.descriptionKey()).withStyle(ChatFormatting.GRAY),
                     mouseX, mouseY);
         }
+    }
+
+    /** Um ponto de Força soma um terço de ponto: sem a casa decimal, gastar o ponto não mudaria nada na tela. */
+    private static String oneDecimal(float value) {
+        return value == Math.round(value) ? String.valueOf(Math.round(value))
+                : String.format(java.util.Locale.ROOT, "%.1f", value);
     }
 
     private void drawDerived(GuiGraphics graphics, String key, float value, int x, int y) {

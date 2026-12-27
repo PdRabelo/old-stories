@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/bog_toad.png",
-  "size": "small", "health": 30,
+  "size": "small", "health": 22,
   "damage": 8,
   "defense": 1,
   "speed": 0.23,

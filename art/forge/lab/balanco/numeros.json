@@ -12,14 +12,19 @@
       "skill_use": {
         "queue_ticks": 8,
         "weapon_global_ticks": 4
-      }
+      },
+      "base.physical_max": 2,
+      "base.magic_power": {
+        "$tira": true
+      },
+      "per_level.max_health": 7
     }
   },
   "mob/fallen_champion": {
-    "porque": "R9 (2026-12-25), medido no salão de teste com os soldados em campo (lote cr9j, 10 sementes): 249 s; vitória 34 / 58 / 72% (novato / médio / bom); tempo morto de 16% na fase 3, abaixo de 15% nas outras. Vida de 8400 para 7600: os soldados da fase 2 tomam golpes do jogador e a luta esticava. Dano de 25 para 28,5, com a fase 2 em 1,0 e a 3 em 1,2: a última tem de ser a mais perigosa (D4). Salto do pilar com borda de 2,4 (era 3,0): quem não tem esquiva não saía a tempo. Soldados aparecem uma vez só: fazê-los voltar não mudou nada na medição. Fase 3 emenda mais e recupera antes, para o tempo morto cair. De antes: paciência curta, contra-ataque ao recuar e recargas menores para todos os golpes entrarem na roda.",
+    "porque": "Nível 20 (2026-12-27; lote campeao20, no salão, com os soldados e a sombra). Com os números do nível 15 toda build que joga com técnica vencia sempre, em 2min20. Vida 7600 para 11500 (5000 na escala nova) e dano 28,5 para 42. Defesa mágica acima da física: o Mago vencia mais, de longe e com a barreira. Resistência a empurrão 0,9: cada magia erguia o Campeão quase um bloco e o jogava para trás, e ele não chegava. Combos e ecos doem menos por corte (o Guerreiro leva vários) e o leque, a fenda e o salto doem mais (é o que chega no Mago). Leque só a 5,5 blocos ou mais, fenda a 4: mais perto não havia vão entre as lâminas e acertavam 80 a 99% dos Guerreiros. memory: golpe usado há pouco perde peso, e o vaivém A-B-A cai pela metade. approach: tempo que persegue para um golpe curto antes de trocar por um que alcança. press: emenda sem recuar. break_damage 40 (90 na escala velha): só skill que dói quebra a guarda; a fraca ele apara. De antes: paciência curta, contra-ataque ao recuar, borda do salto do pilar em 2,4 (quem não tem esquiva não saía a tempo), soldados uma vez só. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 7600,
-      "damage": 28.5,
+      "health": 5000,
+      "damage": 42,
       "model.boss.ai.phases[0].patience_min": 6,
       "model.boss.ai.phases[0].patience_max": 18,
       "model.boss.ai.phases[0].chain": 0.45,
@@ -44,32 +49,180 @@
       "model.attacks[pillar_ricochet].cooldown_ticks": 18,
       "model.attacks[cross_cut].cooldown_ticks": 20,
       "model.attacks[fissure].cooldown_ticks": 20,
-      "model.boss.ai.tactics.pillar_leap.lead": 0.0,
+      "model.boss.ai.tactics.pillar_leap.lead": 0.35,
       "model.attacks[pillar_leap].hits[0].reach": 1.172,
       "model.attacks[pillar_leap].recharge_ticks": 120,
       "model.attacks[wind_fan].recharge_ticks": 90,
       "model.attacks[wind_fan_echo].recharge_ticks": 90,
-      "model.attacks[combo_thrust_echo].hits[3].damage": 0.6,
-      "model.attacks[combo_thrust_echo].hits[4].damage": 0.6,
-      "model.attacks[combo_thrust_echo].hits[5].damage": 0.6,
-      "model.attacks[combo_sweep_echo].hits[3].damage": 0.6,
-      "model.attacks[combo_sweep_echo].hits[4].damage": 0.6,
-      "model.attacks[combo_sweep_echo].hits[5].damage": 0.6,
+      "model.attacks[combo_thrust_echo].hits[3].damage": 0.17,
+      "model.attacks[combo_thrust_echo].hits[4].damage": 0.17,
+      "model.attacks[combo_thrust_echo].hits[5].damage": 0.17,
+      "model.attacks[combo_sweep_echo].hits[3].damage": 0.17,
+      "model.attacks[combo_sweep_echo].hits[4].damage": 0.17,
+      "model.attacks[combo_sweep_echo].hits[5].damage": 0.17,
       "model.boss.ai.tactics.wind_fan.lead": 0.4,
       "model.boss.ai.tactics.wind_fan_echo.lead": 0.4,
       "model.boss.ai.phases[2].chain": 1.0,
-      "model.boss.phases[0].damage_mul": 1.0,
-      "model.boss.phases[1].damage_mul": 1.2,
+      "model.boss.phases[0].damage_mul": 1.1,
+      "model.boss.phases[1].damage_mul": 1.35,
       "model.boss.phases[0].summon.every_ticks": {
         "$tira": true
       },
-      "model.boss.ai.phases[2].recovery": 0.65
+      "model.boss.ai.phases[2].recovery": 0.65,
+      "model.boss.ai.memory": [
+        0.0,
+        0.25,
+        0.5,
+        0.75
+      ],
+      "model.boss.ai.phases[0].press": 0.7,
+      "model.boss.ai.phases[1].press": 0.75,
+      "model.boss.ai.phases[2].press": 0.8,
+      "model.boss.ai.chains.combo_thrust": [
+        "delayed_cut",
+        "wind_fan",
+        "pillar_ricochet"
+      ],
+      "model.boss.ai.chains.combo_sweep": [
+        "delayed_cut",
+        "pillar_leap",
+        "wind_fan",
+        "pillar_ricochet"
+      ],
+      "model.boss.ai.chains.delayed_cut": [
+        "combo_thrust",
+        "combo_sweep",
+        "rising_cut",
+        "combo_thrust_echo",
+        "combo_sweep_echo",
+        "wind_fan",
+        "wind_fan_echo",
+        "pillar_ricochet",
+        "cross_cut"
+      ],
+      "model.boss.ai.chains.pillar_leap": [
+        "combo_thrust",
+        "combo_sweep",
+        "combo_thrust_echo",
+        "combo_sweep_echo",
+        "rising_cut",
+        "delayed_cut",
+        "wind_fan",
+        "fissure"
+      ],
+      "model.boss.ai.chains.pillar_ricochet": [
+        "combo_thrust",
+        "combo_sweep",
+        "combo_thrust_echo",
+        "combo_sweep_echo",
+        "rising_cut",
+        "delayed_cut",
+        "wind_fan",
+        "wind_fan_echo"
+      ],
+      "model.boss.ai.chains.cross_cut": [
+        "combo_thrust_echo",
+        "combo_sweep_echo",
+        "rising_cut",
+        "wind_fan_echo",
+        "delayed_cut",
+        "fissure"
+      ],
+      "model.boss.ai.chains.combo_thrust_echo": [
+        "cross_cut",
+        "fissure",
+        "delayed_cut",
+        "wind_fan_echo"
+      ],
+      "model.boss.ai.chains.combo_sweep_echo": [
+        "cross_cut",
+        "fissure",
+        "delayed_cut",
+        "pillar_leap"
+      ],
+      "model.boss.ai.chains.fissure": [
+        "cross_cut",
+        "delayed_cut",
+        "pillar_ricochet",
+        "pillar_leap"
+      ],
+      "model.boss.ai.chains.wind_fan_echo": [
+        "cross_cut",
+        "delayed_cut",
+        "fissure"
+      ],
+      "model.boss.guard.break_damage": 40,
+      "model.boss.guard.chance": 0.5,
+      "model.boss.guard.cooldown_ticks": 160,
+      "model.attacks[combo_thrust].hits[0].damage": 0.33,
+      "model.attacks[combo_thrust].hits[1].damage": 0.33,
+      "model.attacks[combo_thrust].hits[2].damage": 0.66,
+      "model.attacks[combo_sweep].hits[0].damage": 0.33,
+      "model.attacks[combo_sweep].hits[1].damage": 0.33,
+      "model.attacks[combo_sweep].hits[2].damage": 0.66,
+      "model.attacks[combo_thrust_echo].hits[0].damage": 0.27,
+      "model.attacks[combo_thrust_echo].hits[1].damage": 0.27,
+      "model.attacks[combo_thrust_echo].hits[2].damage": 0.54,
+      "model.attacks[combo_sweep_echo].hits[0].damage": 0.27,
+      "model.attacks[combo_sweep_echo].hits[1].damage": 0.27,
+      "model.attacks[combo_sweep_echo].hits[2].damage": 0.54,
+      "model.boss.ai.phases[0].approach": 25,
+      "model.boss.ai.phases[1].approach": 25,
+      "model.boss.ai.phases[2].approach": 20,
+      "model.attacks[wind_fan].hits[0].damage": 0.85,
+      "model.attacks[wind_fan_echo].hits[0].damage": 0.85,
+      "model.attacks[fissure].hits[0].damage": 1.3,
+      "knockback_resistance": 0.9,
+      "resistance": 30,
+      "defense": 20,
+      "model.attacks[wind_fan].min_range": 5.5,
+      "model.attacks[wind_fan_echo].min_range": 5.5,
+      "model.attacks[fissure].min_range": 4.0,
+      "model.boss.moves.combo_thrust_echo.echo.lead": 0.7,
+      "model.boss.moves.combo_sweep_echo.echo.lead": 0.7,
+      "model.boss.ai.tactics.delayed_cut.lead": 0.75,
+      "model.boss.ai.tactics.pillar_ricochet.lead": 0.6,
+      "model.boss.ai.tactics.cross_cut.lead": 0.75,
+      "model.boss.ai.phases[2].anticipation": 0.6,
+      "model.boss.moves.pillar_leap.leap.lock_tick": 5,
+      "model.boss.moves.pillar_leap.fx[0].tick": 5,
+      "model.attacks[combo_thrust_echo].hits[3].reach": 3.2,
+      "model.attacks[combo_thrust_echo].hits[4].reach": 3.2,
+      "model.attacks[combo_thrust_echo].hits[5].reach": 3.2,
+      "model.attacks[combo_sweep_echo].hits[3].reach": 3.2,
+      "model.attacks[combo_sweep_echo].hits[4].reach": 3.2,
+      "model.attacks[combo_sweep_echo].hits[5].reach": 3.2,
+      "model.attacks[delayed_cut].weight": 1.5,
+      "model.attacks[cross_cut].weight": 1.9,
+      "model.attacks[wind_fan].weight": 2.6,
+      "model.attacks[wind_fan_echo].weight": 2.6,
+      "model.attacks[fissure].weight": 2.6,
+      "model.attacks[pillar_ricochet].weight": 1.6,
+      "model.boss.moves.combo_thrust_echo.scars[0].damage": 0.34,
+      "model.boss.moves.combo_thrust_echo.scars[1].damage": 0.34,
+      "model.boss.moves.combo_sweep_echo.scars[0].damage": 0.34,
+      "model.boss.moves.combo_sweep_echo.scars[1].damage": 0.34,
+      "model.boss.moves.wind_fan.projectiles[0].damage": 1.2,
+      "model.boss.moves.wind_fan.projectiles[1].damage": 1.2,
+      "model.boss.moves.wind_fan.projectiles[2].damage": 1.2,
+      "model.boss.moves.wind_fan_echo.projectiles[0].damage": 1.2,
+      "model.boss.moves.wind_fan_echo.projectiles[1].damage": 1.2,
+      "model.boss.moves.wind_fan_echo.projectiles[2].damage": 1.2,
+      "model.boss.moves.wind_fan_echo.projectiles[3].damage": 1.2,
+      "model.boss.moves.wind_fan_echo.projectiles[4].damage": 1.2,
+      "model.boss.moves.wind_fan_echo.projectiles[5].damage": 1.2,
+      "model.attacks[rising_cut].hits[0].damage": 0.85,
+      "model.boss.moves.cross_cut.line_hits[0].damage": 1.2,
+      "model.boss.moves.cross_cut.line_hits[1].damage": 1.2,
+      "model.boss.moves.pillar_ricochet.line_hits[0].damage": 1.5,
+      "model.attacks[pillar_leap].hits[0].damage": 1.6,
+      "xp": 2300
     }
   },
   "mob/stubble_reaper": {
-    "porque": "Chato porque andava muito e batia pouco: na fase 1 quase só a Ceifa cabia, com 2,5 s de vazio entre golpes. Agora persegue de verdade, a Passada da foice puxa e emenda Chute e Ceifa, a Ceifa congela por um tempo sorteado e a Roda entra na luta. Lições iguais: atrás dele na fase 1, fora do alcance na fase 2.",
+    "porque": "Chato porque andava muito e batia pouco: na fase 1 quase só a Ceifa cabia, com 2,5 s de vazio entre golpes. Agora persegue de verdade, a Passada da foice puxa e emenda Chute e Ceifa, a Ceifa congela por um tempo sorteado e a Roda entra na luta. Lições iguais: atrás dele na fase 1, fora do alcance na fase 2. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 400,
+      "health": 225,
       "damage": 21,
       "movement.chase": 1.55,
       "abilities[0].damage": 27,
@@ -166,7 +319,7 @@
     }
   },
   "skill/blood_strike": {
-    "porque": "O Sacrifício matava em 0,69 do tempo das outras builds, com 40% do dano nesta skill. O golpe usa o pesado da arma num gesto de duração fixa, então o espadão ganhava a força do pesado sem pagar a lentidão dele: a forma do espadão desconta isso, a da espada repõe.",
+    "porque": "O golpe usa o pesado da arma num gesto de duração fixa. Em luta longa o Sacrifício pagava um terço da vida por minuto nesta skill e batia menos que as outras builds: no Campeão de nível 20 o médio não vencia nenhuma (2026-12-27). Custo de 6% para 4% da vida, e o espadão volta a bater cheio (0,85 para 1,0); a forma da espada repõe a força do pesado leve dela.",
     "valores": {
       "ranks.values.'events.strike.heavy'": [
         1.5,
@@ -184,18 +337,19 @@
       ],
       "cooldown_ticks": 140,
       "events[strike].heavy": 1.5,
-      "forms.greatsword.'events.strike.power_mul'": 0.85,
+      "forms.greatsword.'events.strike.power_mul'": 1.0,
       "forms.sword.'events.strike.power_mul'": 1.1,
       "events[strike].combo": {
         "finisher": 1.5
       },
-      "description": "Paga 6% da sua vida máxima, não stamina, e descarrega um golpe mais forte que o pesado da arma. Dói 50% mais em quem está desequilibrado, atordoado ou no ar. A vida sai no começo: cancelar não devolve. Não sai se a vida não der."
+      "description": "Paga 4% da sua vida máxima, não stamina, e descarrega um golpe mais forte que o pesado da arma. Dói 50% mais em quem está desequilibrado, atordoado ou no ar. A vida sai no começo: cancelar não devolve. Não sai se a vida não der.",
+      "cost.health_percent": 4
     }
   },
   "skill/crushing_blow": {
-    "porque": "Mesma conta do Golpe de Sangue: gesto fixo com o pesado da arma dava ao espadão 1,45x o dano da espada pelo mesmo tempo. Machado: metade dos usos erra (o alvo sai na armação) e o acerto pagava um pesado.",
+    "porque": "Mesma conta do Golpe de Sangue: gesto fixo com o pesado da arma dava ao espadão 1,45x o dano da espada pelo mesmo tempo. Machado: metade dos usos erra (o alvo sai na armação) e o acerto pagava um pesado. Maça 1,0 para 1,25 (espada, lança e machado já tinham de 1,24 a 1,3) e espadão 0,85 para 1,0: o de duas mãos batia menos que os de uma (2026-12-27).",
     "valores": {
-      "forms.greatsword.'events.strike.power_mul'": 0.85,
+      "forms.greatsword.'events.strike.power_mul'": 1.0,
       "forms.sword.'events.strike.power_mul'": 1.3,
       "forms.axe.'events.strike.power_mul'": 0.62,
       "ranks.values.cooldown_ticks": [
@@ -210,7 +364,8 @@
         "finisher": 1.5
       },
       "description": "Ergue a arma e descarrega tudo num golpe, com o efeito dela garantido. O jeito muda com a arma: o espadão racha o chão, a maça atordoa em volta, o machado crava e arranca. Dói 50% mais em quem está desequilibrado, atordoado ou no ar. Esquivar no preparo cancela sem custo.",
-      "forms.spear.'events.strike.power_mul'": 1.25
+      "forms.spear.'events.strike.power_mul'": 1.25,
+      "forms.mace.'events.strike.power_mul'": 1.25
     }
   },
   "skill/sturdiness": {
@@ -324,9 +479,9 @@
     }
   },
   "mob/crypt_watcher": {
-    "porque": "86% dos raios se resolviam só andando em círculo. Agora parte deles mira onde o jogador vai estar (o fio corre na frente dele): quem escapa é quem muda o passo na trava, que é a lição do mob. Vida para 40 a 100 s de luta no nível 8. O feixe gira 24 graus por segundo: a 8 blocos, andando, dá para ficar na frente dele (a 30 só quem esquiva escapava).",
+    "porque": "86% dos raios se resolviam só andando em círculo. Agora parte deles mira onde o jogador vai estar (o fio corre na frente dele): quem escapa é quem muda o passo na trava, que é a lição do mob. Vida para 40 a 100 s de luta no nível 8. O feixe gira 24 graus por segundo: a 8 blocos, andando, dá para ficar na frente dele (a 30 só quem esquiva escapava). Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 950,
+      "health": 485,
       "damage": 18,
       "model.attacks[ray_wound].rays[0].lead": 1.0,
       "model.attacks[ray_wither].rays[0].lead": 1.0,
@@ -353,9 +508,9 @@
     }
   },
   "mob/sky_bell": {
-    "porque": "Bando de três no nível 12 caía em 5 s sem ferir ninguém. Voava mais devagar do que um mago andando para trás: contra quem bate de longe, as três morriam sem dar um golpe. Agora chegam.",
+    "porque": "Bando de três no nível 12 caía em 5 s sem ferir ninguém. Voava mais devagar do que um mago andando para trás: contra quem bate de longe, as três morriam sem dar um golpe. Agora chegam. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 105,
+      "health": 51,
       "damage": 13,
       "model.attacks[dive].cooldown_ticks": 22,
       "model.attacks[sting].cooldown_ticks": 12,
@@ -364,38 +519,38 @@
     }
   },
   "mob/wheel_hermit": {
-    "porque": "Quase não feria. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "porque": "Quase não feria. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 35,
+      "health": 26,
       "damage": 9
     }
   },
   "mob/bog_toad": {
-    "porque": "Quem não reagia aguentava 54 s. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "porque": "Quem não reagia aguentava 54 s. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
       "damage": 8,
       "abilities[0].damage": 12,
       "model.attacks[tongue].cooldown_ticks": 30,
-      "health": 30
+      "health": 22
     }
   },
   "mob/ford_pike": {
-    "porque": "O cardume de quatro levava 66 s para matar quem não reage. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "porque": "O cardume de quatro levava 66 s para matar quem não reage. O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
       "damage": 5,
-      "health": 7
+      "health": 5
     }
   },
   "mob/wolf": {
-    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 32
+      "health": 25
     }
   },
   "mob/tower_gargoyle": {
-    "porque": "Elite de nível 7 pelo DPS real do nível (uns 15 por segundo).",
+    "porque": "Elite de nível 7 pelo DPS real do nível (uns 15 por segundo na escala velha, uns 8 na nova). Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 310
+      "health": 170
     }
   },
   "spell_rules/default": {
@@ -474,13 +629,13 @@
     }
   },
   "weapon_family/axe": {
-    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado). Skill_power menor que o pesado antigo (280), pelo mesmo motivo do espadão.",
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado). Skill_power menor que o pesado antigo (280), pelo mesmo motivo do espadão. Machado (2026-12-27): nos níveis 1 a 4, só com golpe básico, batia uns 20% acima da média; a sequência desce 6%. A força nas skills sobe de 250 para 270: contra o Campeão o Ímpeto era a build mais fraca (33% no médio).",
     "valores": {
-      "combo[0].power": 49,
-      "combo[1].power": 49,
-      "combo[2].power": 68,
+      "combo[0].power": 46,
+      "combo[1].power": 46,
+      "combo[2].power": 64,
       "heavy.power": 174,
-      "skill_power": 250
+      "skill_power": 270
     }
   },
   "skill/plow": {
@@ -588,12 +743,13 @@
     "porque": "Com a Robustez, dava ao Sacrifício o dobro da cura de qualquer outra build no Campeão (0,71 vida por minuto contra 0,33).",
     "valores": {
       "ranks.values.'events.state.heal'": [
-        6,
-        7,
-        8,
-        9,
-        10
-      ]
+        12,
+        14,
+        16,
+        19,
+        22
+      ],
+      "events[state].heal": 12
     }
   },
   "skill/mastery_shield": {
@@ -655,21 +811,21 @@
     }
   },
   "weapon_family/mace": {
-    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado).",
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado). Maça (2026-12-27): com a mesma pessoa e os mesmos atributos batia de 15 a 27% menos que as outras em todas as lutas. Não sangra e o Golpe Esmagador dela era o único sem reforço: sobe a sequência, o pesado e a força nas skills.",
     "valores": {
-      "combo[0].power": 60,
-      "combo[1].power": 70,
-      "heavy.power": 149,
-      "skill_power": 240
+      "combo[0].power": 80,
+      "combo[1].power": 94,
+      "heavy.power": 185,
+      "skill_power": 290
     }
   },
   "weapon_family/spear": {
-    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado). Skill_power maior que o pesado antigo (200): a lança era a mais lenta para matar.",
+    "porque": "O golpe básico virou elo, não fonte de dano: clicar sem parar valia de 66 a 85% do kit inteiro. A sequência fica em metade e o pesado em 62% do que eram. A força da arma nas skills (skill_power) saiu do pesado e tem número próprio, então as skills não perderam junto. O pesado ganhou outro papel: abre a guarda (Desequilibrado). Skill_power maior que o pesado antigo (200): a lança era a mais lenta para matar. Lança (2026-12-27): só ficava para trás nos níveis 1 a 4, quando tudo é golpe básico; sobe a sequência, e as skills ficam como estavam.",
     "valores": {
-      "combo[0].power": 50,
-      "combo[1].power": 50,
-      "combo[2].power": 65,
-      "heavy.power": 124,
+      "combo[0].power": 60,
+      "combo[1].power": 60,
+      "combo[2].power": 78,
+      "heavy.power": 134,
       "skill_power": 215
     }
   },
@@ -700,15 +856,15 @@
     }
   },
   "mob/mud_boar": {
-    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 32
+      "health": 24
     }
   },
   "mob/corrupted_wolf": {
-    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 41
+      "health": 31
     }
   },
   "skill/fireball": {
@@ -738,9 +894,9 @@
     }
   },
   "mob/eave_gargoyle": {
-    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto.",
+    "porque": "O Aprendiz só tem o golpe básico (decisão do usuário, 2026-12-25), que bate metade do que batia: a vida dos mobs dos níveis 1 a 4 desce junto. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 25
+      "health": 16
     }
   },
   "skill/arcane_bolt": {
@@ -757,18 +913,174 @@
     }
   },
   "mob/champion_shade": {
-    "porque": "Na fase 3 a sombra solta quase não pesava (0,05 vida por minuto) e esperava até 2 s entre golpes. Paciência curta e dano 26 (era 20): 0,1 vida por minuto, sempre com a mancha no chão antes.",
+    "porque": "Fase 3 (2026-12-27): passava 19% do tempo atordoada e esperava a vez dele. Atordoa menos (26 ticks, a cada 170), aperta junto com ele (press) e volta antes a cada golpe; dano 26 para 40, para acompanhar a vida do nível 20. Sem ela a mesma fase fica mais curta e dói menos (variante sem_sombra). Varrida e mergulho aprovados: só recarga mudou. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
       "model.boss.ai.phases[0].patience_min": 4,
       "model.boss.ai.phases[0].patience_max": 14,
       "model.boss.ai.phases[0].recovery": 0.85,
-      "damage": 26
+      "damage": 40,
+      "model.boss.partner.press": true,
+      "model.boss.ai.memory": [
+        0.0,
+        0.4
+      ],
+      "model.boss.minion.stagger.stun_ticks": 26,
+      "model.boss.minion.stagger.stun_cooldown": 170,
+      "model.attacks[shade_cleave].cooldown_ticks": 55,
+      "model.attacks[memory_bite].cooldown_ticks": 55,
+      "model.attacks[memory_bite].recharge_ticks": 200,
+      "model.attacks[dive_cut].cooldown_ticks": 45,
+      "model.attacks[dive_cut].recharge_ticks": 100,
+      "model.attacks[claw_pull].cooldown_ticks": 45,
+      "model.attacks[rag_sweep].cooldown_ticks": 40,
+      "health": 90,
+      "model.boss.minion.stagger.strong": 2.6
     }
   },
   "mob/faceless_soldier": {
-    "porque": "Voltam de tempos em tempos na fase 2; com 90 cada um pedia duas skills e a fase dobrava de tempo.",
+    "porque": "Um golpe cada e caem. Vida 57 (130 na escala velha) e dano 34 acompanham o nível 20: uma ou duas skills derrubam um. Vida na escala de 2026-12-27 (BALANCO_COMBATE.md, seção 10): desceu junto com o dano do jogador, a luta dura o mesmo.",
     "valores": {
-      "health": 70
+      "health": 57,
+      "damage": 34
+    }
+  },
+  "attribute/strength": {
+    "porque": "Escala dos números (2026-12-27, pedido do usuário: 11.500 de vida já no primeiro ato). O inchaço vinha do que cada ponto de atributo soma: do nível 1 ao 20 o ataque ia de 6 a 40. A base e a arma ficam quase iguais, cada ponto de FOR e INT soma cerca de um terço, e a vida de cada mob desce pela mesma razão que o dano do jogador no nível dele: a luta dura o mesmo. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "per_point.physical_max": 0.35
+    }
+  },
+  "attribute/intelligence": {
+    "porque": "Escala dos números (2026-12-27, pedido do usuário: 11.500 de vida já no primeiro ato). O inchaço vinha do que cada ponto de atributo soma: do nível 1 ao 20 o ataque ia de 6 a 40. A base e a arma ficam quase iguais, cada ponto de FOR e INT soma cerca de um terço, e a vida de cada mob desce pela mesma razão que o dano do jogador no nível dele: a luta dura o mesmo. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "per_point.magic_power": 0.7
+    }
+  },
+  "equipment/guild_sword": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 4.5
+    }
+  },
+  "equipment/iron_dagger": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 4
+    }
+  },
+  "equipment/iron_greatsword": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 4
+    }
+  },
+  "equipment/iron_katar": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 4
+    }
+  },
+  "equipment/iron_mace": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 4
+    }
+  },
+  "equipment/iron_spear": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 4
+    }
+  },
+  "equipment/iron_war_axe": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 4
+    }
+  },
+  "equipment/short_sword": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 4
+    }
+  },
+  "equipment/steel_short_sword": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 5
+    }
+  },
+  "equipment/veiled_short_sword": {
+    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.physical_attack": 5
+    }
+  },
+  "skill/arcane_barrier": {
+    "porque": "Escala dos números (2026-12-27): o Poder Mágico caiu e o dano dos mobs não. O escudo absorve em cada nível o mesmo que absorvia.",
+    "valores": {
+      "events[shield].amount.power": 250,
+      "ranks.values.'events.shield.amount.power'": [
+        250,
+        300,
+        350,
+        385,
+        415
+      ]
+    }
+  },
+  "mob/wendigo": {
+    "porque": "Só a vida, pela escala dos números (2026-12-27). BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "health": 135
+    }
+  },
+  "skill/thor_wrath": {
+    "porque": "Skill antiga, com dano por INT e não por Poder Mágico: a mesma escala das outras (2026-12-27).",
+    "valores": {
+      "events[0].amount.base": 8,
+      "events[0].amount.per.int": 0.54,
+      "events[1].amount.base": 3,
+      "events[1].amount.per.int": 0.25
+    }
+  },
+  "skill/tornado": {
+    "porque": "Skill antiga, com dano por INT e não por Poder Mágico: a mesma escala das outras (2026-12-27).",
+    "valores": {
+      "events[1].amount.base": 2,
+      "events[1].amount.per.int": 0.14
+    }
+  },
+  "skill/tornado_march": {
+    "porque": "Skill antiga, com dano por INT e não por Poder Mágico: a mesma escala das outras (2026-12-27).",
+    "valores": {
+      "events[2].amount.base": 2,
+      "events[2].amount.per.int": 0.14
+    }
+  },
+  "skill/water_jet": {
+    "porque": "Skill antiga, com dano por INT e não por Poder Mágico: a mesma escala das outras (2026-12-27).",
+    "valores": {
+      "events[1].damage.base": 6,
+      "events[1].damage.per_int": 0.43
+    }
+  },
+  "attribute/vitality": {
+    "porque": "Escala dos números (2026-12-27): com a FOR somando menos, tudo em VIT com escudo passou a vencer sempre. A VIT dá 8 de vida (era 10) e cada nível 7 (era 5): a build comum fica com a mesma vida, tanque perde um décimo. BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "per_point.max_health": 8
+    }
+  },
+  "equipment/veil_staff": {
+    "porque": "Escala dos números (2026-12-27). BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.magic_power": 13
+    }
+  },
+  "equipment/veil_staff_pulse": {
+    "porque": "Escala dos números (2026-12-27). BALANCO_COMBATE.md, seção 10.",
+    "valores": {
+      "stats.magic_power": 13
     }
   }
 }

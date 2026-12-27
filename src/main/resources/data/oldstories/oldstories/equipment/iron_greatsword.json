@@ -4,7 +4,7 @@
   "family": "greatsword",
   "tier": 1,
   "stats": {
-    "physical_attack": 5
+    "physical_attack": 4
   },
   "requires": {
     "attributes": {

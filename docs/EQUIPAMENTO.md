@@ -151,7 +151,8 @@ A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quand
     `StatFormulas` (vida, mana, stamina, esquiva) saíram do Java. Números iniciais: FOR +1 teto; DES +1% piso, +1
     precisão, +3 conjuração; AGI +3 stamina, +0,5/s recuperação, +1% ataque, +1% fôlego e +0,5% distância de esquiva;
     SOR +0,5% crítico, +1% chance de efeito; VIT +10 vida, +1 defesa, +0,8% controle, +1% empurrão; INT +8 mana, +1
-    resistência, +0,8% efeitos mágicos. Vida, mana e stamina de base iguais às de antes.
+    resistência, +0,8% efeitos mágicos. Vida, mana e stamina de base iguais às de antes. **Desde 2026-12-27** (BALANCO_COMBATE, seção 10): FOR +0,35
+    teto, INT +0,7 Poder Mágico (era 2), VIT +8 vida, cada nível +7 de vida (era 5); ferro 4, aço 5 de ataque (eram 5 e 8).
   - **FOR aceita pontos.** A conjuração passou da AGI para a DES. A esquiva tem janela de invulnerabilidade fixa e
     fadiga: cada esquiva colada (1,5 s) custa +50%, menos o que a AGI tira; a AGI também alonga o dash.
   - **Dano físico × mágico:** tag de dano `oldstories:magic` (skills e magia vanilla); o resto é físico. Mobs têm

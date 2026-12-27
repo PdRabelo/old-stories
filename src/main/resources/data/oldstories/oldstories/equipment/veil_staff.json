@@ -4,7 +4,7 @@
   "family": "staff",
   "tier": 2,
   "stats": {
-    "magic_power": 15,
+    "magic_power": 13,
     "max_mana": 20
   },
   "requires": {

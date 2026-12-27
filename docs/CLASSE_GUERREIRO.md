@@ -305,7 +305,7 @@ Paga vida em vez de stamina e dá um golpe muito forte. Não sai se a vida atual
 
 | Rank | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Custo (% da vida máxima) | 6% | 6% | 6% | 6% | 6% |
+| Custo (% da vida máxima) | 4% | 4% | 4% | 4% | 4% |
 | Potência | 300% | 340% | 380% | 420% | 460% |
 | Recarga (s) | 8 | 8 | 7,5 | 7,5 | 7 |
 
@@ -320,7 +320,7 @@ Por alguns segundos, seus golpes curam uma parte do dano causado.
 | Rank | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Duração (s) | 6 | 6 | 7 | 7 | 8 |
-| Cura (% do dano causado) | 6% | 7% | 8% | 9% | 10% |
+| Cura (% do dano causado) | 12% | 14% | 16% | 19% | 22% |
 | Stamina | 20 | 20 | 20 | 20 | 20 |
 | Recarga (s) | 25 | 24 | 23 | 22 | 20 |
 

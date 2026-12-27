@@ -4,7 +4,7 @@
   "family": "sword",
   "tier": 1,
   "stats": {
-    "physical_attack": 6
+    "physical_attack": 4.5
   },
   "durability": 300
 }

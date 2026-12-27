@@ -12,7 +12,7 @@
     "mana_regen": 1.0
   },
   "per_level": {
-    "max_health": 5,
+    "max_health": 7,
     "max_mana": 3
   },
   "caps": {

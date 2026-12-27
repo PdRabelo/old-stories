@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/crypt_watcher.png",
-  "size": "large", "health": 950,
+  "size": "large", "health": 485,
   "damage": 18,
   "defense": 10,
   "speed": 0.25,

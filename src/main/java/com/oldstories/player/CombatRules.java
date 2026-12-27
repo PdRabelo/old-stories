@@ -140,7 +140,7 @@ public final class CombatRules {
         static final Rules DEFAULT = new Rules(
                 Map.of("max_health", 100F, "max_mana", 50F, "max_stamina", 100F, "stamina_regen", 25F,
                         "physical_max", 2F, "physical_floor", 40F, "crit_bonus", 40F, "mana_regen", 1F),
-                Map.of("max_health", 5F, "max_mana", 3F),
+                Map.of("max_health", 7F, "max_mana", 3F),
                 Map.of("physical_floor", 95F, "crit_chance", 75F, "cc_reduction", 60F, "magic_effect_resistance", 60F,
                         "knockback_resistance", 80F, "dodge_fatigue_reduction", 90F),
                 Hit.DEFAULT, Dodge.DEFAULT, 0.25F, 3, OutOfCombat.DEFAULT, Potion.DEFAULT, SkillUse.DEFAULT);

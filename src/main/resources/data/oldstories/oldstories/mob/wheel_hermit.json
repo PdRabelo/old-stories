@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/wheel_hermit.png",
-  "size": "small", "health": 35,
+  "size": "small", "health": 26,
   "damage": 9,
   "defense": 4,
   "speed": 0.24,

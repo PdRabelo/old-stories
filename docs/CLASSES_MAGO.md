@@ -52,7 +52,7 @@ comum é longo demais: uma quest de 10 lobos) e se ajusta aos poucos. O alvo des
 - **O Mago não esquiva** (decidido 2026-12-24): a esquiva do Alt é da classe (`stats.can_dodge`), e a vantagem do Mago é a distância.
   A fuga dele é o Piscar. O Aprendiz também não tem, para ninguém perder a esquiva ao virar Mago.
 - **Troca para Mago:** quest de classe por volta do nível 5 (arco de quest pelo `/quest`).
-- **Evolução no nível 20**, depois do fim do Ato 1 (nível 15). O Ato 1 inteiro é jogado como Mago.
+- **Evolução no nível 20**, junto com o fim do Ato 1 (nível 20, decidido em 2026-12-27; era 15). O Ato 1 inteiro é jogado como Mago.
 - **Regra do Ragnarok (decidida):** para evoluir, gastar todos os pontos do Mago. Na 2ª classe, os pontos novos
   também podem ir para a árvore do Mago.
 - **Reset de pontos:** num NPC, com custo. Detalhe para depois.
@@ -71,7 +71,8 @@ para o Arcanista, conforme o GDD).
 - Toda skill de dano troca `base + per_int` por **`power`: porcentagem do Poder Mágico**. Balancear uma skill vira
   mexer num número só; INT e cajado sobem todas juntas.
 - Aparece na ficha do personagem e na dica da skill ("dá 60% do Poder Mágico = 24").
-- Chute inicial: 2 por ponto de INT, mais o valor do cajado. A calculadora (C3) fixa a curva.
+- **Hoje (2026-12-27): 0,7 por ponto de INT e o valor do cajado** (13 no do Véu): 19 no nível 5 e 40 no 20. Era 2 por ponto e cajado 15;
+  a escala inteira baixou junto com a vida dos mobs (BALANCO_COMBATE, seção 10). Números absolutos de dano escritos antes disso valem na escala velha.
 
 ## 4. Mana
 
@@ -499,7 +500,7 @@ Pendente:
 `art/forge/out/lab/calc/<build>-<proposta>/index.html` (tabela por nível, fatias, gráfico da mana) e o `resumo.txt`.
 - **Personagem igual ao do jogo:** a mesma conta do `CharacterStats` (base, por nível, por ponto de atributo,
   equipamento, passivas, tetos) com o personagem de referência do laboratório (`personagens/mage.json`: 2/3 dos
-  pontos em INT, cajado do Véu). Nível 5: INT 9, Poder Mágico 33, mana 154, +2,8/s. Nível 20: INT 39, 93, 439, +8,8/s.
+  pontos em INT, cajado do Véu). Nível 5: INT 9, Poder Mágico 19 (33 na escala velha), mana 154, +2,8/s. Nível 20: INT 39, 40 (93), 439, +8,8/s.
 - **Skills lidas do JSON no rank da build** (os ranks pela conta da forja, `ranks.py`): dano de cada acerto (as
   formas do `Amount`: `base`, `per_int`, `per`, `power`), quantos acertos o mesmo alvo leva (`every`, `until`,
   `hit_interval`, como o `SkillRun`), conjuração (com a velocidade de conjuração), recarga, mana, estados que deixa.

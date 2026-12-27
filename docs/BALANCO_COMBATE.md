@@ -219,6 +219,9 @@ Da pasta `art/`:
 python -m forge lab balanco base --lote NOME                 todos os mobs × builds × níveis (~6 min)
 python -m forge lab balanco restrito stubble_reaper --lote R  só uma skill, sem cada skill, sem esquivar...
 python -m forge lab balanco ver r3a --contra final --restritos rr3a --abrir
+python -m forge lab balanco chefe fallen_champion --lote C   a bateria de um chefe com fases (seção 9)
+python -m forge lab balanco armas --lote A                   a mesma build com cada arma (seção 10.3, ~5 min)
+python -m forge lab balanco compara antes depois             duas linhas de base lado a lado
 python -m forge lab balanco aplicar                           repõe os números depois de rodar uma forja
 ```
 
@@ -343,9 +346,179 @@ A página com o antes e depois: `art/forge/out/lab/balanco/r3a.html`.
 
 **Mobs e recursos**
 8. **Poção de cura** com metade da vida: a barra sobe aos poucos por 10 s. Beber antes do perigo parece natural?
-9. **Campeão Caído** (`/oldstories setlevel 15`, no salão): sobra tempo com ele parado nas fases 2 e 3?
+9. **Campeão Caído** (`/oldstories setlevel 20`, no salão): sobra tempo com ele parado nas fases 2 e 3?
 10. **Ceifador de Restolho** (nível 6): corra dele. A Passada puxa você de volta? A Ceifa às vezes demora mais para sair?
 11. **Vigia do Sepulcro** (nível 8): ande em círculo. Parte dos raios tem de pegar; mudar de lado quando o fio trava salva.
 12. **Sino-do-Céu** (nível 12) com um mago: o trio alcança você?
 13. **Elementalista:** Tremor e, em seguida, Lança carregada. O Esmagar sai sem pressa sobre-humana?
 14. **Guardião:** segure o escudo num combo. O dano que passa parece pequeno o bastante para valer o escudo?
+
+## 9. O chefe com fases: Campeão Caído no nível 20 (2026-12-27)
+
+Pedido do usuário: nível 20, balanço final com builds, níveis e jeitos de jogar diferentes, das duas classes, e a resposta golpe a golpe (o
+que repete, o que erra, o que não dá para desviar, o que não aparece, se a sombra serve para alguma coisa).
+
+### 9.1 A bateria
+`python -m forge lab balanco chefe <mob>` (de `art/`) junta cinco perguntas num lote só e escreve a ficha no terminal e a página
+`out/lab/balanco/<lote>_chefe.html`:
+
+| Parte | O que responde |
+|---|---|
+| principais | as builds da árvore em novato, médio e bom |
+| extras | builds tortas (tudo em força, tudo em vida, sem rumo) e armas menos comuns |
+| níveis | o médio chegando 5 e 2 níveis abaixo e 2 acima |
+| oráculo | quem reage perfeito: o que ainda acerta é golpe sem saída |
+| variantes | a mesma luta sem uma peça (`variantes_mob.json`: sem a sombra, sem os soldados) |
+
+Opções: `--lote <nome>`, `--contra <lote antigo>` (põe o antes em cinza), `--achados <arquivo>` (uma linha por achado), `--ver` (só lê o lote já
+lutado), `--abrir`.
+
+**Medidas novas** (`chefe.py`): parte de cada golpe por fase; vaivém A-B-A; diferentes a cada cinco; acerto por uso e por corte; **desviado**
+(o jogador leu e saiu) separado de **no vazio** (não tinha ninguém ali); chance de levar o golpe por resposta (esquiva, andar, escudo); e, da
+sombra, golpes por minuto, quanto ameaça, o que vira cada investida e o maior tempo parada.
+
+### 9.2 Resultado
+> Medido na escala velha de números (vida 11500). A escala mudou no mesmo dia, com mais lutas por build: o resultado que vale está em 10.4.
+
+Lote `campeao_final` (441 lutas) contra `n20a` (351 lutas, números antigos), builds jogadas com técnica.
+
+| | antes | agora |
+|---|---|---|
+| Vitória novato / médio / bom | 100 / 100 / 100% | **13 / 61 / 80%** |
+| Médio: Mago e Guerreiro | 100 e 100% | **61 e 62%** |
+| Duração (médio) | 141 s | 213 s (Mago 249, Guerreiro 196) |
+| Ar morto | 11% | 10% (Mago 14 / 12 / 12% por fase; Guerreiro 7 / 7 / 8%) |
+| Vaivém A-B-A por fase | 22 / 16 / 20% | 8 / 7 / 10% |
+| Vitória sem a sombra (71% com ela) | | 96% |
+
+- **Por build (médio):** Guardião 79%, Arcanista 71%, Sacrifício 57%, Elementalista 50%, Ímpeto 50%. São 14 lutas por build: diferença de menos de uns 20
+  pontos é ruído.
+- **Por nível (médio):** 15 = 0%, 18 = 20%, 20 = 61%, 22 = 90%.
+- **Cada fase aperta mais:** a vida perdida por minuto sobe de 40 para 49 e 70% no Mago, e de 53 para 78 e 89% no Guerreiro.
+
+### 9.3 Erros do jogo que a medição achou
+| Erro | Conserto |
+|---|---|
+| em 1 de cada 15 lutas ele saltava do pilar para dentro de uma parede | `BossMoveRunner.clearLanding`: confere se cabe no pouso e se o arco está livre |
+| a sombra **esquecia o jogador** atrás de um pilar e ficava parada até 8 s | `GeoRpgMob.ownerTarget`: o invocado caça quem o chefe caça |
+| a sombra prendia na quina do pilar (os olhos veem, o corpo não passa) | `ShadeCombatGoal.detour`: 5 ticks parada, contorna |
+| cada magia erguia e empurrava o Campeão | `knockback_resistance` no JSON do mob |
+
+### 9.4 Números
+Todos em `numeros.json`, com o porquê. Vida 7600 → 11500 (5000 na escala nova, seção 10), dano 28,5 → 42; os combos doem menos por corte e os golpes de longe mais; leque e fenda só de mais
+longe; a sombra aperta junto (`press`) e fica menos atordoada; `memory` (o golpe recém-usado pesa menos no sorteio). **Golpe de Sangue:** custo 6% → 4% da vida, e
+o espadão bate cheio (era 85%).
+
+### 9.5 O que continua desigual
+- **Lança e maça** venciam menos que as outras armas. Resolvido em 10.3.
+- **Corte atrasado** é o golpe mais usado (19 a 25%) e acerta pouco (6% no Mago, 27% no Guerreiro). É lido e desviado, quase nunca no vazio: serve para encurtar a distância.
+- **Contra-ataque da guarda** sai em até 1% dos golpes: só quando o jogador bate na guarda dele com golpe fraco.
+- **Soldados:** 71% de vitória com eles, 80% sem. A diferença cabe no ruído.
+- **Tudo em vida** (Mago resistente) nunca vence: a luta passa de 7 minutos e as poções acabam.
+
+### 9.6 Roteiro de teste no jogo
+Compilar servidor e cliente. `/oldstories setlevel 20`, no salão.
+1. **Do começo ao fim, com cada classe.** Deu uns 3 a 4 minutos? Perder parece justo?
+2. **Fase 1:** ele alterna os golpes, ou você sente que repete o Corte atrasado?
+3. **Fase 1 e 2, Guerreiro:** o leque e a fenda de perto dão para rolar?
+4. **Fase 3:** fique atrás de um pilar. A sombra vem atrás de você, sem parar no ar?
+5. **Fase 3:** a sombra aperta na medida, ou vira bagunça com os dois ao mesmo tempo? É o que o laboratório não sabe dizer.
+6. **Sacrifício:** o Golpe de Sangue a 4% ainda parece uma troca?
+
+## 10. A escala dos números, e as armas (2026-12-27)
+
+Pedido do usuário: 11.500 de vida já no primeiro ato é número demais. Manter as proporções e diminuir os números absolutos; e acertar a lança e a maça.
+
+### 10.1 De onde vinha o inchaço
+Do que cada ponto de atributo soma. Um ponto de FOR dava 1 de ataque e um de INT dava 2 de Poder Mágico, então o ataque ia de 8 no nível 1 a 49 no 20, e a vida dos mobs
+tinha de correr atrás. Dividir tudo por um número só não resolve: o começo ficaria com espada de 1 de ataque, e a subida seria igual. A saída foi **achatar a subida**:
+
+| | antes | agora |
+|---|---|---|
+| FOR, por ponto | 1 de ataque | **0,35** |
+| INT, por ponto | 2 de Poder Mágico | **0,7** |
+| VIT, por ponto | 10 de vida | **8** |
+| Vida por nível | 5 | **7** |
+| Arma de ferro / aço | 5 / 8 | **4 / 5** |
+| Cajado do Véu | 15 | **13** |
+
+O que isso dá, com 2 pontos por nível no atributo principal:
+
+| Nível | Ataque físico | Poder Mágico | Vida (sem VIT) |
+|---|---|---|---|
+| 1 | 8 → 6 | 17 → 14 | 100 → 100 |
+| 5 | 16 → 9 | 33 → 19 | 120 → 128 |
+| 20 | 49 → 20 | 93 → 40 | 195 → 233 |
+| 50 | 109 → 41 | 213 → 82 | 345 → 443 |
+
+No nível 50, um chefe com a duração do Campeão pediria uns **10 mil** de vida; na escala velha, uns 26 mil.
+
+**Vida dos mobs** (o dano deles não mudou): cada um desceu o tanto que o dano do jogador desceu no nível dele.
+
+| Mob | antes | agora | | Mob | antes | agora |
+|---|---|---|---|---|---|---|
+| Bocudo do Vau | 7 | 5 | | Sino-do-Céu | 105 | 51 |
+| Gárgula de Beiral | 25 | 16 | | Wendigo | 260 | 135 |
+| Sapo-boi do Brejo | 30 | 22 | | Gárgula de Torre | 310 | 170 |
+| Lobo | 32 | 25 | | Ceifador de Restolho | 400 | 225 |
+| Javali-de-barro | 32 | 24 | | Vigia do Sepulcro | 950 | 485 |
+| Ermitão-roda | 35 | 26 | | Soldado sem Rosto | 130 | 57 |
+| Lobo Corrompido | 41 | 31 | | Sombra do Campeão | 200 | 90 |
+| | | | | **Campeão Caído** | 11500 | **5000** |
+
+**Foi junto, para não mudar de força:** a Barreira Arcana (o escudo era uma fatia do Poder Mágico), a cura da Lâmina Faminta (uma fatia do dano), a guarda do Campeão e o
+atordoamento da sombra (contam dano), as magias antigas com INT na conta e o tamanho do número de dano na tela. A ficha do personagem mostra o ataque com uma casa decimal.
+
+**A primeira tentativa** achatava mais (0,25 por FOR, 0,5 por INT, chefe em 4.400). Aí quem punha tudo em vida e escudo vencia sempre: o dano era quase todo da arma, e a força não
+valia o ponto.
+
+### 10.2 As lutas continuaram as mesmas?
+`balanco compara escala_antes escala_final2`, 467 lutas de cada lado: por mob, a duração ficou entre 0,90 e 1,06 da antiga e a vitória não saiu do lugar nos mobs comuns.
+
+### 10.3 As armas
+`python -m forge lab balanco armas`: a mesma pessoa, a mesma build e os mesmos atributos em 9 mobs; só muda a arma e a maestria dela. É dano por segundo dividido pela mediana.
+
+| | Aprendiz, vau | arma solta | com escudo |
+|---|---|---|---|
+| Espada de ferro | 0,97 → 0,93 | 1,04 → 1,00 | 1,03 → 1,00 |
+| Machado | 1,28 → **1,21** | 1,10 → 1,10 | 1,02 → 0,99 |
+| Lança | 0,86 → 0,90 | 1,09 → 1,06 | 1,01 → 1,02 |
+| Maça | 0,90 → **1,02** | 0,82 → **0,96** | 0,72 → **0,93** |
+| Espadão | 1,08 → 1,03 | 0,90 → **0,97** | |
+
+- **Maça:** era fraca em todas as lutas, não só no chefe. Golpe básico +33%, pesado +24%, força nas skills 240 → 290, e o Golpe Esmagador ganhou reforço com ela.
+- **Lança:** só era fraca do nível 1 ao 4, quando tudo é golpe básico. Básico +20%, pesado +8%. Os 19% contra o Campeão (9.5) eram mais da
+  build que da arma: o Lanceiro põe um quinto dos pontos em Agilidade e luta sem escudo. Continua perdendo (0 de 9) batendo quase o mesmo que o Ímpeto: morre antes.
+- **Espadão:** o Golpe Esmagador bate cheio (era 85%).
+- **Machado:** golpe básico 6% menor (sobrava no Aprendiz) e força nas skills 250 → 270 (faltava no Ímpeto, 10.4).
+
+### 10.4 O Campeão na escala nova
+Lote `campeao_5000`, 511 lutas. Depois dele, dois retoques para aproximar as classes, o machado acima e a defesa mágica 25 → 30, conferidos em `campeao_i` (120 lutas, só o médio).
+
+| | resultado |
+|---|---|
+| Vitória novato / médio / bom | 27 / **60** / 76% (o médio já com os retoques) |
+| Médio: Mago e Guerreiro | **69 e 54%** (antes dos retoques, 73 e 53%) |
+| Médio, por build | Arcanista 71, Guardião 71, Elementalista 67, Ímpeto 50, Sacrifício 42% |
+| Duração (médio) | 203 s |
+| Por nível, 15 / 18 / 20 / 22 | 5 / 10 / 61 / 85% |
+| Sem a sombra | 89%, contra 71% com ela |
+| Sem os soldados | 79%, contra 71% com eles |
+
+Com 24 lutas por build, diferença de menos de uns 15 pontos entre builds é ruído. **O Mago ainda vence mais que o Guerreiro**; os 61 e 62% da seção 9 foram sorte de poucas lutas.
+XP 1500 → 2300: no nível 20 cada nível pede mais XP, e assim a vitória continua valendo cerca de um quarto de nível, como valia no 15.
+
+### 10.5 Para escrever conteúdo novo nesta escala
+- **Arma:** o tier soma pouco (vau 3, ferro 4, aço 5). Quem faz a arma é a sequência, o pesado e a força nas skills, em `weapon_family`.
+- **Skill:** dano em `power` (porcentagem do ataque). Dano fixo ou somado por INT envelhece quando a escala muda.
+- **Escudo, cura ou limite que conta dano:** refazer a conta se o dano mudar de escala. Não aparece em busca por "dano".
+- **Vida de mob:** pelo tempo de luta (seção 5), com `balanco base <mob>`. Não copiar números de documento antigo.
+- **Arma nova:** entra em `ARMAS` (`balanco/armas.py`) e passa pelo teste; de 0,9 a 1,1 está boa.
+
+### 10.6 Roteiro de teste no jogo
+Compilar servidor e cliente. Personagem antigo se ajusta sozinho: os pontos ficam, só vale menos cada um.
+1. **Ficha e números na tela:** o ataque com casa decimal incomoda? O número de dano está de um tamanho bom?
+2. **Lobo e Javali-de-barro no nível 1 a 3**, com as armas do vau: a luta parece a mesma de antes?
+3. **Maça**, solta e com escudo: agora dá vontade de usar?
+4. **Mago com a Barreira:** ela segura o mesmo que segurava?
+5. **O Campeão** no nível 20 (roteiro 9.6).

@@ -49,7 +49,7 @@ public final class DamageNumberRenderer {
                     : Math.max(0.1F, 1F - (age - FADE_START_TICKS) / (ClientDamageNumbers.LIFETIME_TICKS - FADE_START_TICKS));
             int color = ((int) (alpha * 255) << 24) | (entry.kind.color() & 0xFFFFFF);
             // Golpes maiores aparecem um pouco maiores.
-            float scale = BASE_SCALE * (1F + Math.min(1F, entry.amount / 60F) * 0.6F);
+            float scale = BASE_SCALE * (1F + Math.min(1F, entry.amount / 25F) * 0.6F);
             if (entry.kind == DamageNumbers.Kind.FINISH) {
                 scale *= 1.3F;
             }

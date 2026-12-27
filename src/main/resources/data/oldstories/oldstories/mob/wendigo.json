@@ -4,7 +4,7 @@
   "behavior": "melee",
   "scale": 1.0,
   "texture": "oldstories:textures/entity/wendigo.png",
-  "size": "large", "health": 260,
+  "size": "large", "health": 135,
   "damage": 19,
   "defense": 10,
   "speed": 0.29,

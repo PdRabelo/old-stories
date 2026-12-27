@@ -41,6 +41,8 @@ import net.minecraft.world.phys.Vec3;
  *   <li>Textura em {@code assets/<ns>/textures/fx/<nome>.png}: {@code u} atravessa a largura, {@code v} corre ao longo
  *       ({@code uv_length} blocos por repetição); {@code scroll} em repetições por tick (positivo: corre da cabeça para
  *       a cauda).</li>
+ *   <li>{@code smooth}: a fita passa em curva pelos pontos guardados (um por tick), em vez de reta: na ponta de uma arma
+ *       que gira rápido a reta vira quina.</li>
  *   <li>{@code blend}: {@code translucent} (luz do mundo; {@code bright} ignora) ou {@code additive} (soma; textura
  *       preta onde é transparente). Não escreve profundidade (como a malha).</li>
  * </ul>
@@ -68,6 +70,7 @@ final class FxRibbonLayer extends FxLayer {
     final float scroll;
     final boolean additive;
     final boolean bright;
+    final boolean smooth;
     final Vec3 offset;
 
     FxRibbonLayer(JsonObject json, int index) {
@@ -91,6 +94,7 @@ final class FxRibbonLayer extends FxLayer {
         }
         this.additive = blend.equals("additive");
         this.bright = FxJson.bool(json, "bright", additive);
+        this.smooth = FxJson.bool(json, "smooth", false);
         this.offset = FxJson.vec(json, "offset", Vec3.ZERO);
     }
 
@@ -193,8 +197,11 @@ final class FxRibbonLayer extends FxLayer {
             Vec3 b = path.get(i);
             double d = a.distanceTo(b);
             int n = Math.max(1, (int) Math.ceil(d / step));
+            Vec3 ma = smooth ? tangent(path, i - 1).scale(d) : null;
+            Vec3 mb = smooth ? tangent(path, i).scale(d) : null;
             for (int j = 1; j <= n; j++) {
-                dense.add(a.add(b.subtract(a).scale(j / (double) n)));
+                double f = j / (double) n;
+                dense.add(smooth ? hermite(a, ma, b, mb, f) : a.add(b.subtract(a).scale(f)));
                 along.add(s + d * j / n);
             }
             s += d;
@@ -243,6 +250,20 @@ final class FxRibbonLayer extends FxLayer {
             emit(vc, pose, cam, right[i + 1], 1F, v[i + 1], rgba[i + 1], light);
             emit(vc, pose, cam, left[i + 1], 0F, v[i + 1], rgba[i + 1], light);
         }
+    }
+
+    /** A direção do caminho no ponto {@code i}, por bloco andado: com a distância na conta, pontos desiguais não fazem laço. */
+    private static Vec3 tangent(List<Vec3> path, int i) {
+        Vec3 a = path.get(Math.max(0, i - 1));
+        Vec3 p = path.get(i);
+        Vec3 b = path.get(Math.min(path.size() - 1, i + 1));
+        return b.subtract(a).scale(1 / Math.max(1.0E-4, p.distanceTo(a) + p.distanceTo(b)));
+    }
+
+    private static Vec3 hermite(Vec3 a, Vec3 ma, Vec3 b, Vec3 mb, double f) {
+        double f2 = f * f;
+        double f3 = f2 * f;
+        return a.scale(2 * f3 - 3 * f2 + 1).add(ma.scale(f3 - 2 * f2 + f)).add(b.scale(3 * f2 - 2 * f3)).add(mb.scale(f3 - f2));
     }
 
     /**

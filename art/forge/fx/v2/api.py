@@ -142,6 +142,9 @@ SCHEMA = {
         "blend": {"translucent", "additive", "emissive"}, "bright": "bool",
         "color": "color", "alpha": "curve", "fade": "vec2", "ground_tint": "num", "depth": "bool",
         "aim": "bool", "axis": "vec", "along": "curve", "move": "obj:x,y,z",
+        "rim": "obj:color,strength,power", "soft": "num",
+        "tether": "bool", "sag": "curve", "splay": "num", "snap": "num", "tether_at": "num",
+        "squash": "vec2", "roll": "num", "clear": "vec2",
     },
     "sheet": {
         "plane": {"stand", "lay", "face"}, "radius": "curve", "width": "curve", "taper": "curve", "pivot": "num",
@@ -173,6 +176,7 @@ SCHEMA = {
     },
     "screen": {
         "color": "color", "alpha": "curve", "vignette": "num", "texture": "str", "range": "vec2", "flash": "bool", "own_only": "bool",
+        "from_side": "bool", "band": "num",
     },
     "hue_keep": {
         "strength": "curve", "hue": "vec2", "soft": "num", "min_sat": "num",
@@ -180,12 +184,12 @@ SCHEMA = {
     "ribbon": {
         "age": "num", "max_length": "num", "min_step": "num", "width": "curve", "color": "color", "alpha": "curve",
         "texture": "str", "uv_length": "num", "scroll": "num", "blend": {"translucent", "additive"}, "bright": "bool",
-        "offset": "vec",
+        "offset": "vec", "smooth": "bool",
     },
     "blade": {
         "age": "num", "inner": "num", "outer": "num", "color": "color", "alpha": "curve", "texture": "str",
         "blend": {"translucent", "additive"}, "bright": "bool", "demo": "obj:height,radius,from_deg,to_deg",
-        "line": "num", "grow": "curve", "own_scale": "num", "lift": "num",
+        "line": "num", "grow": "curve", "own_scale": "num", "lift": "num", "smooth": "bool", "arc": "bool", "edge": "num",
     },
     "camera_shake": {
         "intensity": "curve", "pulse": "obj:every,decay,floor", "range": "vec2", "freq": "num", "roll": "num",
@@ -268,7 +272,19 @@ class Fx:
         Malha deitada: `axis` [x, y, z] é para onde a altura dela aponta, na base do efeito; `aim=True` faz a altura apontar para a
         direção 3D viva do efeito (projétil: a velocidade; preso a alguém: o olhar; solto: a direção do pacote), para cima e para
         baixo também. `along` (curva, blocos) desliza a malha no próprio eixo e `move` {x, y, z} (curvas, blocos) soma ao
-        `offset` no tempo da camada: a peça que voa até o lugar dela. Exemplo: `stone_lance.py`. Na prévia, `motion["aim"]`."""
+        `offset` no tempo da camada: a peça que voa até o lugar dela. Exemplo: `stone_lance.py`. Na prévia, `motion["aim"]`.
+        **Volume** (tubos e esfera): `rim` {color, strength, power} acende a silhueta pelo ângulo da câmera e `soft` (0..1) a apaga
+        (fumaça grossa). Sem um dos dois, malha lisa de cor escura lê como recorte de papel (crítica do usuário aos espinhos da
+        sombra, 2026-12-25). Corpo curvo: `lean` + `sway`, `profile` que afina, 8 segmentos ou mais.
+        **Corda** (`tether=True`, com `"tether": true` no cue de osso): vai do osso até o peito do alvo, quadro a quadro; `height` é
+        a fração do caminho (1 chega), `sag` a barriga em blocos, `splay` espalha a chegada, `snap` a distância em que arrebenta, `tether_at` a altura
+        da chegada (0,62 peito, 0,9 olhos).
+        Exemplo: os fios da garra em `shade_blows.py`. Num efeito de linha inteira (`air_fx` do passo ou do corte de chefe) a corda vai de uma
+        ponta à outra da linha.
+        **Rasgo** (`squash` [x, z], `roll`): achata a seção do tubo; com `profile` de lente e `squash=(1, 0.2)`, um corte no ar que tem
+        barriga visto de lado. Exemplo: `champion_rift.py`.
+        **Perto dos olhos** (`clear` [some, inteira], blocos): a peça apaga com a câmera perto da origem do efeito; use em todo acerto no corpo
+        do alvo, senão a marca vira uma tábua na tela de quem apanhou."""
         return self.layer("mesh", name, at, **kw)
 
     def sheet(self, name, at=0, **kw):
@@ -303,7 +319,9 @@ class Fx:
     def screen(self, name, at=0, **kw):
         """Sobreposição na tela de quem está perto (FxScreenLayer): cor, alfa, vinheta (textura esticada) e `range`
         [cheio, some] em blocos. `flash=True` marca clarão: a opção "reduzir clarões" corta a camada.
-        `own_only=True`: só na tela de quem carrega o efeito, em qualquer câmera (a distância não conta)."""
+        `own_only=True`: só na tela de quem carrega o efeito, em qualquer câmera (a distância não conta).
+        `from_side=True`: aviso de fora da vista; a textura (pintada para a borda ESQUERDA, 64x64) entra pelo lado em que a origem
+        está e some quando ela está na tela; `band` = largura, em fração da altura da tela."""
         return self.layer("screen", name, at, **kw)
 
     def hue_keep(self, name, at=0, **kw):
@@ -322,7 +340,8 @@ class Fx:
         """Fita que segue o caminho andado (FxRibbonLayer): tira virada para a câmera da posição de agora para trás,
         até `age` ticks e `max_length` blocos; `width`, `color` e `alpha` ao longo dela (0 cabeça, 1 cauda); textura
         em `textures/fx/<nome>.png` com `uv_length` blocos por repetição e `scroll` repetições/tick. Só se lê numa
-        instância que anda (projétil, zona): na prévia, `PREVIEW["motion"]`."""
+        instância que anda (projétil, zona, osso): na prévia, `PREVIEW["motion"]`. `smooth=True`: curva pelos pontos, sem quina
+        (use sempre que ela for presa a um osso que gira)."""
         return self.layer("ribbon", name, at, **kw)
 
     def blade(self, name, at=0, **kw):
@@ -334,7 +353,9 @@ class Fx:
         `line` (largura em blocos): em vez do rastro, uma tira virada para a câmera em cima do osso como ele está agora,
         de `inner` até `inner + (outer - inner) * grow`; `grow`, `color` e `alpha` na vida da camada (0..1); textura com
         `u` do punho à ponta e `v` na largura. É o que fica no fio de uma arma parada. `lift` (blocos) puxa a tira para a
-        câmera: 0,1 na arma e 0,2 no braço, senão ela some dentro da peça."""
+        câmera: 0,1 na arma e 0,2 no braço, senão ela some dentro da peça. `smooth=True`: borda redonda em giro rápido (use em todo rastro novo).
+        `arc=True`: o `v` da textura corre no comprimento do arco, não na idade: a textura desenha a lua do corte já no quadro do impacto.
+        `edge` (blocos): em vez do leque, só o caminho da ponta, numa fita virada para a câmera: o corte que vem reto em quem olha não some."""
         return self.layer("blade", name, at, **kw)
 
     # ------------------------------------------------------------------ medidas (mesma conta do Java)

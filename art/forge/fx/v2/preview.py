@@ -55,7 +55,7 @@ class Painter:
             img = _debris_sprite(frame) if frame.startswith("@") else self.sprites.image(frame)
             if img is None:
                 img = Image.new("RGBA", (8, 8), (255, 0, 255, 255))   # sprite que falta: magenta
-            img = img.resize((d, d), Image.BILINEAR if d > img.width else Image.LANCZOS)
+            img = img.resize((d, d), Image.NEAREST if d > img.width else Image.LANCZOS)      # ampliado fica em pixel, como no jogo
             if r:
                 img = img.rotate(r * 22.5, Image.BILINEAR)
             a = np.asarray(img, np.float32) / 255.0
@@ -231,12 +231,17 @@ class Painter:
             col = np.asarray(L.color.at(t), np.float32)
             if L.ground_tint > 0:
                 col = col * (1 + (np.asarray(self.ground_rgb, np.float32) - 1) * L.ground_tint)
+            front = None
+            if L.shaded:                                  # volume (`rim`, `soft`): só a parede da frente, como no jogo
+                eye = np.asarray(cam.R[2], float) * 1e4
+                col, alpha, front = L.shade(pos, col, alpha, eye, t)
+                col, front = col.reshape(-1, 3).astype(np.float32), front.reshape(-1)
             rgb = sample[:, :3] * col
             a = sample[:, 3] * alpha.reshape(-1)
             pts = cam.project(pos.reshape(-1, 3))
             facing = nrm.reshape(-1, 3) @ cam.R[2] > 0
             add = L.blend == "additive"
-            groups = (facing, ~facing) if L.form in MESH_TUBES or L.form == "sphere" else (np.ones(len(a), bool),)
+            groups = (front,) if front is not None else (facing, ~facing) if L.form in MESH_TUBES or L.form == "sphere" else (np.ones(len(a), bool),)
             for sel in groups:
                 if not sel.any():
                     continue
@@ -345,6 +350,9 @@ class Painter:
             A = np.asarray([s[0] for s in strip], np.float64)
             B = np.asarray([s[1] for s in strip], np.float64)
             age = np.asarray([s[2] for s in strip], np.float64)
+            vee = np.asarray(L.vs(strip), np.float64)
+            if L.edge:
+                A, B = L.facing(A, B, np.asarray(getattr(cam, "eye", (0.0, 60.0, 60.0)), float))
             span = max(np.linalg.norm(B - A, axis=1).max(), 1e-3)
             path = np.linalg.norm(np.diff(B, axis=0), axis=1).max() * (len(B) - 1)     # o trecho mais rápido não fica pontilhado
             n = max(2, int(math.ceil(path * cam.ppb / 0.6)) + 1)
@@ -360,7 +368,8 @@ class Painter:
             tex = self._texture(L.texture)
             th, tw = tex.shape[:2]
             tx = np.floor(np.broadcast_to(across[None, :], (n, m)) * (tw - 1e-6)).astype(int) % tw
-            ty = np.floor(np.broadcast_to(ai[:, None], (n, m)).clip(0, 0.9999) * th).astype(int) % th
+            vi = vee[j0] * (1 - f[:, 0]) + vee[j0 + 1] * f[:, 0]
+            ty = np.floor(np.broadcast_to(vi[:, None], (n, m)).clip(0, 0.9999) * th).astype(int) % th
             sample = tex[ty, tx].reshape(-1, 4)
             col = np.asarray([L.color.at(x) for x in ai], np.float32)
             al = np.clip(np.asarray([L.alpha.at(x) for x in ai], np.float32), 0, 1)
@@ -454,7 +463,30 @@ class Painter:
         np.clip(img, 0, 1, out=img)
         return img
 
-    def screens(self, img, frame_screens):
+    def _side(self, img, L, a, col, turn):
+        """`FxClient.side`: a textura (pintada para a borda esquerda) entra pelo lado em que a origem está."""
+        h, w = img.shape[:2]
+        b = int(round(h * L.band))
+        tex = self.sprites.texture(L.texture) or Image.new("RGBA", (2, 2), (255, 0, 255, 255))
+        for i, k in enumerate(L.sides(turn)):
+            if k <= 0.003:
+                continue
+            im = tex.resize((b, h if i < 2 else w), Image.NEAREST)
+            t = np.asarray(im, np.float32) / 255
+            if i == 1:
+                t = t[:, ::-1]
+            if i == 2:
+                t = np.transpose(t, (1, 0, 2))[::-1]
+            reg = img[:, :b] if i == 0 else img[:, w - b:] if i == 1 else img[h - b:]
+            al = t[..., 3:4] * a * k
+            reg *= 1 - al
+            reg += t[..., :3] * col * al
+
+    def screens(self, img, frame_screens, turn=0.0, dist=None):
+        """`turn`: graus entre a mira da câmera e a origem do efeito (camada com `from_side`); `dist`: blocos até ela (`range`)."""
+        return self._screens(img, frame_screens, turn, dist)
+
+    def _screens(self, img, frame_screens, turn, dist=None):
         """Sobreposição de tela (`FxScreenLayer`): a parte chapada e a vinheta (textura esticada no quadro)."""
         h, w = img.shape[:2]
         for L, t in frame_screens:
@@ -463,10 +495,13 @@ class Painter:
         for L, t in frame_screens:
             if isinstance(L, sim.HueKeepLayer):
                 continue
-            a = min(1.0, max(0.0, L.alpha.at(t)))
+            a = min(1.0, max(0.0, L.alpha.at(t))) * L.fall(dist, self.scale)
             if a <= 0.003:
                 continue
             col = np.asarray(L.color.at(t), np.float32)
+            if L.from_side:
+                self._side(img, L, a, col, turn)
+                continue
             flat = a if L.texture is None else a * (1 - L.vignette)
             if flat > 0.003:
                 img *= 1 - flat

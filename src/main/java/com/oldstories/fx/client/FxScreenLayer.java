@@ -21,8 +21,10 @@ import net.minecraft.world.phys.Vec3;
  *                                          a vinheta vira tela inteira
  *  "range": [8, 22],                       distância da câmera à origem (blocos × escala): cheio até o primeiro,
  *                                          some no segundo
- *  "own_only": true}                       só na tela de quem carrega o efeito (preso a ele, ou dele), em primeira ou
+ *  "own_only": true,                       só na tela de quem carrega o efeito (preso a ele, ou dele), em primeira ou
  *                                          terceira pessoa; a distância não conta
+ *  "from_side": true, "band": 0.3}         aviso de fora da vista: a textura entra pela borda do lado em que a origem está (e
+ *                                          não aparece com ela na tela); "band" = largura, fração da altura da tela
  * </pre>
  *
  * <p>{@code flash: true} marca clarão: a opção "reduzir clarões" ({@link FxSettings#reduceFlashes}) corta a camada.
@@ -36,6 +38,8 @@ final class FxScreenLayer extends FxLayer {
     final float far;
     final boolean flash;
     final boolean ownOnly;
+    final boolean fromSide;
+    final float band;
 
     FxScreenLayer(JsonObject json, int index) {
         super(json, index);
@@ -53,6 +57,24 @@ final class FxScreenLayer extends FxLayer {
         this.far = Math.max(near + 0.01F, range[1]);
         this.flash = FxJson.bool(json, "flash", false);
         this.ownOnly = FxJson.bool(json, "own_only", false);
+        this.fromSide = FxJson.bool(json, "from_side", false);
+        this.band = Mth.clamp(FxJson.number(json, "band", 0.3F), 0.05F, 1F);
+        if (fromSide && texture == null) {
+            throw new IllegalArgumentException("tela com \"from_side\" sem \"texture\"");
+        }
+    }
+
+    /**
+     * Quanto entra por cada borda [esquerda, direita, embaixo] com a origem a {@code turn} graus da mira (positivo = à direita). Até 38
+     * graus ela está à vista e nada entra. Espelho: {@code ScreenLayer.sides} do {@code sim.py}.
+     */
+    static float[] sides(float turn) {
+        float off = Math.abs(turn);
+        float out = Mth.clamp((off - 38F) / 20F, 0F, 1F);
+        float back = Mth.clamp((off - 125F) / 40F, 0F, 1F);
+        float near = out * (1F - 0.25F * back);
+        float far = out * back * 0.75F;
+        return new float[] {turn < 0 ? near : far, turn < 0 ? far : near, back * out};
     }
 
     @Override

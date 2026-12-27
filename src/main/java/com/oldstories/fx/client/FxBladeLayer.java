@@ -51,12 +51,22 @@ import net.minecraft.world.phys.Vec3;
  *       ponta da arma vezes isto. A arma ali está colada nos olhos, e a tira cheia taparia a mira.</li>
  *   <li>{@code lift} (só com {@code line}, blocos): puxa a tira para a câmera, sem mudar onde ela aparece na tela. Uma tira
  *       mais fina que a peça ficaria escondida dentro dela (0,1 na arma, 0,2 no braço).</li>
+ *   <li>{@code smooth: true}: curva entre as amostras. Um giro de 360° em 3 ticks anda uns 40° por quadro, e a borda do leque saía em
+ *       quinas; com isto ela passa redonda pelos mesmos pontos.</li>
+ *   <li>{@code arc: true}: o {@code v} da textura corre no comprimento do arco (0 na lâmina, 1 no fim da cauda), não na idade. Num corte
+ *       rápido o arco inteiro nasce num quadro, todo com a mesma idade; assim a textura desenha a lua do corte já nesse quadro. Cor e alfa
+ *       continuam na idade.</li>
+ *   <li>{@code edge} (largura em blocos): em vez do leque, só o caminho da ponta, numa fita virada para a câmera. O leque visto de perfil é uma
+ *       linha sem largura: um corte que desce reto em cima do jogador sumia.</li>
  * </ul>
  * Espelho em {@code art/forge/fx/v2/sim.py} ({@code BladeLayer}; a prévia lê o osso da animação do mob).
  */
 final class FxBladeLayer extends FxLayer {
     private static final int FULL_BRIGHT = LightTexture.FULL_BRIGHT;
     private static final int MAX_SAMPLES = 160;
+    private static final double ROUND_STEP = 0.18;
+    private static final int ROUND_MAX = 10;
+    private static final double ARC_MIN = 0.8;
 
     final float age;
     final float inner;
@@ -74,6 +84,9 @@ final class FxBladeLayer extends FxLayer {
     final FxCurve grow;
     final float ownScale;
     final float lift;
+    final boolean smooth;
+    final boolean arc;
+    final float edge;
 
     FxBladeLayer(JsonObject json, int index) {
         super(json, index);
@@ -102,6 +115,9 @@ final class FxBladeLayer extends FxLayer {
         this.grow = FxCurve.parse(json.get("grow"), FxCurve.ONE);
         this.ownScale = Mth.clamp(FxJson.number(json, "own_scale", 1F), 0F, 1F);
         this.lift = Math.max(0F, FxJson.number(json, "lift", 0F));
+        this.smooth = FxJson.bool(json, "smooth", false);
+        this.arc = FxJson.bool(json, "arc", false);
+        this.edge = Math.max(0F, FxJson.number(json, "edge", 0F));
     }
 
     @Override
@@ -189,9 +205,18 @@ final class FxBladeLayer extends FxLayer {
         PoseStack.Pose pose = ctx.pose().last();
         float[] ca = new float[4];
         float[] cb = new float[4];
-        Iterator<double[]> it = pts.iterator();
+        java.util.Collection<double[]> strip = smooth ? rounded(pts) : pts;
+        double total = arc ? Math.max(ARC_MIN, walked(strip, cutoff)) : 0;
+        if (edge > 0F) {
+            strip = facing(strip, cam, edge * instance.scale / 2.0);
+        }
+        double done = 0;
+        Iterator<double[]> it = strip.iterator();
         double[] a = it.next();
         float ua = shade(now, a, ca);
+        if (arc) {
+            ua = 0F;
+        }
         while (it.hasNext()) {
             double[] b = it.next();
             boolean last = b[6] < cutoff;
@@ -202,6 +227,10 @@ final class FxBladeLayer extends FxLayer {
                 bb = lerp(a, b, Mth.clamp(f, 0, 1));
             }
             float ub = shade(now, bb, cb);
+            if (arc) {
+                done += tipStep(a, bb);
+                ub = (float) Math.min(1, done / total);
+            }
             if (ca[3] + cb[3] > 0.004F) {
                 emit(vc, pose, cam, a[0], a[1], a[2], 0F, ua, ca, light);
                 emit(vc, pose, cam, a[3], a[4], a[5], 1F, ua, ca, light);
@@ -215,6 +244,75 @@ final class FxBladeLayer extends FxLayer {
             ua = ub;
             System.arraycopy(cb, 0, ca, 0, 4);
         }
+    }
+
+    /** O caminho da ponta como fita virada para a câmera: punho e ponta de cada amostra viram os dois lados dela. */
+    private static java.util.List<double[]> facing(java.util.Collection<double[]> strip, Vec3 cam, double half) {
+        double[][] p = strip.toArray(double[][]::new);
+        java.util.List<double[]> out = new java.util.ArrayList<>(p.length);
+        Vec3 side = new Vec3(0, 1, 0);
+        for (int i = 0; i < p.length; i++) {
+            double[] a = p[Math.max(0, i - 1)];
+            double[] b = p[Math.min(p.length - 1, i + 1)];
+            Vec3 at = new Vec3(p[i][3], p[i][4], p[i][5]);
+            Vec3 wide = new Vec3(b[3] - a[3], b[4] - a[4], b[5] - a[5]).cross(at.subtract(cam));
+            if (wide.lengthSqr() > 1.0E-8) {
+                side = wide.normalize();                // ponta parada: fica o lado da amostra anterior
+            }
+            Vec3 w = side.scale(half);
+            out.add(new double[] {at.x - w.x, at.y - w.y, at.z - w.z, at.x + w.x, at.y + w.y, at.z + w.z, p[i][6]});
+        }
+        return out;
+    }
+
+    private static double tipStep(double[] a, double[] b) {
+        double x = a[3] - b[3];
+        double y = a[4] - b[4];
+        double z = a[5] - b[5];
+        return Math.sqrt(x * x + y * y + z * z);
+    }
+
+    /** Quanto a ponta andou da cabeça até a idade limite, em blocos. */
+    private static double walked(Iterable<double[]> strip, double cutoff) {
+        double sum = 0;
+        double[] a = null;
+        for (double[] b : strip) {
+            if (a != null) {
+                double part = b[6] < cutoff && a[6] > b[6] ? Mth.clamp((a[6] - cutoff) / (a[6] - b[6]), 0, 1) : 1;
+                sum += tipStep(a, b) * part;
+                if (b[6] < cutoff) {
+                    break;
+                }
+            }
+            a = b;
+        }
+        return sum;
+    }
+
+    /** As amostras com pontos a mais entre elas (Catmull-Rom), um a cada {@link #ROUND_STEP} blocos de ponta andada. */
+    private static java.util.List<double[]> rounded(ArrayDeque<double[]> pts) {
+        double[][] p = pts.toArray(double[][]::new);
+        java.util.List<double[]> out = new java.util.ArrayList<>(p.length * 4);
+        for (int i = 0; i < p.length - 1; i++) {
+            double[] a = p[i];
+            double[] b = p[i + 1];
+            out.add(a);
+            double d = Math.sqrt((a[3] - b[3]) * (a[3] - b[3]) + (a[4] - b[4]) * (a[4] - b[4]) + (a[5] - b[5]) * (a[5] - b[5]));
+            int n = Math.min(ROUND_MAX, (int) (d / ROUND_STEP));
+            double[] before = p[Math.max(0, i - 1)];
+            double[] after = p[Math.min(p.length - 1, i + 2)];
+            for (int k = 1; k <= n; k++) {
+                double u = k / (n + 1.0);
+                double[] q = lerp(a, b, u);
+                for (int j = 0; j < 6; j++) {
+                    q[j] = 0.5 * (2 * a[j] + (b[j] - before[j]) * u + (2 * before[j] - 5 * a[j] + 4 * b[j] - after[j]) * u * u
+                            + (3 * a[j] - before[j] - 3 * b[j] + after[j]) * u * u * u);
+                }
+                out.add(q);
+            }
+        }
+        out.add(p[p.length - 1]);
+        return out;
     }
 
     /** A tira parada em cima do osso, virada para a câmera. */

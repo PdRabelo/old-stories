@@ -6,14 +6,17 @@ arrancada não são golpes. Aqui os cues saem do próprio JSON que a forja do mo
 
     python -m forge.fx.v2.cena <mob> <momento> <skill> [--phase N] [--dist 7] [--side 20] [--eye 1.62] [--look 1.3]
         [--sheet 10,20,30] [--tag nome] [--tail 30] [--alvo dist,lado] [--hall 12] [--size 854x480] [--terceira]
+        [--virar graus]  (a câmera olha para outro lado: o aviso de fora da vista)
+        [--rapido]  (só os quadros de --sheet, sem vídeo)   [--anda 0.1]  (o alvo anda de lado: as duas linhas da cruz)
 
 momento: o `anim` de um golpe; `fase2`, `fase3` (a troca que entra nessa fase: `boss.phases[].fx`); `fim` (`boss.defeat.fx`);
 `sumir` (`boss.minion.vanish_fx`); `atordoar` (`boss.minion.stagger`: `hit_fx` e `stun_fx`); `acordar`
-(`boss.minion.wake_fx`).
+(`boss.minion.wake_fx`); `aparar` (`boss.guard`: ele espera na guarda, o golpe bate na lâmina no tick 14 e a resposta sai).
 O mundo: a frente do mob é +x, a direita dele é +z, y para cima; a câmera fica a `dist` blocos, `side` graus fora da frente dele.
 Desenha: mob, partículas, malhas, decalques, luzes, fitas e rastros presos a osso, chão erguido, tela e tremor. As linhas do
-passo (`line_marker.fx`, `line_hits.fx`), a marca do Eco e o acerto (`hit_fx`, no peito do alvo) entram sozinhos.
-Não desenha: ondas que viajam (`projectiles`, `fissures`), cicatrizes, pilares.
+passo (`line_marker.fx`, `line_hits.fx`), a marca do Eco, o acerto (`hit_fx`, no peito do alvo), as ondas que viajam (`projectiles`,
+`fissures`) e as cicatrizes entram sozinhos. O chão erguido (`ground_wave`) são cubos de pedra de verdade, com profundidade.
+Não desenha: pilares.
 Grava art/forge/out/fx/<skill>/cena/<mob>_<momento>[_<tag>].mp4 (+ .png com `--sheet`) e devolve os quadros."""
 from __future__ import annotations
 
@@ -128,9 +131,9 @@ class Actor:
         return np.stack([-p[..., 2] + ax, p[..., 1] + a[1], p[..., 0] + az], -1)
 
     def bone(self, name, off, t, f=1.0):
-        key = round(t * 6)
+        key = round(t * 24)
         if key not in self._mats:
-            self._mats[key] = R.bone_matrices(self.mob.geo, self.pose(key / 6))
+            self._mats[key] = R.bone_matrices(self.mob.geo, self.pose(key / 24))
         b = self.mob.geo.bones[name]
         q = b["pivot"] + np.array([-off[0], off[1], off[2]], float) * f
         return tuple(self.local((self._mats[key][name] @ np.r_[q, 1.0])[:3], t))
@@ -230,11 +233,20 @@ def hall(cam, half, dusk):
     return (img * dusk).astype(np.float32), np.where(np.isfinite(best), best, 1e6).astype(np.float32)
 
 
+def _juntos(skill):
+    """O módulo da skill mais os que ainda não foram instalados (`FORJA_NOVOS`, ver `pendente.novos`), como se fossem um só."""
+    from types import SimpleNamespace
+    mods = [load(skill), *(m for m in pendente.novos() if m.__name__.split(".")[-1] != skill)]
+    each = lambda what, join: join(x for m in mods if hasattr(m, what) for x in (getattr(m, what)().items() if join is dict else getattr(m, what)()))   # noqa: E731
+    return SimpleNamespace(fx=lambda: each("fx", list), sounds=lambda: each("sounds", list), textures=lambda: each("textures", dict),
+                           world_textures=lambda: each("world_textures", dict))
+
+
 class Cena(Stage):
     """O palco com atores GeckoLib, rastros de osso e efeitos já instalados (além dos do módulo)."""
 
     def __init__(self, skill, size=(854, 480), dusk=0.9, half=12.0):
-        super().__init__(skill, size, dusk)
+        super().__init__(skill, size, dusk, _juntos(skill))
         self.half = half
 
     def effect(self, ident):
@@ -245,19 +257,64 @@ class Cena(Stage):
             self.hidden[ident] = {l["name"] for l in self.fxs[ident].layers if l.get("own_view") is False}
         return self.fxs[ident]
 
+    def _effect(self, img, zb, cam, p, res, pt, k, t):
+        """O chão erguido sai da lista de partículas (onde a prévia de cartão o pinta como quadrado) e vira cubo com três faces."""
+        if k < len(res.frames) and any(q[6] == "@cube" for q in res.frames[k]):
+            cubes = [q for q in res.frames[k] if q[6] == "@cube"]
+            res.frames[k] = [q for q in res.frames[k] if q[6] != "@cube"]
+            self._cubes(img, zb, cam, p, cubes)
+        return super()._effect(img, zb, cam, p, res, pt, k, t)
+
+    def _cubes(self, img, zb, cam, p, cubes):
+        from forge.fx.v2.stage import _spin
+        base = np.array([0.36, 0.345, 0.33], np.float32) * self.dusk
+        for q in cubes:
+            c = _spin(np.asarray(q[0:3], float), p.yaw) + np.asarray(p.at, float)
+            c = np.array([math.floor(c[0]) + 0.5, c[1], math.floor(c[2]) + 0.5])          # no jogo a coluna é o bloco de lá
+            lo, hi = c - 0.5, c + 0.5
+            pr = cam.project(np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (max(0, lo[1]), hi[1]) for z in (lo[2], hi[2])]))
+            if pr[:, 2].max() < 0.1:
+                continue
+            near = pr[:, 2].min() < 0.2
+            x0, x1 = (0, cam.w) if near else np.clip([pr[:, 0].min() - 2, pr[:, 0].max() + 2], 0, cam.w).astype(int)
+            y0, y1 = (0, cam.h) if near else np.clip([pr[:, 1].min() - 2, pr[:, 1].max() + 2], 0, cam.h).astype(int)
+            if x1 <= x0 or y1 <= y0:
+                continue
+            d = np.where(np.abs(cam.rays[y0:y1, x0:x1]) < 1e-6, 1e-6, cam.rays[y0:y1, x0:x1])
+            a, b = (lo - cam.eye) / d, (hi - cam.eye) / d
+            n_, f_ = np.minimum(a, b), np.maximum(a, b)
+            ti, te = n_.max(-1), f_.min(-1)
+            w = cam.eye + d * ti[..., None]
+            hit = (ti < te) & (ti > 0.05) & (ti < zb[y0:y1, x0:x1]) & (w[..., 1] > 0)
+            if not hit.any():
+                continue
+            ax = n_.argmax(-1)
+            g = np.floor(w * 16 + 1e-4)
+            grain = 0.9 + 0.2 * ((g[..., 0] * 5.131 * (ax != 0) + g[..., 1] * 3.77 * (ax != 1) + g[..., 2] * 9.727 * (ax != 2)) * 0.3179 % 1.0)
+            u = np.stack([w[..., i] - lo[i] for i in range(3)], -1)
+            e = np.minimum(u, 1 - u)
+            e = np.where(np.arange(3) == ax[..., None], 1.0, e).min(-1) < 0.04
+            col = base * (np.choose(ax, [0.78, 1.12, 0.62]) * grain * np.where(e, 0.78, 1))[..., None]
+            img[y0:y1, x0:x1][hit] = col[hit]
+            zb[y0:y1, x0:x1][hit] = ti[hit]
+
     def _blades(self, img, zb, cam, p, res, pt, k):
         for L, strip in (res.blades[k] if k < len(res.blades) else ()):
-            if L.line > 0 or len(strip) < 2:
+            if L.line > 0:
+                self._line(img, zb, cam, p, pt, L, strip)
+                continue
+            if len(strip) < 2:
                 continue
             A, B = (np.asarray([s[i] for s in strip], float) for i in (0, 1))
-            age = np.asarray([s[2] for s in strip], float)
+            age, vee = np.asarray([s[2] for s in strip], float), np.asarray(L.vs(strip), float)
             from forge.fx.v2.stage import _spin
             A, B = _spin(A, p.yaw) + np.asarray(p.at), _spin(B, p.yaw) + np.asarray(p.at)
+            A, B = L.facing(A, B, cam.eye)
             pa, pb = cam.project(A), cam.project(B)
             if min(pa[:, 2].min(), pb[:, 2].min()) < 0.2:
                 continue
-            n = int(min(1500, max(8, np.hypot(*np.diff(pb[:, :2], axis=0).T).max() * (len(B) - 1) * 1.6)))
-            m = int(min(500, max(4, np.hypot(*(pb - pa)[:, :2].T).max() * 1.6)))
+            n = int(min(2600, max(8, np.hypot(*np.diff(pb[:, :2], axis=0).T).max() * (len(B) - 1) * 1.6)))
+            m = int(min(900, max(4, np.hypot(*(pb - pa)[:, :2].T).max() * 1.6)))
             src = np.linspace(0, len(strip) - 1, n)
             j = np.floor(src).astype(int).clip(0, len(strip) - 2)
             f = (src - j)[:, None]
@@ -266,18 +323,43 @@ class Cena(Stage):
             ac = np.linspace(0, 1, m)
             pos = Ai[:, None] + (Bi - Ai)[:, None] * ac[None, :, None]
             U = np.broadcast_to((ac * (1 - 1e-6))[None], (n, m))
-            V = np.broadcast_to(np.clip(ai, 0, 0.9999)[:, None], (n, m))
+            V = np.broadcast_to(np.clip(vee[j] * (1 - f[:, 0]) + vee[j + 1] * f[:, 0], 0, 0.9999)[:, None], (n, m))
             smp = self._texture(pt, L.texture, U, V).reshape(-1, 4)
             col = np.repeat(np.array([L.color.at(x) for x in ai], np.float32), m, 0)
             al = np.repeat(np.clip(np.array([L.alpha.at(x) for x in ai], np.float32), 0, 1), m)
             _splat(img, zb, cam, pos.reshape(-1, 3), smp[:, :3] * col, smp[:, 3] * al, L.blend == "additive")
 
+    def _line(self, img, zb, cam, p, pt, L, strip):
+        """A tira no fio da arma parada (`FxBladeLayer.renderLine`): virada para a câmera, puxada `lift` blocos para ela."""
+        from forge.fx.v2.stage import _spin
+        a, b, u = strip[0]
+        a, b = (_spin(np.asarray([q], float), p.yaw)[0] + np.asarray(p.at) for q in (a, b))
+        eye = np.asarray(cam.eye, float)
+        pull = lambda q: q + (eye - q) * min(L.lift, np.linalg.norm(eye - q) / 3) / max(1e-6, np.linalg.norm(eye - q))        # noqa: E731
+        a, b = pull(a), pull(b)
+        wide = np.cross(b - a, (a + b) / 2 - eye)
+        if np.linalg.norm(wide) < 1e-6:
+            return
+        wide = wide / np.linalg.norm(wide) * L.line / 2
+        pa, pb, pc = cam.project(np.asarray([a, b, (a + b) / 2 + 2 * wide]))[:, :3]
+        if min(pa[2], pb[2]) < 0.2:
+            return
+        n = int(min(1600, max(6, np.hypot(*(pb - pa)[:2]) * 1.8)))
+        m = int(min(400, max(3, np.hypot(*(pc - (pa + pb) / 2)[:2]) * 1.8)))
+        s, t = (np.arange(n) + 0.5) / n, (np.arange(m) + 0.5) / m
+        pos = a + (b - a) * s[:, None, None] + wide * (2 * t[None, :, None] - 1)
+        U, V = np.broadcast_to(s[:, None], (n, m)), np.broadcast_to(t[None], (n, m))
+        smp = self._texture(pt, L.texture, U, V).reshape(-1, 4)
+        _splat(img, zb, cam, pos.reshape(-1, 3), smp[:, :3] * np.asarray(L.color.at(u), np.float32), smp[:, 3] * float(np.clip(L.alpha.at(u), 0, 1)),
+               L.blend == "additive")
+
     def film(self, total, view, actors, plays, path, picks=(), label=None, extra_sounds=(), first_person=False, skill=None,
-             overlay=None):
-        """`plays`: [(Play, {"motion", "blade_ends", "skin", "body"...})]."""
+             overlay=None, quick=False):
+        """`plays`: [(Play, {"motion", "blade_ends", "skin", "body"...})]. `quick`: só os quadros de `picks` e a folha, sem vídeo (5x mais rápido)."""
         from forge.sound import bank, mix
         runs = []
         self.own = first_person
+        self.fine = 1.15 if quick else 1.6
         for n, (p, kw) in enumerate(plays):
             f = self.effect(p.ident)
             old = f.hold
@@ -288,9 +370,17 @@ class Cena(Stage):
             runs.append((p, res, Painter(self.sprites, Cam(0, 30, 20, (0, 0, 0), (8, 8)), (8, 8), seed=p.seed + n,
                                          scale=res.scale)))
         frames, room, last = [], None, None
+        paths = {id(p): kw["motion"]["path"] for p, kw in plays if (kw.get("motion") or {}).get("path")}
+
+        def kw_of(p):                                          # onde a origem do efeito está no tick k dele (preso ou andando)
+            way = paths.get(id(p))
+            return way and (lambda k: way[min(len(way) - 1, k)])
         glow = np.asarray(Image.open(ASSETS / "textures/fx/fx_light.png").convert("RGB"), np.float32) / 255 \
             if (ASSETS / "textures/fx/fx_light.png").exists() else None
         for t in range(total):
+            if quick and t not in picks:
+                frames.append(None)
+                continue
             v = view(t)
             cam = _Camera(v, self.size)
             if repr(v) != last:
@@ -307,16 +397,19 @@ class Cena(Stage):
                 if 0 <= k < len(res.frames) and (p.stop is None or t < p.stop):
                     self._blades(img, zb, cam, p, res, pt, k)
                     s, q = self._effect(img, zb, cam, p, res, pt, k, t)
-                    screens.append((pt, s))
+                    o = np.asarray(p.at if kw_of(p) is None else kw_of(p)(k), float)
+                    screens.append((pt, s, float(np.linalg.norm(cam.eye - o))))
                     shake += q
             for at, size, rgb, al, near in halos:
                 d = cam.eye - at
                 at = at + d / max(1e-6, np.linalg.norm(d)) * near
                 _halo(img, zb, cam, at, size, rgb, al, glow)
             np.clip(img, 0, 1, out=img)
-            for pt, s in screens:
+            q, f = np.asarray(actors[0].at(t), float) - cam.eye, cam.f
+            turn = math.degrees(math.atan2(f[0] * q[2] - f[2] * q[0], f[0] * q[0] + f[2] * q[2]))     # positivo = o mob à direita
+            for pt, s, d in screens:
                 if s:
-                    img = pt.screens(img, s)
+                    img = pt.screens(img, s, turn, d)
             img = Painter.shake(img, shake, t)
             im = Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
             if overlay:                                     # falas e barra (forge.gui.falas): por cima de tudo, como no jogo
@@ -327,11 +420,13 @@ class Cena(Stage):
         hits = [(s.tick + p.tick, s.sound, s.volume * p.volume, s.pitch,
                  None if s.until is None else min(s.until + p.tick, p.stop or 10 ** 6))
                 for p, res, _ in runs if p.sound for s in res.sounds if p.stop is None or s.tick + p.tick < p.stop]
-        ours = _our_sounds(skill or self.skill)
-        ours.update({r.sound.id: r.audio for r in (bank.render(s) for s in getattr(self.mod, "sounds", list)())})
-        audio, missing = mix.track(hits + list(extra_sounds), len(frames), ours)
+        ours = {} if quick else _our_sounds(skill or self.skill)
+        ours.update({r.sound.id: r.audio for r in (bank.render(s) for s in (() if quick else self.mod.sounds()))})
         path.parent.mkdir(parents=True, exist_ok=True)
-        mix.video(frames, audio, path)
+        missing = None
+        if not quick:
+            audio, missing = mix.track(hits + list(extra_sounds), len(frames), ours)
+            mix.video(frames, audio, path)
         if picks:
             cols = 3
             W, H = self.size
@@ -412,6 +507,15 @@ def moment(mob: Mob, what, phase=1):
         snd = [(0, dm["wake_sound"])] if "wake_sound" in dm else []
         return dict(pose=pose, phase=lambda t: 1, length=L, cues=cues, n=1,
                     sounds=snd + [(s["tick"], s) for s in dm.get("wake_timed_sounds", [])])
+    if what == "aparar":
+        g, at = b["guard"], 14
+        r = moment(mob, g["riposte"], phase)
+        t1 = at + g["riposte_delay"]
+        pose = lambda t: r["pose"](t - t1) if t >= t1 else mob.pose((g["anim"], t / 20), (f"phase{phase}", t / 20))    # noqa: E731
+        late = lambda c, d: {**c, "tick": c.get("tick", 0) + d}                  # noqa: E731
+        return dict(pose=pose, phase=lambda t: phase, length=t1 + r["length"], n=phase,
+                    cues=([late(g["parry_fx"], at)] if "parry_fx" in g else []) + [late(c, t1) for c in r["cues"]],
+                    sounds=[(k, g[n]) for k, n in ((0, "enter_sound"), (at, "parry_sound")) if n in g] + [(t + t1, x) for t, x in r["sounds"]])
     atk = next(a for a in m["attacks"] if a.get("anim") == what)
     mv = b.get("moves", {}).get(what, {})
     L = atk["length_ticks"]
@@ -422,11 +526,14 @@ def moment(mob: Mob, what, phase=1):
         return mob.pose((what, sec(t)), (over, t / 20)) if t < L else mob.pose((idle, (t - L) / 20), (over, t / 20))
     snd = [(s["tick"], s) for s in mv.get("sounds", [])] + [(s["tick"], s) for s in atk.get("sounds", [])]
     snd += [(0, atk["sound"])] if isinstance(atk.get("sound"), dict) else []
+    snd += [(w["tick"], w["sound"]) for k in ("projectiles", "fissures", "line_hits") for w in mv.get(k, []) if isinstance(w.get("sound"), dict)]
+    snd += [(h["tick"], h["sound"]) for h in atk.get("hits", []) if isinstance(h.get("sound"), dict)]
     return dict(pose=pose, phase=lambda t: phase, length=L, cues=mv.get("fx", []), sounds=snd, n=phase, atk=atk, move=mv)
 
 
-def _travel(mob, sc, target):
-    """Onde o corpo está em cada tick do golpe: root motion, passo-relâmpago e bote (o servidor é quem anda)."""
+def _travel(mob, sc, target, drift=0.0):
+    """`drift`: blocos por tick que o alvo anda de lado (a segunda linha da cruz mira onde ele está então).
+    Onde o corpo está em cada tick do golpe: root motion, passo-relâmpago e bote (o servidor é quem anda)."""
     atk, mv = sc.get("atk"), sc.get("move", {})
     N = sc["length"] + 200
     x = np.zeros((N, 3))
@@ -449,7 +556,7 @@ def _travel(mob, sc, target):
     lines = []
     for d in ([mv["dash"]] if "dash" in mv else []) + mv.get("dashes", []):
         a = x[d["start_tick"]].copy()
-        gap = np.array([target[0] - a[0], 0, target[1] - a[2]])
+        gap = np.array([target[0] - a[0], 0, target[1] + drift * d["lock_tick"] - a[2]])
         n = np.linalg.norm(gap)
         go = gap / max(n, 1e-6) * min(d.get("distance", 9), n + d.get("overshoot", 2))
         for t in range(d["start_tick"], N):
@@ -495,6 +602,10 @@ def plays_of(st: Cena, actor: Actor, sc, target, seed=5, delay=0):
             at = f.bone_at if f.bone_at is not None else 1.0
             pt = lambda t, c=c, off=off, at=at: actor.bone(c["bone"], off, t, at)                       # noqa: E731
             kw["motion"] = {"path": [pt(t0 + k) for k in range(L)], "ticks": L}
+            if c.get("tether"):                              # a corda até o peito do alvo (`FxInstance.tether`)
+                co, si = math.cos(-actor.yaw), math.sin(-actor.yaw)
+                feet = (target[0] * co - target[1] * si, 0.0, target[0] * si + target[1] * co)
+                kw["motion"]["tether"] = lambda t, q=feet: q
             kw["blade_ends"] = lambda t, a, b, c=c, off=off, t0=t0: (actor.bone(c["bone"], off, t0 + t, a),
                                                                       actor.bone(c["bone"], off, t0 + t, b))
             out.append((Play(ident, t0, (0, 0, 0), actor.yaw, r, seed=seed), kw))
@@ -519,7 +630,18 @@ def plays_of(st: Cena, actor: Actor, sc, target, seed=5, delay=0):
         for i in range(k):
             p = np.asarray(a) + d * (i + 0.5) / k
             out.append((Play(name(ident), t0 + round(i * wait) - age, (p[0], 0.0, p[2]), yaw(a, b), seed=seed + i, sound=i == 0), {}))
+
+    def whole(ident, a, b, t0):                              # `BossMoveRunner.playWhole`: um efeito só, de ponta a ponta
+        a, b = np.asarray(a, float) * (1, 0, 1), np.asarray(b, float) * (1, 0, 1)
+        k = min(32, max(2, math.ceil(np.linalg.norm(b - a) * 2)))
+        pts = [tuple(a + (b - a) * i / (k - 1)) for i in range(k)]
+        q, c, s = yaw(a, b), math.cos(-yaw(a, b)), math.sin(-yaw(a, b))
+        flat = [((x - a[0]) * c - (z - a[2]) * s, 0.0, (x - a[0]) * s + (z - a[2]) * c) for x, _, z in pts]
+        out.append((Play(name(ident), t0, tuple(a), q, seed=seed, path=pts), {"sources": flat}))
     dashes = ([mv["dash"]] if "dash" in mv else []) + mv.get("dashes", [])
+    for i, d in enumerate(dashes):
+        if d.get("air_fx"):
+            whole(d["air_fx"], *ln[i], d["start_tick"] + delay)
     mk = mv.get("line_marker", {})
     for i, d in enumerate(dashes):
         cut = min([h["tick"] for h in mv.get("line_hits", []) if h.get("dash", 0) == i] or [d["end_tick"]])
@@ -527,8 +649,43 @@ def plays_of(st: Cena, actor: Actor, sc, target, seed=5, delay=0):
             age = max(0, mk.get("fx_ticks", 0) - (cut - d["lock_tick"])) if mk.get("fx_ticks") else 0
             along(mk["fx"], *ln[i], d["lock_tick"] + delay, mk.get("fx_spacing", 1), 0, age)
     for h in mv.get("line_hits", []):
+        if h.get("air_fx"):
+            whole(h["air_fx"], *ln[h.get("dash", 0)], h["tick"] + delay)
         if h.get("fx"):
             along(h["fx"], *ln[h.get("dash", 0)], h["tick"] + delay, h.get("fx_spacing", 1), h.get("fx_delay", 0))
+    def fan(w, i):
+        n_ = w["count"]
+        off = 0.0 if n_ == 1 else -w.get("spread_deg", 0) / 2 + w.get("spread_deg", 0) * i / (n_ - 1)
+        a = actor.yaw + math.radians(w.get("offset_deg", 0) + off)
+        return a, np.array([math.cos(a), 0.0, math.sin(a)])
+    for kind, high in (("projectiles", 1.1), ("fissures", 0.05)):                 # `BossHazards.launch`
+        for j, w in enumerate(mv.get(kind, [])):
+            for i in range(w["count"]):
+                a, d = fan(w, i)
+                p0 = here(w["tick"]) * (1, 0, 1) + d * 0.8 + np.array([0, high, 0])
+                step = w["speed"] / 20
+                n_ = math.ceil(w["range"] / step)
+                way = [tuple(p0 + d * step * min(k, n_)) for k in range(n_ + 60)]
+                wall = next((k for k, q in enumerate(way) if max(abs(q[0]), abs(q[2])) > st.half - 0.2), n_)
+                n_ = min(n_, wall)
+                if w.get("fx"):
+                    f = st.effect(name(w["fx"]))
+                    turn = lambda q, c=math.cos(-a), s=math.sin(-a): (q[0] * c - q[2] * s, q[1], q[0] * s + q[2] * c)   # noqa: E731
+                    out.append((Play(name(w["fx"]), w["tick"] + delay, (0, 0, 0), a, seed=seed + 7 * j + i, hold=n_ if f.sustain else None),
+                                {"motion": {"path": [turn(q) for q in way], "ticks": n_}}))
+                if w.get("launch_fx"):
+                    out.append((Play(name(w["launch_fx"]), w["tick"] + delay, (p0[0], 0.0, p0[2]), a, seed=seed + 7 * j + i), {}))
+                if w.get("end_fx"):
+                    out.append((Play(name(w["end_fx"]), w["tick"] + delay + n_, way[n_], a, seed=seed + 7 * j + i), {}))
+    for j, w in enumerate(mv.get("scars", [])):
+        for i in range(w["count"]):
+            a, d = fan(w, i)
+            at = tuple(here(w["tick"]) * (1, 0, 1) + d * w["radius"] + np.array([0, w["height"], 0]))
+            t1 = w["tick"] + w.get("delay_ticks", 20) + delay
+            if w.get("fx"):
+                out.append((Play(name(w["fx"]), w["tick"] + delay, at, a, stop=t1, seed=seed + 5 * j + i), {}))
+            if w.get("blast_fx"):
+                out.append((Play(name(w["blast_fx"]), t1, at, a, seed=seed + 5 * j + i), {}))
     if atk:
         echo = mv.get("echo", {})
         for a, b_ in zip(echo.get("from", []), echo.get("hits", [])):
@@ -542,14 +699,14 @@ def plays_of(st: Cena, actor: Actor, sc, target, seed=5, delay=0):
 
 
 def run(mob, what, skill, phase=1, dist=7.0, side=20.0, eye=1.62, look=1.3, sheet=(), tag="", tail=30, target=None, half=12.0,
-        size=(854, 480), third=False, dusk=1.2, hit=True, overlay=None, label=True):
+        size=(854, 480), third=False, dusk=1.2, hit=True, overlay=None, label=True, turn=0.0, quick=False, drift=0.0):
     st = Cena(skill, size, dusk, max(half, dist + 1))
     m = Mob(mob)
     sc = moment(m, what, phase)
     a = math.radians(side)
     cam = (dist * math.cos(a), eye, dist * math.sin(a))
     target = target or ((dist * math.cos(a), dist * math.sin(a)) if not third else (3.0, 0.0))
-    path, sc["lines"] = _travel(m, sc, target)
+    path, sc["lines"] = _travel(m, sc, target, drift)
     actor = Actor(m, sc["pose"], lambda t: path[min(len(path) - 1, int(t))], sc["phase"],
                   (lambda t: t < sc["gone"]) if "gone" in sc else None)
     actors = [actor]
@@ -571,10 +728,12 @@ def run(mob, what, skill, phase=1, dist=7.0, side=20.0, eye=1.62, look=1.3, shee
     out = OUT / skill / "cena" / f"{mob}_{what}{'_' + tag if tag else ''}.mp4"
     if not hit:
         plays = [q for q in plays if "hit" not in q[0].ident]
-    return st.film(total, lambda t: View(cam, (0.0, look, 0.0)), actors, plays, out, picks=sheet,
+    c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))         # `--virar`: quem olha para outro lado
+    aim = (cam[0] - cam[0] * c + cam[2] * s, look, cam[2] - cam[0] * s - cam[2] * c)
+    return st.film(total, lambda t: View(cam, aim), actors, plays, out, picks=sheet,
                    label=(lambda t: f"{mob} {what}  a {dist:g} blocos  tick {t}") if label else None,
                    extra_sounds=sounds + (overlay.sounds() if overlay else []), first_person=not third,
-                   overlay=(lambda im, cam, t: overlay(im, cam, t, actors)) if overlay else None)
+                   overlay=(lambda im, cam, t: overlay(im, cam, t, actors)) if overlay else None, quick=quick)
 
 
 def main(argv):
@@ -586,8 +745,8 @@ def main(argv):
     run(argv[0], argv[1], argv[2], phase=opt("--phase", 1, int), dist=opt("--dist", 7.0), side=opt("--side", 20.0),
         eye=opt("--eye", 1.62), look=opt("--look", 1.3), tag=opt("--tag", "", str), tail=opt("--tail", 30, int),
         target=opt("--alvo", None, pair), half=opt("--hall", 12.0), third="--terceira" in argv, dusk=opt("--luz", 1.2),
-        size=opt("--size", (854, 480), lambda s: tuple(int(x) for x in s.split("x"))), hit="--sem-acerto" not in argv,
-        sheet=[int(x) for x in opt("--sheet", "", str).split(",") if x])
+        size=opt("--size", (854, 480), lambda s: tuple(int(x) for x in s.split("x"))), hit="--sem-acerto" not in argv, turn=opt("--virar", 0.0),
+        sheet=[int(x) for x in opt("--sheet", "", str).split(",") if x], quick="--rapido" in argv, drift=opt("--anda", 0.0))
     return 0
 
 

@@ -72,9 +72,15 @@ public final class FxNet {
      */
     public static long playOnBone(ServerLevel level, ResourceLocation fx, Entity entity, String bone, Vec3 boneOffset,
                                   Vec3 forward, float radius) {
+        return playOnBone(level, fx, entity, bone, boneOffset, forward, radius, null);
+    }
+
+    /** Idem, com quem recebe a ponta das malhas com {@code tether} (os fios que saem dos dedos da sombra até o alvo). */
+    public static long playOnBone(ServerLevel level, ResourceLocation fx, Entity entity, String bone, Vec3 boneOffset,
+                                  Vec3 forward, float radius, @Nullable Entity tether) {
         long seed = level.getRandom().nextLong();
         FxPlayPayload payload = new FxPlayPayload(fx, entity.position(), forward, seed, level.getGameTime(), radius,
-                entity.getId(), entity.getId(), List.of(), bone, boneOffset);
+                entity.getId(), entity.getId(), List.of(), bone, boneOffset, Vec3.ZERO, 1F, tether == null ? -1 : tether.getId());
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, payload);
         return seed;
     }

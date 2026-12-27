@@ -192,9 +192,10 @@ def _size(cam, pts, span):
 
 
 class Stage:
-    def __init__(self, skill, size=(854, 480), dusk=0.72):
+    fine = 1.6                                                                  # pontos por pixel das malhas; 1,2 no rascunho
+    def __init__(self, skill, size=(854, 480), dusk=0.72, mod=None):
         self.skill, self.size, self.dusk = skill, size, dusk
-        self.mod = load(skill)
+        self.mod = mod or load(skill)
         self.fxs = {f.ident: f for f in self.mod.fx()}
         self.sprites = _sprites(self.mod)
         #  `own_view: false`: some na primeira pessoa de quem conjura
@@ -236,11 +237,21 @@ class Stage:
             if L.form == "sheet":
                 L.look = {"eye": eye}
             args = (tt, k, pt.seed, f.radius, scale)
-            seg, rings = _size(cam, put(L.surface(*args, 32, 4)[0]), 1.6)
+            seg, rings = _size(cam, put(L.surface(*args, 32, 4)[0]), self.fine)
             pos, nrm, u, v, al = L.surface(*args, seg, rings)
             s = self._texture(pt, L.texture, u, v).reshape(-1, 4)
-            rgb, a = s[:, :3] * np.asarray(L.color.at(tt), np.float32), s[:, 3] * al.reshape(-1)
             P = put(pos).reshape(-1, 3)
+            if getattr(L, "clear", (0, 0))[1] > 0:
+                near, far = L.clear
+                al = al * float(np.clip((np.linalg.norm(np.asarray(at, float) - cam.eye) - near) / (far - near), 0, 1))
+            if L.tether or L.rim is not None:                                     # colada na câmera a tinta some, como no jogo
+                al = al * np.clip((np.linalg.norm(P - cam.eye, axis=1) - 0.35) / 0.8, 0, 1).reshape(al.shape)
+            if L.shaded:                                                          # volume: silhueta e só a parede da frente
+                c, al, face = L.shade(pos, L.color.at(tt), al, eye, tt)
+                rgb, a, sel = s[:, :3] * c.reshape(-1, 3).astype(np.float32), s[:, 3] * al.reshape(-1), face.reshape(-1)
+                _splat(img, zb, cam, P[sel], rgb[sel], a[sel], L.blend == "additive")
+                continue
+            rgb, a = s[:, :3] * np.asarray(L.color.at(tt), np.float32), s[:, 3] * al.reshape(-1)
             if L.form in ("funnel", "cylinder", "cone", "sphere"):
                 face = np.einsum("ij,ij->i", _spin(nrm, yaw).reshape(-1, 3), cam.eye - P) > 0
                 for sel in (~face, face):

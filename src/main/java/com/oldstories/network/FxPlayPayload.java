@@ -29,10 +29,17 @@ import net.minecraft.world.phys.Vec3;
  * @param boneOffset ponto no espaço do osso, em pixels do modelo
  * @param aim      para onde apontam as malhas com {@code aim} (o voo do projétil que cravou), ou zero: o que o efeito segue decide
  * @param rate     ticks do efeito por tick de jogo (a carga que enche antes corre mais depressa)
+ * @param tether   entidade em quem chegam as malhas com {@code tether} (os fios da garra), ou -1
  */
 public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long seed, long start, float radius,
-                            int entity, int owner, List<Vec3> sources, String bone, Vec3 boneOffset, Vec3 aim, float rate)
+                            int entity, int owner, List<Vec3> sources, String bone, Vec3 boneOffset, Vec3 aim, float rate,
+                            int tether)
         implements CustomPacketPayload {
+
+    public FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long seed, long start, float radius,
+                         int entity, int owner, List<Vec3> sources, String bone, Vec3 boneOffset, Vec3 aim, float rate) {
+        this(fx, origin, forward, seed, start, radius, entity, owner, sources, bone, boneOffset, aim, rate, -1);
+    }
 
     public FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long seed, long start, float radius,
                          int entity, int owner, List<Vec3> sources, String bone, Vec3 boneOffset) {
@@ -80,13 +87,14 @@ public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long
             buf.writeFloat((float) boneOffset.y);
             buf.writeFloat((float) boneOffset.z);
         }
-        boolean more = rate != 1F || aim.lengthSqr() > 1.0E-8;
+        boolean more = rate != 1F || aim.lengthSqr() > 1.0E-8 || tether >= 0;
         buf.writeBoolean(more);
         if (more) {
             buf.writeFloat((float) aim.x);
             buf.writeFloat((float) aim.y);
             buf.writeFloat((float) aim.z);
             buf.writeFloat(rate);
+            buf.writeVarInt(tether + 1);
         }
     }
 
@@ -109,7 +117,7 @@ public record FxPlayPayload(ResourceLocation fx, Vec3 origin, Vec3 forward, long
         boolean more = buf.readBoolean();
         Vec3 aim = more ? new Vec3(buf.readFloat(), buf.readFloat(), buf.readFloat()) : Vec3.ZERO;
         return new FxPlayPayload(fx, origin, forward, seed, start, radius, entity, owner, List.copyOf(sources), bone,
-                boneOffset, aim, more ? buf.readFloat() : 1F);
+                boneOffset, aim, more ? buf.readFloat() : 1F, more ? buf.readVarInt() - 1 : -1);
     }
 
     @Override

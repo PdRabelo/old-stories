@@ -69,11 +69,14 @@ public final class FxClient {
             return;
         }
         Entity attached = payload.entity() >= 0 ? level.getEntity(payload.entity()) : null;
-        add(payload.fx(), level, payload.origin(), payload.forward(), payload.seed(),
+        FxInstance instance = add(payload.fx(), level, payload.origin(), payload.forward(), payload.seed(),
                 payload.start(), payload.radius(), attached, payload.owner(), payload.sources(), false, 1F,
                 //  sem entidade e com osso: o efeito nasce solto e mira o osso do dono
                 payload.bone().isEmpty() || attached == null && payload.entity() >= 0 ? null : payload.bone(),
                 payload.boneOffset(), false, payload.aim(), payload.rate());
+        if (instance != null && payload.tether() >= 0) {
+            instance.tetherTo(level.getEntity(payload.tether()));
+        }
     }
 
     /** Pacote do servidor: soltar (saída) ou parar o efeito preso à entidade. */
@@ -578,6 +581,10 @@ public final class FxClient {
                 if (a <= 0.003F) {
                     continue;
                 }
+                if (screen.fromSide) {
+                    side(graphics, screen, instance.renderOrigin(partial), camera, w, h, a, rgb);
+                    continue;
+                }
                 float flat = screen.texture == null ? a : a * (1 - screen.vignette);
                 if (flat > 0.003F) {
                     int argb = (Math.round(flat * 255) << 24) | (Math.round(rgb[0] * 255) << 16)
@@ -593,6 +600,37 @@ public final class FxClient {
                 }
             }
         }
+    }
+
+    /**
+     * O aviso de quem está fora da vista ({@link FxScreenLayer#fromSide}): a textura (desenhada para a borda esquerda) entra pelo lado
+     * em que a origem está; atrás, entra dos dois lados e por baixo.
+     */
+    private static void side(GuiGraphics graphics, FxScreenLayer screen, Vec3 from, net.minecraft.client.Camera camera, int w, int h,
+                             float a, float[] rgb) {
+        Vec3 d = from.subtract(camera.getPosition());
+        float turn = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-d.x, d.z)) - camera.getYRot());
+        float[] k = FxScreenLayer.sides(turn);
+        int band = Math.round(h * screen.band);
+        RenderSystem.enableBlend();
+        for (int i = 0; i < 3; i++) {
+            if (k[i] <= 0.003F) {
+                continue;
+            }
+            graphics.setColor(rgb[0], rgb[1], rgb[2], a * k[i]);
+            if (i < 2) {                                  // 0 esquerda, 1 direita (a mesma textura, espelhada)
+                graphics.blit(screen.texture, i == 0 ? 0 : w - band, 0, band, h, i == 0 ? 0F : 64F, 0F, i == 0 ? 64 : -64, 64, 64, 64);
+            } else {                                      // embaixo: deitada
+                var pose = graphics.pose();
+                pose.pushPose();
+                pose.translate(0F, h, 0F);
+                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-90F));
+                graphics.blit(screen.texture, 0, 0, band, w, 0F, 0F, 64, 64, 64, 64);
+                pose.popPose();
+            }
+        }
+        graphics.setColor(1F, 1F, 1F, 1F);
+        RenderSystem.disableBlend();
     }
 
     /**

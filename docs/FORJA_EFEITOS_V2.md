@@ -1516,3 +1516,40 @@ Compila com `javac` direto e os JSONs passam no codec; sem teste no jogo. Protoc
   `fx_lock`, `fx_cut`, `fx_hit`. A fase `active` precisa de `wait` + o segundo corte + 2 ticks.
 - **Evento `swarm`** (`Swarm`): `count`, `amount`, `range`, `cone`, `open`, `gap`, `speed`, `speed_ticks`, `turn`, `fan`, `element`, `damage_type`,
   `retarget`, `master` {`power`, `fx`, `fx_hit`}, `fx`, `fx_go`, `fx_hit`. O intervalo entre setas é `gap`: `every` é da linha do tempo e repetiria o evento.
+
+## Golpes da sombra, 2ª versão: peças novas (2026-12-25)
+
+Compila; instalado; sem teste no jogo. Exemplos em `art/forge/fx/skills/shade_blows.py` e `_ink.py`. O pacote de rede (`FxPlayPayload`) ganhou o alvo:
+cliente e servidor da mesma versão.
+
+- **Corda entre dois corpos:** `mesh(tether=True)` com `"tether": true` no cue de osso. Vai do osso ao peito do alvo e segue os dois a cada quadro.
+  `sag` (barriga), `splay` (espalha a chegada), `snap` (distância em que arrebenta). Serve para dizer **quem** é o alvo, que o chão não diz.
+- **Silhueta acesa:** `mesh(rim={color, strength, power})` e `soft`. Malha escura e lisa sem isso lê como recorte de papel.
+- **Malha some perto da câmera**, para nada tapar a primeira pessoa inteira.
+- **Aviso de fora da vista:** `screen(from_side=True)`: entra pela beirada do lado em que a origem está e some quando ela aparece na tela.
+- **Braço de tinta** (`_ink.tendril`, `crown`): o que sai do chão nas coisas da Mácula. Tubo curvo que nasce, vira e volta. Não usar cone.
+- **Cena:** `python -m forge.fx.v2.cena ... --virar 120` vira a câmera, para ver o aviso de fora da vista.
+
+**Escolha do aviso** (parecer do usuário): golpe que varre o chão avisa no chão; golpe que vem do corpo avisa no corpo (deformação) e no alvo (corda); os dois
+avisam na beirada da tela quando quem ataca está fora da vista.
+
+## Golpes do Campeão, 2ª versão: peças novas (2026-12-26)
+
+Compila; instalado; sem teste no jogo. Exemplos: `champion_rift.py`, `champion_wind.py`, `champion_steel.py`, `champion_quake.py`.
+
+- **Malha achatada e girada:** `mesh(squash=(a, b), roll=...)`. Um cilindro com `profile` e `squash` é uma lâmina com corpo: de frente é larga, de lado é
+  fina, e nunca vira papel.
+- **Efeito de linha inteira:** o golpe em linha pode tocar **um** efeito com as pontas da linha como origem (`sources`), em vez de um por bloco. Corda e
+  decalque vão de ponta a ponta no mesmo quadro.
+- **Rastro de lâmina:** `blade(smooth=True)` arredonda a borda em giro rápido; `arc=True` faz a textura correr no comprimento do arco (a lua já aparece no
+  quadro do impacto); `edge=<blocos>` desenha só o caminho da ponta, virado para a câmera: o corte que vem reto em você não some. Grave **só os ticks do
+  golpe** (do impacto menos 2 até mais 1): o rastro da volta da espada faz quina.
+- **Fita presa em osso:** `ribbon(smooth=True)`, pelo mesmo motivo.
+- **Some perto da câmera:** `mesh(clear=(some, inteiro))`, em blocos até a origem do efeito. Todo `hit_fx` usa: o que marca o corpo da vítima não pode
+  tapar a vista dela. Ela recebe uma camada `screen` (com `vignette=1.0`, senão a textura não é usada).
+- **Talho com volume:** `_ink.split`. Substitui a figura chapada `rite_slit`, que foi apagada.
+- **Faísca com direção:** `champion_steel._needles` (agulhas com volume que saltam do ponto do choque). Substitui a estrela de pixels, que de frente lia
+  como adesivo.
+- **Momento `aparar`** na cena: `python -m forge.fx.v2.cena <mob> aparar <skill>` mostra a guarda, o choque e a resposta.
+- **Quadro borrado:** é do mob, não do efeito: `smear()` em `art/forge/mobs/fallen_champion.py` (a lâmina engorda, o corpo estica no passo e na queda).
+- **Ver o que ainda não está instalado:** `FORJA_NOVOS=modulo1,modulo2 python -m forge.fx.v2.cena ...`. Sem isso a cena mostra o efeito velho.

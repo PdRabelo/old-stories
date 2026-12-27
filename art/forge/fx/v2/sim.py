@@ -558,6 +558,20 @@ class MeshLayer:
         mv = d.get("move") or {}
         self.move = [Curve(mv.get(k, 0.0)) for k in "xyz"] if mv else None         # soma ao `offset`, no tempo da camada
         self.aims = {}              # tick absoluto -> direção 3D do efeito (`FxInstance.aim` no Java)
+        rm = d.get("rim")
+        self.rim = ColorCurve(rm.get("color")) if rm else None
+        self.rim_strength = min(1.0, max(0.0, float(rm.get("strength", 1)))) if rm else 0.0
+        self.rim_power = max(0.2, float(rm.get("power", 2))) if rm else 2.0
+        self.soft = min(1.0, max(0.0, float(d.get("soft", 0))))
+        self.shaded = (self.rim is not None or self.soft > 0) and self.form in (*self.TUBES, "sphere")
+        self.tether = bool(d.get("tether", False))
+        self.sag = Curve(d.get("sag"), 0.0)
+        self.splay, self.snap = float(d.get("splay", 0)), float(d.get("snap", 0))
+        self.tether_at = float(d.get("tether_at", 0.62))
+        self.ropes = {}             # tick absoluto -> vetor da origem até o peito do alvo (`FxInstance.tether`)
+        self.squash = _pair(d.get("squash"), 1, 1)      # achata a seção; `roll` (rad) a gira
+        self.roll = float(d.get("roll", 0))
+        self.clear = _pair(d.get("clear"), 0, 0)         # [some, inteira]: apaga com a câmera perto da origem
 
     def _tilt(self, pos, nrm, t, clock, scale):
         """`FxMeshLayer.tilt`: a altura vira a direção `a`; com `a` para cima nada muda. Vale antes do `offset`."""
@@ -574,6 +588,44 @@ class MeshLayer:
         e1 = np.array([hx * a[1], -flat, hz * a[1]])                   # para onde vai o +x da malha
         M = np.stack([e1, a, np.array([-hz, 0.0, hx])])                # linhas: x, y, z da malha
         return pos @ M, nrm @ M
+
+    def rope(self, clock, seed):
+        """O vetor da corda (com o `splay` da semente) ou None: sem alvo não há corda. (`FxMeshLayer.ropeEnd`)"""
+        r = self.ropes.get(clock)
+        if r is None:
+            return None
+        q = mesh_phase(u64(seed ^ self.hash))
+        return (r[0] + self.splay * math.cos(q), r[1] + self.splay * 0.7 * math.sin(q * 2.3), r[2] + self.splay * math.sin(q))
+
+    def rope_alpha(self, clock):
+        r = self.ropes.get(clock)
+        if not self.tether:
+            return 1.0
+        if r is None:
+            return 0.0
+        return min(1.0, max(0.0, (self.snap - math.sqrt(sum(x * x for x in r))) / 0.5 + 1)) if self.snap > 0 else 1.0
+
+    def shade(self, pos, rgb, alpha, eye, t):
+        """`FxMeshLayer.shade`: normal da própria grade (rings+1, seg+1, 3) e o olho no mesmo referencial.
+        -> (cor por ponto, alfa por ponto, olha para a câmera?)."""
+        import numpy as np
+        P = np.asarray(pos, float)
+        u = np.roll(P[:, :-1], -1, 1) - np.roll(P[:, :-1], 1, 1)
+        u = np.concatenate([u, u[:, :1]], 1)
+        w = np.concatenate([P[1:2] - P[:1], P[2:] - P[:-2], P[-1:] - P[-2:-1]], 0) if len(P) > 2 else np.broadcast_to(P[-1:] - P[:1], P.shape)
+        n = np.cross(w, u)
+        v = np.asarray(eye, float) - P
+        d = np.linalg.norm(n, axis=-1) * np.linalg.norm(v, axis=-1)
+        f = np.where(d < 1e-12, 1.0, (n * v).sum(-1) / np.maximum(d, 1e-12))
+        g = np.clip(f, 0, 1)
+        if self.soft > 0:
+            q = np.minimum(1, g / self.soft)
+            alpha = alpha * q * q * (3 - 2 * q)
+        rgb = np.broadcast_to(np.asarray(rgb, float), (*g.shape, 3))
+        if self.rim is not None:
+            m = (self.rim_strength * (1 - g) ** self.rim_power)[..., None]
+            rgb = rgb + (np.asarray(self.rim.at(t), float) - rgb) * m
+        return rgb, alpha, f > 0
 
     def progress(self, tick):
         return min(1.0, max(0.0, (tick - self.frm) / (self.to - self.frm))) if self.to > self.frm else 0.0
@@ -600,7 +652,12 @@ class MeshLayer:
         a = max(0.0, min(1.0, self.alpha.at(t)))
         R = R0 * scale * self.radius.at(t)
         H = self.height.at(t) * scale
-        ph = mesh_phase(seed)
+        ph = mesh_phase(u64(seed ^ self.hash) if self.tether else seed)     # cada corda do efeito balança e chega no seu lugar
+        rope = self.rope(clock, seed) if self.tether else None
+        if self.tether:
+            a *= self.rope_alpha(clock)
+            rope = np.asarray(rope if rope is not None else (1e-6, 0, 0), float)
+            H = self.height.at(t) * np.linalg.norm(rope)
         h = np.arange(rings + 1) / rings
         base = np.arange(seg + 1) / seg * math.pi * 2
         Hh, B = np.meshgrid(h, base, indexing="ij")
@@ -619,19 +676,25 @@ class MeshLayer:
             ringR = R * (self.inner + (1 - self.inner) * Hh)
             y = 0 * Hh
             sx, sz = 0 * Hh, 0 * Hh
+        if rope is not None and self.sway[0]:                 # preso nas duas pontas: balança só no meio
+            k = self.sway[0] * 4 * Hh * (1 - Hh)
+            q = math.pi * 2 * self.sway[1] * Hh - self.sway[2] * clock + ph
+            sx, sz = k * np.sin(q), k * np.cos(q * 0.83 + 1.7)
         if any(self.lean) and self.form not in ("disc", "ring"):
             k15 = np.power(Hh, 1.5) * scale
             sx, sz = sx + self.lean[0] * k15, sz + self.lean[1] * k15
         ringA = a * self._fade(Hh)
-        ang = B + self.spin * clock + self.twist * y
+        rot = self.roll + self.spin * clock + self.twist * y
         amp, lobes, rspeed = self.ripple
         r = ringR * (1 + amp * np.sin(lobes * B + rspeed * clock + ph + Hh * math.pi)) if amp else ringR
-        c, s_ = np.cos(ang), np.sin(ang)
+        c, s_ = np.cos(B), np.sin(B)
         if self.form in self.TUBES and seg > self.segments and self.segments <= 6:      # o jogo desenha as faces retas
             e = B / (math.pi * 2) * self.segments
             i = np.minimum(np.floor(e), self.segments - 1)
-            A0, A1 = (ang - B + (i + j) * math.pi * 2 / self.segments for j in (0, 1))
+            A0, A1 = ((i + j) * math.pi * 2 / self.segments for j in (0, 1))
             c, s_ = (g(A0) * (1 - e + i) + g(A1) * (e - i) for g in (np.cos, np.sin))
+        c, s_ = c * self.squash[0], s_ * self.squash[1]
+        c, s_ = c * np.cos(rot) - s_ * np.sin(rot), c * np.sin(rot) + s_ * np.cos(rot)
         o = self.offset
         pos = np.stack([c * r + sx + o[0] * scale, y + o[1] * scale, s_ * r + sz + o[2] * scale], -1)
         if clock in self.origins:
@@ -640,7 +703,13 @@ class MeshLayer:
             nrm = np.stack([c, 0 * c, s_], -1)
         else:
             nrm = np.stack([0 * c, 1 + 0 * c, 0 * c], -1)
-        if self.aim or self.axis is not None or self.along is not None or self.move:
+        if rope is not None:
+            shift = np.asarray(o, float) * scale + np.asarray(self.origins.get(clock, (0, 0, 0)), float)
+            keep, self.axis = self.axis, tuple(rope)
+            pos, nrm = self._tilt(pos - shift, nrm, t, clock, scale)
+            self.axis = keep
+            pos = pos + shift - np.stack([0 * Hh, self.sag.at(t) * 4 * Hh * (1 - Hh), 0 * Hh], -1)
+        elif self.aim or self.axis is not None or self.along is not None or self.move:
             shift = np.asarray(o, float) * scale + np.asarray(self.origins.get(clock, (0, 0, 0)), float)
             pos, nrm = self._tilt(pos - shift, nrm, t, clock, scale)
             pos = pos + shift
@@ -967,6 +1036,23 @@ class ScreenLayer:
         self.vignette = min(1.0, max(0.0, float(d.get("vignette", 0))))
         self.texture = d.get("texture") or None
         self.flash = bool(d.get("flash", False))
+        self.from_side = bool(d.get("from_side", False))
+        self.band = min(1.0, max(0.05, float(d.get("band", 0.3))))
+        r = d.get("range") or (8, 22)
+        self.near, self.far = float(r[0]), max(float(r[0]) + 0.01, float(r[1]))
+
+    def fall(self, dist, scale=1.0):
+        """Quanto resta com a câmera a `dist` blocos da origem (`FxScreenLayer.alpha`); None = a câmera está perto."""
+        return 1.0 if dist is None or self.d.get("own_only") else min(1.0, max(0.0, (self.far * scale - dist) / ((self.far - self.near) * scale)))
+
+    @staticmethod
+    def sides(turn):
+        """`FxScreenLayer.sides`: quanto entra por cada borda (esquerda, direita, embaixo) com a origem a `turn` graus da mira."""
+        c = lambda v: min(1.0, max(0.0, v))                                      # noqa: E731
+        off = abs(turn)
+        out, back = c((off - 38) / 20), c((off - 125) / 40)
+        near, far = out * (1 - 0.25 * back), out * back * 0.75
+        return (near, far, back * out) if turn < 0 else (far, near, back * out)
 
     def progress(self, tick):
         return min(1.0, max(0.0, (tick - self.frm) / (self.to - self.frm))) if self.to > self.frm else 0.0
@@ -1312,7 +1398,28 @@ class RibbonLayer:
             prev_t = t
             if cut or length >= limit:
                 break
+        if len(out) >= 3 and self.d.get("smooth"):
+            out = self._curve(out, self.min_step * inst.scale)
         return (out, length) if len(out) >= 2 and length >= 0.02 else ([], 0.0)
+
+    @staticmethod
+    def _curve(path, step):
+        """`smooth`: curva pelos pontos (a mesma conta do Java: Hermite com a direção medida por bloco andado)."""
+        def tangent(i):
+            a, b = path[max(0, i - 1)], path[min(len(path) - 1, i + 1)]
+            k = max(1e-4, b[3] - a[3])
+            return [(b[j] - a[j]) / k for j in range(3)]
+        out = [path[0]]
+        for i in range(1, len(path)):
+            a, b = path[i - 1], path[i]
+            d = b[3] - a[3]
+            ma, mb = tangent(i - 1), tangent(i)
+            n = max(1, math.ceil(d / step))
+            for q in range(1, n + 1):
+                f = q / n
+                h = (2 * f**3 - 3 * f * f + 1, (f**3 - 2 * f * f + f) * d, 3 * f * f - 2 * f**3, (f**3 - f * f) * d)
+                out.append((*(a[j] * h[0] + ma[j] * h[1] + b[j] * h[2] + mb[j] * h[3] for j in range(3)), a[3] + d * f))
+        return out
 
 
 class BladeLayer:
@@ -1343,6 +1450,36 @@ class BladeLayer:
         self.ends = ends
         self.line = float(d.get("line", 0))
         self.grow = Curve(d.get("grow"), 1.0)
+        if d.get("smooth"):                # o Java arredonda entre as amostras; aqui, mais amostras da pose de verdade
+            self.SUB = 14
+        self.arc = bool(d.get("arc"))
+        self.edge = max(0.0, float(d.get("edge", 0)))
+        self.lift = max(0.0, float(d.get("lift", 0)))
+
+    def facing(self, A, B, eye):
+        """Com `edge`, os dois lados da fita do caminho da ponta, virada para a câmera (`FxBladeLayer.facing`)."""
+        if not self.edge:
+            return A, B
+        import numpy as np
+        t = np.gradient(B, axis=0) if len(B) > 1 else np.zeros_like(B)
+        w = np.cross(t, B - np.asarray(eye, float))
+        n = np.linalg.norm(w, axis=1)
+        last = np.array([0.0, 1.0, 0.0])
+        for i in range(len(w)):
+            if n[i] > 1e-4:
+                last = w[i] / n[i]
+            w[i] = last * self.edge / 2
+        return B - w, B + w
+
+    def vs(self, strip):
+        """O v da textura de cada amostra: a idade ou, com `arc`, o caminho da ponta (0 na lâmina, 1 no fim da cauda)."""
+        if not self.arc:
+            return [s[2] for s in strip]
+        run = [0.0]
+        for p, q in zip(strip, strip[1:]):
+            run.append(run[-1] + math.dist(p[1], q[1]))
+        total = max(0.8, run[-1])
+        return [r / total for r in run]
 
     def _ends(self, inst, t):
         if self.ends is not None:
@@ -1587,10 +1724,16 @@ def simulate(fx: Fx, frames_of, seed=7, radius=None, sources=(), walker=None, gr
         for L in meshes:
             if last >= 0 and L.visible(last):
                 frame_meshes.append((L, L.progress(last)))
+                if L.tether and len(inst.sources) >= 2 and not (motion or {}).get("tether"):       # a linha inteira (`playWhole`)
+                    L.ropes[k] = tuple(float(inst.sources[-1][j]) - inst.origin[j] for j in range(3))
                 if motion:
                     L.origins[k] = tuple(inst.origin)
                     if L.aim:
                         L.aims[k] = _aim_at(motion, k)
+                    if L.tether and motion.get("tether"):
+                        q = motion["tether"](k) if callable(motion["tether"]) else motion["tether"]
+                        q = (q[0], q[1] + 1.8 * L.tether_at, q[2])                # `motion["tether"]` = os pés do alvo
+                        L.ropes[k] = tuple(float(q[j]) - inst.origin[j] for j in range(3))
         f_bolts.append([(L, min(1.0, max(0.0, L.progress(last))), list(L.current)) for L in bolts
                         if last >= 0 and L.visible(last) and L.current])
         f_lights.append([(L, L.progress(last), L.intensity(last, cap),

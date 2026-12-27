@@ -81,6 +81,8 @@ final class FxInstance {
     private Vec3 aimOffset = Vec3.ZERO;
     @Nullable private Vec3 aimPoint;
     private Vec3 aimMoved = Vec3.ZERO;
+    /** Em quem chegam as malhas com {@code tether} ({@link #tether}). */
+    @Nullable private Entity tethered;
     @Nullable private Entity attached;
     /** Zona que segura este efeito (null = efeito pontual ou de status). */
     @Nullable final SpellZone zone;
@@ -370,6 +372,25 @@ final class FxInstance {
         Vec3 flat = new Vec3(-forward.z, 0, forward.x);
         side = flat.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : flat.normalize();
         up = side.cross(forward);
+    }
+
+    void tetherTo(@Nullable Entity target) {
+        tethered = target;
+    }
+
+    /** Da origem até quem a corda prende ({@code at} = fração da altura dele), no mundo; null = ninguém (ou já sumiu). */
+    @Nullable
+    Vec3 tether(float partialTick, float at) {
+        if (tethered == null && sources.length >= 2) {      // efeito de linha inteira: até o último ponto do pacote
+            Vec3 line = sources[sources.length - 1].subtract(renderOrigin(partialTick));
+            return line.lengthSqr() < 1.0E-4 ? null : line;
+        }
+        if (tethered == null || tethered.isRemoved()) {
+            return null;
+        }
+        Vec3 to = tethered.getPosition(partialTick).add(0, tethered.getBbHeight() * at, 0)
+                .subtract(renderOrigin(partialTick));
+        return to.lengthSqr() < 1.0E-4 ? null : to;
     }
 
     boolean aims() {

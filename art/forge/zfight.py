@@ -155,6 +155,7 @@ def sample_poses(m, per_anim=10):
     corpo é esticado ou some por escala (a sombra arrancada): ali as faces se espremem e a malha toda seria dilatada à toa."""
     until = getattr(m, "zfight_until", {})
     anims = R.Animations.__new__(R.Animations)
+    anims._keys = {}
     anims.anims = m.anim_json()["animations"]
     poses = [{}]
     groups = [0]

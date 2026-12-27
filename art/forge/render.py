@@ -13,6 +13,7 @@ Units are model pixels (1/16 block).
 """
 from __future__ import annotations
 
+import bisect
 import json
 import math
 from pathlib import Path
@@ -99,6 +100,7 @@ class Geo:
 class Animations:
     def __init__(self, path):
         self.anims = json.loads(Path(path).read_text(encoding="utf-8"))["animations"]
+        self._keys = {}
 
     def names(self):
         return list(self.anims)
@@ -112,21 +114,26 @@ class Animations:
     def length(self, name):
         return float(self.anims[self.find(name)].get("animation_length", 0))
 
-    @staticmethod
-    def _sample(chan, t, default):
+    def _sample(self, chan, t, default):
         if isinstance(chan, (list, int, float)):
             return _vec(chan, default)
-        keys = sorted(((float(k), v) for k, v in chan.items()), key=lambda kv: kv[0])
-        if t <= keys[0][0]:
-            return _vec(keys[0][1], default)
-        for (t0, v0), (t1, v1) in zip(keys, keys[1:]):
-            if t <= t1:
-                a = _vec(v0, default)
-                b = _vec(v1, default)
-                e = v1.get("easing") if isinstance(v1, dict) else None
-                u = 0.0 if t1 == t0 else ease(e, (t - t0) / (t1 - t0))
-                return a + (b - a) * u
-        return _vec(keys[-1][1], default)
+        # ordenar as chaves uma vez por canal, não por quadro (o objeto guardado segura o id do canal)
+        got = self._keys.get(id(chan))
+        if got is None or got[0] is not chan or len(got[1]) != len(chan):
+            keys = sorted(((float(k), v) for k, v in chan.items()), key=lambda kv: kv[0])
+            got = self._keys[id(chan)] = (chan, [k for k, _ in keys], [v for _, v in keys])
+        ts, vs = got[1], got[2]
+        if t <= ts[0]:
+            return _vec(vs[0], default)
+        i = bisect.bisect_left(ts, t)                          # a primeira chave com tempo >= t
+        if i == len(ts):
+            return _vec(vs[-1], default)
+        t0, t1, v1 = ts[i - 1], ts[i], vs[i]
+        a = _vec(vs[i - 1], default)
+        b = _vec(v1, default)
+        e = v1.get("easing") if isinstance(v1, dict) else None
+        u = 0.0 if t1 == t0 else ease(e, (t - t0) / (t1 - t0))
+        return a + (b - a) * u
 
     def pose(self, name, t):
         """Returns {bone: (rot_deg_file, pos_file, scale)} for one animation at time t (seconds)."""
@@ -340,7 +347,7 @@ def render(geo: Geo, tex: Image.Image, pose: dict, cam: Camera, bg=(236, 233, 24
         # repetem a mesma) e copiado depois
         g, span = (2.0, 40) if ground_shift is None else (8.0, 160)
         sx, sz = (0.0, 0.0) if ground_shift is None else (ground_shift[0] % (2 * g), ground_shift[1] % (2 * g))
-        gkey = (cam2.yaw, cam2.pitch, cam2.scale, tuple(cam2.center), cam2.size, tuple(bg), round(sx, 3), round(sz, 3))
+        gkey = (cam2.yaw, cam2.pitch, cam2.scale, tuple(cam2.center), cam2.size, tuple(bg), span, round(sx, 3), round(sz, 3))
         cached = _GROUND_CACHE.get(gkey)
         if cached is None:
             step = int(g)
@@ -437,6 +444,24 @@ def anim_frames(geo, tex, anims, name, times, view="right", size=(380, 300), sca
         ims.append(label(render(geo, tex, pose, Camera(yaw, pitch, scale, center, size),
                                 ground_shift=None if root is None else root(t)), f"{name} {t:.2f}s"))
     return ims
+
+
+class _Baked:
+    """As poses já amostradas de uma animação, para mandar a outro processo só o que a folha usa."""
+
+    def __init__(self, poses):
+        self.poses = poses
+
+    def pose(self, name, t):
+        return self.poses[t]
+
+
+def anim_sheet(job):
+    """Uma folha de quadros de uma animação (forge/__main__.previews manda cada uma a um processo; por isso mora aqui e não lá:
+    o processo filho não enxerga o `__main__` da forja)."""
+    geo, tex, poses, roots, short, times, cam, path = job
+    ims = anim_frames(geo, tex, _Baked(poses), short, times, root=None if roots is None else roots.__getitem__, **cam)
+    sheet(ims, 4).save(path)
 
 
 def anim_gif(geo, tex, anims, name, path, fps=20, view="3/4 right", size=(320, 260), scale=6.5, center=(0, 10, -2),

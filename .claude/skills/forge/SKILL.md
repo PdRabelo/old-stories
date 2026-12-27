@@ -101,7 +101,8 @@ quer isso agora, ou se troca por uma combinação das habilidades e ataques que 
    enfiando no chão) e os avisos de marcha. Corrija sozinho o que enxergar. Com `--gif`, os GIFs
    dos golpes trazem as partículas do JSON, um boneco-alvo do tamanho de um jogador e a área de acerto no chão (`forge/mobfx.py`): confira se o efeito sai
    onde a arma está e se o golpe pega onde a arma chega. O `qa.txt` traz uma linha `alcance` por golpe (modelo
-   contra caixa de acerto); acerte o `reach` até ficar OK.
+   contra caixa de acerto) e, nos golpes com efeito preso à arma, uma linha `mira` (a lâmina passa por quem está na frente na hora do acerto?). Primeiro
+   corrija a pose até a `mira` ficar OK; só depois acerte o `reach`.
 6. **Folha de revisão (sempre, todo mob):** `python -m forge revisao <id>` (README, "Folha de revisão das
    animações"). Escreva antes o roteiro `art/forge/fichas/<id>.revisao.json` com grupos na ordem da luta, uma nota
    curta do que acontece em cada animação, a camada de fase (boss) e os companheiros (mob que nasce deste). Leia a

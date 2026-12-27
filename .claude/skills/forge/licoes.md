@@ -4,7 +4,7 @@ Leia antes de modelar. Acrescente no fim de cada mob o que aprendeu **e que serv
 (uma linha ou duas, com o porquê). Não registre aqui o que já está no `art/forge/README.md`.
 
 ## Referências de qualidade (piso, não teto)
-Quatro mobs que o usuário aprovou como o nível mínimo esperado (Wendigo e Sino-do-Céu em 2026-11-25; as duas gárgulas em 2026-11-28). Estude **o que fazem bem**; não copie
+Mobs que o usuário aprovou como o nível mínimo esperado (Wendigo e Sino-do-Céu em 2026-11-25; as duas gárgulas em 2026-11-28; Campeão Caído e Sombra em 2026-12-26). Estude **o que fazem bem**; não copie
 a geometria, a paleta nem a estrutura do script. Mob novo tem que ter silhueta e ideia próprias e, no mínimo, este
 nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista: não troque por conta própria.
 - **Wendigo** (`art/forge/mobs/wendigo.py`, bípede alto): forma refeita em meio pixel e articulada; cabeça
@@ -20,6 +20,22 @@ nível de cuidado. Se um mob novo ficar melhor, o usuário decide trocar a lista
   queda de torre, cabeçada) e um bando com identidade: grito de chamada com anel de brasa, bufe visível, fichas de ataque
   (no máximo 2 mergulhando), coleira em alerta e morte do líder apagando a brasa dos filhos. A pequena mostra como fazer
   minion da mesma família: kit compartilhado com parâmetros, tamanho por `render_mul`, 3 texturas sorteadas, sem cópia de rig.
+- **Campeão Caído e Sombra** (`art/forge/mobs/fallen_champion.py`, `champion_shade.py`; efeitos em `art/forge/fx/skills/shade_blows.py` e
+  `champion_rites.py`), **o piso novo desde 2026-12-26**, "pros novos mobs, especialmente bosses". O que carrega esse nível:
+  - *O aviso sai de onde o golpe nasce.* Mordida avisa com a boca e com fios que ligam a goela ao peito do alvo; garra, com fios nos
+    dedos que esticam até ficar tesos (teso = agora). Marca no chão só em golpe que varre o chão.
+  - *Efeito com volume.* Braço de tinta redondo, casca, lente, lasca que tomba: olhe de lado e de primeira pessoa. Folha chapada, fileira
+    de bolinhas ou risco de um pixel não passam.
+  - *Quadro borrado.* No quadro mais rápido o modelo estica e entorta de verdade (`scale` por 1 ou 2 ticks) e deixa a tinta para trás. Parado
+    fica errado; em movimento é o que dá velocidade.
+  - *Corpo que arrasta.* Ombro, cotovelo, mão e pano chegam em tempos diferentes; a armação vai para o lado contrário e o fim passa do ponto.
+  - *Som da própria coisa,* de gravação, conferido por `python -m forge.sound.juiz` antes de mostrar.
+  - *Aviso para quem está de costas* (`shade_side`) e cada golpe com ideia própria: tire a cor e ainda dá para saber qual é.
+  - *A arma passa por você.* No tick do acerto a lâmina tem de cruzar a frente, na altura de um corpo. A estocada e a varrida do combo do
+    Campeão passaram por várias revisões no olho apontando para o lado, porque de perto o quadro parecia bom: confie na linha `mira` do `qa.txt`, e olhe de lado e de longe.
+    Golpe que gira precisa de chave no meio do caminho (atrás, frente, fim): só com começo e fim, a interpolação corta por cima ou por trás. Estocada:
+    o quadril e o ombro da arma vão **para dentro** do golpe, e a sobra afunda no mesmo rumo.
+  Num boss, **todo** golpe chega aqui, inclusive o básico: a folga entre o melhor e o pior golpe é o que o jogador percebe.
 - **Feedback de gameplay (o que o usuário mais elogiou, vale para todo mob):** o jogador precisa de uma pista
   clara e uma chance de reagir, e o mob precisa ser difícil de ignorar.
   - *Telegrafia por mais de um canal, não só visual.* O Sino-do-Céu quase não avisa com o corpo, mas toca um sino

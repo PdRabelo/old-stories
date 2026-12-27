@@ -1446,20 +1446,18 @@ def band(ctx, axis, at, width, ragged_amt=0.2, seed=0, coords="world"):
 # Promoted from wendigo_a3.py: forward kinematics with GeckoLib rules, foot IK as a post-process over
 # the baked frames, and a step-cycle generator for any number of legs.
 
+def _rot9(x, y, z):
+    """rot3 em nove números soltos (linhas): o IK chama isto centenas de milhares de vezes por mob."""
+    x, y, z = math.radians(x), math.radians(y), math.radians(z)
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    return (cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx,
+            sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx,
+            -sy, cy * sx, cy * cx)
+
+
 def rot3(r):
     """Rotation matrix of authoring-space Euler angles (deg), applied Z, then Y, then X."""
-    x, y, z = np.radians(r)
-    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
-    Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
-    Ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
-    Rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
-    return Rz @ Ry @ Rx
-
-
-def _T4(p):
-    M = np.eye(4)
-    M[:3, 3] = p
-    return M
+    return np.array(_rot9(float(r[0]), float(r[1]), float(r[2]))).reshape(3, 3)
 
 
 class FK:
@@ -1476,15 +1474,33 @@ class FK:
             bone = self.m.bones[bone].parent
         return out[::-1]
 
-    def mat(self, chain, pose):
-        M = np.eye(4)
+    def mat(self, chain, pose, start=None):
+        """Matriz 4x4 da cadeia (da raiz para a ponta). start: matriz já acumulada dos ossos de cima."""
+        if start is None:
+            a, b, c, d, e, f, g, h, i, tx, ty, tz = 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0
+        else:
+            (a, b, c, tx), (d, e, f, ty), (g, h, i, tz) = start[:3].tolist()
+        bones = self.m.bones
         for n in chain:
-            b = self.m.bones[n]
-            R4 = np.eye(4)
-            R4[:3, :3] = rot3(np.add(b.rot, pose.get((n, "rotation"), 0.0)))
-            piv = np.array(b.pivot, float)
-            M = M @ _T4(pose.get((n, "position"), np.zeros(3))) @ _T4(piv) @ R4 @ _T4(-piv)
-        return M
+            bone = bones[n]
+            rx, ry, rz = bone.rot
+            r = pose.get((n, "rotation"))
+            if r is not None:
+                rx, ry, rz = rx + float(r[0]), ry + float(r[1]), rz + float(r[2])
+            px, py, pz = bone.pivot
+            r0, r1, r2, r3, r4, r5, r6, r7, r8 = _rot9(rx, ry, rz)
+            ox = px - (r0 * px + r1 * py + r2 * pz)
+            oy = py - (r3 * px + r4 * py + r5 * pz)
+            oz = pz - (r6 * px + r7 * py + r8 * pz)
+            o = pose.get((n, "position"))
+            if o is not None:
+                ox, oy, oz = ox + float(o[0]), oy + float(o[1]), oz + float(o[2])
+            tx, ty, tz = (tx + a * ox + b * oy + c * oz, ty + d * ox + e * oy + f * oz, tz + g * ox + h * oy + i * oz)
+            a, b, c, d, e, f, g, h, i = (
+                a * r0 + b * r3 + c * r6, a * r1 + b * r4 + c * r7, a * r2 + b * r5 + c * r8,
+                d * r0 + e * r3 + f * r6, d * r1 + e * r4 + f * r7, d * r2 + e * r5 + f * r8,
+                g * r0 + h * r3 + i * r6, g * r1 + h * r4 + i * r7, g * r2 + h * r5 + i * r8)
+        return np.array(((a, b, c, tx), (d, e, f, ty), (g, h, i, tz), (0.0, 0.0, 0.0, 1.0)))
 
     def point(self, bone, pose, p=None):
         M = self.mat(self.chain(bone), pose)
@@ -1561,12 +1577,15 @@ def leg_ik(anim, legs, reg=0.04, iters=14):
                         p[k] = v
                     return p
 
+                # os ossos acima do primeiro que o IK mexe não mudam dentro do quadro: uma conta só
+                cut = min(full.index(k[0]) for k, ax in idx)
+                above, below = fk.mat(full[:cut], pose), full[cut:]
                 sp = None if pitch is None else math.sin(math.radians(pitch))
                 yaw = tgt[3] if len(tgt) > 3 else None
                 dyaw = None if yaw is None else rot3((0.0, yaw, 0.0)) @ fwd
 
                 def res(q):
-                    M = fk.mat(full, apply(q))
+                    M = fk.mat(below, apply(q), above)
                     r = [(M @ end)[:3] - goal]
                     f = M[:3, :3] @ fwd
                     if sp is not None:

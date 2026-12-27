@@ -268,6 +268,7 @@ class Report:
         self.errors: list[str] = []
         self.fatal: list[str] = []
         self.warnings: list[str] = []
+        self.geo_path: Path | None = None
 
     def err(self, path, msg, fatal=False):
         self.errors.append(f"{path}: {msg}")
@@ -500,10 +501,12 @@ FX_ANCHORS = ("mob", "bone", "target", "aim", "line", "landing")
 FX_DIRS = ("facing", "target", "line")
 
 
-def _bones(geo_id: str) -> set[str] | None:
-    """Os ossos do modelo instalado (None se não achou o .geo.json)."""
+def _bones(geo_id: str, novo: Path | None = None) -> set[str] | None:
+    """Os ossos do modelo: o que está para ser instalado (`novo`), senão o instalado. None se não achou o .geo.json."""
     name = geo_id.split(":")[-1]
     p = ASSETS / "geo" / "entity" / f"{name}.geo.json"
+    if novo is not None and novo.name == p.name and novo.exists():
+        p = novo
     if not p.exists():
         return None
     data = json.loads(p.read_text(encoding="utf-8"))
@@ -520,7 +523,7 @@ def _check_fx_cues(name: str, move: dict, model: dict, rep: Report, where: str |
     for i, c in enumerate(cues):
         if length is not None and c.get("tick", 0) > length:
             rep.err(f"{where}.{key}[{i}]", f"tick {c['tick']} depois do fim ({length}): nunca toca")
-    bones = _bones(model.get("geo", "")) if model.get("geo") else None
+    bones = _bones(model.get("geo", ""), getattr(rep, "geo_path", None)) if model.get("geo") else None
     n_dash = (1 if "dash" in move else 0) + len(move.get("dashes", []))
     for i, c in enumerate(cues):
         p = f"{where or f'model.boss.moves.{name}'}.{key}[{i}]"
@@ -585,6 +588,8 @@ def _check_partner(data: dict, partner: dict | None, attacks: dict, rep: Report)
 
 def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: Path | None = None) -> Report:
     """anim_path: o .animation.json a conferir (o recém-gerado pela forja, antes de instalar); sem ele, o instalado."""
+    if anim_path is not None:                                 # o modelo novo sai ao lado da animação nova
+        rep.geo_path = anim_path.with_name(anim_path.name.replace(".animation.json", ".geo.json"))
     schema = schema or JavaSchema()
     check_value(data, schema.record("MobDefinition"), "mob", rep)
     model = data.get("model") or {}
@@ -696,7 +701,7 @@ def check(data: dict, rep: Report, schema: JavaSchema | None = None, anim_path: 
                 rep.err(p, f"som {v} não está no sounds.json")
             elif not v.startswith("oldstories:"):
                 vanilla_sounds.add(v)
-        if k in ("land_fx", "burst_fx", "fx", "end_fx", "blast_fx", "marker_fx", "launch_fx", "hit_fx", "stun_fx", "parry_fx") \
+        if k in ("land_fx", "burst_fx", "fx", "end_fx", "blast_fx", "marker_fx", "launch_fx", "air_fx", "hit_fx", "stun_fx", "parry_fx") \
                 or (k == "id" and "fx" in p):
             # sem namespace = do mod; "{phase}" vira o número de cada fase do chefe (a cor por fase, R5)
             if ":" in v and not v.startswith("oldstories:"):

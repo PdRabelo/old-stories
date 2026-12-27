@@ -44,7 +44,7 @@ QA_SIZE = (240, 240)
 
 
 def check_waive(model):
-    bad = [w for w in model.waive if w not in WARNINGS]
+    bad = [w for w in model.waive if w not in WARNINGS and not (w.startswith("mira ") and w[5:] in model.anims)]        # "mira <golpe>": ver weapon_aim_qa
     if bad:
         raise SystemExit(f"{model.id}: waive com aviso desconhecido {bad} (avisos: {', '.join(WARNINGS)})")
 

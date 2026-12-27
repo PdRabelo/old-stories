@@ -16,8 +16,10 @@
 import importlib.util
 import json
 import math
+import os
 import shutil
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -249,10 +251,48 @@ def weapon_reach_qa(model, geo, anims):
                     far = max(far, float(r[inside].max()))
             gap = box - far
             flag = ("OK" if abs(gap) <= 0.5 else
-                    "<- aviso caixa maior que o golpe: acerta sem encostar, baixe reach" if gap > 0 else
+                    "<- aviso caixa maior que o golpe: acerta sem encostar. Olhe a pose antes (linha `mira`); se ela está certa, baixe reach" if gap > 0 else
                     "<- aviso golpe maior que a caixa: a arma passa sem acertar, aumente reach")
             rep.append(f"alcance {name}#{i}: modelo chega a {far:.2f} b, caixa a {box:.2f} b no eixo "
                        f"({box * 1.414:.2f} na diagonal) {flag}")
+    return rep
+
+
+def weapon_aim_qa(model, geo, anims):
+    """A arma passa por quem está na frente, na hora em que o golpe acerta? O alcance sozinho não responde: a estocada e a varrida do Campeão tinham
+    alcance, e uma apontava 31 graus para fora e a outra ainda estava acima do ombro (achado em 2026-12-26, depois de várias revisões no olho).
+    A arma é o osso do rastro do golpe (`boss.moves.<golpe>.fx` com `anchor: bone`, o `offset` é a ponta). Mede, de 1,5 tick antes ao fim da janela
+    do acerto, o menor ângulo entre a frente do mob e a metade de fora da lâmina, só onde ela está na altura de um corpo (0 a 1,9 bloco)."""
+    mj = (model.mob_json or {}).get("model", {})
+    unit = 16.0 * model.k / getattr(model, "render_mul", 1.0)
+    names, rep = [n.split(".")[-1] for n in anims.names()], []
+    for atk in mj.get("attacks", []):
+        name = atk.get("anim")
+        cues = [c for c in mj.get("boss", {}).get("moves", {}).get(name, {}).get("fx", []) if c.get("anchor") == "bone" and c.get("bone") in geo.bones and not c.get("tether")]
+        late = mj.get("boss", {}).get("moves", {}).get(name, {}).get("echo", {}).get("hits", [])     # o Eco acerta pela marca no chão, não pela lâmina
+        for i, h in enumerate(atk.get("hits", []) if name in names else ()):
+            T = h["tick"]
+            if i + 1 in late:
+                continue
+            mine = [c for c in cues if T - 6 <= c.get("tick", 0) <= T and np.linalg.norm(c.get("offset", (0, 0, 0))) > 8]
+            if not mine:
+                continue
+            c = max(mine, key=lambda c: c.get("tick", 0))
+            piv, off = geo.bones[c["bone"]]["pivot"], np.array(c["offset"], float) * (-1, 1, 1)
+            best = None
+            for tk in np.arange(T - 1.5, T + max(1, h.get("window", 1)) + 0.01, 0.125):
+                M = R.bone_matrices(geo, anims.pose(name, min(max(0.0, tk - 2) / 20, anims.length(name) - 1e-4)))[c["bone"]]   # o jogo mistura 2 ticks na entrada
+                for f in (0.55, 0.75, 1.0):
+                    x, y, z = (M @ np.r_[piv + off * f, 1.0])[:3] / unit
+                    if -0.1 <= y <= 1.9 and math.hypot(x, z) > 0.8:
+                        a = math.degrees(math.atan2(x, -z))
+                        if best is None or abs(a) < abs(best[0]):
+                            best = (a, math.hypot(x, z), y, tk - T)
+            why = getattr(model, "waive", {}).get(f"mira {name}")
+            rep.append(f"mira {name}#{i} ({c['bone']}): " + (f"-> dispensado ({why})" if why else
+                "a lâmina não passa na altura de um corpo <- aviso corrija a pose" if best is None else
+                f"passa a {best[0]:.0f} graus da frente, a {best[1]:.1f} b, altura {best[2]:.1f}, {best[3]:+.1f} tick "
+                + ("OK" if abs(best[0]) <= 15 else "<- aviso a arma não cruza a frente: quem está ali apanha de uma lâmina que não passou por ele; corrija a pose")))
     return rep
 
 
@@ -360,6 +400,7 @@ def qa(model, geo, anims, out, tex=None, only_anim=None):
                    + ("OK" if not left else "<- FAIL (pisca no jogo; não instala): " + "; ".join(left)))
     if not only_anim:
         rep += weapon_reach_qa(model, geo, anims)
+        rep += weapon_aim_qa(model, geo, anims)
         rep += combo_qa(model)
     rep += [f"note: {n}" for n in model.notes]
     if only_anim:
@@ -382,6 +423,7 @@ def previews(model, geo, tex, anims, out, gif=False, only_anim=None):
         AU.previews(model, geo, tex, out)
         big = tex.resize((tex.width * 8, tex.height * 8), Image.NEAREST)
         big.save(out / "02_texture_x8.png")
+    jobs = []
     for name in anims.names():
         short = name.split(".")[-1]
         if only_anim and short != only_anim:
@@ -397,8 +439,8 @@ def previews(model, geo, tex, anims, out, gif=False, only_anim=None):
         cam["scale"] = cam["scale"] / model.k
         cam["center"] = tuple(c * model.k for c in cam["center"])
         root = preview_root(model, short)
-        ims = R.anim_frames(geo, tex, anims, short, times, root=root, **cam)
-        R.sheet(ims, 4).save(out / f"03_anim_{short}.png")
+        jobs.append((geo, tex, {t: anims.pose(short, t) for t in times},
+                     None if root is None else {t: root(t) for t in times}, short, times, cam, out / f"03_anim_{short}.png"))
         if gif:
             fx = None
             if model.mob_json:
@@ -408,6 +450,12 @@ def previews(model, geo, tex, anims, out, gif=False, only_anim=None):
                     fx = None
             R.anim_gif(geo, tex, anims, short, out / f"anim_{short}.gif", view=cam["view"], center=cam["center"],
                        scale=cam["scale"] * 1.1, size=(cam["size"][0] + 20, cam["size"][1] + 20), root=root, fx=fx)
+    if len(jobs) < 4:
+        for j in jobs:
+            R.anim_sheet(j)
+    else:                                                     # um chefe tem 30 animações: cada folha num processo
+        with ProcessPoolExecutor(max(2, min(6, (os.cpu_count() or 4) // 2))) as pool:
+            list(pool.map(R.anim_sheet, jobs))
 
 
 def preview_root(model, short):

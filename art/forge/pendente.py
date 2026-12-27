@@ -20,9 +20,23 @@ MOBS_JSON = RAIZ / "src/main/resources/data/oldstories/oldstories/mob"
 EFEITO = re.compile(r"(^|_)fx$")
 MOBS = {
     "fallen_champion": (r"model/boss/phases/\d+/(start|burst)_sounds$", r"model/boss/defeat/sounds$"),
-    "champion_shade": (r"model/boss/minion/vanish_sound$", r"model/boss/minion/stagger/sound$", r"model/dormant/wake_sound$"),
+    "champion_shade": (r"model/boss/minion/vanish_sound$", r"model/boss/minion/stagger/sound$", r"model/dormant/wake_sound$",
+                       # mordida, garra e grito têm voz própria no efeito (receita shade_blows): o sussurro igual em todos sai
+                       r"model/attacks/(memory_bite|claw_pull|shade_scream)/(sound|sounds|hits/\d+/sound)$"),
 }
+#  golpes cujo som já é outro e está instalado (revisão de 2026-12-26, `champion_rift` e `champion_quake`): vale a lista nova inteira; do que ela ainda
+#  espera parecer, fica o som velho do mesmo instante. Sem isto o rasgo velho tocava por cima do novo
+REFEITOS = {"fallen_champion": (r"model/boss/moves/(delayed_cut|pillar_ricochet|cross_cut)/(sounds|line_hits/\d+/sound)$",
+                                r"model/boss/moves/pillar_leap/sounds$")}
 FORA = object()
+
+
+def novos():
+    """Módulos de efeito que a prévia deve tratar como instalados (`FORJA_NOVOS=champion_rift,champion_steel`): sem isto a cena mostraria o
+    efeito velho no lugar do que ainda está em estudo."""
+    import importlib
+    import os
+    return [importlib.import_module(f"forge.fx.skills.{n}") for n in os.environ.get("FORJA_NOVOS", "").split(",") if n]
 
 
 def enxertar(ident, novo):
@@ -30,9 +44,13 @@ def enxertar(ident, novo):
     if ident not in MOBS or not alvo.exists():
         return []
     cobertos = [re.compile(p) for p in MOBS[ident]]
+    refeitos = [re.compile(p) for p in REFEITOS.get(ident, ())]
     velho = json.loads(alvo.read_text(encoding="utf-8"))
     sons = set(json.loads((ASSETS / "sounds.json").read_text(encoding="utf-8")))
     efeitos = {p.stem for p in (ASSETS / "fx").glob("*.json")}
+    for m in novos():
+        sons |= {f"fx.{s.id}" for s in m.sounds()}
+        efeitos |= {f.ident for f in m.fx()}
     fora = []
 
     def falta(nome):
@@ -54,7 +72,14 @@ def enxertar(ident, novo):
             fora.append({"onde": onde, "espera": quer, "fica": fica})
 
     def troca(n, v, onde):
-        if any(p.match(onde) for p in cobertos):
+        if any(p.match(onde) for p in refeitos):
+            if not isinstance(n, list):
+                fica = FORA if n is None or falta(n["sound"]) else n
+            else:
+                fica = []
+                for s in n:
+                    fica += [s] if not falta(s["sound"]) else [q for q in v or [] if abs(q.get("tick", 0) - s.get("tick", 0)) <= 2]
+        elif any(p.match(onde) for p in cobertos):
             lista = isinstance(n if n is not None else v, list)
             fica = [s for s in (n if lista else [n]) if s and not falta(s["sound"])] if n is not None else []
             tem = {s["sound"] for s in fica}

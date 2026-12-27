@@ -1,6 +1,6 @@
 # Mundo oficial: o método
 
-> Plano de 2026-12-27, para aprovar antes de executar. Substitui as fases de [`CAMPINA_ESCULTURA.md`](CAMPINA_ESCULTURA.md)
+> Plano de 2026-12-27, aprovado pelo usuário no mesmo dia (seção 10). Substitui as fases de [`CAMPINA_ESCULTURA.md`](CAMPINA_ESCULTURA.md)
 > (seção 3). O esqueleto da história continua o de [`CAMPINA_MAPA.md`](CAMPINA_MAPA.md) e [`ATO_1.md`](ATO_1.md).
 > Marcas: **[decidido]** pelo usuário; **[proposta]** espera a aprovação dele.
 
@@ -21,7 +21,7 @@
 | A prévia rápida não mostra árvores nem obras | `MESA_PINCEIS.md`, seção 0 | Fotos do jogo de verdade (F0) |
 | Largura antes de profundidade | 87 pontos, zero prontos | Fatia pronta antes de abrir a próxima |
 
-## 2. Direção de arte: high fantasy em tudo **[decidido]**, com esta regra **[proposta]**
+## 2. Direção de arte: high fantasy em tudo, com contraste de escala **[decidido]**
 
 Fantasia em todo distrito, da praia à cratera. Se tudo grita no mesmo volume, nada se destaca. O contraste vem da
 **escala**, e não de áreas "normais":
@@ -38,7 +38,7 @@ Fantasia em todo distrito, da praia à cratera. Se tudo grita no mesmo volume, n
 - **Toda maravilha tem um motor da lore** (`CAMPINA_FANTASTICA.md`, seção 2).
 - **Teste do vanilla:** tire as construções e os mobs da foto. Se ela pudesse ser um mundo vanilla, reprovou.
 
-### 2.1 Os distritos **[proposta]**
+### 2.1 Os distritos **[decidido como ponto de partida; cada ficha ainda passa pelo portão da F2]**
 
 | Distrito | Lei impossível | Relevo e vegetação | Construção |
 |---|---|---|---|
@@ -62,25 +62,48 @@ Limite técnico: o topo do mundo é y 319 e o mar é y 63. A silhueta mais alta 
 - **A escarpa tem portão próprio** (F1), visto do chão e de longe. Reprovada, vira encosta com afloramentos: a história
   pede que suba, não que seja degrau.
 
-## 3. O mundo é muito maior que a campina **[decidido]**
+## 3. O mundo cresce sem perder nada **[decidido: tem de ser expansível]**
 
-| Fato, conferido no código | Consequência |
+**Pode crescer para qualquer lado, a qualquer hora, sem mudar um bloco do que existe.** O tamanho é só a moldura do
+desenho; o mod calcula tudo em coordenada absoluta.
+
+Prova de 2026-12-27, em Python, com o `ensaio` (8192 de lado) exportado também com 16 384, crescendo para leste e sul e
+depois para oeste e norte. Em 120 mil colunas sorteadas: **diferença de altura 0, bioma diferente 0**. Não foi testado
+no jogo.
+
+O que hoje estraga é só a contabilidade do que regenerar:
+
+| Hoje | Conserto (F0) |
 |---|---|
-| O exportador da Mesa tem 8192 de lado fixo (`mesa/terreno/montar.py`, `MUNDO_TAM`) | É constante da Mesa, não do mod. O W7 rodou com 32 768 (`WORLDGEN.md`, "Escala") |
-| `MUNDO_MIN` é um número só para x e z | Separar em dois, para a moldura não ser simétrica |
-| Fora da moldura o mod gera mar raso, não vazio | Enquanto a região vizinha não existe, há mar, sem buraco |
-| O hash de cada região inclui `world.json` e `biomes.json` (`osw/export/package.py`, `region_hashes`) | Mudar o tamanho do mundo **ou acrescentar um bioma** hoje regenera tudo |
-| O pacote leva uma vitrine por mundo | Tem de juntar várias |
+| O hash de cada área inclui o tamanho do mundo: na prova, 256 de 256 áreas seriam refeitas | Tirar `min_x`, `min_z`, `size_x`, `size_z` do hash. Com isso, mudaram 31 de 256: só a faixa de 512 blocos nos dois lados que cresceram |
+| Essa faixa muda porque a margem do recorte é cortada na borda da moldura | Completar a margem com o valor de fora (mar). Só muda a área cujo vizinho mudou de verdade |
+| O hash inclui a lista inteira de biomas, superfícies e minérios | Hash por uso: a área depende só do que usa, pelo **id** do bioma e não pela posição na lista |
+| `MUNDO_MIN` e `MUNDO_TAM` são fixos no código, e x e z têm o mesmo mínimo (`mesa/terreno/montar.py`) | Ler de `worldgen/mundo/mundo.yaml`, com x e z separados |
+| A semente vem do nome da vitrine (`pacote.py`) | Semente única e fixa do mundo; nome de região não a altera |
+| O pacote leva uma vitrine por mundo | Juntar várias |
+| O raster grosso é gravado inteiro, até onde só há mar | Gravar só os quadros com conteúdo. O leitor do mod já trata quadro ausente como fora do mapa |
 
-**Moldura [proposta]:** 32 768 × 32 768, x de -8192 a 24575 e z de -16384 a 16383. A campina fica onde estava
-(x e z de -1536 a 1535), perto do (0, 0). Sobram 23 mil blocos a leste, 14 mil ao norte e ao sul, e 6 mil de mar a
-oeste para o Arquipélago.
+Já resolvido: bioma novo entra no save existente sem recriar o mundo (`osw/export/leveldat.py`).
+
+**Regras do crescimento**
+
+- A moldura cresce em passos de 8192 blocos (um quadro do raster), para qualquer lado. Nunca encolhe nem se desloca.
+- **Começa em 32 768 × 32 768:** x de -8192 a 24575, z de -16384 a 16383. A campina fica em x e z de -1536 a 1535. É
+  o tamanho inicial, não o limite.
+- Quem já andou no mar fora da moldura gerou chunks de mar ali. Ao crescer, eles são refeitos, e a trava da seção 4
+  protege qualquer edição.
+- **O que não se expande:** a altura (y máximo 319) e o terreno já aprovado. Encostar uma região nova pode mexer na
+  faixa de junção, e o portão da região mostra o que mudou.
+- Bioma fora do mapa hoje cai no primeiro da lista (campina, em `MapBiomeSource`). Trocar por mar.
+
+**Portão da F0:** no jogo, com uma edição à mão na campina, crescer a moldura para oeste e para leste e acrescentar um
+bioma. Nenhum arquivo de área da campina é apagado.
+
+**Conteúdo**
 
 - **Um mapa-mãe grosso** (`worldgen/mundo/`) desenha o continente em 16 blocos por pixel. Cada região é um recorte fino
   em cima dele, alinhado a 512, que encosta no vizinho pela altura do mapa-mãe.
-- **O resto do continente começa vazio de conteúdo:** relevo grosso e névoa, sem estrada. Barreira de jogo na borda.
-- **Hash por uso:** a região só depende dos biomas que usa e dos parâmetros que a afetam. Assim, criar o Deserto não
-  regenera a Campina. Até isso existir, todos os biomas dos distritos entram de uma vez.
+- **O resto começa vazio:** relevo grosso ou mar, sem estrada. Barreira de jogo na borda do que está pronto.
 
 ## 4. Edição à mão não se perde (Recolher)
 
@@ -111,11 +134,30 @@ delas muda o terreno ao lado; tudo volta.
 **O que não usar:** o gerador do `osw` (`osw/build/generator.py`) sorteia caixa, telhado e móveis. É o que dá casa
 repetida e sem sentido. O que serve é o kit da Mesa (`mesa/obra/`) e o inspetor.
 
-**A ideia: gerar a família, e a casa é consequência.** Nada é sorteado sem motivo.
+**Toda casa tem um propósito [decidido].** Não existe "casa comum" nem porta fechada de enfeite: peixeiro, coureiro,
+encantador, cartógrafo, banco. Se ninguém sabe dizer para que a casa serve, ela não é construída. Como fazer
+**[proposta]**:
 
-1. **Censo do lugar** (`lugares/<id>/censo.yaml`), aprovado antes de qualquer casa: quem mora, ofício, posses,
-   parentesco e briga com vizinho, um segredo ou mania, e **o que aconteceu com esta casa** (filho novo, enchente,
-   herança dividida).
+- **O propósito tem três partes:** quem é (NPC com nome e ofício), o que se vê de fora (tanque de couro, rede secando,
+  letreiro, fumaça da cor certa), e **o que o jogador faz ali** (comprar, aprender, alugar estação, pegar contrato,
+  ouvir rumor, abrir atalho, achar segredo).
+- **Mora-se onde se trabalha:** loja embaixo, família em cima ou nos fundos. Assim a cidade tem gente sem precisar de
+  casa vazia. Moradia pura só quando o dono importa: o nobre, a viúva da quest, o aposentado que ensina uma receita.
+- **Menos casas e mais densas.** O volume da cidade vem de sobrados, anexos, pontes entre telhados, bancas, muralha e
+  encosta, não de caixas repetidas.
+- **A cidade é uma cadeia:** o pescador vende ao peixeiro, o curtume fornece ao coureiro, que fornece ao seleiro. O
+  censo desenha as ligações antes das ruas; ofício sem fornecedor ou freguês sai. O que cheira ou faz barulho fica rio
+  abaixo e na borda.
+- **Cada cidade tem o seu ofício-assinatura,** que nenhuma outra tem. Assim há motivo para viajar.
+- **Sistema que ainda não existe não vira porta quebrada.** Banco e encantador podem depender de mecânica futura
+  (`GDD.md`, seções 14 e 17). O censo marca `agora` ou `depois`; quem é `depois` já nasce com uma função que funciona
+  hoje (rumor, quest, troca).
+
+**A ideia: o ofício e a família vêm primeiro, e a casa é consequência.** Nada é sorteado sem motivo.
+
+1. **Censo do lugar** (`lugares/<id>/censo.yaml`), aprovado antes de qualquer casa: quem mora, ofício,
+   o que o jogador faz ali, fornecedor e freguês, posses, parentesco e briga com vizinho, um segredo ou mania, e
+   **o que aconteceu com esta casa** (filho novo, enchente, herança dividida).
 2. **Casas-modelo** desenhadas com o usuário, de 4 a 6 por cultura. Fixam a linguagem: telhado, base, janela, cor.
 3. **Receita por casa.** Um agente escreve cada casa com o kit, a partir da família e do chão. Uma modelo pode ser
    ponto de partida, mas a mudança tem de vir do censo ("puxou um quarto para o quarto filho").
@@ -124,14 +166,16 @@ repetida e sem sentido. O que serve é o kit da Mesa (`mesa/obra/`) e o inspetor
    com as vizinhas e com o caderno. Parecida demais, volta.
 6. **Folha de rua:** o usuário vê a rua inteira numa foto e aponta as que não gostou.
 
-**Teste das três perguntas,** respondido por um agente que só vê a foto: quem mora aqui, do que vive, o que aconteceu
+**Teste das três perguntas,** respondido por um agente que só vê a foto: quem mora aqui, do que vive, o que eu faria
 aqui? Se ele não acerta pelo menos o ofício, a casa volta.
 
 | Tipo | Cuidado do usuário | Interior |
 |---|---|---|
 | Marco (catedral, Guilda, castelo) | entrevista, `/lote` | completo |
-| Casa com função ou quest | escolhe entre opções | completo |
-| Casa comum | veta na folha de rua | um cômodo com sentido, ou porta fechada |
+| Serviço ou quest (banco, encantador, ferraria) | escolhe entre opções | completo |
+| Ofício e morada (peixeiro, coureiro, tecelã) | veta na folha de rua | a oficina completa; a parte da família, um ou dois cômodos |
+
+Toda casa abre: é consequência de toda casa ter propósito.
 
 **Piloto:** uma rua do Vau com 6 casas. Se elas não convencerem, a capital não começa.
 
@@ -146,15 +190,19 @@ Biblioteca em `worldgen/cenas/`: carroça tombada, poço, santuário de estrada,
 
 ## 7. Ferramentas: o que existe
 
+**[decidido]** Generalizar o que há, em vez de começar do zero: a erosão do `osw`, o fotógrafo do combate, o chão por
+área, o kit de obra e as marcas viram as ferramentas abaixo. O executor não precisa pedir de novo para mexer nelas.
+Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fotografa combate).
+
 | Ferramenta | Hoje | Falta |
 |---|---|---|
 | Relevo por erosão | Uma erosão simples no `osw`, em células de 32 blocos, que a Mesa não usa. Uma prova descartável em células de 4 blocos fez 3072 × 3072 em ~4 s | Levar à Mesa, com camadas duras, rios saindo da drenagem e detalhe até 1 bloco |
 | Fotógrafo | `forge lab foto`, só para cena de combate | Pontos fixos no mundo, hora do dia, folha antes/depois, fechar o cliente no Mac |
 | Distritos | Chão e árvores por área; 3 biomas da Campina | Mistura na fronteira, bioma, névoa e som por distrito |
 | Recolher | **Não existe** | Seção 4 |
-| Bairro | Kit e inspetor prontos; o gerador velho não serve | Censo, receita, checagem de repetição, folha de rua |
+| Bairro | Kit e inspetor prontos; o gerador velho não serve | Censo com cadeia de ofícios, receita, checagem de repetição, folha de rua |
 | Cenas | Cercas, pontes e lavouras por marca | A biblioteca e a colocação |
-| Mundo maior, várias regiões | O mod aguenta; a Mesa não | Seção 3 |
+| Mundo maior, várias regiões | O mod aguenta; a Mesa tem o tamanho fixo e refaz tudo ao crescer | Seção 3 |
 
 **Mods de fora.** Nenhum é necessário para o agente trabalhar.
 
@@ -168,7 +216,7 @@ Biblioteca em `worldgen/cenas/`: carroça tombada, poço, santuário de estrada,
 
 | Fase | Entrega | Portão |
 |---|---|---|
-| **F0. Chão firme** | Moldura do mundo, várias regiões, trava e Recolher, fotógrafo | **U**: o teste da seção 4 |
+| **F0. Chão firme** | Moldura do mundo, várias regiões, trava e Recolher, fotógrafo | **U**: os testes das seções 3 e 4 |
 | **F1. Relevo grosso** | 3 versões da campina inteira, sem obra. Depois, as escarpas da escolhida | **U**: escolhe uma; aprova as escarpas em foto |
 | **F2. Distritos** | As 8 fichas; pele, árvores, névoa e som. Primeiro só Várzea, Mesa e Costa | **U**: primeira caminhada no jogo; teste do vanilla |
 | **F3. Vau** | Censo, casas-modelo, a rua piloto de 6 casas, a vila, cenas | **U**: a rua; depois a vila |
@@ -228,9 +276,20 @@ pronto quando: checagens que passam + parecer do crítico
 5. No máximo 3 voltas. Sem convencer, sobe para o usuário com o problema dito, em vez de mais uma volta.
 6. O usuário recebe uma folha, não uma lista de arquivos.
 
-## 10. Em aberto
+### 9.6 Por onde a F0 começa
 
-- [ ] Aprovar a regra de arte (seção 2) e as leis dos distritos (2.1).
-- [ ] Aprovar a moldura do mundo (seção 3).
-- [ ] Capital: quantas casas têm interior.
+1. **Primeiro, sozinha: a trava e a cópia (seção 4, item 1).** O hash novo é diferente do antigo em todas as áreas, então
+   o primeiro `construir` depois dele refaz o save inteiro uma vez. **No `ensaio` há coisa feita pelo usuário:** copiar o
+   save e perguntar antes.
+2. Depois, em paralelo: moldura e hash; Recolher; fotógrafo; erosão na Mesa. Moldura e erosão tocam `montar.py`: a
+   moldura entra primeiro.
+
+## 10. Decisões
+
+- [x] High fantasy em tudo, com contraste de escala.
+- [x] As leis dos 8 distritos, como ponto de partida.
+- [x] Mundo expansível. Começa em 32 768 e cresce em passos de 8192 (seção 3).
+- [x] Toda casa tem propósito (seção 5).
+- [ ] Como os propósitos viram cidade: cadeia de ofícios, menos casas e mais densas (seção 5).
+- [x] Generalizar as ferramentas existentes.
 - [ ] Distant Horizons ou silhuetas nossas (decidir com o teste da fatia 1).

@@ -284,7 +284,7 @@ outras ficam como mestres que dizem "volte depois".
 ## 11. Em aberto
 
 - [ ] Nomes: o vau, a Cidade da Chama, o campeão, a filha, a casa nobre, a Santa, a curandeira.
-- [ ] Faixa de níveis do ato e o nível da evolução de classe (provisório: ato 1-15, classe ~6, evolução ~25-30).
+- [x] Faixa de níveis do ato e o nível da evolução de classe: ato 1 a 20, classe base por volta do 5, evolução no 20 (decidido em 2026-12-27).
 - [ ] **Phasing e NPCs roteirizados:** como um NPC central luta, cai, muda de fala e de lugar por etapa, em dados.
 - [ ] **Instâncias:** o sistema (cópia do lugar por party) para os Ecos e a Noite do Rio.
 - [ ] O kit do tocado (golpes neutros) e a "memória do corpo".

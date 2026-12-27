@@ -411,7 +411,7 @@ Exemplos: lobo corrompido (Bestial / Corrompido), paladino imutável (Sagrado / 
 ## 10. Classes
 
 ### 10.1 Princípios
-- **Aprendiz → classe base → evolução** (modelo Ragnarok / MapleStory). Todo personagem começa como **Aprendiz**, sem classe e sem skill: os primeiros níveis são quests que ensinam o mundo e as mecânicas básicas. Por volta do **nível 5**, uma quest de classe abre a classe base escolhida; a evolução vem mais tarde (no Mago, nível 20), depois do fim do Ato 1 (nível 15). Plano do Mago em `docs/CLASSES_MAGO.md`.
+- **Aprendiz → classe base → evolução** (modelo Ragnarok / MapleStory). Todo personagem começa como **Aprendiz**, sem classe e sem skill: os primeiros níveis são quests que ensinam o mundo e as mecânicas básicas. Por volta do **nível 5**, uma quest de classe abre a classe base escolhida; a evolução vem no nível 20, junto com o fim do Ato 1 (o Campeão Caído, também nível 20; decidido em 2026-12-27). Plano do Mago em `docs/CLASSES_MAGO.md`.
 - **Pontos de skill** (3 por nível, a partir da classe base) são separados dos **pontos de atributo**. Cada rank de uma skill melhora alguma coisa; alguns ranks são **marcos** que mudam o comportamento. Árvore com pré-requisitos: as skills da classe base destravam as da evolução.
 - **Skills básicas** chegam com o nível.
 - **Skills-assinatura** vêm de questline, mestre escondido, santuário ou descoberta, criando uma relação da classe com o mundo.

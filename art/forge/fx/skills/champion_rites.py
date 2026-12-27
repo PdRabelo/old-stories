@@ -371,10 +371,17 @@ def kneel_ribbon():
     """A fita azul é do modelo (fallen_champion.py, bloco END); daqui vem só o que a deixa ser vista no salão escuro: uma luz azul baixa que
     desce com ela e fica no chão, e a cinza que ela levanta ao pousar. Preso ao gomo do meio."""
     touch = E["touch"] - E["ribbon"]
-    L = 150
+    L = 260
     f = Fx("champion_kneel_ribbon", name="Fim: a fita azul", radius=1.0, length=L)
-    f.light("azul", at=(0, L), size=[[0, 0.7], [0.3, 1.0], [1, 0.9]], offset=(0, 0.1, 0), color="#4a7fd0", depth=True, essential=True,
-            alpha=_steps(L, [(0, 0), (8, 0.26), (touch, 0.30), (touch + 40, 0.20), (L - 30, 0.18), (L, 0)]))
+    f.light("azul", at=(0, L), size=[[0, 1.0], [0.3, 1.5], [1, 1.4]], offset=(0, 0.1, 0), color="#5a94ea", depth=True, essential=True,
+            alpha=_steps(L, [(0, 0), (6, 0.42), (touch, 0.55), (touch + 40, 0.40), (L - 40, 0.34), (L, 0)]))
+    # fios de luz que ela solta enquanto cai e, no chão, um ou outro que sobe
+    f.particle("fio", at=(2, touch + 6), rate=1.2, essential=True, sprite=SPARK, frames="random", blend="additive", shape=sphere(0.22), life=(16, 28),
+               dir="up", speed=(0.002, 0.012), spread=0.6, drag=0.96, gravity=-0.0002, size=[[0, 0.035], [0.4, 0.055], [1, 0.02]], size_var=0.4,
+               color=[[0, "#cfe4ff"], [1, "#5a94ea"]], alpha=smooth([[0, 0], [0.2, 0.9], [1, 0]]))
+    f.particle("sobe", at=(touch + 6, L - 30), rate=0.22, essential=True, sprite=SPARK, frames="random", blend="additive", shape=disc(0.45), offset=(0, 0.06, 0),
+               life=(30, 46), dir="up", speed=(0.008, 0.018), spread=0.2, drag=0.985, size=[[0, 0.03], [0.4, 0.05], [1, 0.015]], size_var=0.4,
+               color=[[0, "#cfe4ff"], [1, "#5a94ea"]], alpha=smooth([[0, 0], [0.2, 0.8], [1, 0]]))
     f.particle("cinza", at=touch, burst=14, essential=True, sprite=ASH, frames="random", shape=disc(0.3), offset=(0, 0.05, 0), life=(20, 34), dir="out",
                speed=(0.01, 0.035), spread=0.6, drag=0.93, gravity=0.0004, roll=True, spin=(-0.08, 0.08), size=[[0, 0.06], [1, 0.05]], size_var=0.4,
                color="#9a94a0", alpha=smooth([[0, 0], [0.15, 0.8], [1, 0]]))

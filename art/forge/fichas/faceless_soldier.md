@@ -6,7 +6,7 @@
 ## Conceito
 - **Uma frase:** um guarda do castelo que o campeão matou naquela noite, de pé de novo dentro da lembrança dele: ainda
   com o corte que o partiu ao meio, e sem rosto, porque o campeão não lembra o rosto de ninguém que matou.
-- **Papel:** lacaio de chefe (fase 2 do Campeão Caído). **Nível:** 15, o dele.
+- **Papel:** lacaio de chefe (fase 2 do Campeão Caído). **Nível:** 20, o dele.
 - **Impressão no jogador:** pena e aperto. Não são quatro inimigos para matar: são quatro mortes que se repetem em volta,
   e o jogador tem de sair da frente de cada uma.
 - **Onde vive:** só na luta do Campeão; nasce no fim da possessão, some em até 12 s. Não tem zona de spawn.

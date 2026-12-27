@@ -327,18 +327,26 @@ public class BossMoveRunner {
 
     // --- salto em arco ---
 
+    /** De quanto em quanto (blocos) o ponto de queda recua até achar um lugar livre, e até onde procura o chão embaixo. */
+    private static final double LANDING_STEP = 0.5;
+    private static final double LANDING_DROP = 8.0;
+    /** As alturas de arco que ele tenta, em fração da pedida: embaixo de um teto o salto sai mais rente. */
+    private static final double[] ARC_HEIGHTS = {1.0, 0.6, 0.25};
+
     private Vec3 leapLanding;
 
     private void tickLeap(ServerLevel level, BossKit.Leap leap, int tick, LivingEntity target) {
         if (tick == leap.lockTick() || (tick == leap.startTick() && leapLanding == null)) {
-            leapLanding = landingNear(level, target, leap.landTick() - tick);
+            // o ponto que a mira pede pode cair dentro de uma parede ou atrás de um pilar: o salto para antes
+            leapLanding = clearLanding(level, mob.position(), landingNear(level, target, leap.landTick() - tick), leap.height());
             if (mob.currentAttack() != null) {
                 com.oldstories.lab.LabTap.leapAimed(mob, mob.telemetryPrefix() + mob.currentAttack().anim(), leapLanding,
                         leap.landTick() - tick);
             }
         }
         if (tick == leap.startTick() && leapLanding != null) {
-            mob.startArc(leapLanding, Math.max(1, leap.landTick() - leap.startTick()), leap.height());
+            mob.startArc(leapLanding, Math.max(1, leap.landTick() - leap.startTick()),
+                    clearHeight(level, mob.position(), leapLanding, leap.height()));
         }
         if (tick == leap.landTick()) {
             leapLanding = null;
@@ -362,6 +370,52 @@ public class BossMoveRunner {
         Vec3 back = mob.position().subtract(to).multiply(1, 0, 1);
         back = back.lengthSqr() < 1.0E-4 ? Vec3.ZERO : back.normalize();
         return to.add(back.scale(1.0));
+    }
+
+    /**
+     * O ponto de queda mais perto de {@code to}, na reta de volta até {@code from}, onde ele cabe de pé e até onde o
+     * arco voa sem bater em nada. Sem isto ele atravessava a parede do salão e ficava preso do lado de fora.
+     */
+    private Vec3 clearLanding(ServerLevel level, Vec3 from, Vec3 to, double height) {
+        double len = horizontal(from, to);
+        for (double back = 0; back < len; back += LANDING_STEP) {
+            double u = 1 - back / len;
+            Double y = floorBelow(level, from.x + (to.x - from.x) * u, to.y, from.z + (to.z - from.z) * u);
+            if (y == null) {
+                continue;
+            }
+            Vec3 at = new Vec3(from.x + (to.x - from.x) * u, y, from.z + (to.z - from.z) * u);
+            if (clearHeight(level, from, at, height) >= 0) {
+                return at;
+            }
+        }
+        Double under = floorBelow(level, from.x, from.y, from.z);         // nada serve à frente: cai onde está
+        return under == null ? from : new Vec3(from.x, under, from.z);
+    }
+
+    /** O chão em (x, z) de {@code y} para baixo (o alvo pode estar no ar ou em cima de um degrau); null = é parede ou abismo. */
+    private Double floorBelow(ServerLevel level, double x, double y, double z) {
+        EntityDimensions dims = mob.getDimensions(mob.getPose());
+        for (double drop = 0; drop <= LANDING_DROP; drop += MAX_DROP) {
+            Double floor = groundY(level, x, y - drop, z);
+            if (floor != null) {
+                return floor;
+            }
+            if (!level.noCollision(mob, dims.makeBoundingBox(x, y - drop, z))) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** A altura do arco de {@code from} a {@code to} que passa livre (a pedida, ou mais baixa sob um teto); -1 = nenhuma. */
+    private double clearHeight(ServerLevel level, Vec3 from, Vec3 to, double height) {
+        for (double part : ARC_HEIGHTS) {
+            if (mob.arcClear(from, to, height * part)) {
+                return height * part;
+            }
+        }
+        return -1;
     }
 
     // --- passo-relâmpago ---

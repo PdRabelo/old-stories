@@ -145,6 +145,7 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
         setBaseAttribute(Attributes.ATTACK_DAMAGE, definition.damage());
         setBaseAttribute(Attributes.MOVEMENT_SPEED, definition.speed());
         setBaseAttribute(Attributes.FOLLOW_RANGE, definition.followRange());
+        setBaseAttribute(Attributes.KNOCKBACK_RESISTANCE, definition.defenses().knockbackResistance());
         setBaseAttribute(Attributes.SCALE, definition.scale());
         setHealth(getMaxHealth());
 

@@ -760,6 +760,8 @@
   "oldstories.boss.fallen_champion.iai_1": "One cut. Just one more.",
   "oldstories.boss.fallen_champion.iai_2": "One more and I stop.",
   "oldstories.boss.fallen_champion.defeat": "...she had a blue ribbon.",
+  "oldstories.boss.fallen_champion.voice_champion": "Fallen Champion",
+  "oldstories.boss.fallen_champion.voice_entity": "The Shade",
   "oldstories.boss.fallen_champion.defeat_scream": "§k~~~~~~~~~~~~",
   "effect.oldstories.forgetting": "Forgetting",
   "message.oldstories.data_rejected": "[Old Stories] %s %s rejected (fix the JSON): %s",

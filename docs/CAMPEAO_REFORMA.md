@@ -968,7 +968,7 @@ laboratório mede é o que o usuário testa. Nada toca no save: as funções só
 - O laboratório também achava que a borda de todo salto era 0,8 bloco menor do que é (`FightRun.onLeapAimed`); corrigido, vale para todo mob que salta.
 
 **Roteiro de teste** (compilar; F3+T; servidor e cliente juntos, o protocolo mudou na R7):
-1. Voe alto, longe da base: `/function oldstories:teste/salao_campeao`. `/oldstories setlevel 15`. No patamar do fundo,
+1. Voe alto, longe da base: `/function oldstories:teste/salao_campeao`. `/oldstories setlevel 20`. No patamar do fundo,
    `/oldstories spawn oldstories:fallen_champion`; volte à porta e ande até ele.
 2. **Fase 1:** dá para fugir do salto olhando só para o chão? A sombra diz onde e quando?
 3. `campeao_fase2`: a possessão e os quatro soldados. É pressão ou é bagunça?
@@ -1073,3 +1073,20 @@ trilha nova tinha trocado as seis notas por outras uma oitava acima.
 2. O trovão: soa a trovão ou a estrondo? A música volta na hora certa?
 3. `campeao_fase2`: a fenda. Alguma coisa ainda soa a bloco quebrando? E as meias-luas?
 4. Bata na guarda dele até quebrar, e deixe ele aparar um golpe seu.
+
+### Balanço final no nível 20 (2026-12-27; Java novo, compileJava limpo; medido no laboratório, sem teste no jogo)
+Método, tabela inteira e motivos: [BALANCO_COMBATE.md](BALANCO_COMBATE.md), seção 9.
+
+- **Nível 20** (os soldados também). Dano 42. Vida 11500 na medição, **5000 depois da escala menor de números** do mesmo dia (seção 10 de lá): o dano do jogador
+  desceu junto e a luta dura o mesmo. Vitória 27 / 60 / 76% (novato / médio / bom); médio: Mago 69%, Guerreiro 54%; cerca de 3min30. XP 2300 (era 1500).
+- **Consertado:** salto do pilar para dentro da parede; sombra que esquecia o jogador atrás do pilar ou prendia na quina; Campeão erguido e empurrado por magia.
+- **Varrida e mergulho da sombra:** visual e som não mudaram, só recarga e mira.
+- **Falas no chat:** as do Campeão e as da sombra saem também no chat, com o nome e a cor de cada um (`BossSpeech`).
+- **Fita azul do fim:** ela existia, mas ninguém via, por dois motivos. Era fina (1,5 px) e pousava rente ao chão, por baixo do desenho da laje partida; e o relatório
+  da luta enchia o chat na hora em que ela cai. Agora tem o dobro da largura, acende sozinha, pousa em ondas na frente dele e solta fios de luz; o relatório
+  virou uma linha só, com o caminho do arquivo. Conferido em foto no cliente de verdade (`python -m forge lab foto campeao_fim`).
+
+**Roteiro de teste** (compilar servidor e cliente; F3+T):
+1. O fim da luta: a fita cai e dá para ver dali onde você está?
+2. As falas no chat: dá para ler a conversa inteira depois? Atrapalham durante a luta?
+3. O resto está na seção 9.6 do BALANCO_COMBATE.

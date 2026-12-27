@@ -309,6 +309,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private MobAttack attack;
     /** Índice do último ataque usado, para não repetir o mesmo duas vezes seguidas. */
     private int lastAttackIndex = -1;
+    /** Os últimos golpes, do mais novo para o mais velho: a memória do sorteio ("boss.ai.memory"). */
+    private final java.util.ArrayDeque<Integer> recentAttacks = new java.util.ArrayDeque<>();
+    private static final int RECENT_ATTACKS = 8;
     private LivingEntity attackTarget;
     /** O ataque em curso já feriu alguém? (golpes "once") */
     private boolean attackConnected;
@@ -421,6 +424,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     private boolean firstBigHitDone;
     private boolean firstIaiDone;
     private int defeatAnimTicks;
+    /** Quem estava na luta quando ele caiu: o fim (a fita, a mão que vai buscá-la) é encenado de frente para ele. */
+    private UUID defeatWitness;
     // invocações e lacaios
     private UUID shadeUuid;
     private UUID ownerUuid;
@@ -2268,6 +2273,22 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         return pool.get(pool.size() - 1);
     }
 
+    /** Quanto o golpe {@code index} vale no sorteio por ter saído há pouco (1 = não está na memória). */
+    public double freshness(int index) {
+        List<Float> memory = bossAi() == null ? List.of() : bossAi().memory();
+        int ago = 0;
+        for (int used : recentAttacks) {
+            if (ago >= memory.size()) {
+                break;
+            }
+            if (used == index) {
+                return memory.get(ago);
+            }
+            ago++;
+        }
+        return 1;
+    }
+
     /** O golpe {@code index} está liberado agora (fase e recarga própria)? Para a IA montar emendas e fintas. */
     public boolean attackAvailable(int index) {
         return index >= 0 && index < attacks.size() && isAttackAvailable(index);
@@ -2342,6 +2363,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             openerIndex = -1;
         }
         lastAttackIndex = index;
+        recentAttacks.addFirst(index);
+        while (recentAttacks.size() > RECENT_ATTACKS) {
+            recentAttacks.removeLast();
+        }
         pendingFollowUp = -1;
         linkUntil = -1;
         attack = attacks.get(index);
@@ -3371,7 +3396,28 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (ownerGone || m.lifetimeTicks() > 0 && minionTicks >= m.lifetimeTicks()
                 || m.maxAttacks() > 0 && minionAttacksDone >= m.maxAttacks() && !isAttacking()) {
             vanish();
+            return;
         }
+        LivingEntity hunted = ownerTarget();
+        if (getTarget() == null && hunted != null) {
+            setTarget(hunted);
+        }
+    }
+
+    /**
+     * Quem o chefe deste invocado está caçando, se ele também pode atacar; senão null. Um pilar no meio esconde o
+     * jogador do invocado, mas não do chefe: sem isto ele esquecia o alvo e ficava parado até ver o jogador de novo.
+     */
+    @javax.annotation.Nullable
+    private LivingEntity ownerTarget() {
+        GeoRpgMob owner = owner();
+        LivingEntity hunted = owner == null || owner.isDefeated() ? null : owner.getTarget();
+        return hunted != null && hunted.isAlive() && canAttack(hunted) ? hunted : null;
+    }
+
+    @Override
+    protected boolean keepsChasing(@javax.annotation.Nullable LivingEntity target) {
+        return super.keepsChasing(target) || target != null && target == ownerTarget();
     }
 
     /**
@@ -3395,6 +3441,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         super.setHealth(health);
     }
 
+    /** O giro do fim: até que tick da queda ele ainda se vira, e quantos graus por tick. */
+    private static final int DEFEAT_TURN_TICKS = 24;
+    private static final float DEFEAT_TURN_SPEED = 9F;
+
     private void defeat() {
         BossKit.Defeat d = boss.defeat().get();
         if (isAttacking()) {
@@ -3409,6 +3459,8 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         entityData.set(DATA_DEFEATED, true);
         entityData.set(DATA_SILENCE, false);
         entityData.set(DATA_IDLE, d.loopAnim());
+        LivingEntity witness = getTarget() != null ? getTarget() : level().getNearestPlayer(this, d.creditRange());
+        defeatWitness = witness == null ? null : witness.getUUID();
         setTarget(null);
         getNavigation().stop();
         playAction(d.anim(), d.animTicks());
@@ -3468,6 +3520,14 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         return -1;
     }
 
+    /** De quanto em quanto (blocos) o arco é conferido contra os blocos, e a folga do corpo nessa conta. */
+    private static final double ARC_PROBE = 0.6;
+    private static final double FIT_SLACK = 0.2;
+    /** Dentro de um bloco por isto (ticks): volta para o último lugar em que cabia. */
+    private static final int INSIDE_TICKS = 4;
+    @javax.annotation.Nullable private Vec3 lastFit;
+    private int insideTicks;
+
     /** Voa em parábola até {@code to} em {@code ticks} ticks (salto, pulo de pilar em pilar). */
     public void startArc(Vec3 to, int ticks, double height) {
         arcFrom = position();
@@ -3489,23 +3549,67 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         return arcTo != null;
     }
 
+    /** O ponto do arco na fração {@code u} (0..1) do voo. */
+    private static Vec3 arcPoint(Vec3 from, Vec3 to, double height, double u) {
+        double top = Math.max(from.y, to.y) + height;
+        double base = from.y + (to.y - from.y) * u;
+        double mid = (from.y + to.y) / 2;
+        return new Vec3(from.x + (to.x - from.x) * u, base + (top - mid) * 4 * u * (1 - u), from.z + (to.z - from.z) * u);
+    }
+
+    /** O corpo voa de {@code from} a {@code to} neste arco sem entrar em bloco nenhum? (a folga perdoa raspar numa quina) */
+    public boolean arcClear(Vec3 from, Vec3 to, double height) {
+        int n = Math.max(4, (int) Math.ceil(from.distanceTo(to) / ARC_PROBE));
+        for (int k = 1; k <= n; k++) {
+            if (!fitsAt(arcPoint(from, to, height, k / (double) n))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** O corpo cabe com os pés em {@code at} (com a folga de {@link #FIT_SLACK})? */
+    private boolean fitsAt(Vec3 at) {
+        return level().noCollision(this, getDimensions(getPose()).makeBoundingBox(at).deflate(FIT_SLACK, 0, FIT_SLACK)
+                .setMinY(at.y + FIT_SLACK));
+    }
+
     private void tickArc() {
         if (arcTo == null) {
             return;
         }
         arcTicks++;
         double u = Math.min(1.0, arcTicks / (double) arcTotal);
-        double top = Math.max(arcFrom.y, arcTo.y) + arcHeight;
-        double base = arcFrom.y + (arcTo.y - arcFrom.y) * u;
-        double mid = (arcFrom.y + arcTo.y) / 2;
-        double y = base + (top - mid) * 4 * u * (1 - u);
-        setPos(arcFrom.x + (arcTo.x - arcFrom.x) * u, y, arcFrom.z + (arcTo.z - arcFrom.z) * u);
+        Vec3 at = arcPoint(arcFrom, arcTo, arcHeight, u);
+        setPos(at.x, at.y, at.z);
         setDeltaMovement(Vec3.ZERO);
         getNavigation().stop();
         fallDistance = 0;
         if (arcTicks >= arcTotal) {
             arcTo = null;
             setNoGravity(false);
+        }
+    }
+
+    /**
+     * A rede de segurança dos movimentos que levam o corpo pela mão (arco, passo-relâmpago): se um deles acabou com ele
+     * dentro de um bloco, volta para o último lugar em que cabia. Preso na pedra, ele não achava caminho e a luta parava.
+     */
+    private void tickInsideWall() {
+        if (isArcing() || holdAirTicks > 0 || isDashing()) {
+            return;
+        }
+        if (fitsAt(position())) {
+            insideTicks = 0;
+            if (onGround()) {
+                lastFit = position();
+            }
+        } else if (++insideTicks >= INSIDE_TICKS && lastFit != null) {
+            insideTicks = 0;
+            telemetry().note("preso num bloco: volta para onde cabia");
+            setPos(lastFit.x, lastFit.y, lastFit.z);
+            setDeltaMovement(Vec3.ZERO);
+            getNavigation().stop();
         }
     }
 
@@ -3540,6 +3644,25 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         guardTicks = 0;
     }
 
+    /** A resposta da guarda: a estocada de perto; em quem está longe demais para ela, o contra-ataque que fecha. */
+    private int riposteFor(LivingEntity target, int riposte) {
+        BossAi ai = bossAi();
+        if (riposte < 0 || ai == null || attackGap(target) <= attacks.get(riposte).maxRange() + RIPOSTE_SLACK) {
+            return riposte;
+        }
+        for (String name : ai.counters()) {
+            int i = attackIndex(name);
+            if (attackAvailable(i) && attacks.get(i).inRange(attackGap(target))) {
+                setNextLead(ai.tactic(name).lead());
+                telemetry.note("resposta de longe: " + name);
+                return i;
+            }
+        }
+        return riposte;
+    }
+
+    private static final double RIPOSTE_SLACK = 1.0;
+
     private void tickGuard() {
         if (guardTicks > 0 && --guardTicks == 0) {
             endGuard();
@@ -3550,7 +3673,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         if (riposteIn >= 0 && --riposteIn < 0) {
             int index = attackIndex(boss.guard().get().riposte());
             if (riposteTarget != null && riposteTarget.isAlive()) {
-                forceAttack(riposteTarget, index);
+                forceAttack(riposteTarget, riposteFor(riposteTarget, index));
             }
             riposteTarget = null;
         }
@@ -3558,17 +3681,21 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
 
     /**
      * Golpe recebido durante a guarda. Golpe comum de jogador pela frente: aparado (true = cancela o dano) e a
-     * resposta vem logo depois. Skill ou crítico (o jogador caindo): a guarda quebra e o dano passa.
+     * resposta vem logo depois. Skill que dói ("break_damage") ou crítico (o jogador caindo): a guarda quebra e o dano
+     * passa.
      */
-    private boolean guardReact(DamageSource source) {
-        if (guardTicks <= 0 || !(source.getEntity() instanceof Player player) || !inArc(player, 200F)) {
+    private boolean guardReact(DamageSource source, float amount) {
+        if (guardTicks <= 0 || !(source.getEntity() instanceof Player player) || !inArc(player, 200F)
+                || source.getDirectEntity() == null) {       // sangramento, queimadura: não é um golpe
             return false;
         }
         BossKit.Guard g = boss.guard().get();
         // golpe comum: o clique do jogo, ou o golpe leve do corpo a corpo sem crítico (o pesado quebra a guarda)
         boolean plainHit = com.oldstories.combat.melee.MeleeStrike.isPlainHit(source, player);
         boolean critical = player.fallDistance > 0F && !player.onGround() && !player.isInWater();
-        if (!plainHit || critical) {
+        boolean weakSkill = !plainHit && !critical && !com.oldstories.combat.melee.MeleeStrike.isMelee(source)
+                && amount < g.breakDamage();
+        if (!plainHit && !weakSkill || critical) {
             telemetry.note(critical ? "guarda quebrada por crítico" : "guarda quebrada por skill");
             endGuard();
             guardBrokenTicks = g.brokenTicks();
@@ -3650,7 +3777,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
     public void tick() {
         super.tick();
         // No cliente o corpo de um mob parado não acompanha a cabeça; durante o ataque, acompanha.
-        if (level().isClientSide && entityData.get(DATA_ATTACKING)) {
+        if (level().isClientSide && (entityData.get(DATA_ATTACKING) || entityData.get(DATA_DEFEATED))) {
             yBodyRot = yHeadRot;
         }
         // Estátua (ou despertando): corpo e cabeça na direção dela, sem o giro do corpo que o cliente faz sozinho.
@@ -3694,7 +3821,13 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
         updateNameplate();                                   // senão a placa fica com a vida de antes do último golpe
         if (defeatAnimTicks > 0) {
             BossKit.Defeat d = boss.defeat().get();
-            playCues(server, d.fx(), d.animTicks() - defeatAnimTicks + 1);
+            int tick = d.animTicks() - defeatAnimTicks + 1;
+            // cambaleando, ele se vira para quem o venceu; antes de cravar a espada já está no lugar
+            if (tick <= DEFEAT_TURN_TICKS && defeatWitness != null
+                    && server.getEntity(defeatWitness) instanceof LivingEntity witness) {
+                turnTowards(witness, DEFEAT_TURN_SPEED);
+            }
+            playCues(server, d.fx(), tick);
             if (--defeatAnimTicks == 0) {
                 clearAction();                               // entra o laço de joelhos
             }
@@ -3865,6 +3998,9 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             hazards.tick(server);
         }
         tickArc();
+        if (boss != null) {
+            tickInsideWall();
+        }
         tickGuard();
         tickShell();
         tickMinion();
@@ -4522,7 +4658,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             return false;
         }
         // Guarda do duelista: o golpe comum é aparado; skill ou crítico quebram a guarda.
-        if (!level().isClientSide && guardReact(source)) {
+        if (!level().isClientSide && guardReact(source, amount)) {
             if (!firstParryDone) {
                 firstParryDone = true;
                 lines.event("first_parry");

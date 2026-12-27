@@ -760,6 +760,8 @@
   "oldstories.boss.fallen_champion.iai_1": "Um corte. Só mais um.",
   "oldstories.boss.fallen_champion.iai_2": "Mais um e paro.",
   "oldstories.boss.fallen_champion.defeat": "...ela tinha uma fita azul.",
+  "oldstories.boss.fallen_champion.voice_champion": "Campeão Caído",
+  "oldstories.boss.fallen_champion.voice_entity": "A Sombra",
   "oldstories.boss.fallen_champion.defeat_scream": "§k~~~~~~~~~~~~",
   "effect.oldstories.forgetting": "Esquecimento",
   "message.oldstories.data_rejected": "[Old Stories] %s %s recusado (corrija o JSON): %s",

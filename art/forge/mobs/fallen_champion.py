@@ -419,12 +419,18 @@ def paint(m):
 
     @m.face_material("ribbon_strip")
     def _(c):
-        # a ponta de baixo tem o corte em V; os gomos alternam um tom, para a dobra aparecer
+        # cetim: a beira escura, o fio claro no meio, e os gomos alternam um tom para a dobra aparecer; as pontas têm o
+        # corte em V. Acende sozinha: é a única coisa azul da luta e o salão está quase apagado
         i = int(c["cube"].bone.rsplit("_", 1)[1])
         a = np.ones((c["h"], c["w"]))
-        if i == FITA_N - 1:
-            a = np.where(c["fy"] < 0.4, (np.abs(c["fx"] - 0.5) > 0.2).astype(float), 1.0)
-        return out(rc(c, "fita", 0.56 if i % 2 else 0.48), c, alpha=a)
+        if i in (0, FITA_N - 1):
+            ponta = c["fy"] < 0.4 if i else c["fy"] > 0.6
+            a = np.where(ponta, (np.abs(c["fx"] - 0.5) > 0.2).astype(float), 1.0)
+        u = np.abs(c["fx"] - 0.5)
+        dobra = 0.0 if i % 2 else -0.07
+        cor = np.where((u > 0.34)[..., None], np.array([62.0, 104.0, 178.0]),
+                       np.where((u < 0.17)[..., None], np.array([150.0, 194.0, 246.0]), np.array([98.0, 150.0, 222.0])))
+        return Paint(rgb=np.clip(cor * (1 + dobra), 0, 255).astype(np.uint8), alpha=a, glow=a > 0)
 
     def cape_col(c):
         q = px(c)
@@ -1664,8 +1670,10 @@ SWORD_HAND_L = (6.0, 15.0, 0.0)
 END_GRIP = 1.75                              # as mãos sobem no punho: a guarda em cruz e o nó da fita ficam à vista
 SINK = 3.5                                   # quanto a lâmina entra no chão
 PLANTED = (1.5, -SINK, -10.5)                # a ponta, no mundo do modelo
-FITA_N, FITA_SEG, FITA_W = 7, 1.5, 1.5       # a fita solta: tiras de carta, uma por osso
-FITA_REST = (-4.5, 0.0, -14.0)               # onde ela pousa
+# a fita solta: tiras de carta, uma por osso. 2026-12-27: com 1,5 px de largura e rente ao chão ninguém a via (a laje
+# partida em estrela desenha por cima do que está a menos de 0,02 bloco do piso); dobrou de largura e pousa em ondas altas
+FITA_N, FITA_SEG, FITA_W = 7, 2.0, 3.0
+FITA_REST = (-4.5, 0.0, -15.5)               # onde ela pousa
 
 
 def euler_near(R, prev=None):
@@ -1912,7 +1920,7 @@ def fall_of_ribbon():
     g, kn, kt = 120.0, 14.0, 10.0
     tape = []
     paid = 0.0
-    fold = V(0.16, 0.16, 0.95, 0.30, 0.16, 0.16, 1.15, 0.50)     # pousada, ela fica com ondas de pano (altura por nó)
+    fold = V(0.90, 0.70, 2.10, 1.10, 0.65, 0.80, 2.40, 1.50)     # pousada, ela fica com ondas de pano (altura por nó)
     rest = np.full(n - 1, seg)
     for s in range(steps):
         t = t0 + s * dt
@@ -1966,7 +1974,7 @@ def fall_of_ribbon():
     # tocou o chão: ela se desmancha até ficar estendida, com as ondas de pano (a simulação sozinha a deixa em pé, enrolada)
     touch = next(t for t, X, _ in tape if t > END["untie"] and X[:, 1].min() < 1.0)
     X = min(tape, key=lambda r: abs(r[0] - touch - 0.2))[1]
-    lie = np.stack([X[:, 0].mean() + math.copysign(1.38, X[-1, 0] - X[0, 0]) * (np.arange(n) - (n - 1) / 2), fold], 1)
+    lie = np.stack([X[:, 0].mean() + math.copysign(0.90 * seg, X[-1, 0] - X[0, 0]) * (np.arange(n) - (n - 1) / 2), fold], 1)
     first = np.argsort(np.argsort(X[:, 1]))                      # quem já está embaixo assenta primeiro
     for k, (t, X, h) in enumerate(tape):
         w = np.array([smooth((t - touch - 0.035 * j) / 0.42) for j in first])[:, None]
@@ -2371,6 +2379,8 @@ def lang_entries():
     for _, _, _, key, tpt, ten, *_ in LINES:
         pt[f"oldstories.boss.fallen_champion.{key}"] = tpt
         en[f"oldstories.boss.fallen_champion.{key}"] = ten
+    for who, npt, nen in (("champion", MOB_NAME, "Fallen Champion"), ("entity", "A Sombra", "The Shade")):   # no chat
+        pt[f"oldstories.boss.fallen_champion.voice_{who}"], en[f"oldstories.boss.fallen_champion.voice_{who}"] = npt, nen
     for i, (npt, nen) in enumerate(PHASE_NAMES, 1):
         pt[f"oldstories.boss.fallen_champion.phase_{i}"], en[f"oldstories.boss.fallen_champion.phase_{i}"] = npt, nen
     pt["effect.oldstories.forgetting"] = "Esquecimento"
@@ -2566,10 +2576,10 @@ def _mob_json(ident):
     phase2 = [f"{n}_echo" for n in ("combo_thrust", "combo_sweep")] + ["wind_fan_echo", "cross_cut", "fissure"]
     phase_common = lambda: {"push_radius": 4.0, "push_strength": 1.0}
     return {
-        "name": MOB_NAME, "level": 15, "behavior": "melee", "scale": 1.0,
+        "name": MOB_NAME, "level": 20, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "boss", "health": 1500, "damage": 20, "defense": 14, "resistance": 8, "evasion": 0.05,
-        "speed": SPEED, "follow_range": 40, "xp": 1500, "coins_min": 80, "coins_max": 140,
+        "speed": SPEED, "follow_range": 40, "xp": 2300, "coins_min": 80, "coins_max": 140,
         "sounds": {"hurt": OWN("hurt", 1.0, 0.06), "death": OWN("death", 1.5)},
         "movement": {"stroll": 0.75, "chase": 1.2, "return_home": 1.0},
         "model": {

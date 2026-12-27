@@ -204,9 +204,10 @@ def vein_field(c, variant, stage):
     return vein, core, stain
 
 
-def veins(m, variant, stage_of, skip_prefixes=("shade_", "macula_")):
+def veins(m, variant, stage_of, skip_prefixes=("shade_", "macula_", "ribbon")):
     """Embrulha todo material do homem: a mancha mistura a cor pronta, e o veio entra por cima (mesmo alfa). stage_of()
-    diz a fase da textura sendo pintada (o STATE do campeão)."""
+    diz a fase da textura sendo pintada (o STATE do campeão). A fita da filha fica de fora: é a única coisa dele que a
+    Mácula nunca toca."""
     for name, fn in list(m.face_paints.items()):
         if name.startswith(skip_prefixes):
             continue

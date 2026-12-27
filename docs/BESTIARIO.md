@@ -20,8 +20,8 @@ fazer) está em [`CAMPINA_MOBS.md`](CAMPINA_MOBS.md).
 | Sino-do-Céu | `sky_bell` | comum | 12 | Ilhas suspensas | instalado (forja V3, referência de qualidade, aguardando teste no jogo) |
 | Gárgula de Torre | `tower_gargoyle` | elite | 7 | Campina (torres, portões de casas nobres, ruína colossal) | comportamento refeito em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 | Vigia do Sepulcro | `crypt_watcher` | mini-boss | 8 | Catacumbas do Reino central | instalado em 2026-11-29 (2 fases), aguardando compilar e testar |
-| Campeão Caído | `fallen_champion` | boss | 15 | Eco do campeão (instância do fim do Ato 1) | reforma R0 a R8 instalada (3 fases, sombra, soldados, falas e barra próprias) em 2026-12-25; compila, aguardando teste no jogo |
-| Soldado sem Rosto | `faceless_soldier` | lacaio de chefe | 15 | Eco do campeão (só na fase 2 dele) | instalado em 2026-12-25, aguardando teste no jogo |
+| Campeão Caído | `fallen_champion` | boss | 20 | Eco do campeão (instância do fim do Ato 1) | reforma R0 a R8 instalada (3 fases, sombra, soldados, falas e barra próprias) em 2026-12-25; compila, aguardando teste no jogo |
+| Soldado sem Rosto | `faceless_soldier` | lacaio de chefe | 20 | Eco do campeão (só na fase 2 dele) | instalado em 2026-12-25, aguardando teste no jogo |
 | Gárgula de Beiral | `eave_gargoyle` | comum | 4 | Campina (beirais junto das torres) | instalada em 2026-11-27, aguardando compilar e testar; referência de qualidade (2026-11-28) |
 | Ceifador de Restolho | `stubble_reaper` | elite | 6 | Campina (lavouras longe da vila, sítios abandonados) | instalado em 2026-12-14 (2 fases), aguardando compilar e testar |
 | Bocudo do Vau | `ford_pike` | comum | 2 | Campina (rio: vau, ponte, moinho, lagoas ligadas) | instalado em 2026-12-16 (primeiro mob que nada), aguardando compilar e testar |
@@ -209,7 +209,7 @@ o lobo muda o corrompido junto).
 
 | Papel | Nível | Região | Natureza | Status |
 |---|---|---|---|---|
-| boss | 15 | Eco do campeão: o castelo como ele lembra da noite da queda (instância do fim do Ato 1) | Corrompido (humanoide) / Abissal | reforma R0 a R9 instalada em 2026-12-25 (`docs/CAMPEAO_REFORMA.md`); compila, medido no laboratório (249 s; vitória 34 / 58 / 72%), aguardando teste no jogo |
+| boss | 20 | Eco do campeão: o castelo como ele lembra da noite da queda (instância do fim do Ato 1) | Corrompido (humanoide) / Abissal | reforma R0 a R9 instalada em 2026-12-25 (`docs/CAMPEAO_REFORMA.md`); balanço do nível 20 em 2026-12-27; compila, medido no laboratório (cerca de 3min30; vitória 27 / 60 / 76%), aguardando teste no jogo |
 
 **Conceito.** O campeão de torneio da casa caída, um homem do tamanho do jogador, de capa vinho rasgada e espada com uma fita azul no punho. Ele chegou tarde. Atrás dele se levanta a sombra do herói que a Igreja fez dele: a estátua da catedral, alta, vazia e translúcida, com a espada da estátua.
 
@@ -233,7 +233,7 @@ Arquivos: ficha `art/forge/fichas/fallen_champion.md`, script `art/forge/mobs/fa
 
 | Papel | Nível | Região | Natureza | Status |
 |---|---|---|---|---|
-| lacaio de chefe | 15 | Eco do campeão: quatro deles, na troca para a fase 2 do Campeão Caído; não nasce em nenhum outro lugar | Corrompido (humanoide) | instalado em 2026-12-25, aguardando teste no jogo |
+| lacaio de chefe | 20 | Eco do campeão: quatro deles, na troca para a fase 2 do Campeão Caído; não nasce em nenhum outro lugar | Corrompido (humanoide) | instalado em 2026-12-25, aguardando teste no jogo |
 
 **Conceito.** Um guarda do castelo que o campeão matou naquela noite, de pé de novo dentro da lembrança dele: ainda com o corte reto que o partiu ao meio, e sem rosto, porque o campeão não lembra o rosto de ninguém que matou.
 

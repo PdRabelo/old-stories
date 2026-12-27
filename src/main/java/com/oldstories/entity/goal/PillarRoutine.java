@@ -312,7 +312,8 @@ final class PillarRoutine {
                 continue;
             }
             double d = f.stand().distanceTo(face.stand());
-            if (d < BOUNCE_MIN || d > BOUNCE_MAX || towardTarget(f, t) < FACE_TOWARD) {
+            if (d < BOUNCE_MIN || d > BOUNCE_MAX || towardTarget(f, t) < FACE_TOWARD
+                    || !mob.arcClear(mob.position(), f.stand(), BOUNCE_HEIGHT)) {
                 continue;
             }
             Vec3 other = f.stand().subtract(t).multiply(1, 0, 1);

@@ -19,10 +19,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * <li>hitches: a trava no meio do gesto: no "tick" o golpe para por "ticks" (a animação congela junto).</li>
  * <li>counters: o contra-ataque depois de saltar para trás de quem fica colado (o primeiro disponível).</li>
  * <li>read: a leitura do jogador ({@link Read}).</li>
+ * <li>memory: quanto vale no sorteio um golpe usado há pouco: o primeiro número é o do último golpe, o segundo o do
+ *     penúltimo, e assim por diante (0,3 = três vezes menos provável). Vale também para a emenda e para a finta.</li>
  * </ul>
  */
 public record BossAi(List<Curve> phases, Map<String, Tactic> tactics, Map<String, List<String>> chains,
-                     Map<String, Integer> feints, Map<String, Hitch> hitches, List<String> counters, Read read) {
+                     Map<String, Integer> feints, Map<String, Hitch> hitches, List<String> counters, Read read,
+                     List<Float> memory) {
 
     public static final Codec<BossAi> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Curve.CODEC.listOf().optionalFieldOf("phases", List.of()).forGetter(BossAi::phases),
@@ -33,7 +36,8 @@ public record BossAi(List<Curve> phases, Map<String, Tactic> tactics, Map<String
                     .forGetter(BossAi::feints),
             Codec.unboundedMap(Codec.STRING, Hitch.CODEC).optionalFieldOf("hitches", Map.of()).forGetter(BossAi::hitches),
             Codec.STRING.listOf().optionalFieldOf("counters", List.of()).forGetter(BossAi::counters),
-            Read.CODEC.optionalFieldOf("read", Read.DEFAULT).forGetter(BossAi::read)
+            Read.CODEC.optionalFieldOf("read", Read.DEFAULT).forGetter(BossAi::read),
+            Codec.floatRange(0F, 1F).listOf().optionalFieldOf("memory", List.of()).forGetter(BossAi::memory)
     ).apply(instance, BossAi::new));
 
     /** A linha da curva da fase {@code shown} (1, 2, 3...); sem linhas, a curva neutra. */
@@ -64,12 +68,16 @@ public record BossAi(List<Curve> phases, Map<String, Tactic> tactics, Map<String
      * <li>ricochet_hops: quantos pilares a mais o ricochete visita antes do corte.</li>
      * <li>arc_mul: multiplica a abertura dos impactos (golpes "mais abertos").</li>
      * <li>backstep_counter: chance de o salto para trás (de quem apanhou) já emendar um golpe, sem pausa.</li>
+     * <li>press: chance de um golpe que fecha distância ("closer") e NÃO acertou emendar assim mesmo, se deixou o alvo
+     *     ao alcance: quem luta de longe não ganha a pausa inteira só por ter saído da linha.</li>
+     * <li>approach: quantos ticks ele corre atrás do alvo para um golpe curto antes de trocar por um que já alcança
+     *     (quem luta recuando o fazia correr quatro segundos à toa).</li>
      * </ul>
      */
     public record Curve(float anticipation, float windupRate, float recovery, int patienceMin, int patienceMax,
                         float chain, float feint, float hitch, float punish, int ricochetHops, float arcMul,
-                        float backstepCounter) {
-        public static final Curve NEUTRAL = new Curve(0F, 1F, 1F, 0, 0, 0F, 0F, 0F, 0F, 0, 1F, 0F);
+                        float backstepCounter, float press, int approach) {
+        public static final Curve NEUTRAL = new Curve(0F, 1F, 1F, 0, 0, 0F, 0F, 0F, 0F, 0, 1F, 0F, 0F, 80);
 
         public static final Codec<Curve> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.floatRange(0F, 1.5F).optionalFieldOf("anticipation", 0F).forGetter(Curve::anticipation),
@@ -83,7 +91,9 @@ public record BossAi(List<Curve> phases, Map<String, Tactic> tactics, Map<String
                 Codec.floatRange(0F, 3F).optionalFieldOf("punish", 0F).forGetter(Curve::punish),
                 Codec.intRange(0, 4).optionalFieldOf("ricochet_hops", 0).forGetter(Curve::ricochetHops),
                 Codec.floatRange(0.5F, 2F).optionalFieldOf("arc_mul", 1F).forGetter(Curve::arcMul),
-                Codec.floatRange(0F, 1F).optionalFieldOf("backstep_counter", 0F).forGetter(Curve::backstepCounter)
+                Codec.floatRange(0F, 1F).optionalFieldOf("backstep_counter", 0F).forGetter(Curve::backstepCounter),
+                Codec.floatRange(0F, 1F).optionalFieldOf("press", 0F).forGetter(Curve::press),
+                Codec.intRange(5, 200).optionalFieldOf("approach", 80).forGetter(Curve::approach)
         ).apply(instance, Curve::new));
     }
 

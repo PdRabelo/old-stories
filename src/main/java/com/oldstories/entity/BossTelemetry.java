@@ -17,6 +17,7 @@ import com.oldstories.OldStories;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -122,6 +123,7 @@ public class BossTelemetry {
     public void note(String text) {
         touch();
         notes.merge(text, 1, Integer::sum);
+        com.oldstories.lab.LabTap.note(mob, text);
     }
 
     public void phase(int phase) {
@@ -267,10 +269,13 @@ public class BossTelemetry {
             return;
         }
         List<String> chat = lines(reason, false);
-        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(64),
-                p -> p.hasPermissions(2))) {
-            for (String line : chat) {
-                p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GRAY));
+        List<ServerPlayer> ops = level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(64),
+                p -> p.hasPermissions(2));
+        // pedido no comando: o relatório vai inteiro para o chat. No fim da luta cabe numa linha (o resto ao passar o
+        // mouse): o bloco de texto cobria a queda do chefe, a fita e as últimas falas
+        if (!clear) {
+            for (ServerPlayer p : ops) {
+                chat.forEach(line -> p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GRAY)));
             }
         }
         List<String> file = lines(reason, true);
@@ -281,10 +286,11 @@ public class BossTelemetry {
             String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
             String name = (mob.getMobId() == null ? "boss" : mob.getMobId().getPath()) + "_" + stamp + ".txt";
             Files.write(dir.resolve(name), file, StandardCharsets.UTF_8);
-            for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(64),
-                    p -> p.hasPermissions(2))) {
-                p.sendSystemMessage(Component.literal("(relatório completo: oldstories/boss_reports/" + name + ")")
-                        .withStyle(ChatFormatting.DARK_GRAY));
+            Component resumo = Component.literal(String.join("\n", chat));
+            for (ServerPlayer p : ops) {
+                p.sendSystemMessage(Component.literal("(relatório da luta: oldstories/boss_reports/" + name + ")")
+                        .withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY)
+                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, resumo))));
             }
         } catch (IOException e) {
             OldStories.LOGGER.warn("relatório do chefe não gravado: {}", e.toString());

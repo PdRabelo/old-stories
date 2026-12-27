@@ -729,7 +729,7 @@ def mob_json(ident):
 
 def _mob_json(ident):
     return {
-        "name": MOB_NAME, "level": 15, "behavior": "melee", "scale": 1.0,
+        "name": MOB_NAME, "level": 20, "behavior": "melee", "scale": 1.0,
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "boss", "health": 200, "damage": 20, "defense": 0, "speed": 0.3, "follow_range": 40, "xp": 0,
         "sounds": {"hurt": OWN("hurt", 1.0, 0.06), "death": OWN("vanish", 1.5, 0.0)},

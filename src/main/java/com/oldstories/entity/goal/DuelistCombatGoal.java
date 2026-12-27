@@ -40,6 +40,8 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     /** Rodeio: a cada quantos ticks escolhe o próximo ponto, e quantos blocos de arco ele fica adiante. */
     private static final int REPATH_TICKS = 10;
     private static final double ORBIT_ARC = 2.5;
+    /** Quanto o raio do rodeio muda na segunda e na terceira tentativa (blocos). */
+    private static final double ORBIT_TRY = 1.25;
     /** Preso: andou menos que isto (blocos) por tick durante STUCK_TICKS ticks (1 s). */
     private static final double STUCK_STEP = 0.02;
     private static final int STUCK_TICKS = 20;
@@ -50,6 +52,8 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     private static final double HOP_SIDE = 0.25;
     /** A emenda: a recarga depois de um golpe que acertou cai para isto (ticks). */
     private static final int CHAIN_COOLDOWN = 4;
+    /** A emenda de um golpe que fechou a distância sem acertar respira um pouco mais: o jogador vê que ele chegou. */
+    private static final int PRESS_COOLDOWN = 8;
     /** Desnível (blocos) a partir do qual o alvo pede golpe de altura, se não dá para chegar andando. */
     private static final double HEIGHT_GAP = 1.5;
     /** Colado nele: recarga do salto para trás com contra-ataque (ticks). */
@@ -60,6 +64,8 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
     private static final float REPOSITION_CHANCE = 0.5F;
     /** O peso de um golpe que pede distância quando o alvo está perto (ele salta para trás antes). */
     private static final double OPEN_SPACE_WEIGHT = 0.6;
+    /** Quanto (blocos) o salto para trás abre: um golpe que pede mais espaço que isto além do que há nem entra na conta. */
+    private static final double OPEN_SPACE_REACH = 2.0;
     /** O peso de um golpe curto cai com a distância que falta: a esta distância chega ao mínimo. */
     private static final double FAR_WEIGHT_BLOCKS = 4.0;
     private static final double FAR_WEIGHT_MIN = 0.12;
@@ -279,7 +285,18 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
                     planned = -1;
                     punishing = null;
                 } else if (mob.attackGap(target) > mob.attackAt(planned).maxRange() && !uneven) {
-                    // longe demais para este golpe: fecha a distância correndo
+                    // longe demais para este golpe: fecha a distância correndo; se o alvo não deixa, um que alcança
+                    if (ai != null && approachTicks >= mob.aiCurve().approach()) {
+                        int reaching = reachingAttack(target, ai);
+                        if (reaching >= 0) {
+                            mob.telemetry().note("alvo recua: troca " + mob.attackAt(planned).anim() + " por "
+                                    + mob.attackAt(reaching).anim());
+                            planned = reaching;
+                            punishing = null;
+                            approachTicks = 0;
+                            return;
+                        }
+                    }
                     stopStrafe();
                     state("fechando para " + mob.attackAt(planned).anim());
                     mob.getNavigation().moveTo(target, chaseSpeed);
@@ -384,7 +401,7 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             double w = 1;
             if (tooClose(i, target) && !mayTryPillar(i)) {
                 // golpe de longe com o alvo perto: só vale se ele puder abrir a distância com um salto para trás
-                if (!mayOpen) {
+                if (!mayOpen || mob.attackAt(i).minRange() - mob.attackGap(target) > OPEN_SPACE_REACH) {
                     return 0;
                 }
                 w *= OPEN_SPACE_WEIGHT;
@@ -397,7 +414,7 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             if (punishes) {
                 w *= 1 + PUNISH_WEIGHT * curve.punish() * read.score(habit);
             }
-            return w;
+            return w * mob.freshness(i);
         });
         if (index >= 0 && habit != null && ai.tactic(mob.attackAt(index).anim()).punish().contains(habit.key)) {
             punishing = habit;
@@ -467,6 +484,19 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
             }
             return;
         }
+        if (ai.tactic(last).closer() && mob.getRandom().nextFloat() < curve.press()) {
+            // errou, mas chegou: quem só saiu da linha ainda tem de lidar com ele em cima
+            int next = firstReachable(ai.chains().getOrDefault(last, List.of()), target);
+            if (next >= 0) {
+                planned = next;
+                patience = 0;
+                approachTicks = 0;
+                routine = null;
+                mob.shortenCooldown(PRESS_COOLDOWN);
+                mob.telemetry().note("aperta: " + last + " -> " + mob.attackAt(next).anim());
+                return;
+            }
+        }
         if (mob.getRandom().nextFloat() < curve.feint()) {
             feintNext = true;
             mob.telemetry().note("errou " + last + ": o próximo vem com finta");
@@ -478,16 +508,56 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         }
     }
 
-    /** O primeiro golpe da lista liberado e que alcança o alvo daqui (ou que fecha a distância até ele). */
+    /**
+     * Um golpe da lista, liberado e que alcança o alvo daqui: sorteado pelo que cada um vale na memória dos últimos
+     * golpes (era o primeiro da lista, e a emenda caía sempre no mesmo).
+     */
     private int firstReachable(List<String> names, LivingEntity target) {
         double gap = mob.attackGap(target);
+        List<Integer> pool = new ArrayList<>();
         for (String name : names) {
             int i = mob.attackIndex(name);
-            if (i >= 0 && mob.attackAvailable(i) && gap <= mob.attackAt(i).maxRange()) {
+            // o alcance inteiro: o golpe que pede distância, com o alvo perto, só gastava a emenda
+            if (i >= 0 && mob.attackAvailable(i) && mob.attackAt(i).inRange(gap)) {
+                pool.add(i);
+            }
+        }
+        return byFreshness(pool);
+    }
+
+    /** Um golpe liberado que alcança o alvo daqui, com ele à vista (fora os que só saem como reação); -1 = nenhum. */
+    private int reachingAttack(LivingEntity target, BossAi ai) {
+        if (!mob.getSensing().hasLineOfSight(target)) {
+            return -1;
+        }
+        double gap = mob.attackGap(target);
+        List<Integer> pool = new ArrayList<>();
+        for (int i = 0; i < mob.attackCount(); i++) {
+            MobAttack a = mob.attackAt(i);
+            if (i != planned && mob.attackAvailable(i) && a.inRange(gap) && !ai.tactic(a.anim()).reactive()
+                    && mob.getBossKit().guard().map(g -> !g.riposte().equals(a.anim())).orElse(true)) {
+                pool.add(i);
+            }
+        }
+        return byFreshness(pool);
+    }
+
+    private int byFreshness(List<Integer> pool) {
+        double total = 0;
+        for (int i : pool) {
+            total += mob.freshness(i);
+        }
+        if (total <= 0) {
+            return pool.isEmpty() ? -1 : pool.get(mob.getRandom().nextInt(pool.size()));
+        }
+        double roll = mob.getRandom().nextDouble() * total;
+        for (int i : pool) {
+            roll -= mob.freshness(i);
+            if (roll <= 0) {
                 return i;
             }
         }
-        return -1;
+        return pool.get(pool.size() - 1);
     }
 
     /**
@@ -511,8 +581,7 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
                 punishers.add(i);
             }
         }
-        List<Integer> from2 = punishers.isEmpty() ? pool : punishers;
-        return from2.isEmpty() ? -1 : from2.get(mob.getRandom().nextInt(from2.size()));
+        return byFreshness(punishers.isEmpty() ? pool : punishers);
     }
 
     /**
@@ -525,14 +594,14 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
                 || mob.attackGap(target) > ai.read().closeGap()) {
             return false;
         }
-        int counter = -1;
+        List<Integer> pool = new ArrayList<>();
         for (String name : ai.counters()) {
             int i = mob.attackIndex(name);
             if (i >= 0 && mob.attackAvailable(i)) {
-                counter = i;
-                break;
+                pool.add(i);
             }
         }
+        int counter = byFreshness(pool);
         if (counter < 0) {
             return false;
         }
@@ -605,14 +674,22 @@ public class DuelistCombatGoal extends LeashedMeleeAttackGoal {
         double band = Math.max(0.5, (duel.maxDistance() - duel.minDistance()) * 0.25);
         double radius = Mth.clamp(dist, duel.minDistance() + band, duel.maxDistance() - band);
         double bearing = Math.atan2(mob.getZ() - target.getZ(), mob.getX() - target.getX());
-        double next = bearing + strafeSide * ORBIT_ARC / Math.max(1.5, radius);
-        double x = target.getX() + Math.cos(next) * radius;
-        double z = target.getZ() + Math.sin(next) * radius;
-        // num desnível, o círculo fica na altura dele (não procura caminho até o alto onde o alvo está)
-        Path path = mob.getNavigation().createPath(x, uneven ? mob.getY() : target.getY(), z, 0);
-        if (path == null || !mob.getNavigation().moveTo(path, duel.strafeSpeed())) {
-            stuck();
+        // o ponto do círculo pode cair numa parede, num pilar ou num degrau: antes de desistir, tenta o mesmo lado mais
+        // perto e mais longe, e depois o outro lado (perto da parede do salão ele trocava de lado e pulava sem motivo)
+        for (float side : new float[] {strafeSide, -strafeSide}) {
+            for (double r : new double[] {radius, Math.max(duel.minDistance() * 0.7, radius - ORBIT_TRY), radius + ORBIT_TRY}) {
+                double next = bearing + side * ORBIT_ARC / Math.max(1.5, r);
+                double x = target.getX() + Math.cos(next) * r;
+                double z = target.getZ() + Math.sin(next) * r;
+                // num desnível, o círculo fica na altura dele (não procura caminho até o alto onde o alvo está)
+                Path path = mob.getNavigation().createPath(x, uneven ? mob.getY() : target.getY(), z, 0);
+                if (path != null && path.canReach() && mob.getNavigation().moveTo(path, duel.strafeSpeed())) {
+                    strafeSide = side;
+                    return;
+                }
+            }
         }
+        stuck();
     }
 
     /** Conta os ticks parado enquanto rodeia (andou menos que {@link #STUCK_STEP} desde o tick anterior). */

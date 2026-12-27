@@ -7,12 +7,14 @@ import java.util.List;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.oldstories.network.BossLinePayload;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -30,6 +32,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
  * antes de virar letra; no fim, as letras se soltam e sobem. Uma fala que começa por {@code §k} é o grito: nunca vira
  * letra, só se abre e se desfaz.
  *
+ * <p>Cada fala também entra no chat ({@link #chat}).
+ *
  * <p>Perto do chefe a cabeça dele fica acima do que se enxerga: o alto da fala nunca passa de {@link #MAX_PITCH} acima dos
  * olhos de quem lê, o que também a deixa logo abaixo da barra do chefe. Longe, ela cresce para continuar legível.
  */
@@ -44,7 +48,7 @@ public final class BossSpeech {
     private static final float FADE = 10F, FADE_SHADE = 15F, SCRAMBLE = 4F;
     private static final int CUT_TICKS = 5, YIELD_TICKS = 12;
 
-    private static final int BONE = 0xE8E0D0, BONE_INK = 0x17110D;
+    private static final int BONE = 0xE8E0D0, BONE_DIM = 0xA89C86, BONE_INK = 0x17110D;
     private static final int VIOLET = 0xE9BEFA, VIOLET_DIM = 0xB878DC, VIOLET_INK = 0x12061A;
     private static final Style PLAIN = Style.EMPTY, ITALIC = Style.EMPTY.withItalic(true);
     private static final Style NOISE = Style.EMPTY.withItalic(true).withObfuscated(true);
@@ -89,6 +93,26 @@ public final class BossSpeech {
         Said said = new Said(payload, scream);
         layout(said, scream ? text.substring(2) : text, payload.wordTicks());
         SAID.add(said);
+        chat(payload, scream ? text.substring(2) : text, scream);
+    }
+
+    /**
+     * A mesma fala no chat, para quem não estava olhando: o nome apagado e a frase na cor da voz (branco-osso a dele,
+     * violeta e itálica a da entidade). O grito entra embaralhado, como no mundo.
+     */
+    private static void chat(BossLinePayload payload, String text, boolean scream) {
+        Minecraft mc = Minecraft.getInstance();
+        String speaker = payload.key().substring(0, payload.key().lastIndexOf('.') + 1)
+                + (payload.shade() ? "voice_entity" : "voice_champion");
+        Entity entity = mc.level == null ? null : mc.level.getEntity(payload.entity());
+        Component name = Language.getInstance().has(speaker) ? Component.translatable(speaker)
+                : entity == null ? Component.empty() : entity.getName();
+        int color = payload.shade() ? VIOLET : BONE;
+        mc.gui.getChat().addMessage(Component.empty()
+                .append(name.copy().withStyle(Style.EMPTY.withColor(payload.shade() ? VIOLET_DIM : BONE_DIM)))
+                .append(Component.literal(": ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(Component.literal(text).withStyle(Style.EMPTY.withColor(color).withItalic(payload.shade())
+                        .withObfuscated(scream))));
     }
 
     /** Quebra em linhas, centraliza cada uma e marca a hora de cada palavra (com pausa na pontuação). */

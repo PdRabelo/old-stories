@@ -1176,7 +1176,7 @@ def _mob_json(ident):
         return {"anim": anim, "min_range": 0.0, "length_ticks": ticks(T["L"]), "cooldown_ticks": 16, "turn_speed": 18, "track": True,
                 "sound": OWN("draw", 0.9), "hits": [{"tick": tick(T["hit"]), "knockback": 0.35, **hit}], **kw}
     return {
-        "name": MOB_NAME, "level": 15, "behavior": "melee", "scale": 1.0, "texture": f"oldstories:textures/entity/{ident}.png",
+        "name": MOB_NAME, "level": 20, "behavior": "melee", "scale": 1.0, "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "medium", "health": 90, "damage": 20, "defense": 6, "speed": 0.21, "follow_range": 40, "xp": 0,
         "sounds": {"hurt": OWN("hurt", 0.9), "step": OWN("step", 0.5, 0.08)},
         "model": {

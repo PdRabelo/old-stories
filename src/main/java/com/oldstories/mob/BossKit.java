@@ -240,7 +240,7 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      */
     public record Partner(int gapTicks, float cutDistance, float cutHeight, float cutLead, float orbitRadius,
                           float orbitHeight, List<Duo> duos, List<String> quiet, List<String> afterPull,
-                          Optional<String> repel, float repelRange) {
+                          Optional<String> repel, float repelRange, boolean press) {
         public static final Codec<Partner> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 100).optionalFieldOf("gap_ticks", 8).forGetter(Partner::gapTicks),
                 Codec.floatRange(0.5F, 16F).optionalFieldOf("cut_distance", 3F).forGetter(Partner::cutDistance),
@@ -252,7 +252,9 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.STRING.listOf().optionalFieldOf("quiet", List.of()).forGetter(Partner::quiet),
                 Codec.STRING.listOf().optionalFieldOf("after_pull", List.of()).forGetter(Partner::afterPull),
                 Codec.STRING.optionalFieldOf("repel").forGetter(Partner::repel),
-                Codec.floatRange(0F, 8F).optionalFieldOf("repel_range", 2.5F).forGetter(Partner::repelRange)
+                Codec.floatRange(0F, 8F).optionalFieldOf("repel_range", 2.5F).forGetter(Partner::repelRange),
+                // ataca também enquanto o dono golpeia (a regra de justiça separa os perigos); senão só corta a rota
+                Codec.BOOL.optionalFieldOf("press", false).forGetter(Partner::press)
         ).apply(instance, Partner::new));
 
         /** A dupla que responde ao golpe {@code ownerAnim} do dono, ou null. */
@@ -304,12 +306,14 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * recarga, entra na guarda ("anim", em laço) por até "max_ticks". Golpe comum de jogador pela frente é aparado
      * (sem dano) e ele responde com o golpe "riposte" (um ataque da lista, fora do sorteio) "riposte_delay" ticks
      * depois. Skill (qualquer dano que não seja o ataque comum do jogador) ou crítico (golpe pulando) QUEBRAM a
-     * guarda: "broken_anim" por "broken_ticks", sem agir, levando "broken_damage_mul" × o dano.
+     * guarda: "broken_anim" por "broken_ticks", sem agir, levando "broken_damage_mul" × o dano. "break_damage": a skill
+     * só quebra se doer pelo menos isto; a mais fraca é aparada como o golpe comum (0 = qualquer skill quebra). O dano
+     * que pinga (sangramento, queimadura) não é golpe: passa, sem quebrar nem pedir resposta.
      */
     public record Guard(String anim, String riposte, String brokenAnim, int maxTicks, int cooldownTicks, float chance,
                         float range, int brokenTicks, float brokenDamageMul, int riposteDelay,
                         Optional<SoundSpec> enterSound, Optional<SoundSpec> parrySound, Optional<SoundSpec> breakSound,
-                                List<Burst> parryParticles, Optional<FxCue> parryFx) {
+                                List<Burst> parryParticles, Optional<FxCue> parryFx, float breakDamage) {
         public static final Codec<Guard> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.optionalFieldOf("anim", "guard").forGetter(Guard::anim),
                 Codec.STRING.optionalFieldOf("riposte", "riposte").forGetter(Guard::riposte),
@@ -327,7 +331,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Burst.CODEC.listOf().optionalFieldOf("parry_particles", List.of()).forGetter(Guard::parryParticles),
                 // R5: o lampejo do aparo (um efeito como os da linha do tempo, sem tick: em geral preso ao osso da
                 // lâmina); com ele, as partículas não saem
-                FxCue.CODEC.optionalFieldOf("parry_fx").forGetter(Guard::parryFx)
+                FxCue.CODEC.optionalFieldOf("parry_fx").forGetter(Guard::parryFx),
+                Codec.floatRange(0F, 100000F).optionalFieldOf("break_damage", 0F).forGetter(Guard::breakDamage)
         ).apply(instance, Guard::new));
     }
 

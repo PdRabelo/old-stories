@@ -9,7 +9,7 @@
 ## Conceito
 - **Uma frase:** o campeão de torneio que chegou tarde demais, ainda lutando com a técnica de antes, enquanto a
   sombra do herói que a Igreja inventou se levanta atrás dele e luta por ele.
-- **Papel:** boss, o fechamento do Ato 1, depois do Vigia do Sepulcro. **Nível:** 15.
+- **Papel:** boss, o fechamento do Ato 1, depois do Vigia do Sepulcro. **Nível:** 20 (era 15; decisão do usuário, 2026-12-27).
 - **Impressão no jogador:** respeito na fase 1 (um duelo justo contra alguém melhor que você), inquietação na fase 2
   (a técnica continua, mas alguma coisa usa o corpo dele), tristeza e urgência na fase 3.
 - **Onde vive:** só no Eco do campeão (instância, ATO_1 §5.3): o castelo como ele lembra da noite da queda. Um por
@@ -292,8 +292,8 @@ uma criança cantaria). É o tema da luta e o mesmo material nas três fases:
 | silêncio | início do Iai: tudo para |
 
 ## Atributos e drops
-- Vida 7600, dano 28,5 (fase 2 ×1,0; fase 3 ×1,2), defesa 14, resistência mágica 8, evasão 0,05, `follow_range` 40, XP 1500, moedas 80–140.
-  Números da R9, medidos no laboratório; moram em `art/forge/lab/balanco/numeros.json`, com o porquê.
+- Vida 5000, dano 42 (fase 2 ×1,1; fase 3 ×1,35), defesa 20, resistência mágica 30, evasão 0,05, `follow_range` 40, XP 2300, moedas 80–140.
+  Números de 2026-12-27, nível 20 e escala nova (BALANCO_COMBATE, seções 9 e 10); moram em `art/forge/lab/balanco/numeros.json`, com o porquê.
 - Velocidade: andar ~ o jogador andando; `run` ~ o jogador correndo; passos-relâmpago 9 blocos em 0,2 s.
 - Hitbox 0,8 × 2,0. Não leva knockback. `render_scale` 0,5 (k=2).
 - Sombra (`champion_shade`): sem vida própria (não leva dano), some no `kneel` ou se o campeão sumir.

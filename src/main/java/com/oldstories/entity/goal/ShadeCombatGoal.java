@@ -21,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>Sanduíche</b>: fora de golpe, rodeia o jogador do lado oposto ao dono; o jogador fica entre os dois.</li>
  * <li><b>Cortar a rota</b>: enquanto ele arma ou golpeia, ela fica atrás do jogador, do lado oposto a ele, adiantada
- * pelo passo do jogador (para onde ele fugiria).</li>
+ * pelo passo do jogador (para onde ele fugiria). Com "press", ela não espera ali: se tem golpe pronto, investe também
+ * com ele em golpe, e a regra de justiça separa os perigos.</li>
  * <li><b>Dupla</b>: quando ele começa um golpe com dupla ("duos"), ela responde com o golpe dela de modo que o primeiro
  * perigo dela caia "after" ticks depois do último dele. Ele avisa, ela fecha o lado.</li>
  * <li><b>Pressão</b>: com ele livre, escolhe pelo hábito do jogador (lido em relação ao DONO: quem foge dele leva a
@@ -168,8 +169,9 @@ public class ShadeCombatGoal extends Goal {
         if (repel(target)) {
             return;
         }
-        // enquanto ele arma ou golpeia (ou a dupla está marcada): corta a rota de fuga
-        if (owner != null && (owner.isAttacking() || duoIndex >= 0)) {
+        // enquanto a dupla está marcada (ou ele golpeia, se ela não aperta junto): corta a rota de fuga
+        boolean ownerBusy = owner != null && owner.isAttacking();
+        if (owner != null && (duoIndex >= 0 || ownerBusy && !partner.press())) {
             state(duoIndex >= 0 ? "cortando a rota (dupla: " + duoOwnerAnim + " + "
                     + mob.attackAt(duoIndex).anim() + ")" : "cortando a rota");
             // perto da hora da resposta, e ela não alcança dali: vai para onde a resposta alcança
@@ -218,6 +220,11 @@ public class ShadeCombatGoal extends Goal {
                     return;
                 }
             }
+        }
+        if (ownerBusy) {
+            state("cortando a rota");
+            flyTo(target, cutPoint(target, owner), combat.engageSpeed());
+            return;
         }
         String what = owner != null && owner.distanceTo(target) < SANDWICH_MAX ? "sanduíche" : "rodeando";
         if (patience > 0) {
@@ -348,7 +355,7 @@ public class ShadeCombatGoal extends Goal {
             if (t.reactive() && !punishes) {
                 return 0;
             }
-            return punishes ? 1 + PUNISH_WEIGHT * curve.punish() * read.score(habit) : 1;
+            return mob.freshness(i) * (punishes ? 1 + PUNISH_WEIGHT * curve.punish() * read.score(habit) : 1);
         });
         if (index >= 0 && habit != null && ai.tactic(mob.attackAt(index).anim()).punish().contains(habit.key)) {
             punishing = habit;
@@ -436,9 +443,56 @@ public class ShadeCombatGoal extends Goal {
         return new Vec3(predicted.x + flat.x, target.getY() + mob.getFlight().combatHeight(), predicted.z + flat.z);
     }
 
+    /** Encostada numa quina por isto (ticks): contorna. */
+    private static final int STUCK_TICKS = 5;
+    private static final int DETOUR_TICKS = 12;
+    private Vec3 lastPos = Vec3.ZERO;
+    private int stuckTicks;
+    private int detourTicks;
+    private int detourSide = 1;
+
+    /**
+     * Os olhos veem o alvo por cima do ombro da coluna, mas o corpo (1,2 de largura) fica preso na quina: anda de lado,
+     * para o lado que tem espaço, até a coluna sair da frente.
+     */
+    private boolean detour(Vec3 point, double speed) {
+        Vec3 pos = mob.position();
+        double dx = point.x - pos.x;
+        double dz = point.z - pos.z;
+        double far = Math.sqrt(dx * dx + dz * dz);
+        boolean still = pos.subtract(lastPos).horizontalDistanceSqr() < 4.0E-4;
+        lastPos = pos;
+        if (far < 1.0) {
+            stuckTicks = 0;
+            detourTicks = 0;
+            return false;
+        }
+        Vec3 ahead = new Vec3(dx / far, 0, dz / far);
+        Vec3 side = new Vec3(-ahead.z, 0, ahead.x);
+        if (detourTicks <= 0) {
+            stuckTicks = still ? stuckTicks + 1 : 0;
+            if (stuckTicks < STUCK_TICKS) {
+                return false;
+            }
+            stuckTicks = 0;
+            detourTicks = DETOUR_TICKS;
+            boolean left = mob.level().noCollision(mob, mob.getBoundingBox().move(side.scale(1.5)));
+            boolean right = mob.level().noCollision(mob, mob.getBoundingBox().move(side.scale(-1.5)));
+            detourSide = left == right ? -detourSide : left ? 1 : -1;
+        }
+        detourTicks--;
+        mob.getNavigation().stop();
+        Vec3 to = pos.add(side.scale(3.0 * detourSide)).add(ahead.scale(0.5));
+        mob.getMoveControl().setWantedPosition(to.x, point.y, to.z, speed);
+        return true;
+    }
+
     /** Voa reto até o ponto com o alvo à vista (mais devagar se estiver lenta); sem visão, pelo navegador. */
     private void flyTo(LivingEntity target, Vec3 point, double speed) {
         double s = speed * mob.slowMul();
+        if (detour(point, s)) {
+            return;
+        }
         if (mob.getSensing().hasLineOfSight(target)) {
             mob.getNavigation().stop();
             mob.getMoveControl().setWantedPosition(point.x, point.y, point.z, s);

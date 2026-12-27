@@ -57,14 +57,19 @@ def main(argv=None) -> int:
     p = sub.add_parser("regen", help="apaga as regiões que mudaram (servidor desligado)")
     p.add_argument("--world", required=True, type=Path)
     p.add_argument("--all", action="store_true", help="apaga todas as regiões geradas")
+    p.add_argument("--descartar-edicoes", action="store_true", help="apaga também onde há edição à mão não recolhida")
     sub.add_parser("datapack", help="escreve os JSONs de worldgen do mod (precisa recompilar)")
     p = sub.add_parser("diff", help="o que muda no save se exportar agora (não escreve nada)")
     p.add_argument("--world", required=True, type=Path)
     args = ap.parse_args(argv)
 
     if args.cmd == "regen":
-        from .regen import regen
-        removed = regen(args.world, everything=args.all)
+        from .regen import EdicaoNaoRecolhida, regen
+        try:
+            removed = regen(args.world, everything=args.all, descartar=args.descartar_edicoes)
+        except EdicaoNaoRecolhida as e:
+            print(f"ERRO: {e}")
+            return 1
         print(f"{len(removed)} arquivo(s) de região apagado(s)")
         for f in removed:
             print(f"  {f}")

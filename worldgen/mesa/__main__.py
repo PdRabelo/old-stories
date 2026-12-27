@@ -26,6 +26,8 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa postos             onde os NPCs ficam nas obras do último construir -> vitrines/<v>/postos.json
                                     (a história lê dali a posição do NPC do ocupante; o construir já refaz)
   python -m mesa instalar --esperar espera o servidor parar e instala o pacote pendente (+ level.dat e regen)
+  python -m mesa recolher           guarda em vitrines/<id>/manual/ o que foi feito à mão no jogo (servidor
+                                    desligado); enquanto não recolher, o construir se recusa a apagar aquela área
   python -m mesa lote               os lotes da mesa (E4b, docs/MESA_LOTE.md); `lote <id>` mostra um
   python -m mesa lote <id> ficha    a ficha do lugar (dados + imagens) em out/lotes/<id>/
   python -m mesa lote <id> implantar [yaml]  a proposta tracejada da IA na mesa (padrão: out/lotes/<id>/implantacao.yaml)
@@ -39,6 +41,7 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -163,7 +166,8 @@ def _maquete(a, o) -> None:
     from . import obra as ob
     v = carregar(pasta_vitrine(a.vitrine))
     m = v.config["mundo"]
-    save = (v.pasta / m["save"]).resolve() if a.jogo == "vitrine" else (ROOT.parent / "run-server" / a.jogo)
+    from . import mundo
+    save = mundo.save(v) if a.jogo == "vitrine" else (ROOT.parent / "run-server" / a.jogo)
     t = ob.maquete(o)
     destino = save / "generated" / "oldstories" / "structures" / "bancada" / f"{a.id}.nbt"
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -284,16 +288,21 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
                   f"instala em segundos")
             a.exportar = False
     if a.exportar:
-        mudou = exportar(t, save, veg)
+        from osw.regen import EdicaoNaoRecolhida, conferir
+        try:
+            mudou = exportar(t, save, veg, None if a.descartar_edicoes else lambda rs: conferir(save, set(rs)))
+        except EdicaoNaoRecolhida as e:
+            print(f"ERRO: {e}")
+            return 1
         exportou = True
         print(f"pacote em {save / 'oldstories' / 'worldgen'}; {len(mudou)} região(ões) a regenerar")
         if (save / "level.dat").exists():
             from osw.export.leveldat import update_biomes
-            from .terreno.montar import BIOMAS
-            print(update_biomes(save / "level.dat", BIOMAS))
+            print(update_biomes(save / "level.dat", json.loads(
+                (save / "oldstories" / "worldgen" / "biomes.json").read_text(encoding="utf-8"))))
         if construir:
             from osw.regen import regen
-            apagadas = regen(save)
+            apagadas = regen(save, descartar=a.descartar_edicoes)
             print(f"regen: {len(apagadas)} arquivo(s) de região apagados; é só subir o servidor")
         else:
             print(f"depois: python -m osw regen --world {save}  (servidor desligado)")
@@ -310,8 +319,8 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
 def _instalar(a, v: Vitrine) -> int:
     """Espera o servidor parar e instala o pacote pendente do último `mesa construir`."""
     import time
+    from osw.regen import EdicaoNaoRecolhida
     from .construir import PENDENTE, instalar_pendente
-    from .terreno.montar import BIOMAS
     if not (PENDENTE / "save.txt").exists():
         print("nada pendente")
         return 0
@@ -326,8 +335,21 @@ def _instalar(a, v: Vitrine) -> int:
             avisou = True
         time.sleep(5)
     time.sleep(2)                                    # o servidor termina de soltar os arquivos
-    print(instalar_pendente(save, BIOMAS))
+    try:
+        print(instalar_pendente(save, v, descartar=a.descartar_edicoes))
+    except EdicaoNaoRecolhida as e:
+        print(f"ERRO: {e}")
+        return 1
     return 0
+
+
+def _recolher(a, v: Vitrine) -> int:
+    from . import mundo
+    from .recolher import recolher
+    if _servidor_ligado(mundo.save(v)) and not a.seco:
+        print("ERRO: o servidor está ligado; desligue-o para recolher")
+        return 1
+    return recolher(v, area=a.area, nome=a.nome, seco=a.seco)
 
 
 def _serve(a, v: Vitrine) -> int:
@@ -630,8 +652,12 @@ def _resumo(v: Vitrine) -> int:
 
 
 def _mundo(v: Vitrine) -> int:
+    from . import mundo
     m = v.config["mundo"]
-    save = (v.pasta / m["save"]).resolve()
+    save = mundo.save(v)
+    mo = mundo.moldura(v)
+    print(f"mundo '{mo.id}': x {mo.x}..{mo.x + mo.tam_x - 1}, z {mo.z}..{mo.z + mo.tam_z - 1}; "
+          f"regiões: {', '.join(mundo.regioes(v))}")
     o, t = v.config["origem_mundo"], v.config["tamanho"]
     print(f"save: {save}")
     print(f"  {'existe' if (save / 'level.dat').exists() else 'ainda não criado (o servidor cria na primeira subida)'}")
@@ -685,6 +711,7 @@ def main(argv=None) -> int:
     p.add_argument("id", help="id da construção (construcoes/<id>.py)")
     p.add_argument("--limite", type=int, default=40, help="avisos mostrados por grupo")
     p.add_argument("--ensaio", action="store_true", help="lê também art/forge/out/ensaio")
+    descartar = "apaga também onde há edição à mão não recolhida (com cópia)"
     p = sub.add_parser("terreno", help="terreno e rio da vitrine (E3): mapa, vista isométrica, pacote de mundo")
     p.add_argument("--exportar", action="store_true", help="escreve o pacote no save (servidor desligado)")
     p.add_argument("--save", help="outra pasta em run-server (padrão: o save do vitrine.yaml)")
@@ -692,13 +719,21 @@ def main(argv=None) -> int:
     p.add_argument("--sem-regiao", action="store_true", help="não desenha o olho de região (~2 min)")
     p.add_argument("--sem-vegetacao", action="store_true", help="sem chão por área e sem árvores")
     p.add_argument("--sem-marcas", action="store_true", help="ignora o marcas.json da mesa")
+    p.add_argument("--descartar-edicoes", action="store_true", help=descartar)
     p = sub.add_parser("construir", help="constrói a partir das marcas da mesa (E4) e exporta para o save")
     p.add_argument("--save", help="outra pasta em run-server (padrão: o save do vitrine.yaml)")
     p.add_argument("--sem-exportar", action="store_true", help="não escreve no save")
     p.add_argument("--sem-regiao", action="store_true", help="não redesenha o olho de região")
+    p.add_argument("--descartar-edicoes", action="store_true", help=descartar)
     sub.add_parser("postos", help="onde os NPCs ficam nas obras do último construir (vitrines/<v>/postos.json)")
     p = sub.add_parser("instalar", help="instala o pacote pendente do último construir (servidor desligado)")
     p.add_argument("--esperar", action="store_true", help="espera o servidor parar")
+    p.add_argument("--descartar-edicoes", action="store_true", help=descartar)
+    p = sub.add_parser("recolher", help="guarda no git o que foi feito à mão no jogo (servidor desligado)")
+    p.add_argument("--nome", help="nome do que está sendo guardado (padrão: edicao_<data>_<x>_<z>)")
+    p.add_argument("--area", type=int, nargs=4, metavar=("X0", "Z0", "X1", "Z1"),
+                   help="confere também esta caixa, em coordenadas de mundo (edição que o mod não viu)")
+    p.add_argument("--seco", action="store_true", help="só mostra onde há edição")
     p = sub.add_parser("run", help="sobe tudo: página, olho de região e servidor do Minecraft")
     p.add_argument("--porta", type=int, default=8766)
     p.add_argument("o_que", nargs="?", choices=["client", "cliente"], help="o mesmo que --cliente")
@@ -799,6 +834,8 @@ def main(argv=None) -> int:
         return _terreno(a, v)
     if a.cmd == "instalar":
         return _instalar(a, v)
+    if a.cmd == "recolher":
+        return _recolher(a, v)
     if a.cmd == "construir":
         a.exportar = not a.sem_exportar
         a.sem_imagens = False

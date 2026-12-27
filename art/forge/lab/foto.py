@@ -14,7 +14,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .servidor import LAB, RAIZ, ServidorLab, _gradlew, preparar_pastas
+from .servidor import LAB, RAIZ, ServidorLab, _gradlew, ambiente, matar_arvore, preparar_pastas
 
 PASTA = LAB / "foto"
 CHEFE = "@e[tag=foto_chefe,limit=1]"
@@ -108,7 +108,7 @@ def rodar(nome: str) -> list[Path]:
     try:
         with open(LAB / "cliente.log", "w", encoding="utf-8", errors="replace") as saida:
             proc = subprocess.Popen(_gradlew() + ["runLabClient", "--console=plain"], cwd=RAIZ, stdout=saida,
-                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=ambiente())
         jogador, fim = None, time.time() + 240
         while jogador is None and time.time() < fim:
             m = re.search(r"online:\s*(\S+)", s.cmd("list"))
@@ -126,5 +126,5 @@ def rodar(nome: str) -> list[Path]:
             try:
                 proc.wait(timeout=40)
             except subprocess.TimeoutExpired:
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+                matar_arvore(proc)
         s.desligar()

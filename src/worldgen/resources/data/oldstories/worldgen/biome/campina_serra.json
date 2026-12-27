@@ -35,6 +35,8 @@
     [
       "minecraft:patch_grass_taiga"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

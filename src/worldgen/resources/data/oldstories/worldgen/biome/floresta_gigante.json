@@ -41,6 +41,8 @@
       "oldstories:wg_trees_floresta_gigante_2",
       "minecraft:patch_large_fern"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

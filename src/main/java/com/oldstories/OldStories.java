@@ -28,6 +28,7 @@ import com.oldstories.registry.ModPosters;
 import com.oldstories.poster.PosterEvents;
 import com.oldstories.contract.ContractEvents;
 import com.oldstories.skill.SkillEvents;
+import com.oldstories.worldgen.HandEdits;
 import com.oldstories.worldgen.WorldgenEvents;
 import com.oldstories.worldgen.WorldgenRegistries;
 import com.oldstories.zone.RegionEvents;
@@ -118,6 +119,7 @@ public class OldStories {
         NeoForge.EVENT_BUS.register(DataReloadEvents.class);
         NeoForge.EVENT_BUS.register(com.oldstories.data.DataErrorEvents.class);
         NeoForge.EVENT_BUS.register(WorldgenEvents.class);
+        NeoForge.EVENT_BUS.register(HandEdits.class);
         NeoForge.EVENT_BUS.addListener(OldStoriesCommands::register);
         // Laboratório de combate (docs/LAB_COMBATE.md): bots, roteiros do corpo e /lab. Parado sem comando (D12).
         NeoForge.EVENT_BUS.register(com.oldstories.lab.LabRunner.class);

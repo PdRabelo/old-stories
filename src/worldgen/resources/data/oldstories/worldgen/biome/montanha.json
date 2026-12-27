@@ -36,6 +36,8 @@
       "oldstories:wg_trees_montanha_0",
       "minecraft:patch_grass_taiga"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

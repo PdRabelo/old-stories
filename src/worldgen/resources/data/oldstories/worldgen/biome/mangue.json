@@ -37,6 +37,8 @@
       "oldstories:wg_trees_mangue_0",
       "minecraft:patch_grass_normal"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

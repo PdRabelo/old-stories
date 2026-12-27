@@ -77,7 +77,8 @@ public record RegionVectors(List<String> patches, List<Lake> lakes, List<River> 
     }
 
     /** reserves = árvores e pedras soltas não nascem em volta (falso para árvores gigantes, por exemplo). */
-    public record Piece(String id, String template, int x, int y, int z, int sx, int sy, int sz, boolean reserves) {
+    public record Piece(String id, String template, int x, int y, int z, int sx, int sy, int sz, boolean reserves,
+                        boolean manual) {
         public boolean overlaps(int minX, int minZ, int maxX, int maxZ) {
             return x <= maxX && x + sx - 1 >= minX && z <= maxZ && z + sz - 1 >= minZ;
         }
@@ -178,7 +179,8 @@ public record RegionVectors(List<String> patches, List<Lake> lakes, List<River> 
             pieces.add(new Piece(p.get("id").getAsString(), p.get("template").getAsString(),
                     pos.get(0).getAsInt(), pos.get(1).getAsInt(), pos.get(2).getAsInt(),
                     size.get(0).getAsInt(), size.get(1).getAsInt(), size.get(2).getAsInt(),
-                    !p.has("reserve") || p.get("reserve").getAsBoolean()));
+                    !p.has("reserve") || p.get("reserve").getAsBoolean(),
+                    p.has("manual") && p.get("manual").getAsBoolean()));
         }
 
         List<Rect> reserved = new ArrayList<>();

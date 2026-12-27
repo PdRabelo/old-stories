@@ -36,6 +36,8 @@
     [
       "minecraft:patch_grass_plain"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

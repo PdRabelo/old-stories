@@ -47,6 +47,9 @@ public final class WorldgenRegistries {
     public static final DeferredHolder<Feature<?>, PlannedPiecesFeature> PLANNED_PIECES =
             FEATURES.register("planned_pieces", () -> new PlannedPiecesFeature(NoneFeatureConfiguration.CODEC));
 
+    public static final DeferredHolder<Feature<?>, ManualPiecesFeature> MANUAL_PIECES =
+            FEATURES.register("manual_pieces", () -> new ManualPiecesFeature(NoneFeatureConfiguration.CODEC));
+
     public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<NotReservedPlacement>> NOT_RESERVED =
             PLACEMENT_MODIFIERS.register("not_reserved",
                     () -> (PlacementModifierType<NotReservedPlacement>) () -> NotReservedPlacement.CODEC);

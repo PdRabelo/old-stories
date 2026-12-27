@@ -10,11 +10,10 @@ import numpy as np
 from .agua import Agua, aplicar, checar as checar_agua, dique
 from .campo import Grade, dist_poligono, fbm
 from .relevo import Contexto, checar as checar_relevo, relevo
+from .. import mundo
 
-# Mundo do pacote: um supertile de 512 px x 16 blocos = 8192 blocos, centrado no spawn. A vitrine fica no meio
-# e a moldura continua as mesmas pinceladas (a serra ao norte, o mar ao sul).
-MUNDO_MIN = -4096
-MUNDO_TAM = 8192
+# O tamanho e o canto do mundo vêm de mesa/mundo.py (Moldura). Numa vitrine solta, a moldura continua as mesmas
+# pinceladas (a serra ao norte, o mar ao sul); no mundo oficial, em volta da região vale o mapa-mãe.
 RASTER = 16
 BORDA_ALFA = 48         # blocos em que o patch se mistura com o raster na borda da vitrine
 SERRA_Y = 118           # chão acima disto: bioma da serra
@@ -31,10 +30,12 @@ class Terreno:
     tamanho: tuple[int, int]    # (x, z)
     h: np.ndarray               # [z, x] altura fina (primeiro ar), local
     agua: Agua
-    grosso: np.ndarray          # [512, 512] altura no canto dos pixels do raster do mundo
-    bioma: np.ndarray           # [512, 512] índice em BIOMAS
+    grosso: np.ndarray          # altura no canto dos pixels do raster do mundo inteiro (a moldura)
+    bioma: np.ndarray           # idem, índice em `biomas`
     mar_local: np.ndarray       # [z, x] bool: coluna no mar (para o mapa)
     plano: object = None        # terreno.marcas.Plano: o que as marcas da mesa viraram (E4)
+    moldura: object = None      # mesa.mundo.Moldura
+    biomas: list = None         # nomes: BIOMAS e os dos distritos e do mundo
 
     @property
     def chao(self):
@@ -153,14 +154,45 @@ def montar(v, plano=None) -> Terreno:
     ox, oz = cfg["origem_mundo"]["x"], cfg["origem_mundo"]["z"]
     tx, tz = cfg["tamanho"]["x"], cfg["tamanho"]["z"]
 
-    # raster grosso: pixel j no canto (MUNDO_MIN + 16 j), em coordenada local
-    n = MUNDO_TAM // RASTER
-    grossa = Grade.pixels(MUNDO_MIN - ox, MUNDO_MIN - oz, RASTER, n, n)
-    hg = relevo(grossa, terreno, ctx)
-
-    mar_local, bioma = _biomas(v, terreno, ctx, fina, h, grossa, hg, ag)
+    mo = mundo.moldura(v)
+    distritos = getattr(v, "distritos", {}) or {}
+    biomas = list(dict.fromkeys([*BIOMAS, *mo.biomas, *(d["bioma"] for d in distritos.values() if d.get("bioma"))]))
+    i0, j0 = mo.pixel(ox, oz)
+    # raster grosso: pixel j no canto (moldura.x + 16 j), em coordenada local
+    if mo.oficial:
+        hr = cantos(h)
+        grossa = Grade.pixels(0, 0, RASTER, tx // RASTER, tz // RASTER)
+        mar_local, br = _biomas(v, terreno, ctx, fina, h, grossa, hr, ag, 0, 0)
+        _biomas_dos_distritos(br, distritos, biomas)
+        hg, bioma = mundo.continente(mo, biomas)
+        mundo.colar(hg, hr, i0, j0)
+        mundo.colar(bioma, br, i0, j0)
+    else:
+        grossa = Grade.pixels(mo.x - ox, mo.z - oz, RASTER, mo.forma[1], mo.forma[0])
+        hg = relevo(grossa, terreno, ctx)
+        mar_local, bioma = _biomas(v, terreno, ctx, fina, h, grossa, hg, ag, j0, i0)
+        if distritos:
+            sl = (slice(i0, i0 + tz // RASTER), slice(j0, j0 + tx // RASTER))
+            _biomas_dos_distritos(bioma[sl], distritos, biomas)
     return Terreno(vitrine=v, ctx=ctx, origem=(ox, oz), tamanho=(tx, tz), h=h, agua=ag, grosso=hg, bioma=bioma,
-                   mar_local=mar_local, plano=plano)
+                   mar_local=mar_local, plano=plano, moldura=mo, biomas=biomas)
+
+
+def cantos(h) -> np.ndarray:
+    """A altura fina no canto de cada pixel de 16 blocos: a média das 4 colunas que o tocam."""
+    p = np.pad(h, ((1, 0), (1, 0)), mode="edge")
+    m = (p[:-1, :-1] + p[1:, :-1] + p[:-1, 1:] + p[1:, 1:]) / 4.0
+    return m[::RASTER, ::RASTER].astype(np.float64)
+
+
+def _biomas_dos_distritos(bioma, distritos: dict, biomas: list[str]) -> None:
+    """Dentro do contorno do distrito, o bioma dele troca o da campina (mar, praia e serra ficam). Muda no lugar."""
+    r, c = bioma.shape
+    g = Grade.pixels(RASTER / 2, RASTER / 2, RASTER, c, r)
+    for d in distritos.values():
+        if d.get("bioma") and d.get("contorno"):
+            dentro = dist_poligono(g, d["contorno"], 1.0) > 0
+            bioma[dentro & (bioma == CAMPINA)] = biomas.index(d["bioma"])
 
 
 def _mascara_mar(g: Grade, terreno, ctx):
@@ -177,7 +209,7 @@ def _mascara_mar(g: Grade, terreno, ctx):
     return e
 
 
-def _biomas(v, terreno, ctx, fina, h, grossa, hg, ag):
+def _biomas(v, terreno, ctx, fina, h, grossa, hg, ag, j0, i0):
     """Bioma por pixel de 16 blocos: mar e costa pela linha d'água do pincel 'mar', serra pela altura, o resto
     campina. Dentro da vitrine vale a altura fina (máximo do chão no pixel); fora, a grossa."""
     praia = max([float(it.get("praia", 14)) for it in terreno if it["pincel"] == "mar"] or [14.0])
@@ -191,10 +223,7 @@ def _biomas(v, terreno, ctx, fina, h, grossa, hg, ag):
 
     ef = _mascara_mar(fina, terreno, ctx)
     mar_local = ef > 0
-    ox, oz = v.config["origem_mundo"]["x"], v.config["origem_mundo"]["z"]
     tx, tz = h.shape[1], h.shape[0]
-    j0 = (ox - MUNDO_MIN) // RASTER
-    i0 = (oz - MUNDO_MIN) // RASTER
     cz, cx = tz // RASTER, tx // RASTER
     chao = (h - 1.0).reshape(cz, RASTER, cx, RASTER).max(axis=(1, 3))
     e = ef.reshape(cz, RASTER, cx, RASTER)

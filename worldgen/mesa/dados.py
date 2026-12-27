@@ -92,6 +92,11 @@ class Vitrine:
         que foi para o jogo quando ainda se chamava campina."""
         return str(self.config.get("semente") or self.id)
 
+    @property
+    def semente_teto(self) -> str:
+        """O teto das câmaras é um ruído só por pacote: no mundo oficial, o mesmo para todas as regiões."""
+        return "mundo oficial" if (self.config.get("mundo") or {}).get("oficial") else self.semente
+
     def mundo(self, x: float, z: float) -> tuple[float, float]:
         o = self.config["origem_mundo"]
         return o["x"] + x, o["z"] + z

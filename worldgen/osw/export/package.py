@@ -36,6 +36,7 @@ from ..core.world import RASTER_SCALE, REGION, SUPERTILE_PX
 from ..pipeline import World
 
 MARGIN = 2.0
+HASH_VERSION = 2
 
 
 def _dumps(obj) -> bytes:
@@ -244,10 +245,16 @@ def files(world: World) -> dict[str, bytes]:
     ores = world.ores.to_json() if world.ores is not None else {"provinces": []}
     out["ores.json"] = _dumps(ores)
     has_ore = bool(ores["provinces"])
+    sea = int(cfg.encode_h(cfg.ocean_floor + 1))
 
     for sz in range(cfg.tiles_z):
         for sx in range(cfg.tiles_x):
             sl = (slice(sz * SUPERTILE_PX, (sz + 1) * SUPERTILE_PX), slice(sx * SUPERTILE_PX, (sx + 1) * SUPERTILE_PX))
+            # quadro que é só mar não vai para o disco: o mod lê a falta como "fora do mapa", que dá o mesmo mar
+            if (world.outside_biome >= 0 and (world.rasters.height_q[sl] == sea).all()
+                    and (world.rasters.biome[sl] == world.outside_biome).all() and not world.rasters.detail[sl].any()
+                    and not world.rasters.cave[sl].any() and (world.rasters.ore[sl] == 255).all() and not has_ore):
+                continue
             out[f"raster/height/{sx}_{sz}.u16"] = world.rasters.height_q[sl].astype("<u2").tobytes()
             out[f"raster/biome/{sx}_{sz}.u8"] = world.rasters.biome[sl].astype(np.uint8).tobytes()
             out[f"raster/detail/{sx}_{sz}.u8"] = world.rasters.detail[sl].astype(np.uint8).tobytes()
@@ -271,12 +278,84 @@ def files(world: World) -> dict[str, bytes]:
     out["golden.json"] = _dumps(golden_points(world))
     out["golden_caves.json"] = _dumps(golden_caves(world))
     out["golden_sky.json"] = _dumps(golden_sky(world))
-    out["manifest.json"] = _dumps({"format_version": FORMAT_VERSION, "regions": region_hashes(world, out, vec)})
+    out["manifest.json"] = _dumps({"format_version": FORMAT_VERSION, "hash_version": HASH_VERSION,
+                                   "regions": region_hashes(world, out, vec)})
     return out
 
 
+def _window(raster, j0, i0, n, outside):
+    """Recorte n x n do raster; o que cai fora da grade vale `outside`, como no jogo. Assim a borda da moldura não
+    muda o hash de quem está perto dela: só muda se o vizinho mudar de verdade."""
+    rows, cols = raster.shape
+    out = np.full((n, n), outside, dtype=raster.dtype)
+    a0, a1, b0, b1 = max(i0, 0), min(i0 + n, rows), max(j0, 0), min(j0 + n, cols)
+    if a1 > a0 and b1 > b0:
+        out[a0 - i0:a1 - i0, b0 - j0:b1 - j0] = raster[a0:a1, b0:b1]
+    return out
+
+
+def _by_name(index, names) -> bytes:
+    """Raster de índices como nomes: mudar a ordem da lista, ou acrescentar um bioma, não muda o resultado."""
+    used, inverse = np.unique(index, return_inverse=True)
+    labels = [names.get(int(u), "") for u in used]
+    order = np.argsort(np.array(labels), kind="stable")
+    rank = np.empty(len(used), dtype=np.uint8)
+    rank[order] = np.arange(len(used), dtype=np.uint8)
+    return "\n".join(labels[k] for k in order).encode("utf-8") + b"\x00" + rank[inverse].tobytes()
+
+
 def region_hashes(world: World, out: dict[str, bytes], vec=None) -> dict[str, str]:
-    """Hash de tudo o que influencia cada região. Mudou o hash, a região precisa ser regenerada."""
+    """Hash de tudo o que influencia cada região. Mudou o hash, a região precisa ser regenerada.
+
+    Só entra o que a região usa (docs/MUNDO_METODO.md, seção 3): o tamanho e o canto da moldura ficam de fora, porque
+    toda conta é em coordenada de mundo; bioma, superfície e minério entram pelo nome, e só os que aparecem ali."""
+    cfg = world.cfg
+    vec = vec if vec is not None else region_vectors(world)
+    wj = json.loads(out["world.json"])
+    for k in ("id", "min_x", "min_z", "size_x", "size_z"):
+        wj.pop(k, None)
+    caves, sky = _dumps(wj.pop("caves", None)), _dumps(wj.pop("sky", None))
+    common = [b"v2", _dumps(wj)]
+    surface = json.loads(out["surface.json"])
+    ids = json.loads(out["biomes.json"])
+    biome_names = {i: b + " " + json.dumps(surface[i] if i < len(surface) else None, sort_keys=True)
+                   for i, b in enumerate(ids)}
+    provinces = json.loads(out.get("ores.json", b'{"provinces": []}')).get("provinces", [])
+    ore_names = {i: json.dumps(p, sort_keys=True) for i, p in enumerate(provinces)}
+    sea = int(cfg.encode_h(cfg.ocean_floor + 1))
+    outside_biome = max(world.outside_biome, 0)
+    result = {}
+    warp = int(np.ceil(cfg.warp_amp / RASTER_SCALE)) + 1
+    for rx, rz in cfg.regions():
+        # pixels do raster que cobrem a região, com margem (Catmull-Rom, deslocamento de bioma, inclinação)
+        m = 3 + warp
+        j0 = (rx * REGION - cfg.min_x) // RASTER_SCALE - m
+        i0 = (rz * REGION - cfg.min_z) // RASTER_SCALE - m
+        n = REGION // RASTER_SCALE + 2 * m + 1
+        r = world.rasters
+        cave = _window(r.cave, j0, i0, n, 0)
+        parts = common + [_window(r.height_q, j0, i0, n, sea).tobytes(),
+                          _by_name(_window(r.biome, j0, i0, n, outside_biome), biome_names),
+                          _window(r.detail, j0, i0, n, 0).tobytes(), cave.tobytes(),
+                          _by_name(_window(r.ore, j0, i0, n, 255), ore_names) if provinces else b""]
+        v = vec.get((rx, rz)) or {}
+        if cave.any() or v.get("chambers") or v.get("tunnels"):
+            parts.append(caves)
+        if v.get("islands"):
+            parts.append(sky)
+        if v:
+            parts.append(_dumps(v))
+            for pid in v.get("patches", []):
+                parts += [out[f"patch/{pid}.u16"], out[f"patch/{pid}.a8"], out[f"patch/{pid}.json"]]
+            for piece in v.get("pieces", []):
+                parts.append(out[f"templates/{piece['template']}.nbt"])
+        result[f"r.{rx}.{rz}"] = stable_hash(b"\x00".join(parts))
+    return result
+
+
+def region_hashes_v1(world: World, out: dict[str, bytes], vec=None) -> dict[str, str]:
+    """O hash de antes de 2026-12-27, que incluía a moldura e as listas inteiras. Só para comparar com um save que
+    ainda tem o manifesto antigo, sem mandar regenerar tudo na primeira vez."""
     cfg = world.cfg
     vec = vec if vec is not None else region_vectors(world)
     common = [out["world.json"], out["biomes.json"], out["surface.json"], out.get("ores.json", b"")]
@@ -285,7 +364,6 @@ def region_hashes(world: World, out: dict[str, bytes], vec=None) -> dict[str, st
     warp = int(np.ceil(cfg.warp_amp / RASTER_SCALE)) + 1
     for rx, rz in cfg.regions():
         parts = list(common)
-        # pixels do raster que cobrem a região, com margem (Catmull-Rom, deslocamento de bioma, inclinação)
         m = 3 + warp
         j0 = (rx * REGION - cfg.min_x) // RASTER_SCALE - m
         i0 = (rz * REGION - cfg.min_z) // RASTER_SCALE - m
@@ -305,19 +383,30 @@ def region_hashes(world: World, out: dict[str, bytes], vec=None) -> dict[str, st
     return result
 
 
-def write(world: World, save_dir: Path) -> list[str]:
-    """Escreve o pacote no save e devolve as regiões que mudaram desde o último export."""
-    pkg = save_dir / "oldstories" / "worldgen"
+def changed_regions(world: World, data: dict[str, bytes], pkg: Path) -> list[str]:
+    """Regiões que o pacote novo (`data`) muda em relação ao que está em `pkg`."""
     old = {}
     if (pkg / "manifest.json").exists():
-        old = json.loads((pkg / "manifest.json").read_text(encoding="utf-8")).get("regions", {})
+        old = json.loads((pkg / "manifest.json").read_text(encoding="utf-8"))
+    new = json.loads(data["manifest.json"])["regions"]
+    if old and old.get("hash_version", 1) < HASH_VERSION:
+        new = region_hashes_v1(world, data)
+    old = old.get("regions", {})
+    return sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
+
+
+def write(world: World, save_dir: Path, check=None) -> list[str]:
+    """Escreve o pacote no save e devolve as regiões que mudaram desde o último export. `check(regiões)` roda antes de
+    qualquer escrita e pode levantar uma exceção: é onde entra a trava das edições à mão (osw.regen.conferir)."""
+    pkg = save_dir / "oldstories" / "worldgen"
     pending = []
     if (pkg / "dirty.json").exists():
         pending = json.loads((pkg / "dirty.json").read_text(encoding="utf-8"))
 
     data = files(world)
-    new = json.loads(data["manifest.json"])["regions"]
-    changed = sorted(set(k for k in set(old) | set(new) if old.get(k) != new.get(k)) | set(pending))
+    changed = sorted(set(changed_regions(world, data, pkg)) | set(pending))
+    if check is not None:
+        check(changed)
 
     if pkg.exists():
         shutil.rmtree(pkg)

@@ -24,12 +24,14 @@ STEP_LAKES = 1
 STEP_SURFACE_STRUCTURES = 4
 STEP_ORES = 6
 STEP_VEGETAL = 9
+STEP_LAST = 10
 
 # features do mod, na ordem em que rodam (mesma ordem em todos os biomas)
 MOD_FEATURES = {STEP_RAW: ["oldstories:cave_fluids", "oldstories:slope_surface"],
                 STEP_LAKES: ["oldstories:map_water"],
                 STEP_SURFACE_STRUCTURES: ["oldstories:roads", "oldstories:planned_pieces"],
-                STEP_ORES: ["oldstories:map_ores"]}
+                STEP_ORES: ["oldstories:map_ores"],
+                STEP_LAST: ["oldstories:manual_pieces"]}
 
 ZERO_ROUTER_FIELDS = ["barrier", "fluid_level_floodedness", "fluid_level_spread", "lava", "temperature",
                       "vegetation", "continents", "erosion", "depth", "ridges",

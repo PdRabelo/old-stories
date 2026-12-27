@@ -37,6 +37,8 @@
       "minecraft:patch_grass_plain",
       "oldstories:wg_trees_planicie_vazia_0"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

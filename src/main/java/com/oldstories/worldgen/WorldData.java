@@ -43,6 +43,8 @@ public final class WorldData {
     public final int rasterScale, supertilePx, region, heightScale, detailScale;
     public final int tilesX, tilesZ;
     public final List<ResourceLocation> biomeIds;
+    /** Bioma de fora do mapa e dos quadros que o pacote não gravou: o mar, se o pacote tem; senão -1. */
+    public final int outsideBiome;
     /** Ruído fino do terreno (a amplitude vem do raster de detalhe). */
     public final Noise.Params detail;
     /** Deslocamento da borda dos biomas: amplitude em blocos e um fBm para cada eixo. */
@@ -193,6 +195,7 @@ public final class WorldData {
             steep = List.of();
             ores = List.of();
         }
+        outsideBiome = biomeIds.indexOf(ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "mar"));
         detail = detailP;
         warpAmp = wa;
         warpX = wx;
@@ -298,7 +301,7 @@ public final class WorldData {
 
     /**
      * Índice do bioma na coluna (x, z), com a borda deslocada pelo ruído (igual a heightmodel.biome_index
-     * no Python). -1 fora do mundo.
+     * no Python). Fora do mundo: outsideBiome.
      */
     public int biomeIndex(int x, int z) {
         if (!present) return -1;
@@ -310,11 +313,11 @@ public final class WorldData {
             fz = fz + dz;
         }
         int px = (int) Math.floor((fx - minX) / rasterScale), pz = (int) Math.floor((fz - minZ) / rasterScale);
-        if (px < 0 || pz < 0) return -1;
+        if (px < 0 || pz < 0) return outsideBiome;
         int sx = px / supertilePx, sz = pz / supertilePx;
-        if (sx >= tilesX || sz >= tilesZ) return -1;
+        if (sx >= tilesX || sz >= tilesZ) return outsideBiome;
         byte[] tile = biomeTiles.computeIfAbsent(key(sx, sz), k -> loadBytes("raster/biome/" + sx + "_" + sz + ".u8"));
-        if (tile.length == 0) return -1;
+        if (tile.length == 0) return outsideBiome;
         return tile[(pz % supertilePx) * supertilePx + (px % supertilePx)] & 0xFF;
     }
 

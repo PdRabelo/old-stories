@@ -34,6 +34,8 @@
     [
       "minecraft:seagrass_normal"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

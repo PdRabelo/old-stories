@@ -39,6 +39,8 @@
       "oldstories:wg_trees_abismo_1",
       "minecraft:flower_cherry"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

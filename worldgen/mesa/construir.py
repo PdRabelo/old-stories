@@ -99,16 +99,25 @@ def preparar_pendente(t, veg, save: Path) -> list[str]:
         shutil.copytree(save / "oldstories", PENDENTE / "oldstories")
     mudou = exportar(t, PENDENTE, veg)
     (PENDENTE / "save.txt").write_text(str(save), encoding="utf-8")
+    from . import manual, mundo
+    (PENDENTE / "manual.txt").write_text(manual.digest(mundo.pastas(t.vitrine)), encoding="utf-8")
     return mudou
 
 
-def instalar_pendente(save: Path, biomas) -> str:
-    """Põe o pacote pendente no save (servidor desligado), os biomas no level.dat e apaga as regiões que mudaram."""
+def instalar_pendente(save: Path, v, descartar: bool = False) -> str:
+    """Põe o pacote pendente no save (servidor desligado), os biomas no level.dat e apaga as regiões que mudaram.
+    Levanta EdicaoNaoRecolhida, sem mexer em nada, se há edição à mão no que seria apagado."""
     import shutil
-    from osw.regen import regen
+    from osw.regen import EdicaoNaoRecolhida, conferir, regen
+    from . import manual, mundo
     src = PENDENTE / "oldstories"
     if not src.exists():
         return "nada pendente"
+    if not descartar:
+        conferir(save, set(json.loads((src / "worldgen" / "dirty.json").read_text(encoding="utf-8"))))
+        guardado = PENDENTE / "manual.txt"
+        if guardado.exists() and guardado.read_text(encoding="utf-8") != manual.digest(mundo.pastas(v)):
+            raise EdicaoNaoRecolhida({"o pacote pendente é de antes do último recolher (rode 'mesa construir')": 0})
     dst = save / "oldstories"
     for sub in ("worldgen", "regions", "spawn_zones"):
         if not (src / sub).exists():
@@ -126,8 +135,9 @@ def instalar_pendente(save: Path, biomas) -> str:
     msg = []
     if (save / "level.dat").exists():
         from osw.export.leveldat import update_biomes
+        biomas = json.loads((dst / "worldgen" / "biomes.json").read_text(encoding="utf-8"))
         msg.append(str(update_biomes(save / "level.dat", biomas)))
-    apagadas = regen(save)
+    apagadas = regen(save, descartar=descartar)
     shutil.rmtree(PENDENTE)
     msg.append(f"pacote instalado em {dst / 'worldgen'}; regen: {len(apagadas)} arquivo(s) de região apagados")
     return "\n".join(msg)

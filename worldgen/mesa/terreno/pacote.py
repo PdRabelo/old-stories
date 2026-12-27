@@ -1,11 +1,14 @@
 """O terreno da vitrine no pacote de mundo do osw (formato 4, docs/WORLDGEN.md), sem mudar o Java:
 
-- raster de 16 blocos do mundo inteiro (8192 x 8192 centrado no spawn) com as mesmas pinceladas;
-- a vitrine em 16 patches de 512 x 512 alinhados às regiões, com o alfa caindo na borda;
+- raster de 16 blocos do mundo inteiro (a moldura de mesa/mundo.py);
+- a vitrine em patches de 512 x 512 alinhados às regiões, com o alfa caindo na borda;
 - a água como lagos de depth 0 (um por patamar de rio, um por lago);
 - a bancada do E2 como aplainado (pad) com o chão no y dela;
 - o chão por área e as árvores (sessão 2) como peças: templates sem ar, `reserve: false`;
-- a pedra no ar (rochas.py: arco, beiral, cogumelo) também como peça, uma por item.
+- a pedra no ar (rochas.py: arco, beiral, cogumelo) também como peça, uma por item;
+- por último, a camada manual (mesa/manual.py): o que foi feito à mão no jogo e recolhido.
+
+No mundo oficial, cada região vira uma parcela (mesa/mundo.py) e o pacote junta todas.
 """
 
 from __future__ import annotations
@@ -22,22 +25,23 @@ from osw.core.world import NoiseParams, Rasters, WorldConfig
 from osw.pipeline import World
 
 from .campo import suave
-from .montar import BIOMAS, BORDA_ALFA, MUNDO_MIN, MUNDO_TAM, Terreno
+from .. import manual, mundo as mundo_
+from .montar import BORDA_ALFA, Terreno
 
 DESIGN = Path(__file__).resolve().parents[2] / "design"
 PATCH = 512
 
 
-def _biomas() -> Biomes:
+def _biomas(nomes: list[str]) -> Biomes:
     specs = {}
     for f in sorted((DESIGN / "biomes").glob("*.yaml")):
         for b in yaml.safe_load(f.read_text(encoding="utf-8")).get("biomes", []):
             specs[b["id"]] = b
-    falta = [b for b in BIOMAS if b not in specs]
+    falta = [b for b in nomes if b not in specs]
     if falta:
         raise ValueError(f"biomas fora de design/biomes: {falta} (e do datapack do mod)")
-    lst = [Biome(index=i, id=b, spec=specs[b]) for i, b in enumerate(BIOMAS)]
-    return Biomes(lst, {"default": BIOMAS[0], "rules": []})
+    lst = [Biome(index=i, id=b, spec=specs[b]) for i, b in enumerate(nomes)]
+    return Biomes(lst, {"default": nomes[0], "rules": []})
 
 
 def _alfa(tx: int, tz: int) -> np.ndarray:
@@ -50,21 +54,67 @@ def _alfa(tx: int, tz: int) -> np.ndarray:
     return np.round(255 * suave(d / BORDA_ALFA)).astype(np.uint8)
 
 
+def _config(mo: mundo_.Moldura) -> WorldConfig:
+    return WorldConfig(
+        id=mo.id, seed=mo.semente & 0x7FFFFFFF, data_version=3955,
+        min_x=mo.x, min_z=mo.z, size_x=mo.tam_x, size_z=mo.tam_z,
+        sea_level=mo.mar, ocean_floor=mo.fundo, min_y=mo.y_min, height=mo.altura,
+        detail=NoiseParams(seeds.seed(mo.semente, "detail"), 64.0, 0),
+        warp=NoiseParams(seeds.seed(mo.semente, "biome_warp"), 64.0, 3), warp_amp=10.0)
+
+
+def _pacote(cfg, biomas, altura, bioma, items, templates, cave) -> World:
+    w = World(cfg=cfg, biomes=_biomas(biomas), rasters=Rasters(height_q=cfg.encode_h(altura),
+                                                               biome=bioma.astype(np.uint8)), items=items)
+    w.templates.update(templates)
+    if cave is not None:                             # o teto áspero das câmaras (sem cavernas naturais)
+        w.cave = cave
+        w.extra["cave_params"] = cave.to_json()
+    return w
+
+
 def mundo(t: Terreno, veg=None) -> World:
-    """O pacote de mundo. `veg` = (Chao, Arvores) da sessão 2: entram como peças (sem ar, reserve false)."""
+    """O pacote de mundo só com esta região. `veg` = (Chao, Arvores) da sessão 2: entram como peças (sem ar,
+    reserve false)."""
+    cfg = _config(t.moldura)
+    items, templates, cave = _itens(t, veg, cfg)
+    return _pacote(cfg, t.biomas, t.grosso, t.bioma, items, templates, cave)
+
+
+def parcela(t: Terreno, veg=None) -> mundo_.Parcela:
+    """O que esta região dá ao mundo oficial."""
+    items, templates, cave = _itens(t, veg, _config(t.moldura))
+    i0, j0 = t.moldura.pixel(*t.origem)
+    sl = (slice(i0, i0 + t.tamanho[1] // 16), slice(j0, j0 + t.tamanho[0] // 16))
+    return mundo_.Parcela(regiao=t.vitrine.id, x=t.origem[0], z=t.origem[1], altura=t.grosso[sl].copy(),
+                          bioma=t.bioma[sl].copy(), biomas=list(t.biomas), itens=items, templates=templates,
+                          cave=cave, fontes=mundo_.digest(t.vitrine.pasta))
+
+
+def juntar(mo: mundo_.Moldura, parcelas: list) -> World:
+    """O mundo oficial inteiro: o mapa-mãe com as regiões por cima."""
+    from .montar import BIOMAS
+    biomas = list(dict.fromkeys([*BIOMAS, *mo.biomas, *(b for p in parcelas for b in p.biomas)]))
+    altura, bioma = mundo_.continente(mo, biomas)
+    items, templates, cave = WorldItems(), {}, None
+    for p in parcelas:
+        i0, j0 = mo.pixel(p.x, p.z)
+        mundo_.colar(altura, p.altura, i0, j0)
+        mundo_.colar(bioma, np.array([biomas.index(b) for b in p.biomas], dtype=np.uint8)[p.bioma], i0, j0)
+        for k, lista in vars(p.itens).items():
+            if isinstance(lista, list):
+                getattr(items, k).extend(lista)
+        templates.update(p.templates)
+        cave = cave or p.cave
+    # a camada manual de todas as regiões por último: ganha também da ferramenta da região vizinha
+    items.pieces.sort(key=lambda pc: pc.manual)
+    return _pacote(_config(mo), biomas, altura, bioma, items, templates, cave)
+
+
+def _itens(t: Terreno, veg, cfg: WorldConfig):
+    """(WorldItems, templates, CaveParams ou None) da vitrine."""
     v = t.vitrine
     cfg_v = v.config
-    semente = seeds.seed("mesa", getattr(v, "semente", None) or v.id)
-    cfg = WorldConfig(
-        id=f"vitrine_{v.id}", seed=semente & 0x7FFFFFFF, data_version=3955,
-        min_x=MUNDO_MIN, min_z=MUNDO_MIN, size_x=MUNDO_TAM, size_z=MUNDO_TAM,
-        sea_level=int(cfg_v["nivel_do_mar"]), ocean_floor=38, min_y=int(cfg_v["y_min"]),
-        height=int(cfg_v["altura"]),
-        detail=NoiseParams(seeds.seed(semente, "detail"), 64.0, 0),
-        warp=NoiseParams(seeds.seed(semente, "biome_warp"), 64.0, 3), warp_amp=10.0)
-    q = cfg.encode_h(t.grosso)
-    rasters = Rasters(height_q=q, biome=t.bioma.astype(np.uint8))
-
     items = WorldItems()
     ox, oz = t.origem
     tx, tz = t.tamanho
@@ -93,27 +143,25 @@ def mundo(t: Terreno, veg=None) -> World:
     if b:
         items.pads.append(Pad(id="bancada", box=(b["x"], b["z"], b["x"] + b["tamanho"] - 1, b["z"] + b["tamanho"] - 1),
                               y=int(b["y"]), blend=24))
-    w = World(cfg=cfg, biomes=_biomas(), rasters=rasters, items=items)
-    w.templates.update(tr)
     from .vaos import parametros
-    cav = parametros(v)                              # o teto áspero das câmaras (sem cavernas naturais)
-    if cav is not None:
-        w.cave = cav
-        w.extra["cave_params"] = cav.to_json()
+    cav = parametros(v)
     if veg is not None:
         from . import arvores, chao
         c, arv = veg
         pc, tc = chao.pecas(c, v.id, cfg.data_version)
         pa, ta = arvores.pecas(arv, t.origem, v.id, cfg.data_version)
         items.pieces += pc + pa
-        w.templates.update(tc)
-        w.templates.update(ta)
+        tr.update(tc)
+        tr.update(ta)
     pl = getattr(t, "plano", None)
     if pl is not None and pl.pecas:
         pp, tp = pecas_das_marcas(pl, t.origem, v.id, cfg.data_version)
         items.pieces += pp
-        w.templates.update(tp)
-    return w
+        tr.update(tp)
+    pm, tm = manual.pecas(t, cfg.data_version)       # o que foi feito à mão: por último, ganha de tudo
+    items.pieces += pm
+    tr.update(tm)
+    return items, tr, cav
 
 
 def pecas_das_marcas(pl, origem, vitrine_id: str, data_version: int):
@@ -133,12 +181,40 @@ def pecas_das_marcas(pl, origem, vitrine_id: str, data_version: int):
 
 
 def save_da_vitrine(v) -> Path:
-    return (v.pasta / v.config["mundo"]["save"]).resolve()
+    return mundo_.save(v)
 
 
-def exportar(t: Terreno, save: Path, veg=None) -> list[str]:
-    """Escreve o pacote em <save>/oldstories/worldgen (servidor desligado). Devolve as regiões que mudaram."""
+def mundo_inteiro(t: Terreno, veg=None) -> World:
+    """O pacote que vai para o save: a vitrine solta, ou o mundo oficial com todas as regiões. As outras regiões vêm
+    da última montagem delas nesta máquina; a que falta, ou mudou depois, é montada agora."""
+    v = t.vitrine
+    if not t.moldura.oficial:
+        return mundo(t, veg)
+    parcelas = []
+    for pasta in mundo_.pastas(v):
+        if pasta.name == v.id:
+            p = parcela(t, veg)
+        else:
+            p = mundo_.guardada(pasta.name)
+            if p is None or p.fontes != mundo_.digest(pasta):
+                from ..dados import carregar
+                from .montar import montar, vestir
+                print(f"  região {pasta.name}: montando de novo (sem cópia em dia nesta máquina)", flush=True)
+                t2 = montar(carregar(pasta))
+                p = parcela(t2, vestir(t2))
+        mundo_.guardar(p)
+        parcelas.append(p)
+    w = juntar(t.moldura, parcelas)
+    for r, lado, degrau in mundo_.emendas(w.rasters.height_f(w.cfg), parcelas, t.moldura):
+        if degrau > 24:
+            print(f"  AVISO: {r}, borda {lado}: degrau de {degrau:.0f} blocos com o que está fora da região")
+    return w
+
+
+def exportar(t: Terreno, save: Path, veg=None, conferir=None) -> list[str]:
+    """Escreve o pacote em <save>/oldstories/worldgen (servidor desligado). Devolve as regiões que mudaram.
+    `conferir(regiões)` roda antes de escrever e pode recusar (a trava das edições à mão)."""
     from osw.export import package
-    w = mundo(t, veg)
+    w = mundo_inteiro(t, veg)
     save.mkdir(parents=True, exist_ok=True)
-    return package.write(w, save)
+    return package.write(w, save, check=conferir)

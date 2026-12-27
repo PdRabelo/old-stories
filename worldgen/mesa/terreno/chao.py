@@ -353,13 +353,12 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
     molhado = agua > y
 
     # o que o jogo põe sozinho (topo do bioma; encosta acima do limite vira pedra)
-    from .montar import BIOMAS
     tops, lims = [], []
-    for bid in BIOMAS:
-        sp = world.biomes.by_id[bid].spec
+    for b in world.biomes.list:
+        sp = b.spec
         tops.append(sp.get("surface", {}).get("top", "minecraft:grass_block"))
         lims.append(float((sp.get("steep") or {}).get("slope", 9.0)))
-    bio_c = np.clip(bio, 0, len(BIOMAS) - 1)
+    bio_c = np.clip(bio, 0, len(tops) - 1)
     ingreme = incl >= np.array(lims)[bio_c] * 0.85          # folga: a conta do jogo arredonda diferente
 
     c = Chao(origem=(ox, oz), y=y, agua=agua, ingreme=ingreme, bioma=bio_c,

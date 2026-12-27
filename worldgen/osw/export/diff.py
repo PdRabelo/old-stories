@@ -30,16 +30,14 @@ def _items(vectors: dict[str, bytes]) -> dict[str, dict[str, str]]:
 
 
 def diff(world, save_dir: Path) -> list[str]:
-    from .package import files
+    from .package import changed_regions, files
     pkg = save_dir / "oldstories" / "worldgen"
     new = files(world)
     lines = []
     if not (pkg / "manifest.json").exists():
         n = len(json.loads(new["manifest.json"])["regions"])
         return [f"o save não tem pacote: o export escreve tudo ({n} regiões)"]
-    old_regions = json.loads((pkg / "manifest.json").read_text(encoding="utf-8")).get("regions", {})
-    new_regions = json.loads(new["manifest.json"])["regions"]
-    changed = sorted(k for k in set(old_regions) | set(new_regions) if old_regions.get(k) != new_regions.get(k))
+    changed = changed_regions(world, new, pkg)
     lines.append(f"{len(changed)} região(ões) mudariam: {' '.join(changed) if changed else '-'}")
 
     old_vec = {f.relative_to(pkg).as_posix(): f.read_bytes() for f in (pkg / "vector").glob("*.json")} \

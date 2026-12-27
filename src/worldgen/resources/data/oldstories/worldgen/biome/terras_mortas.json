@@ -36,6 +36,8 @@
     [
       "minecraft:patch_dead_bush"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

@@ -1,0 +1,23 @@
+# O mundo oficial: a moldura e as regiões que moram nele (docs/MUNDO_METODO.md, seção 3; código em mesa/mundo.py).
+formato: 1
+id: old_stories
+# Nunca mudar: é de onde saem os ruídos do pacote. O nome do mundo pode mudar; a semente, não.
+semente: old_stories
+
+# Tamanho inicial, não o limite. Pode crescer para qualquer lado, a qualquer hora, sem mudar um bloco do que existe, em
+# passos de 8192. Nunca encolher nem deslocar o que já tem região dentro.
+moldura: {x: -8192, z: -16384, tam_x: 32768, tam_z: 32768}
+
+nivel_do_mar: 63
+fundo_do_mar: 38
+y_min: -64
+altura: 384
+
+# Relativo a esta pasta.
+save: ../../run-server/oficial
+
+# Vitrines (worldgen/vitrines/<id>) com `mundo: {oficial: true}`. O pacote junta todas.
+regioes: [campina]
+
+# Biomas além dos quatro da campina que o mapa-mãe (continente.npz) usa. Os dos distritos entram sozinhos.
+biomas: []

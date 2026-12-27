@@ -9,6 +9,8 @@ import java.nio.file.Path;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import net.minecraft.ChatFormatting;
@@ -20,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
@@ -28,6 +31,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  *                          província de minério), com botão de copiar
  *   /oldstories wg check   confere altura e bioma com golden.json e o vão (câmaras, túneis, cavernas) com
  *                          golden_caves.json e as ilhas voadoras com golden_sky.json (Python e Java iguais?)
+ *   /oldstories wg anotar [raio]   marca os chunks em volta como editados à mão (ver HandEdits)
+ *   /oldstories wg gerar cx,cz ... gera esses chunks até o fim (usado pela ferramenta)
  */
 public final class WorldgenCommands {
     private WorldgenCommands() {}
@@ -38,7 +43,41 @@ public final class WorldgenCommands {
         return Commands.literal("wg")
                 .requires(source -> source.hasPermission(GM_PERMISSION))
                 .then(Commands.literal("onde").executes(ctx -> where(ctx.getSource())))
-                .then(Commands.literal("check").executes(ctx -> check(ctx.getSource())));
+                .then(Commands.literal("check").executes(ctx -> check(ctx.getSource())))
+                .then(Commands.literal("anotar")
+                        .executes(ctx -> note(ctx.getSource(), 2))
+                        .then(Commands.argument("raio", IntegerArgumentType.integer(0, 32))
+                                .executes(ctx -> note(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "raio")))))
+                .then(Commands.literal("gerar").then(Commands.argument("chunks", StringArgumentType.greedyString())
+                        .executes(ctx -> generate(ctx.getSource(), StringArgumentType.getString(ctx, "chunks")))));
+    }
+
+    private static int note(CommandSourceStack source, int radius) {
+        int n = HandEdits.area(source.getLevel(), new ChunkPos(BlockPos.containing(source.getPosition())), radius);
+        if (n == 0) {
+            source.sendFailure(Component.literal("Só dá para anotar no mapa principal."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(n + " chunk(s) em volta anotados como editados à mão."), false);
+        return n;
+    }
+
+    /** Gera (ou carrega) os chunks "cx,cz cx,cz ..." até o fim. É o que faz o mundo-gabarito do mesa recolher. */
+    private static int generate(CommandSourceStack source, String chunks) {
+        int n = 0;
+        for (String c : chunks.trim().split("\\s+")) {
+            String[] xz = c.split(",");
+            try {
+                source.getLevel().getChunk(Integer.parseInt(xz[0]), Integer.parseInt(xz[1]));
+            } catch (RuntimeException e) {
+                source.sendFailure(Component.literal("Chunk inválido: " + c));
+                return n;
+            }
+            n++;
+        }
+        int total = n;
+        source.sendSuccess(() -> Component.literal("gerados " + total), false);
+        return n;
     }
 
     private static int where(CommandSourceStack source) {

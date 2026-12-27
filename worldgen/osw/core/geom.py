@@ -97,11 +97,10 @@ def sample_bilinear(grid, gx, gz, outside):
     iz = fz0.astype(np.int64)
     tx = gx - fx0
     tz = gz - fz0
-    g = grid.astype(np.float64)
 
-    def at(zz, xx):
+    def at(zz, xx):                 # converte só o que leu: a grade do mundo inteiro é grande
         ok = (zz >= 0) & (zz < h) & (xx >= 0) & (xx < w)
-        return np.where(ok, g[np.clip(zz, 0, h - 1), np.clip(xx, 0, w - 1)], outside)
+        return np.where(ok, grid[np.clip(zz, 0, h - 1), np.clip(xx, 0, w - 1)].astype(np.float64), outside)
 
     a00, a10 = at(iz, ix), at(iz, ix + 1)
     a01, a11 = at(iz + 1, ix), at(iz + 1, ix + 1)

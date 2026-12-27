@@ -34,6 +34,8 @@
     [
       "minecraft:patch_dead_bush_badlands"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

@@ -56,8 +56,14 @@ class World:
     def ground(self, x, z, roads=True):
         return self.height(x, z, roads=roads) - 1.0
 
+    @property
+    def outside_biome(self) -> int:
+        """Bioma de fora do mapa: o mar, se o mundo tem; senão -1 (WorldData.outsideBiome)."""
+        return next((i for i, b in enumerate(self.biomes.list) if b.id == "oldstories:mar"), -1)
+
     def biome(self, x, z):
-        return biome_index(self.cfg, self.rasters, x, z)
+        b = biome_index(self.cfg, self.rasters, x, z)
+        return np.where(b < 0, self.outside_biome, b)
 
     def carved(self, x, y, z):
         """O vão (câmara, túnel, caverna) abriu o bloco (x, y, z)? Ver core/cavemodel.py."""

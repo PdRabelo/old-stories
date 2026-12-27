@@ -112,6 +112,7 @@ class Piece:
     pos: tuple[int, int, int]
     size: tuple[int, int, int]
     reserve: bool = True
+    manual: bool = False        # camada manual (mesa recolher): entra por último e com entidades
 
     def bbox(self, margin=0.0):
         x, _, z = self.pos
@@ -121,6 +122,8 @@ class Piece:
         j = {"id": self.id, "template": self.template, "pos": list(self.pos), "size": list(self.size)}
         if not self.reserve:
             j["reserve"] = False
+        if self.manual:
+            j["manual"] = True
         return j
 
 

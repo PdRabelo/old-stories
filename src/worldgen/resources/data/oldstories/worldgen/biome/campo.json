@@ -38,6 +38,8 @@
       "minecraft:patch_grass_plain",
       "minecraft:flower_plains"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

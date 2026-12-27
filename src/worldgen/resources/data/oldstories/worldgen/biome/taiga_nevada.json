@@ -41,6 +41,8 @@
       "oldstories:wg_trees_taiga_nevada_2",
       "minecraft:patch_berry_common"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

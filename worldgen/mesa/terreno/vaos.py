@@ -116,7 +116,7 @@ def teto(v) -> NoiseParams | None:
                for it in v.terreno):
         return None
     from osw.core import seeds
-    return NoiseParams(seeds.seed("mesa", getattr(v, "semente", None) or v.id, "teto") & 0x7FFFFFFF, TETO_ONDA, TETO_OITAVAS)
+    return NoiseParams(seeds.seed("mesa", getattr(v, "semente_teto", None) or getattr(v, "semente", None) or v.id, "teto") & 0x7FFFFFFF, TETO_ONDA, TETO_OITAVAS)
 
 
 def parametros(v):

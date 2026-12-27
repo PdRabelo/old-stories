@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from .montar import COSTA, MAR, RASTER, SERRA, MUNDO_MIN, Terreno
+from .montar import COSTA, MAR, RASTER, SERRA, Terreno
 
 COR = {
     "grama": (104, 148, 62), "grama_serra": (96, 136, 70), "areia": (214, 201, 152), "pedra": (122, 122, 120),
@@ -38,8 +38,7 @@ def superficie(t: Terreno):
     molhado = agua_top > np.floor(chao + 0.5)
     hp = np.pad(t.h, 1, mode="edge")
     incl = np.maximum(np.abs(hp[1:-1, 2:] - hp[1:-1, :-2]), np.abs(hp[2:, 1:-1] - hp[:-2, 1:-1])) / 2.0
-    j0 = (ox - MUNDO_MIN) // RASTER
-    i0 = (oz - MUNDO_MIN) // RASTER
+    i0, j0 = t.moldura.pixel(ox, oz)
     bio = np.repeat(np.repeat(t.bioma[i0:i0 + tz // RASTER, j0:j0 + tx // RASTER], RASTER, 0), RASTER, 1)
     lim = np.vectorize(lambda b: INCLINACAO.get(int(b), 1.0))(bio)
     cor = np.zeros((tz, tx, 3), dtype=np.float64)

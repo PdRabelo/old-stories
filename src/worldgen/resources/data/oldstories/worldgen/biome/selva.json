@@ -42,6 +42,8 @@
       "minecraft:patch_melon",
       "minecraft:bamboo_light"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

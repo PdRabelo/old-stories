@@ -41,6 +41,8 @@
       "minecraft:forest_flowers",
       "minecraft:brown_mushroom_normal"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

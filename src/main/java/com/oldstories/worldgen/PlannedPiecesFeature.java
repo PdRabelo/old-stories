@@ -26,6 +26,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
@@ -50,21 +51,7 @@ public final class PlannedPiecesFeature extends Feature<NoneFeatureConfiguration
         RegionVectors rv = d.region(cp.getMinBlockX(), cp.getMinBlockZ());
         if (rv.pieces().isEmpty() && rv.npcs().isEmpty()) return false;
 
-        BoundingBox chunkBox = new BoundingBox(cp.getMinBlockX(), level.getMinBuildHeight(), cp.getMinBlockZ(),
-                cp.getMaxBlockX(), level.getMaxBuildHeight() - 1, cp.getMaxBlockZ());
-        boolean placed = false;
-        for (RegionVectors.Piece p : rv.pieces()) {
-            if (!p.overlaps(cp.getMinBlockX(), cp.getMinBlockZ(), cp.getMaxBlockX(), cp.getMaxBlockZ())) continue;
-            StructureTemplate t = template(d, level, p.template());
-            if (t == null) continue;
-            StructurePlaceSettings settings = new StructurePlaceSettings()
-                    .setBoundingBox(chunkBox)
-                    .setKnownShape(true)
-                    .setIgnoreEntities(true);
-            BlockPos origin = new BlockPos(p.x(), p.y(), p.z());
-            RandomSource random = RandomSource.create(p.id().hashCode());
-            placed |= t.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS);
-        }
+        boolean placed = placePieces(ctx, false);
         for (RegionVectors.Npc n : rv.npcs()) {
             int bx = (int) Math.floor(n.x()), bz = (int) Math.floor(n.z());
             if (bx < cp.getMinBlockX() || bx > cp.getMaxBlockX() || bz < cp.getMinBlockZ() || bz > cp.getMaxBlockZ()) continue;
@@ -82,6 +69,32 @@ public final class PlannedPiecesFeature extends Feature<NoneFeatureConfiguration
             npc.setPersistenceRequired();
             level.addFreshEntity(npc);
             placed = true;
+        }
+        return placed;
+    }
+
+    /** Coloca neste chunk as peças da ferramenta (manual = false) ou as da camada manual (manual = true). */
+    static boolean placePieces(FeaturePlaceContext<NoneFeatureConfiguration> ctx, boolean manual) {
+        WorldGenLevel level = ctx.level();
+        ChunkPos cp = new ChunkPos(ctx.origin());
+        WorldData d = WorldData.get();
+        BoundingBox chunkBox = new BoundingBox(cp.getMinBlockX(), level.getMinBuildHeight(), cp.getMinBlockZ(),
+                cp.getMaxBlockX(), level.getMaxBuildHeight() - 1, cp.getMaxBlockZ());
+        boolean placed = false;
+        for (RegionVectors.Piece p : d.region(cp.getMinBlockX(), cp.getMinBlockZ()).pieces()) {
+            if (p.manual() != manual) continue;
+            if (!p.overlaps(cp.getMinBlockX(), cp.getMinBlockZ(), cp.getMaxBlockX(), cp.getMaxBlockZ())) continue;
+            StructureTemplate t = template(d, level, p.template());
+            if (t == null) continue;
+            StructurePlaceSettings settings = new StructurePlaceSettings()
+                    .setBoundingBox(chunkBox)
+                    .setKnownShape(true)
+                    .setIgnoreEntities(!manual);
+            // o que foi recolhido já vem com a água no lugar: bloco seco dentro d'água continua seco
+            if (manual) settings.setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
+            BlockPos origin = new BlockPos(p.x(), p.y(), p.z());
+            RandomSource random = RandomSource.create(p.id().hashCode());
+            placed |= t.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_CLIENTS);
         }
         return placed;
     }

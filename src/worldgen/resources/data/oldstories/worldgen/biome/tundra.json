@@ -37,6 +37,8 @@
       "oldstories:wg_trees_tundra_0",
       "minecraft:freeze_top_layer"
     ],
-    []
+    [
+      "oldstories:manual_pieces"
+    ]
   ]
 }

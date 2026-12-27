@@ -47,6 +47,9 @@ run-data/
 # laboratório de combate (docs/LAB_COMBATE.md)
 run-lab/
 run-lab-cliente/
+# servidor sem tela e fotógrafo da mesa (worldgen/mesa/jogo.py)
+run-mesa/
+run-mesa-cliente/
 
 ### Art (gerado) ###
 art/export/sprites/

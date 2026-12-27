@@ -93,16 +93,45 @@ def preparar_pastas() -> None:
     _escreve_propriedades(RUN_CLIENTE / "options.txt", OPCOES_CLIENTE, ":")
 
 
-def rcon_pronto() -> bool:
+def ambiente() -> dict[str, str]:
+    """O ambiente do processo, com o JAVA_HOME do JDK 21 quando ele falta (no Mac, o do Homebrew não fica no PATH de
+    quem não abriu um terminal)."""
+    env = dict(os.environ)
+    if not env.get("JAVA_HOME") and shutil.which("java") in (None, "/usr/bin/java"):
+        for base in ("/opt/homebrew/opt", "/usr/local/opt"):
+            jdk = Path(base) / "openjdk@21" / "libexec" / "openjdk.jdk" / "Contents" / "Home"
+            if jdk.is_dir():
+                env["JAVA_HOME"] = str(jdk)
+                break
+    return env
+
+
+def matar_arvore(proc: subprocess.Popen) -> None:
+    """Mata o gradlew e o que ele abriu (matar só ele deixaria o jogo vivo)."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        proc.terminate()                    # o daemon do Gradle cancela a tarefa e derruba o jogo junto
+        try:
+            proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+def rcon_pronto(porta: int = PORTA_RCON) -> bool:
     try:
-        with Rcon(porta=PORTA_RCON, senha=SENHA, timeout=3.0):
+        with Rcon(porta=porta, senha=SENHA, timeout=3.0):
             return True
     except OSError:
         return False
 
 
 class ServidorLab:
-    """Liga o servidor de laboratório (ou usa um já ligado) e o conduz pelo RCON."""
+    """Liga o servidor de laboratório (ou usa um já ligado) e o conduz pelo RCON. As constantes da classe são o que
+    outro servidor sem tela troca (o da mesa: worldgen/mesa/jogo.py)."""
+
+    TAREFA = "runLabServer"
+    PORTA_RCON = PORTA_RCON
 
     def __init__(self, log: Path | None = None):
         self.proc: subprocess.Popen | None = None
@@ -110,28 +139,31 @@ class ServidorLab:
         self.rcon: Rcon | None = None
 
     def ligar(self, espera: float = 600.0, mundo_novo: bool = True) -> None:
-        if rcon_pronto():
-            self.rcon = Rcon(porta=PORTA_RCON, senha=SENHA)
+        if rcon_pronto(self.PORTA_RCON):
+            self.rcon = Rcon(porta=self.PORTA_RCON, senha=SENHA)
             return
+        self.preparar(mundo_novo)
+        self.log.parent.mkdir(parents=True, exist_ok=True)
+        saida = open(self.log, "w", encoding="utf-8", errors="replace")
+        self.proc = subprocess.Popen(_gradlew() + [self.TAREFA, "--console=plain"], cwd=RAIZ, stdout=saida,
+                                     stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=ambiente())
+        fim = time.time() + espera
+        while time.time() < fim:
+            if self.proc.poll() is not None:
+                raise RuntimeError(f"o servidor de laboratório caiu ao ligar; veja {self.log}")
+            if rcon_pronto(self.PORTA_RCON):
+                self.rcon = Rcon(porta=self.PORTA_RCON, senha=SENHA)
+                return
+            time.sleep(0.5)
+        raise TimeoutError(f"o servidor de laboratório não ligou em {espera:.0f} s; veja {self.log}")
+
+    def preparar(self, mundo_novo: bool) -> None:
         preparar_pastas()
         if mundo_novo:
             # o mundo do laboratório é descartável: sem sobras de arenas e passadas antigas
             shutil.rmtree(RUN_LAB / "lab", ignore_errors=True)
             from . import mobs_teste
             mobs_teste.escrever(RUN_LAB / "lab")     # os mobs de teste (F4) só existem neste mundo
-        self.log.parent.mkdir(parents=True, exist_ok=True)
-        saida = open(self.log, "w", encoding="utf-8", errors="replace")
-        self.proc = subprocess.Popen(_gradlew() + ["runLabServer", "--console=plain"], cwd=RAIZ, stdout=saida,
-                                     stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-        fim = time.time() + espera
-        while time.time() < fim:
-            if self.proc.poll() is not None:
-                raise RuntimeError(f"o servidor de laboratório caiu ao ligar; veja {self.log}")
-            if rcon_pronto():
-                self.rcon = Rcon(porta=PORTA_RCON, senha=SENHA)
-                return
-            time.sleep(2.0)
-        raise TimeoutError(f"o servidor de laboratório não ligou em {espera:.0f} s; veja {self.log}")
 
     def cmd(self, texto: str) -> str:
         assert self.rcon is not None
@@ -162,18 +194,15 @@ class ServidorLab:
                 # o processo é o gradlew: matar só ele deixa o servidor (filho) vivo, com o RCON aberto, e o próximo
                 # lote acha que há servidor ligado e espera para sempre (aconteceu na F4). Mata a árvore inteira.
                 print("  o servidor não desligou em 40 s; matando a árvore do processo", flush=True)
-                if os.name == "nt":
-                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.proc.pid)], capture_output=True)
-                else:
-                    self.proc.kill()
+                matar_arvore(self.proc)
                 fim = time.time() + 30
-                while rcon_pronto() and time.time() < fim:
+                while rcon_pronto(self.PORTA_RCON) and time.time() < fim:
                     time.sleep(1.0)
             self.proc = None
         else:
             # servidor ligado por outro processo: espera o RCON cair e o mundo ser salvo
             fim = time.time() + 120
-            while rcon_pronto() and time.time() < fim:
+            while rcon_pronto(self.PORTA_RCON) and time.time() < fim:
                 time.sleep(1.0)
             time.sleep(5.0)
 
@@ -187,7 +216,7 @@ def rodar_cliente(roteiros: list[str], espera: float = 1200.0) -> int:
     log = LAB / "cliente.log"
     with open(log, "w", encoding="utf-8", errors="replace") as saida:
         proc = subprocess.Popen(_gradlew() + ["runLabClient", "--console=plain"], cwd=RAIZ, stdout=saida,
-                                stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+                                stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=ambiente())
         try:
             return proc.wait(timeout=espera)
         except subprocess.TimeoutExpired:

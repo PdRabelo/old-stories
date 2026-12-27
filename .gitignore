@@ -59,6 +59,8 @@ logs/
 
 ### Som: a biblioteca bruta (refeita por `python -m forge.sound.acervo baixar`) ###
 art/forge/sound/biblioteca/
+# os instrumentos da trilha (110 MB): `python -m forge.sound.trilha baixar` traz de volta
+art/forge/sound/acervo/orq_*.flac
 
 # ambiente Python local (worldgen/)
 .venv/

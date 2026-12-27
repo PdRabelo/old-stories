@@ -7,7 +7,7 @@
     python -m forge.sound.lote pagina [<nome> <lote> ...]                junta o que foi gerado numa página de revisão: antes, depois, aprovar ou comentar
     python -m forge.sound.lote instalar <lote> ...   OGG, sounds.json, legendas e as camadas de som dos efeitos (**um processo só**)
 
-Lote = uma skill (`fx/skills/<id>.py`), um mob (`sound/mobs/<id>.py`), `melee` (as armas) ou `campeao` (música e vozes do Campeão Caído)."""
+Lote = uma skill (`fx/skills/<id>.py`), um mob (`sound/mobs/<id>.py`), `melee` (as armas) ou `campeao` (vozes e coração do Campeão Caído; a música é de `trilha/`)."""
 from __future__ import annotations
 
 import html

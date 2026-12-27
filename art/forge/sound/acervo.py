@@ -20,6 +20,7 @@ import json
 import re
 import shutil
 import sys
+import threading
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -37,6 +38,7 @@ SR = 44100
 UA = {"User-Agent": "Mozilla/5.0"}
 FSD = "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/"
 VCSL = "https://raw.githubusercontent.com/sgossner/VCSL/master/"
+VSCO = "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/"                 # a orquestra (CC0): cordas, metais, órgão, tambores
 OGA = "https://opengameart.org/sites/default/files/"
 
 #  categoria -> (rótulos do FSD50K, quantas no máximo, segundos no máximo)
@@ -120,8 +122,9 @@ def measure(x):
             "fundo": round(float(20 * np.log10(np.percentile(e, 8) / e[top]))), "golpes": max(1, hits)}
 
 
-def _cut(x, limit):
-    """Tira o silêncio e guarda o trecho mais forte de até `limit` s, começando pouco antes de um ataque."""
+def _cut(x, limit, head=False):
+    """Tira o silêncio e guarda o trecho mais forte de até `limit` s, começando pouco antes de um ataque. `head`: guarda o começo da nota
+    (instrumento: o arco que ataca e segue)."""
     x = x - x.mean()
     peak = np.abs(x).max()
     if peak < 1e-3:
@@ -137,6 +140,8 @@ def _cut(x, limit):
     on = np.nonzero(e > e.max() * 0.012)[0]
     a, b = max(0, on[0] - 1), min(m, on[-1] + 4)
     w = int(limit * 100)
+    if head:
+        b = min(b, a + w)
     if b - a > w:
         c = np.concatenate([[0], np.cumsum(e[a:b] ** 2)])
         best = int((c[w:] - c[:-w]).argmax()) + a
@@ -152,7 +157,18 @@ def _cut(x, limit):
 
 # ---------------------------------------------------------------------------------------------- baixar
 
+_TRAVAS, _TRAVA = {}, threading.Lock()
+
+
 def _get(url, dst: Path):
+    # um download por arquivo: os 16 trabalhadores pedem o mesmo pacote ao mesmo tempo, e no Windows um derrubava o `.parte` do outro
+    with _TRAVA:
+        trava = _TRAVAS.setdefault(str(dst), threading.Lock())
+    with trava:
+        return _baixa(url, dst)
+
+
+def _baixa(url, dst: Path):
     if not dst.exists() or not dst.stat().st_size:
         dst.parent.mkdir(parents=True, exist_ok=True)
         tmp = dst.with_name(dst.name + ".parte")
@@ -170,11 +186,12 @@ def _get(url, dst: Path):
     return dst
 
 
-def _read(p):
+def _read(p, one=False):
+    """Mono. `one`: só o microfone mais forte (na orquestra os dois são afastados: somar cava buracos no timbre)."""
     import soundfile as sf
     from .dsp import resample
     x, sr = sf.read(str(p), always_2d=True)
-    x = x.mean(axis=1)
+    x = x[:, (x ** 2).sum(axis=0).argmax()] if one else x.mean(axis=1)
     if sr > SR:                                                                          # desce sem dobrar o agudo
         X = np.fft.rfft(x)
         X[int(len(x) * SR / 2 / sr):] = 0
@@ -183,13 +200,13 @@ def _read(p):
 
 
 def source_file(src):
-    """O arquivo bruto de uma origem (`fsd:dev/123`, `oga:<zip>#<dentro>`, `vcsl:<caminho>`), do cache ou da rede."""
+    """O arquivo bruto de uma origem (`fsd:dev/123`, `oga:<zip>#<dentro>`, `vcsl:<caminho>`, `vsco:<caminho>`), do cache ou da rede."""
     kind, ref = src.split(":", 1)
     if kind == "fsd":
         split, ident = ref.split("/")
         return _get(f"{FSD}clips/{split}/{ident}.wav", CACHE / "fsd" / f"{ident}.wav")
-    if kind == "vcsl":
-        return _get(VCSL + urllib.parse.quote(ref), CACHE / "vcsl" / re.sub(r"[^\w.-]+", "_", ref))
+    if kind in ("vcsl", "vsco"):
+        return _get({"vcsl": VCSL, "vsco": VSCO}[kind] + urllib.parse.quote(ref), CACHE / kind / re.sub(r"[^\w.-]+", "_", ref))
     pack, inner = ref.split("#", 1)
     z = _get(OGA + pack, CACHE / "oga" / pack)
     dst = CACHE / "oga" / re.sub(r"[^\w.-]+", "_", f"{pack}_{inner}")
@@ -264,7 +281,8 @@ def _make(item, name):
     import soundfile as sf
     try:
         p = source_file(item["src"])
-        x = None if p is None else _cut(_read(p), item["lim"])
+        note = item["c"].startswith("orq_")                                               # instrumento da trilha: um microfone, do ataque em diante
+        x = None if p is None else _cut(_read(p, note), item["lim"], note)
     except Exception as e:                                                               # arquivo corrompido: fica de fora
         print("  pulou", item["src"], type(e).__name__)
         return None
@@ -288,6 +306,24 @@ def assemble():
     index = [dict({k: it[k] for k in ("n", "c", "t", "por", "rot", "src", "lim")}, **g) for it, g in zip(plan, got) if g]
     _save(index)
     print(len(index), "no índice")
+
+
+def add(plan):
+    """Soma gravações ao índice sem mexer nos nomes das que já existem. `plan`: itens com c, src, t, por, lim."""
+    index = load()
+    have, last = {i["src"] for i in index}, {}
+    for i in index:
+        last[i["c"]] = max(last.get(i["c"], 0), int(i["n"].rsplit("_", 1)[1]))
+    todo = []
+    for it in plan:
+        if it["src"] not in have:
+            last[it["c"]] = last.get(it["c"], 0) + 1
+            todo.append(dict(it, n=f"{it['c']}_{last[it['c']]:04d}", rot=it.get("rot", [])))
+    with ThreadPoolExecutor(16) as ex:
+        got = list(ex.map(lambda it: _make(it, it["n"]), todo))
+    new = [dict({k: it[k] for k in ("n", "c", "t", "por", "rot", "src", "lim")}, **g) for it, g in zip(todo, got) if g]
+    _save(load() + new)
+    print(len(new), "somadas;", len(todo) - len(new), "falharam")
 
 
 def _save(index):
@@ -331,11 +367,11 @@ def line(i):
             f"ataque {i['ataque']:4d}ms queda {i['queda']:4d}ms fundo {i['fundo']:4d}dB golpes {i['golpes']:2d}  {i['t'][:46]} [{','.join(i['rot'][:3])}]")
 
 
-def fix():
-    """Só as gravações que algum código da forja de som cita pelo nome. Reescreve o fim de `LICENCAS.md`."""
+def fix(manter=()):
+    """Só as gravações que algum código da forja de som cita pelo nome, e as de `manter`. Reescreve o fim de `LICENCAS.md`."""
     index = {i["n"]: i for i in load()}
-    code = "\n".join(p.read_text(encoding="utf-8") for p in HERE.rglob("*.py") if p.name != "acervo.py")
-    names = sorted(set(re.findall(r"\b[a-z_]+_\d{4}\b", code)) & set(index))
+    code = "\n".join(p.read_text(encoding="utf-8") for p in (*HERE.rglob("*.py"), *HERE.glob("trilha/*.json")) if p.name != "acervo.py")
+    names = sorted((set(re.findall(r"\b[a-z_]+_\d{4}\b", code)) | set(manter)) & set(index))
     rows = []
     for n in names:
         i = index[n]
@@ -343,7 +379,7 @@ def fix():
             shutil.copy(LIB / f"{n}.flac", USED / f"{n}.flac")
         kind, ref = i["src"].split(":", 1)
         url = {"fsd": f"https://freesound.org/s/{ref.split('/')[-1]}", "oga": f"https://opengameart.org/content/{i['por']}",
-               "vcsl": "https://github.com/sgossner/VCSL"}[kind]
+               "vcsl": "https://github.com/sgossner/VCSL", "vsco": "https://github.com/sgossner/VSCO-2-CE"}[kind]
         rows.append(f"| `{n}` | {i['t'].replace('|', '/')} | {i['por']}: {url} |")
     for p in USED.glob("*_[0-9][0-9][0-9][0-9].flac"):                                    # ninguém mais usa
         if p.stem in index and p.stem not in names:
@@ -414,7 +450,7 @@ def main(argv):
         got, total = search(words, **kw)
         print("\n".join(map(line, got)) + f"\n{len(got)} de {total}")
     elif cmd == "fixar":
-        fix()
+        fix(rest)
     elif cmd in ("ver", "ouvir"):
         {"ver": look, "ouvir": listen}[cmd](rest)
     else:

@@ -52,7 +52,8 @@ def definicoes() -> dict[str, dict]:
         "anim": "bite", "weight": 1, "min_range": 0.0, "max_range": 4.0, "length_ticks": 30, "cooldown_ticks": 40,
         "turn_speed": 30,
         "hits": [{"tick": GOLPE_T, "damage": 0.5, "reach": 10.0, "arc": 360, "aoe": True}]}]
-    return {"lab_parado": parado, "lab_inescapavel": inesc, "lab_golpe": golpe}
+    from .balanco import variantes_mob      # o mesmo mob com números trocados, para comparar no mesmo lote
+    return {"lab_parado": parado, "lab_inescapavel": inesc, "lab_golpe": golpe, **variantes_mob.definicoes()}
 
 
 def eh_teste(mob: str) -> bool:

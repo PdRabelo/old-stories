@@ -67,6 +67,10 @@ public final class ConformanceRunner {
         Path pedido = Lab.corpoDir().resolve("pedido-cliente.json");
         try (Reader reader = Files.newBufferedReader(pedido, StandardCharsets.UTF_8)) {
             JsonObject o = JsonParser.parseReader(reader).getAsJsonObject();
+            if (o.has("foto")) {
+                PhotoRunner.start();        // o mesmo cliente, para fotografar uma cena em vez de conferir o corpo
+                return;
+            }
             for (JsonElement e : o.getAsJsonArray("roteiros")) {
                 QUEUE.add(e.getAsString());
             }

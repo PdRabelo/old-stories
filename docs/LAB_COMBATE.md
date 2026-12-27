@@ -975,6 +975,17 @@ as skills do Mago e do Guerreiro, jogo restrito, contrato de desfecho e a págin
 mudou, entre outras coisas: vê raio, feixe, onda e linha no chão como perigo; dobra quina para ver o mob; a parede da
 arena tem 14 blocos (o Vigia voava por cima da de 7).
 
+### Chefe com fases e fotógrafo (2026-12-27)
+- **`python -m forge lab balanco chefe <mob>`**: a bateria inteira de um chefe (builds, níveis de habilidade, outros níveis, jogador
+  de reação perfeita, a luta sem uma peça) e a ficha dele golpe a golpe, com página. Descrita em
+  [BALANCO_COMBATE.md](BALANCO_COMBATE.md), seção 9.
+- **`python -m forge lab foto campeao_fim`**: o servidor sem tela não vê fita, chat nem barra. Este comando liga o servidor e o cliente de
+  laboratório, monta a cena por RCON (`foto.py`, uma função por cena) e o cliente grava o quadro que o jogador vê (`PhotoRunner.java`) em
+  `out/lab/foto/`. Abre uma janela do jogo por uns dois minutos.
+
+- **`python -m forge lab balanco armas`** e **`balanco compara A B`**: a mesma build com cada arma, e duas linhas de base lado a lado. Seção 10 do
+  [BALANCO_COMBATE.md](BALANCO_COMBATE.md).
+
 ### F0 (2026-12-18)
 
 Esta spec, aprovada pelo usuário e commitada (`ebffd45`).

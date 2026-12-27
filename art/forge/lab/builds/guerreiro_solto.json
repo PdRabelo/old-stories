@@ -1,0 +1,30 @@
+{
+  "_doc": "Guerreiro sem rumo: um ponto em cada nó da árvore, na ordem da tela, dando a volta. É a build de quem abre a árvore e clica. O que não dá ainda espera a vez.",
+  "classe": "oldstories:warrior",
+  "desde": 5,
+  "ordem": [
+    "oldstories:endurance", "oldstories:second_wind", "oldstories:mastery_sword",
+    "oldstories:mastery_greatsword", "oldstories:mastery_axe", "oldstories:mastery_mace",
+    "oldstories:mastery_spear", "oldstories:mastery_shield", "oldstories:war_cry",
+    "oldstories:crushing_blow", "oldstories:warrior_charge", "oldstories:shield_bash",
+    "oldstories:blood_strike", "oldstories:hurl", "oldstories:plow",
+    "oldstories:bulwark_advance", "oldstories:sturdiness", "oldstories:hungry_blade",
+    "oldstories:crushing_leap", "oldstories:hot_blood", "oldstories:riposte",
+    "oldstories:last_breath", "oldstories:unshakable", "oldstories:endurance",
+    "oldstories:second_wind", "oldstories:mastery_sword", "oldstories:mastery_greatsword",
+    "oldstories:mastery_axe", "oldstories:mastery_mace", "oldstories:mastery_spear",
+    "oldstories:mastery_shield", "oldstories:war_cry", "oldstories:crushing_blow",
+    "oldstories:warrior_charge", "oldstories:shield_bash", "oldstories:blood_strike",
+    "oldstories:hurl", "oldstories:plow", "oldstories:bulwark_advance",
+    "oldstories:sturdiness", "oldstories:hungry_blade", "oldstories:crushing_leap",
+    "oldstories:hot_blood", "oldstories:riposte", "oldstories:last_breath",
+    "oldstories:unshakable", "oldstories:endurance", "oldstories:second_wind",
+    "oldstories:mastery_sword", "oldstories:mastery_greatsword", "oldstories:mastery_axe",
+    "oldstories:mastery_mace", "oldstories:mastery_spear", "oldstories:mastery_shield",
+    "oldstories:war_cry", "oldstories:crushing_blow", "oldstories:warrior_charge",
+    "oldstories:shield_bash", "oldstories:blood_strike", "oldstories:hurl",
+    "oldstories:plow", "oldstories:bulwark_advance", "oldstories:sturdiness",
+    "oldstories:hungry_blade", "oldstories:crushing_leap", "oldstories:hot_blood",
+    "oldstories:riposte", "oldstories:last_breath", "oldstories:unshakable"
+  ]
+}

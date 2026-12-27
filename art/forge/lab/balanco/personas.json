@@ -1,5 +1,5 @@
 {
-  "_doc": "Os jogadores falsos do balanço (docs/BALANCO_COMBATE.md 3). Cada um é uma classe, uma build que o jogo aceita, o jeito de gastar os atributos, a arma do nível e o jeito de jogar. 'cerebro' entra por cima dos parâmetros do nível de habilidade (niveis.json). A build é a ordem de compra (builds/<nome>.json); o servidor gasta ponto por ponto pela regra da tela.",
+  "_doc": "Os jogadores falsos do balanço (docs/BALANCO_COMBATE.md 3). Cada um é uma classe, uma build que o jogo aceita, o jeito de gastar os atributos, a arma do nível e o jeito de jogar. 'cerebro' entra por cima dos parâmetros do nível de habilidade (niveis.json). A build é a ordem de compra (builds/<nome>.json); o servidor gasta ponto por ponto pela regra da tela. 'extra': só entra quando pedido pelo nome (as builds tortas e as armas que as sete principais não cobrem).",
   "aprendiz_escudo": {
     "rotulo": "Aprendiz de escudo", "classe": "novice", "niveis": [1, 4],
     "atributos": {"strength": "1/2", "vitality": "1/2"},
@@ -62,5 +62,53 @@
     "atributos": {"strength": "1/2", "vitality": "1/2"},
     "armas": [{"desde": 1, "mainhand": "oldstories:iron_war_axe"}],
     "cerebro": {"estilo": "punidor", "combo": true, "reserva": 0.3}
+  },
+  "lanceiro": {
+    "rotulo": "Lanceiro (entra e sai)", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_lanca", "extra": true,
+    "atributos": {"strength": "2/5", "agility": "1/5", "vitality": "2/5"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:iron_spear"}],
+    "cerebro": {"estilo": "kite", "combo": true, "reserva": 0.3, "recuo": 0.3}
+  },
+  "maceiro": {
+    "rotulo": "Maceiro de escudo", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_maca", "extra": true,
+    "atributos": {"strength": "2/5", "vitality": "3/5"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:iron_mace", "offhand": "minecraft:shield"}],
+    "cerebro": {"estilo": "colado", "combo": true, "reserva": 0.3}
+  },
+  "guerreiro_solto": {
+    "rotulo": "Guerreiro sem rumo (pontos espalhados)", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_solto", "extra": true,
+    "atributos": {"strength": "1/4", "agility": "1/4", "vitality": "1/4", "intelligence": "1/4"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:short_sword", "offhand": "minecraft:shield"}],
+    "cerebro": {"estilo": "caotico", "ousadia": 0.4}
+  },
+  "guerreiro_vidro": {
+    "rotulo": "Guerreiro de vidro (tudo em força)", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_sangue", "extra": true,
+    "atributos": {"strength": "1"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:iron_greatsword"}],
+    "cerebro": {"estilo": "punidor", "combo": true, "reserva": 0.3}
+  },
+  "guerreiro_parede": {
+    "rotulo": "Muralha (tudo em vitalidade)", "classe": "warrior", "niveis": [5, 20], "build": "guerreiro_escudo", "extra": true,
+    "atributos": {"vitality": "4/5", "strength": "1/5"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:steel_short_sword", "offhand": "minecraft:shield"}],
+    "cerebro": {"estilo": "colado", "combo": true, "reserva": 0.3}
+  },
+  "mago_misto": {
+    "rotulo": "Mago misto (um pouco de tudo)", "classe": "mage", "niveis": [5, 20], "build": "mage", "extra": true,
+    "atributos": {"intelligence": "3/5", "vitality": "2/5"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:veil_staff"}],
+    "cerebro": {"estilo": "kiter", "combo": true, "reserva": 0.2, "recuo": 0.3}
+  },
+  "mago_vidro": {
+    "rotulo": "Mago de vidro (tudo em inteligência)", "classe": "mage", "niveis": [5, 20], "build": "mago_elemental", "extra": true,
+    "atributos": {"intelligence": "1"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:veil_staff"}],
+    "cerebro": {"estilo": "kiter", "combo": true, "reserva": 0.2, "recuo": 0.4}
+  },
+  "mago_parede": {
+    "rotulo": "Mago resistente (vitalidade)", "classe": "mage", "niveis": [5, 20], "build": "mage_arcano", "extra": true,
+    "atributos": {"vitality": "2/3", "intelligence": "1/3"},
+    "armas": [{"desde": 1, "mainhand": "oldstories:veil_staff"}],
+    "cerebro": {"estilo": "esquivador", "combo": true, "reserva": 0.15, "recuo": 0.25}
   }
 }

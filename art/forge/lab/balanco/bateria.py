@@ -25,7 +25,7 @@ def mobs_do_jogo() -> list[str]:
 
 def encontro(mob: str) -> dict:
     """Quantos de uma vez e em que arena (metas.json, "encontro")."""
-    return _metas()["encontro"].get(mob, {})
+    return _metas()["encontro"].get(Q.de_base(mob), {})
 
 
 def _metas() -> dict:
@@ -33,7 +33,7 @@ def _metas() -> dict:
 
 
 def papel(mob: str) -> str:
-    return _metas()["papel_do_mob"].get(mob) or K.carregar(mob).patamar
+    return _metas()["papel_do_mob"].get(Q.de_base(mob)) or K.carregar(Q.de_base(mob)).patamar
 
 
 def pocoes(mob: str) -> int:
@@ -66,7 +66,7 @@ def _luta(mob: str, p: B.Persona, hab: str, s: int, arena: str | None = None, re
         c["restricao"] = restr
     # o relógio passa folgado do teto da duração do contrato: uma luta cortada não é derrota nem vitória
     teto = _metas()["papeis"].get(papel(mob), {}).get("duracao_s", [0, 0])[1]
-    seg = max_s or max(LO.MAX_S.get(K.carregar(mob).patamar, 120), teto * 1.4)
+    seg = max_s or max(LO.MAX_S.get(K.carregar(Q.de_base(mob)).patamar, 120), teto * 1.4)
     tag = p.id + (f"~{restr}" if restr else "")
     extra = f"x{bando}" if bando > 1 else ""
     return LO.Luta(f"{mob}{extra}.{arena}.{tag}.{hab}.s{s}", mob, arena, "cerebro", s, int(seg * 20), nv, LO._dist(f),
@@ -77,7 +77,7 @@ def _parada(mob: str, s: int, arena: str | None = None) -> LO.Luta:
     """O jogador que não reage: quanto o mob leva para matar. A persona de vida mediana do nível."""
     f = Q.ficha(mob)
     nv = max(1, f.nivel)
-    ps = sorted((p for p in B.personas().values() if p.serve(nv)),
+    ps = sorted((p for p in B.personas().values() if p.serve(nv) and not p.extra),
                 key=lambda p: B.personagem(p, nv).stats["max_health"])
     p = ps[len(ps) // 2]
     e = encontro(mob)
@@ -104,7 +104,7 @@ def base(mobs: list[str] | None = None, personas: list[str] | None = None, habs:
         if inerte:
             out += [_parada(m, s, arena) for s in (1, 2)]
         for pid, p in todas.items():
-            if (personas and pid not in personas) or not p.serve(nv):
+            if (pid not in personas if personas else p.extra) or not p.serve(nv):
                 continue
             for hab, n in (habs or SEMENTES).items():
                 out += [_luta(m, p, hab, s, arena) for s in range(1, n + 1)]
@@ -118,7 +118,7 @@ def restrito(mobs: list[str], personas: list[str] | None = None, hab: str = "med
     for m in mobs:
         nv = max(1, Q.ficha(m).nivel)
         for pid, p in B.personas().items():
-            if (personas and pid not in personas) or not p.serve(nv):
+            if (pid not in personas if personas else p.extra) or not p.serve(nv):
                 continue
             fontes = B.fontes(p, nv)
             rs = [""]
@@ -135,6 +135,45 @@ def restrito(mobs: list[str], personas: list[str] | None = None, hab: str = "med
                 if p.cerebro.get("combo"):
                     rs += ["sem_combo"]
             out += [_luta(m, p, hab, s, restr=r) for r in rs for s in range(1, sementes + 1)]
+    return [l for l in out if l]
+
+
+# A bateria de chefe: as sete personas principais fazem o grosso, as tortas e os níveis vizinhos entram com menos
+# sementes, o oráculo (reação perfeita) diz o que não tem como evitar, e as variantes tiram uma peça da luta.
+CHEFE = {"principais": {"novato": 4, "medio": 8, "bom": 6}, "extras": {"novato": 1, "medio": 4, "bom": 3},
+         "niveis": {-5: 3, -2: 3, 2: 3}, "oraculo": 2, "variantes": {"medio": 4, "bom": 2}}
+
+
+def chefe(mob: str, arena: str, partes: tuple[str, ...] = ("principais", "extras", "niveis", "oraculo", "variantes"),
+          variantes: list[str] | None = None, plano: dict | None = None,
+          personas: list[str] | None = None) -> list[LO.Luta]:
+    """A bateria inteira de um chefe. Id de quem joga em outro nível: `...s<n>n<nível>`."""
+    from . import variantes_mob as VM
+    plano, out = {**CHEFE, **(plano or {})}, []
+    nv = Q.ficha(mob).nivel
+    ps = [p for p in B.personas().values() if p.serve(nv) and (not personas or p.id in personas)]
+    principais, extras = [p for p in ps if not p.extra], [p for p in ps if p.extra]
+
+    def poe(m, quem, habs, nivel=None):
+        for p in quem:
+            for hab, n in habs.items():
+                for s in range(1, n + 1):
+                    l = _luta(m, p, hab, s, arena, nivel=nivel)
+                    if l and nivel:
+                        l.id += f"n{nivel}"
+                    out.append(l)
+    if "principais" in partes:
+        poe(mob, principais, plano["principais"])
+    if "extras" in partes:
+        poe(mob, extras, plano["extras"])
+    if "niveis" in partes:
+        for d, n in plano["niveis"].items():
+            poe(mob, principais, {"medio": n}, nv + d)
+    if "oraculo" in partes:
+        poe(mob, principais, {"oraculo": plano["oraculo"]})
+    if "variantes" in partes:
+        for v in variantes or VM.ler().get(mob, {}):
+            poe(VM.nome(mob, v), principais, plano["variantes"])
     return [l for l in out if l]
 
 

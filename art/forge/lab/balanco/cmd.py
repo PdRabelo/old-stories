@@ -2,6 +2,9 @@
 
     base [mob ...]        a linha de base: todo mob (ou os pedidos) × persona × nível de habilidade
     restrito [mob ...]    o jogo restrito: cada skill sozinha, cada uma de fora, sem esquiva, bloqueio, andar, combo
+    chefe <mob>           a bateria de um chefe com fases (BALANCO_COMBATE 9) e a ficha: golpe a golpe, fase a fase, o parceiro
+    armas [mob ...]       a mesma build com cada arma: qual bate mais e qual bate menos (BALANCO_COMBATE 10.3)
+    compara A B           dois lotes da linha de base lado a lado: duração, vitória e vida perdida
     ver                   só o diagnóstico de um lote já rodado
     personas [nivel]      o que cada persona leva no nível (atributos, ranks, dano de cada skill)
     aplicar               põe os números de numeros.json nos JSON do mod (depois de rodar uma forja, por exemplo)
@@ -9,6 +12,8 @@
     --lote NOME  --personas a,b  --niveis novato,medio,bom  --sementes N  --arena A  --contra LOTE (antes e depois)
     --restritos A,B (lotes do jogo restrito na página)  --nota "texto" (um aviso no alto da página)
     --tipos so,sem,corpo  --abrir
+    chefe: --partes principais,extras,niveis,oraculo,variantes  --variantes a,b (variantes_mob.json)  --ver (só a ficha e a página)
+           --contra LOTE (antes)  --achados ARQ (um achado por linha, no alto da página)
 """
 from __future__ import annotations
 
@@ -19,7 +24,14 @@ def _op(args, nome, padrao=None):
     return args[args.index(nome) + 1] if nome in args and args.index(nome) + 1 < len(args) else padrao
 
 
-OPCOES = ("--lote", "--personas", "--niveis", "--sementes", "--arena", "--contra", "--restritos", "--tipos", "--nota")
+def _linhas(arq: str | None) -> list[str] | None:
+    """Um arquivo de texto, um achado por linha."""
+    from pathlib import Path
+    return [x.strip() for x in Path(arq).read_text(encoding="utf-8").splitlines() if x.strip()] if arq else None
+
+
+OPCOES = ("--lote", "--personas", "--niveis", "--sementes", "--arena", "--contra", "--restritos", "--tipos", "--nota",
+          "--partes", "--variantes", "--achados")
 
 
 def main(args: list[str]) -> int:
@@ -40,6 +52,32 @@ def main(args: list[str]) -> int:
         print("\n".join(f"{a}  {c}: {x} -> {y}" for a, c, x, y in mudou) or "nada a mudar: o mod já está com os números do balanço")
         return 0
     lista = lambda o: _op(args, o).split(",") if _op(args, o) else None
+    if cmd == "chefe":
+        from . import chefe as C
+        mob = soltos[0] if soltos else "fallen_champion"
+        nome = _op(args, "--lote", "chefe")
+        if "--ver" not in args:
+            partes = {"partes": tuple(lista("--partes"))} if lista("--partes") else {}
+            T.rodar(nome, T.chefe(mob, _op(args, "--arena") or T.encontro(mob).get("arena", "pilares"), variantes=lista("--variantes"),
+                                  personas=lista("--personas"), **partes))
+        C.main(nome)
+        from . import relatorio_chefe as RC
+        pagina = RC.gerar(nome, _op(args, "--contra"), _linhas(_op(args, "--achados")))
+        print(f"\npágina: {pagina}")
+        if "--abrir" in args and hasattr(os, "startfile"):
+            os.startfile(pagina)
+        return 0
+    if cmd == "armas":
+        from . import armas as AM
+        nome = _op(args, "--lote", "armas")
+        if "--ver" not in args:
+            T.rodar(nome, AM.lutas(soltos))
+        print(AM.texto(MD.lote(nome)))
+        return 0
+    if cmd == "compara":
+        from . import armas as AM
+        print(AM.comparar(MD.lote(soltos[0]), MD.lote(soltos[1])))
+        return 0
     if cmd == "base":
         nome = _op(args, "--lote", "balanco")
         habs = None

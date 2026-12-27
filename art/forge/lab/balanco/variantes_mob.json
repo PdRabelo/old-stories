@@ -1,0 +1,24 @@
+{
+  "_doc": "Variantes de mob do laboratório (variantes_mob.py). As de baixo tiram uma peça da luta do Campeão para medir quanto ela vale.",
+  "fallen_champion": {
+    "sem_sombra": {
+      "porque": "A fase 3 sem a sombra: o que ela acrescenta de perigo, ritmo e tempo.",
+      "valores": {
+        "model.boss.phases[1].shade_entity": {
+          "$tira": true
+        },
+        "model.boss.phases[1].shade_spawn": {
+          "$tira": true
+        }
+      }
+    },
+    "sem_soldados": {
+      "porque": "A fase 2 sem os quatro soldados.",
+      "valores": {
+        "model.boss.phases[0].summon": {
+          "$tira": true
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from forge.lab.balanco import armas as AM
 from forge.lab.balanco import bateria as T
 from forge.lab.balanco import builds as B
 from forge.lab.balanco import diagnostico as D
@@ -23,6 +24,21 @@ def test_todo_numero_tem_porque():
 def test_caminho_com_aspas_e_colchete():
     assert N.passos("a.b[x].c") == [("k", "a"), ("k", "b"), ("i", "x"), ("k", "c")]
     assert N.passos("ranks.values.'events.strike.heavy'") == [("k", "ranks"), ("k", "values"), ("k", "events.strike.heavy")]
+
+
+def test_teste_de_armas_so_troca_a_arma():
+    ps = AM.pessoas()
+    for grupo in ("solta", "escudo"):
+        ordens = {p.id: p.ordem for p in ps.values() if p.id.startswith(grupo)}
+        sem_maestria = {tuple("arma" if s.startswith("oldstories:mastery_") and not s.endswith("_shield") else s for s in o)
+                        for o in ordens.values()}
+        assert len(sem_maestria) == 1, "a build tem de ser a mesma; só a maestria muda"
+        for id_, o in ordens.items():
+            assert f"oldstories:mastery_{AM.ARMAS[id_.split('_')[1]][1]}" in o
+    for p in ps.values():
+        nivel = p.niveis[1]
+        gastos, ranks = B.comprar(p, nivel)
+        assert p.build is None or ranks, p.id
 
 
 TEXTO = '{\n  "a": {"x": 1,  "y": [ {"anim": "soco", "d": 2}, {"anim": "chute", "d": 3} ]},\n  "k.z": 5\n}\n'

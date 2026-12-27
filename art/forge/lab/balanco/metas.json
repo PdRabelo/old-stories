@@ -43,6 +43,6 @@
     "eave_gargoyle": {"bando": 2},
     "sky_bell": {"bando": 3},
     "crypt_watcher": {"arena": "pilares", "contrato": {"parado_s": [25, 65]}, "_doc_contrato": "Quem não reage fica parado longe dele e só leva raio; a Mordida e a Varrida, que machucam mais, só pegam quem se aproxima. Por isso o parado dura mais que num mini-boss corpo a corpo."},
-    "fallen_champion": {"arena": "pilares"}
+    "fallen_champion": {"arena": "salao_campeao"}
   }
 }

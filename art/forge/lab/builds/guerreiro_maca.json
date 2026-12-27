@@ -1,0 +1,23 @@
+{
+  "_doc": "Guerreiro de maça e escudo: o ramo do escudo com a Maestria de Maça. Três pontos por linha = um nível.",
+  "classe": "oldstories:warrior",
+  "desde": 5,
+  "ordem": [
+    "oldstories:warrior_charge", "oldstories:crushing_blow", "oldstories:war_cry",
+    "oldstories:mastery_shield", "oldstories:shield_bash", "oldstories:mastery_mace",
+    "oldstories:endurance", "oldstories:shield_bash", "oldstories:shield_bash",
+    "oldstories:bulwark_advance", "oldstories:mastery_shield", "oldstories:mastery_mace",
+    "oldstories:warrior_charge", "oldstories:bulwark_advance", "oldstories:endurance",
+    "oldstories:shield_bash", "oldstories:shield_bash", "oldstories:mastery_mace",
+    "oldstories:bulwark_advance", "oldstories:mastery_shield", "oldstories:mastery_shield",
+    "oldstories:mastery_shield", "oldstories:riposte", "oldstories:bulwark_advance",
+    "oldstories:riposte", "oldstories:bulwark_advance", "oldstories:mastery_mace",
+    "oldstories:riposte", "oldstories:warrior_charge", "oldstories:mastery_mace",
+    "oldstories:riposte", "oldstories:riposte", "oldstories:endurance",
+    "oldstories:crushing_blow", "oldstories:warrior_charge", "oldstories:crushing_blow",
+    "oldstories:warrior_charge", "oldstories:endurance", "oldstories:endurance",
+    "oldstories:crushing_blow", "oldstories:crushing_blow", "oldstories:sturdiness",
+    "oldstories:sturdiness", "oldstories:sturdiness", "oldstories:sturdiness",
+    "oldstories:war_cry", "oldstories:war_cry", "oldstories:war_cry"
+  ]
+}

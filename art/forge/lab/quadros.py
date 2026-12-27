@@ -295,6 +295,11 @@ def ficha(mob_id: str, dados: dict | None = None) -> Ficha:
     return f
 
 
+def de_base(mob_id: str) -> str:
+    """O mob de verdade por trás de uma variante do laboratório (balanco/variantes_mob.py): `x_v_sem_sombra` -> `x`."""
+    return mob_id.split("_v_")[0]
+
+
 def todos() -> list[str]:
     return [p.stem for p in sorted((DATA / "mob").glob("*.json"))]
 

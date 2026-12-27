@@ -37,12 +37,14 @@
                                 a calculadora de balanço (docs/CLASSES_MAGO.md 10.1): rotação ideal sem mob, por nível
                                 da build (builds/<nome>.json), com os números do JSON ou da proposta
                                 (propostas/<nome>.json); página out/lab/calc/<nome>/index.html e resumo.txt. Segundos
-  balanco <base|restrito|ver|personas|aplicar> ...
+  balanco <base|restrito|chefe|ver|personas|aplicar> ...
                                 o balanço de combate (docs/BALANCO_COMBATE.md): todo mob × builds da árvore × nível de
                                 habilidade, o que acusa defeito, e a página com o antes e depois. `balanco ajuda`
   salao                         grava o salão do Campeão e os atalhos da luta como funções do jogo
                                 (`/function oldstories:teste/salao_campeao`), da mesma planta da arena `salao_campeao`.
                                 Rode de novo se a vida dele mudar
+  foto <cena>                   abre o cliente de laboratório numa cena montada (foto.py) e grava o que o jogador vê em
+                                out/lab/foto/: a fita, o chat, a barra do chefe. Cena: campeao_fim. Uns dois minutos
   servidor                      liga o servidor de laboratório e fica ligado para você entrar e assistir
                                 (Multijogador > Conexão direta > 127.0.0.1:25599); Ctrl+C desliga
 """
@@ -115,6 +117,14 @@ def main(argv: list[str]) -> int:
         return BC.main(args)
     if cmd == "servidor":
         return _servidor()
+    if cmd == "foto":
+        from . import foto as F
+        cena = args[0] if args else "campeao_fim"
+        if cena not in F.CENAS:
+            print("cenas:", ", ".join(F.CENAS))
+            return 2
+        print("\n".join(str(p) for p in F.rodar(cena)))
+        return 0
     if cmd == "salao":
         from . import arenas as A
         print("\n".join(str(p) for p in A.escrever_funcoes()))

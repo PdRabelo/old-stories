@@ -45,6 +45,7 @@ class Persona:
     cerebro: dict
     build: str | None = None
     ordem: list[str] = field(default_factory=list)
+    extra: bool = False             # só entra no lote quando pedida pelo nome
 
     def serve(self, nivel: int) -> bool:
         return self.niveis[0] <= nivel <= self.niveis[1]
@@ -57,7 +58,7 @@ def personas() -> dict[str, Persona]:
             continue
         ordem = CA._json(CA.BUILDS / f"{v['build']}.json")["ordem"] if v.get("build") else []
         out[k] = Persona(k, v["rotulo"], v["classe"], tuple(v["niveis"]), v["atributos"], v["armas"], v["cerebro"],
-                         v.get("build"), ordem)
+                         v.get("build"), ordem, v.get("extra", False))
     return out
 
 

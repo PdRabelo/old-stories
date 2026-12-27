@@ -333,9 +333,13 @@ class Build:
 
     @staticmethod
     def ler(nome: str) -> "Build":
+        """`nome@familia`: a mesma build com a maestria de outra arma (o teste de armas, balanco/armas.py)."""
+        nome, _, familia = nome.partition("@")
         d = _json(BUILDS / f"{nome}.json")
         regras = _json(DADOS / "combat" / "default.json")
-        return Build(d["classe"], int(d.get("desde", 5)), list(d["ordem"]), int(regras.get("skill_points_per_level", 3)))
+        ordem = [f"oldstories:mastery_{familia}" if familia and s.startswith("oldstories:mastery_") and s != "oldstories:mastery_shield"
+                 else s for s in d["ordem"]]
+        return Build(d["classe"], int(d.get("desde", 5)), ordem, int(regras.get("skill_points_per_level", 3)))
 
     def requisitos(self) -> dict[str, list[tuple[str, int]]]:
         cls = _json(DADOS / "class" / f"{self.classe.split(':')[-1]}.json")

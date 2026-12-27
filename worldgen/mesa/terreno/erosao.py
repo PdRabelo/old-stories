@@ -19,6 +19,7 @@ o conjunto, e o que vem **depois** são os marcos, por cima do relevo já esculp
         - {topo: 112, espessura: 12, fator: 0.3, ondula: 10}
       areas:                # onde a rocha é diferente: fator < 1 segura, > 1 desmancha
         - {pontos: [[...], ...], fator: 0.2, borda: 60}
+        - {pontos: [[...], ...], talude: 8}      # e onde a face fica em pé: 1.35 é encosta, 4 paredão, 8 penhasco
       estratos: {passo: 6, forca: 0.5}   # prateleiras na encosta de pedra
       miudo: 1.0            # o ruído fino da encosta, em blocos
       celula: 4             # blocos por célula da conta (8 = rascunho, 4x mais rápido)
@@ -97,8 +98,8 @@ def checar(it: dict) -> list[str]:
     for i, c in enumerate(it.get("camadas") or []):
         erros += [f"{it['id']}: camadas[{i}] pede '{k}'" for k in ("topo", "espessura") if k not in c]
     for i, a in enumerate(it.get("areas") or []):
-        if len(a.get("pontos") or []) < 3 or "fator" not in a:
-            erros.append(f"{it['id']}: areas[{i}] pede 'pontos' (3+) e 'fator'")
+        if len(a.get("pontos") or []) < 3 or not {"fator", "talude"} & set(a):
+            erros.append(f"{it['id']}: areas[{i}] pede 'pontos' (3+) e 'fator' ou 'talude'")
     if it.get("queda") and it["queda"].get("para") not in LADOS:
         erros.append(f"{it['id']}: queda.para é um lado ({', '.join(LADOS)})")
     if not 2 <= float(it.get("celula", 4)) <= 16:
@@ -139,15 +140,17 @@ def erodir(it: dict, antes: list[dict], ctx) -> Erodido:
     # um tremor pequeno: sem ele, num plano perfeito a água não sabe para onde ir
     h = (h0 + 1.2 * fbm(X, Z, s, 90, 4) + np.random.default_rng(s & 0xFFFF).uniform(-0.2, 0.2, h0.shape)).astype("<f4")
     mar = float(ctx.nivel_do_mar)
+    talude = float(it.get("talude", 1.35)) * np.exp(1.6 * float(it.get("talude_varia", 0.55)) * (fbm(X, Z, s + 31, 300, 3) - 0.05))
     k = 0.05 * float(it.get("forca", 1.0)) * np.clip(1 + 0.6 * fbm(X, Z, s + 1, 480, 4), 0.25, 2.2)
     for a in it.get("areas") or []:
         b = float(a.get("borda", 40))
         w = suave((dist_poligono(g, np.asarray(a["pontos"], float), b) + b) / (2 * b))
-        k = k * np.exp(np.log(max(float(a["fator"]), 1e-3)) * w)
+        k = k * np.exp(np.log(max(float(a.get("fator", 1.0)), 1e-3)) * w)
+        if "talude" in a:
+            talude = np.exp(np.log(talude) * (1 - w) + np.log(float(a["talude"])) * w)
     up = np.clip((h0 - mar - 3) / 80.0, 0, 1.3) * float(it.get("soergue", 0.5))
     camadas = it.get("camadas") or []
     tops = [float(c["topo"]) + float(c.get("ondula", 8)) * fbm(X, Z, s + 20 + i, 700, 3) for i, c in enumerate(camadas)]
-    talude = float(it.get("talude", 1.35)) * np.exp(1.6 * float(it.get("talude_varia", 0.55)) * (fbm(X, Z, s + 31, 300, 3) - 0.05))
     saidas = sum(LADOS[x] for x in it.get("saidas") or [])
     with tempfile.TemporaryDirectory(prefix="erosao_") as tmp:
         ent, sai = Path(tmp) / "e.bin", Path(tmp) / "s.bin"

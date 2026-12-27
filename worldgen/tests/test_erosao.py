@@ -73,6 +73,15 @@ def test_rios_da_nascente_a_foz():
     assert all(i["trechos"][0]["de"] == 0 and len(i["pontos"]) >= 2 for i in itens)
 
 
+def test_talude_da_area_deixa_o_paredao_em_pe():
+    def ingreme(it):
+        h = erosao.erodir(it, ESQUELETO, CTX).depois[60:120, 100:140]          # a escarpa da mesa
+        return np.abs(np.gradient(h, 4.0, axis=1)).max()
+    reta = dict(AGUA, talude_varia=0)
+    pe = dict(reta, areas=[{"pontos": [[150, -100], [420, -100], [420, 400], [150, 400]], "talude": 8}])
+    assert ingreme(reta) < 1.8 and ingreme(pe) > 2 * ingreme(reta)
+
+
 def test_checar_explica():
     ruim = dict(AGUA, saidas=["cima"], camadas=[{"topo": 100}], areas=[{"pontos": [[0, 0]]}], celula=1, queda={"para": "x"})
     erros = "\n".join(checar([*ESQUELETO, ruim]))

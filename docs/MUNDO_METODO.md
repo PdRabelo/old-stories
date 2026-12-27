@@ -61,6 +61,8 @@ Limite técnico: o topo do mundo é y 319 e o mar é y 63. A silhueta mais alta 
   desmoronamento, arcada, queda-d'água.
 - **A altura varia ao longo da linha**, e em alguns trechos o degrau some numa encosta.
 - **A face nasce da erosão com camadas de rocha dura**, não do pincel `planalto`.
+- **O tipo do trecho sai do `talude` por área** no pincel `erosao`: sem ele a face é encosta de ~60°. Alterne trechos com
+  e sem; `mesa relevo previa` mede o maior paredão.
 - **A escarpa tem portão próprio** (F1), visto do chão e de longe. Reprovada, vira encosta com afloramentos: a história
   pede que suba, não que seja degrau.
 

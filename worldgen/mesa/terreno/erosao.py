@@ -47,6 +47,7 @@ from .campo import Grade, blur, dist_poligono, fbm, suave
 PASTA = Path(__file__).resolve().parents[2] / "out" / "cache"
 FONTE = Path(__file__).resolve().parent / "Erosao.java"
 MARGEM = 192                # blocos em volta da vitrine: a borda não pode ter cara de borda
+GUARDA = 12                  # quantas contas ficam no cache (~15 MB cada em 3072 x 3072)
 PONTA_FORA = 24             # um rio sugerido passa da borda da vitrine por isto, e não mais
 LADOS = {"norte": 1, "sul": 2, "oeste": 4, "leste": 8}
 
@@ -173,6 +174,8 @@ def erodir(it: dict, antes: list[dict], ctx) -> Erodido:
     tmp_arq = arq.with_suffix(".tmp.npz")
     np.savez(tmp_arq, celula=cel, x0=e.x0, z0=e.z0, antes=e.antes, depois=depois, area=area, escorre=escorre, cheia=cheia)
     tmp_arq.replace(arq)
+    for velho in sorted(PASTA.glob("erosao_*.npz"), key=lambda p: -p.stat().st_mtime)[GUARDA:]:
+        velho.unlink(missing_ok=True)
     return e
 
 

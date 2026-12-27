@@ -41,7 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from .. import distritos
+from .. import cenas, distritos
 from ..distritos import gravar_marcas, versao_marcas
 from ..dados import CLASSES_MARCA, ETAPAS_LOTE, carregar, erros_marcas
 
@@ -112,6 +112,7 @@ class Mesa:
         return {"vitrine": {"id": v.id, "nome": cfg.get("nome", v.id), "tamanho": cfg["tamanho"],
                             "origem_mundo": cfg["origem_mundo"], "nivel_do_mar": cfg.get("nivel_do_mar")},
                 "classes": {k: list(x) for k, x in CLASSES_MARCA.items()}, "etapas": list(ETAPAS_LOTE),
+                "cenas": [{"id": vs, "historia": c["historia"]} for c in cenas.biblioteca().values() for vs in c["versoes"]],
                 "construcoes": cons, "lugares": lugares,
                 "regiao": (self.regiao / "info.json").exists(),
                 "antes": (self.antes / "info.json").exists(),
@@ -224,6 +225,8 @@ class Mesa:
 
     def planta(self, cid: str) -> dict | None:
         arq = distritos.obra(self.vitrine, cid)
+        if not arq.exists():
+            arq = cenas.arquivo(cid) or arq
         if not arq.exists():
             return None
         mt = arq.stat().st_mtime

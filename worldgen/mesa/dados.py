@@ -21,7 +21,7 @@ from . import distritos as distritos_
 from . import FORMATO
 
 ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-REF_RE = re.compile(r"^(lugar|construcao|ocupante|marca|rio|lago|pincel):([a-z][a-z0-9_]*)$")
+REF_RE = re.compile(r"^(lugar|construcao|ocupante|marca|rio|lago|pincel|cena):([a-z][a-z0-9_]*)$")
 
 TIPOS_LUGAR = {"capital", "vila", "sitio", "ruina", "marco", "dungeon", "bancada"}
 ESTADOS_LUGAR = {"ideia", "ficha", "aprovada", "construida"}
@@ -228,6 +228,11 @@ def carregar(pasta: Path) -> Vitrine:
     for it in terreno:
         (v.terreno_propostas if it.get("estado") == "proposta" else v.terreno).append(it)
     _checar(v)
+    if not v.erros:
+        from .censo import checar as checar_censos
+        for c in checar_censos(v):
+            v.erros += [f"censo de {c.lugar}: {e}" for e in c.erros]
+            v.avisos += [f"censo de {c.lugar}: {a}" for a in c.avisos]
     return v
 
 
@@ -348,6 +353,9 @@ def _checar(v: Vitrine):
             v.avisos.append(f"{e.ref}: nenhum ocupante mora ou trabalha aqui (ou marque solitaria: true)")
 
     v.erros.extend(erros_marcas(v, v.marcas))
+    if any(str(m.get("alvo", "")).startswith("cena:") for m in v.marcas if isinstance(m, dict)):
+        from .cenas import repetidas
+        v.avisos.extend(repetidas(v.marcas))
 
     vistos: dict[str, str] = {}
     for it in v.terreno + v.terreno_propostas + [x for xs in v.agua.values() for x in xs]:
@@ -421,7 +429,11 @@ def erros_marcas(v: Vitrine, marcas: list) -> list[str]:
         if m.get("tipo") == "gancho" and len(pts) > 1:
             v.erros.append(f"{onde}: gancho tem um ponto só")
         if m.get("tipo") == "posicao":
-            _ref(v, onde, m.get("alvo"), ("construcao", "lugar"))
+            _ref(v, onde, m.get("alvo"), ("construcao", "lugar", "cena"))
+            if str(m.get("alvo", "")).startswith("cena:"):
+                from .cenas import arquivo
+                if arquivo(m["alvo"].split(":", 1)[1]) is None:
+                    v.erros.append(f"{onde}: '{m['alvo']}' não existe em worldgen/cenas/")
             if m.get("rotacao", 0) not in (0, 90, 180, 270):
                 v.erros.append(f"{onde}: rotacao {m.get('rotacao')} (0, 90, 180 ou 270)")
     erros, v.erros = v.erros, antes

@@ -9,6 +9,7 @@ uma vira:
 | linha estrada / trilha | pincel `estrada` (perfil alisado, rampa limitada), chão de estrada, ponte onde cruza água |
 | linha rio | um rio (largura 6, profundidade 2), como os de agua/rios.yaml |
 | posição de construção | a obra no lugar (obra/lugar.py): assento no relevo, depois a obra no chão do jogo |
+| posição de cena (`alvo: cena:<versão>`) | a cena de worldgen/cenas/, do mesmo jeito que uma obra |
 | área praça | chão de pedra e o relevo alisado |
 | área pasto | chão de pasto e cerca em volta, com uma porteira do lado da estrada mais perto |
 | área plantação | lavoura em leiras (terra arada, cultura, rego d'água), sem árvores |
@@ -157,6 +158,14 @@ def plano(v, obras: bool = True) -> Plano:
             arq = distritos.obra(v.pasta, cid)
             if not arq.exists():
                 pl.notas.append(f"{mid}: {cid} não tem {cid}.py (construção sem programa)")
+                continue
+            if obras:
+                pl.obras.append(preparar(arq, m))
+        elif tipo == "posicao" and str(m.get("alvo", "")).startswith("cena:"):
+            from mesa.cenas import arquivo
+            arq = arquivo(m["alvo"].split(":", 1)[1])
+            if arq is None:
+                pl.notas.append(f"{mid}: {m['alvo']} não existe em worldgen/cenas/")
                 continue
             if obras:
                 pl.obras.append(preparar(arq, m))

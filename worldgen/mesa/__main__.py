@@ -624,6 +624,62 @@ def _relevo(a, v: Vitrine) -> int:
     return 0
 
 
+def _censo(a, v: Vitrine) -> int:
+    from . import censo
+    cs = censo.checar(v)
+    if a.id:
+        cs = [c for c in cs if c.lugar == a.id]
+    if not cs:
+        print(f"nenhum censo{' de ' + a.id if a.id else ''} (lugares/<id>/censo.yaml; o formato está em mesa/censo.py)")
+        return 1
+    for c in cs:
+        depois = sum(h.get("quando") == "depois" for h in c.casas)
+        print(f"{c.lugar} ({c.dados.get('estado')}): {len(c.casas)} casa(s), {depois} para depois; "
+              f"assinatura: {c.dados.get('assinatura')}")
+        for ln in censo.cadeia(c):
+            print(f"  {ln}")
+        for e in c.erros:
+            print(f"  ERRO: {e}")
+        for e in c.avisos:
+            print(f"  aviso: {e}")
+        if a.criar:
+            try:
+                feitos = censo.criar(v, c)
+            except ValueError as e:
+                print(f"ERRO: {e}")
+                return 1
+            print("  criados: " + (", ".join(feitos) or "nada (tudo já existe)"))
+    return 1 if any(c.erros for c in cs) else 0
+
+
+def _cenas(a, v: Vitrine) -> int:
+    from . import cenas
+    if a.acao == "sugerir":
+        try:
+            novas = cenas.sugerir(v, a.quantas, a.cena)
+            cenas.propor(v, novas)
+        except cenas.ErroCena as e:
+            print(f"ERRO: {e}")
+            return 1
+        for n in novas:
+            print(f"  {n['alvo']} em {n['pontos'][0]} rot {n['rotacao']}: {n['texto']}")
+        print(f"{len(novas)} proposta(s) na mesa: aceite ou descarte na página")
+        return 0
+    if a.acao == "folha":
+        print(cenas.folha(ROOT / "out" / "cenas" / "folha.png", a.cena))
+        return 0
+    onde = {}
+    for vs, m in cenas.postas(v.marcas):
+        onde.setdefault(vs, []).append(f"{m['pontos'][0]} ({m['estado']})")
+    for cid, c in cenas.biblioteca().items():
+        print(f"{cid}: {c['historia']}  [{', '.join(c['motivos'])}]")
+        for vs in c["versoes"]:
+            print(f"  {vs}: {', '.join(onde.get(vs, [])) or 'em lugar nenhum'}")
+    for r in cenas.repetidas(v.marcas):
+        print(f"aviso: {r}")
+    return 0
+
+
 def _validar(v: Vitrine) -> int:
     for a in v.avisos:
         print(f"aviso: {a}")
@@ -702,6 +758,15 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validar", help="checa os dados da vitrine")
     sub.add_parser("resumo", help="árvore de lugares, construções e ocupantes")
+    p = sub.add_parser("censo", help="quem mora, do que vive e o que o jogador faz em cada casa de um lugar")
+    p.add_argument("id", nargs="?", help="o lugar (sem ele, todos)")
+    p.add_argument("--criar", action="store_true", help="do censo aprovado, cria os construcoes/ e ocupantes/ que faltam")
+    p = sub.add_parser("repeticao", help="casas parecidas demais: planta, telhado, material e código")
+    p.add_argument("id", nargs="?", help="só as construções deste lugar")
+    p = sub.add_parser("cenas", help="a biblioteca de cenas pequenas (worldgen/cenas/) e onde elas estão")
+    p.add_argument("acao", nargs="?", choices=("lista", "folha", "sugerir"), default="lista")
+    p.add_argument("--quantas", type=int, default=6)
+    p.add_argument("--cena", help="só esta cena")
     sub.add_parser("mundo", help="save e posição da vitrine no mundo")
     for nome, ajuda in (("olho", "folha de construção renderizada"), ("ladrilhos", "vista em ladrilhos")):
         p = sub.add_parser(nome, help=ajuda)
@@ -861,6 +926,13 @@ def main(argv=None) -> int:
         return _validar(v)
     if v.erros and a.cmd == "mundo":
         return _validar(v)
+    if a.cmd == "censo":
+        return _censo(a, v)
+    if a.cmd == "repeticao":
+        from .repeticao import rodar as repeticao
+        return repeticao(v, a.id)
+    if a.cmd == "cenas":
+        return _cenas(a, v)
     if a.cmd == "terreno":
         return _terreno(a, v)
     if a.cmd == "instalar":

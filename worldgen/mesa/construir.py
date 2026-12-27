@@ -15,6 +15,7 @@ import json
 import time
 from pathlib import Path
 
+from .cenas import eh_cena
 from .dados import carregar, erros_marcas
 from .distritos import gravar_marcas, ler_marcas
 
@@ -26,7 +27,7 @@ def _propostas_das_obras(pl) -> list[dict]:
             continue
         texto = "; ".join(nl.avisos)
         if nl.sugestao:
-            out.append({"tipo": "posicao", "alvo": f"construcao:{nl.id}", "autor": "ia", "estado": "proposta",
+            out.append({"tipo": "posicao", "alvo": f"{'cena' if eh_cena(nl.arquivo) else 'construcao'}:{nl.id}", "autor": "ia", "estado": "proposta",
                         "sobre": nl.marca, "pontos": [nl.sugestao["pos"]], "rotacao": nl.sugestao["rot"],
                         "texto": f"lugar melhor para {nl.id} ({nl.sugestao['motivo']}). No lugar marcado: {texto}"})
         else:

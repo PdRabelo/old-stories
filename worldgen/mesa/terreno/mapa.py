@@ -21,7 +21,7 @@ INCLINACAO = {0: 1.0, SERRA: 0.8, COSTA: 1.1, MAR: 9.0}    # acima disto a encos
 
 
 def _fonte(tam=14):
-    for nome in ("arial.ttf", "DejaVuSans.ttf", "segoeui.ttf"):
+    for nome in ("arial.ttf", "Arial.ttf", "DejaVuSans.ttf", "segoeui.ttf"):
         try:
             return ImageFont.truetype(nome, tam)
         except OSError:

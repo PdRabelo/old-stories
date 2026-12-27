@@ -30,7 +30,7 @@ YAW_DA_FRENTE = {"sul": 0, "oeste": 270, "norte": 180, "leste": 90}
 
 
 def _fonte(tam):
-    for nome in ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"):
+    for nome in ("segoeui.ttf", "arial.ttf", "Arial.ttf", "DejaVuSans.ttf"):
         try:
             return ImageFont.truetype(nome, tam)
         except OSError:

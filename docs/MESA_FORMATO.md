@@ -10,6 +10,11 @@
 python -m mesa validar      # checa a vitrine (erros param; avisos não)
 python -m mesa resumo       # lugares -> construções -> ocupantes
 python -m mesa postos       # onde os NPCs ficam nas obras do último construir (postos.json)
+python -m mesa censo [lugar] [--criar]   # quem mora, a cadeia de ofícios; cria as fichas do censo aprovado
+python -m mesa repeticao [lugar]         # casas parecidas demais
+python -m mesa cenas [folha|sugerir]     # a biblioteca de cenas pequenas e propostas de lugar
+python -m mesa foto [ids]                # fotos do jogo nos pontos de fotos.yaml
+python -m mesa recolher                  # o que foi feito à mão no jogo vai para manual/
 python -m mesa mundo        # save da vitrine, posição no mundo, bancada
 python -m mesa --vitrine <id> validar
 ```
@@ -94,6 +99,12 @@ feitos ao mesmo tempo sem tocar no mesmo arquivo. Código: `worldgen/mesa/distri
 
 As construções e os ocupantes do lugar **não** são listados aqui: eles apontam para o lugar.
 
+### O censo (`lugares/<id>/censo.yaml`)
+
+Quem mora em cada casa, do que vive, de quem recebe e o que o jogador faz ali. Formato e regras no topo de
+`worldgen/mesa/censo.py`; o porquê em [`MUNDO_METODO.md`](MUNDO_METODO.md), seção 5. Lugar com censo só aceita construção
+que esteja nele, e nenhuma passa de `ficha` com o censo em `rascunho`.
+
 ## Construção (`construcoes/<id>.yaml`)
 
 | Campo | O quê |
@@ -162,6 +173,7 @@ Escritas pela página da mesa (E4, [`MESA_PAGINA.md`](MESA_PAGINA.md)) e pela IA
 | `autor` | `usuario` ou `ia`: as propostas da IA ficam numa camada própria |
 | `estado` | `proposta` → `aceita` → `feita`, ou `descartada`. O que o usuário marca já nasce `aceita`; o que a IA propõe nasce `proposta` e o usuário aceita ou descarta. A IA põe `feita` depois de construir |
 | `classe` | área: `lote`, `assentamento`, `plantacao`, `pasto`, `bosque`, `campo_florido`, `praca`, `nao_construir`, `outra`; linha: `estrada`, `trilha`, `cerca`, `muro`, `rio`, `escarpa`, `costa`, `outra`; área também `lago` (escarpa, costa e lago são traçados do mapa: a página desenha, o `construir` ainda não usa) |
+| `alvo` | só em `posicao`: `construcao:<id>`, ou `cena:<versão>` para uma cena de `worldgen/cenas/` (`mesa/cenas.py`) |
 | `texto` | o que o alfinete diz; nas outras, uma nota |
 | `alvo`, `rotacao` | `posicao`: `construcao:<id>` e 0/90/180/270 (horário, como o jogo; 0 = porta para o sul). O ponto é a origem da obra (o `(0, 0)` do `<id>.py`) |
 | `caixa` | `posicao`, opcional: `[x0, z0, x1, z1]` relativa à origem; a página desenha enquanto a obra não tem `.py` |

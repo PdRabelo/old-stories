@@ -11,6 +11,8 @@
    ([`MESA_PINCEIS.md`](MESA_PINCEIS.md)), obra ([`MESA_OBRA.md`](MESA_OBRA.md), [`MESA_CADERNO.md`](MESA_CADERNO.md)).
 2. Não pule portão. Os marcados com **U** são do usuário, e só ele aprova.
 3. O trabalho é um lugar bom por vez. A campina apagada tinha 87 pontos no mapa e nenhum trecho pronto.
+4. **A F0 (ferramentas) está pronta desde 2026-12-27.** O próximo passo é a F1 (seções 8 e 9.6). Não refaça ferramenta:
+   a seção 7 diz o comando de cada uma. Os comandos rodam de dentro de `worldgen/`: `python -m mesa --vitrine <id> ...`.
 
 ## 1. O que deu errado
 
@@ -18,7 +20,7 @@
 |---|---|---|
 | Relevo feito de formas empilhadas num plano, cada uma com ruído próprio | `git show c104c99:worldgen/vitrines/campina/terreno/formas.yaml`; o `ensaio` tem o mesmo problema | A água esculpe o conjunto (F1). Pincel só para marco |
 | O fundo provisório (M0) foi julgado como mundo | O arquivo dizia "não esculpir em cima disto" | Nada provisório vai ao jogo sem aviso |
-| A prévia rápida não mostra árvores nem obras | `MESA_PINCEIS.md`, seção 0 | Fotos do jogo de verdade (F0) |
+| A prévia rápida não mostra árvores nem obras | `MESA_PINCEIS.md`, seção 0 | Fotos do jogo de verdade (`mesa foto`) |
 | Largura antes de profundidade | 87 pontos, zero prontos | Fatia pronta antes de abrir a próxima |
 
 ## 2. Direção de arte: high fantasy em tudo, com contraste de escala **[decidido]**
@@ -67,21 +69,15 @@ Limite técnico: o topo do mundo é y 319 e o mar é y 63. A silhueta mais alta 
 **Pode crescer para qualquer lado, a qualquer hora, sem mudar um bloco do que existe.** O tamanho é só a moldura do
 desenho; o mod calcula tudo em coordenada absoluta.
 
-Prova de 2026-12-27, em Python, com o `ensaio` (8192 de lado) exportado também com 16 384, crescendo para leste e sul e
-depois para oeste e norte. Em 120 mil colunas sorteadas: **diferença de altura 0, bioma diferente 0**. Não foi testado
-no jogo.
+Provas de 2026-12-27:
 
-O que hoje estraga é só a contabilidade do que regenerar:
+- **Em Python:** o `ensaio` numa moldura de 8192 e numa de 16 384, crescendo para os quatro lados. Em 120 mil colunas
+  sorteadas, diferença de altura 0 e bioma diferente 0.
+- **No jogo, com o servidor de verdade:** a moldura foi de 16 384² para 65 536 × 32 768, com um bioma novo. Nenhuma área
+  antiga foi refeita, a edição feita à mão ficou, e 8 chunks comparados bloco a bloco saíram iguais.
 
-| Hoje | Conserto (F0) |
-|---|---|
-| O hash de cada área inclui o tamanho do mundo: na prova, 256 de 256 áreas seriam refeitas | Tirar `min_x`, `min_z`, `size_x`, `size_z` do hash. Com isso, mudaram 31 de 256: só a faixa de 512 blocos nos dois lados que cresceram |
-| Essa faixa muda porque a margem do recorte é cortada na borda da moldura | Completar a margem com o valor de fora (mar). Só muda a área cujo vizinho mudou de verdade |
-| O hash inclui a lista inteira de biomas, superfícies e minérios | Hash por uso: a área depende só do que usa, pelo **id** do bioma e não pela posição na lista |
-| `MUNDO_MIN` e `MUNDO_TAM` são fixos no código, e x e z têm o mesmo mínimo (`mesa/terreno/montar.py`) | Ler de `worldgen/mundo/mundo.yaml`, com x e z separados |
-| A semente vem do nome da vitrine (`pacote.py`) | Semente única e fixa do mundo; nome de região não a altera |
-| O pacote leva uma vitrine por mundo | Juntar várias |
-| O raster grosso é gravado inteiro, até onde só há mar | Gravar só os quadros com conteúdo. O leitor do mod já trata quadro ausente como fora do mapa |
+Como ficou: a moldura mora em `worldgen/mundo/mundo.yaml` (código: `mesa/mundo.py`); o pacote junta todas as regiões da
+lista `regioes`; o hash de cada área só conta o que a área usa; o mar não ocupa arquivo.
 
 Já resolvido: bioma novo entra no save existente sem recriar o mundo (`osw/export/leveldat.py`).
 
@@ -94,40 +90,35 @@ Já resolvido: bioma novo entra no save existente sem recriar o mundo (`osw/expo
   protege qualquer edição.
 - **O que não se expande:** a altura (y máximo 319) e o terreno já aprovado. Encostar uma região nova pode mexer na
   faixa de junção, e o portão da região mostra o que mudou.
-- Bioma fora do mapa hoje cai no primeiro da lista (campina, em `MapBiomeSource`). Trocar por mar.
-
-**Portão da F0:** no jogo, com uma edição à mão na campina, crescer a moldura para oeste e para leste e acrescentar um
-bioma. Nenhum arquivo de área da campina é apagado.
+- Fora do mapa é mar.
 
 **Conteúdo**
 
 - **Um mapa-mãe grosso** (`worldgen/mundo/`) desenha o continente em 16 blocos por pixel. Cada região é um recorte fino
   em cima dele, alinhado a 512, que encosta no vizinho pela altura do mapa-mãe.
+- **Uma região nova:** pasta em `vitrines/<id>/` com `mundo: {oficial: true}` no `vitrine.yaml`, origem e tamanho
+  múltiplos de 512, e o id na lista `regioes` do `mundo.yaml`. O mapa-mãe (`worldgen/mundo/continente.npz`) é opcional:
+  sem ele, em volta das regiões é mar.
 - **O resto começa vazio:** relevo grosso ou mar, sem estrada. Barreira de jogo na borda do que está pronto.
 
 ## 4. Edição à mão não se perde (Recolher)
 
-**O que acontece hoje:** reiniciar o servidor não apaga nada. Quem apaga é o `construir` ou o `instalar`: eles
-removem o arquivo inteiro de cada área de 512 × 512 em que algo mudou, com blocos e entidades, sem cópia e sem aviso.
-Uma cerca nova apaga tudo o que foi feito à mão nos 512 blocos em volta.
+**Pronto e provado no jogo.** O usuário constrói no jogo, em criativo; o que ele fez vai para o git e volta em toda
+regeneração.
 
-**O que construir, nesta ordem:**
+1. **O mod anota** os chunks em que alguém mexeu: pôr e tirar bloco, quadro, suporte, comando de bloco e WorldEdit, em
+   `<save>/oldstories/manual/diario.txt`. Se algo escapar: `/oldstories wg anotar [raio]` no lugar.
+2. **`construir` e `instalar` recusam** apagar uma área com edição não recolhida e dizem qual. Antes de apagar qualquer
+   coisa, copiam para `run-server/copias/<save>/<data>/`.
+3. **`python -m mesa recolher`** (servidor desligado) gera a mesma área só com o pacote e compara com o save. A diferença
+   vira `vitrines/<id>/manual/<nome>.nbt` + `.yaml`: blocos, buracos, baú com itens, placas, quadros, suportes. Grama e
+   plantação que cresceram sozinhas não contam.
+4. **Entra por último na geração.** O que o usuário fez ganha da ferramenta. Se o chão embaixo mudou, o campo `chao` do
+   `.yaml` decide: `avisar` (padrão: para e mostra), `manter` na altura ou `acompanhar` o chão.
+5. `--descartar-edicoes` joga fora de propósito (a cópia fica).
 
-1. **Trava e cópia.** O mod anota os chunks em que alguém em criativo pôs ou tirou bloco. O `regen` recusa apagar uma
-   área com edição não recolhida e copia para `run-server/copias/` o que for apagar.
-2. **`mesa recolher`.** Gera a mesma área num mundo-gabarito, só com o pacote, e compara com o save. A diferença vira
-   `vitrines/<id>/manual/<nome>.nbt` + `.yaml`, no git. Bloco tirado entra como ar.
-   - Ruído a filtrar: grama que espalha, água, plantação que cresce, folha. Só valem os chunks anotados ou marcados.
-   - Edição por WorldEdit pode não passar pelos eventos do mod: por isso há também "recolher esta área".
-   - Conteúdo de baú, placa e entidades (quadro, suporte de armadura) precisa de tratamento próprio. O colocador de
-     peças ignora entidades hoje.
-3. **Camada manual por último.** Na geração, ela entra depois de tudo. **O que o usuário fez ganha da ferramenta.**
-4. **Conflito avisa.** Se o chão embaixo mudou, a ferramenta para e mostra: manter na altura, descer junto ou descartar.
-
-**Portão U:** o usuário constrói algo, põe e tira blocos, quebra uma parede; a área é regenerada duas vezes, e uma
-delas muda o terreno ao lado; tudo volta.
-
-**Até lá:** não editar à mão nada que precise durar.
+Prova: casa, baú, placa, quadro, pintura, suporte e buraco voltaram depois de duas regenerações, uma delas com um morro
+novo ao lado. **Um agente nunca usa `--descartar-edicoes` sem o usuário pedir.**
 
 ## 5. Casas com vida
 
@@ -155,14 +146,14 @@ encantador, cartógrafo, banco. Se ninguém sabe dizer para que a casa serve, el
 
 **A ideia: o ofício e a família vêm primeiro, e a casa é consequência.** Nada é sorteado sem motivo.
 
-1. **Censo do lugar** (`lugares/<id>/censo.yaml`), aprovado antes de qualquer casa: quem mora, ofício,
+1. **Censo do lugar** (`lugares/<id>/censo.yaml`; `mesa censo <id>`), aprovado antes de qualquer casa: quem mora, ofício,
    o que o jogador faz ali, fornecedor e freguês, posses, parentesco e briga com vizinho, um segredo ou mania, e
    **o que aconteceu com esta casa** (filho novo, enchente, herança dividida).
 2. **Casas-modelo** desenhadas com o usuário, de 4 a 6 por cultura. Fixam a linguagem: telhado, base, janela, cor.
 3. **Receita por casa.** Um agente escreve cada casa com o kit, a partir da família e do chão. Uma modelo pode ser
    ponto de partida, mas a mudança tem de vir do censo ("puxou um quarto para o quarto filho").
 4. **Entorno junto:** horta, varal, lenha, bicho, oficina. Casa sem entorno não vai ao jogo.
-5. **Checagem de repetição:** planta, contorno do telhado, orientação, materiais e silhueta de cada casa são comparados
+5. **Checagem de repetição** (`mesa repeticao <lugar>`)**:** planta, contorno do telhado, orientação, materiais e silhueta de cada casa são comparados
    com as vizinhas e com o caderno. Parecida demais, volta.
 6. **Folha de rua:** o usuário vê a rua inteira numa foto e aponta as que não gostou.
 
@@ -179,7 +170,15 @@ Toda casa abre: é consequência de toda casa ter propósito.
 
 **Piloto:** uma rua do Vau com 6 casas. Se elas não convencerem, a capital não começa.
 
+O censo recusa sozinho: casa sem propósito, sem dono com ofício, sem fornecedor ou freguês, sem nada para o jogador
+fazer, com o mesmo propósito de outra sem explicar, com texto copiado da vizinha, e ofício-assinatura em dois lugares. Só
+o usuário põe `estado: aprovado`; antes disso nenhuma casa do lugar passa de `ficha`. Depois, `mesa censo <id> --criar`
+escreve as fichas das casas e dos moradores.
+
 ## 6. Cenas pequenas
+
+**A ferramenta existe** (`mesa cenas`, `mesa cenas folha`, `mesa cenas sugerir`), com três cenas de exemplo: carroça
+tombada, cova rasa e fogueira apagada. Elas servem de modelo de formato; o visual ainda não foi aprovado pelo usuário.
 
 Biblioteca em `worldgen/cenas/`: carroça tombada, poço, santuário de estrada, varal, pesca, fogueira apagada, cova rasa.
 
@@ -194,20 +193,21 @@ Biblioteca em `worldgen/cenas/`: carroça tombada, poço, santuário de estrada,
 área, o kit de obra e as marcas viram as ferramentas abaixo. O executor não precisa pedir de novo para mexer nelas.
 Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fotografa combate).
 
-| Ferramenta | Hoje | Falta |
-|---|---|---|
-| Relevo por erosão | Uma erosão simples no `osw`, em células de 32 blocos, que a Mesa não usa. Uma prova descartável em células de 4 blocos fez 3072 × 3072 em ~4 s | Levar à Mesa, com camadas duras, rios saindo da drenagem e detalhe até 1 bloco |
-| Fotógrafo | `forge lab foto`, só para cena de combate | Pontos fixos no mundo, hora do dia, folha antes/depois, fechar o cliente no Mac |
-| Distritos | Chão e árvores por área; 3 biomas da Campina | Mistura na fronteira, bioma, névoa e som por distrito |
-| Recolher | **Não existe** | Seção 4 |
-| Bairro | Kit e inspetor prontos; o gerador velho não serve | Censo com cadeia de ofícios, receita, checagem de repetição, folha de rua |
-| Cenas | Cercas, pontes e lavouras por marca | A biblioteca e a colocação |
-| Mundo maior, várias regiões | O mod aguenta; a Mesa tem o tamanho fixo e refaz tudo ao crescer | Seção 3 |
+| Ferramenta | Comando | O que faz | O que ela não faz |
+|---|---|---|---|
+| Relevo por erosão | item `pincel: erosao` em `terreno/`; `mesa relevo erosao` | O esqueleto (costa, degraus, serra) vira vale, garganta, ravina e escarpa de rocha dura. Mapa em ~15 s para 3072 × 3072, com rios sugeridos | Não inventa a composição: esqueleto ruim dá relevo ruim. Rio sugerido pede ajuste fino (`mesa relevo agua` aponta onde) |
+| Fotógrafo | `mesa foto [ids]`, pontos em `fotos.yaml` | Fotos do jogo com hora, distância e folha antes/depois (~10 a 40 s por ponto) | Abre uma janela do jogo e acorda a tela. Uma instância por vez |
+| Distritos | `distritos/<d>/` ([`MESA_FORMATO.md`](MESA_FORMATO.md)) | Um autor por pasta; chão, bioma (céu, névoa, som) e marcas próprios, fronteira misturada; recusa quem mexe fora do seu | Os biomas dos 8 distritos ainda não foram desenhados (`design/biomes/`) |
+| Recolher | `mesa recolher` | Seção 4 | |
+| Censo | `mesa censo <lugar> [--criar]` | Seção 5 | Não julga se o texto é bom |
+| Repetição | `mesa repeticao [lugar]` | Compara planta, telhado, material e código; girar, espelhar, repintar ou mudar o tamanho não disfarça | Só avisa; o olho é do crítico |
+| Cenas | `mesa cenas [folha, sugerir]` | Propõe lugares por motivo; o usuário aceita na página | A biblioteca tem só 3 exemplos |
+| Mundo e regiões | `mundo/mundo.yaml` | Seção 3 | |
 
 **Mods de fora.** Nenhum é necessário para o agente trabalhar.
 
 - **Axiom: não.** Só foi achado para Fabric; o projeto é NeoForge.
-- **WorldEdit: opcional, para o usuário** editar à mão. Há versão para NeoForge 1.21.1. Só depois do Recolher.
+- **WorldEdit: opcional, para o usuário** editar à mão. Há versão para NeoForge 1.21.1. O que ele muda é anotado e recolhido.
 - **Distant Horizons: testar na fatia 1.** O horizonte da seção 2 precisa ser visto a mais de 500 blocos, e o jogo
   normal não mostra isso. É mod de cliente, então o jogador também teria de instalar. O plano B são silhuetas dos
   marcos desenhadas pelo nosso mod, como as ilhas distantes do `ATO_1.md`.
@@ -216,7 +216,7 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 
 | Fase | Entrega | Portão |
 |---|---|---|
-| **F0. Chão firme** | Moldura do mundo, várias regiões, trava e Recolher, fotógrafo | **U**: os testes das seções 3 e 4 |
+| **F0. Ferramentas** (**pronta**, 2026-12-27) | Moldura do mundo, várias regiões, trava e Recolher, fotógrafo, erosão, distritos, censo, repetição, cenas | Provas nas seções 3 e 4 |
 | **F1. Relevo grosso** | 3 versões da campina inteira, sem obra. Depois, as escarpas da escolhida | **U**: escolhe uma; aprova as escarpas em foto |
 | **F2. Distritos** | As 8 fichas; pele, árvores, névoa e som. Primeiro só Várzea, Mesa e Costa | **U**: primeira caminhada no jogo; teste do vanilla |
 | **F3. Vau** | Censo, casas-modelo, a rua piloto de 6 casas, a vila, cenas | **U**: a rua; depois a vila |
@@ -250,7 +250,7 @@ ver casa repetida e com cada distrito reconhecível numa foto sem legenda.
 - Cada autor trabalha numa cópia própria (worktree sem ramo, para respeitar o `CLAUDE.md`) e entrega um patch. Só o
   coordenador grava no `main`.
 - `worldgen/out/` guarda um chão só, o da última montagem. Cada cópia tem o seu, e ninguém lê o do outro.
-- `marcas.json` e `formas.yaml` são arquivos únicos. Antes da F2, separar por distrito; até lá, só o coordenador edita.
+- Cada distrito tem a sua pasta. O que é da região (`terreno/formas.yaml`, `agua/` dos rios grandes) só o coordenador edita.
 - As fotos passam por uma fila, porque o jogo roda um de cada vez.
 
 ### 9.4 A tarefa que um autor recebe
@@ -269,20 +269,26 @@ pronto quando: checagens que passam + parecer do crítico
 ### 9.5 O ciclo de cada entrega
 
 1. O autor faz e olha a prévia rápida.
-2. Checagens automáticas: `mesa validar`, `relevo agua`, inspetor, repetição.
+2. Checagens automáticas: `mesa validar`, `mesa relevo agua`, inspetor, `mesa repeticao`.
 3. Fotos do jogo nos pontos fixos.
 4. O crítico **compara duas imagens** (nova e anterior, ou nova e referência) e diz qual é melhor e por quê. Nota de 0 a
    10 não vale: modelo dá nota alta para si mesmo.
 5. No máximo 3 voltas. Sem convencer, sobe para o usuário com o problema dito, em vez de mais uma volta.
 6. O usuário recebe uma folha, não uma lista de arquivos.
 
-### 9.6 Por onde a F0 começa
+### 9.6 Por onde a F1 começa
 
-1. **Primeiro, sozinha: a trava e a cópia (seção 4, item 1).** O hash novo é diferente do antigo em todas as áreas, então
-   o primeiro `construir` depois dele refaz o save inteiro uma vez. **No `ensaio` há coisa feita pelo usuário:** copiar o
-   save e perguntar antes.
-2. Depois, em paralelo: moldura e hash; Recolher; fotógrafo; erosão na Mesa. Moldura e erosão tocam `montar.py`: a
-   moldura entra primeiro.
+1. **Criar a vitrine da campina:** `vitrines/campina/vitrine.yaml` com `mundo: {oficial: true}`, origem (-1536, -1536) e
+   tamanho 3072 × 3072. Ela já está na lista `regioes`, mas a pasta não existe. O `ensaio` não muda.
+2. **Três versões do relevo, em paralelo e em pastas separadas** (três vitrines de rascunho, fora da lista `regioes`). Cada
+   uma parte de uma **composição** diferente em cima dos 8 distritos e do mapa da história: de onde se vê o quê, o que é
+   alto, por onde o rio passa. O esqueleto é pouco (6 a 12 itens) e a erosão faz o resto. Comece com `celula: 8`.
+3. **Mostrar ao usuário:** o mapa de cada uma e as mesmas 5 fotos do jogo (`mesa foto`, pontos iguais nas três, dois deles
+   de longe). Ele escolhe. Só depois vêm as escarpas, com portão próprio (seção 2.2).
+4. **Travar o chão:** com a F1 aprovada, os 8 `distrito.yaml` com contorno em cima do relevo escolhido. Daí a F2 anda em
+   paralelo.
+5. O save do mundo oficial (`run-server/oficial`) nasce no primeiro `construir` da campina. Até a F1 fechar, use saves de
+   rascunho.
 
 ## 10. Decisões
 

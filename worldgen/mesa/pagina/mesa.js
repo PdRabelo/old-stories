@@ -210,6 +210,7 @@ async function vigia() {
   } catch (e) { status("sem servidor", true); }
 }
 
+const alvoDe = id => (EST.cenas.some(c => c.id === id) ? "cena:" : "construcao:") + id;
 async function planta(cid) {
   if (!plantas.has(cid)) {
     plantas.set(cid, null);
@@ -731,7 +732,7 @@ function clique(e) {
     $("#dir textarea")?.focus(); return;
   }
   if (ferr === "construcao" && $("#cons").value) {
-    const nova = { id: proximoId(), tipo: "posicao", alvo: "construcao:" + $("#cons").value, autor: "usuario",
+    const nova = { id: proximoId(), tipo: "posicao", alvo: alvoDe($("#cons").value), autor: "usuario",
                    estado: "aceita", pontos: [b], rotacao: girar };
     muda(() => marcas.push(nova)); selId = nova.id; usa("sel");
   }
@@ -1339,7 +1340,8 @@ $("#cons").onchange = () => { planta($("#cons").value); pinta(); };
     $("#classe-area").innerHTML = EST.classes.area.filter(c => c !== "lote").map(c => `<option>${c}</option>`).join("");
     $("#classe-linha").innerHTML = EST.classes.linha.map(c => `<option>${c}</option>`).join("");
     const cons = EST.construcoes.filter(c => c.tem_planta);
-    $("#cons").innerHTML = cons.map(c => `<option value="${esc_(c.id)}">${esc_(c.id)} (${esc_(c.funcao)})</option>`).join("");
+    $("#cons").innerHTML = cons.map(c => `<option value="${esc_(c.id)}">${esc_(c.id)} (${esc_(c.funcao)})</option>`).join("") +
+      (EST.cenas.length ? `<optgroup label="cenas">${EST.cenas.map(c => `<option value="${esc_(c.id)}">${esc_(c.id)}: ${esc_(c.historia)}</option>`).join("")}</optgroup>` : "");
     if (!EST.regiao) { status("sem o olho de região: rode 'python -m mesa terreno'", true); return; }
     INFO = await (await fetch("regiao/info.json")).json();
     [TX, TZ] = INFO.tamanho;

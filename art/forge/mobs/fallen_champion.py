@@ -20,6 +20,7 @@ import numpy as np
 from forge.mobs import fallen_macula as MAC
 from forge.mobs import fallen_shade as FS
 from forge.mobs import fallen_swords as SW
+from forge.sound.trilha import obra as TRILHA
 
 from forge.core import (Model, Paint, edge_ao, face_shade, grain, smoothstep, cell_rand, worley3,
                         ramp_color, mix, shade, lab_of, to_rgb)
@@ -114,6 +115,12 @@ def sword(m, B):
     """A espada do campeão de torneio (variantes em fallen_swords.py; SWORD escolhe), com a fita da filha. O pivô (a
     mão) e o pomo (onde as duas mãos pousam no perch) ficam onde estavam: as animações não mudam."""
     SW.champion_sword(m, B, SWORD_X, SWORD)
+    # a fita solta do fim (ver o bloco END): um gomo por osso, parados dentro do peito
+    m.bone("fita", "root", (0, 0, 0))
+    for i in range(FITA_N):
+        m.bone(f"fita_{i}", "fita", (0, 20.0, 0.25 * (i - FITA_N // 2)))
+        m.card(f"fita_{i}", f"fita_{i}:tira", (-FITA_W / 2, 20.0 - FITA_SEG / 2, 0.25 * (i - FITA_N // 2)),
+               (FITA_W / 2, 20.0 + FITA_SEG / 2, 0.25 * (i - FITA_N // 2)), "ribbon_strip")
 
 
 def scabbard(m, B):
@@ -172,7 +179,7 @@ def ramps(m):
     m.ramp("vinho", "corpo", chroma=0.45, light=-0.14)
     m.ramp("vinho_gasto", "corpo", chroma=0.25, light=-0.08)
     m.ramp("latao", "chama", chroma=0.35, light=-0.05)
-    m.ramp("fita", "veu", chroma=0.35, light=0.16)
+    m.ramp("fita", "veu", chroma=0.95, light=0.02, hue=42)         # azul de verdade: a última fala dele é sobre ela
     # a sombra: miolo quase preto-violeta (Abismo), borda fria e clara que acende (o contorno de um espectro)
     m.ramp("sombra", "macula", chroma=0.30, light=-0.10)
     m.ramp("sombra_funda", "macula", chroma=0.35, light=-0.20)
@@ -409,6 +416,15 @@ def paint(m):
     def _(c):
         a = np.where(c["fy"] < 0.2, (np.abs(c["fz"] - 0.5) > 0.2).astype(float), 1.0)
         return out(rc(c, "fita", 0.50), c, alpha=a)
+
+    @m.face_material("ribbon_strip")
+    def _(c):
+        # a ponta de baixo tem o corte em V; os gomos alternam um tom, para a dobra aparecer
+        i = int(c["cube"].bone.rsplit("_", 1)[1])
+        a = np.ones((c["h"], c["w"]))
+        if i == FITA_N - 1:
+            a = np.where(c["fy"] < 0.4, (np.abs(c["fx"] - 0.5) > 0.2).astype(float), 1.0)
+        return out(rc(c, "fita", 0.56 if i % 2 else 0.48), c, alpha=a)
 
     def cape_col(c):
         q = px(c)
@@ -868,7 +884,7 @@ VOID = dict(L=3.5, lift=0.8, drop=1.6, up=2.6, split=3.35)     # split: a sombra
 SHADE_SPLIT_POS = (0.0, 8.0, 10.0)          # onde a sombra está (shade_root, model px) quando se solta
 IAI = dict(L=5.0, sheath=0.4, cut=3.0)
 RISING = dict(L=1.1, low=0.30, hit=0.50)    # corte ascendente (R3): pune quem pula
-KNEEL_LEN = 4.0
+KNEEL_LEN = 5.4                             # = END["L"]
 HURT_LEN = 0.5
 
 
@@ -1089,6 +1105,26 @@ def stepped(table, t):
     return row[1], (row[2], row[3])
 
 
+def smear(a, cuts=(), dashes=(), fall=None, sword="sword"):
+    """O quadro borrado (2026-12-26, o que fez a mordida da sombra funcionar): no pico da velocidade o corpo perde a forma por um ou dois quadros e o
+    olho lê movimento, não pose. Só escala, e volta ao normal antes de alguém conseguir olhar para ela.
+
+    `cuts`: [(T, eixo)] a lâmina engorda no rumo em que corta (eixo do osso da espada: "x", "z"; "y" = estocada, só comprida);
+    `dashes`: [(t0, t1)] o corpo inteiro se estica no rumo do passo e amassa ao frear; `fall`: (t0, T) cai esticado de t0 a T e amassa no chão."""
+    def bump(t, a0, peak, b1):
+        return 0.0 if t <= a0 or t >= b1 else (t - a0) / (peak - a0) if t < peak else (b1 - t) / (b1 - peak)
+    for T, axis in cuts:
+        grow = {"x": V(0.95, 0.16, -0.10), "z": V(-0.10, 0.16, 0.95), "y": V(-0.12, 0.34, -0.12)}[axis]
+        a.add(sword, "scale", lambda t, T=T, g=grow: g * bump(t, T - 0.09, T - 0.02, T + 0.07))
+    for t0, t1 in dashes:
+        a.add("root", "scale", lambda t, t0=t0, t1=t1: V(-0.16, -0.08, 0.42) * pulse(t, t0 - 0.02, t0 + 0.04, t1 - 0.06, t1)
+              + V(0.07, 0.05, -0.13) * bump(t, t1 - 0.01, t1 + 0.04, t1 + 0.20))
+    if fall:
+        t0, T = fall
+        a.add("root", "scale", lambda t: V(-0.11, 0.27, -0.11) * pulse(t, t0, T - 0.10, T - 0.03, T)
+              + V(0.13, -0.17, 0.13) * bump(t, T - 0.01, T + 0.04, T + 0.24))
+
+
 def combo(m, name, final, echo=False):
     # com o Eco, a animação dura ECHO a mais: a sombra termina o terceiro gesto depois que o homem volta à guarda
     # (antes os golpes dela caíam depois do fim do golpe e nunca aconteciam; R0 da reforma)
@@ -1108,12 +1144,20 @@ def combo(m, name, final, echo=False):
     if final == "thrust":
         # aviso: a ponta recua para a cintura, o corpo enrola e o peso vai todo para a perna de trás
         tell = pose((2, -48, 0), (0, -2.2, 1.2), (-2, -12, 0), (6, 52, 0), arm(-18, 10, 92, -40), larm(10, -40, 40))
-        hit3 = pose((0, -15, 0), (0, -3.0, -1.0), (-18, -10, 0), (16, 25, 0), arm(85, 5, 0, -55), larm(-35, -45, 10))
+        #  o quadril e o ombro entram no golpe: a ponta vai reta ao peito de quem está na frente (antes o corpo parava de lado e ela passava 31 graus à
+        #  direita, no chão; medido em 2026-12-26). `deep`: a sobra da estocada afunda no mesmo rumo, em vez de girar além dele
+        hit3 = pose((0, 18, 0), (0, -3.0, -1.0), (-16, 18, 0), (14, -34, 0), arm(92, -4, 8, -56, 0, 5, -21), larm(-55, -40, 25))
+        deep = pose((0, 21, 0), (0, -3.3, -2.0), (-20, 20, 0), (18, -39, 0), arm(96, -4, 2, -56, 0, 5, -24), larm(-62, -44, 25))
     else:
         # aviso: a espada sobe acima do ombro; o final é uma varrida baixa de meia volta
         tell = pose((0, -62, 0), (0, -1.2, 0.5), (4, -22, 0), (0, 70, 0), arm(168, 35, 25, -5), larm(-20, -40, 30))
-        hit3 = pose((0, 60, 0), (0, -4.0, -0.5), (-20, 25, 0), (18, -60, 0), arm(70, -25, 0, -45, 0, -30),
+        #  o caminho de verdade da varrida: a espada cai atrás, à direita (`side`), cruza baixa pela frente no tick do acerto (`front`) e acaba à esquerda.
+        #  Sem essas duas chaves ela ia do alto direto para a esquerda, por trás, e o golpe acertava com a lâmina acima do ombro (medido em 2026-12-26)
+        side = pose((0, -64, 0), (0, -3.0, 0.5), (-10, -28, 0), (8, 62, 0), arm(65, 41, 4, -47, 1, 20, 11), larm(-30, -50, 25))
+        front = pose((0, 0, 0), (0, -3.8, -0.8), (-16, 0, 0), (14, 0, 0), arm(84, 6, 4, -50, 0, -2, 3), larm(-35, -55, 15))
+        hit3 = pose((0, 58, 0), (0, -4.0, -0.5), (-18, 26, 0), (18, -60, 0), arm(74, -28, 2, -47, 0, -25, 13),
                     larm(-40, -60, 10))
+        deep = over(tell, hit3, 0.10)
     after = edit(hit3, body={"rot": hit3["body"]["rot"] * 0.7, "pos": hit3["body"]["pos"] * 0.6})
     T = COMBO_FEET[final]
     turn = COMBO_YAW.get(final, [])
@@ -1129,16 +1173,25 @@ def combo(m, name, final, echo=False):
               h2: F(hit2, h2, "easeInQuad"), h2 + 0.06: F(over(up2, hit2), h2 + 0.06, "snap"),
               1.05: F(hit2, 1.05),
               h3 - 0.22: F(tell, h3 - 0.22, "windup"), h3 - 0.08: F(tell, h3 - 0.08, "out"),
-              h3: F(hit3, h3, "easeInCubic"), h3 + 0.06: F(over(tell, hit3, 0.10), h3 + 0.06, "snap"),
+              h3: F(hit3, h3, "easeInCubic"), h3 + 0.06: F(deep, h3 + 0.06, "snap"),
               h3 + 0.18: F(after, h3 + 0.18), 1.75: F(mixp(after, G, 0.5), 1.75), COMBO_LEN: F(G, COMBO_LEN)}
+    if final != "thrust":
+        #  o tronco sai na frente do braço (LEAD), então a lâmina cruza a frente ~0,05 s antes da chave: por isso `front` fica no próprio h3
+        for t in (h3 - 0.08, h3, h3 + 0.06, h3 + 0.18):
+            del frames[t]
+        frames.update({h3 - 0.19: F(tell, h3 - 0.19, "out"), h3 - 0.10: F(side, h3 - 0.10, "easeInQuad"), h3 - 0.01: F(front, h3, "linear"),
+                       h3 + 0.05: F(hit3, h3, "linear"), h3 + 0.12: F(deep, h3 + 0.12, "snap"), h3 + 0.22: F(after, h3 + 0.22)})
+        frames = dict(sorted(frames.items()))
     if echo:
         frames[L] = F(G, COMBO_LEN)
     ff = posekeys(a, frames, lead=LEAD)
     plant(a, ff)
     cape_follow(a, 1.3)
+    smear(a, [(h1, "z"), (h2, "x"), (h3, "y" if final == "thrust" else "x")])
     if echo:
         shade_echo(a, ECHO)
         shade_act(a, [(h1 + ECHO, "cut"), (h2 + ECHO, "sweep"), (h3 + ECHO, "thrust" if final == "thrust" else "sweep")])
+        smear(a, [(h1 + ECHO, "z"), (h2 + ECHO, "x"), (h3 + ECHO, "y" if final == "thrust" else "x")], sword="shade_sword")
     kind, w = ("fill", 0.45) if final == "thrust" else ("alt", 0.5)
     rune_pattern(a, runes(m, "sword"), [(kind, h3 - w, h3, None)])
     if echo:
@@ -1167,6 +1220,7 @@ def delayed_cut(m, name="delayed_cut", dash=None, echo=False):
     ff = posekeys(a, frames)
     plant(a, ff)
     cape_follow(a, 2.0)
+    smear(a, dashes=[(t0, t1)])
     if echo:
         shade_echo(a, ECHO)
     rune_pattern(a, runes(m, "sword"), [("fill_rev", D["line"], t0, None), ("blink", D["cut"] - 0.15, D["cut"] + 0.1,
@@ -1225,6 +1279,7 @@ def wind_fan(m, name="wind_fan", echo=False):
         return off, p
     plant(a, fn=feet)
     cape_follow(a, 2.0)
+    smear(a, [(c1 + 0.03, "z"), (c2 + 0.03, "x"), (c3 + 0.03, "z")], fall=(W["land"] - 0.16, W["land"]))
     if echo:
         shade_echo(a, ECHO)
         shade_act(a, [(c1 + ECHO, "cut"), (c2 + ECHO, "sweep"), (c3 + ECHO, "slam")])
@@ -1277,6 +1332,7 @@ def riposte(m):
                       L: at(guard(), (2.75, -4.5), ((3.75, 0, -1.5), (2.25, 0, -7.5)))}, lead=LEAD)
     plant(a, ff)
     cape_follow(a, 1.5)
+    smear(a, [(h, "z")])
     rune_pattern(a, runes(m, "sword"), [("guard", 0.0, h + 0.1, None)])
 
 
@@ -1300,6 +1356,7 @@ def rising_cut(m):
                       L: at(G, -4.0, ((1, 0, -1.0), (-0.5, 0, -7.0)))}, lead=LEAD)
     plant(a, ff, reg=0.06)
     cape_follow(a, 1.6)
+    smear(a, [(h, "z")])
     rune_pattern(a, runes(m, "sword"), [("blink", lo - 0.1, h, None)])
     return a
 
@@ -1347,6 +1404,7 @@ def pillar_leap(m, name="pillar_leap"):
     cape_follow(a, 2.0)
     a.add(["cape_1", "cape_2", "cape_3"], "rot", lambda t, i: V(-25 * pulse(t, P_["apex"], P_["hit"] - 0.1,
                                                                             P_["hit"], P_["hit"] + 0.2), 0, 0))
+    smear(a, [(P_["hit"], "y")], fall=(P_["hit"] - 0.30, P_["hit"]))
     rune_pattern(a, runes(m, "sword"), [("strobe", P_["jump"], P_["hit"], None)])
     return a
 
@@ -1385,6 +1443,7 @@ def pillar_ricochet(m, name="pillar_ricochet"):
                       P_["cut"]: slide, L: G})
     plant(a, ff, reg=0.06)
     cape_follow(a, 2.0)
+    smear(a, dashes=[(P_["push"], P_["dash1"])])
     rune_pattern(a, runes(m, "sword"), [("strobe", 0.0, P_["cut"], None)])
     return a
 
@@ -1414,6 +1473,7 @@ def cross_cut(m):
                       b0 - 0.02: low2, b1: slide2, C["boom"] - 0.05: slide2, C["boom"] + 0.15: flick, L: G})
     plant(a, ff)
     cape_follow(a, 2.0)
+    smear(a, dashes=[C["d1"], C["d2"]])
     shade_echo(a, ECHO)
     # ela corta junto da primeira linha e, no estouro do X, bate as garras e a espada no chão (o X acende)
     shade_act(a, [(a1 + ECHO, "cut"), (C["boom"], "slam")])
@@ -1440,6 +1500,7 @@ def fissure(m):
                       L: at(G, -4.0, ((1, 0, -1), (-0.5, 0, -7)))}, lead=LEAD)
     plant(a, ff)
     cape_follow(a, 1.6)
+    smear(a, [(F["hit"], "y")])
     # a sombra crava a dela com as duas mãos, golpe próprio (o eco copiado do gesto dele deixava a lâmina dela
     # apontada para trás: a espada dela repousa pendendo, não em guarda): sobe as duas mãos acima do elmo enquanto
     # ele crava, e desce em bote com a ponta à frente e para baixo
@@ -1589,33 +1650,420 @@ def wake(m):
     cape_follow(a)
 
 
+# ---- o fim (parecer 2026-12-25: a espada aparecia cravada e a fita era um desenho caindo)
+# Ela é arrancada das costas dele (tranco), ele cambaleia com a ponta da espada de bengala, junta as duas mãos no punho,
+# ergue e CRAVA com o corpo inteiro (um joelho cai junto). Tenta se levantar pela espada, não consegue, cai nos dois
+# joelhos pendurado nela. A fita se desata do punho, cai planando diante do rosto dele, e a mão esquerda vai buscá-la e
+# não alcança. A espada, da hora em que as mãos a pegam, tem caminho PRÓPRIO no mundo (as mãos vão até ela por IK): por
+# isso ela não patina no chão quando o corpo cai.
+END = dict(tear=0.14, cane=0.46, grab=1.18, high=1.46, plunge=1.60, knee=1.96, rise=2.36, fall=2.62, slip=2.80,
+           untie=3.00, reach=4.45, L=5.4)
+SWORD_TIP = (6.0, -10.25, 0.0)
+SWORD_HAND = (6.0, 11.0, 0.0)
+SWORD_HAND_L = (6.0, 15.0, 0.0)
+END_GRIP = 1.75                              # as mãos sobem no punho: a guarda em cruz e o nó da fita ficam à vista
+SINK = 3.5                                   # quanto a lâmina entra no chão
+PLANTED = (1.5, -SINK, -10.5)                # a ponta, no mundo do modelo
+FITA_N, FITA_SEG, FITA_W = 7, 1.5, 1.5       # a fita solta: tiras de carta, uma por osso
+FITA_REST = (-4.5, 0.0, -14.0)               # onde ela pousa
+
+
+def euler_near(R, prev=None):
+    """Matriz de rotação -> ângulos da autoria (rot3: Z, depois Y, depois X), na volta mais próxima de `prev`."""
+    y = math.asin(max(-1.0, min(1.0, -R[2, 0])))
+    x, z = math.atan2(R[2, 1], R[2, 2]), math.atan2(R[1, 0], R[0, 0])
+    e = np.degrees([x, y, z])
+    if prev is None:
+        return e
+    alt = np.array([e[0] + 180.0, 180.0 - e[1], e[2] + 180.0])
+    best = None
+    for c in (e, alt):
+        c = c + 360.0 * np.round((prev - c) / 360.0)
+        if best is None or np.abs(c - prev).sum() < np.abs(best - prev).sum():
+            best = c
+    return best
+
+
+def _quat(R):
+    w = math.sqrt(max(0.0, 1 + R[0, 0] + R[1, 1] + R[2, 2])) / 2
+    x = math.sqrt(max(0.0, 1 + R[0, 0] - R[1, 1] - R[2, 2])) / 2
+    y = math.sqrt(max(0.0, 1 - R[0, 0] + R[1, 1] - R[2, 2])) / 2
+    z = math.sqrt(max(0.0, 1 - R[0, 0] - R[1, 1] + R[2, 2])) / 2
+    return np.array([w, math.copysign(x, R[2, 1] - R[1, 2]), math.copysign(y, R[0, 2] - R[2, 0]),
+                     math.copysign(z, R[1, 0] - R[0, 1])])
+
+
+def slerp3(A, B, u):
+    """Mistura duas rotações (matrizes 3x3) pelo caminho mais curto."""
+    p, q = _quat(A), _quat(B)
+    d = float(p @ q)
+    if d < 0:
+        q, d = -q, -d
+    if d > 0.9995:
+        r = p + (q - p) * u
+    else:
+        th = math.acos(min(1.0, d))
+        r = (math.sin((1 - u) * th) * p + math.sin(u * th) * q) / math.sin(th)
+    w, x, y, z = r / np.linalg.norm(r)
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def path(frames, t):
+    """Caminho por quadros {t: (vetor, ease)}: o ease molda o trecho que TERMINA no quadro."""
+    ts = sorted(frames)
+    if t <= ts[0]:
+        return V(*frames[ts[0]][0])
+    for p, q in zip(ts, ts[1:]):
+        if t <= q:
+            u = (t - p) / (q - p)
+            e = frames[q][1]
+            u = {"in": u ** 2.6, "out": 1 - (1 - u) ** 2.4, "lin": u}.get(e, smooth(u))
+            return V(*frames[p][0]) + (V(*frames[q][0]) - V(*frames[p][0])) * u
+    return V(*frames[ts[-1]][0])
+
+
+def shiver(t, seed=0.0):
+    """Tremor de braço cansado, -1 a 1 (sem repetir em período curto)."""
+    return 0.6 * math.sin(TAU * 11.3 * t + seed) + 0.4 * math.sin(TAU * 17.9 * t + 2.1 * seed)
+
+
+def end_sword(t):
+    """A espada no mundo durante o fim: (ponta, rotação). Rotação zero = lâmina a prumo, a guarda em cruz de frente
+    para quem o derrotou. rot X + = o pomo cai para o lado dele."""
+    E = END
+    tip = path({E["cane"]: ((8.5, 0.0, -13.0), None), 0.80: ((7.5, 0.0, -16.5), "out"),
+                1.02: ((3.5, 3.0, -12.0), None), E["grab"]: ((0.8, 6.2, -9.6), None),
+                E["high"]: ((0.6, 7.8, -9.2), "out"), E["plunge"]: (PLANTED, "in")}, t)
+    rx = path({E["cane"]: ((44, 0, 6), None), 0.80: ((50, 0, 5), "out"), 1.02: ((26, 0, 2), None),
+               E["grab"]: ((11, 0, 0), None), E["high"]: ((17, 0, 0), "out"), E["plunge"]: ((-2, 0, 0), "in"),
+               E["knee"]: ((2, 0, 0), None), E["rise"]: ((-5, 0, 1.5), None), E["fall"]: ((10, 0, -2), "in"),
+               2.76: ((13, 0, -3), "out"), 3.05: ((8, 0, -2), None), E["L"]: ((8, 0, -2), None)}, t)
+    if E["grab"] - 0.05 < t < E["plunge"]:                       # segura no alto, tremendo
+        k = smooth((t - E["grab"] + 0.05) / 0.15)
+        rx = rx + V(0.9 * shiver(t), 0, 0.9 * shiver(t, 1.3)) * k
+        tip = tip + V(0.12 * shiver(t, 2.0), 0.15 * shiver(t, 0.7), 0) * k
+    if t >= E["plunge"]:                                         # a lâmina vibra cravada
+        d = t - E["plunge"]
+        rx = rx + V(5.0 * math.exp(-7 * d) * math.sin(TAU * 8.5 * d), 0, 2.4 * math.exp(-6 * d) * math.sin(TAU * 7 * d))
+        k = pulse(t, 2.02, 2.2, E["rise"] + 0.06, E["fall"])
+        rx = rx + V(0.8 * shiver(t), 0, 0.9 * shiver(t, 1.3)) * k
+    return tip, rx
+
+
+def end_sword_matrix(t):
+    from forge.core import rot3
+    tip, rx = end_sword(t)
+    turn = rot3((0.0, 90.0, 0.0))                                # o fio da lâmina na largura do corpo
+    yaw = rot3((0.0, 24.0 * (1 - smooth((t - 0.8) / 0.38)), 0.0))
+    R = rot3(rx) @ yaw @ turn
+    M = np.eye(4)
+    M[:3, :3] = R
+    if t >= END["plunge"]:                                       # inclina em volta do ponto em que entra no chão
+        G = V(tip[0], 0.0, tip[2])
+        M[:3, 3] = G - R @ (V(*SWORD_TIP) + V(0, SINK, 0))
+    else:
+        M[:3, 3] = tip - R @ V(*SWORD_TIP)
+    return M
+
+
+END_FEET = {                                 # lado: {t: ((deslocamento, ponta do pé), ease)}; -90 = o peito do pé no chão
+    "r": {0.0: ((1.0, 0, 3.0, 0), None), 0.10: ((1.0, 0, 3.0, 0), None), 0.24: ((1.6, 0, 4.6, 0), "out"),
+          0.62: ((1.6, 0, 4.6, 0), None), 0.74: ((1.5, 1.2, 3.2, -25), None), 0.88: ((1.4, 0, 1.6, 0), "in"),
+          1.46: ((1.4, 0, 1.6, 0), None), 1.60: ((1.3, 0.8, 2.0, -72), "in"), 1.96: ((1.3, 0.9, 2.0, -78), None),
+          2.36: ((1.3, 0.4, 2.0, -55), None), 2.62: ((1.2, 1.0, 1.2, -88), "in"), 9.0: ((1.2, 1.0, 1.2, -88), None)},
+    "l": {0.0: ((-0.5, 0, -3.0, 0), None), 0.24: ((-0.5, 0, -3.0, 0), None), 0.35: ((-0.8, 2.0, -5.4, 14), None),
+          0.46: ((-1.0, 0, -7.4, 0), "in"), 1.48: ((-1.0, 0, -7.4, 0), None), 1.54: ((-1.1, 0.9, -8.0, 10), None),
+          1.60: ((-1.2, 0, -8.6, 0), "in"), 2.44: ((-1.2, 0, -8.6, 0), None), 2.54: ((-1.3, 0.8, -4.0, -40), None),
+          2.64: ((-1.3, 1.0, 0.7, -88), "lin"), 9.0: ((-1.3, 1.0, 0.7, -88), None)},
+}
+
+
+def end_feet(t, side):
+    v = path(END_FEET[side], t)
+    return v[:3], float(v[3])
+
+
+def end_frames():
+    """Os quadros do corpo. O braço direito (e o esquerdo de `grab` em diante) seguem a espada por IK; os ângulos
+    daqui só dizem para que lado o cotovelo dobra."""
+    E = END
+    B = lambda body, pos, chest, head, ar, al, fr=30, fl=30: {
+        "body": {"rot": V(*body), "pos": V(*pos)}, "chest": {"rot": V(*chest)}, "head": {"rot": V(*head)},
+        "arm_r": {"rot": V(*ar)}, "forearm_r": {"rot": V(fr, 0, 0)}, "sword": {"rot": V(-25, 0, -10)},
+        "arm_l": {"rot": V(*al)}, "forearm_l": {"rot": V(fl, 0, 0)}}
+    last = B((-5, 0, 0), (0, -7.0, 0.2), (-31, 13, -7), (-24, 14, 4), (75, 0, -10), (62, 0, 4), 25, 12)
+    return last, {
+        0.0: tired_guard(),
+        E["tear"]: (B((13, -14, 0), (0, -0.9, 2.4), (20, -6, 5), (26, 8, 8), (2, 0, 30), (-34, 0, -46), 18, 34), "out"),
+        0.27: (B((6, -14, -3), (0, -1.6, 1.0), (4, 2, 2), (10, 6, -6), (12, 0, 24), (-10, 0, -40), 20, 40), None),
+        E["cane"]: (B((-15, -10, -5), (0.4, -3.2, -2.4), (-22, 8, 5), (-16, 4, -9), (30, 0, 12), (24, 0, -30), 24, 30),
+                    "in"),
+        0.60: (B((-13, -4, -3), (0.5, -3.6, -2.8), (-20, 6, 3), (-20, 2, -6), (34, 0, 12), (14, 0, -26), 24, 34), "out"),
+        0.86: (B((-6, 4, 3), (0.2, -2.6, -2.6), (-13, -4, -3), (-10, -4, 5), (46, 0, 4), (34, 0, -8), 34, 42), None),
+        E["grab"]: (B((3, 0, 0), (0, -1.4, -2.4), (6, 0, 0), (4, 0, 0), (78, 0, -12), (84, 0, 12), 48, 48), None),
+        E["high"]: (B((7, 0, 0), (0, -0.7, -1.9), (12, 0, 0), (-4, 0, 2), (92, 0, -12), (98, 0, 12), 40, 40), "out"),
+        E["plunge"]: (B((-13, 0, 0), (0, -4.6, -3.0), (-30, 0, 0), (-10, 0, 0), (66, 0, -12), (72, 0, 12), 40, 40), "in"),
+        1.70: (B((-15, 0, 0), (0, -5.0, -3.2), (-35, 0, 0), (-24, 0, 0), (66, 0, -12), (72, 0, 12), 50, 50), "out"),
+        E["knee"]: (B((-6, 0, 0), (0, -4.0, -2.8), (-19, 0, 2), (-22, 0, 3), (70, 0, -12), (76, 0, 12), 46, 46), None),
+        2.12: (B((-7, 0, 0), (0, -4.0, -2.9), (-22, 0, 2), (-18, 0, 2), (70, 0, -12), (76, 0, 12), 50, 50), None),
+        E["rise"]: (B((-11, 0, -2), (0.4, -2.5, -3.4), (-12, 0, -3), (6, 0, -4), (62, 0, -12), (68, 0, 12), 30, 30), None),
+        2.43: (B((-11, 0, -2), (0.4, -2.4, -3.4), (-11, 0, -3), (8, 0, -4), (62, 0, -12), (68, 0, 12), 30, 30), None),
+        E["fall"]: (B((-3, 0, 2), (0, -7.0, 0.0), (-20, 0, 3), (-16, 0, 6), (88, 0, -10), (94, 0, 10), 18, 18), "in"),
+        2.74: (B((-3, 0, 2), (0, -7.4, 0.2), (-31, 0, 4), (-34, 0, 8), (92, 0, -10), (92, 0, 6), 20, 18), "out"),
+        3.05: (B((-3, 0, 1), (0, -7.0, 0.2), (-22, 2, 3), (-30, 0, 6), (84, 0, -10), (20, 0, -4), 20, 14), None),
+        3.45: (B((-3, 0, 1), (0, -7.0, 0.2), (-20, 3, 2), (-14, 8, 4), (82, 0, -10), (16, 0, -4), 20, 14), None),
+        3.95: (B((-3, 0, 0), (0, -7.0, 0.2), (-23, 7, -2), (-18, 14, 3), (80, 0, -10), (24, 0, -2), 22, 16), None),
+        E["reach"]: (B((-6, 0, 0), (0, -6.9, 0.0), (-36, 15, -9), (-6, 14, 2), (74, 0, -10), (74, 0, 6), 26, 6), None),
+        4.62: (B((-6, 0, 0), (0, -6.9, 0.0), (-37, 15, -9), (-8, 14, 2), (74, 0, -10), (74, 0, 6), 26, 6), None),
+        4.95: (B((-5, 0, 0), (0, -7.0, 0.2), (-32, 13, -7), (-22, 14, 4), (75, 0, -10), (62, 0, 4), 25, 12), "in"),
+        E["L"]: last,
+    }
+
+
+def end_hands(a, sword_w, left, clock=lambda t: t):
+    """A espada no caminho dela e as mãos no punho: guarda a matriz de cada quadro, resolve os braços até ela e só então
+    põe a espada na mão (local = inversa do antebraço vezes a espada no mundo).
+    sword_w(t): 0 = a espada segue o braço, 1 = segue end_sword. left(t, M) -> (ponto no mundo, peso). clock: em que
+    instante do fim a espada está (o laço `defeated` fica parado no último)."""
+    from forge.core import rot3
+    fk = FK(a.m)
+    chain = fk.chain("sword")
+    W = {}
+
+    def grab(anim, ts, data):
+        for i, t in enumerate(ts):
+            pose = {k: v[i][1] for k, v in data.items()}
+            A, w = fk.mat(chain, pose), sword_w(t)
+            if w > 0:
+                S = end_sword_matrix(clock(t))
+                M = np.eye(4)
+                M[:3, :3] = slerp3(A[:3, :3], S[:3, :3], w)
+                g = V(*SWORD_HAND) + V(0, END_GRIP * w, 0)
+                h0, h1 = (A @ np.r_[SWORD_HAND, 1.0])[:3], (S @ np.r_[g, 1.0])[:3]
+                M[:3, 3] = h0 + (h1 - h0) * w - M[:3, :3] @ g
+                A = M
+            W[t] = A
+        return data
+
+    def put(anim, ts, data):
+        rest, piv = V(*a.m.bones["sword"].rot), V(*a.m.bones["sword"].pivot)
+        rot = data.setdefault(("sword", "rotation"), [(t, np.zeros(3)) for t in ts])
+        pos = data.setdefault(("sword", "position"), [(t, np.zeros(3)) for t in ts])
+        prev = None
+        for i, t in enumerate(ts):
+            if sword_w(t) <= 0:
+                prev = rot[i][1] + rest
+                continue
+            pose = {k: v[i][1] for k, v in data.items()}
+            L = np.linalg.inv(fk.mat(chain[:-1], pose)) @ W[t]
+            prev = euler_near(L[:3, :3], prev)
+            rot[i] = (t, prev - rest)
+            pos[i] = (t, (L @ np.r_[piv, 1.0])[:3] - piv)
+        return data
+
+    a.post.append(grab)
+    at_hand = lambda t: ((W[t] @ np.r_[V(*SWORD_HAND) + V(0, END_GRIP * sword_w(t), 0), 1.0])[:3], None,
+                         1.0 if sword_w(t) > 0 else 0.0)
+
+    def at_left(t):
+        p, w = left(t, W[t])
+        return p, None, w
+    arms = []
+    for s, x, fn in (("r", 6.0, at_hand), ("l", -6.0, at_left)):
+        arms.append(dict(chain=[f"arm_{s}", f"forearm_{s}"], target=fn, end=(x, 11.0, 0.0), base=(0.0, 0.0, 0.0),
+                         dofs=[(f"arm_{s}", "rot", 0), (f"arm_{s}", "rot", 1), (f"arm_{s}", "rot", 2),
+                               (f"forearm_{s}", "rot", 0)],
+                         limits={(f"forearm_{s}", "rot", 0): (-6.0, 135.0)}))
+    leg_ik(a, arms, reg=0.05)
+    a.post.append(put)
+
+
+def end_left(t, M):
+    """A mão esquerda: no punho até ele cair, escorrega pela lâmina, pende, vai buscar a fita e não alcança."""
+    E = END
+    hilt = (M @ np.r_[SWORD_HAND_L, 1.0])[:3]
+    if t < E["slip"] - 0.08:
+        return hilt, smooth((t - 0.80) / (E["grab"] - 0.84))
+    P = {E["slip"] - 0.08: (tuple(hilt), None), 2.92: ((-1.0, 11.5, -9.0), "in"), 3.08: ((-5.4, 4.0, -5.6), "in"),
+         3.22: ((-6.2, 3.4, -4.0), "out"), 3.36: ((-6.0, 3.3, -4.8), None), 3.95: ((-6.0, 3.3, -4.8), None),
+         E["reach"]: ((-5.2, 4.2, -11.4), None), 4.62: ((-5.2, 4.0, -11.5), None),
+         4.82: ((-5.4, 2.2, -10.2), "in"), E["L"]: ((-5.4, 2.2, -10.2), None)}
+    p = path(P, t)
+    k = pulse(t, 4.0, E["reach"], 4.62, 4.80)
+    return p + V(0.10 * shiver(t), 0.16 * shiver(t, 1.1), 0) * k, 1.0
+
+
+def fall_of_ribbon():
+    """A fita de verdade: uma tira de FITA_N gomos simulada (gravidade, ar que segura muito mais a face que o fio, o chão
+    que a amassa), do punho até o chão. Simula no plano (avanço, altura) e gira o plano devagar no mundo. Devolve
+    fn(t) -> lista de (centro, rotação, visível) por gomo."""
+    n, seg = FITA_N + 1, FITA_SEG
+    t0, free = END["untie"] - 0.24, 3                            # ela já pende 3 gomos do nó; o resto escorrega do punho
+    dt, steps = 1 / 900.0, int((END["L"] - (END["untie"] - 0.24)) * 900) + 2
+    x = np.zeros((n, 2))                                         # nó 0 = junto do punho
+    knot = lambda t: (end_sword_matrix(t) @ np.r_[7.25, 11.0, 0.0, 1.0])[:3]
+    K0 = knot(t0)
+    x[:, 1] = K0[1]
+    out = n - 1 - free                                           # nós ainda enrolados (0..out ficam no punho)
+    x[out:, 1] = K0[1] - np.arange(n - out) * seg
+    v = np.zeros_like(x)
+    g, kn, kt = 120.0, 14.0, 10.0
+    tape = []
+    paid = 0.0
+    fold = V(0.16, 0.16, 0.95, 0.30, 0.16, 0.16, 1.15, 0.50)     # pousada, ela fica com ondas de pano (altura por nó)
+    rest = np.full(n - 1, seg)
+    for s in range(steps):
+        t = t0 + s * dt
+        K = knot(t)
+        loose = t >= END["untie"]
+        if not loose:                                            # escorrega: solta mais fita, cada vez mais depressa
+            u = (t - t0) / (END["untie"] - t0)
+            paid = (n - 1 - free) * u * u
+            rest[:out] = seg * np.clip(paid - np.arange(out)[::-1], 0.0, 1.0)      # o gomo cresce para fora do punho
+        else:
+            rest[:] = seg
+        k = max(0, int(math.ceil(out - paid)) - 1) if not loose else -1
+        tan = np.zeros_like(x)
+        tan[1:-1], tan[0], tan[-1] = x[2:] - x[:-2], x[1] - x[0], x[-1] - x[-2]
+        tan /= np.maximum(np.linalg.norm(tan, axis=1), 1e-6)[:, None]
+        nor = np.stack([-tan[:, 1], tan[:, 0]], 1)
+        # um sopro que vai e vem, diferente em cada ponto da tira: é o que a faz virar em S em vez de cair reta
+        i = np.arange(n)
+        air = np.stack([24.0 * np.sin(TAU * 0.80 * (t - t0) + 0.55 * i) - 1.5 * x[:, 0].mean(),
+                        9.0 * np.sin(TAU * 0.80 * (t - t0) + 0.55 * i + 1.9)], 1)
+        rel = v - air * np.clip(x[:, 1:2] / 5.0, 0, 1)
+        acc = -kn * (rel * nor).sum(1)[:, None] * nor - kt * (rel * tan).sum(1)[:, None] * tan
+        acc[:, 1] -= g
+        v += acc * dt
+        q = x + v * dt
+        for _ in range(14):
+            d = q[1:] - q[:-1]
+            r = np.maximum(np.linalg.norm(d, axis=1), 1e-6)
+            for par in (0, 1):                                   # pares e ímpares, para a correção não brigar
+                e = d[par::2] * ((r[par::2] - rest[par::2]) / r[par::2])[:, None] * 0.5
+                q[:-1][par::2] += e
+                q[1:][par::2] -= e
+                d = q[1:] - q[:-1]
+                r = np.maximum(np.linalg.norm(d, axis=1), 1e-6)
+            d2 = q[2:] - q[:-2]                                  # ela não dobra em quina
+            r2 = np.maximum(np.linalg.norm(d2, axis=1), 1e-6)
+            e = d2 * (np.minimum(0.0, r2 - 0.84 * (rest[1:] + rest[:-1])) / r2)[:, None] * 0.10
+            q[:-2] += e
+            q[2:] -= e
+            if k >= 0:
+                q[:k + 1] = (0.0, K[1])
+            q[:, 1] = np.maximum(q[:, 1], fold)
+        v = (q - x) / dt
+        low = q[:, 1] <= fold + 0.01
+        v[low, 0] *= 0.97                                        # o chão segura
+        if not loose:
+            v[:k + 1] = 0.0
+        x = q
+        if s % 15 == 0:
+            tape.append((t, x.copy(), max(0.0, out - paid) if not loose else 0.0))
+    # tocou o chão: ela se desmancha até ficar estendida, com as ondas de pano (a simulação sozinha a deixa em pé, enrolada)
+    touch = next(t for t, X, _ in tape if t > END["untie"] and X[:, 1].min() < 1.0)
+    X = min(tape, key=lambda r: abs(r[0] - touch - 0.2))[1]
+    lie = np.stack([X[:, 0].mean() + math.copysign(1.38, X[-1, 0] - X[0, 0]) * (np.arange(n) - (n - 1) / 2), fold], 1)
+    first = np.argsort(np.argsort(X[:, 1]))                      # quem já está embaixo assenta primeiro
+    for k, (t, X, h) in enumerate(tape):
+        w = np.array([smooth((t - touch - 0.035 * j) / 0.42) for j in first])[:, None]
+        tape[k] = (t, X * (1 - w) + lie * w, h)
+    # o plano da tira vira e deriva até onde ela pousa
+    mid = lie[:, 0].mean()
+    land = touch + 0.25
+
+    def at_time(t):
+        j = min(range(len(tape)), key=lambda i: abs(tape[i][0] - t))
+        _, X, hidden = tape[j]
+        K = knot(max(t, t0)) if t < END["untie"] else knot(END["untie"])
+        u = smooth((t - END["untie"]) / (land - END["untie"]))
+        base = V(K[0], 0, K[2]) + (V(*FITA_REST) - V(K[0], 0, K[2])) * u
+        al = math.radians(-8 + 62 * smooth((t - END["untie"] + 0.1) / (land - END["untie"])))
+        w = V(math.cos(al), 0, math.sin(al))                     # a largura da fita
+        fwd = V(-math.sin(al), 0, math.cos(al))                  # o avanço do plano
+        segs = []
+        for i in range(FITA_N):
+            p, q = X[i], X[i + 1]
+            P = [base + fwd * (o[0] - mid * u) + V(0, o[1], 0) for o in (p, q)]
+            d = P[1] - P[0]
+            r = float(np.linalg.norm(d))
+            ax = -d / r if r > 1e-3 else V(0, 1, 0)
+            nm = np.cross(w, ax)
+            # no ar a tira torce em volta do próprio comprimento: a face pisca enquanto cai
+            tw = math.radians(20 + 46 * math.sin(TAU * 0.9 * (t - t0) + 0.38 * i)) * (
+                smooth((t - END["untie"]) / 0.25) * smooth(((P[0][1] + P[1][1]) / 2 - 0.8) / 3.0))
+            wt = w * math.cos(tw) + nm * math.sin(tw)
+            segs.append(((P[0] + P[1]) / 2, np.stack([wt, ax, np.cross(wt, ax)], 1), 0.0 if i + 0.7 <= hidden else 1.0))
+        return segs
+    return at_time
+
+
+_RIBBON = {}
+
+
+def ribbon_bones(a, hold=None):
+    """Os ossos da fita solta: escondidos até ela se desatar, depois cada gomo no lugar da simulação. hold: instante
+    parado (o laço `defeated`)."""
+    sim = _RIBBON.setdefault("sim", None) or fall_of_ribbon()
+    _RIBBON["sim"] = sim
+    t0, L = END["untie"] - 0.24, a.length
+    if hold is None:
+        a.keys("fita", "scale", {0.0: 0, t0 - 0.02: (0, "step"), t0: (1, "step"), L: (1, "step")})
+        a.keys(["ribbon", "ribbon_knot"], "scale", {0.0: 1, t0 - 0.02: (1, "step"), t0: (0, "step"), L: (0, "step")})
+        n = int(round((L - t0) * 30))
+        ts = [t0 + (L - t0) * i / n for i in range(n + 1)]
+    else:
+        a.keys("fita", "scale", {0.0: 1, L: 1})
+        a.keys(["ribbon", "ribbon_knot"], "scale", {0.0: 0, L: 0})
+        ts = [0.0, L]
+    prev = [None] * FITA_N
+    for t in ts:
+        for i, (c, R, on) in enumerate(sim(hold if hold is not None else t)):
+            b = f"fita_{i}"
+            e = euler_near(R, prev[i])
+            prev[i] = e
+            a.key(b, "rot", t, e, "linear")
+            a.key(b, "pos", t, c - V(*a.m.bones[b].pivot), "linear")
+            if hold is None:
+                a.key(b, "scale", t, on, "step")
+
+
+def no_loose_ribbon(m):
+    """A fita solta só existe no fim: em toda outra animação principal ela tem escala 0 (e, parada, mora dentro do
+    peito)."""
+    for name, a in m.anims.items():
+        if name not in ("kneel", "defeated") and not name.startswith("phase"):
+            a.keys("fita", "scale", {0.0: 0, a.length: 0})
+
+
 def kneel(m):
-    """Fim: dois passos sem firmeza, a espada escorrega e crava, cai de joelhos com as mãos no pomo (a pose do
-    perch, ajoelhado), cabeça baixa. Termina parado; o laço 'defeated' segura a pose."""
+    """Fim: ver o bloco END. Termina parado; o laço 'defeated' segura a pose, com a fita no chão."""
     L = KNEEL_LEN
-    a = m.anim("kneel", L)
-    T = tired_guard()
-    step = edit(T, body={"rot": V(4, -10, 6), "pos": V(0, -1.5, 0)}, head={"rot": V(-10, 10, 10)},
-                _feet={"r": (1.5, 0, 1.0), "l": (-1.0, 0, -2.0)})
-    plant_s = pose((0, 0, 0), (0, -2.0, 0), (-15, 0, 0), (-15, 0, 0), arm(40, -20, 40, -120, 0, 15), larm(20, 10, 30),
-                   ((1.0, 0, 1.0), (-1.0, 0, -1.0)))
-    knelt = kneel_pose()
-    ff = posekeys(a, {0.0: T, 0.5: step, 1.0: T, 1.4: plant_s, 2.2: knelt, L: knelt})
-    plant(a, ff, reg=0.06)
+    a = m.anim("kneel", L, fps=40)
+    _, frames = end_frames()
+    posekeys(a, {t: ({k: v for k, v in (P[0] if isinstance(P, tuple) else P).items() if k != "_feet"},
+                     (P[1] if isinstance(P, tuple) else None) or "inout") for t, P in frames.items()})
+    k = lambda t: pulse(t, 1.1, 1.25, END["high"], END["plunge"]) + pulse(t, 2.05, 2.2, 2.44, END["fall"])
+    a.add("chest", "rot", lambda t: V(0.9 * shiver(t, 0.4), 0, 0.7 * shiver(t, 1.9)) * k(t))
+    a.add("head", "rot", lambda t: V(0.8 * shiver(t, 2.4), 0.6 * shiver(t, 0.9), 0) * k(t))
+    plant(a, None, fn=end_feet, reg=0.05)
     cape_follow(a, 1.4)
-
-
-def kneel_pose():
-    return pose((0, 0, 0), (0, -7.0, 0), (-10, 0, 0), (-25, 0, 0), arm(40, -26, 45, -125, 0, 20), larm(40, 26, 45),
-                ((1.0, 0, 5.0), (-1.0, 0, -3.5)))
+    end_hands(a, lambda t: smooth((t - 0.27) / 0.19), end_left)
+    ribbon_bones(a)
 
 
 def defeated(m):
+    """O laço do fim: a última pose do kneel, a respiração curta que resta, a fita parada."""
     a = m.anim("defeated", 4.0, loop=True)
-    P = kneel_pose()
-    ff = posekeys(a, {0.0: P, 4.0: P})
-    breathe(a, 4.0, 1.0, 1)
-    plant(a, ff, reg=0.06)
+    P, _ = end_frames()
+    posekeys(a, {0.0: P, 4.0: P})
+    breathe(a, 4.0, 0.9, 1)
+    plant(a, None, fn=lambda t, s: end_feet(KNEEL_LEN, s), reg=0.05)
+    end_hands(a, lambda t: 1.0, lambda t, M: end_left(KNEEL_LEN, M), clock=lambda t: KNEEL_LEN)
+    ribbon_bones(a, hold=KNEEL_LEN)
 
 
 # --- controlador de fase (por cima do corpo): a sombra aparece, ondula e se solta
@@ -1782,6 +2230,7 @@ def animate(m):
     kneel(m)
     defeated(m)
     phase_anims(m)
+    no_loose_ribbon(m)
 
 
 # =================================================================================== comportamento
@@ -1801,6 +2250,7 @@ SHEATH = snd("item.armor.equip_chain", 1.6, 1.5, 0.03)
 CUT_LINE = snd("item.trident.riptide_1", 1.4, 1.6, 0.05)
 # sons sintetizados (art/forge/mobs/fallen_champion_sounds.py): o sussurro invertido, a caixinha, o coração
 WHISPER = snd("oldstories:fx.champion_whisper", 1.6, 1.0, 0.05)
+WHISPER_LEAD = 14                                          # ele cresce por 0,7 s e cala: tem de calar em cima do golpe, não depois
 WHISPERS = snd("oldstories:fx.champion_whispers", 2.0, 1.0, 0.0)
 HEART = snd("oldstories:fx.champion_heartbeat", 1.8, 1.0, 0.0)
 NOTE = lambda i: snd(f"oldstories:fx.champion_iai_{i}", 2.2, 1.0, 0.0)
@@ -1882,7 +2332,7 @@ LINES = [
     ("iai", 0.8, "champion", "iai_2", "Mais um e paro.", "One more and I stop.", 1, 3.5, True),
     # o fim: ela é arrancada gritando (o primeiro tranco dos fios); quando a fita pousa, ele se lembra
     ("defeat", 1.2, "entity", "defeat_scream", "§k~~~~~~~~~~~~", "§k~~~~~~~~~~~~", 0, 1.0, True),
-    ("defeat", 2.95, "champion", "defeat", "...ela tinha uma fita azul.", "...she had a blue ribbon.", 0, 8.0, False),
+    ("defeat", 4.30, "champion", "defeat", "...ela tinha uma fita azul.", "...she had a blue ribbon.", 0, 8.0, False),
 ]
 PHASE_NAMES = (("O Campeão", "The Champion"), ("A Noite", "The Night"), ("O Vão", "The Hollow"))
 
@@ -1987,8 +2437,8 @@ def ai_json():
     feint_at = {"combo_thrust": 0.30, "combo_sweep": 0.30, "combo_thrust_echo": 0.30, "combo_sweep_echo": 0.30,
                 "delayed_cut": 0.45, "cross_cut": 0.45, "fissure": 0.55, "wind_fan": 0.35, "wind_fan_echo": 0.35}
     # trava: no aviso do terceiro golpe dos combos (a espada no alto) e com a espada erguida antes da fenda
-    hitch_at = {"combo_thrust": (1.20, 6), "combo_sweep": (1.25, 6), "combo_thrust_echo": (1.20, 6),
-                "combo_sweep_echo": (1.25, 6), "fissure": (0.65, 5), "rising_cut": (0.35, 4)}
+    hitch_at = {"combo_thrust": (1.20, 6), "combo_sweep": (1.20, 6), "combo_thrust_echo": (1.20, 6),
+                "combo_sweep_echo": (1.20, 6), "fissure": (0.65, 5), "rising_cut": (0.35, 4)}
     return {"read": {"window_ticks": 60, "threshold": 0.45},
             "phases": phases, "tactics": tactics, "chains": chains,
             "feints": {k: hit_tick(t) for k, t in feint_at.items()},
@@ -2000,9 +2450,9 @@ def mob_json(ident):
     """O JSON do mob com os efeitos V2 (R5: golpes em fx/skills/champion_strikes.py, perigos em champion_hazards.py, o
     Iai em champion_iai.py, as trocas de fase e o fim em champion_rites.py, a marca do Eco em shade_blows.py, a sombra do
     salto em champion_leap.py)."""
-    from forge.fx.skills import champion_hazards as CH, champion_iai as CI, champion_leap as CL, champion_rites as CR, \
-        champion_strikes as CS, shade_blows as SB
-    return CL.apply_champion(SB.apply_champion(CR.apply_champion(CI.apply_champion(CH.apply_champion(CS.apply_champion(_mob_json(ident)))))))
+    from forge.fx.skills import champion_hazards as CH, champion_iai as CI, champion_leap as CL, champion_quake as CQ, champion_rites as CR, \
+        champion_rift as RF, champion_steel as ST, champion_strikes as CS, champion_wind as CW, shade_blows as SB
+    return CL.apply_champion(SB.apply_champion(CR.apply_champion(CI.apply_champion(CQ.apply_champion(CW.apply_champion(RF.apply_champion(CH.apply_champion(ST.apply_champion(CS.apply_champion(_mob_json(ident)))))))))))
 
 
 def _mob_json(ident):
@@ -2020,7 +2470,7 @@ def _mob_json(ident):
                      "height": 1.4, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6},
                     {"tick": hit_tick(h3 + ECHO), "count": 3, "radius": 3.5, "spread_deg": 90,
                      "height": 1.2, "delay_ticks": 20, "blast_radius": 1.5, "damage": 0.6}],
-                    "sounds": [{"tick": hit_tick(t + ECHO) - 12, **WHISPER} for t in (COMBO_HITS[0], COMBO_HITS[1], h3)],
+                    "sounds": [{"tick": hit_tick(t + ECHO) - WHISPER_LEAD, **WHISPER} for t in (COMBO_HITS[0], COMBO_HITS[1], h3)],
                     # R4: no impacto dele (1, 2, 3) ela trava a mira onde o jogador vai estar quando o dela (4, 5, 6)
                     # cair: quem esquiva e segue para o mesmo lado leva; quem para ou volta, escapa
                     "echo": {"hits": [4, 5, 6], "from": [1, 2, 3], "lead": 1.0}}
@@ -2089,7 +2539,7 @@ def _mob_json(ident):
         "line_hits": [{"tick": hit_tick(CROSS["boom"]), "dash": i, "width": 0.9, "damage": 1.0, "knockback": 0.4,
                        "sound": snd("entity.warden.sonic_boom", 0.8, 1.6)} for i in (0, 1)],
         "sounds": [{"tick": hit_tick(0.45), **SCRAPE}, {"tick": hit_tick(a0) - 2, **SHEATH},
-                   {"tick": hit_tick(b0) - 2, **SHEATH}, {"tick": hit_tick(CROSS["boom"]) - 12, **WHISPER}]}
+                   {"tick": hit_tick(b0) - 2, **SHEATH}, {"tick": hit_tick(CROSS["boom"]) - WHISPER_LEAD, **WHISPER}]}
     atk.append({"anim": "fissure", "weight": 1.8, "min_range": 2.0, "max_range": 12.0,
                 "length_ticks": ticks(FISSURE["L"]), "cooldown_ticks": 26, "recharge_ticks": 120, "turn_speed": 26,
                 "sound": OWN("fissure_warn", 1.5),
@@ -2152,10 +2602,9 @@ def _mob_json(ident):
                      "idle_anim": "idle", "locked_attacks": phase2,
                      "retired_attacks": ["combo_thrust", "combo_sweep", "wind_fan"],
                      "damage_mul": 1.15, "opener": "cross_cut",
-                     "start_sounds": [WHISPERS, OWN("possession", 2.0, 0.0)],
+                     "start_sounds": [WHISPERS],                        # as viradas de fase soam pelos efeitos (`champion_rites`)
                      "summon": {"mob": "oldstories:faceless_soldier", "count": 4, "radius": 6.0, "delay_ticks": 10},
                      "burst_tick": hit_tick(POSSESSION["snap"]),
-                     "burst_sounds": [OWN("possess_snap", 2.0, 0.0)],
                      **phase_common()},
                     {"health_fraction": 0.25, "transition_anim": "the_void", "transition_ticks": ticks(VOID["L"]),
                      "texture": f"oldstories:textures/entity/{ident}_p3.png",
@@ -2165,7 +2614,6 @@ def _mob_json(ident):
                      "damage_mul": 1.0, "opener": "iai",
                      "start_sounds": [HEART, WHISPERS],
                      "burst_tick": hit_tick(VOID["drop"]),
-                     "burst_sounds": [OWN("void_fall", 2.0, 0.0), OWN("void_cry", 2.0, 0.0)],
                      "shade_entity": "oldstories:champion_shade",
                      # a sombra do modelo some em `split` e a entidade nasce ali, na mesma pose (phase_break3)
                      "shade_spawn": {"tick": hit_tick(VOID["split"]), "right": SHADE_SPLIT_POS[0] / 16,
@@ -2176,9 +2624,10 @@ def _mob_json(ident):
                 "ai": ai_json(),
                 "defeat": {"anim": "kneel", "anim_ticks": ticks(KNEEL_LEN), "loop_anim": "defeated",
                            "fact": "fallen_champion_defeated", "credit_range": 40,
-                           "sounds": [{**WHISPERS, "volume": 0.5}, OWN("shade_torn", 0.7, 0.0), OWN("kneel", 1.5, 0.0)]},
-                "music": {"tracks": [f"oldstories:fx.champion_music_{i}" for i in (1, 2, 3)], "range": 40,
-                          "finale": "oldstories:fx.champion_finale"},
+                           # o corpo e o fôlego dele no fim são `champion_kneel_body` (receita champion_rites, no tempo do bloco END)
+                           "sounds": [{**WHISPERS, "volume": 0.5},
+                                      snd("oldstories:fx.champion_kneel_body", 1.6, 1.0, 0.0)]},
+                "music": TRILHA.ficha(),                          # os tiques saem da partitura (forge/sound/trilha)
                 "lines": lines_json(),
                 "bar": {"titles": [f"oldstories.boss.fallen_champion.phase_{i}" for i in (1, 2, 3)], "range": 40},
             },

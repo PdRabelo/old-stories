@@ -153,9 +153,11 @@ def champion_sword(m, B, x, variant):
     B = _snapped(B)
     m.bone("sword", "forearm_r", (x, 11.0, 0), (50, 0, 10))
     ry = CHAMPION[variant](m, B, x)
-    B("sword", "sword:ribbon_knot", (x - 1.0, ry, -1.0), (x + 1.0, ry + 1.0, 1.0), "ribbon")
+    # o nó tem osso próprio: no fim da luta a fita se desata do punho
+    m.bone("ribbon_knot", "sword", (x, ry + 0.5, 0))
+    B("ribbon_knot", "sword:ribbon_knot", (x - 1.0, ry, -1.0), (x + 1.0, ry + 1.0, 1.0), "ribbon")
     m.bone("ribbon", "sword", (x + 1.25, ry + 0.5, 0))
-    m.card("ribbon", "ribbon:tail", (x + 1.25, ry - 3.5, -0.5), (x + 1.25, ry + 0.5, 0.5), "ribbon_card")
+    m.card("ribbon", "ribbon:tail", (x + 1.25, ry - 3.5, -0.75), (x + 1.25, ry + 0.5, 0.75), "ribbon_card")
     m.hang("ribbon")
 
 

@@ -1,0 +1,26 @@
+{
+  "name": "Campeão: o chão vai rachar",
+  "radius": 1.0,
+  "length": 23,
+  "turn": true,
+  "layers": [
+    {"type": "decal", "name": "racha", "from": 0, "to": 23, "essential": true, "search": 2, "lift": 0.016,
+     "subdiv": 2, "radius": [[0.0, 0.66], [0.1304, 2.475], [0.3478, 4.675], [0.4783, 5.5], [1.0, 5.5]],
+     "edge": {"noise": 0.08, "scale": 1.2, "soft": 0.35},
+     "passes": [{"map": "forward", "tile": 5.5, "texture": "oldstories:quake_rift_a_dark", "color": "#07020c", "alpha": [[0.0, 0.5], [0.1739, 0.95], [0.6087, 0.95], [1.0, 0]]}, {"map": "forward", "tile": 5.5, "texture": "oldstories:quake_rift_a", "blend": "additive", "color": "#ffffff", "alpha": [[0.0, 0.0], [0.1739, 0.22], [0.3043, 0.45], [0.4348, 1], [0.5652, 0.8], [1.0, 0]]}]},
+    {"type": "particle", "name": "treme", "from": 1, "to": 11, "rate": [[0, 1.5], [1, 6]],
+     "essential": true, "sprite": "oldstories:stone_chip", "frames": "random",
+     "shape": {"kind": "disc", "radius": 2.0, "arc": 100}, "offset": [0.2, 0.05, 0], "life": [6, 11],
+     "dir": "up", "speed": [0.04, 0.12], "spread": 0.3, "gravity": 0.035, "collide": true,
+     "size": [[0, 0.07], [1, 0.05]], "size_var": 0.5, "color": "#ffffff", "ground_tint": 1.0,
+     "alpha": [[0, 1], [0.85, 1], [1, 0]]},
+    {"type": "particle", "name": "vaza", "from": 2, "to": 11, "rate": [[0, 1], [1, 5]],
+     "sprite": "oldstories:macula_wisp", "frames": "random", "blend": "additive",
+     "shape": {"kind": "disc", "radius": 1.6, "arc": 90}, "offset": [0.2, 0.08, 0], "life": [8, 14],
+     "dir": "up", "speed": [0.02, 0.07], "drag": 0.93, "size": [[0, 0.1], [1, 0.3]], "size_var": 0.4,
+     "color": [[0, "#f3e4ff"], [0.4, "#b86cff"], [1, "#4a1d63"]],
+     "alpha": {"points": [[0, 0], [0.2, 0.6], [1, 0]], "ease": "smooth"}},
+    {"type": "camera_shake", "name": "ronco", "from": 2, "to": 11, "range": [3, 9], "freq": 16,
+     "roll": 0.2, "intensity": {"points": [[0, 0.1], [1, 0.5]], "ease": "smooth"}}
+  ]
+}

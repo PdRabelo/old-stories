@@ -1,5 +1,5 @@
 {
-  "name": "Fim: a fita azul",
+  "name": "Fim: a cinza",
   "radius": 1.0,
   "length": 130,
   "layers": [
@@ -36,14 +36,6 @@
      "collide": true, "turbulence": {"strength": 0.004, "scale": 1.5, "speed": 0.02},
      "size": [[0, 0.07], [1, 0.06]], "size_var": 0.4, "color": "#8a848c",
      "alpha": {"points": [[0, 0], [0.15, 0.85], [0.8, 0.7], [1, 0]], "ease": "smooth"}},
-    {"type": "particle", "name": "fita", "from": 6, "to": 6, "burst": 1, "essential": true,
-     "sprite": "oldstories:rite_ribbon", "frames": "life", "roll": false,
-     "shape": {"kind": "sphere", "radius": 0.0}, "offset": [0.95, 2.35, 0.25], "life": [110, 110],
-     "dir": "down", "speed": [0.0212, 0.0212], "drag": 1.0, "size": [[0, 0.5], [1, 0.5]],
-     "color": "#8fb4e6", "alpha": {"points": [[0, 0], [0.1, 1], [0.93, 1], [1, 0]], "ease": "smooth"}},
-    {"type": "light", "name": "azul", "from": 6, "to": 116, "size": [[0, 0.6], [0.5, 1.0], [1, 0.5]],
-     "offset": [0.95, 1.2, 0.25], "color": "#3a5f9a", "depth": true,
-     "alpha": {"points": [[0, 0], [0.3, 0.16], [0.8, 0.16], [1, 0]], "ease": "smooth"}},
     {"type": "sound", "name": "som_kneel_rest", "from": 0, "to": 0,
      "sound": "oldstories:fx.champion_kneel_rest", "volume": 1.2, "pitch_var": 0.0, "source": "hostile"}
   ]

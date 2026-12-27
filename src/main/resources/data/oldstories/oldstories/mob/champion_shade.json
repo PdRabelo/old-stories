@@ -58,7 +58,7 @@
             "arc": 150,
             "knockback": 0.6,
             "aoe": true,
-            "hit_fx": "shade_hit"
+            "hit_fx": "shade_gash"
           }
         ]
       },
@@ -72,12 +72,6 @@
         "recharge_ticks": 300,
         "turn_speed": 24,
         "track": true,
-        "sound": {
-          "sound": "oldstories:fx.champion_whisper",
-          "volume": 1.4,
-          "pitch": 1.0,
-          "pitch_jitter": 0.05
-        },
         "hits": [
           {
             "tick": 20,
@@ -126,12 +120,6 @@
         "recharge_ticks": 160,
         "turn_speed": 26,
         "track": true,
-        "sound": {
-          "sound": "oldstories:fx.champion_whisper",
-          "volume": 1.4,
-          "pitch": 1.0,
-          "pitch_jitter": 0.05
-        },
         "hits": [
           {
             "tick": 14,
@@ -139,12 +127,6 @@
             "reach": 3.172,
             "arc": 60,
             "knockback": 0.0,
-            "sound": {
-              "sound": "oldstories:fx.champion_whisper",
-              "volume": 1.4,
-              "pitch": 0.7,
-              "pitch_jitter": 0.05
-            },
             "hit_fx": "shade_claw_grab"
           }
         ]
@@ -158,12 +140,6 @@
         "cooldown_ticks": 40,
         "recharge_ticks": 100,
         "turn_speed": 20,
-        "sound": {
-          "sound": "oldstories:fx.champion_whispers",
-          "volume": 2.0,
-          "pitch": 1.2,
-          "pitch_jitter": 0.05
-        },
         "hits": [
           {
             "tick": 17,
@@ -288,9 +264,32 @@
           },
           "fx": [
             {
-              "tick": 5,
-              "id": "shade_bite_shadow",
+              "tick": 7,
+              "id": "shade_side",
               "follow": true
+            },
+            {
+              "tick": 7,
+              "id": "shade_bite_gape",
+              "tether": true,
+              "anchor": "bone",
+              "bone": "shade_head",
+              "offset": [
+                0,
+                9.5,
+                -4
+              ]
+            },
+            {
+              "tick": 19,
+              "id": "shade_bite_snap",
+              "anchor": "bone",
+              "bone": "shade_head",
+              "offset": [
+                0,
+                9.5,
+                -4
+              ]
             }
           ]
         },
@@ -347,6 +346,11 @@
           ],
           "fx": [
             {
+              "tick": 1,
+              "id": "shade_side",
+              "follow": true
+            },
+            {
               "tick": 3,
               "id": "shade_dive_gather",
               "anchor": "bone",
@@ -377,20 +381,57 @@
           },
           "fx": [
             {
-              "tick": 2,
-              "id": "shade_claw_shadow",
+              "tick": 1,
+              "id": "shade_side",
               "follow": true
             },
             {
-              "tick": 11,
-              "id": "shade_claws",
+              "tick": 2,
+              "id": "shade_claw_thread",
               "anchor": "bone",
-              "bone": "shade_claw_l2_1",
+              "bone": "shade_claw_l1_3",
               "offset": [
                 0,
-                15,
+                5,
                 0
-              ]
+              ],
+              "tether": true
+            },
+            {
+              "tick": 2,
+              "id": "shade_claw_thread",
+              "anchor": "bone",
+              "bone": "shade_claw_l3_3",
+              "offset": [
+                0,
+                5,
+                0
+              ],
+              "tether": true
+            },
+            {
+              "tick": 3,
+              "id": "shade_claw_thread",
+              "anchor": "bone",
+              "bone": "shade_claw_l2_3",
+              "offset": [
+                0,
+                5,
+                0
+              ],
+              "tether": true
+            },
+            {
+              "tick": 3,
+              "id": "shade_claw_thread",
+              "anchor": "bone",
+              "bone": "shade_claw_l4_3",
+              "offset": [
+                0,
+                5,
+                0
+              ],
+              "tether": true
             },
             {
               "tick": 12,
@@ -419,6 +460,11 @@
               "follow": true
             },
             {
+              "tick": 4,
+              "id": "shade_side",
+              "follow": true
+            },
+            {
               "tick": 17,
               "id": "shade_scream_burst"
             }
@@ -432,8 +478,24 @@
               "follow": true
             },
             {
+              "tick": 4,
+              "id": "shade_cleave_draw",
+              "anchor": "bone",
+              "bone": "shade_sword",
+              "offset": [
+                0,
+                -53,
+                0
+              ]
+            },
+            {
+              "tick": 9,
+              "id": "shade_side",
+              "follow": true
+            },
+            {
               "tick": 19,
-              "id": "shade_blade",
+              "id": "shade_slash",
               "anchor": "bone",
               "bone": "shade_sword",
               "offset": [
@@ -453,6 +515,11 @@
             {
               "tick": 3,
               "id": "shade_rags_shadow",
+              "follow": true
+            },
+            {
+              "tick": 4,
+              "id": "shade_side",
               "follow": true
             },
             {

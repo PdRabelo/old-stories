@@ -1,0 +1,26 @@
+{
+  "name": "Campeão: a meia-lua quebra",
+  "radius": 1.0,
+  "length": 18,
+  "layers": [
+    {"type": "mesh", "name": "aro", "from": 0, "to": 5, "form": "ring", "essential": true, "segments": 40,
+     "rings": 3, "inner": 0.78, "axis": [1.0, 0.0, 0.0], "radius": [[0.0, 0.35], [0.4, 1.05], [1.0, 1.4]],
+     "ripple": {"amp": 0.07, "lobes": 7, "speed": 0.4}, "texture": "oldstories:ink_wave",
+     "repeat": [3, 1], "blend": "additive", "color": "#eef2f8", "alpha": [[0.0, 0.9], [1.0, 0]]},
+    {"type": "particle", "name": "cacos", "from": 0, "to": 0, "burst": 16, "essential": true,
+     "sprite": "oldstories:steel_spark", "frames": "random", "blend": "additive",
+     "shape": {"kind": "sphere", "radius": 0.35}, "life": [5, 10], "dir": "away", "speed": [0.12, 0.34],
+     "spread": 0.3, "drag": 0.85, "gravity": 0.012, "collide": true, "size": [[0, 0.12], [1, 0.02]],
+     "size_var": 0.5, "color": [[0, "#ffffff"], [1, "#b9c4d6"]], "alpha": [[0, 1], [1, 0]]},
+    {"type": "particle", "name": "sopro", "from": 0, "to": 0, "burst": 9,
+     "sprite": "oldstories:macula_wisp", "frames": "random",
+     "shape": {"kind": "cone", "angle": 75, "length": 0.25}, "life": [8, 13], "dir": "away",
+     "speed": [0.07, 0.18], "drag": 0.85, "size": [[0, 0.2], [1, 0.6]], "size_var": 0.35,
+     "color": "#e6e9ee", "alpha": {"points": [[0, 0.45], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "poeira", "from": 0, "to": 0, "burst": 8,
+     "sprite": "oldstories:dust_puff", "frames": "random", "shape": {"kind": "ring", "radius": 0.4},
+     "offset": [0, -0.95, 0], "life": [12, 19], "dir": "out", "speed": [0.05, 0.13], "drag": 0.87,
+     "size": [[0, 0.25], [1, 0.65]], "size_var": 0.35, "color": "#ffffff", "ground_tint": 0.85,
+     "alpha": {"points": [[0, 0.45], [1, 0]], "ease": "smooth"}}
+  ]
+}

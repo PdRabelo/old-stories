@@ -8,6 +8,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
+from forge.fx.skills import _ink as INK
 from forge.fx.skills import champion_iai as CI
 from forge.fx.skills import champion_rites as CR
 from forge.fx.skills import champion_strikes as CS
@@ -75,21 +76,6 @@ def tongues(half, reach, arc, n, base, lean, seed, short=(0.55, 0.85), long_=(0.
     return _lit(m, half, polys, discs=(r0 * 1.25,))
 
 
-def fingers(half, reach):
-    """Quatro dedos: raiz na mão, nós marcados, a ponta virando para dentro como garra."""
-    polys = []
-    for deg, tip, w, hook in ((-24, 0.93, 0.15, 0.13), (-9, 1.0, 0.17, 0.05), (8, 0.98, 0.17, -0.06), (24, 0.9, 0.14, -0.14)):
-        q = np.linspace(0, 1, 28)
-        r = 0.35 + (reach * tip - 0.35) * q
-        a = math.radians(deg) * np.clip(0.35 + 0.9 * q, 0, 1.12) + hook * np.clip((q - 0.62) / 0.38, 0, 1) ** 1.6 + 0.035 * np.sin(q * 7.5 + deg)
-        joint = 1 + 0.45 * (np.exp(-((q - 0.36) / 0.045) ** 2) + np.exp(-((q - 0.66) / 0.04) ** 2))
-        hw = w * (1 - q ** 2.6) * (1 - 0.35 * q) * joint / r
-        polys.append((np.concatenate([a - hw, (a + hw)[::-1]]), np.concatenate([r, r[::-1]])))
-    palm = np.array([(-0.1, -0.2), (0.5, -0.42), (0.85, -0.2), (0.9, 0.18), (0.5, 0.42), (-0.1, 0.2)])
-    polys.append((np.arctan2(palm[:, 1], palm[:, 0]), np.hypot(palm[:, 0], palm[:, 1])))
-    return _lit(int(round(half * 2 * PX)), half, polys)
-
-
 def limit(half, reach, arc, seed):
     """A borda do golpe: um arco fino e falhado no alcance, e as duas laterais, que somem para o meio."""
     rng = np.random.default_rng(seed)
@@ -112,30 +98,21 @@ def limit(half, reach, arc, seed):
     return CI._razor(line, glow)
 
 
-def jaws(half, reach, shut, seed=5):
-    """Uma boca redonda no chão, a gengiva comida e os dentes para dentro (aberta) ou cruzados no meio (fechada)."""
-    rng = np.random.default_rng(seed)
-    cx, rad = reach * 0.56, reach * 0.42
-    polys = []
-    t = np.linspace(0, math.tau, 73)
-    wob = 1 + 0.05 * np.sin(5 * t + 1) + 0.03 * np.sin(11 * t)
-    for a0, a1 in ((0.12, math.pi - 0.12), (math.pi + 0.12, math.tau - 0.12)):          # dois maxilares, com o canto da boca aberto
-        s = (t >= a0) & (t <= a1)
-        o, i = rad * wob[s], rad * (wob[s] - 0.17 - 0.04 * np.sin(7 * t[s]))
-        polys.append((np.concatenate([cx + np.cos(t[s]) * o, (cx + np.cos(t[s]) * i)[::-1]]),
-                      np.concatenate([np.sin(t[s]) * o, (np.sin(t[s]) * i)[::-1]])))
-    for side in (0, 1):
-        for k in range(6):
-            a = math.pi * side + 0.36 + (math.pi - 0.72) * (k + (0.5 if side else 0.0) * 0.5) / 5.25
-            w = 0.2 * rng.uniform(0.85, 1.15)
-            root = np.array([math.cos(a), math.sin(a)]) * rad * 0.92
-            # os dentes descem em pé (para o eixo da boca), não para o centro: é maxilar, não ralo
-            tip = np.array([root[0] * 0.8, (-0.22 if shut else 0.42) * root[1]]) * np.array([1.0, rng.uniform(0.9, 1.1)])
-            along = np.array([-math.sin(a), math.cos(a)]) * w
-            mid = root + (tip - root) * 0.5
-            tooth = np.array([root - along, mid - along * 0.55, tip, mid + along * 0.4, root + along])
-            polys.append((cx + tooth[:, 0], tooth[:, 1]))
-    return _lit(int(round(half * 2 * 32)), half, polys, polar=False)
+def bite_dark(w=128, h=72):
+    """A boca que fecha em volta de quem foi mordido, em dois quadros: quase fechada e já abrindo. Escuro mole que vem de cima e de baixo,
+    comido na beira; nada de dente desenhado na tela."""
+    y, x = np.mgrid[0:h, 0:w]
+    y, x = y / (h - 1) * 2 - 1, x / (w - 1) * 2 - 1
+    nz = CS._noise2(h, w, 131, 9) * 0.6 + CS._noise2(h, w, 137, 4) * 0.4
+    out = {}
+    for i, gap in enumerate((0.30, 0.62)):
+        lip = gap * np.clip(1 - np.abs(x) ** 2.4, 0, 1) + 0.16 * (nz - 0.5) + 0.05 * x * (1 - 2 * i)
+        a = np.clip((np.abs(y - 0.04) - lip) / (0.16 + 0.2 * i), 0, 1)
+        a = a * a * (3 - 2 * a)
+        rim = np.clip(1 - np.abs(np.abs(y - 0.04) - lip - 0.05) / 0.07, 0, 1) * (0.5 + 0.5 * nz)
+        rgb = np.array([0.035, 0.015, 0.05]) + np.array([0.42, 0.2, 0.62]) * (0.55 * rim)[..., None]
+        out[f"fx/bite_dark_{i}"] = CS._rgba(rgb, np.clip(a * (0.97 - 0.12 * i) + 0.25 * rim, 0, 1))
+    return out
 
 
 def gash(half=2.1):
@@ -183,64 +160,21 @@ def lash(w=384, h=64):
     return CS._rgba(np.ones((h, w, 3)), body), CI._razor(lit * 0.9, 0.6 * lit + 0.04 * body)
 
 
-def shell(w=96, h=24):
-    """A casca de ar do grito: véu mais denso na borda de fora, com falhas (u em volta, v = 0 fora)."""
-    v = ((np.arange(h) + 0.5) / h)[:, None]
-    gaps = np.interp(np.arange(w), np.arange(0, w + 3, 3), np.random.default_rng(3).uniform(0.35, 1, w // 3 + 1))[None, :]
-    return CS._rgba(np.ones((h, w, 3)), np.clip(1.2 * (1 - v) ** 1.6 * (0.55 + 0.45 * CS._noise2(h, w, 87, 4)) * gaps, 0, 1))
-
-
-def howl(w=256, h=48):
-    """A coroa do grito em polar (v = 0 fora): lascas deitadas, desiguais, que apontam para fora; a ponta acende."""
-    rng = np.random.default_rng(101)
-    s = OVER
-    img = Image.new("L", (w * s, h * s), 0)
-    tip = Image.new("L", (w * s, h * s), 0)
-    d, dt = ImageDraw.Draw(img), ImageDraw.Draw(tip)
-    x = 0.0
-    while x < w:
-        wide = rng.uniform(3, 9)
-        far = rng.choice([rng.uniform(0.0, 0.08), rng.uniform(0.15, 0.4), rng.uniform(0.45, 0.65)])     # 0 = chega na borda
-        root = min(1.0, far + rng.uniform(0.3, 0.75))
-        lean = rng.uniform(-3, 3)
-        for off in (-w, 0, w):
-            c = x + wide / 2 + off
-            d.polygon([((c + lean) * s, far * h * s), ((c + wide / 2) * s, (far + 0.35 * (root - far)) * h * s), (c * s, root * h * s),
-                       ((c - wide / 2) * s, (far + 0.45 * (root - far)) * h * s)], fill=255)
-            dt.line([((c + lean) * s, far * h * s), ((c - wide / 2) * s, (far + 0.45 * (root - far)) * h * s)], fill=255, width=max(2, int(1.1 * s)))
-        x += wide * rng.uniform(0.6, 1.5)
-    v, t = (np.asarray(i.resize((w, h), Image.LANCZOS), np.float32) / 255 for i in (img, tip))
-    out = 1 - (np.arange(h) + 0.5)[:, None] / h
-    return CS._rgba(np.ones((h, w, 3)), v), CI._razor(np.clip(t * 1.2, 0, 1) * np.clip(out * 1.4, 0.2, 1), 0.7 * t + 0.12 * v)
-
-
-def gale(w=192, h=64):
-    """A frente do grito, em pé: riscos de ar que correm deitados, mais densos embaixo, comidos em cima."""
-    rng = np.random.default_rng(113)
-    v = np.zeros((h, w))
-    for _ in range(46):
-        y, x, ln, th = rng.uniform(2, h - 2), rng.uniform(0, w), rng.uniform(18, 80), rng.uniform(0.7, 2.6)
-        dx = (np.arange(w) - x + w / 2) % w - w / 2
-        yy = y + 1.6 * np.sin(np.arange(w) / w * math.tau * 3 + x)
-        k = np.clip(1 - np.abs(dx) / ln, 0, 1) ** 0.6
-        v = np.maximum(v, np.clip(th * k - np.abs(np.arange(h)[:, None] - yy[None, :]) + 0.5, 0, 1) * (0.55 + 0.45 * k))
-    up = (np.arange(h) + 0.5)[:, None] / h                             # 0 em cima
-    veil = np.clip(up, 0, 1) ** 1.3 * (0.35 + 0.35 * CS._noise2(h, w, 97, 5))
-    a = np.maximum(v * np.clip(up * 2.2, 0, 1), veil)
-    top = np.vstack([np.zeros((1, w)), v[:-1]])
-    lit = np.clip(v - top, 0, 1) * np.clip(up * 1.6, 0, 1)
-    return CS._rgba(np.ones((h, w, 3)), a), CI._razor(lit * 0.75, 0.6 * lit)
-
-
-def strap(w=96, h=16):
-    """Tira de pano que aperta: beiras comidas, dobras, um fio claro em cima."""
-    u, v = (np.arange(w) + 0.5) / w, ((np.arange(h) + 0.5) / h)[:, None]
-    nz = CS._noise2(h, w, 91, 5)
-    top = 0.12 + 0.10 * np.sin(u * math.tau * 2 + 0.6)[None, :] + 0.12 * nz
-    low = 0.86 - 0.12 * np.sin(u * math.tau * 3)[None, :] - 0.16 * nz
-    a = np.clip((v - top) / 0.05 + 0.5, 0, 1) * np.clip((low - v) / 0.05 + 0.5, 0, 1)
-    edge = np.clip(1 - np.abs(v - top) / 0.09, 0, 1) * (0.5 + 0.5 * nz)
-    return CS._rgba(np.ones((h, w, 3)), a), CI._razor(edge * 0.8, 0.6 * edge)
+def hum(half, reach, k):
+    """A onda parada do fôlego: anéis de poeira tremida, mais juntos perto dela, cada um torto e com falhas; `k` = um dos dois tempos."""
+    n, x, z = _grid(half)
+    r, a = np.hypot(x, z), np.arctan2(z, x)
+    nz = CS._noise2(n, n, 151 + k, 14)
+    wob = 0.10 * np.sin(5 * a + 1.3 * k) + 0.07 * np.sin(9 * a - 2 * k) + 0.16 * (nz - 0.5)
+    q = np.clip(r / reach, 0, 1.2)
+    phase = (q ** 0.75) * 6.5 + wob * 1.6 + 0.5 * k
+    wave = 0.5 + 0.5 * np.cos(phase * math.tau)
+    band = np.clip((wave - 0.40 - 0.2 * q) / 0.42, 0, 1)
+    gaps = np.clip((CS._noise2(n, n, 157 + k, 9) - 0.18) / 0.25, 0, 1)
+    v = band * gaps * np.clip((1.0 - q) / 0.05, 0, 1) * np.clip((q - 0.06) / 0.08, 0, 1)
+    v = np.maximum(v, 0.55 * np.clip(1 - q / 0.32, 0, 1) ** 1.2)
+    lit = np.clip(v - np.roll(np.roll(v, 1, 0), 1, 1), 0, 1) * np.clip(0.25 + q, 0, 1)
+    return v, lit, 0.4 * lit
 
 
 def wire(w=64, h=12):
@@ -250,6 +184,28 @@ def wire(w=64, h=12):
     ends = np.clip(np.minimum(u / 0.12, (1 - u) / 0.05), 0, 1)
     return (CI._razor(np.clip(1 - v / 0.28, 0, 1) * ends, (1 - v) ** 1.8 * ends * 0.8),
             CS._rgba(np.ones((h, w, 3)), (1 - v) ** 1.2 * ends * 0.9))
+
+
+def cast(half, reach):
+    """A sombra projetada da espada erguida: a mesma lâmina que vai descer, deitada na frente dela até o alcance. Em dois focos: longe do chão ela é um
+    borrão largo; chegando, fica nítida, com o serrilhado do fio. A beirada acesa é a do gume."""
+    rng = np.random.default_rng(11)
+    r = np.linspace(0.35, reach * 0.98, 34)
+    q = (r - r[0]) / (r[-1] - r[0])
+    wide = np.interp(q, [0, 0.06, 0.10, 0.14, 0.8, 0.93, 1.0], [0.07, 0.07, 0.42, 0.20, 0.27, 0.17, 0.0])
+    nick = np.where((q > 0.18) & (q < 0.92), rng.uniform(-0.05, 0.05, len(r)), 0)
+    bend = 0.05 * np.sin(q * 5)
+    poly = [(np.concatenate([r, r[::-1]]), np.concatenate([bend - wide + nick, (bend + wide * 0.9)[::-1]]))]
+    m = int(round(half * 2 * PX))
+    v, lit, dim = _lit(m, half, poly, polar=False)
+    out = _pair("shade_cleave", v, lit, dim)
+    soft = v
+    for _ in range(3):
+        soft = np.maximum(CI._spread(soft, 3) * 0.85, soft * 0.9)
+    k = np.ones(9) / 9
+    soft = np.apply_along_axis(lambda a: np.convolve(a, k, "same"), 0, np.apply_along_axis(lambda a: np.convolve(a, k, "same"), 1, soft))
+    out["fx/shade_cleave_blur"] = CS._rgba(np.ones((*v.shape, 3)), np.clip(soft, 0, 1))
+    return out
 
 
 def fan_cracks(half, reach, arc):
@@ -264,21 +220,17 @@ def fan_cracks(half, reach, arc):
 
 def world_textures(K, margin):
     out = {}
-    size = {k: (K[k]["reach"] * margin, K[k]["reach"], K[k]["arc"]) for k in ("cleave", "claw", "scream", "sweep", "bite")}
-    out.update(_pair("shade_cleave", *tongues(*size["cleave"], 9, 0.34, 0.3, 11)))
-    out.update(_pair("shade_claw", *fingers(*size["claw"][:2])))
-    out.update(_pair("shade_scream", *tongues(*size["scream"], 26, 0.26, 0.1, 19, r0=0.5, curl=0.05)))
+    size = {k: (K[k]["reach"] * margin, K[k]["reach"], K[k]["arc"]) for k in ("cleave", "claw", "scream", "sweep")}
+    out.update(cast(*size["cleave"][:2]))
+    for k in (0, 1):
+        out.update(_pair(f"shade_hum_{k}", *hum(*size["scream"][:2], k)))
     out.update(_pair("shade_sweep", *tongues(*size["sweep"], 15, 0.27, -0.62, 23, r0=0.4)))
-    for k, seed in (("cleave", 3), ("claw", 5), ("scream", 7), ("sweep", 9), ("bite", 11)):
+    for k, seed in (("cleave", 3), ("scream", 7), ("sweep", 9)):
         out[f"fx/shade_{k}_limit"] = limit(*size[k], seed)
-    for name, shut in (("open", False), ("shut", True)):
-        out.update(_pair(f"shade_bite_{name}", *jaws(*size["bite"][:2], shut)))
+    out.update(bite_dark())
+    out.update(INK.textures())
     out.update(_pair("shade_gash", *gash()))
     out["fx/shade_lash"], out["fx/shade_lash_edge"] = lash()
     out["fx/shade_wire"], out["fx/shade_wire_dark"] = wire()
-    out["fx/shade_shell"] = shell()
-    out["fx/shade_howl"], out["fx/shade_howl_edge"] = howl()
-    out["fx/shade_gale"], out["fx/shade_gale_edge"] = gale()
-    out["fx/shade_strap"], out["fx/shade_strap_edge"] = strap()
     out.update(CR._crack_pair("shade_cracks", fan_cracks(*size["cleave"])))
     return out

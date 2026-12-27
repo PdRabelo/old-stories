@@ -95,19 +95,55 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
     }
 
     /**
-     * Trilha do chefe, no cliente: "tracks" = um laço por fase (a 1, a 2...), tocado sem atenuação para quem está a
-     * até "range" blocos enquanto ele luta; a troca de fase faz a troca suave; durante o silêncio de um golpe (Iai) o
-     * volume cai a zero. No fim (ajoelhado), toca "finale" uma vez.
+     * Trilha do chefe, no cliente ("com.oldstories.client.BossMusic"). Só "tracks" é obrigatório: um laço por fase (a 1, a 2...), tocado sem
+     * atenuação para quem está a até "range" blocos enquanto ele luta; durante o silêncio de um golpe (Iai) o volume cai a zero; no fim
+     * (ajoelhado) toca "finale" uma vez. O resto é opcional:
+     * <ul>
+     * <li>"intro" e "intro_ticks": a vinheta de quando ele acorda e em que tique dela o laço da fase 1 entra (a cauda continua por cima).</li>
+     * <li>"transitions" e "transition_ticks": o mesmo para cada troca (a 1a é da fase 1 para a 2).</li>
+     * <li>"tension": um laço por fase, do mesmo tamanho de "tracks", somado por cima; "tension_life": por fase, a fração da vida em que ele
+     *     começa a subir e a em que está inteiro.</li>
+     * <li>"section_ticks": por fase, o tique em que cada seção começa (depois do silêncio a música volta no começo de uma);
+     *     "loop_ticks": o tamanho de cada laço.</li>
+     * <li>"volume": 1 = o volume do arquivo.</li>
+     * </ul>
      */
-    public record Music(List<String> tracks, float range, Optional<String> finale) {
+    public record Music(List<String> tracks, float range, Optional<String> finale, Optional<String> intro, int introTicks,
+                        List<String> transitions, List<Integer> transitionTicks, List<String> tension, List<List<Float>> tensionLife,
+                        List<List<Integer>> sectionTicks, List<Integer> loopTicks, float volume) {
         public static final Codec<Music> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.STRING.listOf().fieldOf("tracks").forGetter(Music::tracks),
+                Codec.STRING.listOf(1, 16).fieldOf("tracks").forGetter(Music::tracks),
                 Codec.floatRange(4F, 128F).optionalFieldOf("range", 40F).forGetter(Music::range),
-                Codec.STRING.optionalFieldOf("finale").forGetter(Music::finale)
+                Codec.STRING.optionalFieldOf("finale").forGetter(Music::finale),
+                Codec.STRING.optionalFieldOf("intro").forGetter(Music::intro),
+                Codec.intRange(0, 1200).optionalFieldOf("intro_ticks", 0).forGetter(Music::introTicks),
+                Codec.STRING.listOf().optionalFieldOf("transitions", List.of()).forGetter(Music::transitions),
+                Codec.intRange(0, 1200).listOf().optionalFieldOf("transition_ticks", List.of()).forGetter(Music::transitionTicks),
+                Codec.STRING.listOf().optionalFieldOf("tension", List.of()).forGetter(Music::tension),
+                Codec.FLOAT.listOf(2, 2).listOf().optionalFieldOf("tension_life", List.of()).forGetter(Music::tensionLife),
+                Codec.intRange(0, 72000).listOf().listOf().optionalFieldOf("section_ticks", List.of()).forGetter(Music::sectionTicks),
+                Codec.intRange(0, 72000).listOf().optionalFieldOf("loop_ticks", List.of()).forGetter(Music::loopTicks),
+                Codec.floatRange(0F, 1F).optionalFieldOf("volume", 1F).forGetter(Music::volume)
         ).apply(instance, Music::new));
 
+        /** Quanto da camada de tensão toca nesta fase com esta fração de vida. */
+        public float tensionAt(int phase, float life) {
+            if (phase < 1 || phase > tensionLife.size()) {
+                return 0F;
+            }
+            float from = tensionLife.get(phase - 1).get(0);
+            float full = tensionLife.get(phase - 1).get(1);
+            return from <= full ? (life <= full ? 1F : 0F) : Math.clamp((from - life) / (from - full), 0F, 1F);
+        }
+
+        /** Vai pronta para o cliente (o JSON do mob não é sincronizado). */
         public String encode() {
-            return String.join(";", tracks) + "|" + range + "|" + finale.orElse("");
+            return CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, this).getOrThrow().toString();
+        }
+
+        public static Optional<Music> decode(String text) {
+            return text.isEmpty() ? Optional.empty()
+                    : CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(text)).result();
         }
     }
 
@@ -431,10 +467,11 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * <li>"follow": o efeito acompanha quem o segura (o mob em "mob" e "bone", o alvo em "target"); padrão: só em
      *     "bone". "cancel": se o golpe é largado antes do fim (finta, atordoado, troca de fase), o efeito preso para na
      *     hora. "radius": 0 = o raio de projeto do efeito.</li>
+     * <li>"tether" (só com "anchor": "bone"): as malhas {@code tether} do efeito vão do osso até o peito do alvo.</li>
      * </ul>
      */
     public record FxCue(int tick, String id, String anchor, String bone, List<Float> offset, String dir, float radius,
-                        Optional<Boolean> follow, boolean cancel, int dash, float spacing) {
+                        Optional<Boolean> follow, boolean cancel, int dash, float spacing, boolean tether) {
         public static final List<String> ANCHORS = List.of("mob", "bone", "target", "aim", "line", "landing");
         public static final List<String> DIRS = List.of("facing", "target", "line");
 
@@ -449,7 +486,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Codec.BOOL.optionalFieldOf("follow").forGetter(FxCue::follow),
                 Codec.BOOL.optionalFieldOf("cancel", true).forGetter(FxCue::cancel),
                 Codec.intRange(0, 8).optionalFieldOf("dash", 0).forGetter(FxCue::dash),
-                Codec.floatRange(0.25F, 8F).optionalFieldOf("spacing", 1F).forGetter(FxCue::spacing)
+                Codec.floatRange(0.25F, 8F).optionalFieldOf("spacing", 1F).forGetter(FxCue::spacing),
+                Codec.BOOL.optionalFieldOf("tether", false).forGetter(FxCue::tether)
         ).apply(instance, FxCue::new)).validate(FxCue::validate);
 
         private com.mojang.serialization.DataResult<FxCue> validate() {
@@ -463,6 +501,9 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
             }
             if (anchor.equals("bone") && bone.isEmpty()) {
                 return com.mojang.serialization.DataResult.error(() -> "fx '" + id + "': anchor bone sem \"bone\"");
+            }
+            if (tether && !anchor.equals("bone")) {
+                return com.mojang.serialization.DataResult.error(() -> "fx '" + id + "': tether só com anchor bone");
             }
             if (!offset.isEmpty() && offset.size() != 3) {
                 return com.mojang.serialization.DataResult.error(() -> "fx '" + id + "': offset precisa de 3 números");
@@ -531,14 +572,15 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * "distance" blocos de onde o mob está); de "start_tick" a "end_tick" o mob vai em linha reta até lá (para antes
      * de parede). "cross": o segundo passo de uma cruz (só muda a telemetria; a mira é a mesma).
      */
-    public record Dash(int lockTick, int startTick, int endTick, float distance, float overshoot, boolean cross) {
+    public record Dash(int lockTick, int startTick, int endTick, float distance, float overshoot, boolean cross, Optional<String> airFx) {
         public static final Codec<Dash> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("lock_tick").forGetter(Dash::lockTick),
                 Codec.intRange(0, 400).fieldOf("start_tick").forGetter(Dash::startTick),
                 Codec.intRange(1, 400).fieldOf("end_tick").forGetter(Dash::endTick),
                 Codec.floatRange(0.5F, 32F).optionalFieldOf("distance", 9F).forGetter(Dash::distance),
                 Codec.floatRange(0F, 8F).optionalFieldOf("overshoot", 2F).forGetter(Dash::overshoot),
-                Codec.BOOL.optionalFieldOf("cross", false).forGetter(Dash::cross)
+                Codec.BOOL.optionalFieldOf("cross", false).forGetter(Dash::cross),
+                Codec.STRING.optionalFieldOf("air_fx").forGetter(Dash::airFx)
         ).apply(instance, Dash::new));
     }
 
@@ -546,10 +588,11 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
      * Dano ao longo da linha do passo "dash" (índice), em "tick": todo jogador a até "width"/2 da linha (mais a
      * metade da largura dele) leva "damage" × o dano do mob e um empurrão para fora da linha. "fx": efeito V2 de um
      * trecho, tocado a cada "fx_spacing" blocos da linha, um "fx_delay" ticks depois do outro (o corte que corre pela
-     * linha); com ele, as "particles" não saem.
+     * linha); com ele, as "particles" não saem. "air_fx": efeito V2 da linha INTEIRA, um só, da ponta de onde ele saiu até onde
+     * parou (a malha com "tether" vai de uma à outra): o rasgo no ar.
      */
     public record LineHit(int tick, int dash, float width, float damage, float knockback, Optional<SoundSpec> sound,
-                          List<Burst> particles, Optional<String> fx, float fxSpacing, float fxDelay) {
+                          List<Burst> particles, Optional<String> fx, float fxSpacing, float fxDelay, Optional<String> airFx) {
         public static final Codec<LineHit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 400).fieldOf("tick").forGetter(LineHit::tick),
                 Codec.intRange(0, 8).optionalFieldOf("dash", 0).forGetter(LineHit::dash),
@@ -560,7 +603,8 @@ public record BossKit(Optional<Translucent> translucent, Optional<Duel> duel, Li
                 Burst.CODEC.listOf().optionalFieldOf("particles", List.of()).forGetter(LineHit::particles),
                 Codec.STRING.optionalFieldOf("fx").forGetter(LineHit::fx),
                 Codec.floatRange(0.25F, 8F).optionalFieldOf("fx_spacing", 1F).forGetter(LineHit::fxSpacing),
-                Codec.floatRange(0F, 10F).optionalFieldOf("fx_delay", 0F).forGetter(LineHit::fxDelay)
+                Codec.floatRange(0F, 10F).optionalFieldOf("fx_delay", 0F).forGetter(LineHit::fxDelay),
+                Codec.STRING.optionalFieldOf("air_fx").forGetter(LineHit::airFx)
         ).apply(instance, LineHit::new));
     }
 

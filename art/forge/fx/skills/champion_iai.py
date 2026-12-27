@@ -32,6 +32,7 @@ CONST = {
     "sheath_at": 10,
     "notes": (14, 24, 34, 44, 53, 62),
     "cut_at": 62,
+    "silence_to": 94,        # a música só volta quando o trovão já rolou: antes ela entrava junto do baque e o tapava
     "late": 6,               # o peso chega atrasado: baque, tremor e a linha do corpo abrindo
     "safe_radius": 2.0,
     "reach": 24.0,
@@ -195,19 +196,19 @@ def cut():
                shape=column(14, 3.5, yaw=4), offset=(0, 0.6, 0), life=(35, 60), drag=0.96, gravity=0.001,
                turbulence={"strength": 0.006, "scale": 1.2, "speed": 0.04}, size=[[0, 0.07], [1, 0.02]], size_var=0.3,
                color=[[0, CS.VIOLET_HOT], [1, CS.VIOLET]], alpha=smooth([[0, 0], [0.15, 1], [1, 0]]))
-    f.sound("som_corte", at=0, sound="oldstories:fx.champion_iai_cut", volume=2.0, pitch_var=0.0, source="hostile")
-    f.sound("som_peso", at=0, sound="oldstories:fx.champion_iai_weight", volume=2.0, pitch_var=0.0, source="hostile")
-    f.sound("som_baque", at=late, sound="oldstories:fx.champion_iai_boom", volume=2.0, pitch_var=0.0,
+    f.sound("som_corte", at=0, sound="oldstories:fx.champion_iai_cut", volume=4.0, pitch_var=0.0, source="hostile")
+    f.sound("som_peso", at=0, sound="oldstories:fx.champion_iai_weight", volume=4.0, pitch_var=0.0, source="hostile")
+    f.sound("som_baque", at=late, sound="oldstories:fx.champion_iai_boom", volume=4.0, pitch_var=0.0,
             source="hostile")
+    f.sound("som_grave", at=late, sound="oldstories:fx.champion_iai_sub", volume=4.0, pitch_var=0.0, source="hostile")
     return f
 
 
 def iai_blade():
-    """O rastro do saque (osso `sword`): o ferro escuro da fase 3 com o gume quase branco por cima."""
-    f = Fx("champion_iai_blade", name="Iai: o saque", radius=1.0)
-    CS._steel_layers(f, 3, 5)
-    f.blade("gume", at=(0, 5), essential=True, age=2.2, inner=0.3, outer=1.0, color=EDGE_HOT,
-            alpha=smooth([[0, 1], [1, 0]]), texture=CS.EDGE, blend="additive", demo=CS.DEMO)
+    """O rastro do saque (osso `sword`): o mesmo corte da fase 3 (`champion_steel`), mais comprido."""
+    from forge.fx.skills import champion_steel as ST          # ele importa este módulo
+    f = Fx("champion_iai_blade", name="Iai: o saque", radius=1.0, length=12)
+    ST._trail(f, 6.0, *ST.TONE[3][:2], solid=0.94, vein=0.9, outer=1.1, at=(0, 3))
     return f
 
 
@@ -227,20 +228,23 @@ def hit():
                life=(9, 15), dir="away", speed=(0.03, 0.07), drag=0.86, gravity=-0.006, size=[[0, 0.15], [1, 0.4]],
                size_var=0.3, color=[[0, CS.VIOLET_HOT], [1, CS.VIOLET_DEEP]], alpha=smooth([[0, 0.7], [1, 0]]))
     f.light("luz", at=(late, late + 2), size=[[0, 1.8], [1, 0.8]], color=GLOW, alpha=[[0, 0.5], [1, 0]])
-    f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=0.5, pitch=0.85, pitch_var=0.04,
+    f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=0.6, pitch=0.85, pitch_var=0.04,
             source="hostile")
     return f
 
 
 def sounds():
-    def s(name, kind, gain, pt, en):
-        return Sound(name, "champion_iai", kind=kind, variants=1, gain_db=gain, subtitle=(pt, en))
+    def s(name, kind, gain, pt, en, recipe="champion_iai"):
+        return Sound(name, recipe, kind=kind, variants=1, gain_db=gain, subtitle=(pt, en))
     return [
-        s("champion_iai_sheath", "sheath", -9.0, "A espada entra na bainha", "A sword is sheathed"),
+        # a carga é a aprovada em 17/12: a bainha e o coração das receitas de sempre, e as notas (`receitas/champion_iai.notas`, instaladas pela trilha)
+        s("champion_iai_sheath", "sheath", 0.0, "A espada entra na bainha", "A sword is sheathed", "blade"),
+        s("champion_iai_heart", "beat", -7.0, "Coração bate", "Heartbeat", "heartbeat"),
         s("champion_iai_inhale", "inhale", -7.0, "O ar é puxado", "The air draws in"),
-        s("champion_iai_cut", "cut", 0.0, "Um único corte", "A single cut"),
-        s("champion_iai_weight", "weight", -4.5, "Um único corte", "A single cut"),
-        s("champion_iai_boom", "boom", -3.5, "O peso do corte chega", "The weight of the cut lands"),
+        s("champion_iai_cut", "cut", 5.5, "Um único corte", "A single cut"),
+        s("champion_iai_weight", "weight", 2.0, "Um único corte", "A single cut"),
+        s("champion_iai_boom", "boom", 4.0, "O trovão do corte", "The cut thunders"),
+        s("champion_iai_sub", "sub", 1.0, "O trovão do corte", "The cut thunders"),
     ]
 
 
@@ -460,31 +464,38 @@ def sweep_textures(w=512, h=32):
 
 
 def slash_frames(w=256, h=144):
-    """O traço na tela: um arco raso (as pontas caem para os lados de quem olha: a volta passando por ele), da direita
-    para a esquerda. Gume, halo violeta e sombra negra por fora (camada de GUI: alfa de verdade)."""
+    """O traço na tela: um arco raso (as pontas caem para os lados de quem olha: a volta passando por ele), da direita para a esquerda. Fio branco de
+    navalha que engorda só no meio, a carne do corte aberta em negro por baixo dele e fiapos que acompanham a curva (camada de GUI: alfa de verdade).
+    O halo largo dos dois lados saiu em 2026-12-26: lia como tubo de neon, não como lâmina."""
     y, x = np.mgrid[0:h, 0:w] + 0.5
     u = (x - w / 2) / (w * 0.52)
-    d = np.abs(y - h * (0.47 + 0.13 * u ** 2 + 0.02 * u))
+    d = y - h * (0.47 + 0.13 * u ** 2 + 0.02 * u)                     # > 0: abaixo do fio
     rng = np.random.default_rng(43)
+    noise = lambda n, s: np.interp(u.ravel(), np.linspace(-1, 1, n), np.random.default_rng(s).random(n)).reshape(u.shape)     # noqa: E731
     out = []
     for k in range(3):
-        taper = np.clip(1.06 - np.abs(u) ** 3, 0, 1)
-        width = {0: 1.3, 1: 1.9, 2: 0.8}[k] * taper + 0.01
-        core = np.clip(1.4 - d / width, 0, 1)
-        halo = (0.85 if k < 2 else 0.5) * np.clip(1 - d / 5.5, 0, 1) ** 1.6 * taper
-        dark = (0.9 if k < 2 else 0.4) * np.clip(1 - d / 13, 0, 1) ** 1.2 * taper
+        taper = np.clip(1.04 - np.abs(u) ** 2.2, 0, 1)
+        thick = (1.3, 1.9, 0.6)[k] * taper ** 1.5 + 0.35
+        core = np.clip(1.3 - np.abs(d) / thick, 0, 1)
+        open_ = (9.0, 13.0, 4.0)[k] * taper ** 1.8 * (0.7 + 0.45 * noise(9, 45 + k) + 0.15 * noise(60, 60 + k))                                       # o rasgo negro, só para baixo
+        dark = np.clip((open_ - d) / 1.2, 0, 1) * (d > 0) * (0.96, 0.96, 0.6)[k]
+        lip = np.clip(1 - np.abs(d - open_) / 0.9, 0, 1) * taper * (0.55, 0.55, 0.25)[k]                                   # a outra beira do rasgo
+        thin = np.zeros_like(u)
+        for off, a, s in ((-6, 0.55, 51), (-13, 0.35, 52), (20, 0.4, 53), (-24, 0.22, 54), (31, 0.25, 55)):                # riscos do ar arrastado
+            thin = np.maximum(thin, a * np.clip(1.15 - np.abs(d - off * (0.6 + 0.4 * taper)) / 0.75, 0, 1) * np.clip(noise(18, s) * 2.6 - 1.1, 0, 1))
+        halo = 0.45 * np.clip(1 - np.abs(d) / (thick + 2.6), 0, 1) ** 1.4 * taper
         gate = np.ones_like(u)
         if k == 0:
-            gate = np.clip((u + 0.2) / 0.15, 0, 1)                    # ainda não chegou do outro lado
+            gate = np.clip((u + 0.2 + 0.12 * (noise(30, 57) - 0.5)) / 0.05, 0, 1)                                              # ainda não chegou do outro lado
         if k == 2:
             cuts = np.interp(u.ravel(), np.linspace(-1, 1, 40), rng.uniform(0, 1, 40)).reshape(u.shape)
             gate = np.clip((cuts - 0.42) / 0.15, 0, 1)
-        core, halo, dark = core * gate, halo * gate, dark * gate
-        light = np.clip(core + halo * (1 - core), 0, 1)
-        a = light + dark * (1 - light)
-        rgb = core[..., None] * _rgb(EDGE_HOT) + (halo * (1 - core))[..., None] * _rgb(GLOW) \
-            + (dark * (1 - light))[..., None] * _rgb(VOID)
-        out.append(CS._rgba(rgb / np.maximum(a, 1e-3)[..., None], a))
+        core, dark, lip, thin, halo = (q * gate for q in (core, dark, lip, thin, halo))
+        glow = np.clip(np.maximum(np.maximum(lip, thin), halo), 0, 1) * (1 - core)
+        light = np.clip(core + glow, 0, 1)
+        al = light + dark * (1 - light)
+        rgb = core[..., None] * np.ones(3) + glow[..., None] * _rgb("#d9a6ff") + (dark * (1 - light))[..., None] * _rgb(VOID)
+        out.append(CS._rgba(rgb / np.maximum(al, 1e-3)[..., None], al))
     return out
 
 
@@ -507,7 +518,7 @@ def world_textures():
 
 
 def apply_champion(data):
-    """O JSON do campeão: os efeitos do Iai no lugar do som e da partícula vanilla, e o silêncio da trilha até o baque."""
+    """O JSON do campeão: os efeitos do Iai no lugar do som e da partícula vanilla, e o silêncio da trilha até o trovão rolar."""
     model = data["model"]
     move = model["boss"]["moves"]["iai"]
     atk = next(a for a in model["attacks"] if a["anim"] == "iai")
@@ -518,7 +529,10 @@ def apply_champion(data):
     if move["iai"]["safe_radius"] != CONST["safe_radius"] or h["reach"] != CONST["reach"]:
         raise ValueError("iai: raio seguro ou alcance do JSON diferente do desenho")
     move["sounds"] = [s for s in move["sounds"] if s["sound"].startswith("oldstories:")]
-    move["iai"]["silence_to_tick"] = CONST["cut_at"] + CONST["late"]
+    move["iai"]["silence_to_tick"] = CONST["silence_to"]
+    for s in move["sounds"]:                                          # o coração daqui é mais baixo que o da luta: a carga não pode tapar o golpe
+        if s["sound"].endswith("champion_heartbeat"):
+            s["sound"] = "oldstories:fx.champion_iai_heart"
     h.pop("particles", None)
     h.pop("sound", None)
     h["hit_fx"] = "champion_iai_hit"

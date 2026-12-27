@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from forge.fx.skills import champion_iai as CI
 from forge.fx.skills import champion_strikes as CS
+from forge.fx.skills import _ink as INK
 from forge.fx.v2 import Fx, column, cone, disc, line, ring, smooth, sphere
 from forge.fx.v2.api import body_skin
 from forge.sound import Sound
@@ -27,7 +28,7 @@ CONST = {
     # ticks da animação (segundos x 20 + 2), os da coreografia em fallen_champion.py e champion_shade.py
     "possess": {"length": 60, "open": 5, "tear": 13, "dig": (21, 29), "rise": 38, "snap": 50},
     "void": {"length": 70, "strain": 2, "rip": 34, "split": 69},
-    "end": {"plant": 30, "knees": 46, "ribbon": 56},
+    "end": {"cane": 11, "slip": 18, "plant": 34, "strain": 45, "knees": 54, "ribbon": 60, "touch": 83, "hand": 98, "sink": 3.5},
     "torn": {"length": 38, "hook": 4, "pulls": (18, 22, 25), "rip": 28, "gone": 34},
     "behind": 0.875,         # a sombra sobe 14 px atrás dele
     "push": 4.0,             # raio do empurrão dos dois estouros (MobPhases.push_radius)
@@ -36,13 +37,12 @@ P, V, E, T = (CONST[k] for k in ("possess", "void", "end", "torn"))
 WHITE, HOT, GLOW, DEEP, VOID = CI.WHITE, CI.EDGE_HOT, CI.GLOW, CI.DEEP, CI.VOID
 SPARK, WISP, ASH, DROP, DUST, STREAK = CS.SPARK, CS.WISP, CS.ASH, CS.DROP, "oldstories:dust_puff", CS.STREAK
 CHIP, SHARD = "oldstories:stone_chip", "oldstories:glass_shard"
-SLIT, RIBBON = "oldstories:rite_slit", "oldstories:rite_ribbon"
-RIBBON_BLUE = "#8fb4e6"
 _steps = CI._steps
 
 
 def fx():
-    return [possess_rise(), possess_snap(), shade_trail(), void_strain(), void_rip(), kneel_plant(), kneel_fall(), kneel_rest(),
+    return [possess_rise(), possess_snap(), shade_trail(), void_strain(), void_rip(), kneel_cane(), kneel_plant(), kneel_fall(),
+            kneel_rest(), kneel_ribbon(), kneel_hand(),
             torn_pull(), torn_rip()]
 
 
@@ -88,6 +88,9 @@ def possess_rise():
     f.particle("escorre", at=(0, tear), rate=7, essential=True, sprite=DUST, frames="random", shape=ring(1.5), offset=(0, 0.05, 0),
                life=(7, 11), dir="in", speed=(0.08, 0.14), drag=0.97, size=[[0, 0.12], [1, 0.22]], size_var=0.3, color="#c9bfd2",
                ground_tint=0.8, alpha=smooth([[0, 0], [0.3, 0.55], [1, 0]]))
+    # o que a puxa para fora: braços de tinta saem da poça, dobram por cima da beira e se agarram na pedra; a cada cavada mais altos
+    INK.crown(f, "agarra", (tear, snap + 7), 8, 0.95, [(0, 0.1), (2, 0.75), (d1 - tear, 0.6), (d1 - tear + 2, 1.05), (d2 - tear, 0.85), (d2 - tear + 2, 1.35),
+                                                        (snap - tear, 1.1), (snap - tear + 7, 0.06)], seed=6, lean=1.15, curl=0.5, radius=0.12, essential=4, late=3)
     for i, (t, r, h, n) in enumerate(((tear, 2.3, 0.6, 26), (d1, 1.9, 0.34, 12), (d2, 2.6, 0.45, 18))):
         f.ground_wave(f"pedra{i + 1}", at=t, essential=i == 0, mode="ring", speed=0.6, start=1.0, length=r, search=2, life=7,
                       rise=smooth([[0, 0], [0.25, 1], [1, 0]]), height=h, edge=0.4, jitter=0.7, tilt=0.45)
@@ -121,8 +124,9 @@ def possess_rise():
 
 
 def possess_snap():
-    """As mãos dela batem nos ombros dele e o corpo se endireita de uma vez. Um instante antes o ar vai todo para dentro; no estalo, uma
-    coroa de espinhos negros rompe o chão em volta dos dois e racha a pedra até onde o empurrão chega."""
+    """As mãos dela batem nos ombros dele e o corpo se endireita de uma vez. Um instante antes o ar vai todo para dentro; no estalo, braços
+    grossos de tinta rompem o chão em volta dos dois, abrem para fora em duas voltas tortas e racham a pedra até onde o empurrão chega;
+    depois murcham e escorrem de volta. (Eram três coroas de espinhos chapados: "claramente muito 2d", 2026-12-25.)"""
     pre = 3                                                           # o cue toca 3 ticks antes do estalo
     L = 58
     f = Fx("champion_possess_snap", name="Possessão: o corpo é tomado", radius=1.0, length=L)
@@ -137,22 +141,13 @@ def possess_snap():
     f.particle("puxa", at=(0, pre - 1), rate=30, essential=True, sprite=SPARK, frames="random", shape=sphere(2.6), offset=(0, 1.3, 0),
                life=(3, 4), dir="in", speed=(0.6, 0.8), size=[[0, 0.16], [1, 0.06]], size_var=0.4, color=[[0, CS.VIOLET], [1, HOT]],
                blend="additive", alpha=[[0, 0.3], [1, 1]])
-    # a coroa: três voltas de espinhos, a de fora mais baixa e inclinada; rompem em 2 ticks e se partem de cima para baixo
-    for i, (r0, r1, h, seg_, turns, twist) in enumerate(((1.0, 1.12, 2.5, 24, 1, 0.0), (1.5, 1.85, 1.75, 28, 2, 0.12), (2.1, 2.5, 1.15, 36, 3, 0.1))):
-        t0, t1 = pre + i, pre + 15 - i * 2                            # a de fora se parte primeiro
-        n = t1 - t0
-        shape_ = {"at": (t0, t1), "form": "cylinder", "segments": seg_, "rings": 4, "repeat": (turns, 1), "radius": 1.0,
-                  "profile": [[0, r0], [1, r1]], "offset": (0, -0.05, 0), "twist": twist,
-                  "height": _steps(n, [(0, h * 0.3), (1, h * 0.92), (2, h * 1.06), (4, h), (n, h)])}
-        f.mesh(f"espinhos{i + 1}", essential=i < 2, texture="oldstories:rite_thorns", blend="translucent", color="#0b0610",
-               alpha=_steps(n, [(0, 1), (n - 1, 1), (n, 0)]), **shape_)
-        f.mesh(f"gume{i + 1}", texture="oldstories:rite_thorns_edge", blend="additive", color=WHITE,
-               alpha=_steps(n, [(0, 1), (2, 1), (6, 0.6), (n - 2, 0.5), (n - 1, 1), (n, 0)]), **shape_)
-        # partem de uma vez, em cacos negros da altura que tinham
-        f.particle(f"cacos{i + 1}", at=t1 - 1, burst=(26, 26, 20)[i], essential=i == 0, sprite=SHARD, frames="random",
-                   shape=column((r0 + r1) / 2, h * 0.9, inner=r0 - 0.15), offset=(0, 0.1, 0), life=(12, 22), dir="out", speed=(0.02, 0.09), spread=0.4,
-                   gravity=0.035, drag=0.96, collide=True, roll=True, spin=(-0.3, 0.3), size=[[0, 0.3], [1, 0.16]], size_var=0.5,
-                   color=[[0, "#3a2350"], [1, "#0f0815"]], alpha=[[0, 1], [0.8, 1], [1, 0]])
+    # duas voltas de braços: a de dentro alta, a de fora baixa e mais deitada; rompem em 2 ticks, passam do ponto, e murcham de fora para dentro
+    INK.crown(f, "braco", (pre, pre + 21), 9, 1.15, [(0, 0.6), (1, 2.3), (2, 2.85), (4, 2.5), (13, 2.35), (21, 0.12)], seed=12, lean=1.0, curl=0.55, radius=0.16,
+              essential=5, late=1, alpha=[(0, 1), (18, 1), (21, 0)])
+    INK.crown(f, "broto", (pre + 1, pre + 17), 11, 2.1, [(0, 0.3), (1, 1.1), (2, 1.45), (4, 1.2), (9, 1.1), (16, 0.08)], seed=27, lean=0.8, curl=0.5, radius=0.1,
+              essential=2, late=1, alpha=[(0, 1), (13, 1), (16, 0)])
+    INK.fume(f, "murcha", (pre + 10, pre + 22), 5, ring(1.5, height=0.6), speed=(0.02, 0.08), size=(0.3, 1.0))
+    INK.drops(f, "gotas", pre, 40, ring(1.4), dir="up", speed=(0.16, 0.42), offset=(0, 0.1, 0), size=0.13, life=(14, 26), gravity=0.035, spread=0.5)
     f.ground_wave("chao", at=pre, essential=True, mode="ring", speed=1.1, start=1.8, length=R, search=2, life=6,
                   rise=smooth([[0, 0], [0.3, 1], [1, 0]]), height=0.75, edge=0.45, jitter=0.6, tilt=0.4)
     f.particle("lascas", at=pre, burst=34, sprite=CHIP, frames="random", shape=ring(1.3), offset=(0, 0.15, 0), life=(16, 28), dir="up",
@@ -189,8 +184,8 @@ def shade_trail():
     f = Fx("champion_shade_trail", name="Rastro da sombra", radius=1.0, length=L + 1)
     f.ribbon("negra", at=(0, L), essential=True, age=9.0, max_length=3.4, min_step=0.06,
              width=smooth([[0, 0.03], [0.15, 0.13], [0.5, 0.1], [1, 0.01]]), color=[[0, "#120919"], [1, "#050208"]],
-             alpha=smooth([[0, 0.9], [0.5, 0.65], [1, 0]]), texture="oldstories:rite_rag", uv_length=1.6)
-    f.ribbon("beira", at=(0, L), age=6.0, max_length=2.4, min_step=0.06, width=smooth([[0, 0.05], [0.3, 0.1], [1, 0.02]]),
+             alpha=smooth([[0, 0.9], [0.5, 0.65], [1, 0]]), texture="oldstories:rite_rag", uv_length=1.6, smooth=True)
+    f.ribbon("beira", at=(0, L), smooth=True, age=6.0, max_length=2.4, min_step=0.06, width=smooth([[0, 0.05], [0.3, 0.1], [1, 0.02]]),
              color=[[0, GLOW], [1, DEEP]], alpha=smooth([[0, 0.55], [1, 0]]), texture=STREAK, uv_length=1.2, blend="additive")
     f.particle("fiapos", at=(0, L), rate=1.6, sprite=WISP, frames="random", shape=sphere(0.12), life=(10, 18), drag=0.9, inherit=0.15,
                gravity=-0.002, size=[[0, 0.12], [1, 0.42]], size_var=0.3, color=[[0, "#4a2363"], [1, "#100816"]],
@@ -248,9 +243,13 @@ def void_rip():
             passes=[{**crack, "texture": "oldstories:rite_split_dark", "color": VOID, "alpha": _steps(L, [(0, 0.95), (36, 0.85), (L, 0)])},
                     {**crack, "texture": "oldstories:rite_split", "blend": "additive", "color": WHITE,
                      "alpha": _steps(L, [(0, 1), (8, 0.85), (24, 0.3), (40, 0), (L, 0)])}])
-    # a fenda: um quadro só, virado para quem olha, a figura muda por dentro (abre em 2, segura, fecha em 4)
-    f.particle("fenda", at=0, burst=1, essential=True, sprite=SLIT, frames="life", roll=False, shape=sphere(0.0), offset=(-0.35, 1.7, 0),
-               life=(13, 13), size=[[0, 3.2], [0.15, 3.9], [1, 4.1]], color=WHITE, alpha=[[0, 1], [0.92, 1], [1, 0.6]])
+    # a fenda: abre em 2 ticks, segura e se fecha sobre si; duas menores saem dela, tortas, como vidro que trinca
+    wide = [(0, 0.06), (2, 0.66), (8, 0.52), (13, 0.0)]
+    INK.split(f, "fenda", 0, 13, (0.05, 0.98, 0.18), [(0, 1.2), (2, 3.9), (13, 4.2)], [(0, -0.6), (2, -1.95), (13, -2.1)], wide, 81, offset=(-0.35, 1.75, 0), core=0.10, flat=0.7)
+    INK.split(f, "fenda_b", 1, 11, (0.1, 0.62, 0.78), [(0, 0.3), (2, 1.7), (11, 1.9)], [(0, 0.0), (11, 0.1)], [(0, 0.03), (2, 0.16), (7, 0.12), (11, 0.0)], 83,
+              offset=(-0.35, 2.0, 0.05), core=0.12, essential=False)
+    INK.split(f, "fenda_c", 2, 10, (-0.1, -0.55, -0.83), [(0, 0.3), (2, 1.4), (10, 1.6)], [(0, 0.0), (10, 0.1)], [(0, 0.03), (2, 0.14), (6, 0.10), (10, 0.0)], 87,
+              offset=(-0.35, 1.5, -0.05), core=0.12, essential=False)
     f.particle("vidro", at=0, burst=40, essential=True, sprite=SHARD, frames="random", shape=column(0.18, 2.6), offset=(-0.35, 0.4, 0),
                life=(14, 28), dir="out", speed=(0.16, 0.5), spread=0.3, drag=0.93, gravity=0.02, roll=True, spin=(-0.35, 0.35), collide=True,
                size=[[0, 0.2], [1, 0.12]], size_var=0.55, color=[[0, HOT], [0.3, "#b18fd0"], [1, "#6d5a80"]], alpha=[[0, 1], [0.75, 0.9], [1, 0]])
@@ -287,46 +286,71 @@ def void_rip():
 # ================================================================================================== o fim
 
 
-def kneel_plant():
-    """A espada desce na pedra: aço, lascas, uma estrela de rachaduras com o último violeta da lâmina escorrendo por elas e apagando."""
-    L = 50
-    f = Fx("champion_kneel_plant", name="Fim: a espada na pedra", radius=1.0, length=L)
-    crack = {"map": "local", "tile": 1.9}
-    f.decal("estrela", at=(0, L), essential=True, search=2, lift=0.015, subdiv=3, radius=_steps(L, [(0, 0.4), (2, 1.5), (12, 1.9), (L, 1.9)]),
-            edge={"noise": 0.1, "scale": 3, "soft": 0.25},
-            passes=[{**crack, "texture": "oldstories:rite_star_dark", "color": VOID, "alpha": _steps(L, [(0, 0.95), (40, 0.9), (L, 0)])},
-                    {**crack, "texture": "oldstories:rite_star", "blend": "additive", "color": GLOW,
-                     "alpha": _steps(L, [(0, 1), (8, 0.8), (26, 0.35), (38, 0), (L, 0)])}])
-    f.particle("faiscas", at=0, burst=18, essential=True, sprite=SPARK, frames="random", blend="additive", shape=cone(50, 0.1), offset=(0, 0.05, 0),
-               life=(7, 14), dir="up", speed=(0.12, 0.3), spread=0.5, drag=0.92, gravity=0.03, collide=True, size=[[0, 0.08], [1, 0.03]],
+def kneel_cane():
+    """A ponta da espada segura a queda e escorrega: um risco de faíscas na pedra, do toque até ela perder o apoio. Preso à ponta."""
+    n = E["slip"] - E["cane"]
+    f = Fx("champion_kneel_cane", name="Fim: a espada de bengala", radius=1.0, length=n + 14)
+    f.particle("toque", at=0, burst=10, essential=True, sprite=SPARK, frames="random", blend="additive", shape=cone(55, 0.05), offset=(0, 0.05, 0),
+               life=(6, 11), dir="up", speed=(0.08, 0.2), spread=0.5, drag=0.9, gravity=0.03, collide=True, size=[[0, 0.07], [1, 0.03]],
                size_var=0.3, color=[[0, "#fff2dc"], [0.4, CS.STEEL_LIGHT], [1, "#8b7f8f"]], alpha=[[0, 1], [0.7, 0.9], [1, 0]])
-    f.particle("lascas", at=0, burst=9, sprite=CHIP, frames="random", shape=ring(0.15), offset=(0, 0.05, 0), life=(12, 18), dir="up",
-               speed=(0.1, 0.2), spread=0.5, gravity=0.04, drag=0.96, collide=True, roll=True, spin=(-0.3, 0.3), size=[[0, 0.09], [1, 0.07]],
-               size_var=0.5, color="#ffffff", ground_tint=1.0, alpha=[[0, 1], [0.8, 1], [1, 0]])
-    f.particle("poeira", at=0, burst=10, sprite=DUST, frames="random", shape=ring(0.2), offset=(0, 0.05, 0), life=(14, 22), dir="out",
-               speed=(0.04, 0.1), drag=0.86, size=[[0, 0.15], [1, 0.5]], size_var=0.3, color="#cfc6c6", ground_tint=0.8,
-               alpha=smooth([[0, 0.5], [1, 0]]))
-    f.camera_shake("toque", at=(0, 5), range=(3, 9), freq=10, intensity=[[0, 0.6], [1, 0]])
-    _sound(f, "kneel_plant", 0, 1.4)
+    f.particle("risco", at=(1, n), rate=[[0, 4.5], [1, 1.5]], sprite=SPARK, frames="random", blend="additive", shape=sphere(0.04), offset=(0, 0.05, 0),
+               life=(5, 9), dir="up", speed=(0.04, 0.12), spread=0.8, drag=0.9, gravity=0.02, collide=True, size=[[0, 0.06], [1, 0.02]],
+               size_var=0.3, color=[[0, "#fff2dc"], [0.4, CS.STEEL_LIGHT], [1, "#8b7f8f"]], alpha=[[0, 1], [0.7, 0.9], [1, 0]])
+    f.particle("po", at=(0, n), rate=2.5, sprite=DUST, frames="random", shape=sphere(0.08), offset=(0, 0.06, 0), life=(10, 16), dir="up",
+               speed=(0.01, 0.04), spread=0.6, drag=0.9, size=[[0, 0.1], [1, 0.3]], size_var=0.3, color="#cfc6c6", ground_tint=0.8,
+               alpha=smooth([[0, 0.4], [1, 0]]))
+    _sound(f, "kneel_cane", 0, 1.1)
+    return f
+
+
+def kneel_plant():
+    """A espada entra na pedra com o peso inteiro dele: o clarão do aço, a laje que se parte em estrela, lascas e pó numa saia baixa, e o
+    último violeta da lâmina escorrendo pelas rachaduras. Enquanto ele tenta se levantar por ela, a pedra em volta range e solta farelo."""
+    L = 130
+    f = Fx("champion_kneel_plant", name="Fim: a espada na pedra", radius=1.0, length=L)
+    crack = {"map": "local", "tile": SLAB}
+    f.decal("estrela", at=(0, L), essential=True, search=2, lift=0.015, subdiv=3, radius=_steps(L, [(0, 0.5), (1, 1.4), (3, 1.9), (14, SLAB), (L, SLAB)]),
+            edge={"noise": 0.1, "scale": 3, "soft": 0.25},
+            passes=[{**crack, "texture": "oldstories:rite_star_dark", "color": "#141016", "alpha": _steps(L, [(0, 0.85), (90, 0.8), (L, 0)])},
+                    {**crack, "texture": "oldstories:rite_star", "blend": "additive", "color": GLOW,
+                     "alpha": _steps(L, [(0, 1), (5, 0.75), (18, 0.3), (30, 0), (L, 0)])}])
+    f.light("aco", at=(0, 7), size=[[0, 2.4], [1, 1.2]], offset=(0, 0.35, 0), color="#ffe6c8", depth=True, alpha=smooth([[0, 0.55], [1, 0]]))
+    f.particle("faiscas", at=0, burst=34, essential=True, sprite=SPARK, frames="random", blend="additive", shape=cone(58, 0.1), offset=(0, 0.05, 0),
+               life=(8, 18), dir="up", speed=(0.14, 0.42), spread=0.5, drag=0.92, gravity=0.03, collide=True, size=[[0, 0.09], [1, 0.03]],
+               size_var=0.3, color=[[0, "#fff2dc"], [0.4, CS.STEEL_LIGHT], [1, "#8b7f8f"]], alpha=[[0, 1], [0.7, 0.9], [1, 0]])
+    f.particle("lascas", at=0, burst=22, essential=True, sprite=CHIP, frames="random", shape=ring(0.2), offset=(0, 0.05, 0), life=(14, 24), dir="up",
+               speed=(0.12, 0.3), spread=0.55, gravity=0.04, drag=0.96, collide=True, roll=True, spin=(-0.3, 0.3), size=[[0, 0.12], [1, 0.09]],
+               size_var=0.6, color="#ffffff", ground_tint=1.0, alpha=[[0, 1], [0.8, 1], [1, 0]])
+    f.particle("saia", at=0, burst=30, essential=True, sprite=DUST, frames="random", shape=ring(0.25), offset=(0, 0.06, 0), life=(16, 28), dir="out",
+               speed=(0.1, 0.22), spread=0.12, drag=0.84, size=[[0, 0.2], [1, 0.75]], size_var=0.35, color="#cfc6c6", ground_tint=0.8,
+               alpha=smooth([[0, 0.55], [1, 0]]))
+    f.particle("coluna", at=(0, 3), rate=5, sprite=DUST, frames="random", shape=sphere(0.12), offset=(0, 0.1, 0), life=(14, 22), dir="up",
+               speed=(0.05, 0.13), spread=0.25, drag=0.88, size=[[0, 0.15], [1, 0.5]], size_var=0.3, color="#cfc6c6", ground_tint=0.8,
+               alpha=smooth([[0, 0.45], [1, 0]]))
+    n = E["strain"] - E["plant"]
+    f.particle("farelo", at=(n, n + 9), rate=[[0, 1.5], [0.6, 4], [1, 5]], sprite=CHIP, frames="random", shape=ring(0.12), offset=(0, 0.04, 0), life=(8, 14),
+               dir="up", speed=(0.03, 0.09), spread=0.6, gravity=0.03, drag=0.95, collide=True, roll=True, spin=(-0.3, 0.3),
+               size=[[0, 0.06], [1, 0.05]], size_var=0.5, color="#ffffff", ground_tint=1.0, alpha=[[0, 1], [0.8, 1], [1, 0]])
+    f.camera_shake("toque", at=(0, 9), range=(4, 12), freq=11, intensity=[[0, 1.7], [0.35, 0.7], [1, 0]])
+    _sound(f, "kneel_plant", 0, 1.7)
     return f
 
 
 def kneel_fall():
     """Os joelhos no chão: o peso inteiro da armadura, uma volta só de poeira baixa."""
     f = Fx("champion_kneel_fall", name="Fim: os joelhos no chão", radius=1.0, length=30)
-    f.particle("poeira", at=0, burst=26, essential=True, sprite=DUST, frames="random", shape=ring(0.45), offset=(0, 0.06, 0), life=(18, 28),
-               dir="out", speed=(0.07, 0.15), spread=0.15, drag=0.87, size=[[0, 0.2], [1, 0.7]], size_var=0.3, color="#cfc6c6",
-               ground_tint=0.8, alpha=smooth([[0, 0.55], [1, 0]]))
-    f.camera_shake("peso", at=(0, 7), range=(3, 10), freq=6, intensity=smooth([[0, 1.0], [1, 0]]))
+    f.particle("poeira", at=0, burst=30, essential=True, sprite=DUST, frames="random", shape=ring(0.45), offset=(0, 0.06, 0), life=(18, 28),
+               dir="out", speed=(0.08, 0.17), spread=0.15, drag=0.87, size=[[0, 0.2], [1, 0.75]], size_var=0.3, color="#cfc6c6",
+               ground_tint=0.8, alpha=smooth([[0, 0.6], [1, 0]]))
+    f.camera_shake("peso", at=(0, 8), range=(3, 10), freq=6, intensity=smooth([[0, 1.2], [1, 0]]))
     _sound(f, "kneel_fall", 0, 1.3)
     return f
 
 
 def kneel_rest():
-    """O que sobra: as últimas brasas saem do corpo dele e apagam no caminho, a cinza cai sem vento, e na frente dele desce uma fita
-    azul, devagar, que toca o chão e some. É dela que ele fala."""
+    """O que sobra: as últimas brasas saem do corpo dele e apagam no caminho, a cinza cai sem vento."""
     L = 130
-    f = Fx("champion_kneel_rest", name="Fim: a fita azul", radius=1.0, length=L)
+    f = Fx("champion_kneel_rest", name="Fim: a cinza", radius=1.0, length=L)
     f.particle("brasas", at=(0, 60), rate=[[0, 2.2], [0.5, 1.0], [1, 0.2]], sprite=SPARK, frames="random", blend="additive", shape=body_skin(),
                life=(24, 40), dir="up", speed=(0.01, 0.03), drag=0.99, gravity=-0.0006, turbulence={"strength": 0.004, "scale": 1.0, "speed": 0.03},
                size=[[0, 0.07], [1, 0.02]], size_var=0.3, color=[[0, GLOW], [0.6, CS.VIOLET], [1, "#3a2a44"]],
@@ -339,13 +363,32 @@ def kneel_rest():
                    life=(60, 85), drag=0.97, gravity=0.0013, spin=(-0.06, 0.06), roll=True, collide=True,
                    turbulence={"strength": 0.004, "scale": 1.5, "speed": 0.02}, size=[[0, 0.07], [1, 0.06]], size_var=0.4, color="#8a848c",
                    alpha=smooth([[0, 0], [0.15, 0.85], [0.8, 0.7], [1, 0]]))
-    fall = L - 14
-    f.particle("fita", at=6, burst=1, essential=True, sprite=RIBBON, frames="life", roll=False, shape=sphere(0.0), offset=(0.95, 2.35, 0.25),
-               life=(fall - 6, fall - 6), dir="down", speed=(0.0212, 0.0212), drag=1.0, size=[[0, 0.5], [1, 0.5]], color=RIBBON_BLUE,
-               alpha=smooth([[0, 0], [0.1, 1], [0.93, 1], [1, 0]]))
-    f.light("azul", at=(6, fall), size=[[0, 0.6], [0.5, 1.0], [1, 0.5]], offset=(0.95, 1.2, 0.25), color="#3a5f9a", depth=True,
-            alpha=smooth([[0, 0], [0.3, 0.16], [0.8, 0.16], [1, 0]]))
     _sound(f, "kneel_rest", 0, 1.2)
+    return f
+
+
+def kneel_ribbon():
+    """A fita azul é do modelo (fallen_champion.py, bloco END); daqui vem só o que a deixa ser vista no salão escuro: uma luz azul baixa que
+    desce com ela e fica no chão, e a cinza que ela levanta ao pousar. Preso ao gomo do meio."""
+    touch = E["touch"] - E["ribbon"]
+    L = 150
+    f = Fx("champion_kneel_ribbon", name="Fim: a fita azul", radius=1.0, length=L)
+    f.light("azul", at=(0, L), size=[[0, 0.7], [0.3, 1.0], [1, 0.9]], offset=(0, 0.1, 0), color="#4a7fd0", depth=True, essential=True,
+            alpha=_steps(L, [(0, 0), (8, 0.26), (touch, 0.30), (touch + 40, 0.20), (L - 30, 0.18), (L, 0)]))
+    f.particle("cinza", at=touch, burst=14, essential=True, sprite=ASH, frames="random", shape=disc(0.3), offset=(0, 0.05, 0), life=(20, 34), dir="out",
+               speed=(0.01, 0.035), spread=0.6, drag=0.93, gravity=0.0004, roll=True, spin=(-0.08, 0.08), size=[[0, 0.06], [1, 0.05]], size_var=0.4,
+               color="#9a94a0", alpha=smooth([[0, 0], [0.15, 0.8], [1, 0]]))
+    _sound(f, "kneel_ribbon", 0, 1.0)
+    return f
+
+
+def kneel_hand():
+    """A mão que não alcança: a manopla bate no chão, sem força."""
+    f = Fx("champion_kneel_hand", name="Fim: a mão no chão", radius=1.0, length=20)
+    f.particle("po", at=0, burst=9, essential=True, sprite=DUST, frames="random", shape=ring(0.1), offset=(0, 0.02, 0), life=(12, 18), dir="out",
+               speed=(0.03, 0.07), spread=0.2, drag=0.86, size=[[0, 0.1], [1, 0.3]], size_var=0.3, color="#cfc6c6", ground_tint=0.8,
+               alpha=smooth([[0, 0.5], [1, 0]]))
+    _sound(f, "kneel_hand", 0, 1.0)
     return f
 
 
@@ -393,8 +436,8 @@ def torn_rip():
     f.particle("fio", at=(1, up + 1), rate=5, sprite=STREAK_SPRITE, frames="random", roll=False, blend="additive", shape=column(0.18, 1.5),
                offset=(0, 2.0, 0), life=(5, 9), dir="up", speed=(0.5, 0.85), drag=0.96, size=[[0, 0.9], [1, 0.4]], size_var=0.35,
                color=[[0, HOT], [0.4, GLOW], [1, DEEP]], alpha=[[0, 0.9], [1, 0]])
-    f.particle("fecho", at=up, burst=1, essential=True, sprite=SLIT, frames="life", roll=False, shape=sphere(0.0), offset=(0, 5.2, 0), life=(9, 9),
-               size=[[0, 2.6], [1, 3.0]], color=WHITE, alpha=[[0, 1], [0.9, 1], [1, 0.5]])
+    INK.split(f, "fecho", up, 9, (0.12, 0.97, -0.2), [(0, 1.4), (1, 3.0), (9, 0.6)], [(0, -0.7), (1, -1.5), (9, -0.3)], [(0, 0.10), (1, 0.30), (4, 0.20), (9, 0.0)], 91,
+              offset=(0, 5.2, 0), core=0.12)
     f.particle("chuva", at=up, burst=46, sprite=SHARD, frames="random", shape=sphere(0.5), offset=(0, 5.0, 0), life=(24, 44), dir="away",
                speed=(0.05, 0.22), drag=0.95, gravity=0.018, roll=True, spin=(-0.3, 0.3), collide=True, size=[[0, 0.17], [1, 0.1]], size_var=0.55,
                color=[[0, HOT], [0.25, "#a88bc4"], [1, "#5c4d6b"]], alpha=[[0, 1], [0.8, 0.85], [1, 0]])
@@ -424,9 +467,13 @@ def sounds():
         s("possess_break", "snap", 0.0, "O corpo é tomado", "The body is taken"),
         s("void_strain", "strain", -4.0, "O ar é puxado para dentro", "The air is dragged inward"),
         s("void_rip", "rip", 0.0, "A sombra se rasga dele", "The shade tears free"),
-        s("kneel_plant", "plant", -5.0, "Uma espada crava na pedra", "A sword sinks into stone"),
+        s("kneel_body", "body", -8.0, "O Campeão perde as forças", "The Champion's strength gives out"),
+        s("kneel_cane", "cane", -10.0, "Uma ponta de aço risca a pedra", "A steel tip scrapes the stone"),
+        s("kneel_plant", "plant", -2.0, "Uma espada crava na pedra", "A sword sinks into stone"),
         s("kneel_fall", "fall", -7.0, "Uma armadura cai de joelhos", "Armor falls to its knees"),
         s("kneel_rest", "rest", -14.0, "Cinza assenta", "Ash settles"),
+        s("kneel_ribbon", "ribbon", -15.0, "Uma fita se desata", "A ribbon comes loose"),
+        s("kneel_hand", "hand", -12.0, "Uma mão toca o chão", "A hand touches the floor"),
         s("torn_pull", "pull", -5.0, "Fios se esticam", "Threads pull taut"),
         s("torn_rip", "torn", 0.0, "A sombra é arrancada", "The shade is torn away"),
     ]
@@ -435,7 +482,8 @@ def sounds():
 _STONE = "#6f6b66"
 _FLOOR = {"seed": 5, "ground": _STONE, "view": {"yaw": 30, "pitch": 26, "ppb": 42, "center": (0.0, 0.8, 0.0)}}
 PREVIEW = {i: _FLOOR for i in ("champion_possess_rise", "champion_possess_snap", "champion_void_strain", "champion_void_rip",
-                               "champion_kneel_plant", "champion_kneel_fall", "champion_kneel_rest", "champion_torn_pull", "champion_torn_rip")}
+                               "champion_kneel_cane", "champion_kneel_plant", "champion_kneel_fall", "champion_kneel_rest", "champion_kneel_ribbon",
+                               "champion_kneel_hand", "champion_torn_pull", "champion_torn_rip")}
 PREVIEW["champion_torn_rip"] = PREVIEW["champion_torn_pull"] = {**_FLOOR, "view": {**_FLOOR["view"], "ppb": 30, "center": (0, 2.6, 0)}}
 PREVIEW["champion_shade_trail"] = {"seed": 5, "ground": _STONE, "motion": {"path": [(1.6 * math.cos(t * 0.35), 1.2 + 0.05 * t, 1.6 * math.sin(t * 0.35))
                                                                                  for t in range(40)], "ticks": 40}}
@@ -465,6 +513,47 @@ def _radial_cracks(half, r0, reach, width, seed, gap=(0.25, 0.7), n=None):
     return _map(n, half, draw)
 
 
+SLAB = 2.2
+
+
+def slab_textures(seed=5):
+    """A laje em que a espada entrou: rachaduras finas que saem do corte, andam em passos curtos, se dividem e se ligam (as placas soltas). Um
+    texel do mundo por texel e sem halo, para ser pedra partida e não desenho em cima dela. -> o sulco e a brasa violeta que corre nele."""
+    rng = np.random.default_rng(seed)
+    n, over = int(round(SLAB * 2 * 16)), 4
+    img = Image.new("L", (n * over, n * over), 0)
+    d, px, c = ImageDraw.Draw(img), n * over / (2 * SLAB), n * over / 2
+    arms = []
+
+    def walk(x, y, base, length, w, depth):
+        head, gone, pts = base, 0.0, [(x, y)]
+        while gone < length:
+            step = rng.uniform(0.10, 0.24)
+            head = base + (head - base) * 0.4 + rng.normal(0, 0.42)
+            x, y = x + math.cos(head) * step, y + math.sin(head) * step
+            pts.append((x, y))
+            wide = max(1, int(round(w * (1 - 0.75 * gone / length) * px)))
+            d.line([(c + pts[-2][0] * px, c + pts[-2][1] * px), (c + x * px, c + y * px)], fill=255, width=wide)
+            gone += step
+            if depth < 2 and gone > 0.25 and rng.random() < 0.22:
+                walk(x, y, base + rng.choice([-1, 1]) * rng.uniform(0.5, 1.0), (length - gone) * rng.uniform(0.35, 0.8), w * 0.65, depth + 1)
+        return pts
+
+    a = 0.2
+    while a < 0.2 + math.tau - 0.4:
+        arms.append(walk(0.0, 0.0, a, rng.uniform(0.75, SLAB - 0.25), rng.uniform(0.07, 0.12), 0))
+        a += rng.uniform(0.55, 1.05)
+    for p, q in zip(arms, arms[1:]):                               # de um braço ao outro: a placa que se soltou
+        if rng.random() < 0.7:
+            i = rng.uniform(0.35, 0.7)
+            (x0, y0), (x1, y1) = p[int(i * (len(p) - 1))], q[int(i * (len(q) - 1))]
+            mid = ((x0 + x1) / 2 * 1.12 + rng.normal(0, 0.05), (y0 + y1) / 2 * 1.12 + rng.normal(0, 0.05))
+            d.line([(c + x * px, c + y * px) for x, y in ((x0, y0), mid, (x1, y1))], fill=255, width=max(1, int(0.05 * px)))
+    v = np.asarray(img.resize((n, n), Image.BOX), np.float32) / 255
+    dark = np.where(v > 0.20, np.clip(0.45 + 0.9 * v, 0, 1), 0.0)
+    return {"fx/rite_star": CI._razor(np.where(v > 0.45, v, 0.0), CI._spread(v, 1) * 0.35), "fx/rite_star_dark": CS._rgba(np.ones((n, n, 3)), dark)}
+
+
 def _crack_pair(name, v, halo=True):
     """-> as duas texturas de uma rachadura: a sombra (um texel mais larga) e o fio aceso."""
     lit = CI._razor(np.clip(v * 1.7 - 0.7, 0, 1), CI._spread(v, 1) * 0.55) if halo else CI._add(v)
@@ -472,14 +561,12 @@ def _crack_pair(name, v, halo=True):
 
 
 def pool_textures(n=72):
-    """O buraco: borda de pedra quebrada (polígono irregular de pontas fundas), negro por dentro, o fio claro só na beira."""
-    rng = np.random.default_rng(17)
-    ks = np.sort(rng.uniform(0, math.tau, 26))
-    rs = np.where(np.arange(26) % 2, rng.uniform(0.78, 0.98, 26), rng.uniform(0.5, 0.72, 26))
-    pts = [(math.cos(a) * r, math.sin(a) * r) for a, r in zip(ks, rs)]
+    """O buraco: poça de tinta grossa, de borda mole e torta (lóbulos e escorridos, nenhuma ponta), negra por dentro, o fio claro só na beira."""
+    a = np.linspace(0, math.tau, 180, endpoint=False)
+    r = 0.80 + 0.07 * np.sin(3 * a + 0.7) + 0.05 * np.sin(5 * a + 2.1) + 0.035 * np.sin(8 * a + 4.0) + 0.02 * np.sin(13 * a)
 
     def draw(d, px, c):
-        d.polygon([(c + x * px, c + y * px) for x, y in pts], fill=255)
+        d.polygon([(c + x * px, c + y * px) for x, y in zip(np.cos(a) * r, np.sin(a) * r)], fill=255)
     v = _map(n, 1.0, draw, 4)
     solid = Image.fromarray((v * 255).astype(np.uint8), "L")
     inner = np.asarray(solid.filter(ImageFilter.MinFilter(3)), np.float32) / 255
@@ -490,54 +577,24 @@ def pool_textures(n=72):
 
 
 def iris_textures(w=256, h=48):
-    """A íris, em polar (u em volta, v de fora para dentro): lâminas curvas que apontam para o meio, de tamanhos desiguais."""
+    """O redemoinho, em polar (u em volta, v de fora para dentro): correntes de tinta desiguais que entram girando para o meio, macias nas
+    duas pontas. (Eram lâminas recortadas; liam como dentes de serra no chão.)"""
     rng = np.random.default_rng(29)
-    s = 3
-    img = Image.new("L", (w * s, h * s), 0)
-    d = ImageDraw.Draw(img)
+    u, v = np.arange(w)[None, :], (np.arange(h) + 0.5)[:, None] / h
+    body, lit = np.zeros((h, w)), np.zeros((h, w))
     x = 0.0
     while x < w:
-        wide, tall = rng.uniform(8, 20), rng.choice([rng.uniform(0.3, 0.55), rng.uniform(0.65, 0.98)])
-        lean = rng.uniform(14, 26)                                    # todas viram para o mesmo lado: é o giro
-        t = np.linspace(0, 1, 10)
-        left = [((x + lean * q ** 1.6) * s, q * tall * h * s) for q in t]
-        right = [((x + wide + (lean - wide) * q ** 0.8) * s, q * tall * h * s) for q in t[::-1]]
-        for off in (-w * s, 0, w * s):
-            d.polygon([(px + off, py) for px, py in left + right], fill=255)
-        x += wide * rng.uniform(0.7, 1.15)
-    v = np.asarray(img.resize((w, h), Image.LANCZOS), np.float32) / 255
-    k = np.asarray(Image.fromarray((np.roll(np.asarray(img), -s, 1)), "L").resize((w, h), Image.LANCZOS), np.float32) / 255
-    inward = (np.arange(h) + 0.5)[:, None] / h
-    soft = np.clip(inward / 0.25, 0, 1) ** 0.8                        # some para fora
-    edge = np.clip(v - k, 0, 1) * soft
-    return CS._rgba(np.ones((h, w, 3)), v * soft), CI._razor(np.clip(edge * 1.2, 0, 1) * inward, 0.6 * edge)
-
-
-def thorn_textures(w=192, h=64):
-    """Espinhos em volta (u) por altura (v = 0 em cima): cada um uma lâmina torta de base larga, alturas bem desiguais."""
-    rng = np.random.default_rng(83)
-    s = 3
-    img = Image.new("L", (w * s, h * s), 0)
-    d = ImageDraw.Draw(img)
-    x = 0.0
-    while x < w:
-        wide = rng.uniform(13, 30)
-        tall = rng.choice([rng.uniform(0.3, 0.5), rng.uniform(0.55, 0.75), rng.uniform(0.8, 1.0)])
-        lean = rng.uniform(-5, 5)
-        base, top = h * s, h * s * (1 - tall)
-        xs = (x + wide / 2) * s
-        left = [(x * s + (xs + lean * s - x * s) * t ** 1.5, base + (top - base) * t) for t in np.linspace(0, 1, 9)]
-        right = [((x + wide) * s + (xs + lean * s - (x + wide) * s) * t ** 1.9, base + (top - base) * t) for t in np.linspace(1, 0, 9)]
-        for off in (-w * s, 0, w * s):
-            d.polygon([(px + off, py) for px, py in left + right], fill=255)
-        x += wide * rng.uniform(0.55, 1.0)
-    big = np.asarray(img, np.float32) / 255
-    v = np.asarray(img.resize((w, h), Image.LANCZOS), np.float32) / 255
-    inner = np.asarray(Image.fromarray((np.roll(big, 2 * s, 1) * 255).astype(np.uint8), "L").resize((w, h), Image.LANCZOS), np.float32) / 255
-    other = np.asarray(Image.fromarray((np.roll(big, -s, 1) * 255).astype(np.uint8), "L").resize((w, h), Image.LANCZOS), np.float32) / 255
-    edge = np.clip(np.maximum(v - inner, 0.5 * (v - other)), 0, 1)    # um lado de cada espinho pega a luz, o outro só um fio
-    up = 1 - (np.arange(h) + 0.5)[:, None] / h
-    return CS._rgba(np.ones((h, w, 3)), v), CI._razor(edge * np.clip(up * 1.5, 0.25, 1), 0.5 * edge + 0.1 * v * up * (1 - up))
+        wide, a, b = rng.uniform(7, 17), rng.uniform(0.0, 0.3), rng.uniform(0.7, 1.0)
+        lean, wob, ph = rng.uniform(34, 60), rng.uniform(1.0, 3.0), rng.uniform(0, 6)
+        q = np.clip((v - a) / (b - a), 0, 1)
+        mid = x + lean * q ** 1.3 + wob * np.sin(q * 7 + ph)
+        off = (u - mid + w / 2) % w - w / 2
+        half = 0.5 * wide * np.sin(np.pi * np.clip(q, 0.02, 0.98)) ** 0.7 * (1 - 0.45 * q)
+        k = np.clip((half - np.abs(off)) / 2.6 + 0.5, 0, 1) * ((v > a) & (v < b))
+        body = np.maximum(body, k * rng.uniform(0.7, 1.0))
+        lit = np.maximum(lit, np.clip(1 - np.abs(off + half * 0.8) / 1.5, 0, 1) * k * np.sin(np.pi * q))
+        x += wide * rng.uniform(0.6, 1.0)
+    return CS._rgba(np.ones((h, w, 3)), body), CI._razor(np.clip(lit * 1.1 - 0.2, 0, 1) * v, 0.55 * lit)
 
 
 def scream_frames(w=256, h=144):
@@ -564,37 +621,6 @@ def scream_frames(w=256, h=144):
     return out
 
 
-def slit_frames(s=96, n=12):
-    """A fenda no ar: um olho em pé, negro, de borda clara e quebrada; abre de um fio, segura e se fecha."""
-    rng = np.random.default_rng(37)
-    y, x = np.mgrid[0:s, 0:s] + 0.5
-    v = (y - s / 2) / (s * 0.47)
-    jag = np.interp(y[:, 0], np.linspace(0, s, 21), rng.uniform(-1, 1, 21))[:, None]
-    jag2 = np.interp(y[:, 0], np.linspace(0, s, 13), rng.uniform(-1, 1, 13))[:, None]
-    out = []
-    for k in range(n):
-        open_ = np.interp(k, [0, 1, 2, 5, 8, 10, 11], [0.03, 0.75, 1.0, 0.85, 0.35, 0.06, 0.0])
-        prof = np.clip(1 - np.abs(v) ** 1.6, 0, 1)
-        half = 12.0 * open_ * prof
-        cx = s / 2 + jag * 2.6 * prof - 0.13 * (y - s / 2)              # um pouco inclinada: rasgo, não porta
-        left, right = cx - half * (1 + 0.35 * jag), cx + half * (1 + 0.35 * jag2)
-        inside = np.clip(np.minimum(x - left, right - x) + 0.5, 0, 1) * (np.abs(v) < 1)
-        d = np.minimum(np.abs(x - left), np.abs(x - right))
-        line_w = 0.5 + 0.45 * prof
-        core = np.clip(1.25 - d / line_w, 0, 1) * (np.abs(v) < 0.98)
-        halo = 0.6 * np.clip(1 - d / 4.5, 0, 1) ** 2.2 * (np.abs(v) < 0.98) * prof ** 0.4
-        fade = 1.0 if k < 10 else (0.7, 0.25)[k - 10]
-        lum = np.clip(core + halo * (1 - core), 0, 1) * fade
-        dark = inside * (0.98 if k < 10 else 0.4)
-        shade = 0.55 * np.clip(1 - np.clip(d - half * 0, 0, None) / 9, 0, 1) ** 1.5 * prof * fade      # o escuro em volta destaca o fio
-        dark = np.maximum(dark, shade * (inside < 0.5))
-        al = lum + dark * (1 - lum)
-        rgb = (core * fade)[..., None] * CI._rgb(HOT) + (halo * (1 - core) * fade)[..., None] * CI._rgb(GLOW) \
-            + (dark * (1 - lum))[..., None] * CI._rgb(VOID)
-        out.append(CS._rgba(rgb / np.maximum(al, 1e-3)[..., None], al))
-    return out
-
-
 def strand_frames(s=32):
     """Fiapo comprido em pé (serve de risco no `along_path`): fino, torto, com uma falha; branco, a cor vem da camada."""
     out = []
@@ -608,33 +634,6 @@ def strand_frames(s=32):
         gap = rng.uniform(0.3, 0.75)
         a = a * np.clip(np.abs(u - gap) / 0.05, 0, 1)
         out.append(CS._rgba(np.ones((s, s, 3)), a))
-    return out
-
-
-def ribbon_frames(s=32, n=24):
-    """A fita: duas pontas soltas de um laço desfeito, girando devagar enquanto cai; o avesso é mais escuro."""
-    out = []
-    for k in range(n):
-        ph = k / n * math.tau * 2
-        img = np.zeros((s, s, 4))
-        ts = np.linspace(0, 1, 160)
-        for tail, amp, off in ((0, 1.0, 0.0), (1, 0.75, 2.1)):
-            for t in ts:
-                a = ph + off + t * 4.4
-                cx = s / 2 + (4.5 + 4.0 * t) * amp * math.sin(a) * (0.35 + t) * (1 if tail == 0 else -1)
-                cy = 5 + (22 if tail == 0 else 16) * t
-                face = math.cos(a)                                    # de frente ou de lado: a largura aparente
-                w = 0.7 + 1.9 * abs(face)
-                shade = 1.0 if face > 0 else 0.62
-                shade *= 0.85 + 0.15 * math.sin(a * 2)
-                for yy in range(int(cy - 1), int(cy + 2)):
-                    for xx in range(int(cx - w - 1), int(cx + w + 2)):
-                        if 0 <= xx < s and 0 <= yy < s:
-                            cov = np.clip(w + 0.5 - abs(xx + 0.5 - cx), 0, 1) * np.clip(1.1 - abs(yy + 0.5 - cy), 0, 1)
-                            if cov > img[yy, xx, 3]:
-                                edge = 1.18 if abs(xx + 0.5 - cx) > w - 1.0 else 1.0
-                                img[yy, xx] = [min(1, shade * edge)] * 3 + [cov]
-        out.append(CS._rgba(img[..., :3], np.where(img[..., 3] > 0.35, 1.0, 0.0)))
     return out
 
 
@@ -660,18 +659,17 @@ def split_map(half=4.0):
 
 
 def textures():
-    return {"rite_slit": slit_frames(), "rite_strand": strand_frames(), "rite_ribbon": ribbon_frames()}
+    return {"rite_strand": strand_frames()}
 
 
 def world_textures():
     pool, rim = pool_textures()
     iris, iris_edge = iris_textures()
-    thorns, thorn_edge = thorn_textures()
     out = {"fx/rite_pool": pool, "fx/rite_pool_rim": rim, "fx/rite_iris": iris, "fx/rite_iris_edge": iris_edge,
-           "fx/rite_thorns": thorns, "fx/rite_thorns_edge": thorn_edge, "fx/rite_rag": rag_texture()}
+           "fx/rite_rag": rag_texture(), **INK.textures()}
     out.update(_crack_pair("rite_cracks", _radial_cracks(3.4, 0.55, (1.2, 3.3), (0.05, 0.12), 11, gap=(0.14, 0.42))))
     out.update(_crack_pair("rite_burst", _radial_cracks(4.0, 0.7, (1.8, 3.9), (0.05, 0.13), 23, gap=(0.1, 0.34))))
-    out.update(_crack_pair("rite_star", _radial_cracks(1.9, 0.03, (0.7, 1.8), (0.06, 0.12), 31, gap=(0.35, 0.8), n=96)))
+    out.update(slab_textures())
     out.update(_crack_pair("rite_split", split_map()))
     out.update({f"fx/rite_scream_{i}": im for i, im in enumerate(scream_frames())})
     return out
@@ -719,10 +717,15 @@ def apply_champion(data):
         ph.pop("burst_particles", None)
     end = boss["defeat"]
     end.pop("particles", None)
+    # a ponta fica enterrada: o efeito nasce onde a lâmina corta o chão
+    ground = [CS.CHAMPION_TIP[0], CS.CHAMPION_TIP[1] + 2 * E["sink"], CS.CHAMPION_TIP[2]]
     end["fx"] = [
-        _cue(E["plant"], "champion_kneel_plant", anchor="bone", bone="sword", offset=CS.CHAMPION_TIP, cancel=False),
+        _cue(E["cane"], "champion_kneel_cane", anchor="bone", bone="sword", offset=CS.CHAMPION_TIP),
+        _cue(E["plant"], "champion_kneel_plant", anchor="bone", bone="sword", offset=ground, cancel=False),
         _cue(E["knees"], "champion_kneel_fall"),
         _cue(E["ribbon"], "champion_kneel_rest", follow=True, cancel=False),
+        _cue(E["ribbon"], "champion_kneel_ribbon", anchor="bone", bone="fita_3", offset=[0, 0, 0], cancel=False),
+        _cue(E["hand"], "champion_kneel_hand", anchor="bone", bone="forearm_l", offset=[-2, -12, 0], cancel=False),
     ]
     return data
 

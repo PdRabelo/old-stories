@@ -1,0 +1,10 @@
+{
+  "name": "Sombra: o golpe vem de fora da vista",
+  "radius": 1.0,
+  "length": 16,
+  "layers": [
+    {"type": "screen", "name": "lado", "from": 0, "to": 15, "range": [6, 10], "vignette": 1.0,
+     "texture": "oldstories:ink_side", "color": "#ffffff", "from_side": true, "band": 0.55,
+     "alpha": [[0.0, 0], [0.2, 0.6], [0.5333, 0.7], [0.7333, 1.0], [1.0, 0]]}
+  ]
+}

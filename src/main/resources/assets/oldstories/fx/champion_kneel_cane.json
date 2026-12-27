@@ -1,0 +1,26 @@
+{
+  "name": "Fim: a espada de bengala",
+  "radius": 1.0,
+  "length": 21,
+  "layers": [
+    {"type": "particle", "name": "toque", "from": 0, "to": 0, "burst": 10, "essential": true,
+     "sprite": "oldstories:steel_spark", "frames": "random", "blend": "additive",
+     "shape": {"kind": "cone", "angle": 55, "length": 0.05}, "offset": [0, 0.05, 0], "life": [6, 11],
+     "dir": "up", "speed": [0.08, 0.2], "spread": 0.5, "drag": 0.9, "gravity": 0.03, "collide": true,
+     "size": [[0, 0.07], [1, 0.03]], "size_var": 0.3,
+     "color": [[0, "#fff2dc"], [0.4, "#ece8e0"], [1, "#8b7f8f"]], "alpha": [[0, 1], [0.7, 0.9], [1, 0]]},
+    {"type": "particle", "name": "risco", "from": 1, "to": 7, "rate": [[0, 4.5], [1, 1.5]],
+     "sprite": "oldstories:steel_spark", "frames": "random", "blend": "additive",
+     "shape": {"kind": "sphere", "radius": 0.04}, "offset": [0, 0.05, 0], "life": [5, 9], "dir": "up",
+     "speed": [0.04, 0.12], "spread": 0.8, "drag": 0.9, "gravity": 0.02, "collide": true,
+     "size": [[0, 0.06], [1, 0.02]], "size_var": 0.3,
+     "color": [[0, "#fff2dc"], [0.4, "#ece8e0"], [1, "#8b7f8f"]], "alpha": [[0, 1], [0.7, 0.9], [1, 0]]},
+    {"type": "particle", "name": "po", "from": 0, "to": 7, "rate": 2.5, "sprite": "oldstories:dust_puff",
+     "frames": "random", "shape": {"kind": "sphere", "radius": 0.08}, "offset": [0, 0.06, 0],
+     "life": [10, 16], "dir": "up", "speed": [0.01, 0.04], "spread": 0.6, "drag": 0.9,
+     "size": [[0, 0.1], [1, 0.3]], "size_var": 0.3, "color": "#cfc6c6", "ground_tint": 0.8,
+     "alpha": {"points": [[0, 0.4], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_kneel_cane", "from": 0, "to": 0,
+     "sound": "oldstories:fx.champion_kneel_cane", "volume": 1.1, "pitch_var": 0.0, "source": "hostile"}
+  ]
+}

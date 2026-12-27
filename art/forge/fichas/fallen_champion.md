@@ -253,6 +253,8 @@ escrita junto no lang.
 ## Som (prioridade da luta)
 Sons sintetizados na forja de efeitos (`art/forge/sound`), salvo os indicados como vanilla.
 
+> Desde 2026-12-25 a trilha é tocada por instrumentos gravados; o que vale está em `docs/CAMPEAO_REFORMA.md` (R6, a trilha). A canção é a mesma.
+
 **A trilha, uma canção de ninar original** (8 compassos, caixinha de música, tonalidade menor, melodia simples que
 uma criança cantaria). É o tema da luta e o mesmo material nas três fases:
 - **fase 1:** caixinha quase limpa, baixa, com o ar do salão vazio (reverb longo). Mal se ouve;

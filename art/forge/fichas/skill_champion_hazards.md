@@ -2,6 +2,7 @@
 
 > Status: aprovada em 2026-12-10 | prévia aprovada e instalada em 2026-12-17, sem teste no jogo |, R5 parte 2, efeitos 2 a 7 de docs/CAMPEAO_REFORMA.md (o usuário pediu "próximos":
 > uma ficha só para os seis)
+> 2026-12-26: a linha, a cruz, a cicatriz, a meia-lua, o passo, a fenda e o pouso foram refeitos em `champion_rift`, `champion_wind` e `champion_quake` (docs/CAMPEAO_REFORMA.md, "Parecer do jogo, 2ª volta"). Deste módulo só segue em uso a linha do mergulho da sombra, aprovada.
 
 ## Conceito
 - **Uma frase:** tudo o que o campeão deixa no mundo depois do golpe (a linha do corte atrasado, as meias-luas de

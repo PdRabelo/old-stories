@@ -1,0 +1,26 @@
+{
+  "name": "Sombra: a espada bebe tinta",
+  "radius": 1.0,
+  "length": 39,
+  "layers": [
+    {"type": "blade", "name": "fio_negro", "from": 0, "to": 17, "line": 0.62, "inner": 0.12,
+     "outer": 1.07, "lift": 0.06, "grow": [[0.0, 0.0], [0.5294, 1.0], [1.0, 1.0]], "color": "#07020c",
+     "alpha": [[0.0, 0.3], [0.7059, 0.85], [1.0, 0.4]], "texture": "oldstories:shade_wire_dark"},
+    {"type": "blade", "name": "fio", "from": 0, "to": 17, "essential": true, "line": 0.2, "inner": 0.16,
+     "outer": 1.04, "lift": 0.12, "grow": [[0.0, 0.0], [0.5294, 1.0], [1.0, 1.0]], "color": "#f3e4ff",
+     "alpha": [[0.0, 0.3], [0.6471, 0.6], [0.7059, 1], [0.8235, 0.75], [1.0, 1]],
+     "texture": "oldstories:shade_wire", "blend": "additive"},
+    {"type": "light", "name": "ponta", "from": 12, "to": 17, "size": [[0.0, 2.2], [0.4, 1.0], [1.0, 1.4]],
+     "color": "#b86cff", "alpha": [[0.0, 0.8], [0.4, 0.4], [1.0, 0.6]]},
+    {"type": "particle", "name": "pinga", "from": 2, "to": 12, "sprite": "oldstories:macula_drop",
+     "frames": "random", "shape": {"kind": "sphere", "radius": 0.25}, "offset": [0, 0, 0],
+     "life": [16, 26], "dir": "down", "speed": [0.0, 0.05], "gravity": 0.03, "drag": 0.97,
+     "collide": true, "size": [[0, 0.13], [1, 0.078]], "size_var": 0.5, "color": "#1a0e24",
+     "alpha": [[0, 1], [0.8, 1], [1, 0]], "rate": 2.6},
+    {"type": "particle", "name": "fios_tinta", "from": 2, "to": 12, "rate": 1.4,
+     "sprite": "oldstories:rite_strand", "frames": "random", "roll": false,
+     "shape": {"kind": "sphere", "radius": 0.25}, "life": [10, 16], "dir": "down", "speed": [0.02, 0.06],
+     "gravity": 0.012, "drag": 0.98, "size": [[0, 0.15], [0.5, 0.5], [1, 0.25]], "size_var": 0.35,
+     "color": "#150b1e", "alpha": {"points": [[0, 0], [0.2, 0.9], [1, 0]], "ease": "smooth"}}
+  ]
+}

@@ -185,7 +185,8 @@ public class BossMoveRunner {
         Vec3 fwd = cueDir(cue, target);
         switch (cue.anchor()) {
             case "bone" -> {
-                com.oldstories.fx.FxNet.playOnBone(level, id, mob, cue.bone(), cue.offsetVec(), fwd, cue.radius());
+                com.oldstories.fx.FxNet.playOnBone(level, id, mob, cue.bone(), cue.offsetVec(), fwd, cue.radius(),
+                        cue.tether() ? target : null);
                 hold(cue, mob, id);
             }
             case "line" -> {
@@ -309,6 +310,21 @@ public class BossMoveRunner {
         }
     }
 
+    /** Um efeito só para a linha inteira, na ponta {@code a}: vão no pacote os pontos dela, e as malhas com {@code tether} chegam em {@code b}. */
+    private void playWhole(ServerLevel level, net.minecraft.resources.ResourceLocation id, Vec3 a, Vec3 b) {
+        Vec3 d = b.subtract(a);
+        double len = d.horizontalDistance();
+        if (len < 0.5) {
+            return;
+        }
+        int n = Mth.clamp((int) Math.ceil(len * 2), 2, com.oldstories.network.FxPlayPayload.MAX_SOURCES) - 1;
+        List<Vec3> points = new ArrayList<>(n + 1);
+        for (int k = 0; k <= n; k++) {
+            points.add(a.add(d.scale(k / (double) n)));
+        }
+        com.oldstories.fx.FxNet.play(level, id, a, new Vec3(d.x / len, 0, d.z / len), 0F, null, mob, points);
+    }
+
     // --- salto em arco ---
 
     private Vec3 leapLanding;
@@ -371,6 +387,9 @@ public class BossMoveRunner {
             // o caminho segue o chão: sobe e desce degraus até MAX_CLIMB/MAX_DROP, para na parede ou na beirada
             paths.set(i, groundPath(level, startedAt[i], lockedEnd[i]));
             lockedEnd[i] = paths.get(i).get(paths.get(i).size() - 1);
+            Vec3 from = startedAt[i];
+            Vec3 to = lockedEnd[i];
+            dash.airFx().ifPresent(fx -> playWhole(level, BossKit.fxId(fx, mob.bossPhaseNumber()), from, to));
         }
         if (startedAt[i] != null && tick > dash.startTick() && tick <= dash.endTick()) {
             float u = (tick - dash.startTick()) / (float) Math.max(1, dash.endTick() - dash.startTick());
@@ -635,6 +654,7 @@ public class BossMoveRunner {
         hit.sound().ifPresent(sound -> level.playSound(null, (a.x + b.x) / 2, a.y, (a.z + b.z) / 2,
                 sound.sound(), net.minecraft.sounds.SoundSource.HOSTILE, sound.volume(), sound.pitch()));
         // o corte acende na linha inteira
+        hit.airFx().ifPresent(fx -> playWhole(level, BossKit.fxId(fx, mob.bossPhaseNumber()), a, b));
         if (hit.fx().isPresent()) {
             playAlong(level, BossKit.fxId(hit.fx().get(), mob.bossPhaseNumber()), a, b, hit.fxSpacing(), 0F,
                     hit.fxDelay(), 0);

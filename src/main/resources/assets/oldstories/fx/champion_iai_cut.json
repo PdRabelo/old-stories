@@ -98,10 +98,12 @@
      "size_var": 0.3, "color": [[0, "#d08cff"], [1, "#9a4fd6"]],
      "alpha": {"points": [[0, 0], [0.15, 1], [1, 0]], "ease": "smooth"}},
     {"type": "sound", "name": "som_corte", "from": 0, "to": 0, "sound": "oldstories:fx.champion_iai_cut",
-     "volume": 2.0, "pitch_var": 0.0, "source": "hostile"},
+     "volume": 4.0, "pitch_var": 0.0, "source": "hostile"},
     {"type": "sound", "name": "som_peso", "from": 0, "to": 0,
-     "sound": "oldstories:fx.champion_iai_weight", "volume": 2.0, "pitch_var": 0.0, "source": "hostile"},
+     "sound": "oldstories:fx.champion_iai_weight", "volume": 4.0, "pitch_var": 0.0, "source": "hostile"},
     {"type": "sound", "name": "som_baque", "from": 6, "to": 6, "sound": "oldstories:fx.champion_iai_boom",
-     "volume": 2.0, "pitch_var": 0.0, "source": "hostile"}
+     "volume": 4.0, "pitch_var": 0.0, "source": "hostile"},
+    {"type": "sound", "name": "som_grave", "from": 6, "to": 6, "sound": "oldstories:fx.champion_iai_sub",
+     "volume": 4.0, "pitch_var": 0.0, "source": "hostile"}
   ]
 }

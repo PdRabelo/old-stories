@@ -1,6 +1,6 @@
-"""Sons sintetizados do Campeão Caído: a caixinha de música (trilha por fase, as 6 notas do Iai, o fim), o sussurro
-invertido da sombra e o coração. A música é da receita `music_box` (`forge/sound/recipes.py`); o sussurro e o coração,
-da receita `campeao` (`forge/sound/receitas/campeao.py`).
+"""O sussurro invertido da sombra e o coração do Campeão Caído, da receita `campeao` (`forge/sound/receitas/campeao.py`).
+A música (as três fases, as vinhetas, o fim e as seis notas do Iai) não sai mais daqui: é a trilha gravada, em
+`forge/sound/trilha/` (`python -m forge.sound.trilha`).
 
     cd art
     python -m forge.mobs.fallen_champion_sounds            # gera e instala (OGG, sounds.json, legendas)
@@ -13,23 +13,12 @@ from pathlib import Path
 
 from forge import lang
 from forge.sound import Sound, bank
-from forge.sound.recipes import IAI_NOTES
 
 ART = Path(__file__).resolve().parents[2]
 ASSETS = ART.parent / "src/main/resources/assets/oldstories"
 OUT = ART / "forge/out/sound/fallen_champion"
 
 SOUNDS = [
-    Sound("champion_music_1", "music_box", kind="phase1", variants=1,
-          subtitle=("Caixinha de música toca", "Music box plays")),
-    Sound("champion_music_2", "music_box", kind="phase2", variants=1,
-          subtitle=("Caixinha de música desafina", "Music box plays out of tune")),
-    Sound("champion_music_3", "music_box", kind="phase3", variants=1,
-          subtitle=("Caixinha de música falha", "Music box skips")),
-    Sound("champion_finale", "music_box", kind="finale", variants=1,
-          subtitle=("Caixinha de música termina a canção", "Music box finishes the song")),
-    *[Sound(f"champion_iai_{i + 1}", "music_box", kind="note", variants=1, degree=d,
-            subtitle=("Nota da caixinha de música", "Music box note")) for i, d in enumerate(IAI_NOTES)],
     Sound("champion_whisper", "campeao", kind="whisper", variants=3, gain_db=-8.0,
           subtitle=("Sussurro ao contrário", "Reversed whisper")),
     Sound("champion_whispers", "campeao", kind="whispers", variants=2,

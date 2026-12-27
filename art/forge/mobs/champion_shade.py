@@ -42,7 +42,7 @@ FLY_LEN = 1.4
 
 def geometry(m):
     m.bone("root", None, (0, 0, 0))
-    FS.shadow(m, m.box)
+    FS.shadow(m, m.box, bites=True)
 
 
 def idle(m):
@@ -110,41 +110,123 @@ def cleave(m):
     fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("fill", h - 0.45, h, None)])
 
 
+def maw_open(a, gape, teeth, jaw):
+    """A boca da sombra em curvas: `gape` (0 fechada, 1 as metades do elmo escancaradas de lado), `teeth` (0 a 1: dentes e goela
+    crescem) e `jaw` (0 repouso, 1 queixo desencaixado e caído, -1 fechado com as presas por cima do rosto). Um lado abre um pouco depois do outro: rasgo, não portinhola."""
+    for s_, sg, late in (("r", 1, 0.0), ("l", -1, 0.018)):
+        a.add(f"shade_face_{s_}", "rot", lambda t, sg=sg, late=late: V(-10, -72 * sg, 16 * sg) * gape(max(0.0, t - late)))
+        a.add(f"shade_face_{s_}", "pos", lambda t, sg=sg, late=late: V(1.6 * sg, 0.4, 0.6) * gape(max(0.0, t - late)))
+        a.add(f"shade_teeth_{s_}", "scale", lambda t, late=late: V(1, 1, 1) * (teeth(max(0.0, t - late)) - 1))
+    a.add("shade_teeth_jaw", "scale", lambda t: V(0, teeth(t) - 1, 0) + V(1, 0, 1) * (min(1.0, 3 * teeth(t)) - 1))
+    a.add("shade_gullet", "scale", lambda t: V(1, 1, 1) * (min(1.0, 1.4 * teeth(t)) - 1))
+    a.add("shade_eyes", "scale", lambda t: V(-1, -1, -1) * smooth(2.2 * teeth(t) - 0.4))
+    #  rot X + leva o queixo para a frente e para cima (fecha); a boca aberta é o contrário, e o queixo ainda desce do encaixe
+    a.add("shade_jaw", "rot", lambda t: V(-40 * jaw(t), 0, 0))
+    a.add("shade_jaw", "pos", lambda t: V(0, -2.6, -0.4) * max(0.0, jaw(t)))
+
+
+def stretch(a, reach):
+    """O pescoço estica `reach(t)` px no próprio eixo: a cabeça sai do lugar e a corda de vértebras preenche o vão."""
+    a.add("shade_head", "pos", lambda t: V(0, reach(t), 0))
+    a.add("shade_gorge", "scale", lambda t: V(0, 0, 0) if reach(t) < 0.3 else
+          V(1.0 - 0.018 * reach(t), (reach(t) + 1.0) / FS.GORGE, 1.0 - 0.018 * reach(t)))
+    a.add("shade_gorge", "scale", lambda t: V(-1, -1, -1))
+
+
+def curve(*pts):
+    """Curva por pontos (t, valor, forma do trecho que chega): "s" suave, "in" acelera, "out" freia, "l" reta."""
+    f = {"s": smooth, "in": lambda u: u ** 3, "out": lambda u: 1 - (1 - u) ** 3, "l": lambda u: u}
+
+    def at(t):
+        if t <= pts[0][0]:
+            return pts[0][1]
+        for (t0, v0, *_), (t1, v1, e) in zip(pts, pts[1:]):
+            if t <= t1:
+                return v0 + (v1 - v0) * f[e]((t - t0) / max(1e-6, t1 - t0))
+        return pts[-1][1]
+    return at
+
+
+def head_at(root, pos, body, at, face, side=(0, 0), **rest):
+    """Pose em que a CABEÇA está num lugar: `at` = (altura, z) do pescoço em px do modelo (z menor = à frente) e `face` = para onde
+    ela olha (graus, 0 = reta, negativo = para baixo). O pescoço estica o que faltar (devolve em "_reach"). Conta no plano do meio."""
+    turn = lambda th, y, z: (y * math.cos(math.radians(th)) - z * math.sin(math.radians(th)),                # noqa: E731
+                             y * math.sin(math.radians(th)) + z * math.cos(math.radians(th)))
+    y, z = 22 + pos[1], 3 + pos[2]
+    dy, dz = turn(root[0], 6, 3)
+    th = root[0] + body[0] - 14
+    ey, ez = turn(th, 18.5, -1)
+    y, z = y + dy + ey, z + dz + ez
+    al = math.degrees(math.atan2(at[1] - z, at[0] - y))
+    P = {"shade_root": {"rot": V(*root), "pos": V(*pos)}, "shade_body": {"rot": V(*body)}, "shade_neck": {"rot": V(al - th, 0, 0)},
+         "shade_head": {"rot": V(face - al - 20, side[0], side[1])}, "_reach": math.hypot(at[0] - y, at[1] - z)}
+    for b, v in rest.items():
+        P[f"shade_{b}"] = {"rot": V(*v)}
+    return P
+
+
 def memory_bite(m):
-    """A mordida da memória: a cabeça empina para trás e a mandíbula abre devagar até escancarar (a fresta do
-    elmo acende), a garra esquerda já estendida para agarrar; o bote é da CABEÇA (a raiz e o corpo vão juntos para
-    a frente), a mandíbula fecha num estalo no impacto (passa do fechado e quica), a garra agarra, e ela sacode a
-    cabeça arrancando o que mordeu antes de recuar."""
+    """A mordida (refeita em 2026-12-25: "não se parece em nada com uma mordida"). Uma cobra de armadura: a cabeça desce até o seu
+    rosto na ponta de um pescoço que não devia ser tão comprido, o elmo rachado se abre ao meio com a goela acesa atrás e incha (o
+    aviso é a boca, nada no chão); recua de estalo, e dá o bote: a cabeça vira UM BORRÃO comprido por dois quadros (o quadro
+    distorcido de animação de luta), as metades batem uma na outra na sua frente, a cabeça amassa contra o golpe, e ela sacode e
+    arranca antes de o pescoço recolher como elástico. O corpo fica para trás: quem está na frente vê a boca, não a couraça."""
     L, h = BITE["L"], BITE["hit"]
-    a = m.anim("memory_bite", L)
-    rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
-            "shade_neck": {"rot": V(0, 0, 0)}, "shade_jaw": {"rot": V(0, 0, 0)},
-            "shade_arm_l": {"rot": V(0, 0, 0)}, "shade_forearm_l": {"rot": V(0, 0, 0)}}
-    coil = {"shade_root": {"rot": V(12, 6, 0), "pos": V(0, 1.5, 3.0)}, "shade_body": {"rot": V(14, 0, 0)},
-            "shade_neck": {"rot": V(26, -6, 12)}, "shade_jaw": {"rot": V(30, 0, 0)},
-            "shade_arm_l": {"rot": V(45, 0, -30)}, "shade_forearm_l": {"rot": V(-15, 0, 0)}}
-    gape = {"shade_root": {"rot": V(14, 6, 0), "pos": V(0, 2.0, 3.5)}, "shade_body": {"rot": V(16, 0, 0)},
-            "shade_neck": {"rot": V(30, -4, 8)}, "shade_jaw": {"rot": V(55, 0, 0)},
-            "shade_arm_l": {"rot": V(60, 0, -25)}, "shade_forearm_l": {"rot": V(-20, 0, 0)}}
-    bite = {"shade_root": {"rot": V(-10, 0, 0), "pos": V(0, -1.5, -7.0)}, "shade_body": {"rot": V(-14, 0, 0)},
-            "shade_neck": {"rot": V(-34, 0, 0)}, "shade_jaw": {"rot": V(-18, 0, 0)},
-            "shade_arm_l": {"rot": V(95, 0, -5)}, "shade_forearm_l": {"rot": V(5, 0, 0)}}
-    bounce = dict(bite, shade_jaw={"rot": V(6, 0, 0)})
-    shut = dict(bite, shade_jaw={"rot": V(-16, 0, 0)})
-    hold = {b: {c: v * 0.8 for c, v in ch.items()} for b, ch in bite.items()}
-    hold["shade_jaw"] = {"rot": V(-14, 0, 0)}
-    posekeys(a, {0.0: rest, h - 0.5: (coil, "windup"), h - 0.1: (gape, "inout"), h: (bite, "easeInCubic"),
-                 h + 0.05: (bounce, "snap"), h + 0.1: (shut, "snap"), h + 0.4: (hold, "inout"),
-                 L: (rest, "inout")})
-    # arranca: sacode a cabeça (e a raiz de leve) de um lado para o outro com a boca fechada
-    worry = lambda t: pulse(t, h + 0.08, h + 0.12, h + 0.3, h + 0.42)
-    a.add("shade_neck", "rot", lambda t: V(0, 14 * math.sin(TAU * 7 * (t - h)), 8 * math.sin(TAU * 7 * (t - h) + 1.2))
-          * worry(t))
-    a.add("shade_root", "rot", lambda t: V(0, 4 * math.sin(TAU * 7 * (t - h) + 0.5), 0) * worry(t))
-    a.add(CLAWS["l"], "rot", lambda t, i: V(-30 * pulse(t, h - 0.5, h - 0.2, h - 0.05, h) +
-                                            35 * pulse(t, h, h + 0.04, h + 0.4, h + 0.55), 0, 0))
-    shade_wave(a, L, 1.2)
-    quiet_jaw(a, lambda t: pulse(t, h - 0.55, h - 0.45, h + 0.45, h + 0.6))
+    a = m.anim("memory_bite", L, fps=60)
+    rest = {b: {"rot": V(0, 0, 0)} for b in ("shade_body", "shade_neck", "shade_head", "shade_arm_r", "shade_arm_l",
+                                             "shade_forearm_r", "shade_forearm_l")}
+    rest["shade_root"] = {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}
+    wide = dict(arm_r=(-18, 0, 40), arm_l=(-14, 0, -46), forearm_r=(26, 0, 0), forearm_l=(30, 0, 0))
+    back = dict(arm_r=(-40, 0, 46), arm_l=(-38, 0, -52), forearm_r=(40, 0, 0), forearm_l=(44, 0, 0))
+    grab = dict(arm_r=(-52, 0, 30), arm_l=(52, 0, -34), forearm_r=(10, 0, 0), forearm_l=(24, 0, 0))
+    hold = dict(arm_r=(-44, 0, 34), arm_l=(66, 0, -22), forearm_r=(14, 0, 0), forearm_l=(34, 0, 0))
+    near = head_at((-4, 0, 0), (0, -5.0, 2.5), (-8, 0, 0), (32, -7.5), -14, (-10, -18), **wide)          # desce e olha, torta
+    loom = head_at((-6, 0, 0), (0, -9.0, 3.0), (-12, 0, 0), (21.5, -9.5), -2, (0, 6), **wide)              # na sua cara, aberta
+    linger = head_at((-7, 0, 0), (0, -9.6, 3.0), (-13, 0, 0), (20.5, -10.5), 0, (0, -5), **wide)
+    cock = head_at((10, 0, 0), (0, -6.5, 7.5), (6, 0, 0), (31, 1.5), -10, (0, 0), **back)             # recua de estalo
+    smear = head_at((-8, 0, 0), (0, -8.0, -1.0), (-16, 0, 0), (21, -15.0), -2, (0, 0), **back)
+    snap = head_at((-9, 0, 0), (0, -8.5, -2.0), (-20, 0, 0), (18, -18.5), 2, (0, 0), **grab)
+    press = head_at((-10, 0, 0), (0, -8.8, -2.5), (-22, 0, 0), (17, -19.0), -2, (0, 0), **hold)
+    tear = head_at((12, 6, 0), (0, 1.0, 4.0), (14, 6, 0), (36, -3.0), 16, (10, 20), arm_r=(-10, 0, 24), arm_l=(30, 0, -30),
+                   forearm_r=(26, 0, 0), forearm_l=(60, 0, 0))
+    over = head_at((6, 2, 0), (0, 1.0, 1.5), (6, 2, 0), (47, 6.5), 10, (0, 6), arm_r=(4, 0, 10), arm_l=(10, 0, -12),
+                   forearm_r=(10, 0, 0), forearm_l=(20, 0, 0))
+    b0, b1 = h - 0.055, h + 0.28                                     # começa o bote; solta o que mordeu
+    frames = {0.0: (rest, "inout"), 0.30: (near, "inout"), 0.52: (loom, "inout"), 0.68: (linger, "inout"), b0 - 0.02: (cock, "out"),
+              b0: (cock, "linear"), h - 0.014: (smear, "in"), h + 0.010: (snap, "linear"), h + 0.08: (press, "out"), b1: (press, "inout"),
+              b1 + 0.10: (tear, "snap"), b1 + 0.22: (over, "inout"), L: (rest, "inout")}
+    posekeys(a, {t: ({b: v for b, v in P.items() if b != "_reach"}, e) for t, (P, e) in frames.items()})
+    ease = {"inout": "s", "linear": "l", "snap": "out"}
+    stretch(a, curve(*[(t, P.get("_reach", 0.0), ease.get(e, e)) for t, (P, e) in frames.items()]))
+    # a boca: uma fresta que se abre devagar, escancara, fica (o convite), passa do aberto no bote e bate
+    gape = curve((0.14, 0, "s"), (0.32, 0.24, "s"), (0.54, 0.92, "s"), (b0, 1.0, "s"), (h - 0.014, 1.2, "l"), (h + 0.012, -0.05, "in"),
+                 (h + 0.045, 0.16, "out"), (h + 0.08, 0.0, "s"), (b1 + 0.02, 0.0, "s"), (b1 + 0.10, 0.4, "out"), (L - 0.06, 0.0, "s"))
+    teeth = curve((0.18, 0, "s"), (0.50, 1.0, "out"), (b1 + 0.10, 1.0, "s"), (L - 0.10, 0.0, "s"))
+    jaw = curve((0.10, 0, "s"), (0.32, 0.25, "s"), (0.54, 0.95, "s"), (b0, 1.05, "s"), (h - 0.014, 1.3, "l"), (h + 0.012, -0.85, "in"),
+                (h + 0.045, -0.3, "out"), (h + 0.08, -0.8, "s"), (b1 + 0.02, -0.8, "s"), (b1 + 0.10, 0.5, "out"), (L - 0.05, 0, "s"))
+    maw_open(a, gape, teeth, jaw)
+    # a cabeça distorcida: incha enquanto se abre, vira borrão no bote (comprida no rumo do golpe), amassa no impacto e assenta
+    sx = curve((0.2, 1, "s"), (0.54, 1.5, "s"), (b0 - 0.04, 1.6, "s"), (b0, 1.35, "s"), (h - 0.014, 1.02, "l"), (h + 0.012, 1.95, "l"),
+               (h + 0.06, 1.4, "out"), (h + 0.11, 1.5, "s"), (b1, 1.45, "s"), (b1 + 0.2, 1.0, "s"), (L, 1.0, "s"))
+    sz = curve((0.2, 1, "s"), (0.54, 1.4, "s"), (b0 - 0.04, 1.5, "s"), (b0, 1.0, "s"), (h - 0.014, 3.0, "l"), (h + 0.012, 0.85, "l"),
+               (h + 0.06, 1.55, "out"), (h + 0.11, 1.4, "s"), (b1, 1.4, "s"), (b1 + 0.2, 1.0, "s"), (L, 1.0, "s"))
+    a.add("shade_head", "scale", lambda t: V(sx(t) - 1, sx(t) - 1, sz(t) - 1))
+    # arranca: sacode com a boca fechada, cada puxão mais largo, e o corpo vai atrás
+    worry = lambda t: pulse(t, h + 0.08, h + 0.11, b1 - 0.04, b1 + 0.03)
+    a.add("shade_neck", "rot", lambda t: V(3 * math.sin(TAU * 11 * (t - h)), 0, 12 * math.sin(TAU * 7 * (t - h - 0.08))) * worry(t))
+    a.add("shade_head", "rot", lambda t: V(0, 12 * math.sin(TAU * 7 * (t - h - 0.05)), 24 * math.sin(TAU * 7 * (t - h - 0.08) + 0.9)) * worry(t))
+    a.add("shade_root", "rot", lambda t: V(0, 4 * math.sin(TAU * 7 * (t - h - 0.11)), 0) * worry(t))
+    # de fome: treme no lugar, a cabeça mais que o corpo
+    hunger = lambda t: pulse(t, 0.40, 0.56, b0 - 0.08, b0 - 0.02)
+    shiver(a, 1.4, hunger, hz=(9.0, 12.0))
+    a.add("shade_head", "rot", lambda t: V(2.0 * math.sin(TAU * 13 * t), 0, 3.0 * math.sin(TAU * 10 * t + 1.0)) * hunger(t))
+    for s_ in ("l", "r"):
+        a.add(CLAWS[s_], "rot", lambda t, i: V(-34 * pulse(t, 0.2, 0.5, b0, h) + 40 * pulse(t, h, h + 0.04, b1, b1 + 0.15), 0, 0))
+    alive(a, L, 1.2, 1.1)
+    quiet_jaw(a, lambda t: 1.0)
+    tr = a.track("shade_head", "rotation")                           # o tique da cabeça da sombra viva não disputa com a mordida
+    wave_head = tr.layers[-1]
+    tr.layers[-1] = lambda t: np.asarray(wave_head(t), float) * (1 - pulse(t, 0.1, 0.3, L - 0.2, L))
     fc.rune_pattern(a, fc.runes(m, "shade_sword"), [("center", h - 0.5, h, None)])
 
 
@@ -180,7 +262,8 @@ def emerge(m):
                                  L: (V(0, 0, 0), "inout")})
     a.keys("shade_root", "rot", {0.0: V(0, 0, 0), 0.45: (V(-6, 0, 0), "windup"), 0.75: (V(12, 0, 0), "snap"),
                                  1.18: (V(-6, 10, 0), "snap"), L: (V(0, 0, 0), "inout")})
-    a.add("shade_jaw", "rot", lambda t: V(45 * pulse(t, 0.7, 0.8, 1.0, 1.25), 0, 0))
+    cry = lambda t: pulse(t, 0.70, 0.80, 1.0, 1.16)                                                      # noqa: E731
+    maw_open(a, lambda t: 0.9 * cry(t) * (1 + 0.1 * math.sin(TAU * 18 * t)), cry, lambda t: 1.0 * cry(t))        # o elmo se rasga: a boca que ela não tinha
     for s_ in ("l", "r"):
         a.add(CLAWS[s_], "rot", lambda t, i: V(30 * pulse(t, 0.1, 0.4, 0.5, 0.65) - 35 * pulse(t, 0.68, 0.76, 1.0, 1.3),
                                                0, 0))
@@ -382,11 +465,12 @@ def claw_pull(m):
 
 def scream(m):
     """O grito que empurra: puxa o ar devagar (encolhe em duas tomadas, os braços se cruzando na frente, a cabeça
-    descendo, os farrapos se recolhendo e apertando), e abre tudo de uma vez: o peito vai primeiro, a cabeça é jogada
-    para trás, os braços e as garras escancaram por último e passam do ponto; o corpo vibra com o grito sem voz,
-    afrouxa e cai um pouco para a frente, esvaziado, antes de voltar."""
+    descendo, os farrapos se recolhendo e apertando), e abre tudo de uma vez: a cabeça vem para a frente na ponta do pescoço, o elmo se
+    parte e a goela fica virada para você (2026-12-25: antes ela gritava de boca fechada, olhando para o chão); os braços e as garras
+    escancaram por último e passam do ponto. Enquanto dura o grito o contorno dela não para no lugar: a cabeça estica e engorda a cada
+    quadro (borrão de grito). Depois afrouxa e cai um pouco para a frente, esvaziada, antes de voltar."""
     L, h = SCREAM["L"], SCREAM["hit"]
-    a = m.anim("shade_scream", L)
+    a = m.anim("shade_scream", L, fps=60)
     rest = {"shade_root": {"rot": V(0, 0, 0), "pos": V(0, 0, 0)}, "shade_body": {"rot": V(0, 0, 0)},
             "shade_neck": {"rot": V(0, 0, 0)}, "shade_arm_r": {"rot": V(0, 0, 0)},
             "shade_arm_l": {"rot": V(0, 0, 0)}, "shade_forearm_r": {"rot": V(0, 0, 0)},
@@ -398,22 +482,33 @@ def scream(m):
     breath = mixed(rest, curl, 0.55)
     breath["shade_root"]["pos"] = breath["shade_root"]["pos"] + V(0, 0.8, 0)       # a primeira tomada sobe um pouco
     tight = deeper(curl, 1.1, {"shade_root": {"pos": V(0, -0.6, 0)}})
-    burst = {"shade_root": {"rot": V(-10, 0, 0), "pos": V(0, 2.5, 1.0)}, "shade_body": {"rot": V(-20, 0, 0)},
-             "shade_neck": {"rot": V(-28, 0, 0)}, "shade_arm_r": {"rot": V(-15, 0, 85)},
-             "shade_arm_l": {"rot": V(-15, 0, -85)}, "shade_forearm_r": {"rot": V(-15, 0, 0)},
-             "shade_forearm_l": {"rot": V(-15, 0, 0)}}
-    wide = deeper(burst, 1.12)
-    hold = deeper(burst, 0.85)
+    for P in (rest, breath, curl, tight):
+        P["shade_head"] = {"rot": V(0, 0, 0)}
+    open_ = dict(arm_r=(-15, 0, 85), arm_l=(-15, 0, -85), forearm_r=(-15, 0, 0), forearm_l=(-15, 0, 0))
+    more = dict(arm_r=(-20, 0, 98), arm_l=(-20, 0, -98), forearm_r=(-22, 0, 0), forearm_l=(-22, 0, 0))
+    less = dict(arm_r=(-12, 0, 72), arm_l=(-12, 0, -72), forearm_r=(-10, 0, 0), forearm_l=(-10, 0, 0))
+    burst = head_at((-7, 0, 0), (0, 1.0, 1.0), (-14, 0, 0), (36, -9.0), -10, (0, -4), **open_)
+    wide = head_at((-9, 0, 0), (0, 0.6, 0.0), (-17, 0, 0), (33, -11.5), -12, (0, 7), **more)
+    hold = head_at((-7, 0, 0), (0, 0.4, 0.4), (-13, 0, 0), (35, -9.5), -8, (0, -9), **less)
     spent = {"shade_root": {"rot": V(8, 0, 0), "pos": V(0, -0.8, -0.5)}, "shade_body": {"rot": V(10, 0, 0)},
              "shade_neck": {"rot": V(14, 0, 4)}, "shade_arm_r": {"rot": V(-8, 0, 20)},
              "shade_arm_l": {"rot": V(-8, 0, -20)}, "shade_forearm_r": {"rot": V(15, 0, 0)},
-             "shade_forearm_l": {"rot": V(15, 0, 0)}}
-    posekeys(a, {0.0: rest, h - 0.45: (breath, "inout"), h - 0.12: (curl, "windup"), h - 0.03: (tight, "out"),
-                 h + 0.04: (burst, "snap"), h + 0.14: (wide, "out"), h + 0.42: (hold, "inout"),
-                 h + 0.6: (spent, "inout"), L: (rest, "inout")},
-            lead={"shade_root": 0.05, "shade_body": 0.06, "shade_neck": 0.03, "shade_arm_r": 0.01, "shade_arm_l": 0.01})
-    a.add("shade_jaw", "rot", lambda t: V(-8 * pulse(t, 0.0, h - 0.2, h - 0.08, h) + 62 * pulse(t, h - 0.04, h + 0.04,
-                                                                                               h + 0.4, h + 0.6), 0, 0))
+             "shade_forearm_l": {"rot": V(15, 0, 0)}, "shade_head": {"rot": V(-10, 0, -6)}}
+    frames = {0.0: (rest, "linear"), h - 0.45: (breath, "inout"), h - 0.12: (curl, "windup"), h - 0.03: (tight, "out"),
+              h + 0.04: (burst, "snap"), h + 0.14: (wide, "out"), h + 0.42: (hold, "inout"), h + 0.6: (spent, "inout"), L: (rest, "inout")}
+    posekeys(a, {t: ({b: v for b, v in P.items() if b != "_reach"}, e) for t, (P, e) in frames.items()},
+             lead={"shade_root": 0.05, "shade_body": 0.06, "shade_neck": 0.03, "shade_arm_r": 0.01, "shade_arm_l": 0.01})
+    stretch(a, curve(*[(t, P.get("_reach", 0.0), {"snap": "out", "linear": "l", "out": "out"}.get(e, "s")) for t, (P, e) in frames.items()]))
+    # a boca: aperta enquanto puxa o ar, rasga no grito e treme aberta; fecha torta
+    cry = lambda t: pulse(t, h - 0.02, h + 0.05, h + 0.40, h + 0.56)                                    # noqa: E731
+    buzz = lambda t, hz, ph=0.0: math.sin(TAU * hz * (t - h) + ph)                                      # noqa: E731
+    maw_open(a, lambda t: (1.05 + 0.12 * buzz(t, 19.0)) * cry(t), curve((h - 0.10, 0, "s"), (h + 0.03, 1.0, "out"), (h + 0.42, 1.0, "s"), (h + 0.6, 0, "s")),
+             lambda t: -0.25 * pulse(t, 0.05, h - 0.2, h - 0.08, h - 0.02) + (1.1 + 0.16 * buzz(t, 23.0, 1.0)) * cry(t))
+    # o borrão do grito: a cabeça nunca tem a mesma forma em dois quadros
+    swell = lambda t: 0.34 * cry(t)                                                                       # noqa: E731
+    a.add("shade_head", "scale", lambda t: V(swell(t) + 0.10 * buzz(t, 17.0) * cry(t), swell(t) - 0.10 * buzz(t, 17.0, 0.8) * cry(t),
+                                             swell(t) + 0.16 * buzz(t, 21.0, 2.0) * cry(t) + 0.9 * pulse(t, h - 0.03, h + 0.01, h + 0.03, h + 0.09)))
+    a.add("shade_head", "rot", lambda t: V(2.5 * buzz(t, 23.0), 3.0 * buzz(t, 19.0, 1.2), 4.0 * buzz(t, 14.0, 0.4)) * cry(t))
     for s_ in ("l", "r"):
         a.add(CLAWS[s_], "rot", lambda t, i: V(30 * pulse(t, 0.1, h - 0.15, h - 0.05, h)
                                                - 40 * pulse(t, h, h + 0.05, h + 0.4, h + 0.6), 0, 0))
@@ -488,7 +583,7 @@ def reel(m):
                  0.75: (sway, "inout"), 1.05: (sway2, "inout"), 1.27: (lift, "inout"), L: (rest, "inout")},
             lead={"shade_root": 0.04, "shade_body": 0.02})
     shiver(a, 3.5, lambda t: pulse(t, 0.05, 0.12, 0.3, 0.5) + 0.6 * pulse(t, 0.4, 0.6, 1.0, 1.2), hz=(10.0, 7.0))
-    a.add("shade_jaw", "rot", lambda t: V(28 * pulse(t, 0.0, 0.08, 0.2, 0.5), 0, 0))
+    a.add("shade_jaw", "rot", lambda t: V(-28 * pulse(t, 0.0, 0.08, 0.2, 0.5), 0, 0))
     fc.enveloped(a, lambda t: 0.4 + 0.6 * smooth((t - 1.0) / 0.5), lambda: shade_wave(a, L, 1.0))
     drag(a, 1.5)
     whip(a, "r", 1.4)
@@ -530,7 +625,7 @@ def torn(m):
                                    T["gone"] - 0.03: (V(0.22, 2.6, 0.22), "in"), T["gone"]: (V(0, 0, 0), "step"),
                                    L: (V(0, 0, 0), "step")})
     shiver(a, 4.5, lambda t: pulse(t, 0.02, 0.1, 0.2, 0.35) + 0.7 * pulse(t, 0.4, 0.6, 1.1, 1.3), hz=(11.0, 8.0))
-    a.add("shade_jaw", "rot", lambda t: V(34 * pulse(t, 0.02, 0.1, 0.25, 0.45) + 50 * pulse(t, 1.05, 1.18, 1.9, 2.0), 0, 0))
+    a.add("shade_jaw", "rot", lambda t: V(-34 * pulse(t, 0.02, 0.1, 0.25, 0.45) - 46 * pulse(t, 1.05, 1.18, 1.9, 2.0), 0, 0))
     a.add(CLAWS["l"], "rot", lambda t, i: V(-34 * pulse(t, 0.0, 0.1, 0.2, 0.4) + 26 * pulse(t, 0.4, 0.55, 0.75, 0.85)
                                              - 30 * pulse(t, 0.8, 0.9, 1.9, 2.0), 0, 0))
     a.add(CLAWS["r"], "rot", lambda t, i: V(-30 * pulse(t, 0.0, 0.1, 0.25, 0.5), 0, 0))
@@ -595,11 +690,11 @@ def partner_attacks():
          "cooldown_ticks": 60, "recharge_ticks": 120, "turn_speed": 30, "sound": OWN("dive_warn", 1.5),
          "hits": [hit(D["dash0"] + 0.05, 0.3, 0.6, 360, 0.3, once=True)]},
         {"anim": "claw_pull", "weight": 1.2, "min_range": 0.0, "max_range": 3.7, "length_ticks": ticks(CLAW["L"]),
-         "cooldown_ticks": 60, "recharge_ticks": 160, "turn_speed": 26, "track": True, "sound": OWN("claw_warn", 1.5),
-         "hits": [hit(CLAW["hit"], 0.3, edge(4.6), 60, 0.0, OWN("claw_hit"))]},
+         "cooldown_ticks": 60, "recharge_ticks": 160, "turn_speed": 26, "track": True,
+         "hits": [hit(CLAW["hit"], 0.3, edge(4.6), 60, 0.0)]},                # som: os fios (fx.skills.shade_blows)
         {"anim": "shade_scream", "weight": 1.0, "min_range": 0.0, "max_range": 3.0,
          "length_ticks": ticks(SCREAM["L"]), "cooldown_ticks": 40, "recharge_ticks": 100, "turn_speed": 20,
-         "sound": OWN("scream_warn", 1.5), "sounds": [{"tick": hit_tick(SCREAM["hit"]), **OWN("scream", 2.0)}],
+         # som: ela puxa o ar e grita (fx.skills.shade_blows: inhale, burst)
          "hits": [hit(SCREAM["hit"], 0.25, edge(4.2), 360, 0.0, None, aoe=True)]},
         {"anim": "rag_sweep", "weight": 1.4, "min_range": 0.0, "max_range": 2.6, "length_ticks": ticks(RAG["L"]),
          "cooldown_ticks": 50, "turn_speed": 24, "track": True, "sound": OWN("rag_warn", 1.5),
@@ -628,8 +723,8 @@ def partner_moves():
 
 def mob_json(ident):
     """O JSON do mob com os efeitos V2 dos golpes dela (R5; fx/skills/champion_strikes.py)."""
-    from forge.fx.skills import champion_hazards as CH, champion_rites as CR, champion_strikes as CS, shade_blows as SB
-    return SB.apply_shade(CR.apply_shade(CH.apply_shade(CS.apply_shade(_mob_json(ident)))))
+    from forge.fx.skills import champion_hazards as CH, champion_rites as CR, champion_steel as ST, champion_strikes as CS, shade_blows as SB
+    return ST.apply_shade(SB.apply_shade(CR.apply_shade(CH.apply_shade(CS.apply_shade(_mob_json(ident))))))
 
 
 def _mob_json(ident):
@@ -652,8 +747,7 @@ def _mob_json(ident):
                  "hits": [hit(CLEAVE["hit"], 1.0, edge(3.6), 150, 0.6, None, aoe=True)]},
                 {"anim": "memory_bite", "weight": 1.0, "min_range": 0.0, "max_range": 1.8,
                  "length_ticks": ticks(BITE["L"]), "cooldown_ticks": 80, "recharge_ticks": 300, "turn_speed": 24,
-                 "track": True, "sound": OWN("bite_warn", 1.5),
-                 "sounds": [{"tick": hit_tick(BITE["hit"]) - 1, **OWN("bite", 1.2)}],
+                 "track": True,                               # som: a goela e os dentes (fx.skills.shade_blows)
                  "hits": [hit(BITE["hit"], 0.4, edge(2.6), 90, 0.2)]},
                 *partner_attacks(),
             ],
@@ -677,7 +771,8 @@ def _mob_json(ident):
 
 
 def build(ident="champion_shade"):
-    m = Model(ident, texture=256, nature="abissal", k=2, color="free", body="floating", focus="shade_head")
+    m = Model(ident, texture=256, nature="abissal", k=2, color="free", body="floating", focus="shade_head",
+              waive={"mira claw_pull": "a mão fecha em você antes; o acerto é o puxão, e quem mostra é o fio"})
     FS.ramps(m)
     MAC.ramps(m)
     SW.ramps(m)
@@ -699,6 +794,8 @@ def build(ident="champion_shade"):
     torn(m)
     # parada antes de acordar (o tick em que nasce): a pose de repouso, igual ao fim do phase_break3 do campeão
     m.anim("perch", 1.0, loop=True).keys("shade_root", "scale", {0.0: 1.0, 1.0: 1.0})
+    for a in m.anims.values() if isinstance(m.anims, dict) else m.anims:
+        FS.hush_maw(a)
     m.gait("walk", stride=6.0)
     m.zfight_until = {"torn": TORN["rip"]}
     m.mob_json = mob_json(ident)

@@ -1,0 +1,21 @@
+{
+  "name": "Campeão: o ar junta na espada (fase 2)",
+  "radius": 1.0,
+  "length": 29,
+  "layers": [
+    {"type": "blade", "name": "fio", "from": 0, "to": 21, "essential": true, "line": 0.24, "inner": 0.18,
+     "outer": 1.05, "lift": 0.14, "grow": [[0.0, 0.05], [0.2857, 1.0], [1.0, 1.0]], "color": "#ead2ff",
+     "alpha": [[0.0, 0.0], [0.1905, 0.55], [0.2857, 1.0], [0.381, 0.25], [0.4762, 0.6], [0.5714, 1.0], [0.6667, 0.25], [0.7619, 0.6], [0.8571, 1.0], [0.9524, 0.25], [1.0, 0.0]],
+     "texture": "oldstories:wind_wire", "blend": "additive"},
+    {"type": "blade", "name": "sopro", "from": 0, "to": 21, "line": 0.75, "inner": 0.15, "outer": 1.2,
+     "lift": 0.08, "grow": [[0.0, 0.05], [0.2857, 1.0], [1.0, 1.0]], "color": "#ead2ff",
+     "alpha": [[0.0, 0.0], [0.1905, 0.385], [0.2857, 0.7], [0.381, 0.175], [0.4762, 0.42], [0.5714, 0.7], [0.6667, 0.175], [0.7619, 0.42], [0.8571, 0.7], [0.9524, 0.175], [1.0, 0.0]],
+     "texture": "oldstories:wind_sheath", "blend": "additive"},
+    {"type": "particle", "name": "junta", "from": 0, "to": 5, "rate": [[0, 2], [1, 7]], "essential": true,
+     "sprite": "oldstories:macula_wisp", "frames": "random",
+     "shape": {"kind": "sphere", "radius": 1.15, "inner": 0.8}, "life": [5, 7], "dir": "in",
+     "speed": [0.13, 0.19], "drag": 1.0, "size": [[0, 0.3], [1, 0.05]], "size_var": 0.35,
+     "color": [[0, "#4a2363"], [1, "#ecd2ff"]],
+     "alpha": {"points": [[0, 0], [0.4, 0.4], [1, 0.9]], "ease": "smooth"}}
+  ]
+}

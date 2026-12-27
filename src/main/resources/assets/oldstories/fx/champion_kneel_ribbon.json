@@ -1,0 +1,18 @@
+{
+  "name": "Fim: a fita azul",
+  "radius": 1.0,
+  "length": 150,
+  "layers": [
+    {"type": "light", "name": "azul", "from": 0, "to": 150, "size": [[0, 0.7], [0.3, 1.0], [1, 0.9]],
+     "offset": [0, 0.1, 0], "color": "#4a7fd0", "depth": true, "essential": true,
+     "alpha": [[0.0, 0], [0.0533, 0.26], [0.1533, 0.3], [0.42, 0.2], [0.8, 0.18], [1.0, 0]]},
+    {"type": "particle", "name": "cinza", "from": 23, "to": 23, "burst": 14, "essential": true,
+     "sprite": "oldstories:ash_flake", "frames": "random", "shape": {"kind": "disc", "radius": 0.3},
+     "offset": [0, 0.05, 0], "life": [20, 34], "dir": "out", "speed": [0.01, 0.035], "spread": 0.6,
+     "drag": 0.93, "gravity": 0.0004, "roll": true, "spin": [-0.08, 0.08], "size": [[0, 0.06], [1, 0.05]],
+     "size_var": 0.4, "color": "#9a94a0",
+     "alpha": {"points": [[0, 0], [0.15, 0.8], [1, 0]], "ease": "smooth"}},
+    {"type": "sound", "name": "som_kneel_ribbon", "from": 0, "to": 0,
+     "sound": "oldstories:fx.champion_kneel_ribbon", "volume": 1.0, "pitch_var": 0.0, "source": "hostile"}
+  ]
+}

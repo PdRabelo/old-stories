@@ -12,7 +12,6 @@ só quando o dano entrou) e `guard.parry_fx` (o aparo). "{phase}" nos ids vira 1
 - `champion_hit_N`: faíscas de aço em leque curto na direção do golpe e um lampejo; 2 e 3 com gotas de Mácula.
 - `champion_parry`: lampejo branco no meio da lâmina e faíscas para os lados.
 - `shade_blade`: o rastro da sombra, preto-violeta, largo, desfiado, fumaça saindo da ponta.
-- `shade_claws`: três riscos finos da garra (três faixas na mesma varrida: os dedos).
 - `shade_hit`: estalo de fumaça violeta e fiapos (corte, garra e mordida dela).
 """
 from __future__ import annotations
@@ -45,7 +44,6 @@ STEEL = "oldstories:blade_steel"
 EDGE = "oldstories:blade_edge"
 MACULA_BAND = "oldstories:blade_macula"
 SHADE = "oldstories:shade_blade"
-CLAWS = "oldstories:shade_claw_streaks"
 STREAK = "oldstories:thrust_streak"
 SPARK = "oldstories:steel_spark"
 WISP = "oldstories:macula_wisp"
@@ -71,134 +69,8 @@ PHASES = (1, 2, 3)
 
 
 def fx():
-    out = []
-    for n in PHASES:
-        out += [blade(n), thrust(n), hit(n)]
-    out += [parry(), shade_blade(), shade_claws(), shade_hit(), shade_hit_mute()]
-    return out
-
-
-def _steel_layers(f, n, to, inner=0.3, outer=1.0, age=None):
-    """A faixa de aço da fase n: corpo translúcido + fio somado na borda de fora (+ a borda violeta nas 2 e 3)."""
-    age = age or CONST["age"]
-    if n == 3:
-        body = [[0, IRON], [0.5, IRON_DEEP], [1, IRON_DEEP]]
-        body_a = smooth([[0, 0.8], [0.5, 0.5], [1, 0]])
-    else:
-        body = [[0, STEEL_LIGHT], [0.5, STEEL_MID], [1, STEEL_DARK]]
-        body_a = smooth([[0, 0.62], [0.45, 0.32], [1, 0]])
-    f.blade("aco", at=(0, to), essential=True, age=age, inner=inner, outer=outer, color=body, alpha=body_a,
-            texture=STEEL, demo=DEMO)
-    edge_col = "#fff6e8" if n == 1 else (VIOLET_HOT if n == 3 else "#f2e6ff")
-    f.blade("fio", at=(0, to), age=age * 0.6, inner=inner, outer=outer, color=edge_col,
-            alpha=smooth([[0, 0.95], [0.35, 0.4], [1, 0]]), texture=EDGE, blend="additive", demo=DEMO)
-    if n >= 2:
-        f.blade("macula", at=(0, to), age=age * (0.8 if n == 2 else 1.0), inner=inner, outer=outer,
-                color=[[0, VIOLET if n == 2 else VIOLET_HOT], [1, VIOLET_DEEP]],
-                alpha=smooth([[0, 0.55 if n == 2 else 0.8], [1, 0]]), texture=MACULA_BAND,
-                blend="additive", demo=DEMO)
-
-
-def _phase_bits(f, n, to):
-    """Os enfeites da fase, saindo da ponta (a origem segue o osso): fiapos (2), cinza e brasas (3)."""
-    if n >= 2:
-        f.particle("fiapos", at=(1, to), rate=3 if n == 2 else 4, along_path=True, inherit=0.1, sprite=WISP,
-                   frames="random", blend="additive", shape=sphere(0.12), life=(6, 10), drag=0.85,
-                   turbulence={"strength": 0.015, "scale": 0.8, "speed": 0.05}, gravity=-0.004,
-                   size=[[0, 0.1], [1, 0.22]], size_var=0.3, color=[[0, VIOLET_HOT], [1, VIOLET_DEEP]],
-                   alpha=smooth([[0, 0.7], [1, 0]]))
-    if n == 3:
-        f.particle("cinza", at=(1, to), rate=3, along_path=True, inherit=0.05, sprite=ASH, frames="random",
-                   shape=sphere(0.15), life=(14, 22), drag=0.9, gravity=0.006, spin=(-0.2, 0.2), roll=True,
-                   turbulence={"strength": 0.01, "scale": 1.0, "speed": 0.04},
-                   size=[[0, 0.06], [1, 0.05]], size_var=0.3, color="#6d6670", alpha=[[0, 0.9], [0.7, 0.8], [1, 0]])
-        f.particle("brasas", at=(1, to), rate=2, along_path=True, inherit=0.05, sprite=SPARK, frames="random",
-                   blend="additive", shape=sphere(0.1), life=CONST["ember_life"], drag=0.92, gravity=-0.002,
-                   turbulence={"strength": 0.008, "scale": 0.7, "speed": 0.05},
-                   size=[[0, 0.05], [1, 0.02]], size_var=0.3, color=[[0, VIOLET_HOT], [1, VIOLET]],
-                   alpha=smooth([[0, 1], [0.6, 0.7], [1, 0]]))
-
-
-def blade(n):
-    """O leque de um corte (preso ao osso `sword`, ponta em CONST["tip"])."""
-    to = CONST["swing_to"]
-    f = Fx(f"champion_blade_{n}", name=f"Campeão: corte (fase {n})", radius=1.0)
-    _steel_layers(f, n, to)
-    _phase_bits(f, n, to)
-    f.sound("som_corte", at=1, sound="oldstories:fx.champion_swing", volume=0.9, pitch=0.95 if n < 3 else 0.85,
-            pitch_var=0.06, source="hostile")
-    return f
-
-
-def thrust(n):
-    """A estocada: a lâmina anda no próprio eixo, então o leque não tem área. O rastro é o caminho da ponta (a origem
-    do efeito segue o ponto do osso): uma fita reta de aço para a frente, com o fio claro no meio, e a ponta lampeja
-    no impacto."""
-    to = CONST["thrust_to"]
-    hit_at = CONST["lead"]
-    f = Fx(f"champion_thrust_{n}", name=f"Campeão: estocada (fase {n})", radius=1.0)
-    body = [[0, IRON], [1, IRON_DEEP]] if n == 3 else [[0, STEEL_LIGHT], [0.6, STEEL_MID], [1, STEEL_DARK]]
-    f.ribbon("aco", at=(0, to), essential=True, age=4.0, max_length=3.0, min_step=0.1,
-             width=smooth([[0, 0.12], [0.15, 0.3], [1, 0.04]]), color=body,
-             alpha=smooth([[0, 0.75], [0.5, 0.45], [1, 0]]), texture=STREAK, uv_length=1.5)
-    f.ribbon("fio", at=(0, to), age=2.5, max_length=2.2, min_step=0.1, width=smooth([[0, 0.05], [1, 0.02]]),
-             color="#fff6e8" if n == 1 else (VIOLET_HOT if n == 3 else "#f2e6ff"),
-             alpha=smooth([[0, 0.9], [1, 0]]), texture=STREAK, uv_length=1.0, blend="additive")
-    if n >= 2:
-        f.ribbon("macula", at=(0, to), age=3.0, max_length=2.6, min_step=0.1,
-                 width=smooth([[0, 0.2], [1, 0.06]]), color=[[0, VIOLET], [1, VIOLET_DEEP]],
-                 alpha=smooth([[0, 0.45 if n == 2 else 0.7], [1, 0]]), texture=STREAK, uv_length=1.2,
-                 blend="additive")
-    f.particle("lampejo", at=hit_at, burst=1, essential=True, sprite=SPARK, blend="additive", shape=sphere(0.0),
-               life=(3, 3), size=[[0, 0.15], [0.3, 0.55], [1, 0.1]], color=SPARK_HOT if n < 3 else VIOLET_HOT,
-               alpha=[[0, 1], [1, 0]])
-    f.particle("estrela", at=hit_at, burst=6, sprite=SPARK, frames="random", blend="additive",
-               shape=sphere(0.05), life=(3, 5), dir="away", speed=(0.12, 0.22), drag=0.7,
-               size=[[0, 0.05], [1, 0.02]], color=SPARK_HOT, alpha=[[0, 1], [1, 0]])
-    _phase_bits(f, n, to)
-    f.sound("som_estocada", at=1, sound="oldstories:fx.champion_thrust", volume=0.55, pitch_var=0.06,
-            source="hostile")
-    return f
-
-
-def hit(n):
-    """O acerto, no peito de quem levou, virado do campeão para ele (frente = a direção do golpe)."""
-    f = Fx(f"champion_hit_{n}", name=f"Campeão: acerto (fase {n})", radius=0.6, length=4)
-    f.particle("faiscas", at=0, burst=14, essential=True, sprite=SPARK, frames="random", blend="additive",
-               shape=cone(55, 0.1), life=(4, 7), dir="away", speed=(0.16, 0.32), spread=0.05, drag=0.86,
-               gravity=0.04, collide=True, size=[[0, 0.08], [1, 0.03]], size_var=0.3,
-               color=[[0, SPARK_HOT], [0.5, SPARK_WARM], [1, "#b0502a"]], alpha=[[0, 1], [0.7, 0.9], [1, 0]])
-    f.particle("lampejo", at=0, burst=1, essential=True, sprite=SPARK, blend="additive", shape=sphere(0.0),
-               life=(2, 2), size=[[0, 0.5], [1, 0.25]], color=SPARK_HOT, alpha=[[0, 0.9], [1, 0]])
-    f.light("luz", at=(0, 1), size=[[0, 1.6], [1, 0.8]], color=SPARK_HOT if n < 3 else VIOLET_HOT,
-            alpha=[[0, 0.5], [1, 0]])
-    if n >= 2:
-        f.particle("gotas", at=0, burst=6 if n == 2 else 10, sprite=DROP, frames="random", shape=cone(70, 0.1),
-                   life=(8, 13), dir="away", speed=(0.08, 0.18), gravity=0.05, collide=True, drag=0.94,
-                   size=[[0, 0.05], [1, 0.04]], size_var=0.3, color="#1a0f22", alpha=[[0, 0.95], [0.8, 0.9], [1, 0]])
-        f.particle("fumaca", at=0, burst=4 if n == 2 else 7, sprite=WISP, frames="random", shape=sphere(0.15),
-                   life=(8, 12), dir="away", speed=(0.02, 0.05), drag=0.85, gravity=-0.006,
-                   size=[[0, 0.15], [1, 0.35]], size_var=0.3, color=[[0, VIOLET], [1, VIOLET_DEEP]],
-                   alpha=smooth([[0, 0.5], [1, 0]]))
-    f.sound("som_acerto", at=0, sound="oldstories:fx.champion_hit", volume=1.0, pitch_var=0.08, source="hostile")
-    if n >= 2:
-        f.sound("som_macula", at=0, sound="oldstories:fx.champion_macula", volume=0.35 if n == 2 else 0.5,
-                pitch_var=0.08, source="hostile")
-    return f
-
-
-def parry():
-    """O aparo (preso ao osso `sword`, no meio da lâmina): lampejo branco e faíscas para os lados."""
-    f = Fx("champion_parry", name="Campeão: aparo", radius=0.6, length=4)
-    f.particle("lampejo", at=0, burst=1, essential=True, sprite=SPARK, blend="additive", shape=sphere(0.0),
-               life=(3, 3), size=[[0, 0.3], [0.25, 0.8], [1, 0.2]], color="#ffffff", alpha=[[0, 1], [1, 0]])
-    f.particle("faiscas", at=0, burst=16, essential=True, sprite=SPARK, frames="random", blend="additive",
-               shape=sphere(0.05), life=(4, 8), dir="away", speed=(0.15, 0.3), drag=0.85, gravity=0.04,
-               collide=True, size=[[0, 0.045], [1, 0.02]], size_var=0.3,
-               color=[[0, SPARK_HOT], [0.6, SPARK_WARM], [1, "#a04a26"]], alpha=[[0, 1], [0.7, 0.9], [1, 0]])
-    f.light("luz", at=(0, 1), size=[[0, 1.4], [1, 0.6]], color="#fff4e0", alpha=[[0, 0.45], [1, 0]])
-    f.sound("som_aparo", at=0, sound="oldstories:fx.champion_parry", volume=0.75, pitch_var=0.05, source="hostile")
-    return f
+    """Só os da sombra que o usuário aprovou (varrida). Os do Campeão foram refeitos em 2026-12-26 em `champion_steel`."""
+    return [shade_blade(), shade_hit(), shade_hit_mute()]
 
 
 def shade_blade():
@@ -217,18 +89,6 @@ def shade_blade():
                size=[[0, 0.18], [1, 0.4]], size_var=0.3, color=[[0, "#2b1f36"], [1, "#140d1a"]],
                alpha=smooth([[0, 0.55], [1, 0]]))
     f.sound("som_corte", at=1, sound="oldstories:fx.shade_swing", volume=0.45, pitch_var=0.06, source="hostile")
-    return f
-
-
-def shade_claws():
-    """Os três riscos da garra (osso da garra do meio, `CLAW_BONE`; a ponta no `offset` do cue)."""
-    to = CONST["swing_to"]
-    f = Fx("shade_claws", name="Sombra: garra", radius=1.0)
-    f.blade("riscos", at=(0, to), essential=True, age=4.0, inner=0.1, outer=1.3,
-            color=[[0, "#c9a6e6"], [1, VIOLET_DEEP]], alpha=smooth([[0, 0.9], [1, 0]]), texture=CLAWS,
-            blend="additive", demo={"height": 1.3, "radius": 1.2, "from_deg": -60, "to_deg": 60})
-    f.sound("som_garra", at=1, sound="oldstories:fx.shade_swing", volume=0.35, pitch=1.3, pitch_var=0.06,
-            source="hostile")
     return f
 
 
@@ -276,15 +136,7 @@ def sounds():
 _BLADE_VIEW = {"yaw": 20, "pitch": 30, "ppb": 70, "center": (0.6, 1.2, 0.0)}
 _HIT_VIEW = {"yaw": 60, "pitch": 18, "ppb": 110, "center": (0.25, 0.0, 0.0)}
 PREVIEW = {}
-for _n in PHASES:
-    PREVIEW[f"champion_blade_{_n}"] = {"seed": 5, "view": _BLADE_VIEW}
-    PREVIEW[f"champion_thrust_{_n}"] = {"seed": 5, "view": _BLADE_VIEW,
-                                        "motion": {"start": (-0.6, 1.3, 0.0), "velocity": (0.5, 0.0, 0.0),
-                                                   "ticks": CONST["thrust_to"]}}
-    PREVIEW[f"champion_hit_{_n}"] = {"seed": 5, "view": _HIT_VIEW}
-PREVIEW["champion_parry"] = {"seed": 5, "view": _HIT_VIEW}
 PREVIEW["shade_blade"] = {"seed": 5, "view": _BLADE_VIEW}
-PREVIEW["shade_claws"] = {"seed": 5, "view": _BLADE_VIEW}
 PREVIEW["shade_hit"] = {"seed": 5, "view": _HIT_VIEW}
 
 
@@ -364,14 +216,6 @@ def shade_texture():
     return _rgba(np.full((H, W, 3), 0.9), a)
 
 
-def claw_texture():
-    """Três riscos finos (somados): três faixas em u, os três dedos varrendo juntos."""
-    u = (np.arange(W) + 0.5) / W
-    band = sum(np.exp(-((u - c) / 0.035) ** 2) for c in (0.55, 0.75, 0.95))
-    rgb = np.dstack([np.broadcast_to(band[None, :], (H, W))] * 3)
-    return _rgba(rgb, np.ones((H, W)))
-
-
 def streak_texture():
     """A fita da estocada: macia nas bordas (u atravessa a largura), com riscos finos correndo (v ao longo)."""
     u = (np.arange(16) + 0.5) / 16
@@ -443,7 +287,7 @@ def textures():
 
 def world_textures():
     return {"fx/blade_steel": steel_texture(), "fx/blade_edge": edge_texture(), "fx/blade_macula": macula_texture(),
-            "fx/shade_blade": shade_texture(), "fx/shade_claw_streaks": claw_texture(),
+            "fx/shade_blade": shade_texture(),
             "fx/thrust_streak": streak_texture()}
 
 
@@ -458,7 +302,7 @@ SHADE_TIP = list(CONST["shade_tip"])
 CLAW_BONE = "shade_claw_l2_1"
 CLAW_TIP = [0, 15, 0]
 
-# golpe -> o rastro de cada impacto (índice em "hits", a partir de 0): "blade", "thrust", "claws" ou None
+# golpe -> o rastro de cada impacto (índice em "hits", a partir de 0): "blade", "thrust" ou None
 CHAMPION_TRAILS = {
     "combo_thrust": ["blade", "blade", "thrust"],
     "combo_sweep": ["blade", "blade", "blade"],
@@ -470,7 +314,7 @@ CHAMPION_TRAILS = {
 SHADE_TRAILS = {
     "shade_cleave": ["shade"],
     "rag_sweep": ["shade"],
-    "claw_pull": ["claws"],
+    "claw_pull": [None],                    # os dedos de tinta de `shade_blows` já são o rastro
 }
 NO_HIT_FX = {"iai", "shade_scream"}       # o Iai tem efeito próprio (item 8); o grito empurra, não corta
 
@@ -484,8 +328,6 @@ def _cue(kind, tick, owner):
                 "offset": CHAMPION_TIP}
     if kind == "shade":
         return {"tick": t, "id": "shade_blade", "anchor": "bone", "bone": "shade_sword", "offset": SHADE_TIP}
-    if kind == "claws":
-        return {"tick": t, "id": "shade_claws", "anchor": "bone", "bone": CLAW_BONE, "offset": CLAW_TIP}
     raise ValueError(kind)
 
 

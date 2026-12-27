@@ -1,6 +1,7 @@
 # Ficha: Golpes do Campeão e da Sombra (`champion_strikes`)
 
 > Status: aprovada em 2026-12-10 (B) | prévia com som enviada em 2026-12-10, aguarda aprovação | R5 parte 2, efeito 1 de docs/CAMPEAO_REFORMA.md
+> 2026-12-26: rastro, estocada, acerto e aparo dele foram refeitos em `champion_steel` (docs/CAMPEAO_REFORMA.md, "Parecer do jogo, 2ª volta"). Deste módulo só seguem em uso `shade_blade` e `shade_hit`, da varrida e do mergulho aprovados.
 
 ## Conceito
 - **Uma frase:** todo golpe de espada (dele e da sombra) deixa no ar o leque exato que a lâmina varreu, e todo

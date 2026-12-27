@@ -1,0 +1,24 @@
+{
+  "name": "Campeão: a linha travada (fase 1)",
+  "radius": 0.6,
+  "length": 37,
+  "layers": [
+    {"type": "decal", "name": "risco", "from": 0, "to": 36, "lift": 0.012,
+     "passes": [{"map": "forward", "tile": 1.0, "texture": "oldstories:rift_scratch", "color": "#0d0a10", "alpha": [[0.0, 0], [0.0833, 0.7], [1.0, 0.9]]}],
+     "essential": true, "search": 3, "subdiv": 4, "radius": 0.94,
+     "edge": {"noise": 0.0, "scale": 1.4, "soft": 0.01}},
+    {"type": "decal", "name": "beiras", "from": 0, "to": 22, "lift": 0.016,
+     "passes": [{"map": "forward", "tile": 1.0, "texture": "oldstories:rift_edge", "blend": "additive", "color": "#fff3dc", "alpha": [[0.0, 0], [0.1364, 0.34], [1.0, 0.34]]}, {"map": "forward", "tile": 1.0, "texture": "oldstories:rift_edge_b", "blend": "additive", "color": "#fff3dc", "alpha": [[0.0, 0], [0.1364, 0.34], [1.0, 0.34]]}],
+     "essential": true, "search": 3, "subdiv": 4, "radius": 0.94,
+     "edge": {"noise": 0.0, "scale": 1.4, "soft": 0.01}},
+    {"type": "decal", "name": "fecha", "from": 22, "to": 36, "lift": 0.016,
+     "passes": [{"map": "forward", "tile": 1.0, "texture": "oldstories:rift_edge_in", "scroll": [0.0, -0.02381], "blend": "additive", "color": "#fff3dc", "alpha": [[0.0, 0.34], [0.6429, 0.55], [1.0, 1]]}, {"map": "forward", "tile": 1.0, "texture": "oldstories:rift_edge_in_b", "scroll": [0.0, 0.02381], "blend": "additive", "color": "#fff3dc", "alpha": [[0.0, 0.34], [0.6429, 0.55], [1.0, 1]]}],
+     "essential": true, "search": 3, "subdiv": 4, "radius": 0.94,
+     "edge": {"noise": 0.0, "scale": 1.4, "soft": 0.01}},
+    {"type": "particle", "name": "treme", "from": 24, "to": 36, "rate": [[0, 0.15], [1, 1.1]],
+     "sprite": "oldstories:stone_chip", "frames": "random", "shape": {"kind": "disc", "radius": 0.42},
+     "offset": [0, 0.04, 0], "life": [4, 7], "dir": "up", "speed": [0.05, 0.11], "spread": 0.2,
+     "gravity": 0.03, "size": [[0, 0.05], [1, 0.05]], "size_var": 0.5, "color": "#ffffff",
+     "ground_tint": 1.0, "alpha": [[0, 1], [1, 0.8]]}
+  ]
+}

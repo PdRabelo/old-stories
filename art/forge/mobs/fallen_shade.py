@@ -1,4 +1,4 @@
-﻿"""A sombra do Campeão Caído (R1 da reforma, docs/CAMPEAO_REFORMA.md): kit usado pelo campeão (presa às costas dele na
+"""A sombra do Campeão Caído (R1 da reforma, docs/CAMPEAO_REFORMA.md): kit usado pelo campeão (presa às costas dele na
 fase 2) e pela `champion_shade` (solta na fase 3).
 
 O primeiro teste reprovou a sombra antiga: "quadrada", pouco macabra, z-fighting, e translúcida (quebrava nos
@@ -45,8 +45,8 @@ def mirror_x(frm, to):
 
 
 # =================================================================================== geometria
-def shadow(m, B0):
-    """A sombra inteira, presa em `root` por `shade_root` (pivô (0, 22, 3))."""
+def shadow(m, B0, bites=False):
+    """A sombra inteira, presa em `root` por `shade_root` (pivô (0, 22, 3)). `bites`: com a boca de verdade (`maw`), só a solta."""
 
     def B(bone, name, frm, to, mat, **kw):
         # meio pixel: arredonda o tamanho a partir de 'frm'
@@ -166,20 +166,23 @@ def shadow(m, B0):
     B(sh, f"{sh}:dome_top", (-3.0, 54.0, z - 2.5), (3.0, 55.5, z + 2.5), "shade_plate")
     B(sh, f"{sh}:crest", (-0.25, 55.5, z - 2.0), (0.25, 57.5, z + 3.5), "shade_plate")
     for sg, s_ in ((1, "r"), (-1, "l")):
+        # cada metade do elmo é um osso com dobradiça na têmpora: na mordida a fenda se escancara de lado (`maw`)
+        fb = m.bone(f"shade_face_{s_}", sh, (3.5 * sg, 51.5, z - 1.5))
         f, t = side(sg, (1.0, 49.0, z - 3.5), (3.5, 54.5, z - 1.5))
-        B(sh, f"{sh}:face_{s_}", f, t, "shade_plate", pivot=(1.0 * sg, 51.5, z - 1.5),
+        B(fb, f"{fb}:face", f, t, "shade_plate", pivot=(1.0 * sg, 51.5, z - 1.5),
           rot=(0, -17 * sg, 6 * sg if sg > 0 else -10))
         f, t = side(sg, (3.5, 49.5, z - 2.5), (4.0, 53.0, z + 1.5))
         B(sh, f"{sh}:cheek_{s_}", f, t, "shade_plate")
         # dentes de cima: poucas agulhas longas e desiguais pendendo da borda
         for k, (x, L) in enumerate(((1.25, 2.5), (2.5, 1.5))):
             f, t = side(sg, (x, 49.0 - L, z - 3.25), (x + 0.5, 49.0, z - 2.75))
-            B(sh, f"{sh}:fang_{s_}{k + 1}", f, t, "shade_teeth", pivot=(sg * (x + 0.25), 49.0, z - 3.0),
+            B(fb, f"{fb}:fang_{k + 1}", f, t, "shade_teeth", pivot=(sg * (x + 0.25), 49.0, z - 3.0),
               rot=(0, 0, 8 * sg * (k + 1)))
         # chifres que rompem o elmo e se curvam para trás e para cima (não antenas para o lado)
         m.taper_chain(sh, f"shade_horn_{s_}", (3.3 * sg, 52.5, z + 0.5), (0.65 * sg, 1.0, 0.55), 4, 1.5, 0.5,
                       bend=(-16, 0, -12 * sg), paint="shade_horn", length=10)
-    B(sh, f"{sh}:void", (-1.5, 49.0, z - 3.0), (1.5, 54.0, z - 1.5), "shade_void")
+    ey = m.bone("shade_eyes", sh, (0, 51.5, z - 1.5))               # na mordida os olhos se fecham dentro da goela
+    B(ey, f"{ey}:void", (-1.5, 49.0, z - 3.0), (1.5, 54.0, z - 1.5), "shade_void")
     B(sh, f"{sh}:mouth", (-2.5, 47.0, z - 2.5), (2.5, 49.0, z - 0.5), "shade_void")
     MAC.cluster(m, sh, "shade_helm", (-2.0, 54.5, z - 1.0), (-0.5, 1.0, -0.3), 2, 4.0, 1.0, 30, 0, 83)
     m.corrupt = keep
@@ -193,6 +196,8 @@ def shadow(m, B0):
             f, t = side(sg, (x, 45.5, z - 3.25), (x + 0.5, 45.5 + L, z - 2.75))
             B(jw, f"{jw}:tooth_{s_}{k + 1}", f, t, "shade_teeth", pivot=(sg * (x + 0.25), 45.5, z - 3.0),
               rot=(0, 0, -7 * sg * (k - 1)))
+    if bites:
+        maw(m, B, side, sh, jw, nk, z)
     # penacho rasgado em 4 segmentos, cada um meio pixel ao lado do anterior (cartas no mesmo plano piscavam)
     par, zz = sh, z + 3.5
     for i, (L, hgt) in enumerate([(2.5, 3.0), (2.5, 2.5), (2.5, 2.0), (2.5, 1.5)]):
@@ -242,6 +247,49 @@ def shadow(m, B0):
 
     # --- a espada da estátua (variantes em fallen_swords.py; SHADE_SWORD escolhe): é ela que corta no Eco
     SW.shade_sword(m, B, "shade_hand_r", 10.0, z, SHADE_SWORD, MAC)
+
+
+MAW = ("shade_gullet", "shade_teeth_r", "shade_teeth_l", "shade_teeth_jaw", "shade_gorge")      # escala 0 no repouso
+GORGE = 8.0                                  # altura (px) do pescoço esticado em escala 1
+
+
+def maw(m, B, side, sh, jw, nk, z):
+    """A boca de verdade (2026-12-25; a mordida era só o queixo mexendo): ela mora ATRÁS da fenda do elmo e em repouso não existe
+    (escala 0, `hush_maw`). Goela acesa com uma coroa de agulhas, dentes na borda de dentro de cada metade do elmo, presas compridas na
+    mandíbula, e o pescoço que só aparece quando a cabeça se afasta do corpo (`shade_gorge`: escala y = distância / GORGE)."""
+    g = m.bone("shade_gullet", sh, (0, 50.0, z - 1.5))
+    B(g, f"{g}:throat", (-2.5, 46.0, z - 2.75), (2.5, 54.0, z - 1.75), "shade_gullet")            # dois painéis: canto cortado, não azulejo
+    B(g, f"{g}:throat_side", (-3.5, 47.5, z - 2.5), (3.5, 52.5, z - 1.75), "shade_gullet")
+    for i in range(10):                       # a coroa: agulhas em volta da goela, para dentro e para a frente
+        a = math.radians(36 * i + 11)
+        L = (3.0, 2.0, 2.5, 1.5)[i % 4]
+        cx, cy = round(math.cos(a) * 6) / 2, 50.0 + round(math.sin(a) * 7) / 2
+        B(g, f"{g}:needle_{i + 1}", (cx - 0.25, cy - 0.25, z - 2.75 - L), (cx + 0.25, cy + 0.25, z - 2.75), "shade_teeth",
+          pivot=(cx, cy, z - 2.75), rot=(30 * math.sin(a), 30 * math.cos(a), 0))
+    for sg, s_ in ((1, "r"), (-1, "l")):
+        tb = m.bone(f"shade_teeth_{s_}", f"shade_face_{s_}", (1.0 * sg, 51.5, z - 2.5))
+        for k, (y, L) in enumerate(((49.5, 2.5), (50.75, 3.5), (52.0, 3.0), (53.25, 2.0))):
+            f, t = side(sg, (1.0 - L, y, z - 3.0), (1.0, y + 0.5, z - 2.5))
+            B(tb, f"{tb}:edge_{k + 1}", f, t, "shade_teeth", pivot=(1.0 * sg, y + 0.25, z - 2.75), rot=(0, 28 * sg, (k - 1.5) * 7 * sg))
+    tj = m.bone("shade_teeth_jaw", jw, (0, 45.5, z - 3.0))
+    for k, (x, L) in enumerate(((-2.0, 3.5), (-0.75, 4.5), (0.5, 3.5), (1.75, 4.5))):
+        B(tj, f"{tj}:tusk_{k + 1}", (x - 0.25, 45.5, z - 3.75), (x + 0.25, 45.5 + L, z - 3.25), "shade_teeth",
+          pivot=(x, 45.5, z - 3.5), rot=(-14, 0, -4 * (k - 1.5)))
+    gb = m.bone("shade_gorge", nk, (0, 46.5, z - 1.0))
+    for i in range(4):                        # vértebras espaçadas e três tendões: esticado, vira corda de osso
+        y = 46.5 + GORGE / 4 * i
+        hw = 1.0 if i % 2 == 0 else 0.75
+        B(gb, f"{gb}:vert_{i + 1}", (-hw, y + 0.25, z - 1.5), (hw, y + 1.5, z + 0.5), "shade_bone")
+        B(gb, f"{gb}:thorn_{i + 1}", (-0.25, y + 0.5, z + 0.5), (0.25, y + 1.0, z + 2.0 + 0.5 * (i % 2)), "shade_bone")
+    for k, (x, dz) in enumerate(((-1.5, -1.5), (1.5, -1.5), (0.0, -2.0))):
+        B(gb, f"{gb}:sinew_{k + 1}", (x - 0.25, 46.5, z + dz), (x + 0.25, 46.5 + GORGE, z + dz + 0.5), "shade_tendril")
+
+
+def hush_maw(a):
+    """Em toda animação que não abre a boca, a boca não existe (o repouso do modelo é a escala 1)."""
+    for b in MAW:
+        if (b, "scale") not in a.tracks:
+            a.keys(b, "scale", {0.0: 0.0, a.length: 0.0})
 
 
 # =================================================================================== pintura
@@ -341,6 +389,20 @@ def paint(m):
                 col[eye] = lab_of((255, 140, 220))
                 glow |= eye
         return Paint(rgb=to_rgb(col), glow=glow)
+
+    @m.face_material("shade_gullet")
+    def _(c):
+        # a goela: anéis de carne escura que afundam até uma brasa em fenda (um painel só, pintado como funil)
+        x, y = c["wx"] / 3.5, (c["wy"] - 49.75) / 4.0
+        d = np.sqrt((x * 1.05) ** 2 + (y * 0.95) ** 2)
+        ring = np.floor(d * 5.2 + 0.35 * np.sin(np.arctan2(y, x) * 5))
+        col = rc(c, "sombra_funda", np.clip(0.16 * d + 0.13 * (ring % 2) * smoothstep(0.2, 0.7, d), 0.0, 0.4))
+        slit = (np.abs(x) * 1.9) ** 2 + (y * 0.95) ** 2
+        ember = np.clip(1 - slit / 0.30, 0, 1)
+        front = c["face"] == "north"
+        if front:
+            col = mix(col, MAC_GLOW, np.clip(ember * 1.6, 0, 1))
+        return Paint(rgb=to_rgb(col), glow=(ember > 0.05) & front)
 
     def torn(c, seed, tip=True):
         """Pano rasgado em tiras de 1,5 px: cada tira acaba numa altura sorteada, com a ponta em V; entre algumas

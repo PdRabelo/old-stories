@@ -1,5 +1,5 @@
 """mesa: linha de comando do projeto Mesa. Rodar de dentro de worldgen/ (ou `mesa <comando>` de qualquer pasta,
-com o mesa.cmd da raiz no PATH):
+com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
 
   python -m mesa run client         derruba o que estiver ligado e sobe tudo de novo, com o cliente
   python -m mesa run                sobe tudo: página, olho de região e servidor do Minecraft (--olho, --manter, --sem-servidor, --sem-navegador, --seco)
@@ -186,12 +186,15 @@ def _servidor_ligado(save: Path) -> bool:
     if not lock.exists():
         return False
     try:
-        import msvcrt
         with open(lock, "r+b") as f:
-            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
-        return False
-    except ImportError:
+            try:
+                import msvcrt                           # Windows
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            except ImportError:                         # Mac e Linux: o FileLock do Java é um lock POSIX (fcntl)
+                import fcntl
+                fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.lockf(f, fcntl.LOCK_UN)
         return False
     except OSError:
         return True

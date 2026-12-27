@@ -25,6 +25,10 @@ pendente do último `construir` e, sem o olho de região, monta o terreno. Outra
 `--seco` (só mostra o que faria). O `mesa` é o `mesa.cmd` da raiz do repositório e aceita
 todos os comandos (`mesa construir`, `mesa marcas`...); numa máquina nova, ponha no PATH um `mesa.cmd` que o
 chame (`@call C:\dev\old-stories\mesa.cmd %*`).
+No Mac, o equivalente é o `mesa.sh` da raiz; cada coisa abre numa janela do Terminal (a primeira vez o macOS pede
+permissão para o terminal controlar o Terminal) e `mesa run client` fecha essas janelas ao derrubar. No `~/.zshrc`:
+`alias mesa="$HOME/dev/old-stories/mesa.sh"` e `alias mesa-tudo="$HOME/dev/old-stories/mesa.sh run client --olho"`
+(o conjunto inteiro: olho, página, servidor e cliente).
 
 Um por um:
 

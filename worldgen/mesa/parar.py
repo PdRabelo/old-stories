@@ -11,14 +11,21 @@ from __future__ import annotations
 import json
 import os
 import re
+import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
+
+WINDOWS = os.name == "nt"
+TITULOS_JANELA = ("mesa - pagina", "mesa - servidor", "mesa - cliente")   # as janelas que o run.py abre
 
 ORDEM = ("outro mesa run", "servidor do Minecraft", "cliente do Minecraft", "Gradle", "janela do mesa", "página")
 
 
 def processos() -> list[dict]:
+    if not WINDOWS:
+        return _processos_posix()
     comando = ("[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process | "
                "Select-Object ProcessId, ParentProcessId, Name, CommandLine | ConvertTo-Json -Compress")
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", comando],
@@ -27,17 +34,32 @@ def processos() -> list[dict]:
              "linha": p["CommandLine"] or ""} for p in json.loads(r.stdout)]
 
 
+def _processos_posix() -> list[dict]:
+    r = subprocess.run(["ps", "-axww", "-o", "pid=,ppid=,command="], capture_output=True, encoding="utf-8",
+                       errors="replace", check=True)
+    lista = []
+    for linha in r.stdout.splitlines():
+        partes = linha.split(None, 2)
+        if len(partes) < 3 or not (partes[0].isdigit() and partes[1].isdigit()):
+            continue
+        comando = partes[2]
+        lista.append({"pid": int(partes[0]), "pai": int(partes[1]),
+                      "nome": os.path.basename(comando.split(" ", 1)[0]).lower(), "linha": comando})
+    return lista
+
+
 def classificar(nome: str, linha: str, repo: str) -> str | None:
     """O que o processo é para o mesa; None = não é nosso, não se mexe."""
+    nome = nome.removesuffix(".exe")                 # "java.exe" no Windows, "java" no Mac
     texto = re.sub(r"\\+", r"\\", linha.replace("/", "\\")).lower()
     repo = repo.replace("/", "\\").lower().rstrip("\\") + "\\"
     if nome.startswith("python"):
         if re.search(r"-m mesa\b.*\bserve\b", texto):
             return "página"
         return "outro mesa run" if re.search(r"-m mesa\b.*\brun\b", texto) else None
-    if nome == "cmd.exe" and re.search(r"title mesa - (servidor|cliente|pagina)", texto):
+    if nome == "cmd" and re.search(r"title mesa - (servidor|cliente|pagina)", texto):
         return "janela do mesa"
-    if nome not in ("java.exe", "javaw.exe", "cmd.exe") or repo not in texto:
+    if nome not in ("java", "javaw", "cmd") or repo not in texto:
         return None
     if "serverrunprogramargs.txt" in texto:
         return "servidor do Minecraft"
@@ -68,6 +90,14 @@ def alvos(lista: list[dict], repo: str, eu: int, com_servidor: bool = True) -> l
 
 
 def _vivo(pid: int) -> bool:
+    if not WINDOWS:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            pass
+        return True
     r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"], capture_output=True, text=True,
                        errors="replace")
     return f'"{pid}"' in r.stdout
@@ -83,7 +113,26 @@ def _esperar_sair(pid: int, segundos: int) -> bool:
 
 
 def _matar(pid: int) -> None:
+    if not WINDOWS:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        return
     subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+
+
+def _fechar_janelas_mac(com_servidor: bool) -> None:
+    """Fecha as abas do Terminal que o run.py abriu (o título delas é o do `title` do Windows)."""
+    titulos = [t for t in TITULOS_JANELA if com_servidor or t != "mesa - servidor"]
+    lista = ", ".join(f'"{t}"' for t in titulos)
+    script = ('tell application "Terminal"\n if it is running then\n  repeat with w in (reverse of (get windows))\n'
+              '   try\n    if (custom title of selected tab of w) is in {' + lista + '} then close w saving no\n'
+              '   end try\n  end repeat\n end if\nend tell')
+    try:
+        subprocess.run(["osascript", "-e", script], capture_output=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
 
 
 def derrubar(repo: Path, passo, seco: bool, com_servidor: bool = True) -> bool:
@@ -99,6 +148,8 @@ def derrubar(repo: Path, passo, seco: bool, com_servidor: bool = True) -> bool:
     if seco:
         return True
     sobrou = [(t, p) for t, p in achados if not _esperar_sair(p, 5)]
+    if sys.platform == "darwin":
+        _fechar_janelas_mac(com_servidor)
     for tipo, pid in sobrou:
         passo(f"não consegui derrubar: {tipo} (pid {pid})")
     time.sleep(1)                                    # solta as portas e os arquivos do mundo

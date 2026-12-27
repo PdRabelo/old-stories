@@ -17,6 +17,8 @@ ao mesmo tempo escreveriam na mesma pasta build/.
 
 from __future__ import annotations
 
+import os
+import shlex
 import socket
 import subprocess
 import sys
@@ -26,6 +28,7 @@ from pathlib import Path
 
 WORLDGEN = Path(__file__).resolve().parent.parent
 REPO = WORLDGEN.parent
+WINDOWS = os.name == "nt"
 
 
 def porta_ocupada(porta: int) -> bool:
@@ -57,8 +60,20 @@ def _esperar_parar(ligado, porta: int) -> None:
     time.sleep(2)                                    # o servidor termina de soltar os arquivos
 
 
+def _aspas_applescript(texto: str) -> str:
+    return '"' + texto.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def _janela(titulo: str, comando: list[str], pasta: Path) -> None:
-    """Abre o comando num console novo, que fica aberto no fim para o erro não sumir."""
+    """Abre o comando num console novo (no Mac, numa janela do Terminal), que fica aberto no fim para o erro não sumir.
+    O título é o que o parar.py usa para fechar a janela depois."""
+    if not WINDOWS:
+        linha = f"cd {shlex.quote(str(pasta))} && {shlex.join(comando)}"
+        script = ('tell application "Terminal"\n activate\n set t to do script ' + _aspas_applescript(linha) +
+                  '\n set custom title of t to ' + _aspas_applescript(titulo) +
+                  '\nend tell')
+        subprocess.run(["osascript", "-e", script], check=True)
+        return
     linha = f"title {titulo} && {subprocess.list2cmdline(comando)}"
     subprocess.Popen(f'cmd /k "{linha}"', cwd=pasta, creationflags=subprocess.CREATE_NEW_CONSOLE)
 
@@ -134,7 +149,7 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
         if not a.seco:
             _janela("mesa - pagina", mesa + ["serve", "--porta", str(a.porta)], WORLDGEN)
 
-    gradlew = str(REPO / "gradlew.bat")
+    gradlew = str(REPO / ("gradlew.bat" if WINDOWS else "gradlew"))
     if a.sem_servidor:
         passo("servidor do Minecraft: pulado (--sem-servidor)")
     elif mc_ligado:

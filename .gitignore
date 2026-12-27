@@ -3,6 +3,8 @@
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/**/build/
+# codigo (o gerador de casas), nao saida de compilacao
+!worldgen/osw/build/
 
 ### IntelliJ IDEA ###
 .idea/

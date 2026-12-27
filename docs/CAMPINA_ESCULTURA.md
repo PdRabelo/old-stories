@@ -1,5 +1,8 @@
 # Campina: a escultura do mapa na Mesa
 
+> **2026-12-27:** a vitrine `campina` (3072 × 3072) foi apagada (ficou feia, feita de uma vez só). Está no git até o commit
+> `c104c99` (`git show c104c99:worldgen/vitrines/campina/marcas.json`). O padrão do `mesa` voltou a ser o `ensaio`.
+
 > Plano de 2026-12-07. Leva o rascunho ([`CAMPINA_MAPA.md`](CAMPINA_MAPA.md), v2) para a Mesa e daí para o jogo,
 > do grande para o pequeno. As ferramentas são as da Mesa ([`MESA_RELEVO.md`](MESA_RELEVO.md),
 > [`MESA_PINCEIS.md`](MESA_PINCEIS.md), [`MESA_LOTE.md`](MESA_LOTE.md)); as lições que valem antes de qualquer

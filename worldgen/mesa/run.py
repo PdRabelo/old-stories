@@ -17,6 +17,7 @@ ao mesmo tempo escreveriam na mesma pasta build/.
 
 from __future__ import annotations
 
+import json
 import os
 import shlex
 import socket
@@ -129,8 +130,14 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
                         return 1
                 mc_ligado = False
 
-    if not regiao.exists():
-        passo("sem o olho de região: montando o terreno (~3 min)")
+    de_outra = False                                 # o olho de região que está lá é de outra vitrine?
+    if regiao.exists():
+        try:
+            de_outra = json.loads(regiao.read_text(encoding="utf-8")).get("vitrine") != Path(vitrine_arg).name
+        except ValueError:
+            de_outra = True
+    if not regiao.exists() or de_outra:
+        passo("sem o olho de região" + (" desta vitrine" if de_outra else "") + ": montando o terreno (~3 min)")
         if not a.seco and subprocess.call(mesa + ["terreno"], cwd=WORLDGEN) != 0:
             return 1
 

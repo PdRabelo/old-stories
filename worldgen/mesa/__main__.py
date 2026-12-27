@@ -33,7 +33,7 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa lote <id> folha    a folha do lote: o lugar com as obras no relevo de verdade, antes e depois
   python -m mesa lote <id> etapa <e>  rabisco, entrevista, implantacao, desenho, aprovado, no_jogo
   python -m mesa relevo patamar <lote>  rascunho de patamar para um lote sem patamar bom (o /lote chama o /relevo)
-  python -m mesa --vitrine <id> ... outra vitrine (padrão: campina)
+  python -m mesa --vitrine <id> ... outra vitrine (padrão: ensaio)
 """
 
 from __future__ import annotations
@@ -656,7 +656,7 @@ def main(argv=None) -> int:
         except AttributeError:
             pass
     ap = argparse.ArgumentParser(prog="mesa", description="Projeto Mesa: vitrines do Old Stories")
-    ap.add_argument("--vitrine", default="campina",
+    ap.add_argument("--vitrine", default="ensaio",
                     help="id da vitrine (pasta em worldgen/vitrines) ou o caminho de uma pasta de vitrine")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validar", help="checa os dados da vitrine")

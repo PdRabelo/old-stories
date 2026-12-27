@@ -118,7 +118,7 @@ neoForge {
         mesaClient {
             client()
             gameDirectory = project.file('run-mesa-cliente')
-            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25597'
+            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25597', '--width', '1600', '--height', '900'
             systemProperty 'oldstories.foto.dir', project.file('worldgen/out/foto').absolutePath
         }
 

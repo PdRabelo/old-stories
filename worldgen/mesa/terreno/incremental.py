@@ -23,7 +23,7 @@ from .campo import Grade
 from .relevo import FOLGA_RECORTE, relevo
 
 PASTA = Path(__file__).resolve().parents[2] / "out" / "cache"
-FONTES = [Path(__file__).resolve().parent / n for n in ("relevo.py", "campo.py")] + \
+FONTES = [Path(__file__).resolve().parent / n for n in ("relevo.py", "campo.py", "erosao.py", "Erosao.java")] + \
          [Path(__file__).resolve().parents[2] / "osw" / "core" / n for n in ("noise.py", "seeds.py")]
 OLHA_EM_VOLTA = ("estrada", "agulhas", "suavizar")
 
@@ -48,7 +48,7 @@ def alcance(it: dict):
     """A caixa (x0, z0, x1, z1) onde o item pode mexer no relevo; None = a vitrine inteira; () = em lugar nenhum."""
     pc = it.get("pincel")
     pts = it.get("pontos")
-    if pc == "base" or pc not in _ALCANCE:
+    if pc in ("base", "erosao") or pc not in _ALCANCE:
         return None
     if pc in ("camara", "salao", "arco", "beiral", "cogumelo", "cipo"):      # vão e pedra no ar: o mapa de alturas não muda
         return ()
@@ -118,6 +118,11 @@ def janela_que_muda(antigos: list[dict], novos: list[dict]):
     comuns = [i for i in ids_n if i in set(ids_a)]
     if comuns != [i for i in ids_a if i in set(ids_n)]:
         return None                                       # a ordem mudou: os pincéis empilham, refaz tudo
+    # a erosão olha a vitrine inteira: mudou algo antes dela, refaz tudo; depois dela, só a janela
+    for lista, outra in ((antigos, novos), (novos, antigos)):
+        ult = max((k for k, it in enumerate(lista) if it.get("pincel") == "erosao"), default=-1)
+        if ult >= 0 and [_chave(i) for i in lista[:ult + 1]] != [_chave(i) for i in outra[:ult + 1]]:
+            return None
     por_id_a = {it.get("id"): it for it in antigos}
     por_id_n = {it.get("id"): it for it in novos}
     jan = ()

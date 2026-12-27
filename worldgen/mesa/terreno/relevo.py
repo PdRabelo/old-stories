@@ -19,13 +19,14 @@ from .campo import Grade, blur, dist_linha, dist_poligono, fbm, suave
 
 PINCEIS = ("base", "colina", "vale", "planalto", "serra", "mar", "suavizar", "rugosidade", "agulhas", "desfiladeiro",
            "vulcao", "nivelar", "deslocar", "estrada", "camara", "salao", "arco", "beiral", "cogumelo",
-           "cipo")
+           "cipo", "erosao")
 
 
 @dataclass
 class Contexto:
     vitrine: str
     nivel_do_mar: int
+    tamanho: tuple[int, int] | None = None      # (x, z) da vitrine: só o pincel `erosao` precisa
 
     def semente(self, item: dict, *extra) -> int:
         return _seed("mesa", self.vitrine, item["id"], item.get("semente", 0), *extra)
@@ -510,13 +511,14 @@ FUNCOES = {"base": base, "colina": colina, "vale": vale, "planalto": planalto, "
            "vulcao": vulcao, "camara": lambda h, g, item, ctx: h, "salao": lambda h, g, item, ctx: h, "nivelar": nivelar, "deslocar": deslocar, "estrada": estrada,
            # pedra no ar (rochas.py): não mexem no mapa de alturas; viram peça por cima do chão
            "arco": lambda h, g, item, ctx: h, "beiral": lambda h, g, item, ctx: h,
-           "cogumelo": lambda h, g, item, ctx: h, "cipo": lambda h, g, item, ctx: h}
+           "cogumelo": lambda h, g, item, ctx: h, "cipo": lambda h, g, item, ctx: h,
+           "erosao": None}                                  # precisa dos itens de antes: ver relevo() e erosao.py
 
 
 def ponto_do_rotulo(it) -> tuple[float, float] | None:
     """Onde o nome de um item de terreno vai no mapa e no olho de região (None = sem rótulo). Todo pincel passa por
     aqui: item com `pontos` (a média; na serra, o ponto do meio da crista) ou com `centro` (a câmara)."""
-    if it.get("pincel") in ("base", "mar", "rugosidade"):
+    if it.get("pincel") in ("base", "mar", "rugosidade", "erosao"):
         return None
     pts = it.get("pontos") or ([it["centro"]] if it.get("centro") is not None else None)
     if not pts:
@@ -553,6 +555,10 @@ def checar(itens) -> list[str]:
                 from .rochas import checar as checar_rocha
                 erros += checar_rocha(it)
                 continue
+            if pc == "erosao":
+                from .erosao import checar as checar_erosao
+                erros += checar_erosao(it)
+                continue
             if pc != "base":
                 _pontos(it, {"vale": 2, "serra": 2, "planalto": 3, "mar": 3, "desfiladeiro": 2, "nivelar": 3,
                                  "deslocar": 3, "estrada": 2}.get(pc, 1))
@@ -582,6 +588,10 @@ def relevo_recorte(x0: int, z0: int, w: int, d: int, itens, ctx: Contexto, folga
 
 def relevo(g: Grade, itens, ctx: Contexto) -> np.ndarray:
     h = np.zeros(g.forma, dtype=np.float64)
-    for it in itens:
-        h = FUNCOES[it["pincel"]](h, g, it, ctx)
+    for k, it in enumerate(itens):
+        if it["pincel"] == "erosao":
+            from .erosao import aplicar
+            h = aplicar(h, g, it, ctx, itens[:k])
+        else:
+            h = FUNCOES[it["pincel"]](h, g, it, ctx)
     return h

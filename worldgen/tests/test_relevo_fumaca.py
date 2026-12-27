@@ -17,7 +17,7 @@ from mesa.terreno.relevo import FUNCOES, Contexto, checar, ponto_do_rotulo, rele
 from mesa.terreno.vaos import camaras
 
 from mesa.terreno.galeria import BASE, EXEMPLOS  # noqa: E402  (os exemplos são os da galeria dos pincéis)
-CTX = Contexto(vitrine="fumaca", nivel_do_mar=63)
+CTX = Contexto(vitrine="fumaca", nivel_do_mar=63, tamanho=(256, 256))
 
 
 def _itens(nome):
@@ -50,7 +50,7 @@ def test_pincel_passa_por_todos(nome):
                         config={"origem_mundo": {"x": -1024, "z": -1024}})
     cams = camaras(v)
     assert (len(cams) > 0) == (nome in ("camara", "salao"))
-    if nome != "base":
+    if nome not in ("base", "erosao"):              # estes valem para a vitrine inteira: não têm caixa
         x0, z0, w, d = previa.caixa_de(v, f"ex_{nome}")
         assert w > 0 and d > 0
     X, Z = Grade.blocos(0, 0, 256, 256).malha()

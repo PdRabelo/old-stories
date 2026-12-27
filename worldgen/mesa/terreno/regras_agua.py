@@ -32,7 +32,7 @@ def leito_e_margem(h, agua, nivel_do_mar: int, caixa=None) -> list[str]:
         for i in range(0, len(rio.centro), LEVA_AMOSTRA):
             L = rio.nivel[i]
             x, z = rio.centro[i]
-            if L < nivel_do_mar or not _na_caixa(x, z, caixa):
+            if L < nivel_do_mar or not _na_caixa(x, z, caixa) or not (0 <= x < nx and 0 <= z < nz):
                 continue
             if len(set(rio.nivel[max(i - 3, 0):i + 4].tolist())) > 1:
                 continue
@@ -45,6 +45,9 @@ def leito_e_margem(h, agua, nivel_do_mar: int, caixa=None) -> list[str]:
                 segura = False
                 for folga in (1.0, 1.8, 2.6, 3.4):          # há uma borda: bloco no nível, ou água (lago, poço)
                     px, pz = rio.centro[i] + nrm[i] * lado * (meia + folga)
+                    if not (0 <= px < nx and 0 <= pz < nz):     # a margem está fora da vitrine: nada a conferir
+                        segura = True
+                        break
                     segura |= bool(agua.nivel[int(pz), int(px)] >= L
                                    or np.ceil(h[int(pz), int(px)] - 0.5) - 1 >= L)
                 if not segura:

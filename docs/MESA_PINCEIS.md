@@ -34,6 +34,7 @@ a pegadinha. Todos são aplicados **em ordem** (o de baixo vê o chão que os de
 | Pincel | O que faz | Pegadinha |
 |---|---|---|
 | `base` | a planície (fbm largo + miúdo) | exatamente um, o primeiro; mudá-lo refaz a vitrine inteira |
+| `erosao` | **a água esculpe a vitrine inteira**: os itens de antes são o esqueleto (costa, mesas, serra), os de depois são os marcos. Vales, gargantas, ravinas e escarpa de rocha dura (`camadas`) saem sozinhos; `torcer` entorta toda borda desenhada; `areas` muda a rocha por lugar; `queda` inclina para um lado. Todos os campos: `mesa/terreno/erosao.py` | mudar um item **antes** dela refaz tudo (~12 s de conta em 3072 × 3072, guardada em `out/cache`) e muda o chão de todas as obras; **depois**, só a janela. `mesa relevo erosao` mostra o mapa e escreve `rios.yaml` sugerido em `out/erosao/<vitrine>/`: copie para `agua/` e confira com `mesa relevo agua` (curva fechada pode encostar nela mesma: abra os pontos). O raster fora da vitrine não é erodido |
 | `colina` | morro (centro + raio, ou contorno); `degraus: N` = terraços; altura negativa = bacia | o raio varia ±22% com ruído: o alcance real é ~1,4× o raio |
 | `vale` | sulco largo e raso ao longo da linha | raso por natureza: para garganta, `desfiladeiro` |
 | `planalto` | mesa alta; `topo` absoluto ou `altura`; borda `penhasco` ou `suave`; `recorte` (multiplica o ruído do contorno: contrafortes) | **acima de 18 blocos faz sozinho um degrau no meio** da face: `patamar: false` para paredão de um lance; **`topo` só sobe, nunca desce** (onde o chão já é mais alto, emenda) |
@@ -55,6 +56,7 @@ a pegadinha. Todos são aplicados **em ordem** (o de baixo vê o chão que os de
 | `cogumelo` | **pedra no ar**: um cogumelo de pedra em cada ponto (`altura`, `raio_pe`, `cintura`, `chapeu`, `chapeu_altura`, `inclina`; número ou faixa `[min, max]` sorteada por ponto) | o chapéu é largo: pontos a menos de 2 x `chapeu` se fundem |
 
 ![colina](pinceis/colina.png)
+![erosao](pinceis/erosao.png)
 ![planalto](pinceis/planalto.png)
 ![serra](pinceis/serra.png)
 ![vulcao](pinceis/vulcao.png)

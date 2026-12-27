@@ -45,6 +45,8 @@ EXEMPLOS = {
     "beiral": {"pincel": "beiral", "pontos": [[66, 188], [128, 192], [184, 186]], "avanco": 13, "grossura": 7},
     "cogumelo": {"pincel": "cogumelo", "pontos": [[90, 120], [150, 140], [120, 190]], "altura": [12, 20],
                  "chapeu": [8, 11]},
+    # a água esculpe a cena inteira (erosao.py)
+    "erosao": {"pincel": "erosao", "passos": 60, "torcer": 20, "nascente": 1500, "saidas": ["oeste", "sul"]},
     # trepadeira na face sul de um paredão (a beira em z ~190): cortinas penduradas, algumas até o chão
     "cipo": {"pincel": "cipo", "pontos": [[90, 196], [130, 198], [170, 196]], "raio": 10},
 }
@@ -52,6 +54,7 @@ EXEMPLOS = {
 CENA = {"camara": [dict(EXEMPLOS["planalto"], id="paredao", topo=130),
                    dict(EXEMPLOS["camara"], id="ex_camara", centro=[128, 190], piso=76, raio=[40, 18, 30])],
         "serra": [dict(EXEMPLOS["planalto"], id="paredao", topo=110)],
+        "erosao": [dict(EXEMPLOS["planalto"], id="paredao", topo=112)],
         # o beiral é o lábio de um paredão: um planalto reto (sem recorte), com a beira em z ~190
         "beiral": [dict(EXEMPLOS["planalto"], id="paredao", topo=120, recorte=0.0)],
         "cipo": [dict(EXEMPLOS["planalto"], id="paredao", topo=120, recorte=0.0)],
@@ -76,7 +79,7 @@ def gerar(v=None, pasta: Path = PASTA) -> list[Path]:
     from .relevo import Contexto, relevo
     from .rochas import Chao, rochas
     from .vaos import camaras
-    ctx = Contexto(vitrine="galeria", nivel_do_mar=63)
+    ctx = Contexto(vitrine="galeria", nivel_do_mar=63, tamanho=(256, 256))
     pasta.mkdir(parents=True, exist_ok=True)
     feitos = []
     g = Grade.blocos(0, 0, 256, 256)

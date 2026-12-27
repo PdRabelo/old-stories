@@ -28,6 +28,8 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa instalar --esperar espera o servidor parar e instala o pacote pendente (+ level.dat e regen)
   python -m mesa recolher           guarda em vitrines/<id>/manual/ o que foi feito à mão no jogo (servidor
                                     desligado); enquanto não recolher, o construir se recusa a apagar aquela área
+  python -m mesa foto [ids]         fotos do jogo nos pontos de fotos.yaml, com antes e depois (out/foto/<id>);
+                                    --fonte montar fotografa sem tocar no save
   python -m mesa lote               os lotes da mesa (E4b, docs/MESA_LOTE.md); `lote <id>` mostra um
   python -m mesa lote <id> ficha    a ficha do lugar (dados + imagens) em out/lotes/<id>/
   python -m mesa lote <id> implantar [yaml]  a proposta tracejada da IA na mesa (padrão: out/lotes/<id>/implantacao.yaml)
@@ -494,6 +496,18 @@ def _lote(a, v: Vitrine) -> int:
 
 
 def _relevo(a, v: Vitrine) -> int:
+    if a.acao == "erosao":
+        from .terreno.erosao import rascunho as erodir
+        try:
+            r = erodir(v, a.celula, a.area, a.rios)
+        except (ValueError, RuntimeError) as e:
+            print(f"ERRO: {e}")
+            return 1
+        print(f"{r['pasta']}/mapa.png e rios.yaml: {r['rios']} rio(s); altura de {r['min']:.0f} a {r['max']:.0f}; "
+              f"{100 * r['terra']:.0f}% de terra")
+        if r["max"] > 300:
+            print("aviso: passa de y 300; o topo do mundo é 319")
+        return 0
     if a.acao == "labirinto":
         from .relevo.labirinto import rascunho
         try:
@@ -734,6 +748,17 @@ def main(argv=None) -> int:
     p.add_argument("--area", type=int, nargs=4, metavar=("X0", "Z0", "X1", "Z1"),
                    help="confere também esta caixa, em coordenadas de mundo (edição que o mod não viu)")
     p.add_argument("--seco", action="store_true", help="só mostra onde há edição")
+    p = sub.add_parser("foto", help="fotos do jogo de verdade nos pontos fixos da vitrine (abre uma janela do jogo)")
+    p.add_argument("ids", nargs="*", help="só estas fotos (padrão: todas as de fotos.yaml)")
+    p.add_argument("--fonte", choices=["save", "pendente", "montar"], default="save",
+                   help="de onde vem o mundo: uma cópia do save, o construir ainda não instalado, ou montado agora")
+    p.add_argument("--de", type=int, nargs="+", metavar="N", help="foto avulsa: x z (ou x z y) da câmera, local")
+    p.add_argument("--para", type=int, nargs="+", metavar="N", help="foto avulsa: x z (ou x y z) do alvo")
+    p.add_argument("--nome", default="avulsa")
+    p.add_argument("--hora", default="dia")
+    p.add_argument("--acima", type=float, default=2)
+    p.add_argument("--visao", type=int, default=16)
+    p.add_argument("--sem-vegetacao", action="store_true", help="com --fonte montar: sem chão por área nem árvores")
     p = sub.add_parser("run", help="sobe tudo: página, olho de região e servidor do Minecraft")
     p.add_argument("--porta", type=int, default=8766)
     p.add_argument("o_que", nargs="?", choices=["client", "cliente"], help="o mesmo que --cliente")
@@ -780,6 +805,11 @@ def main(argv=None) -> int:
                                       "só numa caixa/item")
     pa.add_argument("caixa", nargs="*", help="x0 z0 largura profundidade, ou o id de um item de terreno ou marca")
     pa.add_argument("--margem", type=int, default=48)
+    pe = rsub.add_parser("erosao", help="esculpe a vitrine pela água (item `pincel: erosao`): mapa e rios sugeridos "
+                                        "em out/erosao/<vitrine>/")
+    pe.add_argument("--celula", type=float, help="blocos por célula (8 = rascunho rápido)")
+    pe.add_argument("--rios", type=int, default=8, help="quantos rios traçar no máximo")
+    pe.add_argument("--area", type=float, default=250_000, help="blocos² de chuva para um rio contar")
     rsub.add_parser("pinceis", help="refaz a galeria dos pincéis (docs/pinceis/, usada em docs/MESA_PINCEIS.md)")
     # o /relevo (MESA_RELEVO.md, R1)
     rsub.add_parser("lista", help="os pedidos de relevo (área classe relevo), as propostas e os rascunhos")
@@ -834,6 +864,15 @@ def main(argv=None) -> int:
         return _terreno(a, v)
     if a.cmd == "instalar":
         return _instalar(a, v)
+    if a.cmd == "foto":
+        from .foto import ErroFoto, rodar
+        avulsa = {"id": a.nome, "de": a.de, "para": a.para, "acima": a.acima, "visao": a.visao,
+                  "hora": int(a.hora) if a.hora.isdigit() else a.hora} if a.de and a.para else None
+        try:
+            return rodar(v, a.ids, a.fonte, avulsa, not a.sem_vegetacao)
+        except (ErroFoto, RuntimeError) as e:
+            print(f"ERRO: {e}")
+            return 1
     if a.cmd == "recolher":
         return _recolher(a, v)
     if a.cmd == "construir":

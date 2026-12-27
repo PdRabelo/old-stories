@@ -26,13 +26,29 @@ import net.neoforged.neoforge.common.NeoForge;
  *
  * <p>{@code <lab>/foto/pedir.json} = {@code {"nome": "fita_1", "olhar": [x, y, z]}}: vira o rosto para o ponto e, no
  * tick seguinte, grava {@code <lab>/foto/fita_1.png} e apaga o pedido. {@code <lab>/foto/sair}: fecha o jogo.
+ *
+ * <p>O fotógrafo do mundo ({@code python -m mesa foto}) usa o mesmo pedido em outra pasta
+ * ({@code -Doldstories.foto.dir}) e com mais campos: {@code "limpo": true} esconde a interface e a mão, {@code "fov"}
+ * muda a lente, {@code "visao"} a distância em chunks e {@code "paisagem": segundos} espera, até esse limite, a paisagem inteira aparecer.
  */
 final class PhotoRunner {
     private PhotoRunner() {}
 
+    /** Ticks seguidos sem nada novo para desenhar antes de a paisagem contar como pronta. */
+    private static final int STILL_TICKS = 30;
+
     private static JsonObject pending;
+    private static int waited, still, lastLoaded, lastRendered;
+
+    static Path worldDir() {
+        String dir = System.getProperty("oldstories.foto.dir");
+        return dir == null || dir.isBlank() ? null : Path.of(dir);
+    }
 
     static Path dir() {
+        if (worldDir() != null) {
+            return worldDir();
+        }
         return Lab.corpoDir().resolveSibling("foto");
     }
 
@@ -54,6 +70,9 @@ final class PhotoRunner {
                 return;
             }
             if (pending != null) {
+                if (pending.has("paisagem") && !landscapeReady(mc, pending.get("paisagem").getAsInt() * 20)) {
+                    return;
+                }
                 try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
                     image.writeToFile(dir().resolve(pending.get("nome").getAsString() + ".png"));
                 }
@@ -64,6 +83,16 @@ final class PhotoRunner {
             Path ask = dir().resolve("pedir.json");
             if (Files.exists(ask)) {
                 pending = JsonParser.parseString(Files.readString(ask, StandardCharsets.UTF_8)).getAsJsonObject();
+                waited = still = lastLoaded = lastRendered = 0;
+                if (pending.has("limpo")) {
+                    mc.options.hideGui = pending.get("limpo").getAsBoolean();
+                }
+                if (pending.has("fov")) {
+                    mc.options.fov().set(pending.get("fov").getAsInt());
+                }
+                if (pending.has("visao")) {
+                    mc.options.renderDistance().set(pending.get("visao").getAsInt());
+                }
                 if (pending.has("olhar")) {
                     var at = pending.getAsJsonArray("olhar");
                     player.lookAt(EntityAnchorArgument.Anchor.EYES,
@@ -76,5 +105,16 @@ final class PhotoRunner {
             OldStories.LOGGER.error("lab: a foto falhou", e);
             pending = null;
         }
+    }
+
+    /** Os chunks pararam de chegar e tudo o que está à vista já foi desenhado (ou o tempo acabou). */
+    private static boolean landscapeReady(Minecraft mc, int limit) {
+        int loaded = mc.level.getChunkSource().getLoadedChunksCount();
+        int rendered = mc.levelRenderer.countRenderedSections();
+        boolean same = loaded == lastLoaded && rendered == lastRendered && mc.levelRenderer.hasRenderedAllSections();
+        still = same ? still + 1 : 0;
+        lastLoaded = loaded;
+        lastRendered = rendered;
+        return still >= STILL_TICKS || ++waited >= limit;
     }
 }

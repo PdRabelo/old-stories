@@ -249,16 +249,24 @@ def niveis(rio: Rio, h, g: Grade, nivel_do_mar: int, agua_antes=None):
         minimo = np.minimum(minimo, _amostra(sup, g, pts))
     chao = minimo - 1.0
     bruto = np.floor(chao) - 1
-    bruto[~np.isfinite(bruto)] = nivel_do_mar - 1
+    ok = np.isfinite(bruto)
+    if ok.any():
+        # fora da vitrine não há chão para medir: o rio que entra pela borda chega no nível do primeiro chão de
+        # dentro, e o que sai continua no do último (antes, entrar pela borda afundava o rio todo ao nível do mar)
+        i = np.arange(n)
+        perto = np.maximum.accumulate(np.where(ok, i, -1))
+        bruto = bruto[np.where(perto >= 0, perto, np.argmax(ok))]
+    else:
+        bruto[:] = nivel_do_mar - 1
     bruto = np.maximum(np.minimum.accumulate(bruto), nivel_do_mar - 1).astype(int)
     # água de antes no eixo: o rio corre dentro dela (lago) e fica no nível dela
     dentro = np.zeros(n, dtype=bool)
     rio.avisos = []
     if agua_antes is not None:
         ac = _amostra(np.where(np.isfinite(agua_antes), agua_antes, -1e9), g, rio.centro)
-        dentro = ac > -1e8
+        dentro = (ac > -1e8) & np.isfinite(ac)
         # dentro do lago o rio fica no nível do lago (a beira não puxa para baixo)
-        bruto = np.where(dentro, np.round(ac), bruto).astype(int)
+        bruto = np.where(dentro, np.round(np.where(dentro, ac, 0)), bruto).astype(int)
         # chegando noutra água (lago ou rio de antes): os últimos blocos antes da entrada ficam exatamente no
         # nível dela. Se o rio vem mais alto, a queda é antes; se vem mais baixo, o trecho sobe até ela.
         for e in np.nonzero(dentro[1:] & ~dentro[:-1])[0] + 1:

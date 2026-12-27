@@ -61,6 +61,10 @@ public final class ConformanceRunner {
 
     /** Liga o corredor se o cliente foi aberto para a conformidade ({@code -Doldstories.lab.conformidade}). */
     public static void init() {
+        if (PhotoRunner.worldDir() != null) {
+            PhotoRunner.start();            // o cliente do fotógrafo do mundo (worldgen/mesa/foto.py)
+            return;
+        }
         if (System.getProperty("oldstories.lab.conformidade") == null) {
             return;
         }

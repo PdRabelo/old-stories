@@ -129,7 +129,7 @@ def fino_e_agua(v, plano=None, relatorio: list | None = None):
     terreno, agua = _itens(v, plano)
     cfg = v.config
     tx, tz = cfg["tamanho"]["x"], cfg["tamanho"]["z"]
-    ctx = Contexto(vitrine=v.semente, nivel_do_mar=int(cfg["nivel_do_mar"]))
+    ctx = Contexto(vitrine=v.semente, nivel_do_mar=int(cfg["nivel_do_mar"]), tamanho=(tx, tz))
     fina = Grade.blocos(0, 0, tx, tz)
     from .incremental import relevo_fino
     como = []

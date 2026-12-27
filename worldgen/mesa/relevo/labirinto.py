@@ -351,7 +351,8 @@ def conferir(v, itens, caixa, piso, entrada, centro, folga=2) -> dict:
     x0, z0, w, d = caixa
     vd = vitrine_com(v, [dict(it, estado="proposta") for it in itens])
     terreno, _ = _itens(vd, plano(v))
-    ctx = Contexto(vitrine=v.semente, nivel_do_mar=int(v.config["nivel_do_mar"]))
+    ctx = Contexto(vitrine=v.semente, nivel_do_mar=int(v.config["nivel_do_mar"]),
+                   tamanho=(v.config["tamanho"]["x"], v.config["tamanho"]["z"]))
     h = np.floor(relevo_recorte(x0, z0, w, d, terreno, ctx)).astype(int)
     fundo = h <= piso + 1 + folga
     ini = (int(entrada[1]) - z0, int(entrada[0]) - x0)

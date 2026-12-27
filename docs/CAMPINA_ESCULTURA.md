@@ -1,5 +1,7 @@
 # Campina: a escultura do mapa na Mesa
 
+> **Substituído em 2026-12-27** por [`MUNDO_METODO.md`](MUNDO_METODO.md), que troca as fases da seção 3.
+
 > **2026-12-27:** a vitrine `campina` (3072 × 3072) foi apagada (ficou feia, feita de uma vez só). Está no git até o commit
 > `c104c99` (`git show c104c99:worldgen/vitrines/campina/marcas.json`). O padrão do `mesa` voltou a ser o `ensaio`.
 

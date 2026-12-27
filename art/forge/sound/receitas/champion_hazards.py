@@ -1,8 +1,8 @@
-"""Receita `champion_hazards`: o que o Campeão deixa no mundo (`champion_line_scrape/tear`, `dash`, `crescent`, `fissure`, `scar_hum`,
-`shatter`, `land`).
+"""Receita `champion_hazards`: o que o Campeão deixa no mundo (`champion_line_scrape/tear`, `dash`, `scar_hum`, `shatter`, `land`).
+Meias-luas: `champion_wind`. Fenda e pouso do salto: `champion_quake`.
 
 Identidade: aço dele contra a pedra do salão, e depois o vidro do Eco. Aviso de linha = lâmina arrastando na pedra, crescendo até
-calar; o rasgo = sopro seco mais pedra que parte; o vento enche e passa (sem transiente); fenda é rocha que racha e rola; cicatriz é
+calar; o rasgo = sopro seco mais pedra que parte; cicatriz é
 vidro que vibra ao contrário e estoura em cacos secos (sem sino); o pouso é corpo com armadura na pedra."""
 from __future__ import annotations
 
@@ -12,9 +12,8 @@ from .campeao import peaked, rev, rising, seg, steady, take
 
 
 @recipe("champion_hazards", {"scrape": ("impact", 0.55, False), "scrape_short": ("impact", 0.26, False), "tear": ("impact", 0.55, False), "dash": ("impact", 0.34, False),
-                             "crescent": ("impact", 0.85, False), "fissure": ("impact", 1.3, False), "scar_hum": ("impact", 1.0, False),
-                             "shatter": ("impact", 0.75, False), "land": ("impact", 0.75, False),
-                             "shade_crescent": ("impact", 0.85, False)})
+                             "scar_hum": ("impact", 1.0, False),
+                             "shatter": ("impact", 0.75, False), "land": ("impact", 0.75, False)})
 def champion_hazards(ctx, kind="tear"):
     """Os perigos da luta."""
     v, d = ctx.seed % 1000, m.Desk(ctx)
@@ -45,30 +44,6 @@ def champion_hazards(ctx, kind="tear"):
         d.put(0, m.decay(take(m.pick(ctx, ("passos_0191", "pancada_0030", "passos_0191"))), 0.12), -7, (150, 2500))
         d.put(0.01, peaked(take(m.pick(ctx, ("sopro_0069", "sopro_0021", "sopro_0070"))), 0.09, 0.28), -10, (2000, 7000))
         return d.mix(0.3, 0.5, 100, soften=2)
-    if kind == "crescent":                                  # vento que enche e passa, com um fio de lâmina por dentro
-        swell = [(0, 0), (0.09, 0.8), (0.22, 1.0), (0.5, 0.45), (0.82, 0)]
-        air = steady(("vento_0066", "vento_0075")[v % 3], 0.85) if v % 3 < 2 else seg("vento_0069", 0.3, 0.85)
-        d.put(0, m.shape(air, swell), 0, (300, 2200), 0.1)
-        d.put(0, peaked(m.shift(take(m.pick(ctx, ("sopro_0071", "sopro_0070", "sopro_0038"))), -3, ctx.rng), 0.14, 0.7), -3, (150, 1200), 0.15)
-        d.put(0, peaked(take(("vento_0002", "espada_0004", "vento_0003")[v % 3]), 0.12, 0.55), -9, (3500, 9000), 0.15)
-        return d.mix(0.8, 0.6, 130, soften=3)
-    if kind == "shade_crescent":                            # a mesma onda sem lâmina: ar rouco, baixo, com uma boca
-        air = m.shift(take(("sopro_0065", "sopro_0093", "sopro_0017")[v % 3]), -6, ctx.rng)
-        d.put(0, peaked(air, 0.16, 0.8), 0, (130, 1100), 0.2)
-        d.put(0, m.shape(rev(take(("sussurro_0005", "sussurro_0007", "sussurro_0003")[v % 3]), 0.7), [(0, 0.3), (0.18, 1), (0.68, 0)]), -4, (700, 4500), 0.3)
-        d.put(0, peaked(take(("respingo_0043", "respingo_0047", "gorgolejo_0014")[v % 3]), 0.08, 0.5), -9, (300, 2500), 0.2)
-        return d.mix(0.85, 0.7, 100, soften=3)
-    if kind == "fissure":                                   # racha e corre: o primeiro estalo de rocha e o que rola atrás
-        d.put(0, m.punch(m.decay(take(m.pick(ctx, ("pedra_0012", "pedra_0009", "pedra_0013"))), 0.3), 2), 0, (200, 5000), 0.15)
-        d.put(0, m.decay(take("pancada_0014"), 0.3), -2, (60, 450))
-        d.put(0.04, m.shape(seg("racha_0032", 0.02 + 0.3 * (v % 3), 1.2), [(0, 0.6), (0.3, 1), (1.15, 0)]), -4, (120, 2500), 0.1)
-        for i, t in enumerate((0.13, 0.27, 0.43, 0.62, 0.84)):
-            name = ("pedra_0016", "pedra_0017", "pedra_0008", "pedra_0010", "pedra_0022", "pedra_0015")[(i + 2 * v) % 6]
-            d.put(t, m.decay(take(name), 0.3), -5 - 1.6 * i, (350, 5500), 0.2)
-        d.put(0, m.shape(seg("ferramenta_0058", 0.4, 1.2), [(0, 0.3), (0.2, 1), (1.1, 0)]), -10, (150, 1400))
-        d.put(0, m.shape(seg("racha_0032", 0.5, 1.2), [(0, 1), (0.4, 0.8), (1.15, 0)]), -3, (250, 1800), 0.2)
-        d.put(0.02, m.shape(steady("vento_0075", 1.1), [(0, 0.8), (0.3, 1), (1.05, 0)]), -5, (150, 900), 0.2)
-        return d.mix(1.0, 0.5, 60, glue=3.0, soften=2)
     if kind == "scar_hum":                                  # vidro que se junta ao contrário, com uma boca presa nele
         d.put(0, rising(rev(steady(("vidro_0029", "vidro_0058", "vidro_0039")[v % 3], 0.95)), 0.95, 1.4, 0.03), -2, (1500, 7000), 0.2)
         d.put(0, rising(rev(steady(("vidro_0058", "vidro_0039", "vidro_0029")[v % 3], 0.95)), 0.95, 2.2, 0.03), -8, (500, 2500), 0.15)
@@ -100,7 +75,7 @@ SEQUENCIA = [
     (57, "champion_crescent", 1.0, 1.0, "champion_crescent", 1.0, 1.0), (63, "champion_crescent", 1.0, 1.0, "champion_crescent", 1.0, 1.0),
     (69, "champion_crescent", 1.0, 1.0, "champion_crescent", 1.0, 1.0),
     (75, "champion_shade_crescent", 1.0, 1.0, "champion_crescent", 1.0, 1.0),
-    (98, "champion_fissure", 1.4, 0.8, "champion_fissure", 1.4, 0.8), (108, "champion_fissure", 1.4, 0.8, "champion_fissure", 1.4, 0.8),
+    (98, "champion_fissure", 1.6, 1.0, "champion_fissure", 1.4, 0.8), (108, "champion_fissure", 1.6, 1.0, "champion_fissure", 1.4, 0.8),
     (140, "champion_scar_hum", 0.3, 1.0, "champion_scar_hum", 0.35, 1.0), (160, "champion_shatter", 0.65, 1.0, "champion_shatter", 0.55, 1.0),
     (185, "champion_land", 1.0, 1.0, "champion_land", 0.9, 1.0),
     (210, "champion_line_scrape", 0.8, 1.0, "champion_line_scrape", 0.8, 1.0), (222, "champion_line_scrape", 0.8, 1.0, "champion_line_scrape", 0.8, 1.0),

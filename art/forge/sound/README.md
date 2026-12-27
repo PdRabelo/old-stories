@@ -113,6 +113,22 @@ padrão da receita; `anterior` guarda a versão reprovada para comparar.
   acertar alguém (`body`) de acertar o bloco (`hit`). O que as quatro tinham em comum: gravação do próprio bicho ou material, papéis separados, ataque
   no tick, e hierarquia de volume dentro do conjunto. Falta o teste no jogo.
 
+- **A sombra do Campeão** (parecer do jogo, 2026-12-25; a 2ª versão aguarda o ouvido): o grito soava "um tijolo quebrando" e a mordida "não é de
+  mordida". As medidas estavam boas; o **material** é que era outro (vento e vidro no grito, estalo de pedra na mordida). Som de coisa viva parte de
+  coisa viva: grito de gente, mordida inteira gravada. Camada de estalo ou de pedra por cima, mesmo baixa, toma o som para ela. E os seis golpes
+  avisavam com o mesmo sussurro: aviso igual em golpe diferente não avisa nada.
+
+## O ouvido emprestado: `juiz.py` (2026-12-25)
+
+```
+python -m forge.sound.juiz baixar                                   # uma vez por máquina: o modelo (90 MB, em biblioteca/, fora do git)
+python -m forge.sound.juiz fx/shade_burst_1 grito_0125 meu.ogg      # som instalado, gravação da biblioteca ou arquivo
+```
+
+Um classificador treinado com sons rotulados por gente diz com o que o som se parece. Teria acusado o grito: a versão reprovada saía como estouro e tiro; a
+nova, como grito em primeiro lugar. Use em **todo som que tem de ser reconhecido** (voz, bicho, mordida, passo, porta) antes de mostrar, e para achar
+gravações: os rótulos da biblioteca erram. É pista, não nota: vale a ordem dos nomes, não o número, e ele não sabe o que é bonito.
+
 ## Produção: gravação primeiro (2026-12-25)
 
 O usuário: "nenhum som sai bom de primeira". A causa era o método, ruído filtrado como matéria-prima. Som novo parte de `material.py`:
@@ -160,6 +176,44 @@ Ponto de partida, não receita. O que dá vida é a escolha da gravação e a re
 
 `pick(ctx, nomes)` troca a gravação a cada variante. `hits(nome)` separa os golpes de um arquivo. As receitas novas ficam em `receitas/<lote>.py` e carregam
 sozinhas; os sons de um mob, em `mobs/<mob>.py`.
+
+## Trilha com instrumentos gravados (`trilha/`)
+
+A música do Campeão Caído. Uma nota da partitura vira uma gravação afinada (poucos semitons), num lugar do palco, no mesmo salão de pedra.
+
+| Arquivo | O que tem |
+|---|---|
+| `partitura.py` | a música: uma função por peça (acordes, linhas, seções, volume de cada seção) |
+| `escrita.py` | a notação (`"A5:1 G5:1 | F5:2"`), acordes e condução das vozes |
+| `instrumentos.py`, `afinar.py`, `orquestra.py` | que gravação toca cada nota, a afinação medida e o que baixar |
+| `mistura.py` | palco, salão, mesa (`MESA`, `MESA_TENSAO`) e volume final |
+| `medir.py`, `combate.py` | as medidas; a trilha contra os sons dos golpes; a luta simulada |
+| `obra.py`, `pagina.py` | arquivos do jogo, bloco `music` do JSON (`ficha()`) e a página de ouvir |
+
+```
+python -m forge.sound.trilha fazer fase2     # toca e mistura (só refaz o instrumento que mudou)
+python -m forge.sound.trilha medir           # com afinação, choques de harmonia e clareza de cada linha
+python -m forge.sound.trilha avisos          # quanto cada som de golpe passa da música
+python -m forge.sound.trilha pagina          # out/sound/trilha_campeao/index.html
+python -m forge.sound.trilha instalar        # OGG, sounds.json e legendas; depois `acervo fixar` e a build do mob
+```
+
+- **Laço:** tudo é tocado em círculo (a cauda do fim cai no começo), então o arquivo não tem emenda para esconder.
+- **Duração em tiques inteiros:** cada peça fecha num número exato de tiques; as vinhetas têm o tamanho da troca de fase no JSON.
+- **As faixas prontas** ficam em `out/trilha/faixas/` (perto de 3 GB): pode apagar, `fazer` toca tudo de novo.
+- **Outro chefe:** uma partitura nova em `PECAS` e em `ARQUIVOS`; no JSON só `tracks` é obrigatório.
+
+## Golpe com impacto (lições do Iai, 2026-12-27)
+
+- **Impacto é diferença, não volume.** Com o limitador do jogo, nada fica mais alto que o teto. Baixe o que vem antes e deixe ~80 ms de silêncio de verdade.
+- **Grave junto do golpe:** um 808 cuja nota demora a cair só pesa 0,2 s depois. Queda de ~20 ms, e o resto da mesa sai de baixo de 130 Hz para dar lugar.
+- **Caixa pequena não toca 55 Hz:** quem dá o peso nela são os harmônicos (110 a 220 Hz).
+- **Trovão é uma gravação inteira de trovão.** Empilhar explosões e estalos faz o juiz (e o usuário) ouvir "só um estrondo".
+- **Pedra batendo e caco de vidro soam a bloco quebrando** (`pedra_*`, `racha_*`, `estilhaco_*` na frente). Chão que se abre é atrito devagar, ronco e arrasto.
+- **Aço fino também:** lâmina de 5 a 12 kHz lê como Breaking. Tocada a 0,7 da velocidade, a espada fica grande.
+- **Vento que passa não tem ataque.** Enche em 0,1 a 0,2 s; com ataque vira porta batendo.
+- **Confira o substituto pronto antes de instalar:** `forge.sound.juiz` achou gemido que lia como pigarro, meia-lua como espirro e rangido como pum.
+- **Quem instala por cima apaga o aprovado:** a trilha trocou as notas do Iai sem ninguém notar. Um som tem um dono só no código.
 
 ## Refazer em massa
 

@@ -5,9 +5,11 @@ duas, com o porquê). Não registre aqui o que já está no `art/forge/fx/README
 
 ## Referências de qualidade
 
-**Ainda não escolhidas pelo usuário.** Para mobs e blocos foi ele quem nomeou o piso; aqui também. Quando ele
-aprovar uma skill no jogo como "o nível mínimo", registre-a aqui; não escolha por conta própria. Situação do
-piloto (2026-11-27):
+**Golpes de mob e de boss: os da Sombra do Campeão** (`shade_blows.py`, `champion_rites.py`, `_ink.py`), piso escolhido pelo usuário em
+2026-12-26 ("guarda esse como o novo piso de qualidade pros novos mobs, especialmente bosses"). É mínimo a superar, não molde. O que medir:
+o aviso sai da origem do golpe; todo elemento principal tem volume visto de lado; há um quadro de pico borrado; o som é gravação da própria
+coisa e passa no juiz. **Skills de jogador: ainda não escolhidas pelo usuário.** Quando ele aprovar uma no jogo como "o nível mínimo",
+registre-a aqui; não escolha por conta própria. Situação do piloto (2026-11-27):
 - **Furacão** (`tornado.py`, `tornado_march.py`): visual e destroços aprovados no jogo ("ficou muito bom"); o puxão
   precisou de ajuste (ver abaixo).
 - **Ira de Thor** (`thor_wrath.py`): funciona no jogo; três ajustes visuais depois do primeiro olhar e um depois do
@@ -309,3 +311,19 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
 - **Área que se escapa andando:** quem não tem esquiva anda uns 2,7 blocos em 20 ticks, já descontada a reação. Marca maior do que isso só
   avisa que você vai apanhar. O laboratório mostra: resposta `sem_saida` alta no golpe.
 - **Som de outra sessão esperando parecer:** `art/forge/pendente.py` segura os sons já instalados na exportação e se desliga sozinho.
+
+## Golpes do Campeão, 2ª versão (champion_rift, wind, steel, quake, 2026-12-26; sem teste no jogo)
+- **Efeito repetido bloco a bloco lê como fogos em fila.** Um golpe em linha é um objeto só: nasce, espera e abre inteiro.
+- **Aviso bom mostra o tempo fechando,** não uma marca que pisca: beiras que se encontram, sombra que ganha foco, talho que bate mais depressa.
+- **Figura chapada (sprite grande, `roll=False`) é o defeito que mais volta.** Procure em todo golpe, de lado e de perto: na revisão ainda havia três.
+  Troque por malha achatada com `rim`.
+- **Miolo branco de um talho: até 12% da largura.** Com 30% vira diamante.
+- **Corte rápido precisa de três coisas no quadro do impacto:** a lâmina deformada, a lua inteira do rastro e a marca no alvo. Uma só não se lê.
+- **Risco vertical (queda, chuva de luz) vira barra branca** em quem está embaixo: `clear` de 3 a 4,5 blocos.
+- **Som de pano rasgando:** a gravação corrida, crescendo, com um sopro junto. O começo do rasgo sozinho o juiz ouve como tiro; o mesmo pano uma oitava
+  abaixo, como metralhadora. Teste camada por camada (tirar uma de cada vez) antes de reescrever a receita.
+- **O que os cortes aprovados têm em comum:** quase toda a energia abaixo de 2 kHz e um corpo que se sustenta uns 0,3 s.
+- **Antes de instalar um módulo, veja se os sons dele esperam parecer.** Para levar só alguns efeitos, escreva o JSON deles e mais nada.
+- **Som com impacto (Iai, 2026-12-27):** silêncio de verdade antes, grave que nasce junto do golpe, e a música só volta depois da cauda. O resto está em
+  `art/forge/sound/README.md`, "Golpe com impacto". Nada de pedra batendo nem caco na frente: soa a bloco do jogo quebrando.
+- **Depois de instalar, procure `minecraft:` no JSON do mob.** Som do jogo original escondido (bigorna no aparo) tapa o som novo.

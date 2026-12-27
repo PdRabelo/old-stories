@@ -1,5 +1,5 @@
 """Receita `campeao`: o sussurro do Eco (`champion_whisper`, `champion_whispers`) e o coração (`champion_heartbeat`).
-A música do Campeão continua em `recipes.py` (`music_box`), não aqui.
+A música do Campeão é a trilha gravada, em `trilha/`, não aqui.
 
 Identidade: o Eco não tem garganta. Ele é sussurro gravado, sempre ao contrário (nenhuma palavra sobrevive), mais o vidro que
 apaga ao contrário. `whisper` cresce e corta seco em 0,42 s (é o aviso: quem ouve sabe que a sombra vai bater), `whispers` é a

@@ -330,6 +330,23 @@
     ],
     "subtitle": "subtitles.oldstories.fx.burning_loop"
   },
+  "fx.champion_crash": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_crash_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_crash_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_crash_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_crash"
+  },
   "fx.champion_crescent": {
     "sounds": [
       {
@@ -346,6 +363,23 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_crescent"
+  },
+  "fx.champion_cross_open": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_cross_open_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_cross_open_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_cross_open_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_cross_open"
   },
   "fx.champion_dash": {
     "sounds": [
@@ -385,7 +419,7 @@
     "sounds": [
       {
         "name": "oldstories:fx/champion_finale_0",
-        "stream": false
+        "stream": true
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_finale"
@@ -509,6 +543,15 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_iai_cut"
   },
+  "fx.champion_iai_heart": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_iai_heart_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_iai_heart"
+  },
   "fx.champion_iai_inhale": {
     "sounds": [
       {
@@ -527,6 +570,15 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_iai_sheath"
   },
+  "fx.champion_iai_sub": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_iai_sub_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_iai_sub"
+  },
   "fx.champion_iai_weight": {
     "sounds": [
       {
@@ -536,6 +588,24 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_iai_weight"
   },
+  "fx.champion_kneel_body": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_kneel_body_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_kneel_body"
+  },
+  "fx.champion_kneel_cane": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_kneel_cane_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_kneel_cane"
+  },
   "fx.champion_kneel_fall": {
     "sounds": [
       {
@@ -544,6 +614,15 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_kneel_fall"
+  },
+  "fx.champion_kneel_hand": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_kneel_hand_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_kneel_hand"
   },
   "fx.champion_kneel_plant": {
     "sounds": [
@@ -562,6 +641,15 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_kneel_rest"
+  },
+  "fx.champion_kneel_ribbon": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_kneel_ribbon_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_kneel_ribbon"
   },
   "fx.champion_land": {
     "sounds": [
@@ -635,28 +723,79 @@
     "sounds": [
       {
         "name": "oldstories:fx/champion_music_1_0",
-        "stream": false
+        "stream": true
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_music_1"
+  },
+  "fx.champion_music_1_tension": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_1_tension_0",
+        "stream": true
+      }
+    ]
   },
   "fx.champion_music_2": {
     "sounds": [
       {
         "name": "oldstories:fx/champion_music_2_0",
-        "stream": false
+        "stream": true
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_music_2"
+  },
+  "fx.champion_music_2_tension": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_2_tension_0",
+        "stream": true
+      }
+    ]
   },
   "fx.champion_music_3": {
     "sounds": [
       {
         "name": "oldstories:fx/champion_music_3_0",
-        "stream": false
+        "stream": true
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_music_3"
+  },
+  "fx.champion_music_3_tension": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_3_tension_0",
+        "stream": true
+      }
+    ]
+  },
+  "fx.champion_music_intro": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_intro_0",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_music_intro"
+  },
+  "fx.champion_music_to_2": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_to_2_0",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_music_to_2"
+  },
+  "fx.champion_music_to_3": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_music_to_3_0",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_music_to_3"
   },
   "fx.champion_parry": {
     "sounds": [
@@ -693,6 +832,40 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_possess_crawl"
   },
+  "fx.champion_rift_lock": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_rift_lock_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_rift_lock_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_rift_lock_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_rift_lock"
+  },
+  "fx.champion_rift_open": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_rift_open_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_rift_open_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_rift_open_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_rift_open"
+  },
   "fx.champion_say": {
     "sounds": [
       {
@@ -714,6 +887,23 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_say"
   },
+  "fx.champion_scar_break": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_scar_break_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_scar_break_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_scar_break_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_scar_break"
+  },
   "fx.champion_scar_hum": {
     "sounds": [
       {
@@ -731,6 +921,40 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_scar_hum"
   },
+  "fx.champion_scar_pulse": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_scar_pulse_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_scar_pulse_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_scar_pulse_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_scar_pulse"
+  },
+  "fx.champion_shade_crescent": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_shade_crescent_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_shade_crescent_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_shade_crescent_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_shade_crescent"
+  },
   "fx.champion_shatter": {
     "sounds": [
       {
@@ -747,6 +971,27 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.champion_shatter"
+  },
+  "fx.champion_strike": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/champion_strike_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_strike_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_strike_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/champion_strike_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.champion_strike"
   },
   "fx.champion_swing": {
     "sounds": [
@@ -2184,6 +2429,165 @@
     ],
     "subtitle": "subtitles.oldstories.fx.melee_swing_sword"
   },
+  "fx.mob_fallen_champion_death": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_death_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_death_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_death"
+  },
+  "fx.mob_fallen_champion_draw": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_draw_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_draw"
+  },
+  "fx.mob_fallen_champion_fissure_warn": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_fissure_warn_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_fissure_warn_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_fissure_warn_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_fissure_warn"
+  },
+  "fx.mob_fallen_champion_guard": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_guard_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_guard_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_guard"
+  },
+  "fx.mob_fallen_champion_guard_break": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_guard_break_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_guard_break_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_guard_break"
+  },
+  "fx.mob_fallen_champion_hop": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_hop_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_hop_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_hop_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_hop_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_hop"
+  },
+  "fx.mob_fallen_champion_hurt": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_hurt_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_hurt_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_hurt_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_hurt_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_hurt"
+  },
+  "fx.mob_fallen_champion_leap": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_leap_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_leap_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_leap_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_leap"
+  },
+  "fx.mob_fallen_champion_salute": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_salute_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_salute"
+  },
+  "fx.mob_fallen_champion_wake": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_wake_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_wake"
+  },
+  "fx.mob_fallen_champion_wind_warn": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/mob_fallen_champion_wind_warn_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_wind_warn_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/mob_fallen_champion_wind_warn_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.mob_fallen_champion_wind_warn"
+  },
   "fx.mob_wolf_ambient": {
     "sounds": [
       {
@@ -2607,6 +3011,36 @@
     ],
     "subtitle": "subtitles.oldstories.fx.rune_swarm_hit"
   },
+  "fx.shade_bite_gape": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/shade_bite_gape_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_bite_gape_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.shade_bite_gape"
+  },
+  "fx.shade_bite_snap": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/shade_bite_snap_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_bite_snap_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_bite_snap_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.shade_bite_snap"
+  },
   "fx.shade_bite_take": {
     "sounds": [
       {
@@ -2692,6 +3126,15 @@
     ],
     "subtitle": "subtitles.oldstories.fx.shade_creep"
   },
+  "fx.shade_cry": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/shade_cry_0",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.shade_cry"
+  },
   "fx.shade_dive": {
     "sounds": [
       {
@@ -2742,6 +3185,23 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.shade_echo_mark"
+  },
+  "fx.shade_gash": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/shade_gash_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_gash_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_gash_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.shade_gash"
   },
   "fx.shade_inhale": {
     "sounds": [
@@ -2844,6 +3304,23 @@
       }
     ],
     "subtitle": "subtitles.oldstories.fx.shade_swing"
+  },
+  "fx.shade_thread": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/shade_thread_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_thread_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/shade_thread_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.shade_thread"
   },
   "fx.shade_unfurl": {
     "sounds": [

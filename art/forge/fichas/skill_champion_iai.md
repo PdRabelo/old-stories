@@ -105,3 +105,18 @@ lugar do que está acima:
   carga fica em −16 a −18 LUFS e o corte em −11,6 (antes o corte ficava abaixo da carga).
 - **Paleta:** negro e violeta; o quase branco (`#f3e4ff`) só no fio, com halo violeta e sombra negra dos dois lados. No
   corte a tela **apaga** em vez de clarear (zero transições fortes de luz no QA).
+
+## Som final (2026-12-27, instalado; vale mais que as linhas de som acima)
+A carga (bainha, coração, as seis notas de 440 a 220 Hz) é a aprovada em 17/12, mais baixa. O golpe é novo, do pedido de 25/12: "mais trovão, as pedras, um
+grave quase como um 808".
+
+| Tick | Som | O que é |
+|---|---|---|
+| 10 | `champion_iai_sheath` | a bainha, de 17/12 |
+| 14, 24, 34, 44, 53, 62 | `champion_iai_1` a `_6` | caixinha (`receitas/champion_iai.notas`); as cinco primeiras crescem e morrem no tick 60 |
+| 19, 29, 39, 49 | `champion_iai_heart` | o mesmo coração da luta, 7 dB mais baixo |
+| 53 a 60 | `champion_iai_inhale` | o ar puxado, que some no tick 60 |
+| 60 a 62 | nada | silêncio: é ele que faz o golpe parecer grande |
+| 62 | `champion_iai_cut` + `champion_iai_weight` | lâmina enorme (aço a 0,68 da velocidade) e o soco grave junto |
+| 68 | `champion_iai_boom` + `champion_iai_sub` | trovão real com as pedras do salão, e o 808 inteiro |
+| 94 | volta da trilha | `silence_to_tick`; antes era 68 e a música tapava o baque |

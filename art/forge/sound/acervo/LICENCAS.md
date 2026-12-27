@@ -15,6 +15,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 
 | Gravação | Título | Origem |
 |---|---|---|
+| `ambiente_0041` | earthquake | sound-effects-pack: https://opengameart.org/content/sound-effects-pack |
 | `ave_0012` | crow1.wav | davidworksonline: https://freesound.org/s/54973 |
 | `ave_0068` | Seagull single call | isteak: https://freesound.org/s/263786 |
 | `ave_0091` | corvo.mp3 | sonia98cristina: https://freesound.org/s/387543 |
@@ -47,6 +48,9 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `cachorro_0070` | dog snoring.wav | ruthdt98: https://freesound.org/s/406814 |
 | `cachorro_0076` | Jadeo perro.wav | Camilo_Vargas13: https://freesound.org/s/429805 |
 | `cachorro_0080` | ladrido2.wav | txispun: https://freesound.org/s/72538 |
+| `canto_0010` | test.aif | emilpetersen: https://freesound.org/s/84913 |
+| `canto_0021` | Singing one note | davidkyoku: https://freesound.org/s/156553 |
+| `canto_0022` | Singing one note II | davidkyoku: https://freesound.org/s/156554 |
 | `canto_0029` | kargyraa Throat Singing | Hjaarlmarch: https://freesound.org/s/220058 |
 | `chaves_0039` | Keychain Movement.flac | qubodup: https://freesound.org/s/182713 |
 | `chiado_0038` | Zombie Breathing Groan | xSylviaMoonx: https://freesound.org/s/377337 |
@@ -68,6 +72,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `criatura_0017` | creature_roar_02 | 80-cc0-rpg-sfx: https://opengameart.org/content/80-cc0-rpg-sfx |
 | `criatura_0018` | creature_roar_03 | 80-cc0-rpg-sfx: https://opengameart.org/content/80-cc0-rpg-sfx |
 | `criatura_0053` | grunt_01 | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
+| `criatura_0054` | grunt_02 | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
 | `criatura_0055` | grunt_03 | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
 | `criatura_0056` | grunt_04 | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
 | `criatura_0057` | grunt_05 | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
@@ -80,6 +85,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `criatura_0084` | roar_03 | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
 | `criatura_0121` | grunt_06 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `criatura_0122` | grunt_07 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
+| `criatura_0124` | grunt_09 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `criatura_0139` | monster_09 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `criatura_0150` | monster_20 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `criatura_0152` | roar_05 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
@@ -115,6 +121,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `espada_0001` | sword.1 | 20-sword-sound-effects-attacks-and-clashes: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
 | `espada_0003` | sword.2 | 20-sword-sound-effects-attacks-and-clashes: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
 | `espada_0004` | sword.3 | 20-sword-sound-effects-attacks-and-clashes: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
+| `espada_0007` | sword.6 | 20-sword-sound-effects-attacks-and-clashes: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
 | `espada_0009` | sword.8 | 20-sword-sound-effects-attacks-and-clashes: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
 | `espada_0011` | sword_clash.1 | 20-sword-sound-effects-attacks-and-clashes: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
 | `espada_0012` | sword_clash.10 | 20-sword-sound-effects-attacks-and-clashes: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes |
@@ -131,7 +138,6 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `espada_0023` | blade_03 | 80-cc0-rpg-sfx: https://opengameart.org/content/80-cc0-rpg-sfx |
 | `espada_0025` | sword-unsheathe2 | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
 | `espada_0026` | sword-unsheathe3 | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
-| `espada_0027` | sword-unsheathe4 | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
 | `espada_0028` | sword-unsheathe5 | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
 | `estilhaco_0038` | BreakingVase04.wav | kingsrow: https://freesound.org/s/194682 |
 | `estilhaco_0041` | BreakingVase01.wav | kingsrow: https://freesound.org/s/194685 |
@@ -142,13 +148,14 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `explosao_0005` | bang_03 | 25-cc0-bang-firework-sfx: https://opengameart.org/content/25-cc0-bang-firework-sfx |
 | `explosao_0010` | bang_08 | 25-cc0-bang-firework-sfx: https://opengameart.org/content/25-cc0-bang-firework-sfx |
 | `explosao_0012` | bang_10 | 25-cc0-bang-firework-sfx: https://opengameart.org/content/25-cc0-bang-firework-sfx |
-| `explosao_0013` | cannon_01 | 25-cc0-bang-firework-sfx: https://opengameart.org/content/25-cc0-bang-firework-sfx |
+| `explosao_0083` | Supernatural Explosion | Quaker540: https://freesound.org/s/256960 |
 | `explosao_0091` | Explosion_001.mp3 | cydon: https://freesound.org/s/268557 |
 | `explosao_0132` | hit and distant honks.aiff | SoundCollectah: https://freesound.org/s/109739 |
 | `explosao_0134` | hit with distant laughter.aiff | SoundCollectah: https://freesound.org/s/109744 |
 | `explosao_0135` | hit with dust fall.aiff | SoundCollectah: https://freesound.org/s/109746 |
-| `explosao_0174` | Explosion 2.wav | Deganoth: https://freesound.org/s/165910 |
-| `explosao_0178` | massive explosion | Hugofski: https://freesound.org/s/177556 |
+| `explosao_0141` | kl_ex2.wav | Klerrp: https://freesound.org/s/114046 |
+| `explosao_0145` | kl_ex6.wav | Klerrp: https://freesound.org/s/114050 |
+| `explosao_0190` | cannon_boom9.wav | ReadeOnly: https://freesound.org/s/186949 |
 | `fera_0013` | 26-Roar.wav | cazadordoblekatana: https://freesound.org/s/429124 |
 | `fera_0080` | wings2.wav | Godowan: https://freesound.org/s/240469 |
 | `fera_0104` | Bird Flap B 02.wav | Adam_N: https://freesound.org/s/330965 |
@@ -166,7 +173,6 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `ferramenta_0073` | Rattle1.wav | BMacZero: https://freesound.org/s/94131 |
 | `ferramenta_0074` | SqueakyClick1.wav | BMacZero: https://freesound.org/s/94133 |
 | `ferramenta_0090` | iron sawing.wav | aerror: https://freesound.org/s/328761 |
-| `fogo_0046` | Whoosh.wav | kingsrow: https://freesound.org/s/181577 |
 | `fogo_0047` | Whoosh02.wav | kingsrow: https://freesound.org/s/181578 |
 | `gado_0004` | z-moo01.wav | Zozzy: https://freesound.org/s/59245 |
 | `gado_0008` | animalhowling.wav | FunnyMan374: https://freesound.org/s/112068 |
@@ -200,6 +206,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `gorgolejo_0073` | Drain glug.wav | majorasflask: https://freesound.org/s/137028 |
 | `gosma_0001` | slime_01 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `gosma_0002` | slime_02 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
+| `gosma_0003` | slime_03 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `gosma_0004` | slime_04 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `gosma_0005` | slime_05 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | `gosma_0006` | slime_06 | 80-cc0-creture-sfx-2: https://opengameart.org/content/80-cc0-creture-sfx-2 |
@@ -220,12 +227,18 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `gota_0064` | Water_drop_6.wav | Adam_N: https://freesound.org/s/166320 |
 | `gota_0065` | Water_drop_5.wav | Adam_N: https://freesound.org/s/166321 |
 | `gota_0066` | Water_drop_8.wav | Adam_N: https://freesound.org/s/166322 |
+| `grito_0005` | Flowers_Like to Scream 01.wav | hello_flowers: https://freesound.org/s/34281 |
 | `grito_0015` | Jeanette- Scream.wav | Vampirella17: https://freesound.org/s/82420 |
 | `grito_0017` | Scream1_Short.aif | RutgerMuller: https://freesound.org/s/104028 |
 | `grito_0018` | Scream3_Hissy.aif | RutgerMuller: https://freesound.org/s/104030 |
 | `grito_0019` | Scream4_High.aif | RutgerMuller: https://freesound.org/s/104031 |
 | `grito_0021` | Scream_aaa-1.aif | RutgerMuller: https://freesound.org/s/104033 |
-| `grito_0039` | Moans and screams of agony of military soldiers.flac | qubodup: https://freesound.org/s/166943 |
+| `grito_0043` | Scream | DigitalDominic: https://freesound.org/s/175385 |
+| `grito_0091` | dat scream.wav | Reitanna: https://freesound.org/s/253771 |
+| `grito_0102` | big scream, big gasp.wav | Reitanna: https://freesound.org/s/343879 |
+| `grito_0116` | Scream | ngrib: https://freesound.org/s/381951 |
+| `grito_0124` | Girl Screaming_04.wav | tomattka: https://freesound.org/s/400182 |
+| `grito_0125` | Girl Screaming_01.wav | tomattka: https://freesound.org/s/400183 |
 | `harpa_0007` | EWHarp_Normal_A#4_v2_RR1 | Versilian Studios: https://github.com/sgossner/VCSL |
 | `harpa_0019` | celtic_harp_c3.wav | Daphne_in_Wonderland: https://freesound.org/s/127156 |
 | `harpa_0020` | celtic_harp_d2.wav | Daphne_in_Wonderland: https://freesound.org/s/127157 |
@@ -236,6 +249,8 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `madeira_0094` | wooden_02 | 100-cc0-sfx: https://opengameart.org/content/100-cc0-sfx |
 | `madeira_0095` | wooden_03 | 100-cc0-sfx: https://opengameart.org/content/100-cc0-sfx |
 | `madeira_0100` | wood_02 | 80-cc0-rpg-sfx: https://opengameart.org/content/80-cc0-rpg-sfx |
+| `madeira_0135` | Wooden chair, slide scrape on wood floor.wav | SpliceSound: https://freesound.org/s/188204 |
+| `madeira_0141` | Glass Slide 5 | Sethroph: https://freesound.org/s/323419 |
 | `madeira_0155` | Wood_Bones_Break_Quick_Dry - 01.wav | LamaMakesMusic: https://freesound.org/s/403645 |
 | `madeira_0156` | Wood_Bones_Break_Slow_Juicy - 02.ogg | LamaMakesMusic: https://freesound.org/s/403646 |
 | `mar_0035` | Pebbles On The Beach 02.aif | TicAshfield: https://freesound.org/s/245681 |
@@ -243,6 +258,9 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `mar_0054` | Footsteps on Sand | amholma: https://freesound.org/s/376797 |
 | `martelo_0002` | HighCrackingHammerGavel.WAV | TurtleLG: https://freesound.org/s/80447 |
 | `martelo_0046` | Banging_to_iron.WAV | 13FPanska_Cerny_Jan: https://freesound.org/s/379007 |
+| `mastiga_0032` | Eating chips.wav | DeadAge: https://freesound.org/s/269581 |
+| `mastiga_0047` | Eating Crisps | Sethroph: https://freesound.org/s/334209 |
+| `mastiga_0068` | eating chips | nettimato: https://freesound.org/s/369265 |
 | `mastiga_0071` | Bone Crunching.wav | Leafs67: https://freesound.org/s/379342 |
 | `mastiga_0075` | Chomp Chew Bite.wav | bbrocer: https://freesound.org/s/382650 |
 | `mastiga_0079` | Wet Sloppy Eating.wav | bbrocer: https://freesound.org/s/382673 |
@@ -282,6 +300,848 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `objeto_0027` | 320144__owlstorm__blanket-movement-6 | sound-effects-pack: https://opengameart.org/content/sound-effects-pack |
 | `objeto_0033` | cloth-heavy | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
 | `objeto_0034` | cloth | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
+| `orq_baixo_0001` | BKCtbss_SusVib_A#0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0002` | BKCtbss_SusVib_A#0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0003` | BKCtbss_SusVib_A1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0004` | BKCtbss_SusVib_A1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0005` | BKCtbss_SusVib_B2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0006` | BKCtbss_SusVib_B2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0007` | BKCtbss_SusVib_C#2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0008` | BKCtbss_SusVib_C#2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0009` | BKCtbss_SusVib_C1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0010` | BKCtbss_SusVib_C1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0011` | BKCtbss_SusVib_D1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0012` | BKCtbss_SusVib_D1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0013` | BKCtbss_SusVib_E1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0014` | BKCtbss_SusVib_E1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0015` | BKCtbss_SusVib_E2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0016` | BKCtbss_SusVib_E2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0017` | BKCtbss_SusVib_F#0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0018` | BKCtbss_SusVib_F#0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0019` | BKCtbss_SusVib_F#1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0020` | BKCtbss_SusVib_F#1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0021` | BKCtbss_SusVib_G#1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0022` | BKCtbss_SusVib_G#1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0023` | BKCtbss_SusVib_G#2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0024` | BKCtbss_SusVib_G#2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0025` | BKCtbss_SusVib_G0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_0026` | BKCtbss_SusVib_G0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0001` | BKCtbss_Pizz_A#0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0002` | BKCtbss_Pizz_A#0_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0003` | BKCtbss_Pizz_A#0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0004` | BKCtbss_Pizz_A#0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0005` | BKCtbss_Pizz_A1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0006` | BKCtbss_Pizz_A1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0007` | BKCtbss_Pizz_B2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0008` | BKCtbss_Pizz_B2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0009` | BKCtbss_Pizz_C#2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0010` | BKCtbss_Pizz_C#2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0011` | BKCtbss_Pizz_C1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0012` | BKCtbss_Pizz_C1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0013` | BKCtbss_Pizz_C1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0014` | BKCtbss_Pizz_C1_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0015` | BKCtbss_Pizz_D1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0016` | BKCtbss_Pizz_D1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0017` | BKCtbss_Pizz_E0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0018` | BKCtbss_Pizz_E0_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0019` | BKCtbss_Pizz_E0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0020` | BKCtbss_Pizz_E0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0021` | BKCtbss_Pizz_E1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0022` | BKCtbss_Pizz_E1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0023` | BKCtbss_Pizz_E1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0024` | BKCtbss_Pizz_E1_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0025` | BKCtbss_Pizz_E2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0026` | BKCtbss_Pizz_E2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0027` | BKCtbss_Pizz_F#0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0028` | BKCtbss_Pizz_F#0_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0029` | BKCtbss_Pizz_F#0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0030` | BKCtbss_Pizz_F#0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0031` | BKCtbss_Pizz_F#1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0032` | BKCtbss_Pizz_F#1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0033` | BKCtbss_Pizz_G#1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0034` | BKCtbss_Pizz_G#1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0035` | BKCtbss_Pizz_G#2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0036` | BKCtbss_Pizz_G#2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0037` | BKCtbss_Pizz_G0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0038` | BKCtbss_Pizz_G0_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0039` | BKCtbss_Pizz_G0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_pizz_0040` | BKCtbss_Pizz_G0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0001` | BKCtbss_Spic_A#0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0002` | BKCtbss_Spic_A#0_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0003` | BKCtbss_Spic_A#0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0004` | BKCtbss_Spic_A#0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0005` | BKCtbss_Spic_A1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0006` | BKCtbss_Spic_A1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0007` | BKCtbss_Spic_B2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0008` | BKCtbss_Spic_B2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0009` | BKCtbss_Spic_C#2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0010` | BKCtbss_Spic_C#2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0011` | BKCtbss_Spic_C1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0012` | BKCtbss_Spic_C1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0013` | BKCtbss_Spic_C1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0014` | BKCtbss_Spic_C1_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0015` | BKCtbss_Spic_D1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0016` | BKCtbss_Spic_D1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0017` | BKCtbss_Spic_D1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0018` | BKCtbss_Spic_D1_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0019` | BKCtbss_Spic_E0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0020` | BKCtbss_Spic_E0_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0021` | BKCtbss_Spic_E0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0022` | BKCtbss_Spic_E0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0023` | BKCtbss_Spic_E1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0024` | BKCtbss_Spic_E1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0025` | BKCtbss_Spic_E1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0026` | BKCtbss_Spic_E1_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0027` | BKCtbss_Spic_E2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0028` | BKCtbss_Spic_E2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0029` | BKCtbss_Spic_F#0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0030` | BKCtbss_Spic_F#0_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0031` | BKCtbss_Spic_F#0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0032` | BKCtbss_Spic_F#0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0033` | BKCtbss_Spic_F#1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0034` | BKCtbss_Spic_F#1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0035` | BKCtbss_Spic_G#1_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0036` | BKCtbss_Spic_G#1_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0037` | BKCtbss_Spic_G#2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0038` | BKCtbss_Spic_G#2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0039` | BKCtbss_Spic_G0_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0040` | BKCtbss_Spic_G0_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0041` | BKCtbss_Spic_G0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_baixo_spic_0042` | BKCtbss_Spic_G0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0001` | bdrum2_pp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0002` | bdrum2_pp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0003` | bdrum2_ppp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0004` | bdrum2_ppp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0005` | bdrum3_fff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0006` | bdrum3_mp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0007` | bdrum3_p_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0008` | bdrum3_ppp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0009` | bdrum_f_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0010` | bdrum_f_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0011` | bdrum_ff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0012` | bdrum_fff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0013` | bdrum_fff_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0014` | bdrum_mp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0015` | bdrum_mp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0016` | bdrum_muted_ff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0017` | bdrum_muted_fff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0018` | bdrum_muted_fff_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0019` | bdrum_muted_mf_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0020` | bdrum_muted_mp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0021` | bdrum_muted_mp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0022` | bdrum_muted_pp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0023` | bdrum_muted_pp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0024` | bdrum_muted_pp_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0025` | bdrum_muted_ppp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0026` | bdrum_muted_ppp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0027` | bdrum_p_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0028` | bdrum_pp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0029` | bdrum_pp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0030` | bdrum_ppp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0031` | bdrum_ppp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_bumbo_0032` | bdrum_ppp_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0001` | susvib_A2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0002` | susvib_A2_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0003` | susvib_B1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0004` | susvib_B1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0005` | susvib_B3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0006` | susvib_B3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0007` | susvib_C1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0008` | susvib_C1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0009` | susvib_C3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0010` | susvib_C3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0011` | susvib_D2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0012` | susvib_D2_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0013` | susvib_D4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0014` | susvib_D4_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0015` | susvib_E1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0016` | susvib_E1_v1_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0017` | susvib_E1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0018` | susvib_E3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0019` | susvib_E3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0020` | susvib_F2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0021` | susvib_F2_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0022` | susvib_F4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0023` | susvib_F4_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0024` | susvib_G1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0025` | susvib_G1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0026` | susvib_G3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_0027` | susvib_G3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0001` | spic_A2_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0002` | spic_A2_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0003` | spic_A2_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0004` | spic_A2_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0005` | spic_B1_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0006` | spic_B1_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0007` | spic_B1_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0008` | spic_B1_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0009` | spic_B3_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0010` | spic_B3_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0011` | spic_B3_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0012` | spic_B3_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0013` | spic_C1_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0014` | spic_C1_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0015` | spic_C1_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0016` | spic_C1_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0017` | spic_C3_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0018` | spic_C3_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0019` | spic_C3_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0020` | spic_C3_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0021` | spic_D2_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0022` | spic_D2_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0023` | spic_D2_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0024` | spic_D2_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0025` | spic_D4_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0026` | spic_D4_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0027` | spic_D4_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0028` | spic_D4_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0029` | spic_E1_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0030` | spic_E1_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0031` | spic_E1_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0032` | spic_E1_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0033` | spic_E3_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0034` | spic_E3_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0035` | spic_E3_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0036` | spic_E3_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0037` | spic_F2_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0038` | spic_F2_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0039` | spic_F2_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0040` | spic_F2_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0041` | spic_F4_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0042` | spic_F4_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0043` | spic_F4_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0044` | spic_F4_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0045` | spic_G1_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0046` | spic_G1_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0047` | spic_G1_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0048` | spic_G1_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0049` | spic_G3_v1_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0050` | spic_G3_v1_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0051` | spic_G3_v2_RR1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_spic_0052` | spic_G3_v2_RR2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0001` | trem_A2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0002` | trem_A2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0003` | trem_B1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0004` | trem_B2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0005` | trem_B3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0006` | trem_B3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0007` | trem_C1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0008` | trem_C3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0009` | trem_C3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0010` | trem_D2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0011` | trem_D2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0012` | trem_D4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0013` | trem_D4_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0014` | trem_E1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0015` | trem_E1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0016` | trem_E3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0017` | trem_E3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0018` | trem_F2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0019` | trem_F2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0020` | trem_F4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0021` | trem_F4_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0022` | trem_G1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0023` | trem_G1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0024` | trem_G3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_celo_trem_0025` | trem_G3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0001` | PSBassoon_A#0_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0002` | PSBassoon_A#0_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0003` | PSBassoon_A#1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0004` | PSBassoon_A#1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0005` | PSBassoon_A1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0006` | PSBassoon_A1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0007` | PSBassoon_A3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0008` | PSBassoon_A3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0009` | PSBassoon_C#1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0010` | PSBassoon_C#1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0011` | PSBassoon_C2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0012` | PSBassoon_C2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0013` | PSBassoon_C3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0014` | PSBassoon_C3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0015` | PSBassoon_C4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0016` | PSBassoon_C4_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0017` | PSBassoon_D#3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0018` | PSBassoon_D#3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0019` | PSBassoon_D#4_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0020` | PSBassoon_F1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0021` | PSBassoon_F1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0022` | PSBassoon_G#3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0023` | PSBassoon_G#3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0024` | PSBassoon_G2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_fagote_0025` | PSBassoon_G2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0001` | LDFlute_susvib_A3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0002` | LDFlute_susvib_A4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0003` | LDFlute_susvib_A5_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0004` | LDFlute_susvib_C3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0005` | LDFlute_susvib_C4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0006` | LDFlute_susvib_C4_v1_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0007` | LDFlute_susvib_C5_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0008` | LDFlute_susvib_C6_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0009` | LDFlute_susvib_E3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0010` | LDFlute_susvib_E4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0011` | LDFlute_susvib_E4_v1_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0012` | LDFlute_susvib_E5_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_flauta_0013` | LDFlute_susvib_E5_v1_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_glock_0007` | glock_soft_C5_02 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_glock_0008` | glock_soft_C6_01 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_glock_0009` | glock_soft_C7_03 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_glock_0010` | glock_soft_G4_01 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_glock_0011` | glock_soft_G5_01 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_glock_0012` | glock_soft_G6_01 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_gongo_0001` | gong_hit_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0002` | gong_hit_ff | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0005` | gong_hit_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0006` | gong_hit_mf_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0007` | gong_hit_mf_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0009` | gong_hit_mp | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0011` | gong_hit_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0012` | gong_hit_p_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0015` | gong_hit_pp | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0016` | gong_hit_ppp | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_gongo_0017` | gong_hit_pppp | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0001` | KSHarp_A2_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0002` | KSHarp_A4_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0003` | KSHarp_A6_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0004` | KSHarp_B1_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0005` | KSHarp_B3_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0006` | KSHarp_B5_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0007` | KSHarp_B6_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0008` | KSHarp_C3_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0009` | KSHarp_C5_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0010` | KSHarp_D2_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0011` | KSHarp_D4_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0012` | KSHarp_D6_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0013` | KSHarp_D7_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0014` | KSHarp_E1_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0015` | KSHarp_E3_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0016` | KSHarp_E5_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0017` | KSHarp_F2_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0018` | KSHarp_F4_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0019` | KSHarp_F6_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0020` | KSHarp_F7_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0021` | KSHarp_G1_mp | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0022` | KSHarp_G3_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_harpa_0023` | KSHarp_G5_mf | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_mbira_0001` | MBira3_pluck_Main_A#2_k8_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_mbira_0007` | MBira3_pluck_Main_C#3_k16_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_mbira_0008` | MBira3_pluck_Main_C#4_k5_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_mbira_0012` | MBira3_pluck_Main_D#3_k7_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_mbira_0014` | MBira3_pluck_Main_D#4_k4_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_mbira_0019` | MBira3_pluck_Main_F3_k17_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_mbira_0021` | MBira3_pluck_Main_F4_k3_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_mbira_0025` | MBira3_pluck_Main_G2_k15_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_mbira_0026` | MBira3_pluck_Main_G3_k6_50_100_rr2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_orgao_0009` | NT5_Man3Quiet_146_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0010` | NT5_Man3Quiet_149_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0011` | NT5_Man3Quiet_152_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0012` | NT5_Man3Quiet_155_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0013` | NT5_Man3Quiet_158_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0014` | NT5_Man3Quiet_161_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0015` | NT5_Man3Quiet_164_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0016` | NT5_Man3Quiet_167_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0017` | NT5_Man3Quiet_170_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0018` | NT5_Man3Quiet_173_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0019` | NT5_Man3Quiet_176_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0020` | NT5_Man3Quiet_179_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0021` | NT5_Man3Quiet_182_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0022` | NT5_PedalQuiet_064_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0023` | NT5_PedalQuiet_067_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0024` | NT5_PedalQuiet_070_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0025` | NT5_PedalQuiet_073_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0026` | NT5_PedalQuiet_076_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0027` | NT5_PedalQuiet_079_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0028` | NT5_PedalQuiet_082_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0029` | NT5_PedalQuiet_085_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0030` | NT5_PedalQuiet_088_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0031` | NT5_PedalQuiet_091_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_orgao_0032` | NT5_PedalQuiet_094_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_prato_0001` | susCymb2_cresc_2.5s2 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_prato_0002` | susCymb2_cresc_4s | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_prato_0003` | susCymb2_cresc_7s | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_prato_0004` | susCymb2_hit_f1 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_prato_0005` | susCymb2_hit_fff1 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_prato_0006` | susCymb2_hit_mf1 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_prato_0007` | susCymb2_hit_mp1 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_prato_0008` | susCymb2_hit_pp1 | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_tambor_gigante_0001` | EthnicLargeStick_rimshot_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0002` | EthnicLargeStick_rimshot_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0003` | EthnicLargeStick_rimshot_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0005` | EthnicLargeHand_hit_f_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0006` | EthnicLargeHand_hit_f_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0007` | EthnicLargeHand_hit_f_4 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0008` | EthnicLargeHand_hit_ff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0009` | EthnicLargeHand_hit_ff_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0010` | EthnicLargeHand_hit_mp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0011` | EthnicLargeHand_hit_mp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0012` | EthnicLargeHand_hit_mp_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0013` | EthnicLargeHand_hit_mp_4 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0014` | EthnicLargeHand_hit_p_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0015` | EthnicLargeHand_hit_pp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0016` | EthnicLargeHand_hit_pp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0017` | EthnicLargeHand_hit_pp_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0018` | EthnicLargeHand_hit_pp_4 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0019` | EthnicLargeHand_hit_ppp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0020` | EthnicLargeHand_hit_ppp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0021` | EthnicLargeMallet_hit_f_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0022` | EthnicLargeMallet_hit_ff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0023` | EthnicLargeMallet_hit_ff_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0024` | EthnicLargeMallet_hit_mf_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0025` | EthnicLargeMallet_hit_pp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0026` | EthnicLargeSticks_hit_f_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0027` | EthnicLargeSticks_hit_f_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0028` | EthnicLargeSticks_hit_fff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0029` | EthnicLargeSticks_hit_mf_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0030` | EthnicLargeSticks_hit_mf_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0031` | EthnicLargeSticks_hit_mp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0032` | EthnicLargeSticks_hit_p_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0033` | EthnicLargeSticks_hit_pp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0034` | EthnicLargeSticks_hit_ppp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_gigante_0035` | EthnicLargeSticks_hit_ppp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0001` | tenor_f_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0002` | tenor_f_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0003` | tenor_ff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0004` | tenor_ff_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0005` | tenor_ff_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0006` | tenor_fff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0007` | tenor_fff_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0008` | tenor_fff_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0009` | tenor_fff_4 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0010` | tenor_mf_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0011` | tenor_mf_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0012` | tenor_mf_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0013` | tenor_mf_4 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0014` | tenor_mp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0015` | tenor_pp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0016` | tenor_pp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0017` | tenor_pp_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0018` | tenor_pp_4 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_grave_0019` | tenor_ppp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0001` | tenorH_f_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0002` | tenorH_f_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0003` | tenorH_f_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0004` | tenorH_ff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0005` | tenorH_ff_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0006` | tenorH_ff_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0007` | tenorH_ff_4 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0008` | tenorH_ff_5 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0009` | tenorH_ff_6 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0010` | tenorH_fff_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0011` | tenorH_fff_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0012` | tenorH_fff_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0013` | tenorH_fff_4 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0014` | tenorH_mf_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0015` | tenorH_mf_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0016` | tenorH_mf_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0017` | tenorH_mp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0018` | tenorH_mp_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0019` | tenorH_p_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0020` | tenorH_p_2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0021` | tenorH_p_3 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tambor_medio_0022` | tenorH_pp_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_timpano_0002` | Timpani1C_hit_v5_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0003` | Timpani1C_hit_v5_rr2_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0008` | Timpani2A_hit_v2_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0009` | Timpani2A_hit_v3_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0010` | Timpani2A_hit_v5_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0011` | Timpani2A_hit_v5_rr2_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0012` | Timpani2B_hit_v2_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0013` | Timpani2B_hit_v3_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0014` | Timpani2B_hit_v5_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0015` | Timpani2B_hit_v5_rr2_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0016` | Timpani3A_hit_v2_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0017` | Timpani3A_hit_v3_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0018` | Timpani3A_hit_v5_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0019` | Timpani3A_hit_v5_rr2_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0020` | Timpani3B_hit_v2_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0021` | Timpani3B_hit_v3_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0022` | Timpani3B_hit_v5_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0023` | Timpani3B_hit_v5_rr2_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0024` | Timpani3C_hit_v2_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0025` | Timpani3C_hit_v3_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0026` | Timpani3C_hit_v5_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0027` | Timpani3C_hit_v5_rr2_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0028` | Timpani4A_hit_v2_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0029` | Timpani4A_hit_v3_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0030` | Timpani4A_hit_v5_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0031` | Timpani4A_hit_v5_rr2_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0032` | Timpani5A_hit_v2_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0033` | Timpani5A_hit_v3_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0034` | Timpani5A_hit_v5_rr1_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_timpano_0035` | Timpani5A_hit_v5_rr2_main | Versilian Studios: https://github.com/sgossner/VCSL |
+| `orq_trombone_0001` | tenortbn_sus_A#0_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0002` | tenortbn_sus_A#0_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0003` | tenortbn_sus_A#1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0004` | tenortbn_sus_A#1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0005` | tenortbn_sus_A#1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0006` | tenortbn_sus_C#1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0007` | tenortbn_sus_C#1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0008` | tenortbn_sus_C#3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0009` | tenortbn_sus_C#3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0010` | tenortbn_sus_C#3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0011` | tenortbn_sus_C3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0012` | tenortbn_sus_C3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0013` | tenortbn_sus_C3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0014` | tenortbn_sus_D#1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0015` | tenortbn_sus_D#1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0016` | tenortbn_sus_D#1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0017` | tenortbn_sus_D#3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0018` | tenortbn_sus_D#3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0019` | tenortbn_sus_D#3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0020` | tenortbn_sus_D2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0021` | tenortbn_sus_D2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0022` | tenortbn_sus_D2_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0023` | tenortbn_sus_F1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0024` | tenortbn_sus_F1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0025` | tenortbn_sus_F1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0026` | tenortbn_sus_F2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0027` | tenortbn_sus_F2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0028` | tenortbn_sus_F2_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0029` | tenortbn_sus_F3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0030` | tenortbn_sus_F3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_0031` | tenortbn_sus_F3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0001` | tenortbn_stac_A#0_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0002` | tenortbn_stac_A#0_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0003` | tenortbn_stac_A#0_v4_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0004` | tenortbn_stac_A#0_v4_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0005` | tenortbn_stac_A#1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0006` | tenortbn_stac_A#1_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0007` | tenortbn_stac_A#1_v4_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0008` | tenortbn_stac_A#1_v4_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0009` | tenortbn_stac_A#2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0010` | tenortbn_stac_A#2_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0011` | tenortbn_stac_A#2_v4_r2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0012` | tenortbn_stac_A#2_v4_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0013` | tenortbn_stac_D3_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0014` | tenortbn_stac_D3_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0015` | tenortbn_stac_D3_v4_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0016` | tenortbn_stac_D3_v4_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0017` | tenortbn_stac_F1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0018` | tenortbn_stac_F1_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0019` | tenortbn_stac_F1_v4_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0020` | tenortbn_stac_F1_v4_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0021` | tenortbn_stac_F2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0022` | tenortbn_stac_F2_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0023` | tenortbn_stac_F2_v4_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0024` | tenortbn_stac_F2_v4_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0025` | tenortbn_stac_F3_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0026` | tenortbn_stac_F3_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0027` | tenortbn_stac_F3_v4_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trombone_stac_0028` | tenortbn_stac_F3_v4_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0001` | MOHorn_sus_A#1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0002` | MOHorn_sus_A#1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0003` | MOHorn_sus_A#1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0004` | MOHorn_sus_A0_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0005` | MOHorn_sus_A2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0006` | MOHorn_sus_A2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0007` | MOHorn_sus_A2_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0008` | MOHorn_sus_C1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0009` | MOHorn_sus_C1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0010` | MOHorn_sus_C1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0011` | MOHorn_sus_C3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0012` | MOHorn_sus_C3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0013` | MOHorn_sus_C3_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0014` | MOHorn_sus_C3_v4_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0015` | MOHorn_sus_D#1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0016` | MOHorn_sus_D#1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0017` | MOHorn_sus_D#1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0018` | MOHorn_sus_D2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0019` | MOHorn_sus_D2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0020` | MOHorn_sus_D2_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0021` | MOHorn_sus_D2_v4_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0022` | MOHorn_sus_D4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0023` | MOHorn_sus_F2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0024` | MOHorn_sus_F2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0025` | MOHorn_sus_F2_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0026` | MOHorn_sus_F4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0027` | MOHorn_sus_G1_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0028` | MOHorn_sus_G1_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_0029` | MOHorn_sus_G1_v3_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0001` | MOHorn_stac_A#1_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0002` | MOHorn_stac_A#1_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0003` | MOHorn_stac_A#1_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0004` | MOHorn_stac_A#1_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0005` | MOHorn_stac_A2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0006` | MOHorn_stac_A2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0007` | MOHorn_stac_A2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0008` | MOHorn_stac_A2_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0009` | MOHorn_stac_C1_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0010` | MOHorn_stac_C1_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0011` | MOHorn_stac_C3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0012` | MOHorn_stac_C3_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0013` | MOHorn_stac_C3_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0014` | MOHorn_stac_C3_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0015` | MOHorn_stac_D#1_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0016` | MOHorn_stac_D#1_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0017` | MOHorn_stac_D2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0018` | MOHorn_stac_D2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0019` | MOHorn_stac_D2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0020` | MOHorn_stac_D2_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0021` | MOHorn_stac_D4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0022` | MOHorn_stac_D4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0023` | MOHorn_stac_D4_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0024` | MOHorn_stac_D4_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0025` | MOHorn_stac_F2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0026` | MOHorn_stac_F2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0027` | MOHorn_stac_F2_v3_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0028` | MOHorn_stac_F2_v3_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0029` | MOHorn_stac_F4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0030` | MOHorn_stac_F4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0032` | MOHorn_stac_G1_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_trompa_stac_0033` | MOHorn_stac_G1_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0001` | Tuba3_sus_A#0_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0002` | Tuba3_sus_A#0_v2_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0003` | Tuba3_sus_A#0_v3_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0004` | Tuba3_sus_A#1_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0005` | Tuba3_sus_A#1_v2_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0006` | Tuba3_sus_A#1_v3_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0007` | Tuba3_sus_A#2_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0008` | Tuba3_sus_A#2_v2_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0009` | Tuba3_sus_A#2_v3_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0010` | Tuba3_sus_D#1_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0011` | Tuba3_sus_D#1_v2_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0012` | Tuba3_sus_D#1_v3_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0013` | Tuba3_sus_D2_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0014` | Tuba3_sus_D2_v2_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0015` | Tuba3_sus_D2_v3_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0016` | Tuba3_sus_D3_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0017` | Tuba3_sus_F0_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0018` | Tuba3_sus_F1_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0019` | Tuba3_sus_F1_v2_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0020` | Tuba3_sus_F1_v3_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0021` | Tuba3_sus_F2_v1_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0022` | Tuba3_sus_F2_v2_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_0023` | Tuba3_sus_F2_v3_rr1_Mid | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0001` | Tuba3_stac_A#0_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0002` | Tuba3_stac_A#0_v2_rr2_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0003` | Tuba3_stac_A#1_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0004` | Tuba3_stac_A#1_v2_rr2_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0005` | Tuba3_stac_A#2_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0006` | Tuba3_stac_A#2_v2_rr2_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0007` | Tuba3_stac_D#1_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0008` | Tuba3_stac_D#1_v2_rr2_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0009` | Tuba3_stac_D2_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0010` | Tuba3_stac_D2_v2_rr2_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0011` | Tuba3_stac_D3_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0012` | Tuba3_stac_D3_v2_rr2_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0013` | Tuba3_stac_F1_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0014` | Tuba3_stac_F1_v2_rr2_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0015` | Tuba3_stac_F2_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_tuba_stac_0016` | Tuba3_stac_F2_v2_rr2_Sum | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0001` | ViolaEns_susvib_A3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0002` | ViolaEns_susvib_A3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0003` | ViolaEns_susvib_B2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0004` | ViolaEns_susvib_B2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0005` | ViolaEns_susvib_B4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0006` | ViolaEns_susvib_B4_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0007` | ViolaEns_susvib_C2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0008` | ViolaEns_susvib_C2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0009` | ViolaEns_susvib_C4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0010` | ViolaEns_susvib_C4_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0011` | ViolaEns_susvib_D2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0012` | ViolaEns_susvib_D2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0013` | ViolaEns_susvib_D3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0014` | ViolaEns_susvib_D3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0015` | ViolaEns_susvib_D5_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0016` | ViolaEns_susvib_D5_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0017` | ViolaEns_susvib_E2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0018` | ViolaEns_susvib_E2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0019` | ViolaEns_susvib_E4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0020` | ViolaEns_susvib_E4_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0021` | ViolaEns_susvib_F3_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0022` | ViolaEns_susvib_F3_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0023` | ViolaEns_susvib_G2_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0024` | ViolaEns_susvib_G2_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0025` | ViolaEns_susvib_G4_v1_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_0026` | ViolaEns_susvib_G4_v2_1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0001` | Violas_spic_A3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0002` | Violas_spic_A3_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0003` | Violas_spic_A3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0004` | Violas_spic_A3_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0005` | Violas_spic_B2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0006` | Violas_spic_B2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0007` | Violas_spic_B2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0008` | Violas_spic_B2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0009` | Violas_spic_B4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0010` | Violas_spic_B4_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0011` | Violas_spic_B4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0012` | Violas_spic_B4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0013` | Violas_spic_C2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0014` | Violas_spic_C2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0015` | Violas_spic_C2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0016` | Violas_spic_C2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0017` | Violas_spic_C4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0018` | Violas_spic_C4_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0019` | Violas_spic_C4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0020` | Violas_spic_C4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0021` | Violas_spic_D3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0022` | Violas_spic_D3_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0023` | Violas_spic_D3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0024` | Violas_spic_D3_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0025` | Violas_spic_D5_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0026` | Violas_spic_D5_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0027` | Violas_spic_D5_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0028` | Violas_spic_D5_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0029` | Violas_spic_E2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0030` | Violas_spic_E2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0031` | Violas_spic_E2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0032` | Violas_spic_E2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0033` | Violas_spic_E4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0034` | Violas_spic_E4_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0035` | Violas_spic_E4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0036` | Violas_spic_E4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0037` | Violas_spic_F3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0038` | Violas_spic_F3_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0039` | Violas_spic_F3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0040` | Violas_spic_F3_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0041` | Violas_spic_G2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0042` | Violas_spic_G2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0043` | Violas_spic_G2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0044` | Violas_spic_G2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0045` | Violas_spic_G4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0046` | Violas_spic_G4_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0047` | Violas_spic_G4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_spic_0048` | Violas_spic_G4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0001` | Violas_trem_A3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0002` | Violas_trem_A3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0003` | Violas_trem_B2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0004` | Violas_trem_B2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0005` | Violas_trem_B4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0006` | Violas_trem_B4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0007` | Violas_trem_C2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0008` | Violas_trem_C2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0009` | Violas_trem_C4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0010` | Violas_trem_C4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0011` | Violas_trem_D3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0012` | Violas_trem_D3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0013` | Violas_trem_D5_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0014` | Violas_trem_D5_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0015` | Violas_trem_E2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0016` | Violas_trem_E2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0017` | Violas_trem_E4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0018` | Violas_trem_E4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0019` | Violas_trem_F3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0020` | Violas_trem_F3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0021` | Violas_trem_G2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0022` | Violas_trem_G2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0023` | Violas_trem_G4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_viola_trem_0024` | Violas_trem_G4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0001` | VlnEns_susVib_A2_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0002` | VlnEns_susVib_A2_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0003` | VlnEns_susVib_A3_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0004` | VlnEns_susVib_A3_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0005` | VlnEns_susVib_B2_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0006` | VlnEns_susVib_B2_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0007` | VlnEns_susVib_B4_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0008` | VlnEns_susVib_B4_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0009` | VlnEns_susVib_C4_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0010` | VlnEns_susVib_C4_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0011` | VlnEns_susVib_D3_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0012` | VlnEns_susVib_D3_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0013` | VlnEns_susVib_D5_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0014` | VlnEns_susVib_D5_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0015` | VlnEns_susVib_E4_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0016` | VlnEns_susVib_E4_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0017` | VlnEns_susVib_F#3_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0018` | VlnEns_susVib_F#3_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0019` | VlnEns_susVib_G2_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0020` | VlnEns_susVib_G2_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0021` | VlnEns_susVib_G4_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_0022` | VlnEns_susVib_G4_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0001` | LLVln_ArcoVib_A3_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0002` | LLVln_ArcoVib_A3_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0003` | LLVln_ArcoVib_A4_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0004` | LLVln_ArcoVib_A4_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0005` | LLVln_ArcoVib_A5_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0006` | LLVln_ArcoVib_A5_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0007` | LLVln_ArcoVib_A6_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0008` | LLVln_ArcoVib_A6_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0009` | LLVln_ArcoVib_C4_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0010` | LLVln_ArcoVib_C4_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0011` | LLVln_ArcoVib_C5_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0012` | LLVln_ArcoVib_C5_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0013` | LLVln_ArcoVib_C6_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0014` | LLVln_ArcoVib_C6_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0015` | LLVln_ArcoVib_C7_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0016` | LLVln_ArcoVib_C7_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0017` | LLVln_ArcoVib_E4_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0018` | LLVln_ArcoVib_E4_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0019` | LLVln_ArcoVib_E5_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0020` | LLVln_ArcoVib_E5_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0021` | LLVln_ArcoVib_E6_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0022` | LLVln_ArcoVib_E6_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0023` | LLVln_ArcoVib_G3_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0024` | LLVln_ArcoVib_G3_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0025` | LLVln_ArcoVib_G4_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0026` | LLVln_ArcoVib_G4_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0027` | LLVln_ArcoVib_G5_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0028` | LLVln_ArcoVib_G5_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0029` | LLVln_ArcoVib_G6_f | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_solo_0030` | LLVln_ArcoVib_G6_p | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0001` | VlnEns_Spic_A2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0002` | VlnEns_Spic_A2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0003` | VlnEns_Spic_A2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0004` | VlnEns_Spic_A2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0005` | VlnEns_Spic_A3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0006` | VlnEns_Spic_A3_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0007` | VlnEns_Spic_A3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0008` | VlnEns_Spic_A3_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0009` | VlnEns_Spic_B2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0010` | VlnEns_Spic_B2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0011` | VlnEns_Spic_B2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0012` | VlnEns_Spic_B2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0013` | VlnEns_Spic_B4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0014` | VlnEns_Spic_B4_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0015` | VlnEns_Spic_B4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0016` | VlnEns_Spic_B4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0017` | VlnEns_Spic_C4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0018` | VlnEns_Spic_C4_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0019` | VlnEns_Spic_C4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0020` | VlnEns_Spic_C4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0021` | VlnEns_Spic_D3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0022` | VlnEns_Spic_D3_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0023` | VlnEns_Spic_D3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0024` | VlnEns_Spic_D3_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0025` | VlnEns_Spic_D5_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0026` | VlnEns_Spic_D5_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0027` | VlnEns_Spic_D5_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0028` | VlnEns_Spic_D5_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0029` | VlnEns_Spic_E4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0030` | VlnEns_Spic_E4_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0031` | VlnEns_Spic_E4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0032` | VlnEns_Spic_E4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0033` | VlnEns_Spic_F#3_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0034` | VlnEns_Spic_F#3_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0035` | VlnEns_Spic_F#3_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0036` | VlnEns_Spic_F#3_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0037` | VlnEns_Spic_G2_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0038` | VlnEns_Spic_G2_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0039` | VlnEns_Spic_G2_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0040` | VlnEns_Spic_G2_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0041` | VlnEns_Spic_G4_v1_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0042` | VlnEns_Spic_G4_v1_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0043` | VlnEns_Spic_G4_v2_rr1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_spic_0044` | VlnEns_Spic_G4_v2_rr2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0001` | VlnEns_Trem_A2_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0002` | VlnEns_Trem_A2_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0003` | VlnEns_Trem_A3_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0004` | VlnEns_Trem_A3_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0005` | VlnEns_Trem_B2_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0006` | VlnEns_Trem_B2_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0007` | VlnEns_Trem_B4_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0008` | VlnEns_Trem_B4_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0009` | VlnEns_Trem_C4_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0010` | VlnEns_Trem_C4_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0011` | VlnEns_Trem_D3_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0012` | VlnEns_Trem_D3_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0013` | VlnEns_Trem_D5_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0014` | VlnEns_Trem_D5_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0015` | VlnEns_Trem_E4_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0016` | VlnEns_Trem_E4_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0017` | VlnEns_Trem_F#3_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0018` | VlnEns_Trem_G2_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0019` | VlnEns_Trem_G2_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0020` | VlnEns_Trem_G4_v1 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
+| `orq_violino_trem_0021` | VlnEns_Trem_G4_v2 | Versilian Studios: https://github.com/sgossner/VSCO-2-CE |
 | `pancada_0001` | sfx100v2_hit_01 | 100-cc0-sfx-2: https://opengameart.org/content/100-cc0-sfx-2 |
 | `pancada_0006` | hit_03 | 100-cc0-sfx: https://opengameart.org/content/100-cc0-sfx |
 | `pancada_0007` | hit_04 | 100-cc0-sfx: https://opengameart.org/content/100-cc0-sfx |
@@ -326,6 +1186,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `pancada_0145` | Thud_01 | Artmasterrich: https://freesound.org/s/345440 |
 | `pancada_0147` | Body fall_03.wav | Adam_N: https://freesound.org/s/346693 |
 | `pancada_0169` | VSH-04-fist-thump-concrete wall-short.wav | newagesoup: https://freesound.org/s/369073 |
+| `pancada_0173` | VSH-07-fist-slam-concrete wall-long-reverb.wav | newagesoup: https://freesound.org/s/369078 |
 | `pancada_0178` | VSH-41-knuckle-thump-concrete wall-med.wav | newagesoup: https://freesound.org/s/369085 |
 | `pancada_0188` | Rabbit Thump on Soil | kessir: https://freesound.org/s/386007 |
 | `pancada_0215` | Stone dropping to ground_northern87 | northern87: https://freesound.org/s/369981 |
@@ -369,11 +1230,10 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `pedra_0016` | bfh1_rock_falling_02 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `pedra_0017` | bfh1_rock_falling_03 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `pedra_0018` | bfh1_rock_falling_04 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
+| `pedra_0020` | bfh1_rock_falling_06 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `pedra_0021` | bfh1_rock_falling_07 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `pedra_0022` | bfh1_rock_falling_08 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
-| `prato_0001` | cymbal_crash1_ff2 | Versilian Studios: https://github.com/sgossner/VCSL |
 | `prato_0011` | cymbal_crash2_f1 | Versilian Studios: https://github.com/sgossner/VCSL |
-| `prato_0012` | cymbal_crash2_fff1 | Versilian Studios: https://github.com/sgossner/VCSL |
 | `quebra_0004` | bfh1_falling_01 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `quebra_0006` | bfh1_falling_03 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `quebra_0007` | bfh1_falling_04 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
@@ -397,6 +1257,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `racha_0046` | Crack of branch 3.wav | Adam_N: https://freesound.org/s/164472 |
 | `racha_0051` | shell crunch - wide 01.wav | Anthousai: https://freesound.org/s/336619 |
 | `racha_0052` | shell crunch - wide 05.wav | Anthousai: https://freesound.org/s/336625 |
+| `racha_0053` | shell crunch - wide 09.wav | Anthousai: https://freesound.org/s/336631 |
 | `racha_0063` | sfx_pukajuci klb_cracking joints-01.wav | bajko: https://freesound.org/s/387892 |
 | `racha_0064` | sfx_pukajuci klb_cracking joints-02.wav | bajko: https://freesound.org/s/387897 |
 | `racha_0065` | Knuckle Pop.wav | akennedybrewer: https://freesound.org/s/389178 |
@@ -420,9 +1281,12 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `rasgo_0021` | cloth_ripping.wav | reg7783: https://freesound.org/s/133440 |
 | `rasgo_0029` | paper rip.wav | atzikas: https://freesound.org/s/148447 |
 | `rasgo_0039` | RippingCloth1.wav | FrogPrince79: https://freesound.org/s/172625 |
+| `rasgo_0055` | Paper Rip.mp3 | MrOmNomNom3: https://freesound.org/s/211001 |
+| `rasgo_0057` | Tearing paper | Huminaatio: https://freesound.org/s/219102 |
 | `rasgo_0063` | Cardboard Rip 2 | piedoom: https://freesound.org/s/234222 |
 | `rasgo_0086` | handle-tear-cardboard-box.wav | newagesoup: https://freesound.org/s/364734 |
 | `rasgo_0088` | quick-rip-tear-cardboard-box.wav | newagesoup: https://freesound.org/s/364739 |
+| `rasgo_0101` | Tearing Cotton Cloth.wav | krnash: https://freesound.org/s/389805 |
 | `respingo_0004` | splash_01 | 100-cc0-sfx: https://opengameart.org/content/100-cc0-sfx |
 | `respingo_0005` | splash_02 | 100-cc0-sfx: https://opengameart.org/content/100-cc0-sfx |
 | `respingo_0008` | bubble_01 | 40-cc0-water-splash-slime-sfx: https://opengameart.org/content/40-cc0-water-splash-slime-sfx |
@@ -498,7 +1362,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `sapo_0017` | frog croak.wav | benjibeastr: https://freesound.org/s/377109 |
 | `sapo_0023` | sapos.wav | jvidalmc90@gmail.com: https://freesound.org/s/430176 |
 | `serra_0034` | Rasping Saw on Metal.wav | ProductionNow: https://freesound.org/s/223051 |
-| `sopro_0017` | 38.wav | adcbicycle: https://freesound.org/s/14186 |
+| `sino_0049` | spieluhr10.wav | baujahr66: https://freesound.org/s/157263 |
 | `sopro_0019` | swoop1.flac | Streety: https://freesound.org/s/30240 |
 | `sopro_0020` | swoop2g.flac | Streety: https://freesound.org/s/30241 |
 | `sopro_0021` | Sword.wav | hello_flowers: https://freesound.org/s/37596 |
@@ -531,7 +1395,6 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `sopro_0060` | Kung Fu punch 5 | peridactyloptrix: https://freesound.org/s/210897 |
 | `sopro_0062` | woosh.wav | freakinbehemoth: https://freesound.org/s/243400 |
 | `sopro_0064` | swish.wav | blukotek: https://freesound.org/s/249151 |
-| `sopro_0065` | swish twig.wav | blukotek: https://freesound.org/s/254866 |
 | `sopro_0067` | Whoosh.wav | vmgraw: https://freesound.org/s/257713 |
 | `sopro_0068` | swoosh.wav | PorkMuncher: https://freesound.org/s/263595 |
 | `sopro_0069` | whoosh.wav | anagar: https://freesound.org/s/267950 |
@@ -546,11 +1409,11 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `sopro_0089` | Fabric Flap.wav | akennedybrewer: https://freesound.org/s/389170 |
 | `sopro_0090` | Whoosh_1.wav | lzmraul: https://freesound.org/s/389458 |
 | `sopro_0091` | Swing Woosh | josepharaoh99: https://freesound.org/s/389590 |
-| `sopro_0093` | Soft Swishes | deleted_user_6479820: https://freesound.org/s/390388 |
 | `sopro_0100` | Arrows Fly By.mp3 | DigPro120: https://freesound.org/s/394004 |
 | `sopro_0101` | Whip Crack Swish | deleted_user_6479820: https://freesound.org/s/394099 |
 | `sopro_0104` | Single Clean Light Sword Whoosh | deleted_user_6479820: https://freesound.org/s/394877 |
 | `sopro_0105` | High Pitched Bamboo Swish | deleted_user_6479820: https://freesound.org/s/394878 |
+| `sopro_0106` | Long, Medium Swish.mp3 | deleted_user_6479820: https://freesound.org/s/395019 |
 | `sopro_0107` | Sword Movement Single 3 | deleted_user_6479820: https://freesound.org/s/395264 |
 | `sopro_0108` | Sword Movement Single 2 | deleted_user_6479820: https://freesound.org/s/395265 |
 | `sopro_0109` | Sword Movement Single 1 | deleted_user_6479820: https://freesound.org/s/395266 |
@@ -563,6 +1426,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `sopro_0120` | Multiple Swish | deleted_user_6479820: https://freesound.org/s/395418 |
 | `sopro_0128` | Simple Swoosh_23.wav | s-cheremisinov: https://freesound.org/s/402195 |
 | `sopro_0129` | Simple Swoosh_16.wav | s-cheremisinov: https://freesound.org/s/402196 |
+| `sopro_0131` | Simple Swoosh_19.wav | s-cheremisinov: https://freesound.org/s/402199 |
 | `sopro_0138` | Swish Toss | deleted_user_6479820: https://freesound.org/s/402657 |
 | `sopro_0141` | Strong Melee Swing | SypherZent: https://freesound.org/s/420670 |
 | `sopro_0144` | Woosh_High_Short_01.wav | moogy73: https://freesound.org/s/425694 |
@@ -576,13 +1440,11 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `sussurro_0006` | ewspr_06.wav | artfwo: https://freesound.org/s/120659 |
 | `sussurro_0007` | ewspr_07.wav | artfwo: https://freesound.org/s/120660 |
 | `sussurro_0008` | ewspr_08.wav | artfwo: https://freesound.org/s/120661 |
-| `sussurro_0009` | Four_Voices_Whispering.wav | geoneo0: https://freesound.org/s/143902 |
 | `sussurro_0010` | Come out and play with me creepy.mp3 | AlucardsBride: https://freesound.org/s/179661 |
 | `sussurro_0011` | Four_Voices_Whispering_5.wav | geoneo0: https://freesound.org/s/193808 |
 | `sussurro_0012` | Four_Voices_Whispering_4.wav | geoneo0: https://freesound.org/s/193809 |
 | `sussurro_0015` | Four_Voices_Whispering_6.wav | geoneo0: https://freesound.org/s/193812 |
 | `sussurro_0016` | whispers and screams | Fyodore: https://freesound.org/s/211872 |
-| `sussurro_0018` | Don't fall asleep.wav | carmsie: https://freesound.org/s/264051 |
 | `taca_0001` | glass1_D#4_Fast_1_Decay | Versilian Studios: https://github.com/sgossner/VCSL |
 | `taca_0003` | glass3_A#4_Fast_1_Decay | Versilian Studios: https://github.com/sgossner/VCSL |
 | `taca_0004` | glass4_D5_Fast_1_Decay | Versilian Studios: https://github.com/sgossner/VCSL |
@@ -600,26 +1462,21 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `talher_0091` | metal-fork-scrape-02.wav | Vehicle: https://freesound.org/s/319527 |
 | `talher_0093` | metal-knife-scrape-01.wav | Vehicle: https://freesound.org/s/319531 |
 | `talher_0094` | metal-knife-scrape-02.wav | Vehicle: https://freesound.org/s/319532 |
-| `tambor_0001` | BDrumNew_hit_v2_rr1_Sum | Versilian Studios: https://github.com/sgossner/VCSL |
-| `tambor_0152` | Bass kick drum normal.wav | captain k man: https://freesound.org/s/124999 |
+| `tambor_0110` | KICK PACK 0302.wav | zgump: https://freesound.org/s/72984 |
 | `timpano_0005` | Timpani1_Hit_v4_rr1_Sum | Versilian Studios: https://github.com/sgossner/VCSL |
 | `timpano_0011` | Timpani2_Hit_v4_rr1_Sum | Versilian Studios: https://github.com/sgossner/VCSL |
 | `timpano_0012` | Timpani2_Hit_v4_rr2_Sum | Versilian Studios: https://github.com/sgossner/VCSL |
-| `tiro_0037` | 12gauge gunside.mp3 | cedarstudios: https://freesound.org/s/148836 |
-| `trovao_0006` | th_loud.wav | Pingel: https://freesound.org/s/2689 |
-| `trovao_0016` | R09_0020.WAV | Ornery: https://freesound.org/s/58839 |
-| `trovao_0032` | Lightning_direct_hit-Rowy101.wav | Rowy101: https://freesound.org/s/186907 |
-| `trovao_0045` | Thunder 02 | squareal: https://freesound.org/s/237409 |
+| `trovao_0002` | hadedas and thunder.mp3 | toadie: https://freesound.org/s/194872 |
+| `trovao_0021` | lblast.wav | kovrov: https://freesound.org/s/105301 |
+| `trovao_0041` | strike 3 sec.wav | Littlebrojay: https://freesound.org/s/195439 |
 | `trovao_0050` | thunder 2 | greenvwbeetle: https://freesound.org/s/240792 |
-| `trovao_0072` | Thunder.wav | Stumber: https://freesound.org/s/348076 |
+| `trovao_0074` | 2016-10-06 Thunder Crack.wav | kingsrow: https://freesound.org/s/361772 |
 | `trovao_0076` | thunder2.aif | sophoclesarvanitis: https://freesound.org/s/394070 |
-| `trovao_0081` | sfx_thunder blast.wav | bajko: https://freesound.org/s/399656 |
 | `variado_0153` | UI_040 | sound-effects-pack: https://opengameart.org/content/sound-effects-pack |
 | `variado_0154` | bite-small | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
 | `variado_0155` | bite-small2 | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
 | `variado_0156` | bite-small3 | rpg-sound-pack: https://opengameart.org/content/rpg-sound-pack |
 | `vento_0002` | sfx100v2_air_02 | 100-cc0-sfx-2: https://opengameart.org/content/100-cc0-sfx-2 |
-| `vento_0003` | sfx100v2_air_03 | 100-cc0-sfx-2: https://opengameart.org/content/100-cc0-sfx-2 |
 | `vento_0016` | wind_howling_01.wav | Fasolt: https://freesound.org/s/113173 |
 | `vento_0017` | wind_howling_03.wav | Fasolt: https://freesound.org/s/113175 |
 | `vento_0018` | wind_howling_04.wav | Fasolt: https://freesound.org/s/113176 |
@@ -637,6 +1494,7 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `vidro_0012` | bfh1_glass_breaking_01 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `vidro_0013` | bfh1_glass_breaking_02 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `vidro_0014` | bfh1_glass_breaking_03 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
+| `vidro_0015` | bfh1_glass_breaking_04 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `vidro_0016` | bfh1_glass_breaking_05 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `vidro_0018` | bfh1_glass_falling_01 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
 | `vidro_0019` | bfh1_glass_falling_02 | 75-cc0-breaking-falling-hit-sfx: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
@@ -652,11 +1510,14 @@ Gravação nova só entra com licença CC0 conferida e uma linha nesta tabela. S
 | `vidro_0043` | Wine Glass Hit Eb4 | spectral9: https://freesound.org/s/255619 |
 | `vidro_0044` | Wine Glass Hit G4 | spectral9: https://freesound.org/s/255622 |
 | `vidro_0045` | Wine Glass Hit F#4 | spectral9: https://freesound.org/s/255624 |
+| `vidro_0051` | Wine Glass Hit B4 | spectral9: https://freesound.org/s/255658 |
 | `vidro_0058` | 4_glasschaden.wav | Vinnie_Palermo: https://freesound.org/s/321643 |
 | `vidro_0085` | teasounds_click.02.wav | thumpmonk: https://freesound.org/s/60468 |
 | `vidro_0128` | ceramicCups2.wav | kikuchiyo: https://freesound.org/s/214186 |
 | `vidro_0134` | Glass ding.wav | blukotek: https://freesound.org/s/245858 |
 | `voz_0001` | breath | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
+| `voz_0005` | scream_01 | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
+| `voz_0006` | scream_02 | 80-cc0-creature-sfx: https://opengameart.org/content/80-cc0-creature-sfx |
 | `voz_0019` | breath-female2 | sound-effects-pack: https://opengameart.org/content/sound-effects-pack |
 | `voz_0020` | breath-male | sound-effects-pack: https://opengameart.org/content/sound-effects-pack |
 | `voz_0026` | freakedbreath | sound-effects-pack: https://opengameart.org/content/sound-effects-pack |

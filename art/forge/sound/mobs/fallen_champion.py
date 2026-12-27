@@ -2,8 +2,8 @@
 from ..bank import Sound
 
 
-def _s(kind, variants, gain, pt, en):
-    return Sound(f"mob_fallen_champion_{kind}", "fallen_champion", kind=kind, variants=variants, gain_db=gain,
+def _s(kind, variants, gain, pt, en, recipe="fallen_champion", make=None):
+    return Sound(f"mob_fallen_champion_{kind}", recipe, kind=make or kind, variants=variants, gain_db=gain,
                  subtitle=(pt, en))
 
 
@@ -15,14 +15,8 @@ SOUNDS = [
     _s("salute", 1, -12.0, "Campeão saúda", "Champion salutes"),
     _s("guard", 2, -8.0, "Campeão se guarda", "Champion guards"),
     _s("guard_break", 2, -4.0, "Guarda se quebra", "Guard breaks"),
-    _s("wind_warn", 3, -8.0, "Ar se junta na lâmina", "Air gathers on the blade"),
-    _s("fissure_warn", 2, -8.0, "Lâmina raspa a pedra", "Blade scrapes stone"),
+    _s("wind_warn", 3, -7.0, "Ar se junta na lâmina", "Air gathers on the blade", "champion_wind", "warn"),
+    _s("fissure_warn", 3, -7.0, "O chão treme", "The ground trembles", "champion_quake", "fissure_warn"),
     _s("leap", 3, -10.0, "Campeão salta", "Champion leaps"),
     _s("hop", 4, -12.0, "Bota na pedra", "Boot on stone"),
-    _s("possession", 1, -6.0, "O Eco entra nele", "The Echo enters him"),
-    _s("possess_snap", 1, -3.0, "O Eco o toma", "The Echo takes him"),
-    _s("void_fall", 1, -3.0, "O vazio o derruba", "The void drops him"),
-    _s("void_cry", 1, -7.0, "Campeão grita", "Champion cries out"),
-    _s("shade_torn", 1, -6.0, "A sombra é arrancada", "The shade is torn away"),
-    _s("kneel", 1, -7.0, "Campeão se ajoelha", "Champion kneels"),
 ]

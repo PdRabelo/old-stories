@@ -127,7 +127,8 @@ A reforma ataca na ordem: **instrumentar e validar** (para nunca mais testar um 
 6. **Uma etapa por vez, compilada (javac) e fechada antes da próxima**, com roteiro de teste curto. Visual e animação
    são aprovados por prévia (folha de contato, GIF) antes de qualquer Java.
 7. **Piso de qualidade:** forma no nível de `wendigo_a3_v3` / `sky_bell`; a luta no
-   mínimo tão interessante quanto a do Vigia do Sepulcro.
+   mínimo tão interessante quanto a do Vigia do Sepulcro. Desde 2026-12-26, **todo golpe** no nível dos que você aprovou aqui (mordida,
+   garra, grito, varrida, mergulho, fim): é o piso novo do projeto para mobs e bosses (`.claude/skills/forge/licoes.md`).
 
 ## 3. Plano em etapas
 
@@ -794,7 +795,7 @@ Com isto a **R5 está fechada** e não sobra partícula `minecraft:` no JSON do 
 ### R6, o que cabe a esta sessão (2026-12-25)
 A R6 foi dividida. **Voz, corpo, armadura e lâmina** do campeão e da sombra são da sessão de reforma dos sons
 (`docs/PROMPT_SONS.md`), prontos e à espera do parecer do usuário. **Matéria dos efeitos** (pedra, ar, vidro, aço, pano)
-é daqui: 9 eventos nos ritos e 13 nos golpes da sombra, instalados. A trilha fica como está, por decisão escrita naquele prompt.
+é daqui: 9 eventos nos ritos e 13 nos golpes da sombra, instalados. A **trilha** ficou fora daquele prompt e foi refeita à parte (fim desta seção).
 
 - Partículas: o gerador não cita mais nenhuma `minecraft:` (antes eram criadas e depois apagadas; o JSON final saiu idêntico
   byte a byte depois da limpeza).
@@ -807,6 +808,43 @@ A R6 foi dividida. **Voz, corpo, armadura e lâmina** do campeão e da sombra s�
   `python -m forge build champion_shade --install`; o enxerto sai sozinho.
 
 **Roteiro de teste:** depois da aprovação, a luta inteira de olho fechado: nenhum som conhecido do Minecraft.
+
+### R6, a trilha (2026-12-25; Java novo, compileJava limpo; tudo instalado, sem teste no jogo)
+Sai o laço de caixinha sintetizada; entra uma trilha com instrumentos gravados (orquestra VSCO 2 e VCSL, coro e caixinha do Freesound, tudo CC0). O tema de
+todas as peças é a mesma canção de ninar (`LULLABY`). Página de ouvir: `art/forge/out/sound/trilha_campeao/index.html`.
+
+| Peça | Duração | O que acontece |
+|---|---|---|
+| Entrada | 3,6 s + cauda | a caixinha começa a canção enquanto ele acorda |
+| Fase 1, ré menor, 100 bpm | 86 s | pulso, canção na caixinha, pergunta nas trompas, orquestra, respiro com flauta, subida |
+| Troca 1→2 | 3 s | a canção quebra num semitom; a pancada cai no estalo (tique 50) |
+| Fase 2, dó menor, 120 bpm | 96 s | cordas graves em 3+3+2+2+2, a canção em notas longas nos metais, golpes, coro, vazio, volta |
+| Troca 2→3 | 3,5 s | sobe até o rasgo (tique 34) e só sobra um violino |
+| Fase 3, ré menor, 150 bpm | 96 s | a canção em pedaços, em cânone, sozinha num violino, clímax, escada, desmonte |
+| Fim | 31 s | a canção inteira e limpa; a melodia entra aos 3 s, quando ele desata a fita; o último acorde vira maior |
+
+- **Camadas:** cada fase tem a base e uma **tensão** (tambores, metais e cordas curtas) que sobe com a vida dele caindo e recua nos respiros.
+- **No jogo** (`client/BossMusic.java`, `client/ScoreStream.java`): a mesa soma vinheta, laço e tensão amostra por amostra, então a fase entra no compasso.
+  No Iai a música cala; depois volta no começo de um trecho (o mesmo, se mal tinha começado; senão o próximo). Os campos novos do bloco `music` são todos
+  opcionais: um chefe só com `tracks` funciona como antes. Os tiques saem da partitura (`obra.ficha()`), nunca digitados.
+- **Medidas:** base de −15 a −14 LUFS, −13,3 a −12,9 com a tensão (os laços antigos: cerca de −26); pico −1,2 dBTP; afinação mediana a até 5 centésimos;
+  70 a 73% da energia entre 150 e 900 Hz e 1 a 2% entre 2 e 5 kHz; a emenda do laço não passa dos degraus comuns da própria música.
+- **Contra os avisos** (`medidas_avisos.txt`): na faixa em que cada som é mais forte, com a música em 16% e os efeitos em 100%, todos passam da música cheia por
+  uns 12 dB ou mais. Com os dois em 100%, nove ficam de 0 a 4 dB abaixo dos picos dela (o pior aviso é `shade_creep`). Se isso incomodar, há `"volume"` no bloco `music`.
+- **O que cada rodada de autocrítica mudou:** (1) fase 1 larga demais e grave solto: reflexos coerentes e grave no centro; ré contra dó sustenido no compasso 2: acorde novo.
+  (2) Choques de até 1,5 s no tema alongado: a harmonia passou a andar com a canção; coro 8 a 10 centésimos alto e cordas 26 a 38 ms atrasadas: corrigidos.
+  (3) A mesa segurava até 11 dB: alvo mais baixo, agora perto de 0 na mediana. (4) Trechos calmos sumiam (−21): a mão sobe neles. (5) Essa mão subia também a tensão e
+  cobria o violino sozinho: a tensão ganhou volume próprio por trecho e o solo ficou 4,6 dB acima dela. (6) Vinheta mais primeiro golpe cortavam 11 a 19 amostras: joelho na mesa do jogo.
+
+**Roteiro de teste** (depois de `python -m forge build fallen_champion --install`):
+1. Acordar o Campeão com a vida cheia: a caixinha toca e a fase 1 entra sem buraco.
+2. Ficar 90 s na fase 1: dá para perceber onde ela recomeça?
+3. As duas trocas: a pancada cai junto do estalo e do rasgo?
+4. **Iai:** silêncio, seis notas, e a música volta depois do baque.
+5. Vida baixa: os tambores crescem sem esconder os avisos da sombra?
+6. O fim: a canção começa quando ele desata a fita.
+7. Pausar o jogo e recarregar com F3+T no meio da luta: a música volta.
+8. Se estiver baixa, subir "Música" nas opções antes de julgar: em 16% ela toca 16 dB abaixo dos efeitos.
 
 ### R7. Falas e interface (2026-12-25; Java novo, compileJava limpo; instalado, sem teste no jogo ainda)
 **Falas** (`client/render/BossSpeech.java`, `entity/BossLines.java`, pacote `BossLinePayload`): sai o `text_display`. O
@@ -938,3 +976,100 @@ laboratório mede é o que o usuário testa. Nada toca no save: as funções só
 5. `campeao_fim` e um golpe: a sombra é arrancada, some, ele fala da fita azul e fica de joelhos.
 6. **Uma luta inteira, sem atalho:** quantas mortes até vencer? A meta é 2 ou 3, em 4 a 6 minutos.
 7. Mande o arquivo de `run-server/oldstories/boss_reports/`: ele diz de que golpe você morreu e onde ele ficou parado.
+
+### Parecer do jogo, 1ª volta (2026-12-25; Java novo, compileJava limpo; instalado, sem teste no jogo ainda)
+O usuário jogou a luta: "no geral tá muito, muito bom". **Aprovados: varrida e mergulho** (não mexer). O que ele criticou e o que mudou:
+
+| Crítica | O que mudou |
+|---|---|
+| Os espinhos preto e roxo que saem do chão são "muito 2D" (mordida, quando a sombra aparece) | viraram **braços de tinta**: tubos que nascem do chão, se curvam e viram, com fio claro na silhueta (`fx/skills/_ink.py`). Valem no despertar, na possessão e na marca do Eco. Na mordida não sai mais nada do chão |
+| A mordida não parece mordida; aviso no chão não faz sentido; o som não é de mordida | sem aviso no chão. O elmo racha em mandíbula, o pescoço estica, a boca abre maior que a cabeça e suga fiapos da sua lembrança; ela recua e, por um quadro, o corpo inteiro é um **borrão esticado** até você; os dentes fecham dentro da sua vista. Som de goela abrindo e de mordida gravada |
+| O aviso da garra no chão é estranho | sai do chão. **Dois fios** vão das pontas dos dedos ao seu peito, frouxos; quando ficam tesos, é a hora de sair |
+| O grito soa como tijolo quebrando | grito humano gravado, desafinado e trêmulo, com o próprio grito engolido de trás para a frente antes; anéis de som no chão e no ar |
+| (achado) os seis golpes dela avisavam com o mesmo sussurro | mordida, garra e grito têm aviso próprio; e **aviso de fora da vista**: a beirada da tela escurece do lado de onde ela vem |
+| Enterrar a espada pode melhorar | cena nova de 5,4 s: bengala, falha, levanta com as duas mãos, crava com o peso, racha a laje, tenta se erguer e não consegue |
+| A fita caindo no fim | não é mais partícula: é a fita da espada, que se desata, cai em S (queda simulada) e pousa na frente dele; a mão dele vai até ela |
+| Falta uma parte mais musical | R6, a trilha, acima |
+
+- **Motor:** efeito preso entre dois corpos (`tether` no cue: a ponta solta segue o alvo), silhueta acesa em malha (`rim`), malha que some
+  perto da câmera e camada de tela que sabe de que lado ela está (`from_side`). O **protocolo de rede mudou** (`FxPlayPayload`): cliente e
+  servidor juntos.
+- **Ferramentas novas:** `forge.sound.juiz` (um classificador diz com o que o som se parece), `cena --virar` (a câmera olha para outro
+  lado, para ver o aviso de fora da vista), IK 10 vezes mais rápido e prévias em paralelo (a build do Campeão caiu de 6 para 2 min).
+- **Números da luta não mudaram** (dano, alcance, ticks dos golpes). Só o fim ficou 28 ticks mais longo.
+- **Cuidado ao instalar:** `forge.fx.v2 install champion_strikes` põe no jogo os sons de lâmina da reforma dos sons que ainda esperam parecer
+  (e tira o som do acerto da varrida, aprovada).
+  Enquanto isso, instale só `shade_blows` e `champion_rites`.
+
+**Roteiro de teste** (compilar; F3+T; servidor e cliente juntos). Aumente o volume de Música antes: com a música em 16% a trilha some.
+1. `campeao_fase3`. **Mordida:** dá para saber que é mordida sem olhar o chão? Você vê a hora de sair?
+2. **Garra:** os fios dizem que é com você? O teso avisa a tempo (3 ticks antes de sair a mão)?
+3. **Grito:** é grito? Assusta sem virar bicho?
+4. Fique de costas para ela: a beirada da tela diz de que lado ela vem, ou atrapalha?
+5. `campeao_fase2`: os braços de tinta ainda parecem papel de algum ângulo? Ande em volta.
+6. `campeao_fim` e um golpe: a espada crava com peso? A fita se lê como fita?
+
+### Parecer do jogo, 2ª volta: as skills que já estavam prontas (2026-12-26; instalado, sem teste no jogo)
+Depois das animações novas ("ficou perfeito"), o usuário pediu a revisão dos golpes entregues antes da sombra, com o mesmo piso. **Varrida e mergulho da
+sombra não mudaram**, nem os sons deles.
+
+| O que estava abaixo | O que é agora | Módulo |
+|---|---|---|
+| Linha do passo e cruz: risco no chão com fogos de artifício em fila, um bloco por vez | o corte **fica parado no ar** fechando, uma fresta acesa; no tick do dano abre inteiro de uma vez, vidro negro, e deixa um sulco. O chão mostra as duas beiras do dano fechando | `champion_rift` |
+| Cicatriz do Eco: figura chapada em cruz | talho torto com corpo, que bate cada vez mais depressa; a casca mostra o alcance; estoura em cacos | `champion_rift` |
+| Meia-lua: leque de fitas finas | lâmina de vento com miolo, véu e gume, que enverga e se desfaz. Antes de sair, a espada **junta** o vento | `champion_wind` |
+| Passo-relâmpago: uma fita roxa | pano, riscos de ar e o vulto dele; e o corpo **se estica** no passo e amassa ao frear | `champion_wind` + animação |
+| Rastro dos cortes: faixa translúcida igual em todos, sumia de perfil | lua que afina, com fiapos e gume, visível de qualquer lado; a lâmina **engorda por um quadro** no golpe | `champion_steel` + animação |
+| Acerto: faíscas e um risco que virava tábua branca na cara de quem apanha | corte no corpo para quem vê de fora; para quem leva, um talho na tela | `champion_steel` |
+| Aparo: lampejo e 16 faíscas | o fio dele acende onde o seu aço bateu e a luz corre até a ponta; riscos quentes saltam para fora; faísca que quica | `champion_steel` |
+| Estocada final do combo: a espada apontava 31 graus para o lado e para o chão, e quem estava na frente apanhava mesmo assim | o quadril e o ombro entram no golpe: vai reta ao peito e chega 0,6 bloco mais longe no olho | animação |
+| Varrida final do combo: na hora do acerto a espada ainda estava acima do ombro, e descia pela esquerda sem passar na frente | cai atrás, à direita, cruza baixa pela frente **no tick do acerto** e acaba à esquerda. O aviso (espada no alto) é o mesmo | animação |
+| Fenda: blocos lisos subindo, sem causa | rachadura que corre com luz por baixo, pedra de verdade empurrada por braços de tinta | `champion_quake` |
+| Pouso: disco de poeira | riscos da queda, coroa de laje, cratera; ele cai esticado e amassa no chão | `champion_quake` + animação |
+| Talho da sombra: aviso em lâmina roxa no chão | a **sombra da espada erguida**, que ganha foco até o golpe, e a linha do limite | `shade_blows` |
+| Eco no chão, rasgo da fase 3, fim: figura chapada de fenda | a mesma lasca com volume (`_ink.split`) | `shade_blows`, `champion_rites` |
+| Iai: o traço na tela parecia tubo de néon | fio de navalha com um rasgo negro aberto por baixo | `champion_iai` |
+
+- **Sons novos** (gravação CC0 em camadas): o rasgo no ar, a cruz, a trava, o pulso e o estilhaço do talho, a lâmina entrando, o talho da sombra, o pouso.
+- **Som:** o que faltava entrou em 2026-12-27 (seção "Som do Iai e fim dos sons do Minecraft", abaixo). **Não rode** `forge.fx.v2 install` em
+  `champion_strikes` nem `champion_hazards`: eles ainda trazem versões dos sons de lâmina e de linha que ninguém aprovou.
+- **Prévia:** antes e depois de cada golpe em `art/forge/out/fx/revisao_campeao/index.html` (fora do git).
+- **Laboratório:** 58 lutas na versão final, jogador médio vence 57% (o balanço pedia e media 58%).
+- **Números da luta não mudaram:** dano, alcance e ticks dos acertos são os mesmos. Só a hesitação da varrida (fases 2 e 3) para um tick antes, com a
+  espada ainda no alto; dura o mesmo.
+- **Checagem nova:** o `qa.txt` traz uma linha `mira` por golpe: a lâmina passa por quem está na frente, na altura de um corpo, na hora do acerto? Rodada nas
+  animações antigas ela acusa só esses dois golpes.
+
+**Roteiro de teste** (compilar; F3+T):
+1. Fase 1: fique parado na linha do passo. A fresta no ar diz **quando** vai cortar? As duas beiras dizem de onde sair?
+2. Deixe o combo inteiro acertar em primeira pessoa: o talho na tela diz de que lado veio, ou atrapalha?
+3. `campeao_fase2`: a espada juntando vento dá para ver antes do leque? E o salto: ele cai com peso?
+4. `campeao_fase3`: a cruz, o talho da sombra (olhe a sombra da espada no chão) e o combo com o Eco.
+5. Ataque enquanto ele está na guarda e olhe o aparo. Depois o Iai, do começo ao fim.
+6. O fim do combo: a estocada vem no seu peito? A varrida, com a espada no alto antes, dá para pular ou sair para trás?
+
+### Som do Iai e fim dos sons do Minecraft (2026-12-27; instalado, sem teste no jogo)
+Pergunta do usuário: "Esse é o som do Iai final e correto?" **Não era.** O que ele pediu em 25/12 (mais trovão, pedras, grave de 808) só existia como ensaio, e a
+trilha nova tinha trocado as seis notas por outras uma oitava acima.
+
+| Queixa | Causa medida | O que é agora |
+|---|---|---|
+| as notas pioraram | a trilha de 25/12 instalou por cima as notas em 880 a 440 Hz | voltaram as aprovadas em 17/12 (440 a 220 Hz), num volume que deixa espaço para o corte; `receitas/champion_iai.notas`, e a trilha instala por ali |
+| sem impacto | o corte saía só 1,5 dB acima da carga: notas, coração e ar enchiam o instante antes dele | a carga baixa, tudo cala no tick 60 e há 80 ms de silêncio de verdade (−46 dB; antes −11) |
+| sem grave | quase nada abaixo de 60 Hz no corte e no baque | soco de 808 (55 Hz) e bumbo gravado junto da lâmina, e o 808 inteiro no baque (`champion_iai_sub`). Sem passar do teto de volume: +3 dB de 30 a 250 Hz no corte; no baque, +5 dB abaixo de 60 Hz, e o grave dura mais |
+| "só um estrondo" | pilha de explosões | um trovão real inteiro, um rasgo claro por cima, outro que responde de longe e as pedras do salão caindo; 1 s depois do baque ainda está 5 dB mais alto que antes |
+| a música tapava o baque | `silence_to_tick` 68, o mesmo tick | 94: ela volta depois do trovão |
+| som de bloco quebrando na fenda | `block.deepslate.break` no aviso e pedras batendo na fenda | o chão treme, geme e a laje arrasta (`champion_quake`, sem pedra solta) |
+
+- **Nenhum som do Minecraft toca mais no Campeão.** Também saíram: vento do Breeze no leque, bigorna na guarda e no aparo (tapava o aparo novo), escudo
+  quebrando, passo de pedra no pilar, gemido e morte de jogador, amolar e vestir armadura no despertar.
+- **Meias-luas:** vento que enche e passa; as da sombra, mais graves (`champion_wind`). **Talho do Eco:** estoura em ar e pano, sem caco de vidro.
+- **Sombra atordoada** (`shade_limp`): o rangido lia como pum; virou madeira esticada. Varrida e mergulho não mudaram.
+- **Sussurro antes dos golpes do Eco e da cruz:** acabava depois do golpe; agora cala em cima dele (`WHISPER_LEAD`).
+- **Prévia:** `art/forge/out/som/iai_final/index.html` (fora do git).
+
+**Roteiro de teste** (compilar; F3+T; volume da Música e o de Criaturas Hostis ligados):
+1. `campeao_fase3`: o Iai inteiro. As notas são as que você gostava? Dá para sentir o silêncio logo antes do corte? O grave bate junto?
+2. O trovão: soa a trovão ou a estrondo? A música volta na hora certa?
+3. `campeao_fase2`: a fenda. Alguma coisa ainda soa a bloco quebrando? E as meias-luas?
+4. Bata na guarda dele até quebrar, e deixe ele aparar um golpe seu.

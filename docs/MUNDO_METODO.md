@@ -104,7 +104,9 @@ Já resolvido: bioma novo entra no save existente sem recriar o mundo (`osw/expo
 - **Uma região nova:** pasta em `vitrines/<id>/` com `mundo: {oficial: true}` no `vitrine.yaml`, origem e tamanho
   múltiplos de 512, e o id na lista `regioes` do `mundo.yaml`. O mapa-mãe (`worldgen/mundo/continente.npz`) é opcional:
   sem ele, em volta das regiões é mar.
-- **O resto começa vazio:** relevo grosso ou mar, sem estrada. Barreira de jogo na borda do que está pronto.
+- **Em volta da região o chão continua** ~1000 blocos para fora, da altura da borda até o mar ou até o mapa-mãe
+  (`mundo.arredores`). É cenário: sem rio, árvore nem estrada. Sem isso a campina acabava num paredão de 250 blocos.
+- **Barreira de jogo na borda do que está pronto:** ainda não existe.
 
 ## 4. Edição à mão não se perde (Recolher)
 
@@ -200,7 +202,7 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 
 | Ferramenta | Comando | O que faz | O que ela não faz |
 |---|---|---|---|
-| Relevo por erosão | item `pincel: erosao` em `terreno/`; `mesa relevo erosao` | O esqueleto (costa, degraus, serra) vira vale, garganta, ravina e escarpa de rocha dura. Mapa em ~15 s para 3072 × 3072, com rios sugeridos | Não inventa a composição: esqueleto ruim dá relevo ruim. Na prova de 3k os rios sugeridos saíram com 0 a 2 pontos a ajustar (`mesa relevo agua` diz onde) |
+| Relevo por erosão | item `pincel: erosao` em `terreno/`; `mesa relevo erosao` | O esqueleto (costa, degraus, serra) vira vale, garganta, ravina e escarpa de rocha dura, e o alto fica na altura desenhada. `forca` aprofunda os vales. Mapa em ~15 s para 3072 × 3072, com rios sugeridos | Não inventa a composição: esqueleto ruim dá relevo ruim. Na prova de 3k os 8 rios sugeridos saíram com 1 ponto a ajustar (`mesa relevo agua` diz onde) |
 | Fotógrafo | `mesa foto [ids]`, pontos em `fotos.yaml` | Fotos do jogo com hora, distância e folha antes/depois (~10 a 40 s por ponto) | Abre uma janela do jogo e acorda a tela. Uma instância por vez |
 | Distritos | `distritos/<d>/` ([`MESA_FORMATO.md`](MESA_FORMATO.md)) | Um autor por pasta; chão, bioma (céu, névoa, som) e marcas próprios, fronteira misturada; recusa quem mexe fora do seu | Os biomas dos 8 distritos ainda não foram desenhados (`design/biomes/`) |
 | Recolher | `mesa recolher` | Seção 4 | |
@@ -230,7 +232,11 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 **Pontos fixos de foto** (`fotos.yaml`): crie-os no primeiro dia, uns 2 por distrito e 3 de longe, e não mude mais. É o que
 deixa comparar o antes e o depois (`mesa foto` monta a folha). Cada distrito novo ganha os seus.
 
-**Do barato para o caro:** mapa, prévia, foto, jogo. Só passe adiante quando a etapa barata convenceu.
+**Provado junto no jogo em 2026-12-27,** numa campina de prova de 3072 × 3072 dentro do mundo oficial: erosão, rios, distrito,
+censo, casa, cenas, fotos, trava e recolher. Um morro novo refez 12 arquivos de região, não só o do morro: mexa no
+terreno em lotes, e recolha antes.
+
+**Do barato para o caro:** mapa (~15 s), prévia (segundos), foto (~10 a 70 s por ponto), `construir` da campina inteira (~4 min). Só passe adiante quando a etapa barata convenceu.
 
 **Mods de fora.** Nenhum é necessário para o agente trabalhar.
 

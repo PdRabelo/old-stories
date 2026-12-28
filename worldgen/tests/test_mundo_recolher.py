@@ -198,3 +198,21 @@ def test_parcelas_juntam_no_mapa_mae():
     assert w.biomes.list[int(w.biome(np.array([5000]), np.array([5000]))[0])].id == "oldstories:mar"
     e = {(r, l): d for r, l, d in mundo.emendas(w.rasters.height_f(w.cfg), ps, mo)}
     assert e[("a", "leste")] == 20.0
+
+
+def test_arredores_descem_da_borda_ate_o_mar():
+    from mesa.terreno.montar import BIOMAS as BM
+    mo = mundo.Moldura("m", 1, -8192, -8192, 16384, 16384, 63, 38, -64, 384)
+    h, b = mundo.continente(mo, BM)
+    i0, j0 = mo.pixel(0, 0)
+    reg = np.tile(np.linspace(39.0, 180.0, 64), (64, 1))         # oeste no fundo do mar, leste a 180
+    mundo.colar(h, reg, i0, j0)
+    mundo.colar(b, np.zeros((64, 64), np.uint8), i0, j0)
+    mundo.arredores(h, b, [(i0, j0, 64, 64)], mo, BM)
+    assert np.array_equal(h[i0:i0 + 64, j0:j0 + 64], reg), "a região não muda"
+    leste = h[i0 + 32, j0 + 63:]
+    assert abs(leste[1] - 180) < 6 and np.abs(np.diff(leste)).max() < 16, "sem paredão na borda"
+    assert (h[:, j0 + 64 + 81:] == 39).all(), "longe continua mar"
+    assert b[i0 + 32, j0 + 66] == 0 and b[i0 + 32, j0 + 64 + 81] == BM.index("oldstories:mar")
+    p = mundo.Parcela("m", 0, 0, reg, None, list(BM), None)
+    assert max(d for *_, d in mundo.emendas(h, [p], mo)) < 24

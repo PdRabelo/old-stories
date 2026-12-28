@@ -106,6 +106,7 @@ def juntar(mo: mundo_.Moldura, parcelas: list) -> World:
                 getattr(items, k).extend(lista)
         templates.update(p.templates)
         cave = cave or p.cave
+    mundo_.arredores(altura, bioma, [(*mo.pixel(p.x, p.z), *p.altura.shape) for p in parcelas], mo, biomas)
     # a camada manual de todas as regiões por último: ganha também da ferramenta da região vizinha
     items.pieces.sort(key=lambda pc: pc.manual)
     return _pacote(_config(mo), biomas, altura, bioma, items, templates, cave)

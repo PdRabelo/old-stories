@@ -11,6 +11,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.oldstories.OldStories;
 import com.oldstories.lab.Lab;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.LocalPlayer;
@@ -29,7 +30,8 @@ import net.neoforged.neoforge.common.NeoForge;
  *
  * <p>O fotógrafo do mundo ({@code python -m mesa foto}) usa o mesmo pedido em outra pasta
  * ({@code -Doldstories.foto.dir}) e com mais campos: {@code "limpo": true} esconde a interface e a mão, {@code "fov"}
- * muda a lente, {@code "visao"} a distância em chunks e {@code "paisagem": segundos} espera, até esse limite, a paisagem inteira aparecer.
+ * muda a lente, {@code "visao"} a distância em chunks e {@code "paisagem": segundos} espera, até esse limite, a paisagem inteira aparecer. Se o limite chega
+ * antes, a foto sai assim mesmo e {@code <nome>.falta} diz quantos chunks faltavam.
  */
 final class PhotoRunner {
     private PhotoRunner() {}
@@ -38,7 +40,7 @@ final class PhotoRunner {
     private static final int STILL_TICKS = 30;
 
     private static JsonObject pending;
-    private static int waited, still, lastLoaded, lastRendered;
+    private static int waited, still, lastLoaded, lastRendered, missing;
 
     static Path worldDir() {
         String dir = System.getProperty("oldstories.foto.dir");
@@ -70,8 +72,15 @@ final class PhotoRunner {
                 return;
             }
             if (pending != null) {
-                if (pending.has("paisagem") && !landscapeReady(mc, pending.get("paisagem").getAsInt() * 20)) {
-                    return;
+                if (pending.has("paisagem")) {
+                    hold(mc, player);
+                    if (!landscapeReady(mc, player, pending.get("paisagem").getAsInt() * 20)) {
+                        return;
+                    }
+                    if (missing > 0) {
+                        Files.writeString(dir().resolve(pending.get("nome").getAsString() + ".falta"),
+                                Integer.toString(missing), StandardCharsets.UTF_8);
+                    }
                 }
                 try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
                     image.writeToFile(dir().resolve(pending.get("nome").getAsString() + ".png"));
@@ -93,13 +102,7 @@ final class PhotoRunner {
                 if (pending.has("visao")) {
                     mc.options.renderDistance().set(pending.get("visao").getAsInt());
                 }
-                if (pending.has("olhar")) {
-                    var at = pending.getAsJsonArray("olhar");
-                    player.lookAt(EntityAnchorArgument.Anchor.EYES,
-                            new Vec3(at.get(0).getAsDouble(), at.get(1).getAsDouble(), at.get(2).getAsDouble()));
-                    player.xRotO = player.getXRot();
-                    player.yRotO = player.getYRot();
-                }
+                look(player);
             }
         } catch (IOException | RuntimeException e) {
             OldStories.LOGGER.error("lab: a foto falhou", e);
@@ -107,14 +110,52 @@ final class PhotoRunner {
         }
     }
 
-    /** Os chunks pararam de chegar e tudo o que está à vista já foi desenhado (ou o tempo acabou). */
-    private static boolean landscapeReady(Minecraft mc, int limit) {
+    private static void look(LocalPlayer player) {
+        if (pending.has("olhar")) {
+            var at = pending.getAsJsonArray("olhar");
+            player.lookAt(EntityAnchorArgument.Anchor.EYES,
+                    new Vec3(at.get(0).getAsDouble(), at.get(1).getAsDouble(), at.get(2).getAsDouble()));
+            player.xRotO = player.getXRot();
+            player.yRotO = player.getYRot();
+        }
+    }
+
+    /** Quem usa o computador durante a espera não estraga a foto: fecha o menu, solta teclas e mouse e refaz a mira. */
+    private static void hold(Minecraft mc, LocalPlayer player) {
+        if (mc.screen != null) {
+            mc.setScreen(null);
+            still = 0;
+        }
+        mc.mouseHandler.releaseMouse();
+        KeyMapping.releaseAll();
+        look(player);
+    }
+
+    /** Todos os chunks da vista chegaram e tudo o que está nela já foi desenhado (ou o tempo acabou). */
+    private static boolean landscapeReady(Minecraft mc, LocalPlayer player, int limit) {
         int loaded = mc.level.getChunkSource().getLoadedChunksCount();
         int rendered = mc.levelRenderer.countRenderedSections();
-        boolean same = loaded == lastLoaded && rendered == lastRendered && mc.levelRenderer.hasRenderedAllSections();
+        missing = missingChunks(mc, player);
+        boolean same = missing == 0 && loaded == lastLoaded && rendered == lastRendered
+                && mc.levelRenderer.hasRenderedAllSections();
         still = same ? still + 1 : 0;
         lastLoaded = loaded;
         lastRendered = rendered;
         return still >= STILL_TICKS || ++waited >= limit;
+    }
+
+    private static int missingChunks(Minecraft mc, LocalPlayer player) {
+        int radius = mc.options.getEffectiveRenderDistance() - 1;
+        var center = player.chunkPosition();
+        int count = 0;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz <= radius * radius
+                        && !mc.level.getChunkSource().hasChunk(center.x + dx, center.z + dz)) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 }

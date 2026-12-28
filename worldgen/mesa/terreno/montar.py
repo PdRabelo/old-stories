@@ -167,6 +167,7 @@ def montar(v, plano=None) -> Terreno:
         hg, bioma = mundo.continente(mo, biomas)
         mundo.colar(hg, hr, i0, j0)
         mundo.colar(bioma, br, i0, j0)
+        mundo.arredores(hg, bioma, [(i0, j0, *hr.shape)], mo, biomas)
     else:
         grossa = Grade.pixels(mo.x - ox, mo.z - oz, RASTER, mo.forma[1], mo.forma[0])
         hg = relevo(grossa, terreno, ctx)

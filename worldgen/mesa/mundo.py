@@ -139,6 +139,53 @@ def continente(mo: Moldura, biomas: list[str]):
     return h, b
 
 
+ARREDOR = 1280      # até onde, em blocos, o chão da borda de uma região se estende para fora dela
+
+
+def arredores(altura, bioma, caixas: list[tuple[int, int, int, int]], mo: Moldura, biomas: list[str]) -> None:
+    """Fora das regiões o chão não cai de repente: ele sai da altura da borda e desce até o que o mapa-mãe tem ali (o
+    mar, se não há mapa-mãe) ao longo de ARREDOR blocos. Só cenário: sem água, árvore nem pele. Muda no lugar.
+
+    `caixas`: (linha, coluna, linhas, colunas) de cada região no raster, já coladas em `altura` e `bioma`."""
+    if not caixas:
+        return
+    from .terreno.campo import fbm
+    alc = ARREDOR // RASTER
+    r, c = altura.shape
+    i0, j0 = max(min(k[0] for k in caixas) - alc, 0), max(min(k[1] for k in caixas) - alc, 0)
+    i1 = min(max(k[0] + k[2] for k in caixas) + alc, r)
+    j1 = min(max(k[1] + k[3] for k in caixas) + alc, c)
+    dentro = np.zeros((i1 - i0, j1 - j0), dtype=bool)
+    for i, j, n, m in caixas:
+        dentro[i - i0:i - i0 + n, j - j0:j - j0 + m] = True
+    miolo = dentro.copy()
+    miolo[1:-1, 1:-1] = dentro[1:-1, 1:-1] & dentro[:-2, 1:-1] & dentro[2:, 1:-1] & dentro[1:-1, :-2] & dentro[1:-1, 2:]
+    bi, bj = np.nonzero(dentro & ~miolo)                     # os pixels da borda que dão para fora
+    hs, bs = altura[bi + i0, bj + j0], bioma[bi + i0, bj + j0]
+    fi, fj = np.nonzero(~dentro)
+    novo, perto = np.empty(len(fi)), np.empty(len(fi))
+    qual = np.empty(len(fi), dtype=np.int64)
+    X, Z = (fj + j0) * RASTER + mo.x, (fi + i0) * RASTER + mo.z
+    ti, tj = fi + 14 * fbm(X, Z, 5503, 400, 3), fj + 14 * fbm(X, Z, 5504, 400, 3)      # o limite de bioma ondula
+    for k in range(0, len(fi), 8192):                        # média da borda, com peso 1/d^3: sem riscos nem quinas
+        s = slice(k, k + 8192)
+        d2 = ((fi[s, None] - bi) ** 2 + (fj[s, None] - bj) ** 2).astype(np.float64)
+        w = d2 ** -1.5
+        novo[s] = (w @ hs) / w.sum(1)
+        qual[s] = ((ti[s, None] - bi) ** 2 + (tj[s, None] - bj) ** 2).argmin(1)
+        perto[s] = np.sqrt(d2.min(1)) * RASTER
+    solto = np.clip(perto / 160.0, 0, 1)                     # colado na borda não há ruído: a emenda é exata
+    u = np.clip((perto + 260 * solto * fbm(X, Z, 5501, 700, 3)) / ARREDOR, 0, 1)
+    u = np.where(perto >= ARREDOR, 1.0, u * u * (3 - 2 * u))
+    alvo = altura[fi + i0, fj + j0]
+    h = novo + (alvo - novo) * u + 16 * solto * (1 - u) * fbm(X, Z, 5502, 260, 4)
+    altura[fi + i0, fj + j0] = h
+    mar, costa = biomas.index("oldstories:mar"), biomas.index("oldstories:campina_costa")
+    da_borda = np.where((bs[qual] == mar) | (bs[qual] == costa), biomas.index("oldstories:campina"), bs[qual])
+    b = np.where(h <= mo.mar - 1, mar, np.where(h <= mo.mar + 4, costa, da_borda))
+    bioma[fi + i0, fj + j0] = np.where(u < 1, b, bioma[fi + i0, fj + j0])
+
+
 def colar(grade, recorte, i0: int, j0: int) -> None:
     """Põe o recorte na grade com o canto em (i0, j0), cortando o que sair dela."""
     r, c = grade.shape

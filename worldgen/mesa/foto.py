@@ -196,7 +196,7 @@ class Estudio:
         self.s.cmd(f"execute positioned {x} 0 {z} positioned over motion_blocking_no_leaves run "
                    "summon minecraft:marker ~ ~ ~ {Tags:[\"foto\"]}")
         r = ""
-        for _ in range(20):                      # o chunk forçado leva uns ticks para aceitar a entidade
+        for _ in range(300):                     # num mundo novo o chunk ainda vai ser gerado (até 30 s)
             r = self.s.cmd("data get entity @e[tag=foto,limit=1] Pos")
             if "[" in r:
                 break
@@ -208,7 +208,7 @@ class Estudio:
             raise RuntimeError(f"não achei o chão em ({x}, {z}): {r}")
         return float(n[-2])
 
-    def foto(self, p: Ponto, destino: Path, espera: int = 60) -> Path:
+    def foto(self, p: Ponto, destino: Path, espera: int = 240) -> Path:
         x, z = (int(c) for c in self.v.mundo(*p.de))
         y = p.y if p.y is not None else self.topo(x, z) + p.acima - 1.62      # a câmera do espectador fica nos olhos
         if len(p.para) == 3:
@@ -223,7 +223,9 @@ class Estudio:
         pedir = SAIDA / "pedir.json"
         tmp = SAIDA / "pedir.tmp"
         bruto = SAIDA / f"_{p.id}.png"
+        falta = bruto.with_suffix(".falta")
         bruto.unlink(missing_ok=True)
+        falta.unlink(missing_ok=True)
         tmp.write_text(json.dumps({"nome": bruto.stem, "olhar": list(alvo), "limpo": True, "fov": p.fov, "visao": p.visao,
                                    "paisagem": espera}), encoding="utf-8")
         tmp.replace(pedir)
@@ -232,6 +234,9 @@ class Estudio:
             time.sleep(0.05)
         if not bruto.exists():
             raise RuntimeError(f"a foto {p.id} não saiu; veja {self.jogo.LOGS / 'cliente.log'}")
+        if falta.exists():
+            print(f"  AVISO: {p.id} saiu com {falta.read_text()} chunks da vista ainda por carregar", flush=True)
+            falta.unlink()
         destino.parent.mkdir(parents=True, exist_ok=True)
         if destino.exists():
             destino.replace(destino.with_name(destino.stem + ".antes.png"))

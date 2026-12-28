@@ -6,10 +6,10 @@ o conjunto, e o que vem **depois** são os marcos, por cima do relevo já esculp
     - id: agua
       pincel: erosao
       passos: 90            # quanto tempo a água teve; mais passos, vales mais fundos
-      forca: 1.0            # o quanto cada passo cava
+      forca: 1.0            # o quanto cada passo cava: 1 vale suave, 2 garganta que entra pela escarpa. Não muda a altura do alto
       nascente: 4000        # blocos² de chuva para um córrego nascer: menos, mais sulcos na encosta
       macio: 0.25           # 0..0.9: o quanto a terra entre os rios se arredonda
-      soergue: 0.5          # o quanto a terra sobe enquanto a água cava (segura as alturas do esqueleto)
+      soergue: 0.5          # o quanto a terra repõe o que a água cava: menos, tudo baixa; o alto nunca passa do esqueleto
       talude: 1.35          # a encosta mais íngreme que fica em pé (blocos de altura por bloco)
       talude_varia: 0.55    # 0 = igual em toda parte; mais, trechos de paredão alternando com trechos de subida mansa
       queda: {para: oeste, blocos: 20}   # inclina a vitrine toda: os rios sabem para que lado correr
@@ -21,7 +21,7 @@ o conjunto, e o que vem **depois** são os marcos, por cima do relevo já esculp
         - {pontos: [[...], ...], fator: 0.2, borda: 60}
         - {pontos: [[...], ...], talude: 8}      # e onde a face fica em pé: 1.35 é encosta, 4 paredão, 8 penhasco
       estratos: {passo: 6, forca: 0.5}   # prateleiras na encosta de pedra
-      miudo: 1.0            # o ruído fino da encosta, em blocos
+      miudo: 1.0            # o acabamento de perto: face que avança e recua, degrau quebrado em manchas (0 = liso)
       celula: 4             # blocos por célula da conta (8 = rascunho, 4x mais rápido)
 
 A conta (Erosao.java) é feita uma vez para a vitrine inteira e fica em out/cache; recorte, prévia e grade grossa leem
@@ -141,7 +141,7 @@ def erodir(it: dict, antes: list[dict], ctx) -> Erodido:
     h = (h0 + 1.2 * fbm(X, Z, s, 90, 4) + np.random.default_rng(s & 0xFFFF).uniform(-0.2, 0.2, h0.shape)).astype("<f4")
     mar = float(ctx.nivel_do_mar)
     talude = float(it.get("talude", 1.35)) * np.exp(1.6 * float(it.get("talude_varia", 0.55)) * (fbm(X, Z, s + 31, 300, 3) - 0.05))
-    k = 0.05 * float(it.get("forca", 1.0)) * np.clip(1 + 0.6 * fbm(X, Z, s + 1, 480, 4), 0.25, 2.2)
+    k = 0.1 * float(it.get("forca", 1.0)) * np.clip(1 + 0.6 * fbm(X, Z, s + 1, 480, 4), 0.25, 2.2)
     for a in it.get("areas") or []:
         b = float(a.get("borda", 40))
         w = suave((dist_poligono(g, np.asarray(a["pontos"], float), b) + b) / (2 * b))
@@ -149,19 +149,25 @@ def erodir(it: dict, antes: list[dict], ctx) -> Erodido:
         if "talude" in a:
             talude = np.exp(np.log(talude) * (1 - w) + np.log(float(a["talude"])) * w)
     up = np.clip((h0 - mar - 3) / 80.0, 0, 1.3) * float(it.get("soergue", 0.5))
+    # a conta cava enquanto a terra sobe, e o alto acaba acima do desenho. No fim a altura é comprimida para voltar a ele:
+    # `volta` diz quanto, e o talude e as camadas entram na conta já esticados
+    passos = int(it.get("passos", 90))
+    volta = np.where(h0 > mar + 3, (h0 - mar) / np.maximum(h0 - mar + up * passos, 1e-3), 1.0)
+    volta = blur(volta, 3)
+    talude = talude / volta
     camadas = it.get("camadas") or []
-    tops = [float(c["topo"]) + float(c.get("ondula", 8)) * fbm(X, Z, s + 20 + i, 700, 3) for i, c in enumerate(camadas)]
+    tops = [mar + (float(c["topo"]) - mar) / volta + float(c.get("ondula", 8)) * fbm(X, Z, s + 20 + i, 700, 3) for i, c in enumerate(camadas)]
     saidas = sum(LADOS[x] for x in it.get("saidas") or [])
     with tempfile.TemporaryDirectory(prefix="erosao_") as tmp:
         ent, sai = Path(tmp) / "e.bin", Path(tmp) / "s.bin"
         with open(ent, "wb") as f:
-            f.write(struct.pack("<6i6f", nz, nx, int(it.get("passos", 90)), len(camadas), saidas, s & 0x7FFFFFFF, cel, 1.0,
+            f.write(struct.pack("<6i6f", nz, nx, passos, len(camadas), saidas, s & 0x7FFFFFFF, cel, 1.0,
                                 mar, 0.45,
                                 float(it.get("nascente", 4000)), min(float(it.get("macio", 0.25)), 0.9)))
             for m in (h, up, k, talude, *tops):
                 f.write(np.ascontiguousarray(m, dtype="<f4").tobytes())
             for c in camadas:
-                f.write(struct.pack("<2f", float(c["espessura"]), float(c.get("fator", 0.3))))
+                f.write(struct.pack("<2f", float(c["espessura"]) * 1.5, float(c.get("fator", 0.3))))
         r = subprocess.run([_java(), str(FONTE), str(ent), str(sai)], capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError(f"{it['id']}: a erosão falhou: {r.stderr.strip()[-400:]}")
@@ -170,6 +176,12 @@ def erodir(it: dict, antes: list[dict], ctx) -> Erodido:
     depois, area = (np.frombuffer(bruto, "<f4", n, 4 * n * i).reshape(nz, nx).copy() for i in (0, 1))
     escorre = np.frombuffer(bruto, "<i4", n, 8 * n).reshape(nz, nx).copy()
     cheia = np.frombuffer(bruto, "<f4", n, 12 * n).reshape(nz, nx).copy()
+    seco = depois >= cheia - 0.05
+    depois, cheia = (np.where(a > mar, mar + (a - mar) * volta, a).astype("f4") for a in (depois, cheia))
+    vai = np.where(escorre >= 0, escorre, np.arange(n).reshape(nz, nx))
+    while (sobe := cheia.reshape(-1)[vai] > cheia).any():       # `volta` muda de lugar para lugar: a água não pode subir
+        cheia = np.where(sobe, cheia.reshape(-1)[vai], cheia)
+    depois = np.where(seco, cheia, depois)
     # o que é côncavo amacia: o córrego de uma célula vira um valezinho e o pé da escarpa ganha o entulho dela
     liso = blur(depois.astype(np.float64), 1)
     depois = np.where((liso > depois) & (depois >= mar), depois + 0.6 * (liso - depois), depois).astype("f4")
@@ -189,12 +201,18 @@ def aplicar(h, g: Grade, it: dict, ctx, antes: list[dict]):
     miudo, est = float(it.get("miudo", 1.0)), it.get("estratos") or {}
     gz, gx = np.gradient(blur(e.depois.astype(np.float64), 1), e.celula)
     ingreme = np.hypot(gx, gz)
+    face = blur(ingreme, 3)                          # larga: o desvio não pode mudar de força de repente
     for i in range(0, h.shape[0], 256):             # aos pedaços: a grade fina de 3072 é grande
         sl = (slice(i, i + 256), slice(None))
         X, Z = g.malha(sl)
         px, pz = (X - e.x0) / e.celula, (Z - e.z0) / e.celula
         dentro = (px > 0) & (pz > 0) & (px < e.depois.shape[1] - 1) & (pz < e.depois.shape[0] - 1)
         cx, cz = np.clip(px, 0, e.depois.shape[1] - 1), np.clip(pz, 0, e.depois.shape[0] - 1)
+        if miudo:                                   # a face avança e recua, e a curva de nível treme: nada fica passado a pente
+            f = miudo * (0.45 + suave((sample_bicubic(face, cx, cz, 0.0) - 0.4) / 0.8)) / e.celula
+            cx = cx + f * (9 * fbm(X, Z, s + 8, 34, 3) + 4 * fbm(X, Z, s + 9, 11, 2))
+            cz = cz + f * (9 * fbm(X, Z, s + 10, 34, 3) + 4 * fbm(X, Z, s + 11, 11, 2))
+            cx, cz = np.clip(cx, 0, e.depois.shape[1] - 1), np.clip(cz, 0, e.depois.shape[0] - 1)
         novo = sample_bicubic(e.depois, cx, cz, 0.0)
         inc = suave((sample_bicubic(ingreme, cx, cz, 0.0) - 0.45) / 0.5)
         v = novo
@@ -206,6 +224,7 @@ def aplicar(h, g: Grade, it: dict, ctx, antes: list[dict]):
                 * suave(0.5 + 2.0 * fbm(X, Z, s + 7, 160, 2))     # em manchas: escada por toda parte cansa
         if miudo:
             v = v + miudo * (0.35 + 1.4 * inc) * fbm(X, Z, s + 6, 22, 3)
+            v = v + miudo * 0.9 * (1 - inc) * fbm(X, Z, s + 12, 13, 2)      # no manso, quebra o degrau em manchas
         out[sl] = np.where(dentro, v, h[sl])
     return out
 
@@ -395,7 +414,7 @@ def rios_yaml(lista) -> str:
         larg = _largura(r["area"])
         n = len(r["pontos"])
         linhas += [f"  - id: rio_{k + 1}" + (f"          # afluente do rio_{r['entra_em'] + 1}" if r["entra_em"] >= 0 else ""),
-                   f"    pontos: {json.dumps(r['pontos'])}", "    meandro: 4", "    trechos:",
+                   f"    pontos: {json.dumps(r['pontos'])}", "    meandro: 2", "    sinuosidade: 0", "    trechos:",
                    f"      - {{de: 0, largura: {max(larg * 0.45, 3):.0f}, profundidade: 1.5}}",
                    f"      - {{de: {n // 3}, largura: {max(larg * 0.75, 4):.0f}, profundidade: 2}}",
                    f"      - {{de: {2 * n // 3}, largura: {larg:.0f}, profundidade: {3 if larg > 12 else 2}}}"]

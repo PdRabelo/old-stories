@@ -101,3 +101,11 @@ def test_checar_explica():
         assert t in erros
     with pytest.raises(RuntimeError, match="não tem para onde sair"):
         erosao.erodir(AGUA, ESQUELETO[:1], Contexto(vitrine="p", nivel_do_mar=63, tamanho=(128, 128)))
+
+
+@pytest.mark.parametrize("forca", [0.5, 2.0])
+def test_o_alto_fica_na_altura_desenhada(forca):
+    e = erosao.erodir(dict(AGUA, passos=90, soergue=1.0, forca=forca), ESQUELETO, CTX)
+    alto = (e.antes > 100) & (e.area < 2000)                # longe dos córregos
+    d = (e.depois - e.antes)[alto]
+    assert abs(np.median(d)) < 4 and np.percentile(d, 95) < 8, "a erosão cava, não levanta"

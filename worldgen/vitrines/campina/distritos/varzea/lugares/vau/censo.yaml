@@ -1,0 +1,141 @@
+# O censo da rua do Vau: seis casas que não vivem uma sem a outra. Formato: worldgen/mesa/censo.py.
+# Só o usuário muda `estado` para aprovado.
+lugar: lugar:vau
+estado: rascunho
+assinatura: guardiã dos achados
+
+casas:
+  - id: casa_da_curandeira
+    proposito: curandeira
+    quando: agora
+    jogador: [curar, aprender, quest]
+    de_fora: >-
+      a casa mora entre as raízes do salgueiro maior; ervas penduradas de ponta-cabeça em cada raiz e, na porta, a rede rasgada
+      em que o jogador foi achado
+    aconteceu: >-
+      eram duas camas; este ano ela pôs mais três, de tábuas de caixote, para quem o rio traz, e o quarto avançou para fora da
+      raiz com um telhadinho novo
+    segredo: >-
+      Nísia nunca escreve receita nenhuma: "o que eu sei mora aqui", e bate na testa. O neto escreve tudo escondido, num
+      caderno debaixo da cama
+    moradores:
+      - {id: nisia, nome: Nísia, oficio: curandeira}
+      - {id: davi, nome: Davi, oficio: aprendiz de curandeiro}
+    recebe:
+      - {de: defumadouro, o_que: óleo de peixe para as pomadas}
+      - {de: casa_dos_achados, o_que: vidros e panos que ninguém procurou}
+      - {de: natureza, o_que: ervas da beira e casca de salgueiro para a febre}
+    vende: [jogador]
+    entorno: [canteiro de ervas em degraus de raiz, tacho no fogo de fora, três lençóis no varal, banco para quem espera]
+    incomodo: null
+
+  - id: casa_dos_achados
+    proposito: guarda dos achados do rio
+    quando: agora
+    jogador: [quest, troca, rumor]
+    de_fora: >-
+      objetos com etiqueta subindo pelas paredes até a cumeeira: botas, relógios, uma porta sem casa, um remo, uma gaiola; e dali
+      saem os fios para a árvore dos achados
+    aconteceu: >-
+      a coleção não coube mais, e um armário virou parede: do lado de fora se veem as gavetas, cada uma com um ano escrito
+    segredo: >-
+      o objeto mais velho da árvore, um sapato de criança, é dela. Zulmira também veio pelo rio, há sessenta anos, e espera até
+      hoje que alguém o reconheça. Ninguém na vila sabe
+    moradores:
+      - {id: zulmira, nome: Zulmira, oficio: guardiã dos achados}
+    recebe:
+      - {de: casa_do_balseiro, o_que: o que ele pesca com o gancho durante a travessia}
+      - {de: cordoaria, o_que: fio fino para pendurar na árvore}
+      - {de: casa_da_curandeira, o_que: pomada para os dedos tortos}
+    vende: [jogador]
+    entorno: [mesa de secar achados ao sol, pilha do que ainda não tem etiqueta, gralha que rouba etiquetas, escada de mão]
+    incomodo: null
+
+  - id: cordoaria
+    proposito: cordoaria
+    quando: agora
+    jogador: [comprar, vender, quest]
+    de_fora: >-
+      cordas compridas esticadas por cima da rua, de um gancho a outro, e tiras de casca de molho em tinas; na fachada, três
+      tocos de viga serrada onde havia uma varanda
+    aconteceu: >-
+      Bertina e o balseiro se separaram há quatro anos. Ele serrou a varanda, que tinha feito com as próprias mãos, e a levou
+    segredo: >-
+      ela ainda trança a corda da balsa com um fio vermelho no meio, como no tempo de casados. Diz que é para saber qual é a dele
+    moradores:
+      - {id: bertina, nome: Bertina, oficio: cordoeira}
+      - {id: lia, nome: Lia, oficio: menina de recados}
+    recebe:
+      - {de: casa_do_balseiro, o_que: casca de salgueiro da outra margem}
+      - {de: casa_dos_achados, o_que: corda velha para desfiar}
+    vende: [jogador, fora]
+    entorno: [roda de torcer corda no meio da rua, tinas de molho, novelos no parapeito, carretel gigante que virou mesa]
+    incomodo: null
+
+  - id: casa_do_balseiro
+    proposito: balsa
+    quando: agora
+    jogador: [viajar, rumor, quest]
+    de_fora: >-
+      palafita estreita e torta com uma varanda boa demais para ela, larga e entalhada, claramente feita para outra casa; a
+      balsa fica amarrada embaixo
+    aconteceu: >-
+      era o abrigo onde se esperava a balsa. Ele se mudou para lá com a varanda, um colchão e nenhum plano
+    segredo: >-
+      num poste da varanda há um risco por ano, na altura em que se vê a ilha no céu. Anselmo jura que ela anda. O risco deste
+      ano não coube no poste
+    moradores:
+      - {id: anselmo, nome: Anselmo, oficio: balseiro}
+    recebe:
+      - {de: cordoaria, o_que: a corda da travessia}
+      - {de: taverna_do_casco, o_que: a janta, fiado}
+    vende: [jogador, fora]
+    entorno: [balsa amarrada, gancho comprido, feixes de casca prontos para entregar, sino para chamar da outra margem]
+    incomodo: null
+
+  - id: defumadouro
+    proposito: peixe e defumação
+    quando: agora
+    jogador: [comprar, aprender, contrato]
+    de_fora: >-
+      fumaça azulada saindo por todas as frestas de uma torre baixa de tábua preta; jiraus com peixe aberto por cima da água e
+      cinco gatos embaixo
+    aconteceu: >-
+      pegou fogo duas vezes; a parte de baixo foi refeita em pedra e a de cima é a madeira queimada, que a mãe não deixa trocar
+      porque "dá gosto"
+    segredo: >-
+      a rede que Quintino diz que o Bocudo rasgou foi ele que cortou. Havia uma pessoa nela, de noite, e ele teve medo de puxar.
+      Desde então manda peixe de graça para a curandeira, e ela não sabe por quê
+    moradores:
+      - {id: quintino, nome: Quintino, oficio: pescador}
+      - {id: filo, nome: Dona Filó, oficio: defumadeira}
+    recebe:
+      - {de: cordoaria, o_que: rede e linha}
+      - {de: natureza, o_que: peixe do rio e lenha de salgueiro caída}
+      - {de: fora, o_que: sal do Porto}
+    vende: [jogador, fora]
+    entorno: [jiraus sobre a água, canoa emborcada, pilha de lenha, tábua de limpar peixe, cinco gatos]
+    incomodo: cheiro
+
+  - id: taverna_do_casco
+    proposito: taverna e posto da Guilda
+    quando: agora
+    jogador: [descansar, contrato, rumor]
+    de_fora: >-
+      o telhado é o casco da balsa antiga, emborcado, com a quilha para cima e musgo no lugar da tinta; na varanda, o quadro de
+      contratos da Guilda
+    aconteceu: >-
+      a balsa antiga encalhou numa cheia e ninguém conseguiu tirá-la dali. Rosária levantou paredes por baixo e abriu as portas
+    segredo: >-
+      Fausto cobre sempre o mesmo cartaz com os outros: uma lista de gente sumida rio acima. A Guilda mandou arrancar. Ele não
+      arrancou, só cobriu
+    moradores:
+      - {id: rosaria, nome: Rosária, oficio: taverneira}
+      - {id: fausto, nome: Fausto, oficio: atendente da Guilda}
+    recebe:
+      - {de: defumadouro, o_que: peixe defumado}
+      - {de: casa_da_curandeira, o_que: ervas para o licor de salgueiro}
+      - {de: fora, o_que: cerveja e farinha, que chegam de balsa}
+    vende: [jogador]
+    entorno: [mesas na rua embaixo do salgueiro, barris, âncora velha na porta, caixotes da última travessia]
+    incomodo: barulho

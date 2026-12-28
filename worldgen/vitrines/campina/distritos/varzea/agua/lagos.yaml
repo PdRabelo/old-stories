@@ -1,0 +1,13 @@
+# O remanso: a enseada parada atrás da ilha dos achados, onde os nenúfares cresceram do tamanho de praças.
+itens:
+  - id: remanso_do_vau
+    margem: junco
+    contorno: [[960, 1956], [1000, 1950], [1048, 1952], [1058, 1972], [1056, 1990], [1060, 2012], [1052, 2036], [1058, 2054], [1046, 2074], [1036, 2094],
+               [1016, 2096], [1002, 2080], [990, 2062], [982, 2040], [972, 2022], [970, 2002], [966, 1984], [960, 1970]]
+    nivel: 62
+    profundidade: 4
+    recorte: 0.6
+    ilhotas:
+      # a ilha dos achados
+      - [[986, 1984], [1000, 1974], [1020, 1972], [1036, 1979], [1038, 1994], [1024, 2004], [1004, 2004], [988, 1996]]
+    prainhas: [[1052, 2024], [982, 2034]]

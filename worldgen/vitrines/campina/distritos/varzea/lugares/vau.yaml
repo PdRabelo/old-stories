@@ -1,0 +1,11 @@
+id: vau
+tipo: vila
+nome: Vau
+estado: ficha
+posicao: {x: 1020, z: 2010}
+ficha:
+  economia: a última travessia rasa antes do mar; corda de casca de salgueiro, peixe defumado e a balsa
+  assinatura: três salgueiros gigantes, um deles carregado de objetos que o rio trouxe
+  diferenca: aqui ninguém joga fora o que o rio traz, nem gente
+  quest: o jogador acorda aqui, e os objetos da árvore são de quem perdeu a memória rio acima
+ligacoes: []

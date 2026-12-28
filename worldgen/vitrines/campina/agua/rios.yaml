@@ -3,22 +3,26 @@ itens:
   # Vem do Pântano, passa ao sul da cratera, cai na beira da capital, faz as curvas do Vau e sai no Porto.
   - id: rio_grande
     pontos: [[3096, 1650], [2860, 1720], [2600, 1590], [2420, 1640], [2210, 1500], [2040, 1560], [1880, 1420], [1700, 1490], [1580, 1440], [1510, 1462],
-             [1440, 1530], [1490, 1690], [1370, 1815], [1190, 1790], [1080, 1890], [990, 2000], [860, 1970], [760, 1850], [620, 1885], [480, 1850], [370, 1870]]
+             [1440, 1530], [1490, 1690], [1370, 1815], [1190, 1790], [1126, 1846], [1104, 1902], [1060, 1938], [1000, 1944], [940, 1936], [870, 1926], [760, 1850], [620, 1885], [480, 1850], [370, 1870]]
     meandro: 12
+    sinuosidade: 0.25                    # as curvas já estão nos pontos
     trechos:
       - {de: 0, largura: 20, profundidade: 3}
       - {de: 8, largura: 34, profundidade: 3}
-      - {de: 10, largura: 30, profundidade: 4, tipo: fundo}
+      - {de: 10, largura: 30, profundidade: 4, tipo: fundo}     # o poço no pé da queda
       - {de: 11, largura: 24, profundidade: 3}
-      - {de: 14, largura: 30, profundidade: 3}
-      - {de: 15, largura: 40, profundidade: 1, tipo: vau}
-      - {de: 16, largura: 30, profundidade: 3}
-      - {de: 19, largura: 44, profundidade: 4, tipo: fundo}
-    margens: {padrao: lama, trechos: [{de: 0, ate: 11, tipo: pedra}, {de: 15, ate: 16, tipo: areia}, {de: 16, ate: 18, tipo: junco}]}
+      - {de: 14, largura: 34, profundidade: 3}
+      - {de: 15, largura: 44, profundidade: 4, tipo: fundo}     # a balsa atravessa aqui
+      - {de: 17, largura: 48, profundidade: 3}
+      - {de: 18, largura: 52, profundidade: 1, tipo: vau}       # o vau que dá nome à vila
+      - {de: 19, largura: 40, profundidade: 3}
+      - {de: 20, largura: 30, profundidade: 3}
+      - {de: 22, largura: 44, profundidade: 4, tipo: fundo}
+    margens: {padrao: lama, trechos: [{de: 0, ate: 11, tipo: pedra}, {de: 18, ate: 19, tipo: areia}, {de: 19, ate: 21, tipo: junco}]}
 
   # Nasce no lago do Círculo e chega ao Vau.
   - id: afluente_do_circulo
-    pontos: [[640, 700], [700, 860], [660, 1030], [800, 1190], [790, 1380], [930, 1530], [935, 1700], [985, 1820], [1040, 1915]]
+    pontos: [[640, 700], [700, 860], [660, 1030], [800, 1190], [790, 1380], [930, 1530], [935, 1700], [985, 1820], [1030, 1912]]
     meandro: 12
     trechos: [{de: 0, largura: 9, profundidade: 2}, {de: 6, largura: 13, profundidade: 2}]
     margens: {padrao: junco}

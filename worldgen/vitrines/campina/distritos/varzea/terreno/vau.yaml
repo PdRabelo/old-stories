@@ -1,0 +1,6 @@
+# O chão do pedaço do Vau. A erosão fez o anfiteatro; aqui só se acertam os marcos.
+itens:
+  # O morrinho do salgueiro da curandeira: sobe um pouco mais, para a vista abrir sobre o rio.
+  - {id: morrinho_da_curandeira, pincel: colina, pontos: [[930, 1996], [950, 1990], [966, 2004], [960, 2024], [940, 2030], [926, 2014]], altura: 4}
+  # A bancada da rua, a leste do remanso: quase plana, com o chão ainda ondulado.
+  - {id: bancada_da_rua, pincel: suavizar, pontos: [[1056, 1964], [1100, 1962], [1128, 1990], [1126, 2036], [1096, 2052], [1062, 2044]]}

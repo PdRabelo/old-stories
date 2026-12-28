@@ -1,0 +1,12 @@
+# Os pontos fixos de foto do pedaço do Vau. Não mudar de lugar: servem para comparar antes e depois.
+itens:
+  - {id: vau_primeira_imagem, de: [958, 1996], acima: 2, para: [1024, 66, 1976], hora: manha, visao: 12, por_que: "o que o jogador vê ao atravessar a cortina de folhas"}
+  - {id: vau_remanso, de: [1006, 2050], acima: 2, para: [1024, 78, 1986], hora: tarde, visao: 12, por_que: "em pé num nenúfar, olhando a árvore dos achados"}
+  - {id: vau_da_balsa, de: [1050, 1900], acima: 3, para: [1040, 74, 1996], hora: manha, visao: 12, por_que: "quem chega pelo norte vê a vila do outro lado do rio"}
+  - {id: vau_rua, de: [1072, 1996], acima: 2, para: [1104, 72, 2024], hora: dia, visao: 12, por_que: "a rua com o salgueiro de teto"}
+  - {id: vau_do_alto, de: [1080, 2100], acima: 44, para: [1004, 60, 1984], hora: tarde, visao: 14, por_que: "o anfiteatro inteiro"}
+  - {id: vau_noite, de: [958, 2030], acima: 3, para: [1026, 70, 2010], hora: noite, visao: 12, por_que: "folhas e nenúfares acesos"}
+  - {id: vau_achados, de: [1010, 2001], acima: 1, para: [1022, 80, 1986], hora: entardecer, visao: 12, por_que: "embaixo da árvore dos achados, com os objetos pendurados"}
+  - {id: cena_lanterna, de: [955, 1971], acima: 3, para: [951, 65, 1965], hora: entardecer, visao: 8, por_que: "a canoa de quem subiu o rio"}
+  - {id: cena_varal, de: [911, 1996], acima: 2, para: [912, 75, 1988], hora: dia, visao: 8, por_que: "a roupa de quem o rio trouxe"}
+  - {id: cena_campeao, de: [1113, 2036], acima: 2, para: [1111, 69, 2028], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}

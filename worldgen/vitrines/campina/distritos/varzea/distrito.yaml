@@ -1,5 +1,8 @@
 id: varzea
 nome: Várzea do Vau
 lei: As plantas da água cresceram do tamanho de casas.
+bioma: oldstories:campina_varzea
+chao: relva_da_varzea
+borda: 26
 # Por enquanto só o pedaço de 300 x 300 do pedido (docs/CAMPINA_PEDIDO.md, 3.5) e uma folga para a beirada se misturar.
 contorno: [[846, 1800], [960, 1786], [1090, 1792], [1178, 1806], [1184, 1920], [1172, 2040], [1160, 2124], [1040, 2134], [910, 2126], [840, 2100], [832, 1960]]

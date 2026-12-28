@@ -2,6 +2,7 @@
 # Bioma novo entra no fim.
 #
 # Campos: color (prévia), surface (top/under/underwater), detail (amplitude do ruído fino, blocos),
+# particle {type, probability}, additions_sound {sound, tick_chance} (sons soltos), ambient_sound (contínuo),
 # steep (encosta íngreme: inclinação mínima, blocos do topo e quantos), trees (árvores com o filtro de
 # lote/estrada), vegetation (features vanilla). Minérios ficam em design/ores.yaml (W5).
 biomes:
@@ -287,6 +288,24 @@ biomes:
     surface: {top: minecraft:sand, under: minecraft:sandstone, underwater: minecraft:sand}
     detail: 0.0
     steep: {slope: 1.1, depth: 2, blocks: [[minecraft:sandstone, 3], [minecraft:stone, 1]]}
+
+  # Os distritos da Campina oficial (docs/MUNDO_METODO.md, 2.1): cada um com o seu céu, água, cor e som.
+  - id: oldstories:campina_varzea
+    color: "#7fc06a"
+    temperature: 0.8
+    downfall: 0.8
+    grass_color: "#7fbb55"
+    foliage_color: "#9cc650"
+    sky_color: "#86cbe6"
+    fog_color: "#cfe9d6"
+    water_color: "#45b5ae"
+    water_fog_color: "#1d5f5c"
+    particle: {type: minecraft:spore_blossom_air, probability: 0.0018}
+    additions_sound: {sound: oldstories:amb.varzea, tick_chance: 0.006}
+    surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:mud}
+    detail: 0.0
+    steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 3], [minecraft:mossy_cobblestone, 3], [minecraft:packed_mud, 2]]}
+    vegetation: [minecraft:patch_grass_plain]
 
 map:
   default: oldstories:campo

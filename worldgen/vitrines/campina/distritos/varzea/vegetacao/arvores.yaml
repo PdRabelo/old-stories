@@ -1,0 +1,85 @@
+# A várzea: plantas da água do tamanho de casas. Os três salgueiros e os nenúfares são feitos sob medida (gigantes.py).
+especies:
+  salgueiro_da_varzea:
+    gerador: salgueiro_gigante
+    log: minecraft:oak_wood
+    log2: minecraft:spruce_wood
+    leaves: minecraft:oak_leaves
+    height: 34
+    crown: 22
+    trunk: 3.4
+    boughs: 8
+    roots: 9
+    root_length: [9, 15]
+    luz: 14
+    esporos: 7
+    distancia: 34
+
+avulsas:
+  # A casa da curandeira fica entre as raízes do lado leste; a cortina abre para o rio e o remanso.
+  - {id: salgueiro_da_curandeira, especie: salgueiro_da_varzea, em: [940, 2004], ajuste: {height: 34, crown: 23, trunk: 4}}
+  # O teto da rua.
+  - {id: salgueiro_da_rua, especie: salgueiro_da_varzea, em: [1096, 2018], ajuste: {height: 40, crown: 27, trunk: 4.2, boughs: 9}}
+  # A árvore dos achados, na ilha.
+  - id: salgueiro_dos_achados
+    especie: salgueiro_da_varzea
+    em: [1022, 1986]
+    ajuste:
+      height: 27
+      crown: 18
+      trunk: 2.8
+      boughs: 7
+      root_length: [6, 10]
+      pendurados: 46
+      pendura: ["minecraft:lantern[hanging=true,waterlogged=false]", "minecraft:barrel[facing=down,open=false]", "minecraft:bell[attachment=ceiling,facing=north,powered=false]",
+                "minecraft:decorated_pot[cracked=false,facing=north,waterlogged=false]", "minecraft:oak_trapdoor[facing=north,half=top,open=true,powered=false,waterlogged=false]",
+                "minecraft:lantern[hanging=true,waterlogged=false]", "minecraft:cauldron", "minecraft:grindstone[face=ceiling,facing=east]", "minecraft:note_block",
+                "minecraft:lightning_rod[facing=down,powered=false,waterlogged=false]", "minecraft:chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=false,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=false,slot_5_occupied=true]"]
+
+# Do barranco da curandeira até a rua se vai de folha em folha: o passo entre elas é curto.
+nenufares:
+  - {id: folha_da_curandeira, em: [985, 2022], raio: 10, corte: 200, luz: 11}
+  - {id: folha_do_norte, em: [1003, 2014], raio: 7, corte: 280, luz: 11}
+  - {id: praca_da_agua, em: [1021, 2032], raio: 14, corte: 70, luz: 12, flor: true}
+  - {id: folha_da_rua, em: [1046, 2024], raio: 10, corte: 290, luz: 11}
+  - {id: folha_do_meio, em: [1002, 2050], raio: 9, corte: 160, luz: 11}
+  - {id: folha_do_fundo, em: [1026, 2064], raio: 11, corte: 20, luz: 11, flor: true}
+  - {id: folha_da_ilha, em: [975, 1990], raio: 7, corte: 250, luz: 11}
+  - {id: folha_do_rio, em: [1050, 1990], raio: 7, corte: 330, luz: 11}
+  - {id: folha_pequena_a, em: [1004, 2072], raio: 5, luz: 10}
+  - {id: folha_pequena_b, em: [1046, 2046], raio: 5, luz: 10}
+  - {id: folha_pequena_c, em: [990, 2040], raio: 4, luz: 9}
+  - {id: folha_pequena_d, em: [964, 1966], raio: 5, luz: 10}
+  - {id: folha_solta, em: [984, 1956], raio: 6, corte: 100, luz: 10}
+
+# O bosque que fecha a vista nos altos em volta, para o pedaço não acabar no campo pelado.
+bosques:
+  - id: mata_do_sul_do_vau
+    pontos: [[840, 2060], [910, 2066], [970, 2076], [1000, 2100], [1060, 2106], [1080, 2066], [1130, 2050], [1184, 2050], [1184, 2130], [1040, 2140], [840, 2130]]
+    especies: [[carvalho, 4], [carvalho_jovem, 2], [betula, 1]]
+    espaco: 10
+    densidade: 0.8
+  - id: mata_do_norte_do_vau
+    pontos: [[840, 1790], [984, 1790], [980, 1870], [1000, 1912], [940, 1908], [840, 1890]]
+    especies: [[carvalho, 4], [carvalho_jovem, 2], [salgueiro, 1]]
+    espaco: 11
+    densidade: 0.75
+  - id: mata_da_ponta
+    pontos: [[1024, 1796], [1130, 1800], [1090, 1850], [1072, 1912], [1036, 1912]]
+    especies: [[carvalho_jovem, 2], [betula, 2], [salgueiro, 1]]
+    espaco: 11
+    densidade: 0.6
+beira_agua:
+  - id: salgueiros_da_varzea
+    caixa: [840, 1790, 1184, 2130]
+    especies: [[salgueiro, 1]]
+    espaco: 24
+    densidade: 0.6
+    faixa: [2, 6]
+espalhadas:
+  - id: soltas_da_varzea
+    caixa: [840, 1790, 1184, 2130]
+    especies: [[carvalho, 2], [carvalho_jovem, 2], [betula, 1]]
+    espaco: 34
+    densidade: 0.4
+    longe_da_agua: 6

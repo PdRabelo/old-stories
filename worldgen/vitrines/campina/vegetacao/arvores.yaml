@@ -1,0 +1,106 @@
+# Árvores da Campina oficial. Formato: docs/MESA_TERRENO.md, seção 4. As espécies vêm do ensaio, já vistas no jogo.
+# Onde nascem: por enquanto só na Várzea (distritos/varzea/vegetacao). O resto da região entra na etapa 2.
+especies:
+  # O carvalho da campina: copa larga e achatada, galhos abertos, raízes à mostra.
+  carvalho:
+    gerador: galhada
+    log: minecraft:oak_log
+    leaves: minecraft:oak_leaves
+    height: [12, 17]
+    trunk: [1, 2]
+    lean: 0.08
+    roots: [3, 5]
+    root_length: 5
+    branches: [4, 6]
+    branch_height: [0.45, 0.8]
+    branch_length: [4, 6]
+    branch_rise: 0.4
+    tuft: [3, 4]
+    crown: [5, 7]
+    squash: 0.55
+    variantes: 12
+    distancia: 11
+
+  # O carvalho novo: a mesma forma, menor (dá escala ao lado dos grandes).
+  carvalho_jovem:
+    gerador: galhada
+    log: minecraft:oak_log
+    leaves: minecraft:oak_leaves
+    height: [7, 10]
+    trunk: [1, 1]
+    lean: 0.1
+    roots: [2, 4]
+    root_length: 4
+    branches: [3, 4]
+    branch_height: [0.5, 0.8]
+    branch_length: [2, 4]
+    branch_rise: 0.5
+    tuft: [2, 3]
+    crown: [3, 5]
+    squash: 0.6
+    variantes: 10
+    distancia: 6
+
+  # A bétula: alta e fina, copa estreita e mais alta que larga.
+  betula:
+    gerador: galhada
+    log: minecraft:birch_log
+    leaves: minecraft:birch_leaves
+    height: [12, 17]
+    trunk: [1, 1]
+    lean: 0.04
+    roots: [2, 3]
+    root_length: 4
+    branches: [3, 5]
+    branch_height: [0.4, 0.85]
+    branch_length: [2, 3]
+    branch_rise: 0.8
+    tuft: [2, 3]
+    crown: [3, 4]
+    squash: 1.1
+    variantes: 10
+    distancia: 5
+
+  # A macieira do pomar: baixa e torta, galhos abrindo cedo, copa larga com flor e fruto.
+  macieira:
+    gerador: galhada
+    log: minecraft:oak_log
+    leaves: minecraft:oak_leaves
+    flor: minecraft:flowering_azalea_leaves
+    flor_fracao: 0.22
+    height: [5, 7]
+    trunk: [1, 1]
+    lean: 0.14
+    roots: [2, 4]
+    root_length: 4
+    branches: [3, 5]
+    branch_height: [0.35, 0.6]
+    branch_length: [3, 4]
+    branch_rise: 0.35
+    tuft: [2, 3]
+    crown: [3, 4]
+    squash: 0.5
+    variantes: 10
+    distancia: 6
+
+  # O salgueiro: tronco torto, galhos compridos e baixos, copa clara em cúpula e a cortina caindo até a água.
+  salgueiro:
+    gerador: galhada
+    log: minecraft:oak_log
+    leaves: minecraft:azalea_leaves
+    choro: 0.45
+    height: [9, 12]
+    trunk: [1, 2]
+    lean: 0.16
+    roots: [4, 6]
+    root_length: 6
+    branches: [4, 6]
+    branch_height: [0.6, 0.85]
+    branch_length: [4, 6]
+    branch_rise: 0.25
+    tuft: [3, 4]
+    crown: [5, 6]
+    squash: 0.4
+    vines: 0.05
+    variantes: 10
+    distancia: 12

@@ -1,4 +1,170 @@
 {
+  "amb.varzea": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/frog/idle1",
+        "volume": 0.45,
+        "pitch": 1.0,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/frog/idle2",
+        "volume": 0.45,
+        "pitch": 1.0,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/frog/idle3",
+        "volume": 0.45,
+        "pitch": 1.0,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/frog/idle4",
+        "volume": 0.45,
+        "pitch": 1.0,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/frog/idle5",
+        "volume": 0.45,
+        "pitch": 1.0,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/frog/idle6",
+        "volume": 0.45,
+        "pitch": 1.0,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/frog/idle7",
+        "volume": 0.45,
+        "pitch": 1.0,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/frog/idle8",
+        "volume": 0.45,
+        "pitch": 1.0,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/parrot/idle1",
+        "volume": 0.22,
+        "pitch": 1.15,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/parrot/idle2",
+        "volume": 0.22,
+        "pitch": 1.15,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/parrot/idle3",
+        "volume": 0.22,
+        "pitch": 1.15,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/parrot/idle4",
+        "volume": 0.22,
+        "pitch": 1.15,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/parrot/idle5",
+        "volume": 0.22,
+        "pitch": 1.15,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:mob/parrot/idle6",
+        "volume": 0.22,
+        "pitch": 1.15,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:block/hanging_sign/step1",
+        "volume": 0.5,
+        "pitch": 0.8,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:block/hanging_sign/step2",
+        "volume": 0.5,
+        "pitch": 0.8,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:block/hanging_sign/step3",
+        "volume": 0.5,
+        "pitch": 0.8,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:block/hanging_sign/step4",
+        "volume": 0.5,
+        "pitch": 0.8,
+        "weight": 5
+      },
+      {
+        "name": "minecraft:block/chain/step1",
+        "volume": 0.35,
+        "pitch": 0.75,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:block/chain/step2",
+        "volume": 0.35,
+        "pitch": 0.75,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:block/chain/step3",
+        "volume": 0.35,
+        "pitch": 0.75,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:block/chain/step4",
+        "volume": 0.35,
+        "pitch": 0.75,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:block/chain/step5",
+        "volume": 0.35,
+        "pitch": 0.75,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:block/chain/step6",
+        "volume": 0.35,
+        "pitch": 0.75,
+        "weight": 3
+      },
+      {
+        "name": "minecraft:block/bell/bell_use01",
+        "volume": 0.06,
+        "pitch": 1.2,
+        "weight": 1
+      },
+      {
+        "name": "minecraft:liquid/water",
+        "volume": 0.25,
+        "pitch": 1.0,
+        "weight": 4
+      },
+      {
+        "name": "minecraft:block/amethyst/shimmer",
+        "volume": 0.18,
+        "pitch": 1.0,
+        "weight": 3
+      }
+    ]
+  },
   "fx.arcane_barrier_hit": {
     "sounds": [
       {

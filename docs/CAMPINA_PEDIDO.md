@@ -146,13 +146,22 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 | Etapa | Situação | Commit |
 |---|---|---|
 | Pedido | aprovado em 2026-12-28 | eb83cc7 |
-| Um pedaço do Vau, pronto | começado: desenho grosso no mapa | |
+| Desenho grosso da campina, só no mapa | feito: relevo, costa, rios e o lago do Círculo; água sem problema na checagem | `Campina: o desenho grosso da região` |
+| Pedaço do Vau: chão, água, árvores, céu, som, estradas, 3 cenas | feito, com fotos do jogo nos pontos fixos | `Vau: salgueiros gigantes` |
+| Pedaço do Vau: censo da rua | **em rascunho, esperando o usuário aprovar**: [`censo.yaml`](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml) | |
+| Pedaço do Vau: as seis casas, o mercado nos nenúfares, a balsa | só depois do censo aprovado | |
+| Teto do mundo em y 575 no exportador | antes do primeiro `construir` | |
 | Chão da campina inteira | | |
 | O resto, por lugar | | |
 
 ## 5. O que o agente decidiu sozinho
 
 - 2026-12-28: a casa da rua que faltava no plano antigo, o curtume, fica fora do pedaço: cheira, e vai rio abaixo.
+- 2026-12-28: a ilha dos achados fica na boca do remanso, e atravessa-se da curandeira até a rua de nenúfar em nenúfar; quem não
+  quer pular tem uma trilha em volta.
+- 2026-12-28: a noite acende com luzes invisíveis dentro das folhas e da água (de dia não se veem). Não há bloco novo ainda.
+- 2026-12-28: a queda da capital está com uns 17 blocos no desenho grosso. Cresce quando a capital for esculpida.
+- 2026-12-28: três cenas novas, da história do Vau: a lanterna de quem subiu o rio, o varal do rio e o campeão de palha.
 - 2026-12-28: o teto do mundo sobe antes do primeiro `construir`, porque foi testado e não custou nada no servidor.
 
 ## 6. Perguntas e respostas
@@ -180,3 +189,5 @@ sugestão recomendada).
 | 2026-12-28 | O jeito do Porto | Duas metades: falésia e praia | respondida |
 | 2026-12-28 | O que não pode ter e o que vem do `ensaio` | "ok" para a lista da seção 3.4, o labirinto com santuário e o arco | respondida |
 | 2026-12-28 | Aprovar o pedido, com a seção 3.5 | "Aprovo. Manda bala" | respondida |
+| 2026-12-28 | Aprovar o censo da rua do Vau (nomes, parentes, brigas, segredos) | | esperando |
+| 2026-12-28 | Forjar um bloco próprio de nenúfar, com nervuras que acendem à noite (hoje a folha é tapete do jogo) | | esperando |

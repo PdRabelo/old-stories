@@ -141,7 +141,7 @@ def plano(v, obras: bool = True) -> Plano:
                 pl.notas.append(f"{mid}: {classe} curta demais ({_comprimento(pts):.0f} blocos), ignorada")
                 continue
             larg = int(m.get("largura", LARGURA[classe]))
-            pl.estradas.append({"id": mid, "classe": classe, "pontos": pts, "largura": larg})
+            pl.estradas.append({"id": mid, "classe": classe, "pontos": pts, "largura": larg, "chao": m.get("chao", classe)})
         elif tipo == "linha" and classe == "rio":
             if _comprimento(pts) < 16:
                 pl.notas.append(f"{mid}: rio curto demais ({_comprimento(pts):.0f} blocos), ignorado")
@@ -208,7 +208,7 @@ def plano(v, obras: bool = True) -> Plano:
     for e in pl.estradas:
         pl.relevo.append({"id": f"marca_{e['id']}", "pincel": "estrada", "pontos": e["pontos"],
                           "largura": e["largura"], "ombro": 4 if e["classe"] == "estrada" else 3})
-        pl.chao.append({"id": f"marca_{e['id']}_leito", "tipo": e["classe"], "linha": e["pontos"],
+        pl.chao.append({"id": f"marca_{e['id']}_leito", "tipo": e.get("chao", e["classe"]), "linha": e["pontos"],
                         "largura": e["largura"], "borda": 0.8})
     return pl
 

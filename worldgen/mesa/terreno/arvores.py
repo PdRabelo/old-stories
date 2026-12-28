@@ -10,7 +10,8 @@ tufos, copa achatada) em qualquer tamanho, com `flor` e `choro` por cima. Os ger
 - `espalhadas`: árvores soltas pelo campo aberto, só nos tipos de chão pedidos;
 - `beira_agua`: ao longo das margens (salgueiros), entre `faixa: [min, max]` blocos da água, só nos tipos de
   margem de `margens` (se houver);
-- `avulsas`: uma árvore num ponto marcado (a árvore-marco).
+- `avulsas`: uma árvore num ponto marcado (a árvore-marco);
+- `nenufares`: folhas do tamanho de praças, boiando na água, em que se pisa (gigantes.py).
 
 Regras de todas: não nasce na água nem na encosta de pedra, nem a menos de `longe_da_agua` blocos da água
 (salvo beira_agua), nem em praia; o tronco não fica a menos de `distancia` (da espécie) de outro tronco. As
@@ -28,10 +29,11 @@ from osw.build.template import State, Template
 from osw.core.items import Piece
 from osw.core.seeds import Rng, seed
 
+from . import gigantes
 from .campo import Grade, dentro
 
 RAIZ = 3                 # o tronco desce 3 blocos no chão (encosta não deixa vão)
-GERADORES = ("galhada", "gigante", "carvalho", "betula", "macieira", "salgueiro")
+GERADORES = ("galhada", "gigante", "carvalho", "betula", "macieira", "salgueiro", "salgueiro_gigante")
 
 
 def _folha(nome):
@@ -292,7 +294,7 @@ def checar(veg: dict) -> list[str]:
         if sp.get("gerador") not in GERADORES:
             erros.append(f"arvores.yaml: espécie '{k}' com gerador '{sp.get('gerador')}' "
                          f"(use {', '.join(GERADORES)})")
-        elif sp["gerador"] in ("galhada", "gigante"):
+        elif sp["gerador"] in ("galhada", "gigante", "salgueiro_gigante"):
             if not sp.get("base") and not (sp.get("log") and sp.get("leaves")):
                 erros.append(f"arvores.yaml: espécie '{k}' sem log/leaves (ou base)")
         elif not (sp.get("tronco") and sp.get("folha")):
@@ -305,6 +307,11 @@ def checar(veg: dict) -> list[str]:
             for s in usadas:
                 if s not in sps:
                     erros.append(f"arvores.yaml: {grupo} '{g.get('id')}' usa '{s}', que não está em especies")
+                elif sps[s].get("gerador") == "salgueiro_gigante" and grupo != "avulsas":
+                    erros.append(f"arvores.yaml: {grupo} '{g.get('id')}': '{s}' é feito sob medida, só em avulsas")
+    for n in cfg.get("nenufares") or []:
+        if not n.get("id") or len(n.get("em") or []) != 2:
+            erros.append(f"arvores.yaml: nenufares '{n.get('id')}' precisa de id e em: [x, z]")
     return erros
 
 
@@ -336,6 +343,7 @@ class _Plantio:
         self.tz, self.tx = tz, tx
         self.cel = 4
         self.troncos: dict[tuple[int, int], list[tuple[int, int, float]]] = {}
+        self.maior = 0.0                 # a maior distância pedida por um tronco já plantado
         self.out = Arvores()
         self.var = {}
         praia = chao.tipos.index("praia") if "praia" in chao.tipos else -1
@@ -357,13 +365,26 @@ class _Plantio:
 
     def livre(self, x, z, dist):
         cx, cz = x // self.cel, z // self.cel
-        r = int(math.ceil(dist / self.cel)) + 1
+        r = int(math.ceil(max(dist, self.maior) / self.cel)) + 1      # o vizinho pode pedir mais espaço do que esta
         for i in range(cx - r, cx + r + 1):
             for j in range(cz - r, cz + r + 1):
                 for (ox, oz, od) in self.troncos.get((i, j), ()):
                     if math.hypot(ox - x, oz - z) < max(dist, od):
                         return False
         return True
+
+    def superficie(self, x, z):
+        """O primeiro ar da coluna: em cima do chão ou da água."""
+        x, z = min(max(int(x), 0), self.tx - 1), min(max(int(z), 0), self.tz - 1)
+        return int(max(self.c.y[z, x], self.c.agua[z, x])) + 1
+
+    def sob_medida(self, sid, grupo, x, z, y, t: Template, dist):
+        """Uma planta feita para este ponto: um template só dela, sem rotação."""
+        nome = f"{sid}_{grupo}"
+        self.var[nome] = self.out.variantes[nome] = [t]
+        self.out.plantadas.append(Plantada(x, z, y, nome, 0, grupo))
+        self.troncos.setdefault((x // self.cel, z // self.cel), []).append((x, z, dist))
+        self.maior = max(self.maior, dist)
 
     def plantar(self, x, z, sid, grupo, rng: Rng, longe_da_agua=3, faixa_agua=None, tipos_chao=None,
                 declive=2):
@@ -392,6 +413,7 @@ class _Plantio:
         v = rng.int_between(0, len(vs) - 1)
         self.out.plantadas.append(Plantada(x, z, int(y0.min()), sid, v, grupo))
         self.troncos.setdefault((x // self.cel, z // self.cel), []).append((x, z, dist))
+        self.maior = max(self.maior, dist)
         return True
 
 
@@ -415,6 +437,15 @@ def plantar(chao, veg: dict, vitrine_id: str) -> Arvores:
         rng = Rng(p.sem, "avulsa", a["id"])
         x, z = a["em"]
         ok = False
+        sp = sps[a["especie"]]
+        if sp["gerador"] == "salgueiro_gigante":        # exatamente ali, com a cortina medida no chão em volta
+            y = int(chao.y[z, x])
+            livre = [(x0 - x, z0 - z, x1 - x, z1 - z, yl - y - 1) for x0, z0, x1, z1, yl in a.get("livre") or []]
+            t = gigantes.salgueiro({**sp, **(a.get("ajuste") or {})}, rng,
+                                   lambda dx, dz: p.superficie(x + dx, z + dz) - y - 1, livre)
+            p.sob_medida(a["especie"], a["id"], x, z, y, t, float(sp.get("distancia", 14)))
+            conta(a["id"], True)
+            continue
         for k in range(40):                     # procura um chão bom perto do ponto
             dx = 0 if k == 0 else rng.int_between(-8, 8)
             dz = 0 if k == 0 else rng.int_between(-8, 8)
@@ -424,6 +455,14 @@ def plantar(chao, veg: dict, vitrine_id: str) -> Arvores:
         conta(a["id"], ok)
         if not ok:
             p.out.notas.append(f"avulsa {a['id']}: não achou chão em ({x}, {z})")
+
+    for n in cfg.get("nenufares") or []:
+        x, z = n["em"]
+        if not chao.molhado[z, x]:
+            p.out.notas.append(f"nenúfar {n['id']}: ({x}, {z}) não é água")
+            continue
+        p.sob_medida("nenufar", n["id"], x, z, int(chao.agua[z, x]), gigantes.nenufar(n, Rng(p.sem, "nenufar", n["id"])), 1.0)
+        conta("nenufares", True)
 
     for po in cfg.get("pomares") or []:
         rng = Rng(p.sem, "pomar", po["id"])

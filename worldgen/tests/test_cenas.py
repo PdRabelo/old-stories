@@ -60,7 +60,8 @@ def test_sugerir(vitrine):
     pl, h, ag = _chao()
     novas = cenas.sugerir(vitrine, 12, montado=(pl, h, ag))
     assert len(novas) >= 8 and novas == cenas.sugerir(vitrine, 12, montado=(pl, h, ag))      # mesma vitrine, mesmos lugares
-    assert {n["alvo"].rsplit("_", 1)[0] for n in novas} == {f"cena:{c}" for c in cenas.biblioteca()}
+    # todas as que servem em qualquer lugar; as de um distrito só (a várzea não existe no ensaio), nenhuma
+    assert {n["alvo"].rsplit("_", 1)[0] for n in novas} == {f"cena:{c}" for c, d in cenas.biblioteca().items() if not d.get("distritos")}
     for i, a in enumerate(novas):
         x, z = a["pontos"][0]
         assert not np.isfinite(ag.nivel[z, x]) and abs(x - 1500) > 2

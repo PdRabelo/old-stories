@@ -123,6 +123,14 @@ def _biome(world: World, b) -> dict:
         effects["grass_color"] = _color(s["grass_color"])
     if "foliage_color" in s:
         effects["foliage_color"] = _color(s["foliage_color"])
+    # o ar do lugar: pó no ar, som de fundo e sons soltos. `sound` pode ser do jogo ou do sounds.json do mod
+    if "particle" in s:
+        effects["particle"] = {"options": {"type": s["particle"]["type"]}, "probability": float(s["particle"]["probability"])}
+    if "additions_sound" in s:
+        effects["additions_sound"] = {"sound": {"sound_id": s["additions_sound"]["sound"]},
+                                      "tick_chance": float(s["additions_sound"]["tick_chance"])}
+    if "ambient_sound" in s:
+        effects["ambient_sound"] = {"sound_id": s["ambient_sound"]}
     return {"has_precipitation": bool(s.get("precipitation", True)), "temperature": float(s["temperature"]),
             "downfall": float(s["downfall"]), "effects": effects,
             "spawners": {}, "spawn_costs": {}, "carvers": {}, "features": features}

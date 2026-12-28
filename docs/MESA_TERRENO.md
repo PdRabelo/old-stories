@@ -120,8 +120,12 @@ Tipos da Campina: `campo`, `campo_florido`, `pasto`, `terra_batida`, `lama`, `ju
   - `betula`: coluna estreita;
   - `macieira`: tronco curto, copa larga e baixa; uma fração das folhas vira `flor`;
   - `salgueiro`: copa em cúpula e uma cortina de folha caindo, com cipó na ponta;
-  - `gigante`: o gerador das árvores gigantes do `osw`, com `base` numa espécie de `design/flora`.
+  - `gigante`: o gerador das árvores gigantes do `osw`, com `base` numa espécie de `design/flora`;
+  - `salgueiro_gigante` (`terreno/gigantes.py`, 2026-12-28): só em `avulsas`, feito sob medida para o ponto. A cortina acaba perto
+    do chão de verdade, na subida e na descida; `livre` segura a copa fora de uma casa; `luz` acende a folha à noite;
+    `pendura` põe objetos em corrente. Campos no topo do arquivo.
 - Onde nascem, nesta ordem (o marco tem prioridade):
+  - `nenufares`: folhas do tamanho de praças em que se pisa (`em`, `raio`, `corte`, `flor`, `luz`; `terreno/gigantes.py`);
   - `avulsas`: a árvore-marco em `em`; procura chão bom a até 8 blocos;
   - `pomares`: fileiras num retângulo girado;
   - `bosques`: contorno, espécies com peso, `espaco`, `densidade`;

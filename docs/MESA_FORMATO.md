@@ -173,6 +173,7 @@ Escritas pela página da mesa (E4, [`MESA_PAGINA.md`](MESA_PAGINA.md)) e pela IA
 | `autor` | `usuario` ou `ia`: as propostas da IA ficam numa camada própria |
 | `estado` | `proposta` → `aceita` → `feita`, ou `descartada`. O que o usuário marca já nasce `aceita`; o que a IA propõe nasce `proposta` e o usuário aceita ou descarta. A IA põe `feita` depois de construir |
 | `classe` | área: `lote`, `assentamento`, `plantacao`, `pasto`, `bosque`, `campo_florido`, `praca`, `nao_construir`, `outra`; linha: `estrada`, `trilha`, `cerca`, `muro`, `rio`, `escarpa`, `costa`, `outra`; área também `lago` (escarpa, costa e lago são traçados do mapa: a página desenha, o `construir` ainda não usa) |
+| `chao` | opcional, em `estrada` e `trilha`: o tipo de chão do leito (`vegetacao/chao.yaml`); sem ele, `estrada` ou `trilha` |
 | `alvo` | só em `posicao`: `construcao:<id>`, ou `cena:<versão>` para uma cena de `worldgen/cenas/` (`mesa/cenas.py`) |
 | `texto` | o que o alfinete diz; nas outras, uma nota |
 | `alvo`, `rotacao` | `posicao`: `construcao:<id>` e 0/90/180/270 (horário, como o jogo; 0 = porta para o sul). O ponto é a origem da obra (o `(0, 0)` do `<id>.py`) |

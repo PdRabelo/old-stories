@@ -312,7 +312,9 @@ def rios(e: Erodido, tamanho, mar: float, area_min: float = 250_000, maximo: int
         dono[linha] = k
         inicio = [rc[boca]] if pai >= 0 or rc[boca] >= 0 else []
         pts = [(e.x0 + (a % c) * e.celula, e.z0 + (a // c) * e.celula) for a in reversed([*inicio, *linha])]
-        out.append({"pontos": _simplificar(pts, 10.0), "area": float(A[boca]), "entra_em": pai})
+        out.append({"pontos": _simplificar(_sem_laco(pts, _largura(A[boca])), 6.0), "area": float(A[boca]), "entra_em": pai})
+        if pai >= 0:                                # o rio de quem recebe foi arredondado: a foz vai até onde ele está
+            out[-1]["pontos"].append(_mais_perto(out[pai]["pontos"], out[-1]["pontos"][-1]))
         for a in linha[1:]:
             i, j = divmod(a, c)
             for di in (-1, 0, 1):
@@ -322,6 +324,46 @@ def rios(e: Erodido, tamanho, mar: float, area_min: float = 250_000, maximo: int
                     if 0 <= u < r and 0 <= w < c and rc[b] == a and dono[b] < 0 and A[b] >= area_min and b != sobe[a]:
                         fila.append((A[b], int(b), k))
     return out
+
+
+def _largura(area: float) -> float:
+    return float(np.clip(np.sqrt(area) / 95, 4, 26))
+
+
+def _sem_laco(pts, largura: float):
+    """O caminho da água anda de célula em célula e se dobra em cotovelos menores que o próprio rio. Corta o laço em que
+    o rio encostaria nele mesmo e arredonda as curvas para o tamanho dele. As pontas (nascente e foz) não saem do lugar."""
+    p = np.asarray(pts, float)
+    perto, i = 2.6 * largura + 14, 0
+    fica = []
+    while i < len(p):
+        fica.append(i)
+        s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p[i:], axis=0).T))])
+        d = np.hypot(*(p[i:] - p[i]).T)
+        volta = np.nonzero((d < perto) & (s > 2.2 * perto))[0]
+        i += int(volta[-1]) if len(volta) else 1
+    p = p[fica]
+    passo = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+    if passo[-1] < 8:
+        return p
+    t = np.linspace(0, passo[-1], max(int(passo[-1] / 4), 2))
+    p = np.column_stack([np.interp(t, passo, p[:, k]) for k in (0, 1)])
+    r = max(int(1.3 * largura / 4), 2)
+    for _ in range(2):
+        q = np.pad(p, ((r, r), (0, 0)), mode="edge")
+        m = np.column_stack([np.convolve(q[:, k], np.ones(2 * r + 1) / (2 * r + 1), "valid") for k in (0, 1)])
+        w = np.clip(np.minimum(np.arange(len(p)), np.arange(len(p))[::-1]) / (2 * r), 0, 1)[:, None]
+        p = p * (1 - w) + m * w
+    return p
+
+
+def _mais_perto(linha, p) -> list[int]:
+    """O ponto da linha mais perto de p."""
+    q, p = np.asarray(linha, float), np.asarray(p, float)
+    a, d = q[:-1], np.diff(q, axis=0)
+    t = np.clip(((p - a) * d).sum(1) / np.maximum((d ** 2).sum(1), 1e-9), 0, 1)
+    c = a + d * t[:, None]
+    return [int(round(v)) for v in c[np.hypot(*(c - p).T).argmin()]]
 
 
 def _simplificar(pts, tol: float):
@@ -350,7 +392,7 @@ def rios_yaml(lista) -> str:
     linhas = ["# Tirados da drenagem da erosão (`mesa relevo erosao`). Correm no fundo dos vales que a água abriu.",
               "# Pode editar: nomes, larguras, vaus, margens. O principal vem primeiro.", "itens:"]
     for k, r in enumerate(lista):
-        larg = float(np.clip(np.sqrt(r["area"]) / 95, 4, 26))
+        larg = _largura(r["area"])
         n = len(r["pontos"])
         linhas += [f"  - id: rio_{k + 1}" + (f"          # afluente do rio_{r['entra_em'] + 1}" if r["entra_em"] >= 0 else ""),
                    f"    pontos: {json.dumps(r['pontos'])}", "    meandro: 4", "    trechos:",

@@ -6,19 +6,22 @@
 
 ## 0. Leia primeiro, se você é o agente que vai executar
 
-1. Este documento manda na ordem, nos papéis e nos portões. Os outros mandam no ofício: relevo
+1. Este documento manda na ordem, nos papéis e nas paradas. Os outros mandam no ofício: relevo
    ([`MESA_RELEVO_LICOES.md`](MESA_RELEVO_LICOES.md), [`MESA_RELEVO_ESTILO.md`](MESA_RELEVO_ESTILO.md)), pincéis
    ([`MESA_PINCEIS.md`](MESA_PINCEIS.md)), obra ([`MESA_OBRA.md`](MESA_OBRA.md), [`MESA_CADERNO.md`](MESA_CADERNO.md)).
-2. Não pule portão. Os marcados com **U** são do usuário, e só ele aprova.
-3. O trabalho é um lugar bom por vez. A campina apagada tinha 87 pontos no mapa e nenhum trecho pronto.
-4. **A F0 (ferramentas) está pronta desde 2026-12-27.** O próximo passo é a F1 (seções 8 e 9.6). Não refaça ferramenta:
-   a seção 7 diz o comando de cada uma. Os comandos rodam de dentro de `worldgen/`: `python -m mesa --vitrine <id> ...`.
+2. **O que construir está em [`CAMPINA_PEDIDO.md`](CAMPINA_PEDIDO.md)**, escrito com o usuário. Se o `estado` dele não for
+   `aprovado`, pare e avise: não invente a campina.
+3. São três paradas (seção 8). Entre uma e outra, siga sem perguntar. Só o usuário libera uma parada.
+4. **Uma versão de cada coisa.** Não faça variações para escolher: decida pelo pedido, faça uma vez e corrija.
+5. O trabalho é um lugar bom por vez. A campina apagada tinha 87 pontos no mapa e nenhum trecho pronto.
+6. **As ferramentas estão prontas desde 2026-12-27.** Não refaça nenhuma: a seção 7 diz o que cada uma faz, e a 7.1, quando
+   usar. Os comandos rodam de dentro de `worldgen/`: `python -m mesa --vitrine <id> ...`.
 
 ## 1. O que deu errado
 
 | Causa | Prova | O que muda |
 |---|---|---|
-| Relevo feito de formas empilhadas num plano, cada uma com ruído próprio | `git show c104c99:worldgen/vitrines/campina/terreno/formas.yaml`; o `ensaio` tem o mesmo problema | A água esculpe o conjunto (F1). Pincel só para marco |
+| Relevo feito de formas empilhadas num plano, cada uma com ruído próprio | `git show c104c99:worldgen/vitrines/campina/terreno/formas.yaml`; o `ensaio` tem o mesmo problema | A água esculpe o conjunto. Pincel só para marco |
 | O fundo provisório (M0) foi julgado como mundo | O arquivo dizia "não esculpir em cima disto" | Nada provisório vai ao jogo sem aviso |
 | A prévia rápida não mostra árvores nem obras | `MESA_PINCEIS.md`, seção 0 | Fotos do jogo de verdade (`mesa foto`) |
 | Largura antes de profundidade | 87 pontos, zero prontos | Fatia pronta antes de abrir a próxima |
@@ -40,7 +43,7 @@ Fantasia em todo distrito, da praia à cratera. Se tudo grita no mesmo volume, n
 - **Toda maravilha tem um motor da lore** (`CAMPINA_FANTASTICA.md`, seção 2).
 - **Teste do vanilla:** tire as construções e os mobs da foto. Se ela pudesse ser um mundo vanilla, reprovou.
 
-### 2.1 Os distritos **[decidido como ponto de partida; cada ficha ainda passa pelo portão da F2]**
+### 2.1 Os distritos **[decidido como ponto de partida; o pedido da campina ajusta]**
 
 | Distrito | Lei impossível | Relevo e vegetação | Construção |
 |---|---|---|---|
@@ -63,8 +66,8 @@ Limite técnico: o topo do mundo é y 319 e o mar é y 63. A silhueta mais alta 
 - **A face nasce da erosão com camadas de rocha dura**, não do pincel `planalto`.
 - **O tipo do trecho sai do `talude` por área** no pincel `erosao`: sem ele a face é encosta de ~60°. Alterne trechos com
   e sem; `mesa relevo previa` mede o maior paredão.
-- **A escarpa tem portão próprio** (F1), visto do chão e de longe. Reprovada, vira encosta com afloramentos: a história
-  pede que suba, não que seja degrau.
+- **A escarpa entra nas fotos da parada 2**, do chão e de longe. Reprovada, vira encosta com afloramentos: a história pede
+  que suba, não que seja degrau.
 
 ## 3. O mundo cresce sem perder nada **[decidido: tem de ser expansível]**
 
@@ -151,7 +154,7 @@ encantador, cartógrafo, banco. Se ninguém sabe dizer para que a casa serve, el
 1. **Censo do lugar** (`lugares/<id>/censo.yaml`; `mesa censo <id>`), aprovado antes de qualquer casa: quem mora, ofício,
    o que o jogador faz ali, fornecedor e freguês, posses, parentesco e briga com vizinho, um segredo ou mania, e
    **o que aconteceu com esta casa** (filho novo, enchente, herança dividida).
-2. **Casas-modelo** desenhadas com o usuário, de 4 a 6 por cultura. Fixam a linguagem: telhado, base, janela, cor.
+2. **Casas-modelo**, de 4 a 6 por cultura, a partir do gosto escrito no pedido. Fixam a linguagem: telhado, base, janela, cor.
 3. **Receita por casa.** Um agente escreve cada casa com o kit, a partir da família e do chão. Uma modelo pode ser
    ponto de partida, mas a mudança tem de vir do censo ("puxou um quarto para o quarto filho").
 4. **Entorno junto:** horta, varal, lenha, bicho, oficina. Casa sem entorno não vai ao jogo.
@@ -170,7 +173,7 @@ aqui? Se ele não acerta pelo menos o ofício, a casa volta.
 
 Toda casa abre: é consequência de toda casa ter propósito.
 
-**Piloto:** uma rua do Vau com 6 casas. Se elas não convencerem, a capital não começa.
+**Piloto:** uma rua do Vau com 6 casas (parada 3). Se elas não convencerem, nenhuma outra casa começa.
 
 O censo recusa sozinho: casa sem propósito, sem dono com ofício, sem fornecedor ou freguês, sem nada para o jogador
 fazer, com o mesmo propósito de outra sem explicar, com texto copiado da vizinha, e ofício-assinatura em dois lugares. Só
@@ -197,7 +200,7 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 
 | Ferramenta | Comando | O que faz | O que ela não faz |
 |---|---|---|---|
-| Relevo por erosão | item `pincel: erosao` em `terreno/`; `mesa relevo erosao` | O esqueleto (costa, degraus, serra) vira vale, garganta, ravina e escarpa de rocha dura. Mapa em ~15 s para 3072 × 3072, com rios sugeridos | Não inventa a composição: esqueleto ruim dá relevo ruim. Rio sugerido pede ajuste fino (`mesa relevo agua` aponta onde) |
+| Relevo por erosão | item `pincel: erosao` em `terreno/`; `mesa relevo erosao` | O esqueleto (costa, degraus, serra) vira vale, garganta, ravina e escarpa de rocha dura. Mapa em ~15 s para 3072 × 3072, com rios sugeridos | Não inventa a composição: esqueleto ruim dá relevo ruim. Na prova de 3k os rios sugeridos saíram com 0 a 2 pontos a ajustar (`mesa relevo agua` diz onde) |
 | Fotógrafo | `mesa foto [ids]`, pontos em `fotos.yaml` | Fotos do jogo com hora, distância e folha antes/depois (~10 a 40 s por ponto) | Abre uma janela do jogo e acorda a tela. Uma instância por vez |
 | Distritos | `distritos/<d>/` ([`MESA_FORMATO.md`](MESA_FORMATO.md)) | Um autor por pasta; chão, bioma (céu, névoa, som) e marcas próprios, fronteira misturada; recusa quem mexe fora do seu | Os biomas dos 8 distritos ainda não foram desenhados (`design/biomes/`) |
 | Recolher | `mesa recolher` | Seção 4 | |
@@ -206,27 +209,59 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Cenas | `mesa cenas [folha, sugerir]` | Propõe lugares por motivo; o usuário aceita na página | A biblioteca tem só 3 exemplos |
 | Mundo e regiões | `mundo/mundo.yaml` | Seção 3 | |
 
+### 7.1 Quando usar cada uma
+
+**Regra: olhe antes de dizer que ficou bom.** Checagem que passa prova que não está quebrado, não que está bonito.
+
+| Você acabou de | Rode | E olhe |
+|---|---|---|
+| Mudar o esqueleto ou a erosão | `mesa relevo erosao` (~15 s) | O mapa inteiro: a costa, os degraus e os rios contam o pedido? |
+| Pôr um marco com pincel | `mesa relevo previa <item>`, depois `mesa relevo lugar <item>` | Os 4 lados, como o jogador chega |
+| Mexer em rio, lago ou no chão perto deles | `mesa relevo agua`, `mesa relevo quedas` | Zero problema novo; cada queda em perspectiva |
+| Fechar um trecho de chão, pele ou árvores | `mesa foto --fonte montar <pontos>` | Uma foto de longe e uma do chão. É a única que mostra árvore, céu e névoa |
+| Escolher onde fica um lugar | `mesa lote`, `mesa marcas` | O chão de verdade na ficha, não o do mapa |
+| Pensar numa vila | `mesa censo <lugar>` | Quem compra de quem; ninguém sobrando |
+| Escrever uma casa | `mesa obra <id>`, `mesa inspecionar <id>` | A folha por fora e por dentro; o teste das três perguntas (seção 5) |
+| Terminar uma rua | `mesa repeticao <lugar>`, `mesa foto` da rua | A rua inteira de uma vez, na altura do olho |
+| Fechar casas e estradas de um distrito | `mesa cenas sugerir`, `mesa cenas folha` | Aceite as que contam algo dali; apague as que só enchem. Falta cena no lugar? Crie em `worldgen/cenas/` |
+| Entregar qualquer coisa | `mesa validar` | Sem erro novo |
+| Ir ao jogo de verdade | `mesa construir` (servidor desligado, ou `instalar` depois) | Se recusar por edição à mão: `mesa recolher`, nunca `--descartar-edicoes` |
+
+**Pontos fixos de foto** (`fotos.yaml`): crie-os no primeiro dia, uns 2 por distrito e 3 de longe, e não mude mais. É o que
+deixa comparar o antes e o depois (`mesa foto` monta a folha). Cada distrito novo ganha os seus.
+
+**Do barato para o caro:** mapa, prévia, foto, jogo. Só passe adiante quando a etapa barata convenceu.
+
 **Mods de fora.** Nenhum é necessário para o agente trabalhar.
 
 - **Axiom: não.** Só foi achado para Fabric; o projeto é NeoForge.
 - **WorldEdit: opcional, para o usuário** editar à mão. Há versão para NeoForge 1.21.1. O que ele muda é anotado e recolhido.
-- **Distant Horizons: testar na fatia 1.** O horizonte da seção 2 precisa ser visto a mais de 500 blocos, e o jogo
+- **Distant Horizons: testar na parada 2.** O horizonte da seção 2 precisa ser visto a mais de 500 blocos, e o jogo
   normal não mostra isso. É mod de cliente, então o jogador também teria de instalar. O plano B são silhuetas dos
   marcos desenhadas pelo nosso mod, como as ilhas distantes do `ATO_1.md`.
 
-## 8. As fases
+## 8. A ordem e as três paradas
 
-| Fase | Entrega | Portão |
+**[decidido]** Uma campina só, conversada antes e feita uma vez. Nada de versões para escolher.
+
+**[proposta]** O agente implementa **tudo**, em ordem e sem parar, com três exceções. A ordem não é burocracia: casa se
+apoia no chão, rua se apoia na casa-modelo. Um erro no chão visto cedo custa uma tarde; visto depois da capital, custa a
+capital.
+
+| Etapa | O que o agente faz | Parada |
 |---|---|---|
-| **F0. Ferramentas** (**pronta**, 2026-12-27) | Moldura do mundo, várias regiões, trava e Recolher, fotógrafo, erosão, distritos, censo, repetição, cenas | Provas nas seções 3 e 4 |
-| **F1. Relevo grosso** | 3 versões da campina inteira, sem obra. Depois, as escarpas da escolhida | **U**: escolhe uma; aprova as escarpas em foto |
-| **F2. Distritos** | As 8 fichas; pele, árvores, névoa e som. Primeiro só Várzea, Mesa e Costa | **U**: primeira caminhada no jogo; teste do vanilla |
-| **F3. Vau** | Censo, casas-modelo, a rua piloto de 6 casas, a vila, cenas | **U**: a rua; depois a vila |
-| **F4. Fatia 1** | Socalcos, Porto e, por último, a capital | **U** por lugar; a fatia inteira no fim |
-| **F5. Receita** | Este documento corrigido com o que a fatia ensinou. Depois, distrito por distrito | **U** por distrito |
+| **0. Pedido** | Nada ainda: usuário e planejador escrevem o `CAMPINA_PEDIDO.md` | **1.** O usuário aprova o pedido |
+| **1. Chão** | A campina inteira: relevo, água, escarpas, estradas, e pele, árvores, céu e névoa dos distritos | **2.** O usuário vê as fotos e anda no jogo. Aprovado, o chão trava |
+| **2. Vau** | O censo de todos os lugares (só texto), as casas-modelo e a rua piloto de 6 casas | **3.** O usuário aprova o censo e a rua |
+| **3. O resto** | Vau inteira, Socalcos, Porto, capital, os outros distritos e as cenas | Nenhuma. Commit e folha de fotos por lugar; o usuário olha quando quiser e aponta o que não gostou |
 
-**A fatia 1 está pronta** quando o usuário anda do Porto aos Socalcos sem passar 150 blocos sem algo que chame, sem
-ver casa repetida e com cada distrito reconhecível numa foto sem legenda.
+- **Se cair ou acabar o limite no meio,** o próximo agente continua do último commit. Por isso: um commit por lugar pronto, e a
+  tabela "Andamento" do `CAMPINA_PEDIDO.md` em dia.
+- **O chão só vale aprovado inteiro**, mas um defeito visível no mapa se conserta no mapa, antes da foto.
+- **A lição de cada lugar entra neste documento** antes de começar o próximo.
+
+**A campina está pronta** quando o usuário anda do Porto à cratera sem passar 150 blocos sem algo que chame, sem ver casa
+repetida e com cada distrito reconhecível numa foto sem legenda.
 
 ## 9. Trabalho em paralelo
 
@@ -234,17 +269,19 @@ ver casa repetida e com cada distrito reconhecível numa foto sem legenda.
 
 | Papel | Faz | Não faz |
 |---|---|---|
-| **Coordenador** (1) | Lê os portões, escreve as tarefas, junta, roda o jogo, faz commit no `main` | Não julga o próprio trabalho |
+| **Coordenador** (1) | Cuida das paradas, escreve as tarefas, junta, roda o jogo, faz commit no `main` | Não julga o próprio trabalho |
 | **Autor** (vários) | Um distrito, um lugar ou uma ferramenta | Não toca fora da sua pasta |
 | **Crítico** (1 por entrega, sempre novo) | Vê só fotos, ficha e referências | Não lê a justificativa do autor nem conserta |
 
 ### 9.2 O que pode ser paralelo
 
-- **Pode:** ferramentas independentes da F0; versões da F1; fichas e peles de distritos; casas de uma rua depois do
-  censo e das casas-modelo; cenas.
+- **Pode:** peles de distritos, depois do relevo; casas de uma rua, depois do censo e das casas-modelo; lugares diferentes na
+  etapa 3; cenas.
+- **Paralelo não poupa limite,** só tempo: cada autor relê os documentos. Na dúvida, um agente em sequência. Paralelize
+  quando as partes não se tocam e são grandes (dois lugares, não duas casas).
 - **Não pode:** relevo grosso junto com qualquer lugar (o chão muda embaixo da casa); duas pessoas em `formas.yaml`
   (os itens se aplicam em ordem); duas instâncias do jogo no mesmo save.
-- **Trava do chão:** aprovada a F1, o relevo grosso congela. Mudança depois passa pelo coordenador, que lista as obras
+- **Trava do chão:** passada a parada 2, o relevo congela. Mudança depois passa pelo coordenador, que lista as obras
   afetadas.
 
 ### 9.3 Regras de isolamento
@@ -271,26 +308,23 @@ pronto quando: checagens que passam + parecer do crítico
 ### 9.5 O ciclo de cada entrega
 
 1. O autor faz e olha a prévia rápida.
-2. Checagens automáticas: `mesa validar`, `mesa relevo agua`, inspetor, `mesa repeticao`.
+2. Checagens automáticas da tabela 7.1.
 3. Fotos do jogo nos pontos fixos.
 4. O crítico **compara duas imagens** (nova e anterior, ou nova e referência) e diz qual é melhor e por quê. Nota de 0 a
    10 não vale: modelo dá nota alta para si mesmo.
 5. No máximo 3 voltas. Sem convencer, sobe para o usuário com o problema dito, em vez de mais uma volta.
 6. O usuário recebe uma folha, não uma lista de arquivos.
 
-### 9.6 Por onde a F1 começa
+### 9.6 Por onde o chão começa
 
-1. **Criar a vitrine da campina:** `vitrines/campina/vitrine.yaml` com `mundo: {oficial: true}`, origem (-1536, -1536) e
-   tamanho 3072 × 3072. Ela já está na lista `regioes`, mas a pasta não existe. O `ensaio` não muda.
-2. **Três versões do relevo, em paralelo e em pastas separadas** (três vitrines de rascunho, fora da lista `regioes`). Cada
-   uma parte de uma **composição** diferente em cima dos 8 distritos e do mapa da história: de onde se vê o quê, o que é
-   alto, por onde o rio passa. O esqueleto é pouco (6 a 12 itens) e a erosão faz o resto. Comece com `celula: 8`.
-3. **Mostrar ao usuário:** o mapa de cada uma e as mesmas 5 fotos do jogo (`mesa foto`, pontos iguais nas três, dois deles
-   de longe). Ele escolhe. Só depois vêm as escarpas, com portão próprio (seção 2.2).
-4. **Travar o chão:** com a F1 aprovada, os 8 `distrito.yaml` com contorno em cima do relevo escolhido. Daí a F2 anda em
-   paralelo.
-5. O save do mundo oficial (`run-server/oficial`) nasce no primeiro `construir` da campina. Até a F1 fechar, use saves de
-   rascunho.
+1. **Criar a vitrine:** `vitrines/campina/vitrine.yaml` com `mundo: {oficial: true}`, origem (-1536, -1536) e tamanho
+   3072 × 3072. Ela já está na lista `regioes`, mas a pasta não existe. O `ensaio` não muda.
+2. **O esqueleto do pedido:** de 6 a 12 itens (costa, degraus, serra, cratera), e a erosão faz o resto. Comece com `celula: 8`,
+   que é rápido, e baixe para 4 quando a composição estiver certa.
+3. **Rios:** copie o `rios.yaml` sugerido para `agua/`, tire os que o pedido não quer e acerte os demais.
+4. **Os 8 `distrito.yaml`** com contorno em cima do relevo, e então pele, árvores, céu e som de cada um.
+5. **Parada 2:** a folha de fotos dos pontos fixos e o mapa. O save oficial (`run-server/oficial`) nasce no primeiro
+   `construir`; até lá, `mesa foto --fonte montar` não precisa de save.
 
 ## 10. Decisões
 
@@ -300,4 +334,6 @@ pronto quando: checagens que passam + parecer do crítico
 - [x] Toda casa tem propósito (seção 5).
 - [ ] Como os propósitos viram cidade: cadeia de ofícios, menos casas e mais densas (seção 5).
 - [x] Generalizar as ferramentas existentes.
-- [ ] Distant Horizons ou silhuetas nossas (decidir com o teste da fatia 1).
+- [x] Uma campina só, conversada antes; sem versões para escolher (2026-12-27).
+- [ ] Três paradas, e o resto direto (seção 8).
+- [ ] Distant Horizons ou silhuetas nossas (decidir com as fotos da parada 2).

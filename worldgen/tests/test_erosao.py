@@ -68,6 +68,8 @@ def test_rios_da_nascente_a_foz():
 
     for r in lista:
         assert cheia(r["pontos"][0]) > cheia(r["pontos"][-1])
+        if r["entra_em"] >= 0:                      # o afluente chega no rio de quem recebe
+            assert r["pontos"][-1] == erosao._mais_perto(lista[r["entra_em"]]["pontos"], r["pontos"][-1])
     itens = yaml.safe_load(erosao.rios_yaml(lista))["itens"]
     assert [i["id"] for i in itens] == [f"rio_{k + 1}" for k in range(len(lista))]
     assert all(i["trechos"][0]["de"] == 0 and len(i["pontos"]) >= 2 for i in itens)
@@ -80,6 +82,16 @@ def test_talude_da_area_deixa_o_paredao_em_pe():
     reta = dict(AGUA, talude_varia=0)
     pe = dict(reta, areas=[{"pontos": [[150, -100], [420, -100], [420, 400], [150, 400]], "talude": 8}])
     assert ingreme(reta) < 1.8 and ingreme(pe) > 2 * ingreme(reta)
+
+
+def test_rio_nao_encosta_nele_mesmo():
+    t = np.linspace(0, 1, 200)
+    grampo = [(400 * a, 0) for a in t] + [(400 - 380 * a, 30) for a in t] + [(20, 30 + 300 * a) for a in t]
+    p = erosao._sem_laco(grampo, 16)
+    assert tuple(p[0]) == (0, 0) and np.allclose(p[-1], (20, 330))
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+    d = np.hypot(p[:, None, 0] - p[None, :, 0], p[:, None, 1] - p[None, :, 1])
+    assert not ((d < 2 * 16) & (s[:, None] - s[None] > 200)).any()
 
 
 def test_checar_explica():

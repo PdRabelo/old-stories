@@ -1,6 +1,6 @@
 # O pedido da Campina
 
-> estado: **em conversa** (completo desde 2026-12-28, esperando a aprovação; muda para `aprovado` só quando o usuário disser)
+> estado: **aprovado** (pelo usuário em 2026-12-28; vale para o que a seção 3.0 libera)
 >
 > É o que o usuário quer ver na campina. O agente implementa isto, uma vez, na ordem de
 > [`MUNDO_METODO.md`](MUNDO_METODO.md), seção 8. O que faltar e for de gosto, o agente pergunta com
@@ -145,8 +145,8 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 
 | Etapa | Situação | Commit |
 |---|---|---|
-| Pedido | em conversa | |
-| Um pedaço do Vau, pronto | | |
+| Pedido | aprovado em 2026-12-28 | eb83cc7 |
+| Um pedaço do Vau, pronto | começado: desenho grosso no mapa | |
 | Chão da campina inteira | | |
 | O resto, por lugar | | |
 
@@ -179,4 +179,4 @@ sugestão recomendada).
 | 2026-12-28 | O jeito do Vau | Vila sob os salgueiros | respondida |
 | 2026-12-28 | O jeito do Porto | Duas metades: falésia e praia | respondida |
 | 2026-12-28 | O que não pode ter e o que vem do `ensaio` | "ok" para a lista da seção 3.4, o labirinto com santuário e o arco | respondida |
-| 2026-12-28 | Aprovar o pedido, com a seção 3.5 | | esperando |
+| 2026-12-28 | Aprovar o pedido, com a seção 3.5 | "Aprovo. Manda bala" | respondida |

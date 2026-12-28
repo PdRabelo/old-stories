@@ -10,8 +10,9 @@
    ([`MESA_RELEVO_LICOES.md`](MESA_RELEVO_LICOES.md), [`MESA_RELEVO_ESTILO.md`](MESA_RELEVO_ESTILO.md)), pincéis
    ([`MESA_PINCEIS.md`](MESA_PINCEIS.md)), obra ([`MESA_OBRA.md`](MESA_OBRA.md), [`MESA_CADERNO.md`](MESA_CADERNO.md)).
 2. **O que construir está em [`CAMPINA_PEDIDO.md`](CAMPINA_PEDIDO.md)**, escrito com o usuário. Se o `estado` dele não for
-   `aprovado`, pare e avise: não invente a campina.
-3. São três paradas (seção 8). Entre uma e outra, siga sem perguntar. Só o usuário libera uma parada.
+   `aprovado`, comece pela entrevista e escreva o pedido com ele: não invente a campina.
+3. **Entreviste o usuário sempre que precisar, com sugestões** (seção 8.1), e siga trabalhando no que não depende da resposta.
+   Só há três paradas completas (seção 8), e só o usuário libera cada uma.
 4. **Uma versão de cada coisa.** Não faça variações para escolher: decida pelo pedido, faça uma vez e corrija.
 5. O trabalho é um lugar bom por vez. A campina apagada tinha 87 pontos no mapa e nenhum trecho pronto.
 6. **As ferramentas estão prontas desde 2026-12-27.** Não refaça nenhuma: a seção 7 diz o que cada uma faz, e a 7.1, quando
@@ -66,7 +67,7 @@ Limite técnico: o topo do mundo é y 319 e o mar é y 63. A silhueta mais alta 
 - **A face nasce da erosão com camadas de rocha dura**, não do pincel `planalto`.
 - **O tipo do trecho sai do `talude` por área** no pincel `erosao`: sem ele a face é encosta de ~60°. Alterne trechos com
   e sem; `mesa relevo previa` mede o maior paredão.
-- **A escarpa entra nas fotos da parada 2**, do chão e de longe. Reprovada, vira encosta com afloramentos: a história pede
+- **A escarpa entra nas fotos da parada 3**, do chão e de longe. Reprovada, vira encosta com afloramentos: a história pede
   que suba, não que seja degrau.
 
 ## 3. O mundo cresce sem perder nada **[decidido: tem de ser expansível]**
@@ -175,7 +176,7 @@ aqui? Se ele não acerta pelo menos o ofício, a casa volta.
 
 Toda casa abre: é consequência de toda casa ter propósito.
 
-**Piloto:** uma rua do Vau com 6 casas (parada 3). Se elas não convencerem, nenhuma outra casa começa.
+**Piloto:** uma rua do Vau com 6 casas (parada 2). Se elas não convencerem, nenhuma outra casa começa.
 
 O censo recusa sozinho: casa sem propósito, sem dono com ofício, sem fornecedor ou freguês, sem nada para o jogador
 fazer, com o mesmo propósito de outra sem explicar, com texto copiado da vizinha, e ofício-assinatura em dois lugares. Só
@@ -242,7 +243,7 @@ terreno em lotes, e recolha antes.
 
 - **Axiom: não.** Só foi achado para Fabric; o projeto é NeoForge.
 - **WorldEdit: opcional, para o usuário** editar à mão. Há versão para NeoForge 1.21.1. O que ele muda é anotado e recolhido.
-- **Distant Horizons: testar na parada 2.** O horizonte da seção 2 precisa ser visto a mais de 500 blocos, e o jogo
+- **Distant Horizons: testar na parada 3.** O horizonte da seção 2 precisa ser visto a mais de 500 blocos, e o jogo
   normal não mostra isso. É mod de cliente, então o jogador também teria de instalar. O plano B são silhuetas dos
   marcos desenhadas pelo nosso mod, como as ilhas distantes do `ATO_1.md`.
 
@@ -250,16 +251,18 @@ terreno em lotes, e recolha antes.
 
 **[decidido]** Uma campina só, conversada antes e feita uma vez. Nada de versões para escolher.
 
-**[proposta]** O agente implementa **tudo**, em ordem e sem parar, com três exceções. A ordem não é burocracia: casa se
-apoia no chão, rua se apoia na casa-modelo. Um erro no chão visto cedo custa uma tarde; visto depois da capital, custa a
-capital.
+**[proposta]** O agente implementa **tudo**, em ordem, e só para por completo três vezes. No resto do tempo ele
+**entrevista o usuário enquanto trabalha** (seção 8.1). A ordem não é burocracia: casa se apoia no chão, rua se apoia na
+casa-modelo, e um erro visto cedo custa pouco.
 
 | Etapa | O que o agente faz | Parada |
 |---|---|---|
-| **0. Pedido** | Nada ainda: usuário e planejador escrevem o `CAMPINA_PEDIDO.md` | **1.** O usuário aprova o pedido |
-| **1. Chão** | A campina inteira: relevo, água, escarpas, estradas, e pele, árvores, céu e névoa dos distritos | **2.** O usuário vê as fotos e anda no jogo. Aprovado, o chão trava |
-| **2. Vau** | O censo de todos os lugares (só texto), as casas-modelo e a rua piloto de 6 casas | **3.** O usuário aprova o censo e a rua |
-| **3. O resto** | Vau inteira, Socalcos, Porto, capital, os outros distritos e as cenas | Nenhuma. Commit e folha de fotos por lugar; o usuário olha quando quiser e aponta o que não gostou |
+| **0. Pedido** | Entrevista o usuário e escreve o `CAMPINA_PEDIDO.md` | **1.** O usuário aprova o pedido |
+| **1. Um pedaço pronto** | O desenho grosso da campina, só no mapa. Depois, uns 300 × 300 blocos do Vau com acabamento completo: chão, árvores, céu, a rua piloto de 6 casas com censo, cenas | **2.** O usuário anda no pedaço. Não impressionou, nada mais é feito até resolver |
+| **2. Chão** | A campina inteira: relevo, água, escarpas, estradas, e pele, árvores, céu e névoa dos distritos, no nível do pedaço | **3.** O usuário vê as fotos e anda no jogo. Aprovado, o chão trava |
+| **3. O resto** | O resto do Vau, Socalcos, Porto, capital, os outros distritos e as cenas | Nenhuma. Entrevista curta antes de cada lugar, commit e folha de fotos depois |
+
+O pedaço não é uma versão para escolher: é o começo da campina e fica nela.
 
 - **Se cair ou acabar o limite no meio,** o próximo agente continua do último commit. Por isso: um commit por lugar pronto, e a
   tabela "Andamento" do `CAMPINA_PEDIDO.md` em dia.
@@ -268,6 +271,51 @@ capital.
 
 **A campina está pronta** quando o usuário anda do Porto à cratera sem passar 150 blocos sem algo que chame, sem ver casa
 repetida e com cada distrito reconhecível numa foto sem legenda.
+
+### 8.1 A entrevista **[decidido]**
+
+O agente entrevista o usuário sempre que precisar, **com sugestões**, para o trabalho correr o mais contínuo possível.
+Perguntar cedo é melhor que adivinhar e refazer.
+
+**Quando perguntar**
+
+- **Antes de cada etapa, distrito e lugar grande:** uma entrevista curta, antes de gastar com obra.
+- **Quando a resposta muda o que o jogador vê ou sente,** e o pedido não responde: clima, silhueta, estilo das casas, quem
+  mora ali, o que o lugar tem de único, nome, ligação com a história.
+- **Quando duas coisas do pedido se contradizem,** ou uma ideia melhor apareceu no caminho.
+- **Quando algo ficou fraco** e a saída é de gosto, não de técnica.
+
+**Quando não perguntar:** nome de arquivo, parâmetro de pincel, ordem das tarefas, conserto de defeito, qualquer coisa que
+uma checagem ou uma foto resolve. Decida, faça e anote na seção 5 do pedido.
+
+**Como perguntar**
+
+1. **Sempre com sugestão.** De 2 a 4 ideias concretas, bem diferentes entre si, com a recomendada primeiro e o porquê em
+   uma linha. O usuário pode misturar ou responder outra coisa. Pergunta aberta só para começar um assunto.
+2. **Descreva o que se vê,** não a técnica. "Salgueiros gigantes cuja copa cobre a rua", e não "copa de raio 14".
+3. **Sugestão é texto, croqui ou referência,** nunca três obras prontas para escolher (regra 4 da seção 0).
+4. **Em lote:** de 2 a 4 perguntas por vez, tudo o que o próximo trecho vai precisar. Não pare a cada detalhe.
+5. **Ofereça o que o usuário não pediu.** Uma ideia ousada por entrevista, ligada à lore, marcada como extra.
+6. **Mostre o que é a imagem.** Toda foto ou mapa vai com uma frase: é obra de verdade ou teste, e o que olhar nela.
+
+**Para não parar o trabalho**
+
+- **Pergunte antes de precisar.** Enquanto faz um lugar, levante as dúvidas do próximo e entregue junto com a folha de fotos.
+- **Sem resposta ainda,** siga no que não depende dela. O que depende de gosto e é caro de refazer espera. O que é barato de
+  desfazer segue pela recomendada e vai anotado como `provisório`.
+- **Só o coordenador pergunta.** Os autores em paralelo mandam as dúvidas para ele, que junta e tira as repetidas.
+- **A resposta vai na hora para o `CAMPINA_PEDIDO.md`** (seções 3 e 6). Nunca pergunte a mesma coisa duas vezes, nem o que já
+  está nos documentos.
+
+**Exemplo**
+
+> **O que faz o Vau ser lembrado?** Vai decidir as árvores e a rua principal.
+> 1. *(recomendo)* A vila mora embaixo de três salgueiros gigantes: a copa é o teto da rua, e à noite as folhas brilham.
+>    Combina com a lei da várzea e aparece de longe.
+> 2. A vila boia: casas sobre nenúfares amarrados, que rangem com a correnteza.
+> 3. Uma roda d'água colossal do Império, parada, com casas construídas dentro dela.
+>
+> *Extra:* e se a balsa do vau fosse puxada por uma carpa do tamanho de um barco?
 
 ## 9. Trabalho em paralelo
 
@@ -287,7 +335,7 @@ repetida e com cada distrito reconhecível numa foto sem legenda.
   quando as partes não se tocam e são grandes (dois lugares, não duas casas).
 - **Não pode:** relevo grosso junto com qualquer lugar (o chão muda embaixo da casa); duas pessoas em `formas.yaml`
   (os itens se aplicam em ordem); duas instâncias do jogo no mesmo save.
-- **Trava do chão:** passada a parada 2, o relevo congela. Mudança depois passa pelo coordenador, que lista as obras
+- **Trava do chão:** passada a parada 3, o relevo congela. Mudança depois passa pelo coordenador, que lista as obras
   afetadas.
 
 ### 9.3 Regras de isolamento
@@ -329,7 +377,7 @@ pronto quando: checagens que passam + parecer do crítico
    que é rápido, e baixe para 4 quando a composição estiver certa.
 3. **Rios:** copie o `rios.yaml` sugerido para `agua/`, tire os que o pedido não quer e acerte os demais.
 4. **Os 8 `distrito.yaml`** com contorno em cima do relevo, e então pele, árvores, céu e som de cada um.
-5. **Parada 2:** a folha de fotos dos pontos fixos e o mapa. O save oficial (`run-server/oficial`) nasce no primeiro
+5. **Parada 3:** a folha de fotos dos pontos fixos e o mapa. O save oficial (`run-server/oficial`) nasce no primeiro
    `construir`; até lá, `mesa foto --fonte montar` não precisa de save.
 
 ## 10. Decisões
@@ -341,5 +389,6 @@ pronto quando: checagens que passam + parecer do crítico
 - [ ] Como os propósitos viram cidade: cadeia de ofícios, menos casas e mais densas (seção 5).
 - [x] Generalizar as ferramentas existentes.
 - [x] Uma campina só, conversada antes; sem versões para escolher (2026-12-27).
-- [ ] Três paradas, e o resto direto (seção 8).
-- [ ] Distant Horizons ou silhuetas nossas (decidir com as fotos da parada 2).
+- [x] O agente entrevista o usuário sempre que preciso, com sugestões, e segue trabalhando (seção 8.1, 2026-12-28).
+- [ ] Três paradas, com um pedaço pronto antes do chão inteiro (seção 8).
+- [ ] Distant Horizons ou silhuetas nossas (decidir com as fotos da parada 3).

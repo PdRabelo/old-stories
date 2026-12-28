@@ -3,7 +3,8 @@
 > estado: **em conversa** (muda para `aprovado` só quando o usuário disser)
 >
 > É o que o usuário quer ver na campina. O agente implementa isto, uma vez, na ordem de
-> [`MUNDO_METODO.md`](MUNDO_METODO.md), seção 8. O que não estiver aqui nem lá, o agente decide sozinho e anota no fim.
+> [`MUNDO_METODO.md`](MUNDO_METODO.md), seção 8. O que faltar e for de gosto, o agente pergunta com
+> sugestões (seção 8.1 de lá); o que for técnico, decide e anota no fim.
 
 ## 1. Já decidido
 
@@ -19,7 +20,7 @@
 
 ## 2. A conversa
 
-Cada resposta vira texto na seção 3.
+Os assuntos da primeira entrevista, sempre com sugestões. Cada resposta vira texto na seção 3.
 
 1. **A primeira imagem.** O jogador acorda no Vau e sai pela porta. O que ele vê?
 2. **O que se vê de longe.** Quais 2 ou 3 silhuetas aparecem de quase todo lugar?
@@ -49,10 +50,18 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 | Etapa | Situação | Commit |
 |---|---|---|
 | Pedido | em conversa | |
-| Chão | | |
-| Vau (censo, modelos, rua piloto) | | |
+| Um pedaço do Vau, pronto | | |
+| Chão da campina inteira | | |
 | O resto, por lugar | | |
 
 ## 5. O que o agente decidiu sozinho
 
 (vazio)
+
+## 6. Perguntas e respostas
+
+O agente anota aqui toda pergunta feita, para não repetir. Situação: `respondida`, `esperando` ou `provisório` (seguiu pela
+sugestão recomendada).
+
+| Data | Pergunta | Resposta | Situação |
+|---|---|---|---|

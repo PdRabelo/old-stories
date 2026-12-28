@@ -9,4 +9,4 @@ itens:
   - {id: vau_achados, de: [1010, 2001], acima: 1, para: [1022, 80, 1986], hora: entardecer, visao: 12, por_que: "embaixo da árvore dos achados, com os objetos pendurados"}
   - {id: cena_lanterna, de: [955, 1971], acima: 3, para: [951, 65, 1965], hora: entardecer, visao: 8, por_que: "a canoa de quem subiu o rio"}
   - {id: cena_varal, de: [911, 1996], acima: 2, para: [912, 75, 1988], hora: dia, visao: 8, por_que: "a roupa de quem o rio trouxe"}
-  - {id: cena_campeao, de: [1113, 2036], acima: 2, para: [1111, 69, 2028], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}
+  - {id: cena_campeao, de: [1108, 2033], acima: 2, para: [1111, 69, 2028], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}

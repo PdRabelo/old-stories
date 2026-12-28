@@ -1,0 +1,16 @@
+# A Campina: a primeira região do mundo oficial. O que construir está em docs/CAMPINA_PEDIDO.md; o método, em
+# docs/MUNDO_METODO.md; o formato, em docs/MESA_FORMATO.md. Croqui: docs/mapas/campina_planta.html.
+formato: 1
+id: campina
+nome: Campina
+
+# Posições locais nos outros arquivos: (0, 0) é o canto noroeste, x para leste, z para sul.
+tamanho: {x: 3072, z: 3072}
+origem_mundo: {x: -1536, z: -1536}
+nivel_do_mar: 63
+y_min: -64
+altura: 384
+
+bordas: {norte: montanha, sul: aberta, leste: aberta, oeste: costa}
+
+mundo: {oficial: true}

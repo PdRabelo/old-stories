@@ -1,0 +1,38 @@
+# Rios da Campina. O principal primeiro: cada rio enxerga a água dos de cima. Coordenadas locais, da nascente à foz.
+itens:
+  # Vem do Pântano, passa ao sul da cratera, cai na beira da capital, faz as curvas do Vau e sai no Porto.
+  - id: rio_grande
+    pontos: [[3096, 1650], [2860, 1720], [2600, 1590], [2420, 1640], [2210, 1500], [2040, 1560], [1880, 1420], [1700, 1490], [1580, 1440], [1510, 1462],
+             [1440, 1530], [1490, 1690], [1370, 1815], [1190, 1790], [1080, 1890], [990, 2000], [860, 1970], [760, 1850], [620, 1885], [480, 1850], [370, 1870]]
+    meandro: 12
+    trechos:
+      - {de: 0, largura: 20, profundidade: 3}
+      - {de: 8, largura: 34, profundidade: 3}
+      - {de: 10, largura: 30, profundidade: 4, tipo: fundo}
+      - {de: 11, largura: 24, profundidade: 3}
+      - {de: 14, largura: 30, profundidade: 3}
+      - {de: 15, largura: 40, profundidade: 1, tipo: vau}
+      - {de: 16, largura: 30, profundidade: 3}
+      - {de: 19, largura: 44, profundidade: 4, tipo: fundo}
+    margens: {padrao: lama, trechos: [{de: 0, ate: 11, tipo: pedra}, {de: 15, ate: 16, tipo: areia}, {de: 16, ate: 18, tipo: junco}]}
+
+  # Nasce no lago do Círculo e chega ao Vau.
+  - id: afluente_do_circulo
+    pontos: [[640, 700], [700, 860], [660, 1030], [800, 1190], [790, 1380], [930, 1530], [935, 1700], [985, 1820], [1040, 1915]]
+    meandro: 12
+    trechos: [{de: 0, largura: 9, profundidade: 2}, {de: 6, largura: 13, profundidade: 2}]
+    margens: {padrao: junco}
+
+  # Desce da Mesa pelos socalcos e entra no rio acima da queda.
+  - id: corrego_da_mesa
+    pontos: [[1640, 1010], [1700, 1090], [1650, 1220], [1700, 1360], [1700, 1480]]
+    meandro: 8
+    trechos: [{de: 0, largura: 8, profundidade: 2}]
+    margens: {padrao: pedra}
+
+  # A água escura que escapa da cratera.
+  - id: vazante_do_castelo
+    pontos: [[2370, 1160], [2330, 1330], [2400, 1470], [2390, 1630]]
+    meandro: 8
+    trechos: [{de: 0, largura: 8, profundidade: 2}]
+    margens: {padrao: pedra}

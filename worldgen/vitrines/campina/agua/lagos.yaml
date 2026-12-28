@@ -1,0 +1,12 @@
+# Lagos da Campina. nivel = bloco de água mais alto. Coordenadas locais.
+itens:
+  # O lago do Círculo: a maravilha do bosque, de onde sai o afluente do Vau.
+  - id: lago_do_circulo
+    margem: junco
+    contorno: [[505, 600], [540, 545], [600, 520], [655, 540], [668, 580], [712, 602], [716, 655], [680, 706], [640, 745], [585, 752], [548, 716], [500, 700], [482, 650]]
+    nivel: 88
+    profundidade: 8
+    ilhotas:
+      - [[580, 622], [604, 606], [632, 618], [638, 648], [612, 664], [584, 652]]
+      - [[540, 662], [556, 656], [562, 674], [546, 680]]
+    prainhas: [[690, 700]]

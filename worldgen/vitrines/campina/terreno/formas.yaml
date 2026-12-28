@@ -1,0 +1,113 @@
+# O esqueleto da Campina (docs/MUNDO_METODO.md, 9.6): costa, sobe e desce, a Mesa, a cratera velha, o lago do Círculo.
+# A erosão, no fim, esculpe o conjunto. Coordenadas locais, as do croqui (docs/mapas/campina_planta.html).
+# h = altura do primeiro ar (chão = h - 1). Mar em 63.
+itens:
+  - {id: planicie, pincel: base, altura: 90, ondulacao: 17, comprimento: 560}
+
+  # O sobe e desce: nada de escadão. Morros e baixadas espalhados, em todo lado.
+  - {id: morros_dos_campos, pincel: serra, pontos: [[1120, 1240], [1260, 1180], [1330, 1290]], largura: 230, altura: 34}
+  - {id: morro_do_oeste, pincel: colina, pontos: [[760, 1490]], raio: 190, altura: 26}
+  - {id: morros_do_sul, pincel: serra, pontos: [[1500, 2280], [1700, 2240], [1950, 2420], [2120, 2400]], largura: 300, altura: 46}
+  - {id: morros_da_varzea, pincel: colina, pontos: [[1010, 2300]], raio: 190, altura: 30}
+  - {id: morros_do_planalto, pincel: serra, pontos: [[1830, 1840], [2080, 1900], [2420, 2010], [2760, 2110]], largura: 280, altura: 48}
+  - {id: serra_do_nordeste, pincel: serra, pontos: [[1950, 130], [2120, 420], [2230, 640], [2700, 560], [2900, 420]], largura: 320, altura: 74}
+  # Um esporão e um vale aberto para o leste: sem eles as duas serras fechavam uma bacia redonda.
+  - {id: esporao_do_norte, pincel: serra, pontos: [[2560, 60], [2500, 210], [2580, 330], [2520, 430]], largura: 210, altura: 52}
+  - {id: vale_do_norte, pincel: vale, pontos: [[2330, 470], [2420, 520], [2640, 440], [2760, 300], [2960, 250], [3170, 270]], largura: 200, profundidade: 26}
+  - {id: sope_do_norte, pincel: serra, pontos: [[-100, 60], [500, 90], [900, 260], [1300, 180], [1750, 120], [2300, 40], [3170, 60]], largura: 330, altura: 66}
+  - {id: baixada_das_ruinas, pincel: colina, pontos: [[1950, 830]], raio: 230, altura: -18}
+
+  # A terra de cima da queda da capital (o único degrau do rio). Afunda de novo para o sul e para o Pântano, no leste.
+  - id: terra_de_cima
+    pincel: planalto
+    pontos: [[1500, 1290], [1640, 1230], [1850, 1180], [2150, 1330], [2500, 1420], [2900, 1450], [3170, 1470], [3170, 1880],
+             [2800, 1880], [2450, 1790], [2100, 1730], [1800, 1680], [1600, 1640], [1512, 1560], [1494, 1470]]
+    topo: 122
+    borda: suave
+    largura_borda: 150
+  - {id: vale_de_cima, pincel: vale, pontos: [[3170, 1640], [2860, 1720], [2600, 1590], [2420, 1640], [2210, 1500], [2040, 1560], [1880, 1420], [1700, 1490], [1580, 1440], [1510, 1462]], largura: 200, profundidade: 7}
+  # Do Pântano até a cratera o chão desce mais, para o rio chegar à capital sem outro degrau.
+  - {id: vale_do_leste, pincel: vale, pontos: [[3170, 1640], [2860, 1720], [2600, 1590], [2420, 1640], [2300, 1560]], largura: 240, profundidade: 11}
+  # A beira da queda: o penhasco onde a capital vai ficar.
+  - id: beira_da_queda
+    pincel: planalto
+    pontos: [[1488, 1330], [1560, 1290], [1660, 1310], [1700, 1400], [1690, 1540], [1620, 1620], [1530, 1610], [1484, 1550], [1496, 1500], [1482, 1450], [1494, 1400]]
+    topo: 124
+    borda: penhasco
+    patamar: false
+    recorte: 1.3
+
+  # A Mesa da Abadia: platô isolado; a face sul e leste vira socalco depois, no lugar dela.
+  - id: mesa_da_abadia
+    pincel: planalto
+    pontos: [[1330, 700], [1440, 640], [1580, 655], [1700, 740], [1715, 850], [1640, 960], [1520, 1010], [1400, 985], [1315, 900], [1290, 790]]
+    topo: 192
+    borda: penhasco
+    patamar: false
+    recorte: 1.6
+
+  # A cratera velha: borda gasta, aberta a oeste e ao sul, e a montanha do meio, com o castelo.
+  - {id: borda_oeste, pincel: serra, pontos: [[2230, 740], [2150, 900], [2140, 1020]], largura: 150, altura: 52}
+  - {id: borda_norte, pincel: serra, pontos: [[2330, 690], [2480, 680], [2620, 760]], largura: 150, altura: 40}
+  - {id: borda_leste, pincel: serra, pontos: [[2730, 880], [2760, 1050], [2680, 1230], [2560, 1310]], largura: 170, altura: 58}
+  - {id: fundo_da_cratera, pincel: colina, pontos: [[2445, 1000]], raio: 240, altura: -10}
+  - {id: monte_do_castelo, pincel: planalto, pontos: [[2350, 950], [2430, 900], [2530, 925], [2560, 1010], [2510, 1085], [2410, 1095], [2345, 1035]], topo: 168, borda: penhasco, patamar: false, recorte: 1.4}
+
+  # O bosque: bacia do lago com a borda alta em volta.
+  - {id: altos_do_circulo, pincel: colina, pontos: [[600, 630]], raio: 330, altura: 34}
+  - {id: bacia_do_circulo, pincel: colina, pontos: [[600, 640]], raio: 170, altura: -34}
+
+  # A várzea do Vau: baixa e larga, para o rio correr em braços; e o chão dos outros rios.
+  - {id: varzea_do_vau, pincel: colina, pontos: [[700, 1790], [860, 1720], [1080, 1690], [1250, 1720], [1330, 1830], [1240, 2000], [1080, 2110], [880, 2110], [720, 2000]], altura: -15}
+  - {id: vale_do_rio, pincel: vale, pontos: [[1440, 1560], [1490, 1700], [1370, 1820], [1190, 1790], [1080, 1900], [1000, 2010], [860, 1980], [760, 1850], [620, 1890], [480, 1850], [380, 1870]], largura: 260, profundidade: 11}
+  - {id: vale_do_afluente, pincel: vale, pontos: [[610, 700], [700, 860], [660, 1030], [800, 1190], [790, 1380], [930, 1530], [930, 1710]], largura: 190, profundidade: 10}
+
+  # A costa: cabos, baías, e a terra afinando para o sudoeste.
+  - id: mar_do_oeste
+    pincel: mar
+    pontos: [[-260, -260], [420, -260], [330, 110], [250, 180], [170, 250], [180, 330], [230, 400], [330, 440], [400, 500], [390, 570], [340, 620], [270, 670],
+             [200, 740], [140, 800], [150, 870], [220, 930], [310, 960], [400, 1010], [440, 1070], [430, 1150], [380, 1210], [290, 1250], [190, 1310],
+             [110, 1370], [90, 1440], [140, 1500], [230, 1540], [330, 1570], [420, 1610], [500, 1670], [530, 1730], [530, 1800], [500, 1850], [450, 1910],
+             [430, 1960], [380, 2010], [360, 2080], [380, 2160], [430, 2220], [520, 2270], [620, 2300], [720, 2320], [800, 2360], [880, 2420], [930, 2500],
+             [900, 2580], [870, 2660], [920, 2730], [1010, 2780], [1140, 2780], [1270, 2800], [1350, 2850], [1400, 2920], [1510, 2960], [1640, 2980],
+             [1720, 3080], [1760, 3340], [-260, 3340]]
+    profundidade: 22
+    praia: 34
+  # A praia do Porto, longa e clara, ao sul da foz.
+  - {id: praia_do_porto, pincel: colina, pontos: [[455, 1915], [500, 1905], [560, 1960], [540, 2060], [470, 2150], [410, 2140], [385, 2060], [425, 1985]], altura: -16}
+  # Ilhotas: pedaços da costa que o mar separou.
+  - {id: ilhota_do_cabo, pincel: colina, pontos: [[96, 1290], [128, 1262], [160, 1286], [138, 1322]], altura: 50}
+  - {id: ilhota_da_onda, pincel: colina, pontos: [[262, 1690], [300, 1668], [326, 1700], [290, 1734]], altura: 48}
+  - {id: ilhota_do_norte, pincel: colina, pontos: [[212, 640], [240, 612], [262, 640], [238, 668]], altura: 50}
+  - {id: ilhota_do_sul, pincel: colina, pontos: [[770, 2560], [812, 2530], [836, 2570], [800, 2610]], altura: 49}
+  - {id: ilhota_rasa, pincel: colina, pontos: [[690, 2470], [716, 2450], [734, 2478], [708, 2500]], altura: 56}
+  # A falésia do Porto, cortada pelo mar.
+  - id: falesia_do_porto
+    pincel: planalto
+    pontos: [[470, 1640], [545, 1690], [566, 1740], [562, 1790], [610, 1800], [690, 1750], [700, 1640], [600, 1570], [480, 1590]]
+    topo: 106
+    borda: penhasco
+    patamar: false
+    recorte: 1.5
+
+  - id: agua
+    pincel: erosao
+    celula: 4
+    passos: 80
+    forca: 1.1
+    soergue: 0.55
+    nascente: 5000
+    macio: 0.3
+    torcer: 40
+    saidas: [oeste]
+    queda: {para: oeste, blocos: 5}
+    camadas:
+      - {topo: 108, espessura: 10, fator: 0.35, ondula: 10}
+      - {topo: 184, espessura: 16, fator: 0.25, ondula: 8}
+    areas:
+      - {pontos: [[1440, 1380], [1580, 1380], [1580, 1560], [1440, 1560]], talude: 7, fator: 0.35, borda: 50}   # a queda da capital
+      - {pontos: [[1250, 600], [1500, 600], [1560, 760], [1420, 1040], [1250, 960]], talude: 6, borda: 60}        # a face oeste da Mesa, paredão
+      - {pontos: [[430, 1560], [720, 1560], [720, 1820], [430, 1820]], talude: 7, borda: 40}                       # a falésia do Porto
+      - {pontos: [[2300, 860], [2600, 860], [2600, 1140], [2300, 1140]], talude: 6, borda: 40}                     # o monte do castelo
+    estratos: {passo: 7, forca: 0.45}
+    miudo: 1.0

@@ -57,7 +57,11 @@ Fantasia em todo distrito, da praia à cratera. Se tudo grita no mesmo volume, n
 | **A Marca** | As coisas esquecem de cair | Rochas paradas no ar, árvores em silhueta, cor que se apaga | Granja queimada, desertores, o Fragmento |
 | **Terra de cinza** | O chão é o corpo de algo enorme | Costelas de pedra, cânions, torres avermelhadas, capim cinza | Vila de caravana, forte, poços |
 
-Limite técnico: o topo do mundo é y 319 e o mar é y 63. A silhueta mais alta tem uns 250 blocos acima do mar.
+Limite técnico: hoje o topo do mundo é y 319 e o mar é y 63. O topo pode subir (seção 3).
+
+> **Corrigido em 2026-12-28, com o usuário: a camada Horizonte não existe na prática.** Fotografado no jogo: com 10 ou 16 chunks
+> de vista, uma torre de 300 blocos de altura some a 300 blocos de distância; só aparece com 32. O marco impossível fica **a até
+> ~150 blocos**, e de cada marco se vê o próximo. Nada da composição pode depender de Distant Horizons.
 
 ### 2.2 Os degraus sem ficar feio **[decidido: manter, com cuidado]**
 
@@ -94,7 +98,11 @@ Já resolvido: bioma novo entra no save existente sem recriar o mundo (`osw/expo
   o tamanho inicial, não o limite.
 - Quem já andou no mar fora da moldura gerou chunks de mar ali. Ao crescer, eles são refeitos, e a trava da seção 4
   protege qualquer edição.
-- **O que não se expande:** a altura (y máximo 319) e o terreno já aprovado. Encostar uma região nova pode mexer na
+- **A altura também cresce** (testado em 2026-12-28): com `dimension_type` e `noise_settings` de 640, o servidor aceitou bloco
+  até y 575; o relevo de 196 chunks saiu igual (5 capins sorteados diferente), com o mesmo disco (5,34 MB) e 3,2 s em vez de
+  2,8 s para gerar. Um mundo feito com 384 e reaberto com 640 não mudou nenhum bloco; só recalculou o mapa de alturas de cada
+  chunk, com avisos no log. Falta pôr isso no exportador e medir o custo no cliente.
+- **O que não se expande:** o terreno já aprovado. Encostar uma região nova pode mexer na
   faixa de junção, e o portão da região mostra o que mudou.
 - Fora do mapa é mar.
 

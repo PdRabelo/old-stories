@@ -359,7 +359,7 @@ def _serve(a, v: Vitrine) -> int:
     from .pagina import Mesa, servidor
     regiao = ROOT / "out" / "terreno" / "regiao"
     if not (regiao / "info.json").exists():
-        print("aviso: sem o olho de região (out/terreno/regiao/info.json); rode 'python -m mesa terreno'")
+        print(f"aviso: sem o olho de região; rode 'python -m mesa --vitrine {a.vitrine} terreno'")
     srv = servidor(Mesa(v.pasta, regiao), a.porta)
     print(f"mesa de '{v.id}' em http://127.0.0.1:{a.porta}  (Ctrl+C para parar)")
     try:
@@ -753,7 +753,7 @@ def main(argv=None) -> int:
         except AttributeError:
             pass
     ap = argparse.ArgumentParser(prog="mesa", description="Projeto Mesa: vitrines do Old Stories")
-    ap.add_argument("--vitrine", default="ensaio",
+    ap.add_argument("--vitrine",
                     help="id da vitrine (pasta em worldgen/vitrines) ou o caminho de uma pasta de vitrine")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validar", help="checa os dados da vitrine")
@@ -911,6 +911,12 @@ def main(argv=None) -> int:
     p.add_argument("--estado", choices=["proposta", "aceita", "feita", "descartada"])
     p.add_argument("--pontos", type=int, default=6, help="pontos mostrados por marca")
     a = ap.parse_args(argv)
+    if a.vitrine is None:
+        if a.cmd in ("run", "serve"):
+            from .mundo import ler
+            a.vitrine = ler()["regioes"][0]
+        else:
+            a.vitrine = "ensaio"
     if a.cmd == "obra":
         return _obra(a)
     if a.cmd == "inspecionar":

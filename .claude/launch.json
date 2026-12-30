@@ -29,7 +29,7 @@
     {
       "name": "mesa-teste",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "mesa", "serve", "--porta", "8768"],
+      "runtimeArgs": ["-m", "mesa", "--vitrine", "ensaio", "serve", "--porta", "8768"],
       "cwd": "worldgen",
       "port": 8768,
       "autoPort": false

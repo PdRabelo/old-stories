@@ -23,7 +23,7 @@ Mod de Minecraft (NeoForge 1.21.1) que transforma o jogo num RPG multiplayer de 
 |---|---|
 | `./gradlew build` | Compila o mod e gera o `.jar` em `build/libs/` |
 | `./gradlew runClient` | Abre o Minecraft com o mod (pasta `run/`) |
-| `./gradlew runServer` | Sobe um servidor dedicado local (pasta `run-server/`) |
+| `./gradlew runServer` | Sobe o servidor dedicado local com o save `run-server/oficial` |
 | `./gradlew runData` | Gera arquivos automáticos (modelos, traduções) |
 
 ### Testar multiplayer
@@ -32,6 +32,7 @@ Mod de Minecraft (NeoForge 1.21.1) que transforma o jogo num RPG multiplayer de 
 3. Para um segundo jogador, rode outro cliente com outro nome: `./gradlew runClient --args="--username Jogador2"`.
 
 O servidor de desenvolvimento roda em modo offline, então os clientes de desenvolvimento entram sem login.
+Para abrir outro save da pasta `run-server/`, passe `-PoldstoriesWorld=<nome>` ao Gradle.
 
 ### Estrutura
 ```

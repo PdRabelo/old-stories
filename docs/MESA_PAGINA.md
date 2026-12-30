@@ -12,6 +12,9 @@ mesa run            # página + olho de região + servidor do Minecraft, e abre 
 mesa run client     # derruba tudo o que estiver ligado e sobe de novo, com o cliente do Minecraft
 ```
 
+`mesa run` e `mesa serve` abrem a primeira região do mundo oficial (Campina).
+Para abrir o laboratório, use `mesa --vitrine ensaio run`.
+
 **`mesa run client` recomeça do zero:** derruba outros `mesa run`, o servidor, o cliente, os Gradle do
 `runServer`/`runClient` deste repositório (também os abertos na mão) e a página; `--manter` não derruba nada. É tudo
 encerrado na hora, sem esperar: o que mudou no mundo depois do último salvamento do servidor se perde (para guardar,
@@ -34,10 +37,10 @@ Um por um:
 
 ```
 cd worldgen
-python -m mesa terreno        # só quando o terreno mudar: refaz os ladrilhos, a altura e a vista de cima
+python -m mesa --vitrine campina terreno  # refaz os ladrilhos, a altura e a vista de cima
 python -m mesa serve          # http://127.0.0.1:8766
-python -m mesa construir      # constrói a partir das marcas (seção 6); ~6 min
-python -m mesa instalar --esperar   # se o servidor estava ligado: instala o pacote pendente quando ele parar
+python -m mesa --vitrine campina construir  # constrói a partir das marcas (seção 6)
+python -m mesa --vitrine campina instalar --esperar  # instala o pacote pendente quando o servidor parar
 ```
 
 Também pelo painel de navegador do app (configuração `mesa` em `.claude/launch.json`).

@@ -91,9 +91,9 @@ def _esperar_porta(porta: int, segundos: int = 30) -> bool:
 def apontar_save(save: Path, arq: Path = REPO / "run-server" / "server.properties") -> str | None:
     """O servidor carrega o `level-name` do server.properties: tem de ser o save da vitrine. Devolve o nome que
     estava lá se trocou, None se já estava certo (ou se o save não fica em run-server)."""
-    if save.parent.resolve() != arq.parent.resolve() or not arq.exists():
+    if save.parent.resolve() != arq.parent.resolve():
         return None
-    linhas = arq.read_text(encoding="utf-8").splitlines(keepends=True)
+    linhas = arq.read_text(encoding="utf-8").splitlines(keepends=True) if arq.exists() else []
     for i, linha in enumerate(linhas):
         chave, _, valor = linha.partition("=")
         if chave.strip() == "level-name":
@@ -103,6 +103,11 @@ def apontar_save(save: Path, arq: Path = REPO / "run-server" / "server.propertie
             linhas[i] = f"level-name={save.name}{fim}"
             arq.write_text("".join(linhas), encoding="utf-8")
             return valor.strip()
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    if linhas and not linhas[-1].endswith("\n"):
+        linhas[-1] += "\n"
+    linhas.append(f"level-name={save.name}\n")
+    arq.write_text("".join(linhas), encoding="utf-8")
     return None
 
 
@@ -119,7 +124,8 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
     reset = a.cliente and not a.manter
     if reset and not parar.derrubar(REPO, passo, a.seco, com_servidor=not a.sem_servidor):
         return 1
-    mc_ligado = ligado() or porta_ocupada(porta_mc)
+    save_ligado = ligado()
+    mc_ligado = save_ligado or porta_ocupada(porta_mc)
     pagina_no_ar = porta_ocupada(a.porta)
     if reset:
         if a.seco:                                   # nada caiu de verdade: o resto conta como derrubado
@@ -127,6 +133,10 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
         elif mc_ligado and not a.sem_servidor:
             print(f"a porta {porta_mc} continua ocupada por algo que não é o servidor deste repositório")
             return 1
+    if mc_ligado and not save_ligado and not a.sem_servidor:
+        print(f"a porta {porta_mc} está ocupada, mas o save {save.name} não está aberto. "
+              "Desligue o servidor dessa porta antes de abrir este mundo.")
+        return 1
 
     lock = save / "session.lock"
     if mc_ligado and not a.sem_servidor and lock.exists():
@@ -185,7 +195,7 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
             passo(f"server.properties: level-name {antigo} -> {save.name} (o save da vitrine)")
         passo(f"subindo o servidor do Minecraft (compila o mod antes; localhost:{porta_mc})")
         if not a.seco:
-            _janela("mesa - servidor", [gradlew, "runServer"], REPO)
+            _janela("mesa - servidor", [gradlew, f"-PoldstoriesWorld={save.name}", "runServer"], REPO)
 
     base = f"http://127.0.0.1:{a.porta}"
     enderecos = ([base + "/regiao/index.html"] if a.olho else []) + [base + "/"]   # a mesa por último: fica na frente

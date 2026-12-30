@@ -93,6 +93,7 @@ neoForge {
             // Pasta separada do cliente, para o mundo do servidor não se misturar com o do cliente.
             gameDirectory = project.file('run-server')
             programArgument '--nogui'
+            programArguments.addAll '--world', providers.gradleProperty('oldstoriesWorld').orElse('oficial').get()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 

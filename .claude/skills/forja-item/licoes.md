@@ -259,3 +259,5 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   couraça); vermelho = ativa, âmbar da barra de stamina = passiva. Espiral no peito leu arroba e couraça estreita leu torre de
   xadrez; órgão reconhecível (pulmões) com recorte escuro em volta lê. Sopro de grossura igual lê como mangueira: use `fita()` de
   `_guerreiro.py` (grossura por ponto, pontas finas). Fenda laranja no chão lê como lava: fenda de golpe é escura.
+- **Ícone de estado com estrelas (`effect_stunned`, 2026-12-30):** estrela pequena calculada por ângulo sai torta; desenhe a de cinco pontas à mão,
+  pixel a pixel. Entre a cabeça de olhos em xis com as estrelas e só as estrelas, ficou a cabeça: quem sofre o estado aparece.

@@ -1,9 +1,10 @@
 # Interface de combate: teclas, personagem, mochila e as telas do jogo
 
-> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 e T2 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10). A próxima é a T3, que é só prévia.
+> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 e T2 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10). **T3 desenhada, esperando o usuário aprovar as imagens**; nada dela está no jogo.
 > **Só UX.** O usuário tirou o balanceamento do Campeão deste plano (2026-12-30): aqui não se mede nem se muda número de chefe ou de skill.
 > Quando aprovado, muda o GDD §8 (Hotbar), o `COMBATE_CORPO_A_CORPO.md` §3.4 e o `CLASSES_MAGO.md` §8.
 > Esboços: `docs/referencias/interface/` (`python -m forge.gui.rascunho_caderno`, de `art/`). São para conversar, não são arte final.
+> Arte da T3: `docs/referencias/interface/pecas/` (`python -m forge.gui.pecas`, de `art/`). É a que vai para o jogo.
 
 ## 0. Em uma frase
 
@@ -151,6 +152,12 @@ aparência dele, as armas 3D na mão e as armaduras no corpo.
 - **Cinto:** 4 itens rápidos e 4 ferramentas.
 - Botão direito equipa. Passar o mouse mostra a ficha, comparada com o que está no corpo.
 
+**Atributos (proposta da T3, a aprovar).** O plano não dizia onde ficam os seis atributos e a experiência, que hoje são a tela do K. Proposta: a página
+esquerda ganha a barra de experiência e, quando há ponto, o botão vermelho "Gastar 3 pontos". Ele vira a página direita para os **Atributos**, e "Voltar à
+mochila" desvira. Mouse num atributo mostra na ficha a conta de antes e depois de pôr o ponto. Não vira uma sexta fita: só se mexe nisso ao subir de nível.
+
+![Atributos na página direita](referencias/interface/pecas/atributos.png)
+
 ### 5.1 Por baixo, o inventário do Minecraft continua
 Trocar o armazenamento quebraria combate, loja, quests, ferraria e o laboratório, que leem a mão e o inventário do jogo. **Só a tela é nova; cada
 lugar do inventário antigo ganha um papel fixo:**
@@ -206,6 +213,9 @@ mouse numa fita mostra o nome.
   nem retângulo de cor chapada, que é o que as telas de hoje são.
 - **Fonte de corpo própria:** o letreiro só tem maiúsculas. Falta desenhar minúsculas e acentos. A fonte do Minecraft é o que mais denuncia "tela de mod".
 - **Tamanho próprio:** as telas escolhem a escala inteira que cabe na janela, sem depender da escala de interface do Minecraft, para o pixel nunca sair torto.
+  A tela é desenhada em 960×540: 2 vezes em 1080p e 1440p, 4 em 4K, 1 num notebook de 1366×768.
+- **Janela menor que 960×540** (a do Minecraft abre em 854×480) não cabe nem em 1 vez. A T4 decide: encolher com o pixel torto só nesse caso, ou o jogo abrir
+  a janela maior. Recomendo a segunda, com a primeira de reserva.
 - Português e inglês desde o começo.
 
 ## 7. Etapas
@@ -281,5 +291,25 @@ O H liga e desliga o modo. O I abre o inventário dentro e fora dele. Fora do mo
   20 conferências no cliente de verdade: a troca, as cargas, segurar, sem mana, o acender, o save e o arrastar.
 
 **Ainda não**
-- O Atordoado não tem ícone: a tecla acende só com a moldura.
+- O ícone do Atordoado foi feito depois (T3) e ainda não foi visto no jogo aberto.
 - Em janela pequena (interface de 240 de altura) as abas da janela do K ficam cortadas em cima. Já era assim; some com o caderno (T4).
+
+### T3. Forja da interface (2026-12-30, esperando aprovação)
+| Prévia | O que mostra |
+|---|---|
+| [personagem](referencias/interface/pecas/personagem.png), [atributos](referencias/interface/pecas/atributos.png), [teclas](referencias/interface/pecas/teclas.png), [luta](referencias/interface/pecas/luta.png) | as telas montadas, em 1080p |
+| [notebook](referencias/interface/pecas/notebook.png) | a tela do personagem em 1366×768, tamanho real |
+| [papel](referencias/interface/pecas/papel.png), [metal](referencias/interface/pecas/metal.png), [letra](referencias/interface/pecas/letra.png) | cada peça em cada estado |
+
+**Como foi feito** (`art/forge/gui/pecas/`)
+- Cada peça é um sprite no formato que o próprio Minecraft estica (`.mcmeta` com `nine_slice` ou `tile`): botão, lugar e ficha servem em qualquer tamanho sem
+  código nosso. O livro aberto é uma imagem só.
+- **A prévia lê o mesmo pacote que o jogo vai ler** (`art/forge/out/gui/pecas/pack/`: sprites, fonte e `layout.json`). O aprovado é o que entra; a T4 só instala.
+- Papel, couro, aço e latão são pintados por altura e luz, com a paleta da barra do Campeão no metal.
+- **A letra de texto** é nossa: serifada, com minúscula e acento, na mesma linha de base do letreiro. O comando confere que ela cobre todos os textos do jogo
+  em português e inglês, e avisa o que faltar.
+- Símbolos são brancos, e o código pinta: o mesmo desenho serve no papel e no metal.
+
+**Os números das prévias são de exemplo**, e as telas são montadas em Python: tamanho de texto comprido, mouse e arrastar só se provam na T4.
+
+**Junto veio** o ícone do Atordoado (`art/forge/pixel/items/effect_stunned.py`), que faltava para a tecla acesa e para o estado sobre o alvo.

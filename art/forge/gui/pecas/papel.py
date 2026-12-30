@@ -1,0 +1,357 @@
+"""As peças do caderno: a capa e as páginas, as fitas, os lugares, os botões, a ficha e os miúdos.
+
+Papel é tinta sobre folha: contorno sépia, um tom de sombra, e o vermelho dos cartazes só para o escolhido e o botão principal."""
+from __future__ import annotations
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from .pintura import *  # noqa: F401,F403
+from .pintura import Peca, borda, fbm, imagem, mul, relevo, ruido
+
+# o livro na tela de 960x540: capa, páginas e fitas (o layout.json leva estes números)
+LIVRO = (40, 20, 864, 500)                                                      # x, y, largura, altura
+MARGEM = 14                                                                     # do couro até a folha
+FITA_W, FITA_H, FITA_PASSO, FITA_Y = 62, 42, 58, 64
+
+
+def folha(w, h, semente, rampa=PAPEL, queima=9, alfa=None, lisa=False):
+    """Uma folha: tom que varia devagar, fibras e a beirada escurecida pelo tempo. Baixo contraste no meio, onde se lê.
+    lisa: sem as manchas, para a peça que estica (a mancha repetida denuncia o ladrilho)."""
+    rng = np.random.default_rng(semente)
+    n = fbm(h, w, ((46, 1.0), (17, 0.8), (6, 0.5), (2, 0.35)), rng)
+    n = (n - n.mean()) / n.std()
+    idx = np.full((h, w), 3)
+    if lisa:
+        n[:] = 0
+    idx[n > 1.35] = 4
+    rgb = np.array(rampa, float)[idx]
+    rgb[n < -1.1] = np.array(mul(rampa[3], 0.972))
+    b = borda(h, w) + (ruido(h, w, 9, rng) - 0.5) * 9 + (ruido(h, w, 3, rng) - 0.5) * 3
+    q = [np.array(c, float) for c in rampa]
+    for lim, cor in ((queima, q[3] * 0.4 + q[2] * 0.6), (queima * 0.62, q[2]), (queima * 0.32, q[2] * 0.4 + q[1] * 0.6), (queima * 0.1, q[1] * 0.6 + q[0] * 0.4)):
+        rgb[b < lim] = cor                                                      # queimado de quente, nunca cinza
+    for _ in range(w * h // 1500):                                              # fibras
+        x, y, t = rng.integers(2, w - 7), rng.integers(2, h - 3), rng.integers(3, 6)
+        inc = rng.integers(-1, 2)
+        for i in range(t):
+            yy = min(h - 1, max(0, y + (i * inc) // 3))
+            rgb[yy, x + i] = rgb[yy, x + i] * (0.955 if rng.random() < 0.7 else 1.03)
+    for _ in range(max(1, w * h // 26000)):                                     # ferrugem do papel: pontinhos juntos
+        cx, cy = rng.integers(8, w - 8), rng.integers(8, h - 8)
+        for _ in range(rng.integers(2, 6)):
+            x, y = cx + rng.integers(-4, 5), cy + rng.integers(-4, 5)
+            rgb[y, x] = rgb[y, x] * 0.9
+    return imagem(rgb.clip(0, 255), alfa)
+
+
+def _couro(w, h, rng):
+    """Altura do couro: grão miúdo, com a moldura em baixo relevo e a beirada arredondada."""
+    b = borda(h, w).astype(float)
+    alt = np.minimum(b, 5) * 1.1 + ruido(h, w, 3, rng) * 1.5 + ruido(h, w, 7, rng) * 1.1
+    alt[(b >= 8) & (b <= 9)] -= 1.6                                             # o friso, por baixo da costura
+    return alt
+
+
+def _cantoneira(rng, larg=MARGEM - 3, braco=44):
+    """Chapa de latão que veste o canto da capa em L, sem entrar na folha: pontas em gota, friso gravado e três cravos."""
+    t = braco + 2
+    y, x = np.mgrid[0:t, 0:t].astype(float)
+    m = np.zeros((t, t), bool)
+    for u, v in ((x, y), (y, x)):                                               # os dois braços
+        fim = braco - 9 + 9 * np.sqrt(np.clip(1 - ((v - larg / 2) / (larg / 2 + 0.5)) ** 2, 0, 1))
+        m |= (v < larg) & (u < fim)
+    m |= (np.hypot(x - larg, y - larg) < 5.5) & (x < larg + 4) & (y < larg + 4)
+    d = np.full((t, t), 9.0)
+    pad = np.pad(m, 4)
+    for dy in range(-3, 4):
+        for dx in range(-3, 4):
+            fora = ~np.roll(np.roll(pad, dy, 0), dx, 1)[4:-4, 4:-4]
+            d[fora] = np.minimum(d[fora], np.hypot(dx, dy))
+    alt = np.minimum(d, 3) * 1.1 + ruido(t, t, 5, rng) * 0.35
+    alt[(d > 2.6) & (d < 3.7)] -= 0.8                                           # o friso
+    for cx, cy in ((5.5, 5.5), (braco - 11, 5.5), (5.5, braco - 11)):
+        r = np.hypot(x - cx, y - cy)
+        alt = np.where(r < 2.9, 3 + 1.9 * np.sqrt(np.clip(1 - (r / 2.9) ** 2, 0, 1)), alt)
+    rgb = relevo(alt, LATAO[1:], 0.5, 0.2)
+    rgb[(d <= 1.0) & m] = LATAO[0]
+    return rgb, m
+
+
+def caderno():
+    """O livro aberto, sem as fitas: capa de couro, o miolo de folhas, as duas páginas e a lombada."""
+    _, _, w, h = LIVRO
+    rng = np.random.default_rng(7)
+    rgb = relevo(_couro(w, h, rng), COURO, 0.52, 0.12).astype(float)
+    b = borda(h, w)
+    rgb[b == 0] = NOITE
+    rgb[b == 1] = COURO[0]
+    im = imagem(rgb)
+    d = ImageDraw.Draw(im)
+    for x in range(52, w - 54, 9):                                              # a costura: ponto, furo e a sombra dele
+        for y in (6, h - 8):
+            d.line([x, y, x + 4, y], fill=(*OCRE, 255))
+            d.line([x, y + 1, x + 4, y + 1], fill=(*COURO[0], 255))
+            d.point([(x - 1, y), (x + 5, y)], fill=(*COURO[0], 255))
+    for y in range(52, h - 54, 9):
+        for x in (6, w - 8):
+            d.line([x, y, x, y + 4], fill=(*OCRE, 255))
+            d.line([x + 1, y, x + 1, y + 4], fill=(*COURO[0], 255))
+    c, dentro = _cantoneira(rng)
+    t = len(c)
+    base = np.asarray(im).copy()
+    for fy in (False, True):
+        for fx in (False, True):
+            k, m = c, dentro
+            if fx:
+                k, m = k[:, ::-1], m[:, ::-1]
+            if fy:
+                k, m = k[::-1], m[::-1]
+            y0, x0 = (h - t - 1 if fy else 1), (w - t - 1 if fx else 1)
+            base[y0:y0 + t, x0:x0 + t][m] = np.dstack([k, np.full(k.shape[:2], 255)])[m]
+    im = Image.fromarray(base.astype(np.uint8), "RGBA")
+    d = ImageDraw.Draw(im)
+    M, meio = MARGEM, w // 2
+    d.rectangle([M - 2, M - 2, w - M + 1, h - M + 1], fill=(*COURO[0], 255))     # a sombra do miolo no couro
+    for k in range(5):                                                          # as folhas de baixo, uma por linha
+        tom = PAPEL[(1, 0, 2, 0, 1)[k]]
+        d.rectangle([M + k, M + k // 2, w - M - 1 - k, h - M - 1 - k], fill=(*tom, 255))
+    pw, ph = meio - M - 5, h - 2 * M - 7
+    im.alpha_composite(folha(pw, ph, 21), (M + 5, M + 2))
+    im.alpha_composite(folha(pw, ph, 22), (meio, M + 2))
+    a = np.asarray(im).astype(float).copy()                                    # a lombada: as páginas mergulham
+    for k in range(26):
+        f = round(0.70 * (1 - k / 26) ** 2.2 * 16) / 16                         # em degraus, para não virar degradê
+        for x in (meio - 1 - k, meio + k):
+            a[M + 2:M + 2 + ph, x, :3] = a[M + 2:M + 2 + ph, x, :3] * (1 - f) + np.array(INK[1]) * 0.8 * f
+    a[M + 2:M + 2 + ph, meio - 1:meio + 1, :3] = COURO[0]
+    for y in range(M + 22, M + ph - 12, 30):                                    # a linha que costura o miolo
+        a[y:y + 9, meio - 1, :3] = PAPEL[1]
+    return Peca(Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA"))
+
+
+def fita(ativa=False, mouse=False):
+    """A fita que marca a página: pano com trama, bainha e a ponta em V. Sai de baixo da folha, à esquerda."""
+    w, h = (FITA_W, FITA_H) if ativa else (FITA_W - 12, FITA_H)
+    y, x = np.mgrid[0:h, 0:w]
+    base = 0.64 if ativa else 0.50 if mouse else 0.30
+    onda = 1.8 * np.sin(x / 9.0 + 0.4)                                          # o pano faz uma onda só
+    s = relevo(onda, PANO, base, 0.5).astype(float)
+    s[(x + 2 * y) % 4 == 0] *= 0.94                                             # a trama
+    s[(x + 2 * y) % 4 == 2] *= 1.04
+    for yy in (0, h - 1):
+        s[yy] = PANO[0]
+    s[3, :] = s[3, :] * 0.8
+    s[h - 4, :] = s[h - 4, :] * 0.8
+    s[4, :] = np.minimum(255, s[4, :] * 1.18)
+    for k in range(10):                                                         # a sombra da folha em cima do pano
+        s[:, k] *= round((0.45 + 0.055 * k) * 10) / 10
+    corte = 9
+    ponta = w - np.minimum(np.arange(h), h - 1 - np.arange(h)) * corte / (h / 2)
+    m = x < ponta[:, None]
+    beira = m & ~np.pad(m, ((0, 0), (0, 1)))[:, 1:]
+    s[beira] = PANO[0]
+    return Peca(imagem(s.clip(0, 255), m))
+
+
+def _lugar(linha, dentro, fundo=0.905, t=40, dupla=True, sombra=True):
+    im = Image.new("RGBA", (t, t), (*mul(PAPEL[3], fundo), 255))
+    a = np.asarray(im).astype(float).copy()
+    if sombra:                                                                  # afundado: escuro em cima e à esquerda
+        a[3:5, 3:-3, :3] *= 0.90
+        a[3:-3, 3:5, :3] *= 0.93
+        a[-4:-3, 3:-3, :3] *= 1.05
+        a[3:-3, -4:-3, :3] *= 1.04
+    im = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, t - 1, t - 1], outline=(*linha, 255))
+    d.rectangle([1, 1, t - 2, t - 2], outline=(*mul(PAPEL[3], 0.97), 255))
+    if dupla:
+        d.rectangle([2, 2, t - 3, t - 3], outline=(*dentro, 255))
+    for x, y in ((0, 0), (t - 1, 0), (0, t - 1), (t - 1, t - 1)):               # canto comido, como a moldura do cartaz
+        im.putpixel((x, y), (*PAPEL[3], 0))
+    return im
+
+
+def lugares():
+    """O lugar de item ou de skill, em cada estado."""
+    claro = mul(PAPEL[3], 0.76)
+    out = {"lugar": _lugar(INK[1], claro), "lugar_mouse": _lugar(INK[0], INK[2], 1.03),
+           "lugar_escolhido": _lugar(RED, RED, 0.94), "lugar_combina": _lugar(OCRE, (206, 150, 58), 0.99)}
+    im = _lugar(INK[2], mul(PAPEL[3], 0.80), 0.86, sombra=False)                # não aceita o que está na mão
+    a = np.asarray(im).copy()
+    y, x = np.mgrid[0:40, 0:40]
+    m = ((x + y) % 5 == 0) & (borda(40, 40) > 3)
+    a[m, :3] = mul(PAPEL[3], 0.76)
+    out["lugar_fechado"] = Image.fromarray(a, "RGBA")
+    im = _lugar(INK[2], PAPEL[3], 1.0, dupla=False, sombra=False)               # solta aqui: tracejado
+    a = np.asarray(im).copy()
+    b = borda(40, 40)
+    m = (b == 2) & (((x + y) // 4) % 2 == 0)
+    a[m, :3] = RED
+    out["lugar_solta"] = Image.fromarray(a, "RGBA")
+    return {k: Peca(v, 5) for k, v in out.items()}
+
+
+def botoes():
+    """O principal é pano vermelho com bainha; o outro é só tinta. Quatro estados cada."""
+    out = {}
+    for nome, base, dy in (("", 0.55, 0), ("_mouse", 0.72, 0), ("_aperto", 0.36, 1), ("_apagado", 0.5, 0)):
+        w, h = 48, 26
+        y, x = np.mgrid[0:h, 0:w]
+        alt = np.minimum(borda(h, w), 3) * (0.9 if not dy else -0.9)
+        rampa = PANO if nome != "_apagado" else [mul(PAPEL[0], k) for k in (0.72, 0.84, 0.95, 1.03, 1.1)]
+        s = relevo(alt, rampa, base, 0.16)
+        s[(x + 2 * y) % 4 == 0] = (s[(x + 2 * y) % 4 == 0] * 0.95).astype(np.uint8)
+        b = borda(h, w)
+        s[b == 0] = rampa[0]
+        im = imagem(s)
+        d = ImageDraw.Draw(im)
+        for xx in range(4, w - 4, 4):                                           # a bainha: um ponto sim, um não
+            for yy in (3, h - 4):
+                d.line([xx, yy, xx + 1, yy], fill=(*mul(rampa[4], 0.92), 255))
+        for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+            im.putpixel((cx, cy), (0, 0, 0, 0))
+        out["botao" + nome] = Peca(im, 8)
+    for nome, linha, fundo in (("", INK[1], None), ("_mouse", INK[0], mul(PAPEL[3], 1.04)), ("_aperto", INK[0], mul(PAPEL[3], 0.86)),
+                               ("_apagado", INK[3], None)):
+        im = Image.new("RGBA", (48, 26), (*fundo, 255) if fundo else (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, 47, 25], outline=(*linha, 255))
+        d.rectangle([2, 2, 45, 23], outline=(*mul(PAPEL[3], 0.80), 255))
+        for cx, cy in ((0, 0), (47, 0), (0, 25), (47, 25)):
+            im.putpixel((cx, cy), (0, 0, 0, 0))
+        out["botao_tinta" + nome] = Peca(im, 8)
+    return out
+
+
+def ficha():
+    """O bilhete preso na página: papel mais velho, beirada irregular e a sombra dele. É também a dica do mouse."""
+    t = 96
+    rng = np.random.default_rng(31)
+    b = borda(t, t).astype(float)
+    n = (ruido(t, t, 6, rng) - 0.5) * 2.6 + (ruido(t, t, 2, rng) - 0.5) * 1.2
+    m = b + n > 2.0
+    im = folha(t, t, 33, VELHO, 7, lisa=True)
+    a = np.asarray(im).copy()
+    beira = m & (b + n <= 3.2)
+    a[beira, :3] = VELHO[0]
+    a[~m] = 0
+    sombra = np.zeros((t, t, 4), np.uint8)
+    s = np.roll(np.roll(m, 2, 0), 1, 1)
+    sombra[s] = (*INK[0], 80)
+    out = Image.fromarray(sombra, "RGBA")
+    out.alpha_composite(Image.fromarray(a, "RGBA"))
+    return Peca(out, 14)
+
+
+def lacre():
+    """Cera pingada e batida: a borda que escorreu, o fundo liso e a estrela de quatro pontas em relevo."""
+    t, cera = 26, [(62, 10, 11), (104, 20, 17), (140, 32, 25), (172, 50, 38), (214, 98, 78)]
+    y, x = np.mgrid[0:t, 0:t] - (t - 1) / 2
+    ang, q = np.arctan2(y, x), np.hypot(x, y)
+    raio = 11.2 + 0.8 * np.sin(ang * 5 + 1) + 0.6 * np.sin(ang * 3 + 2)
+    s = np.zeros((t, t, 3))
+    s[:] = cera[2]
+    aro = (q > 7.6) & (raio - q > 1)
+    s[aro & (x + y < -3)] = cera[3]
+    s[aro & (x + y > 6)] = cera[1]
+    s[(q > 6.8) & (q <= 7.6)] = cera[1]
+    s[(q > 6.8) & (q <= 7.6) & (x + y > 3)] = cera[3]
+    u, v = np.abs(x), np.abs(y)
+    est = np.minimum(u, v) * 2.4 + np.maximum(u, v) < 6.0
+    s[np.roll(np.roll(est, 1, 0), 1, 1)] = cera[1]
+    s[est] = cera[3]
+    s[est & (x + y < -1)] = cera[4]
+    s[(raio - q <= 1)] = cera[0]
+    return Peca(imagem(s, q <= raio))
+
+
+def miudos():
+    out = {}
+    # letra na chapinha de tinta
+    im = Image.new("RGBA", (15, 14), (*INK[0], 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 14, 13], outline=(*INK[1], 255))
+    d.line([1, 12, 13, 12], fill=(*(24, 15, 11), 255))
+    for p in ((0, 0), (14, 0), (0, 13), (14, 13)):
+        im.putpixel(p, (0, 0, 0, 0))
+    out["tecla"] = Peca(im, 4)
+    # a tecla grande da página de teclas: tampa e a saia em baixo
+    for nome, topo, saia, linha in (("tecla_grande", PAPEL[4], PAPEL[1], INK[0]), ("tecla_grande_mouse", (246, 238, 214), PAPEL[1], INK[0]),
+                                    ("tecla_grande_escolhida", PAPEL[4], (196, 120, 96), RED), ("tecla_grande_andar", INK[1], INK[0], INK[0])):
+        t = 46
+        im = Image.new("RGBA", (t, t), (*saia, 255))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, t - 1, t - 1], outline=(*linha, 255))
+        d.rectangle([2, 1, t - 3, t - 7], fill=(*mul(topo, 0.985), 255))
+        d.line([3, 1, t - 4, 1], fill=(*mul(topo, 1.12), 255))
+        d.line([2, t - 7, t - 3, t - 7], fill=(*mul(topo, 0.82), 255))
+        d.rectangle([4, 3, t - 5, t - 9], outline=(*mul(topo, 0.90 if nome != "tecla_grande_andar" else 1.25), 255))
+        for p in ((0, 0), (t - 1, 0), (0, t - 1), (t - 1, t - 1)):
+            im.putpixel(p, (0, 0, 0, 0))
+        out[nome] = Peca(im, 9)
+    # régua dupla e o losango do meio
+    im = Image.new("RGBA", (24, 3))
+    d = ImageDraw.Draw(im)
+    d.line([0, 0, 23, 0], fill=(*INK[1], 255))
+    d.line([0, 2, 23, 2], fill=(*INK[3], 255))
+    out["regua"] = Peca(im, repete=True)
+    im = Image.new("RGBA", (11, 11))
+    for y in range(11):
+        for x in range(11):
+            k = abs(x - 5) + abs(y - 5)
+            if k <= 5:
+                im.putpixel((x, y), (*(INK[1] if k == 5 or k <= 2 else PAPEL[3]), 255))
+    out["regua_ponta"] = Peca(im)
+    # rolagem: um risco e o pino de latão
+    im = Image.new("RGBA", (9, 24))
+    d = ImageDraw.Draw(im)
+    d.line([4, 0, 4, 23], fill=(*INK[2], 255))
+    d.line([5, 0, 5, 23], fill=(*mul(PAPEL[3], 0.88), 255))
+    out["rolagem"] = Peca(im, repete=True)
+    y, x = np.mgrid[0:26, 0:9]
+    alt = np.minimum(borda(26, 9), 2) * 1.0
+    alt[(y > 8) & (y < 17) & (y % 3 == 0) & (borda(26, 9) > 1)] -= 0.8
+    s = relevo(alt, LATAO[1:], 0.5, 0.26)
+    s[borda(26, 9) == 0] = LATAO[0]
+    out["rolagem_pino"] = Peca(imagem(s), 4)
+    # caixa de marcar
+    for nome, marca in (("caixa", False), ("caixa_marcada", True)):
+        im = _lugar(INK[1], mul(PAPEL[3], 0.8), 0.95, 13, dupla=False, sombra=False)
+        if marca:
+            d = ImageDraw.Draw(im)
+            d.line([3, 6, 5, 9], fill=(*RED, 255), width=2)
+            d.line([5, 9, 10, 2], fill=(*RED, 255), width=2)
+        out[nome] = Peca(im)
+    # medidor a tinta (experiência, ofício) e o cheio, hachurado
+    im = Image.new("RGBA", (40, 9), (*mul(PAPEL[3], 0.90), 255))
+    ImageDraw.Draw(im).rectangle([0, 0, 39, 8], outline=(*INK[1], 255))
+    out["medidor"] = Peca(im, 3)
+    im = Image.new("RGBA", (12, 5), (*INK[2], 255))
+    for y in range(5):
+        for x in range(12):
+            if (x + y) % 4 == 0:
+                im.putpixel((x, y), (*INK[1], 255))
+    out["medidor_cheio"] = Peca(im, repete=True)
+    # lacre de cera e o pingo que avisa "tem ponto para gastar"
+    cera = [(70, 12, 12), (112, 22, 18), (146, 34, 26), (184, 58, 44)]
+    out["lacre"] = lacre()
+    im = Image.new("RGBA", (11, 11))
+    for yy in range(11):
+        for xx in range(11):
+            r = ((xx - 5) ** 2 + (yy - 5) ** 2) ** 0.5
+            if r <= 5.2:
+                im.putpixel((xx, yy), (*cera[0 if r > 4.2 else 3 if xx + yy < 9 else 2 if xx + yy < 13 else 1], 255))
+    for q in ((3, 3), (4, 3), (3, 4)):
+        im.putpixel(q, (*(248, 196, 176), 255))
+    out["aviso"] = Peca(im)
+    return out
+
+
+def pecas():
+    out = {"fita": fita(), "fita_mouse": fita(mouse=True), "fita_aberta": fita(True), "ficha": ficha()}
+    out.update(lugares())
+    out.update(botoes())
+    out.update(miudos())
+    return out

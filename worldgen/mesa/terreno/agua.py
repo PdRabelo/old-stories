@@ -24,6 +24,7 @@ MARGENS = {
     "areia": (0.6, 4.0, 0.12, "minecraft:sand"),
     "lama": (0.3, 6.0, 0.08, "minecraft:mud"),
     "junco": (0.4, 5.0, 0.10, "minecraft:mud"),
+    "varzea": (0.3, 6.0, 0.08, "minecraft:mud"),       # o Vau: a forma da lama, com o junco e a flor da forja
 }
 VARZEA = 64.0      # blocos de cada lado em que o vale do rio desce até perto do nível
 VALE_MAX = 12.0    # o quanto a várzea de um rio pode rebaixar o relevo (`vale` no item muda). Sem este teto ela
@@ -371,7 +372,7 @@ def _mosaico(X, Z, semente, prof, rapido, margem):
     pinta(rapido & (b > 0.2), "minecraft:cobblestone")
     pinta(rapido & (b < -0.45), "minecraft:andesite")
     pinta((b > 0.62) & ~rapido, "minecraft:mossy_cobblestone")
-    lama = np.isin(margem, ("lama", "junco"))
+    lama = np.isin(margem, ("lama", "junco", "varzea"))
     pinta(lama & (a > -0.3), "minecraft:mud")
     pinta(lama & (b > 0.4), "minecraft:clay")
     pinta((margem == "areia") & (b < 0.45), "minecraft:sand")

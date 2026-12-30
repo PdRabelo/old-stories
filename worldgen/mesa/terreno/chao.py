@@ -6,7 +6,10 @@ cima da anterior:
 1. o tipo padrão (`padrao`) e o da serra (`serra`, onde o bioma é a serra);
 2. as áreas, na ordem do arquivo (contorno com borda recortada por ruído, ou centro + raio);
 3. a praia: areia na beira do mar, em resolução de bloco (o bioma da costa tem pixels de 16 blocos);
-4. as margens da água: o tipo de margem de cada rio (`margens` em rios.yaml) e de cada lago (`margem`).
+4. as margens da água: o tipo de margem de cada rio (`margens` em rios.yaml) e de cada lago (`margem`);
+5. as beiras: plantas em fila dos dois lados de uma linha (a rua do Vau, marcada por nepentes).
+
+As misturas de plantas aceitam o vanilla e as plantas da forja de plantas.py (`ACEITAS`).
 
 O jogo não muda: a coluna cujo bloco de cima difere do que a regra de superfície do bioma já põe, e toda
 planta, vão em peças de chão (templates sem ar: só os blocos que mudam), uma por quadra de 64 x 64 blocos.
@@ -22,6 +25,7 @@ import numpy as np
 from osw.build.template import State, Template
 from osw.core.items import Piece
 
+from . import plantas as forja
 from .campo import Grade, dist_linha, dist_poligono, fbm
 
 QUADRA = 64
@@ -89,7 +93,7 @@ class Chao:
     topo: np.ndarray         # [z, x] int: índice em `paleta` (o bloco de cima que fica)
     padrao: np.ndarray       # [z, x] int: índice em `paleta` do que o jogo põe sozinho
     planta: np.ndarray       # [z, x] int: índice em `plantas` (0 = nada)
-    alto: np.ndarray         # [z, x] int: altura da planta em blocos (cana: 1-3; dupla: 2)
+    alto: np.ndarray         # [z, x] int: altura da planta em blocos (cana: 1-3; dupla: 2; junco: do leito para cima)
     tipo: np.ndarray         # [z, x] int: índice em `tipos`
     dist_agua: np.ndarray    # [z, x] int: 0 na água, 1.. na terra, LONGE além do alcance
     margem: np.ndarray = None   # [z, x] int: índice em `margens` da água mais próxima (0 = nenhuma)
@@ -151,6 +155,16 @@ def checar(veg: dict) -> list[str]:
             erros.append(f"chao.yaml: área '{a.get('id')}' com tipo '{a.get('tipo')}' que não existe")
         if not a.get("pontos") and not (a.get("centro") and a.get("raio")):
             erros.append(f"chao.yaml: área '{a.get('id')}' precisa de pontos (contorno) ou centro + raio")
+    misturas = [(f"tipo '{k}'", ((tp or {}).get("plantas") or {}).get("mistura")) for k, tp in tipos.items()]
+    misturas += [(f"margem '{k}'", (m.get("na_agua") or {}).get("mistura")) for k, m in (c.get("margens") or {}).items()]
+    for b in c.get("beiras") or []:
+        misturas.append((f"beira '{b.get('id')}'", b.get("mistura")))
+        if not b.get("id") or len(b.get("linha") or []) < 2 or not b.get("mistura"):
+            erros.append(f"chao.yaml: beira '{b.get('id')}' precisa de id, linha (2 pontos ou mais) e mistura")
+    for onde, mist in misturas:
+        for n in mist or {}:
+            if n.startswith("oldstories:") and forja.nome_de(n) not in forja.ACEITAS:
+                erros.append(f"chao.yaml: {onde}: o chão não sabe pôr '{n}' (use {', '.join(forja.ACEITAS)})")
     for k, m in (c.get("margens") or {}).items():
         if m.get("tipo") and m["tipo"] not in tipos:
             erros.append(f"chao.yaml: margem '{k}' com tipo '{m['tipo']}' que não existe")
@@ -301,9 +315,30 @@ def _aplicar_tipo(c: Chao, onde, tp: dict, nome: str, Xw, Zw, semente: int):
     cod = np.array([c.idx_planta(n) for n in nomes])[k]
     alto = np.where(np.isin(escolhida, DUPLAS), 2, 1)
     alto = np.where(escolhida == CANA, 1 + (branco(*ss, semente + 14) * 3).astype(np.int64), alto)
+    alto = np.where(escolhida == forja.JUNCO, 1 + (branco(*ss, semente + 14) * 2.3).astype(np.int64), alto)
     pv, av = c.planta[onde], c.alto[onde]
     pv[sim], av[sim] = cod, alto
     c.planta[onde], c.alto[onde] = pv, av
+
+
+def _beira(c: Chao, b: dict, Xw, Zw, semente: int):
+    """Uma planta a cada `passo` blocos de linha, `afasta` blocos para o lado, trocando de lado; a posição treme um pouco."""
+    p = np.asarray(b["linha"], dtype=np.float64)
+    seg = np.hypot(*np.diff(p, axis=0).T)
+    s = np.concatenate([[0], np.cumsum(seg)])
+    passo, afasta = float(b.get("passo", 7)), float(b.get("afasta", 4))
+    tz, tx = c.y.shape
+    for k, d in enumerate(np.arange(passo / 2, s[-1], passo)):
+        q = min(int(np.searchsorted(s, d, side="right")) - 1, len(seg) - 1)
+        u = (p[q + 1] - p[q]) / seg[q]
+        base = p[q] + u * (d - s[q])
+        treme = float(branco(k, 0, semente))
+        lado = (1 if k % 2 else -1) * (afasta + treme)
+        x, z = round(base[0] - u[1] * lado), round(base[1] + u[0] * lado)
+        if not (0 <= x < tx and 0 <= z < tz):
+            continue
+        esc, nomes = misturar(Xw[z:z + 1, x], Zw[z:z + 1, x], b["mistura"], semente + 1, 3.0, 1.0)
+        c.planta[z, x], c.alto[z, x] = c.idx_planta(nomes[int(esc[0])]), 1
 
 
 def _plantas_validas(c: Chao):
@@ -328,9 +363,9 @@ def _plantas_validas(c: Chao):
         agua_acima |= np.roll(c.agua, (dz, dx), (0, 1)) > c.y
     ok = ok_solo & seco & ~agua_acima
     ok &= (pn != CANA) | agua_viz
-    vit = pn == VITORIA
     raso = c.molhado & (c.agua - c.y <= 3)
-    ok = np.where(vit, raso, ok)
+    ok = np.where(np.isin([forja.nome_de(n) for n in c.plantas], forja.SOBRE_AGUA)[c.planta], raso, ok)
+    ok |= (pn == forja.JUNCO) & raso                       # o junco nasce no leito e sai da água
     c.planta[(c.planta > 0) & ~ok] = 0
     c.alto[c.planta == 0] = 0
 
@@ -443,8 +478,13 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
             p = float(n_agua.get("densidade", 0.05)) * np.clip(1 + 1.8 * fbm(X[cand], Z[cand], s + 3, 10.0, 2), 0, 3)
             sim = np.zeros_like(na)
             sim[cand] = branco(Xw[cand], Zw[cand], s + 4) < p
-            c.planta[sim] = c.idx_planta(n_agua.get("planta", VITORIA))
-            c.alto[sim] = 1
+            if not sim.any():
+                continue
+            esc, nomes_a = misturar(Xw[sim], Zw[sim], n_agua.get("mistura") or {n_agua.get("planta", VITORIA): 1}, s + 5,
+                                    float(n_agua.get("manchas", 9)), float(n_agua.get("grao", 0.4)))
+            c.planta[sim] = np.array([c.idx_planta(n) for n in nomes_a])[esc]
+            fora = 1 + (branco(Xw[sim], Zw[sim], s + 6) * 2.5).astype(np.int64)      # o quanto o junco sai da água
+            c.alto[sim] = np.where(np.array(nomes_a)[esc] == forja.JUNCO, (agua - y)[sim] + fora, 1)
     # prainhas dos lagos: areia na rampa que o lago abriu
     if "areia" in tipos:
         for lg in t.agua.lagos:
@@ -478,6 +518,8 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
     pedras = getattr(t.agua, "pedras", None)
     if pedras is not None and "pedra_de_margem" in tipos:
         _aplicar_tipo(c, pedras & ~molhado, tipos["pedra_de_margem"], "pedra_de_margem", Xw, Zw, sem + 960)
+    for i, b in enumerate(cfg.get("beiras") or []):
+        _beira(c, b, Xw, Zw, sem + 1200 + 13 * i)
     if reserva is not None:
         c.sem_arvore, sem_planta = reserva
         c.planta[sem_planta] = 0
@@ -529,8 +571,14 @@ def blocos_da_coluna(c: Chao, i: int, j: int) -> list[tuple[int, State]]:
     p = int(c.planta[i, j])
     if p:
         nome = c.plantas[p]
+        xw, zw = j + c.origem[0], i + c.origem[1]
         if nome == VITORIA:
             out.append((int(c.agua[i, j]) + 1, State(nome)))
+        elif nome == forja.JUNCO:
+            out += forja.coluna(nome, y + 1, max(int(c.alto[i, j]), 1), None if seco else int(c.agua[i, j]))
+        elif forja.nome_de(nome) in forja.NO_CHAO:
+            boia = forja.nome_de(nome) in forja.SOBRE_AGUA
+            out.append(((int(c.agua[i, j]) if boia else y) + 1, forja.no_chao(nome, xw, zw)))
         elif nome in DUPLAS:
             out += [(y + 1, _estado_planta(nome, "lower")), (y + 2, _estado_planta(nome, "upper"))]
         else:

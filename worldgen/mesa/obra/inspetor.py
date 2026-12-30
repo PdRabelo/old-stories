@@ -54,6 +54,10 @@ SEM_COLISAO = PLANTAS | LAVOURA | {
     "kelp", "kelp_plant", "string", "tripwire", "redstone_wire", "lever", "nether_portal", "cave_vines",
     "cave_vines_plant", "weeping_vines", "weeping_vines_plant", "twisting_vines", "twisting_vines_plant",
     "oldstories:ivy", "oldstories:field_herb",
+    "oldstories:hanging_pitcher", "oldstories:ground_pitcher", "oldstories:river_keepsake", "oldstories:willow_rope",
+    "oldstories:willow_rope_line", "oldstories:willow_curtain", "oldstories:blooming_lily", "oldstories:river_reed",
+    "oldstories:hanging_root", "oldstories:hanging_moss", "oldstories:shelf_fungus", "oldstories:giant_fiddlehead",
+    "oldstories:healer_herb",
 }
 SEM_COLISAO_PARTES = ("_sign", "_banner", "torch", "_button", "pressure_plate", "rail", "_carpet")
 ESCALAVEL = {"ladder", "vine", "scaffolding", "water", "bubble_column", "cave_vines", "cave_vines_plant",
@@ -713,7 +717,14 @@ class Inspetor:
         baixo = self._face_viz(p, "down")
         cima = self._face_viz(p, "up")
         viz = lambda d: self.b.get((p[0] + D3[d][0], p[1] + D3[d][1], p[2] + D3[d][2]))  # noqa: E731
-        if c in ("oldstories:wall_lantern", "oldstories:smith_sign", "oldstories:field_herb"):
+        if c in ("oldstories:willow_rope", "oldstories:willow_curtain", "oldstories:hanging_root", "oldstories:hanging_moss"):
+            return None if cima or curto(viz("up") or State("minecraft:air")) == c else "peça pendurada sem nada em cima"
+        if c in ("oldstories:hanging_pitcher", "oldstories:river_keepsake") and curto(
+                viz("up") or State("minecraft:air")) == "oldstories:willow_rope":
+            return None                                    # pende da corda
+        if c in ("oldstories:wall_lantern", "oldstories:smith_sign", "oldstories:field_herb", "oldstories:hanging_pitcher",
+                 "oldstories:river_keepsake", "oldstories:ground_pitcher", "oldstories:shelf_fungus",
+                 "oldstories:giant_fiddlehead", "oldstories:healer_herb"):
             face = s.get("face", "wall")
             if face == "wall":
                 return None if self._face_viz(p, OPOSTO[f]) else "peça de parede sem parede atrás"

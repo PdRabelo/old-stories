@@ -150,7 +150,7 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 | Pedaço do Vau: chão, água, árvores, céu, som, estradas, 3 cenas | feito, com fotos do jogo nos pontos fixos | `Vau: salgueiros gigantes` |
 | Pedaço do Vau: censo da rua | **em rascunho, esperando o usuário aprovar**: [`censo.yaml`](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml) | |
 | Pedaço do Vau: as seis casas, o mercado nos nenúfares, a balsa | só depois do censo aprovado | |
-| Pedaço do Vau: os blocos essenciais (nepentes, cortina, nenúfar, achados, corda) e a vegetação (junco, flor, raiz, musgo, cogumelo, broto, erva) | no mod e fotografados no jogo, aguardando o veredito; **ainda não entram no mundo**: `gigantes.py` usa os blocos vanilla | `Vau: os blocos essenciais` |
+| Pedaço do Vau: os blocos essenciais (nepentes, cortina, nenúfar, achados, corda) e a vegetação (junco, flor, raiz, musgo, cogumelo, broto, erva) | no mod e fotografados no jogo, no gerador do pedaço e na lista de papéis das obras; aguardando o veredito | `Vau: os blocos essenciais` |
 | Teto do mundo em y 575 no exportador | antes do primeiro `construir` | |
 | Chão da campina inteira | | |
 | O resto, por lugar | | |
@@ -161,6 +161,10 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 - 2026-12-28: a ilha dos achados fica na boca do remanso, e atravessa-se da curandeira até a rua de nenúfar em nenúfar; quem não
   quer pular tem uma trilha em volta.
 - 2026-12-28: a noite acende com luzes invisíveis dentro das folhas e da água (de dia não se veem). Não há bloco novo ainda.
+- 2026-12-30: com os blocos do Vau, as luzes invisíveis ficaram só na copa; cortina, folha de nenúfar e nepentes brilham sozinhas.
+  As nepentes são as lanternas: de chão ao longo da rua, penduradas debaixo dos salgueiros. O junco e a flor-d'água ficam só na
+  margem da Várzea (margem `varzea`); o resto da campina continua com a cana do jogo.
+- 2026-12-30: um canteiro de erva ao lado da casa da curandeira. A erva também nasce, rara, na sombra dos salgueiros.
 - 2026-12-28: a queda da capital está com uns 17 blocos no desenho grosso. Cresce quando a capital for esculpida.
 - 2026-12-28: três cenas novas, da história do Vau: a lanterna de quem subiu o rio, o varal do rio e o campeão de palha.
 - 2026-12-28: o teto do mundo sobe antes do primeiro `construir`, porque foi testado e não custou nada no servidor.

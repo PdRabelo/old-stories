@@ -10,3 +10,5 @@ itens:
   - {id: cena_lanterna, de: [955, 1971], acima: 3, para: [951, 65, 1965], hora: entardecer, visao: 8, por_que: "a canoa de quem subiu o rio"}
   - {id: cena_varal, de: [911, 1996], acima: 2, para: [912, 75, 1988], hora: dia, visao: 8, por_que: "a roupa de quem o rio trouxe"}
   - {id: cena_campeao, de: [1108, 2033], acima: 2, para: [1111, 69, 2028], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}
+  - {id: vau_rua_noite, de: [1072, 1996], acima: 2, para: [1090, 70, 2018], hora: noite, visao: 12, por_que: "as nepentes de lanterna na rua"}
+  - {id: vau_canteiro, de: [962, 2006], acima: 2, para: [950, 68, 1997], hora: dia, visao: 8, por_que: "o canteiro de erva da curandeira"}

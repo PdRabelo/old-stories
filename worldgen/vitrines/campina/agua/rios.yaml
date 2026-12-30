@@ -18,7 +18,7 @@ itens:
       - {de: 19, largura: 40, profundidade: 3}
       - {de: 20, largura: 30, profundidade: 3}
       - {de: 22, largura: 44, profundidade: 4, tipo: fundo}
-    margens: {padrao: lama, trechos: [{de: 0, ate: 11, tipo: pedra}, {de: 18, ate: 19, tipo: areia}, {de: 19, ate: 21, tipo: junco}]}
+    margens: {padrao: lama, trechos: [{de: 0, ate: 11, tipo: pedra}, {de: 13, ate: 18, tipo: varzea}, {de: 18, ate: 19, tipo: areia}, {de: 19, ate: 21, tipo: junco}]}
 
   # Nasce no lago do Círculo e chega ao Vau.
   - id: afluente_do_circulo

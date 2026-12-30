@@ -64,7 +64,7 @@ Erosão por área fica para quando ajudar (o `osw/terrain/erosion.py` está pron
   - **Rio e lago:** dentro de um lago o rio fica no nível do lago e não emite água própria. O trecho antes da
     entrada sobe até o nível do lago (até 80 blocos), e o estirão que sai do lago começa nele.
   - **Margens** (`margens: {padrao, trechos}`): `pedra` (barranco de 2 blocos), `lama` e `junco` (rampa
-    longa e rasa), `areia`. A margem também abre uma **várzea**: o terreno a até `varzea` blocos desce
+    longa e rasa), `varzea` (a forma da lama, com o chão do Vau), `areia`. A margem também abre uma **várzea**: o terreno a até `varzea` blocos desce
     suavemente na direção do nível do rio, para o rio correr num vale e não numa vala.
 - **Ordem e encontros:** os lagos são cavados primeiro, depois os rios na ordem do arquivo (o principal antes dos
   afluentes). Cada rio enxerga a água de antes e chega nela num trecho plano, já no nível dela. As regras todas,
@@ -102,13 +102,19 @@ Arquivos em `vitrines/<id>/vegetacao/`. Código em `terreno/chao.py`, `terreno/a
    resolução de bloco, então a borda em degraus de 16 blocos da sessão 1 sumiu;
 4. as **margens**: o tipo de margem de cada rio (`margens` em `rios.yaml`) e de cada lago (`margem` em
    `lagos.yaml`; sem ela, `grama`, que não muda nada) vira um tipo de chão numa `faixa` a partir da água, com
-   `na_agua` (vitória-régia na água rasa). As `prainhas` dos lagos viram areia.
+   `na_agua` (`{planta}` ou `{mistura}`, com `densidade`, na água rasa). As `prainhas` dos lagos viram areia;
+5. as **beiras**: `{id, linha, mistura, passo, afasta}` põe uma planta a cada `passo` blocos da linha, ora de um lado, ora
+   do outro (as nepentes que iluminam a rua do Vau).
 
 Um **tipo** é `topo: {bloco: peso}` em manchas (`manchas` = tamanho, `grao` = quanto sorteio por bloco entra) e
 `plantas: {densidade, mistura: {planta: peso}, tufos, variacao, manchas}`. A densidade varia em tufos e a espécie
 em manchas maiores (campo florido de verdade, não confete). A planta que não para em pé sai: fora de solo, na
 água, na encosta. A cana só fica encostada na água, e a vitória-régia só na água rasa. Plantas de 2 blocos
 (capim alto, roseira, lilás) saem com as duas metades.
+
+**Plantas da forja na mistura** (`terreno/plantas.py`; o `validar` recusa as outras): `oldstories:river_reed` (junco; na terra ou
+no leito de até 3 de fundo, com o pé molhado), `blooming_lily` (só sobre a água rasa), `ground_pitcher`, `giant_fiddlehead` e
+`healer_herb`. Desenho, lado e altura saem da posição; para fixar um, `oldstories:healer_herb[stage=2]`.
 
 Tipos da Campina: `campo`, `campo_florido`, `pasto`, `terra_batida`, `lama`, `junco`, `pedra_de_margem`, `areia`,
 `praia`, `serra`.
@@ -122,10 +128,10 @@ Tipos da Campina: `campo`, `campo_florido`, `pasto`, `terra_batida`, `lama`, `ju
   - `salgueiro`: copa em cúpula e uma cortina de folha caindo, com cipó na ponta;
   - `gigante`: o gerador das árvores gigantes do `osw`, com `base` numa espécie de `design/flora`;
   - `salgueiro_gigante` (`terreno/gigantes.py`, 2026-12-28): só em `avulsas`, feito sob medida para o ponto. A cortina acaba perto
-    do chão de verdade, na subida e na descida; `livre` segura a copa fora de uma casa; `luz` acende a folha à noite;
-    `pendura` põe objetos em corrente. Campos no topo do arquivo.
+    do chão de verdade, na subida e na descida; `livre` segura a copa fora de uma casa; `luz` acende a copa à noite. Usa os blocos do Vau:
+    cortina, corda, achados (`pendurados`), `nepentes`, `raizes`, `musgo`, `cogumelos`. Campos no topo do arquivo.
 - Onde nascem, nesta ordem (o marco tem prioridade):
-  - `nenufares`: folhas do tamanho de praças em que se pisa (`em`, `raio`, `corte`, `flor`, `luz`; `terreno/gigantes.py`);
+  - `nenufares`: folhas de `giant_lily_pad` do tamanho de praças em que se pisa (`em`, `raio`, `corte`, `flor`, `luz`; `terreno/gigantes.py`);
   - `avulsas`: a árvore-marco em `em`; procura chão bom a até 8 blocos;
   - `pomares`: fileiras num retângulo girado;
   - `bosques`: contorno, espécies com peso, `espaco`, `densidade`;

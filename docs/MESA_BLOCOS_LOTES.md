@@ -140,6 +140,10 @@ mostruário `/function oldstories:teste/vau_vegetacao`.
 | `giant_fiddlehead` | broto de samambaia em espiral, 3 desenhos, até 2 blocos |
 | `healer_herb` | erva da curandeira, ponto de coleta; o loot é provisório, falta o item |
 
+**Papéis para as obras** (`mesa/obra/kit.py`): `nepente`, `nepente_chao`, `achado`, `corda`, `corda_esticada`,
+`cortina_salgueiro`, `folha_nenufar`, `nenufar_flor`, `junco`, `raiz`, `musgo_pendente`, `cogumelo_tronco`, `broto`,
+`erva_curandeira`. O chão e as árvores da Várzea já os usam ([`MESA_TERRENO.md`](MESA_TERRENO.md)).
+
 Faltam as peças das seis casas, que dependem do censo.
 
 ### Depois do E2, por estabelecimento

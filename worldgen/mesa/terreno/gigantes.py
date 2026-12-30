@@ -6,16 +6,21 @@ cortina de folhas acabar a dois palmos do chão em vez de boiar na descida e ent
 Salgueiro (`gerador: salgueiro_gigante`, em `arvores.yaml`; só em `avulsas`):
   height, crown         altura do tronco até a copa e raio da copa
   trunk                 raio do tronco no pé
-  log, log2, leaves     a madeira, a madeira dos veios e a folha (tingida pelo bioma, como o cipó da cortina)
+  log, log2, leaves     a madeira, a madeira dos veios e a folha (tingida pelo bioma, como a cortina)
   boughs                número de galhos mestres; cada um acaba num tufo com a sua própria cortina
   roots, root_length    raízes em arco: saem do tronco no alto e descem longe, com vão embaixo
-  luz                   0 a 15: luzes invisíveis na copa e na cortina. De dia não se vê; de noite a folha acende
+  luz                   0 a 15: luzes invisíveis na copa. De dia não se vê; de noite a folha acende (a cortina e as
+                        nepentes já brilham sozinhas)
   esporos               flores de esporo escondidas na copa (o pó que cai)
-  pendura               [bloco, ...]: o que fica pendurado em corrente (a árvore dos achados)
+  pendurados, pendura   quantas coisas na ponta de uma corda e [bloco, ...] de onde sair (a árvore dos achados)
+  nepentes              nepentes acesas penduradas em corda, à altura de lanterna de rua
+  raizes, musgo         0 a 1: a chance de raiz pender debaixo das raízes em arco e de musgo pender dos galhos
+  cogumelos             tufos de cogumelo-prateleira no pé do tronco
 Na avulsa: `livre: [[x0, z0, x1, z1, y]]` (local): nada da árvore, fora o tronco, desce abaixo de y ali (casa, rua).
 
 Nenúfar (`nenufares:` em `arvores.yaml`):
-  {id, em: [x, z], raio, corte: graus, flor: true, luz}   a folha boia no bloco acima da água; pisa-se nela
+  {id, em: [x, z], raio, corte: graus, flor: true, luz}   a folha boia no bloco acima da água; pisa-se nela. As nervuras
+  acendem sozinhas; `luz` acende o miolo da flor
 """
 
 from __future__ import annotations
@@ -24,6 +29,8 @@ import math
 
 from osw.build.template import State, Template
 from osw.core.seeds import Rng
+
+from . import plantas as forja
 
 FUNDO = 4                                    # quanto tronco e raiz descem no chão
 
@@ -38,12 +45,13 @@ def _estado(txt: str) -> State:
     return State.of(nome, **dict(p.split("=") for p in props.rstrip("]").split(",") if p))
 
 
-def _luz(nivel, molhada=False):
-    return State.of("minecraft:light", level=int(nivel), waterlogged=molhada)
+def _luz(nivel):
+    return State.of("minecraft:light", level=int(nivel), waterlogged=False)
 
 
-def _cipo(lados):
-    return State.of("minecraft:vine", up=False, **{k: k in lados for k in ("north", "south", "east", "west")})
+def _pende(nome):
+    """Um bloco de uma peça em coluna; `forja.ligar_colunas` acerta a parte no fim."""
+    return State.of(nome, part="single", **({"waterlogged": False} if nome in forja.MOLHAM else {}))
 
 
 def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
@@ -163,7 +171,7 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
                         if y < baixo.get((x, z), (999, 0))[0]:
                             baixo[(x, z)] = (y, q)
 
-    # a cortina: fios de folha e depois de cipó, em cachos (com vãos entre eles por onde se vê o tronco). Os cachos de
+    # a cortina: fios de folha e depois a cortina da forja, em cachos (com vãos entre eles por onde se vê o tronco). Os cachos de
     # fora descem até perto do chão; os de dentro, um pouco
     f1, f2 = rng.random() * 6.3, rng.random() * 6.3
 
@@ -171,7 +179,6 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
         """0 no vão, 1 no meio do cacho."""
         c = math.sin(x * 0.52 + f1 + 1.6 * math.sin(z * 0.29 + f2)) * math.cos(z * 0.47 + f2 + 1.4 * math.sin(x * 0.25 + f1))
         return min(max(0.5 + 0.85 * c, 0.0), 1.0)
-    lados_todos = ("north", "south", "east", "west")
     for (x, z), (y, q) in sorted(baixo.items()):
         d = math.hypot(x - ox, z - oz) / R
         fora = q > 0.55
@@ -187,14 +194,11 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
         else:
             fim = y - 2 - int(min(solto * 0.45, 9) * rng.random())
         fim = max(fim, chega + 1)
-        densa = y - int((y - fim) * (0.30 + 0.35 * rng.random()))    # até aqui é folha; daí para baixo, cipó
-        lados = [k for k in lados_todos if rng.chance(0.62)] or [lados_todos[rng.int_between(0, 3)]]
+        densa = y - int((y - fim) * (0.12 + 0.28 * rng.random()))    # até aqui é folha; daí para baixo, a cortina
         for yy in range(y - 1, int(fim) - 1, -1):
             if (x, yy, z) in madeira:
                 break
-            t.set(x, yy, z, _folha(folha) if yy >= densa else _cipo(lados))
-        if luz and rng.chance(0.34) and (x, int(fim) - 1, z) not in madeira and fim - 1 > chega:
-            t.set(x, int(fim) - 1, z, _luz(luz))
+            t.set(x, yy, z, _folha(folha) if yy >= densa else _pende(forja.CORTINA))
 
     # a luz de dentro da copa, espalhada: troca uma folha por luz a cada tanto, sempre com folha em volta
     if luz:
@@ -216,12 +220,40 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
                 if (x, y, z) not in t.blocks and y >= piso_livre(x, z):
                     t.set(x, y, z, _luz(max(luz - 4, 1)))
 
-    _pendurar(t, sp, rng, baixo, chao, piso_livre, madeira, ox, oz, R)
+    _pendurar(t, sp, rng, baixo, chao, piso_livre)
+    _vestir(t, sp, rng, madeira, chao, piso_livre, T)
+    forja.ligar_colunas(t.blocks)
     return t
 
 
-def _pendurar(t, sp, rng, baixo, chao, piso_livre, madeira, ox, oz, R):
-    """As flores de esporo e os achados: precisam de um bloco firme em cima, então o ponto da copa vira musgo."""
+def _vestir(t, sp, rng, madeira, chao, piso_livre, T):
+    """O que cresce na madeira: raiz pendendo dos arcos, musgo dos galhos e cogumelo no pé do tronco."""
+    raizes, musgo = float(sp.get("raizes", 0)), float(sp.get("musgo", 0))
+    for x, y, z in sorted(madeira):
+        if (x, y - 1, z) in t.blocks:
+            continue
+        vao = y - 1 - max(chao(x, z), piso_livre(x, z))              # blocos de ar embaixo, tirando o de cima do chão
+        arco = y <= chao(x, z) + 7
+        if vao < 2 or not rng.chance(raizes if arco else musgo):
+            continue
+        for k in range(min(rng.int_between(1, 3), vao)):
+            if (x, y - 1 - k, z) in t.blocks:
+                break
+            t.set(x, y - 1 - k, z, _pende(forja.RAIZ if arco else forja.MUSGO))
+    lados = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}
+    casca = [(x + dx, y, z + dz, f) for x, y, z in sorted(madeira) for f, (dx, dz) in lados.items()
+             if chao(x, z) + 1 <= y <= chao(x, z) + 7 and math.hypot(x, z) <= T + 2.5 and (x + dx, y, z + dz) not in t.blocks
+             and y > chao(x + dx, z + dz)]
+    for _ in range(int(sp.get("cogumelos", 0)) if casca else 0):
+        cx, cy, cz, cf = casca[rng.int_between(0, len(casca) - 1)]
+        for x, y, z, f in casca:                                     # o tufo: uns poucos, em degraus, do mesmo lado
+            if f == cf and abs(x - cx) + abs(z - cz) <= 1 and abs(y - cy) <= 1 and (x + y + z - cx - cy - cz) % 2 == 0 \
+                    and (x, y, z) not in t.blocks:
+                t.set(x, y, z, State.of(forja.COGUMELO, face="wall", facing=f, look=rng.int_between(0, 3)))
+
+
+def _pendurar(t, sp, rng, baixo, chao, piso_livre):
+    """As flores de esporo, os achados e as nepentes: precisam de um bloco firme em cima, então o ponto da copa vira musgo."""
     pontos = [(x, z, y) for (x, z), (y, q) in sorted(baixo.items())
               if (x, y - 1, z) not in t.blocks and y - max(chao(x, z), piso_livre(x, z)) >= 7]
     if not pontos:
@@ -240,45 +272,36 @@ def _pendurar(t, sp, rng, baixo, chao, piso_livre, madeira, ox, oz, R):
             x, z, y = p
             t.set(x, y, z, State.of("minecraft:moss_block"))
             t.set(x, y - 1, z, State.of("minecraft:spore_blossom"))
-    coisas = sp.get("pendura") or []
-    for n in range(int(sp.get("pendurados", 0)) if coisas else 0):
-        if not (p := sorteia(2.2)):
-            break
+
+    def na_corda(folga, coisa, altura):
+        """Pendura `coisa` numa corda; altura(chega, y) diz em que bloco ela fica."""
+        if not (p := sorteia(folga)):
+            return
         x, z, y = p
-        chega = max(chao(x, z), piso_livre(x, z))
-        fim = max(chega + 3 + int(5 * rng.random()), y - 3 - int((y - chega) * 0.75 * rng.random()))
+        fim = min(altura(max(chao(x, z), piso_livre(x, z)), y), y - 3)
         t.set(x, y, z, State.of("minecraft:moss_block"))
         for yy in range(y - 1, fim, -1):
-            t.set(x, yy, z, State.of("minecraft:chain", axis="y", waterlogged=False))
-        t.set(x, fim, z, _estado(coisas[n % len(coisas)]))
+            t.set(x, yy, z, _pende(forja.CORDA))
+        t.set(x, fim, z, coisa)
+    lado = lambda: forja.LADOS[rng.int_between(0, 3)]
+    for n in range(int(sp.get("nepentes", 0))):
+        na_corda(5, State.of(forja.NEPENTE, face="ceiling", facing=lado(), look=n % 3), lambda chega, y: chega + rng.int_between(4, 8))
+    coisas = sp.get("pendura") or [f"{forja.ACHADO}[look={k}]" for k in range(8)]
+    for n in range(int(sp.get("pendurados", 0))):
+        s = _estado(coisas[n % len(coisas)])
+        if s.name in (forja.ACHADO, forja.NEPENTE):
+            s = s.with_(face="ceiling", facing=lado())
+        na_corda(2.2, s, lambda chega, y: max(chega + 3 + int(5 * rng.random()), y - 3 - int((y - chega) * 0.75 * rng.random())))
 
 
 def nenufar(it: dict, rng: Rng) -> Template:
-    """A folha boia em y = 0 (o primeiro ar acima da água); a luz fica em y = -1, dentro da água."""
+    """A folha boia em y = 0 (o primeiro ar acima da água)."""
     t = Template()
     r = float(it.get("raio", 7))
-    corte = math.radians(float(it.get("corte", 360 * rng.random())))
-    luz = int(it.get("luz", 0))
-    k = int(math.ceil(r)) + 1
-    nervos = 9 + int(r / 2)
-    for x in range(-k, k + 1):
-        for z in range(-k, k + 1):
-            d = math.hypot(x, z)
-            a = math.atan2(z, x)
-            da = abs((a - corte + math.pi) % (2 * math.pi) - math.pi)
-            beira = r * (1 + 0.035 * math.sin(6 * a + corte) + 0.02 * math.sin(11 * a))
-            if d > beira or (d > r * 0.18 and da * d < 0.35 + 0.17 * d):
-                continue
-            nervo = abs(((a - corte) * nervos / (2 * math.pi) + 0.5) % 1 - 0.5) * 2 * math.pi * d / nervos
-            if d > beira - 1.1:
-                bloco = "minecraft:green_carpet"
-            elif d < 1.2 or (nervo < 0.55 and d > 1.5):
-                bloco = "minecraft:green_carpet"
-            else:
-                bloco = "minecraft:moss_carpet"
-            t.set(x, 0, z, State.of(bloco))
-            if luz and (x % 4 == 0 and z % 4 == 0 and d < beira - 1.5):
-                t.set(x, -1, z, _luz(luz, True))
+    graus = float(it.get("corte", 360 * rng.random()))
+    corte, luz = math.radians(graus), int(it.get("luz", 0))
+    for (x, z), s in forja.folha_gigante(r, graus).items():
+        t.set(x, 0, z, s)
     if it.get("flor"):
         a = corte + math.pi * (0.8 + 0.4 * rng.random())
         _flor(t, round(math.cos(a) * r * 0.45), round(math.sin(a) * r * 0.45), luz)

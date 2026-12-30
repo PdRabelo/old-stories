@@ -89,7 +89,7 @@ def vestida():
 def test_chao_respeita_agua_e_encosta(vestida):
     t, c, a = vestida
     nomes = np.array(c.plantas, dtype=object)[c.planta]
-    vit = nomes == chao.VITORIA
+    vit = np.isin(nomes, (*chao.forja.SOBRE_AGUA, chao.forja.JUNCO))
     assert not (c.molhado & (c.planta > 0) & ~vit).any(), "planta de terra na água"
     assert c.molhado[vit].all(), "vitória-régia fora da água"
     assert not (c.ingreme & (c.planta > 0) & ~vit).any(), "planta na encosta de pedra"

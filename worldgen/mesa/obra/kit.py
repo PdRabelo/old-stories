@@ -79,6 +79,21 @@ PAPEIS = {
     "tora_redonda_pilar": ("rounded_log_pillar", ("part",), None),
     "hera": ("ivy", ("north", "south", "east", "west", "up"), None),
     "erva": ("field_herb", ("face", "facing", "stage"), None),
+    # o Vau (CAMPINA_PEDIDO.md): luz de planta, coisas do rio e vegetação. As partes das colunas saem no `acabar`
+    "nepente": ("hanging_pitcher", ("face", "facing", "look"), None),              # face="ceiling"; luz 12
+    "nepente_chao": ("ground_pitcher", ("face", "facing", "look"), None),          # face="floor"; luz 10
+    "achado": ("river_keepsake", ("face", "facing", "look"), None),                # face="ceiling", look 0 a 7
+    "corda": ("willow_rope", ("part",), None),
+    "corda_esticada": ("willow_rope_line", ("axis", "part"), None),
+    "cortina_salgueiro": ("willow_curtain", ("part",), None),
+    "folha_nenufar": ("giant_lily_pad", ("north", "south", "east", "west", "vein"), None),
+    "nenufar_flor": ("blooming_lily", ("face", "facing", "look"), None),           # no ar logo acima da água
+    "junco": ("river_reed", ("part", "waterlogged"), None),
+    "raiz": ("hanging_root", ("part", "waterlogged"), None),
+    "musgo_pendente": ("hanging_moss", ("part",), None),
+    "cogumelo_tronco": ("shelf_fungus", ("face", "facing", "look"), None),         # face="wall"
+    "broto": ("giant_fiddlehead", ("face", "facing", "look"), None),
+    "erva_curandeira": ("healer_herb", ("face", "facing", "stage"), None),         # ponto de coleta
     # taverna (MESA_BLOCOS_LOTES.md): o vanilla no lugar até a forja fazer
     "balcao": ("bar_counter", ("facing", "part"), lambda p: S("spruce_stairs", facing=p.get("facing", "south"),
                                                               half="top", shape="straight", waterlogged=False)),

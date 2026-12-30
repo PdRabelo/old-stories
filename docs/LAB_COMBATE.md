@@ -984,6 +984,9 @@ arena tem 14 blocos (o Vigia voava por cima da de 7).
   `out/lab/foto/`. Abre uma janela do jogo por uns dois minutos.
 - **`python -m forge lab foto teclas_luta`** (2026-12-30): aperta cada tecla de luta no cliente de verdade e confere no cliente e no servidor
   (`INTERFACE_COMBATE.md`, seção 10). O pedido com `"medir"` agora traz a tela aberta, o modo, a casa da hotbar, o item em uso e as recargas.
+- **`python -m forge lab foto duas_skills`** (2026-12-30): as duas skills por tecla, as teclas que acendem e a barra na árvore. O pedido ganhou `"mouse"` e
+  `"arrastar"` (o cursor do jogo, sem mexer no do sistema); `/lab encher` e `/lab esvaziar` põem a mana e o fôlego de todos no máximo ou em zero. Várias
+  cenas separadas por vírgula abrem o cliente uma vez só.
 - **Suíte de conformidade consertada** (2026-12-30): desde a F3 quem entra no laboratório vira espectador (`LoteRunner.onLogin`), e o jogador
   real da suíte voava sem tomar dano. O `/lab corpo preparar` agora o põe em sobrevivência. Conferidos com as teclas novas: esquiva no
   empurrão, água rasa, conjurar andando e as duas miras, todos com erro de corpo de até 0,11 bloco, que vem da skill chegar 2 ticks depois

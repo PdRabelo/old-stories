@@ -2,6 +2,7 @@
 
     python -m forge lab foto campeao_fim        a luta com as falas no chat, a derrota e a fita azul
     python -m forge lab foto teclas_luta        as teclas de luta: skills, item rápido, usar, escudo
+    python -m forge lab foto duas_skills        duas skills por tecla, as teclas que acendem e a barra na árvore
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
 O servidor sem tela mede a luta, mas não vê: a fita que cai, a cor do chat, a barra do chefe. Aqui o Python monta a cena
@@ -393,7 +394,183 @@ def teclas_luta(e: Estudio) -> None:
     print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
 
 
-CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta}
+# --- Duas skills por tecla e as teclas que acendem (docs/INTERFACE_COMBATE.md 3.2) ---
+
+ESTADOS = {"Queimando": "burning", "Molhado": "wet", "No ar": "airborne", "Desequilibrado": "unbalanced", "Atordoado": "stunned"}
+
+
+def _tracos_escritos(arvore: str) -> dict[str, tuple[set, set]]:
+    """O que os textos de combinação da árvore (escritos à mão) dizem que cada skill deixa e aproveita."""
+    dados = json.loads((RAIZ / "src/main/resources/data/oldstories/oldstories/skill_tree" / f"{arvore}.json").read_text(encoding="utf-8"))
+    fora = {}
+    for no in dados["nodes"]:
+        deixa, usa = set(), set()
+        for frase in no.get("combos", []):
+            antes = frase.split(":")[0]
+            quais = {e for nome, e in ESTADOS.items() if nome in antes}
+            (deixa if "eixa " in antes else usa).update(quais)
+        fora[no["skill"]] = (deixa, usa)
+    return fora
+
+
+def duas_skills(e: Estudio) -> None:
+    """O mago com três pares: a troca da tecla, o acender com o estado do alvo, a tela da árvore; e a leitura automática das skills
+    contra os textos da árvore."""
+    j, falhas = e.j, []
+    K = "key.oldstories."
+    ALVO = "@e[tag=alvo,limit=1]"
+    frente, longe = [0.5, 121.1, 5.4], [0.5, 140.0, -30.0]                       # nos pés: a Bola de Fogo mira o chão
+
+    def confere(nome: str, certo: bool, conta) -> None:
+        print(f"  {'ok   ' if certo else 'FALHA'} {nome}: {conta}", flush=True)
+        if not certo:
+            falhas.append(nome)
+
+    def mede(nome: str, *teclas: str, ticks: int = 3, **mais) -> dict:
+        return e.medir(nome, clicar=[K + t for t in teclas], ticks=ticks, olhar=mais.pop("olhar", frente), **mais)
+
+    def acesas(m: dict) -> dict:
+        """Lugar aceso -> estado."""
+        return {m["mostra"][k]: s for k, s in enumerate(m["acesas"]) if s}
+
+    def alvo() -> None:
+        e.cmd("kill @e[tag=alvo]")
+        e.cmd('summon husk 0.5 121 5.5 {Tags:["alvo"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1000f,'
+              'attributes:[{id:"minecraft:generic.max_health",base:1000}]}')
+
+    def estado(nome: str | None) -> None:
+        for s in ESTADOS.values():
+            e.cmd(f"effect clear {ALVO} oldstories:{s}")
+        if nome:
+            e.cmd(f"effect give {ALVO} oldstories:{nome} 30 0 true")
+
+    e.cmd(f"gamemode survival {j}")
+    e.cmd(f"effect give {j} minecraft:resistance infinite 255 true")
+    e.cmd("time set 6000")
+    e.cmd("forceload add -32 -32 32 48")
+    e.cmd("fill -12 120 -10 12 120 20 grass_block")
+    e.cmd("fill -12 121 -10 12 128 20 air")
+    e.cmd(f"clear {j}")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    e.como("oldstories setlevel 50")
+
+    # a leitura do JSON das skills bate com o que a árvore diz
+    for classe, arvore in (("warrior", "warrior"), ("mage", "mage")):
+        e.como(f"oldstories class set oldstories:{classe}")
+        lido = {}
+        for m in re.finditer(r"  ([^\n]*?) \d+/\d+[^\n]*? · deixa \[([^\]]*)\] · aproveita \[([^\]]*)\]", e.como("oldstories skill tree")):
+            lista = lambda t: {x.split("=")[0] for x in t.split(", ") if x}
+            lido[m.group(1)] = (lista(m.group(2)), lista(m.group(3)))
+        for skill, escrito in _tracos_escritos(arvore).items():
+            d = json.loads((RAIZ / "src/main/resources/data/oldstories/oldstories/skill" / f"{skill.split(':')[1]}.json")
+                           .read_text(encoding="utf-8"))
+            if "passive" not in d:
+                confere(f"{d['name']} deixa e aproveita o que a árvore diz", lido.get(d["name"]) == escrito, lido.get(d["name"]))
+
+    e.como("oldstories skill reset")
+    e.como("oldstories skill points add 200")                                   # os do nível contam desde a escolha da classe
+    for s, n in (("arcane_bolt", 5), ("fireball", 1), ("wind_blade", 5), ("whirlwind", 1), ("water_bubble", 3), ("stone_lance", 5),
+                 ("tremor", 1), ("arcane_blast", 1), ("ley_line", 1), ("rune_swarm", 1)):
+        e.como(f"oldstories skill learn oldstories:{s} {n}")
+    for n in range(1, 10):
+        e.como(f"oldstories skill bar {n}")
+    for n, s in ((1, "arcane_bolt"), (4, "water_bubble"), (5, "fireball"), (6, "arcane_blast"), (7, "stone_lance"), (8, "rune_swarm"),
+                 (9, "wind_blade")):
+        e.como(f"oldstories skill bar {n} oldstories:{s}")
+    for n, s in ((1, "ley_line"), (4, "tremor"), (5, "whirlwind")):
+        e.como(f"oldstories skill second {n} oldstories:{s}")
+    alvo()
+    e.cmd("lab encher")
+
+    Q, E, UM, DIR = 3, 4, 0, 8
+    dois = lambda tecla: tecla + 9
+    quer = ["arcane_bolt", "", "", "water_bubble", "fireball", "arcane_blast", "stone_lance", "rune_swarm", "wind_blade",
+            "ley_line", "", "", "tremor", "whirlwind", "", "", "", ""]
+    fim = time.time() + 20                                                      # o cliente acabou de entrar e ainda está recebendo
+    while (m := mede("0_barra", ticks=5, camera="first_person"))["barra"] != quer:
+        if time.time() > fim:
+            raise SystemExit(f"a barra não montou: {m['barra']}; {e.como('oldstories skill tree')}")
+    e.cmd("lab encher")
+    m = mede("1_pronto", "toggle_combat", ticks=10)
+    confere("tudo pronto: cada tecla mostra a primeira, nada aceso", m["mostra"] == list(range(9)) and not acesas(m), (m["mostra"], acesas(m)))
+
+    estado("burning")
+    time.sleep(0.4)
+    m = mede("2_queimando")
+    confere("queimando: acende a Lâmina de Vento, e o E continua na Bola de Fogo", acesas(m) == {DIR: "burning"}, acesas(m))
+    m = mede("2_longe", olhar=longe)
+    confere("sem ninguém na mira nem acertado, apaga", not acesas(m), acesas(m))
+    estado(None)
+
+    m = mede("3_bola", "skill_5", ticks=4)
+    confere("conjurando a Bola de Fogo, o E já mostra o Redemoinho", m["mostra"][E] == dois(E), m["mostra"][E])
+    m = mede("3_acertou", ticks=26)
+    confere("a Bola acertou: E (Redemoinho) e a Lâmina acesas", acesas(m) == {dois(E): "burning", DIR: "burning"}, acesas(m))
+    m = mede("3_longe", olhar=longe)
+    confere("sem ninguém na mira, vale o último acertado", dois(E) in acesas(m), acesas(m))
+    m = mede("3_redemoinho", "skill_5", ticks=16)
+    confere("o segundo toque no E solta o Redemoinho", m["recargas"][dois(E)] > 0 and m["recargas"][E] > 0, m["recargas"][E::9])
+    confere("usada a segunda, o E volta a mostrar a primeira", m["mostra"][E] == E, m["mostra"][E])
+    e.cmd("lab encher")
+
+    alvo()
+    time.sleep(0.5)
+    estado("airborne")
+    time.sleep(0.4)
+    m = mede("4_no_ar")
+    confere("no ar: acendem a Lança e o Enxame, e o Q continua na Bolha", acesas(m) == {6: "airborne", 7: "airborne"}, acesas(m))
+    estado("stunned")
+    time.sleep(0.4)
+    m = mede("4_atordoado")
+    confere("atordoado: só o arremate acende", acesas(m) == {7: "stunned"}, acesas(m))
+    estado(None)
+    time.sleep(0.4)
+    m = mede("5_bolha", "skill_4", ticks=24)
+    confere("a Bolha prendeu: o Q mostra o Tremor aceso", m["mostra"][Q] == dois(Q) and acesas(m).get(dois(Q)) == "airborne", (m["mostra"][Q], acesas(m)))
+    m = mede("5_tremor", "skill_4", ticks=30)
+    confere("o segundo toque no Q solta o Tremor", m["recargas"][dois(Q)] > 0, m["recargas"][Q::9])
+
+    # cargas: a primeira ainda tem uma, e a tecla espera 3 s na segunda
+    e.cmd("lab encher")
+    time.sleep(1)
+    m = mede("6_projetil", "skill_1", ticks=6)
+    confere("gastou uma carga: o 1 fica na segunda", m["recargas"][UM] == 0 and m["mostra"][UM] == dois(UM), (m["recargas"][UM], m["mostra"][UM]))
+    m = mede("6_depois", ticks=70)
+    confere("3 s sem usar: volta para a primeira", m["mostra"][UM] == UM, m["mostra"][UM])
+
+    # segurar a tecla não gasta as duas (com mana para a segunda, senão não prova nada)
+    e.cmd("lab encher")
+    m = mede("7_segura", "skill_1", ticks=8, teclas=[K + "skill_1"])
+    m = mede("7_segurando", "skill_1", ticks=8)
+    confere("segurar não solta a segunda", m["mostra"][UM] == dois(UM) and m["recargas"][dois(UM)] == 0, (m["mostra"][UM], m["recargas"][UM::9]))
+    m = mede("7_solta", ticks=3, teclas=[])
+    e.cmd("lab esvaziar")
+    m = mede("7_sem_mana", "skill_1", ticks=4)
+    confere("sem mana, o toque não tira a segunda da tecla", m["mostra"][UM] == dois(UM), m["mostra"][UM])
+    e.cmd("lab encher")
+    m = mede("7_segunda", "skill_1", ticks=26)
+    confere("o aperto novo solta a segunda", m["recargas"][dois(UM)] > 0, m["recargas"][UM::9])
+    confere("os pares ficam no save", re.search(r'bar_second: \["oldstories:ley_line"', e.cmd(f"data get entity {j}")) is not None, "bar_second")
+
+    # a tela
+    mede("8_modo", "toggle_combat", ticks=4)
+    m = e.medir("8_personagem", clicar=[K + "character"], ticks=6)
+    aba = [m["largura"] // 2 + 41, max(2, (m["altura"] - 244) // 2 - 1)]
+    m = e.medir("8_arvore", arrastar=[*aba, *aba], ticks=8)
+    confere("K e a aba do lado abrem a árvore", m["tela"] == "SkillTreeScreen", m["tela"])
+    esq, alto = (m["largura"] - 344) // 2, (m["altura"] - 238) // 2 + 9
+    lugar = lambda p: [esq + 82 + p % 9 * 20 + 10, alto + 187 + p // 9 * 22 + 10]
+    e.foto("9_segunda", mouse=lugar(dois(E)), ticks=4)
+    e.foto("9_vazia", mouse=lugar(dois(5)), ticks=4)
+    e.foto("9_arrastando", arrastar=[*lugar(DIR), *lugar(dois(E))], segurar=True, ticks=4)
+    m = e.medir("9_trocou", arrastar=[*lugar(DIR), *lugar(dois(E))], ticks=12)
+    confere("arrastar troca as duas de lugar", m["barra"][dois(E)] == "wind_blade" and m["barra"][DIR] == "whirlwind", (m["barra"][dois(E)], m["barra"][DIR]))
+    e.foto("9_fecha", fechar=True, ticks=2)
+    e.cmd("kill @e[tag=alvo]")
+    print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
+
+
+CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills}
 
 
 def rodar(nome: str) -> list[Path]:
@@ -420,7 +597,8 @@ def rodar(nome: str) -> list[Path]:
             raise TimeoutError("o cliente não entrou; veja out/lab/cliente.log")
         time.sleep(6)
         e = Estudio(s, jogador)
-        CENAS[nome](e)
+        for cena in nome.split(","):
+            CENAS[cena](e)
         return [f for f in e.fotos if f.exists()]
     finally:
         (PASTA / "sair").write_text("", encoding="utf-8")

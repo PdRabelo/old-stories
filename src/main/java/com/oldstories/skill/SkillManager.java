@@ -375,7 +375,7 @@ public final class SkillManager {
         PlayerStats stats = PlayerStatsManager.get(player);
         java.util.Set<String> want = new java.util.HashSet<>();
         java.util.Map<String, ResourceLocation> fxOf = new java.util.HashMap<>();
-        for (int slot = 0; slot < com.oldstories.player.ClassDefinition.SKILL_BAR_SIZE; slot++) {
+        for (int slot = 0; slot < com.oldstories.player.ClassDefinition.SKILL_PLACES; slot++) {
             Skill skill = SkillTrees.skillInSlot(stats, slot);
             if (skill == null || skill.charges() <= 1 || skill.definition().chargeFx().isEmpty()) {
                 continue;

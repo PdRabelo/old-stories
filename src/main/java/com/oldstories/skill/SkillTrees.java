@@ -169,7 +169,7 @@ public final class SkillTrees {
         if (definition == null || !definition.hasTree()) {
             return Optional.of(Component.translatable("message.oldstories.skill_tree.no_tree"));
         }
-        if (slot < 0 || slot >= ClassDefinition.SKILL_BAR_SIZE) {
+        if (slot < 0 || slot >= ClassDefinition.SKILL_PLACES) {
             return Optional.of(Component.literal("slot " + (slot + 1) + " não existe"));
         }
         if (skillId != null) {
@@ -232,8 +232,8 @@ public final class SkillTrees {
     public static SyncSkillTreePayload treeView(ServerPlayer player) {
         PlayerStats stats = PlayerStatsManager.get(player);
         ClassDefinition definition = stats.getClassDefinition();
-        List<ResourceLocation> bar = new ArrayList<>(ClassDefinition.SKILL_BAR_SIZE);
-        for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
+        List<ResourceLocation> bar = new ArrayList<>(ClassDefinition.SKILL_PLACES);
+        for (int slot = 0; slot < ClassDefinition.SKILL_PLACES; slot++) {
             bar.add(stats.skills().barSlot(slot));
         }
         if (definition == null || !definition.hasTree()) {
@@ -312,11 +312,13 @@ public final class SkillTrees {
             });
         }
 
+        SkillTraits traits = exists ? skill.atRank(Math.max(1, rank)).traits() : SkillTraits.NONE;
         return new SyncSkillTreePayload.NodeView(id, node.column(), node.row(), displayName(definition, id),
                 exists ? skill.description() : "",
                 exists ? BuiltInRegistries.ITEM.getKey(skill.icon()) : BuiltInRegistries.ITEM.getDefaultKey(),
                 exists, exists && skill.isPassive(), rank, max, flagLocked, learnBlocker(player, id), requires,
-                node.combos(), mana, cooldown, values, notes);
+                node.combos(), mana, cooldown, values, notes,
+                traits.leaves().stream().sorted().toList(), traits.exploits());
     }
 
     private static SyncSkillTreePayload.Requirement requirementView(PlayerStats stats, ClassDefinition definition,
@@ -360,7 +362,7 @@ public final class SkillTrees {
     // --- Barra ---
 
     /**
-     * A skill no slot (0 a 8), já no rank do jogador, ou null. Classe com árvore: a barra do jogador, só o que ele
+     * A skill no lugar da barra ({@link ClassDefinition#SKILL_PLACES}), já no rank do jogador, ou null. Classe com árvore: a barra do jogador, só o que ele
      * aprendeu. Classe sem árvore (laboratório): a barra fixa da classe, rank 1.
      */
     @Nullable
@@ -464,7 +466,7 @@ public final class SkillTrees {
             learn(bot, id).ifPresent(why -> refused.add(id + ": " + why.getString()));
         }
         if (!bar.isEmpty()) {
-            for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
+            for (int slot = 0; slot < ClassDefinition.SKILL_PLACES; slot++) {
                 setBarSlot(bot, slot, null);
             }
             for (int slot = 0; slot < Math.min(bar.size(), ClassDefinition.SKILL_BAR_SIZE); slot++) {

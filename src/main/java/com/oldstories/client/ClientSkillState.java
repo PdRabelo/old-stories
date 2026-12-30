@@ -13,7 +13,14 @@ import com.oldstories.player.StatFormulas;
 public final class ClientSkillState {
     private ClientSkillState() {}
 
-    private static final int SLOTS = ClassDefinition.SKILL_BAR_SIZE;
+    /** Um item por lugar da barra: a primeira skill de cada tecla e depois a segunda. */
+    private static final int SLOTS = ClassDefinition.SKILL_PLACES;
+    private static final int KEYS = ClassDefinition.SKILL_BAR_SIZE;
+
+    /** Skill com cargas de primeira: gasta uma, a tecla fica na segunda por este tempo (o do Desequilibrado). */
+    private static final int SECOND_AFTER_CHARGE = 60;
+    /** Quanto esperar entre o toque e a carga gasta (o pedido guardado e a conjuração). */
+    private static final int CHARGE_WAIT = 40;
 
     private static final SyncSkillStatePayload.Slot[] slots = new SyncSkillStatePayload.Slot[SLOTS];
     private static final int[] cooldownRemaining = new int[SLOTS];
@@ -25,6 +32,12 @@ public final class ClientSkillState {
     private static int castRemaining;
     /** Conjuração de segurar: ticks até encher (0 = não é). */
     private static int castFull;
+    /** O lugar que está sendo conjurado (-1 = nenhum) e, em bits, os que estouram ao usar de novo. */
+    private static int castingPlace = -1;
+    private static int recast;
+    /** Por tecla: o que falta da espera pela carga gasta, e do tempo na segunda depois dela. */
+    private static final int[] chargeWait = new int[KEYS];
+    private static final int[] secondFor = new int[KEYS];
     private static float shield;
     private static float shieldMax;
 
@@ -33,10 +46,25 @@ public final class ClientSkillState {
     }
 
     public static void update(SyncSkillStatePayload payload) {
+        for (int key = 0; key < KEYS; key++) {
+            boolean spent = chargeWait[key] > 0 && slots[key].maxCharges() > 1 && key < payload.charges().length
+                    && payload.charges()[key] < charges[key];
+            if (spent) {
+                chargeWait[key] = 0;
+                secondFor[key] = SECOND_AFTER_CHARGE;
+            }
+        }
+        castingPlace = payload.castingPlace();
+        recast = payload.recast();
         for (int i = 0; i < SLOTS; i++) {
             slots[i] = i < payload.slots().size() ? payload.slots().get(i) : SyncSkillStatePayload.Slot.EMPTY;
             cooldownRemaining[i] = i < payload.cooldownRemaining().length ? payload.cooldownRemaining()[i] : 0;
             charges[i] = i < payload.charges().length ? payload.charges()[i] : 0;
+        }
+        for (int key = 0; key < KEYS; key++) {
+            if (isSpent(second(key))) {
+                secondFor[key] = 0;                             // saiu mesmo (o toque sem mana não conta): volta para a primeira
+            }
         }
         globalCooldownRemaining = payload.globalCooldownRemaining();
         castingName = payload.castingName();
@@ -61,6 +89,10 @@ public final class ClientSkillState {
                 }
             }
         }
+        for (int key = 0; key < KEYS; key++) {
+            chargeWait[key] = Math.max(0, chargeWait[key] - 1);
+            secondFor[key] = Math.max(0, secondFor[key] - 1);
+        }
         if (globalCooldownRemaining > 0) {
             globalCooldownRemaining--;
         }
@@ -73,6 +105,10 @@ public final class ClientSkillState {
         Arrays.fill(slots, SyncSkillStatePayload.Slot.EMPTY);
         Arrays.fill(cooldownRemaining, 0);
         Arrays.fill(charges, 0);
+        Arrays.fill(chargeWait, 0);
+        Arrays.fill(secondFor, 0);
+        castingPlace = -1;
+        recast = 0;
         globalCooldownRemaining = 0;
         castingName = "";
         castTotal = 0;
@@ -82,7 +118,65 @@ public final class ClientSkillState {
         shieldMax = 0;
     }
 
-    /** A skill no slot, ou null se vazio. */
+    // --- A tecla com duas skills (docs/INTERFACE_COMBATE.md 3.2) ---
+
+    /** O lugar da segunda skill da tecla. */
+    public static int second(int key) {
+        return key + KEYS;
+    }
+
+    /** A tecla tem alguma skill. */
+    public static boolean hasSkill(int key) {
+        return !slots[key].isEmpty() || !slots[second(key)].isEmpty();
+    }
+
+    /** A tecla tem duas skills. */
+    public static boolean hasPair(int key) {
+        return !slots[key].isEmpty() && !slots[second(key)].isEmpty();
+    }
+
+    /**
+     * O lugar que a tecla solta agora: a primeira; enquanto ela recarrega, a segunda. Só muda pelo que o jogador fez nela,
+     * nunca pelo estado do alvo. Com as duas recarregando mostra a primeira, a menos que a segunda ainda possa estourar quem
+     * prendeu.
+     */
+    public static int shown(int key) {
+        int second = second(key);
+        if (slots[second].isEmpty()) {
+            return key;
+        }
+        if (slots[key].isEmpty() || isCharging() && castingPlace == second) {
+            return second;                                    // a de segurar fica na tecla até sair
+        }
+        if (isCharging() && castingPlace == key || !isSpent(key) && secondFor[key] <= 0) {
+            return key;
+        }
+        return !isSpent(second) || canRecast(second) && !canRecast(key) ? second : key;
+    }
+
+    /** A do lugar já foi: saindo agora, na recarga, ou com alguém preso por ela. */
+    private static boolean isSpent(int place) {
+        return castingPlace == place || canRecast(place) || cooldownRemaining(place) > 0;
+    }
+
+    private static boolean canRecast(int place) {
+        return (recast & 1 << place) != 0;
+    }
+
+    /** O jogador pediu a skill do lugar. */
+    public static void pressed(int place) {
+        if (place < KEYS && slots[place].maxCharges() > 1) {
+            chargeWait[place] = CHARGE_WAIT;
+        }
+    }
+
+    /** A skill do lugar sairia agora, fora a recarga global: não foi usada e dá para pagar. */
+    public static boolean isWaiting(int place) {
+        SyncSkillStatePayload.Slot skill = skillInSlot(place);
+        return skill != null && !isSpent(place) && canPay(skill);
+    }
+
+    /** A skill no lugar, ou null se vazio. */
     public static SyncSkillStatePayload.Slot skillInSlot(int slot) {
         SyncSkillStatePayload.Slot info = slots[slot];
         return info.isEmpty() ? null : info;
@@ -109,8 +203,11 @@ public final class ClientSkillState {
     /** A skill do slot sairia agora: recarregada, com mana e stamina para pagar. */
     public static boolean isReady(int slot) {
         SyncSkillStatePayload.Slot skill = skillInSlot(slot);
-        return skill != null && cooldownFraction(slot) <= 0F && ClientStatsCache.mana() >= skill.manaCost()
-                && ClientStatsCache.stamina() >= skill.staminaCost();
+        return skill != null && cooldownFraction(slot) <= 0F && canPay(skill);
+    }
+
+    private static boolean canPay(SyncSkillStatePayload.Slot skill) {
+        return ClientStatsCache.mana() >= skill.manaCost() && ClientStatsCache.stamina() >= skill.staminaCost();
     }
 
     /** Cargas disponíveis no slot (só faz sentido com {@code maxCharges} > 1). */

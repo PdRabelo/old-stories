@@ -5,7 +5,9 @@ import com.oldstories.client.ClientKeys;
 import com.oldstories.client.ClientQuickUse;
 import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientStatsCache;
+import com.oldstories.client.ClientTarget;
 import com.oldstories.client.FightKeys;
+import com.oldstories.client.render.StatusIconRenderer;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.network.SyncSkillStatePayload;
 import com.oldstories.player.ClassDefinition;
@@ -14,6 +16,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -23,6 +26,10 @@ import net.minecraft.world.item.ItemStack;
  * Barra de skills: no modo de combate, ocupa o lugar da hotbar.
  * Mostra ícone, tecla, recarga (escurece de cima para baixo), falta de mana (tom azul) e, na skill com cargas, o
  * número de cargas e um filete com a próxima enchendo. Ao lado, os itens rápidos (as casas 2 a 5 da hotbar).
+ *
+ * <p>Tecla com duas skills ({@link ClientSkillState#shown}): o lugar mostra a que sairia agora, e a outra espera na orelha, em
+ * cima à direita. A tecla acende, com o ícone do estado em cima à esquerda, quando a skill que ela mostra aproveita o estado do
+ * alvo ({@link ClientTarget#litBy}).
  */
 public final class SkillBarHud {
     private SkillBarHud() {}
@@ -40,6 +47,15 @@ public final class SkillBarHud {
     private static final int COLOR_KEY = 0xFFE8D5A3;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
     private static final int COLOR_CHARGE = 0xFFCBB8F0;
+    private static final int COLOR_LIT = 0xFFFFD873;
+
+    /** A faixa em cima da barra, com a orelha da outra skill e o estado que acendeu a tecla. As barras de vida sobem o mesmo tanto. */
+    private static final int STRIP = 10;
+
+    /** Quanto o que fica em cima da barra tem de subir agora. */
+    static int raise() {
+        return ClientKeys.isCombatMode() ? STRIP : 0;
+    }
 
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -64,7 +80,8 @@ public final class SkillBarHud {
                 drawKey(graphics, font, slot, x, y);
                 continue;
             }
-            SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(slot);
+            int place = ClientSkillState.shown(slot);
+            SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(place);
             if (skill == null) {
                 drawKey(graphics, font, slot, x, y);
                 continue;
@@ -73,7 +90,8 @@ public final class SkillBarHud {
             if (mc.player.hasEffect(com.oldstories.registry.ModEffects.FORGETTING)) {
                 graphics.drawCenteredString(font, "?", x + SLOT_SIZE / 2, y + 6, 0xFFB070A0);
             } else {
-                graphics.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(skill.icon())), x + 2, y + 2);
+                graphics.renderItem(icon(skill), x + 2, y + 2);
+                drawStrip(graphics, mc, slot, place, x, y);
             }
 
             // Desenha por cima do ícone (itens são desenhados mais "à frente" na tela).
@@ -83,12 +101,12 @@ public final class SkillBarHud {
             if (ClientStatsCache.mana() < skill.manaCost() || ClientStatsCache.stamina() < skill.staminaCost()) {
                 graphics.fill(x + 1, y + 1, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, COLOR_NO_MANA);
             }
-            float cooldown = ClientSkillState.cooldownFraction(slot);
+            float cooldown = ClientSkillState.cooldownFraction(place);
             if (cooldown > 0) {
                 int height = Math.round((SLOT_SIZE - 2) * cooldown);
                 graphics.fill(x + 1, y + SLOT_SIZE - 1 - height, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, COLOR_COOLDOWN);
             }
-            int remaining = ClientSkillState.cooldownRemaining(slot);
+            int remaining = ClientSkillState.cooldownRemaining(place);
             if (remaining > 0) {
                 String seconds = String.valueOf((int) Math.ceil(remaining / 20.0));
                 graphics.drawCenteredString(font, seconds, x + SLOT_SIZE / 2, y + 6, COLOR_TEXT);
@@ -96,10 +114,10 @@ public final class SkillBarHud {
             KeyGlyph.draw(graphics, font, FightKeys.skill(slot), x + 2, y + 1);
             // cargas (docs/CLASSES_MAGO.md 6.1): o número no canto e a carga que está enchendo como um filete
             if (skill.maxCharges() > 1) {
-                String count = String.valueOf(ClientSkillState.charges(slot));
+                String count = String.valueOf(ClientSkillState.charges(place));
                 graphics.drawString(font, count, x + SLOT_SIZE - 2 - font.width(count), y + SLOT_SIZE - 9,
-                        ClientSkillState.charges(slot) > 0 ? COLOR_TEXT : 0xFFE07060, true);
-                float refill = ClientSkillState.chargeRefill(slot);
+                        ClientSkillState.charges(place) > 0 ? COLOR_TEXT : 0xFFE07060, true);
+                float refill = ClientSkillState.chargeRefill(place);
                 if (refill > 0) {
                     graphics.fill(x + 2, y + SLOT_SIZE - 3, x + 2 + Math.round((SLOT_SIZE - 4) * refill),
                             y + SLOT_SIZE - 2, COLOR_CHARGE);
@@ -116,6 +134,47 @@ public final class SkillBarHud {
         graphics.drawString(font, label, left - 5 - font.width(label), top + 7, COLOR_KEY, true);
     }
 
+    private static ItemStack icon(SyncSkillStatePayload.Slot skill) {
+        return new ItemStack(BuiltInRegistries.ITEM.get(skill.icon()));
+    }
+
+    /** Em cima do lugar: a outra skill da tecla à direita, escura se já foi; o estado do alvo à esquerda, com a moldura acesa. */
+    private static void drawStrip(GuiGraphics graphics, Minecraft mc, int key, int place, int x, int y) {
+        int top = y - 1 - STRIP;
+        if (ClientSkillState.hasPair(key)) {
+            int other = place == key ? ClientSkillState.second(key) : key;
+            int ear = x + SLOT_SIZE - STRIP;
+            graphics.fill(ear, top, ear + STRIP, top + STRIP, COLOR_BORDER);
+            graphics.fill(ear + 1, top + 1, ear + STRIP - 1, top + STRIP - 1, COLOR_SLOT);
+            graphics.pose().pushPose();
+            graphics.pose().translate(ear + 1, top + 1, 0);
+            graphics.pose().scale(0.5F, 0.5F, 1F);
+            graphics.renderItem(icon(ClientSkillState.skillInSlot(other)), 0, 0);
+            graphics.pose().popPose();
+            if (ClientSkillState.cooldownRemaining(other) > 0) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, 0, 200);
+                graphics.fill(ear + 1, top + 1, ear + STRIP - 1, top + STRIP - 1, COLOR_COOLDOWN);
+                graphics.pose().popPose();
+            }
+        }
+        ResourceLocation status = ClientTarget.litBy(place);
+        if (status == null) {
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 260);                 // por cima das vizinhas
+        graphics.renderOutline(x - 1, y - 1, SLOT_SIZE + 2, SLOT_SIZE + 2, COLOR_LIT);
+        graphics.renderOutline(x, y, SLOT_SIZE, SLOT_SIZE, COLOR_LIT);
+        TextureAtlasSprite sprite = StatusIconRenderer.icon(mc, status);
+        if (sprite != null) {
+            graphics.fill(x - 1, top, x - 1 + STRIP, top + STRIP, COLOR_LIT);
+            graphics.fill(x, top + 1, x - 2 + STRIP, top + STRIP - 1, COLOR_SLOT);
+            graphics.blit(x, top + 1, 0, STRIP - 2, STRIP - 2, sprite);
+        }
+        graphics.pose().popPose();
+    }
+
     private static void drawKey(GuiGraphics graphics, Font font, int slot, int x, int y) {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 200);
@@ -128,7 +187,7 @@ public final class SkillBarHud {
         int width = SLOT_SIZE * ClientQuickUse.COUNT + 2;
         if (left + width > graphics.guiWidth()) {
             left = graphics.guiWidth() - width - 2;
-            top -= 60;
+            top -= 60 + STRIP;
         }
         graphics.fill(left, top, left + width, top + 22, COLOR_BACKGROUND);
         graphics.renderOutline(left, top, width, 22, COLOR_BORDER);

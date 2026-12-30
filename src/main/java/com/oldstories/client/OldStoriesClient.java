@@ -332,6 +332,7 @@ public class OldStoriesClient {
         ClientSkillTree.reset();
         CombatMode.resetClient();
         ClientQuickUse.reset();
+        ClientTarget.reset();
         ClientDamageNumbers.reset();
         com.oldstories.client.render.BossSpeech.reset();
         com.oldstories.client.hud.BossBarHud.reset();

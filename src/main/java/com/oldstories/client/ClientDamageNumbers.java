@@ -38,7 +38,26 @@ public final class ClientDamageNumbers {
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
 
+    /** O último em quem o jogador acertou (ou errou o golpe), e há quantos ticks. */
+    private static int lastHit = -1;
+    private static int lastHitAge = Integer.MAX_VALUE;
+
+    public static int lastHit() {
+        return lastHit;
+    }
+
+    public static int lastHitAge() {
+        return lastHitAge;
+    }
+
     public static void add(DamageNumberPayload payload) {
+        switch (DamageNumbers.Kind.byOrdinal(payload.kind())) {
+            case DEALT, CRIT, FINISH, MISS -> {
+                lastHit = payload.entity();
+                lastHitAge = 0;
+            }
+            default -> { }
+        }
         if (ENTRIES.size() >= MAX_ENTRIES) {
             ENTRIES.remove(0);
         }
@@ -50,6 +69,9 @@ public final class ClientDamageNumbers {
     }
 
     public static void tick() {
+        if (lastHitAge < Integer.MAX_VALUE) {
+            lastHitAge++;
+        }
         Iterator<Entry> it = ENTRIES.iterator();
         while (it.hasNext()) {
             Entry entry = it.next();
@@ -66,5 +88,7 @@ public final class ClientDamageNumbers {
 
     public static void reset() {
         ENTRIES.clear();
+        lastHit = -1;
+        lastHitAge = Integer.MAX_VALUE;
     }
 }

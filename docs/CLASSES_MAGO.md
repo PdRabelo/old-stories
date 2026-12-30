@@ -412,7 +412,7 @@ Pendente:
   todo mundo, a passiva sobe.
 - **Projétil Arcano:** o primeiro bloco `ranks` (máx. 5, alcance 6 → 14), pela forja (`arcane_bolt.py`). Dano, custo e
   recarga ficam para a C4.
-- **Comandos** (GM): `/oldstories skill tree | points [add n] | learn <id> [vezes] | reset | bar <slot> [id]` e
+- **Comandos** (GM): `/oldstories skill tree | points [add n] | learn <id> [vezes] | reset | bar <slot> [id] | second <slot> [id]` e
   `/oldstories class evolve <classe>` (confere nível, pontos gastos e pré-requisitos, como a quest fará).
 - **Laboratório:** bot em classe com árvore aprende a barra sugerida no rank 1 (`SkillTrees.labLoadout`), para os lotes
   seguirem iguais até a C6. A F4 continua na classe Elementalista sem árvore.

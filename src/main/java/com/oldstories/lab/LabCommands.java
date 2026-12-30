@@ -129,12 +129,25 @@ public final class LabCommands {
                         .executes(ctx -> assistir(ctx, 0))
                         .then(Commands.argument("n", IntegerArgumentType.integer(0))
                                 .executes(ctx -> assistir(ctx, IntegerArgumentType.getInteger(ctx, "n")))))
+                // as cenas de foto gastam mana mais rápido do que ela volta
+                .then(Commands.literal("encher").executes(ctx -> fill(ctx, 1F)))
+                .then(Commands.literal("esvaziar").executes(ctx -> fill(ctx, 0F)))
                 .then(Commands.literal("cancelar").executes(ctx -> {
                     com.oldstories.lab.luta.LoteRunner.cancel(ctx.getSource().getServer());
                     ctx.getSource().sendSuccess(() -> Component.literal("lab: lutas canceladas"), false);
                     return 1;
                 }));
         event.getDispatcher().register(lab);
+    }
+
+    /** Mana e fôlego de todos os jogadores numa fração do máximo. */
+    private static int fill(CommandContext<CommandSourceStack> ctx, float part) {
+        for (ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+            var stats = com.oldstories.player.PlayerStatsManager.get(player);
+            stats.setMana(stats.getMaxMana() * part);
+            stats.setStamina(stats.getMaxStamina() * part);
+        }
+        return 1;
     }
 
     private static Path roteiroFile(String id) {

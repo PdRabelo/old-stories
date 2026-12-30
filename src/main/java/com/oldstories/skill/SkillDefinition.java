@@ -54,7 +54,7 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
                               int castTicks, int charges, Optional<ResourceLocation> chargeFx,
                               Optional<SkillTimeline.Spec> timeline, Optional<Passive> passive,
                               Optional<SkillRanks> ranks, List<SkillDefinition> ranked,
-                              Map<String, SkillDefinition> forms) {
+                              Map<String, SkillDefinition> forms, SkillTraits traits) {
 
     /** O que uma passiva soma nos números do personagem (as chaves de {@code CharacterStats}). */
     public record Passive(Map<String, Float> stats, Optional<com.oldstories.combat.melee.Riposte.Spec> riposte) {
@@ -109,7 +109,7 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
                 target.orElse(SkillTimeline.Target.SELF), telegraph, p, List.copyOf(events)));
         int cast = spec.map(s -> s.phases().cast().ticks()).orElse(castTicks);
         return new SkillDefinition(name, description, icon, finalCost, cooldown, cast, charges, chargeFx, spec,
-                passive, Optional.empty(), List.of(), Map.of());
+                passive, Optional.empty(), List.of(), Map.of(), SkillTraits.NONE);
     }
 
     private static DataResult<SkillDefinition> decode(Dynamic<?> input) {
@@ -154,7 +154,8 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
 
     /** Lê a skill (já num rank) e cada forma dela por arma. */
     private static DataResult<SkillDefinition> withForms(JsonObject json, JsonObject forms) {
-        DataResult<SkillDefinition> base = VALIDATED.parse(JsonOps.INSTANCE, json);
+        SkillTraits traits = SkillTraits.read(json);
+        DataResult<SkillDefinition> base = VALIDATED.parse(JsonOps.INSTANCE, json).map(d -> d.withForms(Map.of(), traits));
         if (forms.isEmpty() || base.result().isEmpty()) {
             return base;
         }
@@ -175,14 +176,17 @@ public record SkillDefinition(String name, String description, Item icon, SkillC
             }
             byWeapon.put(form.getKey(), parsed.result().get());
         }
-        SkillDefinition d = base.result().get();
-        return DataResult.success(new SkillDefinition(d.name, d.description, d.icon, d.cost, d.cooldownTicks, d.castTicks,
-                d.charges, d.chargeFx, d.timeline, d.passive, d.ranks, d.ranked, Map.copyOf(byWeapon)));
+        return DataResult.success(base.result().get().withForms(Map.copyOf(byWeapon), traits));
+    }
+
+    private SkillDefinition withForms(Map<String, SkillDefinition> byWeapon, SkillTraits read) {
+        return new SkillDefinition(name, description, icon, cost, cooldownTicks, castTicks, charges, chargeFx, timeline,
+                passive, ranks, ranked, byWeapon, read);
     }
 
     private SkillDefinition withRanks(Optional<SkillRanks> ranks, List<SkillDefinition> ranked) {
         return new SkillDefinition(name, description, icon, cost, cooldownTicks, castTicks, charges, chargeFx, timeline,
-                passive, ranks, ranked, forms);
+                passive, ranks, ranked, forms, traits);
     }
 
     /** Rank máximo (1 se a skill não tem "ranks"). */

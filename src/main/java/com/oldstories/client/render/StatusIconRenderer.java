@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import javax.annotation.Nullable;
+
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,10 +18,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -76,8 +80,10 @@ public final class StatusIconRenderer {
                 if (!visuals.has(entry.id(), now)) {
                     continue;
                 }
-                Optional<Holder.Reference<MobEffect>> effect = BuiltInRegistries.MOB_EFFECT.getHolder(entry.id());
-                effect.ifPresent(holder -> icons.add(mc.getMobEffectTextures().get(holder)));
+                TextureAtlasSprite icon = icon(mc, entry.id());
+                if (icon != null) {
+                    icons.add(icon);
+                }
             }
             if (icons.isEmpty()) {
                 continue;
@@ -100,6 +106,14 @@ public final class StatusIconRenderer {
         if (drew) {
             buffers.endBatch();
         }
+    }
+
+    /** O ícone do estado, ou null se ele não tem (o Atordoado chega ao cliente só para a barra de skills acender). */
+    @Nullable
+    public static TextureAtlasSprite icon(Minecraft mc, ResourceLocation status) {
+        Optional<Holder.Reference<MobEffect>> effect = BuiltInRegistries.MOB_EFFECT.getHolder(status);
+        TextureAtlasSprite sprite = effect.map(holder -> mc.getMobEffectTextures().get(holder)).orElse(null);
+        return sprite == null || sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation()) ? null : sprite;
     }
 
     private static void quad(VertexConsumer consumer, Matrix4f matrix, float x, float y, float size,

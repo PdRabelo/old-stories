@@ -353,7 +353,7 @@ Objetivo: **decisão em vez de número.** O forte vence o fraco no PvE, e isso �
 - **Debuffs de visão:** cegueira, *Darkness* e shaders de tela próprios (visão turva, sombras nas bordas, cores distorcidas).
 
 ### Hotbar
-- **Modo de combate** acionado por uma tecla (H): 1 2 3 Q E R C V e o botão direito viram skills, e a hotbar visual troca para os ícones de skill.
+- **Modo de combate** acionado por uma tecla (H): 1 2 3 Q E R C V e o botão direito viram skills, e a hotbar visual troca para os ícones de skill. Cada tecla leva até duas: solta a primeira e, enquanto ela recarrega, a segunda. A tecla acende quando a skill dela aproveita o estado do alvo (`INTERFACE_COMBATE.md` 3.2).
 - **Itens rápidos** no modo de combate: Z X 4 5 usam os itens das casas 2 a 5 da hotbar com um toque, sem trocar de mão.
 - Fora do modo de combate, a hotbar é de itens (poções, comida, ferramentas de profissão).
 - O modo e a hotbar vão sair do jogo: `INTERFACE_COMBATE.md`, etapa T4.

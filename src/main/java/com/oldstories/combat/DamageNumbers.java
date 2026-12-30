@@ -50,6 +50,6 @@ public final class DamageNumbers {
     /** Mostra um número acima de {@code at} apenas para {@code viewer}. Chamado pelo {@link DamagePipeline}. */
     public static void send(ServerPlayer viewer, Entity at, float amount, Kind kind) {
         PacketDistributor.sendToPlayer(viewer, new DamageNumberPayload(
-                at.getX(), at.getY() + at.getBbHeight() + 0.3, at.getZ(), amount, kind.ordinal()));
+                at.getX(), at.getY() + at.getBbHeight() + 0.3, at.getZ(), amount, kind.ordinal(), at.getId()));
     }
 }

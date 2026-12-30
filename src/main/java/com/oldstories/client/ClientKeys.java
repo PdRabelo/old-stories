@@ -145,42 +145,50 @@ public final class ClientKeys {
         }
     }
 
-    /** Slots cuja tecla está apertada desde que o pedido saiu. */
-    private static final boolean[] SKILL_KEY_DOWN = new boolean[ClassDefinition.SKILL_BAR_SIZE];
+    /** Por tecla, o lugar da barra pedido por ela enquanto continua apertada (-1 = solta). */
+    private static final int[] HELD_PLACE = new int[ClassDefinition.SKILL_BAR_SIZE];
+
+    static {
+        java.util.Arrays.fill(HELD_PLACE, -1);
+    }
 
     /**
-     * Pede a skill do slot, com as teclas de andar de agora. A tecla apertada repete o clique sozinha: na skill que se segura e na
-     * que faz outra coisa ao ser usada de novo ({@code Slot.fresh}), só um aperto novo conta.
+     * Pede a skill que a tecla mostra ({@link ClientSkillState#shown}), com as teclas de andar de agora. A tecla apertada repete o
+     * clique sozinha: na skill que se segura, na que faz outra coisa ao ser usada de novo ({@code Slot.fresh}) e na tecla com
+     * duas skills (segurar gastaria as duas), só um aperto novo conta.
      */
-    private static void pressSkill(Minecraft mc, int slot) {
-        com.oldstories.network.SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(slot);
-        boolean fresh = skill != null && skill.fresh();
-        if (fresh && SKILL_KEY_DOWN[slot]) {
+    private static void pressSkill(Minecraft mc, int key) {
+        int place = ClientSkillState.shown(key);
+        com.oldstories.network.SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(place);
+        boolean fresh = skill != null && (skill.fresh() || ClientSkillState.hasPair(key));
+        if (fresh && HELD_PLACE[key] >= 0) {
             return;
         }
         if (ClientQuickUse.isHolding()) {
-            if (skill == null || !ClientSkillState.isReady(slot)) {
+            if (skill == null || !ClientSkillState.isReady(place)) {
                 return;                                           // não perde a poção por uma skill que não sairia
             }
             ClientQuickUse.cancel(mc);
         }
-        SKILL_KEY_DOWN[slot] = true;
-        PacketDistributor.sendToServer(new UseSkillPayload(slot, (int) Math.signum(mc.player.input.forwardImpulse),
+        HELD_PLACE[key] = place;
+        ClientSkillState.pressed(place);
+        PacketDistributor.sendToServer(new UseSkillPayload(place, (int) Math.signum(mc.player.input.forwardImpulse),
                 (int) Math.signum(mc.player.input.leftImpulse)));
-        if (fresh && !FightKeys.isSkillDown(mc, slot)) {
+        if (fresh && !FightKeys.isSkillDown(mc, key)) {
             releaseSkillKeys(mc);                                 // apertou e soltou dentro do mesmo tick
         }
     }
 
     /** Avisa o servidor das teclas de skill que subiram (abrir uma tela ou sair do modo de combate também solta). */
     private static void releaseSkillKeys(Minecraft mc) {
-        for (int slot = 0; slot < SKILL_KEY_DOWN.length; slot++) {
-            if (SKILL_KEY_DOWN[slot] && (mc.player == null || mc.screen != null || !CombatMode.isLocalActive()
-                    || !FightKeys.isSkillDown(mc, slot))) {
-                SKILL_KEY_DOWN[slot] = false;
-                com.oldstories.network.SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(slot);
+        for (int key = 0; key < HELD_PLACE.length; key++) {
+            int place = HELD_PLACE[key];
+            if (place >= 0 && (mc.player == null || mc.screen != null || !CombatMode.isLocalActive()
+                    || !FightKeys.isSkillDown(mc, key))) {
+                HELD_PLACE[key] = -1;
+                com.oldstories.network.SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(place);
                 if (mc.player != null && skill != null && skill.fresh()) {
-                    PacketDistributor.sendToServer(new com.oldstories.network.ReleaseSkillPayload(slot));
+                    PacketDistributor.sendToServer(new com.oldstories.network.ReleaseSkillPayload(place));
                 }
             }
         }
@@ -190,6 +198,7 @@ public final class ClientKeys {
         Minecraft mc = Minecraft.getInstance();
         ClientSkillState.tick();
         ClientDamageNumbers.tick();
+        ClientTarget.tick(mc);
         while (CHARACTER_SCREEN.consumeClick()) {
             if (mc.player != null && mc.screen == null) {
                 mc.setScreen(CharacterTabs.openLast());

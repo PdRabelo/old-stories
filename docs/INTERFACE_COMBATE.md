@@ -1,6 +1,6 @@
 # Interface de combate: teclas, personagem, mochila e as telas do jogo
 
-> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 no jogo**, conferida no laboratório; falta o usuário jogar (seção 10). A próxima é a T2.
+> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 e T2 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10). A próxima é a T3, que é só prévia.
 > **Só UX.** O usuário tirou o balanceamento do Campeão deste plano (2026-12-30): aqui não se mede nem se muda número de chefe ou de skill.
 > Quando aprovado, muda o GDD §8 (Hotbar), o `COMBATE_CORPO_A_CORPO.md` §3.4 e o `CLASSES_MAGO.md` §8.
 > Esboços: `docs/referencias/interface/` (`python -m forge.gui.rascunho_caderno`, de `art/`). São para conversar, não são arte final.
@@ -101,8 +101,7 @@ e o jogador aprende poucos estados em vez de dezenas de pares.
 **Onde a prioridade entra:** ao montar as teclas. Escolhida a primeira, a lista da segunda põe na frente o que combina com ela, com o nome da combinação
 ("Incêndio"). Se a escolhida for de uso solto, a página avisa: "enquanto a Bola de Fogo estiver pronta, esta tecla solta ela".
 
-No código: o cliente já sabe os estados de cada mob (`StatusIconRenderer` desenha os ícones em cima dele). Falta mandar para ele o que cada skill aproveita,
-tirado das reações e dos arremates (`Reaction` e `SkillStrike.Combo`, hoje só do servidor).
+No código: ver a T2 na seção 10.
 
 ### 3.3 Onde fica guardado
 - **A skill de cada lugar** (e a segunda) é do personagem, no servidor, junto da barra de hoje (`SkillProgress`).
@@ -111,7 +110,9 @@ tirado das reações e dos arremates (`Reaction` e `SkillStrike.Combo`, hoje só
 ### 3.4 Cuidados do código
 - O pedido (`UseSkillPayload`) leva **qual das duas** o jogador viu na tecla. Com atraso de rede, o servidor não pode adivinhar.
 - Em lugar com par, só o aperto novo conta (a regra `fresh` que já existe): segurar a tecla gastaria as duas.
-- Skill que se usa de novo (Bolha, Salto) segura a tecla até acabar.
+- Skill que se usa de novo (Bolha): sozinha na tecla, o segundo toque estoura, como sempre. **Em par, ela não segura a tecla**: com o alvo preso a tecla já
+  mostra a segunda (o Tremor, que quer o alvo no ar). Depois da segunda, a tecla volta para a Bolha e o toque estoura, se ainda houver alguém preso.
+- Skill de segurar fica na tecla até sair.
 - As teclas do Minecraft que saem (largar, trocar de mão, 1 a 9, roda do mouse) só ficam ativas no criativo.
 - **A câmera de ombro** (`CAMERA_OMBRO.md`) não usa tecla além do F5 nem olha o modo de combate (decisão do usuário, 2026-12-30): o V está livre.
 
@@ -257,5 +258,28 @@ O H liga e desliga o modo. O I abre o inventário dentro e fora dele. Fora do mo
 
 **Ficou para depois**
 - O bot do laboratório ainda paga o tempo antigo de sair e voltar ao modo para beber; ele fica um pouco pior que um jogador.
-- Alt como lugar de skill em classe sem esquiva: precisa do décimo lugar, que entra com a T2.
+- Alt como lugar de skill em classe sem esquiva: seria o décimo lugar. Com os pares o Mago cabe em nove, então espera a página de teclas (T4).
 - Colher com o F trocando a ferramenta sozinho: T4.
+
+### T2. Duas skills por tecla (2026-12-30)
+**Para o jogador**
+- K, aba Skills: a barra tem duas fileiras, **Primeira** e **Segunda**. Arrasta-se da árvore ou de um lugar para o outro; os dois trocam.
+- Em cima de cada lugar da barra de luta, à direita, fica a **outra** skill da tecla, pequena; escura enquanto recarrega.
+- A tecla **acende** com moldura dourada e o ícone do estado quando a skill que ela mostra aproveita o estado do alvo e sairia agora (recarga e mana).
+- Mouse num lugar vazio da segunda fileira: a dica lista o que combina com a primeira, e a árvore apaga o resto. Arrastando, os lugares que combinam
+  ficam com moldura dourada.
+- Skill aprendida entra sozinha só na primeira fileira. A segunda é sempre escolha do jogador.
+
+**Como foi feito**
+- São 18 lugares (`ClassDefinition.SKILL_PLACES`): 0 a 8 as primeiras, 9 a 17 as segundas. No save, `bar` e `bar_second` (`SkillProgress`).
+- A regra da tecla mora no cliente (`ClientSkillState.shown`), e o pedido leva o lugar que o jogador viu. O servidor não adivinha.
+- **O que a skill deixa e aproveita sai do JSON dela** (`SkillTraits`: elemento dos golpes, estado, molhado, prender, `combo`) cruzado com as reações.
+  Skill nova acende sem ninguém escrever nada. O que está dentro de uma condição (`if`) não conta.
+- O alvo é `ClientTarget`: na mira até 24 blocos; sem ninguém, o último acertado nos últimos 5 s.
+- GM: `/oldstories skill second <tecla> [id]`; `/oldstories skill tree` mostra o que cada skill deixa e aproveita.
+- **Prova:** `python -m forge lab foto duas_skills`. O que foi lido do JSON bate com os textos de combinação escritos à mão nas duas árvores (24 skills), e mais
+  20 conferências no cliente de verdade: a troca, as cargas, segurar, sem mana, o acender, o save e o arrastar.
+
+**Ainda não**
+- O Atordoado não tem ícone: a tecla acende só com a moldura.
+- Em janela pequena (interface de 240 de altura) as abas da janela do K ficam cortadas em cima. Já era assim; some com o caderno (T4).

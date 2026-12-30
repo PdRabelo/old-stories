@@ -13,6 +13,8 @@ import com.google.gson.JsonPrimitive;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.oldstories.OldStories;
 import com.oldstories.client.ClientSkillState;
+import com.oldstories.client.ClientSkillTree;
+import com.oldstories.client.ClientTarget;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.lab.Lab;
 import com.oldstories.player.ClassDefinition;
@@ -46,7 +48,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * {@code third_person_front}), {@code "girar": [guinada, inclinação]} em graus, pelo mesmo caminho do mouse, {@code "teclas"}
  * seguradas até o próximo pedido, {@code "clicar"} (nomes das teclas), {@code "espera"} em ticks antes da foto e
  * {@code "medir": true}, que grava {@code <nome>.json} com a câmera, os olhos, o olhar, o que está sob a mira, a tela aberta, o
- * item em uso e as recargas. {@code "fechar": true} fecha a tela antes de apertar.
+ * item em uso e a barra de skills. {@code "fechar": true} fecha a tela antes de apertar. Numa tela aberta, {@code "mouse": [x, y]}
+ * põe o cursor do jogo ali (o de verdade não se mexe) e {@code "arrastar": [x, y, x2, y2]} arrasta de um ponto ao outro, na
+ * escala da interface; com {@code "segurar": true}, sem soltar.
  */
 final class PhotoRunner {
     private PhotoRunner() {}
@@ -152,6 +156,20 @@ final class PhotoRunner {
         if (pending.has("fechar")) {
             mc.setScreen(null);
         }
+        if (mc.screen != null && pending.has("arrastar")) {
+            var way = pending.getAsJsonArray("arrastar");
+            double x = way.get(2).getAsDouble();
+            double y = way.get(3).getAsDouble();
+            mc.screen.mouseClicked(way.get(0).getAsDouble(), way.get(1).getAsDouble(), 0);
+            mc.screen.mouseDragged(x, y, 0, x - way.get(0).getAsDouble(), y - way.get(1).getAsDouble());
+            if (!pending.has("segurar")) {
+                mc.screen.mouseReleased(x, y, 0);
+            }
+            cursor(mc, x, y);
+        }
+        if (pending.has("mouse")) {
+            cursor(mc, pending.getAsJsonArray("mouse").get(0).getAsDouble(), pending.getAsJsonArray("mouse").get(1).getAsDouble());
+        }
         if (pending.has("girar")) {
             var by = pending.getAsJsonArray("girar");
             player.turn(by.get(0).getAsDouble() / 0.15, by.get(1).getAsDouble() / 0.15);
@@ -164,6 +182,19 @@ final class PhotoRunner {
             if (pending.has("clicar") && pending.getAsJsonArray("clicar").contains(name)) {
                 KeyMapping.click(key.getKey());
             }
+        }
+    }
+
+    /** O cursor que o jogo desenha, sem mexer no do sistema (o nome dos campos é o do ambiente de desenvolvimento). */
+    private static void cursor(Minecraft mc, double x, double y) {
+        try {
+            for (String axis : new String[] {"xpos", "ypos"}) {
+                var field = net.minecraft.client.MouseHandler.class.getDeclaredField(axis);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, (axis.equals("xpos") ? x : y) * mc.getWindow().getGuiScale());
+            }
+        } catch (ReflectiveOperationException e) {
+            OldStories.LOGGER.error("lab: não deu para mover o cursor do jogo", e);
         }
     }
 
@@ -188,10 +219,27 @@ final class PhotoRunner {
         o.addProperty("casa", player.getInventory().selected);
         o.addProperty("usando", !player.isUsingItem() ? "" : player.getUsedItemHand().name().toLowerCase(Locale.ROOT));
         JsonArray cooldowns = new JsonArray();
-        for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
-            cooldowns.add(ClientSkillState.cooldownRemaining(slot));
+        for (int place = 0; place < ClassDefinition.SKILL_PLACES; place++) {
+            cooldowns.add(ClientSkillState.cooldownRemaining(place));
         }
         o.add("recargas", cooldowns);
+        JsonArray shown = new JsonArray();              // o lugar que cada tecla mostra, e o estado que a acendeu
+        JsonArray lit = new JsonArray();
+        for (int key = 0; key < ClassDefinition.SKILL_BAR_SIZE; key++) {
+            shown.add(ClientSkillState.shown(key));
+            var status = ClientTarget.litBy(ClientSkillState.shown(key));
+            lit.add(status == null ? "" : status.getPath());
+        }
+        o.add("mostra", shown);
+        o.add("acesas", lit);
+        JsonArray bar = new JsonArray();
+        for (int place = 0; place < ClassDefinition.SKILL_PLACES; place++) {
+            var id = ClientSkillTree.barSlot(place);
+            bar.add(id == null ? "" : id.getPath());
+        }
+        o.add("barra", bar);
+        o.addProperty("largura", mc.getWindow().getGuiScaledWidth());
+        o.addProperty("altura", mc.getWindow().getGuiScaledHeight());
         return o;
     }
 

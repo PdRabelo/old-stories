@@ -52,11 +52,12 @@ public final class StatsHud {
         if (player == null || mc.gameMode == null || !mc.gameMode.canHurtPlayer()) {
             return;
         }
-        mc.gui.leftHeight = Math.max(mc.gui.leftHeight, RESERVED_HEIGHT);
-        mc.gui.rightHeight = Math.max(mc.gui.rightHeight, RESERVED_HEIGHT);
+        int raise = SkillBarHud.raise();                     // a barra de skills tem uma faixa em cima
+        mc.gui.leftHeight = Math.max(mc.gui.leftHeight, RESERVED_HEIGHT + raise);
+        mc.gui.rightHeight = Math.max(mc.gui.rightHeight, RESERVED_HEIGHT + raise);
 
         Font font = mc.font;
-        int screenHeight = graphics.guiHeight();
+        int screenHeight = graphics.guiHeight() - raise;
         int left = graphics.guiWidth() / 2 - HOTBAR_HALF_WIDTH;
         int fullWidth = HOTBAR_HALF_WIDTH * 2;
 

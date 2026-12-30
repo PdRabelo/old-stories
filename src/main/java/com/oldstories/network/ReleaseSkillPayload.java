@@ -23,7 +23,7 @@ public record ReleaseSkillPayload(int slot) implements CustomPacketPayload {
 
     private static ReleaseSkillPayload read(FriendlyByteBuf buf) {
         int slot = buf.readVarInt();
-        if (slot < 0 || slot >= ClassDefinition.SKILL_BAR_SIZE) {
+        if (slot < 0 || slot >= ClassDefinition.SKILL_PLACES) {
             throw new DecoderException("Slot de skill inválido");
         }
         return new ReleaseSkillPayload(slot);

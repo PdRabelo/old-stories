@@ -109,7 +109,7 @@ public final class FightKeys {
 
     /** A tecla principal do lugar solta a skill dele agora (o botão direito só com skill no lugar e sem escudo). */
     private static boolean mainWorks(Minecraft mc, int slot) {
-        return !onUseButton(mc, slot) || ClientSkillState.skillInSlot(slot) != null && !yieldsToShield(mc, slot);
+        return !onUseButton(mc, slot) || ClientSkillState.hasSkill(slot) && !yieldsToShield(mc, slot);
     }
 
     /** A tecla do lugar está apertada (qualquer uma das duas). */

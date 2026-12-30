@@ -40,6 +40,7 @@ import net.minecraft.server.level.ServerPlayer;
  *   /oldstories skill learn &lt;id&gt; [vezes]    gasta pontos na skill, com as mesmas regras da tela
  *   /oldstories skill reset                 devolve todos os pontos (a barra esvazia)
  *   /oldstories skill bar &lt;slot&gt; [id]       põe a skill no slot 1 a 9 (sem id: esvazia)
+ *   /oldstories skill second &lt;slot&gt; [id]    a segunda skill da mesma tecla (docs/INTERFACE_COMBATE.md 3.2)
  */
 public final class SkillCommands {
     private SkillCommands() {}
@@ -73,12 +74,18 @@ public final class SkillCommands {
                                                 IntegerArgumentType.getInteger(ctx, "times"))))))
                 .then(Commands.literal("reset")
                         .executes(ctx -> reset(ctx.getSource())))
-                .then(Commands.literal("bar")
-                        .then(Commands.argument("slot", IntegerArgumentType.integer(1, ClassDefinition.SKILL_BAR_SIZE))
-                                .executes(ctx -> bar(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "slot"), null))
-                                .then(Commands.argument("skill", ResourceLocationArgument.id()).suggests(SKILL_IDS)
-                                        .executes(ctx -> bar(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "slot"),
-                                                ResourceLocationArgument.getId(ctx, "skill"))))));
+                .then(barCommand("bar", 0))
+                .then(barCommand("second", ClassDefinition.SKILL_BAR_SIZE));
+    }
+
+    /** @param first o primeiro lugar da fileira ({@link ClassDefinition#SKILL_PLACES}) */
+    private static LiteralArgumentBuilder<CommandSourceStack> barCommand(String name, int first) {
+        return Commands.literal(name)
+                .then(Commands.argument("slot", IntegerArgumentType.integer(1, ClassDefinition.SKILL_BAR_SIZE))
+                        .executes(ctx -> bar(ctx.getSource(), first + IntegerArgumentType.getInteger(ctx, "slot"), null))
+                        .then(Commands.argument("skill", ResourceLocationArgument.id()).suggests(SKILL_IDS)
+                                .executes(ctx -> bar(ctx.getSource(), first + IntegerArgumentType.getInteger(ctx, "slot"),
+                                        ResourceLocationArgument.getId(ctx, "skill")))));
     }
 
     private static int tree(CommandSourceStack source) throws CommandSyntaxException {
@@ -108,11 +115,23 @@ public final class SkillCommands {
                 String status = blocker.map(c -> " · " + c.getString()).orElse(" · pode subir");
                 String requires = node.requires().isEmpty() ? "" : " · pede " + String.join(", ",
                         node.requires().stream().map(r -> r.skill().getPath() + " " + r.rank()).toList());
-                lines.add("  " + name + " " + rank + "/" + max + requires + status);
+                lines.add("  " + name + " " + rank + "/" + max + requires + status + traits(skill, rank));
             }
         }
         source.sendSuccess(() -> Component.literal(String.join("\n", lines)), false);
         return 1;
+    }
+
+    /** O que a barra sabe da skill para acender e sugerir pares, lido do JSON dela ({@code skill.SkillTraits}). */
+    private static String traits(SkillDefinition skill, int rank) {
+        if (skill == null || skill.isPassive()) {
+            return "";
+        }
+        com.oldstories.skill.SkillTraits traits = skill.atRank(Math.max(1, rank)).traits();
+        List<String> exploits = new ArrayList<>();
+        traits.exploits().forEach((status, what) -> exploits.add(status.getPath() + (what.isEmpty() ? "" : "=" + what)));
+        return " · deixa [" + String.join(", ", traits.leaves().stream().map(ResourceLocation::getPath).sorted().toList())
+                + "] · aproveita [" + String.join(", ", exploits) + "]";
     }
 
     private static int points(CommandSourceStack source, int add) throws CommandSyntaxException {

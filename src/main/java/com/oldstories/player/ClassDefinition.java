@@ -56,7 +56,13 @@ public record ClassDefinition(String name, List<ResourceLocation> skillBar, List
         ).apply(instance, Evolution::new));
     }
 
+    /** As teclas de skill. */
     public static final int SKILL_BAR_SIZE = 9;
+    /**
+     * Os lugares da barra: 0 a 8 são a primeira skill de cada tecla e 9 a 17 a segunda (docs/INTERFACE_COMBATE.md 3.2), na
+     * mesma ordem. O pedido de skill leva o lugar, e assim diz qual das duas o jogador viu.
+     */
+    public static final int SKILL_PLACES = SKILL_BAR_SIZE * 2;
     /** A classe de todo personagem novo: o Aprendiz, sem skill (docs/CLASSES_MAGO.md seção 2). */
     public static final ResourceLocation DEFAULT = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "novice");
     /** Save sem classe gravada é de antes do Aprendiz, quando todos eram Mago. */

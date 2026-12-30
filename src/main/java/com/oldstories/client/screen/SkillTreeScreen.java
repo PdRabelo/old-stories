@@ -39,8 +39,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *   |  [B] [E] [L] [Fogo] [Bolha] [Lâmina]       |   bolinhas = rank; borda = estado
  *   |  [P]     [Tremor]          [Redemoinho]    |
  *   | Projétil Arcano 2/5        [Subir (1 pt)]  |   clique escolhe; o botão gasta o ponto
- *   | Barra de combate: arraste da árvore        |
- *   | [1][2][3][4][5][6][7][8][9]                |   botão direito tira do slot
+ *   | Primeira [1][2][3][Q][E][R][C][V][D]       |   botão direito tira do slot
+ *   | Segunda  [ ][ ][ ][ ][ ][ ][ ][ ][ ]       |   a mesma tecla, enquanto a primeira recarrega
  *   +--------------------------------------------+
  * </pre>
  * Uma tela só, sem abas: a árvore fica numa área com zoom (roda do mouse, no ponto do cursor) e arraste (no vazio, ou
@@ -56,7 +56,7 @@ public class SkillTreeScreen extends Screen {
     /** A área da árvore, dentro do painel. */
     private static final int VIEW_TOP = 30;
     private static final int VIEW_WIDTH = PANEL_WIDTH - 2 * PADDING;
-    private static final int VIEW_HEIGHT = 143;
+    private static final int VIEW_HEIGHT = 130;      // três linhas de nós no tamanho normal (o Mago)
     /** Folga acima da primeira linha (a moldura do nó escolhido passa 2 da caixa). */
     private static final int GRID_MARGIN = 4;
     private static final int CELL_WIDTH = 46;
@@ -64,10 +64,11 @@ public class SkillTreeScreen extends Screen {
     private static final float MAX_ZOOM = 1.5F;
     private static final double ZOOM_STEP = 1.15;
     private static final int BOX = 24;
-    private static final int FOOTER_Y = 178;
-    private static final int BAR_LABEL_Y = 200;
-    private static final int BAR_Y = 210;
+    private static final int FOOTER_Y = 165;
+    private static final int BAR_Y = 187;
     private static final int SLOT = 20;
+    /** Da fileira das primeiras à das segundas. */
+    private static final int ROW_STEP = 22;
     private static final int DRAG_THRESHOLD = 4;
     private static final int TOOLTIP_WIDTH = 220;
 
@@ -90,6 +91,8 @@ public class SkillTreeScreen extends Screen {
     private static final int COLOR_PIP_OFF = 0xFF3A3A3A;
     private static final int COLOR_SELECTED = 0xFFFFFFFF;
     private static final int COLOR_DROP = 0x60FFE066;
+    /** Combina com a outra skill da tecla (a mesma cor da tecla acesa na luta). */
+    private static final int COLOR_PAIR = 0xFFFFD873;
 
     /** A vista (zoom e deslocamento) da árvore, guardada para a próxima vez que a tela abrir. */
     @Nullable
@@ -300,12 +303,92 @@ public class SkillTreeScreen extends Screen {
         if (!ClientSkillTree.hasTree()) {
             return -1;
         }
-        int y = top + BAR_Y;
-        if (mouseY < y || mouseY >= y + SLOT) {
+        int key = (int) Math.floor((mouseX - barLeft()) / SLOT);
+        if (key < 0 || key >= ClassDefinition.SKILL_BAR_SIZE) {
             return -1;
         }
-        int slot = (int) Math.floor((mouseX - barLeft()) / SLOT);
-        return slot >= 0 && slot < ClassDefinition.SKILL_BAR_SIZE ? slot : -1;
+        for (int row = 0; row < 2; row++) {
+            int y = top + BAR_Y + row * ROW_STEP;
+            if (mouseY >= y && mouseY < y + SLOT) {
+                return row * ClassDefinition.SKILL_BAR_SIZE + key;
+            }
+        }
+        return -1;
+    }
+
+    // --- Pares (docs/INTERFACE_COMBATE.md 3.2) ---
+
+    private static boolean isSecond(int place) {
+        return place >= ClassDefinition.SKILL_BAR_SIZE;
+    }
+
+    /** O outro lugar da mesma tecla. */
+    private static int partner(int place) {
+        return isSecond(place) ? place - ClassDefinition.SKILL_BAR_SIZE : place + ClassDefinition.SKILL_BAR_SIZE;
+    }
+
+    /** O que acontece quando {@code second} vem depois de {@code first} no mesmo alvo ("Incêndio"); null = não combinam. */
+    @Nullable
+    private static Component combo(@Nullable NodeView first, @Nullable NodeView second) {
+        if (first == null || second == null || first.skill().equals(second.skill())) {
+            return null;
+        }
+        for (ResourceLocation status : second.exploits().keySet()) {
+            if (first.leaves().contains(status)) {
+                String name = second.exploits().get(status);
+                return name.isEmpty() ? Component.translatable("screen.oldstories.skills.pair.finisher",
+                        Component.translatable(status.toLanguageKey("effect"))) : Component.literal(name);
+            }
+        }
+        return null;
+    }
+
+    /** O par que a skill faria no lugar, com a que já está na outra posição da tecla. */
+    @Nullable
+    private static Component comboAt(int place, @Nullable NodeView skill) {
+        NodeView other = ClientSkillTree.node(ClientSkillTree.barSlot(partner(place)));
+        return isSecond(place) ? combo(other, skill) : combo(skill, other);
+    }
+
+    /** O que dizer do lugar: a skill dele (ou a que está sendo arrastada para lá), a regra da tecla e as combinações. */
+    private List<FormattedCharSequence> slotTooltip(int place) {
+        NodeView here = ClientSkillTree.node(dragging ? pressedSkill : ClientSkillTree.barSlot(place));
+        NodeView other = ClientSkillTree.node(ClientSkillTree.barSlot(partner(place)));
+        if (dragging && other != null && other.skill().equals(pressedSkill)) {
+            other = null;                                     // está saindo do outro lugar da mesma tecla
+        }
+        List<Component> lines = new ArrayList<>();
+        if (here != null) {
+            lines.add(Component.literal(here.name()).withStyle(ChatFormatting.GOLD));
+        }
+        if (isSecond(place)) {
+            lines.add((other == null ? Component.translatable("screen.oldstories.skills.pair.no_first")
+                    : Component.translatable("screen.oldstories.skills.pair.rule", other.name())).withStyle(ChatFormatting.GRAY));
+        } else if (here != null && other != null) {
+            lines.add(Component.translatable("screen.oldstories.skills.pair.then", other.name()).withStyle(ChatFormatting.GRAY));
+        }
+        Component combo = here == null || other == null ? null : comboAt(place, here);
+        if (combo != null) {
+            lines.add(Component.translatable("screen.oldstories.skills.pair.combo", combo).withStyle(ChatFormatting.YELLOW));
+        }
+        SyncSkillTreePayload.Tab tab = currentTab();
+        if (here == null && isSecond(place) && other != null && tab != null) {
+            for (NodeView node : tab.nodes()) {
+                Component with = node.draggable() ? combo(other, node) : null;
+                if (with != null) {
+                    lines.add(Component.translatable("screen.oldstories.skills.pair.suggest", node.name(), with)
+                            .withStyle(ChatFormatting.YELLOW));
+                }
+            }
+        }
+        if (here != null && !dragging) {
+            lines.add(Component.translatable("screen.oldstories.skills.hint.slot").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        List<FormattedCharSequence> out = new ArrayList<>();
+        for (Component line : lines) {
+            out.addAll(font.split(line, TOOLTIP_WIDTH));
+        }
+        return out;
     }
 
     // --- Mouse ---
@@ -457,8 +540,18 @@ public class SkillTreeScreen extends Screen {
         graphics.pose().translate(viewLeft() + panX, viewTop() + panY, 0);
         graphics.pose().scale(zoom, zoom, 1F);
         renderLines(graphics, tab);
+        int overSlot = slotAt(mouseX, mouseY);
+        // com o mouse num lugar vazio, a árvore apaga o que não combina com a outra skill da tecla
+        boolean choosing = !dragging && overSlot >= 0 && ClientSkillTree.barSlot(overSlot) == null
+                && tab.nodes().stream().anyMatch(node -> node.draggable() && comboAt(overSlot, node) != null);
         for (NodeView node : tab.nodes()) {
             renderNode(graphics, tab, node);
+            if (choosing && !(node.draggable() && comboAt(overSlot, node) != null)) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, 0, 220);
+                graphics.fill(boxX(tab, node), boxY(node), boxX(tab, node) + BOX, boxY(node) + BOX, COLOR_DIM);
+                graphics.pose().popPose();
+            }
         }
         graphics.pose().popPose();
         graphics.disableScissor();
@@ -476,14 +569,13 @@ public class SkillTreeScreen extends Screen {
             }
         } else if (hovered != null) {
             graphics.renderTooltip(font, tooltip(hovered), mouseX, mouseY);
-        } else if (hoveredSlot >= 0) {
-            NodeView node = ClientSkillTree.node(ClientSkillTree.barSlot(hoveredSlot));
-            if (node != null) {
-                List<FormattedCharSequence> lines = new ArrayList<>();
-                lines.add(Component.literal(node.name()).withStyle(ChatFormatting.GOLD).getVisualOrderText());
-                lines.add(Component.translatable("screen.oldstories.skills.hint.slot").withStyle(ChatFormatting.DARK_GRAY)
-                        .getVisualOrderText());
-                graphics.renderTooltip(font, lines, mouseX, mouseY);
+        }
+        if (hoveredSlot >= 0) {
+            List<FormattedCharSequence> lines = slotTooltip(hoveredSlot);
+            if (!lines.isEmpty()) {
+                // em cima da barra, e não do lado do mouse: ali ela taparia os lugares para onde se está arrastando
+                graphics.renderTooltip(font, lines, (screenWidth, screenHeight, x, y, tipWidth, tipHeight) -> new org.joml.Vector2i(
+                        Math.max(4, Math.min(x - tipWidth / 2, screenWidth - tipWidth - 4)), top + BAR_Y - 6 - tipHeight), mouseX, mouseY);
             }
         }
     }
@@ -646,28 +738,46 @@ public class SkillTreeScreen extends Screen {
         }
     }
 
-    /** A barra do jogador; retorna o slot sob o mouse (-1 = nenhum). */
+    /** A barra do jogador, as primeiras em cima e as segundas embaixo; retorna o lugar sob o mouse (-1 = nenhum). */
     private int renderBar(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, Component.translatable("screen.oldstories.skills.bar"), left + PADDING,
-                top + BAR_LABEL_Y, COLOR_MUTED, false);
         int x0 = barLeft();
-        int y = top + BAR_Y;
         int hovered = slotAt(mouseX, mouseY);
-        for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
-            int x = x0 + slot * SLOT;
+        NodeView dragged = dragging ? ClientSkillTree.node(pressedSkill) : null;
+        for (int row = 0; row < 2; row++) {
+            Component label = Component.translatable(row == 0 ? "screen.oldstories.skills.first" : "screen.oldstories.skills.second");
+            graphics.drawString(font, label, x0 - 6 - font.width(label), top + BAR_Y + row * ROW_STEP + 6, COLOR_MUTED, false);
+        }
+        int hintX = x0 + SLOT * ClassDefinition.SKILL_BAR_SIZE + 6;
+        int hintY = top + BAR_Y + 6;
+        for (FormattedCharSequence line : font.split(Component.translatable("screen.oldstories.skills.bar"),
+                left + PANEL_WIDTH - PADDING - hintX)) {
+            graphics.drawString(font, line, hintX, hintY, COLOR_MUTED, false);
+            hintY += 10;
+        }
+        for (int place = 0; place < ClassDefinition.SKILL_PLACES; place++) {
+            int key = place % ClassDefinition.SKILL_BAR_SIZE;
+            int x = x0 + key * SLOT;
+            int y = top + BAR_Y + (isSecond(place) ? ROW_STEP : 0);
             graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, COLOR_SLOT);
+            boolean fits = dragged != null && !dragged.skill().equals(ClientSkillTree.barSlot(partner(place)))
+                    && comboAt(place, dragged) != null;
             graphics.renderOutline(x, y, SLOT, SLOT, COLOR_PANEL_BORDER);
-            NodeView node = ClientSkillTree.node(ClientSkillTree.barSlot(slot));
-            boolean liftedHere = dragging && slot == pressedSlot;
+            NodeView node = ClientSkillTree.node(ClientSkillTree.barSlot(place));
+            boolean liftedHere = dragging && place == pressedSlot;
             if (node != null && !liftedHere) {
                 graphics.renderItem(icon(node), x + 2, y + 2);
             }
             graphics.pose().pushPose();
             graphics.pose().translate(0, 0, 200);
-            if (dragging && slot == hovered) {
+            if (dragging && place == hovered) {
                 graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, COLOR_DROP);
             }
-            KeyGlyph.draw(graphics, font, FightKeys.skill(slot), x + 2, y + 1);
+            if (fits) {
+                graphics.renderOutline(x, y, SLOT, SLOT, COLOR_PAIR);
+            }
+            if (!isSecond(place)) {
+                KeyGlyph.draw(graphics, font, FightKeys.skill(key), x + 2, y + 1);
+            }
             graphics.pose().popPose();
         }
         return hovered;

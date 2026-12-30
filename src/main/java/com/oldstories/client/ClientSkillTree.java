@@ -50,7 +50,7 @@ public final class ClientSkillTree {
     @Nullable
     public static ResourceLocation barSlot(int slot) {
         List<ResourceLocation> bar = current.bar();
-        return slot >= 0 && slot < bar.size() && slot < ClassDefinition.SKILL_BAR_SIZE ? bar.get(slot) : null;
+        return slot >= 0 && slot < bar.size() && slot < ClassDefinition.SKILL_PLACES ? bar.get(slot) : null;
     }
 
     /** O nó da skill em qualquer aba, ou null. */

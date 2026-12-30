@@ -50,7 +50,7 @@ public record SkillTreeActionPayload(Action action, Optional<ResourceLocation> s
         Action action = buf.readEnum(Action.class);
         String id = buf.readUtf();
         int slot = buf.readVarInt();
-        if (slot < 0 || slot >= ClassDefinition.SKILL_BAR_SIZE) {
+        if (slot < 0 || slot >= ClassDefinition.SKILL_PLACES) {
             throw new DecoderException("Slot de skill inválido");
         }
         Optional<ResourceLocation> skill = id.isEmpty() ? Optional.empty() : Optional.ofNullable(ResourceLocation.tryParse(id));

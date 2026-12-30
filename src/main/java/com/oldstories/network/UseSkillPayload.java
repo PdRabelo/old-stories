@@ -28,7 +28,7 @@ public record UseSkillPayload(int slot, int forward, int left) implements Custom
 
     private static UseSkillPayload read(FriendlyByteBuf buf) {
         int slot = buf.readVarInt();
-        if (slot < 0 || slot >= ClassDefinition.SKILL_BAR_SIZE) {
+        if (slot < 0 || slot >= ClassDefinition.SKILL_PLACES) {
             throw new DecoderException("Slot de skill inválido");
         }
         return new UseSkillPayload(slot, Integer.signum(buf.readByte()), Integer.signum(buf.readByte()));

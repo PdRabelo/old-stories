@@ -1,11 +1,14 @@
 package com.oldstories.network;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.oldstories.OldStories;
 
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -22,7 +25,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  * @param noTree    por que não há árvore (Aprendiz, classe sem árvore); vazio quando há
  * @param freePoints pontos de skill livres
- * @param bar       a barra do jogador, 9 slots; null = vazio
+ * @param bar       a barra do jogador, um item por lugar ({@code ClassDefinition.SKILL_PLACES}); null = vazio
  */
 public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, List<Tab> tabs,
                                    List<ResourceLocation> bar) implements CustomPacketPayload {
@@ -42,17 +45,20 @@ public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, L
      * @param cooldown  recarga em ticks por rank
      * @param values    os números do bloco {@code ranks.values}, por rank (fora mana e recarga, que vão acima)
      * @param notes     os marcos, com o texto de cada um
+     * @param leaves    os estados que ela deixa no alvo
+     * @param exploits  os estados que ela aproveita e o nome do que acontece ({@code SkillTraits.exploits})
      */
     public record NodeView(ResourceLocation skill, int column, int row, String name, String description,
                            ResourceLocation icon, boolean exists, boolean passive, int rank, int maxRank,
                            boolean flagLocked, Optional<Component> blocker, List<Requirement> requires,
                            List<String> combos, float[] mana, int[] cooldown, List<ValueRow> values,
-                           List<Milestone> notes) {
+                           List<Milestone> notes, List<ResourceLocation> leaves,
+                           Map<ResourceLocation, String> exploits) {
 
         /** O mesmo nó noutra linha (a tela empilha as árvores da classe numa só). */
         public NodeView atRow(int newRow) {
             return new NodeView(skill, column, newRow, name, description, icon, exists, passive, rank, maxRank,
-                    flagLocked, blocker, requires, combos, mana, cooldown, values, notes);
+                    flagLocked, blocker, requires, combos, mana, cooldown, values, notes, leaves, exploits);
         }
 
         public boolean learned() {
@@ -161,6 +167,12 @@ public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, L
             buf.writeVarInt(milestone.rank());
             buf.writeUtf(milestone.text());
         }
+        buf.writeCollection(node.leaves(), FriendlyByteBuf::writeResourceLocation);
+        buf.writeVarInt(node.exploits().size());
+        node.exploits().forEach((status, what) -> {
+            buf.writeResourceLocation(status);
+            buf.writeUtf(what);
+        });
     }
 
     private static SyncSkillTreePayload read(RegistryFriendlyByteBuf buf) {
@@ -223,8 +235,14 @@ public record SyncSkillTreePayload(Optional<Component> noTree, int freePoints, L
         for (int i = 0; i < noteCount; i++) {
             notes.add(new Milestone(buf.readVarInt(), buf.readUtf()));
         }
+        List<ResourceLocation> leaves = buf.readList(FriendlyByteBuf::readResourceLocation);
+        int exploitCount = buf.readVarInt();
+        Map<ResourceLocation, String> exploits = new LinkedHashMap<>();
+        for (int i = 0; i < exploitCount; i++) {
+            exploits.put(buf.readResourceLocation(), buf.readUtf());
+        }
         return new NodeView(skill, column, row, name, description, icon, exists, passive, rank, maxRank, flagLocked,
-                blocker, requires, combos, mana, cooldown, values, notes);
+                blocker, requires, combos, mana, cooldown, values, notes, leaves, exploits);
     }
 
     private static void writeFloats(RegistryFriendlyByteBuf buf, float[] values) {

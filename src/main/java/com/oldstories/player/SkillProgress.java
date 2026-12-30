@@ -27,22 +27,24 @@ public final class SkillProgress {
             Codec.INT.optionalFieldOf("bonus_points", 0).forGetter(p -> p.bonusPoints),
             Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("ranks", Map.of())
                     .forGetter(p -> p.ranks),
-            Codec.STRING.listOf().optionalFieldOf("bar", List.of()).forGetter(SkillProgress::barIds)
+            Codec.STRING.listOf().optionalFieldOf("bar", List.of()).forGetter(p -> p.barIds(0)),
+            Codec.STRING.listOf().optionalFieldOf("bar_second", List.of()).forGetter(p -> p.barIds(ClassDefinition.SKILL_BAR_SIZE))
     ).apply(instance, SkillProgress::new));
 
     /** Nível em que começaram os pontos de skill; 0 = ainda não tem classe com árvore (Aprendiz). */
     private int fromLevel;
     private int bonusPoints;
     private final Map<ResourceLocation, Integer> ranks = new LinkedHashMap<>();
-    /** Os 9 slots da barra de combate; null = vazio. */
+    /** Os lugares da barra de combate ({@link ClassDefinition#SKILL_PLACES}); null = vazio. */
     private final List<ResourceLocation> bar =
-            new ArrayList<>(Collections.<ResourceLocation>nCopies(ClassDefinition.SKILL_BAR_SIZE, null));
+            new ArrayList<>(Collections.<ResourceLocation>nCopies(ClassDefinition.SKILL_PLACES, null));
 
     public SkillProgress() {
-        this(0, 0, Map.of(), List.of());
+        this(0, 0, Map.of(), List.of(), List.of());
     }
 
-    private SkillProgress(int fromLevel, int bonusPoints, Map<ResourceLocation, Integer> ranks, List<String> bar) {
+    private SkillProgress(int fromLevel, int bonusPoints, Map<ResourceLocation, Integer> ranks, List<String> bar,
+                          List<String> second) {
         this.fromLevel = Math.max(0, fromLevel);
         this.bonusPoints = Math.max(0, bonusPoints);
         ranks.forEach((id, rank) -> {
@@ -50,15 +52,20 @@ public final class SkillProgress {
                 this.ranks.put(id, rank);
             }
         });
-        for (int i = 0; i < Math.min(bar.size(), ClassDefinition.SKILL_BAR_SIZE); i++) {
-            String id = bar.get(i);
-            this.bar.set(i, id == null || id.isEmpty() ? null : ResourceLocation.tryParse(id));
+        readBar(bar, 0);
+        readBar(second, ClassDefinition.SKILL_BAR_SIZE);
+    }
+
+    private void readBar(List<String> ids, int first) {
+        for (int i = 0; i < Math.min(ids.size(), ClassDefinition.SKILL_BAR_SIZE); i++) {
+            String id = ids.get(i);
+            this.bar.set(first + i, id == null || id.isEmpty() ? null : ResourceLocation.tryParse(id));
         }
     }
 
-    private List<String> barIds() {
-        List<String> out = new ArrayList<>(bar.size());
-        for (ResourceLocation id : bar) {
+    private List<String> barIds(int first) {
+        List<String> out = new ArrayList<>(ClassDefinition.SKILL_BAR_SIZE);
+        for (ResourceLocation id : bar.subList(first, first + ClassDefinition.SKILL_BAR_SIZE)) {
             out.add(id == null ? "" : id.toString());
         }
         return out;
@@ -152,12 +159,15 @@ public final class SkillProgress {
         bar.set(slot, skill);
     }
 
-    /** Põe no primeiro slot vazio, se ainda não está na barra. Retorna o slot, ou -1 (barra cheia ou já estava). */
+    /**
+     * Põe na primeira tecla vazia, se ainda não está na barra. Retorna o slot, ou -1 (barra cheia ou já estava). Nunca entra
+     * de segunda: quem monta o par é o jogador.
+     */
     public int addToBar(ResourceLocation skill) {
         if (bar.contains(skill)) {
             return -1;
         }
-        int empty = bar.indexOf(null);
+        int empty = bar.subList(0, ClassDefinition.SKILL_BAR_SIZE).indexOf(null);
         if (empty >= 0) {
             bar.set(empty, skill);
         }

@@ -43,9 +43,10 @@
   salao                         grava o salão do Campeão e os atalhos da luta como funções do jogo
                                 (`/function oldstories:teste/salao_campeao`), da mesma planta da arena `salao_campeao`.
                                 Rode de novo se a vida dele mudar
-  foto <cena>                   abre o cliente de laboratório numa cena montada (foto.py) e grava o que o jogador vê em
+  foto <cena>[,cena]            abre o cliente de laboratório numa cena montada (foto.py) e grava o que o jogador vê em
                                 out/lab/foto/: a fita, o chat, a barra do chefe. Cenas: campeao_fim,
-                                camera_ombro, teclas_luta. Uns dois minutos
+                                camera_ombro, teclas_luta, duas_skills. Uns dois minutos;
+                                várias cenas com vírgula abrem o cliente uma vez só
   servidor                      liga o servidor de laboratório e fica ligado para você entrar e assistir
                                 (Multijogador > Conexão direta > 127.0.0.1:25599); Ctrl+C desliga
 """
@@ -121,7 +122,7 @@ def main(argv: list[str]) -> int:
     if cmd == "foto":
         from . import foto as F
         cena = args[0] if args else "campeao_fim"
-        if cena not in F.CENAS:
+        if any(c not in F.CENAS for c in cena.split(",")):
             print("cenas:", ", ".join(F.CENAS))
             return 2
         print("\n".join(str(p) for p in F.rodar(cena)))

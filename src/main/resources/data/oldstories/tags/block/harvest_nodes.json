@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "oldstories:field_herb",
+    "oldstories:healer_herb",
     "oldstories:iron_outcrop",
     "oldstories:veil_druse",
     "oldstories:veil_druse_giant",

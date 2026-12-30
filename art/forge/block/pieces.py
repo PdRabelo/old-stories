@@ -642,6 +642,14 @@ def definition_extra(meta, built):
         if kind != "pillar" or set(meta["light_parts"]) - set(PARTS["pillar"]):
             raise SystemExit(f"{meta.get('name')}: light_parts só em pillar, por parte ({PARTS['pillar']})")
         out["light_parts"] = {k: int(v) for k, v in meta["light_parts"].items()}
+    if meta.get("waterlog"):
+        if kind != "pillar":
+            raise SystemExit(f"{meta.get('name')}: waterlog só em pillar (WaterPillarBlock)")
+        out["waterlog"] = True
+    if meta.get("on_water"):
+        if kind != "shape" or list(meta["faces"]) != ["floor"]:
+            raise SystemExit(f"{meta.get('name')}: on_water só em shape de face floor")
+        out["on_water"] = True
     if meta.get("motion"):
         out["motion"] = MO.definition(built["name"], meta)
     if meta.get("anvil"):

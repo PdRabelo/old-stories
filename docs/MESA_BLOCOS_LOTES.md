@@ -116,8 +116,8 @@ As fichas estão em `VITRINE_1_BLOCOS.md`; os **novos** ainda não têm ficha e 
 
 ### Vau: o essencial da várzea (2026-12-30)
 
-Ficha do conjunto: [`art/forge/fichas/conjunto_vau.md`](../art/forge/fichas/conjunto_vau.md). Instalados; falta compilar e testar
-(`/function oldstories:teste/vau` monta o mostruário, num mundo de teste).
+Ficha do conjunto: [`art/forge/fichas/conjunto_vau.md`](../art/forge/fichas/conjunto_vau.md). Compilados e fotografados
+no jogo em 2026-12-30; falta o veredito do usuário (`/function oldstories:teste/vau` monta o mostruário, num mundo de teste).
 
 | Bloco | O que é |
 |---|---|
@@ -128,8 +128,19 @@ Ficha do conjunto: [`art/forge/fichas/conjunto_vau.md`](../art/forge/fichas/conj
 | `river_keepsake` | os achados: bota, sapato de criança, relógio, gaiola, remo, chave, boneca, chaleira |
 | `willow_rope`, `willow_rope_line` | corda de salgueiro, em pé e esticada |
 
-Ideias da lista que não entraram nos essenciais (o usuário ainda não pediu): junco, nenúfar pequeno com flor, raiz e musgo pendentes, cogumelo de tronco,
-broto enrolado, erva da curandeira; e as peças das seis casas (dependem do censo).
+**A vegetação (segunda leva, 2026-12-30).** Ficha: [`conjunto_vau_vegetacao.md`](../art/forge/fichas/conjunto_vau_vegetacao.md);
+mostruário `/function oldstories:teste/vau_vegetacao`.
+
+| Bloco | O que é |
+|---|---|
+| `river_reed` | junco com taboa, 1 a 4 blocos, com o pé dentro da água |
+| `blooming_lily` | nenúfar pequeno, 4 desenhos, põe-se sobre a água, flor acesa em verde-água |
+| `hanging_root`, `hanging_moss` | raiz e musgo que pendem |
+| `shelf_fungus` | cogumelo de tronco, 4 desenhos, beirada acesa |
+| `giant_fiddlehead` | broto de samambaia em espiral, 3 desenhos, até 2 blocos |
+| `healer_herb` | erva da curandeira, ponto de coleta; o loot é provisório, falta o item |
+
+Faltam as peças das seis casas, que dependem do censo.
 
 ### Depois do E2, por estabelecimento
 

@@ -314,7 +314,8 @@ def acabar(o: Obra) -> dict:
             neg = _igual(b, (x - d[0], y, z - d[2]), s, ("axis",))
             novos[(x, y, z)] = s.with_(part="middle" if pos and neg else "end_a" if pos else "end_b" if neg
                                        else "single")
-        elif curto in ("dark_log_pillar", "rounded_log_pillar", "willow_rope", "willow_curtain"):
+        elif curto in ("dark_log_pillar", "rounded_log_pillar", "willow_rope", "willow_curtain",
+                       "river_reed", "hanging_root", "hanging_moss"):
             cima = _igual(b, (x, y + 1, z), s, ())
             baixo = _igual(b, (x, y - 1, z), s, ())
             novos[(x, y, z)] = s.with_(part="middle" if cima and baixo else "base" if cima else "top" if baixo

@@ -1,7 +1,8 @@
 # Ficha do conjunto: os blocos do Vau
 
 > Status: lista aprovada pelo usuário em 2026-12-30 ("pode fazer todos os essenciais"), com nenúfar e nepente. Sem parada
-> por peça: ele julga o conjunto no jogo. **Instalados em 2026-12-30; falta compilar e ver no jogo.**
+> por peça: ele julga o conjunto no jogo. **Instalados, compilados e fotografados no
+> jogo em 2026-12-30; falta o veredito dele.** A vegetação: [`conjunto_vau_vegetacao.md`](conjunto_vau_vegetacao.md).
 
 **O lugar.** O Vau é uma vila de rio sob três salgueiros gigantes (`docs/CAMPINA_PEDIDO.md`, 3.2 e 3.5). A lei do
 distrito: *as plantas da água cresceram do tamanho de casas*. Tom de maravilha calma, úmida e vivida; nada de néon, de

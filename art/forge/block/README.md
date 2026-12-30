@@ -208,6 +208,11 @@ nos extremos. No jogo: `SwayShapeBlock` + `SwayPieceRenderer`, com um vento só 
 **Coluna com arranjos e luz na ponta:** `pillar` aceita `variants`/`weights` (`model(m, part, variant)`, sorteados por
 posição: a emenda entre partes tem que servir a qualquer par) e `light_parts = {"base": 10}` (luz só naquelas partes).
 
+**Planta de água:** `waterlog=True` (só `pillar`; `WaterPillarBlock`) deixa a coluna viver dentro da água, com o pé submerso e
+o topo no ar (o blockstate não muda: a propriedade `waterlogged` só mexe na água). `on_water=True` (só `shape` de face
+`floor`) faz o item se pôr na superfície da água, como o nenúfar do jogo; y = 0 da peça é o bloco acima da água, cuja
+lâmina fica uns 2 px abaixo (y = -2).
+
 **Vocabulário:**
 - `parts.py` (cada parte com desenho ASCII no docstring): `board`, `plank_panel`, `deck`, `post`, `turned`, `log`,
   `ring` (octógono em qualquer eixo), `staves` (`axis=`, `segments=3|5`), `stave_segments`/`radius_at`, `hoop(axis=)`,

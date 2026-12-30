@@ -43,6 +43,7 @@ import com.oldstories.block.Sway;
 import com.oldstories.block.SwayShapeBlock;
 import com.oldstories.block.VeinRockBlock;
 import com.oldstories.block.VerticalSlabBlock;
+import com.oldstories.block.WaterPillarBlock;
 import com.oldstories.harvest.NodeShapes;
 
 import net.minecraft.world.item.BlockItem;
@@ -325,16 +326,17 @@ public final class ModBlocks {
                 yield BLOCKS.register(id, () -> new ShapeBlock(frozen, shapes, collision, faces, seat, seatHeight));
             }
             case "pillar" -> {
+                boolean water = definition.has("waterlog") && definition.get("waterlog").getAsBoolean();   // junco, raiz
                 if (definition.has("light_parts")) {                 // luz só em algumas partes (a ponta da cortina)
                     JsonObject lights = definition.getAsJsonObject("light_parts");
                     Map<PieceParts.Pillar, Integer> byPart = new EnumMap<>(PieceParts.Pillar.class);
                     for (PieceParts.Pillar p : PieceParts.Pillar.values()) {
                         byPart.put(p, lights.has(p.getSerializedName()) ? lights.get(p.getSerializedName()).getAsInt() : 0);
                     }
-                    yield BLOCKS.register(id, () -> new PillarBlock(
-                            frozen.lightLevel(state -> byPart.get(state.getValue(PillarBlock.PART))), shapes, collision));
+                    BlockBehaviour.Properties lit = frozen.lightLevel(state -> byPart.get(state.getValue(PillarBlock.PART)));
+                    yield BLOCKS.register(id, () -> pillar(lit, shapes, collision, water));
                 }
-                yield BLOCKS.register(id, () -> new PillarBlock(frozen, shapes, collision));
+                yield BLOCKS.register(id, () -> pillar(frozen, shapes, collision, water));
             }
             case "beam" -> BLOCKS.register(id, () -> new BeamBlock(frozen, shapes, collision));
             default -> {
@@ -357,7 +359,16 @@ public final class ModBlocks {
             }
         };
         add(id, block);
+        if (definition.has("on_water") && definition.get("on_water").getAsBoolean()) {       // o nenúfar com flor
+            ModItems.ITEMS.register(id, () -> new PlaceOnWaterBlockItem(block.get(), new Item.Properties()));
+            return;
+        }
         item(id, definition, block);
+    }
+
+    private static PillarBlock pillar(BlockBehaviour.Properties properties, PieceShapes shapes, boolean collision,
+            boolean water) {
+        return water ? new WaterPillarBlock(properties, shapes, collision) : new PillarBlock(properties, shapes, collision);
     }
 
     /**

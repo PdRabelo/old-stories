@@ -150,7 +150,7 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 | Pedaço do Vau: chão, água, árvores, céu, som, estradas, 3 cenas | feito, com fotos do jogo nos pontos fixos | `Vau: salgueiros gigantes` |
 | Pedaço do Vau: censo da rua | **em rascunho, esperando o usuário aprovar**: [`censo.yaml`](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml) | |
 | Pedaço do Vau: as seis casas, o mercado nos nenúfares, a balsa | só depois do censo aprovado | |
-| Pedaço do Vau: os seis blocos essenciais (nepentes, cortina, nenúfar, achados, corda) | instalados no mod, aguardando o teste no jogo; **ainda não entram no mundo**: `gigantes.py` usa os blocos vanilla | `Vau: os blocos essenciais` |
+| Pedaço do Vau: os blocos essenciais (nepentes, cortina, nenúfar, achados, corda) e a vegetação (junco, flor, raiz, musgo, cogumelo, broto, erva) | no mod e fotografados no jogo, aguardando o veredito; **ainda não entram no mundo**: `gigantes.py` usa os blocos vanilla | `Vau: os blocos essenciais` |
 | Teto do mundo em y 575 no exportador | antes do primeiro `construir` | |
 | Chão da campina inteira | | |
 | O resto, por lugar | | |

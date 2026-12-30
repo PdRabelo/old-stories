@@ -272,3 +272,5 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   - **Relevo em peça fina (corda):** capa com os sulcos recortados por alfa sobre um miolo escuro 0,25 px para dentro.
   - **Objeto pendurado:** nada preso pelo pescoço (a boneca pende pela mão). Uma caixa a 22,5 graus vale mais que degraus.
   - `IndexError` no `paint_texture` é a textura cheia: use `texture=128`.
+  - **Flor:** pétala de ombro reto e comprimento igual lê como engrenagem: afine em 3 ou 4 passos e varie o comprimento. Miolo que
+    acende com contraste forte lê como pedra lapidada: dois tons vizinhos.

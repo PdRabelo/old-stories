@@ -16,11 +16,11 @@ casas:
       eram duas camas; este ano ela pôs mais três, de tábuas de caixote, para quem o rio traz, e o quarto avançou para fora da
       raiz com um telhadinho novo
     segredo: >-
-      Nísia nunca escreve receita nenhuma: "o que eu sei mora aqui", e bate na testa. O neto escreve tudo escondido, num
+      Maerwen nunca escreve receita nenhuma: "o que eu sei mora aqui", e bate na testa. O neto escreve tudo escondido, num
       caderno debaixo da cama
     moradores:
-      - {id: nisia, nome: Nísia, oficio: curandeira}
-      - {id: davi, nome: Davi, oficio: aprendiz de curandeiro}
+      - {id: maerwen, nome: Maerwen, oficio: curandeira}
+      - {id: ivarn, nome: Ivarn, oficio: aprendiz de curandeiro}
     recebe:
       - {de: defumadouro, o_que: óleo de peixe para as pomadas}
       - {de: casa_dos_achados, o_que: vidros e panos que ninguém procurou}
@@ -39,10 +39,10 @@ casas:
     aconteceu: >-
       a coleção não coube mais, e um armário virou parede: do lado de fora se veem as gavetas, cada uma com um ano escrito
     segredo: >-
-      o objeto mais velho da árvore, um sapato de criança, é dela. Zulmira também veio pelo rio, há sessenta anos, e espera até
+      o objeto mais velho da árvore, um sapato de criança, é dela. Vaelis também veio pelo rio, há sessenta anos, e espera até
       hoje que alguém o reconheça. Ninguém na vila sabe
     moradores:
-      - {id: zulmira, nome: Zulmira, oficio: guardiã dos achados}
+      - {id: vaelis, nome: Vaelis, oficio: guardiã dos achados}
     recebe:
       - {de: casa_do_balseiro, o_que: o que ele pesca com o gancho durante a travessia}
       - {de: cordoaria, o_que: fio fino para pendurar na árvore}
@@ -59,12 +59,12 @@ casas:
       cordas compridas esticadas por cima da rua, de um gancho a outro, e tiras de casca de molho em tinas; na fachada, três
       tocos de viga serrada onde havia uma varanda
     aconteceu: >-
-      Bertina e o balseiro se separaram há quatro anos. Ele serrou a varanda, que tinha feito com as próprias mãos, e a levou
+      Sereveth e o balseiro se separaram há quatro anos. Ele serrou a varanda, que tinha feito com as próprias mãos, e a levou
     segredo: >-
       ela ainda trança a corda da balsa com um fio vermelho no meio, como no tempo de casados. Diz que é para saber qual é a dele
     moradores:
-      - {id: bertina, nome: Bertina, oficio: cordoeira}
-      - {id: lia, nome: Lia, oficio: menina de recados}
+      - {id: sereveth, nome: Sereveth, oficio: cordoeira}
+      - {id: nym, nome: Nym, oficio: menina de recados}
     recebe:
       - {de: casa_do_balseiro, o_que: casca de salgueiro da outra margem}
       - {de: casa_dos_achados, o_que: corda velha para desfiar}
@@ -82,10 +82,10 @@ casas:
     aconteceu: >-
       era o abrigo onde se esperava a balsa. Ele se mudou para lá com a varanda, um colchão e nenhum plano
     segredo: >-
-      num poste da varanda há um risco por ano, na altura em que se vê a ilha no céu. Anselmo jura que ela anda. O risco deste
+      num poste da varanda há um risco por ano, na altura em que se vê a ilha no céu. Orren jura que ela anda. O risco deste
       ano não coube no poste
     moradores:
-      - {id: anselmo, nome: Anselmo, oficio: balseiro}
+      - {id: orren, nome: Orren, oficio: balseiro}
     recebe:
       - {de: cordoaria, o_que: a corda da travessia}
       - {de: taverna_do_casco, o_que: a janta, fiado}
@@ -104,11 +104,11 @@ casas:
       pegou fogo duas vezes; a parte de baixo foi refeita em pedra e a de cima é a madeira queimada, que a mãe não deixa trocar
       porque "dá gosto"
     segredo: >-
-      a rede que Quintino diz que o Bocudo rasgou foi ele que cortou. Havia uma pessoa nela, de noite, e ele teve medo de puxar.
+      a rede que Kaelor diz que o Bocudo rasgou foi ele que cortou. Havia uma pessoa nela, de noite, e ele teve medo de puxar.
       Desde então manda peixe de graça para a curandeira, e ela não sabe por quê
     moradores:
-      - {id: quintino, nome: Quintino, oficio: pescador}
-      - {id: filo, nome: Dona Filó, oficio: defumadeira}
+      - {id: kaelor, nome: Kaelor, oficio: pescador}
+      - {id: veyra, nome: Veyra, oficio: defumadeira}
     recebe:
       - {de: cordoaria, o_que: rede e linha}
       - {de: natureza, o_que: peixe do rio e lenha de salgueiro caída}
@@ -125,13 +125,13 @@ casas:
       o telhado é o casco da balsa antiga, emborcado, com a quilha para cima e musgo no lugar da tinta; na varanda, o quadro de
       contratos da Guilda
     aconteceu: >-
-      a balsa antiga encalhou numa cheia e ninguém conseguiu tirá-la dali. Rosária levantou paredes por baixo e abriu as portas
+      a balsa antiga encalhou numa cheia e ninguém conseguiu tirá-la dali. Miravel levantou paredes por baixo e abriu as portas
     segredo: >-
-      Fausto cobre sempre o mesmo cartaz com os outros: uma lista de gente sumida rio acima. A Guilda mandou arrancar. Ele não
+      Theryn cobre sempre o mesmo cartaz com os outros: uma lista de gente sumida rio acima. A Guilda mandou arrancar. Ele não
       arrancou, só cobriu
     moradores:
-      - {id: rosaria, nome: Rosária, oficio: taverneira}
-      - {id: fausto, nome: Fausto, oficio: atendente da Guilda}
+      - {id: miravel, nome: Miravel, oficio: taverneira}
+      - {id: theryn, nome: Theryn, oficio: atendente da Guilda}
     recebe:
       - {de: defumadouro, o_que: peixe defumado}
       - {de: casa_da_curandeira, o_que: ervas para o licor de salgueiro}

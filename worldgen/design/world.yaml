@@ -9,7 +9,7 @@ bounds: {min_x: -16384, min_z: -16384, size_x: 32768, size_z: 32768}
 sea_level: 63
 ocean_floor: 38
 min_y: -64
-height: 384
+height: 640  # mesmo teto da Campina oficial: este design também gera o preset do mod
 
 # Ruído fino do terreno (vai para o Java). A amplitude vem do campo `detail` de cada bioma.
 detail: {wavelength: 72, octaves: 4, gain: 0.5}

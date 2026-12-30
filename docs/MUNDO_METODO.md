@@ -101,7 +101,7 @@ Já resolvido: bioma novo entra no save existente sem recriar o mundo (`osw/expo
 - **A altura também cresce** (testado em 2026-12-28): com `dimension_type` e `noise_settings` de 640, o servidor aceitou bloco
   até y 575; o relevo de 196 chunks saiu igual (5 capins sorteados diferente), com o mesmo disco (5,34 MB) e 3,2 s em vez de
   2,8 s para gerar. Um mundo feito com 384 e reaberto com 640 não mudou nenhum bloco; só recalculou o mapa de alturas de cada
-  chunk, com avisos no log. Falta pôr isso no exportador e medir o custo no cliente.
+  chunk, com avisos no log. A primeira construção oficial já usa 640 no preset, no tipo de dimensão e no ruído.
 - **O que não se expande:** o terreno já aprovado. Encostar uma região nova pode mexer na
   faixa de junção, e o portão da região mostra o que mudou.
 - Fora do mapa é mar.

@@ -53,7 +53,6 @@ Aqui quem monta o par é o jogador, e qualquer abertura continua servindo para q
 | Z X 4 5 | itens do cinto; **um toque bebe**, sem trocar de mão |
 | Alt | a fuga da classe: esquiva; **em classe que não esquiva, vira um lugar de skill** (o Mago põe o Piscar) |
 | Tab | o caderno; I, K e J abrem direto na mochila, nas skills e no diário |
-| Clique do meio | troca o ombro da câmera (proposta; ver 3.4) |
 
 São 8 lugares mais o botão direito: os mesmos 9 da barra de hoje, então a barra salva continua valendo. O Alt é um décimo, só em classe sem esquiva.
 
@@ -114,7 +113,7 @@ tirado das reações e dos arremates (`Reaction` e `SkillStrike.Combo`, hoje só
 - Em lugar com par, só o aperto novo conta (a regra `fresh` que já existe): segurar a tecla gastaria as duas.
 - Skill que se usa de novo (Bolha, Salto) segura a tecla até acabar.
 - As teclas do Minecraft que saem (largar, trocar de mão, 1 a 9, roda do mouse) só ficam ativas no criativo.
-- **A câmera de ombro** (`CAMERA_OMBRO.md`) usa o V para trocar de lado, e aqui o V é lugar de skill. Proposta: a troca de ombro vai para o clique do meio, que só o criativo usa.
+- **A câmera de ombro** (`CAMERA_OMBRO.md`) não usa tecla além do F5 nem olha o modo de combate (decisão do usuário, 2026-12-30): o V está livre.
 
 ## 4. Sem modos
 

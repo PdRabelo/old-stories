@@ -42,10 +42,6 @@ public final class ClientKeys {
     public static final KeyMapping WORKSHOP =
             new KeyMapping("key.oldstories.workshop", InputConstants.KEY_G, CATEGORY);
 
-    /** Passa a câmera de ombro (F5) para o outro lado (docs/CAMERA_OMBRO.md). */
-    public static final KeyMapping SWAP_SHOULDER =
-            new KeyMapping("key.oldstories.swap_shoulder", InputConstants.KEY_V, CATEGORY);
-
     /** Último tick de jogo em que o jogador esquivou (para respeitar a recarga sem esperar o servidor). */
     private static final DodgeImpulse.Gate DODGE_GATE = new DodgeImpulse.Gate();
 
@@ -61,7 +57,6 @@ public final class ClientKeys {
         event.register(DODGE);
         event.register(QUEST_JOURNAL);
         event.register(WORKSHOP);
-        event.register(SWAP_SHOULDER);
     }
 
     /**
@@ -114,9 +109,6 @@ public final class ClientKeys {
         }
         while (WORKSHOP.consumeClick()) {
             PacketDistributor.sendToServer(ToggleWorkshopPayload.INSTANCE);
-        }
-        while (SWAP_SHOULDER.consumeClick()) {
-            ShoulderCamera.swapSide();
         }
         if (CombatMode.isLocalActive()) {
             for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {

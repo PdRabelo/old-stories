@@ -16,7 +16,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .servidor import LAB, RAIZ, ServidorLab, _gradlew, ambiente, matar_arvore, preparar_pastas
+from .servidor import LAB, RAIZ, RUN_CLIENTE, ServidorLab, _gradlew, ambiente, matar_arvore, preparar_pastas
 
 PASTA = LAB / "foto"
 CHEFE = "@e[tag=foto_chefe,limit=1]"
@@ -172,9 +172,16 @@ def camera_ombro(e: Estudio) -> None:
     e.cmd(f"item replace entity {j} weapon.mainhand with oldstories:ford_greatsword")   # sem requisito
     time.sleep(1.5)
 
-    m = e.medir("lado", camera="third_person_back", ticks=8)
-    if m["camera"][0] > 0.5:                     # olhando para o sul, o ombro direito é o x menor
-        e.foto("lado", clicar=["key.oldstories.swap_shoulder"], ticks=15)
+    def ombro(lado: str) -> None:
+        """Pela configuração, com o jogo aberto (ele relê o arquivo)."""
+        arquivo = RUN_CLIENTE / "config" / "oldstories-camera-client.toml"
+        texto = arquivo.read_text(encoding="utf-8")
+        novo = re.sub(r'(?m)^ombro = "\w+"', f'ombro = "{lado}"', texto)
+        if novo != texto:
+            arquivo.write_text(novo, encoding="utf-8")
+            time.sleep(2)
+
+    ombro("DIREITO")
 
     for d in (1.2, 2.0, 3.0, 6.0, 12.0, 20.0):
         caixa = zumbi(0.5 + d)
@@ -253,10 +260,11 @@ def camera_ombro(e: Estudio) -> None:
     zumbi(5.5)
     time.sleep(0.5)
     m = mirar("ombro_1", (0.5, 122.2, 5.5))
-    n = e.medir("ombro_2", clicar=["key.oldstories.swap_shoulder"], ticks=20)
-    confere("troca de ombro", (m["camera"][0] - 0.5) * (n["camera"][0] - 0.5) < 0,
+    ombro("ESQUERDO")
+    n = e.medir("ombro_2", ticks=20)
+    ombro("DIREITO")
+    confere("direito e esquerdo", m["camera"][0] < 0.5 < n["camera"][0],     # olhando para o sul, a direita é o x menor
             f"x da câmera {m['camera'][0]:.2f} e {n['camera'][0]:.2f}")
-    e.foto("ombro_1b", clicar=["key.oldstories.swap_shoulder"], ticks=20)
     e.cmd("fill 0 121 2 4 123 2 stone_bricks")
     zumbi(9.5, -1.5)
     mirar("quina", (-1.5, 122.2, 9.5))

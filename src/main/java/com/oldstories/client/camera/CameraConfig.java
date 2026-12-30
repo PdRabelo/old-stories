@@ -33,14 +33,12 @@ public final class CameraConfig {
     private static final ModConfigSpec.BooleanValue ENABLED;
     private static final ModConfigSpec.EnumValue<Side> SIDE;
     private static final ModConfigSpec.DoubleValue DISTANCE;
-    private static final ModConfigSpec.DoubleValue COMBAT_DISTANCE;
     private static final ModConfigSpec.DoubleValue SHIFT;
     private static final ModConfigSpec.DoubleValue HEIGHT;
 
     static boolean enabled = true;
     static Side side = Side.DIREITO;
-    static float distance = 3.0F;
-    static float combatDistance = 3.6F;
+    static float distance = 3.6F;
     static float shift = 0.85F;
     static float height = 0.15F;
 
@@ -49,15 +47,12 @@ public final class CameraConfig {
         ENABLED = b.comment("A terceira pessoa (F5) por cima do ombro, com a mira no meio da tela. Desligado: a do jogo.")
                 .translation("oldstories.configuration.camera_enabled")
                 .define("camera_de_ombro", enabled);
-        SIDE = b.comment("O ombro: DIREITO ou ESQUERDO. A tecla de trocar de ombro grava aqui.")
+        SIDE = b.comment("O ombro: DIREITO ou ESQUERDO.")
                 .translation("oldstories.configuration.camera_side")
                 .defineEnum("ombro", side);
         DISTANCE = b.comment("Distância atrás do jogador, em blocos (a do jogo é 4).")
                 .translation("oldstories.configuration.camera_distance")
-                .defineInRange("distancia", 3.0, 1.5, 8.0);
-        COMBAT_DISTANCE = b.comment("Distância no modo de combate ou com arma de corpo a corpo na mão.")
-                .translation("oldstories.configuration.camera_combat_distance")
-                .defineInRange("distancia_combate", 3.6, 1.5, 8.0);
+                .defineInRange("distancia", 3.6, 1.5, 8.0);
         SHIFT = b.comment("Quanto a câmera vai para o lado, em blocos.")
                 .translation("oldstories.configuration.camera_shift")
                 .defineInRange("deslocamento", 0.85, 0.0, 2.0);
@@ -73,18 +68,8 @@ public final class CameraConfig {
             enabled = ENABLED.get();
             side = SIDE.get();
             distance = DISTANCE.get().floatValue();
-            combatDistance = COMBAT_DISTANCE.get().floatValue();
             shift = SHIFT.get().floatValue();
             height = HEIGHT.get().floatValue();
-        }
-    }
-
-    /** Troca de ombro e grava. */
-    static void swapSide() {
-        side = side == Side.DIREITO ? Side.ESQUERDO : Side.DIREITO;
-        if (SPEC.isLoaded()) {
-            SIDE.set(side);
-            SPEC.save();
         }
     }
 }

@@ -3,9 +3,8 @@ package com.oldstories.client.camera;
 import javax.annotation.Nullable;
 
 import com.oldstories.client.ClientSmithing;
-import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.melee.MeleeStrike;
-import com.oldstories.combat.melee.WeaponFamilies;
+import com.oldstories.equipment.EquipmentDefinition;
 
 import net.minecraft.Util;
 import net.minecraft.client.CameraType;
@@ -41,11 +40,11 @@ public final class ShoulderCamera {
 
     /** Até onde a mira procura um bloco ou uma entidade; sem nada, o olhar converge aqui. */
     private static final double RANGE = 64.0;
-    /** Bloco debaixo da mira mais perto que isto não vira mais o corpo: em combate, a parede ao lado não torce o golpe. */
+    /** Bloco debaixo da mira mais perto que isto não vira mais o corpo: com arma na mão, a parede ao lado não torce o golpe. */
     private static final double NEAR = 0.5;
-    private static final double NEAR_COMBAT = 2.5;
+    private static final double NEAR_ARMED = 2.5;
     private static final double NEAR_ENTITY = 1.2;
-    /** Em combate, a mira que passa raspando num mob converge na distância dele: cheio até o primeiro ângulo, nada no segundo. */
+    /** Com arma na mão, a mira que passa raspando num mob converge na distância dele: cheio até o primeiro ângulo, nada no segundo. */
     private static final double FOCUS_RANGE = 24.0;
     private static final double FOCUS_FULL = 4.0;
     private static final double FOCUS_NONE = 14.0;
@@ -121,12 +120,6 @@ public final class ShoulderCamera {
     }
 
     // --- Entrada ---
-
-    public static void swapSide() {
-        if (active) {
-            CameraConfig.swapSide();
-        }
-    }
 
     /** O mouse, na escala de {@code Entity.turn}. */
     public static void turn(double dYaw, double dPitch) {
@@ -215,8 +208,10 @@ public final class ShoulderCamera {
         return player.isPassenger() || player.isFallFlying() || player.isSleeping() || !player.isAlive();
     }
 
-    static boolean inCombat(LocalPlayer player) {
-        return CombatMode.isLocalActive() || WeaponFamilies.holdsMelee(player);
+    /** Com arma ou cajado na mão a mira serve ao golpe; sem, ao bloco (colher, minerar, construir). */
+    private static boolean armed(LocalPlayer player) {
+        EquipmentDefinition held = EquipmentDefinition.of(player.getMainHandItem());
+        return held != null && (held.type().equals("weapon") || held.type().equals("focus"));
     }
 
     // --- Lugar ---
@@ -230,8 +225,7 @@ public final class ShoulderCamera {
     }
 
     private static float wantedDistance(LocalPlayer player) {
-        return centered(player) ? CENTERED_DISTANCE
-                : inCombat(player) ? CameraConfig.combatDistance : CameraConfig.distance;
+        return centered(player) ? CENTERED_DISTANCE : CameraConfig.distance;
     }
 
     private static void ease(LocalPlayer player, float seconds) {
@@ -294,15 +288,15 @@ public final class ShoulderCamera {
         Vec3 eye = eye(player, partial);
         Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
         Vec3 start = position.add(dir.scale(Math.max(0, eye.subtract(position).dot(dir))));
-        boolean combat = inCombat(player);
+        boolean armed = armed(player);
 
         double depth = clip(player, start, dir, RANGE, ClipContext.Block.COLLIDER);
         double reach = player.blockInteractionRange();
         BlockHitResult near = player.level().clip(new ClipContext(start, start.add(dir.scale(reach + 1)),
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
         block = near.getType() != HitResult.Type.MISS && near.getLocation().closerThan(eye, reach) ? near : null;
-        if (block != null && !combat) {
-            depth = Math.min(depth, near.getLocation().distanceTo(start));   // fora de combate, capim e flor também
+        if (block != null && !armed) {
+            depth = Math.min(depth, near.getLocation().distanceTo(start));   // desarmado, capim e flor também
         }
 
         Vec3 end = start.add(dir.scale(depth));
@@ -316,11 +310,11 @@ public final class ShoulderCamera {
             }
             target = onEntity(eye, start.add(dir.scale(Math.max(depth, NEAR_ENTITY))), hit.getEntity().getBoundingBox());
         } else {
-            double inverse = 1.0 / Math.max(depth, combat ? NEAR_COMBAT : NEAR);
-            target = start.add(dir.scale(1.0 / (combat ? focus(player, start, dir, depth, inverse) : inverse)));
+            double inverse = 1.0 / Math.max(depth, armed ? NEAR_ARMED : NEAR);
+            target = start.add(dir.scale(1.0 / (armed ? focus(player, start, dir, depth, inverse) : inverse)));
         }
         look(player, target.subtract(eye));
-        obstacle = combat ? obstacle(player, eye, target, start, dir, depth) : null;
+        obstacle = armed ? obstacle(player, eye, target, start, dir, depth) : null;
     }
 
     private static double clip(LocalPlayer player, Vec3 start, Vec3 dir, double range, ClipContext.Block shape) {
@@ -392,7 +386,7 @@ public final class ShoulderCamera {
 
     /**
      * O bloco para usar e quebrar é o que está debaixo da mira, se os olhos também o veem. Quase sempre é o que o olhar já
-     * dá; muda de muito perto, onde o corpo não vira tudo ({@link #NEAR_COMBAT}).
+     * dá; muda de muito perto, onde o corpo não vira tudo ({@link #NEAR_ARMED}).
      */
     @Nullable
     public static BlockHitResult pickedBlock(float partial) {

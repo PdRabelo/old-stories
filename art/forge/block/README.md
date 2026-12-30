@@ -47,6 +47,7 @@ Saída em `art/forge/out/block/` (fora do git): `<textura>.png`, `<nome>.txt` (g
 | `beam` | viga/tora horizontal, eixo X ou Z | `model(m, part)`: single, end_a, middle, end_b (desenhe em X) | `BeamBlock` |
 | `connected` | móvel e parapeito que emendam na horizontal | `model(m, part)`: single, left, middle, right | `ConnectedBlock` (+ sentar) |
 | `ctm` | textura conectada e padrão multibloco | `build()` → `pattern`, `connect`, `isolated` | carregador `oldstories:ctm` |
+| `pad` | folha fina que emenda na horizontal e em que se pisa (nenúfar gigante); o motor é o `pad.py` | `leaf(m, sx, sz, open_x, open_z, variant)`, `VEIN` ou `vein(nome)`, `icon(m)` | `PadBlock` (lados + `vein`) |
 | `climber` | trepadeira nas faces | `build()` → `{"plant": Sprite 16x16}` | `ClimberBlock` (vine sem crescer) |
 | família | laje, escada, laje vertical, muro, cerca, portão de um material | `META["family"]` num `cube_all` | classes vanilla + `VerticalSlabBlock` |
 
@@ -195,6 +196,17 @@ sem isto tem colisão e contorno recortados a 0..16; limites no docstring de `bl
 - No jogo, as propriedades são Java: hoje existem `ForgeHearthBlock` (`connected`: `heat`, `coal`) e
   `QuenchBarrelBlock` (`shape`: `medium`); outra peça com estados pede
   classe nova. O install grava `states`, `state_default`, `state_light` e `state_particles`.
+
+**Desenhos à escolha** (`looks = ["bota", "gaiola", ...]`, até 8, só `shape`): um bloco só com vários desenhos, escolhidos
+pela propriedade `look` (0 a 7) em vez de sorteados. O `model(m, face, variant)` recebe o índice. No criativo, clicar com a
+mão vazia passa para o próximo. No jogo: `LookShapeBlock`.
+
+**Pendurada que balança com o vento** (`sway`, só `shape` de face `ceiling`; ver `sway.py`): a peça inteira gira em volta do
+ponto de onde pende; amplitude, período e um som opcional na rajada. Nada passa de y = 16. O cartão mostra a peça parada e
+nos extremos. No jogo: `SwayShapeBlock` + `SwayPieceRenderer`, com um vento só para o mundo.
+
+**Coluna com arranjos e luz na ponta:** `pillar` aceita `variants`/`weights` (`model(m, part, variant)`, sorteados por
+posição: a emenda entre partes tem que servir a qualquer par) e `light_parts = {"base": 10}` (luz só naquelas partes).
 
 **Vocabulário:**
 - `parts.py` (cada parte com desenho ASCII no docstring): `board`, `plank_panel`, `deck`, `post`, `turned`, `log`,

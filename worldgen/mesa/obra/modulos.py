@@ -307,14 +307,14 @@ def acabar(o: Obra) -> dict:
             neg = _igual(b, (x - px, y, z - pz), s, ("facing",))
             novos[(x, y, z)] = s.with_(part="middle" if pos and neg else "left" if pos else "right" if neg
                                        else "single")
-        elif curto in ("dark_log_beam", "rounded_log_beam"):
+        elif curto in ("dark_log_beam", "rounded_log_beam", "willow_rope_line"):
             ax = s.get("axis")
             d = (1, 0, 0) if ax == "x" else (0, 0, 1)
             pos = _igual(b, (x + d[0], y, z + d[2]), s, ("axis",))
             neg = _igual(b, (x - d[0], y, z - d[2]), s, ("axis",))
             novos[(x, y, z)] = s.with_(part="middle" if pos and neg else "end_a" if pos else "end_b" if neg
                                        else "single")
-        elif curto in ("dark_log_pillar", "rounded_log_pillar"):
+        elif curto in ("dark_log_pillar", "rounded_log_pillar", "willow_rope", "willow_curtain"):
             cima = _igual(b, (x, y + 1, z), s, ())
             baixo = _igual(b, (x, y - 1, z), s, ())
             novos[(x, y, z)] = s.with_(part="middle" if cima and baixo else "base" if cima else "top" if baixo

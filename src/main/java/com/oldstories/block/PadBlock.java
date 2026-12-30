@@ -120,20 +120,31 @@ public class PadBlock extends Block implements Connecting {
     /**
      * A nervura: vai do meio do bloco até um ou dois dos 8 lados e cantos (0 = norte, em sentido horário, de 45 em
      * 45 graus), para uma linha em qualquer direção emendar de bloco em bloco. Um lado só = a ponta da nervura.
+     * {@code FORK_*}: a linha reta mais um ramo.
      * {@code HUB}: o miolo da folha, de onde saem oito. Os nomes são os de {@code pad.VEINS} na forja.
      */
     public enum Vein implements StringRepresentable {
         NONE(-1, -1), HUB(-1, -1),
         N_S(0, 4), NE_SW(1, 5), E_W(2, 6), SE_NW(3, 7),
         N_SE(0, 3), NE_S(1, 4), E_SW(2, 5), SE_W(3, 6), S_NW(4, 7), N_SW(0, 5), NE_W(1, 6), E_NW(2, 7),
-        N(0, -1), NE(1, -1), E(2, -1), SE(3, -1), S(4, -1), SW(5, -1), W(6, -1), NW(7, -1);
+        N(0, -1), NE(1, -1), E(2, -1), SE(3, -1), S(4, -1), SW(5, -1), W(6, -1), NW(7, -1),
+        FORK_N(0), FORK_NE(1), FORK_E(2), FORK_SE(3), FORK_S(4), FORK_SW(5), FORK_W(6), FORK_NW(7);
 
         private final int a;
         private final int b;
+        private final int fork;
 
         Vein(int a, int b) {
             this.a = a;
             this.b = b;
+            this.fork = -1;
+        }
+
+        /** Forquilha: a nervura que vai para {@code fork} e solta um ramo 45 graus à direita. */
+        Vein(int fork) {
+            this.a = -1;
+            this.b = -1;
+            this.fork = fork;
         }
 
         @Override
@@ -142,12 +153,18 @@ public class PadBlock extends Block implements Connecting {
         }
 
         private Vein turned(int steps) {
+            if (fork >= 0) {
+                return values()[FORK_N.ordinal() + (fork + steps) % 8];
+            }
             return a < 0 ? this : of((a + steps) % 8, b < 0 ? -1 : (b + steps) % 8);
         }
 
         /** LEFT_RIGHT troca norte e sul; FRONT_BACK, leste e oeste. */
         private Vein mirrored(Mirror mirror) {
             int axis = mirror == Mirror.LEFT_RIGHT ? 12 : 8;
+            if (fork >= 0) {                                   // espelhada, o ramo sairia à esquerda: fica só a linha
+                return of((axis - fork) % 8, (axis - fork + 4) % 8);
+            }
             return a < 0 ? this : of((axis - a) % 8, b < 0 ? -1 : (axis - b) % 8);
         }
 

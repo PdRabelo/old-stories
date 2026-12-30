@@ -14,6 +14,7 @@ Tipos:
   node              sem faces: modelos de elementos por estágio (ponto de coleta, ver node.py)
   shape, pillar,    peças 3D: model(m, ...) com o Model da forja (ver pieces.py e parts.py)
   beam, connected
+  pad               folha fina que emenda e em que se pisa (nenúfar gigante; ver pad.py)
   ctm               textura conectada e padrão multibloco (ver ctm.py)
   climber           trepadeira nas faces (ver climber.py)
 Família de formas: META["family"] num cube_all gera laje, escada, muro... (ver family.py).
@@ -35,7 +36,7 @@ FACES = {
 
 CROSS_KINDS = ("plant", "cluster")
 NODE_KINDS = ("node",)                 # pontos de coleta: modelos de elementos (node.py)
-PIECE_KINDS = ("shape", "pillar", "beam", "connected")   # peças 3D (pieces.py, FORJA_ITENS_V3 5.7)
+PIECE_KINDS = ("shape", "pillar", "beam", "connected", "pad")   # peças 3D (pieces.py, FORJA_ITENS_V3 5.7)
 CTM_KINDS = ("ctm",)                   # textura conectada / padrão multibloco (ctm.py)
 CLIMBER_KINDS = ("climber",)           # trepadeira (climber.py)
 

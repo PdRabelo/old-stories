@@ -30,7 +30,10 @@ collision (padrão: True em pillar/beam/connected, False em shape), render_type 
 ao (oclusão de ambiente, padrão False), particle (textura de partícula, ex. "oldstories:block/imperial_brick"),
 animate = dict(frames=4, frametime=15, interpolate=True) (textura animada: model() lê a fase em m.phase, de 0 a 1,
 e só a pintura muda), particles = lista de partículas que a peça solta (connected; ParticleConnectedBlock),
-variants e weights (shape e connected: desenhos alternativos sorteados por posição), seat e seat_height (connected e shape:
+looks = ["bota", "gaiola", ...] (shape, até 8: desenhos À ESCOLHA pela propriedade `look`, em vez de sorteados; o
+model() recebe o índice em `variant`), sway (shape de teto que balança com o vento: sway.py), light_parts (pillar:
+{parte: luz}, para acender só a ponta),
+variants e weights (shape, connected e pillar: desenhos alternativos sorteados por posição), seat e seat_height (connected e shape:
 sentar com a mão vazia),
 states = dict(prop=[valores]) (connected e shape: propriedades de estado além de facing e part; o model() lê m.state, um dict),
 state_default = dict (o estado do item, do cartão e de quem é posto no mundo), state_fix = fn(estado) -> estado
@@ -66,11 +69,13 @@ from forge.core import Model, Paint
 from . import motion as MO
 from . import node as N
 from . import scene as S
+from . import sway as SW
 
 FACES = ("floor", "wall", "wall2", "wall4", "wall6", "ceiling", "lying")
 WALL_GAPS = {"wall": 0, "wall2": 2, "wall4": 4, "wall6": 6}   # px que a face do hospedeiro passa do limite do bloco
 FACINGS = ("north", "south", "west", "east")
 Y_OF = {"north": 0, "east": 90, "south": 180, "west": 270}
+MAX_LOOKS = 8                      # a propriedade `look` do jogo (LookShapeBlock) vai de 0 a 7
 PARTS = {"pillar": ("single", "base", "middle", "top"), "beam": ("single", "end_a", "middle", "end_b"),
          "connected": ("single", "left", "middle", "right")}
 CORNER_PARTS = ("corner_out", "corner_in")     # connected com META["corner"]: balcão que dobra em L
@@ -90,6 +95,18 @@ def tex_ref(mname):
     return f"oldstories:block/piece/{mname}"
 
 
+def n_variants(meta):
+    """Quantos desenhos por face ou parte: os sorteados (variants) ou os escolhidos (looks)."""
+    looks = meta.get("looks")
+    if not looks:
+        return int(meta.get("variants", 1))
+    if meta["kind"] != "shape" or meta.get("variants") or meta.get("weights"):
+        raise SystemExit(f"{meta.get('name')}: looks só em shape, sem variants nem weights")
+    if not 2 <= len(looks) <= MAX_LOOKS or any(meta.get(k) for k in ("motion", "states", "anvil", "bench", "seat")):
+        raise SystemExit(f"{meta.get('name')}: looks de 2 a {MAX_LOOKS}, sem motion, states, anvil, bench ou seat")
+    return len(looks)
+
+
 def keys(meta):
     """[(chave do modelo, face ou parte, variante)] na ordem do blockstate."""
     kind = meta["kind"]
@@ -98,11 +115,11 @@ def keys(meta):
         bad = [f for f in faces if f not in FACES]
         if bad or not faces:
             raise SystemExit(f"{meta.get('name')}: faces {faces} (use {FACES})")
-        nv = int(meta.get("variants", 1))
+        nv = n_variants(meta)
         return [(f if nv == 1 else f"{f}_v{v}", f, v) for f in faces for v in range(nv)]
     nv = int(meta.get("variants", 1))
-    if nv > 1 and kind != "connected":
-        raise SystemExit(f"{meta.get('name')}: variants só em shape e connected (não em {kind})")
+    if nv > 1 and kind not in ("connected", "pillar"):
+        raise SystemExit(f"{meta.get('name')}: variants só em shape, connected e pillar (não em {kind})")
     return [(p if nv == 1 else f"{p}_v{v}", p, v) for p in parts_of(meta) for v in range(nv)]
 
 
@@ -480,7 +497,9 @@ def build(name, mod):
     if k not in (1, 2):
         raise SystemExit(f"{name}: k={k} (use 1, ou 2 em peça pequena de detalhe)")
     ks = keys(meta)
-    nv = int(meta.get("variants", 1))
+    nv = n_variants(meta)
+    if meta.get("sway"):
+        SW.check_meta(name, meta)
     weights = list(meta.get("weights", [1] * nv))
     if len(weights) != nv:
         raise SystemExit(f"{name}: weights {weights} precisa de {nv} pesos")
@@ -492,7 +511,7 @@ def build(name, mod):
             m = _new_model(mn, k, int(meta.get("texture", 64)))
             m.phase = phase                          # só importa com META["animate"]
             m.state = dict(state)                    # só importa com META["states"]
-            if kind == "shape" or (kind == "connected" and nv > 1):
+            if kind == "shape" or (kind in ("connected", "pillar") and nv > 1):
                 mod.model(m, sel, v)
             else:
                 mod.model(m, sel)
@@ -513,6 +532,14 @@ def build(name, mod):
         warnings += w2
     if kind == "shape":
         shapes = {f: [models[key]["boxes"] for key, sel, v in ks if sel == f] for f in meta["faces"]}
+        if meta.get("looks"):                                # uma chave por desenho: quem escolhe é o estado
+            shapes = {f"{f}_{i}": [b] for f, lst in shapes.items() for i, b in enumerate(lst)}
+        if meta.get("sway"):
+            for key, *_ in ks:
+                for el in models[key]["model"]["elements"]:
+                    if N._element_box(el)[1][1] > 16.01:
+                        errors.append(f"{key}/{el.get('name')}: passa de y = 16 e entra no bloco de cima ao balançar")
+                        break
     else:
         shapes = {p: [models[key]["boxes"] for key, sel, _ in ks if sel == p] for p in parts_of(meta)}
     for key, *_ in ks:
@@ -549,6 +576,11 @@ def blockstate(name, meta, built):
             f = face if face in faces else faces[0]
             ks = [key for key, sel, v in built["keys"] if sel == f]
             for facing in FACINGS:
+                if meta.get("looks") or meta.get("sway"):    # o LookShapeBlock tem sempre os 8 números
+                    for i in range(MAX_LOOKS):
+                        variants[f"face={face},facing={facing},look={i}"] = _var(model_name(name, ks[i % len(ks)]),
+                                                                                 Y_OF[facing])
+                    continue
                 for asked, drawn in combos(meta) or [({}, {})]:
                     lst = [_var(model_name(name, state_key(meta, key, drawn)), Y_OF[facing], w)
                            for key, w in zip(ks, built["weights"])]
@@ -556,7 +588,8 @@ def blockstate(name, meta, built):
                     variants[f"face={face},facing={facing}{extra}"] = lst if len(lst) > 1 else lst[0]
     elif kind == "pillar":
         for p in PARTS["pillar"]:
-            variants[f"part={p}"] = _var(model_name(name, p))
+            lst = [_var(model_name(name, key), 0, built["weights"][v]) for key, sel, v in built["keys"] if sel == p]
+            variants[f"part={p}"] = lst if len(lst) > 1 else lst[0]
     elif kind == "beam":
         for p in PARTS["beam"]:
             variants[f"axis=x,part={p}"] = _var(model_name(name, p))
@@ -597,6 +630,18 @@ def definition_extra(meta, built):
            "weights": built["weights"]}
     if kind == "shape":
         out["faces"] = list(meta["faces"])
+    if meta.get("looks") or meta.get("sway"):
+        out["looks"] = n_variants(meta)
+        out["weights"] = [1]
+        out["state_default"] = dict(look=0)
+    if meta.get("sway"):
+        out["sway"] = SW.definition(built["name"], meta)
+        if not meta.get("looks"):
+            out["shapes"] = {f"{f}_0": v for f, v in built["shapes"].items()}
+    if meta.get("light_parts"):
+        if kind != "pillar" or set(meta["light_parts"]) - set(PARTS["pillar"]):
+            raise SystemExit(f"{meta.get('name')}: light_parts só em pillar, por parte ({PARTS['pillar']})")
+        out["light_parts"] = {k: int(v) for k, v in meta["light_parts"].items()}
     if meta.get("motion"):
         out["motion"] = MO.definition(built["name"], meta)
     if meta.get("anvil"):
@@ -687,13 +732,17 @@ def _scene_for(info, kind, sel, bg, span=1, pos=(0, 0, 0), support="floor"):
 def assembled(name, built, kind):
     """A conexão montada: sozinha, e uma fileira ponta-meio-ponta (pilha base-meio-topo na coluna)."""
     md = built["models"]
-    if kind == "connected":
+    if kind in ("connected", "pillar"):
         md = {p: part_models(built, p)[0] for p in PARTS[kind]}
     sc = S.Scene()
     if kind == "pillar":
         sc.model(md["single"]["model"], md["single"]["tex"], (0, 0, 0))
         for i, p in enumerate(("base", "middle", "top")):
             sc.model(md[p]["model"], md[p]["tex"], (2, i, 0))
+        if len(part_models(built, "middle")) > 1:            # uma pilha alta, com os arranjos alternados
+            for i, p in enumerate(("base", "middle", "middle", "middle", "top")):
+                vs = part_models(built, p)
+                sc.model(vs[i % len(vs)]["model"], vs[i % len(vs)]["tex"], (4, i, 0))
     elif kind == "beam":
         sc.model(md["single"]["model"], md["single"]["tex"], (0, 0, -2))
         for i, p in enumerate(("end_a", "middle", "end_b")):
@@ -866,5 +915,7 @@ def card(name, built, meta):
         rows += MO.card_rows(built)
     if meta.get("states"):
         rows += state_rows(name, built, meta)
+    if meta.get("sway"):
+        rows += SW.card_rows(built, meta)
     head = ER.label(Image.new("RGB", (720, 2), (250, 248, 252)), f"{meta.get('name', name)} — {built['stats']}")
     return ER.vstack([head] + rows)

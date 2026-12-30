@@ -52,7 +52,7 @@ from PIL import Image
 from forge import lang
 
 from . import blocks as blocks_pkg
-from . import climber, ctm, family, model, node, pieces, preview, qa
+from . import climber, ctm, family, model, node, pad, pieces, preview, qa
 
 OUT = Path(__file__).resolve().parents[1] / "out" / "block"
 ROOT = Path(__file__).resolve().parents[3]
@@ -276,13 +276,22 @@ def _status(name, kind, stats, errors, warnings):
             + [f"   aviso: {w}" for w in warnings])
 
 
+def _own_piece_files(name):
+    """Quem é deste bloco entre os arquivos <nome>_*: `willow_rope` não pode levar junto `willow_rope_line_*`."""
+    longer = [n for n in all_names() if n.startswith(f"{name}_")]
+    return lambda f: not any(f.name.startswith(f"{n}_") for n in longer)
+
+
 def build_piece(name, mod):
     """Peça 3D: um modelo de elementos por chave (face x variante, ou parte da conexão), cartão e resumo."""
     meta = mod.META
     PIECE_OUT.mkdir(parents=True, exist_ok=True)
-    built = pieces.build(name, mod)
+    eng = pad if meta["kind"] == "pad" else pieces
+    built = eng.build(name, mod)
+    own = _own_piece_files(name)
     for f in PIECE_OUT.glob(f"{name}_*"):
-        f.unlink()
+        if own(f):
+            f.unlink()
     for key, info in built["models"].items():
         mn = pieces.model_name(name, key)
         _write(PIECE_OUT / f"{mn}.json", info["model"])
@@ -290,11 +299,11 @@ def build_piece(name, mod):
         if info["mcmeta"]:
             _write(PIECE_OUT / f"{mn}.png.mcmeta", info["mcmeta"])
     summary = dict(models=[pieces.model_name(name, k) for k in built["models"]],
-                   blockstate=pieces.blockstate(name, meta, built), item=pieces.item_model(name, meta, built),
-                   extra=pieces.definition_extra(meta, built))
+                   blockstate=eng.blockstate(name, meta, built), item=eng.item_model(name, meta, built),
+                   extra=eng.definition_extra(meta, built))
     if not built["errors"]:
         _write(PIECE_OUT / f"{name}_install.json", summary)
-    pieces.card(name, built, meta).save(OUT / f"{name}_card.png")
+    eng.card(name, built, meta).save(OUT / f"{name}_card.png")
     return _status(name, meta["kind"], built["stats"], built["errors"], built["warnings"])
 
 
@@ -306,9 +315,11 @@ def install_piece(name, meta):
     summary = json.loads(summary_p.read_text(encoding="utf-8"))
     tex_dir = ASSETS / "textures" / "block" / "piece"
     mod_dir = ASSETS / "models" / "block" / "piece"
+    own = _own_piece_files(name)
     for old in (list(tex_dir.glob(f"{name}_*.png")) + list(tex_dir.glob(f"{name}_*.png.mcmeta"))
                 + list(mod_dir.glob(f"{name}_*.json"))):
-        old.unlink()
+        if own(old):
+            old.unlink()
     tex_dir.mkdir(parents=True, exist_ok=True)
     mod_dir.mkdir(parents=True, exist_ok=True)
     for mn in summary["models"]:
@@ -597,6 +608,11 @@ def install(names):
               + (f" ({nvar} variantes)" if nvar > 1 else ""))
     # defs sempre completas: o Java registra exatamente o que estiver neste arquivo
     defs, nodes = [], []
+    # bloco sem build NESTA máquina (out/ não vai para o git) continua com a linha que já está instalada
+    known = {}
+    for p in {DEFS, ROOT / "src" / "main" / "resources" / "oldstories_blocks.json"}:
+        if p.exists():
+            known = {**{b["id"]: b for b in json.loads(p.read_text(encoding="utf-8"))["blocks"]}, **known}
     tags = {t: [] for t in ("walls", "fences", "wooden_fences", "fence_gates")}
     for n in all_names():
         meta = load(n).META
@@ -604,14 +620,21 @@ def install(names):
         if meta["kind"] in model.NODE_KINDS:
             sp = NODE_OUT / f"{n}_install.json"
             if not sp.exists():
-                print(f"aviso: {n} sem build de ponto de coleta; fica fora de oldstories_blocks.json")
+                if n in known:
+                    defs.append(known[n])
+                    nodes.append(f"oldstories:{n}")
+                else:
+                    print(f"aviso: {n} sem build de ponto de coleta; fica fora de oldstories_blocks.json")
                 continue
             d.update(json.loads(sp.read_text(encoding="utf-8"))["extra"])
             nodes.append(f"oldstories:{n}")
         if meta["kind"] in model.PIECE_KINDS:
             sp = PIECE_OUT / f"{n}_install.json"
             if not sp.exists():
-                print(f"aviso: {n} sem build de peça; fica fora de oldstories_blocks.json")
+                if n in known:
+                    defs.append(known[n])
+                else:
+                    print(f"aviso: {n} sem build de peça; fica fora de oldstories_blocks.json")
                 continue
             d.update(json.loads(sp.read_text(encoding="utf-8"))["extra"])
         defs.append(d)

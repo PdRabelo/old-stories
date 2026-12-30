@@ -1,6 +1,7 @@
 # Interface de combate: teclas, personagem, mochila e as telas do jogo
 
-> Status: **plano em conversa** (2026-12-30), a partir do pedido do usuário. Nada aprovado e nenhum Java escrito.
+> Status: **visual do caderno aprovado pelo usuário** (2026-12-30). O modelo 3D no meio e os símbolos neutros foram redesenhados a pedido dele e esperam o olho dele. Falta fechar a seção 9. Nenhum Java escrito.
+> **Só UX.** O usuário tirou o balanceamento do Campeão deste plano (2026-12-30): aqui não se mede nem se muda número de chefe ou de skill.
 > Quando aprovado, muda o GDD §8 (Hotbar), o `COMBATE_CORPO_A_CORPO.md` §3.4 e o `CLASSES_MAGO.md` §8.
 > Esboços: `docs/referencias/interface/` (`python -m forge.gui.rascunho_caderno`, de `art/`). São para conversar, não são arte final.
 
@@ -10,19 +11,16 @@ O jogador luta sem tirar a mão do WASD, nunca troca de modo, e tudo o que ele l
 
 ## 1. O problema
 
-Pedido do usuário: no nível 50, com bons equipamentos, ele não consegue matar o Campeão Caído; as teclas 1 a 9 ficam longe do WASD.
+O jogo de ação está preso às teclas do Minecraft: as skills de 1 a 9 ficam longe do WASD, e tudo que não é bater pede sair do modo de combate.
 
 | Fato | De onde vem |
 |---|---|
-| O Campeão foi balanceado para o **nível 20**: o jogador médio vence 61%. No 22, 85%. | `BALANCO_COMBATE.md` 10.4 |
-| O jogador falso que mediu isso **aperta qualquer slot sem soltar o movimento**. Ele tem reação, mira e erro de gente, mas não tem dedos. | `lab/cerebro/Motor.java`, `conjurar` |
 | Guerreiro e Mago têm **12 skills ativas** cada. No 50 sobram pontos para todas (138 ganhos; as árvores custam 115 e 70). | `skill_tree/*.json` |
 | Da mão no WASD, 1 a 4 são alcançáveis, soltando um dedo do andar. De 5 a 9 a mão sai. | geometria do teclado |
 | Beber poção pede sair do modo de combate, escolher o slot, segurar o botão por 1,6 s e voltar ao modo. | `CombatMode.onRightClickItem`, `HealingPotions` |
 | O Mago não esquiva; a fuga dele é o Piscar, que é uma skill de slot. | `CLASSES_MAGO.md` §2 |
 
-**Conclusão:** a vida e o dano do Campeão não explicam perder no 50. A explicação mais provável é a mão. **Isso ainda não foi medido**: a T0 mede, e até lá
-ninguém mexe nos números do chefe.
+**Conclusão:** faltam teclas perto da mão, sobram skills, e os menus tiram o jogador da luta.
 
 ## 2. As três ideias
 
@@ -98,7 +96,18 @@ O R deixa de existir. O que o jogo precisa saber, ele descobre pelo lugar:
 
 ![Personagem e mochila](referencias/interface/personagem.png)
 
-Uma tela só: o personagem na página esquerda, a mochila na direita, arrastar de uma para a outra. No meio, o **modelo vivo** do jogador vestindo o que ele usa.
+Uma tela só: o personagem na página esquerda, a mochila na direita, arrastar de uma para a outra. No meio, o **modelo 3D vivo** do jogador, com a
+aparência dele, as armas 3D na mão e as armaduras no corpo.
+
+![O modelo girando, em três conjuntos](referencias/interface/girar.gif)
+
+**O modelo**
+- **Arrastar gira**, com um resto de embalo ao soltar; dois cliques voltam para a frente. A rosa a tinta no chão gira junto e é a alça.
+- **Provar antes de vestir:** passar o mouse num item de equipar da mochila já o mostra no corpo. Tirou o mouse, volta o que está vestido.
+- Os lugares de equipar ficam **na frente** do modelo. De lado, um espadão passa por cima deles, e não pode esconder nem roubar o clique.
+- A luz é presa à tela, não ao corpo: a frente nunca fica no escuro ao girar.
+- No código, `InventoryScreen.renderEntityInInventory` já desenha o jogador numa tela em qualquer ângulo. A câmera de ombro esconde o corpo em canto
+  apertado por `shouldRender`, que esse caminho não usa: as duas coisas não brigam.
 
 - **Lugares:** mão direita, mão esquerda, cabeça, peito, pernas, pés, amuleto e dois anéis. Vazio, mostra a silhueta da peça a tinta.
 - Arma de duas mãos e katar ocupam os dois lugares das mãos (a esquerda aparece apagada).
@@ -141,10 +150,14 @@ O mod só tem armas, escudo e cajados. **Não existe armadura, amuleto nem anel*
 
 ![HUD de luta](referencias/interface/luta.png)
 
+**Símbolo ou ícone.** Ícone colorido na tela é sempre **um item ou uma skill de verdade**. O que é da interface (fitas, golpe, guarda, alvo aberto, lugar
+vazio) é **símbolo de uma cor só**, sem item, arma nem classe: pessoa, estrela, teclado, pena, martelo. O Mago nunca vê coisa de Guerreiro no menu. Passar o
+mouse numa fita mostra o nome.
+
 **Regras da HUD de luta**
 - O olho está no chefe. **Fôlego perto da mira**, e só quando não está cheio.
 - Recarga em número grande; skill pronta de novo dá um brilho curto.
-- Arremate aceso quando o alvo está aberto.
+- Arremate aceso quando o alvo está aberto; sobre o alvo, o escudo partido.
 - XP, nível e pontos livres saem da luta e vão para o caderno.
 
 **Telas de fora do caderno, na mesma linguagem:** loja (o livro-caixa do mercador), diálogo (uma tira de papel com o retrato), baú, morte.
@@ -165,25 +178,20 @@ Cada uma termina compilada, com commit e roteiro de teste. A ordem põe o alívi
 
 | Etapa | O que entra | Portão |
 |---|---|---|
-| **T0. Medir a mão** | O bot ganha dedos: apertar uma tecla tira a direção daquele dedo por alguns ticks, e de 5 a 9 tira todas. O Campeão nos níveis 20 e 50, com a mão livre de hoje, com 1 a 9 e com o sugerido, em mais de um valor de ticks. | Um número para o custo da mão. **Se for pequeno, o diagnóstico está errado** e se procura outra causa antes da T2. |
-| **T1. Alívio** | Tecla própria para cada lugar de skill e para o item rápido (a poção sem sair do modo), com a cara de hoje. O modo ainda existe; a tecla dele vai do R para o H. | O usuário luta com o Campeão. |
+| **T1. Alívio** | Tecla própria para cada lugar de skill e para o item rápido (a poção sem sair do modo), com a cara de hoje. O modo ainda existe; a tecla dele vai do R para o H. | O usuário joga uma luta inteira sem tirar a mão do WASD. |
 | **T2. Duas skills por tecla** | A regra da 3.2, na barra e na árvore. | Joga-se com 8 teclas sem pensar nelas. |
-| **T3. Forja da interface** | Página, metal, peças, fonte de corpo. Só prévia. | O usuário aprova as imagens. |
-| **T4. O caderno e o fim dos modos** | Personagem, mochila, cinto, teclas e baú; a seção 4 inteira. É a maior. | Uma sessão de jogo sem abrir tela do Minecraft: lutar, colher, forjar, vender. |
-| **T5. HUD de luta** | A seção 6, metal. | O Campeão de novo. |
+| **T3. Forja da interface** | Página, metal, peças, símbolos, fonte de corpo. Só prévia. | O usuário aprova as imagens. |
+| **T4. O caderno e o fim dos modos** | Personagem com o modelo 3D, mochila, cinto, teclas e baú; a seção 4 inteira. É a maior. | Uma sessão de jogo sem abrir tela do Minecraft: lutar, colher, forjar, vender. |
+| **T5. HUD de luta** | A seção 6, metal. | Uma luta lida sem desviar o olho do alvo. |
 | **T6. As outras telas** | Skills, diário, ofícios, loja, diálogo, morte. | Nenhuma tela antiga sobra. |
-| **T7. O chefe de novo** | Só agora os números do Campeão, com o bot de dedos no layout novo. | O contrato do `BALANCO_COMBATE.md` §5. |
-
-A T0 precisa de uma máquina com Java. A T1 não depende dela: tecla livre é melhor de qualquer jeito.
 
 ## 8. Fora daqui
+- Balanceamento do Campeão, dos mobs e das skills.
 - Controle de videogame. Com 8 lugares e pares ele cabe um dia.
 - Mira travada no alvo.
 - Guardar a arma nas costas fora de luta.
 - O jogo de elementos do Elementalista (seção 2).
 
 ## 9. Em aberto (com a proposta)
-1. **Classe e build** com que o usuário perde no 50, e de que morre. Se for Mago, a falta de esquiva pesa tanto quanto as teclas.
-2. **Mouse com botões laterais?** Muda o sugerido.
-3. **A segunda skill da tecla:** a regra da 3.2 está boa? *Proposta: sim, opcional.*
-4. **O caderno** como linguagem de todas as telas? *Proposta: sim, papel para ler e metal para lutar.*
+1. **Mouse com botões laterais?** Muda o sugerido.
+2. **A segunda skill da tecla:** a regra da 3.2 está boa? *Proposta: sim, opcional.*

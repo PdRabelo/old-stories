@@ -1,19 +1,29 @@
 """Esboço das telas do caderno e da HUD de luta (docs/INTERFACE_COMBATE.md). É prévia de conversa, não é arte final e nada vai ao mod.
 
-    cd art && python -m forge.gui.rascunho_caderno        -> docs/referencias/interface/{personagem,teclas,luta}.png
+    cd art && python -m forge.gui.rascunho_caderno [personagem teclas luta girar]    -> docs/referencias/interface/{personagem,teclas,luta}.png e girar.gif
 
 Usa o que já existe: papel, tinta e letreiro dos cartazes (`forge.poster`), aço e latão da barra do Campeão (`boss_bar`) e os ícones
-instalados. A tela é 960x540 (2 texels por unidade de interface numa tela 1080p em escala 4), ampliada 2x no fim."""
+instalados. O jogador é o modelo 3D do jogo com as armas 3D do mod na mão, pelas contas da prévia dos golpes (`forge.melee`); precisa de
+um build feito, por causa da pele padrão. A tela é 960x540 (2 texels por unidade de interface numa tela 1080p em escala 4), ampliada 2x no
+fim; o modelo entra depois da ampliação, na resolução da tela, como no jogo."""
 from __future__ import annotations
 
+import math
 import random
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from forge.gui.boss_bar import BRASS, HIDE, STEEL
+from forge.melee import previa, rig
+from forge.melee.esmagador import _arma, _modelo
 from forge.poster import font
 from forge.poster.ink import CREAM, INK, RED
+from forge.render import Camera, raster_into
 
 RAIZ = Path(__file__).resolve().parents[3]
 TEX = RAIZ / "src/main/resources/assets/oldstories/textures"
@@ -121,9 +131,29 @@ MIUDOS = {   # contorno do lugar vazio, a tinta apagada
 }
 
 
+# Os símbolos da interface: uma cor só, sem item, arma nem classe. Ícone colorido na tela é sempre um item ou skill de verdade.
+SIMBOLOS = {
+    "personagem": "....#####....|...#######...|...#######...|...#######...|...#######...|....#####....|.....###.....|...#######...|"
+                  ".###########.|#############|#############|#############|#############",
+    "skills": "......#....#.|......#...###|.....###...#.|.....###.....|....#####....|..#########..|#############|..#########..|"
+              "....#####....|.....###.....|.#...###.....|###...#......|.#....#......",
+    "teclas": "###############|#.............#|#.##.##.##.##.#|#.##.##.##.##.#|#.............#|#.##.##.##.##.#|#.##.##.##.##.#|"
+              "#.............#|#.##.#####.##.#|#.##.#####.##.#|#.............#|###############",
+    "diario": "...........##|.........####|.......#####.|......###.##.|.....###.###.|....###.###..|...###.####..|...##.####...|"
+              "...#.####....|...####......|..#..........|.#...........|#..##########",
+    "oficios": "......###.....|.....#####....|....######....|...######.....|..######......|.######.......|########......|"
+               "#####.###.....|####...###....|.##.....###...|.........###..|..........###.|...........###|............##",
+    "golpe": ".........##|........###|.......###.|......###..|.....###...|#...###....|##.###.....|.####......|..###......|.##.##.....|##...##....",
+    "guarda": "#####.#####|#####.#####|#####.#####|#####.#####|...........|#####.#####|.####.####.|.####.####.|..###.###..|...##.##...|"
+              "....#.#....",
+    "aberto": "######.####|#####..####|####..#####|####.######|####..#####|#####..####|.#####.###.|.####..###.|..###.###..|...##.##...|"
+              ".....#.....",
+}
+
+
 def miudo(im, nome, x, y, cor=INK[3], esc=3):
     d = ImageDraw.Draw(im)
-    for j, l in enumerate(MIUDOS[nome].split("|")):
+    for j, l in enumerate({**MIUDOS, **SIMBOLOS}[nome].split("|")):
         for i, c in enumerate(l):
             if c == "#":
                 d.rectangle([x + i * esc, y + j * esc, x + i * esc + esc - 1, y + j * esc + esc - 1], fill=(*cor, 255))
@@ -178,9 +208,7 @@ def caderno(aba):
     im = fundo()
     d = ImageDraw.Draw(im)
     x0, y0, x1, y1 = 42, 24, 900, 516
-    fitas = (("PERSONAGEM", "ford_shield"), ("SKILLS", "skill_crushing_blow"), ("TECLAS", None), ("DIÁRIO", "smith_sketch"),
-             ("OFÍCIOS", "smith_hammer"))
-    for i, (nome, ic) in enumerate(fitas):                                    # as fitas saem da página da direita
+    for i, nome in enumerate(("PERSONAGEM", "SKILLS", "TECLAS", "DIÁRIO", "OFÍCIOS")):   # as fitas saem da página da direita
         y, ativa = 66 + i * 58, nome == aba
         cor = RED if ativa else mul(RED, 0.55)
         fim = 946 if ativa else 934
@@ -188,11 +216,11 @@ def caderno(aba):
         d.polygon([(fim, y), (fim + 9, y), (fim, y + 20), (fim + 9, y + 41), (fim, y + 41)], fill=(*cor, 255))
         d.line([880, y + 3, fim, y + 3], fill=(*mul(cor, 1.35), 255))
         d.line([880, y + 38, fim, y + 38], fill=(*mul(cor, 0.7), 255))
-        if ic and (TEX / "item" / f"{ic}.png").exists():
-            im.alpha_composite(icone(ic), (904, y + 5))
-        else:
-            d.rectangle([908, y + 9, 931, y + 32], outline=(*CREAM, 255))
-            font.draw(im, 0, y + 16, "E", CREAM, center=920)
+        sim = nome.lower().replace("á", "a").replace("í", "i")
+        linhas = SIMBOLOS[sim].split("|")
+        x = 921 - len(linhas[0]) + (5 if ativa else 0)
+        miudo(im, sim, x + 1, y + 21 - len(linhas) + 1, mul(cor, 0.55), 2)      # a sombra do carimbo
+        miudo(im, sim, x, y + 21 - len(linhas), CREAM if ativa else mul(CREAM, 0.80), 2)
     d.rectangle([x0 - 3, y0 - 3, x1 + 3, y1 + 3], fill=(16, 9, 8, 255))
     rnd = random.Random(9)
     for y in range(y0, y1, 3):                                                 # couro
@@ -217,53 +245,117 @@ def caderno(aba):
     return im
 
 
-def boneco(im, x, y, e=8):
-    """No jogo é o modelo vivo do jogador; aqui, um boneco de frente só para a proporção."""
-    rnd = random.Random(2)
-    PELE, CAB, TUN, CAL, BOT = (196, 148, 112), (74, 48, 34), (92, 100, 112), (70, 58, 50), (48, 34, 28)
+POSE = {"right_arm": (-18, 0, 4), "left_arm": (-18, 0, -4)}                    # segurar um item: a pose parada do Minecraft
+PES, BLOCO, INCLINA = (263, 336), 104, 13                                      # o pé na tela (960x540), pixels por bloco, inclinação
+
+#: o que o jogador veste no esboço: classe, arma, mão esquerda, duas mãos?
+CONJUNTOS = {
+    "escudo": ("Guerreiro, nível 50", "steel_short_sword", "ford_shield", False),
+    "espadao": ("Guerreiro, nível 50", "ford_greatsword", None, True),
+    "cajado": ("Mago, nível 50", "veil_staff", None, False),
+}
+
+
+CAIXA = (56, 60, 470, 372)                                                    # onde o modelo é desenhado (960x540)
+LUGARES = [(72, 112 + i * 56) for i in range(4)] + [(414, 112 + i * 56) for i in range(3)]
+
+
+@lru_cache(None)
+def corpo3d(conjunto):
+    """As faces do jogador parado, com a arma e o escudo do mod na mão."""
+    _, arma, esquerda, _ = CONJUNTOS[conjunto]
+    previa.configurar()
+    m = previa.matrizes({k: {"rotation": np.array(v, float)} for k, v in POSE.items() if k == "right_arm" or esquerda})
+    faces = list(previa._faces({**m, "item_d": None})) + list(_arma(arma, m, {}))
+    if esquerda:
+        fs, disp = _modelo(esquerda)
+        M = m["left_arm"] @ rig.hand_to_item(True, display=disp["thirdperson_lefthand"])
+        for V, uv, n, t in fs:
+            nn = M[:3, :3] @ n
+            faces.append(((np.c_[V, np.ones(4)] @ M.T)[:, :3], uv, nn / np.linalg.norm(nn), t))
+    return faces
+
+
+def modelo(im, conjunto, giro, esc, suave=2):
+    """O jogador 3D girado, por cima de `im` (a tela já ampliada `esc` vezes). A luz é a das telas do Minecraft: presa à tela, não ao corpo,
+    então a frente nunca fica no escuro ao girar. Os lugares de equipar ficam na frente do modelo: uma arma grande não pode cobri-los."""
+    x0, y0, x1, y1 = CAIXA
+    k = esc * suave
+    cw, ch = (x1 - x0) * k, (y1 - y0) * k
+    cam = Camera(giro, INCLINA, BLOCO * k / 16, (0, 0, 0), (cw, ch))
+    img, zb = np.zeros((ch, cw, 3)), np.full((ch, cw), -1e9)
+    luzes = [np.array(v) / np.linalg.norm(v) for v in ((0.2, 1.0, 1.0), (-0.2, 1.0, 0.0))]
+    for P, uv, n, tex in corpo3d(conjunto):
+        v = cam.R @ n
+        luz = min(1.0, 0.4 + 0.6 * sum(max(0.0, float(v @ q)) for q in luzes))
+        th, tw = tex.shape[:2]
+
+        def cor(a, b, luz=luz, tex=tex, tw=tw, th=th):
+            t = tex[np.clip(np.floor(b - 1e-4), 0, th - 1).astype(int), np.clip(np.floor(a - 1e-4), 0, tw - 1).astype(int)]
+            return t[..., :3] * luz, t[..., 3] / 255.0
+        q = cam.project(P * 16.0)
+        q[:, 0] += (PES[0] - (x0 + x1) / 2) * k
+        q[:, 1] += (PES[1] - (y0 + y1) / 2) * k
+        raster_into(img, zb, q, uv, cor)
+    alfa = np.where(zb > -1e8, 1.0, 0.0)
+    fora = np.dstack([img, alfa * 255]).clip(0, 255).astype(np.uint8)
+    lugares = [im.crop([c * esc for c in (x, y, x + SLOT, y + SLOT)]) for x, y in LUGARES]
+    im.alpha_composite(Image.fromarray(fora, "RGBA").resize((cw // suave, ch // suave), Image.BOX), (x0 * esc, y0 * esc))
+    for (x, y), l in zip(LUGARES, lugares):
+        im.paste(l, (x * esc, y * esc))
+    return im
+
+
+def base(im, giro):
+    """O chão do modelo: a rosa a tinta gira junto com ele e é a alça de arrastar; a sombra segura o 3D no papel."""
     d = ImageDraw.Draw(im)
+    x, y = PES
+    achata = math.sin(math.radians(INCLINA))
+    for k in range(7, 0, -1):
+        camada = Image.new("RGBA", im.size)
+        rx = 9 * k
+        ImageDraw.Draw(camada).ellipse([x - rx, y - rx * achata * 1.3, x + rx, y + rx * achata * 1.3], fill=(*INK[0], 26))
+        im.alpha_composite(camada)
+    for r in (74, 82):
+        d.ellipse([x - r, y - r * achata, x + r, y + r * achata], outline=(*INK[2 if r == 74 else 1], 255))
+    for i in range(24):
+        a = math.radians(i * 15 + giro)
+        r0 = 64 if i % 6 == 0 else 70
+        d.line([x + r0 * math.sin(a), y + r0 * math.cos(a) * achata, x + 82 * math.sin(a), y + 82 * math.cos(a) * achata], fill=(*INK[1], 255),
+               width=2 if i % 6 == 0 else 1)
+    for s in (-1, 1):                                                          # as setas de girar
+        px = x + s * 98
+        d.arc([x - 98, y - 98 * achata, x + 98, y + 98 * achata], 8 if s > 0 else 140, 40 if s > 0 else 172, fill=(*INK[1], 255), width=2)
+        d.polygon([(px - 5, y + 4), (px + 5, y + 4), (px + s, y - 5)], fill=(*INK[1], 255))
+    return im
 
-    def bloco(bx, by, bw, bh, cor, faixa=None):
-        for j in range(bh):
-            for i in range(bw):
-                c = faixa(i, j) if faixa and faixa(i, j) else cor
-                f = rnd.choice((0.93, 1.0, 1.0, 1.05)) * (0.86 if i == bw - 1 else 1)
-                d.rectangle([x + (bx + i) * e, y + (by + j) * e, x + (bx + i) * e + e - 1, y + (by + j) * e + e - 1], fill=(*mul(c, f), 255))
-    d.rectangle([x - 3, y + 8 * e - 3, x + 16 * e + 2, y + 20 * e + 2], fill=(*INK[0], 255))
-    d.rectangle([x + 4 * e - 3, y - 3, x + 12 * e + 2, y + 32 * e + 2], fill=(*INK[0], 255))
-    bloco(4, 0, 8, 8, PELE, lambda i, j: CAB if j < 2 or (j < 4 and i in (0, 7)) else (240, 236, 228) if j == 4 and i in (1, 6)
-          else (62, 92, 122) if j == 4 and i in (2, 5) else mul(PELE, 0.78) if j == 6 and 2 <= i <= 5 else None)
-    bloco(4, 8, 8, 12, TUN, lambda i, j: BRASS[2] if j == 9 and i in (3, 4) else HIDE[2] if j == 9 else HIDE[3] if i == j or i == j - 1 else None)
-    for bx in (0, 12):
-        bloco(bx, 8, 4, 12, TUN, lambda i, j: PELE if j >= 10 else HIDE[2] if j in (7, 8, 9) else None)
-    for bx in (4, 8):
-        bloco(bx, 20, 4, 12, CAL, lambda i, j: BOT if j >= 7 else None)
 
-
-def personagem():
+@lru_cache(None)
+def personagem(conjunto="escudo"):
+    """A tela sem o modelo nem a rosa do chão, que mudam com o giro (`base`, `modelo`)."""
+    classe, arma, esquerda, duas = CONJUNTOS[conjunto]
     im = caderno("PERSONAGEM")
     d = ImageDraw.Draw(im)
     e0, e1, d0, d1 = 70, 456, 488, 874                                       # as margens das duas páginas
     ce, cd = (e0 + e1) // 2, (d0 + d1) // 2
     font.draw(im, 0, 50, "O TOCADO", INK[0], 2, center=ce)
-    texto(im, ce, 75, "Guerreiro, nível 50", INK[1], 15, "ma")
+    texto(im, ce, 75, classe, INK[1], 15, "ma")
     regua(im, e0, e1, 98)
-    for r in (128, 131):                                                       # o círculo da prancha, a tinta fina
-        d.ellipse([ce - r, 246 - r, ce + r, 246 + r], outline=(*INK[3], 255))
-    d.line([ce - 146, 246, ce + 146, 246], fill=(*mul(PAPEL, 0.86), 255))
-    boneco(im, ce - 56, 128, 7)
-    im.alpha_composite(icone("steel_short_sword", 96), (ce - 126, 214))
-    im.alpha_composite(icone("ford_shield", 64), (ce + 30, 228))
     for i, (v, s) in enumerate((("cabeca", "Cabeça"), ("peito", "Peito"), ("pernas", "Pernas"), ("pes", "Pés"))):
         slot(im, e0 + 2, 112 + i * 56, vazio=v)
         texto(im, e0 + 22, 153 + i * 56, s, INK[1], 12, "ma")
     for i, (v, s) in enumerate((("amuleto", "Amuleto"), ("anel", "Anel"), ("anel", "Anel"))):
         slot(im, e1 - 42, 112 + i * 56, vazio=v)
         texto(im, e1 - 22, 153 + i * 56, s, INK[1], 12, "ma")
-    slot(im, ce - 104, 352, "steel_short_sword", tam=46, realce=RED)
-    slot(im, ce + 58, 352, "ford_shield", tam=46)
-    texto(im, ce - 81, 400, "Mão direita", INK[1], 12, "ma")
-    texto(im, ce + 81, 400, "Mão esquerda", INK[1], 12, "ma")
+    slot(im, ce - 142, 356, arma, tam=46, realce=RED)
+    slot(im, ce + 96, 356, esquerda, vazio=None if esquerda or duas else "guarda", tam=46)
+    if duas:                                                                   # a arma de duas mãos ocupa os dois lugares
+        apagada = icone(arma)
+        apagada.putalpha(apagada.getchannel("A").point(lambda v: v * 80 // 255))
+        im.alpha_composite(apagada, (ce + 103, 363))
+    texto(im, ce - 119, 404, "Mão direita", INK[1], 12, "ma")
+    texto(im, ce + 119, 404, "Duas mãos" if duas else "Mão esquerda", INK[1], 12, "ma")
+    texto(im, ce, 372, "Arraste para girar", INK[2], 13, "ma")
     regua(im, e0, e1, 424)
     for i, (a, b) in enumerate((("Vida", "443"), ("Ataque", "41"), ("Defesa", "12"), ("Crítico", "8%"))):
         x = e0 + 48 + i * 97
@@ -357,8 +449,8 @@ def teclas():
     d.line([mx + 1, my + 48, mx + 71, my + 48], fill=(*INK[1], 255))
     d.line([mx + 36, my + 1, mx + 36, my + 48], fill=(*INK[1], 255))
     d.rounded_rectangle([mx + 31, my + 14, mx + 41, my + 34], 4, fill=(*INK[1], 255))
-    im.alpha_composite(icone("steel_short_sword", 32).resize((22, 22), Image.LANCZOS), (mx + 9, my + 20))
-    im.alpha_composite(icone("ford_shield", 32).resize((22, 22), Image.LANCZOS), (mx + 43, my + 20))
+    miudo(im, "golpe", mx + 8, my + 18, INK[0], 2)
+    miudo(im, "guarda", mx + 43, my + 18, INK[0], 2)
     for i in (0, 1):
         d.rectangle([mx - 7, my + 56 + i * 24, mx + 3, my + 76 + i * 24], fill=(*VERDE, 255), outline=(*INK[0], 255))
     texto(im, mx + 38, my + 66, "2 livres", VERDE, 13, "ma")
@@ -462,8 +554,8 @@ def luta():
     v.rectangle([bx + 5 * e, by + 4 * e, bx + 6 * e, by + 4 * e + 3], fill=(233, 190, 250, 255))
     v.rectangle([bx + 9 * e, by + 4 * e, bx + 10 * e, by + 4 * e + 3], fill=(233, 190, 250, 255))
     im.alpha_composite(vulto)
-    im.alpha_composite(icone("skill_crushing_blow", 32).resize((20, 20), Image.LANCZOS), (c - 10, 104))   # "aberto": dá para arrematar
-    d.rectangle([c - 12, 102, c + 11, 125], outline=(*BRASS[4], 255))
+    miudo(im, "aberto", c - 10, 103, (18, 14, 20), 2)                           # guarda quebrada: dá para arrematar
+    miudo(im, "aberto", c - 11, 102, BRASS[4], 2)
     my = 296                                                                   # perto da mira, o que decide a esquiva
     for a, b in (((c - 7, my), (c - 3, my)), ((c + 3, my), (c + 7, my)), ((c, my - 7), (c, my - 3)), ((c, my + 3), (c, my + 7))):
         d.line([a, b], fill=(240, 240, 236, 255), width=2)
@@ -498,17 +590,49 @@ def luta():
         xx = x0 + larg + 34 + i * 44
         casa(im, xx, y + 4, s, t, tam=36)
         conta(im, xx + 35, y + 15, n, (244, 240, 230), (18, 14, 20))
-    casa(im, x0 - 74, y + 4, "ford_shield", None, tam=36)
+    casa(im, x0 - 74, y + 4, None, None, tam=36)
+    miudo(im, "guarda", x0 - 67, y + 8, BRASS[4], 2)
     d.rounded_rectangle([x0 - 63, y + 33, x0 - 49, y + 51], 6, fill=(*STEEL[0], 255), outline=(*BRASS[2], 255))
     d.rectangle([x0 - 55, y + 35, x0 - 51, y + 41], fill=(*BRASS[4], 255))
     return im
 
 
+def ampliar(im):
+    return im.convert("RGBA").resize((W * 2, H * 2), Image.NEAREST)
+
+
+def com_modelo(conjunto="escudo", giro=-28):
+    return modelo(ampliar(base(personagem(conjunto).copy(), giro)), conjunto, giro, 2)
+
+
+def _quadro(cg):
+    c, g = cg
+    return modelo(base(personagem(c).copy(), g), c, g, 1, 3).convert("RGB").crop((54, 40, 470, 424))
+
+
+def girar():
+    """A página da esquerda com o modelo dando uma volta em cada conjunto."""
+    voltas = [(c, g - 28) for c in CONJUNTOS for g in range(0, 360, 12)]
+    with ProcessPoolExecutor(3) as ex:
+        quadros = list(ex.map(_quadro, voltas, chunksize=30))
+    n = len(quadros) // len(CONJUNTOS)
+    paleta = Image.new("RGB", (quadros[0].width, quadros[0].height * len(CONJUNTOS)))
+    for i in range(len(CONJUNTOS)):
+        paleta.paste(quadros[i * n + 4], (0, i * quadros[0].height))
+    paleta = paleta.quantize(200, dither=Image.Dither.NONE)
+    qs = [q.quantize(palette=paleta, dither=Image.Dither.NONE) for q in quadros]
+    qs[0].save(OUT / "girar.gif", save_all=True, append_images=qs[1:], duration=80, loop=0)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for nome, faz in (("personagem", personagem), ("teclas", teclas), ("luta", luta)):
-        faz().convert("RGB").resize((W * 2, H * 2), Image.NEAREST).save(OUT / f"{nome}.png", optimize=True)
-        print(OUT / f"{nome}.png")
+    telas = {"personagem": com_modelo, "teclas": lambda: ampliar(teclas()), "luta": lambda: ampliar(luta())}
+    for nome in sys.argv[1:] or (*telas, "girar"):
+        if nome == "girar":
+            girar()
+        else:
+            telas[nome]().convert("RGB").save(OUT / f"{nome}.png", optimize=True)
+        print(OUT / nome)
 
 
 if __name__ == "__main__":

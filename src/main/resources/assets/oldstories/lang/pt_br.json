@@ -1091,5 +1091,12 @@
   "subtitles.oldstories.fx.mob_fallen_champion_wind_warn": "Ar se junta na lâmina",
   "subtitles.oldstories.fx.mob_fallen_champion_fissure_warn": "O chão treme",
   "subtitles.oldstories.fx.mob_fallen_champion_leap": "Campeão salta",
-  "subtitles.oldstories.fx.mob_fallen_champion_hop": "Bota na pedra"
+  "subtitles.oldstories.fx.mob_fallen_champion_hop": "Bota na pedra",
+  "block.oldstories.hanging_pitcher": "Nepente pendurada",
+  "block.oldstories.ground_pitcher": "Nepente de chão",
+  "block.oldstories.willow_curtain": "Cortina de salgueiro",
+  "block.oldstories.giant_lily_pad": "Folha de nenúfar gigante",
+  "block.oldstories.river_keepsake": "Achado do rio",
+  "block.oldstories.willow_rope": "Corda de salgueiro",
+  "block.oldstories.willow_rope_line": "Corda de salgueiro esticada"
 }

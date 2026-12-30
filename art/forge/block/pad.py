@@ -20,10 +20,15 @@ O arquivo do bloco define:
         open_x e open_z: o canto de fora, que se arredonda.
         Pinte por posição (c["wx"], c["wz"]), com período de 16 px, para os quartos e os blocos emendarem. O tampo é
         plano em y = META["height"]; a beirada pode passar disso para cima, e o avesso se vê de dentro da água.
-        Nada passa de x, z = +-8: a vizinha treme.
+        Nada passa de x, z = +-8: a vizinha treme. A beirada pode descer até y = -2: a água de baixo para em -1,8 e, sem
+        isso, a folha paira.
+        A caixa chamada `leaf` é o tampo (no item também) e perde as 4 faces de lado (a vizinha ou a beirada tapa): feche a borda com a
+        beirada.
     VEIN = dict(colors=[rgb do meio, rgb ao lado, ..., rgb da borda], glow=True)
         cor por distância à linha (a k=1: 1 texel por passo). len(colors) = meia largura em texels.
         Ou vein(name) -> imagem 32x32 RGBA, para desenhar à mão: o bloco ocupa os texels 8 a 23, norte em cima.
+    rib(name) -> imagem 32x32 RGBA (opcional): a costela do avesso, no mesmo caminho da nervura, sem luz. Vai sob a folha,
+        em y = META["under"].
     icon(m)   o item: uma folha inteira em miniatura, no mesmo Model.
 
 layout(raio, corte) dá as casas de uma folha redonda com as nervuras: a prévia do cartão usa, e o mundo tem que
@@ -54,6 +59,9 @@ VEINS = {"n_s": (0, 4), "ne_sw": (1, 5), "e_w": (2, 6), "se_nw": (3, 7),
             for d, n in enumerate(("n", "ne", "e", "se", "s", "sw", "w", "nw"))}}
 QUARTERS = [(sx, sz) for sz in (-1, 1) for sx in (-1, 1)]
 VEIN_LIFT = 0.15
+ICON_PITCH = 52                  # de quanto o item é visto de cima no inventário
+WATER_Y = -1.78                  # a face da água do bloco de baixo, px
+DEEPEST = -2.0                   # até onde a beirada desce
 SPILL = 2                        # px que a nervura diagonal invade a vizinha: sem isso ela afina no canto
 
 
@@ -88,8 +96,10 @@ def _distance(dirs):
     return d, X, Z
 
 
-def vein_image(mod, vname):
-    if hasattr(mod, "vein"):
+def vein_image(mod, vname, under=False):
+    if under:
+        img = mod.rib(vname).convert("RGBA")
+    elif hasattr(mod, "vein"):
         img = mod.vein(vname).convert("RGBA")
     else:
         cols = [tuple(c) for c in mod.VEIN["colors"]]
@@ -119,19 +129,26 @@ def vein_image(mod, vname):
     return Image.fromarray(a, "RGBA")
 
 
-def _vein_model(mname, meta, glow):
-    """Uma chapa sem espessura, com o de cima e o avesso. UV 0..16 sobre a imagem 32x32."""
+def _vein_model(mname, meta, glow, rib=False):
+    """Uma chapa sem espessura por cima da folha. UV 0..16 sobre a imagem 32x32. Com costela, a imagem é 32x64 (a
+    nervura em cima, a costela embaixo) e há outra chapa sob a folha, sem luz."""
     from .pieces import tex_ref
     y = float(meta.get("height", 1.5)) + VEIN_LIFT
     lo, hi = -SPILL, 16 + SPILL
+    h = 2 if rib else 1
     u0, u1 = (8 - SPILL) / 2.0, (24 + SPILL) / 2.0
     el = {"name": "vein", "from": [lo, y, lo], "to": [hi, y, hi],
-          "faces": {"up": {"uv": [u0, u0, u1, u1], "texture": "#0"}}}
+          "faces": {"up": {"uv": [u0, u0 / h, u1, u1 / h], "texture": "#0"}}}
     if glow:
         el["neoforge_data"] = {"block_light": 15, "sky_light": 15}
+    els = [el]
+    if rib:                                   # a face de baixo lê o v ao contrário
+        y = float(meta.get("under", 0)) - VEIN_LIFT
+        els.append({"name": "rib", "from": [lo, y, lo], "to": [hi, y, hi],
+                    "faces": {"down": {"uv": [u0, 8 + u1 / 2, u1, 8 + u0 / 2], "texture": "#0"}}})
     t = tex_ref(mname)
     return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "ambientocclusion": False,
-            "textures": {"0": t, "particle": t}, "elements": [el]}
+            "textures": {"0": t, "particle": t}, "elements": els}
 
 
 def build(name, mod):
@@ -154,8 +171,15 @@ def build(name, mod):
             return m
         info = PC._export(mn, one, meta, "shape", "floor")
         models[key] = info
-        errors.extend(info["errors"])
-        warnings.extend(info["warnings"])
+        for el in info["model"]["elements"]:
+            if el.get("name") == "leaf":
+                el["faces"] = {f: d for f, d in el["faces"].items() if f in ("up", "down")}
+        errors.extend(e for e in info["errors"] if "coplanares" not in e)        # refeito já sem os lados do tampo
+        errors.extend(f"{mn}: faces coplanares sobrepostas {q} (z-fighting)"
+                      for q in PC.coplanar(info["model"]["elements"]))
+        els = info["model"]["elements"]
+        wet = min(e["from"][1] for e in els) >= DEEPEST and max(e["to"][1] for e in els) <= 16
+        warnings.extend(w for w in info["warnings"] if not (wet and "sai do bloco" in w))   # em x e z, o QA abaixo acusa
         return info
 
     for v in range(nv):
@@ -173,10 +197,16 @@ def build(name, mod):
                         if a[0] < lo_x - 1e-3 or b[0] > hi_x + 1e-3 or a[2] < lo_z - 1e-3 or b[2] > hi_z + 1e-3:
                             errors.append(f"{key}/{el.get('name')}: sai do quarto ({a} .. {b})")
     glow = bool(getattr(mod, "VEIN", {}).get("glow", True))
+    rib = hasattr(mod, "rib")
     for vn in VEINS:
         img = vein_image(mod, vn)
+        if rib:
+            both = Image.new("RGBA", (32, 64))
+            both.paste(img, (0, 0))
+            both.paste(vein_image(mod, vn, under=True), (0, 32))
+            img = both
         mn = model_name(name, f"vein_{vn}")
-        mj = _vein_model(mn, meta, glow)
+        mj = _vein_model(mn, meta, glow, rib)
         e2, w2 = E.check(mj, img.size, atlas="block")
         errors += e2
         models[f"vein_{vn}"] = dict(model=mj, tex=img, strip=None, mcmeta=None)
@@ -211,7 +241,9 @@ def blockstate(name, meta, built):
 
 
 def item_model(name, meta, built):
-    return {"parent": f"oldstories:block/piece/{model_name(name, 'icon')}"}
+    # peça rasa: a vista padrão de bloco (30 graus) a mostraria quase de perfil
+    return {"parent": f"oldstories:block/piece/{model_name(name, 'icon')}",
+            "display": {"gui": {"rotation": [ICON_PITCH, 225, 0], "translation": [0, 3.5, 0], "scale": [0.72] * 3}}}
 
 
 def definition_extra(meta, built):
@@ -242,22 +274,32 @@ def layout(radius, cut=None):
             cells[(x, z)] = "none"
     if r < 2:
         return cells
+    while True:                                              # bico de um bloco só, no corte ou na beira: fora
+        nubs = [c for c in cells if sum((c[0] + dx, c[1] + dz) in cells for dx, dz in DIRS8[::2]) < 2]
+        if not nubs:
+            break
+        for c in nubs:
+            del cells[c]
     cells[(0, 0)] = "hub"
 
     def ray(start, d0, ang, stop):
         """Casas a partir de start, saindo na direção d0 e tendendo ao ângulo ang."""
         path, (x, z), d = [], start, d0
-        fx, fz = float(x), float(z)
+        ox, oz = start                                       # a reta sai da forquilha: mirada no miolo, o ramo fazia um S
         while True:
+            dx, dz = DIRS8[d]
+            if dx and dz and not ((x + dx, z) in cells and (x, z + dz) in cells):
+                break                                        # passaria por cima da beirada do canto de dentro
             x, z = x + DIRS8[d][0], z + DIRS8[d][1]
             if (x, z) not in cells or cells[(x, z)] != "none" or math.hypot(x, z) > stop:
                 break
             path.append(((x, z), (d + 4) % 8))
             tx, tz = math.cos(ang), math.sin(ang)
-            t = x * tx + z * tz + 1.0
             best = min(((d + s) % 8 for s in (0, -1, 1)),
-                       key=lambda q: abs((x + DIRS8[q][0]) * tz - (z + DIRS8[q][1]) * tx) + 0.01 * ((q - d) % 8 != 0))
+                       key=lambda q: abs((x + DIRS8[q][0] - ox) * tz - (z + DIRS8[q][1] - oz) * tx) + 0.01 * ((q - d) % 8 != 0))
             d = best
+        if start != (0, 0) and len(path) < 2:                # toco de ramo, não
+            return []
         for i, (p, came) in enumerate(path):
             if i + 1 < len(path):
                 nx, nz = path[i + 1][0]
@@ -279,7 +321,7 @@ def layout(radius, cut=None):
                 break
     for p, i in forks:
         side = (i + 1) % 8
-        if ray(p, side, math.atan2(DIRS8[i][1], DIRS8[i][0]) + math.pi / 8, r - 1.2):
+        if ray(p, side, math.atan2(DIRS8[i][1], DIRS8[i][0]) + math.radians(28), r - 1.2):
             cells[p] = "fork_" + ("n", "ne", "e", "se", "s", "sw", "w", "nw")[i]
     return cells
 
@@ -299,15 +341,81 @@ def _put(sc, built, pos, cells, cell):
 WATER = Image.new("RGBA", (16, 16), (52, 92, 110, 255))
 
 
+def _water():
+    return {"elements": [{"from": [0, WATER_Y, 0], "to": [16, WATER_Y, 16],
+                          "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#0"}}}]}
+
+
 def scene(built, cells, water=2):
+    """A folha na água (water: casas de água em volta; None: sem água, para ver o avesso)."""
     sc = S.Scene()
-    k = max(max(abs(x), abs(z)) for x, z in cells) + water
-    for x in range(-k, k + 1):
-        for z in range(-k, k + 1):
-            sc.cube((x, -1, z), WATER)
+    if water is not None:
+        k = max(max(abs(x), abs(z)) for x, z in cells) + water
+        for x in range(-k, k + 1):
+            for z in range(-k, k + 1):
+                sc.model(_water(), WATER, (x, 0, z))
     for c in cells:
         _put(sc, built, (c[0], 0, c[1]), cells, c)
     return sc
+
+
+def persp(sc, eye, target, size=(850, 380), fov=60, bg=S.SKY, dim=1.0, ssaa=2):
+    """Como Scene.render_persp, com perspectiva correta por texel e recorte no plano do olho: numa chapa de um bloco
+    inteiro vista rente, a outra dobra a textura e a nervura (0,15 px acima) some atrás da folha."""
+    W, H = size[0] * ssaa, size[1] * ssaa
+    f = (H / 2) / math.tan(math.radians(fov) / 2)
+    img = np.zeros((H, W, 3))
+    img[:] = bg
+    zb = np.zeros((H, W))                                    # 1/profundidade: maior = mais perto
+    eyep = np.asarray(eye, float) * 16
+    solid, glass = sc.items()
+    V = S.look_at(eyep, np.asarray(target, float) * 16)
+    for tris, tex, light in solid + glass:
+        th, tw = tex.shape[:2]
+        for P, UV, n, _, glow, face in tris:
+            if (eyep - P[0]) @ n <= 0:                       # o jogo não desenha o verso de uma face
+                continue
+            Q = np.c_[(np.c_[P, np.ones(4)] @ V.T)[:, :3], UV]
+            poly = []
+            for a, b in zip(Q, np.roll(Q, -1, 0)):
+                ia, ib = a[2] < -1, b[2] < -1
+                if ia:
+                    poly.append(a)
+                if ia != ib:
+                    poly.append(a + (b - a) * ((-1 - a[2]) / (b[2] - a[2])))
+            if len(poly) < 3:
+                continue
+            Q = np.array(poly)
+            w = -1 / Q[:, 2]
+            sx, sy = W / 2 + f * Q[:, 0] * w, H / 2 - f * Q[:, 1] * w
+            A = np.c_[w, Q[:, 3] * w, Q[:, 4] * w]
+            lit = ER.light_of(n, light, glow, face) * (1.0 if glow else dim)
+            for i in range(1, len(Q) - 1):
+                t = [0, i, i + 1]
+                x, y = sx[t], sy[t]
+                x0, x1 = int(max(0, x.min())), int(min(W - 1, x.max() + 1))
+                y0, y1 = int(max(0, y.min())), int(min(H - 1, y.max() + 1))
+                den = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
+                if x0 > x1 or y0 > y1 or abs(den) < 1e-9:
+                    continue
+                X, Y = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+                a = ((y[1] - y[2]) * (X - x[2]) + (x[2] - x[1]) * (Y - y[2])) / den
+                b = ((y[2] - y[0]) * (X - x[2]) + (x[0] - x[2]) * (Y - y[2])) / den
+                c = 1 - a - b
+                d, u, v = (a * A[0, j] + b * A[i, j] + c * A[i + 1, j] for j in range(3))
+                sub = zb[y0:y1 + 1, x0:x1 + 1]
+                ok = (a >= -1e-6) & (b >= -1e-6) & (c >= -1e-6) & (d > sub)
+                if not ok.any():
+                    continue
+                dd = np.where(ok, d, 1)
+                iu = np.clip(np.where(ok, u, 0) / dd, 0, tw - 1).astype(int)
+                iv = np.clip(np.where(ok, v, 0) / dd, 0, th - 1).astype(int)
+                px = tex[iv, iu]
+                ok &= px[..., 3] > 127
+                sub[ok] = d[ok]
+                img[y0:y1 + 1, x0:x1 + 1][ok] = px[..., :3][ok] * lit
+    out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    return out.resize(size, Image.LANCZOS) if ssaa > 1 else out
 
 
 def card(name, built, meta):
@@ -316,7 +424,8 @@ def card(name, built, meta):
     for key in ("ne_full", "ne_edge_x", "ne_edge_z", "ne_corner", "icon"):
         i = built["models"][key]
         sc = S.Scene().model(i["model"], i["tex"], (0, 0, 0))
-        row.append(ER.label(sc.render_fit(yaw=35, pitch=35, size=(170, 150)), key))
+        view = dict(yaw=45, pitch=ICON_PITCH) if key == "icon" else dict(yaw=35, pitch=35)
+        row.append(ER.label(sc.render_fit(**view, size=(170, 150)), key))
     rows.append(ER.hstack(row))
     one = scene(built, {(0, 0): "none"}, 1)
     small = scene(built, layout(2.5, None), 1)
@@ -328,5 +437,5 @@ def card(name, built, meta):
     rows.append(ER.hstack([
         ER.label(big.render_fit(yaw=0, pitch=90, size=(420, 420), margin=0.98), "raio 7, de cima"),
         ER.label(big.render_fit(yaw=25, pitch=28, size=(420, 420), bg=S.NIGHT, dim=0.3), "de noite")]))
-    rows.append(ER.label(big.render_persp((-4.5, 1.7, 9.5), (1, 0.2, -2), size=(850, 380)), "da margem, na altura dos olhos"))
+    rows.append(ER.label(persp(big, (-4.5, 1.7, 9.5), (1, 0.2, -2)), "da margem, na altura dos olhos"))
     return ER.vstack(rows)

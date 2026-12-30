@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/giant_lily_pad_sw_full",
+    "particle": "oldstories:block/piece/giant_lily_pad_sw_full"
+  },
+  "elements": [
+    {
+      "name": "leaf",
+      "from": [
+        0,
+        -0.5,
+        8
+      ],
+      "to": [
+        8,
+        1.5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.0,
+            2.0,
+            2.0,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            0.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

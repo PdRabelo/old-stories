@@ -1,7 +1,7 @@
 # Ficha do conjunto: os blocos do Vau
 
 > Status: lista aprovada pelo usuário em 2026-12-30 ("pode fazer todos os essenciais"), com nenúfar e nepente. Sem parada
-> por peça: ele julga o conjunto no jogo.
+> por peça: ele julga o conjunto no jogo. **Instalados em 2026-12-30; falta compilar e ver no jogo.**
 
 **O lugar.** O Vau é uma vila de rio sob três salgueiros gigantes (`docs/CAMPINA_PEDIDO.md`, 3.2 e 3.5). A lei do
 distrito: *as plantas da água cresceram do tamanho de casas*. Tom de maravilha calma, úmida e vivida; nada de néon, de
@@ -27,3 +27,10 @@ de gente que perdeu a memória rio acima: cada objeto é melancólico, gasto pel
 | Corda de salgueiro | `willow_rope` (em pé) e `willow_rope_line` (deitada) | `pillar` e `beam`, sem colisão | nenhuma |
 
 Cores, cordão e etiqueta em comum: `art/forge/block/blocks/_vau.py`.
+
+**Mostruário.** `/function oldstories:teste/vau`, só em mundo de teste: apaga cerca de 33 x 14 x 35 blocos à frente (+Z). Gerado por
+`python -m forge.block.showcase_vau`.
+
+**Limites conhecidos.** O canto de dentro da folha de nenúfar é vivo (arredondar pede estado novo no `PadBlock`). A cortina numa coluna
+só parece faixa: use em grupo. De costas, à noite, a nepente pendurada quase não mostra luz: a boca olha para a rua. O remo de perfil
+vira ripa. As folhas não seguem a cor do bioma.

@@ -253,6 +253,14 @@ def to_elements(m: Model, geo: R.Geo, offset=(8.0, 8.0, 8.0), texture="#0"):
                 if rr:
                     fj["rotation"] = rr
                 faces[face] = fj
+                if hi[axis_i] - lo[axis_i] < 1e-9:
+                    # chapa sem espessura: o jogo descarta a face vista de costas (cutout), então o avesso precisa da
+                    # sua própria face, com o mesmo texel no mesmo ponto (espelhado, como papel recortado)
+                    nn[axis_i] = -side
+                    back = FACE_OF_NORMAL[tuple(nn)]
+                    sol = _solve_uv(face_corners(lo, hi, back), verts, uvs, geo.tw, geo.th)
+                    if sol is not None:
+                        faces[back] = {"uv": sol[0], "texture": texture, **({"rotation": sol[1]} if sol[1] else {})}
             if not faces:
                 errors.append(f"{cube.name}: nenhuma face com UV")
                 continue

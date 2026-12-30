@@ -1,0 +1,618 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/willow_curtain_single_v0",
+    "particle": "oldstories:block/piece/willow_curtain_single_v0"
+  },
+  "elements": [
+    {
+      "name": "broto0",
+      "from": [
+        0.5055,
+        0.5,
+        6.0332
+      ],
+      "to": [
+        3.5055,
+        5.5,
+        6.0332
+      ],
+      "rotation": {
+        "origin": [
+          2.0055,
+          0,
+          6.0332
+        ],
+        "axis": "y",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            7.5,
+            6.25,
+            8.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.25,
+            7.5,
+            7.0,
+            8.75
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "broto1",
+      "from": [
+        5.5869,
+        7,
+        3.9285
+      ],
+      "to": [
+        8.5869,
+        12,
+        3.9285
+      ],
+      "rotation": {
+        "origin": [
+          7.0868,
+          0,
+          3.9285
+        ],
+        "axis": "y",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            7.5,
+            7.75,
+            8.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            7.75,
+            7.5,
+            8.5,
+            8.75
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "ramo0",
+      "from": [
+        -0.5,
+        0.5,
+        5
+      ],
+      "to": [
+        9.5,
+        16,
+        5
+      ],
+      "rotation": {
+        "origin": [
+          4.5,
+          0,
+          5
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            0.0,
+            10.0,
+            3.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.0,
+            0.0,
+            12.5,
+            3.875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "broto2",
+      "from": [
+        3.5,
+        4,
+        13
+      ],
+      "to": [
+        6.5,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            7.5,
+            9.25,
+            8.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9.25,
+            7.5,
+            10.0,
+            8.75
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "ramo1",
+      "from": [
+        2,
+        4,
+        13
+      ],
+      "to": [
+        8,
+        16,
+        13
+      ],
+      "rotation": {
+        "origin": [
+          5,
+          0,
+          13
+        ],
+        "axis": "y",
+        "angle": -45.0
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.5,
+            0.0,
+            14.0,
+            3.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            14.0,
+            0.0,
+            15.5,
+            3.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "broto3",
+      "from": [
+        9,
+        9.5,
+        2
+      ],
+      "to": [
+        12,
+        14.5,
+        2
+      ],
+      "rotation": {
+        "origin": [
+          10.5,
+          0,
+          2
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            7.5,
+            10.75,
+            8.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.75,
+            7.5,
+            11.5,
+            8.75
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "ramo2",
+      "from": [
+        8,
+        9.5,
+        2
+      ],
+      "to": [
+        13,
+        16,
+        2
+      ],
+      "rotation": {
+        "origin": [
+          10.5,
+          0,
+          2
+        ],
+        "axis": "y",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            7.5,
+            4.25,
+            9.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            7.5,
+            5.5,
+            9.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "broto4",
+      "from": [
+        10.5,
+        1.5,
+        7.5
+      ],
+      "to": [
+        10.5,
+        6.5,
+        10.5
+      ],
+      "rotation": {
+        "origin": [
+          10.5,
+          0,
+          9
+        ],
+        "axis": "y",
+        "angle": -22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            14.75,
+            6.25,
+            14.0,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            14.0,
+            6.25,
+            14.75,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "ramo3",
+      "from": [
+        10.5,
+        1.5,
+        6
+      ],
+      "to": [
+        10.5,
+        16,
+        12
+      ],
+      "rotation": {
+        "origin": [
+          10.5,
+          0,
+          9
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            6.0,
+            1.5,
+            4.5,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            1.5,
+            6.0,
+            5.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "broto5",
+      "from": [
+        14.995,
+        5.5,
+        7.0979
+      ],
+      "to": [
+        14.995,
+        10.5,
+        10.0979
+      ],
+      "rotation": {
+        "origin": [
+          14.995,
+          0,
+          8.5979
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            0.75,
+            8.25,
+            0.0,
+            9.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            8.25,
+            0.75,
+            9.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "broto6",
+      "from": [
+        13.1198,
+        3,
+        11.6249
+      ],
+      "to": [
+        13.1198,
+        8,
+        14.6249
+      ],
+      "rotation": {
+        "origin": [
+          13.1198,
+          0,
+          13.1249
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            2.25,
+            8.25,
+            1.5,
+            9.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            8.25,
+            2.25,
+            9.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "ramo4",
+      "from": [
+        14,
+        3,
+        6.5
+      ],
+      "to": [
+        14,
+        16,
+        15.5
+      ],
+      "rotation": {
+        "origin": [
+          14,
+          0,
+          11
+        ],
+        "axis": "y",
+        "angle": -22.5
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            2.25,
+            2.25,
+            0.0,
+            5.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            2.25,
+            2.25,
+            5.5
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "tufo0",
+      "from": [
+        0.5,
+        8,
+        9
+      ],
+      "to": [
+        14.5,
+        16,
+        9
+      ],
+      "rotation": {
+        "origin": [
+          7.5,
+          0,
+          9
+        ],
+        "axis": "y",
+        "angle": 45.0
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            5.5,
+            3.5,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            5.5,
+            7.0,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "tufo1",
+      "from": [
+        1.5,
+        8,
+        7
+      ],
+      "to": [
+        15.5,
+        16,
+        7
+      ],
+      "rotation": {
+        "origin": [
+          8.5,
+          0,
+          7
+        ],
+        "axis": "y",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.0,
+            5.5,
+            10.5,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            5.5,
+            14.0,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

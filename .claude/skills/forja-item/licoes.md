@@ -261,3 +261,14 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   `_guerreiro.py` (grossura por ponto, pontas finas). Fenda laranja no chão lê como lava: fenda de golpe é escura.
 - **Ícone de estado com estrelas (`effect_stunned`, 2026-12-30):** estrela pequena calculada por ângulo sai torta; desenhe a de cinco pontas à mão,
   pixel a pixel. Entre a cabeça de olhos em xis com as estrelas e só as estrelas, ficou a cabeça: quem sofre o estado aparece.
+- **Conjunto do Vau (2026-12-30, seis blocos em paralelo, a pedido do usuário; falta o veredito dele):**
+  - **Chapa sem espessura (`m.card`)** saía com uma face só e sumia no jogo vista de trás, sem o cartão mostrar. O motor agora
+    põe as duas; quem foi instalado antes (as labaredas da `forge_hearth`) só muda num novo `install`.
+  - **Folhagem em chapa:** cada folha se separa por tom chapado, pé escuro, ponta clara e um vão até a próxima do mesmo lado.
+    Sombra por texel vira chuvisco. Em k=1, folha estreita vira rede.
+  - **Peça que empilha com arranjos:** um conjunto fixo de elementos cruza a borda, igual em todos; só o miolo é sorteado.
+  - **Luz atrás de pele** em retângulo por face lê como janela de lanterna: calor escuro e irregular, e o claro só no ponto focal.
+  - **Tecido de folha:** a nervurinha é mais clara que a almofada; escura, o chão lê como calçada de pedra.
+  - **Relevo em peça fina (corda):** capa com os sulcos recortados por alfa sobre um miolo escuro 0,25 px para dentro.
+  - **Objeto pendurado:** nada preso pelo pescoço (a boneca pende pela mão). Uma caixa a 22,5 graus vale mais que degraus.
+  - `IndexError` no `paint_texture` é a textura cheia: use `texture=128`.

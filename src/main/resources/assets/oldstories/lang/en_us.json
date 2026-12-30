@@ -1091,5 +1091,12 @@
   "subtitles.oldstories.fx.mob_fallen_champion_wind_warn": "Air gathers on the blade",
   "subtitles.oldstories.fx.mob_fallen_champion_fissure_warn": "The ground trembles",
   "subtitles.oldstories.fx.mob_fallen_champion_leap": "Champion leaps",
-  "subtitles.oldstories.fx.mob_fallen_champion_hop": "Boot on stone"
+  "subtitles.oldstories.fx.mob_fallen_champion_hop": "Boot on stone",
+  "block.oldstories.hanging_pitcher": "Hanging pitcher plant",
+  "block.oldstories.ground_pitcher": "Ground pitcher plant",
+  "block.oldstories.willow_curtain": "Willow curtain",
+  "block.oldstories.giant_lily_pad": "Giant lily pad",
+  "block.oldstories.river_keepsake": "River keepsake",
+  "block.oldstories.willow_rope": "Willow rope",
+  "block.oldstories.willow_rope_line": "Taut willow rope"
 }

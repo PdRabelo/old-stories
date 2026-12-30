@@ -1,0 +1,63 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/giant_lily_pad_vein_s_nw",
+    "particle": "oldstories:block/piece/giant_lily_pad_vein_s_nw"
+  },
+  "elements": [
+    {
+      "name": "vein",
+      "from": [
+        -2,
+        1.65,
+        -2
+      ],
+      "to": [
+        18,
+        1.65,
+        18
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3.0,
+            1.5,
+            13.0,
+            6.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "name": "rib",
+      "from": [
+        -2,
+        -0.65,
+        -2
+      ],
+      "to": [
+        18,
+        -0.65,
+        18
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.0,
+            14.5,
+            13.0,
+            9.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

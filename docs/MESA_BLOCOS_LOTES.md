@@ -114,6 +114,23 @@ As fichas estão em `VITRINE_1_BLOCOS.md`; os **novos** ainda não têm ficha e 
 
 `reeds` (P1, planta da margem), `mooring_post`, `fishing_net`, `water_lily`, `pebbles` (P2).
 
+### Vau: o essencial da várzea (2026-12-30)
+
+Ficha do conjunto: [`art/forge/fichas/conjunto_vau.md`](../art/forge/fichas/conjunto_vau.md). Instalados; falta compilar e testar
+(`/function oldstories:teste/vau` monta o mostruário, num mundo de teste).
+
+| Bloco | O que é |
+|---|---|
+| `hanging_pitcher` | nepente pendurada, 3 tamanhos, balança com o vento, luz âmbar |
+| `ground_pitcher` | nepente de chão, 3 desenhos, até 2 blocos, luz âmbar |
+| `willow_curtain` | cortina de salgueiro, ponta acesa em verde-água |
+| `giant_lily_pad` | folha de nenúfar que emenda, com nervura acesa; pisa-se nela |
+| `river_keepsake` | os achados: bota, sapato de criança, relógio, gaiola, remo, chave, boneca, chaleira |
+| `willow_rope`, `willow_rope_line` | corda de salgueiro, em pé e esticada |
+
+Ideias da lista que não entraram nos essenciais (o usuário ainda não pediu): junco, nenúfar pequeno com flor, raiz e musgo pendentes, cogumelo de tronco,
+broto enrolado, erva da curandeira; e as peças das seis casas (dependem do censo).
+
 ### Depois do E2, por estabelecimento
 
 - Igreja: `church_pew`, `altar`, `tall_candelabra`, `church_banner`, `gravestone`.

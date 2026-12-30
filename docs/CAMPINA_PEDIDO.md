@@ -150,6 +150,7 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 | Pedaço do Vau: chão, água, árvores, céu, som, estradas, 3 cenas | feito, com fotos do jogo nos pontos fixos | `Vau: salgueiros gigantes` |
 | Pedaço do Vau: censo da rua | **em rascunho, esperando o usuário aprovar**: [`censo.yaml`](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml) | |
 | Pedaço do Vau: as seis casas, o mercado nos nenúfares, a balsa | só depois do censo aprovado | |
+| Pedaço do Vau: os seis blocos essenciais (nepentes, cortina, nenúfar, achados, corda) | instalados no mod, aguardando o teste no jogo; **ainda não entram no mundo**: `gigantes.py` usa os blocos vanilla | `Vau: os blocos essenciais` |
 | Teto do mundo em y 575 no exportador | antes do primeiro `construir` | |
 | Chão da campina inteira | | |
 | O resto, por lugar | | |
@@ -190,4 +191,5 @@ sugestão recomendada).
 | 2026-12-28 | O que não pode ter e o que vem do `ensaio` | "ok" para a lista da seção 3.4, o labirinto com santuário e o arco | respondida |
 | 2026-12-28 | Aprovar o pedido, com a seção 3.5 | "Aprovo. Manda bala" | respondida |
 | 2026-12-28 | Aprovar o censo da rua do Vau (nomes, parentes, brigas, segredos) | | esperando |
-| 2026-12-28 | Forjar um bloco próprio de nenúfar, com nervuras que acendem à noite (hoje a folha é tapete do jogo) | | esperando |
+| 2026-12-28 | Forjar um bloco próprio de nenúfar, com nervuras que acendem à noite (hoje a folha é tapete do jogo) | Sim, e também a nepente, que ele não conhecia e aprovou | respondida |
+| 2026-12-30 | As nepentes têm história? | "Não pensei nisso, mas pode ser": o povo as cultiva como lanternas e o líquido serve à curandeira | respondida |

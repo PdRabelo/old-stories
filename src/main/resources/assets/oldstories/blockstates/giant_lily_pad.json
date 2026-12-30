@@ -1,0 +1,508 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_full"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_full_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_full_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v1"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "vein": "n_s"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_n_s"
+      }
+    },
+    {
+      "when": {
+        "vein": "ne_sw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_ne_sw"
+      }
+    },
+    {
+      "when": {
+        "vein": "e_w"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_e_w"
+      }
+    },
+    {
+      "when": {
+        "vein": "se_nw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_se_nw"
+      }
+    },
+    {
+      "when": {
+        "vein": "n_se"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_n_se"
+      }
+    },
+    {
+      "when": {
+        "vein": "ne_s"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_ne_s"
+      }
+    },
+    {
+      "when": {
+        "vein": "e_sw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_e_sw"
+      }
+    },
+    {
+      "when": {
+        "vein": "se_w"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_se_w"
+      }
+    },
+    {
+      "when": {
+        "vein": "s_nw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_s_nw"
+      }
+    },
+    {
+      "when": {
+        "vein": "n_sw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_n_sw"
+      }
+    },
+    {
+      "when": {
+        "vein": "ne_w"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_ne_w"
+      }
+    },
+    {
+      "when": {
+        "vein": "e_nw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_e_nw"
+      }
+    },
+    {
+      "when": {
+        "vein": "n"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_n"
+      }
+    },
+    {
+      "when": {
+        "vein": "ne"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_ne"
+      }
+    },
+    {
+      "when": {
+        "vein": "e"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_e"
+      }
+    },
+    {
+      "when": {
+        "vein": "se"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_se"
+      }
+    },
+    {
+      "when": {
+        "vein": "s"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_s"
+      }
+    },
+    {
+      "when": {
+        "vein": "sw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_sw"
+      }
+    },
+    {
+      "when": {
+        "vein": "w"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_w"
+      }
+    },
+    {
+      "when": {
+        "vein": "nw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_nw"
+      }
+    },
+    {
+      "when": {
+        "vein": "hub"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_hub"
+      }
+    },
+    {
+      "when": {
+        "vein": "fork_n"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_fork_n"
+      }
+    },
+    {
+      "when": {
+        "vein": "fork_ne"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_fork_ne"
+      }
+    },
+    {
+      "when": {
+        "vein": "fork_e"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_fork_e"
+      }
+    },
+    {
+      "when": {
+        "vein": "fork_se"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_fork_se"
+      }
+    },
+    {
+      "when": {
+        "vein": "fork_s"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_fork_s"
+      }
+    },
+    {
+      "when": {
+        "vein": "fork_sw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_fork_sw"
+      }
+    },
+    {
+      "when": {
+        "vein": "fork_w"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_fork_w"
+      }
+    },
+    {
+      "when": {
+        "vein": "fork_nw"
+      },
+      "apply": {
+        "model": "oldstories:block/piece/giant_lily_pad_vein_fork_nw"
+      }
+    }
+  ]
+}

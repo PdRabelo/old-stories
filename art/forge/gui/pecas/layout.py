@@ -2,7 +2,7 @@
 
 A tela é desenhada em 960x540 e ampliada pelo maior inteiro que couber na janela (2 em 1920x1080 e em 2560x1440, 1 em 1366x768).
 Retângulo = [x, y, largura, altura]; ponto = [x, y]."""
-from .papel import FITA_H, FITA_PASSO, FITA_W, FITA_Y, LIVRO, RAIO
+from .papel import FITA_H, FITA_PASSO, FITA_W, FITA_Y, LIVRO, PAUTA, PAUTA_Y, RAIO
 
 E0, E1, D0, D1 = 70, 456, 488, 874                                               # as margens das duas páginas
 CE, CD = (E0 + E1) // 2, (D0 + D1) // 2
@@ -13,7 +13,7 @@ LAYOUT = {
         "livro": list(LIVRO), "esquerda": [E0, 40, E1 - E0, 456], "direita": [D0, 40, D1 - D0, 456],
         "titulo_y": 48, "subtitulo_y": 78, "regua_y": 98,
         "fitas": {"x": 892, "y": FITA_Y, "passo": FITA_PASSO, "aberta": [FITA_W, FITA_H], "fechada": [FITA_W - 12, FITA_H], "simbolo": 26,
-                  "ordem": ["personagem", "skills", "teclas", "diario", "oficios"], "prontas": 4},
+                  "ordem": ["personagem", "skills", "teclas", "diario", "oficios"], "prontas": 5},
     },
     "personagem": {
         "lugar": 40, "passo": 56, "rotulo_dy": 43,
@@ -40,6 +40,28 @@ LAYOUT = {
         "ficha": [D0, 362, 386, 112],
         "skills": [D0 + 16, 108, 62, 64], "skills_lugar": 44, "par_y": 248, "primeira": [D0 + 62, 264, 56, 56], "segunda": [D1 - 118, 264, 56, 56],
     },
+    "skills": {
+        "arvore": [E0 - 6, 110, 398, 308], "coluna": 62, "linha": [62, 88], "lugar": 40,                                  # coluna: a maior; linha: a menor e a maior
+        "barra_y": 430, "barra": [CE, 444, 38, 36], "tecla_dy": 34, "orelha": [18, -7],
+        "icone": [D0, 110, 76], "texto": [D0 + 92, 112, 294, 78], "corpo": [D0, 202, 386, 254], "botao": [D1 - 168, 469, 168, 25], "porque": [D0, 465, 206],
+    },
+    "diario": {
+        "filtros": [E0 + 3, 75, 124, 20, 128], "lista": [E0, 110, 386, 182], "linha": 26,
+        "contratos_y": 304, "cartazes": [E0 + 19, 322, 129], "nome_dy": 98,
+        "texto": [D0, 112, 386, 348], "cartaz": [D0 + 4, 112], "ao_lado": [D0 + 200, 114, 186, 186], "embaixo": [D0, 310, 386, 150],
+        "botao": [D1 - 168, 469, 168, 25],
+    },
+    "oficios": {"icone": [0, 110, 76], "texto": [92, 112, 294, 48], "medidor": [92, 177, 294], "corpo": [0, 206, 386, 288]},   # x a partir da margem da página
+    "loja": {
+        "topo": PAUTA_Y, "linha": PAUTA, "linhas": 5, "coluna": [E0, 190, 198], "conta": [D0, 7], "meio_y": 295,
+        "menos": 162, "numero": [182, 34], "mais": 218, "maximo": [242, 34], "total": 360, "tira": 368, "colunas_y": 90, "moedas_y": 79,
+        "todos": [E1 - 118, 283, 116, 23], "limpa": [D0, 452, 90, 26], "fecha": [D1 - 168, 452, 168, 26],
+    },
+    "dialogo": {"folha": [110, 740], "margem": 18, "pe": 520, "retrato": [22, 20, 116], "texto": [160, 26, 546], "nome": 16, "opcao": 25, "minimo": 156},
+    "morte": {"folha": [270, 150, 420, 236], "titulo_y": 186, "regua_y": 222, "causa_y": 244, "botoes_y": 330},
+    "cartaz": {"folha": [260, 38, 440, 464], "cartaz": [284, 64], "ao_lado": [482, 66, 190, 186], "embaixo": [286, 262, 388, 186], "botoes_y": 460},
+    # Os mini-jogos da oficina: a peça embaixo da mira, o ângulo do rebolo à direita dela.
+    "ferraria": {"peca": [370, 306, 220, 20], "mouse_dy": 26, "palavra_dy": 26, "solta_y": 330, "calha": [536, 214, 22, 116], "tempo": [420, 346, 120, 12]},
     # A folha da luta é presa à janela: o que fica embaixo da mira ao meio, o chefe ao alto, o resto ao pé. A placa cresce com o número
     # de casas (9 ou 10), sempre no meio; as barras e o cinto acompanham.
     "luta": {

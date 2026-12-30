@@ -561,3 +561,30 @@ def folha_metal():
         simbolo(im, f"luta_{n}", 60 + i * 34, 262, BRASS[4])
     T(im, 24, 300, "Dourado aceso só quer dizer uma coisa: esta skill aproveita o que o alvo tem agora.", CLARO)
     return im
+
+
+def folha_livros():
+    """As peças da T6: o livro-caixa, a página arrancada, o quadro de quem fala e os alvos da ferraria."""
+    im = R.fundo()
+    im.alpha_composite(Image.open(PACK / "textures/gui/livro_caixa.png").convert("RGBA"), tuple(layout()["caderno"]["livro"][:2]))
+    titulo(im, "BANCA DA LYSA", CE)
+    titulo(im, "CONTA", CD)
+    poe(im, "caderno/realce", E0, 142, 190, 34)
+    for i, (n, s, v) in enumerate((("potion_life", "Poção de Cura", 15), ("travel_bread", "Pão", 2), ("iron_ingot", "Lingote de ferro", 9))):
+        x, y = E0 + i % 2 * 198, 108 + i // 2 * 34
+        im.alpha_composite(R.icone(n), (x + 2, y + 1))
+        T(im, x + 40, y + 12, s, INK[0])
+        letreiro.draw(im, x + 160, y + 13, str(v), INK[0])
+    poe(im, "caderno/folha_solta", 520, 120, 300, 220)
+    poe(im, "caderno/retrato", 540, 140)
+    for i, n in enumerate(("", "_mouse", "_escolhida", "_fechada")):
+        poe(im, "caderno/passiva" + {"_escolhida": "_escolhido", "_fechada": "_fechado"}.get(n, n), 520 + i * 50, 360, 40, 40)
+    item(im, FOGO, 520, 360, 40)
+    poe(im, "caderno/alfinete", 740, 370)
+    poe(im, "luta/placa", 520, 410, 330, 76)
+    for i, n in enumerate(("alvo_plano", "alvo_borda", "ponteiro")):
+        poe(im, "luta/" + n, 544 + i * 40, 436)
+    poe(im, "luta/poco", 690, 420, 24, 60)
+    poe(im, "luta/faixa", 694, 440, 16, 18)
+    poe(im, "luta/ponteiro", 682, 444)
+    return im

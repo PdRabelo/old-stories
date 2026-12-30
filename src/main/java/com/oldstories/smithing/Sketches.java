@@ -113,12 +113,15 @@ public final class Sketches {
         for (ResourceLocation id : SmithRecipe.RECIPES.ids().stream().sorted().toList()) {
             SmithRecipe recipe = SmithRecipe.get(id);
             entries.add(new SyncSmithKnowledgePayload.Entry(false, id, recipe.professionLevel(),
-                    knows(player, SmithSketch.Kind.RECIPE, id), SmithRecipe.nameOf(id), Component.empty()));
+                    knows(player, SmithSketch.Kind.RECIPE, id), recipe.results().values().stream().sorted().findFirst().orElse(id),
+                    SmithRecipe.nameOf(id), Component.empty()));
         }
         for (Map.Entry<ResourceLocation, SmithAlloy> e : SmithAlloy.all()) {
             SmithAlloy alloy = e.getValue();
+            SmithMaterial metal = SmithMaterial.MATERIALS.get(alloy.result());
             entries.add(new SyncSmithKnowledgePayload.Entry(true, e.getKey(), alloy.professionLevel(),
-                    knows(player, SmithSketch.Kind.ALLOY, e.getKey()), alloy.displayName(),
+                    knows(player, SmithSketch.Kind.ALLOY, e.getKey()),
+                    metal == null ? alloy.result() : metal.ingot().orElse(alloy.result()), alloy.displayName(),
                     alloy.missing(Map.of())));
         }
         PacketDistributor.sendToPlayer(player, new SyncSmithKnowledgePayload(WorkshopConfig.get().profession(), entries));

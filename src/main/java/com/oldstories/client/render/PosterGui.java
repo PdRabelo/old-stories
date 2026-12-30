@@ -27,6 +27,15 @@ public final class PosterGui {
     private static final int CREAM = 0xFFECDAB4;
     private static final String SIZE = "small";
 
+    /** A sombra do papel, com os rasgos dele. */
+    public static void shadow(GuiGraphics graphics, PosterSummary summary, int x, int y) {
+        PosterLayout layout = PosterLayout.get();
+        boolean known = layout != null && layout.kind(summary.kind()) != null;
+        graphics.setColor(0F, 0F, 0F, 0.35F);
+        quad(graphics, texture("paper/" + (known ? summary.kind() : "blank") + "_" + SIZE), x, y, WIDTH, HEIGHT);
+        graphics.setColor(1F, 1F, 1F, 1F);
+    }
+
     /** O cartaz inteiro com o canto de cima à esquerda em (x, y). */
     public static void draw(GuiGraphics graphics, Font font, PosterSummary summary, int x, int y) {
         PosterLayout layout = PosterLayout.get();

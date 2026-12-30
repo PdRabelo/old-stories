@@ -5,8 +5,6 @@ import java.util.Arrays;
 import com.oldstories.client.ClientKeys;
 import com.oldstories.client.ClientSkillTree;
 import com.oldstories.client.ClientStatsCache;
-import com.oldstories.client.screen.QuestJournalScreen;
-import com.oldstories.client.screen.SkillTreeScreen;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -15,7 +13,7 @@ import net.minecraft.network.chat.Component;
 
 /** As páginas do caderno, uma por fita. {@code id} é o nome da fita no layout e no símbolo dela. */
 public enum NotebookPage {
-    CHARACTER("personagem"), SKILLS("skills"), KEYS("teclas"), DIARY("diario");
+    CHARACTER("personagem"), SKILLS("skills"), KEYS("teclas"), DIARY("diario"), CRAFTS("oficios");
 
     private static NotebookPage last = CHARACTER;
 
@@ -44,6 +42,7 @@ public enum NotebookPage {
             case SKILLS -> ClientKeys.SKILLS;
             case KEYS -> ClientKeys.KEYS;
             case DIARY -> ClientKeys.QUEST_JOURNAL;
+            case CRAFTS -> ClientKeys.CRAFTS;
         };
     }
 
@@ -52,7 +51,7 @@ public enum NotebookPage {
         return switch (this) {
             case CHARACTER -> ClientStatsCache.unspentPoints() > 0;
             case SKILLS -> ClientSkillTree.freePoints() > 0;
-            case KEYS, DIARY -> false;
+            case KEYS, DIARY, CRAFTS -> false;
         };
     }
 
@@ -77,9 +76,10 @@ public enum NotebookPage {
         }
         Screen screen = switch (this) {
             case CHARACTER -> null;
-            case SKILLS -> new SkillTreeScreen();
+            case SKILLS -> new SkillsScreen();
             case KEYS -> new KeysScreen();
-            case DIARY -> new QuestJournalScreen();
+            case DIARY -> new DiaryScreen();
+            case CRAFTS -> new CraftsScreen();
         };
         opened();
         if (screen == null) {

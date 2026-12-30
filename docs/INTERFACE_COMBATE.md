@@ -1,6 +1,6 @@
 # Interface de combate: teclas, personagem, mochila e as telas do jogo
 
-> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 a T5 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10). Próxima: T6, as outras telas.
+> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 a T6 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10).
 > **Só UX.** O usuário tirou o balanceamento do Campeão deste plano (2026-12-30): aqui não se mede nem se muda número de chefe ou de skill.
 > **Texto de tela é só rótulo** (usuário, 2026-12-30): nada de frase que explica, dica nem "deixe vazio". O que a tela não mostra sozinha, o desenho resolve.
 > Esboços: `docs/referencias/interface/` (`python -m forge.gui.rascunho_caderno`, de `art/`). São para conversar, não são arte final.
@@ -321,8 +321,8 @@ Fotos do jogo: [mochila](referencias/interface/jogo/mochila.png), [atributos](re
 | Tecla | Abre |
 |---|---|
 | Tab | o caderno, na última página |
-| I, K, J | mochila, skills, diário |
-| fita lateral | personagem, skills, teclas, diário |
+| I, K, J, O | mochila, skills, diário, ofícios |
+| fita lateral | personagem, skills, teclas, diário, ofícios |
 
 - **Personagem e mochila:** o modelo gira com o mouse, e a peça da mochila debaixo do mouse aparece no corpo antes de vestir. Arrastar ou clicar leva; o botão
   direito faz a ação escrita na ficha (equipar, tirar, usar, dividir, guardar); Z X 4 5 em cima de um item o põe naquele lugar do cinto.
@@ -348,7 +348,6 @@ Fotos do jogo: [mochila](referencias/interface/jogo/mochila.png), [atributos](re
 
 **Ainda não**
 - Amuleto e anéis aparecem fechados: o jogo não tem nenhum (5.2).
-- As páginas de skills e do diário abrem pela fita, mas ainda são as telas antigas: T6.
 - A vara de pesca tem lugar nas ferramentas, e a pesca ainda não usa.
 
 ### T5. A HUD de luta (2026-12-30)
@@ -396,5 +395,33 @@ moldura; o usuário achou horrível, e com razão: o corpo já contava quase tud
 - **Prova:** `python -m forge lab foto hud,hud_mago`.
 
 **Ainda não**
-- Os mini-jogos da ferraria ainda têm a cara antiga: T6, com os ofícios.
 - Sangrando não tem ícone: no próprio jogador ele aparece no corpo, não na fila de estados em cima da vida.
+
+### T6. As outras telas (2026-12-30)
+Fotos do jogo: [skills](referencias/interface/jogo/skills.png), [diário](referencias/interface/jogo/diario.png), [contrato](referencias/interface/jogo/contrato.png), [ofícios](referencias/interface/jogo/oficios.png),
+[loja](referencias/interface/jogo/loja.png), [conversa](referencias/interface/jogo/conversa.png), [cartaz](referencias/interface/jogo/cartaz.png), [morte](referencias/interface/jogo/caiu.png), [ferraria](referencias/interface/jogo/ferraria.png).
+
+**Para o jogador**
+| Tela | O que faz |
+|---|---|
+| **Skills** (K) | a árvore a tinta, com as teclas embaixo. O + do nó gasta o ponto; a skill se arrasta da árvore para a tecla. A página da direita mostra a skill debaixo do mouse, com o que muda no próximo rank |
+| **Diário** (J) | as quests à esquerda e, embaixo, os contratos como os cartazes arrancados do quadro. Abertas, Concluídas e Facções nas abas. Um contrato abre na página da direita, com Desistir |
+| **Ofícios** (O, tecla nova) | a coleta numa página e o ofício na outra: nível, o que cada nível abre, receitas e ligas |
+| **Loja** | o livro-caixa: à esquerda o que se vende e o que se compra, à direita a conta. Compras e vendas na mesma conta, quantidade digitada, Máx, Vender tudo, e quanto sobra antes de fechar |
+| **Conversa** | uma tira de papel no pé da tela, com o retrato de quem fala; mouse ou 1 a 9. A HUD de luta sai da frente e o chat sobe |
+| **Cartaz da parede** | o mesmo cartaz de perto, com o que pede, quem recebe e o que paga |
+| **Morte** | uma página arrancada com o que derrubou o jogador, Levantar e Sair. Os botões demoram 1 s: quem morre clicando não levanta sem querer |
+| **Mini-jogos da ferraria** | os alvos da passada, a tecla do mergulho e o ângulo do rebolo no metal da HUD |
+
+**Saiu**
+- A janela de abas do K (Personagem, Skills), o diário antigo com a aba Ofícios e a lista de fala com botões do Minecraft.
+- Nenhuma tela do mod usa mais botão do Minecraft. Continuam dele: opções, pausa, criativo e as bancadas que ele já tinha (fabricar, fornalha).
+
+**Como foi feito**
+- `client/ui/SheetScreen` é a folha de 960x540 de que saem o caderno, a loja, a conversa, o cartaz e a morte; `TextColumn` é a coluna de texto que mede,
+  rola e quebra; `PosterNote` é o cartaz com o que se escreve ao lado, usado no diário e na parede.
+- `SkillPage` guarda o arrastar para as teclas, que a página de Skills e a de Teclas dividem.
+- O ícone do ofício vem do JSON (`profession/<id>.json`, `icon`). Sem esse campo, o caderno mostra um livro. O prêmio do cartaz vai em peças (moedas, experiência, itens), e o nome de
+  quem recebe também: a tela é que monta.
+- Protocolo 30: cliente e servidor atualizam juntos.
+- **Prova:** `python -m forge lab foto telas`. Os mini-jogos foram conferidos só no desenho, com a passada, o mergulho e o rebolo ligados pelo laboratório.

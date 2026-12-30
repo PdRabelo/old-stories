@@ -14,20 +14,38 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Servidor → cliente: abre o cartaz ampliado (o clique no cartaz da parede ou num contrato do diário). Tudo vem
  * pronto do servidor; o cliente só desenha.
  *
  * <p>{@code pos}: o cartaz da parede (o Aceitar manda de volta a posição). {@code quest}: a quest mostrada (o
- * Desistir manda de volta o id). {@code stamp}: "" | "accepted" | "ready" | "done" (o carimbo sobre o cartaz).
+ * Desistir manda de volta o id). {@code reward}: o que ela paga. {@code turnIn}: com
+ * quem se fala no fim, ou vazio. {@code stamp}: "" | "accepted" | "ready" | "done" (o carimbo sobre o cartaz).
  */
 public record OpenPosterPayload(PosterSummary summary, ResourceLocation quest, String title, String description,
-                                List<SyncQuestLogPayload.Objective> objectives, Component reward, Component turnIn,
+                                List<SyncQuestLogPayload.Objective> objectives, Reward reward, String turnIn,
                                 List<Component> notes, Button button, String stamp, Optional<BlockPos> pos)
         implements CustomPacketPayload {
 
     private static final int MAX_LINES = 16;
+
+    public record Reward(int coins, int xp, List<ItemStack> items) {
+        public boolean isEmpty() {
+            return coins == 0 && xp == 0 && items.isEmpty();
+        }
+
+        private static Reward read(RegistryFriendlyByteBuf buf) {
+            return new Reward(buf.readVarInt(), buf.readVarInt(), ItemStack.LIST_STREAM_CODEC.decode(buf));
+        }
+
+        private void write(RegistryFriendlyByteBuf buf) {
+            buf.writeVarInt(coins);
+            buf.writeVarInt(xp);
+            ItemStack.LIST_STREAM_CODEC.encode(buf, items);
+        }
+    }
 
     /** O botão de baixo além de Voltar. */
     public enum Button { NONE, ACCEPT, ABANDON }
@@ -50,8 +68,8 @@ public record OpenPosterPayload(PosterSummary summary, ResourceLocation quest, S
             buf.writeVarInt(objective.progress());
             buf.writeVarInt(objective.required());
         }
-        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, reward);
-        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, turnIn);
+        reward.write(buf);
+        buf.writeUtf(turnIn);
         int lines = Math.min(notes.size(), MAX_LINES);
         buf.writeVarInt(lines);
         for (int i = 0; i < lines; i++) {
@@ -74,8 +92,8 @@ public record OpenPosterPayload(PosterSummary summary, ResourceLocation quest, S
             Component label = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
             objectives.add(new SyncQuestLogPayload.Objective(label, buf.readVarInt(), buf.readVarInt()));
         }
-        Component reward = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
-        Component turnIn = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
+        Reward reward = Reward.read(buf);
+        String turnIn = buf.readUtf();
         int lines = Math.min(buf.readVarInt(), MAX_LINES);
         List<Component> notes = new ArrayList<>(lines);
         for (int i = 0; i < lines; i++) {

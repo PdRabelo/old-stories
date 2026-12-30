@@ -40,6 +40,8 @@ public final class ClientKeys {
             new KeyMapping("key.oldstories.dodge", InputConstants.KEY_LALT, CATEGORY);
     public static final KeyMapping QUEST_JOURNAL =
             new KeyMapping("key.oldstories.quest_journal", InputConstants.KEY_J, CATEGORY);
+    public static final KeyMapping CRAFTS =
+            new KeyMapping("key.oldstories.crafts", InputConstants.KEY_O, CATEGORY);
     /** Sai do modo oficina, ou entra na oficina mais perto (docs/OFICIOS_FERRARIA.md 6.4). */
     public static final KeyMapping WORKSHOP =
             new KeyMapping("key.oldstories.workshop", InputConstants.KEY_G, CATEGORY);
@@ -62,6 +64,7 @@ public final class ClientKeys {
         event.register(TOGGLE_COMBAT);
         event.register(DODGE);
         event.register(QUEST_JOURNAL);
+        event.register(CRAFTS);
         event.register(WORKSHOP);
         event.register(BAG);
         FightKeys.register(event);
@@ -198,6 +201,7 @@ public final class ClientKeys {
         openWith(mc, KEYS, NotebookPage.KEYS, free);
         openWith(mc, BAG, NotebookPage.CHARACTER, free);
         openWith(mc, QUEST_JOURNAL, NotebookPage.DIARY, free);
+        openWith(mc, CRAFTS, NotebookPage.CRAFTS, free);
     }
 
     private static void openWith(Minecraft mc, KeyMapping key, NotebookPage page, boolean free) {

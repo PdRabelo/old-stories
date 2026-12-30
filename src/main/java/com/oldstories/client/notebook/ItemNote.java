@@ -24,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /** A ficha do item, no bilhete da página: o nome, os números contra o que está no corpo, os requisitos e o que o botão direito faz. */
-final class ItemNote {
+public final class ItemNote {
     private ItemNote() {}
 
     private static final int LINE = 16;
@@ -44,7 +44,7 @@ final class ItemNote {
      * @param worn o que ocupa o lugar para onde o item iria (vazio = nada a comparar)
      * @param action o que o botão direito faz, ou null
      */
-    static void draw(GuiGraphics g, LocalPlayer player, int[] at, ItemStack stack, ItemStack worn, Component action) {
+    public static void draw(GuiGraphics g, LocalPlayer player, int[] at, ItemStack stack, ItemStack worn, Component action) {
         int x = at[0], y = at[1], w = at[2], h = at[3];
         InterfaceArt.sprite(g, "caderno/lugar", x + 16, y + 18, 76, 76);
         InterfaceArt.icon(g, stack, x + 22, y + 24, 64, false);
@@ -103,6 +103,12 @@ final class ItemNote {
             InterfaceArt.text(g, action, x + w - 18 - aw, y + h - 26, InterfaceArt.INK_SOFT);
             InterfaceArt.symbol(g, "mouse_direito", x + w - 30 - aw, y + h - 21, InterfaceArt.INK_SOFT);
         }
+    }
+
+    /** Há o que dizer do item além do nome. */
+    public static boolean tells(LocalPlayer player, ItemStack stack) {
+        EquipmentDefinition def = EquipmentDefinition.of(stack);
+        return def != null || !words(player, stack, null).isEmpty();
     }
 
     private static void name(GuiGraphics g, ItemStack stack, String quality, int refine, int x, int y, int room) {

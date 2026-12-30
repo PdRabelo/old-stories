@@ -14,7 +14,6 @@ import com.oldstories.client.FightKeys;
 import com.oldstories.client.SkillPair;
 import com.oldstories.client.ui.InterfaceArt;
 import com.oldstories.client.ui.InterfaceLayout;
-import com.oldstories.network.SkillTreeActionPayload;
 import com.oldstories.network.SyncSkillTreePayload;
 import com.oldstories.network.SyncSkillTreePayload.NodeView;
 import com.oldstories.player.ClassDefinition;
@@ -30,34 +29,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * A página das teclas (docs/INTERFACE_COMBATE.md 3): à esquerda a mão no teclado e o mouse, com o que cada tecla solta; à direita as
  * skills aprendidas e as duas da tecla escolhida. As skills se arrastam para as teclas; o direito tira. A letra de uma tecla, clicada,
  * espera a tecla nova.
  */
-public final class KeysScreen extends NotebookScreen {
-    private static final int DRAG_AFTER = 4;
+public final class KeysScreen extends SkillPage {
     private static final int GRID_COLUMNS = 6;
     private static final int GRID_ROWS = 2;
-    private static final int DRAGGED_Z = 560;
 
     /** Uma tecla desenhada: a do teclado no lugar dela, ou, fora do desenho, a que o jogador escolheu. */
     private record Cap(InputConstants.Key key, int x, int y, int w, int h) {}
 
-    /**
-     * Onde uma skill está ou pode cair. {@code place} é o lugar da barra ({@link ClassDefinition#SKILL_PLACES}); {@code onCap} = numa
-     * tecla, e não num dos dois quadros grandes da tecla escolhida.
-     */
-    private record Seat(int place, int x, int y, int w, int h, boolean onCap) {}
-
-    private record Listed(NodeView node, int x, int y, int size) {}
-
     private final List<Cap> board = new ArrayList<>();
-    private final List<Seat> seats = new ArrayList<>();
-    /** As skills da lista que estão à vista. */
-    private final List<Listed> listed = new ArrayList<>();
     @Nullable
     private KeyMapping chosen = FightKeys.skill(0);
     /** A tecla que espera o aperto que vai ficar no lugar dela. */
@@ -67,13 +52,6 @@ public final class KeysScreen extends NotebookScreen {
 
     @Nullable
     private NodeView hovered;
-    /** A skill apertada, de onde ela veio (-1 = da lista) e se já está sendo arrastada. */
-    @Nullable
-    private ResourceLocation lifted;
-    private int liftedFrom = -1;
-    private double liftX, liftY;
-    private boolean dragging;
-
     public KeysScreen() {
         super(NotebookPage.KEYS);
     }
@@ -95,7 +73,6 @@ public final class KeysScreen extends NotebookScreen {
         int[] thumb = InterfaceLayout.ints("teclas.polegar");
         board.add(new Cap(key(InputConstants.KEY_LALT), start[0], thumb[0], thumb[1], 36));
         board.add(new Cap(key(InputConstants.KEY_SPACE), start[0] + thumb[1] + 6, thumb[0], thumb[2], 36));
-        PacketDistributor.sendToServer(SkillTreeActionPayload.REQUEST);
     }
 
     private static InputConstants.Key key(int code) {
@@ -125,48 +102,13 @@ public final class KeysScreen extends NotebookScreen {
                 || key.equals(o.keyRight.getKey());
     }
 
-    @Nullable
-    private static NodeView skillAt(int place) {
-        return ClientSkillTree.node(ClientSkillTree.barSlot(place));
-    }
-
-    private static int second(int slot) {
-        return slot + ClassDefinition.SKILL_BAR_SIZE;
-    }
-
-    private static ItemStack icon(NodeView node) {
-        return new ItemStack(BuiltInRegistries.ITEM.get(node.icon()));
-    }
-
-    /** A tecla que solta a skill, ou null. */
-    @Nullable
-    private static KeyMapping keyOf(ResourceLocation skill) {
-        for (int place = 0; place < ClassDefinition.SKILL_PLACES; place++) {
-            if (skill.equals(ClientSkillTree.barSlot(place))) {
-                return FightKeys.skill(place % ClassDefinition.SKILL_BAR_SIZE);
-            }
-        }
-        return null;
-    }
-
     // --- Desenho ---
 
     @Override
-    protected void renderPage(GuiGraphics g) {
-        seats.clear();
-        listed.clear();
+    protected void renderSkills(GuiGraphics g) {
         hovered = null;
         keyboardSide(g);
         skillsSide(g);
-        if (dragging) {
-            NodeView node = ClientSkillTree.node(lifted);
-            if (node != null) {
-                g.pose().pushPose();
-                g.pose().translate(0, 0, DRAGGED_Z);
-                InterfaceArt.icon(g, icon(node), (int) mouseX - 16, (int) mouseY - 16, 32, false);
-                g.pose().popPose();
-            }
-        }
     }
 
     private void keyboardSide(GuiGraphics g) {
@@ -254,14 +196,7 @@ public final class KeysScreen extends NotebookScreen {
                 InterfaceArt.icon(g, icon(first), x, y, 32, false);
             }
             if (then != null) {
-                int cx = cap.x + cap.w - 20;
-                int cy = cap.y + cap.h - 21;
-                seats.add(new Seat(second(slot), cx, cy, 21, 21, true));
-                g.pose().pushPose();
-                g.pose().translate(0, 0, 200);
-                InterfaceArt.sprite(g, "caderno/lugar_mouse", cx, cy, 21, 21);
-                InterfaceArt.icon(g, icon(then), cx + 2, cy + 2, 16, false);
-                g.pose().popPose();
+                ear(g, then, slot, cap.x + cap.w - 20, cap.y + cap.h - 21);
             }
             return;
         }
@@ -380,12 +315,7 @@ public final class KeysScreen extends NotebookScreen {
                 }
             });
         }
-        if (lastScroll() > 0) {
-            int tall = grid[3] * GRID_ROWS - 8;
-            int pin = tall * GRID_ROWS / (GRID_ROWS + lastScroll());
-            InterfaceArt.sprite(g, "caderno/rolagem", right - 10, grid[1], 9, tall);
-            InterfaceArt.sprite(g, "caderno/rolagem_pino", right - 10, grid[1] + (tall - pin) * scroll / lastScroll(), 9, pin);
-        }
+        scrollbar(g, right - 10, grid[1], grid[3] * GRID_ROWS - 8, scroll, lastScroll(), GRID_ROWS);
         if (chosen != null) {
             pair(g, slot, first, left, right, center);
         }
@@ -490,29 +420,6 @@ public final class KeysScreen extends NotebookScreen {
 
     // --- Mouse ---
 
-    /** O lugar debaixo do mouse, ou null. O último desenhado está por cima. */
-    @Nullable
-    private Seat seatAtMouse() {
-        for (int i = seats.size() - 1; i >= 0; i--) {
-            Seat seat = seats.get(i);
-            if (hovers(seat.x, seat.y, seat.w, seat.h)) {
-                return seat;
-            }
-        }
-        return null;
-    }
-
-    /** A skill da lista debaixo do mouse, ou null. */
-    @Nullable
-    private ResourceLocation listedAtMouse() {
-        for (Listed at : listed) {
-            if (hovers(at.x, at.y, at.size, at.size)) {
-                return at.node.skill();
-            }
-        }
-        return null;
-    }
-
     @Override
     public boolean mouseClicked(double guiX, double guiY, int button) {
         if (waiting != null) {
@@ -527,35 +434,18 @@ public final class KeysScreen extends NotebookScreen {
     }
 
     @Override
-    protected boolean pageClicked(int button) {
-        Seat seat = seatAtMouse();
-        ResourceLocation fromList = seat != null ? null : listedAtMouse();
-        if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
-            int place = seat != null ? seat.place : fromList == null ? -1 : placeOf(fromList);
-            if (place >= 0 && place < ClassDefinition.SKILL_BAR_SIZE && seat != null && seat.onCap && skillAt(second(place)) != null) {
-                place = second(place);                             // numa tecla com duas, sai a segunda primeiro
-            }
-            if (place >= 0 && ClientSkillTree.barSlot(place) != null) {
-                put(place, null);
-                sound(SoundEvents.BUNDLE_REMOVE_ONE, 1F);
-            }
-            return true;
-        }
-        if (button != InputConstants.MOUSE_BUTTON_LEFT) {
-            return false;
-        }
+    protected void pressedAt(@Nullable Seat seat, @Nullable ResourceLocation fromList) {
         for (KeyMapping mapping : FightKeys.shown()) {
             if (overCap(mapping)) {
                 chosen = mapping;
                 sound(SoundEvents.UI_BUTTON_CLICK.value(), 1F);
             }
         }
-        liftedFrom = seat == null ? -1 : seat.place;
-        lifted = seat != null ? ClientSkillTree.barSlot(seat.place) : fromList;
-        liftX = mouseX;
-        liftY = mouseY;
-        dragging = false;
-        return true;
+    }
+
+    @Override
+    protected void droppedOn(int slot) {
+        chosen = FightKeys.skill(slot);
     }
 
     private boolean overCap(KeyMapping mapping) {
@@ -566,68 +456,12 @@ public final class KeysScreen extends NotebookScreen {
         }
         int slot = FightKeys.slotOf(mapping);
         Seat seat = seatAtMouse();
-        return seat != null && slot >= 0 && seat.onCap && seat.place % ClassDefinition.SKILL_BAR_SIZE == slot;
+        return seat != null && slot >= 0 && seat.onCap() && seat.place() % ClassDefinition.SKILL_BAR_SIZE == slot;
     }
 
     @Override
-    protected boolean pageDragged(int button, double dx, double dy) {
-        if (lifted != null && !dragging && Math.max(Math.abs(mouseX - liftX), Math.abs(mouseY - liftY)) > DRAG_AFTER) {
-            dragging = true;
-            sound(SoundEvents.BUNDLE_REMOVE_ONE, 1F);
-        }
-        return true;
-    }
-
-    @Override
-    protected boolean pageReleased(int button) {
-        ResourceLocation skill = lifted;
-        lifted = null;
-        if (!dragging || skill == null) {
-            return false;
-        }
-        dragging = false;
-        Seat seat = seatAtMouse();
-        if (seat == null) {
-            if (liftedFrom >= 0) {
-                put(liftedFrom, null);                             // largou fora: sai da tecla
-            }
-            return true;
-        }
-        int place = seat.place;                                    // numa tecla: na vaga dela; nos dois quadros grandes: onde soltou
-        int slot = place % ClassDefinition.SKILL_BAR_SIZE;
-        if (seat.onCap && place == slot && ClientSkillTree.barSlot(slot) != null && ClientSkillTree.barSlot(second(slot)) == null
-                && liftedFrom != slot) {
-            place = second(slot);
-        }
-        if (place != liftedFrom) {
-            ResourceLocation previous = ClientSkillTree.barSlot(place);
-            int from = liftedFrom >= 0 ? liftedFrom : placeOf(skill);
-            put(place, skill);
-            if (from >= 0 && from != place) {
-                put(from, previous);                               // o que estava lá vai para onde ela estava
-            }
-        }
-        chosen = FightKeys.skill(slot);
-        sound(SoundEvents.BUNDLE_INSERT, 1F);
-        return true;
-    }
-
-    private static int placeOf(ResourceLocation skill) {
-        for (int place = 0; place < ClassDefinition.SKILL_PLACES; place++) {
-            if (skill.equals(ClientSkillTree.barSlot(place))) {
-                return place;
-            }
-        }
-        return -1;
-    }
-
-    private static void put(int place, @Nullable ResourceLocation skill) {
-        PacketDistributor.sendToServer(SkillTreeActionPayload.setBar(place, skill));
-    }
-
-    @Override
-    public boolean mouseScrolled(double guiX, double guiY, double scrollX, double scrollY) {
-        scroll = Math.max(0, Math.min(lastScroll(), scroll - (int) Math.signum(scrollY)));
+    protected boolean pageScrolled(int by) {
+        scroll = Math.max(0, Math.min(lastScroll(), scroll + by));
         return true;
     }
 
@@ -658,12 +492,6 @@ public final class KeysScreen extends NotebookScreen {
     @Override
     public JsonObject measure() {
         JsonObject out = super.measure();
-        for (Seat seat : seats) {
-            out.add((seat.onCap ? "tecla_" : "par_") + seat.place, guiPoint(seat.x + seat.w / 2.0, seat.y + seat.h / 2.0));
-        }
-        for (Listed at : listed) {
-            out.add("skill_" + at.node.skill().getPath(), guiPoint(at.x + at.size / 2.0, at.y + at.size / 2.0));
-        }
         out.add("fora", guiPoint(InterfaceLayout.ints("teclas.ficha")[0] + 20, InterfaceLayout.number("teclas.botoes_y") + 10));
         out.addProperty("espera", waiting == null ? "" : waiting.getName());
         out.addProperty("escolhida", chosen == null ? "" : chosen.getName());

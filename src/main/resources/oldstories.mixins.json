@@ -10,6 +10,7 @@
   ],
   "client": [
     "client.CameraMixin",
+    "client.DeathScreenAccessor",
     "client.EntityMixin",
     "client.EntityRenderDispatcherMixin",
     "client.GameRendererMixin",

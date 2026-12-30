@@ -1,6 +1,6 @@
 """python -m forge.gui.pecas [tela ...]    escreve o pacote em out/gui/pecas/pack e as prévias em docs/referencias/interface/pecas/
 
-Telas: letra, papel, metal, personagem, atributos, teclas, luta, notebook. `instalar` leva o pacote para o mod, sem prévia."""
+Telas: letra, papel, metal, livros, personagem, atributos, teclas, luta, notebook. `instalar` leva o pacote para o mod, sem prévia."""
 import json
 import sys
 
@@ -40,7 +40,8 @@ def _notebook():
 
 TELAS = {"letra": lambda: R.ampliar(telas.folha_letra()), "papel": lambda: R.ampliar(telas.folha_papel()), "metal": lambda: R.ampliar(telas.folha_metal()),
          "personagem": lambda: _com_modelo(telas.personagem(), "escudo"), "atributos": lambda: _com_modelo(telas.atributos(), "espadao"),
-         "teclas": lambda: R.ampliar(telas.teclas()), "luta": lambda: R.ampliar(telas.luta()), "notebook": _notebook}
+         "teclas": lambda: R.ampliar(telas.teclas()), "luta": lambda: R.ampliar(telas.luta()), "notebook": _notebook,
+         "livros": lambda: R.ampliar(telas.folha_livros())}
 
 
 def confere():

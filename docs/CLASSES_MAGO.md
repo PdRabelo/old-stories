@@ -445,6 +445,9 @@ Pendente:
 
 ### C2: a tela da árvore (2026-12-21, Java sem compilar)
 
+> A tela mudou em 2026-12-30: hoje é a página Skills do caderno (`client/notebook/SkillsScreen.java`; `INTERFACE_COMBATE.md`, T6).
+> As regras da árvore abaixo continuam valendo.
+
 **Feito:**
 - **Aba Skills na janela do K:** o K já abria a ficha do personagem, então a árvore virou a segunda aba da mesma
   janela (`client/screen/SkillTreeScreen.java`, abas em `CharacterTabs.java`). O K abre a última aba usada; há uma

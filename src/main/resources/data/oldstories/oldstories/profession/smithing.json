@@ -1,6 +1,7 @@
 {
   "name": "Ferraria",
   "kind": "craft",
+  "icon": "oldstories:smith_hammer",
   "description": "Fundir, martelar, temperar e amolar. Armas e placas feitas à mão, com a sua marca.",
   "max_level": 50,
   "xp": {"base": 40, "exponent": 1.3},

@@ -17,10 +17,10 @@ import com.oldstories.client.render.DamageNumberRenderer;
 import com.oldstories.client.render.GeoRpgMobRenderer;
 import com.oldstories.client.render.PosterRenderer;
 import com.oldstories.client.render.TexturedHumanoidRenderer;
+import com.oldstories.client.notebook.DiaryScreen;
 import com.oldstories.client.screen.DialogueScreen;
+import com.oldstories.client.screen.FallenScreen;
 import com.oldstories.client.screen.PosterScreen;
-import com.oldstories.client.screen.QuestJournalScreen;
-import net.minecraft.client.gui.screens.Screen;
 import com.oldstories.client.screen.ShopScreen;
 import com.oldstories.network.ClientBridge;
 import com.oldstories.combat.CombatMode;
@@ -84,6 +84,14 @@ public class OldStoriesClient {
             VanillaGuiLayers.JUMP_METER,
             VanillaGuiLayers.SELECTED_ITEM_NAME,
             VanillaGuiLayers.OVERLAY_MESSAGE);
+
+    /** O que continua na tela enquanto se fala com alguém: a HUD de luta sai da frente da tira. */
+    private static final Set<ResourceLocation> KEPT_WHILE_TALKING = Set.of(
+            VanillaGuiLayers.CAMERA_OVERLAYS,
+            VanillaGuiLayers.CHAT,
+            VanillaGuiLayers.SUBTITLE_OVERLAY,
+            StatsHud.HURT_ID,
+            FxClient.SCREEN_LAYER);
 
     /** Acima disto a peça brilha no desenho (só visual; a regra de "quente" é do servidor, no JSON da oficina). */
     public static final float HOT_GLOW = 25F;
@@ -208,6 +216,7 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.notebook.BagScreen::onOpening);   // o caderno no lugar do inventário
+        NeoForge.EVENT_BUS.addListener(FallenScreen::onOpening);                               // e a página arrancada no lugar da morte
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.notebook.BagScreen::onToast);
         NeoForge.EVENT_BUS.addListener(FightKeys::onInteractionKey);     // o botão direito pode ser uma skill
         NeoForge.EVENT_BUS.addListener(FightKeys::onScroll);
@@ -262,10 +271,11 @@ public class OldStoriesClient {
         ClientBridge.projectileTick = FxClient::projectileTick;
         ClientBridge.openDialogue = payload -> Minecraft.getInstance().setScreen(new DialogueScreen(payload));
         ClientBridge.openPoster = payload -> {
-            Minecraft mc = Minecraft.getInstance();
-            Screen parent = mc.screen instanceof PosterScreen poster ? poster.parent()
-                    : mc.screen instanceof QuestJournalScreen ? mc.screen : null;
-            mc.setScreen(new PosterScreen(payload, parent));
+            if (Minecraft.getInstance().screen instanceof DiaryScreen diary) {
+                diary.show(payload);                              // o diário pediu o contrato: a página dele o mostra
+            } else {
+                Minecraft.getInstance().setScreen(new PosterScreen(payload));
+            }
         };
         ClientBridge.openShop = payload -> {
             // Depois de um negócio o servidor manda a loja de novo: atualiza a tela aberta.
@@ -292,7 +302,8 @@ public class OldStoriesClient {
                 com.oldstories.client.hud.WorkshopHud::render);                            // modo oficina
         event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.RentalHud.ID,
                 com.oldstories.client.hud.RentalHud::render);                              // cronômetro do aluguel
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, ClientSmithing.HUD, ClientSmithing::render);  // mini-jogos
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.hud.SmithingHud.ID,
+                com.oldstories.client.hud.SmithingHud::render);                           // mini-jogos da ferraria
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.melee.MeleeReachHud.ID,
                 com.oldstories.client.melee.MeleeReachHud::render);                       // alcance do golpe
         event.registerAbove(VanillaGuiLayers.CHAT, AimHud.ID, AimHud::render);                // fôlego, conjuração, tecla de usar
@@ -342,7 +353,8 @@ public class OldStoriesClient {
     }
 
     private static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
-        if (HIDDEN_VANILLA_LAYERS.contains(event.getName())
+        if (Minecraft.getInstance().screen instanceof DialogueScreen && !KEPT_WHILE_TALKING.contains(event.getName())
+                || HIDDEN_VANILLA_LAYERS.contains(event.getName())
                 || SkillBarHud.isShown(Minecraft.getInstance()) && HIDDEN_BY_THE_BAR.contains(event.getName())
                 || VanillaGuiLayers.TAB_LIST.equals(event.getName()) && ClientKeys.hidesPlayerList(Minecraft.getInstance())) {
             event.setCanceled(true);

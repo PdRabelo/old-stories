@@ -9,6 +9,7 @@
     python -m forge lab foto lugares            os papéis do inventário: pegar, equipar, colher, construir, oficina
     python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
     python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
+    python -m forge lab foto telas              skills, diário, ofícios, conversa, loja, cartaz, morte e mini-jogos da ferraria
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
 O servidor sem tela mede a luta, mas não vê: a fita que cai, a cor do chat, a barra do chefe. Aqui o Python monta a cena
@@ -650,7 +651,8 @@ def caderno(e: Estudio) -> None:
     onde = lambda i: next((k for k, v in tudo().items() if v == i), None)
 
     # a página, nas duas escalas
-    mede("0_janela", janela=[1856, 1010], camera="first_person", ticks=10)
+    mede("0_janela", janela=[1856, 1010], camera="first_person", fechar=True, clicar=[K + "bag"], ticks=10)
+    mede("0_fecha", fechar=True)
     mede("1_personagem", clicar=[K + "notebook"], ticks=10)
     confere("Tab abre o caderno na página do personagem", m["tela"] == "BagScreen" and "lugar_0" in m["caderno"], m["tela"])
     mede("1_machado", mouse=ponto(f"lugar_{onde('iron_war_axe')}"), ticks=4)
@@ -716,10 +718,10 @@ def caderno(e: Estudio) -> None:
     clica("5_teclas", "fita_teclas", ticks=6)
     confere("a fita das teclas abre a página delas", m["tela"] == "KeysScreen", m["tela"])
     clica("5_skills", "fita_skills", ticks=6)
-    confere("a fita das skills abre a árvore", m["tela"] == "SkillTreeScreen", m["tela"])
+    confere("a fita das skills abre a árvore", m["tela"] == "SkillsScreen", m["tela"])
     mede("5_fecha", fechar=True)
     mede("5_tab", clicar=[K + "notebook"], ticks=6)
-    confere("Tab volta na última página", m["tela"] == "SkillTreeScreen", m["tela"])
+    confere("Tab volta na última página", m["tela"] == "SkillsScreen", m["tela"])
     mede("5_mochila", tecla_tela=73, ticks=6)
     confere("I leva para a mochila", m["tela"] == "BagScreen", m["tela"])
     mede("5_sai", tecla_tela=73, ticks=4)
@@ -1007,25 +1009,24 @@ def duas_skills(e: Estudio) -> None:
 
     # segurar a tecla não gasta as duas (com mana para a segunda, senão não prova nada)
     e.cmd("lab encher")
-    m = mede("7_segura", "skill_1", ticks=8, teclas=[K + "skill_1"])
-    m = mede("7_segurando", "skill_1", ticks=8)
+    m = mede("7_segura", "skill_1", ticks=8, teclas=[K + "skill_1"], sem_foto=True)
+    m = mede("7_segurando", "skill_1", ticks=8, sem_foto=True)
     confere("segurar não solta a segunda", m["mostra"][UM] == dois(UM) and m["recargas"][dois(UM)] == 0, (m["mostra"][UM], m["recargas"][UM::10]))
-    m = mede("7_solta", ticks=3, teclas=[])
+    m = mede("7_solta", ticks=3, teclas=[], sem_foto=True)
     e.cmd("lab esvaziar")
-    m = mede("7_sem_mana", "skill_1", ticks=4)
+    m = mede("7_sem_mana", "skill_1", ticks=4, sem_foto=True)
     confere("sem mana, o toque não tira a segunda da tecla", m["mostra"][UM] == dois(UM), m["mostra"][UM])
     e.cmd("lab encher")
-    m = mede("7_segunda", "skill_1", ticks=26)
+    m = mede("7_segunda", "skill_1", ticks=26, sem_foto=True)
     confere("o aperto novo solta a segunda", m["recargas"][dois(UM)] > 0, m["recargas"][UM::10])
     confere("os pares ficam no save", re.search(r'bar_second: \["oldstories:ley_line"', e.cmd(f"data get entity {j}")) is not None, "bar_second")
 
     # a tela
     m = e.medir("8_arvore", clicar=[K + "skills"], ticks=8)
-    confere("K abre a árvore", m["tela"] == "SkillTreeScreen", m["tela"])
-    esq, alto = (m["largura"] - 344) // 2, (m["altura"] - 238) // 2 + 9
-    lugar = lambda p: [esq + 72 + p % 10 * 20 + 10, alto + 187 + p // 10 * 22 + 10]
+    confere("K abre a árvore", m["tela"] == "SkillsScreen", m["tela"])
+    onde = m["caderno"]
+    lugar = lambda p: onde[f"tecla_{p}"]
     e.foto("9_segunda", mouse=lugar(dois(E)), ticks=4)
-    e.foto("9_vazia", mouse=lugar(dois(5)), ticks=4)
     e.foto("9_arrastando", arrastar=[*lugar(DIR), *lugar(dois(E))], segurar=True, ticks=4)
     m = e.medir("9_trocou", arrastar=[*lugar(DIR), *lugar(dois(E))], ticks=12)
     confere("arrastar troca as duas de lugar", m["barra"][dois(E)] == "wind_blade" and m["barra"][DIR] == "whirlwind", (m["barra"][dois(E)], m["barra"][DIR]))
@@ -1267,8 +1268,175 @@ def estados(e: Estudio) -> None:
     h.fim()
 
 
+def telas(e: Estudio) -> None:
+    """As telas da T6: skills, diário, ofícios, conversa, loja, cartaz de perto, morte e os mini-jogos da ferraria."""
+    h = _Hud(e)
+    j, K = e.j, _Hud.K
+    ESQ, DIR = 0, 1
+    m: dict = {}
+
+    def mede(nome: str, **mais) -> dict:
+        nonlocal m
+        m = e.medir(nome, **{"ticks": 6, **mais})
+        return m
+
+    ponto = lambda nome: m["caderno"][nome]
+    clica = lambda foto, nome, botao=ESQ, **mais: mede(foto, clique=[*ponto(nome), botao], **mais)
+    arrasta = lambda foto, de, para, **mais: mede(foto, arrastar=[*ponto(de), *ponto(para)], **{"ticks": 10, **mais})
+    moedas = lambda: int(h.numero("oldstories coins add 0"))
+
+    e.cmd(f"clear {j}")
+    for c in ("setlevel 20", "class set oldstories:warrior", "skill reset", "skill points add 12"):
+        e.como(f"oldstories {c}")
+    for n in range(1, 11):
+        e.como(f"oldstories skill bar {n}")
+    e.cmd(f"effect give {j} minecraft:instant_health 1 12 true")
+
+    # --- as skills
+    mede("0_janela", janela=[1920, 1080], camera="first_person", ticks=16)
+    mede("1_skills", clicar=[K + "skills"], ticks=12)
+    h.confere("K abre a página das skills", m["tela"] == "SkillsScreen" and "tecla_8" in m["caderno"], m["tela"])
+    mais = [k for k in m["caderno"] if k.startswith("mais_")]
+    h.confere("há skill para aprender", bool(mais), mais)
+    skill = "warrior_charge" if "mais_warrior_charge" in mais else mais[0][5:]
+    antes = e.como("oldstories skill tree")
+    clica("1_mais", f"mais_{skill}", ticks=10)
+    h.confere("o + aprende", e.como("oldstories skill tree") != antes, skill)
+    clica("1_sobe", "aprender", ticks=10) if "aprender" in m["caderno"] else None
+    arrastaveis = [k for k in m["caderno"] if k.startswith("skill_")]
+    e.foto("1_no_ar", arrastar=[*ponto(f"skill_{skill}"), *ponto("tecla_4")], segurar=True, ticks=4)
+    arrasta("1_tecla", f"skill_{skill}", "tecla_4")
+    h.confere("arrastar da árvore para a tecla", m["barra"][4] == skill, m["barra"])
+    clica("1_tira", "tecla_4", DIR, ticks=8)
+    h.confere("o direito tira", m["barra"][4] == "", m["barra"])
+    mede("1_passiva", mouse=ponto(arrastaveis[0]))
+    e.como("oldstories class set oldstories:mage")
+    e.como("oldstories skill points add 60")
+    for s, n in (("arcane_bolt", 5), ("fireball", 3), ("wind_blade", 5), ("whirlwind", 1), ("water_bubble", 2)):
+        e.como(f"oldstories skill learn oldstories:{s} {n}")
+    mede("1_mago", ticks=14)
+    clica("1_mago_bola", "skill_fireball", ticks=8)
+    mede("1_fecha", tecla_tela=75)
+    h.confere("K de novo fecha", m["tela"] == "", m["tela"])
+
+    # --- o diário e os contratos
+    for q in ("primeira_caneca", "elemental_trial", "material_para_o_barril", "gargula_de_torre", "lobos_corrompidos", "wendigo"):
+        print("   ", q, e.como(f"oldstories quest start oldstories:{q}").strip()[:80])
+    mede("2_diario", clicar=[K + "quest_journal"], ticks=12)
+    h.confere("J abre o diário", m["tela"] == "DiaryScreen", m["tela"])
+    quests = [k for k in m["caderno"] if k.startswith("quest_")]
+    h.confere("as quests estão na lista", len(quests) >= 2, quests)
+    clica("2_quest", quests[-1])
+    clica("2_contrato", "contrato_0", ticks=12)
+    h.confere("o contrato abre na página da direita", "desistir" in m["caderno"] and m["tela"] == "DiaryScreen", m["tela"])
+    tinha = sum(k.startswith("contrato_") for k in m["caderno"])
+    clica("2_desiste", "desistir", ticks=12)
+    h.confere("Desistir tira o cartaz", sum(k.startswith("contrato_") for k in m["caderno"]) == tinha - 1, tinha)
+    clica("2_concluidas", "filtro_done")
+    clica("2_faccoes", "filtro_factions")
+    clica("2_abertas", "filtro_open")
+
+    # --- os ofícios
+    clica("3_nenhum", "fita_oficios", ticks=8)
+    h.confere("a fita abre os ofícios", m["tela"] == "CraftsScreen", m["tela"])
+    for c in ("profession learn oldstories:mining", "profession learn oldstories:smithing", "profession setlevel oldstories:mining 12",
+              "profession setlevel oldstories:smithing 8", "profession xp oldstories:mining 300", "profession xp oldstories:smithing 200"):
+        print("   ", c, e.como(f"oldstories {c}").strip()[:80])
+    mede("3_oficios", ticks=10)
+    mede("3_fecha", tecla_tela=79)
+    h.confere("O fecha", m["tela"] == "", m["tela"])
+
+    # --- a conversa, e a loja aberta por ela
+    e.cmd(f"tp {j} 0.5 121 3.2 180 0")
+    e.como("oldstories npc spawn oldstories:merchant")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    e.como("oldstories coins set 142")
+    for item in ("leather 23", "coal 64", "coal 40", "iron_ingot 9", "oldstories:short_sword", "bone 12", "rotten_flesh 31", "string 5"):
+        e.cmd(f"give {j} {item}")
+    time.sleep(1.5)
+    mede("4_conversa", clicar=[K + "use"], olhar=[0.5, 122.2, 3.2], ticks=14)
+    h.confere("F no NPC abre a conversa", m["tela"] == "DialogueScreen" and "opcao_3" in m["caderno"], m["tela"])
+    mede("4_mira", mouse=ponto("opcao_2"))
+    mede("4_rumor", tecla_tela=50, ticks=12)
+    h.confere("a tecla 2 escolhe a segunda", m["tela"] == "DialogueScreen" and "opcao_2" not in m["caderno"], m["tela"])
+    clica("4_acaba", "opcao_1", ticks=12)
+    h.confere("a última resposta encerra", m["tela"] == "", m["tela"])
+    mede("4_de_novo", clicar=[K + "use"], olhar=[0.5, 122.2, 3.2], ticks=14)
+    clica("5_loja", "opcao_1", ticks=14)
+    h.confere("a conversa abre a loja", m["tela"] == "ShopScreen" and "comprar_0" in m["caderno"], m["tela"])
+    clica("5_compra", "comprar_0")
+    clica("5_compra2", "comprar_4")
+    clica("5_numero", "numero_1")
+    mede("5_digita", digitar="12", ticks=4)
+    clica("5_vende", "vender_0")
+    clica("5_maximo", "maximo_2")
+    mede("5_ficha", mouse=[ponto("comprar_2")[0] - 80 * 1920 / 960 / (1920 / m["largura"]), ponto("comprar_2")[1]])
+    m0 = moedas()
+    clica("5_fecha_conta", "confirmar", ticks=14)
+    h.confere("a conta fecha e zera", "numero_0" not in m["caderno"] and moedas() != m0, (m0, moedas()))
+    clica("5_tudo", "vender_tudo", ticks=8)
+    h.confere("vender tudo põe os pacotes, sem a espada", "numero_5" in m["caderno"], [k for k in m["caderno"] if k.startswith("numero_")])
+    clica("5_limpa", "limpar")
+    for _ in range(3):
+        clica("5_caro", "comprar_2")
+    h.confere("sem dinheiro não fecha", "confirmar" not in m["caderno"], moedas())
+    mede("5_sai", tecla_tela=256)
+    h.confere("Esc fecha a loja", m["tela"] == "", m["tela"])
+    e.como("oldstories npc remove")
+
+    # --- o cartaz da parede
+    e.cmd("fill -2 121 4 3 124 4 stone_bricks")
+    e.cmd("setblock 0 122 3 oldstories:quest_poster[facing=north]")
+    e.cmd(f"tp {j} 0.5 121 1.0 0 0")
+    alvo = [0.5, 122.5, 3.97]
+    e.foto("6_mira", olhar=alvo, ticks=6)
+    for q in ("gargula_de_torre", "gargulas_de_beiral", "lobos_corrompidos", "wendigo"):
+        e.como(f"oldstories quest reset oldstories:{q}")
+    print("   ", e.como("oldstories poster slot oldstories:guilda_campina 1").strip()[:90])     # contrato só se aceita na vaga de um quadro
+    mede("6_cartaz", clicar=[K + "use"], olhar=alvo, ticks=16)
+    h.confere("F no cartaz abre ele de perto", m["tela"] == "PosterScreen" and "aceitar" in m["caderno"], (m["tela"], list(m["caderno"])))
+    if "aceitar" in m["caderno"]:
+        clica("6_aceito", "aceitar", ticks=14)
+        h.confere("aceitar carimba", m["tela"] == "PosterScreen" and "aceitar" not in m["caderno"], m["tela"])
+    clica("6_volta", "voltar")
+    h.confere("Voltar fecha", m["tela"] == "", m["tela"])
+
+    # --- os mini-jogos da ferraria
+    e.cmd("fill -2 121 3 3 124 4 air")
+    e.cmd("setblock 0 121 3 anvil")
+    mede("7_passada", ferraria="passada", olhar=[0.5, 121.8, 3.5], ticks=30)
+    mede("7_batida", clicar=["key.attack"], ticks=3)
+    mede("7_fim", ferraria="fim")
+    mede("7_mergulho", ferraria="mergulho", teclas=["key.use"], ticks=6)
+    mede("7_fim2", ferraria="fim", teclas=[])
+    mede("7_amolar", ferraria="amolar", ticks=40)
+    mede("7_fim3", ferraria="fim")
+
+    # --- a morte
+    e.cmd("setblock 0 121 3 air")
+    e.cmd("gamerule showDeathMessages true")
+    e.cmd("summon zombie 0.5 121 3.5 {NoAI:1b,Tags:[\"algoz\"]}")
+    e.cmd(f"damage {j} 100000 minecraft:mob_attack by @e[tag=algoz,limit=1]")
+    mede("8_caiu", ticks=10)
+    h.confere("a morte abre a página arrancada", m["tela"] == "FallenScreen" and "levantar" not in m["caderno"], m["tela"])
+    mede("8_pronto", ticks=24)
+    h.confere("um segundo depois dá para levantar", "levantar" in m["caderno"] and "sair" in m["caderno"], list(m["caderno"]))
+    clica("8_levanta", "levantar", ticks=30)
+    h.confere("Levantar volta ao mundo", m["tela"] == "" and h.numero("data get entity @s Health") > 0, m["tela"])
+
+    e.cmd("gamerule showDeathMessages false")
+    e.cmd("kill @e[tag=algoz]")
+
+    # --- a janela menor
+    mede("9_janela", janela=[1280, 720], ticks=8)
+    mede("9_skills", clicar=[K + "skills"], ticks=8)
+    mede("9_fim", janela=[854, 480], ticks=6)
+    mede("9_fecha", fechar=True)
+    h.fim()
+
+
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
-         "hud_mago": hud_mago, "estados": estados}
+         "hud_mago": hud_mago, "estados": estados, "telas": telas}
 
 
 def rodar(nome: str) -> list[Path]:

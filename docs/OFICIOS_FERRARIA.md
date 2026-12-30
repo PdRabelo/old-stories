@@ -435,7 +435,7 @@ Um sistema só de conhecimento: o **esboço** ensina tanto uma **receita de arma
   Esboços podem ser vendidos entre jogadores (GDD §14).
 - **Um item só** (`smith_sketch`), com o que ele ensina num componente (`oldstories:sketch`: tipo e id). A dica diz
   o nome e o nível ("Esboço: Aço · ferraria 15").
-- O que o jogador sabe fica no anexo do jogador e aparece no diário: receitas na aba Ofícios, ligas no caderno.
+- O que o jogador sabe fica no anexo do jogador e aparece na página Ofícios do caderno (O): receitas e ligas (`INTERFACE_COMBATE.md`, T6).
 - A receita em JSON declara: família, materiais da bancada, nível mínimo, passadas (pontos e golpes), marcos de
   forma, janelas, degrau de têmpera e o item final por material. A liga declara: ingredientes, nível, metal que
   sai.

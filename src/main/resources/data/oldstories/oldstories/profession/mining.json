@@ -1,6 +1,7 @@
 {
   "name": "Mineração",
   "kind": "gathering",
+  "icon": "oldstories:harvest_pick",
   "description": "Tirar minério e cristal da rocha. Quem minera bem tira mais de cada veio.",
   "max_level": 50,
   "xp": {

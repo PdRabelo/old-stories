@@ -12,6 +12,7 @@ import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientStatsCache;
 import com.oldstories.client.FightKeys;
 import com.oldstories.client.render.StatusIconRenderer;
+import com.oldstories.client.screen.DialogueScreen;
 import com.oldstories.client.ui.InterfaceArt;
 import com.oldstories.client.ui.InterfaceArt.Align;
 import com.oldstories.client.ui.InterfaceLayout;
@@ -246,9 +247,11 @@ public final class StatsHud {
         RenderSystem.disableBlend();
     }
 
-    /** O chat fica em cima das barras, sempre na mesma altura. */
+    /** O chat fica em cima das barras, sempre na mesma altura; numa conversa, em cima da tira. */
     public static void onChat(CustomizeGuiOverlayEvent.Chat event) {
-        if (isShown(Minecraft.getInstance())) {
+        if (Minecraft.getInstance().screen instanceof DialogueScreen talk) {
+            event.setPosY(Math.min(event.getPosY(), talk.chatFloor()));
+        } else if (isShown(Minecraft.getInstance())) {
             int top = InterfaceLayout.number("luta.estados") - 6;
             event.setPosY(Math.min(event.getPosY(), event.getGuiGraphics().guiHeight() - HudSheet.toGui(HudSheet.HEIGHT - top)));
         }

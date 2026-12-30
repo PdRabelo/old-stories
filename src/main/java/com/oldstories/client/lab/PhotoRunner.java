@@ -12,6 +12,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.oldstories.OldStories;
+import com.oldstories.client.ClientSmithing;
 import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientSkillTree;
 import com.oldstories.client.ClientTarget;
@@ -51,12 +52,14 @@ import net.neoforged.neoforge.common.NeoForge;
  * {@code third_person_front}), {@code "girar": [guinada, inclinação]} em graus, pelo mesmo caminho do mouse, {@code "teclas"}
  * seguradas até o próximo pedido, {@code "clicar"} (nomes das teclas), {@code "espera"} em ticks antes da foto e
  * {@code "medir": true}, que grava {@code <nome>.json} com a câmera, os olhos, o olhar, o que está sob a mira, a tela aberta, o
- * item em uso, a barra de skills, as teclas brilhando e o verbo da tecla de usar. {@code "brilhar": ticks} espera, até esse
+ * item em uso, a barra de skills, as teclas brilhando e o verbo da tecla de usar. {@code "sem_foto": true} só grava a medida,
+ * sem esperar quadros de renderização. {@code "brilhar": ticks} espera, até esse
  * limite, uma skill da barra voltar da recarga e brilhar. {@code "fechar": true} fecha a tela antes de apertar. Numa tela aberta, {@code "mouse": [x, y]}
  * põe o cursor do jogo ali (o de verdade não se mexe) e {@code "arrastar": [x, y, x2, y2]} arrasta de um ponto ao outro, na
  * escala da interface; com {@code "segurar": true}, sem soltar. {@code "clique": [x, y, botão]} clica, {@code "tecla_tela"} aperta uma
- * tecla do GLFW na tela e {@code "janela": [largura, altura]} muda o tamanho da janela, em px. Numa página do caderno, a medida traz
- * em {@code "caderno"} onde está cada coisa clicável.
+ * tecla do GLFW na tela e {@code "janela": [largura, altura]} muda o tamanho da janela, em px. {@code "digitar"} escreve um
+ * texto nela. Numa tela da folha (o caderno, a loja, a conversa...), a medida traz em {@code "caderno"} onde está cada coisa
+ * clicável. {@code "ferraria"} começa um mini-jogo da oficina só no cliente ({@code passada}, {@code mergulho}, {@code amolar}, {@code fim}).
  */
 final class PhotoRunner {
     private PhotoRunner() {}
@@ -102,7 +105,8 @@ final class PhotoRunner {
                 return;
             }
             if (pending != null) {
-                if (--delay > 0 || frames < MIN_FRAMES) {
+                boolean screenshot = !pending.has("sem_foto");
+                if (--delay > 0 || (screenshot && frames < MIN_FRAMES)) {
                     return;
                 }
                 if (pending.has("brilhar") && delay > -pending.get("brilhar").getAsInt() && !flashing(mc)) {
@@ -118,8 +122,10 @@ final class PhotoRunner {
                                 Integer.toString(missing), StandardCharsets.UTF_8);
                     }
                 }
-                try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-                    image.writeToFile(dir().resolve(pending.get("nome").getAsString() + ".png"));
+                if (screenshot) {
+                    try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                        image.writeToFile(dir().resolve(pending.get("nome").getAsString() + ".png"));
+                    }
                 }
                 if (pending.has("medir")) {
                     Files.writeString(dir().resolve(pending.get("nome").getAsString() + ".json"),
@@ -201,6 +207,12 @@ final class PhotoRunner {
         if (mc.screen != null && pending.has("tecla_tela")) {
             mc.screen.keyPressed(pending.get("tecla_tela").getAsInt(), 0, 0);
         }
+        if (mc.screen != null && pending.has("digitar")) {
+            pending.get("digitar").getAsString().chars().forEach(letter -> mc.screen.charTyped((char) letter, 0));
+        }
+        if (pending.has("ferraria")) {
+            smithing(player, pending.get("ferraria").getAsString());
+        }
         if (mc.screen != null && pending.has("arrastar")) {
             var way = pending.getAsJsonArray("arrastar");
             double x = way.get(2).getAsDouble();
@@ -235,6 +247,18 @@ final class PhotoRunner {
         }
     }
 
+    private static void smithing(LocalPlayer player, String game) {
+        var ahead = player.blockPosition().relative(player.getDirection(), 2);
+        switch (game) {
+            case "passada" -> ClientSmithing.startPass(new com.oldstories.network.StartPassPayload(ahead,
+                    java.util.List.of((byte) 0, (byte) 1, (byte) 0, (byte) 1, (byte) 0), java.util.List.of(-0.7F, 0.1F, 0.7F, -0.3F, 0.4F),
+                    16, 18, 9, 70, 140, 240));
+            case "mergulho" -> ClientSmithing.beginQuench(new com.oldstories.network.BeginQuenchPayload(ahead));
+            case "amolar" -> ClientSmithing.beginSharpen(new com.oldstories.network.BeginSharpenPayload(ahead, 100, 0.3F, 0.08F, 0.02F, 7L));
+            default -> ClientSmithing.end();
+        }
+    }
+
     /** O cursor que o jogo desenha, sem mexer no do sistema (o nome dos campos é o do ambiente de desenvolvimento). */
     private static void cursor(Minecraft mc, double x, double y) {
         try {
@@ -265,8 +289,8 @@ final class PhotoRunner {
         }
         // as teclas de luta ({@code lab foto teclas_luta})
         o.addProperty("tela", mc.screen == null ? "" : mc.screen.getClass().getSimpleName());
-        if (mc.screen instanceof com.oldstories.client.notebook.NotebookScreen notebook) {
-            o.add("caderno", notebook.measure());
+        if (mc.screen instanceof com.oldstories.client.ui.SheetScreen sheet) {
+            o.add("caderno", sheet.measure());
         }
         o.addProperty("combate", CombatMode.isLocalActive());
         o.addProperty("casa", player.getInventory().selected);

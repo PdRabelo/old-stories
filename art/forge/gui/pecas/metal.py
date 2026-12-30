@@ -195,6 +195,54 @@ def chapa():
     return Peca(im, 4)
 
 
+COBRE = [(62, 26, 12), (128, 58, 22), (196, 98, 34), (240, 150, 64), (255, 206, 130)]
+GELO = [(20, 40, 62), (36, 82, 120), (62, 132, 178), (112, 186, 224), (190, 232, 250)]
+
+
+def alvos():
+    """Onde o martelo cai: chapa quadrada = golpe plano, losango = golpe de borda. A cor e a forma dizem a mesma coisa."""
+    out, t = {}, 23
+    y, x = np.mgrid[0:t, 0:t]
+    c = t // 2
+    for nome, r, d in (("plano", COBRE, np.maximum(np.abs(x - c), np.abs(y - c)) * 1.3), ("borda", GELO, np.abs(x - c) + np.abs(y - c))):
+        k = 11.0 - d
+        s = relevo(np.minimum(np.maximum(k, 0), 4) * 1.1, r, 0.5, 0.22).astype(float)
+        s[k <= 1] = NOITE
+        s[(k > 1) & (k <= 2.3)] = r[4]
+        s[(k > 5.5)] = r[1]
+        s[(k > 7.5)] = r[4]
+        out["alvo_" + nome] = Peca(imagem(s, k > 0))
+    return out
+
+
+def amolar():
+    """O rebolo: o poço em pé, a faixa do ângulo certo e o ponteiro."""
+    out, t = {}, 20
+    b = borda(t, t)
+    s = np.zeros((t, t, 3))
+    s[:] = POCO[1]
+    s[b == 0], s[b == 1], s[b == 2] = NOITE, ACO[4], ACO[2]
+    s[b == 3] = (12, 11, 15)
+    out["poco"] = Peca(imagem(s), 5)
+    y, x = np.mgrid[0:12, 0:12]
+    s = np.zeros((12, 12, 3))
+    s[:] = FOLEGO[2]
+    s[(x + y) % 6 < 2] = FOLEGO[1]
+    out["faixa"] = Peca(imagem(s, np.full((12, 12), 0.85)), repete=True)
+    w, h = 40, 13
+    y, x = np.mgrid[0:h, 0:w]
+    k = np.minimum(x, w - 1 - x)                                                # duas setas de latão e o fio entre elas
+    seta = np.abs(y - 6) <= 6 - k * 0.62
+    fio = (np.abs(y - 6) <= 1) & (k > 8)
+    s = relevo(np.where(seta, 3 - np.abs(y - 6) * 0.4, 0), LATAO[1:], 0.55, 0.24)
+    s[fio] = (244, 240, 230)
+    contorno = (seta | (np.abs(y - 6) <= 2) & (k > 8)) & ~fio
+    s[contorno & ~np.roll(seta, 1, 0) | contorno & ~np.roll(seta, -1, 0)] = NOITE
+    s[(k == 0) & seta] = NOITE
+    out["ponteiro"] = Peca(imagem(s, seta | contorno | fio))
+    return out
+
+
 def pecas():
     out = {"placa": placa(), "casa": casa(), "casa_vazia": casa(-0.25, (ACO[2], ACO[1])), "acesa": acesa(), "tecla": chapa(),
            "orelha": moldurinha((LATAO[4], LATAO[2])), "estado": moldurinha((LATAO[6], LATAO[5])),
@@ -202,4 +250,6 @@ def pecas():
     out.update(veus())
     out.update(barras())
     out.update(arco())
+    out.update(alvos())
+    out.update(amolar())
     return out

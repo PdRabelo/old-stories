@@ -136,30 +136,15 @@ public final class PosterViews {
                 case COMPLETED -> stamp = "done";
             }
         }
-        Component turnIn = quest.turnIn()
-                .<Component>map(npc -> Component.translatable("poster.oldstories.view.turn_in",
-                        NpcDefinition.displayName(npc)))
-                .orElse(Component.empty());
+        String turnIn = quest.turnIn().map(NpcDefinition::displayName).orElse("");
         PacketDistributor.sendToPlayer(player, new OpenPosterPayload(PosterSummary.of(questId, quest), questId,
                 quest.name(), quest.description(), objectives, reward(quest), turnIn, notes, button, stamp, pos));
     }
 
-    private static Component reward(Quest quest) {
+    private static OpenPosterPayload.Reward reward(Quest quest) {
         Quest.Rewards rewards = quest.rewards();
-        List<String> parts = new ArrayList<>();
-        if (rewards.coins() > 0) {
-            parts.add(Component.translatable("hud.oldstories.coins", rewards.coins()).getString());
-        }
-        if (rewards.xp() > 0) {
-            parts.add(rewards.xp() + " XP");
-        }
-        for (Quest.ItemReward item : rewards.items()) {
-            parts.add((item.item().getCount() * item.count()) + "x " + item.item().getHoverName().getString());
-        }
-        if (parts.isEmpty()) {
-            return Component.empty();
-        }
-        return Component.translatable("poster.oldstories.view.reward", String.join(" · ", parts));
+        return new OpenPosterPayload.Reward(rewards.coins(), rewards.xp(), rewards.items().stream()
+                .map(item -> item.item().copyWithCount(Math.min(99, item.item().getCount() * item.count()))).toList());
     }
 
     private static MutableComponent refusal(ServerPlayer player, Quest quest, QuestManager.ContractRefusal refusal) {

@@ -30,6 +30,7 @@ def escrever():
                 (d / f"{nome}.png.mcmeta").write_text(json.dumps(p.mcmeta(), indent=2), encoding="utf-8")
             n += 1
     papel.caderno().im.save(PACK / "textures/gui/caderno.png")
+    papel.livro_caixa().im.save(PACK / "textures/gui/livro_caixa.png")
     for d in ("font", "textures/font", "interface"):
         (PACK / d).mkdir(parents=True)
     corpo.atlas()[0].save(PACK / "textures/font/corpo.png")

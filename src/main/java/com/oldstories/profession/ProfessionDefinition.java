@@ -16,7 +16,7 @@ import net.minecraft.util.StringRepresentable;
  * Uma profissão, lida de {@code data/<namespace>/oldstories/profession/<id>.json} (docs/OFICIOS_FERRARIA.md seção 4).
  *
  * <pre>
- * {"name": "Mineração", "kind": "gathering", "description": "Tirar minério e cristal da rocha.",
+ * {"name": "Mineração", "kind": "gathering", "icon": "oldstories:harvest_pick", "description": "Tirar minério e cristal da rocha.",
  *  "max_level": 50, "xp": {"base": 40, "exponent": 1.3},
  *  "unlocks": [{"level": 1, "text": "Afloramento de ferro"}, {"level": 10, "text": "Drusa do Véu pequena"}],
  *  "yield": {"base": 1.0, "per_level": 0.04, "per_dex": 0.03, "per_luck": 0.03, "per_tool_tier": 0.3,
@@ -24,7 +24,8 @@ import net.minecraft.util.StringRepresentable;
  * </pre>
  *
  * {@code kind}: {@code gathering} (coleta) ou {@code craft} (ofício); cada jogador tem uma de cada.
- * {@code xp}: XP para sair do nível n = {@code base * n^exponent}. {@code unlocks}: só o que o diário mostra; a regra
+ * {@code xp}: XP para sair do nível n = {@code base * n^exponent}. {@code icon}: o item que o
+ * representa no caderno (livro por padrão). {@code unlocks}: só o que o caderno mostra; a regra
  * de verdade mora no JSON de quem usa o nível (o ponto de coleta, a receita).
  * {@code yield} (só coleta; revisão O5b, OFICIOS_FERRARIA.md seção 19: a pureza saiu, a mineração decide a
  * <b>quantidade</b>): quantas vezes a tabela do ponto rola. Média = {@code base + per_level × (nível − 1) +
@@ -32,8 +33,10 @@ import net.minecraft.util.StringRepresentable;
  * {@code per_luck × (SOR − 1)}, arredonda ao acaso pela fração (1,3 = 1 com 70%, 2 com 30%) e fica entre 0 (nada)
  * e {@code max}. Vale nos pontos de coleta com {@code "gathering": {"yield": true}}.
  */
-public record ProfessionDefinition(String name, Kind kind, String description, int maxLevel, XpCurve xp,
+public record ProfessionDefinition(String name, Kind kind, ResourceLocation icon, String description, int maxLevel, XpCurve xp,
                                    List<Unlock> unlocks, Optional<Yield> yieldRoll) {
+
+    private static final ResourceLocation DEFAULT_ICON = ResourceLocation.withDefaultNamespace("book");
 
     public enum Kind implements StringRepresentable {
         GATHERING, CRAFT;
@@ -92,6 +95,7 @@ public record ProfessionDefinition(String name, Kind kind, String description, i
     public static final Codec<ProfessionDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("name").forGetter(ProfessionDefinition::name),
             Kind.CODEC.fieldOf("kind").forGetter(ProfessionDefinition::kind),
+            ResourceLocation.CODEC.optionalFieldOf("icon", DEFAULT_ICON).forGetter(ProfessionDefinition::icon),
             Codec.STRING.optionalFieldOf("description", "").forGetter(ProfessionDefinition::description),
             Codec.intRange(1, 1000).optionalFieldOf("max_level", 50).forGetter(ProfessionDefinition::maxLevel),
             XpCurve.CODEC.optionalFieldOf("xp", XpCurve.DEFAULT).forGetter(ProfessionDefinition::xp),

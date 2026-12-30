@@ -3,6 +3,8 @@ package com.oldstories.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import com.oldstories.block.AnvilBlock;
 import com.oldstories.network.BeginQuenchPayload;
 import com.oldstories.network.BeginSharpenPayload;
@@ -11,14 +13,9 @@ import com.oldstories.network.SharpenResultPayload;
 import com.oldstories.network.StartPassPayload;
 import com.oldstories.network.StrikePayload;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,7 +31,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *
  * <ul>
  * <li><b>Passada</b> (bigorna): a câmera aproxima e trava na peça. Cada golpe é um ponto ao longo da peça com um anel
- * que se fecha; a batida certa é quando o anel encosta. Laranja = golpe plano (botão esquerdo), azul = de borda
+ * que se fecha; a batida certa é quando o anel encosta. Quadrado de cobre = golpe plano (botão esquerdo), losango azul = de borda
  * (direito). Cada batida é julgada aqui pelo relógio do jogo e a nota vai ao servidor; o ponto que passa sem batida
  * vai como "errou".
  * <li><b>Mergulho</b> (barril): o jogador segura o botão de usar; ao soltar, o cliente avisa. A dica é o chiado e o
@@ -49,11 +46,6 @@ public final class ClientSmithing {
 
     private enum Mode { NONE, PASS, QUENCH, SHARPEN }
 
-    private static final int COLOR_FLAT = 0xFFFFA040;
-    private static final int COLOR_EDGE = 0xFF60C8FF;
-    private static final int COLOR_LINE = 0x90FFFFFF;
-    private static final int COLOR_TEXT = 0xFFE8D5A3;
-
     private static Mode mode = Mode.NONE;
     private static float lockYaw, lockPitch;
     private static boolean locked;
@@ -64,7 +56,8 @@ public final class ClientSmithing {
     private static int[] judged = new int[0];
     private static final List<Popup> POPUPS = new ArrayList<>();
 
-    private record Popup(float position, int judgment, long at) {}
+    /** A nota de uma batida: 0 perfeita, 1 boa, 2 ruim, 3 errou, 4 golpe errado. */
+    public record Popup(float position, int judgment, long at) {}
 
     // mergulho
     private static boolean released;
@@ -264,91 +257,41 @@ public final class ClientSmithing {
         }
     }
 
-    // --- HUD
+    // --- O que a tela mostra (SmithingHud)
 
-    public static final ResourceLocation HUD = ResourceLocation.fromNamespaceAndPath("oldstories", "smithing_minigame");
+    /** Um ponto da passada à espera da batida: onde na peça (-1 a 1), se é de borda, e quanto o anel ainda está aberto (1 a 0). */
+    public record Target(float position, boolean edge, float closing) {}
 
-    public static void render(GuiGraphics graphics, DeltaTracker delta) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mode == Mode.NONE || mc.level == null) {
-            return;
-        }
-        Font font = mc.font;
-        int cx = graphics.guiWidth() / 2, cy = graphics.guiHeight() / 2;
-        switch (mode) {
-            case PASS -> renderPass(graphics, font, cx, cy + 18, now(delta.getGameTimeDeltaPartialTick(false)));
-            case QUENCH -> graphics.drawCenteredString(font, Component.translatable("hud.oldstories.smithing.quench"),
-                    cx, cy + 30, COLOR_TEXT);
-            case SHARPEN -> renderSharpen(graphics, font, cx, cy);
-            default -> {
-            }
-        }
+    /** O ângulo do rebolo (-1 a 1), meia faixa boa, a parte do tempo dentro dela e a parte do tempo que já correu. */
+    public record Angle(float marker, float band, float inside, float done) {}
+
+    public static boolean isQuenching() {
+        return mode == Mode.QUENCH;
     }
 
-    private static void renderPass(GuiGraphics graphics, Font font, int cx, int cy, double now) {
-        int half = 80;
-        graphics.fill(cx - half, cy, cx + half, cy + 1, COLOR_LINE);           // a peça
-        for (int i = 0; i < judged.length; i++) {
-            if (judged[i] >= 0) {
-                continue;
+    public static List<Target> targets(float partial) {
+        List<Target> targets = new ArrayList<>();
+        double now = now(partial);
+        for (int i = 0; mode == Mode.PASS && i < judged.length; i++) {
+            if (judged[i] < 0 && now >= target(i) - pass.ring()) {
+                targets.add(new Target(pass.positions().get(i), pass.types().get(i) != 0,
+                        (float) Mth.clamp((target(i) - now) / pass.ring(), 0.0, 1.0)));
             }
-            double ringStart = passStart + pass.lead() + (double) i * pass.gap();
-            if (now < ringStart) {
-                continue;
-            }
-            float closing = (float) Mth.clamp((target(i) - now) / pass.ring(), 0.0, 1.0);
-            int x = cx + Math.round(pass.positions().get(i) * half);
-            int color = pass.types().get(i) == 0 ? COLOR_FLAT : COLOR_EDGE;
-            graphics.fill(x - 2, cy - 2, x + 3, cy + 3, color);
-            ring(graphics, x, cy, 4F + 26F * closing, color);
         }
+        return targets;
+    }
+
+    /** As notas das últimas batidas. */
+    public static List<Popup> popups() {
         long tick = Minecraft.getInstance().level.getGameTime();
         POPUPS.removeIf(p -> tick - p.at() > 16);
-        for (Popup p : POPUPS) {
-            int x = cx + Math.round(p.position() * half);
-            int rise = (int) (tick - p.at());
-            graphics.drawCenteredString(font, Component.translatable("hud.oldstories.smithing.judgment." + p.judgment()),
-                    x, cy - 22 - rise, judgmentColor(p.judgment()));
-        }
-        graphics.drawCenteredString(font, Component.translatable("hud.oldstories.smithing.pass_hint"), cx, cy + 34,
-                0xFFAAAAAA);
+        return POPUPS;
     }
 
-    private static int judgmentColor(int judgment) {
-        return switch (judgment) {
-            case 0 -> 0xFFFFF1B0;
-            case 1 -> 0xFF9BE07A;
-            case 2 -> 0xFFE0A050;
-            default -> 0xFFE05050;
-        };
-    }
-
-    private static void ring(GuiGraphics graphics, int x, int y, float radius, int color) {
-        int dots = Math.max(16, Math.round(radius * 2.2F));
-        for (int k = 0; k < dots; k++) {
-            double a = k * Math.PI * 2 / dots;
-            int px = x + (int) Math.round(Math.cos(a) * radius), py = y + (int) Math.round(Math.sin(a) * radius);
-            graphics.fill(px, py, px + 1, py + 1, color);
-        }
-    }
-
-    private static void renderSharpen(GuiGraphics graphics, Font font, int cx, int cy) {
-        int height = 90, width = 10;
-        int left = cx + 40, top = cy - height / 2;
-        graphics.fill(left - 1, top - 1, left + width + 1, top + height + 1, 0xFF000000);
-        graphics.fill(left, top, left + width, top + height, 0xC0202428);
-        int bandHalf = Math.round(sharpen.band() * height / 2F);
-        graphics.fill(left, cy - bandHalf, left + width, cy + bandHalf, 0x8060C060);
-        int y = cy - Math.round(marker * height / 2F);
-        boolean in = Math.abs(marker) <= sharpen.band();
-        graphics.fill(left - 3, y - 1, left + width + 3, y + 1, in ? 0xFFFFF1B0 : 0xFFE05050);
-        int pct = Math.round(100F * insideTicks / Math.max(1, sharpenTicks));
-        graphics.drawString(font, pct + "%", left + width + 5, cy - 4, COLOR_TEXT, true);
-        int barWidth = 80, barY = top + height + 8;                  // o tempo da amolação
-        float done = Math.min(1F, sharpenTicks / (float) Math.max(1, sharpen.ticks()));
-        graphics.fill(cx - barWidth / 2 - 1, barY - 1, cx + barWidth / 2 + 1, barY + 4, 0xFF000000);
-        graphics.fill(cx - barWidth / 2, barY, cx - barWidth / 2 + Math.round(barWidth * done), barY + 3, 0xFFE8D5A3);
-        graphics.drawCenteredString(font, Component.translatable("hud.oldstories.smithing.sharpen_hint"), cx,
-                barY + 8, 0xFFAAAAAA);
+    /** null fora da amolação. */
+    @Nullable
+    public static Angle angle() {
+        return mode != Mode.SHARPEN ? null : new Angle(marker, sharpen.band(), insideTicks / (float) Math.max(1, sharpenTicks),
+                Math.min(1F, sharpenTicks / (float) Math.max(1, sharpen.ticks())));
     }
 }

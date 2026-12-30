@@ -625,7 +625,7 @@ Java: `contract/` (`ContractBoard`, `ContractBoards` com o estado salvo em `data
 `ContractEvents`), `Quest.contract` e `on_accept`, `QuestLog.contracts` (vezes feito), `QuestManager` (aceitar,
 limite de 3, desistir, entrega ao abrir a conversa), cartaz em modo vaga (`PosterBlockEntity` board/slot, papel
 rasgado quando levado), clique no cartaz (`PosterBlock.useWithoutItem` → `PosterViews` → `PosterScreen`), aba
-Contratos no diário (`QuestJournalScreen` + `PosterGui`). Pacotes `OpenPosterPayload` e `PosterActionPayload`
+Contratos no diário (hoje `DiaryScreen` + `PosterNote`; `INTERFACE_COMBATE.md`, T6). Pacotes `OpenPosterPayload` e `PosterActionPayload`
 (protocolo 11).
 
 Comandos de GM: `/oldstories poster slot <quadro> <vaga>` (olhando para o cartaz), `/oldstories board <quadro>` (o

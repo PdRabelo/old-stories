@@ -18,7 +18,7 @@ public record SyncProfessionsPayload(List<Entry> entries) implements CustomPacke
 
     public record Unlock(int level, String text) {}
 
-    public record Entry(boolean gathering, ResourceLocation id, String name, String description, int level,
+    public record Entry(boolean gathering, ResourceLocation id, ResourceLocation icon, String name, String description, int level,
                         int maxLevel, int xp, int xpToNext, List<Unlock> unlocks) {}
 
     public static final Type<SyncProfessionsPayload> TYPE =
@@ -31,6 +31,7 @@ public record SyncProfessionsPayload(List<Entry> entries) implements CustomPacke
         for (Entry e : entries) {
             buf.writeBoolean(e.gathering());
             buf.writeResourceLocation(e.id());
+            buf.writeResourceLocation(e.icon());
             buf.writeUtf(e.name());
             buf.writeUtf(e.description());
             buf.writeVarInt(e.level());
@@ -51,6 +52,7 @@ public record SyncProfessionsPayload(List<Entry> entries) implements CustomPacke
         for (int i = 0; i < n; i++) {
             boolean gathering = buf.readBoolean();
             ResourceLocation id = buf.readResourceLocation();
+            ResourceLocation icon = buf.readResourceLocation();
             String name = buf.readUtf();
             String description = buf.readUtf();
             int level = buf.readVarInt();
@@ -62,7 +64,7 @@ public record SyncProfessionsPayload(List<Entry> entries) implements CustomPacke
             for (int j = 0; j < u; j++) {
                 unlocks.add(new Unlock(buf.readVarInt(), buf.readUtf()));
             }
-            entries.add(new Entry(gathering, id, name, description, level, maxLevel, xp, xpToNext, unlocks));
+            entries.add(new Entry(gathering, id, icon, name, description, level, maxLevel, xp, xpToNext, unlocks));
         }
         return new SyncProfessionsPayload(entries);
     }

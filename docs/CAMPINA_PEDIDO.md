@@ -161,6 +161,7 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 - 2026-12-28: a ilha dos achados fica na boca do remanso, e atravessa-se da curandeira até a rua de nenúfar em nenúfar; quem não
   quer pular tem uma trilha em volta.
 - 2026-12-28: a noite acende com luzes invisíveis dentro das folhas e da água (de dia não se veem). Não há bloco novo ainda.
+- 2026-12-30: a cortina ganhou o verde da copa, os nenúfares gigantes receberam a flor da forja e o canteiro da curandeira ficou mais cheio de ervas.
 - 2026-12-30: com os blocos do Vau, as luzes invisíveis ficaram só na copa; cortina, folha de nenúfar e nepentes brilham sozinhas.
   As nepentes são as lanternas: de chão ao longo da rua, penduradas debaixo dos salgueiros. O junco e a flor-d'água ficam só na
   margem da Várzea (margem `varzea`); o resto da campina continua com a cana do jogo.

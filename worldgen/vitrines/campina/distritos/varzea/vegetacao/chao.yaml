@@ -25,18 +25,17 @@ tipos:
       mistura: {minecraft:fern: 5, minecraft:moss_carpet: 5, minecraft:large_fern: 1, minecraft:lily_of_the_valley: 2, minecraft:azalea: 1,
                 minecraft:blue_orchid: 1, oldstories:giant_fiddlehead: 2.5, oldstories:healer_herb: 0.8, oldstories:ground_pitcher: 0.5}
 
-  # O canteiro da curandeira: a erva que ela planta, com broto e flor em volta.
+  # O canteiro da curandeira: terra escura e ervas juntas para marcar o plantio à beira da rua.
   canteiro_da_curandeira:
-    topo: {minecraft:moss_block: 4, minecraft:rooted_dirt: 3, minecraft:podzol: 1}
+    topo: {minecraft:podzol: 6, minecraft:rooted_dirt: 3, minecraft:moss_block: 1}
     manchas: 4
     grao: 0.4
     plantas:
-      densidade: 0.42
+      densidade: 0.82
       tufos: 5
-      variacao: 0.6
+      variacao: 0.22
       manchas: 5
-      mistura: {oldstories:healer_herb: 6, oldstories:giant_fiddlehead: 2, minecraft:lily_of_the_valley: 2, minecraft:fern: 2,
-                oldstories:ground_pitcher: 0.8}
+      mistura: {oldstories:healer_herb: 16, oldstories:giant_fiddlehead: 1, minecraft:lily_of_the_valley: 1}
 
   # A beira do remanso e do rio no Vau: o junco da casa em touceiras.
   margem_da_varzea:

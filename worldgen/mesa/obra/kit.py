@@ -88,6 +88,7 @@ PAPEIS = {
     "cortina_salgueiro": ("willow_curtain", ("part",), None),
     "folha_nenufar": ("giant_lily_pad", ("north", "south", "east", "west", "vein"), None),
     "nenufar_flor": ("blooming_lily", ("face", "facing", "look"), None),           # no ar logo acima da água
+    "flor_nenufar_gigante": ("giant_lotus", ("face", "facing", "look"), None),
     "junco": ("river_reed", ("part", "waterlogged"), None),
     "raiz": ("hanging_root", ("part", "waterlogged"), None),
     "musgo_pendente": ("hanging_moss", ("part",), None),

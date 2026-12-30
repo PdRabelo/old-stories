@@ -31,7 +31,8 @@ ao (oclusão de ambiente, padrão False), particle (textura de partícula, ex. "
 animate = dict(frames=4, frametime=15, interpolate=True) (textura animada: model() lê a fase em m.phase, de 0 a 1,
 e só a pintura muda), particles = lista de partículas que a peça solta (connected; ParticleConnectedBlock),
 looks = ["bota", "gaiola", ...] (shape, até 8: desenhos À ESCOLHA pela propriedade `look`, em vez de sorteados; o
-model() recebe o índice em `variant`), sway (shape de teto que balança com o vento: sway.py), light_parts (pillar:
+model() recebe o índice em `variant`), look_yaw = {desenho: graus} (gira o modelo inteiro em y, no sentido contrário ao
+relógio: a pétala na diagonal continua podendo inclinar) e look_box = {desenho: caixa} (contorno e colisão dele), sway (shape de teto que balança com o vento: sway.py), light_parts (pillar:
 {parte: luz}, para acender só a ponta),
 variants e weights (shape, connected e pillar: desenhos alternativos sorteados por posição), seat e seat_height (connected e shape:
 sentar com a mão vazia),
@@ -416,9 +417,12 @@ def coplanar(elements):
 
 def _model_json(mname, elements, meta):
     t = tex_ref(mname)
-    return {"parent": "minecraft:block/block", "render_type": meta.get("render_type", "minecraft:cutout"),
-            "ambientocclusion": bool(meta.get("ao", False)),
-            "textures": {"0": t, "particle": meta.get("particle", t)}, "elements": elements}
+    out = {"parent": "minecraft:block/block", "render_type": meta.get("render_type", "minecraft:cutout"),
+           "ambientocclusion": bool(meta.get("ao", False)),
+           "textures": {"0": t, "particle": meta.get("particle", t)}, "elements": elements}
+    if meta.get("yaw"):                          # o modelo inteiro girado (NeoForge): só o loader de elementos lê o transform
+        out.update(loader="neoforge:elements", transform={"origin": "center", "rotation": {"y": float(meta["yaw"])}})
+    return out
 
 
 def _export(mname, draw, meta, kind, sel):
@@ -517,12 +521,14 @@ def build(name, mod):
                 mod.model(m, sel)
             return m
 
-        info = _export(mn, draw, meta_for(meta, state), kind, sel)
+        info = _export(mn, draw, {**meta_for(meta, state), "yaw": (meta.get("look_yaw") or {}).get(v)}, kind, sel)
         if meta.get("outline") == "bounds" and info["boxes"]:
             b = np.array(info["boxes"])
             info["boxes"] = [[int(x) for x in np.r_[b[:, :3].min(0), b[:, 3:].max(0)]]]
         if meta.get("collision_box"):                        # peça maior que o bloco: shape_boxes recorta a 0..16
             info["boxes"] = [[int(x) for x in meta["collision_box"]]]
+        if v in (meta.get("look_box") or {}):
+            info["boxes"] = [[int(x) for x in meta["look_box"][v]]]
         models[key] = info
         errors += info["errors"]
         warnings += info["warnings"]

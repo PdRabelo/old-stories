@@ -2223,6 +2223,61 @@
       }
     },
     {
+      "id": "giant_lotus",
+      "kind": "shape",
+      "sound": "grass",
+      "light": 11,
+      "collision": true,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              15,
+              16
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              2,
+              0,
+              0,
+              14,
+              2,
+              16
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              1,
+              0,
+              1,
+              15,
+              9,
+              15
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 3,
+      "state_default": {
+        "look": 0
+      }
+    },
+    {
       "id": "grindstone_wheel",
       "kind": "shape",
       "sound": "wood",

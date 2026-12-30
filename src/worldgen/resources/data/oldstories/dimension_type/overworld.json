@@ -1,0 +1,23 @@
+{
+  "min_y": -64,
+  "height": 640,
+  "logical_height": 640,
+  "ambient_light": 0.0,
+  "coordinate_scale": 1.0,
+  "effects": "minecraft:overworld",
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "has_skylight": true,
+  "has_ceiling": false,
+  "has_raids": true,
+  "bed_works": true,
+  "respawn_anchor_works": false,
+  "natural": true,
+  "piglin_safe": false,
+  "ultrawarm": false,
+  "monster_spawn_block_light_limit": 0,
+  "monster_spawn_light_level": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 0,
+    "max_inclusive": 7
+  }
+}

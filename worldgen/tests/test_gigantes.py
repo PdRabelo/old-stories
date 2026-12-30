@@ -63,7 +63,7 @@ def test_mesma_semente_mesma_arvore():
 
 
 def test_nenufar_pisa_sem_buraco():
-    t = gigantes.nenufar({"raio": 9, "corte": 90, "luz": 10}, Rng(1, "n"))
+    t = gigantes.nenufar({"raio": 9, "corte": 90, "flor": True}, Rng(1, "n"))
     folha = {(x, z) for (x, y, z), s in t.blocks.items() if y == 0}
     assert all(t.blocks[(x, 0, z)].name == plantas.FOLHA for x, z in folha)
     for (x, z) in folha:
@@ -72,6 +72,10 @@ def test_nenufar_pisa_sem_buraco():
     assert {(x, z) for x in range(-3, 4) for z in range(-6, 1)} <= folha, "o miolo não tem buraco"
     assert (0, 7) not in folha, "o corte da folha fica para o sul"
     assert not [k for k in t.blocks if k[1] < 0], "nada dentro da água"
+    flor = {(x, z): s for (x, y, z), s in t.blocks.items() if y == 1}
+    assert flor.keys() <= folha
+    assert all(s.name == plantas.LOTUS for s in flor.values())
+    assert sorted(s.get("look") for s in flor.values()) == ["0", "1", "1", "1", "1", "2", "2", "2", "2"]
 
 
 def _chao(y, agua):
@@ -110,7 +114,7 @@ def test_estados_existem_no_mod():
     import re
     from mesa.obra.kit import BLOCKSTATES
     blocos = list(gigantes.salgueiro(SP, Rng(1, "a"), _rampa).blocks.values())
-    blocos += gigantes.nenufar({"raio": 9, "corte": 90}, Rng(1, "n")).blocks.values()
+    blocos += gigantes.nenufar({"raio": 9, "corte": 90, "flor": True}, Rng(1, "n")).blocks.values()
     blocos += [plantas.no_chao(n, x, 7) for n in plantas.NO_CHAO for x in range(40)] + [s for _, s in plantas.coluna(plantas.JUNCO, 0, 4, 1)]
     for s in {s for s in blocos if s.name.startswith("oldstories:")}:
         txt = (BLOCKSTATES / f"{s.name.split(':')[1]}.json").read_text(encoding="utf-8")

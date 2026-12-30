@@ -84,6 +84,13 @@ def triangles(model_json, tex_size, M=None):
     """Every face of every element as (P[4,3], uv[4,2] in texture px, unit normal, element name, glow)."""
     tw, th = tex_size
     M = np.eye(4) if M is None else M
+    transform = model_json.get("transform")
+    rotation = transform.get("rotation") if isinstance(transform, dict) else None
+    yaw = rotation.get("y", 0) if isinstance(rotation, dict) else 0
+    if yaw:
+        c, s = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))
+        T = np.array([[c, 0, s, 8 - 8 * c - 8 * s], [0, 1, 0, 0], [-s, 0, c, 8 + 8 * s - 8 * c], [0, 0, 0, 1]])
+        M = M @ T
     out = []
     for el in model_json.get("elements", []):
         E = M @ _element_matrix(el)

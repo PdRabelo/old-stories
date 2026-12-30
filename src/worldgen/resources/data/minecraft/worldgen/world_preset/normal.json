@@ -1,7 +1,7 @@
 {
   "dimensions": {
     "minecraft:overworld": {
-      "type": "minecraft:overworld",
+      "type": "oldstories:overworld",
       "generator": {
         "type": "minecraft:noise",
         "settings": "oldstories:overworld",

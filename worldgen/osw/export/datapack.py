@@ -185,9 +185,23 @@ def _tree_placed(t: dict) -> dict:
 
 def files(world: World) -> dict[str, dict]:
     out = {}
+    cfg = world.cfg
+    dimension = "minecraft:overworld"
+    if (cfg.min_y, cfg.height) != (-64, 384):
+        dimension = "oldstories:overworld"
+        out["data/oldstories/dimension_type/overworld.json"] = {
+            "min_y": cfg.min_y, "height": cfg.height, "logical_height": cfg.height,
+            "ambient_light": 0.0, "coordinate_scale": 1.0,
+            "effects": "minecraft:overworld", "infiniburn": "#minecraft:infiniburn_overworld",
+            "has_skylight": True, "has_ceiling": False, "has_raids": True,
+            "bed_works": True, "respawn_anchor_works": False, "natural": True,
+            "piglin_safe": False, "ultrawarm": False,
+            "monster_spawn_block_light_limit": 0,
+            "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7},
+        }
     out["data/minecraft/worldgen/world_preset/normal.json"] = {
         "dimensions": {"minecraft:overworld": {
-            "type": "minecraft:overworld",
+            "type": dimension,
             "generator": {"type": "minecraft:noise", "settings": "oldstories:overworld",
                           "biome_source": {"type": "oldstories:map", "biomes": [b.id for b in world.biomes.list]}},
         }}}

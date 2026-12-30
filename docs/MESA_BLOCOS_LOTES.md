@@ -125,6 +125,7 @@ no jogo em 2026-12-30; falta o veredito do usuário (`/function oldstories:teste
 | `ground_pitcher` | nepente de chão, 3 desenhos, até 2 blocos, luz âmbar |
 | `willow_curtain` | cortina de salgueiro, ponta acesa em verde-água |
 | `giant_lily_pad` | folha de nenúfar que emenda, com nervura acesa; pisa-se nela |
+| `giant_lotus` | flor gigante em nove peças, com o miolo aceso em verde-água |
 | `river_keepsake` | os achados: bota, sapato de criança, relógio, gaiola, remo, chave, boneca, chaleira |
 | `willow_rope`, `willow_rope_line` | corda de salgueiro, em pé e esticada |
 
@@ -141,7 +142,7 @@ mostruário `/function oldstories:teste/vau_vegetacao`.
 | `healer_herb` | erva da curandeira, ponto de coleta; o loot é provisório, falta o item |
 
 **Papéis para as obras** (`mesa/obra/kit.py`): `nepente`, `nepente_chao`, `achado`, `corda`, `corda_esticada`,
-`cortina_salgueiro`, `folha_nenufar`, `nenufar_flor`, `junco`, `raiz`, `musgo_pendente`, `cogumelo_tronco`, `broto`,
+`cortina_salgueiro`, `folha_nenufar`, `nenufar_flor`, `flor_nenufar_gigante`, `junco`, `raiz`, `musgo_pendente`, `cogumelo_tronco`, `broto`,
 `erva_curandeira`. O chão e as árvores da Várzea já os usam ([`MESA_TERRENO.md`](MESA_TERRENO.md)).
 
 Faltam as peças das seis casas, que dependem do censo.

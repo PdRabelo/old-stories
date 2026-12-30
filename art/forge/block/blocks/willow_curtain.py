@@ -14,7 +14,7 @@ estreito, girado 45 graus em relação ao ramo, que sai de trás das últimas fo
 """
 import numpy as np
 
-from forge.block.blocks._vau import AQUA, LEAF, LEAF_YOUNG, STEM
+from forge.block.blocks._vau import AQUA, STEM
 from forge.core import Paint
 
 META = dict(name="Cortina de salgueiro", name_en="Willow curtain", kind="pillar", variants=3, collision=False,
@@ -31,6 +31,9 @@ CARDS = [
 FIOS = [(c, f) for c, card in enumerate(CARDS) for f in range(len(card[5]))]
 # onde cada fio acaba na base, por variante, na ordem de FIOS
 PONTAS = [(0.5, 7.0, 4.0, 9.5, 1.5, 5.5, 3.0), (6.0, 1.0, 9.0, 2.5, 5.0, 0.5, 8.0), (3.5, 10.0, 1.0, 5.5, 8.0, 2.0, 0.5)]
+# o verde da folha de carvalho tingida pelo clima da várzea (#9cc650): a cortina tem que sair da copa, não de outra árvore
+LEAF = [(46, 60, 25), (64, 82, 34), (84, 108, 44), (106, 136, 56), (130, 162, 72)]
+LEAF_YOUNG = [(66, 86, 38), (90, 118, 50), (114, 148, 64), (142, 178, 84), (176, 206, 112)]
 R_LEAF, R_YOUNG, R_STEM, R_AQUA = (np.array(r, float) for r in (LEAF, LEAF_YOUNG, STEM, AQUA))
 
 

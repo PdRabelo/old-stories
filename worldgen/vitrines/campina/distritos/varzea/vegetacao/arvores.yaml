@@ -40,10 +40,10 @@ avulsas:
 nenufares:
   - {id: folha_da_curandeira, em: [985, 2022], raio: 10, corte: 200}
   - {id: folha_do_norte, em: [1003, 2014], raio: 7, corte: 280}
-  - {id: praca_da_agua, em: [1021, 2032], raio: 14, corte: 70, luz: 12, flor: true}
+  - {id: praca_da_agua, em: [1021, 2032], raio: 14, corte: 70, flor: true}
   - {id: folha_da_rua, em: [1046, 2024], raio: 10, corte: 290}
   - {id: folha_do_meio, em: [1002, 2050], raio: 9, corte: 160}
-  - {id: folha_do_fundo, em: [1026, 2064], raio: 11, corte: 20, luz: 11, flor: true}
+  - {id: folha_do_fundo, em: [1026, 2064], raio: 11, corte: 20, flor: true}
   - {id: folha_da_ilha, em: [975, 1990], raio: 7, corte: 250}
   - {id: folha_do_rio, em: [1050, 1990], raio: 7, corte: 330}
   - {id: folha_pequena_a, em: [1004, 2072], raio: 5}

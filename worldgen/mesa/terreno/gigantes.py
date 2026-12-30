@@ -19,8 +19,8 @@ Salgueiro (`gerador: salgueiro_gigante`, em `arvores.yaml`; só em `avulsas`):
 Na avulsa: `livre: [[x0, z0, x1, z1, y]]` (local): nada da árvore, fora o tronco, desce abaixo de y ali (casa, rua).
 
 Nenúfar (`nenufares:` em `arvores.yaml`):
-  {id, em: [x, z], raio, corte: graus, flor: true, luz}   a folha boia no bloco acima da água; pisa-se nela. As nervuras
-  acendem sozinhas; `luz` acende o miolo da flor
+  {id, em: [x, z], raio, corte: graus, flor: true}   a folha boia no bloco acima da água; pisa-se nela. As nervuras
+  e o miolo da flor acendem sozinhos.
 """
 
 from __future__ import annotations
@@ -299,34 +299,23 @@ def nenufar(it: dict, rng: Rng) -> Template:
     t = Template()
     r = float(it.get("raio", 7))
     graus = float(it.get("corte", 360 * rng.random()))
-    corte, luz = math.radians(graus), int(it.get("luz", 0))
+    corte = math.radians(graus)
     for (x, z), s in forja.folha_gigante(r, graus).items():
         t.set(x, 0, z, s)
     if it.get("flor"):
         a = corte + math.pi * (0.8 + 0.4 * rng.random())
-        _flor(t, round(math.cos(a) * r * 0.45), round(math.sin(a) * r * 0.45), luz)
+        _flor(t, round(math.cos(a) * r * 0.45), round(math.sin(a) * r * 0.45))
     return t
 
 
-def _flor(t: Template, cx, cz, luz):
-    """A flor do nenúfar, do tamanho de uma cabana: oito pétalas que abrem subindo, rosa escuro no pé e branco na ponta,
-    e o miolo aceso."""
-    p = lambda x, y, z, nome: t.set(cx + x, y, cz + z, State.of("minecraft:" + nome))
-    for dx in range(-1, 2):
-        for dz in range(-1, 2):
-            p(dx, 0, dz, "magenta_terracotta" if dx or dz else "pearlescent_froglight" if luz else "pink_wool")
-    t.set(cx, 0, cz, State.of("minecraft:ochre_froglight", axis="y") if luz else State.of("minecraft:yellow_wool"))
-    t.set(cx, 1, cz, State.of("minecraft:ochre_froglight", axis="y") if luz else State.of("minecraft:yellow_wool"))
-    for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):              # as quatro de fora: compridas e baixas
-        lx, lz = sz, sx
-        p(2 * sx, 0, 2 * sz, "pink_concrete_powder")
-        for k in (-1, 0, 1):
-            p(3 * sx + k * lx, 1 if k == 0 else 0, 3 * sz + k * lz, "pink_wool" if k == 0 else "pink_concrete_powder")
-        p(4 * sx, 1, 4 * sz, "cherry_planks")
-        p(4 * sx, 2, 4 * sz, "white_wool")
-    for sx in (-1, 1):                                              # as quatro de dentro: em pé
-        for sz in (-1, 1):
-            p(sx, 1, sz, "pink_concrete_powder")
-            p(2 * sx, 1, 2 * sz, "pink_wool")
-            p(2 * sx, 2, 2 * sz, "cherry_planks")
-            p(2 * sx, 3, 2 * sz, "white_wool")
+def _flor(t: Template, cx, cz):
+    """Nove peças sobre a folha: miolo, pétalas externas e pétalas diagonais."""
+    pecas = ((0, 0, "north", 0),
+             (0, -2, "north", 1), (2, 0, "east", 1), (0, 2, "south", 1), (-2, 0, "west", 1),
+             (-1, -1, "north", 2), (1, -1, "east", 2), (1, 1, "south", 2), (-1, 1, "west", 2))
+    centros = [(x, z) for x, y, z in t.blocks if y == 0
+               and all((x + dx, 0, z + dz) in t.blocks for dx, dz, _, _ in pecas)]
+    if centros:
+        x, z = min(centros, key=lambda pos: ((pos[0] - cx) ** 2 + (pos[1] - cz) ** 2, pos))
+        for dx, dz, facing, look in pecas:
+            t.set(x + dx, 1, z + dz, State.of(forja.LOTUS, face="floor", facing=facing, look=look))

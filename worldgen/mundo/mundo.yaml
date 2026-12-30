@@ -11,7 +11,7 @@ moldura: {x: -8192, z: -16384, tam_x: 32768, tam_z: 32768}
 nivel_do_mar: 63
 fundo_do_mar: 38
 y_min: -64
-altura: 384
+altura: 640
 
 # Relativo a esta pasta.
 save: ../../run-server/oficial

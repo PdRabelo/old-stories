@@ -111,12 +111,13 @@ def apontar_save(save: Path, arq: Path = REPO / "run-server" / "server.propertie
     return None
 
 
-def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
+def rodar(a, vitrine_arg: str, save: Path, ligado, entrada=None, revisao=None) -> int:
     from . import parar
-    from .construir import PENDENTE
+    from .construir import PENDENTE, publicada
     mesa = [sys.executable, "-m", "mesa", "--vitrine", vitrine_arg]
     regiao = WORLDGEN / "out" / "terreno" / "regiao" / "info.json"
     porta_mc = porta_do_servidor()
+    gradlew = str(REPO / ("gradlew.bat" if WINDOWS else "gradlew"))
 
     def passo(texto: str) -> None:
         print(("[seco] " if a.seco else "") + texto, flush=True)
@@ -158,24 +159,46 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
                         return 1
                 mc_ligado = False
 
-    de_outra = False                                 # o olho de região que está lá é de outra vitrine?
-    if regiao.exists():
-        try:
-            de_outra = json.loads(regiao.read_text(encoding="utf-8")).get("vitrine") != Path(vitrine_arg).name
-        except ValueError:
-            de_outra = True
-    if not regiao.exists() or de_outra:
-        passo("sem o olho de região" + (" desta vitrine" if de_outra else "") + ": montando o terreno (~3 min)")
-        if not a.seco and subprocess.call(mesa + ["terreno"], cwd=WORLDGEN) != 0:
-            return 1
-
-    if (PENDENTE / "save.txt").exists():
+    pendente = PENDENTE / "save.txt"
+    pacote = save / "oldstories" / "worldgen"
+    if not a.sem_servidor and pendente.exists() and Path(pendente.read_text(encoding="utf-8").strip()).resolve() == save.resolve():
         if mc_ligado:
             passo("há um pacote pendente e o servidor está ligado: desligue-o e rode 'mesa instalar'")
+            return 1
         else:
             passo("instalando o pacote pendente do último construir")
             if not a.seco and subprocess.call(mesa + ["instalar"], cwd=WORLDGEN) != 0:
                 return 1
+
+    try:
+        olho_da_vitrine = json.loads(regiao.read_text(encoding="utf-8")).get("vitrine") == Path(vitrine_arg).name
+    except (OSError, ValueError):
+        olho_da_vitrine = False
+    versao = revisao() if revisao and not a.sem_servidor else None
+    desatualizado = versao is not None and (
+        not olho_da_vitrine or not publicada(pacote, versao) or not publicada(regiao.parent, versao)
+    )
+    reconstruir = not a.sem_servidor and (not (pacote / "world.json").is_file() or desatualizado)
+    if reconstruir:
+        if mc_ligado:
+            passo(f"o save {save.name} está aberto e a publicação precisa ser atualizada; desligue o servidor")
+            return 1
+        passo(f"construindo o pacote e o mapa da Mesa para o save {save.name}")
+        if not a.seco:
+            artefatos = REPO / "build" / "moddev" / "artifacts"
+            if not any(artefatos.glob("neoforge-*-client-extra-aka-minecraft-resources.jar")):
+                passo("preparando as texturas do Minecraft para a Mesa")
+                if subprocess.call([gradlew, "createMinecraftArtifacts"], cwd=REPO) != 0:
+                    return 1
+            if subprocess.call(mesa + ["construir"], cwd=WORLDGEN) != 0:
+                return 1
+            if versao is not None and not publicada(regiao.parent, revisao()):
+                passo("o pacote foi construído, mas o mapa da Mesa não foi publicado")
+                return 1
+    elif not olho_da_vitrine:
+        passo("montando o olho de região desta vitrine")
+        if not a.seco and subprocess.call(mesa + ["terreno"], cwd=WORLDGEN) != 0:
+            return 1
 
     if pagina_no_ar:
         passo(f"a página já está no ar (porta {a.porta})")
@@ -184,7 +207,6 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
         if not a.seco:
             _janela("mesa - pagina", mesa + ["serve", "--porta", str(a.porta)], WORLDGEN)
 
-    gradlew = str(REPO / ("gradlew.bat" if WINDOWS else "gradlew"))
     if a.sem_servidor:
         passo("servidor do Minecraft: pulado (--sem-servidor)")
     elif mc_ligado:
@@ -195,10 +217,13 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
             passo(f"server.properties: level-name {antigo} -> {save.name} (o save da vitrine)")
         passo(f"subindo o servidor do Minecraft (compila o mod antes; localhost:{porta_mc})")
         if not a.seco:
-            _janela("mesa - servidor", [gradlew, f"-PoldstoriesWorld={save.name}", "runServer"], REPO)
+            comando = [gradlew, f"-PoldstoriesWorld={save.name}"]
+            if entrada:
+                comando.append("-PoldstoriesEntry=" + ",".join(str(int(n)) for n in entrada))
+            _janela("mesa - servidor", comando + ["runServer"], REPO)
 
     base = f"http://127.0.0.1:{a.porta}"
-    enderecos = ([base + "/regiao/index.html"] if a.olho else []) + [base + "/"]   # a mesa por último: fica na frente
+    enderecos = ([base + "/regiao/index.html"] if a.olho else []) + [base + "/"]
     for url in enderecos:
         passo(f"{'' if a.sem_navegador else 'abrindo '}{url}")
     if not (a.seco or a.sem_navegador):
@@ -213,8 +238,21 @@ def rodar(a, vitrine_arg: str, save: Path, ligado) -> int:
             if not a.seco and not _esperar_porta(porta_mc, 20 * 60):
                 print("o servidor não subiu em 20 min; veja a janela 'mesa - servidor'")
                 return 1
+            if not a.seco and not ligado():
+                print(f"a porta abriu, mas o servidor não carregou o save {save.name}")
+                return 1
         passo("abrindo o cliente do Minecraft")
         if not a.seco:
-            _janela("mesa - cliente", [gradlew, "runClient"], REPO)
+            comando = [gradlew]
+            if not a.sem_servidor:
+                comando.append(f"-PoldstoriesQuickPlay=127.0.0.1:{porta_mc}")
+                opcoes = REPO / "run" / "options.txt"
+                opcoes.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    with opcoes.open("x", encoding="utf-8") as arq:
+                        arq.write("onboardAccessibility:false\nskipMultiplayerWarning:true\n")
+                except FileExistsError:
+                    pass
+            _janela("mesa - cliente", comando + ["runClient"], REPO)
 
     return 0

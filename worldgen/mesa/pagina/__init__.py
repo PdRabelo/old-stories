@@ -113,7 +113,7 @@ class Mesa:
                             "origem_mundo": cfg["origem_mundo"], "nivel_do_mar": cfg.get("nivel_do_mar")},
                 "classes": {k: list(x) for k, x in CLASSES_MARCA.items()}, "etapas": list(ETAPAS_LOTE),
                 "cenas": [{"id": vs, "historia": c["historia"]} for c in cenas.biblioteca().values() for vs in c["versoes"]],
-                "construcoes": cons, "lugares": lugares,
+                "construcoes": cons, "lugares": lugares, "entrada": cfg.get("entrada"),
                 "regiao": (self.regiao / "info.json").exists(),
                 "antes": (self.antes / "info.json").exists(),
                 "avisos": v.erros[:20]}

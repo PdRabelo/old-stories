@@ -84,6 +84,10 @@ neoForge {
     runs {
         client {
             client()
+            def mesaServerAddress = providers.gradleProperty('oldstoriesQuickPlay').orNull
+            if (mesaServerAddress != null) {
+                programArguments.addAll '--quickPlayMultiplayer', mesaServerAddress
+            }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -94,6 +98,10 @@ neoForge {
             gameDirectory = project.file('run-server')
             programArgument '--nogui'
             programArguments.addAll '--world', providers.gradleProperty('oldstoriesWorld').orElse('oficial').get()
+            def mesaEntry = providers.gradleProperty('oldstoriesEntry').orNull
+            if (mesaEntry != null) {
+                systemProperty 'oldstories.entry', mesaEntry
+            }
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 

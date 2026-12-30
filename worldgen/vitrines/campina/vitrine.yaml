@@ -14,3 +14,4 @@ altura: 384
 bordas: {norte: montanha, sul: aberta, leste: aberta, oeste: costa}
 
 mundo: {oficial: true}
+entrada: {x: 958, y: 70, z: 1996, olhar: -107}  # saída da curandeira, voltada para o remanso

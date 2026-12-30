@@ -1344,6 +1344,10 @@ $("#cons").onchange = () => { planta($("#cons").value); pinta(); };
       (EST.cenas.length ? `<optgroup label="cenas">${EST.cenas.map(c => `<option value="${esc_(c.id)}">${esc_(c.id)}: ${esc_(c.historia)}</option>`).join("")}</optgroup>` : "");
     if (!EST.regiao) { status("sem o olho de região: rode 'python -m mesa terreno'", true); return; }
     INFO = await (await fetch("regiao/info.json")).json();
+    if (INFO.vitrine !== EST.vitrine.id) {
+      status("o mapa disponível é de outra vitrine. Abra a Mesa com 'mesa run'.", true);
+      return;
+    }
     [TX, TZ] = INFO.tamanho;
     ALT = new Uint16Array(await (await fetch("regiao/altura.bin")).arrayBuffer());
     TOPMAX = -1e9; TOPMIN = 1e9;
@@ -1352,7 +1356,12 @@ $("#cons").onchange = () => { planta($("#cons").value); pinta(); };
     CIMA = new Image(); CIMA.onload = () => pinta(); CIMA.src = "regiao/cima.jpg";
     const j = await (await fetch("api/marcas")).json();
     marcas = j.marcas; versao = j.versao;
-    usa("sel"); cabe(); tamanho(); tudo(); relatorio();
+    usa("sel"); cabe();
+    if (EST.entrada) {
+      esc = Math.max(esc, 0.32);
+      centraPonto([EST.entrada.x, EST.entrada.z]);
+    }
+    tamanho(); tudo(); relatorio();
     $("#antes").hidden = !EST.antes;
     status(`${marcas.length} marca(s)`);
     setInterval(vigia, 2500);

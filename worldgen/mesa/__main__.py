@@ -255,6 +255,7 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
                     print(f"    {x}")
             print(f"  peças das marcas: " + ", ".join(f"{p.nome} ({len(p.blocos)})" for p in pl.pecas))
     out = ROOT / "out" / "terreno"
+    olho_gerado = False
     if veg is not None:                  # o lugar guardado: a ficha do lote e a obra no chão real leem daqui
         from .terreno import guardado
         lg = guardado.salvar(veg[0], veg[1], pl.pecas if pl is not None else [],
@@ -277,15 +278,18 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
             t0 = time.time()
             try:
                 pag = regiao.gerar(t, veg[0], veg[1], Recursos(), out / "regiao")
+                olho_gerado = True
                 print(f"{pag}  (olho de região, {time.time() - t0:.0f} s)")
             except SemRecurso as e:
                 print(f"olho de região não desenhado: {e}")
     exportou = False
+    save_pendente = False
     if a.exportar:
         save = (ROOT.parent / "run-server" / a.save) if a.save else save_da_vitrine(v)
         if construir and _servidor_ligado(save):
             from .construir import PENDENTE, preparar_pendente
             mudou = preparar_pendente(t, veg, save)
+            save_pendente = True
             print(f"o servidor está ligado ({save.name}): o pacote ficou pendente em {PENDENTE} "
                   f"({len(mudou)} região(ões) a regenerar). 'python -m mesa instalar' espera o servidor parar e "
                   f"instala em segundos")
@@ -312,6 +316,12 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
     if construir and pl is not None:
         from .construir import PENDENTE, relatorio, registrar
         print(registrar(v, pl))
+        if exportou or save_pendente:
+            from .construir import registrar_revisao, revisao
+            versao = revisao(v)
+            registrar_revisao((PENDENTE if save_pendente else save) / "oldstories" / "worldgen", versao)
+            if olho_gerado:
+                registrar_revisao(out / "regiao", versao)
         print(relatorio(pl, out / "construir.json", "save" if exportou else
                         "pendente" if (PENDENTE / "save.txt").exists() else "nao"))
         from .postos import refazer
@@ -371,10 +381,17 @@ def _serve(a, v: Vitrine) -> int:
 
 def _run(a, v: Vitrine) -> int:
     from .run import rodar
+    from . import mundo
     a.cliente = a.cliente or a.o_que is not None
     from .terreno.pacote import save_da_vitrine
     save = save_da_vitrine(v)
-    return rodar(a, a.vitrine, save, lambda: _servidor_ligado(save))
+    entrada = v.config.get("entrada")
+    if entrada:
+        x, z = v.mundo(entrada["x"], entrada["z"])
+        entrada = (x, entrada["y"], z, entrada["olhar"])
+    from .construir import revisao
+    return rodar(a, a.vitrine, save, lambda: _servidor_ligado(save), entrada,
+                 (lambda: revisao(v)) if mundo.oficial(v) else None)
 
 
 def _marcas(a, v: Vitrine) -> int:

@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -84,6 +85,36 @@ def relatorio(pl, destino: Path, exportou: bool) -> str:
 # ------------------------------------------------------------------ o pacote com o servidor ligado
 
 PENDENTE = Path(__file__).resolve().parent.parent / "out" / "terreno" / "pendente"
+REVISAO = "mesa-revisao.txt"
+
+
+def revisao(v) -> str:
+    """Identifica as fontes do pacote e do mapa, inclusive em outro checkout."""
+    from . import mundo
+    raiz = PENDENTE.parents[2]
+    arquivos = [mundo.PASTA / "mundo.yaml", mundo.PASTA / "continente.npz"]
+    for pasta in (raiz / "mesa" / "terreno", raiz / "osw"):
+        arquivos.extend(sorted(pasta.rglob("*.py")))
+    h = hashlib.sha256()
+    for pasta in mundo.pastas(v):
+        h.update(mundo.digest(pasta).encode())
+    for arq in arquivos:
+        if arq.is_file():
+            h.update(arq.relative_to(raiz).as_posix().encode() + b"\0" + arq.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def publicada(pasta: Path, versao: str) -> bool:
+    try:
+        return (pasta / REVISAO).read_text(encoding="utf-8").strip() == versao
+    except FileNotFoundError:
+        return False
+
+
+def registrar_revisao(pasta: Path, versao: str) -> None:
+    temporario = pasta / (REVISAO + ".tmp")
+    temporario.write_text(versao + "\n", encoding="utf-8")
+    temporario.replace(pasta / REVISAO)
 
 
 def preparar_pendente(t, veg, save: Path) -> list[str]:

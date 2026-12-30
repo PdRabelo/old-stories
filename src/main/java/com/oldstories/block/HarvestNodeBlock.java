@@ -6,6 +6,7 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import com.oldstories.OldStories;
+import com.oldstories.player.Places;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.RpgAttribute;
 import com.oldstories.profession.ProfessionDefinition;
@@ -266,6 +267,9 @@ public class HarvestNodeBlock extends Block {
                     ProfessionManager.level(sp, node.profession().get())), true);
             return ItemInteractionResult.CONSUME;
         }
+        if (Places.managed(sp) && !node.acceptsTool(ItemStack.EMPTY)) {
+            stack = Places.holdTool(sp, node::acceptsTool, HarvestNode::tierOf);
+        }
         if (!node.acceptsTool(stack)) {
             sp.displayClientMessage(Component.translatable("oldstories.harvest.need_tool"), true);
             return ItemInteractionResult.CONSUME;
@@ -273,6 +277,7 @@ public class HarvestNodeBlock extends Block {
         int tier = HarvestNode.tierOf(stack);
         if (node.tier() > 0 && tier < node.tier()) {
             sp.displayClientMessage(Component.translatable("oldstories.harvest.need_tier", tier, node.tier()), true);
+            Places.putAway(sp, sp.getInventory().selected);
             return ItemInteractionResult.CONSUME;
         }
         HarvestEvents.start(sp, pos, node);

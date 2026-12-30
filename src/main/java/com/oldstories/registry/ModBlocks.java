@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -27,6 +28,8 @@ import com.oldstories.block.CounterBlock;
 import com.oldstories.block.HarvestNodeBlock;
 import com.oldstories.block.HarvestPartBlock;
 import com.oldstories.block.IngotMoldBlock;
+import com.oldstories.block.LookShapeBlock;
+import com.oldstories.block.PadBlock;
 import com.oldstories.block.ParticleConnectedBlock;
 import com.oldstories.block.PieceParts;
 import com.oldstories.block.PieceShapes;
@@ -36,12 +39,15 @@ import com.oldstories.block.QuenchBarrelBlock;
 import com.oldstories.block.ShapeBlock;
 import com.oldstories.block.SpinMotion;
 import com.oldstories.block.SpinShapeBlock;
+import com.oldstories.block.Sway;
+import com.oldstories.block.SwayShapeBlock;
 import com.oldstories.block.VeinRockBlock;
 import com.oldstories.block.VerticalSlabBlock;
 import com.oldstories.harvest.NodeShapes;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -135,6 +141,10 @@ public final class ModBlocks {
             }
             case "slab", "stairs", "vertical_slab", "wall", "fence", "fence_gate" -> {
                 registerFamily(id, kind, definition);
+                return;
+            }
+            case "pad" -> {
+                registerPad(id, definition);
                 return;
             }
             case "climber" -> {
@@ -304,9 +314,28 @@ public final class ModBlocks {
                             definition.getAsJsonObject("state_default").get("medium").getAsString());
                     yield BLOCKS.register(id, () -> new QuenchBarrelBlock(frozen, shapes, collision, faces, start));
                 }
+                int looks = definition.has("looks") ? definition.get("looks").getAsInt() : 1;
+                if (definition.has("sway")) {                        // pendurada que balança com o vento
+                    Sway sway = Sway.read(definition.getAsJsonObject("sway"));
+                    yield BLOCKS.register(id, () -> new SwayShapeBlock(frozen, shapes, collision, faces, looks, sway));
+                }
+                if (definition.has("looks")) {                       // vários desenhos à escolha
+                    yield BLOCKS.register(id, () -> new LookShapeBlock(frozen, shapes, collision, faces, looks));
+                }
                 yield BLOCKS.register(id, () -> new ShapeBlock(frozen, shapes, collision, faces, seat, seatHeight));
             }
-            case "pillar" -> BLOCKS.register(id, () -> new PillarBlock(frozen, shapes, collision));
+            case "pillar" -> {
+                if (definition.has("light_parts")) {                 // luz só em algumas partes (a ponta da cortina)
+                    JsonObject lights = definition.getAsJsonObject("light_parts");
+                    Map<PieceParts.Pillar, Integer> byPart = new EnumMap<>(PieceParts.Pillar.class);
+                    for (PieceParts.Pillar p : PieceParts.Pillar.values()) {
+                        byPart.put(p, lights.has(p.getSerializedName()) ? lights.get(p.getSerializedName()).getAsInt() : 0);
+                    }
+                    yield BLOCKS.register(id, () -> new PillarBlock(
+                            frozen.lightLevel(state -> byPart.get(state.getValue(PillarBlock.PART))), shapes, collision));
+                }
+                yield BLOCKS.register(id, () -> new PillarBlock(frozen, shapes, collision));
+            }
             case "beam" -> BLOCKS.register(id, () -> new BeamBlock(frozen, shapes, collision));
             default -> {
                 boolean seat = definition.has("seat") && definition.get("seat").getAsBoolean();
@@ -357,6 +386,18 @@ public final class ModBlocks {
         };
         add(id, block);
         item(id, definition, block);
+    }
+
+    /** Folha fina que emenda (o nenúfar gigante): pisa-se nela, e a nervura acende ({@code light_vein}). */
+    private static void registerPad(String id, JsonObject definition) {
+        PieceShapes shapes = new PieceShapes(definition);
+        int leaf = definition.has("light") ? definition.get("light").getAsInt() : 0;
+        int vein = definition.has("light_vein") ? definition.get("light_vein").getAsInt() : leaf;
+        BlockBehaviour.Properties properties = base(definition).noOcclusion().pushReaction(PushReaction.BLOCK)
+                .lightLevel(state -> state.getValue(PadBlock.VEIN) == PadBlock.Vein.NONE ? leaf : vein);
+        DeferredBlock<? extends Block> block = BLOCKS.register(id, () -> new PadBlock(properties, shapes));
+        add(id, block);
+        ModItems.ITEMS.register(id, () -> new PlaceOnWaterBlockItem(block.get(), new Item.Properties()));
     }
 
     /** Trepadeira (FORJA_ITENS_V3 5.7.2): o VineBlock vanilla sem crescer e sem colisão. */

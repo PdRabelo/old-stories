@@ -96,7 +96,7 @@ public class ConnectedBlock extends Block implements Connecting {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!seat || !player.getMainHandItem().isEmpty() || player.isPassenger() || player.isSecondaryUseActive()) {
+        if (!seat || !com.oldstories.player.Places.handFree(player) || player.isPassenger() || player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide()) {

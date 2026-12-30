@@ -349,8 +349,63 @@ def miudos():
     return out
 
 
+RAIO = 88                                                                       # do hexágono dos atributos, do centro à ponta
+ANEIS = 4
+
+
+def ponta(cx, cy, k, raio):
+    """A ponta k do hexágono, em pé: 0 em cima, seguindo o relógio."""
+    a = np.radians(60 * k - 90)
+    return round(cx + raio * np.cos(a)), round(cy + raio * np.sin(a))
+
+
+def hexagono():
+    """A teia dos atributos: anéis, raios e um losango em cada ponta. O recheio é do jogo, que sabe os números."""
+    w, h = 173, 197
+    cx, cy = w // 2, h // 2
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    pol = lambda r: [ponta(cx, cy, k, r) for k in range(6)]
+    d.polygon(pol(RAIO), fill=(*PAPEL[1], 96))
+    d.polygon(pol(RAIO * 0.75), fill=(*PAPEL[4], 110))
+    d.polygon(pol(RAIO * 0.5), fill=(*PAPEL[1], 96))
+    d.polygon(pol(RAIO * 0.25), fill=(*PAPEL[4], 110))
+    for k in range(6):
+        d.line([(cx, cy), ponta(cx, cy, k, RAIO)], fill=(*mul(PAPEL[0], 0.86), 255))
+    for i in range(1, ANEIS):
+        d.polygon(pol(RAIO * i / ANEIS), outline=(*mul(PAPEL[0], 0.86), 255))
+    d.polygon(pol(RAIO + 3), outline=(*INK[2], 255))
+    d.polygon(pol(RAIO), outline=(*INK[1], 255))
+    for k in range(6):
+        x, y = ponta(cx, cy, k, RAIO + 3)
+        for r, cor in ((4, INK[0]), (3, PAPEL[4]), (1, INK[0])):
+            d.polygon([(x - r, y), (x, y - r), (x + r, y), (x, y + r)], fill=(*cor, 255))
+    return Peca(im)
+
+
+def pedestal():
+    """O chão do personagem: a sombra que segura o 3D no papel, os dois anéis e as setas de girar. Os traços da rosa são do
+    jogo, porque giram com o modelo."""
+    w, h = 221, 71
+    x, y, achata = w // 2, h // 2, float(np.sin(np.radians(13)))
+    im = Image.new("RGBA", (w, h))
+    for k in range(7, 0, -1):
+        camada = Image.new("RGBA", im.size)
+        rx = 9 * k
+        ImageDraw.Draw(camada).ellipse([x - rx, y - rx * achata * 1.3, x + rx, y + rx * achata * 1.3], fill=(*INK[0], 26))
+        im.alpha_composite(camada)
+    d = ImageDraw.Draw(im)
+    for r in (74, 82):
+        d.ellipse([x - r, y - r * achata, x + r, y + r * achata], outline=(*INK[2 if r == 74 else 1], 255))
+    for s in (-1, 1):
+        px = x + s * 98
+        d.arc([x - 98, y - 98 * achata, x + 98, y + 98 * achata], 8 if s > 0 else 140, 40 if s > 0 else 172, fill=(*INK[1], 255), width=2)
+        d.polygon([(px - 5, y + 4), (px + 5, y + 4), (px + s, y - 5)], fill=(*INK[1], 255))
+    return Peca(im)
+
+
 def pecas():
-    out = {"fita": fita(), "fita_mouse": fita(mouse=True), "fita_aberta": fita(True), "ficha": ficha()}
+    out = {"hexagono": hexagono(), "pedestal": pedestal(), "fita": fita(), "fita_mouse": fita(mouse=True), "fita_aberta": fita(True), "ficha": ficha()}
     out.update(lugares())
     out.update(botoes())
     out.update(miudos())

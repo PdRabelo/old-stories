@@ -5,6 +5,7 @@ import com.oldstories.block.AnimatedPieceBlockEntity;
 import com.oldstories.block.AnimatedShapeBlock;
 import com.oldstories.block.SpinPieceBlockEntity;
 import com.oldstories.block.SpinShapeBlock;
+import com.oldstories.block.SwayShapeBlock;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
@@ -37,6 +38,15 @@ public final class ModAnimatedPieces {
                     .of(SpinPieceBlockEntity::new, ModBlocks.all().stream()
                             .map(holder -> (Block) holder.get())
                             .filter(block -> block instanceof SpinShapeBlock)
+                            .toArray(Block[]::new))
+                    .build(null));
+
+    /** O das peças penduradas que balançam ({@link SwayShapeBlock}). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SwayShapeBlock.SwayPieceBlockEntity>> SWAY_ENTITY =
+            BLOCK_ENTITIES.register("sway_piece", () -> BlockEntityType.Builder
+                    .of(SwayShapeBlock.SwayPieceBlockEntity::new, ModBlocks.all().stream()
+                            .map(holder -> (Block) holder.get())
+                            .filter(block -> block instanceof SwayShapeBlock)
                             .toArray(Block[]::new))
                     .build(null));
 }

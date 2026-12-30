@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 /**
  * As teclas de luta (docs/INTERFACE_COMBATE.md 3): um lugar de skill por tecla em volta do WASD, os itens rápidos e o usar.
- * Só valem no modo de combate; fora dele as mesmas teclas são as do Minecraft.
+ * Construindo, na oficina e no criativo as mesmas teclas são as do Minecraft ({@link CombatMode}).
  *
  * <p>O conjunto de fábrica está completo num mouse comum. Os botões laterais são um segundo jeito de soltar as skills 2 e 3:
  * quem não tem não perde nada. Todas se trocam em Opções > Controles, inclusive por botões do mouse.
@@ -47,7 +47,7 @@ public final class FightKeys {
         SIDE[2] = mouse("key.oldstories.skill_3_side", 4);
     }
 
-    /** Os itens rápidos: as casas 2 a 5 da hotbar ({@link ClientQuickUse}). */
+    /** Os itens rápidos: os quatro primeiros lugares do cinto ({@link ClientQuickUse}). */
     public static final KeyMapping[] QUICK = {
             key("key.oldstories.quick_1", InputConstants.KEY_Z), key("key.oldstories.quick_2", InputConstants.KEY_X),
             key("key.oldstories.quick_3", InputConstants.KEY_4), key("key.oldstories.quick_4", InputConstants.KEY_5)};
@@ -222,6 +222,10 @@ public final class FightKeys {
     /** O botão direito com uma skill no lugar dele não usa nada do jogo; a tecla de usar não levanta o escudo. */
     public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
+        if (event.isPickBlock() && CombatMode.isLocalActive()) {
+            event.setCanceled(true);                                  // trocaria a arma da mão
+            return;
+        }
         if (!event.isUseItem() || mc.player == null) {
             return;
         }

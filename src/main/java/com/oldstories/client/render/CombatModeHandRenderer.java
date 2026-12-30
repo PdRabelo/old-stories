@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.melee.WeaponFamilies;
+import com.oldstories.player.Places;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -21,8 +22,8 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 
 /**
- * No modo de combate, as mãos ficam vazias na tela (menos a arma de corpo a corpo e o escudo).
- * Primeira pessoa: a mão não é desenhada.
+ * No modo de combate só aparece na mão o que tem lugar nela: arma, escudo, ferramenta ({@link Places}).
+ * Primeira pessoa: a mão com outra coisa não é desenhada.
  * Terceira pessoa (você ou outros jogadores): os itens da mão são tirados só durante o desenho
  * do jogador e devolvidos logo em seguida. Nada muda no inventário de verdade (que fica no servidor).
  *
@@ -47,13 +48,9 @@ public final class CombatModeHandRenderer {
         }
     }
 
-    /**
-     * Arma de corpo a corpo e escudo continuam na mão no modo de combate: são com eles que se luta
-     * (docs/COMBATE_CORPO_A_CORPO.md).
-     */
+    /** Arma (também a de conjurar), escudo e a ferramenta que está colhendo. */
     public static boolean staysVisible(ItemStack stack) {
-        return !stack.isEmpty() && (com.oldstories.combat.melee.WeaponFamilies.familyOf(stack) != null
-                || com.oldstories.combat.melee.ShieldBlock.shieldOf(stack) != null);
+        return !stack.isEmpty() && (Places.isWeapon(stack) || Places.isOffHand(stack) || Places.isTool(stack));
     }
 
     /** O que {@code player} está bebendo ou comendo também aparece, enquanto bebe. */

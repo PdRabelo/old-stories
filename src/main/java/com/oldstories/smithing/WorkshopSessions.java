@@ -13,6 +13,8 @@ import com.oldstories.block.ForgeHearthBlock;
 import com.oldstories.block.ForgeHearthBlockEntity;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.network.SyncWorkshopPayload;
+import com.oldstories.player.Places;
+import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.profession.ProfessionManager;
 
 import net.minecraft.ChatFormatting;
@@ -41,13 +43,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *
  * <ul>
  * <li><b>Entra</b> sozinho ao chegar a {@code enter_radius} blocos de um braseiro que o jogador pode usar (tem o
- * ofício, a oficina não é de outro dono e ninguém está nela), ou ao usar um bloco da oficina. Fora do modo de
- * combate: entrar desliga o combate, e ligar o combate sai da oficina.
+ * ofício, a oficina não é de outro dono e ninguém está nela), ou ao usar um bloco da oficina. Dentro dela não se
+ * luta: quem entra em combate sai da oficina, e quem está em combate não entra sozinho.
  * <li><b>Sai</b> ao passar de {@code exit_radius} blocos da fileira, ao morrer, ao trocar de dimensão, ao deslogar
  * ou pela tecla. Saída pela tecla não volta sozinha enquanto o jogador não se afasta daquela oficina.
  * <li><b>A hotbar vira ferramentas</b>: os slots 1 a 4 recebem, nesta ordem, tenaz, martelo, peça e carvão,
  * cada um o primeiro do inventário (a tenaz que já segura uma peça vem antes). É troca de lugar, nunca cópia:
- * o que estava no slot vai para onde a ferramenta estava, e volta ao sair (se a ferramenta ainda estiver lá). A
+ * o que estava no slot vai para onde a ferramenta estava, e volta ao sair (se ainda estiver lá). A
  * melhor ferramenta por tier entra junto com o tier (17); as ferramentas da casa da oficina alugada vêm de
  * {@link Rentals#lendTools} (O7).
  * </ul>
@@ -68,16 +70,14 @@ public final class WorkshopSessions {
         }
     }
 
-    private record Swap(int hotbar, int from) {}
-
     private static final class Session {
         final ResourceKey<Level> dimension;
         final BlockPos core;
-        final List<Swap> swaps;
+        final List<Places.Swap> swaps;
         Map<Station, BlockPos> positions;
         int stations;
 
-        Session(ResourceKey<Level> dimension, BlockPos core, List<Swap> swaps, Map<Station, BlockPos> positions) {
+        Session(ResourceKey<Level> dimension, BlockPos core, List<Places.Swap> swaps, Map<Station, BlockPos> positions) {
             this.dimension = dimension;
             this.core = core;
             this.swaps = swaps;
@@ -122,7 +122,7 @@ public final class WorkshopSessions {
         }
         core.setUser(player.getUUID(), player.getGameProfile().getName());
         Rentals.lendTools(player, core);                     // oficina alugada: tenaz e martelo da casa (O7)
-        List<Swap> swaps = arrangeTools(player);
+        List<Places.Swap> swaps = arrangeTools(player);
         Session session = new Session(player.level().dimension(), core.getBlockPos().immutable(), swaps,
                 Workshop.stationPositions(core));
         SESSIONS.put(player.getUUID(), session);
@@ -138,7 +138,9 @@ public final class WorkshopSessions {
         if (session == null) {
             return;
         }
-        restoreTools(player, session.swaps);
+        for (int i = session.swaps.size() - 1; i >= 0; i--) {
+            session.swaps.get(i).undo(player.getInventory());
+        }
         if (player.server.getLevel(session.dimension) instanceof Level level
                 && level.getBlockEntity(session.core) instanceof ForgeHearthBlockEntity core
                 && player.getUUID().equals(core.user())) {
@@ -183,9 +185,9 @@ public final class WorkshopSessions {
 
     // --- a hotbar de ferramentas
 
-    private static List<Swap> arrangeTools(ServerPlayer player) {
+    private static List<Places.Swap> arrangeTools(ServerPlayer player) {
         Inventory inventory = player.getInventory();
-        List<Swap> swaps = new ArrayList<>();
+        List<Places.Swap> swaps = new ArrayList<>();
         Role[] roles = Role.values();
         for (int slot = 0; slot < roles.length; slot++) {
             Role role = roles[slot];
@@ -207,29 +209,11 @@ public final class WorkshopSessions {
                 }
             }
             if (from >= 0) {
-                swap(inventory, slot, from);
-                swaps.add(new Swap(slot, from));
+                swaps.add(Places.Swap.make(inventory, slot, from));
             }
         }
-        return swaps;
-    }
-
-    private static void restoreTools(ServerPlayer player, List<Swap> swaps) {
-        Inventory inventory = player.getInventory();
-        Role[] roles = Role.values();
-        for (int i = swaps.size() - 1; i >= 0; i--) {
-            Swap swap = swaps.get(i);
-            if (inventory.items.get(swap.hotbar()).is(roles[swap.hotbar()].tag)) {
-                swap(inventory, swap.hotbar(), swap.from());
-            }
-        }
-    }
-
-    private static void swap(Inventory inventory, int a, int b) {
-        ItemStack first = inventory.items.get(a);
-        inventory.items.set(a, inventory.items.get(b));
-        inventory.items.set(b, first);
         inventory.setChanged();
+        return swaps;
     }
 
     // --- perto ou longe
@@ -286,7 +270,7 @@ public final class WorkshopSessions {
             ForgeHearthBlockEntity core = player.level().dimension().equals(session.dimension)
                     && player.level().getBlockEntity(session.core) instanceof ForgeHearthBlockEntity c && c.isHead()
                     ? c : null;
-            if (core == null || far(player, core) || player.isSpectator()
+            if (core == null || far(player, core) || player.isSpectator() || PlayerStatsManager.inCombat(player)
                     || (core.user() != null && !core.user().equals(player.getUUID()))) {
                 leave(player, false);
                 return;
@@ -307,7 +291,7 @@ public final class WorkshopSessions {
             dismissed = null;
         }
         WorkshopConfig config = WorkshopConfig.get();
-        if (player.isSpectator() || CombatMode.isActive(player) || !ProfessionManager.has(player, config.profession())) {
+        if (player.isSpectator() || PlayerStatsManager.inCombat(player) || !ProfessionManager.has(player, config.profession())) {
             return;
         }
         ForgeHearthBlockEntity core = nearestCore(player, config.enterRadius());

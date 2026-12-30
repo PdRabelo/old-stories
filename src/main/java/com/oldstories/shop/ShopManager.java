@@ -13,6 +13,7 @@ import com.oldstories.entity.NpcEntity;
 import com.oldstories.network.OpenShopPayload;
 import com.oldstories.network.ShopCheckoutPayload;
 import com.oldstories.player.MainInventory;
+import com.oldstories.player.Places;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 
@@ -84,8 +85,9 @@ public final class ShopManager {
     /** Itens do inventário que a loja compra, agrupados (mesmo item e mesmos componentes). */
     private static List<Offer> sellableItems(Inventory inventory, Shop shop) {
         List<Offer> offers = new ArrayList<>();
-        for (ItemStack stack : inventory.items) {
-            if (stack.isEmpty() || offers.stream().anyMatch(o -> ItemStack.isSameItemSameComponents(o.item(), stack))) {
+        for (int i = 0; i < inventory.items.size(); i++) {
+            ItemStack stack = inventory.items.get(i);
+            if (stack.isEmpty() || !Places.spendable(inventory.player, i) || offers.stream().anyMatch(o -> ItemStack.isSameItemSameComponents(o.item(), stack))) {
                 continue;
             }
             int price = shop.sellPrice(stack);

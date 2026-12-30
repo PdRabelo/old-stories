@@ -85,7 +85,7 @@ public final class PlayerStatsManager {
         // Em combate a vida não volta: vale a mesma conta da mana (levar dano, causar dano ou conjurar), e não só "5 s sem
         // apanhar", que curava quem batia de longe no meio da luta (docs/BALANCO_COMBATE.md 7)
         CombatRules.OutOfCombat calm = CombatRules.rules().outOfCombat();
-        boolean outOfCombat = gameTime - stats.getLastCombatGameTime() >= calm.delayTicks();
+        boolean outOfCombat = !inCombat(player);
         // Robustez: em combate a vida volta também, numa parte do ritmo (combat_health_regen)
         float healthRegen = outOfCombat ? 1F : stats.stats().get("combat_health_regen") / 100F;
         if (healthRegen > 0F && player.getHealth() < player.getMaxHealth()) {
@@ -113,6 +113,12 @@ public final class PlayerStatsManager {
         if (stats.isDirty() && player.tickCount % SYNC_INTERVAL_TICKS == 0) {
             sync(player);
         }
+    }
+
+    /** Levou dano, causou dano ou conjurou há pouco. */
+    public static boolean inCombat(ServerPlayer player) {
+        return player.serverLevel().getGameTime() - get(player).getLastCombatGameTime()
+                < CombatRules.rules().outOfCombat().delayTicks();
     }
 
     public static void onHurt(ServerPlayer player) {

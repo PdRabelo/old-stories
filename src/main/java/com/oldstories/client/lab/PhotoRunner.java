@@ -153,6 +153,9 @@ final class PhotoRunner {
     }
 
     private static void keys(Minecraft mc, LocalPlayer player) {
+        if (pending.has("renascer")) {
+            player.respawn();
+        }
         if (pending.has("fechar")) {
             mc.setScreen(null);
         }
@@ -166,6 +169,11 @@ final class PhotoRunner {
                 mc.screen.mouseReleased(x, y, 0);
             }
             cursor(mc, x, y);
+        }
+        if (pending.has("mochila")) {                   // [ação, lugar]: o pedido da mochila, sem passar pela tela
+            var bag = pending.getAsJsonArray("mochila");
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.oldstories.network.BagActionPayload(
+                    bag.get(0).getAsInt(), bag.get(1).getAsInt()));
         }
         if (pending.has("mouse")) {
             cursor(mc, pending.getAsJsonArray("mouse").get(0).getAsDouble(), pending.getAsJsonArray("mouse").get(1).getAsDouble());

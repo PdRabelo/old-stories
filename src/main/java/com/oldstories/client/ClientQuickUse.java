@@ -2,19 +2,18 @@ package com.oldstories.client;
 
 import com.oldstories.client.melee.ClientMelee;
 import com.oldstories.combat.CombatMode;
+import com.oldstories.player.Places;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Os itens rápidos (docs/INTERFACE_COMBATE.md 3.1): no modo de combate, um toque bebe ou come o que está numa das casas 2 a 5
- * da hotbar, sem segurar o botão. O item vai à mão, é usado pelo tempo de sempre (andando devagar) e a arma volta sozinha.
+ * Os itens rápidos (docs/INTERFACE_COMBATE.md 3.1): um toque bebe ou come o que está num dos quatro primeiros lugares do
+ * cinto ({@link Places}), sem segurar o botão. O item vai à mão, é usado pelo tempo de sempre (andando devagar) e a arma volta sozinha.
  *
  * <p>Esquivar ou soltar uma skill no meio desiste, sem gastar o item. O ataque não desiste: quem está batendo não pode perder a
  * poção por um clique a mais. Para o servidor é o uso de item do jogo; só o {@link CombatMode} precisou deixar passar.
@@ -22,9 +21,8 @@ import net.minecraft.world.item.ItemStack;
 public final class ClientQuickUse {
     private ClientQuickUse() {}
 
-    /** A primeira casa da hotbar que é item rápido (a 2) e quantas são. */
-    public static final int FIRST_SLOT = 1;
-    public static final int COUNT = 4;
+    public static final int FIRST_SLOT = Places.QUICK;
+    public static final int COUNT = Places.QUICK_COUNT;
 
     /** O toque no meio de um golpe espera até este tempo pelo fim dele. */
     private static final int QUEUE_TICKS = 15;
@@ -59,13 +57,8 @@ public final class ClientQuickUse {
             return;
         }
         ItemStack stack = stack(mc.player, index);
-        if (!CombatMode.isQuickItem(stack)) {
-            mc.player.displayClientMessage(Component.translatable("message.oldstories.quick.empty", FIRST_SLOT + index + 1)
-                    .withStyle(ChatFormatting.GRAY), true);
-            return;
-        }
-        if (mc.player.getCooldowns().isOnCooldown(stack.getItem())) {
-            return;                                               // a barra já mostra a recarga em cima do item
+        if (!CombatMode.isQuickItem(stack) || mc.player.getCooldowns().isOnCooldown(stack.getItem())) {
+            return;                                               // a barra já mostra o lugar vazio e a recarga
         }
         queued = index;
         queuedFor = QUEUE_TICKS;
@@ -107,7 +100,7 @@ public final class ClientQuickUse {
             mc.gameMode.releaseUsingItem(player);                 // o escudo desce para beber
         }
         Inventory inventory = player.getInventory();
-        before = inventory.selected;
+        before = Places.managed(player) ? Places.HAND : inventory.selected;
         slot = FIRST_SLOT + index;
         left = stack.getUseDuration(player) + GRACE_TICKS;
         inventory.selected = slot;
@@ -131,6 +124,19 @@ public final class ClientQuickUse {
         }
         slot = used;
         giveBack(player);
+    }
+
+    /** A ferramenta que está colhendo sai da mão e a arma volta, já neste tick: vem aí um golpe, uma skill ou uma esquiva. */
+    public static void takeWeapon(LocalPlayer player) {
+        if (holdsTool(player)) {
+            player.getInventory().selected = Places.HAND;
+            player.connection.send(new ServerboundSetCarriedItemPacket(Places.HAND));
+        }
+    }
+
+    /** A mão está com uma ferramenta do cinto, que foi a ela sozinha. */
+    public static boolean holdsTool(LocalPlayer player) {
+        return !isHolding() && player.getInventory().selected != Places.HAND && Places.managed(player);
     }
 
     private static void giveBack(LocalPlayer player) {

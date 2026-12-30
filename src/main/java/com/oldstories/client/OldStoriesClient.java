@@ -298,6 +298,8 @@ public class OldStoriesClient {
                 com.oldstories.client.render.AnimatedPieceRenderer::new);                 // partes móveis (fole)
         event.registerBlockEntityRenderer(com.oldstories.registry.ModAnimatedPieces.SPIN_ENTITY.get(),
                 com.oldstories.client.render.SpinPieceRenderer::new);                     // giro a pedal (rebolo)
+        event.registerBlockEntityRenderer(com.oldstories.registry.ModAnimatedPieces.SWAY_ENTITY.get(),
+                com.oldstories.client.render.SwayPieceRenderer::new);                     // penduradas (achados, nepente)
         event.registerBlockEntityRenderer(com.oldstories.registry.ModAnvils.BLOCK_ENTITY.get(),
                 com.oldstories.client.render.AnvilRenderer::new);                         // a peça na bigorna
         event.registerBlockEntityRenderer(com.oldstories.registry.ModWorkshop.HEARTH.get(),

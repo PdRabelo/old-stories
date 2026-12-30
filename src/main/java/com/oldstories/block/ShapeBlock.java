@@ -156,7 +156,7 @@ public class ShapeBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!seat || state.getValue(FACE) != PieceParts.Mount.FLOOR || !player.getMainHandItem().isEmpty()
+        if (!seat || state.getValue(FACE) != PieceParts.Mount.FLOOR || !com.oldstories.player.Places.handFree(player)
                 || player.isPassenger() || player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }

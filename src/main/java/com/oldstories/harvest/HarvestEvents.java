@@ -2,7 +2,7 @@ package com.oldstories.harvest;
 
 import com.oldstories.block.HarvestNodeBlock;
 import com.oldstories.block.HarvestPartBlock;
-import com.oldstories.combat.CombatMode;
+import com.oldstories.player.Places;
 import com.oldstories.registry.ModAttachments;
 
 import net.minecraft.core.BlockPos;
@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /**
  * Canalização da coleta (FORJA_ITENS_V3 6.6). Coletar leva {@code channel_ticks}: o clique abre a sessão e o
  * tick do jogador a leva até o fim. Cancela se o jogador andar mais de 1 bloco, olhar para fora do ponto
- * (conferido a cada 5 ticks), trocar o item da mão, levar dano ou entrar em combate. A cada 4 ticks, partícula
+ * (conferido a cada 5 ticks), trocar o item da mão (um golpe ou uma skill traz a arma de volta) ou levar dano. A cada 4 ticks, partícula
  * e som de batida; a cada 8, o braço balança (todos veem).
  *
  * <p>Barra de progresso na mira: depois do piloto (partícula e som bastam por enquanto).
@@ -59,6 +59,7 @@ public final class HarvestEvents {
 
     private static void cancel(ServerPlayer player, HarvestSession s, String message) {
         s.clear();
+        Places.putAway(player, s.slot);
         if (message != null) {
             player.displayClientMessage(Component.translatable(message), true);
         }
@@ -91,8 +92,7 @@ public final class HarvestEvents {
         }
         if (player.position().distanceTo(s.start) > MAX_MOVE
                 || player.getInventory().selected != s.slot
-                || player.getMainHandItem().getItem() != s.item
-                || CombatMode.isActive(player)) {
+                || player.getMainHandItem().getItem() != s.item) {
             cancel(player, s, "oldstories.harvest.interrupted");
             return;
         }
@@ -128,6 +128,7 @@ public final class HarvestEvents {
             if (!block.harvest(level, pos, player, node)) {
                 player.displayClientMessage(Component.translatable("oldstories.harvest.depleted"), true);
             }
+            Places.putAway(player, s.slot);
         }
     }
 

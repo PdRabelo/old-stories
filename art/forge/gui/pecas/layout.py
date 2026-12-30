@@ -2,7 +2,7 @@
 
 A tela é desenhada em 960x540 e ampliada pelo maior inteiro que couber na janela (2 em 1920x1080 e em 2560x1440, 1 em 1366x768).
 Retângulo = [x, y, largura, altura]; ponto = [x, y]."""
-from .papel import FITA_H, FITA_PASSO, FITA_W, FITA_Y, LIVRO
+from .papel import FITA_H, FITA_PASSO, FITA_W, FITA_Y, LIVRO, RAIO
 
 E0, E1, D0, D1 = 70, 456, 488, 874                                               # as margens das duas páginas
 CE, CD = (E0 + E1) // 2, (D0 + D1) // 2
@@ -13,7 +13,7 @@ LAYOUT = {
         "livro": list(LIVRO), "esquerda": [E0, 40, E1 - E0, 456], "direita": [D0, 40, D1 - D0, 456],
         "titulo_y": 48, "subtitulo_y": 78, "regua_y": 98,
         "fitas": {"x": 892, "y": FITA_Y, "passo": FITA_PASSO, "aberta": [FITA_W, FITA_H], "fechada": [FITA_W - 12, FITA_H], "simbolo": 26,
-                  "ordem": ["personagem", "skills", "teclas", "diario", "oficios"]},
+                  "ordem": ["personagem", "skills", "teclas", "diario", "oficios"], "prontas": 4},
     },
     "personagem": {
         "lugar": 40, "passo": 56, "rotulo_dy": 43,
@@ -21,14 +21,18 @@ LAYOUT = {
                   "amuleto": [E1 - 46, 112], "anel_1": [E1 - 46, 168], "anel_2": [E1 - 46, 224]},
         "maos": {"mao_direita": [CE - 142, 352, 46, 46], "mao_esquerda": [CE + 96, 352, 46, 46]},
         "modelo": {"caixa": [56, 60, 414, 312], "pes": [263, 332], "bloco": 104, "inclina": 13},
-        "girar_y": 377, "regua_y": 418, "numeros": [E0 + 48, 427, 97], "nivel": [E0 + 4, 474, 200], "atributos": [E1 - 140, 471, 138, 24],
+        "regua_y": 418, "numeros": [E0 + 48, 427, 97], "nivel": [E0 + 4, 474, 200], "atributos": [E1 - 140, 471, 138, 24],
     },
     "mochila": {
-        "filtros": [D0 + 4, 75, 74, 20, 76], "lugares": [D0 + 4, 108, 42], "colunas": 9, "linhas": 3,
+        "filtros": [D0 + 4, 75, 90, 20, 96], "lugares": [D0 + 4, 108, 42], "colunas": 9, "linhas": 3,
         "cinto_y": 246, "rapidos": [D0 + 4, 262, 44], "ferramentas": [D1 - 176, 262, 44], "tecla_dy": 43,
         "ficha": [D0, 330, 386, 132], "moedas": [D0 + 6, 471], "ocupados": [D1 - 4, 475],
     },
-    "atributos": {"linha": [D0 + 4, 108, 378, 38], "ficha": [D0, 350, 386, 88], "voltar": [D0 + 4, 471, 150, 24]},
+    "atributos": {
+        "ordem": ["strength", "dexterity", "agility", "luck", "intelligence", "vitality"],                       # as pontas, pelo relógio
+        "centro": [CD, 239], "raio": RAIO, "anel_minimo": 20, "nome_dx": 137, "nome_topo": 112, "nome_pe": 347, "mais": [26, 24],
+        "ficha": [D0, 384, 386, 112],
+    },
     "teclas": {
         "tecla": 46, "passo": 50, "inicio": [E0 + 26, 112], "recuos": [0, 24, 36, 60], "polegar_y": 312,
         "mouse": [E1 - 92, 178, 76, 122], "dedos_y": 364, "botoes_y": 471,

@@ -3,6 +3,7 @@
     python -m forge lab foto campeao_fim        a luta com as falas no chat, a derrota e a fita azul
     python -m forge lab foto teclas_luta        as teclas de luta: skills, item rápido, usar, escudo
     python -m forge lab foto duas_skills        duas skills por tecla, as teclas que acendem e a barra na árvore
+    python -m forge lab foto lugares            os papéis do inventário: pegar, equipar, colher, construir, oficina
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
 O servidor sem tela mede a luta, mas não vê: a fita que cai, a cor do chat, a barra do chefe. Aqui o Python monta a cena
@@ -318,10 +319,8 @@ def teclas_luta(e: Estudio) -> None:
     e.cmd(f"item replace entity {j} hotbar.2 with bread 5")
     e.cmd(f'item replace entity {j} hotbar.1 with potion[potion_contents={{potion:"minecraft:healing"}}]')
     time.sleep(1)
-    e.foto("0_fora", camera="first_person")
-
-    m = aperta("1_modo", K + "toggle_combat", ticks=6)
-    confere("H liga o modo", m["combate"], m["combate"])
+    m = e.medir("1_pronto", camera="first_person", ticks=6)
+    confere("pronto para lutar sem apertar nada", m["combate"], m["combate"])
 
     # o item rápido: um toque, sem segurar. As desistências vêm antes, porque a poção bebida recarrega por 20 s
     def bebendo(m: dict) -> bool:
@@ -342,8 +341,8 @@ def teclas_luta(e: Estudio) -> None:
     m = e.medir("4_goles", ticks=14)
     confere("Z no meio de um golpe espera o fim dele", antes["usando"] == "" and bebendo(m), (antes["usando"], m["usando"]))
     m = e.medir("4_bebeu", ticks=36)
-    confere("bebeu e a arma voltou", m["usando"] == "" and m["casa"] == 0 and na_mao() == 0 and casa(1) == "glass_bottle"
-            and tem("oldstories:mending"), (m["casa"], casa(1), tem("oldstories:mending")))
+    confere("bebeu e a arma voltou", m["usando"] == "" and m["casa"] == 0 and na_mao() == 0 and casa(1) == ""
+            and "glass_bottle" in e.cmd(f"data get entity {j} Inventory") and tem("oldstories:mending"), (m["casa"], casa(1), tem("oldstories:mending")))
 
     # as teclas divididas com o jogo
     confere("Q não largou a arma", casa(0) == "ford_sword", casa(0))
@@ -352,7 +351,7 @@ def teclas_luta(e: Estudio) -> None:
     m = aperta("5_seis", "key.hotbar.6", ticks=4)
     confere("6 não troca a mão", m["casa"] == 0, m["casa"])
     m = aperta("5_vazia", K + "quick_4", ticks=4)
-    confere("casa rápida vazia não faz nada", m["usando"] == "" and m["casa"] == 0, m["casa"])
+    confere("lugar rápido vazio não faz nada", m["usando"] == "" and m["casa"] == 0, m["casa"])
     m = aperta("5_i", K + "bag", ticks=4)
     confere("I abre o inventário", m["tela"] == "InventoryScreen", m["tela"])
     e.foto("5_fecha", fechar=True, ticks=2)
@@ -381,16 +380,209 @@ def teclas_luta(e: Estudio) -> None:
     m = aperta("8_usar", K + "use", ticks=2, olhar=[0.5, 120.5, 2.5])
     confere("F no chão não levanta o escudo", m["usando"] == "", m["usando"])
 
-    # fora do modo, as teclas são as do Minecraft
-    m = aperta("9_modo", K + "toggle_combat", ticks=6)
-    confere("H desliga o modo", not m["combate"], m["combate"])
+    # construindo, as teclas são as do Minecraft
+    m = aperta("9_construir", K + "toggle_combat", ticks=6)
+    confere("H passa a construir", not m["combate"], m["combate"])
     m = aperta("9_dois", "key.hotbar.3", ticks=4)
-    confere("fora do modo, 3 troca a mão", m["casa"] == 2 and m["recargas"][2] == 0, m["casa"])
+    confere("construindo, 3 troca a mão", m["casa"] == 2 and m["recargas"][2] == 0, m["casa"])
     m = aperta("9_inventario", "key.inventory", ticks=4)
-    confere("fora do modo, E abre o inventário", m["tela"] == "InventoryScreen", m["tela"])
+    confere("construindo, E abre o inventário", m["tela"] == "InventoryScreen", m["tela"])
     e.foto("9_fecha", fechar=True, ticks=2)
     aperta("9_larga", "key.drop", ticks=6)
-    confere("fora do modo, Q larga o item", "count: 4" in e.cmd(f"data get entity {j} Inventory[{{Slot:2b}}]"), casa(2))
+    confere("construindo, Q larga o item", "count: 4" in e.cmd(f"data get entity {j} Inventory[{{Slot:2b}}]"), casa(2))
+    print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
+
+
+# --- Os lugares do inventário (docs/INTERFACE_COMBATE.md 5.1) ---
+
+def lugares(e: Estudio) -> None:
+    """Cada lugar com o seu papel: o que se pega vai para onde é dele, equipar troca, a ferramenta vai à mão sozinha ao colher, a
+    oficina e a construção emprestam a hotbar e devolvem."""
+    j, falhas = e.j, []
+    K = "key.oldstories."
+    EQUIPAR, ARRUMAR = 0, 1
+
+    def confere(nome: str, certo: bool, conta) -> None:
+        print(f"  {'ok   ' if certo else 'FALHA'} {nome}: {conta}", flush=True)
+        if not certo:
+            falhas.append(nome)
+
+    def tudo() -> dict[int, str]:
+        """Lugar -> item, no servidor (a mão esquerda é o -106 do save)."""
+        r = e.cmd(f"data get entity {j} Inventory")
+        r = re.sub(r"components: \{.*?\}(?=, |\})", "", r) if "components" in r else r
+        fora = {}
+        for pedaco in re.findall(r"\{[^{}]*\}", r):
+            s, i = re.search(r"Slot: (-?\d+)b", pedaco), re.search(r'id: "[a-z_]+:([a-z_0-9]+)"', pedaco)
+            if s and i:
+                fora[int(s.group(1))] = i.group(1)
+        return fora
+
+    def na_mao() -> int:
+        return int(re.search(r"(\d+)\s*$", e.cmd(f"data get entity {j} SelectedItemSlot")).group(1))
+
+    def dar(*itens: str) -> dict[int, str]:
+        for i in itens:
+            e.cmd(f"give {j} {i}")
+        time.sleep(0.2)
+        return tudo()
+
+    def pede(nome: str, acao: int, lugar: int = 0) -> dict[int, str]:
+        e.foto(nome, mochila=[acao, lugar], ticks=5)
+        return tudo()
+
+    def onde_esta(item: str) -> list[int]:
+        return sorted(k for k, v in tudo().items() if v == item)
+
+    e.cmd(f"gamemode survival {j}")
+    e.cmd(f"effect give {j} minecraft:resistance infinite 255 true")
+    e.cmd("time set 6000")
+    e.cmd("forceload add -32 -32 32 48")
+    e.cmd("fill -12 120 -10 12 120 20 grass_block")
+    e.cmd("fill -12 121 -10 12 128 20 air")
+    e.cmd(f"clear {j}")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    e.como("oldstories class set oldstories:warrior")
+    e.como("oldstories setlevel 50")
+    e.cmd(f"clear {j}")
+    m = e.medir("0_entrou", camera="first_person", ticks=10)
+    confere("entra pronto para lutar", m["combate"] and m["casa"] == 0, (m["combate"], m["casa"]))
+
+    # pegar
+    t = dar("oldstories:ford_sword", "oldstories:iron_mace", "bread 3", "cooked_beef 2", "oldstories:harvest_pick", "dirt 10", "iron_helmet")
+    confere("a arma vai à mão vazia, e a segunda para a mochila", t.get(0) == "ford_sword" and t.get(9) == "iron_mace", t)
+    confere("a comida vai ao cinto vazio; a outra, para a mochila", t.get(1) == "bread" and t.get(10) == "cooked_beef", t)
+    confere("a ferramenta vai para as ferramentas", t.get(5) == "harvest_pick", t.get(5))
+    confere("o resto vai para a mochila", t.get(11) == "dirt" and t.get(12) == "iron_helmet", t)
+    e.cmd(f"item replace entity {j} hotbar.3 with cobblestone 5")
+    e.cmd(f"item replace entity {j} hotbar.7 with diamond 2")
+    time.sleep(1.4)
+    t = tudo()
+    confere("o que cai num lugar que não é dele volta para a mochila", 3 not in t and 7 not in t and onde_esta("cobblestone")[0] >= 9
+            and onde_esta("diamond")[0] >= 9, t)
+
+    # equipar
+    t = pede("1_equipa", EQUIPAR, 9)
+    confere("equipar a maça troca com a espada", t.get(0) == "iron_mace" and t.get(9) == "ford_sword", (t.get(0), t.get(9)))
+    t = pede("1_elmo", EQUIPAR, 12)
+    confere("o elmo vai para a cabeça", t.get(103) == "iron_helmet" and 12 not in t, t.get(103))
+    t = pede("1_cinto", EQUIPAR, 10)
+    confere("a carne vai para o cinto", t.get(2) == "cooked_beef" and 10 not in t, t.get(2))
+    dar("oldstories:ford_shield", "oldstories:ford_greatsword")
+    t = pede("1_escudo", EQUIPAR, onde_esta("ford_shield")[0])
+    confere("o escudo vai para a mão esquerda", t.get(-106) == "ford_shield", t.get(-106))
+    t = pede("1_espadao", EQUIPAR, onde_esta("ford_greatsword")[0])
+    confere("a arma de duas mãos manda o escudo para a mochila", t.get(0) == "ford_greatsword" and -106 not in t and onde_esta("ford_shield")[0] >= 9, t)
+    t = pede("1_escudo2", EQUIPAR, onde_esta("ford_shield")[0])
+    confere("e o escudo manda a arma de duas mãos", t.get(-106) == "ford_shield" and 0 not in t and onde_esta("ford_greatsword")[0] >= 9, t)
+    pede("1_espada", EQUIPAR, onde_esta("ford_sword")[0])
+    t = pede("1_tira", EQUIPAR, 2)
+    confere("tirar do cinto volta para a mochila", 2 not in t and onde_esta("cooked_beef")[0] >= 9, t.get(2))
+    pede("1_arruma", ARRUMAR)
+    t = tudo()
+    ordem = [t[k] for k in sorted(t) if 9 <= k < 36]
+    confere("arrumar: armas, escudo, comida, materiais", ordem[:3] == ["ford_greatsword", "iron_mace", "cooked_beef"]
+            and sorted(t.keys() & set(range(9, 36))) == list(range(9, 9 + len(ordem))), ordem)
+
+    # mochila cheia: nada no chão, e o que sobrou volta
+    e.cmd(f"clear {j} cobblestone")
+    e.cmd(f"clear {j} diamond")
+    antes = tudo()
+    for n in range(9, 36):
+        if n not in antes:
+            e.cmd(f"item replace entity {j} inventory.{n - 9} with stick 64")
+    e.cmd(f"item replace entity {j} hotbar.3 with emerald 7")
+    time.sleep(1.4)
+    chao = e.cmd("execute if entity @e[type=item]")
+    confere("mochila cheia: o que não cabe não cai no chão", 3 not in tudo() and not onde_esta("emerald") and "passed" not in chao, (tudo().get(3), chao[:60]))
+    e.cmd(f"clear {j} stick 64")
+    time.sleep(1.4)
+    confere("abriu espaço: volta", len(onde_esta("emerald")) == 1, onde_esta("emerald"))
+    e.cmd(f"clear {j} stick")
+    e.cmd(f"clear {j} emerald")
+
+    # colher
+    e.como("oldstories profession learn oldstories:mining")
+    e.cmd("setblock 0 121 2 oldstories:iron_outcrop")
+    time.sleep(0.5)
+    pedra = [0.5, 121.4, 2.5]
+    e.foto("2_mira", olhar=pedra, ticks=4)           # o jogo só sabe o que está na mira no quadro seguinte
+    m = e.medir("2_colhendo", clicar=[K + "use"], olhar=pedra, ticks=20)
+    confere("colher põe a picareta na mão", m["casa"] == 5 and na_mao() == 5, (m["casa"], na_mao()))
+    m = e.medir("2_colheu", ticks=60)
+    confere("colheu, e a arma voltou", m["casa"] == 0 and na_mao() == 0 and tudo().get(0) == "ford_sword"
+            and "passed" not in e.cmd("execute if block 0 121 2 oldstories:iron_outcrop"), (m["casa"], tudo()))
+    e.cmd("setblock 0 121 2 air")
+    e.cmd("setblock 0 121 2 oldstories:iron_outcrop")
+    time.sleep(0.5)
+    a = e.medir("2_de_novo", clicar=[K + "use"], olhar=pedra, ticks=16)
+    m = e.medir("2_golpe", clicar=["key.attack"], ticks=3)
+    confere("atacar no meio da coleta: a arma volta na hora", a["casa"] == 5 and m["casa"] == 0 and na_mao() == 0, (a["casa"], m["casa"]))
+    e.cmd("setblock 0 121 2 air")
+    e.cmd(f"item replace entity {j} hotbar.5 with air")
+    e.cmd(f"item replace entity {j} inventory.20 with oldstories:harvest_pick")
+    e.cmd("setblock 0 121 2 oldstories:iron_outcrop")
+    time.sleep(0.8)
+    m = e.medir("2_da_mochila", clicar=[K + "use"], olhar=pedra, ticks=20)
+    confere("a picareta da mochila também serve", m["casa"] == 5 and tudo().get(5) == "harvest_pick", (m["casa"], tudo().get(5)))
+    e.medir("2_fim", ticks=60)
+    e.cmd("setblock 0 121 2 air")
+
+    # sentar com a arma na mão
+    e.cmd("setblock 0 121 2 oldstories:bar_stool")
+    time.sleep(0.4)
+    e.foto("3_sentar", clicar=[K + "use"], olhar=pedra, ticks=8)
+    monta = e.cmd(f"execute as {j} on vehicle run data get entity @s Pos")
+    confere("senta com a arma na mão", "has the following" in monta, monta[:70])
+    e.cmd(f"ride {j} dismount")
+    e.cmd("setblock 0 121 2 air")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+
+    # a loja não compra o que está em uso
+    dar("oldstories:ford_sword")
+    e.como("oldstories shop open oldstories:ferreiro")
+    m = e.medir("4_loja", ticks=8)
+    e.foto("4_fecha", fechar=True, ticks=2)
+
+    # construir
+    antes = tudo()
+    m = e.medir("5_construir", clicar=[K + "toggle_combat"], ticks=8)
+    t = tudo()
+    confere("H: construção, com os blocos na hotbar", not m["combate"] and t.get(1) == "dirt" and t.get(0) == "ford_sword", t)
+    m = e.medir("5_volta", clicar=[K + "toggle_combat"], ticks=8)
+    confere("H de novo: tudo volta para o lugar", m["combate"] and tudo() == antes, (tudo(), antes))
+    e.cmd(f"gamemode adventure {j}")
+    m = e.medir("5_criativo_0", ticks=6)
+    e.cmd(f"gamemode creative {j}")
+    m = e.medir("5_criativo", ticks=6)
+    confere("no criativo, mãos livres", not m["combate"], m["combate"])
+    e.cmd(f"gamemode survival {j}")
+    m = e.medir("5_sobrevivencia", ticks=6)
+    confere("de volta ao jogo, pronto para lutar", m["combate"] and tudo() == antes, m["combate"])
+
+    # a oficina empresta a hotbar
+    e.como("oldstories profession learn oldstories:smithing")
+    dar("oldstories:smith_tongs", "oldstories:smith_hammer", "charcoal 8")
+    antes = tudo()
+    confere("tenaz e martelo vão para as ferramentas", {antes.get(6), antes.get(7)} == {"smith_tongs", "smith_hammer"}, antes)
+    time.sleep(6)                                    # fora de combate
+    e.cmd("setblock 0 121 2 oldstories:forge_hearth")
+    m = e.medir("6_oficina", ticks=24)
+    t = tudo()
+    confere("perto do braseiro entra na oficina: tenaz, martelo e carvão na hotbar", not m["combate"] and t.get(0) == "smith_tongs"
+            and t.get(1) == "smith_hammer" and t.get(3) == "charcoal", t)
+    m = e.medir("6_saiu", clicar=[K + "workshop"], ticks=10)
+    confere("G sai: tudo volta para o lugar", m["combate"] and tudo() == antes and m["casa"] == 0, tudo())
+    e.cmd("setblock 0 121 2 air")
+
+    # morrer
+    e.cmd("gamerule keepInventory true")
+    e.cmd(f"effect clear {j}")
+    e.cmd(f"kill {j}")
+    time.sleep(1)
+    e.foto("7_renasce", renascer=True, ticks=20)
+    m = e.medir("7_renasceu", ticks=20)
+    confere("renasce pronto para lutar", m["combate"] and tudo().get(0) == "ford_sword", (m["combate"], tudo().get(0)))
     print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
 
 
@@ -491,7 +683,7 @@ def duas_skills(e: Estudio) -> None:
         if time.time() > fim:
             raise SystemExit(f"a barra não montou: {m['barra']}; {e.como('oldstories skill tree')}")
     e.cmd("lab encher")
-    m = mede("1_pronto", "toggle_combat", ticks=10)
+    m = mede("1_pronto", ticks=10)
     confere("tudo pronto: cada tecla mostra a primeira, nada aceso", m["mostra"] == list(range(9)) and not acesas(m), (m["mostra"], acesas(m)))
 
     estado("burning")
@@ -553,7 +745,6 @@ def duas_skills(e: Estudio) -> None:
     confere("os pares ficam no save", re.search(r'bar_second: \["oldstories:ley_line"', e.cmd(f"data get entity {j}")) is not None, "bar_second")
 
     # a tela
-    mede("8_modo", "toggle_combat", ticks=4)
     m = e.medir("8_personagem", clicar=[K + "character"], ticks=6)
     aba = [m["largura"] // 2 + 41, max(2, (m["altura"] - 244) // 2 - 1)]
     m = e.medir("8_arvore", arrastar=[*aba, *aba], ticks=8)
@@ -570,7 +761,7 @@ def duas_skills(e: Estudio) -> None:
     print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
 
 
-CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills}
+CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares}
 
 
 def rodar(nome: str) -> list[Path]:

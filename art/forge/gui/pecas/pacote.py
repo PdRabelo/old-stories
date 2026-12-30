@@ -23,6 +23,8 @@ def escrever():
         d = SPRITES / pasta
         d.mkdir(parents=True)
         for nome, p in pecas.items():
+            if pasta == "simbolo":                                              # sem margem: o jogo centra pelo tamanho
+                p.im = p.im.crop(p.im.getbbox())
             p.im.save(d / f"{nome}.png")
             if p.mcmeta():
                 (d / f"{nome}.png.mcmeta").write_text(json.dumps(p.mcmeta(), indent=2), encoding="utf-8")
@@ -34,6 +36,15 @@ def escrever():
     (PACK / "font/corpo.json").write_text(json.dumps(corpo.provider(), indent=2, ensure_ascii=False), encoding="utf-8")
     (PACK / "interface/layout.json").write_text(json.dumps(LAYOUT, indent=2), encoding="utf-8")
     return n
+
+
+def instalar():
+    """Leva o pacote para o mod, no lugar do que a forja pôs lá antes."""
+    mod = ART.parent / "src/main/resources/assets/oldstories"
+    for pasta in ("caderno", "luta", "simbolo"):
+        shutil.rmtree(mod / "textures/gui/sprites" / pasta, ignore_errors=True)
+    shutil.copytree(PACK, mod, dirs_exist_ok=True)
+    return mod
 
 
 @lru_cache(None)

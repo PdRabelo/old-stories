@@ -83,6 +83,38 @@ public class SkillState {
         this.combatMode = combatMode;
     }
 
+    /** A tecla deixou o jogador fora do normal dele ({@code CombatMode}): construindo, ou lutando no criativo. */
+    private boolean flipped;
+    @javax.annotation.Nullable
+    private net.minecraft.world.level.GameType gameType;
+    /** O que a construção tirou do cinto, para devolver. */
+    private java.util.List<com.oldstories.player.Places.Swap> buildBelt = java.util.List.of();
+
+    public boolean isFlipped() {
+        return flipped;
+    }
+
+    public void setFlipped(boolean flipped) {
+        this.flipped = flipped;
+    }
+
+    /** Guarda o modo de jogo; verdadeiro se mudou desde a última vez. */
+    public boolean sawGameType(net.minecraft.world.level.GameType now) {
+        boolean changed = gameType != null && gameType != now;
+        gameType = now;
+        return changed;
+    }
+
+    public void setBuildBelt(java.util.List<com.oldstories.player.Places.Swap> swaps) {
+        buildBelt = swaps;
+    }
+
+    public java.util.List<com.oldstories.player.Places.Swap> takeBuildBelt() {
+        java.util.List<com.oldstories.player.Places.Swap> swaps = buildBelt;
+        buildBelt = java.util.List.of();
+        return swaps;
+    }
+
     public boolean isCasting() {
         return castingSkill != null;
     }

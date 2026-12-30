@@ -12,6 +12,7 @@ from forge.poster.ink import CREAM, INK, RED
 from . import corpo
 from .layout import CD, CE, D0, D1, E0, E1
 from .pacote import PACK, layout, peca, poe, simbolo
+from .papel import ponta
 from .pintura import FERRUGEM, OCRE, PAPEL, VERDE, mul
 
 CLARO, NOITE = (244, 240, 230), (18, 14, 20)
@@ -67,7 +68,7 @@ def caderno(aba, avisos=()):
     im = R.fundo()
     L = layout()["caderno"]
     f = L["fitas"]
-    for i, nome in enumerate(f["ordem"]):
+    for i, nome in enumerate(f["ordem"][:f["prontas"]]):
         y, aberta = f["y"] + i * f["passo"], nome == aba
         poe(im, "caderno/fita_aberta" if aberta else "caderno/fita", f["x"], y)
         cx = f["x"] + (31 if aberta else 27)
@@ -97,15 +98,13 @@ def _personagem(im, conjunto):
             f.putalpha(f.getchannel("A").point(lambda v: v * 90 // 255))
             im.alpha_composite(f, (x + 7, y + 7))
         T(im, x + w // 2, y + w + 4, "Mão direita" if direita else "Duas mãos" if duas else "Mão esquerda", INK[1], ancora="m")
-    simbolo(im, "miudo_girar", CE - 61, P["girar_y"] + 5, INK[2])
-    T(im, CE + 6, P["girar_y"], "Arraste para girar", INK[2], ancora="m")
     regua(im, E0, E1, P["regua_y"])
     x, y, passo = P["numeros"]
     for i, (a, b) in enumerate((("Vida", "312"), ("Ataque", "29"), ("Defesa", "12"), ("Crítico", "8%"))):
         letreiro.draw(im, 0, y, b, INK[0], 2, center=x + i * passo)
         T(im, x + i * passo, y + 22, a, INK[1], ancora="m")
     x, y, w = P["nivel"]
-    T(im, x, y - 2, "Faltam 1240 para o nível 33", INK[1])
+    T(im, x, y - 2, "Experiência 2021 / 3261", INK[1])
     poe(im, "caderno/medidor", x, y + 11, w, 9)
     poe(im, "caderno/medidor_cheio", x + 2, y + 13, int((w - 4) * 0.62), 5)
 
@@ -120,22 +119,24 @@ def _ficha_item(im):
     T(im, tx, y + 33, "Machado de uma mão, tier 1", INK[1])
     T(im, tx, y + 53, "Ataque físico 4", INK[0])
     simbolo(im, "miudo_baixo", tx + 104, y + 58, RED)
-    T(im, tx + 114, y + 53, "1 a menos que o da mão", RED)
+    T(im, tx + 114, y + 53, "1", RED)
     T(im, tx, y + 70, "Faz sangrar, e o sangue acumula.", INK[0])
     simbolo(im, "miudo_visto", tx + 5, y + 92, VERDE)
     T(im, tx + 16, y + 88, "Força 3", VERDE)
     T(im, tx + 78, y + 88, "Durabilidade 212 de 250", INK[1])
-    T(im, tx, y + 106, "Botão direito equipa.", INK[2])
+    simbolo(im, "mouse_direito", x + w - 72, y + h - 21, INK[1])
+    T(im, x + w - 60, y + h - 26, "Equipar", INK[1])
 
 
 def personagem(conjunto="escudo"):
     M, C = layout()["mochila"], layout()["caderno"]
     im = caderno("personagem", ("skills",))
     _personagem(im, conjunto)
-    botao(im, *layout()["personagem"]["atributos"], "Gastar 3 pontos")
+    botao(im, *layout()["personagem"]["atributos"], "Atributos")
+    poe(im, "caderno/aviso", layout()["personagem"]["atributos"][0] + 130, layout()["personagem"]["atributos"][1] - 5)
     titulo(im, "MOCHILA", CD)
     x, y, w, h, passo = M["filtros"]
-    for i, s in enumerate(("Tudo", "Equipar", "Consumir", "Material", "Missão")):
+    for i, s in enumerate(("Tudo", "Equipamento", "Consumíveis", "Materiais")):
         if i == 0:
             poe(im, "caderno/botao", x + i * passo, y - 2, w, h)
         T(im, x + i * passo + w // 2, y + 4, s, CREAM if i == 0 else INK[1], ancora="m")
@@ -146,7 +147,7 @@ def personagem(conjunto="escudo"):
     for k in range(M["colunas"] * M["linhas"]):
         nome, n = itens[k] if k < len(itens) else (None, None)
         lugar(im, x + k % 9 * passo, y + k // 9 * passo, nome=nome, n=n, estado="_mouse" if k == 4 else "")
-    regua(im, D0, D1, M["cinto_y"], "NO CINTO")
+    regua(im, D0, D1, M["cinto_y"], "CINTO")
     x, y, passo = M["rapidos"]
     for i, (it, n, t) in enumerate((("potion_life", 4, "Z"), ("travel_bread", 5, "X"), (None, None, "4"), (None, None, "5"))):
         lugar(im, x + i * passo, y, nome=it, n=n)
@@ -154,51 +155,73 @@ def personagem(conjunto="escudo"):
     x, y, passo = M["ferramentas"]
     for i, (it, v) in enumerate((("harvest_pick", None), (None, "foice"), ("smith_hammer", None), (None, "vara"))):
         lugar(im, x + i * passo, y, nome=it, vazio=v)
-    T(im, x + 2 * passo - 2, y + M["tecla_dy"] + 2, "Vão à mão sozinhas", INK[1], ancora="m")
+    T(im, x + 2 * passo - 2, y + M["tecla_dy"] + 2, "Ferramentas", INK[1], ancora="m")
     _ficha_item(im)
     x, y = M["moedas"]
     im.alpha_composite(Image.open(R.TEX / "gui/coin.png").convert("RGBA").resize((16, 16), Image.NEAREST), (x, y))
     letreiro.draw(im, x + 22, y + 4, "1284", INK[0])
     x, y = M["ocupados"]
-    T(im, x, y, "12 de 27 lugares", INK[1], ancora="d")
-    simbolo(im, "miudo_arrumar", x - 108, y + 5, INK[1])
+    T(im, x, y, "12 / 27", INK[1], ancora="d")
+    simbolo(im, "miudo_arrumar", x - 52, y + 5, INK[1])
     return im
 
 
-def atributos(conjunto="espadao"):
-    """A página direita virada: onde se gastam os pontos (hoje é a tela do K)."""
+def _recheio(im, cx, cy, raio, fracoes):
+    """O recheio do hexágono, ponto a ponto como o jogo pinta: tinta vermelha rala, contorno e um pingo em cada ponta."""
+    pts = [ponta(cx, cy, k, max(4, raio * f)) for k, f in enumerate(fracoes)]
+    m = Image.new("L", im.size)
+    ImageDraw.Draw(m).polygon(pts, fill=104)
+    im.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", im.size, RED).split(), m)))
+    d = ImageDraw.Draw(im)
+    d.polygon(pts, outline=(*RED, 255))
+    for x, y in pts:
+        d.polygon([(x - 2, y), (x, y - 2), (x + 2, y), (x, y + 2)], fill=(*RED, 255))
+
+
+def atributos(conjunto="espadao", escolhido="strength"):
+    """A página direita virada: a teia dos seis atributos e onde se gastam os pontos."""
     A, C = layout()["atributos"], layout()["caderno"]
     im = caderno("personagem", ("skills",))
     _personagem(im, conjunto)
-    poe(im, "caderno/botao_tinta_apagado", *layout()["personagem"]["atributos"])
-    x, y, w, h = layout()["personagem"]["atributos"]
-    T(im, x + w // 2, y + 8, "3 pontos livres", INK[2], ancora="m")
+    botao(im, *layout()["personagem"]["atributos"], "Mochila")
     titulo(im, "ATRIBUTOS", CD)
-    T(im, CD, C["subtitulo_y"], "3 pontos para gastar", RED, ancora="m")
+    T(im, CD, C["subtitulo_y"], "3 pontos", RED, ancora="m")
     regua(im, D0, D1, C["regua_y"])
-    x, y, w, h = A["linha"]
-    linhas = (("Força", "Teto do dano físico e requisito das armas", 38), ("Agilidade", "Fôlego, velocidade de ataque e esquiva", 21),
-              ("Inteligência", "Mana, dano mágico e resistência", 5), ("Vitalidade", "Vida, defesa e menos tempo em controle", 27),
-              ("Destreza", "Piso do dano físico e precisão", 14), ("Sorte", "Crítico, efeito das magias e coleta", 6))
-    for i, (nome, diz, v) in enumerate(linhas):
-        yy = y + i * h
-        if i == 0:
-            poe(im, "caderno/lugar_mouse", x - 4, yy - 3, w + 8, h - 1)
-        letreiro.draw(im, 0, yy + 6, str(v), INK[0], 2, center=x + 18)
-        T(im, x + 44, yy + 5, nome, INK[0], True)
-        T(im, x + 44, yy + 19, diz, INK[1])
-        poe(im, "caderno/botao_mouse" if i == 0 else "caderno/botao", x + w - 28, yy + 4, 26, 24)
-        simbolo(im, "miudo_mais", x + w - 15, yy + 16, CREAM)
+    dados = {"strength": ("Força", 38), "agility": ("Agilidade", 21), "intelligence": ("Inteligência", 5), "vitality": ("Vitalidade", 27),
+             "dexterity": ("Destreza", 14), "luck": ("Sorte", 6)}
+    cx, cy = A["centro"]
+    teia = peca("caderno/hexagono").im
+    im.alpha_composite(teia, (cx - teia.width // 2, cy - teia.height // 2))
+    cheio = max(A["anel_minimo"], -(-max(v for _, v in dados.values()) // 10) * 10)
+    _recheio(im, cx, cy, A["raio"], [dados[k][1] / cheio for k in A["ordem"]])
+    bw, bh = A["mais"]
+    for k, chave in enumerate(A["ordem"]):
+        nome, v = dados[chave]
+        largo = letreiro.width(str(v)) * 2
+        if k in (0, 3):                                                         # em cima e embaixo: tudo numa linha
+            y = A["nome_topo" if k == 0 else "nome_pe"]
+            w = corpo.width(nome, True) + 10 + largo + 10 + bw
+            x = cx - w // 2
+            T(im, x, y + 8, nome, INK[0], True)
+            x += corpo.width(nome, True) + 10
+        else:                                                                   # dos lados: o nome em cima do número
+            y = ponta(cx, cy, k, A["raio"])[1] - 5
+            meio = cx + (A["nome_dx"] if k < 3 else -A["nome_dx"])
+            T(im, meio, y - 16, nome, INK[0], True, "m")
+            x = meio - (largo + 10 + bw) // 2
+        letreiro.draw(im, x, y + 3, str(v), RED if chave == escolhido else INK[0], 2)
+        poe(im, "caderno/botao_mouse" if chave == escolhido else "caderno/botao", x + largo + 10, y, bw, bh)
+        simbolo(im, "miudo_mais", x + largo + 10 + bw // 2, y + bh // 2, CREAM)
     x, y, w, h = A["ficha"]
     poe(im, "caderno/ficha", x, y, w, h)
-    letreiro.draw(im, x + 18, y + 16, "MAIS UM DE FORÇA", INK[0])
-    for i, (a, b, c) in enumerate((("Dano físico", "24,1 a 29", "24,1 a 29,3"), ("Armas que abrem", "até 38", "até 39"))):
-        yy = y + 36 + i * 18
+    letreiro.draw(im, x + 18, y + 15, "FORÇA", INK[0])
+    T(im, x + 18, y + 31, "Teto do dano físico. Requisito das armas físicas.", INK[1])
+    for i, (a, b, c) in enumerate((("Dano físico", "29", "29,3"),)):
+        yy = y + 52 + i * 17
         T(im, x + 18, yy, a, INK[1])
-        T(im, x + 140, yy, b, INK[0])
-        T(im, x + 212, yy, "→", INK[2])
-        T(im, x + 232, yy, c, VERDE)
-    botao(im, *A["voltar"], "Voltar à mochila", tinta=True)
+        T(im, x + 190, yy, b, INK[0])
+        T(im, x + 226, yy, "→", INK[2])
+        T(im, x + 246, yy, c, VERDE)
     return im
 
 
@@ -209,11 +232,10 @@ def teclas():
     K, C = layout()["teclas"], layout()["caderno"]
     im = caderno("teclas")
     titulo(im, "TECLAS", CE)
-    T(im, CE, C["subtitulo_y"], "Arraste uma skill para uma tecla", INK[1], ancora="m")
+    T(im, CE, C["subtitulo_y"], "Mago", INK[1], ancora="m")
     regua(im, E0, E1, C["regua_y"])
     postas = {"1": ("skill_arcane_bolt", "skill_ley_line"), "2": ("skill_arcane_barrier", None), "3": (None, None), "Q": (BOLHA, TREMOR), "E": (FOGO, VENTO),
               "R": ("skill_arcane_blast", None), "C": ("skill_stone_lance", None), "V": ("skill_rune_swarm", None), "Z": ("potion_life", None), "X": ("travel_bread", None)}
-    dedo = {**{k: OCRE for k in "1Q2Z3X"}, **{k: FERRUGEM for k in "ERCV45F"}}
     t, passo, (x0, y0) = K["tecla"], K["passo"], K["inicio"]
     for j, (ls, dx) in enumerate(zip(("12345", "QWER", "ASDF", "ZXCV"), K["recuos"])):
         for i, c in enumerate(ls):
@@ -232,7 +254,6 @@ def teclas():
             if c == "F":
                 simbolo(im, "luta_usar", x + 25, y + 21, INK[1])
             tecla(im, x + 6, y - 3, c)
-            ImageDraw.Draw(im).rectangle([x + 16, y - 1, x + 22, y + 2], fill=(*dedo[c], 255))
     x, y = x0, K["polegar_y"]
     for s, w, r in (("ALT", 74, "Piscar"), ("ESPAÇO", 168, "Pular")):
         poe(im, "caderno/tecla_grande", x, y, w, 36)
@@ -256,18 +277,12 @@ def teclas():
         letreiro.draw(im, 0, my + 64 + i * 24, s, CREAM, center=mx - 2)
     T(im, mx + mw // 2 + 4, my + 66, "Laterais:", INK[1], ancora="m")
     T(im, mx + mw // 2 + 4, my + 82, "2 e 3", INK[1], ancora="m")
-    regua(im, E0, E1, K["dedos_y"], "O DEDO QUE CADA TECLA TIRA DO WASD")
-    for i, (cor, s) in enumerate(((FERRUGEM, "Indicador: enquanto aperta, não anda para a direita."), (OCRE, "Anelar e médio: perde a esquerda, a frente ou o recuo."),
-                                  (VERDE, "Mouse e polegar: livres."))):
-        d.rectangle([E0 + 6, 385 + i * 20, E0 + 16, 393 + i * 20], fill=(*cor, 255), outline=(*INK[0], 255))
-        T(im, E0 + 26, 385 + i * 20, s, INK[0])
-    poe(im, "caderno/caixa_marcada", E0 + 5, 446)
-    T(im, E0 + 26, 448, "Meu mouse tem botões laterais", INK[0])
-    botao(im, E0 + 2, K["botoes_y"], 184, 24, "Trocar uma tecla")
-    botao(im, E1 - 186, K["botoes_y"], 184, 24, "Voltar ao sugerido", tinta=True)
+    regua(im, E0, E1, K["dedos_y"])
+    poe(im, "caderno/caixa_marcada", E0 + 5, K["dedos_y"] + 22)
+    T(im, E0 + 26, K["dedos_y"] + 24, "Botões laterais do mouse", INK[0])
+    botao(im, E1 - 186, K["botoes_y"], 184, 24, "Restaurar", tinta=True)
 
-    titulo(im, "SKILLS APRENDIDAS", CD)
-    T(im, CD, C["subtitulo_y"], "Em dourado, o que combina com a Bola de Fogo", INK[1], ancora="m")
+    titulo(im, "SKILLS", CD)
     regua(im, D0, D1, C["regua_y"])
     x, y, px, py = K["skills"]
     todas = (("skill_arcane_bolt", "1"), (FOGO, "E"), (VENTO, "E"), ("skill_wind_blade", None), (BOLHA, "Q"), (TREMOR, "Q"), ("skill_arcane_blast", "R"),
@@ -290,12 +305,12 @@ def teclas():
     simbolo(im, "miudo_direita", meio + 40, yy, INK[0])
     im.alpha_composite(Image.open(R.TEX / "mob_effect/burning.png").convert("RGBA").resize((24, 24), Image.LANCZOS), (meio - 12, yy - 13))
     T(im, meio, yy + 18, "Incêndio", OCRE, True, "m")
-    x, y, w, h = D0, 362, 386, 88
+    x, y, w, h = D0, 362, 386, 112
     poe(im, "caderno/ficha", x, y, w, h)
-    for i, s in enumerate(("Enquanto a Bola de Fogo estiver pronta, o E solta ela.", "Enquanto ela recarrega, o E solta o Redemoinho.",
-                           "Só uma skill por tecla? Deixe a segunda vazia.")):
-        T(im, x + 18, y + 18 + i * 17 + (4 if i > 1 else 0), s, INK[0] if i < 2 else INK[1])
-    T(im, D0 + 4, 478, "Botão direito num lugar tira a skill dele.", INK[2])
+    letreiro.draw(im, x + 18, y + 17, "BOLA DE FOGO", INK[0])
+    T(im, x + 18, y + 34, "22 de mana, recarga 8 s", INK[1])
+    for i, s in enumerate(corpo.quebra("Uma bola que explode onde a mira toca o chão e deixa todos em Incêndio.", 350)):
+        T(im, x + 18, y + 54 + i * 17, s, INK[0])
     return im
 
 
@@ -426,7 +441,7 @@ def folha_letra():
                            "0123456789  ! ? . , : ; … ( ) [ ] / % + - = × < > & @ # $ ° º ª → ←  « » “ ” ’")):
         T(im, 24, 56 + i * 20, s, INK[0])
     par = ("Você acordou na margem do rio, sem nome e sem lembrança. Alguém escreveu nestas páginas antes de você, e a letra é a sua. "
-           "A Guilda paga por orelha de lobo; ninguém paga por resposta. Quem prefere uma skill por tecla deixa a segunda vazia.")
+           "A Guilda paga por orelha de lobo; ninguém paga por resposta.")
     for i, l in enumerate(corpo.quebra(par, 430)):
         T(im, 24, 130 + i * corpo.LINHA, l, INK[0])
     eng = "You woke up on the riverbank with no name and no memory. Someone wrote on these pages before you, and the handwriting is yours."

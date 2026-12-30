@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * No modo de combate, as mãos de classes elementais mostram o elemento (partículas visíveis para todos).
+ * Em combate, as mãos de classes elementais mostram o elemento (partículas visíveis para todos).
  * Primeiro elemento da lista "hand_elements" na mão direita, segundo na esquerda.
  */
 public final class HandEffects {
@@ -24,7 +24,7 @@ public final class HandEffects {
             new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.COARSE_DIRT.defaultBlockState());
 
     public static void tick(ServerPlayer player, SkillState state) {
-        if (!state.isCombatMode() || player.tickCount % INTERVAL_TICKS != 0 || player.isInvisible()) {
+        if (!state.isCombatMode() || !PlayerStatsManager.inCombat(player) || player.tickCount % INTERVAL_TICKS != 0 || player.isInvisible()) {
             return;
         }
         ClassDefinition playerClass = PlayerStatsManager.get(player).getClassDefinition();

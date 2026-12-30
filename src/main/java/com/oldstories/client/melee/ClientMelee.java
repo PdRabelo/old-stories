@@ -93,9 +93,17 @@ public final class ClientMelee {
         ClientLeap.tick(player);
         ClientGrip.tick(player);
         ClientHeldFx.tick(player.level().getGameTime(), player.clientLevel);
+        int clicks = 0;
+        if (mc.screen == null && com.oldstories.client.ClientQuickUse.holdsTool(player)) {   // colhendo: o golpe traz a arma
+            while (mc.options.keyAttack.consumeClick()) {
+                clicks++;
+            }
+            if (clicks > 0) {
+                com.oldstories.client.ClientQuickUse.takeWeapon(player);
+            }
+        }
         boolean holds = WeaponFamilies.holdsMelee(player);
         if (mc.screen == null && holds) {
-            int clicks = 0;
             while (mc.options.keyAttack.consumeClick()) {
                 clicks++;
             }

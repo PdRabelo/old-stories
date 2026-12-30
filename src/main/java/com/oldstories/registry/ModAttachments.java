@@ -1,5 +1,6 @@
 package com.oldstories.registry;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 import com.oldstories.OldStories;
@@ -13,6 +14,7 @@ import com.oldstories.skill.SkillState;
 import com.oldstories.smithing.SmithKnowledge;
 import com.oldstories.story.PlayerFactions;
 
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -76,6 +78,14 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<SkillState>> SKILL_STATE = ATTACHMENT_TYPES.register(
             "skill_state",
             () -> AttachmentType.builder(SkillState::new).build());
+
+    /** O que não coube na mochila ao arrumar os lugares ({@code player.Places}): volta quando abrir espaço. Mantido após a morte. */
+    public static final Supplier<AttachmentType<List<ItemStack>>> SPILL = ATTACHMENT_TYPES.register(
+            "spill",
+            () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
+                    .serialize(ItemStack.CODEC.listOf(), list -> !list.isEmpty())
+                    .copyOnDeath()
+                    .build());
 
     /** Coleta em andamento num ponto de coleta (canalização). Não é salvo: sessão volátil. */
     public static final Supplier<AttachmentType<HarvestSession>> HARVEST_SESSION = ATTACHMENT_TYPES.register(

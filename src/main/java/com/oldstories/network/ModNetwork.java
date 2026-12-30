@@ -27,7 +27,7 @@ public final class ModNetwork {
     private ModNetwork() {}
 
     /** Mude quando o formato dos pacotes mudar, para clientes desatualizados não conectarem. */
-    private static final String PROTOCOL_VERSION = "27";
+    private static final String PROTOCOL_VERSION = "28";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
@@ -73,7 +73,18 @@ public final class ModNetwork {
         registrar.playToServer(SetCombatModePayload.TYPE, SetCombatModePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
-                        CombatMode.setActive(player, payload.active());
+                        CombatMode.request(player, payload.active());
+                    }
+                }));
+
+        registrar.playToServer(BagActionPayload.TYPE, BagActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        switch (payload.action()) {
+                            case BagActionPayload.EQUIP -> com.oldstories.player.Places.equip(player, payload.index());
+                            case BagActionPayload.SORT -> com.oldstories.player.Places.sortBag(player);
+                            default -> { }
+                        }
                     }
                 }));
 

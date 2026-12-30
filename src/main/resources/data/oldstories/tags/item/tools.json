@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#oldstories:harvest_tools",
+    "#oldstories:forge_hammers",
+    "#oldstories:forge_tongs",
+    "#oldstories:forge_igniters",
+    "minecraft:fishing_rod",
+    "minecraft:shears",
+    "#minecraft:pickaxes",
+    "#minecraft:shovels",
+    "#minecraft:hoes"
+  ]
+}

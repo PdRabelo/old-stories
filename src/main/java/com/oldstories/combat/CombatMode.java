@@ -1,32 +1,41 @@
 package com.oldstories.combat;
 
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.oldstories.lab.Lab;
+import com.oldstories.lab.corpo.BotPlayer;
 import com.oldstories.network.SyncCombatModePayload;
+import com.oldstories.player.Places;
 import com.oldstories.skill.SkillManager;
+import com.oldstories.skill.SkillState;
 import com.oldstories.smithing.WorkshopSessions;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.GameType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Modo de combate: as teclas de luta usam skills e itens rápidos ({@code client.FightKeys}), a mão fica vazia, o item da mão
- * não pode ser usado (menos o que se bebe ou come) e blocos não podem ser quebrados. Interagir com portas, baús e NPCs
- * continua liberado.
+ * Pronto para lutar (docs/INTERFACE_COMBATE.md 3): as teclas de luta usam skills e itens rápidos ({@code client.FightKeys}), cada
+ * lugar do inventário tem o seu papel ({@link Places}), o item da mão não pode ser usado (menos o que se bebe ou come) e blocos
+ * não podem ser quebrados. Interagir com portas, baús e NPCs continua liberado.
  *
- * O cliente liga e desliga; o servidor guarda o estado e avisa os outros jogadores,
- * para que eles também deixem de ver o item na mão de quem está em combate.
+ * <p>É o normal de quem joga: o servidor liga sozinho ({@link #onPlayerTick}). Desliga na oficina, no criativo e, pela tecla,
+ * para construir no próprio lote. O cliente só pede ({@link #request}); os outros jogadores são avisados.
  * Esta classe não usa nada exclusivo do cliente, então pode ser carregada no servidor.
  */
 public final class CombatMode {
@@ -79,9 +88,66 @@ public final class CombatMode {
         if (active) {
             WorkshopSessions.leave(player, true);           // combate e oficina não andam juntos
         }
-        SkillManager.state(player).setCombatMode(active);
+        SkillState state = SkillManager.state(player);
+        state.setCombatMode(active);
+        if (active) {
+            List<Places.Swap> swaps = state.takeBuildBelt();
+            for (int i = swaps.size() - 1; i >= 0; i--) {
+                swaps.get(i).undo(player.getInventory());
+            }
+            if (Places.managed(player)) {
+                Places.tidy(player);
+            }
+        }
         broadcast(player);
     }
+
+    /** O normal deste jogador: no criativo as mãos são livres. */
+    private static boolean byDefault(ServerPlayer player) {
+        return !player.isCreative() && !player.isSpectator();
+    }
+
+    /** Onde a tecla vale: no criativo (para testar a luta), no lote onde dá para construir e no laboratório. */
+    private static boolean mayFlip(ServerPlayer player) {
+        return player.isCreative() || player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL || Lab.enabled();
+    }
+
+    /** O jogador apertou a tecla: constrói ou volta a lutar. */
+    public static void request(ServerPlayer player, boolean active) {
+        SkillState state = SkillManager.state(player);
+        if (active == state.isCombatMode() || player.isSpectator() || WorkshopSessions.isActive(player)
+                || active != byDefault(player) && !mayFlip(player)) {
+            return;
+        }
+        state.setFlipped(active != byDefault(player));
+        setActive(player, active);
+        if (!active && byDefault(player)) {
+            state.setBuildBelt(Places.openBuildBelt(player));
+            player.displayClientMessage(Component.translatable("message.oldstories.build_mode")
+                    .withStyle(ChatFormatting.GOLD), true);
+        }
+    }
+
+    /** Mantém cada um no estado normal dele: ao entrar, renascer, mudar de modo de jogo ou sair da oficina e do lote. */
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof BotPlayer || player.isDeadOrDying()) {
+            return;
+        }
+        SkillState state = SkillManager.state(player);
+        if (state.sawGameType(player.gameMode.getGameModeForPlayer())) {
+            state.setFlipped(false);
+        }
+        boolean want = !player.isSpectator() && !WorkshopSessions.isActive(player)
+                && byDefault(player) != state.isFlipped();
+        if (want != state.isCombatMode()) {
+            setActive(player, want);
+        } else if (want && player.tickCount % SWEEP_TICKS == 0 && Places.managed(player)) {
+            Places.sweep(player);                           // o que chegou por fora das telas (troca de mãos, comando)
+        }
+    }
+
+    private static final int SWEEP_TICKS = 20;
 
     /** Envia o estado ao próprio jogador e a quem está vendo ele. */
     public static void broadcast(ServerPlayer player) {
@@ -127,7 +193,7 @@ public final class CombatMode {
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         boolean allowed = event.getHand() == InteractionHand.OFF_HAND
                 ? com.oldstories.combat.melee.ShieldBlock.shieldOf(event.getItemStack()) != null
-                : isQuickItem(event.getItemStack());
+                : isQuickItem(event.getItemStack()) || event.getItemStack().is(Places.MAIN_HAND);   // o arco atira
         if (!allowed && isActive(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);

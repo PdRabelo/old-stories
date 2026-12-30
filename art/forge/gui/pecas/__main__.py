@@ -1,6 +1,6 @@
 """python -m forge.gui.pecas [tela ...]    escreve o pacote em out/gui/pecas/pack e as prévias em docs/referencias/interface/pecas/
 
-Telas: letra, papel, metal, personagem, atributos, teclas, luta, notebook. Nada vai ao mod (a T3 é só prévia)."""
+Telas: letra, papel, metal, personagem, atributos, teclas, luta, notebook. `instalar` leva o pacote para o mod, sem prévia."""
 import json
 import sys
 
@@ -58,6 +58,9 @@ def confere():
 def main():
     print(pacote.escrever(), "peças ->", pacote.PACK)
     confere()
+    if sys.argv[1:] == ["instalar"]:
+        print("instalado em", pacote.instalar())
+        return
     DOCS.mkdir(parents=True, exist_ok=True)
     for nome in sys.argv[1:] or TELAS:
         TELAS[nome]().convert("RGB").save(DOCS / f"{nome}.png", optimize=True)

@@ -1,6 +1,7 @@
 package com.oldstories.client;
 
 import com.oldstories.OldStories;
+import com.oldstories.player.Places;
 import com.oldstories.block.HarvestNodeBlock;
 
 import net.minecraft.client.Minecraft;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * "Dá para interagir" (FORJA_ITENS_V3 6.8): com uma ferramenta de coleta na mão ({@code oldstories:harvest_tools}),
+ * "Dá para interagir" (FORJA_ITENS_V3 6.8): com uma ferramenta de coleta na mão ou no cinto ({@code oldstories:harvest_tools}),
  * a cada 10 ticks o cliente procura pontos de coleta maduros ({@code oldstories:harvest_nodes}) num
  * raio de 8 blocos e solta a partícula de cintilância de alguns. Só no cliente; ninguém mais vê.
  *
@@ -36,6 +37,19 @@ public final class HarvestSparkle {
     private static final int PERIOD = 10;
     private static final float CHANCE = 0.35F;
 
+    /** A ferramenta na mão; com o cinto, basta ela estar nele: vai à mão sozinha. */
+    private static boolean hasTool(Player player) {
+        if (player.getMainHandItem().is(TOOLS)) {
+            return true;
+        }
+        for (int i = Places.TOOL; Places.managed(player) && i < Places.BAG; i++) {
+            if (player.getInventory().getItem(i).is(TOOLS)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
@@ -43,7 +57,7 @@ public final class HarvestSparkle {
         if (level == null || player == null || mc.isPaused() || level.getGameTime() % PERIOD != 0) {
             return;
         }
-        if (!player.getMainHandItem().is(TOOLS)) {
+        if (!hasTool(player)) {
             return;
         }
         RandomSource random = level.random;

@@ -9,6 +9,7 @@ import com.oldstories.client.ClientStatsCache;
 import com.oldstories.client.CoinIcon;
 import com.oldstories.network.OpenShopPayload;
 import com.oldstories.network.ShopCheckoutPayload;
+import com.oldstories.player.Places;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -132,7 +133,7 @@ public class ShopScreen extends Screen {
         if (sellIndex >= shop.sell().size() || slot < 0 || slot >= items.size()) {
             return 0;
         }
-        ItemStack stack = items.get(slot);
+        ItemStack stack = Places.spendable(minecraft.player, slot) ? items.get(slot) : ItemStack.EMPTY;
         return ItemStack.isSameItemSameComponents(stack, shop.sell().get(sellIndex).item()) ? stack.getCount() : 0;
     }
 
@@ -164,7 +165,7 @@ public class ShopScreen extends Screen {
             ItemStack template = shop.sell().get(i).item();
             boolean any = false;
             for (int slot = 0; slot < items.size(); slot++) {
-                if (ItemStack.isSameItemSameComponents(items.get(slot), template)) {
+                if (packCount(i, slot) > 0) {
                     rows.add(new RightRow(RightRow.Kind.SELL, i, slot));
                     any = true;
                 }

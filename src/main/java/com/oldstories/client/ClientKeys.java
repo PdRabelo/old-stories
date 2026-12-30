@@ -89,6 +89,7 @@ public final class ClientKeys {
         if (DodgeImpulse.tryApply(player, DODGE_GATE, player.input.forwardImpulse, player.input.leftImpulse,
                 ShoulderCamera.moveYaw(player, player.getYRot()), ClientStatsCache.stamina(), ClientStatsCache.stat("dodge_distance"),
                 ClientStatsCache.stat("dodge_cost_reduction"))) {
+            ClientQuickUse.takeWeapon(player);
             ClientQuickUse.cancel(mc);                // larga a poção e a arma volta à mão antes da esquiva
             com.oldstories.client.melee.ClientMelee.dodged();
             PacketDistributor.sendToServer(DodgePayload.INSTANCE);
@@ -107,17 +108,8 @@ public final class ClientKeys {
             return;
         }
         while (TOGGLE_COMBAT.consumeClick()) {
-            boolean active = !CombatMode.isLocalActive();
-            if (!active) {
-                ClientQuickUse.cancel(mc);
-            }
-            CombatMode.setLocalActive(active);
-            PacketDistributor.sendToServer(new SetCombatModePayload(active));
-            mc.player.displayClientMessage((active
-                    ? Component.translatable("message.oldstories.combat_mode.on", FightKeys.USE.getTranslatedKeyMessage(),
-                            BAG.getTranslatedKeyMessage())
-                    : Component.translatable("message.oldstories.combat_mode.off"))
-                    .withStyle(active ? ChatFormatting.GOLD : ChatFormatting.GRAY), true);
+            ClientQuickUse.cancel(mc);
+            PacketDistributor.sendToServer(new SetCombatModePayload(!CombatMode.isLocalActive()));   // o servidor decide
         }
         while (DODGE.consumeClick()) {
             tryDodge(mc);
@@ -170,6 +162,7 @@ public final class ClientKeys {
             }
             ClientQuickUse.cancel(mc);
         }
+        ClientQuickUse.takeWeapon(mc.player);
         HELD_PLACE[key] = place;
         ClientSkillState.pressed(place);
         PacketDistributor.sendToServer(new UseSkillPayload(place, (int) Math.signum(mc.player.input.forwardImpulse),

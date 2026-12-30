@@ -369,10 +369,11 @@ public final class SkillManager {
 
     /**
      * Efeito de carga cheia ({@code charge_fx}, a runa do Projétil Arcano no rank 3): toca preso ao jogador enquanto a
-     * skill da barra tem todas as cargas, no modo de combate; some quando uma carga é gasta ou o modo sai.
+     * skill da barra tem todas as cargas, em combate; some quando uma carga é gasta ou o combate acaba.
      */
     private static void chargeFxTick(ServerPlayer player, SkillState state, long now) {
         PlayerStats stats = PlayerStatsManager.get(player);
+        boolean fighting = state.isCombatMode() && PlayerStatsManager.inCombat(player);
         java.util.Set<String> want = new java.util.HashSet<>();
         java.util.Map<String, ResourceLocation> fxOf = new java.util.HashMap<>();
         for (int slot = 0; slot < com.oldstories.player.ClassDefinition.SKILL_PLACES; slot++) {
@@ -382,7 +383,7 @@ public final class SkillManager {
             }
             String id = skill.id().toString();
             fxOf.put(id, skill.definition().chargeFx().get());
-            if (state.isCombatMode() && !player.isInvisible() && state.charges(skill, now) >= skill.charges()) {
+            if (fighting && !player.isInvisible() && state.charges(skill, now) >= skill.charges()) {
                 want.add(id);
             }
         }

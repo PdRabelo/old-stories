@@ -5,6 +5,7 @@
     python -m forge lab foto duas_skills        duas skills por tecla, as teclas que acendem e a barra na árvore
     python -m forge lab foto hud                a HUD de luta no Guerreiro: barra, vida baixa, tecla de usar, oficina
     python -m forge lab foto hud_mago           a HUD de luta no Mago: dez teclas, segurar, sem mana, janelas; e o chefe
+    python -m forge lab foto estados            os estados no corpo do mob: atordoado, sangrando, armadura rachada, molhado...
     python -m forge lab foto lugares            os papéis do inventário: pegar, equipar, colher, construir, oficina
     python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
     python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
@@ -1230,8 +1231,44 @@ def hud_mago(e: Estudio) -> None:
     h.fim()
 
 
+def estados(e: Estudio) -> None:
+    """Os estados no corpo do alvo: cada um se lê no mob, sem ícone em cima. Só a Armadura rachada tem o dela, solto."""
+    h = _Hud(e)
+    h.classe("warrior", "endurance sturdiness hot_blood mastery_sword mastery_shield war_cry crushing_blow", {1: "war_cry", 5: "crushing_blow"}, {}, ())
+    time.sleep(8)                                                               # de mão vazia, e com o chat das preparações já sumido
+
+    def fila(nome: str, mob: str, quais: tuple, z: float, passo: float, olhar: list, **mais) -> None:
+        for c in ("tp @e[type=!player] 0 -80 0", "kill @e[type=!player]"):      # longe, para a fumaça da morte não sair na foto
+            e.cmd(c)
+        for i, estado in enumerate(quais):
+            x = 0.5 + ((len(quais) - 1) / 2 - i) * passo                        # da esquerda para a direita na tela
+            if mob == "husk":
+                e.cmd(f'summon husk {x} 121 {z} {{Tags:["novo"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}}')
+            else:
+                e.cmd(f"execute as {h.j} positioned {x} 121 {z} rotated 180 0 run oldstories spawn oldstories:{mob}")
+                e.cmd("tag @e[type=oldstories:geo_rpg_mob,tag=!velho] add novo")
+                e.cmd("data merge entity @e[tag=novo,limit=1] {NoAI:1b,Silent:1b,Rotation:[180f,0f]}")
+            for um in estado.split("+"):
+                h.confere(f"{mob}: {um}", "Applied" in (r := e.cmd(f"effect give @e[tag=novo,limit=1] oldstories:{um} 60 0 true")), r.strip()[:70])
+            e.cmd("tag @e[tag=novo] add velho")
+            e.cmd("tag @e[tag=novo] remove novo")
+        time.sleep(2.5)                                                         # a fumaça de quem nasce passa
+        for k in "ab":                                                          # dois instantes: o tornadinho gira, a gota cai
+            h.mede(f"{nome}_{k}", olhar=olhar, ticks=9, **mais)
+
+    fila("1_armas", "husk", ("stunned", "bleeding", "armor_crack", "stunned+bleeding+armor_crack"), 4.6, 1.7, [0.5, 122.5, 4.6],
+         camera="first_person", janela=[1920, 1080])
+    fila("2_antigos", "husk", ("wet", "muddy", "burning", "cracked", "unbalanced", "taunted"), 6.0, 1.7, [0.5, 122.3, 6.0])
+    fila("3_lobo", "wolf", ("stunned", "bleeding", "armor_crack"), 5.0, 2.6, [0.5, 121.9, 5.0])
+    fila("4_gargula", "tower_gargoyle", ("stunned", "bleeding", "armor_crack"), 7.5, 3.6, [0.5, 122.6, 7.5])
+    fila("5_longe", "husk", ("stunned", "bleeding", "armor_crack", "wet"), 13.0, 2.4, [0.5, 122.2, 13.0])
+    e.cmd("time set 18000")
+    fila("6_noite", "husk", ("stunned", "bleeding", "armor_crack"), 4.6, 1.8, [0.5, 122.4, 4.6])
+    h.fim()
+
+
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
-         "hud_mago": hud_mago}
+         "hud_mago": hud_mago, "estados": estados}
 
 
 def rodar(nome: str) -> list[Path]:

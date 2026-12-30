@@ -12,6 +12,8 @@
     "oldstories:cracked",
     "oldstories:unbalanced",
     "oldstories:stunned",
+    "oldstories:bleeding",
+    "oldstories:armor_crack",
     "oldstories:forgetting"
   ]
 }

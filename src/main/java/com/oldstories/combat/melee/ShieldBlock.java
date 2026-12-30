@@ -142,7 +142,7 @@ public final class ShieldBlock {
                     Math.round(rules.raiseCooldownTicks() * keep) + broken);
         }
         if (broken > 0) {
-            player.addEffect(new MobEffectInstance(ModEffects.STUNNED, broken, 0, false, true, true));
+            player.addEffect(new MobEffectInstance(ModEffects.STUNNED, broken, 0, false, false, true));
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BREAK, SoundSource.PLAYERS, 1F, 0.9F);
     }

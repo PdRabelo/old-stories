@@ -48,7 +48,7 @@ LAYOUT = {
         "barras": [434, 20, 8, 16], "ar": [418, 12], "estados": [406, 23],                         # y, altura, recuo, vão; y, altura; y, passo
         "cinto": [20, 474, 40, 46], "aviso": [28, 512],                                            # vão até a placa, y, lado, passo; vão, y
         "arco": [448, 296], "conjuro": [420, 326, 120, 12], "usar_y": 346,
-        "chefe": [14, 31, 65], "missao": [12, 118, 13], "aluguel": [10, 10], "alvo": [470, 100],                           # nome, espada, fase
+        "chefe": [14, 31, 65], "missao": [12, 118, 13], "aluguel": [10, 10],                           # nome, espada, fase
         "oficina": [16, 434, 196, 96], "passo_y": 392, "recado_y": 376,
     },
 }

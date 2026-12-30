@@ -106,7 +106,7 @@ public final class WeaponEffects {
             cuts.add(new Cut(total, ticks, player.getUUID()));
         }
         int longest = cuts.stream().mapToInt(c -> c.ticksLeft).max().orElse(ticks);
-        target.addEffect(new MobEffectInstance(ModEffects.BLEEDING, longest, cuts.size() - 1, false, true, true),
+        target.addEffect(new MobEffectInstance(ModEffects.BLEEDING, longest, cuts.size() - 1, false, false, true),
                 player);
     }
 
@@ -171,7 +171,7 @@ public final class WeaponEffects {
             factor *= factors.get((int) (last[1] % factors.size()));
         }
         int applied = Math.round(ticks * factor);
-        return applied > 0 && target.addEffect(new MobEffectInstance(ModEffects.STUNNED, applied, 0, false, true, true))
+        return applied > 0 && target.addEffect(new MobEffectInstance(ModEffects.STUNNED, applied, 0, false, false, true))
                 ? applied : 0;
     }
 
@@ -270,7 +270,7 @@ public final class WeaponEffects {
         int now = Math.min(effect.maxStacks(), have + stacks);
         CRACK.put(target, effect.percent() / 100F);
         target.addEffect(new MobEffectInstance(ModEffects.ARMOR_CRACK, Math.max(1, effect.ticks()), now - 1, false,
-                true, true));
+                false, true));
     }
 
     /** Multiplica a defesa física do alvo (armadura rachada: 1 − acúmulos × fração). */

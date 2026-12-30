@@ -377,6 +377,9 @@ public final class FxClient {
                 FxInstance instance = new FxInstance(def, level, living.position(), living.getLookAngle(),
                         FxRandom.mix(living.getId() ^ FxRandom.hash(id.toString())), now, radius, living, -1,
                         List.of(), false, 1F, () -> statusHeld(living, id));
+                if (sfx.head()) {
+                    instance.followHead();
+                }
                 INSTANCES.add(instance);
                 STATUS.put(key, instance);
             }

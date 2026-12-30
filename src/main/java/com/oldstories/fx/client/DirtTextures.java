@@ -18,12 +18,10 @@ import net.minecraft.server.packs.resources.Resource;
 
 /**
  * A pele suja de um mob ({@code tint.dirt} do {@link StatusFxDefinitions}): manchas de barro no recorte da textura dele,
- * texel a texel, com um pó fino entre elas. Montada uma vez por textura e cor, na primeira vez que alguém se suja, e
+ * texel a texel, com um pó fino entre elas ({@code film}). Montada uma vez por textura e cor, na primeira vez que alguém se suja, e
  * guardada até o recarregamento dos recursos. Mesma conta em {@code art/forge/fx/v2/onbody.py} ({@code dirt}).
  */
 final class DirtTextures {
-    /** Pó entre as manchas: quanto do alfa delas. */
-    private static final float FILM = 0.5F;
     private record Key(ResourceLocation base, StatusFxDefinitions.Tint tint) {}
 
     private static final Map<Key, Optional<ResourceLocation>> CACHE = new HashMap<>();
@@ -76,7 +74,7 @@ final class DirtTextures {
                     if (patch && n > tint.dirt() - 0.05F) {
                         tone *= 0.78F;                       // beirada seca, mais escura
                     }
-                    int a = Math.round((patch ? 1F : FILM) * 255);
+                    int a = Math.round((patch ? 1F : tint.film()) * 255);
                     out.setPixelRGBA(x, y, a << 24 | channel(tint.b() * tone) << 16 | channel(tint.g() * tone) << 8
                             | channel(tint.r() * tone));
                 }

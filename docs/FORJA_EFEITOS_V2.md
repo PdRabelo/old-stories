@@ -1477,6 +1477,11 @@ normal da pele. Usam: Queimando e Molhado. Prévia: `python -m forge.fx.v2.onbod
 **Pele suja (`tint.dirt`, 2026-12-22):** manchas da cor na fração `dirt` da pele, texel a texel, mais fortes embaixo
 (`DirtTextures.java`; prévia: 5º número do `--tint` do `onbody`). É o Enlameado, que perdeu a partícula `muddy_body`.
 Pele de jogador vinda da rede não dá para ler: recebe um véu liso da cor.
+`film` (0 a 1, padrão 0,5; 2026-12-30) é o pó da mesma cor entre as manchas: com 0 ficam só elas, como no Sangrando (6º número do
+`--tint`), e a pele que não dá para ler fica como está.
+
+**Ícone solto (`"icon": true` no `status_fx`, 2026-12-30):** o desenho do efeito em cima da cabeça, sem moldura
+(`StatusIconRenderer`). Só para o que o corpo não consegue contar: a Armadura rachada. Os outros não têm ícone em cima do mob.
 
 ### Lote do Mago — carga, blink, captura, No ar (2026-12-22; `javac` direto e codec passaram, aguardando teste no jogo)
 

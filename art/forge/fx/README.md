@@ -123,10 +123,12 @@ python -m forge.fx.v2 selftest               # gerador e ruído contra o Java (j
   `tN..M (laço)`.
 - **Som do bloco pisado:** `sound(..., surface="step")` (ou `"break"`) toca o passo do bloco que está embaixo; o `sound`
   da camada é o que a prévia toca (e a reserva sem chão).
-- **Status no corpo:** `status_fx()` -> `{id do efeito: {"tint": {...}, "fx": "oldstories:<efeito>"}}`, instalado
+- **Status no corpo:** `status_fx()` -> `{id do efeito: {"tint": {...}, "fx": "oldstories:<efeito>", "icon": True}}`, instalado
   em `assets/oldstories/status_fx/`. O status precisa estar na tag `#oldstories:visual`
   (`data/oldstories/tags/mob_effect/visual.json`), senão o servidor não o manda a ninguém (o QA confere). O
-  efeito preso ao corpo tem raio de projeto 1 para quem tem 1,8 de altura.
+  efeito preso ao corpo tem raio de projeto 1 para quem tem 1,8 de altura. `"head": True` leva o
+  efeito para cima da cabeça de verdade (no lobo ela fica na frente do corpo). O estado tem que se ler no corpo; `icon` (o desenho do
+  efeito solto em cima da cabeça) é só para o que o corpo não consegue contar. Exemplo: `weapon_states.py`.
 - **Reações:** `reactions()` -> `{nome: {"when": {"status", "element"}, "consume", "cast", "merge_distance"}}`,
   instalado em `data/oldstories/oldstories/reaction/`.
 - Exemplo completo: `mud_pool.py` (decalque, bolhas, respingos e pegadas do andarilho, laço de borbulhar, passos

@@ -1,7 +1,7 @@
 """Efeito de status no corpo de mobs de verdade: o modelo, a pose e o tamanho do jogo, com a partícula escondida pelo
 corpo como no jogo (mesmo z-buffer). O cartão comum desenha o efeito solto e não mostra se o modelo o engole.
 
-    python -m forge.fx.v2.onbody <skill> <efeito> [mob ...] [--tint #ff7a2a,0.24[,below,fade[,dirt]]] [--yaw 40] [--gif] [--name corpos]
+    python -m forge.fx.v2.onbody <skill> <efeito> [mob ...] [--tint #ff7a2a,0.24[,below,fade[,dirt[,film]]]] [--yaw 40] [--gif] [--name corpos]
 
 Sem mobs: um conjunto de formas diferentes (`FORMAS`). `humano` = caixa do jogador (NPCs). Escala igual à do
 Java (`FxClient.statusTick`: altura da entidade / 1,8). Imprime, por mob, quanto do efeito o corpo esconde. Grava
@@ -67,7 +67,7 @@ def _noise(x, y, salt):
     return a * (1 - fy) + b * fy
 
 
-def dirt(tex, color, amount):
+def dirt(tex, color, amount, film=0.5):
     """`DirtTextures.make`: (cor, alfa) da pele suja, no recorte da textura."""
     t = np.asarray(tex.convert("RGBA"), float)
     h, w = t.shape[:2]
@@ -77,13 +77,13 @@ def dirt(tex, color, amount):
     lum = (t[..., 0] * 0.3 + t[..., 1] * 0.59 + t[..., 2] * 0.11) / 255
     tone = 0.8 + 0.12 * (_hash(x, y, 3) * 3.99).astype(int) + (lum - 0.4) * 0.5
     tone = np.where((n < amount) & (n > amount - 0.05), tone * 0.78, tone)
-    return np.clip(np.array(color) * tone[..., None], 0, 1) * 255, np.where(n < amount, 1.0, 0.5)
+    return np.clip(np.array(color) * tone[..., None], 0, 1) * 255, np.where(n < amount, 1.0, film)
 
 
 def _tinted(tex, tint):
     if tint[4] > 0:
         t = np.asarray(tex.convert("RGBA"), float).copy()
-        rgb, a = dirt(tex, sim.ColorCurve(tint[0]).at(0), tint[4])
+        rgb, a = dirt(tex, sim.ColorCurve(tint[0]).at(0), *tint[4:])
         a = a[..., None] * tint[1]
         t[..., :3] = t[..., :3] * (1 - a) + rgb * a
         return Image.fromarray(t.round().astype(np.uint8), "RGBA")
@@ -218,7 +218,7 @@ def main(argv):
     tint = opt("--tint", None)
     if tint:
         c, *n = tint.split(",")
-        tint = (c, *(float(v) for v in n), *(0.5, 1.0, 0.05, 0.0)[len(n):])
+        tint = (c, *(float(v) for v in n), *(0.5, 1.0, 0.05, 0.0, 0.5)[len(n):])
     run(argv[0], argv[1], mobs or FORMAS, yaw=opt("--yaw", 40, float), tint=tint, gif="--gif" in argv,
         name=opt("--name", "corpos"))
     return 0

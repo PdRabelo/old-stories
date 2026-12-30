@@ -1,0 +1,11 @@
+{
+  "tint": {
+    "color": "#7a0d12",
+    "alpha": 0.9,
+    "below": 0.8,
+    "fade": 0.1,
+    "dirt": 0.29,
+    "film": 0.0
+  },
+  "fx": "oldstories:bleeding_body"
+}

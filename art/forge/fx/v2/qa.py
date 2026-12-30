@@ -972,8 +972,8 @@ def _ranked(sk: dict, fxs: dict, sims: dict):
 
 # ---------------------------------------------------------------------------------------------- status no corpo
 
-STATUS_FIELDS = {"tint", "fx"}
-TINT_FIELDS = {"color", "alpha", "below", "fade", "dirt", "cracks"}
+STATUS_FIELDS = {"tint", "fx", "icon", "head"}
+TINT_FIELDS = {"color", "alpha", "below", "fade", "dirt", "cracks", "film"}
 
 
 def status_fx(sid: str, sfx: dict, local: set) -> list:
@@ -990,6 +990,9 @@ def status_fx(sid: str, sfx: dict, local: set) -> list:
                 err.append(f"status_fx.tint.{k}: campo desconhecido (aceita {sorted(TINT_FIELDS)})")
         if "color" in tint and not curves.HEX.match(str(tint["color"])):
             err.append(f"status_fx.tint.color: '{tint['color']}' não é #rrggbb")
+    for k in ("icon", "head"):
+        if k in sfx and not isinstance(sfx[k], bool):
+            err.append(f"status_fx.{k}: é true ou false")
     ref = sfx.get("fx")
     if ref and ref not in local | installed_fx():
         err.append(f"status_fx.fx: efeito '{ref}' não existe")

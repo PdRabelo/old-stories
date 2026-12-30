@@ -37,7 +37,7 @@ comum é longo demais: uma quest de 10 lobos) e se ajusta aos poucos. O alvo des
 - **Tudo em JSON** (memória do projeto: padrões vivem no JSON, nunca no código): ranks, árvore, pré-requisitos,
   Poder Mágico, mana.
 - **Toda skill passa pela forja de efeitos V2** (`/forge-skill`), com som da forja.
-- **Combos visíveis:** o estado tem ícone em cima do mob e efeito próprio; a dica da árvore diz "combina com: …".
+- **Combos visíveis:** o estado se lê no corpo do mob (pinga, está sujo, pega fogo), sem ícone em cima; a dica da árvore diz "combina com: …".
 
 ## 2. Progressão
 
@@ -223,7 +223,7 @@ Sino-do-Céu, Sombra e Vigia).
 
 ### 6.2 Estados e combos do Mago
 
-Três estados, binários, com ícone em cima do mob:
+Três estados, binários, que se leem no corpo do mob:
 
 | Estado | Quem deixa | Efeito sozinho |
 |---|---|---|
@@ -305,8 +305,8 @@ Três distâncias, cada uma com o seu papel (2026-12-22, a pedido do usuário; J
   com: …".
 - **Barra de skills montada pelo jogador:** arrastar para as teclas (`INTERFACE_COMBATE.md` 3), na árvore ou na página das teclas. Fica salva no
   jogador. O `skill_bar` do JSON da classe vira só a barra sugerida na troca de classe.
-- **No combate:** cargas do Projétil e do Piscar no ícone; barra de carga da Lança de Pedra; ícones de estado
-  (Molhado, Queimando, No ar, Rachado) em cima do mob.
+- **No combate:** cargas do Projétil e do Piscar no ícone; barra de carga da Lança de Pedra; os estados
+  (Molhado, Queimando, No ar, Rachado) no corpo do mob e no canto da tecla que os aproveita.
 - **Aviso de ponto livre** no HUD: a tecla do caderno com um lacre, fora de luta (`SkillBarHud`).
 
 ## 9. Dados
@@ -461,8 +461,8 @@ Pendente:
 - **Barra montável:** arrastar um nó aprendido da árvore para os slots 1–9; arrastar entre slots troca; largar fora
   ou botão direito tira. Fica salva no jogador (a barra da C1).
 - **Aviso no HUD:** "+3 de skill (K)" ao lado do aviso de pontos de atributo.
-- **Ícones de estado em cima dos mobs** (`client/render/StatusIconRenderer.java`): o ícone do próprio efeito, para todo
-  estado da tag `#oldstories:visual`. Hoje aparecem Molhado e Enlameado.
+- **Estados no corpo dos mobs** (`status_fx/<id>.json`, para todo estado da tag `#oldstories:visual`). A fileira de ícones
+  em cima do mob saiu em 2026-12-30, a pedido do usuário; só a Armadura rachada tem um, solto (`StatusIconRenderer`).
 - **Rede:** o servidor monta a árvore pronta (`SkillTrees.treeView` → `SyncSkillTreePayload`) e manda ao entrar, a cada
   /reload, a cada recálculo do personagem (nível, classe, rank, reset), ao mexer na barra e quando a tela abre. O
   cliente só pede (`SkillTreeActionPayload`: aprender, barra, pedir de novo); o servidor confere tudo. Protocolo 21.
@@ -473,8 +473,8 @@ Pendente:
 **Desvios:**
 - **Cargas no ícone e barra de carga da Lança de Pedra ficam para a C4:** o motor de cargas e o "segurar para
   carregar" nascem com essas skills; a HUD entra junto.
-- **Queimando, No ar e Rachado** ganham ícone quando forem feitos (C5): o estado precisa de ícone
-  (`textures/mob_effect/`) e de entrar na tag `#oldstories:visual`. O Rachado (`armor_crack`) existe, mas sem ícone.
+- **Estado novo** precisa de ícone (`textures/mob_effect/`, para a tecla acesa e os estados do jogador), de visual no corpo
+  (`status_fx()` na forja de efeitos) e de entrar na tag `#oldstories:visual`.
 
 **Roteiro de teste no jogo** (depois do roteiro da C1):
 1. K abre a janela; as abas Personagem e Skills trocam; K fecha. A janela cabe inteira na escala de interface
@@ -489,9 +489,8 @@ Pendente:
 6. Arrastar o Projétil para o slot 5; arrastar do 5 para o 2; botão direito no 2 esvazia. No modo de combate (H) a
    barra segue a da tela.
 7. `/oldstories skill reset` com a tela aberta: tudo volta e a barra esvazia.
-8. Ícones de estado: `/effect give @e[type=!player,distance=..10] oldstories:wet 20` perto de um mob. O ícone de
-   Molhado aparece em cima dele, some quando o efeito acaba e não aparece através de parede. Com
-   `oldstories:muddy` junto, os dois ícones ficam lado a lado.
+8. Estados no corpo: `/effect give @e[type=!player,distance=..10] oldstories:wet 20` perto de um mob. Ele pinga e fica
+   azulado, e volta ao normal quando o efeito acaba. Com `oldstories:muddy` junto, fica sujo também. Nada em cima da cabeça.
 
 ### C3: a calculadora (2026-12-21)
 
@@ -661,7 +660,7 @@ ficha `art/forge/fichas/skill_wind_blade.md`):
 `art/forge/fx/skills/wildfire.py`):
 - **Queimando** (`oldstories:burning`, `effect/BurningEffect.java`): dano mágico a cada segundo. O nível n vale n% do Poder
   Mágico de quem pôs: a Bola de Fogo escolhe o seu pelo `amplifier` (8 a 11% = 7 a 10) por 80 ticks. Molhado ou mergulho
-  apaga; chuva não. Chamas no corpo, tinta laranja e ícone em cima do mob.
+  apaga; chuva não. Chamas no corpo e tinta laranja.
 - **Incêndio** (`reaction/wildfire.json` → skill `wildfire`): qualquer golpe de ar em quem está Queimando consome o estado e, 3
   ticks depois, dá 36% do Poder Mágico em 3 blocos e deixa Queimando por 1,2 s. É menos que a recarga da Lâmina (1,5 s) de
   propósito: sem isso a Lâmina sozinha mantinha o fogo para sempre.
@@ -671,7 +670,7 @@ ficha `art/forge/fichas/skill_wind_blade.md`):
 - **Som do corpo em chamas** (2026-12-22): rugido baixo no lugar dos estalos ("ovo no óleo").
 - **Visual do Incêndio refeito** (2026-12-22): labaredas do mesmo fogo da Bola no lugar das línguas e paredes 2D; o jogo não mudou.
 
-**Roteiro de teste:** quatro mobs juntos; `/effect give @e[type=!player,distance=..12] oldstories:burning 10 7`. Ver chamas, ícone e
+**Roteiro de teste:** quatro mobs juntos; `/effect give @e[type=!player,distance=..12] oldstories:burning 10 7`. Ver chamas e
 o dano por segundo. Lâmina de Vento em um: o fogo salta para os vizinhos num raio de 3 blocos. De novo, sem pôr mais fogo: não
 se repete para sempre. Jato d'Água num que queima: apaga.
 

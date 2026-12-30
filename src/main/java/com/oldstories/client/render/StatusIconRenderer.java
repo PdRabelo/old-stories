@@ -10,9 +10,10 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.oldstories.OldStories;
 import com.oldstories.effect.StatusVisuals;
+import com.oldstories.fx.client.StatusFxDefinitions;
 import com.oldstories.registry.ModAttachments;
+import com.oldstories.registry.ModEffects;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -32,24 +33,22 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 /**
- * Ícones dos estados em cima dos mobs (docs/CLASSES_MAGO.md seção 8): Molhado, Enlameado, e os que vierem (Queimando,
- * No ar, Rachado). O ícone é o do próprio efeito ({@code textures/mob_effect/<id>.png}). Só os efeitos da tag
- * {@code #oldstories:visual} chegam ao cliente (anexo {@link StatusVisuals}); um estado novo entra na tag para
- * aparecer aqui. Não aparece através de parede, nem no próprio jogador em primeira pessoa.
+ * O ícone solto em cima da cabeça, só para o estado que o corpo não consegue contar (hoje, a Armadura rachada): o desenho do
+ * próprio efeito ({@code textures/mob_effect/<id>.png}), sem moldura nem fundo. Quem pede é o visual do estado
+ * ({@code "icon": true} em {@code assets/<ns>/status_fx/<id>.json}, {@link StatusFxDefinitions}). Os outros se leem no corpo:
+ * o molhado pinga, o enlameado está sujo, o atordoado tem o tornadinho na cabeça (usuário, 2026-12-30: a fileira de quadrados
+ * em cima do mob ficou horrível). Não aparece através de parede, nem no próprio jogador em primeira pessoa.
  */
 public final class StatusIconRenderer {
     private StatusIconRenderer() {}
 
     private static final double MAX_DISTANCE = 24;
-    private static final float ICON_SIZE = 0.32F;
-    /** A mesma moldurinha da barra de skills: 20 px, com o ícone em 16. */
-    private static final float FRAME_SIZE = ICON_SIZE * 20 / 16;
-    private static final ResourceLocation FRAME = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "luta/estado");
-    private static final float GAP = 0.03F;
-    /** O ícone um fio à frente da moldura, para as duas não disputarem o mesmo ponto. */
-    private static final float IN_FRONT = 0.01F;
-    /** Acima da cabeça, um pouco acima de onde fica a placa de nome. */
-    private static final double ABOVE_HEAD = 0.55;
+    private static final float ICON_SIZE = 0.36F;
+    private static final float GAP = 0.05F;
+    /** Acima da cabeça de quem tem 1,8 de altura (cresce com o corpo); com o tornadinho do Atordoado ali, em cima dele. */
+    private static final double ABOVE_HEAD = 0.2;
+    private static final double ABOVE_SWIRL = 0.68;
+    private static final double PLAYER_HEIGHT = 1.8;
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
@@ -83,7 +82,7 @@ public final class StatusIconRenderer {
             }
             List<TextureAtlasSprite> icons = new ArrayList<>();
             for (StatusVisuals.Entry entry : visuals.entries()) {
-                if (!visuals.has(entry.id(), now)) {
+                if (!StatusFxDefinitions.showsIcon(entry.id()) || !visuals.has(entry.id(), now)) {
                     continue;
                 }
                 TextureAtlasSprite icon = icon(mc, entry.id());
@@ -94,20 +93,16 @@ public final class StatusIconRenderer {
             if (icons.isEmpty()) {
                 continue;
             }
-            Vec3 at = living.getPosition(partialTick);
+            Vec3 at = living.getPosition(partialTick).add(BoneAnchors.headShift(living, partialTick));
+            double above = (visuals.has(ModEffects.STUNNED.getId(), now) ? ABOVE_SWIRL : ABOVE_HEAD) * living.getBbHeight() / PLAYER_HEIGHT;
             pose.pushPose();
-            pose.translate(at.x - cameraPos.x, at.y + living.getBbHeight() + ABOVE_HEAD - cameraPos.y, at.z - cameraPos.z);
+            pose.translate(at.x - cameraPos.x, at.y + living.getBbHeight() + above - cameraPos.y, at.z - cameraPos.z);
             pose.mulPose(camera.rotation());     // como a placa de nome: x para a direita, y para cima
             Matrix4f matrix = pose.last().pose();
-            float width = icons.size() * FRAME_SIZE + (icons.size() - 1) * GAP;
-            float x = -width / 2F;
-            float margin = (FRAME_SIZE - ICON_SIZE) / 2F;
-            TextureAtlasSprite frame = mc.getGuiSprites().getSprite(FRAME);
+            float x = -(icons.size() * ICON_SIZE + (icons.size() - 1) * GAP) / 2F;
             for (TextureAtlasSprite sprite : icons) {
-                quad(buffers.getBuffer(RenderType.entityCutoutNoCull(frame.atlasLocation())), matrix, x, 0, 0, FRAME_SIZE, frame);
-                quad(buffers.getBuffer(RenderType.entityCutoutNoCull(sprite.atlasLocation())), matrix, x + margin, margin, IN_FRONT, ICON_SIZE,
-                        sprite);
-                x += FRAME_SIZE + GAP;
+                quad(buffers.getBuffer(RenderType.entityCutoutNoCull(sprite.atlasLocation())), matrix, x, 0, ICON_SIZE, sprite);
+                x += ICON_SIZE + GAP;
             }
             pose.popPose();
             drew = true;
@@ -117,7 +112,7 @@ public final class StatusIconRenderer {
         }
     }
 
-    /** O ícone do estado, ou null se ele não tem (o Atordoado chega ao cliente só para a barra de skills acender). */
+    /** O ícone do estado, ou null se ele não tem. A HUD usa: os estados do próprio jogador e a tecla de skill acesa. */
     @Nullable
     public static TextureAtlasSprite icon(Minecraft mc, ResourceLocation status) {
         Optional<Holder.Reference<MobEffect>> effect = BuiltInRegistries.MOB_EFFECT.getHolder(status);
@@ -125,12 +120,11 @@ public final class StatusIconRenderer {
         return sprite == null || sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation()) ? null : sprite;
     }
 
-    private static void quad(VertexConsumer consumer, Matrix4f matrix, float x, float y, float z, float size,
-                             TextureAtlasSprite sprite) {
-        vertex(consumer, matrix, x, y + size, z, sprite.getU0(), sprite.getV0());
-        vertex(consumer, matrix, x, y, z, sprite.getU0(), sprite.getV1());
-        vertex(consumer, matrix, x + size, y, z, sprite.getU1(), sprite.getV1());
-        vertex(consumer, matrix, x + size, y + size, z, sprite.getU1(), sprite.getV0());
+    private static void quad(VertexConsumer consumer, Matrix4f matrix, float x, float y, float size, TextureAtlasSprite sprite) {
+        vertex(consumer, matrix, x, y + size, 0, sprite.getU0(), sprite.getV0());
+        vertex(consumer, matrix, x, y, 0, sprite.getU0(), sprite.getV1());
+        vertex(consumer, matrix, x + size, y, 0, sprite.getU1(), sprite.getV1());
+        vertex(consumer, matrix, x + size, y + size, 0, sprite.getU1(), sprite.getV0());
     }
 
     private static void vertex(VertexConsumer consumer, Matrix4f matrix, float x, float y, float z, float u, float v) {

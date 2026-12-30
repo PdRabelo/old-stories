@@ -86,7 +86,7 @@ As 12 ativas do Mago são 3 pares e 6 soltas: 9 lugares. Ele tem 10 (8, o botão
 **Quem escolhe é o jogador. O jogo mostra, nunca decide.** As combinações do jogo já não são pares de skills: são **um estado no alvo e o tipo do golpe que
 o aproveita** (`reaction/*.json`: Queimando + ar, No ar + terra, Molhado + terra; e o Desequilibrado com os arremates). A tela usa a mesma conta:
 
-- **Acende toda tecla cuja skill aproveita o estado do alvo**, com o ícone desse estado no canto. É o mesmo ícone que aparece em cima do mob.
+- **Acende toda tecla cuja skill aproveita o estado do alvo**, com o ícone desse estado no canto. No mob, o estado se lê no corpo.
 - Só acende o que sairia **agora**: a skill que a tecla mostra, já recarregada.
 - Duas ou três acesas ao mesmo tempo é o normal. Todas acendem igual, sem ordem de prioridade.
 - O par põe a combinação favorita na mesma tecla. As outras ficam a uma tecla de distância, também acesas.
@@ -199,7 +199,7 @@ mouse numa fita mostra o nome.
 **Regras da HUD de luta**
 - O olho está no chefe. **Fôlego perto da mira**, e só quando não está cheio.
 - Recarga em número grande; skill pronta de novo dá um brilho curto.
-- Arremate aceso quando o alvo está aberto; sobre o alvo, o ícone do estado dele, na mesma moldurinha.
+- Arremate aceso quando o alvo está aberto; no alvo, o estado se lê no corpo dele, sem ícone em cima.
 - XP, nível e pontos livres saem da luta e vão para o caderno.
 
 **Telas de fora do caderno, na mesma linguagem:** loja (o livro-caixa do mercador), diálogo (uma tira de papel com o retrato), baú, morte.
@@ -311,7 +311,7 @@ O H liga e desliga o modo. O I abre o inventário dentro e fora dele. Fora do mo
 
 **Os números das prévias são de exemplo**, e as telas são montadas em Python: tamanho de texto comprido, mouse e arrastar só se provam na T4.
 
-**Junto veio** o ícone do Atordoado (`art/forge/pixel/items/effect_stunned.py`), que faltava para a tecla acesa e para o estado sobre o alvo.
+**Junto veio** o ícone do Atordoado (`art/forge/pixel/items/effect_stunned.py`), que faltava para a tecla acesa.
 
 ### T4. O caderno e o fim dos modos (2026-12-30)
 Fotos do jogo: [mochila](referencias/interface/jogo/mochila.png), [atributos](referencias/interface/jogo/atributos.png),
@@ -363,13 +363,28 @@ Fotos do jogo: [luta](referencias/interface/jogo/luta.png), [Mago](referencias/i
 | A placa | 9 casas no Guerreiro, 10 no Mago; recarga em número grande, brilho quando volta, cargas em pinos na lateral |
 | Ao lado | o cinto, com a recarga da poção em segundos |
 | Beiradas da tela | vermelhas abaixo de 35% da vida, mais fortes quanto menos resta |
-| Em cima do alvo | os estados dele, na mesma moldurinha da tecla acesa |
+| No alvo | o estado se lê no corpo (tabela abaixo); nenhum ícone emoldurado em cima dele |
 
 - **Saiu da luta:** nível, experiência e pontos. Fora de luta por 10 s e com ponto para gastar, aparece a tecla do caderno com um lacre.
 - **Construindo ou na oficina** a mesma placa mostra os nove lugares da mão. A hotbar do Minecraft só existe no criativo.
 - **Missões** no canto direito, na letra do caderno; somem enquanto há um chefe na tela. O aluguel da forja e o painel da oficina ganharam o mesmo metal.
 - O chat fica em cima das barras. Os recados do jogo ("sem mana", "precisa de uma picareta") e o nome do item que vem à mão (só fora da luta) têm
   cada um a sua linha no meio, na nossa letra.
+
+**Os estados no corpo do mob** ([foto](referencias/interface/jogo/estados.png)). A primeira versão da T5 punha os ícones em cima do mob, cada um na sua
+moldura; o usuário achou horrível, e com razão: o corpo já contava quase tudo.
+
+| Estado | Como se lê |
+|---|---|
+| Molhado, Enlameado, Queimando, Rachado, No ar, Desequilibrado, Provocado | como antes: pinga, está sujo, pega fogo, a pele racha, vento nos pés, riscos na cintura, coroa vermelha |
+| Atordoado | um tornadinho torto rodando em cima da cabeça |
+| Sangrando | sangue respingado no corpo e gotas que escorrem e caem |
+| Armadura rachada | o único ícone: a couraça partida, solta em cima da cabeça, sem moldura nem fundo |
+
+- Módulo `art/forge/fx/skills/weapon_states.py`; ícone `art/forge/pixel/items/effect_armor_crack.py`. O estado pede o ícone solto com `"icon": true` no
+  `status_fx/<id>.json`; `tint.film` é o pó entre as manchas (0 no sangue).
+- As bolinhas de poção do Minecraft saíram desses três: o corpo já diz.
+- **Prova:** `python -m forge lab foto estados`.
 
 **Como foi feito**
 - `HudSheet` é a folha de 960x540 presa ao alto, ao meio ou ao pé da janela, na mesma escala inteira do caderno: a escala de interface do Minecraft não
@@ -382,4 +397,4 @@ Fotos do jogo: [luta](referencias/interface/jogo/luta.png), [Mago](referencias/i
 
 **Ainda não**
 - Os mini-jogos da ferraria ainda têm a cara antiga: T6, com os ofícios.
-- Sangrando e Armadura rachada não têm ícone, então não aparecem nem no alvo nem no jogador.
+- Sangrando não tem ícone: no próprio jogador ele aparece no corpo, não na fila de estados em cima da vida.

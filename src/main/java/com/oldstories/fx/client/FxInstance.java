@@ -93,6 +93,8 @@ final class FxInstance {
     private Vec3 attachOffset = Vec3.ZERO;
     /** Osso do modelo da entidade seguida (R5: rastro da espada), ou null; o ponto no espaço do osso, em pixels. */
     @Nullable private String bone;
+    /** Preso ao corpo, mas em cima da cabeça dele ({@code BoneAnchors.headShift}): o tornadinho do Atordoado. */
+    private boolean overHead;
     private Vec3 boneOffset = Vec3.ZERO;
     /** Quanto a origem andou no último tick do cliente (mundo): projétil, zona que anda. */
     private Vec3 moved = Vec3.ZERO;
@@ -333,6 +335,15 @@ final class FxInstance {
         return eyes != null && (attached != null ? attached == eyes : owner == eyes.getId());
     }
 
+    /** Segue a cabeça de quem o efeito está preso, onde ela estiver (visual de estado com "head"). */
+    void followHead() {
+        overHead = attached != null;
+    }
+
+    private Vec3 headShift(float partialTick) {
+        return overHead ? com.oldstories.client.render.BoneAnchors.headShift(attached, partialTick) : Vec3.ZERO;
+    }
+
     /**
      * Prende a instância a um osso do modelo da entidade seguida (pacote com "bone"): a origem passa a ser o ponto
      * {@code offsetPx} do osso, quadro a quadro. Enquanto o osso não foi desenhado, fica nos pés da entidade.
@@ -450,7 +461,7 @@ final class FxInstance {
                 return at;
             }
         }
-        return attached.getPosition(partialTick).add(attachOffset);
+        return attached.getPosition(partialTick).add(attachOffset).add(headShift(partialTick));
     }
 
     /**
@@ -640,7 +651,7 @@ final class FxInstance {
         }
         Vec3 onBone = bone == null ? null
                 : com.oldstories.client.render.BoneAnchors.world(attached, bone, boneOffset.scale(def.boneAt), 1F);
-        origin = onBone != null ? onBone : attached.position().add(attachOffset);
+        origin = onBone != null ? onBone : attached.position().add(attachOffset).add(headShift(1F));
         if (zone != null && zone.getRadius() > 0) {
             scale = zone.getRadius() / def.radius;
         }

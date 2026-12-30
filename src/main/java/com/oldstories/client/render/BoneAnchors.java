@@ -95,6 +95,19 @@ public final class BoneAnchors {
         return entity.getPosition(partialTick).add(p.x, p.y, p.z);
     }
 
+    /**
+     * Quanto a cabeça ({@code head}) sai do eixo do corpo, para o que se desenha em cima dela: na frente do lobo, no alto de quem
+     * tem o pescoço acima da hitbox. Zero em quem não tem esse osso (o jogador, os mobs do Minecraft, o Vigia da Cripta).
+     */
+    public static Vec3 headShift(Entity entity, float partialTick) {
+        Vec3 head = world(entity, "head", Vec3.ZERO, partialTick);
+        if (head == null) {
+            return Vec3.ZERO;
+        }
+        Vec3 out = head.subtract(entity.getPosition(partialTick));
+        return new Vec3(out.x, Math.max(0, out.y - entity.getBbHeight()), out.z);
+    }
+
     /** Uma vez por tick do cliente: tira os pedidos que ninguém renovou. */
     public static void prune() {
         if (WANTED.isEmpty()) {

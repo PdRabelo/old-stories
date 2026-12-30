@@ -327,3 +327,6 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
 - **Som com impacto (Iai, 2026-12-27):** silêncio de verdade antes, grave que nasce junto do golpe, e a música só volta depois da cauda. O resto está em
   `art/forge/sound/README.md`, "Golpe com impacto". Nada de pedra batendo nem caco na frente: soa a bloco do jogo quebrando.
 - **Depois de instalar, procure `minecraft:` no JSON do mob.** Som do jogo original escondido (bigorna no aparo) tapa o som novo.
+- **Estado no mob se lê no corpo (2026-12-30).** Ícone emoldurado em cima dele foi reprovado ("um quadradão"). `status_fx()`: tinta, manchas (`dirt`, com
+  `film: 0` para respingo solto), efeito preso ao corpo e, para o que é da cabeça, `"head": True`. `"icon": True` (o desenho solto) só para o que o corpo não conta.
+- **Funil pequeno com véu entre as faixas lê como taça de vidro.** Tornadinho é só a fita em espiral, opaca, com três voltas; o vão entre elas é vazio.

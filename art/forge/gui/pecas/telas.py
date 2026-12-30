@@ -408,9 +408,6 @@ def luta():
     F = layout()["luta"]
     im, c = _cena(), R.W // 2
     d = ImageDraw.Draw(im)
-    x, y = F["alvo"]                                                            # o estado em cima do chefe
-    poe(im, "luta/estado", x, y)
-    im.alpha_composite(Image.open(R.TEX / "mob_effect/unbalanced.png").convert("RGBA").resize((16, 16), Image.LANCZOS), (x + 2, y + 2))
     my = 288
     for a, b in (((c - 8, my), (c - 3, my)), ((c + 3, my), (c + 8, my)), ((c, my - 8), (c, my - 3)), ((c, my + 3), (c, my + 8))):
         d.line([a, b], fill=(240, 240, 236, 255), width=2)

@@ -1,0 +1,13 @@
+{
+  "name": "Sangrando (corpo)",
+  "radius": 1.0,
+  "length": 24,
+  "sustain": [0, 20],
+  "layers": [
+    {"type": "particle", "name": "gotas", "from": 0, "to": 19, "rate": 0.3, "essential": true,
+     "sprite": "oldstories:blood_drip", "frames": "random", "shape": {"kind": "body", "height": 0.8},
+     "dir": "away", "speed": [0.004, 0.012], "life": [20, 30], "gravity": 0.009, "collide": true,
+     "size": [[0, 0.035], [0.25, 0.065], [1, 0.055]], "size_var": 0.25, "color": "#ffffff",
+     "alpha": [[0, 0], [0.12, 1], [0.85, 1], [1, 0]]}
+  ]
+}

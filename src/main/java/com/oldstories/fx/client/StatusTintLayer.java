@@ -134,7 +134,7 @@ public final class StatusTintLayer<T extends LivingEntity, M extends EntityModel
                 return this;
             }
             out.setColor((int) (red * tint.r()), (int) (green * tint.g()), (int) (blue * tint.b()),
-                    (int) (alpha * tint.alpha() * weight * (tint.painted() ? 0.6F : 1F)));   // sem manchas: só um véu
+                    (int) (alpha * tint.alpha() * weight * (tint.painted() ? 1.2F * tint.film() : 1F)));   // sem manchas: só o pó, um véu
             return this;
         }
 

@@ -69,7 +69,7 @@ public class HarvestPartBlock extends Block {
 
     /** O estado do centro desta parte, ou null se ele não está lá. */
     @Nullable
-    private static BlockState core(BlockGetter level, BlockState state, BlockPos pos) {
+    public static BlockState core(BlockGetter level, BlockState state, BlockPos pos) {
         BlockState core = level.getBlockState(corePos(state, pos));
         return core.getBlock() instanceof HarvestNodeBlock node && node.multiblock() ? core : null;
     }

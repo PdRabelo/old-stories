@@ -15,6 +15,8 @@ import com.oldstories.OldStories;
 import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientSkillTree;
 import com.oldstories.client.ClientTarget;
+import com.oldstories.client.hud.AimHud;
+import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.lab.Lab;
 import com.oldstories.player.ClassDefinition;
@@ -49,7 +51,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * {@code third_person_front}), {@code "girar": [guinada, inclinação]} em graus, pelo mesmo caminho do mouse, {@code "teclas"}
  * seguradas até o próximo pedido, {@code "clicar"} (nomes das teclas), {@code "espera"} em ticks antes da foto e
  * {@code "medir": true}, que grava {@code <nome>.json} com a câmera, os olhos, o olhar, o que está sob a mira, a tela aberta, o
- * item em uso e a barra de skills. {@code "fechar": true} fecha a tela antes de apertar. Numa tela aberta, {@code "mouse": [x, y]}
+ * item em uso, a barra de skills, as teclas brilhando e o verbo da tecla de usar. {@code "brilhar": ticks} espera, até esse
+ * limite, uma skill da barra voltar da recarga e brilhar. {@code "fechar": true} fecha a tela antes de apertar. Numa tela aberta, {@code "mouse": [x, y]}
  * põe o cursor do jogo ali (o de verdade não se mexe) e {@code "arrastar": [x, y, x2, y2]} arrasta de um ponto ao outro, na
  * escala da interface; com {@code "segurar": true}, sem soltar. {@code "clique": [x, y, botão]} clica, {@code "tecla_tela"} aperta uma
  * tecla do GLFW na tela e {@code "janela": [largura, altura]} muda o tamanho da janela, em px. Numa página do caderno, a medida traz
@@ -102,6 +105,9 @@ final class PhotoRunner {
                 if (--delay > 0 || frames < MIN_FRAMES) {
                     return;
                 }
+                if (pending.has("brilhar") && delay > -pending.get("brilhar").getAsInt() && !flashing(mc)) {
+                    return;                                     // o brilho de uma skill que voltou dura meia dúzia de ticks
+                }
                 if (pending.has("paisagem")) {
                     hold(mc, player);
                     if (!landscapeReady(mc, player, pending.get("paisagem").getAsInt() * 20)) {
@@ -149,6 +155,15 @@ final class PhotoRunner {
             OldStories.LOGGER.error("lab: a foto falhou", e);
             pending = null;
         }
+    }
+
+    private static boolean flashing(Minecraft mc) {
+        for (boolean on : SkillBarHud.flashing(mc.level.getGameTime())) {
+            if (on) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void look(LocalPlayer player) {
@@ -276,6 +291,12 @@ final class PhotoRunner {
             bar.add(id == null ? "" : id.getPath());
         }
         o.add("barra", bar);
+        JsonArray flashing = new JsonArray();
+        for (boolean on : SkillBarHud.flashing(mc.level.getGameTime())) {
+            flashing.add(on);
+        }
+        o.add("brilho", flashing);
+        o.addProperty("usar", AimHud.shownVerb(mc));
         JsonObject keys = new JsonObject();
         for (KeyMapping key : mc.options.keyMappings) {
             if (key.getName().startsWith("key.oldstories.")) {

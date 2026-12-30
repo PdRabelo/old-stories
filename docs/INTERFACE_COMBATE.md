@@ -1,6 +1,6 @@
 # Interface de combate: teclas, personagem, mochila e as telas do jogo
 
-> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1, T2, T3 e T4 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10). Próxima: T5, a HUD de luta.
+> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 a T5 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10). Próxima: T6, as outras telas.
 > **Só UX.** O usuário tirou o balanceamento do Campeão deste plano (2026-12-30): aqui não se mede nem se muda número de chefe ou de skill.
 > **Texto de tela é só rótulo** (usuário, 2026-12-30): nada de frase que explica, dica nem "deixe vazio". O que a tela não mostra sozinha, o desenho resolve.
 > Esboços: `docs/referencias/interface/` (`python -m forge.gui.rascunho_caderno`, de `art/`). São para conversar, não são arte final.
@@ -199,7 +199,7 @@ mouse numa fita mostra o nome.
 **Regras da HUD de luta**
 - O olho está no chefe. **Fôlego perto da mira**, e só quando não está cheio.
 - Recarga em número grande; skill pronta de novo dá um brilho curto.
-- Arremate aceso quando o alvo está aberto; sobre o alvo, o escudo partido.
+- Arremate aceso quando o alvo está aberto; sobre o alvo, o ícone do estado dele, na mesma moldurinha.
 - XP, nível e pontos livres saem da luta e vão para o caderno.
 
 **Telas de fora do caderno, na mesma linguagem:** loja (o livro-caixa do mercador), diálogo (uma tira de papel com o retrato), baú, morte.
@@ -208,7 +208,7 @@ mouse numa fita mostra o nome.
 ### 6.1 Como fazer
 - **Forja primeiro, Java depois**, como nos cartazes: `art/forge/gui` desenha página, moldura, lugar, botão, fita e ícone; escreve um `layout.json` que a prévia e o
   jogo leem; o usuário aprova a imagem antes do Java.
-- **Uma caixa de peças no cliente** (`client/ui`): página, lugar de item, lugar de skill, botão, fita, rolagem, ficha. Nenhuma tela usa mais o `Button` do Minecraft
+- **Uma caixa de peças no cliente** (`client/ui`: `InterfaceArt` e `InterfaceLayout`): página, lugar de item, lugar de skill, botão, fita, rolagem, ficha. Nenhuma tela usa mais o `Button` do Minecraft
   nem retângulo de cor chapada, que é o que as telas de hoje são.
 - **Fonte de corpo própria:** o letreiro só tem maiúsculas. Falta desenhar minúsculas e acentos. A fonte do Minecraft é o que mais denuncia "tela de mod".
 - **Tamanho próprio:** as telas escolhem a escala inteira que cabe na janela, sem depender da escala de interface do Minecraft, para o pixel nunca sair torto.
@@ -350,3 +350,36 @@ Fotos do jogo: [mochila](referencias/interface/jogo/mochila.png), [atributos](re
 - Amuleto e anéis aparecem fechados: o jogo não tem nenhum (5.2).
 - As páginas de skills e do diário abrem pela fita, mas ainda são as telas antigas: T6.
 - A vara de pesca tem lugar nas ferramentas, e a pesca ainda não usa.
+
+### T5. A HUD de luta (2026-12-30)
+Fotos do jogo: [luta](referencias/interface/jogo/luta.png), [Mago](referencias/interface/jogo/luta_mago.png),
+[chefe](referencias/interface/jogo/chefe.png), [vida baixa](referencias/interface/jogo/vida_baixa.png), [oficina](referencias/interface/jogo/oficina.png).
+
+**Para o jogador**
+| Onde | O que mostra |
+|---|---|
+| Embaixo da mira | o arco do fôlego, só quando não está cheio, e vermelho quando não dá para esquivar; a barra do que está em curso (conjurar, segurar, beber); a tecla de usar com o verbo ("F Falar") |
+| Em cima da placa | a vida, com o rastro do que acabou de perder e o escudo continuando a vida; à direita o que a classe gasta, mana ou fôlego; em cima da vida, os estados do próprio jogador, com moldura vermelha nos ruins e o tempo escorrendo |
+| A placa | 9 casas no Guerreiro, 10 no Mago; recarga em número grande, brilho quando volta, cargas em pinos na lateral |
+| Ao lado | o cinto, com a recarga da poção em segundos |
+| Beiradas da tela | vermelhas abaixo de 35% da vida, mais fortes quanto menos resta |
+| Em cima do alvo | os estados dele, na mesma moldurinha da tecla acesa |
+
+- **Saiu da luta:** nível, experiência e pontos. Fora de luta por 10 s e com ponto para gastar, aparece a tecla do caderno com um lacre.
+- **Construindo ou na oficina** a mesma placa mostra os nove lugares da mão. A hotbar do Minecraft só existe no criativo.
+- **Missões** no canto direito, na letra do caderno; somem enquanto há um chefe na tela. O aluguel da forja e o painel da oficina ganharam o mesmo metal.
+- O chat fica em cima das barras. Os recados do jogo ("sem mana", "precisa de uma picareta") e o nome do item que vem à mão (só fora da luta) têm
+  cada um a sua linha no meio, na nossa letra.
+
+**Como foi feito**
+- `HudSheet` é a folha de 960x540 presa ao alto, ao meio ou ao pé da janela, na mesma escala inteira do caderno: a escala de interface do Minecraft não
+  muda o tamanho da HUD.
+- `SkillBarHud` (placa, casas, cinto), `StatsHud` (vida, gasto, estados, ar, beiradas), `AimHud` (o que fica embaixo da mira), `UsePrompt` (o verbo),
+  `NoticeHud` (o recado e o nome do item).
+- A barra da direita é escolhida pelo que as skills da barra gastam: nenhuma classe está escrita no código.
+- O medidor de golpe do Minecraft embaixo da mira foi desligado: ele media a espada do jogo, não a nossa.
+- **Prova:** `python -m forge lab foto hud,hud_mago`.
+
+**Ainda não**
+- Os mini-jogos da ferraria ainda têm a cara antiga: T6, com os ofícios.
+- Sangrando e Armadura rachada não têm ícone, então não aparecem nem no alvo nem no jogador.

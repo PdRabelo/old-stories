@@ -10,6 +10,8 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.oldstories.client.ClientKeys;
+import com.oldstories.client.ui.InterfaceArt;
+import com.oldstories.client.ui.InterfaceLayout;
 
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -66,8 +68,7 @@ public abstract class NotebookScreen extends Screen {
     protected void init() {
         page.opened();
         Window window = minecraft.getWindow();
-        double fit = Math.min(window.getWidth() / (double) WIDTH, window.getHeight() / (double) HEIGHT);
-        zoom = fit >= 1 ? Math.floor(fit) : fit;
+        zoom = InterfaceArt.zoom(WIDTH, HEIGHT);
         offsetX = (int) Math.round((window.getWidth() - WIDTH * zoom) / 2 - LEFT * zoom);
         offsetY = (int) Math.round((window.getHeight() - HEIGHT * zoom) / 2 - TOP * zoom);
     }
@@ -101,9 +102,9 @@ public abstract class NotebookScreen extends Screen {
         g.pose().translate(offsetX / window.getGuiScale(), offsetY / window.getGuiScale(), 0);
         g.pose().scale(scale, scale, scale);
         ribbons(g);
-        int[] book = NotebookLayout.ints("caderno.livro");
-        NotebookArt.blend();
-        g.blit(NotebookArt.id("textures/gui/caderno.png"), book[0], book[1], 0, 0, book[2], book[3], book[2], book[3]);
+        int[] book = InterfaceLayout.ints("caderno.livro");
+        InterfaceArt.blend();
+        g.blit(InterfaceArt.id("textures/gui/caderno.png"), book[0], book[1], 0, 0, book[2], book[3], book[2], book[3]);
         renderPage(g);
         if (tip != null) {
             tip(g, tip);
@@ -116,7 +117,7 @@ public abstract class NotebookScreen extends Screen {
 
     /** O miolo do livro está debaixo do mouse. */
     protected boolean overBook() {
-        int[] book = NotebookLayout.ints("caderno.livro");
+        int[] book = InterfaceLayout.ints("caderno.livro");
         return hovers(book[0], book[1], book[2], book[3]);
     }
 
@@ -127,33 +128,33 @@ public abstract class NotebookScreen extends Screen {
     // --- Fitas ---
 
     private void ribbons(GuiGraphics g) {
-        int x = NotebookLayout.number("caderno.fitas.x");
-        int y = NotebookLayout.number("caderno.fitas.y");
-        List<String> order = NotebookLayout.names("caderno.fitas.ordem");
+        int x = InterfaceLayout.number("caderno.fitas.x");
+        int y = InterfaceLayout.number("caderno.fitas.y");
+        List<String> order = InterfaceLayout.names("caderno.fitas.ordem");
         for (String id : order) {
             NotebookPage to = NotebookPage.byId(id);
             if (to == null) {
                 continue;
             }
             boolean open = to == page;
-            int[] size = NotebookLayout.ints(open ? "caderno.fitas.aberta" : "caderno.fitas.fechada");
+            int[] size = InterfaceLayout.ints(open ? "caderno.fitas.aberta" : "caderno.fitas.fechada");
             boolean over = hovers(x, y, size[0], size[1]);
-            NotebookArt.sprite(g, open ? "caderno/fita_aberta" : over ? "caderno/fita_mouse" : "caderno/fita", x, y);
+            InterfaceArt.sprite(g, open ? "caderno/fita_aberta" : over ? "caderno/fita_mouse" : "caderno/fita", x, y);
             int cx = x + (open ? 31 : 27);
-            NotebookArt.symbol(g, "fita_" + id, cx + 1, y + 22, 0xFF3C0C0A);
-            NotebookArt.symbol(g, "fita_" + id, cx, y + 21, open || over ? NotebookArt.CREAM : NotebookArt.dim(NotebookArt.CREAM, 0.80F));
+            InterfaceArt.symbol(g, "fita_" + id, cx + 1, y + 22, 0xFF3C0C0A);
+            InterfaceArt.symbol(g, "fita_" + id, cx, y + 21, open || over ? InterfaceArt.CREAM : InterfaceArt.dim(InterfaceArt.CREAM, 0.80F));
             if (to.waiting()) {
-                NotebookArt.sprite(g, "caderno/aviso", x + (open ? 47 : 37), y + 3);
+                InterfaceArt.sprite(g, "caderno/aviso", x + (open ? 47 : 37), y + 3);
             }
             if (over) {
-                String key = to.key().isUnbound() ? "" : NotebookArt.keyName(to.key());
+                String key = to.key().isUnbound() ? "" : InterfaceArt.keyName(to.key());
                 tipEnd = x - 2;
                 tip = key.isEmpty() ? to.title() : Component.empty().append(to.title()).append("  [" + key + "]");
             }
             if (!open) {
                 hot("fita_" + id, x, y, size[0], size[1], () -> turnTo(to));
             }
-            y += NotebookLayout.number("caderno.fitas.passo");
+            y += InterfaceLayout.number("caderno.fitas.passo");
         }
     }
 
@@ -180,14 +181,14 @@ public abstract class NotebookScreen extends Screen {
         boolean over = enabled && hovers(x, y, w, h);
         boolean down = over && id.equals(pressed);
         String state = !enabled ? "_apagado" : down ? "_aperto" : over ? "_mouse" : "";
-        NotebookArt.sprite(g, (ink ? "caderno/botao_tinta" : "caderno/botao") + state, x, y, w, h);
-        int color = !enabled ? NotebookArt.INK_PALE : ink ? NotebookArt.INK_SOFT : NotebookArt.CREAM;
+        InterfaceArt.sprite(g, (ink ? "caderno/botao_tinta" : "caderno/botao") + state, x, y, w, h);
+        int color = !enabled ? InterfaceArt.INK_PALE : ink ? InterfaceArt.INK_SOFT : InterfaceArt.CREAM;
         int push = down ? 1 : 0;
         if (symbol != null) {
-            NotebookArt.symbol(g, symbol, x + w / 2, y + h / 2 + push, color);
+            InterfaceArt.symbol(g, symbol, x + w / 2, y + h / 2 + push, color);
         }
         if (label != null) {
-            NotebookArt.text(g, label, x + w / 2, y + (h - 9) / 2 + push, color, NotebookArt.Align.CENTER);
+            InterfaceArt.text(g, label, x + w / 2, y + (h - 9) / 2 + push, color, InterfaceArt.Align.CENTER);
         }
         if (enabled) {
             hots.add(new Hot(id, x, y, w, h, click, repeats));
@@ -300,13 +301,13 @@ public abstract class NotebookScreen extends Screen {
 
     /** O nome curto do que está debaixo do mouse, numa chapinha ao lado dele. */
     private void tip(GuiGraphics g, Component text) {
-        int w = NotebookArt.width(NotebookArt.body(text)) + 16;
+        int w = InterfaceArt.width(InterfaceArt.body(text)) + 16;
         int x = tipEnd > 0 ? tipEnd - w : (int) Math.min(mouseX + 12, LEFT + WIDTH - w);
         int y = (int) Math.max(TOP, mouseY - (tipEnd > 0 ? 10 : 22));
         g.pose().pushPose();
         g.pose().translate(0, 0, 700);
-        NotebookArt.sprite(g, "caderno/tecla", x, y, w, 19);
-        NotebookArt.text(g, text, x + 8, y + 5, NotebookArt.CREAM);
+        InterfaceArt.sprite(g, "caderno/tecla", x, y, w, 19);
+        InterfaceArt.text(g, text, x + 8, y + 5, InterfaceArt.CREAM);
         g.pose().popPose();
     }
 

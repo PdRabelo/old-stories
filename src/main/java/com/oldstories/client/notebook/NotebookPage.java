@@ -1,5 +1,7 @@
 package com.oldstories.client.notebook;
 
+import java.util.Arrays;
+
 import com.oldstories.client.ClientKeys;
 import com.oldstories.client.ClientSkillTree;
 import com.oldstories.client.ClientStatsCache;
@@ -52,6 +54,11 @@ public enum NotebookPage {
             case SKILLS -> ClientSkillTree.freePoints() > 0;
             case KEYS, DIARY -> false;
         };
+    }
+
+    /** Há ponto para gastar em alguma página: a HUD avisa fora da luta. */
+    public static boolean anyWaiting() {
+        return Arrays.stream(values()).anyMatch(NotebookPage::waiting);
     }
 
     /** Anota a página aberta: a tecla do caderno volta nela. */

@@ -3,136 +3,101 @@ package com.oldstories.client.hud;
 import com.oldstories.OldStories;
 import com.oldstories.block.ForgeHearthBlockEntity;
 import com.oldstories.client.ClientKeys;
+import com.oldstories.client.ClientSmithing;
 import com.oldstories.client.ClientWorkshop;
+import com.oldstories.client.ui.InterfaceArt;
+import com.oldstories.client.ui.InterfaceArt.Align;
+import com.oldstories.client.ui.InterfaceLayout;
 import com.oldstories.network.SyncWorkshopPayload;
 import com.oldstories.smithing.Station;
 import com.oldstories.smithing.Temperature;
 import com.oldstories.smithing.Workshop;
-import com.oldstories.smithing.WorkshopSessions;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * A HUD do modo oficina (docs/OFICIOS_FERRARIA.md 6.3 e 6.4), à direita da hotbar: o calor do braseiro numa barra
- * com as cores do fogo, o carvão, a peça no ninho e na tenaz (com a temperatura) e a tecla para sair. Os primeiros
- * slots da hotbar são as ferramentas; o que falta fica com um véu vermelho no slot. Acima da hotbar, o <b>próximo
- * passo</b> da peça (revisão O5b), que o servidor manda pronto; some durante os mini-jogos.
+ * A HUD do modo oficina (docs/OFICIOS_FERRARIA.md 6.3 e 6.4), à direita da barra: o calor do braseiro com as cores do fogo e as
+ * marcas de quente e branco, o carvão, a peça no ninho e na tenaz (com a temperatura) e a tecla para sair. Os primeiros lugares da
+ * barra são as ferramentas; o que falta fica com um véu vermelho ({@link SkillBarHud}). Acima da barra, o <b>próximo passo</b> da
+ * peça (revisão O5b), que o servidor manda pronto; some durante os mini-jogos.
  */
 public final class WorkshopHud {
     private WorkshopHud() {}
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "workshop");
 
-    private static final int BAR_WIDTH = 70;
-    private static final int COLOR_BACK = 0xC0101418;
-    private static final int COLOR_BORDER = 0xFF6B5A3A;
-    private static final int COLOR_TITLE = 0xFFE8D5A3;
-    private static final int COLOR_TEXT = 0xFFDDDDDD;
-    private static final int COLOR_DIM = 0xFF888888;
-    private static final int COLOR_MISSING = 0x70A02020;
-    private static final int COLOR_EMBER = 0xFFB0301A;
-    private static final int COLOR_HOT = 0xFFF08A1E;
-    private static final int COLOR_WHITE = 0xFFFFF1B0;
-    private static final int COLOR_COAL = 0xFF505050;
+    private static final int COLOR_DIM = 0xFF9A948C;
+    private static final int COLOR_HOT = 0xFFF0A040;
 
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null || player.isSpectator() || !ClientWorkshop.isActive() || ClientKeys.isCombatMode()) {
             return;
         }
         SyncWorkshopPayload s = ClientWorkshop.state();
-        Font font = mc.font;
-        int center = graphics.guiWidth() / 2;
-        int bottom = graphics.guiHeight();
+        int[] at = InterfaceLayout.ints("luta.oficina");          // vão até a placa, y, largura, altura
+        HudSheet.push(g, HudSheet.BOTTOM);
+        int left = Math.min(SkillBarHud.plate().right() + at[0], HudSheet.right() - at[2] - 4);
+        InterfaceArt.sprite(g, "luta/placa", left, at[1], at[2], at[3]);
+        int x = left + 16, y = at[1] + 14, width = at[2] - 32;
 
-        // véu nos slots de ferramenta que faltam
-        WorkshopSessions.Role[] roles = WorkshopSessions.Role.values();
-        for (int slot = 0; slot < roles.length; slot++) {
-            if (!player.getInventory().items.get(slot).is(roles[slot].tag)) {
-                int x = center - 91 + 3 + slot * 20;
-                graphics.fill(x, bottom - 19, x + 16, bottom - 3, COLOR_MISSING);
-            }
-        }
+        String heat = s.heat() >= s.whiteFrom() ? "escudo" : s.heat() >= s.hotFrom() ? "folego" : "vida";
+        StatsHud.bar(g, x, y, width, 14, s.heat() / 100F, heat, false);
+        mark(g, x, y, width, s.hotFrom());
+        mark(g, x, y, width, s.whiteFrom());
+        g.setColor(0.45F, 0.42F, 0.42F, 1F);
+        InterfaceArt.sprite(g, "luta/barra_escudo", x + 3, y + 16, Math.round((width - 6) * Math.min(1F, s.coal() / s.coalMax())), 3);
+        g.setColor(1F, 1F, 1F, 1F);
 
-        int left = center + 91 + 8;
-        int top = bottom - 56;
-        graphics.fill(left - 3, top - 3, left + BAR_WIDTH + 3, bottom - 2, COLOR_BACK);
-        graphics.renderOutline(left - 3, top - 3, BAR_WIDTH + 6, bottom - top + 1, COLOR_BORDER);
-
-        graphics.drawString(font, Component.translatable("hud.oldstories.workshop.title"), left, top, COLOR_TITLE,
-                true);
-
-        // calor
-        int barY = top + 11;
-        graphics.fill(left, barY, left + BAR_WIDTH, barY + 4, 0xFF222222);
-        int fill = Math.round(BAR_WIDTH * Math.min(1F, s.heat() / 100F));
-        int color = s.heat() >= s.whiteFrom() ? COLOR_WHITE : s.heat() >= s.hotFrom() ? COLOR_HOT : COLOR_EMBER;
-        graphics.fill(left, barY, left + fill, barY + 4, color);
-        markAt(graphics, left, barY, s.hotFrom());
-        markAt(graphics, left, barY, s.whiteFrom());
-
-        // carvão
-        int coalY = barY + 6;
-        graphics.fill(left, coalY, left + BAR_WIDTH, coalY + 2, 0xFF222222);
-        graphics.fill(left, coalY, left + Math.round(BAR_WIDTH * Math.min(1F, s.coal() / s.coalMax())), coalY + 2,
-                COLOR_COAL);
-
-        // a peça no ninho e na tenaz
-        int lineY = coalY + 5;
-        ItemStack nest = ItemStack.EMPTY;                       // cada bloco tem o seu ninho: o primeiro ocupado
+        ItemStack nest = ItemStack.EMPTY;                         // cada bloco tem o seu ninho: o primeiro ocupado
         if (mc.level != null && mc.level.getBlockEntity(s.core()) instanceof ForgeHearthBlockEntity core) {
-            for (net.minecraft.core.BlockPos p : core.row()) {
+            for (BlockPos p : core.row()) {
                 if (mc.level.getBlockEntity(p) instanceof ForgeHearthBlockEntity block && !block.nest().isEmpty()) {
                     nest = block.nest();
                     break;
                 }
             }
         }
-        pieceLine(graphics, font, left, lineY, "hud.oldstories.workshop.nest", nest, s);
-        ItemStack tongs = player.getMainHandItem().is(Workshop.TONGS) ? player.getMainHandItem()
-                : Workshop.anyTongs(player);
-        ItemStack held = tongs.is(Workshop.TONGS) ? Workshop.held(tongs) : ItemStack.EMPTY;
-        pieceLine(graphics, font, left, lineY + 10, "hud.oldstories.workshop.tongs", held, s);
+        piece(g, x, y + 24, width, "hud.oldstories.workshop.nest", nest, s);
+        ItemStack tongs = player.getMainHandItem().is(Workshop.TONGS) ? player.getMainHandItem() : Workshop.anyTongs(player);
+        piece(g, x, y + 38, width, "hud.oldstories.workshop.tongs", tongs.is(Workshop.TONGS) ? Workshop.held(tongs) : ItemStack.EMPTY, s);
 
-        boolean missingStation = (s.stations() & (Station.BELLOWS.bit() | Station.ANVIL.bit())) != (Station.BELLOWS.bit()
-                | Station.ANVIL.bit());
-        Component hint = missingStation ? Component.translatable("hud.oldstories.workshop.incomplete")
+        int needed = Station.BELLOWS.bit() | Station.ANVIL.bit();
+        Component last = (s.stations() & needed) != needed ? Component.translatable("hud.oldstories.workshop.incomplete")
                 : Component.translatable("hud.oldstories.workshop.leave", ClientKeys.WORKSHOP.getTranslatedKeyMessage());
-        graphics.drawString(font, hint, left, lineY + 20, COLOR_DIM, false);
+        InterfaceArt.text(g, last, x, y + 54, COLOR_DIM);
 
-        // o próximo passo, acima da hotbar (fora dos mini-jogos)
-        if (!s.hint().getString().isEmpty() && !com.oldstories.client.ClientSmithing.isActive()) {
-            int width = font.width(s.hint());
-            int y = bottom - 88;                                 // acima das mensagens da barra de ação
-            graphics.fill(center - width / 2 - 4, y - 3, center + width / 2 + 4, y + 11, COLOR_BACK);
-            graphics.drawCenteredString(font, s.hint(), center, y, COLOR_TITLE);
+        // o próximo passo, acima da barra (fora dos mini-jogos)
+        if (!s.hint().getString().isEmpty() && !ClientSmithing.isActive()) {
+            InterfaceArt.outlined(g, InterfaceArt.body(s.hint()), HudSheet.CENTER, InterfaceLayout.number("luta.passo_y"),
+                    InterfaceArt.BRASS, Align.CENTER);
         }
+        g.pose().popPose();
     }
 
-    private static void markAt(GuiGraphics graphics, int left, int y, float heat) {
-        int x = left + Math.round(BAR_WIDTH * heat / 100F);
-        graphics.fill(x, y - 1, x + 1, y + 5, 0xFF000000);
+    private static void mark(GuiGraphics g, int x, int y, int width, float heat) {
+        int at = x + 3 + Math.round((width - 6) * heat / 100F);
+        g.fill(at, y - 1, at + 2, y + 15, InterfaceArt.LIGHT);
     }
 
-    private static void pieceLine(GuiGraphics graphics, Font font, int x, int y, String key, ItemStack piece,
-            SyncWorkshopPayload s) {
-        Minecraft mc = Minecraft.getInstance();
+    private static void piece(GuiGraphics g, int x, int y, int width, String key, ItemStack piece, SyncWorkshopPayload s) {
         if (piece.isEmpty()) {
-            graphics.drawString(font, Component.translatable(key, Component.translatable("hud.oldstories.workshop.empty")),
-                    x, y, COLOR_DIM, false);
+            InterfaceArt.text(g, Component.translatable(key, Component.translatable("hud.oldstories.workshop.empty")), x, y, COLOR_DIM);
             return;
         }
-        float t = Temperature.of(piece, mc.level);
-        int color = t > s.hotAbove() ? COLOR_HOT : COLOR_TEXT;
-        Component text = Component.translatable(key, piece.getHoverName()).append(" " + Math.round(t) + "°");
-        graphics.drawString(font, font.plainSubstrByWidth(text.getString(), BAR_WIDTH + 2), x, y, color, false);
+        float t = Temperature.of(piece, Minecraft.getInstance().level);
+        String heat = Math.round(t) + "°";
+        int color = t > s.hotAbove() ? COLOR_HOT : InterfaceArt.LIGHT;
+        InterfaceArt.text(g, heat, x + width, y, color, Align.RIGHT);
+        InterfaceArt.fitted(g, Component.translatable(key, piece.getHoverName()), x, y,
+                width - InterfaceArt.width(InterfaceArt.body(Component.literal(heat))) - 6, color);
     }
 }

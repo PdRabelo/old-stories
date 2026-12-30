@@ -105,7 +105,7 @@ public final class FightKeys {
 
     // --- A página das teclas ---
 
-    static boolean canDodge() {
+    public static boolean canDodge() {
         return ClientStatsCache.stat("can_dodge") > 0F;
     }
 

@@ -2,10 +2,12 @@ package com.oldstories.client.hud;
 
 import com.oldstories.OldStories;
 import com.oldstories.client.ClientRental;
+import com.oldstories.client.ui.InterfaceArt;
+import com.oldstories.client.ui.InterfaceArt.Align;
+import com.oldstories.client.ui.InterfaceLayout;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -20,30 +22,21 @@ public final class RentalHud {
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "rental");
 
-    private static final int MARGIN = 4;
-    private static final int COLOR_BACK = 0xC0101418;
-    private static final int COLOR_BORDER = 0xFF6B5A3A;
-    private static final int COLOR_TEXT = 0xFFE8D5A3;
-    private static final int COLOR_WARN = 0xFFF0A030;
-    private static final int COLOR_LAST = 0xFFE04030;
-
-    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || !ClientRental.active()) {
             return;
         }
-        long ms = ClientRental.remainingMs();
-        long seconds = (ms + 999L) / 1000L;
-        Component text = Component.translatable("hud.oldstories.rental.timer",
-                String.format("%d:%02d", seconds / 60, seconds % 60));
-        int color = seconds <= 30 ? ((System.currentTimeMillis() / 500L) % 2 == 0 ? COLOR_LAST : COLOR_TEXT)
-                : seconds <= 120 ? COLOR_WARN : COLOR_TEXT;
-        Font font = mc.font;
-        int width = font.width(text);
-        int x = MARGIN + 3;
-        int y = MARGIN + 3;
-        graphics.fill(x - 3, y - 3, x + width + 3, y + 11, COLOR_BACK);
-        graphics.renderOutline(x - 3, y - 3, width + 6, 14, COLOR_BORDER);
-        graphics.drawString(font, text, x, y, color, false);
+        long seconds = (ClientRental.remainingMs() + 999L) / 1000L;
+        Component text = InterfaceArt.body(Component.translatable("hud.oldstories.rental.timer",
+                String.format("%d:%02d", seconds / 60, seconds % 60)));
+        boolean blink = (System.currentTimeMillis() / 500L) % 2 == 0;
+        int color = seconds <= 30 && blink ? InterfaceArt.HURT : seconds <= 120 ? InterfaceArt.GOLD : InterfaceArt.LIGHT;
+        int[] at = InterfaceLayout.ints("luta.aluguel");
+        HudSheet.push(g, HudSheet.TOP);
+        int x = HudSheet.left() + at[0];
+        InterfaceArt.sprite(g, "luta/barra", x, at[1], InterfaceArt.width(text) + 20, 22);
+        InterfaceArt.styled(g, text, x + 10, at[1] + 7, color, Align.LEFT);
+        g.pose().popPose();
     }
 }

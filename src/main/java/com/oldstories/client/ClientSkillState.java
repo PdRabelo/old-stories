@@ -159,6 +159,11 @@ public final class ClientSkillState {
         return castingPlace == place || canRecast(place) || cooldownRemaining(place) > 0;
     }
 
+    /** A skill do lugar está sendo conjurada agora. */
+    public static boolean isCastingFrom(int place) {
+        return castingPlace == place;
+    }
+
     private static boolean canRecast(int place) {
         return (recast & 1 << place) != 0;
     }
@@ -188,10 +193,13 @@ public final class ClientSkillState {
         if (skill == null) {
             return 0;
         }
-        boolean hasCharge = skill.maxCharges() > 1 && charges[slot] > 0;     // com carga guardada, está pronta
-        float own = !hasCharge && skill.cooldownTicks() > 0 ? cooldownRemaining[slot] / (float) skill.cooldownTicks() : 0;
-        float global = globalCooldownRemaining / (float) StatFormulas.GLOBAL_COOLDOWN_TICKS;
-        return Math.min(1, Math.max(own, global));
+        float own = skill.cooldownTicks() > 0 ? cooldownRemaining(slot) / (float) skill.cooldownTicks() : 0;
+        return Math.min(1, Math.max(own, globalFraction()));
+    }
+
+    /** Fração que falta da recarga global, a pausa curta entre uma skill e outra. */
+    public static float globalFraction() {
+        return globalCooldownRemaining / (float) StatFormulas.GLOBAL_COOLDOWN_TICKS;
     }
 
     /** Ticks de recarga própria que faltam (sem a global); com carga guardada, 0 (a skill está pronta). */

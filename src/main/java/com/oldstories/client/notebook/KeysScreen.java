@@ -12,6 +12,8 @@ import com.oldstories.client.ClientSkillTree;
 import com.oldstories.client.ClientStatsCache;
 import com.oldstories.client.FightKeys;
 import com.oldstories.client.SkillPair;
+import com.oldstories.client.ui.InterfaceArt;
+import com.oldstories.client.ui.InterfaceLayout;
 import com.oldstories.network.SkillTreeActionPayload;
 import com.oldstories.network.SyncSkillTreePayload;
 import com.oldstories.network.SyncSkillTreePayload.NodeView;
@@ -80,17 +82,17 @@ public final class KeysScreen extends NotebookScreen {
     protected void init() {
         super.init();
         board.clear();
-        int size = NotebookLayout.number("teclas.tecla");
-        int step = NotebookLayout.number("teclas.passo");
-        int[] start = NotebookLayout.ints("teclas.inicio");
-        int[] shift = NotebookLayout.ints("teclas.recuos");
-        List<String> rows = NotebookLayout.names("teclas.fileiras");
+        int size = InterfaceLayout.number("teclas.tecla");
+        int step = InterfaceLayout.number("teclas.passo");
+        int[] start = InterfaceLayout.ints("teclas.inicio");
+        int[] shift = InterfaceLayout.ints("teclas.recuos");
+        List<String> rows = InterfaceLayout.names("teclas.fileiras");
         for (int row = 0; row < rows.size(); row++) {
             for (int i = 0; i < rows.get(row).length(); i++) {
                 board.add(new Cap(key(rows.get(row).charAt(i)), start[0] + shift[row] + i * step, start[1] + row * step, size, size));
             }
         }
-        int[] thumb = NotebookLayout.ints("teclas.polegar");
+        int[] thumb = InterfaceLayout.ints("teclas.polegar");
         board.add(new Cap(key(InputConstants.KEY_LALT), start[0], thumb[0], thumb[1], 36));
         board.add(new Cap(key(InputConstants.KEY_SPACE), start[0] + thumb[1] + 6, thumb[0], thumb[2], 36));
         PacketDistributor.sendToServer(SkillTreeActionPayload.REQUEST);
@@ -161,38 +163,38 @@ public final class KeysScreen extends NotebookScreen {
             if (node != null) {
                 g.pose().pushPose();
                 g.pose().translate(0, 0, DRAGGED_Z);
-                NotebookArt.icon(g, icon(node), (int) mouseX - 16, (int) mouseY - 16, 32, false);
+                InterfaceArt.icon(g, icon(node), (int) mouseX - 16, (int) mouseY - 16, 32, false);
                 g.pose().popPose();
             }
         }
     }
 
     private void keyboardSide(GuiGraphics g) {
-        int[] page = NotebookLayout.ints("caderno.esquerda");
+        int[] page = InterfaceLayout.ints("caderno.esquerda");
         int left = page[0], right = page[0] + page[2], center = page[0] + page[2] / 2;
-        NotebookArt.title(g, getTitle(), center, NotebookLayout.number("caderno.titulo_y"), page[2]);
+        InterfaceArt.title(g, getTitle(), center, InterfaceLayout.number("caderno.titulo_y"), page[2]);
         ResourceLocation cls = ClientStatsCache.classId();
         if (cls != null) {
-            NotebookArt.text(g, Component.translatable("class." + cls.getNamespace() + "." + cls.getPath()), center,
-                    NotebookLayout.number("caderno.subtitulo_y"), NotebookArt.INK_SOFT, NotebookArt.Align.CENTER);
+            InterfaceArt.text(g, Component.translatable("class." + cls.getNamespace() + "." + cls.getPath()), center,
+                    InterfaceLayout.number("caderno.subtitulo_y"), InterfaceArt.INK_SOFT, InterfaceArt.Align.CENTER);
         }
-        NotebookArt.rule(g, left, right, NotebookLayout.number("caderno.regua_y"), null);
+        InterfaceArt.rule(g, left, right, InterfaceLayout.number("caderno.regua_y"), null);
         for (Cap cap : board) {
             cap(g, cap);
         }
         mouse(g);
-        NotebookArt.rule(g, left, right, NotebookLayout.number("teclas.dedos_y"), null);
+        InterfaceArt.rule(g, left, right, InterfaceLayout.number("teclas.dedos_y"), null);
 
-        int[] box = NotebookLayout.ints("teclas.caixa");
+        int[] box = InterfaceLayout.ints("teclas.caixa");
         Component side = Component.translatable("screen.oldstories.notebook.side_buttons");
-        NotebookArt.sprite(g, FightKeys.sideButtons() ? "caderno/caixa_marcada" : "caderno/caixa", box[0], box[1]);
-        boolean over = hot("laterais", box[0], box[1] - 2, 26 + NotebookArt.width(NotebookArt.body(side)), 17,
+        InterfaceArt.sprite(g, FightKeys.sideButtons() ? "caderno/caixa_marcada" : "caderno/caixa", box[0], box[1]);
+        boolean over = hot("laterais", box[0], box[1] - 2, 26 + InterfaceArt.width(InterfaceArt.body(side)), 17,
                 () -> FightKeys.setSideButtons(minecraft, !FightKeys.sideButtons()));
-        NotebookArt.text(g, side, box[0] + 21, box[1] + 2, over ? NotebookArt.RED : NotebookArt.INK, NotebookArt.Align.LEFT);
+        InterfaceArt.text(g, side, box[0] + 21, box[1] + 2, over ? InterfaceArt.RED : InterfaceArt.INK, InterfaceArt.Align.LEFT);
 
         // o que o jogador pôs numa tecla que o desenho não tem
-        int[] other = NotebookLayout.ints("teclas.fora");
-        int size = NotebookLayout.number("teclas.tecla");
+        int[] other = InterfaceLayout.ints("teclas.fora");
+        int size = InterfaceLayout.number("teclas.tecla");
         int x = other[0];
         for (KeyMapping mapping : FightKeys.shown()) {
             InputConstants.Key key = mapping.getKey();
@@ -200,11 +202,11 @@ public final class KeysScreen extends NotebookScreen {
                     || key.getType() == InputConstants.Type.MOUSE && key.getValue() == InputConstants.MOUSE_BUTTON_RIGHT;
             if (!drawn && x + size <= right) {
                 cap(g, new Cap(key, x, other[1], size, size), mapping);
-                x += NotebookLayout.number("teclas.passo");
+                x += InterfaceLayout.number("teclas.passo");
             }
         }
 
-        int y = NotebookLayout.number("teclas.botoes_y");
+        int y = InterfaceLayout.number("teclas.botoes_y");
         button(g, "troca", left + 2, y, 184, 24, waiting != null ? Component.translatable("screen.oldstories.notebook.press_key")
                 : Component.translatable("screen.oldstories.notebook.change_key"), null, false, chosen != null && waiting == null, false,
                 () -> waiting = chosen);
@@ -220,19 +222,19 @@ public final class KeysScreen extends NotebookScreen {
     }
 
     private void cap(GuiGraphics g, Cap cap, @Nullable KeyMapping mapping) {
-        String name = mapping != null ? NotebookArt.keyName(mapping) : cap.key.getDisplayName().getString();
+        String name = mapping != null ? InterfaceArt.keyName(mapping) : cap.key.getDisplayName().getString();
         int middle = cap.x + cap.w / 2;
         if (mapping == null && moves(cap.key)) {
-            NotebookArt.sprite(g, "caderno/tecla_grande_andar", cap.x, cap.y, cap.w, cap.h);
-            NotebookArt.sign(g, name, middle, cap.y + 11, NotebookArt.CREAM, 2, NotebookArt.Align.CENTER);
+            InterfaceArt.sprite(g, "caderno/tecla_grande_andar", cap.x, cap.y, cap.w, cap.h);
+            InterfaceArt.sign(g, name, middle, cap.y + 11, InterfaceArt.CREAM, 2, InterfaceArt.Align.CENTER);
             return;
         }
         boolean over = mapping != null && hovers(cap.x, cap.y, cap.w, cap.h);
         String state = mapping != null && mapping == chosen ? "_escolhida" : over ? "_mouse" : "";
-        NotebookArt.sprite(g, "caderno/tecla_grande" + state, cap.x, cap.y, cap.w, cap.h);
+        InterfaceArt.sprite(g, "caderno/tecla_grande" + state, cap.x, cap.y, cap.w, cap.h);
         if (mapping == null) {
             if (cap.key.equals(options().keyJump.getKey())) {
-                NotebookArt.text(g, Component.translatable("key.jump"), middle, cap.y + 12, NotebookArt.INK, NotebookArt.Align.CENTER);
+                InterfaceArt.text(g, Component.translatable("key.jump"), middle, cap.y + 12, InterfaceArt.INK, InterfaceArt.Align.CENTER);
             }
         } else {
             boolean wide = cap.h < 40;
@@ -249,7 +251,7 @@ public final class KeysScreen extends NotebookScreen {
             NodeView first = skillAt(slot);
             NodeView then = skillAt(second(slot));
             if (first != null) {
-                NotebookArt.icon(g, icon(first), x, y, 32, false);
+                InterfaceArt.icon(g, icon(first), x, y, 32, false);
             }
             if (then != null) {
                 int cx = cap.x + cap.w - 20;
@@ -257,8 +259,8 @@ public final class KeysScreen extends NotebookScreen {
                 seats.add(new Seat(second(slot), cx, cy, 21, 21, true));
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 200);
-                NotebookArt.sprite(g, "caderno/lugar_mouse", cx, cy, 21, 21);
-                NotebookArt.icon(g, icon(then), cx + 2, cy + 2, 16, false);
+                InterfaceArt.sprite(g, "caderno/lugar_mouse", cx, cy, 21, 21);
+                InterfaceArt.icon(g, icon(then), cx + 2, cy + 2, 16, false);
                 g.pose().popPose();
             }
             return;
@@ -267,11 +269,11 @@ public final class KeysScreen extends NotebookScreen {
         if (quick >= 0) {
             ItemStack stack = minecraft.player.getInventory().getItem(Places.QUICK + quick);
             if (!stack.isEmpty()) {
-                NotebookArt.icon(g, stack, x, y, 32, false);
+                InterfaceArt.icon(g, stack, x, y, 32, false);
             }
         } else {
-            NotebookArt.symbol(g, mapping == ClientKeys.DODGE ? "luta_esquiva" : "luta_usar", cap.x + cap.w / 2 + 2, cap.y + 21,
-                    NotebookArt.INK_SOFT);
+            InterfaceArt.symbol(g, mapping == ClientKeys.DODGE ? "luta_esquiva" : "luta_usar", cap.x + cap.w / 2 + 2, cap.y + 21,
+                    InterfaceArt.INK_SOFT);
         }
     }
 
@@ -279,30 +281,30 @@ public final class KeysScreen extends NotebookScreen {
     private void chip(GuiGraphics g, @Nullable KeyMapping mapping, String name, Cap cap) {
         boolean asks = mapping != null && mapping == waiting;
         String shown = asks ? "..." : name;
-        int w = Math.max(15, NotebookArt.signWidth(shown) + 8);
+        int w = Math.max(15, InterfaceArt.signWidth(shown) + 8);
         int x = cap.x - 2;
         g.pose().pushPose();
         g.pose().translate(0, 0, 210);
-        NotebookArt.sprite(g, "caderno/tecla", x, cap.y - 3, w, 14);
+        InterfaceArt.sprite(g, "caderno/tecla", x, cap.y - 3, w, 14);
         boolean over = mapping != null && hot("letra_" + mapping.getName(), x, cap.y - 3, w, 14, () -> {
             chosen = mapping;
             waiting = mapping;
         });
-        NotebookArt.sign(g, shown, x + w / 2, cap.y - 1, asks || over ? NotebookArt.GOLD : NotebookArt.CREAM, 1, NotebookArt.Align.CENTER);
+        InterfaceArt.sign(g, shown, x + w / 2, cap.y - 1, asks || over ? InterfaceArt.GOLD : InterfaceArt.CREAM, 1, InterfaceArt.Align.CENTER);
         g.pose().popPose();
     }
 
     private void mouse(GuiGraphics g) {
-        int[] at = NotebookLayout.ints("teclas.mouse");
+        int[] at = InterfaceLayout.ints("teclas.mouse");
         int x = at[0], y = at[1], w = at[2];
-        NotebookArt.sprite(g, "caderno/rato", x, y);
-        NotebookArt.symbol(g, "luta_golpe", x + 19, y + 30, NotebookArt.INK);
+        InterfaceArt.sprite(g, "caderno/rato", x, y);
+        InterfaceArt.symbol(g, "luta_golpe", x + 19, y + 30, InterfaceArt.INK);
         KeyMapping right = boundTo(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT));
         if (right != null) {
             Cap cap = new Cap(right.getKey(), x + w - 33, y + 14, 30, 32);
             boolean over = hovers(cap.x, cap.y, cap.w, cap.h);
             if (right == chosen || over) {
-                NotebookArt.sprite(g, right == chosen ? "caderno/lugar_escolhido" : "caderno/lugar_mouse", cap.x - 1, cap.y, cap.w, cap.w);
+                InterfaceArt.sprite(g, right == chosen ? "caderno/lugar_escolhido" : "caderno/lugar_mouse", cap.x - 1, cap.y, cap.w, cap.w);
             }
             int slot = FightKeys.slotOf(right);
             NodeView first = slot < 0 ? null : skillAt(slot);
@@ -311,21 +313,21 @@ public final class KeysScreen extends NotebookScreen {
                 seats.add(new Seat(slot, cap.x, cap.y, cap.w, cap.h, true));
             }
             if (first != null) {
-                NotebookArt.icon(g, icon(first), cap.x + 2, cap.y + 3, 24, false);
+                InterfaceArt.icon(g, icon(first), cap.x + 2, cap.y + 3, 24, false);
             }
             if (then != null) {
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 200);
-                NotebookArt.icon(g, icon(then), cap.x + 14, cap.y + 18, 16, false);
+                InterfaceArt.icon(g, icon(then), cap.x + 14, cap.y + 18, 16, false);
                 g.pose().popPose();
             }
         }
         for (int i = 0; i < 2; i++) {                             // os laterais: o da frente em cima
             KeyMapping side = FightKeys.side(2 - i);
             if (side != null && !side.isUnbound()) {
-                NotebookArt.sprite(g, "caderno/rato_lado", x - 7, y + 58 + i * 24);
-                NotebookArt.sign(g, NotebookArt.keyName(FightKeys.skill(2 - i)), x - 2, y + 64 + i * 24, NotebookArt.CREAM, 1,
-                        NotebookArt.Align.CENTER);
+                InterfaceArt.sprite(g, "caderno/rato_lado", x - 7, y + 58 + i * 24);
+                InterfaceArt.sign(g, InterfaceArt.keyName(FightKeys.skill(2 - i)), x - 2, y + 64 + i * 24, InterfaceArt.CREAM, 1,
+                        InterfaceArt.Align.CENTER);
             }
         }
     }
@@ -345,16 +347,16 @@ public final class KeysScreen extends NotebookScreen {
     }
 
     private void skillsSide(GuiGraphics g) {
-        int[] page = NotebookLayout.ints("caderno.direita");
+        int[] page = InterfaceLayout.ints("caderno.direita");
         int left = page[0], right = page[0] + page[2], center = page[0] + page[2] / 2;
-        NotebookArt.title(g, NotebookPage.SKILLS.title(), center, NotebookLayout.number("caderno.titulo_y"), page[2]);
-        NotebookArt.rule(g, left, right, NotebookLayout.number("caderno.regua_y"), null);
+        InterfaceArt.title(g, NotebookPage.SKILLS.title(), center, InterfaceLayout.number("caderno.titulo_y"), page[2]);
+        InterfaceArt.rule(g, left, right, InterfaceLayout.number("caderno.regua_y"), null);
 
         int slot = chosen == null ? -1 : FightKeys.slotOf(chosen);
         NodeView first = slot < 0 ? null : skillAt(slot);
         List<NodeView> nodes = learned();
-        int[] grid = NotebookLayout.ints("teclas.skills");
-        int size = NotebookLayout.number("teclas.skills_lugar");
+        int[] grid = InterfaceLayout.ints("teclas.skills");
+        int size = InterfaceLayout.number("teclas.skills_lugar");
         scroll = Math.min(scroll, lastScroll());
         for (int i = scroll * GRID_COLUMNS; i < Math.min(nodes.size(), (scroll + GRID_ROWS) * GRID_COLUMNS); i++) {
             NodeView node = nodes.get(i);
@@ -366,14 +368,14 @@ public final class KeysScreen extends NotebookScreen {
             seat(g, node, -1, x, y, size, state);
             KeyMapping key = keyOf(node.skill());
             if (key != null) {
-                NotebookArt.key(g, key, x + size / 2, y + size + 1);
+                InterfaceArt.key(g, key, x + size / 2, y + size + 1);
             }
         }
         if (nodes.isEmpty()) {
             ClientSkillTree.get().noTree().ifPresent(why -> {
                 int y = grid[1] + 30;
-                for (FormattedCharSequence line : font.split(NotebookArt.body(why), 320)) {
-                    NotebookArt.sequence(g, line, center - (font.width(line) - 1) / 2, y, NotebookArt.INK_SOFT);
+                for (FormattedCharSequence line : font.split(InterfaceArt.body(why), 320)) {
+                    InterfaceArt.sequence(g, line, center - (font.width(line) - 1) / 2, y, InterfaceArt.INK_SOFT);
                     y += 17;
                 }
             });
@@ -381,8 +383,8 @@ public final class KeysScreen extends NotebookScreen {
         if (lastScroll() > 0) {
             int tall = grid[3] * GRID_ROWS - 8;
             int pin = tall * GRID_ROWS / (GRID_ROWS + lastScroll());
-            NotebookArt.sprite(g, "caderno/rolagem", right - 10, grid[1], 9, tall);
-            NotebookArt.sprite(g, "caderno/rolagem_pino", right - 10, grid[1] + (tall - pin) * scroll / lastScroll(), 9, pin);
+            InterfaceArt.sprite(g, "caderno/rolagem", right - 10, grid[1], 9, tall);
+            InterfaceArt.sprite(g, "caderno/rolagem_pino", right - 10, grid[1] + (tall - pin) * scroll / lastScroll(), 9, pin);
         }
         if (chosen != null) {
             pair(g, slot, first, left, right, center);
@@ -394,14 +396,14 @@ public final class KeysScreen extends NotebookScreen {
     /** Um lugar com uma skill, da lista ({@code place} -1) ou da barra. */
     private void seat(GuiGraphics g, @Nullable NodeView node, int place, int x, int y, int size, String state) {
         boolean over = hovers(x, y, size, size);
-        NotebookArt.sprite(g, "caderno/lugar" + (over && state.isEmpty() ? "_mouse" : state), x, y, size, size);
+        InterfaceArt.sprite(g, "caderno/lugar" + (over && state.isEmpty() ? "_mouse" : state), x, y, size, size);
         if (place >= 0) {
             seats.add(new Seat(place, x, y, size, size, false));
         } else if (node != null) {
             listed.add(new Listed(node, x, y, size));
         }
         if (node != null) {
-            NotebookArt.icon(g, icon(node), x + (size - 32) / 2, y + (size - 32) / 2, 32, false);
+            InterfaceArt.icon(g, icon(node), x + (size - 32) / 2, y + (size - 32) / 2, 32, false);
             if (over) {
                 hovered = node;
             }
@@ -412,22 +414,22 @@ public final class KeysScreen extends NotebookScreen {
     private void pair(GuiGraphics g, int slot, @Nullable NodeView first, int left, int right, int center) {
         InputConstants.Key key = chosen.getKey();
         String name = key.getType() == InputConstants.Type.MOUSE || chosen.isUnbound() ? chosen.getTranslatedKeyMessage().getString()
-                : I18n.get("screen.oldstories.notebook.key", NotebookArt.keyName(chosen));
-        NotebookArt.rule(g, left, right, NotebookLayout.number("teclas.par_y"), name);
-        int[] a = NotebookLayout.ints("teclas.primeira");
-        int[] b = NotebookLayout.ints("teclas.segunda");
+                : I18n.get("screen.oldstories.notebook.key", InterfaceArt.keyName(chosen));
+        InterfaceArt.rule(g, left, right, InterfaceLayout.number("teclas.par_y"), name);
+        int[] a = InterfaceLayout.ints("teclas.primeira");
+        int[] b = InterfaceLayout.ints("teclas.segunda");
         if (slot < 0) {                                            // um item rápido, usar ou esquivar
             int x = center - a[2] / 2;
-            NotebookArt.sprite(g, "caderno/lugar", x, a[1], a[2], a[2]);
+            InterfaceArt.sprite(g, "caderno/lugar", x, a[1], a[2], a[2]);
             int quick = FightKeys.quickOf(chosen);
             ItemStack stack = quick < 0 ? ItemStack.EMPTY : minecraft.player.getInventory().getItem(Places.QUICK + quick);
             if (!stack.isEmpty()) {
-                NotebookArt.icon(g, stack, x + 12, a[1] + 12, 32, false);
+                InterfaceArt.icon(g, stack, x + 12, a[1] + 12, 32, false);
             } else if (quick < 0) {
-                NotebookArt.symbol(g, chosen == ClientKeys.DODGE ? "luta_esquiva" : "luta_usar", center, a[1] + a[2] / 2, NotebookArt.INK_SOFT);
+                InterfaceArt.symbol(g, chosen == ClientKeys.DODGE ? "luta_esquiva" : "luta_usar", center, a[1] + a[2] / 2, InterfaceArt.INK_SOFT);
             }
             Component what = stack.isEmpty() ? Component.translatable(chosen.getName()) : stack.getHoverName();
-            NotebookArt.styled(g, NotebookArt.bold(what), center, a[1] + a[2] + 6, NotebookArt.INK, NotebookArt.Align.CENTER);
+            InterfaceArt.styled(g, InterfaceArt.bold(what), center, a[1] + a[2] + 6, InterfaceArt.INK, InterfaceArt.Align.CENTER);
             return;
         }
         NodeView then = skillAt(second(slot));
@@ -435,7 +437,7 @@ public final class KeysScreen extends NotebookScreen {
         half(g, first, slot, a, first == null ? "" : "_escolhido", "first");
         half(g, then, second(slot), b, match == null ? "" : "_combina", "second");
         int y = a[1] + a[2] / 2;
-        int ink = then == null ? NotebookArt.INK_PALE : NotebookArt.INK;
+        int ink = then == null ? InterfaceArt.INK_PALE : InterfaceArt.INK;
         if (match == null) {
             g.fill(center - 24, y, center + 20, y + 2, ink);
         } else {
@@ -443,29 +445,29 @@ public final class KeysScreen extends NotebookScreen {
             g.fill(center + 20, y, center + 37, y + 2, ink);
             BuiltInRegistries.MOB_EFFECT.getHolder(match.status()).ifPresent(effect ->
                     g.blit(center - 12, y - 13, 0, 24, 24, minecraft.getMobEffectTextures().get(effect)));
-            NotebookArt.styled(g, NotebookArt.bold(match.name()), center, y + 18, NotebookArt.OCHRE, NotebookArt.Align.CENTER);
+            InterfaceArt.styled(g, InterfaceArt.bold(match.name()), center, y + 18, InterfaceArt.OCHRE, InterfaceArt.Align.CENTER);
         }
-        NotebookArt.symbol(g, "miudo_direita", center + (match == null ? 24 : 40), y + 1, ink);
+        InterfaceArt.symbol(g, "miudo_direita", center + (match == null ? 24 : 40), y + 1, ink);
     }
 
     private void half(GuiGraphics g, @Nullable NodeView node, int place, int[] at, String state, String order) {
         seat(g, node, place, at[0], at[1], at[2], state);
         int middle = at[0] + at[2] / 2;
         if (node != null) {
-            NotebookArt.styled(g, NotebookArt.bold(Component.literal(node.name())), middle, at[1] + at[2] + 6, NotebookArt.INK,
-                    NotebookArt.Align.CENTER);
+            InterfaceArt.styled(g, InterfaceArt.bold(Component.literal(node.name())), middle, at[1] + at[2] + 6, InterfaceArt.INK,
+                    InterfaceArt.Align.CENTER);
         }
-        NotebookArt.text(g, Component.translatable("screen.oldstories.notebook." + order), middle, at[1] + at[2] + (node == null ? 6 : 20),
-                NotebookArt.INK_SOFT, NotebookArt.Align.CENTER);
+        InterfaceArt.text(g, Component.translatable("screen.oldstories.notebook." + order), middle, at[1] + at[2] + (node == null ? 6 : 20),
+                InterfaceArt.INK_SOFT, InterfaceArt.Align.CENTER);
     }
 
     private void note(GuiGraphics g, @Nullable NodeView node) {
-        int[] at = NotebookLayout.ints("teclas.ficha");
-        NotebookArt.sprite(g, "caderno/ficha", at[0], at[1], at[2], at[3]);
+        int[] at = InterfaceLayout.ints("teclas.ficha");
+        InterfaceArt.sprite(g, "caderno/ficha", at[0], at[1], at[2], at[3]);
         if (node == null) {
             return;
         }
-        NotebookArt.sign(g, node.name(), at[0] + 18, at[1] + 17, NotebookArt.INK, 1, NotebookArt.Align.LEFT);
+        InterfaceArt.sign(g, node.name(), at[0] + 18, at[1] + 17, InterfaceArt.INK, 1, InterfaceArt.Align.LEFT);
         int rank = Math.max(0, node.rank() - 1);
         List<String> costs = new ArrayList<>();
         if (rank < node.mana().length && node.mana()[rank] > 0F) {
@@ -475,13 +477,13 @@ public final class KeysScreen extends NotebookScreen {
             costs.add(I18n.get("screen.oldstories.notebook.cooldown",
                     com.oldstories.client.ItemCard.shown("", Math.round(node.cooldown()[rank] / 2F) / 10F)));
         }
-        NotebookArt.text(g, String.join(", ", costs), at[0] + 18, at[1] + 34, NotebookArt.INK_SOFT, NotebookArt.Align.LEFT);
+        InterfaceArt.text(g, String.join(", ", costs), at[0] + 18, at[1] + 34, InterfaceArt.INK_SOFT, InterfaceArt.Align.LEFT);
         int y = at[1] + 54;
-        for (FormattedCharSequence line : font.split(NotebookArt.body(Component.literal(node.description())), 350)) {
+        for (FormattedCharSequence line : font.split(InterfaceArt.body(Component.literal(node.description())), 350)) {
             if (y > at[1] + at[3] - 20) {
                 break;
             }
-            NotebookArt.sequence(g, line, at[0] + 18, y, NotebookArt.INK);
+            InterfaceArt.sequence(g, line, at[0] + 18, y, InterfaceArt.INK);
             y += 17;
         }
     }
@@ -662,7 +664,7 @@ public final class KeysScreen extends NotebookScreen {
         for (Listed at : listed) {
             out.add("skill_" + at.node.skill().getPath(), guiPoint(at.x + at.size / 2.0, at.y + at.size / 2.0));
         }
-        out.add("fora", guiPoint(NotebookLayout.ints("teclas.ficha")[0] + 20, NotebookLayout.number("teclas.botoes_y") + 10));
+        out.add("fora", guiPoint(InterfaceLayout.ints("teclas.ficha")[0] + 20, InterfaceLayout.number("teclas.botoes_y") + 10));
         out.addProperty("espera", waiting == null ? "" : waiting.getName());
         out.addProperty("escolhida", chosen == null ? "" : chosen.getName());
         return out;

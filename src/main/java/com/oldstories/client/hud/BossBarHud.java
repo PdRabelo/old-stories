@@ -2,13 +2,16 @@ package com.oldstories.client.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.oldstories.OldStories;
+import com.oldstories.client.ui.InterfaceArt;
+import com.oldstories.client.ui.InterfaceArt.Align;
+import com.oldstories.client.ui.InterfaceLayout;
 import com.oldstories.entity.GeoRpgMob;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
@@ -26,7 +29,7 @@ public final class BossBarHud {
 
     private static final int SHEET_W = 256, SHEET_H = 128, ROW = 16;
     private static final int SWORD_W = 240, SWORD_H = 15, BLADE_X = 34, BLADE_LEN = 194;
-    private static final int TOP = 18;
+    private static final int SCALE = 2;
     private static final int NAME = 0xE8E0D0;
     private static final int[] PHASE_COLOR = {0xB9AF9C, 0xC98BE0, 0xF0E6FF};
     private static final int[] TRAIL_COLOR = {0xE85A46, 0xFFD2FF, 0xFFD2FF};
@@ -35,12 +38,17 @@ public final class BossBarHud {
 
     private static int bossId = -1;
     private static String spec = "";
-    private static Component name = Component.empty();
+    private static String name = "";
     private static float shown, health, trail, trailWait;
     private static int phase = 1;
     private static double phaseSince, last;
 
     private BossBarHud() {}
+
+    /** Há um chefe na tela. */
+    static boolean isShown() {
+        return shown > 0F;
+    }
 
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
@@ -61,7 +69,9 @@ public final class BossBarHud {
             bossId = -1;
             return;
         }
-        draw(graphics, mc.font, now);
+        HudSheet.push(graphics, HudSheet.TOP);
+        draw(graphics, now);
+        graphics.pose().popPose();
     }
 
     /** Lê o chefe: vida, fase e o rastro do que ele acabou de perder. De joelhos a lâmina apaga e a barra se retira. */
@@ -75,7 +85,7 @@ public final class BossBarHud {
             shown = 0F;
         }
         spec = boss.getBarSpec();
-        name = boss.getDisplayName();
+        name = nameOf(boss);
         int current = Math.max(1, boss.shownPhase());
         if (current != phase) {
             phase = current;
@@ -94,11 +104,27 @@ public final class BossBarHud {
         shown = boss.isDefeated() && trail <= 0F ? Math.max(0F, shown - dt / LEAVE) : Math.min(1F, shown + dt / ENTER);
     }
 
-    private static void draw(GuiGraphics graphics, Font font, double now) {
+    /** Só o nome: o nível e a vida da placa ({@code RpgMob.updateNameplate}) já estão em cima dele e na lâmina. */
+    private static String nameOf(GeoRpgMob boss) {
+        Component plate = boss.getCustomName();
+        if (plate != null && plate.getContents() instanceof TranslatableContents contents && contents.getArgs().length > 0) {
+            Object first = contents.getArgs()[0];
+            return first instanceof Component c ? c.getString() : String.valueOf(first);
+        }
+        return boss.getDisplayName().getString();
+    }
+
+    private static void draw(GuiGraphics graphics, double now) {
         int skin = Mth.clamp(phase, 1, 3) - 1;
         float ease = 1F - (1F - shown) * (1F - shown);
-        int x = graphics.guiWidth() / 2 - SWORD_W / 2;
-        int y = TOP - Math.round((1F - ease) * 10F);
+        int[] at = InterfaceLayout.ints("luta.chefe");             // y do nome, da espada e do nome da fase
+        int up = Math.round((1F - ease) * 20F);
+        // a espada é desenhada no dobro do px da folha
+        int x = HudSheet.CENTER / SCALE - SWORD_W / 2;
+        int y = 0;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, at[1] - up, 0);
+        graphics.pose().scale(SCALE, SCALE, 1F);
         int full = BLADE_X + Math.round(BLADE_LEN * health);
         int lost = BLADE_X + Math.round(BLADE_LEN * trail);
         if (health > 0F) {
@@ -116,29 +142,30 @@ public final class BossBarHud {
         }
         strip(graphics, x, y, skin * 2 + 1, BLADE_X, full);
         graphics.setColor(1F, 1F, 1F, 1F);
+        graphics.pose().popPose();
 
         int alpha = Math.max(8, (int) (ease * 255));
         if (ease < 0.05F) {
             return;
         }
-        int middle = graphics.guiWidth() / 2;
-        graphics.drawString(font, name, middle - font.width(name) / 2, y - 11, alpha << 24 | NAME, true);
+        InterfaceArt.outlinedSign(graphics, name, HudSheet.CENTER, at[0] - up, alpha << 24 | NAME, InterfaceArt.NIGHT, 1,
+                Align.CENTER);
 
         String[] titles = spec.split("\\|", -1)[0].split(";");
         if (phase > titles.length || titles[phase - 1].isEmpty()) {
             return;
         }
         // o nome da fase chega grande e aceso, e assenta embaixo da espada
-        Component title = Component.translatable(titles[phase - 1]);
+        String title = Component.translatable(titles[phase - 1]).getString();
         float t = Mth.clamp((float) (now - phaseSince) / TITLE, 0F, 1F);
         float settle = 1F - (1F - t) * (1F - t) * (1F - t);
         float scale = Mth.lerp(settle, 2.2F, 1F);
         int glow = blend(0xFFFFFF, PHASE_COLOR[skin], settle);
         int seen = Math.max(8, (int) (ease * Mth.clamp(t * 4F, 0F, 1F) * 255));
         graphics.pose().pushPose();
-        graphics.pose().translate(middle, y + SWORD_H + 3, 0);
+        graphics.pose().translate(HudSheet.CENTER, at[2] - up, 0);
         graphics.pose().scale(scale, scale, 1F);
-        graphics.drawString(font, title, -font.width(title) / 2, 0, seen << 24 | glow, true);
+        InterfaceArt.outlinedSign(graphics, title, 0, 0, seen << 24 | glow, InterfaceArt.NIGHT, 1, Align.CENTER);
         graphics.pose().popPose();
     }
 

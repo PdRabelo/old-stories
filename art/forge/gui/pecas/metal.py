@@ -108,7 +108,7 @@ def veus():
 
 
 def moldurinha(cor):
-    """A orelha (a outra skill da tecla) e o estado do alvo: 20x20, ícone de 16."""
+    """A orelha (a outra skill da tecla), o estado do alvo e os do próprio jogador: 20x20, ícone de 16."""
     t = 20
     b = borda(t, t)
     s = np.zeros((t, t, 3))
@@ -197,7 +197,8 @@ def chapa():
 
 def pecas():
     out = {"placa": placa(), "casa": casa(), "casa_vazia": casa(-0.25, (ACO[2], ACO[1])), "acesa": acesa(), "tecla": chapa(),
-           "orelha": moldurinha((LATAO[4], LATAO[2])), "estado": moldurinha((LATAO[6], LATAO[5]))}
+           "orelha": moldurinha((LATAO[4], LATAO[2])), "estado": moldurinha((LATAO[6], LATAO[5])),
+           "estado_ruim": moldurinha((VIDA[4], VIDA[2]))}
     out.update(veus())
     out.update(barras())
     out.update(arco())

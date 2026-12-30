@@ -94,6 +94,10 @@ public class ConnectedBlock extends Block implements Connecting {
 
     // --- sentar
 
+    public boolean isSeat() {
+        return seat;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!seat || !com.oldstories.player.Places.handFree(player) || player.isPassenger() || player.isSecondaryUseActive()) {

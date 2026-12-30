@@ -40,10 +40,15 @@ LAYOUT = {
         "ficha": [D0, 362, 386, 112],
         "skills": [D0 + 16, 108, 62, 64], "skills_lugar": 44, "par_y": 248, "primeira": [D0 + 62, 264, 56, 56], "segunda": [D1 - 118, 264, 56, 56],
     },
+    # A folha da luta é presa à janela: o que fica embaixo da mira ao meio, o chefe ao alto, o resto ao pé. A placa cresce com o número
+    # de casas (9 ou 10), sempre no meio; as barras e o cinto acompanham.
     "luta": {
-        "placa": [238, 464, 484, 66], "casa": 44, "passo": 48, "grupos": [3, 3, 2, 1], "vao": 8, "casas": [254, 472],
-        "tecla_dy": 34, "orelha": [25, -11], "estado": [-1, -11],
-        "vida": [246, 434, 226, 20], "folego": [488, 434, 226, 20], "arco": [448, 296], "conjuro": [420, 330, 120, 10],
-        "rapidos": [742, 474, 46], "alvo": [470, 100],
+        "placa": [464, 66, 16], "casa": 44, "passo": 48, "grupos": [3, 3, 2, 1], "vao": 8, "casas_y": 472,           # y, altura, margem de dentro
+        "tecla_dy": 36, "rato_dy": 34, "orelha": [25, -11], "estado": [-1, -11],
+        "barras": [434, 20, 8, 16], "ar": [418, 12], "estados": [406, 23],                         # y, altura, recuo, vão; y, altura; y, passo
+        "cinto": [20, 474, 40, 46], "aviso": [28, 512],                                            # vão até a placa, y, lado, passo; vão, y
+        "arco": [448, 296], "conjuro": [420, 326, 120, 12], "usar_y": 346,
+        "chefe": [14, 31, 65], "missao": [12, 118, 13], "aluguel": [10, 10], "alvo": [470, 100],                           # nome, espada, fase
+        "oficina": [16, 434, 196, 96], "passo_y": 392, "recado_y": 376,
     },
 }

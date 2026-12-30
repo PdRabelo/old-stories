@@ -1,4 +1,4 @@
-package com.oldstories.client.notebook;
+package com.oldstories.client.ui;
 
 import java.io.Reader;
 import java.util.ArrayList;
@@ -17,11 +17,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 /**
- * Onde fica cada coisa nas telas do caderno: {@code assets/oldstories/interface/layout.json}, escrito pela forja
+ * Onde fica cada coisa nas telas e na HUD: {@code assets/oldstories/interface/layout.json}, escrito pela forja
  * ({@code art/forge/gui/pecas/layout.py}), que usa os mesmos números nas prévias. Relido a cada recarga de recursos.
  */
-public final class NotebookLayout {
-    private NotebookLayout() {}
+public final class InterfaceLayout {
+    private InterfaceLayout() {}
 
     private static final ResourceLocation FILE =
             ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "interface/layout.json");
@@ -40,7 +40,7 @@ public final class NotebookLayout {
     }
 
     /** Os números do caminho ({@code "mochila.ficha"}); um número só vira uma lista de um. */
-    static int[] ints(String path) {
+    public static int[] ints(String path) {
         return INTS.computeIfAbsent(path, key -> {
             JsonElement at = find(key);
             if (at == null) {
@@ -59,11 +59,11 @@ public final class NotebookLayout {
         });
     }
 
-    static int number(String path) {
+    public static int number(String path) {
         return ints(path)[0];
     }
 
-    static List<String> names(String path) {
+    public static List<String> names(String path) {
         List<String> out = new ArrayList<>();
         JsonElement at = find(path);
         if (at != null) {

@@ -154,9 +154,13 @@ public class ShapeBlock extends Block {
 
     // --- sentar
 
+    public boolean isSeat(BlockState state) {
+        return seat && state.getValue(FACE) == PieceParts.Mount.FLOOR;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!seat || state.getValue(FACE) != PieceParts.Mount.FLOOR || !com.oldstories.player.Places.handFree(player)
+        if (!isSeat(state) || !com.oldstories.player.Places.handFree(player)
                 || player.isPassenger() || player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }

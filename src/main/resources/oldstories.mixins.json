@@ -13,6 +13,7 @@
     "client.EntityMixin",
     "client.EntityRenderDispatcherMixin",
     "client.GameRendererMixin",
+    "client.GuiAccessor",
     "client.GuiMixin",
     "client.ItemInHandRendererMixin",
     "client.LivingEntityMixin",

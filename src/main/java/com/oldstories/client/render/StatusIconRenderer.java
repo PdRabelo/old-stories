@@ -10,6 +10,7 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.oldstories.OldStories;
 import com.oldstories.effect.StatusVisuals;
 import com.oldstories.registry.ModAttachments;
 
@@ -41,7 +42,12 @@ public final class StatusIconRenderer {
 
     private static final double MAX_DISTANCE = 24;
     private static final float ICON_SIZE = 0.32F;
-    private static final float GAP = 0.04F;
+    /** A mesma moldurinha da barra de skills: 20 px, com o ícone em 16. */
+    private static final float FRAME_SIZE = ICON_SIZE * 20 / 16;
+    private static final ResourceLocation FRAME = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "luta/estado");
+    private static final float GAP = 0.03F;
+    /** O ícone um fio à frente da moldura, para as duas não disputarem o mesmo ponto. */
+    private static final float IN_FRONT = 0.01F;
     /** Acima da cabeça, um pouco acima de onde fica a placa de nome. */
     private static final double ABOVE_HEAD = 0.55;
 
@@ -93,12 +99,15 @@ public final class StatusIconRenderer {
             pose.translate(at.x - cameraPos.x, at.y + living.getBbHeight() + ABOVE_HEAD - cameraPos.y, at.z - cameraPos.z);
             pose.mulPose(camera.rotation());     // como a placa de nome: x para a direita, y para cima
             Matrix4f matrix = pose.last().pose();
-            float width = icons.size() * ICON_SIZE + (icons.size() - 1) * GAP;
+            float width = icons.size() * FRAME_SIZE + (icons.size() - 1) * GAP;
             float x = -width / 2F;
+            float margin = (FRAME_SIZE - ICON_SIZE) / 2F;
+            TextureAtlasSprite frame = mc.getGuiSprites().getSprite(FRAME);
             for (TextureAtlasSprite sprite : icons) {
-                VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(sprite.atlasLocation()));
-                quad(consumer, matrix, x, 0, ICON_SIZE, sprite);
-                x += ICON_SIZE + GAP;
+                quad(buffers.getBuffer(RenderType.entityCutoutNoCull(frame.atlasLocation())), matrix, x, 0, 0, FRAME_SIZE, frame);
+                quad(buffers.getBuffer(RenderType.entityCutoutNoCull(sprite.atlasLocation())), matrix, x + margin, margin, IN_FRONT, ICON_SIZE,
+                        sprite);
+                x += FRAME_SIZE + GAP;
             }
             pose.popPose();
             drew = true;
@@ -116,16 +125,16 @@ public final class StatusIconRenderer {
         return sprite == null || sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation()) ? null : sprite;
     }
 
-    private static void quad(VertexConsumer consumer, Matrix4f matrix, float x, float y, float size,
+    private static void quad(VertexConsumer consumer, Matrix4f matrix, float x, float y, float z, float size,
                              TextureAtlasSprite sprite) {
-        vertex(consumer, matrix, x, y + size, sprite.getU0(), sprite.getV0());
-        vertex(consumer, matrix, x, y, sprite.getU0(), sprite.getV1());
-        vertex(consumer, matrix, x + size, y, sprite.getU1(), sprite.getV1());
-        vertex(consumer, matrix, x + size, y + size, sprite.getU1(), sprite.getV0());
+        vertex(consumer, matrix, x, y + size, z, sprite.getU0(), sprite.getV0());
+        vertex(consumer, matrix, x, y, z, sprite.getU0(), sprite.getV1());
+        vertex(consumer, matrix, x + size, y, z, sprite.getU1(), sprite.getV1());
+        vertex(consumer, matrix, x + size, y + size, z, sprite.getU1(), sprite.getV0());
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f matrix, float x, float y, float u, float v) {
-        consumer.addVertex(matrix, x, y, 0).setColor(255, 255, 255, 255).setUv(u, v)
+    private static void vertex(VertexConsumer consumer, Matrix4f matrix, float x, float y, float z, float u, float v) {
+        consumer.addVertex(matrix, x, y, z).setColor(255, 255, 255, 255).setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(0, 0, 1);
     }
 }

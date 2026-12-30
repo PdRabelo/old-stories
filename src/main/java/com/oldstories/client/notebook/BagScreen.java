@@ -11,6 +11,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.oldstories.client.ClientStatsCache;
 import com.oldstories.client.CoinIcon;
 import com.oldstories.client.FightKeys;
+import com.oldstories.client.ui.InterfaceArt;
+import com.oldstories.client.ui.InterfaceLayout;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.equipment.EquipmentDefinition;
 import com.oldstories.network.BagActionPayload;
@@ -173,24 +175,24 @@ public final class BagScreen extends NotebookScreen {
     }
 
     private void characterSide(GuiGraphics g, int tried, ItemStack tryOn) {
-        int[] page = NotebookLayout.ints("caderno.esquerda");
+        int[] page = InterfaceLayout.ints("caderno.esquerda");
         int left = page[0], right = page[0] + page[2], center = page[0] + page[2] / 2;
         LocalPlayer player = player();
-        NotebookArt.title(g, player.getName(), center, NotebookLayout.number("caderno.titulo_y"), page[2]);
+        InterfaceArt.title(g, player.getName(), center, InterfaceLayout.number("caderno.titulo_y"), page[2]);
         ResourceLocation cls = ClientStatsCache.classId();
         Component className = Component.translatable(cls == null ? "class.oldstories.novice"
                 : "class." + cls.getNamespace() + "." + cls.getPath());
-        NotebookArt.text(g, Component.translatable("screen.oldstories.notebook.class_level", className, ClientStatsCache.level()),
-                center, NotebookLayout.number("caderno.subtitulo_y"), NotebookArt.INK_SOFT, NotebookArt.Align.CENTER);
-        NotebookArt.rule(g, left, right, NotebookLayout.number("caderno.regua_y"), null);
+        InterfaceArt.text(g, Component.translatable("screen.oldstories.notebook.class_level", className, ClientStatsCache.level()),
+                center, InterfaceLayout.number("caderno.subtitulo_y"), InterfaceArt.INK_SOFT, InterfaceArt.Align.CENTER);
+        InterfaceArt.rule(g, left, right, InterfaceLayout.number("caderno.regua_y"), null);
 
         figure.render(g, player, tried, tryOn);
         body(g, tried);
 
-        NotebookArt.rule(g, left, right, NotebookLayout.number("personagem.regua_y"), null);
+        InterfaceArt.rule(g, left, right, InterfaceLayout.number("personagem.regua_y"), null);
         numbers(g);
         experience(g);
-        int[] at = NotebookLayout.ints("personagem.atributos");
+        int[] at = InterfaceLayout.ints("personagem.atributos");
         button(g, "vira", at[0], at[1], at[2], at[3], Component.translatable(attributesOpen ? "screen.oldstories.notebook.bag"
                 : "screen.oldstories.notebook.attributes"), null, false, true, false, () -> {
             putBack();
@@ -198,15 +200,15 @@ public final class BagScreen extends NotebookScreen {
             sound(SoundEvents.BOOK_PAGE_TURN, 1.1F);
         });
         if (!attributesOpen && ClientStatsCache.unspentPoints() > 0) {
-            NotebookArt.sprite(g, "caderno/aviso", at[0] + at[2] - 8, at[1] - 5);
+            InterfaceArt.sprite(g, "caderno/aviso", at[0] + at[2] - 8, at[1] - 5);
         }
     }
 
     private void body(GuiGraphics g, int tried) {
-        int size = NotebookLayout.number("personagem.lugar");
-        int under = NotebookLayout.number("personagem.rotulo_dy");
+        int size = InterfaceLayout.number("personagem.lugar");
+        int under = InterfaceLayout.number("personagem.rotulo_dy");
         for (String id : new String[] {"cabeca", "peito", "pernas", "pes", "amuleto", "anel_1", "anel_2"}) {
-            int[] at = NotebookLayout.ints("personagem.corpo." + id);
+            int[] at = InterfaceLayout.ints("personagem.corpo." + id);
             String kind = id.split("_")[0];
             int row = BODY.indexOf(id);
             if (row >= 0) {
@@ -215,8 +217,8 @@ public final class BagScreen extends NotebookScreen {
             } else {                                               // amuleto e anéis: o jogo ainda não tem
                 closed(g, at[0], at[1], size, kind);
             }
-            NotebookArt.text(g, Component.translatable("screen.oldstories.notebook.place." + kind), at[0] + size / 2, at[1] + under,
-                    row >= 0 ? NotebookArt.INK_SOFT : NotebookArt.INK_PALE, NotebookArt.Align.CENTER);
+            InterfaceArt.text(g, Component.translatable("screen.oldstories.notebook.place." + kind), at[0] + size / 2, at[1] + under,
+                    row >= 0 ? InterfaceArt.INK_SOFT : InterfaceArt.INK_PALE, InterfaceArt.Align.CENTER);
         }
         ItemStack hand = inventory().getItem(Places.HAND);
         boolean both = Places.isTwoHanded(hand);
@@ -226,21 +228,21 @@ public final class BagScreen extends NotebookScreen {
 
     /** @param ghost a arma de duas mãos, apagada, no lugar que ela também ocupa */
     private void hand(GuiGraphics g, String id, int index, int tried, @Nullable ItemStack ghost) {
-        int[] at = NotebookLayout.ints("personagem.maos." + id);
+        int[] at = InterfaceLayout.ints("personagem.maos." + id);
         place(g, slots[index], at[0], at[1], at[2], ghost == null ? id : null, index == tried);
         if (ghost != null && inventory().getItem(index).isEmpty()) {
             g.pose().pushPose();
             g.pose().translate(0, 0, PLACES_Z);
-            NotebookArt.item(g, ghost.copyWithCount(1), at[0], at[1], at[2]);
+            InterfaceArt.item(g, ghost.copyWithCount(1), at[0], at[1], at[2]);
             faded(g, at[0], at[1], at[2], 0xA8);
             g.pose().popPose();
         }
-        NotebookArt.text(g, Component.translatable("screen.oldstories.notebook.place." + (ghost == null ? id : "duas_maos")),
-                at[0] + at[2] / 2, at[1] + at[2] + 4, NotebookArt.INK_SOFT, NotebookArt.Align.CENTER);
+        InterfaceArt.text(g, Component.translatable("screen.oldstories.notebook.place." + (ghost == null ? id : "duas_maos")),
+                at[0] + at[2] / 2, at[1] + at[2] + 4, InterfaceArt.INK_SOFT, InterfaceArt.Align.CENTER);
     }
 
     private void numbers(GuiGraphics g) {
-        int[] at = NotebookLayout.ints("personagem.numeros");
+        int[] at = InterfaceLayout.ints("personagem.numeros");
         EquipmentDefinition weapon = EquipmentDefinition.of(inventory().getItem(Places.HAND));
         boolean magic = weapon != null && "focus".equals(weapon.type());
         float attack = magic ? ClientStatsCache.stat("magic_power")
@@ -249,102 +251,102 @@ public final class BagScreen extends NotebookScreen {
                 String.valueOf(Math.round(ClientStatsCache.stat("defense"))), Math.round(ClientStatsCache.stat("crit_chance")) + "%"};
         String[] names = {"health", magic ? "magic" : "attack", "defense", "crit"};
         for (int i = 0; i < values.length; i++) {
-            NotebookArt.sign(g, values[i], at[0] + i * at[2], at[1], NotebookArt.INK, 2, NotebookArt.Align.CENTER);
-            NotebookArt.text(g, Component.translatable("screen.oldstories.notebook.number." + names[i]), at[0] + i * at[2], at[1] + 22,
-                    NotebookArt.INK_SOFT, NotebookArt.Align.CENTER);
+            InterfaceArt.sign(g, values[i], at[0] + i * at[2], at[1], InterfaceArt.INK, 2, InterfaceArt.Align.CENTER);
+            InterfaceArt.text(g, Component.translatable("screen.oldstories.notebook.number." + names[i]), at[0] + i * at[2], at[1] + 22,
+                    InterfaceArt.INK_SOFT, InterfaceArt.Align.CENTER);
         }
     }
 
     private void experience(GuiGraphics g) {
-        int[] at = NotebookLayout.ints("personagem.nivel");
+        int[] at = InterfaceLayout.ints("personagem.nivel");
         int next = ClientStatsCache.xpToNextLevel();
-        NotebookArt.text(g, next > 0 ? Component.translatable("screen.oldstories.notebook.xp", ClientStatsCache.xp(), next)
-                : Component.translatable("screen.oldstories.notebook.max_level"), at[0], at[1] - 2, NotebookArt.INK_SOFT);
-        NotebookArt.sprite(g, "caderno/medidor", at[0], at[1] + 11, at[2], 9);
+        InterfaceArt.text(g, next > 0 ? Component.translatable("screen.oldstories.notebook.xp", ClientStatsCache.xp(), next)
+                : Component.translatable("screen.oldstories.notebook.max_level"), at[0], at[1] - 2, InterfaceArt.INK_SOFT);
+        InterfaceArt.sprite(g, "caderno/medidor", at[0], at[1] + 11, at[2], 9);
         float part = next > 0 ? Math.min(1F, ClientStatsCache.xp() / (float) next) : 1F;
-        NotebookArt.sprite(g, "caderno/medidor_cheio", at[0] + 2, at[1] + 13, Math.round((at[2] - 4) * part), 5);
+        InterfaceArt.sprite(g, "caderno/medidor_cheio", at[0] + 2, at[1] + 13, Math.round((at[2] - 4) * part), 5);
     }
 
     private void chestSide(GuiGraphics g) {
-        int[] page = NotebookLayout.ints("caderno.esquerda");
-        int[] bag = NotebookLayout.ints("mochila.lugares");
-        int left = page[0] + bag[0] - NotebookLayout.ints("caderno.direita")[0];
+        int[] page = InterfaceLayout.ints("caderno.esquerda");
+        int[] bag = InterfaceLayout.ints("mochila.lugares");
+        int left = page[0] + bag[0] - InterfaceLayout.ints("caderno.direita")[0];
         int size = chest.getContainer().getContainerSize();
-        NotebookArt.title(g, chestName, page[0] + page[2] / 2, NotebookLayout.number("caderno.titulo_y"), page[2]);
-        NotebookArt.rule(g, page[0], page[0] + page[2], NotebookLayout.number("caderno.regua_y"), null);
+        InterfaceArt.title(g, chestName, page[0] + page[2] / 2, InterfaceLayout.number("caderno.titulo_y"), page[2]);
+        InterfaceArt.rule(g, page[0], page[0] + page[2], InterfaceLayout.number("caderno.regua_y"), null);
         boolean any = false;
         for (int i = 0; i < size; i++) {
             place(g, i, left + i % 9 * bag[2], bag[1] + i / 9 * bag[2], 40, null, false);
             any |= menu.getSlot(i).hasItem();
         }
-        int[] at = NotebookLayout.ints("personagem.atributos");
+        int[] at = InterfaceLayout.ints("personagem.atributos");
         button(g, "pega_tudo", at[0], at[1], at[2], at[3], Component.translatable("screen.oldstories.notebook.take_all"), null, false,
                 any, false, () -> PacketDistributor.sendToServer(new BagActionPayload(BagActionPayload.TAKE, BagActionPayload.ALL)));
     }
 
     private void bagSide(GuiGraphics g) {
-        int[] page = NotebookLayout.ints("caderno.direita");
+        int[] page = InterfaceLayout.ints("caderno.direita");
         int left = page[0], right = page[0] + page[2], center = page[0] + page[2] / 2;
-        NotebookArt.title(g, Component.translatable("screen.oldstories.notebook.bag"), center,
-                NotebookLayout.number("caderno.titulo_y"), page[2]);
+        InterfaceArt.title(g, Component.translatable("screen.oldstories.notebook.bag"), center,
+                InterfaceLayout.number("caderno.titulo_y"), page[2]);
         filters(g);
-        NotebookArt.rule(g, left, right, NotebookLayout.number("caderno.regua_y"), null);
+        InterfaceArt.rule(g, left, right, InterfaceLayout.number("caderno.regua_y"), null);
 
-        int[] at = NotebookLayout.ints("mochila.lugares");
-        int columns = NotebookLayout.number("mochila.colunas");
+        int[] at = InterfaceLayout.ints("mochila.lugares");
+        int columns = InterfaceLayout.number("mochila.colunas");
         int used = 0;
         for (int i = 0; i < Places.BAG_SIZE; i++) {
             place(g, slots[Places.BAG + i], at[0] + i % columns * at[2], at[1] + i / columns * at[2], 40, null, false);
             used += inventory().getItem(Places.BAG + i).isEmpty() ? 0 : 1;
         }
 
-        NotebookArt.rule(g, left, right, NotebookLayout.number("mochila.cinto_y"),
+        InterfaceArt.rule(g, left, right, InterfaceLayout.number("mochila.cinto_y"),
                 Component.translatable("screen.oldstories.notebook.belt").getString());
-        int under = NotebookLayout.number("mochila.tecla_dy");
+        int under = InterfaceLayout.number("mochila.tecla_dy");
         int target = beltTarget();
-        int[] quick = NotebookLayout.ints("mochila.rapidos");
+        int[] quick = InterfaceLayout.ints("mochila.rapidos");
         for (int i = 0; i < Places.QUICK_COUNT; i++) {
             int x = quick[0] + i * quick[2];
             place(g, slots[Places.QUICK + i], x, quick[1], 40, null, target == Places.QUICK + i);
-            NotebookArt.key(g, FightKeys.QUICK[i], x + 20, quick[1] + under);
+            InterfaceArt.key(g, FightKeys.QUICK[i], x + 20, quick[1] + under);
         }
-        int[] tools = NotebookLayout.ints("mochila.ferramentas");
+        int[] tools = InterfaceLayout.ints("mochila.ferramentas");
         for (int i = 0; i < Places.TOOL_COUNT; i++) {
             place(g, slots[Places.TOOL + i], tools[0] + i * tools[2], tools[1], 40, TOOL_HINTS.get(i), target == Places.TOOL + i);
         }
-        NotebookArt.text(g, Component.translatable("screen.oldstories.notebook.tools"), tools[0] + 2 * tools[2] - 2, tools[1] + under + 2,
-                NotebookArt.INK_SOFT, NotebookArt.Align.CENTER);
+        InterfaceArt.text(g, Component.translatable("screen.oldstories.notebook.tools"), tools[0] + 2 * tools[2] - 2, tools[1] + under + 2,
+                InterfaceArt.INK_SOFT, InterfaceArt.Align.CENTER);
 
-        int[] coins = NotebookLayout.ints("mochila.moedas");
+        int[] coins = InterfaceLayout.ints("mochila.moedas");
         CoinIcon.draw(g, coins[0], coins[1], 16);
-        NotebookArt.sign(g, String.valueOf(ClientStatsCache.coins()), coins[0] + 22, coins[1] + 4, NotebookArt.INK, 1,
-                NotebookArt.Align.LEFT);
-        int[] count = NotebookLayout.ints("mochila.ocupados");
-        NotebookArt.text(g, used + " / " + Places.BAG_SIZE, count[0], count[1], NotebookArt.INK_SOFT, NotebookArt.Align.RIGHT);
+        InterfaceArt.sign(g, String.valueOf(ClientStatsCache.coins()), coins[0] + 22, coins[1] + 4, InterfaceArt.INK, 1,
+                InterfaceArt.Align.LEFT);
+        int[] count = InterfaceLayout.ints("mochila.ocupados");
+        InterfaceArt.text(g, used + " / " + Places.BAG_SIZE, count[0], count[1], InterfaceArt.INK_SOFT, InterfaceArt.Align.RIGHT);
         int sortX = count[0] - 62;
         boolean over = hot("arruma", sortX, count[1] - 5, 20, 20, () -> {
             putBack();
             PacketDistributor.sendToServer(new BagActionPayload(BagActionPayload.SORT, 0));
         });
-        NotebookArt.symbol(g, "miudo_arrumar", sortX + 10, count[1] + 5, over ? NotebookArt.RED : NotebookArt.INK_SOFT);
+        InterfaceArt.symbol(g, "miudo_arrumar", sortX + 10, count[1] + 5, over ? InterfaceArt.RED : InterfaceArt.INK_SOFT);
         if (over) {
             setTip(Component.translatable("screen.oldstories.notebook.sort"));
         }
     }
 
     private void filters(GuiGraphics g) {
-        int[] at = NotebookLayout.ints("mochila.filtros");
+        int[] at = InterfaceLayout.ints("mochila.filtros");
         String[] names = {"all", "gear", "consumable", "material"};
         for (int i = 0; i < names.length; i++) {
             Places.Kind kind = i == 0 ? null : Places.Kind.values()[i - 1];
             boolean chosen = filter == kind;
             int x = at[0] + i * at[4];
             if (chosen) {
-                NotebookArt.sprite(g, "caderno/botao", x, at[1] - 2, at[2], at[3]);
+                InterfaceArt.sprite(g, "caderno/botao", x, at[1] - 2, at[2], at[3]);
             }
             boolean over = hot("filtro_" + names[i], x, at[1] - 2, at[2], at[3], () -> filter = kind);
-            NotebookArt.text(g, Component.translatable("screen.oldstories.notebook.filter." + names[i]), x + at[2] / 2, at[1] + 4,
-                    chosen ? NotebookArt.CREAM : over ? NotebookArt.RED : NotebookArt.INK_SOFT, NotebookArt.Align.CENTER);
+            InterfaceArt.text(g, Component.translatable("screen.oldstories.notebook.filter." + names[i]), x + at[2] / 2, at[1] + 4,
+                    chosen ? InterfaceArt.CREAM : over ? InterfaceArt.RED : InterfaceArt.INK_SOFT, InterfaceArt.Align.CENTER);
         }
     }
 
@@ -382,13 +384,13 @@ public final class BagScreen extends NotebookScreen {
         }
         g.pose().pushPose();
         g.pose().translate(0, 0, PLACES_Z);
-        NotebookArt.sprite(g, "caderno/lugar" + state, x, y, size, size);
+        InterfaceArt.sprite(g, "caderno/lugar" + state, x, y, size, size);
         if (stack.isEmpty()) {
             if (hint != null) {
-                NotebookArt.symbol(g, "lugar_" + hint, x + size / 2, y + size / 2, NotebookArt.GHOST);
+                InterfaceArt.symbol(g, "lugar_" + hint, x + size / 2, y + size / 2, InterfaceArt.GHOST);
             }
         } else {
-            NotebookArt.item(g, stack, x, y, size);
+            InterfaceArt.item(g, stack, x, y, size);
             if (filter != null && !special && index >= 0 && Places.kindOf(stack) != filter) {
                 faded(g, x, y, size, 0xB4);
             }
@@ -399,9 +401,9 @@ public final class BagScreen extends NotebookScreen {
     private static void closed(GuiGraphics g, int x, int y, int size, @Nullable String hint) {
         g.pose().pushPose();
         g.pose().translate(0, 0, PLACES_Z);
-        NotebookArt.sprite(g, "caderno/lugar_fechado", x, y, size, size);
+        InterfaceArt.sprite(g, "caderno/lugar_fechado", x, y, size, size);
         if (hint != null) {
-            NotebookArt.symbol(g, "lugar_" + hint, x + size / 2, y + size / 2, NotebookArt.dim(NotebookArt.GHOST, 1.12F));
+            InterfaceArt.symbol(g, "lugar_" + hint, x + size / 2, y + size / 2, InterfaceArt.dim(InterfaceArt.GHOST, 1.12F));
         }
         g.pose().popPose();
     }
@@ -410,13 +412,13 @@ public final class BagScreen extends NotebookScreen {
     private static void faded(GuiGraphics g, int x, int y, int size, int alpha) {
         g.pose().pushPose();
         g.pose().translate(0, 0, 260);
-        g.fill(x + 3, y + 3, x + size - 3, y + size - 3, alpha << 24 | NotebookArt.PLACE & 0xFFFFFF);
+        g.fill(x + 3, y + 3, x + size - 3, y + size - 3, alpha << 24 | InterfaceArt.PLACE & 0xFFFFFF);
         g.pose().popPose();
     }
 
     /** O bilhete do que está debaixo do mouse, ou do último que esteve; nos atributos, sem nada debaixo dele, é da teia. */
     private void note(GuiGraphics g) {
-        int[] at = NotebookLayout.ints(showsAttributes() ? "atributos.ficha" : "mochila.ficha");
+        int[] at = InterfaceLayout.ints(showsAttributes() ? "atributos.ficha" : "mochila.ficha");
         if (hovered >= 0 && menu.getSlot(hovered).hasItem()) {
             noted = hovered;
         }
@@ -427,11 +429,11 @@ public final class BagScreen extends NotebookScreen {
         ItemStack stack = !menu.getCarried().isEmpty() ? menu.getCarried() : about < 0 ? ItemStack.EMPTY : menu.getSlot(about).getItem();
         if (stack.isEmpty()) {
             if (!showsAttributes()) {
-                NotebookArt.sprite(g, "caderno/ficha", at[0], at[1], at[2], at[3]);
+                InterfaceArt.sprite(g, "caderno/ficha", at[0], at[1], at[2], at[3]);
             }
             return;
         }
-        NotebookArt.sprite(g, "caderno/ficha", at[0], at[1], at[2], at[3]);
+        InterfaceArt.sprite(g, "caderno/ficha", at[0], at[1], at[2], at[3]);
         boolean held = !menu.getCarried().isEmpty();
         Action action = held || about != hovered ? null : action(about);
         int index = held ? -1 : indexOf(about);
@@ -448,7 +450,7 @@ public final class BagScreen extends NotebookScreen {
         }
         g.pose().pushPose();
         g.pose().translate(0, 0, CARRIED_Z);
-        NotebookArt.item(g, carried, (int) Math.round(mouseX) - 20, (int) Math.round(mouseY) - 20, 40);
+        InterfaceArt.item(g, carried, (int) Math.round(mouseX) - 20, (int) Math.round(mouseY) - 20, 40);
         g.pose().popPose();
     }
 
@@ -513,7 +515,7 @@ public final class BagScreen extends NotebookScreen {
     }
 
     private boolean overFigure() {
-        int[] at = NotebookLayout.ints("personagem.modelo.caixa");
+        int[] at = InterfaceLayout.ints("personagem.modelo.caixa");
         return chest == null && hovers(at[0], at[1], at[2], at[3]);
     }
 
@@ -682,7 +684,7 @@ public final class BagScreen extends NotebookScreen {
             out.add(index >= 0 ? "lugar_" + index : "bau_" + menu.getSlot(place.slot).getContainerSlot(),
                     guiPoint(place.x + place.size / 2.0, place.y + place.size / 2.0));
         }
-        int[] feet = NotebookLayout.ints("personagem.modelo.pes");
+        int[] feet = InterfaceLayout.ints("personagem.modelo.pes");
         out.add("corpo", guiPoint(feet[0], feet[1] - 80));
         out.add("fora", guiPoint(20, 270));
         out.addProperty("no_mouse", menu.getCarried().isEmpty() ? "" : menu.getCarried().getItem().toString());

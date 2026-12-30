@@ -307,7 +307,7 @@ Três distâncias, cada uma com o seu papel (2026-12-22, a pedido do usuário; J
   jogador. O `skill_bar` do JSON da classe vira só a barra sugerida na troca de classe.
 - **No combate:** cargas do Projétil e do Piscar no ícone; barra de carga da Lança de Pedra; ícones de estado
   (Molhado, Queimando, No ar, Rachado) em cima do mob.
-- **Aviso de ponto livre** no HUD (já existe para atributo: `StatsHud`).
+- **Aviso de ponto livre** no HUD: a tecla do caderno com um lacre, fora de luta (`SkillBarHud`).
 
 ## 9. Dados
 

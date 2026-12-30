@@ -6,6 +6,7 @@ import java.util.TreeSet;
 
 import com.oldstories.client.ClientStatsCache;
 import com.oldstories.client.ItemCard;
+import com.oldstories.client.ui.InterfaceArt;
 import com.oldstories.equipment.Equipment;
 import com.oldstories.equipment.EquipmentDefinition;
 import com.oldstories.equipment.EquipmentState;
@@ -35,7 +36,7 @@ final class ItemNote {
     /** Um pedaço de uma linha: um símbolo opcional, o texto e, nos números, a diferença. */
     private record Cell(String symbol, Component text, int color, int change) {
         int width() {
-            return (symbol == null ? 0 : 16) + NotebookArt.width(NotebookArt.body(text)) + (change == 0 ? 0 : 14);
+            return (symbol == null ? 0 : 16) + InterfaceArt.width(InterfaceArt.body(text)) + (change == 0 ? 0 : 14);
         }
     }
 
@@ -45,8 +46,8 @@ final class ItemNote {
      */
     static void draw(GuiGraphics g, LocalPlayer player, int[] at, ItemStack stack, ItemStack worn, Component action) {
         int x = at[0], y = at[1], w = at[2], h = at[3];
-        NotebookArt.sprite(g, "caderno/lugar", x + 16, y + 18, 76, 76);
-        NotebookArt.icon(g, stack, x + 22, y + 24, 64, false);
+        InterfaceArt.sprite(g, "caderno/lugar", x + 16, y + 18, 76, 76);
+        InterfaceArt.icon(g, stack, x + 22, y + 24, 64, false);
         int tx = x + TEXT_X;
         int room = w - TEXT_X - 16;
         EquipmentDefinition def = EquipmentDefinition.of(stack);
@@ -55,7 +56,7 @@ final class ItemNote {
 
         int line = FIRST;
         if (def != null) {
-            NotebookArt.text(g, kind(def, state), tx, y + 33, NotebookArt.INK_SOFT);
+            InterfaceArt.text(g, kind(def, state), tx, y + 33, InterfaceArt.INK_SOFT);
         } else {
             line -= LINE;
         }
@@ -83,9 +84,9 @@ final class ItemNote {
             for (String word : text.getString().strip().split("\\s+")) {
                 int limit = line > h - 40 && action != null ? room - CORNER : room;
                 String longer = written.isEmpty() ? word : written + " " + word;
-                if (!written.isEmpty() && NotebookArt.width(NotebookArt.body(Component.literal(longer))) > limit) {
+                if (!written.isEmpty() && InterfaceArt.width(InterfaceArt.body(Component.literal(longer))) > limit) {
                     if (line <= bottom) {
-                        NotebookArt.text(g, written.toString(), tx, y + line, ink(text), NotebookArt.Align.LEFT);
+                        InterfaceArt.text(g, written.toString(), tx, y + line, ink(text), InterfaceArt.Align.LEFT);
                     }
                     line += LINE;
                     longer = word;
@@ -93,29 +94,29 @@ final class ItemNote {
                 written = new StringBuilder(longer);
             }
             if (line <= bottom) {
-                NotebookArt.text(g, written.toString(), tx, y + line, ink(text), NotebookArt.Align.LEFT);
+                InterfaceArt.text(g, written.toString(), tx, y + line, ink(text), InterfaceArt.Align.LEFT);
             }
             line += LINE;
         }
         if (action != null) {
-            int aw = NotebookArt.width(NotebookArt.body(action));
-            NotebookArt.text(g, action, x + w - 18 - aw, y + h - 26, NotebookArt.INK_SOFT);
-            NotebookArt.symbol(g, "mouse_direito", x + w - 30 - aw, y + h - 21, NotebookArt.INK_SOFT);
+            int aw = InterfaceArt.width(InterfaceArt.body(action));
+            InterfaceArt.text(g, action, x + w - 18 - aw, y + h - 26, InterfaceArt.INK_SOFT);
+            InterfaceArt.symbol(g, "mouse_direito", x + w - 30 - aw, y + h - 21, InterfaceArt.INK_SOFT);
         }
     }
 
     private static void name(GuiGraphics g, ItemStack stack, String quality, int refine, int x, int y, int room) {
         String name = (refine > 0 ? "+" + refine + " " : "") + stack.getHoverName().getString();
         int color = switch (quality) {
-            case "fine" -> NotebookArt.GREEN;
-            case "excellent" -> NotebookArt.BLUE;
-            case "masterwork" -> NotebookArt.OCHRE;
-            default -> NotebookArt.INK;
+            case "fine" -> InterfaceArt.GREEN;
+            case "excellent" -> InterfaceArt.BLUE;
+            case "masterwork" -> InterfaceArt.OCHRE;
+            default -> InterfaceArt.INK;
         };
-        if (NotebookArt.signWidth(name) <= room) {
-            NotebookArt.sign(g, name, x, y, color, 1, NotebookArt.Align.LEFT);
+        if (InterfaceArt.signWidth(name) <= room) {
+            InterfaceArt.sign(g, name, x, y, color, 1, InterfaceArt.Align.LEFT);
         } else {
-            NotebookArt.styled(g, NotebookArt.bold(Component.literal(name)), x, y, color, NotebookArt.Align.LEFT);
+            InterfaceArt.styled(g, InterfaceArt.bold(Component.literal(name)), x, y, color, InterfaceArt.Align.LEFT);
         }
     }
 
@@ -146,14 +147,14 @@ final class ItemNote {
             if (value == 0F && change == 0F) {
                 continue;
             }
-            cells.add(new Cell(null, Component.literal(statName(key) + " " + ItemCard.shown(key, value)), NotebookArt.INK,
+            cells.add(new Cell(null, Component.literal(statName(key) + " " + ItemCard.shown(key, value)), InterfaceArt.INK,
                     (int) Math.signum(change)));
         }
         if (def.stats().containsKey("physical_attack")) {
             float max = Math.max(1F, ClientStatsCache.stat("physical_max") + state.stat(def.stats().get("physical_attack")));
             float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
             cells.add(new Cell(null, Component.translatable("screen.oldstories.notebook.your_hit", Math.round(min), Math.round(max)),
-                    NotebookArt.INK_SOFT, 0));
+                    InterfaceArt.INK_SOFT, 0));
         }
         def.requires().attributes().forEach((id, needed) -> {
             RpgAttribute attribute = RpgAttribute.byId(id);
@@ -167,7 +168,7 @@ final class ItemNote {
                     cls.equals(ClientStatsCache.classId())));
         }
         if (def.runeSlots() > 0) {
-            cells.add(new Cell(null, Component.translatable("screen.oldstories.notebook.runes", def.runeSlots()), NotebookArt.INK_SOFT, 0));
+            cells.add(new Cell(null, Component.translatable("screen.oldstories.notebook.runes", def.runeSlots()), InterfaceArt.INK_SOFT, 0));
         }
         if (def.durability() > 0) {
             int total = Equipment.maxDurability(stack, def);
@@ -175,24 +176,24 @@ final class ItemNote {
             boolean broken = Equipment.isDamaged(stack, def);
             cells.add(new Cell(null, broken ? Component.translatable("screen.oldstories.notebook.damaged")
                     : Component.translatable("screen.oldstories.notebook.durability", left, total),
-                    broken ? NotebookArt.RED : left * 4 < total ? NotebookArt.OCHRE : NotebookArt.INK_SOFT, 0));
+                    broken ? InterfaceArt.RED : left * 4 < total ? InterfaceArt.OCHRE : InterfaceArt.INK_SOFT, 0));
         }
         return cells;
     }
 
     private static Cell requirement(Component text, boolean met) {
-        return new Cell(met ? "miudo_visto" : "miudo_fechar", text, met ? NotebookArt.GREEN : NotebookArt.RED, 0);
+        return new Cell(met ? "miudo_visto" : "miudo_fechar", text, met ? InterfaceArt.GREEN : InterfaceArt.RED, 0);
     }
 
     private static void cell(GuiGraphics g, Cell cell, int x, int y) {
         if (cell.symbol != null) {
-            NotebookArt.symbol(g, cell.symbol, x + 5, y + 4, cell.color);
+            InterfaceArt.symbol(g, cell.symbol, x + 5, y + 4, cell.color);
             x += 16;
         }
-        NotebookArt.text(g, cell.text, x, y, cell.color);
+        InterfaceArt.text(g, cell.text, x, y, cell.color);
         if (cell.change != 0) {
-            NotebookArt.symbol(g, cell.change > 0 ? "miudo_cima" : "miudo_baixo",
-                    x + NotebookArt.width(NotebookArt.body(cell.text)) + 9, y + 5, cell.change > 0 ? NotebookArt.GREEN : NotebookArt.RED);
+            InterfaceArt.symbol(g, cell.change > 0 ? "miudo_cima" : "miudo_baixo",
+                    x + InterfaceArt.width(InterfaceArt.body(cell.text)) + 9, y + 5, cell.change > 0 ? InterfaceArt.GREEN : InterfaceArt.RED);
         }
     }
 
@@ -216,15 +217,15 @@ final class ItemNote {
     private static int ink(Component text) {
         TextColor color = text.getStyle().getColor();
         if (color == null) {
-            return NotebookArt.INK_SOFT;
+            return InterfaceArt.INK_SOFT;
         }
         if (is(color, ChatFormatting.RED) || is(color, ChatFormatting.DARK_RED)) {
-            return NotebookArt.RED;
+            return InterfaceArt.RED;
         }
         if (is(color, ChatFormatting.GOLD) || is(color, ChatFormatting.YELLOW)) {
-            return NotebookArt.OCHRE;
+            return InterfaceArt.OCHRE;
         }
-        return is(color, ChatFormatting.GREEN) ? NotebookArt.GREEN : NotebookArt.INK_SOFT;
+        return is(color, ChatFormatting.GREEN) ? InterfaceArt.GREEN : InterfaceArt.INK_SOFT;
     }
 
     private static boolean is(TextColor color, ChatFormatting format) {

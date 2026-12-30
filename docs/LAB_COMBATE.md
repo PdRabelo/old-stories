@@ -990,6 +990,9 @@ arena tem 14 blocos (o Vigia voava por cima da de 7).
 - **`python -m forge lab foto lugares,caderno,pagina_teclas`** (2026-12-30): os lugares do inventário, o caderno e a página das teclas. O pedido ganhou `"clique"`,
   `"tecla_tela"` e `"janela"`, e o `"medir"` traz onde está na tela cada coisa que se clica (`caderno`) e a tecla de cada ação (`teclas`). O cliente do
   laboratório passou a abrir em português.
+- **`python -m forge lab foto hud`** e **`hud_mago`** (2026-12-30): a HUD de luta no Guerreiro, com a tecla de usar em cada coisa e a oficina; e no Mago, com as janelas
+  pequenas e o chefe. As duas juntas: `foto hud,hud_mago`.
+  O `"medir"` traz as teclas brilhando (`brilho`) e o verbo da tecla de usar (`usar`).
 - **Suíte de conformidade consertada** (2026-12-30): desde a F3 quem entra no laboratório vira espectador (`LoteRunner.onLogin`), e o jogador
   real da suíte voava sem tomar dano. O `/lab corpo preparar` agora o põe em sobrevivência. Conferidos com as teclas novas: esquiva no
   empurrão, água rasa, conjurar andando e as duas miras, todos com erro de corpo de até 0,11 bloco, que vem da skill chegar 2 ticks depois

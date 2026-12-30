@@ -6,6 +6,8 @@ import java.util.Map;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import com.oldstories.client.ui.InterfaceArt;
+import com.oldstories.client.ui.InterfaceLayout;
 import com.oldstories.player.Places;
 
 import net.minecraft.Util;
@@ -58,9 +60,9 @@ final class CharacterFigure {
             yaw += speed * seconds;
         }
         speed *= (float) Math.pow(GLIDE, seconds);
-        int[] feet = NotebookLayout.ints("personagem.modelo.pes");
-        int tilt = NotebookLayout.number("personagem.modelo.inclina");
-        NotebookArt.sprite(g, "caderno/pedestal", feet[0] - 110, feet[1] - 35);
+        int[] feet = InterfaceLayout.ints("personagem.modelo.pes");
+        int tilt = InterfaceLayout.number("personagem.modelo.inclina");
+        InterfaceArt.sprite(g, "caderno/pedestal", feet[0] - 110, feet[1] - 35);
         rose(g, feet[0], feet[1], Math.sin(Math.toRadians(tilt)));
 
         Inventory inventory = player.getInventory();
@@ -80,7 +82,7 @@ final class CharacterFigure {
         g.pose().translate(0, 0, Z);
         try {
             Quaternionf camera = new Quaternionf().rotateX((float) Math.toRadians(-tilt));
-            InventoryScreen.renderEntityInInventory(g, feet[0], feet[1], NotebookLayout.number("personagem.modelo.bloco"),
+            InventoryScreen.renderEntityInInventory(g, feet[0], feet[1], InterfaceLayout.number("personagem.modelo.bloco"),
                     new Vector3f(), new Quaternionf().rotateZ((float) Math.PI).mul(camera), camera, player);
         } finally {
             g.pose().popPose();
@@ -129,9 +131,9 @@ final class CharacterFigure {
                 int y0 = (int) Math.round(y + r0 * Math.cos(a) * flat);
                 int x1 = (int) Math.round(x + 82 * Math.sin(a));
                 int y1 = (int) Math.round(y + 82 * Math.cos(a) * flat);
-                NotebookArt.line(g, x0, y0, x1, y1, NotebookArt.INK_SOFT);
+                InterfaceArt.line(g, x0, y0, x1, y1, InterfaceArt.INK_SOFT);
                 if (big) {
-                    NotebookArt.line(g, x0 + 1, y0, x1 + 1, y1, NotebookArt.INK_SOFT);
+                    InterfaceArt.line(g, x0 + 1, y0, x1 + 1, y1, InterfaceArt.INK_SOFT);
                 }
             }
         });

@@ -332,8 +332,8 @@ def casa(im, x, y, s=None, tecla_=None, recarga=0.0, seg=None, acesa=None, outra
         R.conta(im, x + tam - 4, y + 14, n, CLARO, NOITE)
     if tecla_ in ("DIREITO",):
         w = 17
-        poe(im, "luta/tecla", x + tam // 2 - w // 2, y + F["tecla_dy"], w, 21)
-        simbolo(im, "mouse_direito", x + tam // 2 + 1, y + F["tecla_dy"] + 11, BRASS[4])
+        poe(im, "luta/tecla", x + tam // 2 - w // 2, y + F["rato_dy"], w, 21)
+        simbolo(im, "mouse_direito", x + tam // 2 + 1, y + F["rato_dy"] + 11, BRASS[4])
     elif tecla_:
         tecla(im, x + tam // 2, y + tam - 8, tecla_, True)
     if outra:
@@ -374,6 +374,19 @@ def arco(im, x, y, cheio, nome="arco_cheio"):
     im.alpha_composite(Image.fromarray(a, "RGBA"), (x, y))
 
 
+def placa(n):
+    """Onde a barra de `n` casas cai: x e largura da placa, e o x de cada casa. O jogo faz a mesma conta (SkillBarHud)."""
+    F = layout()["luta"]
+    grupos, xs, x = list(F["grupos"]), [], F["placa"][2]
+    grupos[-1] += n - sum(grupos)
+    for g in grupos:
+        xs += [x + i * F["passo"] for i in range(g)]
+        x += g * F["passo"] + F["vao"]
+    w = xs[-1] + F["casa"] + F["placa"][2]
+    x0 = R.W // 2 - w // 2
+    return x0, w, [x0 + a for a in xs]
+
+
 def _cena():
     """O salão do Campeão do esboço, sem nada da interface."""
     im = R.fundo(True)
@@ -402,23 +415,29 @@ def luta():
     for a, b in (((c - 8, my), (c - 3, my)), ((c + 3, my), (c + 8, my)), ((c, my - 8), (c, my - 3)), ((c, my + 3), (c, my + 8))):
         d.line([a, b], fill=(240, 240, 236, 255), width=2)
     arco(im, *F["arco"], 0.55)
-    poe(im, "luta/placa", *F["placa"])
-    x, y = F["casas"]
+    x0, w, xs = placa(9)
+    poe(im, "luta/placa", x0, F["placa"][0], w, F["placa"][1])
+    y = F["casas_y"]
     lista = [dict(s="skill_war_cry", tecla_="1"), dict(s="skill_hungry_blade", tecla_="2", recarga=0.55, seg="11"), dict(s="skill_last_breath", tecla_="3"),
              dict(s="skill_hurl", tecla_="Q", outra="skill_crushing_leap"),
              dict(s="skill_crushing_blow", tecla_="E", outra="skill_warrior_charge", outra_recarga=0.85, acesa="unbalanced"),
              dict(s="skill_blood_strike", tecla_="R", outra="skill_plow", outra_recarga=0.4, acesa="unbalanced"),
              dict(s="skill_unshakable", tecla_="C"), dict(tecla_="V"), dict(s="ford_shield", tecla_="DIREITO")]
-    k = 0
-    for g in F["grupos"]:
-        for _ in range(g):
-            lista[k]["x"], k, x = x, k + 1, x + F["passo"]
-        x += F["vao"]
+    for l, x in zip(lista, xs):
+        l["x"] = x
     for l in sorted(lista, key=lambda l: "acesa" in l):                          # as acesas por cima das vizinhas
         casa(im, l.pop("x"), y, **l)
-    barra(im, *F["vida"], 0.62, "vida", "275 / 443", rastro=0.09)
-    barra(im, *F["folego"], 0.55, "folego", "68 / 124", True)
-    x, y, passo = F["rapidos"]
+    by, bh, recuo, vao = F["barras"]
+    bw = (w - 2 * recuo - vao) // 2
+    barra(im, x0 + recuo, by, bw, bh, 0.62, "vida", "275 / 443", rastro=0.09)
+    barra(im, x0 + recuo + bw + vao, by, bw, bh, 0.55, "folego", "68 / 124", True)
+    for i, (s, ruim, cheio) in enumerate((("last_breath", False, 0.7), ("forgetting", True, 0.4))):
+        x, y = x0 + recuo + i * F["estados"][1], F["estados"][0]
+        poe(im, "luta/estado_ruim" if ruim else "luta/orelha", x, y)
+        im.alpha_composite(Image.open(R.TEX / f"mob_effect/{s}.png").convert("RGBA").resize((16, 16), Image.LANCZOS), (x + 2, y + 2))
+        d.rectangle([x, y + 21, x + round(20 * cheio) - 1, y + 22], fill=BRASS[4])
+    depois, y, _, passo = F["cinto"]
+    x = x0 + w + depois
     for i, (s, t, n) in enumerate((("potion_life", "Z", 4), ("travel_bread", "X", 5), (None, "4", None), (None, "5", None))):
         casa(im, x + i * passo, y, s, t, tam=40, n=n)
     return im

@@ -6,6 +6,8 @@ import com.oldstories.OldStories;
 import com.oldstories.client.camera.AimObstacleHud;
 import com.oldstories.client.camera.CameraConfig;
 import com.oldstories.client.camera.ShoulderCamera;
+import com.oldstories.client.hud.AimHud;
+import com.oldstories.client.hud.NoticeHud;
 import com.oldstories.client.hud.QuestTrackerHud;
 import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.client.hud.StatsHud;
@@ -72,12 +74,16 @@ public class OldStoriesClient {
             VanillaGuiLayers.ARMOR_LEVEL,
             VanillaGuiLayers.FOOD_LEVEL,
             VanillaGuiLayers.EXPERIENCE_BAR,
-            VanillaGuiLayers.EXPERIENCE_LEVEL);
+            VanillaGuiLayers.EXPERIENCE_LEVEL,
+            VanillaGuiLayers.AIR_LEVEL);
 
-    /** Elementos escondidos só no modo de combate (a barra de skills ocupa o lugar da hotbar). */
-    private static final Set<ResourceLocation> HIDDEN_IN_COMBAT_MODE = Set.of(
+    /** Elementos cujo lugar a barra do mod ocupa quando está na tela ({@link SkillBarHud#isShown}). */
+    private static final Set<ResourceLocation> HIDDEN_BY_THE_BAR = Set.of(
             VanillaGuiLayers.HOTBAR,
-            VanillaGuiLayers.SELECTED_ITEM_NAME);
+            VanillaGuiLayers.EFFECTS,
+            VanillaGuiLayers.JUMP_METER,
+            VanillaGuiLayers.SELECTED_ITEM_NAME,
+            VanillaGuiLayers.OVERLAY_MESSAGE);
 
     /** Acima disto a peça brilha no desenho (só visual; a regra de "quente" é do servidor, no JSON da oficina). */
     public static final float HOT_GLOW = 25F;
@@ -191,6 +197,7 @@ public class OldStoriesClient {
         modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> StatusTintLayer.register(e));   // lama nas pernas
         modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> com.oldstories.client.melee.BodyAnchorLayer.register(e));
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onRenderGuiLayer);
+        NeoForge.EVENT_BUS.addListener(StatsHud::onChat);
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onLoggingOut);
         // câmera de ombro (docs/CAMERA_OMBRO.md): antes de quem lê o olhar no tick e no quadro, e antes do tremor
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onClientTickPre);
@@ -288,8 +295,9 @@ public class OldStoriesClient {
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, ClientSmithing.HUD, ClientSmithing::render);  // mini-jogos
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.melee.MeleeReachHud.ID,
                 com.oldstories.client.melee.MeleeReachHud::render);                       // alcance do golpe
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.hud.ChargeHud.ID,
-                com.oldstories.client.hud.ChargeHud::render);                             // carga da Lança de Pedra
+        event.registerAbove(VanillaGuiLayers.CHAT, AimHud.ID, AimHud::render);                // fôlego, conjuração, tecla de usar
+        event.registerAbove(VanillaGuiLayers.CHAT, NoticeHud.ID, NoticeHud::render);          // o recado e o nome do item
+        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, StatsHud.HURT_ID, StatsHud::renderLowHealth);   // beiradas da vida baixa
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, AimObstacleHud.ID, AimObstacleHud::render);   // câmera de ombro
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, FxClient.SCREEN_LAYER, FxClient::renderScreen);   // clarão V2
         event.registerAboveAll(FxDebug.LAYER, FxDebug::render);                                                   // /osfx debug
@@ -326,7 +334,7 @@ public class OldStoriesClient {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                 com.oldstories.client.render.PosterLayout::reload);
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
-                com.oldstories.client.notebook.NotebookLayout::reload);
+                com.oldstories.client.ui.InterfaceLayout::reload);
         event.registerReloadListener(FxDefinitions.INSTANCE);   // efeitos V2: assets/<ns>/fx/*.json
         event.registerReloadListener(com.oldstories.client.melee.WeaponPoints.INSTANCE);   // assets/<ns>/weapon_points/
         event.registerReloadListener(com.oldstories.client.melee.ShieldPoints.INSTANCE);   // assets/<ns>/shield_points/
@@ -335,7 +343,7 @@ public class OldStoriesClient {
 
     private static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
         if (HIDDEN_VANILLA_LAYERS.contains(event.getName())
-                || (ClientKeys.isCombatMode() && HIDDEN_IN_COMBAT_MODE.contains(event.getName()))
+                || SkillBarHud.isShown(Minecraft.getInstance()) && HIDDEN_BY_THE_BAR.contains(event.getName())
                 || VanillaGuiLayers.TAB_LIST.equals(event.getName()) && ClientKeys.hidesPlayerList(Minecraft.getInstance())) {
             event.setCanceled(true);
         }
@@ -352,6 +360,9 @@ public class OldStoriesClient {
         ClientDamageNumbers.reset();
         com.oldstories.client.render.BossSpeech.reset();
         com.oldstories.client.hud.BossBarHud.reset();
+        SkillBarHud.reset();
+        StatsHud.reset();
+        AimHud.reset();
         ClientQuestLog.reset();
         ClientProfessions.reset();
         ClientWorkshop.reset();

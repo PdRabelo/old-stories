@@ -3,6 +3,8 @@
     python -m forge lab foto campeao_fim        a luta com as falas no chat, a derrota e a fita azul
     python -m forge lab foto teclas_luta        as teclas de luta: skills, item rápido, usar, escudo
     python -m forge lab foto duas_skills        duas skills por tecla, as teclas que acendem e a barra na árvore
+    python -m forge lab foto hud                a HUD de luta no Guerreiro: barra, vida baixa, tecla de usar, oficina
+    python -m forge lab foto hud_mago           a HUD de luta no Mago: dez teclas, segurar, sem mana, janelas; e o chefe
     python -m forge lab foto lugares            os papéis do inventário: pegar, equipar, colher, construir, oficina
     python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
     python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
@@ -445,6 +447,7 @@ def lugares(e: Estudio) -> None:
     def onde_esta(item: str) -> list[int]:
         return sorted(k for k, v in tudo().items() if v == item)
 
+    e.cmd("kill @e[type=item]")                                                 # o que outra cena largou no chão
     e.cmd(f"gamemode survival {j}")
     e.cmd(f"effect give {j} minecraft:resistance infinite 255 true")
     e.cmd("time set 6000")
@@ -1030,7 +1033,205 @@ def duas_skills(e: Estudio) -> None:
     print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
 
 
-CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas}
+class _Hud:
+    """O pátio e as ferramentas das cenas da HUD de luta."""
+    K = "key.oldstories."
+    ALVO = "@e[tag=alvo,limit=1]"
+    POCAO = 'potion[potion_contents={potion:"minecraft:healing"}]'
+    FRENTE, LONGE = [0.5, 121.9, 5.4], [0.5, 124.0, -30.0]
+
+    def __init__(self, e: Estudio):
+        self.e, self.j, self.falhas = e, e.j, []
+        for c in (f"gamemode survival {e.j}", "time set 6000", "gamerule announceAdvancements false", "gamerule doMobSpawning false",
+                  "gamerule doMobLoot false", "forceload add -32 -32 32 48", "fill -14 119 -14 14 120 20 stone_bricks",
+                  "fill -14 121 -14 14 130 20 air", "kill @e[type=!player]", f"effect clear {e.j}", f"tp {e.j} 0.5 121 0.5 0 0"):
+            e.cmd(c)
+
+    def confere(self, nome: str, certo: bool, conta) -> None:
+        print(f"  {'ok   ' if certo else 'FALHA'} {nome}: {conta}", flush=True)
+        if not certo:
+            self.falhas.append(nome)
+
+    def mede(self, nome: str, *teclas: str, ticks: int = 4, **mais) -> dict:
+        return self.e.medir(nome, clicar=[self.K + t for t in teclas], ticks=ticks, olhar=mais.pop("olhar", self.FRENTE), **mais)
+
+    def numero(self, comando: str) -> float:
+        return float(re.findall(r"-?\d+(?:\.\d+)?", self.e.como(comando))[-1])
+
+    def vida(self, parte: float) -> None:
+        """Deixa a vida nesta parte da cheia, sem matar: a defesa e os estados cortam o dano, então são vários golpes."""
+        cheia = self.numero("attribute @s minecraft:generic.max_health get")
+        for _ in range(8):
+            agora = self.numero("data get entity @s Health")
+            if agora <= cheia * (parte + 0.02):
+                break
+            self.e.cmd(f"damage {self.j} {agora - cheia * parte:.1f} minecraft:generic")
+            time.sleep(0.55)                                                    # o tempo em que o jogo não aceita outro golpe
+        agora = self.numero("data get entity @s Health")
+        self.confere(f"vida em {parte:.0%}", 0 < agora <= cheia * (parte + 0.06), f"{agora:.0f} de {cheia:.0f}")
+
+    def classe(self, nome: str, ordem: str, primeira: dict, segunda: dict, itens: tuple) -> None:
+        """{ordem}: as skills a aprender, com a exigida antes de quem exige."""
+        e = self.e
+        e.cmd(f"clear {self.j}")
+        for c in (f"class set oldstories:{nome}", "setlevel 50", "skill reset", "skill points add 200"):
+            e.como(f"oldstories {c}")
+        faltou = [s for s in ordem.split() if "5" not in e.como(f"oldstories skill learn oldstories:{s} 5")]
+        self.confere(f"{nome}: aprendeu as skills", not faltou, faltou or "todas")
+        for n in range(1, 11):
+            e.como(f"oldstories skill bar {n}")
+            e.como(f"oldstories skill second {n}")
+        for n, s in primeira.items():
+            e.como(f"oldstories skill bar {n} oldstories:{s}")
+        for n, s in segunda.items():
+            e.como(f"oldstories skill second {n} oldstories:{s}")
+        for lugar, item in itens:
+            e.cmd(f"item replace entity {self.j} {lugar} with {item}")
+        e.cmd("lab encher")
+        e.cmd(f"effect give {self.j} minecraft:instant_health 1 12 true")
+
+    def alvo(self) -> None:
+        self.e.cmd("kill @e[tag=alvo]")
+        self.e.cmd('summon husk 0.5 121 5.5 {Tags:["alvo"],NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1000f,'
+                   'attributes:[{id:"minecraft:generic.max_health",base:1000}]}')
+
+    def fim(self) -> None:
+        print("  tudo certo" if not self.falhas else f"  {len(self.falhas)} falha(s): {', '.join(self.falhas)}")
+
+
+def hud(e: Estudio) -> None:
+    """A HUD de luta no metal (T5), no Guerreiro: a barra, a recarga, o alvo aberto, a vida baixa, a poção, a tecla de usar, a construção
+    e a oficina."""
+    h = _Hud(e)
+    j, mede, confere = h.j, h.mede, h.confere
+    h.classe("warrior", "endurance sturdiness hot_blood mastery_sword mastery_shield war_cry crushing_blow warrior_charge blood_strike hurl "
+             "plow hungry_blade crushing_leap last_breath unshakable",
+             {1: "war_cry", 2: "hungry_blade", 3: "last_breath", 4: "hurl", 5: "crushing_blow", 6: "blood_strike", 7: "unshakable"},
+             {4: "crushing_leap", 5: "warrior_charge", 6: "plow"},
+             (("weapon.offhand", "oldstories:ford_shield"), ("hotbar.0", "oldstories:ford_sword"), ("hotbar.1", h.POCAO), ("hotbar.2", "bread 5")))
+    h.alvo()
+    m = mede("0_guerreiro", ticks=30, camera="first_person", janela=[1920, 1080])
+    confere("nove casas, nada aceso, nada brilhando", m["combate"] and not any(m["acesas"]) and len(m["brilho"]) == 9, m["brilho"])
+    mede("1_conjurando", "skill_1", ticks=8)
+    m = mede("1_brado", ticks=16)
+    confere("o Brado foi para a recarga", m["recargas"][0] > 0, m["recargas"][0])
+    m = mede("1_golpe", "skill_5", ticks=22)
+    confere("o Golpe Esmagador também", m["recargas"][4] > 0, m["recargas"][4])
+    m = mede("2_voltou", ticks=4, brilhar=200, espera=14)                       # espera até 200 ticks por um brilho
+    confere("a recarga acabou: a tecla brilha", m["brilho"][4], m["brilho"])
+    m = mede("2_apagou", ticks=16)
+    confere("o brilho passa", not m["brilho"][4], m["brilho"])
+    e.cmd(f"effect give {h.ALVO} oldstories:unbalanced 30 0 true")
+    time.sleep(0.4)
+    m = mede("2_aberto", "skill_2", ticks=12)
+    confere("alvo aberto: os arremates acendem", m["acesas"][4:6] == ["unbalanced"] * 2, m["acesas"])
+    for ef in ("mending 20", "muddy 12", "last_breath 30"):
+        e.cmd(f"effect give {j} oldstories:{ef} 0 false")
+    e.cmd(f"effect give {j} minecraft:slowness 25 0 false")
+    h.vida(0.3)
+    mede("3_vida_baixa", ticks=3)
+    h.vida(0.12)
+    mede("3_vida_no_fim", ticks=6)
+    m = mede("4_bebendo", "quick_1", ticks=16)
+    confere("a poção vai à mão", m["usando"] == "main_hand", m["usando"])
+    mede("4_bebeu", ticks=30)
+    e.cmd(f"effect give {j} minecraft:instant_health 1 12 true")
+    e.cmd(f"effect give {j} minecraft:resistance infinite 255 true")
+    e.cmd("say Uma linha no chat para ver onde ele cai na tela")
+    e.cmd(f'title {j} actionbar {{"text":"Um recado do jogo acima das barras","color":"red"}}')
+    mede("4_recado", ticks=10)
+
+    # --- A tecla de usar
+    e.cmd("kill @e[type=!player]")
+    for verbo, bloco in (("open", "chest"), ("open", "oak_door[half=lower]"), ("harvest", "oldstories:field_herb[stage=3]"),
+                         ("", "stone"), ("use", "lever[face=floor]")):
+        e.cmd(f"setblock 0 121 2 {bloco}")
+        nome = bloco.split("[")[0].split(":")[-1]
+        m = mede(f"5_{nome}", olhar=[0.5, 121.1 if bloco.startswith(("lever", "oldstories")) else 121.5, 2.5], ticks=5)
+        confere(f"mira em {nome}: {verbo or 'nada'}", m["usar"] == verbo, m["usar"])
+        e.cmd("setblock 0 121 2 air")
+    e.como("oldstories npc spawn oldstories:guard_captain")
+    e.cmd("tp @e[type=oldstories:npc] 0.5 121 3.4 180 0")
+    time.sleep(0.6)
+    m = mede("5_npc", olhar=[0.5, 122.4, 3.4], ticks=6)
+    confere("mira num NPC: falar", m["usar"] == "talk", m["usar"])
+    e.cmd("kill @e[type=!player]")
+
+    # --- Construir e oficina: a mesma placa com os nove lugares da mão
+    m = mede("6_construir", "toggle_combat", ticks=8, olhar=h.LONGE)
+    confere("construindo, a barra é a da mão", not m["combate"], m["combate"])
+    mede("6_voltou", "toggle_combat", ticks=6, olhar=h.LONGE)
+    e.como("oldstories profession learn oldstories:smithing")
+    for item in ("oldstories:smith_tongs", "oldstories:smith_hammer", "charcoal 8"):
+        e.cmd(f"give {j} {item}")
+    time.sleep(6)                                                               # fora de combate
+    e.cmd(f"tp {j} 0.5 121 -0.6")
+    e.cmd("setblock 0 121 2 oldstories:forge_hearth")
+    time.sleep(0.6)                                                             # o recuo chega ao cliente antes de ele mirar
+    m = mede("6_oficina", ticks=24, olhar=[0.5, 121.5, 2.5])
+    confere("na oficina também, e a mira diz usar", not m["combate"] and m["usar"] == "use", (m["combate"], m["usar"]))
+    e.cmd("setblock 0 121 2 air")
+    mede("6_saiu", ticks=30, olhar=h.LONGE)
+    h.fim()
+
+
+def hud_mago(e: Estudio) -> None:
+    """A HUD de luta no Mago, com dez casas: conjurar, segurar, o escudo, sem mana; as janelas pequenas; e o chefe no salão dele."""
+    h = _Hud(e)
+    j, mede, confere = h.j, h.mede, h.confere
+    h.classe("mage", "mana_flow concentration arcane_bolt arcane_barrier arcane_blast ley_line stone_lance fireball water_bubble wind_blade "
+             "arcane_blink rune_swarm tremor whirlwind",
+             {1: "arcane_bolt", 2: "arcane_barrier", 3: "ley_line", 4: "water_bubble", 5: "fireball", 6: "arcane_blast", 7: "stone_lance",
+              8: "rune_swarm", 9: "wind_blade", 10: "arcane_blink"}, {4: "tremor", 5: "whirlwind"},
+             (("hotbar.0", "oldstories:oak_staff"), ("hotbar.1", h.POCAO)))
+    h.alvo()
+    m = mede("8_mago", ticks=20, camera="first_person", janela=[1920, 1080])
+    confere("dez casas", len(m["brilho"]) == 10, len(m["brilho"]))
+    for w, a in ((1366, 768), (854, 480), (1920, 1009), (2560, 1440)):
+        mede(f"9_{w}", ticks=12, janela=[w, a])
+    time.sleep(6)                                                               # o chat das preparações some
+    mede("8_barreira", "skill_2", ticks=12, janela=[1920, 1080])
+    mede("8_projetil", "skill_1", ticks=14)
+    mede("8_conjurando", "skill_5", ticks=6)
+    mede("8_queimando", ticks=30)
+    mede("8_segurando", "skill_7", ticks=10, teclas=[h.K + "skill_7"])
+    mede("8_segurou", ticks=22)
+    mede("8_soltou", ticks=4, teclas=[])
+    e.cmd("lab esvaziar")
+    mede("8_sem_mana", ticks=4)
+    e.cmd("lab encher")
+    e.cmd("fill -3 121 -3 3 125 3 glass")
+    e.cmd("fill -2 121 -2 2 125 2 water")
+    mede("9_agua", ticks=60, janela=[1280, 720])
+    e.cmd("fill -3 121 -3 3 125 3 air")
+
+    # --- O chefe
+    e.cmd("kill @e[type=!player]")
+    e.cmd(f"effect give {j} minecraft:resistance infinite 255 true")
+    e.cmd(f"effect give {j} minecraft:night_vision infinite 0 true")
+    e.como("function oldstories:teste/salao_campeao")
+    e.cmd(f"execute as {j} positioned 0.5 122 11 rotated 180 0 run oldstories spawn oldstories:fallen_champion")
+    e.cmd("tag @e[type=oldstories:geo_rpg_mob] add foto_chefe")
+    time.sleep(1)
+    confere("o Campeão está no salão", e.onde(CHEFE) is not None, e.onde(CHEFE))
+    e.como(f"damage {CHEFE} 30 minecraft:player_attack by {j}")
+    e.foto("7_chefe_acorda", e.onde(CHEFE), ticks=16, janela=[1920, 1080])
+    time.sleep(4)
+    for _ in range(3):
+        e.como(f"damage {CHEFE} 700 minecraft:player_attack by {j}")
+        time.sleep(0.6)
+    e.foto("7_chefe", e.onde(CHEFE), ticks=2)
+    e.como("function oldstories:teste/campeao_fase2")
+    e.como(f"damage {CHEFE} 30 minecraft:player_attack by {j}")
+    e.cmd(f"tp {j} 0.5 121 -10")
+    for k in range(5):
+        e.foto(f"7_chefe_fase2{'abcde'[k]}", e.onde(CHEFE), ticks=2)
+        time.sleep(0.9)
+    h.fim()
+
+
+CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
+         "hud_mago": hud_mago}
 
 
 def rodar(nome: str) -> list[Path]:

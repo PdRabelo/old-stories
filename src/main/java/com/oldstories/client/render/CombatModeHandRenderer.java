@@ -3,6 +3,8 @@ package com.oldstories.client.render;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import javax.annotation.Nullable;
+
 import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.melee.WeaponFamilies;
 
@@ -40,7 +42,7 @@ public final class CombatModeHandRenderer {
     private static final Map<Player, HeldItems> HIDDEN = new WeakHashMap<>();
 
     public static void onRenderHand(RenderHandEvent event) {
-        if (CombatMode.isLocalActive() && !staysVisible(event.getItemStack())) {
+        if (CombatMode.isLocalActive() && !staysVisible(Minecraft.getInstance().player, event.getItemStack())) {
             event.setCanceled(true);
         }
     }
@@ -52,6 +54,12 @@ public final class CombatModeHandRenderer {
     public static boolean staysVisible(ItemStack stack) {
         return !stack.isEmpty() && (com.oldstories.combat.melee.WeaponFamilies.familyOf(stack) != null
                 || com.oldstories.combat.melee.ShieldBlock.shieldOf(stack) != null);
+    }
+
+    /** O que {@code player} está bebendo ou comendo também aparece, enquanto bebe. */
+    private static boolean staysVisible(@Nullable Player player, ItemStack stack) {
+        return staysVisible(stack) || player != null && player.isUsingItem() && !stack.isEmpty()
+                && ItemStack.isSameItem(player.getUseItem(), stack);
     }
 
     /** Registrar com EventPriority.LOWEST. */
@@ -69,7 +77,7 @@ public final class CombatModeHandRenderer {
         }
         ItemStack main = inventory.items.get(slot);
         ItemStack off = inventory.offhand.get(0);
-        if (!pair && staysVisible(main) && (off.isEmpty() || staysVisible(off))) {
+        if (!pair && staysVisible(player, main) && (off.isEmpty() || staysVisible(player, off))) {
             return;                                   // arma e escudo ficam à vista
         }
         HIDDEN.put(player, new HeldItems(slot, main, off));
@@ -84,10 +92,10 @@ public final class CombatModeHandRenderer {
             }
             return;
         }
-        if (!staysVisible(main)) {
+        if (!staysVisible(player, main)) {
             inventory.items.set(slot, ItemStack.EMPTY);
         }
-        if (!staysVisible(off)) {
+        if (!staysVisible(player, off)) {
             inventory.offhand.set(0, ItemStack.EMPTY);
         }
     }

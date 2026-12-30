@@ -1,6 +1,6 @@
 # Interface de combate: teclas, personagem, mochila e as telas do jogo
 
-> Status: **visual do caderno aprovado pelo usuário** (2026-12-30). O modelo 3D no meio e os símbolos neutros foram redesenhados a pedido dele e esperam o olho dele. Falta fechar a seção 9. Nenhum Java escrito.
+> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 no jogo**, conferida no laboratório; falta o usuário jogar (seção 10). A próxima é a T2.
 > **Só UX.** O usuário tirou o balanceamento do Campeão deste plano (2026-12-30): aqui não se mede nem se muda número de chefe ou de skill.
 > Quando aprovado, muda o GDD §8 (Hotbar), o `COMBATE_CORPO_A_CORPO.md` §3.4 e o `CLASSES_MAGO.md` §8.
 > Esboços: `docs/referencias/interface/` (`python -m forge.gui.rascunho_caderno`, de `art/`). São para conversar, não são arte final.
@@ -48,7 +48,7 @@ Aqui quem monta o par é o jogador, e qualquer abertura continua servindo para q
 | Botão esquerdo | golpe; segurar = golpe forte (como hoje) |
 | Botão direito | escudo; **sem escudo, vira um lugar de skill** (o Mago ganha um) |
 | Q E R C V 1 2 3 | os 8 lugares de skill |
-| Botões laterais do mouse | se existirem, tomam o lugar do 2 e do 3 |
+| Botões laterais do mouse | soltam **também** a 2 e a 3; o teclado continua valendo. Quem não tem não perde nada, e ninguém precisa configurar (decisão do usuário, 2026-12-30: "tem que funcionar pra ambos") |
 | F | usar: falar, abrir, colher (com o aviso na tela: "F Falar") |
 | Z X 4 5 | itens do cinto; **um toque bebe**, sem trocar de mão |
 | Alt | a fuga da classe: esquiva; **em classe que não esquiva, vira um lugar de skill** (o Mago põe o Piscar) |
@@ -227,6 +227,35 @@ Cada uma termina compilada, com commit e roteiro de teste. A ordem põe o alívi
 - Guardar a arma nas costas fora de luta.
 - O jogo de elementos do Elementalista (seção 2).
 
-## 9. Em aberto (com a proposta)
-1. **Mouse com botões laterais?** Muda o sugerido.
-2. **A segunda skill da tecla e as teclas que acendem** (3.2): a regra está boa? *Proposta: sim, a segunda sempre opcional.*
+## 9. Em aberto
+Nada por agora: as duas perguntas (botões laterais e a regra da segunda skill) foram respondidas em 2026-12-30.
+
+## 10. Feito
+
+### T1. Alívio (2026-12-30)
+| Tecla | No modo de combate |
+|---|---|
+| 1 2 3 Q E R C V | skills 1 a 8 |
+| Botão direito | skill 9; com escudo na outra mão, é o escudo, e o lugar da barra mostra o escudo |
+| Botões laterais | também soltam a 2 e a 3 |
+| Z X 4 5 | usam as casas 2 a 5 da hotbar: um toque bebe ou come, e a arma volta sozinha |
+| F | usa bloco ou criatura: baú, porta, NPC |
+| Roda do mouse, 6 a 9, largar, trocar de mão | não fazem nada |
+
+O H liga e desliga o modo. O I abre o inventário dentro e fora dele. Fora do modo as teclas são as do Minecraft. Tudo se troca em Opções > Controles.
+
+**Regras do item rápido**
+- Esquivar ou soltar uma skill no meio do gole desiste, e o item fica. Skill em recarga não atrapalha o gole.
+- O clique de ataque não desiste. No meio de um golpe, o toque espera até 15 ticks pelo fim dele.
+- O tempo de beber e a recarga da poção não mudaram.
+
+**Como foi feito**
+- As teclas são `KeyMapping` do mod (`FightKeys`), que dividem a letra com as do Minecraft. No modo de combate o mod gasta o clique antes do jogo
+  (`silenceSharedKeys`). O menu de Controles pinta de vermelho as letras divididas: é esperado.
+- O item rápido (`ClientQuickUse`) é o uso de item do jogo com a casa escolhida por um instante. O servidor só passou a deixar beber e comer no modo.
+- **Prova:** `python -m forge lab foto teclas_luta` aperta cada tecla no cliente de verdade e confere no cliente e no servidor (20 conferências).
+
+**Ficou para depois**
+- O bot do laboratório ainda paga o tempo antigo de sair e voltar ao modo para beber; ele fica um pouco pior que um jogador.
+- Alt como lugar de skill em classe sem esquiva: precisa do décimo lugar, que entra com a T2.
+- Colher com o F trocando a ferramenta sozinho: T4.

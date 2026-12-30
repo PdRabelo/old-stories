@@ -46,7 +46,7 @@ gastando stamina, e quem faz o jogador parar de bater é o mob, nunca uma barra.
 2. **Esquiva** (já existe; só das classes que a têm, seção 8): tecla, gasta stamina, janela de invulnerabilidade fixa para todos.
 3. **Escudo na mão secundária: segurar o botão direito bloqueia pela frente,** gastando stamina. Sem escudo, não há
    bloqueio.
-4. **Skills nas teclas 1 a 9 no modo de combate** (já existe): recarga e, nas físicas, um pouco de stamina.
+4. **Skills no modo de combate, em 1 2 3 Q E R C V e no botão direito** (`INTERFACE_COMBATE.md` 3): recarga e, nas físicas, um pouco de stamina.
 
 ## 4. O golpe
 

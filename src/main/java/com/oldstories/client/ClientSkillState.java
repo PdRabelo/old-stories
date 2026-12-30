@@ -106,6 +106,13 @@ public final class ClientSkillState {
         return skill.maxCharges() > 1 && charges[slot] > 0 ? 0 : cooldownRemaining[slot];
     }
 
+    /** A skill do slot sairia agora: recarregada, com mana e stamina para pagar. */
+    public static boolean isReady(int slot) {
+        SyncSkillStatePayload.Slot skill = skillInSlot(slot);
+        return skill != null && cooldownFraction(slot) <= 0F && ClientStatsCache.mana() >= skill.manaCost()
+                && ClientStatsCache.stamina() >= skill.staminaCost();
+    }
+
     /** Cargas disponíveis no slot (só faz sentido com {@code maxCharges} > 1). */
     public static int charges(int slot) {
         return charges[slot];

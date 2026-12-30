@@ -44,7 +44,8 @@
                                 (`/function oldstories:teste/salao_campeao`), da mesma planta da arena `salao_campeao`.
                                 Rode de novo se a vida dele mudar
   foto <cena>                   abre o cliente de laboratório numa cena montada (foto.py) e grava o que o jogador vê em
-                                out/lab/foto/: a fita, o chat, a barra do chefe. Cena: campeao_fim. Uns dois minutos
+                                out/lab/foto/: a fita, o chat, a barra do chefe. Cenas: campeao_fim,
+                                camera_ombro, teclas_luta. Uns dois minutos
   servidor                      liga o servidor de laboratório e fica ligado para você entrar e assistir
                                 (Multijogador > Conexão direta > 127.0.0.1:25599); Ctrl+C desliga
 """

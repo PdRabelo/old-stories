@@ -12,7 +12,10 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.oldstories.OldStories;
+import com.oldstories.client.ClientSkillState;
+import com.oldstories.combat.CombatMode;
 import com.oldstories.lab.Lab;
+import com.oldstories.player.ClassDefinition;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -42,7 +45,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * <p>Para conferir a câmera ({@code lab foto camera_ombro}): {@code "camera"} ({@code first_person}, {@code third_person_back},
  * {@code third_person_front}), {@code "girar": [guinada, inclinação]} em graus, pelo mesmo caminho do mouse, {@code "teclas"}
  * seguradas até o próximo pedido, {@code "clicar"} (nomes das teclas), {@code "espera"} em ticks antes da foto e
- * {@code "medir": true}, que grava {@code <nome>.json} com a câmera, os olhos, o olhar e o que está sob a mira.
+ * {@code "medir": true}, que grava {@code <nome>.json} com a câmera, os olhos, o olhar, o que está sob a mira, a tela aberta, o
+ * item em uso e as recargas. {@code "fechar": true} fecha a tela antes de apertar.
  */
 final class PhotoRunner {
     private PhotoRunner() {}
@@ -145,6 +149,9 @@ final class PhotoRunner {
     }
 
     private static void keys(Minecraft mc, LocalPlayer player) {
+        if (pending.has("fechar")) {
+            mc.setScreen(null);
+        }
         if (pending.has("girar")) {
             var by = pending.getAsJsonArray("girar");
             player.turn(by.get(0).getAsDouble() / 0.15, by.get(1).getAsDouble() / 0.15);
@@ -175,6 +182,16 @@ final class PhotoRunner {
         if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
             o.add("bloco", vec(Vec3.atLowerCornerOf(block.getBlockPos())));
         }
+        // as teclas de luta ({@code lab foto teclas_luta})
+        o.addProperty("tela", mc.screen == null ? "" : mc.screen.getClass().getSimpleName());
+        o.addProperty("combate", CombatMode.isLocalActive());
+        o.addProperty("casa", player.getInventory().selected);
+        o.addProperty("usando", !player.isUsingItem() ? "" : player.getUsedItemHand().name().toLowerCase(Locale.ROOT));
+        JsonArray cooldowns = new JsonArray();
+        for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
+            cooldowns.add(ClientSkillState.cooldownRemaining(slot));
+        }
+        o.add("recargas", cooldowns);
         return o;
     }
 

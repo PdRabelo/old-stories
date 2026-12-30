@@ -2,8 +2,11 @@ package com.oldstories.client.hud;
 
 import com.oldstories.OldStories;
 import com.oldstories.client.ClientKeys;
+import com.oldstories.client.ClientQuickUse;
 import com.oldstories.client.ClientSkillState;
 import com.oldstories.client.ClientStatsCache;
+import com.oldstories.client.FightKeys;
+import com.oldstories.combat.CombatMode;
 import com.oldstories.network.SyncSkillStatePayload;
 import com.oldstories.player.ClassDefinition;
 
@@ -19,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Barra de skills: no modo de combate, ocupa o lugar da hotbar.
  * Mostra ícone, tecla, recarga (escurece de cima para baixo), falta de mana (tom azul) e, na skill com cargas, o
- * número de cargas e um filete com a próxima enchendo.
+ * número de cargas e um filete com a próxima enchendo. Ao lado, os itens rápidos (as casas 2 a 5 da hotbar).
  */
 public final class SkillBarHud {
     private SkillBarHud() {}
@@ -55,8 +58,15 @@ public final class SkillBarHud {
             int y = top + 1;
             graphics.fill(x + 1, y + 1, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, COLOR_SLOT);
 
+            // o botão direito com escudo na outra mão: o lugar mostra o escudo, que é o que ele faz
+            if (FightKeys.yieldsToShield(mc, slot)) {
+                graphics.renderItem(mc.player.getOffhandItem(), x + 2, y + 2);
+                drawKey(graphics, font, slot, x, y);
+                continue;
+            }
             SyncSkillStatePayload.Slot skill = ClientSkillState.skillInSlot(slot);
             if (skill == null) {
+                drawKey(graphics, font, slot, x, y);
                 continue;
             }
             // Esquecimento (golpe da sombra do Campeão Caído): o ícone some, fica só um "?"
@@ -83,7 +93,7 @@ public final class SkillBarHud {
                 String seconds = String.valueOf((int) Math.ceil(remaining / 20.0));
                 graphics.drawCenteredString(font, seconds, x + SLOT_SIZE / 2, y + 6, COLOR_TEXT);
             }
-            graphics.drawString(font, String.valueOf(slot + 1), x + 2, y + 1, COLOR_KEY, true);
+            KeyGlyph.draw(graphics, font, FightKeys.skill(slot), x + 2, y + 1);
             // cargas (docs/CLASSES_MAGO.md 6.1): o número no canto e a carga que está enchendo como um filete
             if (skill.maxCharges() > 1) {
                 String count = String.valueOf(ClientSkillState.charges(slot));
@@ -99,8 +109,46 @@ public final class SkillBarHud {
             graphics.pose().popPose();
         }
 
+        renderQuickItems(graphics, mc, font, left + BAR_WIDTH + 6, top);
+
         Component label = Component.translatable("hud.oldstories.combat_mode",
                 ClientKeys.TOGGLE_COMBAT.getTranslatedKeyMessage());
-        graphics.drawString(font, label, left + BAR_WIDTH + 4, top + 7, COLOR_KEY, true);
+        graphics.drawString(font, label, left - 5 - font.width(label), top + 7, COLOR_KEY, true);
+    }
+
+    private static void drawKey(GuiGraphics graphics, Font font, int slot, int x, int y) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 200);
+        KeyGlyph.draw(graphics, font, FightKeys.skill(slot), x + 2, y + 1);
+        graphics.pose().popPose();
+    }
+
+    /** Os itens rápidos à direita da barra; em tela estreita, sobem para cima das barras de vida e mana. */
+    private static void renderQuickItems(GuiGraphics graphics, Minecraft mc, Font font, int left, int top) {
+        int width = SLOT_SIZE * ClientQuickUse.COUNT + 2;
+        if (left + width > graphics.guiWidth()) {
+            left = graphics.guiWidth() - width - 2;
+            top -= 60;
+        }
+        graphics.fill(left, top, left + width, top + 22, COLOR_BACKGROUND);
+        graphics.renderOutline(left, top, width, 22, COLOR_BORDER);
+        for (int index = 0; index < ClientQuickUse.COUNT; index++) {
+            int x = left + 1 + index * SLOT_SIZE;
+            int y = top + 1;
+            graphics.fill(x + 1, y + 1, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, COLOR_SLOT);
+            ItemStack stack = ClientQuickUse.stack(mc.player, index);
+            boolean usable = CombatMode.isQuickItem(stack);
+            if (usable) {
+                graphics.renderItem(stack, x + 2, y + 2);
+                graphics.renderItemDecorations(font, stack, x + 2, y + 2);        // a quantidade e a recarga
+            }
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 250);
+            if (index == ClientQuickUse.activeIndex()) {
+                graphics.renderOutline(x, y, SLOT_SIZE, SLOT_SIZE, COLOR_KEY);
+            }
+            KeyGlyph.draw(graphics, font, FightKeys.QUICK[index], x + 2, y + 1);
+            graphics.pose().popPose();
+        }
     }
 }

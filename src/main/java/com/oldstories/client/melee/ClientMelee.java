@@ -190,6 +190,11 @@ public final class ClientMelee {
                 && ClientLeap.canDodge();
     }
 
+    /** Dá para beber agora: nenhum golpe, arrancada, preparo ou salto em curso (a arma sai da mão). */
+    public static boolean canQuickUse() {
+        return !MACHINE.busy() && !ClientDash.locked() && !ClientWindup.locked() && !ClientLeap.locked();
+    }
+
     /** A esquiva saiu: cancela a recuperação, ou perde a carga. */
     public static void dodged() {
         MACHINE.dodged(LISTENER);

@@ -8,8 +8,11 @@ import com.oldstories.skill.SkillManager;
 import com.oldstories.smithing.WorkshopSessions;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -18,8 +21,9 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Modo de combate: as teclas 1 a 9 usam skills, a mão fica vazia, o item da mão não pode ser usado
- * e blocos não podem ser quebrados. Interagir com portas, baús e NPCs continua liberado.
+ * Modo de combate: as teclas de luta usam skills e itens rápidos ({@code client.FightKeys}), a mão fica vazia, o item da mão
+ * não pode ser usado (menos o que se bebe ou come) e blocos não podem ser quebrados. Interagir com portas, baús e NPCs
+ * continua liberado.
  *
  * O cliente liga e desliga; o servidor guarda o estado e avisa os outros jogadores,
  * para que eles também deixem de ver o item na mão de quem está em combate.
@@ -106,17 +110,25 @@ public final class CombatMode {
     }
 
     // --- O que o modo de combate bloqueia ---
-    // Bloqueado: usar o item da mão (no ar ou em um bloco) e quebrar blocos.
+    // Bloqueado: usar o item da mão (no ar ou em um bloco), menos beber e comer, e quebrar blocos.
     // Liberado: interagir com blocos (portas, baús, alavancas) e com entidades (NPCs).
 
+    /** O que um toque pode usar no meio da luta (docs/INTERFACE_COMBATE.md 3.1): o que se bebe ou se come. */
+    public static boolean isQuickItem(ItemStack stack) {
+        UseAnim use = stack.getUseAnimation();
+        return !stack.isEmpty() && (use == UseAnim.DRINK || use == UseAnim.EAT);
+    }
+
     /**
-     * Usar o item da mão no ar (comer, beber, atirar com arco...). O escudo da mão secundária é a exceção: levantar o
-     * escudo é bloquear (docs/COMBATE_CORPO_A_CORPO.md 7.2).
+     * Usar o item da mão no ar (atirar com arco, lançar...). Duas exceções: o escudo da mão secundária, porque levantar o
+     * escudo é bloquear (docs/COMBATE_CORPO_A_CORPO.md 7.2), e o item rápido na mão principal.
      */
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (isActive(event.getEntity()) && !(event.getHand() == net.minecraft.world.InteractionHand.OFF_HAND
-                && com.oldstories.combat.melee.ShieldBlock.shieldOf(event.getItemStack()) != null)) {
+        boolean allowed = event.getHand() == InteractionHand.OFF_HAND
+                ? com.oldstories.combat.melee.ShieldBlock.shieldOf(event.getItemStack()) != null
+                : isQuickItem(event.getItemStack());
+        if (!allowed && isActive(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
         }

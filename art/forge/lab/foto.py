@@ -1,6 +1,7 @@
 """O fotógrafo do laboratório: abre o cliente de verdade no servidor de laboratório, monta uma cena e tira fotos.
 
     python -m forge lab foto campeao_fim        a luta com as falas no chat, a derrota e a fita azul
+    python -m forge lab foto teclas_luta        as teclas de luta: skills, item rápido, usar, escudo
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
 O servidor sem tela mede a luta, mas não vê: a fita que cai, a cor do chat, a barra do chefe. Aqui o Python monta a cena
@@ -271,7 +272,128 @@ def camera_ombro(e: Estudio) -> None:
     print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
 
 
-CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro}
+# --- As teclas de luta (docs/INTERFACE_COMBATE.md 3) ---
+
+def teclas_luta(e: Estudio) -> None:
+    """Aperta cada tecla pelo caminho do teclado e confere no cliente e no servidor: skill, item rápido, usar, escudo."""
+    j, falhas = e.j, []
+    K = "key.oldstories."
+
+    def confere(nome: str, certo: bool, conta) -> None:
+        print(f"  {'ok   ' if certo else 'FALHA'} {nome}: {conta}", flush=True)
+        if not certo:
+            falhas.append(nome)
+
+    def aperta(nome: str, *teclas: str, ticks: int = 4, **mais) -> dict:
+        return e.medir(nome, clicar=list(teclas), ticks=ticks, **mais)
+
+    def casa(n: int) -> str:
+        """O item da casa n (0 a 8) da hotbar, no servidor."""
+        m = re.search(r'"([a-z_:0-9]+)"\s*$', e.cmd(f"data get entity {j} Inventory[{{Slot:{n}b}}].id"))
+        return m.group(1).split(":")[1] if m else ""
+
+    def na_mao() -> int:
+        return int(re.search(r"(\d+)\s*$", e.cmd(f"data get entity {j} SelectedItemSlot")).group(1))
+
+    def tem(efeito: str) -> bool:
+        return efeito in e.cmd(f"data get entity {j} active_effects")
+
+    e.cmd(f"gamemode survival {j}")
+    e.cmd(f"effect give {j} minecraft:resistance infinite 255 true")
+    e.cmd("time set 6000")
+    e.cmd("forceload add -32 -32 32 48")
+    e.cmd("fill -12 120 -10 12 120 20 grass_block")
+    e.cmd("fill -12 121 -10 12 128 20 air")
+    e.cmd(f"clear {j}")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    for c in ("class set oldstories:warrior", "setlevel 50", "skill reset", "skill learn oldstories:war_cry 5",
+              "skill learn oldstories:crushing_blow 5", "skill learn oldstories:warrior_charge 3"):
+        e.como(f"oldstories {c}")
+    for n in range(1, 10):
+        e.como(f"oldstories skill bar {n}")
+    for n, s in ((2, "warrior_charge"), (4, "war_cry"), (9, "crushing_blow")):
+        e.como(f"oldstories skill bar {n} oldstories:{s}")
+    e.cmd(f"item replace entity {j} hotbar.0 with oldstories:ford_sword")
+    e.cmd(f"item replace entity {j} hotbar.2 with bread 5")
+    e.cmd(f'item replace entity {j} hotbar.1 with potion[potion_contents={{potion:"minecraft:healing"}}]')
+    time.sleep(1)
+    e.foto("0_fora", camera="first_person")
+
+    m = aperta("1_modo", K + "toggle_combat", ticks=6)
+    confere("H liga o modo", m["combate"], m["combate"])
+
+    # o item rápido: um toque, sem segurar. As desistências vêm antes, porque a poção bebida recarrega por 20 s
+    def bebendo(m: dict) -> bool:
+        return m["usando"] == "main_hand" and m["casa"] == 1
+
+    m = aperta("2_goles", K + "quick_1", ticks=10)
+    confere("Z leva a poção à mão e bebe", bebendo(m) and na_mao() == 1, (m["usando"], m["casa"]))
+    m = aperta("2_esquiva", K + "dodge", ticks=5)
+    confere("esquivar larga a poção sem gastar", m["usando"] == "" and na_mao() == 0 and casa(1) == "potion", (m["casa"], casa(1)))
+    time.sleep(1)
+    antes = aperta("3_goles", K + "quick_1", ticks=10)
+    m = aperta("3_skill", K + "skill_4", ticks=26)                              # o Brado leva 20 para sair, e só então recarrega
+    confere("skill no meio do gole: sai, e a poção fica", bebendo(antes) and m["recargas"][3] > 0 and na_mao() == 0
+            and casa(1) == "potion", (antes["usando"], m["recargas"][3], casa(1)))
+    time.sleep(1.5)
+    e.foto("4_golpe", clicar=["key.attack"], ticks=1)
+    antes = aperta("4_fila", K + "quick_1", ticks=1)
+    m = e.medir("4_goles", ticks=14)
+    confere("Z no meio de um golpe espera o fim dele", antes["usando"] == "" and bebendo(m), (antes["usando"], m["usando"]))
+    m = e.medir("4_bebeu", ticks=36)
+    confere("bebeu e a arma voltou", m["usando"] == "" and m["casa"] == 0 and na_mao() == 0 and casa(1) == "glass_bottle"
+            and tem("oldstories:mending"), (m["casa"], casa(1), tem("oldstories:mending")))
+
+    # as teclas divididas com o jogo
+    confere("Q não largou a arma", casa(0) == "ford_sword", casa(0))
+    m = aperta("5_e", K + "skill_5", ticks=4)
+    confere("E não abre o inventário", m["tela"] == "", m["tela"])
+    m = aperta("5_seis", "key.hotbar.6", ticks=4)
+    confere("6 não troca a mão", m["casa"] == 0, m["casa"])
+    m = aperta("5_vazia", K + "quick_4", ticks=4)
+    confere("casa rápida vazia não faz nada", m["usando"] == "" and m["casa"] == 0, m["casa"])
+    m = aperta("5_i", K + "bag", ticks=4)
+    confere("I abre o inventário", m["tela"] == "InventoryScreen", m["tela"])
+    e.foto("5_fecha", fechar=True, ticks=2)
+
+    # o botão lateral, que nem todo mouse tem, e o direito
+    m = aperta("6_lateral", K + "skill_2_side", ticks=6)
+    confere("botão lateral solta a skill 2", m["recargas"][1] > 0, m["recargas"][1])
+    time.sleep(1.5)
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    e.cmd("setblock 0 122 2 chest[facing=north]")
+    time.sleep(0.6)
+    m = aperta("7_direito", K + "skill_9", ticks=22, olhar=[0.5, 122.4, 2.06])
+    confere("botão direito solta a skill 9, e não abre o baú", m["recargas"][8] > 0 and m["tela"] == "", (m["recargas"][8], m["tela"]))
+    time.sleep(1.5)
+    m = aperta("7_usar", K + "use", ticks=8, olhar=[0.5, 122.4, 2.06])
+    confere("F abre o baú", m["tela"] == "ContainerScreen", m["tela"])
+    e.foto("7_fecha", fechar=True, ticks=2)
+    e.cmd("setblock 0 122 2 air")
+    e.cmd(f"item replace entity {j} weapon.offhand with oldstories:ford_shield")
+    time.sleep(1)
+    antes = e.medir("8_antes", ticks=1)
+    m = aperta("8_escudo", K + "skill_9", ticks=6, teclas=["key.use"])
+    confere("com escudo, o botão direito é o escudo", m["usando"] == "off_hand" and m["recargas"][8] <= antes["recargas"][8],
+            (m["usando"], antes["recargas"][8], m["recargas"][8]))
+    e.foto("8_solta", teclas=[], ticks=3)
+    m = aperta("8_usar", K + "use", ticks=2, olhar=[0.5, 120.5, 2.5])
+    confere("F no chão não levanta o escudo", m["usando"] == "", m["usando"])
+
+    # fora do modo, as teclas são as do Minecraft
+    m = aperta("9_modo", K + "toggle_combat", ticks=6)
+    confere("H desliga o modo", not m["combate"], m["combate"])
+    m = aperta("9_dois", "key.hotbar.3", ticks=4)
+    confere("fora do modo, 3 troca a mão", m["casa"] == 2 and m["recargas"][2] == 0, m["casa"])
+    m = aperta("9_inventario", "key.inventory", ticks=4)
+    confere("fora do modo, E abre o inventário", m["tela"] == "InventoryScreen", m["tela"])
+    e.foto("9_fecha", fechar=True, ticks=2)
+    aperta("9_larga", "key.drop", ticks=6)
+    confere("fora do modo, Q larga o item", "count: 4" in e.cmd(f"data get entity {j} Inventory[{{Slot:2b}}]"), casa(2))
+    print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
+
+
+CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta}
 
 
 def rodar(nome: str) -> list[Path]:

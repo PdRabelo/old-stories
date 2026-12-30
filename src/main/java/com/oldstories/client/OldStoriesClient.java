@@ -189,6 +189,9 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(AimObstacleHud::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
+        NeoForge.EVENT_BUS.addListener(ClientKeys::onScreenKey);
+        NeoForge.EVENT_BUS.addListener(FightKeys::onInteractionKey);     // o botão direito pode ser uma skill
+        NeoForge.EVENT_BUS.addListener(FightKeys::onScroll);
         NeoForge.EVENT_BUS.addListener(HarvestSparkle::onClientTick);
         NeoForge.EVENT_BUS.addListener(BossMusic::onClientTick);
         NeoForge.EVENT_BUS.addListener(ItemTooltips::onTooltip);         // pureza do minério
@@ -328,6 +331,7 @@ public class OldStoriesClient {
         ClientSkillState.reset();
         ClientSkillTree.reset();
         CombatMode.resetClient();
+        ClientQuickUse.reset();
         ClientDamageNumbers.reset();
         com.oldstories.client.render.BossSpeech.reset();
         com.oldstories.client.hud.BossBarHud.reset();

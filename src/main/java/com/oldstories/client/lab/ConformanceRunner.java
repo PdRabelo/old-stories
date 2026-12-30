@@ -158,7 +158,7 @@ public final class ConformanceRunner {
             KeyMapping.click(ClientKeys.DODGE.getKey());
         }
         if (frame.skill() >= 0) {
-            KeyMapping.click(mc.options.keyHotbarSlots[frame.skill()].getKey());
+            KeyMapping.click(com.oldstories.client.FightKeys.skill(frame.skill()).getKey());
         }
     }
 

@@ -17,8 +17,8 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
  * feitos para uma vida de 20; aqui a vida passa de 100 no nível 1 e de 300 no 15. Beber põe a Restauração
  * ({@code effect.MendingEffect}): uma parte grande da vida máxima ({@code potion.heal_percent}, por força da poção) volta
  * aos poucos, em {@code heal_ticks}, e a recarga impede uma fila de garrafas. Não salva de um golpe que já vem: bebe-se
- * antes de precisar, e a vida volta lutando. Beber leva o tempo do vanilla (32 ticks, andando devagar) e pede sair do
- * modo de combate: é a janela que o mob pode punir.
+ * antes de precisar, e a vida volta lutando. Beber leva o tempo do vanilla (32 ticks, andando devagar, sem bater): é a janela
+ * que o mob pode punir. No modo de combate é um toque só ({@code client.ClientQuickUse}).
  */
 public final class HealingPotions {
     private HealingPotions() {}

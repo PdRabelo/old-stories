@@ -22,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
@@ -194,6 +195,7 @@ public final class LabCommands {
         String id = StringArgumentType.getString(ctx, "roteiro");
         try {
             Roteiro roteiro = Roteiro.read(roteiroFile(id));
+            player.setGameMode(GameType.SURVIVAL);          // quem entra no laboratório chega como espectador (LoteRunner.onLogin)
             if (LabRunner.prepareReal(player, roteiro, traceFile(id, "servidor")) == null) {
                 ctx.getSource().sendFailure(Component.literal("lab: o céu acima de você (y = 300) não está vazio"));
                 return 0;

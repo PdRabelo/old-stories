@@ -486,7 +486,7 @@ Pendente:
    da barra; a dica passa a mostrar "Alcance (blocos): 6 → 8".
 5. Clicar na Explosão com o Projétil em 1: o rodapé diz "Precisa de Projétil Arcano no rank 2" e o botão fica apagado;
    a linha até ela está cinza e com "2".
-6. Arrastar o Projétil para o slot 5; arrastar do 5 para o 2; botão direito no 2 esvazia. No modo de combate (R) a
+6. Arrastar o Projétil para o slot 5; arrastar do 5 para o 2; botão direito no 2 esvazia. No modo de combate (H) a
    barra segue a da tela.
 7. `/oldstories skill reset` com a tela aberta: tudo volta e a barra esvazia.
 8. Ícones de estado: `/effect give @e[type=!player,distance=..10] oldstories:wet 20` perto de um mob. O ícone de

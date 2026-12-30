@@ -982,6 +982,12 @@ arena tem 14 blocos (o Vigia voava por cima da de 7).
 - **`python -m forge lab foto campeao_fim`**: o servidor sem tela não vê fita, chat nem barra. Este comando liga o servidor e o cliente de
   laboratório, monta a cena por RCON (`foto.py`, uma função por cena) e o cliente grava o quadro que o jogador vê (`PhotoRunner.java`) em
   `out/lab/foto/`. Abre uma janela do jogo por uns dois minutos.
+- **`python -m forge lab foto teclas_luta`** (2026-12-30): aperta cada tecla de luta no cliente de verdade e confere no cliente e no servidor
+  (`INTERFACE_COMBATE.md`, seção 10). O pedido com `"medir"` agora traz a tela aberta, o modo, a casa da hotbar, o item em uso e as recargas.
+- **Suíte de conformidade consertada** (2026-12-30): desde a F3 quem entra no laboratório vira espectador (`LoteRunner.onLogin`), e o jogador
+  real da suíte voava sem tomar dano. O `/lab corpo preparar` agora o põe em sobrevivência. Conferidos com as teclas novas: esquiva no
+  empurrão, água rasa, conjurar andando e as duas miras, todos com erro de corpo de até 0,11 bloco, que vem da skill chegar 2 ticks depois
+  por atraso da rede (chegou junto com a posição do mesmo quadro). **Os outros 25 não foram rodados de novo.**
 
 - **`python -m forge lab balanco armas`** e **`balanco compara A B`**: a mesma build com cada arma, e duas linhas de base lado a lado. Seção 10 do
   [BALANCO_COMBATE.md](BALANCO_COMBATE.md).

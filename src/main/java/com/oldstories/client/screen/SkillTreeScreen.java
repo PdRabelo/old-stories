@@ -7,6 +7,8 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 
 import com.oldstories.client.ClientKeys;
+import com.oldstories.client.FightKeys;
+import com.oldstories.client.hud.KeyGlyph;
 import com.oldstories.client.ClientSkillTree;
 import com.oldstories.network.SkillTreeActionPayload;
 import com.oldstories.network.SyncSkillTreePayload;
@@ -665,7 +667,7 @@ public class SkillTreeScreen extends Screen {
             if (dragging && slot == hovered) {
                 graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, COLOR_DROP);
             }
-            graphics.drawString(font, String.valueOf(slot + 1), x + 2, y + 1, COLOR_TITLE, true);
+            KeyGlyph.draw(graphics, font, FightKeys.skill(slot), x + 2, y + 1);
             graphics.pose().popPose();
         }
         return hovered;

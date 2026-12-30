@@ -1,0 +1,189 @@
+# Interface de combate: teclas, personagem, mochila e as telas do jogo
+
+> Status: **plano em conversa** (2026-12-30), a partir do pedido do usuário. Nada aprovado e nenhum Java escrito.
+> Quando aprovado, muda o GDD §8 (Hotbar), o `COMBATE_CORPO_A_CORPO.md` §3.4 e o `CLASSES_MAGO.md` §8.
+> Esboços: `docs/referencias/interface/` (`python -m forge.gui.rascunho_caderno`, de `art/`). São para conversar, não são arte final.
+
+## 0. Em uma frase
+
+O jogador luta sem tirar a mão do WASD, nunca troca de modo, e tudo o que ele lê é papel e tudo o que ele olha lutando é metal.
+
+## 1. O problema
+
+Pedido do usuário: no nível 50, com bons equipamentos, ele não consegue matar o Campeão Caído; as teclas 1 a 9 ficam longe do WASD.
+
+| Fato | De onde vem |
+|---|---|
+| O Campeão foi balanceado para o **nível 20**: o jogador médio vence 61%. No 22, 85%. | `BALANCO_COMBATE.md` 10.4 |
+| O jogador falso que mediu isso **aperta qualquer slot sem soltar o movimento**. Ele tem reação, mira e erro de gente, mas não tem dedos. | `lab/cerebro/Motor.java`, `conjurar` |
+| Guerreiro e Mago têm **12 skills ativas** cada. No 50 sobram pontos para todas (138 ganhos; as árvores custam 115 e 70). | `skill_tree/*.json` |
+| Da mão no WASD, 1 a 4 são alcançáveis, soltando um dedo do andar. De 5 a 9 a mão sai. | geometria do teclado |
+| Beber poção pede sair do modo de combate, escolher o slot, segurar o botão por 1,6 s e voltar ao modo. | `CombatMode.onRightClickItem`, `HealingPotions` |
+| O Mago não esquiva; a fuga dele é o Piscar, que é uma skill de slot. | `CLASSES_MAGO.md` §2 |
+
+**Conclusão:** a vida e o dano do Campeão não explicam perder no 50. A explicação mais provável é a mão. **Isso ainda não foi medido**: a T0 mede, e até lá
+ninguém mexe nos números do chefe.
+
+## 2. As três ideias
+
+| Ideia | Veredito | Por quê |
+|---|---|---|
+| **1. Tecla livre, sem modos** | **A base** | Resolve o problema na raiz. Q, E, R, F, C, V, Z e X estão ao lado do WASD, e só não servem hoje porque o jogo do Minecraft as ocupa. |
+| **2. AION 2: a mesma tecla solta outra skill** | **Entra por cima, adaptada** | 12 skills em 8 teclas. O jogo já tem o par natural: uma skill **abre** e outra **arremata**. |
+| **3. Invoker e Hwei: combinar elementos** | **Não para todos. Guardar para o Elementalista** | Abaixo. |
+
+**Por que não a 3 para todo mundo.** No Dota e no LoL quem anda é o mouse, então a mão esquerda está livre para combinar. Aqui três dedos seguram o WASD.
+Cada skill passaria de um toque para dois ou três, e o ritmo medido é de uma skill a cada 1,3 a 1,8 s. O problema de hoje ficaria maior. Como **identidade de
+uma classe** ela é ótima: o GDD já diz que o Elementalista combina elementos. Decide-se quando a 2ª classe chegar.
+
+**Por que não copiar a 2 inteira.** Uma corrente fixa (A, depois B, depois C) é receita, e a regra do projeto é não obrigar a variar (`BALANCO_COMBATE.md` 8.2).
+Aqui quem monta o par é o jogador, e qualquer abertura continua servindo para qualquer arremate. O próprio AION 2 tem 12 slots e o mesmo problema: um
+[guia de teclas](https://allthings.how/aion-2-keybindings-how-to-change-and-customize-your-controls/) manda tirar da fileira de números tudo do 5 em diante.
+
+## 3. As teclas
+
+![Página de teclas](referencias/interface/teclas.png)
+
+### 3.1 O sugerido
+| Tecla | O que faz |
+|---|---|
+| Botão esquerdo | golpe; segurar = golpe forte (como hoje) |
+| Botão direito | escudo; **sem escudo, vira um lugar de skill** (o Mago ganha um) |
+| Q E R C V 1 2 3 | os 8 lugares de skill |
+| Botões laterais do mouse | se existirem, tomam o lugar do 2 e do 3 |
+| F | usar: falar, abrir, colher (com o aviso na tela: "F Falar") |
+| Z X 4 5 | itens do cinto; **um toque bebe**, sem trocar de mão |
+| Alt | esquiva (como hoje: o polegar não tira nada do andar) |
+| Tab | o caderno; I, K e J abrem direto na mochila, nas skills e no diário |
+| Clique do meio | troca o ombro da câmera (proposta; ver 3.4) |
+
+São 8 lugares mais o botão direito: os mesmos 9 da barra de hoje, então a barra salva continua valendo.
+
+### 3.2 A segunda skill da tecla
+**A regra que o jogador aprende:** *a tecla solta a primeira; enquanto ela recarrega, solta a segunda.*
+
+- Usou a segunda, ou a primeira voltou: a tecla mostra a primeira de novo.
+- Skill com cargas (Investida 5, Projétil 3): depois de um toque a tecla fica 3 s na segunda, o tempo do Desequilibrado. Sem isso a segunda nunca viria.
+- **A tecla só muda pelo que o jogador fez nela**, nunca pelo que acontece com o alvo. Tecla que troca sozinha faz sair a skill errada.
+- O estado do alvo aparece de outro jeito: com o alvo aberto, os arremates **acendem**.
+- A segunda é opcional. Uma skill por tecla continua valendo.
+- **Não soma dano nenhum.** É só menos dedo, então o balanço das classes não muda.
+
+Pares prontos na troca de classe: Investida → Golpe Esmagador, Arrastão → Golpe de Sangue, Bolha d'Água → Lança de Pedra, Bola de Fogo → Lâmina de Vento.
+
+### 3.3 Onde fica guardado
+- **A skill de cada lugar** (e a segunda) é do personagem, no servidor, junto da barra de hoje (`SkillProgress`).
+- **A tecla de cada lugar** é da máquina (`KeyMapping`): quem joga no Mac e no PC tem mouses diferentes.
+
+### 3.4 Cuidados do código
+- O pedido (`UseSkillPayload`) leva **qual das duas** o jogador viu na tecla. Com atraso de rede, o servidor não pode adivinhar.
+- Em lugar com par, só o aperto novo conta (a regra `fresh` que já existe): segurar a tecla gastaria as duas.
+- Skill que se usa de novo (Bolha, Salto) segura a tecla até acabar.
+- As teclas do Minecraft que saem (largar, trocar de mão, 1 a 9, roda do mouse) só ficam ativas no criativo.
+- **A câmera de ombro** (em construção à parte, 2026-12-30) usa o V para trocar de lado, e aqui o V é lugar de skill. Proposta: a troca de ombro vai para o clique do meio, que só o criativo usa. A T1 mexe no mesmo `ClientKeys.java`, então começa depois que a câmera entrar.
+
+## 4. Sem modos
+
+O R deixa de existir. O que o jogo precisa saber, ele descobre pelo lugar:
+
+| Situação | O que muda sozinho |
+|---|---|
+| **Sempre** | arma na mão, skills nas teclas |
+| **Colher** (F num minério ou erva) | a ferramenta certa vai à mão, colhe e volta |
+| **Oficina** | as teclas viram tenaz, martelo, peça e carvão. O modo oficina **já troca a hotbar sozinho** (`WorkshopSessions.arrangeTools`) e devolve ao sair |
+| **Construir** (só no lote com escritura) | uma tecla põe blocos no cinto |
+| **Criativo e espectador** | **tudo do Minecraft como é hoje**: é com ele que o mapa é feito |
+
+## 5. O personagem e a mochila
+
+![Personagem e mochila](referencias/interface/personagem.png)
+
+Uma tela só: o personagem na página esquerda, a mochila na direita, arrastar de uma para a outra. No meio, o **modelo vivo** do jogador vestindo o que ele usa.
+
+- **Lugares:** mão direita, mão esquerda, cabeça, peito, pernas, pés, amuleto e dois anéis. Vazio, mostra a silhueta da peça a tinta.
+- Arma de duas mãos e katar ocupam os dois lugares das mãos (a esquerda aparece apagada).
+- **Mochila:** 27 lugares, com filtros (tudo, equipar, consumir, material, missão) e botão de arrumar. Cresce com bolsas da Alfaiataria (GDD §14).
+- **Cinto:** 4 itens rápidos e 4 ferramentas.
+- Botão direito equipa. Passar o mouse mostra a ficha, comparada com o que está no corpo.
+
+### 5.1 Por baixo, o inventário do Minecraft continua
+Trocar o armazenamento quebraria combate, loja, quests, ferraria e o laboratório, que leem a mão e o inventário do jogo. **Só a tela é nova; cada
+lugar do inventário antigo ganha um papel fixo:**
+
+| Lugar do Minecraft | Vira |
+|---|---|
+| hotbar 1 (sempre a escolhida) | mão direita |
+| hotbar 2 a 5 | cinto: itens rápidos |
+| hotbar 6 a 9 | cinto: ferramentas |
+| os 27 de dentro | mochila |
+| armadura e mão secundária | os mesmos lugares |
+| dado novo no jogador | amuleto e anéis (o Minecraft não tem) |
+
+Com isso o equipamento **aparece na mão sozinho**, para o jogador e para os outros. O bot do laboratório já usa este desenho: arma no primeiro, garrafas nos outros.
+
+O que precisa de cuidado:
+- Item pego do chão procura primeiro a hotbar: um mixin no `Inventory` tem de pular os lugares com papel fixo.
+- A troca da oficina usa os 4 primeiros lugares, e o primeiro passa a ser a arma: desloca um.
+- Loja e entrega de quest contam a hotbar como mochila (`MainInventory`): a arma da mão não pode ser vendida nem entregue sem querer.
+- Baú mostra a hotbar antiga: precisa de tela própria já nesta etapa.
+- Save antigo: o que estava na hotbar vai para a mochila; o que não couber fica numa lista de sobra, nunca no chão.
+
+### 5.2 Falta conteúdo
+O mod só tem armas, escudo e cajados. **Não existe armadura, amuleto nem anel**: 7 dos 9 lugares nascem vazios, até a `/forja-item` fazer um primeiro conjunto.
+
+## 6. A cara das telas
+
+**Papel para ler, metal para lutar.** As duas linguagens já existem no jogo e foram aprovadas: o cartaz da Guilda e a barra do Campeão.
+
+- **Papel: o caderno do tocado.** Ele foi achado no rio sem memória, e o GDD §6.3 já chama o diário de "o caderno do personagem". Todas as telas viram páginas
+  dele, com fitas de marcar no lado: Personagem, Skills, Teclas, Diário, Ofícios (e o Mapa um dia). Papel, tinta sépia, letreiro, selo e carimbo dos cartazes.
+- **Metal: a HUD de luta.** Aço e latão da barra do Campeão. Papel claro na tela atrapalharia ver os golpes.
+
+![HUD de luta](referencias/interface/luta.png)
+
+**Regras da HUD de luta**
+- O olho está no chefe. **Fôlego perto da mira**, e só quando não está cheio.
+- Recarga em número grande; skill pronta de novo dá um brilho curto.
+- Arremate aceso quando o alvo está aberto.
+- XP, nível e pontos livres saem da luta e vão para o caderno.
+
+**Telas de fora do caderno, na mesma linguagem:** loja (o livro-caixa do mercador), diálogo (uma tira de papel com o retrato), baú, morte.
+**Ficam do Minecraft:** opções, menu de pausa e tudo do criativo.
+
+### 6.1 Como fazer
+- **Forja primeiro, Java depois**, como nos cartazes: `art/forge/gui` desenha página, moldura, lugar, botão, fita e ícone; escreve um `layout.json` que a prévia e o
+  jogo leem; o usuário aprova a imagem antes do Java.
+- **Uma caixa de peças no cliente** (`client/ui`): página, lugar de item, lugar de skill, botão, fita, rolagem, ficha. Nenhuma tela usa mais o `Button` do Minecraft
+  nem retângulo de cor chapada, que é o que as telas de hoje são.
+- **Fonte de corpo própria:** o letreiro só tem maiúsculas. Falta desenhar minúsculas e acentos. A fonte do Minecraft é o que mais denuncia "tela de mod".
+- **Tamanho próprio:** as telas escolhem a escala inteira que cabe na janela, sem depender da escala de interface do Minecraft, para o pixel nunca sair torto.
+- Português e inglês desde o começo.
+
+## 7. Etapas
+
+Cada uma termina compilada, com commit e roteiro de teste. A ordem põe o alívio na luta antes da beleza.
+
+| Etapa | O que entra | Portão |
+|---|---|---|
+| **T0. Medir a mão** | O bot ganha dedos: apertar uma tecla tira a direção daquele dedo por alguns ticks, e de 5 a 9 tira todas. O Campeão nos níveis 20 e 50, com a mão livre de hoje, com 1 a 9 e com o sugerido, em mais de um valor de ticks. | Um número para o custo da mão. **Se for pequeno, o diagnóstico está errado** e se procura outra causa antes da T2. |
+| **T1. Alívio** | Tecla própria para cada lugar de skill e para o item rápido (a poção sem sair do modo), com a cara de hoje. O modo ainda existe; a tecla dele vai do R para o H. | O usuário luta com o Campeão. |
+| **T2. Duas skills por tecla** | A regra da 3.2, na barra e na árvore. | Joga-se com 8 teclas sem pensar nelas. |
+| **T3. Forja da interface** | Página, metal, peças, fonte de corpo. Só prévia. | O usuário aprova as imagens. |
+| **T4. O caderno e o fim dos modos** | Personagem, mochila, cinto, teclas e baú; a seção 4 inteira. É a maior. | Uma sessão de jogo sem abrir tela do Minecraft: lutar, colher, forjar, vender. |
+| **T5. HUD de luta** | A seção 6, metal. | O Campeão de novo. |
+| **T6. As outras telas** | Skills, diário, ofícios, loja, diálogo, morte. | Nenhuma tela antiga sobra. |
+| **T7. O chefe de novo** | Só agora os números do Campeão, com o bot de dedos no layout novo. | O contrato do `BALANCO_COMBATE.md` §5. |
+
+A T0 precisa de uma máquina com Java. A T1 não depende dela: tecla livre é melhor de qualquer jeito.
+
+## 8. Fora daqui
+- Controle de videogame. Com 8 lugares e pares ele cabe um dia.
+- Mira travada no alvo.
+- Guardar a arma nas costas fora de luta.
+- O jogo de elementos do Elementalista (seção 2).
+
+## 9. Em aberto (com a proposta)
+1. **Classe e build** com que o usuário perde no 50, e de que morre. Se for Mago, a falta de esquiva pesa tanto quanto as teclas.
+2. **Mouse com botões laterais?** Muda o sugerido.
+3. **A segunda skill da tecla:** a regra da 3.2 está boa? *Proposta: sim, opcional.*
+4. **O caderno** como linguagem de todas as telas? *Proposta: sim, papel para ler e metal para lutar.*

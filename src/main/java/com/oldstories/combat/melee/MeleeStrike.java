@@ -261,7 +261,7 @@ public final class MeleeStrike {
     }
 
     /** Quem o golpe pode ferir: mobs (não jogadores enquanto o JcJ não está decidido, nem NPCs, nem os bichos dele). */
-    static boolean isTarget(Player player, LivingEntity e) {
+    public static boolean isTarget(Player player, LivingEntity e) {
         if (e == player || !e.isAlive() || !e.isAttackable() || e.isInvulnerable() || e instanceof Player
                 || e instanceof NpcEntity || e instanceof ArmorStand || player.isAlliedTo(e)) {
             return false;

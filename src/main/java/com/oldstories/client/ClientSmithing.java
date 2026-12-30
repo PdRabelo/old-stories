@@ -235,6 +235,11 @@ public final class ClientSmithing {
         PacketDistributor.sendToServer(new StrikePayload(index, judgment));
     }
 
+    /** A câmera está travada na peça (a câmera de ombro solta o olhar enquanto isso). */
+    public static boolean isViewLocked() {
+        return locked;
+    }
+
     /** A câmera travada; na amolação, o mouse na vertical move o marcador antes de a câmera voltar. */
     public static void onFrame(RenderFrameEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();

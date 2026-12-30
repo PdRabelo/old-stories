@@ -24,10 +24,11 @@ public final class DodgeImpulse {
      *
      * @param forward impulso para a frente do tick anterior ({@code input.forwardImpulse})
      * @param strafe  impulso para a esquerda do tick anterior ({@code input.leftImpulse})
+     * @param yaw     para onde "para a frente" aponta: o olhar, ou a câmera de ombro solta dele
      * @return verdadeiro se o impulso saiu (aí o cliente manda o pedido ao servidor)
      */
-    public static boolean tryApply(Player player, Gate gate, float forward, float strafe, float stamina,
-                                   float dodgeDistance, float costReduction) {
+    public static boolean tryApply(Player player, Gate gate, float forward, float strafe, float yaw,
+                                   float stamina, float dodgeDistance, float costReduction) {
         if (player.isSpectator() || player.getAbilities().flying
                 || com.oldstories.combat.melee.WeaponEffects.isStunned(player)) {
             return false;                     // atordoado (guarda quebrada) não esquiva
@@ -38,19 +39,19 @@ public final class DodgeImpulse {
             return false;
         }
         gate.lastDodgeGameTime = now;
-        apply(player, forward, strafe, dodge.speed() * (1.0 + dodgeDistance / 100.0));   // AGI: mais longe
+        apply(player, forward, strafe, yaw, dodge.speed() * (1.0 + dodgeDistance / 100.0));   // AGI: mais longe
         return true;
     }
 
     /** Impulso na direção em que o jogador está andando (para trás, se estiver parado). */
-    public static void apply(Player player, float forward, float strafe, double speed) {
+    public static void apply(Player player, float forward, float strafe, float facing, double speed) {
         if (Math.abs(forward) < 0.01F && Math.abs(strafe) < 0.01F) {
             forward = -1F;
         }
         double length = Math.sqrt(forward * forward + strafe * strafe);
         double localX = strafe / length;
         double localZ = forward / length;
-        double yaw = Math.toRadians(player.getYRot());
+        double yaw = Math.toRadians(facing);
         double sin = Math.sin(yaw);
         double cos = Math.cos(yaw);
         double worldX = localX * cos - localZ * sin;

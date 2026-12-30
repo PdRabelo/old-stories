@@ -311,7 +311,7 @@ As skills do Guerreiro começam depois da CC2 e do motor da árvore do Mago (`CL
   animação. Com área de verdade, errar o espaço já é errar. Proposta: manter a evasão só em mobs que aparam com
   animação (o Campeão, duelistas), não como dado em todo mob.
 - **Mira:** o golpe sai para onde a câmera olha. Falta decidir se tem um puxão leve para o alvo no início do golpe ou
-  uma trava de alvo.
+  uma trava de alvo. (Em terceira pessoa a mira tem câmera própria: `docs/CAMERA_OMBRO.md`.)
 - **Mob voando:** arco horizontal não pega mob alto; lança e estocada pegam pela inclinação. Ver se basta.
 - **PvP** (GDD §8: em aberto): bloqueio e efeitos em jogador.
 - **Peso da armadura** (placas mais lentas na stamina): não entrou; só se fizer falta.

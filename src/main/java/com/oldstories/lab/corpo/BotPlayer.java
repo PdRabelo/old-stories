@@ -320,7 +320,7 @@ public class BotPlayer extends ServerPlayer {
         }
         if (frame.dodge() && viewStats.getOrDefault("can_dodge", 0F) > 0F && melee.canDodge(0) && (dash == null || dash.canDodge())
                 && (windup == null || windup.canDodge()) && (leap == null || leap.canDodge()) && DodgeImpulse.tryApply(this, dodgeGate, input.forwardImpulse,
-                input.leftImpulse, viewStamina, viewDodgeDistance,
+                input.leftImpulse, getYRot(), viewStamina, viewDodgeDistance,
                 viewStats.getOrDefault("dodge_cost_reduction", 0F))) {
             tickEvents.add("esquiva");
             melee.dodged(meleeListener);

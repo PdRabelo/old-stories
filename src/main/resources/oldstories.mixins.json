@@ -7,8 +7,13 @@
     "RangedAttributeAccessor"
   ],
   "client": [
+    "client.CameraMixin",
+    "client.EntityMixin",
+    "client.EntityRenderDispatcherMixin",
     "client.GameRendererMixin",
-    "client.ItemInHandRendererMixin"
+    "client.GuiMixin",
+    "client.ItemInHandRendererMixin",
+    "client.LivingEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

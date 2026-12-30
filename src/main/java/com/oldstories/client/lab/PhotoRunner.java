@@ -4,18 +4,24 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.oldstories.OldStories;
 import com.oldstories.lab.Lab;
 
+import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -32,6 +38,11 @@ import net.neoforged.neoforge.common.NeoForge;
  * ({@code -Doldstories.foto.dir}) e com mais campos: {@code "limpo": true} esconde a interface e a mão, {@code "fov"}
  * muda a lente, {@code "visao"} a distância em chunks e {@code "paisagem": segundos} espera, até esse limite, a paisagem inteira aparecer. Se o limite chega
  * antes, a foto sai assim mesmo e {@code <nome>.falta} diz quantos chunks faltavam.
+ *
+ * <p>Para conferir a câmera ({@code lab foto camera_ombro}): {@code "camera"} ({@code first_person}, {@code third_person_back},
+ * {@code third_person_front}), {@code "girar": [guinada, inclinação]} em graus, pelo mesmo caminho do mouse, {@code "teclas"}
+ * seguradas até o próximo pedido, {@code "clicar"} (nomes das teclas), {@code "espera"} em ticks antes da foto e
+ * {@code "medir": true}, que grava {@code <nome>.json} com a câmera, os olhos, o olhar e o que está sob a mira.
  */
 final class PhotoRunner {
     private PhotoRunner() {}
@@ -40,6 +51,7 @@ final class PhotoRunner {
     private static final int STILL_TICKS = 30;
 
     private static JsonObject pending;
+    private static int delay;
     private static int waited, still, lastLoaded, lastRendered, missing;
 
     static Path worldDir() {
@@ -72,6 +84,9 @@ final class PhotoRunner {
                 return;
             }
             if (pending != null) {
+                if (--delay > 0) {
+                    return;
+                }
                 if (pending.has("paisagem")) {
                     hold(mc, player);
                     if (!landscapeReady(mc, player, pending.get("paisagem").getAsInt() * 20)) {
@@ -84,6 +99,10 @@ final class PhotoRunner {
                 }
                 try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
                     image.writeToFile(dir().resolve(pending.get("nome").getAsString() + ".png"));
+                }
+                if (pending.has("medir")) {
+                    Files.writeString(dir().resolve(pending.get("nome").getAsString() + ".json"),
+                            measure(mc, player).toString(), StandardCharsets.UTF_8);
                 }
                 pending = null;
                 Files.deleteIfExists(dir().resolve("pedir.json"));
@@ -102,7 +121,12 @@ final class PhotoRunner {
                 if (pending.has("visao")) {
                     mc.options.renderDistance().set(pending.get("visao").getAsInt());
                 }
+                if (pending.has("camera")) {
+                    mc.options.setCameraType(CameraType.valueOf(pending.get("camera").getAsString().toUpperCase(Locale.ROOT)));
+                }
+                delay = pending.has("espera") ? pending.get("espera").getAsInt() : 0;
                 look(player);
+                keys(mc, player);
             }
         } catch (IOException | RuntimeException e) {
             OldStories.LOGGER.error("lab: a foto falhou", e);
@@ -118,6 +142,48 @@ final class PhotoRunner {
             player.xRotO = player.getXRot();
             player.yRotO = player.getYRot();
         }
+    }
+
+    private static void keys(Minecraft mc, LocalPlayer player) {
+        if (pending.has("girar")) {
+            var by = pending.getAsJsonArray("girar");
+            player.turn(by.get(0).getAsDouble() / 0.15, by.get(1).getAsDouble() / 0.15);
+        }
+        for (KeyMapping key : mc.options.keyMappings) {
+            JsonPrimitive name = new JsonPrimitive(key.getName());
+            if (pending.has("teclas")) {
+                key.setDown(pending.getAsJsonArray("teclas").contains(name));
+            }
+            if (pending.has("clicar") && pending.getAsJsonArray("clicar").contains(name)) {
+                KeyMapping.click(key.getKey());
+            }
+        }
+    }
+
+    private static JsonObject measure(Minecraft mc, LocalPlayer player) {
+        var camera = mc.gameRenderer.getMainCamera();
+        JsonObject o = new JsonObject();
+        o.add("camera", vec(camera.getPosition()));
+        o.addProperty("camera_yaw", camera.getYRot());
+        o.addProperty("camera_pitch", camera.getXRot());
+        o.add("olhos", vec(player.getEyePosition()));
+        o.add("pes", vec(player.position()));
+        o.addProperty("yaw", player.getYRot());
+        o.addProperty("pitch", player.getXRot());
+        HitResult hit = mc.hitResult;
+        o.addProperty("alvo", hit == null ? "" : hit.getType().name().toLowerCase(Locale.ROOT));
+        if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
+            o.add("bloco", vec(Vec3.atLowerCornerOf(block.getBlockPos())));
+        }
+        return o;
+    }
+
+    private static JsonArray vec(Vec3 v) {
+        JsonArray a = new JsonArray();
+        a.add(v.x);
+        a.add(v.y);
+        a.add(v.z);
+        return a;
     }
 
     /** Quem usa o computador durante a espera não estraga a foto: fecha o menu, solta teclas e mouse e refaz a mira. */

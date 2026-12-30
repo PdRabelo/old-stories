@@ -3,6 +3,9 @@ package com.oldstories.client;
 import java.util.Set;
 
 import com.oldstories.OldStories;
+import com.oldstories.client.camera.AimObstacleHud;
+import com.oldstories.client.camera.CameraConfig;
+import com.oldstories.client.camera.ShoulderCamera;
 import com.oldstories.client.hud.QuestTrackerHud;
 import com.oldstories.client.hud.SkillBarHud;
 import com.oldstories.client.hud.StatsHud;
@@ -159,6 +162,9 @@ public class OldStoriesClient {
     public OldStoriesClient(IEventBus modEventBus, ModContainer modContainer) {
         // Configuração do cliente dos efeitos V2 (config/oldstories-fx-client.toml) e a tela Mods → Configurar
         modContainer.registerConfig(ModConfig.Type.CLIENT, FxConfig.SPEC, "oldstories-fx-client.toml");
+        modContainer.registerConfig(ModConfig.Type.CLIENT, CameraConfig.SPEC, "oldstories-camera-client.toml");
+        modEventBus.addListener((ModConfigEvent.Loading e) -> CameraConfig.onConfig(e));
+        modEventBus.addListener((ModConfigEvent.Reloading e) -> CameraConfig.onConfig(e));
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modEventBus.addListener((ModConfigEvent.Loading e) -> FxConfig.onConfig(e));
         modEventBus.addListener((ModConfigEvent.Reloading e) -> FxConfig.onConfig(e));
@@ -175,6 +181,12 @@ public class OldStoriesClient {
         modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> com.oldstories.client.melee.BodyAnchorLayer.register(e));
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onLoggingOut);
+        // câmera de ombro (docs/CAMERA_OMBRO.md): antes de quem lê o olhar no tick e no quadro, e antes do tremor
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onClientTickPre);
+        NeoForge.EVENT_BUS.addListener(ShoulderCamera::onClientTickPost);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onRenderFrame);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onCameraAngles);
+        NeoForge.EVENT_BUS.addListener(AimObstacleHud::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(HarvestSparkle::onClientTick);
@@ -190,7 +202,7 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(FxClientCommands::register);     // /osfx (depuração dos efeitos V2)
         NeoForge.EVENT_BUS.addListener(ClientSmithing::onClientTick);       // mini-jogos da ferraria
         NeoForge.EVENT_BUS.addListener(ClientSmithing::onInput);
-        NeoForge.EVENT_BUS.addListener(ClientSmithing::onFrame);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ClientSmithing::onFrame);   // a trava vem antes da câmera
         NeoForge.EVENT_BUS.addListener(ClientSmithing::onFov);
         NeoForge.EVENT_BUS.addListener(CombatModeHandRenderer::onRenderHand);
         com.oldstories.client.lab.ConformanceRunner.init();   // só no cliente de laboratório (LAB_COMBATE 4.8)
@@ -264,6 +276,7 @@ public class OldStoriesClient {
                 com.oldstories.client.melee.MeleeReachHud::render);                       // alcance do golpe
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.hud.ChargeHud.ID,
                 com.oldstories.client.hud.ChargeHud::render);                             // carga da Lança de Pedra
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, AimObstacleHud.ID, AimObstacleHud::render);   // câmera de ombro
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, FxClient.SCREEN_LAYER, FxClient::renderScreen);   // clarão V2
         event.registerAboveAll(FxDebug.LAYER, FxDebug::render);                                                   // /osfx debug
     }
@@ -323,6 +336,7 @@ public class OldStoriesClient {
         ClientWorkshop.reset();
         ClientRental.reset();
         ClientSmithing.reset();
+        ShoulderCamera.reset();
         ClientSmithKnowledge.clear();
         FxClient.reset();
         com.oldstories.client.melee.ClientMelee.reset();

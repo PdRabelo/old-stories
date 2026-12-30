@@ -55,6 +55,7 @@ PROPRIEDADES = {
 }
 
 OPCOES_CLIENTE = {
+    "lang": "pt_br",
     "pauseOnLostFocus": "false",
     "autoJump": "false",
     "renderDistance": "6",

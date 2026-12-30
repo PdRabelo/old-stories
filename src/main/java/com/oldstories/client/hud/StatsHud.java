@@ -103,7 +103,7 @@ public final class StatsHud {
         int points = ClientStatsCache.unspentPoints();
         if (points > 0) {
             Component pointsText = Component.translatable("hud.oldstories.points", points,
-                    ClientKeys.CHARACTER_SCREEN.getTranslatedKeyMessage());
+                    ClientKeys.BAG.getTranslatedKeyMessage());
             graphics.drawString(font, pointsText, x, textY, COLOR_POINTS, true);
             x += font.width(pointsText) + 6;
         }
@@ -111,7 +111,7 @@ public final class StatsHud {
         int skillPoints = com.oldstories.client.ClientSkillTree.freePoints();
         if (skillPoints > 0) {
             Component skillText = Component.translatable("hud.oldstories.skill_points", skillPoints,
-                    ClientKeys.CHARACTER_SCREEN.getTranslatedKeyMessage());
+                    ClientKeys.SKILLS.getTranslatedKeyMessage());
             graphics.drawString(font, skillText, x, textY, COLOR_SKILL_POINTS, true);
         }
     }

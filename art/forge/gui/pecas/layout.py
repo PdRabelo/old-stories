@@ -35,7 +35,9 @@ LAYOUT = {
     },
     "teclas": {
         "tecla": 46, "passo": 50, "inicio": [E0 + 26, 112], "recuos": [0, 24, 36, 60], "polegar_y": 312,
-        "mouse": [E1 - 92, 178, 76, 122], "dedos_y": 364, "botoes_y": 471,
+        "fileiras": ["12345", "QWER", "ASDF", "ZXCV"], "polegar": [312, 74, 168],                                          # y, largura do Alt e do espaço
+        "mouse": [E1 - 92, 178, 76, 122], "dedos_y": 364, "caixa": [E0 + 5, 382], "fora": [E0 + 14, 412], "botoes_y": 471,
+        "ficha": [D0, 362, 386, 112],
         "skills": [D0 + 16, 108, 62, 64], "skills_lugar": 44, "par_y": 248, "primeira": [D0 + 62, 264, 56, 56], "segunda": [D1 - 118, 264, 56, 56],
     },
     "luta": {

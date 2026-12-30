@@ -2,8 +2,7 @@ package com.oldstories.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.oldstories.client.camera.ShoulderCamera;
-import com.oldstories.client.screen.CharacterTabs;
-import com.oldstories.client.screen.QuestJournalScreen;
+import com.oldstories.client.notebook.NotebookPage;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.DodgeImpulse;
 import com.oldstories.network.DodgePayload;
@@ -12,15 +11,12 @@ import com.oldstories.network.ToggleWorkshopPayload;
 import com.oldstories.network.UseSkillPayload;
 import com.oldstories.player.ClassDefinition;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Teclas do mod. Podem ser trocadas em Opções > Controles. As de luta (skills, itens rápidos, usar) estão em {@link FightKeys}. */
@@ -29,11 +25,14 @@ public final class ClientKeys {
 
     public static final String CATEGORY = "key.categories.oldstories";
 
-    public static final KeyMapping CHARACTER_SCREEN =
-            new KeyMapping("key.oldstories.character", InputConstants.KEY_K, CATEGORY);
-    /** A aba de skills direto (sem tecla de fábrica: o K abre a janela na última aba usada). */
-    public static final KeyMapping SKILL_TREE =
-            new KeyMapping("key.oldstories.skill_tree", InputConstants.UNKNOWN.getValue(), CATEGORY);
+    /** O caderno, na última página aberta. A lista de jogadores do Minecraft sai do caminho ({@link #hidesPlayerList}). */
+    public static final KeyMapping NOTEBOOK =
+            new KeyMapping("key.oldstories.notebook", InputConstants.KEY_TAB, CATEGORY);
+    public static final KeyMapping SKILLS =
+            new KeyMapping("key.oldstories.skills", InputConstants.KEY_K, CATEGORY);
+    /** A página das teclas direto: sem tecla de fábrica, abre pela fita. */
+    public static final KeyMapping KEYS =
+            new KeyMapping("key.oldstories.keys", InputConstants.UNKNOWN.getValue(), CATEGORY);
     /** O R virou tecla de skill. O nome é novo de propósito: o antigo guardaria o R no options.txt de quem já jogava. */
     public static final KeyMapping TOGGLE_COMBAT =
             new KeyMapping("key.oldstories.toggle_combat", InputConstants.KEY_H, CATEGORY);
@@ -44,7 +43,7 @@ public final class ClientKeys {
     /** Sai do modo oficina, ou entra na oficina mais perto (docs/OFICIOS_FERRARIA.md 6.4). */
     public static final KeyMapping WORKSHOP =
             new KeyMapping("key.oldstories.workshop", InputConstants.KEY_G, CATEGORY);
-    /** O inventário, também no modo de combate, em que o E é uma skill. */
+    /** A página do personagem, com a mochila. O E, que no Minecraft abre o inventário, é uma skill. */
     public static final KeyMapping BAG =
             new KeyMapping("key.oldstories.bag", InputConstants.KEY_I, CATEGORY);
 
@@ -57,8 +56,9 @@ public final class ClientKeys {
     }
 
     public static void register(RegisterKeyMappingsEvent event) {
-        event.register(CHARACTER_SCREEN);
-        event.register(SKILL_TREE);
+        event.register(NOTEBOOK);
+        event.register(SKILLS);
+        event.register(KEYS);
         event.register(TOGGLE_COMBAT);
         event.register(DODGE);
         event.register(QUEST_JOURNAL);
@@ -79,12 +79,8 @@ public final class ClientKeys {
         if (player == null || !com.oldstories.client.melee.ClientMelee.canDodge()) {
             return;
         }
-        if (ClientStatsCache.stat("can_dodge") <= 0F) {
-            if (ClientStatsCache.hasData()) {
-                player.displayClientMessage(Component.translatable("message.oldstories.no_dodge")
-                        .withStyle(ChatFormatting.GRAY), true);
-            }
-            return;                                   // a esquiva é da classe (class/*.json, "stats")
+        if (!FightKeys.canDodge()) {
+            return;                                   // a esquiva é da classe (class/*.json, "stats"): sem ela, a tecla é da 10ª skill
         }
         if (DodgeImpulse.tryApply(player, DODGE_GATE, player.input.forwardImpulse, player.input.leftImpulse,
                 ShoulderCamera.moveYaw(player, player.getYRot()), ClientStatsCache.stamina(), ClientStatsCache.stat("dodge_distance"),
@@ -192,42 +188,37 @@ public final class ClientKeys {
         ClientSkillState.tick();
         ClientDamageNumbers.tick();
         ClientTarget.tick(mc);
-        while (CHARACTER_SCREEN.consumeClick()) {
-            if (mc.player != null && mc.screen == null) {
-                mc.setScreen(CharacterTabs.openLast());
+        boolean free = mc.player != null && mc.screen == null && mc.gameMode != null;
+        while (NOTEBOOK.consumeClick()) {
+            if (free && mc.screen == null) {
+                NotebookPage.openLast();
             }
         }
-        while (SKILL_TREE.consumeClick()) {
-            if (mc.player != null && mc.screen == null) {
-                mc.setScreen(CharacterTabs.create(CharacterTabs.Tab.SKILLS));
-            }
-        }
-        while (BAG.consumeClick()) {
-            if (mc.player != null && mc.screen == null && mc.gameMode != null) {
-                openInventory(mc);
-            }
-        }
-        while (QUEST_JOURNAL.consumeClick()) {
-            if (mc.player != null && mc.screen == null) {
-                mc.setScreen(new QuestJournalScreen());
+        openWith(mc, SKILLS, NotebookPage.SKILLS, free);
+        openWith(mc, KEYS, NotebookPage.KEYS, free);
+        openWith(mc, BAG, NotebookPage.CHARACTER, free);
+        openWith(mc, QUEST_JOURNAL, NotebookPage.DIARY, free);
+    }
+
+    private static void openWith(Minecraft mc, KeyMapping key, NotebookPage page, boolean free) {
+        while (key.consumeClick()) {
+            if (free && mc.screen == null) {
+                page.open();
             }
         }
     }
 
+    /** A lista de jogadores do Minecraft mora na mesma tecla do caderno: não aparece, a menos que mude de tecla. */
+    public static boolean hidesPlayerList(Minecraft mc) {
+        return mc.options.keyPlayerList.getKey().equals(NOTEBOOK.getKey());
+    }
+
     /** Como o E do jogo: montado, quem abre é o servidor. */
-    private static void openInventory(Minecraft mc) {
+    public static void openInventory(Minecraft mc) {
         if (mc.gameMode.isServerControlledInventory()) {
             mc.player.sendOpenInventory();
         } else {
             mc.setScreen(new InventoryScreen(mc.player));
-        }
-    }
-
-    /** A tecla que abriu o inventário também o fecha. Só chega aqui o que a tela não usou (a busca de receitas usa as letras). */
-    public static void onScreenKey(ScreenEvent.KeyPressed.Post event) {
-        if (event.getScreen() instanceof InventoryScreen && BAG.matches(event.getKeyCode(), event.getScanCode())) {
-            event.getScreen().onClose();
-            event.setCanceled(true);
         }
     }
 }

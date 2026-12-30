@@ -298,12 +298,12 @@ Três distâncias, cada uma com o seu papel (2026-12-22, a pedido do usuário; J
 
 ## 8. HUD
 
-- **Tela da árvore** (tecla K; segue o padrão da `CharacterScreen` dos atributos): abas por classe (Mago, e a 2ª
+- **Tela da árvore** (tecla K): abas por classe (Mago, e a 2ª
   quando houver). Nós ligados por linhas, bolinhas de rank, nó trancado com os pré-requisitos que faltam, cadeado de
   quest/santuário. Clique gasta um ponto (com confirmação). Pontos livres no topo.
 - **Dica do nó:** o que a skill faz, valor atual → próximo rank, próximo marco, custo, recarga, alcance, e "combina
   com: …".
-- **Barra de skills montada pelo jogador:** arrastar da árvore para os slots 1–9 do modo de combate. Fica salva no
+- **Barra de skills montada pelo jogador:** arrastar para as teclas (`INTERFACE_COMBATE.md` 3), na árvore ou na página das teclas. Fica salva no
   jogador. O `skill_bar` do JSON da classe vira só a barra sugerida na troca de classe.
 - **No combate:** cargas do Projétil e do Piscar no ícone; barra de carga da Lança de Pedra; ícones de estado
   (Molhado, Queimando, No ar, Rachado) em cima do mob.

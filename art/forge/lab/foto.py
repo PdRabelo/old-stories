@@ -4,6 +4,8 @@
     python -m forge lab foto teclas_luta        as teclas de luta: skills, item rápido, usar, escudo
     python -m forge lab foto duas_skills        duas skills por tecla, as teclas que acendem e a barra na árvore
     python -m forge lab foto lugares            os papéis do inventário: pegar, equipar, colher, construir, oficina
+    python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
+    python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
 O servidor sem tela mede a luta, mas não vê: a fita que cai, a cor do chat, a barra do chefe. Aqui o Python monta a cena
@@ -35,6 +37,23 @@ class Estudio:
     def como(self, texto: str) -> str:
         """O comando na pele do jogador, no lugar dele."""
         return self.cmd(f"execute as {self.j} at {self.j} run {texto}")
+
+    def itens(self) -> dict[int, str]:
+        """Lugar -> item do jogador, no servidor (a mão esquerda é o -106 do save)."""
+        fora, fundo, raso = {}, 0, ""
+        texto = self.cmd(f"data get entity {self.j} Inventory")
+        for c in texto[texto.index("["):]:
+            if c == "}":
+                fundo -= 1
+                if fundo == 0:                       # fechou um item: só o que é dele, sem os componentes
+                    s, i = re.search(r"Slot: (-?\d+)b", raso), re.search(r'id: "[a-z_]+:([a-z_0-9]+)"', raso)
+                    fora[int(s.group(1))] = i.group(1)
+                    raso = ""
+            elif c == "{":
+                fundo += 1
+            elif fundo == 1:
+                raso += c
+        return fora
 
     def onde(self, quem: str) -> tuple[float, float, float] | None:
         r = self.como(f"data get entity {quem} Pos")
@@ -311,7 +330,7 @@ def teclas_luta(e: Estudio) -> None:
     for c in ("class set oldstories:warrior", "setlevel 50", "skill reset", "skill learn oldstories:war_cry 5",
               "skill learn oldstories:crushing_blow 5", "skill learn oldstories:warrior_charge 3"):
         e.como(f"oldstories {c}")
-    for n in range(1, 10):
+    for n in range(1, 11):
         e.como(f"oldstories skill bar {n}")
     for n, s in ((2, "warrior_charge"), (4, "war_cry"), (9, "crushing_blow")):
         e.como(f"oldstories skill bar {n} oldstories:{s}")
@@ -353,7 +372,7 @@ def teclas_luta(e: Estudio) -> None:
     m = aperta("5_vazia", K + "quick_4", ticks=4)
     confere("lugar rápido vazio não faz nada", m["usando"] == "" and m["casa"] == 0, m["casa"])
     m = aperta("5_i", K + "bag", ticks=4)
-    confere("I abre o inventário", m["tela"] == "InventoryScreen", m["tela"])
+    confere("I abre a mochila", m["tela"] == "BagScreen", m["tela"])
     e.foto("5_fecha", fechar=True, ticks=2)
 
     # o botão lateral, que nem todo mouse tem, e o direito
@@ -367,7 +386,7 @@ def teclas_luta(e: Estudio) -> None:
     confere("botão direito solta a skill 9, e não abre o baú", m["recargas"][8] > 0 and m["tela"] == "", (m["recargas"][8], m["tela"]))
     time.sleep(1.5)
     m = aperta("7_usar", K + "use", ticks=8, olhar=[0.5, 122.4, 2.06])
-    confere("F abre o baú", m["tela"] == "ContainerScreen", m["tela"])
+    confere("F abre o baú", m["tela"] == "BagScreen" and "bau_0" in m["caderno"], m["tela"])
     e.foto("7_fecha", fechar=True, ticks=2)
     e.cmd("setblock 0 122 2 air")
     e.cmd(f"item replace entity {j} weapon.offhand with oldstories:ford_shield")
@@ -386,7 +405,7 @@ def teclas_luta(e: Estudio) -> None:
     m = aperta("9_dois", "key.hotbar.3", ticks=4)
     confere("construindo, 3 troca a mão", m["casa"] == 2 and m["recargas"][2] == 0, m["casa"])
     m = aperta("9_inventario", "key.inventory", ticks=4)
-    confere("construindo, E abre o inventário", m["tela"] == "InventoryScreen", m["tela"])
+    confere("construindo, E abre a mochila", m["tela"] == "BagScreen", m["tela"])
     e.foto("9_fecha", fechar=True, ticks=2)
     aperta("9_larga", "key.drop", ticks=6)
     confere("construindo, Q larga o item", "count: 4" in e.cmd(f"data get entity {j} Inventory[{{Slot:2b}}]"), casa(2))
@@ -408,15 +427,7 @@ def lugares(e: Estudio) -> None:
             falhas.append(nome)
 
     def tudo() -> dict[int, str]:
-        """Lugar -> item, no servidor (a mão esquerda é o -106 do save)."""
-        r = e.cmd(f"data get entity {j} Inventory")
-        r = re.sub(r"components: \{.*?\}(?=, |\})", "", r) if "components" in r else r
-        fora = {}
-        for pedaco in re.findall(r"\{[^{}]*\}", r):
-            s, i = re.search(r"Slot: (-?\d+)b", pedaco), re.search(r'id: "[a-z_]+:([a-z_0-9]+)"', pedaco)
-            if s and i:
-                fora[int(s.group(1))] = i.group(1)
-        return fora
+        return e.itens()
 
     def na_mao() -> int:
         return int(re.search(r"(\d+)\s*$", e.cmd(f"data get entity {j} SelectedItemSlot")).group(1))
@@ -586,6 +597,265 @@ def lugares(e: Estudio) -> None:
     print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
 
 
+# --- O caderno (docs/INTERFACE_COMBATE.md 5) ---
+
+def caderno(e: Estudio) -> None:
+    """A página do personagem do jeito que se usa: arrastar, clicar, o botão direito, as teclas, girar o corpo, gastar pontos, o baú."""
+    j, falhas = e.j, []
+    K = "key.oldstories."
+    ESQ, DIR = 0, 1
+    m: dict = {}
+
+    def confere(nome: str, certo: bool, conta) -> None:
+        print(f"  {'ok   ' if certo else 'FALHA'} {nome}: {conta}", flush=True)
+        if not certo:
+            falhas.append(nome)
+
+    def mede(nome: str, **mais) -> dict:
+        nonlocal m
+        m = e.medir(nome, **{"ticks": 4, **mais})
+        return m
+
+    def ponto(nome: str) -> list[float]:
+        return m["caderno"][nome]
+
+    def clica(foto: str, nome: str, botao: int = 0, **mais) -> dict:
+        return mede(foto, clique=[*ponto(nome), botao], **mais)
+
+    def arrasta(foto: str, de: str, para: str, **mais) -> dict:
+        return mede(foto, arrastar=[*ponto(de), *ponto(para)], **mais)
+
+    def tudo() -> dict[int, str]:
+        return e.itens()
+
+    e.cmd(f"gamemode survival {j}")
+    e.cmd("time set 6000")
+    e.cmd("gamerule announceAdvancements false")
+    e.cmd("forceload add -32 -32 32 48")
+    e.cmd("fill -12 120 -10 12 120 20 grass_block")
+    e.cmd("fill -12 121 -10 12 128 20 air")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    e.como("oldstories class set oldstories:warrior")
+    e.como("oldstories setlevel 32")
+    e.cmd(f"clear {j}")
+    for item in ("oldstories:ford_sword", "oldstories:iron_war_axe", "oldstories:ford_shield", "oldstories:ford_greatsword", "bread 12", "potion[potion_contents={potion:healing}]",
+                 "cooked_beef 5", "oldstories:harvest_pick", "iron_helmet", "iron_chestplate", "iron_ingot 34", "oldstories:veil_dust 18", "dirt 40", "oldstories:veil_staff"):
+        e.cmd(f"give {j} {item}")
+    time.sleep(0.3)
+    t = tudo()
+    onde = lambda i: next((k for k, v in tudo().items() if v == i), None)
+
+    # a página, nas duas escalas
+    mede("0_janela", janela=[1856, 1010], camera="first_person", ticks=10)
+    mede("1_personagem", clicar=[K + "notebook"], ticks=10)
+    confere("Tab abre o caderno na página do personagem", m["tela"] == "BagScreen" and "lugar_0" in m["caderno"], m["tela"])
+    mede("1_machado", mouse=ponto(f"lugar_{onde('iron_war_axe')}"), ticks=4)
+    mede("1_espadao", mouse=ponto(f"lugar_{onde('ford_greatsword')}"), ticks=4)
+    mede("1_pocao", mouse=ponto(f"lugar_{onde('potion')}"), ticks=4)
+
+    # clicar e arrastar
+    a = onde("iron_war_axe")
+    arrasta("2_na_mao", f"lugar_{a}", "lugar_0")
+    t = tudo()
+    confere("arrastar o machado para a mão troca com a espada", t.get(0) == "iron_war_axe" and t.get(a) == "ford_sword", (t.get(0), t.get(a)))
+    clica("2_escudo", f"lugar_{onde('ford_shield')}", DIR)
+    confere("botão direito põe o escudo", tudo().get(-106) == "ford_shield", tudo().get(-106))
+    clica("2_elmo", f"lugar_{onde('iron_helmet')}", DIR)
+    arrasta("2_peito", f"lugar_{onde('iron_chestplate')}", "corpo", ticks=6)
+    t = tudo()
+    confere("elmo no direito, peitoral solto em cima do corpo", t.get(103) == "iron_helmet" and t.get(102) == "iron_chestplate", (t.get(103), t.get(102)))
+    d = onde("dirt")
+    arrasta("2_terra", f"lugar_{d}", "lugar_1")
+    confere("terra não entra no cinto", tudo().get(d) == "dirt" and m["caderno"]["no_mouse"] == "", (tudo().get(d), m["caderno"]["no_mouse"]))
+    clica("2_pega", f"lugar_{d}")
+    confere("um clique pega", "dirt" in m["caderno"]["no_mouse"], m["caderno"]["no_mouse"])
+    clica("2_solta", "lugar_35")
+    confere("outro clique solta", m["caderno"]["no_mouse"] == "" and tudo().get(35) == "dirt", tudo().get(35))
+    clica("2_divide", "lugar_35", DIR)
+    confere("o direito num material pega metade", "dirt" in m["caderno"]["no_mouse"] and tudo().get(35) == "dirt", m["caderno"]["no_mouse"])
+    clica("2_larga", "fora")
+    confere("soltar fora do caderno joga no chão", m["caderno"]["no_mouse"] == "" and "passed" in e.cmd("execute if entity @e[type=item]"), m["caderno"]["no_mouse"])
+    p = onde("potion")
+    mede("2_mira_pocao", mouse=ponto(f"lugar_{p}"))
+    mede("2_tecla", mouse=ponto(f"lugar_{p}"), tecla_tela=90)
+    confere("Z em cima da poção põe no lugar do Z", tudo().get(1) == "potion", tudo().get(1))
+    clica("2_arruma", "arruma")
+    mochila = [v for k, v in sorted(tudo().items()) if 9 <= k < 36]
+    confere("arrumar põe o equipamento na frente", mochila[:1] == ["ford_greatsword"] or mochila[0] in ("ford_sword", "ford_greatsword", "veil_staff"), mochila)
+    clica("3_filtro", "filtro_gear", mouse=ponto("fora"))
+    clica("3_tudo", "filtro_all")
+
+    # o corpo gira
+    x, y = ponto("corpo")
+    mede("3_gira", arrastar=[x, y, x + 60, y], ticks=8)
+    clica("3_duas_maos", f"lugar_{onde('ford_greatsword')}", DIR)
+    confere("o espadão ocupa as duas mãos", tudo().get(0) == "ford_greatsword" and -106 not in tudo(), (tudo().get(0), tudo().get(-106)))
+    mede("3_espadao", mouse=ponto("fora"))
+
+    # atributos
+    clica("4_atributos", "vira", ticks=16)
+    forca = lambda: re.search(r"strength: (\d+)", e.cmd(f"data get entity {j}"))
+    f0 = forca()
+    for n in range(3):
+        clica(f"4_mais_{n}", "mais_strength", ticks=3)
+    f1 = forca()
+    confere("três cliques no + de Força", f0 and f1 and int(f1.group(1)) == int(f0.group(1)) + 3, (f0 and f0.group(1), f1 and f1.group(1)))
+    for qual, n in (("strength", 20), ("vitality", 14), ("agility", 9), ("dexterity", 11), ("luck", 5)):       # segurar o + repete
+        mede(f"4_segura_{qual}", arrastar=[*ponto(f"mais_{qual}"), *ponto(f"mais_{qual}")], segurar=True, ticks=n * 2)
+        clica(f"4_solta_{qual}", "fora", ticks=2)
+    f2 = forca()
+    confere("segurar o + continua gastando", f1 and f2 and int(f2.group(1)) > int(f1.group(1)) + 3, f2 and f2.group(1))
+    mede("4_agilidade", mouse=ponto("mais_agility"), ticks=14)
+    clica("4_volta", "vira")
+
+    # as fitas e as teclas
+    clica("5_teclas", "fita_teclas", ticks=6)
+    confere("a fita das teclas abre a página delas", m["tela"] == "KeysScreen", m["tela"])
+    clica("5_skills", "fita_skills", ticks=6)
+    confere("a fita das skills abre a árvore", m["tela"] == "SkillTreeScreen", m["tela"])
+    mede("5_fecha", fechar=True)
+    mede("5_tab", clicar=[K + "notebook"], ticks=6)
+    confere("Tab volta na última página", m["tela"] == "SkillTreeScreen", m["tela"])
+    mede("5_mochila", tecla_tela=73, ticks=6)
+    confere("I leva para a mochila", m["tela"] == "BagScreen", m["tela"])
+    mede("5_sai", tecla_tela=73, ticks=4)
+    confere("I de novo fecha", m["tela"] == "", m["tela"])
+
+    # o baú
+    e.cmd("setblock 0 121 2 chest[facing=north]{Items:[{Slot:0b,id:'minecraft:diamond',count:3},{Slot:4b,id:'oldstories:iron_mace',count:1},{Slot:26b,id:'minecraft:bread',count:4}]}")
+    time.sleep(0.4)
+    e.foto("6_mira", olhar=[0.5, 121.4, 2.06], ticks=4)
+    mede("6_bau", clicar=[K + "use"], olhar=[0.5, 121.4, 2.06], ticks=10)
+    confere("F abre o baú no caderno", m["tela"] == "BagScreen" and "bau_26" in m["caderno"], m["tela"])
+    clica("6_pega", "bau_0", DIR)
+    confere("o direito pega do baú", onde("diamond") is not None and onde("diamond") >= 9, onde("diamond"))
+    clica("6_guarda", f"lugar_{onde('diamond')}", DIR)
+    confere("e guarda nele", onde("diamond") is None and "diamond" in e.cmd("data get block 0 121 2 Items"), onde("diamond"))
+    clica("6_tudo", "pega_tudo")
+    confere("pegar tudo esvazia o baú", onde("diamond") is not None and onde("iron_mace") is not None and "diamond" not in e.cmd("data get block 0 121 2"), (onde("diamond"), onde("iron_mace")))
+    mede("6_fecha", tecla_tela=256)
+    confere("Esc fecha", m["tela"] == "", m["tela"])
+    e.cmd("setblock 0 121 2 air")
+
+    # a janela menor: a folha em escala 1
+    mede("7_janela", janela=[1280, 720], ticks=6)
+    mede("7_menor", clicar=[K + "bag"], ticks=8)
+    mede("7_fim", janela=[854, 480], ticks=6)
+    mede("7_fecha", fechar=True)
+    print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
+
+
+# --- A página das teclas (docs/INTERFACE_COMBATE.md 3) ---
+
+def pagina_teclas(e: Estudio) -> None:
+    """Trocar a tecla, pôr, trocar e tirar skills arrastando, e os botões laterais; no mago (dez teclas) e no guerreiro (nove e a
+    esquiva)."""
+    j, falhas = e.j, []
+    K, ESQ, DIR = "key.oldstories.", 0, 1
+    m: dict = {}
+
+    def confere(nome: str, certo: bool, conta) -> None:
+        print(f"  {'ok   ' if certo else 'FALHA'} {nome}: {conta}", flush=True)
+        if not certo:
+            falhas.append(nome)
+
+    def mede(nome: str, **mais) -> dict:
+        nonlocal m
+        m = e.medir(nome, **{"ticks": 5, **mais})
+        return m
+
+    ponto = lambda nome: m["caderno"][nome]
+    clica = lambda foto, nome, botao=0, **mais: mede(foto, clique=[*ponto(nome), botao], **mais)
+    arrasta = lambda foto, de, para, **mais: mede(foto, arrastar=[*ponto(de), *ponto(para)], **{"ticks": 10, **mais})
+    tecla = lambda nome: m["teclas"][K + nome]
+
+    e.cmd(f"gamemode survival {j}")
+    e.cmd("time set 6000")
+    e.cmd("gamerule announceAdvancements false")
+    e.cmd("forceload add -32 -32 32 48")
+    e.cmd("fill -12 120 -10 12 120 20 grass_block")
+    e.cmd("fill -12 121 -10 12 128 20 air")
+    e.cmd(f"clear {j}")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    e.como("oldstories setlevel 50")
+    e.como("oldstories class set oldstories:mage")
+    e.como("oldstories skill reset")
+    e.como("oldstories skill points add 200")
+    aprende = ("arcane_bolt", "fireball", "wind_blade", "whirlwind", "water_bubble", "stone_lance", "tremor", "arcane_blast", "ley_line",
+               "rune_swarm")
+    for s, n in zip(aprende, (5, 1, 5, 1, 3, 5, 1, 1, 1, 1)):
+        e.como(f"oldstories skill learn oldstories:{s} {n}")
+    for n in range(1, 11):
+        e.como(f"oldstories skill bar {n}")
+    for n, s in ((1, "arcane_bolt"), (4, "water_bubble"), (5, "fireball"), (6, "arcane_blast"), (7, "stone_lance"), (9, "wind_blade")):
+        e.como(f"oldstories skill bar {n} oldstories:{s}")
+    e.como("oldstories skill second 5 oldstories:whirlwind")
+    for item in ("oldstories:veil_staff", "bread 6", "potion[potion_contents={potion:healing}]"):
+        e.cmd(f"give {j} {item}")
+
+    mede("0_janela", janela=[1856, 1010], camera="first_person", ticks=20)
+    mede("1_abre", clicar=[K + "bag"], ticks=12)
+    clica("1_teclas", "fita_teclas", ticks=10)
+    confere("a fita abre a página das teclas", m["tela"] == "KeysScreen" and "tecla_9" in m["caderno"], m["tela"])
+    clica("1_escolhe_e", "tecla_4")
+    confere("clicar na tecla escolhe", m["caderno"]["escolhida"] == K + "skill_5", m["caderno"]["escolhida"])
+
+    # arrastar
+    E, Q, ALT = 4, 3, 9
+    arrasta("2_alt", "skill_rune_swarm", "tecla_9")
+    confere("arrastar da lista para o Alt", m["barra"][ALT] == "rune_swarm", m["barra"])
+    arrasta("2_par", "skill_tremor", "tecla_3")
+    confere("numa tecla com uma skill, entra de segunda", m["barra"][Q + 10] == "tremor" and m["barra"][Q] == "water_bubble", m["barra"])
+    e.foto("2_no_ar", arrastar=[*ponto("tecla_8"), *ponto("tecla_6")], segurar=True, ticks=4)
+    clica("2_solta", "tecla_3")
+    arrasta("2_troca", "par_3", "par_13")
+    confere("arrastar uma em cima da outra troca as duas", m["barra"][Q] == "tremor" and m["barra"][Q + 10] == "water_bubble", m["barra"])
+    clica("2_tira", "tecla_3", DIR, ticks=8)
+    confere("o direito numa tecla com duas tira a segunda", m["barra"][Q] == "tremor" and m["barra"][Q + 10] == "", m["barra"])
+    arrasta("2_fora", "tecla_6", "fora")
+    confere("largar fora tira da tecla", m["barra"][6] == "", m["barra"])
+
+    # trocar a tecla
+    f0, r0 = tecla("skill_8"), tecla("skill_6")
+    clica("3_espera", f"letra_{K}skill_8")
+    confere("clicar na letra espera a tecla nova", m["caderno"]["espera"] == K + "skill_8", m["caderno"]["espera"])
+    mede("3_andar", tecla_tela=87)
+    confere("W não: é de andar", m["caderno"]["espera"] == K + "skill_8" and tecla("skill_8") == f0, tecla("skill_8"))
+    mede("3_troca", tecla_tela=82)
+    confere("R já era da 6: as duas trocam", tecla("skill_8") == r0 and tecla("skill_6") == f0, (tecla("skill_8"), tecla("skill_6")))
+    clica("3_espera2", f"letra_{K}skill_8")
+    mede("3_fora", tecla_tela=71)
+    confere("G fica fora do desenho e aparece embaixo", tecla("skill_8") == "key.keyboard.g", tecla("skill_8"))
+    clica("3_espera3", f"letra_{K}skill_8")
+    mede("3_desiste", tecla_tela=256)
+    confere("Esc desiste sem fechar", m["tela"] == "KeysScreen" and tecla("skill_8") == "key.keyboard.g" and not m["caderno"]["espera"], m["tela"])
+    clica("3_laterais", "laterais")
+    confere("sem botões laterais", tecla("skill_2_side") == "key.keyboard.unknown", tecla("skill_2_side"))
+    clica("3_restaura", "restaura")
+    confere("restaurar devolve tudo", tecla("skill_8") == f0 and tecla("skill_6") == r0 and tecla("skill_2_side") != "key.keyboard.unknown"
+            and tecla("workshop") == "key.keyboard.g", (tecla("skill_8"), tecla("skill_6"), tecla("skill_2_side"), tecla("workshop")))
+    mede("3_fecha", tecla_tela=256)
+    confere("Esc fecha", m["tela"] == "", m["tela"])
+
+    # o Alt solta a décima
+    e.cmd("lab encher")
+    m = mede("4_alt", clicar=[K + "skill_10"], ticks=12)
+    confere("o Alt do mago solta a skill dele", m["recargas"][ALT] > 0, m["recargas"][ALT])
+
+    # o guerreiro: nove, e o Alt é a esquiva
+    e.como("oldstories class set oldstories:warrior")
+    e.como("oldstories skill points add 60")
+    for s in ("warrior_charge", "crushing_blow", "war_cry"):
+        e.como(f"oldstories skill learn oldstories:{s} 1")
+    mede("5_abre", clicar=[K + "bag"], ticks=14)
+    clica("5_teclas", "fita_teclas", ticks=10)
+    confere("no guerreiro o Alt não é lugar de skill", "tecla_9" not in m["caderno"] and "tecla_0" in m["caderno"], m["tela"])
+    mede("5_menor", janela=[1280, 720], ticks=8)
+    mede("5_fim", janela=[854, 480], ticks=6)
+    mede("5_fecha", fechar=True)
+    print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
+
+
 # --- Duas skills por tecla e as teclas que acendem (docs/INTERFACE_COMBATE.md 3.2) ---
 
 ESTADOS = {"Queimando": "burning", "Molhado": "wet", "No ar": "airborne", "Desequilibrado": "unbalanced", "Atordoado": "stunned"}
@@ -649,6 +919,7 @@ def duas_skills(e: Estudio) -> None:
     # a leitura do JSON das skills bate com o que a árvore diz
     for classe, arvore in (("warrior", "warrior"), ("mage", "mage")):
         e.como(f"oldstories class set oldstories:{classe}")
+        e.como("oldstories skill reset")                                        # a cena anterior pode ter deixado ranks, e o marco muda a skill
         lido = {}
         for m in re.finditer(r"  ([^\n]*?) \d+/\d+[^\n]*? · deixa \[([^\]]*)\] · aproveita \[([^\]]*)\]", e.como("oldstories skill tree")):
             lista = lambda t: {x.split("=")[0] for x in t.split(", ") if x}
@@ -664,7 +935,7 @@ def duas_skills(e: Estudio) -> None:
     for s, n in (("arcane_bolt", 5), ("fireball", 1), ("wind_blade", 5), ("whirlwind", 1), ("water_bubble", 3), ("stone_lance", 5),
                  ("tremor", 1), ("arcane_blast", 1), ("ley_line", 1), ("rune_swarm", 1)):
         e.como(f"oldstories skill learn oldstories:{s} {n}")
-    for n in range(1, 10):
+    for n in range(1, 11):
         e.como(f"oldstories skill bar {n}")
     for n, s in ((1, "arcane_bolt"), (4, "water_bubble"), (5, "fireball"), (6, "arcane_blast"), (7, "stone_lance"), (8, "rune_swarm"),
                  (9, "wind_blade")):
@@ -675,16 +946,16 @@ def duas_skills(e: Estudio) -> None:
     e.cmd("lab encher")
 
     Q, E, UM, DIR = 3, 4, 0, 8
-    dois = lambda tecla: tecla + 9
-    quer = ["arcane_bolt", "", "", "water_bubble", "fireball", "arcane_blast", "stone_lance", "rune_swarm", "wind_blade",
-            "ley_line", "", "", "tremor", "whirlwind", "", "", "", ""]
+    dois = lambda tecla: tecla + 10
+    quer = ["arcane_bolt", "", "", "water_bubble", "fireball", "arcane_blast", "stone_lance", "rune_swarm", "wind_blade", "",
+            "ley_line", "", "", "tremor", "whirlwind", "", "", "", "", ""]
     fim = time.time() + 20                                                      # o cliente acabou de entrar e ainda está recebendo
     while (m := mede("0_barra", ticks=5, camera="first_person"))["barra"] != quer:
         if time.time() > fim:
             raise SystemExit(f"a barra não montou: {m['barra']}; {e.como('oldstories skill tree')}")
     e.cmd("lab encher")
     m = mede("1_pronto", ticks=10)
-    confere("tudo pronto: cada tecla mostra a primeira, nada aceso", m["mostra"] == list(range(9)) and not acesas(m), (m["mostra"], acesas(m)))
+    confere("tudo pronto: cada tecla mostra a primeira, nada aceso", m["mostra"] == list(range(10)) and not acesas(m), (m["mostra"], acesas(m)))
 
     estado("burning")
     time.sleep(0.4)
@@ -701,7 +972,7 @@ def duas_skills(e: Estudio) -> None:
     m = mede("3_longe", olhar=longe)
     confere("sem ninguém na mira, vale o último acertado", dois(E) in acesas(m), acesas(m))
     m = mede("3_redemoinho", "skill_5", ticks=16)
-    confere("o segundo toque no E solta o Redemoinho", m["recargas"][dois(E)] > 0 and m["recargas"][E] > 0, m["recargas"][E::9])
+    confere("o segundo toque no E solta o Redemoinho", m["recargas"][dois(E)] > 0 and m["recargas"][E] > 0, m["recargas"][E::10])
     confere("usada a segunda, o E volta a mostrar a primeira", m["mostra"][E] == E, m["mostra"][E])
     e.cmd("lab encher")
 
@@ -720,7 +991,7 @@ def duas_skills(e: Estudio) -> None:
     m = mede("5_bolha", "skill_4", ticks=24)
     confere("a Bolha prendeu: o Q mostra o Tremor aceso", m["mostra"][Q] == dois(Q) and acesas(m).get(dois(Q)) == "airborne", (m["mostra"][Q], acesas(m)))
     m = mede("5_tremor", "skill_4", ticks=30)
-    confere("o segundo toque no Q solta o Tremor", m["recargas"][dois(Q)] > 0, m["recargas"][Q::9])
+    confere("o segundo toque no Q solta o Tremor", m["recargas"][dois(Q)] > 0, m["recargas"][Q::10])
 
     # cargas: a primeira ainda tem uma, e a tecla espera 3 s na segunda
     e.cmd("lab encher")
@@ -734,23 +1005,21 @@ def duas_skills(e: Estudio) -> None:
     e.cmd("lab encher")
     m = mede("7_segura", "skill_1", ticks=8, teclas=[K + "skill_1"])
     m = mede("7_segurando", "skill_1", ticks=8)
-    confere("segurar não solta a segunda", m["mostra"][UM] == dois(UM) and m["recargas"][dois(UM)] == 0, (m["mostra"][UM], m["recargas"][UM::9]))
+    confere("segurar não solta a segunda", m["mostra"][UM] == dois(UM) and m["recargas"][dois(UM)] == 0, (m["mostra"][UM], m["recargas"][UM::10]))
     m = mede("7_solta", ticks=3, teclas=[])
     e.cmd("lab esvaziar")
     m = mede("7_sem_mana", "skill_1", ticks=4)
     confere("sem mana, o toque não tira a segunda da tecla", m["mostra"][UM] == dois(UM), m["mostra"][UM])
     e.cmd("lab encher")
     m = mede("7_segunda", "skill_1", ticks=26)
-    confere("o aperto novo solta a segunda", m["recargas"][dois(UM)] > 0, m["recargas"][UM::9])
+    confere("o aperto novo solta a segunda", m["recargas"][dois(UM)] > 0, m["recargas"][UM::10])
     confere("os pares ficam no save", re.search(r'bar_second: \["oldstories:ley_line"', e.cmd(f"data get entity {j}")) is not None, "bar_second")
 
     # a tela
-    m = e.medir("8_personagem", clicar=[K + "character"], ticks=6)
-    aba = [m["largura"] // 2 + 41, max(2, (m["altura"] - 244) // 2 - 1)]
-    m = e.medir("8_arvore", arrastar=[*aba, *aba], ticks=8)
-    confere("K e a aba do lado abrem a árvore", m["tela"] == "SkillTreeScreen", m["tela"])
+    m = e.medir("8_arvore", clicar=[K + "skills"], ticks=8)
+    confere("K abre a árvore", m["tela"] == "SkillTreeScreen", m["tela"])
     esq, alto = (m["largura"] - 344) // 2, (m["altura"] - 238) // 2 + 9
-    lugar = lambda p: [esq + 82 + p % 9 * 20 + 10, alto + 187 + p // 9 * 22 + 10]
+    lugar = lambda p: [esq + 72 + p % 10 * 20 + 10, alto + 187 + p // 10 * 22 + 10]
     e.foto("9_segunda", mouse=lugar(dois(E)), ticks=4)
     e.foto("9_vazia", mouse=lugar(dois(5)), ticks=4)
     e.foto("9_arrastando", arrastar=[*lugar(DIR), *lugar(dois(E))], segurar=True, ticks=4)
@@ -761,7 +1030,7 @@ def duas_skills(e: Estudio) -> None:
     print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
 
 
-CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares}
+CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas}
 
 
 def rodar(nome: str) -> list[Path]:

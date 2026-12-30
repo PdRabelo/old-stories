@@ -3,6 +3,7 @@ package com.oldstories.equipment;
 import java.util.List;
 
 import com.oldstories.OldStories;
+import com.oldstories.network.SyncAttributeRulesPayload;
 import com.oldstories.network.SyncEquipmentPayload;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.StatFormulas;
@@ -70,8 +71,10 @@ public final class EquipmentEvents {
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         StatFormulas.bumpRulesVersion();
         SyncEquipmentPayload payload = new SyncEquipmentPayload(EquipmentDefinition.all());
+        SyncAttributeRulesPayload attributes = SyncAttributeRulesPayload.current();
         event.getRelevantPlayers().forEach(player -> {
             PacketDistributor.sendToPlayer(player, payload);
+            PacketDistributor.sendToPlayer(player, attributes);
             PlayerStatsManager.refresh(player);
         });
     }

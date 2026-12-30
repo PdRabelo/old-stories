@@ -11,13 +11,16 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Cliente → servidor: o que a mochila pede além de arrastar ({@code player.Places}).
  *
- * @param index lugar do inventário para {@link #EQUIP}; {@link #SORT} não usa
+ * @param index lugar do inventário para {@link #EQUIP}, do baú para {@link #TAKE}; {@link #SORT} não usa
  */
 public record BagActionPayload(int action, int index) implements CustomPacketPayload {
     /** Equipa, tira, põe no cinto ou usa o item do lugar. */
     public static final int EQUIP = 0;
     /** Junta e ordena a mochila. */
     public static final int SORT = 1;
+    /** Pega o que está no lugar do baú aberto; {@link #ALL}, tudo. */
+    public static final int TAKE = 2;
+    public static final int ALL = -1;
 
     public static final Type<BagActionPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "bag_action"));

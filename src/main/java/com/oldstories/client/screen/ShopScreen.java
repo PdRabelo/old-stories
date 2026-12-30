@@ -14,7 +14,6 @@ import com.oldstories.player.Places;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -367,7 +366,6 @@ public class ShopScreen extends Screen {
         }).bounds(left + PADDING, top + FOOTER_Y, 60, 16).build()).active = !cart.isEmpty();
         Button addAll = addRenderableWidget(Button.builder(Component.translatable("screen.oldstories.shop.add_all"),
                 b -> addAllSellable()).bounds(left + PADDING + 64, top + FOOTER_Y, 100, 16).build());
-        addAll.setTooltip(Tooltip.create(Component.translatable("screen.oldstories.shop.add_all.tooltip")));
         addAll.active = !shop.sell().isEmpty();
         confirmButton = addRenderableWidget(Button.builder(Component.translatable("screen.oldstories.shop.confirm"),
                 b -> confirm()).bounds(rightEdge() - 90, top + FOOTER_Y, 90, 16).build());

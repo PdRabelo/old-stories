@@ -90,6 +90,11 @@ public class PlayerStats {
     // --- Valores derivados ---
 
     /** Os números do personagem (base + nível + atributos + equipamento), recalculados só quando algo muda. */
+    /** Quantas teclas de skill este personagem tem: a décima é a da esquiva, e só sobra em quem não esquiva. */
+    public int barKeys() {
+        return stats().canDodge() ? ClassDefinition.SKILL_BAR_SIZE - 1 : ClassDefinition.SKILL_BAR_SIZE;
+    }
+
     public CharacterStats stats() {
         if (cached == null || cachedVersion != StatFormulas.rulesVersion()) {
             Map<String, Float> extra = equipment;

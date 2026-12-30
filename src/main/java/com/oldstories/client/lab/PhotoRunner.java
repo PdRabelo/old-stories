@@ -29,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -50,7 +51,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * {@code "medir": true}, que grava {@code <nome>.json} com a câmera, os olhos, o olhar, o que está sob a mira, a tela aberta, o
  * item em uso e a barra de skills. {@code "fechar": true} fecha a tela antes de apertar. Numa tela aberta, {@code "mouse": [x, y]}
  * põe o cursor do jogo ali (o de verdade não se mexe) e {@code "arrastar": [x, y, x2, y2]} arrasta de um ponto ao outro, na
- * escala da interface; com {@code "segurar": true}, sem soltar.
+ * escala da interface; com {@code "segurar": true}, sem soltar. {@code "clique": [x, y, botão]} clica, {@code "tecla_tela"} aperta uma
+ * tecla do GLFW na tela e {@code "janela": [largura, altura]} muda o tamanho da janela, em px. Numa página do caderno, a medida traz
+ * em {@code "caderno"} onde está cada coisa clicável.
  */
 final class PhotoRunner {
     private PhotoRunner() {}
@@ -60,6 +63,9 @@ final class PhotoRunner {
 
     private static JsonObject pending;
     private static int delay;
+    /** Quadros desenhados desde o pedido: um engasgo do jogo roda vários ticks sem desenhar nada. */
+    private static int frames;
+    private static final int MIN_FRAMES = 3;
     private static int waited, still, lastLoaded, lastRendered, missing;
 
     static Path worldDir() {
@@ -76,6 +82,7 @@ final class PhotoRunner {
 
     static void start() {
         NeoForge.EVENT_BUS.addListener(PhotoRunner::onTickPost);
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> frames++);
         OldStories.LOGGER.info("lab: fotógrafo pronto em {}", dir());
     }
 
@@ -92,7 +99,7 @@ final class PhotoRunner {
                 return;
             }
             if (pending != null) {
-                if (--delay > 0) {
+                if (--delay > 0 || frames < MIN_FRAMES) {
                     return;
                 }
                 if (pending.has("paisagem")) {
@@ -119,6 +126,7 @@ final class PhotoRunner {
             Path ask = dir().resolve("pedir.json");
             if (Files.exists(ask)) {
                 pending = JsonParser.parseString(Files.readString(ask, StandardCharsets.UTF_8)).getAsJsonObject();
+                frames = 0;
                 waited = still = lastLoaded = lastRendered = 0;
                 if (pending.has("limpo")) {
                     mc.options.hideGui = pending.get("limpo").getAsBoolean();
@@ -133,6 +141,7 @@ final class PhotoRunner {
                     mc.options.setCameraType(CameraType.valueOf(pending.get("camera").getAsString().toUpperCase(Locale.ROOT)));
                 }
                 delay = pending.has("espera") ? pending.get("espera").getAsInt() : 0;
+                mc.getToasts().clear();
                 look(player);
                 keys(mc, player);
             }
@@ -158,6 +167,24 @@ final class PhotoRunner {
         }
         if (pending.has("fechar")) {
             mc.setScreen(null);
+        }
+        if (pending.has("janela")) {
+            var size = pending.getAsJsonArray("janela");
+            mc.getWindow().setWindowed(size.get(0).getAsInt(), size.get(1).getAsInt());
+        }
+        if (mc.screen != null && pending.has("clique")) {
+            var at = pending.getAsJsonArray("clique");
+            double x = at.get(0).getAsDouble();
+            double y = at.get(1).getAsDouble();
+            int button = at.get(2).getAsInt();
+            cursor(mc, x, y);
+            mc.screen.mouseClicked(x, y, button);
+            if (mc.screen != null) {
+                mc.screen.mouseReleased(x, y, button);
+            }
+        }
+        if (mc.screen != null && pending.has("tecla_tela")) {
+            mc.screen.keyPressed(pending.get("tecla_tela").getAsInt(), 0, 0);
         }
         if (mc.screen != null && pending.has("arrastar")) {
             var way = pending.getAsJsonArray("arrastar");
@@ -223,6 +250,9 @@ final class PhotoRunner {
         }
         // as teclas de luta ({@code lab foto teclas_luta})
         o.addProperty("tela", mc.screen == null ? "" : mc.screen.getClass().getSimpleName());
+        if (mc.screen instanceof com.oldstories.client.notebook.NotebookScreen notebook) {
+            o.add("caderno", notebook.measure());
+        }
         o.addProperty("combate", CombatMode.isLocalActive());
         o.addProperty("casa", player.getInventory().selected);
         o.addProperty("usando", !player.isUsingItem() ? "" : player.getUsedItemHand().name().toLowerCase(Locale.ROOT));
@@ -246,6 +276,13 @@ final class PhotoRunner {
             bar.add(id == null ? "" : id.getPath());
         }
         o.add("barra", bar);
+        JsonObject keys = new JsonObject();
+        for (KeyMapping key : mc.options.keyMappings) {
+            if (key.getName().startsWith("key.oldstories.")) {
+                keys.addProperty(key.getName(), key.saveString());
+            }
+        }
+        o.add("teclas", keys);
         o.addProperty("largura", mc.getWindow().getGuiScaledWidth());
         o.addProperty("altura", mc.getWindow().getGuiScaledHeight());
         return o;

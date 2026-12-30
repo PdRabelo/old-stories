@@ -1,0 +1,173 @@
+package com.oldstories.client.notebook;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import com.oldstories.client.ClientStatsCache;
+import com.oldstories.client.ItemCard;
+import com.oldstories.network.SpendAttributePointPayload;
+import com.oldstories.player.RpgAttribute;
+
+import net.minecraft.Util;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** A página dos atributos: a teia de seis pontas, o + de cada um e o que o próximo ponto muda. */
+final class AttributeSide {
+    private static final int SIDES = 6;
+    private static final int FILL = 0x688C2218;
+
+    /** O que a teia mostra agora: corre até o valor de verdade. */
+    private final float[] shown = new float[SIDES];
+    private float full;
+    private long last = Util.getMillis();
+    private RpgAttribute chosen = RpgAttribute.STRENGTH;
+
+    void render(GuiGraphics g, NotebookScreen screen, boolean note) {
+        int center = NotebookLayout.ints("atributos.centro")[0];
+        int middle = NotebookLayout.ints("atributos.centro")[1];
+        int radius = NotebookLayout.number("atributos.raio");
+        List<String> order = NotebookLayout.names("atributos.ordem");
+        int points = ClientStatsCache.unspentPoints();
+        NotebookArt.title(g, Component.translatable("screen.oldstories.notebook.attributes"), center,
+                NotebookLayout.number("caderno.titulo_y"), 380);
+        NotebookArt.text(g, Component.translatable(points == 1 ? "screen.oldstories.notebook.point"
+                : "screen.oldstories.notebook.points", points), center, NotebookLayout.number("caderno.subtitulo_y"),
+                points > 0 ? NotebookArt.RED : NotebookArt.INK_SOFT, NotebookArt.Align.CENTER);
+
+        RpgAttribute[] attributes = order.stream().map(RpgAttribute::byId).toArray(RpgAttribute[]::new);
+        animate(attributes);
+        NotebookArt.sprite(g, "caderno/hexagono", center - 86, middle - 98);
+        web(g, center, middle, radius);
+        for (int k = 0; k < SIDES; k++) {
+            label(g, screen, attributes[k], k, center, middle, radius, points > 0);
+        }
+        if (note) {
+            note(g);
+        }
+    }
+
+    private void animate(RpgAttribute[] attributes) {
+        long now = Util.getMillis();
+        float follow = 1F - (float) Math.pow(0.002, Math.min(0.2F, (now - last) / 1000F));
+        last = now;
+        int top = NotebookLayout.number("atributos.anel_minimo");
+        for (RpgAttribute attribute : attributes) {
+            top = Math.max(top, (ClientStatsCache.attribute(attribute) + 9) / 10 * 10);
+        }
+        boolean opening = full == 0F;                              // abre crescendo do meio
+        full = opening ? top : full + (top - full) * follow;
+        for (int k = 0; k < SIDES; k++) {
+            shown[k] = opening ? 0F : shown[k] + (ClientStatsCache.attribute(attributes[k]) - shown[k]) * follow;
+        }
+    }
+
+    private static int[] corner(int cx, int cy, int k, double radius) {
+        double a = Math.toRadians(60 * k - 90);
+        return new int[] {(int) Math.round(cx + radius * Math.cos(a)), (int) Math.round(cy + radius * Math.sin(a))};
+    }
+
+    /** O recheio, linha a linha, o contorno e um losango em cada ponta. */
+    private void web(GuiGraphics g, int cx, int cy, int radius) {
+        int[][] at = new int[SIDES][];
+        for (int k = 0; k < SIDES; k++) {
+            at[k] = corner(cx, cy, k, Math.max(4, radius * Math.min(1F, shown[k] / full)));
+        }
+        int top = Arrays.stream(at).mapToInt(p -> p[1]).min().orElse(cy);
+        int bottom = Arrays.stream(at).mapToInt(p -> p[1]).max().orElse(cy);
+        g.drawManaged(() -> {
+            for (int y = top; y < bottom; y++) {
+                double[] cross = new double[SIDES];
+                int n = 0;
+                for (int k = 0; k < SIDES; k++) {
+                    int[] a = at[k];
+                    int[] b = at[(k + 1) % SIDES];
+                    if (a[1] <= y != b[1] <= y) {
+                        cross[n++] = a[0] + (y + 0.5 - a[1]) * (b[0] - a[0]) / (double) (b[1] - a[1]);
+                    }
+                }
+                Arrays.sort(cross, 0, n);
+                for (int i = 0; i + 1 < n; i += 2) {
+                    g.fill((int) Math.round(cross[i]), y, (int) Math.round(cross[i + 1]), y + 1, FILL);
+                }
+            }
+            for (int k = 0; k < SIDES; k++) {
+                int[] a = at[k];
+                int[] b = at[(k + 1) % SIDES];
+                NotebookArt.line(g, a[0], a[1], b[0], b[1], NotebookArt.RED);
+                for (int r = -2; r <= 2; r++) {
+                    int half = 2 - Math.abs(r);
+                    g.fill(a[0] - half, a[1] + r, a[0] + half + 1, a[1] + r + 1, NotebookArt.RED);
+                }
+            }
+        });
+    }
+
+    private void label(GuiGraphics g, NotebookScreen screen, RpgAttribute attribute, int k, int cx, int cy, int radius, boolean canSpend) {
+        int[] plus = NotebookLayout.ints("atributos.mais");
+        String value = String.valueOf(ClientStatsCache.attribute(attribute));
+        Component name = NotebookArt.bold(Component.translatable(attribute.translationKey()));
+        int wide = NotebookArt.signWidth(value) * 2;
+        int nameWide = NotebookArt.width(name);
+        int color = attribute == chosen ? NotebookArt.RED : NotebookArt.INK;
+        int x, y;
+        boolean over;
+        if (k % 3 == 0) {                                          // em cima e embaixo: tudo numa linha
+            y = NotebookLayout.number(k == 0 ? "atributos.nome_topo" : "atributos.nome_pe");
+            int w = nameWide + 10 + wide + 10 + plus[0];
+            x = cx - w / 2;
+            over = screen.hovers(x - 4, y - 2, w + 8, plus[1] + 4);
+            NotebookArt.styled(g, name, x, y + 8, color, NotebookArt.Align.LEFT);
+            x += nameWide + 10;
+        } else {                                                   // dos lados: o nome em cima do número
+            y = corner(cx, cy, k, radius)[1] - 5;
+            int middle = cx + (k < 3 ? 1 : -1) * NotebookLayout.number("atributos.nome_dx");
+            int w = Math.max(nameWide, wide + 10 + plus[0]);
+            over = screen.hovers(middle - w / 2 - 4, y - 20, w + 8, plus[1] + 24);
+            NotebookArt.styled(g, name, middle, y - 16, color, NotebookArt.Align.CENTER);
+            x = middle - (wide + 10 + plus[0]) / 2;
+        }
+        NotebookArt.sign(g, value, x, y + 3, color, 2, NotebookArt.Align.LEFT);
+        if (over) {
+            chosen = attribute;
+        }
+        screen.button(g, "mais_" + attribute.id(), x + wide + 10, y, plus[0], plus[1], null, "miudo_mais", false, canSpend, true,
+                () -> {
+                    if (ClientStatsCache.unspentPoints() > 0) {
+                        PacketDistributor.sendToServer(new SpendAttributePointPayload(attribute));
+                    }
+                });
+    }
+
+    /** O que mais um ponto muda: o número de agora e o de depois. */
+    private void note(GuiGraphics g) {
+        int[] at = NotebookLayout.ints("atributos.ficha");
+        NotebookArt.sprite(g, "caderno/ficha", at[0], at[1], at[2], at[3]);
+        NotebookArt.sign(g, Component.translatable(chosen.translationKey()).getString(), at[0] + 18, at[1] + 15, NotebookArt.INK, 1,
+                NotebookArt.Align.LEFT);
+        int y = at[1] + 33;
+        Map<String, Float> perPoint = new TreeMap<>((a, b) -> ItemCard.rank(a) != ItemCard.rank(b)
+                ? Integer.compare(ItemCard.rank(a), ItemCard.rank(b)) : a.compareTo(b));
+        perPoint.putAll(ClientStatsCache.perPoint(chosen));
+        for (Map.Entry<String, Float> entry : perPoint.entrySet()) {
+            if (y > at[1] + at[3] - 17) {
+                break;
+            }
+            String key = entry.getKey();
+            // o dano que se lê é o da arma na mão, como no número embaixo do corpo
+            float weapon = key.equals("physical_max") ? ClientStatsCache.stat("physical_attack") : 0F;
+            float now = ClientStatsCache.stat(key);
+            float after = ClientStatsCache.statAfter(key, entry.getValue());
+            NotebookArt.text(g, ItemNote.statName(key), at[0] + 18, y, NotebookArt.INK_SOFT, NotebookArt.Align.LEFT);
+            NotebookArt.text(g, ItemCard.shown(key, now + weapon), at[0] + 258, y, NotebookArt.INK, NotebookArt.Align.RIGHT);
+            if (after > now) {
+                NotebookArt.text(g, "→", at[0] + 278, y, NotebookArt.INK_PALE, NotebookArt.Align.CENTER);
+                NotebookArt.text(g, ItemCard.shown(key, after + weapon), at[0] + 298, y, NotebookArt.GREEN, NotebookArt.Align.LEFT);
+            }
+            y += 15;
+        }
+    }
+}

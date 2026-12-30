@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.oldstories.client.ClientKeys;
+import com.oldstories.client.notebook.NotebookPage;
 import com.oldstories.client.ClientProfessions;
 import com.oldstories.client.ClientQuestLog;
 import com.oldstories.client.ClientSmithKnowledge;
@@ -76,7 +77,8 @@ public class QuestJournalScreen extends Screen {
     @Override
     protected void init() {
         left = (width - PANEL_WIDTH) / 2;
-        top = (height - PANEL_HEIGHT) / 2;
+        top = (height - PANEL_HEIGHT) / 2 + 9;     // espaço para as abas em cima
+        CharacterTabs.addButtons(NotebookPage.DIARY, left, top, PANEL_WIDTH, this::addRenderableWidget);
     }
 
     private int visibleLines() {
@@ -250,7 +252,7 @@ public class QuestJournalScreen extends Screen {
     /** A mesma tecla que abre também fecha. */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (ClientKeys.QUEST_JOURNAL.matches(keyCode, scanCode)) {
+        if (ClientKeys.QUEST_JOURNAL.matches(keyCode, scanCode) || ClientKeys.NOTEBOOK.matches(keyCode, scanCode)) {
             onClose();
             return true;
         }
@@ -383,8 +385,6 @@ public class QuestJournalScreen extends Screen {
                 graphics.drawCenteredString(font, "→ " + entry.turnIn(), center, ty, COLOR_READY);
             }
         }
-        graphics.drawString(font, Component.translatable("screen.oldstories.journal.contracts_hint"),
-                left + PADDING, top + PANEL_HEIGHT - 12, COLOR_MUTED, false);
     }
 
     @Override

@@ -1,8 +1,8 @@
 # Interface de combate: teclas, personagem, mochila e as telas do jogo
 
-> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1 e T2 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10). **T3 desenhada, esperando o usuário aprovar as imagens**; nada dela está no jogo.
+> Status: visual do caderno e regra da segunda skill (3.2) **aprovados pelo usuário** (2026-12-30). **T1, T2, T3 e T4 no jogo**, conferidas no laboratório; falta o usuário jogar (seção 10). Próxima: T5, a HUD de luta.
 > **Só UX.** O usuário tirou o balanceamento do Campeão deste plano (2026-12-30): aqui não se mede nem se muda número de chefe ou de skill.
-> Quando aprovado, muda o GDD §8 (Hotbar), o `COMBATE_CORPO_A_CORPO.md` §3.4 e o `CLASSES_MAGO.md` §8.
+> **Texto de tela é só rótulo** (usuário, 2026-12-30): nada de frase que explica, dica nem "deixe vazio". O que a tela não mostra sozinha, o desenho resolve.
 > Esboços: `docs/referencias/interface/` (`python -m forge.gui.rascunho_caderno`, de `art/`). São para conversar, não são arte final.
 > Arte da T3: `docs/referencias/interface/pecas/` (`python -m forge.gui.pecas`, de `art/`). É a que vai para o jogo.
 
@@ -152,9 +152,8 @@ aparência dele, as armas 3D na mão e as armaduras no corpo.
 - **Cinto:** 4 itens rápidos e 4 ferramentas.
 - Botão direito equipa. Passar o mouse mostra a ficha, comparada com o que está no corpo.
 
-**Atributos (proposta da T3, a aprovar).** O plano não dizia onde ficam os seis atributos e a experiência, que hoje são a tela do K. Proposta: a página
-esquerda ganha a barra de experiência e, quando há ponto, o botão vermelho "Gastar 3 pontos". Ele vira a página direita para os **Atributos**, e "Voltar à
-mochila" desvira. Mouse num atributo mostra na ficha a conta de antes e depois de pôr o ponto. Não vira uma sexta fita: só se mexe nisso ao subir de nível.
+**Atributos.** A página esquerda tem a barra de experiência e o botão **Atributos**, com os pontos livres. Ele vira a página direita para o **hexágono**: uma
+ponta por atributo, a área pintada a tinta cresce com os pontos. O + de cada ponta gasta um. Mouse num atributo mostra na ficha a conta de antes e depois do ponto.
 
 ![Atributos na página direita](referencias/interface/pecas/atributos.png)
 
@@ -214,8 +213,8 @@ mouse numa fita mostra o nome.
 - **Fonte de corpo própria:** o letreiro só tem maiúsculas. Falta desenhar minúsculas e acentos. A fonte do Minecraft é o que mais denuncia "tela de mod".
 - **Tamanho próprio:** as telas escolhem a escala inteira que cabe na janela, sem depender da escala de interface do Minecraft, para o pixel nunca sair torto.
   A tela é desenhada em 960×540: 2 vezes em 1080p e 1440p, 4 em 4K, 1 num notebook de 1366×768.
-- **Janela menor que 960×540** (a do Minecraft abre em 854×480) não cabe nem em 1 vez. A T4 decide: encolher com o pixel torto só nesse caso, ou o jogo abrir
-  a janela maior. Recomendo a segunda, com a primeira de reserva.
+- **Janela menor que 960×540** não cabe nem em 1 vez. O jogo passou a **abrir maximizado** quando a janela é a de fábrica do Minecraft (854×480); numa janela
+  pequena por escolha, a tela encolhe com o pixel torto.
 - Português e inglês desde o começo.
 
 ## 7. Etapas
@@ -294,7 +293,7 @@ O H liga e desliga o modo. O I abre o inventário dentro e fora dele. Fora do mo
 - O ícone do Atordoado foi feito depois (T3) e ainda não foi visto no jogo aberto.
 - Em janela pequena (interface de 240 de altura) as abas da janela do K ficam cortadas em cima. Já era assim; some com o caderno (T4).
 
-### T3. Forja da interface (2026-12-30, esperando aprovação)
+### T3. Forja da interface (2026-12-30, aprovada)
 | Prévia | O que mostra |
 |---|---|
 | [personagem](referencias/interface/pecas/personagem.png), [atributos](referencias/interface/pecas/atributos.png), [teclas](referencias/interface/pecas/teclas.png), [luta](referencias/interface/pecas/luta.png) | as telas montadas, em 1080p |
@@ -313,3 +312,41 @@ O H liga e desliga o modo. O I abre o inventário dentro e fora dele. Fora do mo
 **Os números das prévias são de exemplo**, e as telas são montadas em Python: tamanho de texto comprido, mouse e arrastar só se provam na T4.
 
 **Junto veio** o ícone do Atordoado (`art/forge/pixel/items/effect_stunned.py`), que faltava para a tecla acesa e para o estado sobre o alvo.
+
+### T4. O caderno e o fim dos modos (2026-12-30)
+Fotos do jogo: [mochila](referencias/interface/jogo/mochila.png), [atributos](referencias/interface/jogo/atributos.png),
+[teclas](referencias/interface/jogo/teclas.png), [baú](referencias/interface/jogo/bau.png).
+
+**Para o jogador**
+| Tecla | Abre |
+|---|---|
+| Tab | o caderno, na última página |
+| I, K, J | mochila, skills, diário |
+| fita lateral | personagem, skills, teclas, diário |
+
+- **Personagem e mochila:** o modelo gira com o mouse, e a peça da mochila debaixo do mouse aparece no corpo antes de vestir. Arrastar ou clicar leva; o botão
+  direito faz a ação escrita na ficha (equipar, tirar, usar, dividir, guardar); Z X 4 5 em cima de um item o põe naquele lugar do cinto.
+- **Baú:** abre na página direita, com "Pegar tudo".
+- **Teclas:** as skills se arrastam para as teclas, e o botão direito tira. Clicar na letra troca a tecla; se ela já era de outra, as duas trocam. Andar, pular e
+  atacar não se perdem.
+- **Alt:** nas classes que não esquivam é a 10ª skill.
+- **Sem modos:** o jogador está sempre pronto para lutar. Colher põe a ferramenta certa na mão e devolve a arma. O H só existe no criativo e no lote.
+- Pegar do chão põe cada coisa no lugar dela: arma na mão vazia, comida e poção no cinto, ferramenta nas ferramentas, o resto na mochila.
+
+**Saiu junto com o inventário do Minecraft**
+- A grade de fabricar 2×2. A bancada continua.
+- A lista de jogadores do Tab: só volta para quem puser as duas em teclas diferentes.
+- Os avisos de receita nova e de tutorial.
+
+**Como foi feito**
+- Os papéis dos lugares são do servidor (`player/Places`): 0 mão direita, 1 a 4 cinto, 5 a 8 ferramentas, 9 a 35 mochila. O que cair num lugar que não é dele
+  volta para a mochila; sem espaço, espera, e nunca vai para o chão.
+- As telas moram em `client/notebook/`. `NotebookScreen` é a folha, as fitas, a escala inteira e as áreas de clique; `BagScreen` e `KeysScreen` são as páginas.
+  Todas leem `interface/layout.json`, o mesmo da prévia.
+- São 20 lugares de skill (`ClassDefinition.SKILL_PLACES`): 0 a 9 as primeiras, 10 a 19 as segundas. O save não mudou de formato.
+- **Prova:** `python -m forge lab foto lugares,caderno,pagina_teclas,teclas_luta,duas_skills`, clicando e arrastando no cliente de verdade.
+
+**Ainda não**
+- Amuleto e anéis aparecem fechados: o jogo não tem nenhum (5.2).
+- As páginas de skills e do diário abrem pela fita, mas ainda são as telas antigas: T6.
+- A vara de pesca tem lugar nas ferramentas, e a pesca ainda não usa.

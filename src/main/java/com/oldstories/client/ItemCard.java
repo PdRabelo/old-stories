@@ -12,12 +12,16 @@ import com.oldstories.equipment.EquipmentState;
 import com.oldstories.player.RpgAttribute;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -41,14 +45,27 @@ public final class ItemCard {
             "physical_floor", "cc_reduction", "magic_effect_resistance", "knockback_resistance", "effect_chance",
             "dodge_fatigue_reduction", "dodge_distance");
 
+    private static boolean plain;
+
     private static boolean isOurs(ItemStack stack) {
         return OldStories.MODID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())
                 || EquipmentDefinition.of(stack) != null;
     }
 
+    /** As linhas da dica sem a ficha por cima (o que os outros sistemas e o jogo escrevem), sem o nome. */
+    public static List<Component> plainLines(ItemStack stack, Player player) {
+        plain = true;
+        try {
+            List<Component> lines = stack.getTooltipLines(Item.TooltipContext.of(player.level()), player, TooltipFlag.NORMAL);
+            return lines.isEmpty() ? List.of() : lines.subList(1, lines.size());
+        } finally {
+            plain = false;
+        }
+    }
+
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (stack.isEmpty() || !isOurs(stack) || event.getToolTip().isEmpty()) {
+        if (plain || stack.isEmpty() || !isOurs(stack) || event.getToolTip().isEmpty()) {
             return;
         }
         List<Component> lines = event.getToolTip();
@@ -146,13 +163,13 @@ public final class ItemCard {
         };
     }
 
-    private static Component type(EquipmentDefinition def) {
+    public static Component type(EquipmentDefinition def) {
         String family = "oldstories.card.family." + def.family();
         return I18n.exists(family) ? Component.translatable(family)
                 : Component.translatable("oldstories.card.type." + def.type());
     }
 
-    private static int rank(String key) {
+    public static int rank(String key) {
         int i = ORDER.indexOf(key);
         return i < 0 ? ORDER.size() : i;
     }
@@ -161,6 +178,12 @@ public final class ItemCard {
         String shown = (value > 0 ? "+" : "") + number(value) + (PERCENT.contains(key) ? "%" : "");
         return Component.translatable("oldstories.card.stat", shown, Component.translatable("stat.oldstories." + key))
                 .withStyle(value >= 0 ? ChatFormatting.WHITE : ChatFormatting.RED);
+    }
+
+    /** O número como se lê: uma casa decimal só quando ela existe, e o % de quem é porcentagem. */
+    public static String shown(String key, float value) {
+        boolean comma = Minecraft.getInstance().getLanguageManager().getSelected().startsWith("pt");
+        return number(value).replace('.', comma ? ',' : '.') + (PERCENT.contains(key) ? "%" : "");
     }
 
     private static String number(float value) {

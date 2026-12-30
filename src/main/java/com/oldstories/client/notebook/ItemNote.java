@@ -1,0 +1,239 @@
+package com.oldstories.client.notebook;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeSet;
+
+import com.oldstories.client.ClientStatsCache;
+import com.oldstories.client.ItemCard;
+import com.oldstories.equipment.Equipment;
+import com.oldstories.equipment.EquipmentDefinition;
+import com.oldstories.equipment.EquipmentState;
+import com.oldstories.player.RpgAttribute;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+
+/** A ficha do item, no bilhete da página: o nome, os números contra o que está no corpo, os requisitos e o que o botão direito faz. */
+final class ItemNote {
+    private ItemNote() {}
+
+    private static final int LINE = 16;
+    private static final int TEXT_X = 108;
+    private static final int FIRST = 50;
+    /** O canto de baixo à direita é do botão direito: as linhas dali são mais curtas. */
+    private static final int CORNER = 78;
+
+    /** Um pedaço de uma linha: um símbolo opcional, o texto e, nos números, a diferença. */
+    private record Cell(String symbol, Component text, int color, int change) {
+        int width() {
+            return (symbol == null ? 0 : 16) + NotebookArt.width(NotebookArt.body(text)) + (change == 0 ? 0 : 14);
+        }
+    }
+
+    /**
+     * @param worn o que ocupa o lugar para onde o item iria (vazio = nada a comparar)
+     * @param action o que o botão direito faz, ou null
+     */
+    static void draw(GuiGraphics g, LocalPlayer player, int[] at, ItemStack stack, ItemStack worn, Component action) {
+        int x = at[0], y = at[1], w = at[2], h = at[3];
+        NotebookArt.sprite(g, "caderno/lugar", x + 16, y + 18, 76, 76);
+        NotebookArt.icon(g, stack, x + 22, y + 24, 64, false);
+        int tx = x + TEXT_X;
+        int room = w - TEXT_X - 16;
+        EquipmentDefinition def = EquipmentDefinition.of(stack);
+        EquipmentState state = EquipmentState.of(stack);
+        name(g, stack, def == null ? "" : state.quality(), state.refine(), tx, y + 18, room);
+
+        int line = FIRST;
+        if (def != null) {
+            NotebookArt.text(g, kind(def, state), tx, y + 33, NotebookArt.INK_SOFT);
+        } else {
+            line -= LINE;
+        }
+        int bottom = h - 18;
+        int cursor = 0;                                            // onde a próxima célula cabe na linha
+        for (Cell cell : cells(player, stack, def, state, worn)) {
+            int limit = line > h - 40 && action != null ? room - CORNER : room;
+            int half = room / 2;
+            int start = cursor == 0 ? 0 : cursor <= half ? half : cursor;
+            if (cursor > 0 && start + cell.width() > limit) {
+                line += LINE;
+                start = 0;
+            }
+            if (line > bottom) {
+                break;
+            }
+            cell(g, cell, tx + start, y + line);
+            cursor = start + cell.width() + 12;
+        }
+        if (cursor > 0) {
+            line += LINE;
+        }
+        for (Component text : words(player, stack, def)) {
+            StringBuilder written = new StringBuilder();
+            for (String word : text.getString().strip().split("\\s+")) {
+                int limit = line > h - 40 && action != null ? room - CORNER : room;
+                String longer = written.isEmpty() ? word : written + " " + word;
+                if (!written.isEmpty() && NotebookArt.width(NotebookArt.body(Component.literal(longer))) > limit) {
+                    if (line <= bottom) {
+                        NotebookArt.text(g, written.toString(), tx, y + line, ink(text), NotebookArt.Align.LEFT);
+                    }
+                    line += LINE;
+                    longer = word;
+                }
+                written = new StringBuilder(longer);
+            }
+            if (line <= bottom) {
+                NotebookArt.text(g, written.toString(), tx, y + line, ink(text), NotebookArt.Align.LEFT);
+            }
+            line += LINE;
+        }
+        if (action != null) {
+            int aw = NotebookArt.width(NotebookArt.body(action));
+            NotebookArt.text(g, action, x + w - 18 - aw, y + h - 26, NotebookArt.INK_SOFT);
+            NotebookArt.symbol(g, "mouse_direito", x + w - 30 - aw, y + h - 21, NotebookArt.INK_SOFT);
+        }
+    }
+
+    private static void name(GuiGraphics g, ItemStack stack, String quality, int refine, int x, int y, int room) {
+        String name = (refine > 0 ? "+" + refine + " " : "") + stack.getHoverName().getString();
+        int color = switch (quality) {
+            case "fine" -> NotebookArt.GREEN;
+            case "excellent" -> NotebookArt.BLUE;
+            case "masterwork" -> NotebookArt.OCHRE;
+            default -> NotebookArt.INK;
+        };
+        if (NotebookArt.signWidth(name) <= room) {
+            NotebookArt.sign(g, name, x, y, color, 1, NotebookArt.Align.LEFT);
+        } else {
+            NotebookArt.styled(g, NotebookArt.bold(Component.literal(name)), x, y, color, NotebookArt.Align.LEFT);
+        }
+    }
+
+    private static Component kind(EquipmentDefinition def, EquipmentState state) {
+        MutableComponent kind = Component.translatable("screen.oldstories.notebook.kind", ItemCard.type(def), def.tier());
+        if (!"common".equals(state.quality())) {
+            kind.append(", ").append(Component.translatable("oldstories.card.quality." + state.quality()));
+        }
+        return kind;
+    }
+
+    private static List<Cell> cells(LocalPlayer player, ItemStack stack, EquipmentDefinition def, EquipmentState state, ItemStack worn) {
+        List<Cell> cells = new ArrayList<>();
+        if (def == null) {
+            return cells;
+        }
+        EquipmentDefinition other = EquipmentDefinition.of(worn);
+        EquipmentState otherState = EquipmentState.of(worn);
+        TreeSet<String> keys = new TreeSet<>((a, b) -> ItemCard.rank(a) != ItemCard.rank(b)
+                ? Integer.compare(ItemCard.rank(a), ItemCard.rank(b)) : a.compareTo(b));
+        keys.addAll(def.stats().keySet());
+        if (other != null) {
+            keys.addAll(other.stats().keySet());
+        }
+        for (String key : keys) {
+            float value = state.stat(def.stats().getOrDefault(key, 0F));
+            float change = other == null ? 0F : value - otherState.stat(other.stats().getOrDefault(key, 0F));
+            if (value == 0F && change == 0F) {
+                continue;
+            }
+            cells.add(new Cell(null, Component.literal(statName(key) + " " + ItemCard.shown(key, value)), NotebookArt.INK,
+                    (int) Math.signum(change)));
+        }
+        if (def.stats().containsKey("physical_attack")) {
+            float max = Math.max(1F, ClientStatsCache.stat("physical_max") + state.stat(def.stats().get("physical_attack")));
+            float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
+            cells.add(new Cell(null, Component.translatable("screen.oldstories.notebook.your_hit", Math.round(min), Math.round(max)),
+                    NotebookArt.INK_SOFT, 0));
+        }
+        def.requires().attributes().forEach((id, needed) -> {
+            RpgAttribute attribute = RpgAttribute.byId(id);
+            if (attribute != null) {
+                cells.add(requirement(Component.translatable(attribute.translationKey()).append(" " + needed),
+                        ClientStatsCache.attribute(attribute) >= needed));
+            }
+        });
+        for (ResourceLocation cls : def.requires().classes()) {
+            cells.add(requirement(Component.translatable("class." + cls.getNamespace() + "." + cls.getPath()),
+                    cls.equals(ClientStatsCache.classId())));
+        }
+        if (def.runeSlots() > 0) {
+            cells.add(new Cell(null, Component.translatable("screen.oldstories.notebook.runes", def.runeSlots()), NotebookArt.INK_SOFT, 0));
+        }
+        if (def.durability() > 0) {
+            int total = Equipment.maxDurability(stack, def);
+            int left = Math.max(0, total - state.wear());
+            boolean broken = Equipment.isDamaged(stack, def);
+            cells.add(new Cell(null, broken ? Component.translatable("screen.oldstories.notebook.damaged")
+                    : Component.translatable("screen.oldstories.notebook.durability", left, total),
+                    broken ? NotebookArt.RED : left * 4 < total ? NotebookArt.OCHRE : NotebookArt.INK_SOFT, 0));
+        }
+        return cells;
+    }
+
+    private static Cell requirement(Component text, boolean met) {
+        return new Cell(met ? "miudo_visto" : "miudo_fechar", text, met ? NotebookArt.GREEN : NotebookArt.RED, 0);
+    }
+
+    private static void cell(GuiGraphics g, Cell cell, int x, int y) {
+        if (cell.symbol != null) {
+            NotebookArt.symbol(g, cell.symbol, x + 5, y + 4, cell.color);
+            x += 16;
+        }
+        NotebookArt.text(g, cell.text, x, y, cell.color);
+        if (cell.change != 0) {
+            NotebookArt.symbol(g, cell.change > 0 ? "miudo_cima" : "miudo_baixo",
+                    x + NotebookArt.width(NotebookArt.body(cell.text)) + 9, y + 5, cell.change > 0 ? NotebookArt.GREEN : NotebookArt.RED);
+        }
+    }
+
+    /** O que o jogo e os outros sistemas dizem do item (cura, calor, quem forjou) e a linha do que ele é. */
+    private static List<Component> words(LocalPlayer player, ItemStack stack, EquipmentDefinition def) {
+        List<Component> words = new ArrayList<>();
+        for (Component line : ItemCard.plainLines(stack, player)) {
+            if (!line.getString().isBlank()) {
+                words.add(line);
+            }
+        }
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        String description = "item." + id.getNamespace() + "." + id.getPath() + ".desc";
+        if (I18n.exists(description)) {
+            words.add(Component.translatable(description));
+        }
+        return words;
+    }
+
+    /** A cor do chat vira a tinta do caderno: as claras sumiriam no papel. */
+    private static int ink(Component text) {
+        TextColor color = text.getStyle().getColor();
+        if (color == null) {
+            return NotebookArt.INK_SOFT;
+        }
+        if (is(color, ChatFormatting.RED) || is(color, ChatFormatting.DARK_RED)) {
+            return NotebookArt.RED;
+        }
+        if (is(color, ChatFormatting.GOLD) || is(color, ChatFormatting.YELLOW)) {
+            return NotebookArt.OCHRE;
+        }
+        return is(color, ChatFormatting.GREEN) ? NotebookArt.GREEN : NotebookArt.INK_SOFT;
+    }
+
+    private static boolean is(TextColor color, ChatFormatting format) {
+        return color.equals(TextColor.fromLegacyFormat(format));
+    }
+
+    /** O nome do número, com maiúscula. */
+    static String statName(String key) {
+        String name = Component.translatable("stat.oldstories." + key).getString();
+        return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+}

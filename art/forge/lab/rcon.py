@@ -5,6 +5,8 @@ import socket
 import struct
 
 LOGIN, COMANDO, RESPOSTA = 3, 2, 0
+NADA = 0                    # um tipo de pedido que o servidor não conhece: ele só responde que não conhece
+PEDACO = 4096               # o tamanho em que o servidor corta uma resposta comprida
 
 
 class Rcon:
@@ -41,8 +43,16 @@ class Rcon:
         return self._recebe()
 
     def comando(self, texto: str) -> str:
-        _, _, resposta = self._troca(COMANDO, texto)
-        return resposta
+        _, _, parte = self._troca(COMANDO, texto)
+        if len(parte) < PEDACO:
+            return parte
+        fim = self._manda(NADA, "")              # resposta em pedaços: o servidor não diz qual é o último, mas responde a este depois dele
+        resposta = parte
+        while True:
+            rid, _, parte = self._recebe()
+            if rid == fim:
+                return resposta
+            resposta += parte
 
     def fechar(self) -> None:
         try:

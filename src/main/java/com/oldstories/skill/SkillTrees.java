@@ -147,7 +147,7 @@ public final class SkillTrees {
         stats.skills().setRank(skillId, rank);
         SkillDefinition skill = Skills.SKILLS.get(skillId);
         if (rank == 1 && skill != null && !skill.isPassive()) {
-            stats.skills().addToBar(skillId);
+            stats.skills().addToBar(skillId, stats.barKeys());
         }
         stats.markDirty();
         changed(player);
@@ -169,7 +169,7 @@ public final class SkillTrees {
         if (definition == null || !definition.hasTree()) {
             return Optional.of(Component.translatable("message.oldstories.skill_tree.no_tree"));
         }
-        if (slot < 0 || slot >= ClassDefinition.SKILL_PLACES) {
+        if (slot < 0 || slot >= ClassDefinition.SKILL_PLACES || skillId != null && slot % ClassDefinition.SKILL_BAR_SIZE >= stats.barKeys()) {
             return Optional.of(Component.literal("slot " + (slot + 1) + " não existe"));
         }
         if (skillId != null) {

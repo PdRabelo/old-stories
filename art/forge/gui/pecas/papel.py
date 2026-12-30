@@ -404,8 +404,28 @@ def pedestal():
     return Peca(im)
 
 
+def rato():
+    """O mouse grande da página das teclas: tinta sobre a folha. O que cada botão faz é do jogo."""
+    w, h = 77, 123
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 30, fill=(*PAPEL[4], 255), outline=(*INK[0], 255), width=2)
+    d.rounded_rectangle([4, 4, w - 5, h - 5], 26, outline=(*mul(PAPEL[3], 0.86), 255))
+    d.line([2, 52, w - 3, 52], fill=(*INK[1], 255))
+    d.line([w // 2, 2, w // 2, 52], fill=(*INK[1], 255))
+    d.rounded_rectangle([w // 2 - 5, 14, w // 2 + 5, 36], 4, fill=(*INK[1], 255))
+    return Peca(im)
+
+
+def rato_lado():
+    """Um botão lateral, à esquerda do mouse."""
+    im = Image.new("RGBA", (11, 21))
+    ImageDraw.Draw(im).rectangle([0, 0, 10, 20], fill=(*VERDE, 255), outline=(*INK[0], 255))
+    return Peca(im)
+
+
 def pecas():
-    out = {"hexagono": hexagono(), "pedestal": pedestal(), "fita": fita(), "fita_mouse": fita(mouse=True), "fita_aberta": fita(True), "ficha": ficha()}
+    out = {"hexagono": hexagono(), "pedestal": pedestal(), "rato": rato(), "rato_lado": rato_lado(), "fita": fita(), "fita_mouse": fita(mouse=True), "fita_aberta": fita(True), "ficha": ficha()}
     out.update(lugares())
     out.update(botoes())
     out.update(miudos())

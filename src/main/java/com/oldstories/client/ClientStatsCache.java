@@ -1,5 +1,8 @@
 package com.oldstories.client;
 
+import java.util.Map;
+
+import com.oldstories.network.SyncAttributeRulesPayload;
 import com.oldstories.network.SyncStatsPayload;
 import com.oldstories.player.RpgAttribute;
 
@@ -12,13 +15,19 @@ public final class ClientStatsCache {
     private ClientStatsCache() {}
 
     private static SyncStatsPayload current;
+    private static SyncAttributeRulesPayload rules = SyncAttributeRulesPayload.EMPTY;
 
     public static void update(SyncStatsPayload payload) {
         current = payload;
     }
 
+    public static void updateRules(SyncAttributeRulesPayload payload) {
+        rules = payload;
+    }
+
     public static void reset() {
         current = null;
+        rules = SyncAttributeRulesPayload.EMPTY;
     }
 
     public static boolean hasData() {
@@ -52,6 +61,18 @@ public final class ClientStatsCache {
     /** Um número do personagem ({@code CharacterStats}: physical_max, crit_chance, defense...). */
     public static float stat(String key) {
         return current == null ? 0F : current.stats().getOrDefault(key, 0F);
+    }
+
+    /** O que um ponto do atributo soma em cada número. */
+    public static Map<String, Float> perPoint(RpgAttribute attribute) {
+        return rules.perPoint().getOrDefault(attribute.id(), Map.of());
+    }
+
+    /** O número depois de mais um ponto no atributo, com os tetos ({@code CharacterStats.compute}). */
+    public static float statAfter(String key, float perPoint) {
+        float now = stat(key);
+        float more = key.equals("max_health") ? perPoint * (1F + stat("max_health_percent") / 100F) : perPoint;
+        return Math.max(now, Math.min(now + more, rules.caps().getOrDefault(key, Float.MAX_VALUE)));
     }
 
     /** A classe do jogador ({@code oldstories:mage}...), ou null antes do primeiro pacote. */

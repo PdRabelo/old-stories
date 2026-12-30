@@ -1,0 +1,331 @@
+{
+  "tela": [
+    960,
+    540
+  ],
+  "caderno": {
+    "livro": [
+      40,
+      20,
+      864,
+      500
+    ],
+    "esquerda": [
+      70,
+      40,
+      386,
+      456
+    ],
+    "direita": [
+      488,
+      40,
+      386,
+      456
+    ],
+    "titulo_y": 48,
+    "subtitulo_y": 78,
+    "regua_y": 98,
+    "fitas": {
+      "x": 892,
+      "y": 64,
+      "passo": 58,
+      "aberta": [
+        62,
+        42
+      ],
+      "fechada": [
+        50,
+        42
+      ],
+      "simbolo": 26,
+      "ordem": [
+        "personagem",
+        "skills",
+        "teclas",
+        "diario",
+        "oficios"
+      ],
+      "prontas": 4
+    }
+  },
+  "personagem": {
+    "lugar": 40,
+    "passo": 56,
+    "rotulo_dy": 43,
+    "corpo": {
+      "cabeca": [
+        72,
+        112
+      ],
+      "peito": [
+        72,
+        168
+      ],
+      "pernas": [
+        72,
+        224
+      ],
+      "pes": [
+        72,
+        280
+      ],
+      "amuleto": [
+        410,
+        112
+      ],
+      "anel_1": [
+        410,
+        168
+      ],
+      "anel_2": [
+        410,
+        224
+      ]
+    },
+    "maos": {
+      "mao_direita": [
+        121,
+        352,
+        46,
+        46
+      ],
+      "mao_esquerda": [
+        359,
+        352,
+        46,
+        46
+      ]
+    },
+    "modelo": {
+      "caixa": [
+        56,
+        60,
+        414,
+        312
+      ],
+      "pes": [
+        263,
+        332
+      ],
+      "bloco": 104,
+      "inclina": 13
+    },
+    "regua_y": 418,
+    "numeros": [
+      118,
+      427,
+      97
+    ],
+    "nivel": [
+      74,
+      474,
+      200
+    ],
+    "atributos": [
+      316,
+      471,
+      138,
+      24
+    ]
+  },
+  "mochila": {
+    "filtros": [
+      492,
+      75,
+      90,
+      20,
+      96
+    ],
+    "lugares": [
+      492,
+      108,
+      42
+    ],
+    "colunas": 9,
+    "linhas": 3,
+    "cinto_y": 246,
+    "rapidos": [
+      492,
+      262,
+      44
+    ],
+    "ferramentas": [
+      698,
+      262,
+      44
+    ],
+    "tecla_dy": 43,
+    "ficha": [
+      488,
+      330,
+      386,
+      132
+    ],
+    "moedas": [
+      494,
+      471
+    ],
+    "ocupados": [
+      870,
+      475
+    ]
+  },
+  "atributos": {
+    "ordem": [
+      "strength",
+      "dexterity",
+      "agility",
+      "luck",
+      "intelligence",
+      "vitality"
+    ],
+    "centro": [
+      681,
+      239
+    ],
+    "raio": 88,
+    "anel_minimo": 20,
+    "nome_dx": 137,
+    "nome_topo": 112,
+    "nome_pe": 347,
+    "mais": [
+      26,
+      24
+    ],
+    "ficha": [
+      488,
+      384,
+      386,
+      112
+    ]
+  },
+  "teclas": {
+    "tecla": 46,
+    "passo": 50,
+    "inicio": [
+      96,
+      112
+    ],
+    "recuos": [
+      0,
+      24,
+      36,
+      60
+    ],
+    "polegar_y": 312,
+    "fileiras": [
+      "12345",
+      "QWER",
+      "ASDF",
+      "ZXCV"
+    ],
+    "polegar": [
+      312,
+      74,
+      168
+    ],
+    "mouse": [
+      364,
+      178,
+      76,
+      122
+    ],
+    "dedos_y": 364,
+    "caixa": [
+      75,
+      382
+    ],
+    "fora": [
+      84,
+      412
+    ],
+    "botoes_y": 471,
+    "ficha": [
+      488,
+      362,
+      386,
+      112
+    ],
+    "skills": [
+      504,
+      108,
+      62,
+      64
+    ],
+    "skills_lugar": 44,
+    "par_y": 248,
+    "primeira": [
+      550,
+      264,
+      56,
+      56
+    ],
+    "segunda": [
+      756,
+      264,
+      56,
+      56
+    ]
+  },
+  "luta": {
+    "placa": [
+      238,
+      464,
+      484,
+      66
+    ],
+    "casa": 44,
+    "passo": 48,
+    "grupos": [
+      3,
+      3,
+      2,
+      1
+    ],
+    "vao": 8,
+    "casas": [
+      254,
+      472
+    ],
+    "tecla_dy": 34,
+    "orelha": [
+      25,
+      -11
+    ],
+    "estado": [
+      -1,
+      -11
+    ],
+    "vida": [
+      246,
+      434,
+      226,
+      20
+    ],
+    "folego": [
+      488,
+      434,
+      226,
+      20
+    ],
+    "arco": [
+      448,
+      296
+    ],
+    "conjuro": [
+      420,
+      330,
+      120,
+      10
+    ],
+    "rapidos": [
+      742,
+      474,
+      46
+    ],
+    "alvo": [
+      470,
+      100
+    ]
+  }
+}

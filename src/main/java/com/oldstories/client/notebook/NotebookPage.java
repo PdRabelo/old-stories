@@ -1,0 +1,84 @@
+package com.oldstories.client.notebook;
+
+import com.oldstories.client.ClientKeys;
+import com.oldstories.client.ClientSkillTree;
+import com.oldstories.client.ClientStatsCache;
+import com.oldstories.client.screen.QuestJournalScreen;
+import com.oldstories.client.screen.SkillTreeScreen;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** As páginas do caderno, uma por fita. {@code id} é o nome da fita no layout e no símbolo dela. */
+public enum NotebookPage {
+    CHARACTER("personagem"), SKILLS("skills"), KEYS("teclas"), DIARY("diario");
+
+    private static NotebookPage last = CHARACTER;
+
+    private final String id;
+
+    NotebookPage(String id) {
+        this.id = id;
+    }
+
+    static NotebookPage byId(String id) {
+        for (NotebookPage page : values()) {
+            if (page.id.equals(id)) {
+                return page;
+            }
+        }
+        return null;
+    }
+
+    public Component title() {
+        return Component.translatable("screen.oldstories.notebook." + id);
+    }
+
+    KeyMapping key() {
+        return switch (this) {
+            case CHARACTER -> ClientKeys.BAG;
+            case SKILLS -> ClientKeys.SKILLS;
+            case KEYS -> ClientKeys.KEYS;
+            case DIARY -> ClientKeys.QUEST_JOURNAL;
+        };
+    }
+
+    /** Há ponto para gastar nesta página. */
+    boolean waiting() {
+        return switch (this) {
+            case CHARACTER -> ClientStatsCache.unspentPoints() > 0;
+            case SKILLS -> ClientSkillTree.freePoints() > 0;
+            case KEYS, DIARY -> false;
+        };
+    }
+
+    /** Anota a página aberta: a tecla do caderno volta nela. */
+    public void opened() {
+        last = this;
+    }
+
+    public static void openLast() {
+        last.open();
+    }
+
+    public void open() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return;
+        }
+        Screen screen = switch (this) {
+            case CHARACTER -> null;
+            case SKILLS -> new SkillTreeScreen();
+            case KEYS -> new KeysScreen();
+            case DIARY -> new QuestJournalScreen();
+        };
+        opened();
+        if (screen == null) {
+            ClientKeys.openInventory(mc);
+        } else {
+            mc.setScreen(screen);
+        }
+    }
+}

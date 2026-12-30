@@ -10,7 +10,6 @@ import com.oldstories.client.FightKeys;
 import com.oldstories.client.render.StatusIconRenderer;
 import com.oldstories.combat.CombatMode;
 import com.oldstories.network.SyncSkillStatePayload;
-import com.oldstories.player.ClassDefinition;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -18,7 +17,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -37,7 +35,6 @@ public final class SkillBarHud {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "skill_bar");
 
     private static final int SLOT_SIZE = 20;
-    private static final int BAR_WIDTH = SLOT_SIZE * ClassDefinition.SKILL_BAR_SIZE + 2;
 
     private static final int COLOR_BACKGROUND = 0xC0101418;
     private static final int COLOR_BORDER = 0xFF6B5A3A;
@@ -63,13 +60,14 @@ public final class SkillBarHud {
             return;
         }
         Font font = mc.font;
-        int left = graphics.guiWidth() / 2 - BAR_WIDTH / 2;
+        int width = SLOT_SIZE * FightKeys.count() + 2;
+        int left = graphics.guiWidth() / 2 - width / 2;
         int top = graphics.guiHeight() - 22;
 
-        graphics.fill(left, top, left + BAR_WIDTH, top + 22, COLOR_BACKGROUND);
-        graphics.renderOutline(left, top, BAR_WIDTH, 22, COLOR_BORDER);
+        graphics.fill(left, top, left + width, top + 22, COLOR_BACKGROUND);
+        graphics.renderOutline(left, top, width, 22, COLOR_BORDER);
 
-        for (int slot = 0; slot < ClassDefinition.SKILL_BAR_SIZE; slot++) {
+        for (int slot = 0; slot < FightKeys.count(); slot++) {
             int x = left + 1 + slot * SLOT_SIZE;
             int y = top + 1;
             graphics.fill(x + 1, y + 1, x + SLOT_SIZE - 1, y + SLOT_SIZE - 1, COLOR_SLOT);
@@ -127,11 +125,7 @@ public final class SkillBarHud {
             graphics.pose().popPose();
         }
 
-        renderQuickItems(graphics, mc, font, left + BAR_WIDTH + 6, top);
-
-        Component label = Component.translatable("hud.oldstories.combat_mode",
-                ClientKeys.TOGGLE_COMBAT.getTranslatedKeyMessage());
-        graphics.drawString(font, label, left - 5 - font.width(label), top + 7, COLOR_KEY, true);
+        renderQuickItems(graphics, mc, font, left + width + 6, top);
     }
 
     private static ItemStack icon(SyncSkillStatePayload.Slot skill) {

@@ -1,5 +1,9 @@
 package com.oldstories.client;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import javax.annotation.Nullable;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -29,12 +33,16 @@ public final class FightKeys {
 
     public static final String CATEGORY = "key.categories.oldstories.fight";
 
-    /** A skill de cada lugar da barra, na ordem da barra. O último é o botão direito: com escudo, ele continua sendo o escudo. */
+    /**
+     * A skill de cada lugar da barra, na ordem da barra. O nono é o botão direito: com escudo, ele continua sendo o escudo. O décimo é
+     * a tecla da esquiva, nas classes que não esquivam ({@link #count}).
+     */
     private static final KeyMapping[] SKILL = {
             skill(1, InputConstants.KEY_1), skill(2, InputConstants.KEY_2), skill(3, InputConstants.KEY_3),
             skill(4, InputConstants.KEY_Q), skill(5, InputConstants.KEY_E), skill(6, InputConstants.KEY_R),
             skill(7, InputConstants.KEY_C), skill(8, InputConstants.KEY_V),
-            mouse("key.oldstories.skill_9", InputConstants.MOUSE_BUTTON_RIGHT)};
+            mouse("key.oldstories.skill_9", InputConstants.MOUSE_BUTTON_RIGHT),
+            skill(10, InputConstants.KEY_LALT)};
 
     /** O segundo jeito de soltar a skill do lugar (null = não tem). Os botões 4 e 5 do mouse são o 3 e o 4 do GLFW. */
     private static final KeyMapping[] SIDE = new KeyMapping[SKILL.length];
@@ -95,6 +103,85 @@ public final class FightKeys {
         return SKILL[slot];
     }
 
+    // --- A página das teclas ---
+
+    static boolean canDodge() {
+        return ClientStatsCache.stat("can_dodge") > 0F;
+    }
+
+    /** Quantos lugares da barra têm tecla: o da esquiva só vira skill em quem não esquiva. */
+    public static int count() {
+        return canDodge() ? ClassDefinition.SKILL_BAR_SIZE - 1 : ClassDefinition.SKILL_BAR_SIZE;
+    }
+
+    /** As teclas de luta deste personagem: skills, itens rápidos, usar e, se ele esquiva, a esquiva. */
+    public static List<KeyMapping> shown() {
+        List<KeyMapping> keys = new ArrayList<>(List.of(SKILL).subList(0, count()));
+        keys.addAll(List.of(QUICK));
+        keys.add(USE);
+        if (canDodge()) {
+            keys.add(ClientKeys.DODGE);
+        }
+        return keys;
+    }
+
+    /** O lugar da barra desta tecla, ou -1. */
+    public static int slotOf(KeyMapping key) {
+        return List.of(SKILL).indexOf(key);
+    }
+
+    /** O item rápido desta tecla, ou -1. */
+    public static int quickOf(KeyMapping key) {
+        return List.of(QUICK).indexOf(key);
+    }
+
+    /** O segundo jeito de soltar a skill do lugar (o botão lateral), ou null. */
+    @Nullable
+    public static KeyMapping side(int slot) {
+        return SIDE[slot];
+    }
+
+    public static boolean sideButtons() {
+        return Arrays.stream(SIDE).anyMatch(key -> key != null && !key.isUnbound());
+    }
+
+    public static void setSideButtons(Minecraft mc, boolean on) {
+        for (KeyMapping key : SIDE) {
+            if (key != null) {
+                mc.options.setKey(key, on ? key.getDefaultKey() : InputConstants.UNKNOWN);
+            }
+        }
+        KeyMapping.resetMapping();
+    }
+
+    private static boolean ours(KeyMapping key) {
+        return CATEGORY.equals(key.getCategory()) || ClientKeys.CATEGORY.equals(key.getCategory());
+    }
+
+    /** Põe a tecla nova; quem estava nela (entre as do mod) fica com a antiga. */
+    public static void bind(Minecraft mc, KeyMapping mapping, InputConstants.Key key) {
+        InputConstants.Key old = mapping.getKey();
+        for (KeyMapping other : mc.options.keyMappings) {
+            if (ours(other) && other != mapping && other.getKey().equals(key)) {
+                boolean side = Arrays.asList(SIDE).contains(other);
+                boolean twin = other == ClientKeys.DODGE && mapping == SKILL[SKILL.length - 1];   // a mesma tecla, em classes diferentes
+                mc.options.setKey(other, side ? InputConstants.UNKNOWN : twin ? key : old);
+            }
+        }
+        mc.options.setKey(mapping, key);
+        KeyMapping.resetMapping();
+    }
+
+    /** As teclas do mod voltam às de fábrica: todas, porque uma troca pode ter mexido em qualquer uma ({@link #bind}). */
+    public static void restore(Minecraft mc) {
+        for (KeyMapping key : mc.options.keyMappings) {
+            if (ours(key)) {
+                mc.options.setKey(key, key.getDefaultKey());
+            }
+        }
+        KeyMapping.resetMapping();
+    }
+
     // --- Skills ---
 
     /** O lugar está na tecla de usar do jogo (de fábrica, o botão direito). */
@@ -109,7 +196,7 @@ public final class FightKeys {
 
     /** A tecla principal do lugar solta a skill dele agora (o botão direito só com skill no lugar e sem escudo). */
     private static boolean mainWorks(Minecraft mc, int slot) {
-        return !onUseButton(mc, slot) || ClientSkillState.hasSkill(slot) && !yieldsToShield(mc, slot);
+        return slot < count() && (!onUseButton(mc, slot) || ClientSkillState.hasSkill(slot) && !yieldsToShield(mc, slot));
     }
 
     /** A tecla do lugar está apertada (qualquer uma das duas). */

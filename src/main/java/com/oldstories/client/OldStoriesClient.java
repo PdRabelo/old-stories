@@ -19,7 +19,6 @@ import com.oldstories.client.screen.DialogueScreen;
 import com.oldstories.client.screen.PosterScreen;
 import com.oldstories.client.screen.QuestJournalScreen;
 import net.minecraft.client.gui.screens.Screen;
-import com.oldstories.client.screen.InventoryCoinsOverlay;
 import com.oldstories.client.screen.ShopScreen;
 import com.oldstories.network.ClientBridge;
 import com.oldstories.combat.CombatMode;
@@ -159,6 +158,17 @@ public class OldStoriesClient {
                 RenderType.translucent(), RenderType.eyes(TextureAtlas.LOCATION_BLOCKS));
     }
 
+    /** A janela de fábrica do Minecraft (854x480) é pequena para o caderno: abre maximizada. Outro tamanho é escolha de quem joga. */
+    private static void openLargeWindow() {
+        com.mojang.blaze3d.platform.Window window = Minecraft.getInstance().getWindow();
+        boolean factory = window.getScreenWidth() == 854 && window.getScreenHeight() == 480 && !window.isFullscreen();
+        if (factory && !com.oldstories.lab.Lab.enabled() && System.getProperty("oldstories.foto.dir") == null
+                && System.getProperty("oldstories.lab.conformidade") == null) {
+            window.setWindowed(1280, 720);                        // o tamanho de quando se restaura a janela
+            org.lwjgl.glfw.GLFW.glfwMaximizeWindow(window.getWindow());
+        }
+    }
+
     public OldStoriesClient(IEventBus modEventBus, ModContainer modContainer) {
         // Configuração do cliente dos efeitos V2 (config/oldstories-fx-client.toml) e a tela Mods → Configurar
         modContainer.registerConfig(ModConfig.Type.CLIENT, FxConfig.SPEC, "oldstories-fx-client.toml");
@@ -173,6 +183,7 @@ public class OldStoriesClient {
         modEventBus.addListener(OldStoriesClient::registerReloadListeners);
         modEventBus.addListener(ClientKeys::register);
         modEventBus.addListener(OldStoriesClient::registerItemProperties);
+        modEventBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(OldStoriesClient::openLargeWindow));
         modEventBus.addListener(OldStoriesClient::registerNamedRenderTypes);
         modEventBus.addListener(CtmModel::register);           // modelo oldstories:ctm (textura conectada da forja)
         modEventBus.addListener(com.oldstories.client.render.AnimatedPieceRenderer::registerModels);
@@ -189,7 +200,8 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(AimObstacleHud::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
-        NeoForge.EVENT_BUS.addListener(ClientKeys::onScreenKey);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.notebook.BagScreen::onOpening);   // o caderno no lugar do inventário
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.notebook.BagScreen::onToast);
         NeoForge.EVENT_BUS.addListener(FightKeys::onInteractionKey);     // o botão direito pode ser uma skill
         NeoForge.EVENT_BUS.addListener(FightKeys::onScroll);
         NeoForge.EVENT_BUS.addListener(HarvestSparkle::onClientTick);
@@ -217,7 +229,6 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.BossSpeech::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.StatusIconRenderer::onRenderLevel);   // estados em cima do mob
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.BossDebugRenderer::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(InventoryCoinsOverlay::onRender);
         // corpo a corpo (docs/COMBATE_CORPO_A_CORPO.md): o botão de ataque, a máquina local, a lentidão, as poses
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.melee.ClientMelee::onClientTickPre);   // depois do ClientKeys
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.melee.ClientMelee::onInteractionKey);
@@ -314,6 +325,8 @@ public class OldStoriesClient {
                 manager -> com.oldstories.client.render.HaloLayer.clearCache());
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                 com.oldstories.client.render.PosterLayout::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                com.oldstories.client.notebook.NotebookLayout::reload);
         event.registerReloadListener(FxDefinitions.INSTANCE);   // efeitos V2: assets/<ns>/fx/*.json
         event.registerReloadListener(com.oldstories.client.melee.WeaponPoints.INSTANCE);   // assets/<ns>/weapon_points/
         event.registerReloadListener(com.oldstories.client.melee.ShieldPoints.INSTANCE);   // assets/<ns>/shield_points/
@@ -322,7 +335,8 @@ public class OldStoriesClient {
 
     private static void onRenderGuiLayer(RenderGuiLayerEvent.Pre event) {
         if (HIDDEN_VANILLA_LAYERS.contains(event.getName())
-                || (ClientKeys.isCombatMode() && HIDDEN_IN_COMBAT_MODE.contains(event.getName()))) {
+                || (ClientKeys.isCombatMode() && HIDDEN_IN_COMBAT_MODE.contains(event.getName()))
+                || VanillaGuiLayers.TAB_LIST.equals(event.getName()) && ClientKeys.hidesPlayerList(Minecraft.getInstance())) {
             event.setCanceled(true);
         }
     }

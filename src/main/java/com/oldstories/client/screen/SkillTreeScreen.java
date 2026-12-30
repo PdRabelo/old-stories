@@ -10,6 +10,8 @@ import com.oldstories.client.ClientKeys;
 import com.oldstories.client.FightKeys;
 import com.oldstories.client.hud.KeyGlyph;
 import com.oldstories.client.ClientSkillTree;
+import com.oldstories.client.SkillPair;
+import com.oldstories.client.notebook.NotebookPage;
 import com.oldstories.network.SkillTreeActionPayload;
 import com.oldstories.network.SyncSkillTreePayload;
 import com.oldstories.network.SyncSkillTreePayload.NodeView;
@@ -128,7 +130,7 @@ public class SkillTreeScreen extends Screen {
     protected void init() {
         left = (width - PANEL_WIDTH) / 2;
         top = (height - PANEL_HEIGHT) / 2 + 9;     // espaço para as abas em cima
-        CharacterTabs.addButtons(CharacterTabs.Tab.SKILLS, left, top, PANEL_WIDTH, this::addRenderableWidget);
+        CharacterTabs.addButtons(NotebookPage.SKILLS, left, top, PANEL_WIDTH, this::addRenderableWidget);
         learnButton = addRenderableWidget(Button.builder(Component.empty(), b -> learnSelected())
                 .bounds(left + PANEL_WIDTH - PADDING - 120, top + FOOTER_Y, 120, 16)
                 .build());
@@ -296,7 +298,7 @@ public class SkillTreeScreen extends Screen {
     }
 
     private int barLeft() {
-        return left + (PANEL_WIDTH - SLOT * ClassDefinition.SKILL_BAR_SIZE) / 2;
+        return left + (PANEL_WIDTH - SLOT * FightKeys.count()) / 2;
     }
 
     private int slotAt(double mouseX, double mouseY) {
@@ -304,7 +306,7 @@ public class SkillTreeScreen extends Screen {
             return -1;
         }
         int key = (int) Math.floor((mouseX - barLeft()) / SLOT);
-        if (key < 0 || key >= ClassDefinition.SKILL_BAR_SIZE) {
+        if (key < 0 || key >= FightKeys.count()) {
             return -1;
         }
         for (int row = 0; row < 2; row++) {
@@ -327,20 +329,10 @@ public class SkillTreeScreen extends Screen {
         return isSecond(place) ? place - ClassDefinition.SKILL_BAR_SIZE : place + ClassDefinition.SKILL_BAR_SIZE;
     }
 
-    /** O que acontece quando {@code second} vem depois de {@code first} no mesmo alvo ("Incêndio"); null = não combinam. */
     @Nullable
     private static Component combo(@Nullable NodeView first, @Nullable NodeView second) {
-        if (first == null || second == null || first.skill().equals(second.skill())) {
-            return null;
-        }
-        for (ResourceLocation status : second.exploits().keySet()) {
-            if (first.leaves().contains(status)) {
-                String name = second.exploits().get(status);
-                return name.isEmpty() ? Component.translatable("screen.oldstories.skills.pair.finisher",
-                        Component.translatable(status.toLanguageKey("effect"))) : Component.literal(name);
-            }
-        }
-        return null;
+        SkillPair pair = SkillPair.of(first, second);
+        return pair == null ? null : pair.name();
     }
 
     /** O par que a skill faria no lugar, com a que já está na outra posição da tecla. */
@@ -361,12 +353,6 @@ public class SkillTreeScreen extends Screen {
         if (here != null) {
             lines.add(Component.literal(here.name()).withStyle(ChatFormatting.GOLD));
         }
-        if (isSecond(place)) {
-            lines.add((other == null ? Component.translatable("screen.oldstories.skills.pair.no_first")
-                    : Component.translatable("screen.oldstories.skills.pair.rule", other.name())).withStyle(ChatFormatting.GRAY));
-        } else if (here != null && other != null) {
-            lines.add(Component.translatable("screen.oldstories.skills.pair.then", other.name()).withStyle(ChatFormatting.GRAY));
-        }
         Component combo = here == null || other == null ? null : comboAt(place, here);
         if (combo != null) {
             lines.add(Component.translatable("screen.oldstories.skills.pair.combo", combo).withStyle(ChatFormatting.YELLOW));
@@ -380,9 +366,6 @@ public class SkillTreeScreen extends Screen {
                             .withStyle(ChatFormatting.YELLOW));
                 }
             }
-        }
-        if (here != null && !dragging) {
-            lines.add(Component.translatable("screen.oldstories.skills.hint.slot").withStyle(ChatFormatting.DARK_GRAY));
         }
         List<FormattedCharSequence> out = new ArrayList<>();
         for (Component line : lines) {
@@ -500,8 +483,12 @@ public class SkillTreeScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (ClientKeys.CHARACTER_SCREEN.matches(keyCode, scanCode) || ClientKeys.SKILL_TREE.matches(keyCode, scanCode)) {
+        if (ClientKeys.NOTEBOOK.matches(keyCode, scanCode) || ClientKeys.SKILLS.matches(keyCode, scanCode)) {
             onClose();
+            return true;
+        }
+        if (ClientKeys.BAG.matches(keyCode, scanCode)) {
+            NotebookPage.CHARACTER.open();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -530,9 +517,6 @@ public class SkillTreeScreen extends Screen {
         int points = tree.freePoints();
         graphics.drawString(font, Component.translatable("screen.oldstories.skills.points", points),
                 left + PADDING, top + 20, points > 0 ? COLOR_POINTS : COLOR_MUTED, false);
-
-        Component hint = Component.translatable("screen.oldstories.skills.hint.view");
-        graphics.drawString(font, hint, left + PANEL_WIDTH - PADDING - font.width(hint), top + 20, COLOR_MUTED, false);
 
         updateView(tab);
         graphics.enableScissor(viewLeft(), viewTop(), viewLeft() + VIEW_WIDTH, viewTop() + VIEW_HEIGHT);
@@ -715,8 +699,6 @@ public class SkillTreeScreen extends Screen {
         graphics.fill(left + PADDING, y - 4, left + PANEL_WIDTH - PADDING, y - 3, COLOR_PANEL_BORDER);
         NodeView node = selectedNode();
         if (node == null) {
-            graphics.drawString(font, Component.translatable("screen.oldstories.skills.hint.select"),
-                    left + PADDING, y + 4, COLOR_MUTED, false);
             return;
         }
         MutableComponent name = Component.literal(node.name()).withStyle(ChatFormatting.GOLD)
@@ -747,15 +729,11 @@ public class SkillTreeScreen extends Screen {
             Component label = Component.translatable(row == 0 ? "screen.oldstories.skills.first" : "screen.oldstories.skills.second");
             graphics.drawString(font, label, x0 - 6 - font.width(label), top + BAR_Y + row * ROW_STEP + 6, COLOR_MUTED, false);
         }
-        int hintX = x0 + SLOT * ClassDefinition.SKILL_BAR_SIZE + 6;
-        int hintY = top + BAR_Y + 6;
-        for (FormattedCharSequence line : font.split(Component.translatable("screen.oldstories.skills.bar"),
-                left + PANEL_WIDTH - PADDING - hintX)) {
-            graphics.drawString(font, line, hintX, hintY, COLOR_MUTED, false);
-            hintY += 10;
-        }
         for (int place = 0; place < ClassDefinition.SKILL_PLACES; place++) {
             int key = place % ClassDefinition.SKILL_BAR_SIZE;
+            if (key >= FightKeys.count()) {
+                continue;
+            }
             int x = x0 + key * SLOT;
             int y = top + BAR_Y + (isSecond(place) ? ROW_STEP : 0);
             graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, COLOR_SLOT);
@@ -872,11 +850,6 @@ public class SkillTreeScreen extends Screen {
             for (String combo : node.combos()) {
                 lines.add(Component.literal("  " + combo).withStyle(ChatFormatting.LIGHT_PURPLE));
             }
-        }
-        if (node.draggable()) {
-            lines.add(Component.translatable("screen.oldstories.skills.hint.drag").withStyle(ChatFormatting.DARK_GRAY));
-        } else if (node.learnable()) {
-            lines.add(Component.translatable("screen.oldstories.skills.hint.learn").withStyle(ChatFormatting.DARK_GRAY));
         }
 
         List<FormattedCharSequence> out = new ArrayList<>();

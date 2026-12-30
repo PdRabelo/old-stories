@@ -27,6 +27,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -347,7 +349,7 @@ public final class Places {
             inventory.setChanged();
             return;
         }
-        int target = placeFor(player, inventory, stack);
+        int target = target(player, inventory, stack);
         if (target < 0) {
             if (stack.is(BAG_USABLE)) {
                 useFromBag(player, inventory, index);
@@ -387,7 +389,8 @@ public final class Places {
         inventory.setChanged();
     }
 
-    private static int placeFor(Player player, Inventory inventory, ItemStack stack) {
+    /** Para onde {@link #equip} leva um item da mochila, ou -1. */
+    public static int target(Player player, Inventory inventory, ItemStack stack) {
         EquipmentSlot slot = player.getEquipmentSlotForItem(stack);
         if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
             return FEET + slot.getIndex();
@@ -406,6 +409,31 @@ public final class Places {
         int first = tool ? TOOL : QUICK;
         int empty = emptyIn(inventory, first, 4);
         return empty >= 0 ? empty : first;
+    }
+
+    /** Do baú aberto para a mochila, cada coisa onde o que se pega do chão iria. {@code index} do baú, ou -1 para tudo. */
+    public static void take(ServerPlayer player, int index) {
+        if (!(player.containerMenu instanceof ChestMenu menu) || !menu.stillValid(player)) {
+            return;
+        }
+        boolean full = false;
+        for (Slot slot : menu.slots) {
+            if (slot.container != menu.getContainer() || index >= 0 && slot.getContainerSlot() != index || !slot.hasItem()
+                    || !slot.mayPickup(player)) {
+                continue;
+            }
+            ItemStack stack = slot.getItem().copy();
+            int had = stack.getCount();
+            player.getInventory().add(stack);                  // tira da pilha o que coube
+            if (stack.getCount() < had) {
+                slot.onTake(player, slot.remove(had - stack.getCount()));
+            }
+            full |= !stack.isEmpty();
+        }
+        if (full) {
+            say(player, "message.oldstories.bag.full");
+        }
+        menu.broadcastChanges();
     }
 
     private static void say(ServerPlayer player, String key) {

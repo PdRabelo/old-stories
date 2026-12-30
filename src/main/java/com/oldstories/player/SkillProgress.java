@@ -161,13 +161,13 @@ public final class SkillProgress {
 
     /**
      * Põe na primeira tecla vazia, se ainda não está na barra. Retorna o slot, ou -1 (barra cheia ou já estava). Nunca entra
-     * de segunda: quem monta o par é o jogador.
+     * de segunda: quem monta o par é o jogador. {@code keys} = quantas teclas a classe tem ({@code PlayerStats.barKeys}).
      */
-    public int addToBar(ResourceLocation skill) {
+    public int addToBar(ResourceLocation skill, int keys) {
         if (bar.contains(skill)) {
             return -1;
         }
-        int empty = bar.subList(0, ClassDefinition.SKILL_BAR_SIZE).indexOf(null);
+        int empty = bar.subList(0, keys).indexOf(null);
         if (empty >= 0) {
             bar.set(empty, skill);
         }

@@ -987,6 +987,9 @@ arena tem 14 blocos (o Vigia voava por cima da de 7).
 - **`python -m forge lab foto duas_skills`** (2026-12-30): as duas skills por tecla, as teclas que acendem e a barra na árvore. O pedido ganhou `"mouse"` e
   `"arrastar"` (o cursor do jogo, sem mexer no do sistema); `/lab encher` e `/lab esvaziar` põem a mana e o fôlego de todos no máximo ou em zero. Várias
   cenas separadas por vírgula abrem o cliente uma vez só.
+- **`python -m forge lab foto lugares,caderno,pagina_teclas`** (2026-12-30): os lugares do inventário, o caderno e a página das teclas. O pedido ganhou `"clique"`,
+  `"tecla_tela"` e `"janela"`, e o `"medir"` traz onde está na tela cada coisa que se clica (`caderno`) e a tecla de cada ação (`teclas`). O cliente do
+  laboratório passou a abrir em português.
 - **Suíte de conformidade consertada** (2026-12-30): desde a F3 quem entra no laboratório vira espectador (`LoteRunner.onLogin`), e o jogador
   real da suíte voava sem tomar dano. O `/lab corpo preparar` agora o põe em sobrevivência. Conferidos com as teclas novas: esquiva no
   empurrão, água rasa, conjurar andando e as duas miras, todos com erro de corpo de até 0,11 bloco, que vem da skill chegar 2 ticks depois

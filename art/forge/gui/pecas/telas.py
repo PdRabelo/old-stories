@@ -265,21 +265,16 @@ def teclas():
         x += w + 6
     mx, my, mw, mh = K["mouse"]                                                 # o mouse grande: tinta sobre a folha
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([mx, my, mx + mw, my + mh], 30, fill=(*PAPEL[4], 255), outline=(*INK[0], 255), width=2)
-    d.rounded_rectangle([mx + 4, my + 4, mx + mw - 4, my + mh - 4], 26, outline=(*mul(PAPEL[3], 0.86), 255))
-    d.line([mx + 2, my + 52, mx + mw - 2, my + 52], fill=(*INK[1], 255))
-    d.line([mx + mw // 2, my + 2, mx + mw // 2, my + 52], fill=(*INK[1], 255))
-    d.rounded_rectangle([mx + mw // 2 - 5, my + 14, mx + mw // 2 + 5, my + 36], 4, fill=(*INK[1], 255))
+    poe(im, "caderno/rato", mx, my)
     simbolo(im, "luta_golpe", mx + 19, my + 30, INK[0])
     im.alpha_composite(R.icone("skill_wind_blade").resize((24, 24), Image.LANCZOS), (mx + mw - 30, my + 18))
     for i, s in enumerate(("3", "2")):
-        d.rectangle([mx - 7, my + 58 + i * 24, mx + 3, my + 78 + i * 24], fill=(*VERDE, 255), outline=(*INK[0], 255))
+        poe(im, "caderno/rato_lado", mx - 7, my + 58 + i * 24)
         letreiro.draw(im, 0, my + 64 + i * 24, s, CREAM, center=mx - 2)
-    T(im, mx + mw // 2 + 4, my + 66, "Laterais:", INK[1], ancora="m")
-    T(im, mx + mw // 2 + 4, my + 82, "2 e 3", INK[1], ancora="m")
     regua(im, E0, E1, K["dedos_y"])
     poe(im, "caderno/caixa_marcada", E0 + 5, K["dedos_y"] + 22)
     T(im, E0 + 26, K["dedos_y"] + 24, "Botões laterais do mouse", INK[0])
+    botao(im, E0 + 2, K["botoes_y"], 184, 24, "Trocar a tecla E")
     botao(im, E1 - 186, K["botoes_y"], 184, 24, "Restaurar", tinta=True)
 
     titulo(im, "SKILLS", CD)

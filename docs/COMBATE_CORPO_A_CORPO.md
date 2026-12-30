@@ -46,7 +46,7 @@ gastando stamina, e quem faz o jogador parar de bater é o mob, nunca uma barra.
 2. **Esquiva** (já existe; só das classes que a têm, seção 8): tecla, gasta stamina, janela de invulnerabilidade fixa para todos.
 3. **Escudo na mão secundária: segurar o botão direito bloqueia pela frente,** gastando stamina. Sem escudo, não há
    bloqueio.
-4. **Skills no modo de combate, em 1 2 3 Q E R C V e no botão direito** (`INTERFACE_COMBATE.md` 3): recarga e, nas físicas, um pouco de stamina.
+4. **Skills em 1 2 3 Q E R C V e no botão direito** (`INTERFACE_COMBATE.md` 3): recarga e, nas físicas, um pouco de stamina.
 
 ## 4. O golpe
 
@@ -334,9 +334,9 @@ cliente ainda.
   e o dano). Quem vê o jogador recebe o começo de cada golpe e a carga (`MeleeAnimPayload`).
 - **Fila (4.3), lida junto:** o clique dado na recuperação, ou até 5 ticks antes do fim do golpe, sai quando ele acaba.
   Segurando o botão até o fim de um golpe, começa a carga do pesado (a carga conta desde o aperto).
-- **Clique em mob com arma de corpo a corpo: cancelado sempre**; o golpe é o novo, dentro e fora do modo de combate.
+- **Clique em mob com arma de corpo a corpo: cancelado sempre**; o golpe é o novo.
   Sem arma de corpo a corpo (mão vazia, cajado) o clique antigo (`PhysicalAttack`) continua: o mago não muda.
-- **No modo de combate, a arma de corpo a corpo e o escudo ficam à vista** (o resto da mão continua escondido).
+- **O que está na mão fica à vista**, arma, escudo ou cajado.
 - **Dano do golpe:** tipo novo `oldstories:melee`, sem o empurrão do jogo e sem os 10 ticks de invulnerabilidade do
   motor (que engoliriam a sequência e a mão secundária); passa pelo `DamagePipeline` com o número já feito. O erro
   contra a evasão do mob continua (EQUIPAMENTO 3.4; a seção 13 segue em aberto).

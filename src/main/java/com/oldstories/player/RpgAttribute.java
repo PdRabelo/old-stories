@@ -50,10 +50,6 @@ public enum RpgAttribute {
         return "attribute.oldstories." + id;
     }
 
-    public String descriptionKey() {
-        return "attribute.oldstories." + id + ".desc";
-    }
-
     public static RpgAttribute byOrdinal(int ordinal) {
         RpgAttribute[] values = values();
         if (ordinal < 0 || ordinal >= values.length) {

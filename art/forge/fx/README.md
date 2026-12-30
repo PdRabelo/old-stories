@@ -168,7 +168,8 @@ python -m forge.fx.v2 selftest               # gerador e ruído contra o Java (j
   (o QA avisa). Mesmos sorteios na `sim.py` (`BoltLayer`), conferidos contra o Java.
 - `fx.light(...)`: clarão somado virado para a câmera (`FxLightLayer`), textura `textures/fx/<texture>.png` (padrão
   `light_glow`, comum do motor: o brilho está no RGB, preto = nada), `size` em blocos, `flicker`, `anchor`. `anchor="roots"`: onde cada raio sai (base da nuvem). `depth=False`: o chão não corta o quadrado (mas atravessa
-  parede). Malha `depth=True`: escreve profundidade (a nuvem esconde a raiz do raio).
+  parede). Malha `depth=True`: escreve profundidade (a nuvem esconde a raiz do raio; sem isso as nuvens do céu são
+  pintadas por cima da malha). Malha `flat=True`: sem a sombra que o jogo dá pela direção da face (ar claro continua claro).
 - `fx.screen(...)`: sobreposição na tela de quem está perto (`FxScreenLayer`, camada de GUI): cor, alfa, `vignette`
   com `texture` (padrão do motor: `screen_vignette`), `range` [cheio, some] em blocos. `flash=True` = clarão.
 - `fx.camera_shake(...)`: tremor (`FxShakeLayer`): `intensity` em graus, `pulse` {every, decay, floor}, `range`,

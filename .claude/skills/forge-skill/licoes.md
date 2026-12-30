@@ -329,4 +329,8 @@ a chegada da Ira de Thor passou. O veredito de fotossensibilidade é no jogo, co
 - **Depois de instalar, procure `minecraft:` no JSON do mob.** Som do jogo original escondido (bigorna no aparo) tapa o som novo.
 - **Estado no mob se lê no corpo (2026-12-30).** Ícone emoldurado em cima dele foi reprovado ("um quadradão"). `status_fx()`: tinta, manchas (`dirt`, com
   `film: 0` para respingo solto), efeito preso ao corpo e, para o que é da cabeça, `"head": True`. `"icon": True` (o desenho solto) só para o que o corpo não conta.
-- **Funil pequeno com véu entre as faixas lê como taça de vidro.** Tornadinho é só a fita em espiral, opaca, com três voltas; o vão entre elas é vazio.
+- **Funil pequeno: nem véu nem fita grossa.** Com véu entre as faixas ele lê como taça de vidro; com uma fita opaca de três voltas, como bandagem rasgada. O que lê
+  como vento são correntes finas que afinam nas pontas (as `_bands` do Redemoinho), em dois funis, um dentro do outro. Antes de inventar um vento novo, encolha o que
+  já foi aprovado.
+- **Malha clara que aparece marrom no jogo é a luz do Minecraft.** Ela sombreia pela direção da face, mesmo com `bright`. `"flat": true` desliga; a prévia da forja não
+  mostra a diferença, a foto do laboratório mostra. No céu, some também com as nuvens por cima: `"depth": true`.

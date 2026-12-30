@@ -140,7 +140,7 @@ SCHEMA = {
         "spin": "num", "twist": "num", "lean": "vec2", "sway": "obj:amp,freq,speed", "ripple": "obj:amp,lobes,speed",
         "texture": "str", "repeat": "vec2", "scroll": "vec2",
         "blend": {"translucent", "additive", "emissive"}, "bright": "bool",
-        "color": "color", "alpha": "curve", "fade": "vec2", "ground_tint": "num", "depth": "bool",
+        "color": "color", "alpha": "curve", "fade": "vec2", "ground_tint": "num", "depth": "bool", "flat": "bool",
         "aim": "bool", "axis": "vec", "along": "curve", "move": "obj:x,y,z",
         "rim": "obj:color,strength,power", "soft": "num",
         "tether": "bool", "sag": "curve", "splay": "num", "snap": "num", "tether_at": "num",

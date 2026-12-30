@@ -51,6 +51,8 @@ import net.minecraft.world.phys.Vec3;
  *       como o {@code entityTranslucent} do jogo. A nuvem da Ira de Thor: o raio que nasce dentro dela fica
  *       escondido atrás da parte de baixo. As malhas translúcidas são fechadas antes das aditivas
  *       ({@link FxClient#onRenderLevel}).</li>
+ *   <li>{@code flat: true}: a cor sai como foi pintada, sem a sombra que o jogo dá pela direção da face (o ar claro do
+ *       tornadinho do Atordoado saía marrom). Não combina com {@code rim} nem {@code soft}, que usam a normal.</li>
  *   <li>{@code fade}: [base, topo] fração da altura em que o alfa sobe de 0 e desce para 0 (pontas macias).</li>
  *   <li>{@code ground_tint} (0..1): a cor multiplica a do chão embaixo do efeito, como nas partículas
  *       ({@link FxInstance#groundColor()}): o funil puxa a cor da terra ou da areia por onde passa.</li>
@@ -110,6 +112,8 @@ final class FxMeshLayer extends FxLayer {
     final float fadeTop;
     final float groundTint;
     final boolean depth;
+    /** Sem a sombra que o jogo dá pela direção da face: todas as normais para cima. */
+    final boolean flat;
     final boolean aim;
     @javax.annotation.Nullable final Vec3 axis;
     @javax.annotation.Nullable final FxCurve along;
@@ -181,6 +185,7 @@ final class FxMeshLayer extends FxLayer {
         this.fadeTop = Mth.clamp(fade[1], 0F, 1F);
         this.groundTint = Mth.clamp(FxJson.number(json, "ground_tint", 0), 0F, 1F);
         this.depth = FxJson.bool(json, "depth", false);
+        this.flat = FxJson.bool(json, "flat", false);
         this.aim = FxJson.bool(json, "aim", false);
         this.axis = json.has("axis") ? FxJson.vec(json, "axis", new Vec3(0, 1, 0)).normalize() : null;
         this.along = json.has("along") ? FxCurve.parse(json.get("along"), FxCurve.constant(0)) : null;
@@ -402,12 +407,12 @@ final class FxMeshLayer extends FxLayer {
                 px[k] = o.x + w.x;
                 py[k] = o.y + w.y - belly * 4 * h * (1 - h);
                 pz[k] = o.z + w.z;
-                if (tube() || form.equals("sphere")) {
+                if (!flat && (tube() || form.equals("sphere"))) {
                     Vec3 n = instance.toWorldDir(lay == null ? new Vec3(c, 0, s) : tilt(new Vec3(c, 0, s), lay));
                     nx[k] = (float) n.x;
                     ny[k] = lay == null ? 0 : (float) n.y;
                     nz[k] = (float) n.z;
-                } else if (lay != null) {
+                } else if (lay != null && !flat) {
                     Vec3 n = instance.toWorldDir(lay);
                     nx[k] = (float) n.x;
                     ny[k] = (float) n.y;

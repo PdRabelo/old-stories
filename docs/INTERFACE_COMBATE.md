@@ -377,7 +377,7 @@ moldura; o usuário achou horrível, e com razão: o corpo já contava quase tud
 | Estado | Como se lê |
 |---|---|
 | Molhado, Enlameado, Queimando, Rachado, No ar, Desequilibrado, Provocado | como antes: pinga, está sujo, pega fogo, a pele racha, vento nos pés, riscos na cintura, coroa vermelha |
-| Atordoado | um tornadinho torto rodando em cima da cabeça |
+| Atordoado | o Redemoinho em miniatura rodando em cima da cabeça |
 | Sangrando | sangue respingado no corpo e gotas que escorrem e caem |
 | Armadura rachada | o único ícone: a couraça partida, solta em cima da cabeça, sem moldura nem fundo |
 

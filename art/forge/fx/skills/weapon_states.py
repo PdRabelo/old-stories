@@ -1,8 +1,7 @@
 """Os estados que as armas deixam no corpo do alvo (docs/COMBATE_CORPO_A_CORPO.md 6). Não é uma skill: quem põe é o golpe
 (`combat.melee.WeaponEffects`). O corpo conta o que o mob tem; nada de ícone emoldurado em cima dele (usuário, 2026-12-30).
 
-- Atordoado: `stunned_swirl`, um tornadinho torto rodando em cima da cabeça. Creme, para não virar o âmbar do Desequilibrado (cintura),
-  o vermelho do Provocado (coroa) nem o ar esverdeado do No ar (pés).
+- Atordoado: `stunned_swirl`, um tornadinho rodando em cima da cabeça, da família do Redemoinho do Mago.
 - Sangrando: `bleeding_body`, gotas que escorrem da pele e caem, e manchas de sangue no corpo (`tint.dirt`, como a lama).
 - Armadura rachada: o único com ícone, solto e sem moldura (`"icon": true`): a couraça partida de `mob_effect/armor_crack.png`.
 """
@@ -11,11 +10,13 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
+from forge.fx.skills import whirlwind
+from forge.fx.skills import wind_blade as wind
+from forge.fx.skills.tornado import _quant, _rgba
 from forge.fx.v2 import Fx, smooth
 from forge.fx.v2.api import body_skin
 
 BLOOD = "oldstories:blood_drip"
-CREME = "#fff4d6"
 
 
 def fx():
@@ -23,17 +24,21 @@ def fx():
 
 
 def swirl():
+    """Um Redemoinho do tamanho de um chapéu: a mesma família de correntes finas que afinam nas pontas, em duas espirais encaixadas, a de
+    dentro mais rápida. A primeira versão era uma fita grossa e bege, com degraus: lia como bandagem rasgada."""
     f = Fx("stunned_swirl", name="Atordoado", radius=1.0, length=32, sustain=(4, 24))
-    #  o pé do funil fica um palmo acima da cabeça de quem tem 1,8; o balanço é do funil inteiro, como pião perdendo a força
-    comum = dict(form="funnel", segments=20, rings=9, texture="oldstories:stun_swirl", repeat=(1, 1), spin=-0.42, blend="translucent",
-                 bright=True, depth=True,                       # sem profundidade, as nuvens do jogo são pintadas por cima dele
-                 color=CREME, offset=(0, 1.92, 0), profile=[[0, 0.2], [0.25, 0.36], [0.6, 0.66], [1, 1.0]], lean=(0.1, 0.05),
-                 sway={"amp": 0.07, "freq": 1.1, "speed": 0.22})
-    f.mesh("entra", at=(0, 3), essential=True, radius=smooth([[0, 0.12], [1, 0.27]]), height=smooth([[0, 0.12], [1, 0.52]]),
-           alpha=smooth([[0, 0], [0.5, 1], [1, 1]]), **comum)
-    f.mesh("fica", at=(4, 23), essential=True, radius=0.27, height=0.52, alpha=1.0, **comum)
-    f.mesh("some", at=(24, 31), radius=smooth([[0, 0.27], [1, 0.4]]), height=smooth([[0, 0.52], [1, 0.34]]),
-           alpha=smooth([[0, 1], [1, 0]]), **comum)
+    #  o pé fica logo acima da cabeça de quem tem 1,8. `depth`: as nuvens do céu não passam por cima. `flat`: o ar claro continua claro
+    comum = dict(form="funnel", rings=14, segments=32, offset=(0, 1.86, 0), blend="translucent", bright=True, depth=True, flat=True,
+                 sway={"amp": 0.05, "freq": 0.4, "speed": 0.16})
+    for nome, perfil, giro, textura, cor, forca in (
+            ("miolo", smooth([[0, 0.06], [0.4, 0.16], [1, 0.55]]), 0.62, "oldstories:stun_core", wind.AIR, 0.85),
+            ("fora", smooth([[0, 0.16], [0.3, 0.3], [1, 1]]), 0.42, "oldstories:stun_swirl", wind.WHITE, 1.0)):
+        kw = dict(essential=True, profile=perfil, spin=giro, texture=textura, color=cor, fade=(0.04, 0.12), **comum)
+        f.mesh(f"entra_{nome}", at=(0, 3), radius=smooth([[0, 0.12], [1, 0.34]]), height=smooth([[0, 0.15], [1, 0.6]]),
+               alpha=smooth([[0, 0], [0.6, forca], [1, forca]]), **kw)
+        f.mesh(f"fica_{nome}", at=(4, 23), radius=0.34, height=0.6, alpha=forca, **kw)
+        f.mesh(f"some_{nome}", at=(24, 31), radius=smooth([[0, 0.34], [1, 0.46]]), height=smooth([[0, 0.6], [1, 0.75]]),
+               alpha=smooth([[0, forca], [1, 0]]), **kw)
     return f
 
 
@@ -57,20 +62,12 @@ def status_fx():
 
 # --- texturas -----------------------------------------------------------------------------------------------------------
 
-def _fita(w=32, h=15, voltas=3.0, grossa=3.1):
-    """A fita que sobe em espiral (32 px = a volta do funil): três voltas do pé à boca, luz em cima e sombra embaixo, afinando na ponta de
-    cima. Entre elas não há nada: com um véu ralo o funil lia como taça de vidro."""
-    px = np.zeros((h, w, 4), np.uint8)
-    passo = h / voltas                                      # altura de uma volta, em px
-    for y in range(h):
-        for x in range(w):
-            alto = h - 1 - y                                # 0 no pé
-            d = (alto - x / w * passo) % passo              # quanto acima da beirada de baixo da fita
-            subiu = (alto - d) / passo                      # em que volta da fita este ponto está
-            if d < grossa * min(1.0, (voltas - subiu) * 1.6):
-                tom = 158 if d < 1.0 else 255 if d >= 2.0 else 216
-                px[y, x] = (tom, tom, tom, 255)
-    return Image.fromarray(px)
+def _correntes(w, h, seed, quantas):
+    """As correntes do Redemoinho (`whirlwind._bands`), mais cheias: no tamanho de um chapéu as finas somem."""
+    corpo, fio = whirlwind._bands(w, h, quantas, seed)
+    a = _quant(np.clip(np.maximum(corpo * 1.3, fio), 0, 1), 9)
+    v = 226 + 29 * np.clip(corpo * 1.2, 0, 1)
+    return _rgba(np.dstack([v, v, v * 0.985]), a)
 
 
 def _gotas(s=8):
@@ -94,7 +91,7 @@ def textures():
 
 
 def world_textures():
-    return {"fx/stun_swirl": _fita()}
+    return {"fx/stun_swirl": _correntes(96, 48, 17, 3), "fx/stun_core": _correntes(64, 48, 23, 2)}
 
 
 _G = "#7d6a48"

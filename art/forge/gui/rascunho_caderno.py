@@ -1,6 +1,6 @@
 """Esboço das telas do caderno e da HUD de luta (docs/INTERFACE_COMBATE.md). É prévia de conversa, não é arte final e nada vai ao mod.
 
-    cd art && python -m forge.gui.rascunho_caderno [personagem teclas luta girar]    -> docs/referencias/interface/{personagem,teclas,luta}.png e girar.gif
+    cd art && python -m forge.gui.rascunho_caderno [personagem teclas luta combos girar]    -> docs/referencias/interface/{personagem,teclas,luta,combos}.png e girar.gif
 
 Usa o que já existe: papel, tinta e letreiro dos cartazes (`forge.poster`), aço e latão da barra do Campeão (`boss_bar`) e os ícones
 instalados. O jogador é o modelo 3D do jogo com as armas 3D do mod na mão, pelas contas da prévia dos golpes (`forge.melee`); precisa de
@@ -597,8 +597,63 @@ def luta():
     return im
 
 
+def combos():
+    """Três momentos da barra do Mago: a tecla só muda pelo toque do jogador, e o que combina com o estado do alvo acende."""
+    im = Image.new("RGBA", (W, 384), (34, 31, 38, 255))
+    d = ImageDraw.Draw(im)
+    claro, fraco = (240, 236, 226), (176, 168, 156)
+    TREMOR, FOGO, AR = "skill_tremor", "skill_fireball", "skill_whirlwind"
+    # tecla: (mostra, recarga, segundos, a outra skill, recarga da outra, estado que ela aproveita)
+    parada = {"M": ("skill_wind_blade",), "1": ("skill_arcane_bolt",), "2": ("skill_arcane_barrier",), "3": (None,),
+              "Q": ("skill_water_bubble", 0, None, TREMOR), "E": (FOGO, 0, None, AR), "R": ("skill_arcane_blast", 0, None, "skill_ley_line"),
+              "C": ("skill_stone_lance",), "V": ("skill_rune_swarm",)}
+    momentos = (
+        ("TUDO PRONTO", ("Cada tecla mostra a primeira.", "A segunda espera na orelha."), (), {}),
+        ("A BOLA DE FOGO ACERTOU", ("O alvo queima, e vento combina.", "Duas opções: E ou botão direito."), ("burning",),
+         {"E": (AR, 0, None, FOGO, 0.8, "burning"), "M": ("skill_wind_blade", 0, None, None, 0, "burning")}),
+        ("A BOLHA PRENDEU", ("O alvo está no ar: terra esmaga,", "e o Enxame dói mais. Três opções."), ("airborne",),
+         {"Q": (TREMOR, 0, None, "skill_water_bubble", 0.8, "airborne"), "C": ("skill_stone_lance", 0, None, None, 0, "airborne"),
+          "V": ("skill_rune_swarm", 0, None, None, 0, "airborne")}))
+
+    def estado(nome, x, y):
+        d.rectangle([x, y, x + 19, y + 19], fill=(18, 14, 20, 255), outline=(*BRASS[4], 255))
+        im.alpha_composite(Image.open(TEX / "mob_effect" / f"{nome}.png").convert("RGBA").resize((16, 16), Image.LANCZOS), (x + 2, y + 2))
+    for i, (titulo, linhas, estados, muda) in enumerate(momentos):
+        y = 14 + i * 124
+        d.rectangle([12, y, W - 13, y + 111], fill=(24, 21, 28, 255), outline=(*BRASS[1], 255))
+        font.draw(im, 30, y + 26, f"{i + 1}. {titulo}", BRASS[4])
+        for k, l in enumerate(linhas):
+            texto(im, 30, y + 46 + k * 19, l, claro, 14)
+        bx, by = 296, y + 38                                                   # o alvo, com o que está nele
+        for r in ((8, 0, 23, 15), (8, 16, 23, 39), (0, 16, 7, 37), (24, 16, 31, 37), (8, 40, 23, 63)):
+            d.rectangle([bx + r[0], by + r[1], bx + r[2], by + r[3]], fill=(84, 78, 92, 255))
+        for k, e in enumerate(estados):
+            estado(e, bx + 16 - 11 * len(estados) + k * 22 + 1, y + 12)
+        x, y0 = 372, y + 38
+        orelhas, cantos = [], []
+        for grupo in ("M", "123", "QER", "CV"):
+            for t in grupo:
+                v = muda.get(t, parada[t])
+                s, r, n, outra, ro, est = (*v, *(None, 0, None, None, 0, None)[len(v):])
+                casa(im, x, y0, s, None if t == "M" else t, r, n, bool(est))
+                if t == "M":
+                    d.rounded_rectangle([x + 13, y0 + 30, x + 27, y0 + 48], 6, fill=(*STEEL[0], 255), outline=(*BRASS[2], 255))
+                    d.rectangle([x + 21, y0 + 32, x + 25, y0 + 38], fill=(*BRASS[4], 255))
+                if outra:
+                    orelhas.append((x, outra, ro))
+                if est:
+                    cantos.append((est, x - 9))
+                x += 58
+            x += 14
+        for xo, outra, ro in orelhas:
+            orelha(im, xo, y0, outra, ro)
+        for est, xo in cantos:
+            estado(est, xo, y0 - 9)
+    return im
+
+
 def ampliar(im):
-    return im.convert("RGBA").resize((W * 2, H * 2), Image.NEAREST)
+    return im.convert("RGBA").resize((im.width * 2, im.height * 2), Image.NEAREST)
 
 
 def com_modelo(conjunto="escudo", giro=-28):
@@ -626,7 +681,8 @@ def girar():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    telas = {"personagem": com_modelo, "teclas": lambda: ampliar(teclas()), "luta": lambda: ampliar(luta())}
+    telas = {"personagem": com_modelo, "teclas": lambda: ampliar(teclas()), "luta": lambda: ampliar(luta()),
+             "combos": lambda: ampliar(combos())}
     for nome in sys.argv[1:] or (*telas, "girar"):
         if nome == "girar":
             girar()

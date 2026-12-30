@@ -51,11 +51,11 @@ Aqui quem monta o par é o jogador, e qualquer abertura continua servindo para q
 | Botões laterais do mouse | se existirem, tomam o lugar do 2 e do 3 |
 | F | usar: falar, abrir, colher (com o aviso na tela: "F Falar") |
 | Z X 4 5 | itens do cinto; **um toque bebe**, sem trocar de mão |
-| Alt | esquiva (como hoje: o polegar não tira nada do andar) |
+| Alt | a fuga da classe: esquiva; **em classe que não esquiva, vira um lugar de skill** (o Mago põe o Piscar) |
 | Tab | o caderno; I, K e J abrem direto na mochila, nas skills e no diário |
 | Clique do meio | troca o ombro da câmera (proposta; ver 3.4) |
 
-São 8 lugares mais o botão direito: os mesmos 9 da barra de hoje, então a barra salva continua valendo.
+São 8 lugares mais o botão direito: os mesmos 9 da barra de hoje, então a barra salva continua valendo. O Alt é um décimo, só em classe sem esquiva.
 
 ### 3.2 A segunda skill da tecla
 **A regra que o jogador aprende:** *a tecla solta a primeira; enquanto ela recarrega, solta a segunda.*
@@ -67,7 +67,43 @@ São 8 lugares mais o botão direito: os mesmos 9 da barra de hoje, então a bar
 - A segunda é opcional. Uma skill por tecla continua valendo.
 - **Não soma dano nenhum.** É só menos dedo, então o balanço das classes não muda.
 
-Pares prontos na troca de classe: Investida → Golpe Esmagador, Arrastão → Golpe de Sangue, Bolha d'Água → Lança de Pedra, Bola de Fogo → Lâmina de Vento.
+**O que vai em segundo: a skill que se guarda para depois da primeira.** Enquanto a primeira está pronta, a segunda não sai. Por isso skill de uso solto
+ou de emergência fica em tecla própria: a Lâmina de Vento (recarga de 1,5 s), a Lança de Pedra, a Barreira, o Piscar.
+
+Pares prontos:
+
+| Classe | Pares |
+|---|---|
+| Mago | Bola de Fogo → Redemoinho; Bolha d'Água → Tremor; Explosão Arcana → Linha de Ley |
+| Guerreiro | Investida → Golpe Esmagador; Arremesso → Salto Esmagador; Arrastão → Golpe de Sangue |
+
+As 12 ativas do Mago são 3 pares e 6 soltas: 9 lugares. Ele tem 10 (8, o botão direito e o Alt), então ainda sobra um.
+
+#### Quando há várias opções para combinar
+
+![Três momentos da barra](referencias/interface/combos.png)
+
+**Quem escolhe é o jogador. O jogo mostra, nunca decide.** As combinações do jogo já não são pares de skills: são **um estado no alvo e o tipo do golpe que
+o aproveita** (`reaction/*.json`: Queimando + ar, No ar + terra, Molhado + terra; e o Desequilibrado com os arremates). A tela usa a mesma conta:
+
+- **Acende toda tecla cuja skill aproveita o estado do alvo**, com o ícone desse estado no canto. É o mesmo ícone que aparece em cima do mob.
+- Só acende o que sairia **agora**: a skill que a tecla mostra, já recarregada.
+- Duas ou três acesas ao mesmo tempo é o normal. Todas acendem igual, sem ordem de prioridade.
+- O par põe a combinação favorita na mesma tecla. As outras ficam a uma tecla de distância, também acesas.
+- Vale o alvo na mira; sem ninguém na mira, o último acertado.
+- Cada skill fica num lugar só, para a mão decorar.
+
+**Por que o jogo não escolhe a "melhor".** Com um estado só parece fácil; com dois estados, ou três mobs em estados diferentes, ele teria de adivinhar, e a
+tecla mudaria embaixo do dedo. Também tiraria do Mago justamente a decisão que faz a classe.
+
+**Por que aguenta crescer.** Skill nova declara o estado que deixa ou o elemento que tem, e já acende com tudo o que combina. Ninguém escreve lista de pares,
+e o jogador aprende poucos estados em vez de dezenas de pares.
+
+**Onde a prioridade entra:** ao montar as teclas. Escolhida a primeira, a lista da segunda põe na frente o que combina com ela, com o nome da combinação
+("Incêndio"). Se a escolhida for de uso solto, a página avisa: "enquanto a Bola de Fogo estiver pronta, esta tecla solta ela".
+
+No código: o cliente já sabe os estados de cada mob (`StatusIconRenderer` desenha os ícones em cima dele). Falta mandar para ele o que cada skill aproveita,
+tirado das reações e dos arremates (`Reaction` e `SkillStrike.Combo`, hoje só do servidor).
 
 ### 3.3 Onde fica guardado
 - **A skill de cada lugar** (e a segunda) é do personagem, no servidor, junto da barra de hoje (`SkillProgress`).
@@ -78,7 +114,7 @@ Pares prontos na troca de classe: Investida → Golpe Esmagador, Arrastão → G
 - Em lugar com par, só o aperto novo conta (a regra `fresh` que já existe): segurar a tecla gastaria as duas.
 - Skill que se usa de novo (Bolha, Salto) segura a tecla até acabar.
 - As teclas do Minecraft que saem (largar, trocar de mão, 1 a 9, roda do mouse) só ficam ativas no criativo.
-- **A câmera de ombro** (em construção à parte, 2026-12-30) usa o V para trocar de lado, e aqui o V é lugar de skill. Proposta: a troca de ombro vai para o clique do meio, que só o criativo usa. A T1 mexe no mesmo `ClientKeys.java`, então começa depois que a câmera entrar.
+- **A câmera de ombro** (`CAMERA_OMBRO.md`) usa o V para trocar de lado, e aqui o V é lugar de skill. Proposta: a troca de ombro vai para o clique do meio, que só o criativo usa.
 
 ## 4. Sem modos
 
@@ -194,4 +230,4 @@ Cada uma termina compilada, com commit e roteiro de teste. A ordem põe o alívi
 
 ## 9. Em aberto (com a proposta)
 1. **Mouse com botões laterais?** Muda o sugerido.
-2. **A segunda skill da tecla:** a regra da 3.2 está boa? *Proposta: sim, opcional.*
+2. **A segunda skill da tecla e as teclas que acendem** (3.2): a regra está boa? *Proposta: sim, a segunda sempre opcional.*

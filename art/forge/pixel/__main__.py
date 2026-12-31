@@ -3,6 +3,7 @@
    python -m forge.pixel 3d <nome ...>          só o modelo 3D na mão dos held3d (out/pixel/3d/, ver held3d.py)
    python -m forge.pixel install [nome ...|all] build + instala no mod (texturas, modelos, held3d com
                                                 separate_transforms, oldstories_items.json completo, lang)
+   python -m forge.pixel broken                 o ícone partido de toda peça que se refina (broken.py; o install já faz)
 
 Gera em art/forge/out/pixel/: <nome>.png, <nome>.txt (grid de chaves), <nome>_card.png (zoom + 3D),
 overview.png (todos nos slots) e qa.txt. Com META["animate"] = dict(frames, frametime, interpolate, hold|order),
@@ -18,7 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import frames, preview, qa
+from . import broken, frames, preview, qa
 from .anim import export_animation
 from ..elements import HALO_RENDER_TYPE
 from . import items as items_pkg
@@ -439,6 +440,7 @@ def install(names):
     _write_json(ITEMS_JSON, {"tab_icon": TAB_ICON, "items": defs})
     print(f"oldstories_items.json: {len(defs)} itens")
     write_harvest_tags()
+    broken.install(names)                                # o ícone partido de quem se refina
     added = lang.merge({"pt_br": pt, "en_us": en})
     if added:
         print(f"lang: {len(added)} chaves novas")
@@ -479,6 +481,9 @@ def main(argv):
                 print(f"   aviso: {w}")
             bad += bool(e3)
         return 1 if bad else 0
+    if argv == ["broken"]:
+        broken.sheet(broken.install())
+        return 0
     if not argv or argv[0] not in ("build", "install"):
         print(__doc__)
         return 1

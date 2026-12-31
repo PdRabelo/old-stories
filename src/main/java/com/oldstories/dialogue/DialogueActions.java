@@ -29,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
  *   { "type": "give_xp", "amount": 50 }
  *   { "type": "give_money", "amount": 25 }
  *   { "type": "open_shop", "shop": "oldstories:merchant" }
+ *   { "type": "open_refine" }
  *   { "type": "start_quest", "quest": "oldstories:road_threat" }      (só se estiver disponível)
  *   { "type": "complete_quest", "quest": "oldstories:road_threat" }   (entrega, se estiver pronta)
  *
@@ -154,6 +155,21 @@ public final class DialogueActions {
         @Override
         public void apply(ServerPlayer player, NpcEntity npc) {
             ShopManager.open(player, shop, npc);
+        }
+    }
+
+    /** Abre a bancada de refino do ferreiro que fala (docs/REFINO.md). */
+    public record OpenRefine() implements DialogueAction {
+        static final MapCodec<OpenRefine> CODEC = MapCodec.unit(new OpenRefine());
+
+        @Override
+        public String type() {
+            return "open_refine";
+        }
+
+        @Override
+        public void apply(ServerPlayer player, NpcEntity npc) {
+            com.oldstories.equipment.Refining.open(player, npc);
         }
     }
 
@@ -319,6 +335,7 @@ public final class DialogueActions {
         REGISTRY.register("learn_profession", LearnProfession.CODEC);
         REGISTRY.register("give_money", GiveMoney.CODEC);
         REGISTRY.register("open_shop", OpenShop.CODEC);
+        REGISTRY.register("open_refine", OpenRefine.CODEC);
         REGISTRY.register("start_quest", StartQuest.CODEC);
         REGISTRY.register("complete_quest", CompleteQuest.CODEC);
         REGISTRY.register("set_flag", SetFlag.CODEC);

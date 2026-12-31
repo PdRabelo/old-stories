@@ -3042,6 +3042,121 @@
     ],
     "subtitle": "subtitles.oldstories.fx.plow_scrape"
   },
+  "fx.refine_break": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/refine_break_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_break_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.refine_break"
+  },
+  "fx.refine_drop": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/refine_drop_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_drop_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_drop_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.refine_drop"
+  },
+  "fx.refine_fail": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/refine_fail_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_fail_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_fail_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.refine_fail"
+  },
+  "fx.refine_mend": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/refine_mend_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_mend_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.refine_mend"
+  },
+  "fx.refine_saved": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/refine_saved_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_saved_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.refine_saved"
+  },
+  "fx.refine_strike": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/refine_strike_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_strike_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_strike_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_strike_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_strike_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.refine_strike"
+  },
+  "fx.refine_up": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/refine_up_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_up_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/refine_up_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.refine_up"
+  },
   "fx.riposte_charge_1": {
     "sounds": [
       {

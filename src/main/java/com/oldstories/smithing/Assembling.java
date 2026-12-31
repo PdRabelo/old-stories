@@ -217,7 +217,7 @@ public final class Assembling {
         WorkshopConfig.Quality.Tier tier = quality.tierFor(score);
         result.set(ModDataComponents.FORGED.get(), new ForgedItem(blade.material(), blade.recipe().get(),
                 blade.execution(), blade.author(), blade.authorName(), score));
-        result.set(ModDataComponents.EQUIPMENT_STATE.get(), new com.oldstories.equipment.EquipmentState(0, 0,
+        result.set(ModDataComponents.EQUIPMENT_STATE.get(), com.oldstories.equipment.EquipmentState.made(
                 tier.id(), tier.stats(), tier.durability()));
         for (int i = 0; i < AssemblyBenchBlockEntity.SLOTS; i++) {
             ItemStack have = bench.get(i);

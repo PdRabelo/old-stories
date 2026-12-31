@@ -26,6 +26,18 @@
           ]
         },
         {
+          "text": "Quero refinar uma peça.",
+          "actions": [
+            {
+              "type": "open_refine"
+            }
+          ]
+        },
+        {
+          "text": "Refino? Como é isso?",
+          "next": "refino"
+        },
+        {
           "text": "Quero alugar a forja.",
           "next": "alugar",
           "conditions": [
@@ -171,6 +183,50 @@
       "options": [
         {
           "text": "Obrigado."
+        }
+      ]
+    },
+    "refino": {
+      "text": "Moo o corisco, espalho no metal quente e bato. O ferro bebe o raio que ficou na pedra. Até a quarta vez, se não pegar, não estraga. Dali em diante anda para trás, e da oitava em diante racha.",
+      "gesture": "think",
+      "shot": "close",
+      "options": [
+        {
+          "text": "E o que é corisco?",
+          "next": "corisco"
+        },
+        {
+          "text": "E se rachar?",
+          "next": "rachou"
+        },
+        {
+          "text": "Vamos à bancada.",
+          "actions": [
+            {
+              "type": "open_refine"
+            }
+          ]
+        },
+        {
+          "text": "Fica para depois."
+        }
+      ]
+    },
+    "corisco": {
+      "text": "A pedra que o raio deixa onde cai. Escura, lisa, com o risco dele por dentro. O povo guarda em casa contra tempestade. Eu guardo contra ferro ruim.",
+      "gesture": "point",
+      "options": [
+        {
+          "text": "Vou ficar de olho."
+        }
+      ]
+    },
+    "rachou": {
+      "text": "Racha de verdade, não tem remendo. Traga outra igual que eu conserto uma com a outra, e o refino você começa de novo. Dizem que caco de obra do Império segura o golpe: aquilo não aprendeu a quebrar.",
+      "gesture": "arms_crossed",
+      "options": [
+        {
+          "text": "Entendi."
         }
       ]
     },

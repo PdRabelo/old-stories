@@ -182,9 +182,25 @@ def texto() -> str:
 # --- o kit do cérebro -------------------------------------------------------------------------------------------------
 
 def _equipamento(item: str) -> dict | None:
+    """O JSON do equipamento. `oldstories:iron_mace+7` vem com os números do refino (Equipment.stat no jogo)."""
+    item, _, refino = item.partition("+")
     ns, nome = item.split(":") if ":" in item else ("oldstories", item)
     p = REPO / "src/main/resources/data" / ns / "oldstories" / "equipment" / f"{nome}.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    regra = regra_de_refino(d) if d and refino else None
+    if regra:
+        vezes = 1 + sum(s["gain"] for s in regra["steps"][:int(refino)]) / 100
+        d["stats"] = {k: v if k not in regra["stats"] else 100 - (100 - v) / vezes if k == "block" else v * vezes for k, v in d["stats"].items()}
+    return d
+
+
+def regra_de_refino(d: dict) -> dict | None:
+    """A regra de `oldstories/refine/` que alcança o equipamento: o mesmo teste do RefineRules.of."""
+    for p in sorted((REPO / "src/main/resources/data/oldstories/oldstories/refine").glob("*.json")):
+        r = json.loads(p.read_text(encoding="utf-8"))
+        if r.get("min_tier", 0) <= d.get("tier", 0) <= r["max_tier"] and set(r["stats"]) & set(d.get("stats", {})):
+            return r
+    return None
 
 
 def kit_golpe(equipamento: dict) -> dict | None:

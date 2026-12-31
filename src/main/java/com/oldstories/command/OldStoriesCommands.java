@@ -48,7 +48,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /oldstories zone list                                lista as zonas
  *   /oldstories zone remove <id>                         apaga a zona e os mobs dela
  * Efeitos de partícula e ambiente: ver {@link FxCommands}. Teste de skills: ver {@link SkillCommands}.
- * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}. Quests: ver {@link QuestCommands}. Cartazes: ver {@link PosterCommands}. Regiões: ver {@link RegionCommands}. Profissões: ver {@link ProfessionCommands}. Oficina: ver {@link WorkshopCommands}. Esboços: ver {@link SmithingCommands}.
+ * NPCs e flags: ver {@link NpcCommands}. Moedas e lojas: ver {@link EconomyCommands}. Refino: ver {@link RefineCommands}. Quests: ver {@link QuestCommands}. Cartazes: ver {@link PosterCommands}. Regiões: ver {@link RegionCommands}. Profissões: ver {@link ProfessionCommands}. Oficina: ver {@link WorkshopCommands}. Esboços: ver {@link SmithingCommands}.
  * Para recarregar os JSONs (mobs, zonas, NPCs, diálogos, lojas, quests, skills, classes): /reload
  */
 public final class OldStoriesCommands {
@@ -99,6 +99,7 @@ public final class OldStoriesCommands {
                 .then(NpcCommands.flag())
                 .then(EconomyCommands.coins())
                 .then(EconomyCommands.shop())
+                .then(RefineCommands.refine())
                 .then(ProfessionCommands.profession())
                 .then(WorkshopCommands.workshop())
                 .then(SmithingCommands.smithing())

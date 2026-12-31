@@ -84,15 +84,11 @@ public final class MeleeServer {
 
     /** Sem o requisito da arma, não golpeia (aviso na tela). */
     private static boolean missingRequirement(ServerPlayer player) {
-        EquipmentDefinition def = EquipmentDefinition.of(player.getMainHandItem());
-        if (def == null) {
+        Component refusal = Equipment.refusal(player, player.getMainHandItem());
+        if (refusal == null) {
             return false;
         }
-        var missing = Equipment.missing(player, def);
-        if (missing.isEmpty()) {
-            return false;
-        }
-        player.displayClientMessage(Equipment.describe(missing.get(0)).copy().withStyle(ChatFormatting.RED), true);
+        player.displayClientMessage(refusal.copy().withStyle(ChatFormatting.RED), true);
         return true;
     }
 

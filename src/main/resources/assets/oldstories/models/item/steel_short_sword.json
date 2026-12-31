@@ -20,5 +20,13 @@
         "layer0": "oldstories:item/steel_short_sword"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/steel_short_sword"
+    }
+  ]
 }

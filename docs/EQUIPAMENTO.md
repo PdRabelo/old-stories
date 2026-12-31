@@ -111,13 +111,13 @@ Ao passar o mouse, uma janela própria no lugar da dica vanilla, para **todo** i
 Itens sem número (material, consumível) mostram o que fazem em uma linha.
 
 ## 8. Refino e pedras rúnicas
-> Proposta do refino, do sorteio de bônus e das armaduras: `REFINO.md` (2026-12-31, aguarda aprovação).
+> O refino está no jogo desde 2026-12-31: regras, bancada, peça quebrada e o que vem depois (sorteio e armaduras) em `REFINO.md`.
 
 Objetivo decidido: **o item de endgame chega cru e cresce com o jogador.** Decidido em 2026-11-29:
-- **Refino** (+1, +2, +3...): sobe os números do próprio item. Custo, chance de falhar e teto: a desenhar.
+- **Refino** (+1 a +10): sobe os números do próprio item. Custo, chance, falha e teto em `refine/<grupo>.json`.
 - **Runas:** encantamento **à parte do refino**, nos slots do item; dão mais números ou números novos (e, depois,
   um efeito visual na arma, como brilho). **Fora do escopo por enquanto.**
-A ficha do item já reserva o nível de refino e os slots.
+O nível de refino e a quebra ficam no `equipment_state`; a ficha mostra os números já refinados e "+N" no nome.
 
 ## 9. Dados (proposta)
 | Pasta | O que tem |
@@ -125,6 +125,7 @@ A ficha do item já reserva o nível de refino e os slots.
 | `attribute/` | o que cada ponto de atributo soma (FOR → ataque físico...) |
 | `equipment_stat/` | cada chave de número: nome, formato na ficha, como entra na conta |
 | `equipment/<item>.json` | item de números fixos: família, tier, números, requisitos, durabilidade, slots |
+| `refine/<grupo>.json` | o refino de uma faixa de tiers: minério, chance, o que a falha faz, custo e quanto cresce |
 | componente `oldstories:equipment` | os números rolados de um item forjado ou dropado (qualidade, afixos, durabilidade, runas) |
 
 ## 10. Etapas (proposta, a aprovar)
@@ -134,7 +135,7 @@ A ficha do item já reserva o nível de refino e os slots.
 | **E1** | Chaves de equipamento, `attribute/` em JSON, ataque e defesa físicos e mágicos no `DamagePipeline`, defesa e resistência dos mobs |
 | **E2** | Requisitos (atributo e classe) e a ficha do item |
 | **E3** | Durabilidade e reparo no NPC (o do ferreiro jogador é a O9) |
-| **E4** | Refino; runas depois, quando decididas |
+| **E4** | Refino (**feito 2026-12-31**, `REFINO.md` R1); runas depois, quando decididas |
 
 A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quando vier, lê dele.
 
@@ -142,7 +143,7 @@ A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quand
 - **FOR é o atributo de todas as armas físicas** (decidido 2026-11-29). O papel de AGI, DES, SOR, VIT e INT está em
   discussão (rumo na conversa: dano físico em faixa, DES sobe o piso e a precisão, FOR o teto, SOR o crítico que não
   erra e ignora a defesa; mobs podem desviar do golpe; sem esquiva passiva do jogador, que já tem a esquiva de ação).
-- Refino: custo, falha e teto. Runas: depois.
+- Runas: depois.
 - Arco e armas à distância: chave própria (`projectile_attack`) ou o ataque físico?
 
 ## 12. Estado
@@ -180,7 +181,7 @@ A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quand
     o item é (descrições novas no lang, pt-br e inglês). As definições vão ao cliente ao entrar e a cada /reload.
   - **Tela de personagem:** descrição nova de cada atributo; dano físico sem arma, crítico, precisão, defesa e
     resistência.
-  - Fora daqui: reparo no NPC (E3), refino (E4), runas, o combate físico novo, armaduras do mod.
+  - Fora daqui: reparo no NPC (E3), refino (E4, feito depois), runas, o combate físico novo, armaduras do mod.
   - Roteiro de teste:
     1. Tela de personagem (K): pôr pontos em FOR, DES, SOR, VIT e INT e ver os números de baixo mudarem; a vida sobe
        com VIT, a mana com INT.

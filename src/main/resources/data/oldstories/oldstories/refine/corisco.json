@@ -1,0 +1,19 @@
+{
+  "min_tier": 0,
+  "max_tier": 3,
+  "ore": "oldstories:corisco",
+  "stats": ["physical_attack", "magic_power", "block", "defense", "resistance"],
+  "protection": {"item": "oldstories:empire_fragment", "from": 8},
+  "steps": [
+    {"chance": 100, "fail": "keep", "ore": 1, "coins": 5, "gain": 3},
+    {"chance": 95, "fail": "keep", "ore": 1, "coins": 8, "gain": 3},
+    {"chance": 90, "fail": "keep", "ore": 1, "coins": 12, "gain": 3},
+    {"chance": 85, "fail": "keep", "ore": 1, "coins": 16, "gain": 3},
+    {"chance": 75, "fail": "drop", "ore": 2, "coins": 30, "gain": 4},
+    {"chance": 65, "fail": "drop", "ore": 2, "coins": 40, "gain": 4},
+    {"chance": 55, "fail": "drop", "ore": 2, "coins": 55, "gain": 4},
+    {"chance": 45, "fail": "break", "ore": 4, "coins": 90, "gain": 5},
+    {"chance": 35, "fail": "break", "ore": 4, "coins": 130, "gain": 5},
+    {"chance": 25, "fail": "break", "ore": 4, "coins": 180, "gain": 6}
+  ]
+}

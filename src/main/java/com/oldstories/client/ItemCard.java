@@ -75,7 +75,7 @@ public final class ItemCard {
         EquipmentState state = EquipmentState.of(stack);
         List<Component> card = new ArrayList<>();
 
-        MutableComponent name = lines.get(0).copy().withStyle(qualityColor(def == null ? null : state.quality()));
+        MutableComponent name = lines.get(0).copy().withStyle(state.broken() ? ChatFormatting.RED : qualityColor(def == null ? null : state.quality()));
         if (state.refine() > 0) {
             name = Component.literal("+" + state.refine() + " ").append(name).withStyle(name.getStyle());
         }
@@ -84,6 +84,9 @@ public final class ItemCard {
         if (def != null) {
             card.add(Component.translatable("oldstories.card.kind", type(def), Component.translatable(
                     "oldstories.card.quality." + state.quality())).withStyle(ChatFormatting.DARK_GRAY));
+            if (state.broken()) {
+                card.add(Component.translatable("oldstories.card.broken").withStyle(ChatFormatting.RED));
+            }
             if (state.statBonus() != 1F || state.durabilityBonus() != 1F) {   // o que a qualidade soma (O6)
                 card.add(Component.translatable("oldstories.card.quality_bonus",
                         Math.round((state.statBonus() - 1F) * 100), Math.round((state.durabilityBonus() - 1F) * 100))
@@ -93,10 +96,10 @@ public final class ItemCard {
             def.stats().keySet().stream()
                     .sorted((a, b) -> Integer.compare(rank(a), rank(b)) != 0 ? Integer.compare(rank(a), rank(b))
                             : a.compareTo(b))
-                    .forEach(key -> card.add(stat(key, state.stat(def.stats().get(key)))));
+                    .forEach(key -> card.add(stat(key, Equipment.stat(stack, def, key))));
             if (def.stats().containsKey("physical_attack")) {
                 float max = Math.max(1F, ClientStatsCache.stat("physical_max")
-                        + state.stat(def.stats().get("physical_attack")));
+                        + Equipment.stat(stack, def, "physical_attack"));
                 float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
                 card.add(Component.translatable("oldstories.card.your_hit", Math.round(min), Math.round(max),
                         number(ClientStatsCache.stat("crit_chance"))).withStyle(ChatFormatting.GRAY));
@@ -141,7 +144,7 @@ public final class ItemCard {
             return;
         }
         EquipmentDefinition def = EquipmentDefinition.of(stack);
-        int border = def == null ? 0xFF6B5A3A : Equipment.isDamaged(stack, def) ? 0xFF8A2A2A
+        int border = def == null ? 0xFF6B5A3A : Equipment.isDamaged(stack, def) || EquipmentState.of(stack).broken() ? 0xFF8A2A2A
                 : switch (EquipmentState.of(stack).quality()) {
                     case "fine" -> 0xFF4C8A3A;
                     case "excellent" -> 0xFF3A6EA8;

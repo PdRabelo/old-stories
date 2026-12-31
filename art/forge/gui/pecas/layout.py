@@ -57,6 +57,13 @@ LAYOUT = {
         "menos": 162, "numero": [182, 34], "mais": 218, "maximo": [242, 34], "total": 360, "tira": 368, "colunas_y": 90, "moedas_y": 79,
         "todos": [E1 - 118, 283, 116, 23], "limpa": [D0, 452, 90, 26], "fecha": [D1 - 168, 452, 168, 26],
     },
+    # A bancada do refino (docs/REFINO.md): a gravura da bigorna com a peça por cima, a correia dos dez rebites e as peças da mochila.
+    "refino": {
+        "bigorna": [CE - 118, 166], "peca": [CE, 142, 268, 96], "martelo": [CE - 62, 112, 96], "palavra_y": 92,        # peça: centro, largura e altura máximas
+        "correia": [E0, 288, 386, 32], "rebite": [E0 + 26, 37], "trechos_y": 328, "pecas_y": 352, "lugares": [E0 + 5, 366, 42], "colunas": 9, "linhas": 3,
+        "nivel_y": 84, "muda_y": 122, "numeros_y": 136, "gasta_y": 200, "custo_y": 212, "protecao_y": 292, "guarda_y": 304,
+        "regua_y": 350, "chance": [D0 + 4, 368], "falha": [D0 + 130, 366, 252], "porque": [D0, 460, 200], "botao": [D1 - 168, 452, 168, 26],
+    },
     "dialogo": {"folha": [0, 18, 440, 504], "margem": 14, "texto": [30, 128, 366], "nome": 57, "respiro": 14, "recuo": 20, "opcao": 25},
     "morte": {"folha": [270, 150, 420, 236], "titulo_y": 186, "regua_y": 222, "causa_y": 244, "botoes_y": 330},
     "cartaz": {"folha": [260, 38, 440, 464], "cartaz": [284, 64], "ao_lado": [482, 66, 190, 186], "embaixo": [286, 262, 388, 186], "botoes_y": 460},

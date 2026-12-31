@@ -31,6 +31,7 @@ def escrever():
             n += 1
     papel.caderno().im.save(PACK / "textures/gui/caderno.png")
     papel.livro_caixa().im.save(PACK / "textures/gui/livro_caixa.png")
+    papel.livro_ferreiro().im.save(PACK / "textures/gui/livro_ferreiro.png")
     for d in ("font", "textures/font", "interface"):
         (PACK / d).mkdir(parents=True)
     corpo.atlas()[0].save(PACK / "textures/font/corpo.png")

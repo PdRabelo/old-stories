@@ -103,9 +103,14 @@ def pontos_de(p: Persona, nivel: int) -> dict[str, int]:
     return {k: v for k, v in out.items() if v > 0}
 
 
+#: em quanto todo mundo entra com as armas refinadas (`--refino N`)
+REFINO = 0
+
+
 def equipamento(p: Persona, nivel: int) -> dict[str, str]:
     a = [x for x in p.armas if x["desde"] <= nivel][-1]
-    return {k: v for k, v in a.items() if k in ("mainhand", "offhand")}
+    com = lambda item: f"{item}+{REFINO}" if REFINO and G.regra_de_refino(G._equipamento(item) or {}) else item
+    return {k: com(v) for k, v in a.items() if k in ("mainhand", "offhand")}
 
 
 def passivas(ranks: dict[str, int]) -> dict[str, float]:

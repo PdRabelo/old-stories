@@ -12,6 +12,7 @@
     python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
     python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
     python -m forge lab foto telas              skills, diário, ofícios, conversa, loja, cartaz, morte e mini-jogos da ferraria
+    python -m forge lab foto refino             a bancada do ferreiro: a conversa, cada resultado, a quebra, o conserto (docs/REFINO.md)
     python -m forge lab foto conversa [--shaders]  a conversa: câmera, desfoque, gestos, dano, corredor, janelas (cópia do save ensaio)
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
@@ -1384,6 +1385,124 @@ def _folha(fotos: dict[str, list[str]], nome: str, largura: int = 480) -> None:
     print(f"  folha: {PASTA / f'folha_{nome}.png'}")
 
 
+def refino(e: Estudio) -> None:
+    """A bancada do refino, clicando de verdade: aberta pela conversa, cada resultado com o sorteio decidido, a quebra e o conserto."""
+    h = _Hud(e)
+    j, K = e.j, _Hud.K
+    m: dict = {}
+
+    def mede(nome: str, **mais) -> dict:
+        nonlocal m
+        m = e.medir(nome, **{"ticks": 6, **mais})
+        return m
+
+    ponto = lambda nome: m["caderno"][nome]
+    clica = lambda foto, nome, **mais: mede(foto, clique=[*ponto(nome), 0], **mais)
+    peca = lambda item, n=0, resto="": f"oldstories:{item}[oldstories:equipment_state={{refine:{n}{resto}}}]"
+    tem = lambda item: int(e.cmd(f"clear {j} oldstories:{item} 0").split("Found ")[1].split()[0]) if "Found" in (e.cmd(f"clear {j} oldstories:{item} 0")) else 0
+    moedas = lambda: int(h.numero("oldstories coins add 0"))
+
+    def estado(slot: str) -> str:
+        return e.cmd(f"data get entity {j} {slot}")
+
+    na_mao = lambda: e.cmd(f"data get entity {j} SelectedItem")
+
+    def bate(sorteio: int, foto: str, segura: bool = False) -> None:
+        """Um refino com o resultado já decidido, fotografado no meio, na notícia e depois."""
+        e.cmd(f"lab refino {sorteio}")
+        if segura:
+            mede(foto + "_segura", arrastar=[*ponto("refinar"), *ponto("refinar")], segurar=True, ticks=9)
+            mede(foto + "_bate", ticks=18)
+        else:
+            clica(foto + "_bate", "refinar", ticks=9)
+        mede(foto + "_noticia", ticks=9)
+        mede(foto + "_depois", ticks=8)
+        mede(foto + "_calma", ticks=50)
+
+    e.cmd(f"clear {j}")
+    for c in ("setlevel 20", "class set oldstories:warrior", "attribute strength 13", "coins set 2000"):
+        e.como(f"oldstories {c}")
+    for item in (peca("iron_mace"), peca("iron_spear", 6), peca("ford_shield", 3), peca("gnarled_staff", 9), peca("iron_mace", 2), peca("ford_sword"),
+                 "oldstories:corisco 40", "oldstories:empire_fragment 2"):
+        e.cmd(f"give {j} {item}")
+    e.cmd(f"tp {j} 0.5 121 3.2 180 0")
+    e.como("oldstories npc spawn oldstories:ferreiro")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    time.sleep(1.2)
+    mede("0_janela", janela=[1920, 1080], camera="first_person", ticks=16)
+    mede("0_conversa", clicar=[K + "use"], olhar=[0.5, 122.2, 3.2], ticks=80)
+    opcoes = sorted(k for k in m["caderno"] if k.startswith("opcao_"))
+    h.confere("a conversa abre com as opções de refino", m["tela"] == "DialogueScreen" and len(opcoes) >= 4, opcoes)
+    for n in opcoes:                                             # a que abre a bancada, sem depender da ordem
+        if m["tela"] == "RefineScreen":
+            break
+        if n == "opcao_3":
+            clica("1_abre", n, ticks=14)
+    h.confere("a conversa abre a bancada", m["tela"] == "RefineScreen", m["tela"])
+    if m["tela"] != "RefineScreen":
+        e.como("oldstories refine open")
+        mede("1_abre", ticks=10)
+    arma = na_mao()
+    h.confere("a maça está na mão", "iron_mace" in arma, arma[:90])
+
+    c0, m0 = tem("corisco"), moedas()
+    bate(0, "2_pegou")
+    h.confere("pegou: +1, um corisco e 5 moedas", "refine: 1" in na_mao() and tem("corisco") == c0 - 1 and moedas() == m0 - 5, (na_mao()[-60:], tem("corisco"), moedas()))
+    bate(100, "3_nao_pegou")
+    h.confere("não pegou: continua em +1", "refine: 1" in na_mao(), na_mao()[-60:])
+
+    pecas = [k for k in m["caderno"] if k.startswith("peca_")]
+    h.confere("seis peças na bancada", len(pecas) == 6, pecas)
+    acha = lambda item, n: next((int(s["Slot"]) for s in e_inventario(e) if s["id"].endswith(item) and s["refine"] == n), -1)
+    clica("4_lanca", f"peca_{acha('iron_spear', 6)}")
+    bate(100, "4_desceu")
+    h.confere("desceu: +6 vira +5", acha("iron_spear", 5) >= 0, [s for s in e_inventario(e) if "spear" in s["id"]])
+
+    clica("5_escudo", f"peca_{acha('ford_shield', 3)}", ticks=20)
+    clica("6_cajado", f"peca_{acha('gnarled_staff', 9)}", ticks=12)
+    clica("6_protege", "guarda")
+    bate(100, "6_segurou")
+    h.confere("o Fragmento segurou: +9, e se gastou", acha("gnarled_staff", 9) >= 0 and tem("empire_fragment") == 1, tem("empire_fragment"))
+    e.cmd(f"lab refino 100")
+    clica("7_clique", "refinar", ticks=20)
+    h.confere("sem proteção, um clique só não basta", acha("gnarled_staff", 9) >= 0, "")
+    bate(100, "7_quebrou", segura=True)
+    quebrado = [s for s in e_inventario(e) if "staff" in s["id"]]
+    h.confere("quebrou: perde o refino e fica quebrado", quebrado and quebrado[0]["broken"], quebrado)
+
+    # a da mão quebra: vai para a mochila, e conserta-se com a outra
+    e.como("oldstories refine set 7")
+    mede("8_mais_sete", ticks=8)
+    clica("8_maca", f"peca_{0}") if "peca_0" in m["caderno"] else None
+    bate(100, "8_quebrou", segura=True)
+    maca = [s for s in e_inventario(e) if "mace" in s["id"]]
+    h.confere("a maça da mão quebrou e saiu da mão", any(s["broken"] and s["Slot"] != 0 for s in maca), maca)
+    h.confere("a tela segue a peça", "consertar" in m["caderno"], [k for k in m["caderno"] if not k.startswith("peca_")])
+    if "consertar" in m["caderno"]:
+        clica("9_conserta", "consertar", ticks=9)
+        mede("9_noticia", ticks=14)
+        mede("9_depois", ticks=50)
+        maca = [s for s in e_inventario(e) if "mace" in s["id"]]
+        h.confere("consertada: sobra uma, inteira e em +0", len(maca) == 1 and not maca[0]["broken"] and maca[0]["refine"] == 0, maca)
+    mede("9_sai", tecla_tela=256)
+    h.confere("Esc fecha", m["tela"] == "", m["tela"])
+    mede("9_mochila", clicar=[K + "backpack"], ticks=12)
+    e.como("oldstories npc remove")
+    print("tudo certo" if not h.falhas else f"FALHAS: {h.falhas}")
+
+
+def e_inventario(e: Estudio) -> list[dict]:
+    """O inventário lido do servidor: lugar, id, refino e quebrada."""
+    texto = e.cmd(f"data get entity {e.j} Inventory")
+    out = []
+    for parte in re.split(r"(?=\{Slot: |(?<=, )\{count: |(?<=\[)\{count: )", texto):
+        slot, ident = re.search(r"Slot: (-?\d+)b", parte), re.search(r'id: "([a-z_:0-9]+)"', parte)
+        if slot and ident:
+            refine = re.search(r"refine: (\d+)", parte)
+            out.append({"Slot": int(slot[1]), "id": ident[1], "refine": int(refine[1]) if refine else 0, "broken": "broken: 1b" in parte})
+    return out
+
+
 def telas(e: Estudio) -> None:
     """As telas da T6: skills, diário, ofícios, conversa, loja, cartaz de perto, morte e os mini-jogos da ferraria."""
     h = _Hud(e)
@@ -1686,7 +1805,7 @@ def conversa(e: Estudio) -> None:
 
 
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
-         "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa}
+         "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa, "refino": refino}
 
 
 # As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).

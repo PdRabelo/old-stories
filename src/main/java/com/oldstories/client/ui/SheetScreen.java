@@ -209,6 +209,11 @@ public abstract class SheetScreen extends Screen {
         return true;
     }
 
+    /** O botão esquerdo ainda está segurando {@code id} (o que pede confirmação longa). */
+    protected boolean holding(String id) {
+        return id.equals(pressed);
+    }
+
     /** Se apertar {@code id} faz o som de botão (o que tem o som dele, não). */
     protected boolean clicks(String id) {
         return true;

@@ -1,7 +1,15 @@
-# Refino, sorte nos itens e armaduras (proposta, 2026-12-31)
+# Refino, sorte nos itens e armaduras
 
-> **Nada daqui está no jogo.** É a proposta para aprovar antes do código. Os números do refino saem de `python -m forge.lab.balanco.refino`
-> (da pasta `art/`): mude a tabela `PASSOS` do arquivo e rode de novo. As perguntas estão na seção 7.
+> **Estado (2026-12-31): a R1 está no jogo** (refino no ferreiro NPC, peça quebrada e conserto, conferidos por foto no laboratório; falta o teste do
+> usuário). Corisco e Fragmento existem como itens, mas **nada no mundo os entrega ainda** (R2). As seções 4 (jogador ferreiro) e 6 são desenho aprovado
+> em linhas gerais, sem código. A ordem está na seção 8 e o roteiro de teste na 9.
+
+**Decidido pelo usuário em 2026-12-31:**
+1. **Corisco** refina os tiers 0 a 3. Tiers 4 e 5 pedem outro minério, a criar. **Nada do Véu** em equipamento antes de níveis muito mais altos.
+2. O item raro é o **Fragmento do Império**. A flor que não murcha fica guardada para outro tipo de item, como poção.
+3. Peça quebrada **tem conserto**: uma igual, inteira, é gasta.
+4. Armadura **só por atributo**, sem trava de classe.
+5. As chances e os custos servem para começar; serão revistos quando o drop do jogo oficial existir.
 
 ## 1. Refino, do +1 ao +10
 
@@ -13,11 +21,14 @@
 
 - **O que cresce:** só o número principal da peça (ataque, Poder Mágico, bloqueio, defesa e resistência), **+40% no +10**. Velocidade, alcance e
   bônus sorteados não crescem, para não multiplicar uma coisa pela outra.
-- **As moedas** são as de um item do primeiro grupo (seção 2). No segundo grupo, custam 4 vezes mais.
+- **Bloqueio** cresce ao contrário: é o que *passa* pelo escudo que encolhe, senão o +10 bloquearia 100%.
+- **Tudo mora em `data/oldstories/oldstories/refine/corisco.json`.** Mudou lá, mudam o jogo, a tela, a calculadora (`python -m forge.lab.balanco.refino`, de
+  `art/`) e o laboratório.
+- **O segundo grupo** (tiers 4 e 5) será outro arquivo na mesma pasta, com o minério dele. Proposta de custo: 4 vezes mais moedas.
 
 **Quanto custa em média**, somando as falhas:
 
-| Até | Sem proteção | Com o item raro do +8 em diante |
+| Até | Sem proteção | Com o Fragmento do +8 em diante |
 |---|---|---|
 | +4 | 4 minérios, 46 moedas | |
 | +7 | 20 minérios, 349 moedas | |
@@ -25,7 +36,7 @@
 | +9 | 161 minérios, 3.159 moedas, 5 armas | 40 minérios, 920 moedas, 5 raros |
 | +10 | 662 minérios, 13.356 moedas, **24 armas** | 56 minérios, 1.640 moedas, 9 raros |
 
-O +7 é a meta de quem joga normalmente. O +10 só existe, na prática, com o item raro. Hoje uma quest de nível 3 a 9 paga de 18 a 90 moedas.
+O +7 é a meta de quem joga normalmente. O +10 só existe, na prática, com o Fragmento. Hoje uma quest de nível 3 a 9 paga de 18 a 90 moedas.
 
 **Quanto vale no golpe** (o dano do personagem inteiro, com dois terços dos pontos no atributo principal):
 
@@ -35,38 +46,52 @@ O +7 é a meta de quem joga normalmente. O +10 só existe, na prática, com o it
 | Cajado Chamuscado, nível 12 | 5% | 11% | 18% |
 | Em níveis de personagem | cerca de 1 | cerca de 2 | 3 a 4 |
 
-O Mago ganha mais porque o cajado pesa mais no dano dele. É conta, não luta: ao implementar, o laboratório mede com os mobs e o Campeão, e o
-contrato de vitória (BALANCO_COMBATE, seção 5) decide o ajuste.
+O Mago ganha mais porque o cajado pesa mais no dano dele.
+
+**Em luta, contra o Campeão no nível 20** (jogador médio, 10 lutas por build, as cinco builds da árvore, todas as armas no mesmo +N):
+
+| | +0 | +7 | +10 |
+|---|---|---|---|
+| Vitória | 54% | 66% | 66% |
+| Duração, Arcanista e Elementalista | 285 e 280 s | 268 e 259 s | 242 e 243 s |
+| Duração, Guardião | 183 s | 171 s | 167 s |
+| Duração, Ímpeto e Sacrifício | 166 e 200 s | 168 e 194 s | 169 e 205 s |
+
+- **Não quebra o jogo:** nem o +10 transforma o Campeão em passeio. A vitória sobe uns 10 pontos, mas com 50 lutas por coluna a margem é desse
+  tamanho: vale como "ajuda e não atropela", não como número exato.
+- **Por golpe**, o +10 dá 13% no Mago e de 3 a 16% na maioria dos golpes do Guerreiro, no nível 20. No nível 9 são de 17 a 21% para os dois.
+- **Ímpeto e Sacrifício quase não sentem** na duração. Se o Guerreiro achar que refinar não compensa, é aqui que se mexe (`gain`).
+- Luta curta (Wendigo, 9 s) não serve para medir refino: um golpe a mais ou a menos esconde a diferença.
 
 ## 2. Os minérios
 
 | Itens | Minério | Onde |
 |---|---|---|
-| Tier 1, 2 e 3 (e as armas do vau) | **Corisco** (novo) | drusas em topo de morro, árvore partida e pedra exposta: onde cai raio |
-| Tier 4 e 5 | **Drusa do Véu** (já existe) | os veios que já estão no mundo |
+| Tiers 0 a 3 (0 = as armas do vau) | **Corisco** | drusas em topo de morro, árvore partida e pedra exposta: onde cai raio (R2) |
+| Tiers 4 e 5 | a criar; proposta: **Brasa Funda**, drusa vermelho-escura, ainda morna, do fundo de mina velha | sem arte, sem código; nome a confirmar |
 
-- **Por que não usar o Véu no básico:** em 2026-12-05 decidimos guardar o Véu para um tier alto, quando o jogador já sabe o que ele significa.
 - **Corisco** é crendice de verdade: a pedra que o povo diz que desce com o raio e guarda em casa contra tempestade. É simples, é da roça e parece
   mágico sem explicar nada. Drusa pequena e escura, com um risco claro por dentro que acende quando chove.
 - Coleta de mineração nível 1, para o começo do jogo já ter refino. Também cai pouco de mob de pedra (gárgulas).
 
-## 3. O item raro que poupa a arma
-**Recomendo a Flor que Não Murcha.** No GDD (3.5), a "flor que nunca murcha" é um vestígio dos Imutáveis, que o jogador lê como "magia antiga", e os
-milagres deles devolvem as coisas a como eram. Posta no fogo com a arma, a flor vira cinza e a arma fica como estava. A regra do jogo conta a história
-antes de o jogador saber que ela existe.
+## 3. O item que poupa a peça: Fragmento do Império
+Um caco de obra imperial. O que o Antigo Império fez não muda nem se gasta (GDD §3): a quebra é de mil anos e parece de hoje. Posto no fogo com a arma, ele
+empresta isso a ela, e vira pó.
 
-- Vale do +8 em diante. Na falha, a arma **não quebra e não desce**. É consumida acertando ou errando.
-- Vem de chefe, de baú escondido e de um ponto raro no mundo. Nunca da loja.
-- Outras ideias: *Lágrima de Vela* (cera de santuário da Igreja da Chama) ou *Prego de Caixão* (superstição de ferreiro, mais sombria).
+- Vale do +8 em diante. Na falha, a peça **não quebra e não desce**. É gasto acertando ou errando.
+- De onde vem fica para o desenho da raridade: chefe, baú escondido, ruína imperial. Nunca da loja.
 
 ## 4. Onde se refina
 
-**Na cidade, com o ferreiro NPC.** Nova opção na conversa, com a tela na folha do caderno, como a loja:
-- à esquerda, a peça em 3D; no meio, "+4 → +5" e os números de antes e depois;
-- à direita, o minério, as moedas e a casa da flor;
-- embaixo, a chance e **o que acontece se falhar**, por extenso; do +8 em diante sem a flor, pede para segurar o botão.
+**Na cidade, com o ferreiro NPC (pronto).** Na conversa, "Quero refinar uma peça." abre a **Bancada do Ferreiro**, no caderno dele:
+- à esquerda, a peça em 3D sobre a bigorna, a correia de dez rebites (os cravados, o próximo e as três seções) e as peças da mochila;
+- à direita, os números de antes e depois, o que gasta, a casa do Fragmento, a chance e **o que acontece se falhar**, por extenso;
+- três marteladas até o resultado. O sorteio é do servidor e só aparece na terceira;
+- do +8 em diante sem o Fragmento, é preciso **segurar** o botão.
 
-**Jogador ferreiro: a skill de ofício Têmpera de Corisco.** É feita na bigorna da oficina, sem pagar moedas. A peça esquenta, o corisco faísca em três
+"Refino? Como é isso?" explica o corisco e o que acontece quando a peça quebra.
+
+**Jogador ferreiro (R4, a fazer): a skill de ofício Têmpera de Corisco.** É feita na bigorna da oficina, sem pagar moedas. A peça esquenta, o corisco faísca em três
 pontos e cada batida certa soma chance:
 
 | Nível de ferraria | Refina até | Soma à chance (nível + três batidas perfeitas) |
@@ -75,14 +100,15 @@ pontos e cada batida certa soma chance:
 | 15 | +7 | até 7 pontos |
 | 30 | +10 | até 10 pontos |
 
-Com os 10 pontos, o +10 sai por 43 minérios e 7 flores, contra 56 e 9 no NPC. Vale procurar um bom ferreiro, mas ninguém depende dele. Para refinar
+Com os 10 pontos, o +10 sai por 43 minérios e 7 Fragmentos, contra 56 e 9 no NPC. Vale procurar um bom ferreiro, mas ninguém depende dele. Para refinar
 arma de outro jogador, o dono põe a peça na bigorna e ela volta sempre para ele.
 
 ## 5. A arma quebrada
-- Vira a **versão quebrada do mesmo item**: ícone rachado e escurecido por programa (vale para todas, sem arte nova), não equipa e não tem 3D na mão.
-- Guarda os bônus sorteados e a marca do ferreiro.
-- **Recomendo que tenha conserto:** a quebrada mais uma igual, inteira, devolvem a peça em **+0, com os bônus dela**. Assim, perder uma arma com
-  sorteio ótimo dói, mas abre um motivo para voltar a caçar.
+- Vira a **versão quebrada do mesmo item**: ícone em dois pedaços, feito por programa (`python -m forge.pixel broken`, que a instalação de item já chama). Não
+  equipa, não bate, não bloqueia, e se estava na mão vai para a mochila.
+- Perde o refino, mas guarda os bônus sorteados e a marca do ferreiro.
+- **Conserto:** a quebrada mais uma igual, inteira, devolvem a peça em **+0, com os bônus dela**. Entre várias iguais, gasta a de menor refino. Sem custo em
+  moedas.
 
 ## 6. Sorte nos itens e armaduras
 
@@ -136,18 +162,30 @@ o de couro, 7%; o de pano, 4%.
 
 A forja ainda não faz armadura. O primeiro passo é uma peça piloto (o Couro de Batedor) para provar o caminho no corpo do jogador, com as animações.
 
-## 7. O que preciso que você decida
-1. **Corisco** para os tiers 1 a 3 e Véu para 4 e 5?
-2. **Flor que Não Murcha** como o item raro?
-3. Arma quebrada **tem conserto** com outra igual, ou é perda definitiva?
-4. Armadura **só por atributo**, sem trava de classe?
-5. As chances e os custos da seção 1 parecem certos para começar a testar?
+## 7. Em aberto
+- O minério dos tiers 4 e 5: "Brasa Funda" ou outro.
+- A **Espada Curta do Véu** (`veiled_short_sword`, tier 2) contraria a decisão 1. Refazer com outro tema, ou guardar para bem mais tarde?
+- Quanto Corisco e quantos Fragmentos o jogador acha por hora (decisão 5).
 
-## 8. Ordem do trabalho (depois de aprovado)
-| Etapa | O quê |
-|---|---|
-| R1 | Refino no jogo: `refine/*.json`, conta nos números, peça quebrada, ferreiro NPC e a tela; medida no laboratório |
-| R2 | Corisco (drusa, item, pontos no mundo) e a flor |
-| R3 | Sorteio de qualidade e bônus no drop, no baú e na forja; ficha do item |
-| R4 | A Têmpera de Corisco do jogador ferreiro |
-| R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto |
+## 8. Ordem do trabalho
+| Etapa | O quê | Estado |
+|---|---|---|
+| R1 | Refino no jogo: `refine/*.json`, conta nos números, peça quebrada e conserto, ferreiro NPC e a tela; medida no laboratório | **feita 2026-12-31**, aguarda o teste no jogo |
+| R2 | Drusa de Corisco: ponto de coleta, mineração nível 1, pontos no mundo; de onde sai o Fragmento | a fazer |
+| R3 | Sorteio de qualidade e bônus no drop, no baú e na forja; ficha do item | a fazer |
+| R4 | A Têmpera de Corisco do jogador ferreiro | a fazer |
+| R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto | a fazer |
+
+## 9. Testar no jogo
+Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstories:empire_fragment 16`, `/oldstories coins add 3000`.
+
+1. **Fale com o ferreiro** e escolha "Quero refinar uma peça." (ou `/oldstories refine open`, sem NPC).
+2. Suba uma arma até +4: nada se perde. Os números da ficha sobem?
+3. De +5 a +7: numa falha, o rebite salta e volta um?
+4. `/oldstories refine set 7` com a arma na mão e tente o +8 **sem** o Fragmento: pede para segurar? Se quebrar, a arma sai da mão?
+5. O mesmo **com** o Fragmento: na falha, a peça fica em +7 e o Fragmento some?
+6. `/oldstories refine break` com a arma na mão, tenha outra igual e conserte na bancada.
+7. O som das marteladas e de cada resultado, e se três marteladas cansam na décima vez.
+
+Comandos (GM): `/oldstories refine open | set <n> | break`. No laboratório, `/lab refino <0–100>` fixa o sorteio e `forge lab balanco ... --refino N` luta com
+todas as armas em +N.

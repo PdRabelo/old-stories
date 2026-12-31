@@ -8,7 +8,9 @@ import javax.annotation.Nullable;
 
 import com.oldstories.combat.DamageNumbers;
 import com.oldstories.entity.SpellZone;
+import com.oldstories.equipment.Equipment;
 import com.oldstories.equipment.EquipmentDefinition;
+import com.oldstories.equipment.EquipmentState;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.registry.ModEffects;
@@ -55,7 +57,7 @@ public final class ShieldBlock {
     @Nullable
     public static EquipmentDefinition shieldOf(ItemStack stack) {
         EquipmentDefinition def = EquipmentDefinition.of(stack);
-        return def != null && ("shield".equals(def.type()) || "shield".equals(def.family())) ? def : null;
+        return def != null && ("shield".equals(def.type()) || "shield".equals(def.family())) && !EquipmentState.of(stack).broken() ? def : null;
     }
 
     /** O escudo da mão secundária pode levantar (não há arma de duas mãos na principal). */
@@ -86,7 +88,8 @@ public final class ShieldBlock {
         if (from == null) {
             return amount;
         }
-        EquipmentDefinition shield = shieldOf(guard ? player.getOffhandItem() : player.getUseItem());
+        ItemStack held = guard ? player.getOffhandItem() : player.getUseItem();
+        EquipmentDefinition shield = shieldOf(held);
         if (shield == null) {
             return amount;
         }
@@ -101,7 +104,7 @@ public final class ShieldBlock {
                 return amount;                        // veio de lado ou de trás
             }
         }
-        float block = Mth.clamp(shield.stats().getOrDefault("block", rules.defaultBlock())
+        float block = Mth.clamp((shield.stats().containsKey("block") ? Equipment.stat(held, shield, "block") : rules.defaultBlock())
                 + stats.stats().get("block_bonus"), 0F, 100F) / 100F;
         float costMul = shield.stats().getOrDefault("block_cost", 100F) / 100F
                 * (1F - Math.min(90F, stats.stats().get("block_cost_reduction")) / 100F);

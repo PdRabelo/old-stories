@@ -168,6 +168,133 @@ def livro_caixa():
     return _livro(PANO_VERDE, 11, True)
 
 
+AVENTAL = [(16, 11, 10), (27, 19, 16), (41, 29, 23), (57, 41, 32), (76, 55, 42), (104, 77, 57)]                       # couro de avental, curtido na fuligem
+
+
+def livro_ferreiro():
+    """O livro da ferraria: o couro do avental no lugar da capa, e as páginas com dedo de fuligem e furo de brasa."""
+    p = _livro(AVENTAL, 23)
+    a = np.asarray(p.im).astype(float).copy()
+    rng = np.random.default_rng(12)
+    y, x = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+
+    def dedo(cx, cy, forca, giro):
+        """Uma digital: elipse com as linhas do dedo."""
+        u = (x - cx) * np.cos(giro) + (y - cy) * np.sin(giro)
+        v = -(x - cx) * np.sin(giro) + (y - cy) * np.cos(giro)
+        q = np.hypot(u / 9.0, v / 13.0)
+        m = (q < 1) & ((np.hypot(u, v * 0.7 + 5).astype(int) % 3) != 0)
+        f = np.where(m, forca * (1 - q ** 3), 0)[..., None]
+        a[..., :3] = a[..., :3] * (1 - f) + np.array(AVENTAL[1]) * f
+
+    for cx, cy, forca, giro in ((36, 452, 0.42, 0.5), (56, 463, 0.30, 0.3), (74, 470, 0.18, 0.2), (832, 446, 0.34, -0.5), (440, 30, 0.16, 0.1)):
+        dedo(cx, cy, forca, giro)
+    for cx, cy, r in ((402, 470, 3.2), (392, 461, 1.6), (842, 32, 2.6), (30, 214, 2.2), (836, 300, 1.5)):                 # brasa: o furo, a beira preta e o queimado em volta
+        q = np.hypot(x - cx, y - cy) + rng.random(x.shape) * 0.8
+        a[(q < r + 4), :3] *= 0.86
+        a[(q < r + 2), :3] = np.array(PAPEL[0]) * 0.6
+        a[(q < r + 1), :3] = AVENTAL[1]
+        a[q < r - 0.6, :3] = AVENTAL[0]
+    return Peca(Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA"))
+
+
+def bigorna():
+    """A gravura da bigorna no cepo: contorno a pena e sombra em traço deitado, como as ilustrações dos cartazes."""
+    w, h = 236, 108
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+
+    def poli(pts):
+        im = Image.new("L", (w * 4, h * 4))
+        ImageDraw.Draw(im).polygon([(px * 4, py * 4) for px, py in pts], fill=255)
+        return np.asarray(im.resize((w, h), Image.BOX)) > 127
+
+    mesa = poli([(66, 4), (196, 4), (196, 22), (66, 22)])
+    chifre = poli([(66, 5), (50, 7), (32, 12), (16, 20), (20, 23), (40, 26), (56, 30), (66, 32)])
+    corpo_ = poli([(66, 22), (196, 22), (190, 30), (168, 34), (154, 42), (150, 54), (156, 64), (172, 70), (172, 78), (74, 78), (74, 70), (92, 64), (100, 54), (96, 42), (80, 34), (66, 32)])
+    cepo = poli([(58, 79), (188, 79), (194, 107), (52, 107)])
+    luz = np.zeros((h, w))                                                      # 0 claro, 1 escuro
+    luz[mesa] = 0.16 + 0.5 * ((y[mesa] - 4) / 18) ** 2
+    luz[chifre] = np.clip(0.1 + (y[chifre] - 8 - (66 - x[chifre]) * 0.22) / 18, 0.1, 0.9)
+    luz[corpo_] = np.clip(0.42 + np.abs(x[corpo_] - 112) / 110 + (y[corpo_] < 36) * 0.22 - (y[corpo_] > 64) * 0.2, 0, 1)
+    luz[cepo] = np.clip(0.3 + np.abs(x[cepo] - 112) / 120, 0, 1)
+    tudo = mesa | chifre | corpo_ | cepo
+    ferro = mesa | chifre | corpo_
+    onda = np.where(ferro, y + (x - 118) * 0.02, y + 1.2 * np.sin(x / 9.0))     # no ferro o traço é reto; na madeira a mão treme
+    risco = (onda % 4) / 4
+    luz[ferro] = np.clip(luz[ferro] * 1.05 + 0.12, 0, 1)
+    tinta = tudo & (risco < luz * 0.95)
+    tinta |= corpo_ & (((x + onda) % 4) < 1.1) & (luz > 0.5)                    # traço cruzado: ferro, e não madeira
+    veio = cepo & ((np.abs((x - 122) * (1 - (y - 79) * 0.004)) % 11) < 1.1)
+    tinta = (tinta & ~cepo) | (cepo & ((risco < luz * 0.5) | veio))
+    furo = (np.abs(x - 182) < 3) & (y >= 5) & (y < 9)
+    s = np.zeros((h, w, 3))
+    al = np.zeros((h, w))
+    s[tudo], al[tudo] = mul(PAPEL[4], 1.0), 0.72                                # o papel um pouco mais claro dentro do desenho
+    s[ferro] = mul(PAPEL[1], 0.90)
+    s[tinta], al[tinta] = INK[2], 1
+    s[tinta & ferro] = INK[1]
+    s[tinta & (luz > 0.72)] = INK[0]
+    s[furo & mesa], al[furo & mesa] = INK[0], 1
+    for m in (mesa, chifre, corpo_, cepo):
+        fora = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1))
+        s[fora], al[fora] = INK[0], 1
+    chao = (y > 104) & ~tudo & (np.abs(x - 122) < 112 - (y - 104) * 4) & ((x + 3 * y).astype(int) % 7 < 5)
+    s[chao], al[chao] = INK[2], 0.8
+    return Peca(imagem(s, al))
+
+
+def rebites():
+    """A correia do refino: couro costurado, e o rebite de cada nível: o furo, o próximo, o batido (aço) e o que acabou de entrar."""
+    out = {}
+    rng = np.random.default_rng(4)
+    h, w = 32, 64
+    alt = np.minimum(borda(h, w), 3) * 1.0 + ruido(h, w, 3, rng) * 0.9
+    s = relevo(alt, AVENTAL, 0.55, 0.14)
+    b = borda(h, w)
+    s[b == 0] = AVENTAL[0]
+    im = imagem(s)
+    d = ImageDraw.Draw(im)
+    for xx in range(8, w - 8, 6):
+        for yy in (4, h - 5):
+            d.line([xx, yy, xx + 2, yy], fill=(*OCRE, 255))
+    for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        im.putpixel(p, (0, 0, 0, 0))
+    out["correia"] = Peca(im, 8)
+    t = 18
+    y, x = np.mgrid[0:t, 0:t] - (t - 1) / 2
+    r = np.hypot(x, y)
+    aco = [(28, 28, 34), (74, 76, 86), (120, 124, 134), (170, 174, 180), (222, 224, 224)]
+    quente = [(110, 40, 14), (196, 92, 24), (240, 160, 56), (252, 214, 120), (255, 246, 208)]
+
+    def cabeca(rampa):
+        k = np.clip(2.0 - (x + 1.2 * y) / 4.2, 0, 4).round().astype(int)
+        s = np.array(rampa, float)[k]
+        s[r > 6.6] = rampa[0]
+        s[(r > 5.2) & (r <= 6.6) & (x + y > 2)] = rampa[1]
+        return s
+
+    for nome, rampa in (("rebite", aco), ("rebite_quente", quente)):
+        out[nome] = Peca(imagem(cabeca(rampa), r <= 7.6))
+    s = np.zeros((t, t, 3))
+    s[:] = AVENTAL[0]
+    s[(r > 3.4) & (x + y > 0)] = AVENTAL[4]
+    s[(r > 3.4) & (x + y <= 0)] = AVENTAL[1]
+    out["rebite_furo"] = Peca(imagem(s, r <= 4.6))
+    s = s.copy()
+    s[(r > 6.0)] = (214, 160, 70)
+    out["rebite_proximo"] = Peca(imagem(s, (r <= 4.6) | ((r > 6.4) & (r <= 7.6))))
+    # o clarão do golpe que pegou: anéis de luz, em degraus. O jogo tinge
+    t = 176
+    y, x = np.mgrid[0:t, 0:t] - (t - 1) / 2
+    ang, r = np.arctan2(y, x), np.hypot(x, y)
+    raio = 70 * (0.62 + 0.22 * np.cos(ang * 4) ** 8 + 0.12 * np.cos(ang * 6 + 1) ** 6)
+    a = np.clip(1 - r / raio, 0, 1) ** 1.3
+    a = np.round(a * 7) / 7
+    s = np.full((t, t, 3), 255.0)
+    out["clarao"] = Peca(imagem(s, a * 0.9))
+    return out
+
+
 def fita(ativa=False, mouse=False):
     """A fita que marca a página: pano com trama, bainha e a ponta em V. Sai de baixo da folha, à esquerda."""
     w, h = (FITA_W, FITA_H) if ativa else (FITA_W - 12, FITA_H)
@@ -544,7 +671,8 @@ def rato_lado():
 
 def pecas():
     out = {"hexagono": hexagono(), "pedestal": pedestal(), "rato": rato(), "rato_lado": rato_lado(), "fita": fita(), "fita_mouse": fita(mouse=True), "fita_aberta": fita(True), "ficha": ficha(),
-           "folha_solta": folha_solta(), "retrato": retrato(), "realce": realce(), "alfinete": alfinete()}
+           "folha_solta": folha_solta(), "retrato": retrato(), "realce": realce(), "alfinete": alfinete(), "bigorna": bigorna()}
+    out.update(rebites())
     out.update(lugares())
     out.update(passivas())
     out.update(botoes())

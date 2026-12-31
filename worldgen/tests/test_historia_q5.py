@@ -298,10 +298,11 @@ def test_aluguel_da_forja_condicoes_efeitos_e_motor():
     assert [C.efeito(t).alvo for t in ("aluga forja", "prorroga forja", "resgata penhor")] == \
         ["aluga", "prorroga", "resgata"]
     assert C.chave_de_efeito(C.efeito("aluga forja")) is None
+    assert C.efeito("abre refino").tipo == "refino" and C.chave_de_efeito(C.efeito("abre refino")) is None
     with pytest.raises(C.ErroDeSintaxe):
         C.efeito("aluga ferreiro")
     m = Motor(Dados(), Estado())
     assert not m.cond({"type": "forge_renting", "rental": "oldstories:ferreiro"})
     assert not m.cond({"type": "forge_pawned", "rental": "oldstories:ferreiro"})
-    for t in ("forge_rent", "forge_extend", "forge_redeem"):
+    for t in ("forge_rent", "forge_extend", "forge_redeem", "open_refine"):
         m.aplicar({"type": t})

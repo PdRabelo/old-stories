@@ -41,6 +41,7 @@ def _notebook():
 TELAS = {"letra": lambda: R.ampliar(telas.folha_letra()), "papel": lambda: R.ampliar(telas.folha_papel()), "metal": lambda: R.ampliar(telas.folha_metal()),
          "personagem": lambda: _com_modelo(telas.personagem(), "escudo"), "atributos": lambda: _com_modelo(telas.atributos(), "espadao"),
          "teclas": lambda: R.ampliar(telas.teclas()), "luta": lambda: R.ampliar(telas.luta()), "notebook": _notebook,
+         "refino": lambda: R.ampliar(telas.refino()),
          "livros": lambda: R.ampliar(telas.folha_livros())}
 
 

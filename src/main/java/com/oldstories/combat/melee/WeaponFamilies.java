@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.oldstories.OldStories;
 import com.oldstories.equipment.EquipmentDefinition;
+import com.oldstories.equipment.EquipmentState;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +52,7 @@ public final class WeaponFamilies {
     @Nullable
     public static ResourceLocation familyOf(ItemStack stack) {
         EquipmentDefinition def = EquipmentDefinition.of(stack);
-        if (def == null || def.family().isEmpty() || !"weapon".equals(def.type())) {
+        if (def == null || def.family().isEmpty() || !"weapon".equals(def.type()) || EquipmentState.of(stack).broken()) {
             return null;
         }
         ResourceLocation id = def.family().contains(":") ? ResourceLocation.tryParse(def.family())

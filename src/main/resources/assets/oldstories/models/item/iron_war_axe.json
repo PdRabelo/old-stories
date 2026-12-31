@@ -20,5 +20,13 @@
         "layer0": "oldstories:item/iron_war_axe"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/iron_war_axe"
+    }
+  ]
 }

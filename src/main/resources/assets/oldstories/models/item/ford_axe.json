@@ -20,5 +20,13 @@
         "layer0": "oldstories:item/ford_axe"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/ford_axe"
+    }
+  ]
 }

@@ -563,6 +563,28 @@ def folha_metal():
     return im
 
 
+def refino():
+    """A bancada do refino. A peça em cima da bigorna é o 3D do jogo: aqui, só o ícone dela ampliado."""
+    P, im = layout()["refino"], R.fundo()
+    im.alpha_composite(Image.open(PACK / "textures/gui/livro_ferreiro.png").convert("RGBA"), tuple(layout()["caderno"]["livro"][:2]))
+    titulo(im, "BANCADA DO FERREIRO", CE)
+    poe(im, "caderno/bigorna", *P["bigorna"])
+    ic = R.icone("iron_mace").resize((96, 96), Image.NEAREST).rotate(-45, Image.NEAREST)
+    im.alpha_composite(ic, (P["peca"][0] - 48, P["peca"][1] - 48))
+    poe(im, "caderno/correia", *P["correia"])
+    x0, passo = P["rebite"]
+    for k in range(10):
+        poe(im, "caderno/rebite" + ("" if k < 4 else "_proximo" if k == 4 else "_furo"), x0 + k * passo - 9, P["correia"][1] + 7)
+    for i, (a, b, s, cor) in enumerate(((0, 3, "não estraga", INK[1]), (4, 6, "volta um", OCRE), (7, 9, "pode quebrar", RED))):
+        T(im, x0 + (a + b) * passo // 2 - 30, P["trechos_y"], s, cor)
+    regua(im, E0, E1, P["pecas_y"], "As suas peças")
+    lx, ly, lp = P["lugares"]
+    for k in range(27):
+        lugar(im, lx + k % 9 * lp, ly + k // 9 * lp, 40, ("iron_mace", "ford_shield", "gnarled_staff", "broken/iron_spear")[k] if k < 4 else None, estado="_escolhido" if k == 0 else "")
+    titulo(im, "MAÇA DE FERRO", CD)
+    return im
+
+
 def folha_livros():
     """As peças da T6: o livro-caixa, a página arrancada, o quadro de quem fala e os alvos da ferraria."""
     im = R.fundo()

@@ -20,5 +20,13 @@
         "layer0": "oldstories:item/scorched_staff"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/scorched_staff"
+    }
+  ]
 }

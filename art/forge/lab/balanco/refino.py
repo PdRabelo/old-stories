@@ -2,8 +2,7 @@
 
     python -m forge.lab.balanco.refino        (da pasta art/)
 
-Conta exata (cadeia de Markov), sem sorteio. Os números de baixo são a PROPOSTA; quando o sistema existir, eles moram no JSON do jogo e
-isto passa a ler de lá."""
+Conta exata (cadeia de Markov), sem sorteio, lida do JSON do jogo (`oldstories/refine/corisco.json`)."""
 from __future__ import annotations
 
 import json
@@ -12,13 +11,10 @@ import numpy as np
 
 from ..calc import DADOS
 
+REGRA = json.loads((DADOS / "refine" / "corisco.json").read_text(encoding="utf-8"))
+FALHA = {"keep": "fica", "drop": "desce", "break": "quebra"}
 #: para o nível n: (chance, o que a falha faz, minério, moedas, quanto os números do item somam)
-#: falha: "fica", "desce" (um nível), "quebra"
-PASSOS = {
-    1: (1.00, "fica", 1, 5, 0.03), 2: (0.95, "fica", 1, 8, 0.03), 3: (0.90, "fica", 1, 12, 0.03), 4: (0.85, "fica", 1, 16, 0.03),
-    5: (0.75, "desce", 2, 30, 0.04), 6: (0.65, "desce", 2, 40, 0.04), 7: (0.55, "desce", 2, 55, 0.04),
-    8: (0.45, "quebra", 4, 90, 0.05), 9: (0.35, "quebra", 4, 130, 0.05), 10: (0.25, "quebra", 4, 180, 0.06),
-}
+PASSOS = {n: (s["chance"] / 100, FALHA[s.get("fail", "keep")], s["ore"], s["coins"], s["gain"] / 100) for n, s in enumerate(REGRA["steps"], 1)}
 FERREIRO = 0.10          # o mais que um ferreiro jogador soma à chance (nível e passada perfeita)
 
 

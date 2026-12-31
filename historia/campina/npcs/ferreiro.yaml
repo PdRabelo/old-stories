@@ -15,6 +15,8 @@ nos:
     opcoes:
       - {texto: "Quero aprender o ofício de ferreiro.", quando: [sem oficio], ir: ensinar_ferraria}
       - {texto: "Quero aprender a minerar.", quando: [sem coleta], ir: ensinar_mineracao}
+      - {texto: "Quero refinar uma peça.", efeitos: [abre refino]}
+      - {texto: "Refino? Como é isso?", ir: refino}
       - {texto: "Quero alugar a forja.", quando: [profissao smithing, {nao: alugando ferreiro}], ir: alugar}
       - {texto: "Quero mais tempo na forja.", quando: [alugando ferreiro], ir: prorrogar}
       - {texto: "Vim buscar o que ficou no penhor.", quando: [penhor ferreiro], ir: penhor}
@@ -52,6 +54,24 @@ nos:
     gesto: pensar
     fala: "Ferro sai das pedras velhas. Quanto mais você minera, mais puro ele sai."
     resposta: "Obrigado."
+  # o refino (docs/REFINO.md): a bancada conta os números; aqui é o que ele sabe da vida
+  refino:
+    gesto: pensar
+    plano: perto
+    fala: "Moo o corisco, espalho no metal quente e bato. O ferro bebe o raio que ficou na pedra. Até a quarta vez, se não pegar, não estraga. Dali em diante anda para trás, e da oitava em diante racha."
+    opcoes:
+      - {texto: "E o que é corisco?", ir: corisco}
+      - {texto: "E se rachar?", ir: rachou}
+      - {texto: "Vamos à bancada.", efeitos: [abre refino]}
+      - {texto: "Fica para depois."}
+  corisco:
+    gesto: apontar
+    fala: "A pedra que o raio deixa onde cai. Escura, lisa, com o risco dele por dentro. O povo guarda em casa contra tempestade. Eu guardo contra ferro ruim."
+    resposta: "Vou ficar de olho."
+  rachou:
+    gesto: cruzar_bracos
+    fala: "Racha de verdade, não tem remendo. Traga outra igual que eu conserto uma com a outra, e o refino você começa de novo. Dizem que caco de obra do Império segura o golpe: aquilo não aprendeu a quebrar."
+    resposta: "Entendi."
   # aluguel da forja (O7, docs/OFICIOS_FERRARIA.md seção 15): preço, tempo e penhor em forge_rental/ferreiro.json
   alugar:
     gesto: oferecer

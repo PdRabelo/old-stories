@@ -268,13 +268,18 @@ public final class FightRun {
             for (var e : p.getAsJsonObject("equipamento").entrySet()) {
                 net.minecraft.world.entity.EquipmentSlot slot = net.minecraft.world.entity.EquipmentSlot.byName(
                         e.getKey());
-                net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.parse(
-                        e.getValue().getAsString());
+                String[] item = e.getValue().getAsString().split("\\+");     // "oldstories:iron_mace+7": refinada em +7
+                net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.parse(item[0]);
                 if (!BuiltInRegistries.ITEM.containsKey(id)) {
                     OldStories.LOGGER.warn("lab: item desconhecido no personagem: {}", id);
                     continue;
                 }
-                bot.setItemSlot(slot, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(id)));
+                var stack = new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(id));
+                if (item.length > 1) {
+                    stack.set(com.oldstories.registry.ModDataComponents.EQUIPMENT_STATE.get(),
+                            com.oldstories.equipment.EquipmentState.of(stack).withRefine(Integer.parseInt(item[1])));
+                }
+                bot.setItemSlot(slot, stack);
             }
         }
         // as poções de cura ficam na barra, depois da arma

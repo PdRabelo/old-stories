@@ -20,5 +20,13 @@
         "layer0": "oldstories:item/gnarled_staff"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/gnarled_staff"
+    }
+  ]
 }

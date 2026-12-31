@@ -412,7 +412,7 @@ public final class MeleeStrike {
 
     private static float attackOf(ItemStack stack) {
         EquipmentDefinition def = EquipmentDefinition.of(stack);
-        return def == null ? 0F : def.stats().getOrDefault("physical_attack", 0F);
+        return def == null ? 0F : Equipment.stat(stack, def, "physical_attack");
     }
 
     private static void hitFx(ServerPlayer player, WeaponFamily family, boolean heavy, Entity target) {

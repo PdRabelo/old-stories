@@ -20,5 +20,13 @@
         "layer0": "oldstories:item/ford_mace"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/ford_mace"
+    }
+  ]
 }

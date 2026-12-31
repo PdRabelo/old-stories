@@ -136,6 +136,13 @@ public final class LabCommands {
                             .forEach(com.oldstories.skill.SkillManager::resetForLab);
                     return fill(ctx, 1F);
                 }))
+                // o próximo refino já sai decidido: 0 sempre dá certo, 100 sempre falha
+                .then(Commands.literal("refino").then(Commands.argument("sorteio", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0F, 100F))
+                        .executes(ctx -> {
+                            ctx.getSource().getServer().getPlayerList().getPlayers().forEach(p -> com.oldstories.equipment.Refining.load(p,
+                                    com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "sorteio")));
+                            return 1;
+                        })))
                 .then(Commands.literal("esvaziar").executes(ctx -> fill(ctx, 0F)))
                 .then(Commands.literal("cancelar").executes(ctx -> {
                     com.oldstories.lab.luta.LoteRunner.cancel(ctx.getSource().getServer());

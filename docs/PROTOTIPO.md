@@ -261,7 +261,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **Loja refeita com carrinho** (ver acima), com ícone próprio de moeda (`textures/gui/coin.png`).
 - **Moedas saíram da HUD** e foram para o inventário.
 - **Pacotes de 99:** todo item que empilhava 64 agora empilha 99 (`gameplay/StackSizes`). 99 é o teto do próprio jogo: o formato de salvamento dos itens não aceita mais que isso. Itens de 16 e de 1 ficam como estão.
-- **Comandos (GM):** `/oldstories coins add|set <n>` e `/oldstories shop open <loja>` (abre sem NPC, para testar).
+- **Comandos (GM):** `/oldstories coins add|set <n>` e `/oldstories shop open <loja>` (abre sem NPC, para testar). Refino: `/oldstories refine open | set <n> | break` (`REFINO.md`).
 - **Estrutura:** o JSON de mob chegou ao limite de 16 campos do construtor de codecs do Minecraft; os campos de ataque à distância e de recompensa foram agrupados em sub-codecs "planos" (o JSON não mudou).
 
 ### M7: Quests

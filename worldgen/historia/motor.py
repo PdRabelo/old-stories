@@ -339,7 +339,7 @@ class Motor:
             self.comecar(a["quest"])
         elif t == "complete_quest":
             self.concluir(a["quest"])
-        elif t in ("open_shop", "forge_rent", "forge_extend", "forge_redeem"):
+        elif t in ("open_shop", "forge_rent", "forge_extend", "forge_redeem", "open_refine"):
             pass
         elif t == "faction_add":
             s.faccoes[a["faction"]] = s.faccoes.get(a["faction"], 0) + a["amount"]

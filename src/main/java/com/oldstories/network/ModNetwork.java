@@ -253,6 +253,21 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(
                         () -> com.oldstories.equipment.EquipmentDefinition.setClient(payload.definitions())));
 
+        // o refino (docs/REFINO.md)
+        registrar.playToClient(SyncRefineRulesPayload.TYPE, SyncRefineRulesPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.oldstories.equipment.RefineRules.setClient(payload.rules())));
+        registrar.playToClient(OpenRefinePayload.TYPE, OpenRefinePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.openRefine.accept(payload)));
+        registrar.playToClient(RefineResultPayload.TYPE, RefineResultPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientBridge.refineResult.accept(payload)));
+        registrar.playToServer(RefineActionPayload.TYPE, RefineActionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        com.oldstories.equipment.Refining.act(player, payload);
+                    }
+                }));
+
         registrar.playToClient(SyncAttributeRulesPayload.TYPE, SyncAttributeRulesPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientStatsCache.updateRules(payload)));
 

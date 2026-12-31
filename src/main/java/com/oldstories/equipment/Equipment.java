@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.ToIntFunction;
 
+import javax.annotation.Nullable;
+
 import com.oldstories.client.ClientStatsCache;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
@@ -70,10 +72,34 @@ public final class Equipment {
                 : ClientStatsCache.hasData() ? missing(def, ClientStatsCache::attribute, ClientStatsCache.classId()) : List.of();
     }
 
-    /** O jogador pode vestir ou empunhar o item (docs/EQUIPAMENTO.md 4: sem o requisito, não usa). */
+    /** O jogador pode vestir ou empunhar o item (docs/EQUIPAMENTO.md 4: sem o requisito, ou quebrado no refino, não usa). */
     public static boolean canUse(Player player, ItemStack stack) {
-        return missing(player, stack).isEmpty();
+        return refusal(player, stack) == null;
     }
+
+    /** Por que o jogador não pode usar o item, para a tela; null se pode. */
+    @Nullable
+    public static Component refusal(Player player, ItemStack stack) {
+        if (EquipmentState.of(stack).broken()) {
+            return Component.translatable("oldstories.equipment.broken");
+        }
+        List<Missing> missing = missing(player, stack);
+        return missing.isEmpty() ? null : describe(missing.get(0));
+    }
+
+    /**
+     * Um número da peça como ela está: o do JSON com a qualidade e o refino dela. O refino só faz crescer os números que a regra dele
+     * lista. No bloqueio do escudo os dois diminuem o que passa: 60% com +40% vira 71%, e nunca chega a 100%.
+     */
+    public static float stat(ItemStack stack, EquipmentDefinition def, String key) {
+        float base = def.stats().getOrDefault(key, 0F);
+        EquipmentState state = EquipmentState.of(stack);
+        RefineRules rules = state.refine() > 0 ? RefineRules.of(def) : null;
+        float times = state.statBonus() * (rules != null && rules.stats().contains(key) ? rules.growth(state.refine()) : 1F);
+        return BLOCK.equals(key) ? 100F - (100F - base) / times : base * times;
+    }
+
+    private static final String BLOCK = "block";
 
     public static boolean isDamaged(ItemStack stack, EquipmentDefinition def) {
         return def.durability() > 0 && EquipmentState.of(stack).wear() >= maxDurability(stack, def);
@@ -94,11 +120,10 @@ public final class Equipment {
             }
             ItemStack stack = player.getItemBySlot(slot);
             EquipmentDefinition def = EquipmentDefinition.of(stack);
-            if (def == null || def.equipmentSlot() != slot || isDamaged(stack, def) || !missing(player, def).isEmpty()) {
+            if (def == null || def.equipmentSlot() != slot || isDamaged(stack, def) || !canUse(player, stack)) {
                 continue;
             }
-            EquipmentState state = EquipmentState.of(stack);           // a qualidade multiplica os números
-            def.stats().forEach((k, v) -> out.merge(k, state.stat(v), Float::sum));
+            def.stats().keySet().forEach(k -> out.merge(k, stat(stack, def, k), Float::sum));
         }
         return out;
     }

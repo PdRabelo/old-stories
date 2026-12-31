@@ -162,6 +162,8 @@ class _Gerador:
             return {"type": "learn_profession", "profession": rid(e.alvo)}
         if e.tipo == "forja":         # a forja do NPC que fala (o mod lê o forge_rental dele)
             return {"type": {"aluga": "forge_rent", "prorroga": "forge_extend", "resgata": "forge_redeem"}[e.alvo]}
+        if e.tipo == "refino":        # a bancada do NPC que fala (docs/REFINO.md)
+            return {"type": "open_refine"}
         raise ValueError(e)
 
     # ----- quest

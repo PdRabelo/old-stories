@@ -27,6 +27,12 @@
         "minecraft:blocking": 1
       },
       "model": "oldstories:item/ford_shield_raised"
+    },
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/ford_shield"
     }
   ]
 }

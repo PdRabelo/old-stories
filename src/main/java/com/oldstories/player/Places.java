@@ -460,13 +460,13 @@ public final class Places {
         menu.broadcastChanges();
     }
 
-    /** Diz o que falta para usar o item; falso se não falta nada. */
+    /** Diz por que o item não se usa (requisito que falta, peça quebrada); falso se dá para usar. */
     private static boolean sayMissing(ServerPlayer player, ItemStack stack) {
-        List<Equipment.Missing> missing = Equipment.missing(player, stack);
-        if (missing.isEmpty()) {
+        Component refusal = Equipment.refusal(player, stack);
+        if (refusal == null) {
             return false;
         }
-        player.displayClientMessage(Equipment.describe(missing.get(0)).copy().withStyle(ChatFormatting.RED), true);
+        player.displayClientMessage(refusal.copy().withStyle(ChatFormatting.RED), true);
         return true;
     }
 

@@ -513,6 +513,7 @@ XP 1500 → 2300: no nível 20 cada nível pede mais XP, e assim a vitória cont
 - **Skill:** dano em `power` (porcentagem do ataque). Dano fixo ou somado por INT envelhece quando a escala muda.
 - **Escudo, cura ou limite que conta dano:** refazer a conta se o dano mudar de escala. Não aparece em busca por "dano".
 - **Vida de mob:** pelo tempo de luta (seção 5), com `balanco base <mob>`. Não copiar números de documento antigo.
+- **Arma refinada:** `--refino N` luta com todas as armas em +N. Números e resultado em `REFINO.md`, seção 1.
 - **Arma nova:** entra em `ARMAS` (`balanco/armas.py`) e passa pelo teste; de 0,9 a 1,1 está boa.
 
 ### 10.6 Roteiro de teste no jogo

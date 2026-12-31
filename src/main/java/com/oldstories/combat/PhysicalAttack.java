@@ -52,11 +52,10 @@ public final class PhysicalAttack {
         ItemStack weapon = player.getMainHandItem();
         EquipmentDefinition def = EquipmentDefinition.of(weapon);
         if (def != null && def.equipmentSlot() == net.minecraft.world.entity.EquipmentSlot.MAINHAND) {
-            var missing = Equipment.missing(player, def);
-            if (!missing.isEmpty()) {
+            var refusal = Equipment.refusal(player, weapon);
+            if (refusal != null) {
                 event.setCanceled(true);
-                player.displayClientMessage(Equipment.describe(missing.get(0)).copy().withStyle(ChatFormatting.RED),
-                        true);
+                player.displayClientMessage(refusal.copy().withStyle(ChatFormatting.RED), true);
                 return;
             }
         }

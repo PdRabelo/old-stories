@@ -5,6 +5,7 @@ import java.util.Locale;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.oldstories.OldStories;
+import com.oldstories.equipment.EquipmentState;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -296,11 +297,18 @@ public final class InterfaceArt {
         sign(g, name, cx, y + 2, CREAM, 1, Align.CENTER);
     }
 
-    /** O item em 32 px no meio de um lugar de lado {@code size}, com a barra de desgaste e a quantidade. */
+    /** O item em 32 px no meio de um lugar de lado {@code size}, com a barra de desgaste, a quantidade e o refino. */
     public static void item(GuiGraphics g, ItemStack stack, int x, int y, int size) {
         icon(g, stack, x + (size - 32) / 2, y + (size - 32) / 2, 32, true);
         if (stack.getCount() > 1) {
             count(g, stack.getCount(), x + size - 4, y + size - 4);
+        }
+        int refine = EquipmentState.of(stack).refine();
+        if (refine > 0) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            outlinedSign(g, "+" + refine, x + 5, y + 4, INK, PAPER, 1, Align.LEFT);
+            g.pose().popPose();
         }
     }
 

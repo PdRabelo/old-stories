@@ -52,7 +52,7 @@ public final class ItemNote {
         int room = w - TEXT_X - 16;
         EquipmentDefinition def = EquipmentDefinition.of(stack);
         EquipmentState state = EquipmentState.of(stack);
-        name(g, stack, def == null ? "" : state.quality(), state.refine(), tx, y + 18, room);
+        name(g, stack, def == null ? "" : state.broken() ? "broken" : state.quality(), state.refine(), tx, y + 18, room);
 
         int line = FIRST;
         if (def != null) {
@@ -117,6 +117,7 @@ public final class ItemNote {
             case "fine" -> InterfaceArt.GREEN;
             case "excellent" -> InterfaceArt.BLUE;
             case "masterwork" -> InterfaceArt.OCHRE;
+            case "broken" -> InterfaceArt.RED;
             default -> InterfaceArt.INK;
         };
         if (InterfaceArt.signWidth(name) <= room) {
@@ -139,8 +140,10 @@ public final class ItemNote {
         if (def == null) {
             return cells;
         }
+        if (state.broken()) {
+            cells.add(new Cell(null, Component.translatable("oldstories.card.broken"), InterfaceArt.RED, 0));
+        }
         EquipmentDefinition other = EquipmentDefinition.of(worn);
-        EquipmentState otherState = EquipmentState.of(worn);
         TreeSet<String> keys = new TreeSet<>((a, b) -> ItemCard.rank(a) != ItemCard.rank(b)
                 ? Integer.compare(ItemCard.rank(a), ItemCard.rank(b)) : a.compareTo(b));
         keys.addAll(def.stats().keySet());
@@ -148,8 +151,8 @@ public final class ItemNote {
             keys.addAll(other.stats().keySet());
         }
         for (String key : keys) {
-            float value = state.stat(def.stats().getOrDefault(key, 0F));
-            float change = other == null ? 0F : value - otherState.stat(other.stats().getOrDefault(key, 0F));
+            float value = Equipment.stat(stack, def, key);
+            float change = other == null ? 0F : value - Equipment.stat(worn, other, key);
             if (value == 0F && change == 0F) {
                 continue;
             }
@@ -157,7 +160,7 @@ public final class ItemNote {
                     (int) Math.signum(change)));
         }
         if (def.stats().containsKey("physical_attack")) {
-            float max = Math.max(1F, ClientStatsCache.stat("physical_max") + state.stat(def.stats().get("physical_attack")));
+            float max = Math.max(1F, ClientStatsCache.stat("physical_max") + Equipment.stat(stack, def, "physical_attack"));
             float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
             cells.add(new Cell(null, Component.translatable("screen.oldstories.notebook.your_hit", Math.round(min), Math.round(max)),
                     InterfaceArt.INK_SOFT, 0));
@@ -239,7 +242,7 @@ public final class ItemNote {
     }
 
     /** O nome do número, com maiúscula. */
-    static String statName(String key) {
+    public static String statName(String key) {
         String name = Component.translatableWithFallback("stat.oldstories." + key,
                 Component.translatable("screen.oldstories.skills.value.generic").getString()).getString();
         return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);

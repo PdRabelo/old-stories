@@ -17,6 +17,9 @@ public final class ClientBridge {
     public static volatile Consumer<OpenDialoguePayload> openDialogue = payload -> {};
     public static volatile Runnable closeDialogue = () -> {};
     public static volatile Consumer<OpenShopPayload> openShop = payload -> {};
+    /** A bancada de refino do ferreiro, e o que cada tentativa deu. */
+    public static volatile Consumer<OpenRefinePayload> openRefine = payload -> {};
+    public static volatile Consumer<RefineResultPayload> refineResult = payload -> {};
     /** Cartaz ampliado (clique no cartaz da parede ou num contrato do diário). */
     public static volatile Consumer<OpenPosterPayload> openPoster = payload -> {};
     /** Efeito V2 (docs/FORJA_EFEITOS_V2.md): o cliente desenha. */

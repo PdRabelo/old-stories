@@ -1,5 +1,6 @@
 package com.oldstories.dialogue;
 
+import com.oldstories.equipment.Refining;
 import com.oldstories.shop.ShopManager;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,7 @@ public final class DialogueEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             DialogueManager.forget(player);
             ShopManager.forget(player);
+            Refining.forget(player);
         }
     }
 
@@ -39,5 +41,6 @@ public final class DialogueEvents {
     public static void onServerStopped(ServerStoppedEvent event) {
         DialogueManager.clear();
         ShopManager.clear();
+        Refining.clear();
     }
 }

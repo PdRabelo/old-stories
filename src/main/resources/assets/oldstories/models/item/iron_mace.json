@@ -20,5 +20,13 @@
         "layer0": "oldstories:item/iron_mace"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/iron_mace"
+    }
+  ]
 }

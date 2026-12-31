@@ -5,11 +5,13 @@ import java.util.List;
 import com.oldstories.OldStories;
 import com.oldstories.network.SyncAttributeRulesPayload;
 import com.oldstories.network.SyncEquipmentPayload;
+import com.oldstories.network.SyncRefineRulesPayload;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.StatFormulas;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -55,13 +57,12 @@ public final class EquipmentEvents {
         ItemStack to = event.getTo();
         EquipmentDefinition def = EquipmentDefinition.of(to);
         if (def != null && List.of(ARMOR).contains(slot) && def.equipmentSlot() == slot) {
-            List<Equipment.Missing> missing = Equipment.missing(player, def);
-            if (!missing.isEmpty()) {                     // sem o requisito, não veste
+            Component refusal = Equipment.refusal(player, to);
+            if (refusal != null) {                        // sem o requisito, ou quebrada, não veste
                 ItemStack back = to.copy();
                 player.setItemSlot(slot, ItemStack.EMPTY);
                 player.getInventory().placeItemBackInInventory(back);
-                player.displayClientMessage(Equipment.describe(missing.get(0)).copy().withStyle(ChatFormatting.RED),
-                        true);
+                player.displayClientMessage(refusal.copy().withStyle(ChatFormatting.RED), true);
             }
         }
         PlayerStatsManager.refresh(player);
@@ -71,9 +72,11 @@ public final class EquipmentEvents {
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         StatFormulas.bumpRulesVersion();
         SyncEquipmentPayload payload = new SyncEquipmentPayload(EquipmentDefinition.all());
+        SyncRefineRulesPayload refine = new SyncRefineRulesPayload(RefineRules.all());
         SyncAttributeRulesPayload attributes = SyncAttributeRulesPayload.current();
         event.getRelevantPlayers().forEach(player -> {
             PacketDistributor.sendToPlayer(player, payload);
+            PacketDistributor.sendToPlayer(player, refine);
             PacketDistributor.sendToPlayer(player, attributes);
             PlayerStatsManager.refresh(player);
         });

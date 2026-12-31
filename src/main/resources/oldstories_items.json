@@ -2,9 +2,19 @@
   "tab_icon": "guild_sword",
   "items": [
     {
+      "id": "corisco",
+      "stack": 64,
+      "kind": "item"
+    },
+    {
       "id": "crucible",
       "stack": 16,
       "kind": "held3d"
+    },
+    {
+      "id": "empire_fragment",
+      "stack": 16,
+      "kind": "item"
     },
     {
       "id": "ford_axe",

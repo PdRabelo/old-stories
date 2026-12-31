@@ -22,6 +22,7 @@ import com.oldstories.client.notebook.DiaryScreen;
 import com.oldstories.client.screen.DialogueScreen;
 import com.oldstories.client.screen.FallenScreen;
 import com.oldstories.client.screen.PosterScreen;
+import com.oldstories.client.screen.RefineScreen;
 import com.oldstories.client.screen.ShopScreen;
 import com.oldstories.network.ClientBridge;
 import com.oldstories.combat.CombatMode;
@@ -142,6 +143,10 @@ public class OldStoriesClient {
                     }
                     return piece.stage() + (steel.equals(piece.material()) ? 4 : 0);
                 }));
+        // oldstories:broken (docs/REFINO.md): 1 = quebrou no refino, troca para o ícone partido (forge.pixel broken)
+        event.enqueueWork(() -> ItemProperties.registerGeneric(
+                ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "broken"),
+                (stack, level, entity, seed) -> com.oldstories.equipment.EquipmentState.of(stack).broken() ? 1.0F : 0.0F));
         // oldstories:crucible (O5): 0 vazio, 1 com minério, 2 derretido, 3 derretido com escória
         event.enqueueWork(() -> ItemProperties.registerGeneric(
                 ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "crucible"),
@@ -291,6 +296,12 @@ public class OldStoriesClient {
                 screen.refresh(payload);
             } else {
                 Minecraft.getInstance().setScreen(new ShopScreen(payload));
+            }
+        };
+        ClientBridge.openRefine = payload -> Minecraft.getInstance().setScreen(new RefineScreen());
+        ClientBridge.refineResult = payload -> {
+            if (Minecraft.getInstance().screen instanceof RefineScreen screen) {
+                screen.answer(payload);
             }
         };
         ClientBridge.closeDialogue = () -> {

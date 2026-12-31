@@ -148,7 +148,7 @@ def atomos_positivos(conds) -> list[Atomo]:
 
 @dataclass(frozen=True)
 class Efeito:
-    tipo: str            # marco xp moedas item faccao classe inicia loja evento regiao profissao forja
+    tipo: str            # marco xp moedas item faccao classe inicia loja evento regiao profissao forja refino
     alvo: str = ""
     valor: object = None  # número, estado da região, ou (item, quantidade)
     texto: str = ""
@@ -170,6 +170,7 @@ _EFEITOS = [
     ("regiao", re.compile(rf"^regiao\s+({ID})\s+({'|'.join(ESTADOS_REGIAO)})$")),
     ("profissao", re.compile(rf"^aprende\s+({ID})$")),
     ("forja", re.compile(r"^(aluga forja|prorroga forja|resgata penhor)$")),
+    ("refino", re.compile(r"^(abre refino)$")),
 ]
 
 
@@ -197,6 +198,8 @@ def efeito(item) -> Efeito:
             return Efeito(tipo, g[0], g[1], t)
         if tipo == "forja":           # alvo = o verbo: aluga, prorroga, resgata
             return Efeito(tipo, g[0].split()[0], None, t)
+        if tipo == "refino":
+            return Efeito(tipo, "", None, t)
         return Efeito(tipo, g[0], None, t)
     raise ErroDeSintaxe(f"efeito desconhecido: {item!r}")
 

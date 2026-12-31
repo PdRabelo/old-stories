@@ -65,6 +65,7 @@ def test_bloqueio_encolhe_o_que_passa_e_nunca_chega_a_100():
     assert dez["stats"]["block"] < 100
 
 
-def test_as_teclas_da_tela_existem_nas_duas_linguas():
-    chaves = [{k for k in t if ".refine" in k or k.startswith("subtitles") and "refine" in k} for t in LANG.values()]
-    assert chaves[0] == chaves[1] and len(chaves[0]) > 20
+def test_a_bancada_nao_explica_com_frases():
+    """A tela se diz pelo desenho (docs/REFINO.md, 4): o único texto dela é o nome da janela, para o narrador."""
+    for t in LANG.values():
+        assert [k for k in t if k.startswith("screen.oldstories.refine.")] == ["screen.oldstories.refine.title"]

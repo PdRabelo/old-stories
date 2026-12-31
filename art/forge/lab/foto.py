@@ -1484,6 +1484,17 @@ def refino(e: Estudio) -> None:
         mede("9_depois", ticks=50)
         maca = [s for s in e_inventario(e) if "mace" in s["id"]]
         h.confere("consertada: sobra uma, inteira e em +0", len(maca) == 1 and not maca[0]["broken"] and maca[0]["refine"] == 0, maca)
+    # tudo batido, e sem ter com que pagar
+    e.cmd(f"give {j} {peca('iron_war_axe', 10)}")
+    e.cmd(f"clear {j} oldstories:corisco")
+    e.cmd(f"clear {j} oldstories:empire_fragment")
+    mede("9_chegou", ticks=8)
+    clica("9_dez", f"peca_{acha('iron_war_axe', 10)}", ticks=12)
+    h.confere("no +10 não há mais martelo", not {"refinar", "falta"} & set(m["caderno"]), sorted(m["caderno"]))
+    clica("9_sem_minerio", f"peca_{acha('iron_spear', 5)}", ticks=12)
+    h.confere("sem corisco o martelo não bate", "falta" in m["caderno"] and "refinar" not in m["caderno"], sorted(m["caderno"]))
+    if "falta" in m["caderno"]:
+        clica("9_falta", "falta", ticks=3)
     mede("9_sai", tecla_tela=256)
     h.confere("Esc fecha", m["tela"] == "", m["tela"])
     mede("9_mochila", clicar=[K + "backpack"], ticks=12)

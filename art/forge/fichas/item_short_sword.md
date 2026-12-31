@@ -5,7 +5,7 @@
 
 ## Conceito
 - **Uma frase:** a arma que o ferreiro de vila faz do minério ao cabo, curta, larga e com a marca dele.
-- **Ids:** `short_sword` e `veiled_short_sword`. Tipo `held3d`, ícone 32x32 desenhado texel a texel.
+- **Id:** `short_sword` (a versão velada foi apagada em 2026-12-31). Tipo `held3d`, ícone 32x32 desenhado texel a texel.
 - **Investimento (em palavras):** de ofício. Ferro e couro, sem latão nem ouro.
 - **Pedido do usuário:** refazer do zero; nem a Espada da Guilda é parâmetro. O placeholder tinha lâmina chapada, 3D
   de tijolo, ficava pequeno na mão e não tinha personalidade.
@@ -32,5 +32,5 @@
 - Pose da 1ª pessoa: a padrão das armas (`hold="blade"`); a prévia é aproximada.
 
 ## Teste no jogo
-`/give @s oldstories:short_sword` e `/give @s oldstories:veiled_short_sword`: inventário, moldura, chão, 1ª e 3ª
-pessoa, mão esquerda, comprimento ao lado da Espada da Guilda, veio pulsando.
+`/give @s oldstories:short_sword`: inventário, moldura, chão, 1ª e 3ª
+pessoa, mão esquerda, comprimento ao lado da Espada da Guilda.

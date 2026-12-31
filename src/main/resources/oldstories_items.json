@@ -361,11 +361,6 @@
       "kind": "held3d"
     },
     {
-      "id": "veiled_short_sword",
-      "stack": 1,
-      "kind": "held3d"
-    },
-    {
       "id": "workpiece",
       "stack": 1,
       "kind": "held3d"

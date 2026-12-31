@@ -564,24 +564,46 @@ def folha_metal():
 
 
 def refino():
-    """A bancada do refino. A peça em cima da bigorna é o 3D do jogo: aqui, só o ícone dela ampliado."""
+    """A bancada do refino, no passo que pode quebrar. A peça na bigorna é o 3D do jogo: aqui, só o ícone dela ampliado."""
     P, im = layout()["refino"], R.fundo()
     im.alpha_composite(Image.open(PACK / "textures/gui/livro_ferreiro.png").convert("RGBA"), tuple(layout()["caderno"]["livro"][:2]))
-    titulo(im, "BANCADA DO FERREIRO", CE)
+    icone = lambda nome, x, y, t: im.alpha_composite(R.icone(nome).resize((t, t), Image.NEAREST), (int(x), int(y)))
     poe(im, "caderno/bigorna", *P["bigorna"])
-    ic = R.icone("iron_mace").resize((96, 96), Image.NEAREST).rotate(-45, Image.NEAREST)
-    im.alpha_composite(ic, (P["peca"][0] - 48, P["peca"][1] - 48))
+    im.alpha_composite(R.icone("iron_mace").resize((96, 96), Image.NEAREST).rotate(-45, Image.NEAREST), (P["peca"][0] - 48, P["peca"][1] - 48))
     poe(im, "caderno/correia", *P["correia"])
     x0, passo = P["rebite"]
     for k in range(10):
-        poe(im, "caderno/rebite" + ("" if k < 4 else "_proximo" if k == 4 else "_furo"), x0 + k * passo - 9, P["correia"][1] + 7)
-    for i, (a, b, s, cor) in enumerate(((0, 3, "não estraga", INK[1]), (4, 6, "volta um", OCRE), (7, 9, "pode quebrar", RED))):
-        T(im, x0 + (a + b) * passo // 2 - 30, P["trechos_y"], s, cor)
-    regua(im, E0, E1, P["pecas_y"], "As suas peças")
+        x, y = x0 + k * passo, P["correia"][1]
+        falha = "" if k < 4 else "desce" if k < 7 else "quebra"
+        if falha:
+            poe(im, "caderno/trecho_" + falha + (f"_{k % 3}" if k > 6 else ""), x - 18, y + 3)
+        poe(im, "caderno/" + ("rebite" if k < 7 else "furo_quebra"), x - 9, y + 7)
     lx, ly, lp = P["lugares"]
     for k in range(27):
         lugar(im, lx + k % 9 * lp, ly + k // 9 * lp, 40, ("iron_mace", "ford_shield", "gnarled_staff", "broken/iron_spear")[k] if k < 4 else None, estado="_escolhido" if k == 0 else "")
-    titulo(im, "MAÇA DE FERRO", CD)
+    titulo(im, "MAÇA DE ALETAS", CD)
+    cx, cy, t, vao = P["custos"]
+    for k, nome in enumerate(("corisco", None)):
+        x = cx - (t * 2 + 60 + vao * 2) // 2 + k * (t + vao)
+        poe(im, "caderno/lugar", x, cy, t, t)
+        if nome:
+            icone(nome, x + 10, cy + 10, 32)
+    ex = cx + (t * 2 + 60 + vao * 2) // 2 - 60
+    poe(im, "caderno/escudo", ex, cy - 7)
+    fx, fy, fw, fh = P["faixa"]
+    corte = int(fw * 0.45)
+    poe(im, "caderno/faixa_certa", fx + 3, fy + 3, corte - 3, fh - 6)
+    poe(im, "caderno/faixa_quebra", fx + corte, fy + 3, fw - corte - 3, fh - 6)
+    poe(im, "caderno/faixa_moldura", fx, fy, fw, fh)
+    poe(im, "caderno/ponteiro", fx + 120, fy - 10)
+    y, lado = P["cartas"]
+    for nome, meio, ic in (("certa", corte // 2, "iron_mace"), ("quebra", (corte + fw) // 2, "broken/iron_mace")):
+        poe(im, "caderno/carta_" + nome, fx + meio - lado // 2, y, lado, lado)
+        icone(ic, fx + meio - 24, y + 8, 48)
+    bx, by, bw, bh = P["botao"]
+    poe(im, "caderno/pavio", bx - 6, by - 6, bw + 12, bh + 12)
+    poe(im, "caderno/botao", bx, by, bw, bh)
+    icone("smith_hammer", bx + bw // 2 - 16, by + 7, 32)
     return im
 
 

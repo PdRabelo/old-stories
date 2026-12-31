@@ -84,9 +84,6 @@ public final class ItemCard {
         if (def != null) {
             card.add(Component.translatable("oldstories.card.kind", type(def), Component.translatable(
                     "oldstories.card.quality." + state.quality())).withStyle(ChatFormatting.DARK_GRAY));
-            if (state.broken()) {
-                card.add(Component.translatable("oldstories.card.broken").withStyle(ChatFormatting.RED));
-            }
             if (state.statBonus() != 1F || state.durabilityBonus() != 1F) {   // o que a qualidade soma (O6)
                 card.add(Component.translatable("oldstories.card.quality_bonus",
                         Math.round((state.statBonus() - 1F) * 100), Math.round((state.durabilityBonus() - 1F) * 100))

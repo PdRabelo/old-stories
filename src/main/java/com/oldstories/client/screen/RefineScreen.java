@@ -35,7 +35,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -43,34 +42,42 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * A bancada do ferreiro (docs/REFINO.md): à esquerda a peça em cima da bigorna, a correia com os dez rebites e as peças de quem joga; à
- * direita o que muda, o que gasta, a chance e o que a falha faz.
+ * A bancada do ferreiro (docs/REFINO.md). Nenhuma frase: tudo se diz pelo desenho.
  *
- * <p>O servidor decide na hora em que o botão é apertado; a tela segura a notícia até a terceira martelada. Enquanto bate, mostra a peça e
+ * <ul>
+ * <li>a correia guarda os rebites já batidos; o couro gasto é onde o rebite escorrega de volta, o queimado é onde a peça parte;
+ * <li>a faixa da sorte tem de um lado a peça que sai se pegar e do outro a que sai se não pegar, cada uma como ela fica;
+ * <li>o escudo é onde o Fragmento se encaixa; com ele, a peça em pedaços some da faixa;
+ * <li>o pavio em volta do martelo só existe quando a peça pode partir: queima enquanto se segura, e aí ela apanha.
+ * </ul>
+ *
+ * <p>O servidor decide na hora em que o botão é apertado; o ponteiro corre a faixa e para no sorteio
+ * dele, na terceira martelada. Enquanto bate, mostra a peça e
  * as contas de antes ({@link Work}).
  */
 public final class RefineScreen extends SheetScreen {
     private static final int FIRST_STRIKE = 220, STRIKE_EVERY = 380, STRIKES = 3;
-    private static final int WORD_MS = 2400, READY_AFTER = 450, GIVE_UP = 5000;
-    /** Quanto se segura o botão quando a falha quebra a peça e não há proteção. */
+    private static final int NEWS_MS = 2400, VERDICT_MS = 1000, GIVE_UP = 5000;
+    /** Quanto o pavio leva para queimar, quando a falha quebra a peça e não há proteção. */
     private static final int HOLD_MS = 900;
     private static final int STRAW = 0xFFF4E2A0, BRONZE = 0xFFE0A860, STEEL = 0xFFD8DCE0;
-    private static final int LINE = 15;
-    /** O martelo erguido, em graus (45 = deitado na peça): mais que isso cobre o título. */
-    private static final float RAISED = 27F;
+    /** O martelo erguido, em graus (45 = deitado na peça). */
+    private static final float RAISED = 14F;
 
     /** Uma batida em andamento: o que se vê é o de antes, até ela acabar. */
     private static final class Work {
         final ItemStack before;
         final int ore, guards, coins;
+        final boolean guarded;
         final long start = Util.getMillis();
         int struck;
         @Nullable
         RefineResultPayload result;
         long shownAt;
 
-        Work(ItemStack before, int ore, int guards, int coins) {
+        Work(ItemStack before, boolean guarded, int ore, int guards, int coins) {
             this.before = before;
+            this.guarded = guarded;
             this.ore = ore;
             this.guards = guards;
             this.coins = coins;
@@ -107,7 +114,10 @@ public final class RefineScreen extends SheetScreen {
     private int selected = -1;
     private int scroll;
     private boolean guarded;
-    private long heldSince;
+    /** Quanto o pavio já queimou, de 0 a 1. Solto, apaga e volta. */
+    private float fuse;
+    /** O último clique no martelo sem ter com que pagar: o que falta treme. */
+    private long refused;
     @Nullable
     private Work work;
     private long lastFrame = Util.getMillis();
@@ -158,18 +168,23 @@ public final class RefineScreen extends SheetScreen {
     }
 
     private boolean busy() {
-        return work != null && (work.hides() || work.since() < READY_AFTER);
+        return work != null && (work.hides() || work.since() < VERDICT_MS);
+    }
+
+    /** A página da direita ainda é a da batida: o ponteiro correndo, ou parado em cima do que saiu. */
+    private boolean telling() {
+        return busy();
     }
 
     private int count(Item item, RefineRules rules) {
-        if (work != null && work.hides()) {
+        if (telling()) {
             return item == rules.oreItem() ? work.ore : work.guards;
         }
         return MainInventory.count(player().getInventory(), item);
     }
 
     private int coins() {
-        return work != null && work.hides() ? work.coins : ClientStatsCache.coins();
+        return telling() ? work.coins : ClientStatsCache.coins();
     }
 
     // --- Bater ---
@@ -177,9 +192,9 @@ public final class RefineScreen extends SheetScreen {
     private void send(ItemStack stack, boolean mend, boolean protect) {
         RefineRules rules = RefineRules.of(stack);
         Item guard = rules.protection().map(p -> BuiltInRegistries.ITEM.get(p.item())).orElse(null);
-        work = new Work(stack.copy(), MainInventory.count(player().getInventory(), rules.oreItem()),
+        work = new Work(stack.copy(), protect, MainInventory.count(player().getInventory(), rules.oreItem()),
                 guard == null ? 0 : MainInventory.count(player().getInventory(), guard), ClientStatsCache.coins());
-        heldSince = 0;
+        fuse = 0F;
         PacketDistributor.sendToServer(new RefineActionPayload(selected, EquipmentState.of(stack).refine(), mend, protect));
     }
 
@@ -204,12 +219,13 @@ public final class RefineScreen extends SheetScreen {
                 it.remove();
             }
         }
+        fuse = Mth.clamp(fuse + (holding("refinar") ? dt * 1000F / HOLD_MS : -3F * dt), 0F, 1F);
         sway = Mth.clamp(sway + (work != null && work.hides() ? -8F : 1.2F) * dt, 0F, 1F);
         if (work == null) {
             return;
         }
         if (!work.hides()) {
-            if (work.since() > WORD_MS) {
+            if (work.since() > NEWS_MS) {
                 work = null;
             }
             return;
@@ -234,7 +250,7 @@ public final class RefineScreen extends SheetScreen {
     private void reveal(RefineResultPayload result) {
         work.shownAt = Util.getMillis();
         selected = result.slot();
-        guarded = false;
+        guarded &= result.outcome() == Refining.Outcome.UP;       // subiu: o próximo passo também pede escudo, se houver outro
         hit(switch (result.outcome()) {
             case UP -> "up";
             case KEPT -> "fail";
@@ -245,14 +261,18 @@ public final class RefineScreen extends SheetScreen {
         }, 1F);
         switch (result.outcome()) {
             case UP, MENDED -> burst(46, 260, STRAW, 0xFFFFFFFF);
-            case BROKE -> burst(38, 240, STEEL, 0xFF6A6E78);
-            case SAVED -> burst(34, 170, 0xFFB8B8B0, BRONZE);
+            case BROKE -> burst(60, 300, STEEL, 0xFFB03A24);
+            case SAVED -> burst("refino.fragmento", 54, 200, 0xFFD8D4C8, BRONZE);
             default -> burst(8, 90, 0xFF8A7C6C, 0xFF5C5048);
         }
     }
 
     private void burst(int count, float force, int one, int other) {
-        int[] at = InterfaceLayout.ints("refino.peca");
+        burst("refino.peca", count, force, one, other);
+    }
+
+    private void burst(String from, int count, float force, int one, int other) {
+        int[] at = InterfaceLayout.ints(from);
         for (int i = 0; i < count; i++) {
             float angle = (float) (-Math.PI * (0.08F + 0.84F * random.nextFloat()));
             float speed = force * (0.35F + random.nextFloat());
@@ -268,7 +288,7 @@ public final class RefineScreen extends SheetScreen {
 
     @Override
     protected boolean clicks(String id) {
-        return !"refinar".equals(id);                             // o som dele é o martelo
+        return !"refinar".equals(id) && !"falta".equals(id);        // o som é o martelo
     }
 
     // --- Desenho ---
@@ -289,25 +309,27 @@ public final class RefineScreen extends SheetScreen {
         belt(g, stack);
         shelf(g, pieces);
         if (stack.isEmpty()) {
-            nothing(g);
-        } else if (EquipmentState.of(stack).broken()) {
-            broken(g, stack);
+            return;
+        }
+        ItemStack told = telling() ? work.before : stack;
+        InterfaceArt.title(g, told.getHoverName(), middle(), InterfaceLayout.number("caderno.titulo_y"), InterfaceLayout.ints("caderno.direita")[2]);
+        if (EquipmentState.of(told).broken()) {
+            broken(g, told);
         } else {
-            order(g, stack);
+            order(g, told);
         }
     }
 
     // --- A bigorna ---
 
     private void bench(GuiGraphics g, ItemStack stack) {
-        int[] page = InterfaceLayout.ints("caderno.esquerda");
-        InterfaceArt.title(g, getTitle(), page[0] + page[2] / 2, InterfaceLayout.number("caderno.titulo_y"), page[2]);
         int[] anvil = InterfaceLayout.ints("refino.bigorna"), at = InterfaceLayout.ints("refino.peca");
         InterfaceArt.sprite(g, "caderno/bigorna", anvil[0], anvil[1]);
         if (stack.isEmpty()) {
+            InterfaceArt.symbol(g, "luta_golpe", at[0], at[1] + 18, InterfaceArt.GHOST);
             return;
         }
-        float glow = 0F;                                          // o metal esquenta batendo e esfria depois
+        float glow = fuse * 0.7F;                                         // o metal esquenta batendo e esfria depois
         float jolt = 0F;
         if (work != null) {
             long t = Util.getMillis() - work.start;
@@ -322,8 +344,8 @@ public final class RefineScreen extends SheetScreen {
                 halo(g, at, work.result.outcome(), work.since());
             }
         }
-        float x = at[0], y = at[1] + jolt * 5F;
-        float roll = Mth.sin(Util.getMillis() / 1500F) * 34F * sway * sway;
+        float x = at[0] + fuse * 3F * Mth.sin(Util.getMillis() / 17F), y = at[1] + jolt * 5F;
+        float roll = Mth.sin(Util.getMillis() / 1500F) * 34F * sway * sway * (1F - fuse);
         RenderSystem.setShaderColor(1F + glow * 0.55F, 1F + glow * 0.18F, 1F - glow * 0.25F, 1F);
         if (EquipmentState.of(stack).broken()) {
             halves(g, stack, at);
@@ -333,12 +355,19 @@ public final class RefineScreen extends SheetScreen {
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         g.pose().pushPose();
         g.pose().translate(0, 0, 400);
+        if (fuse > 0F) {                                          // a peça vai abrindo enquanto se segura
+            InterfaceArt.blend();
+            g.setColor(1F, 1F, 1F, fuse);
+            InterfaceArt.sprite(g, "caderno/trinca", (int) x - 75, (int) y - 30);
+            g.setColor(1F, 1F, 1F, 1F);
+        }
+        fragment(g, stack);
         hammer(g);
         for (Spark s : sparks) {
             int alpha = (int) (255 * Math.min(1F, s.life / s.full * 1.8F));
             g.fill((int) s.x, (int) s.y, (int) s.x + s.size, (int) s.y + s.size, alpha << 24 | s.color & 0xFFFFFF);
         }
-        word(g, at[0]);
+        news(g, at);
         g.pose().popPose();
     }
 
@@ -346,6 +375,7 @@ public final class RefineScreen extends SheetScreen {
         int color = switch (outcome) {
             case UP, MENDED -> STRAW;
             case SAVED -> BRONZE;
+            case BROKE -> 0xFFB03A24;
             default -> 0;
         };
         float part = since / 700F;
@@ -418,24 +448,26 @@ public final class RefineScreen extends SheetScreen {
         g.pose().popPose();
     }
 
-    private void word(GuiGraphics g, int cx) {
-        if (work == null || work.hides()) {
+    /** O Fragmento encostado na peça, até virar pó no lugar dela. */
+    private void fragment(GuiGraphics g, ItemStack stack) {
+        boolean there = work != null && work.hides() ? work.guarded : work == null && guarded;
+        RefineRules rules = RefineRules.of(stack);
+        if (there && rules != null && rules.protection().isPresent()) {
+            int[] at = InterfaceLayout.ints("refino.fragmento");
+            InterfaceArt.icon(g, new ItemStack(BuiltInRegistries.ITEM.get(rules.protection().get().item())), at[0] - 16, at[1] - 16, 32, false);
+        }
+    }
+
+    /** O nível novo salta da peça: para cima se pegou, para baixo se escorregou. O resto a própria peça conta. */
+    private void news(GuiGraphics g, int[] at) {
+        if (work == null || work.hides() || work.result.from() == work.result.to() || work.result.outcome() == Refining.Outcome.BROKE) {
             return;
         }
-        Refining.Outcome outcome = work.result.outcome();
-        String text = Component.translatable("screen.oldstories.refine.result." + outcome.name().toLowerCase(java.util.Locale.ROOT)).getString();
-        int color = switch (outcome) {
-            case UP, MENDED -> InterfaceArt.GREEN;
-            case KEPT -> InterfaceArt.INK_SOFT;
-            case DROPPED, SAVED -> InterfaceArt.OCHRE;
-            case BROKE -> InterfaceArt.RED;
-        };
-        if (outcome == Refining.Outcome.UP) {
-            text = "+" + work.result.to() + "  " + text;
-        }
-        long since = work.since();
-        int rise = (int) (6 * Math.max(0F, 1F - since / 160F));
-        InterfaceArt.outlinedSign(g, text, cx, InterfaceLayout.number("refino.palavra_y") + rise, color, InterfaceArt.PAPER, 2, Align.CENTER);
+        boolean up = work.result.outcome() == Refining.Outcome.UP;
+        float part = Math.min(1F, work.since() / 260F);
+        int travel = (int) (26 * (1F - (1F - part) * (1F - part)));
+        InterfaceArt.outlinedSign(g, "+" + work.result.to(), at[0], at[1] - 66 + (up ? 26 - travel : travel - 26), up ? InterfaceArt.GREEN : InterfaceArt.OCHRE,
+                InterfaceArt.PAPER, 4, Align.CENTER);
     }
 
     // --- A correia ---
@@ -455,10 +487,22 @@ public final class RefineScreen extends SheetScreen {
             boolean in = k < state.refine();
             boolean fresh = news && work.result.outcome() == Refining.Outcome.UP && k == work.result.to() - 1 && work.since() < 900;
             int x = rivet[0] + k * pace - 9;
-            InterfaceArt.sprite(g, "caderno/rebite" + (fresh ? "_quente" : in ? "" : k == state.refine() && !state.broken() ? "_proximo" : "_furo"), x, y);
+            RefineRules.Fail fail = rules.steps().get(k).fail();
+            if (fail == RefineRules.Fail.DROP) {
+                InterfaceArt.sprite(g, "caderno/trecho_desce", x - 9, at[1] + 3);
+            } else if (fail == RefineRules.Fail.BREAK) {
+                InterfaceArt.sprite(g, "caderno/trecho_quebra_" + k % 3, x - 9, at[1] + 3);
+            }
+            if (fresh || in) {
+                InterfaceArt.sprite(g, "caderno/rebite" + (fresh ? "_quente" : ""), x, y);
+            } else {
+                InterfaceArt.sprite(g, fail == RefineRules.Fail.KEEP ? "caderno/rebite_furo" : fail == RefineRules.Fail.DROP ? "caderno/furo_desce" : "caderno/furo_quebra", x, y);
+                if (k == state.refine() && !state.broken()) {
+                    InterfaceArt.sprite(g, "caderno/rebite_proximo", x, y);
+                }
+            }
             if (hovers(x - 6, at[1], 30, at[3])) {
-                RefineRules.Step step = rules.steps().get(k);
-                setTip(Component.translatable("screen.oldstories.refine.step", k + 1, percent(step.chance()), gain(rules, k + 1)));
+                setTip(Component.literal("+" + (k + 1) + "   " + percent(rules.steps().get(k).chance())));
             }
         }
         if (news && work.since() < 900) {                          // o que se perdeu salta da correia
@@ -470,28 +514,6 @@ public final class RefineScreen extends SheetScreen {
                 InterfaceArt.sprite(g, "caderno/rebite", (int) (rivet[0] + k * pace - 9 + vx * t), (int) (y - 120 * t + 520 * t * t));
             }
         }
-        sections(g, rules, rivet[0], pace, InterfaceLayout.number("refino.trechos_y"));
-    }
-
-    /** O que a falha faz em cada trecho da correia. */
-    private void sections(GuiGraphics g, RefineRules rules, int x, int pace, int y) {
-        int start = 0;
-        for (int k = 1; k <= rules.steps().size(); k++) {
-            RefineRules.Fail fail = rules.steps().get(start).fail();
-            if (k == rules.steps().size() || rules.steps().get(k).fail() != fail) {
-                InterfaceArt.text(g, Component.translatable("screen.oldstories.refine.section." + fail.getSerializedName()),
-                        x + (start + k - 1) * pace / 2, y, tone(fail), Align.CENTER);
-                start = k;
-            }
-        }
-    }
-
-    private static int tone(RefineRules.Fail fail) {
-        return switch (fail) {
-            case KEEP -> InterfaceArt.INK_SOFT;
-            case DROP -> InterfaceArt.OCHRE;
-            case BREAK -> InterfaceArt.RED;
-        };
     }
 
     // --- As peças ---
@@ -499,8 +521,6 @@ public final class RefineScreen extends SheetScreen {
     private void shelf(GuiGraphics g, List<Integer> pieces) {
         int[] page = InterfaceLayout.ints("caderno.esquerda"), at = InterfaceLayout.ints("refino.lugares");
         int columns = InterfaceLayout.number("refino.colunas"), rows = InterfaceLayout.number("refino.linhas");
-        InterfaceArt.rule(g, page[0], page[0] + page[2], InterfaceLayout.number("refino.pecas_y"),
-                Component.translatable("screen.oldstories.refine.pieces").getString());
         int all = (pieces.size() + columns - 1) / columns;
         scroll = Mth.clamp(scroll, 0, Math.max(0, all - rows));
         for (int place = 0; place < columns * rows; place++) {
@@ -534,175 +554,264 @@ public final class RefineScreen extends SheetScreen {
 
     // --- A página da direita ---
 
-    private void nothing(GuiGraphics g) {
+    private static int middle() {
         int[] page = InterfaceLayout.ints("caderno.direita");
-        paragraph(g, Component.translatable("screen.oldstories.refine.empty"), page[0] + 60, page[1] + 170, page[2] - 120, InterfaceArt.INK_SOFT);
+        return page[0] + page[2] / 2;
     }
 
     private void order(GuiGraphics g, ItemStack stack) {
-        int[] page = InterfaceLayout.ints("caderno.direita");
-        int left = page[0], right = page[0] + page[2], middle = left + page[2] / 2;
         RefineRules rules = RefineRules.of(stack);
-        int level = EquipmentState.of(stack).refine();
+        int level = EquipmentState.of(stack).refine(), middle = middle(), levelY = InterfaceLayout.number("refino.nivel_y");
         RefineRules.Step step = rules.next(level);
-        InterfaceArt.title(g, stack.getHoverName(), middle, InterfaceLayout.number("caderno.titulo_y"), page[2]);
-        int levelY = InterfaceLayout.number("refino.nivel_y");
-        if (step == null) {
-            InterfaceArt.sign(g, "+" + level, middle, levelY, InterfaceArt.GREEN, 2, Align.CENTER);
-            numbers(g, stack, rules, level, level, left, right);
-            paragraph(g, Component.translatable("screen.oldstories.refine.max"), left + 40, InterfaceLayout.number("refino.gasta_y") + 40, page[2] - 80,
-                    InterfaceArt.INK_SOFT);
+        if (step == null) {                                       // bateu tudo: só a peça e o que ela vale
+            InterfaceArt.sign(g, "+" + level, middle, levelY, InterfaceArt.GREEN, 3, Align.CENTER);
+            numbers(g, stack, rules, level, level, middle);
             return;
         }
-        InterfaceArt.sign(g, "+" + level, middle - 18, levelY, InterfaceArt.INK_PALE, 2, Align.RIGHT);
-        InterfaceArt.symbol(g, "miudo_direita", middle, levelY + 9, InterfaceArt.INK_SOFT);
-        InterfaceArt.sign(g, "+" + (level + 1), middle + 18, levelY, InterfaceArt.INK, 2, Align.LEFT);
-        numbers(g, stack, rules, level, level + 1, left, right);
-
-        InterfaceArt.rule(g, left, right, InterfaceLayout.number("refino.gasta_y"), Component.translatable("screen.oldstories.refine.cost").getString());
-        int y = InterfaceLayout.number("refino.custo_y");
-        boolean ore = cost(g, new ItemStack(rules.oreItem()), rules.oreItem().getDescription(), step.ore(), count(rules.oreItem(), rules), left, right, y);
-        boolean paid = cost(g, ItemStack.EMPTY, Component.translatable("screen.oldstories.refine.coins"), step.coins(), coins(), left, right, y + 36);
+        InterfaceArt.sign(g, "+" + level, middle - 24, levelY, InterfaceArt.INK_PALE, 3, Align.RIGHT);
+        InterfaceArt.symbol(g, "miudo_direita", middle, levelY + 13, InterfaceArt.INK_SOFT);
+        InterfaceArt.sign(g, "+" + (level + 1), middle + 24, levelY, InterfaceArt.GREEN, 3, Align.LEFT);
+        numbers(g, stack, rules, level, level + 1, middle);
 
         Item guard = rules.protectionFor(level + 1);
-        boolean held = guard == null || count(guard, rules) > 0;
-        guarded &= guard != null && held;
-        guard(g, rules, guard, held, left, right);
+        int guards = guard == null ? 0 : count(guard, rules);
+        boolean shield = telling() ? work.guarded : guarded && guards > 0;
+        if (!telling()) {
+            guarded = shield;
+        }
+        int[] at = InterfaceLayout.ints("refino.custos"), size = InterfaceLayout.ints("refino.escudo");
+        int x = middle - (at[2] * 2 + at[3] + (guard == null ? 0 : at[3] + size[0])) / 2;
+        boolean ore = cost(g, new ItemStack(rules.oreItem()), step.ore(), count(rules.oreItem(), rules), x, at[1], at[2]);
+        boolean paid = cost(g, ItemStack.EMPTY, step.coins(), coins(), x + at[2] + at[3], at[1], at[2]);
+        if (guard != null) {
+            shield(g, guard, guards, shield, x + (at[2] + at[3]) * 2, at[1] + (at[2] - size[1]) / 2, size);
+        }
 
-        InterfaceArt.rule(g, left, right, InterfaceLayout.number("refino.regua_y"), null);
-        int[] chance = InterfaceLayout.ints("refino.chance"), fail = InterfaceLayout.ints("refino.falha");
-        InterfaceArt.sign(g, percent(step.chance()), chance[0], chance[1], step.chance() >= 80 ? InterfaceArt.GREEN
-                : step.chance() >= 50 ? InterfaceArt.OCHRE : InterfaceArt.RED, 3, Align.LEFT);
-        InterfaceArt.text(g, Component.translatable("screen.oldstories.refine.chance"), chance[0], chance[1] + 36, InterfaceArt.INK_SOFT);
-        String way = step.chance() >= 100 ? "sure" : guarded ? "guarded" : step.fail().getSerializedName();
-        paragraph(g, Component.translatable("screen.oldstories.refine.fail." + way, level - 1), fail[0], fail[1] + 2, fail[2],
-                guarded || step.chance() >= 100 ? InterfaceArt.INK_SOFT : tone(step.fail()));
+        ItemStack won = with(stack, EquipmentState.of(stack).withRefine(level + 1)), lost;
+        String way;
+        if (step.fail() == RefineRules.Fail.KEEP) {
+            way = "fica";
+            lost = stack;
+        } else if (shield) {
+            way = "segura";
+            lost = stack;
+        } else if (step.fail() == RefineRules.Fail.DROP) {
+            way = "desce";
+            lost = with(stack, EquipmentState.of(stack).withRefine(level - 1));
+        } else {
+            way = "quebra";
+            lost = with(stack, EquipmentState.of(stack).shattered());
+        }
+        luck(g, step.chance(), won, lost, way);
+        strike(g, stack, false, ore && paid, shield, way.equals("quebra") && step.chance() < 100);
+    }
 
-        boolean ready = ore && paid && !busy();
-        boolean danger = step.fail() == RefineRules.Fail.BREAK && !guarded && step.chance() < 100;
-        int[] at = InterfaceLayout.ints("refino.botao");
-        button(g, "refinar", at, Component.translatable("screen.oldstories.refine." + (danger ? "hold" : "go")), false, ready, () -> {
-            if (danger) {
-                heldSince = Util.getMillis();
-            } else {
-                send(stack, false, guarded);
-            }
-        });
-        if (!holding("refinar") || !ready) {
-            heldSince = 0;
-        }
-        if (heldSince > 0) {
-            float part = Math.min(1F, (Util.getMillis() - heldSince) / (float) HOLD_MS);
-            InterfaceArt.sprite(g, "caderno/medidor", at[0], at[1] - 13, at[2], 9);
-            InterfaceArt.sprite(g, "caderno/medidor_cheio", at[0] + 2, at[1] - 11, (int) ((at[2] - 4) * part), 5);
-            if (part >= 1F) {
-                send(stack, false, false);
-            }
-        }
-        if (!busy() && !(ore && paid)) {
-            int[] why = InterfaceLayout.ints("refino.porque");
-            InterfaceArt.text(g, Component.translatable("screen.oldstories.refine.missing." + (ore ? "coins" : "ore"), rules.oreItem().getDescription()),
-                    why[0], why[1], InterfaceArt.RED);
-        }
+    /** A peça em pedaços: gasta outra igual e sai inteira. A mesma página, com a outra peça no lugar do minério. */
+    private void broken(GuiGraphics g, ItemStack stack) {
+        int[] at = InterfaceLayout.ints("refino.custos");
+        int spare = telling() ? -1 : Refining.spare(player(), selected);
+        boolean there = telling() || spare >= 0;
+        ItemStack whole = with(stack, EquipmentState.of(stack).mended());
+        cost(g, spare >= 0 ? player().getInventory().getItem(spare) : whole, 1, there ? 1 : 0, middle() - at[2] / 2, at[1], at[2]);
+        luck(g, 100F, whole, stack, "quebra");
+        strike(g, stack, true, there, false, false);
+    }
+
+    private static ItemStack with(ItemStack stack, EquipmentState state) {
+        ItemStack out = stack.copy();
+        out.set(ModDataComponents.EQUIPMENT_STATE.get(), state);
+        return out;
     }
 
     /** Os números que o refino mexe, antes e depois. */
-    private void numbers(GuiGraphics g, ItemStack stack, RefineRules rules, int from, int to, int left, int right) {
-        InterfaceArt.rule(g, left, right, InterfaceLayout.number("refino.muda_y"),
-                Component.translatable("screen.oldstories.refine." + (from == to ? "numbers" : "changes")).getString());
+    private void numbers(GuiGraphics g, ItemStack stack, RefineRules rules, int from, int to, int middle) {
         EquipmentDefinition def = EquipmentDefinition.of(stack);
-        ItemStack after = stack.copy();
-        after.set(ModDataComponents.EQUIPMENT_STATE.get(), EquipmentState.of(stack).withRefine(to));
+        ItemStack after = with(stack, EquipmentState.of(stack).withRefine(to));
         int y = InterfaceLayout.number("refino.numeros_y");
         for (String key : rules.stats()) {
             if (!def.stats().containsKey(key)) {
                 continue;
             }
-            InterfaceArt.text(g, Component.literal(ItemNote.statName(key)), left + 8, y, InterfaceArt.INK);
-            InterfaceArt.sign(g, ItemCard.shown(key, Equipment.stat(after, def, key)), right - 8, y, InterfaceArt.GREEN, 1, Align.RIGHT);
-            if (from != to) {
-                InterfaceArt.symbol(g, "miudo_direita", right - 66, y + 4, InterfaceArt.INK_PALE);
-                InterfaceArt.sign(g, ItemCard.shown(key, Equipment.stat(stack, def, key)), right - 80, y, InterfaceArt.INK_SOFT, 1, Align.RIGHT);
+            String was = ItemCard.shown(key, Equipment.stat(stack, def, key)), now = ItemCard.shown(key, Equipment.stat(after, def, key));
+            if (from == to) {
+                InterfaceArt.symbol(g, symbol(key), middle - 24, y + 9, InterfaceArt.INK_SOFT);
+                InterfaceArt.sign(g, now, middle - 4, y, InterfaceArt.INK, 2, Align.LEFT);
+            } else {
+                InterfaceArt.symbol(g, symbol(key), middle - 40 - InterfaceArt.signWidth(was) * 2, y + 9, InterfaceArt.INK_SOFT);
+                InterfaceArt.sign(g, was, middle - 24, y, InterfaceArt.INK_PALE, 2, Align.RIGHT);
+                InterfaceArt.symbol(g, "miudo_direita", middle, y + 9, InterfaceArt.INK_PALE);
+                InterfaceArt.sign(g, now, middle + 24, y, InterfaceArt.GREEN, 2, Align.LEFT);
             }
-            y += 18;
+            if (hovers(middle - 110, y - 2, 220, 22)) {
+                setTip(Component.literal(ItemNote.statName(key)));
+            }
+            y += 24;
         }
     }
 
-    /** Uma linha da conta: o desenho, o nome, quanto pede e quanto há. Devolve se dá. */
-    private boolean cost(GuiGraphics g, ItemStack icon, Component name, int need, int have, int left, int right, int y) {
+    private static String symbol(String stat) {
+        return switch (stat) {
+            case "magic_power" -> "fita_skills";
+            case "block" -> "luta_guarda";
+            case "defense" -> "lugar_peito";
+            case "resistance" -> "lugar_amuleto";
+            default -> "luta_golpe";
+        };
+    }
+
+    /** Um lugar com o que se gasta e quanto há dele: "28/4". O que falta fica vermelho, e treme se o martelo for apertado assim mesmo. */
+    private boolean cost(GuiGraphics g, ItemStack icon, int need, int have, int x, int y, int side) {
+        boolean enough = have >= need;
+        long since = Util.getMillis() - refused;
+        if (!enough && since < 420) {
+            x += (int) (5 * Mth.sin(since / 22F) * (1F - since / 420F));
+        }
+        InterfaceArt.sprite(g, enough ? "caderno/lugar" : "caderno/lugar_fechado", x, y, side, side);
         if (icon.isEmpty()) {
-            CoinIcon.draw(g, left + 12, y + 8, 16);
+            CoinIcon.draw(g, x + (side - 24) / 2, y + (side - 24) / 2, 24);
         } else {
-            InterfaceArt.icon(g, icon, left + 4, y, 32, false);
+            InterfaceArt.item(g, icon, x, y, side);
+            if (hovers(x, y, side, side)) {
+                setTip(icon.getHoverName());
+            }
         }
-        InterfaceArt.sign(g, String.valueOf(need), left + 44, y + 12, have >= need ? InterfaceArt.INK : InterfaceArt.RED, 1, Align.LEFT);
-        InterfaceArt.text(g, name, left + 52 + InterfaceArt.signWidth(String.valueOf(need)), y + 12, InterfaceArt.INK);
-        InterfaceArt.text(g, Component.translatable("screen.oldstories.refine.have", have), right - 8, y + 12,
-                have >= need ? InterfaceArt.INK_SOFT : InterfaceArt.RED, Align.RIGHT);
-        return have >= need;
+        InterfaceArt.sign(g, have + "/" + need, x + side / 2, y + side + 7, enough ? InterfaceArt.INK : InterfaceArt.RED, 1, Align.CENTER);
+        return enough;
     }
 
-    private void guard(GuiGraphics g, RefineRules rules, @Nullable Item guard, boolean held, int left, int right) {
-        RefineRules.Protection protection = rules.protection().orElse(null);
-        if (protection == null) {
+    /** O encaixe do Fragmento: um escudo só tracejado, que vira bronze com a pedra dentro. Não é custo: é de quem joga pôr ou não. */
+    private void shield(GuiGraphics g, Item guard, int have, boolean in, int x, int y, int[] size) {
+        boolean over = have > 0 && !busy() && hot("guarda", x, y, size[0], size[1], () -> guarded = !guarded);
+        InterfaceArt.sprite(g, in ? "caderno/escudo_cheio" : over ? "caderno/escudo_mouse" : "caderno/escudo", x, y);
+        ItemStack icon = new ItemStack(guard);
+        int ix = x + (size[0] - 32) / 2, iy = y + (size[1] - 32) / 2 - 3;
+        faded(g, icon, ix, iy, in ? 1F : over ? 0.7F : 0.35F);     // fora do encaixe, só o vulto
+        InterfaceArt.sign(g, String.valueOf(have), x + size[0] / 2, y + size[1] + 1, have > 0 ? InterfaceArt.INK : InterfaceArt.INK_PALE, 1, Align.CENTER);
+        if (hovers(x, y, size[0], size[1])) {
+            setTip(icon.getHoverName());
+        }
+    }
+
+    private static void faded(GuiGraphics g, ItemStack icon, int x, int y, float alpha) {
+        g.flush();
+        RenderSystem.setShaderColor(1F, 1F, 1F, alpha);
+        InterfaceArt.icon(g, icon, x, y, 32, false);
+        g.flush();
+        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+    }
+
+    /** Apaga o que está embaixo para a cor da folha. */
+    private static void veil(GuiGraphics g, int x, int y, int w, int h, int alpha) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 250);
+        g.fill(x, y, x + w, y + h, alpha << 24 | 0xE8DAB6);
+        g.pose().popPose();
+    }
+
+    /** A faixa da sorte: o tamanho de cada lado é a chance dele, e em cima está a peça como ela sai dali. */
+    private void luck(GuiGraphics g, float chance, ItemStack won, ItemStack lost, String way) {
+        int[] at = InterfaceLayout.ints("refino.faixa"), card = InterfaceLayout.ints("refino.cartas");
+        int cut = Math.round(at[2] * chance / 100F);
+        InterfaceArt.sprite(g, "caderno/faixa_certa", at[0] + 3, at[1] + 3, Math.max(0, cut - (chance >= 100 ? 6 : 3)), at[3] - 6);
+        if (chance < 100) {
+            InterfaceArt.sprite(g, "caderno/faixa_" + way, at[0] + cut, at[1] + 3, at[2] - cut - 3, at[3] - 6);
+        }
+        InterfaceArt.sprite(g, "caderno/faixa_moldura", at[0], at[1], at[2], at[3]);
+        boolean told = work != null && !work.hides() && telling();
+        boolean good = told && (work.result.outcome() == Refining.Outcome.UP || work.result.outcome() == Refining.Outcome.MENDED);
+        int half = card[1] / 2, last = at[0] + at[2] - half;
+        int wonX = Mth.clamp(at[0] + cut / 2, at[0] + half, last);
+        int lostX = Mth.clamp(at[0] + (cut + at[2]) / 2, Math.min(last, wonX + card[1] + 8), last);
+        if (chance < 100) {
+            wonX = Math.min(wonX, lostX - card[1] - 8);
+            card(g, lost, way, lostX - half, card[0], card[1], told ? !good : null);
+        }
+        card(g, won, "certa", wonX - half, card[0], card[1], told ? good : null);
+        InterfaceArt.sign(g, percent(chance), wonX, InterfaceLayout.number("refino.chance_y"), InterfaceArt.GREEN, 3, Align.CENTER);
+        needle(g, at, cut, chance);
+    }
+
+    /** Uma saída da faixa. {@code came}: null antes de saber, senão se foi esta que saiu. */
+    private void card(GuiGraphics g, ItemStack stack, String way, int x, int y, int side, @Nullable Boolean came) {
+        if (Boolean.TRUE.equals(came)) {
+            y -= (int) (8 * Math.min(1F, work.since() / 140F));
+        }
+        InterfaceArt.sprite(g, "caderno/carta_" + way, x, y, side, side);
+        InterfaceArt.icon(g, stack, x + (side - 48) / 2, y + (side - 48) / 2, 48, false);
+        EquipmentState state = EquipmentState.of(stack);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        int color = switch (way) {
+            case "certa" -> InterfaceArt.GREEN;
+            case "fica" -> InterfaceArt.INK_SOFT;
+            default -> InterfaceArt.OCHRE;
+        };
+        if (!state.broken()) {
+            InterfaceArt.outlinedSign(g, "+" + state.refine(), x - 5, y - 7, color, InterfaceArt.PAPER, 2, Align.LEFT);
+        }
+        if (way.equals("desce")) {
+            InterfaceArt.symbol(g, "miudo_baixo", x + side - 13, y + side - 13, color);
+        } else if (way.equals("segura")) {
+            InterfaceArt.symbol(g, "luta_guarda", x + side - 15, y + side - 15, color);
+        }
+        g.pose().popPose();
+        if (Boolean.FALSE.equals(came)) {
+            veil(g, x, y, side, side, 0xA0);
+        }
+    }
+
+    /** O ponteiro corre a faixa com as marteladas e para no sorteio que o servidor fez. */
+    private void needle(GuiGraphics g, int[] at, int cut, float chance) {
+        if (!telling()) {
             return;
         }
-        InterfaceArt.rule(g, left, right, InterfaceLayout.number("refino.protecao_y"),
-                Component.translatable("screen.oldstories.refine.guard").getString());
-        int y = InterfaceLayout.number("refino.guarda_y");
-        Item item = BuiltInRegistries.ITEM.get(protection.item());
-        if (guard == null) {
-            paragraph(g, Component.translatable("screen.oldstories.refine.guard.later", item.getDescription(), protection.from()), left + 8, y + 6,
-                    right - left - 16, InterfaceArt.INK_PALE);
+        float end = FIRST_STRIKE + (STRIKES - 1) * STRIKE_EVERY;
+        float left = work.hides() ? Math.max(0F, 1F - (Util.getMillis() - work.start) / end) : 0F;
+        float roll = work.result == null ? 0.5F : work.result.roll() / 100F;
+        float run = (roll + 6F * left * left) % 2F;
+        int x = at[0] + Math.round(at[2] * (run > 1F ? 2F - run : run));
+        if (left == 0F && chance < 100) {                         // na divisa, o px arredondado não pode cair do lado errado
+            x = roll * 100F < chance ? Math.min(x, at[0] + cut - 3) : Math.max(x, at[0] + cut + 3);
+        }
+        x = Mth.clamp(x, at[0] + 6, at[0] + at[2] - 7);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        InterfaceArt.sprite(g, "caderno/ponteiro", x - 7, at[1] - 10);
+        g.pose().popPose();
+    }
+
+    /** O martelo. Com a peça em risco, um pavio em volta dele: tem de queimar inteiro. */
+    private void strike(GuiGraphics g, ItemStack stack, boolean mend, boolean enough, boolean shield, boolean danger) {
+        int[] at = InterfaceLayout.ints("refino.botao");
+        boolean ready = enough && !busy();
+        button(g, mend ? "consertar" : "refinar", at[0], at[1], at[2], at[3], null, null, false, ready, false, () -> {
+            if (!danger) {
+                send(stack, mend, shield);
+            }
+        });
+        if (!enough && !busy()) {
+            hot("falta", at[0], at[1], at[2], at[3], () -> refused = Util.getMillis());
+        }
+        faded(g, new ItemStack(BuiltInRegistries.ITEM.get(InterfaceArt.id("smith_hammer"))), at[0] + (at[2] - 32) / 2, at[1] + (at[3] - 32) / 2,
+                ready ? 1F : 0.4F);
+        if (!danger || !ready) {
+            fuse = 0F;
+        }
+        if (!danger) {
             return;
         }
-        if (held && !busy() && hot("guarda", left, y, right - left, 34, () -> guarded = !guarded)) {
-            InterfaceArt.sprite(g, "caderno/realce", left, y, right - left, 34);
+        int x = at[0] - 6, y = at[1] - 6, w = at[2] + 12, h = at[3] + 12;
+        InterfaceArt.sprite(g, "caderno/pavio", x, y, w, h);
+        if (fuse > 0F) {                                          // queima do pé para o alto, dos dois lados
+            int lit = Math.round(h * fuse);
+            clipped(g, x, y + h - lit, w, lit, () -> InterfaceArt.sprite(g, "caderno/pavio_aceso", x, y, w, h));
         }
-        InterfaceArt.icon(g, new ItemStack(item), left + 4, y + 1, 32, false);
-        InterfaceArt.sprite(g, guarded ? "caderno/caixa_marcada" : "caderno/caixa", left + 44, y + 11);
-        InterfaceArt.text(g, item.getDescription(), left + 64, y + 13, held ? InterfaceArt.INK : InterfaceArt.INK_PALE);
-        InterfaceArt.text(g, Component.translatable("screen.oldstories.refine.have", count(item, rules)), right - 8, y + 13,
-                held ? InterfaceArt.INK_SOFT : InterfaceArt.INK_PALE, Align.RIGHT);
-    }
-
-    private void broken(GuiGraphics g, ItemStack stack) {
-        int[] page = InterfaceLayout.ints("caderno.direita");
-        int left = page[0], right = page[0] + page[2], middle = left + page[2] / 2;
-        InterfaceArt.title(g, stack.getHoverName(), middle, InterfaceLayout.number("caderno.titulo_y"), page[2]);
-        InterfaceArt.sign(g, Component.translatable("screen.oldstories.refine.broken").getString(), middle, InterfaceLayout.number("refino.nivel_y"),
-                InterfaceArt.RED, 2, Align.CENTER);
-        paragraph(g, Component.translatable("screen.oldstories.refine.broken.about"), left + 20, InterfaceLayout.number("refino.muda_y") + 6, page[2] - 40,
-                InterfaceArt.INK_SOFT);
-        InterfaceArt.rule(g, left, right, InterfaceLayout.number("refino.gasta_y"), Component.translatable("screen.oldstories.refine.cost").getString());
-        int spare = Refining.spare(player(), selected);
-        int y = InterfaceLayout.number("refino.custo_y") + 6;
-        if (spare >= 0) {
-            ItemStack other = player().getInventory().getItem(spare);
-            int refine = EquipmentState.of(other).refine();
-            InterfaceArt.sprite(g, "caderno/lugar", left + 8, y, 40, 40);
-            InterfaceArt.item(g, other, left + 8, y, 40);
-            InterfaceArt.text(g, Component.literal(refine > 0 ? "+" + refine + " " : "").append(other.getHoverName()), left + 60, y + 8, InterfaceArt.INK);
-            InterfaceArt.text(g, Component.translatable("screen.oldstories.refine.broken.spare"), left + 60, y + 24, InterfaceArt.INK_SOFT);
-        } else {
-            paragraph(g, Component.translatable("screen.oldstories.refine.broken.none"), left + 20, y + 8, page[2] - 40, InterfaceArt.RED);
-        }
-        button(g, "consertar", InterfaceLayout.ints("refino.botao"), Component.translatable("screen.oldstories.refine.mend"), false,
-                spare >= 0 && !busy(), () -> send(stack, true, false));
-    }
-
-    private void paragraph(GuiGraphics g, Component text, int x, int y, int room, int color) {
-        for (FormattedCharSequence line : font.split(InterfaceArt.body(text), room)) {
-            InterfaceArt.sequence(g, line, x, y, color);
-            y += LINE;
+        if (fuse >= 1F) {
+            send(stack, false, false);
         }
     }
 
     private static String percent(float chance) {
         return (chance == Math.round(chance) ? String.valueOf(Math.round(chance)) : String.valueOf(chance)) + "%";
-    }
-
-    private static String gain(RefineRules rules, int level) {
-        return "+" + Math.round((rules.growth(level) - 1F) * 100F) + "%";
     }
 }

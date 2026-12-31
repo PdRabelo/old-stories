@@ -859,8 +859,8 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
     óleo). A espada curta dá `steel_short_sword` no aço; `equipment/steel_short_sword.json` (tier 2: ataque físico 8, que virou 5
     na escala de 2026-12-27, `docs/BALANCO_COMBATE.md` seção 10; força 6, durabilidade 400, 1 slot de runa: os números que eram do velado). Tags da bigorna, do ninho e do 3D
     deitado com o lingote de aço. `profession/smithing.json`: nível 15 = "Aço (liga de ferro e carvão)".
-  - **Ferro velado fora da forja:** saiu `smith_material/veiled_iron.json` e o resultado velado da receita. Os itens
-    (`veiled_iron_ingot`, `veiled_short_sword`) e o estado `veiled` da lingoteira continuam no mod, só por `/give` e
+  - **Ferro velado fora da forja:** saiu `smith_material/veiled_iron.json` e o resultado velado da receita. A espada
+    velada foi apagada em 2026-12-31; o `veiled_iron_ingot` e o estado `veiled` da lingoteira continuam no mod, só por `/give` e
     `/setblock` (arte guardada para o tier do Véu). O pó de drusa diz que ainda não serve à ferraria; o óleo no barril
     fala em aço.
   - **Arte provisória (aprovação na O8-6):** `steel_ingot` (o lingote trapezoidal do velado, sem veio, aço azulado

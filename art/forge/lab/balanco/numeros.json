@@ -1010,12 +1010,6 @@
       "stats.physical_attack": 5
     }
   },
-  "equipment/veiled_short_sword": {
-    "porque": "Escala dos números (2026-12-27): o degrau de uma arma para a outra pesa o mesmo de antes sobre o ataque do nível. BALANCO_COMBATE.md, seção 10.",
-    "valores": {
-      "stats.physical_attack": 5
-    }
-  },
   "skill/arcane_barrier": {
     "porque": "Escala dos números (2026-12-27): o Poder Mágico caiu e o dano dos mobs não. O escudo absorve em cada nível o mesmo que absorvia.",
     "valores": {

@@ -5,7 +5,7 @@
 > em linhas gerais, sem código. A ordem está na seção 8 e o roteiro de teste na 9.
 
 **Decidido pelo usuário em 2026-12-31:**
-1. **Corisco** refina os tiers 0 a 3. Tiers 4 e 5 pedem outro minério, a criar. **Nada do Véu** em equipamento antes de níveis muito mais altos.
+1. **Corisco** refina os tiers 0 a 3. Tiers 4 e 5 pedem a **Brasa Funda**, a criar. **Nada do Véu** em equipamento antes de níveis muito mais altos; a Espada Curta de Ferro Velado (tier 2) foi apagada.
 2. O item raro é o **Fragmento do Império**. A flor que não murcha fica guardada para outro tipo de item, como poção.
 3. Peça quebrada **tem conserto**: uma igual, inteira, é gasta.
 4. Armadura **só por atributo**, sem trava de classe.
@@ -68,7 +68,7 @@ O Mago ganha mais porque o cajado pesa mais no dano dele.
 | Itens | Minério | Onde |
 |---|---|---|
 | Tiers 0 a 3 (0 = as armas do vau) | **Corisco** | drusas em topo de morro, árvore partida e pedra exposta: onde cai raio (R2) |
-| Tiers 4 e 5 | a criar; proposta: **Brasa Funda**, drusa vermelho-escura, ainda morna, do fundo de mina velha | sem arte, sem código; nome a confirmar |
+| Tiers 4 e 5 | **Brasa Funda** (nome aprovado), drusa vermelho-escura, ainda morna, do fundo de mina velha | a criar |
 
 - **Corisco** é crendice de verdade: a pedra que o povo diz que desce com o raio e guarda em casa contra tempestade. É simples, é da roça e parece
   mágico sem explicar nada. Drusa pequena e escura, com um risco claro por dentro que acende quando chove.
@@ -83,13 +83,20 @@ empresta isso a ela, e vira pó.
 
 ## 4. Onde se refina
 
-**Na cidade, com o ferreiro NPC (pronto).** Na conversa, "Quero refinar uma peça." abre a **Bancada do Ferreiro**, no caderno dele:
-- à esquerda, a peça em 3D sobre a bigorna, a correia de dez rebites (os cravados, o próximo e as três seções) e as peças da mochila;
-- à direita, os números de antes e depois, o que gasta, a casa do Fragmento, a chance e **o que acontece se falhar**, por extenso;
-- três marteladas até o resultado. O sorteio é do servidor e só aparece na terceira;
-- do +8 em diante sem o Fragmento, é preciso **segurar** o botão.
+**Na cidade, com o ferreiro NPC (pronto).** Na conversa, "Quero refinar uma peça." abre a bancada, no caderno dele. **A tela não tem nenhuma frase**
+(regra do usuário, 2026-12-31: a mecânica se explica por aparência, cor e animação):
 
-"Refino? Como é isso?" explica o corisco e o que acontece quando a peça quebra.
+| O que o jogador precisa saber | Como a tela mostra |
+|---|---|
+| O que ganha | "+7 ▸ +8" e o número da peça antes e depois |
+| O que gasta | o corisco e a moeda, cada um com "tem/precisa"; o que falta fica vermelho, e treme se ele clicar assim mesmo |
+| A chance | uma faixa dividida: o lado verde tem o tamanho dela |
+| O que acontece em cada caso | em cima de cada lado da faixa, **a própria peça como vai ficar**: +8 em verde; igual, em cinza; um nível abaixo, em ocre; em pedaços, em vermelho |
+| Quanto já arriscou e o que vem | a correia: couro bom até o +4, gasto e com o furo corrido até o +7, queimado e rachado até o +10 |
+| Que dá para se proteger | do +8 em diante aparece um escudo tracejado com o vulto do Fragmento; clicou, vira bronze, e a peça em pedaços some da faixa |
+| Que é perigoso | um pavio em volta do martelo, que precisa queimar inteiro; enquanto isso a peça treme e trinca |
+| O resultado | o ponteiro corre a faixa com as três marteladas e para no sorteio de verdade, que vem do servidor; a peça escolhida salta, a outra apaga |
+| Peça quebrada | a mesma página, com outra igual no lugar do minério e a peça inteira como único resultado |
 
 **Jogador ferreiro (R4, a fazer): a skill de ofício Têmpera de Corisco.** É feita na bigorna da oficina, sem pagar moedas. A peça esquenta, o corisco faísca em três
 pontos e cada batida certa soma chance:
@@ -163,8 +170,6 @@ o de couro, 7%; o de pano, 4%.
 A forja ainda não faz armadura. O primeiro passo é uma peça piloto (o Couro de Batedor) para provar o caminho no corpo do jogador, com as animações.
 
 ## 7. Em aberto
-- O minério dos tiers 4 e 5: "Brasa Funda" ou outro.
-- A **Espada Curta do Véu** (`veiled_short_sword`, tier 2) contraria a decisão 1. Refazer com outro tema, ou guardar para bem mais tarde?
 - Quanto Corisco e quantos Fragmentos o jogador acha por hora (decisão 5).
 
 ## 8. Ordem do trabalho
@@ -182,7 +187,7 @@ Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstor
 1. **Fale com o ferreiro** e escolha "Quero refinar uma peça." (ou `/oldstories refine open`, sem NPC).
 2. Suba uma arma até +4: nada se perde. Os números da ficha sobem?
 3. De +5 a +7: numa falha, o rebite salta e volta um?
-4. `/oldstories refine set 7` com a arma na mão e tente o +8 **sem** o Fragmento: pede para segurar? Se quebrar, a arma sai da mão?
+4. `/oldstories refine set 7` com a arma na mão e tente o +8 **sem** o Fragmento: dá para entender, sem ninguém dizer, que tem de segurar e que ela pode quebrar? Se quebrar, a arma sai da mão?
 5. O mesmo **com** o Fragmento: na falha, a peça fica em +7 e o Fragmento some?
 6. `/oldstories refine break` com a arma na mão, tenha outra igual e conserte na bancada.
 7. O som das marteladas e de cada resultado, e se três marteladas cansam na décima vez.

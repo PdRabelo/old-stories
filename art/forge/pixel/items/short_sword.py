@@ -1,7 +1,7 @@
 """Espada curta de ferro (lote da ferraria, O3 de docs/OFICIOS_FERRARIA.md; ficha art/forge/fichas/item_short_sword.md).
 Gládio de forja: lâmina em folha com cintura e barriga, ponta em ogiva, base escura de carepa com a marca do
 ferreiro, guarda de ferro curvada para a lâmina com botões, cabo de couro e pomo em roda. k=2 como o resto do mod,
-em poucos tons chapados. A versão de ferro velado (veiled_short_sword.py) reaproveita forma, pintura e ícone.
+em poucos tons chapados.
 
 A lâmina são três camadas finas recortadas por alpha (folha = fio, corpo recuado, crista): as faces largas
 recebem o perfil, as laterais ficam transparentes. É o que dá curva e ponta sem caixas em escada."""

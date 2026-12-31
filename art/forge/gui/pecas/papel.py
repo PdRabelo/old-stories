@@ -283,6 +283,46 @@ def rebites():
     s = s.copy()
     s[(r > 6.0)] = (214, 160, 70)
     out["rebite_proximo"] = Peca(imagem(s, (r <= 4.6) | ((r > 6.4) & (r <= 7.6))))
+    # o couro diz o que a falha faz ali: gasto e com o furo corrido (o rebite escorrega de volta), ou queimado e rachado (a peça parte)
+    w, h = 37, 26
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    n = fbm(h, w, ((9, 1.0), (4, 0.6)), rng)
+    s = np.zeros((h, w, 3))
+    s[:] = (150, 100, 44)
+    s[n > 0.55] = (186, 132, 64)
+    out["trecho_desce"] = Peca(imagem(s, np.where(n > 0.42, 0.62, 0.34)))
+    for v in range(3):
+        n = fbm(h, w, ((9, 1.0), (4, 0.6)), rng)
+        s = np.zeros((h, w, 3))
+        s[:] = (46, 14, 11)
+        s[n > 0.56] = (84, 26, 17)
+        a = np.where(n > 0.4, 0.88, 0.66)
+        im = imagem(s, a)
+        d = ImageDraw.Draw(im)
+        for cx0, dy in ((0, 1), (w - 1, -1)):                                   # a rachadura atravessa o couro de um lado e de outro do furo
+            px, py = cx0 + rng.integers(-1, 2) + (3 if cx0 == 0 else -3), 0 if dy > 0 else h - 1
+            while 0 <= py < h:
+                nx, ny = px + int(rng.integers(-4, 5)), py + dy * int(rng.integers(3, 6))
+                nx = min(9, max(0, nx)) if cx0 == 0 else max(w - 10, min(w - 1, nx))
+                d.line([px + 1, py, nx + 1, ny], fill=(226, 96, 40, 255))
+                d.line([px, py, nx, ny], fill=(16, 6, 6, 255), width=2)
+                px, py = nx, ny
+        out[f"trecho_quebra_{v}"] = Peca(im)
+    y, x = np.mgrid[0:t, 0:t] - (t - 1) / 2
+    r = np.hypot(x, y)
+    cano = np.minimum(np.hypot(x, y), np.hypot(x + 5, y))                       # o furo alongado para trás
+    cano = np.where((x > -5) & (x < 0), np.abs(y), cano)
+    s = np.zeros((t, t, 3))
+    s[:] = AVENTAL[0]
+    s[cano > 3.2] = (222, 168, 84)
+    out["furo_desce"] = Peca(imagem(s, cano <= 4.4))
+    ang = np.arctan2(y, x)
+    raia = (np.abs(((ang * 3 / (2 * np.pi) + 0.18) % 1) - 0.5) < 0.16 - 0.014 * r) & (r < 8.8)
+    s = np.zeros((t, t, 3))
+    s[:] = (14, 5, 5)
+    s[(r > 3.4) & (r <= 4.6) & (x + y > 0)] = (196, 78, 34)
+    out["furo_quebra"] = Peca(imagem(s, (r <= 4.6) | raia))
+    out.update(sorte())
     # o clarão do golpe que pegou: anéis de luz, em degraus. O jogo tinge
     t = 176
     y, x = np.mgrid[0:t, 0:t] - (t - 1) / 2
@@ -317,6 +357,97 @@ def fita(ativa=False, mouse=False):
     beira = m & ~np.pad(m, ((0, 0), (0, 1)))[:, 1:]
     s[beira] = PANO[0]
     return Peca(imagem(s.clip(0, 255), m))
+
+
+CERTO = [(38, 64, 34), (62, 98, 52), (90, 132, 70), (128, 168, 96)]
+FICA = [(104, 94, 78), (146, 134, 112), (176, 164, 138), (200, 188, 160)]
+DESCE = [(112, 70, 16), (170, 112, 34), (206, 148, 58), (232, 186, 98)]
+QUEBRA = [(74, 14, 12), (134, 30, 22), (176, 50, 34), (222, 104, 58)]
+SEGURA = [(96, 60, 28), (156, 108, 52), (200, 152, 82), (236, 204, 140)]
+
+
+def sorte():
+    """A faixa da sorte: cada lado com a cor e o desenho do que acontece, o ponteiro que corre nela, a moldura do resultado e o escudo."""
+    out, h, w = {}, 12, 24
+    y, x = np.mgrid[0:h, 0:w]
+    desenho = {"certa": (CERTO, (x - y) % 12 < 2, None), "fica": (FICA, (x % 6 == 2) & (y % 6 == 3), None),
+               "desce": (DESCE, (np.abs(x % 12 - 6) + 3 == y % 12) | (np.abs(x % 12 - 6) + 4 == y % 12), None),   # setas para trás e para baixo
+               "quebra": (QUEBRA, None, np.abs(((y * 7) // 3 + (y // 3) * 5 + (y // 5) * 3) % 12 - x % 12)),
+               "segura": (SEGURA, (np.abs(x % 12 - 5.5) + np.maximum(0, y - 5) * 0.9 < 4.4) & (y > 1) & (y < 10), None)}
+    for nome, (r, marca, racha) in desenho.items():
+        s = np.zeros((h, w, 3))
+        s[:] = r[1]
+        s[y < 2] = r[2]
+        s[y > h - 3] = r[0]
+        if marca is not None:
+            s[marca] = r[3] if nome == "segura" else r[0] if nome == "desce" else r[2]
+        if racha is not None:
+            s[racha == 1] = r[3]
+            s[racha == 0] = (26, 8, 8)
+        out["faixa_" + nome] = Peca(imagem(s), repete=True)
+        im = _lugar(r[0], r[1], 0.96 if nome != "fica" else 0.90)
+        d = ImageDraw.Draw(im)
+        d.rectangle([1, 1, 38, 38], outline=(*r[1], 255))
+        d.rectangle([2, 2, 37, 37], outline=(*r[2], 255))
+        out["carta_" + nome] = Peca(im, 5)
+    im = Image.new("RGBA", (24, 18), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 23, 17], outline=(*INK[0], 255))
+    d.rectangle([1, 1, 22, 16], outline=(*LATAO[2], 255))
+    d.rectangle([2, 2, 21, 15], outline=(*INK[0], 255))
+    out["faixa_moldura"] = Peca(im, 4)
+    # o ponteiro: uma cunha de aço em brasa na ponta
+    w, h = 15, 34
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    d.polygon([(0, 0), (14, 0), (8, 12), (8, h - 1), (6, h - 1), (6, 12)], fill=(*INK[0], 255))
+    d.polygon([(2, 1), (12, 1), (7, 10)], fill=(214, 218, 222, 255))
+    d.polygon([(7, 1), (12, 1), (7, 10)], fill=(140, 146, 156, 255))
+    d.line([7, 10, 7, h - 2], fill=(255, 244, 206, 255))
+    out["ponteiro"] = Peca(im)
+    # o escudo onde o Fragmento se encaixa: vazio é só o tracejado
+    w, h = 60, 66
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    meio = np.where(y < 30, 28.0, 28.0 * np.sqrt(np.clip(1 - ((y - 30) / 34.5) ** 2, 0, 1)))
+    dist = np.minimum(meio - np.abs(x - (w - 1) / 2), y - 1.0)
+    dist = np.where(y > 30, np.minimum(dist, (64.5 - y) * 0.8), dist)
+    for nome, r, fundo in (("escudo", INK[2], 0.0), ("escudo_mouse", DESCE[1], 0.35), ("escudo_cheio", None, 1.0)):
+        s = np.zeros((h, w, 3))
+        s[:] = mul(PAPEL[3], 1.03)
+        a = np.where(dist > 0, fundo, 0.0)
+        if r is None:
+            s = relevo(np.clip(dist, 0, 6) * 0.9, LATAO[1:], 0.5, 0.24).astype(float)
+            s[dist > 6] = mul(PAPEL[3], 0.86)
+            s[(dist > 6) & (dist <= 7)] = LATAO[0]
+            s[(dist > 0) & (dist <= 1.2)] = LATAO[0]
+        else:
+            traco = (dist > 0) & (dist <= 2) & (((x + y).astype(int) // 5) % 2 == 0)
+            s[traco] = r
+            a = np.where(traco, 1.0, a)
+        out[nome] = Peca(imagem(s, a))
+    # o pavio em volta do botão: apagado pede para segurar; aceso é quanto já queimou
+    for nome, c0, c1 in (("pavio", (40, 18, 14), (92, 30, 20)), ("pavio_aceso", (236, 120, 36), (255, 226, 140))):
+        im = Image.new("RGBA", (32, 32))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, 31, 31], outline=(*c0, 255))
+        d.rectangle([1, 1, 30, 30], outline=(*c1, 255), width=2)
+        d.rectangle([3, 3, 28, 28], outline=(*c0, 255))
+        for p in ((0, 0), (31, 0), (0, 31), (31, 31)):
+            im.putpixel(p, (0, 0, 0, 0))
+        out[nome] = Peca(im, 5)
+    # a trinca que se abre na peça enquanto se segura
+    rng, im = np.random.default_rng(31), Image.new("RGBA", (150, 60))
+    d = ImageDraw.Draw(im)
+    for lado in (-1, 1):
+        for ramo in range(3):
+            px, py = 75, 30
+            for passo in range(7 - ramo * 2):
+                nx, ny = px + lado * int(rng.integers(5, 13)), py + int(rng.integers(-4, 5)) + (ramo - 1) * 2
+                d.line([px, py, nx, ny], fill=(255, 150, 50, 255), width=3)
+                d.line([px, py, nx, ny], fill=(255, 238, 180, 255), width=1)
+                px, py = nx, ny
+    out["trinca"] = Peca(im)
+    return out
 
 
 def _lugar(linha, dentro, fundo=0.905, t=40, dupla=True, sombra=True):

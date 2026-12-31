@@ -124,14 +124,15 @@ public final class Refining {
         }
         stats.setCoins(stats.getCoins() - step.coins());
 
-        Outcome outcome = outcome(roll(player), step, guard != null);
+        float roll = roll(player);
+        Outcome outcome = outcome(roll, step, guard != null);
         EquipmentState next = switch (outcome) {
             case UP -> state.withRefine(level + 1);
             case DROPPED -> state.withRefine(level - 1);
             case BROKE -> state.shattered();
             default -> state;
         };
-        finish(player, action.slot(), stack, state, next, outcome);
+        finish(player, action.slot(), stack, state, next, outcome, roll);
     }
 
     static Outcome outcome(float roll, RefineRules.Step step, boolean guarded) {
@@ -160,10 +161,11 @@ public final class Refining {
             return;
         }
         player.getInventory().setItem(spare, ItemStack.EMPTY);
-        finish(player, slot, stack, state, state.mended(), Outcome.MENDED);
+        finish(player, slot, stack, state, state.mended(), Outcome.MENDED, 50F);
     }
 
-    private static void finish(ServerPlayer player, int slot, ItemStack stack, EquipmentState before, EquipmentState after, Outcome outcome) {
+    private static void finish(ServerPlayer player, int slot, ItemStack stack, EquipmentState before, EquipmentState after, Outcome outcome,
+                               float roll) {
         stack.set(ModDataComponents.EQUIPMENT_STATE.get(), after);
         player.getInventory().setChanged();
         if (after.broken() && Places.managed(player)) {
@@ -177,7 +179,7 @@ public final class Refining {
                 now = i;
             }
         }
-        PacketDistributor.sendToPlayer(player, new RefineResultPayload(now, outcome, before.refine(), after.refine()));
+        PacketDistributor.sendToPlayer(player, new RefineResultPayload(now, outcome, roll, before.refine(), after.refine()));
     }
 
     private static boolean stillThere(ServerPlayer player) {

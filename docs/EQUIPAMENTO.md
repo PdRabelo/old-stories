@@ -170,7 +170,7 @@ A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quand
     classe; sem ele a arma não ataca, a armadura volta ao inventário e nada soma. Arma gasta 1 por golpe que acerta,
     armadura e escudo 1 por golpe levado; no fim fica danificada (aviso, para de somar). Velocidade de ataque,
     resistência a empurrão e alcance vão como modificadores do próprio jogo. Equipamentos de hoje: Espada da Guilda,
-    espada curta, espada curta de ferro velado e os dois cajados do Véu.
+    espada curta, espada curta de ferro velado e os dois cajados (de balsa, tier 1; armilar, tier 2).
   - **A ficha do item:** todo item do mod e todo equipamento ganham uma ficha com moldura na cor da qualidade (vermelha
     se danificada): nome, tipo · qualidade · tier, números, "Seu golpe: X a Y · crítico Z%" com o personagem de agora,
     slots de runa, requisitos (vermelhos quando faltam), durabilidade, as linhas dos outros sistemas e uma linha do que

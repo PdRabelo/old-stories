@@ -6,11 +6,11 @@ from forge.lab import calc as K
 
 
 def test_personagem_nivel_5_igual_ao_jogo():
-    # 12 pontos de atributo, 2/3 em INT (8) + a base 1; o cajado do Véu (INT 3) dá 13 de Poder e 20 de mana
+    # 12 pontos de atributo, 2/3 em INT (8) + a base 1; o Cajado de balsa (INT 3) dá 11 de Poder e 10 de mana
     p = K.personagem(5)
     assert p.atributos["intelligence"] == 9
-    assert p.poder == pytest.approx(9 * 0.7 + 13)
-    assert p.mana_max == pytest.approx(50 + 3 * 4 + 8 * 9 + 20)
+    assert p.poder == pytest.approx(9 * 0.7 + 11)
+    assert p.mana_max == pytest.approx(50 + 3 * 4 + 8 * 9 + 10)
     assert p.regen == pytest.approx(1.0 + 0.2 * 9)
 
 

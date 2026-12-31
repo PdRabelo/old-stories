@@ -2,8 +2,18 @@
   "tab_icon": "guild_sword",
   "items": [
     {
+      "id": "armillary_staff",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
       "id": "crucible",
       "stack": 16,
+      "kind": "held3d"
+    },
+    {
+      "id": "ferry_staff",
+      "stack": 1,
       "kind": "held3d"
     },
     {
@@ -101,8 +111,8 @@
     {
       "id": "potion_life",
       "stack": 64,
-      "class": "healing_potion",
-      "kind": "item"
+      "kind": "item",
+      "class": "healing_potion"
     },
     {
       "id": "quench_oil",
@@ -334,16 +344,6 @@
       "id": "veil_dust",
       "stack": 64,
       "kind": "item"
-    },
-    {
-      "id": "veil_staff",
-      "stack": 1,
-      "kind": "held3d"
-    },
-    {
-      "id": "veil_staff_pulse",
-      "stack": 1,
-      "kind": "held3d"
     },
     {
       "id": "veiled_iron_ingot",

@@ -6,6 +6,7 @@
     python -m forge lab foto hud                a HUD de luta no Guerreiro: barra, vida baixa, tecla de usar, oficina
     python -m forge lab foto hud_mago           a HUD de luta no Mago: dez teclas, segurar, sem mana, janelas; e o chefe
     python -m forge lab foto estados            os estados no corpo do mob: atordoado, sangrando, armadura rachada, molhado...
+    python -m forge lab foto cajados            os cajados na mão de quem joga: 1ª pessoa, costas, frente, conjurando
     python -m forge lab foto lugares            os papéis do inventário: pegar, equipar, colher, construir, oficina
     python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
     python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
@@ -32,6 +33,7 @@ from .servidor import LAB, RAIZ, RUN_CLIENTE, RUN_LAB, ServidorLab, _escreve_pro
 
 PASTA = LAB / "foto"
 CHEFE = "@e[tag=foto_chefe,limit=1]"
+CAJADOS = ("ferry_staff", "armillary_staff")
 
 
 class Estudio:
@@ -647,7 +649,7 @@ def caderno(e: Estudio) -> None:
     e.como("oldstories setlevel 32")
     e.cmd(f"clear {j}")
     for item in ("oldstories:ford_sword", "oldstories:iron_war_axe", "oldstories:ford_shield", "oldstories:ford_greatsword", "bread 12", "potion[potion_contents={potion:healing}]",
-                 "cooked_beef 5", "oldstories:harvest_pick", "iron_helmet", "iron_chestplate", "iron_ingot 34", "oldstories:veil_dust 18", "dirt 40", "oldstories:veil_staff"):
+                 "cooked_beef 5", "oldstories:harvest_pick", "iron_helmet", "iron_chestplate", "iron_ingot 34", "oldstories:veil_dust 18", "dirt 40", "oldstories:armillary_staff"):
         e.cmd(f"give {j} {item}")
     time.sleep(0.3)
     t = tudo()
@@ -690,7 +692,7 @@ def caderno(e: Estudio) -> None:
     confere("Z em cima da poção põe no lugar do Z", tudo().get(1) == "potion", tudo().get(1))
     clica("2_arruma", "arruma")
     mochila = [v for k, v in sorted(tudo().items()) if 9 <= k < 36]
-    confere("arrumar põe o equipamento na frente", mochila[:1] == ["ford_greatsword"] or mochila[0] in ("ford_sword", "ford_greatsword", "veil_staff"), mochila)
+    confere("arrumar põe o equipamento na frente", mochila[:1] == ["ford_greatsword"] or mochila[0] in ("ford_sword", "ford_greatsword", "armillary_staff"), mochila)
     clica("3_filtro", "filtro_gear", mouse=ponto("fora"))
     clica("3_tudo", "filtro_all")
 
@@ -799,7 +801,7 @@ def pagina_teclas(e: Estudio) -> None:
     for n, s in ((1, "arcane_bolt"), (4, "water_bubble"), (5, "fireball"), (6, "arcane_blast"), (7, "stone_lance"), (9, "wind_blade")):
         e.como(f"oldstories skill bar {n} oldstories:{s}")
     e.como("oldstories skill second 5 oldstories:whirlwind")
-    for item in ("oldstories:veil_staff", "bread 6", "potion[potion_contents={potion:healing}]"):
+    for item in ("oldstories:armillary_staff", "bread 6", "potion[potion_contents={potion:healing}]"):
         e.cmd(f"give {j} {item}")
 
     mede("0_janela", janela=[1856, 1010], camera="first_person", ticks=20)
@@ -1188,7 +1190,7 @@ def hud_mago(e: Estudio) -> None:
              "arcane_blink rune_swarm tremor whirlwind",
              {1: "arcane_bolt", 2: "arcane_barrier", 3: "ley_line", 4: "water_bubble", 5: "fireball", 6: "arcane_blast", 7: "stone_lance",
               8: "rune_swarm", 9: "wind_blade", 10: "arcane_blink"}, {4: "tremor", 5: "whirlwind"},
-             (("hotbar.0", "oldstories:oak_staff"), ("hotbar.1", h.POCAO)))
+             (("hotbar.0", "oldstories:armillary_staff"), ("hotbar.1", h.POCAO)))
     h.alvo()
     m = mede("8_mago", ticks=20, camera="first_person", janela=[1920, 1080])
     confere("dez casas", len(m["brilho"]) == 10, len(m["brilho"]))
@@ -1268,6 +1270,53 @@ def estados(e: Estudio) -> None:
     fila("5_longe", "husk", ("stunned", "bleeding", "armor_crack", "wet"), 13.0, 2.4, [0.5, 122.2, 13.0])
     e.cmd("time set 18000")
     fila("6_noite", "husk", ("stunned", "bleeding", "armor_crack"), 4.6, 1.8, [0.5, 122.4, 4.6])
+    h.fim()
+
+
+def cajados(e: Estudio) -> None:
+    """Os cajados na mão de quem joga (sobrevivência): 1ª pessoa, de costas e de frente, parado e conjurando; e sem o requisito."""
+    h = _Hud(e)
+    j, confere = h.j, h.confere
+    h.classe("mage", "arcane_bolt arcane_barrier", {1: "arcane_bolt", 2: "arcane_barrier"}, {}, ())
+    e.como("oldstories stats add intelligence 12")
+    time.sleep(6)                                                               # o chat das preparações some
+    m = h.mede("0_vazia", ticks=10, olhar=h.LONGE, camera="first_person", janela=[1280, 720])
+    confere("pronto para lutar, como quem joga", m["combate"], m["combate"])
+    for n, cajado in enumerate(CAJADOS, 1):
+        e.cmd(f"clear {j}")
+        e.cmd(f"give {j} oldstories:{cajado}")
+        time.sleep(1.2)
+        confere(f"{cajado} foi para a mão", e.itens().get(0) == cajado, e.itens())
+        h.mede(f"{n}_{cajado}_1a", ticks=14, olhar=[0.5, 122.4, 9.0], camera="first_person")
+        h.mede(f"{n}_{cajado}_1a_conjura", "skill_1", ticks=5, olhar=[0.5, 122.4, 9.0])
+        h.mede(f"{n}_{cajado}_costas", ticks=24, olhar=[0.5, 122.4, 9.0], camera="third_person_back")
+        h.mede(f"{n}_{cajado}_frente", ticks=8, olhar=[0.5, 122.4, 9.0], camera="third_person_front")
+    # do criativo para a sobrevivência, com o cajado numa casa qualquer da barra
+    e.cmd(f"gamemode creative {j}")
+    time.sleep(0.6)
+    e.cmd(f"clear {j}")
+    e.cmd(f"item replace entity {j} hotbar.3 with oldstories:{CAJADOS[0]}")
+    h.mede("8_criativo", ticks=10, olhar=[0.5, 122.4, 9.0], camera="first_person")
+    e.cmd(f"gamemode survival {j}")
+    time.sleep(1.2)
+    confere("ao voltar do criativo, o cajado vai para a mão", e.itens().get(0) == CAJADOS[0], e.itens())
+    h.mede("8_voltou_1a", ticks=14, olhar=[0.5, 122.4, 9.0])
+    h.mede("8_voltou_costas", ticks=10, olhar=[0.5, 122.4, 9.0], camera="third_person_back")
+    # o mesmo, já com outra arma na casa 1: vale a arma que estava escolhida
+    e.cmd(f"gamemode creative {j}")
+    time.sleep(0.6)
+    e.cmd(f"clear {j}")
+    e.cmd(f"item replace entity {j} hotbar.0 with oldstories:ford_sword")
+    e.cmd(f"item replace entity {j} hotbar.3 with oldstories:{CAJADOS[0]}")
+    e.medir("8_escolhido", ticks=10, olhar=[0.5, 122.4, 9.0], camera="first_person", clicar=["key.hotbar.4"])
+    e.cmd(f"gamemode survival {j}")
+    time.sleep(1.2)
+    confere("com outra arma na casa 1, fica na mão o cajado escolhido", e.itens().get(0) == CAJADOS[0], e.itens())
+    h.mede("8_escolhido_voltou", ticks=14, olhar=[0.5, 122.4, 9.0])
+    # sem o requisito (Aprendiz de nível 1): não soma nada, mas continua à vista
+    for c in ("class set oldstories:novice", "setlevel 1", "stats reset"):
+        e.como(f"oldstories {c}")
+    h.mede("9_sem_requisito_1a", ticks=14, olhar=[0.5, 122.4, 9.0], camera="first_person")
     h.fim()
 
 
@@ -1573,7 +1622,7 @@ def conversa(e: Estudio) -> None:
 
 
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
-         "hud_mago": hud_mago, "estados": estados, "telas": telas, "conversa": conversa}
+         "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "telas": telas, "conversa": conversa}
 
 
 # As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).

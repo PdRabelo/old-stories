@@ -1,4 +1,4 @@
-"""O Mago na prévia comum (`cena.py`): o jogador parado com o Cajado do Véu na mão, como no jogo (conjurar não tem animação
+"""O Mago na prévia comum (`cena.py`): o jogador parado com o Cajado armilar na mão, como no jogo (conjurar não tem animação
 de corpo). Importar este módulo registra a forma "cajado".
 
     from .. import cena as C, mago
@@ -11,7 +11,7 @@ de corpo). Importar este módulo registra a forma "cajado".
 from . import cena as C
 from .golpe import Golpe
 
-C.ARMAS.setdefault("cajado", ("Cajado", "veil_staff", None, "mace", False))
+C.ARMAS.setdefault("cajado", ("Cajado", "armillary_staff", None, "mace", False))
 
 
 def parado(ticks):

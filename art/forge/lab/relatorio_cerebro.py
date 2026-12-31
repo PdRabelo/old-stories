@@ -231,7 +231,7 @@ def _html(nome, js, mobs, vereditos, testes, curvas) -> str:
          f"<h1>Laboratório de combate · cérebro (F4) · lote <code>{_e(nome)}</code></h1>",
          f"<div class=mut>{datetime.now():%d/%m/%Y %H:%M} · {len(js)} lutas, {len(validas)} válidas · "
          "corpo conforme desde 2026-12-18 (F2) · cérebro com faixas da literatura (niveis.json), sem gravações do "
-         "usuário · personagem de referência: proposta da 5.4 (nível do mob, ⅔ INT, ⅓ VIT, Cajado do Véu) · "
+         "usuário · personagem de referência: proposta da 5.4 (nível do mob, ⅔ INT, ⅓ VIT, cajado do nível) · "
          f"limiares do ritmo: pressão ≥ {J.LIM_PRESSAO:.0%} da vida em 20 ticks, oportunidade > 0</div>"]
     o.append("<h2>Testes do cérebro (portão da F4)</h2><table><tr><th>teste</th><th></th><th>resultado</th></tr>")
     for t in testes:

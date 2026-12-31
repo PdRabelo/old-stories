@@ -202,7 +202,6 @@
   "message.oldstories.dialogue.unavailable": "Isso não é mais possível agora",
   "itemGroup.oldstories": "Old Stories",
   "item.oldstories.guild_sword": "Espada da Guilda",
-  "item.oldstories.veil_staff": "Cajado do Véu",
   "item.oldstories.potion_life": "Poção de vida",
   "item.oldstories.travel_bread": "Pão de viagem",
   "item.oldstories.veil_crystal_ore": "Cristal do Véu bruto",
@@ -219,7 +218,6 @@
   "block.oldstories.mold_table": "Mesa de molde",
   "block.oldstories.rot_fungus": "Cogumelo da podridão",
   "block.oldstories.white_sand": "Areia branca",
-  "item.oldstories.veil_staff_pulse": "Cajado do Véu (pulso)",
   "block.oldstories.node_part": "Parte de drusa",
   "block.oldstories.veil_druse": "Drusa do Véu",
   "block.oldstories.iron_outcrop": "Afloramento de ferro",
@@ -628,8 +626,6 @@
   "item.oldstories.veil_crystal_ore.desc": "Lasca de rocha com cristais do Véu ainda presos.",
   "item.oldstories.veil_druse_fragment.desc": "Lascas de uma drusa que se partiu. Moídas, viram pó de drusa.",
   "item.oldstories.veil_dust.desc": "Cristal do Véu moído. Ainda não serve à ferraria.",
-  "item.oldstories.veil_staff.desc": "Madeira de raiz presa a um Cristal do Véu. Foco de quem estuda a magia arcana.",
-  "item.oldstories.veil_staff_pulse.desc": "Madeira de raiz presa a um Cristal do Véu. Foco de quem estuda a magia arcana.",
   "item.oldstories.veiled_iron_ingot.desc": "Ferro ligado ao pó de drusa. Mais duro, mais difícil de trabalhar.",
   "item.oldstories.veiled_short_sword.desc": "Ferro ligado ao pó de drusa. O veio do Véu corre pelo meio da lâmina.",
   "item.oldstories.workpiece.desc": "Metal no meio do trabalho. Quente, só na tenaz.",
@@ -1164,5 +1160,9 @@
   "screen.oldstories.notebook.stats_overview": "Ver valores",
   "screen.oldstories.notebook.stats_scroll": "%s–%s de %s · role para ver mais",
   "screen.oldstories.skills.value.generic": "Valor do efeito",
-  "block.oldstories.river_laundry": "Varal do Vau"
+  "block.oldstories.river_laundry": "Varal do Vau",
+  "item.oldstories.ferry_staff": "Cajado de balsa",
+  "item.oldstories.ferry_staff.desc": "Media a fundura do vau. A lasca veio na rede, e desde então a vara sabe a passagem no escuro.",
+  "item.oldstories.armillary_staff": "Cajado armilar",
+  "item.oldstories.armillary_staff.desc": "O Colegiado mede o Véu com anéis de aço e latão. A pedra do meio deveria estar parada."
 }

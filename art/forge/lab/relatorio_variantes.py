@@ -104,7 +104,7 @@ def _html(a, b, ordem, resumo, tabela, nmobs) -> str:
     o = [f"<!doctype html><meta charset=utf-8><title>Variantes · {_e(a)}</title><style>{RA.CSS}</style>",
          f"<h1>Laboratório de combate · variantes do Projétil Arcano · lote <code>{_e(a)}</code></h1>",
          f"<div class=mut>{datetime.now():%d/%m/%Y %H:%M} · Elementalista de referência (nível do mob, ⅔ INT, ⅓ VIT, "
-         f"Cajado do Véu), {nmobs} mobs, bots novato e médio (kiter, colado, esquivador), 3 sementes · "
+         f"cajado do nível), {nmobs} mobs, bots novato e médio (kiter, colado, esquivador), 3 sementes · "
          "variantes só do laboratório: o jogo não muda · 'sem empurrão' tira o empurrão de todos os projéteis de "
          "skill (Projétil, Jato e Lança)</div>"]
     o.append("<table><tr><th>variante</th><th>mana / recarga</th><th>nível</th><th>tempo p/ matar (med.)</th>"

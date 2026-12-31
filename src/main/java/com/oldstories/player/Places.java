@@ -168,8 +168,17 @@ public final class Places {
 
     // --- Arrumar ---
 
-    /** Volta a valer o papel de cada lugar: arruma tudo e a arma vai à mão. */
+    /**
+     * Volta a valer o papel de cada lugar: arruma tudo e a arma vai à mão. Com mais de uma no cinto, vale a que o jogador estava
+     * segurando (o cajado pego no criativo não some na mochila porque já havia uma espada na casa 1).
+     */
     public static void tidy(ServerPlayer player) {
+        Inventory inventory = player.getInventory();
+        int held = inventory.selected;
+        if (held != HAND && Inventory.isHotbarSlot(held) && isWeapon(inventory.getItem(held))) {
+            Swap.make(inventory, HAND, held);
+            inventory.setChanged();
+        }
         sweep(player);
         select(player, HAND);
     }

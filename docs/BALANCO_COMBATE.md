@@ -522,3 +522,29 @@ Compilar servidor e cliente. Personagem antigo se ajusta sozinho: os pontos fica
 3. **Maça**, solta e com escudo: agora dá vontade de usar?
 4. **Mago com a Barreira:** ela segura o mesmo que segurava?
 5. **O Campeão** no nível 20 (roteiro 9.6).
+
+## 11. Os dois cajados (2026-12-31)
+
+O Cajado do Véu e a cópia pulsante saíram do jogo. Os dois eram tier 2 com os mesmos números e pediam só INT 3: o mago pegava no nível 2 o que
+usaria até o 20. No lugar deles:
+
+| | Poder Mágico | Mana | Pede | Runa |
+|---|---|---|---|---|
+| Cajado de balsa (tier 1) | **11** | 10 | INT 3 | 0 |
+| Cajado armilar (tier 2) | **13** | 20 | INT 10 | 1 |
+
+- **O armilar fica com o 13 antigo**, porque a vida dos mobs e do Campeão foi medida com ele. As personas do balanço trocam de cajado no nível 8.
+- **Quanto vale a troca:** 11,6% de Poder Mágico no nível 5, 9,3% no 8 e 5,2% no 20.
+- **A mana do cajado quase não pesa**; o poder pesa. Jogador médio, 24 lutas por linha, Ceifador no nível 6 e Gárgula de Torre no 7:
+
+| Poder / mana | Elementalista (Ceifador, Gárgula) | Arcanista | Vitória dos dois |
+|---|---|---|---|
+| **11 / 10** | 24,8 e 24,5 s | 25,7 e 20,0 s | 92 a 100% |
+| 11 / 20 | 24,4 e 22,7 s | 25,8 e 20,0 s | 100% |
+| 12 / 10 | 22,0 e 23,1 s | 23,2 e 19,1 s | 100% |
+
+- O contrato da elite (18 a 45 s, médio ≥ 85%) segue valendo. No lote `cajados_1` (10 lutas por linha), o Guerreiro levou de 17 a 25 s no Ceifador e de 10 a 28 s
+  na Gárgula. O mago fica do lado lento dessa faixa até trocar de cajado.
+- O mago porra-louca passa quase 30% da luta sem mana e vence metade na Gárgula; ele não conta em elite (seção 5).
+- **Não medido:** o Campeão com o armilar. Os números são os do cajado antigo, então vale a seção 10.4.
+- **Falta no jogo:** nenhum baú, loja ou missão entrega um cajado; hoje, só criativo ou `/give`.

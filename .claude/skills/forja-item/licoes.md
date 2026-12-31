@@ -7,8 +7,8 @@ do piloto da V3 (2026-11-25 e 26); o detalhe de cada uma está no "Feito" de `do
 ## Referências de qualidade (piso, não teto)
 Peças que o usuário aprovou no jogo. Estude **o que fazem bem**; não copie forma, cor nem script. Se uma peça
 nova ficar melhor, o usuário decide trocar a lista: não troque por conta própria.
-- **Armas e cajados: sem referência.** O usuário (2026-12-21) disse que a `guild_sword` e o `veil_staff` NÃO são
-  referência de qualidade. Não compare arma nova com eles nem copie o que fazem.
+- **Armas e cajados: sem referência.** O usuário (2026-12-21) disse que a `guild_sword` NÃO é
+  referência de qualidade. Não compare arma nova com ela nem copie o que faz.
 - **Consumível:** `pixel/items/potion_life.py`: onda de 1 px no líquido, só quando quem segura anda.
 - **Blocos (piso escolhido pelo usuário em 2026-11-26; só estes três):**
   - `block/blocks/stained_glass.py` (vitral, `ctm` translúcido): padrão multibloco com roseta centrada na
@@ -34,7 +34,7 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
 ## Itens
 - **Rampa da casa por nome começa na Tinta** (regra dos mobs): em item dá sombra quase preta. Use lista de
   chaves (`["a", "b", "c", "d", "e"]`) ou RGB explícito; metal polido precisa de rampa até o quase branco.
-- **Item mágico vivo = pulso na textura** (padrão). O **halo** (cartões aditivos, `veil_staff`) foi reservado
+- **Item mágico vivo = pulso na textura** (padrão). O **halo** (cartões aditivos; hoje sem item que o use) foi reservado
   pelo usuário para **efeito de encantamento** (pedra encantada no equipamento), ainda não implementado: não
   ponha halo fixo num item sem o usuário pedir. O brilho que corre (`glint_band`) foi rejeitado: abrupto, o
   cristal "fica igual".
@@ -274,3 +274,8 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   - `IndexError` no `paint_texture` é a textura cheia: use `texture=128`.
   - **Flor:** pétala de ombro reto e comprimento igual lê como engrenagem: afine em 3 ou 4 passos e varie o comprimento. Miolo que
     acende com contraste forte lê como pedra lapidada: dois tons vizinhos.
+- **Cajados (`ferry_staff` e `armillary_staff`, 2026-12-31; falta o veredito do usuário):**
+  - Curva (gancho, anel) = trechos retos com `_cajado.limb`, que escolhe sozinho o eixo e deixa o giro em 22,5 ou 45.
+  - Cristal pendurado em bloco único leu saco: precisa de ponta que afina em 3 passos e de uma lasca menor ao lado.
+  - Anel graduado com traço na altura toda leu abelha: a escala fica só na fileira de baixo.
+  - Cabeça larga corta na borda da tela na 1ª pessoa, e o cartão não mostra: confira com `python -m forge lab foto cajados`.

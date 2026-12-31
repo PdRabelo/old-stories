@@ -9,7 +9,8 @@
   },
   "requires": {
     "attributes": {
-      "intelligence": 3
+      "intelligence": 10
     }
-  }
+  },
+  "rune_slots": 1
 }

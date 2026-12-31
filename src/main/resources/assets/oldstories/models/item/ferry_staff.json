@@ -2,22 +2,22 @@
   "loader": "neoforge:separate_transforms",
   "gui_light": "front",
   "textures": {
-    "particle": "oldstories:item/veil_staff_pulse"
+    "particle": "oldstories:item/ferry_staff"
   },
   "base": {
-    "parent": "oldstories:item/3d/veil_staff_pulse"
+    "parent": "oldstories:item/3d/ferry_staff"
   },
   "perspectives": {
     "gui": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "oldstories:item/veil_staff_pulse"
+        "layer0": "oldstories:item/ferry_staff"
       }
     },
     "fixed": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "oldstories:item/veil_staff_pulse"
+        "layer0": "oldstories:item/ferry_staff"
       }
     }
   }

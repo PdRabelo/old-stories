@@ -95,7 +95,7 @@ def test_personagem_de_referencia():
     assert C.personagem(6)["pontos"] == {"intelligence": 10, "vitality": 5}
     assert C.personagem(15)["pontos"] == {"intelligence": 28, "vitality": 14}
     assert C.personagem(1) == {"variante": "referencia", "pontos": {}, "equipamento": {}}
-    assert C.personagem(2)["equipamento"] == {"mainhand": "oldstories:veil_staff"}
+    assert C.personagem(2)["equipamento"] == {"mainhand": "oldstories:ferry_staff"}
 
 
 def test_kit_do_mago_derivado_do_json():

@@ -202,7 +202,6 @@
   "message.oldstories.dialogue.unavailable": "That is no longer possible right now",
   "itemGroup.oldstories": "Old Stories",
   "item.oldstories.guild_sword": "Guild Sword",
-  "item.oldstories.veil_staff": "Veil Staff",
   "item.oldstories.potion_life": "Potion of Life",
   "item.oldstories.travel_bread": "Travel Bread",
   "item.oldstories.veil_crystal_ore": "Raw Veil Crystal",
@@ -219,7 +218,6 @@
   "block.oldstories.mold_table": "Mold table",
   "block.oldstories.rot_fungus": "Rot fungus",
   "block.oldstories.white_sand": "White sand",
-  "item.oldstories.veil_staff_pulse": "Veil Staff (pulse)",
   "block.oldstories.node_part": "Druse part",
   "block.oldstories.veil_druse": "Veil druse",
   "block.oldstories.iron_outcrop": "Iron outcrop",
@@ -628,8 +626,6 @@
   "item.oldstories.veil_crystal_ore.desc": "A chip of rock with Veil crystals still attached.",
   "item.oldstories.veil_druse_fragment.desc": "Shards of a druse that broke. Ground, they become druse dust.",
   "item.oldstories.veil_dust.desc": "Ground Veil crystal. No use to a smith yet.",
-  "item.oldstories.veil_staff.desc": "Root wood bound to a Veil Crystal. A focus for students of arcane magic.",
-  "item.oldstories.veil_staff_pulse.desc": "Root wood bound to a Veil Crystal. A focus for students of arcane magic.",
   "item.oldstories.veiled_iron_ingot.desc": "Iron alloyed with druse dust. Harder, and harder to work.",
   "item.oldstories.veiled_short_sword.desc": "Iron alloyed with druse dust. A Veil vein runs down the blade.",
   "item.oldstories.workpiece.desc": "Metal halfway through the work. When hot, tongs only.",
@@ -1164,5 +1160,9 @@
   "screen.oldstories.notebook.stats_overview": "View stats",
   "screen.oldstories.notebook.stats_scroll": "%s?%s of %s ? scroll for more",
   "screen.oldstories.skills.value.generic": "Effect value",
-  "block.oldstories.river_laundry": "Ford clothesline"
+  "block.oldstories.river_laundry": "Ford clothesline",
+  "item.oldstories.ferry_staff": "Ferry Staff",
+  "item.oldstories.ferry_staff.desc": "It used to sound the ford. The shard came up in a net, and the pole has known the crossing in the dark ever since.",
+  "item.oldstories.armillary_staff": "Armillary Staff",
+  "item.oldstories.armillary_staff.desc": "The Collegium measures the Veil with rings of steel and brass. The stone in the middle should be still."
 }

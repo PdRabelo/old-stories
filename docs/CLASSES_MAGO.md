@@ -71,7 +71,7 @@ para o Arcanista, conforme o GDD).
 - Toda skill de dano troca `base + per_int` por **`power`: porcentagem do Poder Mágico**. Balancear uma skill vira
   mexer num número só; INT e cajado sobem todas juntas.
 - Aparece na ficha do personagem e na dica da skill ("dá 60% do Poder Mágico = 24").
-- **Hoje (2026-12-27): 0,7 por ponto de INT e o valor do cajado** (13 no do Véu): 19 no nível 5 e 40 no 20. Era 2 por ponto e cajado 15;
+- **Hoje (2026-12-27): 0,7 por ponto de INT e o valor do cajado** (11 no de balsa, 13 no armilar): 19 no nível 5 e 40 no 20. Era 2 por ponto e cajado 15;
   a escala inteira baixou junto com a vida dos mobs (BALANCO_COMBATE, seção 10). Números absolutos de dano escritos antes disso valem na escala velha.
 
 ## 4. Mana

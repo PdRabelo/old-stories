@@ -14,12 +14,12 @@ COURO = dict(base="terra", chroma=0.9, light=-0.02)
 # aço (tier 2, O8-2): mais claro e mais frio que o ferro de forja, azulado de têmpera, com o fio quase branco
 ACO = [(30, 38, 50), (50, 62, 78), (80, 96, 114), (122, 140, 158), (176, 192, 206), (230, 238, 244)]
 # ferro velado (fora da forja desde a O8; arte guardada para o tier do Véu): ferro escuro puxado ao azul do Véu; os
-# veios são o cristal do Cajado do Véu
+# veios são o cristal do Véu dos cajados
 FERRO_VELADO = [(18, 26, 38), (32, 46, 62), (56, 76, 94), (92, 116, 132), (146, 170, 182), (206, 224, 230)]
 CRISTAL = [(22, 62, 78), (38, 112, 126), (70, 172, 176), (140, 228, 214), (226, 254, 248)]
 BARRO = [(40, 30, 28), (86, 70, 60), (138, 120, 102), (182, 166, 144), (220, 208, 188)]
 
-# pulso do Véu: a mesma curva do Cajado do Véu (3 respiros e uma onda mais forte por ciclo)
+# pulso do Véu: a mesma curva do cristal do Véu dos cajados (3 respiros e uma onda mais forte por ciclo)
 PULSE_FRAMES = 24
 PULSE_ANIM = dict(frames=PULSE_FRAMES, frametime=5, interpolate=True)
 _HALO = dict(pulse=0.18, flare=0.35)

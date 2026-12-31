@@ -1,5 +1,5 @@
 """Fragmento de drusa do Véu (V3). Investimento: simples. O que sobra quando a extração da drusa falha
-(docs/OFICIOS_FERRARIA.md 13.2): lascas grossas do mesmo cristal do Cajado do Véu, sem rocha, com a quebra plana e
+(docs/OFICIOS_FERRARIA.md 13.2): lascas grossas do mesmo cristal do Véu dos cajados, sem rocha, com a quebra plana e
 clara no topo (é ela que diz "partido"; uma ponta inteira leria cristal inteiro ou espinho). Vai para o rebolo virar
 pó."""
 from forge.pixel.core import Sprite, Canvas
@@ -9,7 +9,7 @@ META = dict(name="Fragmento de drusa do Véu", name_en="Veil Druse Fragment", ki
             compare=["amethyst_shard", "prismarine_shard"],
             desc="Lascas de uma drusa que se partiu na extração. Moídas, ainda viram pó de drusa.")
 
-# o mesmo cristal do Cajado do Véu (veil_staff.CRISTAL), do Véu profundo ao Lume
+# o mesmo cristal das drusas do Véu, do Véu profundo ao Lume
 CRISTAL = [(22, 62, 78), (38, 112, 126), (70, 172, 176), (140, 228, 214), (226, 254, 248)]
 
 # cada lasca: contorno (sentido horário a partir da base esquerda) e a face da quebra (polígono do topo plano)

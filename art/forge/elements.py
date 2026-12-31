@@ -416,7 +416,7 @@ def grip_offset(m: Model, hold, grip):
 
 def held_model(m: Model, hold, grip, texture, override=None, max_colors=None):
     """Exports a held 3D item. texture: the resource id of the 3D texture, which must live under
-    textures/item/ (item atlas), e.g. 'oldstories:item/3d/veil_staff'.
+    textures/item/ (item atlas), e.g. 'oldstories:item/3d/ferry_staff'.
     Returns (model_json, texture RGBA image, glow image, report dict with errors/warnings/notes)."""
     if m.color != "free":
         raise SystemExit(f"{m.id}: item 3D usa Model(color='free')")

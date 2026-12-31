@@ -7,6 +7,7 @@
     "resistente": {"intelligence": "1/2", "vitality": "1/2"}
   },
   "equipamento": [
-    {"slot": "mainhand", "item": "oldstories:veil_staff", "intelligence_min": 3}
+    {"slot": "mainhand", "item": "oldstories:ferry_staff", "intelligence_min": 3},
+    {"slot": "mainhand", "item": "oldstories:armillary_staff", "intelligence_min": 15}
   ]
 }

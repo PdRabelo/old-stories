@@ -59,7 +59,7 @@ Bloco do Reino: a paleta e a regra "como é visto" estão em `docs/VITRINE_1_BLO
 
 | Pedido | Tipo | Exemplo |
 |---|---|---|
-| arma, cajado, ferramenta, cristal na mão | `held3d` (ícone 32 + modelo 3D) | `guild_sword`, `veil_staff_pulse`, `harvest_pick` |
+| arma, cajado, ferramenta, cristal na mão | `held3d` (ícone 32 + modelo 3D) | `guild_sword`, `armillary_staff`, `harvest_pick` |
 | poção, comida, material | `item` (32, 2D) | `potion_life`, `travel_bread` |
 | ícone de skill | `skill` com `frame` | `skill_tremor`, `skill_arcane_bolt` |
 | ícone de efeito | `effect` (36) | `effect_wet` |

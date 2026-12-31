@@ -245,7 +245,7 @@ public final class FightRun {
     /**
      * O personagem de referência (docs/LAB_COMBATE.md 5.4) pelo caminho normal do jogo: os pontos gastos um a um como
      * o "+" da tela de personagem e o equipamento na mão. {@code {"pontos": {"intelligence": 9, ...},
-     * "equipamento": {"mainhand": "oldstories:veil_staff"}}}.
+     * "equipamento": {"mainhand": "oldstories:ferry_staff"}}}.
      */
     private void applyCharacter(@Nullable JsonObject p) {
         if (p == null) return;

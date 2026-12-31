@@ -2,10 +2,10 @@
   "type": "focus",
   "slot": "mainhand",
   "family": "staff",
-  "tier": 2,
+  "tier": 1,
   "stats": {
-    "magic_power": 13,
-    "max_mana": 20
+    "magic_power": 11,
+    "max_mana": 10
   },
   "requires": {
     "attributes": {

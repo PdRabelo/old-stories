@@ -1,11 +1,12 @@
 # Recorte do Olho em coordenadas da região. As vistas da ficha artística vêm primeiro.
-recorte: [945, 1940, 1070, 2090]
+recorte: [940, 1940, 1090, 2090]
 extras:
-  cais: {olho: [963.5, 71.4, 1994.5], alvo: [975, 64, 1993], fov: 64}
-  margem: {olho: [979, 67.2, 2003], alvo: [971, 66, 1993], fov: 62}
-  pente: {olho: [981.5, 67.3, 2019.5], alvo: [1008, 77, 1999], fov: 67}
-  presos: {olho: [1006.5, 65.6, 2013.5], alvo: [1005, 67, 2024], fov: 70}
-  retorno: {olho: [1009.5, 65.6, 1983.5], alvo: [980, 72, 1990], fov: 75}
-  alto: {olho: [962, 112, 2052], alvo: [1008, 72, 1998], fov: 62}
-  noite: {olho: [998.5, 66.1, 2020.5], alvo: [1015, 76, 1995], noite: true}
-  chegada_noite: {olho: [960.5, 70.62, 1999.5], alvo: [1022.5, 78, 1986.5], noite: true}
+  casa_do_barco: {olho: [987, 63.9, 1994], alvo: [967, 67, 1974], fov: 70}
+  travessia: {olho: [980.5, 65.6, 1977], alvo: [1022, 72, 1982], fov: 75}
+  nadando: {olho: [992, 63.4, 1998], alvo: [1022, 74, 1984], fov: 75}
+  folhas: {olho: [979, 65.6, 2026], alvo: [1024, 69, 2039], fov: 70}
+  barco_leste: {olho: [1050, 65.6, 2041], alvo: [1022, 68, 2040], fov: 70}
+  retorno: {olho: [1012.5, 65.6, 1985], alvo: [975, 70, 1980], fov: 75}
+  alto: {olho: [972, 122, 2078], alvo: [1008, 62, 2002], fov: 62}
+  noite: {olho: [1000, 65.6, 2037], alvo: [1024, 69, 2034], noite: true}
+  chegada_noite: {olho: [958.5, 67.62, 1998.5], alvo: [1022.5, 78, 1986.5], noite: true}

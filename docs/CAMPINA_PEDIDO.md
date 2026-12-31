@@ -148,7 +148,7 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 | Pedido | aprovado em 2026-12-28 | eb83cc7 |
 | Desenho grosso da campina, só no mapa | feito: relevo, costa, rios e o lago do Círculo; água sem problema na checagem | `Campina: o desenho grosso da região` |
 | Pedaço do Vau: chão, água, árvores, céu, som, estradas, 3 cenas | feito, com fotos do jogo nos pontos fixos | `Vau: salgueiros gigantes` |
-| Pedaço do Vau: a passagem da curandeira à ilha (O Pente do Rio) | feito, com avaliação externa e crítica cega: [`VAU_DIRECAO.md`](VAU_DIRECAO.md); aguardando o veredito no jogo | `Vau: o Pente do Rio` |
+| Pedaço do Vau: a passagem da curandeira à ilha (O Pente do Rio) | refeito depois da primeira caminhada do usuário: [`VAU_DIRECAO.md`](VAU_DIRECAO.md); aguardando a segunda | `Vau: o Pente do Rio` |
 | Pedaço do Vau: censo da rua | **em rascunho, esperando o usuário aprovar**: [`censo.yaml`](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml) | |
 | Pedaço do Vau: as seis casas, o mercado nos nenúfares, a balsa | só depois do censo aprovado | |
 | Pedaço do Vau: os blocos essenciais (nepentes, cortina, nenúfar, achados, corda) e a vegetação (junco, flor, raiz, musgo, cogumelo, broto, erva) | no mod e fotografados no jogo, no gerador do pedaço e na lista de papéis das obras; aguardando o veredito | `Vau: os blocos essenciais` |
@@ -169,6 +169,8 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 - 2026-12-30: um canteiro de erva ao lado da casa da curandeira. A erva também nasce, rara, na sombra dos salgueiros.
 - 2026-12-31: o salgueiro dos achados cresceu de 27 para 46 blocos e floresce de rosa do lado do rio. Os outros dois continuam
   verdes: a cor é o que distingue o marco.
+- 2026-12-31 (tarde): a ilha dos achados fica no meio do lago e só se alcança pela água; o cais virou casa do barco; os pertences da corda foram
+  para o barco dos achados, no meio da passagem, posto da guardiã. Ver `VAU_DIRECAO.md`. A linha abaixo é da versão anterior.
 - 2026-12-31: um arco de pedra na margem da ilha, com chão batido por baixo, liga o tablado da lanterna à árvore.
 - 2026-12-31: um bote em pé, encostado numa raiz, serve de altar para o que o rio trouxe. Não tem dono nem missão ainda.
 - 2026-12-28: a queda da capital está com uns 17 blocos no desenho grosso. Cresce quando a capital for esculpida.

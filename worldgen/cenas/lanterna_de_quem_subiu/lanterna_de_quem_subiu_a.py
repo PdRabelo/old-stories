@@ -18,5 +18,5 @@ def construir() -> Obra:
     o.por(3, 1, 0, S("lantern", hanging=False, **AR))
     o.por(-1, 0, 2, S("potted_dead_bush"))
     o.por(1, 0, 2, S("potted_blue_orchid"))
-    o.por(4, 0, 2, S("spruce_trapdoor", facing="north", half="top", open=False, powered=False, **AR))   # o banquinho
+    o.por(4, 0, 2, S("spruce_slab", type="bottom", **AR))                          # o banquinho
     return o

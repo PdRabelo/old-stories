@@ -1,0 +1,46 @@
+# O conceito do Vau, do que mais importa para o que menos importa, e o caminho de quem acorda na curandeira.
+percurso:
+  - {id: chegada, linha: ia0003}
+  - {id: ilha, linha: [[950, 1988], [949, 1983], [955, 1979], [964, 1976], [978, 1977], [992, 1978], [1011, 1982], [1015, 1997]]}   # a nado, por baixo do arco
+  - {id: folhas, linha: [[962, 2004], [968, 2018], [972, 2028], [987, 2028], [1006, 2037], [1017, 2040], [1031, 2040], [1043, 2040], [1060, 2042]]}
+  - {id: rua, linha: ia0001, inverte: true}
+pontos:
+  - id: arvore_dos_achados
+    papel: marco
+    camadas: [arvore:salgueiro_dos_achados]
+    ilhado: {de: [962, 1990], para: [1024, 1980], agua: [20, 60]}
+    faz: atravessa a água e procura, entre os pertences pendurados, o que é de alguém
+  - id: olho_da_cheia
+    papel: marco
+    camadas: [rocha:olho_da_cheia]
+    faz: passa por baixo do arco no meio da travessia
+  - id: barco_dos_achados
+    papel: destino
+    camadas: [obra_varal_dos_achados]
+    encurta: {de: [962, 2004], para: [1060, 2042]}
+    faz: passa por dentro do varal e fica sabendo de quem é cada coisa
+  - id: casa_do_barco
+    papel: destino
+    camadas: [obra_lanterna_de_quem_subiu]
+    faz: desce até a canoa e vê para quem é a lanterna
+  - id: altar_do_bote
+    papel: achado
+    camadas: [arvore:salgueiro_dos_achados]
+    blocos: [minecraft:white_candle, minecraft:potted_blue_orchid]
+    faz: encontra um bote em pé que virou altar
+  - id: naufragio
+    papel: achado
+    camadas: [obra_o_que_ficou_no_fundo_a]
+    faz: mergulha atrás da luz e acha o barco de quem o rio não trouxe
+  - id: sino
+    papel: achado
+    camadas: [obra_o_que_ficou_no_fundo_b]
+    faz: mergulha e acha o sino da torre que a cheia levou
+  - id: varal_do_rio
+    papel: achado
+    camadas: [obra_varal_do_rio]
+    faz: acha a roupa de quem o rio trouxe
+  - id: campeao_de_palha
+    papel: achado
+    camadas: [obra_campeao_de_palha]
+    faz: acha a brincadeira das crianças

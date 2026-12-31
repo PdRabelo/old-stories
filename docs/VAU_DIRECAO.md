@@ -4,6 +4,24 @@ Estudo do Vau · 31/12/2026. **O Pente do Rio está construído** (seção abaix
 
 **O Vau de hoje fixa o piso de acabamento de um trecho comum.** Para virar um destino, ele precisa de uma imagem que o jogador consiga descrever a um amigo e de uma coisa que queira fazer dentro dessa imagem.
 
+## Depois da primeira caminhada (31/12/2026)
+
+O usuário andou pelo Vau e trouxe dez prints. Os defeitos, a causa de cada um e o que hoje os pega estão no [método do lugar](LUGAR_METODO.md#7-os-dez-defeitos-e-o-que-hoje-os-pega). O que mudou no lugar:
+
+**A ilha é ilha.** O lago ficou mais fundo (8 a 10 blocos) e corre em volta dela inteira. No ponto mais curto são 21 blocos de água; da casa do barco, uns 30. Não se chega a pé nem aos saltos. A água do meio tem o que ver: o arco de pedra agora está de pé dentro do lago, no meio da travessia, e emoldura a árvore na ida e a casa do barco na volta.
+
+**O que é leve fica pendurado, o que é pesado afundou.** Debaixo do arco há um naufrágio com a lanterna ainda acesa. Entre a ilha e o barco dos achados, o sino da torre que a cheia levou.
+
+**O barco dos achados é o centro da passagem.** A corda com objetos que ficava alta na árvore virou o cordame de um barco parado no meio do caminho. Quem vai da curandeira à rua entra por um bordo e sai pelo outro, com os objetos à altura dos olhos. É o posto da guardiã dos achados. Os 46 pertences da copa continuam na árvore.
+
+**O cais virou casa do barco.** Dois lances de pedra descem o barranco até um galpão sobre a água, com a canoa, os remos e dois degraus que entram no lago. É de lá que se sai para a ilha.
+
+**A margem oeste desce.** Era um paredão reto de sete blocos ao lado da casa do barco. Agora há uma praia de areia, por onde sai da água quem volta da ilha a nado.
+
+O caminho das folhas vai da curandeira à rua por dentro do barco. O campeão de palha foi para o capim entre a rua e a água, onde o percurso ficava 30 segundos sem nada novo.
+
+O texto abaixo descreve a versão anterior e fica como registro.
+
 ## O que foi construído
 
 **A imagem.** Saindo da curandeira, um arco de pedra enquadra o salgueiro dos achados, e um galho dele atravessa o remanso por cima do caminho das folhas. A árvore cresceu de 27 para 46 blocos e floresce do lado do rio, da copa à ponta do galho. Seis raízes descem até o leito dos dois lados da passagem. É o pente: entre elas ficaram um tronco, barris e uma porta inteira.

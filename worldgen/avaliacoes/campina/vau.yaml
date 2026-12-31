@@ -1,50 +1,23 @@
 # Coordenadas locais. Caixas com limite final exclusivo. As metas são do trecho.
+# O que é conta de lugar (ilha só por água, ordem do que se vê, ritmo) mora em pontos/vau.yaml.
 superficie: [860, 1810, 1160, 2110]
-piso:
-  nome: embarcadouro
-  caixa: [974, 1992, 978, 1995]
-  niveis: [62, 63, 64]  # atual e duas cotas para testar o cais elevado
-  materiais: [minecraft:spruce_planks]
-  # Uma passagem exposta de oeste a leste, com dois blocos livres em cima.
-  eixo: x
-travessia:
-  caixa: [950, 1940, 1070, 2090]
-  y: 63
-  bloco: oldstories:giant_lily_pad
-  paradas:
-    curandeira: [985, 2022]
-    norte: [1003, 2014]
-    praca: [1021, 2032]
-    rua: [1046, 2024]
-  # Aviso de direção de arte para passos curtos, sem inferir a física do salto.
-  revisar_acima: 2
 # A pé, na ida e na volta, com o corpo inteiro. Todo lugar com um caminho obrigatório ganha o seu.
 caminhos:
-  folhas:            # da margem da curandeira até a rua, em cima d'água
-    paradas: [[985, 2022], [1003, 2014], [1021, 2032], [1046, 2024]]
-    caixa: [966, 1990, 1064, 2050]
+  travessia:         # da margem da curandeira à rua, de folha em folha, por dentro do barco dos achados
+    paradas: [[985, 2022], [1006, 2037], [1024, 2040], [1043, 2040], [1062, 2042]]
+    caixa: [966, 2004, 1070, 2070]
     y: [62, 76]
     salto: 2
-  ilha:              # do caminho das folhas até embaixo da árvore
-    paradas: [[1003, 2014], [1010, 1998], [1012, 1986]]
-    caixa: [966, 1968, 1064, 2050]
-    y: [62, 76]
-    salto: 2
-  arco:              # do tablado da canoa à árvore, por baixo do arco
-    paradas: [[977, 1994], [994, 1986], [1012, 1986]]
-    caixa: [966, 1968, 1064, 2010]
-    y: [62, 76]
-    salto: 1
-  lanterna:          # da trilha até o tablado da canoa
-    paradas: [[962, 1998], [977, 1998]]
-    caixa: [955, 1984, 984, 2008]
-    y: [62, 76]
+  casa_do_barco:     # da trilha, pelos dois lances, até os degraus que entram na água
+    paradas: [[950, 1981], [964, 1976], [977, 1977]]
+    caixa: [944, 1966, 984, 1988]
+    y: [62, 80]
     salto: 1
 foco:
   nome: achados
-  caixa: [974, 64, 1956, 1054, 118, 2044]
+  caixa: [974, 64, 1956, 1054, 118, 2032]
   bloco: oldstories:river_keepsake
-  # Uma corda horizontal na galeria pode ter peças extras. Preservar as da copa.
+  # Os 46 da copa ficam: são da árvore. O barco dos achados tem os dele.
   suspensao:
     fio: oldstories:willow_rope
     apoios: [minecraft:moss_block, minecraft:oak_wood, minecraft:spruce_wood]
@@ -53,9 +26,9 @@ foco:
   alvo: [1022.5, 78, 1986.5]
   fov: 70
   olhos:
-    entrada: [960.5, 70.62, 1999.5]
-    praca: [1021.5, 64.9, 2032.5]
-    ilha: [1010.5, 65.62, 2001.5]
+    entrada: [958.5, 67.62, 1998.5]
+    barco: [1024.5, 64.62, 2036.5]
+    ilha: [1029.5, 66.62, 1999.5]
 foto:
   ponto: cena_lanterna
   marca: ia0007

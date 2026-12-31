@@ -38,44 +38,40 @@ avulsas:
       veio: corrido
       # A flor sobe pela copa do lado do rio e segue pelo braço na mesma mistura: uma árvore só.
       flor: {folhas: {minecraft:cherry_leaves: 8, minecraft:flowering_azalea_leaves: 1}, para: [-31, 40], quanto: 0.55}
-      # A chegada pela folha do cais; o pé da árvore, com o achado que ninguém veio buscar; o lado da praça.
-      tocos: [[-36, -2], [-9, 3, 0], [2, 13]]
+      # O pé da árvore, com o achado que ninguém veio buscar, e o lado da praça.
+      tocos: [[-9, 3, 0], [2, 13]]
       nepentes: 8
       pendurados: 46                     # os oito achados da forja, um depois do outro (sem `pendura`, é o padrão)
       bracos:
         - linha: [[-1, 15, 1], [-6, 21, 6], [-13, 24, 15], [-19, 22, 25], [-25, 19, 34], [-31, 18, 40]]
           grosso: [3.6, 1.4]
           # Do tronco para a ponta, um de cada lado do caminho das folhas, em vãos desiguais.
-          dentes: [[0.34, -19, 12, 1.9], [0.42, -5, 21, 2.0], [0.62, -27, 20, 1.5], [0.74, -19, 44, 1.7],
-                   [0.80, -31, 27, 1.3], [0.90, -33, 45, 1.5]]
+          dentes: [[0.34, -14, 17, 1.9], [0.42, -5, 21, 2.0], [0.62, -27, 20, 1.5], [0.74, -15, 33, 1.7],
+                   [0.80, -33, 28, 1.3], [0.90, -32, 56, 1.5]]
           # Junto da copa a madeira fica à vista, com céu dos dois lados: é o que diz que o galho é desta árvore.
           tufos: [[0.55, 3, 3.5, 1.8, -3], [0.66, 5, 5.5, 2.6, 3], [0.75, 1, 3.5, 1.8, -6], [0.85, 3, 5.5, 2.6, 0],
                   [0.93, 1, 3, 1.6, 5], [1.0, 1, 4.5, 2.2, -2]]
           cortina: 0.5
           nepentes: 6
           cogumelos: 22
-          presos: [[0, 2, tronco], [2, 4, barris], [3, 5, porta]]
-          altar: {dente: 3, para: north, afasta: 5}
-          varal: {de: [-21, 11], ate: [-21, 26], y: 10, itens: 6}
+          presos: [[0, 2, tronco], [2, 4, barris], [2, 3, porta]]
+          altar: {dente: 3, para: south, afasta: 3}
 
-# Do barranco da curandeira até a rua se vai de folha em folha: o passo entre elas é curto.
+# Do barranco da curandeira até a rua se vai de folha em folha: o passo entre elas é curto. O caminho passa por baixo da ponta
+# do braço, entre os dentes do pente, e fica longe da ilha: nenhuma folha leva até ela. Cada folha procura água livre perto do
+# ponto pedido (raiz, obra e outra folha contam como ocupado).
 nenufares:
-  - {id: folha_da_curandeira, em: [985, 2022], raio: 10, corte: 200}
-  - {id: folha_do_norte, em: [1003, 2014], raio: 9.7, corte: 280}
-  - {id: broto_da_passagem, em: [1009, 2004], raio: 3, corte: 340}
-  - {id: praca_da_agua, em: [1021, 2032], raio: 14, corte: 70, flor: true}
-  - {id: folha_da_rua, em: [1046, 2024], raio: 10, corte: 290}
-  - {id: folha_do_meio, em: [1002, 2050], raio: 9, corte: 160}
-  - {id: folha_do_fundo, em: [1026, 2064], raio: 11, corte: 20, flor: true}
-  # Do tablado da lanterna para a ilha, por baixo do arco. A canoa fica com a água dela, a leste.
-  - {id: broto_do_cais, em: [976, 1988], raio: 3, corte: 60}
-  - {id: folha_da_ilha, em: [978, 1981], raio: 5, corte: 250}
-  - {id: folha_do_rio, em: [1050, 1990], raio: 7, corte: 330}
-  - {id: folha_pequena_a, em: [1004, 2072], raio: 5}
-  - {id: folha_pequena_b, em: [1046, 2046], raio: 5}
-  - {id: folha_pequena_c, em: [990, 2040], raio: 4}
-  - {id: folha_pequena_d, em: [964, 1966], raio: 5}
-  - {id: folha_solta, em: [984, 1956], raio: 6, corte: 100}
+  - {id: folha_da_curandeira, em: [987, 2028], raio: 9, corte: 200}
+  - {id: folha_do_norte, em: [1006, 2037], raio: 10, corte: 280}
+  # No meio fica o barco dos achados (cena varal_dos_achados): entra-se por um bordo e sai-se pelo outro.
+  - {id: folha_da_rua, em: [1043, 2040], raio: 11, corte: 290}
+  - {id: praca_da_agua, em: [1024, 2067], raio: 13, corte: 70, flor: true}
+  # As que só enfeitam: o fundo do remanso e a beira do rio.
+  - {id: folha_do_meio, em: [1000, 2058], raio: 7, corte: 160}
+  - {id: folha_pequena_a, em: [1004, 2074], raio: 5}
+  - {id: folha_pequena_b, em: [1050, 2059], raio: 5}
+  - {id: folha_pequena_c, em: [978, 2008], raio: 4}
+  - {id: folha_solta, em: [984, 1950], raio: 6, corte: 100}
 
 # O bosque que fecha a vista nos altos em volta, para o pedaço não acabar no campo pelado.
 bosques:

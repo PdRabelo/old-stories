@@ -1,42 +1,36 @@
 ideia: >
   O Pente do Rio. A cheia penteia os galhos baixos e deixa ali o que a vila perdeu.
-  Primeiro vejo um braço enorme sobre a água. Da praça percebo que posso passar por baixo.
-  Na ilha procuro de quem são os pertences.
-recorte: Várzea, x=[860,1160), z=[1810,2110). Curandeira → Praça → Ilha, com desvio até a lanterna.
-ler: [docs/CAMPINA_PEDIDO.md, docs/VAU_DIRECAO.md, docs/MESA_ARTE.md]
+  Da curandeira vejo um braço enorme sobre a água e um arco no meio do lago. Atravesso por dentro do barco dos achados.
+  Na ilha, a que só se chega pela água, procuro de quem são os pertences.
+recorte: Várzea, x=[860,1160), z=[1810,2110). Curandeira → folhas → barco dos achados → rua, com a ida a nado da casa do barco à ilha.
+ler: [docs/LUGAR_METODO.md, docs/CAMPINA_PEDIDO.md, docs/VAU_DIRECAO.md]
 fixo:
-  - Preservar os 46 achados suspensos na copa. A corda alta até a galeria só recebe peças adicionais.
-  - Preservar a trilha seca, a passagem por água, o rio principal e a leitura baixa da várzea.
-  - A canoa ausente pertence ao ritual da lanterna. A balsa do norte fica para outra obra, sem navegação nesta passagem.
+  - Preservar os 46 achados suspensos na copa. O barco dos achados tem os dele.
+  - A ilha é ilha. Nenhuma folha, raiz ou pedra pode virar degrau até ela (pontos/vau.yaml mede).
+  - Preservar a trilha seca, o rio principal e a leitura baixa da várzea.
+  - Muitos pontos perto, cada um com o que fazer. O usuário aprovou essa densidade.
   - Respeitar o censo em rascunho. As seis casas aguardam aprovação.
 diretor: >
-  Desenhar em corte o braço do salgueiro, o vão iluminado e a altura do olho no cais antes de dividir a obra.
-  Reservar a silhueta da árvore desde o esboço. Conferir a travessia nos dois sentidos, a pé e sem voo,
-  e a aproximação pela margem. Se a copa dominar a ponto de apagar a água, recuperar primeiro a abertura.
+  Olhar a planta antes de mover qualquer coisa. Conferir a travessia nos dois sentidos, a pé pelas folhas e a nado por baixo do arco.
+  Se a copa dominar a ponto de apagar a água, recuperar primeiro a abertura.
 # A ordem também é a fila de edição. A próxima pessoa recebe o resultado integrado da anterior.
 autores:
   escultor:
     escopo: Relevo local da Várzea. Mudança no rio ou no chão congelado passa pela coordenação.
     tarefa: >
-      Escavar o patamar da lanterna na lateral do barranco e modelar uma margem que enquadre o braço.
-      Testar um corte atravessável com luz de saída onde a encosta permite. Evitar paredões ao redor de toda a ilha.
-    entrega: Cotas do caminho e da água, corte da margem e janela livre para a árvore, vistos da entrada e dois passos ao lado.
+      Dar forma à margem oeste, hoje um degrau reto de pedra para quem vem nadando, sem criar outra subida que esvazie a casa do barco.
+    entrega: Cotas da margem e da água, e a vista de quem volta da ilha.
   arquiteto:
-    escopo: Cena lanterna_de_quem_subiu, marca ia0007 e contatos com a margem. Sem construir casas.
+    escopo: Cenas da passagem (casa do barco, barco dos achados, naufrágio, sino). Sem construir casas.
     tarefa: >
-      Virar a escada ao longo da margem, devolver uma canoa amarrada ao ritual e fazer o último passo chegar a piso seco.
-      A lanterna deve fazer sentido para quem chega pelo caminho, mesmo sem ler o texto da cena.
-    entrega: >
-      Cota e faixa livre no cais x=974…977, z=1992…1994, dois blocos de altura útil, água livre ao lado e acesso ao barril.
-      Indicar o espaço reservado ao paisagista e conferir o alvo da câmera da lanterna.
+      Manter cada cena com função, chegada e silhueta próprias, na bancada e no lugar.
+    entrega: Folha de cada cena, sem infração, e a entrada livre pelos dois bordos do barco.
   paisagista:
-    escopo: Salgueiro, raízes, corda, plantas e manchas de nenúfares da passagem. Encaminhar à Forja só a lacuna visual comprovada.
+    escopo: Salgueiro, raízes, plantas do fundo e folhas da passagem. Encaminhar à Forja só a lacuna visual comprovada.
     tarefa: >
-      Arquear raízes como dentes da correnteza e manter uma fresta de água entre elas.
-      Variar o porte das plantas pelo nível das cheias. Preservar o tablado e testar uma ligação curta de Norte à Praça.
+      Manter o arco e o barco livres de cortina e variar o porte das plantas pelo nível das cheias.
     entrega: >
-      Silhueta à distância, abertura vista da praça e achados identificáveis sob a copa, de dia e à noite.
-      Mostrar onde a vegetação termina junto ao cais e registrar o teste de volta pela trilha seca.
+      Silhueta à distância e achados identificáveis sob a copa, de dia e à noite.
 perguntas:
   - O que chama seu olhar primeiro e para onde você iria andando? Aponte a imagem e a silhueta.
   - O que muda de sentido quando você se aproxima? Que pista conta o que acontece aqui?

@@ -1,15 +1,16 @@
 # Os pontos fixos de foto do pedaço do Vau. Não mudar de lugar: servem para comparar antes e depois.
 itens:
   - {id: vau_primeira_imagem, de: [958, 1996], acima: 2, para: [1024, 66, 1976], hora: manha, visao: 12, por_que: "o que o jogador vê ao atravessar a cortina de folhas"}
-  - {id: vau_remanso, de: [1006, 2050], acima: 2, para: [1024, 78, 1986], hora: tarde, visao: 12, por_que: "em pé num nenúfar, olhando a árvore dos achados"}
+  - {id: vau_remanso, de: [1006, 2042], acima: 2, para: [1024, 78, 1986], hora: tarde, visao: 12, por_que: "em pé num nenúfar, olhando a árvore dos achados"}
   - {id: vau_da_balsa, de: [1050, 1900], acima: 3, para: [1040, 74, 1996], hora: manha, visao: 12, por_que: "quem chega pelo norte vê a vila do outro lado do rio"}
   - {id: vau_rua, de: [1072, 1996], acima: 2, para: [1104, 72, 2024], hora: dia, visao: 12, por_que: "a rua com o salgueiro de teto"}
   - {id: vau_do_alto, de: [1080, 2100], acima: 44, para: [1004, 60, 1984], hora: tarde, visao: 14, por_que: "o anfiteatro inteiro"}
   - {id: vau_noite, de: [958, 2030], acima: 3, para: [1026, 70, 2010], hora: noite, visao: 12, por_que: "folhas e nenúfares acesos"}
-  - {id: vau_achados, de: [1010, 2001], acima: 1, para: [1022, 80, 1986], hora: entardecer, visao: 12, por_que: "embaixo da árvore dos achados, com os objetos pendurados"}
-  - {id: cena_lanterna, de: [979, 2003, 65.5], para: [974, 65, 1993], hora: entardecer, visao: 8, por_que: "a chegada ao patamar e a canoa amarrada"}
-  - {id: cena_lanterna_antiga, de: [955, 1971], acima: 3, para: [951, 65, 1965], hora: entardecer, visao: 8, por_que: "enquadramento original da margem"}
+  - {id: vau_achados, de: [1029, 1999], acima: 2, para: [1022, 80, 1986], hora: entardecer, visao: 12, por_que: "embaixo da árvore dos achados, com os objetos pendurados"}
+  - {id: cena_lanterna, de: [988, 1990, 63.4], para: [969, 67, 1975], hora: entardecer, visao: 10, por_que: "a casa do barco para quem volta da ilha pela água"}
+  - {id: vau_barco, de: [1007, 2036], acima: 2, para: [1024, 68, 2039], hora: dia, visao: 12, por_que: "o barco dos achados para quem atravessa pelas folhas"}
+  - {id: vau_arco, de: [979, 1977], acima: 2, para: [1016, 72, 1980], hora: manha, visao: 12, por_que: "da casa do barco, o arco no meio da água e a ilha atrás"}
   - {id: cena_varal, de: [911, 1996], acima: 2, para: [912, 75, 1988], hora: dia, visao: 8, por_que: "a roupa de quem o rio trouxe"}
-  - {id: cena_campeao, de: [1108, 2033], acima: 2, para: [1111, 69, 2028], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}
+  - {id: cena_campeao, de: [1077, 2014], acima: 2, para: [1069, 65, 2010], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}
   - {id: vau_rua_noite, de: [1072, 1996], acima: 2, para: [1090, 70, 2018], hora: noite, visao: 12, por_que: "as nepentes de lanterna na rua"}
   - {id: vau_canteiro, de: [962, 2006], acima: 2, para: [950, 68, 1997], hora: dia, visao: 8, por_que: "o canteiro de erva da curandeira"}

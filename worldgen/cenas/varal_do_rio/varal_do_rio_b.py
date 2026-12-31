@@ -7,7 +7,7 @@ def construir() -> Obra:
     for x in (-3, 3):
         for y in range(2):
             o.por(x, y, 0, S("stripped_spruce_log", axis="y"))
-    for x, look in enumerate((4, 0, 3, 0, 2), start=-2):
+    for x, look in enumerate((0, 4, 3, 2, 0), start=-2):
         o.por(x, 1, 0, S("oldstories:river_laundry", face="ceiling", facing="north", look=look))
     for x, alto in ((-2, 2), (0, 1)):                                               # as pilhas, por tamanho
         for y in range(alto):

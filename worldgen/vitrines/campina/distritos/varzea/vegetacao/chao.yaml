@@ -1,6 +1,6 @@
 # O chão da várzea: relva molhada com musgo, sombra debaixo dos salgueiros e a rua de barro batido.
 tipos:
-  # O chão batido por quem atravessa: da folha do cais até a árvore, por baixo do arco.
+  # O chão batido por quem chega a nado: da água até o pé da árvore.
   passagem_da_ilha:
     topo: {minecraft:rooted_dirt: 5, minecraft:packed_mud: 3, minecraft:mossy_cobblestone: 2, minecraft:moss_block: 1}
     manchas: 3
@@ -87,6 +87,8 @@ margens:
     faixa: 4
     borda: 2.0
     na_agua: {densidade: 0.26, manchas: 7, grao: 0.3, mistura: {oldstories:river_reed: 6, oldstories:blooming_lily: 3, minecraft:lily_pad: 2}}
+    # O leito: mata de alga em touceiras, com clareiras, e um ou outro pepino aceso para quem mergulha.
+    no_fundo: {de: 3, densidade: 0.34, manchas: 8, grao: 0.35, mistura: {minecraft:kelp: 6, minecraft:seagrass: 6, minecraft:tall_seagrass: 4, minecraft:sea_pickle: 0.7}}
 
 # As nepentes de chão são as lanternas da rua: uma a cada poucos passos, ora de um lado, ora do outro.
 beiras:
@@ -131,5 +133,5 @@ areas:
   - {id: sombra_da_curandeira, tipo: sombra_do_salgueiro, centro: [940, 2004], raio: 22, borda: 6}
   - {id: canteiro_da_curandeira, tipo: canteiro_da_curandeira, centro: [953, 1999], raio: 6, borda: 2}
   - {id: sombra_da_rua, tipo: sombra_do_salgueiro, centro: [1096, 2018], raio: 25, borda: 7}
-  - {id: sombra_dos_achados, tipo: sombra_do_salgueiro, centro: [1016, 1988], raio: 26, borda: 5}
-  - {id: passagem_da_ilha, tipo: passagem_da_ilha, pontos: [[981, 1982], [986, 1981], [993, 1984], [1000, 1985], [1007, 1983], [1013, 1985], [1013, 1988], [1006, 1987], [1000, 1989], [992, 1988], [986, 1985], [981, 1985]], borda: 2}
+  - {id: sombra_dos_achados, tipo: sombra_do_salgueiro, centro: [1024, 1987], raio: 20, borda: 5}
+  - {id: passagem_da_ilha, tipo: passagem_da_ilha, pontos: [[1007, 1983], [1012, 1983], [1017, 1986], [1015, 1990], [1010, 1989], [1007, 1987]], borda: 2}

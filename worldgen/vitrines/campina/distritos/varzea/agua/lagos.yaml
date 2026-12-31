@@ -5,8 +5,9 @@ itens:
     contorno: [[960, 1956], [1000, 1950], [1048, 1952], [1058, 1972], [1056, 1990], [1060, 2012], [1052, 2036], [1058, 2054], [1046, 2074], [1036, 2094],
                [1016, 2096], [1002, 2080], [990, 2062], [982, 2040], [972, 2022], [970, 2002], [966, 1984], [960, 1970]]
     nivel: 62
-    profundidade: 4
+    profundidade: 9                    # fundo o bastante para mergulhar: o que é pesado o rio não devolve, fica lá embaixo
     recorte: 0.6
+    prainhas: [[968, 1993]]            # entre a casa do barco e o barranco: por onde sai da água quem volta da ilha
     ilhotas:
-      # a ilha dos achados
-      - [[986, 1984], [1000, 1974], [1020, 1972], [1036, 1979], [1038, 1994], [1024, 2004], [1004, 2004], [988, 1996]]
+      # a ilha dos achados: água por todos os lados. Do cais são uns 30 blocos a nado, com o arco no meio do caminho.
+      - [[1010, 1981], [1015, 1974], [1026, 1971], [1034, 1977], [1035, 1990], [1031, 2001], [1018, 2003], [1010, 1996]]

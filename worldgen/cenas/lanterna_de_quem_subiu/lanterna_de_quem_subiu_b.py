@@ -13,8 +13,8 @@ def construir() -> Obra:
     o.por(1, 2, 0, S("spruce_fence", **{**CERCA, "west": True}))
     o.por(1, 1, 0, S("lantern", hanging=True, **AR))
     o.por(0, 1, 1, S("tripwire_hook", facing="south", attached=False, powered=False))
-    o.por(0, 0, 2, S("chain", axis="z", **AR))                                      # a amarra, no chão
-    o.por(1, 0, 3, S("chain", axis="x", **AR))
+    o.por(-1, 2, 0, S("spruce_fence", **{**CERCA, "east": True}))
+    o.por(-1, 1, 0, S("oldstories:willow_rope", part="single"))                     # a amarra, cortada
     for x, z, n in ((-1, 0, 4), (-1, 1, 3), (0, 1, 2)):                             # velas gastas: uma por noite de espera
         o.por(x, 0, z, S("candle", candles=n, lit=False, **AR))
     o.por(2, 0, 1, S("spruce_stairs", facing="east", half="bottom", shape="straight", **AR))

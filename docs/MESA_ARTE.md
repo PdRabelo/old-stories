@@ -1,5 +1,7 @@
 # Direção de arte na Mesa
 
+> Para criar ou refazer um lugar, comece pelo [método do lugar](LUGAR_METODO.md). Esta página é a referência das fichas de vista e das medidas de composição.
+
 A unidade de revisão é uma passagem vista pelo jogador. A [ficha do Vau](../worldgen/avaliacoes/campina/arte/vau.yaml) acompanha a saída da curandeira, a praça e a ilha. O objetivo é perceber o salgueiro à distância, ver o remanso e, ao chegar, procurar objetos entre os galhos. A [ficha técnica](../worldgen/avaliacoes/campina/vau.yaml) cuida do embarque, dos saltos, da posição da câmera da lanterna e da preservação dos pertences.
 
 ## Como criar e revisar um lugar

@@ -200,6 +200,12 @@ def test_parcelas_juntam_no_mapa_mae():
     assert e[("a", "leste")] == 20.0
 
 
+@pytest.mark.parametrize("resposta, ok", [("gerados 40", True), ("Generated: 40\n", True), ("Generated: 12", False), ("Chunk inválido: 12,40", False),
+                                          ("Este mundo não tem pacote de mundo.", False), ("", False)])
+def test_resposta_do_gerador_vale_em_qualquer_idioma(resposta, ok):
+    assert recolher.gerou(resposta, 40) is ok
+
+
 def test_arredores_descem_da_borda_ate_o_mar():
     from mesa.terreno.montar import BIOMAS as BM
     mo = mundo.Moldura("m", 1, -8192, -8192, 16384, 16384, 63, 38, -64, 384)

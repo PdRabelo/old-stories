@@ -62,6 +62,17 @@ def test_composicao_com_e_sem_anteparo(p, vitrine):
     assert abs(sum(m["chegada."+k] for k in ("aberto", "perto", "meio", "fundo")) - 100) < .03
 
 
+@pytest.mark.parametrize("piso, aviso", [(6, None), (5, None), (3, "acima do chão"), (8, "dentro de um bloco")])
+def test_camera_fora_da_altura_do_jogador(p, vitrine, piso, aviso):
+    x, y, z = p["vistas"]["chegada"]["olho"]
+    s = co.Cena(p, vitrine.config["tamanho"])
+    t, a, pecas = montagem()
+    pecas.append(("piso", {(int(x), int(y)-8+piso, int(z)): State("minecraft:stone")}))
+    s.da_montagem(vitrine, t, a, pecas)
+    avisos = [k for k in arte.medir(p, s)["avisos"] if "a câmera está" in k]
+    assert [aviso in k for k in avisos] == ([True] if aviso else [])
+
+
 def test_contorno_em_fundo_proximo_e_distante():
     t = np.array([[1, 1 | co.MARCO, 1]], dtype=np.uint8)
     m, _ = co.leitura(t, np.array([[13., 10., 25.]]), t > 1, [3, 15])

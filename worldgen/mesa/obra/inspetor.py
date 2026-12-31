@@ -26,8 +26,10 @@ As verificações:
 
 from __future__ import annotations
 
+import json
 from collections import deque
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 import numpy as np
 
@@ -44,7 +46,7 @@ PLANTAS = {
     "pitcher_plant", "brown_mushroom", "red_mushroom", "sweet_berry_bush", "bush", "firefly_bush",
     "short_dry_grass", "tall_dry_grass", "wildflowers", "pink_petals", "leaf_litter", "oak_sapling",
     "spruce_sapling", "birch_sapling", "jungle_sapling", "acacia_sapling", "dark_oak_sapling", "cherry_sapling",
-    "mangrove_propagule",
+    "mangrove_propagule", "kelp", "kelp_plant", "seagrass", "tall_seagrass", "sea_pickle",
 }
 LAVOURA = {"wheat", "carrots", "potatoes", "beetroots", "torchflower_crop", "pitcher_crop", "melon_stem",
            "pumpkin_stem"}
@@ -101,6 +103,26 @@ def curto(s: State) -> str:
 
 def _tem(c: str, partes) -> bool:
     return any(p in c for p in partes)
+
+
+@lru_cache(None)
+def _da_forja(marca: str) -> frozenset:
+    from ..olho.recursos import MOD_BLOCKS
+    try:
+        mod = json.loads(MOD_BLOCKS.read_text(encoding="utf-8"))["blocks"]
+    except (OSError, KeyError, ValueError):
+        mod = []
+    return frozenset(f"oldstories:{b['id']}" for b in mod if b.get(marca))
+
+
+def flutuantes() -> frozenset:
+    """O que assenta na água: a vitória-régia do jogo e o que a forja registrou com `on_water` (canoa, flor d'água)."""
+    return _da_forja("on_water") | {"lily_pad"}
+
+
+def encadeados() -> frozenset:
+    """A peça que continua no bloco vizinho por desenho: o casco da canoa, a corda com barriga (`sag`)."""
+    return _da_forja("on_water") | _da_forja("sag")
 
 
 def sem_colisao(c: str) -> bool:
@@ -237,6 +259,13 @@ class Formas:
         else:
             from ..olho.recursos import MOD_BLOCKS, _luz_mod
             self.luz_mod = _luz_mod(MOD_BLOCKS)
+
+    def existe(self, nome: str) -> bool:
+        """O jogo (ou o mod) tem este bloco? Sem o jar, não há como saber."""
+        if self.rec is None or nome in ("minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:structure_void"):
+            return True
+        ns, c = nome.split(":", 1)
+        return self.rec.json(f"assets/{ns}/blockstates/{c}.json") is not None
 
     def caixas(self, s: State) -> list[tuple]:
         """Caixas visuais (sem cortar no limite do bloco: uma aba pode passar para o vizinho)."""
@@ -466,6 +495,8 @@ class Inspetor:
 
     def __init__(self, o: Obra, formas: Formas):
         self.o, self.f = o, formas
+        molhado = getattr(o, "nivel_agua", None) is not None
+        self.agua_em: set = (getattr(o, "agua_real", None) or getattr(o, "agua", None) or set()) if molhado else set()
         self.b: dict = {p: s for p, s in o.b.items() if s.name != AR}
         self.terreno: set = set()
         for p, s in o.terreno.items():
@@ -540,10 +571,17 @@ class Inspetor:
                 return False
         return self.apoio(x, h, z) is not None or self.escala(x, h, z)
 
+    def submerso(self, x, h, z) -> bool:
+        """De corpo inteiro debaixo d'água não se anda, nem se bate a cabeça, nem faz escuro: nada-se."""
+        return (x, z) in self.agua_em and h // 2 < self.o.nivel_agua
+
     def valido(self, x, h, z) -> bool:
-        if not self.de_pe(x, h, z):
+        if self.submerso(x, h, z) or not self.de_pe(x, h, z):
             return False
-        if not self.coberto(x, h, z) and h // 2 > self.o.g(x, z) + 2:
+        chao = self.o.g(x, z)
+        if (x, z) in self.agua_em:
+            chao = max(chao, self.o.nivel_agua)              # em cima d'água, o convés e o cais são o chão
+        if not self.coberto(x, h, z) and h // 2 > chao + 2:
             return False                                     # ao ar livre, longe do chão: telhado, peitoril
         return True
 
@@ -579,7 +617,7 @@ class Inspetor:
         for x in range(self.lo[0], self.hi[0] + 1):
             for z in range(self.lo[2], self.hi[2] + 1):
                 for h in range(2 * self.lo[1], 2 * self.hi[1] + 2):
-                    if self.valido(x, h, z) or (self.escala(x, h, z)
+                    if self.valido(x, h, z) or (self.escala(x, h, z) and not self.submerso(x, h, z)
                                                 and all(self.livre(x, h + i, z) for i in range(4))):
                         out.add((x, h, z))
         return out
@@ -588,6 +626,7 @@ class Inspetor:
         """(ida e volta, só ida) a partir da borda da área, no chão."""
         borda = {p for p in pos if (p[0] in (self.lo[0], self.hi[0]) or p[2] in (self.lo[2], self.hi[2]))
                  and not self.coberto(*p)}
+        borda |= {(x, 2 * y + k, z) for x, y, z in self.o.chegadas for k in (0, 1)} & pos
         ida, volta = {}, {}
         frente = {p: [q for q in self.passos(p, pulo) if q in pos] for p in pos}
         tras: dict = {p: [] for p in pos}
@@ -665,7 +704,7 @@ class Inspetor:
                         perto[(x + dx, y, z + dz)] = True
         faltam: dict[str, list] = {}
         for p, s in self.na_area.items():
-            if p in self.terreno:
+            if p in self.terreno or self.submerso(p[0], 2 * p[1], p[2]):
                 continue
             c = curto(s)
             nome = nome_alvo(c)
@@ -719,9 +758,6 @@ class Inspetor:
         viz = lambda d: self.b.get((p[0] + D3[d][0], p[1] + D3[d][1], p[2] + D3[d][2]))  # noqa: E731
         if c in ("oldstories:willow_rope", "oldstories:willow_curtain", "oldstories:hanging_root", "oldstories:hanging_moss"):
             return None if cima or curto(viz("up") or State("minecraft:air")) == c else "peça pendurada sem nada em cima"
-        if c in ("oldstories:hanging_pitcher", "oldstories:river_keepsake") and curto(
-                viz("up") or State("minecraft:air")) == "oldstories:willow_rope":
-            return None                                    # pende da corda
         if c in ("oldstories:wall_lantern", "oldstories:smith_sign", "oldstories:field_herb", "oldstories:hanging_pitcher",
                  "oldstories:river_keepsake", "oldstories:ground_pitcher", "oldstories:shelf_fungus",
                  "oldstories:giant_fiddlehead", "oldstories:healer_herb"):
@@ -729,8 +765,11 @@ class Inspetor:
             if face == "wall":
                 return None if self._face_viz(p, OPOSTO[f]) else "peça de parede sem parede atrás"
             if face == "ceiling":
-                return None if cima else "peça de teto sem bloco em cima"
+                # pende do que a toca: a tábua, a corda, a cerca que faz de nó
+                return None if cima or viz("up") is not None and self._contato(p, s, "up") > 0 else "peça de teto sem nada em cima"
             return None if baixo else "peça sem apoio embaixo"
+        if c == "sea_pickle":
+            return None if _cobre_centro(baixo) else "pepino-do-mar sem apoio embaixo"
         if c in ("lantern", "soul_lantern"):
             if s.get("hanging") == "true":
                 return None if _cobre_centro(cima) else "lanterna pendurada sem bloco em cima"
@@ -773,6 +812,15 @@ class Inspetor:
         self._com_regra = False
         return None
 
+    def nomes(self):
+        """Bloco que o jogo não tem vira buraco em silêncio: `mangrove` no lugar de `mangrove_planks`."""
+        onde: dict = {}
+        for p, s in self.o.b.items():
+            onde.setdefault(s.name, []).append(p)
+        for nome, ps in sorted(onde.items()):
+            if not self.f.existe(nome):
+                self.aviso("soltos", f"inexistente:{nome}", f"o jogo não tem o bloco {nome}: {len(ps)} célula(s) em {_caixa_txt(ps)}")
+
     def soltos(self):
         obra = {p: s for p, s in self.na_area.items() if p not in self.terreno}
         derruba = set()
@@ -784,8 +832,10 @@ class Inspetor:
                 derruba.add(p)
                 self.aviso("soltos", f"derruba:{p[0]},{p[1]},{p[2]}", f"o jogo derruba: {m} ({curto(s)} em "
                            f"{p[0]},{p[1]},{p[2]})")
-        # grupos sem contato com o chão
-        ancora = deque(p for p in self.na_area if p in self.terreno or p[1] <= self.o.g(p[0], p[2]))
+        # grupos sem contato com o chão; o que flutua está preso na água debaixo dele, e a luz invisível não é peça
+        agua = lambda p: (s := self.b.get(p)) is not None and curto(s) == "water"
+        ancora = deque(p for p, s in self.na_area.items() if p in self.terreno or p[1] <= self.o.g(p[0], p[2])
+                       or (curto(s) in flutuantes() and agua((p[0], p[1] - 1, p[2]))))
         presos = set(ancora)
         while ancora:
             p = ancora.popleft()
@@ -795,7 +845,7 @@ class Inspetor:
                 if q in self.na_area and q not in presos and self._contato(p, s, d) > 0:
                     presos.add(q)
                     ancora.append(q)
-        soltos = [p for p in obra if p not in presos and p not in derruba]
+        soltos = [p for p, s in obra.items() if p not in presos and p not in derruba and curto(s) != "light"]
         for g in _agrupar(soltos, _viz_cel):
             nomes: dict[str, int] = {}
             for q in g:
@@ -845,8 +895,9 @@ class Inspetor:
                                 continue
                             q = (p[0] + dx, p[1] + dy, p[2] + dz)
                             t = self.b.get(q)
-                            if t is None or (q, p) in vistos:
-                                continue
+                            if t is None or (q, p) in vistos or curto(t) == "water" or \
+                                    (t.name == s.name and i["curto"] in encadeados()):
+                                continue            # o casco dentro d'água, e a canoa que continua no bloco vizinho
                             for c2 in self.f.info(t)["caixas"]:
                                 c2 = (c2[0] + 16 * dx, c2[1] + 16 * dy, c2[2] + 16 * dz,
                                       c2[3] + 16 * dx, c2[4] + 16 * dy, c2[5] + 16 * dz)
@@ -1013,7 +1064,7 @@ class Inspetor:
             if not s.name.endswith("_stairs") or s.get("half") != "bottom" or (x, y, z) in self.terreno:
                 continue
             h = 2 * y + 2
-            if not self.coberto(x, h, z):
+            if not self.coberto(x, h, z) or self.submerso(x, h, z):
                 continue
             livres = 0
             while livres < 4 and self.livre(x, h + livres, z):
@@ -1023,6 +1074,7 @@ class Inspetor:
                            f"degrau de escada em {x},{y},{z} bate a cabeça ({livres / 2:g} livre)")
 
     def rodar(self) -> Relatorio:
+        self.nomes()
         self.caminho()
         self.soltos()
         self.invasao()

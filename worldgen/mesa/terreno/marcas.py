@@ -525,3 +525,7 @@ def montar_pecas(pl: Plano, c) -> None:
         if ol.blocos:
             pl.pecas.append(Peca(f"lote_{ol.lote}_{ol.id}", ol.blocos, reserve=True))
     pl.pecas = [p for p in pl.pecas if p.blocos]
+    from mesa.obra.encaixe import molhar
+    tz, tx = c.y.shape
+    for p in pl.pecas:
+        molhar(p.blocos, lambda q: 0 <= q[0] < tx and 0 <= q[2] < tz and c.y[q[2], q[0]] < q[1] <= c.agua[q[2], q[0]])

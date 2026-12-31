@@ -66,23 +66,35 @@ def blocos(v, montagem, caixa):
                     a, k, m = u+dx, h+dy, w+dz
                     if x <= a < X and z <= m < Z and k <= c.y[m,a] and not lo[m-z,a-x] <= k <= hi[m-z,a-x]:
                         b.setdefault((a,k,m), pedra)
+    for _, celulas in camadas(v, montagem, caixa):
+        b.update(celulas)
+    return b
+
+
+def camadas(v, montagem, caixa):
+    """[(quem, {pos: State})] do que se põe no chão, na ordem em que o jogo cola um por cima do outro."""
+    from . import manual
+    c, arv, pecas = montagem
+    x, z, X, Z = caixa
+    dentro = lambda p: x <= p[0] < X and z <= p[2] < Z
     if any(rochas.eh_rocha(it) for it in v.terreno):
         for r in rochas.rochas(v.terreno, rochas.Chao(c.y+1), v.vegetacao, (x,z,X-1,Z-1)):
             paleta = rochas.estados(r)
-            for i, j, k, s in zip(r.x, r.y, r.z, r.bloco):
-                if x <= i < X and z <= k < Z:
-                    b[int(i), int(j), int(k)] = paleta[s]
-    for a in arv.plantadas:
+            onde = zip(r.x.tolist(), r.y.tolist(), r.z.tolist())
+            yield f"rocha:{r.id}", {q: paleta[k] for q, k in zip(onde, r.bloco.tolist()) if dentro(q)}
+    for n, a in enumerate(arv.plantadas):
         if not (x <= a.x < X and z <= a.z < Z):
             continue                                       # sem o tronco no recorte, a copa pareceria voar
-        for (i,h,j), s in arv.variantes[a.especie][a.variante].blocks.items():
-            if x <= a.x+i < X and z <= a.z+j < Z:
-                b[a.x+i, a.y+1+h, a.z+j] = s
-    for _, parte in pecas:
-        for pos, s in parte.items():
-            if x <= pos[0] < X and z <= pos[2] < Z:
-                b[pos] = s
-    return b
+        nome = f"folha:{a.grupo}" if a.especie.startswith("nenufar_") else f"arvore:{a.grupo}"
+        if not a.especie.endswith(a.grupo):
+            nome += f"/{n}"                                # sorteada: várias no mesmo grupo
+        yield nome, {p: s for (i, h, j), s in arv.variantes[a.especie][a.variante].blocks.items()
+                     if dentro(p := (a.x+i, a.y+1+h, a.z+j))}
+    for nome, parte in pecas:
+        yield nome, {p: s for p, s in parte.items() if dentro(p)}
+    ox, oz = (v.config["origem_mundo"][k] for k in "xz")
+    for u in manual.unidades(v.pasta):
+        yield f"manual:{u.nome}", {q: s for p, s in u.blocos.items() if dentro(q := (p[0]-ox, p[1], p[2]-oz))}
 
 
 def verificar(v, ficha, b, caixa, r):

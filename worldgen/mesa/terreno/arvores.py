@@ -196,8 +196,20 @@ def salgueiro(sp: dict, rng: Rng) -> Template:
             a.folha_em(x, y - k, z)
         yv = y - comp - 1
         if yv > 1 and a.t.get(x, yv, z) is None and rng.chance(0.6):
-            a.t.set(x, yv, z, State.of("minecraft:vine", up=True, north=False, south=False, east=False, west=False))
+            _cipo_na_ponta(a.t, x, y, z)
     return a.t
+
+
+def _cipo_na_ponta(t: Template, x, y, z):
+    """O cipó pende da última folha do fio que desce de y: o fio pode ter parado antes do comprimento sorteado."""
+    while _eh_folha(t.get(x, y - 1, z)):
+        y -= 1
+    if y - 1 > 1 and t.get(x, y - 1, z) is None:
+        t.set(x, y - 1, z, State.of("minecraft:vine", up=True, north=False, south=False, east=False, west=False))
+
+
+def _eh_folha(s) -> bool:
+    return s is not None and s.name.endswith("_leaves")
 
 
 def gigante(sp: dict, rng: Rng) -> Template:
@@ -237,7 +249,7 @@ def _chorar(t: Template, folha: str, frac: float, rng: Rng):
             t.set(x, y - k, z, _folha(folha))
         yv = y - comp - 1
         if yv > 1 and t.get(x, yv, z) is None and rng.chance(0.6):
-            t.set(x, yv, z, State.of("minecraft:vine", up=True, north=False, south=False, east=False, west=False))
+            _cipo_na_ponta(t, x, y, z)
 
 
 def galhada(sp: dict, rng: Rng) -> Template:
@@ -346,6 +358,7 @@ class _Plantio:
         self.maior = 0.0                 # a maior distância pedida por um tronco já plantado
         self.out = Arvores()
         self.var = {}
+        self.rente: dict[tuple[int, int, int], str] = {}      # o que as plantas sob medida já ocupam rente à água -> bloco
         praia = chao.tipos.index("praia") if "praia" in chao.tipos else -1
         self.proibido = chao.molhado | chao.ingreme | (chao.tipo == praia)
         if getattr(chao, "sem_arvore", None) is not None:
@@ -378,6 +391,11 @@ class _Plantio:
         x, z = min(max(int(x), 0), self.tx - 1), min(max(int(z), 0), self.tz - 1)
         return int(max(self.c.y[z, x], self.c.agua[z, x])) + 1
 
+    def leito(self, x, z):
+        """O primeiro ar ou a primeira água da coluna: em cima do chão, mesmo que ele esteja no fundo do lago."""
+        x, z = min(max(int(x), 0), self.tx - 1), min(max(int(z), 0), self.tz - 1)
+        return int(self.c.y[z, x]) + 1
+
     def sob_medida(self, sid, grupo, x, z, y, t: Template, dist):
         """Uma planta feita para este ponto: um template só dela, sem rotação."""
         nome = f"{sid}_{grupo}"
@@ -385,6 +403,10 @@ class _Plantio:
         self.out.plantadas.append(Plantada(x, z, y, nome, 0, grupo))
         self.troncos.setdefault((x // self.cel, z // self.cel), []).append((x, z, dist))
         self.maior = max(self.maior, dist)
+        for (i, h, j), s in t.blocks.items():
+            q = (x + i, y + 1 + h, z + j)
+            if 0 <= q[0] < self.tx and 0 <= q[2] < self.tz and 0 <= q[1] - self.c.agua[q[2], q[0]] <= 3:
+                self.rente[q] = s.name
 
     def plantar(self, x, z, sid, grupo, rng: Rng, longe_da_agua=3, faixa_agua=None, tipos_chao=None,
                 declive=2):
@@ -422,17 +444,68 @@ def _gigante(p, a, sp, rng):
     x, z = a["em"]
     y = int(p.c.y[z, x])
     livre = [(x0 - x, z0 - z, x1 - x, z1 - z, yl - y - 1) for x0, z0, x1, z1, yl in a.get("livre") or []]
-    t = gigantes.salgueiro({**sp, **(a.get("ajuste") or {})}, rng, lambda dx, dz: p.superficie(x + dx, z + dz) - y - 1, livre)
+    t = gigantes.salgueiro({**sp, **(a.get("ajuste") or {})}, rng, lambda dx, dz: p.superficie(x + dx, z + dz) - y - 1, livre,
+                           lambda dx, dz: p.leito(x + dx, z + dz) - y - 1)
     p.sob_medida(a["especie"], a["id"], x, z, y, t, float(sp.get("distancia", 14)))
 
 
 def _nenufar(p, n) -> bool:
+    """A folha cresce onde há água livre: perto do ponto pedido, sem pisar em raiz, em pedra de obra nem em outra folha. Anda uns
+    passos e, se for preciso, encolhe um pouco. `fixa: true` na ficha põe exatamente ali."""
     x, z = n["em"]
     if not p.c.molhado[z, x]:
         p.out.notas.append(f"nenúfar {n['id']}: ({x}, {z}) não é água")
         return False
+    if not n.get("fixa"):
+        lugar = _agua_livre(p, n)
+        if lugar is None:
+            p.out.notas.append(f"nenúfar {n['id']}: não há água livre para um raio de {n.get('raio', 7)} perto de ({x}, {z}); ficou de fora")
+            return False
+        (x, z), raio = lugar
+        if [x, z] != list(n["em"]) or raio != n.get("raio", 7):
+            p.out.notas.append(f"nenúfar {n['id']}: de {tuple(n['em'])} para ({x}, {z}), raio {raio:g}, para não disputar lugar")
+            n = {**n, "em": [x, z], "raio": raio}
     p.sob_medida("nenufar", n["id"], x, z, int(p.c.agua[z, x]), gigantes.nenufar(n, Rng(p.sem, "nenufar", n["id"])), 1.0)
     return True
+
+
+def _agua_livre(p, n):
+    """((x, z), raio) mais perto do que a ficha pede em que a folha inteira cabe, ou None."""
+    x0, z0 = n["em"]
+    r0 = float(n.get("raio", 7))
+    y = int(p.c.agua[z0, x0]) + 1
+    graus = n.get("corte")
+    k = max(3, int(r0 * 0.7))
+    opcoes = sorted((math.hypot(dx, dz) + 3 * e, e, dx, dz) for dx in range(-k, k + 1) for dz in range(-k, k + 1)
+                    for e in np.arange(0, r0 * 0.25 + 0.01, 0.5) if math.hypot(dx, dz) <= k)
+    formas = {}
+    reserva = getattr(p, "obra_na_agua", None)
+    if reserva is None and getattr(p.c, "sem_arvore", None) is not None:
+        reserva = p.c.sem_arvore.copy()                     # a folga de árvore em volta da obra é de 3; a folha chega a 1 dela
+        for eixo in (0, 1):
+            reserva &= np.roll(p.c.sem_arvore, 2, eixo) & np.roll(p.c.sem_arvore, -2, eixo)
+        p.obra_na_agua = reserva
+
+    def livre(x, z):
+        if not (0 <= x < p.tx and 0 <= z < p.tz) or not p.c.molhado[z, x] or int(p.c.agua[z, x]) + 1 != y or reserva is not None and reserva[z, x]:
+            return False
+        if (x, y, z) in p.rente or any(p.rente.get((x, y + h, z), "").endswith(("_log", "_wood", "_planks")) for h in (1, 2)):
+            return False
+        return not any(p.rente.get((x + i, y, z + j)) == gigantes.forja.FOLHA for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    ok: dict = {}
+
+    def cabe(q):
+        if q not in ok:
+            ok[q] = livre(*q)
+        return ok[q]
+    for _, e, dx, dz in opcoes:
+        r = r0 - float(e)
+        cel = formas.get(r)
+        if cel is None:
+            cel = formas[r] = sorted(gigantes.forja.folha_gigante(r, graus), key=lambda c: -(c[0] ** 2 + c[1] ** 2))     # a beirada decide logo
+        if all(cabe((x0 + dx + i, z0 + dz + j)) for i, j in cel):
+            return (x0 + dx, z0 + dz), r
+    return None
 
 
 def refazer_gigantes(chao, arv: Arvores, veg: dict, vitrine_id: str, caixa) -> Arvores:

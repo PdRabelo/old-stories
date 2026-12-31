@@ -7,7 +7,9 @@ leem o chão por `o.g(x, z)` e, quando a obra for posta no mapa do E3, o mesmo a
 
 from __future__ import annotations
 
-from .kit import DIRS, OPOSTO, Obra, S
+from osw.build.shapes import is_full
+
+from .kit import AR, DIRS, OPOSTO, Obra, S
 
 # O lugar de verdade (E4, obra/lugar.py): quando a obra roda no mapa, o chão vem daqui em vez do terreno de teste.
 # Um objeto com chao(x, z) -> y local ou None (fora do mapa: fica o de teste) e molhado(x, z) -> bool.
@@ -41,6 +43,19 @@ def terreno_de_teste(o: Obra, altura, x0, x1, z0, z1, fundo=None):
                 o.terreno[(x, y, z)] = S("dirt")
             for y in range(g - 4, fundo - 1, -1):
                 o.terreno[(x, y, z)] = S("stone")
+
+
+def agua_de_teste(o: Obra, nivel: int, so=None):
+    """Enche de água o terreno de teste até `nivel` (y local) nas colunas mais baixas que ele (ou nas de `so`), e diz ao assento
+    onde a obra pede água. O leito pintado é só da bancada: no lugar, o leito é o de lá."""
+    agua = {c for c, y in o.chao_teste.items() if y < nivel} if so is None else set(so)
+    o.nivel_agua, o.agua = nivel, agua
+    for (x, z), g in o.chao.items():
+        if (x, z) in agua and g < nivel:
+            if LUGAR is None:
+                o.terreno[x, g, z] = S("gravel") if o.ruido("leito_de_teste", x, z, 3.0) > 0.5 else S("mud")
+            for y in range(g + 1, nivel + 1):
+                o.terreno[x, y, z] = S("water", level=0)
 
 
 def _cortar(o: Obra, x, z, acima_de):
@@ -139,6 +154,60 @@ def estacas(o: Obra, pontos, y_topo, material=None, ate=None):
         fim = o.g(x, z) if ate is None else ate
         for y in range(fim + 1, y_topo + 1):
             o.por(x, y, z, material)
+
+
+APAGA = ("candle", "campfire")                       # com água dentro, a chama morre: quem põe na água decide
+
+
+def molhar(blocos: dict, agua) -> int:
+    """Dá água às peças que não enchem o bloco e estão dentro d'água (`agua(p)`: ali, sem a obra, é água). Sem isto cada uma
+    abre uma bolha de ar. Fica seca a que tem ar da obra ao lado ou embaixo (o casco de um barco): molhada, ela vazaria."""
+    def tem_agua(q):
+        s = blocos.get(q)
+        return agua(q) if s is None else s.name == "minecraft:water" or s.get("waterlogged") == "true"
+    from .inspetor import _da_forja
+    da_forja, muda = _da_forja("waterlog"), {}
+    for p, s in blocos.items():
+        seco = s.get("waterlogged") == "false" or s.get("waterlogged") is None and s.name in da_forja
+        if not seco or not agua(p) or any(k in s.name for k in APAGA):
+            continue
+        x, y, z = p
+        lados = [(x + dx, y, z + dz) for dx, dz in DIRS.values()]
+        seca = any((q := blocos.get(v)) is not None and q.name == AR and agua(v) for v in [*lados, (x, y - 1, z)])
+        if not seca and any(tem_agua(v) for v in [*lados, (x, y + 1, z)]):
+            muda[p] = s.with_(waterlogged=True)
+    blocos.update(muda)
+    return len(muda)
+
+
+def rejunte(o: Obra, ate: int = 2) -> int:
+    """Fecha com terra a vala que sobra entre uma parede e o barranco: a coluna aberta com parede de um lado e chão mais alto
+    do outro, a até `ate` blocos de cada um. Sobe até o mais baixo dos dois, e só enquanto a parede for maciça (porta e
+    janela seguem livres). Poça presa na vala também some. Rode no fim da obra, quando ela encosta em encosta. Devolve quantas colunas subiu."""
+    feito = {(x, z) for (x, y, z), s in o.b.items() if s.name != AR}
+    beira = {(x + i, z + k) for x, z in feito for i in range(-ate, ate + 1) for k in range(-ate, ate + 1)} - feito
+    cheio = lambda x, y, z: (s := o.b.get((x, y, z))) is not None and is_full(s)
+    sobe = {}
+    for x, z in sorted(beira):
+        g = o.g(x, z)
+        for dx, dz in DIRS.values():
+            p = next((k for k in range(1, ate + 1) if (x + k * dx, z + k * dz) in feito), None)
+            if p is None:
+                continue
+            w, topo = (x + p * dx, z + p * dz), g
+            while cheio(w[0], topo + 1, w[1]):
+                topo += 1
+            s = o.b.get((w[0], topo + 1, w[1]))
+            topo += topo > g and s is not None and s.name.endswith("_slab")       # a cabeça do muro
+            altos = [o.g(x - k * dx, z - k * dz) for k in range(1, ate + 1) if (x - k * dx, z - k * dz) not in feito]
+            alvo = min(topo, max(altos, default=g))
+            if alvo > sobe.get((x, z), g):
+                sobe[x, z] = alvo
+    for (x, z), alvo in sobe.items():
+        for y in range(o.g(x, z) + 1, alvo + 1):
+            o.por(x, y, z, S("grass_block", snowy=False) if y == alvo else S("dirt"))
+        o.chao[(x, z)] = alvo
+    return len(sobe)
 
 
 def _cheio(fam):

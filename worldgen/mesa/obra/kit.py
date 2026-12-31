@@ -86,6 +86,7 @@ PAPEIS = {
     "corda": ("willow_rope", ("part",), None),
     "corda_esticada": ("willow_rope_line", ("axis", "part"), None),
     "varal": ("river_laundry", ("face", "facing", "look"), None),
+    "canoa": ("river_canoe", ("face", "facing", "look"), None),                    # look 0 proa a 5 popa, um por bloco
     "cortina_salgueiro": ("willow_curtain", ("part",), None),
     "folha_nenufar": ("giant_lily_pad", ("north", "south", "east", "west", "vein"), None),
     "nenufar_flor": ("blooming_lily", ("face", "facing", "look"), None),           # no ar logo acima da água
@@ -148,6 +149,8 @@ class Obra:
         # cômodos reservados: o que tentou entrar num cômodo sem ser dele (telhado, forro, alvenaria, chaminé,
         # desgaste) é barrado por `por` e fica aqui; o inspetor lista cada um (MESA_INSPETOR.md 3.1)
         self.invasoes: list[tuple[str, tuple[int, int, int], str]] = []
+        # por onde se entra quando não é pelo chão em volta: a folha que encosta no bordo, o bote. (x, y dos pés, z)
+        self.chegadas: list[tuple[int, int, int]] = []
         self._atual: str | None = None                  # o cômodo do `with o.em(nome)` em curso
         # postos: onde um NPC fica de pé na obra (atrás do balcão, na porta da oficina). nome -> (x, y, z, olhar);
         # y = o bloco dos pés. A história põe o NPC do ocupante no posto (mesa/postos.py, HISTORIA_MODELO.md 9)
@@ -271,6 +274,11 @@ class Obra:
         if lado not in DIRS:
             raise ValueError(f"posto {nome}: olhar '{olhar}' (use south, north, east ou west)")
         self.postos[nome] = (int(x), int(y), int(z), lado)
+
+    def chegada(self, x: int, y: int, z: int):
+        """Aqui se chega por fora, sem pisar no chão da obra (de uma folha, de um bote, a nado). O inspetor anda a partir dali; quem
+        prova que se chega de verdade é a conta do lugar (`mesa avaliar`, `mesa pontos`)."""
+        self.chegadas.append((int(x), int(y), int(z)))
 
     def aceitar(self, chave: str, motivo: str):
         """Aceita um aviso do inspetor (a chave que ele imprime), com o motivo escrito."""

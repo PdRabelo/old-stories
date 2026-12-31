@@ -35,9 +35,14 @@ _CHEIO = {"brick": "bricks", "deepslate_tile": "deepslate_tiles", "stone_brick":
           "cobblestone": "cobblestone", "mossy_cobblestone": "mossy_cobblestone", "andesite": "andesite",
           "polished_andesite": "polished_andesite", "tuff_brick": "tuff_bricks", "deepslate_brick": "deepslate_bricks",
           "granite": "granite", "blackstone": "blackstone", "polished_blackstone_brick": "polished_blackstone_bricks"}
+_CHEIO |= {m: f"{m}_planks" for m in ("birch", "jungle", "acacia", "mangrove", "cherry", "bamboo", "crimson", "warped",
+                                      "pale_oak")}
+_CHEIO |= {k: f"{k}s" for k in ("end_stone_brick", "mossy_stone_brick", "nether_brick", "prismarine_brick", "red_nether_brick")}
+_CHEIO |= {k: f"{k}_block" for k in ("purpur", "quartz")}
 
 
 def cheio(familia: str) -> str:
+    """O bloco inteiro da família (as 56 que o jogo tem; `tests/test_mesa_agua.py` confere uma a uma)."""
     return _CHEIO.get(familia, familia)
 
 
@@ -146,9 +151,10 @@ class Telhado:
 
     # ------------------------------------------------------------------ blocos
     def assentar(self, o: Obra, contorno: str | None = None, onde=("empena", "cumeeira", "espigao"),
-                 troca=None, cap=True):
+                 troca=None, cap=True, troca_enchimento=False):
         """Põe o telhado na obra. contorno: a família da borda (stone_brick, cobblestone...); onde: em que bordas
-        ela entra (empena, cumeeira, espigao, beiral). troca(x, y, z, State) -> State para remendos."""
+        ela entra (empena, cumeeira, espigao, beiral). troca(x, y, z, State) -> State para remendos; com
+        troca_enchimento ela vale também para o bloco que aparece entre dois degraus de uma água íngreme."""
         T = self.superficie()
         for (x, z), t in T.items():
             v = self.dono[(x, z)]
@@ -180,7 +186,8 @@ class Telhado:
             fundo = y
             for yy in range(y - 1, y_viz, -1):
                 if o.comodo_em(x, yy, z) is None:                        # o enchimento não entra em cômodo
-                    o.por(x, yy, z, S(cheio(v.telha)))
+                    miolo = S(cheio(v.telha))
+                    o.por(x, yy, z, troca(x, yy, z, miolo) if troca and troca_enchimento else miolo)
                 fundo = yy
             if v.forro is not None and t > 2 * (v.beiral + 1):           # o beiral fica só com a telha
                 fundo -= 1

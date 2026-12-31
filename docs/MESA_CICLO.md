@@ -1,5 +1,8 @@
 # Uma passagem por vez
 
+> A volta comum, de um agente só, é a do [método do lugar](LUGAR_METODO.md). Este ciclo, com papéis e crítico cego, custa mais: use-o quando a
+> dúvida for de gosto e a folha de fotos não decidir.
+
 A direção começa com uma pergunta sobre a experiência. No Vau, quando o jogador sai da curandeira, o que o faz querer atravessar a água até aquela árvore em particular?
 
 O [método do mundo](MUNDO_METODO.md#9-trabalho-em-paralelo) continua responsável pelas aprovações. O ciclo organiza o trabalho dentro de uma passagem e guarda as evidências. Para retomar o estudo externo do Vau na raiz do projeto, rode `.\mesa.cmd ciclo vau --serie arco --tarefa`. O painel de direção da Mesa também mostra a vez e a próxima ação.

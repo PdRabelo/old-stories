@@ -93,8 +93,8 @@ def revisao(v) -> str:
     from . import mundo
     raiz = PENDENTE.parents[2]
     arquivos = [mundo.PASTA / "mundo.yaml", mundo.PASTA / "continente.npz"]
-    for pasta in (raiz / "mesa" / "terreno", raiz / "osw"):
-        arquivos.extend(sorted(pasta.rglob("*.py")))
+    for pasta in (raiz / "mesa" / "terreno", raiz / "mesa" / "obra", raiz / "osw", raiz / "cenas"):
+        arquivos.extend(a for a in sorted(pasta.rglob("*.py")) if a.name not in ("inspetor.py", "detalhe.py"))       # estes julgam, não põem bloco
     h = hashlib.sha256()
     for pasta in mundo.pastas(v):
         h.update(mundo.digest(pasta).encode())

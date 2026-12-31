@@ -13,6 +13,7 @@ A biblioteca fica em worldgen/cenas/, fora das vitrines, porque serve a todas as
     mexe: a lona que bate e as galinhas soltas      # o que se move, faz som ou luz
 
     python -m mesa cenas                       # a biblioteca e onde cada versão já está
+    python -m mesa cenas ver carroca_tombada_a # o que o inspetor e as leis acusam, e as fotos (o laço curto de quem escreve)
     python -m mesa cenas sugerir --quantas 6   # propõe lugares na mesa; o usuário aceita ou descarta na página
 
 Uma cena no mapa é uma marca `posicao` com `alvo: cena:<versão>`. Nunca é sorteio uniforme: todo lugar sai de um motivo
@@ -123,6 +124,36 @@ def folha(destino: Path, so: str | None = None) -> Path:
     destino.parent.mkdir(parents=True, exist_ok=True)
     F.empilha(linhas).save(destino)
     return destino
+
+
+def ver(versao: str, destino: Path, tamanho=(960, 540)) -> tuple[list[str], str, dict]:
+    """A versão na bancada, com o chão de teste dela: o que o inspetor e as leis do lugar acusam, e as fotos na altura de quem
+    chega. As vistas saem do `VISTAS` do arquivo ({nome: {olho, alvo, fov, noite}}, em coordenada da obra) ou de três de praxe."""
+    from . import leis
+    from .externa import fotografar
+    from .obra import carregar_modulo, construir
+    from .obra.detalhe import linha
+    from .obra.encaixe import molhar
+    from .obra.inspetor import inspecionar
+    from .obra.kit import S
+    from .olho.recursos import Recursos
+    arq = arquivo(versao)
+    if arq is None:
+        raise ErroCena(f"não há cena {versao}")
+    o, b = construir(arq)
+    xs, ys, zs = zip(*b)
+    chao = dict(o.terreno) or {(x, -1, z): S("grass_block", snowy=False) for x in range(min(xs) - 6, max(xs) + 7)
+                               for z in range(min(zs) - 6, max(zs) + 7)}
+    molhar(o.b, lambda p: (s := chao.get(p)) is not None and s.name == "minecraft:water")      # como a montagem faz
+    b = {p: o.b[p] for p in b}
+    lg = leis.Lugar.montar(chao, [(versao, dict(o.b))], solo=o.g)
+    achados = [f"inspetor: {a.texto}  ({a.chave})" for a in inspecionar(o, Recursos()).avisos] + [i.linha() for i in leis.Juiz(lg).julgar()]
+    cx, cz, r = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2, max(max(xs) - min(xs), max(zs) - min(zs), max(ys)) / 2 + 5
+    vistas = getattr(carregar_modulo(arq), "VISTAS", None) or {
+        "frente": dict(olho=[cx + r * .7, 2.6, cz + r * 1.3], alvo=[cx, max(ys) * .4, cz]),
+        "costas": dict(olho=[cx - r * .8, 2.6, cz - r * 1.2], alvo=[cx, max(ys) * .4, cz]),
+        "alto": dict(olho=[cx + r, max(ys) + r, cz + r], alvo=[cx, 0, cz])}
+    return achados, linha(o), fotografar({**{p: s for p, s in chao.items() if p not in o.b}, **b}, vistas, destino, tamanho)
 
 
 # ---------------------------------------------------------------- onde

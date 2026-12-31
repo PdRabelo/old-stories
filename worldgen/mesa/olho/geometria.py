@@ -204,6 +204,12 @@ def cor_noite(bloco: float, ceu: float) -> np.ndarray:
 
 # ============================================================ montagem
 
+def _molhado(s) -> bool:
+    """Água, ou bloco com água dentro: entre os dois não há superfície."""
+    return s is not None and (s.name in ("minecraft:water", "minecraft:kelp", "minecraft:kelp_plant", "minecraft:seagrass",
+                                         "minecraft:tall_seagrass") or s.get("waterlogged") == "true")
+
+
 class Montador:
     def __init__(self, rec: Recursos):
         self.rec = rec
@@ -351,6 +357,8 @@ class Montador:
         curto = info["curto"]
         if curto in ("water", "lava"):
             return self._fluido(pos, s, curto)
+        if _molhado(s):
+            self._fluido(pos, s, "water")                       # a água que está dentro do bloco alagado
         if curto.endswith("chest") and curto != "chest_minecart":
             return self._bau(pos, s, curto)
         if curto.endswith("_bed"):
@@ -516,14 +524,13 @@ class Montador:
 
     # ---------------------------------------------------- especiais
     def _fluido(self, pos, s, curto):
-        acima = self.blocos.get((pos[0], pos[1] + 1, pos[2]))
-        h = 16 if acima is not None and acima.name == s.name else 14.2
-        tex = self.rec.textura(f"minecraft:block/{curto}_still")
         lava = curto == "lava"
+        mesmo = (lambda o: o is not None and o.name == "minecraft:lava") if lava else _molhado
+        h = 16 if mesmo(self.blocos.get((pos[0], pos[1] + 1, pos[2]))) else 14.2
+        tex = self.rec.textura(f"minecraft:block/{curto}_still")
         for face, d in DIRS.items():
             q = (pos[0] + d[0], pos[1] + d[1], pos[2] + d[2])
-            o = self.blocos.get(q)
-            if q in self.opaco or (o is not None and o.name == s.name):
+            if q in self.opaco or mesmo(self.blocos.get(q)):
                 continue
             f, t = [0, 0, 0], [16, h, 16]
             P = _cantos(f, t, face)

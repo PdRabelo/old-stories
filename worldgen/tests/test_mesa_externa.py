@@ -44,10 +44,10 @@ def test_empate_de_profundidade_vale_a_camada_de_cima():
     assert (im == (0, 255, 0)).all()
 
 
-def test_olho_confere_a_passagem_depois_de_sobrepor_as_pecas(monkeypatch):
+def test_olho_confere_a_passagem_depois_de_sobrepor_as_pecas(monkeypatch, tmp_path):
     monkeypatch.setattr(externa, "cena_terreno", lambda *args: {})
     monkeypatch.setattr(externa.vaos, "camaras", lambda v: [])
-    v = SimpleNamespace(terreno=[])
+    v = SimpleNamespace(terreno=[], pasta=tmp_path, config={"origem_mundo": {"x": 0, "z": 0}})
     arv = SimpleNamespace(plantadas=[])
     caixa = [0, 0, 3, 1]
     piso = {(x, 63, 0): State("minecraft:spruce_planks") for x in range(3)}
@@ -85,7 +85,7 @@ def _achados():
     return v, av, {**cfg["especies"][av["especie"]], **av["ajuste"]}
 
 
-def test_pente_preserva_a_copa_com_o_varal_adicional():
+def test_pente_preserva_os_46_achados_da_copa():
     v, av, sp = _achados()
     rng = Rng(seed("mesa", v.semente, "arvores") & 0x7fffffff, "avulsa", av["id"])
     livre = [(x-1022, z-1986, X-1022, Z-1986, y-65) for x,z,X,Z,y in av["livre"]]
@@ -100,8 +100,7 @@ def test_pente_preserva_a_copa_com_o_varal_adicional():
         assert h > y+1
         apoio = t.blocks[x,h,z].name
         presos[apoio] = presos.get(apoio,0) + 1
-    assert presos == {"minecraft:moss_block": 46, "minecraft:spruce_fence": 4}      # e duas lanternas no fio
-    assert any(s.name == "oldstories:willow_rope_line" for s in t.blocks.values())
+    assert presos == {"minecraft:moss_block": 46}                  # o varal virou lugar próprio (cena varal_dos_achados)
 
 
 def test_braco_e_dado_da_ficha_e_serve_em_outra_arvore():

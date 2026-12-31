@@ -77,7 +77,22 @@ def ligar_colunas(blocos: dict) -> None:
     for (x, y, z), s in list(blocos.items()):
         if s.name in COLUNAS:
             cima, baixo = (getattr(blocos.get((x, y + d, z)), "name", None) == s.name for d in (1, -1))
-            blocos[(x, y, z)] = s.with_(part="middle" if cima and baixo else "base" if cima else "top" if baixo else "single")
+            n = blocos.get((x, y - 1, z))
+            preso = s.name == CORDA and n is not None and n.get("face") == "ceiling"        # a corda de um bloco só vai até o que pende
+            blocos[(x, y, z)] = s.with_(part="middle" if cima and baixo else "base" if cima or preso and not baixo else "top" if baixo else "single")
+
+
+# as nove peças do lótus gigante, um bloco acima da folha: (dx, dz, facing, look)
+LOTUS_PARTES = ((0, 0, "north", 0),
+                (0, -2, "north", 1), (2, 0, "east", 1), (0, 2, "south", 1), (-2, 0, "west", 1),
+                (-1, -1, "north", 2), (1, -1, "east", 2), (1, 1, "south", 2), (-1, 1, "west", 2))
+
+
+def lotus_em_volta(p: tuple, s: State) -> list[tuple[tuple, dict]]:
+    """As outras oito peças da flor a que esta pertence: [(posição, propriedades)]."""
+    x, y, z = p
+    eu = next(((dx, dz) for dx, dz, f, k in LOTUS_PARTES if str(k) == s.get("look") and (k == 0 or f == s.get("facing"))), (0, 0))
+    return [((x + dx - eu[0], y, z + dz - eu[1]), {"name": LOTUS, "look": str(k)}) for dx, dz, _, k in LOTUS_PARTES if (dx, dz) != eu]
 
 
 def folha_gigante(raio: float, corte: float | None) -> dict:

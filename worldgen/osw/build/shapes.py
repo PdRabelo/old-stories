@@ -1,7 +1,7 @@
 """Solver de formas: estados que o jogo NÃO recalcula quando coloca um template na geração.
 
-Escadas (cantos internos e externos), cercas, vidraças, grades e muros (conexões), sempre com
-waterlogged=false. As regras seguem as do jogo (StairBlock.getStairsShape, FenceBlock, IronBarsBlock,
+Escadas (cantos internos e externos), cercas, vidraças, grades e muros (conexões); a água de dentro da
+peça não muda. As regras seguem as do jogo (StairBlock.getStairsShape, FenceBlock, IronBarsBlock,
 WallBlock), simplificadas onde a diferença não aparece num template.
 """
 
@@ -75,25 +75,30 @@ def _stair_shape(blocks, pos, s: State) -> str:
     return "straight"
 
 
+def _molhado(s: State) -> bool:
+    """Quem veio com água dentro continua com ela: secar aqui abria bolsa de ar em toda escada debaixo d'água."""
+    return s.get("waterlogged") == "true"
+
+
 def solve(blocks: dict):
     """Resolve todas as formas no lugar (blocks: (x, y, z) -> State)."""
     updates = {}
     for pos, s in blocks.items():
         x, y, z = pos
         if is_stairs(s):
-            updates[pos] = s.with_(shape=_stair_shape(blocks, pos, s), waterlogged=False)
+            updates[pos] = s.with_(shape=_stair_shape(blocks, pos, s), waterlogged=_molhado(s))
         elif is_fence(s):
             conn = {}
             for d, (dx, dz) in DIRS.items():
                 n = blocks.get((x + dx, y, z + dz))
                 conn[d] = is_fence(n) or is_gate(n) or is_full(n)
-            updates[pos] = s.with_(**conn, waterlogged=False)
+            updates[pos] = s.with_(**conn, waterlogged=_molhado(s))
         elif is_pane(s):
             conn = {}
             for d, (dx, dz) in DIRS.items():
                 n = blocks.get((x + dx, y, z + dz))
                 conn[d] = is_pane(n) or is_full(n) or is_wall(n)
-            updates[pos] = s.with_(**conn, waterlogged=False)
+            updates[pos] = s.with_(**conn, waterlogged=_molhado(s))
         elif is_wall(s):
             conn = {}
             for d, (dx, dz) in DIRS.items():
@@ -105,7 +110,7 @@ def solve(blocks: dict):
             up = not straight or (above is not None and not above.name.endswith(":air"))
             tall = above is not None and is_full(above)
             props = {d: ("tall" if tall else "low") if c else "none" for d, c in conn.items()}
-            updates[pos] = s.with_(**props, up=up, waterlogged=False)
+            updates[pos] = s.with_(**props, up=up, waterlogged=_molhado(s))
         elif s.name.endswith("_slab") or s.name.endswith("_trapdoor") or s.name.endswith("lantern") \
                 or s.name.endswith("ladder") or s.name.endswith("_chain") or s.name == "minecraft:chain":
             if s.get("waterlogged") is None:

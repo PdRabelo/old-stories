@@ -107,6 +107,11 @@ def medir(p, cena):
         m, imagem = composicao.leitura(*cena.projetar(nome, p["alcance"]), p["planos"])
         medidas.update({f"{nome}.{k}": x for k, x in m.items()})
         vistas.append(dict(nome=nome, olho=vista["olho"], intencao=vista["intencao"], imagem=imagem))
+        # em pé são 1,62; o degrau e a laje dão a folga. Câmera no ar aprova uma vista que ninguém tem
+        pes = cena.pes(vista["olho"])
+        if pes is not None and not 0 <= pes <= 2.7:
+            avisos.append(f"{nome} · a câmera está {f'{pes:g} acima do chão' if pes > 0 else 'dentro de um bloco'}. "
+                          "Pôr os olhos onde o jogador passa (chão + 1,62).")
         if not m["marco"]:
             avisos.append(f"{nome} · marco sem amostras visíveis. Conferir caixa, materiais, alcance e obstáculos.")
         amostras = [m]

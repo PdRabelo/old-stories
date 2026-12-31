@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import time
 from pathlib import Path
@@ -139,6 +140,11 @@ def preparar_gabarito(save: Path, destino: Path) -> None:
     shutil.copytree(save / "oldstories" / "worldgen", destino / "oldstories" / "worldgen")
 
 
+def gerou(resposta: str, quantos: int) -> bool:
+    """A resposta do comando termina no total de chunks. O texto em volta muda com o idioma do servidor."""
+    return re.search(rf"(?<![\d,-]){quantos}$", resposta.strip()) is not None
+
+
 def gerar_gabarito(save: Path, chunks) -> Path:
     from .jogo import ServidorMesa
     s = ServidorMesa(GABARITO)
@@ -147,8 +153,9 @@ def gerar_gabarito(save: Path, chunks) -> Path:
     s.ligar()
     try:
         for i in range(0, len(chunks), 40):
-            r = s.cmd("oldstories wg gerar " + " ".join(f"{x},{z}" for x, z in chunks[i:i + 40]))
-            if "gerados" not in r:
+            lote = chunks[i:i + 40]
+            r = s.cmd("oldstories wg gerar " + " ".join(f"{x},{z}" for x, z in lote))
+            if not gerou(r, len(lote)):
                 raise RuntimeError(f"o gabarito não gerou os chunks: {r}")
         s.cmd("save-all flush")
     finally:

@@ -140,6 +140,15 @@ class Cena:
             for pos, s in blocos.items():
                 por(*pos, s)
 
+    def pes(self, olho):
+        """Quanto há entre os olhos e o que os sustenta (chão, folha, convés ou água). None: mergulhado, ou sem apoio na grade."""
+        x, y, z = np.floor(olho).astype(int) - self.inicio
+        coluna = self.grade[:y+1, z, x] & 7
+        apoio = np.flatnonzero((coluna != AR) & (coluna != FLORA))
+        if coluna[-1] == AGUA:
+            return None
+        return round(float(olho[1] - (self.inicio[1] + apoio[-1] + 1)), 2) if len(apoio) else None
+
     def projetar(self, camera, alcance):
         """Primeira superfície e projeção isolada do marco nos mesmos raios, passo de meio bloco."""
         olho, d = self.cameras[camera]

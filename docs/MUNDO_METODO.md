@@ -191,7 +191,7 @@ fazer, com o mesmo propósito de outra sem explicar, com texto copiado da vizinh
 o usuário põe `estado: aprovado`; antes disso nenhuma casa do lugar passa de `ficha`. Depois, `mesa censo <id> --criar`
 escreve as fichas das casas e dos moradores.
 
-## 6. Cenas pequenas
+## 6. Cenas
 
 **A ferramenta existe** (`mesa cenas`, `mesa cenas folha`, `mesa cenas sugerir`), com três cenas de exemplo: carroça
 tombada, cova rasa e fogueira apagada. Elas servem de modelo de formato; o visual ainda não foi aprovado pelo usuário.
@@ -201,6 +201,8 @@ Biblioteca em `worldgen/cenas/`: carroça tombada, poço, santuário de estrada,
 - Cada cena tem uma **história de uma frase**, os distritos onde cabe, o chão que pede e de 2 a 4 versões.
 - **Colocada por motivo** (beira de estrada, vau, encruzilhada, quintal), nunca por sorteio uniforme.
 - **Limite de repetição:** a mesma versão não aparece duas vezes a menos de 400 blocos.
+- **Até 32 blocos.** Passou de 16, é julgada como obra: diz de onde se olha para ela (`VISTAS`) e segue a seção 6 do
+  [`LUGAR_METODO.md`](LUGAR_METODO.md#6-a-cena-com-rigor-de-casa).
 - O que se mexe conta: bicho, fumaça, folha caindo, som, luz à noite.
 
 ## 7. Ferramentas: o que existe
@@ -217,7 +219,8 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Recolher | `mesa recolher` | Seção 4 | |
 | Censo | `mesa censo <lugar> [--criar]` | Seção 5 | Não julga se o texto é bom |
 | Repetição | `mesa repeticao [lugar]` | Compara planta, telhado, material e código; girar, espelhar, repintar ou mudar o tamanho não disfarça | Só avisa; o olho é do crítico |
-| Cenas | `mesa cenas [folha, sugerir]` | Propõe lugares por motivo; o usuário aceita na página | A biblioteca tem só 3 exemplos |
+| Cenas | `mesa cenas [folha, sugerir, ver <versão>]` | Propõe lugares por motivo; `ver` confere e fotografa uma versão na bancada em 15 s | Não diz se é bonita |
+| Lugar | `mesa conferir <lugar> [--fotos]`, skill `/lugar` ([`LUGAR_METODO.md`](LUGAR_METODO.md)) | Do conceito ao lugar: leis do mundo montado, contas do que se vê, planta e fotos num comando. As leis travam o `construir` | Conta onde e quanto; não julga beleza |
 | Mundo e regiões | `mundo/mundo.yaml` | Seção 3 | |
 
 ### 7.1 Quando usar cada uma
@@ -234,6 +237,9 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Revisar uma passagem antes de abrir o jogo | `mesa avaliar <lugar> --externa --guardar <nome>` e [ciclo do Olho](MESA_CICLO.md) | As mesmas câmeras com texturas, inclusive entrada e retorno. Compare montagens entre si antes do teste jogável |
 | Conferir o pacote instalado sem abrir o jogo | `mesa avaliar <lugar> --motor --exigir` (~40 s) | O que o motor escreve é o que a montagem prometeu? Gera numa cópia, não toca no save |
 | Voltar ao lugar com os chunks prontos | `mesa avaliar <lugar> --comparar <base> --json` | Separar falhas técnicas, alertas de composição e fotos ainda pendentes. Comparar save com save |
+| Decidir onde fica um ponto de interesse, e de que tamanho | `mesa planta <lugar>` (2 s), `mesa pontos <lugar> --onde <largura> <altura>` (15 s) | Se vê do caminho? O que separa os pontos? O que o jogador faz ali? |
+| Escrever uma cena | `mesa cenas ver <versão>` (15 s) | A folha: parece feita por alguém ou é uma pilha de blocos? |
+| Montar qualquer trecho | `mesa conferir <lugar> --fotos` (80 s) | Nenhuma infração, e a folha |
 | Traçar um caminho obrigatório | `caminhos` na [ficha técnica](MESA_ARTE.md#a-ficha-técnica) | Uma pessoa de 1 × 2 blocos passa na ida e na volta, com a obra e as plantas já no lugar? |
 | Plantar uma árvore que é marco | `bracos` na avulsa de `arvores.yaml` ([gigantes.py](../worldgen/mesa/terreno/gigantes.py)) | O galho, as raízes e o que ficou preso são da ficha do lugar. O gerador não conhece nenhuma vila |
 | Pôr um marco com pincel | `mesa relevo previa <item>`, depois `mesa relevo lugar <item>` | Os 4 lados, como o jogador chega |

@@ -10,5 +10,6 @@ singular: >-
   poço de 24 blocos aberto pela própria obra, com uma borda inteira ligando as três fendas; plataforma sobre o
   vazio na chegada do norte; descida por dois terraços quebrados e uma ponte até a arena
 solitaria: true            # ruína sem morador
+aceita: {vao: "ruína: o piso partido é parte do lugar"}
 posicao: {x: 229, z: 1501}
 rotacao: 0

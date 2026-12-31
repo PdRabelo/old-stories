@@ -6,6 +6,11 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa validar            checa os dados da vitrine
   python -m mesa avaliar vau        mede o trecho no save da região oficial
   python -m mesa ciclo vau --tarefa mostra a próxima tarefa de criação da passagem
+  python -m mesa conferir <lugar>   leis, pontos e planta de uma vez (~20 s); --fotos junta as vistas numa folha (~80 s)
+  python -m mesa planta <lugar>     a montagem de cima, com régua, fundura e percurso (2 s); ou x z X Z
+  python -m mesa pontos <lugar>     o que se vê do caminho, escala, ritmo e travessia; --onde <larg> <alt> diz onde pôr
+  python -m mesa leis               nada cortado, solto, pela metade nem furado no mundo montado (o construir trava nisto)
+  python -m mesa cenas ver <versão> uma cena na bancada: inspetor, leis e folha de fotos (15 s)
   python -m mesa resumo             lugares, construções e ocupantes, com as ligações
   python -m mesa mundo              onde fica o save da vitrine e em que pé ele está
   python -m mesa olho portao        folhas do portão do E1 (casas vanilla + casinha da forja)
@@ -132,6 +137,8 @@ def _obra(a) -> int:
     if not a.sem_inspetor:
         from .obra.inspetor import inspecionar
         print(inspecionar(o, rec).texto(limite=6))
+        from .obra.detalhe import linha
+        print(linha(o))
     if a.so_nbt:
         return 0
     OUT.mkdir(parents=True, exist_ok=True)
@@ -219,6 +226,13 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
         print(f"ERRO: {e}")
     if erros:
         return 1
+    if construir and a.exportar and not a.descartar_edicoes:      # o que recusaria no fim recusa antes de montar
+        from osw.regen import EdicaoNaoRecolhida, conferir
+        try:
+            conferir((ROOT.parent / "run-server" / a.save) if a.save else save_da_vitrine(v))
+        except EdicaoNaoRecolhida as e:
+            print(f"ERRO: {e}")
+            return 1
     t0 = time.time()
     t = montar(v, None if (construir or not a.sem_marcas) else False)
     pl = t.plano
@@ -267,6 +281,15 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
             from .arte import automatico
             pecas = [(p.nome, p.blocos) for p in pl.pecas] if pl is not None else []
             automatico(v, montagem=(*veg, pecas))
+        if construir and not a.sem_marcas:       # antes das imagens, que demoram: o que trava sai logo
+            from . import leis
+            travam = leis.imprimir(leis.conferir(v, (*veg, pecas)))
+            obras = [(nl.id, x) for nl in [*pl.obras, *pl.obras_lote] for x in nl.inspecao] if pl is not None else []
+            for quem, x in obras:
+                print(f"  INFRAÇÃO inspetor: {quem}: {x}")
+            if (travam or obras) and not getattr(a, "mesmo_assim", False):
+                print("Nada foi exportado. Conserte na fonte ou aceite na ficha do objeto, com o motivo (aceita: {lei: motivo}).")
+                return 2
     out = ROOT / "out" / "terreno"
     if construir and (out / "regiao" / "info.json").exists() and not a.sem_regiao:
         import shutil
@@ -691,6 +714,22 @@ def _cenas(a, v: Vitrine) -> int:
     if a.acao == "folha":
         print(cenas.folha(ROOT / "out" / "cenas" / "folha.png", a.cena))
         return 0
+    if a.acao == "ver":
+        try:
+            achados, detalhe, imagens = cenas.ver(a.versao or "", ROOT / "out" / "cenas" / str(a.versao))
+        except cenas.ErroCena as e:
+            print(f"ERRO: {e}")
+            return 1
+        for x in achados:
+            print(f"  REVISAR {x}")
+        print(f"{a.versao}: {len(achados) or 'nada'} a revisar" + (f" · {detalhe}" if detalhe else ""))
+        from .olho import folha as F
+        from PIL import Image
+        fotos = [F.rotulo(Image.open(p).convert("RGB"), nome) for nome, p in imagens.items()]
+        folha = ROOT / "out" / "cenas" / str(a.versao) / "folha.png"
+        F.empilha([F.lado_a_lado(fotos[i:i + 2]) for i in range(0, len(fotos), 2)]).save(folha)
+        print(f"  {folha} (e uma imagem por vista: {', '.join(imagens)})")
+        return 2 if achados else 0
     onde = {}
     for vs, m in cenas.postas(v.marcas):
         onde.setdefault(vs, []).append(f"{m['pontos'][0]} ({m['estado']})")
@@ -708,6 +747,8 @@ def _validar(v: Vitrine) -> int:
     from .ciclo import validar as validar_ciclos
     v.erros.extend(validar(v))
     v.erros.extend(validar_ciclos(v))
+    from .pontos import validar as validar_pontos
+    v.erros.extend(validar_pontos(v))
     for a in v.avisos:
         print(f"aviso: {a}")
     for e in v.erros:
@@ -798,6 +839,18 @@ def main(argv=None) -> int:
                    help="desenha pequeno, já com os gigantes e as rochas da ficha de agora, sem remontar (~30 s)")
     p.add_argument("--json", action="store_true", help="emite o relatório para outros programas")
     p.add_argument("--exigir", action="store_true", help="sai com código 2 quando há falhas de integridade")
+    p = sub.add_parser("leis", help="confere o mundo montado: nada cortado, solto, pela metade nem com buraco no piso")
+    p.add_argument("caixa", nargs="*", type=int, help="só o recorte x z X Z (coordenada da vitrine)")
+    p.add_argument("--limite", type=int, default=40, help="quantas infrações escrever")
+    p = sub.add_parser("conferir", help="tudo o que se mede de um lugar, de uma vez: leis, pontos, planta e, com --fotos, o Olho (~20 s; ~80 s)")
+    p.add_argument("id", help="o lugar em avaliacoes/<vitrine>/pontos")
+    p.add_argument("--fotos", action="store_true", help="também desenha as vistas da ficha de arte e junta tudo numa folha")
+    p = sub.add_parser("planta", help="a montagem vista de cima, com régua, fundura e percurso (segundos)")
+    p.add_argument("onde", nargs="+", metavar="LUGAR|x z X Z", help="o lugar da ficha de pontos, ou um recorte")
+    p = sub.add_parser("pontos", help="as contas do lugar: o que se vê do caminho, escala, ritmo, travessia; e onde pôr uma coisa")
+    p.add_argument("id", help="o lugar em avaliacoes/<vitrine>/pontos")
+    p.add_argument("--onde", nargs="+", type=float, metavar="N", help="largura altura [acima do chão]: onde algo assim seria mais visto")
+    p.add_argument("--exigir", action="store_true", help="devolve 2 se houver algo a revisar")
     sub.add_parser("resumo", help="árvore de lugares, construções e ocupantes")
     p = sub.add_parser("censo", help="quem mora, do que vive e o que o jogador faz em cada casa de um lugar")
     p.add_argument("id", nargs="?", help="o lugar (sem ele, todos)")
@@ -805,7 +858,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("repeticao", help="casas parecidas demais: planta, telhado, material e código")
     p.add_argument("id", nargs="?", help="só as construções deste lugar")
     p = sub.add_parser("cenas", help="a biblioteca de cenas pequenas (worldgen/cenas/) e onde elas estão")
-    p.add_argument("acao", nargs="?", choices=("lista", "folha", "sugerir"), default="lista")
+    p.add_argument("acao", nargs="?", choices=("lista", "folha", "sugerir", "ver"), default="lista")
+    p.add_argument("versao", nargs="?", help="ver: a versão a conferir e fotografar na bancada")
     p.add_argument("--quantas", type=int, default=6)
     p.add_argument("--cena", help="só esta cena")
     sub.add_parser("mundo", help="save e posição da vitrine no mundo")
@@ -844,6 +898,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("construir", help="constrói a partir das marcas da mesa (E4) e exporta para o save")
     p.add_argument("--save", help="outra pasta em run-server (padrão: o save do vitrine.yaml)")
     p.add_argument("--sem-exportar", action="store_true", help="não escreve no save")
+    p.add_argument("--mesmo-assim", action="store_true", help="exporta com infração das leis do lugar (só para teste)")
     p.add_argument("--sem-regiao", action="store_true", help="não redesenha o olho de região")
     p.add_argument("--descartar-edicoes", action="store_true", help=descartar)
     sub.add_parser("postos", help="onde os NPCs ficam nas obras do último construir (vitrines/<v>/postos.json)")
@@ -953,7 +1008,7 @@ def main(argv=None) -> int:
     p.add_argument("--pontos", type=int, default=6, help="pontos mostrados por marca")
     a = ap.parse_args(argv)
     if a.vitrine is None:
-        if a.cmd in ("run", "serve", "avaliar", "ciclo"):
+        if a.cmd in ("run", "serve", "avaliar", "ciclo", "conferir", "planta", "pontos", "leis"):
             from .mundo import ler
             a.vitrine = ler()["regioes"][0]
         else:
@@ -976,6 +1031,18 @@ def main(argv=None) -> int:
         return rodar(v, a)
     if a.cmd == "avaliar":
         from .avaliar import rodar
+        return rodar(v, a)
+    if a.cmd == "conferir":
+        from .conferir import rodar
+        return rodar(v, a)
+    if a.cmd == "planta":
+        from .planta import rodar
+        return rodar(v, a)
+    if a.cmd == "pontos":
+        from .pontos import rodar
+        return rodar(v, a)
+    if a.cmd == "leis":
+        from .leis import rodar
         return rodar(v, a)
     if v.erros and a.cmd == "mundo":
         return _validar(v)

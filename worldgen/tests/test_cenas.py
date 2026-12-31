@@ -12,7 +12,7 @@ import pytest
 from mesa import cenas, distritos
 from mesa.__main__ import VITRINES
 from mesa.dados import carregar, erros_marcas
-from mesa.obra import construir
+from mesa.obra import carregar_modulo, construir
 from mesa.terreno.marcas import Plano, plano
 
 
@@ -24,9 +24,10 @@ def test_biblioteca():
         for vs, arq in c["versoes"].items():
             _, b = construir(arq)
             assert b and cenas.arquivo(vs) == arq and cenas.eh_cena(arq)
-            for e in (0, 2):                     # o tamanho, não a distância à marca: um cais nasce na trilha e vai até a água
-                lado = [p[e] for p in b]
-                assert max(lado) - min(lado) <= 16, f"{vs}: cena é pequena"
+            # o tamanho, não a distância à marca: um cais nasce na trilha e vai até a água
+            lado = max(max(p[e] for p in b) - min(p[e] for p in b) for e in (0, 2))
+            assert lado <= 32, f"{vs}: maior que isto é construção, não cena"
+            assert lado <= 16 or getattr(carregar_modulo(arq), "VISTAS", None), f"{vs}: cena grande diz de onde se olha para ela"
             plantas.add(frozenset((x, z) for x, _, z in b))
         assert len(plantas) == len(c["versoes"]), f"{cid}: versões com a mesma planta"
 

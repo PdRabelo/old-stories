@@ -318,8 +318,10 @@ def acabar(o: Obra) -> dict:
                        "river_reed", "hanging_root", "hanging_moss"):
             cima = _igual(b, (x, y + 1, z), s, ())
             baixo = _igual(b, (x, y - 1, z), s, ())
-            novos[(x, y, z)] = s.with_(part="middle" if cima and baixo else "base" if cima else "top" if baixo
-                                       else "single")
+            n = b.get((x, y - 1, z))
+            preso = curto == "willow_rope" and n is not None and n.get("face") == "ceiling"      # a corda de um bloco só vai até o que pende
+            novos[(x, y, z)] = s.with_(part="middle" if cima and baixo else "base" if cima or preso and not baixo
+                                       else "top" if baixo else "single")
     b.update(novos)
     _balcoes(b)
     sem_ar = {p: s for p, s in b.items() if s.name != "minecraft:air"}

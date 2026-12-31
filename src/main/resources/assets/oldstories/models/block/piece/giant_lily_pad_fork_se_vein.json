@@ -3,8 +3,8 @@
   "render_type": "minecraft:cutout",
   "ambientocclusion": false,
   "textures": {
-    "0": "oldstories:block/piece/giant_lily_pad_vein_fork_se",
-    "particle": "oldstories:block/piece/giant_lily_pad_vein_fork_se"
+    "0": "oldstories:block/piece/giant_lily_pad_fork_se_vein",
+    "particle": "oldstories:block/piece/giant_lily_pad_fork_se_vein"
   },
   "elements": [
     {

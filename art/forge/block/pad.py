@@ -80,7 +80,8 @@ def quarter_key(sx, sz, ox, oz, v=0):
 
 
 def model_name(name, key):
-    return f"{name}_{key}"
+    """A nervura leva o nome no fim: textura que acaba em _n ou _s é mapa de relevo para os shaders, e some do atlas."""
+    return f"{name}_{key[5:]}_vein" if key.startswith("vein_") else f"{name}_{key}"
 
 
 def _distance(dirs):

@@ -173,6 +173,15 @@ def stem_paint(p0=0.0, wine=0.25, seed=3):
     return fn
 
 
+def node_paint(seed=6):
+    """O nó de onde saem os cipós: a mesma casca, sem sentido de comprimento."""
+    def fn(p, n, c):
+        rgb = ramp(V.STEM, 0.52 + 0.16 * n[1] + 0.10 * np.sin(p[..., 0] * 2.1 + p[..., 1] * 1.3), 7)
+        put(rgb, noise(p, 1.7, seed) < 0.3, V.MAROON, 0.42)
+        return rgb
+    return fn
+
+
 def leaf_outline(s, total, wmax, blunt=0.35):
     """Meia largura da folha em s: nasce estreita, alarga depressa e termina em ponta."""
     u = np.clip(s / total, 0, 1)

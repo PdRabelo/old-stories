@@ -52,6 +52,8 @@ from PIL import Image
 from forge import lang
 
 from . import blocks as blocks_pkg
+from forge import recursos
+
 from . import climber, ctm, family, model, node, pad, pieces, preview, qa
 
 OUT = Path(__file__).resolve().parents[1] / "out" / "block"
@@ -293,12 +295,12 @@ def build_piece(name, mod):
         if own(f):
             f.unlink()
     for key, info in built["models"].items():
-        mn = pieces.model_name(name, key)
+        mn = eng.model_name(name, key)
         _write(PIECE_OUT / f"{mn}.json", info["model"])
         (info["strip"] or info["tex"]).save(PIECE_OUT / f"{mn}.png")
         if info["mcmeta"]:
             _write(PIECE_OUT / f"{mn}.png.mcmeta", info["mcmeta"])
-    summary = dict(models=[pieces.model_name(name, k) for k in built["models"]],
+    summary = dict(models=[eng.model_name(name, k) for k in built["models"]],
                    blockstate=eng.blockstate(name, meta, built), item=eng.item_model(name, meta, built),
                    extra=eng.definition_extra(meta, built))
     if not built["errors"]:
@@ -700,6 +702,9 @@ def main(argv):
         if ensaio:
             alvo_ensaio()
         install(names)
+        erros = recursos.conferir(DEFS.parent, names)
+        print("\n".join(f"ERRO  {e}" for e in erros) or "recursos em ordem")
+        return int(bool(erros))
     return 0
 
 

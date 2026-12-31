@@ -73,7 +73,7 @@ def install(pack_root):
     for ident, (size, name_pt, name_en) in BLOCKS.items():
         # o bloco não tem geometria: quem desenha é o renderer. O modelo só serve às partículas de quebra.
         _write(ASSETS / f"models/block/{ident}.json",
-               {"textures": {"particle": f"oldstories:poster/paper/blank_{size}"}})
+               {"textures": {"particle": "oldstories:block/town_plaster"}})
         _write(ASSETS / f"blockstates/{ident}.json", {"variants": {"": {"model": f"oldstories:block/{ident}"}}})
         (ASSETS / "textures/item").mkdir(parents=True, exist_ok=True)
         _item_icon(size == "large").save(ASSETS / f"textures/item/{ident}.png")

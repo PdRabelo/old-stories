@@ -383,6 +383,28 @@ def floating(elements, touches_host):
     return [elements[i].get("name", str(i)) for i in range(n) if i not in seen]
 
 
+def on_cord(elements):
+    """Anda com a peça inteira para o cordão (o que chega a y = 16) ficar no meio do bloco, onde a corda de cima acaba."""
+    tops = [b for b in (N._element_box(el) for el in elements if not el.get("rotation"))
+            if b[1][1] >= 16 - 1e-3 and (b[1] - b[0])[[0, 2]].max() <= 5]
+    if not tops:
+        return
+    lo, hi = np.min([b[0] for b in tops], 0), np.max([b[1] for b in tops], 0)
+    d = np.round((8 - (lo + hi) / 2) * 4) / 4
+    d[1] = 0
+    for el in elements:
+        for k in ("from", "to"):
+            el[k] = [round(float(v + q), 4) for v, q in zip(el[k], d)]
+        if el.get("rotation"):
+            el["rotation"]["origin"] = [round(float(v + q), 4) for v, q in zip(el["rotation"]["origin"], d)]
+
+
+def reaches_cord(elements, half=0.5):
+    """Um elemento encosta em y = 16 no quadrado do meio, que é onde a corda e a corrente acabam?"""
+    return any(hi[1] >= 16 - 1e-3 and lo[0] <= 8 + half and hi[0] >= 8 - half and lo[2] <= 8 + half and hi[2] >= 8 - half
+               for lo, hi in map(N._element_box, elements))
+
+
 _AX = {"down": 1, "up": 1, "north": 2, "south": 2, "west": 0, "east": 0}
 _HI = {"up", "south", "east"}
 
@@ -460,6 +482,11 @@ def _export(mname, draw, meta, kind, sel):
         mcmeta = {"animation": {"frametime": int(anim.get("frametime", 10)),
                                 "interpolate": bool(anim.get("interpolate", True)), "width": w, "height": h}}
     elements, errors = E.to_elements(m, geo, OFFSET)
+    if sel == "ceiling" and meta.get("hang") == "cord":
+        on_cord(elements)
+    if sel == "ceiling" and kind == "shape" and not meta.get("sag") and not reaches_cord(elements):
+        errors.append(f"{mname}: pende do teto, mas nada chega ao meio da face de cima. Numa corda ele fica solto "
+                      "(META hang='cord' põe o cordão no meio)")
     model = _model_json(mname, elements, meta)
     e2, warnings = E.check(model, (geo.tw, geo.th), atlas="block")
     errors += e2

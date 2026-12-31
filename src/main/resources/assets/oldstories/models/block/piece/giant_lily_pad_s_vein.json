@@ -3,243 +3,27 @@
   "render_type": "minecraft:cutout",
   "ambientocclusion": false,
   "textures": {
-    "0": "oldstories:block/piece/giant_lily_pad_vein_fork_n",
-    "particle": "oldstories:block/piece/giant_lily_pad_vein_fork_n"
+    "0": "oldstories:block/piece/giant_lily_pad_s_vein",
+    "particle": "oldstories:block/piece/giant_lily_pad_s_vein"
   },
   "elements": [
     {
       "from": [
-        5,
-        1.65,
-        0
-      ],
-      "to": [
-        16,
-        1.65,
-        1
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6.5,
-            2.0,
-            12.0,
-            2.25
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        5,
-        1.65,
-        1
-      ],
-      "to": [
-        16,
-        1.65,
-        2
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6.5,
-            2.25,
-            12.0,
-            2.5
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        5,
-        1.65,
-        2
-      ],
-      "to": [
-        16,
-        1.65,
-        3
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6.5,
-            2.5,
-            12.0,
-            2.75
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        5,
-        1.65,
-        3
-      ],
-      "to": [
-        16,
-        1.65,
-        4
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6.5,
-            2.75,
-            12.0,
-            3.0
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        5,
-        1.65,
-        4
-      ],
-      "to": [
-        16,
-        1.65,
-        5
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6.5,
-            3.0,
-            12.0,
-            3.25
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        5,
-        1.65,
-        5
-      ],
-      "to": [
-        15,
-        1.65,
-        6
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6.5,
-            3.25,
-            11.5,
-            3.5
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        5,
-        1.65,
-        6
-      ],
-      "to": [
-        14,
-        1.65,
-        7
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6.5,
-            3.5,
-            11.0,
-            3.75
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        5,
-        1.65,
-        7
-      ],
-      "to": [
-        13,
-        1.65,
-        8
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            6.5,
-            3.75,
-            10.5,
-            4.0
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        5,
+        7,
         1.65,
         8
       ],
       "to": [
-        13,
+        9,
         1.65,
         9
       ],
       "faces": {
         "up": {
           "uv": [
-            6.5,
+            7.5,
             4.0,
-            10.5,
+            8.5,
             4.25
           ],
           "texture": "#0"
@@ -252,21 +36,21 @@
     },
     {
       "from": [
-        5,
+        7,
         1.65,
         9
       ],
       "to": [
-        12,
+        9,
         1.65,
         10
       ],
       "faces": {
         "up": {
           "uv": [
-            6.5,
+            7.5,
             4.25,
-            10.0,
+            8.5,
             4.5
           ],
           "texture": "#0"
@@ -279,21 +63,21 @@
     },
     {
       "from": [
-        5,
+        6,
         1.65,
         10
       ],
       "to": [
-        12,
+        10,
         1.65,
         11
       ],
       "faces": {
         "up": {
           "uv": [
-            6.5,
+            7.0,
             4.5,
-            10.0,
+            9.0,
             4.75
           ],
           "texture": "#0"

@@ -12,6 +12,7 @@ Serve:
 - GET  /api/planta/<id>   a planta de uma construção: as colunas que ela ocupa, para arrastar na página
 - /regiao_antes/...       o olho de região de antes do último `mesa construir` (para o antes e o depois)
 - GET  /api/construir     o relatório do último `mesa construir` (out/terreno/construir.json)
+- GET  /api/arte          vistas e avisos da última montagem, do save e das fotos desta vitrine
 - POST /api/lote/<id>/ficha  faz a ficha do lugar do lote (E4b) a partir do lugar guardado; devolve a página
 - /lotes/<id>/...         a ficha e a folha do lote (out/lotes)
 - POST /api/relevo/previa {x0, z0, largura, profundidade, de?, k?} ou {alvo: id}: a prévia do relevo em segundos
@@ -77,6 +78,7 @@ class Mesa:
         self.regiao = pasta_regiao
         self.antes = pasta_regiao.parent / "regiao_antes"
         self.relatorio = pasta_regiao.parent / "construir.json"
+        self.arte = pasta_regiao.parent.parent / "avaliacoes"
         self.lotes = pasta_regiao.parent.parent / "lotes"
         self._lugar = None                              # (mtime do meta.json, lugar guardado)
         self.trava = threading.Lock()
@@ -133,7 +135,7 @@ class Mesa:
             return 200, {"versao": gravar_marcas(self.vitrine, marcas)}
 
     def ficha(self, lote_id: str) -> tuple[int, dict]:
-        """A ficha do lugar do lote, do lugar guardado (out/terreno/lugar). Sem ele, não monta aqui (minutos):
+        """A ficha do lugar do lote, do lugar guardado (out/terreno/lugar/<vitrine>). Sem ele, não monta aqui (minutos):
         pede o `mesa terreno`."""
         from ..lote import achar
         from ..lote.ficha import fazer
@@ -143,13 +145,13 @@ class Mesa:
             lote = achar(v, lote_id)
         except KeyError as e:
             return 404, {"erros": [str(e)]}
-        if not guardado.existe(vitrine=v.id):
-            return 409, {"erros": [f"sem o lugar guardado da vitrine {v.id} (out/terreno/lugar): rode 'python -m mesa "
+        if not guardado.existe(v.id):
+            return 409, {"erros": [f"sem o lugar guardado da vitrine {v.id} (out/terreno/lugar/{v.id}): rode 'python -m mesa "
                                    f"--vitrine {v.id} terreno --sem-regiao' uma vez (~3 min)"]}
-        mt = (guardado.PASTA / "meta.json").stat().st_mtime
+        mt = guardado.quando(v.id)
         with self.trava:
             if self._lugar is None or self._lugar[0] != mt:
-                self._lugar = (mt, guardado.carregar())
+                self._lugar = (mt, guardado.carregar(v.id))
             lugar = self._lugar[1]
         r = fazer(v, lote, lugar, self.regiao, self.lotes / lote_id)
         return 200, {"pagina": f"lotes/{lote_id}/ficha.html?t={int(mt)}", "imagens": [p.name for p in r["imagens"]]}
@@ -289,6 +291,12 @@ def _handler(mesa: Mesa):
                     return self._arquivo(mesa.regiao, caminho[len("/regiao/"):])
                 if caminho.startswith("/lotes/"):
                     return self._arquivo(mesa.lotes, caminho[len("/lotes/"):])
+                if caminho.startswith("/passagem/"):
+                    from re import fullmatch
+                    rel = caminho[len("/passagem/"):]
+                    if fullmatch(r"[a-z0-9_]+/ciclos/[a-z0-9_]+/volta_[1-3]/(comparar\.html|critica/\d+_[AB]\.png)", rel):
+                        return self._arquivo(mesa.arte / carregar(mesa.vitrine).id, rel)
+                    return self.send_error(HTTPStatus.NOT_FOUND)
                 if caminho.startswith("/relevo/"):
                     return self._arquivo(mesa.relevo, caminho[len("/relevo/"):])
                 if caminho.startswith("/regiao_antes/"):
@@ -297,6 +305,9 @@ def _handler(mesa: Mesa):
                     if not mesa.relatorio.exists():
                         return self._json(404, {"erros": ["nada construído ainda"]})
                     return self._json(200, json.loads(mesa.relatorio.read_text(encoding="utf-8")))
+                if caminho == "/api/arte":
+                    from ..arte import painel
+                    return self._json(200, painel(carregar(mesa.vitrine), mesa.arte))
                 if caminho == "/api/estado":
                     return self._json(200, mesa.estado())
                 if caminho == "/api/marcas":

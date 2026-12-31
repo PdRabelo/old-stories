@@ -4,3 +4,19 @@ itens:
   - {id: morrinho_da_curandeira, pincel: colina, pontos: [[930, 1996], [950, 1990], [966, 2004], [960, 2024], [940, 2030], [926, 2014]], altura: 4}
   # A bancada da rua, a leste do remanso: quase plana, com o chão ainda ondulado.
   - {id: bancada_da_rua, pincel: suavizar, pontos: [[1056, 1964], [1100, 1962], [1128, 1990], [1126, 2036], [1096, 2052], [1062, 2044]]}
+
+  # O antigo curso do rio furou o esporão da ilha. O vão fica de frente para quem sai da curandeira.
+  - id: olho_da_cheia
+    pincel: arco
+    pele: pedra_da_cheia
+    pontos: [[992, 1975], [996, 1999]]
+    vao: 13
+    grossura: 6
+    largura: 8
+    pe: 1.9
+    curva: 0.5
+    aspero: 2.6
+    # O que caiu dele, na margem dos dois lados do vão e do outro lado da água.
+    soltas: [[986, 1996, 2.2], [1002, 2000, 2.8], [1006, 1998, 1.4], [1001, 1975, 2.4], [989, 1979, 1.3], [960, 1983, 2.3]]
+    topo_bloco: {minecraft:mossy_cobblestone: 4, minecraft:stone: 3, minecraft:moss_block: 1}   # grama em cima fazia a pedra caída virar canteiro
+    luzes: [[0.52, 2]]          # quem acende a da canoa acende esta

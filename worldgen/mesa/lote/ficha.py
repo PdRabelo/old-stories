@@ -1,5 +1,5 @@
 """A ficha do lugar (E4b, MESA_LOTE.md seção 3, passo 3): tudo o que o agente precisa para "enxergar" o lote sem
-adivinhar. Determinística: sai do lugar guardado (out/terreno/lugar, o chão final do último `mesa terreno` ou
+adivinhar. Determinística: sai do lugar guardado (out/terreno/lugar/<vitrine>, o chão final do último `mesa terreno` ou
 `mesa construir`) e dos ladrilhos do olho de região.
 
   python -m mesa lote <id> ficha     -> out/lotes/<id>/ficha.md, ficha.json, cima.png, iso.png, ficha.html

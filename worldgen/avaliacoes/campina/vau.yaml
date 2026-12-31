@@ -1,0 +1,62 @@
+# Coordenadas locais. Caixas com limite final exclusivo. As metas são do trecho.
+superficie: [860, 1810, 1160, 2110]
+piso:
+  nome: embarcadouro
+  caixa: [974, 1992, 978, 1995]
+  niveis: [62, 63, 64]  # atual e duas cotas para testar o cais elevado
+  materiais: [minecraft:spruce_planks]
+  # Uma passagem exposta de oeste a leste, com dois blocos livres em cima.
+  eixo: x
+travessia:
+  caixa: [950, 1940, 1070, 2090]
+  y: 63
+  bloco: oldstories:giant_lily_pad
+  paradas:
+    curandeira: [985, 2022]
+    norte: [1003, 2014]
+    praca: [1021, 2032]
+    rua: [1046, 2024]
+  # Aviso de direção de arte para passos curtos, sem inferir a física do salto.
+  revisar_acima: 2
+# A pé, na ida e na volta, com o corpo inteiro. Todo lugar com um caminho obrigatório ganha o seu.
+caminhos:
+  folhas:            # da margem da curandeira até a rua, em cima d'água
+    paradas: [[985, 2022], [1003, 2014], [1021, 2032], [1046, 2024]]
+    caixa: [966, 1990, 1064, 2050]
+    y: [62, 76]
+    salto: 2
+  ilha:              # do caminho das folhas até embaixo da árvore
+    paradas: [[1003, 2014], [1010, 1998], [1012, 1986]]
+    caixa: [966, 1968, 1064, 2050]
+    y: [62, 76]
+    salto: 2
+  arco:              # do tablado da canoa à árvore, por baixo do arco
+    paradas: [[977, 1994], [994, 1986], [1012, 1986]]
+    caixa: [966, 1968, 1064, 2010]
+    y: [62, 76]
+    salto: 1
+  lanterna:          # da trilha até o tablado da canoa
+    paradas: [[962, 1998], [977, 1998]]
+    caixa: [955, 1984, 984, 2008]
+    y: [62, 76]
+    salto: 1
+foco:
+  nome: achados
+  caixa: [974, 64, 1956, 1054, 118, 2044]
+  bloco: oldstories:river_keepsake
+  # Uma corda horizontal na galeria pode ter peças extras. Preservar as da copa.
+  suspensao:
+    fio: oldstories:willow_rope
+    apoios: [minecraft:moss_block, minecraft:oak_wood, minecraft:spruce_wood]
+    minimo: 46
+  # Câmeras de estudo, olhando para a árvore. Campo vertical em graus.
+  alvo: [1022.5, 78, 1986.5]
+  fov: 70
+  olhos:
+    entrada: [960.5, 70.62, 1999.5]
+    praca: [1021.5, 64.9, 2032.5]
+    ilha: [1010.5, 65.62, 2001.5]
+foto:
+  ponto: cena_lanterna
+  marca: ia0007
+  revisar_acima: 8

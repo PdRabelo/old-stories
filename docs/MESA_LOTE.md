@@ -138,7 +138,7 @@ lugar" (o servidor faz a ficha na hora: `POST /api/lote/<id>/ficha`, servida em 
 e "aceitar a implantação". A parte mostra "parte do lote X".
 
 **O lugar guardado** (`terreno/guardado.py`): `mesa terreno` e `mesa construir` gravam o chão final, as árvores e
-as peças em `out/terreno/lugar/` (~15 MB). Ficha, folha e `o.lugar` leem dali em segundos; sem ele, a ficha monta o
+as peças em `out/terreno/lugar/<vitrine>/` (~15 MB). Ficha, folha e `o.lugar` leem dali em segundos; sem ele, a ficha monta o
 terreno na hora (~3 min). A ficha diz a data do lugar guardado: terreno mudou, rode o `terreno` de novo.
 
 **A ficha** (`lote/ficha.py`): o lote mais 24 blocos. Alturas (estatística e a grade inteira no json), queda geral,

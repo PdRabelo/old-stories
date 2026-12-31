@@ -16,7 +16,27 @@ Salgueiro (`gerador: salgueiro_gigante`, em `arvores.yaml`; só em `avulsas`):
   nepentes              nepentes acesas penduradas em corda, à altura de lanterna de rua
   raizes, musgo         0 a 1: a chance de raiz pender debaixo das raízes em arco e de musgo pender dos galhos
   cogumelos             tufos de cogumelo-prateleira no pé do tronco
-Na avulsa: `livre: [[x0, z0, x1, z1, y]]` (local): nada da árvore, fora o tronco, desce abaixo de y ali (casa, rua).
+  veio: corrido         o veio escuro sobe pelos sulcos do tronco (padrão: em manchas)
+  bracos                galhos desenhados à mão, para a árvore que é um marco (abaixo)
+  flor                  {folhas: {bloco: peso}, para: [x, z], quanto: 0.5, de: -0.3, ate: 1.2}: a florada, em manchas. É um campo só,
+                        da copa à ponta dos braços: nasce no lado `de` e cresce no rumo `para` até `quanto` das folhas em `ate`
+                        (em raios da copa). Colorir só um braço faz ele parecer outra árvore
+  tocos                 [[x, z], [x, z, achado]]: um toco com lanterna no chão e, com o terceiro número (0 a 7), um achado ao pé
+Na avulsa: `livre: [[x0, z0, x1, z1, y]]` (local): nada da árvore, fora o tronco e os braços, desce abaixo de y ali.
+
+Braço (`bracos: [{...}]`; x, z contados do tronco e y do 1º ar em cima do chão do tronco):
+  linha: [[x, y, z], ...]       por onde ele passa, do tronco à ponta (curva suave pelos pontos)
+  grosso: [3.2, 1.2]            raio no tronco e na ponta
+  dentes: [[u, x, z, raio]]     raízes que descem do braço (na fração u da linha) até o leito em (x, z), abrindo em
+                                raízes menores perto da água. É o que se atravessa por baixo
+  tufos: [[u, sobe, raio, alto, lado]]  a copa do braço; `lado` (opcional) empurra o tufo para fora da linha
+  cortina: 0.4                  0 a 1: quanto da cortina de folhas cai dele (padrão 1). Menos deixa ver entre os dentes
+  nepentes: 4                   nepentes acesas penduradas ao longo dele
+  cogumelos: 12                 tufos de cogumelo aceso na casca dos dentes, perto da água
+  presos: [[a, b, coisa]]       o que ficou entre os dentes a e b (contados do 0): tronco, porta ou barris
+  altar: {dente: 3, para: north, afasta: 3}   um bote em pé encostado no dente, virado para onde se passa: a lanterna no
+                                banco, um achado no fundo
+  varal: {de: [x, z], ate: [x, z], y: 10, itens: 6}   corda alta reta com achados, do poste no chão a uma corda do braço
 
 Nenúfar (`nenufares:` em `arvores.yaml`):
   {id, em: [x, z], raio, corte: graus, flor: true}   a folha boia no bloco acima da água; pisa-se nela. As nervuras
@@ -26,6 +46,8 @@ Nenúfar (`nenufares:` em `arvores.yaml`):
 from __future__ import annotations
 
 import math
+
+import numpy as np
 
 from osw.build.template import State, Template
 from osw.core.seeds import Rng
@@ -66,10 +88,32 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
     def piso_livre(x, z):
         return max((y for x0, z0, x1, z1, y in livre if x0 <= x <= x1 and z0 <= z <= z1), default=-99)
 
-    def pau(x, y, z, eixo="y", forte=False):
+    corrido = sp.get("veio") == "corrido"
+    flor = sp.get("flor")
+
+    def folha_em(x, y, z):
+        if not flor:
+            return folha
+        px, pz = flor["para"]
+        rumo = (x * px + z * pz) / math.hypot(px, pz) / R
+        de, ate = flor.get("de", -0.3), flor.get("ate", 1.2)
+        quanto = float(flor.get("quanto", 0.5)) * min(max((rumo - de) / (ate - de), 0), 1)
+        onda = (math.sin(x * 0.61 + y * 0.35) + math.sin(z * 0.53 - y * 0.41) + math.sin((x + z) * 0.37)) / 6 + 0.5
+        if 0.75 * onda + 0.25 * rng.random() >= quanto:               # manchas de uns 4 blocos, de beirada esfarelada
+            return folha
+        q = rng.random() * sum(flor["folhas"].values())
+        for nome, peso in flor["folhas"].items():
+            q -= peso
+            if q < 0:
+                break
+        return nome
+
+    def pau(x, y, z, eixo="y", forte=False, no_veio=None):
         if not forte and y < piso_livre(x, z):
             return
-        nome = veio if (x * 7 + z * 13 + (y // 3) * 5) % 11 < 3 else tora
+        if no_veio is None:
+            no_veio = not corrido and (x * 7 + z * 13 + (y // 3) * 5) % 11 < 3
+        nome = veio if no_veio else tora
         t.set(x, y, z, State.of(nome, axis=eixo))
         madeira.add((x, y, z))
 
@@ -98,7 +142,7 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
                 ang = math.atan2(dz, dx)
                 sulco = 1 + 0.14 * math.sin(5 * ang + y * 0.16 + a0)
                 if math.hypot(dx, dz) <= r * sulco + 0.15:
-                    pau(round(ox) + dx, y, round(oz) + dz, forte=True)
+                    pau(round(ox) + dx, y, round(oz) + dz, forte=True, no_veio=(sulco < 0.93) if corrido else None)
 
     # as raízes: arcos que saem do tronco no alto, passam por cima do vão e entram no chão longe
     nr = int(sp.get("roots", 8))
@@ -150,10 +194,17 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
         a = rng.random() * 2 * math.pi
         tufos.append((ox + math.cos(a) * R * 0.3, H - 3 - 2 * rng.random(), oz + math.sin(a) * R * 0.3, R * 0.33, R * 0.17))
 
+    bracos = [_Braco(b, t, madeira, tora, veio, chao, Rng(rng.int_between(0, 2 ** 30), "braco", k), luz)
+              for k, b in enumerate(sp.get("bracos") or [])]
+    for b in bracos:
+        b.madeira()
+        tufos.extend(b.tufos)
+
     # a copa: a soma dos tufos, com a beirada comida e a barriga oca (de baixo se vê a madeira)
     baixo: dict = {}
-    for cx, cy, cz, r, ry in tufos:
-        k, ky = int(r) + 2, int(ry) + 2
+    do_braco: dict = {}
+    for cx, cy, cz, r, ry, *dono in tufos:
+        k = int(r) + 2
         for dx in range(-k, k + 1):
             for dz in range(-k, k + 1):
                 x, z = round(cx) + dx, round(cz) + dz
@@ -167,9 +218,10 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
                     if q > 0.75 and rng.chance(0.28):
                         continue
                     if (x, y, z) not in madeira and y >= piso_livre(x, z):
-                        t.set(x, y, z, _folha(folha))
+                        t.set(x, y, z, _folha(folha_em(x, y, z)))
                         if y < baixo.get((x, z), (999, 0))[0]:
                             baixo[(x, z)] = (y, q)
+                            do_braco[(x, z)] = dono[0] if dono else None
 
     # a cortina: fios de folha e depois a cortina da forja, em cachos (com vãos entre eles por onde se vê o tronco). Os cachos de
     # fora descem até perto do chão; os de dentro, um pouco
@@ -182,7 +234,8 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
     for (x, z), (y, q) in sorted(baixo.items()):
         d = math.hypot(x - ox, z - oz) / R
         fora = q > 0.55
-        c = cacho(x, z)
+        braco = do_braco[(x, z)]
+        c = cacho(x, z) * (float(braco.d.get("cortina", 1)) if braco else 1)
         if not rng.chance((0.12 + 0.66 * c) if fora and d > 0.55 else 0.42 * c if fora else 0.07):
             continue
         chega = max(chao(x, z), piso_livre(x, z))
@@ -206,8 +259,9 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
             if (x * 5 + z * 3) % 13 == 0 and (x, y - 1, z) not in t.blocks:
                 t.set(x, y - 1, z, _luz(luz))
         topo: dict = {}
+        folhagem = {folha, *(flor["folhas"] if flor else ())}
         for (x, y, z), s in t.blocks.items():
-            if s.name == folha and y > topo.get((x, z), -99):
+            if s.name in folhagem and y > topo.get((x, z), -99):
                 topo[(x, z)] = y
         for (x, z), y in sorted(topo.items()):
             if (x * 7 + z * 11) % 29 == 0 and (x, y + 1, z) not in t.blocks:
@@ -220,13 +274,270 @@ def salgueiro(sp: dict, rng: Rng, chao, livre=()) -> Template:
                 if (x, y, z) not in t.blocks and y >= piso_livre(x, z):
                     t.set(x, y, z, _luz(max(luz - 4, 1)))
 
+    for b in bracos:
+        b.enfeitar()
+    for x, z, *achado in sp.get("tocos") or []:
+        _toco(t, x, z, chao, *achado)
     _pendurar(t, sp, rng, baixo, chao, piso_livre)
-    _vestir(t, sp, rng, madeira, chao, piso_livre, T)
+    _vestir(t, sp, rng, madeira, chao, piso_livre, T, bracos)
     forja.ligar_colunas(t.blocks)
     return t
 
 
-def _vestir(t, sp, rng, madeira, chao, piso_livre, T):
+class _Braco:
+    """Um galho desenhado à mão (`bracos`): a madeira com veio corrido, os dentes, a copa e o que se pendurou nele."""
+
+    def __init__(self, d, t, paus, tora, veio, chao, rng, luz=0):
+        self.luz = luz
+        self.d, self.t, self.paus, self.chao, self.rng = d, t, paus, chao, rng
+        self.tora, self.veio = tora, veio
+        self.linha = _curva(np.asarray(d["linha"], float))
+        self.pes = []
+        self.tufos = [(*(self.em(u) + self._de_lado(u, *lado) + (0, sobe, 0)), r, alto, self)
+                      for u, sobe, r, alto, *lado in d.get("tufos") or []]
+
+    def em(self, u):
+        i = min(max(u, 0), 1) * (len(self.linha) - 1)
+        a = min(int(i), len(self.linha) - 2)
+        return self.linha[a] + (self.linha[a + 1] - self.linha[a]) * (i - a)
+
+    def _de_lado(self, u, quanto=0):
+        dx, _, dz = self.em(min(u + 0.02, 1)) - self.em(max(u - 0.02, 0))
+        n = math.hypot(dx, dz) or 1.0
+        return np.array([-dz / n, 0, dx / n]) * quanto
+
+    def _pau(self, pontos, raio):
+        """Um tubo pela linha de pontos. O veio escuro corre ao longo dele, em vez de manchar em blocos."""
+        giro = self.rng.random() * 6.3
+        antes = None
+        for i, c in enumerate(pontos):
+            v = pontos[min(i + 1, len(pontos) - 1)] - pontos[max(i - 1, 0)]
+            eixo = "xyz"[int(np.argmax(np.abs(v)))]
+            r = raio(i / (len(pontos) - 1))
+            k = int(math.ceil(r))
+            m = np.round(c).astype(int)
+            if antes is not None and r < 1.5:                      # fino e na diagonal só se tocaria pela quina
+                passo = antes.copy()
+                for e in np.argsort(-np.abs(v)):
+                    passo[e] = m[e]
+                    self.t.set(*map(int, passo), State.of(self.tora, axis=eixo))
+                    self.paus.add(tuple(map(int, passo)))
+            antes = m
+            a, b = [e for e in range(3) if "xyz"[e] != eixo]
+            for dx in range(-k, k + 1):
+                for dy in range(-k, k + 1):
+                    for dz in range(-k, k + 1):
+                        o = (dx, dy, dz)
+                        if dx * dx + dy * dy + dz * dz > r * r + 0.3:
+                            continue
+                        sulco = r > 0.9 and math.sin(3 * math.atan2(o[a], o[b]) + giro + i * 0.05) > 0.62
+                        q = (int(m[0]) + dx, int(m[1]) + dy, int(m[2]) + dz)
+                        self.t.set(*q, State.of(self.veio if sulco else self.tora, axis=eixo))
+                        self.paus.add(q)
+
+    def madeira(self):
+        r0, r1 = self.d.get("grosso", [3.0, 1.2])
+        self._pau(self.linha, lambda u: r0 + (r1 - r0) * u ** 0.8)
+        for u, x, z, r in self.d.get("dentes") or []:
+            alto = self.em(u)
+            leito = self.chao(round(x), round(z))
+            pe = np.array([x, leito, z], float)
+            fora = pe - alto
+            fora[1] = 0
+            joelho = alto + fora * 0.62 + (0, 0.8, 0)              # sai de lado, faz o ombro e só então desce
+            meio = pe + (0, 0.45 * (alto[1] - leito), 0) - fora * 0.08
+            fio = _curva(np.array([alto, joelho, meio, pe + (0, 1, 0) + fora * 0.05, pe - (0, FUNDO + 2, 0) + fora * 0.1]))
+            i = np.arange(len(fio))[:, None]                       # o fio balança: raiz nenhuma desce a prumo
+            fio = fio + np.sin(i * 0.17 + self.rng.random() * 6.3) * np.sin(np.pi * i / len(fio)) * (0.9, 0, -0.7)
+            self._pau(fio, lambda q, r=r: r * (1 - 0.95 * q + 0.8 * q * q))
+            # perto da água a raiz se abre em escoras, como as do mangue: saem em curva e se afastam até o leito
+            a0 = math.atan2(fora[2], fora[0]) + (self.rng.random() - 0.5)
+            voltas = 2 + (r > 1.2) + (r > 1.6)
+            for k in range(voltas):
+                ang = a0 + 6.283 * (k + 0.5 * self.rng.random()) / voltas
+                sobe = 4.5 + 4 * self.rng.random()
+                sai = min(fio, key=lambda q: abs(q[1] - leito - sobe) + (q[1] > leito + 10) * 99)
+                longe = 2.8 + 2.4 * self.rng.random()
+                pts = [sai] + [np.array([sai[0] + math.cos(ang) * longe * a, leito + sobe * b, sai[2] + math.sin(ang) * longe * a])
+                               for a, b in ((0.5, 0.9), (0.92, 0.55), (1.0, 0.2))]
+                pts.append(pts[-1] - (0, FUNDO + 1, 0))         # entra a prumo na água, sem deitar em cima da folha
+                self._pau(_curva(np.array(pts)), lambda q: max(0.95 - 0.5 * q, 0.5))
+            self.pes.append((round(x), leito, round(z)))
+
+    # ------------------------------------------------------------ o que fica nele
+    def enfeitar(self):
+        for a, b, coisa in self.d.get("presos") or []:
+            _PRESOS[coisa](self, self.pes[a], self.pes[b])
+        if self.d.get("altar"):
+            self._altar(**self.d["altar"])
+        if self.d.get("varal"):
+            self._varal(**self.d["varal"])
+        for x, y, z in self.pes:                                  # a mesma luz invisível que o tronco tem no pé
+            for alto in (4, 11):
+                livres = [(x + dx, y + alto, z + dz) for dx, dz in ((3, 0), (-3, 0), (0, 3), (0, -3), (4, 3), (-4, -3))
+                          if (x + dx, y + alto, z + dz) not in self.t.blocks]
+                if self.luz and livres:
+                    self.t.set(*livres[0], _luz(max(self.luz - 3, 1)))
+        n = int(self.d.get("nepentes", 0))
+        for k in range(n):
+            p = self.em(0.2 + 0.72 * (k + 0.5) / n)
+            x, z = round(p[0]), round(p[2])
+            y = min(h for a, h, c in self.paus if (a, c) == (x, z) and h > self.chao(x, z) + 8)
+            fim = max(self.chao(x, z) + 5, y - 4 - k % 3 * 2)
+            if any((x, h, z) in self.t.blocks for h in range(fim, y)):
+                continue
+            for h in range(fim + 1, y):
+                self.t.set(x, h, z, _pende(forja.CORDA))
+            self.t.set(x, fim, z, State.of(forja.NEPENTE, face="ceiling", facing="north", look=k % 4))
+
+    def _varal(self, de, ate, y, itens):
+        """A corda alta e reta: de um poste no chão até um nó na corda que desce do braço."""
+        (x0, z0), (x1, z1) = de, ate
+        eixo = "x" if z0 == z1 else "z"
+        vao = abs(x1 - x0) + abs(z1 - z0)
+        dx, dz = (x1 - x0) // vao, (z1 - z0) // vao
+        poste = State.of("minecraft:spruce_log", axis="y")
+        for h in range(self.chao(x0, z0) - 3, y + 2):
+            self.t.set(x0, h, z0, poste)
+        self.t.set(x0, y + 2, z0, State.of("minecraft:lantern", hanging=False, waterlogged=False))
+        teto = min((h for a, h, c in self.paus if (a, c) == (x1, z1) and h > y), default=y + 1)
+        for h in range(y + 1, teto):
+            self.t.set(x1, h, z1, _pende(forja.CORDA))
+        self.t.set(x1, y, z1, State.of("minecraft:spruce_fence", waterlogged=False,
+                                       **{f: f == {(1, 0): "west", (-1, 0): "east", (0, 1): "north", (0, -1): "south"}[dx, dz]
+                                          for f in ("north", "south", "east", "west")}))
+        nos = {1 + round((k + 0.5 + 0.5 * (self.rng.random() - 0.5)) * (vao - 2) / itens) for k in range(itens)}
+        for k in range(1, vao):
+            x, z = x0 + dx * k, z0 + dz * k
+            if k not in nos:
+                parte = "end_a" if k == 1 else "middle"
+                self.t.set(x, y, z, State.of("oldstories:willow_rope_line", axis=eixo, part=parte))
+                continue
+            self.t.set(x, y, z, State.of("minecraft:spruce_fence", waterlogged=False,
+                                         **{f: (f in ("north", "south")) == (eixo == "z") for f in ("north", "south", "east", "west")}))
+            fim = max(y - 3 - (k * 5) % 3, self.chao(x, z) + 3)
+            for h in range(fim + 1, y):
+                self.t.set(x, h, z, _pende(forja.CORDA))
+            peca = State.of(forja.ACHADO, face="ceiling", facing="west" if eixo == "z" else "north", look=k % 8)
+            if sorted(nos).index(k) % 3 == 1:                      # de noite o fio também mostra o caminho
+                peca = State.of("minecraft:lantern", hanging=True, waterlogged=False)
+            self.t.set(x, fim, z, peca)
+
+    def _altar(self, dente, para, afasta=3):
+        """O casco em pé: 3 de largura, 2 de fundo e 7 de altura, com a proa em cima e a boca virada para `para`."""
+        fx, fz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[para]
+        lado = {"north": ("west", "east"), "south": ("east", "west"), "west": ("south", "north"), "east": ("north", "south")}[para]
+        px, y, pz = self.pes[dente]
+        px, pz = px + fx * afasta, pz + fz * afasta
+
+        def por(w, h, d, nome, **p):                               # w: para a direita de quem olha; d: para quem olha
+            self.t.set(px - fz * w + fx * d, y + h, pz + fx * w + fz * d, State.of(nome, **p))
+        costado = "minecraft:mangrove_planks"
+        for w in (-1, 0, 1):
+            for d in (0, 1):
+                por(w, 0, d, "minecraft:spruce_planks")
+            for h in range(1, 6):
+                por(w, h, 0, "minecraft:dark_oak_planks")
+        for h in range(1, 5):
+            for w in (-1, 1):
+                por(w, h, 1, costado)
+        for w, vira in ((-1, lado[1]), (1, lado[0])):              # a proa fecha em dois degraus
+            por(w, 5, 1, "minecraft:mangrove_stairs", facing=vira, half="bottom", shape="straight", waterlogged=False)
+            por(w, 6, 0, "minecraft:dark_oak_stairs", facing=vira, half="bottom", shape="straight", waterlogged=False)
+        por(0, 6, 0, "minecraft:dark_oak_planks")
+        por(0, 6, 1, costado)
+        por(0, 7, 0, "minecraft:dark_oak_slab", type="bottom", waterlogged=False)
+        por(0, 5, 1, "minecraft:air")
+        por(0, 4, 1, "minecraft:spruce_slab", type="top", waterlogged=False)      # o banco do bote
+        por(0, 3, 1, "minecraft:lantern", hanging=True, waterlogged=False)
+        por(0, 2, 1, "minecraft:air")
+        por(0, 1, 1, forja.ACHADO, face="floor", facing=para, look=2)
+        por(-1, 1, 2, "minecraft:potted_blue_orchid")
+        por(-1, 0, 2, "minecraft:spruce_planks")
+
+    def _boia(self, x, y, z, s, teima=False):
+        if teima or (x, y, z) not in self.t.blocks:
+            self.t.set(x, y, z, s)
+
+
+def _curva(pts, passo=0.4):
+    """Catmull-Rom pelos pontos, com um ponto a cada `passo` blocos."""
+    p = np.vstack([2 * pts[0] - pts[1], pts, 2 * pts[-1] - pts[-2]])
+    out = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        u = np.linspace(0, 1, max(int(np.linalg.norm(c - b) / passo), 1), endpoint=False)[:, None]
+        out.append(0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u ** 2 + (3 * b - a - 3 * c + d) * u ** 3))
+    return np.vstack([*out, pts[-1:]])
+
+
+def _toco(t, x, z, chao, achado=None):
+    """Um toco com a lanterna em cima: a luz baixa que diz onde chegar. O achado fica no chão, ao lado."""
+    y = chao(x, z)
+    if (x, y, z) in t.blocks or (x, y + 1, z) in t.blocks:
+        raise ValueError(f"toco em ({x}, {z}) cai em cima da árvore")
+    t.set(x, y, z, State.of("minecraft:spruce_log", axis="y"))
+    t.set(x, y + 1, z, State.of("minecraft:lantern", hanging=False, waterlogged=False))
+    if achado is not None:
+        for dx, dz, lado in ((0, 1, "south"), (-1, 0, "west"), (0, -1, "north"), (1, 0, "east")):
+            if chao(x + dx, z + dz) == y and (x + dx, y, z + dz) not in t.blocks:
+                t.set(x + dx, y, z + dz, State.of(forja.ACHADO, face="floor", facing=lado, look=int(achado)))
+                break
+
+
+def _entre(a, b):
+    """As colunas de a até b (sem as pontas), o rumo principal ('x' ou 'z') e o nível da água entre elas."""
+    n = max(abs(b[0] - a[0]), abs(b[2] - a[2]))
+    cols = [(round(a[0] + (b[0] - a[0]) * k / n), round(a[2] + (b[2] - a[2]) * k / n)) for k in range(n + 1)]
+    return cols, "x" if abs(b[0] - a[0]) >= abs(b[2] - a[2]) else "z", min(a[1], b[1])
+
+
+def _tronco_preso(br, a, b):
+    """Um tronco de cheia atravessado, meio afundado, com musgo por cima e um galho quebrado."""
+    cols, eixo, y = _entre(a, b)
+    for k, (x, z) in enumerate(cols):
+        h = y - 1 + round(2.2 * k / len(cols))
+        for dy in (0, 1):
+            br._boia(x, h + dy, z, State.of("minecraft:spruce_wood" if (k + dy) % 7 == 3 else "minecraft:oak_wood", axis=eixo))
+        if k % 3:
+            br._boia(x, h + 2, z, State.of("minecraft:moss_carpet"))
+    x, z = cols[len(cols) // 2]
+    for dy in range(2, 5):
+        br._boia(x, y + dy, z, State.of("minecraft:spruce_fence", north=False, south=False, east=False, west=False, waterlogged=False),
+                 teima=True)
+
+
+def _porta_presa(br, a, b):
+    """Uma porta inteira, em pé, presa no meio do entulho."""
+    cols, eixo, y = _entre(a, b)
+    _tronco_preso(br, a, b)
+    x, z = cols[len(cols) * 2 // 3]
+    chao = max((h for (i, h, j) in br.t.blocks if (i, j) == (x, z) and h <= y + 3), default=y)
+    if br.t.blocks[(x, chao, z)].name == "minecraft:moss_carpet":
+        br.t.set(x, chao, z, State.of("minecraft:oak_planks"))
+    for dy, metade in ((1, "lower"), (2, "upper")):
+        br._boia(x, chao + dy, z, State.of("minecraft:spruce_door", half=metade, facing="south" if eixo == "x" else "west", hinge="left",
+                                           open=False, powered=False), teima=True)
+
+
+def _barris_presos(br, a, b):
+    cols, eixo, y = _entre(a, b)
+    lx, lz = (0, 1) if eixo == "x" else (1, 0)
+    outro = "x" if eixo == "z" else "z"
+    for k, (x, z) in enumerate(cols):
+        br._boia(x, y - 1, z, State.of("minecraft:spruce_wood", axis=eixo))
+        if k % 2:
+            br._boia(x + lx, y - 1, z + lz, State.of("minecraft:oak_wood", axis=outro))
+    x, z = cols[len(cols) // 2]
+    vira = "east" if eixo == "x" else "south"
+    br._boia(x, y, z, State.of("minecraft:barrel", facing=vira, open=False), teima=True)
+    x, z = cols[len(cols) // 2 - 2]
+    br._boia(x, y, z, State.of("minecraft:barrel", facing="up", open=True), teima=True)
+
+
+_PRESOS = {"tronco": _tronco_preso, "porta": _porta_presa, "barris": _barris_presos}
+
+
+def _vestir(t, sp, rng, madeira, chao, piso_livre, T, bracos=()):
     """O que cresce na madeira: raiz pendendo dos arcos, musgo dos galhos e cogumelo no pé do tronco."""
     raizes, musgo = float(sp.get("raizes", 0)), float(sp.get("musgo", 0))
     for x, y, z in sorted(madeira):
@@ -241,15 +552,18 @@ def _vestir(t, sp, rng, madeira, chao, piso_livre, T):
                 break
             t.set(x, y - 1 - k, z, _pende(forja.RAIZ if arco else forja.MUSGO))
     lados = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}
-    casca = [(x + dx, y, z + dz, f) for x, y, z in sorted(madeira) for f, (dx, dz) in lados.items()
-             if chao(x, z) + 1 <= y <= chao(x, z) + 7 and math.hypot(x, z) <= T + 2.5 and (x + dx, y, z + dz) not in t.blocks
-             and y > chao(x + dx, z + dz)]
-    for _ in range(int(sp.get("cogumelos", 0)) if casca else 0):
-        cx, cy, cz, cf = casca[rng.int_between(0, len(casca) - 1)]
-        for x, y, z, f in casca:                                     # o tufo: uns poucos, em degraus, do mesmo lado
-            if f == cf and abs(x - cx) + abs(z - cz) <= 1 and abs(y - cy) <= 1 and (x + y + z - cx - cy - cz) % 2 == 0 \
-                    and (x, y, z) not in t.blocks:
-                t.set(x, y, z, State.of(forja.COGUMELO, face="wall", facing=f, look=rng.int_between(0, 3)))
+    pes = [(int(sp.get("cogumelos", 0)), [(0, 0)], T + 2.5)]
+    pes += [(int(b.d.get("cogumelos", 0)), [(x, z) for x, _, z in b.pes], 3.5) for b in bracos]
+    for quantos, centros, raio in pes:
+        casca = [(x + dx, y, z + dz, f) for x, y, z in sorted(madeira) for f, (dx, dz) in lados.items()
+                 if chao(x, z) + 1 <= y <= chao(x, z) + 7 and any(math.hypot(x - a, z - b) <= raio for a, b in centros)
+                 and (x + dx, y, z + dz) not in t.blocks and y > chao(x + dx, z + dz)]
+        for _ in range(quantos if casca else 0):
+            cx, cy, cz, cf = casca[rng.int_between(0, len(casca) - 1)]
+            for x, y, z, f in casca:                                 # o tufo: uns poucos, em degraus, do mesmo lado
+                if f == cf and abs(x - cx) + abs(z - cz) <= 1 and abs(y - cy) <= 1 and (x + y + z - cx - cy - cz) % 2 == 0 \
+                        and (x, y, z) not in t.blocks:
+                    t.set(x, y, z, State.of(forja.COGUMELO, face="wall", facing=f, look=rng.int_between(0, 3)))
 
 
 def _pendurar(t, sp, rng, baixo, chao, piso_livre):

@@ -227,9 +227,19 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Você acabou de | Rode | E olhe |
 |---|---|---|
 | Mudar o esqueleto ou a erosão | `mesa relevo erosao` (~15 s) | O mapa inteiro: a costa, os degraus e os rios contam o pedido? |
+| Definir a chegada a um lugar | [Ficha de arte](MESA_ARTE.md) e `mesa validar` na vitrine escolhida | Qual é o marco, o que se revela no caminho e qual vista precisa continuar livre? |
+| Dividir uma passagem entre autores | [Direção da passagem](MESA_CICLO.md) e `mesa ciclo <lugar> --tarefa` | Quem edita agora, o que precisa deixar livre e que evidência entrega? |
+| Montar ou construir um trecho com ficha | `mesa terreno` ou `mesa construir` mede a montagem automaticamente. `mesa avaliar <lugar> --previa` relê a última montagem | Direção de arte na Mesa, com as vistas e as emendas que pedem revisão |
+| Mexer na forma de um gigante, arco ou rocha | `mesa avaliar <lugar> --rascunho [vista ...]` (~30 s) | A silhueta nas câmeras do lugar, sem remontar o mundo. Não vale como prova no ciclo |
+| Revisar uma passagem antes de abrir o jogo | `mesa avaliar <lugar> --externa --guardar <nome>` e [ciclo do Olho](MESA_CICLO.md) | As mesmas câmeras com texturas, inclusive entrada e retorno. Compare montagens entre si antes do teste jogável |
+| Conferir o pacote instalado sem abrir o jogo | `mesa avaliar <lugar> --motor --exigir` (~40 s) | O que o motor escreve é o que a montagem prometeu? Gera numa cópia, não toca no save |
+| Voltar ao lugar com os chunks prontos | `mesa avaliar <lugar> --comparar <base> --json` | Separar falhas técnicas, alertas de composição e fotos ainda pendentes. Comparar save com save |
+| Traçar um caminho obrigatório | `caminhos` na [ficha técnica](MESA_ARTE.md#a-ficha-técnica) | Uma pessoa de 1 × 2 blocos passa na ida e na volta, com a obra e as plantas já no lugar? |
+| Plantar uma árvore que é marco | `bracos` na avulsa de `arvores.yaml` ([gigantes.py](../worldgen/mesa/terreno/gigantes.py)) | O galho, as raízes e o que ficou preso são da ficha do lugar. O gerador não conhece nenhuma vila |
 | Pôr um marco com pincel | `mesa relevo previa <item>`, depois `mesa relevo lugar <item>` | Os 4 lados, como o jogador chega |
 | Mexer em rio, lago ou no chão perto deles | `mesa relevo agua`, `mesa relevo quedas` | Zero problema novo; cada queda em perspectiva |
 | Fechar um trecho de chão, pele ou árvores | `mesa foto --fonte montar <pontos>` | Uma foto de longe e uma do chão. É a única que mostra árvore, céu e névoa |
+| Abrir uma passagem na pedra | pincel `arco` com `luzes: [[onde, elos]]` ([rochas.py](../worldgen/mesa/terreno/rochas.py)) | De frente **e de lado**: sem faixa pintada, sem virar monte. A lanterna só entra se sobrar passagem embaixo |
 | Escolher onde fica um lugar | `mesa lote`, `mesa marcas` | O chão de verdade na ficha, não o do mapa |
 | Pensar numa vila | `mesa censo <lugar>` | Quem compra de quem; ninguém sobrando |
 | Escrever uma casa | `mesa obra <id>`, `mesa inspecionar <id>` | A folha por fora e por dentro; o teste das três perguntas (seção 5) |
@@ -245,7 +255,7 @@ deixa comparar o antes e o depois (`mesa foto` monta a folha). Cada distrito nov
 censo, casa, cenas, fotos, trava e recolher. Um morro novo refez 12 arquivos de região, não só o do morro: mexa no
 terreno em lotes, e recolha antes.
 
-**Do barato para o caro:** mapa (~15 s), prévia (segundos), foto (~10 a 70 s por ponto), `construir` da campina inteira (~4 min). Só passe adiante quando a etapa barata convenceu.
+**Do barato para o caro:** mapa (~15 s), prévia (segundos), rascunho do Olho (~30 s), leitura externa comparada (~80 s para 11 vistas), foto (~10 a 70 s por ponto), `construir` da campina inteira (~4 min). Só passe adiante quando a etapa barata convenceu.
 
 **Mods de fora.** Nenhum é necessário para o agente trabalhar.
 
@@ -333,7 +343,12 @@ uma checagem ou uma foto resolve. Decida, faça e anote na seção 5 do pedido.
 |---|---|---|
 | **Coordenador** (1) | Cuida das paradas, escreve as tarefas, junta, roda o jogo, faz commit no `main` | Não julga o próprio trabalho |
 | **Autor** (vários) | Um distrito, um lugar ou uma ferramenta | Não toca fora da sua pasta |
-| **Crítico** (1 por entrega, sempre novo) | Vê só fotos, ficha e referências | Não lê a justificativa do autor nem conserta |
+| **Crítico** (1 por entrega, sempre novo) | Recebe as sequências de fotos e as perguntas de leitura | Não lê a justificativa do autor nem conserta |
+
+Em uma [passagem com direção](MESA_CICLO.md), o coordenador assume a **direção de arte**.
+Os autores se dividem em **escultor de terreno**, **arquiteto** e **paisagista**. A ficha define a ordem
+conforme as dependências do lugar. A mesma pessoa pode exercer mais de um ofício. A crítica exige um olhar independente.
+O diretor responde pelas emendas e pela caminhada completa. Só ele registra as transições na Mesa.
 
 ### 9.2 O que pode ser paralelo
 
@@ -369,9 +384,18 @@ pronto quando: checagens que passam + parecer do crítico
 
 ### 9.5 O ciclo de cada entrega
 
+Se houver ficha em `avaliacoes/<vitrine>/direcao/`, consultar `mesa ciclo <lugar>` antes de editar.
+Ao retomar, ler a tarefa pendente. [Procedimento e exemplo do Vau](MESA_CICLO.md).
+Este ciclo cabe dentro da fase de mundo em curso e preserva as três paradas do usuário.
+
+Para uma passagem com [ficha de arte](MESA_ARTE.md), registre a intenção e a base antes de editar.
+O autor confere a montagem e as vistas laterais, escolhe uma intervenção e prevê o efeito dela.
+O crítico vê as imagens antes dos números. Anote o que melhorou, o que piorou e se o aviso ajudou.
+Uma faixa artística é uma hipótese local. Uma falha de integridade precisa ser resolvida separadamente.
+
 1. O autor faz e olha a prévia rápida.
 2. Checagens automáticas da tabela 7.1.
-3. Fotos do jogo nos pontos fixos.
+3. Vistas do Olho nos pontos fixos durante a criação. Fotos do jogo na conferência final.
 4. O crítico **compara duas imagens** (nova e anterior, ou nova e referência) e diz qual é melhor e por quê. Nota de 0 a
    10 não vale: modelo dá nota alta para si mesmo.
 5. No máximo 3 voltas. Sem convencer, sobe para o usuário com o problema dito, em vez de mais uma volta.

@@ -271,7 +271,7 @@ def construir_no_lugar(nl: NoLugar, chao_y: np.ndarray, topo_agua: np.ndarray, i
 # ================================================================== o lote (E4b): a obra escrita para o chão real
 
 # Quem roda a obra no `mesa construir` põe aqui uma função id -> Sitio (o chão do jogo daquela montagem). Sem ela,
-# `no_lugar` lê o lugar guardado (out/terreno/lugar) e a posição do construcoes/<id>.yaml.
+# `no_lugar` lê o lugar guardado (out/terreno/lugar/<vitrine>) e a posição do construcoes/<id>.yaml.
 CONTEXTO = None
 _GUARDADO = None            # (mtime, lugar guardado) para não reler a cada obra
 
@@ -452,13 +452,12 @@ def sitio_do_guardado(oid: str) -> Sitio:
     if not pos:
         raise ValueError(f"{oid}: o yaml não tem posicao (aceite a implantação e rode `mesa lote <id> posicoes`)")
     vit = _vitrine_do_yaml(arq)
-    if not guardado.existe(vitrine=vit):
-        raise FileNotFoundError(f"sem o lugar guardado da vitrine {vit} (out/terreno/lugar; o de agora é de "
-                                f"{guardado.vitrine_de()}): rode 'python -m mesa --vitrine {vit} terreno --sem-regiao' "
-                                "uma vez")
-    mt = (guardado.PASTA / "meta.json").stat().st_mtime
+    if not guardado.existe(vit):
+        raise FileNotFoundError(f"sem o lugar guardado da vitrine {vit} (out/terreno/lugar/{vit}): rode "
+                                f"'python -m mesa --vitrine {vit} terreno --sem-regiao' uma vez")
+    mt = (vit, guardado.quando(vit))
     if _GUARDADO is None or _GUARDADO[0] != mt:
-        _GUARDADO = (mt, guardado.carregar())
+        _GUARDADO = (mt, guardado.carregar(vit))
     c, arv, _, _ = _GUARDADO[1]
     return Sitio(c, (pos["x"], pos["z"]), d.get("rotacao", 0), pos.get("y"), arv, oid, _vizinhos(arq, d))
 

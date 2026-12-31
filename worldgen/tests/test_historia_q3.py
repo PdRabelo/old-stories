@@ -102,10 +102,10 @@ def test_postos_json_em_dia_com_as_obras():
     rel = REPO / "worldgen" / "out" / "terreno" / "construir.json"
     if not rel.exists():
         pytest.skip("sem o relatório do último construir")
-    from mesa.terreno import guardado
-    if guardado.vitrine_de() != "ensaio":        # out/terreno é um só: as obras de lote do ensaio leem o chão dele
-        pytest.skip(f"o lugar guardado é de {guardado.vitrine_de()}, não do ensaio (rode `mesa --vitrine ensaio terreno`)")
-    atual = calcular(CAMPINA, json.loads(rel.read_text(encoding="utf-8")))
+    rel = json.loads(rel.read_text(encoding="utf-8"))
+    if rel.get("vitrine") != "ensaio":           # o relatório é do último construir, de qualquer vitrine
+        pytest.skip(f"o último construir foi de {rel.get('vitrine')}, não do ensaio")
+    atual = calcular(CAMPINA, rel)
     gravado = json.loads((CAMPINA / ARQUIVO).read_text(encoding="utf-8"))["construcoes"]
     assert atual == gravado
     assert gravado["taverna"]["postos"][0]["nome"] == "balcao"

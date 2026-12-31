@@ -7,7 +7,8 @@ itens:
   - {id: vau_do_alto, de: [1080, 2100], acima: 44, para: [1004, 60, 1984], hora: tarde, visao: 14, por_que: "o anfiteatro inteiro"}
   - {id: vau_noite, de: [958, 2030], acima: 3, para: [1026, 70, 2010], hora: noite, visao: 12, por_que: "folhas e nenúfares acesos"}
   - {id: vau_achados, de: [1010, 2001], acima: 1, para: [1022, 80, 1986], hora: entardecer, visao: 12, por_que: "embaixo da árvore dos achados, com os objetos pendurados"}
-  - {id: cena_lanterna, de: [955, 1971], acima: 3, para: [951, 65, 1965], hora: entardecer, visao: 8, por_que: "a canoa de quem subiu o rio"}
+  - {id: cena_lanterna, de: [979, 2003, 65.5], para: [974, 65, 1993], hora: entardecer, visao: 8, por_que: "a chegada ao patamar e a canoa amarrada"}
+  - {id: cena_lanterna_antiga, de: [955, 1971], acima: 3, para: [951, 65, 1965], hora: entardecer, visao: 8, por_que: "enquadramento original da margem"}
   - {id: cena_varal, de: [911, 1996], acima: 2, para: [912, 75, 1988], hora: dia, visao: 8, por_que: "a roupa de quem o rio trouxe"}
   - {id: cena_campeao, de: [1108, 2033], acima: 2, para: [1111, 69, 2028], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}
   - {id: vau_rua_noite, de: [1072, 1996], acima: 2, para: [1090, 70, 2018], hora: noite, visao: 12, por_que: "as nepentes de lanterna na rua"}

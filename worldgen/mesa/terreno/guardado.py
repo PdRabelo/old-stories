@@ -1,6 +1,6 @@
 """O lugar guardado (E4b, MESA_LOTE.md): o chão final, as árvores e as peças do último `mesa terreno` ou
-`mesa construir`, gravados em out/terreno/lugar/ para a ficha do lote e a obra escrita para o chão real lerem
-em segundos, sem remontar o terreno (~3 min).
+`mesa construir`, gravados em out/terreno/lugar/<vitrine>/ para a ficha do lote, a obra escrita para o chão real e a
+avaliação lerem em segundos, sem remontar o terreno (~3 min). Cada vitrine tem a sua pasta: montar uma não apaga a outra.
 
 - chao.npz: as grades do terreno.chao.Chao em inteiros pequenos (y, água, topo, tipo, plantas...);
 - meta.json: paleta, plantas, tipos, margens, origem, quando e de que comando;
@@ -26,8 +26,18 @@ GRADES = {"y": np.int16, "agua": np.int16, "ingreme": np.bool_, "bioma": np.uint
           "margem": np.uint8, "sem_arvore": np.bool_, "parede": np.uint8}
 
 
-def salvar(chao, arv, pecas, pasta: Path = PASTA, comando: str = "", vitrine: str = "") -> Path:
+def pasta_de(vitrine: str) -> Path:
+    return PASTA / vitrine
+
+
+def quando(vitrine: str) -> float:
+    """A hora do arquivo: muda quando a vitrine é montada de novo."""
+    return (pasta_de(vitrine) / "meta.json").stat().st_mtime
+
+
+def salvar(chao, arv, pecas, vitrine: str, comando: str = "") -> Path:
     from .chao import SEM_AGUA
+    pasta = pasta_de(vitrine)
     pasta.mkdir(parents=True, exist_ok=True)
     grades = {}
     for k, tp in GRADES.items():
@@ -44,7 +54,7 @@ def salvar(chao, arv, pecas, pasta: Path = PASTA, comando: str = "", vitrine: st
     np.savez_compressed(pasta / "chao.npz", **grades)
     meta = {"origem": list(chao.origem), "paleta": chao.paleta, "plantas": chao.plantas, "tipos": chao.tipos,
             "margens": chao.margens, "paredes": chao.paredes, "quando": time.strftime("%Y-%m-%d %H:%M"), "comando": comando,
-            "vitrine": vitrine}          # a pasta é uma só: de que vitrine é o chão guardado
+            "vitrine": vitrine}
     (pasta / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     with open(pasta / "arvores.pkl", "wb") as f:
         pickle.dump(arv, f, protocol=pickle.HIGHEST_PROTOCOL)
@@ -53,24 +63,15 @@ def salvar(chao, arv, pecas, pasta: Path = PASTA, comando: str = "", vitrine: st
     return pasta
 
 
-def vitrine_de(pasta: Path = PASTA) -> str | None:
-    """A vitrine do lugar guardado (None: não há, ou é de antes de 2026-12-07, quando não se gravava)."""
-    try:
-        return json.loads((pasta / "meta.json").read_text(encoding="utf-8")).get("vitrine") or None
-    except (OSError, ValueError):
-        return None
+def existe(vitrine: str) -> bool:
+    pasta = pasta_de(vitrine)
+    return (pasta / "chao.npz").exists() and (pasta / "meta.json").exists()
 
 
-def existe(pasta: Path = PASTA, vitrine: str | None = None) -> bool:
-    """Há lugar guardado (e, com `vitrine`, ele é dela: o guardado de outra vitrine não serve)."""
-    if not ((pasta / "chao.npz").exists() and (pasta / "meta.json").exists()):
-        return False
-    return vitrine is None or vitrine_de(pasta) == vitrine
-
-
-def carregar(pasta: Path = PASTA):
+def carregar(vitrine: str):
     """(Chao, Arvores, [(nome, blocos)], meta)."""
     from .chao import SEM_AGUA, Chao
+    pasta = pasta_de(vitrine)
     meta = json.loads((pasta / "meta.json").read_text(encoding="utf-8"))
     z = np.load(pasta / "chao.npz")
     g = {k: z[k] for k in z.files}
@@ -93,14 +94,14 @@ def carregar(pasta: Path = PASTA):
     return c, arv, pecas or [], meta
 
 
-def carregar_ou_montar(v, pasta: Path = PASTA, avisar=print):
+def carregar_ou_montar(v, avisar=print):
     """O lugar guardado; sem ele, monta o terreno com as marcas (sem desenhar nada, ~2-3 min) e grava."""
-    if existe(pasta, v.id):
-        return carregar(pasta)
+    if existe(v.id):
+        return carregar(v.id)
     from .montar import montar, vestir
-    avisar(f"sem o lugar guardado da vitrine {v.id} (out/terreno/lugar): montando o terreno com as marcas, sem desenhar "
+    avisar(f"sem o lugar guardado da vitrine {v.id} (out/terreno/lugar/{v.id}): montando o terreno com as marcas, sem desenhar "
            "(~3 min)...")
     t = montar(v)
     c, arv = vestir(t)
-    salvar(c, arv, t.plano.pecas if t.plano is not None else [], pasta, "lote ficha (montado na hora)", v.id)
-    return carregar(pasta)
+    salvar(c, arv, t.plano.pecas if t.plano is not None else [], v.id, "lote ficha (montado na hora)")
+    return carregar(v.id)

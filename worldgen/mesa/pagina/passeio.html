@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparar a passagem</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0 auto; max-width:1152px; color:var(--foreground,CanvasText); font:14px/1.4 var(--font-sans,system-ui)}
+:root {color-scheme:light dark}
+nav,footer {display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+nav {margin-bottom:10px}
+button {cursor:pointer; font:inherit; padding:5px 10px; color:inherit; background:transparent;
+ border:1px solid var(--border,GrayText); border-radius:var(--radius,6px)}
+button[aria-pressed=true] {background:var(--foreground,CanvasText);color:var(--background,Canvas)}
+figure {margin:0; position:relative; overflow:hidden; border-radius:var(--radius,8px); aspect-ratio:16/9}
+img {position:absolute; inset:0; width:100%; height:auto}
+.atual {clip-path: inset(0 0 0 var(--corte))}
+i {position:absolute; top:0; bottom:0; left:var(--corte); width:2px; background:white; box-shadow:0 0 6px #0008}
+footer {margin-top:10px}
+input {flex:1; min-width:60px; accent-color:var(--primary,Highlight); cursor:ew-resize}
+small {color:var(--muted-foreground,GrayText)}
+</style>
+<nav aria-label="Pontos de vista"></nav>
+<main style="--corte:0%">@@PARES@@</main>
+<footer>
+<button id="anterior">Antes</button>
+<input aria-label="Proporção da vista anterior" type="range" min="0" max="100" value="0">
+<button id="nova">Agora</button>
+</footer>
+<small>Arraste para comparar a mesma vista. Use os botões para ver cada versão inteira.</small>
+<script>
+const quadros = [...document.querySelectorAll("figure")], nav = document.querySelector("nav");
+const controle = document.querySelector("input");
+function escolher(i) {
+  quadros.forEach((q,j) => {
+    q.hidden = j !== i;
+    nav.children[j].setAttribute("aria-pressed", j === i);
+  });
+}
+quadros.forEach((q,i) => {
+  const b = document.createElement("button");
+  b.textContent = q.dataset.nome; b.onclick = () => escolher(i); nav.append(b);
+});
+function cortar(v) {
+  controle.value = v;
+  document.querySelector("main").style.setProperty("--corte", v + "%");
+}
+controle.oninput = () => cortar(controle.value);
+document.querySelector("#anterior").onclick = () => cortar(100);
+document.querySelector("#nova").onclick = () => cortar(0);
+escolher(0);
+</script>
+</html>

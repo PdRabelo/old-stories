@@ -417,6 +417,44 @@ class _Plantio:
         return True
 
 
+def _gigante(p, a, sp, rng):
+    """Exatamente ali, com a cortina medida no chão em volta."""
+    x, z = a["em"]
+    y = int(p.c.y[z, x])
+    livre = [(x0 - x, z0 - z, x1 - x, z1 - z, yl - y - 1) for x0, z0, x1, z1, yl in a.get("livre") or []]
+    t = gigantes.salgueiro({**sp, **(a.get("ajuste") or {})}, rng, lambda dx, dz: p.superficie(x + dx, z + dz) - y - 1, livre)
+    p.sob_medida(a["especie"], a["id"], x, z, y, t, float(sp.get("distancia", 14)))
+
+
+def _nenufar(p, n) -> bool:
+    x, z = n["em"]
+    if not p.c.molhado[z, x]:
+        p.out.notas.append(f"nenúfar {n['id']}: ({x}, {z}) não é água")
+        return False
+    p.sob_medida("nenufar", n["id"], x, z, int(p.c.agua[z, x]), gigantes.nenufar(n, Rng(p.sem, "nenufar", n["id"])), 1.0)
+    return True
+
+
+def refazer_gigantes(chao, arv: Arvores, veg: dict, vitrine_id: str, caixa) -> Arvores:
+    """A mesma plantação com os gigantes de dentro da caixa refeitos pela ficha de agora, no chão guardado (rascunho
+    do Olho). As árvores sorteadas ficam onde estavam."""
+    cfg = (veg or {}).get("arvores") or {}
+    p = _Plantio(chao, especies(veg), seed("mesa", vitrine_id, "arvores") & 0x7FFFFFFF)
+    x0, z0, x1, z1 = caixa
+    perto = [i for i in (cfg.get("avulsas") or []) + (cfg.get("nenufares") or [])
+             if x0 - 40 <= i["em"][0] < x1 + 40 and z0 - 40 <= i["em"][1] < z1 + 40]
+    for i in perto:
+        if "especie" not in i:
+            _nenufar(p, i)
+        elif p.sps[i["especie"]]["gerador"] == "salgueiro_gigante":
+            _gigante(p, i, p.sps[i["especie"]], Rng(p.sem, "avulsa", i["id"]))
+    # saem os refeitos e os que a ficha não tem mais
+    sob = {n for n in arv.variantes if n.startswith("nenufar_")} | set(p.out.variantes)
+    fica = [a for a in arv.plantadas if a.especie not in sob
+            or not (x0 - 40 <= a.x < x1 + 40 and z0 - 40 <= a.z < z1 + 40)]
+    return Arvores(fica + p.out.plantadas, {**arv.variantes, **p.out.variantes}, p.out.notas)
+
+
 def plantar(chao, veg: dict, vitrine_id: str) -> Arvores:
     cfg = (veg or {}).get("arvores") or {}
     sps = especies(veg)
@@ -438,12 +476,8 @@ def plantar(chao, veg: dict, vitrine_id: str) -> Arvores:
         x, z = a["em"]
         ok = False
         sp = sps[a["especie"]]
-        if sp["gerador"] == "salgueiro_gigante":        # exatamente ali, com a cortina medida no chão em volta
-            y = int(chao.y[z, x])
-            livre = [(x0 - x, z0 - z, x1 - x, z1 - z, yl - y - 1) for x0, z0, x1, z1, yl in a.get("livre") or []]
-            t = gigantes.salgueiro({**sp, **(a.get("ajuste") or {})}, rng,
-                                   lambda dx, dz: p.superficie(x + dx, z + dz) - y - 1, livre)
-            p.sob_medida(a["especie"], a["id"], x, z, y, t, float(sp.get("distancia", 14)))
+        if sp["gerador"] == "salgueiro_gigante":
+            _gigante(p, a, sp, rng)
             conta(a["id"], True)
             continue
         for k in range(40):                     # procura um chão bom perto do ponto
@@ -457,12 +491,8 @@ def plantar(chao, veg: dict, vitrine_id: str) -> Arvores:
             p.out.notas.append(f"avulsa {a['id']}: não achou chão em ({x}, {z})")
 
     for n in cfg.get("nenufares") or []:
-        x, z = n["em"]
-        if not chao.molhado[z, x]:
-            p.out.notas.append(f"nenúfar {n['id']}: ({x}, {z}) não é água")
-            continue
-        p.sob_medida("nenufar", n["id"], x, z, int(chao.agua[z, x]), gigantes.nenufar(n, Rng(p.sem, "nenufar", n["id"])), 1.0)
-        conta("nenufares", True)
+        if _nenufar(p, n):
+            conta("nenufares", True)
 
     for po in cfg.get("pomares") or []:
         rng = Rng(p.sem, "pomar", po["id"])

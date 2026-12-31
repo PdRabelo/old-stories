@@ -1,0 +1,31 @@
+# Intenção por vista. Metas locais de revisão, em porcentagem da tela ou do marco.
+marco: Salgueiro dos Achados
+caixa: [974, 60, 1956, 1054, 120, 2044]  # a copa inteira, com o braço sobre o remanso
+materiais: [minecraft:oak_wood, minecraft:spruce_wood, minecraft:oak_leaves,
+            minecraft:cherry_leaves, minecraft:flowering_azalea_leaves,
+            oldstories:willow_curtain, oldstories:willow_rope, oldstories:river_keepsake, oldstories:hanging_pitcher]
+flora_local: [oldstories:willow_curtain, oldstories:giant_lily_pad, oldstories:river_reed, oldstories:giant_lotus,
+              oldstories:giant_fiddlehead, oldstories:hanging_pitcher, oldstories:blooming_lily]
+alcance: 96
+planos: [12, 48]
+revelacoes:
+  - {de: entrada, para: praca, ganho_minimo: 5}
+vistas:
+  entrada:
+    olho: [960.5, 70.62, 1999.5]
+    alvo: [1022.5, 78, 1986.5]
+    intencao: A copa se recorta sobre a margem e deixa ver o remanso.
+    metas: {marco: [5, 26], agua: [4, 45], recorte: [45, 100]}
+    desvios: [[0, -2], [0, 2], [2, 0], [-2, 0]]
+  praca:
+    olho: [1021.5, 64.9, 2032.5]
+    alvo: [1022.5, 78, 1986.5]
+    intencao: A árvore ganha escala e a vegetação da várzea aparece em volta.
+    metas: {marco: [12, 55], visivel: [75, 100], flora_local: [6, 70]}
+  ilha:
+    olho: [1010.5, 65.62, 2001.5]
+    alvo: [1022.5, 78, 1986.5]
+    intencao: A copa fecha a vista e deixa o jogador procurar os pertences.
+    metas: {marco: [30, 95]}
+# As fotos usam suas próprias câmeras fixas, horas e enquadramentos.
+fotos: [vau_primeira_imagem, vau_remanso, vau_achados, vau_noite]

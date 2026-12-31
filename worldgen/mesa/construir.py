@@ -67,14 +67,14 @@ def registrar(v, pl) -> str:
     return f"marcas: {feitas} passaram a 'feita'; {len(novas)} proposta(s) da IA na mesa"
 
 
-def relatorio(pl, destino: Path, exportou: bool) -> str:
+def relatorio(pl, destino: Path, exportou: bool, vitrine: str) -> str:
     obras = [{"marca": nl.marca, "id": nl.id, "pos": list(nl.pos), "rot": nl.rot, "y0": nl.y0,
               "foge": [round(nl.foge[0], 2), round(nl.foge[1], 2)], "avisos": nl.avisos,
               "sugestao": nl.sugestao, "inspetor": nl.inspecao, "blocos": len(nl.blocos)} for nl in pl.obras]
     obras += [{"marca": f"lote {ol.lote}", "id": ol.id, "pos": list(ol.pos), "rot": ol.rot, "y0": ol.piso,
                "foge": [0, 0], "avisos": [], "sugestao": None, "inspetor": ol.inspecao, "blocos": len(ol.blocos)}
               for ol in getattr(pl, "obras_lote", [])]
-    rel = {"quando": time.strftime("%Y-%m-%d %H:%M"), "exportou": exportou, "usadas": pl.usadas,
+    rel = {"quando": time.strftime("%Y-%m-%d %H:%M"), "vitrine": vitrine, "exportou": exportou, "usadas": pl.usadas,
            "obras": obras, "pecas": [{"nome": p.nome, "blocos": len(p.blocos)} for p in pl.pecas],
            "notas": pl.notas}
     destino.parent.mkdir(parents=True, exist_ok=True)

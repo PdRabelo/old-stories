@@ -127,7 +127,7 @@ def test_descartar(vit, rid):
     assert (vit / "marcas.json").read_text(encoding="utf-8") == antes
 
 
-@pytest.mark.skipif(not (Path(__file__).resolve().parents[1] / "out" / "terreno" / "lugar" / "meta.json").exists(),
+@pytest.mark.skipif(not (Path(__file__).resolve().parents[1] / "out" / "terreno" / "lugar" / "ensaio" / "meta.json").exists(),
                     reason="sem o lugar guardado (rode mesa construir)")
 def test_ficha(vit, rid):
     from mesa.relevo.ficha import fazer

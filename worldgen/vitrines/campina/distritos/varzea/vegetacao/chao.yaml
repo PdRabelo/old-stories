@@ -1,5 +1,17 @@
 # O chão da várzea: relva molhada com musgo, sombra debaixo dos salgueiros e a rua de barro batido.
 tipos:
+  # O chão batido por quem atravessa: da folha do cais até a árvore, por baixo do arco.
+  passagem_da_ilha:
+    topo: {minecraft:rooted_dirt: 5, minecraft:packed_mud: 3, minecraft:mossy_cobblestone: 2, minecraft:moss_block: 1}
+    manchas: 3
+    grao: 0.6
+    plantas:
+      densidade: 0.03
+      tufos: 4
+      variacao: 0.5
+      manchas: 5
+      mistura: {minecraft:fern: 1, minecraft:moss_carpet: 2}
+
   relva_da_varzea:
     topo: {minecraft:grass_block: 9, minecraft:moss_block: 3}
     manchas: 11
@@ -96,6 +108,21 @@ paredes:
     verde: {minecraft:moss_block: 4, minecraft:azalea_leaves: 3, minecraft:flowering_azalea_leaves: 1, minecraft:oak_leaves: 2}
     verde_frac: 0.22
 
+  pedra_da_cheia:          # o olho de pedra da ilha: escura e com musgo até a marca da cheia, um veio claro e falhado, seca em cima
+    faixas:
+      - {blocos: {minecraft:mossy_cobblestone: 4, minecraft:stone: 2, minecraft:cobbled_deepslate: 1}, altura: 6}
+      - {blocos: {minecraft:stone: 3, minecraft:andesite: 2, minecraft:mossy_cobblestone: 1}, altura: 2}
+      - {blocos: {minecraft:diorite: 3, minecraft:andesite: 2, minecraft:calcite: 1, minecraft:stone: 2}, altura: 1}
+      - {blocos: {minecraft:stone: 4, minecraft:andesite: 2}, altura: 6}
+      - {blocos: {minecraft:tuff: 3, minecraft:stone: 1}, altura: 3}
+      - {blocos: {minecraft:andesite: 3, minecraft:stone: 2}, altura: 6}
+      - {blocos: {minecraft:tuff: 2, minecraft:cobblestone: 1}, altura: 3}
+      - {blocos: {minecraft:stone: 3, minecraft:andesite: 1}, altura: 6}
+    ondula: 5
+    inclina: 0.09
+    manchas: {minecraft:mossy_cobblestone: 2, minecraft:moss_block: 2, minecraft:stone: 2}
+    manchas_frac: 0.16
+
 areas:
   - {id: barrancos_do_vau, parede: barranco_do_vau, pontos: [[846, 1800], [1090, 1792], [1178, 1806], [1184, 1920], [1160, 2124], [1040, 2134], [840, 2100], [832, 1960]], borda: 8}
   - {id: florido_do_anfiteatro, tipo: florido_da_varzea, centro: [1130, 2030], raio: 20, borda: 9}
@@ -105,3 +132,4 @@ areas:
   - {id: canteiro_da_curandeira, tipo: canteiro_da_curandeira, centro: [953, 1999], raio: 6, borda: 2}
   - {id: sombra_da_rua, tipo: sombra_do_salgueiro, centro: [1096, 2018], raio: 25, borda: 7}
   - {id: sombra_dos_achados, tipo: sombra_do_salgueiro, centro: [1016, 1988], raio: 26, borda: 5}
+  - {id: passagem_da_ilha, tipo: passagem_da_ilha, pontos: [[981, 1982], [986, 1981], [993, 1984], [1000, 1985], [1007, 1983], [1013, 1985], [1013, 1988], [1006, 1987], [1000, 1989], [992, 1988], [986, 1985], [981, 1985]], borda: 2}

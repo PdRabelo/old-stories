@@ -134,6 +134,7 @@ class Estudio:
                                                "level-seed": "1"})
         preparar_estudio(v, self.s.mundo, fonte, veg)
         self.visao = visao
+        self.incompletas = set()
         self.proc = self.acordada = None
         self.jogador = None
 
@@ -235,6 +236,7 @@ class Estudio:
         if not bruto.exists():
             raise RuntimeError(f"a foto {p.id} não saiu; veja {self.jogo.LOGS / 'cliente.log'}")
         if falta.exists():
+            self.incompletas.add(p.id)
             print(f"  AVISO: {p.id} saiu com {falta.read_text()} chunks da vista ainda por carregar", flush=True)
             falta.unlink()
         destino.parent.mkdir(parents=True, exist_ok=True)
@@ -284,6 +286,12 @@ def rodar(v, ids: list[str], fonte: str = "save", avulsa: dict | None = None, ve
     if not ps:
         raise ErroFoto(f"nenhum ponto de foto em {v.pasta / 'fotos.yaml'}")
     pasta = SAIDA / v.id
+    revisao = None
+    if fonte == "save" and not avulsa:
+        from .construir import REVISAO
+        arquivo = mundo.save(v) / "oldstories" / "worldgen" / REVISAO
+        if arquivo.is_file():
+            revisao = arquivo.read_text(encoding="utf-8").strip()
     t0 = time.time()
     with Estudio(v, fonte, max(p.visao for p in ps), veg) as e:
         print(f"estúdio pronto em {time.time() - t0:.0f} s", flush=True)
@@ -291,4 +299,8 @@ def rodar(v, ids: list[str], fonte: str = "save", avulsa: dict | None = None, ve
             t1 = time.time()
             print(f"  {e.foto(p, pasta / f'{p.id}.png')}  ({time.time() - t1:.0f} s)", flush=True)
     print(folha(v, ps, pasta))
+    if not avulsa:
+        from .arte import automatico
+        automatico(v, fotos=[(p, pasta / f"{p.id}.png") for p in ps], revisao=revisao, incompletas=e.incompletas,
+                   fonte=fonte if veg else fonte + "_sem_vegetacao")
     return 0

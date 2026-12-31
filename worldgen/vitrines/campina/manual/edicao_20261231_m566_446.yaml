@@ -1,0 +1,19 @@
+# Feito à mão no jogo e guardado pelo `mesa recolher`. Pode editar `o_que_e` e `chao` (avisar, manter,
+# acompanhar: o que fazer se o terreno embaixo mudar). Para jogar fora, apague este arquivo e o .nbt.
+nome: edicao_20261231_m566_446
+o_que_e: ''
+chao: avisar
+recolhida_em: '2026-12-31'
+de:
+- -566
+- 61
+- 446
+ate:
+- -566
+- 61
+- 446
+blocos:
+  postos_ou_mudados: 1
+  tirados: 0
+  com_dados: 0
+decoracoes: 0

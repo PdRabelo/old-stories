@@ -210,3 +210,25 @@ def test_carta_pega_escada_e_contorno_reto():
     h2 = 80 + 17 * (z < 170 + onda) + 41 * (z < 112 - onda) + 23 * (z < 48 + onda * 0.7)
     m2 = medidas(h2.astype(float))
     assert m2["reto"] < m["reto"] and (m2["escada_cv"] is None or m2["escada_cv"] >= 0.25)
+
+
+def test_pedras_soltas_do_arco_ficam_no_chao():
+    it = dict(id="arco", pincel="arco", pontos=[[20, 30], [44, 30]], vao=12, grossura=5, largura=5)
+    chao = rochas.Chao(np.full((90, 90), 60))
+    r = rochas.forma({**it, "soltas": [[70, 60, 2.5]]}, chao)
+    so = rochas.forma(it, chao)
+    longe = (r.x > 60) & (r.z > 50)
+    assert 20 < longe.sum() == len(r) - len(so) and r.y[longe].max() <= 65 and r.y[longe].min() < 60
+
+
+def test_lanterna_do_arco_pende_do_teto_e_deixa_passar():
+    it = dict(id="arco", pincel="arco", pontos=[[20, 30], [44, 30]], vao=12, grossura=5, largura=5, luzes=[[0.5, 2]])
+    chao = rochas.Chao(np.full((64, 64), 60))
+    r = rochas.forma(it, chao)
+    est = rochas.estados(r)
+    b = {(int(x), int(y), int(z)): est[k].name for x, y, z, k in zip(r.x, r.y, r.z, r.bloco)}
+    (x, y, z), = [p for p, n in b.items() if n == "minecraft:lantern"]
+    assert b[x, y + 1, z] == b[x, y + 2, z] == "minecraft:chain" and b[x, y + 3, z] not in ("minecraft:chain", "minecraft:lantern")
+    assert y >= 63 and not any((x, h, z) in b for h in range(60, y))
+    with pytest.raises(rochas.ErroRocha, match="não cabe"):
+        rochas.forma({**it, "luzes": [[0.5, 12]]}, chao)

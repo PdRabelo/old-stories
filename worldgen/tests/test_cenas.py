@@ -24,7 +24,9 @@ def test_biblioteca():
         for vs, arq in c["versoes"].items():
             _, b = construir(arq)
             assert b and cenas.arquivo(vs) == arq and cenas.eh_cena(arq)
-            assert max(max(abs(p[0]), abs(p[2])) for p in b) <= 8, f"{vs}: cena é pequena"
+            for e in (0, 2):                     # o tamanho, não a distância à marca: um cais nasce na trilha e vai até a água
+                lado = [p[e] for p in b]
+                assert max(lado) - min(lado) <= 16, f"{vs}: cena é pequena"
             plantas.add(frozenset((x, z) for x, _, z in b))
         assert len(plantas) == len(c["versoes"]), f"{cid}: versões com a mesma planta"
 

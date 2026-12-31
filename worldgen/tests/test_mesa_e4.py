@@ -65,6 +65,8 @@ def test_erros_marcas():
 
 
 def test_api(url, vitrine):
+    st, corpo = _req(url + "/api/arte")
+    assert st == 200 and json.loads(corpo) == []
     st, corpo = _req(url + "/api/estado")
     est = json.loads(corpo)
     assert st == 200 and est["vitrine"]["id"] == "ensaio" and est["regiao"]

@@ -51,6 +51,15 @@ select, textarea, input[type=text] { background: rgba(0, 0, 0, .35); color: var(
 .terreno input[type=number] { width: 7em; }
 .proposta { background: #123c63; border-radius: 4px; padding: 6px 8px; margin: 6px 0; font-size: 12px; }
 #construido { margin-top: 8px; font-size: 12px; }
+#arte { margin: 9px 0; border-block: 1px solid var(--borda); padding: 7px 0; font-size: 12px; }
+#arte summary { cursor: pointer; font-weight: 600; }
+#arte details, #arte section { margin: 8px 0; }
+#arte img { display: block; width: 100%; border-radius: 4px; margin: 5px 0; image-rendering: pixelated; }
+#arte .aviso { color: #ffcf7a; margin: 6px 0; }
+#arte .meta { color: #bbc6ce; font-variant-numeric: tabular-nums; }
+#arte .vista { margin: 9px 0; border-top: 1px solid var(--borda); padding-top: 8px; }
+#arte button { width: 100%; text-align: left; }
+#arte button span { float: right; color: var(--acento); }
 #construido .obra { margin: 6px 0; }
 #construido .aviso { color: #ffcf7a; margin-left: 6px; }
 

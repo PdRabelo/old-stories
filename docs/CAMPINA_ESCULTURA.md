@@ -158,9 +158,10 @@ python -m mesa --vitrine ensaio <comando>             # a Campina antiga
   `vitrine.yaml` diga `semente:`; o ensaio guarda `semente: campina`. O cache do relevo
   (`out/cache/relevo_<id>`) passou a conferir a semente também. **Regra:** nunca renomear uma vitrine sem fixar
   a `semente` do nome antigo.
-- **O chão guardado é um só:** `out/terreno/lugar` (o chão que a ficha do lote e as obras de lote leem) não dizia de
-  que vitrine era; com duas vitrines, um `/lote` no ensaio leria o chão da Campina nova. Agora o `meta.json` grava a
-  `vitrine`, e quem lê confere (`guardado.existe(vitrine=...)`); se não bater, remonta ou pede o `mesa terreno`.
-  O mesmo vale para todo o `out/terreno` (mapa, olho de região): ele é da última vitrine montada, hoje a campina.
+- **O chão guardado era um só:** `out/terreno/lugar` (o chão que a ficha do lote e as obras de lote leem) não dizia de
+  que vitrine era; com duas vitrines, um `/lote` no ensaio leria o chão da Campina nova. Primeiro o
+  `meta.json` passou a gravar a `vitrine`. Não bastou: em 2026-12-31 a suíte de testes montou o ensaio e apagou o chão
+  da campina no meio de uma avaliação. Agora cada vitrine tem a sua pasta, `out/terreno/lugar/<vitrine>/`.
+  O resto de `out/terreno` (mapa, olho de região) continua sendo da última vitrine montada.
 - **Fora do git:** `worldgen/osw/build/` (o gerador de casas do osw) está ignorado pelo `build/` do `.gitignore`.
   Um checkout limpo não roda os testes do terreno (`ModuleNotFoundError: osw.build`). Não mexi: fica anotado.

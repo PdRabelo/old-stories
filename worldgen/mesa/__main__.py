@@ -4,6 +4,8 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa run client         derruba o que estiver ligado e sobe tudo de novo, com o cliente
   python -m mesa run                sobe tudo: página, olho de região e servidor do Minecraft (--olho, --manter, --sem-servidor, --sem-navegador, --seco)
   python -m mesa validar            checa os dados da vitrine
+  python -m mesa avaliar vau        mede o trecho no save da região oficial
+  python -m mesa ciclo vau --tarefa mostra a próxima tarefa de criação da passagem
   python -m mesa resumo             lugares, construções e ocupantes, com as ligações
   python -m mesa mundo              onde fica o save da vitrine e em que pé ele está
   python -m mesa olho portao        folhas do portão do E1 (casas vanilla + casinha da forja)
@@ -258,9 +260,13 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
     olho_gerado = False
     if veg is not None:                  # o lugar guardado: a ficha do lote e a obra no chão real leem daqui
         from .terreno import guardado
-        lg = guardado.salvar(veg[0], veg[1], pl.pecas if pl is not None else [],
-                             comando="construir" if construir else "terreno", vitrine=v.id)
+        lg = guardado.salvar(veg[0], veg[1], pl.pecas if pl is not None else [], v.id,
+                             "construir" if construir else "terreno")
         print(f"lugar guardado em {lg}")
+        if not a.sem_marcas:
+            from .arte import automatico
+            pecas = [(p.nome, p.blocos) for p in pl.pecas] if pl is not None else []
+            automatico(v, montagem=(*veg, pecas))
     out = ROOT / "out" / "terreno"
     if construir and (out / "regiao" / "info.json").exists() and not a.sem_regiao:
         import shutil
@@ -323,7 +329,7 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
             if olho_gerado:
                 registrar_revisao(out / "regiao", versao)
         print(relatorio(pl, out / "construir.json", "save" if exportou else
-                        "pendente" if (PENDENTE / "save.txt").exists() else "nao"))
+                        "pendente" if (PENDENTE / "save.txt").exists() else "nao", v.id))
         from .postos import refazer
         print(refazer(v.pasta, out / "construir.json"))
     return 0
@@ -698,6 +704,10 @@ def _cenas(a, v: Vitrine) -> int:
 
 
 def _validar(v: Vitrine) -> int:
+    from .arte import validar
+    from .ciclo import validar as validar_ciclos
+    v.erros.extend(validar(v))
+    v.erros.extend(validar_ciclos(v))
     for a in v.avisos:
         print(f"aviso: {a}")
     for e in v.erros:
@@ -774,6 +784,20 @@ def main(argv=None) -> int:
                     help="id da vitrine (pasta em worldgen/vitrines) ou o caminho de uma pasta de vitrine")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validar", help="checa os dados da vitrine")
+    from .ciclo import argumentos
+    argumentos(sub.add_parser("ciclo", help="direção, entregas e crítica por passagem"))
+    p = sub.add_parser("avaliar", help="mede o lugar no save e compara com uma leitura anterior")
+    p.add_argument("id", help="ficha em avaliacoes/<vitrine>/<id>.yaml")
+    p.add_argument("--guardar", metavar="NOME", help="guarda a leitura sem substituir outra")
+    p.add_argument("--comparar", metavar="NOME", help="mostra a diferença para uma leitura guardada")
+    p.add_argument("--previa", action="store_true", help="só arte, na última montagem guardada, sem abrir o save")
+    p.add_argument("--externa", action="store_true", help="renderiza a montagem no Olho sem cliente, com --guardar")
+    p.add_argument("--motor", action="store_true",
+                   help="gera os chunks da ficha num servidor sem tela, numa cópia, e mede o que o jogo escreve (~35 s)")
+    p.add_argument("--rascunho", nargs="*", metavar="VISTA",
+                   help="desenha pequeno, já com os gigantes e as rochas da ficha de agora, sem remontar (~30 s)")
+    p.add_argument("--json", action="store_true", help="emite o relatório para outros programas")
+    p.add_argument("--exigir", action="store_true", help="sai com código 2 quando há falhas de integridade")
     sub.add_parser("resumo", help="árvore de lugares, construções e ocupantes")
     p = sub.add_parser("censo", help="quem mora, do que vive e o que o jogador faz em cada casa de um lugar")
     p.add_argument("id", nargs="?", help="o lugar (sem ele, todos)")
@@ -929,7 +953,7 @@ def main(argv=None) -> int:
     p.add_argument("--pontos", type=int, default=6, help="pontos mostrados por marca")
     a = ap.parse_args(argv)
     if a.vitrine is None:
-        if a.cmd in ("run", "serve"):
+        if a.cmd in ("run", "serve", "avaliar", "ciclo"):
             from .mundo import ler
             a.vitrine = ler()["regioes"][0]
         else:
@@ -947,6 +971,12 @@ def main(argv=None) -> int:
         return 1
     if a.cmd == "validar":
         return _validar(v)
+    if a.cmd == "ciclo":
+        from .ciclo import rodar
+        return rodar(v, a)
+    if a.cmd == "avaliar":
+        from .avaliar import rodar
+        return rodar(v, a)
     if v.erros and a.cmd == "mundo":
         return _validar(v)
     if a.cmd == "censo":

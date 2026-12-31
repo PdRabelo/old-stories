@@ -15,7 +15,6 @@ caixas com a textura certa. Placas, estandartes, cabeças, sino e vaso não são
 from __future__ import annotations
 
 import math
-from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -35,6 +34,7 @@ TINTA = {
     "minecraft:birch_leaves": (0x80, 0xA7, 0x55), "minecraft:spruce_leaves": (0x61, 0x99, 0x61),
     "minecraft:lily_pad": (0x20, 0x80, 0x30), "minecraft:water": AGUA, "minecraft:water_cauldron": AGUA,
     "minecraft:redstone_wire": (0xB0, 0x10, 0x10),
+    "minecraft:cherry_leaves": (0xFF, 0xFF, 0xFF),   # o modelo pede tinta, mas o jogo não registra cor para ela
 }
 _GRAMA_PALAVRAS = ("grass", "fern", "sugar_cane", "bush")
 
@@ -191,14 +191,15 @@ def _brilho(nivel: float) -> float:
 
 def cor_luz_bloco(nivel: float) -> np.ndarray:
     b = _brilho(nivel)
-    return np.array([b, b * ((b * 0.6 + 0.4) * 0.6 + 0.4), b * (b * b * 0.6 + 0.4)])
+    return np.stack([b, b * ((b * 0.6 + 0.4) * 0.6 + 0.4), b * (b * b * 0.6 + 0.4)], axis=-1)
 
 
 NOITE_CEU = np.array([0.13, 0.15, 0.25])            # céu aberto à meia-noite, com lua
 
 
 def cor_noite(bloco: float, ceu: float) -> np.ndarray:
-    return np.clip(cor_luz_bloco(bloco) + NOITE_CEU * (_brilho(ceu) / _brilho(15)), 0, 1)
+    """Aceita um nível só ou uma grade deles; a cor fica no último eixo."""
+    return np.clip(cor_luz_bloco(bloco) + NOITE_CEU * (np.asarray(_brilho(ceu)) / _brilho(15))[..., None], 0, 1)
 
 
 # ============================================================ montagem
@@ -210,15 +211,15 @@ class Montador:
     def montar(self, blocos: dict, com_luz=True) -> Malha:
         """blocos: {(x, y, z): State} (osw.build.template.State)."""
         self.blocos = {p: s for p, s in blocos.items() if s.name not in IGNORA}
+        self.acesos = {p: int(s.get("level", 15)) for p, s in blocos.items() if s.name == "minecraft:light"}   # não se vê, mas ilumina
         self.malha = Malha()
         self._info: dict = {}
+        self._moldes: dict = {}
+        self._luzes: list = []
         self.opaco = {p for p, s in self.blocos.items() if self._info_de(s)["opaco"]}
-        if com_luz:
-            self._luz()
-        else:
-            self.luz_bloco, self.luz_ceu = {}, {}
         for p, s in self.blocos.items():
             self._bloco(p, s)
+        self._sombrear(com_luz)
         return self.malha
 
     # ---------------------------------------------------- classificação
@@ -266,57 +267,83 @@ class Montador:
         self._info[k] = info
         return info
 
-    # ---------------------------------------------------- luz (BFS como o motor de luz, só dentro da caixa)
-    def _luz(self):
-        if not self.blocos:
-            self.luz_bloco, self.luz_ceu = {}, {}
-            return
-        xs, ys, zs = zip(*self.blocos)
-        lo = (min(xs) - 2, min(ys) - 2, min(zs) - 2)
-        hi = (max(xs) + 2, max(ys) + 3, max(zs) + 2)
-
-        def dentro(p):
-            return all(lo[i] <= p[i] <= hi[i] for i in range(3))
-
-        def espalha(fontes, luz):
-            fila = deque(fontes)
-            while fila:
-                p = fila.popleft()
-                v = luz[p]
-                if v <= 1:
-                    continue
-                for d in DIRS.values():
-                    q = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
-                    if not dentro(q) or q in self.opaco:
-                        continue
-                    if luz.get(q, 0) < v - 1:
-                        luz[q] = v - 1
-                        fila.append(q)
-
-        lb = {}
-        for p, s in self.blocos.items():
-            n = self._info_de(s)["luz"]
+    # ---------------------------------------------------- luz (a do motor de luz, só dentro da caixa)
+    def _grades(self, com_luz):
+        """(canto, opaco, luz de bloco, luz do céu) em grades densas, com uma folga em volta. Fora da caixa o céu é
+        aberto (15); dentro, a luz perde 1 por bloco e não atravessa opaco: 14 passos chegam no mesmo que o BFS."""
+        pos = np.array([*self.blocos, *self.acesos], int)
+        lo, hi = pos.min(axis=0) - (2, 2, 2), pos.max(axis=0) + (2, 3, 2)
+        canto = lo - 2                                      # 2 de folga: o canto da oclusão olha até 2 blocos fora
+        forma = tuple(hi - canto + 3)
+        opaco = np.zeros(forma, bool)
+        if self.opaco:
+            opaco[tuple((np.array(list(self.opaco), int) - canto).T)] = True
+        bloco, ceu = np.zeros(forma, np.int8), np.full(forma, 15, np.int8)
+        if not com_luz:
+            return canto, opaco, bloco, ceu
+        for p, n in [*((p, self._info_de(s)["luz"]) for p, s in self.blocos.items()), *self.acesos.items()]:
             if n:
-                lb[p] = n
-        espalha(list(lb), lb)
-        # céu: 15 descendo em linha reta até o primeiro opaco, depois espalha
-        lc = {}
-        for x in range(lo[0], hi[0] + 1):
-            for z in range(lo[2], hi[2] + 1):
-                for y in range(hi[1], lo[1] - 1, -1):
-                    if (x, y, z) in self.opaco:
-                        break
-                    lc[(x, y, z)] = 15
-        espalha([p for p in lc if any((p[0] + d[0], p[1], p[2] + d[2]) not in lc
-                                      for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)))], lc)
-        self.luz_bloco, self.luz_ceu = lb, lc
-        self._lo, self._hi = lo, hi
+                bloco[p[0] - canto[0], p[1] - canto[1], p[2] - canto[2]] = n
+        dentro = (slice(2, -2),) * 3
+        op = opaco[dentro]
+        tapado = np.logical_or.accumulate(op[:, ::-1], axis=1)[:, ::-1]
+        ceu[dentro] = np.where(tapado, 0, 15)
+        for luz in (bloco, ceu):
+            g = luz[dentro]
+            for _ in range(14):
+                v = np.zeros_like(g)
+                for eixo in range(3):
+                    a = np.moveaxis(g, eixo, 0)
+                    b = np.moveaxis(v, eixo, 0)
+                    np.maximum(b[1:], a[:-1], out=b[1:])
+                    np.maximum(b[:-1], a[1:], out=b[:-1])
+                v = np.where(op, 0, v - 1)
+                if not (v > g).any():
+                    break
+                np.maximum(g, v, out=g)
+        return canto, opaco, bloco, ceu
 
-    def _luz_em(self, p):
-        if not hasattr(self, "_lo"):
-            return 0, 15
-        dentro = all(self._lo[i] <= p[i] <= self._hi[i] for i in range(3))
-        return self.luz_bloco.get(p, 0), self.luz_ceu.get(p, 0 if dentro else 15)
+    def _sombrear(self, com_luz):
+        """A cor de dia e de noite por vértice de todos os quads de uma vez (oclusão, luz de face, lightmap)."""
+        if not self._luzes:
+            return
+        pos, P, n, base, sombra, ao, brilha = (np.array(c) for c in zip(*self._luzes))
+        canto, opaco, lbloco, lceu = self._grades(com_luz)
+        N = len(pos)
+        ii = np.arange(N)
+        k = np.where(sombra, n[:, 0] ** 2 * 0.6 + n[:, 2] ** 2 * 0.8 + n[:, 1] ** 2 * np.where(n[:, 1] > 0, 1.0, 0.5), 1.0)
+        eixo = np.argmax(np.abs(n), axis=1)
+        ne = n[ii, eixo]
+        alinhada = np.abs(ne) > 0.99
+        plano = P[ii, 0, eixo]
+        na_borda = alinhada & ((np.abs(plano) < 1e-6) | (np.abs(plano - 16) < 1e-6)) & ((ne > 0) == (plano > 8))
+        frente = pos - canto
+        frente[ii, eixo] += np.where(na_borda, np.where(ne > 0, 1, -1), 0)
+        outros = np.array([[1, 2], [0, 2], [0, 1]])[eixo]
+        suave = alinhada & ao
+        dia, noite = np.empty((N, 4, 3)), np.empty((N, 4, 3))
+
+        def em(grade, c):
+            return grade[c[:, 0], c[:, 1], c[:, 2]]
+
+        b0, c0 = em(lbloco, frente).astype(float), em(lceu, frente).astype(float)
+        for v in range(4):
+            lado = np.where(P[:, v] > 8 + 1e-6, 1, np.where(P[:, v] < 8 - 1e-6, -1, 0))
+            c1, c2 = frente.copy(), frente.copy()
+            c1[ii, outros[:, 0]] += lado[ii, outros[:, 0]]
+            c2[ii, outros[:, 1]] += lado[ii, outros[:, 1]]
+            cc = c1 + c2 - frente
+            o1, o2, oc = em(opaco, c1), em(opaco, c2), em(opaco, cc)
+            soma = sum(np.where(o, 0.2, 1.0) for o in (o1, o2, oc | (o1 & o2)))
+            occ = np.where(suave, (1.0 + soma) / 4.0, 1.0)
+            conta = 1.0 + ~o1 + ~o2 + ~oc
+            media = [(x0 + sum(np.where(o, 0, em(g, c)) for o, c in ((o1, c1), (o2, c2), (oc, cc)))) / conta
+                     for x0, g in ((b0, lbloco), (c0, lceu))]
+            lb, lc = np.where(suave, media[0], b0), np.where(suave, media[1], c0)
+            dia[:, v] = base * (k * occ)[:, None]
+            noite[:, v] = np.where(brilha[:, None], base * k[:, None], dia[:, v] * cor_noite(lb, lc))
+        for q, d, e in zip(self.malha.quads, dia, noite):
+            q.cor, q.cor_noite = d, e
 
     # ---------------------------------------------------- um bloco
     def _bloco(self, pos, s):
@@ -351,11 +378,11 @@ class Montador:
             if mov.get("type") == "spin":                  # giro a pedal: a pose entra depois do giro do elemento
                 pose = _pose_giro(mov, parte["follow"])
                 els = [{**el, "pose": pose} for el in m.get("elements", [])]
-                self._modelo(pos, s, {**m, "elements": els}, x, y, False, info)
+                self._modelo(pos, s, {**m, "elements": els}, x, y, False, info, molde=False)
                 continue
             giro = {"origin": mov["pivot"], "axis": "x", "angle": -mov["rest"] * parte["frac"]}
             els = [{**el, "rotation": giro} for el in m.get("elements", [])]   # as partes vêm sem rotação própria
-            self._modelo(pos, s, {**m, "elements": els}, x, y, False, info)
+            self._modelo(pos, s, {**m, "elements": els}, x, y, False, info, molde=False)
 
     def _cull(self, pos, s, direcao: str, info) -> bool:
         d = DIRS[direcao]
@@ -368,19 +395,29 @@ class Montador:
             return True
         return False
 
-    def _modelo(self, pos, s, m, rx, ry, uvlock, info, tex_extra=None):
-        R = rot_blockstate(rx, ry)
-        texs = m["textures"] if tex_extra is None else {**m["textures"], **tex_extra}
+    def _modelo(self, pos, s, m, rx, ry, uvlock, info, molde=True):
+        """As faces do modelo já giradas valem para todo bloco igual; por posição só mudam o corte e a luz."""
+        k = (id(m), rx, ry, uvlock)
+        faces = self._moldes.get(k) if molde else None
+        if faces is None:
+            faces = list(self._faces(m, rx, ry, uvlock))
+            if molde:
+                self._moldes[k] = faces
         ao = m.get("ambientocclusion", True)
+        for cf, P, UV, tex, n, tinge, sombra, brilha in faces:
+            if cf and self._cull(pos, s, cf, info):
+                continue
+            self._emite(pos, P, UV, tex, n, self._tinta(s.name) if tinge else None, sombra=sombra, ao=ao,
+                        transl=info["translucido"], brilha=brilha or info["luz"] >= 15)
+
+    def _faces(self, m, rx, ry, uvlock):
+        R = rot_blockstate(rx, ry)
+        texs = m["textures"]
         for el in m.get("elements", []):
             f, t = el["from"], el["to"]
             brilha = el.get("neoforge_data", {}).get("block_light", 0) >= 15 or el.get("light_emission", 0) >= 15
             for face, fd in el.get("faces", {}).items():
                 cf = fd.get("cullface")
-                if cf:
-                    cf_rot = _dir_de(R @ np.array(DIRS[cf], float))
-                    if self._cull(pos, s, cf_rot, info):
-                        continue
                 ref = fd.get("texture", "")
                 nome_tex = texs.get(ref[1:]) if ref.startswith("#") else ref
                 if not nome_tex:
@@ -401,11 +438,8 @@ class Montador:
                 else:
                     UV = _uv_cantos(fd.get("uv") or uv_padrao(f, t, face), fd.get("rotation", 0))
                 UV = UV * np.array([tex.shape[1] / 16.0, tex.shape[0] / 16.0])
-                tinta = None
-                if "tintindex" in fd:
-                    tinta = self._tinta(s.name)
-                self._emite(pos, P, UV, tex, n, tinta, sombra=el.get("shade", True), ao=ao,
-                            transl=info["translucido"], brilha=brilha or info["luz"] >= 15)
+                yield (_dir_de(R @ np.array(DIRS[cf], float)) if cf else None, P, UV, tex, n, "tintindex" in fd,
+                       el.get("shade", True), brilha)
 
     def _tinta(self, nome):
         if nome in TINTA:
@@ -415,49 +449,10 @@ class Montador:
         return FOLHA
 
     def _emite(self, pos, P, UV, tex, n, tinta, sombra=True, ao=True, transl=False, brilha=False):
-        """P em px dentro do bloco (0..16). Calcula a cor de dia e de noite por vértice."""
-        Pw = P / 16.0 + np.array(pos, float)
-        base = np.ones(3) if tinta is None else np.array(tinta, float) / 255.0
-        k = sombra_face(n) if sombra else 1.0
-        dia = np.zeros((4, 3))
-        noite = np.zeros((4, 3))
-        eixo = int(np.argmax(np.abs(n)))
-        alinhada = abs(n[eixo]) > 0.99
-        plano = P[0, eixo]
-        na_borda = alinhada and (abs(plano) < 1e-6 or abs(plano - 16) < 1e-6) and \
-            ((n[eixo] > 0) == (plano > 8))
-        sinal = 1 if n[eixo] > 0 else -1
-        frente = tuple(pos[i] + (sinal if (i == eixo and na_borda) else 0) for i in range(3))
-        centro = np.full(3, 8.0)                   # lado do vértice em relação ao centro do bloco
-        for v in range(4):
-            occ = 1.0
-            lb, lc = self._luz_em(frente)
-            if alinhada and ao:
-                outros = [i for i in range(3) if i != eixo]
-                lados = []
-                for i in outros:
-                    d = [0, 0, 0]
-                    d[i] = 1 if P[v, i] > centro[i] + 1e-6 else -1 if P[v, i] < centro[i] - 1e-6 else 0
-                    lados.append(tuple(d))
-                c1 = tuple(frente[i] + lados[0][i] for i in range(3))
-                c2 = tuple(frente[i] + lados[1][i] for i in range(3))
-                cc = tuple(frente[i] + lados[0][i] + lados[1][i] for i in range(3))
-                o1, o2 = c1 in self.opaco, c2 in self.opaco
-                oc = cc in self.opaco and not (o1 and o2)
-                if o1 and o2:
-                    oc = True
-                vals = [0.2 if o else 1.0 for o in (o1, o2, oc)]
-                occ = (1.0 + sum(vals)) / 4.0
-                ls = [self._luz_em(c) for c in (c1, c2, cc) if c not in self.opaco]
-                if ls:
-                    lb = (lb + sum(a for a, _ in ls)) / (1 + len(ls))
-                    lc = (lc + sum(b for _, b in ls)) / (1 + len(ls))
-            dia[v] = base * k * occ
-            if brilha:
-                noite[v] = base * k
-            else:
-                noite[v] = base * k * occ * cor_noite(lb, lc)
-        self.malha.quads.append(Quad(Pw, UV.astype(float), tex, dia, noite, transl, brilha))
+        """P em px dentro do bloco (0..16). A cor por vértice sai toda junta no fim, em `_sombrear`."""
+        base = (1.0, 1.0, 1.0) if tinta is None else (tinta[0] / 255.0, tinta[1] / 255.0, tinta[2] / 255.0)
+        self._luzes.append((pos, P, n, base, bool(sombra), bool(ao), bool(brilha)))
+        self.malha.quads.append(Quad(P / 16.0 + pos, UV.astype(float), tex, None, None, transl, brilha))
 
     # ---------------------------------------------------- textura conectada (CtmModel.java)
     _R = {"down": (1, 0, 0), "up": (1, 0, 0), "north": (-1, 0, 0), "south": (1, 0, 0), "west": (0, 0, 1),

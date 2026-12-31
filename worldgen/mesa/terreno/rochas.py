@@ -15,6 +15,8 @@ paredes (parede.py) nas faces e um bloco de topo (grama, musgo) onde fica de car
       pe: 2.0                        # o pé engrossa até tantas vezes (padrão 2)
       curva: 0.6                     # 0.4 = ombros cheios, quase meia-lua; 1.0 = ogiva
       aspero: 2.5                    # ruído da rocha, em blocos (padrão 2.5)
+      soltas: [[x, z, 2.5], ...]     # opcional: pedras caídas dele, [onde, raio]: sem elas o arco parece trazido de fora
+      luzes: [[0.5, 3]]              # opcional: lanterna pendurada do teto do vão, [onde entre os pés, elos de corrente]
 
     - id: beiral_da_gaveta
       pincel: beiral
@@ -139,8 +141,9 @@ def caixa(it: dict) -> tuple[int, int, int, int]:
         ch = it.get("chapeu", 9)
         r = max(ch) if isinstance(ch, (list, tuple)) else float(ch)
         r = r * 1.15 + float(it.get("inclina", 3)) + asp
-    return (int(math.floor(p[:, 0].min() - r)), int(math.floor(p[:, 1].min() - r)),
-            int(math.ceil(p[:, 0].max() + r)), int(math.ceil(p[:, 1].max() + r)))
+    q = [(x, z, r) for x, z in p] + [(x, z, 1.5 * s + 3) for x, z, s in it.get("soltas") or []]
+    return (int(math.floor(min(x - s for x, _, s in q))), int(math.floor(min(z - s for _, z, s in q))),
+            int(math.ceil(max(x + s for x, _, s in q))), int(math.ceil(max(z + s for _, z, s in q))))
 
 
 def _grade(x0, z0, x1, z1, y0, y1):
@@ -205,7 +208,15 @@ def _arco(it, chao: Chao):
     d, s = _min_dist_curva(np.stack([u, lado, Y + 0.5], -1), C)
     rr = np.interp(s, np.arange(m), r)
     sol = d < rr + asp * _ruido(it, X, Y, Z)
-    return X[sol], Y[sol], Z[sol]
+    partes = [np.stack([X[sol], Y[sol], Z[sol]])]
+    for x, z, r in it.get("soltas") or []:
+        y = chao.pe_em(x, z, r=1) + 0.3 * r
+        k = int(r * 1.5) + 2
+        X, Y, Z = _grade(int(x) - k, int(z) - k, int(x) + k, int(z) + k, int(y) - k, int(y) + k)
+        d = np.sqrt((X + 0.5 - x) ** 2 + ((Y + 0.5 - y) * 1.25) ** 2 + (Z + 0.5 - z) ** 2)
+        sol = d < r * (1 + 0.45 * _ruido(it, X, Y, Z))
+        partes.append(np.stack([X[sol], Y[sol], Z[sol]]))
+    return tuple(np.unique(np.concatenate(partes, axis=1), axis=1))
 
 
 def _lado_baixo(it, chao: Chao, pts) -> np.ndarray:
@@ -424,7 +435,28 @@ def forma(it: dict, chao: Chao, vegetacao=None) -> Rocha:
             c = fim
         idx = idx.copy()
         idx[topo] = sel_idx
-    return Rocha(it["id"], X, Y, Z, lista, idx)
+    return _luzes(it, Rocha(it["id"], X, Y, Z, lista, idx), chao)
+
+
+def _luzes(it, r: Rocha, chao: Chao) -> Rocha:
+    """As lanternas do vão: alguém passa por aqui à noite."""
+    extra = []
+    for u, elos in it.get("luzes") or []:
+        (ax, az), (bx, bz) = it["pontos"][:2]
+        x, z = round(ax + (bx - ax) * u), round(az + (bz - az) * u)
+        chao_ = int(chao(np.array([x]), np.array([z]))[0])
+        teto = r.y[(r.x == x) & (r.z == z) & (r.y > chao_ + 3)]
+        if not len(teto) or int(teto.min()) - elos - 1 < chao_ + 3:
+            raise ErroRocha(f"{it['id']}: não cabe a lanterna em {u} com {elos} elos e passagem embaixo")
+        t = int(teto.min())
+        extra += [(x, t - 1 - k, z, "minecraft:chain[axis=y,waterlogged=false]") for k in range(elos)]
+        extra.append((x, t - 1 - elos, z, "minecraft:lantern[hanging=true,waterlogged=false]"))
+    if not extra:
+        return r
+    nomes = r.nomes + sorted({e[3] for e in extra} - set(r.nomes))
+    a = np.array([e[:3] for e in extra], np.int64)
+    return Rocha(r.id, np.r_[r.x, a[:, 0]], np.r_[r.y, a[:, 1]], np.r_[r.z, a[:, 2]], nomes,
+                 np.r_[r.bloco, [nomes.index(e[3]) for e in extra]])
 
 
 def rochas(itens, chao: Chao, vegetacao=None, caixa_xz=None) -> list[Rocha]:

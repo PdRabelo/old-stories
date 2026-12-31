@@ -1,6 +1,6 @@
 """A ficha do relevo (MESA_RELEVO.md, R1, passo 1): o lugar que o /relevo vai remodelar, lido sem adivinhar.
 
-Sai do lugar guardado (out/terreno/lugar: o chão do último `mesa terreno`/`construir`, o mesmo do jogo) e dos
+Sai do lugar guardado (out/terreno/lugar/<vitrine>: o chão do último `mesa terreno`/`construir`, o mesmo do jogo) e dos
 pincéis da vitrine. Mais grossa que a ficha do lote (o relevo é de centenas de blocos, não de dezenas):
 - alturas da área (min, mediana, máx, percentis), a queda geral, as medidas da carta de estilo de hoje;
 - uma grade de alturas medianas por célula (o "desenho" do chão em números), água marcada com ~;

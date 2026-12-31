@@ -964,6 +964,77 @@ function trocaAntes() {
   status(fonte === "regiao" ? "depois do último construir" : "antes do último construir");
   pinta();
 }
+// A página lê os diagnósticos prontos. Mover a câmera da Mesa não muda os pontos de estudo.
+function leituraArte(r) {
+  if (r.erro) return `<div class="aviso">Leitura pendente · ${esc_(r.erro)}</div>`;
+  const m = r.medidas, comp = r.comparacao;
+  const pc = k => {
+    const d = comp?.diferencas[k];
+    return m[k] == null ? "—" : `${m[k].toLocaleString("pt-BR")}%` +
+      (d ? ` (${d > 0 ? "+" : ""}${d.toLocaleString("pt-BR")} pp)` : "");
+  };
+  const titulo = r.foto ? r.foto + " · " + r.fonte : ({previa: "Montagem", motor: "Motor"}[r.fonte] || "Save");
+  let h = `<details><summary>${esc_(titulo)}</summary><div class="meta">${esc_(r.quando.replace("T", " "))}</div>`;
+  if (comp) h += `<div class="meta">Δ desde ${esc_(comp.quando.replace("T", " "))}</div>`;
+  if (r.foto) return h + `Contraste ${pc("contraste")} · croma ${pc("croma")}<br>
+    Sombras ${pc("sombras")} · luzes ${pc("luzes")}</details>`;
+  for (const s of r.avisos) h += `<div class="aviso">${esc_(s)}</div>`;
+  h += '<div class="meta">Dourado indica o marco. Tons escuros estão mais perto. O mais claro indica vista livre até o limite.</div>';
+  for (const v of r.vistas) {
+    const valor = k => pc(v.nome + "." + k);
+    h += `<div class="vista"><button data-olho="${esc_(v.olho.join(","))}">${esc_(v.nome)} <span>ir à câmera ↗</span></button>
+      <img alt="Profundidade e silhueta em ${esc_(v.nome)}" src="data:image/png;base64,${esc_(v.imagem)}">
+      ${esc_(v.intencao)}<div class="meta">Marco ${valor("marco")} · visível ${valor("visivel")} · recorte ${valor("recorte")}<br>
+      Água ${valor("agua")} · vegetação ${valor("vegetacao")} · local ${valor("flora_local")}<br>
+      Perto ${valor("perto")} · meio ${valor("meio")} · fundo ${valor("fundo")}</div>`;
+    if (v.amostras) {
+      h += `<details><summary>Variação ao redor da câmera</summary>`;
+      for (const a of v.amostras) {
+        const [dx, dz] = a.desvio, [x, y, z] = v.olho;
+        const info = Object.entries(a.valores).map(([k, n]) => n == null ? k + " —" : k + " " + n.toLocaleString("pt-BR") + "%");
+        h += `<button data-olho="${esc_([x+dx, y, z+dz].join(","))}">Δ x, z · ${esc_(dx)}, ${esc_(dz)}<br>${esc_(info.join(" · "))}</button>`;
+      }
+      h += "</details>";
+    }
+    h += "</div>";
+  }
+  return h + "</details>";
+}
+
+let ultimaArte = "";
+async function carregaArte() {
+  try {
+    const resp = await fetch("api/arte", {cache: "no-store"});
+    if (!resp.ok) throw new Error(resp.status);
+    const dados = await resp.json(), versao = JSON.stringify(dados);
+    if (versao === ultimaArte) return;
+    const lista = $("#arte-lista");
+    const abertos = new Set([...lista.querySelectorAll("details[open] > summary")].map(s => s.textContent));
+    lista.innerHTML = dados.map(d => {
+      if (d.erro) return `<div class="aviso">${esc_(d.lugar)} · ${esc_(d.erro)}</div>`;
+      const faltam = d.fotos.filter(id => !d.leituras.some(r => r.foto === id));
+      const aviso = d.leituras.filter(r => r.avisos?.length || r.erro).length;
+      return `<section><b>${esc_(d.marco)}</b> · ${esc_(d.lugar)}
+        ${Object.entries(d.ciclos || {}).map(([nome, c]) =>
+          `<div class="meta">${esc_(nome)} · ${esc_(c.papel)} · ${c.voltas}/3 voltas<br>${esc_(c.acao)}
+          ${c.comparar ? `<br><a target="_blank" rel="noopener" href="passagem/${encodeURIComponent(d.lugar)}/ciclos/${encodeURIComponent(nome)}/volta_${c.voltas}/comparar.html">Comparar vistas</a>` : ""}</div>`).join("")}
+        ${aviso ? '<div class="aviso">Há vistas para revisar</div>' : ""}
+        ${d.leituras.map(leituraArte).join("")}
+        ${d.leituras.some(r => r.vistas) ? "" : '<div class="meta">Aguardando montagem ou avaliação do save.</div>'}
+        ${faltam.length ? `<div class="meta">Fotos pendentes · ${esc_(faltam.join(", "))}</div>` : ""}</section>`;
+    }).join("");
+    lista.querySelectorAll("details").forEach(d => d.open = abertos.has(d.querySelector("summary").textContent));
+    lista.querySelectorAll("[data-olho]").forEach(b => b.onclick = () => {
+      const [x, , z] = b.dataset.olho.split(",").map(Number);
+      esc = Math.max(esc, vista === "iso" ? 0.45 : 3);
+      centraPonto([Math.floor(x), Math.floor(z)]); pinta();
+      status(`Câmera em ${x}, ${z}`);
+    });
+    $("#arte").hidden = !dados.length;
+    ultimaArte = versao;
+  } catch (e) { console.warn("Direção de arte indisponível", e); }
+}
+
 async function relatorio() {
   try {
     const r = await fetch("api/construir"); if (!r.ok) return;
@@ -1362,6 +1433,8 @@ $("#cons").onchange = () => { planta($("#cons").value); pinta(); };
       centraPonto([EST.entrada.x, EST.entrada.z]);
     }
     tamanho(); tudo(); relatorio();
+    carregaArte(); setInterval(() => { if ($("#arte").open) carregaArte(); }, 10000);
+    $("#arte").ontoggle = () => { if ($("#arte").open) carregaArte(); };
     $("#antes").hidden = !EST.antes;
     status(`${marcas.length} marca(s)`);
     setInterval(vigia, 2500);

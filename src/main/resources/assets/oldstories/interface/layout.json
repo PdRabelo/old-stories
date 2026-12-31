@@ -446,24 +446,21 @@
   },
   "dialogo": {
     "folha": [
-      110,
-      740
+      0,
+      18,
+      440,
+      504
     ],
-    "margem": 18,
-    "pe": 520,
-    "retrato": [
-      22,
-      20,
-      116
-    ],
+    "margem": 14,
     "texto": [
-      160,
-      26,
-      546
+      30,
+      128,
+      366
     ],
-    "nome": 16,
-    "opcao": 25,
-    "minimo": 156
+    "nome": 57,
+    "respiro": 14,
+    "recuo": 20,
+    "opcao": 25
   },
   "morte": {
     "folha": [

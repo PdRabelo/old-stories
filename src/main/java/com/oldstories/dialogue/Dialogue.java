@@ -46,11 +46,16 @@ public record Dialogue(String start, List<EntryPoint> entryPoints, Map<String, N
         ).apply(instance, EntryPoint::new));
     }
 
-    /** Uma fala do NPC e as respostas possíveis. */
-    public record Node(String text, List<Option> options) {
+    /**
+     * Uma fala do NPC e as respostas possíveis. {@code gesture} é o que o corpo dele faz (assets/oldstories/interface/gestures.json) e
+     * {@code shot} o plano da câmera: close, medium (padrão) ou wide. Os dois são só do cliente (docs/CONVERSA.md).
+     */
+    public record Node(String text, List<Option> options, String gesture, String shot) {
         public static final Codec<Node> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("text").forGetter(Node::text),
-                Option.CODEC.listOf().optionalFieldOf("options", List.of()).forGetter(Node::options)
+                Option.CODEC.listOf().optionalFieldOf("options", List.of()).forGetter(Node::options),
+                Codec.STRING.optionalFieldOf("gesture", "").forGetter(Node::gesture),
+                Codec.STRING.optionalFieldOf("shot", "medium").forGetter(Node::shot)
         ).apply(instance, Node::new));
     }
 

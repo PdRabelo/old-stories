@@ -8,10 +8,12 @@ posicao: {x: -359.5, y: 76, z: 136.5, olhar: 0}
 inicio: saudacao
 nos:
   saudacao:
+    gesto: assentir
     fala: "Contrato cumprido se entrega aqui, %player%. Os novos estão no quadro."
     opcoes:
       - {texto: "Como funciona o quadro?", ir: quadro}
       - {texto: "Até mais."}
   quadro:
+    gesto: apontar
     fala: "A cada seis horas o quadro muda. Quem arranca o cartaz leva o serviço. Três de cada vez, no máximo."
     resposta: "Entendi."

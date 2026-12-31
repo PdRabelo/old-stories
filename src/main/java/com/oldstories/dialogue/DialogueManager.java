@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.annotation.Nullable;
+
 import com.oldstories.OldStories;
 import com.oldstories.data.DataDefinitions;
 import com.oldstories.entity.NpcEntity;
@@ -18,6 +20,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -77,9 +80,28 @@ public final class DialogueManager {
             }
         }
         SESSIONS.put(player.getUUID(), new Session(npc.getId(), dialogueId, nodeId, List.copyOf(visible)));
-        npc.getLookControl().setLookAt(player);
+        NpcDefinition definition = npc.getDefinition();
         PacketDistributor.sendToPlayer(player, new OpenDialoguePayload(npc.getId(), npc.getPlainName(),
-                format(node.text(), player, npc), optionTexts));
+                definition == null ? "" : definition.title().orElse(""), format(node.text(), player, npc), optionTexts,
+                node.gesture(), node.shot(),
+                definition == null ? NpcDefinition.CameraHint.NONE : definition.camera().orElse(NpcDefinition.CameraHint.NONE)));
+    }
+
+    /** Quem está falando com este NPC (o mais perto, se forem vários), ou null: ele olha para essa pessoa. */
+    @Nullable
+    public static Player talker(NpcEntity npc) {
+        Player best = null;
+        for (Map.Entry<UUID, Session> entry : SESSIONS.entrySet()) {
+            if (entry.getValue().npcEntityId() != npc.getId()) {
+                continue;
+            }
+            Player player = npc.level().getPlayerByUUID(entry.getKey());
+            if (player != null && player.distanceToSqr(npc) <= MAX_DISTANCE * MAX_DISTANCE
+                    && (best == null || player.distanceToSqr(npc) < best.distanceToSqr(npc))) {
+                best = player;
+            }
+        }
+        return best;
     }
 
     // --- Escolher ---

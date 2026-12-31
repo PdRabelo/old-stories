@@ -408,7 +408,7 @@ Fotos do jogo: [skills](referencias/interface/jogo/skills.png), [diário](refere
 | **Diário** (J) | as quests à esquerda e, embaixo, os contratos como os cartazes arrancados do quadro. Abertas, Concluídas e Facções nas abas. Um contrato abre na página da direita, com Desistir |
 | **Ofícios** (O, tecla nova) | a coleta numa página e o ofício na outra: nível, o que cada nível abre, receitas e ligas |
 | **Loja** | o livro-caixa: à esquerda o que se vende e o que se compra, à direita a conta. Compras e vendas na mesma conta, quantidade digitada, Máx, Vender tudo, e quanto sobra antes de fechar |
-| **Conversa** | uma tira de papel no pé da tela, com o retrato de quem fala; mouse ou 1 a 9. A HUD de luta sai da frente e o chat sobe |
+| **Conversa** | refeita em 2026-12-31: a câmera vai até quem fala, com o mundo desfocado atrás e as respostas à direita ([CONVERSA.md](CONVERSA.md)). Antes era uma tira de papel no pé da tela |
 | **Cartaz da parede** | o mesmo cartaz de perto, com o que pede, quem recebe e o que paga |
 | **Morte** | uma página arrancada com o que derrubou o jogador, Levantar e Sair. Os botões demoram 1 s: quem morre clicando não levanta sem querer |
 | **Mini-jogos da ferraria** | os alvos da passada, a tecla do mergulho e o ângulo do rebolo no metal da HUD |

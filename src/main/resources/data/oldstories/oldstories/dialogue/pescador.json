@@ -3,6 +3,7 @@
   "nodes": {
     "saudacao": {
       "text": "O rio anda generoso hoje, %player%.",
+      "gesture": "wave",
       "options": [
         {
           "text": "Bom saber."

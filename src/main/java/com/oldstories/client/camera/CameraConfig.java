@@ -36,11 +36,17 @@ public final class CameraConfig {
     private static final ModConfigSpec.DoubleValue SHIFT;
     private static final ModConfigSpec.DoubleValue HEIGHT;
 
+    private static final ModConfigSpec.BooleanValue TALK_CAMERA;
+    private static final ModConfigSpec.DoubleValue TALK_BLUR;
+
     static boolean enabled = true;
     static Side side = Side.DIREITO;
     static float distance = 3.6F;
     static float shift = 0.85F;
     static float height = 0.15F;
+    /** A conversa (docs/CONVERSA.md): a câmera vai até quem fala, e quanto o fundo sai de foco. */
+    public static boolean talkCamera = true;
+    public static float talkBlur = 1F;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -59,6 +65,12 @@ public final class CameraConfig {
         HEIGHT = b.comment("Quanto a câmera sobe acima dos olhos, em blocos.")
                 .translation("oldstories.configuration.camera_height")
                 .defineInRange("altura", 0.15, -0.5, 1.5);
+        TALK_CAMERA = b.comment("Ao falar com alguém, a câmera vai até a pessoa. Desligado: a vista fica onde está.")
+                .translation("oldstories.configuration.talk_camera")
+                .define("camera_na_conversa", talkCamera);
+        TALK_BLUR = b.comment("Quanto o fundo sai de foco na conversa: 0 desliga, 1 é o normal.")
+                .translation("oldstories.configuration.talk_blur")
+                .defineInRange("desfoque_na_conversa", 1.0, 0.0, 2.0);
         SPEC = b.build();
     }
 
@@ -70,6 +82,8 @@ public final class CameraConfig {
             distance = DISTANCE.get().floatValue();
             shift = SHIFT.get().floatValue();
             height = HEIGHT.get().floatValue();
+            talkCamera = TALK_CAMERA.get();
+            talkBlur = TALK_BLUR.get().floatValue();
         }
     }
 }

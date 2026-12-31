@@ -6,5 +6,6 @@ ocupante: ensaio/herbalista_da_granja   # trabalha no secador_de_ervas (sem port
 inicio: saudacao
 nos:
   saudacao:
+    gesto: negar
     fala: "As ervas do secador ainda não estão prontas. Meu pai cuida da plantação lá embaixo."
     resposta: "Volto depois."

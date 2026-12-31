@@ -121,11 +121,11 @@ def main(argv: list[str]) -> int:
         return _servidor()
     if cmd == "foto":
         from . import foto as F
-        cena = args[0] if args else "campeao_fim"
+        cena = next((a for a in args if not a.startswith("-")), "campeao_fim")
         if any(c not in F.CENAS for c in cena.split(",")):
             print("cenas:", ", ".join(F.CENAS))
             return 2
-        print("\n".join(str(p) for p in F.rodar(cena)))
+        print("\n".join(str(p) for p in F.rodar(cena, "--shaders" in args)))
         return 0
     if cmd == "salao":
         from . import arenas as A

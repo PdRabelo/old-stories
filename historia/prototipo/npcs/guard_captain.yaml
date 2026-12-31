@@ -6,15 +6,19 @@ aparencia: oldstories:textures/entity/npc/aldric_captain.png
 inicio: saudacao
 nos:
   saudacao:
+    gesto: cruzar_bracos
     fala: "Alto lá, %player%. Não é todo dia que um rosto novo passa por esta vila. A estrada anda quieta. Que continue assim."
     opcoes:
       - {texto: "Como está a vila?", ir: vila}
       - {texto: "Só estou de passagem."}
   vila:
+    gesto: dar_de_ombros
     fala: "Mais calma. Os mercadores estão voltando e a Lysa jura que vai baixar os preços. Eu duvido. Mas ainda ouço histórias estranhas sobre as minas do norte."
     opcoes:
       - {texto: "Que histórias?", ir: minas}
       - {texto: "Bom saber."}
   minas:
+    gesto: pensar
+    plano: perto
     fala: "Gritos à noite, mineiros que não voltam. Pode ser só conversa de taverna. Se eu souber de algo concreto, você será o primeiro a saber."
     resposta: "Fico de olho."

@@ -10,6 +10,7 @@ loja: ferreiro                # esboços (O8-4): o de aço é o primeiro
 inicio: saudacao
 nos:
   saudacao:
+    gesto: assentir
     fala: "Forja acesa, %player%. Precisa de alguma coisa?"
     opcoes:
       - {texto: "Quero aprender o ofício de ferreiro.", quando: [sem oficio], ir: ensinar_ferraria}
@@ -22,29 +23,39 @@ nos:
       - {texto: "Vende esboços?", efeitos: [loja ferreiro]}
       - {texto: "Até mais."}
   ensinar_ferraria:
+    gesto: cruzar_bracos
+    plano: perto
     fala: "Ofício a gente só aprende um na vida, e o meu pede braço e ouvido. Fole, tenaz, martelo e paciência. Tem certeza?"
     opcoes:
       - {texto: "Tenho. Me ensine.", efeitos: [aprende smithing], ir: aprendeu_ferraria}
       - {texto: "Vou pensar melhor."}
   aprendeu_ferraria:
+    gesto: assentir
     fala: "Então é ferreiro. Sem forja sua, você aluga a minha. Primeiro traga ferro, que sem minério não há ofício."
     resposta: "Entendido."
   ensinar_mineracao:
+    gesto: cruzar_bracos
+    plano: perto
     fala: "Minerar é ler a pedra antes de bater nela. É coleta: um tipo por pessoa. Quer mesmo a picareta?"
     opcoes:
       - {texto: "Quero.", efeitos: [aprende mining], ir: aprendeu_mineracao}
       - {texto: "Ainda não."}
   aprendeu_mineracao:
+    gesto: apontar
     fala: "Comece pelos afloramentos de ferro nas pedras. As drusas do Véu ficam para quando sua mão for leve."
     resposta: "Vou procurar."
   conselho_ferraria:
+    gesto: pensar
     fala: "Martelando. Cada peça bem feita ensina mais que dez malfeitas. E quando o ferro ficar pouco, aço: três de ferro e um de carvão no cadinho. O esboço eu vendo, mas só serve a quem já tem a mão para ele."
     resposta: "Certo."
   conselho_mineracao:
+    gesto: pensar
     fala: "Ferro sai das pedras velhas. Quanto mais você minera, mais puro ele sai."
     resposta: "Obrigado."
   # aluguel da forja (O7, docs/OFICIOS_FERRARIA.md seção 15): preço, tempo e penhor em forge_rental/ferreiro.json
   alugar:
+    gesto: oferecer
+    plano: longe
     fala: "Quinze minutos de forja, contados no relógio, por %rent_price% moedas agora. Livres: %rent_free%. Se faltar tenaz ou martelo, empresto os da casa. Acabou o tempo, o que estiver no fogo fica comigo no penhor."
     opcoes:
       - {texto: "Fechado. (%rent_price% moedas)", efeitos: [aluga forja]}
@@ -55,6 +66,7 @@ nos:
       - {texto: "Quero. (%extend_price% moedas)", efeitos: [prorroga forja]}
       - {texto: "Deixa assim."}
   penhor:
+    gesto: dar_de_ombros
     fala: "Guardo %pawn_count% coisa(s) suas, já frias. A taxa é %pawn_fee% moedas. Ou alugue de novo que eu ponho tudo de volta na bigorna."
     opcoes:
       - {texto: "Pago a taxa. (%pawn_fee% moedas)", efeitos: [resgata penhor]}

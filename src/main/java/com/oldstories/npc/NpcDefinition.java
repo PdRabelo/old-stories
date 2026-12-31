@@ -28,7 +28,22 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record NpcDefinition(String name, Optional<String> title, ResourceLocation texture,
                             Optional<ResourceLocation> dialogue, Optional<String> faction, Optional<String> occupant,
-                            Optional<Position> position, List<DialogueCondition> visibleWhen, boolean retired) {
+                            Optional<Position> position, List<DialogueCondition> visibleWhen, boolean retired,
+                            Optional<CameraHint> camera) {
+
+    /**
+     * O enquadramento da conversa, para o NPC que pede um fundo certo (o ferreiro com a forja atrás). {@code yaw}: para onde a câmera
+     * olha, o número do F3 de quem está no lugar dela; {@code distance} multiplica a distância; {@code height} soma em blocos.
+     */
+    public record CameraHint(Optional<Float> yaw, float distance, float height) {
+        public static final Codec<CameraHint> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.FLOAT.optionalFieldOf("yaw").forGetter(CameraHint::yaw),
+                Codec.FLOAT.optionalFieldOf("distance", 1F).forGetter(CameraHint::distance),
+                Codec.FLOAT.optionalFieldOf("height", 0F).forGetter(CameraHint::height)
+        ).apply(instance, CameraHint::new));
+
+        public static final CameraHint NONE = new CameraHint(Optional.empty(), 1F, 0F);
+    }
 
     /** Onde o NPC fica (centro do bloco é .5), para onde olha e em qual dimensão. */
     public record Position(double x, double y, double z, float yaw, ResourceLocation dimension) {
@@ -52,7 +67,8 @@ public record NpcDefinition(String name, Optional<String> title, ResourceLocatio
             Position.CODEC.optionalFieldOf("position").forGetter(NpcDefinition::position),
             DialogueConditions.CODEC.listOf().optionalFieldOf("visible_when", List.of())
                     .forGetter(NpcDefinition::visibleWhen),
-            Codec.BOOL.optionalFieldOf("retired", false).forGetter(NpcDefinition::retired)
+            Codec.BOOL.optionalFieldOf("retired", false).forGetter(NpcDefinition::retired),
+            CameraHint.CODEC.optionalFieldOf("camera").forGetter(NpcDefinition::camera)
     ).apply(instance, NpcDefinition::new));
 
     public static final DataDefinitions<NpcDefinition> DEFINITIONS =

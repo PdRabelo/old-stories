@@ -34,6 +34,7 @@
   "nodes": {
     "saudacao": {
       "text": "Ah, um aprendiz das artes arcanas. Sinto a mana inquieta em você, %player%.",
+      "gesture": "think",
       "options": [
         {
           "text": "Pode me ensinar algo?",
@@ -78,6 +79,7 @@
     },
     "nao_pronto": {
       "text": "Ainda não. Sua mana mal se aguenta sozinha; os elementos a despedaçariam. Volte no nível 5.",
+      "gesture": "deny",
       "options": [
         {
           "text": "Voltarei."
@@ -86,6 +88,8 @@
     },
     "elementalista": {
       "text": "%player%, Elementalista. Seus elementos ainda são crus, mas obedecem. Molhe o inimigo antes de golpear com a terra: o lamaçal faz o resto.",
+      "gesture": "bow",
+      "shot": "close",
       "options": [
         {
           "text": "Até mais, mestre."
@@ -94,6 +98,7 @@
     },
     "elemental_trial.aceito": {
       "text": "A água ensina a fluir; a terra, a resistir. Escute os dois.",
+      "gesture": "nod",
       "options": [
         {
           "text": "Até breve, mestre."
@@ -102,6 +107,8 @@
     },
     "elemental_trial.oferta": {
       "text": "Os elementos não se ensinam, %player%: se conquistam. Dois espíritos guardam santuários perto da vila: Nerea, da Água, e Gorm, da Terra. Fale com eles. Se te aceitarem, volte aqui.",
+      "gesture": "offer",
+      "shot": "wide",
       "options": [
         {
           "text": "Aceito a prova.",
@@ -126,6 +133,8 @@
     },
     "elemental_trial.entregue": {
       "text": "Bem-vindo, Elementalista. Lembre-se: água e terra juntas viram lama. Molhe seus inimigos e depois faça a terra tremer sob eles.",
+      "gesture": "bow",
+      "shot": "close",
       "options": [
         {
           "text": "Obrigado, mestre."

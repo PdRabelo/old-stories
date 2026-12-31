@@ -161,6 +161,9 @@ terminais: []                         # marcos produzidos aqui que de propósito
 A identidade (nome, título, aparência, facção, falas) fica na história; **onde o NPC mora e trabalha fica no
 ocupante da mesa** (`mora_em`, `trabalha_em`), e a posição sai da construção. Um dado, um dono.
 
+**Atuação.** Toda fala, de NPC ou de quest, aceita `gesto` (o corpo de quem fala) e `plano` (`perto`, `medio`, `longe`: a câmera), e o NPC
+aceita `camera` (o fundo da conversa). Tudo opcional; as falas de quest já têm um padrão. A lista e quando usar cada um: `docs/CONVERSA.md`.
+
 ### 4.3 Quest
 
 ```yaml

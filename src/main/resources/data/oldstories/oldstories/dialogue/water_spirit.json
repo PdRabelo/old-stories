@@ -24,6 +24,7 @@
   "nodes": {
     "ocioso": {
       "text": "A água ao seu redor fica imóvel por um instante, como se te observasse. Nada mais acontece.",
+      "gesture": "none",
       "options": [
         {
           "text": "Me afastar."
@@ -32,6 +33,8 @@
     },
     "vinculo": {
       "text": "Sinto minha água nas suas mãos. Use-a para preparar o caminho da terra.",
+      "gesture": "bow",
+      "shot": "close",
       "options": [
         {
           "text": "Até logo, Nerea."

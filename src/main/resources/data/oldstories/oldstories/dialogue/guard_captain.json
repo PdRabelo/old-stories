@@ -3,6 +3,7 @@
   "nodes": {
     "saudacao": {
       "text": "Alto lá, %player%. Não é todo dia que um rosto novo passa por esta vila. A estrada anda quieta. Que continue assim.",
+      "gesture": "arms_crossed",
       "options": [
         {
           "text": "Como está a vila?",
@@ -15,6 +16,7 @@
     },
     "vila": {
       "text": "Mais calma. Os mercadores estão voltando e a Lysa jura que vai baixar os preços. Eu duvido. Mas ainda ouço histórias estranhas sobre as minas do norte.",
+      "gesture": "shrug",
       "options": [
         {
           "text": "Que histórias?",
@@ -27,6 +29,8 @@
     },
     "minas": {
       "text": "Gritos à noite, mineiros que não voltam. Pode ser só conversa de taverna. Se eu souber de algo concreto, você será o primeiro a saber.",
+      "gesture": "think",
+      "shot": "close",
       "options": [
         {
           "text": "Fico de olho."

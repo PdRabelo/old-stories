@@ -68,11 +68,16 @@ public abstract class SheetScreen extends Screen {
         return 0.5;
     }
 
+    /** O mesmo, na horizontal: 0 = na esquerda, 1 = na direita. */
+    protected double anchorX() {
+        return 0.5;
+    }
+
     @Override
     protected void init() {
         Window window = minecraft.getWindow();
         zoom = InterfaceArt.zoom(frame.width, frame.height);
-        offsetX = (int) Math.round((window.getWidth() - frame.width * zoom) / 2 - frame.left * zoom);
+        offsetX = (int) Math.round((window.getWidth() - frame.width * zoom) * anchorX() - frame.left * zoom);
         offsetY = (int) Math.round((window.getHeight() - frame.height * zoom) * anchor() - frame.top * zoom);
     }
 
@@ -84,7 +89,11 @@ public abstract class SheetScreen extends Screen {
         return (guiY * minecraft.getWindow().getGuiScale() - offsetY) / zoom;
     }
 
-    /** A altura da folha em px da interface do Minecraft, para o que não se desenha nela. */
+    /** Um ponto da folha em px da interface do Minecraft, para o que não se desenha nela. */
+    protected int guiX(int x) {
+        return (int) ((offsetX + x * zoom) / minecraft.getWindow().getGuiScale());
+    }
+
     protected int guiY(int y) {
         return (int) ((offsetY + y * zoom) / minecraft.getWindow().getGuiScale());
     }

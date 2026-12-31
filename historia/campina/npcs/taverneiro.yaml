@@ -7,10 +7,12 @@ ocupante: ensaio/taverneiro        # posição: o posto "balcao" da taverna (vit
 inicio: saudacao
 nos:
   saudacao:
+    gesto: acenar
     fala: "Bem-vindo, %player%. Sente-se onde achar lugar."
     opcoes:
       - {texto: "Algum boato?", ir: boato}
       - {texto: "Até mais."}
   boato:
+    gesto: dar_de_ombros
     fala: "Por enquanto, só conversa de estrada. Volte outro dia."
     resposta: "Volto."

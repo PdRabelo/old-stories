@@ -57,7 +57,7 @@ LAYOUT = {
         "menos": 162, "numero": [182, 34], "mais": 218, "maximo": [242, 34], "total": 360, "tira": 368, "colunas_y": 90, "moedas_y": 79,
         "todos": [E1 - 118, 283, 116, 23], "limpa": [D0, 452, 90, 26], "fecha": [D1 - 168, 452, 168, 26],
     },
-    "dialogo": {"folha": [110, 740], "margem": 18, "pe": 520, "retrato": [22, 20, 116], "texto": [160, 26, 546], "nome": 16, "opcao": 25, "minimo": 156},
+    "dialogo": {"folha": [0, 18, 440, 504], "margem": 14, "texto": [30, 128, 366], "nome": 57, "respiro": 14, "recuo": 20, "opcao": 25},
     "morte": {"folha": [270, 150, 420, 236], "titulo_y": 186, "regua_y": 222, "causa_y": 244, "botoes_y": 330},
     "cartaz": {"folha": [260, 38, 440, 464], "cartaz": [284, 64], "ao_lado": [482, 66, 190, 186], "embaixo": [286, 262, 388, 186], "botoes_y": 460},
     # Os mini-jogos da oficina: a peça embaixo da mira, o ângulo do rebolo à direita dela.

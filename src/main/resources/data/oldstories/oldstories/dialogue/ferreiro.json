@@ -3,6 +3,7 @@
   "nodes": {
     "saudacao": {
       "text": "Forja acesa, %player%. Precisa de alguma coisa?",
+      "gesture": "nod",
       "options": [
         {
           "text": "Quero aprender o ofício de ferreiro.",
@@ -99,6 +100,8 @@
     },
     "ensinar_ferraria": {
       "text": "Ofício a gente só aprende um na vida, e o meu pede braço e ouvido. Fole, tenaz, martelo e paciência. Tem certeza?",
+      "gesture": "arms_crossed",
+      "shot": "close",
       "options": [
         {
           "text": "Tenho. Me ensine.",
@@ -117,6 +120,7 @@
     },
     "aprendeu_ferraria": {
       "text": "Então é ferreiro. Sem forja sua, você aluga a minha. Primeiro traga ferro, que sem minério não há ofício.",
+      "gesture": "nod",
       "options": [
         {
           "text": "Entendido."
@@ -125,6 +129,8 @@
     },
     "ensinar_mineracao": {
       "text": "Minerar é ler a pedra antes de bater nela. É coleta: um tipo por pessoa. Quer mesmo a picareta?",
+      "gesture": "arms_crossed",
+      "shot": "close",
       "options": [
         {
           "text": "Quero.",
@@ -143,6 +149,7 @@
     },
     "aprendeu_mineracao": {
       "text": "Comece pelos afloramentos de ferro nas pedras. As drusas do Véu ficam para quando sua mão for leve.",
+      "gesture": "point",
       "options": [
         {
           "text": "Vou procurar."
@@ -151,6 +158,7 @@
     },
     "conselho_ferraria": {
       "text": "Martelando. Cada peça bem feita ensina mais que dez malfeitas. E quando o ferro ficar pouco, aço: três de ferro e um de carvão no cadinho. O esboço eu vendo, mas só serve a quem já tem a mão para ele.",
+      "gesture": "think",
       "options": [
         {
           "text": "Certo."
@@ -159,6 +167,7 @@
     },
     "conselho_mineracao": {
       "text": "Ferro sai das pedras velhas. Quanto mais você minera, mais puro ele sai.",
+      "gesture": "think",
       "options": [
         {
           "text": "Obrigado."
@@ -167,6 +176,8 @@
     },
     "alugar": {
       "text": "Quinze minutos de forja, contados no relógio, por %rent_price% moedas agora. Livres: %rent_free%. Se faltar tenaz ou martelo, empresto os da casa. Acabou o tempo, o que estiver no fogo fica comigo no penhor.",
+      "gesture": "offer",
+      "shot": "wide",
       "options": [
         {
           "text": "Fechado. (%rent_price% moedas)",
@@ -199,6 +210,7 @@
     },
     "penhor": {
       "text": "Guardo %pawn_count% coisa(s) suas, já frias. A taxa é %pawn_fee% moedas. Ou alugue de novo que eu ponho tudo de volta na bigorna.",
+      "gesture": "shrug",
       "options": [
         {
           "text": "Pago a taxa. (%pawn_fee% moedas)",

@@ -23,6 +23,12 @@ ARCO_CHAVES = {"titulo", "premissa", "npcs", "consome", "produz", "gancho", "est
 
 # --------------------------------------------------------------------------------------------- modelo
 
+# A atuação de uma fala (docs/CONVERSA.md): nome no YAML -> nome no jogo.
+GESTOS = {"nenhum": "none", "acenar": "wave", "assentir": "nod", "negar": "deny", "cruzar_bracos": "arms_crossed",
+          "apontar": "point", "oferecer": "offer", "pensar": "think", "dar_de_ombros": "shrug", "reverencia": "bow"}
+PLANOS = {"perto": "close", "medio": "medium", "longe": "wide"}
+
+
 @dataclass
 class Opcao:
     texto: str
@@ -35,6 +41,8 @@ class Opcao:
 class No:
     fala: str
     opcoes: list[Opcao] = field(default_factory=list)
+    gesto: str | None = None       # o corpo de quem fala (GESTOS)
+    plano: str | None = None       # a câmera da conversa (PLANOS)
 
 
 @dataclass
@@ -55,6 +63,7 @@ class Npc:
     terminais: list = field(default_factory=list)
     aposentado: bool = False
     posicao: dict | None = None    # {x, y, z, olhar, dimensao}: o servidor mantém o NPC ali (Q2)
+    camera: dict | None = None     # {olhar, distancia, altura}: o enquadramento da conversa (docs/CONVERSA.md)
 
 
 @dataclass
@@ -76,6 +85,8 @@ class Oferta:
     recusar: str | None = None
     entrada: bool = True
     ao_aceitar: list = field(default_factory=list)
+    gesto: str | None = None
+    plano: str | None = None
 
 
 @dataclass
@@ -83,6 +94,8 @@ class NaoPronto:
     opcao: str
     fala: str
     resposta: str
+    gesto: str | None = None
+    plano: str | None = None
 
 
 @dataclass
@@ -90,6 +103,8 @@ class Entrega:
     fala: str
     entregar: str = "Aqui está."
     ir: str | None = None
+    gesto: str | None = None
+    plano: str | None = None
 
 
 @dataclass
@@ -275,7 +290,7 @@ class _Leitor:
     def no(self, onde, d) -> No | None:
         if d is None:
             return None
-        if not self.chaves(onde, d, {"fala", "resposta", "opcoes"}, ("fala",)):
+        if not self.chaves(onde, d, {"fala", "resposta", "opcoes", "gesto", "plano"}, ("fala",)):
             return None
         if "resposta" in d and "opcoes" in d:
             self.erro(onde, "use 'resposta' (uma opção que encerra) ou 'opcoes', não os dois")
@@ -286,7 +301,14 @@ class _Leitor:
             op = self.opcao(f"{onde}.opcoes[{i}]", o)
             if op:
                 opcoes.append(op)
-        return No(str(d["fala"]), opcoes)
+        return No(str(d["fala"]), opcoes, *self.atuacao(onde, d))
+
+    def atuacao(self, onde, d) -> tuple[str | None, str | None]:
+        """O gesto e o plano de câmera de uma fala (docs/CONVERSA.md)."""
+        for chave, ha in (("gesto", GESTOS), ("plano", PLANOS)):
+            if d.get(chave) is not None and d[chave] not in ha:
+                self.erro(onde, f"{chave} '{d[chave]}' não existe (há: {', '.join(ha)})")
+        return d.get("gesto"), d.get("plano")
 
     # ----- npc
 
@@ -296,7 +318,7 @@ class _Leitor:
             return
         onde = f"npc:{p.stem}"
         permitidas = {"nome", "titulo", "aparencia", "faccao", "ocupante", "visivel_quando", "loja", "inicio",
-                      "entradas", "nos", "terminais", "aposentado", "posicao"}
+                      "entradas", "nos", "terminais", "aposentado", "posicao", "camera"}
         if not self.chaves(onde, d, permitidas, ("nome", "inicio", "nos")):
             return
         nos = {}
@@ -316,7 +338,19 @@ class _Leitor:
             aparencia=d.get("aparencia"), faccao=d.get("faccao"), ocupante=d.get("ocupante"),
             visivel_quando=self.conds(onde, d.get("visivel_quando")), loja=d.get("loja"), inicio=str(d["inicio"]),
             entradas=entradas, nos=nos, terminais=list(d.get("terminais") or []),
-            aposentado=bool(d.get("aposentado", False)), posicao=self.posicao(onde, d.get("posicao")))
+            aposentado=bool(d.get("aposentado", False)), posicao=self.posicao(onde, d.get("posicao")),
+            camera=self.camera(onde, d.get("camera")))
+
+    def camera(self, onde, d):
+        if d is None:
+            return None
+        if not self.chaves(f"{onde}.camera", d, {"olhar", "distancia", "altura"}):
+            return None
+        try:
+            return {k: float(v) for k, v in d.items()}
+        except (TypeError, ValueError):
+            self.erro(f"{onde}.camera", "olhar, distancia e altura precisam ser números")
+            return None
 
     def posicao(self, onde, d):
         if d is None:
@@ -405,18 +439,21 @@ class _Leitor:
         o = f"{onde}.falas"
         if self.chaves(o, f, {"oferta", "aceito", "nao_pronto", "lembrete", "entrega", "entregue"}):
             if f.get("oferta") is not None and self.chaves(
-                    f"{o}.oferta", f["oferta"], {"fala", "aceitar", "recusar", "entrada", "ao_aceitar"}, ("fala",)):
+                    f"{o}.oferta", f["oferta"], {"fala", "aceitar", "recusar", "entrada", "ao_aceitar", "gesto", "plano"}, ("fala",)):
                 of = f["oferta"]
                 q.oferta = Oferta(str(of["fala"]), str(of.get("aceitar") or "Aceito."), of.get("recusar"),
-                                  bool(of.get("entrada", True)), self.efs(f"{o}.oferta", of.get("ao_aceitar")))
+                                  bool(of.get("entrada", True)), self.efs(f"{o}.oferta", of.get("ao_aceitar")),
+                                  *self.atuacao(f"{o}.oferta", of))
             if f.get("nao_pronto") is not None and self.chaves(
-                    f"{o}.nao_pronto", f["nao_pronto"], {"opcao", "fala", "resposta"}, ("opcao", "fala", "resposta")):
+                    f"{o}.nao_pronto", f["nao_pronto"], {"opcao", "fala", "resposta", "gesto", "plano"}, ("opcao", "fala", "resposta")):
                 n = f["nao_pronto"]
-                q.nao_pronto = NaoPronto(str(n["opcao"]), str(n["fala"]), str(n["resposta"]))
+                q.nao_pronto = NaoPronto(str(n["opcao"]), str(n["fala"]), str(n["resposta"]),
+                                         *self.atuacao(f"{o}.nao_pronto", n))
             if f.get("entrega") is not None and self.chaves(
-                    f"{o}.entrega", f["entrega"], {"fala", "entregar", "ir"}, ("fala",)):
+                    f"{o}.entrega", f["entrega"], {"fala", "entregar", "ir", "gesto", "plano"}, ("fala",)):
                 en = f["entrega"]
-                q.fala_entrega = Entrega(str(en["fala"]), str(en.get("entregar") or "Aqui está."), en.get("ir"))
+                q.fala_entrega = Entrega(str(en["fala"]), str(en.get("entregar") or "Aqui está."), en.get("ir"),
+                                         *self.atuacao(f"{o}.entrega", en))
             q.aceito = self.no(f"{o}.aceito", f.get("aceito"))
             q.lembrete = self.no(f"{o}.lembrete", f.get("lembrete"))
             q.entregue = self.no(f"{o}.entregue", f.get("entregue"))

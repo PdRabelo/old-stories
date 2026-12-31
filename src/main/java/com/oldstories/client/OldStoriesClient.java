@@ -5,6 +5,7 @@ import java.util.Set;
 import com.oldstories.OldStories;
 import com.oldstories.client.camera.AimObstacleHud;
 import com.oldstories.client.camera.CameraConfig;
+import com.oldstories.client.camera.ConversationCamera;
 import com.oldstories.client.camera.ShoulderCamera;
 import com.oldstories.client.hud.AimHud;
 import com.oldstories.client.hud.NoticeHud;
@@ -85,7 +86,7 @@ public class OldStoriesClient {
             VanillaGuiLayers.SELECTED_ITEM_NAME,
             VanillaGuiLayers.OVERLAY_MESSAGE);
 
-    /** O que continua na tela enquanto se fala com alguém: a HUD de luta sai da frente da tira. */
+    /** O que continua na tela enquanto se fala com alguém: a HUD de luta sai da frente. */
     private static final Set<ResourceLocation> KEPT_WHILE_TALKING = Set.of(
             VanillaGuiLayers.CAMERA_OVERLAYS,
             VanillaGuiLayers.CHAT,
@@ -213,6 +214,12 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(AimObstacleHud::onRenderLevel);
+        // a conversa (docs/CONVERSA.md): a câmera vai até quem fala
+        NeoForge.EVENT_BUS.addListener(ConversationCamera::onRenderFrame);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ConversationCamera::onFov);
+        NeoForge.EVENT_BUS.addListener(ConversationCamera::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(ConversationCamera::onHighlight);
+        NeoForge.EVENT_BUS.addListener(ConversationCamera::onNameTag);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(ClientKeys::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.notebook.BagScreen::onOpening);   // o caderno no lugar do inventário
@@ -346,6 +353,10 @@ public class OldStoriesClient {
                 com.oldstories.client.render.PosterLayout::reload);
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                 com.oldstories.client.ui.InterfaceLayout::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                com.oldstories.client.render.ConversationPose::reload);
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                com.oldstories.client.render.ConversationBlur::reload);
         event.registerReloadListener(FxDefinitions.INSTANCE);   // efeitos V2: assets/<ns>/fx/*.json
         event.registerReloadListener(com.oldstories.client.melee.WeaponPoints.INSTANCE);   // assets/<ns>/weapon_points/
         event.registerReloadListener(com.oldstories.client.melee.ShieldPoints.INSTANCE);   // assets/<ns>/shield_points/
@@ -381,6 +392,7 @@ public class OldStoriesClient {
         ClientRental.reset();
         ClientSmithing.reset();
         ShoulderCamera.reset();
+        ConversationCamera.reset();
         ClientSmithKnowledge.clear();
         FxClient.reset();
         com.oldstories.client.melee.ClientMelee.reset();

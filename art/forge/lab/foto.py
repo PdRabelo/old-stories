@@ -10,6 +10,7 @@
     python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
     python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
     python -m forge lab foto telas              skills, diário, ofícios, conversa, loja, cartaz, morte e mini-jogos da ferraria
+    python -m forge lab foto conversa [--shaders]  a conversa: câmera, desfoque, gestos, dano, corredor, janelas (cópia do save ensaio)
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
 O servidor sem tela mede a luta, mas não vê: a fita que cai, a cor do chat, a barra do chefe. Aqui o Python monta a cena
@@ -21,11 +22,13 @@ from __future__ import annotations
 import json
 import math
 import re
+import shutil
 import subprocess
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
-from .servidor import LAB, RAIZ, RUN_CLIENTE, ServidorLab, _gradlew, ambiente, matar_arvore, preparar_pastas
+from .servidor import LAB, RAIZ, RUN_CLIENTE, RUN_LAB, ServidorLab, _escreve_propriedades, _gradlew, ambiente, matar_arvore, preparar_pastas
 
 PASTA = LAB / "foto"
 CHEFE = "@e[tag=foto_chefe,limit=1]"
@@ -1354,10 +1357,10 @@ def telas(e: Estudio) -> None:
     for item in ("leather 23", "coal 64", "coal 40", "iron_ingot 9", "oldstories:short_sword", "bone 12", "rotten_flesh 31", "string 5"):
         e.cmd(f"give {j} {item}")
     time.sleep(1.5)
-    mede("4_conversa", clicar=[K + "use"], olhar=[0.5, 122.2, 3.2], ticks=14)
+    mede("4_conversa", clicar=[K + "use"], olhar=[0.5, 122.2, 3.2], ticks=80)       # a câmera chega e a fala sai
     h.confere("F no NPC abre a conversa", m["tela"] == "DialogueScreen" and "opcao_3" in m["caderno"], m["tela"])
     mede("4_mira", mouse=ponto("opcao_2"))
-    mede("4_rumor", tecla_tela=50, ticks=12)
+    mede("4_rumor", tecla_tela=50, ticks=80)
     h.confere("a tecla 2 escolhe a segunda", m["tela"] == "DialogueScreen" and "opcao_2" not in m["caderno"], m["tela"])
     clica("4_acaba", "opcao_1", ticks=12)
     h.confere("a última resposta encerra", m["tela"] == "", m["tela"])
@@ -1435,17 +1438,196 @@ def telas(e: Estudio) -> None:
     h.fim()
 
 
+def conversa(e: Estudio) -> None:
+    """A conversa (docs/CONVERSA.md) no mundo de ensaio: a câmera, o desfoque, os gestos, e tudo o que pode dar errado nela."""
+    j, K = e.j, _Hud.K
+    falhas: list[str] = []
+
+    def confere(nome: str, certo: bool, conta) -> None:
+        print(f"  {'ok   ' if certo else 'FALHA'} {nome}: {conta}", flush=True)
+        if not certo:
+            falhas.append(nome)
+
+    def mede(nome: str, ticks: int = 6, **mais) -> dict:
+        return e.medir(nome, ticks=ticks, **mais)
+
+    def vai(npc: tuple, dz: float = 2.8) -> None:
+        """Fecha o que estiver aberto e põe o jogador {dz} blocos ao sul do NPC, olhando para ele."""
+        mede("x", 12, fechar=True, sem_foto=True)
+        e.cmd(f"tp {j} {npc[0]} {npc[1]} {npc[2] + dz} 180 0")
+        time.sleep(1.0)
+        mede("x", 4, sem_foto=True, olhar=[npc[0], npc[1] + 1.4, npc[2]])
+
+    def fala(nome: str, npc: tuple, ticks: int = 30, **mais) -> dict:
+        return mede(nome, ticks, clicar=[K + "use"], olhar=[npc[0], npc[1] + 1.4, npc[2]], **mais)
+
+    longe = lambda m, ponto: math.dist(m["camera"], ponto)
+    tudo = lambda nome: mede(nome, 14, tecla_tela=32)                            # espaço: a fala inteira, e as respostas
+
+    for c in ("gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear",
+              "gamerule announceAdvancements false", "time set 7000", f"gamemode survival {j}", f"effect clear {j}"):
+        e.cmd(c)
+
+    # --- na taverna: o caminho da câmera, as respostas, o plano perto, a loja
+    ferreiro = (-361.5, 76, 136.5)
+    e.cmd(f"tp {j} -361.5 76 139.3 180 0")
+    mede("0_janela", 40, janela=[1920, 1080], camera="first_person")
+    vai(ferreiro)
+    fala("1_entra_a", ferreiro, 4)
+    for k in "bcd":
+        mede(f"1_entra_{k}", 3)
+    m = mede("1_chegou", 20)
+    confere("a conversa abre e a câmera sai dos olhos", m["tela"] == "DialogueScreen" and longe(m, m["olhos"]) > 0.2, m["camera"])
+    m = tudo("1_respostas")
+    confere("as respostas aparecem com a fala inteira", "opcao_4" in m["caderno"], list(m["caderno"]))
+    antes = math.dist(m["camera"][::2], ferreiro[::2])
+    mede("1_mouse", 4, mouse=m["caderno"]["opcao_1"])
+    m = mede("1_perto", 60, tecla_tela=49)
+    depois = math.dist(m["camera"][::2], ferreiro[::2])
+    confere("a tecla 1 escolhe, e o plano perto aproxima", depois < antes - 0.3, (round(antes, 2), round(depois, 2)))
+    m = mede("1_fecha", 14, tecla_tela=256)
+    confere("Esc fecha e a câmera volta aos olhos", m["tela"] == "" and longe(m, m["olhos"]) < 0.05, longe(m, m["olhos"]))
+    m = fala("1_de_novo", ferreiro, 14)
+    confere("fala já lida sai inteira", "opcao_4" in m["caderno"], list(m["caderno"]))
+    m = mede("1_loja", 20, clique=[*m["caderno"]["opcao_3"], 0])
+    confere("a conversa abre a loja", m["tela"] == "ShopScreen", m["tela"])
+    mede("x", 6, tecla_tela=256, sem_foto=True)
+
+    # --- na rua, com gente passando atrás
+    q = (-339.5, 77, 120.5)
+    x, y, z = -340, 77, 120
+    e.cmd(f"tp {j} {q[0]} {y} {q[2] + 2.8}")
+    time.sleep(1.5)
+    e.cmd(f"fill {x - 9} {y - 1} {z - 14} {x + 9} {y - 1} {z + 8} grass_block")
+    e.cmd(f"fill {x - 9} {y} {z - 14} {x + 9} {y + 7} {z + 8} air")
+
+    def poe(npc: str) -> None:
+        mede("x", 14, fechar=True, sem_foto=True)
+        e.cmd("tp @e[type=oldstories:npc,tag=cena] 0 -200 0")
+        e.cmd(f"tp {j} {q[0]} {y} {q[2]} 0 0")
+        time.sleep(0.5)
+        e.como(f"oldstories npc spawn oldstories:{npc}")
+        e.cmd(f"tag @e[type=oldstories:npc,x={q[0]},y={y},z={q[2]},distance=..1] add cena")
+        vai(q)
+
+    for k, (dx, dz) in enumerate(((1.5, -1.3), (3.0, -4.0), (-1.8, -5.0), (5.5, -9.0))):
+        e.cmd(f"summon husk {q[0] + dx} {y} {q[2] + dz} {{NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"gente\"],Rotation:[{40 * k}f,0f]}}")
+    poe("merchant")
+    fala("2_acena", q, 24)
+    confere("os figurantes estão no mundo", e.cmd("execute if entity @e[tag=gente]").count("4") > 0, e.cmd("execute if entity @e[tag=gente]").strip())
+    tudo("2_rua")
+    e.cmd("time set 18000")
+    mede("2_noite", 20)
+    e.cmd("time set 7000")
+    m = mede("2_ombros", 60, tecla_tela=50)
+    poe("guard_captain")
+    fala("2_bracos", q, 30)
+    tudo("x")
+    mede("2_duvida", 14, tecla_tela=49)
+    tudo("x")
+    mede("2_pensa", 24, tecla_tela=49)
+
+    # --- apanhar encerra, e na hora
+    vai(q)
+    fala("x", q, 20, sem_foto=True)
+    e.cmd(f"damage {j} 1 minecraft:generic")
+    m = mede("3_apanhou", 6)
+    confere("apanhar encerra, e a câmera volta depressa", m["tela"] == "" and longe(m, m["olhos"]) < 0.05, (m["tela"], longe(m, m["olhos"])))
+
+    # --- a terceira pessoa
+    mede("4_ombro", 10, camera="third_person_back")
+    fala("4_terceira", q, 30)
+    m = mede("4_volta", 20, tecla_tela=256)
+    confere("na terceira pessoa a câmera volta para trás do jogador", m["tela"] == "" and longe(m, m["olhos"]) > 1, longe(m, m["olhos"]))
+    mede("x", 4, camera="first_person", sem_foto=True)
+
+    # --- lugar apertado: um corredor de 1 bloco, e depois sem espaço nenhum
+    e.cmd("kill @e[tag=gente]")
+    for dx in (-1, 1):
+        e.cmd(f"fill {x + dx} {y} {z - 2} {x + dx} {y + 2} {z + 5} stone_bricks")
+    e.cmd(f"fill {x} {y + 2} {z - 2} {x} {y + 2} {z + 5} stone_bricks")
+    e.cmd(f"fill {x} {y} {z - 2} {x} {y + 1} {z - 2} stone_bricks")
+    vai(q, 2.6)
+    m = fala("5_corredor", q, 34)
+    confere("no corredor a câmera não entra na parede", abs(m["camera"][0] - q[0]) < 0.45, m["camera"])
+    e.cmd(f"fill {x} {y} {z + 2} {x} {y + 1} {z + 2} stone_bricks")
+    vai(q, 1.2)
+    m = fala("5_colado", q, 34)
+    confere("colado e sem saída, ela fica nos olhos", m["tela"] == "DialogueScreen" and longe(m, m["olhos"]) < 0.1, longe(m, m["olhos"]))
+
+    # --- quem fala some
+    e.cmd("tp @e[type=oldstories:npc,tag=cena] 0 -200 0")
+    m = mede("6_sumiu", 30)
+    confere("quem fala some: a conversa acaba", m["tela"] == "", m["tela"])
+    e.cmd(f"fill {x - 1} {y} {z - 2} {x + 1} {y + 2} {z + 5} air")
+
+    # --- as outras janelas
+    poe("arcane_master")
+    fala("7_janela", q, 24, janela=[1366, 768])
+    tudo("7_1366")
+    for w, a in ((854, 480), (2560, 1080), (1920, 1080)):
+        m = mede(f"7_{w}", 10, janela=[w, a])
+        confere(f"em {w}x{a} as respostas cabem", all(0 < px < m["largura"] and 0 < py < m["altura"] for px, py in m["caderno"].values()), "")
+    mede("7_fim", 14, fechar=True)
+    print(f"  {'tudo certo' if not falhas else 'FALHAS: ' + ', '.join(falhas)}", flush=True)
+
+
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
-         "hud_mago": hud_mago, "estados": estados, "telas": telas}
+         "hud_mago": hud_mago, "estados": estados, "telas": telas, "conversa": conversa}
 
 
-def rodar(nome: str) -> list[Path]:
+# As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).
+MUNDOS = {"conversa": "ensaio"}
+
+
+class ServidorMundo(ServidorLab):
+    """O servidor de laboratório numa cópia de um save, com vista mais longa."""
+
+    def __init__(self, save: str):
+        super().__init__()
+        self.save = save
+
+    def preparar(self, mundo_novo: bool) -> None:
+        super().preparar(False)
+        destino = RUN_LAB / "copia"
+        shutil.rmtree(destino, ignore_errors=True)
+        origem = RAIZ / "run-server" / self.save
+        destino.mkdir(parents=True)
+        shutil.copy2(origem / "level.dat", destino / "level.dat")
+        for sub in ("region", "entities", "poi", "datapacks", "serverconfig", "oldstories"):
+            if (origem / sub).is_dir():
+                shutil.copytree(origem / sub, destino / sub)
+        _escreve_propriedades(RUN_LAB / "server.properties", {"level-name": "copia", "view-distance": "10"}, "=")
+        _escreve_propriedades(RUN_CLIENTE / "options.txt", {"renderDistance": "10"}, ":")
+
+
+def _shaders(ligar: bool) -> None:
+    """Sodium, Iris e o pacote de shaders do run/ do usuário, emprestados ao cliente de laboratório só nesta rodada."""
+    mods, pacotes = RUN_CLIENTE / "mods", RUN_CLIENTE / "shaderpacks"
+    mods.mkdir(exist_ok=True)
+    for velho in (*mods.glob("iris-*.jar"), *mods.glob("sodium-*.jar")):
+        velho.unlink()
+    if not ligar:
+        return
+    for jar in (*(RAIZ / "run/mods").glob("iris-*.jar"), *(RAIZ / "run/mods").glob("sodium-*.jar")):
+        shutil.copy2(jar, mods / jar.name)
+    pacotes.mkdir(exist_ok=True)
+    escolhido = re.search(r"^shaderPack=(.+)$", (RAIZ / "run/config/iris.properties").read_text(encoding="utf-8"), re.M).group(1).strip()
+    shutil.copy2(RAIZ / "run/shaderpacks" / escolhido, pacotes / escolhido)
+    (RUN_CLIENTE / "config").mkdir(exist_ok=True)
+    (RUN_CLIENTE / "config/iris.properties").write_text(f"enableShaders=true\nshaderPack={escolhido}\n", encoding="utf-8")
+
+
+@contextmanager
+def aberto(nome: str, mundo: str | None = None, shaders: bool = False):
+    """O servidor e o cliente de laboratório ligados, com o jogador dentro: devolve o `Estudio`."""
     PASTA.mkdir(parents=True, exist_ok=True)
     for a in (*PASTA.glob("*.png"), PASTA / "sair", PASTA / "pedir.json"):
         a.unlink(missing_ok=True)
-    s = ServidorLab()
-    s.ligar()
     preparar_pastas()
+    _shaders(shaders)
+    s = ServidorMundo(mundo) if mundo else ServidorLab()
+    s.ligar()
     pedido = LAB / "corpo" / "pedido-cliente.json"
     pedido.parent.mkdir(parents=True, exist_ok=True)
     pedido.write_text(json.dumps({"foto": nome, "roteiros": []}), encoding="utf-8")
@@ -1462,10 +1644,7 @@ def rodar(nome: str) -> list[Path]:
         if jogador is None:
             raise TimeoutError("o cliente não entrou; veja out/lab/cliente.log")
         time.sleep(6)
-        e = Estudio(s, jogador)
-        for cena in nome.split(","):
-            CENAS[cena](e)
-        return [f for f in e.fotos if f.exists()]
+        yield Estudio(s, jogador)
     finally:
         (PASTA / "sair").write_text("", encoding="utf-8")
         if proc is not None:
@@ -1474,3 +1653,11 @@ def rodar(nome: str) -> list[Path]:
             except subprocess.TimeoutExpired:
                 matar_arvore(proc)
         s.desligar()
+        _shaders(False)
+
+
+def rodar(nome: str, shaders: bool = False) -> list[Path]:
+    with aberto(nome, MUNDOS.get(nome), shaders) as e:
+        for cena in nome.split(","):
+            CENAS[cena](e)
+        return [f for f in e.fotos if f.exists()]

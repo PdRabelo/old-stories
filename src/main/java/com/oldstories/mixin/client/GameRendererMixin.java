@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.oldstories.client.camera.ShoulderCamera;
+import com.oldstories.client.render.ConversationBlur;
 import com.oldstories.fx.client.FxPost;
 
 import net.minecraft.client.DeltaTracker;
@@ -27,6 +28,7 @@ public abstract class GameRendererMixin {
     @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", require = 0,
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;bindWrite(Z)V"))
     private void oldstories$afterLevel(DeltaTracker delta, boolean renderLevel, CallbackInfo ci) {
+        ConversationBlur.afterLevel(delta);
         FxPost.afterLevel(delta);
     }
 

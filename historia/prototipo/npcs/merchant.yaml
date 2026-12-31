@@ -5,12 +5,15 @@ loja: merchant
 inicio: saudacao
 nos:
   saudacao:
+    gesto: acenar
     fala: "Bem-vindo, viajante! Poções, provisões e um bom preço pelo que você trouxer da estrada."
     opcoes:
       - {texto: "Quero ver suas mercadorias.", efeitos: [loja merchant]}
       - {texto: "Alguma novidade na vila?", ir: rumor}
       - {texto: "Volto depois."}
   rumor:
+    gesto: dar_de_ombros
+    plano: perto
     fala: "Dizem que algo grita nas minas do norte à noite... mas quem acredita em histórias de taverna?"
     opcoes:
       - {texto: "Interessante.", efeitos: [marco heard_rumor_mines]}

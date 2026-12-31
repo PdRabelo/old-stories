@@ -8,8 +8,11 @@ entradas:
     ir: vinculo
 nos:
   ocioso:
+    gesto: nenhum
     fala: "A água ao seu redor fica imóvel por um instante, como se te observasse. Nada mais acontece."
     resposta: "Me afastar."
   vinculo:
+    gesto: reverencia
+    plano: perto
     fala: "Sinto minha água nas suas mãos. Use-a para preparar o caminho da terra."
     resposta: "Até logo, Nerea."

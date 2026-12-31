@@ -4,6 +4,7 @@ import com.oldstories.shop.ShopManager;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
@@ -22,6 +23,14 @@ public final class DialogueEvents {
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            DialogueManager.close(player);
+        }
+    }
+
+    /** O mundo não para durante a conversa: apanhar a encerra na hora, para dar tempo de reagir. */
+    @SubscribeEvent
+    public static void onHurt(LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0F) {
             DialogueManager.close(player);
         }
     }

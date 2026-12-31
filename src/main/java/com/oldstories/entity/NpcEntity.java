@@ -64,6 +64,16 @@ public class NpcEntity extends PathfinderMob implements TexturedHumanoid {
         goalSelector.addGoal(2, new RandomLookAroundGoal(this));
     }
 
+    /** Conversando, ele olha para quem fala com ele: passa por cima dos objetivos, que sorteiam para onde olhar. */
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        Player talker = DialogueManager.talker(this);
+        if (talker != null) {
+            getLookControl().setLookAt(talker, 30F, 30F);
+        }
+    }
+
     public void setNpcId(ResourceLocation npcId) {
         this.npcId = npcId;
         refreshFromDefinition();

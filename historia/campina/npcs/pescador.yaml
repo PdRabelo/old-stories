@@ -6,5 +6,6 @@ ocupante: ensaio/pescador          # posição: a porta da casa_palafita
 inicio: saudacao
 nos:
   saudacao:
+    gesto: acenar
     fala: "O rio anda generoso hoje, %player%."
     resposta: "Bom saber."

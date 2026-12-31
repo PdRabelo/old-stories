@@ -3,6 +3,7 @@
   "nodes": {
     "saudacao": {
       "text": "Contrato cumprido se entrega aqui, %player%. Os novos estão no quadro.",
+      "gesture": "nod",
       "options": [
         {
           "text": "Como funciona o quadro?",
@@ -15,6 +16,7 @@
     },
     "quadro": {
       "text": "A cada seis horas o quadro muda. Quem arranca o cartaz leva o serviço. Três de cada vez, no máximo.",
+      "gesture": "point",
       "options": [
         {
           "text": "Entendi."

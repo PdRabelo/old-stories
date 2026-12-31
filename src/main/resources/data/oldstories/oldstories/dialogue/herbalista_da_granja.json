@@ -3,6 +3,7 @@
   "nodes": {
     "saudacao": {
       "text": "As ervas do secador ainda não estão prontas. Meu pai cuida da plantação lá embaixo.",
+      "gesture": "deny",
       "options": [
         {
           "text": "Volto depois."

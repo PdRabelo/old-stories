@@ -8,8 +8,11 @@ entradas:
     ir: vinculo
 nos:
   ocioso:
+    gesto: nenhum
     fala: "O chão sob seus pés vibra de leve, grave e lento. Depois, silêncio."
     resposta: "Me afastar."
   vinculo:
+    gesto: assentir
+    plano: perto
     fala: "Pés firmes. Bom. Faça tremer."
     resposta: "Até logo, Gorm."

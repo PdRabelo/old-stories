@@ -3,6 +3,7 @@
   "nodes": {
     "saudacao": {
       "text": "Bem-vindo, %player%. Sente-se onde achar lugar.",
+      "gesture": "wave",
       "options": [
         {
           "text": "Algum boato?",
@@ -15,6 +16,7 @@
     },
     "boato": {
       "text": "Por enquanto, só conversa de estrada. Volte outro dia.",
+      "gesture": "shrug",
       "options": [
         {
           "text": "Volto."

@@ -6,5 +6,6 @@ ocupante: ensaio/fazendeiro_das_ervas   # trabalha no celeiro_da_granja: a porta
 inicio: saudacao
 nos:
   saudacao:
+    gesto: apontar
     fala: "Cuidado com os degraus da plantação, %player%. O muro caiu em mais de um lugar."
     resposta: "Vou olhar onde piso."

@@ -76,6 +76,8 @@ seção 4 da especificação; copie a forma de `historia/prototipo/arcos/`. Pont
 - **Escolha** só na entrega (seção 4.4); as opções são exclusivas de graça.
 - **Marco que ninguém lê ainda** mas é de propósito (um gancho para o futuro): ponha em `terminais` da quest (H04)
   e em `produz` do `arco.yaml`.
+- **Atuação:** `gesto` e `plano` nas falas que pedem (`docs/CONVERSA.md`, seção 2). As falas de quest já têm um padrão; marque só onde
+  o gesto muda o que a frase diz, e guarde `plano: perto` para o que pesa.
 - **YAML 1.1:** `no`, `sim`, `yes`, `on`, `off` como chave viram booleano (por isso a fala do objetivo é
   `conversa`). Aspas em toda fala com `:`.
 - NPC de rascunho (o Q3 deixou 4 na Campina, nome = ofício): dar nome, aparência e falas a ele é permitido se a

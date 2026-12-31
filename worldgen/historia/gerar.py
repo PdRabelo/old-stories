@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import condicoes as C
-from .carregar import Historia, No, Quest
+from .carregar import GESTOS, PLANOS, Historia, No, Quest
 from .catalogo import Catalogo
 
 NS = "oldstories"
@@ -269,8 +269,14 @@ class _Gerador:
             out.append(d)
         return out
 
-    def no(self, no: No) -> dict:
-        return {"text": no.fala, "options": self.opcoes_de(no)}
+    def no(self, no: No, gesto: str | None = None, plano: str | None = None) -> dict:
+        return {"text": no.fala, **self.atuacao(no, gesto, plano), "options": self.opcoes_de(no)}
+
+    @staticmethod
+    def atuacao(fala, gesto: str | None = None, plano: str | None = None) -> dict:
+        """O gesto e o plano que o autor pôs na fala; sem eles, o padrão daquele momento da quest (docs/CONVERSA.md)."""
+        g, p = fala.gesto or gesto, fala.plano or plano
+        return {**({"gesture": GESTOS[g]} if g in GESTOS else {}), **({"shot": PLANOS[p]} if p in PLANOS else {})}
 
     def dialogo(self, npc_id: str, profundidade: dict) -> dict:
         h = self.h
@@ -289,18 +295,18 @@ class _Gerador:
                            "actions": [{"type": "start_quest", "quest": qid}] + [self.acao(e) for e in of.ao_aceitar]}
                 if q.aceito:
                     aceitar["next"] = f"{q.id}.aceito"
-                    nodes[f"{q.id}.aceito"] = self.no(q.aceito)
+                    nodes[f"{q.id}.aceito"] = self.no(q.aceito, "assentir")
                 opcoes = [aceitar]
                 nivel = _nivel_minimo(q)
                 if q.nao_pronto and nivel > 1:
                     opcoes.append({"text": q.nao_pronto.opcao, "next": f"{q.id}.nao_pronto",
                                    "conditions": [{"type": "quest_state", "quest": qid, "state": "not_started"},
                                                   {"type": "level_below", "level": nivel}]})
-                    nodes[f"{q.id}.nao_pronto"] = {"text": q.nao_pronto.fala,
+                    nodes[f"{q.id}.nao_pronto"] = {"text": q.nao_pronto.fala, **self.atuacao(q.nao_pronto, "negar"),
                                                    "options": [{"text": q.nao_pronto.resposta}]}
                 if of.recusar:
                     opcoes.append({"text": str(of.recusar)})
-                nodes[f"{q.id}.oferta"] = {"text": of.fala, "options": opcoes}
+                nodes[f"{q.id}.oferta"] = {"text": of.fala, **self.atuacao(of, "oferecer", "longe"), "options": opcoes}
                 if of.entrada:
                     sem_nivel = [c for c in q.requer if not (isinstance(c, C.Atomo) and c.tipo == "nivel")]
                     ofertas.append({"node": f"{q.id}.oferta", "conditions":
@@ -311,7 +317,7 @@ class _Gerador:
                 pronta = [{"type": "quest_state", "quest": qid, "state": "ready"}]
                 depois = f"{q.id}.entregue" if q.entregue else self.ir(en.ir)
                 if q.entregue:
-                    nodes[f"{q.id}.entregue"] = self.no(q.entregue)
+                    nodes[f"{q.id}.entregue"] = self.no(q.entregue, "reverencia", "perto")
                 if q.escolha:
                     opcoes = []
                     for nome, oe in q.escolha.opcoes.items():
@@ -328,7 +334,7 @@ class _Gerador:
                                "actions": [{"type": "complete_quest", "quest": qid}]}]
                     if depois:
                         opcoes[0]["next"] = depois
-                nodes[f"{q.id}.entrega"] = {"text": en.fala, "options": opcoes}
+                nodes[f"{q.id}.entrega"] = {"text": en.fala, **self.atuacao(en), "options": opcoes}
                 entregas.append({"node": f"{q.id}.entrega", "conditions": pronta})
             quem_lembra = q.entrega or q.oferece
             if quem_lembra == npc_id and q.lembrete:
@@ -371,6 +377,8 @@ class _Gerador:
         if p:
             self.q2("NPC com posição (position)")
             j["position"] = {"x": p["x"], "y": p["y"], "z": p["z"], "yaw": p["olhar"], "dimension": p["dimensao"]}
+        if npc.camera:
+            j["camera"] = {{"olhar": "yaw", "distancia": "distance", "altura": "height"}[k]: v for k, v in npc.camera.items()}
         if npc.aposentado:
             self.q2("NPC aposentado (retired)")
             j["retired"] = True

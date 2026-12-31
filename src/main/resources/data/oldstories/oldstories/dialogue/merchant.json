@@ -3,6 +3,7 @@
   "nodes": {
     "saudacao": {
       "text": "Bem-vindo, viajante! Poções, provisões e um bom preço pelo que você trouxer da estrada.",
+      "gesture": "wave",
       "options": [
         {
           "text": "Quero ver suas mercadorias.",
@@ -24,6 +25,8 @@
     },
     "rumor": {
       "text": "Dizem que algo grita nas minas do norte à noite... mas quem acredita em histórias de taverna?",
+      "gesture": "shrug",
+      "shot": "close",
       "options": [
         {
           "text": "Interessante.",

@@ -2,6 +2,8 @@ package com.oldstories.block;
 
 import java.util.Set;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.oldstories.registry.ModAnimatedPieces;
 
 import net.minecraft.core.BlockPos;
@@ -16,19 +18,28 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Peça pendurada que balança com o vento ({@link Sway}): os achados do rio, a nepente. O modelo é o do blockstate,
  * mas quem o desenha é o {@code SwayPieceRenderer}, girado; na malha do chunk ela não entra. Colisão e contorno são
- * os da peça parada.
+ * os da peça parada. Com {@link Sag} (o varal), o modelo do blockstate só vale para o item: o desenho no mundo é a
+ * corda com barriga e o pano, e só o pano balança.
  */
 public class SwayShapeBlock extends LookShapeBlock implements EntityBlock {
     private final Sway sway;
+    @Nullable
+    private final Sag sag;
 
     public SwayShapeBlock(Properties properties, PieceShapes shapes, boolean collision, Set<PieceParts.Mount> faces,
-            int looks, Sway sway) {
+            int looks, Sway sway, @Nullable Sag sag) {
         super(properties, shapes, collision, faces, looks);
         this.sway = sway;
+        this.sag = sag;
     }
 
     public Sway sway() {
         return sway;
+    }
+
+    @Nullable
+    public Sag sag() {
+        return sag;
     }
 
     @Override

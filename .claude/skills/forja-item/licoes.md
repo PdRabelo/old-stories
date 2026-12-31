@@ -283,3 +283,7 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   - Cristal pendurado em bloco único leu saco: precisa de ponta que afina em 3 passos e de uma lasca menor ao lado.
   - Anel graduado com traço na altura toda leu abelha: a escala fica só na fileira de baixo.
   - Cabeça larga corta na borda da tela na 1ª pessoa, e o cartão não mostra: confira com `python -m forge lab foto cajados`.
+- **Varal (`river_laundry`, 2026-12-31):** roupa em chapa inclinada leu como papelão. Sanfona de tiras verticais a +-22,5 graus,
+  cada uma um recorte do mesmo molde (`cloth_paint` em s, v), dá dobra com sombra de verdade e serve a cortina, toldo e bandeira.
+  Barriga que depende do vão é desenho do cliente (`block/sag.py` + `Sag.java`), não estado de bloco; o balanço padrão gira a
+  peça inteira, então o que tem de ficar firme precisa de modelo separado.

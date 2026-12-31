@@ -203,6 +203,7 @@ public class OldStoriesClient {
         modEventBus.addListener(CtmModel::register);           // modelo oldstories:ctm (textura conectada da forja)
         modEventBus.addListener(com.oldstories.client.render.AnimatedPieceRenderer::registerModels);
         modEventBus.addListener(com.oldstories.client.render.SpinPieceRenderer::registerModels);
+        modEventBus.addListener(com.oldstories.client.render.SwayPieceRenderer::registerModels);   // o varal
         modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> StatusTintLayer.register(e));   // lama nas pernas
         modEventBus.addListener((EntityRenderersEvent.AddLayers e) -> com.oldstories.client.melee.BodyAnchorLayer.register(e));
         NeoForge.EVENT_BUS.addListener(OldStoriesClient::onRenderGuiLayer);

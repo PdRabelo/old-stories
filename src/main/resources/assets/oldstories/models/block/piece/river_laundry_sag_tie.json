@@ -1,0 +1,149 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/river_laundry_sag_tie",
+    "particle": "oldstories:block/piece/river_laundry_sag_tie"
+  },
+  "elements": [
+    {
+      "name": "turn0",
+      "from": [
+        0,
+        11.5,
+        6.25
+      ],
+      "to": [
+        1.5,
+        15,
+        9.75
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.625,
+            7.0,
+            1.0625,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            7.0,
+            0.4375,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            0.4375,
+            7.0,
+            0.625,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.0625,
+            7.0,
+            1.25,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0.625,
+            7.0,
+            0.4375,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0.8125,
+            0.0,
+            0.625,
+            7.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "turn1",
+      "from": [
+        1.5,
+        11.75,
+        6.5
+      ],
+      "to": [
+        2.5,
+        14.75,
+        9.5
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            1.75,
+            6.0,
+            2.125,
+            12.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            1.25,
+            6.0,
+            1.625,
+            12.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            1.625,
+            6.0,
+            1.75,
+            12.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.125,
+            6.0,
+            2.25,
+            12.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            6.0,
+            1.625,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1.875,
+            0.0,
+            1.75,
+            6.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

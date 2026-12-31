@@ -69,6 +69,7 @@ from forge.core import Model, Paint
 
 from . import motion as MO
 from . import node as N
+from . import sag as SG
 from . import scene as S
 from . import sway as SW
 
@@ -490,7 +491,9 @@ def _export(mname, draw, meta, kind, sel):
     model = _model_json(mname, elements, meta)
     e2, warnings = E.check(model, (geo.tw, geo.th), atlas="block")
     errors += e2
-    for nm in floating(elements, _host(kind, sel, meta.get("support", "floor"))):
+    # o varal (sag) se prende pelos lados, nos vizinhos e nos postes, como uma viga
+    host = _host("beam", sel) if meta.get("sag") else _host(kind, sel, meta.get("support", "floor"))
+    for nm in floating(elements, host):
         errors.append(f"{mname}/{nm}: solto no ar (não toca outro elemento nem o hospedeiro)")
     for pair in coplanar(elements):
         errors.append(f"{mname}: faces coplanares sobrepostas {pair} (z-fighting)")
@@ -559,6 +562,10 @@ def build(name, mod):
         models[key] = info
         errors += info["errors"]
         warnings += info["warnings"]
+    if meta.get("sag"):                                      # corda com barriga (forge.block.sag)
+        e2, w2 = SG.build(name, mod, models, _export, _new_model)
+        errors += e2
+        warnings += w2
     if meta.get("motion"):                                   # partes móveis (forge.block.motion)
         e2, w2 = MO.build(name, mod, models, _export, _new_model)
         errors += e2
@@ -669,6 +676,8 @@ def definition_extra(meta, built):
         out["state_default"] = dict(look=0)
     if meta.get("sway"):
         out["sway"] = SW.definition(built["name"], meta)
+        if meta.get("sag"):
+            out["sag"] = SG.definition(built["name"], meta)
         if not meta.get("looks"):
             out["shapes"] = {f"{f}_0": v for f, v in built["shapes"].items()}
     if meta.get("light_parts"):
@@ -957,6 +966,6 @@ def card(name, built, meta):
     if meta.get("states"):
         rows += state_rows(name, built, meta)
     if meta.get("sway"):
-        rows += SW.card_rows(built, meta)
+        rows += SG.card_rows(built, meta) if meta.get("sag") else SW.card_rows(built, meta)
     head = ER.label(Image.new("RGB", (720, 2), (250, 248, 252)), f"{meta.get('name', name)} — {built['stats']}")
     return ER.vstack([head] + rows)

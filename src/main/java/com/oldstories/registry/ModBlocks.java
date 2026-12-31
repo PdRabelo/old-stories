@@ -39,6 +39,7 @@ import com.oldstories.block.QuenchBarrelBlock;
 import com.oldstories.block.ShapeBlock;
 import com.oldstories.block.SpinMotion;
 import com.oldstories.block.SpinShapeBlock;
+import com.oldstories.block.Sag;
 import com.oldstories.block.Sway;
 import com.oldstories.block.SwayShapeBlock;
 import com.oldstories.block.VeinRockBlock;
@@ -318,7 +319,9 @@ public final class ModBlocks {
                 int looks = definition.has("looks") ? definition.get("looks").getAsInt() : 1;
                 if (definition.has("sway")) {                        // pendurada que balança com o vento
                     Sway sway = Sway.read(definition.getAsJsonObject("sway"));
-                    yield BLOCKS.register(id, () -> new SwayShapeBlock(frozen, shapes, collision, faces, looks, sway));
+                    Sag sag = definition.has("sag") ? Sag.read(definition.getAsJsonObject("sag")) : null;   // o varal
+                    yield BLOCKS.register(id,
+                            () -> new SwayShapeBlock(frozen, shapes, collision, faces, looks, sway, sag));
                 }
                 if (definition.has("looks")) {                       // vários desenhos à escolha
                     yield BLOCKS.register(id, () -> new LookShapeBlock(frozen, shapes, collision, faces, looks));

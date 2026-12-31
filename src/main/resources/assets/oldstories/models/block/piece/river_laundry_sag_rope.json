@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/river_laundry_sag_rope",
+    "particle": "oldstories:block/piece/river_laundry_sag_rope"
+  },
+  "elements": [
+    {
+      "name": "rope",
+      "from": [
+        0,
+        12.5,
+        7.25
+      ],
+      "to": [
+        8,
+        14,
+        8.75
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            1.1875,
+            3.0,
+            1.375,
+            6.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            3.0,
+            0.1875,
+            6.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            0.1875,
+            3.0,
+            1.1875,
+            6.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.375,
+            3.0,
+            2.375,
+            6.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.1875,
+            3.0,
+            0.1875,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.1875,
+            0.0,
+            1.1875,
+            3.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

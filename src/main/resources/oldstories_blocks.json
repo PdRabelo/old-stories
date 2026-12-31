@@ -5813,10 +5813,10 @@
           [
             [
               0,
-              15,
+              12,
               7,
               16,
-              16,
+              14,
               9
             ]
           ]
@@ -5825,11 +5825,11 @@
           [
             [
               0,
-              3,
-              2,
+              0,
+              5,
               16,
               16,
-              9
+              11
             ]
           ]
         ],
@@ -5837,11 +5837,11 @@
           [
             [
               0,
-              4,
-              7,
+              0,
+              6,
               16,
               16,
-              13
+              10
             ]
           ]
         ],
@@ -5849,11 +5849,11 @@
           [
             [
               0,
-              7,
-              4,
+              2,
+              6,
               16,
               16,
-              9
+              10
             ]
           ]
         ],
@@ -5861,11 +5861,11 @@
           [
             [
               0,
-              6,
-              7,
+              1,
+              5,
               16,
               16,
-              12
+              11
             ]
           ]
         ]
@@ -5879,6 +5879,24 @@
       "looks": 5,
       "state_default": {
         "look": 0
+      },
+      "sway": {
+        "amplitude": 9.0,
+        "period": 55.0,
+        "pivot": 13.25
+      },
+      "sag": {
+        "per_block": 0.9,
+        "max": 7.0,
+        "load": 0.75,
+        "rope": "oldstories:block/piece/river_laundry_sag_rope",
+        "tie": "oldstories:block/piece/river_laundry_sag_tie",
+        "cloth": [
+          "oldstories:block/piece/river_laundry_sag_cloth_v1",
+          "oldstories:block/piece/river_laundry_sag_cloth_v2",
+          "oldstories:block/piece/river_laundry_sag_cloth_v3",
+          "oldstories:block/piece/river_laundry_sag_cloth_v4"
+        ]
       }
     },
     {

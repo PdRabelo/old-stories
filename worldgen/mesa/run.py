@@ -250,9 +250,14 @@ def rodar(a, vitrine_arg: str, save: Path, ligado, entrada=None, revisao=None) -
                 opcoes.parent.mkdir(parents=True, exist_ok=True)
                 try:
                     with opcoes.open("x", encoding="utf-8") as arq:
-                        arq.write("onboardAccessibility:false\nskipMultiplayerWarning:true\n")
+                        arq.write("lang:pt_br\nonboardAccessibility:false\nskipMultiplayerWarning:true\n")
                 except FileExistsError:
-                    pass
+                    texto = opcoes.read_text(encoding="utf-8")
+                    linhas = texto.splitlines(keepends=True)
+                    novas = [linha.replace("lang:en_us", "lang:pt_br", 1)
+                             if linha.strip() == "lang:en_us" else linha for linha in linhas]
+                    if novas != linhas:
+                        opcoes.write_text("".join(novas), encoding="utf-8")
             _janela("mesa - cliente", comando + ["runClient"], REPO)
 
     return 0

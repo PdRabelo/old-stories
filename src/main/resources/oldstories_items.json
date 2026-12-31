@@ -100,7 +100,8 @@
     },
     {
       "id": "potion_life",
-      "stack": 16,
+      "stack": 64,
+      "class": "healing_potion",
       "kind": "item"
     },
     {

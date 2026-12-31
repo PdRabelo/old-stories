@@ -13,7 +13,7 @@ LAYOUT = {
         "livro": list(LIVRO), "esquerda": [E0, 40, E1 - E0, 456], "direita": [D0, 40, D1 - D0, 456],
         "titulo_y": 48, "subtitulo_y": 78, "regua_y": 98,
         "fitas": {"x": 892, "y": FITA_Y, "passo": FITA_PASSO, "aberta": [FITA_W, FITA_H], "fechada": [FITA_W - 12, FITA_H], "simbolo": 26,
-                  "ordem": ["personagem", "skills", "teclas", "diario", "oficios"], "prontas": 5},
+                  "ordem": ["personagem", "bag", "skills", "teclas", "diario", "oficios"], "prontas": 6},
     },
     "personagem": {
         "lugar": 40, "passo": 56, "rotulo_dy": 43,

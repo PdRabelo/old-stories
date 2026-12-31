@@ -6,9 +6,10 @@ import numpy as np
 
 from forge.pixel.core import Sprite, Canvas, Mask
 
-META = dict(name="Poção de vida", name_en="Potion of Life", kind="item", out="item/potion_life.png", stack=16,
+META = dict(name="Poção de vida", name_en="Potion of Life", kind="item", out="item/potion_life.png", stack=64,
+            **{"class": "healing_potion"},
             focus=(12, 17), silhouette="redonda", compare=["potion", "honey_bottle"],
-            desc="Restaura vida aos poucos. Sangue com sombra violeta.",
+            desc="Recupera vida aos poucos depois de beber.",
             animate=dict(frames=4, frametime=4, interpolate=False, when="moving"))   # só balança andando
 
 LEVEL = 15          # primeira linha do líquido

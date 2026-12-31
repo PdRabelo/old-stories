@@ -1663,7 +1663,7 @@ def wake(m):
 # não alcança. A espada, da hora em que as mãos a pegam, tem caminho PRÓPRIO no mundo (as mãos vão até ela por IK): por
 # isso ela não patina no chão quando o corpo cai.
 END = dict(tear=0.14, cane=0.46, grab=1.18, high=1.46, plunge=1.60, knee=1.96, rise=2.36, fall=2.62, slip=2.80,
-           untie=3.00, reach=4.45, L=5.4)
+           untie=1.49, reach=4.45, L=5.4)
 SWORD_TIP = (6.0, -10.25, 0.0)
 SWORD_HAND = (6.0, 11.0, 0.0)
 SWORD_HAND_L = (6.0, 15.0, 0.0)

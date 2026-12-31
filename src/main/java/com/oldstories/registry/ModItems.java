@@ -105,6 +105,7 @@ public final class ModItems {
     private static Item create(String id, String itemClass, Item.Properties properties) {
         return switch (itemClass) {
             case "" -> new Item(properties);
+            case "healing_potion" -> new HealingPotionItem(properties);
             case "harvest_tool" -> new HarvestToolItem(properties);
             case "smith_sketch" -> new SmithSketchItem(properties);
             case "shield" -> new ShieldItem(properties);

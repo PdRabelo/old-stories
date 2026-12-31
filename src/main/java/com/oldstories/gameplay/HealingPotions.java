@@ -1,13 +1,17 @@
 package com.oldstories.gameplay;
 
 import com.oldstories.player.CombatRules;
+import com.oldstories.OldStories;
 import com.oldstories.registry.ModEffects;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -52,6 +56,12 @@ public final class HealingPotions {
         player.addEffect(new MobEffectInstance(ModEffects.MENDING, rules.healTicks(), strength, false, false, true));
         if (rules.cooldownTicks() > 0) {
             player.getCooldowns().addCooldown(event.getItem().getItem(), rules.cooldownTicks());
+            var alternative = event.getItem().is(Items.POTION)
+                    ? BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(OldStories.MODID, "potion_life"))
+                    : Items.POTION;
+            if (alternative != Items.AIR) {
+                player.getCooldowns().addCooldown(alternative, rules.cooldownTicks());
+            }
         }
     }
 }

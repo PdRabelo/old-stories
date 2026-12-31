@@ -85,6 +85,7 @@ PAPEIS = {
     "achado": ("river_keepsake", ("face", "facing", "look"), None),                # face="ceiling", look 0 a 7
     "corda": ("willow_rope", ("part",), None),
     "corda_esticada": ("willow_rope_line", ("axis", "part"), None),
+    "varal": ("river_laundry", ("face", "facing", "look"), None),
     "cortina_salgueiro": ("willow_curtain", ("part",), None),
     "folha_nenufar": ("giant_lily_pad", ("north", "south", "east", "west", "vein"), None),
     "nenufar_flor": ("blooming_lily", ("face", "facing", "look"), None),           # no ar logo acima da água

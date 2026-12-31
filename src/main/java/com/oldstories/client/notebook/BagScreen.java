@@ -66,8 +66,7 @@ public final class BagScreen extends NotebookScreen {
     private static final List<String> BODY = List.of("cabeca", "peito", "pernas", "pes");
     private static final List<String> TOOL_HINTS = List.of("picareta", "foice", "martelo", "vara");
 
-    /** A página direita mostra os atributos em vez da mochila; fica como o jogador deixou. */
-    private static boolean attributesOpen;
+    private final NotebookPage page;
 
     private final AbstractContainerMenu menu;
     /** O baú aberto, ou null. */
@@ -92,7 +91,12 @@ public final class BagScreen extends NotebookScreen {
     private boolean leftOrigin;
 
     public BagScreen(LocalPlayer player, AbstractContainerMenu menu, @Nullable Component chestName) {
-        super(NotebookPage.CHARACTER);
+        this(player, menu, chestName, NotebookPage.BAG);
+    }
+
+    BagScreen(LocalPlayer player, AbstractContainerMenu menu, @Nullable Component chestName, NotebookPage page) {
+        super(page);
+        this.page = page;
         this.menu = menu;
         this.chest = menu instanceof ChestMenu c ? c : null;
         this.chestName = chestName;
@@ -136,7 +140,7 @@ public final class BagScreen extends NotebookScreen {
     }
 
     private boolean showsAttributes() {
-        return attributesOpen && chest == null;
+        return page == NotebookPage.CHARACTER;
     }
 
     // --- Desenho ---
@@ -170,7 +174,9 @@ public final class BagScreen extends NotebookScreen {
         } else {
             bagSide(g);
         }
-        note(g);
+        if (!showsAttributes() || !attributes.showingOverview()) {
+            note(g);
+        }
         carried(g);
     }
 
@@ -193,13 +199,13 @@ public final class BagScreen extends NotebookScreen {
         numbers(g);
         experience(g);
         int[] at = InterfaceLayout.ints("personagem.atributos");
-        button(g, "vira", at[0], at[1], at[2], at[3], Component.translatable(attributesOpen ? "screen.oldstories.notebook.bag"
-                : "screen.oldstories.notebook.attributes"), null, false, true, false, () -> {
+        button(g, "vira", at[0], at[1], at[2], at[3], (showsAttributes() ? NotebookPage.BAG : NotebookPage.CHARACTER).title(),
+                null, false, true, false, () -> {
             putBack();
-            attributesOpen = !attributesOpen;
             sound(SoundEvents.BOOK_PAGE_TURN, 1.1F);
+            (showsAttributes() ? NotebookPage.BAG : NotebookPage.CHARACTER).open();
         });
-        if (!attributesOpen && ClientStatsCache.unspentPoints() > 0) {
+        if (!showsAttributes() && ClientStatsCache.unspentPoints() > 0) {
             InterfaceArt.sprite(g, "caderno/aviso", at[0] + at[2] - 8, at[1] - 5);
         }
     }
@@ -560,11 +566,16 @@ public final class BagScreen extends NotebookScreen {
     @Override
     protected boolean pageDragged(int button, double dx, double dy) {
         if (figure.isHeld()) {
-            figure.turn(dx);
+            figure.turn(-dx);
         } else if (origin >= 0 && slotAtMouse() != origin) {
             leftOrigin = true;
         }
         return true;
+    }
+
+    @Override
+    protected boolean pageScrolled(int by) {
+        return showsAttributes() && attributes.scroll(by);
     }
 
     /**

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 
 /** As páginas do caderno, uma por fita. {@code id} é o nome da fita no layout e no símbolo dela. */
 public enum NotebookPage {
-    CHARACTER("personagem"), SKILLS("skills"), KEYS("teclas"), DIARY("diario"), CRAFTS("oficios");
+    CHARACTER("personagem"), BAG("bag"), SKILLS("skills"), KEYS("teclas"), DIARY("diario"), CRAFTS("oficios");
 
     private static NotebookPage last = CHARACTER;
 
@@ -38,7 +38,8 @@ public enum NotebookPage {
 
     KeyMapping key() {
         return switch (this) {
-            case CHARACTER -> ClientKeys.BAG;
+            case CHARACTER -> null;
+            case BAG -> ClientKeys.BAG;
             case SKILLS -> ClientKeys.SKILLS;
             case KEYS -> ClientKeys.KEYS;
             case DIARY -> ClientKeys.QUEST_JOURNAL;
@@ -51,7 +52,7 @@ public enum NotebookPage {
         return switch (this) {
             case CHARACTER -> ClientStatsCache.unspentPoints() > 0;
             case SKILLS -> ClientSkillTree.freePoints() > 0;
-            case KEYS, DIARY, CRAFTS -> false;
+            case BAG, KEYS, DIARY, CRAFTS -> false;
         };
     }
 
@@ -75,7 +76,9 @@ public enum NotebookPage {
             return;
         }
         Screen screen = switch (this) {
-            case CHARACTER -> null;
+            case CHARACTER -> mc.gameMode != null && !mc.gameMode.hasInfiniteItems() && !mc.gameMode.isServerControlledInventory()
+                    ? new BagScreen(mc.player, mc.player.inventoryMenu, null, CHARACTER) : null;
+            case BAG -> null;
             case SKILLS -> new SkillsScreen();
             case KEYS -> new KeysScreen();
             case DIARY -> new DiaryScreen();

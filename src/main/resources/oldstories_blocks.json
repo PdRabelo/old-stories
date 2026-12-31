@@ -5804,6 +5804,84 @@
       }
     },
     {
+      "id": "river_laundry",
+      "kind": "shape",
+      "sound": "wool",
+      "collision": false,
+      "shapes": {
+        "ceiling_0": [
+          [
+            [
+              0,
+              15,
+              7,
+              16,
+              16,
+              9
+            ]
+          ]
+        ],
+        "ceiling_1": [
+          [
+            [
+              0,
+              3,
+              2,
+              16,
+              16,
+              9
+            ]
+          ]
+        ],
+        "ceiling_2": [
+          [
+            [
+              0,
+              4,
+              7,
+              16,
+              16,
+              13
+            ]
+          ]
+        ],
+        "ceiling_3": [
+          [
+            [
+              0,
+              7,
+              4,
+              16,
+              16,
+              9
+            ]
+          ]
+        ],
+        "ceiling_4": [
+          [
+            [
+              0,
+              6,
+              7,
+              16,
+              16,
+              12
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "ceiling"
+      ],
+      "looks": 5,
+      "state_default": {
+        "look": 0
+      }
+    },
+    {
       "id": "river_reed",
       "kind": "pillar",
       "sound": "grass",

@@ -38,8 +38,10 @@ final class SkillNote {
             if (I18n.exists(own) && "-".equals(I18n.get(own))) {
                 continue;
             }
-            number(column, I18n.exists(own) ? Component.translatable(own)
-                    : Component.translatableWithFallback("skill.oldstories.value." + segment, segment), row.perRank(), node,
+            String label = "skill.oldstories.value." + segment;
+            String stat = "stat.oldstories." + segment;
+            number(column, Component.translatable(I18n.exists(own) ? own : I18n.exists(label) ? label
+                    : I18n.exists(stat) ? stat : "screen.oldstories.skills.value.generic"), row.perRank(), node,
                     segment.endsWith("_ticks") || segment.equals("ticks"));
         }
         Milestone milestone = node.nextMilestone();

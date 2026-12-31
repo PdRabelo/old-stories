@@ -63,6 +63,10 @@ public final class ClientStatsCache {
         return current == null ? 0F : current.stats().getOrDefault(key, 0F);
     }
 
+    public static Map<String, Float> stats() {
+        return current == null ? Map.of() : current.stats();
+    }
+
     /** O que um ponto do atributo soma em cada número. */
     public static Map<String, Float> perPoint(RpgAttribute attribute) {
         return rules.perPoint().getOrDefault(attribute.id(), Map.of());

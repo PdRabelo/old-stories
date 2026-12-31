@@ -79,7 +79,7 @@ public abstract class NotebookScreen extends SheetScreen {
                 InterfaceArt.sprite(g, "caderno/aviso", x + (open ? 47 : 37), y + 3);
             }
             if (over) {
-                String key = to.key().isUnbound() ? "" : InterfaceArt.keyName(to.key());
+                String key = to.key() == null || to.key().isUnbound() ? "" : InterfaceArt.keyName(to.key());
                 setTip(key.isEmpty() ? to.title() : Component.empty().append(to.title()).append("  [" + key + "]"), x - 2);
             }
             if (!open) {
@@ -109,7 +109,7 @@ public abstract class NotebookScreen extends SheetScreen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         for (NotebookPage to : NotebookPage.values()) {
-            if (to.key().matches(keyCode, scanCode)) {
+            if (to.key() != null && to.key().matches(keyCode, scanCode)) {
                 if (to == page) {
                     onClose();
                 } else {

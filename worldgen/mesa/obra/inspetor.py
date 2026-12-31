@@ -57,7 +57,7 @@ SEM_COLISAO = PLANTAS | LAVOURA | {
     "oldstories:hanging_pitcher", "oldstories:ground_pitcher", "oldstories:river_keepsake", "oldstories:willow_rope",
     "oldstories:willow_rope_line", "oldstories:willow_curtain", "oldstories:blooming_lily", "oldstories:river_reed",
     "oldstories:hanging_root", "oldstories:hanging_moss", "oldstories:shelf_fungus", "oldstories:giant_fiddlehead",
-    "oldstories:healer_herb",
+    "oldstories:healer_herb", "oldstories:river_laundry",
 }
 SEM_COLISAO_PARTES = ("_sign", "_banner", "torch", "_button", "pressure_plate", "rail", "_carpet")
 ESCALAVEL = {"ladder", "vine", "scaffolding", "water", "bubble_column", "cave_vines", "cave_vines_plant",

@@ -43,7 +43,9 @@ public final class ItemCard {
     /** Números que se leem em %. */
     private static final Set<String> PERCENT = Set.of("attack_speed", "crit_chance", "crit_bonus",
             "physical_floor", "cc_reduction", "magic_effect_resistance", "knockback_resistance", "effect_chance",
-            "dodge_fatigue_reduction", "dodge_distance");
+            "dodge_fatigue_reduction", "dodge_distance", "cast_speed", "cast_interrupt_threshold", "mana_calm_bonus",
+            "max_health_percent", "combat_health_regen", "damage_below_half", "damage_below_quarter",
+            "attack_speed_below_quarter", "block_cost_reduction", "guard_break_reduction");
 
     private static boolean plain;
 

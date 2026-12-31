@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/river_laundry_ceiling_v0",
+    "particle": "oldstories:block/piece/river_laundry_ceiling_v0"
+  },
+  "elements": [
+    {
+      "name": "line",
+      "from": [
+        0,
+        15,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            4.25,
+            2.0,
+            4.5,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            2.0,
+            0.25,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            0.25,
+            2.0,
+            4.25,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            2.0,
+            8.5,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            2.0,
+            0.25,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.0,
+            4.25,
+            2.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

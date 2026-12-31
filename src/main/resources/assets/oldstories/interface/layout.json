@@ -40,12 +40,13 @@
       "simbolo": 26,
       "ordem": [
         "personagem",
+        "bag",
         "skills",
         "teclas",
         "diario",
         "oficios"
       ],
-      "prontas": 5
+      "prontas": 6
     }
   },
   "personagem": {

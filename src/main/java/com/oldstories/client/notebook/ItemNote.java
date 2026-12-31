@@ -240,7 +240,8 @@ public final class ItemNote {
 
     /** O nome do número, com maiúscula. */
     static String statName(String key) {
-        String name = Component.translatable("stat.oldstories." + key).getString();
+        String name = Component.translatableWithFallback("stat.oldstories." + key,
+                Component.translatable("screen.oldstories.skills.value.generic").getString()).getString();
         return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 }

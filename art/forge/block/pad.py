@@ -129,19 +129,25 @@ def vein_image(mod, vname, under=False):
     return Image.fromarray(a, "RGBA")
 
 
-def _vein_model(mname, meta, glow, rib=False):
-    """Uma chapa sem espessura por cima da folha. UV 0..16 sobre a imagem 32x32. Com costela, a imagem é 32x64 (a
-    nervura em cima, a costela embaixo) e há outra chapa sob a folha, sem luz."""
+def _vein_model(mname, meta, glow, img, rib=False):
+    """Faixas da nervura por cima da folha. Com costela, a imagem é 32x64 e há uma chapa sem luz embaixo."""
     from .pieces import tex_ref
     y = float(meta.get("height", 1.5)) + VEIN_LIFT
     lo, hi = -SPILL, 16 + SPILL
     h = 2 if rib else 1
     u0, u1 = (8 - SPILL) / 2.0, (24 + SPILL) / 2.0
-    el = {"name": "vein", "from": [lo, y, lo], "to": [hi, y, hi],
-          "faces": {"up": {"uv": [u0, u0 / h, u1, u1 / h], "texture": "#0"}}}
-    if glow:
-        el["neoforge_data"] = {"block_light": 15, "sky_light": 15}
-    els = [el]
+    # Limita a luz aos texels da nervura. A face transparente também se sobrepunha às folhas vizinhas.
+    els = []
+    alpha = np.asarray(img)[8:24, 8:24, 3] != 0
+    for z, row in enumerate(alpha):
+        edges = np.flatnonzero(np.diff(np.r_[False, row, False]))
+        for x0, x1 in zip(edges[::2], edges[1::2]):
+            el = {"from": [int(x0), y, z], "to": [int(x1), y, z + 1],
+                  "faces": {"up": {"uv": [(x0 + 8) / 2, (z + 8) / (2 * h),
+                                          (x1 + 8) / 2, (z + 9) / (2 * h)], "texture": "#0"}}}
+            if glow:
+                el["neoforge_data"] = {"block_light": 15, "sky_light": 15}
+            els.append(el)
     if rib:                                   # a face de baixo lê o v ao contrário
         y = float(meta.get("under", 0)) - VEIN_LIFT
         els.append({"name": "rib", "from": [lo, y, lo], "to": [hi, y, hi],
@@ -206,7 +212,7 @@ def build(name, mod):
             both.paste(vein_image(mod, vn, under=True), (0, 32))
             img = both
         mn = model_name(name, f"vein_{vn}")
-        mj = _vein_model(mn, meta, glow, rib)
+        mj = _vein_model(mn, meta, glow, img, rib)
         e2, w2 = E.check(mj, img.size, atlas="block")
         errors += e2
         models[f"vein_{vn}"] = dict(model=mj, tex=img, strip=None, mcmeta=None)

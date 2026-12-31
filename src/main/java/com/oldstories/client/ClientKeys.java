@@ -45,9 +45,9 @@ public final class ClientKeys {
     /** Sai do modo oficina, ou entra na oficina mais perto (docs/OFICIOS_FERRARIA.md 6.4). */
     public static final KeyMapping WORKSHOP =
             new KeyMapping("key.oldstories.workshop", InputConstants.KEY_G, CATEGORY);
-    /** A página do personagem, com a mochila. O E, que no Minecraft abre o inventário, é uma skill. */
+    /** A mochila. O E, que no Minecraft abre o inventário, é uma habilidade. */
     public static final KeyMapping BAG =
-            new KeyMapping("key.oldstories.bag", InputConstants.KEY_I, CATEGORY);
+            new KeyMapping("key.oldstories.backpack", InputConstants.KEY_B, CATEGORY);
 
     /** Último tick de jogo em que o jogador esquivou (para respeitar a recarga sem esperar o servidor). */
     private static final DodgeImpulse.Gate DODGE_GATE = new DodgeImpulse.Gate();
@@ -199,7 +199,7 @@ public final class ClientKeys {
         }
         openWith(mc, SKILLS, NotebookPage.SKILLS, free);
         openWith(mc, KEYS, NotebookPage.KEYS, free);
-        openWith(mc, BAG, NotebookPage.CHARACTER, free);
+        openWith(mc, BAG, NotebookPage.BAG, free);
         openWith(mc, QUEST_JOURNAL, NotebookPage.DIARY, free);
         openWith(mc, CRAFTS, NotebookPage.CRAFTS, free);
     }

@@ -1,6 +1,7 @@
 package com.oldstories.client.notebook;
 
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -27,6 +28,9 @@ final class AttributeSide {
     private float full;
     private long last = Util.getMillis();
     private RpgAttribute chosen = RpgAttribute.STRENGTH;
+    private boolean overview;
+    private int firstRow;
+    private static final int VISIBLE_ROWS = 21;
 
     void render(GuiGraphics g, NotebookScreen screen, boolean note) {
         int center = InterfaceLayout.ints("atributos.centro")[0];
@@ -36,6 +40,14 @@ final class AttributeSide {
         int points = ClientStatsCache.unspentPoints();
         InterfaceArt.title(g, Component.translatable("screen.oldstories.notebook.attributes"), center,
                 InterfaceLayout.number("caderno.titulo_y"), 380);
+        int[] page = InterfaceLayout.ints("caderno.direita");
+        screen.button(g, "valores", page[0] + page[2] - 97, 75, 97, 20,
+                Component.translatable(overview ? "screen.oldstories.notebook.distribute" : "screen.oldstories.notebook.stats_overview"),
+                null, true, true, false, () -> overview = !overview);
+        if (overview) {
+            overview(g, page);
+            return;
+        }
         InterfaceArt.text(g, Component.translatable(points == 1 ? "screen.oldstories.notebook.point"
                 : "screen.oldstories.notebook.points", points), center, InterfaceLayout.number("caderno.subtitulo_y"),
                 points > 0 ? InterfaceArt.RED : InterfaceArt.INK_SOFT, InterfaceArt.Align.CENTER);
@@ -50,6 +62,51 @@ final class AttributeSide {
         if (note) {
             note(g);
         }
+    }
+
+    private void overview(GuiGraphics g, int[] page) {
+        Map<String, Float> stats = ClientStatsCache.stats();
+        List<String> keys = stats.keySet().stream()
+                .filter(key -> !key.startsWith("potion_"))
+                .sorted(Comparator.comparingInt((String key) -> key.equals("physical_max") ? -1 : ItemCard.rank(key))
+                        .thenComparing(ItemNote::statName)).toList();
+        int max = Math.max(0, keys.size() - VISIBLE_ROWS);
+        firstRow = Math.min(firstRow, max);
+        InterfaceArt.rule(g, page[0], page[0] + page[2], 98, null);
+        int y = 112;
+        int right = page[0] + page[2] - 12;
+        for (String key : keys.subList(firstRow, Math.min(keys.size(), firstRow + VISIBLE_ROWS))) {
+            float value = stats.get(key);
+            if (key.equals("physical_max")) {
+                value += ClientStatsCache.stat("physical_attack");
+            }
+            InterfaceArt.text(g, ItemNote.statName(key), page[0] + 10, y, InterfaceArt.INK_SOFT, InterfaceArt.Align.LEFT);
+            Component shown = switch (key) {
+                case "can_dodge" -> Component.translatable(value > 0 ? "gui.yes" : "gui.no");
+                case "mana_calm_ticks" -> Component.literal(ItemCard.shown(key, value / 20F) + " s");
+                default -> Component.literal(ItemCard.shown(key, value));
+            };
+            InterfaceArt.text(g, shown, right, y, InterfaceArt.INK, InterfaceArt.Align.RIGHT);
+            y += 16;
+        }
+        if (max > 0) {
+            InterfaceArt.text(g, Component.translatable("screen.oldstories.notebook.stats_scroll",
+                    firstRow + 1, Math.min(keys.size(), firstRow + VISIBLE_ROWS), keys.size()),
+                    right, y + 7, InterfaceArt.INK_PALE, InterfaceArt.Align.RIGHT);
+        }
+    }
+
+    boolean scroll(int by) {
+        if (!overview) {
+            return false;
+        }
+        long size = ClientStatsCache.stats().keySet().stream().filter(key -> !key.startsWith("potion_")).count();
+        firstRow = Math.clamp(firstRow + by, 0, (int) Math.max(0, size - VISIBLE_ROWS));
+        return true;
+    }
+
+    boolean showingOverview() {
+        return overview;
     }
 
     private void animate(RpgAttribute[] attributes) {

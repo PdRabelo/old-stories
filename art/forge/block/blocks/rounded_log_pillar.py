@@ -3,7 +3,7 @@ bloco e abriria vão ao empilhar); só o topo mostra os anéis.
 """
 from forge.block import parts as P
 
-META = dict(name="Coluna de Tora Cheia", name_en="Full Log Post", kind="pillar", sound="wood",
+META = dict(name="Coluna de Tora Cheia", name_en="Full Log Post", kind="pillar", waterlog=True, sound="wood",
             desc="Tora de carvalho escuro em pé, ocupando o bloco inteiro. Topo com anéis.")
 
 R = 8.0

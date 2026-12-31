@@ -1179,5 +1179,6 @@
   "command.oldstories.refine.broken": "%s quebrou.",
   "screen.oldstories.refine.title": "Bancada do Ferreiro",
   "item.oldstories.corisco.desc": "Dizem que desce com o raio. Os ferreiros jogam no fogo para o ferro pegar força.",
-  "item.oldstories.empire_fragment.desc": "O tempo não gasta esta pedra. Posta no fogo com uma arma, a arma sai como entrou, e a pedra vira pó."
+  "item.oldstories.empire_fragment.desc": "O tempo não gasta esta pedra. Posta no fogo com uma arma, a arma sai como entrou, e a pedra vira pó.",
+  "block.oldstories.river_canoe": "Canoa do Rio"
 }

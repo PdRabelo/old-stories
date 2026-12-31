@@ -1069,7 +1069,8 @@
       },
       "weights": [
         1
-      ]
+      ],
+      "waterlog": true
     },
     {
       "id": "field_herb",
@@ -5679,6 +5680,97 @@
       }
     },
     {
+      "id": "river_canoe",
+      "kind": "shape",
+      "sound": "wood",
+      "collision": true,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ],
+        "floor_5": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              1,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 6,
+      "state_default": {
+        "look": 0
+      },
+      "on_water": true
+    },
+    {
       "id": "river_keepsake",
       "kind": "shape",
       "sound": "wood",
@@ -6163,7 +6255,8 @@
       },
       "weights": [
         1
-      ]
+      ],
+      "waterlog": true
     },
     {
       "id": "runesmith_sign",

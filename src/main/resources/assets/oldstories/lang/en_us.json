@@ -1179,5 +1179,6 @@
   "command.oldstories.refine.broken": "%s broke.",
   "screen.oldstories.refine.title": "Smith's Bench",
   "item.oldstories.corisco.desc": "They say it falls with lightning. Smiths throw it in the fire to give iron strength.",
-  "item.oldstories.empire_fragment.desc": "Time does not wear this stone. Put in the fire with a weapon, the weapon comes out as it went in, and the stone turns to dust."
+  "item.oldstories.empire_fragment.desc": "Time does not wear this stone. Put in the fire with a weapon, the weapon comes out as it went in, and the stone turns to dust.",
+  "block.oldstories.river_canoe": "River Canoe"
 }

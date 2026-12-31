@@ -8,7 +8,7 @@ Desenhos (`look`): 0 touceira (três jarros), 1 par (um grande e um tombado), 2 
 from forge.block.blocks import _pitcher as N
 from forge.block.blocks import _vau as V
 
-META = dict(name="Nepente de chão", name_en="Ground pitcher plant", kind="shape", faces=["floor"], k=2,
+META = dict(name="Nepente de Chão", name_en="Ground Pitcher Plant", kind="shape", faces=["floor"], k=2,
             looks=["touceira", "par", "alta"], sound="grass", light=10, collision=False, outline="bounds",
             quantize="lab", max_colors=48, texture=128,
             animate=dict(frames=4, frametime=18, interpolate=True),

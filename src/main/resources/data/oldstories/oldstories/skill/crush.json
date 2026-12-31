@@ -2,6 +2,7 @@
   "name": "Esmagar",
   "description": "Terra em quem está No ar: punhos de pedra o cravam no chão.",
   "icon": "oldstories:skill_crush",
+  "cast_style": "oldstories:slam",
   "cost": {"mana": 0},
   "cooldown_ticks": 20,
   "target": {"type": "ground", "range": 16, "radius": 1.0},

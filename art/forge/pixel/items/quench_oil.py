@@ -4,7 +4,7 @@ têmpera no modo óleo (OFICIOS_FERRARIA 8.4)."""
 from forge.pixel.core import Canvas, Mask, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Óleo de têmpera", name_en="Quenching Oil", kind="item", out="item/quench_oil.png", stack=16,
+META = dict(name="Óleo de Têmpera", name_en="Quenching Oil", kind="item", out="item/quench_oil.png", stack=16,
             focus=(13, 19), silhouette="largo", compare=["potion", "honey_bottle"],
             desc="Óleo grosso para temperar. A lâmina sai mais tenaz que na água.")
 

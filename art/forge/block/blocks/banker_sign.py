@@ -1,7 +1,7 @@
 """Placa de banqueiro. Placa da família de ofícios (forge.block.signs); ficha: art/forge/fichas/item_trade_signs.md."""
 from forge.block import signs as G
 
-META = dict(G.META, name="Placa de banqueiro", name_en="Banker sign",
+META = dict(G.META, name="Placa de Banqueiro", name_en="Banker Sign",
             desc="Placa de rua do banqueiro: moeda cunhada e pilhas.")
 
 

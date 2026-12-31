@@ -7,6 +7,7 @@
     python -m forge lab foto hud_mago           a HUD de luta no Mago: dez teclas, segurar, sem mana, janelas; e o chefe
     python -m forge lab foto estados            os estados no corpo do mob: atordoado, sangrando, armadura rachada, molhado...
     python -m forge lab foto cajados            os cajados na mão de quem joga: 1ª pessoa, costas, frente, conjurando
+    python -m forge lab foto gestos             os gestos de conjurar com o cajado, em 1ª e 3ª pessoa
     python -m forge lab foto lugares            os papéis do inventário: pegar, equipar, colher, construir, oficina
     python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
     python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
@@ -33,7 +34,7 @@ from .servidor import LAB, RAIZ, RUN_CLIENTE, RUN_LAB, ServidorLab, _escreve_pro
 
 PASTA = LAB / "foto"
 CHEFE = "@e[tag=foto_chefe,limit=1]"
-CAJADOS = ("ferry_staff", "armillary_staff")
+CAJADOS = ("gnarled_staff", "scorched_staff")
 
 
 class Estudio:
@@ -380,8 +381,8 @@ def teclas_luta(e: Estudio) -> None:
     confere("6 não troca a mão", m["casa"] == 0, m["casa"])
     m = aperta("5_vazia", K + "quick_4", ticks=4)
     confere("lugar rápido vazio não faz nada", m["usando"] == "" and m["casa"] == 0, m["casa"])
-    m = aperta("5_i", K + "bag", ticks=4)
-    confere("I abre a mochila", m["tela"] == "BagScreen", m["tela"])
+    m = aperta("5_i", K + "backpack", ticks=4)
+    confere("B abre a mochila", m["tela"] == "BagScreen", m["tela"])
     e.foto("5_fecha", fechar=True, ticks=2)
 
     # o botão lateral, que nem todo mouse tem, e o direito
@@ -465,6 +466,7 @@ def lugares(e: Estudio) -> None:
     e.cmd(f"tp {j} 0.5 121 0.5 0 0")
     e.como("oldstories class set oldstories:warrior")
     e.como("oldstories setlevel 50")
+    e.como("oldstories attribute strength 3")                                   # o que a maça de ferro pede
     e.cmd(f"clear {j}")
     m = e.medir("0_entrou", camera="first_person", ticks=10)
     confere("entra pronto para lutar", m["combate"] and m["casa"] == 0, (m["combate"], m["casa"]))
@@ -647,19 +649,20 @@ def caderno(e: Estudio) -> None:
     e.cmd(f"tp {j} 0.5 121 0.5 0 0")
     e.como("oldstories class set oldstories:warrior")
     e.como("oldstories setlevel 32")
+    e.como("oldstories attribute strength 3")                                   # o que o machado de ferro pede
     e.cmd(f"clear {j}")
     for item in ("oldstories:ford_sword", "oldstories:iron_war_axe", "oldstories:ford_shield", "oldstories:ford_greatsword", "bread 12", "potion[potion_contents={potion:healing}]",
-                 "cooked_beef 5", "oldstories:harvest_pick", "iron_helmet", "iron_chestplate", "iron_ingot 34", "oldstories:veil_dust 18", "dirt 40", "oldstories:armillary_staff"):
+                 "cooked_beef 5", "oldstories:harvest_pick", "iron_helmet", "iron_chestplate", "iron_ingot 34", "oldstories:veil_dust 18", "dirt 40", "oldstories:scorched_staff"):
         e.cmd(f"give {j} {item}")
     time.sleep(0.3)
     t = tudo()
     onde = lambda i: next((k for k, v in tudo().items() if v == i), None)
 
     # a página, nas duas escalas
-    mede("0_janela", janela=[1856, 1010], camera="first_person", fechar=True, clicar=[K + "bag"], ticks=10)
+    mede("0_janela", janela=[1856, 1010], camera="first_person", fechar=True, clicar=[K + "backpack"], ticks=10)
     mede("0_fecha", fechar=True)
     mede("1_personagem", clicar=[K + "notebook"], ticks=10)
-    confere("Tab abre o caderno na página do personagem", m["tela"] == "BagScreen" and "lugar_0" in m["caderno"], m["tela"])
+    confere("Tab abre o caderno na última página, a mochila", m["tela"] == "BagScreen" and "lugar_9" in m["caderno"], m["tela"])
     mede("1_machado", mouse=ponto(f"lugar_{onde('iron_war_axe')}"), ticks=4)
     mede("1_espadao", mouse=ponto(f"lugar_{onde('ford_greatsword')}"), ticks=4)
     mede("1_pocao", mouse=ponto(f"lugar_{onde('potion')}"), ticks=4)
@@ -692,7 +695,7 @@ def caderno(e: Estudio) -> None:
     confere("Z em cima da poção põe no lugar do Z", tudo().get(1) == "potion", tudo().get(1))
     clica("2_arruma", "arruma")
     mochila = [v for k, v in sorted(tudo().items()) if 9 <= k < 36]
-    confere("arrumar põe o equipamento na frente", mochila[:1] == ["ford_greatsword"] or mochila[0] in ("ford_sword", "ford_greatsword", "armillary_staff"), mochila)
+    confere("arrumar põe o equipamento na frente", mochila[:1] == ["ford_greatsword"] or mochila[0] in ("ford_sword", "ford_greatsword", "scorched_staff"), mochila)
     clica("3_filtro", "filtro_gear", mouse=ponto("fora"))
     clica("3_tudo", "filtro_all")
 
@@ -727,10 +730,10 @@ def caderno(e: Estudio) -> None:
     mede("5_fecha", fechar=True)
     mede("5_tab", clicar=[K + "notebook"], ticks=6)
     confere("Tab volta na última página", m["tela"] == "SkillsScreen", m["tela"])
-    mede("5_mochila", tecla_tela=73, ticks=6)
-    confere("I leva para a mochila", m["tela"] == "BagScreen", m["tela"])
-    mede("5_sai", tecla_tela=73, ticks=4)
-    confere("I de novo fecha", m["tela"] == "", m["tela"])
+    mede("5_mochila", tecla_tela=66, ticks=6)
+    confere("B leva para a mochila", m["tela"] == "BagScreen", m["tela"])
+    mede("5_sai", tecla_tela=66, ticks=4)
+    confere("B de novo fecha", m["tela"] == "", m["tela"])
 
     # o baú
     e.cmd("setblock 0 121 2 chest[facing=north]{Items:[{Slot:0b,id:'minecraft:diamond',count:3},{Slot:4b,id:'oldstories:iron_mace',count:1},{Slot:26b,id:'minecraft:bread',count:4}]}")
@@ -750,7 +753,7 @@ def caderno(e: Estudio) -> None:
 
     # a janela menor: a folha em escala 1
     mede("7_janela", janela=[1280, 720], ticks=6)
-    mede("7_menor", clicar=[K + "bag"], ticks=8)
+    mede("7_menor", clicar=[K + "backpack"], ticks=8)
     mede("7_fim", janela=[854, 480], ticks=6)
     mede("7_fecha", fechar=True)
     print("  tudo certo" if not falhas else f"  {len(falhas)} falha(s): {', '.join(falhas)}")
@@ -801,11 +804,11 @@ def pagina_teclas(e: Estudio) -> None:
     for n, s in ((1, "arcane_bolt"), (4, "water_bubble"), (5, "fireball"), (6, "arcane_blast"), (7, "stone_lance"), (9, "wind_blade")):
         e.como(f"oldstories skill bar {n} oldstories:{s}")
     e.como("oldstories skill second 5 oldstories:whirlwind")
-    for item in ("oldstories:armillary_staff", "bread 6", "potion[potion_contents={potion:healing}]"):
+    for item in ("oldstories:scorched_staff", "bread 6", "potion[potion_contents={potion:healing}]"):
         e.cmd(f"give {j} {item}")
 
     mede("0_janela", janela=[1856, 1010], camera="first_person", ticks=20)
-    mede("1_abre", clicar=[K + "bag"], ticks=12)
+    mede("1_abre", clicar=[K + "backpack"], ticks=12)
     clica("1_teclas", "fita_teclas", ticks=10)
     confere("a fita abre a página das teclas", m["tela"] == "KeysScreen" and "tecla_9" in m["caderno"], m["tela"])
     clica("1_escolhe_e", "tecla_4")
@@ -858,7 +861,7 @@ def pagina_teclas(e: Estudio) -> None:
     e.como("oldstories skill points add 60")
     for s in ("warrior_charge", "crushing_blow", "war_cry"):
         e.como(f"oldstories skill learn oldstories:{s} 1")
-    mede("5_abre", clicar=[K + "bag"], ticks=14)
+    mede("5_abre", clicar=[K + "backpack"], ticks=14)
     clica("5_teclas", "fita_teclas", ticks=10)
     confere("no guerreiro o Alt não é lugar de skill", "tecla_9" not in m["caderno"] and "tecla_0" in m["caderno"], m["tela"])
     mede("5_menor", janela=[1280, 720], ticks=8)
@@ -1083,6 +1086,7 @@ class _Hud:
         e.cmd(f"clear {self.j}")
         for c in (f"class set oldstories:{nome}", "setlevel 50", "skill reset", "skill points add 200"):
             e.como(f"oldstories {c}")
+        e.como("oldstories attribute " + ("intelligence" if nome == "mage" else "strength") + " 13")     # sem o atributo, a arma sai da mão
         faltou = [s for s in ordem.split() if "5" not in e.como(f"oldstories skill learn oldstories:{s} 5")]
         self.confere(f"{nome}: aprendeu as skills", not faltou, faltou or "todas")
         for n in range(1, 11):
@@ -1190,7 +1194,7 @@ def hud_mago(e: Estudio) -> None:
              "arcane_blink rune_swarm tremor whirlwind",
              {1: "arcane_bolt", 2: "arcane_barrier", 3: "ley_line", 4: "water_bubble", 5: "fireball", 6: "arcane_blast", 7: "stone_lance",
               8: "rune_swarm", 9: "wind_blade", 10: "arcane_blink"}, {4: "tremor", 5: "whirlwind"},
-             (("hotbar.0", "oldstories:armillary_staff"), ("hotbar.1", h.POCAO)))
+             (("hotbar.0", "oldstories:scorched_staff"), ("hotbar.1", h.POCAO)))
     h.alvo()
     m = mede("8_mago", ticks=20, camera="first_person", janela=[1920, 1080])
     confere("dez casas", len(m["brilho"]) == 10, len(m["brilho"]))
@@ -1278,7 +1282,6 @@ def cajados(e: Estudio) -> None:
     h = _Hud(e)
     j, confere = h.j, h.confere
     h.classe("mage", "arcane_bolt arcane_barrier", {1: "arcane_bolt", 2: "arcane_barrier"}, {}, ())
-    e.como("oldstories stats add intelligence 12")
     time.sleep(6)                                                               # o chat das preparações some
     m = h.mede("0_vazia", ticks=10, olhar=h.LONGE, camera="first_person", janela=[1280, 720])
     confere("pronto para lutar, como quem joga", m["combate"], m["combate"])
@@ -1313,11 +1316,72 @@ def cajados(e: Estudio) -> None:
     time.sleep(1.2)
     confere("com outra arma na casa 1, fica na mão o cajado escolhido", e.itens().get(0) == CAJADOS[0], e.itens())
     h.mede("8_escolhido_voltou", ticks=14, olhar=[0.5, 122.4, 9.0])
-    # sem o requisito (Aprendiz de nível 1): não soma nada, mas continua à vista
-    for c in ("class set oldstories:novice", "setlevel 1", "stats reset"):
-        e.como(f"oldstories {c}")
-    h.mede("9_sem_requisito_1a", ticks=14, olhar=[0.5, 122.4, 9.0], camera="first_person")
+    # sem o requisito (atributos zerados): a arma sai da mão para a mochila, o elmo também, e nenhum dos dois volta
+    e.cmd(f"clear {j}")
+    e.cmd(f"give {j} oldstories:{CAJADOS[1]}")
+    time.sleep(1.2)
+    confere("com o atributo, o cajado de INT 10 fica na mão", e.itens().get(0) == CAJADOS[1], e.itens())
+    e.como("oldstories attribute intelligence 1")
+    h.mede("9_sem_requisito_1a", ticks=30, olhar=[0.5, 122.4, 9.0], camera="first_person")
+    tem = e.itens()
+    confere("zerou os atributos: o cajado vai para a mochila", 0 not in tem and CAJADOS[1] in tem.values(), tem)
+    e.cmd(f"clear {j}")
+    e.cmd(f"give {j} oldstories:{CAJADOS[1]}")
+    time.sleep(1.2)
+    tem = e.itens()
+    confere("pegou sem o atributo: não vai para a mão", 0 not in tem and CAJADOS[1] in tem.values(), tem)
+    e.cmd(f"item replace entity {j} hotbar.0 with oldstories:{CAJADOS[1]}")
+    h.mede("9_posto_a_forca", "skill_1", ticks=30, olhar=[0.5, 122.4, 9.0])
+    confere("posto à força na mão, sai", 0 not in e.itens(), e.itens())
     h.fim()
+
+
+#: estilo -> (skill, ticks de conjuração): os gestos de golpes/staff.py
+GESTOS = {"thrust": ("arcane_bolt", 0), "swing": ("wind_blade", 0), "lob": ("fireball", 15), "raise": ("whirlwind", 10),
+          "slam": ("tremor", 20), "ward": ("arcane_barrier", 0), "lance": ("stone_lance", 20)}
+
+
+def gestos(e: Estudio) -> None:
+    """Os gestos de conjurar com o cajado, em 1ª e 3ª pessoa: no meio da conjuração, na saída e na volta."""
+    h = _Hud(e)
+    h.classe("mage", "mana_flow concentration arcane_bolt arcane_barrier stone_lance fireball water_bubble wind_blade tremor whirlwind", {n: s for n, (s, _) in enumerate(GESTOS.values(), 1)}, {}, (("hotbar.0", f"oldstories:{CAJADOS[0]}"),))
+    e.cmd("time set 6000")
+    time.sleep(6)
+    h.mede("0", ticks=10, olhar=h.LONGE, camera="first_person", janela=[960, 540])
+    fotos = {}
+    for camera in ("first_person", "third_person_back", "third_person_front"):
+        e.cmd(f"item replace entity {h.j} hotbar.0 with oldstories:{CAJADOS[camera != 'first_person']}")
+        for n, (estilo, (_, conjura)) in enumerate(GESTOS.items(), 1):
+            e.cmd("lab descansar")
+            e.cmd(f"tp {h.j} 0.5 121 0.5 0 0")
+            nome = f"{estilo}_{camera.split('_')[-1]}"
+            olhar = [0.5, 122.2, 12.0]
+            h.mede(f"{nome}_a", f"skill_{n}", ticks=max(2, conjura * 2 // 3), olhar=olhar, camera=camera)
+            fotos[nome] = [f"{nome}_a"]
+            for letra, t in (("b", conjura - conjura * 2 // 3 - 2 if conjura else 2), ("c", 2)):
+                e.foto(f"{nome}_{letra}", ticks=max(1, t))
+                fotos[nome].append(f"{nome}_{letra}")
+            time.sleep(0.6)
+    # olhando para baixo e para cima, em 1ª pessoa: o corpo não acompanha a cabeça
+    for nome, y in (("baixo", 119.0), ("cima", 127.0)):
+        e.cmd("lab descansar")
+        h.mede(f"olhar_{nome}", "skill_1", ticks=3, olhar=[0.5, y, 5.0], camera="first_person")
+        time.sleep(0.8)
+    _folha(fotos, "gestos")
+    h.fim()
+
+
+def _folha(fotos: dict[str, list[str]], nome: str, largura: int = 480) -> None:
+    """Uma imagem só com as fotos da cena, uma linha por chave."""
+    from PIL import Image
+    linhas = [[Image.open(PASTA / f"{f}.png").convert("RGB") for f in fs] for fs in fotos.values()]
+    altura = round(largura * linhas[0][0].height / linhas[0][0].width)
+    folha = Image.new("RGB", (largura * max(map(len, linhas)), altura * len(linhas)))
+    for y, linha in enumerate(linhas):
+        for x, im in enumerate(linha):
+            folha.paste(im.resize((largura, altura)), (x * largura, y * altura))
+    folha.save(PASTA / f"folha_{nome}.png")
+    print(f"  folha: {PASTA / f'folha_{nome}.png'}")
 
 
 def telas(e: Estudio) -> None:
@@ -1622,7 +1686,7 @@ def conversa(e: Estudio) -> None:
 
 
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
-         "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "telas": telas, "conversa": conversa}
+         "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa}
 
 
 # As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).

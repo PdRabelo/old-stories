@@ -24,7 +24,7 @@ from PIL import Image
 
 from forge.block.ctm import connect_set, material_tile
 
-META = dict(name="Vitral", name_en="Stained glass window", kind="ctm", sound="glass", glass=True,
+META = dict(name="Vitral", name_en="Stained Glass Window", kind="ctm", sound="glass", glass=True,
             render_type="minecraft:translucent",
             desc="Vidro tingido em losangos de chumbo, com caixilho de madeira. Vitrais iguais emendam.")
 

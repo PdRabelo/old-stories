@@ -9,7 +9,7 @@ Item novo usa o modo **V3** (32×32, cor livre). O motor de rampa 16×16 de ante
 sprites que ainda não foram refeitos; as fontes 16×16 substituídas estão em `items/_legacy/` (não entram no build).
 
 **Aprovados no jogo:** `potion_life` (anima só andando), `travel_bread`. A `guild_sword` NÃO é referência de qualidade (usuário, 2026-12-21). Os cajados do
-Véu saíram do jogo em 2026-12-31; os novos são `ferry_staff` (tier 1) e `armillary_staff` (tier 2). Lote D (`skill_tremor`, `skill_arcane_bolt`, `effect_wet`) aguarda o
+Véu saíram do jogo em 2026-12-31; os novos são `gnarled_staff` (tier 1) e `scorched_staff` (tier 2). Lote D (`skill_tremor`, `skill_arcane_bolt`, `effect_wet`) aguarda o
 veredito.
 
 ```
@@ -19,12 +19,12 @@ python -m forge.pixel build              # todos
 python -m forge.pixel build guild_sword  # um só: PNG, grade + legenda (.txt), cartão e QA (o held3d também gera o 3D)
 python -m forge.pixel 3d <nome>          # só o 3D de um held3d
 python -m forge.pixel install            # build + copia PNG e modelo para src/main/resources
-python -m forge.pixel install guild_sword ferry_staff   # só esses (o oldstories_items.json sai sempre completo)
+python -m forge.pixel install guild_sword gnarled_staff   # só esses (o oldstories_items.json sai sempre completo)
 ```
 
 ## Sprite V3: cor livre, contorno seletivo e materiais
 
-Exemplos: `items/ferry_staff.py`, `items/armillary_staff.py`, `items/potion_life.py`, `items/travel_bread.py`.
+Exemplos: `items/gnarled_staff.py`, `items/scorched_staff.py`, `items/potion_life.py`, `items/travel_bread.py`.
 
 ```python
 from forge.pixel.core import Sprite, Canvas
@@ -119,7 +119,7 @@ def model3d():
   (`neoforge_data`, luz 15); a tag `"light:<n>"` dá luz parcial (0 a 15). Peças prontas: `crystal`, `stump`, `rock_base`,
   `nugget`.
 - **Pose:** o ajuste fino fica no `display` do `model3d()` (ex.: `_cajado.POSE` põe `firstperson_righthand` em
-  escala 0,42 porque o cajado tomava a tela, e o `ferry_staff` em 0,35), nunca no JSON instalado. A 1ª pessoa do cartão é aproximada: confira no jogo.
+  escala 0,42 porque o cajado tomava a tela, e o `gnarled_staff` em 0,35), nunca no JSON instalado. A 1ª pessoa do cartão é aproximada: confira no jogo.
 - `python -m forge.pixel 3d <nome>` → `out/pixel/3d/<nome>.json`, `.png`, `_glowmask.png`, `_card.png` (slots, 3ª pessoa
   num jogador de referência com a espada de ferro vanilla, 1ª pessoa aproximada, chão, moldura, closes e silhuetas) e
   `.txt` (QA, com a diferença de cor média entre ícone e 3D renderizado).
@@ -136,7 +136,7 @@ def model3d():
   para `<id>_moving.png`, trocada por override com o predicado `oldstories:moving` (registrado em `OldStoriesClient`; vale
   para qualquer entidade que segura o item). Líquido parado com o jogador parado: aprovado.
 - **Pulso na textura** (o jeito padrão de um item mágico parecer vivo): `pulse=` no material `crystal`, a luz de dentro
-  sobe e desce, no ícone e no 3D. Exemplo: `items/armillary_staff.py`.
+  sobe e desce, no ícone e no 3D. Exemplo: `items/scorched_staff.py`.
 - **Halo** (reservado para itens especiais; no futuro, o brilho de um encantamento): `model3d()` devolve
   `halo=dict(halos, color, ...)`; `elements.halo_model` gera cartões cruzados em volta da peça e `elements.halo_texture` a
   luz suave pulsante. O install monta um `neoforge:composite` (filho `body` + filho `halo` com `render_type:

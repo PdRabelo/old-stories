@@ -354,7 +354,7 @@ PHASES = ("cast", "active", "land", "recover")
 TARGET_FIELDS = {"type", "range", "radius", "height", "lock"}
 ARC_FIELDS = {"ticks", "height"}
 SKILL_FIELDS = {"name", "description", "icon", "cost", "mana", "cooldown_ticks", "cast_ticks", "effect", "target",
-                "telegraph", "phases", "events", "terrain", "ranks", "passive", "charges", "charge_fx", "forms"}
+                "telegraph", "phases", "events", "terrain", "ranks", "passive", "charges", "charge_fx", "forms", "cast_style"}
 PASSIVE_FIELDS = {"stats", "riposte"}
 COST_FIELDS = {"mana", "stamina", "health_percent", "refund_on_kill"}
 PHASE_FIELDS = {"ticks", "interruptible", "fx", "on", "zone", "radius", "charge", "fixed_time", "free_walk"}

@@ -8,7 +8,7 @@ superfície tão lisa; ficou só a mancha pequena, com 3 variantes (0,077).
 from forge.block.core import Tile
 from forge.block.parts import PLASTER
 
-META = dict(name="Reboco da vila", name_en="Town plaster", kind="cube_all", sound="stone", variants=3,
+META = dict(name="Reboco da Vila", name_en="Town Plaster", kind="cube_all", sound="stone", variants=3,
             desc="Cal clara sobre taipa. A parede das casas de enxaimel.")
 
 

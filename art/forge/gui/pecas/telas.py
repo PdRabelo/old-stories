@@ -142,7 +142,7 @@ def personagem(conjunto="escudo"):
         T(im, x + i * passo + w // 2, y + 4, s, CREAM if i == 0 else INK[1], ancora="m")
     regua(im, D0, D1, C["regua_y"])
     itens = [("potion_life", 6), ("travel_bread", 12), ("iron_ingot", 34), ("veil_dust", 18), ("iron_war_axe", None), ("ford_dagger", None),
-             ("steel_ingot", 9), ("metal_scrap", 41), ("salt", 7), ("quench_oil", 3), ("armillary_staff", None), ("veil_druse_fragment", 5)]
+             ("steel_ingot", 9), ("metal_scrap", 41), ("salt", 7), ("quench_oil", 3), ("scorched_staff", None), ("veil_druse_fragment", 5)]
     x, y, passo = M["lugares"]
     for k in range(M["colunas"] * M["linhas"]):
         nome, n = itens[k] if k < len(itens) else (None, None)

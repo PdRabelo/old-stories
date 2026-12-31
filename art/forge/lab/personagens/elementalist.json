@@ -18,12 +18,12 @@
   "equipamento": [
     {
       "slot": "mainhand",
-      "item": "oldstories:ferry_staff",
+      "item": "oldstories:gnarled_staff",
       "intelligence_min": 3
     },
     {
       "slot": "mainhand",
-      "item": "oldstories:armillary_staff",
+      "item": "oldstories:scorched_staff",
       "intelligence_min": 15
     }
   ]

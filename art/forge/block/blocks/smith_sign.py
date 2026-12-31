@@ -1,7 +1,7 @@
 """Placa de ferreiro. Placa da família de ofícios (forge.block.signs); ficha: art/forge/fichas/item_trade_signs.md."""
 from forge.block import signs as G
 
-META = dict(G.META, name="Placa de ferreiro", name_en="Smithy sign",
+META = dict(G.META, name="Placa de Ferreiro", name_en="Smithy Sign",
             desc="Placa de rua do ferreiro: martelo sobre a bigorna.")
 
 

@@ -11,7 +11,7 @@ from forge.pixel.core import Sprite
 from forge.pixel.items import _oficio as O
 from forge.pixel.items._oficio import IRON, SCALE, STEEL
 
-META = dict(name="Espadão de forja", name_en="Forged Greatsword", kind="held3d", out="item/iron_greatsword.png",
+META = dict(name="Espadão de Forja", name_en="Forged Greatsword", kind="held3d", out="item/iron_greatsword.png",
             focus=(13, 16), compare=["iron_sword", "short_sword"],
             desc="Duas mãos de ferro. Os ganchos acima da guarda são para quem sobe a mão na lâmina.")
 

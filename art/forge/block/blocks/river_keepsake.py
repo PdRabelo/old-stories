@@ -16,7 +16,7 @@ cordão e etiqueta em `_vau.py`.
 """
 from . import _keepsakes as K
 
-META = dict(name="Achado do rio", name_en="River keepsake", kind="shape", faces=["ceiling"], k=2, sound="wood",
+META = dict(name="Achado do Rio", name_en="River Keepsake", kind="shape", faces=["ceiling"], k=2, sound="wood",
             outline="bounds", collision=False, quantize="lab",
             looks=["bota", "sapato de criança", "relógio de bolso", "gaiola", "remo quebrado", "chave",
                    "boneca de pano", "chaleira"],

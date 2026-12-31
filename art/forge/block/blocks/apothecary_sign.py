@@ -1,7 +1,7 @@
 """Placa de boticário. Placa da família de ofícios (forge.block.signs); ficha: art/forge/fichas/item_trade_signs.md."""
 from forge.block import signs as G
 
-META = dict(G.META, name="Placa de boticário", name_en="Apothecary sign",
+META = dict(G.META, name="Placa de Boticário", name_en="Apothecary Sign",
             desc="Placa de rua do boticário: frasco redondo e ramo de erva.")
 
 

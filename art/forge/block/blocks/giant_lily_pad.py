@@ -26,7 +26,7 @@ from ._vau import AQUA, LEAF, LEAF_YOUNG, MAROON
 
 TOP, UNDER, DEEP, LIP = 1.5, -0.5, -2.0, 6.0
 
-META = dict(kind="pad", name="Folha de nenúfar gigante", name_en="Giant lily pad", sound="grass", k=1,
+META = dict(kind="pad", name="Folha de Nenúfar Gigante", name_en="Giant Lily Pad", sound="grass", k=1,
             height=TOP, under=UNDER, light=0, light_vein=10, variants=3, weights=[1, 1, 1])
 
 

@@ -7,7 +7,7 @@ blockstate sorteia por posição.
 """
 from forge.block.core import Tile
 
-META = dict(name="Tijolo imperial", name_en="Imperial brick", kind="cube_all", sound="stone",
+META = dict(name="Tijolo Imperial", name_en="Imperial Brick", kind="cube_all", sound="stone",
             desc="Pedra cortada do Antigo Império. Base das ruínas em qualquer região.",
             variants=3, family=["slab", "stairs", "vertical_slab", "wall"])
 

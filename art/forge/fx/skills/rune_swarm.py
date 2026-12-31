@@ -187,6 +187,7 @@ def skill():
         "name": "Enxame Rúnico",
         "description": "Setas de runa se abrem em leque às suas costas e voam sozinhas, em curva, para quem está perto da mira.",
         "icon": "oldstories:skill_rune_swarm",
+        "cast_style": "oldstories:raise",
         "cost": {"mana": c["mana"][0]},
         "cooldown_ticks": c["cooldown"][0],
         "target": {"type": "self"},

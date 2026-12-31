@@ -1,0 +1,5 @@
+{
+  "family": "staff",
+  "cast": {"id": "oldstories:staff_slam_cast", "length": 18, "loop_from": 6},
+  "release": [{"id": "oldstories:staff_slam", "length": 14}]
+}

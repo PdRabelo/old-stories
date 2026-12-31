@@ -1,7 +1,7 @@
 """Areia branca do Arquipélago: praia clara, grão fino e marcas de maré."""
 from forge.block.core import Tile
 
-META = dict(name="Areia branca", name_en="White sand", kind="cube_all", sound="sand",
+META = dict(name="Areia Branca", name_en="White Sand", kind="cube_all", sound="sand",
             desc="Areia das ilhas do Arquipélago. Clara, de grão fino, com marola marcada.")
 
 

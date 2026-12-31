@@ -14,7 +14,7 @@ from forge.block.pieces import caps
 from forge.core import Paint
 from forge.elements import surface
 
-META = dict(name="Prateleira de garrafas", name_en="Bottle shelf", kind="connected", support="wall", k=2,
+META = dict(name="Prateleira de Garrafas", name_en="Bottle Shelf", kind="connected", support="wall", k=2,
             sound="wood", collision=True, outline="bounds", variants=3, weights=[2, 2, 1], max_colors=72,
             backdrop="wall",
             desc="Estante de parede com garrafas e canecas. Emendada vira o fundo do bar.")

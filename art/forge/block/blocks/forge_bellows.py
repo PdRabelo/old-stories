@@ -16,7 +16,7 @@ from forge.elements import surface
 PIVOT = (0.0, 5.0, -4.0)                 # charneira (px de autoria), eixo X
 FOLDS = 8                                # fatias de couro que abrem em leque (a ímpar é crista, a par é vinco)
 
-META = dict(name="Fole de ferreiro", name_en="Forge bellows", kind="shape", faces=["floor"], k=2, texture=128,
+META = dict(name="Fole de Ferreiro", name_en="Forge Bellows", kind="shape", faces=["floor"], k=2, texture=128,
             sound="wood", collision=True, outline="bounds", max_colors=48, quantize="lab",
             desc="Fole grande de oficina, em gota, com o bico no braseiro.",
             motion=dict(pivot=list(PIVOT), axis="x", min=6.0, max=28.0, rest=28.0,

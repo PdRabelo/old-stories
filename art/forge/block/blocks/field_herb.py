@@ -10,7 +10,7 @@ fina. O mesmo arranjo nos três estágios: o tufo que cresce no lugar continua s
 from forge.color import shade
 from forge.elements import surface
 
-META = dict(name="Erva do campo", name_en="Field herb", kind="node", sound="grass",
+META = dict(name="Erva do Campo", name_en="Field Herb", kind="node", sound="grass",
             light=0, stages=3, arrangements=2, collision=False, preview_host="dirt",
             harvest=dict(channel_ticks=20, xp=1, grow=[2400, 2400],
                          sound="minecraft:block.sweet_berry_bush.pick_berries",

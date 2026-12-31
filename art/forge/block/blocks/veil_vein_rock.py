@@ -5,7 +5,7 @@ lit=true: fenda mais clara, luz fraca, uma faísca de vez em quando) e apaga qua
 (FORJA_ITENS_V3 6.10)."""
 from forge.block.core import Tile
 
-META = dict(name="Rocha com veio do Véu", name_en="Veil-veined rock", kind="vein", sound="stone",
+META = dict(name="Rocha com Veio do Véu", name_en="Veil-Veined Rock", kind="vein", sound="stone",
             light_lit=4, sparkle="minecraft:glow",
             desc="Pedra com fendas azuis. Sinal de cristal do Véu na região; às vezes acesa.")
 

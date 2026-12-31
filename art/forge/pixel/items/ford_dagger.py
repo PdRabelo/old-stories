@@ -5,7 +5,7 @@ from forge.core import Model
 from forge.pixel.items import _oficio as O
 from forge.pixel.items import _vau as V
 
-META = dict(name="Agulha de rede", name_en="Netting Needle", kind="held3d", out="item/ford_dagger.png",
+META = dict(name="Agulha de Rede", name_en="Netting Needle", kind="held3d", out="item/ford_dagger.png",
             focus=(21, 10), compare=["wooden_sword", "iron_dagger"],
             desc="Fecha malha de rede. Abre quase todo o resto.")
 

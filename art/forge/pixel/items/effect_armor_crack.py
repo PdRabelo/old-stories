@@ -3,7 +3,7 @@ partida por uma fenda larga que atravessa o peito. O Rachado (`effect_cracked`) 
 de armadura, para ler a 10 blocos."""
 from forge.pixel.core import Sprite, Canvas
 
-META = dict(name="Armadura rachada", name_en="Cracked Armor", kind="effect", out="mob_effect/armor_crack.png",
+META = dict(name="Armadura Rachada", name_en="Cracked Armor", kind="effect", out="mob_effect/armor_crack.png",
             focus=(18, 17), silhouette="couraca", desc="Ícone do efeito Armadura rachada (36x36; solto em cima do mob e em 18x18 na GUI).")
 
 ACO = [(38, 42, 54), (72, 80, 96), (116, 126, 142), (168, 178, 190), (226, 232, 236)]

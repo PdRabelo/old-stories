@@ -7,7 +7,7 @@ from forge.elements import surface
 from forge.core import Paint
 
 
-META = dict(name="Varal do Vau", name_en="Ford clothesline", kind="shape", faces=["ceiling"], k=2,
+META = dict(name="Varal do Vau", name_en="Ford Clothesline", kind="shape", faces=["ceiling"], k=2,
             looks=["corda", "lençol", "túnica", "roupa de criança", "pano remendado"],
             sound="wool", collision=False, outline="bounds", texture=128)
 

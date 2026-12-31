@@ -21,19 +21,19 @@
   "elementalista": {
     "rotulo": "Elementalista (combo e distância)", "classe": "mage", "niveis": [5, 20], "build": "mago_elemental",
     "atributos": {"intelligence": "2/3", "vitality": "1/3"},
-    "armas": [{"desde": 1, "mainhand": "oldstories:ferry_staff"}, {"desde": 8, "mainhand": "oldstories:armillary_staff"}],
+    "armas": [{"desde": 1, "mainhand": "oldstories:gnarled_staff"}, {"desde": 8, "mainhand": "oldstories:scorched_staff"}],
     "cerebro": {"estilo": "kiter", "combo": true, "reserva": 0.2, "recuo": 0.35}
   },
   "arcanista": {
     "rotulo": "Arcanista (média distância)", "classe": "mage", "niveis": [5, 20], "build": "mage_arcano",
     "atributos": {"intelligence": "2/3", "vitality": "1/3"},
-    "armas": [{"desde": 1, "mainhand": "oldstories:ferry_staff"}, {"desde": 8, "mainhand": "oldstories:armillary_staff"}],
+    "armas": [{"desde": 1, "mainhand": "oldstories:gnarled_staff"}, {"desde": 8, "mainhand": "oldstories:scorched_staff"}],
     "cerebro": {"estilo": "esquivador", "combo": true, "reserva": 0.15, "recuo": 0.3}
   },
   "mago_afoito": {
     "rotulo": "Mago porra-louca", "classe": "mage", "niveis": [5, 20], "build": "mage",
     "atributos": {"intelligence": "1/2", "vitality": "1/2"},
-    "armas": [{"desde": 1, "mainhand": "oldstories:ferry_staff"}, {"desde": 8, "mainhand": "oldstories:armillary_staff"}],
+    "armas": [{"desde": 1, "mainhand": "oldstories:gnarled_staff"}, {"desde": 8, "mainhand": "oldstories:scorched_staff"}],
     "cerebro": {"estilo": "trocador", "ousadia": 0.7}
   },
   "guardiao": {
@@ -96,19 +96,19 @@
   "mago_misto": {
     "rotulo": "Mago misto (um pouco de tudo)", "classe": "mage", "niveis": [5, 20], "build": "mage", "extra": true,
     "atributos": {"intelligence": "3/5", "vitality": "2/5"},
-    "armas": [{"desde": 1, "mainhand": "oldstories:ferry_staff"}, {"desde": 8, "mainhand": "oldstories:armillary_staff"}],
+    "armas": [{"desde": 1, "mainhand": "oldstories:gnarled_staff"}, {"desde": 8, "mainhand": "oldstories:scorched_staff"}],
     "cerebro": {"estilo": "kiter", "combo": true, "reserva": 0.2, "recuo": 0.3}
   },
   "mago_vidro": {
     "rotulo": "Mago de vidro (tudo em inteligência)", "classe": "mage", "niveis": [5, 20], "build": "mago_elemental", "extra": true,
     "atributos": {"intelligence": "1"},
-    "armas": [{"desde": 1, "mainhand": "oldstories:ferry_staff"}, {"desde": 8, "mainhand": "oldstories:armillary_staff"}],
+    "armas": [{"desde": 1, "mainhand": "oldstories:gnarled_staff"}, {"desde": 8, "mainhand": "oldstories:scorched_staff"}],
     "cerebro": {"estilo": "kiter", "combo": true, "reserva": 0.2, "recuo": 0.4}
   },
   "mago_parede": {
     "rotulo": "Mago resistente (vitalidade)", "classe": "mage", "niveis": [5, 20], "build": "mage_arcano", "extra": true,
     "atributos": {"vitality": "2/3", "intelligence": "1/3"},
-    "armas": [{"desde": 1, "mainhand": "oldstories:ferry_staff"}, {"desde": 8, "mainhand": "oldstories:armillary_staff"}],
+    "armas": [{"desde": 1, "mainhand": "oldstories:gnarled_staff"}, {"desde": 8, "mainhand": "oldstories:scorched_staff"}],
     "cerebro": {"estilo": "esquivador", "combo": true, "reserva": 0.15, "recuo": 0.25}
   }
 }

@@ -7,7 +7,7 @@ entre blocos) é o que lê de longe; o poste da ponta tem que ser mais grosso e 
 """
 from forge.block import parts as P
 
-META = dict(name="Parapeito de madeira", name_en="Wooden railing", kind="connected", sound="wood",
+META = dict(name="Parapeito de Madeira", name_en="Wooden Railing", kind="connected", sound="wood",
             desc="Corrimão com balaústres torneados. Emenda em linha; poste só nas pontas.")
 
 

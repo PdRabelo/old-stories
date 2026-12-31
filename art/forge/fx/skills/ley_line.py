@@ -295,6 +295,7 @@ def skill():
         "name": "Linha de Ley",
         "description": "Risca o ar com o olhar por um instante; o risco vira um corte que atravessa tudo por onde passou.",
         "icon": "oldstories:skill_ley_line",
+        "cast_style": "oldstories:swing",
         "cost": {"mana": c["mana"][0]},
         "cooldown_ticks": c["cooldown"][0],
         "target": {"type": "self"},

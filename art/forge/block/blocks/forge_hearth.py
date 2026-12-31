@@ -56,7 +56,7 @@ def _fix(s):
     return s
 
 
-META = dict(name="Braseiro de forja", name_en="Forge hearth", kind="connected", k=2, variants=2, sound="stone",
+META = dict(name="Braseiro de Forja", name_en="Forge Hearth", kind="connected", k=2, variants=2, sound="stone",
             light=12, collision=True, outline="bounds", backdrop="floor", max_colors=48, quantize="lab",
             texture=128, desc="Leito de carvão da forja. Emenda em fileira.",
             states=dict(heat=["off", "ember", "hot", "white"], coal=["empty", "low", "full"]),

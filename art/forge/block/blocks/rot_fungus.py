@@ -1,7 +1,7 @@
 """Cogumelo da podridão: cresce no pântano pútrido, na fronteira corrompida."""
 from forge.pixel.core import Sprite
 
-META = dict(name="Cogumelo da podridão", name_en="Rot fungus", kind="plant", sound="grass",
+META = dict(name="Cogumelo da Podridão", name_en="Rot Fungus", kind="plant", sound="grass",
             desc="Cogumelo do pântano pútrido: chapéu de Mácula, lamelas de Bile, cheiro de doença.")
 
 

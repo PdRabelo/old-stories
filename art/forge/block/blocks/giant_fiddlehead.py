@@ -18,7 +18,7 @@ import numpy as np
 from forge.block.blocks import _pitcher as N
 from forge.block.blocks import _vau as V
 
-META = dict(name="Broto enrolado", name_en="Giant fiddlehead", kind="shape", faces=["floor"], k=2,
+META = dict(name="Broto Enrolado", name_en="Giant Fiddlehead", kind="shape", faces=["floor"], k=2,
             looks=["alto", "casal", "moita"], sound="grass", collision=False, outline="bounds",
             quantize="lab", max_colors=40, texture=128,
             desc="Broto de samambaia do tamanho de gente, enrolado em espiral, com penugem ferrugem no dorso.")

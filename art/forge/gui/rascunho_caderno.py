@@ -252,7 +252,7 @@ PES, BLOCO, INCLINA = (263, 336), 104, 13                                      #
 CONJUNTOS = {
     "escudo": ("Guerreiro, nível 50", "steel_short_sword", "ford_shield", False),
     "espadao": ("Guerreiro, nível 50", "ford_greatsword", None, True),
-    "cajado": ("Mago, nível 50", "armillary_staff", None, False),
+    "cajado": ("Mago, nível 50", "scorched_staff", None, False),
 }
 
 
@@ -370,7 +370,7 @@ def personagem(conjunto="escudo"):
         texto(im, x, 76, s, CREAM if i == 0 else INK[1], 14, "ma")
     regua(im, d0, d1, 98)
     itens = [("potion_life", 6), ("travel_bread", 12), ("iron_ingot", 34), ("veil_dust", 18), ("iron_war_axe", None), ("ford_dagger", None),
-             ("steel_ingot", 9), ("metal_scrap", 41), ("salt", 7), ("quench_oil", 3), ("armillary_staff", None), ("veil_druse_fragment", 5)]
+             ("steel_ingot", 9), ("metal_scrap", 41), ("salt", 7), ("quench_oil", 3), ("scorched_staff", None), ("veil_druse_fragment", 5)]
     for k in range(27):
         nome, n = itens[k] if k < len(itens) else (None, None)
         slot(im, d0 + 4 + (k % 9) * 42, 110 + (k // 9) * 42, nome, n=n, realce=RED if k == 4 else None)

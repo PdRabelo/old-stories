@@ -16,7 +16,7 @@ from forge.elements import surface
 
 from .ale_keg import FOAM, HOOP, LID, PEWTER, RIM, STAVE, STAVE_B, TAP_BRASS
 
-META = dict(name="Tonel de cerveja", name_en="Great ale tun", kind="shape", faces=["floor"], k=2, sound="wood",
+META = dict(name="Tonel de Cerveja", name_en="Great Ale Tun", kind="shape", faces=["floor"], k=2, sound="wood",
             collision=True, outline="bounds", collision_box=[1, 0, 0, 31, 32, 32],
             max_colors=48, quantize="lab", texture=128,
             desc="Tonel comprido de cerveja sobre cavalete. Ocupa 2 x 2 x 2 blocos.")

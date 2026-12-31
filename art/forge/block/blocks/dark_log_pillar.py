@@ -4,7 +4,7 @@ casca.
 """
 from forge.block import parts as P
 
-META = dict(name="Coluna de tora escura", name_en="Dark log post", kind="pillar", sound="wood",
+META = dict(name="Coluna de Tora Escura", name_en="Dark Log Post", kind="pillar", sound="wood",
             desc="Tora de carvalho escuro em pé. Pé alargado e topo com anéis.")
 
 R = 6.0

@@ -12,7 +12,7 @@ import numpy as np
 
 from forge.block.core import Tile, hash1
 
-META = dict(name="Telha de barro", name_en="Clay roof tile", kind="cube_all", sound="stone",
+META = dict(name="Telha de Barro", name_en="Clay Roof Tile", kind="cube_all", sound="stone",
             desc="Telhado de capa e canal das casas do Reino: barro de muitas fornadas, remendado ao longo dos anos.",
             variants=4, variant_weights=[8, 4, 3, 2], roof=True, family=["slab", "stairs"])
 

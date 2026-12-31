@@ -1,4 +1,4 @@
-"""Comum aos cajados (fichas art/forge/fichas/item_ferry_staff.md e item_armillary_staff.md). Começa com "_": não é
+"""Comum aos cajados (fichas art/forge/fichas/item_gnarled_staff.md e item_scorched_staff.md). Começa com "_": não é
 item, o build e o install pulam.
 
     limb(m, nome, p0, ang, L, hw, hz, tinta)   galho ou aro: uma caixa que sai de p0 no ângulo `ang` (0 = +Y, 90 = +X) e

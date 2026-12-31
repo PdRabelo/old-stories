@@ -7,7 +7,7 @@ from forge.core import Model
 from forge.pixel.items import _oficio as O
 from forge.pixel.items import _vau as V
 
-META = dict(name="Fisga de vara", name_en="Fishing Gig", kind="held3d", out="item/ford_spear.png",
+META = dict(name="Fisga de Vara", name_en="Fishing Gig", kind="held3d", out="item/ford_spear.png",
             focus=(24, 7), compare=["trident", "iron_spear"],
             desc="Serve para lúcio. Dizem que serve para o que vier.")
 

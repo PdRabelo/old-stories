@@ -52,6 +52,8 @@ public class SkillState {
     int castForgiven;
     /** O tick da última conjuração (começo ou saída). */
     long lastCast = Long.MIN_VALUE / 2;
+    /** Quantas magias já saíram: os gestos de soltar se alternam ({@link CastStyle}). */
+    int gestures;
     /** As teclas de andar do último pedido de skill (-1, 0 ou 1). */
     private int moveForward;
     private int moveLeft;

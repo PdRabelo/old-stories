@@ -2,6 +2,7 @@
   "name": "Barreira Arcana",
   "description": "Uma casca de vidro rúnico absorve o dano. Quando a quebram, os cacos afastam quem está perto.",
   "icon": "oldstories:skill_arcane_barrier",
+  "cast_style": "oldstories:ward",
   "cost": {"mana": 25},
   "cooldown_ticks": 300,
   "target": {"type": "self", "radius": 3.0},

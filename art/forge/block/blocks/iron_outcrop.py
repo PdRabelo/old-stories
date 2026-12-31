@@ -5,7 +5,7 @@ Grande o bastante para ter colisão (o jogador não atravessa)."""
 from forge.color import shade
 from forge.elements import _h, nugget, rock_base, surface
 
-META = dict(name="Afloramento de ferro", name_en="Iron outcrop", kind="node", sound="stone",
+META = dict(name="Afloramento de Ferro", name_en="Iron Outcrop", kind="node", sound="stone",
             light=0, stages=1, arrangements=2, collision=True, sparkle="minecraft:electric_spark",
             harvest=dict(tool="#oldstories:harvest_tools/pickaxe", tier=1, channel_ticks=60, xp=3,
                          profession="oldstories:mining", profession_xp=20,

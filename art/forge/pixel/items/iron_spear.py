@@ -10,7 +10,7 @@ from forge.pixel.core import Sprite
 from forge.pixel.items import _oficio as O
 from forge.pixel.items._oficio import ASH, IRON, SCALE, STEEL
 
-META = dict(name="Lança de folha", name_en="Leaf Spear", kind="held3d", out="item/iron_spear.png",
+META = dict(name="Lança de Folha", name_en="Leaf Spear", kind="held3d", out="item/iron_spear.png",
             focus=(21, 10), compare=["trident", "short_sword"],
             desc="Freixo e uma folha de ferro. As asas param a ponta antes que ela entre demais.")
 

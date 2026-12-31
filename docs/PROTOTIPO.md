@@ -136,7 +136,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 - **XP provisória:** até o M3, qualquer mob morto por um jogador dá XP igual a 2× a vida máxima dele.
 - **XP e fome vanilla desligadas;** corações, armadura, fome e barra de XP vanilla escondidos.
 - **Tela de personagem:** tecla **K**. Só INT, VIT e AGI aceitam pontos.
-- **Comandos:** `/oldstories stats` (todos); `/oldstories xp <n>`, `/oldstories setlevel <n>`, `/oldstories reset` (GM).
+- **Comandos:** `/oldstories stats` (todos); `/oldstories xp <n>`, `/oldstories setlevel <n>`, `/oldstories attribute <atributo> <valor>` (`strength`, `intelligence`...), `/oldstories reset` (GM).
 
 ### M2: Skills do Mago
 - **Modo de combate:** tecla **R** liga e desliga. Ligado, as teclas 1 a 9 usam skills e a barra de skills substitui a hotbar.

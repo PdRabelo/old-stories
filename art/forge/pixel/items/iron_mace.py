@@ -9,7 +9,7 @@ from forge.pixel.core import Sprite
 from forge.pixel.items import _oficio as O
 from forge.pixel.items._oficio import IRON, SCALE, STEEL
 
-META = dict(name="Maça de aletas", name_en="Flanged Mace", kind="held3d", out="item/iron_mace.png",
+META = dict(name="Maça de Aletas", name_en="Flanged Mace", kind="held3d", out="item/iron_mace.png",
             focus=(20, 10), compare=["mace", "short_sword"],
             desc="Oito aletas de aço que acham a fresta da armadura. Não corta: amassa.")
 

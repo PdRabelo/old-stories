@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
  * A ficha do item (docs/EQUIPAMENTO.md 7): a dica de todo item do mod e de todo equipamento vira uma ficha com moldura
- * própria. Nome na cor da qualidade, tipo e tier, os números que o item soma, o dano do golpe com o personagem de agora,
+ * própria. Nome na cor da qualidade, tipo (o tier é só da lógica: nunca aparece), os números que o item soma, o dano do golpe com o personagem de agora,
  * refino e slots de runa, requisitos (vermelho quando faltam), durabilidade e uma linha do que o item é. As linhas que
  * outros sistemas acrescentam (temperatura, forjada por...) vêm depois.
  *
@@ -83,7 +83,7 @@ public final class ItemCard {
 
         if (def != null) {
             card.add(Component.translatable("oldstories.card.kind", type(def), Component.translatable(
-                    "oldstories.card.quality." + state.quality()), def.tier()).withStyle(ChatFormatting.DARK_GRAY));
+                    "oldstories.card.quality." + state.quality())).withStyle(ChatFormatting.DARK_GRAY));
             if (state.statBonus() != 1F || state.durabilityBonus() != 1F) {   // o que a qualidade soma (O6)
                 card.add(Component.translatable("oldstories.card.quality_bonus",
                         Math.round((state.statBonus() - 1F) * 100), Math.round((state.durabilityBonus() - 1F) * 100))

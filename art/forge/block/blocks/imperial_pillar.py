@@ -1,7 +1,7 @@
 """Coluna imperial: caneluras verticais na lateral, topo com anéis e um olho de cristal."""
 from forge.block.core import Tile
 
-META = dict(name="Coluna imperial", name_en="Imperial pillar", kind="cube_column", sound="stone",
+META = dict(name="Coluna Imperial", name_en="Imperial Pillar", kind="cube_column", sound="stone",
             desc="Coluna das ruínas do Império. Lateral canelada; topo com o olho de cristal gasto.")
 
 

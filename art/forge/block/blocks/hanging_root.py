@@ -13,7 +13,7 @@ import numpy as np
 
 from forge.core import Paint, hash01 as _hash01
 
-META = dict(name="Raiz pendente", name_en="Hanging root", kind="pillar", variants=3, collision=False, waterlog=True,
+META = dict(name="Raiz Pendente", name_en="Hanging Root", kind="pillar", variants=3, collision=False, waterlog=True,
             sound="wood", k=2, texture=128)
 
 # casca parda acinzentada, do escuro (molhada) ao claro

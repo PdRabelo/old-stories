@@ -11,7 +11,7 @@ import math
 from forge.block import parts as P
 from forge.block.pieces import caps
 
-META = dict(name="Banqueta de balcão", name_en="Bar stool", kind="shape", faces=["floor"], k=2, sound="wood",
+META = dict(name="Banqueta de Balcão", name_en="Bar Stool", kind="shape", faces=["floor"], k=2, sound="wood",
             collision=True, outline="bounds", seat=True, seat_height=0.75, backdrop="floor",
             desc="Tamborete alto de três pernas para o balcão. Dá para sentar.")
 

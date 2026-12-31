@@ -6,7 +6,7 @@ import numpy as np
 from forge.pixel.core import Canvas, Mask, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Pó de drusa do Véu", name_en="Veil Druse Dust", kind="item", out="item/veil_dust.png",
+META = dict(name="Pó de Drusa do Véu", name_en="Veil Druse Dust", kind="item", out="item/veil_dust.png",
             focus=(16, 15), silhouette="monte", compare=["glowstone_dust", "redstone"],
             desc="Cristal do Véu moído. Ainda não serve à ferraria.",
             animate=S.PULSE_ANIM)

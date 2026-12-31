@@ -14,7 +14,7 @@ import numpy as np
 from forge.block import parts as P
 from forge.core import Paint
 
-META = dict(name="Bancada de montagem", name_en="Assembly bench", kind="shape", faces=["floor"], k=2,
+META = dict(name="Bancada de Montagem", name_en="Assembly Bench", kind="shape", faces=["floor"], k=2,
             sound="wood", collision=True, outline="bounds", collision_box=[0, 0, 1, 32, 14, 16],
             backdrop="floor", max_colors=48, quantize="lab", texture=128,
             desc="Bancada de armeiro com morsa de perna. Ocupa 2 blocos de largura.",

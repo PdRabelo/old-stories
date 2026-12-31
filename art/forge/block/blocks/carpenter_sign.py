@@ -1,7 +1,7 @@
 """Placa de carpinteiro. Placa da família de ofícios (forge.block.signs); ficha: art/forge/fichas/item_trade_signs.md."""
 from forge.block import signs as G
 
-META = dict(G.META, name="Placa de carpinteiro", name_en="Carpenter sign",
+META = dict(G.META, name="Placa de Carpinteiro", name_en="Carpenter Sign",
             desc="Placa de rua do carpinteiro: machado e serrote de arco.")
 
 

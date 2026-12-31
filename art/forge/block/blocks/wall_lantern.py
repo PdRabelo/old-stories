@@ -17,7 +17,7 @@ juntos: luz no bloco sem vidro aceso parece bug.
 """
 from forge.block import parts as P
 
-META = dict(name="Lanterna de ferro", name_en="Iron lantern", kind="shape",
+META = dict(name="Lanterna de Ferro", name_en="Iron Lantern", kind="shape",
             faces=["wall", "wall2", "wall4", "wall6", "ceiling", "floor"], k=2, sound="metal",
             light=14, collision=False, outline="bounds", desc="Gaiola de ferro com vela. Na parede, no poste, no teto ou no chão.")
 

@@ -23,7 +23,7 @@ public class HarvestToolItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         int tier = HarvestNode.tierOf(stack);
         if (tier > 0) {
-            tooltip.add(Component.translatable("oldstories.harvest.tool_tier", tier).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("oldstories.harvest.tool_tier").withStyle(ChatFormatting.GRAY));
         }
     }
 }

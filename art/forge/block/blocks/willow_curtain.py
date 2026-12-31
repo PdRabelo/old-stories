@@ -17,7 +17,7 @@ import numpy as np
 from forge.block.blocks._vau import AQUA, STEM
 from forge.core import Paint
 
-META = dict(name="Cortina de salgueiro", name_en="Willow curtain", kind="pillar", variants=3, collision=False,
+META = dict(name="Cortina de Salgueiro", name_en="Willow Curtain", kind="pillar", variants=3, collision=False,
             sound="grass", light_parts={"base": 9, "single": 9}, k=2)
 
 # x, z, plano, giro em y, largura (px), fios: (posição no card, tom, abertura das folhas, passo entre folhas)

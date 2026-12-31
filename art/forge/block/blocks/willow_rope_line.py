@@ -6,7 +6,7 @@ duas amarrações e um rabicho só. A irmã em pé é `willow_rope`; o desenho c
 """
 from forge.block.blocks import _rope as R
 
-META = dict(name="Corda de salgueiro esticada", name_en="Taut willow rope", kind="beam", k=2, texture=128, sound="wool", collision=False,
+META = dict(name="Corda de Salgueiro Esticada", name_en="Taut Willow Rope", kind="beam", k=2, texture=128, sound="wool", collision=False,
             desc="Corda torcida de casca de salgueiro, esticada entre dois apoios.")
 
 

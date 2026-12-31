@@ -5,7 +5,7 @@ import numpy as np
 from forge.pixel.core import Canvas, Mask, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Sal grosso", name_en="Coarse Salt", kind="item", out="item/salt.png",
+META = dict(name="Sal Grosso", name_en="Coarse Salt", kind="item", out="item/salt.png",
             focus=(16, 9), silhouette="saco", compare=["sugar", "bone_meal"],
             desc="Na água do barril, vira salmoura. A lâmina sai afiada, se não trincar.")
 

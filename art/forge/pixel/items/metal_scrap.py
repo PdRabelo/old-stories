@@ -7,7 +7,7 @@ import numpy as np
 from forge.pixel.core import Canvas, Mask, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Sucata de metal", name_en="Metal scrap", kind="item", out="item/metal_scrap.png",
+META = dict(name="Sucata de Metal", name_en="Metal Scrap", kind="item", out="item/metal_scrap.png",
             focus=(14, 21), silhouette="pilha", compare=["iron_nugget", "raw_iron"],
             desc="Aparas de uma peça que rachou. De volta ao cadinho, ainda dão metal.")
 

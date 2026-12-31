@@ -21,7 +21,7 @@ SCALE = cols("171318", "251f23", "3a3032", "52454a")                       # car
 IRON = cols("191920", "282932", "3b3d48", "535662", "70747f", "969aa2")    # guarda, virolas e pomo
 LEATHER = cols("22120d", "3d2015", "5a301d", "7a452a", "98603b")
 
-META = dict(name="Espada curta de ferro", name_en="Iron Short Sword", kind="held3d", out="item/short_sword.png",
+META = dict(name="Espada Curta de Ferro", name_en="Iron Short Sword", kind="held3d", out="item/short_sword.png",
             focus=(14, 17), compare=["iron_sword", "guild_sword"],
             desc="Feita à mão numa forja de vila. Curta, larga e com a marca de quem a forjou.")
 

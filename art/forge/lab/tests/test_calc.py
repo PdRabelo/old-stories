@@ -6,7 +6,7 @@ from forge.lab import calc as K
 
 
 def test_personagem_nivel_5_igual_ao_jogo():
-    # 12 pontos de atributo, 2/3 em INT (8) + a base 1; o Cajado de balsa (INT 3) dá 11 de Poder e 10 de mana
+    # 12 pontos de atributo, 2/3 em INT (8) + a base 1; o Galho Retorcido (INT 3) dá 11 de Poder e 10 de mana
     p = K.personagem(5)
     assert p.atributos["intelligence"] == 9
     assert p.poder == pytest.approx(9 * 0.7 + 11)

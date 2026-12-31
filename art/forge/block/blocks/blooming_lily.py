@@ -21,7 +21,7 @@ from forge.block.blocks import _vau as V
 from forge.block.blocks._pitcher import ramp
 from forge.core import Paint
 
-META = dict(name="Nenúfar com flor", name_en="Blooming lily", kind="shape", faces=["floor"], k=2,
+META = dict(name="Nenúfar com Flor", name_en="Blooming Lily", kind="shape", faces=["floor"], k=2,
             looks=["aberta", "botão", "par", "grande"], on_water=True, sound="grass", light=7, collision=False,
             outline="bounds", quantize="lab", max_colors=48, texture=128,
             desc="Folhas redondas na água com uma flor pálida de miolo aceso.")

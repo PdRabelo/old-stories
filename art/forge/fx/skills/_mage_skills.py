@@ -15,6 +15,11 @@ SPELL, SWIFT, BURN = "oldstories:spell", "oldstories:vortex", "oldstories:burn"
 ONCE = 400               # hit_interval mais longo que a skill: um acerto só por mob
 
 
+#: o gesto do corpo ao conjurar (forge/melee/golpes/staff.py)
+STYLE = {"arcane_barrier": "ward", "arcane_blink": "ward", "stone_lance": "thrust", "tremor": "slam", "crush": "slam",
+         "water_bubble": "thrust", "whirlwind": "raise"}
+
+
 def _id(name):
     return f"oldstories:{name}"
 
@@ -33,7 +38,7 @@ def _skill(name, description, ident, mana, cooldown, target, phases, events, val
     first = lambda v: v[0] if isinstance(v, (list, tuple)) else v                       # noqa: E731
     ranked = {"cost.mana": mana, "cooldown_ticks": cooldown, **values}
     return {
-        "name": name, "description": description, "icon": _id(f"skill_{ident}"), "cost": {"mana": first(mana)},
+        "name": name, "description": description, "icon": _id(f"skill_{ident}"), "cast_style": _id(STYLE[ident]), "cost": {"mana": first(mana)},
         "cooldown_ticks": first(cooldown), "target": target, "phases": phases, "events": events,
         "ranks": {"max": 5, "values": {k: list(v) for k, v in ranked.items() if isinstance(v, (list, tuple))},
                   "milestones": {str(k): v for k, v in milestones.items()}, "notes": {str(k): v for k, v in notes.items()}},
@@ -115,7 +120,7 @@ def tremor(c):
 def crush(c):
     """A skill que a reação No ar + terra conjura no alvo (`reactions`)."""
     return {
-        "name": "Esmagar", "description": "Terra em quem está No ar: punhos de pedra o cravam no chão.", "icon": _id("skill_crush"),
+        "name": "Esmagar", "description": "Terra em quem está No ar: punhos de pedra o cravam no chão.", "icon": _id("skill_crush"), "cast_style": _id(STYLE["crush"]),
         "cost": {"mana": 0}, "cooldown_ticks": 20, "target": {"type": "ground", "range": 16, "radius": c["radius"]},
         "phases": {"active": {"ticks": c["land"] + 1}},
         "events": [

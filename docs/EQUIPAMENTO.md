@@ -81,7 +81,8 @@ físico. A natureza continua por cima, pela propriedade da skill.
 ## 4. Requisitos
 - `requires`: `{"attributes": {"strength": 80}, "classes": ["oldstories:paladin"]}`, os dois opcionais.
 - **Sem o requisito, não usa** (decidido 2026-11-29): a armadura não equipa e a arma não ataca, com aviso na tela.
-  Nada de penalidade parcial.
+  Nada de penalidade parcial. Vale também para quem perde o atributo depois (2026-12-31): arma, escudo e armadura saem do
+  corpo para a mochila em até um segundo, com o motivo na tela (`Places.sweep`).
 - A ficha mostra o requisito em vermelho quando o jogador não tem.
 
 ## 5. Tier, qualidade e de onde vêm os números
@@ -101,7 +102,7 @@ físico. A natureza continua por cima, pela propriedade da skill.
 
 ## 7. A ficha do item (o tooltip do mod)
 Ao passar o mouse, uma janela própria no lugar da dica vanilla, para **todo** item do mod:
-- nome com a cor da qualidade, tipo e tier;
+- nome com a cor da qualidade e o tipo. **O tier não aparece em lugar nenhum** (2026-12-31): é só lógica interna;
 - números principais (ataque físico ou mágico, velocidade, alcance; ou defesa e resistência);
 - requisitos (vermelho se faltar);
 - afixos; slots de runa (vazios e preenchidos);
@@ -109,7 +110,9 @@ Ao passar o mouse, uma janela própria no lugar da dica vanilla, para **todo** i
 - origem: "Forjada por X", a qualidade da técnica e a têmpera; ou de onde caiu.
 Itens sem número (material, consumível) mostram o que fazem em uma linha.
 
-## 8. Refino e pedras rúnicas (dois sistemas; desenho depois)
+## 8. Refino e pedras rúnicas
+> Proposta do refino, do sorteio de bônus e das armaduras: `REFINO.md` (2026-12-31, aguarda aprovação).
+
 Objetivo decidido: **o item de endgame chega cru e cresce com o jogador.** Decidido em 2026-11-29:
 - **Refino** (+1, +2, +3...): sobe os números do próprio item. Custo, chance de falhar e teto: a desenhar.
 - **Runas:** encantamento **à parte do refino**, nos slots do item; dão mais números ou números novos (e, depois,
@@ -170,7 +173,7 @@ A ferraria (O5b, O6) passa a escrever nesse componente; o combate físico, quand
     classe; sem ele a arma não ataca, a armadura volta ao inventário e nada soma. Arma gasta 1 por golpe que acerta,
     armadura e escudo 1 por golpe levado; no fim fica danificada (aviso, para de somar). Velocidade de ataque,
     resistência a empurrão e alcance vão como modificadores do próprio jogo. Equipamentos de hoje: Espada da Guilda,
-    espada curta, espada curta de ferro velado e os dois cajados (de balsa, tier 1; armilar, tier 2).
+    espada curta, espada curta de ferro velado e os dois cajados (Galho Retorcido, tier 1; Cajado Chamuscado, tier 2).
   - **A ficha do item:** todo item do mod e todo equipamento ganham uma ficha com moldura na cor da qualidade (vermelha
     se danificada): nome, tipo · qualidade · tier, números, "Seu golpe: X a Y · crítico Z%" com o personagem de agora,
     slots de runa, requisitos (vermelhos quando faltam), durabilidade, as linhas dos outros sistemas e uma linha do que

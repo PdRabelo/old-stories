@@ -19,7 +19,7 @@ from PIL import Image
 from forge.block.core import Tile
 from forge.block.ctm import connect_set
 
-META = dict(name="Enxaimel", name_en="Half-timber wall", kind="ctm", sound="wood",
+META = dict(name="Enxaimel", name_en="Half-Timber Wall", kind="ctm", sound="wood",
             render_type="minecraft:cutout", desc="Reboco de cal com vigas escuras em X. Emenda em paredes.")
 
 PLASTER = [(128, 114, 90), (162, 148, 120), (194, 180, 150), (216, 204, 176), (232, 224, 200)]

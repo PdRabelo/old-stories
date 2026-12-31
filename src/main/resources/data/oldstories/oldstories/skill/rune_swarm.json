@@ -2,6 +2,7 @@
   "name": "Enxame Rúnico",
   "description": "Setas de runa se abrem em leque às suas costas e voam sozinhas, em curva, para quem está perto da mira. Doem 35% mais em quem está desequilibrado, atordoado ou no ar, e a última a chegar deixa desequilibrado.",
   "icon": "oldstories:skill_rune_swarm",
+  "cast_style": "oldstories:raise",
   "cost": {"mana": 16},
   "cooldown_ticks": 160,
   "target": {"type": "self"},

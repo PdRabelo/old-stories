@@ -276,7 +276,7 @@ public class HarvestNodeBlock extends Block {
         }
         int tier = HarvestNode.tierOf(stack);
         if (node.tier() > 0 && tier < node.tier()) {
-            sp.displayClientMessage(Component.translatable("oldstories.harvest.need_tier", tier, node.tier()), true);
+            sp.displayClientMessage(Component.translatable("oldstories.harvest.need_tier"), true);
             Places.putAway(sp, sp.getInventory().selected);
             return ItemInteractionResult.CONSUME;
         }

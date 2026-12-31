@@ -43,6 +43,7 @@ public final class DataReloadEvents {
         event.addListener(ContractBoard.BOARDS.loader());
         event.addListener(Skills.SKILLS.loader());
         event.addListener(com.oldstories.skill.SkillTree.TREES.loader());   // árvores de skill (docs/CLASSES_MAGO.md)
+        event.addListener(com.oldstories.skill.CastStyle.STYLES.loader());  // gestos de conjurar
         event.addListener(ClassDefinition.CLASSES.loader());
         event.addListener(Reaction.REACTIONS.loader());
         event.addListener(AffectRule.RULES.loader());

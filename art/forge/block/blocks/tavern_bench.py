@@ -6,7 +6,7 @@ abre para fora do assento, nunca além do bloco.
 """
 from forge.block import parts as P
 
-META = dict(name="Banco de taverna", name_en="Tavern bench", kind="connected", sound="wood", seat=True,
+META = dict(name="Banco de Taverna", name_en="Tavern Bench", kind="connected", sound="wood", seat=True,
             seat_height=0.62, desc="Banco de tábuas sobre pernas em A. Dá para sentar.")
 
 

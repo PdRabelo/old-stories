@@ -155,6 +155,7 @@ public final class SkillManager {
             release(player, stats, state, skill, now, false, 1F);
         } else {
             startCast(state, skill, now, castTicks, held ? slot : -1);
+            CastStyle.casting(player, skill);
             setCastingSlowdown(player, !walksFree(skill));
         }
         sync(player);
@@ -255,6 +256,7 @@ public final class SkillManager {
             release(player, stats, state, skill, now, true, 1F);
         } else {
             startCast(state, skill, now, castTicks, -1);
+            CastStyle.casting(player, skill);
             state.castFree = true;
             setCastingSlowdown(player, !walksFree(skill));
         }
@@ -288,10 +290,12 @@ public final class SkillManager {
                                 boolean free, float charge) {
         if (!free && !new PlayerCaster(player).spend(skill.definition().cost())) {
             state.cancelRun();
+            CastStyle.stopped(player, skill);
             feedback(player, cannotPay(stats, skill));
             return;
         }
         com.oldstories.lab.LabHooks.skillReleased(player, skill.id());
+        CastStyle.released(player, state, skill);
         // na skill de arma quem segura a próxima é o corpo ({@link MeleeServer#blocksSkill}), não a recarga global
         state.globalCooldownUntil = now + (skill.definition().needsWeapon()
                 ? CombatRules.rules().skillUse().weaponGlobalTicks() : StatFormulas.GLOBAL_COOLDOWN_TICKS);
@@ -317,6 +321,7 @@ public final class SkillManager {
 
         if (state.isCasting()) {
             if (player.isDeadOrDying()) {
+                CastStyle.stopped(player, state.castingSkill);
                 state.clearCast();
                 state.cancelRun();
                 return;
@@ -325,6 +330,7 @@ public final class SkillManager {
                 // Relê a skill no mesmo rank (pode ter mudado num /reload durante o cast).
                 Skill skill = Skills.get(state.castingSkill.id(), state.castingSkill.rank());
                 if (skill == null) {
+                    CastStyle.stopped(player, state.castingSkill);
                     state.clearCast();
                     state.cancelRun();
                     setCastingSlowdown(player, false);
@@ -449,6 +455,7 @@ public final class SkillManager {
     }
 
     private static void interrupt(ServerPlayer player, SkillState state) {
+        CastStyle.stopped(player, state.castingSkill);
         state.clearCast();
         state.queued = null;
         state.cancelRun();
@@ -503,6 +510,7 @@ public final class SkillManager {
         state.queued = null;
 
         if (state.isCasting()) {
+            CastStyle.stopped(player, state.castingSkill);
             state.clearCast();
             state.cancelRun();
             setCastingSlowdown(player, false);

@@ -7,7 +7,7 @@ desenho comum mora em `_rope.py`.
 """
 from forge.block.blocks import _rope as R
 
-META = dict(name="Corda de salgueiro", name_en="Willow rope", kind="pillar", k=2, texture=128, sound="wool", collision=False,
+META = dict(name="Corda de Salgueiro", name_en="Willow Rope", kind="pillar", k=2, texture=128, sound="wool", collision=False,
             desc="Corda torcida de casca de salgueiro. Pende de galho, viga ou folha.")
 
 

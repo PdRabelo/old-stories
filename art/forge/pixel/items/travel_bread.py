@@ -2,7 +2,7 @@
 tostada no topo, três cortes com borda clara, um pouco de farinha. 2D por decisão (consumível)."""
 from forge.pixel.core import Sprite, Canvas, Mask
 
-META = dict(name="Pão de viagem", name_en="Travel Bread", kind="item", out="item/travel_bread.png",
+META = dict(name="Pão de Viagem", name_en="Travel Bread", kind="item", out="item/travel_bread.png",
             focus=(15, 14), silhouette="filao", compare=["bread", "baked_potato"],
             desc="Massa dura assada duas vezes. Aguenta semanas na mochila.")
 

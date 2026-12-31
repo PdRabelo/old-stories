@@ -16,7 +16,7 @@ from forge.block import parts as P
 from forge.block.pieces import caps, decal
 from forge.elements import surface
 
-META = dict(name="Barril de cerveja", name_en="Ale keg", kind="shape", faces=["floor"], k=2, sound="wood",
+META = dict(name="Barril de Cerveja", name_en="Ale Keg", kind="shape", faces=["floor"], k=2, sound="wood",
             collision=True, outline="bounds",
             max_colors=48, quantize="lab",   # o corte padrão fundia o latão, a espuma e o giz no tom da madeira
             desc="Tonel de cerveja num cavalete, com torneira de latão e caneca.")

@@ -136,6 +136,7 @@ def skill():
     return {
         "name": "Lamaçal",
         "icon": "minecraft:mud",
+        "cast_style": "oldstories:slam",
         "cost": {"mana": 25},
         "cooldown_ticks": 160,
         "target": {"type": "ground", "range": 16, "radius": c["radius"]},

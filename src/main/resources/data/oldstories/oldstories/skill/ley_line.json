@@ -2,6 +2,7 @@
   "name": "Linha de Ley",
   "description": "Risca o ar com o olhar por um instante; o risco vira um corte que atravessa tudo por onde passou. Dói 35% mais em quem está desequilibrado, atordoado ou no ar, e deixa desequilibrado.",
   "icon": "oldstories:skill_ley_line",
+  "cast_style": "oldstories:swing",
   "cost": {"mana": 18},
   "cooldown_ticks": 140,
   "target": {"type": "self"},

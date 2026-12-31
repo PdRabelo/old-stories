@@ -8,7 +8,7 @@ Receita (RECEITAS.md, "coluna e viga"): o fuste é o bloco (mesma pele, k=1), o 
 from forge.block import parts as P
 from forge.block.pieces import skin
 
-META = dict(name="Coluna imperial", name_en="Imperial column", kind="pillar", sound="stone",
+META = dict(name="Coluna Imperial", name_en="Imperial Column", kind="pillar", sound="stone",
             particle="oldstories:block/imperial_brick",
             desc="Fuste de tijolo imperial canelado, com base e capitel moldurados.")
 

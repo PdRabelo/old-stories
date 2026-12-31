@@ -7,7 +7,7 @@ from forge.core import Model
 from forge.pixel.items import _oficio as O
 from forge.pixel.items import _vau as V
 
-META = dict(name="Cepo de raiz", name_en="Root Cudgel", kind="held3d", out="item/ford_mace.png",
+META = dict(name="Cepo de Raiz", name_en="Root Cudgel", kind="held3d", out="item/ford_mace.png",
             focus=(21, 9), compare=["mace", "iron_mace"],
             desc="Deu mais trabalho para arrancar do barranco do que vai dar para usar.")
 

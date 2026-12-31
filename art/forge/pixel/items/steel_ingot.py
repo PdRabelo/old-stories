@@ -13,7 +13,7 @@ from forge.elements import surface
 from forge.pixel.core import Canvas, Mask, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Lingote de aço", name_en="Steel Ingot", kind="held3d",
+META = dict(name="Lingote de Aço", name_en="Steel Ingot", kind="held3d",
             out="item/steel_ingot.png", stack=64, focus=(21, 12), silhouette="lingote",
             compare=["iron_ingot", "veiled_iron_ingot"],
             # na mão e no chão, o ícone como o lingote de ferro do jogo; o 3D só no braseiro, na bigorna e na tenaz

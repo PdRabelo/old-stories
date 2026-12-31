@@ -8,7 +8,7 @@ from forge.core import Model
 from forge.pixel.core import Sprite
 from forge.pixel.items import short_sword as base
 
-META = dict(base.META, name="Espada curta de aço", name_en="Steel Short Sword",
+META = dict(base.META, name="Espada Curta de Aço", name_en="Steel Short Sword",
             out="item/steel_short_sword.png", compare=["iron_sword", "short_sword"], focus=(14, 17),
             desc="Aço temperado em óleo. Mais dura e mais fiel que a de ferro, com a marca de quem a forjou.")
 

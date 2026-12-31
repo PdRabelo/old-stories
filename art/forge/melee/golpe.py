@@ -93,6 +93,8 @@ def _blade_rest(left):
 
 
 BLADE_REST = {"d": _blade_rest(False), "e": _blade_rest(True)}
+_g, _t = rig.blade_in_arm(False, rig.STAFF, rig.STAFF_GRIP, rig.STAFF_TIP)
+BLADE_REST["cajado"] = _unit(rig.FLIP @ (_t - _g))      # o cajado na mão direita (Golpe.EMPUNHA)
 ARM_DOWN = np.array([0.0, -1.0, 0.0])
 
 
@@ -126,10 +128,11 @@ def _blade_hand(side):
     return _unit(d @ (rig.TIP_ITEM - rig.GRIP_ITEM))
 
 
-BLADE_HAND = {"d": _blade_hand("d"), "e": _blade_hand("e")}
+BLADE_HAND = {"d": _blade_hand("d"), "e": _blade_hand("e"),
+              "cajado": _unit(rig.item_display(rig.STAFF)[:3, :3] @ (rig.STAFF_TIP - rig.STAFF_GRIP))}
 
 
-def pulso(R_arm_a, blade, side="d"):
+def pulso(R_arm_a, blade, side="d", maximo=None):
     """O giro do pulso (espaço da mão) que leva a lâmina de onde o braço deixou até ``blade`` (até 80°)."""
     if blade is None:
         return np.eye(3)
@@ -142,7 +145,7 @@ def pulso(R_arm_a, blade, side="d"):
     eixo = np.cross(b0, alvo)
     if np.linalg.norm(eixo) < 1e-9:
         return np.eye(3)
-    return _axis_angle(eixo, min(ang, PULSO_MAX))
+    return _axis_angle(eixo, min(ang, maximo or PULSO_MAX))
 
 
 def giro_no_cabo(Rw, graus):
@@ -221,6 +224,9 @@ class Golpe:
     loop_desde: float | None = None   # carga: volta para este tick em loop
     duracao: float | None = None      # carga: o fim do loop
     nota: str = ""
+
+    PULSO = PULSO_MAX
+    EMPUNHA = {"d": "d", "e": "e"}      # como cada mão segura: a chave de BLADE_REST/BLADE_HAND (o cajado troca a direita)
 
     def __post_init__(self):
         self.W = self.A = self.R = 0
@@ -305,8 +311,9 @@ class Golpe:
                 if ang < 12 or ang > 168:
                     AVISOS.add(f"{self.nome} t={k.t:g}: mão e lâmina a {ang:.0f}° (a lâmina sai de lado do braço: "
                                f"o pulso só alcança 10° a 170°)")
-            Ra = arm_from_aim(k.canais[f"mao_{side}"], lam, side)
-            return quat(Ra), quat(pulso(Ra, lam, side))
+            pega = self.EMPUNHA[side]
+            Ra = arm_from_aim(k.canais[f"mao_{side}"], lam, pega)
+            return quat(Ra), quat(pulso(Ra, lam, pega, self.PULSO))
 
         if t <= ks[0].t:
             qa, qw = resolve(ks[0])

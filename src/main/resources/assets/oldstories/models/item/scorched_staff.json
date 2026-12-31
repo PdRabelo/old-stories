@@ -2,22 +2,22 @@
   "loader": "neoforge:separate_transforms",
   "gui_light": "front",
   "textures": {
-    "particle": "oldstories:item/armillary_staff"
+    "particle": "oldstories:item/scorched_staff"
   },
   "base": {
-    "parent": "oldstories:item/3d/armillary_staff"
+    "parent": "oldstories:item/3d/scorched_staff"
   },
   "perspectives": {
     "gui": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "oldstories:item/armillary_staff"
+        "layer0": "oldstories:item/scorched_staff"
       }
     },
     "fixed": {
       "parent": "minecraft:item/generated",
       "textures": {
-        "layer0": "oldstories:item/armillary_staff"
+        "layer0": "oldstories:item/scorched_staff"
       }
     }
   }

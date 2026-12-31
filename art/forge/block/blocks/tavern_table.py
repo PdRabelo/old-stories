@@ -6,7 +6,7 @@ px da borda (sombra embaixo do tampo); a saia escura separa o tampo claro da som
 """
 from forge.block import parts as P
 
-META = dict(name="Mesa de taverna", name_en="Tavern table", kind="connected", sound="wood",
+META = dict(name="Mesa de Taverna", name_en="Tavern Table", kind="connected", sound="wood",
             desc="Tampo de tábuas sobre pernas retas. Emendada vira mesa de banquete.")
 
 

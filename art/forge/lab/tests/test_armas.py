@@ -25,7 +25,7 @@ def test_mao_esquerda():
 
 
 def test_pedido_invalido():
-    for ruim in ("nao_existe", "ferry_staff", "iron_mace+nao_existe"):
+    for ruim in ("nao_existe", "gnarled_staff", "iron_mace+nao_existe"):
         with pytest.raises(AR.ArmaInvalida):
             AR.resolver([ruim])
 

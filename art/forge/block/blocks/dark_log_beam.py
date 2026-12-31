@@ -7,7 +7,7 @@ tem nada que repita a cada bloco.
 """
 from forge.block import parts as P
 
-META = dict(name="Viga de tora escura", name_en="Dark log beam", kind="beam", sound="wood",
+META = dict(name="Viga de Tora Escura", name_en="Dark Log Beam", kind="beam", sound="wood",
             desc="Tora de carvalho escuro deitada. Ponta com anéis.")
 
 R = 6.0

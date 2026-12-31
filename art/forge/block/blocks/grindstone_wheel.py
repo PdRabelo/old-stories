@@ -22,7 +22,7 @@ AXLE_Y = 9.0
 R = 6.5
 HINGE = (0.0, 1.25, 5.5)
 
-META = dict(name="Rebolo de pedal", name_en="Pedal grindstone", kind="shape", faces=["floor"], k=2, texture=128,
+META = dict(name="Rebolo de Pedal", name_en="Pedal Grindstone", kind="shape", faces=["floor"], k=2, texture=128,
             sound="wood", collision=True, outline="bounds", backdrop="floor", max_colors=48, quantize="lab",
             animate=dict(frames=4, frametime=20, interpolate=True),
             desc="Pedra de amolar a pedal, com calha de água.",

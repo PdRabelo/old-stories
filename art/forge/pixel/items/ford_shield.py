@@ -9,7 +9,7 @@ from forge.core import Model
 from forge.pixel.items import _oficio as O
 from forge.pixel.items import _vau as V
 
-META = dict(name="Costado de bote", name_en="Hull Board", kind="held3d", out="item/ford_shield.png",
+META = dict(name="Costado de Bote", name_en="Hull Board", kind="held3d", out="item/ford_shield.png",
             focus=(17, 12), compare=["oak_boat", "short_sword"], **{"class": "shield"},
             variants=dict(property="minecraft:blocking", names=["rest", "raised"]),
             desc="Meia proa de um bote que não voltou inteiro. Ainda segura o que vem de frente.")

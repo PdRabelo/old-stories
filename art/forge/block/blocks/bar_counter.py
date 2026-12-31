@@ -10,7 +10,7 @@ leste e sul); corner_in tem o freguês no vão a nordeste (braços a leste e nor
 """
 from forge.block import parts as P
 
-META = dict(name="Balcão do bar", name_en="Bar counter", kind="connected", corner=True, k=2, sound="wood",
+META = dict(name="Balcão do Bar", name_en="Bar Counter", kind="connected", corner=True, k=2, sound="wood",
             collision=True, outline="bounds", backdrop="floor", variants=3, max_colors=48,
             desc="Balcão de nogueira com barra de latão. Emenda em fileira e faz canto em L.")
 

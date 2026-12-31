@@ -155,6 +155,7 @@ def skill():
     return {
         "name": "Furacão",
         "icon": "minecraft:wind_charge",
+        "cast_style": "oldstories:raise",
         "cost": {"mana": 45},
         "cooldown_ticks": 240,
         "target": {"type": "ground", "range": 18, "radius": c["radius"]},

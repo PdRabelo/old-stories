@@ -2,7 +2,7 @@
 from forge.pixel.core import Sprite, Canvas, Mask
 from forge.pixel.items._mago import AR, CORPO, fita, suspenso
 
-META = dict(name="No ar", name_en="Airborne", kind="effect", out="mob_effect/airborne.png",
+META = dict(name="No Ar", name_en="Airborne", kind="effect", out="mob_effect/airborne.png",
             focus=(17, 22), silhouette="seta", desc="Ícone do efeito No ar (36x36; o jogo desenha em 18x18 de GUI).")
 
 def _shape(c):

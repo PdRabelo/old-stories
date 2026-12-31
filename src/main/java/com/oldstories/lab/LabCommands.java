@@ -131,6 +131,11 @@ public final class LabCommands {
                                 .executes(ctx -> assistir(ctx, IntegerArgumentType.getInteger(ctx, "n")))))
                 // as cenas de foto gastam mana mais rápido do que ela volta
                 .then(Commands.literal("encher").executes(ctx -> fill(ctx, 1F)))
+                .then(Commands.literal("descansar").executes(ctx -> {     // cheio e sem recarga nenhuma
+                    ctx.getSource().getServer().getPlayerList().getPlayers()
+                            .forEach(com.oldstories.skill.SkillManager::resetForLab);
+                    return fill(ctx, 1F);
+                }))
                 .then(Commands.literal("esvaziar").executes(ctx -> fill(ctx, 0F)))
                 .then(Commands.literal("cancelar").executes(ctx -> {
                     com.oldstories.lab.luta.LoteRunner.cancel(ctx.getSource().getServer());

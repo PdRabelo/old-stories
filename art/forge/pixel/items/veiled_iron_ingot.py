@@ -12,7 +12,7 @@ from forge.elements import surface
 from forge.pixel.core import Canvas, Mask, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Lingote de ferro velado", name_en="Veiled Iron Ingot", kind="held3d",
+META = dict(name="Lingote de Ferro Velado", name_en="Veiled Iron Ingot", kind="held3d",
             out="item/veiled_iron_ingot.png", stack=64, focus=(16, 15), silhouette="lingote",
             compare=["iron_ingot", "netherite_ingot"],
             desc="Ferro ligado ao pó de drusa. Mais duro, mais difícil de trabalhar.",

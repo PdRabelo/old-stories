@@ -2,7 +2,7 @@
 from forge.pixel.core import Sprite, Canvas, Mask
 from forge.pixel.items._mago import CORPO, fita
 
-META = dict(name="Desequilibrado", name_en="Off balance", kind="effect", out="mob_effect/unbalanced.png",
+META = dict(name="Desequilibrado", name_en="Off Balance", kind="effect", out="mob_effect/unbalanced.png",
             focus=(17, 18), silhouette="corpo", desc="Ícone do efeito Desequilibrado (36x36; o jogo desenha em 18x18 de GUI).")
 
 AMBAR = [(92, 48, 18), (150, 84, 26), (206, 132, 40), (240, 180, 72), (255, 224, 150)]

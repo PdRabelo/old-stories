@@ -1071,13 +1071,13 @@
       "per_point.max_health": 8
     }
   },
-  "equipment/ferry_staff": {
+  "equipment/gnarled_staff": {
     "porque": "Os dois cajados de 2026-12-31: o tier 2 fica com os números do antigo Cajado do Véu, que é a régua dos mobs e do Campeão; o tier 1 fica 2 pontos abaixo, o mesmo degrau da espada de ferro para a de aço. BALANCO_COMBATE.md, seção 11.",
     "valores": {
       "stats.magic_power": 11
     }
   },
-  "equipment/armillary_staff": {
+  "equipment/scorched_staff": {
     "porque": "Os dois cajados de 2026-12-31: o tier 2 fica com os números do antigo Cajado do Véu, que é a régua dos mobs e do Campeão; o tier 1 fica 2 pontos abaixo, o mesmo degrau da espada de ferro para a de aço. BALANCO_COMBATE.md, seção 11.",
     "valores": {
       "stats.magic_power": 13

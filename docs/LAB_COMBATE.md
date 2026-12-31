@@ -478,8 +478,8 @@ sem equipamento):**
 - **Nível:** o do mob (`level` do JSON). O personagem de referência luta com quem é do nível dele.
 - **Pontos:** 3 por nível depois do 1 (`StatFormulas.POINTS_PER_LEVEL`), ⅔ em INT e ⅓ em VIT, arredondando para a
   INT. O mago de nível 6 (Ceifador) fica com INT 10 e VIT 5; o de nível 15 (Campeão), INT 28 e VIT 14.
-- **Equipamento:** o cajado de balsa (`ferry_staff`, tier 1, pede INT 3) e, com INT 15, o armilar (`armillary_staff`, tier 2, pede INT 10).
-  Até 2026-12-31 era um só, o Cajado do Véu, com os números do armilar.
+- **Equipamento:** o Galho Retorcido (`gnarled_staff`, tier 1, pede INT 3) e, com INT 15, o Chamuscado (`scorched_staff`, tier 2, pede INT 10).
+  Até 2026-12-31 era um só, o Cajado do Véu, com os números do Chamuscado.
   Não há armadura de mago hoje; entra quando existir.
 - **Variações para a sensibilidade (6.8):** "canhão de vidro" (tudo em INT) e "resistente" (metade em VIT). O
   veredito que muda entre as três sai "depende do personagem".

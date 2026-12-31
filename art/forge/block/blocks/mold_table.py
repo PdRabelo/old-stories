@@ -1,7 +1,7 @@
 """Mesa de molde: bloco de profissão do ferreiro. Chapa de ferro com a cavidade de uma lâmina."""
 from forge.block.core import Tile
 
-META = dict(name="Mesa de molde", name_en="Mold table", kind="cube_bottom_top", sound="metal",
+META = dict(name="Mesa de Molde", name_en="Mold Table", kind="cube_bottom_top", sound="metal",
             desc="Bancada de ferreiro: tampo de ferro com o molde de uma lâmina, corpo de madeira.")
 
 

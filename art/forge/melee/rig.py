@@ -112,6 +112,11 @@ HANDHELD = {"rotation": (0.0, -90.0, 55.0), "translation": (0.0, 4.0, 0.5), "sca
 # a mão esquerda usa a entrada thirdperson_lefthand do modelo, e o ItemTransform ainda nega y e z dela
 HANDHELD_LEFT = {"rotation": (0.0, 90.0, -55.0), "translation": (0.0, 4.0, 0.5), "scale": (0.85, 0.85, 0.85)}
 
+# os cajados (_cajado.POSE; a translação é a que o install escreve): a haste sobe pelo +Y do modelo
+STAFF = {"rotation": (0.0, -90.0, -60.0), "translation": (0.0, 1.3928, 6.1505), "scale": (0.85, 0.85, 0.85)}
+STAFF_GRIP = np.array([0.5, 0.5, 0.5])
+STAFF_TIP = np.array([0.5, 0.5 + 19 / 16, 0.5])
+
 # a lâmina no sprite (0..1): do punho à ponta (igual ao MeleeHandFrames.GRIP / MeleeTrails.BLADE do Java)
 GRIP_ITEM = np.array([4 / 16, 4 / 16, 0.5])
 TIP_ITEM = np.array([15.5 / 16, 15.5 / 16, 0.5])
@@ -142,11 +147,11 @@ def hand_to_item(left=False, item_pos=(0, 0, 0), item_rot=(0, 0, 0), display=Non
     return m
 
 
-def blade_in_arm(left=False, display=None):
+def blade_in_arm(left=False, display=None, grip=GRIP_ITEM, tip=TIP_ITEM):
     """Punho e ponta da lâmina no espaço do braço (pixels do modelo, peça em repouso, pivô na origem)."""
     m = hand_to_item(left, display=display)
-    g = (m @ np.r_[GRIP_ITEM, 1])[:3] / PX
-    t = (m @ np.r_[TIP_ITEM, 1])[:3] / PX
+    g = (m @ np.r_[grip, 1])[:3] / PX
+    t = (m @ np.r_[tip, 1])[:3] / PX
     return g, t
 
 # ---------------------------------------------------------------------------------------------------- o mundo

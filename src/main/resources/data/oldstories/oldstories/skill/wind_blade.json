@@ -2,6 +2,7 @@
   "name": "Lâmina de Vento",
   "description": "Uma meia-lua de ar que corta a fila: o maior alcance do Mago, com dano baixo. Perde um pouco de força a cada alvo.",
   "icon": "oldstories:skill_wind_blade",
+  "cast_style": "oldstories:swing",
   "cost": {"mana": 7},
   "cooldown_ticks": 30,
   "target": {"type": "self"},

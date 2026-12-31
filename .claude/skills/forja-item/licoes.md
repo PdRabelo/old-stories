@@ -274,7 +274,11 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   - `IndexError` no `paint_texture` é a textura cheia: use `texture=128`.
   - **Flor:** pétala de ombro reto e comprimento igual lê como engrenagem: afine em 3 ou 4 passos e varie o comprimento. Miolo que
     acende com contraste forte lê como pedra lapidada: dois tons vizinhos.
-- **Cajados (`ferry_staff` e `armillary_staff`, 2026-12-31; falta o veredito do usuário):**
+- **Cajados (2026-12-31):**
+  - **O item cabe no momento da história.** Os dois primeiros (lasca pendurada num gancho de ferro; esfera armilar de latão que girava) foram
+    reprovados no mesmo dia, bem feitos mas requintados demais para o Ato 1. Régua: as armas do vau. Pergunte quem fez, com o
+    que tinha à mão. Os que ficaram: `gnarled_staff` (galho sem trabalho nenhum) e `scorched_staff` (vara usada por aprendizes).
+  - A magia aparece em uma coisa só, pequena: folha viva em galho morto, lasca crua. Personalidade vem do uso, não do enfeite.
   - Curva (gancho, anel) = trechos retos com `_cajado.limb`, que escolhe sozinho o eixo e deixa o giro em 22,5 ou 45.
   - Cristal pendurado em bloco único leu saco: precisa de ponta que afina em 3 passos e de uma lasca menor ao lado.
   - Anel graduado com traço na altura toda leu abelha: a escala fica só na fileira de baixo.

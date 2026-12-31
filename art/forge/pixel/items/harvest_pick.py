@@ -5,7 +5,7 @@ from forge.core import Model
 from forge.elements import surface
 from forge.pixel.core import Canvas, Sprite
 
-META = dict(name="Picareta de coleta", name_en="Harvesting Pick", kind="held3d", out="item/harvest_pick.png",
+META = dict(name="Picareta de Coleta", name_en="Harvesting Pick", kind="held3d", out="item/harvest_pick.png",
             focus=(21, 11), silhouette="curva", compare=["iron_pickaxe", "stone_pickaxe"],
             harvest=dict(tool="pickaxe", tier=1), **{"class": "harvest_tool"},
             desc="Ferro comum e cabo de freixo. Tira minério e cristal da rocha sem derrubar nada.")

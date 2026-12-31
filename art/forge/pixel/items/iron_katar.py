@@ -11,7 +11,7 @@ from forge.pixel.core import Sprite
 from forge.pixel.items import _oficio as O
 from forge.pixel.items._oficio import IRON, SCALE, STEEL
 
-META = dict(name="Katar de forja", name_en="Forged Katar", kind="held3d", out="item/iron_katar.png",
+META = dict(name="Katar de Forja", name_en="Forged Katar", kind="held3d", out="item/iron_katar.png",
             focus=(15, 16), compare=["iron_sword", "short_sword"],
             desc="Fecha-se o punho e soca-se. A crista grossa é para a ponta não dobrar na cota.")
 

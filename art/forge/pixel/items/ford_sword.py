@@ -5,7 +5,7 @@ from forge.core import Model
 from forge.pixel.items import _oficio as O
 from forge.pixel.items import _vau as V
 
-META = dict(name="Pá de bater roupa", name_en="Washing Bat", kind="held3d", out="item/ford_sword.png",
+META = dict(name="Pá de Bater Roupa", name_en="Washing Bat", kind="held3d", out="item/ford_sword.png",
             focus=(18, 10), compare=["wooden_sword", "short_sword"],
             desc="Bateu roupa na pedra do rio por vinte anos. Afiaram um lado e o fogo fez o resto.")
 

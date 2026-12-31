@@ -81,6 +81,7 @@ public final class OldStoriesCommands {
                 .then(Commands.literal("reset")
                         .requires(source -> source.hasPermission(GM_PERMISSION))
                         .executes(ctx -> reset(ctx.getSource())))
+                .then(attributeCommands())
                 .then(Commands.literal("spawn")
                         .requires(source -> source.hasPermission(GM_PERMISSION))
                         .then(Commands.argument("mob", ResourceLocationArgument.id()).suggests(MOB_IDS)
@@ -172,6 +173,22 @@ public final class OldStoriesCommands {
         PlayerStatsManager.reset(player);
         source.sendSuccess(() -> Component.translatable("command.oldstories.reset"), true);
         return 1;
+    }
+
+    /** {@code /oldstories attribute <atributo> <valor>}: põe o atributo no valor, sem mexer nos pontos livres (teste). */
+    private static LiteralArgumentBuilder<CommandSourceStack> attributeCommands() {
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("attribute")
+                .requires(source -> source.hasPermission(GM_PERMISSION));
+        for (RpgAttribute attribute : RpgAttribute.values()) {
+            root.then(Commands.literal(attribute.id()).then(Commands.argument("value", IntegerArgumentType.integer(1, 999))
+                    .executes(ctx -> {
+                        ServerPlayer player = ctx.getSource().getPlayerOrException();
+                        PlayerStatsManager.get(player).setAttribute(attribute, IntegerArgumentType.getInteger(ctx, "value"));
+                        PlayerStatsManager.refresh(player);
+                        return showStats(ctx.getSource());
+                    })));
+        }
+        return root;
     }
 
     private static int setClass(CommandSourceStack source, ResourceLocation classId) throws CommandSyntaxException {

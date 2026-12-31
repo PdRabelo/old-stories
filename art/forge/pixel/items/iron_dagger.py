@@ -9,7 +9,7 @@ from forge.pixel.core import Sprite
 from forge.pixel.items import _oficio as O
 from forge.pixel.items._oficio import IRON, SCALE, STEEL
 
-META = dict(name="Adaga de rondel", name_en="Rondel Dagger", kind="held3d", out="item/iron_dagger.png",
+META = dict(name="Adaga de Rondel", name_en="Rondel Dagger", kind="held3d", out="item/iron_dagger.png",
             focus=(12, 18), compare=["iron_sword", "short_sword"],
             desc="Dois discos de ferro prendem a mão no lugar. Feita para entrar, não para cortar.")
 

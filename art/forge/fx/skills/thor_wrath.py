@@ -252,6 +252,7 @@ def skill():
     return {
         "name": "Ira de Thor",
         "icon": "minecraft:lightning_rod",
+        "cast_style": "oldstories:raise",
         "cost": {"mana": 90},
         "cooldown_ticks": 200,
         "target": {"type": "ground", "range": 18, "radius": c["radius"]},

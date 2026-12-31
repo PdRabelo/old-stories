@@ -127,7 +127,7 @@ public final class ItemNote {
     }
 
     private static Component kind(EquipmentDefinition def, EquipmentState state) {
-        MutableComponent kind = Component.translatable("screen.oldstories.notebook.kind", ItemCard.type(def), def.tier());
+        MutableComponent kind = Component.translatable("screen.oldstories.notebook.kind", ItemCard.type(def));
         if (!"common".equals(state.quality())) {
             kind.append(", ").append(Component.translatable("oldstories.card.quality." + state.quality()));
         }

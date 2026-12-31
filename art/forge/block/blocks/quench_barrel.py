@@ -13,7 +13,7 @@ import numpy as np
 from forge.block import parts as P
 from forge.core import Paint
 
-META = dict(name="Barril de têmpera", name_en="Quench barrel", kind="shape", faces=["floor"], k=2, sound="wood",
+META = dict(name="Barril de Têmpera", name_en="Quench Barrel", kind="shape", faces=["floor"], k=2, sound="wood",
             collision=True, outline="bounds", backdrop="floor", max_colors=48, quantize="lab",
             desc="Barrica alta para temperar lâminas.",
             states=dict(medium=["empty", "water", "oil", "brine"]), state_default=dict(medium="water"))

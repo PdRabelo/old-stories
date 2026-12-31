@@ -18,7 +18,7 @@ from forge.block.blocks._pitcher import ramp
 from forge.block.blocks.blooming_lily import BACK, PEARL, SEPAL, STAMEN, mix, octagon, plate
 from forge.core import Paint
 
-META = dict(name="Flor do nenúfar gigante", name_en="Giant lotus", kind="shape", faces=["floor"], k=2,
+META = dict(name="Flor do Nenúfar Gigante", name_en="Giant Lotus", kind="shape", faces=["floor"], k=2,
             looks=["coração", "pétala de fora", "pétala do meio"], look_yaw={2: 45},
             look_box={0: (0, 0, 0, 16, 15, 16), 1: (2, 0, 0, 14, 2, 16), 2: (1, 0, 1, 15, 9, 15)},
             sound="grass", light=11, collision=True, quantize="lab", max_colors=48, texture=256,

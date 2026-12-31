@@ -1,7 +1,7 @@
 """Placa de taverna. Placa da família de ofícios (forge.block.signs); ficha: art/forge/fichas/item_trade_signs.md."""
 from forge.block import signs as G
 
-META = dict(G.META, name="Placa de taverna", name_en="Tavern sign",
+META = dict(G.META, name="Placa de Taverna", name_en="Tavern Sign",
             desc="Placa de rua da taverna: caneca de aduelas com espuma.")
 
 

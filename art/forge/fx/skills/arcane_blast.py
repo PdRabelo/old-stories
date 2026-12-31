@@ -226,6 +226,7 @@ def skill():
         "name": "Explosão Arcana",
         "description": "Um selo rúnico aos pés que estoura em dois tempos: empurra quem encostou e o eco puxa de volta.",
         "icon": "oldstories:skill_arcane_blast",
+        "cast_style": "oldstories:slam",
         "cost": {"mana": c["mana"][0]},
         "cooldown_ticks": c["cooldown"][0],
         "target": {"type": "self", "radius": r0, "height": h},

@@ -6,7 +6,7 @@ import numpy as np
 from forge.pixel.core import Canvas, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Raspador de escória", name_en="Slag Scraper", kind="handheld", out="item/slag_scraper.png", stack=1,
+META = dict(name="Raspador de Escória", name_en="Slag Scraper", kind="handheld", out="item/slag_scraper.png", stack=1,
             focus=(24, 8), silhouette="rodo", compare=["iron_hoe", "iron_shovel"],
             desc="Tira a escória de cima do metal derretido.")
 

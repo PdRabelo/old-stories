@@ -240,6 +240,7 @@ def skill():
         "description": "Uma bola de fogo que voa em arco, estoura onde você mirou e deixa o chão em chamas. Quem está no estouro "
                        "fica Queimando.",
         "icon": "oldstories:skill_fireball",
+        "cast_style": "oldstories:lob",
         "cost": {"mana": c["mana"][0]},
         "cooldown_ticks": c["cooldown"],
         "target": {"type": "ground", "range": c["range"], "radius": c["radii"][0], "lock": "release"},

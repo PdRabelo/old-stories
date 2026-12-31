@@ -223,6 +223,7 @@ def skill():
         "name": "Lâmina de Vento",
         "description": "Uma meia-lua de ar que corta a fila: o maior alcance do Mago, com dano baixo. Perde um pouco de força a cada alvo.",
         "icon": "oldstories:skill_wind_blade",
+        "cast_style": "oldstories:swing",
         "cost": {"mana": c["mana"][0]},
         "cooldown_ticks": c["cooldown"],
         "target": {"type": "self"},

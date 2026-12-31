@@ -12,7 +12,7 @@ import numpy as np
 
 from forge.core import Paint, hash01 as _hash01
 
-META = dict(name="Musgo pendente", name_en="Hanging moss", kind="pillar", variants=3, collision=False, sound="grass",
+META = dict(name="Musgo Pendente", name_en="Hanging Moss", kind="pillar", variants=3, collision=False, sound="grass",
             k=2, texture=128)
 
 # verde-oliva acinzentado e fosco, do fundo da massa à ponta seca

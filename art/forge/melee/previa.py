@@ -60,6 +60,16 @@ def skin():
     return _tex("assets/minecraft/textures/entity/player/wide/steve.png")
 
 
+def _forja(lado):
+    """O item da mão, se for um modelo 3D da forja ("3d:<id>" no ITENS): (faces, display instalado)."""
+    nome = ITENS[lado][0]
+    if not nome.startswith("3d:"):
+        return None
+    from .esmagador import _modelo
+    faces, disp = _modelo(nome[3:])
+    return faces, disp["thirdperson_lefthand" if lado == "e" else "thirdperson_righthand"]
+
+
 def item_tex(name="iron_sword"):
     return _tex(f"assets/minecraft/textures/item/{name}.png")
 
@@ -102,7 +112,8 @@ def matrizes(vals):
             continue
         item = vals.get(osso, {})
         mats["item_" + lado] = (mats[braco] @ rig.hand_to_item(lado == "e", item.get("position", (0, 0, 0)),
-                                                              item.get("rotation", (0, 0, 0)))
+                                                              item.get("rotation", (0, 0, 0)),
+                                                              (_forja(lado) or (None, None))[1])
                                 @ _escala(*ITENS[lado][1:]))
     return mats
 
@@ -128,6 +139,11 @@ def _faces(mats):
     for lado in ("d", "e"):
         m = mats.get("item_" + lado)
         if m is None:
+            continue
+        if _forja(lado):
+            for V, uv, n, t in _forja(lado)[0]:
+                nn = m[:3, :3] @ n
+                yield (np.c_[V, np.ones(4)] @ m.T)[:, :3], uv, nn / (np.linalg.norm(nn) or 1), t
             continue
         P = np.array([[0, 0, 0.5, 1], [1, 0, 0.5, 1], [1, 1, 0.5, 1], [0, 1, 0.5, 1]], float) @ m.T
         uvs = np.array([[0, 16], [16, 16], [16, 0], [0, 0]], float)
@@ -261,7 +277,7 @@ def revisao(familia, golpes, notas="", slow=4.0, itens=None):
         gif(g, anim, pasta / f"{g.nome}.gif")
         gif(g, anim, pasta / f"{g.nome}_lento.gif", slow=slow)
         fases = (f"preparo {g.W} · ativo {g.A} · recuperação {g.R} ticks" if g.indice is not None
-                 else f"entra em {g.loop_desde:g} ticks, depois treme em loop")
+                 else f"entra em {g.loop_desde:g} ticks, depois repete até sair" if g.loop_desde is not None else f"{g.fim:g} ticks")
         forma = g.forma
         fx = ""
         if forma:

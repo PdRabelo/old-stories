@@ -38,7 +38,7 @@ def _fix(s):
     return s
 
 
-META = dict(name="Lingoteira", name_en="Ingot mold", kind="shape", faces=["floor"], k=2, sound="metal",
+META = dict(name="Lingoteira", name_en="Ingot Mold", kind="shape", faces=["floor"], k=2, sound="metal",
             collision=True, outline="bounds", backdrop="floor", max_colors=48, quantize="lab",
             desc="Molde de ferro para o metal derretido.",
             states=dict(metal=["iron", "steel", "veiled"], cast=CASTS), state_default=dict(metal="iron", cast="orange"),

@@ -2,6 +2,7 @@
   "name": "Lança de Pedra",
   "description": "Segure para arrancar pedras do chão e montar a lança; solte para atirar. Cheia, ela bate mais e vai mais longe.",
   "icon": "oldstories:skill_stone_lance",
+  "cast_style": "oldstories:thrust",
   "cost": {"mana": 14},
   "cooldown_ticks": 100,
   "target": {"type": "self", "lock": "release"},

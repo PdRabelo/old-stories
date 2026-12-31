@@ -4,7 +4,7 @@ clara no topo (é ela que diz "partido"; uma ponta inteira leria cristal inteiro
 pó."""
 from forge.pixel.core import Sprite, Canvas
 
-META = dict(name="Fragmento de drusa do Véu", name_en="Veil Druse Fragment", kind="item",
+META = dict(name="Fragmento de Drusa do Véu", name_en="Veil Druse Fragment", kind="item",
             out="item/veil_druse_fragment.png", focus=(13, 13), silhouette="par",
             compare=["amethyst_shard", "prismarine_shard"],
             desc="Lascas de uma drusa que se partiu na extração. Moídas, ainda viram pó de drusa.")

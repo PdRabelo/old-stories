@@ -11,7 +11,7 @@ from forge.pixel.core import Sprite
 from forge.pixel.items import _oficio as O
 from forge.pixel.items._oficio import ASH, IRON, SCALE, STEEL
 
-META = dict(name="Machado barbado", name_en="Bearded War Axe", kind="held3d", out="item/iron_war_axe.png",
+META = dict(name="Machado Barbado", name_en="Bearded War Axe", kind="held3d", out="item/iron_war_axe.png",
             focus=(12, 11), compare=["iron_axe", "short_sword"],
             desc="A barba engancha escudo e perna. O ferreiro deixou a marca dele no pescoço.")
 

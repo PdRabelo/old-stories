@@ -2,6 +2,7 @@
   "name": "Bolha d'Água",
   "description": "Uma bolha engole o primeiro monstro e o ergue. No fim ela estoura e molha todos em volta.",
   "icon": "oldstories:skill_water_bubble",
+  "cast_style": "oldstories:thrust",
   "cost": {"mana": 18},
   "cooldown_ticks": 200,
   "target": {"type": "self"},

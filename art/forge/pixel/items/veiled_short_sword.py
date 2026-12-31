@@ -8,7 +8,7 @@ from forge.pixel.core import Sprite
 from forge.pixel.items import _smithy as S
 from forge.pixel.items import short_sword as base
 
-META = dict(base.META, name="Espada curta de ferro velado", name_en="Veiled Iron Short Sword",
+META = dict(base.META, name="Espada Curta de Ferro Velado", name_en="Veiled Iron Short Sword",
             out="item/veiled_short_sword.png", compare=["iron_sword", "short_sword"],
             desc="Ferro ligado ao pó de drusa. O veio do Véu corre pelo meio da lâmina.",
             animate=S.PULSE_ANIM)

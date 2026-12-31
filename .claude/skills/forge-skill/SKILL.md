@@ -26,6 +26,8 @@ Regras do projeto que valem o tempo todo:
   tick.
 - Guardrails enxutos: o QA reprova só o que você não enxerga; aviso é para julgar olhando a prévia, e o que não se
   aplica se dispensa com justificativa.
+- **Toda magia tem gesto:** ponha `"cast_style"` no `skill()` (os seis estilos estão em `docs/CLASSES_MAGO.md` 8.1). Skill de arma não usa: tem
+  animação própria.
 - **Toda skill nasce com o próprio ícone** (regra do usuário, 2026-12-22): ele é feito nesta mesma sessão, pela forja de
   pixel (regras e comandos em `/forja-item`), entra na ficha, na prévia da parada 2 e na instalação. Item do vanilla como
   ícone provisório não é entrega; skill sem ícone próprio não está pronta.

@@ -2,6 +2,7 @@
   "name": "Piscar",
   "description": "Você some e aparece alguns blocos adiante, para onde estiver andando. Não atravessa parede.",
   "icon": "oldstories:skill_arcane_blink",
+  "cast_style": "oldstories:ward",
   "cost": {"mana": 40},
   "cooldown_ticks": 400,
   "target": {"type": "self"},

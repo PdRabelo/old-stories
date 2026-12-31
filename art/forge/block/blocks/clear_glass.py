@@ -11,7 +11,7 @@ from PIL import Image
 
 from forge.block.ctm import connect_set, material_tile
 
-META = dict(name="Vidro liso", name_en="Clear glass", kind="ctm", sound="glass", glass=True,
+META = dict(name="Vidro Liso", name_en="Clear Glass", kind="ctm", sound="glass", glass=True,
             render_type="minecraft:translucent", desc="Vidro grosso de vila. Vidros iguais emendam sem grade.")
 
 GLASS = [(52, 74, 70), (86, 116, 108), (128, 160, 150), (182, 208, 198), (232, 244, 238)]

@@ -1,7 +1,7 @@
 """Placa de joalheiro e encantador rúnico. Placa da família de ofícios (forge.block.signs); ficha: art/forge/fichas/item_trade_signs.md."""
 from forge.block import signs as G
 
-META = dict(G.META, name="Placa de joalheiro e encantador rúnico", name_en="Jeweller and runesmith sign",
+META = dict(G.META, name="Placa de Joalheiro e Encantador Rúnico", name_en="Jeweller and Runesmith Sign",
             desc="Placa de rua do joalheiro e encantador: gema lapidada com uma runa.")
 
 

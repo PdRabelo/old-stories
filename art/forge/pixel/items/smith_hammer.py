@@ -8,7 +8,7 @@ from forge.elements import surface
 from forge.pixel.core import Canvas, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Martelo de forja", name_en="Forging Hammer", kind="held3d", out="item/smith_hammer.png",
+META = dict(name="Martelo de Forja", name_en="Forging Hammer", kind="held3d", out="item/smith_hammer.png",
             focus=(15, 16), silhouette="pena", compare=["iron_pickaxe", "mace"],
             desc="Face reta para bater, pena para alongar. A ferramenta da bigorna.")
 

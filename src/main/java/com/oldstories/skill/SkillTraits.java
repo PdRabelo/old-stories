@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import com.google.gson.JsonElement;
@@ -31,20 +32,25 @@ import net.minecraft.world.effect.MobEffect;
  *
  * @param elements os elementos dos golpes que reagem
  * @param turns    os estados que transformam a zona dela
+ * @param style    o gesto do corpo ao conjurar ({@code "cast_style"}, ver {@link CastStyle})
  * @param finisher dói mais em quem está desequilibrado, atordoado ou no ar ({@code combat.melee.Openings})
  */
-public record SkillTraits(Set<Element> elements, Set<ResourceLocation> turns, Set<ResourceLocation> leaves, boolean finisher) {
+public record SkillTraits(Set<Element> elements, Set<ResourceLocation> turns, Set<ResourceLocation> leaves, boolean finisher,
+                          Optional<ResourceLocation> style) {
 
-    public static final SkillTraits NONE = new SkillTraits(Set.of(), Set.of(), Set.of(), false);
+    public static final SkillTraits NONE = new SkillTraits(Set.of(), Set.of(), Set.of(), false, Optional.empty());
 
     static SkillTraits read(JsonObject skill) {
         JsonElement events = skill.get("events");
         if (events == null) {
             return NONE;
         }
+        Optional<ResourceLocation> style = Optional.ofNullable(skill.get("cast_style")).map(JsonElement::getAsString)
+                .map(ResourceLocation::tryParse);
         Reader reader = new Reader();
         reader.walk(events);
-        return new SkillTraits(Set.copyOf(reader.elements), Set.copyOf(reader.turns), Set.copyOf(reader.leaves), reader.finisher);
+        return new SkillTraits(Set.copyOf(reader.elements), Set.copyOf(reader.turns), Set.copyOf(reader.leaves), reader.finisher,
+                style);
     }
 
     /**

@@ -1,7 +1,7 @@
 """Placa de cartógrafo. Placa da família de ofícios (forge.block.signs); ficha: art/forge/fichas/item_trade_signs.md."""
 from forge.block import signs as G
 
-META = dict(G.META, name="Placa de cartógrafo", name_en="Cartographer sign",
+META = dict(G.META, name="Placa de Cartógrafo", name_en="Cartographer Sign",
             desc="Placa de rua do cartógrafo: compasso sobre um mapa com a rota.")
 
 

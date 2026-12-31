@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.ToIntFunction;
 
+import com.oldstories.client.ClientStatsCache;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.RpgAttribute;
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -53,6 +55,24 @@ public final class Equipment {
     public static List<Missing> missing(ServerPlayer player, EquipmentDefinition def) {
         PlayerStats stats = PlayerStatsManager.get(player);
         return missing(def, stats::getAttribute, stats.getClassId());
+    }
+
+    /**
+     * O que falta a este jogador para usar o item, nos dois lados (no cliente vale a cópia que o servidor mandou). Vazio para o que
+     * não é equipamento.
+     */
+    public static List<Missing> missing(Player player, ItemStack stack) {
+        EquipmentDefinition def = EquipmentDefinition.of(stack);
+        if (def == null) {
+            return List.of();
+        }
+        return player instanceof ServerPlayer server ? missing(server, def)
+                : ClientStatsCache.hasData() ? missing(def, ClientStatsCache::attribute, ClientStatsCache.classId()) : List.of();
+    }
+
+    /** O jogador pode vestir ou empunhar o item (docs/EQUIPAMENTO.md 4: sem o requisito, não usa). */
+    public static boolean canUse(Player player, ItemStack stack) {
+        return missing(player, stack).isEmpty();
     }
 
     public static boolean isDamaged(ItemStack stack, EquipmentDefinition def) {

@@ -5,7 +5,7 @@ from forge.core import Model
 from forge.pixel.items import _oficio as O
 from forge.pixel.items import _vau as V
 
-META = dict(name="Estacas de punho", name_en="Fist Stakes", kind="held3d", out="item/ford_katar.png",
+META = dict(name="Estacas de Punho", name_en="Fist Stakes", kind="held3d", out="item/ford_katar.png",
             focus=(20, 6), compare=["wooden_sword", "iron_katar"],
             desc="Duas estacas da cerca de baixo. Ninguém deu falta ainda.")
 

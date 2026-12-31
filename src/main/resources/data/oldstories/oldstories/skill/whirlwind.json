@@ -2,6 +2,7 @@
   "name": "Redemoinho",
   "description": "Um ciclone baixo puxa e levanta quem está perto. Se pega alguém Queimando, vira fogo.",
   "icon": "oldstories:skill_whirlwind",
+  "cast_style": "oldstories:raise",
   "cost": {"mana": 35},
   "cooldown_ticks": 360,
   "target": {"type": "ground", "range": 12.0, "radius": 2.5},

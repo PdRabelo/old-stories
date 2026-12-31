@@ -14,7 +14,7 @@ import numpy as np
 from forge.core import Paint
 from forge.elements import surface
 
-META = dict(name="Erva da curandeira", name_en="Healer's herb", kind="node", sound="grass",
+META = dict(name="Erva da Curandeira", name_en="Healer's Herb", kind="node", sound="grass",
             light=0, stages=3, arrangements=3, collision=False, preview_host="dirt", texture=128,
             harvest=dict(channel_ticks=24, xp=2, grow=[2400, 2400],
                          sound="minecraft:block.sweet_berry_bush.pick_berries",

@@ -8,7 +8,7 @@ from forge.elements import EDGE_DOWN
 from forge.pixel.items import _oficio as O
 from forge.pixel.items import _vau as V
 
-META = dict(name="Forquilha de cunha", name_en="Wedged Branch", kind="held3d", out="item/ford_axe.png",
+META = dict(name="Forquilha de Cunha", name_en="Wedged Branch", kind="held3d", out="item/ford_axe.png",
             focus=(13, 8), compare=["wooden_axe", "iron_war_axe"],
             desc="A cunha de rachar lenha, presa onde o galho já tinha duas mãos.")
 

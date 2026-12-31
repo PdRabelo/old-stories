@@ -139,6 +139,7 @@ def skill():
     return {
         "name": "Jato d'Água",
         "icon": "oldstories:skill_water_jet",
+        "cast_style": "oldstories:thrust",
         "cost": {"mana": 8},
         "cooldown_ticks": 40,
         "target": {"type": "self"},

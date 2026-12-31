@@ -26,7 +26,7 @@ from forge.pixel.items import _smithy as S
 
 STAGES = ["bar", "drawn", "rough", "blade"]
 VARIANTS = STAGES + [f"steel_{st}" for st in STAGES]                  # oldstories:stage = estágio (+ 4 no aço)
-META = dict(name="Peça em obra", name_en="Workpiece", kind="held3d", out="item/workpiece.png",
+META = dict(name="Peça em Obra", name_en="Workpiece", kind="held3d", out="item/workpiece.png",
             focus=(17, 15), silhouette="bar", compare=["iron_ingot", "iron_sword"],
             desc="Metal no meio do trabalho. Quente, só na tenaz.",
             variants=dict(property="oldstories:stage", names=VARIANTS))

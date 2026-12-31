@@ -9,7 +9,7 @@ Desenhos (`look`): 0 pequena (cacho de dois jarrinhos, de costas um para o outro
 from forge.block.blocks import _pitcher as N
 from forge.block.blocks import _vau as V
 
-META = dict(name="Nepente pendurada", name_en="Hanging pitcher plant", kind="shape", faces=["ceiling"], k=2,
+META = dict(name="Nepente Pendurada", name_en="Hanging Pitcher Plant", kind="shape", faces=["ceiling"], k=2,
             looks=["pequena", "média", "grande"], sound="grass", light=12, collision=False, outline="bounds",
             quantize="lab", max_colors=48, texture=128,
             animate=dict(frames=4, frametime=18, interpolate=True),

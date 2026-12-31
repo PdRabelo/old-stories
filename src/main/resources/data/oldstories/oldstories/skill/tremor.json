@@ -2,6 +2,7 @@
   "name": "Tremor",
   "description": "Você bate o pé e uma onda de terra corre em linha, ferindo e jogando para o ar quem estiver no caminho.",
   "icon": "oldstories:skill_tremor",
+  "cast_style": "oldstories:slam",
   "cost": {"mana": 32},
   "cooldown_ticks": 240,
   "target": {"type": "self", "range": 10, "radius": 1.5},

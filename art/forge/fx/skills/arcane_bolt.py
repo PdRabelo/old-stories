@@ -173,6 +173,7 @@ def skill():
         "name": "Projétil Arcano",
         "description": "Uma runa de magia pura, sem elemento: voa reto e passa por qualquer afinidade.",
         "icon": "oldstories:skill_arcane_bolt",
+        "cast_style": "oldstories:thrust",
         "cost": {"mana": c["mana"][0]},
         "cooldown_ticks": c["cooldown"][0],
         "charge_fx": "oldstories:arcane_bolt_charge",

@@ -14,7 +14,7 @@ from forge.block.blocks import _pitcher as N
 from forge.block.blocks import _vau as V
 from forge.core import Paint
 
-META = dict(name="Cogumelo de tronco", name_en="Shelf fungus", kind="shape", faces=["wall"], k=2,
+META = dict(name="Cogumelo de Tronco", name_en="Shelf Fungus", kind="shape", faces=["wall"], k=2,
             looks=["escada", "leque", "cacho", "par"], sound="wood", light=5, collision=False, outline="bounds",
             quantize="lab", max_colors=40, texture=128,
             desc="Prateleiras de cogumelo na casca do salgueiro; o lábio de baixo acende fraco em verde-água.")

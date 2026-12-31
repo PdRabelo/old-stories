@@ -7,7 +7,7 @@ de barco) e 3 variantes; o nó aparece só numa delas, para não virar grade na 
 """
 from forge.block.core import Tile
 
-META = dict(name="Tábua do Arquipélago", name_en="Archipelago plank", kind="cube_all", sound="wood",
+META = dict(name="Tábua do Arquipélago", name_en="Archipelago Plank", kind="cube_all", sound="wood",
             desc="Madeira clara das vilas em palafitas. Veio longo, cavilhas e junta escura.",
             variants=3, family=["slab", "stairs", "fence", "fence_gate"])
 

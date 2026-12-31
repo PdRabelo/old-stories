@@ -4,7 +4,7 @@ Uma só arte para todos os esboços; qual receita é fica no item (componente, O
 from forge.pixel.core import Canvas, Sprite
 from forge.pixel.items import _smithy as S
 
-META = dict(name="Esboço de ferreiro", name_en="Smith's Sketch", kind="item", out="item/smith_sketch.png", stack=16,
+META = dict(name="Esboço de Ferreiro", name_en="Smith's Sketch", kind="item", out="item/smith_sketch.png", stack=16,
             focus=(16, 17), silhouette="meio", compare=["paper", "map"], **{"class": "smith_sketch"},
             desc="Uma receita de forja. Lido, ensina; depois de lido, some.")
 

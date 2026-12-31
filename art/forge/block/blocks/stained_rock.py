@@ -5,7 +5,7 @@ Bloco cheio comum, sem comportamento (FORJA_ITENS_V3 6.1).
 Ainda no motor de blocos de hoje (paleta da casa); a cor livre dos blocos é o passo 7."""
 from forge.block.core import Tile
 
-META = dict(name="Rocha manchada", name_en="Stained rock", kind="cube_all", sound="stone",
+META = dict(name="Rocha Manchada", name_en="Stained Rock", kind="cube_all", sound="stone",
             desc="Pedra com manchas de ferrugem: sinal de minério por perto.")
 
 

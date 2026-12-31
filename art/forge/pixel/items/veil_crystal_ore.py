@@ -1,6 +1,6 @@
 from forge.pixel.core import Sprite
 
-META = dict(name="Cristal do Véu bruto", name_en="Raw Veil Crystal", kind="item", out="item/veil_crystal_ore.png",
+META = dict(name="Cristal do Véu Bruto", name_en="Raw Veil Crystal", kind="item", out="item/veil_crystal_ore.png",
             desc="Lasca de rocha com cristais do Véu ainda presos. Precisa ser lapidado.")
 
 

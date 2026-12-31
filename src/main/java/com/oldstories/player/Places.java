@@ -11,6 +11,7 @@ import com.oldstories.combat.CombatMode;
 import com.oldstories.combat.melee.ShieldBlock;
 import com.oldstories.combat.melee.WeaponFamilies;
 import com.oldstories.combat.melee.WeaponFamily;
+import com.oldstories.equipment.Equipment;
 import com.oldstories.equipment.EquipmentDefinition;
 import com.oldstories.lab.corpo.BotPlayer;
 import com.oldstories.registry.ModAttachments;
@@ -108,8 +109,14 @@ public final class Places {
 
     /** O item cabe no lugar {@code index} do inventário. */
     public static boolean accepts(Inventory inventory, int index, ItemStack stack) {
-        if (stack.isEmpty() || index >= BAG && index < OFF_HAND) {
-            return true;                                      // a armadura tem a regra do jogo
+        if (stack.isEmpty() || index >= BAG && index < FEET) {
+            return true;
+        }
+        if ((index == HAND || index >= FEET) && !Equipment.canUse(inventory.player, stack)) {
+            return false;                                     // sem o requisito não fica nem na mão, nem no corpo
+        }
+        if (index >= FEET && index < OFF_HAND) {
+            return true;                                      // o resto da armadura é a regra do jogo
         }
         if (index == HAND) {
             return isWeapon(stack);
@@ -126,7 +133,7 @@ public final class Places {
 
     /** O lugar vazio para onde o que se pega do chão vai sozinho, ou -1 (a mochila): a arma na mão vazia, a ferramenta no cinto. */
     public static int homeFor(Inventory inventory, ItemStack stack) {
-        if (inventory.getItem(HAND).isEmpty() && isWeapon(stack)) {
+        if (inventory.getItem(HAND).isEmpty() && isWeapon(stack) && Equipment.canUse(inventory.player, stack)) {
             return HAND;
         }
         if (isTool(stack)) {
@@ -189,7 +196,9 @@ public final class Places {
         for (int i = 0; i < BAG; i++) {
             moveOut(player, inventory, i);
         }
-        moveOut(player, inventory, OFF_HAND);
+        for (int i = FEET; i <= OFF_HAND; i++) {
+            moveOut(player, inventory, i);
+        }
         returnSpill(player);
     }
 
@@ -197,6 +206,9 @@ public final class Places {
         ItemStack stack = inventory.getItem(index);
         if (accepts(inventory, index, stack)) {
             return;
+        }
+        if (index == HAND || index >= FEET) {
+            sayMissing(player, stack);                        // quem perdeu o requisito (reset de atributos) sabe por que saiu
         }
         inventory.setChanged();
         inventory.setItem(index, ItemStack.EMPTY);
@@ -365,6 +377,9 @@ public final class Places {
             }
             return;
         }
+        if ((target == HAND || target >= FEET) && sayMissing(player, stack)) {
+            return;
+        }
         ItemStack hand = inventory.getItem(HAND);
         ItemStack off = inventory.getItem(OFF_HAND);
         int freed = -1;                                       // a outra mão que a arma de duas mãos (ou o escudo) desocupa
@@ -443,6 +458,16 @@ public final class Places {
             say(player, "message.oldstories.bag.full");
         }
         menu.broadcastChanges();
+    }
+
+    /** Diz o que falta para usar o item; falso se não falta nada. */
+    private static boolean sayMissing(ServerPlayer player, ItemStack stack) {
+        List<Equipment.Missing> missing = Equipment.missing(player, stack);
+        if (missing.isEmpty()) {
+            return false;
+        }
+        player.displayClientMessage(Equipment.describe(missing.get(0)).copy().withStyle(ChatFormatting.RED), true);
+        return true;
     }
 
     private static void say(ServerPlayer player, String key) {

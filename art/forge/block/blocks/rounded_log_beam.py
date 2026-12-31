@@ -4,7 +4,7 @@ chanfradas (sulco em V entre toras, profundidade sem aspecto quadrado); a ponta 
 """
 from forge.block import parts as P
 
-META = dict(name="Viga de tora cheia", name_en="Full log beam", kind="beam", sound="wood",
+META = dict(name="Viga de Tora Cheia", name_en="Full Log Beam", kind="beam", sound="wood",
             desc="Tora de carvalho escuro deitada, ocupando o bloco inteiro. Ponta com anéis.")
 
 R = 8.0

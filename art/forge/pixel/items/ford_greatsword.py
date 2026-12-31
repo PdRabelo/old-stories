@@ -7,7 +7,7 @@ from forge.core import Model
 from forge.pixel.items import _oficio as O
 from forge.pixel.items import _vau as V
 
-META = dict(name="Remo aparado", name_en="Trimmed Oar", kind="held3d", out="item/ford_greatsword.png",
+META = dict(name="Remo Aparado", name_en="Trimmed Oar", kind="held3d", out="item/ford_greatsword.png",
             focus=(23, 7), compare=["wooden_sword", "iron_greatsword"],
             desc="Partiu-se na cheia. O balseiro disse que ainda dava para bater em alguma coisa.")
 

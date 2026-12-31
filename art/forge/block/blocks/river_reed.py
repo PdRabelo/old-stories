@@ -14,7 +14,7 @@ import numpy as np
 
 from forge.core import Paint
 
-META = dict(name="Junco", name_en="River reed", kind="pillar", variants=3, collision=False, waterlog=True,
+META = dict(name="Junco", name_en="River Reed", kind="pillar", variants=3, collision=False, waterlog=True,
             sound="grass", k=2, texture=256)
 
 FOLHA = np.array([(27, 44, 33), (42, 66, 43), (62, 90, 53), (86, 115, 65), (113, 140, 80), (142, 163, 99)], float)

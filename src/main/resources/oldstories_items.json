@@ -2,18 +2,8 @@
   "tab_icon": "guild_sword",
   "items": [
     {
-      "id": "armillary_staff",
-      "stack": 1,
-      "kind": "held3d"
-    },
-    {
       "id": "crucible",
       "stack": 16,
-      "kind": "held3d"
-    },
-    {
-      "id": "ferry_staff",
-      "stack": 1,
       "kind": "held3d"
     },
     {
@@ -54,6 +44,11 @@
     },
     {
       "id": "ford_sword",
+      "stack": 1,
+      "kind": "held3d"
+    },
+    {
+      "id": "gnarled_staff",
       "stack": 1,
       "kind": "held3d"
     },
@@ -123,6 +118,11 @@
       "id": "salt",
       "stack": 64,
       "kind": "item"
+    },
+    {
+      "id": "scorched_staff",
+      "stack": 1,
+      "kind": "held3d"
     },
     {
       "id": "short_sword",

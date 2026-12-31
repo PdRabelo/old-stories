@@ -1,7 +1,7 @@
 """Placa de coureiro. Placa da família de ofícios (forge.block.signs); ficha: art/forge/fichas/item_trade_signs.md."""
 from forge.block import signs as G
 
-META = dict(G.META, name="Placa de coureiro", name_en="Tanner sign",
+META = dict(G.META, name="Placa de Coureiro", name_en="Tanner Sign",
             desc="Placa de rua do coureiro: pele esticada para curtir.")
 
 

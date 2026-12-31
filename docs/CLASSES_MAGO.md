@@ -71,7 +71,7 @@ para o Arcanista, conforme o GDD).
 - Toda skill de dano troca `base + per_int` por **`power`: porcentagem do Poder Mágico**. Balancear uma skill vira
   mexer num número só; INT e cajado sobem todas juntas.
 - Aparece na ficha do personagem e na dica da skill ("dá 60% do Poder Mágico = 24").
-- **Hoje (2026-12-27): 0,7 por ponto de INT e o valor do cajado** (11 no de balsa, 13 no armilar): 19 no nível 5 e 40 no 20. Era 2 por ponto e cajado 15;
+- **Hoje (2026-12-27): 0,7 por ponto de INT e o valor do cajado** (11 no Galho Retorcido, 13 no Chamuscado): 19 no nível 5 e 40 no 20. Era 2 por ponto e cajado 15;
   a escala inteira baixou junto com a vida dos mobs (BALANCO_COMBATE, seção 10). Números absolutos de dano escritos antes disso valem na escala velha.
 
 ## 4. Mana
@@ -308,6 +308,23 @@ Três distâncias, cada uma com o seu papel (2026-12-22, a pedido do usuário; J
 - **No combate:** cargas do Projétil e do Piscar no ícone; barra de carga da Lança de Pedra; os estados
   (Molhado, Queimando, No ar, Rachado) no corpo do mob e no canto da tecla que os aproveita.
 - **Aviso de ponto livre** no HUD: a tecla do caderno com um lacre, fora de luta (`SkillBarHud`).
+
+### 8.1 Gestos (2026-12-31)
+Conjurar mexe o corpo, em 1ª e 3ª pessoa. Só visual: não prende, não muda tempo nem dano, e as pernas continuam andando.
+
+| Família | Estilo | O corpo faz | Skills |
+|---|---|---|---|
+| Projétil | `thrust` | estoca com a ponta; a segunda abre de dentro para fora | Projétil, Jato, Bolha, Lança de Pedra |
+| | `swing` | varre de lado, e volta na próxima | Lâmina de Vento, Linha de Ley |
+| | `lob` | ergue com a carga na ponta e arremessa | Bola de Fogo |
+| Conjuração | `raise` | ergue, roda a ponta e derruba para a frente | Redemoinho, Tornado, Ira de Thor, Enxame |
+| | `slam` | ergue com as duas mãos e crava o pé do cajado | Tremor, Esmagar, Explosão, Lamaçal |
+| Auxiliar | `ward` | planta o cajado em pé, a outra mão aberta | Barreira, Piscar |
+
+- **Skill nova:** `"cast_style": "oldstories:<estilo>"` no JSON dela (e no `skill()` da forja). Sem isso, conjura parada.
+- **Dados:** `cast_style/<estilo>.json` (o laço da conjuração e as solturas, que se alternam). Java: `skill/CastStyle.java`. Só toca com cajado ou de mão vazia.
+- **Forja:** `art/forge/melee/golpes/staff.py`; `python -m forge.melee build staff`, depois `python -m forge.melee.olho` (onde o cajado cai na tela em
+  1ª pessoa) e `python -m forge lab foto gestos` (no jogo).
 
 ## 9. Dados
 

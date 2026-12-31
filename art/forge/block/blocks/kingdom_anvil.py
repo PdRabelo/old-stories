@@ -16,7 +16,7 @@ from forge.block import parts as P
 from forge.block.pieces import caps, decal
 from forge.elements import surface
 
-META = dict(name="Bigorna do Reino", name_en="Kingdom anvil", kind="shape", faces=["floor"], k=2, sound="metal",
+META = dict(name="Bigorna do Reino", name_en="Kingdom Anvil", kind="shape", faces=["floor"], k=2, sound="metal",
             collision=True, outline="bounds", collision_box=[-4, 0, 0, 21, 16, 16], max_colors=96,
             quantize="lab", texture=128,
             desc="Bigorna de mesa longa sobre dois cepos cintados. A peça em obra deita sobre ela.")

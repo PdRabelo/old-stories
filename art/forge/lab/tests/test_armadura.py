@@ -96,3 +96,27 @@ def test_a_peca_anda_rente_ao_corpo(peca):
                 continue                                                         # uma placa, aba ou bolso; a roupa é a caixa que dá a volta
             for eixo, (a, b) in faixas:
                 assert c["origin"][eixo] - g >= a - 1 and c["origin"][eixo] + c["size"][eixo] + g <= b + 1, (osso["name"], c)
+
+
+def test_funcoes_de_teste_vestem_o_conjunto_inteiro():
+    """`/function oldstories:teste/armaduras` e `veste_<conjunto>` acompanham as peças da forja."""
+    from pathlib import Path
+    from forge.pixel.__main__ import all_names, load
+    pasta = Path(__file__).resolve().parents[4] / "src/main/resources/data/oldstories/function/teste"
+    fila = (pasta / "armaduras.mcfunction").read_text(encoding="utf-8")
+    for n in all_names():
+        m = load(n).META
+        if m.get("set"):
+            assert f'"oldstories:{n}"' in fila
+            assert f"armor.{m['slot']} with oldstories:{n}\n" in (pasta / f"veste_{m['set']}.mcfunction").read_text(encoding="utf-8")
+
+
+def test_roupa_do_laboratorio_acompanha_o_nivel(monkeypatch):
+    from forge.lab.balanco import builds as B
+    p = B.personas()["guardiao"]
+    vigia, barqueiro = B._pecas("vigia"), B._pecas("barqueiro")
+    monkeypatch.setattr(B, "ARMADURA", "nivel")
+    assert (B.armadura(p, 7), B.armadura(p, 8)) == (barqueiro, vigia)
+    monkeypatch.setattr(B, "ARMADURA", "melhor")
+    assert B.armadura(p, 6) == vigia                       # FOR 9: já paga os 6
+    assert B.armadura(B.personas()["aprendiz_escudo"], 2) == barqueiro

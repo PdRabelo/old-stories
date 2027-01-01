@@ -108,7 +108,8 @@ def pontos_de(p: Persona, nivel: int) -> dict[str, int]:
 REFINO = 0
 
 
-#: o conjunto que todo mundo veste (`--armadura`): nada, "simples" ou "aco", na linha do atributo que mais pesa na build
+#: o conjunto que todo mundo veste (`--armadura`), na linha do atributo que mais pesa na build: nada, "simples", "aco", "nivel" (o simples até o 7 e o de aço
+#: a partir do 8, como as armas das personas) ou "melhor" (o de aço assim que os pontos da própria persona pagam o requisito)
 ARMADURA = ""
 CONJUNTOS = {"simples": {"strength": "barqueiro", "agility": "pastor", "dexterity": "pastor", "intelligence": "aprendiz"},
              "aco": {"strength": "vigia", "agility": "batedor", "dexterity": "batedor", "intelligence": "estrada"}}
@@ -120,17 +121,31 @@ def _pecas(conjunto: str) -> dict[str, str]:
     return {m["slot"]: f"oldstories:{n}" for n in all_names() for m in [load(n).META] if m.get("set") == conjunto}
 
 
-def armadura(p: Persona) -> dict[str, str]:
+def _paga(p: Persona, nivel: int, pecas: dict[str, str]) -> bool:
+    """Os pontos da persona já cobrem o requisito das peças, sem mudar a build."""
+    tem = pontos_de(p, nivel)
+    return AR.cumprir(tem, pecas, p.classe) == tem if sum(tem.values()) else False
+
+
+def armadura(p: Persona, nivel: int) -> dict[str, str]:
     if not ARMADURA:
         return {}
-    linha = max(CONJUNTOS[ARMADURA], key=lambda a: Fraction(p.atributos.get(a, 0)))
-    return _pecas(CONJUNTOS[ARMADURA][linha])
+    linha = max(CONJUNTOS["aco"], key=lambda a: Fraction(p.atributos.get(a, 0)))
+    de = lambda qual: _pecas(CONJUNTOS[qual][linha])
+    if ARMADURA == "nivel":
+        return de("aco" if nivel >= 8 else "simples")
+    if ARMADURA == "melhor":
+        try:
+            return de("aco" if _paga(p, nivel, de("aco")) else "simples")
+        except AR.ArmaInvalida:                                                 # o nível nem tem os pontos
+            return de("simples")
+    return de(ARMADURA)
 
 
 def equipamento(p: Persona, nivel: int) -> dict[str, str]:
     a = [x for x in p.armas if x["desde"] <= nivel][-1]
     com = lambda item: f"{item}+{REFINO}" if REFINO and G.regra_de_refino(G._equipamento(item) or {}) else item
-    return {k: com(v) for k, v in a.items() if k in ("mainhand", "offhand")} | {k: com(v) for k, v in armadura(p).items()}
+    return {k: com(v) for k, v in a.items() if k in ("mainhand", "offhand")} | {k: com(v) for k, v in armadura(p, nivel).items()}
 
 
 def passivas(ranks: dict[str, int]) -> dict[str, float]:

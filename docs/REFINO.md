@@ -215,19 +215,31 @@ misturar peças; quem mistura paga dois requisitos.
 O peito leva 40% do conjunto, as pernas 30%, cabeça e pés 15% cada. Para quem tem 10 de defesa, o conjunto simples de ferro corta 11% do dano físico;
 o de couro, 7%; o de pano, 4%.
 
-**Em luta** (2027-01-01, jogador médio, mesmas sementes, o conjunto da linha do personagem: `forge lab balanco ... --armadura simples|aco`):
+**Em luta** (2027-01-01, `python -m forge.lab.balanco.roupa`, de `art/`). Só lutas que acontecem: cada mob contra jogadores **do nível dele**, com a arma do
+nível; novato, médio e bom; ninguém parado, ninguém que já passou do nível. 392 lutas, cada uma repetida com a mesma semente sem armadura e vestido (o
+conjunto simples até o nível 7, o de aço a partir do 8).
 
-| | Sem armadura | Conjunto simples | Conjunto de aço |
+| | Vida perdida, sem → com | Vitória do novato | Vitória do médio |
 |---|---|---|---|
-| Vida perdida nos mobs dos níveis 2 a 4 | 26 a 49% | 25 a 45% | |
-| Vida perdida, Vigia do Sepulcro (nível 8) | 65% | 58% | 57% |
-| Vitória contra o Campeão, nível 20 (cinco builds da árvore, 50 lutas) | 50% | | 76% |
-| O mesmo, com 10% a mais de dano na luta toda | | | 58% |
+| Sapo-boi, Javali-de-barro, Lobo, Bocudo, Ermitão-roda, Lobo Corrompido (níveis 2 e 3) | 5 a 13% → 5 a 11% | 100 → 100% | 100 → 100% |
+| Gárgula de Beiral (4) | 37 → 32% | 100 → 100% | 100 → 100% |
+| Ceifador de Restolho (6) | 42 → 39% | 86 → 86% | 95 → 100% |
+| Gárgula de Torre (7) | 46 → 43% | 79 → 86% | 86 → 90% |
+| Vigia do Sepulcro (8) | 64 → 55% | 57 → 64% | 90 → 90% |
+| Wendigo (9) | 13 → 11% | 100 → 100% | 100 → 100% |
+| Sino-do-Céu (12) | 6 → 5% | 100 → 100% | 100 → 100% |
+| **Campeão Caído (20)**, cinco builds da árvore, 50 lutas do médio | | | **50 → 76%** |
+| O mesmo, com 10% a mais de dano na luta toda | | | 50 → 58% |
 
-- A duração das lutas não muda. Em mob comum a armadura é uma folga pequena; no Campeão ela decide muita luta.
-- **O dano dos mobs ainda não subiu.** Todos foram medidos sem armadura, e hoje ninguém tem de onde tirar uma: subir agora só deixaria o jogo mais difícil.
-  Quando o usuário decidir de onde elas caem, o Campeão ganha uns **10%** (dano 42 → 46, sombra 40 → 44, soldados 34 → 37; variante `com_armadura` em
-  `variantes_mob.json`). Nos mobs comuns a diferença é pequena: medir de novo antes de mexer. São 50 lutas por caso, margem de uns 14 pontos para cada lado.
+- **A armadura não desequilibra os mobs em geral.** Na média dos 12 a vida perdida vai de 27% para 24%, e nenhum sai da faixa de vitória do contrato
+  (`metas.json`). Vestir o conjunto de aço assim que o atributo deixa muda quase nada (23%).
+- **Desequilibra o Campeão:** 20 derrotas viraram vitória e 7 vitórias viraram derrota. Os 76% passam do teto do contrato para o médio (70%).
+- A tabela anterior daqui (26 a 49% nos níveis 2 a 4) somava o jogador que fica parado apanhando: inflava a vida perdida, e só cobria 6 mobs.
+- **Não medido:** armadura refinada ou de qualidade alta, conjunto misturado, a linha de couro (nenhum personagem do laboratório a veste).
+
+**Pendência de balanço (decisão do usuário, 2027-01-01: fica para depois).** Nada mudou no dano dos mobs: hoje ninguém tem de onde tirar armadura.
+Quando existir a fonte, no mesmo lote: o Campeão com 10% a mais (dano 42 → 46, sombra 40 → 44, soldados 34 → 37; variante `com_armadura` em
+`variantes_mob.json`); olhar de novo o Vigia do Sepulcro, o segundo que mais sente; os outros 11 ficam como estão. Medir antes a armadura refinada.
 
 ### 6.3 O visual no Ato 1 (régua: as armas do vau)
 | Linha | Primeiro conjunto | Segundo conjunto |
@@ -250,7 +262,8 @@ na proposta saiu do Ato 1.
 - **Requisito "um ou outro":** `"requires": {"any": {"agility": 6, "dexterity": 6}}`.
 - **Peso do ferro:** `"dodge_cost": 1` (stamina a mais na esquiva). Na ficha sai em vermelho, e a comparação com a peça vestida aponta ao contrário.
 - **Fichas:** `art/forge/fichas/item_{ferragens_barqueiro,pelego_pastor,roupa_aprendiz,placas_vigia,couro_batedor,manto_estrada}.md`.
-- **Conferir no jogo:** `python -m forge lab foto armadura` e `conjuntos`.
+- **Conferir no jogo:** `python -m forge lab foto armadura` e `conjuntos`. Dentro do jogo: `/function oldstories:teste/armaduras` (os seis em
+  manequins, com nome), `teste/armaduras_apagar` e `teste/veste_<conjunto>`.
 
 ## 7. Em aberto
 - De onde caem equipamento, Corisco e Fragmento, e quanto disso o jogador acha por hora (decisão 5).

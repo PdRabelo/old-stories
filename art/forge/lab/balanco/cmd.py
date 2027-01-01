@@ -11,7 +11,7 @@
 
     --lote NOME  --personas a,b  --niveis novato,medio,bom  --sementes N  --arena A  --contra LOTE (antes e depois)
     --restritos A,B (lotes do jogo restrito na página)  --nota "texto" (um aviso no alto da página)
-    --tipos so,sem,corpo  --abrir  --refino N (todas as armas em +N; docs/REFINO.md)  --armadura simples|aco (REFINO.md 6.2)
+    --tipos so,sem,corpo  --abrir  --refino N (todas as armas em +N; docs/REFINO.md)  --armadura simples|aco|nivel|melhor (REFINO.md 6.2)
     chefe: --partes principais,extras,niveis,oraculo,variantes  --variantes a,b (variantes_mob.json)  --ver (só a ficha e a página)
            --contra LOTE (antes)  --achados ARQ (um achado por linha, no alto da página)
 """

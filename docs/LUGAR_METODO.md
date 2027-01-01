@@ -64,7 +64,8 @@ De onde vem cada número: **[jogo]** é regra do Minecraft; **[percepção]** é
 | Ritmo | o maior tempo a pé sem nada novo e fora de qualquer ponto, a 4,3 blocos/s **[jogo]** | 20 s **[palpite]** | trecho mudo |
 | Travessia | menos colunas de água de margem a margem; salto de até 4 blocos **[jogo]** | o que a ficha pedir | a ilha a que se chega pulando |
 | Atalho | tempo sem ela ÷ tempo com ela | ≥ 1,3 **[palpite]** | cais e ponte que não servem para nada |
-| Variedade de material | entropia dos blocos à vista, em bits (`detalhe.py`) | ≥ 3,0 **[onze obras aprovadas contra um cais reprovado]** | a coisa feita às pressas |
+| Variedade de material | entropia dos blocos à vista, em bits (`detalhe.py`) | ≥ 3,0 **[onze obras aprovadas contra um cais reprovado]** | a coisa feita às pressas. Não é meta: mais materiais não é melhor |
+| Remendo | pares de blocos que o olho separa, no meio de uma face lisa, por 100 faces (`paleta.py`) | ≤ 8 **[casas aprovadas: 6 a 8; ruína passa]** | bloco escolhido pelo nome e não pela cor |
 
 O Vau que o usuário caminhou dava 4,8 encontros por minuto, e ele elogiou a densidade. É a única calibração do ritmo. Cada lugar novo que ele julgar bom ou ruim acrescenta uma linha aqui, e é isso que transforma palpite em fórmula.
 
@@ -178,4 +179,5 @@ O que sobra de demorado é o agente, e o que o encurta é errar no passo barato:
   caixa. O corte (55%) é palpite entre os dois grupos.
 - **Uma conta que parecia boa e era engano:** a direção das bordas na vista isométrica separava o Wynncraft (27%) de nós (65%). Era o gramado quadrado da
   nossa bancada. Sem ele deu 27%, 25% e 36% (Minecraft). Antes de acreditar num número, tire da imagem o que não é a obra.
-- **Cor e luz** entram na foto, não na conta.
+- **A cor já tem uma conta, a luz não.** `mesa paleta --obra <id>` diz onde a troca de bloco desenha a forma e onde é remendo ([`MESA_OBRA.md`](MESA_OBRA.md),
+  "Cor e textura"). Sol, sombra e shader só a foto mostra, e foi ela que achou o que a conta tinha dado como pouco.

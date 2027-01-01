@@ -16,15 +16,24 @@ import math
 
 from mesa.obra import desgaste as dg
 from mesa.obra.encaixe import terreno_de_teste
-from mesa.obra.forma import Cobertura, Espinha, Faixa, Fatias, Planta, firmar, proa, quilha
+from mesa.obra.forma import Cobertura, Espinha, Fatias, Planta, beirada, costela, firmar, proa, quilha
 from mesa.obra.kit import F, Obra, S, mistura, papel
 from mesa.obra.modulos import porta
-from mesa.obra.telhado import Telhado
+from mesa.obra.telhado import Telhado, cheio
 
 ALTO = 5                                            # o pé do andar de cima
 PORTA = (2, 1)
 TORRE = (-3, 3)
 FRENTE = range(-11, -4)                             # os x da empena
+
+# Duas paletas, para o usuário escolher. A pedra, a telha e a linha são escolhidas pela cor medida (mesa/obra/paleta.py), não pelo nome.
+PALETAS = {
+    # tudo puxado para o verde: a pedra (tufo) e a telha são do mesmo matiz, e a madeira escura desenha
+    "verde": dict(telha="dark_prismarine", risco="dark_oak", borda="dark_oak", pedra="tuff", base="tuff_bricks", fino="polished_tuff", tora="dark_oak_log"),
+    # a telha escura de Detlas: madeira quente no campo, a linha clara de pedra
+    "escura": dict(telha="dark_oak", risco="stone_brick", borda="stone_brick", pedra="stone", base="stone_bricks", fino="stone_brick", tora="stripped_dark_oak_log"),
+}
+PALETA = "verde"
 
 VISTAS = {
     "rua": dict(olho=[7, 1.7, 27], alvo=[-1.5, 6.4, 1], fov=64),
@@ -67,8 +76,9 @@ def construir() -> Obra:
         if caminho(x, z) or estrada(x, z):
             o.por(x, g, z, S("dirt_path") if o.ruido("pisado", x, z, 2.2) < 0.66 else S("gravel"))
 
-    pedra = mistura(o, {S("stone_bricks"): 3, S("cobblestone"): 4, S("andesite"): 2, S("mossy_cobblestone"): 2}, "pedra")
-    escura = lambda eixo: S("dark_oak_log", axis=eixo)
+    cor = PALETAS[PALETA]
+    pedra = mistura(o, {S(cor["base"]): 5, S(cor["pedra"]): 2}, "pedra")                             # duas texturas da mesma cor
+    escura = lambda eixo: S(cor["tora"], axis=eixo)
     enx, reb = papel("enxaimel"), papel("reboco")
 
     linha = Espinha([(-8, 8), (-8, 6.5), (-8, 4), (-5.5, 0), (0, -2), (5, -1), (8, 2)], 3.4, pontas=("reta", "redonda"))
@@ -85,18 +95,18 @@ def construir() -> Obra:
     for x, z in sorted(casa.colunas | torre):
         for y in range(o.g(x, z), 1):
             o.por(x, y, z, pedra(x, y, z))
-    casa.piso(o, 0, lambda x, y, z: S("moss_block") if (x, z) in estufa and o.ruido("limo", x, z, 2) > 0.5 else S("stone_bricks") if (x, z) in estufa
+    casa.piso(o, 0, lambda x, y, z: S("moss_block") if (x, z) in estufa and o.ruido("limo", x, z, 2) > 0.5 else S(cor["base"]) if (x, z) in estufa
               else S("spruce_planks") if o.ruido("taboa", z, x * 5, 2.2) < 0.6 else S("dark_oak_planks"), so_dentro=True)
 
     # ================================================================ o telhado
-    def telha(x, z, p, u):
-        n = o.ruido("limo", x, z, 3.4)
-        if n > (0.66 if p.lado < 0 else 0.78):                                       # o lado da sombra cria limo
-            return "mossy_cobblestone"
-        return "cobbled_deepslate" if n < 0.24 else "deepslate_tile"
+    def assentada(x, z, p, u):
+        """A telha velha varia no relevo, não na cor: fiadas que se sobrepõem, e uma ou outra que cedeu ou foi trocada mais alta."""
+        k = (p.meia + 1.0 - p.d) / 2.0
+        return 0.42 * (1 - k % 1) * (u < 0.8) + (0.5 if o.ruido("solta", x * 1.3, z, 1.5) > 0.80 else 0.0)
     cob = Cobertura("lombada", linha, _base, _crista, perfil="sino", aba=lambda t, lado: 1.0 + (2.1 * _alpendre(t) if lado > 0 else 0),
-                    aba_fim=lambda u: 2.0 + 2.0 * u ** 1.5, telha=telha, forro=S("dark_oak_planks"))
-    cob.faixas = [Faixa(lambda p, u: 0.40 < u < 0.47, "deepslate_brick", 1), quilha("deepslate_brick", 0.55, 1), proa(cob, "spruce", 1)]
+                    aba_fim=lambda u: 2.0 + 2.0 * u ** 1.5, telha=cor["telha"], forro=S("dark_oak_planks"), soma=assentada)
+    costelas = [costela(a * linha.comprimento, cor["risco"], 1.0, 1) for a in (0.30, 0.52, 0.70, 0.86)]       # onde a casa foi emendada
+    cob.faixas = [*costelas, quilha(cor["risco"], 0.55, 1), beirada(cob, cor["borda"], 0, 0.8), proa(cob, cor["borda"], 1)]
     tel = Telhado()
     tel.juntar(cob)
     tel.excluir(torre)
@@ -114,7 +124,7 @@ def construir() -> Obra:
             return pedra(x, y, z)
         if y == 4 or (x, z) in esteios:
             return escura("x" if y == 4 and (x + 1, z) in casa.parede else "z" if y == 4 else "y")
-        return reb
+        return enx
     casa.ate_o_telhado(o, tel, 1, parede, colunas=casa.parede - frente - torre)
 
     # ================================================================ a empena: o andar avança um bloco sobre a rua
@@ -149,7 +159,7 @@ def construir() -> Obra:
         for y in range(1, 13):
             o.por(x, y, z, escura("y") if y > 9 and quina else pedra(x, y, z) if y <= 8 else escura("x" if abs(z - tz) == 2 else "z") if y in (9, 12) else reb)
     for x, z in poco:
-        o.por(x, 0, z, S("stone_bricks"))
+        o.por(x, 0, z, S(cor["base"]))
         for y in range(1, 12):
             o.ar(x, y, z)
         o.por(x, 12, z, S("dark_oak_planks"))
@@ -166,10 +176,10 @@ def construir() -> Obra:
     o.por(tx, 11, tz, S("lantern", hanging=True, waterlogged=False))
     agulha = Fatias(lambda y: (tx + 2.4 * max(0.0, (y - 14) / 9) ** 2, tz + 0.5 * max(0.0, (y - 14) / 9)),
                     lambda y: 0.6 + 3.2 * max(0.0, 1 - (y - 12.5) / 9.5) ** 1.55, 13.0, 22.5)
-    cels = agulha.erguer(o, lambda x, y, z: "deepslate_brick" if y in (13, 17) else telha(x, z, linha.local(x, z), 0) if y < 16 else "deepslate_tile")
+    cels = agulha.erguer(o, lambda x, y, z: cor["risco"] if y in (13, 17) else cor["telha"])
     topo = max(y for _, y, _ in cels)
     px, py, pz = max(c for c in cels if c[1] == topo)
-    o.por(px, py, pz, S("deepslate_tiles"))
+    o.por(px, py, pz, S(cheio(cor["telha"])))
     o.por(px, py + 1, pz, S("lightning_rod", facing="up", powered=False, waterlogged=False))
 
     # ================================================================ o alpendre e a porta da loja
@@ -190,7 +200,7 @@ def construir() -> Obra:
             for y in range(1, tel.fundo[x0, z0]):
                 o.por(x0, y, z0, S("dark_oak_fence", waterlogged=False))
         if (x0, z0 + 1) not in alpendre:
-            o.por(x0, 0, z0 + 1, S("stone_brick_slab", type="bottom", waterlogged=False), so_vazio=True)
+            o.por(x0, 0, z0 + 1, S(f"{cor['fino']}_slab", type="bottom", waterlogged=False), so_vazio=True)
     for tr in casa.trechos(3):                                                       # a luz do norte: uma janela por trecho reto
         a = (tr.a0 + tr.a1) // 2
         x0, z0 = tr.coluna(a)
@@ -264,18 +274,18 @@ def construir() -> Obra:
             if k <= 1.0 and not caminho(x0, z0):
                 g = o.g(x0, z0)
                 if k > 0.68:
-                    o.por(x0, g + 1, z0, S("mossy_cobblestone_slab" if o.ruido("meio", x0, z0, 2) > 0.5 else "cobblestone_slab", type="bottom", waterlogged=False))
+                    o.por(x0, g + 1, z0, S(f"{cor['fino']}_slab", type="bottom", waterlogged=False))
                 else:
                     o.por(x0, g, z0, S("rooted_dirt"))
                     n = (x0 * 3 + z0 * 5) % 6
                     o.por(x0, g + 1, z0, papel("erva", face="floor", facing="south", stage=2) if n < 3 else S("allium") if n == 3 else S("fern") if n == 4 else S("azure_bluet"))
     fumo = Fatias(lambda y: (-9.0 + 0.5 * math.sin(y * 0.33), -3.0), lambda y: 2.0 - 0.72 * min(1.0, max(0.0, (y - 3) / 5)), float(o.g(-9, -3)), 14.0)
-    corpo = fumo.erguer(o, lambda x, y, z: "mossy_cobblestone" if o.ruido("fumo", x + z, y, 2) > 0.62 else "stone_brick" if y in (8, 13) else "cobblestone")
+    corpo = fumo.erguer(o, lambda x, y, z: cor["fino"] if y in (7, 8, 13) else cor["base"].removesuffix("s"))
     cx, cz = (round(v) for v in fumo.centro(13.5))
     o.por(cx, 13, cz, S("campfire", lit=True, facing="south", signal_fire=True, waterlogged=False))
     for x0, y0, z0 in corpo:
         if y0 == 13 and (x0, z0) != (cx, cz):
-            o.por(x0, 14, z0, S("cobblestone_wall"))
+            o.por(x0, 14, z0, S(f"{cor['fino']}_wall"))
     dg.musgo_na_base(o)
     dg.mato_no_pe(o, [(x0 + i, z0 + j) for x0, z0 in casa.parede | torre for i, j in ((1, 0), (-1, 0), (0, -1), (0, 1))
                       if (x0 + i, z0 + j) not in casa.colunas | torre | alpendre], chance=0.4)

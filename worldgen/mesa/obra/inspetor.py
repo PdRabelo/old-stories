@@ -507,6 +507,8 @@ class Inspetor:
                 self.terreno.add(p)
         obra = [p for p, s in o.b.items() if s.name != AR]
         xs, ys, zs = zip(*obra)
+        self.vistas: set = set()
+        self.andares = set(getattr(o, "pisos", None) or ())                  # a varanda da torre e o tabuleiro da ponte: chão a céu aberto
         self.lo = (min(xs) - 3, min(ys) - 2, min(zs) - 3)
         self.hi = (max(xs) + 3, max(ys) + 3, max(zs) + 3)
         if not o.terreno:                                   # bancada plana: grama no chão de cada coluna
@@ -577,14 +579,21 @@ class Inspetor:
         """De corpo inteiro debaixo d'água não se anda, nem se bate a cabeça, nem faz escuro: nada-se."""
         return (x, z) in self.agua_em and h // 2 < self.o.nivel_agua
 
+    def de_longe(self, x, y, z) -> bool:
+        """A beirada que só se vê (Obra.so_de_ver)."""
+        return any(x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1 for (x0, y0, z0, x1, y1, z1), _ in self.o.de_ver)
+
     def valido(self, x, h, z) -> bool:
         if self.submerso(x, h, z) or not self.de_pe(x, h, z):
+            return False
+        if self.de_longe(x, h // 2, z):
+            self.vistas.add((x, h, z))
             return False
         chao = self.o.g(x, z)
         if (x, z) in self.agua_em:
             chao = max(chao, self.o.nivel_agua)              # em cima d'água, o convés e o cais são o chão
-        if not self.coberto(x, h, z) and h // 2 > chao + 2:
-            return False                                     # ao ar livre, longe do chão: telhado, peitoril
+        if not self.coberto(x, h, z) and h // 2 > chao + 2 and (h + 1) // 2 not in self.andares and (x, (h + 1) // 2, z) not in self.o.passeio:
+            return False                                     # ao ar livre, longe do chão: telhado, peitoril (menos no andar que a obra declara)
         return True
 
     def passos(self, p, pulo=False):
@@ -1066,7 +1075,7 @@ class Inspetor:
             if not s.name.endswith("_stairs") or s.get("half") != "bottom" or (x, y, z) in self.terreno:
                 continue
             h = 2 * y + 2
-            if not self.coberto(x, h, z) or self.submerso(x, h, z):
+            if not self.coberto(x, h, z) or self.submerso(x, h, z) or self.de_longe(x, y + 1, z):
                 continue
             livres = 0
             while livres < 4 and self.livre(x, h + livres, z):
@@ -1083,6 +1092,8 @@ class Inspetor:
         self.escuro()
         self.portas()
         self.cabeca()
+        if self.vistas:
+            self.rel.info.append(f"só de ver: {len(self.vistas)} posição(ões) em beiradas declaradas (" + "; ".join(sorted({m for _, m in self.o.de_ver})) + ")")
         if not self.o.comodos:
             self.rel.info.append("sem cômodos declarados (o.comodo): invasão e teto baixo não verificados")
         if self.f.desconhecidas:

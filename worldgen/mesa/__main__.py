@@ -22,6 +22,9 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa ladrilhos <fonte>  a vista isométrica em ladrilhos presos ao mundo
   python -m mesa obra <id>          constrói construcoes/<id>.py: template .nbt + folha do olho (E2)
   python -m mesa obra <id> --jogo   ... e a maquete com o terreno de teste no save, para /place template
+  python -m mesa paleta <bloco>     o que combina com ele pela cor da textura, não pelo nome: o que se mistura e o que desenha linha
+  python -m mesa paleta --obra <id> onde a obra troca de cor: na quebra da forma, em linha ou em remendo, e por quais blocos
+  python -m mesa quadra             os estudos lado a lado no campo de teste do ensaio, com fotos; --instalar leva ao save dele
   python -m mesa inspecionar <id>   o inspetor da obra: caminho, soltos, invasão, escuro, portas, cabeça
   python -m mesa terreno            monta o terreno e o rio (E3): out/terreno/mapa.png e iso.png
   python -m mesa terreno --exportar ... e escreve o pacote de mundo no save da vitrine (servidor desligado)
@@ -153,6 +156,48 @@ def _obra(a) -> int:
         extra = f"; aproximados {info['aproximados']}, não desenhados {info['faltando']}"
     print(f"{p}  ({info['tamanho'][0]}x{info['tamanho'][1]}x{info['tamanho'][2]}, "
           f"{len(info['andares'])} andar(es), frente {info['frente']}{extra})")
+    return 0
+
+
+def _paleta(a) -> int:
+    from .obra import paleta as pl
+    if a.medir:
+        c = pl.medir()
+        pl.ARQUIVO.write_text("{\n" + ",\n".join(f'"{k}": {json.dumps(v)}' for k, v in sorted(c.items())) + "\n}\n", encoding="utf-8", newline="\n")
+        print(f"{pl.ARQUIVO}: {len(c)} blocos")
+        return 0
+    curto = lambda n: n.removeprefix("minecraft:").removeprefix("oldstories:")
+    if a.obra:
+        from . import obra as ob
+        nome, _, pal = a.obra.partition(":")
+        arq = distritos.obra(pasta_vitrine(a.vitrine), nome)
+        if not arq.exists():
+            print(f"ERRO: {arq} não existe")
+            return 1
+        o, _ = ob.construir(arq, pal or None)
+        c = pl.costuras(o.b)
+        print(f"{a.obra}: contraste {c['contraste']:g} · quebra {c['quebra']:.0%}, linha {c['linha']:.0%}, campo {c['campo']:.0%}, remendo {c['mancha']:.0%} "
+              f"({c['manchas']:g} por 100 faces)")
+        for x, y, d in c["pares"]:
+            print(f"  remendo de {curto(x)} com {curto(y)}: {d}")
+        for k, t in pl.temperatura(o.b).items():
+            if t:
+                print(f"  {k}: claridade {t[0]:.0f}, {'quente' if t[2] > 6 else 'fria' if t[2] < 2 else 'neutra'} ({t[2]:+.0f})")
+        return 0
+    if not a.bloco or pl.cor(a.bloco[0]) is None:
+        print("ERRO: diga um bloco de cubo inteiro, ou --obra <id>" + (f" (não conheço {a.bloco[0]})" if a.bloco else ""))
+        return 1
+    L, _, b, g = pl.cor(a.bloco[0])
+    print(f"{a.bloco[0]}: claridade {L:.0f}, {'quente' if b > 6 else 'fria' if b < 2 else 'neutra'} ({b:+.0f}), grão {g:.0f}")
+    for outro in a.bloco[1:]:
+        d = pl.distancia(a.bloco[0], outro)
+        print(f"  com {outro}: {d:.0f}  ({'o mesmo material' if d <= pl.PARECIDO else 'outro material' if d >= pl.OUTRO else 'nem um nem outro: vira remendo'})")
+    if len(a.bloco) == 1:
+        peca = lambda n: "*" if pl._tem_escada(n) else ""
+        print("mistura com ele (* tem escada):", ", ".join(f"{curto(n)}{peca(n)} {d:.0f}" for d, n in [t for t in pl.perto(a.bloco[0]) if "waxed" not in t[1]][:a.limite]))
+        claro, escuro = ([n for _, n in pl.linha(a.bloco[0]) if (pl.cor(n)[0] > L) == s and "waxed" not in n and pl._tem_escada(n)][:a.limite] for s in (True, False))
+        print("linha clara sobre ele:", ", ".join(map(curto, claro)) or "nada")
+        print("linha escura sobre ele:", ", ".join(map(curto, escuro)) or "nada")
     return 0
 
 
@@ -928,6 +973,17 @@ def main(argv=None) -> int:
     p.add_argument("--acima", type=float, default=2)
     p.add_argument("--visao", type=int, default=16)
     p.add_argument("--sem-vegetacao", action="store_true", help="com --fonte montar: sem chão por área nem árvores")
+    p = sub.add_parser("paleta", help="o que combina com um bloco pela cor da textura; --obra mede onde uma obra troca de cor")
+    p.add_argument("bloco", nargs="*", help="um bloco (o que combina com ele) ou mais (a distância do primeiro aos outros)")
+    p.add_argument("--obra", default=None, help="o id de uma construção, ou id:paleta")
+    p.add_argument("--medir", action="store_true", help="refaz o cores.json das texturas do jogo e do mod")
+    p.add_argument("--limite", type=int, default=12)
+    p = sub.add_parser("quadra", help="os estudos lado a lado no campo de teste do ensaio (vitrines/ensaio/quadra.yaml), com fotos")
+    p.add_argument("--so", nargs="+", help="fotografa só estas obras (todas são postas)")
+    p.add_argument("--vistas", nargs="+", help="só estas câmeras de cada obra (rua, alto, noite...)")
+    p.add_argument("--shaders", action="store_true", help="com o Iris e o pacote de shaders do run/")
+    p.add_argument("--sem-fotos", action="store_true", help="só assenta (com --instalar)")
+    p.add_argument("--instalar", action="store_true", help="grava o campo no save do ensaio (servidor desligado)")
     p = sub.add_parser("testar", help="a suíte inteira, repartida em processos")
     p.add_argument("--processos", type=int, help="quantos lado a lado (padrão: metade dos núcleos lógicos, até 6)")
     p.add_argument("-k", dest="filtro", help="o -k do pytest")
@@ -1076,6 +1132,15 @@ def main(argv=None) -> int:
         return _terreno(a, v)
     if a.cmd == "instalar":
         return _instalar(a, v)
+    if a.cmd == "paleta":
+        return _paleta(a)
+    if a.cmd == "quadra":
+        from . import quadra
+        try:
+            return quadra.rodar(v, a.so, a.vistas, a.shaders, a.instalar, a.sem_fotos)
+        except quadra.ErroQuadra as e:
+            print(f"ERRO: {e}")
+            return 1
     if a.cmd == "foto":
         from .foto import ErroFoto, rodar
         avulsa = {"id": a.nome, "de": a.de, "para": a.para, "acima": a.acima, "visao": a.visao,

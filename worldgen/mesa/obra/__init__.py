@@ -27,10 +27,14 @@ def carregar_modulo(arquivo: Path):
 ARQUIVO: Path | None = None
 
 
-def construir(arquivo: Path) -> tuple[Obra, dict]:
-    """Roda o arquivo da construção e devolve (obra, blocos acabados sem ar)."""
+def construir(arquivo: Path, paleta: str | None = None) -> tuple[Obra, dict]:
+    """Roda o arquivo da construção e devolve (obra, blocos acabados sem ar). paleta: uma das `PALETAS` do arquivo (padrão: a `PALETA` dele)."""
     global ARQUIVO
     mod = carregar_modulo(arquivo)
+    if paleta:
+        if paleta not in getattr(mod, "PALETAS", {}):
+            raise ValueError(f"{arquivo.stem} não tem a paleta '{paleta}' (há: {', '.join(getattr(mod, 'PALETAS', {})) or 'nenhuma'})")
+        mod.PALETA = paleta
     antes, ARQUIVO = ARQUIVO, Path(arquivo)
     try:
         obra = mod.construir()

@@ -170,6 +170,11 @@ só para passar sem aviso, e não aceite aviso sem verificar a causa.
   torto. A ferramenta é `mesa/obra/forma.py`; o repertório (tirado do Wynncraft), os três estudos e o que se aprendeu estão em `docs/MESA_OBRA.md`,
   "Casa que não é caixa". A forma sai de quem mora e do que aconteceu com a casa, nunca de "vamos fazer uma redonda". `mesa repeticao <lugar>` mostra
   a leitura de cada casa e avisa quando nenhuma sai da caixa.
+- **Escolha o bloco pela cor, não pelo nome** (queixa do usuário, 2026-12-31). Um campo (água de telhado, pano de parede) é de uma cor só; a variedade dele é
+  relevo. `mesa paleta <bloco>` diz o que mistura e o que desenha linha; `mesa paleta --obra <id>` acha os remendos. Manchas e remendos no telhado valem
+  entre tons vizinhos. Contraste forte, só onde a forma quebra. Ofereça duas paletas (`PALETAS` no arquivo) quando a obra for marcante.
+- **Obra maior que casa** (torre, ponte, muralha, portão): `mesa/obra/porte.py` e "Obra grande" em `docs/MESA_OBRA.md`. Uma ideia que se lê de longe, metade
+  da altura calma, pilar com fundo de verdade, e coisas do tamanho de gente penduradas nela.
 - **Portas:** confira `facing` e `hinge` de TODA porta antes de entregar. Porta dupla tem as dobradiças nas pontas externas e abre
   para os lados; duas `porta()` lado a lado com as dobradiças trocadas abrem para o meio (erro visto na casa do u0012).
 - **Blocos do mod:** antes de desenhar, liste `src/main/resources/assets/oldstories/blockstates/` e os papéis em

@@ -219,6 +219,8 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Recolher | `mesa recolher` | Seção 4 | |
 | Censo | `mesa censo <lugar> [--criar]` | Seção 5 | Não julga se o texto é bom |
 | Repetição | `mesa repeticao [lugar]` | Compara planta, telhado, material e código; girar, espelhar, repintar ou mudar o tamanho não disfarça. Avisa também quando nenhuma casa do lugar sai da caixa | Só avisa; o olho é do crítico |
+| Cor | `mesa paleta <bloco>`, `mesa paleta --obra <id>` ([`MESA_OBRA.md`](MESA_OBRA.md), "Cor e textura") | O que combina com um bloco pela textura, não pelo nome; onde a obra troca de cor na quebra da forma e onde é remendo | Não vê luz nem sombra; ruína sempre parece remendo |
+| Quadra | `mesa --vitrine ensaio quadra [--instalar]` | Os estudos lado a lado no mundo de teste, com fotos, para andar entre eles e escolher | Só o campo do ensaio |
 | Cenas | `mesa cenas [folha, sugerir, ver <versão>]` | Propõe lugares por motivo; `ver` confere e fotografa uma versão na bancada em 15 s | Não diz se é bonita |
 | Lugar | `mesa conferir <lugar> [--fotos]`, skill `/lugar` ([`LUGAR_METODO.md`](LUGAR_METODO.md)) | Do conceito ao lugar: leis do mundo montado, contas do que se vê, planta e fotos num comando. As leis travam o `construir` | Conta onde e quanto; não julga beleza |
 | Mundo e regiões | `mundo/mundo.yaml` | Seção 3 | |
@@ -249,6 +251,8 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Escolher onde fica um lugar | `mesa lote`, `mesa marcas` | O chão de verdade na ficha, não o do mapa |
 | Pensar numa vila | `mesa censo <lugar>` | Quem compra de quem; ninguém sobrando |
 | Escrever uma casa | `mesa obra <id>`, `mesa inspecionar <id>` | A folha por fora e por dentro; o teste das três perguntas (seção 5) |
+| Escolher os blocos de uma obra | `mesa paleta <bloco>`, depois `mesa paleta --obra <id>` | Cada campo tem uma cor? O contraste está nas linhas da forma? |
+| Desenhar uma torre, ponte, muralha ou portão | `mesa/obra/porte.py` e "Obra grande" em [`MESA_OBRA.md`](MESA_OBRA.md) | De longe, se lê a ideia num segundo? De perto, há algo do tamanho de gente? |
 | Terminar uma rua | `mesa repeticao <lugar>`, `mesa foto` da rua | A rua inteira de uma vez, na altura do olho |
 | Fechar casas e estradas de um distrito | `mesa cenas sugerir`, `mesa cenas folha` | Aceite as que contam algo dali; apague as que só enchem. Falta cena no lugar? Crie em `worldgen/cenas/` |
 | Entregar qualquer coisa | `mesa validar` | Sem erro novo |

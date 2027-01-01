@@ -13,6 +13,8 @@ python -m mesa obra ferraria            # constrói, grava o template e a folha 
 python -m mesa obra ferraria --so-nbt   # só o template
 python -m mesa obra ferraria --jogo     # também a maquete para ver no jogo (abaixo)
 python -m mesa inspecionar ferraria     # só o inspetor (caminho, soltos, invasão, escuro, portas, cabeça)
+python -m mesa paleta mud_bricks        # o que combina com um bloco pela cor da textura; --obra <id> acha os remendos
+python -m mesa --vitrine ensaio quadra --shaders --instalar    # os estudos lado a lado no mundo de teste, com fotos
 ```
 
 O `obra` roda o inspetor no fim (`--sem-inspetor` desliga). A obra só vai ao usuário com o inspetor limpo ou com
@@ -54,7 +56,9 @@ autocrítica escrita → mais uma passada → mostrar. O `estado` no `.yaml` aco
 | `desgaste.py` | musgo na base, rachaduras, fuligem, telhas remendadas, hera, mato no pé da parede, chão gasto em manchas |
 | `telhado.py` | **telhado por volumes**: a obra descreve os corpos (duas águas, quatro águas, uma água, pirâmide, cone), com perfil (reto, baixo, sino, íngreme, torre ou uma lista de passos), telha e pontas levantadas; o kit junta pela maior altura e assenta escada, laje, enchimento e forro, com rincão, espigão e cumeeira cruzada saindo sozinhos; contorno numa família de pedra nas bordas pedidas (empena, cumeeira, espigão, beiral) |
 | `forma.py` | **casa que não é caixa**: planta por uma linha que curva, telhado por curvas (beiral, cumeeira, corte de lado), corpos de rodelas empilhadas (bico torto, forno, agulha). Entra no mesmo `Telhado`. Veja a seção abaixo |
-| `detalhe.py` | variedade de material e **quanto a obra é de caixa** (telhado nas quatro direções, contorno em reta); aparece em `mesa cenas ver` e `mesa repeticao` |
+| `porte.py` | **obra grande que não é casa** (torre, ponte, muralha): uma pele com pilares, cornija, pé e coroa. Veja "Obra grande" |
+| `paleta.py` | **a cor do bloco, medida da textura**: o que se mistura, o que desenha linha, e onde a obra troca de cor sem motivo. Veja "Cor e textura" |
+| `detalhe.py` | a linha que resume cor, variedade de material e **quanto a obra é de caixa**; aparece em `mesa obra`, `mesa cenas ver` e `mesa repeticao` |
 | `inspetor.py` | o inspetor: anda pela obra com as formas dos modelos (caminho de ida e volta, alvos, andares), acha o que o jogo derruba, o que fica sem contato, fresta e peça que atravessa, invasão de cômodo, escuro, portas e cabeça |
 | `encaixe.py` | terreno de teste (só para o olho), fundação que desce até o chão e corta o morro, patamar com arrimo, escada que desce o barranco, estacas |
 | `provas/` | versões antigas guardadas para comparar (`ferraria_v1.py`) |
@@ -142,7 +146,78 @@ torre com agulha). São exemplos do que dá para fazer, não moldes: a forma nas
 - **O que a ficha promete tem de estar na foto.** "De noite são as plantas que iluminam a estufa" pedia nepentes acesas lá dentro.
 
 Ver no jogo sem pôr no mapa: `mesa --vitrine campina foto --obra <id> [<id>...] --em X Z --shaders` (estúdio, ~50 s para abrir e 3 s por vista).
-`--em` é um chão plano e sem árvore; na Campina, `1420 2664` serve.
+`--em` é um chão plano e sem árvore; na Campina, `1420 2664` serve. Para andar entre todos eles no mundo de teste, veja "A quadra".
+
+## Cor e textura (`paleta.py`, 2026-12-31)
+
+O usuário, sobre os três estudos: "parece que muitas vezes você faz uma combinação semântica da função/nome daquele bloco mais do que uma combinação
+estética". Medido contra recortes do mapa do Wynncraft, ele tinha razão, e o defeito tem nome:
+
+- **O contraste é parecido; o lugar dele é outro.** Lá, um campo de telhado é de **uma cor só** (a claridade varia de 1,5 a 4 pontos). Nos nossos
+  variava de 6 a 12, porque bétula, carvalho e abeto são "madeira clara" no nome e três cores no olho (16 a 34 pontos de distância).
+- **A variedade vem do relevo**, não do bloco: fiada que sobrepõe, telha que cedeu, costela que salta. O mesmo material na sombra já são dois tons.
+- **O contraste forte fica nas linhas onde a forma quebra:** cumeeira, beiral, costela, quina. No meio de uma face lisa ele é remendo.
+- **A parede tem três fundos:** o esteio na frente, o pano atrás, a janela mais atrás. Parede num plano só lê reta mesmo com textura boa.
+- **Um acento vivo, pequeno** (o cobre, o vitral), e a mesma temperatura no resto. A pedra do jogo é fria (b perto de 0) e a deles é quente (+11):
+  por isso a nossa briga com madeira laranja. Até haver pedra quente, barro, arenito e tufo ligam melhor com abeto do que o tijolo de pedra.
+
+`mesa paleta <bloco>` lista o que **mistura** (distância até 7) e o que **desenha linha** (claridade a 15 pontos ou mais). Entre 7 e 15 não é nem um nem
+outro: vira remendo. `mesa paleta --obra <id>[:paleta]` diz quanto do contraste cai em quebra, linha, campo e remendo, e os três pares que mais remendam.
+
+| Remendos por 100 faces | |
+|---|---|
+| Vila do Minecraft (mediana) | 1,1 |
+| Casas aprovadas do `ensaio` | 6 a 8 |
+| Os três estudos, antes e depois | botica 10,2 → 3,5 · calafate 11,7 → 5,2 · olaria 13,7 → 6,7 |
+| Santuário afundado (elogiado), `casa_palafita` | 10,4 e 17,4 |
+
+**É pergunta, não porteiro.** O santuário é ruína, e ruína é remendo por ofício. E a conta não vê tudo: no calafate ela acusava o par carvalho escuro com
+abeto, eu li como pouco, e foi a foto com sombra que mostrou o retalho. Nem vê
+a trama: o mosaico de bambu tem a cor média da palha, e no telhado da olaria virou cesto mostarda. Bétula resolveu. A conta escolhe os candidatos; a
+foto escolhe o bloco.
+
+**Duas paletas por estudo** (`PALETAS` no arquivo, `PALETA` a padrão): uma obra, duas leituras de cor, para o usuário escolher vendo.
+
+## Obra grande (`porte.py`, 2026-12-31)
+
+Estudo das obras grandes do Wynncraft (a represa, a torre de tambor, a torre da amnésia, as torres de Cinfras, a grande ponte). O que elas têm em comum:
+
+1. **Uma ideia só**, que se lê num segundo de longe. "Uma tocha de pedra." "Um dorso com uma torre em cima."
+2. **Metade da altura é calma.** Um fuste escuro e liso. A riqueza fica nas passagens: o pé, a cornija, a coroa.
+3. **Vão repetido com fundo de verdade.** Pilar claro de 3 blocos a cada 5 a 7, e a parede escura 2 atrás dele.
+4. **A cornija ondula em volta de cada pilar**, com uma linha de cor viva só no lábio. Três famílias de material e um acento.
+5. **O que é do tamanho de gente fica pendurado nela** (a casinha, o guincho, a escada). É o que dá a escala e quebra a simetria.
+6. **O pé se desfaz em rocha**, e o piso grande é de manchas largas de tons vizinhos, nunca bloco sorteado.
+
+A ferramenta é uma **pele**: cada coluna sabe onde está ao longo da face, quanto está para fora dela e a que distância está do pilar mais próximo.
+`Tambor` (corpo redondo), `Lados` (ponte, muralha, sobre uma `Espinha`) e `Quadra` (corpo de quina) são três peles com a mesma conta.
+
+```python
+T = Tambor(0, 0, 9.5, pilares=9, giro=110)
+relevo = lambda v, y: 1.2 if v.u < 1.6 else -0.8                            # até que distância da linha há bloco: o pilar salta, o pano recua
+fuste = vestir(o, T, T.colunas(14), 0, 37, relevo, lambda v, y, r: "mud_brick" if v.u < 1.6 else "dark_oak", oco=3)
+chanfrar(o, fuste)                                                          # degrau de um bloco vira escada: a mísula, a água do pé
+```
+
+Ao lado: `remate` (pináculo), `manchas` e `degrade` (piso e parede em placas), `rocha` (o pé), `caracol` (escada por dentro), `arco`.
+
+**Os dois estudos** (`vitrines/ensaio/construcoes/`, fora do mapa): `torre_do_sinal` (78 de altura, sobe-se da porta ao cesto do fogo) e
+`ponte_do_pedagio` (100 de comprimento, cinco arcos desiguais, torre com mirante e quatro casinhas penduradas).
+
+**O que se aprendeu fazendo:**
+
+- **Vão raso some.** Com a parede 1 atrás do pilar, a 40 blocos só se via um cilindro. Com 2 atrás e 3 de largura, os pilares aparecem.
+- **Simetria inteira lê como peça de xadrez.** A garra que partiu, a casinha de um lado só, o guincho do outro: três quebras bastaram.
+- **O parapeito não pode seguir o degrau do piso**, ou atravessa o tabuleiro. Ele acompanha a largura, não a altura.
+- **O bloco vivo pede limite.** O cobre é a linha do lábio, com 1 de altura. Na mísula embaixo dele volta a pedra.
+- **O terreno faz parte.** O rio reto com barranco em listras entregava a bancada, mesmo com a ponte boa.
+- **No inspetor:** `o.pisos` para o andar a céu aberto, `o.passeio` para o tabuleiro, `o.so_de_ver(caixa, motivo)` para a cornija que ninguém pisa.
+
+## A quadra (`mesa --vitrine ensaio quadra`, 2026-12-31)
+
+O `ensaio` tem um campo plano de 256 × 256 fora da vitrine (x 1088 a 1343, z -128 a 127). `vitrines/ensaio/quadra.yaml` diz que estudo fica onde e com
+que paleta. O comando põe tudo no estúdio e fotografa; `--instalar` leva só as regiões do campo ao save do ensaio e se recusa a trocar arquivo que ele
+mesmo não escreveu. Opções: `--so <ids>`, `--vistas rua noite ...`, `--shaders`, `--sem-fotos`. No jogo: `/tp 1216 80 0`.
 
 ## Lições da ferraria
 

@@ -151,6 +151,13 @@ class Obra:
         self.invasoes: list[tuple[str, tuple[int, int, int], str]] = []
         # por onde se entra quando não é pelo chão em volta: a folha que encosta no bordo, o bote. (x, y dos pés, z)
         self.chegadas: list[tuple[int, int, int]] = []
+        # no campo de teste do jogo: o y do chão em volta (a torre nasce da rocha, mais alta que ele) e se o terreno de teste vai junto
+        # (sem o vale, a ponte não é ponte)
+        self.campo = -1
+        self.leva_terreno = False
+        # obra grande: o que se anda a céu aberto longe do chão (o tabuleiro da ponte) e a beirada que só se vê de longe
+        self.passeio: set[tuple[int, int, int]] = set()
+        self.de_ver: list[tuple[tuple[int, int, int, int, int, int], str]] = []
         self._atual: str | None = None                  # o cômodo do `with o.em(nome)` em curso
         # postos: onde um NPC fica de pé na obra (atrás do balcão, na porta da oficina). nome -> (x, y, z, olhar);
         # y = o bloco dos pés. A história põe o NPC do ocupante no posto (mesa/postos.py, HISTORIA_MODELO.md 9)
@@ -279,6 +286,11 @@ class Obra:
         """Aqui se chega por fora, sem pisar no chão da obra (de uma folha, de um bote, a nado). O inspetor anda a partir dali; quem
         prova que se chega de verdade é a conta do lugar (`mesa avaliar`, `mesa pontos`)."""
         self.chegadas.append((int(x), int(y), int(z)))
+
+    def so_de_ver(self, x0, y0, z0, x1, y1, z1, motivo: str):
+        """Beirada de obra grande (o pé do pilar, o beiral da cornija): dá para ficar de pé, mas ninguém anda ali. O inspetor não cobra
+        caminho nem luz dentro da caixa, e escreve o motivo. Nunca sobre cômodo ou pista."""
+        self.de_ver.append(((min(x0, x1), min(y0, y1), min(z0, z1), max(x0, x1), max(y0, y1), max(z0, z1)), motivo))
 
     def aceitar(self, chave: str, motivo: str):
         """Aceita um aviso do inspetor (a chave que ele imprime), com o motivo escrito."""

@@ -1,0 +1,11 @@
+# Estudo de porte (2026-12-31, docs/MESA_OBRA.md "Obra grande"): ainda não está em lugar nenhum do mapa.
+id: torre_do_sinal
+lugar: lugar:bancada
+funcao: marco
+gerador: arquivo
+estado: ficha
+solitaria: true            # o faroleiro entra junto com o lugar de verdade (CAMPINA_ESCULTURA.md, 76)
+assinatura: uma tocha de pedra; em cima, garras escuras em volta da lenha apagada
+singular: >-
+  a casinha do faroleiro pendurada no meio do fuste, o guincho que iça a lenha por fora, e a garra que partiu
+ligacoes: []

@@ -212,12 +212,26 @@ class Telhado:
                     o.por(x, fundo, z, v.forro)
             self.fundo[(x, z)] = fundo
         self._resolver_escadas(o)
+        self._esconder_forro(o, troca if troca_enchimento else None)
         if contorno:
             self._contorno(o, contorno, onde, cap)
         for v in self.volumes:
             if v.pontas:
                 self._pontas(o, v, contorno or v.telha)
         return self
+
+    def _esconder_forro(self, o: Obra, troca=None):
+        """O forro que aparece por cima, no vão da escada vizinha que está de costas para ele, vira telha."""
+        for (x, z), y in self.fundo.items():
+            v = self.dono[(x, z)]
+            if not v.veda_meia or v.forro is None or o.get(x, y, z) != v.forro:
+                continue
+            for d, (dx, dz) in DIRS.items():
+                n = o.get(x + dx, y, z + dz)
+                if self.peca.get((x + dx, z + dz)) == y and n is not None and n.name.endswith("_stairs") and dict(n.props)["facing"] != OPOSTO[d]:
+                    miolo = S(cheio(v.telha_em(x, z)))
+                    o.por(x, y, z, troca(x, y, z, miolo) if troca else miolo)
+                    break
 
     def _diagonal_acima(self, x, z, t):
         """Canto de fora (espigão, canto do beiral): nenhum vizinho reto sobe, mas a diagonal sobe."""

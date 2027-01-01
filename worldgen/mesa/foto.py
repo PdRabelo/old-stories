@@ -144,54 +144,73 @@ VAO_OBRAS = 14                   # blocos de grama entre uma obra e a próxima
 
 
 def _do_entorno(o, margem: int = 5):
-    """A maquete só com as colunas a até `margem` da obra: o resto do terreno de teste taparia o campo de verdade."""
+    """A maquete só com as colunas a até `margem` da obra: o resto do terreno de teste taparia o campo de verdade. A obra que leva o
+    terreno junto (`Obra.leva_terreno`, a ponte com o vale dela) vai inteira, e sem o ar lá do alto, que o campo já tem."""
     from .obra import maquete
     t = maquete(o)
-    perto = {(x + i, z + j) for x, y, z in o.b if y >= 1 for i in range(-margem, margem + 1) for j in range(-margem, margem + 1)}
+    if o.leva_terreno:
+        alto = o.campo + 4
+        for p in [p for p, s in t.blocks.items() if p[1] > alto and s.name == "minecraft:air"]:
+            del t.blocks[p]
+        return t
+    perto = {(x + i, z + j) for x, y, z in o.b if y > o.campo + 1 for i in range(-margem, margem + 1) for j in range(-margem, margem + 1)}
     caminho = {(x, z) for x, _, z in o.b}
     for p in [p for p in t.blocks if (p[0], p[2]) not in perto and (p[0], p[2]) not in caminho]:
         del t.blocks[p]
     return t
 
 
-def por_obras(e: "Estudio", ids: list[str], em: tuple[int, int]) -> list[Ponto]:
-    """Assenta as obras em fila para leste a partir de `em` (local) e devolve as câmeras delas."""
+def assentar(e: "Estudio", nome: str, canto: tuple[int, int], paleta: str | None = None, chao: float | None = None) -> tuple[list[Ponto], int]:
+    """Assenta uma obra com o canto noroeste em `canto` (local) e devolve as câmeras dela e o x (local) onde ela acaba. chao: o y do
+    primeiro ar do campo, se já se sabe (um campo plano)."""
     from .cenas import arquivo
     from .distritos import obra as construcao
     from .obra import DATA_VERSION, carregar_modulo, construir
     pasta = e.s.mundo / "generated" / "oldstories" / "structures" / "bancada"
     pasta.mkdir(parents=True, exist_ok=True)
+    arq = arquivo(nome) or construcao(mundo.RAIZ / "vitrines" / "ensaio", nome)
+    if arq is None or not arq.exists():
+        raise ErroFoto(f"não há construção {nome}")
+    o, _ = construir(arq, paleta)
+    t = _do_entorno(o)
+    xs, ys, zs = zip(*t.blocks)
+    rotulo = nome + (f"_{paleta}" if paleta else "")
+    (pasta / f"{rotulo}.nbt").write_bytes(t.to_nbt(DATA_VERSION))
+    ox, oz = canto[0] - min(xs), canto[1]                                      # a origem da obra, local
+    wx, wz = (int(c) for c in e.v.mundo(ox, oz))
+    y0 = round(e.topo(wx, wz) if chao is None else chao) - o.campo - 1         # o y=0 da obra
+    a, b, c, d = wx + min(xs), wz + min(zs), wx + max(xs), wz + max(zs)
+    for i in range(a >> 4, (c >> 4) + 1, 8):                                   # o comando aceita 256 chunks por vez
+        for j in range(b >> 4, (d >> 4) + 1, 8):
+            e.s.cmd(f"forceload add {i * 16} {j * 16} {min(i + 7, c >> 4) * 16} {min(j + 7, d >> 4) * 16}")
+    r = ""
+    for _ in range(120):
+        r = e.s.cmd(f"place template oldstories:bancada/{rotulo} {a} {y0 + min(ys)} {b}")
+        if "not loaded" not in r and "carregad" not in r:
+            break
+        time.sleep(0.5)
+    print(f"  {rotulo} em ({ox}, {y0}, {oz}): {r.strip()[:120]}", flush=True)
+    dentro = {(px, pz) for px, _, pz in t.blocks}
+    ps = []
+    for v_, q in (getattr(carregar_modulo(arq), "VISTAS", None) or {}).items():
+        cx, cz = float(q["olho"][0]), float(q["olho"][2])
+        pe = y0 + q["olho"][1] - 1.62
+        if (math.floor(cx), math.floor(cz)) not in dentro:                     # no campo de verdade a câmera não entra no morro nem no capim
+            pe = max(pe, (e.topo(*(math.floor(k) for k in e.v.mundo(ox + cx, oz + cz))) if chao is None else chao) + 0.6)
+        ps.append(Ponto(f"{rotulo}_{v_}", (ox + cx, oz + cz), pe, 0,
+                        (ox + float(q["alvo"][0]), y0 + q["alvo"][1], oz + float(q["alvo"][2])),
+                        HORAS["noite" if q.get("noite") else "manha"], 12, int(q.get("fov", 70)), rotulo))
+    return ps, ox + max(xs)
+
+
+def por_obras(e: "Estudio", ids: list[str], em: tuple[int, int]) -> list[Ponto]:
+    """Assenta as obras em fila para leste a partir de `em` (local) e devolve as câmeras delas. Cada id pode levar a paleta: `botica:verde`."""
     ps, x = [], em[0]
     for nome in ids:
-        arq = arquivo(nome) or construcao(mundo.RAIZ / "vitrines" / "ensaio", nome)
-        if arq is None or not arq.exists():
-            raise ErroFoto(f"não há construção {nome}")
-        o, _ = construir(arq)
-        t = _do_entorno(o)
-        xs, ys, zs = zip(*t.blocks)
-        (pasta / f"{nome}.nbt").write_bytes(t.to_nbt(DATA_VERSION))
-        ox, oz = x - min(xs), em[1]                                            # a origem da obra, local
-        wx, wz = (int(c) for c in e.v.mundo(ox, oz))
-        y0 = round(e.topo(wx, wz))                                             # o primeiro ar: o y=0 da obra
-        a, b, c, d = wx + min(xs), wz + min(zs), wx + max(xs), wz + max(zs)
-        e.s.cmd(f"forceload add {a} {b} {c} {d}")
-        r = ""
-        for _ in range(60):
-            r = e.s.cmd(f"place template oldstories:bancada/{nome} {a} {y0 + min(ys)} {b}")
-            if "not loaded" not in r and "carregad" not in r:
-                break
-            time.sleep(0.5)
-        print(f"  {nome} em ({ox}, {y0}, {oz}): {r.strip()[:120]}", flush=True)
-        dentro = {(px, pz) for px, _, pz in t.blocks}
-        for v_, q in (getattr(carregar_modulo(arq), "VISTAS", None) or {}).items():
-            cx, cz = float(q["olho"][0]), float(q["olho"][2])
-            pe = y0 + q["olho"][1] - 1.62
-            if (math.floor(cx), math.floor(cz)) not in dentro:                # no campo de verdade a câmera não entra no morro nem no capim
-                pe = max(pe, e.topo(*(math.floor(c) for c in e.v.mundo(ox + cx, oz + cz))) + 0.6)
-            ps.append(Ponto(f"{nome}_{v_}", (ox + cx, oz + cz), pe, 0,
-                            (ox + float(q["alvo"][0]), y0 + q["alvo"][1], oz + float(q["alvo"][2])),
-                            HORAS["noite" if q.get("noite") else "manha"], 12, int(q.get("fov", 70)), nome))
-        x = ox + max(xs) + 1 + VAO_OBRAS
+        nome, _, paleta = nome.partition(":")
+        mais, fim = assentar(e, nome, (x, em[1]), paleta or None)
+        ps += mais
+        x = fim + 1 + VAO_OBRAS
     time.sleep(2)                                                              # o cliente recebe os blocos
     return ps
 

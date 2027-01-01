@@ -16,14 +16,22 @@ import math
 
 from mesa.obra import desgaste as dg
 from mesa.obra.encaixe import terreno_de_teste
-from mesa.obra.forma import Cobertura, Espinha, Faixa, Fatias, Planta, beirada, firmar
-from mesa.obra.kit import Obra, S, mistura, papel
+from mesa.obra.forma import Cobertura, Espinha, Fatias, Planta, beirada, firmar
+from mesa.obra.kit import Obra, S, papel
 from mesa.obra.modulos import janela, porta
-from mesa.obra.telhado import Telhado
+from mesa.obra.telhado import Telhado, cheio
 
 FORNO = (11.0, -2.0)
 PORTA, JANELA = (-3, 6), (-7, 1)             # a porta no meio do trecho reto do sul; a janela da roda, no do oeste
 BOCA = (11, 2)                                # por onde entra a louça crua
+
+# Duas paletas, para o usuário escolher. Cada superfície tem uma cor; a linha é de outra claridade; o relevo faz o resto.
+# O campo claro já foi mosaico de bambu: a cor média servia, e no jogo virava mostarda com trama de cesto.
+PALETAS = {
+    "palha": dict(campo="birch", linha="spruce", esteio="stripped_spruce_log", cinta="deepslate_tile"),                    # a palha deste ano
+    "velha": dict(campo="oak", linha="dark_oak", esteio="stripped_dark_oak_log", cinta="deepslate_tile"),                  # a palha que já tomou chuva
+}
+PALETA = "velha"
 
 VISTAS = {
     "rua": dict(olho=[-8, 1.7, 23], alvo=[3.5, 5.6, 0], fov=64),
@@ -52,9 +60,10 @@ def construir() -> Obra:
         if pisado(x, z):
             o.por(x, g, z, S("dirt_path") if o.ruido("pisado", x, z, 2.2) < 0.6 else S("packed_mud"))
 
-    pedra = mistura(o, {S("cobblestone"): 4, S("granite"): 2, S("andesite"): 2, S("mossy_cobblestone"): 1}, "pedra")
-    cal = lambda x, y, z: S("white_terracotta") if o.ruido("cal", x + z, y * 2, 2.4) < 0.26 else papel("reboco")
-    tora = lambda eixo: S("stripped_spruce_log", axis=eixo)
+    cor = PALETAS[PALETA]
+    pedra = lambda x, y, z: S("mud_bricks")                                        # o barro da casa é o mesmo da louça
+    cal = lambda x, y, z: papel("reboco")
+    tora = lambda eixo: S(cor["esteio"], axis=eixo)
 
     # ================================================================ a casa: um feijão com a barriga para a rua
     linha = Espinha([(-3.2, 1.4), (0, 0.4), (3.0, -2.4)], lambda t: (4.6, 5.0), pontas=("redonda", "redonda"))
@@ -72,12 +81,14 @@ def construir() -> Obra:
             h += alto * math.exp(-((x - px) ** 2 + (z - pz) ** 2) / (2 * largo ** 2))
         return h * (1 - u) ** 0.5
 
-    def palha(x, z, p, u):
-        """Queimada de sol, com a mancha clara do remendo deste ano."""
-        return "birch" if o.ruido("remendo", x, z, 4.0) > 0.62 and u < 0.8 else "oak"
+    def camada(x, z, p, u):
+        """A palha vem em fiadas de três blocos, cada uma por cima da de baixo: a beira grossa faz a sombra que desenha o telhado."""
+        k = (p.meia + 1.8 - p.d) / 3 + 0.25 * o.ruido("fiada", x, z, 3.5)
+        return sobrancelha(x, z, p, u) + (0.75 * (1 - k % 1) if u < 0.72 else 0.0)
+    palha = lambda x, z, p, u: cor["campo"]
     saia = Cobertura("palha", linha, 3.2, 9.6, perfil=lambda u: 0.55 * u + 0.45 * u ** 2.2, aba=1.8, telha=palha, forro=S("stripped_oak_wood", axis="y"),
-                     soma=sobrancelha)
-    saia.faixas = [Faixa(lambda p, u: 0.30 < u < 0.37 or 0.62 < u < 0.69, "spruce", 1), beirada(saia, "spruce", 0, 0.9)]
+                     soma=camada)
+    saia.faixas = [beirada(saia, cor["linha"], 0, 0.9)]
     tel = Telhado()
     tel.juntar(saia)
 
@@ -93,9 +104,8 @@ def construir() -> Obra:
 
     def tijolo(x, y, z):
         if y in (3, 9, 13):                                                                   # as cintas que seguram a pança
-            return "stone_brick"
-        n = o.ruido("tijolo", math.degrees(math.atan2(z - FORNO[1], x - FORNO[0])) / 14, y * 0.8, 2.2)
-        return "mud_brick" if n < 0.24 else "brick"
+            return cor["cinta"]
+        return "brick"
     tel.excluir(garrafa.colunas(ate=7))                                            # a palha encosta no forno, não entra nele
     tel.assentar(o)
     firmar(o, tel)
@@ -113,10 +123,10 @@ def construir() -> Obra:
         k = max(0.0, y - 8.5)
         return -0.6 - 0.085 * k ** 2, 0.2 + 0.10 * k
     bico = Fatias(centro, lambda y: max(0.8, 3.3 * (1 - (y - 7.5) / 8.6)), 7.5, 14.5)
-    cels = bico.erguer(o, lambda x, y, z: "spruce" if y in (11, 14) else palha(x, z, None, 0), sobre=tel)
+    cels = bico.erguer(o, lambda x, y, z: cor["linha"] if y in (11, 14) else cor["campo"], sobre=tel)
     px, py, pz = min(c for c in cels if c[1] == max(y for _, y, _ in cels))
-    o.por(px, py, pz, S("spruce_planks"))                                          # a ponta que cai
-    o.por(px - 1, py, pz, S("spruce_slab", type="bottom", waterlogged=False))
+    o.por(px, py, pz, S(cheio(cor["linha"])))                                          # a ponta que cai
+    o.por(px - 1, py, pz, S(f"{cor['linha']}_slab", type="bottom", waterlogged=False))
     o.por(px - 1, py - 1, pz, S("chain", axis="y", waterlogged=False))
     o.por(px - 1, py - 2, pz, S("lantern", hanging=True, waterlogged=False))
 
@@ -145,7 +155,7 @@ def construir() -> Obra:
             o.ar(fx, y, zz)
     for zz in (fz, fz + 1):
         if o.cheio(fx, 2, zz):
-            o.por(fx, 2, zz, S("stone_bricks"))
+            o.por(fx, 2, zz, S(cheio(cor["cinta"])))
     for xx in (10, 11, 12):                                                         # a câmara: brasa na frente, a fornada em pilha atrás
         for zz in (-3, -2, -1):
             o.por(xx, -1, zz, S("mud_bricks"))

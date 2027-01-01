@@ -1,7 +1,8 @@
 """Quanta variedade de material e de forma uma obra tem, contra o que o usuário já aprovou. É pergunta, não porteiro.
 
 A conta é a entropia dos blocos à vista e fora d'água, em bits: 1 bit = dois blocos meio a meio; 4 bits = o equivalente a 16 em
-partes iguais. As onze construções aprovadas do `ensaio` ficam entre 3,0 e 4,6. O cais que o usuário chamou de "extremamente básico,
+partes iguais. **Não é meta de cor**: é só o piso que acusa a obra de um bloco só. Quem diz se os materiais combinam é `paleta.costuras`
+(31/12/2026: as três primeiras casas de forma livre tinham variedade de sobra, e era remendo). As onze construções aprovadas do `ensaio` ficam entre 3,0 e 4,6. O cais que o usuário chamou de "extremamente básico,
 feio" tinha 2,5. Um só exemplo ruim não prova a regra: ela serve para olhar de novo o que ficou abaixo do piso.
 
 O que foi testado e **não** separa o bom do ruim (31/12/2026): a parte de peças que não são cubo inteiro. O santuário afundado, a
@@ -87,11 +88,19 @@ def forma(blocos) -> dict:
     return dict(area=int(alto.sum()), cardeal=round(cardeal, 2), reta=round(reto / max(total, 1), 2))
 
 
+MANCHAS = 8.0              # por 100 faces. As casas aprovadas do ensaio têm de 6 a 8; a vila do Minecraft, 1; as estranhadas pela cor, 10 a 14.
+#                            A conta não decide sozinha: o santuário afundado, elogiado, tem 10 (ruína é remendo por ofício). Por isso é pergunta.
+
+
 def linha(o) -> str:
     m = medir(o)
     if m["blocos"] < 40:
         return ""                                    # um banco ou uma placa não têm como ter dez materiais
-    f = forma(o.b)
-    return f"variedade de material: {m['materiais']:.1f} bits (aprovadas: 3,0 a 4,6)".replace(".", ",") \
-        + (". Abaixo do que já foi aprovado: olhe de novo" if m["materiais"] < PISO else "") \
+    from .paleta import costuras
+    f, c = forma(o.b), costuras(o.b)
+    nome = lambda n: n.split(":")[1].replace("_planks", "")
+    return (f"cor: {c['quebra'] + c['linha']:.0%} do contraste nas quebras da forma e em linhas, {c['manchas']:.1f} remendos por 100 faces"
+            + (" (" + "; ".join(f"{nome(a)} com {nome(b)}, {d}" for a, b, d in c["pares"]) + "): a troca de bloco no meio da face é de propósito?"
+               if c["manchas"] > MANCHAS else "")).replace(".", ",") \
+        + (f" · só {m['materiais']:.1f} bits de material (aprovadas: 3,0 ou mais): olhe de novo".replace(".", ",", 1) if m["materiais"] < PISO else "") \
         + (f" · forma: {f['cardeal']:.0%} do telhado nas quatro direções, {f['reta']:.0%} do contorno em reta" if f["area"] >= 40 else "")

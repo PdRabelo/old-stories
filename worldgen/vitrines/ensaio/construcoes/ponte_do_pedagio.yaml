@@ -1,0 +1,11 @@
+# Estudo de porte (2026-12-31, docs/MESA_OBRA.md "Obra grande"): ainda não está em lugar nenhum do mapa.
+id: ponte_do_pedagio
+lugar: lugar:bancada
+funcao: marco
+gerador: arquivo
+estado: ficha
+solitaria: true            # o cobrador da Casa da Ponte entra junto com o lugar de verdade (ATO_1.md)
+assinatura: um dorso de pedra que curva sobre o rio, com uma torre de telhado de cobre montada fora do centro
+singular: >-
+  arcos desiguais, o maior no meio do rio; cada pé vira um refúgio no parapeito; as casinhas do pedágio penduradas para fora do tabuleiro
+ligacoes: []

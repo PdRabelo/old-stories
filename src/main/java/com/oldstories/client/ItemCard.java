@@ -219,9 +219,31 @@ public final class ItemCard {
         return value == Math.round(value) ? String.valueOf(Math.round(value)) : String.format(Locale.ROOT, "%.1f", value);
     }
 
+    /** "AGI 3 ou DES 3": os atributos de que basta um. */
+    public static Component anyOf(EquipmentDefinition.Requirements req, boolean abbreviated) {
+        MutableComponent out = Component.empty();
+        req.any().forEach((id, needed) -> {
+            RpgAttribute attribute = RpgAttribute.byId(id);
+            if (attribute != null) {
+                if (!out.getSiblings().isEmpty()) {
+                    out.append(Component.translatable("oldstories.equipment.or"));
+                }
+                out.append(abbreviated ? Component.literal(attribute.shortName()) : Component.translatable(attribute.translationKey())).append(" " + needed);
+            }
+        });
+        return out;
+    }
+
+    public static boolean meetsAny(EquipmentDefinition.Requirements req) {
+        return req.any().isEmpty() || req.any().entrySet().stream().anyMatch(e -> {
+            RpgAttribute attribute = RpgAttribute.byId(e.getKey());
+            return attribute == null || ClientStatsCache.attribute(attribute) >= e.getValue();
+        });
+    }
+
     private static void requirements(List<Component> card, EquipmentDefinition def) {
         EquipmentDefinition.Requirements req = def.requires();
-        if (req.attributes().isEmpty() && req.classes().isEmpty()) {
+        if (req.attributes().isEmpty() && req.any().isEmpty() && req.classes().isEmpty()) {
             return;
         }
         MutableComponent line = Component.translatable("oldstories.card.requires").withStyle(ChatFormatting.GRAY);
@@ -234,6 +256,10 @@ public final class ItemCard {
             boolean ok = ClientStatsCache.attribute(attribute) >= entry.getValue();
             line.append(Component.literal((first ? " " : ", ") + attribute.shortName() + " " + entry.getValue())
                     .withStyle(ok ? ChatFormatting.GRAY : ChatFormatting.RED));
+            first = false;
+        }
+        if (!req.any().isEmpty()) {
+            line.append(Component.literal(first ? " " : ", ").append(anyOf(req, true)).withStyle(meetsAny(req) ? ChatFormatting.GRAY : ChatFormatting.RED));
             first = false;
         }
         if (!req.classes().isEmpty()) {

@@ -16,6 +16,7 @@
     python -m forge lab foto refino             a bancada do ferreiro: a conversa, cada resultado, a quebra, o conserto (docs/REFINO.md)
     python -m forge lab foto sorteio            o equipamento sorteado: a ficha, a mochila, a luz no chão
     python -m forge lab foto tempera            a Têmpera de Corisco: a arma na bigorna e as três batidas do jogador
+    python -m forge lab foto armadura           a armadura no corpo: todos os lados, golpe, 1ª pessoa, mochila, chão, bancada
     python -m forge lab foto campeao_paga       o Campeão ajoelha e paga a XP e as moedas dele
     python -m forge lab foto conversa [--shaders]  a conversa: câmera, desfoque, gestos, dano, corredor, janelas (cópia do save ensaio)
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
@@ -2248,9 +2249,127 @@ def conversa(e: Estudio) -> None:
     print(f"  {'tudo certo' if not falhas else 'FALHAS: ' + ', '.join(falhas)}", flush=True)
 
 
+def armadura(e: Estudio) -> None:
+    """A armadura da forja no corpo (docs/REFINO.md 6.3): de todos os lados, andando, no golpe, com escudo, conjurando, na 1ª pessoa, na página do
+    personagem, no chão e na bancada do refino; e o requisito, o número e o desgaste."""
+    h = _Hud(e)
+    j, K, PECA = e.j, h.K, "scout_vest"
+    m: dict = {}
+
+    def mede(nome: str, **mais) -> dict:
+        nonlocal m
+        m = e.medir(nome, **{"ticks": 6, **mais})
+        return m
+
+    PEITO = 102                                                                 # o lugar do peito no save; na tela é o 38
+    em = lambda lugar: e.itens().get(lugar)
+
+    # o manequim: de todos os lados, sem depender da câmera
+    for n, yaw in enumerate((180, 135, 90, 0, -45, -90)):
+        e.cmd(f"summon armor_stand {n * 1.7 - 3.75} 121 5.5 {{Tags:[\"manequim\"],ShowArms:1b,NoBasePlate:1b,Rotation:[{yaw}f,0f],"
+              f'ArmorItems:[{{}},{{}},{{id:"oldstories:{PECA}",count:1}},{{}}]}}')
+    e.cmd(f"clear {j}")
+    mede("0_manequins", olhar=[0.5, 122.1, 5.5], camera="first_person", janela=[1920, 1080], fov=65, limpo=True, ticks=30)
+    e.cmd("kill @e[tag=manequim]")
+    # o requisito: basta um dos dois atributos
+    for c in ("class set oldstories:warrior", "setlevel 6", "attribute agility 1", "attribute dexterity 1", "attribute strength 5"):
+        e.como(f"oldstories {c}")
+    e.cmd(f"give {j} oldstories:iron_mace")
+    e.cmd(f"give {j} oldstories:{PECA}")
+    time.sleep(0.5)
+    casa = next(k for k, v in e.itens().items() if v == PECA)
+    mede("1_mochila", clicar=[K + "backpack"], limpo=False, ticks=16)
+    lugar = lambda n: m["caderno"][f"lugar_{n}"]
+    mede("1_sem_requisito", mouse=lugar(casa), ticks=8)
+    mede("1_recusa", arrastar=[*lugar(casa), *lugar(38)], ticks=8)
+    h.confere("sem AGI nem DES, não veste", em(PEITO) is None and PECA in e.itens().values(), e.itens())
+    e.como("oldstories attribute dexterity 3")
+    time.sleep(0.5)
+    casa = next(k for k, v in e.itens().items() if v == PECA)
+    mede("2_com_destreza", mouse=lugar(casa), ticks=8)
+    mede("2_vestido", clique=[*lugar(casa), 1], ticks=12)
+    h.confere("com DES 3, o botão direito veste", em(PEITO) == PECA, e.itens())
+    mede("2_tirou", clique=[*lugar(38), 1], ticks=10)
+    h.confere("e tira", em(PEITO) is None, e.itens())
+    casa = next(k for k, v in e.itens().items() if v == PECA)
+    mede("2_arrastou", arrastar=[*lugar(casa), *lugar(38)], ticks=10)
+    h.confere("arrastar veste", em(PEITO) == PECA, e.itens())
+    mede("2_ficha", mouse=lugar(38), ticks=8)
+    mede("2_fecha", fechar=True, ticks=3)
+    # o corpo: parado, andando, correndo, agachado
+    e.cmd("effect give @a minecraft:resistance infinite 255 true")
+    longe = [0.5, 122.4, 12.0]
+    cam = dict(olhar=[0.5, 121.0, 12.0], limpo=True, fov=60)
+    volta = lambda: e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    for lado, camera in (("costas", "third_person_back"), ("frente", "third_person_front")):
+        volta()
+        mede(f"3_{lado}", camera=camera, ticks=12, **cam)
+        mede(f"3_{lado}_andando", teclas=["key.forward"], ticks=9, **cam)
+        mede(f"3_{lado}_correndo", teclas=["key.forward", "key.sprint"], ticks=10, **cam)
+        mede(f"3_{lado}_para", teclas=[], ticks=4, **cam)
+        volta()
+        mede(f"3_{lado}_agachado", teclas=["key.sneak"], ticks=8, **cam)
+        mede(f"3_{lado}_solta", teclas=[], ticks=6, **cam)
+        for n, t in enumerate((3, 7, 11)):                                  # um golpe por foto: o começo, o acerto e a volta
+            mede(f"4_{lado}_golpe{n}", clicar=["key.attack"], ticks=t, **cam)
+            time.sleep(1.3)
+    # a 1ª pessoa: parada, no golpe, com a mão vazia e com o escudo
+    volta()
+    olho = dict(olhar=longe, limpo=False, fov=70)
+    mede("5_1a", camera="first_person", ticks=12, **olho)
+    for n, t in enumerate((3, 6, 9, 13)):
+        mede(f"5_1a_golpe{n}", clicar=["key.attack"], ticks=t, **olho)
+        time.sleep(1.3)
+    e.cmd(f"item replace entity {j} weapon.offhand with oldstories:ford_shield")
+    mede("5_1a_escudo", teclas=["key.use"], ticks=10, **olho)
+    mede("5_3a_escudo", camera="third_person_front", ticks=6, **cam)
+    mede("5_solta", teclas=[], camera="first_person", ticks=6, **olho)
+    e.cmd(f"item replace entity {j} weapon.offhand with air")
+    e.cmd(f"item replace entity {j} weapon.mainhand with air")
+    mede("5_1a_mao_vazia", ticks=14, **olho)
+    mede("5_1a_construindo", clicar=[K + "toggle_combat"], ticks=20, **olho)     # só fora da luta o jogo desenha a mão vazia
+    mede("5_1a_soco", clicar=["key.attack"], ticks=3, **olho)
+    mede("5_1a_luta", clicar=[K + "toggle_combat"], ticks=10, **olho)
+    e.cmd("effect clear @a minecraft:resistance")
+    # o desgaste e o chão
+    def gasto() -> int:
+        r = re.search(r"wear: (\d+)", e.cmd(f"data get entity {j} Inventory[{{Slot:102b}}]"))
+        return int(r[1]) if r else 0
+    antes = gasto()
+    e.cmd("summon husk 0.5 121 2.0 {Tags:[\"alvo\"],NoAI:1b,Silent:1b}")
+    e.cmd(f"damage {j} 2 minecraft:mob_attack by @e[tag=alvo,limit=1]")
+    time.sleep(0.5)
+    h.confere("um golpe recebido gasta a peça", gasto() == antes + 1, (antes, gasto()))
+    e.cmd("kill @e[tag=alvo]")
+    time.sleep(2)                                                               # a fumaça de quem morreu
+    e.cmd(f'summon item 0.5 121.2 3.2 {{PickupDelay:32767,Tags:["chao"],Item:{{id:"oldstories:{PECA}",count:1}}}}')
+    mede("6_chao", olhar=[0.5, 121.4, 3.2], ticks=20, limpo=True, fov=50)
+    e.cmd("kill @e[tag=chao]")
+    # a bancada do ferreiro: a peça do corpo também refina, e quebrada sai dele
+    for c in ("coins set 2000",):
+        e.como(f"oldstories {c}")
+    e.cmd(f"give {j} oldstories:corisco 30")
+    e.cmd(f"item replace entity {j} armor.chest with oldstories:{PECA}[oldstories:equipment_state={{refine:7}}]")
+    time.sleep(0.4)
+    e.como("oldstories refine open")
+    mede("7_bancada", limpo=False, fov=70, ticks=20)
+    if "peca_38" in m["caderno"]:
+        mede("7_bancada_peca", clique=[*m["caderno"]["peca_38"], 0], ticks=10)
+    h.confere("a peça vestida está na bancada", "peca_38" in m["caderno"], sorted(m["caderno"]))
+    e.cmd("lab refino 99")
+    fogo = m["caderno"]["refinar"]
+    mede("7_segura", arrastar=[*fogo, *fogo], segurar=True, ticks=9)               # o risco de quebrar pede segurar até o pavio acabar
+    mede("7_bate", ticks=27)
+    mede("7_depois", ticks=70)
+    mede("7_fecha", fechar=True, ticks=6)
+    h.confere("quebrada, sai do corpo", em(PEITO) is None and PECA in e.itens().values(), e.itens())
+    h.fim()
+
+
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
          "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa, "refino": refino,
-         "ferraria": ferraria, "corisco": corisco, "sorteio": sorteio, "campeao_paga": campeao_paga, "tempera": tempera}
+         "ferraria": ferraria, "corisco": corisco, "sorteio": sorteio, "campeao_paga": campeao_paga, "tempera": tempera,
+         "armadura": armadura}
 
 
 # As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).

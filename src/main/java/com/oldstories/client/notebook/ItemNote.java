@@ -180,6 +180,9 @@ public final class ItemNote {
                         ClientStatsCache.attribute(attribute) >= needed));
             }
         });
+        if (!def.requires().any().isEmpty()) {
+            cells.add(requirement(ItemCard.anyOf(def.requires(), false), ItemCard.meetsAny(def.requires())));
+        }
         for (ResourceLocation cls : def.requires().classes()) {
             cells.add(requirement(Component.translatable("class." + cls.getNamespace() + "." + cls.getPath()),
                     cls.equals(ClientStatsCache.classId())));

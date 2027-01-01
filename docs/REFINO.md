@@ -1,7 +1,7 @@
 # Refino, sorte nos itens e armaduras
 
-> **Estado (2026-12-31): R1 a R4 estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. A seção 6.2 em diante (armaduras) é
-> desenho aprovado em linhas gerais, sem código. **Nenhum mob solta equipamento, Corisco ou Fragmento**: de onde eles caem é decisão do usuário, mais tarde. A ordem está na seção 8 e o roteiro de teste na 9.
+> **Estado (2026-12-31): R1 a R4 e a peça piloto de armadura (R5) estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. As três
+> linhas de armadura (6.2) são desenho aprovado em linhas gerais: esperam o parecer da peça piloto. **Nenhum mob solta equipamento, Corisco ou Fragmento**: de onde eles caem é decisão do usuário, mais tarde. A ordem está na seção 8 e o roteiro de teste na 9.
 
 **Decidido pelo usuário em 2026-12-31:**
 1. **Corisco** refina os tiers 0 a 3. Tiers 4 e 5 pedem a **Brasa Funda**, a criar. **Nada do Véu** em equipamento antes de níveis muito mais altos; a Espada Curta de Ferro Velado (tier 2) foi apagada.
@@ -223,7 +223,15 @@ o de couro, 7%; o de pano, 4%.
 | AGI/DES | **Couro de Batedor:** colete amarrado, bandana, botas de cano mole | **Couro de Caçador:** pele de lobo no ombro, capuz curto |
 | INT | **Roupa de Aprendiz:** túnica de lã com a manga chamuscada, capuz | **Manto de Estrada:** pano encerado, bolsos cheios de papel, cachecol |
 
-A forja ainda não faz armadura. O primeiro passo é uma peça piloto (o Couro de Batedor) para provar o caminho no corpo do jogador, com as animações.
+**A peça piloto (pronta, 2026-12-31): o Colete de Batedor** (`scout_vest`, ficha em `art/forge/fichas/item_scout_vest.md`). Couro de uma sela que ficou sem
+cavalo: a aba num ombro só, o loro de cinto, a manta enrolada nas costas. Defesa 3, resistência 2, +1 de fôlego por segundo; pede AGI 3 **ou** DES 3.
+
+- **O caminho:** a peça é um arquivo da forja (`kind="armor"`, `forge/pixel/armor.py`), com uma caixa por osso do corpo. O jogo veste pelo lugar de
+  armadura dele e a GeckoLib encaixa cada osso na parte já animada (`WornArmorItem`, `WornArmorRenderer`). Os números são os do JSON de equipamento; do
+  Minecraft não vem nenhum.
+- **1ª pessoa:** a manga acompanha o braço no golpe e aparece na mão vazia.
+- **Requisito "um ou outro":** `"requires": {"any": {"agility": 3, "dexterity": 3}}`.
+- **Conferir:** `python -m forge lab foto armadura`.
 
 ## 7. Em aberto
 - De onde caem equipamento, Corisco e Fragmento, e quanto disso o jogador acha por hora (decisão 5).
@@ -235,7 +243,7 @@ A forja ainda não faz armadura. O primeiro passo é uma peça piloto (o Couro d
 | R2 | Drusa de Corisco: ponto de coleta, mineração nível 1, nasce nos cumes e onde cai raio | **feita 2026-12-31**, aguarda o teste no jogo |
 | R3 | Sorteio de qualidade e bônus, ficha do item e luz no chão (os drops dos mobs saíram a pedido do usuário) | **feita 2026-12-31**, aguarda o teste no jogo |
 | R4 | A Têmpera de Corisco do jogador ferreiro | **feita 2026-12-31**, aguarda o teste no jogo |
-| R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto | a fazer |
+| R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto | **piloto feito 2026-12-31**, aguarda o parecer do usuário; as linhas vêm depois |
 
 ## 9. Testar no jogo
 Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstories:empire_fragment 16`, `/oldstories coins add 3000`.
@@ -258,6 +266,8 @@ Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstor
     entender, sem ninguém dizer, quando bater e o que a batida ganhou? O tempo do anel está fácil ou difícil demais?
 13. Com o nível em 4 e depois em 15 numa peça +7: dá para ver que falta nível?
 14. Com outro jogador: ele põe a arma na bigorna, você refina, e ela volta para ele?
+15. **O Colete de Batedor:** `/give @s oldstories:scout_vest` (pede AGI 3 ou DES 3). Passe o mouse nele na mochila, vista, e olhe em 3ª pessoa: andando,
+    correndo, agachado, em cada golpe, a cavalo. Na 1ª pessoa, a aba do ombro atrapalha a vista no golpe? Com a sua skin e com capa, algo atravessa?
 
 Comandos (GM): `/oldstories refine open | set <n> | break | roll [common|fine|excellent|masterwork]`. No laboratório, `/lab refino <0–100>` fixa o sorteio e `forge lab balanco ... --refino N` luta com
 todas as armas em +N.

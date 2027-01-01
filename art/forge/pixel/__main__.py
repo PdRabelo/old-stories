@@ -19,7 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import broken, frames, preview, qa
+from . import armor, broken, frames, preview, qa
 from .anim import export_animation
 from ..elements import HALO_RENDER_TYPE
 from . import items as items_pkg
@@ -101,6 +101,10 @@ def build(names):
             report += [f"   erro anim: {e}" for e in ea] + [f"   aviso anim: {w}" for w in wa]
         if mod.META.get("kind") == "particle":
             export_particle(name, [s.image() for s in sprites] if anim else [img])
+        if mod.META.get("kind") == "armor":
+            ea, wa, sta = armor.build(name, mod, img)
+            report.append(f"[{'ERRO' if ea else ('aviso' if wa else 'ok')}] {name} vestido: {sta}")
+            report += [f"   erro vestido: {e}" for e in ea] + [f"   aviso vestido: {w}" for w in wa]
         if mod.META.get("kind") == "held3d" and hasattr(mod, "model3d"):
             from .held3d import build3d
             e3, w3, st3 = build3d(name, mod, img)
@@ -165,8 +169,8 @@ ASSETS = Path(__file__).resolve().parents[3] / "src" / "main" / "resources" / "a
 
 ITEMS_JSON = ASSETS.parents[1] / "oldstories_items.json"
 TAB_ICON = "guild_sword"                                 # ícone da aba criativa (id de item)
-ITEM_KINDS = ("item", "handheld", "held3d", "skill")      # "effect" é textura de mob_effect, não item
-DEFAULT_STACK = {"item": 64, "handheld": 1, "held3d": 1, "skill": 1}
+ITEM_KINDS = ("item", "handheld", "held3d", "armor", "skill")      # "effect" é textura de mob_effect, não item
+DEFAULT_STACK = {"item": 64, "handheld": 1, "held3d": 1, "armor": 1, "skill": 1}
 # perspectivas (ItemDisplayContext.getSerializedName) que o separate_transforms aceita
 PERSPECTIVES = ("none", "thirdperson_lefthand", "thirdperson_righthand", "firstperson_lefthand",
                 "firstperson_righthand", "head", "gui", "ground", "fixed")
@@ -181,6 +185,8 @@ def item_definition(name, meta):
     d = {"id": name, "stack": int(meta.get("stack", DEFAULT_STACK[meta["kind"]])), "kind": meta["kind"]}
     if meta.get("class"):
         d["class"] = meta["class"]
+    if meta["kind"] == "armor":
+        d["class"], d["slot"] = "armor", meta["slot"]
     return d
 
 
@@ -355,6 +361,14 @@ def install(names):
                 for f in (halo_model, halo_tex, halo_tex.with_name(halo_tex.name + ".mcmeta")):
                     if f.exists():
                         f.unlink()
+        if kind == "armor":
+            worn = [(armor.OUT / f"{name}.geo.json", ASSETS / "geo" / "armor" / f"{name}.geo.json"),
+                    (armor.OUT / f"{name}.png", ASSETS / "textures" / "armor" / f"{name}.png")]
+            if not all(s.exists() for s, _ in worn):
+                raise SystemExit(f"{name}: armadura sem modelo em {armor.OUT} (rode build)")
+            for s, d in worn:
+                d.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(s, d)
         when = (meta.get("animate") or {}).get("when", "always")
         if when not in WHEN:
             raise SystemExit(f"{name}: animate.when={when!r}: use um de {', '.join(WHEN)}")

@@ -1058,5 +1058,8 @@
   "oldstories.card.broken": "Broken",
   "block.oldstories.corisco_druse": "Thunderstone Druse",
   "subtitles.oldstories.fx.corisco_harvest": "Thunderstone cracks",
-  "subtitles.oldstories.fx.corisco_awake": "Thunderstone crackles in the rain"
+  "subtitles.oldstories.fx.corisco_awake": "Thunderstone crackles in the rain",
+  "oldstories.equipment.or": " or ",
+  "item.oldstories.scout_vest": "Scout's Vest",
+  "item.oldstories.scout_vest.desc": "It used to be a saddle."
 }

@@ -79,7 +79,7 @@ A `defense` única de hoje (dano × 100 / (100 + defesa), `DamagePipeline`) vira
 físico. A natureza continua por cima, pela propriedade da skill.
 
 ## 4. Requisitos
-- `requires`: `{"attributes": {"strength": 80}, "classes": ["oldstories:paladin"]}`, os dois opcionais.
+- `requires`: `{"attributes": {"strength": 80}, "classes": ["oldstories:paladin"]}`, os dois opcionais. Com `"any": {"agility": 3, "dexterity": 3}` basta um.
 - **Sem o requisito, não usa** (decidido 2026-11-29): a armadura não equipa e a arma não ataca, com aviso na tela.
   Nada de penalidade parcial. Vale também para quem perde o atributo depois (2026-12-31): arma, escudo e armadura saem do
   corpo para a mochila em até um segundo, com o motivo na tela (`Places.sweep`).

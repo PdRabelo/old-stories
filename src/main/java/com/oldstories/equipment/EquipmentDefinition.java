@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
  * <pre>
  * {"type": "weapon", "slot": "mainhand", "family": "sword", "tier": 1,
  *  "stats": {"physical_attack": 6, "attack_speed": 0},
- *  "requires": {"attributes": {"strength": 3}, "classes": ["oldstories:paladin"]},
+ *  "requires": {"attributes": {"strength": 3}, "any": {"agility": 3, "dexterity": 3}, "classes": ["oldstories:paladin"]},
  *  "durability": 250, "rune_slots": 0}
  * </pre>
  *
@@ -29,7 +29,8 @@ import net.minecraft.world.item.ItemStack;
  * <li>{@code slot}: onde vale ({@code mainhand}, {@code offhand}, {@code head}, {@code chest}, {@code legs},
  * {@code feet}). Fora desse lugar o item não soma nada.
  * <li>{@code stats}: as chaves de {@code CharacterStats} que o item soma enquanto está ativo.
- * <li>{@code requires}: atributos mínimos e classes; os dois opcionais (sem = 0 e todas as classes). Sem o requisito
+ * <li>{@code requires}: atributos mínimos ({@code attributes}: todos; {@code any}: basta um deles) e classes; tudo opcional
+ * (sem = 0 e todas as classes). Sem o requisito
  * o item não é usado: a arma não ataca, a armadura não veste, e nada soma.
  * <li>{@code durability}: 0 = não gasta. Gasta tudo = danificado (não quebra; para de somar até o reparo).
  * <li>{@code rune_slots}: reservado (as runas vêm depois).
@@ -38,11 +39,12 @@ import net.minecraft.world.item.ItemStack;
 public record EquipmentDefinition(String type, String slot, String family, int tier, Map<String, Float> stats,
                                   Requirements requires, int durability, int runeSlots) {
 
-    public record Requirements(Map<String, Integer> attributes, List<ResourceLocation> classes) {
-        public static final Requirements NONE = new Requirements(Map.of(), List.of());
+    public record Requirements(Map<String, Integer> attributes, Map<String, Integer> any, List<ResourceLocation> classes) {
+        public static final Requirements NONE = new Requirements(Map.of(), Map.of(), List.of());
         public static final Codec<Requirements> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("attributes", Map.of())
                         .forGetter(Requirements::attributes),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("any", Map.of()).forGetter(Requirements::any),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("classes", List.of()).forGetter(Requirements::classes)
         ).apply(i, Requirements::new));
     }

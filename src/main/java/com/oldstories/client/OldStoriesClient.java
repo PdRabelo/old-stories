@@ -221,6 +221,7 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(com.oldstories.client.camera.WorldToScreen::onRenderLevel);
         NeoForge.EVENT_BUS.addListener(LootLight::onClientTick);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.render.WornArmorRenderer::onRenderArm);   // a manga na mão vazia
         // a conversa (docs/CONVERSA.md): a câmera vai até quem fala
         NeoForge.EVENT_BUS.addListener(ConversationCamera::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ConversationCamera::onFov);

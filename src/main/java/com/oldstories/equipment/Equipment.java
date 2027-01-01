@@ -16,6 +16,7 @@ import com.oldstories.registry.ModDataComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -35,8 +36,12 @@ public final class Equipment {
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.HEAD,
             EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    /** Um requisito que falta: o atributo (ou null para classe), o mínimo e o que o jogador tem. */
-    public record Missing(RpgAttribute attribute, int needed, int has, List<ResourceLocation> classes) {}
+    /** Um requisito que falta: o atributo (ou null para classe), o mínimo e o que o jogador tem. {@code or}: os outros que também serviriam. */
+    public record Missing(RpgAttribute attribute, int needed, int has, List<ResourceLocation> classes, List<Missing> or) {
+        Missing(RpgAttribute attribute, int needed, int has, List<ResourceLocation> classes) {
+            this(attribute, needed, has, classes, List.of());
+        }
+    }
 
     /** O que falta para usar o item (vazio = pode usar). Serve ao servidor e à ficha no cliente. */
     public static List<Missing> missing(EquipmentDefinition def, ToIntFunction<RpgAttribute> attributes,
@@ -48,6 +53,17 @@ public final class Equipment {
                 out.add(new Missing(attribute, min, attributes.applyAsInt(attribute), List.of()));
             }
         });
+        List<Missing> any = new ArrayList<>();
+        def.requires().any().forEach((id, min) -> {
+            RpgAttribute attribute = RpgAttribute.byId(id);
+            if (attribute != null) {
+                any.add(new Missing(attribute, min, attributes.applyAsInt(attribute), List.of()));
+            }
+        });
+        if (!any.isEmpty() && any.stream().allMatch(m -> m.has() < m.needed())) {
+            Missing first = any.get(0);
+            out.add(new Missing(first.attribute(), first.needed(), first.has(), List.of(), any.subList(1, any.size())));
+        }
         if (!def.requires().classes().isEmpty() && !def.requires().classes().contains(classId)) {
             out.add(new Missing(null, 0, 0, def.requires().classes()));
         }
@@ -151,6 +167,12 @@ public final class Equipment {
         if (m.attribute() == null) {
             return Component.translatable("oldstories.equipment.need_class");
         }
-        return Component.translatable("oldstories.equipment.need_attribute", m.attribute().shortName(), m.needed());
+        MutableComponent names = Component.literal(m.attribute().shortName());
+        int needed = m.needed();
+        for (Missing other : m.or()) {                       // "AGI 3 ou DES 3"
+            names.append(" " + needed).append(Component.translatable("oldstories.equipment.or")).append(other.attribute().shortName());
+            needed = other.needed();
+        }
+        return Component.translatable("oldstories.equipment.need_attribute", names, needed);
     }
 }

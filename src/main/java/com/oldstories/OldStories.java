@@ -66,6 +66,7 @@ public class OldStories {
         com.oldstories.registry.ModAnimatedPieces.BLOCK_ENTITIES.register(modEventBus);   // peças animadas (fole)
         com.oldstories.registry.ModAnvils.BLOCK_ENTITIES.register(modEventBus);           // bigorna
         com.oldstories.registry.ModWorkshop.BLOCK_ENTITIES.register(modEventBus);         // braseiro (núcleo)
+        com.oldstories.registry.WornArmorItem.MATERIALS.register(modEventBus);             // antes dos itens que o usam
         ModItems.ITEMS.register(modEventBus);
         com.oldstories.registry.ModDataComponents.COMPONENTS.register(modEventBus);
         com.oldstories.equipment.RollLootModifier.MODIFIERS.register(modEventBus);        // todo loot de equipamento sai sorteado

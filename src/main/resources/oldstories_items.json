@@ -135,6 +135,13 @@
       "kind": "held3d"
     },
     {
+      "id": "scout_vest",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "chest"
+    },
+    {
       "id": "short_sword",
       "stack": 1,
       "kind": "held3d"

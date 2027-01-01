@@ -129,7 +129,8 @@ public final class MeleeAnimator {
             c.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
             c.setFirstPersonConfiguration(new FirstPersonConfiguration()
                     .setShowRightArm(true).setShowLeftArm(true)
-                    .setShowRightItem(true).setShowLeftItem(true));
+                    .setShowRightItem(true).setShowLeftItem(true)
+                    .setShowArmor(true));                            // a manga da armadura acompanha o golpe
             c.addModifierLast(new Mirror(player));
             return c;
         });

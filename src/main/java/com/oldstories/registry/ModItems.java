@@ -29,7 +29,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Itens do mod. Nenhum item é fixo no código: a lista vem de {@code /oldstories_items.json}, escrito pela
  * forja de pixel ({@code art/forge/pixel}, comando {@code python -m forge.pixel install}). Cada linha tem id,
- * tamanho da pilha, tipo da forja ({@code item}, {@code handheld}, {@code held3d}, {@code skill}) e, para
+ * tamanho da pilha, tipo da forja ({@code item}, {@code handheld}, {@code held3d}, {@code armor}, {@code skill}) e, para
  * itens com comportamento próprio, {@code class}. Textura e modelo já foram escritos pela forja em assets/
  * (o held3d usa {@code neoforge:separate_transforms}: ícone 2D no inventário, modelo 3D na mão).
  *
@@ -92,7 +92,8 @@ public final class ModItems {
         int stack = definition.has("stack") ? definition.get("stack").getAsInt() : 64;
         String itemClass = definition.has("class") ? definition.get("class").getAsString() : "";
         Item.Properties properties = new Item.Properties().stacksTo(Math.max(1, Math.min(99, stack)));
-        ALL.add(ITEMS.register(id, () -> create(id, itemClass, properties)));
+        String slot = definition.has("slot") ? definition.get("slot").getAsString() : "";
+        ALL.add(ITEMS.register(id, () -> create(id, itemClass, slot, properties)));
     }
 
     /**
@@ -100,15 +101,17 @@ public final class ModItems {
      * {@code harvest_tool} = ferramenta de coleta ({@link HarvestToolItem});
      * {@code smith_sketch} = esboço de ferreiro, lido com clique direito ({@link SmithSketchItem});
      * {@code shield} = escudo: levanta com o botão direito, como o do jogo; a conta do bloqueio é a do
-     * {@code ShieldBlock}, com os números do JSON de equipamento. A pose erguida é a propriedade {@code blocking}.
+     * {@code ShieldBlock}, com os números do JSON de equipamento. A pose erguida é a propriedade {@code blocking};
+     * {@code armor} = armadura desenhada no corpo ({@link WornArmorItem}), no lugar dado por {@code "slot"}.
      */
-    private static Item create(String id, String itemClass, Item.Properties properties) {
+    private static Item create(String id, String itemClass, String slot, Item.Properties properties) {
         return switch (itemClass) {
             case "" -> new Item(properties);
             case "healing_potion" -> new HealingPotionItem(properties);
             case "harvest_tool" -> new HarvestToolItem(properties);
             case "smith_sketch" -> new SmithSketchItem(properties);
             case "shield" -> new ShieldItem(properties);
+            case "armor" -> new WornArmorItem(slot, properties);
             default -> {
                 OldStories.LOGGER.warn("Item {}: classe '{}' desconhecida, registrado como item comum", id, itemClass);
                 yield new Item(properties);

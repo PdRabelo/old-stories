@@ -78,6 +78,7 @@ def build():
 | `item` | 32×32 | item plano (comida, poção, material) |
 | `handheld` | 32×32 | ferramenta/arma plana, na diagonal, cabo embaixo à esquerda |
 | `held3d` | 32×32 | ícone 2D no inventário + modelo 3D de elementos na mão (`model3d()`) |
+| `armor` | 32×32 | ícone 2D + armadura 3D no corpo (`worn()`, `META["slot"]`); ver "Armadura no corpo" |
 | `skill` | 32×32 | ícone de skill: conteúdo + moldura de uma família de `frames/` |
 | `effect` | 36×36 | ícone de efeito (`mob_effect`); não é item |
 | `particle` | 16×16 | folha de partícula animada (`flipbook=True`), exportada sem instalar |
@@ -85,6 +86,12 @@ def build():
 Outros campos de `META`: `name` (pt-br), `name_en`, `out`, `focus`, `silhouette`, `compare` (itens vanilla para o cartão),
 `stack` (padrão 64 em `item`, 1 nos outros), `class` (comportamento Java, ver "Do lado do jogo"), `icon_in`, `animate`,
 `harvest`, `frame`.
+
+## Armadura no corpo (`armor`)
+`worn()` devolve o Model de `armor.suit(id, slot)`, e cada caixa vai na parte que ela segue: `m.put("rarm", "manga", (x0, x1), (y0, y1), (z0, z1), tinta)`.
+Medidas do corpo, ossos e folgas no docstring de `armor.py`. O build gera `out/pixel/armor/<id>_card.png` (12 poses no jogador de referência) e
+`_close.png`, e acusa faces no mesmo plano. O install grava `geo/armor/` e `textures/armor/`. Exemplo: `items/scout_vest.py`. No jogo:
+`python -m forge lab foto armadura`.
 
 ## Item 3D na mão (`held3d`)
 

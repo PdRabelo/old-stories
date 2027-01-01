@@ -13,13 +13,16 @@ python -m mesa obra ferraria            # constrói, grava o template e a folha 
 python -m mesa obra ferraria --so-nbt   # só o template
 python -m mesa obra ferraria --jogo     # também a maquete para ver no jogo (abaixo)
 python -m mesa inspecionar ferraria     # só o inspetor (caminho, soltos, invasão, escuro, portas, cabeça)
+python -m mesa percorrer ferraria       # fotos de dentro, na altura dos olhos, sem abrir o jogo (MESA_PERTO.md)
+python -m mesa blocos                   # os blocos do mod: papel, cor, em quantas obras cada um já entrou
+python -m mesa faltas                   # o que as obras pediram à forja com o.falta
 python -m mesa paleta mud_bricks        # o que combina com um bloco pela cor da textura; --obra <id> acha os remendos
 python -m mesa --vitrine ensaio quadra --shaders --instalar    # os estudos lado a lado no mundo de teste, com fotos
 ```
 
 O `obra` roda o inspetor no fim (`--sem-inspetor` desliga). A obra só vai ao usuário com o inspetor limpo ou com
 cada aviso aceito (`o.aceitar(chave, motivo)`). Como ele decide está em [`MESA_INSPETOR.md`](MESA_INSPETOR.md),
-seção 4.
+seção 4. **De perto** (encaixe, vazio, história, liso, bloco do mod), em [`MESA_PERTO.md`](MESA_PERTO.md): toda obra nova passa por lá.
 
 **Ver no jogo (`--jogo`):** grava a maquete (a obra com o terreno de teste em volta e ar por cima, para limpar o
 lugar) em `run-server/campina/generated/oldstories/structures/bancada/<id>.nbt`, que o jogo lê sem recompilar o
@@ -228,7 +231,7 @@ Lado a lado com Cinfras e a torre da represa, a nossa torre perdia sempre em cim
 | `torreao` | um corpo pequeno descrito em camadas: fuste, mísula, anel, vão aberto, cúpula, agulha |
 | `gaiola`, `dentes` | cúpula vazada de costelas e aros; anel de peças repetidas |
 | `RampaEmVolta` | a subida por fora, em mísulas de pilar a pilar, com canal de água na beira; já se declara em `o.passeio` |
-| `carimbar` | a mesma peça girada para os quatro lados |
+| `carimbar`, `obra_pronta` | a mesma peça girada para os quatro lados; ou uma casa inteira de outro arquivo, com cômodos, moradores (`o.vida`), postos, faltas e avisos aceitos |
 | `aparece(blocos, olho, nomes)` | quantos blocos do foco (fogo, vitral, luz) se veem daquele ponto. **Zero é um foco que só existe de longe.** |
 
 **Regra de uso:** cada camada muda **duas** coisas em relação à de baixo (o raio e o material, ou o cheio e o vazado), e a cor viva fica só no lábio que
@@ -255,6 +258,7 @@ dela por dentro da torre até o tanque da nave, e por fora pelo telhado, pela ra
 O plano diz onde estão as fontes; o resto é o jogo que decide. Na primeira foto da abadia o salão estava alagado: a mureta da bacia era de laje.
 
 ```python
+agua.cavar(o, LAGO)                                 # antes: o fio que escorre na rocha cava o próprio rego até o nível do lago
 agua.assentar(o)                                    # no fim do construir: corre a água e deixa na obra como ela fica no jogo
 ```
 
@@ -265,6 +269,7 @@ em chão firme (`[Água]`); canal raso de propósito se aceita pela chave. As re
 - **Coluna de fontes se espalha em todo andar.** Queda é `level=8`, com fonte só no topo, entre paredes (`coroa.queda`).
 - **Queda que bate em chão firme corre sete blocos; a que bate em fonte não corre nada.** O pé da queda é um tanque maior que ela.
 - **A mureta do canal acompanha o degrau de cima**, não o de baixo, ou a água pula por ela.
+- **Peça sem corpo a água leva**, planta do mod inclusive (`moita`, `petala`): a conta a trata como ar.
 - **Água que correu com meia obra no lugar não volta.** A língua que se formou na emenda de duas fatias fica para sempre, mesmo com a obra completa. A quadra
   congela o tempo (`tick freeze`) até a última fatia.
 
@@ -278,7 +283,9 @@ morro tinha no caminho sai. Depois de assentar, a quadra diz quanta água ficou 
 
 O `ensaio` tem um campo plano de 256 × 256 fora da vitrine (x 1088 a 1343, z -128 a 127). `vitrines/ensaio/quadra.yaml` diz que estudo fica onde e com
 que paleta. O comando põe tudo no estúdio e fotografa; `--instalar` leva só as regiões do campo ao save do ensaio e se recusa a trocar arquivo que ele
-mesmo não escreveu. Opções: `--so <ids>`, `--vistas rua noite ...`, `--shaders`, `--sem-fotos`. No jogo: `/tp 1262 66 24`; a abadia, ao sul, `/tp 1200 75 328 180 -25`.
+mesmo não escreveu. **Antes, todas as obras passam pelo inspetor com as regras de perto, e as câmeras de `VISTAS` também**: um aviso só, e nada vai (o que não mudou
+não roda de novo; `--mesmo-assim "motivo"` leva e escreve o motivo). Com o servidor do ensaio ligado, o campo fica pendente e entra no próximo
+`mesa --vitrine ensaio run`, antes de o servidor subir. Opções: `--so <ids>`, `--vistas rua noite ...`, `--shaders`, `--sem-fotos`. No jogo: `/tp 1262 66 24`; a abadia, ao sul, `/tp 1200 75 328 180 -25`.
 
 ## Lições da ferraria
 

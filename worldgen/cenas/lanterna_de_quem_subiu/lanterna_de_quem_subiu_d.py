@@ -180,9 +180,10 @@ def construir() -> Obra:
     o.por(-1, 2, ZS + 1, papel("vitral"))
     o.por(-1, 1, ZS, S("lectern", facing="north", has_book=True, powered=False))
     for x in (-2, 0):
-        o.por(x, 1, ZS, S("dark_oak_slab", type="top", waterlogged=False))
+        o.por(x, 1, ZS, papel("mesa", facing="north", part="single"))
     o.por(-2, 2, ZS, S("candle", candles=4, lit=True, waterlogged=False))
     o.por(0, 2, ZS, S("lantern", hanging=False, waterlogged=False))
+    o.vida("a casa do barco", -2, 1, 1, "olhar", "a vila toda, uma pessoa por noite", "o livro aberto no último nome, e as velas de quem desceu ontem", prova=(-1, 1, ZS))
 
     # ================================================================ a canoa, na água dela, e a amarra da popa
     for x, look, vira in ((8, 0, "east"), (7, 1, "east"), (6, 3, "east"), (5, 4, "east"), (4, 2, "east"), (3, 5, "west")):

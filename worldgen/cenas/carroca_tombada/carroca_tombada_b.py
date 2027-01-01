@@ -1,6 +1,6 @@
 """Carroça tombada, versão b: ainda de pé, com o canto afundado onde a roda saiu. A lona segurou a carga; falta um saco."""
 
-from mesa.obra.kit import Obra, S
+from mesa.obra.kit import Obra, S, papel
 
 ALC = dict(powered=False, waterlogged=False)
 
@@ -17,7 +17,7 @@ def construir() -> Obra:
     for x, z in ((-2, 2), (-2, -2), (1, -2)):                                       # três rodas no lugar
         o.por(x, 0, z, S("dark_oak_trapdoor", facing="south" if z > 0 else "north", half="bottom", open=True, **ALC))
     o.por(4, 0, 2, S("dark_oak_trapdoor", facing="east", half="bottom", open=False, **ALC))      # e a quarta, no chão
-    o.por(-1, 1, 0, S("barrel", facing="up", open=False))
+    o.por(-1, 1, 0, papel("barril", face="floor", facing="north"))
     o.por(0, 1, 0, S("hay_block", axis="y"))
     o.por(-2, 1, 0, S("brown_wool"))
     o.por(1, 1, 0, S("brown_carpet"))

@@ -123,6 +123,17 @@ def _da_forja(marca: str) -> frozenset:
     return frozenset(f"oldstories:{b['id']}" for b in mod if b.get(marca))
 
 
+@lru_cache(None)
+def _sem_corpo() -> frozenset:
+    """As peças da forja registradas sem colisão."""
+    from ..olho.recursos import MOD_BLOCKS
+    try:
+        mod = json.loads(MOD_BLOCKS.read_text(encoding="utf-8"))["blocks"]
+    except (OSError, KeyError, ValueError):
+        mod = []
+    return frozenset(f"oldstories:{b['id']}" for b in mod if b.get("collision") is False)
+
+
 def flutuantes() -> frozenset:
     """O que assenta na água: a vitória-régia do jogo e o que a forja registrou com `on_water` (canoa, flor d'água)."""
     return _da_forja("on_water") | {"lily_pad"}
@@ -261,12 +272,17 @@ class Formas:
         self.rec = rec
         self._cx: dict = {}
         self._info: dict = {}
+        self._cara: dict = {}
         self.desconhecidas: set[str] = set()
         if rec is not None:
             self.luz_mod = dict(rec.luz_mod)
         else:
             from ..olho.recursos import MOD_BLOCKS, _luz_mod
             self.luz_mod = _luz_mod(MOD_BLOCKS)
+        from ..olho.recursos import MOD_BLOCKS
+        d = json.loads(MOD_BLOCKS.read_text(encoding="utf-8")) if MOD_BLOCKS.exists() else {}
+        # o corpo dos blocos do mod, como o jogo o conhece: o cesto e a rede não param ninguém, o parapeito para
+        self.corpo = {"oldstories:" + b["id"]: bool(b["collision"]) for b in d.get("blocks", ()) if "collision" in b}
 
     def existe(self, nome: str) -> bool:
         """O jogo (ou o mod) tem este bloco? Sem o jar, não há como saber."""
@@ -274,6 +290,23 @@ class Formas:
             return True
         ns, c = nome.split(":", 1)
         return self.rec.json(f"assets/{ns}/blockstates/{c}.json") is not None
+
+    def cara(self, s: State, face: str) -> str:
+        """A textura que um bloco cheio mostra por um lado ("up", "down" ou "lado"). Três arenitos de nomes diferentes têm o mesmo topo: no piso são um só."""
+        k = (s.name, s.props, face)
+        if k not in self._cara:
+            self._cara[k] = curto(s)
+            if self.rec is not None:
+                from ..olho.recursos import SemRecurso
+                try:
+                    nome, rx, *_ = self.rec.variantes(s.name, s.props)[0][0]
+                    m = self.rec.modelo(nome)
+                    f = (face if face in ("up", "down") else "south") if rx % 180 == 0 else ("south" if face in ("up", "down") else "up")
+                    fs = m["elements"][0]["faces"]
+                    self._cara[k] = m["textures"][fs[f]["texture"][1:]].removeprefix("minecraft:").removeprefix("block/")
+                except (SemRecurso, KeyError, IndexError, TypeError):
+                    pass
+        return self._cara[k]
 
     def caixas(self, s: State) -> list[tuple]:
         """Caixas visuais (sem cortar no limite do bloco: uma aba pode passar para o vizinho)."""
@@ -334,13 +367,16 @@ class Formas:
         c = curto(s)
         cx = self.caixas(s)
         # colisão
-        if passavel(c):
+        if passavel(c) or self.corpo.get(s.name) is False:
             col = []
         else:
             col = list(cx)
             if eh_parede_de(c):
                 col = [(a, b, cc, d, 24 if e >= 15.9 else e, f) for a, b, cc, d, e, f in col]
         fatias = set()
+        if self.corpo.get(s.name):                              # peça feita de ripas: nenhuma tapa a fatia sozinha, todas juntas tapam
+            meio = [(y0, y1) for x0, y0, z0, x1, y1, z1 in col if x0 < 12.8 and x1 > 3.2 and z0 < 12.8 and z1 > 3.2]
+            fatias = {i for i in range(3) if sum(any(a <= y < b for a, b in meio) for y in range(8 * i, 8 * i + 8)) >= 2}
         for x0, y0, z0, x1, y1, z1 in col:
             if not (x0 < 12.8 and x1 > 3.2 and z0 < 12.8 and z1 > 3.2):
                 continue                                        # encostado na borda: o corpo cabe ao lado
@@ -417,7 +453,12 @@ OP3 = {"up": "down", "down": "up", "north": "south", "south": "north", "west": "
 
 POCA = 6                                    # menos que isto é o respingo de um degrau de canal, ou a beira de uma bica
 GRUPOS = [("caminho", "Caminho"), ("soltos", "Blocos soltos"), ("invasao", "Invasão de cômodo"),
-          ("escuro", "Escuro"), ("portas", "Portas"), ("cabeca", "Cabeça"), ("agua", "Água")]
+          ("escuro", "Escuro"), ("portas", "Portas"), ("cabeca", "Cabeça"), ("agua", "Água"),
+          ("encaixe", "Encaixe"), ("vazio", "Vazio"), ("historia", "História"), ("liso", "Liso"), ("mod", "Bloco do mod")]
+
+# as regras de quem anda por dentro (perto.py). A obra não as cala com `aceitar`: o motivo vai junto do aviso, e quem decide é o usuário. Foi
+# assim que 16 defeitos da Abadia da Gota passaram: cada um tinha uma exceção escrita, ou se perdia entre 179 avisos
+DE_PERTO = {"encaixe", "vazio", "historia", "liso", "mod"}
 
 
 @dataclass
@@ -425,6 +466,7 @@ class Aviso:
     grupo: str
     chave: str
     texto: str
+    onde: list = field(default_factory=list)            # as células do defeito, para a câmera de `mesa percorrer`
 
 
 @dataclass
@@ -433,6 +475,7 @@ class Relatorio:
     avisos: list[Aviso] = field(default_factory=list)
     aceitos: list[tuple[Aviso, str]] = field(default_factory=list)
     info: list[str] = field(default_factory=list)
+    heranca: list[Aviso] = field(default_factory=list)          # o que as regras de perto acham numa obra aprovada antes delas: registro, não cobrança
 
     @property
     def limpo(self) -> bool:
@@ -448,6 +491,15 @@ class Relatorio:
             if not av:
                 continue
             linhas.append(f"[{titulo}] {len(av)}")
+            if g in DE_PERTO:                                   # por regra, o maior primeiro: 57 beiras são um defeito só, repetido
+                regras: dict[str, list] = {}
+                for a in av:
+                    regras.setdefault(a.chave.split(":")[0], []).append(a)
+                for regra, lista in regras.items():
+                    lista.sort(key=lambda a: -len(a.onde))
+                    linhas.append(f"  {regra}: {len(lista)} lugar(es)" if len(lista) > 1 else f"  {regra}")
+                    linhas += [f"    - {a.texto}  ({a.chave})" for a in lista[:max(3, limite // 3)]]
+                continue
             for a in av[:limite]:
                 linhas.append(f"  - {a.texto}  ({a.chave})")
             if len(av) > limite:
@@ -456,6 +508,11 @@ class Relatorio:
             linhas.append(f"[Aceitos] {len(self.aceitos)}")
             for a, motivo in self.aceitos[:limite]:
                 linhas.append(f"  - {a.chave}: {motivo}")
+        if self.heranca:
+            n = {}
+            for a in self.heranca:
+                n[a.chave.split(":")[0]] = n.get(a.chave.split(":")[0], 0) + 1
+            linhas.append("de perto (obra aprovada antes destas regras, só registro): " + ", ".join(f"{k} {v}" for k, v in n.items()))
         if not self.avisos:
             linhas.append("limpo" + (" (com avisos aceitos)" if self.aceitos else ""))
         return "\n".join(linhas)
@@ -679,9 +736,13 @@ class Inspetor:
         return ida & volta, ida - volta
 
     # ------------------------------------------------------------ verificações
-    def aviso(self, grupo, chave, texto):
-        a = Aviso(grupo, chave, texto)
-        if chave in self.o.aceitos:
+    def aviso(self, grupo, chave, texto, onde=()):
+        a = Aviso(grupo, chave, texto, list(onde))
+        if grupo in DE_PERTO:
+            if chave in self.o.aceitos:
+                a.texto += f" [a obra alega: {self.o.aceitos[chave]}]"
+            self.rel.avisos.append(a)
+        elif chave in self.o.aceitos:
             self.rel.aceitos.append((a, self.o.aceitos[chave]))
         else:
             self.rel.avisos.append(a)
@@ -692,7 +753,7 @@ class Inspetor:
         ok, armadilha = self.alcance(pos)
         ok_pulo, _ = self.alcance(pos, pulo=True)
         self.ok = ok
-        dentro = {p for p in pos if self.de_dentro(*p)}
+        dentro = {p for p in pos if self.de_dentro(*p) and not ((s := self.b.get((p[0], p[1] // 2, p[2]))) is not None and curto(s) == "water")}      # o tanque não é lugar de pé
         self.dentro_ok = dentro & ok
         nao = dentro - ok
 
@@ -703,7 +764,25 @@ class Inspetor:
                     yield (x + dx, h + dh, z + dz)
             for dh in (-2, -1, 1, 2):
                 yield (x, h + dh, z)
-        pequenos, ocos = 0, 0
+        pequenos, ocos, muretas = 0, 0, 0
+
+        def e_mureta(g):
+            """Topo de parapeito ou de móvel: uma fila estreita, um bloco acima do piso ao lado, que não leva a lugar nenhum."""
+            cols = {(x, z) for x, _, z in g}
+            larga = any({(x + i, z + j) for i in (0, 1, 2) for j in (0, 1, 2)} <= cols for x, z in cols)
+            baixo = sum(any((x + dx, h - d, z + dz) in ok for dx, dz in DIRS.values() for d in (2, 3)) for x, h, z in g)
+            return not larga and 2 * baixo >= len(g)
+
+        def e_pilha(g):
+            """Topo de lenha, fardo ou lã empilhada desde o piso do lado: é carga, não é lugar."""
+            carga = lambda s: s is not None and (curto(s).endswith(("_log", "_wood")) and s.get("axis") in ("x", "z") or _tem(curto(s), ("hay_block", "_wool")))
+            for x, h, z in g:
+                pe = next((h - d for d in range(2, 9) if any((x + dx, h - d, z + dz) in ok for dx, dz in DIRS.values())), None)
+                if pe is not None and not all(carga(self.b.get((x, y, z))) for y in range((pe + 1) // 2, h // 2)):
+                    return False
+                if pe is None and not carga(self.apoio(x, h, z)):
+                    return False
+            return len(g) <= 16
         self.piso_dentro = set(self.dentro_ok)          # o piso de dentro que conta para a luz (sem os ocos)
         for g in _agrupar(nao, viz):
             if len(g) < 3:
@@ -711,6 +790,13 @@ class Inspetor:
                 continue
             if all(self.apoio(*q).name.endswith(("_slab", "_stairs")) for q in g):
                 ocos += len(g)                      # oco dentro do telhado: piso de laje e escada, sem cômodo
+                continue
+            cols = {(x, z) for x, _, z in g}
+            if (len(g) <= 3 or len(g) <= 5 and not any(p in ok_pulo for p in g)) and not any({(x + 1, z), (x, z + 1), (x + 1, z + 1)} <= cols for x, z in cols):
+                muretas += len(g)                   # cornija, peitoril ou costas de viga: um bloco de largura, e nem pulando se chega
+                continue
+            if e_mureta(g) or e_pilha(g):
+                muretas += len(g)
                 continue
             self.piso_dentro.update(g)
             cel = [(x, h // 2, z) for x, h, z in g]
@@ -720,9 +806,9 @@ class Inspetor:
             self.aviso("caminho", f"caminho:{min(cel)[0]},{min(cel)[1]},{min(cel)[2]}",
                        f"lugar de dentro {como}: {len(g)} posições, pé em y {_fy(hs[0])}"
                        + (f"..{_fy(hs[-1])}" if len(hs) > 1 else "") + f", {_caixa_txt(cel)}")
-        if pequenos or ocos:
+        if pequenos or ocos or muretas:
             self.rel.info.append(f"não contados: {pequenos} posição(ões) em nichos de 1-2, {ocos} em ocos de "
-                                 "telhado (piso só de laje e escada)")
+                                 "telhado (piso só de laje e escada)" + (f", {muretas} em topo de mureta, cornija ou viga" if muretas else ""))
         for nome, (x0, y0, z0, x1, y1, z1) in self.o.comodos.items():
             if not any(x0 <= x <= x1 and z0 <= z <= z1 and y0 <= h // 2 <= y1 for x, h, z in self.ok):
                 self.aviso("caminho", f"comodo:{nome}", f"cômodo '{nome}' sem nenhum piso alcançável")
@@ -736,7 +822,7 @@ class Inspetor:
                         perto[(x + dx, y, z + dz)] = True
         faltam: dict[str, list] = {}
         for p, s in self.na_area.items():
-            if p in self.terreno or self.submerso(p[0], 2 * p[1], p[2]):
+            if p in self.terreno or self.submerso(p[0], 2 * p[1], p[2]) or s.name == "oldstories:barrel":      # o barril da forja é enfeite: não abre
                 continue
             c = curto(s)
             nome = nome_alvo(c)
@@ -747,6 +833,8 @@ class Inspetor:
                                 if self.b.get((p[0] + dx, p[1], p[2] + dz), S("air")).name == s.name]
             else:
                 outros = [p]
+            if nome == "mesa" and any((q[0] + dx, q[1], q[2] + dz) in perto and curto(self.b.get((q[0] + dx, q[1], q[2] + dz), S("air"))).endswith(("_bench", "_stool")) for q in outros for dx, dz in DIRS.values()):
+                continue                                # entre dois bancos: senta-se, e alcança-se dali
             if not any(q in perto for q in outros):
                 faltam.setdefault(nome, []).append(p)
         for nome, ps in sorted(faltam.items()):
@@ -858,6 +946,12 @@ class Inspetor:
             if not self.f.existe(nome):
                 self.aviso("soltos", f"inexistente:{nome}", f"o jogo não tem o bloco {nome}: {len(ps)} célula(s) em {_caixa_txt(ps)}")
 
+    @staticmethod
+    def _assenta(s, t, dy) -> bool:
+        """A canoa tirada da água: cada pedaço do casco segura o do lado, e o fundo assenta num cavalete."""
+        c = curto(t)
+        return dy == 0 and c == curto(s) and c in encadeados() or dy == 1 and c in flutuantes() and eh_parede_de(curto(s))
+
     def soltos(self):
         obra = {p: s for p, s in self.na_area.items() if p not in self.terreno}
         derruba = set()
@@ -879,18 +973,21 @@ class Inspetor:
             s = self.na_area[p]
             for d, (dx, dy, dz) in D3.items():
                 q = (p[0] + dx, p[1] + dy, p[2] + dz)
-                if q in self.na_area and q not in presos and self._contato(p, s, d) > 0:
+                if q in self.na_area and q not in presos and (self._contato(p, s, d) > 0 or self._assenta(s, self.na_area[q], dy)):
                     presos.add(q)
                     ancora.append(q)
         soltos = [p for p, s in obra.items() if p not in presos and p not in derruba and curto(s) != "light"]
         for g in _agrupar(soltos, _viz_cel):
+            if all(curto(obra[q]) == "oldstories:willow_rope_line" for q in g) and \
+                    any("mooring_post" in curto(t) for q in g for dx, dy, dz in D3.values() if (t := self.b.get((q[0] + dx, q[1] + dy, q[2] + dz))) is not None):
+                continue                              # a corda amarra na estaca, que é mais fina que o bloco
             nomes: dict[str, int] = {}
             for q in g:
                 nomes[curto(obra[q])] = nomes.get(curto(obra[q]), 0) + 1
             lista = ", ".join(f"{n} x{k}" if k > 1 else n for n, k in sorted(nomes.items(), key=lambda t: -t[1])[:3])
             q = min(g)
             self.aviso("soltos", f"solto:{q[0]},{q[1]},{q[2]}",
-                       f"sem contato com o chão: {len(g)} bloco(s) ({lista}) em {_caixa_txt(g)}")
+                       f"sem contato com o chão: {len(g)} bloco(s) ({lista}) em {_caixa_txt(g)}", onde=g)
         # fresta: peça de estrutura fina quase encostando numa face cheia (agrupadas por peça e lado)
         frestas: dict = {}
         for p, s in sorted(obra.items()):
@@ -933,8 +1030,9 @@ class Inspetor:
                             q = (p[0] + dx, p[1] + dy, p[2] + dz)
                             t = self.b.get(q)
                             if t is None or (q, p) in vistos or curto(t) == "water" or \
-                                    (t.name == s.name and i["curto"] in encadeados()):
-                                continue            # o casco dentro d'água, e a canoa que continua no bloco vizinho
+                                    (t.name == s.name and i["curto"] in encadeados()) or \
+                                    (dy == -1 and i["curto"] in flutuantes() and eh_parede_de(curto(t))):
+                                continue            # o casco dentro d'água ou no cavalete, e a canoa que continua no bloco vizinho
                             for c2 in self.f.info(t)["caixas"]:
                                 c2 = (c2[0] + 16 * dx, c2[1] + 16 * dy, c2[2] + 16 * dz,
                                       c2[3] + 16 * dx, c2[4] + 16 * dy, c2[5] + 16 * dz)
@@ -971,7 +1069,8 @@ class Inspetor:
                 self.aviso("invasao", f"invasao:{nome}:{q[0]},{q[1]},{q[2]}",
                            f"{len(g)} bloco(s) sem dono no cômodo '{nome}' ({', '.join(nomes[:4])}) em {_caixa_txt(g)}")
 
-    def escuro(self):
+    def campo_de_luz(self):
+        """(de bloco, do céu): duas funções posição -> luz nos pés ou na cabeça, a maior."""
         lo = (self.lo[0], self.lo[1], self.lo[2])
         hi = (self.hi[0], self.hi[1] + 1, self.hi[2])
         forma = tuple(hi[i] - lo[i] + 1 for i in range(3))
@@ -1000,12 +1099,15 @@ class Inspetor:
         ceu = np.where(np.logical_or.accumulate(opaco[:, ::-1], axis=1)[:, ::-1], 0, 15).astype(np.int8)
         espalha(ceu)
 
-        def luz_em(p, tabela):
-            x, h, z = p
-            return max((int(tabela[x - lo[0], y - lo[1], z - lo[2]]) for y in (h // 2, (h + 2) // 2) if lo[1] <= y <= hi[1]), default=0)
+        def luz_em(tabela):
+            return lambda p: max((int(tabela[p[0] - lo[0], y - lo[1], p[2] - lo[2]]) for y in (p[1] // 2, (p[1] + 2) // 2) if lo[1] <= y <= hi[1]), default=0)
+        return luz_em(bl), luz_em(ceu)
+
+    def escuro(self):
+        de_bloco, do_ceu = self.campo_de_luz()
         piso = [p for p in self.piso_dentro if self.apoio(*p) is not None]
-        escuros = [p for p in piso if max(luz_em(p, bl), luz_em(p, ceu)) < 7]
-        noite = sum(1 for p in piso if luz_em(p, bl) < 7)
+        escuros = [p for p in piso if max(de_bloco(p), do_ceu(p)) < 7]
+        noite = sum(1 for p in piso if de_bloco(p) < 7)
         if piso:
             self.rel.info.append(f"luz: de noite (só lanterna e fogo), {100 * noite // len(piso)}% do "
                                  f"piso de dentro fica abaixo de 7")
@@ -1021,7 +1123,7 @@ class Inspetor:
             cel = sorted({(x, h // 2, z) for x, h, z in g})
             q = cel[0]
             self.aviso("escuro", f"escuro:{q[0]},{q[1]},{q[2]}",
-                       f"piso escuro de dia (luz < 7): {len(cel)} célula(s) em {_caixa_txt(cel)}")
+                       f"piso escuro de dia (luz < 7): {len(cel)} célula(s) em {_caixa_txt(cel)}", onde=cel)
 
     def portas(self):
         for p, s in sorted(self.na_area.items()):
@@ -1086,12 +1188,13 @@ class Inspetor:
                         break
 
     def cabeca(self):
+        barco = lambda x, y, z: any((t := self.b.get((x, y + k, z))) is not None and curto(t) in flutuantes() for k in (-1, 0, 1, 2))
         for nome, (x0, y0, z0, x1, y1, z1) in self.o.comodos.items():
             baixos = []
             for x in range(x0, x1 + 1):
                 for z in range(z0, z1 + 1):
                     for h in range(2 * y0, 2 * y1 + 2):
-                        if self.de_pe(x, h, z, alt=2) and not self.de_pe(x, h, z):
+                        if self.de_pe(x, h, z, alt=2) and not self.de_pe(x, h, z) and not barco(x, h // 2, z):      # nem em cima nem embaixo da canoa é lugar de ficar
                             baixos.append((x, h // 2, z))
             for g in _agrupar(baixos, _viz_cel):
                 q = min(g)
@@ -1103,6 +1206,8 @@ class Inspetor:
             h = 2 * y + 2
             if not self.coberto(x, h, z) or self.submerso(x, h, z) or self.de_longe(x, y + 1, z):
                 continue
+            if not any((x + dx, hh, z + dz) in self.ok for dx, dz in DIRS.values() for hh in range(h - 3, h + 3)):
+                continue                              # a água de um telhado que passa por baixo de outro: ninguém chega ao degrau
             livres = 0
             while livres < 4 and self.livre(x, h + livres, z):
                 livres += 1
@@ -1119,7 +1224,7 @@ class Inspetor:
                 x, y, z = poca[0]
                 self.aviso("agua", f"escorre:{x},{y},{z}", f"água escorre pelo piso: {len(poca)} bloco(s), a partir de {x},{y},{z}")
 
-    def rodar(self) -> Relatorio:
+    def rodar(self, perto=False) -> Relatorio:
         self.nomes()
         self.caminho()
         self.soltos()
@@ -1128,6 +1233,14 @@ class Inspetor:
         self.portas()
         self.cabeca()
         self.agua()
+        if perto:
+            from .perto import Perto
+            Perto(self).rodar()
+            if perto == "heranca":
+                self.rel.heranca = [a for a in self.rel.avisos if a.grupo in DE_PERTO]
+                self.rel.avisos = [a for a in self.rel.avisos if a.grupo not in DE_PERTO]
+            if self.o.faltas:
+                self.rel.info.append("blocos que o mod não tem e a obra pediu: " + "; ".join(sorted({f"{b} ({p})" for b, _, p in self.o.faltas})))
         if self.vistas:
             self.rel.info.append(f"só de ver: {len(self.vistas)} posição(ões) em beiradas declaradas (" + "; ".join(sorted({m for _, m, _ in self.o.de_ver})) + ")")
         if not self.o.comodos:
@@ -1139,9 +1252,10 @@ class Inspetor:
         return self.rel
 
 
-def inspecionar(o: Obra, rec=None) -> Relatorio:
-    """Roda todas as verificações. rec: Recursos do olho (formas dos modelos); sem ele, formas pelo nome."""
-    return Inspetor(o, Formas(rec)).rodar()
+def inspecionar(o: Obra, rec=None, perto=False) -> Relatorio:
+    """Roda todas as verificações. rec: Recursos do olho (formas dos modelos); sem ele, formas pelo nome. perto: também as regras de quem anda por
+    dentro (encaixe, vazio, história, liso, bloco do mod: perto.py), que toda obra nova tem de passar; "heranca" só conta (`perto.modo`)."""
+    return Inspetor(o, Formas(rec)).rodar(perto)
 
 
 __all__ = ["inspecionar", "Inspetor", "Formas", "Relatorio", "Aviso"]

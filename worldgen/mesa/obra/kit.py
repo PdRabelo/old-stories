@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import random
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 
 from osw.build.template import State
@@ -106,7 +107,7 @@ PAPEIS = {
     "pano": ("sail_drape", ("face", "facing", "look"), None),                      # face="ceiling", look 0 a 6
     "floreira": ("window_flower_box", ("facing", "part"), None),                   # parede atrás
     "veneziana": ("river_shutter", ("face", "facing", "look"), None),              # face="wall"; 0 e 1 de um bloco; 2+3 esquerda, 4+5 direita de dois; 6 e 7 entreaberta
-    "cesto": ("wicker_basket", ("face", "facing", "look"), None),                  # look 0 a 5
+    "cesto": ("wicker_basket", ("face", "facing", "look"), None),                  # DESENHOS: fundo, ervas, peixe, roupa, tombado, dois
     "roda": ("cart_wheel", ("face", "facing", "look"), None),                      # face="wall" ou "lying"
     "enxerga": ("patched_bedroll", ("face", "facing", "look"), None),              # 0 e 2 ocupam dois blocos; 1 é o rolo
     "seixo": ("river_pebbles", ("face", "facing", "look"), None),                  # look 0 a 4
@@ -130,8 +131,17 @@ PAPEIS = {
 }
 
 
+# o desenho pelo nome: `papel("cesto", look="roupa")`. Por número, o cesto de peixe foi parar na biblioteca
+DESENHOS = {
+    "cesto": ("fundo", "ervas", "peixe", "roupa", "tombado", "dois"),
+    "enxerga": ("estendida", "enrolada", "desfeita"),
+}
+
+
 def papel(nome: str, **props) -> State:
     forja, aceitas, vanilla = PAPEIS[nome]
+    if isinstance(props.get("look"), str) and not props["look"].isdigit():
+        props["look"] = DESENHOS[nome].index(props["look"])
     if instalado(forja) or vanilla is None:
         return F(forja, **{k: v for k, v in props.items() if k in aceitas})
     return vanilla(props)
@@ -140,6 +150,18 @@ def papel(nome: str, **props) -> State:
 def papeis_no_lugar() -> list[str]:
     """Os papéis que hoje usam o vanilla no lugar (a forja ainda não fez o bloco)."""
     return [k for k, (forja, _, v) in PAPEIS.items() if v is not None and not instalado(forja)]
+
+
+@dataclass(frozen=True)
+class Vida:
+    """Para que um cômodo serve e o que nele conta de quem o usa. `uso`: uma chave de `perto.USOS`; `prova`: a célula onde o vestígio está."""
+    nome: str
+    onde: tuple[int, int, int]
+    uso: str
+    quem: str
+    vestigio: str
+    prova: tuple[int, int, int] | None
+    area: tuple[int, int, int, int] | None = None
 
 
 class Obra:
@@ -180,6 +202,9 @@ class Obra:
         # postos: onde um NPC fica de pé na obra (atrás do balcão, na porta da oficina). nome -> (x, y, z, olhar);
         # y = o bloco dos pés. A história põe o NPC do ocupante no posto (mesa/postos.py, HISTORIA_MODELO.md 9)
         self.postos: dict[str, tuple[int, int, int, str]] = {}
+        # a história de cada cômodo, e os blocos que o mod ainda não tem e a obra pediu: (o que é, onde, para quê)
+        self.vidas: list[Vida] = []
+        self.faltas: list[tuple[str, tuple[int, int, int], str]] = []
 
     def g(self, x, z) -> int:
         """O y do bloco de cima do chão na coluna."""
@@ -232,6 +257,7 @@ class Obra:
                 self.invasoes.append((de, (x, y, z), s.name.split(":")[-1]))
                 return
         self.b[(x, y, z)] = s
+        self.rochedo.discard((x, y, z))                   # o que se constrói no lugar da pedra é obra, não chão do lugar
         if comodo is not None:
             self.dono[(x, y, z)] = comodo
         else:
@@ -291,6 +317,21 @@ class Obra:
             yield self
         finally:
             self._atual = antes
+
+    def vida(self, nome: str, x: int, y: int, z: int, uso: str, quem: str, vestigio: str, prova: tuple[int, int, int] | None = None,
+             area: tuple[int, int, int, int] | None = None):
+        """O cômodo que contém o chão (x, y, z) serve para `uso` (perto.USOS), é de `quem`, e mostra um `vestigio` dele na célula `prova`: a rede remendada
+        pela metade, a cadeira virada para a janela. Toda construção conta uma história; cômodo sem isto não passa (docs/MESA_PERTO.md).
+        area (x0, z0, x1, z1) ou f(x, z) -> bool: num salão aberto com mais de um uso, o pedaço de chão que é deste; cada um é medido sozinho, e o que sobra continua sem
+        dono."""
+        if area is not None and not callable(area):
+            area = (min(area[0], area[2]), min(area[1], area[3]), max(area[0], area[2]), max(area[1], area[3]))
+        self.vidas.append(Vida(nome, (int(x), int(y), int(z)), uso, quem, vestigio, prova, area))
+
+    def falta(self, bloco: str, x: int, y: int, z: int, para: str):
+        """Aqui iria um bloco que o mod não tem ("cadeira de espaldar", "altar de pedra"). O lugar fica vazio e o pedido aparece em `mesa faltas`: nunca
+        uma escada fazendo de cadeira."""
+        self.faltas.append((bloco, (int(x), int(y), int(z)), para))
 
     def posto(self, nome: str, x: int, y: int, z: int, olhar: str = "south"):
         """Onde um NPC fica: (x, y, z) é o bloco dos pés, `olhar` para onde ele vira (south/sul, north/norte,

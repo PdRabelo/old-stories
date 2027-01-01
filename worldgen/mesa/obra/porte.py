@@ -242,9 +242,63 @@ def rocha(o: Obra, cx, cz, raio, topo: int, material, nome="rocha", plano=None, 
     return alto
 
 
-def caracol(o: Obra, cx, cz, r0, r1, y0, y1, fam: str, passo=9.0, giro=0.0, sentido=1, comodo=None, pular=None) -> dict:
+def patamar(perfil, a: float, meia: float, alto: float, sobe=0.4):
+    """O perfil de uma pista com um trecho plano no meio (debaixo de uma torre, na frente de uma porta), emendado no resto sem degrau: fora do patamar a
+    pista volta ao perfil dela subindo ou descendo no máximo `sobe` por bloco. Foi o patamar sem emenda que cortou a Ponte do Pedágio em duas."""
+    def f(s):
+        fora = max(0.0, abs(s - a) - meia)
+        return min(max(perfil(s), alto - sobe * fora), alto + sobe * fora)
+    return f
+
+
+def caracol(o: Obra, cx, cz, r0, r1, y0, y1, fam: str, passo=9.0, giro=0.0, sentido=1, comodo=None, pular=None, espelho=True) -> dict:
     """Escada de caracol em meias lajes, larga, para dentro de uma torre: sobe `passo` blocos por volta, de y0 (o piso) até y1. Devolve
-    {(x, z): [alturas da superfície]}, para pôr a janela e a porta na altura de quem passa."""
+    {(x, z): [alturas da superfície]}, para pôr a janela e a porta na altura de quem passa. espelho: cada pisada desce até a de baixo, sem fresta entre
+    elas. Se dos lados dela há vão, e não parede, chame `corrimao` depois de postos os pisos onde ela chega."""
+    alturas = _caracol(o, cx, cz, r0, r1, y0, y1, fam, passo, giro, sentido, comodo, pular)
+    if espelho:
+        for (x, z), hs in alturas.items():
+            for h in hs:
+                baixo = [q for dx, dz in DIRS.values() for q in (*alturas.get((x + dx, z + dz), ()), y0) if h - 1.5 <= q < h]   # mais que isso ninguém sobe, e taparia a volta de baixo
+                fundo = min(h - 1, min(baixo, default=h - 1))                         # um bloco de grossura: meia laje só encosta na seguinte pela quina
+                y = math.ceil(h) - 1
+                if fundo <= h - 1:
+                    o.por(x, y, z, S(f"{fam}_slab", type="double", waterlogged=False) if h == y + 1 else S(f"{fam}_slab", type="bottom", waterlogged=False), comodo=comodo)
+                    solo = h - 1 if h == y + 1 else y                                # até onde a pisada já desce
+                    yy = y - 1
+                    while solo > fundo and yy >= y0:
+                        if not o.cheio(x, yy, z):
+                            o.por(x, yy, z, S(f"{fam}_slab", type="top" if solo - fundo <= 0.5 else "double", waterlogged=False), comodo=comodo)
+                        solo, yy = solo - (0.5 if solo - fundo <= 0.5 else 1), yy - 1
+    return alturas
+
+
+def corrimao(o: Obra, cx, cz, alturas: dict, longarina, guarda: str, lados=("dentro", "fora"), livre=()) -> int:
+    """O corrimão de um caracol aberto: por dentro e por fora, uma longarina que acompanha o degrau e a cerca em cima dela. Onde já há piso na altura do
+    degrau a escada chega a um andar, e ali ele abre. livre: colunas onde não se põe nada (o fio d'água, a porta)."""
+    n, postos = 0, {}
+    for (x, z), hs in alturas.items():
+        r = math.hypot(x - cx, z - cz)
+        for dx, dz in DIRS.values():
+            q = (x + dx, z + dz)
+            if q in alturas or q in livre or ("dentro" if math.hypot(q[0] - cx, q[1] - cz) < r else "fora") not in lados:
+                continue
+            for h in hs:
+                y = math.ceil(h) - 1
+                piso = o.cheio(q[0], y - 1, q[1]) and sum(o.cheio(q[0] + i, y - 1, q[1] + j) for i, j in DIRS.values()) >= 3      # a viga sozinha não é piso
+                if not piso and not o.cheio(q[0], y, q[1]) and not o.cheio(q[0], y + 1, q[1]):                                   # parede ou piso ali: não há vão
+                    postos.setdefault(q, set()).add(y)
+    for (x, z), ys in postos.items():
+        for y in sorted(ys):
+            if y + 1 in ys:                                                       # a coluna serve a dois degraus: fica o de cima
+                continue
+            o.por(x, y, z, longarina if not isinstance(longarina, str) else S(longarina))
+            o.por(x, y + 1, z, S(guarda, waterlogged=False))
+            n += 1
+    return n
+
+
+def _caracol(o, cx, cz, r0, r1, y0, y1, fam, passo, giro, sentido, comodo, pular) -> dict:
     alturas: dict = {}
     R = math.ceil(r1)
     for x in range(round(cx) - R, round(cx) + R + 1):
@@ -280,4 +334,4 @@ def arco(y_nasce: float, flecha: float, meia: float, pontudo=0.0):
     return f
 
 
-__all__ = ["Vista", "Tambor", "Lados", "Quadra", "vestir", "na_beira", "chanfrar", "remate", "manchas", "degrade", "rocha", "caracol", "arco"]
+__all__ = ["Vista", "Tambor", "Lados", "Quadra", "vestir", "na_beira", "chanfrar", "remate", "manchas", "degrade", "rocha", "caracol", "corrimao", "patamar", "arco"]

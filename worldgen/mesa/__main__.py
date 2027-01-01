@@ -141,7 +141,8 @@ def _obra(a) -> int:
         rec = None
     if not a.sem_inspetor:
         from .obra.inspetor import inspecionar
-        print(inspecionar(o, rec).texto(limite=6))
+        from .obra.perto import modo
+        print(inspecionar(o, rec, modo(arq)).texto(limite=6))
         from .obra.detalhe import linha
         print(linha(o))
     if a.so_nbt:
@@ -201,20 +202,56 @@ def _paleta(a) -> int:
     return 0
 
 
+def _percorrer(a) -> int:
+    from . import percorrer
+    nome, _, pal = a.id.partition(":")
+    arq = distritos.obra(pasta_vitrine(a.vitrine), nome)
+    if not arq.exists():
+        print(f"ERRO: {arq} não existe")
+        return 1
+    folhas = percorrer.rodar(arq, pal or None, ROOT / "out" / "percurso" / nome, a.so)
+    for p in folhas:
+        print(p)
+    if not folhas:
+        print("nenhum cômodo, escada nem passarela para fotografar" + (f" com '{a.so}' no nome" if a.so else ""))
+    return 0
+
+
+def _faltas(a) -> int:
+    """O que as obras (de toda vitrine e distrito) e as cenas pediram à forja com `o.falta`, somado por bloco: a lista de pedidos do /forja-item."""
+    from . import obra as ob
+    raiz = Path(__file__).resolve().parents[1]
+    por: dict = {}
+    for arq in sorted([*raiz.glob("vitrines/*/**/construcoes/*.py"), *raiz.glob("cenas/*/*.py")]):
+        if "falta(" not in arq.read_text(encoding="utf-8"):
+            continue
+        o, _ = ob.construir(arq)
+        for bloco, _, para in o.faltas:
+            por.setdefault(bloco, {}).setdefault(arq.stem, set()).add(para)
+    for bloco, onde in sorted(por.items(), key=lambda t: (-len(t[1]), t[0])):
+        print(f"{bloco}: {len(onde)} obra(s)")
+        for obra, paras in onde.items():
+            print(f"  {obra}: {'; '.join(sorted(paras))}")
+    print("nada pedido" if not por else "para forjar: /forja-item")
+    return 0
+
+
 def _inspecionar(a) -> int:
     from . import obra as ob
     from .obra.inspetor import inspecionar
     from .olho.recursos import ENSAIO, Recursos, SemRecurso
-    arq = distritos.obra(pasta_vitrine(a.vitrine), a.id)
+    nome, _, pal = a.id.partition(":")
+    arq = distritos.obra(pasta_vitrine(a.vitrine), nome)
     if not arq.exists():
         print(f"ERRO: {arq} não existe")
         return 1
-    o, _ = ob.construir(arq)
+    o, _ = ob.construir(arq, pal or None)
     try:
         rec = Recursos(extra=[ENSAIO] if a.ensaio else ())
     except SemRecurso:
         rec = None
-    rel = inspecionar(o, rec)
+    from .obra.perto import modo
+    rel = inspecionar(o, rec, modo(arq))
     print(rel.texto(limite=a.limite))
     return 0 if rel.limpo else 2
 
@@ -406,14 +443,16 @@ def _terreno(a, v: Vitrine, construir: bool = False) -> int:
 
 
 def _instalar(a, v: Vitrine) -> int:
-    """Espera o servidor parar e instala o pacote pendente do último `mesa construir`."""
+    """Espera o servidor parar e instala o pacote pendente do último `mesa construir`, e o da quadra."""
     import time
+    from . import mundo, quadra
     from osw.regen import EdicaoNaoRecolhida
     from .construir import PENDENTE, instalar_pendente
-    if not (PENDENTE / "save.txt").exists():
+    construido = (PENDENTE / "save.txt").exists()
+    save = Path((PENDENTE / "save.txt").read_text(encoding="utf-8").strip()) if construido else mundo.save(v)
+    if not construido and not quadra.pendente(save):
         print("nada pendente")
         return 0
-    save = Path((PENDENTE / "save.txt").read_text(encoding="utf-8").strip())
     avisou = False
     while _servidor_ligado(save):
         if not a.esperar:
@@ -425,8 +464,11 @@ def _instalar(a, v: Vitrine) -> int:
         time.sleep(5)
     time.sleep(2)                                    # o servidor termina de soltar os arquivos
     try:
-        print(instalar_pendente(save, v, descartar=a.descartar_edicoes))
-    except EdicaoNaoRecolhida as e:
+        if construido:
+            print(instalar_pendente(save, v, descartar=a.descartar_edicoes))
+        if quadra.pendente(save):                    # depois do construir, que apaga as regiões que mudaram
+            print(quadra.instalar_pendente(save))
+    except (EdicaoNaoRecolhida, quadra.ErroQuadra) as e:
         print(f"ERRO: {e}")
         return 1
     return 0
@@ -934,6 +976,12 @@ def main(argv=None) -> int:
     p.add_argument("--limite", type=int, default=40, help="avisos mostrados por grupo")
     p.add_argument("--ensaio", action="store_true", help="lê também art/forge/out/ensaio")
     descartar = "apaga também onde há edição à mão não recolhida (com cópia)"
+    p = sub.add_parser("percorrer", help="fotografa a obra por dentro, na altura dos olhos: cômodos, escadas, passarelas e defeitos (sem abrir o jogo)")
+    p.add_argument("id", help="id da construção, ou id:paleta")
+    p.add_argument("--so", metavar="TEXTO", help="só os quadros com este texto no título")
+    sub.add_parser("faltas", help="os blocos que as obras pediram e o mod ainda não tem (o.falta)")
+    p = sub.add_parser("blocos", help="os blocos do mod para construir: papel, cor e em quantas obras cada um já entrou")
+    p.add_argument("--novos", action="store_true", help="só os que nenhuma obra usou ainda")
     p = sub.add_parser("terreno", help="terreno e rio da vitrine (E3): mapa, vista isométrica, pacote de mundo")
     p.add_argument("--exportar", action="store_true", help="escreve o pacote no save (servidor desligado)")
     p.add_argument("--save", help="outra pasta em run-server (padrão: o save do vitrine.yaml)")
@@ -983,7 +1031,8 @@ def main(argv=None) -> int:
     p.add_argument("--vistas", nargs="+", help="só estas câmeras de cada obra (rua, alto, noite...)")
     p.add_argument("--shaders", action="store_true", help="com o Iris e o pacote de shaders do run/")
     p.add_argument("--sem-fotos", action="store_true", help="só assenta (com --instalar)")
-    p.add_argument("--instalar", action="store_true", help="grava o campo no save do ensaio (servidor desligado)")
+    p.add_argument("--instalar", action="store_true", help="grava o campo no save do ensaio (servidor desligado); obra com aviso do inspetor não passa")
+    p.add_argument("--mesmo-assim", metavar="MOTIVO", help="instala com aviso do inspetor, e diz por quê")
     p = sub.add_parser("testar", help="a suíte inteira, repartida em processos")
     p.add_argument("--processos", type=int, help="quantos lado a lado (padrão: metade dos núcleos lógicos, até 6)")
     p.add_argument("-k", dest="filtro", help="o -k do pytest")
@@ -1092,6 +1141,14 @@ def main(argv=None) -> int:
         return _obra(a)
     if a.cmd == "inspecionar":
         return _inspecionar(a)
+    if a.cmd == "percorrer":
+        return _percorrer(a)
+    if a.cmd == "blocos":
+        from .blocos import texto
+        print(texto(a.novos))
+        return 0
+    if a.cmd == "faltas":
+        return _faltas(a)
     if a.cmd in ("olho", "ladrilhos"):
         return _olho(a)
     try:
@@ -1137,7 +1194,7 @@ def main(argv=None) -> int:
     if a.cmd == "quadra":
         from . import quadra
         try:
-            return quadra.rodar(v, a.so, a.vistas, a.shaders, a.instalar, a.sem_fotos)
+            return quadra.rodar(v, a.so, a.vistas, a.shaders, a.instalar, a.sem_fotos, a.mesmo_assim)
         except quadra.ErroQuadra as e:
             print(f"ERRO: {e}")
             return 1

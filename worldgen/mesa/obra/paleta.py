@@ -25,6 +25,7 @@ import numpy as np
 
 ARQUIVO = Path(__file__).with_name("cores.json")
 PARECIDO, OUTRO = 7.0, 15.0
+APAGADO = 10.0            # o telhado aprovado de menos contraste (a ferraria) tem 11; a botica de telha nova com beiral de carvalho escuro, 9
 SUFIXOS = ("_stairs", "_slab", "_wall", "_vertical_slab", "_fence_gate", "_fence", "_trapdoor", "_button", "_pressure_plate")
 
 
@@ -239,6 +240,24 @@ def costuras(blocos) -> dict:
     t = max(peso, 1e-9)
     return dict(faces=len(face), **{k: round(soma[k] / t, 2) for k in ("quebra", "linha", "campo", "mancha")}, manchas=round(100 * len(ruins) / len(face), 2),
                 contraste=round(peso / max(n, 1), 1), pares=[(a, b, round(distancia(a, b))) for (a, b), _ in pares.most_common(3)])
+
+
+def contraste_do_alto(blocos, acima=3) -> dict:
+    """O desenho do telhado visto de longe: a distância média entre a telha e o que a risca (costela, beiral, empena). Abaixo de APAGADO os dois viram
+    uma massa só, por melhor que seja a textura da telha. Conta o bloco de cima de cada coluna, `acima` blocos ou mais do chão da obra."""
+    alto: dict = {}
+    for (x, y, z), (m, _, t) in _solidos(blocos).items():
+        if y >= acima and ((x, z) not in alto or y + t > alto[x, z][0]):
+            alto[x, z] = (y + t, m)
+    pares = Counter()
+    for (x, z), (h, m) in alto.items():
+        for q in ((x + 1, z), (x, z + 1)):
+            if q in alto and alto[q][1] != m and abs(alto[q][0] - h) <= 2.5:
+                pares[tuple(sorted((m, alto[q][1])))] += 1
+    d = {p: distancia(*p) for p in pares}
+    pares = Counter({p: k for p, k in pares.items() if d[p] > 0})
+    n = sum(pares.values())
+    return dict(costuras=n, contraste=round(sum(d[p] * k for p, k in pares.items()) / n, 1) if n else 0.0, pares=[(*p, round(d[p])) for p, _ in pares.most_common(2)])
 
 
 def temperatura(blocos) -> dict:

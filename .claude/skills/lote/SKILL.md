@@ -178,10 +178,14 @@ só para passar sem aviso, e não aceite aviso sem verificar a causa.
   da altura calma, pilar com fundo de verdade, e coisas do tamanho de gente penduradas nela.
 - **Portas:** confira `facing` e `hinge` de TODA porta antes de entregar. Porta dupla tem as dobradiças nas pontas externas e abre
   para os lados; duas `porta()` lado a lado com as dobradiças trocadas abrem para o meio (erro visto na casa do u0012).
-- **Blocos do mod:** antes de desenhar, liste `src/main/resources/assets/oldstories/blockstates/` e os papéis em
-  `mesa/obra/kit.py` (`PAPEIS`). Use os blocos custom (vigas e toras como `dark_log_beam`/`dark_log_pillar`/`rounded_log_*`,
+- **De perto e com história** (queixa do usuário, 2027-01-01; `docs/MESA_PERTO.md`). Toda construção conta uma história: cada cômodo tem `o.vida` com quem usa, para quê
+  e um vestígio visível. Mobílie por cantos (`mobilia`), vista parede, piso e teto (`feicao`), feche com `arrematar(o, guarda=...)`, e antes de mostrar rode
+  `mesa percorrer <id>` e olhe as folhas. Escada não é banco, laje não é mesa: o que o mod não tem vira `o.falta`, e o lugar fica vazio.
+- **Blocos do mod:** antes de desenhar, rode `mesa blocos` (o catálogo com papel, cor e uso; `--novos` mostra o que nenhuma obra usou) e escolha de lá o que a
+  história da casa pede. O inspetor recusa obra com cômodo e menos de 6 tipos. Use os blocos custom (vigas e toras como `dark_log_beam`/`dark_log_pillar`/`rounded_log_*`,
   lanternas de parede, parapeito, enxaimel, reboco...) sempre que encaixarem; só caia para vanilla onde a forma custom
-  atrapalha (estrutura de parede de cômodo usa tora vanilla). Confira se o bloco existe antes de citá-lo.
+  atrapalha (estrutura de parede de cômodo usa tora vanilla). Confira se o bloco existe antes de citá-lo. Telhado do mod (`kingdom_thatch`, `wet_shingle`,
+  `moss_roof`) ganha a cumeeira sozinho no `arrematar`; o beiral e a costela pedem outra cor (`mesa paleta <telha>`, de 15 para cima), ou o telhado some.
 - **Colunas e silhuetas:** colunas de portão redondas (seção em cruz), não quadradas; trilhas sinuosas, não retas.
 - **Mundo alterado:** quando a obra altera o mundo, rode `construir` + `instalar --esperar` e só chame o usuário quando estiver
   pronto para ele entrar no servidor.

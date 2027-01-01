@@ -13,10 +13,10 @@ from mesa.obra.inspetor import inspecionar
 from mesa.obra.kit import Obra
 from mesa.obra.porte import Lados, Quadra, Tambor, arco, caracol, chanfrar, na_beira, vestir
 from mesa.olho.recursos import Recursos
-from mesa.quadra import MARCA, ErroQuadra, instalar, regioes
+from mesa.quadra import MARCA, ErroQuadra, arquivos, deixar_pendente, instalar, instalar_pendente, pendente, regioes
 
 ENSAIO = VITRINES / "ensaio" / "construcoes"
-PALETAS = {"botica_da_curva": ("verde", "escura"), "casa_do_calafate": ("cobre", "breu"), "olaria_do_gargalo": ("palha", "velha"),
+PALETAS = {"botica_da_curva": ("verde", "tabuinha", "escura"), "casa_do_calafate": ("cobre", "breu"), "olaria_do_gargalo": ("palha", "velha"),
            "torre_do_sinal": ("barro", "pedra"), "ponte_do_pedagio": ("cobre", "barro")}
 
 
@@ -73,20 +73,32 @@ def test_a_quadra_so_troca_o_que_ela_escreveu(tmp_path):
     estudio, mundo = save(tmp_path / "estudio", campo, "novo"), tmp_path / "save"
     (estudio / "region" / "r.0.0.mca").write_text("fora do campo")
     mundo.mkdir()
-    assert sorted(instalar(estudio, mundo, campo)) == ["region/r.2.-1.mca", "region/r.2.0.mca"]
+    assert sorted(instalar(estudio, mundo, arquivos(campo))) == ["region/r.2.-1.mca", "region/r.2.0.mca"]
     assert not (mundo / "region" / "r.0.0.mca").exists() and len(json.loads((mundo / "oldstories" / MARCA).read_text())) == 2
-    assert instalar(estudio, mundo, campo)                                            # de novo: são dela
+    assert instalar(estudio, mundo, arquivos(campo))                                            # de novo: são dela
     alheio = save(tmp_path / "outro", campo, "do usuário")
     with pytest.raises(ErroQuadra, match="não escreveu"):
-        instalar(estudio, alheio, campo)
+        instalar(estudio, alheio, arquivos(campo))
     assert (alheio / "region" / "r.2.0.mca").read_text() == "do usuário"
+
+
+def test_com_o_servidor_ligado_a_quadra_fica_pendente(tmp_path):
+    campo = dict(x=1088, z=-128, tamanho=256)
+    estudio, mundo, pasta = save(tmp_path / "estudio", campo, "novo"), tmp_path / "save", tmp_path / "pendente"
+    mundo.mkdir()
+    assert not pendente(mundo, pasta)
+    deixar_pendente(estudio, mundo, arquivos(campo), pasta)
+    assert pendente(mundo, pasta) and not pendente(tmp_path / "outro", pasta) and not (mundo / "region").exists()
+    instalar_pendente(mundo, pasta)
+    assert (mundo / "region" / "r.2.0.mca").read_text() == "novo" and not pasta.exists()
 
 
 def test_os_lugares_da_quadra_existem():
     from mesa.dados import carregar
     from mesa.quadra import ler
     campo, itens = ler(carregar(VITRINES / "ensaio"))
-    assert {(i["obra"], i["paleta"]) for i in itens} == {(k, p) for k, ps in PALETAS.items() for p in ps}
+    postos = {(i["obra"], i["paleta"]) for i in itens}
+    assert postos <= {(k, p) for k, ps in PALETAS.items() for p in ps} and {k for k, _ in postos} == set(PALETAS)
     assert campo["tamanho"] == 256
 
 
@@ -96,7 +108,7 @@ def test_os_estudos_em_cada_paleta(nome, paleta):
     from mesa.obra.paleta import costuras
     assert set(carregar_modulo(ENSAIO / f"{nome}.py").PALETAS) == set(PALETAS[nome])
     o, _ = construir(ENSAIO / f"{nome}.py", paleta)
-    assert [a.chave for a in inspecionar(o, Recursos()).avisos] == []
+    assert [a.chave for a in inspecionar(o, Recursos(), perto=True).avisos] == []
     assert costuras(o.b)["manchas"] < MANCHAS
 
 

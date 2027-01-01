@@ -28,7 +28,8 @@ Regra que manda nas outras: **a conta decide onde e quanto, a lei não deixa que
 
 `cenas/<id>/<id>_a.py` e `_b.py` (2 a 4 versões de verdade) e `cena.yaml`. No cabeçalho: quem usa, o que faz, a silhueta.
 Forma por curva (`casco.py`, `forma.py`, `telhado.py`, `gigantes.py`), madeira em réguas por ruído, `o.posto` e `o.chegada`, `VISTAS` na altura de quem chega,
-de dia e à noite. Na água, `agua_de_teste`; em barranco, termine com `rejunte(o)`. Use os blocos do mod (`PAPEIS` em `mesa/obra/kit.py`).
+de dia e à noite. Na água, `agua_de_teste`; em barranco, termine com `rejunte(o)`. Antes de escolher bloco, rode `mesa blocos`: o catálogo do mod com papel,
+cor e uso. O que o mod não tem vira `o.falta`, nunca uma escada fazendo de banco. Cômodo em cena também conta história (`o.vida`, `mobilia`, `arrematar`): `docs/MESA_PERTO.md`.
 Bloco se escolhe pela cor medida (`mesa paleta <bloco>`), não pelo nome. Obra grande: `porte.py` e `coroa.py`, "Obra grande" e "A coroa" em `docs/MESA_OBRA.md`. Água corrente: `agua.assentar(o)`.
 
 `mesa cenas ver <versão>` (15 s) devolve inspetor, leis, cor (onde a troca de bloco é remendo) e a folha de fotos. Rode as versões em paralelo. **Olhe a folha** e escreva

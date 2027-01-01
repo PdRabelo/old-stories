@@ -1,7 +1,7 @@
 """`mesa run`: sobe tudo o que a mesa usa, cada coisa na sua janela.
 
 1. sem o olho de região, monta o terreno antes (~3 min);
-2. com o servidor desligado, instala o pacote pendente do último `construir`;
+2. com o servidor desligado, instala o pacote pendente do último `construir` e o da quadra;
 3. a página (`mesa serve`), que usa o olho de região como fundo;
 4. o servidor do Minecraft (`gradlew runServer`), e o cliente com --cliente;
 5. abre a página no navegador. O olho puro (/regiao/index.html) é só de olhar, sem ferramentas: abre com --olho.
@@ -112,7 +112,7 @@ def apontar_save(save: Path, arq: Path = REPO / "run-server" / "server.propertie
 
 
 def rodar(a, vitrine_arg: str, save: Path, ligado, entrada=None, revisao=None) -> int:
-    from . import parar
+    from . import parar, quadra
     from .construir import PENDENTE, publicada
     mesa = [sys.executable, "-m", "mesa", "--vitrine", vitrine_arg]
     regiao = WORLDGEN / "out" / "terreno" / "regiao" / "info.json"
@@ -161,12 +161,13 @@ def rodar(a, vitrine_arg: str, save: Path, ligado, entrada=None, revisao=None) -
 
     pendente = PENDENTE / "save.txt"
     pacote = save / "oldstories" / "worldgen"
-    if not a.sem_servidor and pendente.exists() and Path(pendente.read_text(encoding="utf-8").strip()).resolve() == save.resolve():
+    construido = pendente.exists() and Path(pendente.read_text(encoding="utf-8").strip()).resolve() == save.resolve()
+    if not a.sem_servidor and (construido or quadra.pendente(save)):
         if mc_ligado:
             passo("há um pacote pendente e o servidor está ligado: desligue-o e rode 'mesa instalar'")
             return 1
         else:
-            passo("instalando o pacote pendente do último construir")
+            passo("instalando o pacote pendente do último " + ("construir" if construido else "quadra --instalar"))
             if not a.seco and subprocess.call(mesa + ["instalar"], cwd=WORLDGEN) != 0:
                 return 1
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 
 from mesa.obra import desgaste as dg
+from mesa.obra.arremate import arrematar
 from mesa.obra.encaixe import terreno_de_teste
 from mesa.obra.forma import Cobertura, Espinha, Faixa, Planta, ate_o_chao, barril, beirada, firmar, quilha, testeira
 from mesa.obra.kit import Obra, S, mistura, papel
@@ -41,7 +42,7 @@ VISTAS = {
     "corredor": dict(olho=[11, 1.6, 15], alvo=[4.5, 2.6, -2], fov=66),
     "proa": dict(olho=[-19, 2.2, -20], alvo=[0, 4.2, 0], fov=60),
     "alto": dict(olho=[22, 20, 27], alvo=[0, 3.5, 0], fov=50),
-    "dentro": dict(olho=[1.5, 2.7, 8.3], alvo=[-0.5, 3.0, -6], fov=84),
+    "dentro": dict(olho=[-0.57, 2.62, 11.84], alvo=[0.5, 2.2, 5.5], fov=90),
     "noite": dict(olho=[-9, 1.7, 27], alvo=[0, 4.8, 6], fov=62, noite=True),
 }
 
@@ -73,6 +74,7 @@ def construir() -> Obra:
             o.por(x, g, z, S("dirt_path") if o.ruido("pisado", x, z, 2.2) < 0.62 else S("coarse_dirt"))
     o.comodo("oficina", -3, 1, -5, 3, 3, 9)
     o.comodo("galeria", -3, GALERIA, 4, 3, GALERIA + 2, 9)
+    o.comodo("paiol", -2, 0, -12, 2, 1, -9)
 
     pedra = mistura(o, {S("stone_bricks"): 5, S("stone"): 2, S("cracked_stone_bricks"): 1}, "pedra")
     tora = lambda eixo: S(cor["tora"], axis=eixo)
@@ -120,7 +122,15 @@ def construir() -> Obra:
     # ================================================================ a parede recuada, e os esteios na frente dela
     popa = sorted(c for c in corpo.parede if c[1] == POPA - 1)
     larga = max(x for x, _ in popa)
-    lisa = lambda x, y, z: pedra(x, y, z) if y == 1 else S("spruce_planks")
+
+    def lisa(x, y, z):
+        """A parede recuada é armação e tábua: um esteio a cada quatro, a travessa na altura da galeria, e a tábua só no meio."""
+        ponta = z <= -8
+        if y == 1:
+            return pedra(x, y, z)
+        if y in (4, 8):
+            return tora("x" if ponta else "z")
+        return tora("y") if (x == 0 if ponta else z % 4 == 3) else S("spruce_planks")
     corpo.ate_o_telhado(o, tel, 1, lisa, colunas=corpo.parede - set(popa))
     ate_o_chao(o, tel, [c for c in tel.T if casco.local(*c).t > 0.66], lambda x, y, z: S(cheio(fiada(x, y, z))))
 
@@ -208,7 +218,7 @@ def construir() -> Obra:
             if z in (1, 2, 3) and lado > 0:                                          # a escada sobe por aqui
                 continue
             o.por(x, 2, z, S("glass_pane"))
-            o.por(x + lado, 1, z, [S("barrel", facing="up", open=False), papel("barril", face="floor", facing=fora), S("composter", level=0)][(i + (lado > 0)) % 3], so_vazio=True)
+            o.por(x + lado, 1, z, [papel("cesto", look="fundo"), papel("barril", face="floor", facing=fora), S("composter", level=0)][(i + (lado > 0)) % 3], so_vazio=True)
             for zz in (z - 1, z + 1):
                 if (x, zz) in corpo.parede:
                     o.por(x, 2, zz, tora("y"))
@@ -243,12 +253,24 @@ def construir() -> Obra:
         for y in (1, 2):
             o.por(3, y, 2, tora("y"))
         for y in (1, 2, 3):
-            o.por(3, y, 3, taboa(3, y, 3) if y > 1 else S("barrel", facing="west", open=False))
+            o.por(3, y, 3, taboa(3, y, 3) if y > 1 else papel("barril", face="lying", facing="west"))
     with o.em("galeria"):
         o.por(-3, GALERIA, 8, S("lectern", facing="south", has_book=True, powered=False))
         o.por(-3, GALERIA, 6, S("red_bed", facing="north", part="head", occupied=False))
         o.por(-3, GALERIA, 7, S("red_bed", facing="north", part="foot", occupied=False))
-        o.por(3, GALERIA, 8, S("barrel", facing="up", open=False))
+        o.por(3, GALERIA, 8, papel("mesa", facing="west", part="single"))
+        o.por(3, GALERIA, 7, S("cartography_table"))
+        o.por(3, GALERIA, 6, S("chest", facing="west", type="single", waterlogged=False))
+        for x in (-1, 0, 1):                                                        # o assento da janela do meio
+            o.por(x, GALERIA, 10, papel("banco", facing="north", part="single"))
+        for x in (0, 1):
+            o.por(x, GALERIA, 7, papel("mesa", facing="south", part="single"))
+        o.por(0, GALERIA + 1, 7, S("candle", candles=2, lit=True, waterlogged=False))
+        o.por(-1, GALERIA, 7, papel("banqueta", facing="east"))
+        for z in (6, 8):
+            for x in (-1, 0, 1):
+                o.por(x, GALERIA, z, S("blue_carpet"))
+        o.vida("a galeria do capitão", 0, GALERIA, 5, "dormir", "o calafate", "o assento da janela gasto no meio: ele ainda conta os barcos que passam", prova=(0, GALERIA, 10))
         o.por(3, GALERIA + 1, 8, S("lantern", hanging=False, waterlogged=False))
 
     # ================================================================ a oficina do calafate
@@ -261,9 +283,24 @@ def construir() -> Obra:
             if z < -1:
                 o.por(-3, 1, z, S("stripped_spruce_log", axis="z"))                 # a madeira que espera a vez
         ob = lambda z: corpo.junto(z, -1)
-        for z in (6, 8):
-            o.por(ob(z), 1, z, S("barrel", facing="up", open=False))
-        o.por(ob(8), 2, 8, S("barrel", facing="east", open=False))
+        o.por(ob(6), 1, 6, papel("barril", face="floor", facing="east"))
+        o.por(ob(8), 1, 8, S("hay_block", axis="y"))                                # a estopa, que entra na costura do casco
+        o.por(ob(8), 2, 8, papel("cesto", look="fundo"))
+        for z, look in zip(range(3, 9), range(6)):                                  # a canoa que alguém trouxe hoje, nos cavaletes
+            o.por(1, 2, z, papel("canoa", face="floor", facing="north", look=look))
+        for z in (4, 7):
+            o.por(1, 1, z, S("spruce_fence", waterlogged=False))
+        o.por(1, 1, 5, papel("cesto", look="tombado"))
+        for z in (4, 5, 6):                                                         # a tábua que seca entre a canoa e a parede
+            o.por(3, 1, z, S("stripped_spruce_log", axis="z"))
+        o.por(3, 1, -2, papel("amolar", facing="west"))
+        o.por(1, 2, -7, papel("ferramentas", facing="south"))
+        o.por(2, 1, -7, papel("cesto", look="fundo"))
+        o.por(-2, 1, -7, S("stripped_spruce_log", axis="x"))
+        o.por(-2, 1, 9, papel("rede_monte", look=0))
+        o.vida("a oficina", -1, 1, 6, "trabalhar", "o calafate", "a canoa que alguém largou hoje no meio do caminho, na frente do barco que ele faz há anos", prova=(1, 2, 5), area=lambda x, z: z >= 2 and abs(x) <= 4)
+        o.vida("o barco novo", 1, 1, -2, "trabalhar", "o calafate", "a caverna que falta: o barco que ele faz para si anda quando sobra madeira", prova=(-1, 1, -1),
+               area=lambda x, z: -8 < z < 2 and abs(x) <= 4)
         o.por(ob(5), 1, 5, S("smithing_table"))
         o.por(corpo.junto(8, 1), 1, 8, S("cauldron"))
         o.por(ob(6), 2, 6, papel("ferramentas", facing="east"))
@@ -292,12 +329,23 @@ def construir() -> Obra:
     o.por(6, o.g(6, 15) + 1, 15, S("oldstories:net_heap", face="floor", facing="east", look=1), so_vazio=True)
     o.por(-6, o.g(-6, 20) + 1, 20, S("oldstories:driftwood", face="floor", facing="north", look=2), so_vazio=True)
     o.por(-12, o.g(-12, 15) + 1, 15, S("oldstories:cart_wheel", face="lying", facing="east", look=1), so_vazio=True)
+    # o paiol da proa: o bico do barco, calçado, onde a madeira seca deitada
+    for x in range(-5, 6):
+        for z in range(-14, -5):
+            g = o.g(x, z)
+            if (x, z) not in corpo.colunas | deque and not o.cheio(x, g + 1, z) and tel.fundo.get((x, z), 99) > g + 1:
+                o.por(x, g, z, pedra(x, g, z))
+    with o.em("paiol"):
+        for x, y, z, s in ((-3, 0, -10, S("spruce_log", axis="z")), (-2, 0, -10, S("spruce_log", axis="z")), (-2, 0, -11, S("stripped_spruce_log", axis="z")), (-2, 1, -10, S("stripped_spruce_log", axis="z")),
+                           (3, 0, -10, papel("barril", face="lying", facing="west")), (2, 0, -10, papel("barril", face="floor", facing="west")), (2, 0, -11, papel("cesto", look="tombado")),
+                           (0, 0, -13, S("decorated_pot", facing="south", cracked=True, waterlogged=False)),
+                           (1, 0, -12, papel("barril", face="floor", facing="north")), (-1, 0, -12, S("hay_block", axis="x")), (-1, 1, -12, papel("cesto", look="fundo")), (0, 0, -12, papel("cesto", look="fundo")), (-1, 0, -11, papel("cesto", look="ervas"))):
+            o.por(x, y, z, s, so_vazio=True)
+        o.vida("o paiol da proa", 0, 0, -9, "guardar", "o calafate", "o pote no bico da proa, onde os que navegaram neste barco deixavam uma moeda", prova=(0, 0, -13),
+               area=lambda x, z: z < -7 and abs(x) <= 5)
     for x in (-1, 1):                                                               # o bico da proa enterrado
         for y in (0, 1):
             o.por(x, y, PROA - 1, S(cheio(cor["linha"])))
     dg.mato_no_pe(o, [(x + i, z + j) for x, z in deque for i, j in ((1, 0), (-1, 0), (0, -1)) if (x + i, z + j) not in deque], chance=0.4)
-    o.aceitar("solto:-9,1,17", "a canoa é uma peça de seis blocos e pousa nos dois cavaletes")
-    o.aceitar("solto:-11,1,17", "a canoa é uma peça de seis blocos e pousa nos dois cavaletes")
-    for x in (-10, -7, -6):
-        o.aceitar(f"atravessa:{x},1,17", "o fundo da canoa assenta no cavalete")
+    arrematar(o, guarda="dark_oak_fence")
     return o

@@ -13,10 +13,13 @@ from __future__ import annotations
 
 import math
 
+from mesa.obra.arremate import arrematar
 from mesa.obra.encaixe import agua_de_teste, terreno_de_teste
 from mesa.obra.forma import Espinha, Fatias
+from mesa.obra.feicao import parede_de_nichos, piso_em_faixas
 from mesa.obra.kit import DIRS, Obra, S, papel
-from mesa.obra.porte import Lados, Quadra, Tambor, arco, caracol, chanfrar, degrade, manchas, na_beira, remate, vestir
+from mesa.obra.mobilia import (Canto, bancada, cama, deposito, enxergas, estandarte, estante, leitura, lustre, mercadoria, mesa_posta, pousar, roda, tapete, vela)
+from mesa.obra.porte import Lados, Quadra, Tambor, arco, caracol, chanfrar, degrade, manchas, na_beira, patamar, remate, vestir
 from mesa.obra.telhado import Telhado, cheio
 
 AGUA, LEITO = -9, -14
@@ -58,11 +61,8 @@ def construir() -> Obra:
     L = eixo.comprimento
     lados = Lados(eixo, [a for a, _ in PILARES])
 
-    def tabuleiro(a):
-        """A superfície por onde se anda: o lombo, mais alto sobre o arco grande."""
-        if abs(a - PILARES[TORRE][0]) <= 9:                                          # chato debaixo da torre
-            return 8.0
-        return 8.5 * max(0.0, math.sin(math.pi * min(1, max(0, a / L)))) ** 1.15
+    # a superfície por onde se anda: o lombo, mais alto sobre o arco grande, e chato debaixo da torre
+    tabuleiro = patamar(lambda a: 8.5 * max(0.0, math.sin(math.pi * min(1, max(0, a / L)))) ** 1.15, PILARES[TORRE][0], 9, 8.0)
 
     # ================================================================ o vale de teste
     def chao(x, z):
@@ -181,10 +181,6 @@ def construir() -> Obra:
                         o.por(x + dx, y, z + dz, bloco(cor["pedra"]))
             remate(o, x, y + 1, z, cor["vivo"], alto=1, ponta=S("lantern", hanging=False, waterlogged=False))
     _torre(o, cor, eixo)
-    for k in ("-16,9,6", "-8,9,4", "3,9,4"):
-        o.aceitar(f"caminho:{k}", "é o topo do parapeito, debaixo do beiral da casinha")
-    for k in ("14,21,-6", "14,21,2"):
-        o.aceitar(f"caminho:{k}", "é o vão da seteira, na grossura da parede")
     for x in range(-50, 50, 4):                                                     # por baixo da pista, acompanhando o lombo
         alto = min(tabuleiro(eixo.local(x + k, 0).a) for k in range(4)) - 3
         if alto > -4:
@@ -192,6 +188,8 @@ def construir() -> Obra:
     for k in (dict(x0=-14, x1=-8, fundo=6, lado=1, alto=5, perfil=[2, 3, 3, 2]), dict(x0=-3, x1=1, fundo=5, lado=1, alto=3, perfil=[2, 2, 3]),
               dict(x0=-13, x1=-8, fundo=5, lado=-1, alto=3, perfil=[2, 3, 3]), dict(x0=22, x1=27, fundo=5, lado=1, alto=4, perfil=[3, 3, 2])):
         _casinha(o, cor, eixo, tabuleiro, **k)
+    _tabuleiro(o, eixo, tabuleiro)
+    arrematar(o, guarda=f"{cor['madeira']}_fence", mourao=S("stripped_dark_oak_log", axis="y"))
     return o
 
 
@@ -232,7 +230,7 @@ def _torre(o: Obra, cor, eixo):
             return cor["escura"]
         return cor["pedra"]
     corpo = vestir(o, Q, Q.colunas(3), AGUA + 3, SALA - 1, relevo, material, oco=None)
-    dentro = [(x, z) for x, z in Q.colunas(0) if abs(x - cx) <= 2 and abs(z - cz) <= 4]
+    dentro = [(x, z) for x, z in Q.colunas(0) if abs(x - cx) <= 3 and abs(z - cz) <= 5]
     for x, z in dentro:                                                             # o oco: a sala da guarda
         for y in range(MEIO, SALA - 3):
             o.ar(x, y, z)
@@ -344,31 +342,22 @@ def _torre(o: Obra, cor, eixo):
             o.ar(x, y, zz)
     for y, half in ((H, "lower"), (H + 1, "upper")):
         o.por(x, y, z, S(f"{cor['madeira']}_door", facing="north", half=half, hinge="left", open=False, powered=False))
-    for piso in (MEIO, SALA):                                                       # e as que dão nas salas, pela quina
-        for px, pz in ((esc[0] + 2, esc[1] + 1), (esc[0] + 2, esc[1] + 2), (esc[0] + 3, esc[1] + 2), (esc[0] + 3, esc[1] + 3), (esc[0] + 4, esc[1] + 3)):
-            o.por(px, piso - 1, pz, bloco(cor["madeira"]))
-            for y in (piso, piso + 1):
-                o.ar(px, y, pz)
+    for piso in (MEIO, SALA):                                                       # e as que dão nas salas: um vão de dois por três, com verga, na quina
+        for dx, dz in ((2, 1), (3, 1), (2, 2), (3, 2)):
+            o.por(esc[0] + dx, piso - 1, esc[1] + dz, bloco(cor["madeira"]))
+            for y in range(piso, piso + 3):
+                o.ar(esc[0] + dx, y, esc[1] + dz)
+        for dx, dz in ((3, 1), (2, 2)):
+            o.por(esc[0] + dx, piso + 3, esc[1] + dz, S("stripped_dark_oak_log", axis="x"))
+        for dx, dz in ((3, 0), (1, 3)):                                             # as ombreiras
+            for y in range(piso, piso + 4):
+                o.por(esc[0] + dx, y, esc[1] + dz, S("stripped_dark_oak_log", axis="y"))
 
     # ---------------------------------------------------------------- o que há dentro
-    with o.em("salao"):
-        for x, z in ((cx - 2, cz + 4), (cx + 2, cz)):
-            for y in range(tel.fundo[x, z] - 1, SALA + 3, -1):
-                o.por(x, y, z, S("chain", axis="y", waterlogged=False))
-            o.por(x, SALA + 3, z, S("lantern", hanging=True, waterlogged=False))
-        for z in range(cz + 1, cz + 4):                                             # a mesa das contas
-            o.por(cx + 1, SALA, z, S("spruce_planks"))
-        o.por(cx + 1, SALA + 1, cz + 1, S("lantern", hanging=False, waterlogged=False))
-        o.por(cx + 2, SALA, cz + 2, S("spruce_stairs", facing="east", half="bottom", shape="straight", waterlogged=False))
-        for x, z in ((cx + 5, cz + 7), (cx + 4, cz + 7), (cx + 5, cz + 6)):
-            o.por(x, SALA, z, S("barrel", facing="up", open=False))
-    for x in (cx + 3, cx + 4, cx + 5):
-        for y in (SALA, SALA + 1):
-            o.por(x, y, cz - 7, S("bookshelf"))
-    o.por(cx + 2, SALA, cz - 7, S("lantern", hanging=False, waterlogged=False))
+    _salao(o, cx, cz, SALA)
+    _guarda(o, cx, cz, MEIO)
+    _tunel(o, cor, cx, cz, H)
     o.posto("cobrador", cx + 3, SALA, cz + 2, "west")
-    for x, z in ((cx - 2, cz + 3), (cx + 1, cz - 3)):
-        o.por(x, SALA - 4, z, S("lantern", hanging=True, waterlogged=False))
     fora = "os ressaltos da torre e o telhado, por fora"
     o.so_de_ver(cx - 7, H + 7, cz - 3, cx - 5, H + 12, cz + 7, fora)
     o.so_de_ver(cx + 5, H + 7, cz - 7, cx + 7, H + 12, cz + 7, fora)
@@ -379,11 +368,119 @@ def _torre(o: Obra, cor, eixo):
         o.so_de_ver(cx - 5, H - 3, z - 1, cx + 5, H - 2, z + 1, fora)
     o.so_de_ver(cx - 9, BEIRAL + 2, cz - 2, cx + 9, BEIRAL + 20, cz + 11, fora)
     o.so_de_ver(cx - 2, BEIRAL + 2, cz - 11, cx + 9, BEIRAL + 20, cz + 11, fora)
-    o.por(cx, SALA - 4, cz, S("lantern", hanging=True, waterlogged=False))
-    o.por(cx - 2, MEIO + 2, cz, papel("lanterna_parede", face="wall", facing="east"))
-    o.por(cx + 2, MEIO, cz - 4, S("barrel", facing="up", open=False))
-    o.por(cx + 2, MEIO, cz - 3, S("barrel", facing="south", open=False))
     o.posto("guarda", cx - 7, H, cz - 3, "west")
+
+
+def _salao(o: Obra, cx, cz, y):
+    """A casa das contas. Quem sobe dá de frente com o balcão; do lado de cá, o banco de quem espera; no fundo, a mesa onde comem os da casa; na quina, a
+    gaiola do que ficou preso por falta de paga."""
+    with o.em("salao"):
+        for z in range(cz - 7, cz - 1):                                             # o balcão, com a passagem na ponta
+            o.por(cx + 1, y, z, papel("balcao", facing="west", part="single"))
+        o.por(cx + 1, y + 1, cz - 4, S("candle", candles=3, lit=True, waterlogged=False))
+        o.por(cx + 1, y + 1, cz - 6, S("decorated_pot", facing="west", cracked=False, waterlogged=False))
+        estante(Canto(o, cx + 3, y, cz - 7, "south"), larg=2, alto=3)               # os livros de quem já passou
+        c = Canto(o, cx + 5, y, cz - 6, "west")
+        leitura(c)
+        for k in (4, 5):
+            c.bloco(k, 0, 0, "chest", "frente", type="single", waterlogged=False)
+        o.por(cx + 2, y, cz - 5, papel("banqueta", facing="west"))
+        mesa_posta(Canto(o, cx + 2, y, cz + 6, "north"), larg=3, n=1)
+        lustre(o, cx + 1, y + 4, cz + 4, braco=1)
+        lustre(o, cx - 2, y + 4, cz - 2, braco=1)
+        for k, z in enumerate((cz - 2, cz - 1, cz)):                                # o banco de quem espera a vez
+            o.por(cx - 5, y, z, papel("banco", facing="east", part="single"))
+        o.por(cx - 5, y, cz + 1, papel("cesto", face="floor", facing="east", look=2))
+        tapete(o, cx - 3, cz - 3, cx - 1, cz, y, "green", "brown")
+        cama(Canto(o, cx + 5, y, cz + 5, "west"), "orange", tapete="brown")
+        for x in range(cx - 5, cx - 1):                                             # a gaiola, de grade de madeira, com o portãozinho
+            for yy in range(y, y + 3):
+                o.por(x, yy, cz + 3, S("dark_oak_fence_gate", facing="north", open=False, in_wall=False, powered=False) if x == cx - 3 and yy == y else
+                      None if x == cx - 3 and yy == y + 1 else S("dark_oak_fence", waterlogged=False))
+        for z in range(cz + 4, cz + 8):
+            for yy in range(y, y + 3):
+                o.por(cx - 2, yy, z, S("dark_oak_fence", waterlogged=False))
+        g = Canto(o, cx - 3, y, cz + 7, "north")
+        g.papel(2, 0, 0, "barril", face="floor")
+        g.papel(1, 0, 0, "cesto", face="floor", look=1)
+        g.papel(2, 0, 3, "cesto", face="floor", look=5)
+        o.por(cx - 4, y, cz + 5, papel("roda", face="lying", facing="north", look=1))
+    o.vida("a casa das contas", cx - 1, y, cz - 1, "contas", "o cobrador do pedágio, que dorme em cima do cofre",
+           "a roda de carroça presa na gaiola: alguém não teve como pagar e seguiu a pé", (cx - 4, y, cz + 5))
+    o.falta("cofre de ferro", cx + 5, y, cz - 1, "o cofre do pedágio, atrás do balcão")
+
+
+def _guarda(o: Obra, cx, cz, y):
+    """A sala da guarda: dois dormem, dois jogam. Um banco em cada seteira."""
+    enxergas(Canto(o, cx + 3, y, cz - 4, "west"), quantas=3, passo=2)
+    mesa_posta(Canto(o, cx - 1, y, cz + 1, "south"), larg=2, n=1, bancos=("tras",), posta=())
+    o.por(cx - 1, y, cz + 3, papel("banqueta", facing="north"))
+    o.por(cx + 1, y, cz + 3, papel("banqueta", facing="west"))                       # a que foi empurrada na hora da briga
+    vela(Canto(o, cx - 1, y, cz + 2, "south"), 0, 1, 0, 4)
+    deposito(Canto(o, cx + 3, y, cz + 5, "north"), larg=3, fundo=2, alto=2)
+    for z in (cz - 2, cz - 1):
+        o.por(cx - 3, y, z, papel("banco", facing="east", part="single"))
+    bancada(Canto(o, cx + 1, y, cz - 5, "south"), ("barril", "chest"))
+    o.por(cx - 3, y, cz, papel("cesto", face="floor", facing="east", look=1))
+    for z, f, x in ((cz, "east", cx - 3), (cz - 1, "west", cx + 3), (cz + 4, "west", cx + 3)):
+        o.por(x, y + 2, z, papel("lanterna_parede", face="wall", facing=f))
+    estandarte(Canto(o, cx - 3, y, cz + 1, "east"), 0, 2, "orange")
+    for x in range(cx - 3, cx + 4):                                                  # as vigas do piso de cima, à vista
+        for z in (cz - 3, cz + 1, cz + 4):
+            o.por(x, y + 7, z, S("stripped_dark_oak_log", axis="x"), so_vazio=False)
+    o.vida("a sala da guarda", cx, y, cz - 1, "vigiar", "três guardas em turno, dois sempre dormindo", "a banqueta longe da mesa: o jogo acabou em briga", (cx + 1, y, cz + 3))
+    o.falta("cabide de armas", cx - 3, y, cz + 3, "as lanças da guarda (weapon_rack: o papel existe, o bloco não)")
+
+
+def _tunel(o: Obra, cor, cx, cz, y):
+    """Debaixo da torre: nichos com a luz e o pote das moedas perdidas, e a faixa gasta de quem passa."""
+    def no_nicho(c, u, k):
+        if k % 2 == 0:
+            c.papel(u, 2, -1, "lanterna_parede", face="wall")
+        else:
+            c.bloco(u, 2, -1, "decorated_pot", "frente", cracked=False, waterlogged=False)
+    for c in (Canto(o, cx - 5, y, cz - 2, "south"), Canto(o, cx + 5, y, cz + 2, "north")):
+        parede_de_nichos(c, 11, 5, cor["pedra"], cor["clara"] if cor["clara"].endswith("brick") else cor["pedra"], cor["escura"], passo=3, dentro=no_nicho)
+    campo, faixa = manchas(o, "tunel", cor["piso"], 3.0), manchas(o, "gasto", {"packed_mud": 3, "mud_brick": 2} if "packed_mud" in cor["piso"] else {"tuff": 1}, 2.0)
+    piso_em_faixas(o, {(x, z) for x in range(cx - 7, cx + 8) for z in range(cz - 2, cz + 3)}, y - 1, campo, cor["escura"], faixa, lambda x, z: abs(z - cz) <= 1)
+
+
+def _tabuleiro(o: Obra, eixo, tabuleiro):
+    """A vida em cima da ponte: bancos nos refúgios, a fila de quem paga com a carga no chão, a grade do pedágio."""
+    L = eixo.comprimento
+    for i, (a, _) in enumerate(PILARES):
+        if i in (0, TORRE, len(PILARES) - 1):
+            continue
+        for lado in (-1, 1):
+            x, z = (round(q) for q in eixo.em(a / L, lado, MEIA - 0.2))
+            y = math.ceil(round(2 * tabuleiro(a)) / 2)
+            f = "north" if lado > 0 else "south"
+            if (i + (lado > 0)) % 2:
+                for k in (0, 1):
+                    pousar(o, x + k, y, z, papel("banco", facing=f, part="single"))
+                pousar(o, x - 1, y, z, S("potted_fern"))
+            else:
+                deposito(Canto(o, x, y, z, f), larg=3, fundo=1, alto=1)
+    for a, z_, s in ((46, -2, papel("barril", face="lying", facing="east")), (45, -3, papel("cesto", face="floor", facing="north", look=3)), (44, -2, S("hay_block", axis="x")),
+                     (43, -3, papel("barril", face="floor", facing="north")), (49, -2, papel("roda", face="lying", facing="north", look=0)), (28, 2, papel("barril", face="floor", facing="north")),
+                     (29, 3, papel("cesto", face="floor", facing="north", look=0)), (74, -2, S("hay_block", axis="x")), (75, -3, S("hay_block", axis="y")),
+                     (77, -3, papel("barril", face="floor", facing="north")), (47, 3, papel("cesto", face="floor", facing="north", look=1)), (99, 2, papel("banco", facing="north", part="single")),
+                     (100, 3, papel("barril", face="floor", facing="north")), (101, 3, papel("cesto", face="floor", facing="north", look=3)), (76, -2, papel("cesto", face="floor", facing="north", look=5))):
+        x, z = (round(q) for q in eixo.em(a / L, 0, 0))
+        pousar(o, x, math.ceil(round(2 * tabuleiro(a)) / 2), z + z_, s)
+    for a, lado in ((53, -1), (70, 1)):                                              # a banca de quem confere a carga, uma de cada lado da torre
+        x, z = (round(q) for q in eixo.em(a / L, 0, 0))
+        y, f = math.ceil(round(2 * tabuleiro(a)) / 2), "south" if lado < 0 else "north"
+        c = Canto(o, x, y, z + 3 * lado, f)
+        for u in (0, 1):
+            c.papel(u, 0, 1, "mesa", part="single")
+        vela(c, 0, 1, 1, 2)
+        c.papel(0, 0, 0, "banqueta")
+        c.papel(2, 0, 0, "barril", face="floor")
+        c.papel(-1, 0, 0, "cesto", face="floor", look=2)
+    x, z = (round(q) for q in eixo.em(45 / L, 0, 0))
+    o.vida("o tabuleiro", x, math.ceil(round(2 * tabuleiro(45)) / 2), z, "passar", "quem vai ao Império com carga, e para na fila",
+           "um fardo de feno e um barril tombado no chão: a carga de quem desistiu de pagar", (x - 1, math.ceil(round(2 * tabuleiro(44)) / 2), z - 2))
 
 
 def _casinha(o: Obra, cor, eixo, tabuleiro, x0, x1, fundo, lado, alto, perfil):
@@ -438,7 +535,34 @@ def _casinha(o: Obra, cor, eixo, tabuleiro, x0, x1, fundo, lado, alto, perfil):
     for y, half in ((piso + 1, "lower"), (piso + 2, "upper")):
         o.por(xm, y, z0, S("spruce_door", facing=fora, half=half, hinge="left", open=False, powered=False))
     o.por(xm + 1, piso + 2, z0 - lado, papel("lanterna_parede", face="wall", facing=dentro), so_vazio=True)
+    y, f_rio = piso + 1, Canto(o, x0 + 1 if lado < 0 else x1 - 1, piso + 1, z1 - lado, dentro)      # encostado na parede do rio, olhando para a pista
+    larg = x1 - x0 - 1
     with o.em(nome):
-        o.por(x0 + 1, piso + 1, z1 - lado, S("barrel", facing="up", open=False))
-        o.por(x0 + 1, piso + 2, z1 - lado, S("lantern", hanging=False, waterlogged=False))
-        o.por(x1 - 1, piso + 1, z1 - lado, S("crafting_table") if lado > 0 else papel("barril", face="floor", facing="south"))
+        if x0 == -14:                                                               # a venda: a janela dá para a pista
+            for x in range(x0 + 1, x1 - 1):
+                o.por(x, y, z0 + 3 * lado, papel("balcao", facing=dentro, part="single"))
+            mercadoria(f_rio, larg)
+            o.por(x0 + 1, y + 1, z0 + 3 * lado, S("potted_red_tulip"))
+            o.por(x0 + 1, y, z0 + lado, papel("cesto", face="floor", facing=dentro, look=0))
+            o.por(x0 + 2, y, z0 + lado, papel("cesto", face="floor", facing=dentro, look=5))
+            o.por(x0 + 3, y + 1, z0 + 3 * lado, S("candle", candles=3, lit=True, waterlogged=False))
+            o.vida("a venda da ponte", xm, y, z0 + 2 * lado, "vender", "a viúva do primeiro cobrador, que vende o que ele confiscava",
+                   "o cesto de peixe do lado de cá do balcão, que o freguês largou quando soube o preço", (x0 + 2, y, z0 + lado))
+        elif x0 == -3:                                                              # o barqueiro que perdeu o ofício quando a ponte abriu
+            o.por(x0 + 1, y + 1, z1 - lado, papel("rede", facing=dentro, part="single"))
+            f_rio.papel(0, 0, 1, "enxerga", face="floor", look=0)
+            o.por(x1 - 1, y, z0 + lado, papel("barril", face="floor", facing=dentro))
+            o.por(x0 + 1, y, z0 + lado, papel("enxerga", face="floor", facing=fora, look=1))
+            o.vida("o quarto do balseiro", xm, y, z0 + 2 * lado, "dormir", "o balseiro que a ponte deixou sem ofício", "a rede de pesca pendurada seca na parede, que ele não usa mais",
+                   (x0 + 1, y + 1, z1 - lado))
+        elif lado < 0:                                                              # a oficina do norte: conserta roda de carroça
+            bancada(f_rio, ("crafting_table", "barril", "cesto"))
+            roda(f_rio, 2, 2)
+            o.por(x0 + 1, y, z0 + lado, papel("amolar", facing=dentro))
+            o.vida("a oficina das rodas", xm, y, z0 + 2 * lado, "trabalhar", "o carpinteiro que conserta as carroças da fila", "uma roda no chão com um raio faltando", f_rio.em(2, 0, 2))
+        else:                                                                       # o depósito de leste
+            deposito(f_rio, larg=larg, fundo=2, alto=2)
+            o.por(x1 - 1, y, z0 + lado, S("hay_block", axis="y"))
+            o.por(x1 - 1, y + 1, z0 + lado, papel("cesto", face="floor", facing=dentro, look=1))
+            o.por(x0 + 1, y, z0 + lado, papel("barril", face="floor", facing=dentro))
+            o.vida("o depósito do pedágio", xm, y, z0 + 2 * lado, "guardar", "a guarda, que cobra em mercadoria quando não há moeda", "o cesto de peixe que já devia ter saído", (x1 - 1, y + 1, z0 + lado))

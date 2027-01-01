@@ -6,12 +6,14 @@ regras do 1.21.1 até parar, e o que molhou fora do plano aparece antes de algu�
     molhado = correr(blocos)                {posição: State} com a água como ela fica no jogo
     fora = escapou(blocos, molhado)         as posições que o plano não tinha, em poças (a maior primeiro)
 
+    cavar(o, nivel)                         o fio que escorre na rocha abre o próprio rego até o lago
     assentar(o)                             põe na obra a água já parada: o plano só precisa das fontes, e a prévia mostra a água do jogo
     no_piso(blocos, molhado)                as poças que escorrem por cima de chão firme: é o que o inspetor acusa
 
 As regras que enganam quem constrói:
   - fonte ao lado de um vão corre para o vão, mesmo com água embaixo dela: coluna de queda é `level=8`, e fonte só no topo, entre paredes;
   - laje, escada e cerca ao lado de DUAS fontes, com chão firme embaixo, enchem de água e passam a ser fonte: mureta de tanque é bloco cheio;
+  - peça sem colisão (capim, pétala, cesto) não segura água: ela arranca a peça e passa;
   - queda que bate em chão firme se espalha sete blocos; a que bate em fonte não espalha nada: o pé da queda é um tanque maior que ela.
 """
 
@@ -32,6 +34,13 @@ LEVA = ("air", "torch", "_carpet", "short_grass", "tall_grass", "fern", "flower"
 
 
 @lru_cache(None)
+def _arranca() -> frozenset:
+    """O que a água arranca e leva por não ter corpo: planta do jogo, e toda peça da forja sem colisão (o capim de brejo, a pétala, o cesto)."""
+    from .inspetor import LAVOURA, PLANTAS, _da_forja, _sem_corpo
+    return frozenset(PLANTAS | LAVOURA) - {"kelp", "kelp_plant", "seagrass", "tall_seagrass", "sea_pickle"} | _sem_corpo() - _da_forja("waterlog")
+
+
+@lru_cache(None)
 def _tipo(s: State) -> str:
     """leva (a água entra e toma o lugar), molha (peça que aceita água: só fonte entra), segura (nada entra)."""
     n = s.name.split(":")[1]
@@ -41,6 +50,8 @@ def _tipo(s: State) -> str:
         return "segura" if n.endswith("_slab") and s.get("type") == "double" else "molha"
     if any(n.endswith(k) or n == k for k in SEGURA):
         return "segura"
+    if (n if s.name.startswith("minecraft:") else s.name) in _arranca():
+        return "leva"
     return "leva" if any(k == n or n.endswith(k) for k in LEVA) and not is_full(s) else "segura"
 
 
@@ -231,6 +242,33 @@ def assentar(o) -> int:
             o.por(*p, s)
             n += 1
     return n
+
+
+CAVA = {"stone", "andesite", "tuff", "granite", "diorite", "cobblestone", "mossy_cobblestone", "gravel", "sand", "clay", "mud", "dirt", "coarse_dirt", "rooted_dirt", "grass_block",
+        "moss_block", "podzol"}
+
+
+def cavar(o, nivel: int, voltas=12) -> int:
+    """O fio que escorre por cima da rocha cava o próprio rego até `nivel` (a água do lago), em vez de se abrir raso na margem. Só entra em pedra e terra
+    do lugar. Chame antes de `assentar`."""
+    total = 0
+    for _ in range(voltas):
+        n = 0
+        for poca in no_piso(o.b, correr(o.b, o.terreno), o.terreno):
+            for x, y, z in poca:
+                s = o.b.get((x, y - 1, z)) or o.terreno.get((x, y - 1, z))
+                if y <= nivel or s is None or s.name.split(":")[1] not in CAVA:
+                    continue
+                if y - 1 == nivel:
+                    o.por(x, nivel, z, State("minecraft:water", (("level", "0"),)))
+                else:
+                    o.ar(x, y - 1, z)
+                o.chao[x, z] = y - 2
+                n += 1
+        total += n
+        if not n:
+            break
+    return total
 
 
 def no_piso(blocos: dict, molhado: dict, terreno: dict | None = None, novas=()) -> list[list]:

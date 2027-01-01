@@ -99,6 +99,8 @@
 
 ## 4. O inspetor (feito, 2026-11-26)
 
+> Desde 2027-01-01 toda obra nova responde também às regras de quem anda por dentro: [`MESA_PERTO.md`](MESA_PERTO.md).
+
 Código: `worldgen/mesa/obra/inspetor.py`. Testes: `worldgen/tests/test_mesa_inspetor.py`. Roda sozinho
 (`python -m mesa inspecionar <id>`, sai com código 2 se houver aviso) e no fim de `python -m mesa obra <id>`
 (`--sem-inspetor` desliga).

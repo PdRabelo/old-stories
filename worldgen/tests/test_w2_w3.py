@@ -144,9 +144,11 @@ def test_mod_regions_and_zones(world):
     assert "wg_porto_do_sul" in world.mod_regions
     r = world.mod_regions["wg_porto_do_sul"]
     assert r["type"] == "oldstories:city"
-    zones = [k for k in world.mod_zones if k.startswith("wg_porto_do_sul_")]
-    assert len(zones) == 3
-    z = world.mod_zones[zones[0]]
+    # o porto perdeu as zonas de teste (83506b0); a Vila do Vale ainda tem as dela, e é nela que a conta se confere
+    lugar = _load("places", "vila_do_vale")
+    zones = [k for k in world.mod_zones if k.startswith("wg_vila_do_vale_")]
+    assert len(zones) == sum(z.get("count", 2) for z in lugar["spawn_zones"]) > 0
+    z, r = world.mod_zones[zones[0]], world.mod_regions["wg_vila_do_vale"]
     assert z["mobs"][0]["mob"].startswith("oldstories:")
     # zona fora da cidade
     assert z["to"][0] < r["from"][0] or z["from"][0] > r["to"][0] or z["to"][2] < r["from"][2] or z["from"][2] > r["to"][2]

@@ -12,7 +12,7 @@ cúpula, agulha); as nossas trocavam 3. O que este arquivo dá, peça por peça:
 - `dentes`: o anel de peças pequenas repetidas (ameia, babado, dentilhão).
 - `gaiola`: cúpula vazada, de costelas e aros, para o que fica à mostra dentro dela.
 - `RampaEmVolta`: a subida por fora, em mísulas de pilar a pilar, com um canal de água na beira.
-- `carimbar`: a mesma peça (uma `Obra` à parte) girada para os quatro lados.
+- `carimbar`: a mesma peça (uma `Obra` à parte) girada para os quatro lados, com quem mora nela; `obra_pronta` traz uma da vitrine.
 - `visto`: quanto de um alvo se enxerga de um ponto. A chama da Torre do Sinal era linda de longe e invisível ao pé dela.
 
 Regra de uso: cada camada muda **duas** coisas em relação à de baixo (o raio e o material, ou o cheio e o vazado), e a linha de cor viva
@@ -22,7 +22,8 @@ fica só no lábio que separa as duas.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 
 from .kit import AR, DIRS, OPOSTO, Obra, S
 from .lugar import girar, girar_estado
@@ -313,21 +314,30 @@ class RampaEmVolta:
         sobe = (self.y1 - self.y0) / self.volta                                    # por radiano, com o sinal do sentido
         return min(max(self.y0, h + (eixo - a) * sobe), self.y1)
 
-    def colunas(self):
+    def colunas(self, encosta=0.0):
         R, cx, cz = math.ceil(self.r1 + 1.5), self.T.cx, self.T.cz
         for x in range(round(cx) - R, round(cx) + R + 1):
             for z in range(round(cz) - R, round(cz) + R + 1):
                 r = math.hypot(x - cx, z - cz)
-                if self.r0 <= r <= self.r1 + 1.05:
+                if self.r0 - encosta <= r <= self.r1 + 1.05:
                     yield x, z, r
 
-    def erguer(self, o: Obra, pista, corpo, labio: str, grosso=1.6, misula=6, meia=1.3, forro=None, livre=4, chao=None, sem_misula=None) -> dict:
+    def erguer(self, o: Obra, pista, corpo, labio: str, grosso=1.6, misula=6, meia=1.3, forro=None, livre=4, chao=None, sem_misula=None, solido=5, encosta=3.0) -> dict:
         """pista e corpo: família, ou f(x, z) -> família. livre: abre o que houver até essa altura em cima da pista. chao: o y até onde o
-        corpo desce quando a pista ainda está perto do chão. sem_misula(x, z): onde a mísula não cabe (a porta). forro: a família do lado de
+        corpo desce enquanto a pista está a menos de `solido` blocos dele: mais baixo que isso a fresta se vê, e não cabe ninguém. encosta: a pista
+        entra até tantos blocos nos recuos da parede, para não sobrar vão entre uma e outra. sem_misula(x, z): onde a mísula não cabe (a porta). forro: a família do lado de
         baixo entre as mísulas (o escuro que faz cada uma aparecer). Devolve {posição: família} das mísulas, para o `chanfrar`."""
         postos = {}
         fam = lambda q, x, z: q(x, z) if callable(q) else q
-        for x, z, r in self.colunas():
+        for x, z, r in self.colunas(encosta):
+            if r < self.r0:                                                       # o recuo da parede: só o piso, onde há vão
+                for h in self.alturas(x, z):
+                    topo = math.ceil(h) - 1
+                    if not any(o.cheio(x, y, z) for y in (topo, topo + 1)):
+                        k = fam(pista, x, z)
+                        o.por(x, topo, z, S(f"{k}_slab", type="bottom", waterlogged=False) if h % 1 else S(cheio(k)))
+                        o.por(x, topo - 1, z, S(cheio(fam(corpo, x, z))), so_vazio=True)
+                continue
             fora = (r - self.r0) / (self.r1 + 1 - self.r0)
             u = self.ao_lado(x, z)
             for h in self.alturas(x, z):
@@ -336,7 +346,7 @@ class RampaEmVolta:
                 lisa = math.ceil(h) - 1 - math.ceil(grosso)
                 na_misula = u <= meia and not (sem_misula and sem_misula(x, z))
                 baixo = min(lisa, math.floor(self.no_pilar(x, z, h)) - 1 - round(1 + misula * max(0.0, 1 - fora))) if na_misula else lisa
-                no_chao = chao is not None and lisa <= chao + 3
+                no_chao = chao is not None and lisa <= chao + solido
                 if no_chao:
                     baixo = chao + 1
                 topo, yw = math.ceil(h) - 1, math.floor(h) - 1                    # yw: a lâmina d'água
@@ -378,17 +388,58 @@ def queda(o: Obra, x, z, y_de: int, y_ate: int):
 # ================================================================== a mesma peça nos quatro lados
 
 def carimbar(o: Obra, peca: Obra, rot: int, em=(0, 0, 0), so_vazio=False, pular=None) -> int:
-    """Põe a obra `peca` (feita olhando para o sul, em volta do próprio (0, 0)) girada `rot` graus (90: o sul vira oeste). Cômodos, postos e
-    avisos aceitos ficam na obra de quem chama."""
+    """Põe a obra `peca` (feita olhando para o sul, em volta do próprio (0, 0)) girada `rot` graus (90: o sul vira oeste). Vai tudo junto: os cômodos e
+    quem mora neles (`o.vida`), os postos, as faltas, os avisos aceitos e o chão que ela mexeu. Assim a casa pronta entra num lugar maior sem virar casca."""
     n = 0
-    for (x, y, z), s in peca.b.items():
+
+    def leva(x, y, z):
         a, b = girar(x, z, rot)
-        p = (a + em[0], y + em[1], b + em[2])
+        return a + em[0], y + em[1], b + em[2]
+
+    def caixa(c):
+        a, b = leva(*c[:3]), leva(*c[3:])
+        return (*map(min, a, b), *map(max, a, b))
+    volta = lambda x, z: girar(x - em[0], z - em[2], -rot % 360)
+    nomes = {k: k if k not in o.comodos else f"{peca.id}: {k}" for k in peca.comodos}
+    for k, c in peca.comodos.items():
+        o.comodos[nomes[k]] = caixa(c)
+    for p0, s in peca.b.items():
+        p = leva(*p0)
         if pular and pular(*p):
             continue
-        o.por(*p, girar_estado(s, rot), so_vazio=so_vazio)
+        o.por(*p, girar_estado(s, rot), so_vazio=so_vazio, comodo=nomes.get(peca.dono.get(p0)))
+        if p0 in peca.rochedo:
+            o.rochedo.add(p)
+        if peca.chao.get((p0[0], p0[2])) == p0[1]:
+            o.chao[p[0], p[2]] = p[1]
         n += 1
+    for v in peca.vidas:
+        area = v.area
+        if area is not None:
+            dentro = area if callable(area) else (lambda x, z, c=area: c[0] <= x <= c[2] and c[1] <= z <= c[3])
+            area = lambda x, z, f=dentro: f(*volta(x, z))
+        o.vidas.append(replace(v, onde=leva(*v.onde), prova=v.prova and leva(*v.prova), area=area))
+    for nome, onde, para in peca.faltas:
+        o.falta(nome, *leva(*onde), para)
+    for nome, (x, y, z, lado) in peca.postos.items():
+        i, j = girar(*DIRS[lado], rot)
+        o.postos[nome if nome not in o.postos else f"{peca.id}: {nome}"] = (*leva(x, y, z), next(k for k, d in DIRS.items() if d == (i, j)))
+    for c, motivo, onde in peca.de_ver:
+        o.de_ver.append((caixa(c), motivo, onde and (lambda x, z, f=onde: f(*volta(x, z)))))
+    o.passeio |= {leva(*p) for p in peca.passeio}
+    o.chegadas += [leva(*p) for p in peca.chegadas]
+    for chave, motivo in peca.aceitos.items():
+        o.aceitos[re.sub(r"(-?\d+),(-?\d+),(-?\d+)", lambda m: ",".join(map(str, leva(*map(int, m.groups())))), chave)] = motivo
     return n
+
+
+def obra_pronta(arq, paleta=None) -> Obra:
+    """Outra obra da vitrine, construída à parte, para `carimbar`. arq: o .py dela."""
+    from pathlib import Path
+
+    from . import construir
+    feita = construir(Path(arq), paleta)
+    return feita[0] if isinstance(feita, tuple) else feita
 
 
 # ================================================================== o que se vê dali
@@ -439,5 +490,5 @@ def aparece(blocos: dict, olho, nomes) -> int:
     return n_ve
 
 
-__all__ = ["aparece", "perfil", "para_dentro", "Redondo", "nervurar", "Trapeira", "trapeiras", "frentes", "dentes", "torreao", "gaiola", "RampaEmVolta", "queda", "carimbar",
+__all__ = ["aparece", "perfil", "para_dentro", "Redondo", "nervurar", "Trapeira", "trapeiras", "frentes", "dentes", "torreao", "gaiola", "RampaEmVolta", "queda", "carimbar", "obra_pronta",
            "visto", "AR"]

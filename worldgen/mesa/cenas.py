@@ -136,6 +136,7 @@ def ver(versao: str, destino: Path, tamanho=(960, 540), arq: Path | None = None)
     from .obra.encaixe import molhar
     from .obra.inspetor import inspecionar
     from .obra.kit import S
+    from .obra.perto import modo
     from .olho.recursos import Recursos
     arq = arquivo(versao) or arq
     if arq is None or not arq.exists():
@@ -147,7 +148,7 @@ def ver(versao: str, destino: Path, tamanho=(960, 540), arq: Path | None = None)
     molhar(o.b, lambda p: (s := chao.get(p)) is not None and s.name == "minecraft:water")      # como a montagem faz
     b = {p: o.b[p] for p in b}
     lg = leis.Lugar.montar(chao, [(versao, dict(o.b))], solo=o.g)
-    achados = [f"inspetor: {a.texto}  ({a.chave})" for a in inspecionar(o, Recursos()).avisos] + [i.linha() for i in leis.Juiz(lg).julgar()]
+    achados = [f"inspetor: {a.texto}  ({a.chave})" for a in inspecionar(o, Recursos(), modo(arq)).avisos] + [i.linha() for i in leis.Juiz(lg).julgar()]
     cx, cz, r = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2, max(max(xs) - min(xs), max(zs) - min(zs), max(ys)) / 2 + 5
     vistas = getattr(carregar_modulo(arq), "VISTAS", None) or {
         "frente": dict(olho=[cx + r * .7, 2.6, cz + r * 1.3], alvo=[cx, max(ys) * .4, cz]),

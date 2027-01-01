@@ -199,7 +199,12 @@ def _padrao(arquivo: Path) -> dict[str, dict]:
     if not arquivo.exists():
         return {}
     d = json.loads(arquivo.read_text(encoding="utf-8"))
-    return {f"oldstories:{b['id']}": b["state_default"] for b in d.get("blocks", []) if b.get("state_default")}
+    out = {}
+    for b in d.get("blocks", []):
+        faces = {"face": "floor" if "floor" in b["faces"] else b["faces"][0], "facing": "north"} if b.get("faces") else {}
+        if faces or b.get("state_default"):
+            out[f"oldstories:{b['id']}"] = {**faces, **{k: str(v).lower() for k, v in b.get("state_default", {}).items()}}
+    return out
 
 
 def _luz_mod(arquivo: Path) -> dict[str, int]:

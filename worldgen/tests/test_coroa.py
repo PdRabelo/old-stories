@@ -144,6 +144,35 @@ def test_assentar_deixa_a_agua_do_jogo_e_o_inspetor_acusa_o_piso():
     assert [a.chave.split(":")[0] for a in inspecionar(o).avisos if a.grupo == "agua"] == ["escorre"]
 
 
+def test_a_agua_leva_a_peca_sem_corpo_do_mod_e_a_casa_nao():
+    """O capim de brejo da forja parecia parede para a conta, e no jogo a água o arrancava e vazava: 8 blocos fora do lugar na beira do lago."""
+    from mesa.obra.kit import papel
+    for peca, leva in ((papel("moita", face="floor", facing="north"), True), (S("stone"), False)):
+        o = Obra("teste")
+        for p, s in piso(8).items():
+            o.por(*p, s)
+        o.por(0, 1, 0, AGUA)
+        o.por(1, 1, 0, peca)
+        assert ((1, 1, 0) in agua.correr(o.b)) is leva
+
+
+def test_cavar_abre_o_rego_ate_o_lago():
+    o = Obra("teste")
+    for x in range(-6, 7):
+        for z in range(-6, 7):
+            for y in range(-4, 1):
+                o.por(x, y, z, S("stone"))
+    for x in range(-6, 0):
+        for z in range(-6, 7):
+            for y in (-1, 0):
+                o.ar(x, y, z)
+            o.por(x, -2, z, AGUA)                                                     # o lago, dois abaixo da margem
+    o.por(2, 1, 0, AGUA)
+    espalha = len(agua.no_piso(o.b, agua.correr(o.b, o.terreno), o.terreno))
+    assert espalha and agua.cavar(o, -2) > 0
+    assert not [p for poca in agua.no_piso(o.b, agua.correr(o.b, o.terreno), o.terreno) for p in poca if p[1] > -1]
+
+
 def test_agua_sem_beira_nao_trava():
     with pytest.raises(ValueError, match="não para"):
         agua.correr({(0, 0, 0): AGUA, **{(x, -60, z): S("stone") for x in range(-9, 10) for z in range(-9, 10)}}, teto=50)

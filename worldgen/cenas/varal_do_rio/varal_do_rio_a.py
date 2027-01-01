@@ -1,6 +1,6 @@
 """Versão A: um varal comprido com roupas variadas e uma tina cheia na beira da estrada."""
 
-from mesa.obra.kit import Obra, S
+from mesa.obra.kit import Obra, S, papel
 
 
 def construir() -> Obra:
@@ -11,6 +11,6 @@ def construir() -> Obra:
     for x, look in enumerate((1, 0, 2, 0, 4, 0, 3), start=-3):
         o.por(x, 2, 0, S("oldstories:river_laundry", face="ceiling", facing="north", look=look))
     o.por(-2, 0, 3, S("water_cauldron", level=2))
-    o.por(-1, 0, 3, S("barrel", facing="up", open=True))
+    o.por(-1, 0, 3, papel("barril", face="floor", facing="north"))
     o.por(2, 0, 3, S("white_carpet"))                                               # a que o vento levou
     return o

@@ -1,6 +1,6 @@
 """A passagem vira ao longo da margem. Um lampião no banco guarda o lugar de quem subiu o rio."""
 
-from mesa.obra.kit import Obra, S
+from mesa.obra.kit import Obra, S, papel
 
 
 def construir() -> Obra:
@@ -56,7 +56,7 @@ def construir() -> Obra:
     o.por(4, -2, -1, S("spruce_fence", north=False, south=False, east=True, west=True, waterlogged=False))
     o.por(5, -1, -1, S("lantern", hanging=False, waterlogged=False))
     # Entre os dois pilaretes do norte o tablado fica aberto: dali se passa à folha e, por baixo do arco, à ilha.
-    o.por(6, -5, 6, S("barrel", facing="up", open=False))
+    o.por(6, -5, 6, papel("barril", face="floor", facing="north"))
     o.por(10, -5, 5, "potted_blue_orchid")
     # Casco de fundo chato amarrado ao último pilarete, junto à face leste.
     for z in range(0, 5):

@@ -263,7 +263,8 @@ def construir_no_lugar(nl: NoLugar, chao_y: np.ndarray, topo_agua: np.ndarray, i
                 rec = Recursos()
             except SemRecurso:
                 rec = None
-            nl.inspecao = [f"{a.texto} ({a.chave})" for a in insp(o, rec).avisos]
+            from .perto import modo
+            nl.inspecao = [f"{a.texto} ({a.chave})" for a in insp(o, rec, modo(nl.arquivo)).avisos]
         except Exception as e:              # noqa: BLE001 - o inspetor não pode derrubar a construção
             nl.inspecao = [f"inspetor falhou: {type(e).__name__}: {e}"]
 
@@ -526,7 +527,8 @@ def rodar_de_lote(ol: ObraDeLote, c, arv=None, inspecionar: bool = False):
                 rec = Recursos()
             except SemRecurso:
                 rec = None
-            ol.inspecao = [f"{a.texto} ({a.chave})" for a in insp(o, rec).avisos]
+            from .perto import modo
+            ol.inspecao = [f"{a.texto} ({a.chave})" for a in insp(o, rec, modo(ol.arquivo)).avisos]
         except Exception as e:              # noqa: BLE001 - o inspetor não pode derrubar a construção
             ol.inspecao = [f"inspetor falhou: {type(e).__name__}: {e}"]
     return o

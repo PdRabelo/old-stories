@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 
 from mesa.obra import desgaste as dg
+from mesa.obra.arremate import arrematar
 from mesa.obra.encaixe import terreno_de_teste
 from mesa.obra.kit import DIRS, Obra, S, mistura, papel
 from mesa.obra.porte import Tambor, caracol, chanfrar, manchas, na_beira, remate, rocha, vestir
@@ -43,7 +44,7 @@ VISTAS = {
     "cabana": dict(olho=[-32, 21, 20], alvo=[-9, 23, 2], fov=62),
     "coroa": dict(olho=[-30, 56, 34], alvo=[0, 50, 0], fov=62),
     "varanda": dict(olho=[-10.4, 39.7, 1.6], alvo=[2, 41, 10], fov=84),
-    "dentro": dict(olho=[0.5, 2.7, 4.6], alvo=[-2, 8, -4], fov=90),
+    "dentro": dict(olho=[4.7, 2.62, 5.79], alvo=[1.0, 2.6, 0.5], fov=92),
     "noite": dict(olho=[-26, -2.3, 44], alvo=[0, 25, 0], fov=72, noite=True),
     "farol": dict(olho=[-38, 34, 50], alvo=[0, 46, 0], fov=60, noite=True),
 }
@@ -86,6 +87,14 @@ def construir() -> Obra:
     fuste = vestir(o, T, T.colunas(RAIO + 6), 0, VARANDA, relevo, material, oco=3.0)
     for x, z in T.colunas(OCO + 0.01):
         o.por(x, 0, z, mad)
+    for (x, y, z), s in list(fuste.items()):                                         # por dentro, um anel de barro a cada volta de tábua
+        if y in (5, 10, 16, 21, 27, 32) and math.hypot(x, z) <= OCO + 1.3 and o.cheio(x, y, z):
+            o.por(x, y, z, S(cheio(cor["banda"])))
+    for x, z in T.colunas(RAIO + 6):                                                 # o piso da varanda: um raio escuro em cada pilar, e o anel que os junta
+        if (x, VARANDA, z) in fuste and not na_beira(T, relevo, x, z, VARANDA):
+            v, d = T.ler(x, z), math.hypot(x, z)
+            if v.u <= 0.7 and d > OCO or abs(d - RAIO + 0.2) <= 0.55:
+                o.por(x, VARANDA, z, S(cheio(cor["banda"])))
     for x, z in T.colunas(2.3):                                                      # o pilar do meio, que segura o caracol
         for y in range(1, VARANDA + 1):
             o.por(x, y, z, S(cheio(cor["pilar"])))
@@ -139,7 +148,7 @@ def construir() -> Obra:
     vigia = vestir(o, V, V.colunas(10), VARANDA + 1, TETO, relevo_v,
                    lambda v, y, r: (cor["labio"] if y == TETO and na_beira(V, relevo_v, v.x, v.z, y) else cor["garra"] if y >= TETO - 1 else cor["pilar"]), oco=1.4)
     for x, z in V.colunas(8.2):                                                     # a base da coluna é meia laje: não atrapalha quem anda
-        if V.ler(x, z).u <= 1.5:
+        if V.ler(x, z).u <= 1.5 and o.cheio(x, VARANDA, z) and not o.b[x, VARANDA, z].name.endswith("_slab"):
             o.por(x, VARANDA + 1, z, S(f"{cor['pilar']}_slab", type="bottom", waterlogged=False), so_vazio=True)
     for x, z in V.colunas(6.6):
         o.por(x, TETO, z, mad, so_vazio=True)
@@ -279,7 +288,16 @@ def construir() -> Obra:
         o.por(c - 5, CABANA + 1, zc - 2, S("red_bed", facing="west", part="head", occupied=False))
         o.por(c - 4, CABANA + 1, zc - 2, S("red_bed", facing="west", part="foot", occupied=False))
         o.por(c - 5, CABANA + 1, zc + 2, S("crafting_table"))
-        o.por(c - 4, CABANA + 1, zc + 2, S("barrel", facing="up", open=False))
+        o.por(c - 4, CABANA + 1, zc + 2, papel("mesa", facing="north", part="single"))
+        o.por(c - 4, CABANA + 1, zc + 1, papel("banqueta", facing="south"))
+        o.por(c - 3, CABANA + 1, zc + 2, papel("barril", face="floor", facing="north"))
+        o.por(c - 3, CABANA + 1, zc - 2, S("chest", facing="south", type="single", waterlogged=False))
+        o.por(c - 2, CABANA + 1, zc - 2, papel("cesto", look="roupa"))
+        for z in (zc - 1, zc):
+            for x in (c - 3, c - 2):
+                o.por(x, CABANA + 1, z, S("orange_carpet"))
+        o.vida("a casinha do faroleiro", c - 2, CABANA + 1, zc, "dormir", "o faroleiro, que não voltou", "a cama feita e a lanterna acesa na mesa: saiu para voltar logo",
+               prova=(c - 4, CABANA + 2, zc + 2))
         o.por(c - 4, CABANA + 2, zc + 2, S("lantern", hanging=False, waterlogged=False))
         o.posto("faroleiro", c - 3, CABANA + 1, zc, "west")
 
@@ -315,8 +333,23 @@ def construir() -> Obra:
     o.por(-5, 3, -4, papel("lanterna_parede", face="wall", facing="east"), so_vazio=True)
     o.por(-4, 1, -4, S("lantern", hanging=False, waterlogged=False))
     o.por(0, VARANDA + 1, 0, S("lantern", hanging=False, waterlogged=False))
-    for x, z, p in ((5, 2, papel("barril", face="floor", facing="west")), (5, 1, S("barrel", facing="up", open=False)), (4, 4, S("barrel", facing="up", open=False))):
-        o.por(x, 1, z, p, so_vazio=True)
+    for x, y, z, p in (                                                             # a leste, a lenha que não subiu; ao norte, a guarda da porta
+            *((x, y, z, S("stripped_spruce_log" if o.acaso("seca", x, y, z) < 0.3 else "spruce_log", axis="z")) for x, z in ((6, -2), (6, -1), (6, 0), (5, -3), (5, -2), (5, -1)) for y in (1, 2)),
+            (5, 1, 2, papel("barril", face="floor", facing="west")),
+            (5, 1, 1, papel("barril", face="lying", facing="west")), (4, 1, 4, S("hay_block", axis="x")), (4, 1, 3, papel("cesto", look="tombado")), (3, 1, 5, papel("cesto", look="fundo")), (2, 1, 5, S("hay_block", axis="z")), (-2, 1, 4, papel("barril", face="floor", facing="north")),
+            (-1, 1, -5, papel("mesa", facing="south", part="single")), (0, 1, -5, papel("mesa", facing="south", part="single")), (-1, 2, -5, S("candle", candles=1, lit=True, waterlogged=False)),
+            (0, 2, -5, S("flower_pot")), (1, 1, -5, papel("banqueta", facing="west")), (-1, 1, -4, papel("banqueta", facing="north")), (2, 1, -6, papel("barril", face="floor", facing="south")),
+            (3, 1, -5, S("hay_block", axis="y")), (-2, 1, -6, papel("barril", face="lying", facing="south"))):
+        o.por(x, y, z, p, so_vazio=True)
+    o.vida("a lenha que não subiu", 4, 1, 0, "guardar", "o faroleiro", "a última carga já amarrada, e o cesto de gravetos que tombou na pressa", prova=(4, 1, 3),
+           area=lambda x, z: -3 < z <= 5)
+    o.vida("a guarda da porta", 2, 1, -4, "vigiar", "os dois guardas do posto", "a vela no toco e as duas banquetas ainda viradas para a mesa", prova=(-1, 2, -5),
+           area=lambda x, z: z <= -3)
+    for x, y, z, p in ((2, 1, 3, S("lectern", facing="north", has_book=True, powered=False)), (1, 1, 4, papel("banco", facing="south", part="single")), (0, 1, 4, papel("banco", facing="south", part="single")),
+                       (-1, 1, 4, papel("banco", facing="south", part="single")), (-4, 1, 2, papel("barril", face="floor", facing="east")), (-3, 1, 2, papel("barril", face="lying", facing="east")),
+                       (3, 1, 3, papel("cesto", look="fundo")), (-3, 1, 3, S("spruce_log", axis="x")), (-4, 1, 3, S("spruce_log", axis="x"))):
+        o.por(x, VARANDA + y, z, p, so_vazio=True)
+    o.vida("a vigia", 1, VARANDA + 1, 2, "vigiar", "o faroleiro", "o livro de sinais aberto na noite do último fogo", prova=(2, VARANDA + 1, 3), area=lambda x, z: math.hypot(x, z) <= 6)
     for x, z in ((0, 3), (3, -1), (-2, -3)):
         o.por(x, TETO - 1, z, S("lantern", hanging=True, waterlogged=False))
     for y in range(VARANDA + 1, CESTO + 1):                                          # a escada de mão que leva ao cesto
@@ -331,5 +364,6 @@ def construir() -> Obra:
         o.aceitar(f"caminho:{k}", "são os degraus do pé dos pilares e da rocha, do lado de fora, à sombra da varanda")
     o.aceitar("caminho:-9,57,-1", "é o toco da garra que partiu")
     o.aceitar("caminho:0,45,8", "é o lombo da viga do guincho")
+    arrematar(o, guarda=f"{cor['pilar']}_wall")
     dg.mato_no_pe(o, [q for q in o.chao if RAIO + 5 < math.hypot(*q) < RAIO + 14], chance=0.16)
     return o

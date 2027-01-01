@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 
 from mesa.obra import desgaste as dg
+from mesa.obra.arremate import arrematar
 from mesa.obra.encaixe import terreno_de_teste
 from mesa.obra.forma import Cobertura, Espinha, Fatias, Planta, beirada, costela, firmar, proa, quilha
 from mesa.obra.kit import F, Obra, S, mistura, papel
@@ -30,12 +31,15 @@ FRENTE = range(-11, -4)                             # os x da empena
 PALETAS = {
     # tudo puxado para o verde: a pedra (tufo) e a telha são do mesmo matiz, e a madeira escura desenha
     "verde": dict(telha="dark_prismarine", risco="dark_oak", borda="dark_oak", pedra="tuff", base="tuff_bricks", fino="polished_tuff", tora="dark_oak_log"),
+    # a mesma casa com a tabuinha da forja no lugar do bloco do jogo. Com o beiral de carvalho escuro ela sumia (9 de distância): quem risca é a pedra da parede
+    "tabuinha": dict(telha="oldstories:wet_shingle", risco="tuff_brick", borda="tuff_brick", pedra="tuff", base="tuff_bricks", fino="polished_tuff", tora="dark_oak_log"),
     # a telha escura de Detlas: madeira quente no campo, a linha clara de pedra
     "escura": dict(telha="dark_oak", risco="stone_brick", borda="stone_brick", pedra="stone", base="stone_bricks", fino="stone_brick", tora="stripped_dark_oak_log"),
 }
-PALETA = "verde"
+PALETA = "tabuinha"
 
 VISTAS = {
+    "telha": dict(olho=[10, 5.2, 13], alvo=[0, 7.5, 0], fov=66),
     "rua": dict(olho=[7, 1.7, 27], alvo=[-1.5, 6.4, 1], fov=64),
     "estrada": dict(olho=[-23, 1.9, 19], alvo=[-3, 6.2, 1], fov=62),
     "fundos": dict(olho=[10, 2.6, -24], alvo=[-1, 6, -1], fov=62),
@@ -90,6 +94,7 @@ def construir() -> Obra:
     o.comodo("botica", 0, 1, -3, 4, 3, 0)
     o.comodo("preparo", -9, 1, 1, -7, 3, 6)
     o.comodo("quarto", -9, ALTO, 2, -7, ALTO + 2, 7)
+    o.comodo("doente", -4, ALTO, -2, 4, ALTO + 1, -1)
 
     # ================================================================ chão
     for x, z in sorted(casa.colunas | torre):
@@ -226,12 +231,20 @@ def construir() -> Obra:
         o.por(2, 2, -2, S("lantern", hanging=False, waterlogged=False))
         o.por(4, 1, -3, papel("barril", face="floor", facing="south"))
         o.por(-2, 1, 0, papel("barril", face="floor", facing="south"))
+        o.por(3, 1, -2, papel("cesto", look="ervas"))
+        o.por(-4, 1, -3, papel("banco", facing="south", part="single"))
+        o.por(-3, 1, -3, papel("banco", facing="south", part="single"))
+        o.vida("a loja", 3, 1, -1, "vender", "o boticário", "o cesto de ervas que a menina do canteiro largou no pé do balcão, sem pesar", prova=(3, 1, -2))
         o.posto("boticario", 1, 1, -3, "south")
     with o.em("preparo"):
         o.por(-10, 1, 3, S("cauldron"))
-        o.por(-10, 1, 4, S("barrel", facing="up", open=False))
+        o.por(-10, 1, 4, papel("mesa", facing="east", part="single"))
         o.por(-10, 2, 4, S("brewing_stand", has_bottle_0=True, has_bottle_1=True, has_bottle_2=False))
-        o.por(-10, 1, 5, S("barrel", facing="east", open=False))
+        o.por(-10, 1, 5, papel("barril", face="lying", facing="east"))
+        o.por(-10, 1, 6, papel("cesto", look="ervas"))
+        o.por(-8, 2, 7, S("potted_fern"))
+        o.por(-7, 1, 7, papel("banqueta", facing="west"))
+        o.vida("o preparo", -8, 1, 4, "trabalhar", "o boticário", "dois frascos cheios no alambique, e o terceiro que falta", prova=(-10, 2, 4))
         o.por(-8, 1, 7, papel("mesa", facing="south", part="single"))
         o.por(-6, 1, 6, papel("prateleira_garrafas", facing="west", part="single"))
         o.por(-6, 1, 5, S("composter", level=4))
@@ -244,11 +257,28 @@ def construir() -> Obra:
         o.por(-10, ALTO, 5, S("red_bed", facing="north", part="head", occupied=False))
         o.por(-10, ALTO, 6, S("red_bed", facing="north", part="foot", occupied=False))
         o.por(-7, ALTO, 7, S("lectern", facing="north", has_book=True, powered=False))
-        o.por(-10, ALTO, 7, S("barrel", facing="up", open=False))
+        o.por(-10, ALTO, 7, papel("mesa", facing="north", part="single"))
+        o.por(-6, ALTO, 7, S("chest", facing="west", type="single", waterlogged=False))
+        o.por(-9, ALTO, 3, papel("cesto", look="roupa"))
+        o.por(-7, ALTO, 6, papel("banqueta", facing="south"))
+        o.vida("o quarto do boticário", -8, ALTO, 4, "dormir", "o boticário", "o livro aberto contra o vitral, com a banqueta puxada", prova=(-7, ALTO, 7))
         o.por(-10, ALTO + 1, 7, S("lantern", hanging=False, waterlogged=False))
         for x0 in (-9, -8, -7):
             o.por(x0, ALTO, 5, S("green_carpet"))
             o.por(x0, ALTO, 6, S("green_carpet"))
+    # em cima da loja, com a ponta aberta para a estufa: onde fica quem chegou doente pela estrada
+    for x0, z0, s in ((0, -4, S("white_bed", facing="west", part="head", occupied=False)), (1, -4, S("white_bed", facing="west", part="foot", occupied=False)),
+                      (2, -4, papel("mesa", facing="south", part="single")), (3, -4, S("chest", facing="south", type="single", waterlogged=False)),
+                      (1, -3, papel("banqueta", facing="north")), (4, -3, S("water_cauldron", level=2)), (5, -3, papel("cesto", look="roupa")),
+                      (-3, -3, papel("enxerga", face="floor", look="enrolada", facing="south")), (-2, -3, papel("cesto", look="fundo")),
+                      (5, -1, papel("banco", facing="east", part="single")), (-6, -1, papel("mesa", facing="south", part="single"))):
+        o.por(x0, ALTO, z0, s, comodo="doente")
+    for x0, z0, s in ((2, -4, S("candle", candles=2, lit=True, waterlogged=False)), (-6, -1, S("potted_allium"))):
+        o.por(x0, ALTO + 1, z0, s, comodo="doente")
+    for x0 in (-1, 0, 1, 2):
+        for z0 in (-2, -1):
+            o.por(x0, ALTO, z0, S("white_carpet" if x0 in (-1, 2) else "green_carpet"), comodo="doente")
+    o.vida("o leito de quem chega doente", 3, ALTO, -2, "dormir", "os viajantes da estrada", "a banqueta de quem velou a noite, ainda virada para a cama", prova=(1, ALTO, -3))
     alto = tel.fundo[-7, 2] - 1
     o.por(-7, alto, 2, S("lantern", hanging=True, waterlogged=False), comodo="quarto")
 
@@ -287,6 +317,7 @@ def construir() -> Obra:
         if y0 == 13 and (x0, z0) != (cx, cz):
             o.por(x0, 14, z0, S(f"{cor['fino']}_wall"))
     dg.musgo_na_base(o)
+    arrematar(o, guarda="dark_oak_fence")
     dg.mato_no_pe(o, [(x0 + i, z0 + j) for x0, z0 in casa.parede | torre for i, j in ((1, 0), (-1, 0), (0, -1), (0, 1))
                       if (x0 + i, z0 + j) not in casa.colunas | torre | alpendre], chance=0.4)
     return o

@@ -15,6 +15,8 @@ from __future__ import annotations
 import math
 
 from mesa.obra import desgaste as dg
+from mesa.obra import mobilia as mb
+from mesa.obra.arremate import arrematar
 from mesa.obra.encaixe import terreno_de_teste
 from mesa.obra.forma import Cobertura, Espinha, Fatias, Planta, beirada, firmar
 from mesa.obra.kit import Obra, S, papel
@@ -31,9 +33,10 @@ PALETAS = {
     "palha": dict(campo="oldstories:kingdom_thatch", linha="spruce", esteio="stripped_spruce_log", cinta="deepslate_tile"),                    # a palha deste ano
     "velha": dict(campo="oak", linha="dark_oak", esteio="stripped_dark_oak_log", cinta="deepslate_tile"),                  # a palha que já tomou chuva
 }
-PALETA = "velha"
+PALETA = "palha"
 
 VISTAS = {
+    "telha": dict(olho=[-11, 4.2, 13], alvo=[-1, 6.2, 0], fov=66),
     "rua": dict(olho=[-8, 1.7, 23], alvo=[3.5, 5.6, 0], fov=64),
     "forno": dict(olho=[22, 2.0, 15], alvo=[6, 5.4, -1], fov=66),
     "fundos": dict(olho=[-13, 2.4, -19], alvo=[3, 5.2, -1], fov=64),
@@ -150,12 +153,23 @@ def construir() -> Obra:
 
     # ================================================================ o forno por dentro: a boca para a rua, a portinhola para a casa
     fx, fz = BOCA
-    for zz in range(0, fz + 2):
-        for y in (0, 1):
-            o.ar(fx, y, zz)
-    for zz in (fz, fz + 1):
-        if o.cheio(fx, 2, zz):
-            o.por(fx, 2, zz, S(cheio(cor["cinta"])))
+    for zz in range(0, fz + 2):                                                     # boca larga, garganta de um só, câmara larga: cabe o braço com a tábua
+        for xx in (fx,) if zz == 1 else (fx - 1, fx, fx + 1):
+            for y in (0, 1):
+                o.ar(xx, y, zz)
+            if zz != 1:
+                o.por(xx, -1, zz, S("mud_bricks"))
+    for xx, f in ((fx - 1, "west"), (fx + 1, "east")):                              # o arco da boca, de tijolo escuro: fecha na cinta do bojo
+        o.por(xx, 2, fz, S(f"{cor['cinta']}_stairs", facing=f, half="top", shape="straight", waterlogged=False))
+    o.ar(fx, 2, fz)
+    for xx in (fx - 2, fx + 2):
+        for y in (0, 1, 2):
+            if o.cheio(xx, y, fz):
+                o.por(xx, y, fz, S(cheio(cor["cinta"])))
+    for xx in range(5, 9):                                                          # o recanto entre a casa e o forno, calçado do mesmo barro
+        for zz in range(0, 5):
+            if (xx, zz) not in casa.colunas and not o.cheio(xx, o.g(xx, zz) + 1, zz):
+                o.por(xx, o.g(xx, zz), zz, S("packed_mud"))
     for xx in (10, 11, 12):                                                         # a câmara: brasa na frente, a fornada em pilha atrás
         for zz in (-3, -2, -1):
             o.por(xx, -1, zz, S("mud_bricks"))
@@ -171,22 +185,33 @@ def construir() -> Obra:
 
     # ================================================================ dentro: a roda na luz do oeste, a cama no calor do forno
     with o.em("casa"):
-        o.por(-5, 1, 1, S("stripped_oak_log", axis="y"))                            # a roda
-        o.por(-5, 2, 1, S("heavy_weighted_pressure_plate", power=0))
+        pote = lambda f="south", rachado=False: S("decorated_pot", facing=f, cracked=rachado, waterlogged=False)
+        mesa = lambda f="south": papel("mesa", facing=f, part="single")
+        o.falta("roda de oleiro", -5, 1, 1, "a roda da oleira, na luz da janela do oeste")
         o.por(-4, 1, 1, papel("banqueta", facing="west"))
-        o.por(-6, 1, 3, S("clay"))
-        o.por(-5, 1, 4, S("cauldron"))
-        for x0, y, s in ((-3, 1, S("barrel", facing="south", open=False)), (-2, 1, papel("barril", face="floor", facing="south")),
-                         (-3, 2, S("decorated_pot", facing="south", cracked=False, waterlogged=False))):
-            o.por(x0, y, -2, s)
-        for x0, y, v in ((0, 1, "flower_pot"), (0, 2, "flower_pot"), (1, 1, "flower_pot"), (1, 2, "potted_fern")):   # a estante da louça crua
-            o.por(x0 - 0, 0 + y, -3, S("spruce_planks") if y == 1 else S(v))
+        for x0, y, z0, s in ((-6, 1, 3, S("clay")), (-6, 2, 3, S("flower_pot")), (-5, 1, 4, S("cauldron")), (-4, 1, 4, S("water_cauldron", level=2)),    # o barro, a barbotina, a água
+                             (-6, 1, 0, mesa("east")), (-6, 2, 0, S("flower_pot")), (-5, 1, -1, mesa("east")), (-5, 2, -1, pote("east")),           # o que saiu da roda hoje seca aqui
+                             (-3, 1, -2, papel("barril", face="lying", facing="south")), (-2, 1, -2, papel("barril", face="floor", facing="south")),
+                             (-1, 1, -2, papel("cesto", look="fundo")),
+                             (0, 1, -3, mesa()), (0, 2, -3, pote()), (1, 1, -3, mesa()), (1, 2, -3, S("potted_fern")),                              # a louça crua, à espera do forno
+                             (-1, 1, 0, mesa()), (-1, 2, 0, pote("west")), (0, 1, 0, mesa()), (0, 2, 0, S("candle", candles=3, lit=True, waterlogged=False)),
+                             (1, 1, 0, S("hay_block", axis="x")), (1, 1, 1, papel("cesto", look="tombado")),                                        # embala-se em palha
+                             (1, 1, 3, mesa()), (1, 2, 3, S("potted_dandelion")), (0, 1, 3, papel("banqueta", facing="east"))):
+            o.por(x0, y, z0, s)
         o.por(2, 1, -5, S("red_bed", facing="west", part="head", occupied=False))
         o.por(3, 1, -5, S("red_bed", facing="west", part="foot", occupied=False))
-        o.por(4, 1, -5, S("barrel", facing="up", open=False))
-        o.por(4, 2, -5, S("lantern", hanging=False, waterlogged=False))
-        o.por(1, 1, 3, papel("mesa", facing="south", part="single"))
-        o.por(0, 1, 3, papel("banqueta", facing="east"))
+        o.por(4, 1, -5, papel("barril", face="floor", facing="south"))
+        o.por(5, 1, -4, S("chest", facing="south", type="single", waterlogged=False))
+        o.por(6, 1, -4, mesa("west"))
+        o.por(6, 2, -4, pote("west", True))
+        o.por(6, 1, -3, papel("banco", facing="west", part="single"))                # o banco no calor do tijolo
+        o.por(6, 1, -1, papel("cesto", look="roupa"))
+        for x0, z0 in ((3, -3), (4, -3), (3, -2), (4, -2)):
+            o.por(x0, 1, z0, S("orange_carpet" if (x0 + z0) % 2 else "brown_carpet"))
+        o.vida("a oficina da oleira", -2, 1, 2, "trabalhar", "a oleira do Vau", "a fornada de amanhã já na mesa, e o cesto de palha tombado de quem embalava",
+               prova=(1, 1, 1), area=lambda x, z: x <= 1)
+        o.vida("a cama no calor do forno", 3, 1, 0, "dormir", "a oleira do Vau", "o primeiro pote que ela fez, torto, que nunca foi para o muro", prova=(6, 2, -4),
+               area=lambda x, z: x > 1)
         o.posto("oleira", -4, 1, 2, "west")
     for x0, z0 in ((-3, 1), (2, -1)):                                               # o lume desce da palha
         alto = tel.fundo[x0, z0] - 1
@@ -221,5 +246,6 @@ def construir() -> Obra:
                 o.por(x, o.g(x, z) + 1 + k, z, S("spruce_log", axis="z"))
     dg.musgo_na_base(o)
     dg.fuligem(o, 11, 2, 2, 5, raio=2.0, chance=0.4)
+    arrematar(o)
     dg.mato_no_pe(o, [(x + i, z + j) for x, z in casa.parede for i, j in ((1, 0), (-1, 0), (0, -1)) if (x + i, z + j) not in casa.colunas], chance=0.45)
     return o

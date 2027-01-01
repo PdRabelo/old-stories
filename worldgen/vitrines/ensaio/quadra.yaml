@@ -10,7 +10,7 @@ itens:
   - {obra: botica_da_curva, paleta: verde, em: [126, 122]}
   - {obra: casa_do_calafate, paleta: cobre, em: [178, 122]}
   - {obra: olaria_do_gargalo, paleta: palha, em: [214, 122]}
-  - {obra: botica_da_curva, paleta: escura, em: [126, 180]}
+  - {obra: botica_da_curva, paleta: tabuinha, em: [126, 180]}
   - {obra: casa_do_calafate, paleta: breu, em: [178, 180]}
   - {obra: olaria_do_gargalo, paleta: velha, em: [214, 180]}
 # fora do campo, no morro ao sul: a obra com o terreno dela. em: o eixo; chao: o primeiro ar do chão em volta do lago.

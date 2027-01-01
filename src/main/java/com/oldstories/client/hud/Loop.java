@@ -43,12 +43,13 @@ public final class Loop {
 
     /** Um alvo que às vezes troca de lugar de repente: o desenho acompanha o alvo à risca e, na troca, desliza até o novo. */
     static final class Glide {
-        private static final double SPEED = 11;
+        /** Quanto dura o deslize, em s. */
+        private static final double SLIDE = 0.45;
         /** Parado por mais que isto (em s), o desenho tinha sumido: reaparece já no lugar. */
         private static final double GONE = 0.25;
 
         private Object key;
-        private double x, y, offX, offY, last = -1;
+        private double x, y, offX, offY, since, last = -1;
 
         /** @param key troca quando o alvo muda de lugar de uma vez */
         void move(Object key, double toX, double toY, double now) {
@@ -59,15 +60,14 @@ public final class Loop {
                 if (!key.equals(this.key)) {
                     offX = x - toX;
                     offY = y - toY;
+                    since = now - dt;
                 }
-                double keep = Math.exp(-SPEED * dt);
-                offX *= keep;
-                offY *= keep;
             }
+            double keep = 1 - ease((now - since) / SLIDE);
             this.key = key;
             last = now;
-            x = toX + offX;
-            y = toY + offY;
+            x = toX + offX * keep;
+            y = toY + offY * keep;
         }
 
         double x() {

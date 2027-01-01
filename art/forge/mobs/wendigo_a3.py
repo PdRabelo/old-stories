@@ -1467,8 +1467,6 @@ def mob_json(m, name):
         "texture": f"oldstories:textures/entity/{m.id}.png",
         "size": "large", "health": 260, "damage": 19, "defense": 10, "speed": 0.29, "follow_range": 24, "xp": 160,
         "coins_min": 6, "coins_max": 14,
-        "drops": [{"one_of": ["oldstories:iron_dagger", "oldstories:iron_katar"], "chance": 0.1, "min": 1, "max": 1},
-                  {"item": "oldstories:gnarled_staff", "chance": 0.1, "min": 1, "max": 1}],
         "sounds": {"ambient": sfx("ambient", 0.7, 0.05), "ambient_interval_ticks": 300,
                    "hurt": sfx("hurt", 1.0, 0.05), "death": sfx("death", 1.3, 0.03)},
         "abilities": abilities,

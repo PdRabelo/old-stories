@@ -1,4 +1,4 @@
-"""O sorteio de equipamento (docs/REFINO.md 6.1): a regra, o que os mobs soltam e os baús."""
+"""O sorteio de equipamento (docs/REFINO.md 6.1): a regra, e o que os mobs soltarem."""
 
 import json
 
@@ -64,14 +64,6 @@ def test_arma_de_ferro_nao_sai_de_mob_de_comeco():
         for i in (i for d in drops for i in _ids(d)):
             pede = PECAS.get(i.split(":")[1], {}).get("level", PECAS.get(i.split(":")[1], {}).get("required_level", 0))
             assert pede <= nivel(m) + 6, (m, i, pede, nivel(m))
-
-
-@pytest.mark.parametrize("bau", sorted((RES / "data/oldstories/loot_table/chest").glob("*.json")), ids=lambda p: p.stem)
-def test_o_bau_so_tem_item_que_existe(bau):
-    for p in le(bau)["pools"]:
-        for e in p["entries"]:
-            espaco, nome = e["name"].split(":")
-            assert espaco != "oldstories" or nome in MODELOS, e["name"]
 
 
 def test_a_luz_e_o_som_da_peca_existem():

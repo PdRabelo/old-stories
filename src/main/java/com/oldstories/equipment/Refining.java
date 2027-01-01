@@ -2,6 +2,7 @@ package com.oldstories.equipment;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.oldstories.entity.NpcEntity;
@@ -13,6 +14,7 @@ import com.oldstories.player.Places;
 import com.oldstories.player.PlayerStats;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.registry.ModDataComponents;
+import com.oldstories.smithing.Tempering;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -35,6 +37,8 @@ public final class Refining {
     private static final double MAX_DISTANCE = 8.0;
     /** Sem NPC (aberta por comando). */
     public static final int NO_NPC = -1;
+    /** O "lugar" da peça que está na bigorna da oficina ({@link Tempering}), e não no inventário. */
+    public static final int ANVIL = -2;
 
     /** Quem está com a bancada aberta, e o ferreiro dela. */
     private static final Map<UUID, Integer> OPEN = new HashMap<>();
@@ -52,7 +56,7 @@ public final class Refining {
 
     public static void open(ServerPlayer player, NpcEntity npc) {
         OPEN.put(player.getUUID(), npc == null ? NO_NPC : npc.getId());
-        PacketDistributor.sendToPlayer(player, new OpenRefinePayload(npc == null ? NO_NPC : npc.getId()));
+        PacketDistributor.sendToPlayer(player, new OpenRefinePayload(npc == null ? NO_NPC : npc.getId(), Optional.empty(), 1F));
     }
 
     /** A peça do lugar {@code index} entra na bancada: tem regra de refino (inteira ou quebrada). */
@@ -61,12 +65,11 @@ public final class Refining {
     }
 
     /**
-     * A peça que o conserto da do lugar {@code broken} gasta: outra igual e inteira, a menos refinada e a de qualidade mais baixa. Nunca a
+     * A peça que o conserto de {@code piece}, que está no lugar {@code broken}, gasta: outra igual e inteira, a menos refinada e a de qualidade mais baixa. Nunca a
      * que está na mão ou no corpo. Devolve -1 se não há.
      */
-    public static int spare(Player player, int broken) {
+    public static int spare(Player player, ItemStack piece, int broken) {
         Inventory inventory = player.getInventory();
-        ItemStack piece = inventory.getItem(broken);
         int best = -1;
         for (int i = 0; i < inventory.items.size(); i++) {
             ItemStack stack = inventory.items.get(i);
@@ -88,6 +91,10 @@ public final class Refining {
     // --- Agir ---
 
     public static void act(ServerPlayer player, RefineActionPayload action) {
+        if (action.slot() == ANVIL) {
+            Tempering.act(player, action);
+            return;
+        }
         if (!stillThere(player) || action.slot() < 0 || action.slot() > Places.OFF_HAND || player.isUsingItem()) {
             return;
         }
@@ -110,33 +117,46 @@ public final class Refining {
         if (step == null) {
             return;
         }
+        if (!pay(player, rules, step, level + 1, action.protect(), step.coins())) {
+            return;                                               // a tela já não deixa: quem chega aqui está atrasado ou trapaceando
+        }
+        float roll = roll(player);
+        Outcome outcome = outcome(roll, step.chance(), step, action.protect());
+        finish(player, action.slot(), stack, state, after(state, outcome), outcome, roll, step.chance());
+    }
+
+    /** Gasta o minério, a proteção e as moedas do passo, ou nada se faltar qualquer um. */
+    public static boolean pay(ServerPlayer player, RefineRules rules, RefineRules.Step step, int target, boolean protect, int coins) {
         Inventory inventory = player.getInventory();
         PlayerStats stats = PlayerStatsManager.get(player);
-        Item guard = action.protect() ? rules.protectionFor(level + 1) : null;
-        if (action.protect() && guard == null || stats.getCoins() < step.coins()
+        Item guard = protect ? rules.protectionFor(target) : null;
+        if (protect && guard == null || stats.getCoins() < coins
                 || MainInventory.count(inventory, rules.oreItem()) < step.ore()
                 || guard != null && MainInventory.count(inventory, guard) < 1) {
-            return;                                               // a tela já não deixa: quem chega aqui está atrasado ou trapaceando
+            return false;
         }
         MainInventory.remove(inventory, rules.oreItem(), step.ore());
         if (guard != null) {
             MainInventory.remove(inventory, guard, 1);
         }
-        stats.setCoins(stats.getCoins() - step.coins());
-
-        float roll = roll(player);
-        Outcome outcome = outcome(roll, step, guard != null);
-        EquipmentState next = switch (outcome) {
-            case UP -> state.withRefine(level + 1);
-            case DROPPED -> state.withRefine(level - 1);
-            case BROKE -> state.shattered();
-            default -> state;
-        };
-        finish(player, action.slot(), stack, state, next, outcome, roll);
+        stats.setCoins(stats.getCoins() - coins);
+        return true;
     }
 
-    static Outcome outcome(float roll, RefineRules.Step step, boolean guarded) {
-        if (roll < step.chance()) {
+    /** Como a peça fica com este resultado. */
+    public static EquipmentState after(EquipmentState state, Outcome outcome) {
+        return switch (outcome) {
+            case UP -> state.withRefine(state.refine() + 1);
+            case DROPPED -> state.withRefine(state.refine() - 1);
+            case BROKE -> state.shattered();
+            case MENDED -> state.mended();
+            default -> state;
+        };
+    }
+
+    /** O resultado do sorteio. {@code chance} é a do passo mais o que o ferreiro somou. */
+    public static Outcome outcome(float roll, float chance, RefineRules.Step step, boolean guarded) {
+        if (roll < chance) {
             return Outcome.UP;
         }
         if (step.fail() == RefineRules.Fail.KEEP) {
@@ -145,7 +165,7 @@ public final class Refining {
         return guarded ? Outcome.SAVED : step.fail() == RefineRules.Fail.DROP ? Outcome.DROPPED : Outcome.BROKE;
     }
 
-    private static float roll(ServerPlayer player) {
+    public static float roll(ServerPlayer player) {
         Float loaded = LOADED.remove(player.getUUID());
         return loaded != null ? loaded : player.getRandom().nextFloat() * 100F;
     }
@@ -156,16 +176,16 @@ public final class Refining {
     }
 
     private static void mend(ServerPlayer player, int slot, ItemStack stack, EquipmentState state) {
-        int spare = spare(player, slot);
+        int spare = spare(player, stack, slot);
         if (spare < 0) {
             return;
         }
         player.getInventory().setItem(spare, ItemStack.EMPTY);
-        finish(player, slot, stack, state, state.mended(), Outcome.MENDED, 50F);
+        finish(player, slot, stack, state, state.mended(), Outcome.MENDED, 50F, 100F);
     }
 
     private static void finish(ServerPlayer player, int slot, ItemStack stack, EquipmentState before, EquipmentState after, Outcome outcome,
-                               float roll) {
+                               float roll, float chance) {
         stack.set(ModDataComponents.EQUIPMENT_STATE.get(), after);
         player.getInventory().setChanged();
         if (after.broken() && Places.managed(player)) {
@@ -179,7 +199,7 @@ public final class Refining {
                 now = i;
             }
         }
-        PacketDistributor.sendToPlayer(player, new RefineResultPayload(now, outcome, roll, before.refine(), after.refine()));
+        PacketDistributor.sendToPlayer(player, new RefineResultPayload(now, outcome, roll, chance, before.refine(), after.refine()));
     }
 
     private static boolean stillThere(ServerPlayer player) {

@@ -49,7 +49,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * antes, a foto sai assim mesmo e {@code <nome>.falta} diz quantos chunks faltavam.
  *
  * <p>Para conferir a câmera ({@code lab foto camera_ombro}): {@code "camera"} ({@code first_person}, {@code third_person_back},
- * {@code third_person_front}), {@code "girar": [guinada, inclinação]} em graus, pelo mesmo caminho do mouse, {@code "teclas"}
+ * {@code third_person_front}), {@code "girar": [guinada, inclinação]} em graus, pelo mesmo caminho do mouse, {@code "virar"} (o mesmo, por
+ * segundo, até a foto), {@code "teclas"}
  * seguradas até o próximo pedido, {@code "clicar"} (nomes das teclas), {@code "espera"} em ticks antes da foto e
  * {@code "medir": true}, que grava {@code <nome>.json} com a câmera, os olhos, o olhar, o que está sob a mira, a tela aberta, o
  * item em uso, a barra de skills, as teclas brilhando e o verbo da tecla de usar. {@code "sem_foto": true} só grava a medida,
@@ -60,6 +61,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * tecla do GLFW na tela e {@code "janela": [largura, altura]} muda o tamanho da janela, em px. {@code "digitar"} escreve um
  * texto nela. Numa tela da folha (o caderno, a loja, a conversa...), a medida traz em {@code "caderno"} onde está cada coisa
  * clicável. {@code "ferraria"} começa um mini-jogo da oficina só no cliente ({@code passada}, {@code mergulho}, {@code amolar}, {@code fim}).
+ * {@code "bater": [ms, ms, ms]} dá as três batidas da bancada da bigorna com esse erro em cada uma.
  * {@code "rastro": true} grava na medida, quadro a quadro desde o pedido, [ms, x, y, x, y, graus] da caixa da oficina e da ferramenta dentro dela.
  */
 final class PhotoRunner {
@@ -71,6 +73,7 @@ final class PhotoRunner {
     private static JsonObject pending;
     private static int delay;
     /** Quadros desenhados desde o pedido: um engasgo do jogo roda vários ticks sem desenhar nada. */
+    private static long lastFrame;
     private static int frames;
     private static final JsonArray TRACE = new JsonArray();
     private static final int MIN_FRAMES = 3;
@@ -92,6 +95,21 @@ final class PhotoRunner {
         NeoForge.EVENT_BUS.addListener(PhotoRunner::onTickPost);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> {
             frames++;
+            LocalPlayer self = Minecraft.getInstance().player;
+            long nanos = net.minecraft.Util.getNanos();
+            if (pending != null && pending.has("virar") && self != null) {
+                var by = pending.getAsJsonArray("virar");
+                double dt = Math.min(0.1, (nanos - lastFrame) / 1e9);
+                self.turn(by.get(0).getAsDouble() * dt / 0.15, by.get(1).getAsDouble() * dt / 0.15);
+            }
+            lastFrame = nanos;
+            if (pending != null && pending.has("bater") && Minecraft.getInstance().screen instanceof com.oldstories.client.screen.RefineScreen bench) {
+                int[] off = new int[3];
+                for (int i = 0; i < off.length; i++) {
+                    off[i] = pending.getAsJsonArray("bater").get(i).getAsInt();
+                }
+                bench.strikeForLab(off);
+            }
             if (pending != null && pending.has("rastro")) {
                 JsonArray at = new JsonArray();
                 at.add(net.minecraft.Util.getNanos() / 1e6);
@@ -290,6 +308,8 @@ final class PhotoRunner {
     private static JsonObject measure(Minecraft mc, LocalPlayer player) {
         var camera = mc.gameRenderer.getMainCamera();
         JsonObject o = new JsonObject();
+        var step = com.oldstories.client.ClientWorkshop.state().step();
+        o.addProperty("passo", step.gesture() + step.at().map(p -> " " + p.getX() + " " + p.getY() + " " + p.getZ()).orElse(""));
         if (pending.has("rastro")) {
             o.add("rastro", TRACE.deepCopy());
         }

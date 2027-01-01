@@ -36,31 +36,32 @@ public final class WorkshopMarker {
     private static final int BOX = 44, STRIP = 72;
     private static final int RED = 0xFFFF6A55, GHOST = 0x99585C66;            // escuro e ralo: o bloco 3D não fica transparente
     /** Onde a casa pode ficar na folha: longe das beiradas e das placas de baixo. */
-    private static final int EDGE = 56, TOP = 96, BOTTOM = 372;
+    private static final int EDGE = 56, RETURN = 28, TOP = 96, BOTTOM = 372;
 
     /** A casa de um desenho preso ao mundo: onde, e para que lado aponta quando o bloco está fora da vista (0: está à vista). */
     record Place(double x, double y, int side) {}
 
     private static final Loop.Glide GLIDE = new Loop.Glide();
-    private static int lastSide = 1;
+    private static int lastSide = 1, shownSide;
     private static Object lastStep = "";
     private static double startedAt;
 
-    /** Em px da folha presa ao meio ({@link HudSheet#HALF}): o ponto fica embaixo da casa. */
     /** Onde a caixa e a ferramenta dentro dela saíram no último quadro, e o giro da ferramenta (o laboratório confere que nada pula). */
     public static final double[] DRAWN = new double[5];
 
+    /** Em px da folha presa ao meio ({@link HudSheet#HALF}): o ponto fica embaixo da casa. Na beira da tela a altura é sempre a mesma: a do bloco que
+     * sai da vista corre para o infinito e volta pelo outro lado. */
     static Place place(Vec3 at) {
         WorldToScreen.Spot spot = WorldToScreen.of(at);
         double[] p = HudSheet.point(spot.x(), spot.y());
-        int left = HudSheet.left() + EDGE, right = HudSheet.right() - EDGE;
+        int left = HudSheet.left() + EDGE, right = HudSheet.right() - EDGE, back = shownSide == 0 ? 0 : RETURN;   // quem saiu só volta um pouco para dentro
         // bem nas costas, qualquer tremida da mão trocaria de lado: fica no que estava
-        int side = !spot.ahead() ? (Math.abs(spot.x()) < 0.35F ? lastSide : spot.x() < 0F ? -1 : 1) : p[0] < left ? -1 : p[0] > right ? 1 : 0;
+        int side = !spot.ahead() ? (Math.abs(spot.x()) < 0.35F ? lastSide : spot.x() < 0F ? -1 : 1) : p[0] < left + back ? -1 : p[0] > right - back ? 1 : 0;
         if (side != 0) {
             lastSide = side;
         }
         double x = side == 0 ? p[0] : side < 0 ? left : right;
-        return new Place(x, side == 0 || spot.ahead() ? Math.clamp(p[1], (double) TOP, BOTTOM) : HudSheet.MIDDLE, side);
+        return new Place(x, side == 0 ? Math.clamp(p[1], (double) TOP, BOTTOM) : HudSheet.MIDDLE, side);
     }
 
     static Vec3 above(BlockPos pos) {
@@ -99,6 +100,7 @@ public final class WorkshopMarker {
         }
         double since = Math.max(0, time - startedAt);
         Place at = place(above(step.at().get()));
+        shownSide = at.side();
         GLIDE.move(List.of(step.at().get(), at.side()), at.x(), at.y() + (at.side() == 0 ? 2.5 * Math.sin(time * 3) : 0), time);
         g.pose().pushPose();
         g.pose().translate(HudSheet.snap(GLIDE.x()), HudSheet.snap(GLIDE.y()), 0);
@@ -113,14 +115,7 @@ public final class WorkshopMarker {
         int color = step.denied() ? InterfaceArt.HURT : InterfaceArt.BRASS;
         String arrow = side == 0 ? "miudo_baixo" : side < 0 ? "miudo_esquerda" : "miudo_direita";
         arrow(g, arrow, side * (BOX / 2 + 12), side == 0 ? -6 : -34, color);
-        int y = -14;
-        if (step.to() > 0F) {
-            float heat = step.piece().isEmpty() ? s.heat() : Temperature.of(step.piece(), mc.level);
-            HeatStrip.draw(g, -STRIP / 2, y - 8, STRIP, 6, heat, step.from(), step.to());
-            y -= 16;
-        }
-        int x = -BOX / 2;
-        y -= BOX;
+        int x = -BOX / 2, y = -14 - BOX;                               // a casa não sai do lugar: o que aparece e some fica em cima dela
         InterfaceArt.sprite(g, "luta/casa", x, y, BOX, BOX);
         tool(g, step, x + 6, y + 6, since);
         if (step.level() > 0) {
@@ -134,6 +129,11 @@ public final class WorkshopMarker {
         }
         if (step.gesture() == Gesture.PUMP) {
             InterfaceArt.metalKey(g, mc.options.keyUse, x - 14, y + 14, y + 11);
+        }
+        if (step.to() > 0F) {
+            float heat = step.piece().isEmpty() ? s.heat() : Temperature.of(step.piece(), mc.level);
+            HeatStrip.draw(g, -STRIP / 2, y - 12, STRIP, 6, heat, step.from(), step.to());
+            y -= 14;
         }
         if (!step.needs().isEmpty()) {
             needs(g, step.needs(), 0, y - 30);

@@ -1246,8 +1246,6 @@ def mob_json(ident, name):
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "large", "nature": "construct", "health": 240, "damage": 15, "defense": 14, "speed": 0.25, "follow_range": 36, "xp": 140,
         "coins_min": 10, "coins_max": 22,
-        "drops": [{"item": "oldstories:corisco", "chance": 0.6, "min": 1, "max": 2},
-                  {"one_of": ["oldstories:iron_mace", "oldstories:iron_spear"], "chance": 0.12, "min": 1, "max": 1}],
         "abilities": abilities,
         "sounds": {"ambient": snd("ambient", 0.6, 1.0, 0.05), "ambient_interval_ticks": 320,
                    "hurt": snd("hurt", 1.0, 1.0, 0.05), "death": snd("death", 1.5, 1.0, 0.03)},

@@ -82,7 +82,7 @@ public final class SmithingHud {
         }
     }
 
-    private static void rays(GuiGraphics g, int x, int y, float from, float length, int color) {
+    public static void rays(GuiGraphics g, int x, int y, float from, float length, int color) {
         g.drawManaged(() -> {
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * i / 4 + Math.PI / 8;
@@ -101,7 +101,7 @@ public final class SmithingHud {
         };
     }
 
-    static void ring(GuiGraphics g, int x, int y, float radius, int color) {
+    public static void ring(GuiGraphics g, int x, int y, float radius, int color) {
         int dots = Math.round(radius * 5F);
         g.drawManaged(() -> {
             for (int i = 0; i < dots; i++) {

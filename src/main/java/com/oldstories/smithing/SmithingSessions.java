@@ -58,6 +58,11 @@ public final class SmithingSessions {
         return SESSIONS.containsKey(player.getUUID());
     }
 
+    /** Alguém está batendo na peça deste bloco. */
+    public static boolean working(Level level, BlockPos pos) {
+        return SESSIONS.values().stream().anyMatch(s -> s.pos.equals(pos) && s.dimension.equals(level.dimension()));
+    }
+
     public static void open(ServerPlayer player, Session session) {
         Session old = SESSIONS.put(player.getUUID(), session);
         if (old != null) {
@@ -72,7 +77,7 @@ public final class SmithingSessions {
         }
     }
 
-    private static void abandon(ServerPlayer player) {
+    static void abandon(ServerPlayer player) {
         Session session = SESSIONS.remove(player.getUUID());
         if (session != null) {
             session.abandon(player);

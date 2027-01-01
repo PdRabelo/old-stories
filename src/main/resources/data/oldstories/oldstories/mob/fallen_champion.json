@@ -16,38 +16,6 @@
   "xp": 2300,
   "coins_min": 80,
   "coins_max": 140,
-  "drops": [
-    {
-      "one_of": [
-        "oldstories:steel_short_sword",
-        "oldstories:scorched_staff"
-      ],
-      "chance": 0.5,
-      "min": 1,
-      "max": 1,
-      "least": "excellent"
-    },
-    {
-      "one_of": [
-        "oldstories:iron_greatsword",
-        "oldstories:iron_war_axe",
-        "oldstories:iron_mace",
-        "oldstories:iron_spear",
-        "oldstories:iron_dagger",
-        "oldstories:iron_katar"
-      ],
-      "chance": 1.0,
-      "min": 1,
-      "max": 1,
-      "least": "excellent"
-    },
-    {
-      "item": "oldstories:empire_fragment",
-      "chance": 1.0,
-      "min": 1,
-      "max": 2
-    }
-  ],
   "sounds": {
     "hurt": {
       "sound": "oldstories:fx.mob_fallen_champion_hurt",

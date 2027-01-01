@@ -155,6 +155,10 @@ public final class WorkshopActions {
         if (stack.isEmpty() || player.isSpectator() || !(level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        ItemInteractionResult gear = Tempering.click(stack, stack.is(block.setup().hammers()), level, pos, anvil, player);
+        if (gear != null) {
+            return gear;
+        }
         boolean hammer = stack.is(block.setup().hammers()) && !anvil.piece().isEmpty();
         boolean tongs = stack.is(Workshop.TONGS);
         boolean place = stack.is(block.setup().workable()) && anvil.piece().isEmpty();
@@ -204,6 +208,10 @@ public final class WorkshopActions {
         }
         if (level.isClientSide()) {
             return anvil.piece().isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
+        }
+        if (anvil.owner() != null) {
+            Tempering.click(ItemStack.EMPTY, false, level, pos, anvil, player);
+            return InteractionResult.CONSUME;
         }
         ServerPlayer sp = (ServerPlayer) player;
         if (SmithingSessions.busy(sp)) {

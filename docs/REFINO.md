@@ -1,7 +1,7 @@
 # Refino, sorte nos itens e armaduras
 
-> **Estado (2026-12-31): R1, R2 e R3 estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. As seções 4 (jogador ferreiro) e
-> 6.2 em diante (armaduras) são desenho aprovado em linhas gerais, sem código. A ordem está na seção 8 e o roteiro de teste na 9.
+> **Estado (2026-12-31): R1 a R4 estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. A seção 6.2 em diante (armaduras) é
+> desenho aprovado em linhas gerais, sem código. **Nenhum mob solta equipamento, Corisco ou Fragmento**: de onde eles caem é decisão do usuário, mais tarde. A ordem está na seção 8 e o roteiro de teste na 9.
 
 **Decidido pelo usuário em 2026-12-31:**
 1. **Corisco** refina os tiers 0 a 3. Tiers 4 e 5 pedem a **Brasa Funda**, a criar. **Nada do Véu** em equipamento antes de níveis muito mais altos; a Espada Curta de Ferro Velado (tier 2) foi apagada.
@@ -71,7 +71,7 @@ O Mago ganha mais porque o cajado pesa mais no dano dele.
 
 - **Corisco** é crendice de verdade: a pedra que o povo diz que desce com o raio e guarda em casa contra tempestade. É simples, é da roça e parece
   mágico sem explicar nada. Drusa pequena e escura, com um risco claro por dentro que acende quando chove.
-- Coleta de mineração nível 1, para o começo do jogo já ter refino. Cair pouco de mob de pedra (gárgulas) fica para a R3, com os outros drops.
+- Coleta de mineração nível 1, para o começo do jogo já ter refino.
 
 **A drusa (`corisco_druse`, pronta).** Pedra escura rachada, com o raio preso no miolo. Dá de 1 a 2 por vez, vezes o rendimento do mineiro, e renasce em 7 a 12
 minutos por perto.
@@ -90,7 +90,7 @@ Um caco de obra imperial. O que o Antigo Império fez não muda nem se gasta (GD
 empresta isso a ela, e vira pó.
 
 - Vale do +8 em diante. Na falha, a peça **não quebra e não desce**. É gasto acertando ou errando.
-- **De onde vem:** o Campeão Caído sempre solta 1 ou 2; o Vigia da Cripta, 1 em cada 10; o baú escondido, 1 em cada 5. Nunca da loja.
+- **De onde vem:** a definir pelo usuário. Hoje, só por comando.
 
 ## 4. Onde se refina
 
@@ -109,17 +109,33 @@ empresta isso a ela, e vira pó.
 | O resultado | o ponteiro corre a faixa com as três marteladas e para no sorteio de verdade, que vem do servidor; a peça escolhida salta, a outra apaga |
 | Peça quebrada | a mesma página, com outra igual no lugar do minério e a peça inteira como único resultado |
 
-**Jogador ferreiro (R4, a fazer): a skill de ofício Têmpera de Corisco.** É feita na bigorna da oficina, sem pagar moedas. A peça esquenta, o corisco faísca em três
-pontos e cada batida certa soma chance:
+**Jogador ferreiro, na bigorna da oficina (R4, pronta): a Têmpera de Corisco.** Sem moedas, sem precisar de fogo aceso. A mesma tela, em que quem bate é ele:
+o corisco faísca em três pontos da peça, um anel se fecha em cada um, e a martelada certa (clique ou espaço) soma chance:
 
-| Nível de ferraria | Refina até | Soma à chance (nível + três batidas perfeitas) |
+| Nível de ferraria | Refina até | Soma à chance, com três batidas perfeitas |
 |---|---|---|
-| 5 | +4 | até 4 pontos |
-| 15 | +7 | até 7 pontos |
-| 30 | +10 | até 10 pontos |
+| 5 | +4 | 4 pontos |
+| 15 | +7 | 7 pontos |
+| 30 | +10 | 10 pontos |
 
-Com os 10 pontos, o +10 sai por 43 minérios e 7 Fragmentos, contra 56 e 9 no NPC. Vale procurar um bom ferreiro, mas ninguém depende dele. Para refinar
-arma de outro jogador, o dono põe a peça na bigorna e ela volta sempre para ele.
+Batida boa vale três quartos de uma perfeita; ruim, um terço; errada, nada. A Destreza alarga o tempo de cada uma em 2% por ponto. Com os 10 pontos, o +10
+sai por 43 minérios e 7 Fragmentos, contra 56 e 9 no NPC: vale procurar um bom ferreiro, mas ninguém depende dele. Cada tentativa dá 4 de XP de ferraria
+vezes o nível tentado, pegue ou não.
+
+| O que o jogador precisa saber | Como a tela mostra |
+|---|---|
+| Até onde o martelo dele pode levar a chance | um trecho tracejado de dourado depois do verde da faixa |
+| O que cada batida rendeu | o tracejado vira dourado cheio e a porcentagem sobe; na peça, o clarão é grande e dourado, azul ou pequeno |
+| O que o nível dele não alcança | os rebites dali em diante ficam na sombra, e o nível que falta aparece em vermelho no martelo |
+
+- **Como se usa:** martelo na bigorna. Com ela vazia, a primeira arma que ele tem já vai para lá; na tela, clicar em outra troca. Fechou a tela, a arma volta
+  ao lugar de onde saiu. Sem lingote nem minério para fundir, o próximo passo da oficina aponta a bigorna.
+- **Arma de outro jogador:** com um ferreiro trabalhando na oficina, qualquer um põe a arma na bigorna com o clique direito. Ela tem dono: o ferreiro
+  refina com o Corisco dele, mas só o dono a recebe, no clique dele, quando o ferreiro a tira ou quando o aluguel vence. Se o dono saiu do jogo, ela espera
+  e vai para a mochila dele quando voltar.
+- **O custo sai na primeira batida**; fechar a tela no meio conta o resto como errado e sorteia assim mesmo. O sorteio é do servidor; a nota de cada batida
+  vem do cliente, como já era na forja da espada.
+- Tudo no campo `smith` de `refine/corisco.json`; o código é `smithing/Tempering`.
 
 ## 5. A arma quebrada
 - Vira a **versão quebrada do mesmo item**: ícone em dois pedaços, feito por programa (`python -m forge.pixel broken`, que a instalação de item já chama). Não
@@ -131,7 +147,7 @@ arma de outro jogador, o dono põe a peça na bigorna e ela volta sempre para el
 ## 6. Sorte nos itens e armaduras
 
 ### 6.1 O sorteio
-Vale para arma e armadura que cai, está em baú ou sai da forja. Item de quest e de loja vem comum.
+Vale para arma e armadura que cai, está em baú ou sai da forja. Item de quest e de loja vem comum. Hoje só a forja sorteia: nenhum mob nem baú solta equipamento.
 
 | Qualidade | No drop | Número principal | Bônus |
 |---|---|---|---|
@@ -168,24 +184,12 @@ família de peça). Adaga e katar sorteiam Agilidade no lugar de Força; o escud
   bloqueio na ficha.
 - A peça guarda os valores sorteados: mudar a regra não mexe no que já caiu. Peça de loja e de quest vem comum.
 
-**Quem solta equipamento e Corisco** (`drops` de cada mob; `one_of` sorteia um da lista, `least` é a pior qualidade que pode sair):
+**De onde cai: a decidir.** O usuário tirou os drops que a R3 tinha posto nos mobs e vai decidir isso depois. O mecanismo está pronto: em `drops` do mob,
+`one_of` sorteia uma peça da lista e `least` é a pior qualidade que pode sair (`{"one_of": [...], "chance": 0.1, "least": "fine"}`); em loot table de baú,
+equipamento já sai sorteado sozinho.
 
-| Mob | Solta |
-|---|---|
-| Ermitão-roda | uma arma do vau, 10% |
-| Gárgula de Beiral | Corisco, 12% |
-| Gárgula de Torre | 1 ou 2 Coriscos, 60%; maça ou lança de ferro, 12% |
-| Ceifador de Restolho | machado, espadão ou lança de ferro, 15% |
-| Wendigo | adaga ou katar de ferro, 10%; Galho Retorcido, 10% |
-| Sino-do-Céu | Corisco, 10% |
-| Vigia da Cripta | uma arma de ferro ou o Galho Retorcido, sempre, **bem feita ou melhor**; Fragmento, 10% |
-| Campeão Caído | uma arma de ferro, sempre, **excelente ou melhor**; a Espada Curta de Aço ou o Cajado Chamuscado, 50%, idem; 1 ou 2 Fragmentos |
-
-O Campeão não morre, ele se ajoelha: as peças caem na frente dele quando ele termina de se ajoelhar. Até 2026-12-31 a derrota dele também não pagava a
-XP (2.300) nem as moedas (80 a 140) do arquivo, porque tudo saía só na morte; agora paga.
-
-**Baú escondido:** a tabela `oldstories:chest/hidden_act_1` está pronta (uma arma sorteada, e Corisco ou Fragmento), mas **nenhum baú do mundo a usa ainda**.
-Para pôr um: `/setblock ~ ~ ~ chest{LootTable:"oldstories:chest/hidden_act_1"}`.
+O Campeão não morre, ele se ajoelha: até 2026-12-31 a derrota dele não pagava a XP (2.300) nem as moedas (80 a 140) do arquivo, porque tudo saía só na
+morte; agora paga.
 
 **Quanto isso pesa** (`python -m forge.lab.balanco.sorteio`, de `art/`): dano por segundo a mais que a mesma arma comum, na média dos sorteios (e com tudo no máximo).
 
@@ -222,15 +226,15 @@ o de couro, 7%; o de pano, 4%.
 A forja ainda não faz armadura. O primeiro passo é uma peça piloto (o Couro de Batedor) para provar o caminho no corpo do jogador, com as animações.
 
 ## 7. Em aberto
-- Quanto Corisco e quantos Fragmentos o jogador acha por hora (decisão 5).
+- De onde caem equipamento, Corisco e Fragmento, e quanto disso o jogador acha por hora (decisão 5).
 
 ## 8. Ordem do trabalho
 | Etapa | O quê | Estado |
 |---|---|---|
 | R1 | Refino no jogo: `refine/*.json`, conta nos números, peça quebrada e conserto, ferreiro NPC e a tela; medida no laboratório | **feita 2026-12-31**, aguarda o teste no jogo |
 | R2 | Drusa de Corisco: ponto de coleta, mineração nível 1, nasce nos cumes e onde cai raio | **feita 2026-12-31**, aguarda o teste no jogo |
-| R3 | Sorteio de qualidade e bônus no drop, no baú e na forja; ficha do item; de onde caem o Fragmento e o Corisco de gárgula | **feita 2026-12-31**, aguarda o teste no jogo |
-| R4 | A Têmpera de Corisco do jogador ferreiro | a fazer |
+| R3 | Sorteio de qualidade e bônus, ficha do item e luz no chão (os drops dos mobs saíram a pedido do usuário) | **feita 2026-12-31**, aguarda o teste no jogo |
+| R4 | A Têmpera de Corisco do jogador ferreiro | **feita 2026-12-31**, aguarda o teste no jogo |
 | R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto | a fazer |
 
 ## 9. Testar no jogo
@@ -247,10 +251,13 @@ Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstor
    que aquilo é diferente de uma pedra?
 9. `/weather rain`: ela estala e acende? `/weather thunder` e espere, ou `/summon lightning_bolt ~20 ~ ~`: fica uma drusa onde bateu (7 em cada 10)?
 
-10. **O sorteio:** `/loot give @s loot oldstories:chest/hidden_act_1` algumas vezes e abra a mochila. Dá para achar a melhor peça antes de ler qualquer ficha?
-11. Com uma arma na mão, `/oldstories refine roll masterwork`. Jogue no chão, de dia e de noite: a luz e o som dizem "isto vale", sem cansar?
-12. Mate o Vigia da Cripta e o Campeão: o que caiu parece prêmio de chefe?
-13. Forje uma espada até bem feita ou melhor: ela sai com bônus?
+10. **O sorteio:** com uma arma na mão, `/oldstories refine roll` (ou `roll masterwork`). Dá para achar a melhor peça na mochila antes de ler qualquer ficha? Jogue no
+    chão, de dia e de noite: a luz e o som dizem "isto vale", sem cansar?
+11. Forje uma espada até bem feita ou melhor: ela sai com bônus?
+12. **A Têmpera de Corisco:** `/oldstories profession setlevel oldstories:smithing 15`, chegue à oficina com uma arma e Corisco e bata o martelo na bigorna. Dá para
+    entender, sem ninguém dizer, quando bater e o que a batida ganhou? O tempo do anel está fácil ou difícil demais?
+13. Com o nível em 4 e depois em 15 numa peça +7: dá para ver que falta nível?
+14. Com outro jogador: ele põe a arma na bigorna, você refina, e ela volta para ele?
 
 Comandos (GM): `/oldstories refine open | set <n> | break | roll [common|fine|excellent|masterwork]`. No laboratório, `/lab refino <0–100>` fixa o sorteio e `forge lab balanco ... --refino N` luta com
 todas as armas em +N.

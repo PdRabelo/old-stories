@@ -1474,8 +1474,6 @@ def mob_json(m, ident, name):
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "large", "health": 480, "damage": 16, "defense": 10, "speed": 0.25, "follow_range": 28, "xp": 400,
         "coins_min": 30, "coins_max": 60,
-        "drops": [{"one_of": ["oldstories:iron_greatsword", "oldstories:iron_war_axe", "oldstories:iron_mace", "oldstories:iron_spear", "oldstories:iron_dagger", "oldstories:iron_katar", "oldstories:gnarled_staff"], "chance": 1.0, "min": 1, "max": 1, "least": "fine"},
-                  {"item": "oldstories:empire_fragment", "chance": 0.1, "min": 1, "max": 1}],
         "model": {
             "geo": f"oldstories:{ident}", "width": 1.7, "height": 2.7, "hurt_ticks": 12,
             "flight": {"hover_height": 0.35, "max_height": 3.0, "combat_height": 0.15, "cruise_speed": 3.6,

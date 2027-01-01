@@ -12,14 +12,6 @@
   "xp": 25,
   "coins_min": 1,
   "coins_max": 4,
-  "drops": [
-    {
-      "item": "oldstories:corisco",
-      "chance": 0.12,
-      "min": 1,
-      "max": 1
-    }
-  ],
   "model": {
     "geo": "oldstories:eave_gargoyle",
     "width": 0.7,

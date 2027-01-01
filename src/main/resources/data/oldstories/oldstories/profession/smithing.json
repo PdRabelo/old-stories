@@ -7,6 +7,9 @@
   "xp": {"base": 40, "exponent": 1.3},
   "unlocks": [
     {"level": 1, "text": "Espada Curta de Ferro"},
-    {"level": 15, "text": "Aço (liga de ferro e carvão)"}
+    {"level": 15, "text": "Aço (liga de ferro e carvão)"},
+    {"level": 5, "text": "Têmpera de Corisco, até +4"},
+    {"level": 15, "text": "Têmpera de Corisco, até +7"},
+    {"level": 30, "text": "Têmpera de Corisco, até +10"}
   ]
 }

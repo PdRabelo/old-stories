@@ -12,29 +12,6 @@
   "xp": 400,
   "coins_min": 30,
   "coins_max": 60,
-  "drops": [
-    {
-      "one_of": [
-        "oldstories:iron_greatsword",
-        "oldstories:iron_war_axe",
-        "oldstories:iron_mace",
-        "oldstories:iron_spear",
-        "oldstories:iron_dagger",
-        "oldstories:iron_katar",
-        "oldstories:gnarled_staff"
-      ],
-      "chance": 1.0,
-      "min": 1,
-      "max": 1,
-      "least": "fine"
-    },
-    {
-      "item": "oldstories:empire_fragment",
-      "chance": 0.1,
-      "min": 1,
-      "max": 1
-    }
-  ],
   "model": {
     "geo": "oldstories:crypt_watcher",
     "width": 1.7,

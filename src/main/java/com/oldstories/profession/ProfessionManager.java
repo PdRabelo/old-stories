@@ -135,6 +135,7 @@ public final class ProfessionManager {
             }
             PlayerProfessions.Progress pr = p.progress(id);
             List<SyncProfessionsPayload.Unlock> unlocks = def.unlocks().stream()
+                    .sorted(java.util.Comparator.comparingInt(ProfessionDefinition.Unlock::level))
                     .map(u -> new SyncProfessionsPayload.Unlock(u.level(), u.text())).toList();
             entries.add(new SyncProfessionsPayload.Entry(kind == ProfessionDefinition.Kind.GATHERING, id, def.icon(), def.name(),
                     def.description(), pr.level(), def.maxLevel(), pr.xp(), def.xpToNext(pr.level()), unlocks));

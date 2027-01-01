@@ -69,3 +69,18 @@ def test_a_bancada_nao_explica_com_frases():
     """A tela se diz pelo desenho (docs/REFINO.md, 4): o único texto dela é o nome da janela, para o narrador."""
     for t in LANG.values():
         assert [k for k in t if k.startswith("screen.oldstories.refine.")] == ["screen.oldstories.refine.title"]
+
+
+def test_a_tempera_do_ferreiro():
+    """Os degraus crescem juntos, o último alcança o fim da tabela, e o caderno de ofícios anuncia os mesmos níveis."""
+    for grupo in sorted((G.REPO / "src/main/resources/data/oldstories/oldstories/refine").glob("*.json")):
+        regra = json.loads(grupo.read_text(encoding="utf-8"))
+        ferreiro = regra["smith"]
+        degraus = ferreiro["ranks"]
+        for a, b in zip(degraus, degraus[1:]):
+            assert a["level"] < b["level"] and a["to"] < b["to"] and a["bonus"] <= b["bonus"]
+        assert degraus[-1]["to"] == len(regra["steps"])
+        assert ferreiro["perfect_ms"] < ferreiro["good_ms"] < ferreiro["bad_ms"] < ferreiro["gap_ms"], "uma batida não pode valer para dois pontos"
+        oficio = json.loads((G.REPO / "src/main/resources/data/oldstories/oldstories/profession/smithing.json").read_text(encoding="utf-8"))
+        anuncia = {u["level"] for u in oficio["unlocks"] if "Corisco" in u["text"]}
+        assert anuncia == {d["level"] for d in degraus}

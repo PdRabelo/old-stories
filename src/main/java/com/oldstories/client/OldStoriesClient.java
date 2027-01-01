@@ -300,7 +300,7 @@ public class OldStoriesClient {
                 Minecraft.getInstance().setScreen(new ShopScreen(payload));
             }
         };
-        ClientBridge.openRefine = payload -> Minecraft.getInstance().setScreen(new RefineScreen());
+        ClientBridge.openRefine = payload -> Minecraft.getInstance().setScreen(new RefineScreen(payload));
         ClientBridge.refineResult = payload -> {
             if (Minecraft.getInstance().screen instanceof RefineScreen screen) {
                 screen.answer(payload);

@@ -12,6 +12,7 @@ import com.oldstories.block.ForgeHearthBlockEntity;
 import com.oldstories.block.IngotMoldBlockEntity;
 import com.oldstories.block.QuenchBarrelBlock;
 import com.oldstories.block.QuenchBarrelBlockEntity;
+import com.oldstories.equipment.Refining;
 import com.oldstories.smithing.WorkshopStep.Gesture;
 import com.oldstories.smithing.WorkshopStep.Need;
 
@@ -28,14 +29,20 @@ import net.minecraft.world.level.Level;
 /**
  * Qual é o próximo clique ({@link WorkshopStep}): o servidor olha a tenaz, a bigorna, os ninhos, a lingoteira e a bancada,
  * nessa ordem, e segue a primeira peça que achar. Sem peça, o passo é o de começar (ou o de acender o fogo).
+ *
+ * <p>Todo passo que depende de calor tem folga: quem está bombeando segue até passar do necessário, e quem espera a peça espera ela passar
+ * também. Sem isso, a um grau do limite, o próximo clique iria e voltaria entre duas estações.
  */
 public final class WorkshopSteps {
     private WorkshopSteps() {}
 
     private enum Where { TONGS, ANVIL, NEST }
 
+    /** A folga do fogo e a da peça, em graus. */
+    private static final float FIRE_SPARE = 12F, PIECE_SPARE = 6F;
+
     /** A oficina de quem trabalha: o jogador, o núcleo e onde está cada estação. */
-    private record Shop(ServerPlayer player, ForgeHearthBlockEntity core, Map<Station, BlockPos> at) {
+    private record Shop(ServerPlayer player, ForgeHearthBlockEntity core, Map<Station, BlockPos> at, WorkshopStep before) {
         Level level() {
             return player.level();
         }
@@ -45,6 +52,17 @@ public final class WorkshopSteps {
             BlockPos pos = at.get(station);
             return pos != null ? WorkshopStep.of(gesture, pos, tools)
                     : WorkshopStep.of(Gesture.PUT, core.getBlockPos(), station.icon()).blocked(0);
+        }
+
+        /** O fogo chega para isto? Quem estava bombeando só para com a folga. */
+        boolean hotEnough(float need) {
+            return core.heat() >= (before.gesture() == Gesture.PUMP ? plenty(need) : need);
+        }
+
+        /** A peça do ninho está pronta para sair? Quem estava esperando só sai com a folga, ou quando ela já pegou todo o calor que o fogo tem. */
+        boolean ready(float temp, float need, Where where) {
+            return temp >= need && (where != Where.NEST || before.gesture() != Gesture.WAIT && before.gesture() != Gesture.PUMP
+                    || temp >= need + PIECE_SPARE || temp >= core.heat() - 2F);
         }
 
         /** O primeiro ninho vazio da fileira, ou o do núcleo. */
@@ -58,8 +76,8 @@ public final class WorkshopSteps {
         }
     }
 
-    public static WorkshopStep next(ServerPlayer player, ForgeHearthBlockEntity core, Map<Station, BlockPos> at) {
-        Shop shop = new Shop(player, core, at);
+    public static WorkshopStep next(ServerPlayer player, ForgeHearthBlockEntity core, Map<Station, BlockPos> at, WorkshopStep before) {
+        Shop shop = new Shop(player, core, at, before);
         Level level = player.level();
         ItemStack tongs = Workshop.anyTongs(player);
         WorkshopStep step = tongs.isEmpty() ? null : forPiece(shop, Workshop.held(tongs), Where.TONGS, player.blockPosition());
@@ -82,33 +100,36 @@ public final class WorkshopSteps {
             step = bench(shop, bench);
         }
         if (step == null) {
-            step = core.heat() <= 0F ? fire(shop, 0F) : start(shop);
+            BlockPos anvil = at.get(Station.ANVIL);
+            step = anvil != null && Tempering.hasWork(player) ? WorkshopStep.of(Gesture.STRIKE, anvil, item("smith_hammer"))   // refinar não pede fogo
+                    : core.heat() <= 0F ? fire(shop, 0F) : start(shop);
         }
         return step;
     }
 
-    /** Nada em obra: o cadinho ou um lingote no ninho; o que o jogador tiver, ou os dois alternando. */
+    private static float plenty(float need) {
+        return Math.min(97F, need + FIRE_SPARE);
+    }
+
+    /** Nada em obra: o cadinho ou um lingote no ninho, o que o jogador tiver. */
     private static WorkshopStep start(Shop shop) {
-        List<ItemStack> any = new ArrayList<>();
-        any.add(item("crucible"));
-        for (SmithMaterial material : SmithMaterial.MATERIALS.all()) {
-            if (any.size() < 2 && material.ingot().isPresent()) {
-                any.add(new ItemStack(SmithMaterial.item(material.ingot().get())));
-            }
-        }
+        ItemStack any = item("crucible");
         for (ItemStack stack : shop.player().getInventory().items) {
             if (Smelting.isCrucible(stack) || SmithMaterial.ofIngot(stack) != null) {
-                any = List.of(stack.copyWithCount(1));
+                any = stack.copyWithCount(1);
                 break;
             }
         }
-        return WorkshopStep.of(Gesture.PUT, shop.freeNest(), any.toArray(ItemStack[]::new));
+        return WorkshopStep.of(Gesture.PUT, shop.freeNest(), any);
     }
 
     @Nullable
     private static WorkshopStep forPiece(Shop shop, ItemStack stack, Where where, BlockPos pos) {
         if (stack.isEmpty()) {
             return null;
+        }
+        if (where == Where.ANVIL && Refining.fits(stack)) {
+            return Tempering.canTry(shop.player(), stack) ? WorkshopStep.of(Gesture.STRIKE, pos, item("smith_hammer")) : null;
         }
         float temp = Temperature.of(stack, shop.level());
         if (Smelting.isCrucible(stack)) {
@@ -135,7 +156,7 @@ public final class WorkshopSteps {
     private static WorkshopStep hammer(Shop shop, ItemStack stack, @Nullable Workpiece work, SmithMaterial metal, float temp,
             Where where, BlockPos pos) {
         float min = metal.work().workMin();
-        if (temp < min) {
+        if (!shop.ready(temp, min, where)) {
             return reheat(shop, stack, min, 100F, where, pos);
         }
         ResourceLocation recipeId = work == null ? null : work.recipe().orElse(null);
@@ -157,7 +178,7 @@ public final class WorkshopSteps {
     /** Fria demais para o passo: volta ao ninho, e no ninho espera (ou pede mais fogo). */
     private static WorkshopStep reheat(Shop shop, ItemStack stack, float from, float to, Where where, BlockPos pos) {
         WorkshopStep step = switch (where) {
-            case NEST -> shop.core().heat() < from ? null : WorkshopStep.of(Gesture.WAIT, pos, stack);
+            case NEST -> !shop.hotEnough(from) ? null : WorkshopStep.of(Gesture.WAIT, pos, stack);
             case TONGS -> WorkshopStep.of(Gesture.PUT, shop.freeNest(), stack);
             case ANVIL -> take(pos);
         };
@@ -169,7 +190,7 @@ public final class WorkshopSteps {
         Smelting.Status status = Smelting.status(contents, shop.player());
         if (status.kind() == Smelting.Kind.MOLTEN) {
             float melt = status.result() == null ? 0F : status.result().smelt().meltHeat();
-            if (temp < melt) {
+            if (!shop.ready(temp, melt, where)) {
                 return reheat(shop, stack, melt, 100F, where, pos);
             }
             return (where == Where.TONGS ? shop.on(Station.MOLD, Gesture.POUR, stack) : take(pos)).heat(stack, melt, 100F);
@@ -189,7 +210,7 @@ public final class WorkshopSteps {
                     .blocked(status.alloy().getValue().professionLevel());
             default -> {
                 float melt = status.result().smelt().meltHeat();
-                yield shop.core().heat() < melt ? fire(shop, melt)
+                yield !shop.hotEnough(melt) ? fire(shop, melt)
                         : WorkshopStep.of(Gesture.WAIT, pos, stack).heat(stack, melt, 100F);
             }
         };
@@ -275,7 +296,7 @@ public final class WorkshopSteps {
             return WorkshopStep.NONE;
         }
         float min = metal.work().quenchMin(), max = metal.work().quenchMax();
-        if (temp < min) {
+        if (!shop.ready(temp, min, where)) {
             return reheat(shop, stack, min, max, where, pos);
         }
         BlockPos at = shop.at().get(Station.QUENCH);
@@ -329,7 +350,7 @@ public final class WorkshopSteps {
         if (shop.core().heat() <= 0F) {
             return WorkshopStep.of(Gesture.PUT, at, owned(shop.player(), Workshop.IGNITERS, Items.FLINT_AND_STEEL));
         }
-        return shop.on(Station.BELLOWS, Gesture.PUMP, Station.BELLOWS.icon()).heat(ItemStack.EMPTY, need, 100F);
+        return shop.on(Station.BELLOWS, Gesture.PUMP, Station.BELLOWS.icon()).heat(ItemStack.EMPTY, plenty(need), 100F);
     }
 
     private static WorkshopStep take(BlockPos pos) {

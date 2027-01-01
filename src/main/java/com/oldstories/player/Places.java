@@ -220,6 +220,17 @@ public final class Places {
         }
     }
 
+    /** Devolve um item do jogador ao lugar {@code index}, se está vazio e ele cabe ali; senão, à mochila. Nunca cai no chão. */
+    public static void giveBack(ServerPlayer player, ItemStack stack, int index) {
+        Inventory inventory = player.getInventory();
+        if (index >= 0 && index <= OFF_HAND && inventory.getItem(index).isEmpty() && (!managed(player) || accepts(inventory, index, stack))) {
+            inventory.setItem(index, stack);
+        } else {
+            stow(player, stack);
+        }
+        inventory.setChanged();
+    }
+
     /** Na mochila, juntando com os iguais; o que não couber fica guardado, nunca no chão. */
     private static void stow(ServerPlayer player, ItemStack stack) {
         ItemStack left = intoBag(player.getInventory(), stack);

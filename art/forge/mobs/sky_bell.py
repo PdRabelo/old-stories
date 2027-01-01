@@ -436,7 +436,6 @@ def mob_json(ident, name):
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "small", "health": 38, "damage": 8, "defense": 1, "speed": 0.20, "follow_range": 16, "xp": 30,
         "coins_min": 2, "coins_max": 5,
-        "drops": [{"item": "oldstories:corisco", "chance": 0.1, "min": 1, "max": 1}],
         # o canto (raro, só parado) e as vozes de dor e morte; no combate falam os golpes
         "sounds": {"ambient": snd("ambient", 0.7, 1.0, 0.03), "ambient_interval_ticks": 520,
                    "hurt": snd("hurt", 0.9, 1.0, 0.04), "death": snd("death", 1.0, 1.0, 0.02)},

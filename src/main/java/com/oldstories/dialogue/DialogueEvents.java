@@ -2,6 +2,7 @@ package com.oldstories.dialogue;
 
 import com.oldstories.equipment.Refining;
 import com.oldstories.shop.ShopManager;
+import com.oldstories.smithing.Tempering;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,6 +20,7 @@ public final class DialogueEvents {
             DialogueManager.forget(player);
             ShopManager.forget(player);
             Refining.forget(player);
+            Tempering.forget(player);
         }
     }
 
@@ -26,6 +28,14 @@ public final class DialogueEvents {
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             DialogueManager.close(player);
+            Tempering.deliver(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Tempering.deliver(player);
         }
     }
 
@@ -42,5 +52,6 @@ public final class DialogueEvents {
         DialogueManager.clear();
         ShopManager.clear();
         Refining.clear();
+        Tempering.clear();
     }
 }

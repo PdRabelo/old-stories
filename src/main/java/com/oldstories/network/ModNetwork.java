@@ -237,7 +237,10 @@ public final class ModNetwork {
         registrar.playToServer(StrikePayload.TYPE, StrikePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
-                        Forging.strike(player, payload.index(), Forging.Judgment.of(payload.judgment()));
+                        Forging.Judgment judgment = Forging.Judgment.of(payload.judgment());
+                        if (!com.oldstories.smithing.Tempering.strike(player, payload.index(), judgment)) {
+                            Forging.strike(player, payload.index(), judgment);
+                        }
                     }
                 }));
         registrar.playToServer(QuenchReleasePayload.TYPE, QuenchReleasePayload.STREAM_CODEC,
@@ -272,6 +275,12 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
                         com.oldstories.equipment.Refining.act(player, payload);
+                    }
+                }));
+        registrar.playToServer(AnvilBenchPayload.TYPE, AnvilBenchPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        com.oldstories.smithing.Tempering.bench(player, payload.slot());
                     }
                 }));
 

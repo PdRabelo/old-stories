@@ -15,7 +15,8 @@
     python -m forge lab foto ferraria           a oficina sem frases: cada passo do ciclo, a recusa, a espada pronta, a liga
     python -m forge lab foto refino             a bancada do ferreiro: a conversa, cada resultado, a quebra, o conserto (docs/REFINO.md)
     python -m forge lab foto sorteio            o equipamento sorteado: a ficha, a mochila, a luz no chão
-    python -m forge lab foto sorteio_cai        o que cada mob solta de verdade, e o baú escondido
+    python -m forge lab foto tempera            a Têmpera de Corisco: a arma na bigorna e as três batidas do jogador
+    python -m forge lab foto campeao_paga       o Campeão ajoelha e paga a XP e as moedas dele
     python -m forge lab foto conversa [--shaders]  a conversa: câmera, desfoque, gestos, dano, corredor, janelas (cópia do save ensaio)
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
@@ -1389,15 +1390,20 @@ def _folha(fotos: dict[str, list[str]], nome: str, largura: int = 480) -> None:
 
 
 def _sem_pulo(h: "_Hud", nome: str, **mais) -> None:
-    """Quadro a quadro, a caixa da oficina e a ferramenta dentro dela: nenhuma anda mais do que um movimento contínuo andaria no tempo do quadro."""
+    """Quadro a quadro, a caixa da oficina e a ferramenta dentro dela. Pulo é o passo que se destaca dos vizinhos: andando ou virando a caixa corre
+    a tela, mas em ritmo contínuo. {limite}: px (ou graus) além do que o ritmo em volta explicaria."""
     r = h.mede(nome, rastro=True, **mais)["rastro"]
-    for o_que, a, b, teto in (("a caixa", 1, 2, 11.0), ("a ferramenta", 3, 4, 0.9)):     # px por ms: a caixa no pior deslize, a ferramenta no golpe
-        passos = [(math.hypot(q[a] - p[a], q[b] - p[b]), q[0] - p[0]) for p, q in zip(r, r[1:])]
-        pior, ms = max(passos, key=lambda d: d[0] / max(d[1], 8))
-        h.confere(f"{nome}: {o_que} não pula", pior / max(ms, 8) <= teto, f"{len(r)} quadros, maior passo {pior:.1f} px em {ms:.0f} ms")
-    giros = [(abs(q[5] - p[5]), q[0] - p[0]) for p, q in zip(r, r[1:])]
-    pior, ms = max(giros, key=lambda d: d[0] / max(d[1], 8))
-    h.confere(f"{nome}: o giro não pula", pior / max(ms, 8) <= 0.9, f"maior passo {pior:.1f} graus em {ms:.0f} ms, volta inteira {max(p[5] for p in r) - min(p[5] for p in r):.0f} graus")
+    andou = (lambda p, q: math.hypot(q[1] - p[1], q[2] - p[2]), lambda p, q: math.hypot(q[3] - p[3], q[4] - p[4]), lambda p, q: abs(q[5] - p[5]))
+    for o_que, d, limite in (("a caixa", andou[0], 30), ("a ferramenta", andou[1], 5), ("o giro", andou[2], 14)):
+        passos = [(d(p, q), q[0] - p[0]) for p, q in zip(r, r[1:])]
+        sobra = []
+        for i, (px, ms) in enumerate(passos):                    # o relógio do quadro treme: a conta é pela janela de 5 passos de cada lado
+            volta = passos[max(0, i - 5):i] + passos[i + 1:i + 6]
+            tempo = max(ms, passos[i - 1][1] if i else 0, 17)    # o giro de um quadro só aparece no seguinte
+            sobra.append(px - sum(v[0] for v in volta) / max(1, sum(v[1] for v in volta)) * tempo * 1.5)
+        k = max(range(len(sobra)), key=sobra.__getitem__)
+        h.confere(f"{nome}: {o_que} não pula", sobra[k] <= limite, f"{len(r)} quadros, maior passo {max(p[0] for p in passos):.1f}, pior destaque {sobra[k]:.1f} "
+                  f"aos {r[k][0] - r[0][0]:.0f} ms, correu {sum(p[0] for p in passos):.0f}")
 
 
 def sorteio(e: Estudio) -> None:
@@ -1458,49 +1464,26 @@ def sorteio(e: Estudio) -> None:
     h.fim()
 
 
-def sorteio_cai(e: Estudio) -> None:
-    """O que os mobs soltam de verdade, e o baú escondido (docs/REFINO.md 6.1)."""
+def campeao_paga(e: Estudio) -> None:
+    """O Campeão não morre, ele ajoelha: mesmo assim paga as moedas e a XP dele, uma vez só."""
     h = _Hud(e)
-    j, mede, K = e.j, e.medir, _Hud.K
+    j, mede = e.j, e.medir
     e.cmd("gamerule doMobLoot true")
     e.cmd(f"clear {j}")
-    e.cmd(f"gamemode creative {j}")                              # ninguém corre atrás dele, e ele não recolhe o que cai longe
-    mede("4_janela", janela=[1920, 1080], camera="first_person", fechar=True, ticks=16)
-    caiu: dict[str, list[str]] = {}
-    ganhou: dict[str, float] = {}
+    e.cmd(f"gamemode creative {j}")                              # ninguém corre atrás dele
+    mede("0_janela", janela=[1920, 1080], camera="first_person", fechar=True, ticks=16)
     e.como("oldstories coins set 0")
-    for mob, n in (("crypt_watcher", 2), ("wheel_hermit", 25), ("tower_gargoyle", 12), ("fallen_champion", 2)):
-        for _ in range(n):
-            e.cmd(f"execute positioned 0.5 121 9.0 run oldstories spawn oldstories:{mob}")
-            e.cmd("execute as @e[type=oldstories:geo_rpg_mob] run data merge entity @s {NoAI:1b}")
-        e.cmd(f"execute as @e[type=oldstories:geo_rpg_mob] run damage @s 1 minecraft:player_attack by {j}")      # a morte é dele: conta a Sorte
-        e.cmd("kill @e[type=oldstories:geo_rpg_mob]")
-        mede(f"4_{mob}_cai", olhar=[0.5, 121.4, 9.0], ticks=2)
-        if mob == "fallen_champion":                             # ele não morre: ajoelha, e o prêmio cai no fim
-            time.sleep(6.0)
-        time.sleep(1.0)
-        r = e.cmd("execute as @e[type=item] run data get entity @s Item")
-        caiu[mob] = [f"{i}{'/' + q[1] if (q := re.search(r'quality: .([a-z]+)', p)) else ''}" for p in r.split("has the following entity data")[1:]
-                     for i in re.findall(r'id: "oldstories:([a-z_]+)"', p)[:1]]
-        print(f"  {mob} x{n}: {caiu[mob]}", flush=True)
-        mede(f"4_{mob}", olhar=[0.5, 121.4, 9.0], ticks=14)
-        ganhou[mob] = h.numero("oldstories coins add 0")
-        e.cmd("kill @e[type=item]")
-        time.sleep(1.5)
-    h.confere("o Vigia sempre solta uma peça boa ou melhor", sum("/" in i for i in caiu["crypt_watcher"]) >= 2, caiu["crypt_watcher"])
-    h.confere("o Campeão solta aço ou ferro excelente e o Fragmento", "empire_fragment" in caiu["fallen_champion"]
-              and sum(i.endswith(("/excellent", "/masterwork")) for i in caiu["fallen_champion"]) >= 2, caiu["fallen_champion"])
-    h.confere("o Campeão de joelhos paga as moedas dele", ganhou["fallen_champion"] - ganhou["tower_gargoyle"] >= 80, ganhou)
-    h.confere("a gárgula da torre solta corisco", "corisco" in caiu["tower_gargoyle"], caiu["tower_gargoyle"])
-    # o baú
+    e.cmd("execute positioned 0.5 121 9.0 run oldstories spawn oldstories:fallen_champion")
+    e.cmd("execute as @e[type=oldstories:geo_rpg_mob] run data merge entity @s {NoAI:1b}")
+    e.cmd(f"execute as @e[type=oldstories:geo_rpg_mob] run damage @s 1 minecraft:player_attack by {j}")      # a derrota é dele
+    e.cmd("kill @e[type=oldstories:geo_rpg_mob]")
+    time.sleep(7.0)
+    mede("1_de_joelhos", olhar=[0.5, 121.4, 9.0], ticks=14)
+    moedas = h.numero("oldstories coins add 0")
+    h.confere("o Campeão de joelhos paga as moedas dele", 80 <= moedas <= 140, moedas)
+    caiu = e.cmd("execute as @e[type=item] run data get entity @s Item")
+    h.confere("e não solta item nenhum", "oldstories:" not in caiu.replace("oldstories:geo", ""), caiu[:120])
     e.cmd(f"gamemode survival {j}")
-    e.cmd('setblock 0 121 2 chest[facing=north]{LootTable:"oldstories:chest/hidden_act_1"}')
-    time.sleep(0.4)
-    mede("5_bau", clicar=[K + "use"], olhar=[0.5, 121.4, 2.06], ticks=12)
-    dentro = e.cmd("data get block 0 121 2 Items")
-    h.confere("o baú escondido sorteia uma peça", "quality" in dentro or "iron_" in dentro or "gnarled" in dentro, dentro[-160:])
-    mede("5_fecha", fechar=True, ticks=2)
-    e.cmd("setblock 0 121 2 air")
     h.fim()
 
 
@@ -1568,6 +1551,11 @@ def ferraria(e: Estudio) -> None:
     ninho(cheio)
     fogo(45, 8)
     passo("05_fole")
+    # a um grau do limite o passo não fica indo e voltando entre o fole e o braseiro (derrete a 70)
+    for calor, gesto in ((72, "PUMP"), (76, "PUMP"), (85, "WAIT"), (74, "WAIT"), (71, "WAIT"), (68, "PUMP"), (72, "PUMP")):
+        fogo(calor, 8)
+        m = passo(f"05_folga_{calor}", ticks=14)
+        h.confere(f"com o fogo em {calor}, {gesto}", m["passo"].startswith(gesto), m["passo"])
     fogo(95, 8)
     passo("06_derretendo", ticks=10)
     liquido = nbt("crucible", 82, crucible='{items:{},molten:1b,material:"oldstories:iron"}')
@@ -1590,6 +1578,16 @@ def ferraria(e: Estudio) -> None:
     passo("11_martelar")
     passo("11_martelar_de_perto", olhar=[-1.5, 121.9, 3.5])
     _sem_pulo(h, "11_rastro_parado", ticks=70, olhar=[-1.5, 121.9, 3.5])
+    # andando e virando: o bloco sai da tela, passa pelas costas e volta
+    for nome, mais in (("gira", {"virar": [120, 0], "ticks": 64}), ("gira_volta", {"virar": [-120, 8], "ticks": 64}),
+                       ("anda", {"teclas": ["key.forward"], "ticks": 30}), ("de_lado", {"teclas": ["key.left"], "ticks": 30})):
+        e.medir("11_solta", teclas=[], ticks=2)
+        e.cmd(f"tp {j} 0.5 121 1.0 0 0")
+        time.sleep(0.5)
+        _sem_pulo(h, f"11_rastro_{nome}", olhar=[-1.5, 121.9, 3.5], **mais)
+    e.medir("11_solta", teclas=[], ticks=2)
+    e.cmd(f"tp {j} 0.5 121 1.0 0 0")
+    time.sleep(0.4)
     for n in range(8):                                           # o gesto em oito instantes do laço
         e.foto(f"11_gesto_{n}", olhar=(-1.5, 121.9, 3.5), ticks=3)
     e.cmd(f"data modify block {BIGORNA} piece set value {nbt('workpiece', 20, workpiece=obra('cast', 55, 2))}")
@@ -1637,6 +1635,122 @@ def ferraria(e: Estudio) -> None:
     e.foto("24_mergulho", ferraria="mergulho", teclas=["key.use"], ticks=6)
     e.foto("24_fim", ferraria="fim", teclas=[])
     e.cmd("time set 6000")
+    h.fim()
+
+
+def tempera(e: Estudio) -> None:
+    """A Têmpera de Corisco (docs/REFINO.md 4): a arma na bigorna da oficina, as três batidas do jogador, o nível que falta e de quem é a peça."""
+    h = _Hud(e)
+    j, K = e.j, _Hud.K
+    m: dict = {}
+    BRASEIRO, BIGORNA = "0 121 4", "-1 121 3"
+    OLHAR = [-0.5, 121.9, 3.5]
+
+    def mede(nome: str, **mais) -> dict:
+        nonlocal m
+        m = e.medir(nome, **{"ticks": 6, **mais})
+        return m
+
+    clica = lambda foto, nome, **mais: mede(foto, clique=[*m["caderno"][nome], 0], **mais)
+    bigorna = lambda: e.cmd(f"data get block {BIGORNA}")
+    tem = lambda item: int(r.split("Found ")[1].split()[0]) if "Found" in (r := e.cmd(f"clear {j} oldstories:{item} 0")) else 0
+    peca = lambda item, n=0, resto="": f"oldstories:{item}[oldstories:equipment_state={{refine:{n}{resto}}}]"
+
+    def nivel(n: int) -> None:
+        e.como(f"oldstories profession setlevel oldstories:smithing {n}")
+
+    def bate(sorteio: float, foto: str, erros: list[int], segura: bool = False) -> None:
+        """Um refino com o sorteio decidido: no meio das batidas, com o ponteiro correndo, na notícia e depois."""
+        e.cmd(f"lab refino {sorteio}")
+        if segura:
+            b = m["caderno"]["refinar"]
+            mede(foto + "_segura", arrastar=[*b, *b], segurar=True, ticks=9)
+            mede(foto + "_0", ticks=34, bater=erros)
+        else:
+            clica(foto + "_0", "refinar", ticks=24, bater=erros)
+        mede(foto + "_1", ticks=14, bater=erros)
+        mede(foto + "_2", ticks=12, bater=erros)
+        mede(foto + "_3", ticks=10, bater=erros)
+        mede(foto + "_4", ticks=10, bater=erros)
+        mede(foto + "_5", ticks=12, bater=erros)
+        mede(foto + "_calma", ticks=50)
+
+    e.cmd(f"clear {j}")
+    for c in ("setlevel 20", "class set oldstories:warrior", "attribute strength 13", "coins set 50", "profession learn oldstories:smithing"):
+        e.como(f"oldstories {c}")
+    nivel(4)
+    for c in (f"tp {j} 0.5 121 1.6 0 0", f"setblock {BRASEIRO} oldstories:forge_hearth[facing=north]", f"setblock {BIGORNA} oldstories:kingdom_anvil",
+              f"item replace entity {j} hotbar.0 with {peca('iron_mace', 3)}"):
+        e.cmd(c)
+    for item in (peca("iron_spear", 7), peca("gnarled_staff", 1), "oldstories:smith_tongs", "oldstories:smith_hammer", "oldstories:corisco 40",
+                 "oldstories:empire_fragment 2"):
+        e.cmd(f"give {j} {item}")
+    time.sleep(1.0)
+    mede("0_janela", janela=[1920, 1080], camera="first_person", fechar=True, ticks=20, olhar=OLHAR)
+    onde = next((s["Slot"] for s in e_inventario(e) if s["id"].endswith("iron_mace")), 0)      # perto da oficina as ferramentas tomam a mão
+    mede("1_casa", clicar=[f"key.hotbar.{onde + 1}"], olhar=OLHAR, ticks=6)
+    mede("1_pousa", clicar=["key.use"], olhar=OLHAR, ticks=14)
+    h.confere("a maça foi para a bigorna, com dono", "iron_mace" in bigorna() and "owner" in bigorna() and tem("iron_mace") == 0, bigorna()[-160:])
+
+    def martelo() -> int:
+        return next((int(s["Slot"]) for s in e_inventario(e) if s["id"].endswith("smith_hammer")), 0)
+
+    def abre(foto: str) -> None:
+        mede(foto + "_solta", fechar=True, ticks=4)
+        mede(foto, clicar=[f"key.hotbar.{martelo() + 1}"], olhar=OLHAR, ticks=8)
+        mede(foto, clicar=["key.use"], olhar=OLHAR, ticks=14)
+
+    abre("2_sem_nivel")
+    h.confere("o martelo abre a bancada", m["tela"] == "RefineScreen", m["tela"])
+    c0 = tem("corisco")
+    mede("2_recusa", clique=[*m["caderno"].get("falta", [0, 0]), 0], ticks=3)
+    h.confere("no nível 4 o martelo não bate", "falta" in m["caderno"] and "refinar" not in m["caderno"] and tem("corisco") == c0, sorted(m["caderno"]))
+    mede("2_fecha", fechar=True, ticks=8)
+    h.confere("fechou: a maça voltou para ele", "iron_mace" not in bigorna() and tem("iron_mace") == 1, bigorna()[-80:])
+
+    nivel(20)
+    time.sleep(0.5)
+    abre("3_vazia")                                              # bigorna vazia, com armas na mochila: escolhe na tela
+    h.confere("com a bigorna vazia a bancada abre com a primeira arma já nela", m["tela"] == "RefineScreen" and "iron_mace" in bigorna(), bigorna()[-90:])
+    acha = lambda item: next((int(s["Slot"]) for s in e_inventario(e) if s["id"].endswith(item)), -1)
+    clica("3_troca", f"peca_{acha('gnarled_staff')}", ticks=14)
+    h.confere("trocou pelo cajado, e a maça voltou", "gnarled_staff" in bigorna() and tem("iron_mace") == 1, bigorna()[-120:])
+    clica("3_escolhe", f"peca_{acha('iron_mace')}", ticks=14)
+    h.confere("a escolhida foi para a bigorna", "iron_mace" in bigorna(), bigorna()[-120:])
+    passo = m["passo"]
+    c0, m0 = tem("corisco"), h.numero("oldstories coins add 0")
+    bate(86, "4_perfeita", [0, 0, 0])
+    h.confere("três perfeitas somam 7 pontos: o sorteio 86 pega com 85%", "refine: 4" in bigorna(), bigorna()[-120:])
+    h.confere("gastou um corisco e nenhuma moeda", tem("corisco") == c0 - 1 and h.numero("oldstories coins add 0") == m0, (tem("corisco"), m0))
+    bate(77, "5_erradas", [999, 999, 999])
+    h.confere("sem acertar nenhuma, o sorteio 77 não pega com 75%", "refine: 3" in bigorna(), bigorna()[-120:])
+    bate(0, "6_mistas", [0, 100, 180])
+    h.confere("batidas mistas, sorteio 0: sobe", "refine: 4" in bigorna(), bigorna()[-120:])
+
+    clica("7_lanca", f"peca_{acha('iron_spear')}", ticks=14)
+    h.confere("a lança entrou e a maça voltou", "iron_spear" in bigorna() and tem("iron_mace") == 1, bigorna()[-120:])
+    h.confere("+8 passa do nível 20", "refinar" not in m["caderno"], sorted(k for k in m["caderno"] if not k.startswith("peca")))
+    nivel(30)
+    mede("7_nivel_30", ticks=14)
+    bate(100, "8_quebra", [0, 0, 999], segura=True)
+    h.confere("quebrou na bigorna", "broken: 1b" in bigorna(), bigorna()[-140:])
+    mede("8_fecha", fechar=True, ticks=8)
+    h.confere("a quebrada volta também", tem("iron_spear") == 1 and "iron_spear" not in bigorna(), bigorna()[-80:])
+
+    # a arma de outro: fica quando a tela fecha, e quando o ferreiro a tira não vai para a mochila dele
+    mede("9_hotbar", clicar=[f"key.hotbar.{martelo() + 1}"], olhar=OLHAR, ticks=8)
+    e.cmd(f'data merge block {BIGORNA} {{piece:{{id:"oldstories:iron_war_axe",count:1,components:{{"oldstories:equipment_state":{{refine:2}}}}}},'
+          "owner:[I;1,2,3,4],from:0}")
+    mede("9_de_outro", olhar=OLHAR, ticks=20)
+    h.confere("o próximo passo da oficina é o martelo nela", m["passo"].startswith("STRIKE"), m["passo"])
+    abre("9_abre")
+    bate(0, "9_refina", [0, 0, 0])
+    mede("9_fecha", fechar=True, ticks=8)
+    h.confere("fechou: a do outro continua ali, em +3", "iron_war_axe" in bigorna() and "refine: 3" in bigorna(), bigorna()[-160:])
+    mede("9_tenaz", clicar=["key.hotbar.1"], olhar=OLHAR, ticks=8)
+    mede("9_tira", clicar=["key.use"], olhar=OLHAR, ticks=10)
+    h.confere("o ferreiro tira: a bigorna fica livre e a arma não é dele", "iron_war_axe" not in bigorna() and tem("iron_war_axe") == 0, bigorna()[-80:])
+    print("   ", passo)
     h.fim()
 
 
@@ -2136,7 +2250,7 @@ def conversa(e: Estudio) -> None:
 
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
          "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa, "refino": refino,
-         "ferraria": ferraria, "corisco": corisco, "sorteio": sorteio, "sorteio_cai": sorteio_cai}
+         "ferraria": ferraria, "corisco": corisco, "sorteio": sorteio, "campeao_paga": campeao_paga, "tempera": tempera}
 
 
 # As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).

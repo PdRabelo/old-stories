@@ -79,6 +79,8 @@ public final class WorkshopSessions {
         int stations;
         /** Houve um clique na oficina: o próximo passo vai ao cliente já no tique seguinte. */
         boolean touched;
+        /** O passo que está na tela. */
+        WorkshopStep step = WorkshopStep.NONE;
 
         Session(ResourceKey<Level> dimension, BlockPos core, List<Places.Swap> swaps, Map<Station, BlockPos> positions) {
             this.dimension = dimension;
@@ -291,7 +293,8 @@ public final class WorkshopSessions {
 
     private static void sync(ServerPlayer player, Session session, ForgeHearthBlockEntity core) {
         session.touched = false;
-        WorkshopStep step = WorkshopSteps.next(player, core, session.positions);
+        WorkshopStep step = WorkshopSteps.next(player, core, session.positions, session.step);
+        session.step = step;
         fetch(player, session, step);
         WorkshopConfig config = WorkshopConfig.get();
         PacketDistributor.sendToPlayer(player, new SyncWorkshopPayload(true, session.core, core.heat(), core.coal(),

@@ -60,7 +60,7 @@ LAYOUT = {
     # A bancada do refino (docs/REFINO.md), sem frase nenhuma: à esquerda a peça na bigorna, a correia dos rebites e as peças da mochila; à
     # direita o ganho, o que gasta, a faixa da sorte com o resultado de cada lado, e o martelo.
     "refino": {
-        "bigorna": [CE - 118, 174], "peca": [CE, 134, 310, 108], "martelo": [CE - 62, 116, 96], "fragmento": [CE + 34, 150],   # peça: centro e tamanho máximo
+        "bigorna": [CE - 118, 174], "peca": [CE, 134, 310, 108], "martelo": [CE - 62, 116, 96], "fragmento": [CE + 34, 150], "pontos": [88, 9],   # pontos: o passo entre as batidas e quanto sobem ou descem; peça: centro e tamanho máximo
         "correia": [E0, 292, 386, 32], "rebite": [E0 + 26, 37], "lugares": [E0 + 5, 346, 42], "colunas": 9, "linhas": 3,
         "nivel_y": 82, "numeros_y": 120, "custos": [CD, 168, 52, 26], "escudo": [60, 66],                                       # custos: centro, y, lado, vão
         "cartas": [262, 64], "faixa": [D0, 342, 386, 18], "chance_y": 370, "botao": [CD - 62, 424, 124, 46],

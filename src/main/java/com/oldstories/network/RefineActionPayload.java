@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Cliente → servidor: refinar (ou, com {@code mend}, consertar) a peça do lugar {@code slot} do inventário. {@code level} é o refino que
+ * Cliente → servidor: refinar (ou, com {@code mend}, consertar) a peça do lugar {@code slot} do inventário ({@code Refining.ANVIL}: a da bigorna). {@code level} é o refino que
  * a tela mostrava: se a peça já mudou, o servidor ignora. {@code protect} gasta o item de proteção.
  */
 public record RefineActionPayload(int slot, int level, boolean mend, boolean protect) implements CustomPacketPayload {

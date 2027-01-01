@@ -265,6 +265,13 @@ oficina nem na coleta; `test_oficina.py` guarda a regra. O aluguel ainda manda r
 O servidor decide o passo (`WorkshopSteps` monta um `WorkshopStep`), e o cliente desenha (`WorkshopMarker`, `WorkshopHud`, `CueHud`). Recusa e
 resultado saem de `player/Cues`, que qualquer sistema pode usar. Botão segurado não pega de volta da bancada o que acabou de pousar.
 
+**A casa não pula.** Ela desliza em 0,45 s quando o passo muda de bloco ou de beira da tela, e nada do que aparece em volta (a régua de calor, os
+ingredientes) a empurra. Passo que depende de calor tem folga: quem bombeia segue até 12 graus acima do necessário, e peça no ninho só é dada como
+pronta 6 graus acima; sem isso, perto do limite, ela ia e voltava entre o fole e o braseiro. `lab foto ferraria` confere quadro a quadro, parado, andando
+e virando.
+
+Arma pronta na bigorna é a Têmpera de Corisco (docs/REFINO.md 4).
+
 ## 7. A peça em obra
 
 É um item com um Data Component `oldstories:workpiece`:

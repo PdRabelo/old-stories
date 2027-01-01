@@ -341,8 +341,12 @@ public final class Rentals {
                     case ANVIL -> {
                         if (level.getBlockEntity(e.getValue()) instanceof AnvilBlockEntity anvil
                                 && !anvil.piece().isEmpty()) {
-                            pawned += pawn(data, c, level, anvil.piece());
-                            anvil.setPiece(ItemStack.EMPTY);
+                            if (anvil.owner() != null) {
+                                Tempering.giveBack(level, e.getValue(), anvil);      // arma de alguém: volta para ele
+                            } else {
+                                pawned += pawn(data, c, level, anvil.piece());
+                                anvil.setPiece(ItemStack.EMPTY);
+                            }
                         }
                     }
                     case MOLD -> {

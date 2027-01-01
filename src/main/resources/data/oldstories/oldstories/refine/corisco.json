@@ -4,6 +4,16 @@
   "ore": "oldstories:corisco",
   "stats": ["physical_attack", "magic_power", "block", "defense", "resistance"],
   "protection": {"item": "oldstories:empire_fragment", "from": 8},
+  "smith": {
+    "ranks": [
+      {"level": 5, "to": 4, "bonus": 4},
+      {"level": 15, "to": 7, "bonus": 7},
+      {"level": 30, "to": 10, "bonus": 10}
+    ],
+    "lead_ms": 500, "ring_ms": 900, "gap_ms": 700,
+    "perfect_ms": 60, "good_ms": 125, "bad_ms": 230, "dex_window": 0.02,
+    "xp": 4
+  },
   "steps": [
     {"chance": 100, "fail": "keep", "ore": 1, "coins": 5, "gain": 3},
     {"chance": 95, "fail": "keep", "ore": 1, "coins": 8, "gain": 3},

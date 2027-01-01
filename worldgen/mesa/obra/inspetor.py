@@ -1071,6 +1071,11 @@ class Inspetor:
 
     def campo_de_luz(self):
         """(de bloco, do céu): duas funções posição -> luz nos pés ou na cabeça, a maior."""
+        if getattr(self, "_campo", None) is None:
+            self._campo = self._espalhar_luz()
+        return self._campo
+
+    def _espalhar_luz(self):
         lo = (self.lo[0], self.lo[1], self.lo[2])
         hi = (self.hi[0], self.hi[1] + 1, self.hi[2])
         forma = tuple(hi[i] - lo[i] + 1 for i in range(3))

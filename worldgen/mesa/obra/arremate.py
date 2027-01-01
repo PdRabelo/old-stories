@@ -11,6 +11,7 @@ Roda no fim da obra, depois de tudo posto: `arrematar(o, guarda="dark_oak_fence"
   cume     o telhado da forja ganha a cumeeira dele (`<família>_ridge`) na linha mais alta
   quina    onde dois mourões só se tocam em diagonal entra um terceiro, e a cerca fecha
   luz      o canto escuro ganha a lanterna de parede do mod, no lugar que acende mais chão
+  luz_alta o cômodo alto com a parede de cima no escuro ganha lampiões nela
 
 O que pede gosto (o que há no cômodo, a parede lisa, o portão) ele não toca: isso é `mobilia` e `feicao`, com a história na mão.
 """
@@ -97,6 +98,11 @@ def arrematar(o: Obra, guarda=None, mourao=None, luz=True, voltas=2) -> dict:
             i, _ = andar(o, formas, perto=False)
             n = iluminar(o, i, alcance=alcance)
             feitos["luz"] += n
+            if not n:
+                break
+        for _ in range(2):
+            n = acender_alto(o, *andar(o, formas))
+            feitos["luz_alta"] += n
             if not n:
                 break
     o.nota("arremate: " + ", ".join(f"{k} {v}" for k, v in feitos.items() if v))
@@ -413,4 +419,27 @@ def iluminar(o: Obra, i, minimo=7, alcance=8) -> int:
     return n
 
 
-__all__ = ["arrematar", "andar", "iluminar", "laje_de"]
+def acender_alto(o: Obra, i, p, alcance=9) -> int:
+    """Lampiões na parede de cima do cômodo alto que some no escuro (regra `breu`): poucos, cada um onde clareia mais parede."""
+    from .perto import BREU, BREU_LUZ
+    n = 0
+    for _, faces, _ in p.breus():
+        escuras = [q for q, _, v in faces if v < BREU_LUZ]
+        lugares = {}
+        for q, d, _ in faces:
+            r = (q[0] + d[0], q[1], q[2] + d[2])
+            if d[1] == 0 and q not in i.b and (q[0], q[1] - 1, q[2]) not in i.b and (q[0], q[1] + 1, q[2]) not in i.b and i.f.info(i.b[r])["opaco"] and r not in i.terreno:
+                lugares[q] = next(OPOSTO[nome] for nome, v in DIRS.items() if v == (d[0], d[2]))
+        folga = BREU * 0.5 * len(faces)
+        while len(escuras) > folga and lugares:
+            perto = lambda q: sum(1 for e in escuras if abs(e[0] - q[0]) + abs(e[1] - q[1]) + abs(e[2] - q[2]) <= alcance)
+            q = max(sorted(lugares), key=perto)
+            if perto(q) < 12:                                                    # o canto que resta não paga um lampião
+                break
+            _por(o, *q, papel("lanterna_parede", face="wall", facing=lugares.pop(q)))
+            escuras = [e for e in escuras if abs(e[0] - q[0]) + abs(e[1] - q[1]) + abs(e[2] - q[2]) > alcance]
+            n += 1
+    return n
+
+
+__all__ = ["arrematar", "andar", "iluminar", "acender_alto", "laje_de"]

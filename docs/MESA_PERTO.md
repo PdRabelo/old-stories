@@ -42,6 +42,8 @@ python -m mesa faltas                     # o que as obras pediram e o mod não 
 | `vazio` | cômodos vazios, salão enorme sem conteúdo | peças por 10 blocos de chão, tipos de peça e o maior quadrado sem nada |
 | `sem_dono`, `falta_*`, `sem_prova`, `muda` | casca vazia | cômodo sem `o.vida`; uso sem os móveis dele; história sem quem nem vestígio na obra |
 | `parede`, `piso`, `teto`, `monotono` | corredor totalmente liso | o maior retângulo de uma textura só ao alcance de quem passa; 150 blocos seguidos de chão com a mesma cara |
+| `muro` | (poço da escada da torre) | 60 blocos seguidos de uma textura só, virando as quinas, sem peça nem janela a dois blocos, com 4 ou mais de altura em média |
+| `breu` | nave escura, salão | um quarto da parede alta e do teto de um cômodo com luz abaixo de 4. O piso claro nunca acusou isto |
 | `apagado` | (foto com shaders) | telha e beiral a menos de 10 de cor: de longe o telhado vira uma massa |
 | `porta`, `porta_partida` | porta simples em construção grandiosa | porta de gente em fachada de 16 ou mais sem moldura; duas folhas separadas por um esteio |
 | `improviso` | escada usada como banco | escada, laje ou tábua fazendo papel de móvel |
@@ -61,7 +63,7 @@ conta própria no meio de uma obra.
 
 ## O que cada ferramenta faz
 
-- **`arrematar`**: vidro, apoio, espelho, buraco pequeno, fresta, guarda-corpo, quina, cumeeira da forja e luz. Anda pela obra antes e depois e desfaz a cerca que
+- **`arrematar`**: vidro, apoio, espelho, buraco pequeno, fresta, guarda-corpo, quina, cumeeira da forja, luz no chão e lampiões na parede alta que some no escuro. Anda pela obra antes e depois e desfaz a cerca que
   fechou um caminho. Não toca no que pede gosto.
 - **`mobilia`**: cantos prontos, cada um com uma coisa fora do lugar (`cama`, `mesa_posta`, `deposito`, `estante`, `bancada`, `lareira`, `lustre`, `em_roda`).
   Cada um devolve uma célula que serve de `prova`.
@@ -80,4 +82,7 @@ conta própria no meio de uma obra.
 - **A foto com shaders ainda acha o que a conta não acha**, e cada achado vira conta: lâmpada solta, telhado apagado, câmera na parede.
 - **Catálogo que ninguém lê não é usado.** As três cumeeiras da forja nunca tinham entrado numa obra.
 - **Textura boa não salva telhado sem desenho.** A tabuinha com beiral de carvalho escuro (9 de distância) sumia. Com beiral de tufo (23), a mesma casa apareceu.
+- **Foto velha mente.** Depois do último conserto, refaça as fotos dos pontos reprovados antes de dizer que passaram: tirar as lâmpadas da queda d'água apagou o
+  salão, e só a foto nova mostrou.
+- **`mesa` sem `--vitrine` é o `ensaio`.** Para o mundo oficial: `python -m mesa --vitrine campina construir`.
 - **Câmera de dentro não se chuta:** pegue o `olho` e o `alvo` que o `percorrer` escolheu.

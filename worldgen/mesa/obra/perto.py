@@ -24,6 +24,8 @@ nenhuma regra via. Cada um virou uma regra daqui, e cada regra foi conferida con
 **Liso**
   liso      pano de parede, piso ou teto sem relevo, moldura nem peça, ao alcance de quem passa
   monotono  chão grande de um bloco só, em qualquer formato
+  muro      parede de uma textura só que segue pelas quinas e pelas caneluras, sem janela, lampião nem peça por perto
+  breu      cômodo alto com luz no chão e a parede de cima no escuro
   apagado   telhado que não se desenha: a telha e o beiral dela têm quase a mesma cor
   porta     porta de gente em fachada de gigante; duas portas separadas por um esteio
 
@@ -92,6 +94,8 @@ SALTO = 8                                   # entre dois pedaços de chão do me
 VAO_DE_TAPAR = 6                            # o vão até este tamanho é buraco, e se tapa; maior que isto é beira, e pede guarda-corpo
 PEQUENO = {"dentro": 16, "varanda": 24}     # abaixo disto é patamar ou canto
 LISO = {"parede": 24, "piso": 64, "teto": 64}
+MURO, MURO_ALTO = 60, 4.0                    # parede de uma cara só, seguida pelas quinas: blocos, e quantos de altura em média (abaixo disto é friso)
+BREU, BREU_LUZ = 0.25, 4                    # a parte das paredes altas de um cômodo que pode ficar com luz abaixo disto
 MONOTONO = 150                              # o maior chão aprovado de um bloco só cabe nisto
 TROCAS = {"barrel": "barril", "anvil": "bigorna", "grindstone": "amolar", "chiseled_bookshelf": "prateleira"}
 
@@ -932,6 +936,81 @@ class Perto:
                 self.aviso("liso", tipo, [canto], f"{tipo} lisa: {l} x {a} só de {bloco}, a partir de {canto[0]},{canto[1]},{canto[2]}" if tipo == "parede" else
                            f"{tipo} liso: {l} x {a} só de {bloco}, a partir de {canto[0]},{canto[1]},{canto[2]}")
 
+    def muro(self):
+        """O poço da escada, o tambor, a parede que dobra: o retângulo de `panos` para em cada quina, e quem passa não. Peça, janela ou porta a dois
+        blocos veste o trecho."""
+        alcance, peca = {}, set()
+        for p in self.ok:
+            if self._classe(p) is None:
+                continue
+            x, h, z = p
+            y = (h + 1) // 2
+            for k in range(6):
+                s = self.b.get((x, y + k, z))
+                if s is not None and k > 1 and _curto(s) != "light":
+                    break
+                for dx, dz in DIRS.values():
+                    w = (x + dx, y + k, z + dz)
+                    t = self.b.get(w)
+                    if t is None or w in self.i.terreno or w in self.o.rochedo:
+                        continue
+                    if self.f.info(t)["volume"] >= 0.99:
+                        alcance.setdefault(w, self.f.cara(t, "lado"))
+                    elif k >= 1 and _curto(t) not in ("light", "water"):
+                        peca.add(w)
+        vestida = {(x + i, y + k, z + j) for x, y, z in peca for i in range(-2, 3) for j in range(-2, 3) for k in (-1, 0, 1)}
+        nua = {p: c for p, c in alcance.items() if p not in vestida}
+        vis = set()
+        for p in sorted(nua):
+            if p in vis:
+                continue
+            vis.add(p)
+            g, fila = [p], deque([p])
+            while fila:
+                x, y, z = fila.popleft()
+                for i in (-1, 0, 1):
+                    for j in (-1, 0, 1):
+                        for k in (-1, 0, 1):
+                            q = (x + i, y + k, z + j)
+                            if q not in vis and nua.get(q) == nua[p]:
+                                vis.add(q)
+                                g.append(q)
+                                fila.append(q)
+            if len(g) >= MURO and len(g) / len({(x, z) for x, _, z in g}) >= MURO_ALTO:
+                self.aviso("liso", "muro", g, f"parede igual: {len(g)} blocos seguidos de {_curto(self.b[p])}, virando as quinas, sem janela, lampião nem peça por perto: pede uma pilastra, uma fiada de outro tom ou o que pendurar")
+
+    def altos(self, comodo) -> list[tuple]:
+        """As paredes e o teto de um cômodo acima da cabeça de quem entra: (célula de ar na frente, lado da parede, luz nela)."""
+        de_bloco, do_ceu = self.i.campo_de_luz()
+        cheio = lambda q: (t := self.b.get(q)) is not None and self.f.info(t)["volume"] >= 0.99
+        out = []
+        for x, z in sorted(comodo.chao):
+            y = comodo.y
+            while y < comodo.y + 45 and not cheio((x, y, z)):
+                if y >= comodo.y + 4:
+                    for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1)):
+                        if cheio((x + d[0], y + d[1], z + d[2])):
+                            out.append(((x, y, z), d, max(de_bloco((x, 2 * y, z)), do_ceu((x, 2 * y, z)))))
+                y += 1
+        return out
+
+    def breus(self) -> list[tuple]:
+        """(cômodo, as paredes altas dele, a parte no escuro) de cada cômodo alto que some do chão para cima."""
+        out = []
+        for k in self.comodos:
+            if k.classe == "dentro" and k.area >= 60 and len(a := self.altos(k)) >= 60:
+                parte = sum(1 for _, _, v in a if v < BREU_LUZ) / len(a)
+                if parte >= BREU:
+                    out.append((k, a, parte))
+        return out
+
+    def breu(self):
+        """O piso claro não basta: num cômodo alto, a parede e a abóbada que ninguém acendeu são metade da foto, e preta."""
+        for k, a, parte in self.breus():
+            dono = self._vida(k)
+            self.aviso("liso", "breu", [(x, k.y, z) for x, z in k.chao], f"{dono.nome if dono else 'cômodo'}: {round(100 * parte)}% da parede alta e do teto no escuro (luz abaixo de {BREU_LUZ}; máximo {round(100 * BREU)}%): "
+                       "lampião na parede de cima, ou lustre", caixa=k.caixa())
+
     def monotono(self):
         """Um chão grande de um bloco só, em qualquer formato: o retângulo de `liso` não vê o anel da galeria nem a volta do pé."""
         piso = {}
@@ -1106,7 +1185,7 @@ class Perto:
         return f"x {r(xs)}, y {r(ys)}, z {r(zs)}"
 
     def rodar(self):
-        for regra in (self.vidro, self.espelho, self.buraco, self.quina, self.apoio, self.rasteiro, self.terra, self.partido, self.crua, self.nua, self.lampada, self.vazio, self.historia, self.liso, self.monotono, self.apagado, self.porta, self.improviso,
+        for regra in (self.vidro, self.espelho, self.buraco, self.quina, self.apoio, self.rasteiro, self.terra, self.partido, self.crua, self.nua, self.lampada, self.vazio, self.historia, self.liso, self.muro, self.breu, self.monotono, self.apagado, self.porta, self.improviso,
                       self.trocar, self.sem_mod):
             regra()
 

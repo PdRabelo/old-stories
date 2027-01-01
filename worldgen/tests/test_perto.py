@@ -204,6 +204,46 @@ def test_camera_dentro_da_parede():
     assert tapadas(i, vistas) == ["dentro", "de_cara"]
 
 
+def salao_alto(luz_em_cima=False, pilastra=False, so_no_sul=False):
+    """Um salão de 13 x 13 com 18 de altura, lanterna só na altura da mão (so_no_sul: três paredes sem nada)."""
+    o = Obra("salao")
+    chao(o, -6, -6, 20, 20)
+    for x in range(0, 15):
+        for z in range(0, 15):
+            o.por(x, 0, z, PISO if (x + z) % 3 else S("andesite"))
+            o.por(x, 19, z, TABUA)
+            if x in (0, 14) or z in (0, 14):
+                for y in range(1, 19):
+                    o.por(x, y, z, S("stripped_spruce_log", axis="y") if pilastra and (x + z) % 4 == 2 else PEDRA)
+    o.esvaziar(1, 1, 1, 13, 18, 13)
+    porta(o, 7, 1, 14, "south")
+    o.por(7, 0, 15, S("stone_brick_stairs", facing="north", half="bottom", shape="straight", waterlogged=False))
+    for k in (3, 7, 11):
+        for y in (3, 12) if luz_em_cima else (3,):
+            o.por(k - 1 if k == 7 else k, y, 13, papel("lanterna_parede", face="wall", facing="north"))
+            if so_no_sul:
+                continue
+            o.por(k, y, 1, papel("lanterna_parede", face="wall", facing="south"))
+            o.por(1, y, k, papel("lanterna_parede", face="wall", facing="east"))
+            o.por(13, y, k, papel("lanterna_parede", face="wall", facing="west"))
+    o.pisos = [1]
+    acabar(o)
+    return o
+
+
+def test_salao_com_o_alto_no_escuro():
+    o = salao_alto()
+    assert regras(o)["breu"] == 1 and regras(o)["escuro"] == 0                        # o piso claro nunca acusou isto
+    assert regras(salao_alto(luz_em_cima=True))["breu"] == 0
+    assert arremate.arrematar(o)["luz_alta"] >= 2 and regras(o)["breu"] == 0
+
+
+def test_parede_de_uma_cara_so_virando_a_quina():
+    assert regras(salao_alto(so_no_sul=True))["muro"] == 1                           # as três paredes são uma só para quem passa
+    assert regras(salao_alto())["muro"] == 0                                          # lampião a cada quatro veste
+    assert regras(salao_alto(so_no_sul=True, pilastra=True))["muro"] == 0
+
+
 # ------------------------------------------------------------------ o arremate
 def torre_de_caracol():
     """Um salão redondo com um andar em anel (y=15) e uma escada de caracol no furo dele."""

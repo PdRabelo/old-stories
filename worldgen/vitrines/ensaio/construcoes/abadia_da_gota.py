@@ -58,9 +58,11 @@ VISTAS = {
     "passarela": dict(olho=[-24, -3.5, 66], alvo=[0, -3, 52], fov=70),
     "chegada": dict(olho=[0, -3.3, 70], alvo=[0, 34, 0], fov=86, hora="tarde"),
     "tras": dict(olho=[70, 2, -74], alvo=[0, 50, 0], fov=78),
-    "galeria": dict(olho=[-17.5, 35.7, -20.5], alvo=[4, 39, -27], fov=86),
+    "galeria": dict(olho=[28.5, 35.7, 3.5], alvo=[20.9, 37.4, -14.1], fov=82),
+    "claustro": dict(olho=[7.8, 76.6, -3.7], alvo=[-1, 77.6, 4], fov=92),
+    "livros": dict(olho=[-16.6, 16.6, -5.8], alvo=[-14.2, 18.5, 4], fov=90),
     "coroa": dict(olho=[-52, 104, 62], alvo=[0, 100, 0], fov=62, hora=10800, visao=18),
-    "rampa": dict(olho=[27.8, 24.6, 10], alvo=[18, 26, 28], fov=86),
+    "rampa": dict(olho=[31.5, 20.2, -6.5], alvo=[17.4, 23.4, -22.9], fov=80),
     "moinho": dict(olho=[12, -1, 50], alvo=[26, 3, 35], fov=82),
     "hospedaria": dict(olho=[-35, 1.7, 9], alvo=[-48, 2, -5], fov=82),
     "nave": dict(olho=[6.5, 2.7, 10.5], alvo=[-3, 13, -5], fov=96),
@@ -1789,6 +1791,17 @@ def alto_da_torre(o: Obra, cor: dict):
             if 8.8 < math.hypot(x, z) < 12.0 and o.cheio(x, P - 1, z) and not o.cheio(x, P + 2, z):
                 o.tirar(x, P + 1, z)
                 o.por(x, P, z, C)
+    for x in range(-11, 12):                                                         # a parede do claustro por dentro: pilastra clara de 30 em 30 graus, e a cinta que as junta
+        for z in range(-11, 12):
+            if 8.4 < math.hypot(x, z) < 10.9:
+                g = math.degrees(math.atan2(z, x)) % 30
+                for y in range(P + 1, BACIA):
+                    s = o.b.get((x, y, z))
+                    if s is not None and s.name.endswith("stripped_dark_oak_log"):
+                        if min(g, 30 - g) < 3.4:
+                            o.por(x, y, z, N)
+                        elif y == P + 4:
+                            o.por(x, y, z, S(cheio(cor["labio"])))
     for k in range(8):
         a = math.radians(45 * k)
         x, z = round(11.0 * math.cos(a)), round(11.0 * math.sin(a))

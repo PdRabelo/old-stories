@@ -96,8 +96,8 @@ def construir() -> Obra:
             if v.u <= 0.7 and d > OCO or abs(d - RAIO + 0.2) <= 0.55:
                 o.por(x, VARANDA, z, S(cheio(cor["banda"])))
     for x, z in T.colunas(2.3):                                                      # o pilar do meio, que segura o caracol
-        for y in range(1, VARANDA + 1):
-            o.por(x, y, z, S(cheio(cor["pilar"])))
+        for y in range(1, VARANDA + 1):                                              # cintado na altura dos anéis da parede: quem sobe conta as voltas por eles
+            o.por(x, y, z, S(cheio(cor["banda"] if y in (4, 5, 10, 16, 21, 27, 32) else cor["pilar"])))
 
     # ================================================================ o caracol, e as janelas na altura de quem sobe
     PASSO, g0 = 10.0, math.radians(112)

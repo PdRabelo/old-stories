@@ -1,5 +1,9 @@
+import hashlib
+import pickle
+import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from osw.pipeline import build
@@ -21,7 +25,27 @@ def catalogo_congelado():
     return c
 
 
+def _continente_guardado() -> Path:
+    """O nome leva o hash de tudo que decide o continente (o osw inteiro, design/, Python e numpy): mudou um byte, monta de novo."""
+    h = hashlib.sha1(f"{sys.version} {np.__version__}".encode())
+    raiz = DESIGN.parent
+    for p in sorted([*(raiz / "osw").rglob("*.py"), *(q for q in DESIGN.rglob("*") if q.is_file())]):
+        h.update(p.relative_to(raiz).as_posix().encode())
+        h.update(p.read_bytes())
+    return raiz / "out" / "testes" / f"continente_{h.hexdigest()[:16]}.pkl"
+
+
 @pytest.fixture(scope="session")
 def continent():
-    """O continente de design/ montado uma vez para todos os testes (leva ~40 s)."""
-    return build(DESIGN)
+    """O continente de design/, montado uma vez para todos os testes (~1 min) e guardado até o osw ou o design mudarem."""
+    alvo = _continente_guardado()
+    if alvo.exists():
+        return pickle.loads(alvo.read_bytes())
+    mundo = build(DESIGN)
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    for velho in alvo.parent.glob("continente_*.pkl"):
+        velho.unlink()
+    meio = alvo.with_suffix(".parte")
+    meio.write_bytes(pickle.dumps(mundo, 5))
+    meio.replace(alvo)
+    return mundo

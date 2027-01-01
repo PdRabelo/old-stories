@@ -81,7 +81,7 @@ def test_nenufar_pisa_sem_buraco():
 def _chao(y, agua):
     f = np.zeros(y.shape, int)
     return SimpleNamespace(y=y, agua=agua, ingreme=f.astype(bool), tipo=f, tipos=["campo"], dist_agua=f + 9, margem=f, margens=[""],
-                           molhado=agua > y)
+                           molhado=agua > y, tem_agua=lambda x, z: agua[z, x] > y[z, x])
 
 
 def _coluna(nome, y, agua, alto=1):

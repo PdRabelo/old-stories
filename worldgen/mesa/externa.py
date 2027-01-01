@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import hashlib
-import os
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import yaml
@@ -13,7 +11,7 @@ from . import arte, avaliar, composicao
 from .dados import ID_RE
 from .lote.folha import cena_terreno
 from .olho.geometria import Montador
-from .olho.raster import Persp, pintar, preparar
+from .olho.raster import Persp, desenhar
 from .olho.recursos import Recursos, SemRecurso
 from .terreno import rochas, vaos
 
@@ -112,24 +110,16 @@ def verificar(v, ficha, b, caixa, r):
 
 
 def fotografar(blocos_, vistas, pasta, tamanho=TAMANHO):
-    """Um PNG por vista, com até 4 processos pintando (threads derrubam o numpy no Windows com vetores deste tamanho)."""
+    """Um PNG por vista."""
     try:
         malha = Montador(Recursos()).montar(blocos_)
     except SemRecurso as exc:
         raise ValueError(f"recursos do Olho indisponíveis: {exc}") from exc
     pasta.mkdir(parents=True, exist_ok=True)
-    pedidos = {nome: preparar(malha, Persp(d["olho"], d["alvo"], d.get("fov", 70), tamanho), noite=d.get("noite", False))
-               for nome, d in vistas.items()}
-    n = min(4, len(pedidos), max(1, (os.cpu_count() or 2) // 2))
-    if n > 1:
-        with ProcessPoolExecutor(n) as fila:
-            imagens = list(fila.map(pintar, *zip(*pedidos.values())))
-    else:
-        imagens = [pintar(*pd) for pd in pedidos.values()]
     out = {}
-    for nome, im in zip(pedidos, imagens):
+    for nome, d in vistas.items():
         out[nome] = pasta / f"{nome}.png"
-        im.save(out[nome])
+        desenhar(malha, Persp(d["olho"], d["alvo"], d.get("fov", 70), tamanho), noite=d.get("noite", False)).save(out[nome])
     return out
 
 

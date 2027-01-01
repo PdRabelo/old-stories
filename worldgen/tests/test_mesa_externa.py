@@ -120,7 +120,7 @@ def test_braco_e_dado_da_ficha_e_serve_em_outra_arvore():
 def test_rascunho_refaz_so_os_gigantes_da_caixa():
     """Os sorteados ficam onde estavam; dos feitos sob medida perto da caixa, entra o da ficha e sai o que ela esqueceu."""
     n = 200
-    chao = SimpleNamespace(y=np.full((n, n), 60), agua=np.full((n, n), 62), molhado=np.ones((n, n), bool),
+    chao = SimpleNamespace(y=np.full((n, n), 60), agua=np.full((n, n), 62), molhado=np.ones((n, n), bool), tem_agua=lambda x, z: True,
                            ingreme=np.zeros((n, n), bool), tipo=np.zeros((n, n), int), tipos=["rio"])
     folha = lambda i, x: dict(id=i, em=[x, 50], raio=4)
     antes = arvores.plantar(chao, {"arvores": {"especies": {"nada": {}}, "nenufares": [folha("a", 50), folha("b", 60), folha("longe", 190)]}}, "t")

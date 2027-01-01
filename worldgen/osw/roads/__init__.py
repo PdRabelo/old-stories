@@ -31,13 +31,13 @@ Túneis (W5), com os parâmetros de `tunnel:` em roads.yaml:
 
 from __future__ import annotations
 
-import heapq
 import math
 from pathlib import Path
 
 import numpy as np
 import yaml
 
+from ..core import compilado
 from ..core.geom import polyline_nearest, point_in_polygon
 from ..core.items import River, Road, Tunnel
 from ..terrain.shapes import dist_to_segments, inside_polygon, _segments
@@ -291,51 +291,20 @@ class CostGrid:
 
 
 def astar(grid: CostGrid, start, goal, bridge_cost=40.0):
-    nz, nx = grid.nz, grid.nx
-    g, cost = grid.g, grid.cell_cost
-    blocked = grid.blocked | grid.inside
-    road_mult = np.where(grid.on_road, 0.45, 1.0)
-    ms = grid.max_slope
-    best = {start: 0.0}
-    prev = {}
-    gi, gj = goal
-    heap = [(0.0, start)]
-    minc = float(cost.min()) * 0.45
-    closed = set()
-    while heap:
-        _, cur = heapq.heappop(heap)
-        if cur == goal:
-            break
-        if cur in closed:
-            continue
-        closed.add(cur)
-        ci, cj = cur
-        bc = best[cur]
-        for dj, di in MOVES:
-            ni, nj = ci + di, cj + dj
-            if ni < 0 or nj < 0 or ni >= nz or nj >= nx or blocked[ni, nj]:
-                continue
-            dist = math.hypot(di, dj) * CELL
-            slope = abs(g[ni, nj] - g[ci, cj]) / dist
-            pen = 1.0 + 6.0 * (slope / ms) ** 2
-            if slope > 2.5 * ms:
-                pen *= 12.0
-            step = dist * 0.5 * (cost[ci, cj] + cost[ni, nj]) * pen * road_mult[ni, nj]
-            if grid.river[ni, nj] and not grid.river[ci, cj]:
-                step += bridge_cost * CELL
-            nb = bc + step
-            n = (ni, nj)
-            if nb < best.get(n, 1e30):
-                best[n] = nb
-                prev[n] = cur
-                h = math.hypot(ni - gi, nj - gj) * CELL * minc
-                heapq.heappush(heap, (nb + h, n))
-    if goal not in prev and goal != start:
+    """Caminho mais barato de `start` a `goal` em células (i, j), ou None. A busca é compilada (osw/core/compilado.py)."""
+    nx, cost = grid.nx, grid.cell_cost
+    goal, start = (int(goal[0]), int(goal[1])), (int(start[0]), int(start[1]))
+    de, ate = start[0] * nx + start[1], goal[0] * nx + goal[1]
+    pai = compilado.astar(np.asarray(grid.g, np.float64), np.asarray(cost, np.float64), grid.blocked | grid.inside,
+                          np.where(grid.on_road, 0.45, 1.0), grid.river, np.array(MOVES, np.int64),
+                          np.array([math.hypot(di, dj) * CELL for dj, di in MOVES]), float(CELL), float(grid.max_slope),
+                          float(bridge_cost), float(cost.min()) * 0.45, de, ate)
+    if pai[ate] < 0 and ate != de:
         return None
-    path = [goal]
-    while path[-1] != start:
-        path.append(prev[path[-1]])
-    return path[::-1]
+    path = [ate]
+    while path[-1] != de:
+        path.append(int(pai[path[-1]]))
+    return [divmod(k, nx) for k in path[::-1]]
 
 
 def _chaikin(pts, n=3):

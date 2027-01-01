@@ -18,6 +18,9 @@ O estúdio é uma cópia (run-mesa/estudio): o save do usuário não é aberto. 
 - `pendente`: o último `mesa construir` que ainda não foi instalado;
 - `montar`: monta a vitrine agora e gera tudo do zero, sem tocar no save.
 
+`--lugar <id>` fotografa as mesmas câmeras da ficha do lugar que o Olho usa: dá para pôr a prévia e o jogo lado a lado.
+`--lista arquivo.yaml` toma pontos de fora da vitrine, e `--shaders` usa o Iris e o pacote de shaders do run/ do usuário.
+
 Abre uma janela do jogo por um ou dois minutos, sem som.
 """
 
@@ -93,6 +96,17 @@ def pontos(v) -> list[Ponto]:
 
 # ---------------------------------------------------------------- o estúdio
 
+def do_lugar(v, lugar: str) -> list[Ponto]:
+    """As câmeras da ficha de arte e do Olho, do jeito que o jogador as veria."""
+    from . import arte
+    from .externa import enquadramentos
+    _, vistas = enquadramentos(v, lugar, arte.ler(arte.FICHAS / v.id / "arte" / f"{lugar}.yaml"))
+    return [Ponto(f"{lugar}_{nome}", tuple(int(c) for c in d["olho"][::2]), float(d["olho"][1]) - 1.62, 0,
+                  (int(d["alvo"][0]), d["alvo"][1], int(d["alvo"][2])),
+                  HORAS["noite" if d.get("noite") else "manha"], 12, int(d.get("fov", 70)), d.get("intencao", ""))
+            for nome, d in vistas.items()]
+
+
 def preparar_estudio(v, destino: Path, fonte: str, veg: bool = True) -> None:
     save = mundo.save(v)
     if destino.exists():
@@ -126,14 +140,14 @@ def preparar_estudio(v, destino: Path, fonte: str, veg: bool = True) -> None:
 class Estudio:
     """O servidor na cópia e o cliente dentro dele."""
 
-    def __init__(self, v, fonte: str, visao: int, veg: bool = True):
+    def __init__(self, v, fonte: str, visao: int, veg: bool = True, shaders: bool = False):
         from . import jogo
         self.jogo = jogo
         self.v = v
         self.s = jogo.ServidorMesa("estudio", {"view-distance": str(visao), "simulation-distance": "3",
                                                "level-seed": "1"})
         preparar_estudio(v, self.s.mundo, fonte, veg)
-        self.visao = visao
+        self.visao, self.shaders = visao, shaders
         self.incompletas = set()
         self.proc = self.acordada = None
         self.jogador = None
@@ -150,6 +164,8 @@ class Estudio:
         for f in (SAIDA / "sair", SAIDA / "pedir.json"):
             f.unlink(missing_ok=True)
         j.RUN_CLIENTE.mkdir(exist_ok=True)
+        from forge.lab.foto import _shaders
+        _shaders(self.shaders, j.RUN_CLIENTE)
         from forge.lab.servidor import OPCOES_CLIENTE
         j._escreve_propriedades(j.RUN_CLIENTE / "options.txt", {
             **OPCOES_CLIENTE, "renderDistance": str(self.visao), "simulationDistance": "5", "maxFps": "120",
@@ -276,8 +292,12 @@ def folha(v, ps: list[Ponto], pasta: Path) -> Path:
     return out
 
 
-def rodar(v, ids: list[str], fonte: str = "save", avulsa: dict | None = None, veg: bool = True) -> int:
-    ps = [ponto(avulsa)] if avulsa else pontos(v)
+def rodar(v, ids: list[str], fonte: str = "save", avulsa: dict | None = None, veg: bool = True, lugar: str | None = None,
+          lista: Path | None = None, shaders: bool = False) -> int:
+    ps = [ponto(avulsa)] if avulsa else do_lugar(v, lugar) if lugar else [] if lista else pontos(v)
+    if lista:
+        ps += [ponto(d) for d in yaml.safe_load(Path(lista).read_text(encoding="utf-8"))["itens"]]
+    fixas = not (avulsa or lugar or lista or shaders)        # só estas servem à medida de contraste, que compara voltas
     if ids:
         falta = set(ids) - {p.id for p in ps}
         if falta:
@@ -285,21 +305,21 @@ def rodar(v, ids: list[str], fonte: str = "save", avulsa: dict | None = None, ve
         ps = [p for p in ps if p.id in ids]
     if not ps:
         raise ErroFoto(f"nenhum ponto de foto em {v.pasta / 'fotos.yaml'}")
-    pasta = SAIDA / v.id
+    pasta = SAIDA / v.id / ("shaders" if shaders else "")
     revisao = None
-    if fonte == "save" and not avulsa:
+    if fonte == "save" and fixas:
         from .construir import REVISAO
         arquivo = mundo.save(v) / "oldstories" / "worldgen" / REVISAO
         if arquivo.is_file():
             revisao = arquivo.read_text(encoding="utf-8").strip()
     t0 = time.time()
-    with Estudio(v, fonte, max(p.visao for p in ps), veg) as e:
+    with Estudio(v, fonte, max(p.visao for p in ps), veg, shaders) as e:
         print(f"estúdio pronto em {time.time() - t0:.0f} s", flush=True)
         for p in ps:
             t1 = time.time()
             print(f"  {e.foto(p, pasta / f'{p.id}.png')}  ({time.time() - t1:.0f} s)", flush=True)
     print(folha(v, ps, pasta))
-    if not avulsa:
+    if fixas:
         from .arte import automatico
         automatico(v, fotos=[(p, pasta / f"{p.id}.png") for p in ps], revisao=revisao, incompletas=e.incompletas,
                    fonte=fonte if veg else fonte + "_sem_vegetacao")

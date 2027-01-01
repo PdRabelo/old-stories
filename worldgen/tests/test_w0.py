@@ -40,6 +40,19 @@ def test_nbt_roundtrip():
     assert back["empty"].items == []
 
 
+def test_template_nbt_guarda_cada_bloco_no_lugar():
+    """A lista de blocos sai pronta do numpy: y, z, x na ordem, posição a partir de zero, e a paleta na ordem em que aparece."""
+    t = Template()
+    t.set(5, -2, 7, State.of("minecraft:oak_log", axis="x"))
+    t.set(4, -2, 9, State.of("minecraft:oak_log", axis="x"))
+    t.set(4, 300, 7, "minecraft:stone")
+    d = nbt.decode(t.to_nbt(3955))
+    assert [i.value for i in d["size"].items] == [2, 303, 3]
+    assert [(tuple(i.value for i in b["pos"].items), b["state"].value) for b in d["blocks"].items] == [((1, 0, 0), 0), ((0, 0, 2), 0), ((0, 302, 0), 1)]
+    assert [p["Name"] for p in d["palette"].items] == ["minecraft:oak_log", "minecraft:stone"]
+    assert d["palette"].items[0]["Properties"] == {"axis": "x"}
+
+
 def test_rotation_matches_minecraft_clockwise():
     s = State.of("minecraft:spruce_stairs", facing="north", half="bottom")
     assert rotate_state(s).get("facing") == "east"

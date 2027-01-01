@@ -214,7 +214,7 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Ferramenta | Comando | O que faz | O que ela não faz |
 |---|---|---|---|
 | Relevo por erosão | item `pincel: erosao` em `terreno/`; `mesa relevo erosao` | O esqueleto (costa, degraus, serra) vira vale, garganta, ravina e escarpa de rocha dura, e o alto fica na altura desenhada. `forca` aprofunda os vales. Mapa em ~15 s para 3072 × 3072, com rios sugeridos | Não inventa a composição: esqueleto ruim dá relevo ruim. Na prova de 3k os 8 rios sugeridos saíram com 1 ponto a ajustar (`mesa relevo agua` diz onde) |
-| Fotógrafo | `mesa foto [ids]`, pontos em `fotos.yaml` | Fotos do jogo com hora, distância e folha antes/depois (~10 a 40 s por ponto) | Abre uma janela do jogo e acorda a tela. Uma instância por vez |
+| Fotógrafo | `mesa foto [ids]`, pontos em `fotos.yaml`; `--lugar <id>` usa as câmeras da ficha, `--shaders` liga o Iris | Fotos do jogo com hora, distância e folha antes/depois (~70 s para abrir, ~3 s por ponto) | Abre uma janela do jogo e acorda a tela. Uma instância por vez |
 | Distritos | `distritos/<d>/` ([`MESA_FORMATO.md`](MESA_FORMATO.md)) | Um autor por pasta; chão, bioma (céu, névoa, som) e marcas próprios, fronteira misturada; recusa quem mexe fora do seu | Os biomas dos 8 distritos ainda não foram desenhados (`design/biomes/`) |
 | Recolher | `mesa recolher` | Seção 4 | |
 | Censo | `mesa censo <lugar> [--criar]` | Seção 5 | Não julga se o texto é bom |
@@ -239,7 +239,7 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Voltar ao lugar com os chunks prontos | `mesa avaliar <lugar> --comparar <base> --json` | Separar falhas técnicas, alertas de composição e fotos ainda pendentes. Comparar save com save |
 | Decidir onde fica um ponto de interesse, e de que tamanho | `mesa planta <lugar>` (2 s), `mesa pontos <lugar> --onde <largura> <altura>` (15 s) | Se vê do caminho? O que separa os pontos? O que o jogador faz ali? |
 | Escrever uma cena | `mesa cenas ver <versão>` (15 s) | A folha: parece feita por alguém ou é uma pilha de blocos? |
-| Montar qualquer trecho | `mesa conferir <lugar> --fotos` (80 s) | Nenhuma infração, e a folha |
+| Montar qualquer trecho | `mesa conferir <lugar> --fotos` (40 s) | Nenhuma infração, e a folha |
 | Traçar um caminho obrigatório | `caminhos` na [ficha técnica](MESA_ARTE.md#a-ficha-técnica) | Uma pessoa de 1 × 2 blocos passa na ida e na volta, com a obra e as plantas já no lugar? |
 | Plantar uma árvore que é marco | `bracos` na avulsa de `arvores.yaml` ([gigantes.py](../worldgen/mesa/terreno/gigantes.py)) | O galho, as raízes e o que ficou preso são da ficha do lugar. O gerador não conhece nenhuma vila |
 | Pôr um marco com pincel | `mesa relevo previa <item>`, depois `mesa relevo lugar <item>` | Os 4 lados, como o jogador chega |
@@ -261,7 +261,7 @@ deixa comparar o antes e o depois (`mesa foto` monta a folha). Cada distrito nov
 censo, casa, cenas, fotos, trava e recolher. Um morro novo refez 12 arquivos de região, não só o do morro: mexa no
 terreno em lotes, e recolha antes.
 
-**Do barato para o caro:** mapa (~15 s), prévia (segundos), rascunho do Olho (~30 s), leitura externa comparada (~80 s para 11 vistas), foto (~10 a 70 s por ponto), `construir` da campina inteira (~4 min). Só passe adiante quando a etapa barata convenceu.
+**Do barato para o caro:** mapa (~15 s), prévia (segundos), rascunho do Olho (~30 s), leitura externa comparada (~40 s para 11 vistas), foto do jogo (~70 s para abrir, 3 s por ponto), `construir` da campina inteira (~2 min). Só passe adiante quando a etapa barata convenceu.
 
 **Mods de fora.** Nenhum é necessário para o agente trabalhar.
 

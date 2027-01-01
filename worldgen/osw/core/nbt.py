@@ -42,6 +42,14 @@ class Array:
     values: list
 
 
+@dataclass
+class ListaPronta:
+    """TAG_List já codificada: `quantos` itens do tipo `tag` em `dados` (a lista de blocos de um template vem do numpy)."""
+    tag: int
+    quantos: int
+    dados: bytes
+
+
 _NUM = {Byte: (BYTE, ">b"), Short: (SHORT, ">h"), Int: (INT, ">i"), Long: (LONG, ">q"),
         Float: (FLOAT, ">f"), Double: (DOUBLE, ">d")}
 
@@ -53,7 +61,7 @@ def _tag_of(v) -> int:
         return STRING
     if isinstance(v, dict):
         return COMPOUND
-    if isinstance(v, List):
+    if isinstance(v, (List, ListaPronta)):
         return LIST
     if isinstance(v, Array):
         return v.tag
@@ -78,6 +86,9 @@ def _write_payload(out: io.BytesIO, v) -> None:
         out.write(struct.pack(">i", len(v.items)))
         for item in v.items:
             _write_payload(out, item)
+    elif isinstance(v, ListaPronta):
+        out.write(struct.pack(">bi", v.tag if v.quantos else END, v.quantos))
+        out.write(v.dados)
     elif isinstance(v, Array):
         fmt = {BYTE_ARRAY: "b", INT_ARRAY: "i", LONG_ARRAY: "q"}[v.tag]
         out.write(struct.pack(">i", len(v.values)))

@@ -2042,9 +2042,9 @@ class ServidorMundo(ServidorLab):
         _escreve_propriedades(RUN_CLIENTE / "options.txt", {"renderDistance": "10"}, ":")
 
 
-def _shaders(ligar: bool) -> None:
-    """Sodium, Iris e o pacote de shaders do run/ do usuário, emprestados ao cliente de laboratório só nesta rodada."""
-    mods, pacotes = RUN_CLIENTE / "mods", RUN_CLIENTE / "shaderpacks"
+def _shaders(ligar: bool, cliente: Path = RUN_CLIENTE) -> None:
+    """Sodium, Iris e o pacote de shaders do run/ do usuário, emprestados ao `cliente` só nesta rodada."""
+    mods, pacotes = cliente / "mods", cliente / "shaderpacks"
     mods.mkdir(exist_ok=True)
     for velho in (*mods.glob("iris-*.jar"), *mods.glob("sodium-*.jar")):
         velho.unlink()
@@ -2055,8 +2055,8 @@ def _shaders(ligar: bool) -> None:
     pacotes.mkdir(exist_ok=True)
     escolhido = re.search(r"^shaderPack=(.+)$", (RAIZ / "run/config/iris.properties").read_text(encoding="utf-8"), re.M).group(1).strip()
     shutil.copy2(RAIZ / "run/shaderpacks" / escolhido, pacotes / escolhido)
-    (RUN_CLIENTE / "config").mkdir(exist_ok=True)
-    (RUN_CLIENTE / "config/iris.properties").write_text(f"enableShaders=true\nshaderPack={escolhido}\n", encoding="utf-8")
+    (cliente / "config").mkdir(exist_ok=True)
+    (cliente / "config/iris.properties").write_text(f"enableShaders=true\nshaderPack={escolhido}\n", encoding="utf-8")
 
 
 @contextmanager

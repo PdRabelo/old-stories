@@ -314,7 +314,7 @@ def _celulas_linha(pts, fechada=False) -> list[tuple[int, int]]:
 
 def _seco(c, x, z) -> bool:
     tz, tx = c.y.shape
-    return 0 <= x < tx and 0 <= z < tz and not c.molhado[z, x]
+    return 0 <= x < tx and 0 <= z < tz and not c.tem_agua(x, z)
 
 
 def _formas(blocos: dict) -> dict:
@@ -397,7 +397,7 @@ def plantacao(c, cfg: dict) -> Peca:
     b = {}
     zs, xs = np.nonzero(m & ~borda)
     for z, x in zip(zs.tolist(), xs.tolist()):
-        if c.molhado[z, x]:
+        if c.tem_agua(x, z):
             continue
         y = int(c.y[z, x])
         atravessa, ao_longo = (z, x) if ao_longo_x else (x, z)
@@ -450,7 +450,7 @@ def pontes(c, e: dict) -> list[Peca]:
     molh = []
     for x, z in am:
         xi, zi = int(x), int(z)
-        molh.append(0 <= xi < tx and 0 <= zi < tz and bool(c.molhado[zi, xi]))
+        molh.append(0 <= xi < tx and 0 <= zi < tz and bool(c.tem_agua(xi, zi)))
     vaos, i = [], 0
     while i < len(am):
         if molh[i]:
@@ -484,14 +484,14 @@ def pontes(c, e: dict) -> list[Peca]:
                 if not (0 <= cx < tx and 0 <= cz < tz):
                     continue
                 g = int(c.y[cz, cx])
-                if not na_agua and not c.molhado[cz, cx] and g >= deck:
+                if not na_agua and not c.tem_agua(cx, cz) and g >= deck:
                     continue                          # a ponta já chegou no chão
                 b[(cx, deck, cz)] = State.of("minecraft:spruce_planks")
-                if not na_agua and not c.molhado[cz, cx]:
+                if not na_agua and not c.tem_agua(cx, cz):
                     for y in range(g + 1, deck):     # encontro: aterro de pedra sob o tabuleiro
                         b[(cx, y, cz)] = State.of("minecraft:cobblestone")
                 beira = abs(o) >= larg / 2 - 0.5
-                if beira and (na_agua or c.molhado[cz, cx]):
+                if beira and (na_agua or c.tem_agua(cx, cz)):
                     b[(cx, deck + 1, cz)] = State.of("minecraft:spruce_fence", waterlogged=False)
                     if n % 8 == 0:
                         b[(cx, deck, cz)] = State.of("minecraft:stripped_spruce_log", axis="y")

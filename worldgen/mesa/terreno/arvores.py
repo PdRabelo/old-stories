@@ -453,7 +453,7 @@ def _nenufar(p, n) -> bool:
     """A folha cresce onde há água livre: perto do ponto pedido, sem pisar em raiz, em pedra de obra nem em outra folha. Anda uns
     passos e, se for preciso, encolhe um pouco. `fixa: true` na ficha põe exatamente ali."""
     x, z = n["em"]
-    if not p.c.molhado[z, x]:
+    if not p.c.tem_agua(x, z):
         p.out.notas.append(f"nenúfar {n['id']}: ({x}, {z}) não é água")
         return False
     if not n.get("fixa"):
@@ -487,7 +487,7 @@ def _agua_livre(p, n):
         p.obra_na_agua = reserva
 
     def livre(x, z):
-        if not (0 <= x < p.tx and 0 <= z < p.tz) or not p.c.molhado[z, x] or int(p.c.agua[z, x]) + 1 != y or reserva is not None and reserva[z, x]:
+        if not (0 <= x < p.tx and 0 <= z < p.tz) or not p.c.tem_agua(x, z) or int(p.c.agua[z, x]) + 1 != y or reserva is not None and reserva[z, x]:
             return False
         if (x, y, z) in p.rente or any(p.rente.get((x, y + h, z), "").endswith(("_log", "_wood", "_planks")) for h in (1, 2)):
             return False

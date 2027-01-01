@@ -48,6 +48,16 @@ def test_perlin_is_zero_on_grid_and_bounded():
     assert v.std() > 0.1
 
 
+def test_perlin_da_o_mesmo_em_grade_solto_e_em_pedacos():
+    """O atalho da grade (gradientes sorteados uma vez só) e o corte em pedaços não mudam um bit."""
+    from osw.core import noise
+    X, Z = np.meshgrid(np.arange(-300, 300) + 0.5, np.arange(-90, 90) + 0.25)
+    inteiro = perlin(X / 37.0, Z / 37.0, 99)
+    assert X.size > noise.PEDACO
+    solto = np.array([perlin(np.array([x / 37.0]), np.array([z / 37.0]), 99)[0] for x, z in zip(X.ravel()[::997], Z.ravel()[::997])])
+    assert np.array_equal(inteiro.ravel()[::997], solto)
+
+
 def test_noise_known_values():
     """Valores fixos: se mudar, o Java (Noise.java) precisa mudar junto e o golden quebra."""
     v = fbm(np.array([100.5, -2000.5]), np.array([33.5, 77.5]), 123456789, 72.0, 4)

@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .geom import (bbox_overlaps, point_in_polygon, polygon_edge_dist, polyline_nearest, sample_bicubic,
+from .geom import (bbox_overlaps, point_in_polygon, polyline_nearest, sample_bicubic,
                    sample_bilinear, seg_dist, smoothstep)
 from .items import WorldItems
 from .noise import fbm
@@ -104,6 +104,19 @@ def abyss_apply(cfg: WorldConfig, abysses, h, cx, cz):
     return h
 
 
+def _ate_a_margem(px, pz, poly, teto: float):
+    """Distância à margem, exata até `teto` (além dele, só se sabe que é maior). Lados fora do alcance nem são medidos."""
+    from ..terrain.shapes import _segments, dist_to_segments
+    lados = _segments(poly, closed=True)
+    e = np.empty(len(px))
+    ordem = np.lexsort((px, pz // 32, px // 32))            # de 32 em 32 blocos: cada lote só vê os lados perto dele
+    corte = np.flatnonzero(np.diff(px[ordem] // 32) != 0) + 1
+    corte = np.union1d(corte, np.flatnonzero(np.diff(pz[ordem] // 32) != 0) + 1)
+    for lote in np.split(ordem, corte):
+        e[lote] = dist_to_segments(px[lote], pz[lote], lados, teto)
+    return e
+
+
 def final_height(cfg: WorldConfig, rasters: Rasters, items: WorldItems, x, z, roads: bool = True):
     x = np.asarray(x, dtype=np.int64)
     z = np.asarray(z, dtype=np.int64)
@@ -116,6 +129,8 @@ def final_height(cfg: WorldConfig, rasters: Rasters, items: WorldItems, x, z, ro
         return out
     if x.size == 0:
         return np.zeros(x.shape)
+    if x.ndim == 0:
+        return final_height(cfg, rasters, items, x[None], z[None], roads)[0]
     cx = x + 0.5
     cz = z + 0.5
     box = (float(x.min()), float(z.min()), float(x.max()) + 1, float(z.max()) + 1)
@@ -140,12 +155,17 @@ def final_height(cfg: WorldConfig, rasters: Rasters, items: WorldItems, x, z, ro
         h = abyss_apply(cfg, abysses, h, cx, cz)
 
     for lake in lakes:
-        inside = point_in_polygon(cx, cz, lake.polygon)
-        if not inside.any():
+        # só os pontos da caixa do lago, e a distância só nos de dentro e até onde a fundura ainda muda
+        bx0, bz0, bx1, bz1 = lake.bbox()
+        perto = np.nonzero((cx >= bx0) & (cx <= bx1) & (cz >= bz0) & (cz <= bz1))
+        px, pz = cx[perto], cz[perto]
+        dentro = point_in_polygon(px, pz, lake.polygon)
+        if not dentro.any():
             continue
-        e = polygon_edge_dist(cx, cz, lake.polygon)
+        perto = tuple(i[dentro] for i in perto)
+        e = _ate_a_margem(px[dentro], pz[dentro], lake.polygon, 2.0 * max(lake.depth - 1.0, 0.0) + 1.0)
         dep = np.minimum(lake.depth, 1.0 + e / 2.0)
-        h = np.where(inside, np.minimum(h, lake.level - dep + 1.0), h)
+        h[perto] = np.minimum(h[perto], lake.level - dep + 1.0)
 
     for river in rivers:
         d, seg, _ = polyline_nearest(cx, cz, river.xz())

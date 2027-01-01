@@ -36,8 +36,8 @@ para você o que está feio antes de seguir. Ficou parecido com uma caixa? Refa�
 ## 4. No mundo
 
 1. Marca `posicao` em `distritos/<d>/marcas.json`, com `alvo: cena:<versão>`. Mude terreno, água e plantas nas fichas do distrito.
-2. `mesa terreno --sem-imagens --sem-regiao` (~3,5 min, em segundo plano). Junte as mudanças numa montagem só.
-3. `mesa conferir <lugar> --fotos` (80 s): leis, pontos, planta e fotos de uma vez. Leia tudo e olhe a folha.
+2. `mesa terreno --sem-imagens --sem-regiao` (~45 s). Junte as mudanças numa montagem só.
+3. `mesa conferir <lugar> --fotos` (40 s): leis, pontos, planta e fotos de uma vez. Leia tudo e olhe a folha.
 4. Conserte na origem. Exceção de propósito vai na ficha da coisa: `aceita: {<lei>: "<motivo olhado>"}`. Nunca encolha nem esconda uma coisa para o número passar.
 
 ## 5. Defeito que o usuário achou
@@ -48,6 +48,6 @@ Se ele disser que algo ficou bom, também anote: é o que calibra os limites mar
 
 ## 6. Entrega
 
-`mesa construir` (~11 min, em segundo plano; recusa com infração; se acusar edição à mão, `mesa recolher`, nunca `--descartar-edicoes`), depois
-`mesa avaliar <lugar> --motor --exigir`. Testes, commit e push. Só chame o usuário com o mundo instalado: diga aonde ir, o que olhar, o que você
+`mesa construir` (~2 min; recusa com infração; se acusar edição à mão, `mesa recolher`, nunca `--descartar-edicoes`), depois
+`mesa avaliar <lugar> --motor --exigir` e `mesa foto --lugar <lugar> --shaders` (o jogo de verdade, as mesmas câmeras). `mesa testar` (2 min), commit e push. Só chame o usuário com o mundo instalado: diga aonde ir, o que olhar, o que você
 ainda acha fraco e se precisa reiniciar o jogo (bloco ou textura nova precisa).

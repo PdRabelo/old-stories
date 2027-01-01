@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -220,8 +221,14 @@ def _tela(x, y, z):
     return A * (x - z) - A, B * (x + z) - C * (y + 1)
 
 
+def _gravar(bloco, destino: Path):
+    if not (bloco == CEU).all():
+        Image.fromarray(bloco).save(destino, quality=88)
+
+
 def desenhar(cena: _Cena, at: Atlas, pasta: Path, nome_faixa=None):
     """Desenha a imagem base em faixas e grava os ladrilhos do nível 0 em pasta/0/. Devolve (W, H, desloc)."""
+    from ..compilado import pintar_faixa
     x, y, z, sp, mult = cena.juntar()
     u, v = _tela(x.astype(np.int64), y.astype(np.int64), z.astype(np.int64))
     du, dv = -u.min(), -v.min()
@@ -234,40 +241,36 @@ def desenhar(cena: _Cena, at: Atlas, pasta: Path, nome_faixa=None):
     u, v, sp, mult = u[ordem], v[ordem], sp[ordem], mult[ordem]
     chave = (x + y + z)[ordem]
     (pasta / "0").mkdir(parents=True, exist_ok=True)
-    pix = [(dy, dx) for dy in range(SH) for dx in range(SW) if at.alfa[:, dy, dx].any()]
-    for f0 in range(0, H, FAIXA):
-        f1 = f0 + FAIXA
-        a0 = np.searchsorted(v, f0 - SH, "left")
-        a1 = np.searchsorted(v, f1, "left")
-        img = np.empty((FAIXA, W, 3), np.uint8)
-        img[:] = CEU
-        zb = np.full((FAIXA, W), np.iinfo(np.int32).min, np.int32)    # chave do bloco que está no px
-        if a1 > a0:
-            o = a0 + np.argsort(chave[a0:a1], kind="stable")      # de trás para a frente
-            uu, vv, ss, mm, kk = u[o], v[o] - f0, sp[o], mult[o], chave[o].astype(np.int32)
-            luz = mm != 1.0
-            for dy, dx in pix:
-                yy = vv + dy
-                ok = (yy >= 0) & (yy < FAIXA) & at.alfa[ss, dy, dx]
-                if not ok.any():
-                    continue
-                ok[ok] = kk[ok] >= zb[yy[ok], uu[ok] + dx]   # entre passadas: só o da frente (ou empate)
-                if not ok.any():
-                    continue
-                zb[yy[ok], uu[ok] + dx] = kk[ok]              # na mesma passada, o último (o da frente) fica
-                cor = at.cor[ss[ok], dy, dx]
-                lz = luz[ok]
-                if lz.any():
-                    cor = cor.copy()
-                    cor[lz] = np.clip(cor[lz] * mm[ok][lz, None], 0, 255).astype(np.uint8)
-                img[yy[ok], uu[ok] + dx] = cor                 # o último (o da frente) fica
-        for ty in range(FAIXA // LADO):
-            for tx_ in range(W // LADO):
-                bloco = img[ty * LADO:(ty + 1) * LADO, tx_ * LADO:(tx_ + 1) * LADO]
-                if (bloco == CEU).all():
-                    continue
-                Image.fromarray(bloco).save(pasta / "0" / f"{tx_}_{f0 // LADO + ty}.jpg", quality=88)
+    with ThreadPoolExecutor(8) as gravar:                    # comprimir e gravar não prendem o desenho
+        for f0 in range(0, H, FAIXA):
+            a0 = np.searchsorted(v, f0 - SH, "left")
+            a1 = np.searchsorted(v, f0 + FAIXA, "left")
+            if a1 <= a0:
+                continue
+            img = np.empty((FAIXA, W, 3), np.uint8)
+            img[:] = CEU
+            zb = np.full((FAIXA, W), np.iinfo(np.int64).min, np.int64)    # quem está no px: a chave do bloco e o lugar no sprite
+            o = a0 + np.argsort(chave[a0:a1], kind="stable")
+            pintar_faixa(img, zb, u[o], v[o] - f0, sp[o], mult[o], chave[o], at.cor, at.alfa, 48)
+            for ty in range(FAIXA // LADO):
+                for tx_ in range(W // LADO):
+                    bloco = img[ty * LADO:(ty + 1) * LADO, tx_ * LADO:(tx_ + 1) * LADO]
+                    gravar.submit(_gravar, bloco, pasta / "0" / f"{tx_}_{f0 // LADO + ty}.jpg")
     return W, H, (int(du), int(dv))
+
+
+def _reduzir(src: Path, dst: Path, tx: int, ty: int):
+    cv = Image.new("RGB", (2 * LADO, 2 * LADO), CEU)
+    algum = False
+    for dy in range(2):
+        for dx in range(2):
+            p = src / f"{2 * tx + dx}_{2 * ty + dy}.jpg"
+            if p.exists():
+                with Image.open(p) as im:
+                    cv.paste(im, (dx * LADO, dy * LADO))
+                algum = True
+    if algum:
+        cv.resize((LADO, LADO), Image.LANCZOS).save(dst / f"{tx}_{ty}.jpg", quality=88)
 
 
 def piramide(pasta: Path, W: int, H: int) -> int:
@@ -277,18 +280,8 @@ def piramide(pasta: Path, W: int, H: int) -> int:
         src, dst = pasta / str(nivel), pasta / str(nivel + 1)
         dst.mkdir(parents=True, exist_ok=True)
         nw, nh = (w + 1) // 2, (h + 1) // 2
-        for ty in range(int(math.ceil(nh / LADO))):
-            for tx in range(int(math.ceil(nw / LADO))):
-                cv = Image.new("RGB", (2 * LADO, 2 * LADO), CEU)
-                algum = False
-                for dy in range(2):
-                    for dx in range(2):
-                        p = src / f"{2 * tx + dx}_{2 * ty + dy}.jpg"
-                        if p.exists():
-                            cv.paste(Image.open(p), (dx * LADO, dy * LADO))
-                            algum = True
-                if algum:
-                    cv.resize((LADO, LADO), Image.LANCZOS).save(dst / f"{tx}_{ty}.jpg", quality=88)
+        with ThreadPoolExecutor(8) as fila:
+            list(fila.map(lambda q: _reduzir(src, dst, *q), np.ndindex(math.ceil(nw / LADO), math.ceil(nh / LADO))))
         nivel, w, h = nivel + 1, nw, nh
     return nivel + 1
 

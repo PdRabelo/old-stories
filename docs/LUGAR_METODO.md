@@ -25,9 +25,9 @@ básico" ou que o barco não tinha detalhe. Isso é forma, e forma se decide olh
 | 2 | **Planta**: distâncias, água, fundura, o que encosta em quê | `mesa planta <lugar>` | 2 s |
 | 3 | **Onde pôr**: o ponto em que uma coisa daquele tamanho seria mais vista | `mesa pontos <lugar> --onde <largura> <altura>` | 15 s |
 | 4 | **Cena** na bancada, com chão e água de teste: inspetor, leis e fotos numa folha | `mesa cenas ver <versão>` | 15 s |
-| 5 | **Montagem** do mundo | `mesa terreno --sem-imagens --sem-regiao` | 3 min 20 s |
-| 6 | **Conferir** tudo de uma vez: leis, pontos, planta e as fotos | `mesa conferir <lugar> --fotos` | 80 s |
-| 7 | **Jogo** | `mesa construir` (recusa se houver infração), `mesa avaliar <lugar> --motor --exigir` | ~11 min, 40 s |
+| 5 | **Montagem** do mundo | `mesa terreno --sem-imagens --sem-regiao` | 45 s |
+| 6 | **Conferir** tudo de uma vez: leis, pontos, planta e as fotos | `mesa conferir <lugar> --fotos` | 40 s |
+| 7 | **Jogo** | `mesa construir` (recusa se houver infração), `mesa avaliar <lugar> --motor --exigir` | ~2 min, 40 s |
 
 Erre no passo barato. As versões de uma cena rodam em paralelo (uma por processo); a montagem, uma por vez.
 
@@ -136,7 +136,35 @@ todas as variantes do salgueiro antigo.
    um defeito que ninguém tinha visto. Olhe antes de decidir qual.
 5. **Trave ou apague.** Regra que dá alarme falso ensina a ignorar todas.
 
-## 9. O que ainda falta
+## 9. Para onde vai o tempo
+
+`mesa tempo [sessão]` lê o registro da sessão e reparte o relógio entre o agente (pensar, escrever) e cada ferramenta, sem contar a espera pelo
+usuário. Antes de otimizar, rode-o; palpite sobre gargalo costuma errar.
+
+**O que ele mostrou em 2026-12-31**, em quatro horas de trabalho no Vau: 39% agente (21% pensando, 15% escrevendo comandos e código, 3% resumindo a
+conversa) e **61% ferramenta**. O maior gasto isolado eram os testes (24%), depois as fotos do Olho (10%) e a montagem do terreno (7%). Numa sessão
+só de casas, a ferramenta chegou a 76%.
+
+| | Antes | Depois | O que mudou |
+|---|---|---|---|
+| Suíte de testes inteira | 8 a 10 min | 2 min | `mesa testar`: processos lado a lado, continente guardado pelo hash do código |
+| `mesa construir` da campina | ~11 min | 2 min 6 s | a soma das linhas de baixo |
+| `mesa terreno` | 3 min 20 s | 45 s | ruído sorteia os gradientes da grade uma vez só; lago só cava dentro da própria caixa; a água de uma coluna não refaz o mapa |
+| Olho de região | 4 min 30 s | 34 s | o pintor de sprites compilado; imagens gravadas em paralelo |
+| Uma foto do Olho | 15 s | 0,8 s | o rasterizador compilado |
+| `mesa obra` (folha de uma casa) | 94 s | 5 a 18 s | o mesmo rasterizador |
+| Continente do `osw` | 157 s | 58 s | A* e escoamento compilados; o template vira NBT pelo numpy |
+
+O resultado é o mesmo: 2.294 arquivos do pacote idênticos byte a byte, a montagem igual bloco a bloco, os mesmos testes.
+
+**A regra que ficou.** Nessa ordem: medir com `cProfile`; mudar a **conta** (quase todo o ganho veio de não refazer o que já se sabia); só então
+compilar o laço que sobrou com Numba ([`mesa/compilado.py`](../worldgen/mesa/compilado.py), [`osw/core/compilado.py`](../worldgen/osw/core/compilado.py):
+cinco laços, umas 250 linhas). Portar para outra linguagem foi avaliado e descartado: o que resta está espalhado em Python miúdo, sem um laço
+que valha a reescrita, e custaria manter as regras em dois lugares. Toda otimização prova que a saída não mudou antes de entrar.
+
+O que sobra de demorado é o agente, e o que o encurta é errar no passo barato: a conta antes da cena, a cena antes da montagem.
+
+## 10. O que ainda falta
 
 - **Calibrar os palpites** com o julgamento do usuário em mais lugares. Um lugar só não prova fórmula.
 - **Feiura quase não tem medida.** Quatro contas de detalhe foram testadas contra as onze obras aprovadas e o cais reprovado. A variedade de

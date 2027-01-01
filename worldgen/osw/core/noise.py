@@ -66,19 +66,57 @@ def fade(t):
     return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
 
 
+PEDACO = 1 << 15          # pontos por vez: as contas intermediárias cabem no cache do processador
+
+
 def perlin(x, z, seed: int):
     x = np.asarray(x, dtype=np.float64)
     z = np.asarray(z, dtype=np.float64)
+    if x.size <= PEDACO or x.shape != z.shape:
+        return _perlin(x, z, seed)
+    out = np.empty(x.size)
+    xr, zr = x.ravel(), z.ravel()
+    for i in range(0, x.size, PEDACO):
+        out[i:i + PEDACO] = _perlin(xr[i:i + PEDACO], zr[i:i + PEDACO], seed)
+    return out.reshape(x.shape)
+
+
+def _gradientes(ix, iz, seed):
+    """Os gradientes dos nós da malha que os pontos usam, sorteados uma vez cada, e o índice do nó de cada ponto.
+    None quando a malha é maior que os pontos (onda curta ou pontos espalhados): aí sai mais barato sortear por ponto."""
+    if ix.size < 64:
+        return None
+    x0, z0 = int(ix.min()), int(iz.min())
+    largo, fundo = int(ix.max()) - x0 + 2, int(iz.max()) - z0 + 2
+    if largo * fundo > ix.size:
+        return None
+    nx, nz = np.meshgrid(np.arange(x0, x0 + largo), np.arange(z0, z0 + fundo))
+    h = hash2(nx, nz, seed).ravel()
+    gx = (h & LOW16).astype(np.float64) / 32768.0 - 1.0
+    gz = ((h >> S16) & LOW16).astype(np.float64) / 32768.0 - 1.0
+    return gx, gz, (iz - z0) * largo + (ix - x0), largo
+
+
+def _perlin(x, z, seed: int):
     fx0 = np.floor(x)
     fz0 = np.floor(z)
     ix = fx0.astype(np.int64)
     iz = fz0.astype(np.int64)
     fx = x - fx0
     fz = z - fz0
-    n00 = _grad_dot(ix, iz, seed, fx, fz)
-    n10 = _grad_dot(ix + 1, iz, seed, fx - 1.0, fz)
-    n01 = _grad_dot(ix, iz + 1, seed, fx, fz - 1.0)
-    n11 = _grad_dot(ix + 1, iz + 1, seed, fx - 1.0, fz - 1.0)
+    malha = _gradientes(ix, iz, seed)
+    if malha is None:
+        n00 = _grad_dot(ix, iz, seed, fx, fz)
+        n10 = _grad_dot(ix + 1, iz, seed, fx - 1.0, fz)
+        n01 = _grad_dot(ix, iz + 1, seed, fx, fz - 1.0)
+        n11 = _grad_dot(ix + 1, iz + 1, seed, fx - 1.0, fz - 1.0)
+    else:
+        gx, gz, k, largo = malha
+        fx1, fz1 = fx - 1.0, fz - 1.0
+        n00 = gx[k] * fx + gz[k] * fz
+        n10 = gx[k + 1] * fx1 + gz[k + 1] * fz
+        n01 = gx[k + largo] * fx + gz[k + largo] * fz1
+        n11 = gx[k + largo + 1] * fx1 + gz[k + largo + 1] * fz1
     u = fade(fx)
     v = fade(fz)
     a = n00 + (n10 - n00) * u

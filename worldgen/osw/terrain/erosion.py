@@ -13,11 +13,11 @@ nascente até o mar, um lago ou outro rio.
 
 from __future__ import annotations
 
-import heapq
 from dataclasses import dataclass
 
 import numpy as np
 
+from ..core import compilado
 from ..core.geom import sample_bilinear
 
 # vizinhos D8: (di, dj, distância)
@@ -49,47 +49,17 @@ def downsample(h, f):
 def route(h, sea_level):
     """Priority-flood com epsilon. Saídas: borda da grade e células abaixo do mar."""
     rows, cols = h.shape
-    n = rows * cols
-    flat = h.ravel()
-    filled = flat.copy()
-    recv = np.full(n, -1, dtype=np.int64)
-    done = np.zeros(n, dtype=bool)
-    heap = []
+    flat = np.ascontiguousarray(h, np.float64).ravel()
     border = np.zeros((rows, cols), dtype=bool)
     border[0, :] = border[-1, :] = border[:, 0] = border[:, -1] = True
-    seeds = np.flatnonzero(border.ravel() | (flat < sea_level))
-    for k in seeds:
-        heapq.heappush(heap, (float(filled[k]), int(k)))
-        done[k] = True
-    eps = 1e-3
-    order = []
-    while heap:
-        hv, k = heapq.heappop(heap)
-        order.append(k)
-        i, j = divmod(k, cols)
-        for di, dj, _ in _NB:
-            ii, jj = i + di, j + dj
-            if ii < 0 or jj < 0 or ii >= rows or jj >= cols:
-                continue
-            q = ii * cols + jj
-            if done[q]:
-                continue
-            done[q] = True
-            if filled[q] <= hv:
-                filled[q] = hv + eps
-            recv[q] = k
-            heapq.heappush(heap, (float(filled[q]), q))
-    return filled.reshape(rows, cols), recv, np.array(order, dtype=np.int64)
+    seeds = np.flatnonzero(border.ravel() | (flat < sea_level)).astype(np.int64)
+    viz = np.array([(di, dj) for di, dj, _ in _NB], np.int64)
+    filled, recv, order = compilado.escoar(flat, seeds, rows, cols, viz, 1e-3)
+    return filled.reshape(rows, cols), recv, order
 
 
 def accumulate(recv, order, cell_area):
-    a = np.full(len(recv), float(cell_area))
-    r = recv
-    for k in order[::-1]:
-        t = r[k]
-        if t >= 0:
-            a[t] += a[k]
-    return a
+    return compilado.somar_rio_abaixo(recv, order, float(cell_area))
 
 
 def _step_dist(recv, cols):

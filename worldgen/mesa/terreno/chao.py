@@ -112,7 +112,11 @@ class Chao:
 
     @property
     def molhado(self):
+        """O mapa inteiro. Para uma coluna só, `tem_agua`: este refaz a conta de todas a cada leitura."""
         return self.agua > self.y
+
+    def tem_agua(self, x: int, z: int) -> bool:
+        return bool(self.agua[z, x] > self.y[z, x])
 
     @property
     def muda(self):

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import struct
 from dataclasses import dataclass
+
+import numpy as np
 
 from ..core import nbt
 from ..core.seeds import stable_hash
@@ -105,17 +108,28 @@ class Template:
 
     # ------------------------------------------------------------------ export
     def to_nbt(self, data_version: int) -> bytes:
-        t = self.normalized()
-        sx, sy, sz = t.size()
+        pos = np.array(list(self.blocks), np.int64)
+        pos -= pos.min(axis=0)
+        sx, sy, sz = (int(v) + 1 for v in pos.max(axis=0))
+        ordem = np.lexsort((pos[:, 0], pos[:, 2], pos[:, 1]))      # y, z, x
+        estados = list(self.blocks.values())
         palette: list[State] = []
         index: dict[State, int] = {}
-        blocks = []
-        for pos in sorted(t.blocks, key=lambda p: (p[1], p[2], p[0])):
-            s = t.blocks[pos]
-            if s not in index:
-                index[s] = len(palette)
-                palette.append(s)
-            blocks.append({"pos": nbt.List(nbt.INT, [nbt.Int(v) for v in pos]), "state": nbt.Int(index[s])})
+        visto: dict[int, int] = {}      # id do objeto -> índice: o hash de um estado é caro e o mesmo objeto se repete
+        qual = np.empty(len(estados), np.int64)
+        for k, n in enumerate(ordem.tolist()):
+            s = estados[n]
+            i = visto.get(id(s))
+            if i is None:
+                i = index.get(s)
+                if i is None:
+                    i = index[s] = len(palette)
+                    palette.append(s)
+                visto[id(s)] = i
+            qual[k] = i
+        reg = np.zeros(len(estados), _BLOCO)
+        reg["a"], reg["b"], reg["fim"] = _POS, _ESTADO, nbt.END
+        reg["pos"], reg["state"] = pos[ordem], qual
         pal = []
         for s in palette:
             entry = {"Name": s.name}
@@ -126,7 +140,7 @@ class Template:
             "DataVersion": nbt.Int(data_version),
             "size": nbt.List(nbt.INT, [nbt.Int(sx), nbt.Int(sy), nbt.Int(sz)]),
             "palette": nbt.List(nbt.COMPOUND, pal),
-            "blocks": nbt.List(nbt.COMPOUND, blocks),
+            "blocks": nbt.ListaPronta(nbt.COMPOUND, len(reg), reg.tobytes()),
             "entities": nbt.List(nbt.COMPOUND, []),
         }
         return nbt.write_gzip(root)
@@ -136,6 +150,11 @@ class Template:
         text = "\n".join(f"{p[0]},{p[1]},{p[2]}={t.blocks[p]}" for p in sorted(t.blocks))
         return stable_hash(text.encode("utf-8"), 4)
 
+
+# um bloco no NBT do template: {pos: [x, y, z], state: i}, com os cabeçalhos das duas chaves já escritos
+_POS = struct.pack(">bH3sbi", nbt.LIST, 3, b"pos", nbt.INT, 3)
+_ESTADO = struct.pack(">bH5s", nbt.INT, 5, b"state")
+_BLOCO = np.dtype([("a", f"V{len(_POS)}"), ("pos", ">i4", 3), ("b", f"V{len(_ESTADO)}"), ("state", ">i4"), ("fim", "u1")])
 
 _NO_CONNECT = ("air", "door", "stairs", "slab", "lantern", "bed", "crafting_table", "torch", "trapdoor")
 

@@ -11,6 +11,8 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa pontos <lugar>     o que se vê do caminho, escala, ritmo e travessia; --onde <larg> <alt> diz onde pôr
   python -m mesa leis               nada cortado, solto, pela metade nem furado no mundo montado (o construir trava nisto)
   python -m mesa cenas ver <versão> uma cena na bancada: inspetor, leis e folha de fotos (15 s)
+  python -m mesa testar             a suíte inteira em processos lado a lado (o resto é o pytest de sempre)
+  python -m mesa tempo [sessão]     para onde foi o tempo da sessão: agente pensando, escrevendo, cada ferramenta
   python -m mesa resumo             lugares, construções e ocupantes, com as ligações
   python -m mesa mundo              onde fica o save da vitrine e em que pé ele está
   python -m mesa olho portao        folhas do portão do E1 (casas vanilla + casinha da forja)
@@ -916,11 +918,20 @@ def main(argv=None) -> int:
                    help="de onde vem o mundo: uma cópia do save, o construir ainda não instalado, ou montado agora")
     p.add_argument("--de", type=int, nargs="+", metavar="N", help="foto avulsa: x z (ou x z y) da câmera, local")
     p.add_argument("--para", type=int, nargs="+", metavar="N", help="foto avulsa: x z (ou x y z) do alvo")
+    p.add_argument("--lugar", help="as câmeras da ficha do lugar, as mesmas do Olho")
+    p.add_argument("--lista", help="pontos de um .yaml no formato de fotos.yaml")
+    p.add_argument("--shaders", action="store_true", help="com o Iris e o pacote de shaders do run/")
     p.add_argument("--nome", default="avulsa")
     p.add_argument("--hora", default="dia")
     p.add_argument("--acima", type=float, default=2)
     p.add_argument("--visao", type=int, default=16)
     p.add_argument("--sem-vegetacao", action="store_true", help="com --fonte montar: sem chão por área nem árvores")
+    p = sub.add_parser("testar", help="a suíte inteira, repartida em processos")
+    p.add_argument("--processos", type=int, help="quantos lado a lado (padrão: metade dos núcleos lógicos, até 6)")
+    p.add_argument("-k", dest="filtro", help="o -k do pytest")
+    p = sub.add_parser("tempo", help="para onde foi o tempo de uma sessão: agente, ferramentas, esperas")
+    p.add_argument("sessao", nargs="?", help="começo do id da sessão (padrão: a mais recente)")
+    p.add_argument("--desde", help="só a partir desta hora local (2026-12-31T16:00)")
     p = sub.add_parser("run", help="sobe tudo: página, olho de região e servidor do Minecraft")
     p.add_argument("--porta", type=int, default=8766)
     p.add_argument("o_que", nargs="?", choices=["client", "cliente"], help="o mesmo que --cliente")
@@ -1013,6 +1024,12 @@ def main(argv=None) -> int:
             a.vitrine = ler()["regioes"][0]
         else:
             a.vitrine = "ensaio"
+    if a.cmd == "testar":
+        from .testar import testar
+        return testar(a.processos, ["-k", a.filtro] if a.filtro else [])
+    if a.cmd == "tempo":
+        from .tempo import rodar
+        return rodar(a)
     if a.cmd == "obra":
         return _obra(a)
     if a.cmd == "inspecionar":
@@ -1062,7 +1079,7 @@ def main(argv=None) -> int:
         avulsa = {"id": a.nome, "de": a.de, "para": a.para, "acima": a.acima, "visao": a.visao,
                   "hora": int(a.hora) if a.hora.isdigit() else a.hora} if a.de and a.para else None
         try:
-            return rodar(v, a.ids, a.fonte, avulsa, not a.sem_vegetacao)
+            return rodar(v, a.ids, a.fonte, avulsa, not a.sem_vegetacao, a.lugar, a.lista, a.shaders)
         except (ErroFoto, RuntimeError) as e:
             print(f"ERRO: {e}")
             return 1

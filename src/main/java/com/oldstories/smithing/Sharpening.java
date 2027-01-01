@@ -4,10 +4,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.oldstories.player.Cues;
 import com.oldstories.block.SpinShapeBlock;
 import com.oldstories.network.BeginSharpenPayload;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -62,7 +62,7 @@ public final class Sharpening {
     public static void begin(ServerPlayer player, BlockPos pos, ItemStack tongs) {
         Workpiece work = Workpiece.of(Workshop.held(tongs));
         if (work == null || work.step() != Workpiece.Step.QUENCHED) {
-            WorkshopActions.say(player, "oldstories.smithing.not_quenched", ChatFormatting.GRAY);
+            Cues.refuse(player, pos, Workshop.held(tongs).isEmpty() ? tongs : Workshop.held(tongs));
             return;
         }
         WorkshopConfig.Sharpen config = WorkshopConfig.get().smithing().sharpen();
@@ -94,8 +94,7 @@ public final class Sharpening {
         Smithing.name(piece, next);
         Workshop.hold(tongs, piece);
         work.recipe().map(SmithRecipe::get).ifPresent(recipe -> Smithing.xp(player, recipe.xpFor("sharpen")));
-        player.displayClientMessage(Component.translatable("oldstories.smithing.sharpened", Math.round(score * 100))
-                .withStyle(score >= 0.75F ? ChatFormatting.GREEN : ChatFormatting.GOLD), true);
+        Cues.done(player, piece, score, Component.empty());
     }
 
     /**

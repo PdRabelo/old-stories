@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.oldstories.player.Cues;
 import com.oldstories.block.AnvilBlock;
 import com.oldstories.block.AnvilBlockEntity;
 import com.oldstories.network.StartPassPayload;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -97,19 +97,17 @@ public final class Forging {
         SmithMaterial ingotMetal = SmithMaterial.ofIngot(piece);
         if (Workpiece.of(piece) == null && ingotMetal != null) {
             if (!Workshop.isHot(piece, player.level())) {
-                WorkshopActions.say(player, "oldstories.smithing.too_cold", ChatFormatting.GOLD);
+                Cues.refuse(player, pos, piece);
                 block.strike((ServerLevel) player.level(), pos, state);
                 return;
             }
             Map.Entry<ResourceLocation, SmithRecipe> recipe = Smithing.recipeFor(player, ingotMetal.id());
             if (recipe == null) {
-                WorkshopActions.say(player, "oldstories.smithing.no_recipe", ChatFormatting.GRAY);
+                Cues.refuse(player, pos, Smithing.item("smith_sketch"));   // falta o esboço
                 return;
             }
             piece = Smithing.toWorkpiece(piece, ingotMetal.id(), recipe.getKey(), player);
             anvil.setPiece(piece);
-            player.displayClientMessage(Component.translatable("oldstories.smithing.recipe_chosen",
-                    SmithRecipe.nameOf(recipe.getKey())).withStyle(ChatFormatting.GOLD), false);
         }
         Workpiece work = Workpiece.of(piece);
         if (work == null || work.recipe().isEmpty()) {
@@ -117,7 +115,7 @@ public final class Forging {
             return;
         }
         if (work.step() != Workpiece.Step.CAST) {
-            WorkshopActions.say(player, "oldstories.smithing.form_done", ChatFormatting.GRAY);
+            Cues.refuse(player, pos, player.getMainHandItem());
             return;
         }
         SmithRecipe recipe = SmithRecipe.get(work.recipe().get());
@@ -126,7 +124,7 @@ public final class Forging {
             return;
         }
         if (Temperature.of(piece, player.level()) < material.work().workMin()) {
-            WorkshopActions.say(player, "oldstories.smithing.too_cold", ChatFormatting.GOLD);
+            Cues.refuse(player, pos, piece);
             block.strike((ServerLevel) player.level(), pos, state);
             return;
         }
@@ -219,13 +217,13 @@ public final class Forging {
             Smithing.name(stack, next);
             anvil.setPiece(stack);
             Smithing.xp(player, recipe.xpFor("forge"));
-            WorkshopActions.say(player, "oldstories.smithing.forged", ChatFormatting.GREEN);
+            Cues.done(player, stack, -1F, Component.empty());
             return false;
         }
         next.put(stack);
         anvil.setPiece(stack);
         if (Temperature.of(stack, level) < rules.workMin()) {
-            WorkshopActions.say(player, "oldstories.smithing.cooled", ChatFormatting.GOLD);
+            Cues.refuse(player, pass.pos, stack);
             return false;
         }
         return true;

@@ -1263,6 +1263,52 @@
     ],
     "subtitle": "subtitles.oldstories.fx.champion_whispers"
   },
+  "fx.corisco_awake": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/corisco_awake_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/corisco_awake_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/corisco_awake_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/corisco_awake_3",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/corisco_awake_4",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.corisco_awake"
+  },
+  "fx.corisco_harvest": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/corisco_harvest_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/corisco_harvest_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/corisco_harvest_2",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/corisco_harvest_3",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.corisco_harvest"
+  },
   "fx.crush_break": {
     "sounds": [
       {

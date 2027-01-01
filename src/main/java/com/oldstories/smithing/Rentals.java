@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.player.Cues;
 import com.oldstories.block.AnvilBlockEntity;
 import com.oldstories.block.AssemblyBenchBlockEntity;
 import com.oldstories.block.ForgeHearthBlockEntity;
@@ -94,23 +95,24 @@ public final class Rentals {
      * pode (ou a oficina não é de aluguel).
      */
     @Nullable
-    public static Component denial(ServerPlayer player, ForgeHearthBlockEntity core) {
+    public static Workshop.Denial denial(ServerPlayer player, ForgeHearthBlockEntity core) {
         ServerLevel level = (ServerLevel) core.getLevel();
         if (level == null) {
             return null;
         }
         RentalData data = RentalData.get(level.getServer());
         GlobalPos at = where(level, core.getBlockPos());
-        if (data.rentalOf(at) == null) {
+        ResourceLocation npc = data.rentalOf(at);
+        if (npc == null) {
             return null;
         }
         RentalData.Contract here = data.contractAt(at);
         if (here == null) {
-            return Component.translatable("oldstories.rental.need_contract");
+            return Workshop.Denial.locked(Component.literal(com.oldstories.npc.NpcDefinition.displayName(npc)));
         }
         if (!here.player.equals(player.getUUID())) {
-            return Component.translatable("oldstories.rental.busy", here.playerName,
-                    minutesLeft(here.remainingMs(System.currentTimeMillis())));
+            return Workshop.Denial.locked(Component.literal(here.playerName + "  "
+                    + minutesLeft(here.remainingMs(System.currentTimeMillis())) + " min"));
         }
         return null;
     }
@@ -192,7 +194,7 @@ public final class Rentals {
             return false;
         }
         if (!com.oldstories.profession.ProfessionManager.has(player, WorkshopConfig.get().profession())) {
-            say(player, "oldstories.workshop.need_profession", ChatFormatting.RED);
+            Cues.refuse(player, null, Smithing.item("smith_hammer"));
             return false;
         }
         RentalData data = RentalData.get(player.server);
@@ -262,7 +264,7 @@ public final class Rentals {
             return false;
         }
         if (!com.oldstories.profession.ProfessionManager.has(player, WorkshopConfig.get().profession())) {
-            say(player, "oldstories.rental.pawn_need_profession", ChatFormatting.RED);   // 14: só com o ofício
+            Cues.refuse(player, null, Smithing.item("smith_hammer"));   // 14: só com o ofício
             return false;
         }
         if (!PlayerStatsManager.spendCoins(player, def.pawnFee())) {
@@ -425,10 +427,6 @@ public final class Rentals {
             tool.set(net.minecraft.core.component.DataComponents.LORE, new ItemLore(List.of(
                     Component.translatable("oldstories.rental.house_tool").withStyle(ChatFormatting.GRAY))));
             player.getInventory().add(tool);
-            lent = true;
-        }
-        if (lent) {
-            say(player, "oldstories.rental.lent", ChatFormatting.GRAY);
         }
     }
 
@@ -509,11 +507,6 @@ public final class Rentals {
                 player.level().playSound(null, player.blockPosition(),
                         bell ? SoundEvents.BELL_BLOCK : SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS,
                         bell ? 0.7F : 0.5F, bell ? 1.2F : 1.6F);
-                Component text = mark >= 60
-                        ? Component.translatable("oldstories.rental.warn_minutes", Math.round(mark / 60F))
-                        : Component.translatable("oldstories.rental.warn_seconds", mark);
-                player.displayClientMessage(text.copy().withStyle(mark <= 30 ? ChatFormatting.RED
-                        : ChatFormatting.GOLD), true);
                 sync(player);
             }
         }

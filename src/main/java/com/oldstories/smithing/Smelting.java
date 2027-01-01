@@ -4,14 +4,13 @@ import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.player.Cues;
 import com.oldstories.block.ForgeHearthBlockEntity;
 import com.oldstories.block.IngotMoldBlockEntity;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +30,7 @@ public final class Smelting {
         return stack.is(Smithing.item("crucible"));
     }
 
-    /** Como está a mistura do cadinho: o que o fogo faz com ela e o que a dica diz. */
+    /** Como está a mistura do cadinho: o que o fogo faz com ela e o que o próximo passo pede. */
     public enum Kind { EMPTY, FILLING, READY, ALLOY_MISSING, ALLOY_UNKNOWN, ALLOY_LEVEL, MIXED, MOLTEN }
 
     /**
@@ -39,13 +38,7 @@ public final class Smelting {
      * pede.
      */
     public record Status(@Nullable CrucibleContents contents, Kind kind, @Nullable SmithMaterial result,
-                         @Nullable Map.Entry<ResourceLocation, SmithAlloy> alloy, int count, int needed) {
-
-        /** O que falta para fechar a liga ("1 Carvão"), ou vazio. */
-        public Component missing() {
-            return alloy == null || contents == null ? Component.empty() : alloy.getValue().missing(contents.items());
-        }
-    }
+                         @Nullable Map.Entry<ResourceLocation, SmithAlloy> alloy, int count, int needed) {}
 
     /**
      * Lê a mistura para quem usa a oficina. Metal puro funde quando fecha a conta; liga funde quando fecha a receita,
@@ -110,9 +103,10 @@ public final class Smelting {
      */
     public static void addIngredient(ServerPlayer player, ForgeHearthBlockEntity hearth, ItemStack stack,
             boolean sneaking) {
+        BlockPos at = hearth.getBlockPos();
         ItemStack crucible = hearth.nest();
         if (!isCrucible(crucible)) {
-            WorkshopActions.say(player, "oldstories.smithing.need_crucible", ChatFormatting.GRAY);
+            Cues.refuse(player, at, Smithing.item("crucible"));
             return;
         }
         CrucibleContents contents = CrucibleContents.of(crucible);
@@ -120,7 +114,7 @@ public final class Smelting {
             contents = CrucibleContents.EMPTY;
         }
         if (contents.molten()) {
-            WorkshopActions.say(player, "oldstories.smithing.crucible_molten", ChatFormatting.GRAY);
+            Cues.refuse(player, at, stack);
             return;
         }
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
@@ -129,24 +123,17 @@ public final class Smelting {
             next = contents.with(id, false);
             SmithMaterial pure = next.pure().orElse(null);
             if (pure == null) {
-                WorkshopActions.say(player, "oldstories.smithing.crucible_other_metal", ChatFormatting.GRAY);
+                Cues.refuse(player, at, stack);
                 return;
             }
             if (next.count() > pure.smelt().oresPerIngot()) {
-                boolean alloyFits = SmithAlloy.accepting(contents.with(id, true).items()) != null;
-                WorkshopActions.say(player, alloyFits ? "oldstories.smithing.crucible_full_alloy"
-                        : "oldstories.smithing.crucible_full", ChatFormatting.GRAY);
+                Cues.refuse(player, at, stack);
                 return;
             }
         } else {                                               // agachado: liga
             next = contents.with(id, true);
             if (SmithAlloy.accepting(next.items()) == null) {
-                if (SmithAlloy.isIngredient(id) && SmithAlloy.accepting(contents.items()) != null) {
-                    player.displayClientMessage(Component.translatable("oldstories.smithing.crucible_enough",
-                            stack.getHoverName()).withStyle(ChatFormatting.GRAY), true);
-                } else {
-                    WorkshopActions.say(player, "oldstories.smithing.crucible_not_alloy", ChatFormatting.GRAY);
-                }
+                Cues.refuse(player, at, stack);
                 return;
             }
         }
@@ -155,18 +142,6 @@ public final class Smelting {
         hearth.setNest(filled);
         stack.consume(1, player);
         Workshop.tongsSound(player.level(), hearth.getBlockPos());
-        Status now = status(next, player);
-        Component line;
-        if (now.alloy() != null) {
-            line = now.kind() == Kind.ALLOY_MISSING
-                    ? Component.translatable("oldstories.smithing.crucible_alloy",
-                            now.alloy().getValue().displayName(), now.missing())
-                    : Component.translatable("oldstories.smithing.crucible_alloy_done",
-                            now.alloy().getValue().displayName());
-        } else {
-            line = Component.translatable("oldstories.smithing.crucible_count", now.count(), now.needed());
-        }
-        player.displayClientMessage(line.copy().withStyle(ChatFormatting.GRAY), true);
     }
 
     /**
@@ -187,7 +162,6 @@ public final class Smelting {
         CrucibleContents.put(emptied, null);
         hearth.setNest(emptied);
         Workshop.tongsSound(player.level(), hearth.getBlockPos());
-        WorkshopActions.say(player, "oldstories.smithing.crucible_emptied", ChatFormatting.GRAY);
         return true;
     }
 
@@ -218,7 +192,7 @@ public final class Smelting {
         ItemStack crucible = Workshop.held(tongs);
         CrucibleContents contents = CrucibleContents.of(crucible);
         if (contents == null || !contents.molten() || contents.metal().isEmpty()) {
-            WorkshopActions.say(player, "oldstories.smithing.nothing_to_pour", ChatFormatting.GRAY);
+            Cues.refuse(player, mold.getBlockPos(), crucible);
             return;
         }
         SmithMaterial material = SmithMaterial.get(contents.metal().get());
@@ -226,11 +200,11 @@ public final class Smelting {
             return;
         }
         if (Temperature.of(crucible, player.level()) < material.smelt().meltHeat()) {
-            WorkshopActions.say(player, "oldstories.smithing.solidified", ChatFormatting.GOLD);
+            Cues.refuse(player, mold.getBlockPos(), crucible);
             return;
         }
         if (!mold.isEmpty()) {
-            WorkshopActions.say(player, "oldstories.smithing.mold_full", ChatFormatting.GRAY);
+            Cues.refuse(player, mold.getBlockPos(), crucible);
             return;
         }
         mold.cast(material, material.smelt().meltHeat(), player);
@@ -242,6 +216,5 @@ public final class Smelting {
                 pos.getZ() + 0.5, 5, 0.12, 0.05, 0.12, 0.0);
         Smithing.sound(player.level(), pos, Smithing.sounds().pour(), 0.8F, 1F);
         Smithing.xp(player, WorkshopConfig.get().smithing().smeltXp());
-        WorkshopActions.say(player, "oldstories.smithing.poured", ChatFormatting.GREEN);
     }
 }

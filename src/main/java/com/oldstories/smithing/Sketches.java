@@ -6,11 +6,11 @@ import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.player.Cues;
 import com.oldstories.network.SyncSmithKnowledgePayload;
 import com.oldstories.profession.ProfessionManager;
 import com.oldstories.registry.ModAttachments;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,33 +58,33 @@ public final class Sketches {
     public static boolean read(ServerPlayer player, ItemStack stack) {
         SmithSketch sketch = SmithSketch.of(stack);
         if (sketch == null) {
-            say(player, Component.translatable("oldstories.sketch.blank"), ChatFormatting.GRAY);
+            Cues.refuse(player, null, stack);
             return false;
         }
         Target target = target(sketch.kind(), sketch.id());
         if (target == null) {
-            say(player, Component.translatable("oldstories.sketch.unreadable"), ChatFormatting.GRAY);
+            Cues.refuse(player, null, stack);
             return false;
         }
         ResourceLocation craft = WorkshopConfig.get().profession();
         if (!ProfessionManager.has(player, craft)) {
-            say(player, Component.translatable("oldstories.sketch.no_craft"), ChatFormatting.GRAY);
+            Cues.refuse(player, null, Smithing.item("smith_hammer"));
             return false;
         }
         if (knows(player, sketch.kind(), sketch.id())) {
-            say(player, Component.translatable("oldstories.sketch.known", target.name()), ChatFormatting.GRAY);
+            Cues.refuse(player, null, stack, target.name());
             return false;
         }
         if (Smithing.level(player) < target.level()) {
-            say(player, Component.translatable("oldstories.sketch.too_low", target.level()), ChatFormatting.GOLD);
+            Cues.refuse(player, null, new ItemStack(Smithing.item("smith_hammer")), Component.literal(String.valueOf(target.level())));
             return false;
         }
         knowledge(player).learn(sketch.kind(), sketch.id());
+        ItemStack read = stack.copyWithCount(1);
         stack.consume(1, player);
         player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1F,
                 1F);
-        say(player, Component.translatable(sketch.kind() == SmithSketch.Kind.ALLOY ? "oldstories.sketch.learned_alloy"
-                : "oldstories.sketch.learned_recipe", target.name()), ChatFormatting.GREEN);
+        Cues.done(player, read, -1F, target.name());
         sync(player);
         return true;
     }
@@ -131,9 +131,5 @@ public final class Sketches {
     @SubscribeEvent
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         event.getRelevantPlayers().forEach(Sketches::sync);
-    }
-
-    private static void say(ServerPlayer player, Component text, ChatFormatting color) {
-        player.displayClientMessage(text.copy().withStyle(color), true);
     }
 }

@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.player.Cues;
 import com.oldstories.block.ForgeHearthBlock;
 import com.oldstories.block.ForgeHearthBlockEntity;
 import com.oldstories.combat.CombatMode;
@@ -17,10 +18,7 @@ import com.oldstories.player.Places;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.profession.ProfessionManager;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -49,7 +47,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * ou pela tecla. Saída pela tecla não volta sozinha enquanto o jogador não se afasta daquela oficina.
  * <li><b>A hotbar vira ferramentas</b>: os slots 1 a 4 recebem, nesta ordem, tenaz, martelo, peça e carvão,
  * cada um o primeiro do inventário (a tenaz que já segura uma peça vem antes). É troca de lugar, nunca cópia:
- * o que estava no slot vai para onde a ferramenta estava, e volta ao sair (se ainda estiver lá). A
+ * o que estava no slot vai para onde a ferramenta estava, e volta ao sair (se ainda estiver lá). Os slots 5 a 9 recebem o
+ * que o próximo passo pede (minério, couro, pederneira), tirado da mochila na hora. A
  * melhor ferramenta por tier entra junto com o tier (17); as ferramentas da casa da oficina alugada vêm de
  * {@link Rentals#lendTools} (O7).
  * </ul>
@@ -74,8 +73,12 @@ public final class WorkshopSessions {
         final ResourceKey<Level> dimension;
         final BlockPos core;
         final List<Places.Swap> swaps;
+        /** O que veio da mochila porque um passo pediu ({@link #fetch}). */
+        final List<Places.Swap> fetched = new ArrayList<>();
         Map<Station, BlockPos> positions;
         int stations;
+        /** Houve um clique na oficina: o próximo passo vai ao cliente já no tique seguinte. */
+        boolean touched;
 
         Session(ResourceKey<Level> dimension, BlockPos core, List<Places.Swap> swaps, Map<Station, BlockPos> positions) {
             this.dimension = dimension;
@@ -128,7 +131,6 @@ public final class WorkshopSessions {
         SESSIONS.put(player.getUUID(), session);
         DISMISSED.remove(player.getUUID());
         WARNED.remove(player.getUUID());
-        announce(player, session);
         sync(player, session, core);
     }
 
@@ -138,6 +140,7 @@ public final class WorkshopSessions {
         if (session == null) {
             return;
         }
+        session.fetched.forEach(swap -> swap.undo(player.getInventory()));
         for (int i = session.swaps.size() - 1; i >= 0; i--) {
             session.swaps.get(i).undo(player.getInventory());
         }
@@ -150,8 +153,6 @@ public final class WorkshopSessions {
             DISMISSED.put(player.getUUID(), session.core);
         }
         PacketDistributor.sendToPlayer(player, SyncWorkshopPayload.INACTIVE);
-        player.displayClientMessage(Component.translatable("oldstories.workshop.leave")
-                .withStyle(ChatFormatting.GRAY), true);
     }
 
     /** A tecla do modo oficina: sai, ou entra na oficina mais perto. */
@@ -162,25 +163,10 @@ public final class WorkshopSessions {
         }
         ForgeHearthBlockEntity core = nearestCore(player, WorkshopConfig.get().exitRadius());
         if (core == null) {
-            WorkshopActions.say(player, "oldstories.workshop.none_near", ChatFormatting.GRAY);
+            Cues.refuse(player, null, Station.HEARTH.icon());
             return;
         }
         Workshop.claim(player, core);
-    }
-
-    private static void announce(ServerPlayer player, Session session) {
-        MutableComponent missing = Component.empty();
-        boolean any = false;
-        for (Station station : Station.values()) {
-            if ((session.stations & station.bit()) == 0) {
-                missing.append(any ? Component.literal(", ") : Component.empty())
-                        .append(Component.translatable(station.langKey()));
-                any = true;
-            }
-        }
-        Component message = any ? Component.translatable("oldstories.workshop.enter_missing", missing)
-                : Component.translatable("oldstories.workshop.enter");
-        player.displayClientMessage(message.copy().withStyle(ChatFormatting.GOLD), true);
     }
 
     // --- a hotbar de ferramentas
@@ -251,21 +237,80 @@ public final class WorkshopSessions {
         return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > limit * limit;
     }
 
+    public static void touch(ServerPlayer player) {
+        Session session = SESSIONS.get(player.getUUID());
+        if (session != null) {
+            session.touched = true;
+        }
+    }
+
+    /**
+     * O que o próximo clique pede e está na mochila vai para um lugar vazio da barra (5 a 9), e volta ao sair como as ferramentas.
+     * Sem lugar vazio, sai um que a oficina trouxe e que este passo não usa.
+     */
+    private static void fetch(ServerPlayer player, Session session, WorkshopStep step) {
+        List<ItemStack> wanted = new ArrayList<>(step.tools());
+        step.needs().stream().filter(need -> need.have() < need.count()).forEach(need -> wanted.add(need.item()));
+        Inventory inventory = player.getInventory();
+        for (ItemStack want : wanted) {
+            int from = -1;
+            boolean there = false;
+            for (int i = 0; i < Places.BAG + Places.BAG_SIZE && !there; i++) {
+                if (inventory.getItem(i).is(want.getItem())) {
+                    there = i < Places.BAG;
+                    from = from < 0 ? i : from;
+                }
+            }
+            if (there || from < 0) {
+                continue;
+            }
+            int to = -1;
+            for (int i = Role.values().length; i < Places.BAG && to < 0; i++) {
+                to = inventory.getItem(i).isEmpty() ? i : -1;
+            }
+            for (int k = 0; k < session.fetched.size() && to < 0; k++) {
+                Places.Swap old = session.fetched.get(k);
+                ItemStack here = inventory.getItem(old.belt());
+                if (wanted.stream().noneMatch(w -> here.is(w.getItem())) && inventory.getItem(old.from()).isEmpty()) {
+                    old.undo(inventory);
+                    session.fetched.remove(k);
+                    to = old.belt();
+                }
+            }
+            if (to >= 0) {
+                session.fetched.removeIf(taken(to));
+                session.fetched.add(Places.Swap.make(inventory, to, from));
+                inventory.setChanged();
+            }
+        }
+    }
+
+    private static java.util.function.Predicate<Places.Swap> taken(int belt) {
+        return swap -> swap.belt() == belt;
+    }
+
     private static void sync(ServerPlayer player, Session session, ForgeHearthBlockEntity core) {
+        session.touched = false;
+        WorkshopStep step = WorkshopSteps.next(player, core, session.positions);
+        fetch(player, session, step);
         WorkshopConfig config = WorkshopConfig.get();
         PacketDistributor.sendToPlayer(player, new SyncWorkshopPayload(true, session.core, core.heat(), core.coal(),
                 config.coal().max(), config.heat().hotFrom(), config.heat().whiteFrom(), config.piece().hotAbove(),
-                session.stations, WorkshopHints.next(player, core, session.positions)));
+                session.stations, step));
     }
 
     // --- eventos
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % CHECK_TICKS != 0) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
         Session session = SESSIONS.get(player.getUUID());
+        boolean touched = session != null && session.touched;
+        if (player.tickCount % CHECK_TICKS != 0 && !touched) {
+            return;
+        }
         if (session != null) {
             ForgeHearthBlockEntity core = player.level().dimension().equals(session.dimension)
                     && player.level().getBlockEntity(session.core) instanceof ForgeHearthBlockEntity c && c.isHead()
@@ -302,10 +347,10 @@ public final class WorkshopSessions {
         if (core.getBlockPos().equals(dismissed)) {
             return;
         }
-        Component denied = Workshop.denial(player, core);
+        Workshop.Denial denied = Workshop.denial(player, core);
         if (denied != null) {
             if (!core.getBlockPos().equals(WARNED.get(player.getUUID()))) {
-                player.displayClientMessage(denied.copy().withStyle(ChatFormatting.RED), true);
+                denied.tell(player, core.getBlockPos());
                 WARNED.put(player.getUUID(), core.getBlockPos().immutable());
             }
             return;
@@ -363,7 +408,7 @@ public final class WorkshopSessions {
             if (player.isShiftKeyDown()) {
                 putOnGround(player, stack, piece);
             } else {
-                WorkshopActions.say(player, "oldstories.workshop.still_hot", ChatFormatting.GOLD);
+                Cues.refuse(player, null, piece);
             }
             return;
         }
@@ -384,7 +429,6 @@ public final class WorkshopSessions {
         player.level().addFreshEntity(entity);
         Workshop.hold(tongs, ItemStack.EMPTY);
         Workshop.tongsSound(player.level(), player.blockPosition());
-        WorkshopActions.say(player, "oldstories.workshop.on_ground", ChatFormatting.GRAY);
     }
 
     /** Tenaz vazia: pega a peça de ferraria do chão mais perto da mira, a até 4 blocos. */

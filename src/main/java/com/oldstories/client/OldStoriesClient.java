@@ -219,7 +219,7 @@ public class OldStoriesClient {
         NeoForge.EVENT_BUS.addListener(ShoulderCamera::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ShoulderCamera::onCameraAngles);
-        NeoForge.EVENT_BUS.addListener(AimObstacleHud::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(com.oldstories.client.camera.WorldToScreen::onRenderLevel);
         // a conversa (docs/CONVERSA.md): a câmera vai até quem fala
         NeoForge.EVENT_BUS.addListener(ConversationCamera::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ConversationCamera::onFov);
@@ -279,6 +279,7 @@ public class OldStoriesClient {
         ClientBridge.meleeHit = com.oldstories.client.melee.ClientMelee::onHit;
         ClientBridge.bossDebug = com.oldstories.client.render.BossDebugRenderer::receive;
         ClientBridge.bossLine = com.oldstories.client.render.BossSpeech::receive;
+        ClientBridge.cue = com.oldstories.client.hud.CueHud::show;
         ClientBridge.releaseFx = FxClient::release;
         ClientBridge.zoneTick = FxClient::zoneTick;
         ClientBridge.projectileTick = FxClient::projectileTick;
@@ -319,6 +320,8 @@ public class OldStoriesClient {
         event.registerAbove(VanillaGuiLayers.HOTBAR, QuestTrackerHud.ID, QuestTrackerHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.WorkshopHud.ID,
                 com.oldstories.client.hud.WorkshopHud::render);                            // modo oficina
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.hud.CueHud.ID,
+                com.oldstories.client.hud.CueHud::render);                                 // o próximo passo, o que faltou, o que ficou pronto
         event.registerAbove(VanillaGuiLayers.HOTBAR, com.oldstories.client.hud.RentalHud.ID,
                 com.oldstories.client.hud.RentalHud::render);                              // cronômetro do aluguel
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, com.oldstories.client.hud.SmithingHud.ID,
@@ -401,6 +404,7 @@ public class OldStoriesClient {
         ClientQuestLog.reset();
         ClientProfessions.reset();
         ClientWorkshop.reset();
+        com.oldstories.client.hud.CueHud.reset();
         ClientRental.reset();
         ClientSmithing.reset();
         ShoulderCamera.reset();

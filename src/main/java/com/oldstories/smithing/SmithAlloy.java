@@ -67,6 +67,24 @@ public record SmithAlloy(ResourceLocation result, int professionLevel, boolean k
             return false;
         }
 
+        /** O desenho do ingrediente: o lingote do metal, o item, ou o primeiro item da tag. */
+        public ItemStack icon() {
+            if (material.isPresent()) {
+                SmithMaterial metal = SmithMaterial.get(material.get());
+                return metal == null ? ItemStack.EMPTY : metal.ores().isEmpty() ? metal.ingot().map(id -> new ItemStack(
+                        SmithMaterial.item(id))).orElse(ItemStack.EMPTY) : new ItemStack(SmithMaterial.item(metal.ores().getFirst()));
+            }
+            if (item.isPresent()) {
+                return new ItemStack(BuiltInRegistries.ITEM.get(item.get()));
+            }
+            if (tag.isPresent()) {
+                for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag.get())) {
+                    return new ItemStack(holder);
+                }
+            }
+            return ItemStack.EMPTY;
+        }
+
         /** O nome do ingrediente: o metal, o item, ou o primeiro item da tag. */
         public Component display() {
             if (material.isPresent()) {

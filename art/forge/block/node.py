@@ -19,7 +19,8 @@ Autoria (o arquivo do bloco em blocks/):
 
     META: name, name_en, kind="node", sound, light (int ou lista por estágio), stages (1..4; o último é o
           maduro, o único que se colhe), arrangements (1..4), weights (padrão todos 1), collision (padrão
-          False), sparkle (partícula de cintilância com ferramenta na mão), loot (entradas da tabela),
+          False), sparkle (partícula de cintilância com ferramenta na mão),
+          rain (efeito V2 que o ponto solta de vez em quando com a chuva caindo nele), loot (entradas da tabela),
           harvest = dict(tool, tier, channel_ticks, xp, sound, fx,
                          profession="oldstories:mining", profession_xp=N  (trava e XP de profissão,
                          docs/OFICIOS_FERRARIA.md 4.3; sem profession, qualquer um colhe),
@@ -280,6 +281,8 @@ def definition_extra(meta, built):
         out["light_stages"] = [int(x) for x in light]
     if meta.get("sparkle"):
         out["sparkle"] = meta["sparkle"]
+    if meta.get("rain"):
+        out["rain"] = meta["rain"]
     return out
 
 
@@ -323,6 +326,8 @@ def harvest_json(name, meta):
                 e.setdefault("fail_loot_table", f"oldstories:harvest/{name}_fail")
             gj["extraction"] = e
         out["gathering"] = gj
+    if h.get("sky"):                                             # nasce sozinho onde cai raio (HarvestSky.java)
+        out["sky"] = dict(h["sky"])
     return out
 
 

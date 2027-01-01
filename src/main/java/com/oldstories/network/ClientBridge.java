@@ -32,6 +32,7 @@ public final class ClientBridge {
     public static volatile Consumer<BossDebugPayload> bossDebug = payload -> {};
     /** Fala de um chefe: o cliente desenha, presa a quem fala. */
     public static volatile Consumer<BossLinePayload> bossLine = payload -> {};
+    public static volatile Consumer<CuePayload> cue = payload -> {};
     /** Tick de uma zona de skill no cliente: o cliente cria e mantém o visual dela. */
     public static volatile Consumer<SpellZone> zoneTick = zone -> {};
     /** Tick de um projétil de skill no cliente: o cliente cria e mantém o visual de voo dele. */

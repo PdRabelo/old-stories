@@ -25,6 +25,9 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
 
+    /** Quando algo foi pousado pela última vez: o mesmo clique segurado não pega de volta. */
+    private long placed = Long.MIN_VALUE / 2;
+
     public AssemblyBenchBlockEntity(BlockPos pos, BlockState state) {
         super(ModWorkshop.BENCH.get(), pos, state);
     }
@@ -39,6 +42,19 @@ public class AssemblyBenchBlockEntity extends BlockEntity {
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
+    }
+
+    public void markPlaced() {
+        placed = level == null ? placed : level.getGameTime();
+    }
+
+    /** O botão ainda está apertado desde que pousou: enquanto seguir assim, a mão vazia não tira nada. */
+    public boolean stillPlacing() {
+        if (level == null || level.getGameTime() - placed > 8) {
+            return false;
+        }
+        markPlaced();
+        return true;
     }
 
     public NonNullList<ItemStack> items() {

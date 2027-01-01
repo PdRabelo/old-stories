@@ -5,6 +5,7 @@ import com.oldstories.client.ClientRental;
 import com.oldstories.client.ui.InterfaceArt;
 import com.oldstories.client.ui.InterfaceArt.Align;
 import com.oldstories.client.ui.InterfaceLayout;
+import com.oldstories.smithing.Station;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -28,15 +29,15 @@ public final class RentalHud {
             return;
         }
         long seconds = (ClientRental.remainingMs() + 999L) / 1000L;
-        Component text = InterfaceArt.body(Component.translatable("hud.oldstories.rental.timer",
-                String.format("%d:%02d", seconds / 60, seconds % 60)));
+        Component text = InterfaceArt.body(Component.literal(String.format("%d:%02d", seconds / 60, seconds % 60)));
         boolean blink = (System.currentTimeMillis() / 500L) % 2 == 0;
         int color = seconds <= 30 && blink ? InterfaceArt.HURT : seconds <= 120 ? InterfaceArt.GOLD : InterfaceArt.LIGHT;
         int[] at = InterfaceLayout.ints("luta.aluguel");
         HudSheet.push(g, HudSheet.TOP);
         int x = HudSheet.left() + at[0];
-        InterfaceArt.sprite(g, "luta/barra", x, at[1], InterfaceArt.width(text) + 20, 22);
-        InterfaceArt.styled(g, text, x + 10, at[1] + 7, color, Align.LEFT);
+        InterfaceArt.sprite(g, "luta/barra", x, at[1], InterfaceArt.width(text) + 42, 26);
+        InterfaceArt.icon(g, Station.ANVIL.icon(), x + 8, at[1] + 4, 18, false);
+        InterfaceArt.styled(g, text, x + 32, at[1] + 9, color, Align.LEFT);
         g.pose().popPose();
     }
 }

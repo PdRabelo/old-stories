@@ -1,0 +1,25 @@
+{
+  "name": "Corisco na chuva",
+  "radius": 0.6,
+  "length": 14,
+  "layers": [
+    {"type": "particle", "name": "raio", "from": 0, "to": 0, "burst": 2, "essential": true,
+     "sprite": "oldstories:corisco_arc", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.24}, "life": [4, 7], "dir": "out", "speed": [0.005, 0.02],
+     "size": [[0, 0.36], [1, 0.3]], "size_var": 0.35, "color": "#fff3cf",
+     "alpha": [[0, 1], [0.6, 0.9], [1, 0]]},
+    {"type": "particle", "name": "raio_dois", "from": 3, "to": 3, "burst": 1,
+     "sprite": "oldstories:corisco_arc", "frames": "random", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.3}, "life": [3, 5], "speed": [0, 0],
+     "size": [[0, 0.28], [1, 0.24]], "color": "#fff3cf", "alpha": [[0, 1], [1, 0]]},
+    {"type": "particle", "name": "clarao", "from": 0, "to": 0, "burst": 1, "sprite": "oldstories:fx_glow",
+     "blend": "additive", "bright": true, "shape": {"kind": "sphere", "radius": 0.05}, "life": [6, 6],
+     "speed": [0, 0], "size": [[0, 0.5], [1, 0.3]], "color": "#f0c470", "alpha": [[0, 0.4], [1, 0]]},
+    {"type": "particle", "name": "faiscas", "from": 0, "to": 0, "burst": 4,
+     "sprite": "oldstories:fx_glow", "blend": "additive", "bright": true,
+     "shape": {"kind": "sphere", "radius": 0.15}, "life": [5, 9], "dir": "out", "speed": [0.05, 0.13],
+     "gravity": 0.03, "size": [[0, 0.045], [1, 0.015]], "color": "#f0c470", "alpha": [[0, 1], [1, 0]]},
+    {"type": "sound", "name": "estalo", "from": 0, "to": 0, "sound": "oldstories:fx.corisco_awake",
+     "volume": 0.55, "pitch_var": 0.1}
+  ]
+}

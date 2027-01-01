@@ -57,7 +57,10 @@ public final class ClientSmithing {
     private static final List<Popup> POPUPS = new ArrayList<>();
 
     /** A nota de uma batida: 0 perfeita, 1 boa, 2 ruim, 3 errou, 4 golpe errado. */
-    public record Popup(float position, int judgment, long at) {}
+    public record Popup(float position, int judgment, boolean edge, long at) {}
+
+    /** Quanto dura o clarão de uma batida. */
+    public static final int POPUP_TICKS = 16;
 
     // mergulho
     private static boolean released;
@@ -224,7 +227,7 @@ public final class ClientSmithing {
 
     private static void judge(int index, int judgment) {
         judged[index] = judgment;
-        POPUPS.add(new Popup(pass.positions().get(index), judgment, Minecraft.getInstance().level.getGameTime()));
+        POPUPS.add(new Popup(pass.positions().get(index), judgment, pass.types().get(index) != 0, Minecraft.getInstance().level.getGameTime()));
         PacketDistributor.sendToServer(new StrikePayload(index, judgment));
     }
 
@@ -284,7 +287,7 @@ public final class ClientSmithing {
     /** As notas das últimas batidas. */
     public static List<Popup> popups() {
         long tick = Minecraft.getInstance().level.getGameTime();
-        POPUPS.removeIf(p -> tick - p.at() > 16);
+        POPUPS.removeIf(p -> tick - p.at() > POPUP_TICKS);
         return POPUPS;
     }
 

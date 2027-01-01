@@ -1,10 +1,11 @@
 package com.oldstories.smithing;
 
+import com.oldstories.player.Cues;
 import com.oldstories.block.QuenchBarrelBlock;
 import com.oldstories.block.QuenchBarrelBlockEntity;
 import com.oldstories.network.BeginQuenchPayload;
 
-import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -58,41 +59,58 @@ public final class Quenching {
         }
     }
 
+    /**
+     * O que levar ao barril para ele servir a uma têmpera deste degrau: o balde d'água, o óleo, o sal, ou o balde vazio
+     * que tira o meio errado. Vazio: o barril já serve.
+     */
+    static ItemStack missing(QuenchBarrelBlock.Medium state, int tier) {
+        QuenchMedium now = QuenchMedium.of(state), need = QuenchMedium.lowestFor(tier);
+        boolean empty = state == QuenchBarrelBlock.Medium.EMPTY || now == null;
+        if (need == null || (!empty && now.tier() >= tier)) {
+            return ItemStack.EMPTY;
+        }
+        boolean brine = need.medium().equals(QuenchBarrelBlock.Medium.BRINE.getSerializedName());
+        if (empty) {
+            return need.medium().equals(QuenchBarrelBlock.Medium.OIL.getSerializedName())
+                    ? new ItemStack(Smithing.item("quench_oil")) : new ItemStack(Items.WATER_BUCKET);
+        }
+        return brine && state == QuenchBarrelBlock.Medium.WATER ? new ItemStack(Smithing.item("salt"))
+                : new ItemStack(Items.BUCKET);
+    }
+
     /** Tenaz com a peça forjada, clique no barril cheio: começa o mergulho. */
     public static void begin(ServerPlayer player, QuenchBarrelBlockEntity barrel, ItemStack tongs) {
-        QuenchBarrelBlock.Medium state = barrel.medium();
-        QuenchMedium medium = QuenchMedium.of(state);
-        if (state == QuenchBarrelBlock.Medium.EMPTY || medium == null) {
-            WorkshopActions.say(player, "oldstories.smithing.barrel_empty", ChatFormatting.GRAY);
-            return;
-        }
+        BlockPos at = barrel.getBlockPos();
         ItemStack piece = Workshop.held(tongs);
         Workpiece work = Workpiece.of(piece);
         SmithMaterial material = work == null ? null : SmithMaterial.get(work.material());
+        QuenchBarrelBlock.Medium state = barrel.medium();
+        QuenchMedium medium = QuenchMedium.of(state);
+        if (state == QuenchBarrelBlock.Medium.EMPTY || medium == null) {
+            Cues.refuse(player, at, missing(state, work == null ? 1 : Smithing.quenchTier(work)));
+            return;
+        }
         if (work == null || material == null || work.step() != Workpiece.Step.FORGED) {
-            WorkshopActions.say(player, "oldstories.smithing.not_forged", ChatFormatting.GRAY);
+            Cues.refuse(player, at, piece);
             return;
         }
         int tier = Smithing.quenchTier(work);
         if (medium.tier() < tier) {
-            QuenchMedium need = QuenchMedium.lowestFor(tier);
-            player.displayClientMessage(Component.translatable("oldstories.smithing.quench_needs",
-                    need == null ? Component.literal("?") : need.displayName()).withStyle(ChatFormatting.GOLD), true);
+            Cues.refuse(player, at, missing(state, tier));
             return;
         }
         float temp = Temperature.of(piece, player.level());
         if (temp < material.work().quenchMin()) {
-            WorkshopActions.say(player, "oldstories.smithing.quench_cold", ChatFormatting.GOLD);
+            Cues.refuse(player, at, piece);
             return;
         }
         if (temp > material.work().quenchMax() && temp <= medium.fireAbove()) {
-            WorkshopActions.say(player, "oldstories.smithing.quench_hot", ChatFormatting.GOLD);
+            Cues.refuse(player, at, piece);
             return;
         }
         boolean fire = temp > medium.fireAbove();
         if (fire) {
             barrel.ignite(medium.fireSeconds(), medium.fireDamage());
-            WorkshopActions.say(player, "oldstories.smithing.oil_fire", ChatFormatting.RED);
         }
         player.swing(InteractionHand.MAIN_HAND, true);
         SmithingSessions.open(player, new Dip(player, barrel.getBlockPos(), medium, fire));
@@ -128,7 +146,6 @@ public final class Quenching {
         if (recipe != null) {
             Smithing.xp(player, recipe.xpFor("quench"));
         }
-        player.displayClientMessage(Component.translatable("oldstories.smithing.quenched", medium.displayName(),
-                Math.round(score * 100)).withStyle(score >= 0.75F ? ChatFormatting.GREEN : ChatFormatting.GOLD), true);
+        Cues.done(player, piece, score, Component.empty());
     }
 }

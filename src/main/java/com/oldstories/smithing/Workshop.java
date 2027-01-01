@@ -4,13 +4,13 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.player.Cues;
 import com.oldstories.OldStories;
 import com.oldstories.block.ForgeHearthBlock;
 import com.oldstories.block.ForgeHearthBlockEntity;
 import com.oldstories.profession.ProfessionManager;
 import com.oldstories.registry.ModDataComponents;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -115,39 +115,51 @@ public final class Workshop {
 
     // --- quem pode usar (6.2)
 
+    /** Por que não pode: o que falta ({@code shown}), ou um cadeado e o nome de quem manda ali ({@code label}). */
+    public record Denial(ItemStack shown, Component label) {
+        static Denial locked(Component who) {
+            return new Denial(ItemStack.EMPTY, who);
+        }
+
+        void tell(ServerPlayer player, BlockPos at) {
+            Cues.refuse(player, at, shown, label);
+        }
+    }
+
     /** Por que o jogador não pode usar a oficina agora, ou null se pode. */
     @Nullable
-    public static Component denial(ServerPlayer player, ForgeHearthBlockEntity core) {
+    public static Denial denial(ServerPlayer player, ForgeHearthBlockEntity core) {
         WorkshopConfig config = WorkshopConfig.get();
         if (!ProfessionManager.has(player, config.profession())) {
-            return Component.translatable("oldstories.workshop.need_profession");
+            return new Denial(new ItemStack(Smithing.item("smith_hammer")), Component.empty());
         }
         if (core.owner() != null && !core.owner().equals(player.getUUID())) {
-            return Component.translatable("oldstories.workshop.owned", core.ownerName());
+            return Denial.locked(Component.literal(core.ownerName()));
         }
-        Component rental = Rentals.denial(player, core);     // oficina de aluguel: só quem tem o contrato (O7)
+        Denial rental = Rentals.denial(player, core);     // oficina de aluguel: só quem tem o contrato (O7)
         if (rental != null) {
             return rental;
         }
         if (core.user() != null && !core.user().equals(player.getUUID())) {
-            return Component.translatable("oldstories.workshop.busy", core.userName());
+            return Denial.locked(Component.literal(core.userName()));
         }
         return null;
     }
 
     /**
-     * O jogador vai usar um bloco ligado a {@code core}: confere o direito de uso (avisa na tela se não pode) e põe
+     * O jogador vai usar um bloco ligado a {@code core}: confere o direito de uso (o cadeado aparece se não pode) e põe
      * o jogador no modo oficina deste núcleo, se ainda não estiver. Uma oficina atende uma pessoa por vez.
      */
     public static boolean claim(ServerPlayer player, ForgeHearthBlockEntity core) {
-        Component denied = denial(player, core);
+        Denial denied = denial(player, core);
         if (denied != null) {
-            player.displayClientMessage(denied.copy().withStyle(ChatFormatting.RED), true);
+            denied.tell(player, core.getBlockPos());
             return false;
         }
         if (!WorkshopSessions.isUsing(player.getUUID(), player.level(), core.getBlockPos())) {
             WorkshopSessions.enter(player, core);
         }
+        WorkshopSessions.touch(player);
         return true;
     }
 
@@ -156,8 +168,7 @@ public final class Workshop {
     public static ForgeHearthBlockEntity claimAt(ServerPlayer player, BlockPos pos) {
         ForgeHearthBlockEntity core = coreFor(player.level(), pos);
         if (core == null) {
-            player.displayClientMessage(Component.translatable("oldstories.workshop.no_hearth",
-                    WorkshopConfig.get().linkRadius()).withStyle(ChatFormatting.GRAY), true);
+            Cues.refuse(player, pos, Station.HEARTH.icon());
             return null;
         }
         return claim(player, core) ? core : null;
@@ -174,8 +185,7 @@ public final class Workshop {
         player.hurt(player.damageSources().hotFloor(), WorkshopConfig.get().piece().burnDamage());
         player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS,
                 0.4F, 1.6F);
-        player.displayClientMessage(Component.translatable("oldstories.workshop.burn")
-                .withStyle(ChatFormatting.GOLD), true);
+        Cues.refuse(player, null, Smithing.item("smith_tongs"));
     }
 
     // --- a tenaz
@@ -216,7 +226,7 @@ public final class Workshop {
         return any;
     }
 
-    /** A tenaz que o jogador tem no inventário (a que segura uma peça vem antes), ou vazio. Para a HUD e as dicas. */
+    /** A tenaz que o jogador tem no inventário (a que segura uma peça vem antes), ou vazio. Para o próximo passo. */
     public static ItemStack anyTongs(net.minecraft.world.entity.player.Player player) {
         ItemStack any = ItemStack.EMPTY;
         for (ItemStack stack : player.getInventory().items) {

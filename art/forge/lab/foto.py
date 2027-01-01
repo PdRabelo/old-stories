@@ -12,6 +12,7 @@
     python -m forge lab foto pagina_teclas      a página das teclas: trocar a tecla, arrastar skills, as duas da mesma tecla
     python -m forge lab foto caderno            o caderno: a página do personagem, a mochila, os atributos e o baú, clicando de verdade
     python -m forge lab foto telas              skills, diário, ofícios, conversa, loja, cartaz, morte e mini-jogos da ferraria
+    python -m forge lab foto ferraria           a oficina sem frases: cada passo do ciclo, a recusa, a espada pronta, a liga
     python -m forge lab foto refino             a bancada do ferreiro: a conversa, cada resultado, a quebra, o conserto (docs/REFINO.md)
     python -m forge lab foto conversa [--shaders]  a conversa: câmera, desfoque, gestos, dano, corredor, janelas (cópia do save ensaio)
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
@@ -1385,6 +1386,202 @@ def _folha(fotos: dict[str, list[str]], nome: str, largura: int = 480) -> None:
     print(f"  folha: {PASTA / f'folha_{nome}.png'}")
 
 
+def ferraria(e: Estudio) -> None:
+    """A oficina sem frases (docs/OFICIOS_FERRARIA.md 6.5): cada passo do ciclo, uma recusa e a espada pronta. As peças entram por comando, na
+    temperatura que a foto pede e sem esfriar."""
+    h = _Hud(e)
+    j, mede = h.j, h.mede
+    e.cmd(f"clear {j}")
+    e.como("oldstories profession learn oldstories:smithing")
+    e.como("oldstories profession setlevel oldstories:smithing 20")
+    BRASEIRO, FOLE, BIGORNA, BARRIL, REBOLO, FORMA, BANCADA = "0 121 4", "2 121 4", "-2 121 3", "3 121 2", "-3 121 1", "-1 121 5", "3 121 0"
+    MEIO = [0.5, 121.9, 4.5]
+
+    def item(nome: str, temp: float = 0, **mais) -> str:
+        partes = [f"oldstories:{k}={v}" for k, v in mais.items()]
+        if temp:
+            partes.append(f"oldstories:temperature={{value:{temp}f,time:0L,cool:0f}}")
+        return f"oldstories:{nome}[{','.join(partes)}]"
+
+    def nbt(nome: str, temp: float = 0, **mais) -> str:
+        partes = [f'"oldstories:{k}":{v}' for k, v in mais.items()]
+        if temp:
+            partes.append(f'"oldstories:temperature":{{value:{temp}f,time:0L,cool:0f}}')
+        return f'{{id:"oldstories:{nome}",count:1,components:{{{",".join(partes)}}}}}'
+
+    def obra(passo: str, forma: float, fase: int) -> str:
+        return (f'{{material:"oldstories:iron",recipe:"oldstories:short_sword",form:{forma}f,step:"{passo}",stage:{fase},'
+                'execution:{strike_score:0.9f,strikes:21,quench_medium:"water",quench_score:0.8f,sharpen_score:0.95f}}')
+
+    def tenaz(dentro: str | None) -> None:
+        e.cmd(f"item replace entity {j} hotbar.0 with oldstories:smith_tongs" + (f"[oldstories:held_piece=[{{slot:0,item:{dentro}}}]]" if dentro else ""))
+
+    def ninho(dentro: str | None) -> None:
+        e.cmd(f"data modify block {BRASEIRO} nest set value {dentro or '{}'}")
+
+    def fogo(calor: float, carvao: float) -> None:
+        e.como(f"oldstories workshop heat {calor}")
+        e.como(f"oldstories workshop coal {carvao}")
+
+    def passo(nome: str, olhar=MEIO, **mais) -> dict:
+        return mede(nome, ticks=mais.pop("ticks", 16), olhar=olhar, **mais)
+
+    for c in ("time set 13500", f"tp {j} 0.5 121 1.0 0 0", f"setblock {BRASEIRO} oldstories:forge_hearth[facing=north]"):
+        e.cmd(c)
+    for n, i in enumerate(("oldstories:smith_tongs", "oldstories:smith_hammer", "oldstories:iron_ingot 3", "charcoal 12", "flint_and_steel",
+                           "raw_iron 8", "leather 2", "water_bucket")):
+        e.cmd(f"item replace entity {j} hotbar.{n} with {i}")
+    time.sleep(6)
+    m = passo("00_sem_oficina", ticks=30, janela=[1920, 1080], camera="first_person")
+    h.confere("entrou na oficina", not m["combate"], m["combate"])
+    for onde, bloco in ((FOLE, "forge_bellows[facing=north]"), (BIGORNA, "kingdom_anvil"), (BARRIL, "quench_barrel"), (REBOLO, "grindstone_wheel"),
+                        (FORMA, "ingot_mold"), (BANCADA, "assembly_bench")):
+        r = e.cmd(f"setblock {onde} oldstories:{bloco}")
+        h.confere(f"{bloco} no lugar", "Changed" in r or "alter" in r.lower(), r.strip()[:80])
+    fogo(0, 0)
+    passo("01_carvao", ticks=50)
+    fogo(0, 10)
+    passo("02_acender")
+    fogo(35, 9)
+    passo("03_comecar")
+    ninho(nbt("crucible", crucible='{items:{"minecraft:raw_iron":1}}'))
+    passo("04_minerio")
+    cheio = nbt("crucible", 40, crucible='{items:{"minecraft:raw_iron":2}}')
+    ninho(cheio)
+    fogo(45, 8)
+    passo("05_fole")
+    fogo(95, 8)
+    passo("06_derretendo", ticks=10)
+    liquido = nbt("crucible", 82, crucible='{items:{},molten:1b,material:"oldstories:iron"}')
+    ninho(liquido)
+    passo("07_pegar")
+    ninho(None)
+    tenaz(liquido)
+    passo("08_despejar")
+    tenaz(None)
+    ninho(nbt("iron_ingot", 25))
+    fogo(90, 7)
+    passo("09_esquentando", ticks=10)
+    ninho(None)
+    barra = nbt("workpiece", 72, workpiece=obra("cast", 55, 2))
+    tenaz(barra)
+    passo("10_a_bigorna")
+    tenaz(None)
+    e.cmd(f"data modify block {BIGORNA} piece set value {barra}")
+    passo("11_martelar")
+    passo("11_martelar_de_perto", olhar=[-1.5, 121.9, 3.5])
+    e.cmd(f"data modify block {BIGORNA} piece set value {nbt('workpiece', 20, workpiece=obra('cast', 55, 2))}")
+    e.cmd(f"item replace entity {j} hotbar.1 with oldstories:smith_hammer")
+    passo("12_fria")
+    e.foto("12_recusa", clicar=["key.hotbar.2", "key.use"], olhar=(-1.5, 121.9, 3.5), ticks=5)
+    e.cmd(f"data modify block {BIGORNA} piece set value {{}}")
+    forjada = nbt("workpiece", 55, workpiece=obra("forged", 100, 3))
+    tenaz(forjada)
+    passo("13_barril_vazio")
+    e.cmd(f"setblock {BARRIL} oldstories:quench_barrel[medium=water]")
+    passo("14_mergulho", ticks=30, olhar=[2.0, 121.9, 3.5])
+    tenaz(nbt("workpiece", workpiece=obra("quenched", 100, 3)))
+    passo("15_amolar")
+    pronta = nbt("workpiece", workpiece=obra("sharpened", 100, 3))
+    tenaz(pronta)
+    passo("16_a_bancada")
+    e.foto("16_pousar", clicar=["key.hotbar.1", "key.use"], olhar=(3.5, 121.95, 0.5), ticks=14)
+    passo("17_materiais", olhar=[3.0, 121.9, 1.0])
+    e.foto("17_couro", clicar=["key.hotbar.7", "key.use"], olhar=(3.5, 121.95, 0.5), ticks=14)
+    e.cmd(f"item replace entity {j} hotbar.6 with oak_planks 4")
+    e.foto("18_tabua", clicar=["key.use"], olhar=(3.5, 121.95, 0.5), ticks=14)
+    e.foto("19_pronta", clicar=["key.hotbar.2", "key.use"], olhar=(3.5, 121.95, 0.5), ticks=16)
+    # a liga: agachado, e a que ele não conhece
+    ninho(nbt("crucible", crucible='{items:{"minecraft:raw_iron":3,"minecraft:charcoal":1},alloy:1b}'))
+    passo("20_liga_sem_esboco")
+    e.como("oldstories smithing learn alloy oldstories:steel")
+    e.como("oldstories profession setlevel oldstories:smithing 10")
+    passo("21_liga_sem_nivel")
+    e.como("oldstories profession setlevel oldstories:smithing 20")
+    ninho(nbt("crucible", crucible='{items:{"minecraft:raw_iron":2},alloy:1b}'))
+    passo("21_liga")
+    ninho(None)
+    # de costas para o próximo passo
+    tenaz(barra)
+    passo("22_de_costas", olhar=[0.5, 122.5, -9.0])
+    # os mini-jogos, com a espada se enchendo ao lado
+    tenaz(None)
+    e.cmd(f"data modify block {BIGORNA} piece set value {barra}")
+    passo("23_antes")
+    e.foto("23_passada", ferraria="passada", olhar=(-1.5, 121.9, 3.5), ticks=33)
+    e.foto("23_perfeita", clicar=["key.attack"], ticks=3)
+    e.foto("23_errou", ticks=22)
+    e.foto("23_fim", ferraria="fim")
+    e.foto("24_mergulho", ferraria="mergulho", teclas=["key.use"], ticks=6)
+    e.foto("24_fim", ferraria="fim", teclas=[])
+    e.cmd("time set 6000")
+    h.fim()
+
+
+def corisco(e: Estudio) -> None:
+    """A drusa de corisco (docs/REFINO.md 2): de perto, a 8 e a 16 blocos, de noite, estalando na chuva, sem o ofício e colhida."""
+    h = _Hud(e)
+    j, mede = h.j, h.mede
+    PONTO = "oldstories:corisco_druse"
+    for c in ("weather clear", "fill -14 120 -14 14 120 20 grass_block", "fill -2 120 3 2 120 6 stone", f"clear {j}", "time set 6000",
+              f"item replace entity {j} hotbar.0 with oldstories:harvest_pick",
+              *(f"setblock {p} {PONTO}[facing={f}]" for p, f in (("0 121 4", "north"), ("-2 121 4", "east"), ("2 121 5", "south"), ("1 121 11", "west"),
+                                                                ("-3 121 16", "north")))):
+        e.cmd(c)
+    time.sleep(5)
+    mede("30_dia", ticks=20, olhar=[0, 121.2, 4.5], janela=[1920, 1080], camera="first_person")
+    e.cmd(f"tp {j} 0.5 121 2.4 0 40")
+    mede("31_perto", ticks=16, olhar=[0.5, 121.3, 4.5])
+    e.cmd(f"tp {j} -1.5 121 2.4 0 40")
+    mede("31_perto_b", ticks=16, olhar=[-1.5, 121.3, 4.5])
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    e.cmd("time set 18000")
+    mede("32_noite", ticks=20, olhar=[0.5, 121.4, 6.0])
+    e.cmd("time set 9000")
+    print("  bioma:", e.cmd("fillbiome -14 116 -14 14 140 20 minecraft:plains").strip()[:90], flush=True)   # o do laboratório não tem chuva
+    e.cmd("weather rain")
+    time.sleep(6)
+    for n in range(10):                                          # o estalo é por sorteio: em dez fotos, alguma pega
+        mede(f"33_chuva_{n}", ticks=22, olhar=[0.5, 121.3, 5.0])
+    e.cmd("weather clear")
+    e.cmd("time set 6000")
+    e.cmd(f"tp {j} 0.5 121 2.4 0 40")
+    e.como("oldstories profession forget oldstories:mining")
+    time.sleep(4)
+    e.foto("34_sem_oficio", clicar=["key.use"], olhar=(0.5, 121.3, 4.5), ticks=5)
+    e.como("oldstories profession learn oldstories:mining")
+    e.foto("35_colhendo", clicar=["key.use"], olhar=(0.5, 121.3, 4.5), ticks=25)
+    e.foto("36_colheu", olhar=(0.5, 121.3, 4.5), ticks=24)
+    time.sleep(2)
+    fica = "passed" in e.cmd(f"execute if block 0 121 4 {PONTO}")
+    h.confere("colheu e sumiu", not fica, fica)
+    tem = e.cmd(f"clear {j} oldstories:corisco 0")
+    print("  na mochila:", tem.strip()[:90], "(o rendimento pode dar nada)", flush=True)
+    # nasce sozinha: um morro longe do jogador, e um raio
+    # (o servidor do laboratório enxerga 6 chunks: o cume fica a 4, dentro do alcance e com a vizinhança carregada)
+    for c in ("fill 48 120 0 79 120 31 stone", *(f"fill {48 + 2 * n} {121 + n} {2 * n} {79 - 2 * n} {121 + n} {31 - 2 * n} grass_block" for n in range(8))):
+        e.cmd(c)
+    time.sleep(3)
+    h.confere("olha o mapa de novo", "nknown" not in (ordem := e.como("oldstories harvest resow")) and "ncorrect" not in ordem, ordem.strip()[:80])
+    time.sleep(12)
+    achou = e.como("oldstories harvest sky")
+    h.confere("o cume tem drusa", any(48 <= int(x) <= 79 for x in re.findall(r"(-?\d+), 129, -?\d+", achou)), achou.strip()[:160])
+    e.cmd(f"tp {j} 58.5 129 15.5 -90 20")
+    mede("38_cume", ticks=30, olhar=[63.5, 129.3, 15.5])
+    e.cmd(f"tp {j} 0.5 121 2.4 0 40")
+    time.sleep(3)
+    for n in range(4):
+        e.como("oldstories harvest resow")
+        e.cmd(f"summon lightning_bolt 0 121 {7 + n}")
+        time.sleep(1.5)
+        achou = e.como("oldstories harvest sky")
+        if not achou.strip().startswith("0"):
+            break
+    h.confere("o raio deixou uma drusa", "121" in achou, achou.strip()[:120])
+    mede("37_raio", ticks=20, olhar=[0.5, 121.3, 7.5])
+    h.fim()
+
+
 def refino(e: Estudio) -> None:
     """A bancada do refino, clicando de verdade: aberta pela conversa, cada resultado com o sorteio decidido, a quebra e o conserto."""
     h = _Hud(e)
@@ -1816,7 +2013,8 @@ def conversa(e: Estudio) -> None:
 
 
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
-         "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa, "refino": refino}
+         "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa, "refino": refino,
+         "ferraria": ferraria, "corisco": corisco}
 
 
 # As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).

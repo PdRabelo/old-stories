@@ -2,6 +2,7 @@ package com.oldstories.smithing;
 
 import java.util.function.Consumer;
 
+import com.oldstories.player.Cues;
 import com.oldstories.block.AnvilBlock;
 import com.oldstories.block.AnvilBlockEntity;
 import com.oldstories.block.ForgeHearthBlockEntity;
@@ -9,9 +10,7 @@ import com.oldstories.block.IngotMoldBlockEntity;
 import com.oldstories.block.QuenchBarrelBlock;
 import com.oldstories.block.QuenchBarrelBlockEntity;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -70,14 +69,13 @@ public final class WorkshopActions {
         if (!tongs && !igniter && Smelting.forCrucible(nest.nest(), stack, sneaking)) {
             Smelting.addIngredient(sp, nest, stack, sneaking);  // minério de pé; carvão e lingote agachado (liga)
         } else if (tongs) {
-            withTongs(sp, stack, nest.nest(), nest::setNest, at, "oldstories.workshop.nest_empty",
-                    "oldstories.workshop.nest_full");
+            withTongs(sp, stack, nest.nest(), nest::setNest, at);
         } else if (fuel) {
             if (core.addCoal()) {
                 stack.consume(1, player);
                 level.playSound(null, at, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.6F, 0.8F);
             } else {
-                say(sp, "oldstories.workshop.coal_full", ChatFormatting.GRAY);
+                Cues.refuse(sp, at, stack);
             }
         } else if (igniter) {
             switch (core.ignite()) {
@@ -90,11 +88,11 @@ public final class WorkshopActions {
                     level.playSound(null, at, stack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE
                             : SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1F, 1F);
                 }
-                case NO_COAL -> say(sp, "oldstories.workshop.no_coal", ChatFormatting.GRAY);
-                case ALREADY -> say(sp, "oldstories.workshop.already_lit", ChatFormatting.GRAY);
+                case NO_COAL -> Cues.refuse(sp, at, Items.CHARCOAL);
+                case ALREADY -> Cues.refuse(sp, at, stack);
             }
         } else if (ore) {
-            Smelting.addIngredient(sp, nest, stack, sneaking);  // sem cadinho no ninho: a mensagem de pôr o cadinho
+            Smelting.addIngredient(sp, nest, stack, sneaking);  // sem cadinho no ninho: é o cadinho que falta
         } else if (Workshop.isHot(stack, level)) {
             Workshop.burn(sp);
         } else if (nest.nest().isEmpty()) {
@@ -102,14 +100,14 @@ public final class WorkshopActions {
             stack.consume(1, player);
             Workshop.tongsSound(level, at);
         } else {
-            say(sp, "oldstories.workshop.nest_full", ChatFormatting.GRAY);
+            Cues.refuse(sp, at, stack);
         }
         return ItemInteractionResult.CONSUME;
     }
 
     /**
-     * Clique de mão vazia no braseiro: pega a peça fria do ninho, ou mostra o calor e o carvão. Agachado, com o
-     * cadinho ainda sem derreter, tira os ingredientes dele (5.2).
+     * Clique de mão vazia no braseiro: pega a peça fria do ninho. Agachado, com o cadinho ainda sem derreter, tira os
+     * ingredientes dele (5.2).
      */
     public static InteractionResult hearthHand(Level level, BlockPos pos, Player player) {
         if (player.isSpectator() || !player.getMainHandItem().isEmpty()) {
@@ -136,15 +134,11 @@ public final class WorkshopActions {
         ItemStack auto = Workshop.autoTongsFor(sp, nest.nest());
         if (!auto.isEmpty()) {
             if (Workshop.claim(sp, core)) {
-                withTongs(sp, auto, nest.nest(), nest::setNest, nest.getBlockPos(), "oldstories.workshop.nest_empty",
-                        "oldstories.workshop.nest_full");
+                withTongs(sp, auto, nest.nest(), nest::setNest, nest.getBlockPos());
             }
             return InteractionResult.CONSUME;
         }
         if (nest.nest().isEmpty()) {
-            WorkshopConfig.Coal c = WorkshopConfig.get().coal();
-            sp.displayClientMessage(Component.translatable("oldstories.workshop.status", Math.round(core.heat()),
-                    String.format("%.1f", core.coal()), Math.round(c.max())).withStyle(ChatFormatting.GOLD), true);
             return InteractionResult.CONSUME;
         }
         if (Workshop.claim(sp, core)) {
@@ -191,8 +185,7 @@ public final class WorkshopActions {
                 Forging.hammer(sp, block, anvil, pos, state);
             }
         } else if (tongs) {
-            withTongs(sp, stack, anvil.piece(), anvil::setPiece, pos, "oldstories.workshop.anvil_empty",
-                    "oldstories.workshop.anvil_full");
+            withTongs(sp, stack, anvil.piece(), anvil::setPiece, pos);
         } else if (Workshop.isHot(stack, level)) {
             Workshop.burn(sp);
         } else {
@@ -219,8 +212,7 @@ public final class WorkshopActions {
         ItemStack auto = Workshop.autoTongsFor(sp, anvil.piece());
         if (!auto.isEmpty()) {
             if (Workshop.claimAt(sp, pos) != null) {
-                withTongs(sp, auto, anvil.piece(), anvil::setPiece, pos, "oldstories.workshop.anvil_empty",
-                        "oldstories.workshop.anvil_full");
+                withTongs(sp, auto, anvil.piece(), anvil::setPiece, pos);
             }
             return InteractionResult.CONSUME;
         }
@@ -252,9 +244,9 @@ public final class WorkshopActions {
         if (!held.isEmpty()) {
             Smelting.pour(sp, stack, mold);
         } else if (mold.isEmpty()) {
-            say(sp, "oldstories.smithing.mold_empty", ChatFormatting.GRAY);
+            Cues.refuse(sp, pos, stack);
         } else if (mold.isLiquid()) {
-            say(sp, "oldstories.smithing.mold_liquid", ChatFormatting.GOLD);
+            Cues.refuse(sp, pos, stack);
         } else {
             Workshop.hold(stack, mold.take());
             Workshop.tongsSound(level, pos);
@@ -327,7 +319,7 @@ public final class WorkshopActions {
             Quenching.begin(sp, barrel, stack);
         } else if (water || oil) {
             if (medium != QuenchBarrelBlock.Medium.EMPTY) {
-                say(sp, "oldstories.smithing.barrel_full", ChatFormatting.GRAY);
+                Cues.refuse(sp, pos, stack);
             } else {
                 barrel.fill(water ? QuenchBarrelBlock.Medium.WATER : QuenchBarrelBlock.Medium.OIL);
                 if (water) {
@@ -339,7 +331,7 @@ public final class WorkshopActions {
             }
         } else if (salt) {
             if (medium != QuenchBarrelBlock.Medium.WATER) {
-                say(sp, "oldstories.smithing.salt_needs_water", ChatFormatting.GRAY);
+                Cues.refuse(sp, pos, Items.WATER_BUCKET);
             } else {
                 barrel.fill(QuenchBarrelBlock.Medium.BRINE);
                 stack.consume(1, player);
@@ -356,8 +348,7 @@ public final class WorkshopActions {
     }
 
     /**
-     * Mão vazia no barril: a tenaz automática mergulha a peça forjada; sem peça, o barril diz para que o meio dele
-     * serve (a têmpera é progressão: água, depois óleo, depois salmoura).
+     * Mão vazia no barril: a tenaz automática mergulha a peça forjada; sem peça, o barril vazio pede água.
      */
     public static InteractionResult barrelHand(Level level, BlockPos pos, Player player) {
         if (player.isSpectator() || !player.getMainHandItem().isEmpty()
@@ -381,9 +372,9 @@ public final class WorkshopActions {
             }
             return InteractionResult.CONSUME;
         }
-        QuenchBarrelBlock.Medium medium = barrel.medium();
-        say(sp, medium == QuenchBarrelBlock.Medium.EMPTY ? "oldstories.smithing.barrel_uses"
-                : "oldstories.quench_medium." + medium.getSerializedName() + ".use", ChatFormatting.GRAY);
+        if (barrel.medium() == QuenchBarrelBlock.Medium.EMPTY) {
+            Cues.refuse(sp, pos, Items.WATER_BUCKET);
+        }
         return InteractionResult.CONSUME;
     }
 
@@ -396,18 +387,18 @@ public final class WorkshopActions {
 
     /** Tenaz cheia pousa no lugar vazio; tenaz vazia pega do lugar com peça. */
     private static void withTongs(ServerPlayer player, ItemStack tongs, ItemStack slot, Consumer<ItemStack> setSlot,
-            BlockPos pos, String emptyKey, String fullKey) {
+            BlockPos pos) {
         ItemStack held = Workshop.held(tongs);
         if (!held.isEmpty()) {
             if (!slot.isEmpty()) {
-                say(player, fullKey, ChatFormatting.GRAY);
+                Cues.refuse(player, pos, held);
                 return;
             }
             setSlot.accept(held);
             Workshop.hold(tongs, ItemStack.EMPTY);
         } else {
             if (slot.isEmpty()) {
-                say(player, emptyKey, ChatFormatting.GRAY);
+                Cues.refuse(player, pos, tongs);
                 return;
             }
             Workshop.hold(tongs, slot.copy());
@@ -427,9 +418,5 @@ public final class WorkshopActions {
         setSlot.accept(ItemStack.EMPTY);
         player.setItemInHand(InteractionHand.MAIN_HAND, piece);
         player.level().playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.3F, 0.9F);
-    }
-
-    static void say(ServerPlayer player, String key, ChatFormatting color) {
-        player.displayClientMessage(Component.translatable(key).withStyle(color), true);
     }
 }

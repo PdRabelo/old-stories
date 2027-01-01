@@ -1,8 +1,8 @@
 # Refino, sorte nos itens e armaduras
 
-> **Estado (2026-12-31): a R1 está no jogo** (refino no ferreiro NPC, peça quebrada e conserto, conferidos por foto no laboratório; falta o teste do
-> usuário). Corisco e Fragmento existem como itens, mas **nada no mundo os entrega ainda** (R2). As seções 4 (jogador ferreiro) e 6 são desenho aprovado
-> em linhas gerais, sem código. A ordem está na seção 8 e o roteiro de teste na 9.
+> **Estado (2026-12-31): R1 e R2 estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. O **Fragmento do Império** existe como item,
+> mas ainda não cai de lugar nenhum (seção 3). As seções 4 (jogador ferreiro) e 6 são desenho aprovado em linhas gerais, sem código. A ordem está
+> na seção 8 e o roteiro de teste na 9.
 
 **Decidido pelo usuário em 2026-12-31:**
 1. **Corisco** refina os tiers 0 a 3. Tiers 4 e 5 pedem a **Brasa Funda**, a criar. **Nada do Véu** em equipamento antes de níveis muito mais altos; a Espada Curta de Ferro Velado (tier 2) foi apagada.
@@ -67,12 +67,24 @@ O Mago ganha mais porque o cajado pesa mais no dano dele.
 
 | Itens | Minério | Onde |
 |---|---|---|
-| Tiers 0 a 3 (0 = as armas do vau) | **Corisco** | drusas em topo de morro, árvore partida e pedra exposta: onde cai raio (R2) |
+| Tiers 0 a 3 (0 = as armas do vau) | **Corisco** | drusas em topo de morro e onde um raio bateu |
 | Tiers 4 e 5 | **Brasa Funda** (nome aprovado), drusa vermelho-escura, ainda morna, do fundo de mina velha | a criar |
 
 - **Corisco** é crendice de verdade: a pedra que o povo diz que desce com o raio e guarda em casa contra tempestade. É simples, é da roça e parece
   mágico sem explicar nada. Drusa pequena e escura, com um risco claro por dentro que acende quando chove.
-- Coleta de mineração nível 1, para o começo do jogo já ter refino. Também cai pouco de mob de pedra (gárgulas).
+- Coleta de mineração nível 1, para o começo do jogo já ter refino. Cair pouco de mob de pedra (gárgulas) fica para a R3, com os outros drops.
+
+**A drusa (`corisco_druse`, pronta).** Pedra escura rachada, com o raio preso no miolo. Dá de 1 a 2 por vez, vezes o rendimento do mineiro, e renasce em 7 a 12
+minutos por perto.
+
+- **Onde nasce, sem ninguém pôr:** o jogo olha cada pedaço do mapa uma vez, longe dos jogadores. Cume a céu aberto, 4 blocos acima de quase tudo em volta,
+  tem 60% de chance de ter uma, com pelo menos 56 blocos entre duas. A mesma semente dá sempre os mesmos lugares. Cidade e lote ficam de fora.
+  Conta sobre o terreno exportado em 2026-12-31 (só relevo, sem casas): 41 cumes na Campina, 14 a 22 drusas por semente; quatro a menos de 260 blocos do
+  centro. Para mudar: `chance`, `spacing` e `drop`.
+- **Raio de verdade também deixa uma** onde bateu (70%, mesma distância mínima). Quem viu o raio cair e foi olhar aprendeu a regra sozinho.
+- **Na chuva ela estala** e solta fagulha: dá para achar pelo ouvido.
+- Tudo em `harvest_node/corisco_druse.json`, campo `sky`; o código é `HarvestSky`. Comandos (GM): `/oldstories harvest sky` lista as mais próximas,
+  `/oldstories harvest resow` olha o mapa de novo (chunk recém-gerado já é olhado sozinho, mesmo com a pasta `data` de antes).
 
 ## 3. O item que poupa a peça: Fragmento do Império
 Um caco de obra imperial. O que o Antigo Império fez não muda nem se gasta (GDD §3): a quebra é de mil anos e parece de hoje. Posto no fogo com a arma, ele
@@ -176,8 +188,8 @@ A forja ainda não faz armadura. O primeiro passo é uma peça piloto (o Couro d
 | Etapa | O quê | Estado |
 |---|---|---|
 | R1 | Refino no jogo: `refine/*.json`, conta nos números, peça quebrada e conserto, ferreiro NPC e a tela; medida no laboratório | **feita 2026-12-31**, aguarda o teste no jogo |
-| R2 | Drusa de Corisco: ponto de coleta, mineração nível 1, pontos no mundo; de onde sai o Fragmento | a fazer |
-| R3 | Sorteio de qualidade e bônus no drop, no baú e na forja; ficha do item | a fazer |
+| R2 | Drusa de Corisco: ponto de coleta, mineração nível 1, nasce nos cumes e onde cai raio | **feita 2026-12-31**, aguarda o teste no jogo |
+| R3 | Sorteio de qualidade e bônus no drop, no baú e na forja; ficha do item; de onde caem o Fragmento e o Corisco de gárgula | a fazer |
 | R4 | A Têmpera de Corisco do jogador ferreiro | a fazer |
 | R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto | a fazer |
 
@@ -191,6 +203,9 @@ Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstor
 5. O mesmo **com** o Fragmento: na falha, a peça fica em +7 e o Fragmento some?
 6. `/oldstories refine break` com a arma na mão, tenha outra igual e conserte na bancada.
 7. O som das marteladas e de cada resultado, e se três marteladas cansam na décima vez.
+8. **A drusa:** aprenda a minerar com o ferreiro, ande pelos morros (ou `/oldstories harvest sky` e vá até uma) e colha com a picareta. Dá para ver de longe
+   que aquilo é diferente de uma pedra?
+9. `/weather rain`: ela estala e acende? `/weather thunder` e espere, ou `/summon lightning_bolt ~20 ~ ~`: fica uma drusa onde bateu (7 em cada 10)?
 
 Comandos (GM): `/oldstories refine open | set <n> | break`. No laboratório, `/lab refino <0–100>` fixa o sorteio e `forge lab balanco ... --refino N` luta com
 todas as armas em +N.

@@ -324,6 +324,16 @@ public final class InterfaceArt {
         g.pose().popPose();
     }
 
+    /** O item numa cor: com transparência é o vulto do que falta, em vermelho é o que não dá. */
+    public static void tinted(GuiGraphics g, ItemStack stack, int x, int y, int size, int argb) {
+        g.flush();
+        blend();
+        RenderSystem.setShaderColor((argb >> 16 & 255) / 255F, (argb >> 8 & 255) / 255F, (argb & 255) / 255F, (argb >>> 24) / 255F);
+        icon(g, stack, x, y, size, false);
+        g.flush();
+        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+    }
+
     /** O desenho da skill sem a moldura do item: na luta quem emoldura é a casa. */
     public static void skill(GuiGraphics g, ResourceLocation icon, int x, int y, int size) {
         TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(icon.withPrefix("item/"));

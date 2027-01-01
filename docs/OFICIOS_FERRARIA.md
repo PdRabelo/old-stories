@@ -24,7 +24,7 @@ sem ensinar, nada de dosar ou adivinhar. **Cada tier novo acrescenta no máximo 
 | Assunto | Decisão |
 |---|---|
 | Profissões por pessoa | **1 de coleta** (mineiro, herbalista, pescador, lenhador…) + **1 de ofício** (ferreiro, cartógrafo, encantador, boticário…) |
-| Quem mexe na estação | Só quem tem o ofício **e** o direito de uso (dono ou contrato). Os outros recebem "Você não sabe usar isso" ou "Em uso por Fulano" |
+| Quem mexe na estação | Só quem tem o ofício **e** o direito de uso (dono ou contrato). Para os outros, o bloco recusa: o martelo em vermelho, ou um cadeado com o nome de quem usa (6.5) |
 | Mini-jogo | **Ritmo de verdade**: errar baixa a qualidade. A peça **nunca racha** (tensão fora, 2026-12-05) |
 | Aluguel | **15 min de tempo real**, cronômetro **na tela do jogador** (HUD), não no bloco |
 | Tempo acaba no meio | A peça esfria e vai pro **penhor** do ferreiro; dá pra **prorrogar** pagando |
@@ -214,15 +214,15 @@ errar a mistura.
 - O **braseiro é o núcleo**. Fole, bigorna, barril, rebolo, bancada e lingoteira a até **8 blocos** dele (raio em
   JSON, O5b-1) se **ligam automaticamente** quando colocados. Cada bloco se liga a um núcleo só, o mais próximo.
 - Uma oficina sem fole não esquenta acima de "brasa". Sem bigorna não forja. Os outros blocos só fazem falta na
-  etapa deles. A oficina funciona com o que tem e avisa o que falta.
+  etapa deles. A oficina funciona com o que tem; o que falta aparece em vermelho na placa (6.5).
 - **Qualidade da oficina**: cada bloco tem um nível de equipamento (oficina alugada = básica). Isso entra na nota
   (seção 9). Melhorar a oficina do lote é progressão de casa (GDD §15).
 
 ### 6.2 Direito de uso
 
 - **Oficina própria**: dono do lote e quem ele autorizar com o mesmo ofício.
-- **Oficina alugada**: só quem tem o contrato ativo. Os outros veem "Em uso por Fulano (faltam ~7 min)".
-- Sem o ofício: "Você não sabe usar isso", com ou sem contrato.
+- **Oficina alugada**: só quem tem o contrato ativo. Os outros veem o cadeado com o nome de quem usa e o tempo.
+- Sem o ofício: o martelo de ferreiro em vermelho, com ou sem contrato.
 - Uma oficina atende **uma pessoa por vez**, sem exceção.
 
 ### 6.3 Calor e carvão
@@ -232,7 +232,7 @@ errar a mistura.
 - **Cada bombeada** no fole sobe o calor e gasta uma fração de carvão. **Sem carvão, o fole só levanta cinza**.
 - **Ritmo no fole**: bombear com o fole todo aberto dá um **sopro cheio** (sobe mais). Bombear afobado dá
   sopros curtos. Sem cooldown artificial: o próprio ciclo do fole é o limite.
-- O calor aparece no fogo (4 estados), no som e, se o jogador quiser, numa barrinha discreta.
+- O calor aparece no fogo (4 estados), no som e na régua da placa, na cor do metal àquela temperatura.
 
 ### 6.4 Modo oficina
 
@@ -241,8 +241,29 @@ errar a mistura.
 - **A hotbar vira ferramentas**, como o modo de combate faz com as skills: tenaz, martelo, e espaço pra peça e
   carvão. Cada slot usa **a melhor ferramenta do inventário**. Numa oficina alugada, o que faltar vem das
   ferramentas da casa.
+- **O que o próximo passo pede vem da mochila sozinho** (minério, couro, pederneira) para um lugar vazio da barra, de 5 a 9, e volta ao sair.
 - A câmera **fica livre** enquanto o jogador anda entre os blocos. Só na bigorna, durante uma passada (seção
   8.2), ela **aproxima e trava** na peça, e solta quando a passada acaba.
+
+### 6.5 Sem nenhuma frase (2026-12-31)
+
+O usuário reprovou o texto de "próximo passo" e as mensagens de aviso: a mecânica se explica por aparência, cor, forma e animação. Não há frase na
+oficina nem na coleta; `test_oficina.py` guarda a regra. O aluguel ainda manda recado de conta e prazo, porque é contrato, não mecânica.
+
+| O que o jogador precisa saber | Como aparece |
+|---|---|
+| Onde é o próximo clique | uma casa flutua sobre o bloco certo e balança; fora da vista, encosta na beira da tela e aponta |
+| O que fazer lá | a ferramenta dentro da casa **faz o gesto**: o martelo bate, o fole achata, a peça mergulha, o cadinho entorna. O lugar da barra com ela acende |
+| Se está na hora | a régua de calor com a faixa boa emoldurada; dentro dela, a moldura pulsa |
+| Quanto falta de material | cada ingrediente uma vez: aceso se já entrou, só o vulto se falta |
+| O que a peça vai ser | a arma pronta em vulto, que se enche de baixo para cima com a forma |
+| Que não deu | o que faltava, em vermelho, treme sobre o bloco clicado (com o nível, se for nível) |
+| Como cada golpe saiu | clarão com raios (perfeito), anel (bom), anel apagado (ruim), X (errou). O mouse desenhado diz o botão |
+| Como a peça ficou | o item com uma barra na cor da nota |
+| Fogo e carvão | na placa: a régua do fogo e oito carvões, na cor do fogo, que se gastam |
+
+O servidor decide o passo (`WorkshopSteps` monta um `WorkshopStep`), e o cliente desenha (`WorkshopMarker`, `WorkshopHud`, `CueHud`). Recusa e
+resultado saem de `player/Cues`, que qualquer sistema pode usar. Botão segurado não pega de volta da bancada o que acabou de pousar.
 
 ## 7. A peça em obra
 
@@ -312,7 +333,7 @@ Sem escória e sem raspador desde a O5b-2.
 - Com a peça na forma final e na janela de têmpera (cor certa), a tenaz mergulha no barril. O jogador **segura**
   o botão. O chiado e o vapor mudam e ele **solta no momento certo** (janela larga ou estreita conforme DES).
 - O **meio é progressão, não escolha** (O5b-4): cada meio tem um degrau, e a peça pede o maior entre o degrau da
-  receita e o do material. Ela aceita esse meio ou um acima ("Esta peça pede têmpera em óleo").
+  receita e o do material. Ela aceita esse meio ou um acima; com o meio errado, o marcador pede o balde certo.
 
 | Meio | Degrau | Quem pede |
 |---|---|---|
@@ -555,6 +576,9 @@ mexendo no bloco, na arte e na ficha. A lista do que falta mora na ficha, na se�
   testada com um comando de GM que dá a posse.
 
 ## 18. Estado
+
+> **2026-12-31: a oficina sem frases (6.5).** As mensagens e o "próximo passo" escrito que os roteiros abaixo citam não existem mais: no lugar deles há o
+> marcador, a recusa em vermelho e a peça se enchendo. Compilado e conferido por foto (`python -m forge lab foto ferraria`); falta o teste do usuário.
 
 - 2026-11-28: O0 escrita e aprovada.
 - 2026-11-28: **O1 escrita, Java sem compilar; aguarda o teste no jogo.**

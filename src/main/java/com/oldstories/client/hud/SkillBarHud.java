@@ -312,6 +312,12 @@ public final class SkillBarHud {
             if (i < roles.length && !stack.is(roles[i].tag)) {     // a ferramenta que falta na oficina
                 veil(g, x, y, size, 1F, VEIL_MISSING);
             }
+            if (ClientWorkshop.isActive() && WorkshopMarker.wants(stack)) {     // o que o próximo clique pede
+                g.pose().pushPose();
+                g.pose().translate(0, 0, OVER_ITEM);
+                InterfaceArt.sprite(g, "luta/acesa", x - 8, y - 8, size + 16, size + 16);       // a moldura fica na beira: o item aparece
+                g.pose().popPose();
+            }
             if (i == player.getInventory().selected) {
                 over(g, "luta/aperto", x, y, size);
             }

@@ -1,14 +1,15 @@
 package com.oldstories.client.hud;
 
 import com.oldstories.client.ClientSmithing;
+import com.oldstories.client.ClientWorkshop;
 import com.oldstories.client.ui.InterfaceArt;
 import com.oldstories.client.ui.InterfaceArt.Align;
 import com.oldstories.client.ui.InterfaceLayout;
+import com.oldstories.smithing.WorkshopStep;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /** Os mini-jogos da ferraria na tela, no metal da luta: os alvos da passada, a tecla do mergulho e o ângulo do rebolo. */
@@ -51,11 +52,44 @@ public final class SmithingHud {
                     cy + InterfaceLayout.number("ferraria.mouse_dy"), InterfaceArt.LIGHT);
         }
         for (ClientSmithing.Popup popup : ClientSmithing.popups()) {
-            int rise = (int) (mc.level.getGameTime() - popup.at());
-            InterfaceArt.outlined(g, InterfaceArt.bold(Component.translatable("hud.oldstories.smithing.judgment." + popup.judgment())),
-                    cx + Math.round(popup.position() * half), cy - InterfaceLayout.number("ferraria.palavra_dy") - rise * 2, color(popup.judgment()),
-                    Align.CENTER);
+            judged(g, popup, cx + Math.round(popup.position() * half), cy, (mc.level.getGameTime() - popup.at() + partial) / ClientSmithing.POPUP_TICKS);
         }
+        WorkshopStep step = ClientWorkshop.state().step();
+        if (ClientWorkshop.isActive() && !step.goal().isEmpty()) {     // a espada que vai saindo
+            int size = InterfaceLayout.number("ferraria.pronta");
+            WorkshopMarker.goal(g, step.goal(), step.form(), piece[0] - size - 12, cy - size / 2, size);
+        }
+    }
+
+    /** A batida se vê: o clarão abre no ponto, maior e dourado quando é perfeita; errada, um X; no botão trocado, o botão certo treme. */
+    private static void judged(GuiGraphics g, ClientSmithing.Popup popup, int x, int cy, float age) {
+        if (age >= 1F) {
+            return;
+        }
+        int faded = Math.max(8, Math.round(255 * (1F - age))) << 24 | color(popup.judgment()) & 0xFFFFFF;
+        if (popup.judgment() <= 2) {
+            float reach = popup.judgment() == 0 ? 40F : popup.judgment() == 1 ? 26F : 12F;
+            ring(g, x, cy, RING + reach * age, faded);
+            if (popup.judgment() == 0) {
+                ring(g, x, cy, RING + reach * age * 0.6F, faded);
+                rays(g, x, cy, RING + 4 + reach * age, 10F * (1F - age), faded);
+            }
+        } else if (popup.judgment() == 3) {
+            InterfaceArt.symbol(g, "miudo_fechar", x, cy + Math.round(18 * age * age), faded);
+        } else {
+            InterfaceArt.symbol(g, popup.edge() ? "mouse_direito" : "mouse_esquerdo", x + 1 + Math.round((float) Math.sin(age * 40F) * 4F * (1F - age)),
+                    cy + InterfaceLayout.number("ferraria.mouse_dy"), faded);
+        }
+    }
+
+    private static void rays(GuiGraphics g, int x, int y, float from, float length, int color) {
+        g.drawManaged(() -> {
+            for (int i = 0; i < 8; i++) {
+                double a = Math.PI * i / 4 + Math.PI / 8;
+                InterfaceArt.line(g, x + (int) (Math.cos(a) * from), y + (int) (Math.sin(a) * from),
+                        x + (int) (Math.cos(a) * (from + length)), y + (int) (Math.sin(a) * (from + length)), color);
+            }
+        });
     }
 
     private static int color(int judgment) {
@@ -67,7 +101,7 @@ public final class SmithingHud {
         };
     }
 
-    private static void ring(GuiGraphics g, int x, int y, float radius, int color) {
+    static void ring(GuiGraphics g, int x, int y, float radius, int color) {
         int dots = Math.round(radius * 5F);
         g.drawManaged(() -> {
             for (int i = 0; i < dots; i++) {
@@ -80,11 +114,10 @@ public final class SmithingHud {
 
     /** Quando soltar é o chiado e o vapor que dizem. */
     private static void quench(GuiGraphics g, Minecraft mc) {
-        Component text = InterfaceArt.body(Component.translatable("hud.oldstories.smithing.release"));
         int y = InterfaceLayout.number("ferraria.solta_y");
-        int x = HudSheet.CENTER - (InterfaceArt.width(text) + 24) / 2;
-        InterfaceArt.metalKey(g, mc.options.keyUse, x + 8, y - 3, y - 6);
-        InterfaceArt.outlined(g, text, x + 24, y, InterfaceArt.LIGHT, Align.LEFT);
+        int lift = (int) (System.currentTimeMillis() / 120L % 8);             // a tecla funda, e a seta que sobe dela
+        InterfaceArt.metalKey(g, mc.options.keyUse, HudSheet.CENTER, y, y - 3);
+        InterfaceArt.symbol(g, "miudo_cima", HudSheet.CENTER + 1, y - 12 - lift, (255 - lift * 28) << 24 | InterfaceArt.BRASS & 0xFFFFFF);
     }
 
     /** A calha do ângulo com a faixa boa e o ponteiro, quanto já rendeu, e embaixo da mira o tempo que falta. */

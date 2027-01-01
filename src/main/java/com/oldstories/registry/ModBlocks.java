@@ -47,6 +47,7 @@ import com.oldstories.block.VerticalSlabBlock;
 import com.oldstories.block.WaterPillarBlock;
 import com.oldstories.harvest.NodeShapes;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
@@ -210,6 +211,7 @@ public final class ModBlocks {
         boolean item = !definition.has("item") || definition.get("item").getAsBoolean();
         String sound = definition.has("sound") ? definition.get("sound").getAsString() : "stone";
         String sparkle = definition.has("sparkle") ? definition.get("sparkle").getAsString() : null;
+        ResourceLocation rain = definition.has("rain") ? ResourceLocation.parse(definition.get("rain").getAsString()) : null;
         NodeShapes shapes = new NodeShapes(definition);
 
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
@@ -223,7 +225,7 @@ public final class ModBlocks {
             properties = properties.noCollission();
         }
         final BlockBehaviour.Properties frozen = properties;
-        DeferredBlock<? extends Block> block = BLOCKS.register(id, () -> new HarvestNodeBlock(frozen, shapes, collision, sparkle));
+        DeferredBlock<? extends Block> block = BLOCKS.register(id, () -> new HarvestNodeBlock(frozen, shapes, collision, sparkle, rain));
         add(id, block);
         if (item) {
             ModItems.ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties()));

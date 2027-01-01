@@ -693,11 +693,7 @@ public final class RefineScreen extends SheetScreen {
     }
 
     private static void faded(GuiGraphics g, ItemStack icon, int x, int y, float alpha) {
-        g.flush();
-        RenderSystem.setShaderColor(1F, 1F, 1F, alpha);
-        InterfaceArt.icon(g, icon, x, y, 32, false);
-        g.flush();
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+        InterfaceArt.tinted(g, icon, x, y, 32, Math.round(alpha * 255) << 24 | 0xFFFFFF);
     }
 
     /** Apaga o que está embaixo para a cor da folha. */

@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -57,12 +56,9 @@ public final class HarvestEvents {
         player.swing(InteractionHand.MAIN_HAND, true);
     }
 
-    private static void cancel(ServerPlayer player, HarvestSession s, String message) {
+    private static void cancel(ServerPlayer player, HarvestSession s) {
         s.clear();
         Places.putAway(player, s.slot);
-        if (message != null) {
-            player.displayClientMessage(Component.translatable(message), true);
-        }
     }
 
     @SubscribeEvent
@@ -78,22 +74,22 @@ public final class HarvestEvents {
         BlockState state = level.getBlockState(s.pos);
         if (!(state.getBlock() instanceof HarvestNodeBlock block)
                 || !BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(s.block)) {
-            cancel(player, s, "oldstories.harvest.depleted");      // alguém colheu antes (estado compartilhado)
+            cancel(player, s);      // alguém colheu antes (estado compartilhado)
             return;
         }
         HarvestNode node = HarvestNode.forBlock(block);
         if (node == null) {
-            cancel(player, s, null);
+            cancel(player, s);
             return;
         }
         if (state.getValue(HarvestNodeBlock.STAGE) < block.mature()) {
-            cancel(player, s, null);
+            cancel(player, s);
             return;
         }
         if (player.position().distanceTo(s.start) > MAX_MOVE
                 || player.getInventory().selected != s.slot
                 || player.getMainHandItem().getItem() != s.item) {
-            cancel(player, s, "oldstories.harvest.interrupted");
+            cancel(player, s);
             return;
         }
         s.ticks++;
@@ -101,7 +97,7 @@ public final class HarvestEvents {
             HitResult hit = player.pick(player.blockInteractionRange(), 1.0F, false);
             if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK
                     || !HarvestPartBlock.coreOf(level, bh.getBlockPos()).equals(s.pos)) {
-                cancel(player, s, "oldstories.harvest.interrupted");
+                cancel(player, s);
                 return;
             }
         }
@@ -125,9 +121,7 @@ public final class HarvestEvents {
         if (s.ticks >= s.total) {
             BlockPos pos = s.pos;
             s.clear();
-            if (!block.harvest(level, pos, player, node)) {
-                player.displayClientMessage(Component.translatable("oldstories.harvest.depleted"), true);
-            }
+            block.harvest(level, pos, player, node);
             Places.putAway(player, s.slot);
         }
     }
@@ -138,6 +132,7 @@ public final class HarvestEvents {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             if (level.getGameTime() % 20 == 0) {
                 HarvestWorld.get(level).tick(level);
+                HarvestSky.tick(level);
             }
         }
     }
@@ -147,7 +142,7 @@ public final class HarvestEvents {
         if (event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0) {
             HarvestSession s = session(player);
             if (s.active()) {
-                cancel(player, s, "oldstories.harvest.interrupted");
+                cancel(player, s);
             }
         }
     }

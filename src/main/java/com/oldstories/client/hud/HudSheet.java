@@ -36,6 +36,12 @@ final class HudSheet {
         g.pose().scale((float) (zoom / gui), (float) (zoom / gui), 1F);
     }
 
+    /** Um ponto da tela (de -1 a 1, y para cima) em px da folha presa ao meio ({@link #HALF}). */
+    static int[] point(float x, float y) {
+        double reachX = window().getWidth() / zoom() / 2, reachY = window().getHeight() / zoom() / 2;
+        return new int[] {(int) Math.round(CENTER + x * reachX), (int) Math.round(MIDDLE - y * reachY)};
+    }
+
     /** O x da folha onde a janela começa e onde termina: ela pode ser mais larga que a folha. */
     static int left() {
         return CENTER - right() + CENTER;

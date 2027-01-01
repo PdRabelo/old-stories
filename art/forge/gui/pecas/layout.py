@@ -69,7 +69,7 @@ LAYOUT = {
     "morte": {"folha": [270, 150, 420, 236], "titulo_y": 186, "regua_y": 222, "causa_y": 244, "botoes_y": 330},
     "cartaz": {"folha": [260, 38, 440, 464], "cartaz": [284, 64], "ao_lado": [482, 66, 190, 186], "embaixo": [286, 262, 388, 186], "botoes_y": 460},
     # Os mini-jogos da oficina: a peça embaixo da mira, o ângulo do rebolo à direita dela.
-    "ferraria": {"peca": [370, 306, 220, 20], "mouse_dy": 26, "palavra_dy": 26, "solta_y": 330, "calha": [536, 214, 22, 116], "tempo": [420, 346, 120, 12]},
+    "ferraria": {"peca": [370, 306, 220, 20], "mouse_dy": 26, "pronta": 48, "solta_y": 330, "calha": [536, 214, 22, 116], "tempo": [420, 346, 120, 12]},
     # A folha da luta é presa à janela: o que fica embaixo da mira ao meio, o chefe ao alto, o resto ao pé. A placa cresce com o número
     # de casas (9 ou 10), sempre no meio; as barras e o cinto acompanham.
     "luta": {
@@ -79,6 +79,6 @@ LAYOUT = {
         "cinto": [20, 474, 40, 46], "aviso": [28, 512],                                            # vão até a placa, y, lado, passo; vão, y
         "arco": [448, 296], "conjuro": [420, 326, 120, 12], "usar_y": 346,
         "chefe": [14, 31, 65], "missao": [12, 118, 13], "aluguel": [10, 10],                           # nome, espada, fase
-        "oficina": [16, 434, 196, 96], "passo_y": 392, "recado_y": 376,
+        "oficina": [16, 432, 184, 98], "recusa": [480, 262], "pronto": [480, 318, 96, 6], "passo_y": 392, "recado_y": 376,
     },
 }

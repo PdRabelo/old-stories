@@ -4,12 +4,13 @@ import java.util.Set;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.smithing.WorkshopSessions;
+import com.oldstories.player.Cues;
 import com.oldstories.smithing.Station;
 import com.oldstories.smithing.Workshop;
 
-import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -79,13 +80,12 @@ public class AnimatedShapeBlock extends ShapeBlock implements EntityBlock {
         }
         if (core != null) {
             switch (core.pump(strength)) {
-                case OUT -> player.displayClientMessage(Component.translatable("oldstories.workshop.fire_out")
-                        .withStyle(ChatFormatting.GRAY), true);
-                case NO_COAL -> player.displayClientMessage(Component.translatable("oldstories.workshop.ash")
-                        .withStyle(ChatFormatting.GRAY), true);
+                case OUT -> Cues.refuse((ServerPlayer) player, core.getBlockPos(), Items.FLINT_AND_STEEL);
+                case NO_COAL -> Cues.refuse((ServerPlayer) player, core.getBlockPos(), Items.CHARCOAL);
                 case OK -> {
                 }
             }
+            WorkshopSessions.touch((ServerPlayer) player);
         }
         return InteractionResult.CONSUME;
     }

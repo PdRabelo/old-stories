@@ -5,6 +5,9 @@ import java.util.Locale;
 import com.oldstories.OldStories;
 import com.oldstories.block.ForgeHearthBlock;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -25,6 +28,17 @@ public enum Station {
     /** A chave de tradução do nome da estação ({@code oldstories.workshop.station.<nome>}). */
     public String langKey() {
         return "oldstories.workshop.station." + name().toLowerCase(Locale.ROOT);
+    }
+
+    /** O bloco da estação, como item: o que a HUD mostra quando ela falta. */
+    public ItemStack icon() {
+        if (this == HEARTH) {
+            return new ItemStack(Smithing.item("forge_hearth"));
+        }
+        for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(tag)) {
+            return new ItemStack(holder.value());
+        }
+        return ItemStack.EMPTY;
     }
 
     public int bit() {

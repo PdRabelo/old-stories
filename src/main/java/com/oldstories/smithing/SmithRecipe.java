@@ -77,20 +77,20 @@ public record SmithRecipe(String family, int professionLevel, boolean known, int
             return id != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(id);
         }
 
-        /** O nome para os avisos: o item, ou o primeiro item da tag. */
-        public net.minecraft.network.chat.Component display() {
+        /** O desenho do material: o item, ou o primeiro item da tag. */
+        public net.minecraft.world.item.ItemStack icon() {
             ResourceLocation id = ResourceLocation.tryParse(isTag() ? ingredient.substring(1) : ingredient);
             if (id == null) {
-                return net.minecraft.network.chat.Component.literal(ingredient);
+                return net.minecraft.world.item.ItemStack.EMPTY;
             }
             if (!isTag()) {
-                return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id).getDescription();
+                return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
             }
             var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id);
             for (var holder : net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
-                return holder.value().getDescription();
+                return new net.minecraft.world.item.ItemStack(holder);
             }
-            return net.minecraft.network.chat.Component.literal(ingredient);
+            return net.minecraft.world.item.ItemStack.EMPTY;
         }
     }
 

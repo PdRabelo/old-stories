@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.oldstories.player.Cues;
 import com.oldstories.OldStories;
 import com.oldstories.player.Places;
 import com.oldstories.player.PlayerStats;
@@ -16,6 +17,8 @@ import com.oldstories.harvest.HarvestEvents;
 import com.oldstories.harvest.HarvestNode;
 import com.oldstories.harvest.HarvestWorld;
 import com.oldstories.harvest.NodeShapes;
+import com.oldstories.network.ClientBridge;
+import com.oldstories.network.FxPlayPayload;
 import com.oldstories.registry.ModBlocks;
 import com.oldstories.player.PlayerStatsManager;
 
@@ -92,12 +95,17 @@ public class HarvestNodeBlock extends Block {
     @Nullable
     private ParticleOptions sparkle;
     private boolean sparkleResolved;
+    /** O efeito que o ponto solta sozinho enquanto a chuva cai nele, ou null ("rain" em oldstories_blocks.json). */
+    @Nullable
+    private final ResourceLocation rain;
 
-    public HarvestNodeBlock(Properties properties, NodeShapes shapes, boolean collision, @Nullable String sparkle) {
+    public HarvestNodeBlock(Properties properties, NodeShapes shapes, boolean collision, @Nullable String sparkle,
+            @Nullable ResourceLocation rain) {
         super(properties);
         this.shapes = shapes;
         this.collision = collision;
         this.sparkleId = sparkle;
+        this.rain = rain;
         registerDefaultState(defaultState(stateDefinition.any()));
     }
 
@@ -249,34 +257,31 @@ public class HarvestNodeBlock extends Block {
             return ItemInteractionResult.CONSUME;
         }
         if (state.getValue(STAGE) < mature()) {
-            sp.displayClientMessage(Component.translatable("oldstories.harvest.immature"), true);
+            Cues.refuse(sp, pos, new ItemStack(this));
             return ItemInteractionResult.CONSUME;
         }
         if (node.profession().isPresent() && !ProfessionManager.has(sp, node.profession().get())) {
             ProfessionDefinition def = ProfessionDefinition.get(node.profession().get());
-            sp.displayClientMessage(Component.translatable("oldstories.harvest.need_profession",
-                    def != null ? def.name() : node.profession().get().toString()), true);
+            Cues.refuse(sp, pos, node.toolIcon(), Component.literal(def != null ? def.name() : node.profession().get().toString()));
             return ItemInteractionResult.CONSUME;
         }
         int minLevel = node.gathering().minLevel();
         if (minLevel > 0 && node.profession().isPresent()
                 && ProfessionManager.level(sp, node.profession().get()) < minLevel) {
             ProfessionDefinition def = ProfessionDefinition.get(node.profession().get());
-            sp.displayClientMessage(Component.translatable("oldstories.harvest.need_level",
-                    def != null ? def.name() : node.profession().get().toString(), minLevel,
-                    ProfessionManager.level(sp, node.profession().get())), true);
+            Cues.refuse(sp, pos, node.toolIcon(), Component.literal(def != null ? def.name() : node.profession().get().toString()).append(" " + minLevel));
             return ItemInteractionResult.CONSUME;
         }
         if (Places.managed(sp) && !node.acceptsTool(ItemStack.EMPTY)) {
             stack = Places.holdTool(sp, node::acceptsTool, HarvestNode::tierOf);
         }
         if (!node.acceptsTool(stack)) {
-            sp.displayClientMessage(Component.translatable("oldstories.harvest.need_tool"), true);
+            Cues.refuse(sp, pos, node.toolIcon());
             return ItemInteractionResult.CONSUME;
         }
         int tier = HarvestNode.tierOf(stack);
         if (node.tier() > 0 && tier < node.tier()) {
-            sp.displayClientMessage(Component.translatable("oldstories.harvest.need_tier"), true);
+            Cues.refuse(sp, pos, stack);
             Places.putAway(sp, sp.getInventory().selected);
             return ItemInteractionResult.CONSUME;
         }
@@ -344,11 +349,11 @@ public class HarvestNodeBlock extends Block {
             ProfessionManager.addXp(player, professionId, (int) Math.round(node.professionXp() * xpFactor));
         }
         if (!whole) {
-            player.displayClientMessage(Component.translatable("oldstories.harvest.shattered"), true);
+            Cues.refuse(player, pos, new ItemStack(this));
             gathering.extraction().flatMap(HarvestNode.Extraction::failSound).ifPresent(id -> level.playSound(null, pos,
                     SoundEvent.createVariableRangeEvent(id), SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.2F));
         } else if (times == 0) {
-            player.displayClientMessage(Component.translatable("oldstories.harvest.nothing"), true);
+            Cues.refuse(player, pos, new ItemStack(this));
         }
         node.sound().ifPresent(id -> level.playSound(null, pos, SoundEvent.createVariableRangeEvent(id),
                 SoundSource.BLOCKS, 1.0F, 0.9F + level.random.nextFloat() * 0.2F));
@@ -401,6 +406,15 @@ public class HarvestNodeBlock extends Block {
             HarvestNode node = HarvestNode.forBlock(this);
             int ticks = node == null ? 20 : node.growTicks(state.getValue(STAGE));
             level.scheduleTick(pos, this, Math.max(20, ticks));
+        }
+    }
+
+    /** A chuva acorda o corisco: de longe já se vê e se ouve onde ele está. O jogo chama isto só no cliente, por sorteio. */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (rain != null && random.nextInt(3) == 0 && state.getValue(STAGE) >= mature() && level.isRainingAt(pos.above())) {
+            ClientBridge.playFx.accept(new FxPlayPayload(rain, fullBounds(pos, state).getCenter(), new Vec3(0, 0, 1), random.nextLong(),
+                    level.getGameTime(), 0F, -1, -1, List.of()));
         }
     }
 

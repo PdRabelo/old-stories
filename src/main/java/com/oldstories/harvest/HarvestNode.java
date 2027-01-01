@@ -52,7 +52,7 @@ public record HarvestNode(ResourceLocation block, Optional<String> tool, int tie
                           Optional<ResourceLocation> lootTable, int xp, Optional<ResourceLocation> profession,
                           int professionXp, Optional<ResourceLocation> sound,
                           Optional<ResourceLocation> fx, List<Integer> grow, Respawn respawn, String harvest,
-                          Gathering gathering) {
+                          Gathering gathering, Optional<Sky> sky) {
 
     /** Chance de extrair inteiro (OFICIOS_FERRARIA.md 13.2). */
     public record Extraction(double chanceAtMin, double perLevel, double perDex, double max,
@@ -86,6 +86,20 @@ public record HarvestNode(ResourceLocation block, Optional<String> tool, int tie
         static final Gathering NONE = new Gathering(0, false, Optional.empty());
     }
 
+
+    /**
+     * O ponto nasce sozinho no mapa, onde cai raio ({@link HarvestSky}). {@code chance}: a de um cume ter um; {@code strike}: a de um raio de
+     * tempestade deixar um; {@code spacing}: distância mínima entre dois; cume = pelo menos {@code drop} blocos acima de quase tudo a {@code radius}.
+     */
+    public record Sky(double chance, double strike, int spacing, int radius, int drop) {
+        static final Codec<Sky> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.doubleRange(0.0, 1.0).fieldOf("chance").forGetter(Sky::chance),
+                Codec.doubleRange(0.0, 1.0).optionalFieldOf("strike", 0.0).forGetter(Sky::strike),
+                Codec.intRange(1, 1024).optionalFieldOf("spacing", 48).forGetter(Sky::spacing),
+                Codec.intRange(2, 15).optionalFieldOf("radius", 12).forGetter(Sky::radius),
+                Codec.intRange(1, 64).optionalFieldOf("drop", 4).forGetter(Sky::drop)
+        ).apply(instance, Sky::new));
+    }
 
     /** Onde e quando o ponto renasce. {@code hosts}: ids ou tags ({@code #...}) de bloco hospedeiro. */
     public record Respawn(int radius, int delayMin, int delayMax, List<String> faces, List<String> hosts,
@@ -140,7 +154,8 @@ public record HarvestNode(ResourceLocation block, Optional<String> tool, int tie
             Codec.intRange(1, Integer.MAX_VALUE).listOf().optionalFieldOf("grow", List.of()).forGetter(HarvestNode::grow),
             Respawn.CODEC.optionalFieldOf("respawn", Respawn.DEFAULT).forGetter(HarvestNode::respawn),
             Codec.STRING.optionalFieldOf("harvest", "shared").forGetter(HarvestNode::harvest),
-            Gathering.CODEC.optionalFieldOf("gathering", Gathering.NONE).forGetter(HarvestNode::gathering)
+            Gathering.CODEC.optionalFieldOf("gathering", Gathering.NONE).forGetter(HarvestNode::gathering),
+            Sky.CODEC.optionalFieldOf("sky").forGetter(HarvestNode::sky)
     ).apply(instance, HarvestNode::new));
 
     public static final DataDefinitions<HarvestNode> DEFINITIONS =
@@ -184,6 +199,22 @@ public record HarvestNode(ResourceLocation block, Optional<String> tool, int tie
         }
         ResourceLocation id = ResourceLocation.tryParse(t);
         return id != null && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(id);
+    }
+
+    /** A ferramenta que o ponto pede, para mostrar quando falta: o item, ou o primeiro da tag. */
+    public ItemStack toolIcon() {
+        String t = tool.orElse("");
+        ResourceLocation id = ResourceLocation.tryParse(t.startsWith("#") ? t.substring(1) : t);
+        if (t.isBlank() || id == null) {
+            return ItemStack.EMPTY;
+        }
+        if (!t.startsWith("#")) {
+            return new ItemStack(BuiltInRegistries.ITEM.get(id));
+        }
+        for (var holder : BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id))) {
+            return new ItemStack(holder);
+        }
+        return ItemStack.EMPTY;
     }
 
     /** Quanto dura o estágio de crescimento {@code stage} (-1 se ele já é o maduro). */

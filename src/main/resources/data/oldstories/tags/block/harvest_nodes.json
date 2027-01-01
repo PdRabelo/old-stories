@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "oldstories:corisco_druse",
     "oldstories:field_herb",
     "oldstories:healer_herb",
     "oldstories:iron_outcrop",

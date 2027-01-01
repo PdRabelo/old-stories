@@ -2,12 +2,11 @@ package com.oldstories.smithing;
 
 import java.util.List;
 
+import com.oldstories.player.Cues;
 import com.oldstories.block.AssemblyBenchBlockEntity;
 import com.oldstories.registry.ModDataComponents;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -62,7 +61,7 @@ public final class Assembling {
             ItemStack fromTongs) {
         Level level = player.level();
         if (!bench.get(AssemblyBenchBlockEntity.BLADE).isEmpty()) {
-            WorkshopActions.say(player, "oldstories.smithing.bench_taken", ChatFormatting.GRAY);
+            Cues.refuse(player, pos, fromTongs.isEmpty() ? stack : fromTongs);
         } else if (!fromTongs.isEmpty()) {
             bench.set(AssemblyBenchBlockEntity.BLADE, fromTongs);
             Workshop.hold(stack, ItemStack.EMPTY);
@@ -71,6 +70,7 @@ public final class Assembling {
             Workshop.burn(player);
         } else {
             bench.set(AssemblyBenchBlockEntity.BLADE, stack.copyWithCount(1));
+            bench.markPlaced();
             stack.consume(1, player);
             Workshop.tongsSound(level, pos);
         }
@@ -82,17 +82,18 @@ public final class Assembling {
         SmithRecipe.Material material = materialFor(bench, slot, stack);
         ItemStack have = bench.get(slot);
         if (material == null || (!have.isEmpty() && !ItemStack.isSameItemSameComponents(have, stack))) {
-            WorkshopActions.say(player, "oldstories.smithing.bench_taken", ChatFormatting.GRAY);
+            Cues.refuse(player, pos, stack);
             return;
         }
         int missing = material.count() - have.getCount();
         if (missing <= 0) {
-            WorkshopActions.say(player, "oldstories.smithing.bench_enough", ChatFormatting.GRAY);
+            Cues.refuse(player, pos, stack);
             return;
         }
         int moved = Math.min(missing, stack.getCount());
         bench.set(slot, stack.copyWithCount(have.getCount() + moved));
         stack.consume(moved, player);
+        bench.markPlaced();
         player.level().playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.4F, 1.3F);
     }
 
@@ -124,7 +125,7 @@ public final class Assembling {
             return InteractionResult.SUCCESS;
         }
         ServerPlayer sp = (ServerPlayer) player;
-        if (Workshop.claimAt(sp, pos) != null) {
+        if (!bench.stillPlacing() && Workshop.claimAt(sp, pos) != null) {
             if (last == AssemblyBenchBlockEntity.BLADE && Workshop.isHot(bench.get(last), level)) {
                 Workshop.burn(sp);
                 return InteractionResult.CONSUME;
@@ -192,7 +193,7 @@ public final class Assembling {
         Workpiece blade = Workpiece.of(bladeStack);
         SmithRecipe recipe = blade == null ? null : blade.recipe().map(SmithRecipe::get).orElse(null);
         if (blade == null || recipe == null || blade.step() != Workpiece.Step.SHARPENED) {
-            WorkshopActions.say(player, "oldstories.smithing.bench_need_blade", ChatFormatting.GRAY);
+            Cues.refuse(player, pos, Smithing.item("workpiece"));
             return;
         }
         List<SmithRecipe.Material> materials = recipe.materials();
@@ -200,15 +201,13 @@ public final class Assembling {
             SmithRecipe.Material material = materials.get(i);
             ItemStack have = bench.get(i + 1);
             if (!material.matches(have) || have.getCount() < material.count()) {
-                int short_ = material.count() - (material.matches(have) ? have.getCount() : 0);
-                player.displayClientMessage(Component.translatable("oldstories.smithing.bench_need_material",
-                        short_, material.display()).withStyle(ChatFormatting.GRAY), true);
+                Cues.refuse(player, pos, material.icon());
                 return;
             }
         }
         ResourceLocation resultId = recipe.results().get(blade.material());
         if (resultId == null) {
-            WorkshopActions.say(player, "oldstories.smithing.no_recipe", ChatFormatting.GRAY);
+            Cues.refuse(player, pos, bladeStack);
             return;
         }
         ItemStack result = new ItemStack(SmithMaterial.item(resultId));
@@ -226,10 +225,8 @@ public final class Assembling {
         }
         player.swing(InteractionHand.MAIN_HAND, true);
         player.level().playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1F);
-        player.getInventory().placeItemBackInInventory(result);
         Smithing.xp(player, recipe.xpFor("assemble"));
-        player.displayClientMessage(Component.translatable("oldstories.smithing.assembled", result.getHoverName(),
-                Component.translatable("oldstories.card.quality." + tier.id()), Math.round(score * 100))
-                .withStyle(ChatFormatting.GREEN), false);
+        Cues.done(player, result, score, result.getHoverName());       // antes de guardar: guardada, a pilha fica vazia
+        player.getInventory().placeItemBackInInventory(result);
     }
 }

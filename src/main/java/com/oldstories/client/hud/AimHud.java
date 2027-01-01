@@ -122,7 +122,7 @@ public final class AimHud {
     private static void prompt(GuiGraphics g, Minecraft mc) {
         String verb = UsePrompt.verb(mc);
         KeyMapping key = ClientKeys.isCombatMode() ? FightKeys.USE : mc.options.keyUse;
-        if (verb == null || key.isUnbound()) {
+        if (verb == null || key.isUnbound() || CueHud.busy()) {
             return;
         }
         Component text = InterfaceArt.body(Component.translatable("hud.oldstories.use." + verb));

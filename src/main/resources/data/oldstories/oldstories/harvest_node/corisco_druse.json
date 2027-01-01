@@ -1,0 +1,42 @@
+{
+  "block": "oldstories:corisco_druse",
+  "tool": "#oldstories:harvest_tools/pickaxe",
+  "tier": 1,
+  "channel_ticks": 50,
+  "loot_table": "oldstories:harvest/corisco_druse",
+  "xp": 2,
+  "profession": "oldstories:mining",
+  "profession_xp": 12,
+  "fx": "oldstories:corisco_harvest",
+  "grow": [],
+  "respawn": {
+    "radius": 9,
+    "delay_min": 9000,
+    "delay_max": 14000,
+    "faces": [
+      "floor"
+    ],
+    "hosts": [
+      "#minecraft:base_stone_overworld",
+      "#minecraft:dirt",
+      "oldstories:stained_rock",
+      "minecraft:gravel",
+      "minecraft:cobblestone",
+      "minecraft:mossy_cobblestone"
+    ],
+    "hidden": true,
+    "seen_range": 20
+  },
+  "harvest": "shared",
+  "gathering": {
+    "min_level": 1,
+    "yield": true
+  },
+  "sky": {
+    "chance": 0.6,
+    "strike": 0.7,
+    "spacing": 56,
+    "radius": 12,
+    "drop": 4
+  }
+}

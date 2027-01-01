@@ -64,9 +64,55 @@ public final class HarvestWorld extends SavedData {
     private final Map<Long, Long> anchorOf = new HashMap<>();
     private final Map<Long, Long> veinOf = new HashMap<>();
     private final List<Pending> pending = new ArrayList<>();
+    /** Pedaços do mapa que o {@link HarvestSky} já olhou, e as âncoras que ele pôs. */
+    private final java.util.Set<Long> sown = new java.util.HashSet<>();
+    private final Map<Long, ResourceLocation> fallen = new HashMap<>();
 
     public static HarvestWorld get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(HarvestWorld::new, HarvestWorld::load), NAME);
+    }
+
+    // ------------------------------------------------------------------ pontos que caem do céu
+
+    boolean isSown(int chunkX, int chunkZ) {
+        return sown.contains(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
+    }
+
+    void sow(int chunkX, int chunkZ) {
+        sown.add(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
+        setDirty();
+    }
+
+    /** O chunk acabou de ser gerado (mundo novo, ou refeito em cima da pasta {@code data} de antes): o que se sabia dele não vale mais. */
+    void renewed(int chunkX, int chunkZ) {
+        boolean known = sown.remove(net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ));
+        if (fallen.keySet().removeIf(at -> BlockPos.getX(at) >> 4 == chunkX && BlockPos.getZ(at) >> 4 == chunkZ) || known) {
+            setDirty();
+        }
+    }
+
+    /** O mapa foi refeito: tudo será olhado de novo. */
+    void resow() {
+        sown.clear();
+        fallen.clear();
+        setDirty();
+    }
+
+    void fell(BlockPos pos, ResourceLocation block) {
+        fallen.put(pos.asLong(), block);
+        setDirty();
+    }
+
+    boolean fellNear(BlockPos pos, ResourceLocation block, int spacing) {
+        return fallen.entrySet().stream().anyMatch(e -> {
+            BlockPos other = BlockPos.of(e.getKey());
+            long dx = other.getX() - pos.getX(), dz = other.getZ() - pos.getZ();
+            return e.getValue().equals(block) && dx * dx + dz * dz < (long) spacing * spacing;
+        });
+    }
+
+    List<BlockPos> fallen() {
+        return fallen.keySet().stream().map(BlockPos::of).toList();
     }
 
     // ------------------------------------------------------------------ ciclo de vida de um ponto
@@ -193,7 +239,7 @@ public final class HarvestWorld extends SavedData {
         return true;
     }
 
-    private static boolean isFree(ServerLevel level, BlockPos p) {
+    static boolean isFree(ServerLevel level, BlockPos p) {
         BlockState s = level.getBlockState(p);
         return s.isAir() || (s.canBeReplaced() && s.getFluidState().isEmpty());
     }
@@ -237,7 +283,7 @@ public final class HarvestWorld extends SavedData {
     }
 
     /** Existe um lugar de pé perto de onde o jogador alcança o ponto, sem nada no meio. */
-    private static boolean reachable(ServerLevel level, BlockPos p, List<BlockPos> parts) {
+    static boolean reachable(ServerLevel level, BlockPos p, List<BlockPos> parts) {
         Vec3 target = Vec3.atCenterOf(p);
         for (int dy = -4; dy <= 1; dy++) {
             for (int dx = -3; dx <= 3; dx++) {
@@ -362,6 +408,15 @@ public final class HarvestWorld extends SavedData {
             list.add(n);
         }
         tag.put("pending", list);
+        tag.putLongArray("sown", sown.stream().mapToLong(Long::longValue).toArray());
+        ListTag sky = new ListTag();
+        fallen.forEach((at, block) -> {
+            CompoundTag n = new CompoundTag();
+            n.putLong("pos", at);
+            n.putString("block", block.toString());
+            sky.add(n);
+        });
+        tag.put("sky", sky);
         return tag;
     }
 
@@ -382,6 +437,16 @@ public final class HarvestWorld extends SavedData {
             ResourceLocation block = ResourceLocation.tryParse(n.getString("block"));
             if (block != null) {
                 w.pending.add(new Pending(n.getLong("anchor"), block, n.getLong("due")));
+            }
+        }
+        for (long chunk : tag.getLongArray("sown")) {
+            w.sown.add(chunk);
+        }
+        for (Tag t : tag.getList("sky", Tag.TAG_COMPOUND)) {
+            CompoundTag n = (CompoundTag) t;
+            ResourceLocation block = ResourceLocation.tryParse(n.getString("block"));
+            if (block != null) {
+                w.fallen.put(n.getLong("pos"), block);
             }
         }
         return w;

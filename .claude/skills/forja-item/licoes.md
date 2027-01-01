@@ -291,3 +291,7 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   cada uma um recorte do mesmo molde (`cloth_paint` em s, v), dá dobra com sombra de verdade e serve a cortina, toldo e bandeira.
   Barriga que depende do vão é desenho do cliente (`block/sag.py` + `Sag.java`), não estado de bloco; o balanço padrão gira a
   peça inteira, então o que tem de ficar firme precisa de modelo separado.
+- **Drusa de Corisco (2026-12-31):**
+  - **Miolo aceso** com beira âmbar larga leu como tábua laranja. Vire geodo: 1 px de casca escura, âmbar torto e estreito, o claro só num veio.
+  - Pedra em andares ainda lê como caixa: um ombro e um pé fora do eixo quebram o contorno. Risco pintado só nas pedras grandes.
+  - Ponto de coleta pode reagir ao tempo (`rain`: efeito V2 na chuva) e nascer sozinho no mapa (`harvest.sky`), sem a Mesa.

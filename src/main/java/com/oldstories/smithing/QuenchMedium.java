@@ -18,8 +18,7 @@ import com.oldstories.data.DataDefinitions;
  * <ul>
  * <li>O nome vem da chave de idioma {@code oldstories.quench_medium.<medium>}.
  * <li>{@code tier}: o degrau de progressão (revisão O5b, seção 19): água 1, óleo 2, salmoura 3. A peça pede o
- * degrau da receita ou do metal, o maior dos dois, e aceita esse meio ou um acima. A chave
- * {@code oldstories.quench_medium.<medium>.use} diz no barril para que o meio serve.
+ * degrau da receita ou do metal, o maior dos dois, e aceita esse meio ou um acima. 
  * <li>{@code medium}: o estado do barril ({@code water}, {@code oil}, {@code brine}). {@code profile}: o perfil que a
  * peça ganha (duro, tenaz, afiado), que a O6 lê. {@code uses}: quantas têmperas cada enchimento aguenta.
  * <li>O jogador segura o botão e solta: soltar a {@code window_ticks} do {@code target_ticks} é nota cheia, e a nota cai

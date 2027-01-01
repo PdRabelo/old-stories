@@ -104,5 +104,5 @@ def test_so_de_ver_e_passeio():
     """O piso alto a céu aberto só conta como lugar de andar quando a obra diz que é; a beirada só de ver não é cobrada."""
     o = Obra("teste")
     o.so_de_ver(3, 9, 2, 1, 7, 5, "cornija")
-    assert o.de_ver == [((1, 7, 2, 3, 9, 5), "cornija")]
+    assert o.de_ver == [((1, 7, 2, 3, 9, 5), "cornija", None)]
     assert SimpleNamespace(**vars(o)).passeio == set()

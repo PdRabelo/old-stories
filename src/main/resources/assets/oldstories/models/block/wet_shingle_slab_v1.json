@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "oldstories:block/wet_shingle_v1",
+    "side": "oldstories:block/wet_shingle_v1",
+    "top": "oldstories:block/wet_shingle_v1"
+  }
+}

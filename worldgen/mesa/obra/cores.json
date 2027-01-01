@@ -326,8 +326,12 @@
 "oldstories:archipelago_plank": [56.8, 8.0, 21.1, 11.4],
 "oldstories:imperial_brick": [39.7, 1.1, -7.8, 9.7],
 "oldstories:imperial_pillar": [54.5, 0.6, -8.6, 14.6],
+"oldstories:kingdom_thatch": [56.4, 2.3, 18.8, 8.4],
 "oldstories:mold_table": [39.9, 10.7, 15.3, 11.3],
+"oldstories:moss_roof": [41.8, -21.0, 19.1, 6.2],
+"oldstories:sail_cloth": [81.4, 1.5, 22.0, 3.6],
 "oldstories:stained_rock": [44.4, 13.8, 4.6, 7.5],
 "oldstories:town_plaster": [83.0, 0.0, 8.6, 1.8],
+"oldstories:wet_shingle": [27.7, 12.1, 11.6, 5.7],
 "oldstories:white_sand": [88.0, -1.2, 23.4, 2.0]
 }

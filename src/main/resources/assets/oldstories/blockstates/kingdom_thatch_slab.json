@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "oldstories:block/kingdom_thatch_slab",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_slab_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_slab_v2",
+        "weight": 3
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_slab_v3",
+        "weight": 2
+      }
+    ],
+    "type=double": [
+      {
+        "model": "oldstories:block/kingdom_thatch",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_v2",
+        "weight": 3
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_v3",
+        "weight": 2
+      }
+    ],
+    "type=top": [
+      {
+        "model": "oldstories:block/kingdom_thatch_slab_top",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_slab_top_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_slab_top_v2",
+        "weight": 3
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_slab_top_v3",
+        "weight": 2
+      }
+    ]
+  }
+}

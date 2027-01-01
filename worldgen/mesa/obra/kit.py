@@ -97,6 +97,23 @@ PAPEIS = {
     "cogumelo_tronco": ("shelf_fungus", ("face", "facing", "look"), None),         # face="wall"
     "broto": ("giant_fiddlehead", ("face", "facing", "look"), None),
     "erva_curandeira": ("healer_herb", ("face", "facing", "stage"), None),         # ponto de coleta
+    # as casas e o ofício do rio (2027-01-01). Os telhados entram pelo nome da família: "oldstories:kingdom_thatch", "wet_shingle", "moss_roof",
+    # "sail_cloth" (bloco, laje, escada), com a cumeeira em `<família>_ridge` (axis, part)
+    "estaca": ("mooring_post", ("part", "waterlogged"), None),
+    "vara": ("thin_pole", ("part", "waterlogged"), None),
+    "rede": ("fishing_net", ("facing", "part"), None),                             # parede atrás
+    "rede_monte": ("net_heap", ("face", "facing", "look"), None),                  # face="floor", look 0 a 2
+    "pano": ("sail_drape", ("face", "facing", "look"), None),                      # face="ceiling", look 0 a 6
+    "floreira": ("window_flower_box", ("facing", "part"), None),                   # parede atrás
+    "veneziana": ("river_shutter", ("face", "facing", "look"), None),              # face="wall"; 0 e 1 de um bloco; 2+3 esquerda, 4+5 direita de dois; 6 e 7 entreaberta
+    "cesto": ("wicker_basket", ("face", "facing", "look"), None),                  # look 0 a 5
+    "roda": ("cart_wheel", ("face", "facing", "look"), None),                      # face="wall" ou "lying"
+    "enxerga": ("patched_bedroll", ("face", "facing", "look"), None),              # 0 e 2 ocupam dois blocos; 1 é o rolo
+    "seixo": ("river_pebbles", ("face", "facing", "look"), None),                  # look 0 a 4
+    "galho": ("driftwood", ("face", "facing", "look"), None),                      # look 0 a 3
+    "moita": ("marsh_tussock", ("face", "facing"), None),
+    "petala": ("floating_petals", ("face", "facing", "look"), None),               # no ar logo acima da água; look 0 a 5
+    "alga": ("glowing_waterweed", ("part", "waterlogged"), None),                  # waterlogged=True
     # taverna (MESA_BLOCOS_LOTES.md): o vanilla no lugar até a forja fazer
     "balcao": ("bar_counter", ("facing", "part"), lambda p: S("spruce_stairs", facing=p.get("facing", "south"),
                                                               half="top", shape="straight", waterlogged=False)),
@@ -157,7 +174,8 @@ class Obra:
         self.leva_terreno = False
         # obra grande: o que se anda a céu aberto longe do chão (o tabuleiro da ponte) e a beirada que só se vê de longe
         self.passeio: set[tuple[int, int, int]] = set()
-        self.de_ver: list[tuple[tuple[int, int, int, int, int, int], str]] = []
+        self.rochedo: set[tuple[int, int, int]] = set()  # a pedra natural que a obra trouxe (porte.rocha): chão, não piso de dentro
+        self.de_ver: list[tuple[tuple[int, int, int, int, int, int], str, object]] = []
         self._atual: str | None = None                  # o cômodo do `with o.em(nome)` em curso
         # postos: onde um NPC fica de pé na obra (atrás do balcão, na porta da oficina). nome -> (x, y, z, olhar);
         # y = o bloco dos pés. A história põe o NPC do ocupante no posto (mesa/postos.py, HISTORIA_MODELO.md 9)
@@ -287,10 +305,11 @@ class Obra:
         prova que se chega de verdade é a conta do lugar (`mesa avaliar`, `mesa pontos`)."""
         self.chegadas.append((int(x), int(y), int(z)))
 
-    def so_de_ver(self, x0, y0, z0, x1, y1, z1, motivo: str):
+    def so_de_ver(self, x0, y0, z0, x1, y1, z1, motivo: str, onde=None):
         """Beirada de obra grande (o pé do pilar, o beiral da cornija): dá para ficar de pé, mas ninguém anda ali. O inspetor não cobra
-        caminho nem luz dentro da caixa, e escreve o motivo. Nunca sobre cômodo ou pista."""
-        self.de_ver.append(((min(x0, x1), min(y0, y1), min(z0, z1), max(x0, x1), max(y0, y1), max(z0, z1)), motivo))
+        caminho nem luz dentro da caixa, e escreve o motivo. Nunca sobre cômodo ou pista. onde(x, z) -> bool: só estas colunas da caixa
+        (numa torre redonda a caixa pegaria também a rampa)."""
+        self.de_ver.append(((min(x0, x1), min(y0, y1), min(z0, z1), max(x0, x1), max(y0, y1), max(z0, z1)), motivo, onde))
 
     def aceitar(self, chave: str, motivo: str):
         """Aceita um aviso do inspetor (a chave que ele imprime), com o motivo escrito."""

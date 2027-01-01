@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "oldstories:block/moss_roof",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_v1",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_v2",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_v3"
+      }
+    ]
+  }
+}

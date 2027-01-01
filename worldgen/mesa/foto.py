@@ -165,7 +165,7 @@ def assentar(e: "Estudio", nome: str, canto: tuple[int, int], paleta: str | None
     primeiro ar do campo, se já se sabe (um campo plano)."""
     from .cenas import arquivo
     from .distritos import obra as construcao
-    from .obra import DATA_VERSION, carregar_modulo, construir
+    from .obra import DATA_VERSION, construir
     pasta = e.s.mundo / "generated" / "oldstories" / "structures" / "bancada"
     pasta.mkdir(parents=True, exist_ok=True)
     arq = arquivo(nome) or construcao(mundo.RAIZ / "vitrines" / "ensaio", nome)
@@ -190,7 +190,13 @@ def assentar(e: "Estudio", nome: str, canto: tuple[int, int], paleta: str | None
             break
         time.sleep(0.5)
     print(f"  {rotulo} em ({ox}, {y0}, {oz}): {r.strip()[:120]}", flush=True)
-    dentro = {(px, pz) for px, _, pz in t.blocks}
+    return cameras(e, arq, rotulo, (ox, oz), y0, {(px, pz) for px, _, pz in t.blocks}, chao), ox + max(xs)
+
+
+def cameras(e: "Estudio", arq: Path, rotulo: str, origem: tuple[int, int], y0: int, dentro: set, chao: float | None = None) -> list[Ponto]:
+    """As VISTAS de uma obra assentada com a origem em `origem` (local) e y0, viradas pontos de foto. dentro: as colunas dela."""
+    from .obra import carregar_modulo
+    ox, oz = origem
     ps = []
     for v_, q in (getattr(carregar_modulo(arq), "VISTAS", None) or {}).items():
         cx, cz = float(q["olho"][0]), float(q["olho"][2])
@@ -199,8 +205,8 @@ def assentar(e: "Estudio", nome: str, canto: tuple[int, int], paleta: str | None
             pe = max(pe, (e.topo(*(math.floor(k) for k in e.v.mundo(ox + cx, oz + cz))) if chao is None else chao) + 0.6)
         ps.append(Ponto(f"{rotulo}_{v_}", (ox + cx, oz + cz), pe, 0,
                         (ox + float(q["alvo"][0]), y0 + q["alvo"][1], oz + float(q["alvo"][2])),
-                        HORAS["noite" if q.get("noite") else "manha"], 12, int(q.get("fov", 70)), rotulo))
-    return ps, ox + max(xs)
+                        _hora(q.get("hora", "noite" if q.get("noite") else "manha")), int(q.get("visao", 12)), int(q.get("fov", 70)), rotulo))
+    return ps
 
 
 def por_obras(e: "Estudio", ids: list[str], em: tuple[int, int]) -> list[Ponto]:

@@ -175,7 +175,8 @@ def relevo_fino(g: Grade, itens: list[dict], ctx, nome: str, relatorio: list | N
         h = relevo(g, itens, ctx)
         como = "inteiro"
     else:
-        h = np.load(arq)["h"]
+        with np.load(arq) as z:
+            h = z["h"]
         privados = meta.get("privados", {})
         if not jan:
             como = "nada mudou"
@@ -200,13 +201,17 @@ def relevo_fino(g: Grade, itens: list[dict], ctx, nome: str, relatorio: list | N
             for k, v in (privados.get(str(it.get("id"))) or {}).items():
                 it.setdefault(k, v)
     privados = {str(it.get("id")): {k: v for k, v in it.items() if str(k).startswith("_")} for it in itens}
-    tmp = arq.with_name(arq.name + ".tmp")
+    if relatorio is not None:
+        relatorio.append(como)
+    tmp = arq.with_name(f"{arq.name}.{os.getpid()}.tmp")       # um por processo: a suíte e uma instalação rodam juntas
     with open(tmp, "wb") as fh:
         np.savez(fh, h=h)
-    os.replace(tmp, arq)
+    try:
+        os.replace(tmp, arq)
+    except PermissionError:                                    # outro processo está lendo: fica o cache de antes, inteiro
+        tmp.unlink(missing_ok=True)
+        return h
     meta_arq.write_text(json.dumps({"codigo": codigo, "forma": forma, "itens": [
         {k: v for k, v in it.items() if not str(k).startswith("_")} for it in itens], "privados": privados},
         ensure_ascii=False, default=str), encoding="utf-8")
-    if relatorio is not None:
-        relatorio.append(como)
     return h

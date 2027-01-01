@@ -1,0 +1,1024 @@
+{
+  "variants": {
+    "facing=east,half=bottom,shape=inner_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=bottom,shape=inner_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "weight": 2
+      }
+    ],
+    "facing=east,half=bottom,shape=outer_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=bottom,shape=outer_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "weight": 2
+      }
+    ],
+    "facing=east,half=bottom,shape=straight": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v3",
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=inner_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "x": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=inner_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=outer_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "x": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=outer_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=straight": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v1",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v2",
+        "uvlock": true,
+        "x": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v3",
+        "uvlock": true,
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=inner_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=inner_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=outer_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=outer_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=straight": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v1",
+        "uvlock": true,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v2",
+        "uvlock": true,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v3",
+        "uvlock": true,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=inner_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=inner_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "x": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=outer_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=outer_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "x": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "x": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=straight": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=inner_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=inner_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=outer_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=outer_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=straight": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v1",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v2",
+        "uvlock": true,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v3",
+        "uvlock": true,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=inner_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=inner_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=outer_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=outer_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=straight": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=inner_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=inner_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=outer_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "y": 90,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "y": 90
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=outer_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=straight": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v1",
+        "uvlock": true,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v2",
+        "uvlock": true,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v3",
+        "uvlock": true,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=inner_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=inner_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_inner_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=outer_left": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=outer_right": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 270
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_outer_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=straight": [
+      {
+        "model": "oldstories:block/sail_cloth_stairs",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v1",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v2",
+        "uvlock": true,
+        "x": 180,
+        "y": 180
+      },
+      {
+        "model": "oldstories:block/sail_cloth_stairs_v3",
+        "uvlock": true,
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ]
+  }
+}

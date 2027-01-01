@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "oldstories:block/kingdom_thatch",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_v2",
+        "weight": 3
+      },
+      {
+        "model": "oldstories:block/kingdom_thatch_v3",
+        "weight": 2
+      }
+    ]
+  }
+}

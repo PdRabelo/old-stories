@@ -173,7 +173,8 @@ só para passar sem aviso, e não aceite aviso sem verificar a causa.
 - **Escolha o bloco pela cor, não pelo nome** (queixa do usuário, 2026-12-31). Um campo (água de telhado, pano de parede) é de uma cor só; a variedade dele é
   relevo. `mesa paleta <bloco>` diz o que mistura e o que desenha linha; `mesa paleta --obra <id>` acha os remendos. Manchas e remendos no telhado valem
   entre tons vizinhos. Contraste forte, só onde a forma quebra. Ofereça duas paletas (`PALETAS` no arquivo) quando a obra for marcante.
-- **Obra maior que casa** (torre, ponte, muralha, portão): `mesa/obra/porte.py` e "Obra grande" em `docs/MESA_OBRA.md`. Uma ideia que se lê de longe, metade
+- **Obra maior que casa** (torre, ponte, muralha, portão): `mesa/obra/porte.py` e "Obra grande" em `docs/MESA_OBRA.md`; o alto dela em camadas, `coroa.py`
+  ("A coroa"); água corrente, `agua.assentar(o)` no fim ("A água"). Uma ideia que se lê de longe, metade
   da altura calma, pilar com fundo de verdade, e coisas do tamanho de gente penduradas nela.
 - **Portas:** confira `facing` e `hinge` de TODA porta antes de entregar. Porta dupla tem as dobradiças nas pontas externas e abre
   para os lados; duas `porta()` lado a lado com as dobradiças trocadas abrem para o meio (erro visto na casa do u0012).

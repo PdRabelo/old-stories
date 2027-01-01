@@ -145,7 +145,22 @@ mostruário `/function oldstories:teste/vau_vegetacao`.
 `cortina_salgueiro`, `folha_nenufar`, `nenufar_flor`, `flor_nenufar_gigante`, `junco`, `raiz`, `musgo_pendente`, `cogumelo_tronco`, `broto`,
 `erva_curandeira`. O chão e as árvores da Várzea já os usam ([`MESA_TERRENO.md`](MESA_TERRENO.md)).
 
-Faltam as peças das seis casas, que dependem do censo.
+**As casas e o ofício do rio (terceira leva, 2027-01-01).** Ficha: [`conjunto_vau_casas.md`](../art/forge/fichas/conjunto_vau_casas.md); mostruário
+`/function oldstories:teste/vau_casas`. Feita por cinco subagentes a pedido do usuário, com a minha revisão peça por peça; falta o veredito dele no jogo.
+
+| Bloco | O que é |
+|---|---|
+| `kingdom_thatch`, `wet_shingle`, `moss_roof` | três telhados da Campina (colmo, tabuinha molhada, musgo), cada um com escada, laje e cumeeira (`_ridge`) |
+| `sail_cloth`, `sail_drape` | pano de vela: bloco, escada e laje para toldo e barraca; e sete panos pendurados |
+| `fishing_net`, `net_heap` | a rede no varal, que emenda, e a rede largada no chão |
+| `mooring_post`, `thin_pole` | estaca de amarra com corda e vara torta, em coluna, com o pé na água |
+| `river_shutter`, `window_flower_box` | a veneziana (de um e de dois blocos, aberta ou entreaberta) e a floreira que emenda |
+| `wicker_basket`, `cart_wheel`, `patched_bedroll` | cestos de vime, roda de carroça (em pé ou deitada), enxerga remendada |
+| `river_pebbles`, `driftwood`, `marsh_tussock` | seixos, galho lavado e moita de brejo, para a margem |
+| `floating_petals`, `glowing_waterweed` | pétalas na água parada e a alga acesa do fundo |
+
+**Papéis:** `estaca`, `vara`, `rede`, `rede_monte`, `pano`, `floreira`, `veneziana`, `cesto`, `roda`, `enxerga`, `seixo`, `galho`, `moita`, `petala`, `alga`. Os
+telhados entram pelo nome da família (`"oldstories:kingdom_thatch"`), e as cores deles já estão em `mesa paleta`.
 
 ### Depois do E2, por estabelecimento
 

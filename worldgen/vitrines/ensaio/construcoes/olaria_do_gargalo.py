@@ -28,7 +28,7 @@ BOCA = (11, 2)                                # por onde entra a louça crua
 # Duas paletas, para o usuário escolher. Cada superfície tem uma cor; a linha é de outra claridade; o relevo faz o resto.
 # O campo claro já foi mosaico de bambu: a cor média servia, e no jogo virava mostarda com trama de cesto.
 PALETAS = {
-    "palha": dict(campo="birch", linha="spruce", esteio="stripped_spruce_log", cinta="deepslate_tile"),                    # a palha deste ano
+    "palha": dict(campo="oldstories:kingdom_thatch", linha="spruce", esteio="stripped_spruce_log", cinta="deepslate_tile"),                    # a palha deste ano
     "velha": dict(campo="oak", linha="dark_oak", esteio="stripped_dark_oak_log", cinta="deepslate_tile"),                  # a palha que já tomou chuva
 }
 PALETA = "velha"

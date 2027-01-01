@@ -57,6 +57,8 @@ autocrítica escrita → mais uma passada → mostrar. O `estado` no `.yaml` aco
 | `telhado.py` | **telhado por volumes**: a obra descreve os corpos (duas águas, quatro águas, uma água, pirâmide, cone), com perfil (reto, baixo, sino, íngreme, torre ou uma lista de passos), telha e pontas levantadas; o kit junta pela maior altura e assenta escada, laje, enchimento e forro, com rincão, espigão e cumeeira cruzada saindo sozinhos; contorno numa família de pedra nas bordas pedidas (empena, cumeeira, espigão, beiral) |
 | `forma.py` | **casa que não é caixa**: planta por uma linha que curva, telhado por curvas (beiral, cumeeira, corte de lado), corpos de rodelas empilhadas (bico torto, forno, agulha). Entra no mesmo `Telhado`. Veja a seção abaixo |
 | `porte.py` | **obra grande que não é casa** (torre, ponte, muralha): uma pele com pilares, cornija, pé e coroa. Veja "Obra grande" |
+| `coroa.py` | **o alto da obra grande, em camadas**: telhado redondo com trapeira e nervura, torreão, gaiola, rampa em volta com canal. Veja "A coroa" |
+| `agua.py` | **para onde a água corre**, pelas regras do jogo, sem abri-lo. Veja "A água" |
 | `paleta.py` | **a cor do bloco, medida da textura**: o que se mistura, o que desenha linha, e onde a obra troca de cor sem motivo. Veja "Cor e textura" |
 | `detalhe.py` | a linha que resume cor, variedade de material e **quanto a obra é de caixa**; aparece em `mesa obra`, `mesa cenas ver` e `mesa repeticao` |
 | `inspetor.py` | o inspetor: anda pela obra com as formas dos modelos (caminho de ida e volta, alvos, andares), acha o que o jogo derruba, o que fica sem contato, fresta e peça que atravessa, invasão de cômodo, escuro, portas e cabeça |
@@ -213,11 +215,70 @@ Ao lado: `remate` (pináculo), `manchas` e `degrade` (piso e parede em placas), 
 - **O terreno faz parte.** O rio reto com barranco em listras entregava a bancada, mesmo com a ponte boa.
 - **No inspetor:** `o.pisos` para o andar a céu aberto, `o.passeio` para o tabuleiro, `o.so_de_ver(caixa, motivo)` para a cornija que ninguém pisa.
 
+## A coroa (`coroa.py`, 2027-01-01)
+
+Lado a lado com Cinfras e a torre da represa, a nossa torre perdia sempre em cima. Contando de baixo para o alto, as deles trocam de corpo de 6 a 9 vezes
+(galeria, tambor, cornija, telhado com trapeira, segundo tambor, torreões, cúpula, agulha); as nossas trocavam 3.
+
+| Peça | O quê |
+|---|---|
+| `perfil(...)` | a curva de um corpo redondo (sino, bulbo, cone), por pontos, sem barriga onde ninguém pediu |
+| `Redondo` | telhado redondo ou facetado que entra no `Telhado` como volume: junta sozinho com empena, trapeira e alpendre |
+| `nervurar`, `trapeiras`, `frentes` | a nervura em relevo, a fileira de trapeiras e a frente acesa de cada uma: é o que dá a escala de longe |
+| `torreao` | um corpo pequeno descrito em camadas: fuste, mísula, anel, vão aberto, cúpula, agulha |
+| `gaiola`, `dentes` | cúpula vazada de costelas e aros; anel de peças repetidas |
+| `RampaEmVolta` | a subida por fora, em mísulas de pilar a pilar, com canal de água na beira; já se declara em `o.passeio` |
+| `carimbar` | a mesma peça girada para os quatro lados |
+| `aparece(blocos, olho, nomes)` | quantos blocos do foco (fogo, vitral, luz) se veem daquele ponto. **Zero é um foco que só existe de longe.** |
+
+**Regra de uso:** cada camada muda **duas** coisas em relação à de baixo (o raio e o material, ou o cheio e o vazado), e a cor viva fica só no lábio que
+separa as duas.
+
+**A prova:** `abadia_da_gota` (`vitrines/ensaio/construcoes/`): 147 blocos de altura, cerca de 170 mil blocos. Uma gota acesa numa gaiola de cobre; a água cai
+dela por dentro da torre até o tanque da nave, e por fora pelo telhado, pela rampa e pelo lago. Anda-se da margem à bacia, por dentro e por fora.
+
+**O que se aprendeu fazendo:**
+
+- **Uma ideia que atravessa a obra inteira** vale mais que dez enfeites. A água liga a coroa, o telhado, a rampa, a nave e o lago, e cada andar mostra um trecho dela.
+- **O foco se mede de quem está no chão.** O fogo da Torre do Sinal somava zero bloco visível da rua: a bandeja tapava. Trocar o fundo da bandeja por grelha acesa
+  levou a 25. Rode `aparece` para cada câmera antes de gostar da foto de longe.
+- **De noite é outra obra.** De dia a torre se sustentava; à noite sumia. Lanterna em cada pilar da rampa, em cada arco e em cada dado do parapeito desenha a forma
+  inteira. Toda obra grande pede uma câmera `noite`.
+- **A hora da foto decide o juízo.** Com o sol atrás da torre, a fachada inteira era sombra. `hora` na VISTA (`tarde`, 10800) põe o sol na frente.
+- **O pé também é fachada.** A passarela lisa estragava a foto de perto: talha-mar no pilar, aduela clara no arco, beira de cobre e as primeiras fiadas na pedra
+  da ilha (`pe_de_pedra`) resolveram.
+- **Piso de manchas é de tons vizinhos.** Cinco pedras de cores distantes na escada leram como remendo. Uma faixa vermelha no eixo, da margem ao tanque, leu como caminho.
+- **Chão alto a céu aberto precisa ser declarado** (`o.pisos`, `o.passeio`): sem isso o inspetor toma a pista por telhado e diz que não se chega.
+
+## A água (`agua.py`, 2027-01-01)
+
+O plano diz onde estão as fontes; o resto é o jogo que decide. Na primeira foto da abadia o salão estava alagado: a mureta da bacia era de laje.
+
+```python
+agua.assentar(o)                                    # no fim do construir: corre a água e deixa na obra como ela fica no jogo
+```
+
+Conferido com o jogo: dos 2409 blocos que vazaram de verdade, a conta achou 2400, em menos de um segundo. O inspetor usa a mesma conta e acusa a poça que escorre
+em chão firme (`[Água]`); canal raso de propósito se aceita pela chave. As regras que enganam:
+
+- **Laje, escada e cerca ao lado de duas fontes enchem e passam a ser fonte.** Mureta de tanque é bloco inteiro.
+- **Coluna de fontes se espalha em todo andar.** Queda é `level=8`, com fonte só no topo, entre paredes (`coroa.queda`).
+- **Queda que bate em chão firme corre sete blocos; a que bate em fonte não corre nada.** O pé da queda é um tanque maior que ela.
+- **A mureta do canal acompanha o degrau de cima**, não o de baixo, ou a água pula por ela.
+- **Água que correu com meia obra no lugar não volta.** A língua que se formou na emenda de duas fatias fica para sempre, mesmo com a obra completa. A quadra
+  congela o tempo (`tick freeze`) até a última fatia.
+
+## Encravar (`mesa/encravar.py`, 2027-01-01)
+
+Uma obra com terreno próprio (`o.leva_terreno`) não cabe em campo plano nem pode acabar num corte reto. Em `quadra.yaml`, `encravadas:` a assenta no morro natural:
+o chão nasce de novo na caixa dela, o miolo é o da obra, e numa faixa de 20 blocos a altura passa de uma ao outro sem degrau de mais de um bloco e sem cova. O que o
+morro tinha no caminho sai. Depois de assentar, a quadra diz quanta água ficou fora do plano.
+
 ## A quadra (`mesa --vitrine ensaio quadra`, 2026-12-31)
 
 O `ensaio` tem um campo plano de 256 × 256 fora da vitrine (x 1088 a 1343, z -128 a 127). `vitrines/ensaio/quadra.yaml` diz que estudo fica onde e com
 que paleta. O comando põe tudo no estúdio e fotografa; `--instalar` leva só as regiões do campo ao save do ensaio e se recusa a trocar arquivo que ele
-mesmo não escreveu. Opções: `--so <ids>`, `--vistas rua noite ...`, `--shaders`, `--sem-fotos`. No jogo: `/tp 1262 66 24`.
+mesmo não escreveu. Opções: `--so <ids>`, `--vistas rua noite ...`, `--shaders`, `--sem-fotos`. No jogo: `/tp 1262 66 24`; a abadia, ao sul, `/tp 1200 75 328 180 -25`.
 
 ## Lições da ferraria
 

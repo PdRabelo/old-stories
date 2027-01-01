@@ -1,0 +1,924 @@
+{
+  "variants": {
+    "facing=east,half=bottom,shape=inner_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=bottom,shape=inner_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "weight": 2
+      }
+    ],
+    "facing=east,half=bottom,shape=outer_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=bottom,shape=outer_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "weight": 2
+      }
+    ],
+    "facing=east,half=bottom,shape=straight": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v2",
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v3",
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=inner_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "x": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "x": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "x": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=inner_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "x": 180,
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "x": 180,
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "x": 180,
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=outer_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "x": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "x": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "x": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=outer_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "x": 180,
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "x": 180,
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "x": 180,
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=east,half=top,shape=straight": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs",
+        "x": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v1",
+        "x": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v2",
+        "x": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v3",
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=inner_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=inner_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=outer_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=outer_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=bottom,shape=straight": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs",
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v1",
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v2",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v3",
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=inner_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "x": 180,
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "x": 180,
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "x": 180,
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=inner_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "x": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "x": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "x": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=outer_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "x": 180,
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "x": 180,
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "x": 180,
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=outer_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "x": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "x": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "x": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "x": 180,
+        "weight": 2
+      }
+    ],
+    "facing=north,half=top,shape=straight": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs",
+        "x": 180,
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v1",
+        "x": 180,
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v2",
+        "x": 180,
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v3",
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=inner_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=inner_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=outer_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=outer_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=bottom,shape=straight": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v2",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=inner_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "x": 180,
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "x": 180,
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "x": 180,
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=inner_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "x": 180,
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "x": 180,
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "x": 180,
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=outer_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "x": 180,
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "x": 180,
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "x": 180,
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=outer_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "x": 180,
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "x": 180,
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "x": 180,
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=south,half=top,shape=straight": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs",
+        "x": 180,
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v1",
+        "x": 180,
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v2",
+        "x": 180,
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v3",
+        "x": 180,
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=inner_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=inner_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=outer_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "y": 90,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "y": 90,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=outer_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=bottom,shape=straight": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs",
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v1",
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v2",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v3",
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=inner_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "x": 180,
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "x": 180,
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "x": 180,
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=inner_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner",
+        "x": 180,
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v1",
+        "x": 180,
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v2",
+        "x": 180,
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_inner_v3",
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=outer_left": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "x": 180,
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "x": 180,
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "x": 180,
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=outer_right": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer",
+        "x": 180,
+        "y": 270,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v1",
+        "x": 180,
+        "y": 270,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v2",
+        "x": 180,
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_outer_v3",
+        "x": 180,
+        "y": 270,
+        "weight": 2
+      }
+    ],
+    "facing=west,half=top,shape=straight": [
+      {
+        "model": "oldstories:block/wet_shingle_stairs",
+        "x": 180,
+        "y": 180,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v1",
+        "x": 180,
+        "y": 180,
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v2",
+        "x": 180,
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_stairs_v3",
+        "x": 180,
+        "y": 180,
+        "weight": 2
+      }
+    ]
+  }
+}

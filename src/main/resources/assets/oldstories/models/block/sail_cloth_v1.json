@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "oldstories:block/sail_cloth_v1"
+  }
+}

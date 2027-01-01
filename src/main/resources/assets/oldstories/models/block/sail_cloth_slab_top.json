@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "oldstories:block/sail_cloth",
+    "side": "oldstories:block/sail_cloth",
+    "top": "oldstories:block/sail_cloth"
+  }
+}

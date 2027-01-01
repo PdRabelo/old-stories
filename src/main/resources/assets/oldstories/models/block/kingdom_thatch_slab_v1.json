@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "oldstories:block/kingdom_thatch_v1",
+    "side": "oldstories:block/kingdom_thatch_v1",
+    "top": "oldstories:block/kingdom_thatch_v1"
+  }
+}

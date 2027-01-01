@@ -151,6 +151,9 @@ def construir() -> Obra:
         for x, z in V.colunas(r + 0.2):
             d = math.hypot(x, z)
             if y <= CESTO or d > r - 1.6:
+                if cor.get("acesa") and TETO + 1 < y < CESTO + 2 and V.ler(x, z).u > 1.45 and d > r - 1.7:
+                    o.por(x, y, z, S("shroomlight") if o.acaso("grelha", x, y, z) < 0.6 else S("magma_block"))
+                    continue                                                         # entre garra e garra a chapa é vazada: de baixo se vê a brasa
                 fam = cor["labio"] if y == CESTO + 2 and any(math.hypot(x + i, z + j) > r + 0.2 for i, j in DIRS.values()) else cor["garra"]
                 o.por(x, y, z, S(cheio(fam)))
                 cesto[x, y, z] = fam

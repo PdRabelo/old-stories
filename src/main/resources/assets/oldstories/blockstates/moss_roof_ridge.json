@@ -1,0 +1,156 @@
+{
+  "variants": {
+    "axis=x,part=single": [
+      {
+        "model": "oldstories:block/moss_roof_ridge",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v1",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v2",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v3"
+      }
+    ],
+    "axis=z,part=single": [
+      {
+        "model": "oldstories:block/moss_roof_ridge",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v1",
+        "y": 90,
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v2",
+        "y": 90,
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v3",
+        "y": 90
+      }
+    ],
+    "axis=x,part=end_a": [
+      {
+        "model": "oldstories:block/moss_roof_ridge",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v1",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v2",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v3"
+      }
+    ],
+    "axis=z,part=end_a": [
+      {
+        "model": "oldstories:block/moss_roof_ridge",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v1",
+        "y": 90,
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v2",
+        "y": 90,
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v3",
+        "y": 90
+      }
+    ],
+    "axis=x,part=middle": [
+      {
+        "model": "oldstories:block/moss_roof_ridge",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v1",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v2",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v3"
+      }
+    ],
+    "axis=z,part=middle": [
+      {
+        "model": "oldstories:block/moss_roof_ridge",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v1",
+        "y": 90,
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v2",
+        "y": 90,
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v3",
+        "y": 90
+      }
+    ],
+    "axis=x,part=end_b": [
+      {
+        "model": "oldstories:block/moss_roof_ridge",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v1",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v2",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v3"
+      }
+    ],
+    "axis=z,part=end_b": [
+      {
+        "model": "oldstories:block/moss_roof_ridge",
+        "y": 90,
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v1",
+        "y": 90,
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v2",
+        "y": 90,
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_ridge_v3",
+        "y": 90
+      }
+    ]
+  }
+}

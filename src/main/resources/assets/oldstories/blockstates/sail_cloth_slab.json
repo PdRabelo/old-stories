@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "oldstories:block/sail_cloth_slab",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_slab_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_slab_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_slab_v3",
+        "weight": 2
+      }
+    ],
+    "type=double": [
+      {
+        "model": "oldstories:block/sail_cloth",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_v3",
+        "weight": 2
+      }
+    ],
+    "type=top": [
+      {
+        "model": "oldstories:block/sail_cloth_slab_top",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_slab_top_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_slab_top_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_slab_top_v3",
+        "weight": 2
+      }
+    ]
+  }
+}

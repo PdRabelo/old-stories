@@ -13,6 +13,9 @@ itens:
   - {obra: botica_da_curva, paleta: escura, em: [126, 180]}
   - {obra: casa_do_calafate, paleta: breu, em: [178, 180]}
   - {obra: olaria_do_gargalo, paleta: velha, em: [214, 180]}
+# fora do campo, no morro ao sul: a obra com o terreno dela. em: o eixo; chao: o primeiro ar do chão em volta do lago.
+encravadas:
+  - {obra: abadia_da_gota, paleta: tabuinha, em: [112, 368], chao: 75, faixa: 20}
 fotos:
   - {id: quadra_sul, de: [128, 262], y: 104, para: [122, 70, 90], fov: 80, hora: manha}
   - {id: quadra_casas, de: [189, 168], y: 74, para: [189, 70, 120], fov: 90, hora: manha}

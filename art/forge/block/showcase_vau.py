@@ -4,6 +4,7 @@ uma folha de nenúfar na água, uma copa com a cortina, os oito achados na corda
     python -m forge.block.showcase_vau        (de dentro de art/)
     /function oldstories:teste/vau            no jogo, num mundo de teste: apaga 33 x 14 x 35 blocos à frente (+Z)
     /function oldstories:teste/vau_vegetacao  a segunda leva (junco, flor, raiz, musgo, cogumelo, broto, erva): 29 x 13 x 17
+    /function oldstories:teste/vau_casas      a terceira (telhados, pano, rede, ofício do rio, planta da água): 33 x 15 x 21
 """
 from __future__ import annotations
 
@@ -122,9 +123,82 @@ def vegetation():
     return out
 
 
+def houses():
+    """O quintal do rio: quatro telhados lado a lado, a parede com janela vestida, a rede a secar, as miudezas no chão e a água na frente."""
+    out = ["# Gerado por art/forge/block/showcase_vau.py. Mundo de teste: apaga o que houver à frente."]
+
+    def fill(a, b, block):
+        out.append("fill " + " ".join(f"~{v}" for v in (*a, *b)) + f" {block}")
+
+    def put(x, y, z, block):
+        out.append(f"setblock ~{x} ~{y} ~{z} {block}")
+
+    def column(x, z, y0, n, block, water=0):
+        for i in range(n):
+            part = "single" if n == 1 else "base" if i == 0 else "top" if i == n - 1 else "middle"
+            put(x, y0 + i, z, f"oldstories:{block}[part={part},waterlogged={str(i < water).lower()}]")
+
+    fill((-16, 0, 2), (16, 11, 22), "minecraft:air")
+    fill((-16, -3, 2), (16, -1, 22), "minecraft:grass_block")
+    fill((-16, -3, 2), (16, -3, 7), "minecraft:mud")
+    fill((-16, -2, 2), (16, -1, 7), "minecraft:water")
+    plaster = "oldstories:town_plaster"
+    for i, roof in enumerate(("kingdom_thatch", "wet_shingle", "moss_roof", "sail_cloth")):     # uma casinha por telhado, a empena para quem olha
+        x0 = -15 + i * 8
+        fill((x0, 0, 14), (x0 + 5, 3, 19), plaster)
+        fill((x0 + 1, 0, 15), (x0 + 4, 3, 18), "minecraft:air")
+        for n in range(3):
+            y = 4 + n
+            fill((x0 - 1 + n, y, 13), (x0 - 1 + n, y, 20), f"oldstories:{roof}_stairs[facing=east,half=bottom]")
+            fill((x0 + 6 - n, y, 13), (x0 + 6 - n, y, 20), f"oldstories:{roof}_stairs[facing=west,half=bottom]")
+            if n < 2:
+                for z in (14, 19):
+                    fill((x0 + n, y, z), (x0 + 5 - n, y, z), plaster)
+        fill((x0 + 2, 6, 13), (x0 + 3, 6, 20), f"oldstories:{roof}")
+        if roof == "sail_cloth":
+            fill((x0 + 2, 7, 13), (x0 + 3, 7, 20), f"oldstories:{roof}_slab[type=bottom]")
+        else:
+            for z in range(13, 21):
+                part = "end_a" if z == 13 else "end_b" if z == 20 else "middle"
+                for x in (x0 + 2, x0 + 3):
+                    put(x, 7, z, f"oldstories:{roof}_ridge[axis=z,part={part}]")
+        fill((x0 + 2, 1, 14), (x0 + 3, 2, 14), "minecraft:glass_pane[east=true,west=true]")
+        for x, part in ((x0 + 2, "right"), (x0 + 3, "left")):                     # a floreira debaixo da janela, e as venezianas
+            put(x, 0, 13, f"oldstories:window_flower_box[facing=north,part={part}]")
+        for x, low in ((x0 + 1, 4), (x0 + 4, 2)):
+            for n in (0, 1):
+                put(x, 1 + n, 13, f"oldstories:river_shutter[face=wall,facing=north,look={low + n}]")
+    for x in range(-14, -9):                                                      # a rede no varal de paus, e o pano pendurado
+        put(x, 1, 10, f"oldstories:fishing_net[facing=north,part={'right' if x == -14 else 'left' if x == -10 else 'middle'}]")
+        put(x, 2, 10, "minecraft:stripped_spruce_log[axis=x]")
+    for x in (-15, -9):
+        column(x, 10, 0, 4, "thin_pole")
+    fill((-6, 3, 10), (8, 3, 10), "minecraft:stripped_spruce_log[axis=x]")
+    for i in range(7):
+        put(-6 + 2 * i, 2, 10, f"oldstories:sail_drape[face=ceiling,facing=north,look={i}]")
+    for x in (-7, 9):
+        column(x, 10, 0, 5, "thin_pole")
+    floor = [("net_heap", 3), ("wicker_basket", 6), ("driftwood", 4), ("river_pebbles", 5)]
+    spots = [(x, z) for z in (8, 9) for x in range(-15, 16, 3)] + [(x, 11) for x in range(-13, 16, 3)]
+    for (x, z), (name, look) in zip(spots, [(n, k) for n, c in floor for k in range(c)]):
+        put(x, 0, z, f"oldstories:{name}[face=floor,facing=north,look={look}]")
+    for i in range(3):
+        put(11 + 2 * i, 0, 11, f"oldstories:cart_wheel[face=wall,facing=north,look={i}]")
+        put(11 + 2 * i, 1, 11, "minecraft:air")
+    for i in range(3):
+        put(-4 + 3 * i, 0, 12, f"oldstories:patched_bedroll[face=floor,facing=north,look={i}]")
+    for i, x in enumerate(range(-15, 16, 5)):                                     # a água: poste de amarra, alga acesa, pétala; e a moita na beira
+        column(x, 7, -2, 4, "mooring_post", 2)
+        column(x + 2, 5, -2, 1 + i % 2, "glowing_waterweed", 2)
+        put(x + 1, 0, 4, f"oldstories:floating_petals[face=floor,facing=north,look={i % 6}]")
+    for x in range(-14, 16, 4):
+        put(x, 0, 12, "oldstories:marsh_tussock[face=floor,facing=north]")
+    return out
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, cmds in (("vau", lines()), ("vau_vegetacao", vegetation())):
+    for name, cmds in (("vau", lines()), ("vau_vegetacao", vegetation()), ("vau_casas", houses())):
         path = OUT / f"{name}.mcfunction"
         path.write_text("\n".join(cmds) + "\n", encoding="utf-8")
         print(f"{path}: {len(cmds)} comandos")

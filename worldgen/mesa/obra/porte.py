@@ -137,6 +137,9 @@ def na_beira(pele, relevo, x, z, y) -> bool:
     return False
 
 
+SEM_ESCADA = ("glass", "lantern", "_log", "_wood", "froglight", "concrete")     # o jogo não tem escada destes: a peça sairia como buraco
+
+
 def chanfrar(o: Obra, postos: dict, onde=None, baixo=True, cima=True, familia=None) -> int:
     """O degrau de um bloco vira escada: de ponta-cabeça onde a cornija avança sobre a parede (a mísula), de pé onde o pé recua (a água
     escorre). Só no canto que tem bloco nos dois lados. onde(x, y, z) -> bool limita; familia(x, y, z, fam) troca a cor da peça."""
@@ -158,7 +161,7 @@ def chanfrar(o: Obra, postos: dict, onde=None, baixo=True, cima=True, familia=No
             d = next((d for _, d in encosto if OPOSTOS[d] in livres), encosto[0][1])
             if familia:
                 dele = familia(*p, dele)
-            if dele:
+            if dele and not any(k in dele for k in SEM_ESCADA):
                 novos[p] = S(f"{dele}_stairs", facing=d, half=half, shape="straight", waterlogged=False)
     for p, s in novos.items():
         o.por(*p, s)
@@ -234,6 +237,7 @@ def rocha(o: Obra, cx, cz, raio, topo: int, material, nome="rocha", plano=None, 
         g = o.g(x, z)
         for yy in range(g - fundo + 1, y + 1):
             o.por(x, yy, z, material(x, yy, z))
+            o.rochedo.add((x, yy, z))
     o.chao.update(alto)
     return alto
 

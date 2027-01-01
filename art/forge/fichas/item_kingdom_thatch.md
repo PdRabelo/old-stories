@@ -141,3 +141,15 @@
   `kingdom_thatch_close.png`): cada degrau e cada laje terminam na franja; cantos de quatro águas certos.
 - Fica para a fase 4: avisos de "ruidosa"/órfãos (no limite), 10-15 cores no velho (faixa `plank` 5-8; o
   musgo e o remendo saem exatos), remendo do novo quase invisível, tom fino das rampas contra telha e ardósia.
+
+## Situação (2027-01-01): refeito para o Vau
+
+- `art/forge/block/blocks/kingdom_thatch.py` escrito de novo (os arquivos da fase 3 não existem mais), conceito A,
+  **só este id**: sem `kingdom_thatch_old`. Nome no jogo: "Telhado de Palha" (no lugar de "Colmo").
+- `cube_all`, `roof`, família laje e escada (a cumeeira sai junto). 4 variantes, pesos 8/7/3/2: dois penteados, um
+  punhado de centeio, uma palha atravessada.
+- Cor: palha curtida e acinzentada (claridade 57, agitação 8,5), o claro dos três telhados do Vau. Cada fio acinzenta
+  numa altura própria, para a ponta cinza não virar faixa.
+- Instalado só em ensaio; julgado na cena do olho ao lado de `moss_roof` e `wet_shingle`. Falta o veredito no jogo.
+- Limites conhecidos: de perto o fio de 1 px com franja reta pode lembrar ripa de madeira; de longe as fiadas formam
+  riscas horizontais regulares (é o desenho do conceito). A franja é pintada, não sai da silhueta.

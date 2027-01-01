@@ -45,7 +45,7 @@ TEMPLATES = {
     "fence": ("oak_fence", "oak_fence", "oak_planks", "oak_fence_inventory"),
     "fence_gate": ("oak_fence_gate", "oak_fence_gate", "oak_planks", "oak_fence_gate"),
 }
-NAMES = {"slab": ("Laje", "Slab"), "stairs": ("Escada", "Stairs"), "vertical_slab": ("Laje vertical", "Vertical Slab"),
+NAMES = {"slab": ("Laje", "Slab"), "stairs": ("Escada", "Stairs"), "vertical_slab": ("Laje Vertical", "Vertical Slab"),
          "wall": ("Muro", "Wall"), "fence": ("Cerca", "Fence"), "fence_gate": ("Portão", "Fence Gate"),
          "ridge": ("Cumeeira", "Ridge")}
 TAGS = {"wall": ["walls"], "fence": ["fences", "wooden_fences"], "fence_gate": ["fence_gates"]}
@@ -290,7 +290,7 @@ def variant_textures(base, meta):
 def names(meta, shape):
     pt, en = NAMES[shape]
     nm = meta["name"]
-    return f"{pt} de {nm[0].lower()}{nm[1:]}", f"{meta.get('name_en', nm)} {en}"
+    return f"{pt} de {nm}", f"{meta.get('name_en', nm)} {en}"
 
 
 def definitions(base, meta):

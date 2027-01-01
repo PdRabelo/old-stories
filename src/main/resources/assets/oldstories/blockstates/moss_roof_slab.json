@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "oldstories:block/moss_roof_slab",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_slab_v1",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_slab_v2",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_slab_v3"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "oldstories:block/moss_roof",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_v1",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_v2",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_v3"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "oldstories:block/moss_roof_slab_top",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/moss_roof_slab_top_v1",
+        "weight": 8
+      },
+      {
+        "model": "oldstories:block/moss_roof_slab_top_v2",
+        "weight": 6
+      },
+      {
+        "model": "oldstories:block/moss_roof_slab_top_v3"
+      }
+    ]
+  }
+}

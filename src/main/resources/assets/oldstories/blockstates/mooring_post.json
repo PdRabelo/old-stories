@@ -1,0 +1,48 @@
+{
+  "variants": {
+    "part=single": [
+      {
+        "model": "oldstories:block/piece/mooring_post_single_v0"
+      },
+      {
+        "model": "oldstories:block/piece/mooring_post_single_v1"
+      },
+      {
+        "model": "oldstories:block/piece/mooring_post_single_v2"
+      }
+    ],
+    "part=base": [
+      {
+        "model": "oldstories:block/piece/mooring_post_base_v0"
+      },
+      {
+        "model": "oldstories:block/piece/mooring_post_base_v1"
+      },
+      {
+        "model": "oldstories:block/piece/mooring_post_base_v2"
+      }
+    ],
+    "part=middle": [
+      {
+        "model": "oldstories:block/piece/mooring_post_middle_v0"
+      },
+      {
+        "model": "oldstories:block/piece/mooring_post_middle_v1"
+      },
+      {
+        "model": "oldstories:block/piece/mooring_post_middle_v2"
+      }
+    ],
+    "part=top": [
+      {
+        "model": "oldstories:block/piece/mooring_post_top_v0"
+      },
+      {
+        "model": "oldstories:block/piece/mooring_post_top_v1"
+      },
+      {
+        "model": "oldstories:block/piece/mooring_post_top_v2"
+      }
+    ]
+  }
+}

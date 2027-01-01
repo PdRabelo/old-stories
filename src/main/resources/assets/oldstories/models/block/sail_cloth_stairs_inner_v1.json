@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "oldstories:block/sail_cloth_v1",
+    "side": "oldstories:block/sail_cloth_v1",
+    "top": "oldstories:block/sail_cloth_v1"
+  }
+}

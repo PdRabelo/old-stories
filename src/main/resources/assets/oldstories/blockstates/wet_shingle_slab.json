@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "oldstories:block/wet_shingle_slab",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_slab_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_slab_v2",
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_slab_v3",
+        "weight": 2
+      }
+    ],
+    "type=double": [
+      {
+        "model": "oldstories:block/wet_shingle",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_v2",
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_v3",
+        "weight": 2
+      }
+    ],
+    "type=top": [
+      {
+        "model": "oldstories:block/wet_shingle_slab_top",
+        "weight": 9
+      },
+      {
+        "model": "oldstories:block/wet_shingle_slab_top_v1",
+        "weight": 7
+      },
+      {
+        "model": "oldstories:block/wet_shingle_slab_top_v2",
+        "weight": 4
+      },
+      {
+        "model": "oldstories:block/wet_shingle_slab_top_v3",
+        "weight": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "oldstories:block/sail_cloth",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_v1",
+        "weight": 5
+      },
+      {
+        "model": "oldstories:block/sail_cloth_v2"
+      },
+      {
+        "model": "oldstories:block/sail_cloth_v3",
+        "weight": 2
+      }
+    ]
+  }
+}

@@ -35,6 +35,7 @@ import numpy as np
 
 from osw.build.template import State
 
+from . import agua
 from .kit import AR, DIRS, OPOSTO, Obra, S
 
 # ====================================================================== nomes
@@ -61,8 +62,13 @@ SEM_COLISAO = PLANTAS | LAVOURA | {
     "oldstories:hanging_pitcher", "oldstories:ground_pitcher", "oldstories:river_keepsake", "oldstories:willow_rope",
     "oldstories:willow_rope_line", "oldstories:willow_curtain", "oldstories:blooming_lily", "oldstories:river_reed",
     "oldstories:hanging_root", "oldstories:hanging_moss", "oldstories:shelf_fungus", "oldstories:giant_fiddlehead",
-    "oldstories:healer_herb", "oldstories:river_laundry",
+    "oldstories:healer_herb", "oldstories:river_laundry", "oldstories:marsh_tussock", "oldstories:glowing_waterweed",
+    "oldstories:floating_petals", "oldstories:river_pebbles", "oldstories:driftwood", "oldstories:sail_drape",
+    "oldstories:patched_bedroll", "oldstories:fishing_net", "oldstories:net_heap",
 }
+# planta que se abre para fora do bloco: na moita uma folha entra na outra, e é assim que se quer
+FOLHAGEM = {"oldstories:marsh_tussock", "oldstories:glowing_waterweed", "oldstories:floating_petals", "oldstories:river_reed",
+            "oldstories:river_pebbles", "oldstories:driftwood"}
 SEM_COLISAO_PARTES = ("_sign", "_banner", "torch", "_button", "pressure_plate", "rail", "_carpet")
 ESCALAVEL = {"ladder", "vine", "scaffolding", "water", "bubble_column", "cave_vines", "cave_vines_plant",
              "weeping_vines", "weeping_vines_plant", "twisting_vines", "twisting_vines_plant"}
@@ -409,8 +415,9 @@ OP3 = {"up": "down", "down": "up", "north": "south", "south": "north", "west": "
 
 # ====================================================================== relatório
 
+POCA = 6                                    # menos que isto é o respingo de um degrau de canal, ou a beira de uma bica
 GRUPOS = [("caminho", "Caminho"), ("soltos", "Blocos soltos"), ("invasao", "Invasão de cômodo"),
-          ("escuro", "Escuro"), ("portas", "Portas"), ("cabeca", "Cabeça")]
+          ("escuro", "Escuro"), ("portas", "Portas"), ("cabeca", "Cabeça"), ("agua", "Água")]
 
 
 @dataclass
@@ -468,8 +475,9 @@ def _caixa_txt(ps) -> str:
 
 def _agrupar(conj, vizinhos) -> list[list]:
     resto, out = set(conj), []
-    while resto:
-        p = min(resto)
+    for p in sorted(resto):
+        if p not in resto:
+            continue
         resto.discard(p)
         grupo, fila = [p], deque([p])
         while fila:
@@ -508,6 +516,8 @@ class Inspetor:
         obra = [p for p, s in o.b.items() if s.name != AR]
         xs, ys, zs = zip(*obra)
         self.vistas: set = set()
+        self._validas: set | None = None                                     # as posições válidas, depois que `posicoes` passou por todas
+        self._encosta: dict = {}
         self.andares = set(getattr(o, "pisos", None) or ())                  # a varanda da torre e o tabuleiro da ponte: chão a céu aberto
         self.lo = (min(xs) - 3, min(ys) - 2, min(zs) - 3)
         self.hi = (max(xs) + 3, max(ys) + 3, max(zs) + 3)
@@ -549,7 +559,7 @@ class Inspetor:
         if not self.coberto(x, h, z):
             return False
         s = self.apoio(x, h, z)
-        return s is not None and curto(s) not in TERRA
+        return s is not None and curto(s) not in TERRA and (x, (h - 1) // 2, z) not in self.o.rochedo
 
     def escala(self, x, h, z) -> bool:
         for y in (h // 2, (h + 2) // 2):
@@ -581,7 +591,8 @@ class Inspetor:
 
     def de_longe(self, x, y, z) -> bool:
         """A beirada que só se vê (Obra.so_de_ver)."""
-        return any(x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1 for (x0, y0, z0, x1, y1, z1), _ in self.o.de_ver)
+        return any(x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1 and (onde is None or onde(x, z))
+                   for (x0, y0, z0, x1, y1, z1), _, onde in self.o.de_ver)
 
     def valido(self, x, h, z) -> bool:
         if self.submerso(x, h, z) or not self.de_pe(x, h, z):
@@ -598,10 +609,11 @@ class Inspetor:
 
     def passos(self, p, pulo=False):
         x, h, z = p
+        validas = self._validas
         for d, (dx, dz) in DIRS.items():
             nx, nz = x + dx, z + dz
             for h2 in range(h + 2, h - self.MAX_QUEDA - 1, -1):
-                if not self.valido(nx, h2, nz):
+                if (nx, h2, nz) not in validas if validas is not None else not self.valido(nx, h2, nz):
                     continue
                 # o corpo passa: na coluna de destino, do pé novo até a cabeça mais alta; subindo, a cabeça
                 # também precisa de folga na coluna de onde sai
@@ -624,13 +636,22 @@ class Inspetor:
                     yield (x, h2, z)
 
     def posicoes(self) -> set:
-        out = set()
-        for x in range(self.lo[0], self.hi[0] + 1):
-            for z in range(self.lo[2], self.hi[2] + 1):
-                for h in range(2 * self.lo[1], 2 * self.hi[1] + 2):
-                    if self.valido(x, h, z) or (self.escala(x, h, z) and not self.submerso(x, h, z)
-                                                and all(self.livre(x, h + i, z) for i in range(4))):
-                        out.add((x, h, z))
+        # só se fica de pé logo acima de uma fatia ocupada, ou numa escada de mão: o resto da caixa (o ar) nem se olha
+        h0, h1 = 2 * self.lo[1], 2 * self.hi[1] + 1
+        cands = {(x, k + 1, z) for x, k, z in self.bloq if (x, k + 1, z) not in self.bloq}
+        for (x, y, z), s in self.na_area.items():
+            if self.f.info(s)["escala"]:
+                cands.update((x, h, z) for h in range(2 * y - 2, 2 * y + 2))
+        out, validas = set(), set()
+        for x, h, z in cands:
+            if not h0 <= h <= h1:
+                continue
+            if self.valido(x, h, z):
+                validas.add((x, h, z))
+                out.add((x, h, z))
+            elif self.escala(x, h, z) and not self.submerso(x, h, z) and all(self.livre(x, h + i, z) for i in range(4)):
+                out.add((x, h, z))
+        self._validas = validas
         return out
 
     def alcance(self, pos: set, pulo=False) -> tuple[set, set]:
@@ -748,7 +769,12 @@ class Inspetor:
         t = self.b.get(q)
         if t is None:
             return 0.0
-        return _area_lista(self.f.info(s)["faces"][d], self.f.info(t)["faces"][OP3[d]])
+        a, b = self.f.info(s), self.f.info(t)
+        k = id(a), id(b), d                                                  # a info de um estado é a mesma a obra inteira
+        v = self._encosta.get(k)
+        if v is None:
+            v = self._encosta[k] = _area_lista(a["faces"][d], b["faces"][OP3[d]])
+        return v
 
     def _face_viz(self, p, d):
         dx, dy, dz = D3[d]
@@ -896,7 +922,7 @@ class Inspetor:
         vistos = set()
         for p, s in sorted(obra.items()):
             i = self.f.info(s)
-            if not i["fora"]:
+            if not i["fora"] or i["curto"] in FOLHAGEM:
                 continue
             for b in i["caixas"]:
                 for dx in (-1, 0, 1):
@@ -948,35 +974,35 @@ class Inspetor:
     def escuro(self):
         lo = (self.lo[0], self.lo[1], self.lo[2])
         hi = (self.hi[0], self.hi[1] + 1, self.hi[2])
-        opaco = {p for p, s in self.na_area.items() if self.f.info(s)["opaco"]}
+        forma = tuple(hi[i] - lo[i] + 1 for i in range(3))
+        opaco = np.zeros(forma, bool)
+        bl = np.zeros(forma, np.int8)
+        for p, s in self.na_area.items():
+            q = p[0] - lo[0], p[1] - lo[1], p[2] - lo[2]
+            opaco[q] = self.f.info(s)["opaco"]
+            bl[q] = self.f.luz(s)
 
         def espalha(luz):
-            fila = deque(luz)
-            while fila:
-                p = fila.popleft()
-                v = luz[p]
-                if v <= 1:
+            """A luz anda um bloco por vez e perde um: do nível 15 para baixo, cada nível acende os vizinhos do seguinte."""
+            for v in range(15, 1, -1):
+                fonte = luz == v
+                if not fonte.any():
                     continue
-                for q in _viz_cel(p):
-                    if q in opaco or not all(lo[i] <= q[i] <= hi[i] for i in range(3)):
-                        continue
-                    if luz.get(q, 0) < v - 1:
-                        luz[q] = v - 1
-                        fila.append(q)
+                toca = np.zeros(forma, bool)
+                for e in range(3):
+                    a, b = [slice(None)] * 3, [slice(None)] * 3
+                    a[e], b[e] = slice(1, None), slice(None, -1)
+                    toca[tuple(a)] |= fonte[tuple(b)]
+                    toca[tuple(b)] |= fonte[tuple(a)]
+                luz[toca & ~opaco & (luz < v - 1)] = v - 1
             return luz
-        bl = espalha({p: self.f.luz(s) for p, s in self.na_area.items() if self.f.luz(s)})
-        ceu = {}
-        for x in range(lo[0], hi[0] + 1):
-            for z in range(lo[2], hi[2] + 1):
-                for y in range(hi[1], lo[1] - 1, -1):
-                    if (x, y, z) in opaco:
-                        break
-                    ceu[(x, y, z)] = 15
-        ceu = espalha(ceu)
+        espalha(bl)
+        ceu = np.where(np.logical_or.accumulate(opaco[:, ::-1], axis=1)[:, ::-1], 0, 15).astype(np.int8)
+        espalha(ceu)
 
         def luz_em(p, tabela):
             x, h, z = p
-            return max(tabela.get((x, h // 2, z), 0), tabela.get((x, (h + 2) // 2, z), 0))
+            return max((int(tabela[x - lo[0], y - lo[1], z - lo[2]]) for y in (h // 2, (h + 2) // 2) if lo[1] <= y <= hi[1]), default=0)
         piso = [p for p in self.piso_dentro if self.apoio(*p) is not None]
         escuros = [p for p in piso if max(luz_em(p, bl), luz_em(p, ceu)) < 7]
         noite = sum(1 for p in piso if luz_em(p, bl) < 7)
@@ -1084,6 +1110,15 @@ class Inspetor:
                 self.aviso("cabeca", f"degrau:{x},{y},{z}",
                            f"degrau de escada em {x},{y},{z} bate a cabeça ({livres / 2:g} livre)")
 
+    def agua(self):
+        """A água corre pelas regras do jogo até parar; poça que escorre em chão firme é piso alagado (canal raso de propósito se aceita)."""
+        if not any(s.name == "minecraft:water" for s in self.o.b.values()):
+            return
+        for poca in agua.no_piso(self.o.b, agua.correr(self.o.b, self.o.terreno), self.o.terreno, getattr(self.o, "agua_nova", ())):
+            if len(poca) >= POCA:
+                x, y, z = poca[0]
+                self.aviso("agua", f"escorre:{x},{y},{z}", f"água escorre pelo piso: {len(poca)} bloco(s), a partir de {x},{y},{z}")
+
     def rodar(self) -> Relatorio:
         self.nomes()
         self.caminho()
@@ -1092,8 +1127,9 @@ class Inspetor:
         self.escuro()
         self.portas()
         self.cabeca()
+        self.agua()
         if self.vistas:
-            self.rel.info.append(f"só de ver: {len(self.vistas)} posição(ões) em beiradas declaradas (" + "; ".join(sorted({m for _, m in self.o.de_ver})) + ")")
+            self.rel.info.append(f"só de ver: {len(self.vistas)} posição(ões) em beiradas declaradas (" + "; ".join(sorted({m for _, m, _ in self.o.de_ver})) + ")")
         if not self.o.comodos:
             self.rel.info.append("sem cômodos declarados (o.comodo): invasão e teto baixo não verificados")
         if self.f.desconhecidas:

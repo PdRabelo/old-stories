@@ -28,10 +28,12 @@ ESTEIOS = (1.0, 5.0, 9.0, 13.0)                    # onde cai cada par, em bloco
 # Duas paletas, para o usuário escolher. O casco é escuro da borda até a linha d'água, e o que muda é dali para cima. A primeira versão tinha
 # o costado de abeto com a beira de carvalho escuro: sobravam retalhos de abeto entre as linhas, e de perto parecia remendo.
 PALETAS = {
-    "breu": dict(fundo="dark_oak", costado="dark_oak", risco="spruce", linha="dark_oak", tora="dark_oak_log", popa="spruce"),       # o fundo alcatroado
-    "cobre": dict(fundo="waxed_oxidized_cut_copper", costado="dark_oak", risco="dark_oak", linha="dark_oak", tora="dark_oak_log", popa="spruce"),   # o fundo forrado de chapa
+    "breu": dict(fundo="dark_oak", costado="dark_oak", risco="spruce", linha="dark_oak", tora="dark_oak_log", popa="oldstories:town_plaster"),       # o fundo alcatroado
+    "cobre": dict(fundo="waxed_oxidized_cut_copper", costado="dark_oak", risco="dark_oak", linha="dark_oak", tora="dark_oak_log", popa="oldstories:sail_cloth"),   # o fundo forrado de chapa
 }
 PALETA = "cobre"
+# A popa era de tábua de abeto, e a frente da casa ficou escura debaixo do casco escuro (o usuário só viu a silhueta). Entre a armação agora
+# vai pano claro: a vela velha esticada, ou reboco.
 
 VISTAS = {
     "rua": dict(olho=[11, 1.7, 29], alvo=[-1.5, 4.8, 6], fov=62),
@@ -176,8 +178,8 @@ def construir() -> Obra:
         o.por(x, 4, POPA + 1, S(f"{cor['linha']}_stairs", facing="north", half="top", shape="straight", waterlogged=False))
         if x in vaos:
             o.por(x, 3, POPA + 1, S(f"{cor['linha']}_stairs", facing="north", half="top", shape="straight", waterlogged=False), so_vazio=True)
-        if x in (-4, -1, 3):
-            o.por(x, 5, POPA + 1, S({-4: "potted_fern", -1: "potted_red_tulip", 3: "potted_fern"}[x]))
+    for x in (-4, -3, 3, 4):                                                        # a floreira no peitoril das quatro janelas de lado
+        o.por(x, 5, POPA, S("oldstories:window_flower_box", facing="south", part="left" if x in (-3, 4) else "right"))
     for x, y in ((-1, 9), (0, 9), (1, 9), (0, 10)):                                 # o óculo no alto
         o.por(x, y, POPA - 1, S("glass_pane"))
     o.por(0, 9, POPA, S("lantern", hanging=False, waterlogged=False))
@@ -195,6 +197,8 @@ def construir() -> Obra:
         o.por(x, 3, POPA, S(f"{cor['linha']}_stairs", facing=f, half="top", shape="straight", waterlogged=False))
     for x in (-2, 2):
         o.por(x, 2, POPA + 1, papel("lanterna_parede", face="wall", facing="south"))
+    for x, look in ((-4, 1), (4, 3)):                                               # o cesto de cada lado da entrada, e a roda que ninguém veio buscar
+        o.por(x, o.g(x, POPA + 1) + 1, POPA + 1, S("oldstories:wicker_basket", face="floor", facing="south", look=look), so_vazio=True)
 
     # as janelas do corredor: uma por vão, com a bancada ou a pilha de tábua embaixo
     for i, a in enumerate((3.0, 7.0, 11.0)):
@@ -285,6 +289,9 @@ def construir() -> Obra:
     o.por(8, o.g(8, 17) + 1, 17, S("campfire", lit=True, facing="south", signal_fire=False, waterlogged=False))
     o.por(9, o.g(9, 17) + 1, 17, S("cauldron"))
     o.por(7, o.g(7, 19) + 1, 19, S("stripped_oak_log", axis="y"))
+    o.por(6, o.g(6, 15) + 1, 15, S("oldstories:net_heap", face="floor", facing="east", look=1), so_vazio=True)
+    o.por(-6, o.g(-6, 20) + 1, 20, S("oldstories:driftwood", face="floor", facing="north", look=2), so_vazio=True)
+    o.por(-12, o.g(-12, 15) + 1, 15, S("oldstories:cart_wheel", face="lying", facing="east", look=1), so_vazio=True)
     for x in (-1, 1):                                                               # o bico da proa enterrado
         for y in (0, 1):
             o.por(x, y, PROA - 1, S(cheio(cor["linha"])))

@@ -217,7 +217,7 @@ Ao lado: `remate` (pináculo), `manchas` e `degrade` (piso e parede em placas), 
 
 O `ensaio` tem um campo plano de 256 × 256 fora da vitrine (x 1088 a 1343, z -128 a 127). `vitrines/ensaio/quadra.yaml` diz que estudo fica onde e com
 que paleta. O comando põe tudo no estúdio e fotografa; `--instalar` leva só as regiões do campo ao save do ensaio e se recusa a trocar arquivo que ele
-mesmo não escreveu. Opções: `--so <ids>`, `--vistas rua noite ...`, `--shaders`, `--sem-fotos`. No jogo: `/tp 1216 80 0`.
+mesmo não escreveu. Opções: `--so <ids>`, `--vistas rua noite ...`, `--shaders`, `--sem-fotos`. No jogo: `/tp 1262 66 24`.
 
 ## Lições da ferraria
 

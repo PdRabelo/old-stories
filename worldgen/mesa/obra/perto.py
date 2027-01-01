@@ -72,14 +72,14 @@ def _tem(c, partes) -> bool:
 
 
 def e_luz(c: str) -> bool:
-    return _tem(c, LUZ)
+    return _tem(c.replace("light_gray", "gray").replace("light_blue", "blue"), LUZ)          # a cama cinza-clara não é lâmpada
 
 
 def e_movel(c: str) -> bool:
     """Peça que alguém usa: as da lista do jogo, e as do mod que não são alvenaria nem planta."""
     if c.startswith("oldstories:"):
         return not _tem(c, ALVENARIA_MOD) and not e_luz(c)
-    return _tem(c, USO) and not e_luz(c)
+    return _tem(c, USO) and not e_luz(c) or c == "campfire"                                 # o fogo de chão é o fogão de quem não tem outro
 
 
 # quanto um lugar pede, medido nas construções que o usuário aprovou (ferraria, taverna, granja, palafita, sítio): de 1,6 a 5,8 peças por 10 blocos de
@@ -872,7 +872,7 @@ class Perto:
                 self.aviso("historia", "uso", [v.onde], f"'{v.nome}': uso '{v.uso}' não existe (há: {', '.join(sorted(USOS))})")
                 continue
             for nome, partes, quantos in uso.pede:
-                n = sum(q for c, q in tem.items() if _tem(c, partes))
+                n = sum(q * (2 if c.endswith("patched_bedroll") else 1) for c, q in tem.items() if _tem(c, partes))   # a enxerga é um bloco só e cobre dois, como a cama
                 if n < quantos:
                     self.aviso("historia", f"falta_{nome.replace(' ', '_')}", [v.onde], f"'{v.nome}' é para {v.uso} e não tem {nome} ({n} de {quantos})")
             if not v.quem.strip() or len(v.vestigio) < 12:

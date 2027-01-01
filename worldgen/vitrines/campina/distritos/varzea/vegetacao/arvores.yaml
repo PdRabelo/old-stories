@@ -20,9 +20,14 @@ especies:
 
 avulsas:
   # A casa da curandeira fica entre as raízes do lado leste; a cortina abre para o rio e o remanso.
-  - {id: salgueiro_da_curandeira, especie: salgueiro_da_varzea, em: [940, 2004], ajuste: {height: 34, crown: 23, trunk: 4, nepentes: 9}}
+  - {id: salgueiro_da_curandeira, especie: salgueiro_da_varzea, em: [940, 2004], livre: [[954, 2003, 961, 2016, 78]], ajuste: {height: 34, crown: 23, trunk: 4, nepentes: 9}}
   # O teto da rua.
-  - {id: salgueiro_da_rua, especie: salgueiro_da_varzea, em: [1096, 2018], ajuste: {height: 40, crown: 27, trunk: 4.2, boughs: 9, nepentes: 18}}
+  # A cortina para em cima da taverna: o casco fica à vista da rua, com os fios a um palmo da quilha.
+  - id: salgueiro_da_rua
+    especie: salgueiro_da_varzea
+    em: [1096, 2018]
+    livre: [[1070, 1988, 1111, 2011, 80], [1096, 1995, 1103, 2001, 85], [1062, 2011, 1081, 2039, 78]]
+    ajuste: {height: 40, crown: 27, trunk: 4.2, boughs: 9, nepentes: 18}
   # A árvore dos achados, na ilha: o marco do Vau. O braço atravessa o remanso em cima do caminho das folhas, e as
   # raízes que ele desce dos dois lados são o pente que segura o que a cheia traz. Onde ele toca o rio, floresce.
   - id: salgueiro_dos_achados
@@ -64,10 +69,11 @@ nenufares:
   - {id: folha_da_curandeira, em: [987, 2028], raio: 9, corte: 200}
   - {id: folha_do_norte, em: [1006, 2037], raio: 10, corte: 280}
   # No meio fica o barco dos achados (cena varal_dos_achados): entra-se por um bordo e sai-se pelo outro.
-  - {id: folha_da_rua, em: [1043, 2040], raio: 11, corte: 290}
-  - {id: praca_da_agua, em: [1024, 2067], raio: 13, corte: 70, flor: true}
+  # Estas duas não andam (`fixa`): o mercado e os postes dos fios foram escritos para elas, e a folha se recorta em volta da obra.
+  - {id: folha_da_rua, em: [1043, 2040], raio: 11, corte: 290, fixa: true}
+  - {id: praca_da_agua, em: [1024, 2067], raio: 13, corte: 70, flor: true, fixa: true}
   # As que só enfeitam: o fundo do remanso e a beira do rio.
-  - {id: folha_do_meio, em: [1000, 2058], raio: 7, corte: 160}
+  - {id: folha_do_meio, em: [1024, 2087], raio: 6, corte: 160}
   - {id: folha_pequena_a, em: [1004, 2074], raio: 5}
   - {id: folha_pequena_b, em: [1050, 2059], raio: 5}
   - {id: folha_pequena_c, em: [978, 2008], raio: 4}

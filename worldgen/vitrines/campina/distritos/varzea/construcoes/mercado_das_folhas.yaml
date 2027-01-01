@@ -1,0 +1,11 @@
+id: mercado_das_folhas
+lugar: lugar:vau
+funcao: o mercado da manhã, em volta da folha grande
+gerador: arquivo
+estado: ficha
+assinatura: 'jangadas e barcos encostados na beirada do nenúfar gigante, cada um com um toldo de vela de um jeito, e a praça é a própria folha'
+singular: 'o barco do Porto chega de noite e vai embora com o sol alto; as outras quatro bancas são das casas da rua, e cada uma vende o que a outra precisa'
+ligacoes: []
+posicao: {x: 1024, z: 2067}
+rotacao: 0
+solitaria: true        # ninguém mora: é dos moradores da rua

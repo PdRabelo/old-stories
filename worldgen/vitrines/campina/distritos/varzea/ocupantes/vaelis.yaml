@@ -1,0 +1,9 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: vaelis
+nome: Vaelis
+oficio: guardiã dos achados
+mora_em: construcao:casa_dos_achados
+trabalha_em: construcao:casa_dos_achados
+ligacoes:
+- {para: 'ocupante:maerwen', tipo: comercio, nota: vende vidros e panos que ninguém procurou}
+- {para: 'ocupante:sereveth', tipo: comercio, nota: vende corda velha para desfiar}

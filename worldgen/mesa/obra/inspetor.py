@@ -893,6 +893,9 @@ class Inspetor:
                 # pende do que a toca: a tábua, a corda, a cerca que faz de nó
                 return None if cima or viz("up") is not None and self._contato(p, s, "up") > 0 else "peça de teto sem nada em cima"
             return None if baixo else "peça sem apoio embaixo"
+        if c == "oldstories:cart_wheel" and s.get("face") == "wall":                      # a roda encosta pelo eixo, que fica a um dedo da parede
+            self._com_regra = bool(self._face_viz(p, OPOSTO[f]))
+            return None
         if c == "sea_pickle":
             return None if _cobre_centro(baixo) else "pepino-do-mar sem apoio embaixo"
         if c in ("lantern", "soul_lantern"):

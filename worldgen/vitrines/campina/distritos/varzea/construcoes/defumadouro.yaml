@@ -1,0 +1,13 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: defumadouro
+lugar: lugar:vau
+funcao: peixe e defumação
+gerador: arquivo
+estado: ficha
+assinatura: fumaça azulada saindo por todas as frestas de uma torre baixa de tábua preta; jiraus com peixe aberto
+  por cima da água e cinco gatos embaixo
+singular: pegou fogo duas vezes; a parte de baixo foi refeita em pedra e a de cima é a madeira queimada, que a mãe
+  não deixa trocar porque "dá gosto"
+ligacoes: []
+posicao: {x: 1087, z: 1980}
+rotacao: 0

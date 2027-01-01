@@ -1,0 +1,7 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: veyra
+nome: Veyra
+oficio: defumadeira
+mora_em: construcao:defumadouro
+trabalha_em: construcao:defumadouro
+ligacoes: []

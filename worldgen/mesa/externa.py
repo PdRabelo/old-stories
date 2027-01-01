@@ -104,7 +104,7 @@ def verificar(v, ficha, b, caixa, r):
         return s.name if s else "minecraft:air"
     for k, func in (("piso", avaliar.piso), ("travessia", avaliar.travessia), ("caminhos", avaliar.caminhos), ("foco", avaliar.foco)):
         if k in ficha:
-            func(bloco, ficha[k], r)
+            func(bloco, avaliar.com_moradores(v, ficha[k]) if k == "caminhos" else ficha[k], r)
     if "foto" in ficha:
         avaliar.alvo_foto(v, ficha["foto"], r)
 
@@ -132,6 +132,7 @@ def rascunho(v, lugar, p, montagem, pasta, so=()):
         raise ValueError(f"vista desconhecida, use {', '.join(vistas)}")
     c, arv, pecas = montagem
     arv = arvores.refazer_gigantes(c, arv, v.vegetacao, v.semente, caixa)
+    arvores.aparar_folhas(arv, {p for nome, bl in pecas if nome.startswith("lote_") for p in bl})
     b = blocos(v, (c, arv, pecas), caixa)
     r = dict(medidas={}, falhas=[], avisos=[])
     ficha = arte.FICHAS / v.id / f"{lugar}.yaml"

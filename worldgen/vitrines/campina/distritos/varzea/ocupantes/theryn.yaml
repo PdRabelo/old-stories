@@ -1,0 +1,7 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: theryn
+nome: Theryn
+oficio: atendente da Guilda
+mora_em: construcao:taverna_do_casco
+trabalha_em: construcao:taverna_do_casco
+ligacoes: []

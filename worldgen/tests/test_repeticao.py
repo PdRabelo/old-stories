@@ -54,3 +54,6 @@ def test_ensaio(tmp_path):
 def test_rua_em_fila():
     fs = [forma_de(f"c{i}", casa(5 + i, 9, 4), lugar="lugar:vau", pos=(20 * i, 0), rot=0) for i in range(5)]
     assert any("mesma rotação" in a for a in conferir(fs).avisos)
+    for f in fs:
+        f.rot = None                                            # de lote: cada uma foi escrita para o chão dela
+    assert not any("mesma rotação" in a for a in conferir(fs).avisos)

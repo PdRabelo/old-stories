@@ -1,0 +1,11 @@
+id: fios_dos_achados
+lugar: lugar:vau
+funcao: o varal comprido que leva os achados da casa até o barco
+gerador: arquivo
+estado: ficha
+assinatura: 'três postes tortos no remanso e um fio que desce da empena da casa dos achados até a retranca do barco, com o que o rio trouxe pendurado'
+singular: 'quando a casa encheu, Vaelis esticou o fio até o barco: cada poste é de um ano em que não coube mais'
+ligacoes: []
+posicao: {x: 1050, z: 2047}
+rotacao: 0
+solitaria: true        # ninguém mora: é dos moradores da rua

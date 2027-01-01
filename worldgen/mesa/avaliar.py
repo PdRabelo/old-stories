@@ -127,21 +127,46 @@ def travessia(bloco, p, r):
             r["avisos"].append(f"{a} → {b}: vão direto de {d:.2f} blocos, testar salto nos dois sentidos")
 
 
+ABRE = ("_door", "_fence_gate")
+
+
+def com_moradores(v, cs: dict) -> dict:
+    """`moradores: true` num caminho: de cada morador das obras dali até a primeira parada, e de volta, a pé. Os lugares saem do
+    postos.json do último `construir`, então casa nova entra sozinha na conta."""
+    arq = Path(v.pasta) / "postos.json"
+    obras = json.loads(arq.read_text(encoding="utf-8"))["construcoes"] if arq.exists() else {}
+    out = {}
+    for nome, c in cs.items():
+        out[nome] = c
+        if not c.get("moradores"):
+            continue
+        x0, z0, x1, z1 = c["caixa"]
+        for o in obras.values():
+            for q in o["postos"]:
+                if q["de"] != "obra":
+                    continue                               # o meio da planta é palpite, ninguém trabalha ali
+                x, z = q["local"]
+                if x0 <= x < x1 and z0 <= z < z1:
+                    out[f"{nome}.{q['nome']}"] = {**c, "paradas": [c["paradas"][0], [x, int(q["y"]), z]]}
+    return out
+
+
 def caminhos(bloco, p, r):
     """Anda de verdade entre as paradas, na ida e na volta, com o corpo do jogador (1 x 2) sobre os blocos finais.
 
     Sobe 1, desce até 3 e pula até `salto` blocos sem chão (também na diagonal); água não conta como chão nem como passagem.
     Todo bloco com colisão vale por inteiro (laje, escada, folha gigante): bom para achar o que tapa o caminho, não
-    para provar um pulo no limite."""
+    para provar um pulo no limite. Porta e portão se abrem. A parada é [x, z] (o piso mais baixo dali) ou [x, y, z] (o pé, até
+    um acima)."""
     @lru_cache(maxsize=None)
     def solido(x, y, z):
         curto = bloco(x, y, z).removeprefix("minecraft:")
-        return not sem_colisao(curto) and curto not in PERIGO and curto != "water"
+        return not sem_colisao(curto) and not curto.endswith(ABRE) and curto not in PERIGO and curto != "water"
 
     @lru_cache(maxsize=None)
     def livre(x, y, z):
         curto = bloco(x, y, z).removeprefix("minecraft:")
-        return sem_colisao(curto) and curto not in PERIGO and curto != "water"
+        return (sem_colisao(curto) or curto.endswith(ABRE)) and curto not in PERIGO and curto != "water"
 
     def cabe(x, y, z):
         return livre(x, y, z) and livre(x, y + 1, z)
@@ -174,10 +199,11 @@ def caminhos(bloco, p, r):
                         break
 
         paradas = [tuple(q) for q in c["paradas"]]
-        pes = [next((q for q in ((x, y, z) for y in range(y0, y1 + 1)) if em_pe(*q)), None) for x, z in paradas]
-        for q, (x, z) in zip(pes, paradas):
+        andares = [(q[1], q[1] + 1) if len(q) == 3 else (y0, y1) for q in paradas]
+        pes = [next((p for p in ((q[0], y, q[-1]) for y in range(a, b + 1)) if em_pe(*p)), None) for q, (a, b) in zip(paradas, andares)]
+        for q, p, (a, b) in zip(pes, paradas, andares):
             if q is None:
-                r["falhas"].append(f"caminho {nome}: não dá para ficar de pé em ({x}, {z}) entre y={y0} e {y1}")
+                r["falhas"].append(f"caminho {nome}: não dá para ficar de pé em ({p[0]}, {p[-1]}) entre y={a} e {b}")
         if None in pes:
             continue
         total, pulos = 0, 0
@@ -330,7 +356,7 @@ def avaliar(v, ficha, copia=None):
         r["medidas"].update({f"superficie.{k}": a for k, a in dados.items() if isinstance(a, (int, float))})
     for chave, func in (("piso", piso), ("travessia", travessia), ("caminhos", caminhos), ("foco", foco)):
         if chave in ficha:
-            func(bloco, ficha[chave], r)
+            func(bloco, com_moradores(v, ficha[chave]) if chave == "caminhos" else ficha[chave], r)
     if "foto" in ficha:
         alvo_foto(v, ficha["foto"], r)
     return r

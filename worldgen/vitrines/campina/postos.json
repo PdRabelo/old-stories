@@ -1,6 +1,275 @@
 {
  "formato": 1,
- "quando": "2026-12-31 22:36",
+ "quando": "2027-01-01 17:35",
  "nota": "gerado por 'python -m mesa postos' (e no fim do 'mesa construir'); não edite: o posto vem da obra (o.posto) e a posição do último construir",
- "construcoes": {}
+ "construcoes": {
+  "cabo_da_balsa": {
+   "marca": "lote ia0013",
+   "pos": [
+    1053,
+    1931
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1054,
+      1933
+     ],
+     "x": -481.5,
+     "y": 63,
+     "z": 397.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "casa_da_curandeira": {
+   "marca": "lote ia0013",
+   "pos": [
+    950,
+    2005
+   ],
+   "rot": 0,
+   "y0": 68,
+   "postos": [
+    {
+     "nome": "maerwen",
+     "de": "obra",
+     "local": [
+      953,
+      2002
+     ],
+     "x": -582.5,
+     "y": 69,
+     "z": 466.5,
+     "olhar": 270,
+     "lado": "east"
+    },
+    {
+     "nome": "ivarn",
+     "de": "obra",
+     "local": [
+      954,
+      2009
+     ],
+     "x": -581.5,
+     "y": 69,
+     "z": 473.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "casa_do_balseiro": {
+   "marca": "lote ia0013",
+   "pos": [
+    1066,
+    1974
+   ],
+   "rot": 0,
+   "y0": 64,
+   "postos": [
+    {
+     "nome": "orren",
+     "de": "obra",
+     "local": [
+      1062,
+      1973
+     ],
+     "x": -473.5,
+     "y": 65,
+     "z": 437.5,
+     "olhar": 90,
+     "lado": "west"
+    }
+   ]
+  },
+  "casa_dos_achados": {
+   "marca": "lote ia0013",
+   "pos": [
+    1076,
+    2047
+   ],
+   "rot": 0,
+   "y0": 65,
+   "postos": [
+    {
+     "nome": "vaelis",
+     "de": "obra",
+     "local": [
+      1069,
+      2048
+     ],
+     "x": -466.5,
+     "y": 66,
+     "z": 512.5,
+     "olhar": 90,
+     "lado": "west"
+    }
+   ]
+  },
+  "cordoaria": {
+   "marca": "lote ia0013",
+   "pos": [
+    1066,
+    2024
+   ],
+   "rot": 0,
+   "y0": 66,
+   "postos": [
+    {
+     "nome": "sereveth",
+     "de": "obra",
+     "local": [
+      1072,
+      2021
+     ],
+     "x": -463.5,
+     "y": 67,
+     "z": 485.5,
+     "olhar": 270,
+     "lado": "east"
+    },
+    {
+     "nome": "nym",
+     "de": "obra",
+     "local": [
+      1067,
+      2033
+     ],
+     "x": -468.5,
+     "y": 66,
+     "z": 497.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "defumadouro": {
+   "marca": "lote ia0013",
+   "pos": [
+    1087,
+    1980
+   ],
+   "rot": 0,
+   "y0": 63,
+   "postos": [
+    {
+     "nome": "veyra",
+     "de": "obra",
+     "local": [
+      1085,
+      1985
+     ],
+     "x": -450.5,
+     "y": 64,
+     "z": 449.5,
+     "olhar": 0,
+     "lado": "south"
+    },
+    {
+     "nome": "kaelor",
+     "de": "obra",
+     "local": [
+      1081,
+      1980
+     ],
+     "x": -454.5,
+     "y": 64,
+     "z": 444.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "fios_dos_achados": {
+   "marca": "lote ia0013",
+   "pos": [
+    1050,
+    2047
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1051,
+      2048
+     ],
+     "x": -484.5,
+     "y": 64,
+     "z": 512.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "mercado_das_folhas": {
+   "marca": "lote ia0013",
+   "pos": [
+    1024,
+    2067
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1014,
+      2059
+     ],
+     "x": -521.5,
+     "y": 63,
+     "z": 523.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "taverna_do_casco": {
+   "marca": "lote ia0013",
+   "pos": [
+    1094,
+    1999
+   ],
+   "rot": 0,
+   "y0": 67,
+   "postos": [
+    {
+     "nome": "miravel",
+     "de": "obra",
+     "local": [
+      1094,
+      1996
+     ],
+     "x": -441.5,
+     "y": 68,
+     "z": 460.5,
+     "olhar": 0,
+     "lado": "south"
+    },
+    {
+     "nome": "theryn",
+     "de": "obra",
+     "local": [
+      1087,
+      1994
+     ],
+     "x": -448.5,
+     "y": 68,
+     "z": 458.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  }
+ }
 }

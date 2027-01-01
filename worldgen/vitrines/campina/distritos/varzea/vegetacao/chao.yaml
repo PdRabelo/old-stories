@@ -131,7 +131,7 @@ areas:
   - {id: florido_da_ladeira, tipo: florido_da_varzea, centro: [900, 2014], raio: 22, borda: 10}
   - {id: florido_da_ponta, tipo: florido_da_varzea, centro: [1076, 1880], raio: 26, borda: 12}
   - {id: sombra_da_curandeira, tipo: sombra_do_salgueiro, centro: [940, 2004], raio: 22, borda: 6}
-  - {id: canteiro_da_curandeira, tipo: canteiro_da_curandeira, centro: [953, 1999], raio: 6, borda: 2}
+  - {id: canteiro_da_curandeira, tipo: canteiro_da_curandeira, centro: [950, 1994], raio: 5, borda: 2}
   - {id: sombra_da_rua, tipo: sombra_do_salgueiro, centro: [1096, 2018], raio: 25, borda: 7}
   - {id: sombra_dos_achados, tipo: sombra_do_salgueiro, centro: [1024, 1987], raio: 20, borda: 5}
   - {id: passagem_da_ilha, tipo: passagem_da_ilha, pontos: [[1007, 1983], [1012, 1983], [1017, 1986], [1015, 1990], [1010, 1989], [1007, 1987]], borda: 2}

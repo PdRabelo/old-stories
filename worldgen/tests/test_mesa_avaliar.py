@@ -161,3 +161,19 @@ def test_motor_le_a_copia_e_nao_o_save(tmp_path, monkeypatch):
     assert "fonte" not in av.avaliar(v, ficha)
     av.do_motor(v, ficha, "arte.yaml")      # a arte enxerga mais longe e entra na mesma geração
     assert lidos == [copia, save] and pedidos == [(save, {(0, 0)}), (save, {(0, 0), (3, 3)})]
+
+
+def test_caminho_abre_a_porta_e_visita_cada_morador(tmp_path):
+    piso = {(x, 63, 0): "minecraft:spruce_planks" for x in range(9)}
+    porta = {(4, 64, 0): "minecraft:spruce_door", (4, 65, 0): "minecraft:spruce_door"}
+    (tmp_path / "postos.json").write_text(json.dumps({"construcoes": {
+        "casa": {"postos": [{"nome": "ana", "de": "obra", "local": [7, 0], "y": 64}, {"nome": "longe", "de": "obra", "local": [70, 0], "y": 64}]},
+        "varal": {"postos": [{"nome": "meio", "de": "meio", "local": [5, 0], "y": 64}]}}}), encoding="utf-8")
+    p = av.com_moradores(SimpleNamespace(pasta=tmp_path), {"rua": dict(paradas=[[0, 0]], caixa=[0, 0, 9, 1], y=[60, 70], moradores=True)})
+    assert list(p) == ["rua", "rua.ana"]
+    r = relatorio()
+    av.caminhos(grade({**piso, **porta}), p, r)
+    assert not r["falhas"] and r["medidas"]["caminho.rua.ana.passos"] == 14
+    r = relatorio()
+    av.caminhos(grade({**piso, (4, 64, 0): "minecraft:stone", (4, 65, 0): "minecraft:stone"}), p, r)
+    assert len(r["falhas"]) == 2

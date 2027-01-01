@@ -38,7 +38,7 @@ class Forma:
     fonte: list[str]
     lugar: str | None = None
     pos: tuple | None = None
-    rot: int = 0
+    rot: int | None = 0                  # None: obra de lote, escrita para o chão dela
     traco: dict = field(default_factory=dict)      # detalhe.forma: area, cardeal, reta
 
 
@@ -175,6 +175,8 @@ def formas(v, lugar: str | None = None) -> tuple[list[Forma], list[str]]:
         m, p = postas.get(c.id), c.dados.get("posicao")
         pos = tuple(m["pontos"][0]) if m else (p["x"], p["z"]) if p else None
         rot = int((m or c.dados).get("rotacao", 0))
+        if m is None and p and not rot:
+            rot = None                               # obra de lote, escrita já virada para o chão dela: a rotação não diz nada
         try:
             _, blocos = construir(arq)
             out.append(forma_de(c.id, blocos, arq.read_text(encoding="utf-8"), lugar=lg, pos=pos, rot=rot, traco=traco(blocos)))
@@ -200,7 +202,7 @@ def conferir(fs: list[Forma]) -> Relato:
             por.setdefault(f.lugar, []).append(f)
     for lg, xs in por.items():
         rot, n = Counter(f.rot for f in xs).most_common(1)[0]
-        if len(xs) >= 5 and n / len(xs) > MESMO_LADO:
+        if rot is not None and len(xs) >= 5 and n / len(xs) > MESMO_LADO:
             r.avisos.append(f"{lg}: {n} de {len(xs)} construções com a mesma rotação ({rot}): a rua fica em fila")
         casas = [f for f in xs if f.traco.get("area", 0) >= CASA]
         if len(casas) >= 4 and min(f.traco["cardeal"] for f in casas) > CAIXA:

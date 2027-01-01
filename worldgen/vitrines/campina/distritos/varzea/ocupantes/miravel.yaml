@@ -1,0 +1,8 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: miravel
+nome: Miravel
+oficio: taverneira
+mora_em: construcao:taverna_do_casco
+trabalha_em: construcao:taverna_do_casco
+ligacoes:
+- {para: 'ocupante:orren', tipo: comercio, nota: vende a janta}

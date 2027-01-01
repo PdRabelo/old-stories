@@ -122,6 +122,15 @@ O cais, o barco e o varal que o usuário reprovou eram pilhas de blocos sem fun�
 | Cais sem motivo, ilha colada | ninguém media a travessia | lago refeito, 21 blocos no ponto mais curto, ~30 desde a casa do barco | travessia |
 | Varal apagado | posição escolhida no olho | barco dos achados no meio da passagem | evidência |
 
+Na rua do Vau (2027-01-01) as leis acharam, antes de qualquer caminhada, um barco do mercado atravessado na popa do outro, 15 vãos de um bloco entre palha, raiz e cais, e a
+folha da praça que tinha sumido. Três coisas mudaram por causa disso:
+
+- **A folha se recorta em volta da obra.** Folha com `fixa: true` fica onde a ficha manda, e a célula em que a obra põe estrado ou poste sai dela, com beirada nova
+  (`arvores.aparar_folhas`). Folha sem `fixa` continua procurando água livre, e pode sumir: leia as notas do `construir`.
+- **`mesa avaliar` visita cada morador a pé** (`moradores: true` num caminho de `avaliacoes/<vitrine>/<lugar>.yaml`): abre porta, sobe degrau e volta. Os lugares saem dos postos do último `construir`, então casa
+  nova entra sozinha.
+- **Folha gigante é fina.** O tampo fica a um dedo acima da água: o estrado ao lado dela vai no nível da água, e a mercadoria, um acima.
+
 No caminho as leis e os testes acharam mais do que ele listou: escadas que secavam ao entrar no mundo (o resolvedor de formas apagava a água de
 **toda** escada e cerca), a tora redonda que não segurava água em nenhum píer, sete famílias de telhado sem bloco inteiro e cipós soltos em
 todas as variantes do salgueiro antigo.

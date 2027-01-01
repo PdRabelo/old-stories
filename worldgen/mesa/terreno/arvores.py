@@ -508,6 +508,27 @@ def _agua_livre(p, n):
     return None
 
 
+def aparar_folhas(arv: Arvores, blocos) -> int:
+    """A folha dá lugar à obra que foi escrita para ela: sai a célula onde a obra põe alguma coisa (o ar de um estrado no nível da
+    água também) e as vizinhas ganham beirada ali. `blocos`: (x, y, z) da obra. Devolve quantas células saíram."""
+    sairam = 0
+    for a in arv.plantadas:
+        if not a.especie.startswith("nenufar_"):
+            continue
+        t = arv.variantes[a.especie][a.variante]
+        folha = {(x, z) for (x, y, z), s in t.blocks.items() if y == 0 and s.name == gigantes.forja.FOLHA}
+        fica = {(x, z) for x, z in folha if (a.x + x, a.y + 1, a.z + z) not in blocos}
+        fica = {(x, z) for x, z in fica if any((x + dx, z + dz) in fica for _, dx, dz in gigantes.forja.VIZ)}
+        if fica == folha:
+            continue
+        for x, z in folha - fica:
+            del t.blocks[x, 0, z]
+        for x, z in fica:
+            t.blocks[x, 0, z] = t.blocks[x, 0, z].with_(**{n: (x + dx, z + dz) in fica for n, dx, dz in gigantes.forja.VIZ})
+        sairam += len(folha - fica)
+    return sairam
+
+
 def refazer_gigantes(chao, arv: Arvores, veg: dict, vitrine_id: str, caixa) -> Arvores:
     """A mesma plantação com os gigantes de dentro da caixa refeitos pela ficha de agora, no chão guardado (rascunho
     do Olho). As árvores sorteadas ficam onde estavam."""

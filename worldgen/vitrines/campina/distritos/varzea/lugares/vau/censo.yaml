@@ -1,7 +1,7 @@
 # O censo da rua do Vau: seis casas que não vivem uma sem a outra. Formato: worldgen/mesa/censo.py.
 # Só o usuário muda `estado` para aprovado.
 lugar: lugar:vau
-estado: rascunho
+estado: aprovado          # 2027-01-01, com três ajustes: os fios vão ao barco, a taverna e o barco são da mesma cheia, a balsa é só cenário
 assinatura: guardiã dos achados
 
 casas:
@@ -35,9 +35,10 @@ casas:
     jogador: [quest, troca, rumor]
     de_fora: >-
       objetos com etiqueta subindo pelas paredes até a cumeeira: botas, relógios, uma porta sem casa, um remo, uma gaiola; e dali
-      saem os fios para a árvore dos achados
+      saem os fios para o barco dos achados, parado no meio do lago, onde ela passa o dia
     aconteceu: >-
-      a coleção não coube mais, e um armário virou parede: do lado de fora se veem as gavetas, cada uma com um ano escrito
+      a coleção não coube mais, e um armário virou parede: do lado de fora se veem as gavetas, cada uma com um ano escrito.
+      Depois nem a parede chegou, e o que o rio trouxe passou para o barco que a cheia deixou no lago
     segredo: >-
       o objeto mais velho da árvore, um sapato de criança, é dela. Vaelis também veio pelo rio, há sessenta anos, e espera até
       hoje que alguém o reconheça. Ninguém na vila sabe
@@ -45,7 +46,7 @@ casas:
       - {id: vaelis, nome: Vaelis, oficio: guardiã dos achados}
     recebe:
       - {de: casa_do_balseiro, o_que: o que ele pesca com o gancho durante a travessia}
-      - {de: cordoaria, o_que: fio fino para pendurar na árvore}
+      - {de: cordoaria, o_que: fio fino para os varais da casa e do barco}
       - {de: casa_da_curandeira, o_que: pomada para os dedos tortos}
     vende: [jogador]
     entorno: [mesa de secar achados ao sol, pilha do que ainda não tem etiqueta, gralha que rouba etiquetas, escada de mão]
@@ -75,7 +76,7 @@ casas:
   - id: casa_do_balseiro
     proposito: balsa
     quando: agora
-    jogador: [viajar, rumor, quest]
+    jogador: [rumor, quest]
     de_fora: >-
       palafita estreita e torta com uma varanda boa demais para ela, larga e entalhada, claramente feita para outra casa; a
       balsa fica amarrada embaixo
@@ -125,7 +126,8 @@ casas:
       o telhado é o casco da balsa antiga, emborcado, com a quilha para cima e musgo no lugar da tinta; na varanda, o quadro de
       contratos da Guilda
     aconteceu: >-
-      a balsa antiga encalhou numa cheia e ninguém conseguiu tirá-la dali. Miravel levantou paredes por baixo e abriu as portas
+      a mesma cheia que parou o barco dos achados no lago largou a balsa antiga aqui em cima, emborcada, e ninguém conseguiu
+      tirá-la. Miravel levantou paredes por baixo e abriu as portas. A altura do casco é até onde a água subiu
     segredo: >-
       Theryn cobre sempre o mesmo cartaz com os outros: uma lista de gente sumida rio acima. A Guilda mandou arrancar. Ele não
       arrancou, só cobriu

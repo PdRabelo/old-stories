@@ -47,6 +47,7 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa lote <id> implantar [yaml]  a proposta tracejada da IA na mesa (padrão: out/lotes/<id>/implantacao.yaml)
   python -m mesa lote <id> posicoes as posições aceitas na mesa vão para os construcoes/<id>.yaml
   python -m mesa lote <id> folha    a folha do lote: o lugar com as obras no relevo de verdade, antes e depois
+  python -m mesa lote <id> fotos [obra] [--vistas rua ...]  as VISTAS da obra no lugar dela, com as árvores e as outras casas em volta (segundos)
   python -m mesa lote <id> etapa <e>  rabisco, entrevista, implantacao, desenho, aprovado, no_jogo
   python -m mesa relevo patamar <lote>  rascunho de patamar para um lote sem patamar bom (o /lote chama o /relevo)
   python -m mesa --vitrine <id> ... outra vitrine (padrão: ensaio)
@@ -57,6 +58,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 from . import distritos
@@ -617,6 +619,22 @@ def _lote(a, v: Vitrine) -> int:
             print(f"  {o}")
         print(f"{r['folha']}  ({r['segundos']} s; antes.png e depois.png ao lado)")
         return 0
+    if acao == "fotos":
+        from .lote.fotos import fotos
+        t0 = time.time()
+        ids = [a.arquivo] if a.arquivo else [c.id for c in L.construcoes_do_lote(v, a.id) if distritos.obra(v.pasta, c.id).exists()]
+        for oid in ids:
+            try:
+                out, notas = fotos(v, a.id, oid, a.vistas or ())
+            except ValueError as e:
+                print(f"ERRO: {e}")
+                return 1
+            for n in notas:
+                print(f"  {n}")
+            for arq in out.values():
+                print(arq)
+        print(f"{time.time() - t0:.0f} s")
+        return 0
     if acao == "etapa":
         if not a.arquivo:
             print("ERRO: diga a etapa (rabisco, entrevista, implantacao, desenho, aprovado, no_jogo)")
@@ -1053,10 +1071,11 @@ def main(argv=None) -> int:
     p.add_argument("--porta", type=int, default=8766)
     p = sub.add_parser("lote", help="lotes (E4b): ficha do lugar, implantação, posições, folha, etapa")
     p.add_argument("id", nargs="?", help="a marca do lote (ex.: u0003); sem ele, lista os lotes")
-    p.add_argument("acao", nargs="?", choices=["ver", "ficha", "implantar", "posicoes", "folha", "etapa"])
+    p.add_argument("acao", nargs="?", choices=["ver", "ficha", "implantar", "posicoes", "folha", "fotos", "etapa"])
     p.add_argument("arquivo", nargs="?", help="implantar: o yaml (padrão out/lotes/<id>/implantacao.yaml); "
                                               "etapa: a etapa nova")
     p.add_argument("--sem-passeio", action="store_true", help="folha: sem o passeio de perto (mais rápido)")
+    p.add_argument("--vistas", nargs="+", help="fotos: só estas câmeras das VISTAS da obra")
     p.add_argument("--sem-posicoes", action="store_true",
                    help="folha: não copia as posições aceitas na mesa para os yamls antes")
     p = sub.add_parser("relevo", help="relevo (MESA_RELEVO.md): prévia, ficha, croquis e propostas do /relevo; "

@@ -87,7 +87,7 @@ def fundacao(o: Obra, x0, x1, z0, z1, y_piso, material, borda=None):
 def patamar(o: Obra, celulas, y, topo=None, arrimo=None, enchimento=None):
     """Nivela um terreiro no y dado (o bloco de cima fica em y). Onde o chão está mais baixo, sobe com enchimento
     e fecha a beirada com muro de arrimo; onde está mais alto, corta e o corte vira arrimo do lado de fora.
-    celulas: [(x, z)]. topo: o bloco de cima (padrão: grama)."""
+    celulas: [(x, z)]. topo: o bloco de cima (padrão: grama); os três materiais podem ser f(x, y, z)."""
     topo = topo or S("grass_block", snowy=False)
     enchimento = enchimento or S("dirt")
     dentro = set(celulas)
@@ -100,7 +100,7 @@ def patamar(o: Obra, celulas, y, topo=None, arrimo=None, enchimento=None):
         if g > y:
             _cortar(o, x, z, y)
         o.por(x, y, z, arrimo(x, y, z) if (beirada and g < y and arrimo is not None and callable(arrimo))
-              else (arrimo if (beirada and g < y and arrimo is not None) else topo))
+              else (arrimo if (beirada and g < y and arrimo is not None) else topo(x, y, z) if callable(topo) else topo))
         o.chao[(x, z)] = y
     if arrimo is None:
         return

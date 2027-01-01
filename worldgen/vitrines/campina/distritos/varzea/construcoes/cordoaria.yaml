@@ -1,0 +1,13 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: cordoaria
+lugar: lugar:vau
+funcao: cordoaria
+gerador: arquivo
+estado: ficha
+assinatura: cordas compridas esticadas por cima da rua, de um gancho a outro, e tiras de casca de molho em tinas;
+  na fachada, três tocos de viga serrada onde havia uma varanda
+singular: Sereveth e o balseiro se separaram há quatro anos. Ele serrou a varanda, que tinha feito com as próprias
+  mãos, e a levou
+ligacoes: []
+posicao: {x: 1066, z: 2024}
+rotacao: 0

@@ -94,6 +94,7 @@ def vestir(t: "Terreno"):
             construir_no_lugar(nl, c.y, np.where(c.molhado, c.agua, c.y))
         for ol in pl.obras_lote:           # e de novo no chão do jogo: são estes os blocos que vão
             rodar_de_lote(ol, c, arv, inspecionar=True)
+        arvores.aparar_folhas(arv, {p for ol in pl.obras_lote for p in ol.blocos})
         montar_pecas(pl, c)
     return c, arv
 

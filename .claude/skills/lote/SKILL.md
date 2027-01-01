@@ -123,6 +123,7 @@ def construir() -> Obra:
   corte, estacas, escada de barranco) é dela e vai junto.
 - Use o kit, os cômodos reservados (`o.comodo`, `with o.em`), as referências do E2 e o método de autocrítica do
   E2 (`docs/MESA_OBRA.md`): silhueta, módulos, interior, desgaste, revisão.
+- `python -m mesa lote <id> fotos <obra> --vistas <nomes>` é o laço curto: as VISTAS da obra no lugar, com os avisos do inspetor (~25 s).
 - `python -m mesa obra <id>` faz a folha da obra no chão real e roda o inspetor; resolva o que ele acusa (ou
   aceite com motivo). Ajuste `estado` no yaml conforme avança.
 

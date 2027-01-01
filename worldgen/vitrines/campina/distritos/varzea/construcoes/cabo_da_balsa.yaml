@@ -1,0 +1,11 @@
+id: cabo_da_balsa
+lugar: lugar:vau
+funcao: a outra ponta da corda da balsa, na margem do norte
+gerador: arquivo
+estado: ficha
+assinatura: 'um mourão grosso com duas rodas de carroça, a corda que some por cima do rio, e um sino para chamar'
+singular: 'quem espera do lado de cá toca o sino; Orren conta que já ouviu o sino sem ninguém na margem, e foi assim mesmo'
+ligacoes: []
+posicao: {x: 1053, z: 1931}
+rotacao: 0
+solitaria: true        # ninguém mora: é dos moradores da rua

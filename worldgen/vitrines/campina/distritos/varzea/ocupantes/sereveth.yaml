@@ -1,0 +1,10 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: sereveth
+nome: Sereveth
+oficio: cordoeira
+mora_em: construcao:cordoaria
+trabalha_em: construcao:cordoaria
+ligacoes:
+- {para: 'ocupante:vaelis', tipo: comercio, nota: vende fio fino para os varais da casa e do barco}
+- {para: 'ocupante:orren', tipo: comercio, nota: vende a corda da travessia}
+- {para: 'ocupante:kaelor', tipo: comercio, nota: vende rede e linha}

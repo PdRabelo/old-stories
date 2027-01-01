@@ -1,0 +1,12 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: casa_do_balseiro
+lugar: lugar:vau
+funcao: balsa
+gerador: arquivo
+estado: ficha
+assinatura: palafita estreita e torta com uma varanda boa demais para ela, larga e entalhada, claramente feita para
+  outra casa; a balsa fica amarrada embaixo
+singular: era o abrigo onde se esperava a balsa. Ele se mudou para lá com a varanda, um colchão e nenhum plano
+ligacoes: []
+posicao: {x: 1066, z: 1974}
+rotacao: 0

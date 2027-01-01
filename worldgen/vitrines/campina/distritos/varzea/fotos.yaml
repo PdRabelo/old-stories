@@ -13,4 +13,4 @@ itens:
   - {id: cena_varal, de: [911, 1996], acima: 2, para: [912, 75, 1988], hora: dia, visao: 8, por_que: "a roupa de quem o rio trouxe"}
   - {id: cena_campeao, de: [1077, 2014], acima: 2, para: [1069, 65, 2010], hora: dia, visao: 8, por_que: "a brincadeira do campeão"}
   - {id: vau_rua_noite, de: [1072, 1996], acima: 2, para: [1090, 70, 2018], hora: noite, visao: 12, por_que: "as nepentes de lanterna na rua"}
-  - {id: vau_canteiro, de: [962, 2006], acima: 2, para: [950, 68, 1997], hora: dia, visao: 8, por_que: "o canteiro de erva da curandeira"}
+  - {id: vau_canteiro, de: [962, 1999], acima: 2, para: [950, 70, 1994], hora: dia, visao: 8, por_que: "o canteiro de erva da curandeira"}

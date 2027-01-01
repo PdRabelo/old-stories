@@ -393,3 +393,12 @@ def test_casa_sem_peca_do_mod_e_catalogo():
     assert por["tavern_bench"]["papel"] == ["banco"] and por["tavern_bench"]["obras"]
     assert "ridge" in por["wet_shingle"]["formas"] and not por["wet_shingle"]["sem_uso"]
     assert "papel sem bloco" in blocos.texto(True)
+
+
+def test_o_bloco_que_faltava_entra_sozinho_quando_a_forja_o_instala():
+    o = Obra("x")
+    o.falta("bloco_que_ninguem_fez", 1, 1, 1, "o cofre", facing="south")
+    o.falta("wall_lantern", 2, 1, 1, "a luz", facing="south", face="wall")
+    o.falta("wall_lantern", 3, 1, 1, "sem as propriedades, continua sendo um pedido")
+    assert [f[1] for f in o.faltas] == [(1, 1, 1), (3, 1, 1)]
+    assert o.get(2, 1, 1).name == "oldstories:wall_lantern"

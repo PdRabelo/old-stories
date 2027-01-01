@@ -1,6 +1,6 @@
 # O que o rio devolve
 
-Estudo do Vau · 31/12/2026. **O Pente do Rio está construído** (seção abaixo). O resto do texto é o estudo que levou até ele. Continuam valendo o [pedido da Campina](CAMPINA_PEDIDO.md) e o [método do mundo](MUNDO_METODO.md). O censo continua em rascunho.
+Estudo do Vau · 31/12/2026. **O Pente do Rio está construído** (seção abaixo). O resto do texto é o estudo que levou até ele. Continuam valendo o [pedido da Campina](CAMPINA_PEDIDO.md) e o [método do mundo](MUNDO_METODO.md). O censo foi aprovado em 2027-01-01 e a rua está construída ("A rua", abaixo).
 
 **O Vau de hoje fixa o piso de acabamento de um trecho comum.** Para virar um destino, ele precisa de uma imagem que o jogador consiga descrever a um amigo e de uma coisa que queira fazer dentro dessa imagem.
 
@@ -39,7 +39,24 @@ O texto abaixo descreve a versão anterior e fica como registro.
 
 **Onde se mexe.** Tudo é dado do lugar, nada está no gerador: a árvore em [arvores.yaml](../worldgen/vitrines/campina/distritos/varzea/vegetacao/arvores.yaml) (`flor`, `bracos`, `tocos`), o arco em [vau.yaml](../worldgen/vitrines/campina/distritos/varzea/terreno/vau.yaml) (`soltas`, `luzes`), a cena em [lanterna_de_quem_subiu_c.py](../worldgen/cenas/lanterna_de_quem_subiu/lanterna_de_quem_subiu_c.py).
 
-**O que ficou de fora.** A balsa segue só como cenário futuro, junto com a vila. As seis casas esperam o censo. Não houve bloco novo na Forja: nada do que faltou era falta de bloco.
+**O que ficou de fora.** A balsa e a vila, que vieram depois (abaixo). Não houve bloco novo na Forja: nada do que faltou era falta de bloco.
+
+### A rua (2027-01-01)
+
+Seis casas, o mercado e a balsa, no lote `ia0013`. Cada casa tem uma forma só dela, e a forma conta o que aconteceu ali:
+
+| Obra | O que se lê de fora |
+|---|---|
+| [Taverna do Casco](../worldgen/vitrines/campina/distritos/varzea/construcoes/taverna_do_casco.py) | o casco virado que a cheia deixou; as costelas da proa cobrem o terraço, e a Guilda atende na boca dele |
+| [Casa dos Achados](../worldgen/vitrines/campina/distritos/varzea/construcoes/casa_dos_achados.py) | três caixas tortas empilhadas, um armário que virou parede e uma porta sem casa no quintal |
+| [Casa da Curandeira](../worldgen/vitrines/campina/distritos/varzea/construcoes/casa_da_curandeira.py) | redonda entre duas raízes, e o quarto novo de tábua de caixote para quem o rio traz |
+| [Cordoaria](../worldgen/vitrines/campina/distritos/varzea/construcoes/cordoaria.py) | sobre pilares, com as cordas esticadas por cima da rua |
+| [Casa do Balseiro](../worldgen/vitrines/campina/distritos/varzea/construcoes/casa_do_balseiro.py) | alta e estreita dentro d'água, com a balsa amarrada embaixo |
+| [Defumadouro](../worldgen/vitrines/campina/distritos/varzea/construcoes/defumadouro.py) | o cone preto que solta fumaça por frestas, com o jirau de peixe na água |
+| [Mercado das folhas](../worldgen/vitrines/campina/distritos/varzea/construcoes/mercado_das_folhas.py) | a praça é a folha de nenúfar; as bancas chegam de manhã pela água |
+| [Fios dos achados](../worldgen/vitrines/campina/distritos/varzea/construcoes/fios_dos_achados.py) e [cabo da balsa](../worldgen/vitrines/campina/distritos/varzea/construcoes/cabo_da_balsa.py) | as linhas que amarram a vila: da casa ao barco, e de uma margem à outra |
+
+`mesa avaliar vau` anda da rua a cada morador e a cada banca, na ida e na volta. A balsa é cenário: Orren dá rumor e missão, não viagem.
 
 ### Lições
 
@@ -92,7 +109,7 @@ Minha hipótese é que **a mudança de escala conserva o significado**. No mapa,
 
 ## O que existe no Vau
 
-Base local de 31/12, pacote `f28e0318…`, revisão do mapa igual à do pacote instalado. Conferi os chunks completos do save oficial. A Mesa valida 1 lugar, 9 marcas, 37 pinceladas e 6 itens de água. Há três cenas instaladas. As seis casas estão no [censo](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml). A vila construída, a balsa e o mercado ainda estão por vir. Esta leitura avalia a paisagem e a entrada disponíveis.
+Base local de 31/12, pacote `f28e0318…`, revisão do mapa igual à do pacote instalado. Conferi os chunks completos do save oficial. A Mesa valida 1 lugar, 9 marcas, 37 pinceladas e 6 itens de água. Há três cenas instaladas. As seis casas estão no [censo](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml). A vila construída, a balsa e o mercado ainda estavam por vir (vieram em 2027-01-01). Esta leitura avalia a paisagem e a entrada disponíveis.
 
 ### A escada tem três problemas diferentes
 
@@ -136,7 +153,7 @@ Primeiro testar volumes com o que existe. A [Forja](../art/forge/fichas/conjunto
 
 ## Como passar de uma ideia para um lugar com agentes
 
-O [método atual](MUNDO_METODO.md) já prevê autoria, fotos, crítica e aprovação. A mudança proposta é entregar **uma passagem inteira jogável**, com um responsável pelas emendas. O primeiro desenho vai da cortina da curandeira ao primeiro objeto que se pode examinar. A implantação das seis casas depende do censo aprovado.
+O [método atual](MUNDO_METODO.md) já prevê autoria, fotos, crítica e aprovação. A mudança proposta é entregar **uma passagem inteira jogável**, com um responsável pelas emendas. O primeiro desenho vai da cortina da curandeira ao primeiro objeto que se pode examinar. A implantação das seis casas dependia do censo, aprovado em 2027-01-01.
 
 1. **Direção.** Escrever a frase do lugar, o que deve aparecer primeiro, o que esconder, o que o jogador pode fazer e o que muda na volta. Marcar em planta e corte a vista protegida e os espaços que precisam ficar vazios. Definir um teste que faria abandonar a ideia.
 2. **Composição.** Um autor cuida do conjunto. Usar os pincéis [arco e beiral](../worldgen/mesa/terreno/rochas.py), [câmara e salão](../worldgen/mesa/terreno/vaos.py), o [gerador de gigantes](../worldgen/mesa/terreno/gigantes.py) e o lote para testar a seção em poucas massas. Na primeira revisão, ocultar ornamento. Se a silhueta falhar, voltar ao corte.

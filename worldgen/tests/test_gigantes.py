@@ -168,3 +168,18 @@ def test_bioma_da_varzea_tem_som_e_particula():
     assert ef["additions_sound"]["sound"] == {"sound_id": "oldstories:amb.varzea"}
     simples = datapack._biome(mundo, biomas["oldstories:campina"])["effects"]
     assert not {"particle", "additions_sound", "ambient_sound"} & set(simples), "os outros biomas não mudam"
+
+
+def test_a_folha_se_recorta_em_volta_da_obra():
+    from mesa.terreno.arvores import Arvores, Plantada, aparar_folhas
+    t = gigantes.nenufar({"raio": 6, "corte": 90}, Rng(1, "n"))
+    antes = {(x, z) for x, y, z in t.blocks if y == 0}
+    arv = Arvores([Plantada(100, 200, 62, "nenufar_f", 0, "f")], {"nenufar_f": [t]}, [])
+    estrado = {(100 + x, 63, 200 + z) for x in (-2, -1) for z in (-2, -1)} | {(100, 64, 200)}          # o que está um acima não corta
+    assert aparar_folhas(arv, estrado) == 4
+    folha = {(x, z) for x, y, z in t.blocks if y == 0}
+    assert antes - folha == {(-2, -2), (-2, -1), (-1, -2), (-1, -1)}
+    for x, z in folha:
+        for lado, dx, dz in plantas.VIZ:
+            assert (t.blocks[x, 0, z].get(lado) == "true") == ((x + dx, z + dz) in folha), "a beirada nova fica em volta do estrado"
+    assert aparar_folhas(arv, estrado) == 0

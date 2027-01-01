@@ -56,7 +56,7 @@ PAPEIS = {
     "tempera": ("quench_barrel", ("facing",), lambda p: S("water_cauldron", level=3)),
     "ferramentas": ("tool_rack", ("facing",), lambda p: S("spruce_trapdoor", facing=p.get("facing", "south"),
                                                           half="top", open=True, powered=False, waterlogged=False)),
-    "armas": ("weapon_rack", ("facing", "part"), lambda p: S("spruce_fence")),
+    "armas": ("weapon_rack", ("facing", "part", "layout"), lambda p: S("spruce_fence")),
     "carvao": ("coal_heap", ("facing",), lambda p: S("coal_block")),
     "barras": ("iron_ingot_pile", ("facing",), lambda p: S("heavy_weighted_pressure_plate", power=0)),
     "amolar": ("grindstone_wheel", ("facing",), lambda p: S("grindstone", face="floor",
@@ -328,9 +328,12 @@ class Obra:
             area = (min(area[0], area[2]), min(area[1], area[3]), max(area[0], area[2]), max(area[1], area[3]))
         self.vidas.append(Vida(nome, (int(x), int(y), int(z)), uso, quem, vestigio, prova, area))
 
-    def falta(self, bloco: str, x: int, y: int, z: int, para: str):
+    def falta(self, bloco: str, x: int, y: int, z: int, para: str, **props):
         """Aqui iria um bloco que o mod não tem ("cadeira de espaldar", "altar de pedra"). O lugar fica vazio e o pedido aparece em `mesa faltas`: nunca
-        uma escada fazendo de cadeira."""
+        uma escada fazendo de cadeira. Com o id que ele vai ter e as propriedades (facing="south"), o bloco entra sozinho no dia em que a forja o
+        instalar."""
+        if props and instalado(bloco):
+            return self.por(x, y, z, F(bloco, **props))
         self.faltas.append((bloco, (int(x), int(y), int(z)), para))
 
     def posto(self, nome: str, x: int, y: int, z: int, olhar: str = "south"):

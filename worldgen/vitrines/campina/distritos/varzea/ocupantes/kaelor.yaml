@@ -1,0 +1,9 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: kaelor
+nome: Kaelor
+oficio: pescador
+mora_em: construcao:defumadouro
+trabalha_em: construcao:defumadouro
+ligacoes:
+- {para: 'ocupante:maerwen', tipo: comercio, nota: vende óleo de peixe para as pomadas}
+- {para: 'ocupante:miravel', tipo: comercio, nota: vende peixe defumado}

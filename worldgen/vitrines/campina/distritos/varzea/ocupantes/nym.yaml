@@ -1,0 +1,7 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: nym
+nome: Nym
+oficio: menina de recados
+mora_em: construcao:cordoaria
+trabalha_em: construcao:cordoaria
+ligacoes: []

@@ -2,6 +2,7 @@ id: vau
 tipo: vila
 nome: Vau
 estado: ficha
+lote: marca:ia0013            # a rua (docs/MESA_LOTE.md): as casas de `lugar:vau` são escritas para o chão de verdade
 posicao: {x: 1020, z: 2010}
 ficha:
   economia: a última travessia rasa antes do mar; corda de casca de salgueiro, peixe defumado e a balsa

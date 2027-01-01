@@ -149,8 +149,8 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 | Desenho grosso da campina, só no mapa | feito: relevo, costa, rios e o lago do Círculo; água sem problema na checagem | `Campina: o desenho grosso da região` |
 | Pedaço do Vau: chão, água, árvores, céu, som, estradas, 3 cenas | feito, com fotos do jogo nos pontos fixos | `Vau: salgueiros gigantes` |
 | Pedaço do Vau: a passagem da curandeira à ilha (O Pente do Rio) | refeito depois da primeira caminhada do usuário: [`VAU_DIRECAO.md`](VAU_DIRECAO.md); aguardando a segunda | `Vau: o Pente do Rio` |
-| Pedaço do Vau: censo da rua | **em rascunho, esperando o usuário aprovar**: [`censo.yaml`](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml) | |
-| Pedaço do Vau: as seis casas, o mercado nos nenúfares, a balsa | só depois do censo aprovado | |
+| Pedaço do Vau: censo da rua | aprovado em 2027-01-01, com três ajustes: [`censo.yaml`](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml) | `Vau: a rua` |
+| Pedaço do Vau: as seis casas, o mercado nos nenúfares, a balsa (lote `ia0013`) | feito em 2027-01-01, no mundo oficial; aguardando a caminhada do usuário | `Vau: a rua` |
 | Pedaço do Vau: os blocos essenciais (nepentes, cortina, nenúfar, achados, corda) e a vegetação (junco, flor, raiz, musgo, cogumelo, broto, erva) | no mod e fotografados no jogo, no gerador do pedaço e na lista de papéis das obras; aguardando o veredito | `Vau: os blocos essenciais` |
 | Teto do mundo em y 575 no exportador | antes do primeiro `construir` | |
 | Chão da campina inteira | | |
@@ -175,6 +175,8 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 - 2026-12-31: um bote em pé, encostado numa raiz, serve de altar para o que o rio trouxe. Não tem dono nem missão ainda.
 - 2026-12-28: a queda da capital está com uns 17 blocos no desenho grosso. Cresce quando a capital for esculpida.
 - 2026-12-28: três cenas novas, da história do Vau: a lanterna de quem subiu o rio, o varal do rio e o campeão de palha.
+- 2027-01-01: na rua do Vau, o posto da Guilda fica na boca da taverna e o mercado é a própria folha grande, com as bancas em barcos e jangadas na
+  beirada. Blocos que o mod ainda não tem ficaram como pedido (`mesa faltas`), sem nada no lugar.
 - 2026-12-28: o teto do mundo sobe antes do primeiro `construir`, porque foi testado e não custou nada no servidor.
 
 ## 6. Perguntas e respostas
@@ -202,6 +204,6 @@ sugestão recomendada).
 | 2026-12-28 | O jeito do Porto | Duas metades: falésia e praia | respondida |
 | 2026-12-28 | O que não pode ter e o que vem do `ensaio` | "ok" para a lista da seção 3.4, o labirinto com santuário e o arco | respondida |
 | 2026-12-28 | Aprovar o pedido, com a seção 3.5 | "Aprovo. Manda bala" | respondida |
-| 2026-12-28 | Aprovar o censo da rua do Vau (nomes, parentes, brigas, segredos) | | esperando |
+| 2026-12-28 | Aprovar o censo da rua do Vau (nomes, parentes, brigas, segredos) | "Aprovo" (2027-01-01), com três ajustes: os fios dos achados vão ao barco, a taverna e o barco vieram da mesma cheia, a balsa é só cenário | respondida |
 | 2026-12-28 | Forjar um bloco próprio de nenúfar, com nervuras que acendem à noite (hoje a folha é tapete do jogo) | Sim, e também a nepente, que ele não conhecia e aprovou | respondida |
 | 2026-12-30 | As nepentes têm história? | "Não pensei nisso, mas pode ser": o povo as cultiva como lanternas e o líquido serve à curandeira | respondida |

@@ -87,3 +87,11 @@ def test_inteireza_acusa_a_bolsa_de_ar_e_o_bloco_que_nao_existe():
     assert not julga([("cais", {(4, 0, 4): degrau.with_(waterlogged=True)})], "inteireza", fundo)
     assert not julga([("cais", {(4, 0, 4): TABUA})], "inteireza", fundo)
     assert julga([("telhado", {(4, 1, 4): S("minecraft:mangrove")})], "inteireza")
+
+
+def test_a_roda_encostada_na_parede_nao_esta_no_ar():
+    parede = {(4, y, 4): TABUA for y in (1, 2)}
+    roda = lambda lado: {(4, 2, 5): S("oldstories:cart_wheel", face="wall", facing=lado)}
+    assert not julga([("casa", parede), ("cena", roda("south"))], "apoio")
+    (i,) = julga([("casa", parede), ("cena", roda("north"))], "apoio")
+    assert i.quem == "cena"

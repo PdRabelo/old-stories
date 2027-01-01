@@ -1,0 +1,13 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: taverna_do_casco
+lugar: lugar:vau
+funcao: taverna e posto da Guilda
+gerador: arquivo
+estado: ficha
+assinatura: o telhado é o casco da balsa antiga, emborcado, com a quilha para cima e musgo no lugar da tinta; na
+  varanda, o quadro de contratos da Guilda
+singular: a mesma cheia que parou o barco dos achados no lago largou a balsa antiga aqui em cima, emborcada, e ninguém
+  conseguiu tirá-la. Miravel levantou paredes por baixo e abriu as portas. A altura do casco é até onde a água subiu
+ligacoes: []
+posicao: {x: 1094, z: 1999}
+rotacao: 0

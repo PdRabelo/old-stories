@@ -59,7 +59,8 @@ as reprovadas tinham de 0 a 1,2, com vazios de 7. O telhado aprovado de menos co
 ## Bloco que falta
 
 Nunca se improvisa: `o.falta("cadeira de espaldar", x, y, z, "a cabeceira da mesa do abade")`. O lugar fica vazio e o pedido entra em `mesa faltas`. Não forje por
-conta própria no meio de uma obra.
+conta própria no meio de uma obra. Com o id que o bloco vai ter e as propriedades (`o.falta("iron_safe", x, y, z, "o cofre", face="floor", facing="south")`), ele entra
+sozinho no dia em que a forja o instalar.
 
 ## O que cada ferramenta faz
 
@@ -86,3 +87,8 @@ conta própria no meio de uma obra.
   salão, e só a foto nova mostrou.
 - **`mesa` sem `--vitrine` é o `ensaio`.** Para o mundo oficial: `python -m mesa --vitrine campina construir`.
 - **Câmera de dentro não se chuta:** pegue o `olho` e o `alvo` que o `percorrer` escolheu.
+- **A escada que sobe por dentro de um piso pede cerca no lado aberto do vão.** Sem ela, o arremate vê um buraco e o fecha com laje, em cima da cabeça de quem sobe.
+- **`so_vazio=True` respeita o ar que alguém pediu.** Dentro de um cômodo esvaziado, a célula conta como ocupada; ali se põe sem `so_vazio`.
+- **Estante sobre barril fica em y=3**, não em y=2: na altura da cabeça ela vira aviso, e com razão.
+- **Telhado mais baixo que atravessa um cômodo** se resolve declarando o cômodo depois do telhado e do corte dele.
+- **Poste com dois braços é uma cruz.** Um braço só, com mão-francesa, lê como poste de corda.

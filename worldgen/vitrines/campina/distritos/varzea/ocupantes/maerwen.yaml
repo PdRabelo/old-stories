@@ -1,0 +1,9 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: maerwen
+nome: Maerwen
+oficio: curandeira
+mora_em: construcao:casa_da_curandeira
+trabalha_em: construcao:casa_da_curandeira
+ligacoes:
+- {para: 'ocupante:vaelis', tipo: comercio, nota: vende pomada para os dedos tortos}
+- {para: 'ocupante:miravel', tipo: comercio, nota: vende ervas para o licor de salgueiro}

@@ -75,6 +75,13 @@ class Lugar:
         return lg
 
 
+def _roda_na_parede(s: State, d: tuple) -> bool:
+    """A roda de carroça encosta pelo eixo, que fica a um dedo da parede: o que está atrás dela a segura."""
+    p = dict(s.props)
+    return s.name == "oldstories:cart_wheel" and p.get("face") == "wall" and d == {
+        "north": (0, 0, 1), "south": (0, 0, -1), "east": (-1, 0, 0), "west": (1, 0, 0)}[p["facing"]]
+
+
 class Juiz:
     def __init__(self, lg: Lugar, formas: Formas | None = None):
         self.lg = lg
@@ -103,6 +110,8 @@ class Juiz:
         """As caixas de `a` encostam nas de `b`, que está no bloco vizinho d? Encosto de face, não de quina: só a árvore
         cresce na diagonal (galho com galho, folha com galho)."""
         if _planta_cubo(a) and _planta_cubo(b):
+            return True
+        if _roda_na_parede(a, d) or _roda_na_parede(b, tuple(-k for k in d)):
             return True
         m = [16 * k for k in d]
         for p in self.corpo(a):

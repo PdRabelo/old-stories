@@ -3,7 +3,9 @@ percurso:
   - {id: chegada, linha: ia0003}
   - {id: ilha, linha: [[950, 1988], [949, 1983], [955, 1979], [964, 1976], [978, 1977], [992, 1978], [1011, 1982], [1015, 1997]]}   # a nado, por baixo do arco
   - {id: folhas, linha: [[962, 2004], [968, 2018], [972, 2028], [987, 2028], [1006, 2037], [1017, 2040], [1031, 2040], [1043, 2040], [1060, 2042]]}
+  - {id: mercado, linha: [[1060, 2042], [1043, 2040], [1031, 2040], [1024, 2047], [1024, 2062], [1014, 2064], [1024, 2062], [1024, 2047], [1031, 2040], [1043, 2040], [1060, 2042]]}
   - {id: rua, linha: ia0001, inverte: true}
+  - {id: saida, linha: [[1070, 1990], [1092, 1987], [1104, 1985]]}          # a estrada da capital passa na porta do defumadouro
 pontos:
   - id: arvore_dos_achados
     papel: marco
@@ -19,10 +21,6 @@ pontos:
     camadas: [obra_varal_dos_achados]
     encurta: {de: [962, 2004], para: [1060, 2042]}
     faz: passa por dentro do varal e fica sabendo de quem é cada coisa
-  - id: casa_do_barco
-    papel: destino
-    camadas: [obra_lanterna_de_quem_subiu]
-    faz: desce até a canoa e vê para quem é a lanterna
   - id: altar_do_bote
     papel: achado
     camadas: [arvore:salgueiro_dos_achados]
@@ -44,3 +42,37 @@ pontos:
     papel: achado
     camadas: [obra_campeao_de_palha]
     faz: acha a brincadeira das crianças
+  # a rua (lote ia0013), pelo censo aprovado em 2027-01-01; a casa dos achados é a assinatura do lugar. O cabo da balsa fica de fora:
+  # quem passa por ele é quem chega pela estrada do norte, e este percurso é o de quem acorda na curandeira
+  - id: casa_dos_achados
+    papel: destino
+    camadas: [lote_ia0013_casa_dos_achados, lote_ia0013_fios_dos_achados]
+    faz: troca achado com Vaelis e segue o fio até o barco
+  - id: casa_do_barco
+    papel: destino
+    camadas: [obra_lanterna_de_quem_subiu]
+    faz: desce até a canoa e vê para quem é a lanterna
+  - id: mercado_das_folhas
+    papel: destino
+    camadas: [lote_ia0013_mercado_das_folhas]
+    faz: compra e vende em cinco bancas que chegam de manhã pela água
+  - id: taverna_do_casco
+    papel: destino
+    camadas: [lote_ia0013_taverna_do_casco]
+    faz: come, dorme, ouve rumor e pega contrato no quadro da Guilda
+  - id: casa_da_curandeira
+    papel: destino
+    camadas: [lote_ia0013_casa_da_curandeira]
+    faz: acorda numa das três camas de caixote, cura e aprende erva
+  - id: cordoaria
+    papel: destino
+    camadas: [lote_ia0013_cordoaria]
+    faz: passa por baixo das cordas e compra corda de casca de salgueiro
+  - id: casa_do_balseiro
+    papel: destino
+    camadas: [lote_ia0013_casa_do_balseiro]
+    faz: ouve de Orren o rumor da outra margem
+  - id: defumadouro
+    papel: destino
+    camadas: [lote_ia0013_defumadouro]
+    faz: segue a fumaça, compra peixe e vê a secagem no estrado

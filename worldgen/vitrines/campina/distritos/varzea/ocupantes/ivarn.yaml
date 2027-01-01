@@ -1,0 +1,7 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: ivarn
+nome: Ivarn
+oficio: aprendiz de curandeiro
+mora_em: construcao:casa_da_curandeira
+trabalha_em: construcao:casa_da_curandeira
+ligacoes: []

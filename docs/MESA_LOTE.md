@@ -122,8 +122,12 @@ python -m mesa lote <id> ficha            # out/lotes/<id>/ficha.md, ficha.json,
 python -m mesa lote <id> implantar [yaml] # propostas tracejadas da IA (padrão out/lotes/<id>/implantacao.yaml)
 python -m mesa lote <id> posicoes         # posições aceitas na mesa -> construcoes/<id>.yaml
 python -m mesa lote <id> folha            # out/lotes/<id>/folha.png, antes.png, depois.png (~2 min)
+python -m mesa lote <id> fotos [obra]      # as VISTAS de cada obra no chão real, com as árvores e as vizinhas (~25 s por obra)
 python -m mesa lote <id> etapa <etapa>
 ```
+
+`fotos` é o passo de toda hora: a obra com o inspetor e as câmeras dela, sem montar a folha. Ele parte do último lugar guardado, então o choque entre a obra e uma cena nova só
+aparece nas leis do `construir`.
 
 **Formato** (`dados.py`): a marca de lote é área `classe: lote`, programa no `texto`, etapa em `etapa` (o `estado`
 continua o da marca: aceita, descartada...). Uma verdade só: a etapa mora na marca; o lugar aponta para ela com

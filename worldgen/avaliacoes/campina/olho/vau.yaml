@@ -1,5 +1,5 @@
 # Recorte do Olho em coordenadas da região. As vistas da ficha artística vêm primeiro.
-recorte: [940, 1940, 1090, 2090]
+recorte: [926, 1918, 1120, 2100]
 extras:
   casa_do_barco: {olho: [987, 63.9, 1994], alvo: [967, 67, 1974], fov: 70}
   travessia: {olho: [980.5, 65.6, 1977], alvo: [1022, 72, 1982], fov: 75}
@@ -10,3 +10,17 @@ extras:
   alto: {olho: [972, 122, 2078], alvo: [1008, 62, 2002], fov: 62}
   noite: {olho: [1000, 65.6, 2037], alvo: [1024, 69, 2034], noite: true}
   chegada_noite: {olho: [958.5, 67.62, 1998.5], alvo: [1022.5, 78, 1986.5], noite: true}
+  # a rua, em pé, na ordem de quem anda por ela
+  rua_boca: {olho: [1060.5, 65.6, 1984.5], alvo: [1084, 72, 2000], fov: 75}
+  rua_balseiro: {olho: [1074.5, 68.0, 1994.5], alvo: [1064, 69, 1972], fov: 75}
+  rua_taverna: {olho: [1077.5, 68.6, 2009.5], alvo: [1094, 72, 1998], fov: 75}
+  rua_cordoaria: {olho: [1077.5, 68.6, 2007.5], alvo: [1066, 72, 2026], fov: 75}
+  rua_achados: {olho: [1071.5, 68.6, 2034.5], alvo: [1076, 72, 2048], fov: 75}
+  rua_curandeira: {olho: [965.5, 68.0, 2008.5], alvo: [950, 73, 2004], fov: 75}
+  rua_defumadouro: {olho: [1076.5, 66.6, 1990.5], alvo: [1088, 67, 1979], fov: 75}
+  mercado: {olho: [1031.5, 65.0, 2074.5], alvo: [1015, 67, 2058], fov: 80}
+  mercado_norte: {olho: [1016.5, 65.0, 2072.5], alvo: [1034, 67, 2054], fov: 80}
+  cabo: {olho: [1052.5, 65.6, 1929.5], alvo: [1058, 65, 1950], fov: 80}
+  rio_acima: {olho: [1050, 72, 1950], alvo: [1076, 70, 1992], fov: 70}
+  rua_noite: {olho: [1077.5, 68.6, 2009.5], alvo: [1090, 72, 1998], fov: 75, noite: true}
+  mercado_noite: {olho: [1031.5, 65.0, 2074.5], alvo: [1015, 67, 2058], fov: 80, noite: true}

@@ -1,0 +1,13 @@
+# Nasceu do censo de vau (`mesa censo vau --criar`).
+id: casa_da_curandeira
+lugar: lugar:vau
+funcao: curandeira
+gerador: arquivo
+estado: ficha
+assinatura: a casa mora entre as raízes do salgueiro maior; ervas penduradas de ponta-cabeça em cada raiz e, na
+  porta, a rede rasgada em que o jogador foi achado
+singular: eram duas camas; este ano ela pôs mais três, de tábuas de caixote, para quem o rio traz, e o quarto avançou
+  para fora da raiz com um telhadinho novo
+ligacoes: []
+posicao: {x: 950, z: 2005}
+rotacao: 0

@@ -306,6 +306,9 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   - Rolo (octógono) = quatro caixas de 4 x 1,5 em 0, 90 e 45 graus; duas caixas quadradas cruzadas leem como engrenagem. Espiral da ponta pintada pelo
     raio, para as quatro casarem.
   - No ícone, um vão no meio da barra lê como par de calças.
+  - **Uma cor por peça (parecer: "monocolor, não dá pra entender o que é o quê"):** capuz, túnica, manga e calça se separam pelo matiz e pelo claro/escuro, não
+    pela costura. Teste: a foto reduzida a 60 px de altura ainda separa as quatro peças? Uma coisa grande nas costas (o livro) vale mais que quatro miudezas.
+  - **Prévia de vários conjuntos sempre com o nome escrito em cada um** (parecer: "não entendi qual é qual").
 - **Drusa de Corisco (2026-12-31):**
   - **Miolo aceso** com beira âmbar larga leu como tábua laranja. Vire geodo: 1 px de casca escura, âmbar torto e estreito, o claro só num veio.
   - Pedra em andares ainda lê como caixa: um ombro e um pé fora do eixo quebram o contorno. Risco pintado só nas pedras grandes.

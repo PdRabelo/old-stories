@@ -234,7 +234,7 @@ o de couro, 7%; o de pano, 4%.
 |---|---|---|
 | FOR | **Ferragens de Barqueiro:** meio barril apertado por dois aros, panela de elmo, a tampa no joelho, tamancos ferrados | **Placas de Vigia:** aço fosco, um ombro de latão de outro dono, a lanterna da ronda no quadril |
 | AGI/DES | **Pelego de Pastor:** pelego amarrado com barbante, gorro de tricô, alpargatas | **Couro de Batedor:** o colete feito de sela, lenço da manta do cavalo, perneira, uma espora só |
-| INT | **Roupa de Aprendiz:** túnica com a manga queimada, capuz com a pena, meias trocadas | **Manto de Estrada:** pano encerado, cachecol mostarda, chapéu mole, o canudo de mapas na coxa |
+| INT | **Roupa de Aprendiz:** capuz azul com a pena, túnica amora sobre camisa de manga queimada, o livro nas costas, meias trocadas | **Manto de Estrada:** pano encerado, cachecol mostarda, chapéu mole, o canudo de mapas na coxa |
 
 **Parecer do usuário sobre a peça piloto** (Colete de Batedor, 2026-12-31): gostou da ombreira; "um pouquinho gordo demais"; "está no nível do Ato 1, mas não
 no nível mais básico". Por isso o Batedor virou o **segundo** conjunto de couro, e o primeiro é um mais simples, o de Pastor. O Couro de Caçador que estava

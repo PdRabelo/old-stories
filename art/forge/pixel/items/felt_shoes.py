@@ -6,7 +6,7 @@ from forge.pixel.items._veste import FLAP, cloth, cols, hide
 META = dict(name="Sapatos de Feltro", name_en="Felt Shoes", kind="armor", slot="feet", set="aprendiz", out="item/felt_shoes.png",
             focus=(12, 21), compare=["leather_boots", "iron_boots"], desc="A outra fivela pagou o almoço.",
             desc_en="The other buckle paid for lunch.")
-FELT = cols("2a2119", "44372a", "5f4e3c", "7b6750", "957f65")
+FELT = cols("1f1310", "3a241d", "56372c", "704a3b", "8a6050")
 BRASS = cols("3a2b14", "5f481e", "8a6a2c", "b08c40", "cfae5f", "e6cf8d")
 
 

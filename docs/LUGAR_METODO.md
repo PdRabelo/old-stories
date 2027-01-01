@@ -98,8 +98,8 @@ sido olhada. **Checagem que só avisa não é lida**: ou trava, ou alguém aceit
 O cais, o barco e o varal que o usuário reprovou eram pilhas de blocos sem função nem projeto. Agora toda cena passa pelo que uma casa passa:
 
 1. **Quem usa e o quê faz ali**, no cabeçalho do arquivo. Se alguém trabalha, `o.posto(...)`; por onde se chega, `o.chegada(...)`.
-2. **Silhueta por curva, não por caixa.** Casco sai de [`casco.py`](../worldgen/mesa/obra/casco.py) (planta, caverna, quilha, borda); telhado, de `telhado.py`;
-   galho, de `gigantes.py`. Uma forma boa no gerador serve ao bote, à balsa e ao naufrágio.
+2. **Silhueta por curva, não por caixa.** Casco sai de [`casco.py`](../worldgen/mesa/obra/casco.py) (planta, caverna, quilha, borda); telhado, de `telhado.py`
+   (corpos de caixa e cone) ou de `forma.py` (planta que curva, cumeeira que cede, bico torto: [`MESA_OBRA.md`](MESA_OBRA.md)); galho, de `gigantes.py`. Uma forma boa no gerador serve ao bote, à balsa e ao naufrágio.
 3. **O material conta a história**: réguas de 3 a 5 blocos por ruído, madeira escura perto da água, remendo onde quebrou.
 4. **Duas versões de verdade**, vistas lado a lado na folha.
 5. **`VISTAS` na altura de quem chega**, de dia e à noite, mais uma de cima e uma de lado.
@@ -171,4 +171,11 @@ O que sobra de demorado é o agente, e o que o encurta é errar no passo barato:
   material separou (3,0 bits ou mais contra 2,5). As outras não: o santuário afundado, a obra mais elogiada, tem 19% de peças que não são cubo,
   quase o mesmo que o cais (17%); recorte da silhueta e faces expostas também se misturam. Com um só exemplo ruim, é pista, não lei: aparece
   em `mesa cenas ver` e não trava nada. O resto do julgamento é a folha de fotos e o crítico independente do [`MESA_CICLO.md`](MESA_CICLO.md).
+- **A forma já tem uma conta, para o conjunto.** Duas leituras separam o "certinho": quanto do telhado olha exatamente para norte, sul, leste ou
+  oeste, e quanto do contorno corre reto por cinco blocos ou mais. As 111 casas de vila do Minecraft têm mediana de 100% e 65%; as casas aprovadas de
+  caixa, de 61% a 82% e de 22% a 67%; os três estudos de forma, de 32% a 50% e de 10% a 33%; o santuário afundado, a mais elogiada, 26% e 7%. Uma casa
+  de caixa não é defeito, então ela não trava nada sozinha: quem avisa é `mesa repeticao`, quando um lugar tem quatro casas ou mais e **nenhuma** sai da
+  caixa. O corte (55%) é palpite entre os dois grupos.
+- **Uma conta que parecia boa e era engano:** a direção das bordas na vista isométrica separava o Wynncraft (27%) de nós (65%). Era o gramado quadrado da
+  nossa bancada. Sem ele deu 27%, 25% e 36% (Minecraft). Antes de acreditar num número, tire da imagem o que não é a obra.
 - **Cor e luz** entram na foto, não na conta.

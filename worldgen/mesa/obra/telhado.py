@@ -110,6 +110,15 @@ class Volume:
             t = min(t, self.teto)
         return t
 
+    veda_meia = False
+
+    def telha_em(self, x, z) -> str:
+        return self.telha
+
+    def so_telha(self, x, z, t) -> bool:
+        """A fiada do beiral fica sem forro."""
+        return t <= 2 * (self.beiral + 1)
+
 
 @dataclass
 class Telhado:
@@ -122,6 +131,11 @@ class Telhado:
 
     def volume(self, *a, **k) -> Volume:
         v = Volume(*a, **k)
+        self.volumes.append(v)
+        return v
+
+    def juntar(self, v):
+        """Um corpo livre (mesa/obra/forma.py) no mesmo telhado."""
         self.volumes.append(v)
         return v
 
@@ -158,24 +172,25 @@ class Telhado:
         T = self.superficie()
         for (x, z), t in T.items():
             v = self.dono[(x, z)]
+            fam = v.telha_em(x, z)
             viz = {d: T.get((x + dx, z + dz)) for d, (dx, dz) in DIRS.items()}
             sobe = {d: tn - t for d, tn in viz.items() if tn is not None and tn > t}
             if t % 2 == 1:
                 y = (t - 1) // 2
-                s = S(f"{v.telha}_slab", type="bottom", waterlogged=False)
+                s = S(f"{fam}_slab", type="bottom", waterlogged=False)
             else:
                 y = t // 2 - 1
                 if not sobe:
                     diag = self._diagonal_acima(x, z, t)
                     if diag:
-                        s = S(f"{v.telha}_stairs", facing=diag, half="bottom", shape="straight", waterlogged=False)
+                        s = S(f"{fam}_stairs", facing=diag, half="bottom", shape="straight", waterlogged=False)
                     else:
-                        s = S(cheio(v.telha))
+                        s = S(cheio(fam))
                 elif max(sobe.values()) == 1:
-                    s = S(f"{v.telha}_slab", type="top", waterlogged=False)
+                    s = S(f"{fam}_slab", type="top", waterlogged=False)
                 else:
                     f = max(sobe, key=lambda d: (sobe[d], d))
-                    s = S(f"{v.telha}_stairs", facing=f, half="bottom", shape="straight", waterlogged=False)
+                    s = S(f"{fam}_stairs", facing=f, half="bottom", shape="straight", waterlogged=False)
             if troca:
                 s = troca(x, y, z, s)
             o.por(x, y, z, s)
@@ -183,13 +198,15 @@ class Telhado:
             # enchimento: desce até a peça do vizinho mais baixo (o lado íngreme fica de telha, não de forro)
             vizinhos = [T[(x + dx, z + dz)] for dx, dz in DIRS.values() if (x + dx, z + dz) in T]
             y_viz = (min(vizinhos) - 1) // 2 if vizinhos else y
+            if vizinhos and v.veda_meia and min(vizinhos) % 2 and min(vizinhos) < t:       # acima da meia laje do vizinho se veria o forro
+                y_viz -= 1
             fundo = y
             for yy in range(y - 1, y_viz, -1):
                 if o.comodo_em(x, yy, z) is None:                        # o enchimento não entra em cômodo
-                    miolo = S(cheio(v.telha))
+                    miolo = S(cheio(fam))
                     o.por(x, yy, z, troca(x, yy, z, miolo) if troca and troca_enchimento else miolo)
                 fundo = yy
-            if v.forro is not None and t > 2 * (v.beiral + 1):           # o beiral fica só com a telha
+            if v.forro is not None and not v.so_telha(x, z, t):          # o beiral fica só com a telha
                 fundo -= 1
                 if o.comodo_em(x, fundo, z) is None:                     # nem o forro
                     o.por(x, fundo, z, v.forro)
@@ -255,7 +272,7 @@ class Telhado:
                 quer.add("espigao")
             if not quer:
                 continue
-            o.por(x, y, z, _na_familia(s, fam))
+            o.por(x, y, z, na_familia(s, fam))
             if "empena" in quer:                               # a empena é grossa: a camada de baixo também
                 b = o.get(x, y - 1, z)
                 if b is not None and y - 1 >= self.fundo.get((x, z), y):
@@ -316,7 +333,7 @@ class Telhado:
                     o.por(x, y, z, material(x, y, z) if callable(material) else material)
 
 
-def _na_familia(s, fam: str):
+def na_familia(s, fam: str):
     """A mesma peça (escada, laje, bloco) em outra família."""
     if s is None:
         return S(cheio(fam))

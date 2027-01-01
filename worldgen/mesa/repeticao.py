@@ -6,7 +6,8 @@
 Cada obra é rodada e vira três medidas: a planta (as colunas construídas), o relevo do telhado (a altura de cada coluna)
 e os materiais. Duas obras são comparadas na orientação em que mais se parecem (girar ou espelhar não disfarça). Só
 **avisa**: quem decide é o crítico, com a foto. O que se acha: duas casas de forma igual com o telhado trocado, duas do
-mesmo programa com números diferentes, e a rua em que todas olham para o mesmo lado.
+mesmo programa com números diferentes, a rua em que todas olham para o mesmo lado, e o lugar em que nenhuma casa sai da caixa
+(planta de retângulos e telhado nas quatro direções: `mesa/obra/detalhe.py`, `forma`).
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ CUIDADO = 0.68
 OUTRO_TAMANHO = 0.9          # quanto vale parecer só depois de esticar uma para o tamanho da outra
 PERTO = 400                 # construções de lugares diferentes só contam se estiverem a menos disto (blocos)
 MESMO_LADO = 0.6            # fração das casas de um lugar com a mesma rotação a partir da qual avisa
+CAIXA = 0.55                # palpite: as casas aprovadas de caixa ficam entre 0,61 e 0,82 (telhado nas quatro direções); as livres, até 0,50
+CASA = 40                   # colunas de telhado a partir das quais a leitura da forma vale (poço e portão não contam)
 FORMAS = ("_stairs", "_slab", "_wall", "_fence_gate", "_fence", "_planks", "_trapdoor", "_door", "_button", "_log", "_wood")
 SO_ENFEITE = ("vine", "leaves", "flower", "grass", "moss_carpet", "torch", "lantern", "chain", "candle", "potted", "button")
 
@@ -36,6 +39,7 @@ class Forma:
     lugar: str | None = None
     pos: tuple | None = None
     rot: int = 0
+    traco: dict = field(default_factory=dict)      # detalhe.forma: area, cardeal, reta
 
 
 @dataclass
@@ -159,6 +163,7 @@ class Relato:
 def formas(v, lugar: str | None = None) -> tuple[list[Forma], list[str]]:
     from . import distritos
     from .obra import construir
+    from .obra.detalhe import forma as traco
     out, pulou = [], []
     postas = {m["alvo"].split(":", 1)[1]: m for m in v.marcas
               if m.get("tipo") == "posicao" and m.get("estado") in ("aceita", "feita")}
@@ -172,7 +177,7 @@ def formas(v, lugar: str | None = None) -> tuple[list[Forma], list[str]]:
         rot = int((m or c.dados).get("rotacao", 0))
         try:
             _, blocos = construir(arq)
-            out.append(forma_de(c.id, blocos, arq.read_text(encoding="utf-8"), lugar=lg, pos=pos, rot=rot))
+            out.append(forma_de(c.id, blocos, arq.read_text(encoding="utf-8"), lugar=lg, pos=pos, rot=rot, traco=traco(blocos)))
         except Exception as e:                       # noqa: BLE001 - uma obra quebrada não esconde as outras
             pulou.append(f"{c.id}: {type(e).__name__}: {str(e)[:120]}")
     return out, pulou
@@ -197,6 +202,10 @@ def conferir(fs: list[Forma]) -> Relato:
         rot, n = Counter(f.rot for f in xs).most_common(1)[0]
         if len(xs) >= 5 and n / len(xs) > MESMO_LADO:
             r.avisos.append(f"{lg}: {n} de {len(xs)} construções com a mesma rotação ({rot}): a rua fica em fila")
+        casas = [f for f in xs if f.traco.get("area", 0) >= CASA]
+        if len(casas) >= 4 and min(f.traco["cardeal"] for f in casas) > CAIXA:
+            r.avisos.append(f"{lg}: nenhuma das {len(casas)} casas sai da caixa (planta de retângulos, telhado nas quatro direções); ao menos uma pede "
+                            "outra forma (mesa/obra/forma.py)")
         mats = Counter(f.materiais.most_common(1)[0][0] for f in xs)
         m, n = mats.most_common(1)[0]
         if len(xs) >= 5 and n == len(xs):
@@ -238,6 +247,8 @@ def rodar(v, lugar: str | None = None) -> int:
         marca = "PARECIDAS" if p in r.ruins else "cuidado" if p.nota >= CUIDADO else "ok"
         print(f"  {marca:9} {p.nota:.2f}  {p.a} x {p.b} ({p.perto}): planta {p.planta:.2f}, telhado {p.telhado:.2f}, "
               f"material {p.material:.2f}, código {p.codigo:.2f}")
+    for g in sorted((g for g in fs if g.traco.get("area", 0) >= CASA), key=lambda g: g.traco["cardeal"]):
+        print(f"  forma     {g.id}: {g.traco['cardeal']:.0%} do telhado nas quatro direções, {g.traco['reta']:.0%} do contorno em reta")
     for a in r.avisos:
         print(f"  aviso: {a}")
     f = folha(r, Path(__file__).resolve().parent.parent / "out" / "repeticao" / v.id / f"{lugar or 'todas'}.png")

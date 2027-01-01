@@ -165,6 +165,11 @@ só para passar sem aviso, e não aceite aviso sem verificar a causa.
   folhagem e musgo. Os blocos concretos mudam por lugar (na Campina: tijolo, abeto, tijolo de barro, carvalho escuro, pedra
   musgosa). Ajudantes: `mesa/obra/granja.py` (`telha_viva`, `folhagem_no_telhado`, `pontas_de_caibro`, `coluna`); modelo de torre
   com chapéu: `construcoes/taverna.py`. Compare a folha com as referências do usuário antes de mostrar e diga o que ficou abaixo.
+- **Nem toda casa é caixa.** Casa retangular é boa; um lugar só de casas retangulares é que é o problema (queixa do usuário, 2026-12-31). Num lote ou
+  vila, ao menos uma em cada três ou quatro casas pede outra forma: planta redonda ou curva, cumeeira que cede, telhado que desce até o chão, chapéu
+  torto. A ferramenta é `mesa/obra/forma.py`; o repertório (tirado do Wynncraft), os três estudos e o que se aprendeu estão em `docs/MESA_OBRA.md`,
+  "Casa que não é caixa". A forma sai de quem mora e do que aconteceu com a casa, nunca de "vamos fazer uma redonda". `mesa repeticao <lugar>` mostra
+  a leitura de cada casa e avisa quando nenhuma sai da caixa.
 - **Portas:** confira `facing` e `hinge` de TODA porta antes de entregar. Porta dupla tem as dobradiças nas pontas externas e abre
   para os lados; duas `porta()` lado a lado com as dobradiças trocadas abrem para o meio (erro visto na casa do u0012).
 - **Blocos do mod:** antes de desenhar, liste `src/main/resources/assets/oldstories/blockstates/` e os papéis em

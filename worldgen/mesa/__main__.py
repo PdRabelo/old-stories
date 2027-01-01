@@ -10,7 +10,7 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa planta <lugar>     a montagem de cima, com régua, fundura e percurso (2 s); ou x z X Z
   python -m mesa pontos <lugar>     o que se vê do caminho, escala, ritmo e travessia; --onde <larg> <alt> diz onde pôr
   python -m mesa leis               nada cortado, solto, pela metade nem furado no mundo montado (o construir trava nisto)
-  python -m mesa cenas ver <versão> uma cena na bancada: inspetor, leis e folha de fotos (15 s)
+  python -m mesa cenas ver <versão> uma cena (ou construção) na bancada: inspetor, leis, forma e folha de fotos (5 a 15 s)
   python -m mesa testar             a suíte inteira em processos lado a lado (o resto é o pytest de sempre)
   python -m mesa tempo [sessão]     para onde foi o tempo da sessão: agente pensando, escrevendo, cada ferramenta
   python -m mesa resumo             lugares, construções e ocupantes, com as ligações
@@ -718,7 +718,7 @@ def _cenas(a, v: Vitrine) -> int:
         return 0
     if a.acao == "ver":
         try:
-            achados, detalhe, imagens = cenas.ver(a.versao or "", ROOT / "out" / "cenas" / str(a.versao))
+            achados, detalhe, imagens = cenas.ver(a.versao or "", ROOT / "out" / "cenas" / str(a.versao), arq=distritos.obra(pasta_vitrine(a.vitrine), str(a.versao)))
         except cenas.ErroCena as e:
             print(f"ERRO: {e}")
             return 1
@@ -920,6 +920,8 @@ def main(argv=None) -> int:
     p.add_argument("--para", type=int, nargs="+", metavar="N", help="foto avulsa: x z (ou x y z) do alvo")
     p.add_argument("--lugar", help="as câmeras da ficha do lugar, as mesmas do Olho")
     p.add_argument("--lista", help="pontos de um .yaml no formato de fotos.yaml")
+    p.add_argument("--obra", nargs="+", help="construções da bancada, postas lado a lado no estúdio (com --em) e fotografadas pelas VISTAS delas")
+    p.add_argument("--em", type=int, nargs=2, metavar=("X", "Z"), help="com --obra: onde, local")
     p.add_argument("--shaders", action="store_true", help="com o Iris e o pacote de shaders do run/")
     p.add_argument("--nome", default="avulsa")
     p.add_argument("--hora", default="dia")
@@ -1079,7 +1081,7 @@ def main(argv=None) -> int:
         avulsa = {"id": a.nome, "de": a.de, "para": a.para, "acima": a.acima, "visao": a.visao,
                   "hora": int(a.hora) if a.hora.isdigit() else a.hora} if a.de and a.para else None
         try:
-            return rodar(v, a.ids, a.fonte, avulsa, not a.sem_vegetacao, a.lugar, a.lista, a.shaders)
+            return rodar(v, a.ids, a.fonte, avulsa, not a.sem_vegetacao, a.lugar, a.lista, a.shaders, a.obra, a.em)
         except (ErroFoto, RuntimeError) as e:
             print(f"ERRO: {e}")
             return 1

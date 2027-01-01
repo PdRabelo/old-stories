@@ -27,7 +27,7 @@ Regra que manda nas outras: **a conta decide onde e quanto, a lei não deixa que
 ## 3. A cena, na bancada
 
 `cenas/<id>/<id>_a.py` e `_b.py` (2 a 4 versões de verdade) e `cena.yaml`. No cabeçalho: quem usa, o que faz, a silhueta.
-Forma por curva (`casco.py`, `telhado.py`, `gigantes.py`), madeira em réguas por ruído, `o.posto` e `o.chegada`, `VISTAS` na altura de quem chega,
+Forma por curva (`casco.py`, `forma.py`, `telhado.py`, `gigantes.py`), madeira em réguas por ruído, `o.posto` e `o.chegada`, `VISTAS` na altura de quem chega,
 de dia e à noite. Na água, `agua_de_teste`; em barranco, termine com `rejunte(o)`. Use os blocos do mod (`PAPEIS` em `mesa/obra/kit.py`).
 
 `mesa cenas ver <versão>` (15 s) devolve inspetor, leis, variedade de material e a folha de fotos. Rode as versões em paralelo. **Olhe a folha** e escreva

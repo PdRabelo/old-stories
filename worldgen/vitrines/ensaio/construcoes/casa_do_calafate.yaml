@@ -1,0 +1,11 @@
+# Estudo de forma (2026-12-31, docs/MESA_OBRA.md "Casa que não é caixa"): ainda não está em lugar nenhum do mapa.
+id: casa_do_calafate
+lugar: lugar:bancada
+funcao: oficina
+gerador: arquivo
+estado: ficha
+solitaria: true            # quem mora entra junto com o lugar de verdade
+assinatura: uma barcaça virada de boca para baixo, com a quilha de cumeeira e a lanterna na ponta
+singular: >-
+  o casco é o telhado: tábuas de ponta a ponta, faixa pintada descascando, remendos de cobre; a popa é a fachada e a proa mergulha no chão
+ligacoes: []

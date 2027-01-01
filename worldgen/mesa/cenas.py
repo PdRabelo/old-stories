@@ -126,7 +126,7 @@ def folha(destino: Path, so: str | None = None) -> Path:
     return destino
 
 
-def ver(versao: str, destino: Path, tamanho=(960, 540)) -> tuple[list[str], str, dict]:
+def ver(versao: str, destino: Path, tamanho=(960, 540), arq: Path | None = None) -> tuple[list[str], str, dict]:
     """A versão na bancada, com o chão de teste dela: o que o inspetor e as leis do lugar acusam, e as fotos na altura de quem
     chega. As vistas saem do `VISTAS` do arquivo ({nome: {olho, alvo, fov, noite}}, em coordenada da obra) ou de três de praxe."""
     from . import leis
@@ -137,9 +137,9 @@ def ver(versao: str, destino: Path, tamanho=(960, 540)) -> tuple[list[str], str,
     from .obra.inspetor import inspecionar
     from .obra.kit import S
     from .olho.recursos import Recursos
-    arq = arquivo(versao)
-    if arq is None:
-        raise ErroCena(f"não há cena {versao}")
+    arq = arquivo(versao) or arq
+    if arq is None or not arq.exists():
+        raise ErroCena(f"não há cena nem construção {versao}")
     o, b = construir(arq)
     xs, ys, zs = zip(*b)
     chao = dict(o.terreno) or {(x, -1, z): S("grass_block", snowy=False) for x in range(min(xs) - 6, max(xs) + 7)

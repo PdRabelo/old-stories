@@ -1,0 +1,11 @@
+# Estudo de forma (2026-12-31, docs/MESA_OBRA.md "Casa que não é caixa"): ainda não está em lugar nenhum do mapa.
+id: olaria_do_gargalo
+lugar: lugar:bancada
+funcao: oficina
+gerador: arquivo
+estado: ficha
+solitaria: true            # quem mora entra junto com o lugar de verdade
+assinatura: o forno em forma de garrafa fumegando ao lado do chapéu de palha de bico dobrado
+singular: >-
+  planta redonda, sem quina; a palha levanta a sobrancelha em cima da porta; a louça torta fica no muro, à venda por menos
+ligacoes: []

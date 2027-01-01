@@ -53,6 +53,8 @@ autocrítica escrita → mais uma passada → mostrar. O `estado` no `.yaml` aco
 | `modulos.py` | paredes, piso, porta, janela (vidraça, persianas abertas, peitoril, vaso), viga, pilar, mísulas, cornija, telhado de duas águas (escada sobre forro), empena, trapeira, meia-água em lajes, chaminé (com estreitamento, coroa e fumaça), escada interna, `acabar` |
 | `desgaste.py` | musgo na base, rachaduras, fuligem, telhas remendadas, hera, mato no pé da parede, chão gasto em manchas |
 | `telhado.py` | **telhado por volumes**: a obra descreve os corpos (duas águas, quatro águas, uma água, pirâmide, cone), com perfil (reto, baixo, sino, íngreme, torre ou uma lista de passos), telha e pontas levantadas; o kit junta pela maior altura e assenta escada, laje, enchimento e forro, com rincão, espigão e cumeeira cruzada saindo sozinhos; contorno numa família de pedra nas bordas pedidas (empena, cumeeira, espigão, beiral) |
+| `forma.py` | **casa que não é caixa**: planta por uma linha que curva, telhado por curvas (beiral, cumeeira, corte de lado), corpos de rodelas empilhadas (bico torto, forno, agulha). Entra no mesmo `Telhado`. Veja a seção abaixo |
+| `detalhe.py` | variedade de material e **quanto a obra é de caixa** (telhado nas quatro direções, contorno em reta); aparece em `mesa cenas ver` e `mesa repeticao` |
 | `inspetor.py` | o inspetor: anda pela obra com as formas dos modelos (caminho de ida e volta, alvos, andares), acha o que o jogo derruba, o que fica sem contato, fresta e peça que atravessa, invasão de cômodo, escuro, portas e cabeça |
 | `encaixe.py` | terreno de teste (só para o olho), fundação que desce até o chão e corta o morro, patamar com arrimo, escada que desce o barranco, estacas |
 | `provas/` | versões antigas guardadas para comparar (`ferraria_v1.py`) |
@@ -95,6 +97,52 @@ bloco, que lê como confete.
 - **Janela:** a persiana não entra na frente de porta nem de outra vidraça.
 - **Apoio:** o que pende (lanterna, tabuleta) precisa de bloco em cima; lanterna em pé precisa de bloco cheio embaixo
   (baú e barril da forja não valem: use `lanterna_parede` numa parede ou lanterna pendurada).
+
+## Casa que não é caixa (`forma.py`, 2026-12-31)
+
+O usuário, sobre as casas até aqui: "sempre um telhado caidinho em formatos de combinações de retângulos [...] Nada de ruim sobre ter casas
+quadradas e retangulares. O problema é que parece que só conseguimos fazer isso". Era verdade, e era da ferramenta: `telhado.py` só conhece
+corpos de retângulo e cone. `forma.py` parte de curvas, e a caixa continua valendo ao lado dela.
+
+```python
+linha = Espinha([(-8, 8), (-8, 4), (-5.5, 0), (0, -2), (8, 2)], 3.4, pontas=("reta", "redonda"))   # a linha do meio, e a meia largura
+casa = Planta(linha.colunas(0))                                            # .parede, .dentro, .trechos(3): onde cabe janela
+cob = Cobertura("lombada", linha, base=7, crista=lambda t, lado: 11 + 2 * abs(t - .5), perfil="sino", aba=1, aba_fim=lambda u: 2 + 2 * u)
+cob.faixas = [quilha("deepslate_brick"), proa(cob, "spruce")]              # relevo: costela, quilha, testeira, proa, beirada, Faixa
+tel = Telhado(); tel.juntar(cob); tel.assentar(o); firmar(o, tel)          # firmar: nenhuma telha presa só pela quina
+casa.ate_o_telhado(o, tel, 1, material)                                    # a parede sobe até a curva, qualquer que seja
+Fatias(centro=lambda y: (.1 * y, 0), raio=lambda y: 3 - .3 * y, y0=8, y1=17).erguer(o, "oak", sobre=tel)     # o bico do chapéu
+```
+
+**O repertório.** Do mapa oficial do Wynncraft (15 cidades vistas de cima e de lado, 31/12/2026). Cada linha é um jeito de sair da caixa, com o que
+a ferramenta usa; misture dois por casa, não todos.
+
+| O que se vê lá | Como se faz aqui |
+|---|---|
+| Telhado em barril com costelas de madeira para fora (Selchar) | `perfil="barril"`, `costela(a, familia)` a cada 4 ou 5 blocos |
+| Ponta redonda, como abside (Corkus) | `pontas=(..., "redonda")` |
+| Palha que cede no meio e enruga (Hyloch) | `crista` com a barriga no meio, `soma=` com ruído largo |
+| Cone côncavo com agulha; saias empilhadas, como cogumelo (Hyloch, Detlas) | `Espinha` de um ponto só, `perfil="sino"`; `Fatias` em cima |
+| Borda de pedra mais alta que o telhado (Corkus, Detlas) | `testeira`, `proa`, `beirada` com `sobe=1` |
+| Telhado que desce até o alpendre, ou até o chão | `base` e `aba` mudando com `t` e `lado`; `ate_o_chao` |
+| Beiral que se levanta sobre a porta | `soma=` com um monte suave na posição da porta |
+| Retângulo simples com muito relevo (Olux, Ragni, Nemract) | `telhado.py`, como sempre: elas convivem com as outras |
+
+**Os três estudos** (em `vitrines/ensaio/construcoes/`, fora do mapa): `casa_do_calafate` (uma barcaça virada é a casa), `olaria_do_gargalo` (casa
+redonda de palha com o chapéu torto, encostada num forno-garrafa) e `botica_da_curva` (planta em arco, cumeeira que afunda, estufa na ponta redonda,
+torre com agulha). São exemplos do que dá para fazer, não moldes: a forma nasce de **quem mora e do que aconteceu com a casa**.
+
+**O que se aprendeu fazendo:**
+
+- **A forma vem de uma frase.** "Mora debaixo do último barco que não teve conserto" dá planta, telhado e fachada de uma vez. "Casa redonda" não dá nada.
+- **O casco lê como casco quando as tábuas correm com ele.** Cor por coluna vira listra em pé; cor por altura, dividida pela altura do casco ali, vira fiada.
+- **Muro alto mata o telhado.** Na primeira versão da barcaça metade do lado era pedra e ela lia como casa com telhado curvo. Uma fiada de pedra bastou.
+- **Ponta fina que dobra** precisa de degrau curto: `Fatias` garante que uma rodela nunca perde a de baixo.
+- **A passagem para uma escada que já começa subindo** pede três blocos de altura, não dois.
+- **O que a ficha promete tem de estar na foto.** "De noite são as plantas que iluminam a estufa" pedia nepentes acesas lá dentro.
+
+Ver no jogo sem pôr no mapa: `mesa --vitrine campina foto --obra <id> [<id>...] --em X Z --shaders` (estúdio, ~50 s para abrir e 3 s por vista).
+`--em` é um chão plano e sem árvore; na Campina, `1420 2664` serve.
 
 ## Lições da ferraria
 

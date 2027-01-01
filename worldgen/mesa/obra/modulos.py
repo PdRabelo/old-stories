@@ -258,6 +258,15 @@ def chamine(o: Obra, x0, x1, z0, z1, y0, y_topo, material, estreita=None, fumaca
                   else S("stone_brick_wall"))
 
 
+def cano(o: Obra, x, z, y0, y_topo, material="cobblestone_wall"):
+    """Chaminé fina, de casa pequena: um cano de um bloco com o fumo saindo entre quatro abas."""
+    for y in range(y0, y_topo + 1):
+        o.por(x, y, z, S(material))
+    o.por(x, y_topo + 1, z, S("campfire", lit=True, facing="south", signal_fire=True, waterlogged=False))
+    for lado, (dx, dz) in DIRS.items():
+        o.por(x + dx, y_topo + 1, z + dz, S("spruce_trapdoor", facing=lado, half="bottom", open=True, powered=False, waterlogged=False))
+
+
 # ================================================================== escada interna
 
 def escada_reta(o: Obra, x, y, z, sobe: str, degraus: int | None = None, material="spruce", vao=True,
@@ -390,4 +399,4 @@ def _igual(b, p, s, chaves) -> bool:
 
 
 __all__ = ["pilar", "viga", "misulas", "parede_caixa", "piso", "porta", "janela", "telhado_duas_aguas", "empena",
-           "meia_agua", "chamine", "escada_reta", "acabar", "mistura", "ANTI"]
+           "meia_agua", "chamine", "cano", "escada_reta", "acabar", "mistura", "ANTI"]

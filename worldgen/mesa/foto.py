@@ -19,6 +19,8 @@ O estúdio é uma cópia (run-mesa/estudio): o save do usuário não é aberto. 
 - `montar`: monta a vitrine agora e gera tudo do zero, sem tocar no save.
 
 `--lugar <id>` fotografa as mesmas câmeras da ficha do lugar que o Olho usa: dá para pôr a prévia e o jogo lado a lado.
+`--obra <id> [<id>...] --em X Z` põe construções da bancada lado a lado no estúdio, no chão de (X, Z), e fotografa as `VISTAS` de
+cada uma: é como se vê no jogo uma casa que ainda não está em lugar nenhum do mapa.
 `--lista arquivo.yaml` toma pontos de fora da vitrine, e `--shaders` usa o Iris e o pacote de shaders do run/ do usuário.
 
 Abre uma janela do jogo por um ou dois minutos, sem som.
@@ -27,6 +29,7 @@ Abre uma janela do jogo por um ou dois minutos, sem som.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
@@ -137,6 +140,62 @@ def preparar_estudio(v, destino: Path, fonte: str, veg: bool = True) -> None:
         update_biomes(destino / "level.dat", biomas)
 
 
+VAO_OBRAS = 14                   # blocos de grama entre uma obra e a próxima
+
+
+def _do_entorno(o, margem: int = 5):
+    """A maquete só com as colunas a até `margem` da obra: o resto do terreno de teste taparia o campo de verdade."""
+    from .obra import maquete
+    t = maquete(o)
+    perto = {(x + i, z + j) for x, y, z in o.b if y >= 1 for i in range(-margem, margem + 1) for j in range(-margem, margem + 1)}
+    caminho = {(x, z) for x, _, z in o.b}
+    for p in [p for p in t.blocks if (p[0], p[2]) not in perto and (p[0], p[2]) not in caminho]:
+        del t.blocks[p]
+    return t
+
+
+def por_obras(e: "Estudio", ids: list[str], em: tuple[int, int]) -> list[Ponto]:
+    """Assenta as obras em fila para leste a partir de `em` (local) e devolve as câmeras delas."""
+    from .cenas import arquivo
+    from .distritos import obra as construcao
+    from .obra import DATA_VERSION, carregar_modulo, construir
+    pasta = e.s.mundo / "generated" / "oldstories" / "structures" / "bancada"
+    pasta.mkdir(parents=True, exist_ok=True)
+    ps, x = [], em[0]
+    for nome in ids:
+        arq = arquivo(nome) or construcao(mundo.RAIZ / "vitrines" / "ensaio", nome)
+        if arq is None or not arq.exists():
+            raise ErroFoto(f"não há construção {nome}")
+        o, _ = construir(arq)
+        t = _do_entorno(o)
+        xs, ys, zs = zip(*t.blocks)
+        (pasta / f"{nome}.nbt").write_bytes(t.to_nbt(DATA_VERSION))
+        ox, oz = x - min(xs), em[1]                                            # a origem da obra, local
+        wx, wz = (int(c) for c in e.v.mundo(ox, oz))
+        y0 = round(e.topo(wx, wz))                                             # o primeiro ar: o y=0 da obra
+        a, b, c, d = wx + min(xs), wz + min(zs), wx + max(xs), wz + max(zs)
+        e.s.cmd(f"forceload add {a} {b} {c} {d}")
+        r = ""
+        for _ in range(60):
+            r = e.s.cmd(f"place template oldstories:bancada/{nome} {a} {y0 + min(ys)} {b}")
+            if "not loaded" not in r and "carregad" not in r:
+                break
+            time.sleep(0.5)
+        print(f"  {nome} em ({ox}, {y0}, {oz}): {r.strip()[:120]}", flush=True)
+        dentro = {(px, pz) for px, _, pz in t.blocks}
+        for v_, q in (getattr(carregar_modulo(arq), "VISTAS", None) or {}).items():
+            cx, cz = float(q["olho"][0]), float(q["olho"][2])
+            pe = y0 + q["olho"][1] - 1.62
+            if (math.floor(cx), math.floor(cz)) not in dentro:                # no campo de verdade a câmera não entra no morro nem no capim
+                pe = max(pe, e.topo(*(math.floor(c) for c in e.v.mundo(ox + cx, oz + cz))) + 0.6)
+            ps.append(Ponto(f"{nome}_{v_}", (ox + cx, oz + cz), pe, 0,
+                            (ox + float(q["alvo"][0]), y0 + q["alvo"][1], oz + float(q["alvo"][2])),
+                            HORAS["noite" if q.get("noite") else "manha"], 12, int(q.get("fov", 70)), nome))
+        x = ox + max(xs) + 1 + VAO_OBRAS
+    time.sleep(2)                                                              # o cliente recebe os blocos
+    return ps
+
+
 class Estudio:
     """O servidor na cópia e o cliente dentro dele."""
 
@@ -226,16 +285,17 @@ class Estudio:
         return float(n[-2])
 
     def foto(self, p: Ponto, destino: Path, espera: int = 240) -> Path:
-        x, z = (int(c) for c in self.v.mundo(*p.de))
-        y = p.y if p.y is not None else self.topo(x, z) + p.acima - 1.62      # a câmera do espectador fica nos olhos
+        meio = lambda c: c if isinstance(c, float) else c + 0.5              # inteiro é a coluna; com vírgula, o ponto exato
+        x, z = self.v.mundo(*p.de)
+        y = p.y if p.y is not None else self.topo(math.floor(x), math.floor(z)) + p.acima - 1.62      # a câmera fica nos olhos
         if len(p.para) == 3:
             ax, az = self.v.mundo(p.para[0], p.para[2])
-            alvo = (ax + 0.5, float(p.para[1]), az + 0.5)
+            alvo = (meio(ax), float(p.para[1]), meio(az))
         else:
             ax, az = (int(c) for c in self.v.mundo(*p.para))
             alvo = (ax + 0.5, self.topo(ax, az) + 1, az + 0.5)
         self.s.cmd(f"time set {p.hora}")
-        self.s.cmd(f"execute in minecraft:overworld run tp {self.jogador} {x + 0.5} {y:.2f} {z + 0.5}")
+        self.s.cmd(f"execute in minecraft:overworld run tp {self.jogador} {meio(x):.2f} {y:.2f} {meio(z):.2f}")
         time.sleep(1.0)
         pedir = SAIDA / "pedir.json"
         tmp = SAIDA / "pedir.tmp"
@@ -248,6 +308,9 @@ class Estudio:
         tmp.replace(pedir)
         fim = time.time() + espera + 20
         while pedir.exists() and time.time() < fim:
+            if self.proc.poll() is not None or self.s.proc is not None and self.s.proc.poll() is not None:
+                pedir.unlink(missing_ok=True)
+                raise RuntimeError(f"o jogo caiu antes da foto {p.id}; veja {self.jogo.LOGS}")
             time.sleep(0.05)
         if not bruto.exists():
             raise RuntimeError(f"a foto {p.id} não saiu; veja {self.jogo.LOGS / 'cliente.log'}")
@@ -293,17 +356,19 @@ def folha(v, ps: list[Ponto], pasta: Path) -> Path:
 
 
 def rodar(v, ids: list[str], fonte: str = "save", avulsa: dict | None = None, veg: bool = True, lugar: str | None = None,
-          lista: Path | None = None, shaders: bool = False) -> int:
-    ps = [ponto(avulsa)] if avulsa else do_lugar(v, lugar) if lugar else [] if lista else pontos(v)
+          lista: Path | None = None, shaders: bool = False, obras: list[str] | None = None, em: tuple[int, int] | None = None) -> int:
+    ps = [ponto(avulsa)] if avulsa else do_lugar(v, lugar) if lugar else [] if lista or obras else pontos(v)
     if lista:
         ps += [ponto(d) for d in yaml.safe_load(Path(lista).read_text(encoding="utf-8"))["itens"]]
-    fixas = not (avulsa or lugar or lista or shaders)        # só estas servem à medida de contraste, que compara voltas
+    fixas = not (avulsa or lugar or lista or shaders or obras)        # só estas servem à medida de contraste, que compara voltas
     if ids:
         falta = set(ids) - {p.id for p in ps}
         if falta:
             raise ErroFoto(f"não há foto {', '.join(sorted(falta))} (há: {', '.join(p.id for p in ps) or 'nenhuma'})")
         ps = [p for p in ps if p.id in ids]
-    if not ps:
+    if obras and not em:
+        raise ErroFoto("--obra pede --em X Z: um chão plano e sem árvore da vitrine")
+    if not ps and not obras:
         raise ErroFoto(f"nenhum ponto de foto em {v.pasta / 'fotos.yaml'}")
     pasta = SAIDA / v.id / ("shaders" if shaders else "")
     revisao = None
@@ -313,8 +378,10 @@ def rodar(v, ids: list[str], fonte: str = "save", avulsa: dict | None = None, ve
         if arquivo.is_file():
             revisao = arquivo.read_text(encoding="utf-8").strip()
     t0 = time.time()
-    with Estudio(v, fonte, max(p.visao for p in ps), veg, shaders) as e:
+    with Estudio(v, fonte, max((p.visao for p in ps), default=12), veg, shaders) as e:
         print(f"estúdio pronto em {time.time() - t0:.0f} s", flush=True)
+        if obras:
+            ps += por_obras(e, obras, em)
         for p in ps:
             t1 = time.time()
             print(f"  {e.foto(p, pasta / f'{p.id}.png')}  ({time.time() - t1:.0f} s)", flush=True)

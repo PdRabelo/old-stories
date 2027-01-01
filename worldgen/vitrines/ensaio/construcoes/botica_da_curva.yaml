@@ -1,0 +1,11 @@
+# Estudo de forma (2026-12-31, docs/MESA_OBRA.md "Casa que não é caixa"): ainda não está em lugar nenhum do mapa.
+id: botica_da_curva
+lugar: lugar:bancada
+funcao: botica
+gerador: arquivo
+estado: ficha
+solitaria: true            # quem mora entra junto com o lugar de verdade
+assinatura: a agulha torta da torre da escada, entre a empena em proa e a estufa redonda
+singular: >-
+  casa comprida de planta curva, três larguras de ponta a ponta; cumeeira que afunda no meio; alpendre que é o próprio telhado descendo; estufa na ponta redonda
+ligacoes: []

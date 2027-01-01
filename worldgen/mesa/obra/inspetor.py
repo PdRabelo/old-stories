@@ -39,6 +39,8 @@ from .kit import AR, DIRS, OPOSTO, Obra, S
 
 # ====================================================================== nomes
 
+PLACAS = {f"oldstories:{oficio}_sign" for oficio in (                       # as placas de ofício da forja: parede, teto ou pé
+    "adventurers_guild", "apothecary", "banker", "carpenter", "cartographer", "inn", "merchant", "runesmith", "smith", "tanner", "tavern")}
 PLANTAS = {
     "short_grass", "grass", "tall_grass", "fern", "large_fern", "dandelion", "poppy", "blue_orchid", "allium",
     "azure_bluet", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "oxeye_daisy", "cornflower",
@@ -77,10 +79,10 @@ NAO_PISO = {
     "oldstories:bottle_shelf", "oldstories:ale_keg", "oldstories:notice_board", "oldstories:weapon_rack",
     "oldstories:tool_rack", "oldstories:coal_heap", "oldstories:iron_ingot_pile", "oldstories:quench_barrel",
     "oldstories:forge_hearth", "oldstories:forge_bellows", "oldstories:mold_table", "oldstories:kingdom_anvil",
-    "oldstories:grindstone_wheel", "oldstories:smith_sign", "oldstories:wall_lantern", "oldstories:barrel",
+    "oldstories:grindstone_wheel", "oldstories:wall_lantern", "oldstories:barrel",
     "oldstories:wooden_railing", "oldstories:dark_log_beam", "oldstories:dark_log_pillar",
     "oldstories:rounded_log_beam", "oldstories:rounded_log_pillar",
-}
+} | PLACAS
 # peças de estrutura fina: a fresta delas para a alvenaria aparece de perto
 ESTRUTURA_FINA = ("beam", "pillar", "column", "railing")
 TERRA = {"grass_block", "dirt", "coarse_dirt", "podzol", "rooted_dirt", "mud", "moss_block", "farmland",
@@ -758,7 +760,7 @@ class Inspetor:
         viz = lambda d: self.b.get((p[0] + D3[d][0], p[1] + D3[d][1], p[2] + D3[d][2]))  # noqa: E731
         if c in ("oldstories:willow_rope", "oldstories:willow_curtain", "oldstories:hanging_root", "oldstories:hanging_moss"):
             return None if cima or curto(viz("up") or State("minecraft:air")) == c else "peça pendurada sem nada em cima"
-        if c in ("oldstories:wall_lantern", "oldstories:smith_sign", "oldstories:field_herb", "oldstories:hanging_pitcher",
+        if c in PLACAS or c in ("oldstories:wall_lantern", "oldstories:field_herb", "oldstories:hanging_pitcher",
                  "oldstories:river_keepsake", "oldstories:ground_pitcher", "oldstories:shelf_fungus",
                  "oldstories:giant_fiddlehead", "oldstories:healer_herb"):
             face = s.get("face", "wall")

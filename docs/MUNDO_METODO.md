@@ -214,11 +214,11 @@ Uma ferramenta generalizada continua fazendo o que fazia (o fotógrafo ainda fot
 | Ferramenta | Comando | O que faz | O que ela não faz |
 |---|---|---|---|
 | Relevo por erosão | item `pincel: erosao` em `terreno/`; `mesa relevo erosao` | O esqueleto (costa, degraus, serra) vira vale, garganta, ravina e escarpa de rocha dura, e o alto fica na altura desenhada. `forca` aprofunda os vales. Mapa em ~15 s para 3072 × 3072, com rios sugeridos | Não inventa a composição: esqueleto ruim dá relevo ruim. Na prova de 3k os 8 rios sugeridos saíram com 1 ponto a ajustar (`mesa relevo agua` diz onde) |
-| Fotógrafo | `mesa foto [ids]`, pontos em `fotos.yaml`; `--lugar <id>` usa as câmeras da ficha, `--shaders` liga o Iris | Fotos do jogo com hora, distância e folha antes/depois (~70 s para abrir, ~3 s por ponto) | Abre uma janela do jogo e acorda a tela. Uma instância por vez |
+| Fotógrafo | `mesa foto [ids]`, pontos em `fotos.yaml`; `--lugar <id>` usa as câmeras da ficha, `--obra <id>... --em X Z` põe construções da bancada no estúdio, `--shaders` liga o Iris | Fotos do jogo com hora, distância e folha antes/depois (~70 s para abrir, ~3 s por ponto) | Abre uma janela do jogo e acorda a tela. Uma instância por vez |
 | Distritos | `distritos/<d>/` ([`MESA_FORMATO.md`](MESA_FORMATO.md)) | Um autor por pasta; chão, bioma (céu, névoa, som) e marcas próprios, fronteira misturada; recusa quem mexe fora do seu | Os biomas dos 8 distritos ainda não foram desenhados (`design/biomes/`) |
 | Recolher | `mesa recolher` | Seção 4 | |
 | Censo | `mesa censo <lugar> [--criar]` | Seção 5 | Não julga se o texto é bom |
-| Repetição | `mesa repeticao [lugar]` | Compara planta, telhado, material e código; girar, espelhar, repintar ou mudar o tamanho não disfarça | Só avisa; o olho é do crítico |
+| Repetição | `mesa repeticao [lugar]` | Compara planta, telhado, material e código; girar, espelhar, repintar ou mudar o tamanho não disfarça. Avisa também quando nenhuma casa do lugar sai da caixa | Só avisa; o olho é do crítico |
 | Cenas | `mesa cenas [folha, sugerir, ver <versão>]` | Propõe lugares por motivo; `ver` confere e fotografa uma versão na bancada em 15 s | Não diz se é bonita |
 | Lugar | `mesa conferir <lugar> [--fotos]`, skill `/lugar` ([`LUGAR_METODO.md`](LUGAR_METODO.md)) | Do conceito ao lugar: leis do mundo montado, contas do que se vê, planta e fotos num comando. As leis travam o `construir` | Conta onde e quanto; não julga beleza |
 | Mundo e regiões | `mundo/mundo.yaml` | Seção 3 | |

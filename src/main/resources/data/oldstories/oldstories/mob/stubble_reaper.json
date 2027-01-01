@@ -31,6 +31,16 @@
       "chance": 0.2,
       "min": 1,
       "max": 1
+    },
+    {
+      "one_of": [
+        "oldstories:iron_war_axe",
+        "oldstories:iron_greatsword",
+        "oldstories:iron_spear"
+      ],
+      "chance": 0.15,
+      "min": 1,
+      "max": 1
     }
   ],
   "sounds": {

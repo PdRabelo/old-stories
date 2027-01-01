@@ -1,0 +1,18 @@
+{
+  "name": "Peça excelente cai",
+  "radius": 0.8,
+  "length": 16,
+  "layers": [
+    {"type": "light", "name": "clarao", "from": 0, "to": 9, "essential": true,
+     "texture": "oldstories:light_glow", "size": [[0, 0.8], [0.25, 1.6], [1, 1.12]],
+     "offset": [0, 0.25, 0], "color": "#4c86f0",
+     "alpha": {"points": [[0, 0.9], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "estouro", "from": 0, "to": 0, "burst": 14, "essential": true,
+     "sprite": "oldstories:fx_glow", "blend": "additive", "bright": true,
+     "shape": {"kind": "ring", "radius": 0.1}, "offset": [0, 0.1, 0], "life": [8, 15], "dir": "out",
+     "speed": [0.05, 0.12], "drag": 0.86, "size": [[0, 0.075], [1, 0.02]], "size_var": 0.3,
+     "color": "#4c86f0", "alpha": [[0, 1], [0.6, 0.8], [1, 0]]},
+    {"type": "sound", "name": "som", "from": 0, "to": 0, "sound": "oldstories:fx.loot_excellent",
+     "volume": 1.0, "pitch_var": 0.03}
+  ]
+}

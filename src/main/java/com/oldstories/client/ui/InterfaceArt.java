@@ -299,6 +299,7 @@ public final class InterfaceArt {
 
     /** O item em 32 px no meio de um lugar de lado {@code size}, com a barra de desgaste, a quantidade e o refino. */
     public static void item(GuiGraphics g, ItemStack stack, int x, int y, int size) {
+        corners(g, stack, x, y, size);
         icon(g, stack, x + (size - 32) / 2, y + (size - 32) / 2, 32, true);
         if (stack.getCount() > 1) {
             count(g, stack.getCount(), x + size - 4, y + size - 4);
@@ -309,6 +310,25 @@ public final class InterfaceArt {
             g.pose().translate(0, 0, 200);
             outlinedSign(g, "+" + refine, x + 5, y + 4, INK, PAPER, 1, Align.LEFT);
             g.pose().popPose();
+        }
+    }
+
+    /** As cantoneiras na cor da qualidade: a peça boa se acha na mochila sem abrir a ficha. */
+    public static void corners(GuiGraphics g, ItemStack stack, int x, int y, int size) {
+        int color = switch (EquipmentState.of(stack).quality()) {
+            case "fine" -> GREEN;
+            case "excellent" -> BLUE;
+            case "masterwork" -> OCHRE;
+            default -> 0;
+        };
+        if (color == 0) {
+            return;
+        }
+        int a = 3, arm = 8, far = size - a;
+        for (int[] c : new int[][] {{a, a, 1, 1}, {far, a, -1, 1}, {a, far, 1, -1}, {far, far, -1, -1}}) {
+            int cx = x + c[0], cy = y + c[1];
+            g.fill(Math.min(cx, cx + c[2] * arm), Math.min(cy, cy + c[3] * 2), Math.max(cx, cx + c[2] * arm), Math.max(cy, cy + c[3] * 2), color);
+            g.fill(Math.min(cx, cx + c[2] * 2), Math.min(cy, cy + c[3] * arm), Math.max(cx, cx + c[2] * 2), Math.max(cy, cy + c[3] * arm), color);
         }
     }
 

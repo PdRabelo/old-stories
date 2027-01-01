@@ -68,6 +68,7 @@ public class OldStories {
         com.oldstories.registry.ModWorkshop.BLOCK_ENTITIES.register(modEventBus);         // braseiro (núcleo)
         ModItems.ITEMS.register(modEventBus);
         com.oldstories.registry.ModDataComponents.COMPONENTS.register(modEventBus);
+        com.oldstories.equipment.RollLootModifier.MODIFIERS.register(modEventBus);        // todo loot de equipamento sai sorteado
         ModItems.TABS.register(modEventBus);
         WorldgenRegistries.register(modEventBus);
         modEventBus.addListener(ModNetwork::register);

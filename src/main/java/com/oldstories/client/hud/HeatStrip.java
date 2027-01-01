@@ -35,8 +35,8 @@ final class HeatStrip {
         if (to > 0F) {
             int a = x + Math.round(w * from / 100F), b = x + Math.round(w * Math.min(100F, to) / 100F);
             boolean in = heat >= from && heat <= to;
-            boolean on = in && System.currentTimeMillis() / 250L % 2 == 0;
-            int c = on ? InterfaceArt.LIGHT : in ? InterfaceArt.GOLD : InterfaceArt.BRASS;
+            float pulse = 0.5F + 0.5F * (float) Math.sin(System.currentTimeMillis() % 600L / 600.0 * 2 * Math.PI);
+            int c = in ? FastColor.ARGB32.lerp(pulse, InterfaceArt.GOLD, InterfaceArt.LIGHT) : InterfaceArt.BRASS;
             g.fill(a - 2, y - 4, a, y + h + 4, c);
             g.fill(b, y - 4, b + 2, y + h + 4, c);
             g.fill(a, y - 4, b, y - 2, c);

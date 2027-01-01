@@ -84,8 +84,9 @@ public final class CueHud {
         WorkshopMarker.Place at = cue.at().map(p -> WorkshopMarker.place(WorkshopMarker.above(p)))
                 .orElse(new WorkshopMarker.Place(free[0], free[1], 0));
         float left = 1F - age / (float) REFUSED_MS;
-        int x = at.x() - BOX / 2 + Math.round((float) Math.sin(age / 22.0) * 7F * Math.max(0F, left - 0.45F) * 2F);
-        int y = at.y() - BOX - 14;
+        g.pose().pushPose();
+        g.pose().translate(HudSheet.snap(at.x() + Math.sin(age / 22.0) * 7F * Math.max(0F, left - 0.45F) * 2F), HudSheet.snap(at.y()), 0);
+        int x = -BOX / 2, y = -BOX - 14;
         InterfaceArt.sprite(g, "luta/casa", x, y, BOX, BOX);
         g.renderOutline(x - 1, y - 1, BOX + 2, BOX + 2, InterfaceArt.HURT);
         g.renderOutline(x, y, BOX, BOX, InterfaceArt.HURT);
@@ -97,6 +98,7 @@ public final class CueHud {
         if (!cue.label().getString().isEmpty()) {
             InterfaceArt.outlined(g, InterfaceArt.body(cue.label()), x + BOX / 2, y + BOX + 4, InterfaceArt.HURT, Align.CENTER);
         }
+        g.pose().popPose();
     }
 
     /** O item cresce ao chegar, a barra enche até a nota, e a cor dos dois é a da nota. */

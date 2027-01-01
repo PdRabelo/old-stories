@@ -6,6 +6,7 @@ import com.oldstories.OldStories;
 import com.oldstories.network.SyncAttributeRulesPayload;
 import com.oldstories.network.SyncEquipmentPayload;
 import com.oldstories.network.SyncRefineRulesPayload;
+import com.oldstories.network.SyncRollRulesPayload;
 import com.oldstories.player.PlayerStatsManager;
 import com.oldstories.player.StatFormulas;
 
@@ -73,10 +74,12 @@ public final class EquipmentEvents {
         StatFormulas.bumpRulesVersion();
         SyncEquipmentPayload payload = new SyncEquipmentPayload(EquipmentDefinition.all());
         SyncRefineRulesPayload refine = new SyncRefineRulesPayload(RefineRules.all());
+        SyncRollRulesPayload rolls = new SyncRollRulesPayload(RollRules.get());
         SyncAttributeRulesPayload attributes = SyncAttributeRulesPayload.current();
         event.getRelevantPlayers().forEach(player -> {
             PacketDistributor.sendToPlayer(player, payload);
             PacketDistributor.sendToPlayer(player, refine);
+            PacketDistributor.sendToPlayer(player, rolls);
             PacketDistributor.sendToPlayer(player, attributes);
             PlayerStatsManager.refresh(player);
         });

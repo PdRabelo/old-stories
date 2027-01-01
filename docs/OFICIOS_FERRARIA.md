@@ -384,6 +384,9 @@ quase perfeita **e** pelo menos um Golpe de Mestre. Pureza (2026-11-29) e tensã
 
 ### 9.3 Afixos
 
+> **Primeira versão no jogo desde 2026-12-31** (`REFINO.md` 6.1): a técnica decide a qualidade, a qualidade decide quantos bônus (bem feita 1, excelente 2,
+> obra-prima 3) e a sorte decide quais. Ferreiro **escolher o tipo** do bônus, como descrito abaixo, continua em aberto.
+
 - O número de afixos vem da qualidade (por exemplo, excelente 1, obra-prima 2, lendária 3). A ideia original era a
   **família** vir do perfil de têmpera, para o ferreiro **escolher o tipo** e a sorte escolher o afixo dentro dele.
   Como o meio virou progressão (O5b), a família precisa de outra fonte: **decidir na etapa dos afixos** (22.2).

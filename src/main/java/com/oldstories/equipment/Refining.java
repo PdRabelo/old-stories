@@ -82,7 +82,7 @@ public final class Refining {
 
     private static float worth(ItemStack stack) {
         EquipmentState state = EquipmentState.of(stack);
-        return state.refine() * 10F + state.statBonus();
+        return state.refine() * 10F + state.statBonus() + state.bonuses().size() * 0.01F;
     }
 
     // --- Agir ---

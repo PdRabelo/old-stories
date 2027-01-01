@@ -115,9 +115,12 @@ public final class SmithingHud {
     /** Quando soltar é o chiado e o vapor que dizem. */
     private static void quench(GuiGraphics g, Minecraft mc) {
         int y = InterfaceLayout.number("ferraria.solta_y");
-        int lift = (int) (System.currentTimeMillis() / 120L % 8);             // a tecla funda, e a seta que sobe dela
+        double beat = System.currentTimeMillis() % 1000L / 1000.0;            // a tecla funda, e a seta que sobe dela: nasce e some no ar
         InterfaceArt.metalKey(g, mc.options.keyUse, HudSheet.CENTER, y, y - 3);
-        InterfaceArt.symbol(g, "miudo_cima", HudSheet.CENTER + 1, y - 12 - lift, (255 - lift * 28) << 24 | InterfaceArt.BRASS & 0xFFFFFF);
+        g.pose().pushPose();
+        g.pose().translate(0, HudSheet.snap(-9 * beat), 0);
+        InterfaceArt.symbol(g, "miudo_cima", HudSheet.CENTER + 1, y - 12, (int) Math.round(255 * Math.sin(Math.PI * beat)) << 24 | InterfaceArt.BRASS & 0xFFFFFF);
+        g.pose().popPose();
     }
 
     /** A calha do ângulo com a faixa boa e o ponteiro, quanto já rendeu, e embaixo da mira o tempo que falta. */

@@ -40,6 +40,7 @@ import java.util.Map;
  * {@code guard_break_reduction} (% do tempo de guarda quebrada), {@code block_arc_bonus} (graus a mais no bloqueio),
  * {@code block_bonus} (pontos a mais na % do dano que o escudo segura).
  * </ul>
+ * O id de um atributo ({@code strength}...) também é chave: os pontos dele que vêm do equipamento (docs/REFINO.md 6.1).
  * Além do equipamento, somam as passivas aprendidas na árvore de skills.
  */
 public record CharacterStats(Map<String, Float> values) {
@@ -62,7 +63,8 @@ public record CharacterStats(Map<String, Float> values) {
         rules.perLevel().forEach((k, v) -> out.merge(k, v * Math.max(0, level - 1), Float::sum));
         for (RpgAttribute attribute : RpgAttribute.values()) {
             CombatRules.AttributeRule rule = CombatRules.attribute(attribute);
-            int points = attributes.getOrDefault(attribute, StatFormulas.BASE_ATTRIBUTE);
+            // o atributo que o equipamento dá vale como ponto gasto, mas não conta para requisito de outra peça
+            float points = attributes.getOrDefault(attribute, StatFormulas.BASE_ATTRIBUTE) + equipment.getOrDefault(attribute.id(), 0F);
             if (rule != null) {
                 rule.perPoint().forEach((k, v) -> out.merge(k, v * points, Float::sum));
             }

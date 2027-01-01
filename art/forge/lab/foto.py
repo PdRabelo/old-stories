@@ -14,6 +14,8 @@
     python -m forge lab foto telas              skills, diário, ofícios, conversa, loja, cartaz, morte e mini-jogos da ferraria
     python -m forge lab foto ferraria           a oficina sem frases: cada passo do ciclo, a recusa, a espada pronta, a liga
     python -m forge lab foto refino             a bancada do ferreiro: a conversa, cada resultado, a quebra, o conserto (docs/REFINO.md)
+    python -m forge lab foto sorteio            o equipamento sorteado: a ficha, a mochila, a luz no chão
+    python -m forge lab foto sorteio_cai        o que cada mob solta de verdade, e o baú escondido
     python -m forge lab foto conversa [--shaders]  a conversa: câmera, desfoque, gestos, dano, corredor, janelas (cópia do save ensaio)
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
 
@@ -1386,6 +1388,122 @@ def _folha(fotos: dict[str, list[str]], nome: str, largura: int = 480) -> None:
     print(f"  folha: {PASTA / f'folha_{nome}.png'}")
 
 
+def _sem_pulo(h: "_Hud", nome: str, **mais) -> None:
+    """Quadro a quadro, a caixa da oficina e a ferramenta dentro dela: nenhuma anda mais do que um movimento contínuo andaria no tempo do quadro."""
+    r = h.mede(nome, rastro=True, **mais)["rastro"]
+    for o_que, a, b, teto in (("a caixa", 1, 2, 11.0), ("a ferramenta", 3, 4, 0.9)):     # px por ms: a caixa no pior deslize, a ferramenta no golpe
+        passos = [(math.hypot(q[a] - p[a], q[b] - p[b]), q[0] - p[0]) for p, q in zip(r, r[1:])]
+        pior, ms = max(passos, key=lambda d: d[0] / max(d[1], 8))
+        h.confere(f"{nome}: {o_que} não pula", pior / max(ms, 8) <= teto, f"{len(r)} quadros, maior passo {pior:.1f} px em {ms:.0f} ms")
+    giros = [(abs(q[5] - p[5]), q[0] - p[0]) for p, q in zip(r, r[1:])]
+    pior, ms = max(giros, key=lambda d: d[0] / max(d[1], 8))
+    h.confere(f"{nome}: o giro não pula", pior / max(ms, 8) <= 0.9, f"maior passo {pior:.1f} graus em {ms:.0f} ms, volta inteira {max(p[5] for p in r) - min(p[5] for p in r):.0f} graus")
+
+
+def sorteio(e: Estudio) -> None:
+    """O equipamento sorteado (docs/REFINO.md 6.1): a ficha, a mochila, o ponto a mais do atributo e a luz no chão."""
+    h = _Hud(e)
+    j = e.j
+    m: dict = {}
+
+    def mede(nome: str, **mais) -> dict:
+        nonlocal m
+        m = e.medir(nome, **{"ticks": 5, **mais})
+        return m
+
+    def peca(item: str, qualidade: str, *bonus, refino: int = 0) -> str:
+        lista = ",".join(f'{{stat:"{s}",value:{v}f}}' for s, v in bonus)
+        mais = {"fine": 1.05, "excellent": 1.1, "masterwork": 1.18}.get(qualidade, 1)
+        return f'oldstories:{item}[oldstories:equipment_state={{quality:"{qualidade}",stat_bonus:{mais}f,refine:{refino},bonuses:[{lista}]}}]'
+
+    e.cmd("gamerule doMobLoot true")
+    e.cmd(f"clear {j}")
+    for c in ("class set oldstories:warrior", "setlevel 20", "attribute strength 13", "coins set 300"):
+        e.como(f"oldstories {c}")
+    e.cmd(f"give {j} oldstories:iron_mace")
+    for item in (peca("iron_mace", "fine", ("accuracy", 4)), peca("iron_spear", "excellent", ("strength", 2), ("crit_chance", 1)),
+                 peca("iron_war_axe", "masterwork", ("strength", 3), ("attack_speed", 5), ("crit_chance", 2), refino=4),
+                 peca("iron_dagger", "excellent", ("agility", 1), ("crit_chance", 3)), peca("gnarled_staff", "fine", ("mana_regen", 0.3)),
+                 peca("ford_shield", "masterwork", ("vitality", 2), ("max_health", 20), ("max_stamina", 3)), "oldstories:corisco 4", "oldstories:empire_fragment 1"):
+        e.cmd(f"give {j} {item}")
+    time.sleep(0.4)
+    tenho = {v: k for k, v in e.itens().items() if v != "iron_mace"}
+    h.confere("as peças com bônus chegaram", {"iron_spear", "iron_war_axe", "ford_shield"} <= set(tenho), tenho)
+    K = h.K
+    mede("0_janela", janela=[1920, 1080], camera="first_person", fechar=True, clicar=[K + "backpack"], ticks=16)
+    for item in ("iron_war_axe", "iron_spear", "iron_dagger", "gnarled_staff", "ford_shield"):
+        mede(f"1_{item}", mouse=m["caderno"][f"lugar_{tenho[item]}"])
+    mede("1_maca_boa", mouse=m["caderno"]["lugar_1"])
+    # na mão: o atributo a mais, à parte
+    mede("2_na_mao", arrastar=[*m["caderno"][f"lugar_{tenho['iron_war_axe']}"], *m["caderno"]["lugar_0"]], ticks=8)
+    mede("2_atributos", clique=[*m["caderno"]["vira"], 0], ticks=16)
+    mede("2_fecha", fechar=True, ticks=3)
+    # o chão
+    e.cmd(f"clear {j}")
+    e.cmd("time set 6000")
+    for x, q in ((-2.5, "common"), (-0.8, "fine"), (1.0, "excellent"), (2.8, "masterwork")):
+        item = peca("iron_mace", q).split("[", 1)
+        e.cmd(f'summon item {x} 121.2 6 {{PickupDelay:32767,Age:-32768,Tags:["chao"],Item:{{id:"oldstories:iron_mace",count:1,components:{{"oldstories:equipment_state":'
+              + item[1][:-1].replace("oldstories:equipment_state=", "") + '}}}')
+    for n in range(4):
+        mede(f"3_chao_{n}", olhar=[0.2, 121.6, 6.0], ticks=14)
+    e.cmd("time set 18000")
+    mede("3_noite", olhar=[0.2, 121.6, 6.0], ticks=24)
+    e.cmd(f"tp {j} 0.5 121 -12 0 0")
+    mede("3_longe", olhar=[0.2, 121.6, 6.0], ticks=24)
+    e.cmd("time set 6000")
+    e.cmd("kill @e[tag=chao]")
+    e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    mede("3_apagou", olhar=[0.2, 121.6, 6.0], ticks=30)
+    h.fim()
+
+
+def sorteio_cai(e: Estudio) -> None:
+    """O que os mobs soltam de verdade, e o baú escondido (docs/REFINO.md 6.1)."""
+    h = _Hud(e)
+    j, mede, K = e.j, e.medir, _Hud.K
+    e.cmd("gamerule doMobLoot true")
+    e.cmd(f"clear {j}")
+    e.cmd(f"gamemode creative {j}")                              # ninguém corre atrás dele, e ele não recolhe o que cai longe
+    mede("4_janela", janela=[1920, 1080], camera="first_person", fechar=True, ticks=16)
+    caiu: dict[str, list[str]] = {}
+    ganhou: dict[str, float] = {}
+    e.como("oldstories coins set 0")
+    for mob, n in (("crypt_watcher", 2), ("wheel_hermit", 25), ("tower_gargoyle", 12), ("fallen_champion", 2)):
+        for _ in range(n):
+            e.cmd(f"execute positioned 0.5 121 9.0 run oldstories spawn oldstories:{mob}")
+            e.cmd("execute as @e[type=oldstories:geo_rpg_mob] run data merge entity @s {NoAI:1b}")
+        e.cmd(f"execute as @e[type=oldstories:geo_rpg_mob] run damage @s 1 minecraft:player_attack by {j}")      # a morte é dele: conta a Sorte
+        e.cmd("kill @e[type=oldstories:geo_rpg_mob]")
+        mede(f"4_{mob}_cai", olhar=[0.5, 121.4, 9.0], ticks=2)
+        if mob == "fallen_champion":                             # ele não morre: ajoelha, e o prêmio cai no fim
+            time.sleep(6.0)
+        time.sleep(1.0)
+        r = e.cmd("execute as @e[type=item] run data get entity @s Item")
+        caiu[mob] = [f"{i}{'/' + q[1] if (q := re.search(r'quality: .([a-z]+)', p)) else ''}" for p in r.split("has the following entity data")[1:]
+                     for i in re.findall(r'id: "oldstories:([a-z_]+)"', p)[:1]]
+        print(f"  {mob} x{n}: {caiu[mob]}", flush=True)
+        mede(f"4_{mob}", olhar=[0.5, 121.4, 9.0], ticks=14)
+        ganhou[mob] = h.numero("oldstories coins add 0")
+        e.cmd("kill @e[type=item]")
+        time.sleep(1.5)
+    h.confere("o Vigia sempre solta uma peça boa ou melhor", sum("/" in i for i in caiu["crypt_watcher"]) >= 2, caiu["crypt_watcher"])
+    h.confere("o Campeão solta aço ou ferro excelente e o Fragmento", "empire_fragment" in caiu["fallen_champion"]
+              and sum(i.endswith(("/excellent", "/masterwork")) for i in caiu["fallen_champion"]) >= 2, caiu["fallen_champion"])
+    h.confere("o Campeão de joelhos paga as moedas dele", ganhou["fallen_champion"] - ganhou["tower_gargoyle"] >= 80, ganhou)
+    h.confere("a gárgula da torre solta corisco", "corisco" in caiu["tower_gargoyle"], caiu["tower_gargoyle"])
+    # o baú
+    e.cmd(f"gamemode survival {j}")
+    e.cmd('setblock 0 121 2 chest[facing=north]{LootTable:"oldstories:chest/hidden_act_1"}')
+    time.sleep(0.4)
+    mede("5_bau", clicar=[K + "use"], olhar=[0.5, 121.4, 2.06], ticks=12)
+    dentro = e.cmd("data get block 0 121 2 Items")
+    h.confere("o baú escondido sorteia uma peça", "quality" in dentro or "iron_" in dentro or "gnarled" in dentro, dentro[-160:])
+    mede("5_fecha", fechar=True, ticks=2)
+    e.cmd("setblock 0 121 2 air")
+    h.fim()
+
+
 def ferraria(e: Estudio) -> None:
     """A oficina sem frases (docs/OFICIOS_FERRARIA.md 6.5): cada passo do ciclo, uma recusa e a espada pronta. As peças entram por comando, na
     temperatura que a foto pede e sem esfriar."""
@@ -1465,11 +1583,15 @@ def ferraria(e: Estudio) -> None:
     ninho(None)
     barra = nbt("workpiece", 72, workpiece=obra("cast", 55, 2))
     tenaz(barra)
+    _sem_pulo(h, "10_rastro_troca", ticks=40, olhar=MEIO)        # o passo pulou do braseiro para a bigorna: a caixa desliza até lá
     passo("10_a_bigorna")
     tenaz(None)
     e.cmd(f"data modify block {BIGORNA} piece set value {barra}")
     passo("11_martelar")
     passo("11_martelar_de_perto", olhar=[-1.5, 121.9, 3.5])
+    _sem_pulo(h, "11_rastro_parado", ticks=70, olhar=[-1.5, 121.9, 3.5])
+    for n in range(8):                                           # o gesto em oito instantes do laço
+        e.foto(f"11_gesto_{n}", olhar=(-1.5, 121.9, 3.5), ticks=3)
     e.cmd(f"data modify block {BIGORNA} piece set value {nbt('workpiece', 20, workpiece=obra('cast', 55, 2))}")
     e.cmd(f"item replace entity {j} hotbar.1 with oldstories:smith_hammer")
     passo("12_fria")
@@ -2014,7 +2136,7 @@ def conversa(e: Estudio) -> None:
 
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
          "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa, "refino": refino,
-         "ferraria": ferraria, "corisco": corisco}
+         "ferraria": ferraria, "corisco": corisco, "sorteio": sorteio, "sorteio_cai": sorteio_cai}
 
 
 # As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).

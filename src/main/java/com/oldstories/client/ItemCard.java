@@ -9,6 +9,7 @@ import com.oldstories.OldStories;
 import com.oldstories.equipment.Equipment;
 import com.oldstories.equipment.EquipmentDefinition;
 import com.oldstories.equipment.EquipmentState;
+import com.oldstories.equipment.RollRules;
 import com.oldstories.player.RpgAttribute;
 
 import net.minecraft.ChatFormatting;
@@ -84,22 +85,21 @@ public final class ItemCard {
         if (def != null) {
             card.add(Component.translatable("oldstories.card.kind", type(def), Component.translatable(
                     "oldstories.card.quality." + state.quality())).withStyle(ChatFormatting.DARK_GRAY));
-            if (state.statBonus() != 1F || state.durabilityBonus() != 1F) {   // o que a qualidade soma (O6)
-                card.add(Component.translatable("oldstories.card.quality_bonus",
-                        Math.round((state.statBonus() - 1F) * 100), Math.round((state.durabilityBonus() - 1F) * 100))
-                        .withStyle(qualityColor(state.quality())));
-            }
             card.add(Component.empty());
             def.stats().keySet().stream()
                     .sorted((a, b) -> Integer.compare(rank(a), rank(b)) != 0 ? Integer.compare(rank(a), rank(b))
                             : a.compareTo(b))
                     .forEach(key -> card.add(stat(key, Equipment.stat(stack, def, key))));
+            for (EquipmentState.Bonus bonus : state.bonuses()) {             // a sorte desta peça, e quão boa ela foi
+                int[] pips = pips(def, bonus);
+                card.add(Component.literal("◆".repeat(pips[0]) + "◇".repeat(pips[1] - pips[0]) + " +" + shown(bonus.stat(), bonus.value()) + " ")
+                        .append(Component.translatable(nameKey(bonus.stat())))
+                        .withStyle(pips[0] == pips[1] ? ChatFormatting.GOLD : ChatFormatting.GREEN));
+            }
             if (def.stats().containsKey("physical_attack")) {
-                float max = Math.max(1F, ClientStatsCache.stat("physical_max")
-                        + Equipment.stat(stack, def, "physical_attack"));
-                float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
-                card.add(Component.translatable("oldstories.card.your_hit", Math.round(min), Math.round(max),
-                        number(ClientStatsCache.stat("crit_chance"))).withStyle(ChatFormatting.GRAY));
+                float[] hit = hit(stack, def);
+                card.add(Component.translatable("oldstories.card.your_hit", Math.round(hit[0]), Math.round(hit[1]),
+                        number(hit[2])).withStyle(ChatFormatting.GRAY));
             }
             if ("weapon".equals(def.type())) {                    // o golpe carregado abre a guarda (BALANCO_COMBATE.md 8)
                 card.add(Component.translatable("oldstories.card.heavy").withStyle(ChatFormatting.GOLD));
@@ -169,6 +169,33 @@ public final class ItemCard {
         String family = "oldstories.card.family." + def.family();
         return I18n.exists(family) ? Component.translatable(family)
                 : Component.translatable("oldstories.card.type." + def.type());
+    }
+
+    /** O nome de um número do personagem, ou o do atributo. */
+    public static String nameKey(String stat) {
+        RpgAttribute attribute = RpgAttribute.byId(stat);
+        return attribute != null ? attribute.translationKey() : "stat.oldstories." + stat;
+    }
+
+    /** Quantos losangos cheios e de quantos: onde o bônus caiu na faixa do sorteio dele. */
+    public static int[] pips(EquipmentDefinition def, EquipmentState.Bonus bonus) {
+        return RollRules.get().range(def, bonus.stat()).map(r -> new int[] {r.pips(bonus.value(), r.scale()), r.scale()}).orElse(new int[] {1, 1});
+    }
+
+    /** O golpe com esta arma na mão no lugar da que está: mínimo, máximo e chance de crítico. */
+    public static float[] hit(ItemStack stack, EquipmentDefinition def) {
+        Player player = Minecraft.getInstance().player;
+        ItemStack held = player == null ? ItemStack.EMPTY : player.getMainHandItem();
+        boolean counts = player != null && EquipmentDefinition.of(held) != null && Equipment.canUse(player, held);
+        float strength = bonus(stack, "strength") - (counts ? bonus(held, "strength") : 0F);
+        float luck = bonus(stack, "crit_chance") - (counts ? bonus(held, "crit_chance") : 0F);
+        float max = Math.max(1F, ClientStatsCache.stat("physical_max") + Equipment.stat(stack, def, "physical_attack")
+                + strength * ClientStatsCache.perPoint(RpgAttribute.STRENGTH).getOrDefault("physical_max", 0F));
+        return new float[] {max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F, max, ClientStatsCache.stat("crit_chance") + luck};
+    }
+
+    private static float bonus(ItemStack stack, String stat) {
+        return (float) EquipmentState.of(stack).bonuses().stream().filter(b -> b.stat().equals(stat)).mapToDouble(EquipmentState.Bonus::value).sum();
     }
 
     public static int rank(String key) {

@@ -118,7 +118,8 @@ def carregar_catalogo(repo: Path) -> Catalogo:
         mid = f"oldstories:{p.stem}"
         c.mobs[mid] = {"level": j.get("level", 1), "drops": j.get("drops", [])}
         for d in j.get("drops", []):
-            c.fonte(_item_id(d.get("item")), f"drop de {mid}")
+            for i in d.get("one_of") or [d.get("item")]:
+                c.fonte(_item_id(i), f"drop de {mid}")
     for p in sorted((repo / ASSETS / "models" / "item").glob("*.json")):
         c.itens.add(f"oldstories:{p.stem}")
     for p in sorted((repo / ASSETS / "items").glob("*.json")) if (repo / ASSETS / "items").is_dir() else []:

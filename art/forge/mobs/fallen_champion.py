@@ -2580,6 +2580,9 @@ def _mob_json(ident):
         "texture": f"oldstories:textures/entity/{ident}.png",
         "size": "boss", "health": 1500, "damage": 20, "defense": 14, "resistance": 8, "evasion": 0.05,
         "speed": SPEED, "follow_range": 40, "xp": 2300, "coins_min": 80, "coins_max": 140,
+        "drops": [{"one_of": ["oldstories:steel_short_sword", "oldstories:scorched_staff"], "chance": 0.5, "min": 1, "max": 1, "least": "excellent"},
+                  {"one_of": ["oldstories:iron_greatsword", "oldstories:iron_war_axe", "oldstories:iron_mace", "oldstories:iron_spear", "oldstories:iron_dagger", "oldstories:iron_katar"], "chance": 1.0, "min": 1, "max": 1, "least": "excellent"},
+                  {"item": "oldstories:empire_fragment", "chance": 1.0, "min": 1, "max": 2}],
         "sounds": {"hurt": OWN("hurt", 1.0, 0.06), "death": OWN("death", 1.5)},
         "movement": {"stroll": 0.75, "chase": 1.2, "return_home": 1.0},
         "model": {

@@ -1,0 +1,24 @@
+{
+  "main": ["physical_attack", "magic_power", "block", "defense", "resistance"],
+  "luck": 1,
+  "qualities": [
+    {"id": "common", "weight": 60, "bonuses": 0},
+    {"id": "fine", "weight": 28, "bonuses": 1},
+    {"id": "excellent", "weight": 10, "bonuses": 2},
+    {"id": "masterwork", "weight": 2, "bonuses": 3}
+  ],
+  "lines": [
+    {"types": ["weapon"], "families": ["dagger", "dual_daggers", "katar"], "bonuses": [
+      {"stat": "agility", "min": 1, "max": 3}, {"stat": "crit_chance", "min": 1, "max": 3}, {"stat": "attack_speed", "min": 2, "max": 5}, {"stat": "accuracy", "min": 2, "max": 5}]},
+    {"types": ["weapon"], "bonuses": [
+      {"stat": "strength", "min": 1, "max": 3}, {"stat": "crit_chance", "min": 1, "max": 3}, {"stat": "attack_speed", "min": 2, "max": 5}, {"stat": "accuracy", "min": 2, "max": 5}]},
+    {"types": ["focus"], "bonuses": [
+      {"stat": "intelligence", "min": 1, "max": 3}, {"stat": "cast_speed", "min": 2, "max": 6}, {"stat": "max_mana", "min": 5, "max": 20},
+      {"stat": "mana_regen", "min": 0.2, "max": 0.5, "step": 0.1}]},
+    {"types": ["shield"], "bonuses": [
+      {"stat": "vitality", "min": 1, "max": 2}, {"stat": "max_health", "min": 5, "max": 20}, {"stat": "max_stamina", "min": 3, "max": 10}]},
+    {"types": ["armor"], "bonuses": [
+      {"stat": "vitality", "min": 1, "max": 2}, {"stat": "max_health", "min": 5, "max": 20}, {"stat": "max_stamina", "min": 3, "max": 10},
+      {"stat": "max_mana", "min": 5, "max": 15}]}
+  ]
+}

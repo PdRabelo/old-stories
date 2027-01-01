@@ -37,9 +37,14 @@ final class HudSheet {
     }
 
     /** Um ponto da tela (de -1 a 1, y para cima) em px da folha presa ao meio ({@link #HALF}). */
-    static int[] point(float x, float y) {
+    static double[] point(float x, float y) {
         double reachX = window().getWidth() / zoom() / 2, reachY = window().getHeight() / zoom() / 2;
-        return new int[] {(int) Math.round(CENTER + x * reachX), (int) Math.round(MIDDLE - y * reachY)};
+        return new double[] {CENTER + x * reachX, MIDDLE - y * reachY};
+    }
+
+    /** O px da tela mais perto, em px da folha: o que anda devagar anda de um em um px da tela, sem borrar o desenho. */
+    static double snap(double sheet) {
+        return Math.round(sheet * zoom()) / zoom();
     }
 
     /** O x da folha onde a janela começa e onde termina: ela pode ser mais larga que a folha. */

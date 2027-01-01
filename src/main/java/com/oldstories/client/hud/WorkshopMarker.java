@@ -18,6 +18,7 @@ import com.oldstories.smithing.Workshop;
 import com.oldstories.smithing.WorkshopStep;
 import com.oldstories.smithing.WorkshopStep.Gesture;
 
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
@@ -29,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
  * a ferramenta fazendo o gesto, a régua de calor com a faixa boa, os ingredientes (os que entraram acesos, os que faltam só o
  * vulto) e, na bigorna, a peça pronta se enchendo conforme a forma sai. Fora da vista, encosta na beira da tela e aponta.
  */
-final class WorkshopMarker {
+public final class WorkshopMarker {
     private WorkshopMarker() {}
 
     private static final int BOX = 44, STRIP = 72;
@@ -38,16 +39,28 @@ final class WorkshopMarker {
     private static final int EDGE = 56, TOP = 96, BOTTOM = 372;
 
     /** A casa de um desenho preso ao mundo: onde, e para que lado aponta quando o bloco está fora da vista (0: está à vista). */
-    record Place(int x, int y, int side) {}
+    record Place(double x, double y, int side) {}
+
+    private static final Loop.Glide GLIDE = new Loop.Glide();
+    private static int lastSide = 1;
+    private static Object lastStep = "";
+    private static double startedAt;
 
     /** Em px da folha presa ao meio ({@link HudSheet#HALF}): o ponto fica embaixo da casa. */
+    /** Onde a caixa e a ferramenta dentro dela saíram no último quadro, e o giro da ferramenta (o laboratório confere que nada pula). */
+    public static final double[] DRAWN = new double[5];
+
     static Place place(Vec3 at) {
         WorldToScreen.Spot spot = WorldToScreen.of(at);
-        int[] p = HudSheet.point(spot.x(), spot.y());
+        double[] p = HudSheet.point(spot.x(), spot.y());
         int left = HudSheet.left() + EDGE, right = HudSheet.right() - EDGE;
-        int side = !spot.ahead() ? (spot.x() < 0F ? -1 : 1) : p[0] < left ? -1 : p[0] > right ? 1 : 0;
-        int x = side == 0 ? p[0] : side < 0 ? left : right;
-        return new Place(x, side == 0 || spot.ahead() ? Math.clamp(p[1], TOP, BOTTOM) : HudSheet.MIDDLE, side);
+        // bem nas costas, qualquer tremida da mão trocaria de lado: fica no que estava
+        int side = !spot.ahead() ? (Math.abs(spot.x()) < 0.35F ? lastSide : spot.x() < 0F ? -1 : 1) : p[0] < left ? -1 : p[0] > right ? 1 : 0;
+        if (side != 0) {
+            lastSide = side;
+        }
+        double x = side == 0 ? p[0] : side < 0 ? left : right;
+        return new Place(x, side == 0 || spot.ahead() ? Math.clamp(p[1], (double) TOP, BOTTOM) : HudSheet.MIDDLE, side);
     }
 
     static Vec3 above(BlockPos pos) {
@@ -78,23 +91,38 @@ final class WorkshopMarker {
         if (step.at().isEmpty() || step.tools().isEmpty() || step.at().get().equals(refusing)) {
             return;
         }
-        double time = System.currentTimeMillis() % 3_600_000L / 1000.0;
+        double time = Util.getMillis() / 1000.0;
+        Object now = List.of(step.gesture(), step.at().get());
+        if (!now.equals(lastStep)) {                                     // passo novo: o gesto começa do começo
+            lastStep = now;
+            startedAt = time;
+        }
+        double since = Math.max(0, time - startedAt);
         Place at = place(above(step.at().get()));
-        int bottom = at.y() + (at.side() == 0 ? (int) Math.round(Math.sin(time * 3.5) * 2) : 0);
+        GLIDE.move(List.of(step.at().get(), at.side()), at.x(), at.y() + (at.side() == 0 ? 2.5 * Math.sin(time * 3) : 0), time);
+        g.pose().pushPose();
+        g.pose().translate(HudSheet.snap(GLIDE.x()), HudSheet.snap(GLIDE.y()), 0);
+        DRAWN[0] = HudSheet.snap(GLIDE.x());
+        DRAWN[1] = HudSheet.snap(GLIDE.y());
+        draw(g, mc, s, step, at.side(), since);
+        g.pose().popPose();
+    }
+
+    /** O desenho inteiro em volta do ponto (0, 0), que fica embaixo da casa. */
+    private static void draw(GuiGraphics g, Minecraft mc, SyncWorkshopPayload s, WorkshopStep step, int side, double since) {
         int color = step.denied() ? InterfaceArt.HURT : InterfaceArt.BRASS;
-        String arrow = at.side() == 0 ? "miudo_baixo" : at.side() < 0 ? "miudo_esquerda" : "miudo_direita";
-        arrow(g, arrow, at.x() + at.side() * (BOX / 2 + 12), at.side() == 0 ? bottom - 6 : bottom - 34, color);
-        int y = bottom - 14;
+        String arrow = side == 0 ? "miudo_baixo" : side < 0 ? "miudo_esquerda" : "miudo_direita";
+        arrow(g, arrow, side * (BOX / 2 + 12), side == 0 ? -6 : -34, color);
+        int y = -14;
         if (step.to() > 0F) {
             float heat = step.piece().isEmpty() ? s.heat() : Temperature.of(step.piece(), mc.level);
-            HeatStrip.draw(g, at.x() - STRIP / 2, y - 8, STRIP, 6, heat, step.from(), step.to());
+            HeatStrip.draw(g, -STRIP / 2, y - 8, STRIP, 6, heat, step.from(), step.to());
             y -= 16;
         }
-        int x = at.x() - BOX / 2;
+        int x = -BOX / 2;
         y -= BOX;
         InterfaceArt.sprite(g, "luta/casa", x, y, BOX, BOX);
-        ItemStack tool = step.tools().get((int) (time / 1.2) % step.tools().size());
-        tool(g, step, tool, x + 6, y + 6, time);
+        tool(g, step, x + 6, y + 6, since);
         if (step.level() > 0) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 250);
@@ -108,9 +136,9 @@ final class WorkshopMarker {
             InterfaceArt.metalKey(g, mc.options.keyUse, x - 14, y + 14, y + 11);
         }
         if (!step.needs().isEmpty()) {
-            needs(g, step.needs(), at.x(), y - 30);
+            needs(g, step.needs(), 0, y - 30);
         } else if (!step.goal().isEmpty() && step.gesture() == Gesture.STRIKE) {
-            goal(g, step.goal(), step.form(), at.x() - 16, y - 38, 32);
+            goal(g, step.goal(), step.form(), -16, y - 38, 32);
         }
     }
 
@@ -159,33 +187,27 @@ final class WorkshopMarker {
         g.disableScissor();
     }
 
-    /** A ferramenta no gesto dela, dentro da casa. */
-    private static void tool(GuiGraphics g, WorkshopStep step, ItemStack tool, int x, int y, double time) {
-        double beat = time % 1.1 / 1.1;
-        double dx = 0, dy = 0, turn = 0, squash = 1;
-        switch (step.gesture()) {
-            case PUT -> dy = -7 + 9 * ease(beat / 0.6);
-            case TAKE -> dy = 3 - 9 * ease(beat / 0.6);
-            case STRIKE -> turn = beat < 0.55 ? -34 * ease(beat / 0.55) : beat < 0.68 ? -34 + 50 * (beat - 0.55) / 0.13 : 16 * (1 - (beat - 0.68) / 0.32);
-            case PUMP -> squash = 1 - 0.38 * Math.sin(Math.PI * beat);
-            case DIP -> dy = beat < 0.5 ? 14 * ease(beat / 0.5) - 5 : 9 - 14 * ease((beat - 0.5) / 0.5);
-            case GRIND -> dx = Math.sin(time * 30) * 1.6;
-            case POUR -> turn = 62 * Math.sin(Math.PI * beat);
-            default -> { }
-        }
-        g.pose().pushPose();
+    /** A ferramenta no gesto dela, dentro da casa. Se mais de uma serve, a troca é no repouso: uma encolhe, a outra cresce. */
+    private static void tool(GuiGraphics g, WorkshopStep step, int x, int y, double since) {
+        double beats = since / Loop.BEAT, turns = beats / 2;
+        int many = step.tools().size();
+        ItemStack tool = step.tools().get((int) turns % many);
+        double size = many == 1 ? 1 : Loop.ease(Math.min(turns % 1, 1 - turns % 1) / 0.06);
+        Loop.Pose pose = Loop.gesture(step.gesture(), beats % 1);
         // o martelo gira pelo cabo; o resto, pelo meio; o fole achata até o chão
         float px = step.gesture() == Gesture.STRIKE ? 5 : 16, py = step.gesture() == Gesture.STRIKE ? 27 : step.gesture() == Gesture.PUMP ? 30 : 16;
-        g.pose().translate(x + px + dx, y + py + dy, 0);
-        g.pose().mulPose(Axis.ZP.rotationDegrees((float) turn));
-        g.pose().scale(1F, (float) squash, 1F);
+        if (size < 0.02) {
+            return;
+        }
+        g.pose().pushPose();
+        g.pose().translate(x + px + pose.dx(), y + py + pose.dy(), 0);
+        DRAWN[2] = x + px + pose.dx();
+        DRAWN[3] = y + py + pose.dy();
+        DRAWN[4] = pose.turn();
+        g.pose().mulPose(Axis.ZP.rotationDegrees((float) pose.turn()));
+        g.pose().scale((float) size, (float) (size * pose.squash()), 1F);
         InterfaceArt.tinted(g, tool, Math.round(-px), Math.round(-py), 32, step.denied() ? RED : 0xFFFFFFFF);
         g.pose().popPose();
-    }
-
-    private static double ease(double t) {
-        double c = Math.clamp(t, 0.0, 1.0);
-        return c * c * (3 - 2 * c);
     }
 
     static boolean hidden() {

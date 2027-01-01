@@ -56,6 +56,7 @@ public final class DataReloadEvents {
         event.addListener(com.oldstories.player.CombatRules.ATTRIBUTES.loader());
         event.addListener(com.oldstories.equipment.EquipmentDefinition.DEFINITIONS.loader());
         event.addListener(com.oldstories.equipment.RefineRules.DEFINITIONS.loader());         // refino (docs/REFINO.md)
+        event.addListener(com.oldstories.equipment.RollRules.DEFINITIONS.loader());           // a sorte nos itens (docs/REFINO.md 6.1)
         event.addListener(com.oldstories.combat.melee.WeaponFamily.DEFINITIONS.loader());   // famílias de arma
         event.addListener(com.oldstories.combat.melee.MeleeRules.RULES.loader());           // regras do corpo a corpo
         event.addListener(com.oldstories.smithing.WorkshopConfig.CONFIGS.loader());

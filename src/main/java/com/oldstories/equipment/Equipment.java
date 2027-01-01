@@ -88,14 +88,14 @@ public final class Equipment {
     }
 
     /**
-     * Um número da peça como ela está: o do JSON com a qualidade e o refino dela. O refino só faz crescer os números que a regra dele
-     * lista. No bloqueio do escudo os dois diminuem o que passa: 60% com +40% vira 71%, e nunca chega a 100%.
+     * Um número da peça como ela está: o do JSON com a qualidade e o refino dela, sem os bônus sorteados. A qualidade multiplica os números
+     * principais ({@link RollRules#main}) e o refino, os que a regra dele lista. No bloqueio do escudo os dois diminuem o que passa: 60% com +40% vira 71%, e nunca chega a 100%.
      */
     public static float stat(ItemStack stack, EquipmentDefinition def, String key) {
         float base = def.stats().getOrDefault(key, 0F);
         EquipmentState state = EquipmentState.of(stack);
         RefineRules rules = state.refine() > 0 ? RefineRules.of(def) : null;
-        float times = state.statBonus() * (rules != null && rules.stats().contains(key) ? rules.growth(state.refine()) : 1F);
+        float times = (RollRules.get().main().contains(key) ? state.statBonus() : 1F) * (rules != null && rules.stats().contains(key) ? rules.growth(state.refine()) : 1F);
         return BLOCK.equals(key) ? 100F - (100F - base) / times : base * times;
     }
 
@@ -124,6 +124,7 @@ public final class Equipment {
                 continue;
             }
             def.stats().keySet().forEach(k -> out.merge(k, stat(stack, def, k), Float::sum));
+            EquipmentState.of(stack).bonuses().forEach(bonus -> out.merge(bonus.stat(), bonus.value(), Float::sum));
         }
         return out;
     }

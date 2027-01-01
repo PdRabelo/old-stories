@@ -1,8 +1,7 @@
 # Refino, sorte nos itens e armaduras
 
-> **Estado (2026-12-31): R1 e R2 estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. O **Fragmento do Império** existe como item,
-> mas ainda não cai de lugar nenhum (seção 3). As seções 4 (jogador ferreiro) e 6 são desenho aprovado em linhas gerais, sem código. A ordem está
-> na seção 8 e o roteiro de teste na 9.
+> **Estado (2026-12-31): R1, R2 e R3 estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. As seções 4 (jogador ferreiro) e
+> 6.2 em diante (armaduras) são desenho aprovado em linhas gerais, sem código. A ordem está na seção 8 e o roteiro de teste na 9.
 
 **Decidido pelo usuário em 2026-12-31:**
 1. **Corisco** refina os tiers 0 a 3. Tiers 4 e 5 pedem a **Brasa Funda**, a criar. **Nada do Véu** em equipamento antes de níveis muito mais altos; a Espada Curta de Ferro Velado (tier 2) foi apagada.
@@ -91,7 +90,7 @@ Um caco de obra imperial. O que o Antigo Império fez não muda nem se gasta (GD
 empresta isso a ela, e vira pó.
 
 - Vale do +8 em diante. Na falha, a peça **não quebra e não desce**. É gasto acertando ou errando.
-- De onde vem fica para o desenho da raridade: chefe, baú escondido, ruína imperial. Nunca da loja.
+- **De onde vem:** o Campeão Caído sempre solta 1 ou 2; o Vigia da Cripta, 1 em cada 10; o baú escondido, 1 em cada 5. Nunca da loja.
 
 ## 4. Onde se refina
 
@@ -157,6 +156,47 @@ Os multiplicadores são os que a ferraria já usa. No forjado, a técnica decide
 Um nível dá 3 pontos de atributo, então um bônus no máximo vale perto de um nível. A ficha mostra a faixa do sorteio ("+2 FOR, de 1 a 3"), para o
 jogador saber se vale continuar caçando.
 
+**No jogo (R3, 2026-12-31).** A regra inteira mora em `data/oldstories/oldstories/roll/default.json` (pesos, quantos bônus, a faixa de cada um por tipo e
+família de peça). Adaga e katar sorteiam Agilidade no lugar de Força; o escudo sorteia Vitalidade (+1 a +2), vida e stamina.
+
+- **Ver sem ler:** na mochila, a peça boa tem cantoneiras na cor da qualidade. Na ficha, cada bônus tem losangos: cheios são o quanto ele chegou do máximo
+  da faixa, e todos cheios ficam dourados. O ponto de atributo que vem da peça aparece à parte, em verde, ao lado do atributo.
+- **No chão:** fagulhas (bem feita), fio de luz azul (excelente) ou coluna dourada com o chão aceso (obra-prima). As duas últimas têm som ao cair.
+- **Ponto de atributo de bônus não conta para requisito**: senão uma peça abriria a outra.
+- **Sorte:** cada ponto de quem matou aumenta em 1% o peso de tudo que não é comum (20 pontos: obra-prima de 2,0% para 2,2%).
+- **A qualidade só multiplica o número principal** (ataque, Poder Mágico, bloqueio, defesa, resistência). Antes ela também inchava o resto, como o custo do
+  bloqueio na ficha.
+- A peça guarda os valores sorteados: mudar a regra não mexe no que já caiu. Peça de loja e de quest vem comum.
+
+**Quem solta equipamento e Corisco** (`drops` de cada mob; `one_of` sorteia um da lista, `least` é a pior qualidade que pode sair):
+
+| Mob | Solta |
+|---|---|
+| Ermitão-roda | uma arma do vau, 10% |
+| Gárgula de Beiral | Corisco, 12% |
+| Gárgula de Torre | 1 ou 2 Coriscos, 60%; maça ou lança de ferro, 12% |
+| Ceifador de Restolho | machado, espadão ou lança de ferro, 15% |
+| Wendigo | adaga ou katar de ferro, 10%; Galho Retorcido, 10% |
+| Sino-do-Céu | Corisco, 10% |
+| Vigia da Cripta | uma arma de ferro ou o Galho Retorcido, sempre, **bem feita ou melhor**; Fragmento, 10% |
+| Campeão Caído | uma arma de ferro, sempre, **excelente ou melhor**; a Espada Curta de Aço ou o Cajado Chamuscado, 50%, idem; 1 ou 2 Fragmentos |
+
+O Campeão não morre, ele se ajoelha: as peças caem na frente dele quando ele termina de se ajoelhar. Até 2026-12-31 a derrota dele também não pagava a
+XP (2.300) nem as moedas (80 a 140) do arquivo, porque tudo saía só na morte; agora paga.
+
+**Baú escondido:** a tabela `oldstories:chest/hidden_act_1` está pronta (uma arma sorteada, e Corisco ou Fragmento), mas **nenhum baú do mundo a usa ainda**.
+Para pôr um: `/setblock ~ ~ ~ chest{LootTable:"oldstories:chest/hidden_act_1"}`.
+
+**Quanto isso pesa** (`python -m forge.lab.balanco.sorteio`, de `art/`): dano por segundo a mais que a mesma arma comum, na média dos sorteios (e com tudo no máximo).
+
+| Arma de ferro | Bem feita | Excelente | Obra-prima | Refino +7, para comparar |
+|---|---|---|---|---|
+| nível 6 | 6% (14%) | 12% (23%) | 19% (28%) | 10% |
+| nível 12 | 5% (10%) | 9% (18%) | 14% (22%) | 7% |
+| nível 20 | 4% (7%) | 7% (14%) | 11% (17%) | 5% |
+
+No cajado o ganho é um pouco maior (obra-prima no nível 12: 17%, máximo 25%), porque o Poder dele pesa mais no dano.
+
 ### 6.2 Armaduras: três linhas, sem "leve" e "pesada" no papel
 **Recomendo não criar as categorias nem travar por classe.** O requisito de atributo já separa, e a peça diz o resto nos próprios números. Dá para
 misturar peças; quem mistura paga dois requisitos.
@@ -189,7 +229,7 @@ A forja ainda não faz armadura. O primeiro passo é uma peça piloto (o Couro d
 |---|---|---|
 | R1 | Refino no jogo: `refine/*.json`, conta nos números, peça quebrada e conserto, ferreiro NPC e a tela; medida no laboratório | **feita 2026-12-31**, aguarda o teste no jogo |
 | R2 | Drusa de Corisco: ponto de coleta, mineração nível 1, nasce nos cumes e onde cai raio | **feita 2026-12-31**, aguarda o teste no jogo |
-| R3 | Sorteio de qualidade e bônus no drop, no baú e na forja; ficha do item; de onde caem o Fragmento e o Corisco de gárgula | a fazer |
+| R3 | Sorteio de qualidade e bônus no drop, no baú e na forja; ficha do item; de onde caem o Fragmento e o Corisco de gárgula | **feita 2026-12-31**, aguarda o teste no jogo |
 | R4 | A Têmpera de Corisco do jogador ferreiro | a fazer |
 | R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto | a fazer |
 
@@ -207,5 +247,10 @@ Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstor
    que aquilo é diferente de uma pedra?
 9. `/weather rain`: ela estala e acende? `/weather thunder` e espere, ou `/summon lightning_bolt ~20 ~ ~`: fica uma drusa onde bateu (7 em cada 10)?
 
-Comandos (GM): `/oldstories refine open | set <n> | break`. No laboratório, `/lab refino <0–100>` fixa o sorteio e `forge lab balanco ... --refino N` luta com
+10. **O sorteio:** `/loot give @s loot oldstories:chest/hidden_act_1` algumas vezes e abra a mochila. Dá para achar a melhor peça antes de ler qualquer ficha?
+11. Com uma arma na mão, `/oldstories refine roll masterwork`. Jogue no chão, de dia e de noite: a luz e o som dizem "isto vale", sem cansar?
+12. Mate o Vigia da Cripta e o Campeão: o que caiu parece prêmio de chefe?
+13. Forje uma espada até bem feita ou melhor: ela sai com bônus?
+
+Comandos (GM): `/oldstories refine open | set <n> | break | roll [common|fine|excellent|masterwork]`. No laboratório, `/lab refino <0–100>` fixa o sorteio e `forge lab balanco ... --refino N` luta com
 todas as armas em +N.

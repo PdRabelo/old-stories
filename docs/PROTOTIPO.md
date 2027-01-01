@@ -157,7 +157,7 @@ Testado desde o início com **servidor dedicado e pelo menos dois clientes**.
 
 ### M3: Mobs
 - **Uma entidade só** (`oldstories:rpg_mob`). Cada mob é um arquivo JSON em `src/main/resources/data/oldstories/oldstories/mob/`. Mobs novos podem vir também de datapacks do mundo.
-- **Campos do JSON:** `name`, `level`, `behavior` (`melee`, `ranged` ou `elite`), `texture`, `scale`, `main_hand`, `health`, `damage`, `defense`, `speed`, `follow_range`, `xp`, `coins_min` e `coins_max` (M6), `attack_interval_ticks` e `attack_range` (para `ranged`), `drops` (lista de `item`, `chance`, `min`, `max`) e `abilities` (M4).
+- **Campos do JSON:** `name`, `level`, `behavior` (`melee`, `ranged` ou `elite`), `texture`, `scale`, `main_hand`, `health`, `damage`, `defense`, `speed`, `follow_range`, `xp`, `coins_min` e `coins_max` (M6), `attack_interval_ticks` e `attack_range` (para `ranged`), `drops` (lista de `item` ou `one_of`, `chance`, `min`, `max` e, para equipamento, `least`: a pior qualidade que pode sair) e `abilities` (M4).
 - **Mobs do protótipo:**
 
 | Id | Nome | Comportamento | Vida | Dano | Defesa | XP |

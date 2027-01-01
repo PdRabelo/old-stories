@@ -1,0 +1,33 @@
+{
+  "name": "Obra-prima no chão",
+  "radius": 0.5,
+  "length": 62,
+  "sustain": [10, 50],
+  "layers": [
+    {"type": "light", "name": "chao", "from": 0, "to": 62, "essential": true,
+     "texture": "oldstories:light_glow", "size": 2.0, "offset": [0, 0.12, 0], "color": "#f0b552",
+     "alpha": {"points": [[0, 0], [0.16129, 0.55], [0.483871, 0.396], [0.806452, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "fagulhas", "from": 0, "to": 50, "rate": 0.3, "essential": true,
+     "sprite": "oldstories:fx_glow", "blend": "additive", "bright": true,
+     "shape": {"kind": "disc", "radius": 0.3}, "offset": [0, 0.06, 0], "life": [22, 34], "dir": "up",
+     "speed": [0.014, 0.03], "size": [[0, 0.05], [0.3, 0.065], [1, 0.02]], "size_var": 0.3,
+     "color": "#f0b552", "alpha": {"points": [[0, 0], [0.15, 1], [1, 0]], "ease": "smooth"}},
+    {"type": "mesh", "name": "fio", "from": 0, "to": 62, "essential": true, "form": "cylinder",
+     "segments": 10, "rings": 4, "radius": 0.0608, "height": 2.58,
+     "profile": [[0, 1], [0.5, 0.8], [1, 0.45]], "texture": "oldstories:loot_beam", "blend": "additive",
+     "bright": true, "color": "#f0b552", "soft": 0.9,
+     "alpha": {"points": [[0, 0], [0.16129, 0.95], [0.483871, 0.684], [0.806452, 0.95], [1, 0]], "ease": "smooth"},
+     "offset": [0, 0.02, 0]},
+    {"type": "mesh", "name": "luz", "from": 0, "to": 62, "essential": true, "form": "cylinder",
+     "segments": 10, "rings": 4, "radius": 0.16, "height": 3.0,
+     "profile": [[0, 1], [0.5, 0.8], [1, 0.45]], "texture": "oldstories:loot_beam", "blend": "additive",
+     "bright": true, "color": "#f0b552", "soft": 0.9,
+     "alpha": {"points": [[0, 0], [0.16129, 0.5], [0.483871, 0.36], [0.806452, 0.5], [1, 0]], "ease": "smooth"},
+     "offset": [0, 0.02, 0]},
+    {"type": "particle", "name": "brasas", "from": 0, "to": 50, "rate": 0.45,
+     "sprite": "oldstories:fx_glow", "blend": "additive", "bright": true,
+     "shape": {"kind": "disc", "radius": 0.62}, "offset": [0, 0.1, 0], "life": [26, 40], "dir": "up",
+     "speed": [0.02, 0.045], "size": [[0, 0.06], [1, 0.02]], "size_var": 0.4, "color": "#ffe2a0",
+     "alpha": {"points": [[0, 0], [0.15, 1], [1, 0]], "ease": "smooth"}}
+  ]
+}

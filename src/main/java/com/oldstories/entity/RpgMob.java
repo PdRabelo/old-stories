@@ -642,15 +642,25 @@ public class RpgMob extends Monster implements RangedAttackMob, TexturedHumanoid
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        dropSpoils(getKillCredit(), net.minecraft.world.phys.Vec3.ZERO);
+    }
+
+    /** Solta o que a definição manda, a {@code aside} do corpo: na morte, ou no fim de quem perde sem morrer (o chefe de joelhos). */
+    protected void dropSpoils(@Nullable LivingEntity winner, net.minecraft.world.phys.Vec3 aside) {
         if (definition == null) {
             return;
         }
+        int luck = com.oldstories.equipment.Rolling.luckOf(winner);
         for (MobDefinition.Drop drop : definition.drops()) {
             if (getRandom().nextFloat() < drop.chance()) {
                 int max = Math.max(drop.min(), drop.max());
                 int count = drop.min() + getRandom().nextInt(max - drop.min() + 1);
                 if (count > 0) {
-                    spawnAtLocation(drop.item().copyWithCount(count));
+                    ItemStack stack = drop.items().get(getRandom().nextInt(drop.items().size())).copyWithCount(count);
+                    var fallen = spawnAtLocation(com.oldstories.equipment.Rolling.roll(stack, getRandom(), drop.least(), luck));
+                    if (fallen != null) {
+                        fallen.setPos(fallen.position().add(aside));
+                    }
                 }
             }
         }

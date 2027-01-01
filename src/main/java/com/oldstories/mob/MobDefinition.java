@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -411,14 +412,20 @@ public record MobDefinition(
 
     /**
      * Um item que pode cair: chance de 0 a 1 e quantidade entre min e max. {@code item} é o id ou, para um item com
-     * componentes (o esboço de ferreiro, O8-4), um objeto {@code {"id": ..., "components": {...}}}.
+     * componentes (o esboço de ferreiro, O8-4), um objeto {@code {"id": ..., "components": {...}}}. {@code one_of}, no lugar de
+     * {@code item}, é uma lista: cai um deles. Equipamento sai sorteado (docs/REFINO.md 6.1); {@code least} é a pior qualidade que pode vir.
      */
-    public record Drop(ItemStack item, float chance, int min, int max) {
+    public record Drop(List<ItemStack> items, float chance, int min, int max, String least) {
+        private static final MapCodec<List<ItemStack>> ITEMS = Codec.mapEither(ModCodecs.ITEM_STACK.fieldOf("item"),
+                ModCodecs.ITEM_STACK.listOf(1, 64).fieldOf("one_of")).xmap(e -> e.map(List::of, l -> l),
+                l -> l.size() == 1 ? Either.left(l.get(0)) : Either.right(l));
+
         public static final Codec<Drop> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ModCodecs.ITEM_STACK.fieldOf("item").forGetter(Drop::item),
+                ITEMS.forGetter(Drop::items),
                 Codec.floatRange(0F, 1F).optionalFieldOf("chance", 1F).forGetter(Drop::chance),
                 Codec.INT.optionalFieldOf("min", 1).forGetter(Drop::min),
-                Codec.INT.optionalFieldOf("max", 1).forGetter(Drop::max)
+                Codec.INT.optionalFieldOf("max", 1).forGetter(Drop::max),
+                Codec.STRING.optionalFieldOf("least", "").forGetter(Drop::least)
         ).apply(instance, Drop::new));
     }
 

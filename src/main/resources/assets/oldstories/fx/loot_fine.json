@@ -1,0 +1,16 @@
+{
+  "name": "Peça boa no chão",
+  "radius": 0.5,
+  "length": 62,
+  "sustain": [10, 50],
+  "layers": [
+    {"type": "light", "name": "chao", "from": 0, "to": 62, "essential": true,
+     "texture": "oldstories:light_glow", "size": 0.9, "offset": [0, 0.12, 0], "color": "#8fce6a",
+     "alpha": {"points": [[0, 0], [0.16129, 0.55], [0.483871, 0.396], [0.806452, 0.55], [1, 0]], "ease": "smooth"}},
+    {"type": "particle", "name": "fagulhas", "from": 0, "to": 50, "rate": 0.28, "essential": true,
+     "sprite": "oldstories:fx_glow", "blend": "additive", "bright": true,
+     "shape": {"kind": "disc", "radius": 0.3}, "offset": [0, 0.06, 0], "life": [22, 34], "dir": "up",
+     "speed": [0.014, 0.03], "size": [[0, 0.05], [0.3, 0.065], [1, 0.02]], "size_var": 0.3,
+     "color": "#8fce6a", "alpha": {"points": [[0, 0], [0.15, 1], [1, 0]], "ease": "smooth"}}
+  ]
+}

@@ -60,6 +60,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * tecla do GLFW na tela e {@code "janela": [largura, altura]} muda o tamanho da janela, em px. {@code "digitar"} escreve um
  * texto nela. Numa tela da folha (o caderno, a loja, a conversa...), a medida traz em {@code "caderno"} onde está cada coisa
  * clicável. {@code "ferraria"} começa um mini-jogo da oficina só no cliente ({@code passada}, {@code mergulho}, {@code amolar}, {@code fim}).
+ * {@code "rastro": true} grava na medida, quadro a quadro desde o pedido, [ms, x, y, x, y, graus] da caixa da oficina e da ferramenta dentro dela.
  */
 final class PhotoRunner {
     private PhotoRunner() {}
@@ -71,6 +72,7 @@ final class PhotoRunner {
     private static int delay;
     /** Quadros desenhados desde o pedido: um engasgo do jogo roda vários ticks sem desenhar nada. */
     private static int frames;
+    private static final JsonArray TRACE = new JsonArray();
     private static final int MIN_FRAMES = 3;
     private static int waited, still, lastLoaded, lastRendered, missing;
 
@@ -88,7 +90,17 @@ final class PhotoRunner {
 
     static void start() {
         NeoForge.EVENT_BUS.addListener(PhotoRunner::onTickPost);
-        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> frames++);
+        NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post event) -> {
+            frames++;
+            if (pending != null && pending.has("rastro")) {
+                JsonArray at = new JsonArray();
+                at.add(net.minecraft.Util.getNanos() / 1e6);
+                for (double v : com.oldstories.client.hud.WorkshopMarker.DRAWN) {
+                    at.add(v);
+                }
+                TRACE.add(at);
+            }
+        });
         OldStories.LOGGER.info("lab: fotógrafo pronto em {}", dir());
     }
 
@@ -139,6 +151,9 @@ final class PhotoRunner {
             if (Files.exists(ask)) {
                 pending = JsonParser.parseString(Files.readString(ask, StandardCharsets.UTF_8)).getAsJsonObject();
                 frames = 0;
+                while (!TRACE.isEmpty()) {
+                    TRACE.remove(0);
+                }
                 waited = still = lastLoaded = lastRendered = 0;
                 if (pending.has("limpo")) {
                     mc.options.hideGui = pending.get("limpo").getAsBoolean();
@@ -275,6 +290,9 @@ final class PhotoRunner {
     private static JsonObject measure(Minecraft mc, LocalPlayer player) {
         var camera = mc.gameRenderer.getMainCamera();
         JsonObject o = new JsonObject();
+        if (pending.has("rastro")) {
+            o.add("rastro", TRACE.deepCopy());
+        }
         o.add("camera", vec(camera.getPosition()));
         o.addProperty("camera_yaw", camera.getYRot());
         o.addProperty("camera_pitch", camera.getXRot());

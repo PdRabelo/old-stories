@@ -217,7 +217,8 @@ public final class Assembling {
         result.set(ModDataComponents.FORGED.get(), new ForgedItem(blade.material(), blade.recipe().get(),
                 blade.execution(), blade.author(), blade.authorName(), score));
         result.set(ModDataComponents.EQUIPMENT_STATE.get(), com.oldstories.equipment.EquipmentState.made(
-                tier.id(), tier.stats(), tier.durability()));
+                tier.id(), tier.stats(), tier.durability(), com.oldstories.equipment.Rolling.bonuses(
+                        com.oldstories.equipment.EquipmentDefinition.of(result), tier.id(), player.getRandom())));
         for (int i = 0; i < AssemblyBenchBlockEntity.SLOTS; i++) {
             ItemStack have = bench.get(i);
             int used = i == 0 ? have.getCount() : i - 1 < materials.size() ? materials.get(i - 1).count() : 0;

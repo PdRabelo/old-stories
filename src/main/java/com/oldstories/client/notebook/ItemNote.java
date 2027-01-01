@@ -27,16 +27,20 @@ import net.minecraft.world.item.ItemStack;
 public final class ItemNote {
     private ItemNote() {}
 
-    private static final int LINE = 16;
+    private static final int LINE = 16, PIP = 9;
     private static final int TEXT_X = 108;
     private static final int FIRST = 50;
     /** O canto de baixo à direita é do botão direito: as linhas dali são mais curtas. */
     private static final int CORNER = 78;
 
     /** Um pedaço de uma linha: um símbolo opcional, o texto e, nos números, a diferença. */
-    private record Cell(String symbol, Component text, int color, int change) {
+    private record Cell(String symbol, Component text, int color, int change, int[] pips) {
+        Cell(String symbol, Component text, int color, int change) {
+            this(symbol, text, color, change, null);
+        }
+
         int width() {
-            return (symbol == null ? 0 : 16) + InterfaceArt.width(InterfaceArt.body(text)) + (change == 0 ? 0 : 14);
+            return (pips == null ? 0 : pips[1] * PIP + 4) + (symbol == null ? 0 : 16) + InterfaceArt.width(InterfaceArt.body(text)) + (change == 0 ? 0 : 14);
         }
     }
 
@@ -159,10 +163,14 @@ public final class ItemNote {
             cells.add(new Cell(null, Component.literal(statName(key) + " " + ItemCard.shown(key, value)), InterfaceArt.INK,
                     (int) Math.signum(change)));
         }
+        for (EquipmentState.Bonus bonus : state.bonuses()) {                 // a sorte desta peça, e quão boa ela foi
+            int[] pips = ItemCard.pips(def, bonus);
+            cells.add(new Cell(null, Component.literal(statName(bonus.stat()) + " +" + ItemCard.shown(bonus.stat(), bonus.value())),
+                    pips[0] == pips[1] ? InterfaceArt.OCHRE : InterfaceArt.GREEN, 0, pips));
+        }
         if (def.stats().containsKey("physical_attack")) {
-            float max = Math.max(1F, ClientStatsCache.stat("physical_max") + Equipment.stat(stack, def, "physical_attack"));
-            float min = max * Math.min(100F, ClientStatsCache.stat("physical_floor")) / 100F;
-            cells.add(new Cell(null, Component.translatable("screen.oldstories.notebook.your_hit", Math.round(min), Math.round(max)),
+            float[] hit = ItemCard.hit(stack, def);
+            cells.add(new Cell(null, Component.translatable("screen.oldstories.notebook.your_hit", Math.round(hit[0]), Math.round(hit[1])),
                     InterfaceArt.INK_SOFT, 0));
         }
         def.requires().attributes().forEach((id, needed) -> {
@@ -195,6 +203,12 @@ public final class ItemNote {
     }
 
     private static void cell(GuiGraphics g, Cell cell, int x, int y) {
+        if (cell.pips != null) {
+            for (int i = 0; i < cell.pips[1]; i++) {
+                pip(g, x + 3 + i * PIP, y + 5, i < cell.pips[0], cell.color);
+            }
+            x += cell.pips[1] * PIP + 4;
+        }
         if (cell.symbol != null) {
             InterfaceArt.symbol(g, cell.symbol, x + 5, y + 4, cell.color);
             x += 16;
@@ -203,6 +217,19 @@ public final class ItemNote {
         if (cell.change != 0) {
             InterfaceArt.symbol(g, cell.change > 0 ? "miudo_cima" : "miudo_baixo",
                     x + InterfaceArt.width(InterfaceArt.body(cell.text)) + 9, y + 5, cell.change > 0 ? InterfaceArt.GREEN : InterfaceArt.RED);
+        }
+    }
+
+    /** Um losango de 7 px: cheio ou só o contorno. */
+    private static void pip(GuiGraphics g, int cx, int cy, boolean full, int color) {
+        for (int r = -3; r <= 3; r++) {
+            int half = 3 - Math.abs(r);
+            if (full) {
+                g.fill(cx - half, cy + r, cx + half + 1, cy + r + 1, color);
+            } else {
+                g.fill(cx - half, cy + r, cx - half + 1, cy + r + 1, color);
+                g.fill(cx + half, cy + r, cx + half + 1, cy + r + 1, color);
+            }
         }
     }
 
@@ -243,7 +270,7 @@ public final class ItemNote {
 
     /** O nome do número, com maiúscula. */
     public static String statName(String key) {
-        String name = Component.translatableWithFallback("stat.oldstories." + key,
+        String name = Component.translatableWithFallback(ItemCard.nameKey(key),
                 Component.translatable("screen.oldstories.skills.value.generic").getString()).getString();
         return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }

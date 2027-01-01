@@ -3471,6 +3471,7 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             d.sounds().forEach(sound -> sound.play(server, this));
             d.particles().forEach(b -> b.emit(server, this, null));
             dismissMinions(server);
+            com.oldstories.player.PlayerStatsEvents.reward(this, witness instanceof ServerPlayer sp ? sp : null);
             if (getMobId() != null) {
                 for (Player p : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(d.creditRange()),
                         p -> !p.isSpectator())) {
@@ -3829,6 +3830,10 @@ public class GeoRpgMob extends RpgMob implements GeoEntity {
             }
             playCues(server, d.fx(), tick);
             if (--defeatAnimTicks == 0) {
+                if (server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT)) {
+                    ServerPlayer winner = defeatWitness != null && server.getEntity(defeatWitness) instanceof ServerPlayer sp ? sp : null;
+                    dropSpoils(getTopDamageDealer(winner), Vec3.directionFromRotation(0F, yBodyRot).scale(1.4));     // aos pés de quem venceu
+                }
                 clearAction();                               // entra o laço de joelhos
             }
         }

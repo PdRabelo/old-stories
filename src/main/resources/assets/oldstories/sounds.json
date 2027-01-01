@@ -2116,6 +2116,36 @@
     ],
     "subtitle": "subtitles.oldstories.fx.ley_line_mark"
   },
+  "fx.loot_excellent": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/loot_excellent_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/loot_excellent_1",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/loot_excellent_2",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.loot_excellent"
+  },
+  "fx.loot_masterwork": {
+    "sounds": [
+      {
+        "name": "oldstories:fx/loot_masterwork_0",
+        "stream": false
+      },
+      {
+        "name": "oldstories:fx/loot_masterwork_1",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.oldstories.fx.loot_masterwork"
+  },
   "fx.melee_heavy_axe": {
     "sounds": [
       {

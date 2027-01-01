@@ -60,16 +60,25 @@ public final class PlayerStatsEvents {
         if (killer != null) {
             staminaOnKill(killer, event.getSource());
         }
+        ServerPlayer recipient = reward(mob, killer);
+        if (recipient != null) {
+            QuestManager.onKill(recipient, mob.getMobId());
+        }
+    }
+
+    /** A XP e as moedas do mob para quem mais bateu nele. Também é chamado por quem perde sem morrer (o Campeão de joelhos). */
+    @javax.annotation.Nullable
+    public static ServerPlayer reward(RpgMob mob, @javax.annotation.Nullable ServerPlayer killer) {
         ServerPlayer recipient = mob.getTopDamageDealer(killer);
         if (recipient != null) {
             PlayerStatsManager.addXp(recipient, mob.getRpgXp());
-            QuestManager.onKill(recipient, mob.getMobId());
             int coins = mob.rollCoins();
             if (coins > 0) {
                 PlayerStatsManager.addCoins(recipient, coins);
                 DamageNumbers.send(recipient, mob, coins, DamageNumbers.Kind.COINS);
             }
         }
+        return recipient;
     }
 
     /** Segundo Fôlego: quem deu o último golpe recupera stamina; com uma skill, mais (o rank 5). */

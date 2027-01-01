@@ -89,9 +89,10 @@ físico. A natureza continua por cima, pela propriedade da skill.
 - **Família e tamanho** dão a base (espada curta: rápida e leve; espada longa: lenta e pesada).
 - **Tier do material** multiplica (ferro, aço, material mágico, material de chefe; ver `OFICIOS_FERRARIA.md` §5). Regra da ferraria mantida: o material dá
   o tier, a técnica dá a qualidade, o chefe dá o material para o ferreiro.
-- **Qualidade** (comum, bem feita, excelente, obra-prima): da técnica na forja, ou rolada no drop. Ajusta os números
-  dentro de uma faixa e pode abrir slots de runa (seção 8).
-- **Afixos:** propriedades especiais (prefixo/sufixo, GDD §12), da técnica na forja ou da sorte no drop.
+- **Qualidade** (comum, bem feita, excelente, obra-prima): da técnica na forja, ou rolada no drop e no baú. Multiplica **só o número principal** da peça
+  (lista `main` de `roll/default.json`) e decide quantos bônus ela tem (0 a 3). Pode abrir slots de runa (seção 8).
+- **Bônus sorteados** (feitos em 2026-12-31, `REFINO.md` 6.1): atributo, crítico, velocidade, vida, mana, sempre pela sorte, na forja e no drop. Moram no
+  `equipment_state` da peça. Ponto de atributo de bônus soma nos números, mas não conta para requisito.
 
 ## 6. Durabilidade e reparo
 - Arma e armadura gastam com o uso; em 0 a peça **não quebra**: fica "danificada" e para de dar os números até o
@@ -126,6 +127,7 @@ O nível de refino e a quebra ficam no `equipment_state`; a ficha mostra os núm
 | `equipment_stat/` | cada chave de número: nome, formato na ficha, como entra na conta |
 | `equipment/<item>.json` | item de números fixos: família, tier, números, requisitos, durabilidade, slots |
 | `refine/<grupo>.json` | o refino de uma faixa de tiers: minério, chance, o que a falha faz, custo e quanto cresce |
+| `roll/default.json` | o sorteio: peso de cada qualidade, quantos bônus e a faixa de cada um por tipo de peça |
 | componente `oldstories:equipment` | os números rolados de um item forjado ou dropado (qualidade, afixos, durabilidade, runas) |
 
 ## 10. Etapas (proposta, a aprovar)

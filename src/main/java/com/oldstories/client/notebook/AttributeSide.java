@@ -67,7 +67,7 @@ final class AttributeSide {
     private void overview(GuiGraphics g, int[] page) {
         Map<String, Float> stats = ClientStatsCache.stats();
         List<String> keys = stats.keySet().stream()
-                .filter(key -> !key.startsWith("potion_"))
+                .filter(AttributeSide::listed)
                 .sorted(Comparator.comparingInt((String key) -> key.equals("physical_max") ? -1 : ItemCard.rank(key))
                         .thenComparing(ItemNote::statName)).toList();
         int max = Math.max(0, keys.size() - VISIBLE_ROWS);
@@ -100,9 +100,14 @@ final class AttributeSide {
         if (!overview) {
             return false;
         }
-        long size = ClientStatsCache.stats().keySet().stream().filter(key -> !key.startsWith("potion_")).count();
+        long size = ClientStatsCache.stats().keySet().stream().filter(AttributeSide::listed).count();
         firstRow = Math.clamp(firstRow + by, 0, (int) Math.max(0, size - VISIBLE_ROWS));
         return true;
+    }
+
+    /** Os pontos que o equipamento dá já aparecem ao lado do atributo. */
+    private static boolean listed(String key) {
+        return !key.startsWith("potion_") && RpgAttribute.byId(key) == null;
     }
 
     boolean showingOverview() {
@@ -190,6 +195,10 @@ final class AttributeSide {
             x = middle - (wide + 10 + plus[0]) / 2;
         }
         InterfaceArt.sign(g, value, x, y + 3, color, 2, InterfaceArt.Align.LEFT);
+        int worn = Math.round(ClientStatsCache.stat(attribute.id()));
+        if (worn > 0) {                                            // o que o equipamento soma, à parte: não conta para requisito
+            InterfaceArt.sign(g, "+" + worn, x + wide + 10 + plus[0] + 6, y + 7, InterfaceArt.GREEN, 1, InterfaceArt.Align.LEFT);
+        }
         if (over) {
             chosen = attribute;
         }

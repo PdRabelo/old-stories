@@ -160,8 +160,9 @@ public final class ItemNote {
             if (value == 0F && change == 0F) {
                 continue;
             }
-            cells.add(new Cell(null, Component.literal(statName(key) + " " + ItemCard.shown(key, value)), InterfaceArt.INK,
-                    (int) Math.signum(change)));
+            cells.add(new Cell(null, Component.literal(statName(key) + " " + ItemCard.shown(key, value)),
+                    key.equals("dodge_cost") && value > 0F ? InterfaceArt.RED : InterfaceArt.INK,
+                    (int) Math.signum(ItemCard.COSTS.contains(key) ? -change : change)));
         }
         for (EquipmentState.Bonus bonus : state.bonuses()) {                 // a sorte desta peça, e quão boa ela foi
             int[] pips = ItemCard.pips(def, bonus);

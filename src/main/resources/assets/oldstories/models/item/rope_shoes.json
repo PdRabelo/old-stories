@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "oldstories:item/rope_shoes"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/rope_shoes"
+    }
+  ]
+}

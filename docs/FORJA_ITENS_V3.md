@@ -792,7 +792,7 @@ e exportar** quadros é a mesma das texturas animadas. Fazer uma vez só, aqui.
 ## 8. Frente 6 — Armaduras e vestimentas 3D
 
 > **Aberta em 2026-12-31** com a peça piloto, o Colete de Batedor (`docs/REFINO.md` 6.3). Ossos, encaixe, ícone, prévia no jogador e 1ª pessoa
-> resolvidos em `art/forge/pixel/armor.py`. Faltam: pano solto com movimento próprio e o teste com capa e skin estreita.
+> resolvidos em `art/forge/pixel/armor.py`. Em 2027-01-01, os seis conjuntos do Ato 1 (24 peças). Faltam: pano solto com movimento próprio e o teste com capa e skin estreita.
 
 Decisão: 3D via GeckoLib (`GeoArmorRenderer` da GeckoLib 4.9.3), com a autoria do `Model` dos mobs. O
 esboço aprovado tem cavaleiro (elmo com crista, ombreiras em camadas, saiote de placas, capa) e mago

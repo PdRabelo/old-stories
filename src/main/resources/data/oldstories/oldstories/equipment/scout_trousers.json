@@ -1,0 +1,17 @@
+{
+  "type": "armor",
+  "slot": "legs",
+  "tier": 2,
+  "stats": {
+    "defense": 3,
+    "resistance": 3,
+    "stamina_regen": 1
+  },
+  "requires": {
+    "any": {
+      "agility": 6,
+      "dexterity": 6
+    }
+  },
+  "durability": 400
+}

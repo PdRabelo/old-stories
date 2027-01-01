@@ -291,7 +291,15 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   cada uma um recorte do mesmo molde (`cloth_paint` em s, v), dá dobra com sombra de verdade e serve a cortina, toldo e bandeira.
   Barriga que depende do vão é desenho do cliente (`block/sag.py` + `Sag.java`), não estado de bloco; o balanço padrão gira a
   peça inteira, então o que tem de ficar firme precisa de modelo separado.
-- **Armadura (`scout_vest`, 2026-12-31, falta o parecer do usuário):**
+- **Armadura (`scout_vest` 2026-12-31; os seis conjuntos 2027-01-01, `_veste.py`):**
+  - **Rente (parecer do usuário: "um pouquinho gordo demais"):** a roupa é a caixa do corpo com inflate 0,3 e a segunda camada é placa de 0,5 encostada, com inflate
+    0,1. Os braços engordam mais que o tronco: punho, corda e ombro somam dos dois lados. Um detalhe saliente por peça.
+  - **O básico é o que alguém veste todo dia** (pelego, túnica, avental); peça com três histórias já é do segundo degrau.
+  - **Conjunto:** uma cor própria que volta em duas ou três peças (o azul da manta, o latão do vigia, o mostarda). Cada conjunto com a sua.
+  - **Chapéu e lenço deixam o cabelo aparecer:** touca fechada de 8x8 lê como capacete gordo. Nada abaixo de y 28,5 na frente: tapa o olho.
+  - Tufo de lã em fiada alinhada vira parede de pedra: só a curva de baixo de cada cacho, desencontrada, e um em cada cinco some.
+  - Duas riscas cruzadas em pano leem como cruz. Mancha de tinta redonda em 2 texels também: faça escorrer.
+  - Dois segmentos da mesma placa que se encostam tremem na emenda: inflates diferentes em pelo menos 0,02.
   - **Comece pelas costas:** em 3ª pessoa é o lado que se vê o tempo todo. O ponto de maior leitura (a manta enrolada) fica lá.
   - **Um ombro só** quebra a simetria do corpo melhor que qualquer enfeite no peito.
   - Marca de uso em mancha redonda no couro lê como camuflagem: riscos de 1 texel de altura, raros.

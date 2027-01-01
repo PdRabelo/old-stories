@@ -444,6 +444,8 @@ def install(names):
                 label_pt, label_en = f"Ícone: {label_pt}", f"Icon: {label_en}"
             pt[f"item.oldstories.{name}"] = label_pt
             en[f"item.oldstories.{name}"] = label_en
+            if kind == "armor" and meta.get("desc_en"):
+                pt[f"item.oldstories.{name}.desc"], en[f"item.oldstories.{name}.desc"] = meta["desc"], meta["desc_en"]
         print(line)
     # definições sempre completas: o Java registra exatamente o que estiver neste arquivo
     defs = []
@@ -476,9 +478,27 @@ def silhouettes(name):
     return 0
 
 
+def outfit(name):
+    """As peças de armadura com META set=<name>, juntas no corpo do jogador de referência."""
+    mods = [(n, load(n)) for n in all_names()]
+    pieces = [(n, mod) for n, mod in mods if mod.META.get("set") == name]
+    if not pieces:
+        return 1
+    pieces.sort(key=lambda p: list(armor.SLOTS).index(p[1].META["slot"]))
+    icons = []
+    for n, mod in pieces:
+        sprite = mod.build()
+        sprite.bake()
+        icons.append((n, mod, sprite.image()))
+    path, cubes = armor.outfit(name, icons)
+    print(f"{name}: {', '.join(n for n, _ in pieces)}; {cubes} caixas -> {path}")
+
+
 def main(argv):
     if argv and argv[0] == "silhouettes" and len(argv) == 2:
         return silhouettes(argv[1])
+    if argv and argv[0] == "conjunto" and len(argv) == 2:
+        return outfit(argv[1])
     if argv and argv[0] == "3d" and len(argv) >= 2:
         from .held3d import build3d
         bad = 0

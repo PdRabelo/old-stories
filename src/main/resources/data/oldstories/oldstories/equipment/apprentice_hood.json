@@ -1,0 +1,16 @@
+{
+  "type": "armor",
+  "slot": "head",
+  "tier": 1,
+  "stats": {
+    "defense": 1,
+    "resistance": 2,
+    "max_mana": 5
+  },
+  "requires": {
+    "attributes": {
+      "intelligence": 3
+    }
+  },
+  "durability": 250
+}

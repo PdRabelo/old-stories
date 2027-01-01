@@ -101,6 +101,8 @@ def calcular_stats(nivel: int, atributos: dict[str, int], extras: dict[str, floa
             out[k] = out.get(k, 0.0) + v * pontos
     for k, v in extras.items():
         out[k] = out.get(k, 0.0) + v
+    if out.get("dodge_cost"):                                                  # o peso da armadura de ferro
+        out["dodge_cost_reduction"] = out.get("dodge_cost_reduction", 0.0) - out["dodge_cost"]
     for k, teto in regras.get("caps", {}).items():
         if k in out:
             out[k] = min(out[k], teto)

@@ -2,6 +2,41 @@
   "tab_icon": "guild_sword",
   "items": [
     {
+      "id": "apprentice_breeches",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "legs"
+    },
+    {
+      "id": "apprentice_hood",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "head"
+    },
+    {
+      "id": "apprentice_tunic",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "chest"
+    },
+    {
+      "id": "barrel_jack",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "chest"
+    },
+    {
+      "id": "boatman_trousers",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "legs"
+    },
+    {
       "id": "corisco",
       "stack": 64,
       "kind": "item"
@@ -15,6 +50,20 @@
       "id": "empire_fragment",
       "stack": 16,
       "kind": "item"
+    },
+    {
+      "id": "felt_shoes",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "feet"
+    },
+    {
+      "id": "fleece_vest",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "chest"
     },
     {
       "id": "ford_axe",
@@ -74,6 +123,13 @@
       "class": "harvest_tool"
     },
     {
+      "id": "iron_clogs",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "feet"
+    },
+    {
       "id": "iron_dagger",
       "stack": 1,
       "kind": "held3d"
@@ -114,6 +170,13 @@
       "kind": "item"
     },
     {
+      "id": "pot_helm",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "head"
+    },
+    {
       "id": "potion_life",
       "stack": 64,
       "kind": "item",
@@ -123,6 +186,41 @@
       "id": "quench_oil",
       "stack": 16,
       "kind": "item"
+    },
+    {
+      "id": "road_boots",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "feet"
+    },
+    {
+      "id": "road_coat",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "chest"
+    },
+    {
+      "id": "road_hat",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "head"
+    },
+    {
+      "id": "road_trousers",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "legs"
+    },
+    {
+      "id": "rope_shoes",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "feet"
     },
     {
       "id": "salt",
@@ -135,11 +233,46 @@
       "kind": "held3d"
     },
     {
+      "id": "scout_bandana",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "head"
+    },
+    {
+      "id": "scout_boots",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "feet"
+    },
+    {
+      "id": "scout_trousers",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "legs"
+    },
+    {
       "id": "scout_vest",
       "stack": 1,
       "kind": "armor",
       "class": "armor",
       "slot": "chest"
+    },
+    {
+      "id": "shepherd_cap",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "head"
+    },
+    {
+      "id": "shepherd_trousers",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "legs"
     },
     {
       "id": "short_sword",
@@ -366,6 +499,34 @@
       "id": "veiled_iron_ingot",
       "stack": 64,
       "kind": "held3d"
+    },
+    {
+      "id": "watch_boots",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "feet"
+    },
+    {
+      "id": "watch_cuirass",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "chest"
+    },
+    {
+      "id": "watch_greaves",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "legs"
+    },
+    {
+      "id": "watch_helm",
+      "stack": 1,
+      "kind": "armor",
+      "class": "armor",
+      "slot": "head"
     },
     {
       "id": "workpiece",

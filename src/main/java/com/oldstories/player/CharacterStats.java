@@ -18,7 +18,8 @@ import java.util.Map;
  * <li>{@code attack_speed} (% sobre a velocidade de ataque), {@code reach} (blocos a mais de alcance).
  * <li>{@code cast_speed}: conjuração = tempo × 100 / (100 + cast_speed).
  * <li>{@code dodge_fatigue_reduction} (% do acréscimo das esquivas seguidas que some), {@code dodge_distance} (%),
- * {@code dodge_cost_reduction} (stamina a menos no custo base da esquiva), {@code can_dodge} (maior que zero = o personagem
+ * {@code dodge_cost_reduction} (stamina a menos no custo base da esquiva), {@code dodge_cost} (stamina a mais: o peso da armadura de
+ * ferro; entra descontado na redução, que fica negativa quando o peso ganha), {@code can_dodge} (maior que zero = o personagem
  * esquiva; vem da classe, {@link ClassDefinition#stats()}).
  * <li>{@code damage_<família>} e {@code attack_speed_<família>} (%) e {@code effect_*_<família>}
  * ({@code WeaponEffect.boosted}): só com aquela família de arma (maestrias).
@@ -70,6 +71,10 @@ public record CharacterStats(Map<String, Float> values) {
             }
         }
         equipment.forEach((k, v) -> out.merge(k, v, Float::sum));
+        float weight = out.getOrDefault("dodge_cost", 0F);
+        if (weight != 0F) {
+            out.merge("dodge_cost_reduction", -weight, Float::sum);
+        }
         float health = out.getOrDefault("max_health_percent", 0F);
         if (health != 0F) {
             out.computeIfPresent("max_health", (k, v) -> v * (1F + health / 100F));

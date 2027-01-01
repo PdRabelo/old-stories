@@ -142,6 +142,10 @@ def cumprir(pontos: dict[str, int], equipamento: dict, classe: str) -> dict[str,
             raise ArmaInvalida(f"{item} pede a classe {' ou '.join(classes)}; o personagem é {classe}")
         for a, n in req.get("attributes", {}).items():
             minimo[a] = max(minimo.get(a, 0), int(n) - BASE_ATRIBUTO)
+        algum = req.get("any", {})                                             # "um ou outro": paga o que está mais perto
+        if algum:
+            a = max(algum, key=lambda k: pontos.get(k, 0) - int(algum[k]))
+            minimo[a] = max(minimo.get(a, 0), int(algum[a]) - BASE_ATRIBUTO)
     if all(pontos.get(a, 0) >= n for a, n in minimo.items()):
         return pontos
     if sum(n for n in minimo.values() if n > 0) > sum(pontos.values()):

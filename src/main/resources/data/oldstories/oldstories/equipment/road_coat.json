@@ -1,0 +1,16 @@
+{
+  "type": "armor",
+  "slot": "chest",
+  "tier": 2,
+  "stats": {
+    "defense": 2,
+    "resistance": 7,
+    "max_mana": 10
+  },
+  "requires": {
+    "attributes": {
+      "intelligence": 10
+    }
+  },
+  "durability": 400
+}

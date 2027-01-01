@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "oldstories:item/fleece_vest"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "oldstories:broken": 1
+      },
+      "model": "oldstories:item/broken/fleece_vest"
+    }
+  ]
+}

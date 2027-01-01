@@ -48,6 +48,9 @@ public final class ItemCard {
             "max_health_percent", "combat_health_regen", "damage_below_half", "damage_below_quarter",
             "attack_speed_below_quarter", "block_cost_reduction", "guard_break_reduction");
 
+    /** Números em que mais é pior: a comparação com a peça vestida aponta ao contrário. */
+    public static final Set<String> COSTS = Set.of("dodge_cost", "block_cost");
+
     private static boolean plain;
 
     private static boolean isOurs(ItemStack stack) {

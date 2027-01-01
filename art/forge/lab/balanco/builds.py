@@ -12,6 +12,7 @@ jogo.
 from __future__ import annotations
 
 import copy
+import functools
 import json
 import math
 from dataclasses import dataclass, field
@@ -107,10 +108,29 @@ def pontos_de(p: Persona, nivel: int) -> dict[str, int]:
 REFINO = 0
 
 
+#: o conjunto que todo mundo veste (`--armadura`): nada, "simples" ou "aco", na linha do atributo que mais pesa na build
+ARMADURA = ""
+CONJUNTOS = {"simples": {"strength": "barqueiro", "agility": "pastor", "dexterity": "pastor", "intelligence": "aprendiz"},
+             "aco": {"strength": "vigia", "agility": "batedor", "dexterity": "batedor", "intelligence": "estrada"}}
+
+
+@functools.cache
+def _pecas(conjunto: str) -> dict[str, str]:
+    from ...pixel.__main__ import all_names, load
+    return {m["slot"]: f"oldstories:{n}" for n in all_names() for m in [load(n).META] if m.get("set") == conjunto}
+
+
+def armadura(p: Persona) -> dict[str, str]:
+    if not ARMADURA:
+        return {}
+    linha = max(CONJUNTOS[ARMADURA], key=lambda a: Fraction(p.atributos.get(a, 0)))
+    return _pecas(CONJUNTOS[ARMADURA][linha])
+
+
 def equipamento(p: Persona, nivel: int) -> dict[str, str]:
     a = [x for x in p.armas if x["desde"] <= nivel][-1]
     com = lambda item: f"{item}+{REFINO}" if REFINO and G.regra_de_refino(G._equipamento(item) or {}) else item
-    return {k: com(v) for k, v in a.items() if k in ("mainhand", "offhand")}
+    return {k: com(v) for k, v in a.items() if k in ("mainhand", "offhand")} | {k: com(v) for k, v in armadura(p).items()}
 
 
 def passivas(ranks: dict[str, int]) -> dict[str, float]:

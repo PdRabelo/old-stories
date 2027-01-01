@@ -90,8 +90,9 @@ Outros campos de `META`: `name` (pt-br), `name_en`, `out`, `focus`, `silhouette`
 ## Armadura no corpo (`armor`)
 `worn()` devolve o Model de `armor.suit(id, slot)`, e cada caixa vai na parte que ela segue: `m.put("rarm", "manga", (x0, x1), (y0, y1), (z0, z1), tinta)`.
 Medidas do corpo, ossos e folgas no docstring de `armor.py`. O build gera `out/pixel/armor/<id>_card.png` (12 poses no jogador de referência) e
-`_close.png`, e acusa faces no mesmo plano. O install grava `geo/armor/` e `textures/armor/`. Exemplo: `items/scout_vest.py`. No jogo:
-`python -m forge lab foto armadura`.
+`_close.png`, e acusa faces no mesmo plano. O install grava `geo/armor/` e `textures/armor/`. Exemplo: `items/scout_vest.py`. Tintas e partes prontas
+(couro, pano, lã, acolchoado, ferro; manga, perna, bota; o ícone da calça e do par de botas) em `items/_veste.py`. Peças com o mesmo `META["set"]` se veem juntas com
+`python -m forge.pixel conjunto <nome>`. `desc` e `desc_en` vão para o lang no install. No jogo: `python -m forge lab foto armadura` e `conjuntos`.
 
 ## Item 3D na mão (`held3d`)
 

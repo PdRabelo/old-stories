@@ -17,6 +17,7 @@
     python -m forge lab foto sorteio            o equipamento sorteado: a ficha, a mochila, a luz no chão
     python -m forge lab foto tempera            a Têmpera de Corisco: a arma na bigorna e as três batidas do jogador
     python -m forge lab foto armadura           a armadura no corpo: todos os lados, golpe, 1ª pessoa, mochila, chão, bancada
+    python -m forge lab foto conjuntos           os seis conjuntos de armadura: manequins, no corpo, na 1ª pessoa e na ficha
     python -m forge lab foto campeao_paga       o Campeão ajoelha e paga a XP e as moedas dele
     python -m forge lab foto conversa [--shaders]  a conversa: câmera, desfoque, gestos, dano, corredor, janelas (cópia do save ensaio)
     python -m forge lab foto camera_ombro       a câmera de ombro: a mira contra o olhar do servidor, paredes, andar
@@ -2283,12 +2284,12 @@ def armadura(e: Estudio) -> None:
     mede("1_sem_requisito", mouse=lugar(casa), ticks=8)
     mede("1_recusa", arrastar=[*lugar(casa), *lugar(38)], ticks=8)
     h.confere("sem AGI nem DES, não veste", em(PEITO) is None and PECA in e.itens().values(), e.itens())
-    e.como("oldstories attribute dexterity 3")
+    e.como("oldstories attribute dexterity 6")
     time.sleep(0.5)
     casa = next(k for k, v in e.itens().items() if v == PECA)
     mede("2_com_destreza", mouse=lugar(casa), ticks=8)
     mede("2_vestido", clique=[*lugar(casa), 1], ticks=12)
-    h.confere("com DES 3, o botão direito veste", em(PEITO) == PECA, e.itens())
+    h.confere("com DES 6, o botão direito veste", em(PEITO) == PECA, e.itens())
     mede("2_tirou", clique=[*lugar(38), 1], ticks=10)
     h.confere("e tira", em(PEITO) is None, e.itens())
     casa = next(k for k, v in e.itens().items() if v == PECA)
@@ -2366,10 +2367,58 @@ def armadura(e: Estudio) -> None:
     h.fim()
 
 
+def conjuntos(e: Estudio) -> None:
+    """Os seis conjuntos de armadura (docs/REFINO.md 6.3): em manequins, de frente e de costas; no corpo, andando, correndo e no golpe; na 1ª pessoa; e a
+    ficha de cada peça."""
+    from ..pixel.__main__ import all_names, load
+    h = _Hud(e)
+    j, K = e.j, h.K
+    sets: dict[str, dict[str, str]] = {}
+    for n in all_names():
+        meta = load(n).META
+        if meta.get("set"):
+            sets.setdefault(meta["set"], {})[meta["slot"]] = n
+    LUGAR = ("feet", "legs", "chest", "head")
+    for virado, nome in ((180, "frente"), (0, "costas"), (135, "lado")):
+        for i, pecas in enumerate(sets.values()):
+            itens = ",".join(f'{{id:"oldstories:{pecas[s]}",count:1}}' for s in LUGAR)
+            e.cmd(f'summon armor_stand {i * 1.5 - 3.25} 121 5.5 {{Tags:["manequim"],ShowArms:1b,NoBasePlate:1b,Rotation:[{virado}f,0f],ArmorItems:[{itens}]}}')
+        e.medir(f"0_{nome}", olhar=[0.5, 122.1, 5.5], camera="first_person", janela=[1920, 1080], fov=65, limpo=True, ticks=30)
+        e.cmd("kill @e[tag=manequim]")
+    for c in ("class set oldstories:warrior", "setlevel 12", "coins set 0"):
+        e.como(f"oldstories {c}")
+    for a in ("strength", "agility", "dexterity", "intelligence"):
+        e.como(f"oldstories attribute {a} 12")
+    e.cmd("effect give @a minecraft:resistance infinite 255 true")
+    cam = dict(olhar=[0.5, 121.0, 12.0], limpo=True, fov=50)
+    volta = lambda: e.cmd(f"tp {j} 0.5 121 0.5 0 0")
+    for nome, pecas in sets.items():
+        e.cmd(f"clear {j}")
+        e.cmd(f"give {j} oldstories:{'scorched_staff' if nome in ('aprendiz', 'estrada') else 'iron_mace'}")
+        for s in LUGAR:
+            e.cmd(f"item replace entity {j} armor.{s} with oldstories:{pecas[s]}")
+        volta()
+        e.medir(f"1_{nome}_costas", camera="third_person_back", ticks=14, **cam)
+        e.medir(f"1_{nome}_correndo", teclas=["key.forward", "key.sprint"], ticks=9, **cam)
+        e.medir(f"1_{nome}_para", teclas=[], ticks=4, **cam)
+        volta()
+        e.medir(f"1_{nome}_frente", camera="third_person_front", ticks=10, **cam)
+        e.medir(f"1_{nome}_agachado", teclas=["key.sneak"], ticks=8, **cam)
+        e.medir(f"1_{nome}_solta", teclas=[], ticks=5, camera="first_person", olhar=[0.5, 122.4, 12.0], fov=70)
+        e.medir(f"1_{nome}_1a", clicar=["key.attack"], ticks=5, olhar=[0.5, 122.4, 12.0], fov=70)
+        time.sleep(0.6)
+        vestido = {k: v for k, v in e.itens().items() if k >= 100}
+        h.confere(f"{nome}: as quatro peças ficam no corpo", sorted(vestido.values()) == sorted(pecas.values()), vestido)
+        m = e.medir(f"2_{nome}_ficha", clicar=[K + "backpack"], limpo=False, ticks=14)
+        e.medir(f"2_{nome}_ficha", mouse=m["caderno"]["lugar_38"], ticks=8)
+        e.medir(f"2_{nome}_fecha", fechar=True, ticks=3)
+    h.fim()
+
+
 CENAS = {"campeao_fim": campeao_fim, "camera_ombro": camera_ombro, "teclas_luta": teclas_luta, "duas_skills": duas_skills, "lugares": lugares, "caderno": caderno, "pagina_teclas": pagina_teclas, "hud": hud,
          "hud_mago": hud_mago, "estados": estados, "cajados": cajados, "gestos": gestos, "telas": telas, "conversa": conversa, "refino": refino,
          "ferraria": ferraria, "corisco": corisco, "sorteio": sorteio, "campeao_paga": campeao_paga, "tempera": tempera,
-         "armadura": armadura}
+         "armadura": armadura, "conjuntos": conjuntos}
 
 
 # As cenas que pedem um mundo de verdade em volta: o save de run-server/ de que se faz uma cópia (o do usuário não é aberto).

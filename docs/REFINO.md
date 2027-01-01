@@ -1,7 +1,8 @@
 # Refino, sorte nos itens e armaduras
 
-> **Estado (2026-12-31): R1 a R4 e a peça piloto de armadura (R5) estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. As três
-> linhas de armadura (6.2) são desenho aprovado em linhas gerais: esperam o parecer da peça piloto. **Nenhum mob solta equipamento, Corisco ou Fragmento**: de onde eles caem é decisão do usuário, mais tarde. A ordem está na seção 8 e o roteiro de teste na 9.
+> **Estado (2027-01-01): R1 a R5 estão no jogo**, conferidas por foto no laboratório; falta o teste do usuário. A R5 tem os seis conjuntos de armadura (24
+> peças). **Nenhum mob solta equipamento, Corisco ou Fragmento**: de onde eles caem é decisão do usuário, mais tarde. Por isso o dano dos mobs ainda
+> **não** subiu (6.2). A ordem está na seção 8 e o roteiro de teste na 9.
 
 **Decidido pelo usuário em 2026-12-31:**
 1. **Corisco** refina os tiers 0 a 3. Tiers 4 e 5 pedem a **Brasa Funda**, a criar. **Nada do Véu** em equipamento antes de níveis muito mais altos; a Espada Curta de Ferro Velado (tier 2) foi apagada.
@@ -207,31 +208,49 @@ misturar peças; quem mistura paga dois requisitos.
 
 | Linha | Pede | Conjunto simples | Conjunto de aço | O que dá e o que tira |
 |---|---|---|---|---|
-| Ferro e placa | FOR | 14 defesa, 4 resistência | 20 e 6 | cada peça encarece a esquiva em 3% |
-| Couro | AGI ou DES | 8 defesa, 6 resistência | 12 e 9 | recuperação de stamina |
-| Pano | INT | 4 defesa, 12 resistência | 6 e 18 | mana |
+| Ferro e placa | FOR 3, depois 6 | 14 defesa, 4 resistência | 20 e 6 | cada peça encarece a esquiva em 1 de stamina (3%) |
+| Couro | AGI ou DES 3, depois 6 | 8 defesa, 6 resistência | 12 e 9 | +2 e +4 de fôlego por segundo |
+| Pano | INT 3, depois 10 | 4 defesa, 12 resistência | 6 e 18 | +10 e +20 de mana |
 
 O peito leva 40% do conjunto, as pernas 30%, cabeça e pés 15% cada. Para quem tem 10 de defesa, o conjunto simples de ferro corta 11% do dano físico;
 o de couro, 7%; o de pano, 4%.
 
-**Atenção:** todos os mobs foram medidos com o jogador **sem armadura**. Quando elas entrarem, o dano dos mobs sobe junto, no mesmo lote do laboratório.
+**Em luta** (2027-01-01, jogador médio, mesmas sementes, o conjunto da linha do personagem: `forge lab balanco ... --armadura simples|aco`):
+
+| | Sem armadura | Conjunto simples | Conjunto de aço |
+|---|---|---|---|
+| Vida perdida nos mobs dos níveis 2 a 4 | 26 a 49% | 25 a 45% | |
+| Vida perdida, Vigia do Sepulcro (nível 8) | 65% | 58% | 57% |
+| Vitória contra o Campeão, nível 20 (cinco builds da árvore, 50 lutas) | 50% | | 76% |
+| O mesmo, com 10% a mais de dano na luta toda | | | 58% |
+
+- A duração das lutas não muda. Em mob comum a armadura é uma folga pequena; no Campeão ela decide muita luta.
+- **O dano dos mobs ainda não subiu.** Todos foram medidos sem armadura, e hoje ninguém tem de onde tirar uma: subir agora só deixaria o jogo mais difícil.
+  Quando o usuário decidir de onde elas caem, o Campeão ganha uns **10%** (dano 42 → 46, sombra 40 → 44, soldados 34 → 37; variante `com_armadura` em
+  `variantes_mob.json`). Nos mobs comuns a diferença é pequena: medir de novo antes de mexer. São 50 lutas por caso, margem de uns 14 pontos para cada lado.
 
 ### 6.3 O visual no Ato 1 (régua: as armas do vau)
 | Linha | Primeiro conjunto | Segundo conjunto |
 |---|---|---|
-| FOR | **Ferragens de Barqueiro:** gibão grosso com aro de barril no peito, panela batida de elmo | **Placas de Vigia:** aço fosco, remendo de outra cor num ombro |
-| AGI/DES | **Couro de Batedor:** colete amarrado, bandana, botas de cano mole | **Couro de Caçador:** pele de lobo no ombro, capuz curto |
-| INT | **Roupa de Aprendiz:** túnica de lã com a manga chamuscada, capuz | **Manto de Estrada:** pano encerado, bolsos cheios de papel, cachecol |
+| FOR | **Ferragens de Barqueiro:** meio barril apertado por dois aros, panela de elmo, a tampa no joelho, tamancos ferrados | **Placas de Vigia:** aço fosco, um ombro de latão de outro dono, a lanterna da ronda no quadril |
+| AGI/DES | **Pelego de Pastor:** pelego amarrado com barbante, gorro de tricô, alpargatas | **Couro de Batedor:** o colete feito de sela, lenço da manta do cavalo, perneira, uma espora só |
+| INT | **Roupa de Aprendiz:** túnica com a manga queimada, capuz com a pena, meias trocadas | **Manto de Estrada:** pano encerado, cachecol mostarda, chapéu mole, o canudo de mapas na coxa |
 
-**A peça piloto (pronta, 2026-12-31): o Colete de Batedor** (`scout_vest`, ficha em `art/forge/fichas/item_scout_vest.md`). Couro de uma sela que ficou sem
-cavalo: a aba num ombro só, o loro de cinto, a manta enrolada nas costas. Defesa 3, resistência 2, +1 de fôlego por segundo; pede AGI 3 **ou** DES 3.
+**Parecer do usuário sobre a peça piloto** (Colete de Batedor, 2026-12-31): gostou da ombreira; "um pouquinho gordo demais"; "está no nível do Ato 1, mas não
+no nível mais básico". Por isso o Batedor virou o **segundo** conjunto de couro, e o primeiro é um mais simples, o de Pastor. O Couro de Caçador que estava
+na proposta saiu do Ato 1.
 
-- **O caminho:** a peça é um arquivo da forja (`kind="armor"`, `forge/pixel/armor.py`), com uma caixa por osso do corpo. O jogo veste pelo lugar de
-  armadura dele e a GeckoLib encaixa cada osso na parte já animada (`WornArmorItem`, `WornArmorRenderer`). Os números são os do JSON de equipamento; do
-  Minecraft não vem nenhum.
+- **Rente ao corpo:** a roupa que dá a volta no corpo passa dele no máximo 1 px, e quase sempre 0,3 a 0,6; só um detalhe por peça sai mais (a aba, a manta, a
+  lanterna). `test_armadura.py` confere.
+- **O caminho:** cada peça é um arquivo da forja (`kind="armor"`, `set="<conjunto>"`, `forge/pixel/armor.py`; tintas em `items/_veste.py`), com uma caixa por osso
+  do corpo. O jogo veste pelo lugar de armadura dele e a GeckoLib encaixa cada osso na parte já animada (`WornArmorItem`, `WornArmorRenderer`). Os números são os
+  do JSON de equipamento; do Minecraft não vem nenhum.
+- **Ver um conjunto inteiro:** `python -m forge.pixel conjunto batedor` (de `art/`).
 - **1ª pessoa:** a manga acompanha o braço no golpe e aparece na mão vazia.
-- **Requisito "um ou outro":** `"requires": {"any": {"agility": 3, "dexterity": 3}}`.
-- **Conferir:** `python -m forge lab foto armadura`.
+- **Requisito "um ou outro":** `"requires": {"any": {"agility": 6, "dexterity": 6}}`.
+- **Peso do ferro:** `"dodge_cost": 1` (stamina a mais na esquiva). Na ficha sai em vermelho, e a comparação com a peça vestida aponta ao contrário.
+- **Fichas:** `art/forge/fichas/item_{ferragens_barqueiro,pelego_pastor,roupa_aprendiz,placas_vigia,couro_batedor,manto_estrada}.md`.
+- **Conferir no jogo:** `python -m forge lab foto armadura` e `conjuntos`.
 
 ## 7. Em aberto
 - De onde caem equipamento, Corisco e Fragmento, e quanto disso o jogador acha por hora (decisão 5).
@@ -243,7 +262,7 @@ cavalo: a aba num ombro só, o loro de cinto, a manta enrolada nas costas. Defes
 | R2 | Drusa de Corisco: ponto de coleta, mineração nível 1, nasce nos cumes e onde cai raio | **feita 2026-12-31**, aguarda o teste no jogo |
 | R3 | Sorteio de qualidade e bônus, ficha do item e luz no chão (os drops dos mobs saíram a pedido do usuário) | **feita 2026-12-31**, aguarda o teste no jogo |
 | R4 | A Têmpera de Corisco do jogador ferreiro | **feita 2026-12-31**, aguarda o teste no jogo |
-| R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto | **piloto feito 2026-12-31**, aguarda o parecer do usuário; as linhas vêm depois |
+| R5 | Peça piloto de armadura; depois as três linhas, com o dano dos mobs revisto | **as 24 peças feitas 2027-01-01**, aguardam o teste no jogo; o dano dos mobs está medido e espera existir de onde tirar armadura |
 
 ## 9. Testar no jogo
 Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstories:empire_fragment 16`, `/oldstories coins add 3000`.
@@ -266,8 +285,10 @@ Compilar servidor e cliente. `/give @s oldstories:corisco 99`, `/give @s oldstor
     entender, sem ninguém dizer, quando bater e o que a batida ganhou? O tempo do anel está fácil ou difícil demais?
 13. Com o nível em 4 e depois em 15 numa peça +7: dá para ver que falta nível?
 14. Com outro jogador: ele põe a arma na bigorna, você refina, e ela volta para ele?
-15. **O Colete de Batedor:** `/give @s oldstories:scout_vest` (pede AGI 3 ou DES 3). Passe o mouse nele na mochila, vista, e olhe em 3ª pessoa: andando,
-    correndo, agachado, em cada golpe, a cavalo. Na 1ª pessoa, a aba do ombro atrapalha a vista no golpe? Com a sua skin e com capa, algo atravessa?
+15. **Os conjuntos:** estão na aba do mod no criativo, ou por `/give @s oldstories:<id>`. Dos mais básicos: `pot_helm barrel_jack boatman_trousers iron_clogs`,
+    `shepherd_cap fleece_vest shepherd_trousers rope_shoes`, `apprentice_hood apprentice_tunic apprentice_breeches felt_shoes`. Do segundo degrau:
+    `watch_helm watch_cuirass watch_greaves watch_boots`, `scout_bandana scout_vest scout_trousers scout_boots`, `road_hat road_coat road_trousers road_boots`.
+    Em 3ª pessoa: andando, correndo, agachado, em cada golpe, a cavalo. Com a sua skin e com capa, algo atravessa?
 
 Comandos (GM): `/oldstories refine open | set <n> | break | roll [common|fine|excellent|masterwork]`. No laboratório, `/lab refino <0–100>` fixa o sorteio e `forge lab balanco ... --refino N` luta com
 todas as armas em +N.

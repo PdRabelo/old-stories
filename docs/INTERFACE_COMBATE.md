@@ -180,7 +180,7 @@ O que precisa de cuidado:
 - Save antigo: o que estava na hotbar vai para a mochila; o que não couber fica numa lista de sobra, nunca no chão.
 
 ### 5.2 Falta conteúdo
-O mod tem armas, escudo, cajados e **uma peça de armadura**, o Colete de Batedor (peito, 2026-12-31, `docs/REFINO.md` 6.3). Não existe amuleto nem anel: 6 dos 9
+O mod tem armas, escudo, cajados e **seis conjuntos de armadura** (cabeça, peito, pernas e pés; 2027-01-01, `docs/REFINO.md` 6.3). Não existe amuleto nem anel: 6 dos 9
 lugares nascem vazios.
 
 ## 6. A cara das telas

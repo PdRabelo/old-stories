@@ -11,6 +11,7 @@ Regras da montagem:
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -210,7 +211,7 @@ def rodar(nome: str, espera_s: float = 4 * 3600, progresso: bool = True, desliga
         anterior = None
         while time.time() < fim:
             estado = sv.cmd("lab estado")
-            if f"lote {nome} {total}/{total}" in estado:
+            if re.search(rf"\b{re.escape(nome)}:? {total}/{total}\b", estado):      # o texto em volta muda com a língua do servidor
                 break
             if estado != anterior:
                 anterior, mudou = estado, time.time()

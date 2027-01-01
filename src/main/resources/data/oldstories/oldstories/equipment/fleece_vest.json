@@ -1,0 +1,17 @@
+{
+  "type": "armor",
+  "slot": "chest",
+  "tier": 1,
+  "stats": {
+    "defense": 3,
+    "resistance": 2,
+    "stamina_regen": 1
+  },
+  "requires": {
+    "any": {
+      "agility": 3,
+      "dexterity": 3
+    }
+  },
+  "durability": 250
+}

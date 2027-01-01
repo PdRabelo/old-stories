@@ -11,7 +11,7 @@
 
     --lote NOME  --personas a,b  --niveis novato,medio,bom  --sementes N  --arena A  --contra LOTE (antes e depois)
     --restritos A,B (lotes do jogo restrito na página)  --nota "texto" (um aviso no alto da página)
-    --tipos so,sem,corpo  --abrir  --refino N (todas as armas em +N; docs/REFINO.md)
+    --tipos so,sem,corpo  --abrir  --refino N (todas as armas em +N; docs/REFINO.md)  --armadura simples|aco (REFINO.md 6.2)
     chefe: --partes principais,extras,niveis,oraculo,variantes  --variantes a,b (variantes_mob.json)  --ver (só a ficha e a página)
            --contra LOTE (antes)  --achados ARQ (um achado por linha, no alto da página)
 """
@@ -31,7 +31,7 @@ def _linhas(arq: str | None) -> list[str] | None:
 
 
 OPCOES = ("--lote", "--personas", "--niveis", "--sementes", "--arena", "--contra", "--restritos", "--tipos", "--nota",
-          "--partes", "--variantes", "--achados", "--refino")
+          "--partes", "--variantes", "--achados", "--refino", "--armadura")
 
 
 def main(args: list[str]) -> int:
@@ -41,7 +41,7 @@ def main(args: list[str]) -> int:
     from . import medidas as MD
     cmd = args[0] if args and not args[0].startswith("--") else "ver"
     valores = {_op(args, o) for o in OPCOES}
-    B.REFINO = int(_op(args, "--refino", 0))
+    B.REFINO, B.ARMADURA = int(_op(args, "--refino", 0)), _op(args, "--armadura", "")
     soltos = [a for a in args[1:] if not a.startswith("--") and a not in valores]
     if cmd == "personas":
         for n in [int(x) for x in soltos] or [3, 5, 8, 15]:

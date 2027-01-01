@@ -1,0 +1,16 @@
+{
+  "type": "armor",
+  "slot": "legs",
+  "tier": 2,
+  "stats": {
+    "defense": 2,
+    "resistance": 5,
+    "max_mana": 5
+  },
+  "requires": {
+    "attributes": {
+      "intelligence": 10
+    }
+  },
+  "durability": 400
+}

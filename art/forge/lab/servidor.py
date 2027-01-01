@@ -175,7 +175,7 @@ class ServidorLab:
         fim = time.time() + espera
         while time.time() < fim:
             resposta = self.cmd("lab estado")
-            if "passadas ativas 0" in resposta:
+            if "passadas ativas 0" in resposta or "lab: 0 runs" in resposta:
                 return
             time.sleep(intervalo)
         raise TimeoutError("as passadas não terminaram a tempo")

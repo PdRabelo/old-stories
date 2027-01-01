@@ -1,0 +1,16 @@
+{
+  "type": "armor",
+  "slot": "chest",
+  "tier": 2,
+  "stats": {
+    "defense": 8,
+    "resistance": 2,
+    "dodge_cost": 1
+  },
+  "requires": {
+    "attributes": {
+      "strength": 6
+    }
+  },
+  "durability": 400
+}

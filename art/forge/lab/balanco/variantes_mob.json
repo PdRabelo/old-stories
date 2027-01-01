@@ -19,6 +19,18 @@
           "$tira": true
         }
       }
+    },
+    "com_armadura": {
+      "porque": "Todo o dano da luta 10% maior: o que devolve a dificuldade quando o jogador veste o conjunto de aço (docs/REFINO.md 6.2).",
+      "valores": {
+        "damage": 46.2
+      },
+      "sombra": {
+        "damage": 44.0
+      },
+      "soldado": {
+        "damage": 37.4
+      }
     }
   }
 }

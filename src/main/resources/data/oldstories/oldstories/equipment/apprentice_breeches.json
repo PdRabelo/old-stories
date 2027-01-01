@@ -1,0 +1,15 @@
+{
+  "type": "armor",
+  "slot": "legs",
+  "tier": 1,
+  "stats": {
+    "defense": 1,
+    "resistance": 3
+  },
+  "requires": {
+    "attributes": {
+      "intelligence": 3
+    }
+  },
+  "durability": 250
+}

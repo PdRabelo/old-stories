@@ -59,9 +59,10 @@ public final class CombatRules {
                 Codec.FLOAT.optionalFieldOf("fatigue_step", DEFAULT.fatigueStep).forGetter(Dodge::fatigueStep)
         ).apply(i, Dodge::new));
 
-        /** O custo base com {@code reduction} de stamina a menos ({@code dodge_cost_reduction}, o Fôlego no rank 5). */
+        /** O custo base com {@code reduction} de stamina a menos ({@code dodge_cost_reduction}, o Fôlego no rank 5);
+         *  negativa = a mais (o peso da armadura de ferro). */
         public float costFor(float reduction) {
-            return Math.max(0F, cost - Math.max(0F, reduction));
+            return Math.max(0F, cost - reduction);
         }
     }
 

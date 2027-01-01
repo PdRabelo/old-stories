@@ -4,6 +4,7 @@ O arquivo do item dá `build()` (o ícone, como em qualquer item) e `worn()`, qu
 Cada caixa vai no osso da parte do corpo que ela segue; o jogo encaixa o osso na parte já animada (andar, golpe, agachar, 1ª pessoa).
 
     python -m forge.pixel build <id>        ícone + out/pixel/armor/<id>_card.png (o jogador de referência em várias poses) + QA
+    python -m forge.pixel conjunto <nome>   as peças com o mesmo META set="<nome>" juntas no corpo: out/pixel/armor/conjunto_<nome>.png
     python -m forge.pixel install <id>      geo/armor/<id>.geo.json, textures/armor/<id>.png, o ícone e o registro
 
 Espaço de autoria, em pixels do modelo: +Y para cima, o jogador olha para -Z, +X é o lado DIREITO dele, pés em y = 0.
@@ -130,19 +131,19 @@ SHOTS = [("frente", 0, 8, REST), ("frente, 3/4", 35, 14, REST), ("costas", 180, 
          ("golpe", 20, 12, SWING), ("golpe, costas", 160, 18, SWING), ("agachado", -40, 12, SNEAK), ("de cima", 150, 55, REST)]
 
 
-def draw(geo, tex, k, at, yaw, pitch, size, scale, center, skin, body, alone=False, flat=False):
-    texa = np.asarray(tex.convert("RGBA"), float)
-    th, tw = texa.shape[:2]
-    big = {n: (r, p * k, s) for n, (r, p, s) in at.items()}
-
+def draw(pieces, at, yaw, pitch, size, scale, center, skin, body, alone=False, flat=False):
+    """O jogador numa pose, com as peças [(geo, textura, k)] vestidas."""
     def over(img, zb, cam):
-        for P, UV, n, _ in R.build_triangles(geo, big):
-            lit = 1.0 if flat else min(1.0, 0.4 + 0.6 * (max(0.0, n @ R._L0) + max(0.0, n @ R._L1)))
+        for geo, tex, k in pieces:
+            texa = np.asarray(tex.convert("RGBA"), float)
+            th, tw = texa.shape[:2]
+            for P, UV, n, _ in R.build_triangles(geo, {b: (r, p * k, s) for b, (r, p, s) in at.items()}):
+                lit = 1.0 if flat else min(1.0, 0.4 + 0.6 * (max(0.0, n @ R._L0) + max(0.0, n @ R._L1)))
 
-            def color(u, v, lit=lit):
-                t = texa[np.clip(np.floor(v - 1e-4), 0, th - 1).astype(int), np.clip(np.floor(u - 1e-4), 0, tw - 1).astype(int)]
-                return t[..., :3] * lit, t[..., 3] / 255.0
-            R.raster_into(img, zb, cam.project(P / k), UV, color)
+                def color(u, v, lit=lit, texa=texa, th=th, tw=tw):
+                    t = texa[np.clip(np.floor(v - 1e-4), 0, th - 1).astype(int), np.clip(np.floor(u - 1e-4), 0, tw - 1).astype(int)]
+                    return t[..., :3] * lit, t[..., 3] / 255.0
+                R.raster_into(img, zb, cam.project(P / k), UV, color)
     return R.render(body, skin, at, R.Camera(yaw, pitch, scale, center, size), over=over, ground=not alone,
                     only=set() if alone else None, flat=flat)
 
@@ -158,7 +159,7 @@ def _overlaps(geo, k):
                 for ax in range(3):
                     o = [x for x in range(3) if x != ax]
                     w = [min(a1[x], b1[x]) - max(a0[x], b0[x]) for x in o]
-                    if min(w) < 0.26 * k:
+                    if min(w) < 0.08 * k:
                         continue
                     for side, a, b in (("-", a0, b0), ("+", a1, b1)):
                         if abs(a[ax] - b[ax]) < 0.02 * k:
@@ -189,9 +190,9 @@ def build(name, mod, icon):
     for bone, i, j, face in _overlaps(geo, m.k):
         errors.append(f"faces no mesmo plano: {names[bone][i]} e {names[bone][j]} ({face})")
     skin, body = _skin(), player()
-    shots = [R.label(draw(geo, tex, m.k, at, yaw, pitch, (250, 330), 9.2, (0, 16, 0), skin, body), text)
+    shots = [R.label(draw([(geo, tex, m.k)], at, yaw, pitch, (250, 330), 9.2, (0, 16, 0), skin, body), text)
              for text, yaw, pitch, at in SHOTS]
-    far = [draw(geo, tex, m.k, at, yaw, pitch, (64, 84), 2.3, (0, 16, 0), skin, body) for _, yaw, pitch, at in SHOTS[:8]]
+    far = [draw([(geo, tex, m.k)], at, yaw, pitch, (64, 84), 2.3, (0, 16, 0), skin, body) for _, yaw, pitch, at in SHOTS[:8]]
     strip = Image.new("RGB", (250 * 6, 90), (236, 233, 240))
     for i, im in enumerate(far):
         strip.paste(im, (10 + i * 74, 3))
@@ -201,7 +202,29 @@ def build(name, mod, icon):
     card.paste(sheet, (0, 0))
     card.paste(strip, (0, sheet.height))
     card.save(OUT / f"{name}_card.png")
-    close = [R.label(draw(geo, tex, m.k, REST, yaw, 8, (620, 560), 32, (0, 18, 0), skin, body), text)
+    close = [R.label(draw([(geo, tex, m.k)], REST, yaw, 8, (620, 560), 32, (0, 18, 0), skin, body), text)
              for text, yaw in (("frente", 12), ("costas", 168))]
     R.sheet(close, 2).save(OUT / f"{name}_close.png")
     return errors, warnings, f"{len(m.cubes)} caixas, textura {tex.width}x{tex.height}"
+
+
+def outfit(name, pieces):
+    """O conjunto no corpo: seis poses grandes e os ícones. pieces = [(id, módulo, ícone)]."""
+    worn = []
+    for _, mod, _ in pieces:
+        m = mod.worn()
+        geo = R.Geo(m.geo_json())
+        worn.append((geo, m.paint_texture(geo)[0], m.k))
+    skin, body = _skin(), player()
+    shots = [R.label(draw(worn, at, yaw, pitch, (330, 440), 12.5, (0, 16, 0), skin, body), text)
+             for text, yaw, pitch, at in (SHOTS[1], SHOTS[3], SHOTS[0], SHOTS[2], SHOTS[7], SHOTS[6])]
+    sheet = R.sheet(shots, 3)
+    card = Image.new("RGB", (sheet.width, sheet.height + 110), (139, 139, 139))
+    card.paste(sheet, (0, 0))
+    for i, (_, _, icon) in enumerate(pieces):
+        card.paste(icon.resize((96, 96), Image.NEAREST), (8 + i * 110, sheet.height + 7), icon.resize((96, 96), Image.NEAREST))
+        card.paste(icon, (480 + i * 40, sheet.height + 40), icon)
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / f"conjunto_{name}.png"
+    card.save(path)
+    return path, sum(len(w[0].bones[b]["cubes"]) for w in worn for b in w[0].order)

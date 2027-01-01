@@ -1,0 +1,16 @@
+{
+  "type": "armor",
+  "slot": "head",
+  "tier": 2,
+  "stats": {
+    "defense": 3,
+    "resistance": 1,
+    "dodge_cost": 1
+  },
+  "requires": {
+    "attributes": {
+      "strength": 6
+    }
+  },
+  "durability": 400
+}

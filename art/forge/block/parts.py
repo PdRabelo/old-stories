@@ -757,3 +757,66 @@ def rivets(m, bone, name, points, face="north", size=None, paint=None):
 def nails(m, bone, name, points, face="north", paint=None):
     """Pregos: rebites menores e escuros (cabeça de um passo, ferro quase preto)."""
     return rivets(m, bone, name, points, face, None, paint or surface("plain", IRON[:3]))
+
+
+# ============================================================================ redondo e recorte
+
+def round_solid(m, bone, name, a0, a1, r, paint, axis="y", center=(0.0, 0.0), sides=8):
+    """Disco ou cilindro maciço de 8 ou 16 lados: barras que passam pelo eixo, giradas em volta dele (vaso, prato,
+    volante, escudo). Cada barra encolhe 1/64 px a mais que a anterior, senão as faces chatas tremem.
+
+        corte     8 lados = 4 barras     16 lados = 8 barras
+         /##\\
+        ######    r em passos de meio passo da grade
+         \\##/
+    A pintura tem que sair da posição (wx, wy, wz), senão as barras mostram a emenda."""
+    s = g(m)
+    half = q(m, 2 * r * math.tan(math.pi / sides)) / 2
+    r = round(r * 2 / s) * s / 2
+    ai = "xyz".index(axis)
+    other = [i for i in range(3) if i != ai]
+    piv = [0.0, 0.0, 0.0]
+    piv[ai], piv[other[0]], piv[other[1]] = a0, center[0], center[1]
+    cubes = []
+    for i, ang in enumerate((0, 45) if sides == 8 else (0, 22.5, 45, -22.5)):
+        for j, (h1, h2) in enumerate(((r, half), (half, r))):
+            rot = [0, 0, 0]
+            rot[ai] = ang
+            cubes.append(_box_along(m, bone, f"{name}_{i}{j}", axis, a0, a1, (center[0] - h1, center[0] + h1),
+                                    (center[1] - h2, center[1] + h2), paint, pivot=tuple(piv), rot=tuple(rot),
+                                    inflate=-(2 * i + j) / 64.0))
+    return cubes
+
+
+def round_ring(m, bone, name, a0, a1, r, hole, paint, axis="y", center=(0.0, 0.0)):
+    """Anel maciço de 16 lados com furo redondo passante (mó, roda de pedra, aro): 16 blocos radiais de `hole` a `r`.
+
+          /####\\
+         ###  ###    o furo também é redondo; o meio de cada bloco é uma linha reta de texels
+          \\####/"""
+    half = q(m, 2 * r * math.tan(math.pi / 16)) / 2
+    ai = "xyz".index(axis)
+    other = [i for i in range(3) if i != ai]
+    piv = [0.0, 0.0, 0.0]
+    piv[ai], piv[other[0]], piv[other[1]] = a0, center[0], center[1]
+    cubes = []
+    for i, ang in enumerate((0, 22.5, 45, -22.5)):
+        for j, (b1, b2) in enumerate((((hole, r), (-half, half)), ((-r, -hole), (-half, half)),
+                                      ((-half, half), (hole, r)), ((-half, half), (-r, -hole)))):
+            n = 4 * i + j
+            rot = [0, 0, 0]
+            rot[ai] = ang
+            cubes.append(_box_along(m, bone, f"{name}_{n}", axis, a0, a1, (center[0] + b1[0], center[0] + b1[1]),
+                                    (center[1] + b2[0], center[1] + b2[1]), paint, pivot=tuple(piv), rot=tuple(rot), inflate=-(2 * i + j // 2) / 64.0))
+    return cubes
+
+
+def cutout(paint, keep):
+    """Recorta a pintura: some (alfa 0) onde keep(x, y, z) é falso. Serve à chapa fina de contorno curvo (lâmina,
+    barra de toalha, arcada vazada). A borda recortada não ganha parede: use em chapa de até 1 px ou com um miolo."""
+    def fn(c):
+        base = paint(c)
+        x, y, z = (np.asarray(np.broadcast_to(c[a], np.shape(c["X"])), float) for a in ("wx", "wy", "wz"))
+        return base._replace(alpha=np.where(keep(x, y, z), 1.0, 0.0))
+    fn._face = True
+    return fn

@@ -1138,5 +1138,10 @@
   "item.oldstories.road_trousers": "Road Trousers",
   "item.oldstories.road_trousers.desc": "More patch than trousers.",
   "item.oldstories.road_boots": "Road Boots",
-  "item.oldstories.road_boots.desc": "The sole gave up before the city."
+  "item.oldstories.road_boots.desc": "The sole gave up before the city.",
+  "block.oldstories.altar": "Stone Altar",
+  "block.oldstories.weapon_rack": "Weapon Rack",
+  "block.oldstories.millstone": "Millstone",
+  "block.oldstories.iron_safe": "Iron Safe",
+  "block.oldstories.potters_wheel": "Potter's Wheel"
 }

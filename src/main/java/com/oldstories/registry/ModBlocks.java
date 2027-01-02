@@ -23,6 +23,7 @@ import com.oldstories.block.BeamBlock;
 import com.oldstories.block.PieceMotion;
 import com.oldstories.block.ClimberBlock;
 import com.oldstories.block.ConnectedBlock;
+import com.oldstories.block.RowDisplayBlock;
 import com.oldstories.block.ForgeHearthBlock;
 import com.oldstories.block.CounterBlock;
 import com.oldstories.block.HarvestNodeBlock;
@@ -349,6 +350,10 @@ public final class ModBlocks {
                 double seatHeight = definition.has("seat_height") ? definition.get("seat_height").getAsDouble() : 0.45;
                 if (definition.has("corner") && definition.get("corner").getAsBoolean()) {
                     yield BLOCKS.register(id, () -> new CounterBlock(frozen, shapes, collision));
+                }
+                if (definition.has("row_layout")) {
+                    boolean centered = definition.get("row_layout").getAsString().equals("center");
+                    yield BLOCKS.register(id, () -> new RowDisplayBlock(frozen, shapes, collision, centered));
                 }
                 if (definition.has("states")) {                      // o braseiro de forja: calor e carvão
                     var looks = new ForgeHearthBlock.Looks(definition);

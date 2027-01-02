@@ -1138,5 +1138,10 @@
   "item.oldstories.road_trousers": "Calça de Estrada",
   "item.oldstories.road_trousers.desc": "Mais remendo do que calça.",
   "item.oldstories.road_boots": "Botas de Estrada",
-  "item.oldstories.road_boots.desc": "A sola abriu antes da cidade."
+  "item.oldstories.road_boots.desc": "A sola abriu antes da cidade.",
+  "block.oldstories.altar": "Altar de Pedra",
+  "block.oldstories.weapon_rack": "Cabide de Armas",
+  "block.oldstories.millstone": "Mó de Moinho",
+  "block.oldstories.iron_safe": "Cofre de Ferro",
+  "block.oldstories.potters_wheel": "Roda de Oleiro"
 }

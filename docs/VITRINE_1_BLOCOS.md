@@ -309,7 +309,7 @@ de fora ou da porta. É ele que diz ao jogador "aqui mora um ferreiro" antes de 
 - **Forma:** tábua com ganchos segurando tenaz, martelo, lima e ferradura. Silhuetas escuras sobre a madeira
   clara.
 
-#### Suporte de armas · `weapon_rack` · `connected` · P2
+#### Suporte de armas ✔ · `weapon_rack` · `connected` · P2
 - **Para quê:** frente da ferraria e quartel; mostra mercadoria.
 - **Forma:** cavalete de madeira com espadas e lanças em pé; emenda em fileira (left/middle/right).
 
@@ -364,7 +364,7 @@ fazer uma rosácea, um padrão `ctm` 3x3 redondo para a fachada da catedral.
 - **Forma:** banco longo de madeira escura, encosto alto com friso entalhado, pontas (left/right) com braço
   curvo. Dá para sentar.
 
-#### Altar · `altar` · `connected` · P1
+#### Altar ✔ · `altar` · `connected` · P1
 - **Forma:** bloco de cantaria com toalha bordada caindo pela frente (com o símbolo da Igreja), dois
   castiçais e um livro aberto.
 - **Cuidado:** a toalha é o ponto focal (branco com bordado em ouro velho).
@@ -476,7 +476,7 @@ fazer uma rosácea, um padrão `ctm` 3x3 redondo para a fachada da catedral.
 - **Ninho de galinheiro:** `nest_box`, `shape`. Caixote com palha e ovos.
 
 ### 3.8 Moinho (vento e água)
-- **Mó:** `millstone`, `shape`, P2. Pedra redonda grossa com sulcos radiais e furo no centro; deitada ou
+- **Mó ✔:** `millstone`, `shape`, P2. Pedra redonda grossa com sulcos radiais e furo no centro; deitada ou
   encostada.
 - **Engrenagem de madeira:** `wooden_gear`, `shape` de parede, P3. Roda dentada de madeira com cavilhas.
 

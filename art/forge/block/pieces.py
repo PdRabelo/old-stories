@@ -711,6 +711,10 @@ def definition_extra(meta, built):
         if kind != "connected" or meta.get("corner"):
             raise SystemExit(f"{meta.get('name')}: particles só em connected sem corner (o Java só tem esse)")
         out["particles"] = list(meta["particles"])
+    if meta.get("row_layout"):
+        out["row_layout"] = meta["row_layout"]
+        out["shapes"] = {state_key(meta, p, st): [built["models"][state_key(meta, p, st)]["boxes"]]
+                         for p in PARTS["connected"] for st in drawn_states(meta)}
     if meta.get("states"):
         out["states"] = {k: list(v) for k, v in meta["states"].items()}
         out["state_default"] = dict(meta["state_default"])
@@ -953,6 +957,21 @@ def card(name, built, meta):
             rows.append(ER.label(wall_row(name, built).render_scale(96, yaw=yaw, pitch=8, size=(700, 220),
                                                                     center=(48, 8, 8)),
                                  f"fileira de 6 na parede, {lbl} (arranjos sorteados como no jogo)"))
+    elif meta.get("row_layout"):
+        # Mesmo arranjo do RowDisplayBlock. Exibir as duas paridades e as chamas ? noite.
+        centered = meta["row_layout"] == "center"
+        for length in ((2, 5, 6) if centered else (6,)):
+            sc = S.Scene()
+            for i in range(length):
+                j = length - 1 - i
+                part = "left" if i == 0 else "right" if j == 0 else "middle"
+                index = ({0: 0, 1: 1, -1: 2}.get(j-i, 3 + min(i, j) % 3) if centered else i % 6)
+                info = md[state_key(meta, part, {"layout": str(index)})]
+                sc.model(info["model"], info["tex"], (i, 0, 0))
+            night = centered and length == 6
+            rows.append(ER.label(sc.render_fit(yaw=14, pitch=23, size=(720, 240),
+                                               bg=S.NIGHT if night else S.SKY, dim=.34 if night else 1),
+                                 f"fileira de {length}" + (", luz baixa" if night else "")))
     elif kind in PARTS:
         rows.append(ER.label(assembled(name, built, kind).render_fit(yaw=210, pitch=24, size=(520, 260)),
                              "conexão: sozinha | ponta-meio-ponta"))
@@ -963,7 +982,7 @@ def card(name, built, meta):
                                             f"{lbl} (giro {y})") for y in (45, 135, 225, 315)]))
     if meta.get("motion"):
         rows += MO.card_rows(built)
-    if meta.get("states"):
+    if meta.get("states") and not meta.get("row_layout"):
         rows += state_rows(name, built, meta)
     if meta.get("sway"):
         rows += SG.card_rows(built, meta) if meta.get("sag") else SW.card_rows(built, meta)

@@ -1,0 +1,364 @@
+{
+  "variants": {
+    "facing=north,part=single,layout=0": {
+      "model": "oldstories:block/piece/altar_single"
+    },
+    "facing=north,part=single,layout=1": {
+      "model": "oldstories:block/piece/altar_single_1"
+    },
+    "facing=north,part=single,layout=2": {
+      "model": "oldstories:block/piece/altar_single_2"
+    },
+    "facing=north,part=single,layout=3": {
+      "model": "oldstories:block/piece/altar_single_3"
+    },
+    "facing=north,part=single,layout=4": {
+      "model": "oldstories:block/piece/altar_single_4"
+    },
+    "facing=north,part=single,layout=5": {
+      "model": "oldstories:block/piece/altar_single_5"
+    },
+    "facing=north,part=left,layout=0": {
+      "model": "oldstories:block/piece/altar_left"
+    },
+    "facing=north,part=left,layout=1": {
+      "model": "oldstories:block/piece/altar_left_1"
+    },
+    "facing=north,part=left,layout=2": {
+      "model": "oldstories:block/piece/altar_left_2"
+    },
+    "facing=north,part=left,layout=3": {
+      "model": "oldstories:block/piece/altar_left_3"
+    },
+    "facing=north,part=left,layout=4": {
+      "model": "oldstories:block/piece/altar_left_4"
+    },
+    "facing=north,part=left,layout=5": {
+      "model": "oldstories:block/piece/altar_left_5"
+    },
+    "facing=north,part=middle,layout=0": {
+      "model": "oldstories:block/piece/altar_middle"
+    },
+    "facing=north,part=middle,layout=1": {
+      "model": "oldstories:block/piece/altar_middle_1"
+    },
+    "facing=north,part=middle,layout=2": {
+      "model": "oldstories:block/piece/altar_middle_2"
+    },
+    "facing=north,part=middle,layout=3": {
+      "model": "oldstories:block/piece/altar_middle_3"
+    },
+    "facing=north,part=middle,layout=4": {
+      "model": "oldstories:block/piece/altar_middle_4"
+    },
+    "facing=north,part=middle,layout=5": {
+      "model": "oldstories:block/piece/altar_middle_5"
+    },
+    "facing=north,part=right,layout=0": {
+      "model": "oldstories:block/piece/altar_right"
+    },
+    "facing=north,part=right,layout=1": {
+      "model": "oldstories:block/piece/altar_right_1"
+    },
+    "facing=north,part=right,layout=2": {
+      "model": "oldstories:block/piece/altar_right_2"
+    },
+    "facing=north,part=right,layout=3": {
+      "model": "oldstories:block/piece/altar_right_3"
+    },
+    "facing=north,part=right,layout=4": {
+      "model": "oldstories:block/piece/altar_right_4"
+    },
+    "facing=north,part=right,layout=5": {
+      "model": "oldstories:block/piece/altar_right_5"
+    },
+    "facing=south,part=single,layout=0": {
+      "model": "oldstories:block/piece/altar_single",
+      "y": 180
+    },
+    "facing=south,part=single,layout=1": {
+      "model": "oldstories:block/piece/altar_single_1",
+      "y": 180
+    },
+    "facing=south,part=single,layout=2": {
+      "model": "oldstories:block/piece/altar_single_2",
+      "y": 180
+    },
+    "facing=south,part=single,layout=3": {
+      "model": "oldstories:block/piece/altar_single_3",
+      "y": 180
+    },
+    "facing=south,part=single,layout=4": {
+      "model": "oldstories:block/piece/altar_single_4",
+      "y": 180
+    },
+    "facing=south,part=single,layout=5": {
+      "model": "oldstories:block/piece/altar_single_5",
+      "y": 180
+    },
+    "facing=south,part=left,layout=0": {
+      "model": "oldstories:block/piece/altar_left",
+      "y": 180
+    },
+    "facing=south,part=left,layout=1": {
+      "model": "oldstories:block/piece/altar_left_1",
+      "y": 180
+    },
+    "facing=south,part=left,layout=2": {
+      "model": "oldstories:block/piece/altar_left_2",
+      "y": 180
+    },
+    "facing=south,part=left,layout=3": {
+      "model": "oldstories:block/piece/altar_left_3",
+      "y": 180
+    },
+    "facing=south,part=left,layout=4": {
+      "model": "oldstories:block/piece/altar_left_4",
+      "y": 180
+    },
+    "facing=south,part=left,layout=5": {
+      "model": "oldstories:block/piece/altar_left_5",
+      "y": 180
+    },
+    "facing=south,part=middle,layout=0": {
+      "model": "oldstories:block/piece/altar_middle",
+      "y": 180
+    },
+    "facing=south,part=middle,layout=1": {
+      "model": "oldstories:block/piece/altar_middle_1",
+      "y": 180
+    },
+    "facing=south,part=middle,layout=2": {
+      "model": "oldstories:block/piece/altar_middle_2",
+      "y": 180
+    },
+    "facing=south,part=middle,layout=3": {
+      "model": "oldstories:block/piece/altar_middle_3",
+      "y": 180
+    },
+    "facing=south,part=middle,layout=4": {
+      "model": "oldstories:block/piece/altar_middle_4",
+      "y": 180
+    },
+    "facing=south,part=middle,layout=5": {
+      "model": "oldstories:block/piece/altar_middle_5",
+      "y": 180
+    },
+    "facing=south,part=right,layout=0": {
+      "model": "oldstories:block/piece/altar_right",
+      "y": 180
+    },
+    "facing=south,part=right,layout=1": {
+      "model": "oldstories:block/piece/altar_right_1",
+      "y": 180
+    },
+    "facing=south,part=right,layout=2": {
+      "model": "oldstories:block/piece/altar_right_2",
+      "y": 180
+    },
+    "facing=south,part=right,layout=3": {
+      "model": "oldstories:block/piece/altar_right_3",
+      "y": 180
+    },
+    "facing=south,part=right,layout=4": {
+      "model": "oldstories:block/piece/altar_right_4",
+      "y": 180
+    },
+    "facing=south,part=right,layout=5": {
+      "model": "oldstories:block/piece/altar_right_5",
+      "y": 180
+    },
+    "facing=west,part=single,layout=0": {
+      "model": "oldstories:block/piece/altar_single",
+      "y": 270
+    },
+    "facing=west,part=single,layout=1": {
+      "model": "oldstories:block/piece/altar_single_1",
+      "y": 270
+    },
+    "facing=west,part=single,layout=2": {
+      "model": "oldstories:block/piece/altar_single_2",
+      "y": 270
+    },
+    "facing=west,part=single,layout=3": {
+      "model": "oldstories:block/piece/altar_single_3",
+      "y": 270
+    },
+    "facing=west,part=single,layout=4": {
+      "model": "oldstories:block/piece/altar_single_4",
+      "y": 270
+    },
+    "facing=west,part=single,layout=5": {
+      "model": "oldstories:block/piece/altar_single_5",
+      "y": 270
+    },
+    "facing=west,part=left,layout=0": {
+      "model": "oldstories:block/piece/altar_left",
+      "y": 270
+    },
+    "facing=west,part=left,layout=1": {
+      "model": "oldstories:block/piece/altar_left_1",
+      "y": 270
+    },
+    "facing=west,part=left,layout=2": {
+      "model": "oldstories:block/piece/altar_left_2",
+      "y": 270
+    },
+    "facing=west,part=left,layout=3": {
+      "model": "oldstories:block/piece/altar_left_3",
+      "y": 270
+    },
+    "facing=west,part=left,layout=4": {
+      "model": "oldstories:block/piece/altar_left_4",
+      "y": 270
+    },
+    "facing=west,part=left,layout=5": {
+      "model": "oldstories:block/piece/altar_left_5",
+      "y": 270
+    },
+    "facing=west,part=middle,layout=0": {
+      "model": "oldstories:block/piece/altar_middle",
+      "y": 270
+    },
+    "facing=west,part=middle,layout=1": {
+      "model": "oldstories:block/piece/altar_middle_1",
+      "y": 270
+    },
+    "facing=west,part=middle,layout=2": {
+      "model": "oldstories:block/piece/altar_middle_2",
+      "y": 270
+    },
+    "facing=west,part=middle,layout=3": {
+      "model": "oldstories:block/piece/altar_middle_3",
+      "y": 270
+    },
+    "facing=west,part=middle,layout=4": {
+      "model": "oldstories:block/piece/altar_middle_4",
+      "y": 270
+    },
+    "facing=west,part=middle,layout=5": {
+      "model": "oldstories:block/piece/altar_middle_5",
+      "y": 270
+    },
+    "facing=west,part=right,layout=0": {
+      "model": "oldstories:block/piece/altar_right",
+      "y": 270
+    },
+    "facing=west,part=right,layout=1": {
+      "model": "oldstories:block/piece/altar_right_1",
+      "y": 270
+    },
+    "facing=west,part=right,layout=2": {
+      "model": "oldstories:block/piece/altar_right_2",
+      "y": 270
+    },
+    "facing=west,part=right,layout=3": {
+      "model": "oldstories:block/piece/altar_right_3",
+      "y": 270
+    },
+    "facing=west,part=right,layout=4": {
+      "model": "oldstories:block/piece/altar_right_4",
+      "y": 270
+    },
+    "facing=west,part=right,layout=5": {
+      "model": "oldstories:block/piece/altar_right_5",
+      "y": 270
+    },
+    "facing=east,part=single,layout=0": {
+      "model": "oldstories:block/piece/altar_single",
+      "y": 90
+    },
+    "facing=east,part=single,layout=1": {
+      "model": "oldstories:block/piece/altar_single_1",
+      "y": 90
+    },
+    "facing=east,part=single,layout=2": {
+      "model": "oldstories:block/piece/altar_single_2",
+      "y": 90
+    },
+    "facing=east,part=single,layout=3": {
+      "model": "oldstories:block/piece/altar_single_3",
+      "y": 90
+    },
+    "facing=east,part=single,layout=4": {
+      "model": "oldstories:block/piece/altar_single_4",
+      "y": 90
+    },
+    "facing=east,part=single,layout=5": {
+      "model": "oldstories:block/piece/altar_single_5",
+      "y": 90
+    },
+    "facing=east,part=left,layout=0": {
+      "model": "oldstories:block/piece/altar_left",
+      "y": 90
+    },
+    "facing=east,part=left,layout=1": {
+      "model": "oldstories:block/piece/altar_left_1",
+      "y": 90
+    },
+    "facing=east,part=left,layout=2": {
+      "model": "oldstories:block/piece/altar_left_2",
+      "y": 90
+    },
+    "facing=east,part=left,layout=3": {
+      "model": "oldstories:block/piece/altar_left_3",
+      "y": 90
+    },
+    "facing=east,part=left,layout=4": {
+      "model": "oldstories:block/piece/altar_left_4",
+      "y": 90
+    },
+    "facing=east,part=left,layout=5": {
+      "model": "oldstories:block/piece/altar_left_5",
+      "y": 90
+    },
+    "facing=east,part=middle,layout=0": {
+      "model": "oldstories:block/piece/altar_middle",
+      "y": 90
+    },
+    "facing=east,part=middle,layout=1": {
+      "model": "oldstories:block/piece/altar_middle_1",
+      "y": 90
+    },
+    "facing=east,part=middle,layout=2": {
+      "model": "oldstories:block/piece/altar_middle_2",
+      "y": 90
+    },
+    "facing=east,part=middle,layout=3": {
+      "model": "oldstories:block/piece/altar_middle_3",
+      "y": 90
+    },
+    "facing=east,part=middle,layout=4": {
+      "model": "oldstories:block/piece/altar_middle_4",
+      "y": 90
+    },
+    "facing=east,part=middle,layout=5": {
+      "model": "oldstories:block/piece/altar_middle_5",
+      "y": 90
+    },
+    "facing=east,part=right,layout=0": {
+      "model": "oldstories:block/piece/altar_right",
+      "y": 90
+    },
+    "facing=east,part=right,layout=1": {
+      "model": "oldstories:block/piece/altar_right_1",
+      "y": 90
+    },
+    "facing=east,part=right,layout=2": {
+      "model": "oldstories:block/piece/altar_right_2",
+      "y": 90
+    },
+    "facing=east,part=right,layout=3": {
+      "model": "oldstories:block/piece/altar_right_3",
+      "y": 90
+    },
+    "facing=east,part=right,layout=4": {
+      "model": "oldstories:block/piece/altar_right_4",
+      "y": 90
+    },
+    "facing=east,part=right,layout=5": {
+      "model": "oldstories:block/piece/altar_right_5",
+      "y": 90
+    }
+  }
+}

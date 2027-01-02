@@ -9,12 +9,14 @@ Em vegetacao/chao.yaml:
         faixas:              # de baixo para cima, repetindo; cada uma: os blocos (pesos) e a espessura
           - {blocos: {minecraft:andesite: 3, minecraft:stone: 1}, altura: 5}
           - {blocos: {minecraft:calcite: 3, minecraft:diorite: 1}, altura: 3}
+        manso: 5             # dentro da faixa os blocos vêm em manchas deitadas deste tamanho, em vez de sorteados um a um (sem isto, a face lê como xadrez)
         ondula: 3            # as faixas sobem e descem até tantos blocos (ruído largo)
         inclina: 0.03        # as faixas sobem tantos blocos por bloco para leste (mergulho das camadas)
         manchas: {minecraft:cobblestone: 1, minecraft:mossy_cobblestone: 2}
         manchas_frac: 0.10   # fração da face em manchas (blocos de 3 x 3 x 3)
         verde: {minecraft:moss_block: 3, minecraft:azalea_leaves: 2, minecraft:flowering_azalea_leaves: 1}
         verde_frac: 0.15     # fração em veios verdes (colunas de 2 x 2 por 6 de altura)
+        hera: {quanto: 0.35, manchas: 5}    # a hera da casa (oldstories:ivy) caindo da crista, em cortinas: a parte da face que ela cobre e o tamanho da mancha
     areas:
       - {id: paredes_do_vale, parede: rocha_do_vale, pontos: [...], borda: 6}
 
@@ -86,6 +88,10 @@ def escolher(spec: dict, X, Y, Z, off, semente: int = 0) -> np.ndarray:
     pos = np.mod(np.floor(Y + off).astype(np.int64), total)
     idx = np.zeros(X.shape, np.int64)
     w = _hash(X * 7 + Y * 131, Z * 11 - Y * 97, semente + 1)
+    if spec.get("manso"):
+        from .chao import parcela
+        n = fbm(X + 2.1 * Y, Z + 1.7 * Y, semente + 31, float(spec["manso"]), 2)
+        w = np.clip(parcela(n) + 0.12 * (w - 0.5), 0.0, 0.999)
     acc = 0
     for f, a in zip(spec["faixas"], alturas):
         _sortear(f["blocos"], w, idx, (pos >= acc) & (pos < acc + a), lista)

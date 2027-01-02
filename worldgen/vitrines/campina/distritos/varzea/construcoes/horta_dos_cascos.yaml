@@ -1,0 +1,11 @@
+id: horta_dos_cascos
+lugar: lugar:vau
+funcao: a horta do Vau e a primeira coisa de quem chega do Porto, a pé
+gerador: arquivo
+estado: ficha
+assinatura: 'as costelas de um barco emborcado atravessam a estrada como um túnel de folha, e a horta cresce dentro dos outros cascos'
+singular: 'há uma banqueta a cada dez passos desde a casa da curandeira: quem ela trata vem até aqui regar, e a cerca é feita das bengalas que ficaram'
+ligacoes: []
+posicao: {x: 908, z: 1977}
+rotacao: 0
+solitaria: true        # ninguém mora: é de quem está sarando

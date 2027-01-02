@@ -127,7 +127,9 @@ python -m mesa lote <id> etapa <etapa>
 ```
 
 `fotos` é o passo de toda hora: a obra com o inspetor e as câmeras dela, sem montar a folha. Ele parte do último lugar guardado, então o choque entre a obra e uma cena nova só
-aparece nas leis do `construir`.
+aparece nas leis do `construir`. Por isso o que uma obra limpa em volta (`o.ar`) fica no que é dela: a sapateira tirava o capim da frente e apagou a raiz do pinheiro vizinho.
+`--rascunho` desenha com menos pixels, para acertar a forma; `--vistas rua` faz só aquela câmera. Nas VISTAS, a altura entre aspas com sinal (`"+1.7"`) conta do chão daquela
+célula: é a altura dos olhos de quem passa, qualquer que seja a encosta.
 
 **Formato** (`dados.py`): a marca de lote é área `classe: lote`, programa no `texto`, etapa em `etapa` (o `estado`
 continua o da marca: aceita, descartada...). Uma verdade só: a etapa mora na marca; o lugar aponta para ela com

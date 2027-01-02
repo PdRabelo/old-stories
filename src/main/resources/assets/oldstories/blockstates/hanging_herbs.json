@@ -1,0 +1,844 @@
+{
+  "variants": {
+    "face=floor,facing=north,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=floor,facing=north,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=floor,facing=north,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=floor,facing=north,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=floor,facing=north,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=floor,facing=north,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=floor,facing=north,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=floor,facing=north,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=floor,facing=south,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=floor,facing=south,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=floor,facing=south,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=floor,facing=south,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=floor,facing=south,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=floor,facing=south,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=floor,facing=south,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=floor,facing=south,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=floor,facing=west,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=floor,facing=west,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=floor,facing=west,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=floor,facing=west,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=floor,facing=west,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=floor,facing=west,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=floor,facing=west,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=floor,facing=west,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=floor,facing=east,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=floor,facing=east,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=floor,facing=east,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=floor,facing=east,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=floor,facing=east,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=floor,facing=east,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=floor,facing=east,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=floor,facing=east,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall,facing=north,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall,facing=north,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall,facing=north,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=wall,facing=north,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall,facing=north,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall,facing=north,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=wall,facing=north,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall,facing=north,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall,facing=south,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall,facing=south,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall,facing=south,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=wall,facing=south,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall,facing=south,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall,facing=south,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=wall,facing=south,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall,facing=south,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall,facing=west,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall,facing=west,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall,facing=west,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=wall,facing=west,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall,facing=west,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall,facing=west,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=wall,facing=west,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall,facing=west,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall,facing=east,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall,facing=east,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall,facing=east,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=wall,facing=east,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall,facing=east,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall,facing=east,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=wall,facing=east,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall,facing=east,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall2,facing=north,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall2,facing=north,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall2,facing=north,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=wall2,facing=north,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall2,facing=north,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall2,facing=north,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=wall2,facing=north,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall2,facing=north,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall2,facing=south,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall2,facing=south,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall2,facing=south,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=wall2,facing=south,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall2,facing=south,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall2,facing=south,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=wall2,facing=south,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall2,facing=south,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall2,facing=west,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall2,facing=west,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall2,facing=west,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=wall2,facing=west,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall2,facing=west,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall2,facing=west,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=wall2,facing=west,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall2,facing=west,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall2,facing=east,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall2,facing=east,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall2,facing=east,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=wall2,facing=east,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall2,facing=east,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall2,facing=east,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=wall2,facing=east,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall2,facing=east,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall4,facing=north,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall4,facing=north,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall4,facing=north,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=wall4,facing=north,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall4,facing=north,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall4,facing=north,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=wall4,facing=north,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall4,facing=north,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall4,facing=south,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall4,facing=south,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall4,facing=south,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=wall4,facing=south,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall4,facing=south,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall4,facing=south,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=wall4,facing=south,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall4,facing=south,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall4,facing=west,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall4,facing=west,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall4,facing=west,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=wall4,facing=west,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall4,facing=west,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall4,facing=west,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=wall4,facing=west,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall4,facing=west,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall4,facing=east,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall4,facing=east,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall4,facing=east,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=wall4,facing=east,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall4,facing=east,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall4,facing=east,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=wall4,facing=east,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall4,facing=east,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall6,facing=north,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall6,facing=north,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall6,facing=north,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=wall6,facing=north,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall6,facing=north,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall6,facing=north,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=wall6,facing=north,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=wall6,facing=north,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=wall6,facing=south,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall6,facing=south,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall6,facing=south,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=wall6,facing=south,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall6,facing=south,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall6,facing=south,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=wall6,facing=south,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=wall6,facing=south,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=wall6,facing=west,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall6,facing=west,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall6,facing=west,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=wall6,facing=west,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall6,facing=west,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall6,facing=west,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=wall6,facing=west,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=wall6,facing=west,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=wall6,facing=east,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall6,facing=east,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall6,facing=east,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=wall6,facing=east,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall6,facing=east,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=wall6,facing=east,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=wall6,facing=east,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=wall6,facing=east,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=ceiling,facing=north,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=ceiling,facing=north,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=ceiling,facing=north,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=ceiling,facing=north,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=ceiling,facing=north,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=ceiling,facing=north,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=ceiling,facing=north,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=ceiling,facing=north,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=ceiling,facing=south,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=ceiling,facing=south,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=ceiling,facing=south,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=ceiling,facing=south,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=ceiling,facing=south,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=ceiling,facing=south,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=ceiling,facing=south,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=ceiling,facing=south,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=ceiling,facing=west,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=ceiling,facing=west,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=ceiling,facing=west,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=ceiling,facing=west,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=ceiling,facing=west,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=ceiling,facing=west,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=ceiling,facing=west,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=ceiling,facing=west,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=ceiling,facing=east,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=ceiling,facing=east,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=ceiling,facing=east,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=ceiling,facing=east,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=ceiling,facing=east,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=ceiling,facing=east,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=ceiling,facing=east,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=ceiling,facing=east,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=lying,facing=north,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=lying,facing=north,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=lying,facing=north,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=lying,facing=north,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=lying,facing=north,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=lying,facing=north,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2"
+    },
+    "face=lying,facing=north,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0"
+    },
+    "face=lying,facing=north,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1"
+    },
+    "face=lying,facing=south,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=lying,facing=south,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=lying,facing=south,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=lying,facing=south,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=lying,facing=south,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=lying,facing=south,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 180
+    },
+    "face=lying,facing=south,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 180
+    },
+    "face=lying,facing=south,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 180
+    },
+    "face=lying,facing=west,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=lying,facing=west,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=lying,facing=west,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=lying,facing=west,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=lying,facing=west,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=lying,facing=west,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 270
+    },
+    "face=lying,facing=west,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 270
+    },
+    "face=lying,facing=west,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 270
+    },
+    "face=lying,facing=east,look=0": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=lying,facing=east,look=1": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=lying,facing=east,look=2": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=lying,facing=east,look=3": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=lying,facing=east,look=4": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    },
+    "face=lying,facing=east,look=5": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v2",
+      "y": 90
+    },
+    "face=lying,facing=east,look=6": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v0",
+      "y": 90
+    },
+    "face=lying,facing=east,look=7": {
+      "model": "oldstories:block/piece/hanging_herbs_ceiling_v1",
+      "y": 90
+    }
+  }
+}

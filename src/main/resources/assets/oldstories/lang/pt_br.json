@@ -1143,5 +1143,10 @@
   "block.oldstories.weapon_rack": "Cabide de Armas",
   "block.oldstories.millstone": "Mó de Moinho",
   "block.oldstories.iron_safe": "Cofre de Ferro",
-  "block.oldstories.potters_wheel": "Roda de Oleiro"
+  "block.oldstories.potters_wheel": "Roda de Oleiro",
+  "block.oldstories.hanging_fish": "Peixe de Vara",
+  "block.oldstories.hanging_herbs": "Ervas Penduradas",
+  "block.oldstories.rope_coil": "Rolo de Corda",
+  "block.oldstories.upturned_canoe": "Canoa Emborcada",
+  "block.oldstories.willow_rope_line_red": "Corda da Balsa"
 }

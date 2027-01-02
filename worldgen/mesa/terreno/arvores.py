@@ -252,6 +252,33 @@ def _chorar(t: Template, folha: str, frac: float, rng: Rng):
             _cipo_na_ponta(t, x, y, z)
 
 
+def _cortina(t: Template, folha: str, frac: float, rng: Rng):
+    """O choro em fio fino (`willow_curtain`), em cachos: de longe a copa é redonda, e por entre os cachos se vê o outro lado. Em folha cheia, o salgueiro
+    de beira virava um cubo verde encostado nas casas (crítica cega de 2027-01-01)."""
+    from . import plantas as forja
+    baixo = {}
+    for (x, y, z), st in t.blocks.items():
+        if st.name == folha and ((x, z) not in baixo or y < baixo[(x, z)]):
+            baixo[(x, z)] = y
+    if not baixo:
+        return
+    cx, cz = (sum(c[k] for c in baixo) / len(baixo) for k in (0, 1))
+    R = max(math.hypot(x - cx, z - cz) for x, z in baixo)
+    f1, f2 = rng.random() * 6.28, rng.random() * 6.28
+    for (x, z), y in sorted(baixo.items()):
+        d, ang = math.hypot(x - cx, z - cz) / R, math.atan2(z - cz, x - cx)
+        c = 0.5 + 0.5 * math.sin(3.1 * ang + f1) * math.cos(1.9 * ang + f2 + 3 * d)          # 0 entre os cachos, 1 no meio deles
+        if not rng.chance(frac * (0.15 + 0.95 * c) if d > 0.5 else 0.06):
+            continue
+        fim = max(2, round(y - (y - 1) * (0.25 + 0.75 * c) * (0.55 + 0.45 * rng.random())))
+        densa = y - int((y - fim) * 0.3 * rng.random())
+        for yy in range(y - 1, fim - 1, -1):
+            if t.get(x, yy, z) is not None:
+                break
+            t.set(x, yy, z, _folha(folha) if yy >= densa else State.of(forja.CORTINA, part="single"))
+    forja.ligar_colunas(t.blocks)
+
+
 def galhada(sp: dict, rng: Rng) -> Template:
     """O gerador do carvalho gigante do osw (raízes em aleta, base que alarga, galhos que sobem com tufo na
     ponta, copa achatada) em qualquer tamanho, mais o detalhe da espécie: `flor` (fração `flor_fracao`) e
@@ -260,6 +287,8 @@ def galhada(sp: dict, rng: Rng) -> Template:
     folha = sp["leaves"]
     if sp.get("flor"):
         _florir(t, folha, sp["flor"], float(sp.get("flor_fracao", 0.18)), rng)
+    if sp.get("cortina"):
+        _cortina(t, folha, float(sp["cortina"]), rng)
     if sp.get("choro"):
         _chorar(t, folha, float(sp["choro"]), rng)
     return t
@@ -510,7 +539,7 @@ def _agua_livre(p, n):
 
 def aparar_folhas(arv: Arvores, blocos) -> int:
     """A folha dá lugar à obra que foi escrita para ela: sai a célula onde a obra põe alguma coisa (o ar de um estrado no nível da
-    água também) e as vizinhas ganham beirada ali. `blocos`: (x, y, z) da obra. Devolve quantas células saíram."""
+    água também) e as vizinhas ganham beirada onde ficou água. `blocos`: {(x, y, z): State} da obra. Devolve quantas células saíram."""
     sairam = 0
     for a in arv.plantadas:
         if not a.especie.startswith("nenufar_"):
@@ -523,8 +552,7 @@ def aparar_folhas(arv: Arvores, blocos) -> int:
             continue
         for x, z in folha - fica:
             del t.blocks[x, 0, z]
-        for x, z in fica:
-            t.blocks[x, 0, z] = t.blocks[x, 0, z].with_(**{n: (x + dx, z + dz) in fica for n, dx, dz in gigantes.forja.VIZ})
+        gigantes.emendar(t, fica, {(x, z) for x, z in folha - fica if any(gigantes.firme(blocos.get((a.x + x, a.y + k, a.z + z))) for k in (1, 0))})          # a tábua rente à água fica um abaixo
         sairam += len(folha - fica)
     return sairam
 

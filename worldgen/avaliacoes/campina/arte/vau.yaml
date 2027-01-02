@@ -12,7 +12,7 @@ revelacoes:
   - {de: entrada, para: barco, ganho_minimo: 5}
 vistas:
   entrada:
-    olho: [958.5, 67.62, 1998.5]
+    olho: [958.5, 68.62, 1998.5]
     alvo: [1022.5, 78, 1986.5]
     intencao: A copa se recorta sobre a margem e deixa ver o remanso.
     metas: {marco: [5, 26], agua: [4, 45], recorte: [45, 100]}

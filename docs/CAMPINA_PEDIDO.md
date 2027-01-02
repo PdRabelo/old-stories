@@ -152,6 +152,7 @@ O agente que implementa mantém esta tabela em dia; é por ela que o próximo co
 | Pedaço do Vau: censo da rua | aprovado em 2027-01-01, com três ajustes: [`censo.yaml`](../worldgen/vitrines/campina/distritos/varzea/lugares/vau/censo.yaml) | `Vau: a rua` |
 | Pedaço do Vau: as seis casas, o mercado nos nenúfares, a balsa (lote `ia0013`) | feito em 2027-01-01, no mundo oficial; aguardando a caminhada do usuário | `Vau: a rua` |
 | Pedaço do Vau: os blocos essenciais (nepentes, cortina, nenúfar, achados, corda) e a vegetação (junco, flor, raiz, musgo, cogumelo, broto, erva) | no mod e fotografados no jogo, no gerador do pedaço e na lista de papéis das obras; aguardando o veredito | `Vau: os blocos essenciais` |
+| Pedaço do Vau: as cenas entre as casas (dezessete), com a densidade do centro da ilha como régua e críticos cegos em roda | feito em 2027-01-01, no mundo oficial; aguardando a caminhada do usuário | `Vau: as cenas` |
 | Teto do mundo em y 575 no exportador | antes do primeiro `construir` | |
 | Chão da campina inteira | | |
 | O resto, por lugar | | |

@@ -520,15 +520,77 @@ def rodar_de_lote(ol: ObraDeLote, c, arv=None, inspecionar: bool = False):
         if st.name != AR:
             ol.pegada.add((vx, vz))
     if inspecionar:
-        try:
-            from .inspetor import inspecionar as insp
-            from mesa.olho.recursos import Recursos, SemRecurso
-            try:
-                rec = Recursos()
-            except SemRecurso:
-                rec = None
-            from .perto import modo
-            ol.inspecao = [f"{a.texto} ({a.chave})" for a in insp(o, rec, modo(ol.arquivo)).avisos]
-        except Exception as e:              # noqa: BLE001 - o inspetor não pode derrubar a construção
-            ol.inspecao = [f"inspetor falhou: {type(e).__name__}: {e}"]
+        ol.inspecao = avisos_de(o, ol.arquivo)
     return o
+
+
+def avisos_de(o: Obra, arquivo) -> list[str]:
+    """O inspetor na obra já rodada no lugar. Não derruba a construção: a falha dele vira aviso."""
+    try:
+        from mesa.olho.recursos import Recursos, SemRecurso
+        from .inspetor import inspecionar as insp
+        from .perto import modo
+        try:
+            rec = Recursos()
+        except SemRecurso:
+            rec = None
+        return [f"{a.texto} ({a.chave})" for a in insp(o, rec, modo(arquivo)).avisos]
+    except Exception as e:              # noqa: BLE001 - o inspetor não pode derrubar a construção
+        return [f"inspetor falhou: {type(e).__name__}: {e}"]
+
+
+def _avisos_guardados(caminho: str, arquivo) -> list[str]:
+    import pickle
+    with open(caminho, "rb") as f:
+        return avisos_de(pickle.load(f), arquivo)
+
+
+class _Area(frozenset):
+    """A área que a obra deu por função, já respondida para cada coluna: a função não viaja de um processo para outro, a resposta sim."""
+
+    def __call__(self, x, z) -> bool:
+        return (x, z) in self
+
+
+def _para_viagem(o: Obra) -> Obra:
+    """A obra sem o chão da vitrine inteira atrás dela (`lugar`, centenas de MB que o inspetor não olha) e com as áreas respondidas."""
+    from copy import copy
+    from dataclasses import replace
+    colunas = {(x, z) for x, _, z in o.b} | {(x, z) for x, _, z in o.terreno}
+    area = lambda f: _Area(c for c in colunas if f(*c)) if callable(f) and not isinstance(f, _Area) else f
+    q = copy(o)
+    q.lugar = None
+    q.vidas = [replace(v, area=area(v.area)) for v in o.vidas]
+    q.de_ver = [(caixa, motivo, area(onde)) for caixa, motivo, onde in o.de_ver]
+    return q
+
+
+def inspecionar_todas(pares, processos: int = 5) -> None:
+    """pares: [(ObraDeLote, Obra), ...]. O inspetor de cada uma num processo: nenhuma olha para a outra. A que não puder viajar passa aqui mesmo."""
+    import pickle
+    import tempfile
+    from concurrent.futures import ProcessPoolExecutor
+    from pathlib import Path
+    with tempfile.TemporaryDirectory(prefix="mesa_insp_") as pasta:
+        vao, aqui = [], []
+        for i, (ol, o) in enumerate(pares):
+            try:
+                dados = pickle.dumps(_para_viagem(o), protocol=pickle.HIGHEST_PROTOCOL)
+            except Exception:           # noqa: BLE001
+                aqui.append((ol, o))
+                continue
+            p = Path(pasta) / f"{i}.pkl"
+            p.write_bytes(dados)
+            vao.append((ol, str(p), len(dados)))
+        vao.sort(key=lambda t: -t[2])                         # a maior primeiro: ninguém espera por ela no fim
+        if len(vao) > 2:
+            with ProcessPoolExecutor(min(processos, len(vao))) as ex:
+                fut = [(ol, ex.submit(_avisos_guardados, p, ol.arquivo)) for ol, p, _ in vao]
+                for ol, o in aqui:
+                    ol.inspecao = avisos_de(o, ol.arquivo)
+                for ol, f in fut:
+                    ol.inspecao = f.result()
+        else:
+            por = {id(ol): o for ol, o in pares}
+            for ol in [t[0] for t in vao] + [t[0] for t in aqui]:
+                ol.inspecao = avisos_de(por[id(ol)], ol.arquivo)

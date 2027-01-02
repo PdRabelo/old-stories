@@ -73,9 +73,16 @@ def _faces(s: State) -> frozenset:
     return frozenset()
 
 
+FUNDO = State("minecraft:stone")
+
+
 class _Mundo:
     def __init__(self, blocos: dict, terreno: dict):
         self.b, self.t = blocos, terreno
+        self.pe: dict[tuple[int, int], int] = {}             # até onde se conhece o chão de cada coluna: dali para baixo, e fora do recorte, é mundo, não buraco
+        for x, y, z in terreno:
+            if y < self.pe.get((x, z), 10 ** 6):
+                self.pe[x, z] = y
         self.a: dict[tuple[int, int, int], int] = {}
         for fonte in (terreno, blocos):
             for p, s in fonte.items():
@@ -95,7 +102,11 @@ class _Mundo:
 
     def s(self, p):
         q = self.b.get(p)
-        return q if q is not None else self.t.get(p)
+        if q is None:
+            q = self.t.get(p)
+            if q is None and self.pe and p[1] < self.pe.get((p[0], p[2]), 10 ** 6):
+                return FUNDO
+        return q
 
     def tipo(self, p) -> str:
         s = self.s(p)

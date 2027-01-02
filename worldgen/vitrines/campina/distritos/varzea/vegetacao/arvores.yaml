@@ -66,18 +66,26 @@ avulsas:
 # do braço, entre os dentes do pente, e fica longe da ilha: nenhuma folha leva até ela. Cada folha procura água livre perto do
 # ponto pedido (raiz, obra e outra folha contam como ocupado).
 nenufares:
-  - {id: folha_da_curandeira, em: [987, 2028], raio: 9, corte: 200}
-  - {id: folha_do_norte, em: [1006, 2037], raio: 10, corte: 280}
+  # `vida`: o que a folha velha junta (gigantes._vida_da_folha). `passo`: por onde se anda, e ali ela fica livre.
+  - {id: folha_da_curandeira, em: [987, 2028], raio: 9, corte: 200, passo: [[976, 2028], [987, 2028], [998, 2033]], vida: {ilhotas: 1, canteiros: 3, rombos: 1, troncos: 1}}
+  - {id: folha_do_norte, em: [1006, 2037], raio: 10, corte: 280, passo: [[996, 2032], [1006, 2037], [1018, 2040]], vida: {ilhotas: 2, canteiros: 3, rombos: 3, troncos: 1}}
+  # As de pisar: da praia da curandeira à folha mordida eram dez blocos a nado, no caminho principal do mercado. De folha em folha é um salto curto.
+  - {id: folha_de_pisar_a, em: [978, 2029], raio: 3, fixa: true}
+  - {id: folha_de_pisar_b, em: [983, 2026], raio: 2, fixa: true}
   # No meio fica o barco dos achados (cena varal_dos_achados): entra-se por um bordo e sai-se pelo outro.
   # Estas duas não andam (`fixa`): o mercado e os postes dos fios foram escritos para elas, e a folha se recorta em volta da obra.
-  - {id: folha_da_rua, em: [1043, 2040], raio: 11, corte: 290, fixa: true}
-  - {id: praca_da_agua, em: [1024, 2067], raio: 13, corte: 70, flor: true, fixa: true}
+  - {id: folha_da_rua, em: [1043, 2040], raio: 11, corte: 290, fixa: true, passo: [[1031, 2040], [1043, 2040], [1044, 2034], [1043, 2040], [1055, 2042]],
+     vida: {ilhotas: 2, canteiros: 6, rombos: 2, troncos: 1},
+     aceita: {posse: 'o estrado das redes assenta em cima do canteiro da folha'}}
+  - {id: praca_da_agua, em: [1024, 2067], raio: 13, corte: 70, flor: true, fixa: true, passo: [[1024, 2054], [1024, 2067], [1014, 2061], [1024, 2067], [1036, 2067], [1024, 2067], [1017, 2074]],
+     vida: {ilhotas: 1, canteiros: 6, rombos: 1},
+     aceita: {posse: 'o mercado assenta os estrados dele em cima do canteiro da folha, e o que crescia ali some debaixo da tábua'}}
   # As que só enfeitam: o fundo do remanso e a beira do rio.
-  - {id: folha_do_meio, em: [1024, 2087], raio: 6, corte: 160}
-  - {id: folha_pequena_a, em: [1004, 2074], raio: 5}
-  - {id: folha_pequena_b, em: [1050, 2059], raio: 5}
-  - {id: folha_pequena_c, em: [978, 2008], raio: 4}
-  - {id: folha_solta, em: [984, 1950], raio: 6, corte: 100}
+  - {id: folha_do_meio, em: [1024, 2087], raio: 6, corte: 160, vida: {ilhotas: 2, canteiros: 2, rombos: 2}}
+  - {id: folha_pequena_a, em: [1004, 2074], raio: 5, vida: {ilhotas: 1, canteiros: 1}}
+  - {id: folha_pequena_b, em: [1050, 2059], raio: 5, vida: {canteiros: 2, rombos: 1}}
+  - {id: folha_pequena_c, em: [978, 2008], raio: 4, vida: {rombos: 1, troncos: 1}}
+  - {id: folha_solta, em: [984, 1950], raio: 6, corte: 100, vida: {ilhotas: 1, canteiros: 2, rombos: 1}}
 
 # O bosque que fecha a vista nos altos em volta, para o pedaço não acabar no campo pelado.
 bosques:

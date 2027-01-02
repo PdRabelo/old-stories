@@ -235,6 +235,13 @@ def construir() -> Obra:
     for x, y, l, c in ((-3, 7, 6, 0), (1, 7, 3, 1)):                                         # no lado da encosta
         pende(x, y, B[3] + 1, l, c, "south", pau=True)
     o.por(-2, P2 + 2, B[3] + 1, papel("veneziana", face="wall", facing="south", look=1))
+    # a parede do sul, que quem vem do mercado vê de perto: a janela ganha folhas e floreira, e o que não cabe lá dentro espera aqui
+    s = A[3] + 1
+    for x, look in ((-2, 0), (0, 1)):
+        o.por(x, 2, s, papel("veneziana", face="wall", facing="south", look=look))
+    o.por(-1, 1, s, papel("floreira", facing="south", part="single"))
+    for x, z, peca in ((1, s, papel("barril", face="floor", facing="south")), (-3, s, papel("roda", face="wall", facing="south", look=1))):
+        o.por(x, o.g(x, z) + 1 if x > 0 else 1, z, peca)
     for x, y, l, c in ((-3, 11, 3, 0), (-2, 9, 0, 1), (1, 11, 6, 0), (2, 9, 2, 0)):          # no canto da rua
         pende(x, y, C[2] - 1, l, c, "north", pau=True)
 

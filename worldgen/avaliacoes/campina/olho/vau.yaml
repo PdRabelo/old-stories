@@ -1,26 +1,46 @@
 # Recorte do Olho em coordenadas da região. As vistas da ficha artística vêm primeiro.
-recorte: [926, 1918, 1120, 2100]
+recorte: [884, 1892, 1150, 2116]
 extras:
-  casa_do_barco: {olho: [987, 63.9, 1994], alvo: [967, 67, 1974], fov: 70}
+  casa_do_barco: {olho: [981, 63.9, 1990], alvo: [967, 67, 1974], fov: 70}
   travessia: {olho: [980.5, 65.6, 1977], alvo: [1022, 72, 1982], fov: 75}
-  nadando: {olho: [992, 63.4, 1998], alvo: [1022, 74, 1984], fov: 75}
+  nadando: {olho: [996, 63.4, 2004], alvo: [1022, 74, 1986], fov: 75}
   folhas: {olho: [979, 65.6, 2026], alvo: [1024, 69, 2039], fov: 70}
   barco_leste: {olho: [1050, 65.6, 2041], alvo: [1022, 68, 2040], fov: 70}
   retorno: {olho: [1012.5, 65.6, 1985], alvo: [975, 70, 1980], fov: 75}
   alto: {olho: [972, 122, 2078], alvo: [1008, 62, 2002], fov: 62}
   noite: {olho: [1000, 65.6, 2037], alvo: [1024, 69, 2034], noite: true}
-  chegada_noite: {olho: [958.5, 67.62, 1998.5], alvo: [1022.5, 78, 1986.5], noite: true}
+  chegada_noite: {olho: [958.5, 68.62, 1998.5], alvo: [1022.5, 78, 1986.5], noite: true}
   # a rua, em pé, na ordem de quem anda por ela
   rua_boca: {olho: [1060.5, 65.6, 1984.5], alvo: [1084, 72, 2000], fov: 75}
   rua_balseiro: {olho: [1074.5, 68.0, 1994.5], alvo: [1064, 69, 1972], fov: 75}
-  rua_taverna: {olho: [1077.5, 68.6, 2009.5], alvo: [1094, 72, 1998], fov: 75}
-  rua_cordoaria: {olho: [1077.5, 68.6, 2007.5], alvo: [1066, 72, 2026], fov: 75}
-  rua_achados: {olho: [1071.5, 68.6, 2034.5], alvo: [1076, 72, 2048], fov: 75}
+  rua_taverna: {olho: [1077.5, 68.6, 2009.5], alvo: [1094, 72, 1998], fov: 75, hora: tarde}
+  rua_cordoaria: {olho: [1077.5, 68.6, 2007.5], alvo: [1066, 72, 2026], fov: 75, hora: dia}
+  rua_achados: {olho: [1071.5, 68.6, 2034.5], alvo: [1076, 72, 2048], fov: 75, hora: tarde}
   rua_curandeira: {olho: [965.5, 68.0, 2008.5], alvo: [950, 73, 2004], fov: 75}
   rua_defumadouro: {olho: [1076.5, 66.6, 1990.5], alvo: [1088, 67, 1979], fov: 75}
-  mercado: {olho: [1031.5, 65.0, 2074.5], alvo: [1015, 67, 2058], fov: 80}
-  mercado_norte: {olho: [1016.5, 65.0, 2072.5], alvo: [1034, 67, 2054], fov: 80}
-  cabo: {olho: [1052.5, 65.6, 1929.5], alvo: [1058, 65, 1950], fov: 80}
+  mercado: {olho: [1026, 65.2, 2074], alvo: [1017, 67, 2054], fov: 80}
+  mercado_norte: {olho: [1018.5, 65.0, 2069.5], alvo: [1034, 67, 2054], fov: 80}
+  cabo: {olho: [1055.5, 64.7, 1937.3], alvo: [1052.5, 64.3, 1931], fov: 80}
   rio_acima: {olho: [1050, 72, 1950], alvo: [1076, 70, 1992], fov: 70}
   rua_noite: {olho: [1077.5, 68.6, 2009.5], alvo: [1090, 72, 1998], fov: 75, noite: true}
-  mercado_noite: {olho: [1031.5, 65.0, 2074.5], alvo: [1015, 67, 2058], fov: 80, noite: true}
+  mercado_noite: {olho: [1026, 65.2, 2074], alvo: [1017, 67, 2054], fov: 80, noite: true}
+  # as cenas fora de casa, cada uma do lugar por onde se chega nela
+  bebedouro_de_alavanca: {olho: [1049, 65.8, 1917], alvo: [1042, 66, 1908], fov: 78}
+  escada_do_mel: {olho: [993, 70.7, 2086], alvo: [982, 76, 2082], fov: 80}
+  espera_do_bocudo: {olho: [979, 64.7, 2029], alvo: [991, 64.6, 2022], fov: 76}
+  fonte_do_barranco: {olho: [975.5, 69.8, 2048], alvo: [973, 74.4, 2060], fov: 76}
+  pinheiro_do_ninho: {olho: [1134, 68.7, 1961], alvo: [1119, 71, 1967], fov: 78}
+  pombal: {olho: [1112.5, 67.4, 1981.5], alvo: [1119, 73, 1990], fov: 78, hora: tarde}
+  pouso_do_rio: {olho: [965, 68.7, 2009], alvo: [970, 65.0, 2021], fov: 80}
+  rancho_das_canoas: {olho: [1107, 67.8, 1985], alvo: [1104, 64.0, 1971], fov: 78}
+  regua_das_cheias: {olho: [1052, 67.6, 2090], alvo: [1044, 71.5, 2100], fov: 80}
+  salgueiral_podado: {olho: [970, 65.7, 2027], alvo: [963, 71.4, 2039], fov: 78}
+  tronco_da_cheia: {olho: [1001, 70.7, 2096], alvo: [1014, 70, 2101], fov: 78, hora: tarde}
+  mercado_balanca: {olho: [1025, 65.0, 2068], alvo: [1032, 66, 2059], fov: 80}
+  remendo_das_redes: {olho: [1052, 64.7, 2040], alvo: [1043, 64.4, 2033], fov: 76}
+  sino_novo: {olho: [1054, 67.8, 1905], alvo: [1068, 72.5, 1896], fov: 80}
+  primeira_casa: {olho: [1057.5, 66.7, 2077], alvo: [1064, 68.4, 2073], fov: 84, hora: tarde}
+  varal_da_vela: {olho: [1006, 64.7, 2035], alvo: [1022, 71, 2040], fov: 80}
+  passadeira: {olho: [1046, 64.7, 2043], alvo: [1058, 65, 2041], fov: 78}
+  sapateira: {olho: [1126.5, 67.7, 1974.5], alvo: [1132, 69, 1971.5], fov: 78, hora: tarde}
+  horta_dos_cascos: {olho: [926, 74.5, 1979], alvo: [908, 76, 1977], fov: 76}

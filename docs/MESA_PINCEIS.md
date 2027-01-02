@@ -99,7 +99,12 @@ um paredão é o lado das colunas altas, que o jogo enche de pedra do bioma (cin
 `chao.yaml` descreve a pele da face (faixas de rocha que repetem, ondulam e mergulham, `manchas` e veios `verde` de
 musgo e folhagem), e uma área com `parede: <nome>` (sem `tipo`) a aplica às colunas que ficam 3+ blocos acima do
 vizinho. O jogo e a prévia escolhem o mesmo bloco. Exemplo: `rocha_do_vale` / `paredes_do_vale` (o vale encantado).
+Com `manso: 5` os blocos de cada faixa vêm em manchas deitadas; sem ele são sorteados um a um, e de perto a face lê como xadrez.
 **Paredão sem pele de parede fica feio** (veredito do usuário, 2026-11-28): todo relevo com face alta leva uma.
+
+`hera: {quanto: 0.6, manchas: 4}` na parede põe a hera da casa caindo da crista, e `saia` na quebra troca a terra que aparece debaixo da quina onde o chão cai dois blocos.
+`ordem: true` num tipo de chão faz da mistura do `topo` uma escala (capim, musgo, pedra com musgo, pedra): cada mancha só encosta na vizinha de lista.
+Para a estrada, `miolo`, `degrau` e `livre`, e para a quina do morro, `quebras`: o que cada um faz está no começo de `mesa/terreno/chao.py`.
 
 Ordem importa: a área de depois pinta por cima, mas não desfaz a encosta que uma anterior pintou com `ingreme`.
 Exemplos na Campina: `neve_dos_picos` + `rocha_dos_picos`, `cinza_do_vulcao`, `neve_do_vulcao`, `cratera_do_vulcao`,

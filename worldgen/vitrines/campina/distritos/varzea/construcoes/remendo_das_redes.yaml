@@ -1,0 +1,13 @@
+id: remendo_das_redes
+lugar: lugar:vau
+funcao: onde Kaelor conserta rede, no meio da folha, entre o barco e a rua
+gerador: arquivo
+estado: ficha
+assinatura: 'um estrado de tábua em cima da folha, com a vela velha de toldo, o monte de rede no meio e a canoa amarrada na beira'
+singular: 'são duas banquetas e dois montes de rede, e só um está sendo remendado: o outro é o que ele jura que o Bocudo rasgou, e Kaelor não deixa ninguém olhar o corte de perto'
+ligacoes: []
+posicao: {x: 1044, z: 2034}
+rotacao: 0
+solitaria: true        # ninguém mora: é o lugar de trabalho de Kaelor, à vista de quem passa
+aceita:
+  apoio: 'a lona é uma peça só: cada fileira desce meio bloco e encosta na vizinha pela aresta, e as quatro varas seguram as quinas'

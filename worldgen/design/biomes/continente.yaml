@@ -305,7 +305,7 @@ biomes:
     surface: {top: minecraft:grass_block, under: minecraft:dirt, underwater: minecraft:mud}
     detail: 0.0
     steep: {slope: 1.0, depth: 3, blocks: [[minecraft:stone, 3], [minecraft:mossy_cobblestone, 3], [minecraft:packed_mud, 2]]}
-    vegetation: [minecraft:patch_grass_plain]
+    vegetation: []      # a relva é toda da Mesa (distritos/varzea/vegetacao/chao.yaml): o capim sorteado do jogo caía na trilha e na frente das cenas, e o Olho não o via
 
 map:
   default: oldstories:campo

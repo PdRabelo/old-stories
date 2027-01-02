@@ -110,12 +110,14 @@ def _pecas_da_ia(c, lote_id: str, partes: list) -> tuple[dict, list[str]]:
     return b, notas
 
 
-def _obras(v, lote_id: str, c, arv) -> list:
-    """As obras do lote (com .py e posição) rodadas no chão do lugar guardado."""
+def _obras(v, lote_id: str, c, arv, so=None, inspecionar=True) -> list:
+    """As obras do lote (com .py e posição) rodadas no chão do lugar guardado. so: só estas. inspecionar: sim, não, ou os ids que passam no inspetor."""
     from ..obra.lugar import ObraDeLote, rodar_de_lote
     from . import construcoes_do_lote
     out = []
     for e in construcoes_do_lote(v, lote_id):
+        if so is not None and e.id not in so:
+            continue
         arq = distritos.obra(v.pasta, e.id)
         pos = e.dados.get("posicao")
         if not arq.exists() or not pos:
@@ -124,7 +126,7 @@ def _obras(v, lote_id: str, c, arv) -> list:
         ol = ObraDeLote(e.id, arq, lote_id, (int(pos["x"]), int(pos["z"])), int(e.dados.get("rotacao", 0)),
                         pos.get("y"))
         try:
-            rodar_de_lote(ol, c, arv, inspecionar=True)
+            rodar_de_lote(ol, c, arv, inspecionar=inspecionar if isinstance(inspecionar, bool) else e.id in inspecionar)
             out.append((e.id, ol, None))
         except Exception as ex:                       # noqa: BLE001 - a folha mostra o erro da obra
             out.append((e.id, None, f"{type(ex).__name__}: {ex}"))

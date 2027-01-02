@@ -1,0 +1,11 @@
+id: regua_das_cheias
+lugar: lugar:vau
+funcao: o poste em que a vila marca até onde a água subiu
+gerador: arquivo
+estado: ficha
+assinatura: 'um poste de nove blocos com uma canoa de verdade encalhada na ponta'
+singular: 'cada cheia tem uma tábua pregada na altura dela; numa das alturas só sobraram os pregos'
+ligacoes: []
+posicao: {x: 1044, z: 2100}
+rotacao: 0
+solitaria: true        # ninguém mora

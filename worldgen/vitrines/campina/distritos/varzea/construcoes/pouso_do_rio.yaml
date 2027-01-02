@@ -1,0 +1,11 @@
+id: pouso_do_rio
+lugar: lugar:vau
+funcao: a margem onde o rio entrega quem ele traz
+gerador: arquivo
+estado: ficha
+assinatura: 'um salgueiro tombado na água, com a raiz em pé como um prato, e na margem uma fila de pedras fincadas, uma para cada pessoa que o rio trouxe'
+singular: 'as pedras com flor ao pé são dos que não acordaram; a última está limpa e com a terra mexida: é a de quem acabou de chegar'
+ligacoes: []
+posicao: {x: 970, z: 2022}
+rotacao: 0
+solitaria: true        # ninguém mora: é de quem passa na trilha do remanso

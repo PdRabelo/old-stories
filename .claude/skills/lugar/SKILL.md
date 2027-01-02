@@ -27,7 +27,7 @@ Regra que manda nas outras: **a conta decide onde e quanto, a lei não deixa que
 ## 3. A cena, na bancada
 
 `cenas/<id>/<id>_a.py` e `_b.py` (2 a 4 versões de verdade) e `cena.yaml`. No cabeçalho: quem usa, o que faz, a silhueta.
-Forma por curva (`casco.py`, `forma.py`, `telhado.py`, `gigantes.py`), madeira em réguas por ruído, `o.posto` e `o.chegada`, `VISTAS` na altura de quem chega,
+Forma por curva (`casco.py`, `forma.py`, `telhado.py`, `gigantes.py`; tronco caído, pedra, clareira e poço: `natureza.py`), madeira em réguas por ruído, `o.posto` e `o.chegada`, `VISTAS` na altura de quem chega,
 de dia e à noite. Na água, `agua_de_teste`; em barranco, termine com `rejunte(o)`. Antes de escolher bloco, rode `mesa blocos`: o catálogo do mod com papel,
 cor e uso. O que o mod não tem vira `o.falta`, nunca uma escada fazendo de banco. Cômodo em cena também conta história (`o.vida`, `mobilia`, `arrematar`): `docs/MESA_PERTO.md`.
 Bloco se escolhe pela cor medida (`mesa paleta <bloco>`), não pelo nome. Obra grande: `porte.py` e `coroa.py`, "Obra grande" e "A coroa" em `docs/MESA_OBRA.md`. Água corrente: `agua.assentar(o)`.
@@ -40,7 +40,10 @@ para você o que está feio antes de seguir. Ficou parecido com uma caixa? Refa�
 1. Marca `posicao` em `distritos/<d>/marcas.json`, com `alvo: cena:<versão>`. Mude terreno, água e plantas nas fichas do distrito.
 2. `mesa terreno --sem-imagens --sem-regiao` (~45 s). Junte as mudanças numa montagem só.
 3. `mesa conferir <lugar> --fotos` (40 s): leis, pontos, planta e fotos de uma vez. Leia tudo e olhe a folha.
-4. Conserte na origem. Exceção de propósito vai na ficha da coisa: `aceita: {<lei>: "<motivo olhado>"}`. Nunca encolha nem esconda uma coisa para o número passar.
+4. `mesa densidade <lugar>`: nenhum trecho `VAZIO` e nenhum `NADO` (água no caminho que não se salta: pede prancha, folha ou pedra; `nado: true` na linha do percurso só quando nadar é a graça) nem `TROPEÇO` (cubo de barro em pé na trilha: `degrau` no tipo do chão, `nt.meio_degrau` na cena). A régua (`densidade: regua` na ficha) é o trecho que o usuário aprovou.
+5. `mesa passeio <lugar> --cada 11`, olhe a folha, e **entregue as fotos embaralhadas a dois críticos cegos** (Agent em primeiro plano, os dois na mesma mensagem, só com o caminho
+   da pasta neutra que o comando imprime). É obrigatório antes de dizer que está pronto: seção 6.1 do método. Consertou, rode de novo com críticos novos.
+6. Conserte na origem. Exceção de propósito vai na ficha da coisa: `aceita: {<lei>: "<motivo olhado>"}`. Nunca encolha nem esconda uma coisa para o número passar.
 
 ## 5. Defeito que o usuário achou
 

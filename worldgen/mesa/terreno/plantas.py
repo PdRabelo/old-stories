@@ -35,6 +35,9 @@ NO_CHAO = {
     "oldstories:giant_fiddlehead": {"look": 3},
     "oldstories:healer_herb": {"stage": 3},
     FLOR_DAGUA: {"look": 4},
+    "oldstories:marsh_tussock": {},
+    "oldstories:river_pebbles": {"look": 5},
+    "oldstories:driftwood": {"look": 4},
 }
 COLUNAS = (CORTINA, CORDA, RAIZ, MUSGO, JUNCO)
 MOLHAM = (RAIZ, JUNCO)                                     # as que têm waterlogged

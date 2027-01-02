@@ -624,7 +624,132 @@ def nenufar(it: dict, rng: Rng) -> Template:
     if it.get("flor"):
         a = corte + math.pi * (0.8 + 0.4 * rng.random())
         _flor(t, round(math.cos(a) * r * 0.45), round(math.sin(a) * r * 0.45))
+    if it.get("vida"):
+        _vida_da_folha(t, it, r, rng)
     return t
+
+
+# o que nasce no lodo que a folha junta: peso de cada coisa
+CANTEIRO = {"oldstories:marsh_tussock": 5, "minecraft:fern": 5, "minecraft:moss_carpet": 4, "oldstories:giant_fiddlehead": 2, "minecraft:pink_petals": 2,
+            "minecraft:short_grass": 2, "minecraft:azalea": 1, "minecraft:lily_of_the_valley": 1}
+
+
+def _vida_da_folha(t: Template, it: dict, r: float, rng: Rng):
+    """Folha velha não é chão liso: bicho rói, lodo se junta e vira canteiro, tronco encalha. Cada mancha tira células da folha, e a beirada
+    enrola em volta dela.
+
+    vida: {canteiros: n, ilhotas: n, rombos: n, troncos: n}     quantas manchas de cada uma
+        canteiro  lodo e musgo no nível da folha, com samambaia e capim de brejo: pisa-se nele
+        ilhota    o mesmo com um arbusto de raiz à mostra no meio, até 3 blocos de altura: é o que dá silhueta
+        rombo     o que o bicho roeu, quase sempre na beirada: água à vista, com junco, flor d'água e pétala
+        tronco    um pau que a cheia trouxe e ficou por cima, com musgo e cogumelo
+    passo: [[x, z], ...]     a linha por onde se anda (coordenada da vitrine): nada a menos de 2 blocos dela, e rombo a menos de 3
+    """
+    cx, cz = it["em"]
+    linha = [(x - cx, z - cz) for x, z in it.get("passo") or []]
+
+    def da_linha(x, z):
+        d = 99.0
+        for (ax, az), (bx, bz) in zip(linha, linha[1:]):
+            dx, dz = bx - ax, bz - az
+            k = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / ((dx * dx + dz * dz) or 1)))
+            d = min(d, math.hypot(x - ax - k * dx, z - az - k * dz))
+        return d
+    flor = {(x, z) for (x, y, z) in t.blocks if y == 1}
+    folha = {(x, z) for (x, y, z), s in t.blocks.items() if y == 0 and s.name == forja.FOLHA}
+    livre = {c for c in folha if not any((c[0] + i, c[1] + j) in flor for i in (-1, 0, 1) for j in (-1, 0, 1))}
+    centros: list[tuple[int, int]] = []
+
+    def mancha(longe, tam, onde, folga=4.2):
+        """Uma mancha que cresce para o lado que der, longe do passo e das outras."""
+        pode = [c for c in sorted(livre) if da_linha(*c) >= longe + 0.6 and onde(math.hypot(*c) / r) and all(math.dist(c, o) >= folga for o in centros)]
+        if not pode:
+            return []
+        c = pode[rng.int_between(0, len(pode) - 1)]
+        centros.append(c)
+        cel, beira = [c], [c]
+        while len(cel) < tam and beira:
+            x, z = beira[rng.int_between(0, len(beira) - 1)]
+            viz = [q for q in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)) if q in livre and q not in cel and da_linha(*q) >= longe]
+            if not viz:
+                beira.remove((x, z))
+                continue
+            q = viz[rng.int_between(0, len(viz) - 1)]
+            cel.append(q)
+            beira.append(q)
+        livre.difference_update(cel)
+        folha.difference_update(cel)
+        return cel
+    lado = lambda: forja.LADOS[rng.int_between(0, 3)]
+
+    def planta(x, z):
+        k = rng.random() * sum(CANTEIRO.values())
+        for nome, peso in CANTEIRO.items():
+            k -= peso
+            if k <= 0:
+                break
+        props = {"face": "floor", "facing": lado()} if nome.startswith("oldstories:") else {}
+        if nome.endswith("giant_fiddlehead"):
+            props["look"] = rng.int_between(0, 1)
+        if nome.endswith("pink_petals"):
+            props = {"facing": lado(), "flower_amount": rng.int_between(2, 4)}
+        t.set(x, 0, z, State.of(nome, **props))
+
+    def lodo(cel):
+        for x, z in cel:
+            t.set(x, -1, z, State.of("minecraft:moss_block" if rng.random() < 0.72 else "minecraft:mud"))
+            planta(x, z)
+    v = it["vida"]
+    for _ in range(int(v.get("ilhotas", 0))):
+        cel = mancha(2.0, rng.int_between(6, 10), lambda u: 0.3 < u < 0.9)
+        lodo(cel)
+        if cel:                                                     # o arbusto: a raiz em pé, e a copa torta para um lado
+            x, z = cel[0]
+            di, dj = ((1, 0), (-1, 0), (0, 1), (0, -1))[rng.int_between(0, 3)]
+            alto = rng.int_between(1, 2)
+            for y in range(alto):
+                t.set(x, y, z, State.of("minecraft:mangrove_roots", waterlogged=False))
+            copa = [(0, 0, 0), (di, 0, dj), (dj, 0, di), (-dj, 0, -di), (0, 1, 0), (2 * di, 0, 2 * dj)]
+            for i, y, j in copa[:rng.int_between(4, 6)]:
+                folhagem = "minecraft:flowering_azalea_leaves" if rng.random() < 0.35 else "minecraft:azalea_leaves"
+                t.set(x + i, alto + y, z + j, State.of(folhagem, distance=1, persistent=True, waterlogged=False))
+    for _ in range(int(v.get("canteiros", 0))):
+        lodo(mancha(2.0, rng.int_between(3, 7), lambda u: 0.25 < u < 1.1))
+    for _ in range(int(v.get("rombos", 0))):
+        cel = mancha(3.0, rng.int_between(3, 8), lambda u: u > 0.55)
+        for k, (x, z) in enumerate(cel):
+            del t.blocks[x, 0, z]
+            if k and rng.random() < 0.55:
+                t.set(x, 0, z, State.of("oldstories:floating_petals" if rng.random() < 0.6 else forja.FLOR_DAGUA, face="floor", facing=lado(), look=rng.int_between(0, 2)))
+    for _ in range(int(v.get("troncos", 0))):
+        pode = [(x, z, i, j) for x, z in sorted(livre) for i, j in ((1, 0), (0, 1)) if all((x + i * k, z + j * k) in livre and da_linha(x + i * k, z + j * k) >= 2.0
+                                                                                             for k in range(4)) and all(math.dist((x, z), o) >= 3.5 for o in centros)]
+        if pode:
+            x, z, i, j = pode[rng.int_between(0, len(pode) - 1)]
+            centros.append((x + i, z + j))
+            n = rng.int_between(3, 4)
+            for k in range(n):
+                q = (x + i * k, z + j * k)
+                livre.discard(q)
+                folha.discard(q)
+                t.set(q[0], -1, q[1], State.of("minecraft:moss_block"))
+                t.set(q[0], 0, q[1], State.of("minecraft:stripped_oak_log" if k == n - 1 else "minecraft:oak_log", axis="x" if i else "z"))
+                if rng.random() < 0.6:
+                    t.set(q[0], 1, q[1], State.of("minecraft:moss_carpet") if rng.random() < 0.7 else State.of("minecraft:brown_mushroom"))
+    emendar(t, folha)
+
+
+def firme(s) -> bool:
+    """Chega à borda do bloco de cima a baixo, e por isso a folha encosta nele sem beirada."""
+    return s is not None and s.name.endswith(("_planks", "_plank", "_log", "_wood", ":moss_block", ":mud", ":packed_mud", "cobblestone", "_bricks"))
+
+
+def emendar(t: Template, folha: set, obra=()) -> None:
+    """A beirada sobe onde a folha acaba na água. Contra o que é firme (canteiro, tronco, o estrado da `obra`) o tampo só encosta: com mureta em volta de
+    cada coisa posta nela, a praça leu pista de minigolfe."""
+    chao = folha | set(obra) | {(x, z) for (x, y, z), s in t.blocks.items() if y == -1 and firme(s)}
+    for x, z in folha:
+        t.blocks[x, 0, z] = t.blocks[x, 0, z].with_(**{n: (x + dx, z + dz) in chao for n, dx, dz in forja.VIZ})
 
 
 def _flor(t: Template, cx, cz):

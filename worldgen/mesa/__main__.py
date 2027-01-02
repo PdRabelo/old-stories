@@ -47,7 +47,7 @@ com o mesa.cmd (Windows) ou o mesa.sh (Mac) da raiz no PATH):
   python -m mesa lote <id> implantar [yaml]  a proposta tracejada da IA na mesa (padrão: out/lotes/<id>/implantacao.yaml)
   python -m mesa lote <id> posicoes as posições aceitas na mesa vão para os construcoes/<id>.yaml
   python -m mesa lote <id> folha    a folha do lote: o lugar com as obras no relevo de verdade, antes e depois
-  python -m mesa lote <id> fotos [obra] [--vistas rua ...]  as VISTAS da obra no lugar dela, com as árvores e as outras casas em volta (segundos)
+  python -m mesa lote <id> fotos [obra] [--vistas rua ...] [--rascunho]  as VISTAS da obra no lugar dela, com as árvores e as outras casas em volta (segundos)
   python -m mesa lote <id> etapa <e>  rabisco, entrevista, implantacao, desenho, aprovado, no_jogo
   python -m mesa relevo patamar <lote>  rascunho de patamar para um lote sem patamar bom (o /lote chama o /relevo)
   python -m mesa --vitrine <id> ... outra vitrine (padrão: ensaio)
@@ -625,7 +625,7 @@ def _lote(a, v: Vitrine) -> int:
         ids = [a.arquivo] if a.arquivo else [c.id for c in L.construcoes_do_lote(v, a.id) if distritos.obra(v.pasta, c.id).exists()]
         for oid in ids:
             try:
-                out, notas = fotos(v, a.id, oid, a.vistas or ())
+                out, notas = fotos(v, a.id, oid, a.vistas or (), rascunho=a.rascunho)
             except ValueError as e:
                 print(f"ERRO: {e}")
                 return 1
@@ -958,6 +958,14 @@ def main(argv=None) -> int:
     p.add_argument("id", help="o lugar em avaliacoes/<vitrine>/pontos")
     p.add_argument("--onde", nargs="+", type=float, metavar="N", help="largura altura [acima do chão]: onde algo assim seria mais visto")
     p.add_argument("--exigir", action="store_true", help="devolve 2 se houver algo a revisar")
+    p = sub.add_parser("densidade", help="quanto assunto há em volta de quem anda: onde o caminho esvazia (VAZIO), onde só nadando se passa (NADO), onde um bloco em pé trava a trilha (TROPEÇO)")
+    p.add_argument("id", help="o lugar em avaliacoes/<vitrine>/pontos")
+    p.add_argument("--trechos", type=int, default=20, help="quantos trechos vazios mostrar")
+    p = sub.add_parser("passeio", help="uma foto a cada tantos blocos de todo caminho do lugar, na altura dos olhos, e a pasta neutra para o crítico cego")
+    p.add_argument("id", help="o lugar em avaliacoes/<vitrine>/pontos")
+    p.add_argument("--cada", type=int, default=20, help="blocos entre uma foto e a outra")
+    p.add_argument("--so", nargs="+", metavar="LINHA", help="só estas linhas (percurso, estrada ou trilha)")
+    p.add_argument("--volta", action="store_true", help="anda no sentido contrário")
     sub.add_parser("resumo", help="árvore de lugares, construções e ocupantes")
     p = sub.add_parser("censo", help="quem mora, do que vive e o que o jogador faz em cada casa de um lugar")
     p.add_argument("id", nargs="?", help="o lugar (sem ele, todos)")
@@ -1076,6 +1084,7 @@ def main(argv=None) -> int:
                                               "etapa: a etapa nova")
     p.add_argument("--sem-passeio", action="store_true", help="folha: sem o passeio de perto (mais rápido)")
     p.add_argument("--vistas", nargs="+", help="fotos: só estas câmeras das VISTAS da obra")
+    p.add_argument("--rascunho", action="store_true", help="fotos: sem o inspetor (enquanto se desenha)")
     p.add_argument("--sem-posicoes", action="store_true",
                    help="folha: não copia as posições aceitas na mesa para os yamls antes")
     p = sub.add_parser("relevo", help="relevo (MESA_RELEVO.md): prévia, ficha, croquis e propostas do /relevo; "
@@ -1191,6 +1200,12 @@ def main(argv=None) -> int:
         return rodar(v, a)
     if a.cmd == "pontos":
         from .pontos import rodar
+        return rodar(v, a)
+    if a.cmd == "densidade":
+        from .densidade import rodar
+        return rodar(v, a)
+    if a.cmd == "passeio":
+        from .passeio import rodar
         return rodar(v, a)
     if a.cmd == "leis":
         from .leis import rodar

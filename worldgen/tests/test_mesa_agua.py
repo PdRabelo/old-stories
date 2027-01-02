@@ -52,6 +52,19 @@ def test_rejunte_fecha_a_vala_ate_o_mais_baixo_dos_dois():
     assert o.g(4, 0) == 0
 
 
+def test_degrau_que_a_obra_abre_nao_mostra_terra_onde_ha_musgo():
+    o = Obra("corte")
+    encaixe.terreno_de_teste(o, lambda x, z: 2 if x <= 0 else 0, -6, 6, -6, 6)
+    for z in range(-3, 4):
+        o.por(2, 0, z, S("minecraft:stone_bricks"))
+        o.por(1, 1, z, S("minecraft:spruce_planks"))
+        o.chao[1, z] = 1
+    assert encaixe.vestir_quinas(o) == 0                                            # campo sem musgo fica como está
+    o.terreno[-1, 2, 0] = S("minecraft:moss_block")
+    assert encaixe.vestir_quinas(o) and o.get(0, 2, 0).name == "minecraft:moss_block"
+    assert (0, 1, 0) not in o.b and o.get(1, 1, 0).name == "minecraft:spruce_planks"  # o que a tábua tapa não se mexe
+
+
 def test_rejunte_nao_aterra_o_lago():
     o = Obra("cais")
     encaixe.terreno_de_teste(o, lambda x, z: 1 if x <= -6 else -6, -14, 10, -12, 12)    # margem em x=-6, cais em x=0: 5 de água entre eles

@@ -13,9 +13,9 @@ from mesa.obra.kit import Obra, S, mistura, papel
 from mesa.obra.lugar import no_lugar
 
 VISTAS = {
-    "norte": dict(olho=[9, 3.2, -9], alvo=[1, 2.4, 6], fov=72),
-    "rio": dict(olho=[10, 3.4, 15], alvo=[0, 2.6, 1], fov=70),
-    "corda": dict(olho=[3, 3.2, -3], alvo=[0, 2.2, 24], fov=66),
+    "chega": dict(olho=[-5, "+1.8", -5], alvo=[1.5, 2.2, 5], fov=78),
+    "tabuado": dict(olho=[2.5, 2.7, 6.3], alvo=[-0.5, 2.2, 0], fov=78),
+    "rio": dict(olho=[-5, 2.4, 9], alvo=[1, 2, 1], fov=78),
 }
 
 
@@ -57,7 +57,7 @@ def construir() -> Obra:
     for z in range(2, 29):
         if z == MEIO:
             continue
-        o.por(0, 2, z, S("dark_oak_fence", waterlogged=False, north=True, south=True) if z in (8, 22) else papel("corda_esticada", axis="z", part="single"))
+        o.por(0, 2, z, S("dark_oak_fence", waterlogged=False, north=True, south=True) if z in (8, 22) else papel("corda_balsa", axis="z", part="single"))
     for y in range(o.g(0, MEIO) + 1, 4):                                                     # a estaca do meio do rio, com a luz de quem atravessa de noite
         o.por(0, y, MEIO, tora())
     o.por(0, 4, MEIO, S("lantern", hanging=False, waterlogged=False))
@@ -65,9 +65,9 @@ def construir() -> Obra:
 
     # o sino, o banco e o que espera a balsa
     for y in range(1, 5):
-        o.por(4, y, 0, S("stripped_spruce_log", axis="y"))
-    for x in (2, 3):
-        o.por(x, 4, 0, S("stripped_spruce_log", axis="x"))
+        o.por(4, y, 0, papel("tora_redonda_pilar", part="single"))
+    for x in (2, 3):                                                                         # o braço do sino é fino: o que se lê de longe é o sino
+        o.por(x, 4, 0, papel("tora_redonda_viga", axis="x", part="single"))
     o.por(2, 3, 0, S("bell", attachment="ceiling", facing="north", powered=False))
     o.por(4, 3, 1, papel("lanterna_parede", face="wall", facing="south"))
     for z in (2, 3):
@@ -75,8 +75,8 @@ def construir() -> Obra:
     o.por(3, 1, 5, papel("barril", face="floor", facing="north"))
     o.por(4, 1, 5, papel("barril", face="lying", facing="west"))
     o.por(4, 1, 4, S("hay_block", axis="x"))
+    o.por(2, 1, 5, papel("rolo_corda", face="floor", facing="west", look="rolo"))
     o.por(4, 2, 4, papel("cesto", face="floor", look="fundo"))
-    o.falta("willow_rope_line_red", 0, 2, 6, "a corda da balsa com o fio vermelho no meio, o segredo de Sereveth")
     o.nota("o embarque do norte (a céu aberto): o sino de chamar, o banco, e a carga que veio de fora esperando a balsa")
     rejunte(o)
     for x in (4, 5):                                                                         # a margem chega até a tábua

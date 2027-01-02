@@ -1,0 +1,11 @@
+id: espera_do_bocudo
+lugar: lugar:vau
+funcao: a vara de pesca do tamanho de um mastro, na folha mordida
+gerador: arquivo
+estado: ficha
+assinatura: 'uma mordida de quase dez blocos na beira da folha, e uma vara de bambu de onze blocos vergada em cima dela'
+singular: 'a mordida é redonda e serrilhada; o corte da rede, no pouso do rio, é reto'
+ligacoes: []
+posicao: {x: 987, z: 2028}
+rotacao: 0
+solitaria: true        # ninguém mora

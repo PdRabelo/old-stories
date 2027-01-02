@@ -86,6 +86,11 @@ PAPEIS = {
     "achado": ("river_keepsake", ("face", "facing", "look"), None),                # face="ceiling", look 0 a 7
     "corda": ("willow_rope", ("part",), None),
     "corda_esticada": ("willow_rope_line", ("axis", "part"), None),
+    "corda_balsa": ("willow_rope_line_red", ("axis", "part"), None),                # a de Sereveth, com o fio vermelho: só a da travessia
+    "rolo_corda": ("rope_coil", ("face", "facing", "look"), None),                 # DESENHOS: rolo, dois, meada
+    "peixe_vara": ("hanging_fish", ("face", "facing", "look"), None),              # face="ceiling"; DESENHOS: aberto, par, fieira
+    "ervas_teto": ("hanging_herbs", ("face", "facing", "look"), None),             # face="ceiling"; DESENHOS: curandeira, folha, tres
+    "canoa_emborcada": ("upturned_canoe", ("face", "facing", "look"), None),       # um por bloco: 0 proa, 1 meio, 2 remendo, 3 furo, 4 popa (a popa vira ao contrário)
     "varal": ("river_laundry", ("face", "facing", "look"), None),
     "canoa": ("river_canoe", ("face", "facing", "look"), None),                    # look 0 proa a 5 popa, um por bloco
     "cortina_salgueiro": ("willow_curtain", ("part",), None),
@@ -135,6 +140,10 @@ PAPEIS = {
 DESENHOS = {
     "cesto": ("fundo", "ervas", "peixe", "roupa", "tombado", "dois"),
     "enxerga": ("estendida", "enrolada", "desfeita"),
+    "rolo_corda": ("rolo", "dois", "meada"),
+    "peixe_vara": ("aberto", "par", "fieira"),
+    "ervas_teto": ("curandeira", "folha", "tres"),
+    "canoa_emborcada": ("proa", "meio", "remendo", "furo", "popa"),
 }
 
 

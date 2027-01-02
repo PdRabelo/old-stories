@@ -1,0 +1,13 @@
+id: fonte_do_barranco
+lugar: lugar:vau
+funcao: a água limpa da curandeira, que atravessa a trilha
+gerador: arquivo
+estado: ficha
+assinatura: 'três pedras com uma fenda de onde a água nasce e desce em poços, um abaixo do outro, até passar por baixo de três tábuas da trilha'
+singular: 'as faixas da curandeira secam na pedra quente ao lado do poço do meio: a água do rio não serve para ferida'
+ligacoes: []
+posicao: {x: 978, z: 2060}
+rotacao: 0
+solitaria: true        # ninguém mora: é de quem passa na trilha do remanso
+aceita:
+  vao: 'o vão é o próprio rego por onde a fonte desce, entre pedras molhadas: fechar secava a queda'

@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "axis=x,part=single": {
+      "model": "oldstories:block/piece/willow_rope_line_red_single"
+    },
+    "axis=z,part=single": {
+      "model": "oldstories:block/piece/willow_rope_line_red_single",
+      "y": 90
+    },
+    "axis=x,part=end_a": {
+      "model": "oldstories:block/piece/willow_rope_line_red_end_a"
+    },
+    "axis=z,part=end_a": {
+      "model": "oldstories:block/piece/willow_rope_line_red_end_a",
+      "y": 90
+    },
+    "axis=x,part=middle": {
+      "model": "oldstories:block/piece/willow_rope_line_red_middle"
+    },
+    "axis=z,part=middle": {
+      "model": "oldstories:block/piece/willow_rope_line_red_middle",
+      "y": 90
+    },
+    "axis=x,part=end_b": {
+      "model": "oldstories:block/piece/willow_rope_line_red_end_b"
+    },
+    "axis=z,part=end_b": {
+      "model": "oldstories:block/piece/willow_rope_line_red_end_b",
+      "y": 90
+    }
+  }
+}

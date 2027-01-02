@@ -14,7 +14,7 @@
         0
       ],
       "to": [
-        5,
+        3,
         1.65,
         1
       ],
@@ -23,15 +23,15 @@
           "uv": [
             4.0,
             2.0,
-            6.5,
+            5.5,
             2.25
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
@@ -41,7 +41,7 @@
         1
       ],
       "to": [
-        6,
+        4,
         1.65,
         2
       ],
@@ -50,15 +50,15 @@
           "uv": [
             4.0,
             2.25,
-            7.0,
+            6.0,
             2.5
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
@@ -68,7 +68,7 @@
         2
       ],
       "to": [
-        6,
+        5,
         1.65,
         3
       ],
@@ -77,96 +77,96 @@
           "uv": [
             4.0,
             2.5,
-            7.0,
+            6.5,
             2.75
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        0,
-        1.65,
-        3
-      ],
-      "to": [
-        7,
-        1.65,
-        4
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            4.0,
-            2.75,
-            7.5,
-            3.0
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        0,
-        1.65,
-        4
-      ],
-      "to": [
-        8,
-        1.65,
-        5
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            4.0,
-            3.0,
-            8.0,
-            3.25
-          ],
-          "texture": "#0"
-        }
-      },
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
         1,
         1.65,
+        3
+      ],
+      "to": [
+        5,
+        1.65,
+        4
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            2.75,
+            6.5,
+            3.0
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 6,
+        "sky_light": 0
+      }
+    },
+    {
+      "from": [
+        1,
+        1.65,
+        4
+      ],
+      "to": [
+        6,
+        1.65,
+        5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            3.0,
+            7.0,
+            3.25
+          ],
+          "texture": "#0"
+        }
+      },
+      "neoforge_data": {
+        "block_light": 6,
+        "sky_light": 0
+      }
+    },
+    {
+      "from": [
+        2,
+        1.65,
         5
       ],
       "to": [
-        8,
+        7,
         1.65,
         6
       ],
       "faces": {
         "up": {
           "uv": [
-            4.5,
+            5.0,
             3.25,
-            8.0,
+            7.5,
             3.5
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
@@ -176,7 +176,7 @@
         6
       ],
       "to": [
-        9,
+        8,
         1.65,
         7
       ],
@@ -185,15 +185,15 @@
           "uv": [
             5.0,
             3.5,
-            8.5,
+            8.0,
             3.75
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
@@ -219,13 +219,13 @@
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
-        3,
+        4,
         1.65,
         8
       ],
@@ -237,7 +237,7 @@
       "faces": {
         "up": {
           "uv": [
-            5.5,
+            6.0,
             4.0,
             9.0,
             4.25
@@ -246,13 +246,13 @@
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
-        4,
+        5,
         1.65,
         9
       ],
@@ -264,7 +264,7 @@
       "faces": {
         "up": {
           "uv": [
-            6.0,
+            6.5,
             4.25,
             9.0,
             4.5
@@ -273,170 +273,170 @@
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
-        4,
+        6,
         1.65,
         10
       ],
       "to": [
-        11,
+        10,
         1.65,
         11
       ],
       "faces": {
         "up": {
           "uv": [
-            6.0,
+            7.0,
             4.5,
-            9.5,
+            9.0,
             4.75
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
-        5,
+        6,
         1.65,
         11
       ],
       "to": [
-        11,
+        10,
         1.65,
         12
       ],
       "faces": {
         "up": {
           "uv": [
-            6.5,
+            7.0,
             4.75,
-            9.5,
+            9.0,
             5.0
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
-        5,
+        6,
         1.65,
         12
       ],
       "to": [
-        11,
+        10,
         1.65,
         13
       ],
       "faces": {
         "up": {
           "uv": [
-            6.5,
+            7.0,
             5.0,
-            9.5,
+            9.0,
             5.25
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
-        5,
+        6,
         1.65,
         13
       ],
       "to": [
-        11,
+        10,
         1.65,
         14
       ],
       "faces": {
         "up": {
           "uv": [
-            6.5,
+            7.0,
             5.25,
-            9.5,
+            9.0,
             5.5
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
-        5,
+        6,
         1.65,
         14
       ],
       "to": [
-        11,
+        10,
         1.65,
         15
       ],
       "faces": {
         "up": {
           "uv": [
-            6.5,
+            7.0,
             5.5,
-            9.5,
+            9.0,
             5.75
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {
       "from": [
-        5,
+        6,
         1.65,
         15
       ],
       "to": [
-        11,
+        10,
         1.65,
         16
       ],
       "faces": {
         "up": {
           "uv": [
-            6.5,
+            7.0,
             5.75,
-            9.5,
+            9.0,
             6.0
           ],
           "texture": "#0"
         }
       },
       "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
+        "block_light": 6,
+        "sky_light": 0
       }
     },
     {

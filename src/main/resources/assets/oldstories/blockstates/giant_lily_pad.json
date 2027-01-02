@@ -7,13 +7,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_full"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_full_v6",
+          "weight": 2
         }
       ]
     },
@@ -24,13 +40,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_z_v6",
+          "weight": 2
         }
       ]
     },
@@ -41,13 +73,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_edge_x_v6",
+          "weight": 2
         }
       ]
     },
@@ -58,13 +106,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_corner"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_nw_corner_v6",
+          "weight": 2
         }
       ]
     },
@@ -75,13 +139,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_full"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_full_v6",
+          "weight": 2
         }
       ]
     },
@@ -92,13 +172,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_z_v6",
+          "weight": 2
         }
       ]
     },
@@ -109,13 +205,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_edge_x_v6",
+          "weight": 2
         }
       ]
     },
@@ -126,13 +238,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_corner"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_ne_corner_v6",
+          "weight": 2
         }
       ]
     },
@@ -143,13 +271,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_full"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_full_v6",
+          "weight": 2
         }
       ]
     },
@@ -160,13 +304,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_z_v6",
+          "weight": 2
         }
       ]
     },
@@ -177,13 +337,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v6",
+          "weight": 2
         }
       ]
     },
@@ -194,13 +370,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_corner"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_sw_corner_v6",
+          "weight": 2
         }
       ]
     },
@@ -211,13 +403,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_full"
+          "model": "oldstories:block/piece/giant_lily_pad_se_full",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_full_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_se_full_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_full_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_se_full_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_full_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_full_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_full_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_full_v6",
+          "weight": 2
         }
       ]
     },
@@ -228,13 +436,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z"
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_z_v6",
+          "weight": 2
         }
       ]
     },
@@ -245,13 +469,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x"
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_edge_x_v6",
+          "weight": 2
         }
       ]
     },
@@ -262,13 +502,29 @@
       },
       "apply": [
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_corner"
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v1"
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v1",
+          "weight": 4
         },
         {
-          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v2"
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v2",
+          "weight": 4
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v3"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v4"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v5"
+        },
+        {
+          "model": "oldstories:block/piece/giant_lily_pad_se_corner_v6",
+          "weight": 2
         }
       ]
     },

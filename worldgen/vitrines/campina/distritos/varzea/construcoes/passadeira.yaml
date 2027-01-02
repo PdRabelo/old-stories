@@ -1,0 +1,11 @@
+id: passadeira
+lugar: lugar:vau
+funcao: a ponte flutuante entre a folha do mercado e a rua
+gerador: arquivo
+estado: ficha
+assinatura: 'três balsas de barril e toco amarradas em linha torta, e uma porta inteira servindo de tábua'
+singular: 'a porta está deitada com a maçaneta para cima: Vaelis deixa assim para quem quiser levar'
+ligacoes: []
+posicao: {x: 1055, z: 2041}
+rotacao: 0
+solitaria: true        # ninguém mora

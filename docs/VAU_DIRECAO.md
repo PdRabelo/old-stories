@@ -58,6 +58,31 @@ Seis casas, o mercado e a balsa, no lote `ia0013`. Cada casa tem uma forma só d
 
 `mesa avaliar vau` anda da rua a cada morador e a cada banca, na ida e na volta. A balsa é cenário: Orren dá rumor e missão, não viagem.
 
+### As cenas dos caminhos (2027-01-01)
+
+O usuário sentiu falta, no resto do Vau, da densidade do centro da ilha. Estas ficam no lote `ia0013`, uma por arquivo, e todas têm câmera em
+[`olho/vau.yaml`](../worldgen/avaliacoes/campina/olho/vau.yaml). Coordenadas da vitrine; no jogo, subtraia 1536.
+
+| Cena | Onde | O que conta |
+|---|---|---|
+| `horta_dos_cascos` | estrada do Porto (908, 1977) | o barco emborcado que virou portal e latada; quem a curandeira trata vem regar, e a cerca é das bengalas que ficaram |
+| `pouso_do_rio` | margem da curandeira (970, 2022) | uma pedra por pessoa que o rio trouxe; a última é a do jogador |
+| `salgueiral_podado` | trilha do remanso (962, 2038) | os feixes que esperam a balsa, para a cordoaria |
+| `fonte_do_barranco` | trilha do remanso (978, 2060) | as faixas da curandeira secam ao lado do poço do meio: a água do rio não serve para ferida |
+| `escada_do_mel` | trilha do remanso (980, 2084) | Ivarn tira um favo por vez; a mancha clara na pedra é do último |
+| `tronco_da_cheia` | trilha do remanso (1014, 2100) | a cheia que largou a balsa na margem largou também o tronco, e a ponta vai virando lenha do defumadouro |
+| `regua_das_cheias` | trilha do remanso (1044, 2100) | uma tábua na altura de cada cheia; numa das alturas só sobraram os pregos |
+| `espera_do_bocudo` | folha (987, 2028) | a mordida redonda na folha, o corte reto na rede, e a vara de pesca do tamanho de quem acredita |
+| `sapateira` | estrada da capital (1131, 1972) | quem chega pendura a bota de couro e desce descalço; quatro donos nunca voltaram |
+| `passadeira` | da folha do mercado à rua (1055, 2041) | três balsas amarradas por gente diferente, e uma porta servindo de tábua |
+| `primeira_casa` | trilha do remanso (1061, 2074) | a porta azul na pedra: Vaelis morou aqui antes de ter casa, e cada vela de nicho é uma coisa devolvida |
+| `remendo_das_redes` | folha grande (1044, 2034) | dois montes de rede, e só um está sendo remendado |
+| `rancho_das_canoas` | estrada da capital (1101, 1973) | a canoa que Orren faz escondido |
+| `pombal` | estrada da capital (1119, 1990) | os bilhetes que voltaram fechados, todos para o mesmo nome |
+| `pinheiro_do_ninho` | estrada da capital (1121, 1967) | a águia põe no ninho o que o rio traz, e entre os galhos há uma bota |
+| `bebedouro_de_alavanca` | estrada do norte (1043, 1909) | uma pedra no contrapeso por tropeiro que passa |
+| `sino_novo` | estrada do norte (1066, 1896) | o sino que ninguém foi buscar, pendurado onde a carroça quebrou, com o badalo enrolado em lona para não acordar o do fundo |
+
 ### Lições
 
 1. **Cor numa parte só cria outro objeto.** O primeiro galho era todo rosa. Dois críticos, sem se conhecer, leram "outra árvore" e perderam o salgueiro. A flor virou um campo contínuo na árvore inteira.

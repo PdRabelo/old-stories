@@ -316,7 +316,7 @@ def acabar(o: Obra) -> dict:
             neg = _igual(b, (x - px, y, z - pz), s, ("facing",))
             novos[(x, y, z)] = s.with_(part="middle" if pos and neg else "left" if pos else "right" if neg
                                        else "single")
-        elif curto in ("dark_log_beam", "rounded_log_beam", "willow_rope_line") or curto.endswith("_ridge"):
+        elif curto in ("dark_log_beam", "rounded_log_beam", "willow_rope_line", "willow_rope_line_red") or curto.endswith("_ridge"):
             ax = s.get("axis")
             d = (1, 0, 0) if ax == "x" else (0, 0, 1)
             pos = _igual(b, (x + d[0], y, z + d[2]), s, ("axis",))

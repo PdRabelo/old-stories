@@ -3433,6 +3433,124 @@
       "sound": "wood"
     },
     {
+      "id": "hanging_fish",
+      "kind": "shape",
+      "sound": "wool",
+      "collision": false,
+      "shapes": {
+        "ceiling_0": [
+          [
+            [
+              2,
+              0,
+              5,
+              14,
+              16,
+              9
+            ]
+          ]
+        ],
+        "ceiling_1": [
+          [
+            [
+              2,
+              0,
+              6,
+              13,
+              16,
+              11
+            ]
+          ]
+        ],
+        "ceiling_2": [
+          [
+            [
+              1,
+              0,
+              1,
+              15,
+              16,
+              15
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "ceiling"
+      ],
+      "looks": 3,
+      "state_default": {
+        "look": 0
+      },
+      "sway": {
+        "amplitude": 3.0,
+        "period": 90.0,
+        "pivot": 16.0
+      }
+    },
+    {
+      "id": "hanging_herbs",
+      "kind": "shape",
+      "sound": "grass",
+      "collision": false,
+      "shapes": {
+        "ceiling_0": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "ceiling_1": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "ceiling_2": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "ceiling"
+      ],
+      "looks": 3,
+      "state_default": {
+        "look": 0
+      },
+      "sway": {
+        "amplitude": 3.5,
+        "period": 75.0,
+        "pivot": 16.0
+      }
+    },
+    {
       "id": "hanging_moss",
       "kind": "pillar",
       "sound": "grass",
@@ -8173,6 +8291,60 @@
       }
     },
     {
+      "id": "rope_coil",
+      "kind": "shape",
+      "sound": "wool",
+      "collision": false,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              7,
+              16
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              1,
+              0,
+              0,
+              16,
+              9,
+              16
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              4,
+              16,
+              6,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 3,
+      "state_default": {
+        "look": 0
+      }
+    },
+    {
       "id": "rot_fungus",
       "kind": "plant",
       "sound": "grass",
@@ -9504,6 +9676,84 @@
       "id": "town_plaster",
       "kind": "cube_all",
       "sound": "stone"
+    },
+    {
+      "id": "upturned_canoe",
+      "kind": "shape",
+      "sound": "wood",
+      "collision": true,
+      "shapes": {
+        "floor_0": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "floor_1": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "floor_2": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "floor_3": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ],
+        "floor_4": [
+          [
+            [
+              0,
+              0,
+              0,
+              16,
+              16,
+              16
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ],
+      "faces": [
+        "floor"
+      ],
+      "looks": 5,
+      "state_default": {
+        "look": 0
+      }
     },
     {
       "id": "veil_druse",
@@ -11949,6 +12199,121 @@
     },
     {
       "id": "willow_rope_line",
+      "kind": "beam",
+      "sound": "wool",
+      "collision": false,
+      "shapes": {
+        "single": [
+          [
+            [
+              2,
+              5,
+              6,
+              14,
+              11,
+              10
+            ],
+            [
+              0,
+              4,
+              4,
+              3,
+              12,
+              12
+            ],
+            [
+              3,
+              2,
+              8,
+              7,
+              7,
+              10
+            ],
+            [
+              13,
+              4,
+              4,
+              16,
+              12,
+              12
+            ]
+          ]
+        ],
+        "end_a": [
+          [
+            [
+              2,
+              5,
+              6,
+              16,
+              11,
+              10
+            ],
+            [
+              0,
+              4,
+              4,
+              3,
+              12,
+              12
+            ],
+            [
+              3,
+              2,
+              8,
+              7,
+              7,
+              10
+            ]
+          ]
+        ],
+        "middle": [
+          [
+            [
+              0,
+              6,
+              6,
+              16,
+              10,
+              10
+            ]
+          ]
+        ],
+        "end_b": [
+          [
+            [
+              0,
+              5,
+              6,
+              14,
+              11,
+              10
+            ],
+            [
+              13,
+              4,
+              4,
+              16,
+              12,
+              12
+            ],
+            [
+              9,
+              2,
+              8,
+              13,
+              7,
+              10
+            ]
+          ]
+        ]
+      },
+      "weights": [
+        1
+      ]
+    },
+    {
+      "id": "willow_rope_line_red",
       "kind": "beam",
       "sound": "wool",
       "collision": false,

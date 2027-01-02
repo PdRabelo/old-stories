@@ -168,8 +168,7 @@ def construir() -> Obra:
         for x in range(min(xs), max(xs) + 1):
             o.por(x, y, z, S("spruce_fence", waterlogged=False), so_vazio=False)
         for x in range(min(xs) + 1, max(xs), 2):
-            o.por(x, y - 1, z, papel("corda", part="single"))
-            o.falta("hanging_fish", x, y - 1, z, "o peixe aberto que defuma na vara")
+            o.por(x, y - 1, z, papel("peixe_vara", face="ceiling", facing="north" if x % 2 else "south", look=("aberto", "par", "fieira")[(x + y + z) % 3]))
     for x, z, s in ((-3, 0, papel("barril", face="floor", facing="east")), (-3, 1, papel("barril", face="floor", facing="east")), (-2, 2, papel("cesto", face="floor", look="peixe")),
                     (2, 2, S("cauldron")), (3, 1, papel("mesa", facing="west", part="single")), (3, 0, papel("mesa", facing="west", part="single")), (2, -2, S("spruce_log", axis="x")),
                     (-2, -2, papel("barril", face="floor", facing="south")), (3, -1, papel("cesto", face="floor", look="peixe"))):
@@ -212,7 +211,7 @@ def construir() -> Obra:
         for x in range(x0, x1 + 1):
             o.por(x, 3, z, S("spruce_fence", waterlogged=False))
         for x in range(x0 + 1, x1):
-            o.falta("hanging_fish", x, 2, z, "o peixe aberto que seca no jirau")
+            o.por(x, 2, z, papel("peixe_vara", face="ceiling", facing="north" if x % 2 else "south", look=("aberto", "aberto", "par", "fieira")[(x * 3 + z) % 4]))
         o.por(x0 if z != -5 else x1, 4, z, S("lantern", hanging=False, waterlogged=False))
     for x, z, look in ((-6, -7, "peixe"), (-8, -5, "fundo"), (-7, -2, "peixe"), (-4, 1, "peixe")):
         o.por(x, 1, z, papel("cesto", face="floor", look=look), so_vazio=True)
@@ -221,10 +220,9 @@ def construir() -> Obra:
     o.por(-7, 1, 1, papel("barril", face="floor", facing="south"))
     o.por(-9, 1, -4, papel("rede_monte", face="floor", facing="east", look=1))
     for k, z in enumerate(range(-7, -1)):                                                    # a canoa da casa, amarrada
-        o.por(-12, 0, z, papel("canoa", face="floor", facing="north", look=k))
+        o.por(-13, 0, z, papel("canoa", face="floor", facing="south" if k == 5 else "north", look=k))
     for y in range(o.g(-11, -1) + 1, 2):
         o.por(-11, y, -1, papel("estaca", part="single"), so_vazio=True)
-    o.falta("upturned_canoe", 12, 1, 4, "a canoa velha, emborcada na margem, com a tinta gasta")
 
     # ================================================================ a pilha de lenha, debaixo da vela
     for x in (8, 9, 10):

@@ -1,0 +1,11 @@
+id: escada_do_mel
+lugar: lugar:vau
+funcao: a colheita do mel bravo no paredão
+gerador: arquivo
+estado: ficha
+assinatura: 'três favos do tamanho de uma porta pendurados na barriga da pedra, e um mastro com degraus amarrado ao lado'
+singular: 'Ivarn tira um favo por vez e deixa os outros: a mancha clara na pedra é do último'
+ligacoes: []
+posicao: {x: 980, z: 2084}
+rotacao: 0
+solitaria: true        # ninguém mora

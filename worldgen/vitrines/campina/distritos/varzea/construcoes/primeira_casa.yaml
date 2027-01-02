@@ -1,0 +1,11 @@
+id: primeira_casa
+lugar: lugar:vau
+funcao: a toca na pedra em que Vaelis morou antes de ter casa, na trilha do remanso
+gerador: arquivo
+estado: ficha
+assinatura: 'uma porta azul que o rio trouxe, encaixada no paredão, e a pedra em volta toda furada de nichos com vela'
+singular: 'os nichos eram as prateleiras: cada vela acesa está no lugar de uma coisa que o dono veio buscar'
+ligacoes: []
+posicao: {x: 1061, z: 2074}
+rotacao: 0
+solitaria: true        # ninguém mora: Vaelis mudou para a casa dos achados e volta para trocar as velas

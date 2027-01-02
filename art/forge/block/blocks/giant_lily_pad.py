@@ -4,9 +4,10 @@ Silhueta: um prato raso de beirada virada para cima, vinho por fora e verde-clar
 abrem do miolo, saliência verde-clara de dia e a luz verde-água do Vau de noite. O resto fica calmo, porque se vê às centenas.
 
 Como emenda (motor: pad.py):
-  tampo    almofadas entre nervurinhas, um mosaico de 16 px que se fecha sobre si mesmo. Os três arranjos só trocam as
-           almofadas do miolo do bloco: a orla é a mesma, então qualquer um casa com qualquer um. O tampo não tem risco
-           nenhum por causa de quarto nem de bloco.
+  tampo    almofadas entre nervurinhas, um mosaico de 16 px que se fecha sobre si mesmo. Os arranjos só trocam o miolo do
+           bloco: a orla é a mesma, então qualquer um casa com qualquer um. O tampo não tem risco nenhum por causa de quarto
+           nem de bloco. Três arranjos são folha sã; os outros quatro, mais raros, são o que o tempo faz nela: mancha de
+           ocre, orvalho empoçado, furo de bicho e folhinha de salgueiro caída. É o que tira a praça do verde de um tom só.
   beirada  1 px de parede, de y = -2 (dentro d'água: a água para em -1,8, e sem isto a folha paira) a 5,5 ou 6. As pontas
            de cada trecho têm sempre a mesma altura (LIP), no quarto reto e no canto; só o meio cede meio pixel.
   canto    quarto de círculo de raio 8 em volta do meio do bloco: um bloco sozinho é uma folha redonda. O tampo do canto é
@@ -27,7 +28,11 @@ from ._vau import AQUA, LEAF, LEAF_YOUNG, MAROON
 TOP, UNDER, DEEP, LIP = 1.5, -0.5, -2.0, 6.0
 
 META = dict(kind="pad", name="Folha de Nenúfar Gigante", name_en="Giant Lily Pad", sound="grass", k=1,
-            height=TOP, under=UNDER, light=0, light_vein=10, variants=3, weights=[1, 1, 1])
+            height=TOP, under=UNDER, light=0, light_vein=10, vein_glow=6, variants=7, weights=[4, 4, 4, 1, 1, 1, 2])
+
+# O tampo é oliva de folha velha. No verde frio do Vau (LEAF), chapado e com shader, a praça inteira leu "campo de minigolfe" para dois críticos cegos (2027-01-01).
+TOPO = [(40, 62, 34), (58, 88, 44), (74, 108, 54), (98, 130, 66), (134, 158, 86)]
+OCRE = [(70, 54, 32), (104, 84, 42), (134, 118, 56), (156, 148, 74)]                                # onde a folha envelhece
 
 
 def mix(a, b, t):
@@ -45,7 +50,7 @@ CORE_CELLS = [[(6.2, 5.6), (12.0, 7.4), (6.6, 11.6)],
 
 def cells(x, z, variant):
     """(distância à nervurinha, lado da luz -1..1, número da almofada) em px do bloco; período de 16 px."""
-    base = RIM_CELLS + CORE_CELLS[variant]
+    base = RIM_CELLS + CORE_CELLS[variant % 3]
     pts = np.array([(px + 16 * i, pz + 16 * j) for i in (-1, 0, 1) for j in (-1, 0, 1) for px, pz in base])
     ids = np.array(list(range(len(base))) * 9)
     u, w = np.mod(x + 8.0, 16.0), np.mod(z + 8.0, 16.0)
@@ -61,10 +66,47 @@ def cells(x, z, variant):
 
 
 # nervurinha (CLARA: escura, o tampo lia como calçada de pedra), lado da sombra, almofada, lado da luz
-TISSUE = np.array([mix(LEAF[2], LEAF[3], 0.05), mix(LEAF[1], LEAF[2], 0.62), mix(LEAF[1], LEAF[2], 0.74),
-                   mix(LEAF[1], LEAF[2], 0.84)], float)
+TISSUE = np.array([mix(TOPO[2], TOPO[3], 0.38), mix(TOPO[1], TOPO[2], 0.45), TOPO[2], mix(TOPO[2], TOPO[3], 0.2)], float)
 BELLY = np.array([mix(MAROON[0], MAROON[1], 0.65), MAROON[1], mix(MAROON[1], MAROON[2], 0.45),
                   mix(MAROON[1], MAROON[2], 0.8)], float)
+
+
+def _bolha(x, z, cx, cz, r, torto):
+    """< 1 dentro de uma mancha torta de raio r, que nunca chega à orla do bloco."""
+    a = np.arctan2(z - cz, x - cx)
+    return np.hypot(x - cx, z - cz) / (r * (1 + 0.22 * np.sin(2 * a + torto) + 0.16 * np.sin(3 * a - 2 * torto)))
+
+
+FOLHINHAS = [(-4.5, -3.5, 0.9), (2.5, -5.0, 2.3), (4.5, 2.5, 0.4), (-2.0, 4.5, 1.7)]                # x, z, giro
+FUROS = [(-2.6, -3.0, 1.7, 0.4), (3.4, 0.6, 1.2, 2.0), (-0.8, 3.8, 0.9, 4.0)]                     # x, z, raio, torto
+
+
+def idade(rgb, x, z, variant):
+    """(cor, alfa ou None) do tampo depois do tempo."""
+    def por(onde, cor, t=1.0):
+        nonlocal rgb
+        rgb = np.where(onde[..., None], np.rint(rgb * (1 - t) + np.array(cor, float) * t), rgb)
+    if variant == 3:                                                                             # ocre com o meio seco
+        d = _bolha(x, z, -0.8, 0.6, 5.0, 0.7)
+        por(d < 1.25, OCRE[3], 0.35)
+        por(d < 1.0, OCRE[2], 0.75)
+        por(d < 0.62, OCRE[1], 0.8)
+        por(d < 0.25, OCRE[0], 0.8)
+    elif variant == 4:                                                                           # orvalho: funda e escura, com um fio de luz
+        d = np.minimum(_bolha(x, z, 1.2, -1.0, 4.2, 2.2), _bolha(x, z, -4.0, 4.0, 1.7, 0.5))
+        por(d < 1.0, mix(TOPO[1], AQUA[0], 0.35))
+        por((d < 0.86) & (d > 0.6) & (x + z < 0), mix(TOPO[3], AQUA[2], 0.45))
+    elif variant == 5:
+        d = np.min([_bolha(x, z, *f) for f in FUROS], 0)
+        por(d < 1.75, OCRE[2], 0.55)
+        por(d < 1.35, OCRE[0], 0.8)
+        return rgb, np.where(d < 1.0, 0.0, 1.0)
+    elif variant == 6:                                                                           # folhas estreitas do salgueiro
+        for cx, cz, g in FOLHINHAS:
+            u, w = (x - cx) * math.cos(g) + (z - cz) * math.sin(g), -(x - cx) * math.sin(g) + (z - cz) * math.cos(g)
+            por((np.abs(u) < 2.4) & (w > 0.3) & (w < 1.2), TOPO[0], 0.7)                         # a sombra dela
+            por((np.abs(u) < 2.4) & (np.abs(w) < 0.6), OCRE[3] if u.size and cx < 3 else OCRE[2])
+    return rgb, None
 
 
 def tissue(variant, open_x=False, open_z=False, sx=1, sz=1, cut=None):
@@ -82,7 +124,11 @@ def tissue(variant, open_x=False, open_z=False, sx=1, sz=1, cut=None):
             r = np.hypot(ax, az) if open_x and open_z else ax if open_x else az if open_z else ax * 0
             for lim, t in ((5.0, 0.16), (6.0, 0.34)):
                 rgb = np.where((r > lim)[..., None], np.rint(rgb * (1 - t) + np.array(LEAF_YOUNG[2], float) * t), rgb)
+            rgb, furo = idade(rgb, x, z, variant)
         a = None if cut is None else cut(x, z)
+        if variant == 5:                                                                         # o furo atravessa: por cima e pelo avesso
+            furo = idade(rgb, x, z, variant)[1]
+            a = furo if a is None else a * furo
         return Paint(rgb=rgb, alpha=a)
     fn._face = True
     return fn
@@ -152,16 +198,17 @@ def leaf(m, sx, sz, open_x, open_z, variant):
         for i, (x0, x1, z0, z1, drop) in enumerate(ARC):
             _wall(m, f"lip{i}", sx, sz, x0, x1, z0, z1, drop, 1)
     elif open_x or open_z:
-        for i, (t0, t1, drop) in enumerate(WAVES[variant]):
+        for i, (t0, t1, drop) in enumerate(WAVES[variant % 3]):
             _wall(m, f"lip{i}", sx, sz, *((7, 8, t0, t1) if open_x else (t0, t1, 7, 8)), drop, 0 if open_x else 2)
 
 
 # ============================================================================ a nervura
 
-GLOW = [mix(AQUA[2], LEAF_YOUNG[2], 0.4), mix(AQUA[3], LEAF_YOUNG[3], 0.5), mix(AQUA[1], LEAF[2], 0.6),
-        mix(LEAF[1], LEAF[2], 0.2)]           # crista, encosta da luz, encosta da sombra, pé
+# Mais clara que isto, com shader e sol, ela vira risco de quadra pintado no chão e rouba a cena de quem está em cima da folha (dois críticos cegos, 2027-01-01)
+GLOW = [mix(TOPO[3], AQUA[2], 0.16), mix(TOPO[3], TOPO[4], 0.55), mix(TOPO[1], TOPO[2], 0.1),
+        mix(TOPO[1], TOPO[2], 0.35)]           # crista, encosta da luz, encosta da sombra, pé
 RIB = [MAROON[3], MAROON[4], mix(MAROON[2], MAROON[3], 0.3), MAROON[0]]
-HALF = 3.0                                    # meia largura, px
+HALF = 2.1                                    # meia largura, px
 
 
 def _end(i):
@@ -187,7 +234,11 @@ def _strokes(name):
             continue
         eb, fb = _end(b)
         t = np.linspace(0, 1, 60)[:, None]
-        out.append(np.concatenate([[fa], ((1 - t) ** 2 * ea + t ** 2 * eb) * 0.8, [fb]]))   # reta na borda, curva no meio
+        meio = ((1 - t) ** 2 * ea + t ** 2 * eb) * 0.8
+        reto = eb - ea
+        lado = np.array([-reto[1], reto[0]]) / np.hypot(*reto)
+        meio = meio + lado * 1.3 * np.sin(2 * np.pi * t) * np.sin(np.pi * t) ** 2             # a nervura serpenteia dentro do bloco e cruza a borda no lugar de sempre
+        out.append(np.concatenate([[fa], meio, [fb]]))                                      # reta na borda, curva no meio
     return out
 
 
@@ -253,7 +304,7 @@ def icon(m):
             return Paint(rgb=np.broadcast_to(np.array(BELLY[2]), x.shape + (3,)), alpha=at(c, disc) * 1.0)
         if c["n"][1] < 0.5:
             return Paint(rgb=np.broadcast_to(np.array(OUT[2], float), x.shape + (3,)))
-        rgb = np.where((at(c, r) > 4.6)[..., None], np.array(mix(LEAF[2], LEAF[3], 0.35), float), TISSUE[3])
+        rgb = np.where((at(c, r) > 4.6)[..., None], np.array(mix(TOPO[2], TOPO[3], 0.7), float), TISSUE[3])
         rgb = np.where(at(c, spoke)[..., None], np.array(GLOW[0], float), rgb)
         rgb = np.where((at(c, r) < 1)[..., None], np.array(GLOW[1], float), rgb)
         return Paint(rgb=rgb, alpha=at(c, disc) * 1.0)

@@ -1,0 +1,11 @@
+id: pombal
+lugar: lugar:vau
+funcao: os recados da vila e da Guilda
+gerador: arquivo
+estado: ficha
+assinatura: 'uma torre branca e redonda com chapéu de palha, e os buracos dos pombos em roda'
+singular: 'os bilhetes que voltaram fechados ficam num pote, e são todos para o mesmo nome'
+ligacoes: []
+posicao: {x: 1119, z: 1990}
+rotacao: 0
+solitaria: true        # ninguém mora

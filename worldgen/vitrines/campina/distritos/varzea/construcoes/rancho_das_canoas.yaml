@@ -1,0 +1,11 @@
+id: rancho_das_canoas
+lugar: lugar:vau
+funcao: o conserto das canoas
+gerador: arquivo
+estado: ficha
+assinatura: 'duas canoas de barriga para cima e uma terceira que ainda é só costela'
+singular: 'a nova é para Nym, e é segredo'
+ligacoes: []
+posicao: {x: 1101, z: 1973}
+rotacao: 0
+solitaria: true        # ninguém mora

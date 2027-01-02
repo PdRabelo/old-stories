@@ -54,14 +54,16 @@ def _rgb(idx):
     return ROPE[np.clip(np.asarray(idx, int), 0, len(ROPE) - 1)]
 
 
-def twist(axis, cut=False, dim=0, fray=None):
+def twist(axis, cut=False, dim=0, fray=None, thread=None):
     """Três cordões torcidos. cut: sulco vazado (mostra o miolo). dim: tons a menos. fray = (a do fio mais curto, a do
-    mais comprido): desfia a ponta de baixo, coluna a coluna."""
+    mais comprido): desfia a ponta de baixo, coluna a coluna. thread = rampa de um cordão de outra cor: aí são quatro cordões, porque
+    só 4 x PITCH divide 16 (com três, o cordão trocava de lugar na emenda dos blocos)."""
+    n = 4 if thread is not None else STRANDS
     def fn(c):
         a, s = _local(c, axis)
         if s is None:
             return Paint(rgb=_rgb(np.full(a.shape, 1)), alpha=np.full(a.shape, 0.0 if fray else 1.0))
-        t = (a / PITCH + STRANDS * s) % 1.0
+        t = (a / PITCH + n * s) % 1.0
         i = np.select([t < 0.16, t < 0.32, t < 0.48, t < 0.76, t < 0.9], [0, 1, 2, 3, 2], 1)
         r = hash01(np.floor(a * 2) % 32, np.floor(s * 40), 3, seed=7)       # fibra: uns texels fora do tom
         i = np.where((i == 3) & (r > 0.86), 4, np.where((i >= 2) & (r < 0.10), i - 1, i))
@@ -70,7 +72,11 @@ def twist(axis, cut=False, dim=0, fray=None):
             col = np.floor(s * 40)
             alpha = np.where(a < fray[1] + (fray[0] - fray[1]) * hash01(col, 5, 1, seed=11), 0.0, 1.0)
             i = np.where(hash01(col, 2, 2, seed=5) < 0.35, i - 1, i)
-        return Paint(rgb=_rgb(i - dim), alpha=alpha)
+        rgb = _rgb(i - dim)
+        if thread is not None:
+            outro = np.floor(a / PITCH + n * s).astype(int) % n == 0
+            rgb = np.where(outro[..., None], np.array(thread, float)[np.clip(np.asarray(i - dim, int), 0, len(thread) - 1)], rgb)
+        return Paint(rgb=rgb, alpha=alpha)
     fn._face = True
     return fn
 
@@ -91,11 +97,11 @@ def turns(axis, h, a0, seed=0):
     return fn
 
 
-def rope(m, axis, a0, a1, name="rope", w=W):
+def rope(m, axis, a0, a1, name="rope", w=W, thread=None):
     """Trecho de corda: miolo + capa vazada. O miolo fica 1/4 px para dentro, senão as pontas ficam no mesmo plano."""
     h, c = w / 2, (w - 0.5) / 2
     _box(m, axis, f"{name}_core", (a0 + 0.25, a1 - 0.25), (-c, c), (-c, c), core_paint)
-    _box(m, axis, name, (a0, a1), (-h, h), (-h, h), twist(axis, cut=True))
+    _box(m, axis, name, (a0, a1), (-h, h), (-h, h), twist(axis, cut=True, thread=thread))
 
 
 def core_paint(c):
@@ -147,8 +153,8 @@ def tie(m, axis, end, side, tag=""):
     wrap("knot_b", 3.5, 1.5, 3.5, tilt=-22.5, seed=3)
 
 
-def tail(m, name, x, y, z, length, tilt=0.0, axis="z"):
+def tail(m, name, x, y, z, length, tilt=0.0, axis="z", thread=None):
     """Rabicho: ponta de corda de 1,5 px que pende de (x, y, z) e termina desfiada."""
     rot = (0, 0, tilt) if axis == "z" else (tilt, 0, 0)
     m.box("root", name, (x - 0.75, y - length, z - 0.75), (x + 0.75, y, z + 0.75),
-          twist("y", fray=(y - length + 1.5, y - length - 0.5)), pivot=(x, y, z), rot=rot)
+          twist("y", fray=(y - length + 1.5, y - length - 0.5), thread=thread), pivot=(x, y, z), rot=rot)

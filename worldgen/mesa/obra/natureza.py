@@ -1,0 +1,319 @@
+"""O que não foi construído e entra na cena: tronco tombado, raiz arrancada, pedra, chão remexido, água que desce em poços (docs/LUGAR_METODO.md, "Densidade").
+
+    tronco(o, pontos, raios, casca)         tronco ou galho por onde a linha passar, com a ponta cortada à vista se for serrada
+    prato_de_raiz(o, centro, rumo, raio)    a raiz arrancada com a terra agarrada: o disco em pé que se vê de longe
+    pedra(o, centro, raios, material)       matacão de contorno irregular, enterrado até o chão
+    chao(o, celulas, pesos, nome)           troca a pele do chão em manchas e tira o mato de cima
+    ligar(o, celulas, bloco, firmes)        emenda pela face o que só se toca pela quina (costela e quilha, ninho e galho)
+    faixa(pontos, largura) / roda(x, z, r)  células de uma linha ou de um disco, para usar com `chao`
+    planta(o, x, z, bloco)                  flor ou capim, só onde o chão é terra
+    seco(o, x, z)                           a coluna enxuta e livre mais perto dali
+    abrir(o, celulas, alvo, topo, face)     corta o barranco até a altura pedida, com a parede do corte em pedra
+    pocos(o, niveis, pedra_)                água que desce em poços: cada um a uma altura, a borda fechada, e a água cai de um para o outro
+
+Tudo assenta no chão de verdade (`o.g`), e nada aqui é simétrico: o tremor sai do ruído da obra.
+"""
+
+from __future__ import annotations
+
+import math
+
+from .encaixe import _cortar
+from .kit import Obra, S
+
+LADOS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def _eixo(d) -> str:
+    return "xyz"[max(range(3), key=lambda k: abs(d[k]))]
+
+
+def _degraus(a, b) -> list:
+    """De `a` (fora da lista) até `b`, um eixo por vez, o mais comprido primeiro: cada célula encosta na anterior por uma face."""
+    p, out = list(a), []
+    while tuple(p) != tuple(b):
+        k = max(range(3), key=lambda i: abs(b[i] - p[i]))
+        p[k] += 1 if b[k] > p[k] else -1
+        out.append(tuple(p))
+    return out
+
+
+def ligar(o: Obra, celulas, bloco, firmes=()) -> set:
+    """Os pedaços de `celulas` que não encostam uns nos outros por uma face ganham a emenda mais curta, em `bloco(x, y, z)`: a costela na quilha, o ninho no
+    galho. `firmes`: o que já está preso e em que se pode emendar. Devolve as células novas."""
+    soltas, novas = {c for c in celulas if o.cheio(*c)}, set()
+    presas = {c for c in firmes if o.cheio(*c)}
+
+    def enche(sementes):
+        fila = list(sementes)
+        while fila:
+            x, y, z = fila.pop()
+            for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+                q = (x + i, y + j, z + k)
+                if q in soltas:
+                    soltas.discard(q)
+                    presas.add(q)
+                    fila.append(q)
+    if not presas and soltas:
+        presas.add(c := min(soltas, key=lambda c: (c[1], c)))
+        soltas.discard(c)
+    enche(presas)
+    while soltas:
+        a, b = min(((a, b) for a in soltas for b in presas), key=lambda ab: (sum(abs(ab[0][k] - ab[1][k]) for k in range(3)), ab))
+        for q in _degraus(b, a)[:-1]:
+            if not o.cheio(*q):
+                o.por(*q, bloco(*q))
+                novas.add(q)
+            presas.add(q)
+        soltas.discard(a)
+        presas.add(a)
+        enche([a])
+    return novas
+
+
+def ligadas(celulas, sementes) -> set:
+    """As células que se alcançam de face em face a partir de `sementes`: a copa sorteada sem a folha solta no ar."""
+    celulas, feito = set(celulas), set()
+    fila = [p for p in sementes if p in celulas]
+    while fila:
+        p = fila.pop()
+        if p in feito:
+            continue
+        feito.add(p)
+        fila += [q for q in ((p[0] + i, p[1] + j, p[2] + k) for i, j, k in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))) if q in celulas]
+    return feito
+
+
+def tronco(o: Obra, pontos, raios, casca: str = "oak", serrado=(False, False), oco: float = 0.0, chave: str = "tronco") -> dict:
+    """Tronco pela linha `pontos` [(x, y, z), ...], com o raio de cada ponto em `raios`. serrado=(começo, fim): a ponta mostra os anéis.
+    Devolve {célula: posição de 0 a 1 ao longo da linha}."""
+    dist = [0.0]
+    for a, b in zip(pontos, pontos[1:]):
+        dist.append(dist[-1] + math.dist(a, b))
+    total, cel, ant = dist[-1], {}, None
+    passos = max(2, int(total * 3))
+    for k in range(passos + 1):
+        s = total * k / passos
+        i = max(j for j in range(len(pontos) - 1) if dist[j] <= s + 1e-9) if s < total else len(pontos) - 2
+        t = (s - dist[i]) / ((dist[i + 1] - dist[i]) or 1)
+        c = [pontos[i][n] + t * (pontos[i + 1][n] - pontos[i][n]) for n in range(3)]
+        r = raios[i] + t * (raios[i + 1] - raios[i])
+        d = [pontos[i + 1][n] - pontos[i][n] for n in range(3)]
+        R = int(r + 1.5)
+        meio = tuple(round(v) for v in c)
+        for p in _degraus(ant, meio) if ant else [meio]:        # o miolo anda de face em face: galho fino na diagonal não fica preso só pela quina
+            cel.setdefault(p, (r, s / total, _eixo(d)))
+        ant = meio
+        for x in range(round(c[0]) - R, round(c[0]) + R + 1):
+            for y in range(round(c[1]) - R, round(c[1]) + R + 1):
+                for z in range(round(c[2]) - R, round(c[2]) + R + 1):
+                    q = math.dist((x, y, z), c)
+                    if q <= r + 0.5 * (o.ruido(chave, x + 3.1 * y, z + 1.7 * y, 2.2) - 0.5) and ((x, y, z) not in cel or q < cel[x, y, z][0]):
+                        cel[x, y, z] = (q, s / total, _eixo(d))
+    for (x, y, z), (q, u, eixo) in cel.items():
+        ponta = serrado[0] and u < 0.6 / total or serrado[1] and u > 1 - 0.6 / total
+        if oco and q < oco:
+            continue
+        o.por(x, y, z, S(f"stripped_{casca}_log", axis=eixo) if ponta else S(f"{casca}_wood", axis=eixo))
+    return {p: u for p, (_, u, _) in cel.items()}
+
+
+def prato_de_raiz(o: Obra, centro, rumo, raio: float, casca: str = "oak", chave: str = "raiz") -> set:
+    """O disco de terra e raiz que o tronco leva quando tomba: no plano que corta `rumo` (dx, dz), com as raízes saindo em raios desiguais."""
+    cx, cy, cz = centro
+    n = math.hypot(*rumo)
+    fx, fz = rumo[0] / n, rumo[1] / n                           # para onde o tronco vai; o prato fica de costas
+    cel = set()
+    R = int(raio + 3)
+    for x in range(round(cx) - R, round(cx) + R + 1):
+        for z in range(round(cz) - R, round(cz) + R + 1):
+            for y in range(round(cy) - R, round(cy) + R + 1):
+                dx, dy, dz = x - cx, y - cy, z - cz
+                frente, lado = dx * fx + dz * fz, -dx * fz + dz * fx
+                q, ang = math.hypot(lado, dy), math.atan2(dy, lado)
+                fora = raio * (0.72 + 0.5 * o.ruido(chave, 5 * math.cos(ang) + 9, 5 * math.sin(ang) + 9, 1.3))
+                fundo = 1.3 * (1 - (q / (raio * 1.25)) ** 2)
+                if q <= fora and -fundo - 0.5 <= frente <= 0.5:
+                    de_raiz = q > fora * 0.72 or o.ruido(chave + "veio", ang * 3, q, 0.8) > 0.62
+                    o.por(x, y, z, S("mangrove_roots", waterlogged=False) if q > fora * 0.86 else S(f"{casca}_wood", axis="y") if de_raiz else
+                          S("rooted_dirt" if o.acaso(chave, x, y, z) < 0.7 else "coarse_dirt"))
+                    cel.add((x, y, z))
+    return cel
+
+
+def pedra(o: Obra, centro, raios, material, chave: str = "pedra", rugoso: float = 0.5, enterra: bool = True) -> set:
+    """Um matacão: elipsoide de contorno tremido, com o pé enterrado. material(x, y, z) -> State."""
+    (cx, cy, cz), (rx, ry, rz) = centro, raios
+    cel = set()
+    for x in range(math.floor(cx - rx - 1), math.ceil(cx + rx + 1) + 1):
+        for z in range(math.floor(cz - rz - 1), math.ceil(cz + rz + 1) + 1):
+            for y in range(math.floor(cy - ry - 1), math.ceil(cy + ry + 1) + 1):
+                q = math.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2)
+                if q <= 1 + rugoso * (o.ruido(chave, x + 2.3 * y, z - 1.9 * y, 2.4) - 0.5):
+                    cel.add((x, y, z))
+    if enterra:
+        for x, z in {(x, z) for x, _, z in cel}:
+            pe = min(y for a, y, b in cel if (a, b) == (x, z))
+            if pe <= cy:                                        # a barriga que passa do chão fica no ar só onde a pedra avança de verdade
+                cel |= {(x, y, z) for y in range(o.g(x, z), pe)}
+    for x, y, z in sorted(cel):
+        o.por(x, y, z, material(x, y, z))
+        o.rochedo.add((x, y, z))
+    return cel
+
+
+def faixa(pontos, largura: float, o: Obra | None = None, chave: str = "faixa") -> list:
+    """Células a até `largura`/2 da linha; com `o`, a beirada treme."""
+    xs, zs = [p[0] for p in pontos], [p[1] for p in pontos]
+    R, out = math.ceil(largura) + 1, []
+    for x in range(math.floor(min(xs)) - R, math.ceil(max(xs)) + R + 1):
+        for z in range(math.floor(min(zs)) - R, math.ceil(max(zs)) + R + 1):
+            d = 99.0
+            for (ax, az), (bx, bz) in zip(pontos, pontos[1:]):
+                dx, dz = bx - ax, bz - az
+                k = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / ((dx * dx + dz * dz) or 1)))
+                d = min(d, math.hypot(x - ax - k * dx, z - az - k * dz))
+            if d <= largura / 2 + (0.9 * (o.ruido(chave, x, z, 2.1) - 0.5) if o else 0):
+                out.append((x, z))
+    return out
+
+
+def roda(cx, cz, r, o: Obra | None = None, chave: str = "roda") -> list:
+    return faixa([(cx, cz), (cx + 0.01, cz)], 2 * r, o, chave)
+
+
+def chao(o: Obra, celulas, pesos, nome: str = "chao", escala: float = 2.6, limpa: int = 2) -> None:
+    """A pele do chão gasta do miolo para a beira: `pesos` [(bloco, peso), ...] na ordem do mais pisado para o menos, e cada bloco fica com a sua parte da área.
+    O ruído entorta a beira sem soltar retalho no meio: sorteado célula a célula, o chão leu "colcha de retalhos" em seis rodadas de crítica cega.
+    Não mexe no que a obra já pôs nem na água."""
+    celulas = list(dict.fromkeys(celulas))
+    total = sum(p for _, p in pesos)
+    fundo, resta, d = {}, set(celulas), 0
+    while resta:                                                                             # quantos passos da beira: 0 nela
+        casca = {(x, z) for x, z in resta if any((x + i, z + j) not in resta for i, j in LADOS)}
+        fundo.update(dict.fromkeys(casca, d))
+        resta, d = resta - casca, d + 1
+    nota = {(x, z): 0.55 * (1 - fundo[x, z] / max(1, d - 1)) + 0.45 * o.ruido(nome, x, z, max(escala, 3.4)) for x, z in celulas}
+    posto = {c: (k + 0.5) / len(nota) for k, c in enumerate(sorted(nota, key=lambda c: (nota[c], c)))}
+    for x, z in celulas:
+        g = o.g(x, z)
+        if o.cheio(x, g, z) or (x, z) in getattr(o, "agua_real", ()):
+            continue
+        k = posto[x, z] * total
+        for bloco, p in pesos:
+            k -= p
+            if k <= 0:
+                break
+        if bloco is not None:
+            o.por(x, g, z, S(bloco, snowy=False) if bloco == "grass_block" else S(bloco) if isinstance(bloco, str) else bloco)
+            for y in range(1, limpa + 1):
+                if not o.cheio(x, g + y, z):
+                    o.ar(x, g + y, z)
+
+
+def meio_degrau(o: Obra, celulas, laje: str = "mud_brick_slab") -> set:
+    """Onde a cena repintou a trilha (`chao` limpa o que estava por cima, e a laje do terreno vai junto), devolve o meio degrau: a coluna que tem um vizinho
+    um bloco mais alto, dentro de `celulas`, ganha uma laje. Chamar depois dos objetos."""
+    celulas = set(celulas)
+    onde = {(x, z) for x, z in celulas if not o.cheio(x, o.g(x, z) + 1, z) and any((x + i, z + j) in celulas and o.g(x + i, z + j) == o.g(x, z) + 1 for i, j in LADOS)}
+    for x, z in sorted(onde):
+        o.por(x, o.g(x, z) + 1, z, S(laje, type="bottom", waterlogged=False))
+    return onde
+
+
+TERRA = ("grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "moss_block", "mud", "farmland", "mycelium")
+
+
+def planta(o: Obra, x, z, s) -> bool:
+    """A flor no chão de (x, z), se ali há terra e nada em cima: o barranco muda de pele, e flor em pedra o jogo arranca."""
+    g = o.g(x, z)
+    c = o.b.get((x, g, z)) or o.terreno.get((x, g, z))
+    if c is None or c.name.split(":")[1] not in TERRA or o.cheio(x, g + 1, z) or (x, z) in getattr(o, "agua_real", ()):
+        return False
+    o.por(x, g + 1, z, s)
+    return True
+
+
+def seco(o: Obra, x, z, raio: int = 5) -> tuple[int, int]:
+    """A coluna mais perto de (x, z) com chão fora d'água e nada em cima: galho e cesto caem na margem, e peça sem água dentro abre bolsa de ar no rio."""
+    livre = lambda q: q not in getattr(o, "agua_real", ()) and not o.cheio(q[0], o.g(*q) + 1, q[1])
+    perto = sorted(((i * i + j * j, x + i, z + j) for i in range(-raio, raio + 1) for j in range(-raio, raio + 1)))
+    return next(((a, b) for _, a, b in perto if livre((a, b))), (x, z))
+
+
+def aterro(o: Obra, celulas, T: int, topo, volta=None, ate: int = 5) -> set:
+    """Enche as colunas até T e desce em volta, sem pressa e nunca mais de um bloco por passo, até encontrar o chão: o terreiro de uma
+    cena na encosta emenda no morro, e não acaba em muro de terra. `topo(x, y, z)` no que é plano, `volta(x, y, z)` no talude (capim, se não vier). Só sobe o
+    chão. Devolve as colunas mexidas."""
+    volta = volta or (lambda x, y, z: S("grass_block", snowy=False))
+    agua, plano = getattr(o, "agua_real", ()), {tuple(c) for c in celulas}
+    alvo, R = {c: T for c in plano}, int(ate / 0.62) + 1
+    beira = [c for c in plano if any((c[0] + i, c[1] + j) not in plano for i, j in LADOS)]
+    for x in range(min(x for x, _ in plano) - R, max(x for x, _ in plano) + R + 1):
+        for z in range(min(z for _, z in plano) - R, max(z for _, z in plano) + R + 1):
+            if (x, z) not in plano:
+                longe = min(math.hypot(x - i, z - j) for i, j in beira)
+                y = T - math.ceil(0.62 * longe + 0.7 * (o.ruido("talude", x, z, 5.0) - 0.5))      # a rampa é função da distância: vizinho nunca difere de mais de um
+                if T - ate <= y:
+                    alvo[x, z] = min(y, T)
+    feitas = set()
+    for (x, z), y in sorted(alvo.items()):
+        g = o.g(x, z)
+        if g >= y or (x, z) in agua:
+            continue
+        for yy in range(g, y):
+            if not o.cheio(x, yy, z):
+                o.por(x, yy, z, S("dirt"))
+        if not o.cheio(x, y, z):
+            o.por(x, y, z, (topo if (x, z) in plano else volta)(x, y, z))
+        for yy in (y + 1, y + 2):
+            if not o.cheio(x, yy, z):
+                o.ar(x, yy, z)
+        o.chao[x, z] = y
+        feitas.add((x, z))
+    return feitas
+
+
+def abrir(o: Obra, celulas, alvo, topo, face=None) -> set:
+    """Cava o barranco para a cena aparecer: cada coluna desce até alvo(x, z), e a parede do corte vira `face(x, y, z)` (pedra). Só corta, nunca aterra."""
+    cels = {(x, z): int(alvo(x, z)) for x, z in celulas if o.g(x, z) > alvo(x, z) and not o.cheio(x, o.g(x, z), z)}
+    for (x, z), y in cels.items():
+        _cortar(o, x, z, y)
+        for yy in range(o.g(x, z) + 1, o.g(x, z) + 4):
+            if not o.cheio(x, yy, z):
+                o.ar(x, yy, z)
+        o.chao[x, z] = y
+        o.por(x, y, z, topo(x, y, z) if callable(topo) else topo)
+    if face is not None:
+        for (x, z), y in cels.items():
+            for i, j in LADOS:
+                q = (x + i, z + j)
+                for yy in range(y + 1, o.g(*q) + 1):
+                    if not o.cheio(q[0], yy, q[1]) and yy < o.g(*q):
+                        o.por(q[0], yy, q[1], face(q[0], yy, q[1]))
+    return set(cels)
+
+
+def pocos(o: Obra, niveis, pedra_, leito=None, abre: int = 3) -> dict:
+    """niveis: [(y da água, células), ...] de cima para baixo. A borda de cada poço sobe até a água dele com `pedra_`, o chão que estiver acima se abre, e
+    onde um poço encosta no de baixo a água cai sozinha (`agua.assentar`). Devolve {(x, z): y}."""
+    agua = {}
+    for y, cels in niveis:
+        for c in cels:
+            agua.setdefault(tuple(c), y)
+    leito = leito or (lambda x, y, z: S("gravel"))
+    for (x, z), y in agua.items():
+        for yy in range(y + 1, max(o.g(x, z), y) + abre + 1):
+            o.ar(x, yy, z)
+        for yy in range(min(o.g(x, z), y - 1), y):
+            o.por(x, yy, z, leito(x, yy, z))
+        o.por(x, y, z, S("water", level=0))
+    for (x, z), y in agua.items():
+        for i, j in LADOS:
+            q = (x + i, z + j)
+            if q in agua:
+                continue
+            for yy in range(o.g(*q), y + 1):
+                if not o.cheio(q[0], yy, q[1]):
+                    o.por(q[0], yy, q[1], pedra_(q[0], yy, q[1]))
+    return agua

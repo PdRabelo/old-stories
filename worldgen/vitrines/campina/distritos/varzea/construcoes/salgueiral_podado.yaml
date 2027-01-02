@@ -1,0 +1,11 @@
+id: salgueiral_podado
+lugar: lugar:vau
+funcao: as varas de salgueiro para a cordoaria
+gerador: arquivo
+estado: ficha
+assinatura: 'sete tocos de cabeça grossa com as varas em pé como cabelo, cada um com um tanto de anos desde o corte'
+singular: 'é a casca da outra margem: Orren corta, Sereveth trança, e os dois não se falam'
+ligacoes: []
+posicao: {x: 962, z: 2038}
+rotacao: 0
+solitaria: true        # ninguém mora

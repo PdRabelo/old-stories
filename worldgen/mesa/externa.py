@@ -132,7 +132,7 @@ def rascunho(v, lugar, p, montagem, pasta, so=()):
         raise ValueError(f"vista desconhecida, use {', '.join(vistas)}")
     c, arv, pecas = montagem
     arv = arvores.refazer_gigantes(c, arv, v.vegetacao, v.semente, caixa)
-    arvores.aparar_folhas(arv, {p for nome, bl in pecas if nome.startswith("lote_") for p in bl})
+    arvores.aparar_folhas(arv, {p: s for nome, bl in pecas if nome.startswith("lote_") for p, s in bl.items()})
     b = blocos(v, (c, arv, pecas), caixa)
     r = dict(medidas={}, falhas=[], avisos=[])
     ficha = arte.FICHAS / v.id / f"{lugar}.yaml"

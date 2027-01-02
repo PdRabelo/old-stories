@@ -27,10 +27,11 @@ import numpy as np
 from osw.build.template import State
 
 from .obra.inspetor import LAVOURA, PLANTAS, Formas, curto, flutuantes, nao_piso, passavel
-from .terreno import plantas as forja
+from .terreno import gigantes, plantas as forja
 
 LEIS = ("posse", "inteireza", "apoio", "vao")
 AR = {"air", "cave_air", "void_air", "structure_void"}
+CORTINA = {f"oldstories:{n}" for n in ("willow_curtain", "hanging_root", "hanging_pitcher", "hanging_moss")}        # o que a árvore deixa cair: cede para a casa
 BOIA = {forja.FOLHA} | {n if ":" in n else f"minecraft:{n}" for n in flutuantes()}
 SEMPRE_MOLHADAS = {"kelp", "kelp_plant", "seagrass", "tall_seagrass", "bubble_column"}      # a água vem com elas
 FOLGA = 1.01                                    # px: o caminho de terra tem 15, e o jogo aceita a fresta de 1
@@ -136,6 +137,8 @@ class Juiz:
         for perdeu, ficou, p, antes, agora in self.lg.perdas:
             if self.lg.b[p] != agora:
                 continue                        # um terceiro ainda passou por cima: conta com ele
+            if perdeu.startswith("arvore:") and curto(antes) in CORTINA:
+                continue                        # o fio de folha que encosta no telhado para ali
             if _emenda(antes) and (_emenda(agora) or not self.peca(agora)):
                 continue                        # a cerca que encontra o muro, o muro que entra na parede
             if self.peca(antes) or (self.peca(agora) and curto(antes) not in AR and self.f.caixas(antes)
@@ -150,12 +153,17 @@ class Juiz:
 
     # ------------------------------------------------------------ inteireza
 
+    def _firme_sob(self, q) -> bool:
+        """A folha encosta ali sem beirada: um canteiro (chão firme por baixo) ou a tábua de uma obra."""
+        x, y, z = q
+        return any(gigantes.firme(self.lg.b.get(k)) for k in (q, (x, y - 1, z)))
+
     def inteireza(self) -> list[Infracao]:
         out = []
         for p, s in self.lg.b.items():
             if p not in self.lg.dono:
                 continue                        # o capim alto do chão, a montagem só desenha a metade de baixo
-            falta = [q for q, quer in _partes(p, s) if not _serve(self.lg.b.get(q), quer)]
+            falta = [q for q, quer in _partes(p, s) if not _serve(self.lg.b.get(q), quer) and not (s.name == forja.FOLHA and self._firme_sob(q))]
             if falta:
                 out.append(Infracao("inteireza", self.lg.dono.get(p, "chão"), p, f"{curto(s)} sem {len(falta)} das outras partes"))
         nao_ha, secos = defaultdict(list), defaultdict(list)
@@ -222,6 +230,11 @@ class Juiz:
     def vao(self) -> list[Infracao]:
         """O buraco no meio do caminho: até 2 blocos de largura, cercado do piso em que se anda, sem parapeito, sem degrau
         dentro. Telhado e alto de muro não são piso: só conta aonde se chega andando desde o chão."""
+        return [Infracao("vao", quem, min(g), f"buraco de {len(g)} bloco(s) no piso (entre parede e barranco, `encaixe.rejunte` fecha)", blocos=len(g))
+                for quem, g in self.buracos()]
+
+    def buracos(self) -> list[tuple[str, list]]:
+        """(de quem é o piso da beira, as células na altura dele) de cada buraco."""
         dono = self.lg.dono
         pisos = self._andaveis()
         natural = ("arvore:", "folha:", "rocha:")
@@ -249,7 +262,7 @@ class Juiz:
             entra = sum(any(abs(k - y) <= 1 for k in pisos.get(q, ())) for q in cerca) / len(cerca)
             fecha = sum(not self._cai(*q, y) for q in cerca) / len(cerca)
             if entra >= 0.5 and fecha >= 0.75 and not any(self._desce(*q, y) for q in colunas):
-                out.append(Infracao("vao", buracos[g[0]], min(g), f"buraco de {len(g)} bloco(s) no piso (entre parede e barranco, `encaixe.rejunte` fecha)", blocos=len(g)))
+                out.append((buracos[g[0]], g))
         return out
 
     def _andaveis(self) -> dict:

@@ -12,5 +12,5 @@ def construir() -> Obra:
         o.por(x, 2, 0, S("oldstories:river_laundry", face="ceiling", facing="north", look=look))
     o.por(-2, 0, 3, S("water_cauldron", level=2))
     o.por(-1, 0, 3, papel("barril", face="floor", facing="north"))
-    o.por(2, 0, 3, S("white_carpet"))                                               # a que o vento levou
+    o.por(2, 0, 3, papel("cesto", face="floor", look="tombado"))                             # a roupa que o vento derrubou
     return o

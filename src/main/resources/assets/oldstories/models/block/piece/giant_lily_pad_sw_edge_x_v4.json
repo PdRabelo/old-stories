@@ -1,0 +1,113 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v4",
+    "particle": "oldstories:block/piece/giant_lily_pad_sw_edge_x_v4"
+  },
+  "elements": [
+    {
+      "name": "leaf",
+      "from": [
+        1,
+        -0.5,
+        8
+      ],
+      "to": [
+        8,
+        1.5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.25,
+            2.0,
+            6.5,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            0.0,
+            8.25,
+            2.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "lip0",
+      "from": [
+        0,
+        -2,
+        8
+      ],
+      "to": [
+        1,
+        6,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            2.25,
+            2.0,
+            4.25,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            2.0,
+            2.0,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            2.0,
+            2.0,
+            2.25,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            2.0,
+            4.5,
+            4.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2.25,
+            2.0,
+            2.0,
+            0.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            0.0,
+            2.25,
+            2.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

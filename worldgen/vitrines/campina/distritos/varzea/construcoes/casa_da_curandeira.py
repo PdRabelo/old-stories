@@ -195,7 +195,12 @@ def construir() -> Obra:
         if o.cheio(2, y, -3):
             break
         o.por(2, y, -3, S("chain", axis="y", waterlogged=False))
-    o.falta("hanging_herbs", 3, 4, -4, "os feixes de erva de ponta-cabeça, no teto da sala e nas raízes de fora")
+    for z, xs in ((-4, range(0, 6)), (-1, range(1, 5))):                                     # as varas de secar, em cima da cabeça de quem entra
+        for x in xs:
+            if not o.cheio(x, 4, z):
+                o.por(x, 4, z, papel("tora_redonda_viga", axis="x", part="single"))
+    for x, z, l in ((1, -4, "curandeira"), (3, -4, "tres"), (4, -4, "folha"), (2, -1, "folha"), (3, -1, "curandeira")):
+        o.por(x, 3, z, papel("ervas_teto", face="ceiling", facing="south", look=l), comodo="sala")
 
     # ================================================================ o nicho: a cama dela, e a do neto em cima dos livros
     o.comodo("nicho", NX0, 2, NZ0, NX1, 4, NZ1)
@@ -235,9 +240,27 @@ def construir() -> Obra:
         escada_de_terreno(o, 8, z, "east", 0, material="cobblestone")
     o.por(7, 2, -4, papel("rede", facing="east", part="single"), so_vazio=True)
     o.por(7, 2, -2, papel("lanterna_parede", face="wall", facing="east"), so_vazio=True)
-    bx, bz = 9, 1
-    o.por(bx, o.g(bx, bz) + 1, bz, S("campfire", lit=True, facing="south", signal_fire=False, waterlogged=False))
-    o.por(bx, o.g(bx, bz) + 2, bz, S("water_cauldron", level=2))
+    # o terreiro: chão batido num nível só, com o tacho no meio, a mesa de pisar erva e o canteiro na beirada
+    batido = mistura(o, {S("packed_mud"): 5, S("coarse_dirt"): 4, S("gravel"): 1}, "terreiro")
+    terreiro = {(x, z) for x in range(9, 15) for z in range(0, 8) if math.hypot((x - 9) / 5.2, (z - 3.4) / 4.3) + 0.25 * (o.ruido("terreiro", x, z, 2.0) - 0.5) <= 1}
+    T = sorted(o.g(*c) for c in terreiro)[len(terreiro) // 2]                                # o nível da rua em frente
+    patamar(o, terreiro, T, topo=batido, arrimo=pedra)
+    for x, z in terreiro:
+        for y in (T + 1, T + 2):
+            if not o.cheio(x, y, z):
+                o.ar(x, y, z)
+    bx, bz = 11, 3
+    o.por(bx, T + 1, bz, S("campfire", lit=True, facing="south", signal_fire=False, waterlogged=False))
+    o.por(bx, T + 2, bz, S("water_cauldron", level=2))
+    for x, z, s in ((bx - 1, bz, S("cobblestone_slab", type="bottom", waterlogged=False)), (bx, bz + 1, S("cobblestone_slab", type="bottom", waterlogged=False)),
+                    (9, 1, papel("mesa", facing="east", part="single")), (10, 1, papel("banqueta", facing="west")), (9, 2, papel("barril", face="floor", facing="east")),
+                    (12, 6, S("hay_block", axis="x")), (11, 6, papel("cesto", face="floor", look="roupa"))):
+        o.por(x, T + 1, z, s)
+    o.por(9, T + 2, 1, papel("cesto", face="floor", look="ervas"))
+    borda = [(x, z) for x, z in sorted(terreiro) if x >= 12 and any((x + i, z + j) not in terreiro for i, j in ((1, 0), (0, 1), (0, -1)))]
+    for x, z in borda[1::2]:                                                                 # o que ela planta, na beirada que dá para o rio
+        o.por(x, T, z, S("moss_block"))
+        o.por(x, T + 1, z, papel("erva_curandeira", face="floor", facing="east", stage=3), so_vazio=True)
     for z in (5, 6):
         o.por(Q[1] + 1, o.g(Q[1] + 1, z) + 1, z, papel("banco", facing="east", part="single"))
     V, VZ = 3, 11
@@ -246,6 +269,7 @@ def construir() -> Obra:
             o.por(x, y, VZ, S("spruce_fence", waterlogged=False))
     for x, look in ((4, 0), (5, 1), (6, 2), (7, 3), (8, 4)):
         o.por(x, V, VZ, papel("varal", face="ceiling", facing="south", look=look))
+    o.aceitar("caminho:6,0,0", "é o barranco ao pé da parede, entre a escada da porta e o terreiro: ninguém passa por ali")
     o.posto("maerwen", 3, 1, -3, "east")
     o.posto("ivarn", 4, 1, 4, "south")
     o.nota("o pátio (a céu aberto): o tacho no fogo de fora, o banco de quem espera, três lençóis no varal")
@@ -261,6 +285,10 @@ def construir() -> Obra:
         for y in range(a, b + 1):
             if (x, z) != (4, 2):
                 o.tirar(x, y, z)
-    for x, y, z in ((2, 7, 1), (4, 6, 2), (-2, 7, -1), (-2, 7, 0), (7, 4, 1), (0, 6, 2), (1, 4, -9)):   # o vão de um bloco entre a palha e a raiz: o musgo o fechou
+    for x, y, z in ((2, 7, 1), (4, 6, 2), (-2, 7, -1), (7, 4, 1), (0, 6, 2), (1, 4, -9)):   # o vão de um bloco entre a palha e a raiz: o musgo o fechou
         o.por(x, y, z, S("moss_block"), so_vazio=True)
+    for x in (-2, -1, 0):                                                                    # entre o barranco do norte e a beira da palha: quem descesse a encosta caía ali
+        for z in (-9, -8):
+            for y in range(o.g(x, z) + 1, 5):
+                o.por(x, y, z, S("moss_block") if y == 4 else S("dirt"), so_vazio=True)
     return o

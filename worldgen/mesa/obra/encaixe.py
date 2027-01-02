@@ -141,7 +141,7 @@ def escada_de_terreno(o: Obra, x, z, para: str, y_de: int, material="stone_brick
             for yy in range(o.g(px, pz) + 1, y):
                 o.por(px, yy, pz, S(_cheio(material)))
             o.chao[(px, pz)] = y
-        if g >= y - 1:
+        if g >= y - 1 and o.g(cx + dx, cz + dz) >= y - 1:        # o chão já está a um passo aqui e na célula seguinte; se ela cai, a escada continua
             break
         y -= 1
     return cx, cz
@@ -183,7 +183,8 @@ def molhar(blocos: dict, agua) -> int:
 def rejunte(o: Obra, ate: int = 2) -> int:
     """Fecha com terra a vala que sobra entre uma parede e o barranco: a coluna aberta com parede de um lado e chão mais alto
     do outro, a até `ate` blocos de cada um. Sobe até o mais baixo dos dois, e só enquanto a parede for maciça (porta e
-    janela seguem livres). Poça presa na vala também some. Rode no fim da obra, quando ela encosta em encosta. Devolve quantas colunas subiu."""
+    janela seguem livres). Poça presa na vala também some. Depois fecha os `buracos` que sobraram no piso. Rode no fim da obra, quando ela encosta em
+    encosta. Devolve quantas colunas subiu."""
     feito = {(x, z) for (x, y, z), s in o.b.items() if s.name != AR}
     beira = {(x + i, z + k) for x, z in feito for i in range(-ate, ate + 1) for k in range(-ate, ate + 1)} - feito
     cheio = lambda x, y, z: (s := o.b.get((x, y, z))) is not None and is_full(s)
@@ -207,7 +208,91 @@ def rejunte(o: Obra, ate: int = 2) -> int:
         for y in range(o.g(x, z) + 1, alvo + 1):
             o.por(x, y, z, S("grass_block", snowy=False) if y == alvo else S("dirt"))
         o.chao[(x, z)] = alvo
-    return len(sobe)
+    n = len(sobe) + buracos(o)
+    vestir_quinas(o)
+    return n
+
+
+def vestir_quinas(o: Obra) -> int:
+    """O degrau que a obra abriu ou aterrou nasce depois das `quebras` do chao.yaml, e o lado do bloco de grama é terra crua. Onde o lugar tem musgo na pele, a grama e a
+    terra com o lado à mostra viram musgo, em volta da obra e uma coluna além. Devolve quantos blocos."""
+    from .inspetor import passavel
+    b = {**o.terreno, **o.b}
+    curto = lambda p: (s := b.get(p)) is not None and s.name.split(":")[-1] or ""
+    vazio = lambda p: (p[0], p[2]) in o.chao and o.g(p[0], p[2]) < p[1] and "water" not in curto(p) and (not curto(p) or passavel(curto(p)))
+    pes = {(x, z) for x, _, z in o.b}
+    musgo = {(x, z) for (x, _, z), s in o.terreno.items() if s.name.endswith(":moss_block")}
+    n = 0
+    for x, z in sorted(pes | {(x + i, z + j) for x, z in pes for i, j in DIRS.values()}):
+        if not any((x + i, z + j) in musgo for i in range(-3, 4) for j in range(-3, 4)):
+            continue
+        g = o.g(x, z)
+        for y in range(g, g - 4, -1):
+            lado = [(x + i, y, z + j) for i, j in DIRS.values()]
+            if curto((x, y, z)) not in ("grass_block", "dirt") or not any(vazio(q) for q in lado):
+                break
+            o.por(x, y, z, S("moss_block"))
+            n += 1
+    return n
+
+
+PELE = ("grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "moss_block", "mud", "packed_mud", "gravel", "sand", "stone", "andesite", "tuff",
+        "mossy_cobblestone", "cobblestone", "sandstone")
+
+
+def _tem_porta(o: Obra, cols: dict) -> bool:
+    """Uma coluna do buraco é vão de porta: piso da obra, parede da obra dos dois lados na altura do corpo e passagem livre para os outros dois."""
+    cheio = lambda x, y, z: (s := o.b.get((x, y, z), o.terreno.get((x, y, z)))) is not None and is_full(s)
+    for (x, z), y in cols.items():
+        fundo = next((yy for yy in range(y, y - 6, -1) if cheio(x, yy, z)), None)
+        if fundo is None or fundo > y - 2 or (x, fundo, z) not in o.b:
+            continue
+        corpo = (fundo + 1, fundo + 2)
+        for i, j in ((1, 0), (0, 1)):
+            if all((x + k * j, h, z + k * i) in o.b and cheio(x + k * j, h, z + k * i) for k in (1, -1) for h in corpo) \
+                    and not any(cheio(x + k * i, h, z + k * j) for k in (1, -1) for h in corpo):
+                return True
+    return False
+
+
+def buracos(o: Obra) -> int:
+    """O vão em que o pé cai, entre a raiz e a pedra ou entre o barranco e a obra, pela mesma conta da lei do mundo (`mesa/leis.py`, vao): enche até o piso
+    mais baixo da beira, com a pele do chão do lado. Por onde a água corre não se enche. Devolve quantas colunas."""
+    from mesa.leis import Juiz, Lugar
+    if not o.terreno:
+        return 0
+    n, curto = 0, lambda s: s.name.split(":")[-1]
+    for _ in range(3):
+        b = {**o.terreno, **o.b}
+        achados = Juiz(Lugar.montar(o.terreno, [("obra", {p: s for p, s in o.b.items()})])).buracos()
+        mudou = 0
+        for _, g in achados:
+            cols = {(x, z): y for x, y, z in g}
+            if any((s := b.get((x, y - k, z))) is not None and "water" in s.name for (x, z), y in cols.items() for k in range(4)):
+                continue
+            if _tem_porta(o, cols):                                 # enchê-lo soterra a soleira
+                continue
+            vale = lambda q: (s := b.get(q)) is not None and curto(s) in PELE
+            for (x, z), y in cols.items():
+                beira = [(yy, curto(b[x + i, yy, z + j])) for i, j in DIRS.values() if (x + i, z + j) not in cols for yy in [next((h for h in (y, y - 1) if vale((x + i, h, z + j))), None)] if yy is not None]
+                topo = min((yy for yy, _ in beira), default=y)
+                pele = beira[0][1] if beira else "coarse_dirt"
+                fundo = next((yy for yy in range(topo, topo - 6, -1) if (s := b.get((x, yy, z))) is not None and is_full(s)), None)
+                if fundo is None:                                   # por baixo é vão livre (beiral, ponte): não é buraco de chão
+                    continue
+                if not beira and topo - fundo > 2:                  # nenhuma terra do lado e fundura de telhado: a falha é da obra, e enchê-la daria um pilar de terra
+                    continue
+                for yy in range(fundo + 1, topo + 1):
+                    o.por(x, yy, z, (S("grass_block", snowy=False) if pele == "grass_block" else S(pele)) if yy == topo else S("dirt"))
+                for yy in (topo + 1, topo + 2):                     # o que crescia no fundo não fica enterrado nem boiando
+                    if not o.cheio(x, yy, z):
+                        o.ar(x, yy, z)
+                o.chao[x, z] = max(topo, o.g(x, z))
+                mudou += topo > fundo
+        if not mudou:
+            break
+        n += mudou
+    return n
 
 
 def _cheio(fam):

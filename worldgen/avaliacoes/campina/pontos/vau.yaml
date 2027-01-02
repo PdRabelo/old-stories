@@ -1,11 +1,14 @@
 # O conceito do Vau, do que mais importa para o que menos importa, e o caminho de quem acorda na curandeira.
 percurso:
   - {id: chegada, linha: ia0003}
-  - {id: ilha, linha: [[950, 1988], [949, 1983], [955, 1979], [964, 1976], [978, 1977], [992, 1978], [1011, 1982], [1015, 1997]]}   # a nado, por baixo do arco
-  - {id: folhas, linha: [[962, 2004], [968, 2018], [972, 2028], [987, 2028], [1006, 2037], [1017, 2040], [1031, 2040], [1043, 2040], [1060, 2042]]}
+  - {id: ilha, nado: true, linha: [[950, 1988], [949, 1983], [955, 1979], [964, 1976], [978, 1977], [992, 1978], [1011, 1982], [1014, 1990]]}   # a nado, por baixo do arco
+  - {id: folhas, linha: [[964, 2009], [968, 2018], [972, 2028], [987, 2028], [1006, 2037], [1017, 2040], [1031, 2040], [1043, 2040], [1060, 2042]]}
   - {id: mercado, linha: [[1060, 2042], [1043, 2040], [1031, 2040], [1024, 2047], [1024, 2062], [1014, 2064], [1024, 2062], [1024, 2047], [1031, 2040], [1043, 2040], [1060, 2042]]}
   - {id: rua, linha: ia0001, inverte: true}
   - {id: saida, linha: [[1070, 1990], [1092, 1987], [1104, 1985]]}          # a estrada da capital passa na porta do defumadouro
+densidade:
+  regua: [1010, 1976, 1036, 2004]       # o centro da ilha: a densidade que o usuário pediu para o resto (2027-01-01)
+  caixa: [884, 1888, 1148, 2116]
 pontos:
   - id: arvore_dos_achados
     papel: marco
@@ -42,8 +45,8 @@ pontos:
     papel: achado
     camadas: [obra_campeao_de_palha]
     faz: acha a brincadeira das crianças
-  # a rua (lote ia0013), pelo censo aprovado em 2027-01-01; a casa dos achados é a assinatura do lugar. O cabo da balsa fica de fora:
-  # quem passa por ele é quem chega pela estrada do norte, e este percurso é o de quem acorda na curandeira
+  # a rua (lote ia0013), pelo censo aprovado em 2027-01-01; a casa dos achados é a assinatura do lugar. O cabo da balsa e o sino novo ficam de fora:
+  # quem passa por eles é quem chega pela estrada do norte, e este percurso é o de quem acorda na curandeira
   - id: casa_dos_achados
     papel: destino
     camadas: [lote_ia0013_casa_dos_achados, lote_ia0013_fios_dos_achados]
@@ -76,3 +79,40 @@ pontos:
     papel: destino
     camadas: [lote_ia0013_defumadouro]
     faz: segue a fumaça, compra peixe e vê a secagem no estrado
+  # as cenas de quem anda sem entrar em casa (2027-01-01): a densidade do centro da ilha no resto do vau
+  - id: horta_dos_cascos
+    papel: achado
+    camadas: [lote_ia0013_horta_dos_cascos]
+    faz: entra no Vau por dentro de um barco emborcado e vê a cerca de bengalas
+  - id: sapateira
+    papel: achado
+    camadas: [lote_ia0013_sapateira]
+    faz: repara nas botas penduradas, na de criança entre elas, e desce para o rio
+  - id: primeira_casa
+    papel: achado
+    camadas: [lote_ia0013_primeira_casa]
+    faz: acha a porta azul na pedra, conta as velas dos nichos e entra
+  - id: remendo_das_redes
+    papel: achado
+    camadas: [lote_ia0013_remendo_das_redes]
+    faz: conta dois montes de rede e vê que só um está sendo remendado
+  - id: pouso_do_rio
+    papel: achado
+    camadas: [lote_ia0013_pouso_do_rio]
+    faz: conta as pedras, uma por pessoa que o rio trouxe, e acha a sua
+  - id: espera_do_bocudo
+    papel: achado
+    camadas: [lote_ia0013_espera_do_bocudo]
+    faz: compara a mordida redonda da folha com o corte reto da rede
+  - id: rancho_das_canoas
+    papel: achado
+    camadas: [lote_ia0013_rancho_das_canoas]
+    faz: acha a canoa que Orren faz escondido para Nym
+  - id: pinheiro_do_ninho
+    papel: achado
+    camadas: [lote_ia0013_pinheiro_do_ninho]
+    faz: vê o ninho antes da vila, com a bota pendurada
+  - id: pombal
+    papel: achado
+    camadas: [lote_ia0013_pombal]
+    faz: sobe até os ninhos e acha os bilhetes que voltaram fechados

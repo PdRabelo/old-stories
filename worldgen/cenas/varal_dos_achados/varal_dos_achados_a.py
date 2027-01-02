@@ -94,29 +94,15 @@ def construir() -> Obra:
     pico = lambda x: 11 + round((MASTRO - x) * 0.30)          # a verga de cima sobe para a popa
     for x in range(-8, MASTRO):
         pau(x, pico(x), 0, "x")
-    vela = {}
+    # a lona da forja, em panos que emendam. De blocos cheios a vela lia como mosaico, e o remendo vermelho, como bandeira (crítica cega, 2027-01-01)
     for x in range(-8, MASTRO):
-        for y in range(6, pico(x)):
-            u, v = (MASTRO - x) / 11, (y - 6) / 7
-            if x < -5 and y < 6 + (-5 - x) * 1.7 + 1.5 * o.ruido("rasgo", x, y, 1.7):      # o canto que o vento levou
-                continue
-            bolsa = round(1.7 * math.sin(math.pi * min(max(u, 0.05), 0.95)) * math.sin(math.pi * min(max(v + 0.12, 0.05), 0.95)))
-            vela[x, y] = bolsa
-    for (x, y), b in vela.items():                            # o pano dobra sem se rasgar: cada bloco encosta no vizinho pela face
-        pano = "smooth_sandstone" if ((x + 20) // 3) % 2 else "white_wool"               # os panos da vela, costurados em pé
-        for z in range(min([b] + [vela[q] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if vela.get(q, b) < b]), b + 1):
-            o.por(x, y, z, S(pano))
-    for (x0, y0), (l, a), cor in (((-2, 8), (3, 2), "red_wool"), ((-6, 11), (2, 2), "light_gray_wool"), ((1, 6), (2, 2), "brown_wool")):
-        for x in range(x0, x0 + l):                           # os remendos
-            for y in range(y0, y0 + a):
-                for z in range(0, 3):
-                    s = o.get(x, y, z)
-                    if s is not None and s.name in ("minecraft:white_wool", "minecraft:smooth_sandstone"):
-                        o.por(x, y, z, S(cor))
+        ys = [y for y in range(6, pico(x)) if x >= -5 or y >= 6 + (-5 - x) * 1.7 + 1.5 * o.ruido("rasgo", x, y, 1.7)]      # o canto que o vento levou
+        for y in range(ys[0], pico(x)) if ys else ():
+            o.por(x, y, 0, papel("pano", face="ceiling", facing="south", look=1 if y == pico(x) - 1 else 3 if y == ys[0] else 2))
     # a bandeira e o lume do mastro
     o.por(MASTRO, 15, 0, S("lantern", hanging=False, waterlogged=False))
-    for x, y, z in ((1, 14, 0), (1, 13, 0), (2, 13, 0), (2, 13, 1), (3, 13, 1), (3, 12, 1)):
-        o.por(MASTRO + x, y, z, S("red_wool"))
+    for x, d in ((1, "east"), (-1, "west")):
+        o.por(MASTRO + x, 14, 0, S("red_wall_banner", facing=d))
     for x, y in ((-1, 9), (-4, 9)):                           # de noite a vela aparece das duas margens
         for z in (-2, 4):
             o.por(x, y, z, S("light", level=12, waterlogged=False))
@@ -158,7 +144,7 @@ def construir() -> Obra:
                 if x == X1 and z in (0, 1) and y < 2:
                     continue                                  # a porta
                 janela = y == 1 and (x == X1 and z in (-2, 3) or x < X1 and (x + z) % 3 == 0)
-                o.por(x, y, z, papel("vitral") if janela else (S("dark_oak_planks") if y == 2 else costado(x, y, z)))
+                o.por(x, y, z, papel("vitral" if x == X1 else "vidro") if janela else (S("dark_oak_planks") if y == 2 else costado(x, y, z)))
     alto = {}
     for x in range(-13, X1 + 2):                              # o teto arqueado, com beiral para os dois lados
         for z in range(-5, 6):

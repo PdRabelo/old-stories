@@ -60,7 +60,7 @@ tipos:
     grao: 0.35
     plantas:
       densidade: 0.18
-      mistura: {minecraft:tall_grass: 5, minecraft:short_grass: 3, minecraft:large_fern: 1, minecraft:sugar_cane: 3}
+      mistura: {minecraft:tall_grass: 5, minecraft:short_grass: 3, minecraft:large_fern: 1, oldstories:river_reed: 3}
 
   junco:
     topo: {minecraft:grass_block: 5, minecraft:mud: 3}
@@ -69,7 +69,7 @@ tipos:
     plantas:
       densidade: 0.28
       tufos: 8
-      mistura: {minecraft:sugar_cane: 5, minecraft:tall_grass: 5, minecraft:large_fern: 1, minecraft:fern: 1}
+      mistura: {oldstories:river_reed: 5, minecraft:tall_grass: 5, minecraft:large_fern: 1, minecraft:fern: 1}
 
   pedra_de_margem:
     topo: {minecraft:stone: 3, minecraft:andesite: 2, minecraft:cobblestone: 1, minecraft:mossy_cobblestone: 1,

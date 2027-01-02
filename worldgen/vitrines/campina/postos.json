@@ -1,8 +1,32 @@
 {
  "formato": 1,
- "quando": "2027-01-01 17:35",
+ "quando": "2027-01-01 22:49",
  "nota": "gerado por 'python -m mesa postos' (e no fim do 'mesa construir'); não edite: o posto vem da obra (o.posto) e a posição do último construir",
  "construcoes": {
+  "bebedouro_de_alavanca": {
+   "marca": "lote ia0013",
+   "pos": [
+    1043,
+    1909
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1044,
+      1907
+     ],
+     "x": -491.5,
+     "y": 63,
+     "z": 371.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
   "cabo_da_balsa": {
    "marca": "lote ia0013",
    "pos": [
@@ -142,7 +166,7 @@
       2033
      ],
      "x": -468.5,
-     "y": 66,
+     "y": 67,
      "z": 497.5,
      "olhar": 0,
      "lado": "south"
@@ -186,6 +210,54 @@
     }
    ]
   },
+  "escada_do_mel": {
+   "marca": "lote ia0013",
+   "pos": [
+    980,
+    2084
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      992,
+      2072
+     ],
+     "x": -543.5,
+     "y": 65,
+     "z": 536.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "espera_do_bocudo": {
+   "marca": "lote ia0013",
+   "pos": [
+    987,
+    2028
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "kaelor_espera",
+     "de": "obra",
+     "local": [
+      988,
+      2023
+     ],
+     "x": -547.5,
+     "y": 63,
+     "z": 487.5,
+     "olhar": 270,
+     "lado": "east"
+    }
+   ]
+  },
   "fios_dos_achados": {
    "marca": "lote ia0013",
    "pos": [
@@ -210,6 +282,40 @@
     }
    ]
   },
+  "fonte_do_barranco": {
+   "marca": "lote ia0013",
+   "pos": [
+    978,
+    2060
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      971,
+      2056
+     ],
+     "x": -564.5,
+     "y": 65,
+     "z": 520.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "horta_dos_cascos": {
+   "marca": "lote ia0013",
+   "pos": [
+    908,
+    1977
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": []
+  },
   "mercado_das_folhas": {
    "marca": "lote ia0013",
    "pos": [
@@ -220,15 +326,251 @@
    "y0": 62,
    "postos": [
     {
+     "nome": "veyra_balanca",
+     "de": "obra",
+     "local": [
+      1029,
+      2064
+     ],
+     "x": -506.5,
+     "y": 63,
+     "z": 528.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "passadeira": {
+   "marca": "lote ia0013",
+   "pos": [
+    1055,
+    2041
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
      "nome": "meio",
      "de": "meio",
      "local": [
-      1014,
-      2059
+      1055,
+      2041
      ],
-     "x": -521.5,
+     "x": -480.5,
      "y": 63,
-     "z": 523.5,
+     "z": 505.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "pinheiro_do_ninho": {
+   "marca": "lote ia0013",
+   "pos": [
+    1121,
+    1967
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1120,
+      1964
+     ],
+     "x": -415.5,
+     "y": 65,
+     "z": 428.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "pombal": {
+   "marca": "lote ia0013",
+   "pos": [
+    1119,
+    1990
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "nym_pombal",
+     "de": "obra",
+     "local": [
+      1117,
+      1984
+     ],
+     "x": -418.5,
+     "y": 66,
+     "z": 448.5,
+     "olhar": 180,
+     "lado": "north"
+    }
+   ]
+  },
+  "pouso_do_rio": {
+   "marca": "lote ia0013",
+   "pos": [
+    970,
+    2022
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      970,
+      2019
+     ],
+     "x": -565.5,
+     "y": 65,
+     "z": 483.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "primeira_casa": {
+   "marca": "lote ia0013",
+   "pos": [
+    1061,
+    2074
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "porta",
+     "de": "porta",
+     "local": [
+      1065,
+      2073
+     ],
+     "x": -470.5,
+     "y": 66,
+     "z": 537.5,
+     "olhar": 90,
+     "lado": "west"
+    }
+   ]
+  },
+  "rancho_das_canoas": {
+   "marca": "lote ia0013",
+   "pos": [
+    1101,
+    1973
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1107,
+      1974
+     ],
+     "x": -428.5,
+     "y": 64,
+     "z": 438.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "regua_das_cheias": {
+   "marca": "lote ia0013",
+   "pos": [
+    1044,
+    2100
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": []
+  },
+  "remendo_das_redes": {
+   "marca": "lote ia0013",
+   "pos": [
+    1044,
+    2034
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1045,
+      2034
+     ],
+     "x": -490.5,
+     "y": 63,
+     "z": 498.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "salgueiral_podado": {
+   "marca": "lote ia0013",
+   "pos": [
+    962,
+    2038
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      966,
+      2034
+     ],
+     "x": -569.5,
+     "y": 65,
+     "z": 498.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "sapateira": {
+   "marca": "lote ia0013",
+   "pos": [
+    1131,
+    1972
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": []
+  },
+  "sino_novo": {
+   "marca": "lote ia0013",
+   "pos": [
+    1066,
+    1896
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1081,
+      1904
+     ],
+     "x": -454.5,
+     "y": 65,
+     "z": 368.5,
      "olhar": 0,
      "lado": "south"
     }
@@ -266,6 +608,30 @@
      "x": -448.5,
      "y": 68,
      "z": 458.5,
+     "olhar": 0,
+     "lado": "south"
+    }
+   ]
+  },
+  "tronco_da_cheia": {
+   "marca": "lote ia0013",
+   "pos": [
+    1014,
+    2100
+   ],
+   "rot": 0,
+   "y0": 62,
+   "postos": [
+    {
+     "nome": "meio",
+     "de": "meio",
+     "local": [
+      1013,
+      2094
+     ],
+     "x": -522.5,
+     "y": 65,
+     "z": 558.5,
      "olhar": 0,
      "lado": "south"
     }

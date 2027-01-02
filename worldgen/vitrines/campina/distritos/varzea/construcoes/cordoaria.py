@@ -16,7 +16,7 @@ from __future__ import annotations
 from mesa.obra import desgaste as dg
 from mesa.obra import mobilia as mb
 from mesa.obra.arremate import arrematar
-from mesa.obra.encaixe import patamar, rejunte
+from mesa.obra.encaixe import escada_de_terreno, patamar, rejunte
 from mesa.obra.forma import Cobertura, Espinha, Planta, firmar, quilha, sino, testeira
 from mesa.obra.kit import F, Obra, S, mistura, papel
 from mesa.obra.lugar import no_lugar
@@ -104,6 +104,10 @@ def construir() -> Obra:
                 o.por(x, y, z, tora("y"))
             else:
                 o.por(x, y, z, pedra(x, y, z) if y == 1 else reboco)
+    for x, z in sorted(chao.colunas):                                                        # a rua está mais alta que o piso deste lado: o barranco não entra em casa
+        for y in range(1, o.g(x, z) + 1):
+            if not o.cheio(x, y, z):
+                o.ar(x, y, z)
     for z in range(norte + 1, sul):                                                          # a verga do pórtico e os braços
         x = leste(chao, z)
         teto = ANDAR if (x, z) in alto.colunas else tel.fundo.get((x, z), ANDAR)
@@ -124,7 +128,7 @@ def construir() -> Obra:
             return nua("y")
         if y == ANDAR + 3:
             return nua("x" if z in (-9, fim) else "z")
-        if y > ANDAR + 3:
+        if y > ANDAR + 3 or y == ANDAR + 1 and not e and (x + z) % 4:                       # a tábua cruzada embaixo da janela: parede de sopapo não fica lisa de canto a canto
             return enx
         if e and -8 <= z <= -2:
             return S("smooth_quartz")                           # onde a varanda fazia sombra o reboco ficou novo
@@ -153,8 +157,10 @@ def construir() -> Obra:
         x = oeste(alto, z)
         o.por(x, ANDAR + 2, z, papel("vidro"))
         o.por(x - 1, ANDAR + 2, z + 1, papel("veneziana", face="wall", facing="west", look=1), so_vazio=True)
+        o.por(x - 1, ANDAR + 1, z, papel("floreira", facing="west", part="single"), so_vazio=True)
     for x in (2, 3):
         o.por(x, ANDAR + 2, -9, papel("vidro"))
+        o.por(x, ANDAR + 1, -10, papel("floreira", facing="north", part="single"), so_vazio=True)
     for z in (-7, 0, 4):                                                                     # o térreo olha para o lago
         o.por(oeste(chao, z), 2, z, papel("vidro"))
         o.por(oeste(chao, z) - 1, 2, z + 1, papel("veneziana", face="wall", facing="west", look=1 if z else 6), so_vazio=True)
@@ -175,7 +181,7 @@ def construir() -> Obra:
     FORA = 12
     o.por(4, 2, -8, papel("roda", face="wall", facing="south"))
     for z in range(-7, FORA):
-        o.por(FIO, 2, z, papel("corda_esticada", axis="z", part="single"))
+        o.por(FIO, 2, z, papel("corda_balsa", axis="z", part="single"))                    # a da balsa, com o fio vermelho: é a que ela está torcendo agora
         if z in (-7, -2, 4, 9):                                                              # os cavaletes que não a deixam encostar no chão
             for y in range(1 if z <= sul else o.g(FIO, z) + 1, 3):
                 o.por(FIO, y, z, S("dark_oak_fence", waterlogged=False))
@@ -183,7 +189,6 @@ def construir() -> Obra:
         o.por(FIO, y, FORA, tora("y"))
     o.por(FIO, 4, FORA, S("dark_oak_slab", type="bottom", waterlogged=False))
     o.por(FIO + 1, 2, FORA, papel("roda", face="wall", facing="east"))
-    o.falta("willow_rope_line_red", FIO, 2, -3, "a corda da balsa, com um fio vermelho no meio: é a que ela está torcendo agora")
 
     # ================================================================ o térreo mobiliado
     oficio = Canto(o, 2, 1, -4, "east")
@@ -193,13 +198,15 @@ def construir() -> Obra:
     oficio.papel(4, 0, 0, "barril", face="floor")
     o.por(2, 2, -5, S("candle", candles=2, lit=True, waterlogged=False))
     o.por(6, 1, -8, S("hay_block", axis="x"))
-    o.por(6, 2, -8, papel("cesto", face="floor", look="fundo"))
+    o.por(6, 2, -8, S("hay_block", axis="z"))
     for z in (-4, -3):                                                                       # o balcão, entre dois esteios, virado para a rua
         o.por(leste(chao, z), 1, z, papel("balcao", facing="east", part="single"))
     o.por(leste(chao, -4), 2, -4, papel("cesto", face="floor", look="dois"))
     o.posto("sereveth", leste(chao, -3) - 1, 1, -3, "east")
     o.nota("a oficina (aberta para a rua, fora das contas de cômodo): o chão gasto numa linha só. Ela anda de costas, sempre no mesmo lugar, e a linha continua para fora")
-    o.falta("rope_coil", leste(chao, -3), 2, -3, "o novelo pronto para vender, em cima do balcão e no parapeito")
+    o.por(leste(chao, -3), 2, -3, papel("rolo_corda", face="floor", facing="east", look="dois"))
+    for x, y, z, look in ((6, 3, -8, "rolo"), (3, 1, -7, "rolo"), (oeste(chao, 3) + 1, 1, 3, "dois"), (5, 1, 6, "meada")):
+        o.por(x, y, z, papel("rolo_corda", face="floor", facing="south", look=look), so_vazio=True)
     fundo = Canto(o, oeste(chao, 5) + 1, 1, 6, "east")
     fundo.bloco(0, 0, 0, "hay_block", axis="z")
     fundo.papel(0, 1, 0, "cesto", face="floor", look="roupa")
@@ -231,6 +238,26 @@ def construir() -> Obra:
         o.por(7, h, -8, S("hay_block", axis="y"))
         o.vida("a moradia", 5, h, -5, "dormir", "Sereveth e Nym", "no assoalho, ao lado da cama, a marca clara de onde ficava a outra metade", prova=(3, ANDAR, -4))
     mb.lustre(o, 4, h + 4, -6, braco=0)
+
+    # ================================================================ o lado do lago e o do norte: a porta dos fundos, a lenha debaixo do puxado
+    fx = oeste(chao, 2)
+    for y, h in ((1, "lower"), (2, "upper")):
+        o.por(fx, y, 2, S("spruce_door", facing="east", half=h, hinge="left", open=False, powered=False))
+    escada_de_terreno(o, fx, 2, "west", 0, material="cobblestone", soleira=True)
+    o.por(fx - 1, 2, 1, papel("rede", facing="west", part="single"), so_vazio=True)
+    nz = norte - 1
+    for x in (-1, 4):
+        for y in range(o.g(x, nz - 1) + 1, 3):
+            o.por(x, y, nz - 1, S("dark_oak_fence", waterlogged=False))
+    for x in range(-1, 5):
+        o.por(x, 3, nz - 1, S("oldstories:wet_shingle_slab", type="bottom", waterlogged=False))
+        o.por(x, 3, nz, S("oldstories:wet_shingle_slab", type="top", waterlogged=False))
+        if x in (-1, 4):
+            continue
+        for k in range(1, 2 + int(2.4 * o.ruido("lenha", x, 0, 1.6))):
+            o.por(x, o.g(x, nz) + k, nz, S("spruce_log" if o.acaso("casca", x, k) < 0.6 else "stripped_spruce_log", axis="z"), so_vazio=True)
+    o.por(5, o.g(5, nz - 1) + 1, nz - 1, S("stripped_oak_log", axis="y"))                    # o cepo de rachar
+    o.por(-1, o.g(-1, nz) + 1, nz, papel("barril", face="floor", facing="north"), so_vazio=True)
 
     # ================================================================ a empena do sul: a viga com a polia, e o fardo que ficou no ar
     y = min(tel.fundo.get((x, sul + 1), 99) for x in (1, 2)) - 1

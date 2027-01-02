@@ -1,0 +1,13 @@
+id: bebedouro_de_alavanca
+lugar: lugar:vau
+funcao: água para o bicho de quem viaja
+gerador: arquivo
+estado: ficha
+assinatura: 'uma vara comprida na forquilha, com a corda no rio e um monte de pedra na outra ponta'
+singular: 'cada tropeiro que passa põe uma pedra no contrapeso'
+ligacoes: []
+posicao: {x: 1043, z: 1909}
+rotacao: 0
+solitaria: true        # ninguém mora
+aceita:
+  apoio: 'o balde pende da corda da alavanca, e a corda não sustenta nada na conta da lei'

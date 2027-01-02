@@ -10,6 +10,15 @@ cima da anterior:
    cresce na água rasa (`na_agua`) e no leito fundo (`no_fundo`: de, densidade, manchas, mistura);
 5. as beiras: plantas em fila dos dois lados de uma linha (a rua do Vau, marcada por nepentes).
 
+O que faz a trilha e a encosta parecerem andadas, e não geradas (2027-01-01):
+
+- `ordem: true` num tipo ou numa quebra: a mistura do `topo` é uma escala (`em_ordem`), e cada mancha só encosta na vizinha de lista;
+- `miolo` no tipo da estrada: a faixa do meio, onde o pé passa, num barro só (`quanto`, `borda`, `topo`, `manchas`, `grao`);
+- `degrau` no tipo da estrada: as lajes do meio degrau, na largura toda, onde o leito sobe um bloco (`_degraus`); `livre`: nada alto encostado em quem anda;
+- `quebras`: a quina do morro vestida de verde e pedra (`topo`), a saia, que é o que aparece debaixo da quina onde o morro cai de dois em dois (`saia`), o arrimo
+  encostado no leito (`arrimo`) e o mato no pé (`pe`);
+- `manso` na parede (parede.py): dentro da faixa, manchas deitadas em vez de sorteio bloco a bloco.
+
 As misturas de plantas aceitam o vanilla e as plantas da forja de plantas.py (`ACEITAS`).
 
 O jogo não muda: a coluna cujo bloco de cima difere do que a regra de superfície do bioma já põe, e toda
@@ -47,6 +56,7 @@ DUPLAS = ("minecraft:tall_grass", "minecraft:large_fern", "minecraft:rose_bush",
 CANA = "minecraft:sugar_cane"
 VITORIA = "minecraft:lily_pad"
 NA_AREIA = (CANA, "minecraft:dead_bush")      # plantas que aceitam areia
+ALTAS = (*DUPLAS, CANA, forja.JUNCO, "oldstories:giant_fiddlehead", "oldstories:marsh_tussock")      # tapam a vista de quem passa encostado
 ALGA, CAPIM_ALTO, PEPINO = "minecraft:kelp", "minecraft:tall_seagrass", "minecraft:sea_pickle"
 DE_FUNDO = (ALGA, CAPIM_ALTO, PEPINO, "minecraft:seagrass")     # crescem no leito, inteiras debaixo d'água
 
@@ -63,6 +73,21 @@ def branco(X, Z, semente: int):
     h = ((h ^ (h >> 16)) * 0x45D9F3B) & 0xFFFFFFFF
     h ^= h >> 16
     return (h & 0xFFFFFF).astype(np.float64) / float(1 << 24)
+
+
+def parcela(ruido, sigma: float = 0.37):
+    """O fbm virado em fração de 0 a 1 com chance igual em todo valor: cortado nos pesos, cada um leva a parte dele."""
+    t = np.clip(np.asarray(ruido, float) / sigma, -4, 4)
+    return 1 / (1 + np.exp(-1.702 * t))
+
+
+def em_ordem(X, Z, pesos: dict, semente: int, comprimento: float, grao: float):
+    """Como `misturar`, mas os itens são uma escala, do primeiro ao último: um só ruído percorre a lista, e cada mancha só encosta na do vizinho de lista
+    (capim, musgo, pedra com musgo, pedra). O sorteio livre põe terra ao lado de pedra clara ao lado de pedra escura, e a encosta lê como xadrez."""
+    nomes = list(pesos)
+    t = parcela(fbm(X, Z, semente + 7919, comprimento, 3)) + grao * (branco(X, Z, semente + 1) - 0.5)
+    corte = np.cumsum([float(pesos[n]) for n in nomes]) / float(sum(pesos.values()))
+    return np.minimum(np.searchsorted(corte, t), len(nomes) - 1), nomes
 
 
 def misturar(X, Z, pesos: dict, semente: int, comprimento: float, grao: float):
@@ -109,6 +134,10 @@ class Chao:
     forca: np.ndarray = None        # [z, x] bool: encosta forte que a área pinta mesmo assim (`ingreme` da área)
     parede: np.ndarray = None       # [z, x] int: 1 + índice em `paredes` na beira de paredão pintada (0 = nada)
     paredes: list = field(default_factory=list)   # [{nome, ...spec}] (parede.py)
+    leito: np.ndarray = None        # [z, x] int: 1 + índice em `tipos` no leito de quem tem `miolo` (a trilha gasta); 0 fora dele
+    saia: np.ndarray = None         # [z, x] int: 1 + índice em `paleta` do que aparece debaixo do topo, onde o chão cai dois blocos ou mais e não há parede (0 = nada)
+    hera: np.ndarray = None         # [z, x] int: 8 * blocos de hera + lado em que ela se prende (1 + índice em LADOS_DA_HERA), no pé da parede pintada (0 = nada)
+    rumo: np.ndarray = None         # [z, x, 2] float: para onde a linha do leito vai em cada coluna (dx, dz), para o degrau ficar atravessado
 
     @property
     def molhado(self):
@@ -123,7 +152,10 @@ class Chao:
         """Colunas que vão para as peças de chão (o topo muda ou tem planta)."""
         livre = ~self.ingreme if self.forca is None else (~self.ingreme | self.forca)
         m = ((self.topo != self.padrao) & livre & ~self.molhado) | (self.planta > 0)
-        return m if self.parede is None else m | (self.parede > 0)
+        for a in (self.parede, self.saia, self.hera):
+            if a is not None:
+                m = m | (a > 0)
+        return m
 
     def idx(self, nome: str) -> int:
         if nome not in self.paleta:
@@ -146,6 +178,18 @@ def checar(veg: dict) -> list[str]:
     for k, tp in tipos.items():
         if not (tp or {}).get("topo"):
             erros.append(f"chao.yaml: tipo '{k}' sem topo")
+        mi = (tp or {}).get("miolo")
+        if mi is not None and not (mi or {}).get("topo"):
+            erros.append(f"chao.yaml: tipo '{k}': miolo sem topo")
+        for n in (tp or {}).get("degrau") or {}:
+            if not n.endswith("_slab"):
+                erros.append(f"chao.yaml: tipo '{k}': degrau '{n}' não é laje (_slab)")
+    for q in c.get("quebras") or []:
+        if not q.get("topo") or not q.get("pontos") and not (q.get("centro") and q.get("raio")):
+            erros.append(f"chao.yaml: quebra '{q.get('id')}' precisa de topo e de pontos (contorno) ou centro + raio")
+    for l in c.get("limpos") or []:
+        if len(l.get("linha") or []) < 2:
+            erros.append("chao.yaml: cada item de limpos precisa de linha (2 pontos ou mais)")
     paredes = c.get("paredes") or {}
     from .parede import checar as checar_parede
     for k, sp in paredes.items():
@@ -168,6 +212,7 @@ def checar(veg: dict) -> list[str]:
         for n in (m.get("no_fundo") or {}).get("mistura") or {}:
             if n not in DE_FUNDO:
                 erros.append(f"chao.yaml: margem '{k}': '{n}' não cresce no fundo (use {', '.join(DE_FUNDO)})")
+    misturas += [(f"quebra '{q.get('id')}'", (q.get("pe") or {}).get("mistura")) for q in c.get("quebras") or []]
     for b in c.get("beiras") or []:
         misturas.append((f"beira '{b.get('id')}'", b.get("mistura")))
         if not b.get("id") or len(b.get("linha") or []) < 2 or not b.get("mistura"):
@@ -306,7 +351,7 @@ def _aplicar_tipo(c: Chao, onde, tp: dict, nome: str, Xw, Zw, semente: int):
     sub = (Xw[onde], Zw[onde])
     ti = c.tipos.index(nome)
     c.tipo[onde] = ti
-    k, nomes = misturar(*sub, tp["topo"], semente, float(tp.get("manchas", 14)), float(tp.get("grao", 0.25)))
+    k, nomes = (em_ordem if tp.get("ordem") else misturar)(*sub, tp["topo"], semente, float(tp.get("manchas", 14)), float(tp.get("grao", 0.25)))
     c.topo[onde] = np.array([c.idx(n) for n in nomes])[k]
     c.planta[onde] = 0
     c.alto[onde] = 0
@@ -330,6 +375,156 @@ def _aplicar_tipo(c: Chao, onde, tp: dict, nome: str, Xw, Zw, semente: int):
     pv, av = c.planta[onde], c.alto[onde]
     pv[sim], av[sim] = cod, alto
     c.planta[onde], c.alto[onde] = pv, av
+
+
+def _gastar(c: Chao, a: dict, tp: dict, g: Grade, X, Z, Xw, Zw, onde, semente: int):
+    """O `miolo` do tipo: a faixa do meio da linha, onde o pé passa, num barro só, com manchas compridas. Sorteado bloco a bloco, o leito virava colcha de
+    retalhos e a trilha sumia no meio do mato. Quem tem miolo também não é coberto pela margem da água."""
+    mi = tp["miolo"]
+    if c.leito is None:
+        c.leito = np.zeros_like(c.tipo)
+        c.rumo = np.zeros((*c.tipo.shape, 2), np.float32)
+    c.leito[onde] = c.tipos.index(a["tipo"]) + 1
+    p = np.asarray(a["linha"], dtype=np.float64)
+    zs, xs = np.nonzero(onde)
+    if len(zs):                                                 # o segmento mais perto de cada coluna diz o rumo
+        q, melhor = np.stack([xs + 0.5, zs + 0.5], 1), np.full(len(zs), np.inf)
+        for u, w in zip(p, p[1:]):
+            v = w - u
+            t = np.clip(((q - u) @ v) / max(v @ v, 1e-9), 0, 1)
+            d = np.hypot(*(q - u - t[:, None] * v).T)
+            m = d < melhor
+            melhor[m] = d[m]
+            c.rumo[zs[m], xs[m]] = v / max(np.hypot(*v), 1e-9)
+    m = onde & _mascara_area(g, {"linha": a["linha"], "largura": float(a.get("largura", 3)) * float(mi.get("quanto", 0.5)), "borda": float(mi.get("borda", 0.5))},
+                             semente + 5, X, Z)
+    if m.any():
+        k, nomes = misturar(Xw[m], Zw[m], mi["topo"], semente + 6, float(mi.get("manchas", 9)), float(mi.get("grao", 0.05)))
+        c.topo[m] = np.array([c.idx(n) for n in nomes])[k]
+
+
+def _viz(a, dz, dx):
+    return np.roll(a, (dz, dx), (0, 1))
+
+
+def _limpar_passagem(c: Chao, tipos: dict, g: Grade, cfg: dict):
+    """Nada mais alto que um bloco encostado em quem anda: `livre` blocos dos dois lados do leito, e ao longo das linhas de `limpos` (onde se passa sem
+    trilha, como a praia de onde se pula na primeira folha)."""
+    perto = np.zeros(c.y.shape, bool)
+    if c.leito is not None:
+        for k, nome in enumerate(c.tipos):
+            r = int((tipos.get(nome) or {}).get("livre", 0))
+            m = c.leito == k + 1
+            if m.any():
+                for _ in range(r):
+                    m = m | _viz(m, 0, 1) | _viz(m, 0, -1) | _viz(m, 1, 0) | _viz(m, -1, 0)
+                perto |= m
+    for l in cfg.get("limpos") or []:
+        perto |= _mascara_area(g, {"linha": l["linha"], "largura": l.get("largura", 4), "borda": 0}, 0, None, None)
+    if perto.any():
+        altas = np.array([forja.nome_de(n) in ALTAS for n in c.plantas])
+        tira = perto & altas[c.planta]
+        c.planta[tira] = 0
+        c.alto[tira] = 0
+
+
+def _degraus(c: Chao, tipos: dict, Xw, Zw, semente: int, proibido=None):
+    """O meio degrau: onde o leito sobe um bloco, a coluna de baixo ganha uma laje (`degrau` do tipo), na largura toda. Sobe-se andando, e o cubo de terra
+    em pé no meio do caminho some."""
+    if c.leito is None:
+        return
+    for k, nome in enumerate(c.tipos):
+        lajes = (tipos.get(nome) or {}).get("degrau")
+        m = (c.leito == k + 1) & ~c.molhado
+        if not lajes or not m.any():
+            continue
+        sobe = np.zeros_like(m)
+        for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            atravessa = np.abs(c.rumo[..., 0] * dx + c.rumo[..., 1] * dz) > 0.45      # o degrau do lado do barranco não é degrau de quem anda
+            sobe |= m & atravessa & _viz(m, dz, dx) & (_viz(c.y, dz, dx) == c.y + 1)
+        for dz, dx in ((1, 1), (1, -1), (-1, 1), (-1, -1)):                  # a quina de dentro, entre duas lajes
+            sobe |= m & _viz(m, dz, dx) & (_viz(c.y, dz, dx) == c.y + 1) & _viz(sobe, dz, 0) & _viz(sobe, 0, dx)
+        for _ in range(3):                                                    # o degrau fecha a largura: a falha ao lado da laje é o cubo em que se tropeça
+            junto = np.zeros_like(m)
+            barranco = np.zeros_like(m)
+            for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                de_lado = np.abs(c.rumo[..., 0] * dx + c.rumo[..., 1] * dz) < 0.75          # só na largura: ao comprido, a laje subiria o barranco
+                junto |= de_lado & _viz(sobe, dz, dx) & (_viz(c.y, dz, dx) == c.y)
+                barranco |= _viz(m, dz, dx) & (_viz(c.y, dz, dx) == c.y + 1)
+            sobe |= m & junto & barranco
+        if proibido is not None:
+            sobe &= ~proibido
+        if sobe.any():
+            e, nomes = misturar(Xw[sobe], Zw[sobe], lajes, semente, 11.0, 0.0)
+            c.planta[sobe] = np.array([c.idx_planta(n) for n in nomes])[e]
+            c.alto[sobe] = 1
+            for i, n in enumerate(nomes):                                    # o bloco de trás da laje é da mesma pedra: o degrau é uma peça, não uma tábua
+                desta = np.zeros_like(m)                                     # encostada num barranco de terra
+                desta[sobe] = e == i
+                for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                    de_cima = _viz(desta, dz, dx) & m & (c.y == _viz(c.y, dz, dx) + 1)
+                    c.topo[de_cima] = c.idx(INTEIRO.get(n, n.replace("_slab", "")))
+
+
+INTEIRO = {"minecraft:mud_brick_slab": "minecraft:mud_bricks", "minecraft:stone_brick_slab": "minecraft:stone_bricks",
+           "minecraft:mossy_stone_brick_slab": "minecraft:mossy_stone_bricks", "minecraft:spruce_slab": "minecraft:spruce_planks"}
+
+
+def _quebra(c: Chao, q: dict, g: Grade, X, Z, Xw, Zw, semente: int):
+    """O degrau do morro: onde o chão cai um bloco, a fita de terra crua ao lado do capim é o que mais denuncia terreno gerado. A coluna da quina troca de
+    topo (`topo`, que dá a cor do lado do bloco), a que encosta no leito vira arrimo (`arrimo`), e no pé da quebra nasce mato (`pe`)."""
+    onde = _mascara_area(g, q, semente, X, Z) & ~c.molhado
+    leito = c.leito > 0 if c.leito is not None else np.zeros_like(onde)
+    pinta = onde & ~leito & (~c.ingreme | (c.forca if c.forca is not None else False))
+    if c.parede is not None:
+        pinta &= c.parede == 0
+    cai, sobe, na_trilha, cai_dois = (np.zeros_like(onde) for _ in range(4))
+    for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        v = _viz(c.y, dz, dx)
+        cai |= v < c.y
+        cai_dois |= v < c.y - 1
+        sobe |= (v > c.y) & ~_viz(c.molhado, dz, dx)
+        na_trilha |= (v < c.y) & _viz(leito, dz, dx)
+    for m, mistura, sal in ((pinta & cai & ~na_trilha, q.get("topo"), 1), (pinta & na_trilha, q.get("arrimo") or q.get("topo"), 2)):
+        if mistura and m.any():
+            k, nomes = (em_ordem if q.get("ordem") else misturar)(Xw[m], Zw[m], mistura, semente + sal, float(q.get("manchas", 5)), float(q.get("grao", 0.25)))
+            c.topo[m] = np.array([c.idx(n) for n in nomes])[k]
+    m = onde & cai_dois & (c.parede == 0 if c.parede is not None else True)
+    if q.get("saia") and m.any():
+        k, nomes = (em_ordem if q.get("ordem") else misturar)(Xw[m], Zw[m], q["saia"], semente + 7, float(q.get("manchas", 5)), float(q.get("grao", 0.25)))
+        c.saia = np.zeros_like(c.topo) if c.saia is None else c.saia
+        c.saia[m] = 1 + np.array([c.idx(n) for n in nomes])[k]
+    pe = q.get("pe") or {}
+    if pe.get("mistura"):
+        m = onde & ~leito & sobe & (c.planta == 0)
+        cand = np.nonzero(m)
+        p = float(pe.get("densidade", 0.4)) * np.clip(1 + 1.4 * fbm(X[cand], Z[cand], semente + 3, 9.0, 2), 0.1, 2)
+        m[cand] = branco(Xw[cand], Zw[cand], semente + 4) < p
+        if m.any():
+            k, nomes = misturar(Xw[m], Zw[m], pe["mistura"], semente + 5, float(pe.get("manchas", 6)), 0.4)
+            c.planta[m] = np.array([c.idx_planta(n) for n in nomes])[k]
+            c.alto[m] = np.where(np.isin(np.array(nomes)[k], DUPLAS), 2, 1)
+
+
+LADOS_DA_HERA = (("east", 1, 0), ("west", -1, 0), ("south", 0, 1), ("north", 0, -1))
+
+
+def _hera(c: Chao, X, Z, Xw, Zw, semente: int):
+    """A hera que desce a face: na coluna do pé, presa à parede pintada que tem `hera` ({bloco, quanto, manchas}). Cai da crista, em cortinas de comprimento
+    diferente, e é o que tira da face reta a cara de muro. Para em cima da planta do pé e da água, e não entra na trilha."""
+    if c.parede is None or not any(p.get("hera") for p in c.paredes):
+        return
+    quanto = np.array([0.0] + [float((p.get("hera") or {}).get("quanto", 0.0)) for p in c.paredes])
+    manchas = next(float(p["hera"].get("manchas", 5)) for p in c.paredes if p.get("hera"))
+    c.hera = np.zeros_like(c.topo)
+    livre = (c.leito == 0) if c.leito is not None else np.ones_like(c.ingreme)
+    pe = np.maximum(c.y + np.where((c.planta > 0) & ~c.molhado, np.maximum(c.alto, 1), 0), c.agua)
+    n, sorte = fbm(X, Z, semente, manchas, 2), branco(Xw, Zw, semente + 1)
+    for k, (_, dx, dz) in enumerate(LADOS_DA_HERA):
+        alto = np.roll(c.y, (-dz, -dx), (0, 1)) - pe                       # quanto da face desse lado fica livre acima do pé
+        p = quanto[np.roll(c.parede, (-dz, -dx), (0, 1))]
+        m = livre & (c.hera == 0) & (alto >= 2) & (p > 0) & (0.5 + 0.9 * n < p)
+        c.hera[m] = 8 * np.maximum(1, np.round(alto[m] * (0.3 + 0.7 * sorte[m]))).astype(np.int64) + 1 + k
 
 
 def _beira(c: Chao, b: dict, Xw, Zw, semente: int):
@@ -361,7 +556,7 @@ def _plantas_validas(c: Chao):
     pn = nomes[c.planta]
     solo = np.array([n for n in c.paleta], dtype=object)[c.topo]
     ok_solo = np.isin(solo, SOLO_DE_PLANTA) | (np.isin(pn, NA_AREIA) & (solo == "minecraft:sand"))
-    seco = ~c.molhado & ~c.ingreme
+    seco = ~c.molhado & (~c.ingreme if c.forca is None else ~c.ingreme | c.forca)        # a encosta que a área pintou tem terra, e nela cresce
     # cana: precisa de água encostada no bloco de baixo (vizinho de 4 com água no mesmo nível)
     agua_viz = np.zeros_like(seco)
     for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
@@ -456,6 +651,8 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
                 c.forca = np.zeros_like(ingreme)
             c.forca |= m & ingreme
         _aplicar_tipo(c, m, tipos[a["tipo"]], a["tipo"], Xw, Zw, s)
+        if a.get("linha") and tipos[a["tipo"]].get("miolo"):
+            _gastar(c, a, tipos[a["tipo"]], g, X, Z, Xw, Zw, m, s)
     # 3 e 4. praia e margens, pela distância à água rotulada
     rot, nomes = _rotular_agua(t, g, molhado, veg)
     dist, lab = _dist_agua(molhado, rot)
@@ -472,6 +669,8 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
         borda = float(m.get("borda", 1.5))
         s = sem + 500 + 31 * k
         onde = (lab == k) & (dist >= 1) & (dist <= faixa + 1.6 * borda) & ~molhado
+        if c.leito is not None:
+            onde &= c.leito == 0
         cand = np.nonzero(onde)
         rec = faixa + borda * fbm(X[cand], Z[cand], s, 9.0, 2)
         onde[cand] = dist[cand] <= rec
@@ -548,8 +747,12 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
     pedras = getattr(t.agua, "pedras", None)
     if pedras is not None and "pedra_de_margem" in tipos:
         _aplicar_tipo(c, pedras & ~molhado, tipos["pedra_de_margem"], "pedra_de_margem", Xw, Zw, sem + 960)
+    for i, q in enumerate(cfg.get("quebras") or []):
+        _quebra(c, q, g, X, Z, Xw, Zw, sem + 1500 + 17 * i)
     for i, b in enumerate(cfg.get("beiras") or []):
         _beira(c, b, Xw, Zw, sem + 1200 + 13 * i)
+    _limpar_passagem(c, tipos, g, cfg)
+    sem_planta = None
     if reserva is not None:
         c.sem_arvore, sem_planta = reserva
         c.planta[sem_planta] = 0
@@ -562,6 +765,10 @@ def calcular(t, world, veg: dict, reserva=None) -> Chao:
         c.planta[sp] = 0
         c.alto[sp] = 0
     _plantas_validas(c)
+    _hera(c, X, Z, Xw, Zw, sem + 1800)
+    if c.hera is not None and sem_planta is not None:
+        c.hera[sem_planta] = 0
+    _degraus(c, tipos, Xw, Zw, sem + 1900)            # também na reserva da obra: o que ela puser ali entra por cima, e o resto da estrada não fica com o cubo em pé
     n_muda = int(c.muda.sum())
     c.notas.append(f"chão: {n_muda} colunas mudam ({100.0 * n_muda / c.y.size:.1f}%), "
                    f"{int((c.planta > 0).sum())} plantas")
@@ -609,6 +816,16 @@ def blocos_da_coluna(c: Chao, i: int, j: int) -> list[tuple[int, State]]:
             k = escolher(sp, j, ys, i, deslocamento(sp, j, i))
             lista = nomes(sp)
             out += [(int(yy), estado(lista[int(q)])) for yy, q in zip(ys, k)]
+    elif seco and c.saia is not None and c.saia[i, j] > 0:       # a saia da quina: o que o jogo encheria de terra crua
+        tz, tx = c.y.shape
+        baixo = min(int(c.y[a, b]) for a, b in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)) if 0 <= a < tz and 0 <= b < tx)
+        out += [(yy, State(c.paleta[c.saia[i, j] - 1])) for yy in range(baixo + 1, y)]
+    if c.hera is not None and c.hera[i, j] > 0:
+        quanto, lado = int(c.hera[i, j]) // 8, LADOS_DA_HERA[int(c.hera[i, j]) % 8 - 1]
+        crista = int(c.y[i + lado[2], j + lado[1]])
+        preso = {n: n == lado[0] for n, _, _ in LADOS_DA_HERA}
+        out += [(yy, State.of("oldstories:ivy", up=False, **preso))
+                for yy in range(crista, max(crista - quanto, y), -1)]
     p = int(c.planta[i, j])
     if p:
         nome = c.plantas[p]
@@ -622,6 +839,8 @@ def blocos_da_coluna(c: Chao, i: int, j: int) -> list[tuple[int, State]]:
         elif forja.nome_de(nome) in forja.NO_CHAO:
             boia = forja.nome_de(nome) in forja.SOBRE_AGUA
             out.append(((int(c.agua[i, j]) if boia else y) + 1, forja.no_chao(nome, xw, zw)))
+        elif nome.endswith("_slab"):                                         # o meio degrau da trilha (`_degraus`)
+            out.append((y + 1, State.of(nome, type="bottom", waterlogged=False)))
         elif nome in DUPLAS:
             out += [(y + 1, _estado_planta(nome, "lower")), (y + 2, _estado_planta(nome, "upper"))]
         else:

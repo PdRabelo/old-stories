@@ -2,7 +2,8 @@
 
 Ficha: a vila não tem largo em terra. De manhã cada casa traz a sua banca pela água e a amarra na folha grande: peixe, corda, remédio, achado que ninguém
 procurou (Vaelis só abre a popa do barco dela, que já está parado ali). No noroeste encosta o barco do Porto, que traz o que aqui não dá: farinha, sal,
-cerveja. Nada é igual, porque nada foi feito para ser mercado.
+cerveja. Nada é igual, porque nada foi feito para ser mercado. Quem não tem barco vende no chão, e tudo que se pesa passa pela balança de Veyra: o prato das
+pedras desce um dedo antes da hora, todo mundo sabe, e ninguém reclama porque ela arredonda para baixo.
 
 Silhueta: cinco toldos de alturas e curvas diferentes em roda, o mastro do barco do Porto, e um fio de lanternas que atravessa a praça até o poste do entalhe.
 Planta: a folha livre no meio, com a flor; as bancas por fora da beirada, com o balcão virado para dentro; um estrado de sentar no quadrante do sudoeste.
@@ -16,7 +17,7 @@ import math
 
 from mesa.obra.casco import Casco, madeira
 from mesa.obra.encaixe import rejunte
-from mesa.obra.forma import Cobertura, Espinha, Fatias, firmar
+from mesa.obra.forma import Cobertura, Espinha, Fatias, beirada, firmar
 from mesa.obra.kit import Obra, S, mistura, papel
 from mesa.obra.lugar import no_lugar
 from mesa.obra.telhado import Telhado
@@ -28,6 +29,7 @@ VISTAS = {
     "alto": dict(olho=[24, 20, 26], alvo=[0, 0, -2], fov=58),
     "porto": dict(olho=[-3, 2.8, -2], alvo=[-14, 3.2, -11], fov=80),
     "leste": dict(olho=[8, 2.8, -4], alvo=[15, 2.6, -4], fov=88),
+    "balanca": dict(olho=[1, 2.8, 1], alvo=[8, 3.2, -8], fov=80),
     "oeste": dict(olho=[-9, 2.8, 2], alvo=[-16, 2.4, -3], fov=84),
     "noite": dict(olho=[9, 2.8, 13], alvo=[-2, 2.6, -8], fov=78, noite=True),
 }
@@ -56,9 +58,11 @@ def construir() -> Obra:
             o.por(x, 0, z, S("stripped_spruce_log", axis=eixo) if longe(x, z) else taboa(x, 0, z))
             o.ar(x, 1, z)
 
-    def toldo(nome, linha, meia, base, crista, perfil, pano=PANO, aba=0.4, forro=PANO):
+    def toldo(nome, linha, meia, base, crista, perfil, pano=PANO, aba=0.4, forro=PANO, barra=None):
         """Um pano em cima de uma linha: a mesma conta do telhado, sem forro. É o que dobra sem abrir fresta."""
         cob = Cobertura(nome, Espinha(linha, meia), base, crista, perfil=perfil, aba=aba, aba_fim=aba, telha=pano, forro=S(forro))
+        if barra:                                                                            # a barra pintada, só na beirada: pano remendado em xadrez lê como nuvem
+            cob.faixas = [beirada(cob, barra, 0, 1.1)]
         tel = Telhado()
         tel.juntar(cob)
         tel.assentar(o)
@@ -85,9 +89,7 @@ def construir() -> Obra:
         o.por(MASTRO, y, PZ, papel("tora_redonda_pilar", part="single"))
     for x in range(-22, MASTRO):
         o.por(x, 7, PZ, papel("tora_redonda_viga", axis="x", part="single"))
-    o.por(MASTRO, 10, PZ, S("lantern", hanging=False, waterlogged=False))
-    for x, y in ((1, 9), (2, 9), (2, 8), (3, 8)):
-        o.por(MASTRO + x, y, PZ, S("blue_wool"))
+    o.por(MASTRO, 10, PZ, S("blue_banner", rotation=13))
     toldo("porto", [(-21.4, PZ), (-12, PZ)], lambda t: (3.4, 4.0), lambda t, l: 4.6 - 0.9 * math.sin(math.pi * t) * (l > 0), lambda t, l: 8.0 + 0.5 * t, "agua",
           lambda x, z, p, u: "mangrove" if (x + 30) // 2 % 2 else PANO)                      # a vela virou toldo, por cima da retranca; o listrado é de fora
     for x, z, s in ((-20, -13, S("hay_block", axis="x")), (-20, -12, papel("barril", face="floor", facing="south")), (-19, -13, papel("barril", face="lying", facing="west")),
@@ -110,28 +112,32 @@ def construir() -> Obra:
         o.por(x, 1, z, papel("cesto", face="floor", look=l), so_vazio=True)
     o.por(10, 2, -9, papel("cesto", face="floor", look="peixe"))
     o.por(12, 1, -9, S("water_cauldron", level=3), so_vazio=True)
-    toldo("peixe", [(9.5, -14.5), (14, -9.5)], 2.6, lambda t, l: 3.5 if l < 0 else 4.0, lambda t, l: 5.9 - 0.9 * math.sin(math.pi * t), "agua",
-          lambda x, z, p, u: "warped" if (x + z) // 2 % 2 else PANO)
-    for x, z in ((9, -11), (13, -9), (10, -14), (14, -12)):
+    for x in range(10, 14):                                                                  # a fieira do dia, à altura dos olhos de quem compra
+        o.por(x, 4, -11, papel("tora_redonda_viga", axis="x", part="single"))
+        o.por(x, 3, -11, papel("peixe_vara", face="ceiling", facing="south", look=("aberto", "par", "aberto", "fieira")[x - 10]))
+    toldo("peixe", [(9.5, -14.5), (14, -9.5)], 2.6, lambda t, l: 4.8 if l < 0 else 5.3, lambda t, l: 7.3 - 0.8 * math.sin(math.pi * t), "agua",
+          lambda x, z, p, u: "acacia" if (x + z + 40) // 2 % 2 else PANO)                       # cada banca tem a listra dela: pano todo branco lê como laje de concreto
+    for x, y, z in [p for p, s in o.b.items() if p[1] == 3 and s.name == PANO and p[0] > 8 and p[2] < -8]:
+        o.tirar(x, y, z)                                                                     # o pano que sobrou por dentro da barra
+    for x, z in ((9, -11), (14, -11), (13, -9), (10, -14)):
         if (x, z) in peixe:
             esteio(x, z)
-    o.falta("hanging_fish", 12, 3, -11, "o peixe aberto na vara do toldo da banca de Veyra")
 
     # ================================================================ leste: a corda de Sereveth, num toldo de duas águas
     corda = {(x, z) for x in range(13, 18) for z in range(-4, 3) if math.hypot(x, z) > 13.3}
     jangada(corda, lambda x, z: x in (14, 17), "z")
     for z in (-3, -2, 0, 1):
         o.por(14, 1, z, papel("balcao", facing="west", part="single"))
-    o.por(14, 2, -3, papel("cesto", face="floor", look="dois"))
-    o.por(14, 2, 1, papel("cesto", face="floor", look="dois"))
+    for z, l in ((-3, "dois"), (-2, "rolo"), (0, "meada"), (1, "dois")):
+        o.por(14, 2, z, papel("rolo_corda", face="floor", facing="west", look=l))
     for z in (-4, 2):
-        vara(15, 1, 4, z)
+        vara(15, 1, 5, z)
     for z in range(-4, 3):
-        o.por(15, 5, z, papel("tora_redonda_viga", axis="z", part="single"))
-    for z, n in ((-3, 2), (-1, 1), (1, 2)):                                                  # as meadas penduradas na trave
+        o.por(15, 6, z, papel("tora_redonda_viga", axis="z", part="single"))
+    for z, n in ((-3, 3), (-2, 2), (-1, 3), (0, 1), (1, 3)):                                 # corda de toda grossura, pendurada na trave: é o que se vê de longe
         for k in range(n):
-            o.por(15, 4 - k, z, papel("corda", part="single"))
-    toldo("corda", [(15, -5), (15, 3)], 2.4, lambda t, l: 4.7, lambda t, l: 6.4 + 0.7 * abs(2 * t - 1), "agua", "oldstories:kingdom_thatch", 0.5, "oldstories:kingdom_thatch")
+            o.por(15, 5 - k, z, papel("corda", part="single"))
+    toldo("corda", [(15, -5), (15, 3)], 2.4, lambda t, l: 5.8, lambda t, l: 7.5 + 0.7 * abs(2 * t - 1), "agua", "oldstories:kingdom_thatch", 0.5, "oldstories:kingdom_thatch")
     o.por(16, 1, -2, papel("rede_monte", facing="west", look=1))
     o.por(16, 1, 2, papel("roda", face="lying", facing="north", look=0))
     o.por(16, 1, 0, papel("banqueta", facing="west"))
@@ -146,11 +152,15 @@ def construir() -> Obra:
     o.por(-15, 2, 0, papel("cesto", face="floor", look="ervas"))
     for x, z, s in ((-17, -2, papel("barril", face="floor", facing="east")), (-18, 0, papel("cesto", face="floor", look="ervas")), (-19, -1, papel("cesto", face="floor", look="roupa"))):
         o.por(x, 1, z, s, so_vazio=True)
-    toldo("curandeira", [(-20.4, -1), (-14.6, -1)], 2.4, lambda t, l: 3.1, lambda t, l: 5.5, "agua", lambda x, z, p, u: "oldstories:moss_roof" if x % 3 == 0 else PANO)
-    for x in (-20, -15):
+    toldo("curandeira", [(-20.4, -1), (-14.6, -1)], 2.4, lambda t, l: 4.6, lambda t, l: 6.0, "agua",
+          lambda x, z, p, u: "oldstories:moss_roof" if (x + 30) // 2 % 2 else PANO, forro="oldstories:moss_roof")
+    for z, l in ((-2, "curandeira"), (-1, "folha"), (0, "tres")):                            # as ervas de Maerwen, na vara da frente
+        o.por(-16, 4, z, papel("tora_redonda_viga", axis="z", part="single"), so_vazio=True)
+        o.por(-16, 3, z, papel("ervas_teto", face="ceiling", facing="east", look=l))
+    for x in (-20, -16):
         for z in (-3, 1):
             esteio(x, z)
-    lume(-17, next(y for y in range(3, 7) if o.cheio(-17, y + 1, -1)), -1)
+    lume(-18, next(y for y in range(3, 8) if o.cheio(-18, y + 1, -1)), -1)
 
     # ================================================================ norte: o que ninguém procurou, na popa do barco dos achados
     achados = {(x, z) for x in range(-5, 5) for z in (-14, -13)} | {(-1, -12), (0, -12)}
@@ -177,17 +187,76 @@ def construir() -> Obra:
     for x, z in sorted(roda):
         o.por(x, 0, z, S("stripped_spruce_log", axis="x") if math.hypot(x - cx, z - cz) > 2.7 else taboa(x, 0, z))
         o.ar(x, 1, z)
-    vara(cx, 1, 5, cz)
-    aba = lambda x, z: math.degrees(math.atan2(z - cz, x - cx)) % 90 < 45
-    Fatias((cx, cz), lambda y: 3.7 - 1.35 * (y - 4), 4.0, 6.5).erguer(o, lambda x, y, z: "mangrove" if aba(x, z) else PANO, oco=1.15)
-    for dx, dz, f in ((-2, 0, "east"), (1, -2, "south"), (1, 1, "north")):
-        o.por(cx + dx, 1, cz + dz, papel("mesa", facing=f, part="single"))
-    for dx, dz, f in ((-2, 1, "north"), (-2, -1, "south"), (2, -2, "west"), (0, -2, "east"), (2, 1, "west")):
-        o.por(cx + dx, 1, cz + dz, papel("banqueta", facing=f))
-    o.por(cx - 2, 2, cz, S("candle", candles=2, lit=True, waterlogged=False))
-    o.por(cx, 1, cz + 2, papel("barril_cerveja", facing="north"), so_vazio=True)
-    for d in ((1, 0), (-1, 0)):
-        o.por(cx + d[0], 4, cz + d[1], S("lantern", hanging=True, waterlogged=False), so_vazio=True)
+    vara(cx, 1, 6, cz)
+    gomo = lambda x, z: math.degrees(math.atan2(z - cz + 0.4, x - cx - 0.4)) % 360           # oito gomos; o mastro pendeu para a água, e o vento levou um pedaço
+    copa = Fatias(lambda y: (cx + 0.45 * (y - 4.5), cz - 0.35 * (y - 4.5)), lambda y: 4.1 - 1.5 * (y - 4.5), 4.5, 7.2).erguer(
+        o, lambda x, y, z: "mangrove" if gomo(x, z) % 90 < 45 else PANO, oco=1.15)
+    for x, y, z in copa:
+        if 268 < gomo(x, z) < 318 and y < 6 and math.hypot(x - cx, z - cz) > 2.1 + 0.9 * o.acaso("rasgo", x, z):
+            o.tirar(x, y, z)
+    for dx in (-2, -1):                                                                      # uma mesa comprida, um barril fazendo de mesa, e pronto
+        o.por(cx + dx, 1, cz - 1, papel("mesa", facing="south", part="single"))
+        o.por(cx + dx, 1, cz - 2, papel("banco", facing="south", part="single"), so_vazio=True)
+    o.por(cx - 2, 2, cz - 1, S("candle", candles=3, lit=True, waterlogged=False))
+    o.por(cx - 1, 2, cz - 1, papel("cesto", face="floor", look="fundo"))
+    o.por(cx - 1, 1, cz, papel("banqueta", facing="north"))
+    o.por(cx + 2, 1, cz + 1, papel("barril", face="floor", facing="north"))
+    o.por(cx + 2, 1, cz, papel("banqueta", facing="south"))
+    o.por(cx + 1, 1, cz + 2, papel("banqueta", facing="east"))
+    o.por(cx - 1, 1, cz + 2, papel("barril_cerveja", facing="north"), so_vazio=True)
+    o.por(cx - 2, 1, cz + 2, papel("barril", face="lying", facing="east"), so_vazio=True)
+    o.por(cx + 1, 4, cz, S("lantern", hanging=True, waterlogged=False), so_vazio=True)
+
+    # ================================================================ no meio da folha: a balança de Veyra, e quem vende no chão
+    def estrado(x0, z0, r, nome):
+        cels = {(x, z) for x in range(x0 - 5, x0 + 6) for z in range(z0 - 5, z0 + 6) if math.hypot(x - x0, z - z0) <= r + 0.9 * (o.ruido(nome, x, z, 1.8) - 0.5)}
+        for x, z in sorted(cels):
+            o.por(x, 0, z, taboa(x, 0, z))
+            o.ar(x, 1, z)
+        return cels
+    BX, BZ = 6, -4
+    estrado(BX, BZ, 2.7, "balanca")
+    for y in range(1, 7):
+        o.por(BX, y, BZ, papel("tora_redonda_pilar", part="single"))
+    for x in range(BX - 3, BX + 4):
+        o.por(x, 7, BZ, papel("tora_redonda_viga", axis="x", part="single"))
+    o.por(BX, 8, BZ, S("lightning_rod", facing="up", powered=False, waterlogged=False))      # o fiel
+    for x, prato in ((BX - 3, 2), (BX + 3, 3)):                                              # o lado do peixe pesa mais
+        for y in range(prato + 1, 7):
+            o.por(x, y, BZ, S("chain", axis="y", waterlogged=False))
+        for z in (BZ - 1, BZ, BZ + 1):
+            o.por(x, prato, z, S("spruce_slab", type="top", waterlogged=False))
+    o.por(BX - 3, 3, BZ - 1, papel("cesto", face="floor", look="peixe"))
+    o.por(BX - 3, 3, BZ + 1, papel("cesto", face="floor", look="peixe"))
+    o.por(BX + 3, 4, BZ - 1, S("andesite"))
+    o.por(BX + 3, 4, BZ + 1, S("cobblestone_slab", type="bottom", waterlogged=False))
+    for x, z, s in ((BX - 1, BZ + 2, S("mossy_cobblestone")), (BX, BZ + 2, S("cobblestone_slab", type="bottom", waterlogged=False)), (BX + 1, BZ - 2, papel("barril", face="floor", facing="south")),
+                    (BX + 2, BZ - 1, papel("cesto", face="floor", look="fundo"))):
+        o.por(x, 1, z, s)
+
+    HX, HZ = 7, 6                                                                            # a horta de quem não tem barco: abóbora, feixe, pote e uma muda
+    horta = estrado(HX, HZ, 2.8, "horta")
+    for dx, dz, s in ((-2, -1, S("pumpkin")), (-2, 0, S("pumpkin")), (-1, -2, S("melon")), (-1, -1, papel("cesto", face="floor", look="dois")), (1, -2, S("hay_block", axis="x")),
+                      (2, -1, S("hay_block", axis="z")), (2, 0, S("decorated_pot", facing="west", cracked=False, waterlogged=False)), (2, 1, S("decorated_pot", facing="west", cracked=False, waterlogged=False)),
+                      (-2, 1, papel("cesto", face="floor", look="ervas")), (0, -2, S("potted_fern")), (1, 2, papel("barril", face="lying", facing="west")), (0, 1, papel("banqueta", facing="north"))):
+        if (HX + dx, HZ + dz) in horta:
+            o.por(HX + dx, 1, HZ + dz, s)
+    o.por(HX - 2, 2, HZ, S("pumpkin"))
+    o.por(HX + 2, 2, HZ - 1, S("hay_block", axis="x"))
+
+    CXX, CZZ = -5, -8                                                                        # a carga que desce do barco do Porto, empilhada de qualquer jeito
+    estrado(CXX, CZZ, 2.5, "carga")
+    for dx, dz, h in ((0, 0, 3), (1, 0, 2), (0, -1, 2), (-1, 0, 1), (1, 1, 1)):
+        for y in range(1, h + 1):                                                            # de baixo, caixote cheio, que aguenta o de cima; o último é barril
+            o.por(CXX + dx, y, CZZ + dz, papel("barril", face="floor", facing=("north", "east", "south")[(dx + dz + y) % 3]) if y == h else
+                  S("hay_block", axis="xz"[(dx + dz) % 2]) if (dx + y) % 3 == 0 else S("oldstories:archipelago_plank"))
+    for dx, dz, s in ((-1, 1, S("hay_block", axis="x")), (0, 1, papel("rolo_corda", face="floor", facing="south", look="rolo")), (2, 0, papel("cesto", face="floor", look="fundo")), (1, -2, papel("rede_monte", face="floor", facing="south", look=0))):
+        o.por(CXX + dx, 1, CZZ + dz, s)
+
+    for x in range(0, 4):                                                                    # a tábua por cima do corte da folha
+        for z in (4, 5):
+            o.por(x, 0, z, taboa(x, 0, z))
+            o.ar(x, 1, z)
 
     # ================================================================ o fio de lanternas, da vara de Vaelis ao poste do entalhe, por cima da praça
     FIO, FIM = 3, 8
@@ -202,7 +271,18 @@ def construir() -> Obra:
             o.por(FIO, 8, z, papel("corda_esticada", axis="z", part="single"), so_vazio=True)
     for x, z in ((-10, -8), (8, -10), (12, -1), (-15, -1), (0, -11)):                        # da folha para dentro de cada banca
         o.chegada(x, 1, z)
-    o.nota("o mercado (a céu aberto): cinco bancas que chegam de manhã pela água; a praça é a folha")
+    o.posto("veyra_balanca", BX - 1, 1, BZ + 1, "south")
+    o.nota("o mercado (a céu aberto): cinco bancas que chegam de manhã pela água; a praça é a folha, com a balança no meio")
+    o.por(-3, 1, -7, papel("barril", face="floor", facing="south"))                         # o vão entre a pilha e a corda prendia o pé
+    # a franja: por baixo o toldo é laje lisa, e é por baixo que se olha. O pano cai da beirada, aos pedaços, sempre acima da cabeça
+    lona = {p for p, s in o.b.items() if s.name.startswith(PANO) or "moss_roof" in s.name}
+    for x, y, z in sorted(lona):
+        s = o.b[x, y, z]
+        fora = next((d for d, (i, j) in {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}.items()
+                     if not any((x + i, y + k, z + j) in lona for k in (-1, 0, 1))), None)
+        plano = s.get("half", "bottom") == "bottom" and s.get("type", "bottom") != "top"
+        if fora and plano and y >= 4 and not o.cheio(x, y - 1, z) and not o.cheio(x, y - 2, z) and o.ruido("franja", x, z, 1.6) > 0.38:
+            o.por(x, y - 1, z, papel("pano", face="ceiling", facing=fora, look=0))
     rejunte(o)
     for x, z in ((-11, -9), (-10, -9), (-10, -8)):                                            # a prancha: do barco do Porto se pisa direto na folha
         o.por(x, 0, z, S("spruce_planks"))

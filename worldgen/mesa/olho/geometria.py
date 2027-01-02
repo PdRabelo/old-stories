@@ -18,6 +18,7 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
+from numba import njit, prange
 
 from . import sorteio
 from .recursos import Recursos, SemRecurso
@@ -210,6 +211,34 @@ def _molhado(s) -> bool:
                                          "minecraft:tall_seagrass") or s.get("waterlogged") == "true")
 
 
+@njit(cache=True, parallel=True)
+def _espalha_luz(g, op):
+    """14 passos em que cada bloco vazado fica com o maior dos seis vizinhos menos 1, ou com o que já tinha."""
+    X, Y, Z = g.shape
+    for _ in range(14):
+        novo = g.copy()
+        mudou = np.zeros(X, np.bool_)
+        for x in prange(X):
+            for y in range(Y):
+                for z in range(Z):
+                    if op[x, y, z]:
+                        continue
+                    v = 0
+                    if x and g[x - 1, y, z] > v: v = g[x - 1, y, z]
+                    if x + 1 < X and g[x + 1, y, z] > v: v = g[x + 1, y, z]
+                    if y and g[x, y - 1, z] > v: v = g[x, y - 1, z]
+                    if y + 1 < Y and g[x, y + 1, z] > v: v = g[x, y + 1, z]
+                    if z and g[x, y, z - 1] > v: v = g[x, y, z - 1]
+                    if z + 1 < Z and g[x, y, z + 1] > v: v = g[x, y, z + 1]
+                    if v - 1 > g[x, y, z]:
+                        novo[x, y, z] = v - 1
+                        mudou[x] = True
+        g = novo
+        if not mudou.any():
+            break
+    return g
+
+
 class Montador:
     def __init__(self, rec: Recursos):
         self.rec = rec
@@ -295,18 +324,7 @@ class Montador:
         tapado = np.logical_or.accumulate(op[:, ::-1], axis=1)[:, ::-1]
         ceu[dentro] = np.where(tapado, 0, 15)
         for luz in (bloco, ceu):
-            g = luz[dentro]
-            for _ in range(14):
-                v = np.zeros_like(g)
-                for eixo in range(3):
-                    a = np.moveaxis(g, eixo, 0)
-                    b = np.moveaxis(v, eixo, 0)
-                    np.maximum(b[1:], a[:-1], out=b[1:])
-                    np.maximum(b[:-1], a[1:], out=b[:-1])
-                v = np.where(op, 0, v - 1)
-                if not (v > g).any():
-                    break
-                np.maximum(g, v, out=g)
+            luz[dentro] = _espalha_luz(np.ascontiguousarray(luz[dentro]), np.ascontiguousarray(op))
         return canto, opaco, bloco, ceu
 
     def _sombrear(self, com_luz):

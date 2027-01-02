@@ -15,6 +15,7 @@ from __future__ import annotations
 from mesa.obra import desgaste as dg
 from mesa.obra import mobilia as mb
 from mesa.obra.arremate import arrematar
+from mesa.obra import natureza as nt
 from mesa.obra.encaixe import patamar, rejunte
 from mesa.obra.forma import Cobertura, Espinha, Faixa, Planta, firmar, mansarda, quilha
 from mesa.obra.kit import F, Obra, S, mistura, papel
@@ -313,6 +314,21 @@ def construir() -> Obra:
             o.por(x, y, norte[-2] if x == -2 else norte[-3], S("spruce_door", facing="south", half=h, hinge=lado, open=False, powered=False), comodo=None)
     o.por(-4, ADEGA + 3, norte[-3] - 1, papel("lanterna_parede", face="wall", facing="north"))
 
+    # ================================================================ a entrada: o calçamento largo que a rua gastou, com o degrau na linha da boca
+    entrada = [c for c in nt.faixa([(-16, 1), (-20, 3), (-24, 5)], 6.4, o, "entrada") if not o.cheio(c[0], o.g(*c), c[1])]
+    alto_ = {c for c in entrada if o.g(*c) == 0}
+    for x, z in entrada:
+        g = o.g(x, z)
+        if g not in (0, -1):
+            continue
+        for y in (1, 2, 3):
+            if not o.cheio(x, g + y, z):
+                o.ar(x, g + y, z)
+        k = o.ruido("calcada", x, z, 2.2)
+        o.por(x, g, z, S("cobblestone") if k < 0.45 else S("mossy_cobblestone") if k < 0.55 else S("andesite") if k < 0.62 else S("packed_mud") if k < 0.82 else S("gravel"))
+        if g == -1 and any((x + i, z + j) in alto_ for i, j in nt.LADOS):                    # um degrau só, de ponta a ponta
+            o.por(x, 0, z, S("mossy_cobblestone_slab" if o.acaso("limo", x, z) < 0.35 else "cobblestone_slab", type="bottom", waterlogged=False))
+
     # ================================================================ o terraço debaixo das costelas: a rua bebe aqui
     with o.em("terraco"):
         mb.mesa_posta(Canto(o, -13, 1, 1, "south"), 3, n=1)
@@ -363,6 +379,25 @@ def construir() -> Obra:
         o.por(x, g + 1, 6, papel("banco", facing="south", part="single"), so_vazio=True)
     o.por(5, o.g(5, 6) + 1, 6, papel("barril", face="floor", facing="south"), so_vazio=True)
     o.por(6, o.g(6, 6) + 1, 6, papel("cesto", face="floor", look="fundo"), so_vazio=True)
+    # o lado da estrada: a parede da adega é comprida e era cega. Duas frestas com luz, a lenha debaixo da aba, a roda que esperam consertar
+    for x in (1, 4):
+        o.por(x, -2, min(z for a, z in corpo.parede if a == x), papel("vidro"))
+    fora = lambda x: norte.get(x, norte[10]) - 1
+    for x in range(1, 10):
+        z, g = fora(x), o.g(x, fora(x))
+        if g < ADEGA - 1 or o.cheio(x, g + 1, z):
+            continue
+        if x in (5, 6, 7):
+            for y in range(1, 4 if x == 6 else 3):
+                o.por(x, g + y, z, S("dark_oak_log" if (x + y) % 3 else "spruce_log", axis="z"))
+            o.por(x, g + (4 if x == 6 else 3), z, S("spruce_slab", type="bottom", waterlogged=False))
+        elif x == 3:
+            o.por(x, g + 1, z, papel("roda", face="wall", facing="north"))
+        elif x == 8:
+            o.por(x, g + 1, z, papel("barril", face="floor", facing="north"))
+        elif x == 9:
+            o.por(x, g + 1, z, papel("cesto", face="floor", look="dois"))
+    o.por(3, -1, fora(3), papel("lanterna_parede", face="wall", facing="north"), so_vazio=True)
     dg.musgo_na_base(o, ate_y=0, chance=0.3)
     dg.mato_no_pe(o, [(x, z) for x in range(-16, 14) for z in (-7, 7) if not o.cheio(x, o.g(x, z) + 1, z)], chance=0.35)
     o.aceitar("cabeca:adega:3,-2,-3", "é o dorso do tonel, onde ninguém anda")

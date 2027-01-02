@@ -1,0 +1,11 @@
+id: tronco_da_cheia
+lugar: lugar:vau
+funcao: o carvalho tombado que faz de portão da trilha
+gerador: arquivo
+estado: ficha
+assinatura: 'um carvalho inteiro caído do alto do barranco até a água, com a raiz em pé lá em cima e a trilha passando por baixo'
+singular: 'foi a mesma cheia que largou a balsa em cima da margem; a ponta é serrada aos poucos para a lenha do defumadouro'
+ligacoes: []
+posicao: {x: 1014, z: 2100}
+rotacao: 0
+solitaria: true        # ninguém mora

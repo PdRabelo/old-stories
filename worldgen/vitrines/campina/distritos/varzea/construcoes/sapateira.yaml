@@ -1,0 +1,11 @@
+id: sapateira
+lugar: lugar:vau
+funcao: o alpendre em que se troca a bota de estrada, na entrada da capital
+gerador: arquivo
+estado: ficha
+assinatura: 'um telheiro baixo encostado no morro, com uma fileira de botas penduradas na viga'
+singular: 'uma das botas é de criança, e a tina de lavar o pé está cheia todo dia'
+ligacoes: []
+posicao: {x: 1131, z: 1972}
+rotacao: 0
+solitaria: true        # ninguém mora

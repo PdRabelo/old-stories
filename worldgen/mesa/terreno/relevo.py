@@ -467,11 +467,13 @@ def perfil_estrada(h, g: Grade, pts, rampa: float, janela: int):
     zs = np.interp(arcos, L, pts[:, 1])
     i = np.clip(np.searchsorted(g.xs, xs) - 1, 0, len(g.xs) - 1)
     j = np.clip(np.searchsorted(g.zs, zs) - 1, 0, len(g.zs) - 1)
-    prof = h[j, i].astype(np.float64)
+    prof = cru = h[j, i].astype(np.float64)
     if janela > 1 and len(prof) > 2:
         k = np.ones(janela) / janela
         pad = np.pad(prof, janela // 2, mode="edge")
         prof = np.convolve(pad, k, mode="valid")[:len(arcos)]
+        ponta = np.clip(1.0 - np.minimum(arcos, arcos[-1] - arcos) / 5.0, 0.0, 1.0)      # nas pontas vale o chão que está lá: é onde ela emenda noutra
+        prof = prof + (cru - prof) * ponta
     for _ in range(2):                                   # rampa limitada, nos dois sentidos
         for n in range(1, len(prof)):
             prof[n] = np.clip(prof[n], prof[n - 1] - rampa, prof[n - 1] + rampa)
@@ -481,12 +483,12 @@ def perfil_estrada(h, g: Grade, pts, rampa: float, janela: int):
 
 
 def estrada(h, g, item, ctx):
-    """O leito da estrada: corta e aterra a faixa (`largura`) no perfil alisado, com o ombro (`ombro` blocos)
-    emendando no chão de fora. Só na grade fina (na grossa, de 16 blocos, a estrada não aparece)."""
+    """O leito da estrada: corta e aterra a faixa (`largura`, mais `folga` de cada lado: a beirada que o chão pinta) no perfil alisado, com o ombro
+    (`ombro` blocos) emendando no chão de fora. Só na grade fina (na grossa, de 16 blocos, a estrada não aparece)."""
     if g.passo > 1.5:
         return h
     pts = _pontos(item, 2)
-    larg = float(item.get("largura", 5)) / 2.0
+    larg = float(item.get("largura", 5)) / 2.0 + float(item.get("folga", 0))
     ombro = float(item.get("ombro", 4))
     arcos, prof, L = perfil_estrada(h, g, pts, float(item.get("rampa", 0.34)), int(item.get("janela", 13)))
     alcance = larg + ombro + 1

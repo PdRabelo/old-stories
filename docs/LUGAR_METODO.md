@@ -27,7 +27,10 @@ básico" ou que o barco não tinha detalhe. Isso é forma, e forma se decide olh
 | 4 | **Cena** na bancada, com chão e água de teste: inspetor, leis e fotos numa folha | `mesa cenas ver <versão>` | 15 s |
 | 5 | **Montagem** do mundo | `mesa terreno --sem-imagens --sem-regiao` | 45 s |
 | 6 | **Conferir** tudo de uma vez: leis, pontos, planta e as fotos | `mesa conferir <lugar> --fotos` | 40 s |
-| 7 | **Jogo** | `mesa construir` (recusa se houver infração), `mesa avaliar <lugar> --motor --exigir` | ~2 min, 40 s |
+| 7 | **Densidade** de cada caminho, contra o trecho que o usuário aprovou | `mesa densidade <lugar>` | 5 s |
+| 8 | **Passeio**: uma foto a cada 11 blocos, em pé, olhando para onde se anda | `mesa passeio <lugar> --cada 11` | 1 a 3 min |
+| 9 | **Críticos cegos**, dois, com as fotos embaralhadas. Não é opcional (seção 6.1) | um agente novo por crítico | ~5 min |
+| 10 | **Jogo** | `mesa construir` (recusa se houver infração), `mesa avaliar <lugar> --motor --exigir` | ~2 min, 40 s |
 
 Erre no passo barato. As versões de uma cena rodam em paralelo (uma por processo); a montagem, uma por vez.
 
@@ -63,6 +66,7 @@ De onde vem cada número: **[jogo]** é regra do Minecraft; **[percepção]** é
 | Detalhe que sobrevive | um bloco a `d` blocos ocupa ~`770 ÷ d` pixels (1080p, campo de 70°) | abaixo de ~12 px (`d` > 64) o bloco some: ali só conta massa e cor | detalhe gasto onde não se vê |
 | Ritmo | o maior tempo a pé sem nada novo e fora de qualquer ponto, a 4,3 blocos/s **[jogo]** | 20 s **[palpite]** | trecho mudo |
 | Travessia | menos colunas de água de margem a margem; salto de até 4 blocos **[jogo]** | o que a ficha pedir | a ilha a que se chega pulando |
+| Densidade | a cada 4 blocos andados, parte dos quadrados de 4 × 4 num raio de 14 que tem assunto na altura dos olhos, e quantos assuntos diferentes, contra a média da `regua` da ficha | `VAZIO`: mais de dois passos seguidos abaixo da metade **[uma calibração: o centro da ilha do Vau]** | o trecho em que a cena boa acaba e sobra gramado |
 | Atalho | tempo sem ela ÷ tempo com ela | ≥ 1,3 **[palpite]** | cais e ponte que não servem para nada |
 | Variedade de material | entropia dos blocos à vista, em bits (`detalhe.py`) | ≥ 3,0 **[onze obras aprovadas contra um cais reprovado]** | a coisa feita às pressas. Não é meta: mais materiais não é melhor |
 | Remendo | pares de blocos que o olho separa, no meio de uma face lisa, por 100 faces (`paleta.py`) | ≤ 8 **[casas aprovadas: 6 a 8; ruína passa]** | bloco escolhido pelo nome e não pela cor |
@@ -106,6 +110,51 @@ O cais, o barco e o varal que o usuário reprovou eram pilhas de blocos sem fun�
 5. **`VISTAS` na altura de quem chega**, de dia e à noite, mais uma de cima e uma de lado.
 6. **Na água:** `agua_de_teste` na bancada; escada, laje e cerca molham sozinhas na montagem (`encaixe.molhar`); o porão do barco fica seco com ar da obra.
    Encostou em barranco, termine com `encaixe.rejunte(o)`.
+
+### 6.1 O crítico cego faz parte da volta
+
+Quem construiu não enxerga mais o que fez. No Vau, o autor julgou sozinho e deu por pronto; o usuário perguntou se os críticos tinham sido usados, e não tinham. As
+mesmas fotos, entregues depois a dois leitores novos, deram 5,5 de composição e uma lista que nenhuma conta tinha: o salgueiro de folha cheia que virava um **cubo
+verde** na frente das casas, a terra crua em cada degrau do morro, a alavanca que ninguém entendia, o tapete branco no chão, a parede nua na altura do olho.
+
+- **O que recebe.** Só as fotos do `mesa passeio`, que o comando copia embaralhadas para uma pasta de nome neutro. Nada do projeto, da conversa nem da intenção.
+- **O que responde.** Nota de composição e de densidade; o que cada cena parece ser; as cinco piores fotos com posição na tela; o que consertaria primeiro.
+- **Dois por volta**, na mesma mensagem, sem um saber do outro. O que os dois apontam é defeito. O que só um aponta se olha.
+- **Cena que ninguém decifra se refaz.** Não se explica com placa. O sino novo do Vau, deitado, parecia um forno, e de boca no chão, uma caldeira; pendurado, todo mundo diz que é um sino. A coisa se reconhece na posição em que se usa.
+- **Consertou, roda de novo**, com críticos novos.
+- **Quando parar.** Sete rodadas no Vau: a composição foi de 5,5 a 7,5 e a história de 7 a 8, e dali cada rodada só trocou de exemplo. A nota parada com a queixa também
+  parada quer dizer que o defeito é do **sistema** (chão, casca, luz), não da cena: conserta-se na ferramenta, uma vez. Queixa nova em cena velha é gosto de quem olha.
+
+### 6.2 O que a densidade do centro ensinou
+
+- **Assunto não é enfeite.** O que encheu o Vau foram dezessete cenas pequenas, cada uma com quem a fez e o que sobrou dela. Capim a mais não conta como assunto.
+- **Uma cena fraca vale por onde está.** A mesma coisa a 25 blocos da trilha não existe; encostada nela, muda o trecho.
+- **O caminho é desenho.** Leito plano da largura da trilha (`folga`, `janela` na marca da estrada), miolo de um barro só (`miolo`), meio bloco na subida (`degrau`) e a quina do
+  morro vestida (`quebras`), tudo no `chao.yaml`. Era metade da sensação de "terreno gerado".
+- **Caminho que molha não é caminho.** Do mercado à rua faltavam quatro blocos de água, e da praia à primeira folha, nove; ninguém tinha notado, nem os críticos. A
+  densidade agora acusa `NADO`. O conserto também é cena: folhas de pisar de um lado, e do outro uma passadeira em que cada um amarrou um pedaço.
+- **Mistura de chão é escala, não sorteio.** Com `ordem: true` a lista vai do capim à pedra e cada mancha só encosta na vizinha de lista; `manso` faz o mesmo na face do
+  barranco. Sorteado bloco a bloco, dois críticos leram "xadrez" e "colcha de retalhos" em três rodadas seguidas.
+- **Chão pisado gasta do meio para a beira.** `natureza.chao` ordena a lista pela distância da beira, com ruído largo para entortar: barro limpo no miolo, mato na borda, e cada
+  bloco na sua proporção. Terra com raiz não entra em trilha: de perto o salpico rosado dela é o próprio retalho.
+- **Folha gigante não é piso liso.** Verde frio de um tom, nervura reta e mureta em volta de tudo que se punha nela: dois críticos leram "campo de minigolfe", e era um terço do
+  quadro em oito vistas. Hoje o tampo é oliva, um bloco em cada três tem marca do tempo (ocre, orvalho, furo de bicho, folhinha caída), a nervura serpenteia, e a beirada só
+  sobe **contra a água** (`gigantes.emendar`): em canteiro e estrado o tampo encosta.
+- **Toldo tem listra.** Pano todo branco, em meio bloco, lê como laje de concreto em qualquer forma. Duas cores descendo na água do toldo, e uma cor por banca, e ninguém hesita.
+- **A obra também abre degrau.** As `quebras` vestem o morro natural; o aterro do `rejunte` nascia de grama com o lado de terra. Agora ele se veste de musgo onde a pele do lugar
+  tem musgo (`encaixe.vestir_quinas`). E na lista com `ordem` não se deixa "só um pouco" de terra: o pouco se junta numa mancha só, e caiu na porta da taverna.
+- **Fechar buraco não fecha porta.** O `rejunte` tampa o vão entre parede e barranco, e para no vão que tem parede dos dois lados: ali o fundo é soleira.
+- **A trilha sobe de meio em meio bloco, na largura toda.** O que sobra em pé aparece como `TROPEÇO` na densidade.
+- **Luz de bloco no máximo vira lâmpada no shader.** A nervura da folha com luz 15 estourava de dia como risco de quadra; com 6 ela só não apaga de noite.
+- **O lado do bloco de grama é terra.** Encosta de grama, degrau a degrau, lê como arquibancada marrom. Na quina vai musgo (`quebras: topo`), e onde o morro cai de dois em
+  dois, a `saia` cobre o que sobra de terra embaixo. Paredão liso pede `hera`, que cai da crista em cortinas.
+- **A vegetação tem um dono só.** O bioma ainda sorteava `patch_grass_plain` por cima do chão da Mesa: capim na trilha e na frente das cenas, e só no jogo, porque o Olho não
+  o via. Bioma de distrito fica com `vegetation: []`, e a relva inteira sai do `chao.yaml`.
+- **Foto de cena pede sol do lado certo.** O sol da manhã vem do leste; quem olha para leste ganha `hora: tarde` na câmera. Contra o sol, raiz e casco viram borrão.
+- **Pano tem meio bloco de espessura e uma queda só.** Plano ou estufado, o toldo branco leu duas vezes como laje de concreto. Galho morto é comprido, caído e para um lado;
+  curto e em roda, o pinheiro lia como totem.
+- **Terreiro na encosta pede talude.** `natureza.aterro` enche até o nível e desce em volta sem passar de um bloco por passo; muro de terra é erro.
+- **O que não foi construído** (tronco caído, pedra, raiz, clareira, poço) sai de [`natureza.py`](../worldgen/mesa/obra/natureza.py), para não ganhar cara de caixa.
 
 ## 7. Os dez defeitos, e o que hoje os pega
 

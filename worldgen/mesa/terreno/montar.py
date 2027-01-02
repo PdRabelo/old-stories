@@ -88,13 +88,12 @@ def vestir(t: "Terreno"):
     c = chao.calcular(t, mundo(t), veg, reserva)
     arv = arvores.plantar(c, veg, v.semente)
     if pl is not None:
-        from mesa.obra.lugar import construir_no_lugar, rodar_de_lote
+        from mesa.obra.lugar import construir_no_lugar, inspecionar_todas, rodar_de_lote
         from .marcas import montar_pecas
         for nl in pl.obras:
             construir_no_lugar(nl, c.y, np.where(c.molhado, c.agua, c.y))
-        for ol in pl.obras_lote:           # e de novo no chão do jogo: são estes os blocos que vão
-            rodar_de_lote(ol, c, arv, inspecionar=True)
-        arvores.aparar_folhas(arv, {p for ol in pl.obras_lote for p in ol.blocos})
+        inspecionar_todas([(ol, rodar_de_lote(ol, c, arv)) for ol in pl.obras_lote])           # e de novo no chão do jogo: são estes os blocos que vão
+        arvores.aparar_folhas(arv, {p: s for ol in pl.obras_lote for p, s in ol.blocos.items()})
         montar_pecas(pl, c)
     return c, arv
 
@@ -144,7 +143,18 @@ def fino_e_agua(v, plano=None, relatorio: list | None = None):
         for nl in plano.obras:
             assentar(nl, h, ag.nivel, ctx.nivel_do_mar)
         h = dique(h, ag.nivel, ctx.nivel_do_mar)
+    h = _estrada_na_margem(h, fina, terreno, ctx, ag)
     return plano, terreno, ctx, fina, h, ag
+
+
+def _estrada_na_margem(h, g: Grade, terreno, ctx: Contexto, ag: Agua):
+    """A margem do rio é cavada depois da estrada e comia o leito: sobrava um fosso atravessado no caminho. Aqui a estrada passa de novo, só no seco."""
+    from .relevo import estrada
+    seco = ~np.isfinite(ag.nivel) & (h > ctx.nivel_do_mar)
+    for it in terreno:
+        if it.get("pincel") == "estrada" and it.get("na_margem", True):
+            h = np.where(seco, np.maximum(estrada(h.copy(), g, it, ctx), np.minimum(h, ctx.nivel_do_mar + 1.0)), h)
+    return dique(h, ag.nivel, ctx.nivel_do_mar)
 
 
 def montar(v, plano=None) -> Terreno:

@@ -86,9 +86,9 @@ especies:
   # O salgueiro: tronco torto, galhos compridos e baixos, copa clara em cúpula e a cortina caindo até a água.
   salgueiro:
     gerador: galhada
-    log: minecraft:oak_log
-    leaves: minecraft:azalea_leaves
-    choro: 0.45
+    log: minecraft:oak_wood
+    leaves: minecraft:oak_leaves
+    cortina: 0.55          # em fio fino e em cachos; em folha cheia (choro) a copa virava um cubo encostado nas casas
     height: [9, 12]
     trunk: [1, 2]
     lean: 0.16

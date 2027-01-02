@@ -23,7 +23,7 @@ import numpy as np
 PASTA = Path(__file__).resolve().parents[2] / "out" / "terreno" / "lugar"
 GRADES = {"y": np.int16, "agua": np.int16, "ingreme": np.bool_, "bioma": np.uint8, "topo": np.uint8,
           "padrao": np.uint8, "planta": np.uint8, "alto": np.uint8, "tipo": np.uint8, "dist_agua": np.int16,
-          "margem": np.uint8, "sem_arvore": np.bool_, "parede": np.uint8}
+          "margem": np.uint8, "sem_arvore": np.bool_, "parede": np.uint8, "saia": np.uint8, "hera": np.uint16}
 
 
 def pasta_de(vitrine: str) -> Path:

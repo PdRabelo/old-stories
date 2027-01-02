@@ -106,7 +106,7 @@ def do_lugar(v, lugar: str) -> list[Ponto]:
     _, vistas = enquadramentos(v, lugar, arte.ler(arte.FICHAS / v.id / "arte" / f"{lugar}.yaml"))
     return [Ponto(f"{lugar}_{nome}", tuple(int(c) for c in d["olho"][::2]), float(d["olho"][1]) - 1.62, 0,
                   (int(d["alvo"][0]), d["alvo"][1], int(d["alvo"][2])),
-                  HORAS["noite" if d.get("noite") else "manha"], 12, int(d.get("fov", 70)), d.get("intencao", ""))
+                  HORAS[d.get("hora") or ("noite" if d.get("noite") else "manha")], 12, int(d.get("fov", 70)), d.get("intencao", ""))
             for nome, d in vistas.items()]
 
 

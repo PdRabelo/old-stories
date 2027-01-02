@@ -141,7 +141,8 @@ def plano(v, obras: bool = True) -> Plano:
                 pl.notas.append(f"{mid}: {classe} curta demais ({_comprimento(pts):.0f} blocos), ignorada")
                 continue
             larg = int(m.get("largura", LARGURA[classe]))
-            pl.estradas.append({"id": mid, "classe": classe, "pontos": pts, "largura": larg, "chao": m.get("chao", classe)})
+            pl.estradas.append({"id": mid, "classe": classe, "pontos": pts, "largura": larg, "chao": m.get("chao", classe),
+                                **{k: m[k] for k in ("janela", "rampa", "folga", "ombro") if k in m}})
         elif tipo == "linha" and classe == "rio":
             if _comprimento(pts) < 16:
                 pl.notas.append(f"{mid}: rio curto demais ({_comprimento(pts):.0f} blocos), ignorado")
@@ -207,7 +208,8 @@ def plano(v, obras: bool = True) -> Plano:
     # as estradas depois das pinceladas de terreno: o leito corta o que foi nivelado
     for e in pl.estradas:
         pl.relevo.append({"id": f"marca_{e['id']}", "pincel": "estrada", "pontos": e["pontos"],
-                          "largura": e["largura"], "ombro": 4 if e["classe"] == "estrada" else 3})
+                          "largura": e["largura"], "ombro": 4 if e["classe"] == "estrada" else 3,
+                          **{k: e[k] for k in ("janela", "rampa", "folga", "ombro") if k in e}})
         pl.chao.append({"id": f"marca_{e['id']}_leito", "tipo": e.get("chao", e["classe"]), "linha": e["pontos"],
                         "largura": e["largura"], "borda": 0.8})
     return pl

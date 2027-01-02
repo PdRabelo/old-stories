@@ -60,7 +60,8 @@ SEM_COLISAO = PLANTAS | LAVOURA | {
     "cave_vines_plant", "weeping_vines", "weeping_vines_plant", "twisting_vines", "twisting_vines_plant",
     "oldstories:ivy", "oldstories:field_herb",
     "oldstories:hanging_pitcher", "oldstories:ground_pitcher", "oldstories:river_keepsake", "oldstories:willow_rope",
-    "oldstories:willow_rope_line", "oldstories:willow_curtain", "oldstories:blooming_lily", "oldstories:river_reed",
+    "oldstories:willow_rope_line", "oldstories:willow_rope_line_red", "oldstories:hanging_fish", "oldstories:hanging_herbs", "oldstories:rope_coil",
+    "oldstories:willow_curtain", "oldstories:blooming_lily", "oldstories:river_reed",
     "oldstories:hanging_root", "oldstories:hanging_moss", "oldstories:shelf_fungus", "oldstories:giant_fiddlehead",
     "oldstories:healer_herb", "oldstories:river_laundry", "oldstories:marsh_tussock", "oldstories:glowing_waterweed",
     "oldstories:floating_petals", "oldstories:river_pebbles", "oldstories:driftwood", "oldstories:sail_drape",
@@ -140,8 +141,8 @@ def flutuantes() -> frozenset:
 
 
 def encadeados() -> frozenset:
-    """A peça que continua no bloco vizinho por desenho: o casco da canoa, a corda com barriga (`sag`)."""
-    return _da_forja("on_water") | _da_forja("sag")
+    """A peça que continua no bloco vizinho por desenho: o casco da canoa (boiando ou virada na margem), a corda com barriga (`sag`)."""
+    return _da_forja("on_water") | _da_forja("sag") | {"oldstories:upturned_canoe"}
 
 
 def sem_colisao(c: str) -> bool:
@@ -884,7 +885,7 @@ class Inspetor:
         if c in ("oldstories:willow_rope", "oldstories:willow_curtain", "oldstories:hanging_root", "oldstories:hanging_moss"):
             return None if cima or curto(viz("up") or State("minecraft:air")) == c else "peça pendurada sem nada em cima"
         if c in PLACAS or c in ("oldstories:wall_lantern", "oldstories:field_herb", "oldstories:hanging_pitcher",
-                 "oldstories:river_keepsake", "oldstories:ground_pitcher", "oldstories:shelf_fungus",
+                 "oldstories:river_keepsake", "oldstories:hanging_fish", "oldstories:hanging_herbs", "oldstories:rope_coil", "oldstories:ground_pitcher", "oldstories:shelf_fungus",
                  "oldstories:giant_fiddlehead", "oldstories:healer_herb"):
             face = s.get("face", "wall")
             if face == "wall":
@@ -981,7 +982,7 @@ class Inspetor:
                     ancora.append(q)
         soltos = [p for p, s in obra.items() if p not in presos and p not in derruba and curto(s) != "light"]
         for g in _agrupar(soltos, _viz_cel):
-            if all(curto(obra[q]) == "oldstories:willow_rope_line" for q in g) and \
+            if all(curto(obra[q]).startswith("oldstories:willow_rope_line") for q in g) and \
                     any("mooring_post" in curto(t) for q in g for dx, dy, dz in D3.values() if (t := self.b.get((q[0] + dx, q[1] + dy, q[2] + dz))) is not None):
                 continue                              # a corda amarra na estaca, que é mais fina que o bloco
             nomes: dict[str, int] = {}

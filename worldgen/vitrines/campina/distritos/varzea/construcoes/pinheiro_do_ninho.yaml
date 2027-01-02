@@ -1,0 +1,11 @@
+id: pinheiro_do_ninho
+lugar: lugar:vau
+funcao: o marco de quem chega da capital
+gerador: arquivo
+estado: ficha
+assinatura: 'um pinheiro morto, torto para a água, com um ninho mais largo que a copa'
+singular: 'a águia põe no ninho o que o rio traz, e no meio dos galhos dá para ver uma bota'
+ligacoes: []
+posicao: {x: 1121, z: 1967}
+rotacao: 0
+solitaria: true        # ninguém mora

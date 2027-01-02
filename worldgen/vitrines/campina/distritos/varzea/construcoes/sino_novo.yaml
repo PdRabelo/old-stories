@@ -1,0 +1,11 @@
+id: sino_novo
+lugar: lugar:vau
+funcao: a carga que quebrou a carroça na entrada do Vau, pela estrada do norte
+gerador: arquivo
+estado: ficha
+assinatura: 'um sino de cobre ainda laranja, maior que um homem, pendurado numa armação de tora na beira da estrada, e a carroça de eixo partido atrás'
+singular: 'o badalo está enrolado em lona: quando ele batia, o sino velho respondia do fundo do remanso'
+ligacoes: []
+posicao: {x: 1066, z: 1896}
+rotacao: 0
+solitaria: true        # ninguém mora: está na beira da estrada desde que o eixo partiu

@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 
 import numpy as np
 from PIL import Image
@@ -147,7 +148,8 @@ def _vein_model(mname, meta, glow, img, rib=False):
                   "faces": {"up": {"uv": [(x0 + 8) / 2, (z + 8) / (2 * h),
                                           (x1 + 8) / 2, (z + 9) / (2 * h)], "texture": "#0"}}}
             if glow:
-                el["neoforge_data"] = {"block_light": 15, "sky_light": 15}
+                n = int(meta.get("vein_glow", 15))          # com 15 o shader trata a nervura como lâmpada e ela estoura no sol; abaixo disso ela só não apaga de noite
+                el["neoforge_data"] = {"block_light": n, "sky_light": 15 if n == 15 else 0}
             els.append(el)
     if rib:                                   # a face de baixo lê o v ao contrário
         y = float(meta.get("under", 0)) - VEIN_LIFT
@@ -336,9 +338,10 @@ def layout(radius, cut=None):
 def _put(sc, built, pos, cells, cell):
     x, z = cell
     here = lambda dx, dz: (x + dx, z + dz) in cells
+    v = random.Random(x * 7919 + z).choices(range(built["nv"]), built["weights"])[0]          # o jogo também sorteia por posição e peso
     for sx, sz in QUARTERS:
         i = built["models"][quarter_key(sx, sz, not here(sx, 0), not here(0, sz),
-                                        (x * 7 + z * 13) % built["nv"])]
+                                        v)]
         sc.model(i["model"], i["tex"], pos)
     if cells[cell] != "none":
         i = built["models"][f"vein_{cells[cell]}"]

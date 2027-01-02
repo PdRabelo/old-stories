@@ -313,3 +313,10 @@ nova ficar melhor, o usuário decide trocar a lista: não troque por conta próp
   - **Miolo aceso** com beira âmbar larga leu como tábua laranja. Vire geodo: 1 px de casca escura, âmbar torto e estreito, o claro só num veio.
   - Pedra em andares ainda lê como caixa: um ombro e um pé fora do eixo quebram o contorno. Risco pintado só nas pedras grandes.
   - Ponto de coleta pode reagir ao tempo (`rain`: efeito V2 na chuva) e nascer sozinho no mapa (`harvest.sky`), sem a Mesa.
+- **Lote do rio (`hanging_fish`, `hanging_herbs`, `rope_coil`, `upturned_canoe`, `willow_rope_line_red`, 2026-12-31):**
+  - **Peça da mesma família nasce do mesmo módulo** (`_rope.py`): a corda esticada, o rolo no chão e a da balsa têm a mesma torção, e por isso leem como a mesma corda.
+  - **Dois lados diferentes** (carne e pele) dão vida a uma peça pendurada sem animação: quem anda em volta vê a troca.
+  - Objeto maior que um bloco, em peças com `look`: escreva na ficha a ordem e o `facing` das pontas. Sem isso quem constrói monta a canoa com duas popas.
+  - Textura do mesmo verde em muita folha não substitui recorte: o que lê de longe é o vão entre as coisas.
+- **Peça que cobre o chão às centenas** (folha de nenúfar gigante, 2027-01-01): um bloco bonito repetido em 500 vira feltro. Arranjos com a orla igual e o miolo diferente, os raros
+  (`weights`) com a marca do tempo, e o tom na família da vegetação em volta, não no verde da paleta da peça. Julgue com shader, no lugar, a 500 blocos de uma vez; o cartão mostra 7.

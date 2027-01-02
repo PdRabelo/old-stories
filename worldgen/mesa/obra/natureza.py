@@ -84,14 +84,15 @@ def ligadas(celulas, sementes) -> set:
     return feito
 
 
-def tronco(o: Obra, pontos, raios, casca: str = "oak", serrado=(False, False), oco: float = 0.0, chave: str = "tronco") -> dict:
+def tronco(o: Obra, pontos, raios, casca: str = "oak", serrado=(False, False), oco: float = 0.0, chave: str = "tronco", veio: str | None = None) -> dict:
     """Tronco pela linha `pontos` [(x, y, z), ...], com o raio de cada ponto em `raios`. serrado=(começo, fim): a ponta mostra os anéis.
+    veio: a madeira dos sulcos, que correm ao longo dele; de uma casca só, o tronco grosso lê como pilha de caixas.
     Devolve {célula: posição de 0 a 1 ao longo da linha}."""
     dist = [0.0]
     for a, b in zip(pontos, pontos[1:]):
         dist.append(dist[-1] + math.dist(a, b))
     total, cel, ant = dist[-1], {}, None
-    passos = max(2, int(total * 3))
+    passos, sulco, giro = max(2, int(total * 3)), {}, 6.3 * o.acaso(chave, "giro")
     for k in range(passos + 1):
         s = total * k / passos
         i = max(j for j in range(len(pontos) - 1) if dist[j] <= s + 1e-9) if s < total else len(pontos) - 2
@@ -110,11 +111,13 @@ def tronco(o: Obra, pontos, raios, casca: str = "oak", serrado=(False, False), o
                     q = math.dist((x, y, z), c)
                     if q <= r + 0.5 * (o.ruido(chave, x + 3.1 * y, z + 1.7 * y, 2.2) - 0.5) and ((x, y, z) not in cel or q < cel[x, y, z][0]):
                         cel[x, y, z] = (q, s / total, _eixo(d))
+                        a, b = ((x - c[0], y - c[1], z - c[2])[n] for n in range(3) if "xyz"[n] != _eixo(d))
+                        sulco[x, y, z] = math.sin(3 * math.atan2(a, b) + giro + 0.12 * s) > 0.35
     for (x, y, z), (q, u, eixo) in cel.items():
         ponta = serrado[0] and u < 0.6 / total or serrado[1] and u > 1 - 0.6 / total
         if oco and q < oco:
             continue
-        o.por(x, y, z, S(f"stripped_{casca}_log", axis=eixo) if ponta else S(f"{casca}_wood", axis=eixo))
+        o.por(x, y, z, S(f"stripped_{casca}_log", axis=eixo) if ponta else S(f"{veio if veio and sulco.get((x, y, z)) else casca}_wood", axis=eixo))
     return {p: u for p, (_, u, _) in cel.items()}
 
 
@@ -222,6 +225,20 @@ def meio_degrau(o: Obra, celulas, laje: str = "mud_brick_slab") -> set:
 
 
 TERRA = ("grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "moss_block", "mud", "farmland", "mycelium")
+
+
+def panela(o: Obra, x, z, g: int, pote, eixo: str = "x", pau: str = "spruce_fence") -> None:
+    """Panela de fogo de chão: dois paus fincados, a travessa, a corrente e a panela em cima da chama. `g` é o nível do chão debaixo do fogo.
+    Sem a armação o caldeirão lê como um bloco cinza parado no ar (crítica cega, 2027-01-01)."""
+    i, j = (1, 0) if eixo == "x" else (0, 1)
+    lados = ("east", "west") if eixo == "x" else ("south", "north")
+    o.por(x, g + 1, z, S("campfire", lit=True, facing="south", signal_fire=False, waterlogged=False))
+    o.por(x, g + 2, z, pote)
+    o.por(x, g + 3, z, S("chain", axis="y", waterlogged=False))
+    o.por(x, g + 4, z, S(pau, waterlogged=False, **{lados[0]: True, lados[1]: True}))
+    for k, para in ((1, lados[1]), (-1, lados[0])):
+        for y in range(o.g(x + i * k, z + j * k) + 1, g + 5):
+            o.por(x + i * k, y, z + j * k, S(pau, waterlogged=False, **({para: True} if y == g + 4 else {})))
 
 
 def planta(o: Obra, x, z, s) -> bool:

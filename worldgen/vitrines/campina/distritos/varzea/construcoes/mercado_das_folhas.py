@@ -253,10 +253,12 @@ def construir() -> Obra:
     for dx, dz, s in ((-1, 1, S("hay_block", axis="x")), (0, 1, papel("rolo_corda", face="floor", facing="south", look="rolo")), (2, 0, papel("cesto", face="floor", look="fundo")), (1, -2, papel("rede_monte", face="floor", facing="south", look=0))):
         o.por(CXX + dx, 1, CZZ + dz, s)
 
-    for x in range(0, 4):                                                                    # a tábua por cima do corte da folha
-        for z in (4, 5):
+    for z in range(1, 6):                                                                    # a tábua por cima do corte da folha, desde a ponta: o bico aberto lia como um caixote preto
+        for x in range(0, 2 + z // 2):
             o.por(x, 0, z, taboa(x, 0, z))
             o.ar(x, 1, z)
+    o.por(3, 1, 5, papel("estaca", part="single"))                                           # quem chega de bote entra pelo corte e amarra aqui
+    o.por(3, 1, 4, papel("rolo_corda", face="floor", facing="west", look="dois"))
 
     # ================================================================ o fio de lanternas, da vara de Vaelis ao poste do entalhe, por cima da praça
     FIO, FIM = 3, 8

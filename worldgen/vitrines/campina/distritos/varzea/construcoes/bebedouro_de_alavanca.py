@@ -12,8 +12,10 @@ import math
 
 from mesa.obra import natureza as nt
 from mesa.obra.encaixe import rejunte
+from mesa.obra.forma import Cobertura, Espinha, firmar
 from mesa.obra.kit import Obra, S, papel
 from mesa.obra.lugar import no_lugar
+from mesa.obra.telhado import Telhado
 
 VISTAS = {
     "estrada": dict(olho=[6, "+1.8", 8], alvo=[-1, 4, -1], fov=78),
@@ -61,6 +63,18 @@ def construir() -> Obra:
             else:
                 o.por(x, c, z, S("mossy_cobblestone" if o.ruido("cocho", x, z, 1.5) > 0.5 else "cobblestone"))
     o.por(2, c + 1, -8, S("moss_carpet"))
+    # a coberta do cocho: quem espera a chuva espera aqui, com o bicho. Quatro esteios, a palha torta, e o lado do rio mais baixo
+    cob = Cobertura("coberta", Espinha([(3, -9.4), (3, -2.6)], 2.5), lambda t, l: c + (2.7 if l < 0 else 3.2), lambda t, l: c + 5.0 + 0.9 * abs(2 * t - 1),
+                    aba=0.6, aba_fim=0.5, telha="oldstories:kingdom_thatch", forro=S("spruce_planks"))
+    tel = Telhado()
+    tel.juntar(cob)
+    tel.assentar(o)
+    firmar(o, tel)
+    for x, z in ((1, -9), (5, -9), (1, -3), (5, -3)):
+        for y in range(o.g(x, z) + 1, tel.fundo.get((x, z), c + 3)):
+            o.por(x, y, z, papel("tora_redonda_pilar", part="single"))
+    topo = tel.fundo[3, -6] - 1
+    o.por(3, topo, -6, S("lantern", hanging=True, waterlogged=False))
 
     # o varão de amarrar, o feno e a pedra de sal
     for z in (-10, -7, -4):
@@ -78,6 +92,19 @@ def construir() -> Obra:
     por(5, -2, S("calcite"), 2)
     por(1, 3, papel("barril", face="lying", facing="south"))
     por(2, 2, papel("galho", face="floor", facing="north", look=1))
+    # o monte de pedra: a que já não coube no barril. Cada tropeiro que passa deixa a sua
+    for x, z, h, s in ((5, 2, 1, S("mossy_cobblestone_slab", type="bottom", waterlogged=False)), (6, 3, 1, papel("seixo", face="floor", facing="south", look=1)), (5, 3, 1, S("cobblestone")), (5, 3, 2, papel("seixo", face="floor", facing="west", look=2)),
+                       (4, 3, 1, S("andesite_slab", type="bottom", waterlogged=False)), (6, 4, 1, papel("seixo", face="floor", facing="east", look=2)),
+                       (4, 4, 1, papel("seixo", face="floor", facing="north", look=0)), (5, 4, 1, S("mossy_cobblestone_slab", type="bottom", waterlogged=False))):
+        por(x, z, s, h)
+    # o que o tropeiro largou para beber: a sela de banco, o cesto, a corda do burro
+    por(1, 5, papel("banco", facing="south", part="single"))
+    por(2, 5, papel("cesto", face="floor", look="fundo"))
+    por(0, 4, papel("rolo_corda", face="floor", facing="south", look="dois"))
+    for x in range(-7, 1):                                                                   # o junco da beira, aberto só onde a vara desce
+        for z in (*range(3, 9), *range(-9, -2)):
+            if o.g(x, z) in (0, 1) and any(o.g(x + i, z + j) < 0 for i, j in nt.LADOS) and o.acaso("junco", x, z) < 0.55:
+                nt.planta(o, x, z, papel("moita") if o.acaso("qual", x, z) < 0.5 else S("fern"))
     o.aceitar("solto:4,3,0", "é o barril de pedras do contrapeso, pendurado na corda da outra ponta")
     o.aceitar("solto:-8,2,0", "é o balde, pendurado na corda da vara")
     o.nota("o bebedouro (a céu aberto): é de quem passa; o sal é Orren quem repõe")

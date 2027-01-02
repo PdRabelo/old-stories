@@ -16,6 +16,7 @@ import math
 
 from mesa.obra import desgaste as dg
 from mesa.obra import mobilia as mb
+from mesa.obra import natureza as nt
 from mesa.obra.arremate import arrematar
 from mesa.obra.encaixe import escada_de_terreno, patamar, rejunte
 from mesa.obra.forma import Cobertura, Espinha, Fatias, Planta, firmar, quilha, testeira
@@ -250,9 +251,8 @@ def construir() -> Obra:
             if not o.cheio(x, y, z):
                 o.ar(x, y, z)
     bx, bz = 11, 3
-    o.por(bx, T + 1, bz, S("campfire", lit=True, facing="south", signal_fire=False, waterlogged=False))
-    o.por(bx, T + 2, bz, S("water_cauldron", level=2))
-    for x, z, s in ((bx - 1, bz, S("cobblestone_slab", type="bottom", waterlogged=False)), (bx, bz + 1, S("cobblestone_slab", type="bottom", waterlogged=False)),
+    nt.panela(o, bx, bz, T, S("water_cauldron", level=2), eixo="z")
+    for x, z, s in ((bx - 1, bz, S("cobblestone_slab", type="bottom", waterlogged=False)), (bx + 1, bz, S("cobblestone_slab", type="bottom", waterlogged=False)),
                     (9, 1, papel("mesa", facing="east", part="single")), (10, 1, papel("banqueta", facing="west")), (9, 2, papel("barril", face="floor", facing="east")),
                     (12, 6, S("hay_block", axis="x")), (11, 6, papel("cesto", face="floor", look="roupa"))):
         o.por(x, T + 1, z, s)

@@ -93,6 +93,15 @@ def construir() -> Obra:
             if ultimo and (lado < 0 or ate == 1.0):
                 for y in range(o.g(x, ultimo[1]) + 1, ultimo[0]):
                     o.por(x, y, ultimo[1], osso)
+    # a curva da costela: em cada canto do degrau, uma cunha por fora e outra por dentro. Só de cubo, o casco lia como portal em escada
+    for x, _, _ in costelas:
+        arco = {(y, z) for (a, y, z), s in o.b.items() if a == x and s == osso}
+        for y, z in sorted(arco):
+            for lado, para, fora in ((-1, "south", "north"), (1, "north", "south")):       # lado: para onde o casco cai; `para` é o rumo do meio
+                if (y, z + lado) not in arco and (y - 1, z + lado) in arco and not o.cheio(x, y, z + lado):
+                    o.por(x, y, z + lado, S("spruce_stairs", facing=para, half="bottom", shape="straight", waterlogged=False))
+                if (y - 1, z) not in arco and (y - 1, z + lado) in arco and not o.cheio(x, y - 1, z) and y - 1 > o.g(x, z) + 2:
+                    o.por(x, y - 1, z, S("spruce_stairs", facing=fora, half="top", shape="straight", waterlogged=False))
     # o tabuado que sobrou, do lado do rio, e a folhagem que tomou o resto
     folha = lambda: S("oak_leaves", persistent=True, distance=7, waterlogged=False)
     for x in range(-9, 7):

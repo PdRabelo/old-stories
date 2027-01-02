@@ -154,6 +154,11 @@ verde** na frente das casas, a terra crua em cada degrau do morro, a alavanca qu
 - **Pano tem meio bloco de espessura e uma queda só.** Plano ou estufado, o toldo branco leu duas vezes como laje de concreto. Galho morto é comprido, caído e para um lado;
   curto e em roda, o pinheiro lia como totem.
 - **Terreiro na encosta pede talude.** `natureza.aterro` enche até o nível e desce em volta sem passar de um bloco por passo; muro de terra é erro.
+- **A peça se lê em um segundo, ou se refaz.** Quem constrói sabe o que é; o crítico só vê o bloco. O que falhou e o que resolveu: sino deitado lia forno (pendurado, com boca larga
+  e badalo, lê sino); favo em placa lia parede (lâminas verticais que pendem); canoa em cima de tora lia disco (um bordo no barranco, o outro no cavalete fino); caldeirão sobre a
+  chama lia bloco no ar (`natureza.panela`: dois paus, travessa e corrente); costela nua sobre as mesas lia obra parada (a vela amarrada entre elas); tronco de uma madeira só lia
+  caixa (`natureza.tronco(veio=)`, hera em fios); corte da folha gigante visto entre tábuas lia caixote preto (a tábua começa na ponta do corte).
+- **Cena de ofício tem bancada, ferramenta e sobra.** Só o objeto principal no gramado lê como estátua: falta onde se trabalha, com quê, e o que caiu no chão.
 - **O que não foi construído** (tronco caído, pedra, raiz, clareira, poço) sai de [`natureza.py`](../worldgen/mesa/obra/natureza.py), para não ganhar cara de caixa.
 
 ## 7. Os dez defeitos, e o que hoje os pega

@@ -29,8 +29,10 @@ BOCA, FUNDO = -4, 11                                # a parede da boca e a do fu
 SOTAO = 5
 ADEGA = -4                                          # o piso da adega
 COSTELAS = (-15, -11, -7)
+RASGO = {(-13, -2), (-12, -2), (-12, -3), (-13, -3), (-13, -4), (-12, -4)}      # onde o vento já levou o pano
 BR = dict(shape="straight", waterlogged=False)
 CINTA, COSTADO, RISCO, MUSGO = "dark_oak", "spruce", "warped", "oldstories:moss_roof"
+VELA = ("oldstories:sail_cloth", "mangrove")         # a mesma listra do guarda-sol que ela leva para o mercado
 OSSO = "oldstories:archipelago_plank"                # a costela que o sol desbotou: clara, para se contar uma a uma contra o casco escuro
 
 VISTAS = {
@@ -92,7 +94,7 @@ def construir() -> Obra:
     def fiada(x, z, p, u):
         """A tábua corre de ponta a ponta: borda de breu, costado, a faixa pintada, e o fundo, que o musgo tomou."""
         if x < quebra(z):
-            return OSSO
+            return OSSO if x in COSTELAS or not z else VELA[(z + 20) // 2 % 2]
         if u < 0.10:
             return CINTA
         if u < 0.27:
@@ -107,10 +109,16 @@ def construir() -> Obra:
     tel.juntar(cob)
 
     # onde a tábua acabou fica o cavername: só as costelas, a quilha e a borda que amarra os pés delas
+    def vela(x, z):
+        """A vela velha, amarrada de costela a costela por cima das mesas. Só o osso nu lia como telhado de obra parada (duas críticas cegas)."""
+        return COSTELAS[0] < x and -3 - round(1.6 * o.ruido("vela", x, 1, 2.2)) <= z <= 3 + round(1.8 * o.ruido("vela", x, 9, 2.2)) and (x, z) not in RASGO
+
     def resta(x, z):
         if z == 0:
             return True
         if x not in COSTELAS:
+            if vela(x, z):
+                return True
             return (x, z) in ((-10, 1), (-9, 1), (-8, 1), (-10, -2), (-9, -2), (-8, -2))           # a tábua que ficou presa de uma costela a outra
         return not (x == COSTELAS[1] and z < -2)                                               # a que partiu
     nu = {(x, z) for x in range(X0 - 2, BOCA + 1) for z in range(-9, 10) if x < quebra(z) and not resta(x, z)}
@@ -128,6 +136,16 @@ def construir() -> Obra:
                 o.tirar(x, y, z)
             tel.fundo[x, z] = pe
         pes += [(x, z) for z in ({min(zs), max(zs)} if x != COSTELAS[1] else {max(zs)})]
+    pano_ = lambda z: VELA[(z + 20) // 2 % 2]
+    for x, z in sorted(tel.peca):                                                            # o pano é uma camada só; com o forro do casco por baixo era parede branca
+        if aberto(x, z) and z and x not in COSTELAS and vela(x, z):
+            pe = min(tel.peca[x, z], tel.peca.get((x, z + (1 if z > 0 else -1)), tel.peca[x, z]))
+            for y in range(tel.fundo[x, z], pe):
+                o.tirar(x, y, z)
+            tel.fundo[x, z] = pe
+            for y in range(pe, tel.peca[x, z] + 1):
+                if (s := o.get(x, y, z)) is not None and s.name == "minecraft:spruce_planks":
+                    o.por(x, y, z, S(pano_(z) + ("" if ":" in pano_(z) else "_planks")))
     ponta = min(x for x, z in tel.fundo if z == 0)
     for y in range(o.g(ponta, 0) + 1, tel.fundo[ponta, 0]):                                  # a roda de proa, fincada na rua
         o.por(ponta, y, 0, S("dark_oak_log", axis="y"))
@@ -331,13 +349,14 @@ def construir() -> Obra:
 
     # ================================================================ o terraço debaixo das costelas: a rua bebe aqui
     with o.em("terraco"):
-        mb.mesa_posta(Canto(o, -13, 1, 1, "south"), 3, n=1)
+        vela_da_mesa = mb.mesa_posta(Canto(o, -13, 1, 1, "south"), 3, n=1)
         mb.mesa_posta(Canto(o, -9, 1, 3, "south"), 3, n=1, puxado=False, posta=("vela",))
         o.por(-13, 1, -3, papel("barril", face="floor", facing="south"))                     # o barril que é mesa, com as banquetas em volta
         o.por(-14, 1, -2, papel("banqueta", facing="north"))
         o.por(-12, 1, -3, papel("banqueta", facing="west"))
         mb.deposito(Canto(o, -11, 1, -5, "south"), 2, 1, 1)
-        o.nota("o terraço (a céu aberto, fora das contas de cômodo): a mesa de fora tem um banco tirado, que está na outra, onde cabem mais")
+        o.vida("o terraço", -12, 1, 0, "comer", "a rua, no verão", "a mesa de fora tem um banco tirado, que está na outra, onde cabem mais", prova=vela_da_mesa,
+               area=lambda x, z: x < BOCA)
         # o posto da Guilda: o quadro na parede da boca, a mesa do Theryn do lado
         for y in (2, 3):
             for z in (-4, -3, -2):
@@ -405,4 +424,7 @@ def construir() -> Obra:
     rejunte(o)
     o.por(-6, 9, -2, S("spruce_planks"), so_vazio=True)                                      # um pé cabia nesta tábua que faltava no dorso do casco
     o.por(-6, 10, -2, S("oldstories:moss_roof_slab", type="bottom", waterlogged=False), so_vazio=True)
+    for y, z in ((8, 4), (7, 5)):                                                            # e entre a ponta da vela e a primeira tábua do sul, idem
+        o.por(-6, y, z, S("spruce_planks"), so_vazio=True)
+        o.por(-6, y + 1, z, S("spruce_slab", type="bottom", waterlogged=False), so_vazio=True)
     return o

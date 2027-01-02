@@ -28,28 +28,29 @@ def construir() -> Obra:
     o = Obra("salgueiral_podado")
     L = no_lugar(o, piso=62)
     L.vestir(o, -16, 18, -18, 18)
+    casca = lambda x, z: S("dark_oak_wood" if o.acaso("sulco", x, z) < 0.42 else "spruce_wood", axis="y")            # cada coluna de uma madeira: o sulco corre do pé à cabeça
     for x, z, alto, anos in TOCOS:
         g = o.g(x, z)
         for i, j in nt.LADOS:                                                                # o pé alargado
             if o.acaso("pe", x + i, z + j) < 0.5 and o.g(x + i, z + j) <= g:
-                o.por(x + i, o.g(x + i, z + j) + 1, z + j, S("oak_wood", axis="y"))
+                o.por(x + i, o.g(x + i, z + j) + 1, z + j, casca(x + i, z + j))
         for y in range(g, g + alto + 1):
-            o.por(x, y, z, S("oak_wood", axis="y"))
+            o.por(x, y, z, casca(x, z))
         topo = g + alto
         cabeca = {(x, z)}
         for i in (-1, 0, 1):
             for j in (-1, 0, 1):
                 if i or j:
                     if (abs(i) + abs(j) == 1 or o.acaso("quina", x, z, i, j) < 0.45):
-                        o.por(x + i, topo + 1, z + j, S("oak_wood", axis="y"))
+                        o.por(x + i, topo + 1, z + j, casca(x + i, z + j))
                         cabeca.add((x + i, z + j))
-        o.por(x, topo + 1, z, S("oak_wood", axis="y"))
+        o.por(x, topo + 1, z, casca(x, z))
         for i, j in nt.LADOS:                                                                # o nó de tanto podar: incha um bloco antes, de um lado ou dois, e a cabeça não fica em T
             if alto > 2 and o.acaso("no", x + i, z + j) < 0.5:
-                o.por(x + i, topo, z + j, S("oak_wood", axis="y"))
+                o.por(x + i, topo, z + j, casca(x + i, z + j))
         for i, j in sorted(cabeca):
             if anos == 0 and o.acaso("corte", i, j) < 0.6:
-                o.por(i, topo + 1, j, S("stripped_oak_log", axis="y"))
+                o.por(i, topo + 1, j, S("stripped_spruce_log", axis="y"))
             if anos == 1:                                                                    # broto do ano: só a vara
                 for k in range(1 + int(o.acaso("vara", i, j) * 3)):
                     o.por(i, topo + 2 + k, j, papel("vara", part="single", waterlogged=False))

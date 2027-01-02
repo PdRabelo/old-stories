@@ -27,10 +27,10 @@ def construir() -> Obra:
     passa = max(o.g(x, z) for x in range(-6, 3) for z in range(-4, 2))                       # a altura da trilha embaixo dele: o vão é de 4 blocos livres
     A, B = (1.0, o.g(1, 10) + 1.6, 10.5), (-5.0, 1.2, -13.0)
     linha = [A, (-0.6, passa + 11.0, 4.4), (-2.4, passa + 7.3, -2.0), (-3.8, passa + 3.2, -7.5), B]
-    fuste = nt.tronco(o, linha, [2.7, 2.3, 1.8, 1.35, 1.0], serrado=(False, True))
-    nt.prato_de_raiz(o, (A[0] + 0.3, A[1] + 0.4, A[2] + 1.2), (-0.25, -1), 4.6)
-    nt.tronco(o, [(-1.2, passa + 10.0, 3.0), (2.2, passa + 11.4, 0.6), (4.8, passa + 13.8, -0.4)], [1.1, 0.9, 0.7], chave="g1")       # dois galhos que sobraram
-    nt.tronco(o, [(-2.4, passa + 7.6, -2.0), (-5.6, passa + 9.4, -3.4), (-7.0, passa + 12.0, -3.2)], [1.0, 0.8, 0.7], chave="g2")
+    fuste = nt.tronco(o, linha, [2.7, 2.3, 1.8, 1.35, 1.0], casca="spruce", veio="oak", serrado=(False, True))
+    nt.prato_de_raiz(o, (A[0] + 0.3, A[1] + 0.4, A[2] + 1.2), (-0.25, -1), 4.6, casca="spruce")
+    nt.tronco(o, [(-1.2, passa + 10.0, 3.0), (2.2, passa + 11.4, 0.6), (4.8, passa + 13.8, -0.4)], [1.1, 0.9, 0.7], casca="spruce", veio="oak", chave="g1")       # dois galhos que sobraram
+    nt.tronco(o, [(-2.4, passa + 7.6, -2.0), (-5.6, passa + 9.4, -3.4), (-7.0, passa + 12.0, -3.2)], [1.0, 0.8, 0.7], casca="spruce", veio="oak", chave="g2")
 
     # o chão que ele rasgou no barranco, e a passagem livre embaixo
     nt.chao(o, [c for c in nt.faixa([(0, 9), (-1, 4)], 6.0, o) if o.g(*c) > 6], [("rooted_dirt", 2), ("moss_block", 5), ("mossy_cobblestone", 2)], "rasgo")
@@ -49,12 +49,15 @@ def construir() -> Obra:
             o.por(x, y, z, S("moss_block"))
             o.por(x, y + 1, z, S("fern"))
     OPOSTO = {"east": "west", "west": "east", "south": "north", "north": "south"}
-    for x, y, z in sorted(fuste):                                                            # a hera desce pelos dois lados em cortina: liso, o tronco lia como parede em degraus
+    for x, y, z in sorted(fuste, key=lambda p: (p[0], p[2], -p[1])):                         # a hera desce do dorso em fios de comprimento desigual: em mancha, lia como um quadrado de folha colado
         for lado, i, j in (("east", 1, 0), ("west", -1, 0), ("south", 0, 1), ("north", 0, -1)):
-            p = (x + i, y, z + j)
-            if o.cheio(*p) or p[1] <= o.g(p[0], p[2]) or o.ruido("hera", x + i + 0.5 * z, z + j, 2.6) < 0.50 or not -12 < z < 9:
+            if cima[x, z] != y and (x + i, y + 1, z + j) not in o.b or not -12 < z < 9 or o.acaso("fio de hera", x + i, z + j) > 0.45:
                 continue
-            o.por(*p, papel("hera", up=False, **{d: d == OPOSTO[lado] for d in OPOSTO}), so_vazio=True)
+            for k in range(1 + int(5 * o.acaso("quanto desce", x + i, z + j))):
+                p = (x + i, y - k, z + j)
+                if o.cheio(*p) or p[1] <= o.g(p[0], p[2]) + 1 or (x, y - k, z) not in fuste:
+                    break
+                o.por(*p, papel("hera", up=False, **{d: d == OPOSTO[lado] for d in OPOSTO}), so_vazio=True)
     baixo = {}
     for x, y, z in fuste:
         baixo[x, z] = min(baixo.get((x, z), 99), y)
@@ -90,10 +93,10 @@ def construir() -> Obra:
     nt.chao(o, nt.faixa([(-7, -7), (0, -7)], 5.0, o), [("coarse_dirt", 4), ("packed_mud", 2), ("grass_block", 2)], "serra")
     por = lambda x, z, s, h=1: o.por(x, o.g(x, z) + h, z, s, so_vazio=True)
     for x, z, h, eixo in ((0, -8, 1, "z"), (1, -8, 1, "z"), (2, -8, 1, "z"), (0, -8, 2, "z"), (1, -8, 2, "z"), (0, -7, 1, "z"), (1, -7, 1, "z"), (2, -7, 1, "z"), (1, -7, 2, "z")):
-        por(x, z, S("oak_log", axis=eixo), h)
-    por(-1, -5, S("stripped_oak_log", axis="y"))                                             # o cepo de rachar
-    por(px - 5, pz + 2, S("stripped_oak_log", axis="y"))
-    por(-7, -4, S("oak_log", axis="y"))
+        por(x, z, S("spruce_log", axis=eixo), h)
+    por(-1, -5, S("stripped_spruce_log", axis="y"))                                             # o cepo de rachar
+    por(px - 5, pz + 2, S("stripped_spruce_log", axis="y"))
+    por(-7, -4, S("spruce_log", axis="y"))
     por(3, -6, papel("cesto", face="floor", look="fundo"))
     por(0, -5, papel("galho", face="floor", facing="north", look=2))
     o.nota("o tronco (a céu aberto): a trilha passa por baixo; a lenha é do defumadouro")

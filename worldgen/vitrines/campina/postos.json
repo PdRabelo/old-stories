@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "quando": "2027-01-01 22:49",
+ "quando": "2027-01-01 23:36",
  "nota": "gerado por 'python -m mesa postos' (e no fim do 'mesa construir'); não edite: o posto vem da obra (o.posto) e a posição do último construir",
  "construcoes": {
   "bebedouro_de_alavanca": {
@@ -474,11 +474,11 @@
      "de": "meio",
      "local": [
       1107,
-      1974
+      1973
      ],
      "x": -428.5,
      "y": 64,
-     "z": 438.5,
+     "z": 437.5,
      "olhar": 0,
      "lado": "south"
     }
@@ -565,12 +565,12 @@
      "nome": "meio",
      "de": "meio",
      "local": [
-      1081,
-      1904
+      1075,
+      1907
      ],
-     "x": -454.5,
+     "x": -460.5,
      "y": 65,
-     "z": 368.5,
+     "z": 371.5,
      "olhar": 0,
      "lado": "south"
     }

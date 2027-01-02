@@ -445,7 +445,7 @@ class Montador:
             for face, fd in el.get("faces", {}).items():
                 cf = fd.get("cullface")
                 ref = fd.get("texture", "")
-                nome_tex = texs.get(ref[1:]) if ref.startswith("#") else ref
+                nome_tex = texs.get(ref[1:]) if ref.startswith("#") else texs.get(ref, ref)          # o heavy_core do vanilla refere a chave sem o #
                 if not nome_tex:
                     continue
                 tex = self.rec.textura(nome_tex)
@@ -505,7 +505,7 @@ class Montador:
 
     def _ctm_layer(self, pos, face, layer, m, mask, dr, du, info):
         def tex_de(ref):
-            return self.rec.textura(m["textures"].get(ref[1:], "") if ref.startswith("#") else ref)
+            return self.rec.textura(m["textures"].get(ref[1:], "") if ref.startswith("#") else m["textures"].get(ref, ref))
 
         n_, m_ = (layer.get("size") or [1, 1])[:2]
         sozinho = (mask & (8 | 16 | 2 | 64)) == 0

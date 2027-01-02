@@ -58,21 +58,22 @@ def construir() -> Obra:
                 if o.acaso("mato", x, z) < 0.4:
                     o.por(x, y + 1, z, S("short_grass") if o.acaso("qual", x, z) < 0.6 else S("fern") if o.acaso("qual", x, z) < 0.8 else S("oxeye_daisy"))
 
-    # os favos: lâminas que acompanham a pedra, cada uma de um tamanho
-    def favo(cz, meia, desce, recuo=0):
-        for z in range(round(cz - meia), round(cz + meia) + 1):
-            x = math.floor(frente(SOB, z)) - recuo
-            teto = next((y for y in range(SOB + 3, SOB - 3, -1) if o.cheio(x, y, z) and not o.cheio(x, y - 1, z)), None)
-            if teto is None:
-                continue
-            fundo = desce * math.sqrt(max(0.0, 1 - ((z - cz) / (meia + 0.5)) ** 2)) + 0.8 * (o.acaso("favo", z, cz) - 0.5)
-            for k in range(1, max(1, round(fundo)) + 1):
-                beira = k >= round(fundo)
-                o.por(x, teto - k, z, S("honey_block") if beira and o.acaso("mel", z, k) < 0.35 else
-                      S("bee_nest", facing="east", honey_level=5) if not beira and o.acaso("boca", z, k) < 0.16 else S("honeycomb_block"))
-    favo(-2.6, 2.4, 4.6, 1)
-    favo(3.2, 1.7, 3.2, 0)
-    favo(6.0, 0.8, 1.8, 0)
+    # os favos: lâminas em pé, lado a lado e com vão entre elas, que saem da barriga para fora e acabam em curva. É assim que a abelha brava faz; acompanhando a pedra, lia como azulejo amarelo
+    def favo(z, fora, desce):
+        """Uma lâmina: nasce na pedra em z, avança `fora` blocos e desce até `desce`, mais funda no meio."""
+        xs = [x for x in range(0, 10) if (t := next((y for y in range(SOB + 4, SOB - 3, -1) if (x, y, z) in o.rochedo and not o.cheio(x, y - 1, z)), None)) is not None]
+        if not xs:
+            return
+        xs = xs[-fora:]
+        for n, x in enumerate(xs):
+            teto = next(y for y in range(SOB + 4, SOB - 3, -1) if (x, y, z) in o.rochedo and not o.cheio(x, y - 1, z))
+            u = (n + 0.5) / len(xs) * 2 - 1
+            fundo = max(1, round(desce * math.sqrt(1 - 0.85 * u * u) + 0.5 * (o.acaso("favo", x, z) - 0.5)))
+            for k in range(1, fundo + 1):
+                o.por(x, teto - k, z, S("honey_block") if k == fundo and o.acaso("mel", x, z) < 0.5 else
+                      S("bee_nest", facing="east", honey_level=5) if k == 1 and o.acaso("boca", x, z) < 0.3 else S("honeycomb_block"))
+    for z, fora, desce in ((-6, 2, 1.6), (-4, 4, 3.4), (-2, 5, 5.0), (3, 4, 3.8), (5, 3, 2.6), (7, 2, 1.4)):
+        favo(z, fora, desce)
     for z in (0, 1):                                                                         # a marca do que ele já tirou
         x = math.floor(frente(SOB, z))
         if o.cheio(x, SOB, z):
@@ -113,9 +114,9 @@ def construir() -> Obra:
     for z in range(-8, 9):                                                                   # raiz que furou a pedra e ficou pendurada na beira
         for x in range(2, 9):
             baixo = min((y for y in range(SOB - 3, SOB + 9) if (x, y, z) in o.rochedo), default=None)
-            if baixo is None or o.acaso("raiz", x, z) > 0.16 or any(o.cheio(x, baixo - k, z) for k in (1, 2, 3)) or baixo - o.g(x, z) < 6:
+            if baixo is None or o.acaso("raiz", x, z) > 0.07 or any(o.cheio(x, baixo - k, z) for k in (1, 2, 3)) or baixo - o.g(x, z) < 6:
                 continue
-            for k in range(1 + int(3 * o.acaso("fio", x, z))):
+            for k in range(3 + int(3 * o.acaso("fio", x, z))):                                   # de um bloco só, a raiz lia como um bicho agarrado na pedra
                 o.por(x, baixo - 1 - k, z, papel("raiz", part="single", waterlogged=False))
 
     # embaixo: o fogo de capim, os potes, o pedaço que caiu
@@ -124,9 +125,13 @@ def construir() -> Obra:
     nt.chao(o, nt.roda(fx + 1, fz, 3.4, o), [("coarse_dirt", 4), ("gravel", 2), ("moss_block", 1)], "pe")
     o.por(fx, g, fz, S("hay_block", axis="y"))
     o.por(fx, g + 1, fz, S("campfire", lit=True, facing="south", signal_fire=True, waterlogged=False))
-    for x, z, s in ((8, 2, S("decorated_pot", facing="north", cracked=False, waterlogged=False)), (7, 3, papel("barril", face="floor", facing="north")), (8, -3, S("honeycomb_block")),
-                    (5, 3, S("decorated_pot", facing="east", cracked=False, waterlogged=False)), (6, 4, S("hay_block", axis="x"))):
-        o.por(x, o.g(x, z) + 1, z, s, so_vazio=True)
+    rente = sorted(((x, z) for x in range(fx, 13) for z in range(-6, 6) if (x, z) != (fx, fz) and abs(o.g(x, z) - g) <= 1 and math.hypot(x - fx, z - fz) > 1.5
+                    and max(o.g(x + i, z + j) for i, j in nt.LADOS) - o.g(x, z) <= 1 and not o.cheio(x, o.g(x, z) + 1, z)), key=lambda c: math.dist(c, (fx, fz)))
+    for s in (S("decorated_pot", facing="north", cracked=False, waterlogged=False), papel("barril", face="floor", facing="north"), S("hay_block", axis="x"),
+              S("decorated_pot", facing="east", cracked=False, waterlogged=False)):              # ao pé do fogo e no mesmo chão: espalhado pela encosta, parecia ter rolado dali
+        if rente:
+            x, z = rente.pop(0)
+            o.por(x, o.g(x, z) + 1, z, s, so_vazio=True)
     for x in range(-2, 16):                                                                  # a flor de que elas vivem, da pedra até a água
         for z in range(-14, 14):
             k = o.acaso("flor", x, z)
